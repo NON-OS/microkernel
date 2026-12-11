@@ -322,6 +322,21 @@ let
       "-m unittest discover -s tools/nonos_capsule_blobs_tests -p 'test_*.py'"
       "scripts/check_tool_suites.py --self-test" "scripts/check_tool_suites.py"
     ]);
+    # The film pipeline (tools/nonos-media): its suites cut, encode and check
+    # real video, so they need ffmpeg with x264, libaom, librsvg and libass,
+    # Python with numpy and Pillow, and zbar and qrencode for the companion
+    # screen; the shared static inputs carry none of them, so a lane of its own.
+    media-pipeline = pkgs.runCommand "static-media" ({
+      src = root;
+      nativeBuildInputs = [ (pkgs.python3.withPackages (p: [ p.numpy p.pillow ])) pkgs.ffmpeg-full
+        pkgs.zbar pkgs.qrencode pkgs.git pkgs.bash pkgs.fontconfig ];
+    } // loopback) ''
+      cp -r $src tree && chmod -R u+w tree && cd tree
+      ${gitTree}
+      export HOME=$TMPDIR FONTCONFIG_FILE=${pkgs.fontconfig.out}/etc/fonts/fonts.conf
+      python3 -m unittest discover -s tools/nonos-media -t tools/nonos-media -p 'test_*.py'
+      touch $out
+    '';
     # The mutants of the catalogue: the suite once a mutant, so a lane of its own.
     market-catalogue-mutants = static "catalogue-mutants" (scripts [
       "-m unittest discover -s tools/nonos_market_catalogue -t tools -p 'test_mutants.py'"
