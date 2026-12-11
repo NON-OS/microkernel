@@ -58,3 +58,6 @@ pub use views::{view, Viewed};
 #[cfg(test)]
 #[path = "reply_hostile_test.rs"]
 mod reply_hostile_test;
+#[cfg(test)]
+#[path = "reply_exhaustive_test.rs"]
+mod reply_exhaustive_test;

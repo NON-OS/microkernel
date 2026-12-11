@@ -128,6 +128,9 @@ jobs:
           - userland/nonos_nox_receipt
           # Its harnesses live in a #![cfg(test)] crate (NKA-2026-151).
           - userland/bt_usb_proofs
+          # Seven harnesses; the reply reader is tested exhaustively on the
+          # host instead (NKA-2026-148).
+          - userland/shield_core
           # The trailer parser every gate shares: parse_v4 and the v3 path.
           - nonos-attest-path
           # The rollback floor of the loader read and its rule.

@@ -56,6 +56,3 @@ pub(super) fn one(object: &str) -> Result<Answer, NetError> {
 #[path = "reply_test.rs"]
 mod reply_test;
 
-#[cfg(kani)]
-#[path = "reply_kani.rs"]
-mod reply_kani;
