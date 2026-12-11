@@ -74,6 +74,15 @@ impl KvCache {
 
     /// Stores position `pos` of `layer`, appending or overwriting. A gap, or
     /// a write into the shared prefix, is the bug of a caller.
+    /// Room for `positions` positions, the shared prefix included, in
+    /// the rows of every layer, asked of the allocator now: a request whose
+    /// cache the heap cannot hold is refused before it starts, and its
+    /// writes never grow a buffer. False when the heap has no room.
+    pub fn reserve(&mut self, positions: usize) -> bool {
+        let own = positions.saturating_sub(self.base_len);
+        self.k.iter_mut().chain(self.v.iter_mut()).all(|r| r.reserve(own))
+    }
+
     pub fn write(&mut self, layer: usize, pos: usize, k: &[f32], v: &[f32]) {
         assert!(pos >= self.base_len, "KV position {pos} is in the shared prefix");
         let (kf, vf) = (self.format.keys(), self.format);

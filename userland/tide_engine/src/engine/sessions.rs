@@ -80,4 +80,26 @@ impl Engine {
         self.free_slots.push(s.slot);
         Ok(())
     }
+
+    /// Whether a request may hold `total` positions in `slot`: within the
+    /// model context (ERANGE), and its whole cache asked of the heap now,
+    /// so a heap with no room refuses the request (ENOMEM), not a wave.
+    pub(super) fn admit_cache(&mut self, slot: usize, total: usize) -> Result<(), i32> {
+        if total > self.cfg.n_ctx {
+            return Err(errno::ERANGE);
+        }
+        match self.reserve_cache(slot, total) {
+            true => Ok(()),
+            false => Err(errno::ENOMEM),
+        }
+    }
+
+    /// Room in `slot` caches, the draft model included, for `positions`.
+    fn reserve_cache(&mut self, slot: usize, positions: usize) -> bool {
+        let draft = match &mut self.draft {
+            Some((_, kvs)) => kvs.get_mut(slot).is_none_or(|k| k.reserve(positions)),
+            None => true,
+        };
+        draft && self.kvs.get_mut(slot).is_some_and(|k| k.reserve(positions))
+    }
 }

@@ -33,7 +33,7 @@ pub struct Submission<'a> {
 
 impl Engine {
     pub fn submit(&mut self, session: u64, s: Submission) -> Result<u64, i32> {
-        let (n_ctx, n_vocab, wave) = (self.cfg.n_ctx, self.cfg.n_vocab as u32, self.waves);
+        let (n_vocab, wave) = (self.cfg.n_vocab as u32, self.waves);
         let id = self.next_request;
         let spec = self.session_mut(session)?.spec;
         let base = self.base_for(&spec);
@@ -44,9 +44,9 @@ impl Engine {
         if s.input.iter().chain(s.stop).any(|t| *t >= n_vocab) {
             return Err(errno::EINVAL);
         }
-        if sess.context.len() + s.input.len() + s.max_new as usize > n_ctx {
-            return Err(errno::ERANGE);
-        }
+        let (total, slot) = (sess.context.len() + s.input.len() + s.max_new as usize, sess.slot);
+        self.admit_cache(slot, total)?;
+        let sess = self.session_mut(session)?;
         let start_position = sess.context.len() as u64;
         sess.context.extend_from_slice(s.input);
         let sampling = Sampling {

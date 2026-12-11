@@ -32,6 +32,14 @@ impl Rows {
         self.bytes.len() / self.row
     }
 
+    /// Room for `rows` rows asked of the allocator now, so storing them
+    /// later never grows the buffer; false when the heap has no room.
+    pub fn reserve(&mut self, rows: usize) -> bool {
+        let want = rows.saturating_mul(self.row);
+        want <= self.bytes.capacity()
+            || self.bytes.try_reserve_exact(want - self.bytes.len()).is_ok()
+    }
+
     /// Stores row `at`, appending or overwriting, and forgets those after.
     pub fn put(&mut self, f: &KvFormat, at: usize, x: &[f32]) {
         assert!(at <= self.len(), "KV position written past the cache's end");

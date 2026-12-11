@@ -40,6 +40,7 @@ mod held;
 pub(crate) mod hibernate;
 mod interactive;
 mod jury;
+mod kv_reserve;
 mod kv;
 mod kv_formats;
 mod kv_widths;
