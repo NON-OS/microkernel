@@ -14,15 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// stat and its thin relatives. OP_STAT returns size, a flags word (bit 0 is
-// directory), then modified, accessed and created times, each of which an
-// older store may leave off. lstat has no symlinks
-// to differ on, and exists is a stat that maps any error to "no".
+//! File service metadata and existence queries over OP_STAT.
 
 use crate::io;
 use crate::path::Path;
 use crate::sys::fs::nonos::attr::FileAttr;
-use crate::sys::fs::nonos::transport::{BODY_OFF, OP_STAT, call, err, getpid, path_body, read_u32, vfs_port};
+use crate::sys::fs::nonos::transport::{
+    call, err, getpid, path_body, read_u32, vfs_port, BODY_OFF, OP_STAT,
+};
 
 pub fn stat(p: &Path) -> io::Result<FileAttr> {
     let port = vfs_port()?;
@@ -34,7 +33,8 @@ pub fn stat(p: &Path) -> io::Result<FileAttr> {
     let size = u64::from_le_bytes([b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]]);
     let flags = read_u32(b, 8);
     // A time the reply leaves off reads 0, which says no time is known.
-    let time = |at: usize| b.get(at..at + 8).and_then(|w| w.try_into().ok()).map_or(0, u64::from_le_bytes);
+    let time =
+        |at: usize| b.get(at..at + 8).and_then(|w| w.try_into().ok()).map_or(0, u64::from_le_bytes);
     let times = [time(12), time(20), time(28)];
     // FLAG_DIR is bit 0 and FLAG_WRITABLE bit 1 (capsule_vfs handlers/stat.rs).
     Ok(FileAttr::new(size, flags & 1 != 0, times, flags & 2 != 0))
@@ -44,6 +44,11 @@ pub fn lstat(p: &Path) -> io::Result<FileAttr> {
     stat(p)
 }
 
+/// Return false for a missing path and preserve other metadata errors.
 pub fn exists(p: &Path) -> io::Result<bool> {
-    Ok(stat(p).is_ok())
+    match stat(p) {
+        Ok(_) => Ok(true),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(error),
+    }
 }
