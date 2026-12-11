@@ -21,6 +21,7 @@
 mod deflate;
 mod golden;
 mod ink;
+mod kern;
 mod ledger;
 mod menu;
 mod menu_frame;

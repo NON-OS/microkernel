@@ -19,6 +19,7 @@
 //! the work happens; never on a timer.
 
 use crate::display::text::Text;
+use nonos_brand_spec::motion::{ease, progress, Curve, ONE};
 
 /// A check: not reached, done and passed, or refused.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -34,7 +35,15 @@ pub struct Line {
     pub value: Text,
     pub ms: u32,
     pub status: Status,
+    /// Milliseconds since the line took its status: it fades in and its
+    /// share of the mark fills over the first moments.
+    pub age_ms: u32,
 }
+
+/// A line arrives over this long, rising 4 px as it fades in.
+pub const ARRIVE_MS: u32 = 120;
+/// The share of the mark a passed check fills settles over this long.
+pub const FILL_MS: u32 = 400;
 
 /// The checks, in the order the loader runs them.
 pub const LINES: usize = 5;
@@ -71,5 +80,13 @@ impl Ledger {
     /// The checks that have passed: the stroke of the mark is drawn this far.
     pub fn passed(&self) -> usize {
         self.lines.iter().filter(|l| l.status == Status::Passed).count()
+    }
+
+    /// How much of the mark is filled, 0 to 1: each passed check adds its
+    /// share, settling in over FILL_MS.
+    pub fn fill(&self) -> f32 {
+        let lines = self.lines.iter().filter(|l| l.status == Status::Passed);
+        let sum: u32 = lines.map(|l| ease(Curve::Settle, progress(l.age_ms, FILL_MS))).sum();
+        sum as f32 / (ONE * LINES as u32) as f32
     }
 }

@@ -20,11 +20,12 @@ labels, hashes and the marks Geist lacks, the brand Ø (marks.py)."""
 import argparse
 import freetype  # freetype-py
 
+from ledger_faces import ledger_faces
 from marks import mark_face
 from nxf import write
 
 EXTRA = {0xD8: "Ø", 0xB7: "·", 0x18: "↑", 0x19: "↓", 0x10: "→",
-         0x07: "•", 0x01: "✓", 0x02: "×"}
+         0x07: "•", 0x01: "✓", 0x02: "×", 0x85: "…", 0xB3: "≥"}
 CODES = [(c, chr(c)) for c in range(0x20, 0x7F)] + sorted(EXTRA.items())
 # Per screen class (src/display/ink/style.rs): mono, caption, body, label,
 # heading, display; then the mark. (font, weight, px) for the text faces.
@@ -34,7 +35,8 @@ STYLES = [("mono", 400), ("geist", 400), ("geist", 400), ("geist", 500), ("geist
           ("geist", 600)]
 
 
-def render(path, wght, px, fallback):
+def render(path, wght, px, fallback, codes=None):
+    codes = CODES if codes is None else codes
     face, back = freetype.Face(path), freetype.Face(fallback)
     if wght:
         face.set_var_design_coords((wght,))
@@ -42,7 +44,7 @@ def render(path, wght, px, fallback):
     back.set_pixel_sizes(0, px)
     ascent, line = face.size.ascender >> 6, face.size.height >> 6
     glyphs = []
-    for code, ch in CODES:
+    for code, ch in codes:
         f = face if face.get_char_index(ch) else back
         f.load_char(ch, freetype.FT_LOAD_RENDER | freetype.FT_LOAD_TARGET_LIGHT)
         g, bm = f.glyph, f.glyph.bitmap
@@ -64,6 +66,8 @@ def main():
             wght = wght if font == "geist" else 0
             faces.append((px, wght // 100, *render(getattr(a, font), wght, px, a.mono)))
         faces.append((row[-1], 0, *mark_face(row[-1])))
+    faces = [f + ([],) for f in faces]
+    faces += ledger_faces(a.geist, a.mono)
     write(a.out, faces)
 
 if __name__ == "__main__":

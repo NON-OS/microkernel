@@ -23,19 +23,22 @@
 
 use alloc::vec;
 
-use super::model::{Ledger, Outcome, LINES};
+use super::model::{Ledger, Outcome};
+use super::tone::{GHOST, WHITE};
 use crate::display::fx::mix;
 use crate::display::gop::{get_dimensions, get_pixel, put_pixel};
-use crate::display::ink::palette::{CYAN, TEXT};
+use crate::display::ink::at;
+use crate::display::ink::palette::CYAN;
 use nonos_brand_spec::logo::{HEIGHT, PATH, WIDTH};
 use nonos_brand_spec::path::Edges;
 
-/// The mark box: left, top, width and height, in pixels, in the kit ratio.
+/// The mark box: left, top, width and height, in pixels, in the kit ratio:
+/// 112 px tall at 1080 lines, centred across, its centre at 38% down.
 pub fn place() -> (u32, u32, u32, u32) {
     let (w, h) = get_dimensions();
-    let mh = h * 24 / 100;
-    let mw = mh * 9 / 10;
-    (w / 2 - mw / 2, h * 34 / 100 - mh / 2, mw, mh)
+    let mh = at(112);
+    let mw = mh * WIDTH as u32 / HEIGHT as u32;
+    (w / 2 - mw / 2, h * 38 / 100 - mh / 2, mw, mh)
 }
 
 /// The share of a turn clockwise from straight up, 0 to 1, of (dx, dy)
@@ -66,7 +69,7 @@ pub fn draw(l: &Ledger) {
     let shown = match l.outcome {
         Outcome::Verified => 1.0,
         Outcome::Refused(_) => 0.0,
-        Outcome::Running => l.passed() as f32 / LINES as f32,
+        Outcome::Running => l.fill(),
     };
     /* The centre of the zero, in the kit view box: the wipe turns about it. */
     let (cx, cy) = (223.15 / WIDTH * mw as f32, 249.7 / HEIGHT * mh as f32);
@@ -82,12 +85,12 @@ pub fn draw(l: &Ledger) {
                     let across = (x * 600 + (mh - y) * 400 * mw / mh) / mw;
                     let k = (across as i32 - s as i32).unsigned_abs();
                     if k < 140 {
-                        c = mix(c, TEXT, (140 - k) * t * (255 - z) / 255 / 140 * 2 / 5);
+                        c = mix(c, WHITE, (140 - k) * t * (255 - z) / 255 / 140 * 2 / 5);
                     }
                 }
             } else if z > 0 {
                 let lit = turn(x as f32 + 0.5 - cx, y as f32 + 0.5 - cy) < shown;
-                c = mix(c, if lit { CYAN } else { 0xFF1A_1B1E }, z);
+                c = mix(c, if lit { CYAN } else { GHOST }, z);
             }
             put_pixel(x0 + x, y0 + y, c);
         }
