@@ -118,6 +118,8 @@ fn stage_writes_the_verified_object_script_and_record_for_nonos_group() {
     assert!(String::from_utf8_lossy(&mac.written[2].1).contains(NONOS_GROUP));
     let r = parse(&mac.files[REC]).unwrap();
     assert_eq!(r.group.as_deref(), Some(NONOS_GROUP));
+    let script_sha = sha256_hex(&mac.written[2].1);
+    assert!(mac.logged.iter().any(|l| l.contains(&script_sha)), "the script's SHA-256 is said");
     never_names_default(&mac);
 }
 

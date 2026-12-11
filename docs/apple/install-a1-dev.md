@@ -88,8 +88,9 @@ It checks `boot.bin` against that SHA-256 and both signatures before it
 writes anything, finds the NONOS volume group (refusing those of macOS), records
 it, and, if FileVault is on for NONOS, asks for the NONOS account
 password to unlock its data volume. It writes `boot.bin`, `recovery.sh` and
-`install-record.txt` to `NONOS - Data/nonos-install/` and prints the
-recoveryOS command.
+`install-record.txt` to `NONOS - Data/nonos-install/`, and prints the
+recoveryOS command and the SHA-256 of `recovery.sh`. Write that SHA-256
+down: the next step checks the script against it.
 
 ## 6. The recoveryOS step
 
@@ -97,7 +98,13 @@ Shut down. Hold the power button until "Loading startup options" appears
 and choose `NONOS`, then Options, then Continue: this is the recoveryOS of NONOS, entered as 1TR. It asks to select a user and that user
 password: the NONOS account from step 4. If `NONOS - Data` is not mounted
 (FileVault), mount it from Disk Utility (File, Mount; it asks for the same
-password), then quit Disk Utility. Open Utilities, Terminal, and run:
+password), then quit Disk Utility. Open Utilities, Terminal. First check
+the script is the one the installer wrote:
+
+    shasum -a 256 "/Volumes/NONOS - Data/nonos-install/recovery.sh"
+
+(or `openssl dgst -sha256` on it, if `shasum` is not there). It must print
+the SHA-256 written down in step 5; if it does not, stop. Then run:
 
     sh "/Volumes/NONOS - Data/nonos-install/recovery.sh"
 

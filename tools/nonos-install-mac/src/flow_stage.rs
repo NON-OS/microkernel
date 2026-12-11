@@ -88,7 +88,10 @@ pub fn stage<M: Mac>(
     {
         return Err(Stop::Command("writing to the NONOS data volume"));
     }
-    mac.log(&format!("in NONOS's recoveryOS (1TR), run: sh \"{dir}/recovery.sh\""));
+    let script_sha = sha256_hex(text.as_bytes());
+    mac.log(&format!("recovery.sh SHA-256 {script_sha}: write it down."));
+    mac.log("in NONOS's recoveryOS (1TR), check it first: shasum -a 256 (or openssl dgst -sha256) on it");
+    mac.log(&format!("must print {script_sha}; then run: sh \"{dir}/recovery.sh\""));
     Ok(group)
 }
 
