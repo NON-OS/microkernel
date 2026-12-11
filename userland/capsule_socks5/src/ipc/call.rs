@@ -19,7 +19,7 @@ use crate::setup::nym_port;
 use alloc::vec;
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicU32, Ordering};
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 /// Longest reply worth accepting from the mixnet capsule.
 /// Largest answer worth taking from the mixnet capsule in one read. It has
@@ -62,7 +62,7 @@ pub fn call(op: u16, payload: &[u8]) -> Result<Vec<u8>, CallError> {
     let n = encode(op, request_id, payload, &mut tx).ok_or(CallError::Encode)?;
     let mut rx = vec![0u8; REPLY_MAX];
     let got =
-        mk_ipc_call_timeout(port as u64, tx.as_ptr(), n, rx.as_mut_ptr(), rx.len(), TIMEOUT_MS);
+        ipc_call(port as u64, &tx[..n], &mut rx[..], TIMEOUT_MS);
     if got <= 0 {
         return Err(CallError::Transport);
     }
