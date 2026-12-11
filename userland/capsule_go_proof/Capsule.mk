@@ -33,7 +33,10 @@ CAPSULE_INSTANCE_ENDPOINTS := service:4554:go_proof.1 reply:4555:endpoint.go_pro
 # required set.
 CAPSULE_REQUIRED_CAPS      := 0x10000000005D
 CAPSULE_OPTIONAL_CAPS      := 0x100
-CAPSULE_PREBUILT_BIN       := target/upstream-go-proof/bin/go_proof
+# The machine the user target names, as mk/20-build.mk builds it: amd64
+# into target/upstream-go-proof, any other GOARCH beside it.
+GO_PROOF_GOARCH := $(patsubst x86_64,amd64,$(patsubst aarch64,arm64,$(firstword $(subst -, ,$(or $(NONOS_USER_TARGET),x86_64-nonos-user)))))
+CAPSULE_PREBUILT_BIN       := target/upstream-go-proof$(if $(filter amd64,$(GO_PROOF_GOARCH)),,-$(GO_PROOF_GOARCH))/bin/go_proof
 CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_go_proof
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool

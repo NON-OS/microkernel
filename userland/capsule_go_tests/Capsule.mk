@@ -39,7 +39,10 @@ CAPSULE_INSTANCE_ENDPOINTS := service:4546:go_tests.1 reply:4547:endpoint.go_tes
 # manifest required set, and the manifest of every test binary asks for these.
 CAPSULE_REQUIRED_CAPS      := 0x10000000005D
 CAPSULE_OPTIONAL_CAPS      := 0x100
-CAPSULE_PREBUILT_BIN       := target/upstream-go-tests/bin/go_tests
+# The machine the user target names, as mk/20-build.mk builds it: amd64
+# into target/upstream-go-tests, any other GOARCH beside it.
+GO_TESTS_GOARCH := $(patsubst x86_64,amd64,$(patsubst aarch64,arm64,$(firstword $(subst -, ,$(or $(NONOS_USER_TARGET),x86_64-nonos-user)))))
+CAPSULE_PREBUILT_BIN       := target/upstream-go-tests$(if $(filter amd64,$(GO_TESTS_GOARCH)),,-$(GO_TESTS_GOARCH))/bin/go_tests
 CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_go_tests
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
