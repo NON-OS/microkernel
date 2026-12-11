@@ -19,5 +19,6 @@ mod handle_tests;
 mod helpers;
 mod name_tests;
 mod open_tests;
+mod positioned_tests;
 mod rename_tests;
 mod tree_tests;

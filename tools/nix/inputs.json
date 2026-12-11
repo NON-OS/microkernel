@@ -7456,6 +7456,8 @@
    "userland/capsule_vfs/src/server/handlers/journal.rs",
    "userland/capsule_vfs/src/server/handlers/path",
    "userland/capsule_vfs/src/server/handlers/persist_rule.rs",
+   "userland/capsule_vfs/src/server/handlers/positioned.rs",
+   "userland/capsule_vfs/src/server/handlers/read.rs",
    "userland/capsule_vfs/src/server/handlers/rename.rs",
    "userland/capsule_vfs/src/server/handlers/rmdir.rs",
    "userland/capsule_vfs/src/server/handlers/search.rs",

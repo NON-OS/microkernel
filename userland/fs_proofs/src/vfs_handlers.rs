@@ -28,6 +28,10 @@ pub(crate) use crate::vfs_util as util;
 pub mod dirstat;
 #[path = "../../capsule_vfs/src/server/handlers/journal.rs"]
 pub mod journal;
+#[path = "../../capsule_vfs/src/server/handlers/positioned.rs"]
+pub mod positioned;
+#[path = "../../capsule_vfs/src/server/handlers/read.rs"]
+pub mod read;
 #[path = "../../capsule_vfs/src/server/handlers/search.rs"]
 pub mod search;
 
@@ -48,13 +52,13 @@ pub mod owned;
 #[cfg(test)]
 #[path = "vfs_owned_tests.rs"]
 mod owned_tests;
-#[cfg(test)]
-#[path = "vfs_usage_seen_tests.rs"]
-mod usage_seen_tests;
 #[path = "../../capsule_vfs/src/server/fs_gate/paths.rs"]
 pub mod paths;
 #[path = "../../capsule_vfs/src/server/fs_gate/reach.rs"]
 pub mod reach;
+#[cfg(test)]
+#[path = "vfs_usage_seen_tests.rs"]
+mod usage_seen_tests;
 // What a caller held to a file root reaches (those of a local build).
 #[path = "../../capsule_vfs/src/server/fs_gate/rooted.rs"]
 pub mod rooted;

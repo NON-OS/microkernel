@@ -75,6 +75,12 @@ GENERATION = 26
 SETTIMES = 27      # pid u32, path, atime_ms u64, mtime_ms u64 (each TIME_OMIT keeps it)
 LOCK = 28          # pid u32, handle u32, mode u8 (vfs.lock) -> (none); EAGAIN while
                    # another handle holds a lock that conflicts, as flock(2)
+PREAD = 29         # pid u32, handle u32, want u32, offset u64 -> bytes; the handle
+                   # position is as it was after (pread(2)). The READ offset form
+                   # moves it.
+PWRITE = 30        # pid u32, handle u32, offset u64, bytes -> written u32; the
+                   # position is as it was after (pwrite(2)); an append handle
+                   # writes at the end, as Linux has it.
 # 17..21, 23..25 are store and journal operations no runtime issues.
 
 [vfs.lock]

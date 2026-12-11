@@ -54,6 +54,10 @@ pub const OP_LOCK: u16 = 28;
 pub const LOCK_UN: u8 = 0;
 pub const LOCK_SH: u8 = 1;
 pub const LOCK_EX: u8 = 2;
+/// Read at a named offset and leave the handle where it was: pread(2).
+pub const OP_PREAD: u16 = 29;
+/// Write at a named offset and leave the handle where it was: pwrite(2).
+pub const OP_PWRITE: u16 = 30;
 
 // Set on the last OP_STORE_INSTALL chunk of an artifact: the RAM copy is
 // complete and the whole file is handed to the on-device store.

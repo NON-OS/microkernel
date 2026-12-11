@@ -84,7 +84,7 @@ The net package does not build for nonos yet.
  src/syscall/asm_nonos_amd64.s                 |   21 +
  src/syscall/dirent.go                         |    2 +-
  src/syscall/env_unix.go                       |    2 +-
- src/syscall/fs_nonos.go                       | 1087 +++++++++++++++++
+ src/syscall/fs_nonos.go                       | 1111 +++++++++++++++++
  src/syscall/os_nonos.go                       |   12 +
  src/syscall/syscall_nonos.go                  |  508 ++++++++
  src/syscall/tables_nonos.go                   |  315 +++++
@@ -93,7 +93,7 @@ The net package does not build for nonos yet.
  src/testing/run_example_nonos.go              |   73 ++
  src/time/sys_unix.go                          |    2 +-
  src/time/zoneinfo_nonos.go                    |   13 +
- 68 files changed, 3286 insertions(+), 405 deletions(-)
+ 68 files changed, 3310 insertions(+), 405 deletions(-)
  create mode 100644 src/crypto/internal/sysrand/rand_nonos.go
  create mode 100644 src/internal/poll/fd_nonos.go
  create mode 100644 src/internal/poll/fd_poll_nonos.go
@@ -2325,10 +2325,10 @@ index e1d7e213..fa420e12 100644
  
 diff --git a/src/syscall/fs_nonos.go b/src/syscall/fs_nonos.go
 new file mode 100644
-index 00000000..d49235d0
+index 00000000..0305854a
 --- /dev/null
 +++ b/src/syscall/fs_nonos.go
-@@ -0,0 +1,1087 @@
+@@ -0,0 +1,1111 @@
 +// Copyright 2026 The Go Authors. All rights reserved.
 +// Use of this source code is governed by a BSD-style
 +// license that can be found in the LICENSE file.
@@ -2464,6 +2464,8 @@ index 00000000..d49235d0
 +	vfsOpRmdir    = 11
 +	vfsOpTruncate = 13
 +	vfsOpSeek     = 16
++	vfsOpPread    = 29
++	vfsOpPwrite   = 30
 +
 +	vfsOCreate = 1
 +	vfsOTrunc  = 1 << 1
@@ -2474,6 +2476,9 @@ index 00000000..d49235d0
 +	vfsMaxPath  = 255
 +	vfsMaxRead  = 65536
 +	vfsMaxWrite = 65528
++
++	// The offset of a positioned write takes eight bytes of the frame.
++	vfsMaxPwrite = vfsMaxWrite - 8
 +
 +	// How long one file call waits for the service.
 +	vfsCallMs = 30000
@@ -3055,9 +3060,10 @@ index 00000000..d49235d0
 +	return 0, ESPIPE
 +}
 +
-+// Pread and Pwrite move the file's offset and put it back: the protocol
-+// has no positioned read or write. Calls on one descriptor from several
-+// goroutines are serialized by package os's FD locking.
++// Pread and Pwrite are the positioned read and write of the store, which
++// leave the handle offset where it was. Package poll calls them with
++// no lock that Read, Write or Seek also take, so a seek, a transfer and
++// a seek back here would race those calls on the same descriptor.
 +func Pread(fd int, b []byte, offset int64) (int, error) {
 +	f, err := lookup(fd)
 +	if err != nil {
@@ -3066,18 +3072,23 @@ index 00000000..d49235d0
 +	if f.kind != kindFile {
 +		return 0, ESPIPE
 +	}
-+	cur, err := seek(f, 0, 1)
++	if !f.read {
++		return 0, EBADF
++	}
++	if offset < 0 {
++		return 0, EINVAL
++	}
++	if len(b) == 0 {
++		return 0, nil
++	}
++	want := min(len(b), vfsMaxRead)
++	body := byteorder.LEAppendUint32(handleBody(f.handle, 12), uint32(want))
++	body = byteorder.LEAppendUint64(body, uint64(offset))
++	rx, err := vfsCall(vfsOpPread, body, want)
 +	if err != nil {
 +		return 0, err
 +	}
-+	if _, err := seek(f, offset, 0); err != nil {
-+		return 0, err
-+	}
-+	n, rerr := Read(fd, b)
-+	if _, err := seek(f, cur, 0); err != nil && rerr == nil {
-+		rerr = err
-+	}
-+	return n, rerr
++	return copy(b, rx), nil
 +}
 +
 +func Pwrite(fd int, b []byte, offset int64) (int, error) {
@@ -3088,18 +3099,31 @@ index 00000000..d49235d0
 +	if f.kind != kindFile {
 +		return 0, ESPIPE
 +	}
-+	cur, err := seek(f, 0, 1)
-+	if err != nil {
-+		return 0, err
++	if !f.write {
++		return 0, EBADF
 +	}
-+	if _, err := seek(f, offset, 0); err != nil {
-+		return 0, err
++	if offset < 0 {
++		return 0, EINVAL
 +	}
-+	n, werr := Write(fd, b)
-+	if _, err := seek(f, cur, 0); err != nil && werr == nil {
-+		werr = err
++	done := 0
++	for done < len(b) || len(b) == 0 {
++		chunk := min(len(b)-done, vfsMaxPwrite)
++		body := byteorder.LEAppendUint64(handleBody(f.handle, 8+chunk), uint64(offset)+uint64(done))
++		body = append(body, b[done:done+chunk]...)
++		rx, err := vfsCall(vfsOpPwrite, body, 8)
++		if err != nil {
++			return done, err
++		}
++		if len(rx) < 4 {
++			return done, EIO
++		}
++		n := int(byteorder.LEUint32(rx))
++		done += n
++		if len(b) == 0 || n < chunk {
++			break
++		}
 +	}
-+	return n, werr
++	return done, nil
 +}
 +
 +func Stat(path string, st *Stat_t) error {
