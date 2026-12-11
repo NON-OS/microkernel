@@ -20,7 +20,9 @@
 
 use super::blocks::SURFACE;
 use alloc::alloc::{alloc_zeroed, Layout};
-use nonos_libc::{mk_surface_register, SurfaceDescriptor, SURFACE_FORMAT_ARGB8888};
+use nonos_libc::{
+    mk_getpid, mk_surface_register, mk_surface_share, SurfaceDescriptor, SURFACE_FORMAT_ARGB8888,
+};
 
 const PAGE: usize = 4096;
 /// The surface as the registry sees it: rows of one page, ARGB pixels.
@@ -53,9 +55,15 @@ impl Surface {
             base_va: at as u64,
             ..SurfaceDescriptor::default()
         };
-        match mk_surface_register(&desc) {
-            h if h > 0 => Ok(Surface { handle: h as u64, at }),
-            e => Err(if e < 0 { e } else { -22 }),
+        // The register answers the id of the surface; the attach the kernel lends
+        // is the handle of the owner, which a share to its own process gives.
+        let sid = mk_surface_register(&desc);
+        if sid < 0 {
+            return Err(sid);
+        }
+        match mk_surface_share(sid as u64, mk_getpid(), 0) {
+            h if h >= 0 => Ok(Surface { handle: h as u64, at }),
+            e => Err(e),
         }
     }
 
