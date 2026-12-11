@@ -147,15 +147,12 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
 - `join` refines `Step.threadJoin` when the thread is `Fresh` and the
   process `Acts`; the kernel does not check freshness itself, so `hfresh`
   takes it as given. `choose_pid_spec` (`PidChooseRefinement.lean`, over
-  the extraction of `src/process/core/table/pid_alloc.rs`) proves that the
-  allocator returns only a nonzero id for which its predicate answered
-  false. `allocate_tid` passes `pid_taken`, which is true when `held::holds`
-  finds a live table at the id (src/capabilities/held.rs).
-  `choose_pid_fresh` (`PidFreshRefinement.lean`) proves that the id it
-  returns has `maskOf t = none` in `absI` of the tables read, under the
-  named premise `htaken` that the predicate answers true on a live table.
-  `fresh_absI` (`JoinFreshRefinement.lean`) derives all of `Fresh` from
-  the kernel state: no live table at the id and a space slot that is
+  `src/process/core/table/pid_alloc.rs`) proves that the allocator returns
+  only a nonzero id its predicate called free; `allocate_tid` passes
+  `pid_taken`, true when `held::holds` finds a live table at the id, so
+  that id has `maskOf t = none` in `absI` (`choose_pid_fresh`).
+  `fresh_absI` (`JoinFreshRefinement.lean`) derives `Fresh` from the
+  kernel state: no live table at the id and a space slot that is
   `NO_TABLE` or the id; `join_refines_held` is `join_refines` with
   `hfresh` replaced by those two facts. `SpaceListed`
   (`SpaceMemberRefinement.lean`): every space slot other than `NO_TABLE`
@@ -172,8 +169,11 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   it too (`SpaceRunRefinement.lean`). Every writer of `Held` keeps that
   length premise, `SameLen`, under the premises of its refinement
   (`LenRunRefinement.lean`, `LenCloseRefinement.lean`,
-  `LenMaskRefinement.lean`, `LenLeaveRefinement.lean`). Open: thread
-  create meeting the two facts.
+  `LenMaskRefinement.lean`, `LenLeaveRefinement.lean`). Thread create:
+  `chosen_join_refines` (`ThreadJoinRefinement.lean`) refines the join of
+  a pid `choose_pid` returned, under the named premises that `pid_taken`
+  is true on a live table and on a listed thread. Open: those two as
+  facts of the process table.
 - `leave` of a thread that is not the last refines `Step.threadLeave`;
   of the last, `threadLeave` then `exit` (two steps). The kernel sets the
   the space of the leaver to `NO_TABLE` where `threadLeavePost` sets it to the thread
