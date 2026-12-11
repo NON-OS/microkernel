@@ -62,6 +62,8 @@ draws, on a black screen, top left:
     NONOS first stage for Apple silicon
 
     SoC t8142, RAM <base> + <MiB> MiB, AIC3 at <address>, 10 cores
+    panel <width>x<height>, depth <bits>, stride <n> bytes
+    random-seed <n> bytes
     cores started 9, checked in 9
     arena at <address>, <n> MiB
     kernel device tree written, <n> bytes
@@ -75,7 +77,12 @@ turn the machine off.
 The whole panel, sharp enough to read every line, with: SoC t8142; the
 RAM size, which for 24 GB is about 24,000 MiB less the region iBoot
 keeps; AIC3; 10 cores; cores started and checked in both 9, the booting
-core being the tenth; and the final line with status 0x50. Any other final
+core being the tenth; and the final line with status 0x50. Two lines
+answer what the next rows depend on: the depth of the panel (30 means 10 bits a
+channel, which the console of the kernel does not yet draw), and whether iBoot
+left an entropy seed in `/chosen` (the line reads `no random-seed in
+/chosen` if not). The M5 has no RNDR instruction, so the kernel boot
+rule needs that seed, handed over as those of the firmware, to start. Any other final
 line names the step that stopped, and its status is the evidence instead.
 
 File the photograph with the commit, the SHA-256 of the image, the macOS and

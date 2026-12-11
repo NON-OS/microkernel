@@ -240,6 +240,7 @@ pub fn run(args_at: u64, base: u64) -> ! {
         c.write(b", ");
         c.dec(m.cpu_count as u64);
         c.write(b" cores\n");
+        crate::survey::say(c, &args, &adt);
     }
     let (started, up) = start_cores(&m, base);
     status(2);

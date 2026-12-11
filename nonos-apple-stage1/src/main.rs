@@ -46,6 +46,7 @@ mod relocate;
 mod semihosting;
 mod stage;
 mod start;
+mod survey;
 mod sys;
 
 // The kernel checks of the UEFI loader, mounted as they are, so the stage
