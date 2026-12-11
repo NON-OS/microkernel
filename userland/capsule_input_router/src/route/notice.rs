@@ -19,7 +19,7 @@
 //! receiver that reads only the event drops it as a kind it does not know.
 //! It goes to the shell alone, which believes the frames of only the router.
 
-use nonos_libc::{mk_ipc_send_to_pid, InputEvent};
+use nonos_libc::{ipc_send_to_pid, InputEvent};
 
 use crate::protocol::{
     encode_delivery, DELIVERY_LEN, NOTICE_IDLE_LOCK, NOTICE_KIND, NOTICE_UNPROVEN,
@@ -43,5 +43,5 @@ fn notice(shell: u32, code: u16) -> bool {
     let mut frame = [0u8; DELIVERY_LEN];
     encode_delivery(&mut frame, &event, None);
     frame[6..8].copy_from_slice(&code.to_le_bytes());
-    mk_ipc_send_to_pid(shell, frame.as_ptr(), frame.len()) >= 0
+    ipc_send_to_pid(shell, &frame) >= 0
 }

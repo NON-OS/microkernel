@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_ipc_send_to_pid, InputEvent};
+use nonos_libc::{ipc_send_to_pid, InputEvent};
 
 use super::bond::BOND_BITS;
 use crate::protocol::{encode_delivery, DELIVERY_LEN};
@@ -36,7 +36,7 @@ pub fn deliver_to(target_pid: u32, window: Option<u32>, event: &InputEvent) -> u
     let event = InputEvent { flags: event.flags & !BOND_BITS, ..*event };
     let mut frame = [0u8; DELIVERY_LEN];
     encode_delivery(&mut frame, &event, window);
-    let rc = mk_ipc_send_to_pid(target_pid, frame.as_ptr(), frame.len());
+    let rc = ipc_send_to_pid(target_pid, &frame);
     if rc < 0 {
         0
     } else {

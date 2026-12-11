@@ -16,7 +16,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::mk_ipc_send_to_pid;
+use nonos_libc::ipc_send_to_pid;
 
 use super::build::build;
 use super::constants::HDR_LEN;
@@ -24,5 +24,5 @@ use super::constants::HDR_LEN;
 pub fn send_to(pid: u32, magic: u32, op: u16, request_id: u32, payload: &[u8]) -> bool {
     let mut tx = Vec::with_capacity(HDR_LEN + payload.len());
     build(&mut tx, magic, op, request_id, payload);
-    mk_ipc_send_to_pid(pid, tx.as_ptr(), tx.len()) >= 0
+    ipc_send_to_pid(pid, &tx) >= 0
 }

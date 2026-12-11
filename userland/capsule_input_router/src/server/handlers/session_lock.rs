@@ -21,7 +21,7 @@
 //! E_ACCES from anyone else, E_INVAL for any other body
 //! (route/session_lock.rs).
 
-use nonos_libc::{mk_ipc_reply, mk_uptime_ms};
+use nonos_libc::{ipc_reply, mk_uptime_ms};
 
 use crate::clients::wire::lookup_pid;
 use crate::protocol::{
@@ -53,5 +53,5 @@ pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, body: &[u8], tx
     write_status(tx, 0);
     let at = HDR_LEN + STATUS_LEN;
     tx[at..at + 4].copy_from_slice(&u32::from(ctx.session_locked).to_le_bytes());
-    let _ = mk_ipc_reply(sender_pid, tx.as_ptr(), at + 4);
+    let _ = ipc_reply(sender_pid, &tx[..at + 4]);
 }
