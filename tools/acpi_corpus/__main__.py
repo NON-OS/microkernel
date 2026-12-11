@@ -17,10 +17,11 @@
 """The replay corpus: real machines' ACPI tables, out of a checkout of
 github.com/linuxhw/ACPI (CC BY 4.0) at the commit docs/hardware/corpus.md pins.
 
-  python3 -m acpi_corpus SOURCE OUT      write OUT/<hwid>/<SIG>.<n>.bin and OUT/manifest.tsv
+  python3 -m acpi_corpus SOURCE OUT      write OUT/<hwid>/<SIG>.<n>.table and OUT/manifest.tsv
   python3 -m acpi_corpus --check OUT     every table in the manifest is there, at its digest
 
-Only the tables the replay feeds are kept: the license and product-key
+A table is written as .table, not .bin: the tree ignores every .bin, which
+is how key files are kept out of it. Only the tables the replay feeds are kept: the license and product-key
 tables (SLIC, MSDM) and everything else stay in the source. A dump that
 cannot be read back exactly is listed in OUT/refused.tsv with its name."""
 
@@ -60,7 +61,7 @@ def extract(source, out):
                 continue
             n = seen[sig] = seen.get(sig, -1) + 1
             os.makedirs(os.path.join(out, hwid), exist_ok=True)
-            with open(os.path.join(out, hwid, f"{sig}.{n}.bin"), "wb") as f:
+            with open(os.path.join(out, hwid, f"{sig}.{n}.table"), "wb") as f:
                 f.write(data)
             rows.append((machine, hwid, sig, str(n), str(len(data)), blake3(data).hex(),
                          "ok" if checksum_ok(data) else "bad"))
@@ -83,7 +84,7 @@ def check(out):
         next(f)
         for line in f:
             _, hwid, sig, n, size, digest, _ = line.rstrip("\n").split("\t")
-            path = os.path.join(out, hwid, f"{sig}.{n}.bin")
+            path = os.path.join(out, hwid, f"{sig}.{n}.table")
             try:
                 with open(path, "rb") as t:
                     data = t.read()

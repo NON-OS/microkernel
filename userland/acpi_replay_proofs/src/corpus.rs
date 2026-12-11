@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The corpus on disk, as tools/acpi_corpus writes it: manifest.tsv, and
-//! each table at <hwid>/<SIG>.<n>.bin. A table whose size is not the one the
+//! each table at <hwid>/<SIG>.<n>.table. A table whose size is not the one the
 //! manifest names is an error with its path, never replayed as given.
 
 use std::fs;
@@ -35,7 +35,7 @@ pub fn read(dir: &Path) -> Result<Vec<Machine>, CorpusError> {
         let [name, hwid, sig, n, size, _, _] = cols[..] else { return Err(CorpusError::BadLine(i + 1)) };
         let n: u32 = n.parse().map_err(|_| CorpusError::BadLine(i + 1))?;
         let size: usize = size.parse().map_err(|_| CorpusError::BadLine(i + 1))?;
-        let path = dir.join(hwid).join(format!("{sig}.{n}.bin"));
+        let path = dir.join(hwid).join(format!("{sig}.{n}.table"));
         let bytes = fs::read(&path).map_err(|_| CorpusError::Unreadable(path.clone()))?;
         if bytes.len() != size {
             return Err(CorpusError::SizeDiffers(path));
