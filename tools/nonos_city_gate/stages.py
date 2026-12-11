@@ -21,7 +21,9 @@ import re
 # In the order a boot passes them: (stage, the serial text that marks it).
 STAGES = [
     ("kernel", "[NONOS]"),
-    ("desktop", "live session: offering the installer"),
+    # The splash steps aside once the first frame of the shell is up; the shell
+    # installer offer waits on the policy store and may never come.
+    ("desktop", "stepped aside at"),
     ("city frame", "[CITY-FT]"),
 ]
 

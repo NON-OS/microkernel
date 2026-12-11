@@ -27,7 +27,7 @@ import time
 from .input_lines import LINE, spread as input_spread
 from .lines import readings
 from .qmp import Qmp
-from .run import DESKTOP, City
+from .run import DESKTOP, OFFER, OFFER_WAIT, City
 from .shots import judge
 from .showcase_lines import frame_time, spread
 
@@ -57,6 +57,7 @@ class Desktop(City):
         time.sleep(8)
         self.qmp = Qmp(self.qmp_path)
         serial.wait(lambda t: DESKTOP in t, 6, 200, "the desktop")
+        serial.until(OFFER, OFFER_WAIT)
         time.sleep(self.args.settle)
         self.qmp.key("esc", 5)
         self.qmp.key("esc", 8)

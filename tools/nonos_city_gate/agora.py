@@ -22,7 +22,7 @@ import re
 import time
 from contextlib import ExitStack
 
-from .run import City
+from .run import City, stop
 
 TAG = "[CITY-AGORA] "
 ADDRESS = re.compile(r"address ([0-9a-f]{192})$")
@@ -68,7 +68,7 @@ def run_agora(args):
     with ExitStack() as stack:
         host = City(args)
         peer = City(args, out=args.out + ".peer", at=args.peer_at)
-        stack.callback(peer.qemu.kill)
+        stack.callback(stop, peer.qemu)
         host = stack.enter_context(host)
         wait(host, address, "the first city's address", MIXNET)
         me = address(host.serial.text())

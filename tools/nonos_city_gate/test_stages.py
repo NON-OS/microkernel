@@ -19,7 +19,7 @@ import unittest
 
 from nonos_city_gate.stages import faults, reached, stopped, trail
 
-BOOTED = "[NONOS] boot\nlive session: offering the installer\n"
+BOOTED = "[NONOS] boot\n[SPLASH] stepped aside at 8989 ms: the desktop is up\n"
 REFUSED = BOOTED + "[SPAWN] crypto: its endpoint asks caps 0x41; the capsule holds 0x1, missing 0x40\n"
 PAINTED = BOOTED + "[CITY-FT] 16 agents, recorded log: frames=60 total_ms=2860 paint_fps=20 at 1918x976\n"
 

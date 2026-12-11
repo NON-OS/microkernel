@@ -17,54 +17,19 @@
 
 import json
 import os
-import subprocess
 import time
 
+from .guest import Serial, boot, stop
 from .lines import readings, result
 from .qmp import Qmp
-from .stages import stopped, trail
+from .stages import trail
 
 QMP = "target/qemu/qmp.sock"
-DESKTOP = "live session: offering the installer"
-
-
-class Serial:
-    def __init__(self, path):
-        self.path = path
-
-    def text(self):
-        try:
-            with open(self.path, "rb") as f:
-                return f.read().decode("latin1")
-        except FileNotFoundError:
-            return ""
-
-    def wait(self, ready, every, tries, what):
-        for _ in range(tries):
-            if ready(self.text()):
-                return
-            time.sleep(every)
-        # A boot that never paints names the stage it stopped at, and why.
-        text = self.text()
-        print("\n".join(trail(text)), flush=True)
-        raise stopped(text, every * tries) from TimeoutError(f"{what} did not come")
-
-    def next_reading(self):
-        n = len(readings(self.text()))
-        while len(readings(self.text())) == n:
-            time.sleep(0.2)
-        return readings(self.text())[-1], time.monotonic()
-
-
-def boot(args, serial, out, at):
-    """QEMU on the image, run from the checkout `at`: the wrapper keeps its
-    disks and QMP socket under that checkout target/qemu, so two guests run
-    side by side from two worktrees."""
-    cmd = ["nix", "run", ".#qemu", "--", "--image", os.path.abspath(args.image), "--fresh",
-           "--headless", "--smp", str(args.smp), "--net", args.net, "--size", args.size,
-           "--serial", serial]
-    log = open(out + ".boot.log", "w")
-    return subprocess.Popen(cmd, cwd=at, stdout=log, stderr=subprocess.STDOUT), cmd
+DESKTOP = "stepped aside at"  # the splash, once the shell is up (stages.py)
+# The installer offer of the shell, which the Esc closes of the gate; it waits on the
+# policy store, so the gate gives it OFFER_WAIT seconds and goes on without it.
+OFFER = "live session: offering the installer"
+OFFER_WAIT = 120
 
 
 class City:
@@ -87,7 +52,7 @@ class City:
         try:
             return self.open()
         except BaseException:
-            self.qemu.kill()
+            stop(self.qemu)
             raise
 
     def open(self):
@@ -97,6 +62,7 @@ class City:
         time.sleep(8)
         self.qmp = Qmp(self.qmp_path)
         serial.wait(lambda t: DESKTOP in t, 6, 200, "the desktop")
+        serial.until(OFFER, OFFER_WAIT)
         time.sleep(self.args.settle)
         self.qmp.key("esc", 5)
         self.qmp.key("esc", 8)
@@ -124,11 +90,11 @@ class City:
 
     def __exit__(self, failed, *_):
         if failed:
-            self.qemu.kill()
+            stop(self.qemu)
         try:
             self.qemu.wait(timeout=120)
         except subprocess.TimeoutExpired:
-            self.qemu.kill()
+            stop(self.qemu)
 
 
 def run(args):
