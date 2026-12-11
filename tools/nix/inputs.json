@@ -2429,6 +2429,7 @@
    "userland/capsule_city",
    "userland/capsule_install/brand/src/scale_rule.rs",
    "userland/capsule_linux/src/linux/boxed/line.rs",
+   "userland/capsule_net_nym/src/protocol/errno.rs",
    "userland/city_agora",
    "userland/city_proofs/vectors",
    "userland/city_scene",
@@ -5663,6 +5664,7 @@
   "include": [
    ".cargo",
    "abi/event_log.toml",
+   "userland/capsule_net_nym/src/protocol/errno.rs",
    "userland/city_agora",
    "userland/nonos_eventlog",
    "userland/nonos_hash"
