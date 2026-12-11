@@ -11664,6 +11664,7 @@
    "userland/capsule_installer/src/protocol",
    "userland/capsule_keyring/src/protocol",
    "userland/capsule_ramfs/src/protocol",
+   "userland/nonos_allowance",
    "userland/nonos_gitcred",
    "userland/nonos_lock",
    "userland/seq_wire_proofs"
