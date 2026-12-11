@@ -1,0 +1,26 @@
+--- a/cutils.h
++++ b/cutils.h
+@@ -1563,6 +1563,15 @@
+ 
+ /*---- Portable time functions ----*/
+ 
++#if defined(NJS_HOST_CLOCKS)
++/* NONOS: the engine makes no system calls of its own, so Date,
++ * performance and the Math.random seed read the clocks the browser lends
++ * it (eval_shim.c, njs_set_clocks): the bare target has no libc clock. */
++int64_t njs_wall_us(void);
++uint64_t njs_mono_ns(void);
++static inline uint64_t js__hrtime_ns(void) { return njs_mono_ns(); }
++static inline int64_t js__gettimeofday_us(void) { return njs_wall_us(); }
++#else
+ #ifdef _WIN32
+  // From: https://stackoverflow.com/a/26085827
+ static int gettimeofday_msvc(struct timeval *tp)
+@@ -1632,6 +1641,7 @@
+ #endif
+     return ((int64_t)tv.tv_sec * 1000000) + tv.tv_usec;
+ }
++#endif /* NJS_HOST_CLOCKS */
+ 
+ #if defined(_WIN32)
+ static inline int js_exepath(char *buffer, size_t *size_ptr) {

@@ -12,7 +12,9 @@ detail.
 ## What is in it
 
 - `vendor/`: the QuickJS-ng C core (`quickjs.c`, `libregexp.c`,
-  `libunicode.c`, `dtoa.c`), the eval shim and `dom_bindings.c`, which binds
+  `libunicode.c`, `dtoa.c`) at release `v0.18.0`, its tag, commit, archive
+  sha256, licence and local patches in [vendor/UPSTREAM.md](vendor/UPSTREAM.md);
+  the eval shim and `dom_bindings.c`, which binds
   `document`, elements, events, timers, `location`, `history` and storage to
   `njs_dom_*` callbacks the browser implements over its own node tree.
 - `shim/`: headers that declare, and do not implement, the libc symbols the

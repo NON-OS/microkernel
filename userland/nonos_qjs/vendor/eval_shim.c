@@ -64,8 +64,8 @@ static uint64_t g_deadline;
 static int g_depth;
 static int g_stopped;
 
-static int njs_interrupt(JSRuntime *rt, void *opaque) {
-    (void)rt; (void)opaque;
+static int njs_interrupt(JSContext *ctx, void *opaque) {
+    (void)ctx; (void)opaque;
     if (!g_deadline || !g_clock || g_clock() <= g_deadline) return 0;
     g_stopped = 1;
     return 1;
