@@ -127,7 +127,7 @@ src/kernel_core/init/entry/init_dma_protection.rs 1
 src/kernel_core/init/entry/init_extended_state.rs 2
     SSE/AVX/XSAVE enable. Elsewhere: fallback empty; aarch64/riscv64 enable FP in arch fpu code
 
-src/kernel_core/init/entry/init_vm_and_protection.rs 5
+src/kernel_core/init/entry/init_vm_and_protection.rs 4
     GAP: NX/SMEP/SMAP init, stack guard pages. Elsewhere: no fault-stack guard pages; aarch64 has
     own protection report
 
@@ -309,7 +309,7 @@ src/sys/clock/page/place.rs 2
 src/sys/mod.rs 6
     APIC, GDT, IDT setup. Elsewhere: aarch64/riscv64 equivalents in arch
 
-src/sys/serial/core.rs 1
+src/sys/serial/lock_phase.rs 1
     fatal-line lock always usable (not aarch64). Elsewhere: aarch64 takes it only with the MMU
     on (SCTLR_EL1.M); riscv64 shares the x86_64 arm
 
