@@ -24,6 +24,8 @@
 //! acpi <SIG> <instance> <length> <blake3 hex, or - for a table never hashed>
 //! census <class> <up|absent|missing|held> <expected> <up>[ <why>]
 //! census summary <up> <absent> <held> <missing> <green|red>
+//! cpu <vendor, 24 hex> <leaf 1 eax> l1=<ecx>.<edx> l7=<ebx>.<ecx>.<edx> x1=<ecx>.<edx>
+//! bench <mem-read|mem-copy|nvme-seq-read|tide-wave> <value> <MB/s|tok/s> <runs>
 //! log <a boot log line, scrubbed>
 //! end <the number of lines before this one>
 //! ```
@@ -36,7 +38,9 @@
 #![no_std]
 
 pub mod acpi;
+pub mod bench;
 pub mod census;
+pub mod cpu;
 pub mod parse;
 mod parse_fields;
 mod parse_line;

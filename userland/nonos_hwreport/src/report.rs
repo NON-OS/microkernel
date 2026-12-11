@@ -18,6 +18,8 @@
 //! goes in only if it fits with room left for the closing `end` line, so a
 //! report that ran out of room still parses, and says it was cut.
 
+use crate::bench::Bench;
+use crate::cpu::Cpu;
 use crate::pci::Function;
 use crate::redact::{scrub, Scrubbed};
 use crate::sink::Sink;
@@ -47,6 +49,20 @@ impl<'a> Report<'a> {
 
     pub fn pci(&mut self, f: &Function) {
         self.put(|s| pci::line(f, s));
+    }
+
+    pub fn cpu(&mut self, c: &Cpu) {
+        self.put(|s| crate::cpu::line(c, s));
+    }
+
+    /// A benchmark measured on this machine. False, and nothing written,
+    /// when it names no kind of the fixed set: the mistake of the caller to see.
+    pub fn bench(&mut self, b: &Bench) -> bool {
+        if b.kind >= crate::bench::KINDS.len() {
+            return false;
+        }
+        self.put(|s| crate::bench::line(b, s));
+        true
     }
 
     /// A 44-byte MkAcpiMeasured record; one of the wrong size is left out.

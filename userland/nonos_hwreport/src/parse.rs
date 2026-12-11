@@ -40,6 +40,9 @@ pub struct Summary {
     pub acpi: u32,
     pub log: u32,
     pub census: u32,
+    /// At most one: a report is of one machine.
+    pub cpu: u32,
+    pub bench: u32,
     pub dropped: u32,
     pub unconfined: bool,
     pub cut: bool,
