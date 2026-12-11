@@ -194,3 +194,18 @@ it; none won, so none is in the engine.
   buffer stash could save, measured by not zeroing at all: pp2048 126.5
   to 129.9 tok/s (two pairs of three), pp512 149.6 to 146.3; within the
   spread, so no stash.
+- **Reshaping attention.** Where the time of the attention goes, by elimination
+  on a guest without hardware counters: the footprint of the score matrix is
+  not it (4, 8 and 16 rows a task, about 190, 380 and 770 KB of scores:
+  the two-query scores stay at 11.4, 11.2 and 11.0% of pp2048 and the
+  value weighing at 10.0, 9.9 and 10.5%), nor the decoding of keys and
+  values (about 1.3%). The compiled scores loop is tight: per key one
+  load, one address add and two multiplies and adds, about 58 µops for
+  every 32 floating-point operations. On this core one thread issues
+  about 58 G lane operations a second on 256-bit registers and about 74
+  on 512-bit ones, each 512-bit operation about 1.6 times as slow, which
+  is why wider registers and fused multiply-add moved nothing. A
+  flash-style tile would save memory round trips, not operations, and
+  its running softmax changes the order of the sums and so every class
+  bits. Attention runs near the issue rate for its operation count: a
+  later attempt has to start from fewer operations and keep the bits.
