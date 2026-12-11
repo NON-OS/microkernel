@@ -92,7 +92,9 @@ fn how_often_testers_fail_green_code_is_counted_from_the_logs() {
     outcome.unwrap_or_else(|e| panic!("{e}"));
     let report = agent_forge::cli::testers(s.path()).unwrap_or_else(|e| panic!("{e}"));
     assert!(
-        report.contains("run 1\n")
+        report.contains("sealed test green 1\n")
+            && report.contains("no tester's test kept 0\n")
+            && report.contains("run 1\n")
             && report.contains("failed 1\n")
             && report.ends_with("share 100.0%\n"),
         "{report}"

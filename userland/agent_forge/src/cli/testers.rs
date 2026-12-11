@@ -17,6 +17,8 @@
 //! whose sealed tests all passed, read from the log of each run. The sealed tests
 //! are those of the owner; the failing test of a tester on code that passes them is more
 //! often the tester being wrong than the code, and this is how often it is.
+//! Attempts the tests of whose tester were all dropped, as never reaching the code,
+//! are counted apart: they judge nothing.
 
 use std::fs;
 use std::path::Path;
@@ -32,7 +34,7 @@ pub fn testers(runs: &Path) -> Result<String, String> {
         .collect::<Result<Vec<_>, _>>()
         .map_err(|e| format!("{}: {e}", runs.display()))?;
     dirs.sort();
-    let (mut judged, mut failing, mut from) = (0u32, 0u32, 0u32);
+    let (mut green, mut judged, mut failing, mut from) = (0u32, 0u32, 0u32, 0u32);
     for dir in dirs.iter().filter(|d| d.join("log.ntge").is_file()) {
         let read =
             |f: &str| fs::read(dir.join(f)).map_err(|e| format!("{}: {e}", dir.join(f).display()));
@@ -42,6 +44,7 @@ pub fn testers(runs: &Path) -> Result<String, String> {
         from += 1;
         for r in &records {
             if let Event::Tested { sealed_failed: 0, added_passed, added_failed, .. } = r.event {
+                green += 1;
                 if added_passed + added_failed > 0 {
                     judged += 1;
                     failing += u32::from(added_failed > 0);
@@ -54,7 +57,10 @@ pub fn testers(runs: &Path) -> Result<String, String> {
         _ => format!("{:.1}%", 100.0 * f64::from(failing) / f64::from(judged)),
     };
     Ok(format!(
-        "runs {from}\nattempts with every sealed test green and a tester's tests run {judged}\n\
-         of them, a tester's test failed {failing}\nshare {share}\n"
+        "runs {from}\nattempts with every sealed test green {green}\n\
+         of them, with no tester's test kept {}\n\
+         attempts with every sealed test green and a tester's tests run {judged}\n\
+         of them, a tester's test failed {failing}\nshare {share}\n",
+        green - judged
     ))
 }
