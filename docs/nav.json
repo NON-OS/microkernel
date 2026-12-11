@@ -92,6 +92,7 @@
         "userland/",
         "drivers/",
         "abi/",
+        "reference/",
         "hardware/",
         "apple/",
         "contributing/"
@@ -107,7 +108,20 @@
       ]
     }
   ],
-  "generated": [],
+  "generated": [
+    "reference/README.md",
+    "reference/capabilities.md",
+    "reference/capsules-a-d.md",
+    "reference/capsules-e-m.md",
+    "reference/capsules-n-r.md",
+    "reference/capsules-s-z.md",
+    "reference/shell.md",
+    "reference/syscalls-crypto-admin-graphics.md",
+    "reference/syscalls-mk-a-f.md",
+    "reference/syscalls-mk-g-p.md",
+    "reference/syscalls-mk-q-z.md",
+    "reference/syscalls-objects.md"
+  ],
   "reference_only": [
     "architecture/",
     "internals/",

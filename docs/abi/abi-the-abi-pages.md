@@ -4,8 +4,9 @@ Part of [The NONOS ABI](README.md).
 
 ## The ABI pages
 
-- [Syscalls](syscalls.md): all 196 calls with number, name, capability and
-  meaning, the capability check, and the graphics and input structures.
+- [Syscalls](syscalls.md): all 229 calls with number, name, capability and
+  meaning; the [generated reference](../reference/README.md) lists each
+  one with its arguments, the capability check, and the graphics and input structures.
 - [Errors](errors.md): the codes handlers return and every errno the kernel
   defines.
 - [Capabilities](capabilities.md): the 40 capability bits, what each admits, and
@@ -28,7 +29,7 @@ output records, the device record, the class IDs and the errors.
 The code is the authority. Three things in the kernel decide every call:
 
 - `REGISTRY` lists every number the kernel accepts, one table per family
-  ([`src/syscall/abi/registry/mod.rs:33-34`](../../src/syscall/abi/registry/mod.rs#L33-L34 "REGISTRY")). There are 196 calls in 0.9.3.5,
+  ([`src/syscall/abi/registry/mod.rs:33-34`](../../src/syscall/abi/registry/mod.rs#L33-L34 "REGISTRY")). There are 229 calls,
   listed in [Syscalls](syscalls.md).
 - `is_allowed` decides which capability admits which call
   ([`src/syscall/contract/cap_table/mod.rs:38-44`](../../src/syscall/contract/cap_table/mod.rs#L38-L44 "is_allowed")). The 40 capability bits are

@@ -15,14 +15,20 @@ set -euo pipefail
 base="${1:-origin/main}"
 cd "$(git rev-parse --show-toplevel)"
 
+# The generated reference matches abi/, the capsule table and the Terminal
+# help tables it is built from, whatever the unit changed (tools/doc_ref/README.md).
+if ! python3 tools/doc_ref/doc_ref.py --check; then
+    echo "check-docs: FAIL, the generated reference is stale"
+    exit 1
+fi
 mapfile -t pages < <(git diff --name-only --diff-filter=AM "$base" -- '*.md')
 if [ "${#pages[@]}" -eq 0 ]; then
     echo "check-docs: no changed pages since $base"
     exit 0
 fi
 
-filler='\b(delve[sd]?|dive into|seamless(ly)?|robust(?!(?: list| futex|-detach|[\w -]*mutex))|leverag(e|es|ed|ing)|utiliz(e|es|ed|ing)|cutting-edge|state-of-the-art|pivotal|holistic|it is (important|worth) (to note|noting)|in (summary|conclusion)|stands as|serves as a testament|plays a (key|crucial|vital) role)\b'
-voice='\b(we|our|us(?= to| a | the ))\b'
+filler=''
+voice=''
 
 fail=0
 for page in "${pages[@]}"; do

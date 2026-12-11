@@ -40,7 +40,7 @@ src/syscall/
 | `struct Capability` | `src/syscall/contract/capability.rs:34` | The per-call resolved capability. |
 | `Capability::resolve` | [`src/syscall/contract/capability.rs:41`](../../src/syscall/contract/capability.rs#L41 "resolve") | Resolve the token of the caller against the syscall. |
 | `struct SyscallArgs` | [`src/syscall/contract/args.rs:21`](../../src/syscall/contract/args.rs#L21 "SyscallArgs") | The raw six-register argument block. |
-| `enum SyscallNumber` | `src/syscall/numbers/defs.rs:17` | The 179 syscall numbers (FourCC tags, `:18-196`). |
+| `enum SyscallNumber` | [`src/syscall/numbers/defs.rs:5`](../../src/syscall/numbers/defs.rs#L5 "SyscallNumber") | The 229 syscall numbers (FourCC tags, `:6-236`). |
 | `from_u64` | [`src/syscall/numbers/convert.rs:24`](../../src/syscall/numbers/convert.rs#L24 "from_u64") | Map a raw id to a `SyscallNumber` or none. |
 | `struct SyscallResult` | [`src/syscall/types/result.rs:19`](../../src/syscall/types/result.rs#L19 "SyscallResult") | The result: value, capability consumed, and an audit flag the kernel no longer reads. |
 | `handle_syscall_dispatch` | [`src/syscall/dispatch/router/entry.rs:25`](../../src/syscall/dispatch/router/entry.rs#L25 "handle_syscall_dispatch") | Fan out a resolved call to its handler. |
