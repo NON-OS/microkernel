@@ -37131,6 +37131,22 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SpaceMember.chosen_join_refines",
+  "file": "NonosExtraction/ThreadJoinRefinement.lean",
+  "area": "Thread",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SpaceMember.close_len",
   "file": "NonosExtraction/LenCloseRefinement.lean",
   "area": "Len",
