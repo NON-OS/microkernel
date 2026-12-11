@@ -31,6 +31,8 @@ def fresh():
 @contextmanager
 def cold():
     db = boa.env.evm.vm.state._account_db
+    # A private py-evm field: if an upgrade moves it, fail rather than measure warm.
+    assert hasattr(db, "_journal_accessed_state"), "py-evm access journal moved"
     saved = db._journal_accessed_state
     db._journal_accessed_state = JournalDB(MemoryDB())
     try:

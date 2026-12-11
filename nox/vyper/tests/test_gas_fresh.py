@@ -56,3 +56,10 @@ def test_cold_counters_repeat_and_keep_the_checkpoints():
     with cold():
         second = measure(r, token, who)
     assert first == second and first - warm >= 2000
+
+
+def test_the_access_journal_cold_swaps_is_where_py_evm_keeps_it():
+    """cold() swaps a private py-evm field; a py-evm that moved it fails
+    here, by name, before any figure is measured warm."""
+    db = boa.env.evm.vm.state._account_db
+    assert hasattr(db, "_journal_accessed_state"), "py-evm access journal moved"
