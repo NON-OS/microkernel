@@ -76,6 +76,19 @@ class Claims(unittest.TestCase):
                   "WARRANTY; it is not private. A safe guess.\n")
         self.assertEqual(flagged(boiler), [])
 
+    def test_memory_and_kernel_terms_are_not_claims(self):
+        for term in ("A futex takes the private flag.", "A VMD has a private PCI domain.",
+                     "An anonymous mapping of 1 TiB.", "Anonymous memory of the driver's own.",
+                     "Secure zeroing runs on exit.", "The Secure Enclave is closed.",
+                     "Signing needs the private seed.", "A private or link-local address is refused.",
+                     "A frame is private to one process.", "The anonymous device proof needs a TPM.",
+                     "The safe value is empty.", "Air-gapped, safe and recovery profiles refuse it."):
+            self.assertEqual(flagged(term + "\n"), [], term)
+        # The same words as claims about the system still need their measurement.
+        for claim in ("NONOS is private.", "Your traffic is anonymous.", "The desktop is secure.",
+                      "It is private to you.", "Browsing is safe."):
+            self.assertNotEqual(flagged(claim + "\n"), [], claim)
+
     def test_whole_words_only(self):
         self.assertEqual(flagged("Unsafe blocks, privately held, a safety net, thread-safe code.\n"), [])
 

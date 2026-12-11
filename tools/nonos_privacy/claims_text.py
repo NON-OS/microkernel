@@ -25,7 +25,15 @@ CLAIM = re.compile(r"(?<![\w-])(private|privacy-preserving|secure|security-harde
 TERM = re.compile(r"(?:private|secure|safe)\s+(?:keys?|fields?|fns?|functions?|methods?|members?|modules?|items?|"
                   r"structs?|types?|repos?|repositor(?:y|ies)|branch(?:es)?|ip|address(?:es)?|use|boot|rust|code|widgets?|"
                   r"files?|mounts?|prefix(?:es)?|hal(?:f|ves)|mode|connections?)\b"
-                  r"|safe\s+to\b|fails?\s+safe\b|in\s+private\b|zero-knowledge\s+(?:proofs?|circuits?|protocols?|verifiers?|provers?)\b", re.I)
+                  r"|safe\s+to\b|fails?\s+safe\b|in\s+private\b|zero-knowledge\s+(?:proofs?|circuits?|protocols?|verifiers?|provers?)\b"
+                  # Memory, kernel and build vocabulary: the private flag of a futex, a VMD private
+                  # PCI domain, an anonymous mapping, secure zeroing, the Secure Enclave, a
+                  # signing the private seed of the key, an RFC 1918 private address.
+                  r"|private\s+(?:scalars?|flags?|words?|frames?|tokens?|domains?|pci|chain|seeds?|signing|director(?:y|ies)|"
+                  r"roots?|writes?|ops|trees?|prefixes|security\s+advisor(?:y|ies)|opaque|or\s+link-local)\b"
+                  r"|private\s+to\s+(?:one|a|its|each)\s+(?:process(?:es)?|thread|family|famil(?:y|ies)|run)\b"
+                  r"|anonymous\s+(?:memory|mappings?|mmap|pages?|ranges?|device\s+(?:proofs?|evidence))\b"
+                  r"|secure\s+(?:zeroing|enclave|memory)\b|safe\s+(?:values?|paths?|profiles?|dma|and\s+recovery)\b", re.I)
 NEGATOR = {"not", "never", "no", "nor", "neither", "without", "cannot", "can't", "isn't", "aren't", "wasn't",
            "don't", "doesn't", "won't", "avoid", "avoids", "nothing", "none", "nobody"}
 LISTED = {"or", "and", "nor", "as", "private", "privacy-preserving", "secure", "security-hardened", "safe",
