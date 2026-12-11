@@ -20,7 +20,7 @@
 //! yet judged is read here, through the same path as a class driver
 //! read, and judged. Under Allow nothing is read and nothing changes.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::mux::Mux;
 use super::mux_config::config_at;
@@ -56,7 +56,7 @@ impl Mux {
                 }
             };
             if let Standing::Held { .. } = self.share.auth.judge(slot, value, config.as_deref()) {
-                let _ = mk_debug(HELD.as_ptr(), HELD.len());
+                let _ = debug_line(HELD.as_ref());
             }
         }
         match auth(self) {

@@ -23,7 +23,7 @@
 
 use alloc::format;
 
-use nonos_libc::{mk_debug, mk_pci_config_read, mk_pci_config_write};
+use nonos_libc::{slice::bytes::debug_line, mk_pci_config_read, mk_pci_config_write};
 
 use super::intel_ports_plan::{restore_steps, switch_steps, took, wants, Masks};
 use super::intel_ports_plan::{SUBSYSTEM, USB2PRM, USB3PRM};
@@ -70,5 +70,5 @@ impl Switched {
 
 fn say(line: &str) {
     let line = format!("[driver_xhci] {line}\n");
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
 }

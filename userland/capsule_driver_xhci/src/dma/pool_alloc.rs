@@ -17,7 +17,7 @@ use super::page::{MAX_PAGES_PER_GRANT, PAGE_SIZE};
 use super::pool::DmaPool;
 use super::region::DmaRegion;
 use crate::error::{XhciError, XhciResult};
-use nonos_libc::{mk_dma_map, DmaMapOut};
+use nonos_libc::{slice::into::dma_map_into, DmaMapOut};
 impl DmaPool {
     pub fn alloc(&self, requested: u64) -> XhciResult<DmaRegion> {
         if requested == 0 {
@@ -28,7 +28,7 @@ impl DmaPool {
             return Err(XhciError::ControllerUnsupported);
         }
         let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
-        let r = mk_dma_map(self.device_id, self.claim_epoch, length, 0, &mut out);
+        let r = dma_map_into(self.device_id, self.claim_epoch, length, 0, &mut out);
         if r < 0 {
             return Err(XhciError::BrokerCallFailed(r));
         }

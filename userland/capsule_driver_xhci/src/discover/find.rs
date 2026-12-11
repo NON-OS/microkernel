@@ -21,7 +21,7 @@
 
 use crate::constants::CLASS_USB_HOST_XHCI;
 use alloc::vec::Vec;
-use nonos_libc::{mk_device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_FDT, BUS_KIND_PCI};
+use nonos_libc::{slice::broker::device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_FDT, BUS_KIND_PCI};
 
 use super::found::Found;
 use super::thunderbolt::is_thunderbolt;
@@ -36,7 +36,7 @@ const PCI_PROGIF_XHCI: u8 = 0x30;
 pub fn find_all_xhci() -> Vec<Found> {
     // The xHCI class only: a list of every class lost those past MAX_DEVICES.
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(CLASS_USB_HOST_XHCI, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(CLASS_USB_HOST_XHCI, &mut buf[..MAX_DEVICES as usize]);
     if n <= 0 {
         return Vec::new();
     }

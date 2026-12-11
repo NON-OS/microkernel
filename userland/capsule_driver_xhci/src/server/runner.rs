@@ -24,7 +24,7 @@ use crate::server::service_interrupts::service_interrupts;
 use crate::setup::Driver;
 use alloc::vec;
 use alloc::vec::Vec;
-use nonos_libc::{mk_ipc_recv_from, Deadline};
+use nonos_libc::{ipc_recv_from, Deadline};
 const PORTS_REPLY: usize =
     RESP_HDR_LEN + STATUS_LEN + PORT_STATUS_HEADER_BYTES + MAX_PORTS_REPORTED * PORT_ENTRY_BYTES;
 const BULK_REPLY: usize = RESP_HDR_LEN + STATUS_LEN + BULK_HEADER_LEN + BULK_MAX;
@@ -48,7 +48,7 @@ pub fn run(drivers: Vec<Driver>) -> ! {
             service_interrupts(ctx);
         }
         let mut sender_pid: u32 = 0;
-        let n = mk_ipc_recv_from(0, rx.as_mut_ptr(), rx.len(), SWEEP_MS, &mut sender_pid);
+        let n = ipc_recv_from(0, &mut rx[..], SWEEP_MS, &mut sender_pid, None);
         crate::server::reply::set_sender(sender_pid);
         if !nonos_libc::recv_ready(n) {
             continue;

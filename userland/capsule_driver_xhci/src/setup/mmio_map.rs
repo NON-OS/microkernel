@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 use crate::error::{XhciError, XhciResult};
-use nonos_libc::{mk_device_release, mk_mmio_map, MmioMapOut};
+use nonos_libc::{mk_device_release, slice::into::mmio_map_into, MmioMapOut};
 const BAR_INDEX: u32 = 0;
 /// How much of BAR0 is mapped. It must reach the doorbell array and the
 /// extended capabilities, which carry the legacy handoff and the port
@@ -28,7 +28,7 @@ const PAGE_MASK: u64 = 0xFFF;
 pub fn mmio_map(device_id: u64, claim_epoch: u64, bar0_size: u64) -> XhciResult<MmioMapOut> {
     let mut out = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
     let length = bar0_size.min(REGISTER_WINDOW_LEN) & !PAGE_MASK;
-    let r = mk_mmio_map(device_id, claim_epoch, BAR_INDEX, 0, 0, length, &mut out);
+    let r = mmio_map_into(device_id, claim_epoch, BAR_INDEX, 0, 0, length, &mut out);
     if r < 0 {
         /* Nothing is mapped yet, so the claim is all there is to give back; the
          * caller returns at once and would otherwise keep the controller. */

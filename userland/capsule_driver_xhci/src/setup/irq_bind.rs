@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-use nonos_libc::{mk_irq_bind, IrqBindOut, MK_IRQ_BIND_MSI, MK_IRQ_BIND_MSIX};
+use nonos_libc::{slice::into::irq_bind_into, IrqBindOut, MK_IRQ_BIND_MSI, MK_IRQ_BIND_MSIX};
 
 use crate::discover::Found;
 
@@ -29,14 +29,14 @@ use crate::discover::Found;
 pub fn irq_bind(dev: Found, claim_epoch: u64) -> IrqBindOut {
     if !dev.on_pci {
         let mut out = IrqBindOut { grant_id: 0, vector: 0 };
-        if dev.spi != 0 && mk_irq_bind(dev.device_id, claim_epoch, dev.spi, 0, 0, &mut out) >= 0 {
+        if dev.spi != 0 && irq_bind_into(dev.device_id, claim_epoch, dev.spi, 0, 0, &mut out) >= 0 {
             return out;
         }
         return IrqBindOut { grant_id: 0, vector: 0 };
     }
     for kind in [MK_IRQ_BIND_MSIX, MK_IRQ_BIND_MSI] {
         let mut out = IrqBindOut { grant_id: 0, vector: 0 };
-        if mk_irq_bind(dev.device_id, claim_epoch, 0, kind, 1, &mut out) >= 0 {
+        if irq_bind_into(dev.device_id, claim_epoch, 0, kind, 1, &mut out) >= 0 {
             return out;
         }
     }
