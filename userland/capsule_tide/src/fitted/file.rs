@@ -13,21 +13,23 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The file of a fitted model on the data volume, by the name of its digest, read
-//! whole when it is no longer than a file of the shape of the model can be.
+//! The file of a fitted model, by the name of its digest: imported from the disk
+//! plan as a model file is, the kernel holding it to its SHA-256 and to the
+//! length a fit of the shape of the model has, then read whole.
 
+use crate::volume::verified;
 use alloc::vec;
 use alloc::vec::Vec;
-use nonos_libc::{mk_data_read, mk_data_stat};
+use nonos_libc::mk_data_read;
 
 /// The most one read returns.
 const READ: usize = 4 << 20;
 
-/// The file named `name`, if the volume has it and it is at most `most`
-/// bytes; any read that fails is no file.
-pub fn read(name: &[u8], most: u64) -> Option<Vec<u8>> {
-    let len = u64::try_from(mk_data_stat(name)).ok().filter(|l| *l <= most)?;
-    let len = usize::try_from(len).ok()?;
+/// The file named `name` whose SHA-256 is `sha256` and length `len`, if
+/// the volume holds it or the plan has it to import; any refusal or failed
+/// read is no file.
+pub fn read(name: &[u8], sha256: &[u8; 32], len: usize) -> Option<Vec<u8>> {
+    verified(name, sha256, len as u64).ok()?;
     let mut out = vec![0u8; len];
     let mut at = 0;
     while at < len {

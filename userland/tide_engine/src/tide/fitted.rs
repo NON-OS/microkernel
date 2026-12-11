@@ -22,9 +22,6 @@
 use crate::forward::Routes;
 use alloc::vec;
 use alloc::vec::Vec;
-use nonos_hash::Sha256;
-
-const DOMAIN: &[u8] = b"tide.fitted.v1";
 
 /// How often the experts of each layer were chosen.
 pub struct Profile {
@@ -90,16 +87,6 @@ pub struct Fitted {
 }
 
 impl Fitted {
-    /// The digest receipts name a fitted model by: those of the full model, and
-    /// every layer kept experts as its file holds them (`fitted_file`).
-    pub fn digest(&self, model_sha256: &[u8; 32]) -> [u8; 32] {
-        let mut h = Sha256::new();
-        h.update(DOMAIN);
-        h.update(model_sha256);
-        h.update(&self.to_bytes());
-        h.finalize()
-    }
-
     pub fn experts(&self) -> usize {
         self.keep.iter().map(Vec::len).sum()
     }

@@ -79,6 +79,7 @@ fn a_fitted_model_is_the_full_model_read_less() {
 
     let sha = [5; 32];
     let none = Fitted { keep: vec![Vec::new(); m.cfg.n_layer] };
-    assert_ne!(fitted.digest(&sha), none.digest(&sha));
-    assert_ne!(fitted.digest(&sha), fitted.digest(&[6; 32]), "the full model is part of the name");
+    assert_ne!(fitted.digest(&sha, x.count), none.digest(&sha, x.count));
+    let file = fitted.file(&sha, x.count).unwrap();
+    assert_eq!(Fitted::from_file(&file, m.cfg.n_layer, x.count, &sha), Ok(fitted));
 }

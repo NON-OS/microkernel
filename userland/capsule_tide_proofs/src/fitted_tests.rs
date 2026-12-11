@@ -18,7 +18,7 @@
 //! named, whose experts fit the memory left. Every other request is the
 //! those of full model, and the fitted file has the volume name of its digest.
 
-use crate::fitted_rule::{choose, most_bytes, Asked, Why};
+use crate::fitted_rule::{choose, Asked, Why};
 use crate::text::fitted_name;
 use tide_engine::tide::{Fitted, FittedError};
 
@@ -34,8 +34,8 @@ fn asked(fitted: &[u8; 32], allowed: bool, experts: usize) -> Asked<'_> {
 
 #[test]
 fn a_fitted_model_named_allowed_and_fitting_is_served() {
-    let name = fit().digest(&MODEL);
-    let bytes = fit().to_bytes();
+    let bytes = fit().file(&MODEL, 4).unwrap();
+    let name = fit().digest(&MODEL, 4).unwrap();
     let got = choose(&asked(&name, true, 4), Some(&bytes), |f| f.experts() as u64 * 10, 30);
     assert_eq!(got, Ok(fit()));
     let full = choose(&asked(&name, true, 4), Some(&bytes), |f| f.experts() as u64 * 10, 29);
@@ -44,25 +44,18 @@ fn a_fitted_model_named_allowed_and_fitting_is_served() {
 
 #[test]
 fn every_other_request_is_served_the_full_model() {
-    let name = fit().digest(&MODEL);
-    let bytes = fit().to_bytes();
+    let bytes = fit().file(&MODEL, 4).unwrap();
+    let name = fit().digest(&MODEL, 4).unwrap();
     let any = |_: &Fitted| 0;
     assert_eq!(choose(&asked(&[0; 32], true, 4), Some(&bytes), any, 1), Err(Why::NotNamed));
     assert_eq!(choose(&asked(&name, false, 4), Some(&bytes), any, 1), Err(Why::NotAllowed));
     assert_eq!(choose(&asked(&name, true, 0), Some(&bytes), any, 1), Err(Why::NoExperts));
     assert_eq!(choose(&asked(&name, true, 4), None, any, 1), Err(Why::NoFile));
-    let other = Fitted { keep: vec![vec![1], vec![0]] }.digest(&MODEL);
+    let other = Fitted { keep: vec![vec![1], vec![0]] }.digest(&MODEL, 4).unwrap();
     let digest = Err(Why::Refused(FittedError::Digest));
     assert_eq!(choose(&asked(&other, true, 4), Some(&bytes), any, 1), digest);
-    let shape = Err(Why::Refused(FittedError::Expert));
-    assert_eq!(choose(&asked(&name, true, 2), Some(&bytes), any, 1), shape, "expert 2 of 2");
-}
-
-#[test]
-fn the_longest_file_keeps_every_expert_of_every_layer() {
-    let all = Fitted { keep: vec![(0..4).collect(); 2] };
-    assert_eq!(all.to_bytes().len() as u64, most_bytes(2, 4));
-    assert_eq!(most_bytes(usize::MAX, usize::MAX), u64::MAX, "saturates");
+    let shape = Err(Why::Refused(FittedError::Length));
+    assert_eq!(choose(&asked(&name, true, 16), Some(&bytes), any, 1), shape, "two bytes a layer");
 }
 
 #[test]

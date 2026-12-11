@@ -70,9 +70,9 @@ fn main() {
     };
     let expert = (gate.bytes + up.bytes + down.bytes) / x.count as u64;
     let fitted = profile.borrow().fit(budget, expert);
-    let file = tide_bench::fitted::write(Path::new(&args[1]), &fitted, Path::new("."))
+    let file = tide_bench::fitted::write(Path::new(&args[1]), &fitted, x.count, Path::new("."))
         .unwrap_or_else(|e| fail(e));
-    println!("fitted model written to {}: put it on the data volume by that name", file.display());
+    println!("fitted model written to {}: lay it on the disk plan with --import", file.display());
     let cache =
         ExpertCache::load(&fitted, &cfg, &refs, &mut io).unwrap_or_else(|e| fail(format!("{e:?}")));
     println!(

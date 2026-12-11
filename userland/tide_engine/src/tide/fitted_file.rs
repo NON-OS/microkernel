@@ -13,77 +13,97 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A fitted model as a file: per layer, the count of experts it keeps and
-//! each kept expert, as u32 LE, the bytes its digest hashes after the full
-//! those of model. A host that profiled a workload writes it; an engine reads it
-//! back and serves it only when the bytes give the digest the request
-//! named, so the file needs no signature of its own: the digest is the
-//! name, and the digest of the full model is in it.
+//! A fitted model as a file: `tide.fitted.v1`, the SHA-256 of the full model,
+//! then per layer a bitmap of the experts it keeps, expert e at bit e % 8
+//! of byte e / 8. Its length follows from the shape of the model alone, and
+//! its digest, the one receipts name, is SHA-256 of the file: so a host
+//! lays it on the disk plan as it lays a model file, and engine.tide
+//! imports it by digest and length as it imports those of a model, the kernel
+//! checking the hash. The file needs no signature of its own: the full
+//! the digest of model is in it.
 
 use super::Fitted;
+use alloc::vec;
 use alloc::vec::Vec;
+use nonos_hash::sha256;
+
+const DOMAIN: &[u8] = b"tide.fitted.v1";
 
 /// Why a fitted file is not a fitted model of this model.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FittedError {
-    /// The bytes end inside a count or an expert, or run past the last layer.
+    /// Not the length a fitted file of the shape of the model has.
     Length,
-    /// The experts of a layer are not strictly ascending.
-    Order,
+    /// Not a fitted file, or a fit of another model.
+    Model,
     /// An expert the model does not have.
     Expert,
-    /// The bytes are a fitted model, but not the one the request named.
+    /// The bytes are not the fitted model the request named.
     Digest,
 }
 
+fn row(experts: usize) -> usize {
+    experts.div_ceil(8)
+}
+
 impl Fitted {
-    /// The bytes of the file: the body the digest hashes.
-    pub fn to_bytes(&self) -> Vec<u8> {
-        let mut out = Vec::new();
-        for k in &self.keep {
-            out.extend_from_slice(&(k.len() as u32).to_le_bytes());
-            k.iter().for_each(|e| out.extend_from_slice(&(*e as u32).to_le_bytes()));
-        }
-        out
+    /// The length of a fitted file of `layers` layers of `experts` experts.
+    pub fn file_len(layers: usize, experts: usize) -> usize {
+        DOMAIN.len() + 32 + layers.saturating_mul(row(experts))
     }
 
-    /// The fitted model in `bytes`, for a model of `layers` layers of
-    /// `experts` experts each, refused unless every layer is there, each
-    /// ascending, each expert one the model has, and nothing follows.
-    pub fn from_bytes(bytes: &[u8], layers: usize, experts: usize) -> Result<Fitted, FittedError> {
-        let mut words = bytes.chunks(4);
-        let mut next = || -> Result<usize, FittedError> {
-            let w = words.next().ok_or(FittedError::Length)?;
-            let w: [u8; 4] = w.try_into().map_err(|_| FittedError::Length)?;
-            Ok(u32::from_le_bytes(w) as usize)
-        };
-        let mut keep = Vec::with_capacity(layers);
-        for _ in 0..layers {
-            let n = next()?;
-            if n > experts {
-                return Err(FittedError::Expert);
-            }
-            let mut kept: Vec<usize> = Vec::with_capacity(n);
-            for _ in 0..n {
-                let e = next()?;
+    /// The file of this fit of the model `model_sha256`, whose layers have
+    /// `experts` experts each.
+    pub fn file(&self, model_sha256: &[u8; 32], experts: usize) -> Result<Vec<u8>, FittedError> {
+        let mut out = vec![0u8; Fitted::file_len(self.keep.len(), experts)];
+        out[..DOMAIN.len()].copy_from_slice(DOMAIN);
+        out[DOMAIN.len()..DOMAIN.len() + 32].copy_from_slice(model_sha256);
+        let bits = &mut out[DOMAIN.len() + 32..];
+        for (l, kept) in self.keep.iter().enumerate() {
+            for &e in kept {
                 if e >= experts {
                     return Err(FittedError::Expert);
                 }
-                if kept.last().is_some_and(|p| *p >= e) {
-                    return Err(FittedError::Order);
-                }
-                kept.push(e);
+                bits[l * row(experts) + e / 8] |= 1 << (e % 8);
+            }
+        }
+        Ok(out)
+    }
+
+    /// The digest receipts name this fit by: SHA-256 of its file.
+    pub fn digest(&self, model_sha256: &[u8; 32], experts: usize) -> Result<[u8; 32], FittedError> {
+        Ok(sha256(&self.file(model_sha256, experts)?))
+    }
+
+    /// The fit in `bytes`, of the model `model_sha256` with `layers` layers
+    /// of `experts` experts each, its experts ascending.
+    pub fn from_file(
+        bytes: &[u8],
+        layers: usize,
+        experts: usize,
+        model_sha256: &[u8; 32],
+    ) -> Result<Fitted, FittedError> {
+        if bytes.len() != Fitted::file_len(layers, experts) {
+            return Err(FittedError::Length);
+        }
+        let (head, bits) = bytes.split_at(DOMAIN.len() + 32);
+        if &head[..DOMAIN.len()] != DOMAIN || &head[DOMAIN.len()..] != model_sha256 {
+            return Err(FittedError::Model);
+        }
+        let mut keep = Vec::with_capacity(layers);
+        for r in bits.chunks(row(experts).max(1)).take(layers) {
+            let set = (0..r.len() * 8).filter(|e| r[e / 8] & (1 << (e % 8)) != 0);
+            let kept: Vec<usize> = set.collect();
+            if kept.last().is_some_and(|e| *e >= experts) {
+                return Err(FittedError::Expert);
             }
             keep.push(kept);
         }
-        if next().is_ok() {
-            return Err(FittedError::Length);
-        }
+        keep.resize(layers, Vec::new());
         Ok(Fitted { keep })
     }
 
-    /// As `from_bytes`, and the fitted model of `model_sha256` named
-    /// `fitted_sha256`.
+    /// As `from_file`, and the fit whose digest is `fitted_sha256`.
     pub fn named(
         bytes: &[u8],
         layers: usize,
@@ -91,10 +111,9 @@ impl Fitted {
         model_sha256: &[u8; 32],
         fitted_sha256: &[u8; 32],
     ) -> Result<Fitted, FittedError> {
-        let f = Fitted::from_bytes(bytes, layers, experts)?;
-        if f.digest(model_sha256) != *fitted_sha256 {
+        if sha256(bytes) != *fitted_sha256 {
             return Err(FittedError::Digest);
         }
-        Ok(f)
+        Fitted::from_file(bytes, layers, experts, model_sha256)
     }
 }

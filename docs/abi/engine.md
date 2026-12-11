@@ -38,14 +38,17 @@ the SSD, a layer at a time. With `allow_fitted`, the engine may serve a
 fitted model (a compact model of the experts and neurons this machine work
 uses, with the full model as fallback) only if it passed the same sealed
 tests as the full one; the receipt names whichever produced the tokens.
-engine.tide serves a fitted mixture when the model is streamed: the file
-`/tide-fitted-<digest in hex>` on the data volume holds, per layer, the
-count of experts kept and each one (u32 LE), and is used only if SHA-256
-of `tide.fitted.v1`, the digest of the model and those bytes is the fitted
-digest asked for and its experts fit the memory left. A fitted mixture
-gives the bits of the full model, so it passes every test the full model
-passes. Any other request is served the full model, and says why on the
-kernel log.
+engine.tide serves a fitted mixture when the model is streamed. A fitted
+the file of model is `tide.fitted.v1`, the SHA-256 of the full model, then per layer
+a bitmap of the experts kept (expert e at bit e % 8 of byte e / 8), and
+the fitted digest is SHA-256 of that file. Its length follows from the
+the shape of model, so a host lays it on the disk plan beside the model
+(`tide-fit` writes it) and engine.tide imports it as
+`/tide-fitted-<digest in hex>` by digest and length, the kernel checking
+the hash, and serves it if it is a fit of the model opened and its
+experts fit the memory left. A fitted mixture gives the full model
+bits, so it passes every test the full model passes. Any other request
+is served the full model, and says why on the kernel log.
 
 A model split across files (gguf-split `-00001-of-0000N` parts) is named
 by the digest of its first part, the part that holds the metadata of the model; the

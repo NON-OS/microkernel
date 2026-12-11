@@ -41,18 +41,12 @@ pub enum Why {
     NotAllowed,
     /// The model is not a mixture: nothing to fit.
     NoExperts,
-    /// No file of the fitted model on the volume, or one past `most_bytes`.
+    /// No file of the digest asked for, on the volume or the disk plan.
     NoFile,
     /// A file that is not the fitted model named.
     Refused(FittedError),
     /// Its experts do not fit the memory left.
     Room,
-}
-
-/// The longest a fitted file of the shape of the model can be: every layer
-/// keeping every expert.
-pub fn most_bytes(layers: usize, experts: usize) -> u64 {
-    (layers as u64).saturating_mul((experts as u64).saturating_add(1)).saturating_mul(4)
 }
 
 /// Whether the file is to be looked for at all.

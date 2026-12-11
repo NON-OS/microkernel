@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The file of a fitted model, written where a host puts it for engine.tide:
-//! named `tide-fitted-<digest>` after the digest of the model it fits,
-//! which is SHA-256 of the file of the model (the first part of a split model, which
-//! holds its metadata), as the catalogue names it.
+//! named `tide-fitted-<digest>`, the SHA-256 of the file, for the model whose
+//! digest is SHA-256 of the file of the model (the first part of a split model,
+//! which holds its metadata), as the catalogue names it. A host lays it on
+//! the disk plan beside the model (tools/nonos-data-plan.py --import).
 
 use nonos_hash::Sha256;
 use std::io::Read;
@@ -35,16 +36,15 @@ fn model_sha256(model: &Path) -> Result<[u8; 32], String> {
     }
 }
 
-/// The volume file name of `fitted` as a fit of the model at `model`.
-pub fn name(model: &Path, fitted: &Fitted) -> Result<String, String> {
-    let digest = fitted.digest(&model_sha256(model)?);
-    Ok(digest.iter().fold(String::from("tide-fitted-"), |s, b| s + &format!("{b:02x}")))
-}
-
-/// Writes `fitted` into `dir` under its name and returns the path.
-pub fn write(model: &Path, fitted: &Fitted, dir: &Path) -> Result<PathBuf, String> {
-    let path = dir.join(name(model, fitted)?);
-    std::fs::write(&path, fitted.to_bytes()).map_err(|e| format!("{}: {e}", path.display()))?;
+/// Writes `fitted`, a fit of the model at `model` whose layers have
+/// `experts` experts, into `dir` under its name, and returns the path.
+pub fn write(model: &Path, fitted: &Fitted, experts: usize, dir: &Path) -> Result<PathBuf, String> {
+    let file = fitted.file(&model_sha256(model)?, experts).map_err(|e| format!("{e:?}"))?;
+    let name = nonos_hash::sha256(&file)
+        .iter()
+        .fold(String::from("tide-fitted-"), |s, b| s + &format!("{b:02x}"));
+    let path = dir.join(name);
+    std::fs::write(&path, &file).map_err(|e| format!("{}: {e}", path.display()))?;
     Ok(path)
 }
 
@@ -53,20 +53,22 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_file_reads_back_under_the_digest_of_its_model() {
+    fn the_file_reads_back_under_its_own_digest() {
         let dir = std::env::temp_dir().join(format!("tide-fitted-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let model = dir.join("model.gguf");
         std::fs::write(&model, b"a model's bytes").unwrap();
+        let sha = nonos_hash::sha256(b"a model's bytes");
         let fitted = Fitted { keep: vec![vec![0, 2], Vec::new()] };
-        let path = write(&model, &fitted, &dir).unwrap();
-        let digest = fitted.digest(&nonos_hash::sha256(b"a model's bytes"));
+        let path = write(&model, &fitted, 4, &dir).unwrap();
+        let digest = fitted.digest(&sha, 4).unwrap();
         let hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
         assert_eq!(path.file_name().unwrap().to_str().unwrap(), format!("tide-fitted-{hex}"));
         let back = std::fs::read(&path).unwrap();
-        let named = Fitted::named(&back, 2, 4, &nonos_hash::sha256(b"a model's bytes"), &digest);
-        assert_eq!(named, Ok(fitted));
-        assert!(write(&dir.join("absent"), &Fitted { keep: Vec::new() }, &dir).is_err());
+        assert_eq!(Fitted::named(&back, 2, 4, &sha, &digest), Ok(fitted));
+        assert!(write(&dir.join("absent"), &Fitted { keep: Vec::new() }, 4, &dir).is_err());
+        let past = Fitted { keep: vec![vec![4]] };
+        assert!(write(&model, &past, 4, &dir).is_err(), "an expert the model lacks");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

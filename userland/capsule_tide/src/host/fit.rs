@@ -18,11 +18,11 @@
 //! the open says why on the kernel log.
 
 use crate::fitted::file;
-use crate::fitted::rule::{choose, most_bytes, wanted, Asked, Why};
+use crate::fitted::rule::{choose, wanted, Asked, Why};
 use crate::stats::note;
 use crate::text::fitted_name;
 use tide_engine::model::{Config, ModelRefs};
-use tide_engine::tide::{ExpertCache, Prefetch};
+use tide_engine::tide::{ExpertCache, Fitted, Prefetch};
 
 /// The experts kept, or none, with `room` the bytes still free.
 pub fn kept(
@@ -33,7 +33,8 @@ pub fn kept(
     room: u64,
 ) -> Option<ExpertCache> {
     let chosen = wanted(a).and_then(|()| {
-        let bytes = file::read(&fitted_name(a.fitted), most_bytes(a.layers, a.experts));
+        let len = Fitted::file_len(a.layers, a.experts);
+        let bytes = file::read(&fitted_name(a.fitted), a.fitted, len);
         choose(a, bytes.as_deref(), |f| ExpertCache::size(f, cfg, refs), room)
     });
     let why = match chosen {
