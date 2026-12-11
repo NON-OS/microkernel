@@ -16,7 +16,7 @@
 
 use alloc::vec;
 use alloc::vec::Vec;
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::fault::{fault, Fault};
 use super::pace::POLL_MS;
@@ -28,14 +28,7 @@ const REPLY_MAX: usize = 36 * 1024;
 /// waiting at most `POLL_MS`.
 pub fn exchange(port: u32, frame: &[u8]) -> Result<Vec<u8>, Fault> {
     let mut rx = vec![0u8; REPLY_MAX];
-    let n = mk_ipc_call_timeout(
-        port as u64,
-        frame.as_ptr(),
-        frame.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        POLL_MS,
-    );
+    let n = ipc_call(port as u64, &frame, &mut rx[..], POLL_MS);
     if n < 0 {
         return Err(fault(n));
     }
