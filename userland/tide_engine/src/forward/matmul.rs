@@ -64,7 +64,10 @@ pub fn multiply(cx: Ctx, t: &TensorRef, p: &Prepared) -> Vec<f32> {
     // Laid out weight row by weight row, so each task owns a contiguous run.
     let tiled = p.packed(cx);
     let spills = tiled.is_some_and(|p| p.len() > crate::kernels::l2_bytes() / 2);
-    let per = if spills { TILED_ROWS_PER_TASK } else { ROWS_PER_TASK };
+    // One activation, a decoding step: the rows of a task are one stream the
+    // row kernels prefetch ahead in, and a fresh task starts cold, so a
+    // decoding task takes four tiles' rows too.
+    let per = if spills || batch == 1 { TILED_ROWS_PER_TASK } else { ROWS_PER_TASK };
     if let (Some(packed), Some((kind, rows))) = (&tiled, &quantized) {
         if serves(k, *kind, batch) {
             let x = Inputs { w, row_bytes, kind: *kind, acts: rows, packed };

@@ -37,6 +37,16 @@ design they change is in [design.md](design.md).
   faster), llama.cpp built for AVX2 alone at 19.04 on average in the
   same loop; the VNNI class unchanged (22.81 and 23.07).
 
+- **Decoding tasks of 64 rows.** A decoding matmul hands out 64 weight
+  rows a task in place of 16. The row kernels prefetch 12 blocks ahead
+  within a task run of rows, so the first blocks of each task arrive cold;
+  four times fewer tasks, four times fewer cold starts. The same row
+  kernels in the same order, so the bits are unchanged. tg128, 4
+  threads: VNNI 21.76 to 24.82 tok/s over six pairs (+14%, six faster),
+  AMX 22.41 to 26.10 and AVX2 20.04 to 23.18 over three (+16% each,
+  every pair faster); llama.cpp in the same loop at 22.31 (no-AMX
+  build), 17.77 (AMX build) and 21.95 (AVX2 build).
+
 ## Set aside
 
 Each was bit-exact and measured in interleaved pairs at pp2048 on an
