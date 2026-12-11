@@ -12,7 +12,8 @@
     feature = "nonos-tool-capsules",
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-test262"),
-    all(feature = "nonos-dev-attest", feature = "nonos-capsule-libcxx-test")
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-libcxx-test"),
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-zig-test")
 ))]
 #[macro_use]
 mod embed_macro;

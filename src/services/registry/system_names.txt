@@ -344,6 +344,7 @@ endpoint.tool.sh.reply
 endpoint.tool.test262.reply
 endpoint.tool.tokei.reply
 endpoint.tool.wasm.reply
+endpoint.tool.zig-test.reply
 endpoint.toolkit.reply
 endpoint.user_files.reply
 endpoint.wallpaper.reply
@@ -422,6 +423,7 @@ tool.sh
 tool.test262
 tool.tokei
 tool.wasm
+tool.zig-test
 toolkit
 user_files
 vfs_pool

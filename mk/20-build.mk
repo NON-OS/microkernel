@@ -688,6 +688,7 @@ include userland/capsule_go_tests/Capsule.mk
 include userland/capsule_wasm/Capsule.mk
 include userland/capsule_test262/Capsule.mk
 include userland/capsule_libcxx_test/Capsule.mk
+include userland/capsule_zig_test/Capsule.mk
 include userland/capsule_wasm_spec/Capsule.mk
 include userland/capsule_echo/Capsule.mk
 include userland/capsule_sh/Capsule.mk
