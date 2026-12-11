@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_service_lookup, mk_yield};
+use nonos_libc::{slice::service::service_lookup_into, mk_yield};
 
 use crate::state::{set_udp_port, LOCAL_PORT};
 use crate::udp_client;
@@ -30,7 +30,7 @@ pub enum SetupError {
 pub fn run() -> Result<(), SetupError> {
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = mk_service_lookup(UDP_NAME.as_ptr(), UDP_NAME.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(UDP_NAME.as_ref(), Some(&mut port), Some(&mut pid));
     if rc != 0 || port == 0 {
         return Err(SetupError::UdpMissing);
     }
