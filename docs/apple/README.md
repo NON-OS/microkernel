@@ -10,7 +10,7 @@ program of work, row by row, is [the roadmap](../roadmap/apple.md).
 | [installer/](installer/README.md) | `nonos-install-mac`: overview, design, interfaces, operations |
 | [install-a1-dev.md](install-a1-dev.md) | Installing the first stage with the development build of the installer, step by step, and removing it |
 | [install-partition.md](install-partition.md) | Installing with the partition build: the boot area and data area beside macOS, and removing them |
-| [release-signing.md](release-signing.md) | Building and signing a release `boot.bin` and installer: what runs on the build host, what the release signer signs |
+| [release-signing.md](release-signing.md) | Building and signing a release `boot.bin` and installer: what runs on the build machine, what the release signer signs |
 | [a1-stage1-on-the-panel.md](a1-stage1-on-the-panel.md) | Row A1: what the first stage must show on the panel, and how the run is filed |
 | [macos-intact.md](macos-intact.md) | Row A-16: macOS boot policy before the install, and what must read the same after |
 | [rollback.md](rollback.md) | Rollback protection without a TPM: the stage compiled floor and the recorded floor of the boot area |

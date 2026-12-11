@@ -124,7 +124,7 @@ What the stage does not do yet:
   no userspace. That refusal is that of the kernel, and correct; the stage
   report is a design waiting for review.
 
-The pure modules are tested on the host in `userland/apple_stage1_proofs`.
+The pure modules are unit-tested in `userland/apple_stage1_proofs`.
 `make nonos-mk-apple-stage1-check` boots the stage under QEMU as iBoot would
 (`scripts/check_apple_stage1.py`): an Apple device tree and boot arguments in
 RAM at 1 TiB as on an M3 or later, the raw image at three 16 KiB-aligned

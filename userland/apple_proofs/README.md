@@ -1,6 +1,6 @@
 # apple_proofs
 
-Host tests for the pure parts of the Apple silicon support of the kernel, mounted by
+Unit tests for the pure parts of the Apple silicon support of the kernel, mounted by
 `#[path]` from `src/arch/aarch64/apple/`:
 
 - `fiq_sources.rs`: which of the FIQ sources of a core is raising a FIQ (the

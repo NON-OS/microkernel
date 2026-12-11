@@ -1,6 +1,6 @@
 # apple_stage1_proofs
 
-Host tests for the pure parts of `nonos-apple-stage1`, the NONOS first stage
+Unit tests for the pure parts of `nonos-apple-stage1`, the NONOS first stage
 for Apple silicon, mounted by `#[path]`:
 
 - `boot_args.rs`: the boot arguments iBoot passes in x0, laid out as XNU
@@ -89,7 +89,7 @@ for Apple silicon, mounted by `#[path]`:
 - `start.rs`: the writes that start a core, worked out before any is made:
   RVBAR at the implementation registers of the core, left alone when iBoot locked
   it to the entry already, then its system bit and the start of its cluster bit at
-  the power manager first window plus the SoC offset (0x34000 on an M5).
+  the first window of the power manager plus the SoC offset (0x34000 on an M5).
   A RVBAR locked elsewhere, a misaligned entry, an unknown SoC and a second
   die are refused. A six-core cluster fifth and sixth cores share their
   system bit with the first two of the next cluster, as m1n1 writes it on the M4
