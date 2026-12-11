@@ -23,5 +23,5 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_acpi
 # the EC, and nothing that acts beyond them (src/release/rule.rs).
 CAPSULE_CARGO_FEATURES   := release-power-only
 
-CAPSULE_IPC_PEERS        := app.browser app.terminal desktop_shell driver.* net.dns net.sockets power tool.tokei vfs_pool
+CAPSULE_IPC_PEERS        := app.browser app.terminal desktop_shell driver.gpio0 driver.i2c_hid0 driver.i2c_pci0 driver.ps2_kbd0 driver.spi_hid0 net.dns net.sockets power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

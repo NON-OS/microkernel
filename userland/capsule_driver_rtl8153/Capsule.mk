@@ -27,5 +27,5 @@ CAPSULE_REQUIRED_CAPS    := 0x18
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/rtl8153_capsule
 
-CAPSULE_IPC_PEERS        := app.browser app.terminal driver.* net.dns net.sockets power tool.tokei vfs_pool
+CAPSULE_IPC_PEERS        := app.browser app.terminal driver.ehci0 driver.ohci0 driver.uhci0 driver.xhci0 net.dns net.sockets power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

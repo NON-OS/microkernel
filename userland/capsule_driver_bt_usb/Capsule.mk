@@ -31,5 +31,5 @@ CAPSULE_REQUIRED_CAPS    := 0x10208038
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/bt_usb_capsule
 
-CAPSULE_IPC_PEERS        := app.* desktop_shell driver.* keyring net.dns net.sockets policy power tool.tokei vfs_pool
+CAPSULE_IPC_PEERS        := app.* desktop_shell driver.ehci0 driver.ohci0 driver.uhci0 driver.xhci0 keyring net.dns net.sockets policy power tool.tokei vfs_pool
 include nonos-mk/capsule.mk
