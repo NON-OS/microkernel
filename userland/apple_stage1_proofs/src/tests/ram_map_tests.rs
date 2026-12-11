@@ -2,7 +2,7 @@
 //! The memory map the stage hands the kernel, read back by the kernel
 //! reader (efi_runs.rs): the free RAM it finds is the window iBoot leaves,
 //! less every kept range rounded out to pages, and nothing kept, below the
-//! window or above it is ever free.
+//! window or above it is ever free; the largest run is the one it takes.
 
 use crate::kernel_ram::efi_runs::from_efi;
 use crate::ram_map::*;
@@ -39,6 +39,15 @@ fn the_kernel_finds_the_window_less_what_is_kept() {
     let map = build(DRAM, (TOP, END), &[STAGE, FB]).unwrap();
     let stage_end = (STAGE.0 + STAGE.1 + PAGE - 1) & !(PAGE - 1);
     assert_eq!(free_of(&map), [(TOP, STAGE.0), (stage_end, FB.0), (FB.0 + FB.1, END)]);
+}
+
+#[test]
+fn the_largest_free_run_is_the_one_between_the_stage_and_the_framebuffer() {
+    let map = build(DRAM, (TOP, END), &[STAGE, FB]).unwrap();
+    let e = map.runs().iter().map(|r| (r.kind, r.start, r.pages(), r.attribute()));
+    let stage_end = (STAGE.0 + STAGE.1 + PAGE - 1) & !(PAGE - 1);
+    assert_eq!(from_efi(e).largest(), Some((stage_end, FB.0)));
+    assert_eq!(from_efi(core::iter::empty()).largest(), None, "no free RAM, no run");
 }
 
 #[test]

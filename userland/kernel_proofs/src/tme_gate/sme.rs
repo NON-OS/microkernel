@@ -16,11 +16,9 @@
 
 //! The SME files of the kernel, mounted as memory::encryption::sme.
 
-#[allow(dead_code)]
 #[path = "../../../../src/memory/encryption/sme/constants.rs"]
-mod constants;
-#[allow(dead_code)]
+pub mod constants;
 #[path = "../../../../src/memory/encryption/sme/rdmsr.rs"]
-mod rdmsr;
+pub mod rdmsr;
 #[path = "../../../../src/memory/encryption/sme/init_sme.rs"]
 pub mod init_sme;

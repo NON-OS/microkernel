@@ -22,13 +22,10 @@
  * the instruction in user mode.
  */
 
-#[allow(dead_code)]
 #[path = "../../../../src/memory/encryption/error.rs"]
 pub mod error;
-#[allow(dead_code)]
 #[path = "../../../../src/memory/encryption/types.rs"]
 pub mod types;
-#[allow(dead_code)]
 #[path = "../../../../src/memory/encryption/tme.rs"]
 pub mod tme;
 /// The SME files as memory::encryption::sme, under the same tree.

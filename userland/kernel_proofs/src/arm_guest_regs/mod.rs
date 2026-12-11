@@ -3,8 +3,7 @@
 //! from the source of the kernel: the arm64 `struct sigcontext` order and the
 //! checks a context passes before a guest resumes on it.
 #[path = "../../../../src/arch/aarch64/context/types.rs"]
-#[allow(dead_code)]
-mod types;
+pub mod types;
 pub use types::SavedUser;
 #[path = "../../../../src/arch/aarch64/guest/regs.rs"]
 pub mod regs;
