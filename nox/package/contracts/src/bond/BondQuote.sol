@@ -85,7 +85,7 @@ abstract contract BondQuote is BondState {
         machineAtSlot[slot] = machineId;
         attestedRelease[machineId][0] = r.release;
         totalBonded += amount;
-        _weighIn(m, amount);
+        _weighIn(machineId, amount);
         _rebase(m);
         NoxFlow.pull(nox, msg.sender, amount);
         emit Registered(machineId, r.operator, r.owner, r.release, amount);

@@ -73,4 +73,7 @@ interface INoxMachineBond is INoxMachineBondTypes {
     function settlement() external view returns (address);
     function jury() external view returns (address);
     function isClient(address who) external view returns (bool);
+    function warm(bytes32 machineId) external;
+    function warming(bytes32 machineId) external view returns (uint256);
+    function warmAt(bytes32 machineId) external view returns (uint64);
 }

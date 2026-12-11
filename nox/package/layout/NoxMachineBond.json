@@ -90,21 +90,33 @@
     "type": "mapping(address => bool)"
   },
   {
-    "label": "tree",
+    "label": "warming",
     "offset": 0,
     "slot": 15,
+    "type": "mapping(bytes32 => uint256)"
+  },
+  {
+    "label": "warmAt",
+    "offset": 0,
+    "slot": 16,
+    "type": "mapping(bytes32 => uint64)"
+  },
+  {
+    "label": "tree",
+    "offset": 0,
+    "slot": 17,
     "type": "struct DrawTree.Tree"
   },
   {
     "label": "_nameFallback",
     "offset": 0,
-    "slot": 17,
+    "slot": 19,
     "type": "string"
   },
   {
     "label": "_versionFallback",
     "offset": 0,
-    "slot": 18,
+    "slot": 20,
     "type": "string"
   }
 ]

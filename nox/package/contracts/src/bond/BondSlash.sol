@@ -63,7 +63,7 @@ abstract contract BondSlash is BondState, EIP712 {
         }
         if (prover == address(0)) revert ZeroAddress();
         _harvest(m);
-        if (m.status == Status.Active) _weighOut(m, m.bond);
+        if (m.status == Status.Active) _weighOut(machineId, m);
         amount = m.bond;
         m.bond = 0;
         m.locked = 0;

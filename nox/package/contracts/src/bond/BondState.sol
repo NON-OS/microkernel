@@ -14,6 +14,8 @@ abstract contract BondState is INoxMachineBond, Guarded, ReentrancyGuard {
     using DrawTree for DrawTree.Tree;
 
     uint64 public constant EXIT_DELAY = 21 days;
+    /// How long new bond waits before it weighs in the jury draw.
+    uint64 public constant WARMUP = 7 days;
     uint256 internal constant ACC = 1e18;
 
     IERC20 public immutable nox;
@@ -38,6 +40,9 @@ abstract contract BondState is INoxMachineBond, Guarded, ReentrancyGuard {
     /// Contracts besides the settlement and the jury that may lock and
     /// slash, fixed at construction (abi/NOX_WORK_V1_2.md).
     mapping(address => bool) public isClient;
+    /// Bond added but not yet in the draw tree, and when it may enter.
+    mapping(bytes32 => uint256) public warming;
+    mapping(bytes32 => uint64) public warmAt;
     DrawTree.Tree internal tree;
 
     constructor(
@@ -92,16 +97,22 @@ abstract contract BondState is INoxMachineBond, Guarded, ReentrancyGuard {
         m.rewardDebt = m.status == Status.Active ? m.bond * accRewardPerBond / ACC : 0;
     }
 
-    /// @dev Adds weight for an active machine, to both the draw tree and the
-    /// slash-share base.
-    function _weighIn(Machine storage m, uint256 amount) internal {
-        tree.add(m.slot, amount);
+    /// @dev New bond joins the slash-share base at once and the draw tree
+    /// only after WARMUP (warm), so a bond added just before a draw buys no
+    /// seat. Adding more restarts the wait for all of it still warming.
+    function _weighIn(bytes32 machineId, uint256 amount) internal {
         totalActiveBond += amount;
+        uint256 w = warming[machineId] + amount;
+        uint64 at = uint64(block.timestamp) + WARMUP;
+        (warming[machineId], warmAt[machineId]) = (w, at);
+        emit Warming(machineId, w, at);
     }
 
-    function _weighOut(Machine storage m, uint256 amount) internal {
-        tree.sub(m.slot, amount);
-        totalActiveBond -= amount;
+    /// @dev Takes all of an active machine's bond out, warm or not.
+    function _weighOut(bytes32 machineId, Machine storage m) internal {
+        tree.sub(m.slot, m.bond - warming[machineId]);
+        totalActiveBond -= m.bond;
+        warming[machineId] = 0;
     }
 
     function _distribute(uint256 amount) internal {

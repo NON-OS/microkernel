@@ -3,11 +3,14 @@
 // Copyright (C) 2026 NONOS Contributors
 pragma solidity 0.8.31;
 import {BondState} from "./BondState.sol";
+import {DrawTree} from "../lib/DrawTree.sol";
 import {NoxFlow} from "../lib/NoxFlow.sol";
 
 /// @notice Growing a bond, leaving after the 21-day exit, and pulling
 /// credit. Exits and withdrawals never pause.
 abstract contract BondExit is BondState {
+    using DrawTree for DrawTree.Tree;
+
     function topUpBond(bytes32 machineId, uint256 amount) external nonReentrant whenNotPaused {
         Machine storage m = _machine(machineId);
         if (m.status != Status.Active) revert NotActive(machineId);
@@ -15,10 +18,22 @@ abstract contract BondExit is BondState {
         _harvest(m);
         m.bond += amount;
         totalBonded += amount;
-        _weighIn(m, amount);
+        _weighIn(machineId, amount);
         _rebase(m);
         NoxFlow.pull(nox, msg.sender, amount);
         emit BondChanged(machineId, m.bond, m.locked);
+    }
+
+    /// @dev Anyone may move a machine's warmed bond into the draw tree.
+    function warm(bytes32 machineId) external {
+        Machine storage m = _machine(machineId);
+        if (m.status != Status.Active) revert NotActive(machineId);
+        uint256 w = warming[machineId];
+        if (w == 0) revert NothingWarming(machineId);
+        if (block.timestamp < warmAt[machineId]) revert NotWarm(warmAt[machineId]);
+        warming[machineId] = 0;
+        tree.add(m.slot, w);
+        emit Warmed(machineId, w);
     }
 
     function requestExit(bytes32 machineId) external {
@@ -26,7 +41,7 @@ abstract contract BondExit is BondState {
         if (msg.sender != m.owner) revert NotOwner();
         if (m.status != Status.Active) revert NotActive(machineId);
         _harvest(m);
-        _weighOut(m, m.bond);
+        _weighOut(machineId, m);
         m.status = Status.Exiting;
         m.exitAt = uint64(block.timestamp) + EXIT_DELAY;
         _rebase(m);
