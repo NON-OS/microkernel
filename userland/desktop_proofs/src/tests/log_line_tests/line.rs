@@ -77,3 +77,10 @@ fn a_refused_window_step_names_the_app_the_step_and_its_errno() {
     let found = found_by(refused(b"Files", b"surface share", -1).bytes(), b"[APP]");
     assert_eq!(found, vec![b"[APP] Files: surface share refused: errno 1".to_vec()]);
 }
+
+#[test]
+fn a_shown_window_names_the_app_and_its_size() {
+    use nonos_app_skeleton::log_line::shown;
+    let line = shown(b"File Manager", (1916, 994));
+    assert_eq!(line.bytes(), b"[APP] File Manager: first frame at 1916x994\n");
+}

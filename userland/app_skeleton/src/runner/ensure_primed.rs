@@ -44,5 +44,6 @@ pub(super) fn ensure_primed<A: App>(
     let state = FrameState { hover: booted.drag.hover, focused: booted.focused };
     let BootedApp { app, manifest, binding, maximized, .. } = booted;
     booted.primed = paint_changed(app, manifest, binding, (state, *maximized), peers, request_id);
+    super::first_shown::first_shown(booted.primed, manifest.title, (binding.width, binding.height));
     booted.primed
 }

@@ -108,6 +108,13 @@ pub fn refused(title: &[u8], what: &[u8], answer: i64) -> Line {
     line.text(b" refused: errno ").num(answer.saturating_abs())
 }
 
+/// `[APP] <title>: first frame at <w>x<h>`: the window of the app is up with its
+/// first frame drawn, the line a gate waits for before it shoots the app.
+pub fn shown(title: &[u8], (w, h): (u32, u32)) -> Line {
+    let line = Line::new(b"APP").text(title).text(b": first frame at ");
+    line.num(i64::from(w)).text(b"x").num(i64::from(h))
+}
+
 /// Write `line` to the log of the kernel; false when the kernel refused it (the
 /// caller holds no Debug), the one case it is not there for `log` to find.
 pub fn say(line: &Line) -> bool {

@@ -37,6 +37,7 @@ pub(super) fn boot<A: App>(
     let mut binding = open_window(peers, &manifest, request_id)?;
     let input_ready = ensure_input_subscription(peers.input_router, &manifest, request_id);
     let primed = prime_frame(&mut app, &manifest, &mut binding, peers, request_id);
+    super::first_shown::first_shown(primed, manifest.title, (binding.width, binding.height));
     Ok(BootedApp {
         app,
         manifest,
