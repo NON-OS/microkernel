@@ -165,6 +165,12 @@ import Formal
 #print axioms Formal.Cap.DmaConsent.never_both
 #print axioms Formal.Cap.DmaConsent.kernel_enters_only_with_flag
 #print axioms Formal.Cap.DmaConsent.kernel_fails_closed
+#print axioms Formal.Cap.DmaGrant.reach_not_free
+#print axioms Formal.Cap.DmaGrant.reach_granted
+#print axioms Formal.Cap.DmaGrant.quarantine_stays
+#print axioms Formal.Cap.DmaGrant.reach_this_claim
+#print axioms Formal.Cap.DmaGrant.unclaimed_reaches_nothing
+#print axioms Formal.Cap.DmaGrant.a_device_reaches_its_grant
 #print axioms Formal.Cap.FileRoot.taken_within
 #print axioms Formal.Cap.FileRoot.not_local_refused
 #print axioms Formal.Cap.FileRoot.ceiling_excludes

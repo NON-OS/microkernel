@@ -16,7 +16,7 @@ with the theorem beside it. Roadmap: [formal.md](../../roadmap/formal.md),
 | F-7 | M3: integrity and confinement over the refined core | kernel | open |
 | F-8 | M4: multicore | kernel | open |
 | F-9 | M5: the boot chain and admission | kernel | open |
-| F-10 | M6: DMA through the IOMMU and user memory | kernel | open |
+| F-10 | M6: DMA through the IOMMU and user memory. A bounded slice: the DMA grants of the broker as a model (`formal/Formal/Cap/DmaGrant.lean`, `DmaGrantRun.lean`); over every reachable state no frame a device reaches is free, a device reaches only frames of its own grant or quarantined ones, each under the claim it holds now, a device with no claim reaches nothing, and quarantine is never lifted. Not proved of the Rust code; the surface imports of user memory and the remapping hardware are out of scope | kernel | partial |
 | F-11 | M7: Ed25519 and ML-DSA-65 verification | kernel | open |
 | F-12 | M8: the compiler assumption stated per theorem | kernel | open |
 | F-13 | M9: timing | kernel | open |

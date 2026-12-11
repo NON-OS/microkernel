@@ -39,6 +39,8 @@ import Formal.Cap.InboxTotal
 import Formal.Cap.DemandGroup
 import Formal.RawNet
 import Formal.Cap.DmaConsent
+import Formal.Cap.DmaGrant
+import Formal.Cap.DmaGrantRun
 import Formal.Cap.FileRoot
 import Formal.Cap.RelocPlace
 import Formal.Cap.Quota
