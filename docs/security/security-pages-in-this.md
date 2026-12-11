@@ -16,8 +16,8 @@ Boot and admission:
   FRI transcript is sound, its error with two query sets, and the grinding bound.
 - [Kernel attestation profile v2](kernel-profile-v2.md): the design that brings the
   kernel and bootloader gates to 100 provable bits, and the move to it.
-- [Private NOX transfers without a relayer](private-transfers.md): the
-  STARK wrapped by Groth16, the pool as its own ERC-4337 account, notes and
+- [Private NOX transfers without a relayer](private-transfers.md): transparent
+  proofs settled in batches, the pool as its own ERC-4337 account, notes and
   nullifiers, and the gas each costs as measured.
 - [Measured boot and the TPM](measured-boot-and-tpm.md): which PCRs are
   extended, the kernel check of the bootloader, the machine key and the
