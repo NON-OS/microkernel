@@ -27,7 +27,6 @@ mod detect;
 mod enable;
 mod hooks;
 mod ibpb;
-mod ibrs;
 mod init;
 mod l1d;
 mod mds;
@@ -36,9 +35,7 @@ mod policy;
 mod report;
 mod retpoline;
 mod rsb;
-mod ssbd;
 mod state;
-mod stibp;
 mod switch;
 mod types;
 
@@ -48,7 +45,6 @@ pub use detect::detect_vulnerabilities;
 pub use enable::enable_mitigations;
 pub use hooks::{context_switch_mitigations, kernel_entry_mitigations, kernel_exit_mitigations};
 pub use ibpb::ibpb;
-pub use ibrs::{ibrs_disable, ibrs_enable};
 pub use init::{are_mitigations_enabled, get_mitigation_status, get_vulnerabilities, init};
 pub use l1d::l1d_flush;
 pub use mds::mds_clear;
@@ -59,7 +55,5 @@ pub use retpoline::{
     __x86_indirect_thunk_rsi,
 };
 pub use rsb::{rsb_clear, rsb_fill};
-pub use ssbd::{ssbd_disable, ssbd_enable};
-pub use stibp::{stibp_disable, stibp_enable};
 pub use switch::{switch_aborted, switch_barrier};
 pub use types::{CpuVulnerabilities, MitigationStatus};

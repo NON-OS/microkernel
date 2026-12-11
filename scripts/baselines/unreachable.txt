@@ -448,17 +448,11 @@ src/security/hardening/memory_sanitization/canary.rs:45 stack_canary_failed
 src/security/hardening/memory_sanitization/types.rs:101 get_level
 src/security/hardening/spectre_mitigations/barriers.rs:56 array_access_nospec
 src/security/hardening/spectre_mitigations/hooks.rs:37 context_switch_mitigations
-src/security/hardening/spectre_mitigations/ibrs.rs:25 ibrs_enable
-src/security/hardening/spectre_mitigations/ibrs.rs:38 ibrs_disable
 src/security/hardening/spectre_mitigations/init.rs:55 get_vulnerabilities
 src/security/hardening/spectre_mitigations/init.rs:60 get_mitigation_status
 src/security/hardening/spectre_mitigations/init.rs:65 are_mitigations_enabled
 src/security/hardening/spectre_mitigations/l1d.rs:25 l1d_flush
 src/security/hardening/spectre_mitigations/rsb.rs:65 rsb_clear
-src/security/hardening/spectre_mitigations/ssbd.rs:25 ssbd_enable
-src/security/hardening/spectre_mitigations/ssbd.rs:38 ssbd_disable
-src/security/hardening/spectre_mitigations/stibp.rs:25 stibp_enable
-src/security/hardening/spectre_mitigations/stibp.rs:38 stibp_disable
 src/security/image_ceiling/admits.rs:50 report_pid
 src/security/kernel_attest.rs:39 verify_kernel_self_attestation
 src/security/monitoring/audit.rs:81 get_audit_log
