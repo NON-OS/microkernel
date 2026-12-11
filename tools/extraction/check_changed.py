@@ -9,7 +9,8 @@
 Lists the kernel and userland .rs files changed since BASE (default
 origin/main), finds every module in modules.json and every crate in
 crates.json that includes one of them by #[path] (directly, or through a
-mod.rs of a mounted directory), and rebuilds each next to the committed one:
+mod.rs of a mounted directory) or whose generated Lean the change edits,
+and rebuilds each next to the committed one:
 modules with module_crate.check_one, crates with regen.regen_one. It fails
 when a translation differs from what is committed, so a source change that
 alters extracted code lands with its regeneration. With Charon or Aeneas
@@ -31,10 +32,20 @@ sys.path.insert(0, str(HERE))
 
 
 def changed(base):
+    """Kernel sources and generated Lean files changed since BASE."""
     out = subprocess.run(["git", "diff", "--name-only", base + "...HEAD"], cwd=ROOT,
                          capture_output=True, text=True, check=True).stdout.split()
-    return [os.path.normpath(f) for f in out
-            if f.endswith(".rs") and (f.startswith("src/") or f.startswith("userland/"))]
+    out = [os.path.normpath(f) for f in out]
+    return ([f for f in out if f.endswith(".rs") and f.split("/")[0] in ("src", "userland")],
+            [f for f in out if f.startswith("verification/extraction/lean/") and f.endswith(".lean")])
+
+
+def lean_of(path):
+    """The extraction a generated Lean path belongs to: its directory or file name."""
+    parts = path.split("/")[3:]
+    if parts[0] == "NonosExtraction":
+        parts = parts[1:]
+    return parts[0][:-5] if len(parts) == 1 else parts[0]
 
 
 def mounts(crate_dir):
@@ -58,9 +69,10 @@ def reaches(ms, f):
 
 def main(argv):
     base = argv[0] if argv else "origin/main"
-    files = changed(base)
-    if not files:
-        print("check-changed: no kernel source changed")
+    files, gen = changed(base)
+    touched = {lean_of(f) for f in gen}
+    if not files and not touched:
+        print("check-changed: no kernel source or extraction changed")
         return 0
     import json
     import module_crate as mc
@@ -68,10 +80,10 @@ def main(argv):
     want = []
     for s in sources:
         d = ROOT / "verification/extraction/module" / mc.names(s)[1]
-        if s in files or (d.exists() and any(reaches(mounts(d), f) for f in files)):
+        if s in files or mc.names(s)[2] in touched or (d.exists() and any(reaches(mounts(d), f) for f in files)):
             want.append(s)
     crates = [c for c in json.loads((ROOT / "verification/extraction/crates.json").read_text())["crates"]
-              if any(reaches(mounts(ROOT / c["dir"]), f) for f in files)]
+              if c["lean"] in touched or any(reaches(mounts(ROOT / c["dir"]), f) for f in files)]
     # Without the tools a unit that reaches an extracted module cannot be
     # held to its Lean, and passing it let drift onto main; one that reaches
     # none has nothing to check.
