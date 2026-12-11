@@ -117,7 +117,7 @@ These are not kept, even on an installed disk:
 - Music downloads in `/home/nonos/music`.
 - Terminal history, scrollback, variables and aliases.
 - Linux packages installed from the store. Each is held in memory until restart.
-- A Linux app home. See [A Linux app home](#a-linux-apps-home).
+- The home of a Linux app. See [The home of a Linux app](#the-home-of-a-linux-app).
 
 To keep a file, make it in the Terminal and keep it there:
 
@@ -134,7 +134,7 @@ Not tested in this release.
 - Once a path is kept, `keep` can replace its copy on disk only with contents of exactly the same length. Any other change is refused, and removing a kept file frees no disk space.
 - The disk store holds at most 512 entries and 96 MiB of loaded files, the signed programs it already carries included. A kept path is at most 96 printable ASCII characters.
 
-## A Linux app home
+## The home of a Linux app
 
 A Linux app whose box grants FILES_HOME gets a home: its `/root`, which is its `HOME`, and its `/home`. What it writes there is still there the next time it runs, until you restart. Its `/tmp` and other scratch folders are emptied after every run.
 

@@ -37,6 +37,8 @@
       "ship": true,
       "pages": [
         "overview/proving-the-kernel.md",
+        "overview/proving-the-kernel-properties.md",
+        "overview/proving-the-kernel-code.md",
         "security/stark-attestation.md",
         "security/stark-transcripts.md",
         "agentproof/",
