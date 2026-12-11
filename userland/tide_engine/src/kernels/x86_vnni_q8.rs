@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Weight rows for timing kernels: bytes that read as blocks of a format,
 //! VNNI tile products for Q8_0: sixteen activations to a register, as the
 //! batch is packed (`tiles::pack`), one weight row at a time. vpdpbusd
 //! takes an unsigned operand, so the activations go in offset by 128 (1

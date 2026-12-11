@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Weight rows for timing kernels: bytes that read as blocks of a format,
 // The tokens the wasm build gives, one line as tide-run prints them:
 // node run.mjs MODULE.wasm MODEL.gguf IDS N, IDS comma-separated token
 // ids, or any other text as a user message, whose reply is printed too.

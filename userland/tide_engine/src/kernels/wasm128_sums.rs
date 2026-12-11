@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Weight rows for timing kernels: bytes that read as blocks of a format,
 //! The integer block sums of the wasm simd128 class, sixteen bytes at a
 //! time: each byte widened to i16, pairs multiplied and added into i32
 //! lanes (i32x4.dot_i16x8), exact as the scalar sums are.

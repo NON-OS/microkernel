@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Weight rows for timing kernels: bytes that read as blocks of a format,
 //! The one model a page holds, its cache and where the conversation is.
 //! A tab runs one thread, so the state lives in a thread-local cell.
 

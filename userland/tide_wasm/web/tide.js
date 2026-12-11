@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Weight rows for timing kernels: bytes that read as blocks of a format,
 // Tide in a page: load the module and a GGUF model, then stream a reply.
 //
 //   const tide = await Tide.load("tide_wasm.wasm", "model.gguf");

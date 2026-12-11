@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Weight rows for timing kernels: bytes that read as blocks of a format,
 //! Tide in a browser tab. The page copies a GGUF file into memory this
 //! module gives it (`tide_alloc`), loads it (`tide_load`), sends a user
 //! message (`tide_chat`) or token ids (`tide_ids`), then asks for one
