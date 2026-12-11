@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_reply;
+use nonos_libc::ipc_reply;
 
 use crate::protocol::write_header;
 
@@ -34,5 +34,5 @@ pub fn respond(
     if total > tx.len() {
         return EMSGSIZE;
     }
-    mk_ipc_reply(sender_pid, tx.as_ptr(), total)
+    ipc_reply(sender_pid, &tx[..total])
 }

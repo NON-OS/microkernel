@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 // The kernel table of the cards it starts; net.l2 is held to the wired
 // ones only.
@@ -41,7 +41,7 @@ pub fn first_available() -> Result<Nic, DiscoverError> {
     for (name, _) in NICS.iter().filter(|(_, link)| *link == Link::Wired) {
         let mut port: u32 = 0;
         let mut pid: u32 = 0;
-        let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+        let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
         if rc == 0 {
             return Ok(Nic { port, pid });
         }
