@@ -20,6 +20,7 @@ pub mod asks;
 mod class;
 pub mod direct;
 pub mod forced;
+mod header;
 mod load;
 pub mod parts;
 #[cfg(test)]
@@ -32,6 +33,7 @@ pub mod vault;
 mod workload;
 
 pub use class::{best, class_named, table};
+pub use header::header;
 pub use load::Loaded;
 pub use rss::peak_rss_kib;
 pub use streamed::Streamed;

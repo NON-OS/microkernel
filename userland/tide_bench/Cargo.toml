@@ -68,10 +68,15 @@ path = "src/bin/tide_fit.rs"
 name = "tide-kernels"
 path = "src/bin/tide_kernels.rs"
 
+[[bin]]
+name = "tide-tok"
+path = "src/bin/tide_tok.rs"
+
 [dependencies]
 nonos_hash = { path = "../nonos_hash" }
 tide_abi = { path = "../tide_abi" }
 tide_engine = { path = "../tide_engine" }
+tide_text = { path = "../tide_text" }
 # Workers that live as long as the pool: a wave calls the pool hundreds of
 # times per token, too often to start threads each time.
 rayon = "1.12"

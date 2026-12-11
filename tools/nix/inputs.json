@@ -11621,7 +11621,8 @@
    "userland/nonos_hash",
    "userland/tide_abi",
    "userland/tide_bench",
-   "userland/tide_engine"
+   "userland/tide_engine",
+   "userland/tide_text"
   ],
   "md": [],
   "signed": []
@@ -11636,7 +11637,8 @@
    "userland/tide_abi",
    "userland/tide_bench",
    "userland/tide_engine",
-   "userland/tide_engine_proofs"
+   "userland/tide_engine_proofs",
+   "userland/tide_text"
   ],
   "md": [],
   "signed": []
