@@ -181,7 +181,7 @@
  {"name": "source-tar-out", "file": "source_run.py", "old": "(out / f\"{digest}.tar\").write_bytes(body)", "new": "(out / f\"{digest}.tar\").write_bytes(b\"\")"},
  {"name": "run-sources-apart", "file": "run.py", "old": ", [r for r in recipes if not is_source(r)]", "new": ", recipes"},
  {"name": "run-sources-listed", "file": "run.py", "old": "return found + built", "new": "return found"},
- {"name": "pack-held-out", "file": "pack_size.py", "old": "    kept = {n: b for n, b in kept.items() if not (held and b.startswith(b\"\\x7fELF\"))}\n", "new": ""},
+ {"name": "pack-held-out", "file": "pack_size.py", "old": "    return {n: e for n, e in out.items() if not (held and loose(e))}\n", "new": "    return out\n"},
  {"name": "pack-file-bound", "file": "pack_size.py", "old": "    if big:\n", "new": "    if False:\n"},
  {"name": "args-list-of-strings", "file": "listed_args.py", "old": "if not isinstance(words, list) or not all(isinstance(w, str) for w in words):", "new": "if False:"},
  {"name": "args-count", "file": "listed_args.py", "old": "if not 1 <= len(words) <= MAX_WORDS:", "new": "if False:"},
