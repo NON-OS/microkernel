@@ -26,6 +26,7 @@ import struct
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from nonos_rust_musl import elf_interp, tree
@@ -64,7 +65,8 @@ class Tree(unittest.TestCase):
         self.cache.mkdir()
         rustc = tar_bytes({"rustc-x/components": b"rustc\n", "rustc-x/rustc/bin/rustc": elf(OLD),
                            "rustc-x/rustc/lib/rustlib/manifest-rustc.in": b"file:bin/rustc\n",
-                           "rustc-x/rustc/bin/plain": b"#!/bin/sh\n"})
+                           "rustc-x/rustc/bin/plain": b"#!/bin/sh\n",
+                           "rustc-x/rustc/lib/librustc_driver-test.so": b"driver"})
         # An apk: gzip members one after another, a control tar before the data.
         apk = gzip.compress(tar_bytes({".PKGINFO": b"pkgname = musl\n"}, None)[:-1024]) + \
             gzip.compress(tar_bytes({"lib/ld-musl-x86_64.so.1": b"\x7fELF loader"}, None))
@@ -79,7 +81,13 @@ class Tree(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_the_tree_is_laid_out_and_points_at_the_drive(self):
-        done = tree.build(self.out, self.cache, self.pins)
+        with patch("subprocess.run") as strip:
+            done = tree.build(self.out, self.cache, self.pins)
+        driver = self.out / "lib/librustc_driver-test.so"
+        strip.assert_called_once_with(
+            ["nix", "develop", "--command", "llvm-strip", "--strip-unneeded", str(driver)],
+            check=True,
+        )
         self.assertEqual(done, ["bin/rustc"])
         rustc = (self.out / "bin/rustc").read_bytes()
         off, size = elf_interp.interp(rustc)

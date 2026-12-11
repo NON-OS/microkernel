@@ -18,6 +18,7 @@
 import hashlib
 import os
 import shutil
+import subprocess
 import tarfile
 import tempfile
 import urllib.request
@@ -111,4 +112,7 @@ def build(out, cache, pins):
             rust_components(path, out)
         else:
             apk_member(path, take[0], out, take[1])
+    for driver in sorted((out / "lib").glob("librustc_driver-*.so")):
+        subprocess.run(["nix", "develop", "--command", "llvm-strip", "--strip-unneeded",
+                        str(driver)], check=True)
     return point_at_drive(out)
