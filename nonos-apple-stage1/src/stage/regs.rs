@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The EL2 state iBoot handed over, said on the panel before caching goes
-//! on, so a stall there is read off one photograph: the exception level,
+//! on, so a stall there is read off the panel at once: the exception level,
 //! SCTLR_EL2, HCR_EL2 and ID_AA64MMFR0_EL1 (the granules and PA range the
 //! map relies on). Then Apple SPRR, which reinterprets page permissions
 //! once the MMU is on: on the M5 the MMU went on and nothing ran after, not

@@ -50,9 +50,9 @@ draws, on a black screen, top left:
 The stage then waits with every core parked. Hold the power button to
 turn the machine off.
 
-## What the photograph must show
+## What the panel must show
 
-The whole panel, sharp enough to read every line, with: SoC t0x8142 (the
+Every line readable, with: SoC t0x8142 (the
 console prints every hex value with its 0x); the
 RAM size, which for 24 GB is about 24,000 MiB less the region iBoot
 keeps; AIC3; 10 cores; cores started and checked in both 9, the booting
@@ -67,9 +67,9 @@ left an entropy seed in `/chosen` (the line reads `no random-seed in
 rule needs that seed, handed over as those of the firmware, to start. Any other final
 line names the step that stopped, and its status is the evidence instead.
 
-File the photograph with the commit, the image SHA-256, the macOS and
-firmware versions (`sw_vers`, and System Information System Firmware
-Version), and the date.
+Record what the panel says, as text, with the commit, the image SHA-256,
+the macOS and firmware versions (`sw_vers`, and System Information System
+Firmware Version), and the date.
 
 ## Removing it
 

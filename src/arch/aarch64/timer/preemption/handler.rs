@@ -41,7 +41,7 @@ pub(super) fn timer_tick(_intid: u32) {
     }
     let beat = BEATS.fetch_add(1, Ordering::Relaxed) + 1;
     // A line for the first tick and the hundredth, a second on at 100 Hz:
-    // in a photo, proof the timer interrupt reaches the kernel and keeps
+    // on the panel, proof the timer interrupt reaches the kernel and keeps
     // coming. The serial lock masks interrupts, so this tick never waits
     // on a line its own CPU is writing.
     match beat {

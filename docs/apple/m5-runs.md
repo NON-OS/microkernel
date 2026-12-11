@@ -38,7 +38,7 @@ boot of `NONOS` from the startup options. Passes, on the panel, top left:
 
     no kernel is carried; stopped here (status 0x50)
 
-File: a photograph of the whole panel, the commit, `shasum -a 256
+File: the panel lines as text, the commit, `shasum -a 256
 boot.bin`, `sw_vers`, and the System Firmware Version.
 
 ## 3. the boot policy of macOS, after (A-16)
@@ -66,8 +66,8 @@ serial port and the panel:
     [SMC] shared buffer at 0x<16 hex digits>
     [SMC] RTKit buffer at 0x<16 hex digits> bytes=0x<16 hex digits>
 
-`[SMC] no answer to INITIALIZE` is a result too, and is filed. File: a
-photograph of the lines. The address of the shared buffer places power off.
+`[SMC] no answer to INITIALIZE` is a result too, and is filed. File: the
+lines as text. The address of the shared buffer places power off.
 
 ## 5. Decode and prompt beside llama.cpp (A-11)
 
