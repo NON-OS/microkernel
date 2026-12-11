@@ -21,6 +21,7 @@ mod entered;
 pub mod guard_fault;
 pub mod inbox_name;
 pub mod init;
+pub(crate) mod copy_mark;
 pub(crate) mod installing;
 mod local_build;
 pub mod pcb;

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::copy_rule::{admit_copy, take_slot, CopyGrant, Parent, Refused, MAX_LIVE_COPIES};
+use super::copy_rule::{admit_copy, label_admitted, take_slot, CopyGrant, Parent, Refused, MAX_LIVE_COPIES};
 
 fn measure(elf: &[u8]) -> [u8; 32] {
     *blake3::hash(elf).as_bytes()
@@ -87,3 +87,16 @@ fn two_copy_spawns_racing_at_the_last_slot_take_it_once() {
     // One ends: a slot is free again.
     assert!(take_slot(attested, 0));
 }
+
+#[test]
+fn only_a_copy_carries_the_copy_label_and_a_copy_carries_it() {
+    for name in ["copy", "copy.0123456789abcdef.1", "copy."] {
+        assert!(!label_admitted(name, false), "{name}: a process that is no copy");
+        assert!(label_admitted(name, true), "{name}: a copy");
+    }
+    for name in ["std_tests", "copyist", "local.0123.1", "foreign:sh", "app.copy"] {
+        assert!(label_admitted(name, false), "{name}");
+        assert!(!label_admitted(name, true), "{name}: a copy under another name");
+    }
+}
+

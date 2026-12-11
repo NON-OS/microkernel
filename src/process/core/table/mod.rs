@@ -19,6 +19,7 @@ mod ambient;
 mod build_pcb;
 mod claim;
 mod create;
+mod create_copy;
 mod current_pid;
 mod inherit;
 mod ops;
@@ -35,6 +36,7 @@ mod workbench;
 pub(crate) use ambient::AMBIENT_CAPS;
 pub use claim::{claim_new, release_new};
 pub(crate) use create::create_installing;
+pub(crate) use create_copy::create_installing_copy;
 /* Its one caller outside this module is the foreign personality, hosted on
  * x86_64 and aarch64. */
 #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]

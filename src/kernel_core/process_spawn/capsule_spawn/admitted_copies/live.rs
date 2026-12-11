@@ -17,8 +17,8 @@
 //! Copies of one admitted program alive now, counted afresh from the process
 //! table as the spawn bounds count children (child_limits.rs), so nothing is
 //! held to leak: a copy that ends stops counting the moment the table says
-//! so. A copy is a process under the reserved `copy.` label, attested under
-//! the measurement of that program; the original is not one.
+//! so. A copy is a process the copy install created (core/copy_mark.rs),
+//! attested under the measurement of that program; the original is not one.
 
 use alloc::collections::BTreeMap;
 use spin::Mutex;
@@ -69,7 +69,7 @@ pub(crate) fn live_copies(measured: &[u8; 32]) -> usize {
         let leader = p.tgid.load(core::sync::atomic::Ordering::Relaxed) == p.pid;
         let ended =
             matches!(*p.state.lock(), ProcessState::Zombie(_) | ProcessState::Terminated(_));
-        let copy = p.name.lock().starts_with(COPY_PREFIX);
+        let copy = crate::process::core::copy_mark::is_copy(&p);
         if !leader || ended || !copy {
             continue;
         }

@@ -70,7 +70,7 @@ pub(crate) fn create_installing(
 }
 
 /* `flags` are set on the PCB before it is visible in the table. */
-fn create_flagged(
+pub(super) fn create_flagged(
     name: &str,
     state: ProcessState,
     prio: Priority,
@@ -81,6 +81,7 @@ fn create_flagged(
     if name.is_empty() {
         return Err("empty name");
     }
+    super::super::copy_mark::label_admitted(name, flags)?;
     let pid = allocate_tid().ok_or("pid space exhausted")?;
     let parent_pid = parent_override
         .map(AttestedParent::pid)

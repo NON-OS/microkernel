@@ -86,3 +86,14 @@ pub(crate) fn admit_copy(
 pub(crate) fn take_slot(attested: usize, in_flight: usize) -> bool {
     attested + in_flight < MAX_LIVE_COPIES
 }
+
+/// Whether `name` is under the `copy.` label, or is the label itself.
+pub(crate) fn is_copy_label(name: &str) -> bool {
+    name == "copy" || name.starts_with("copy.")
+}
+
+/// Whether a process may be created under `name`: the label for a copy and
+/// only for one, so nothing else is counted as one or reads as one.
+pub(crate) fn label_admitted(name: &str, copy: bool) -> bool {
+    is_copy_label(name) == copy
+}

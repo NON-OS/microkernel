@@ -28,7 +28,7 @@ use super::super::super::AttestedParent;
 use crate::kernel_core::process_spawn::{
     allocate_kernel_stack, allocate_user_stack, setup_initial_user_context,
 };
-use crate::process::core::{create_installing, ProcessState};
+use crate::process::core::{create_installing_copy, ProcessState};
 use crate::process::stdio_route::Routes;
 use crate::security::dev_roots::Authority;
 
@@ -54,7 +54,7 @@ pub(crate) fn run(params: &CopyParams<'_>) -> Result<u32, SpawnError> {
     if params.elf.is_empty() {
         return Err(SpawnError::FeatureDisabled);
     }
-    let pid = create_installing(
+    let pid = create_installing_copy(
         params.name,
         ProcessState::Ready,
         super::priority::for_capsule(params.name),

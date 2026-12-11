@@ -28,7 +28,7 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use spin::Mutex;
 
-pub(crate) use copy_rule::{admit_copy, Parent, Refused};
+pub(crate) use copy_rule::{admit_copy, is_copy_label, label_admitted, Parent, Refused};
 pub(crate) use live::{live_copies, take, COPY_PREFIX};
 use table::{Recorded, Table};
 

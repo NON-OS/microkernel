@@ -44,6 +44,10 @@ pub(super) fn resident(pid: u32, gained: u64, lost: u64) {
 
 /// Name the guest, once an exec has answered, after the program it now runs.
 pub(super) fn rename(pid: u32, name: String) {
+    // The name of a guest is "foreign:<comm>"; never the label of an admitted copy.
+    if crate::kernel_core::process_spawn::capsule_spawn::admitted_copies::is_copy_label(&name) {
+        return;
+    }
     crate::process::with_process(pid, |pcb| *pcb.name.lock() = name);
 }
 
