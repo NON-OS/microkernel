@@ -49,5 +49,7 @@ def keypair(seed):
 
 
 def sign(key, digest):
-    r, s = decode_dss_signature(key.sign(digest, ec.ECDSA(Prehashed(hashes.SHA256()))))
+    # RFC 6979: the same key and digest give the same signature, run after run.
+    alg = ec.ECDSA(Prehashed(hashes.SHA256()), deterministic_signing=True)
+    r, s = decode_dss_signature(key.sign(digest, alg))
     return r.to_bytes(32, "big"), s.to_bytes(32, "big")
