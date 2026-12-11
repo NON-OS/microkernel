@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_debug, mk_time_millis, mk_yield};
+use nonos_libc::{slice::bytes::debug_line, mk_time_millis, mk_yield};
 
 pub fn sleep_ms(ms: u64) {
     let deadline = mk_time_millis() + ms as i64;
@@ -24,5 +24,5 @@ pub fn sleep_ms(ms: u64) {
 }
 
 pub fn log(msg: &str) {
-    mk_debug(msg.as_ptr(), msg.len());
+    debug_line(msg.as_bytes());
 }
