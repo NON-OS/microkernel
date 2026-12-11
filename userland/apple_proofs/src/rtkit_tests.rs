@@ -6,6 +6,7 @@
 //! mailbox words read without a panic.
 
 use crate::apple::rtkit::*;
+use crate::apple::rtkit_endpoints::*;
 use crate::apple::rtkit_system::*;
 
 #[test]
@@ -76,16 +77,39 @@ fn the_endpoint_map_holds_every_announced_endpoint_and_no_other() {
 
 #[test]
 fn system_messages_are_read_only_on_their_own_endpoints() {
-    let req = Message { endpoint: ep::CRASHLOG, payload: (1 << 52) | (4 << 44) | 0x3_0000_1000 };
-    assert_eq!(system(req), Some(System::BufferRequest { pages: 4, iova: 0x3_0000_1000 }));
-    let init = Message { endpoint: ep::SYSLOG, payload: (8 << 52) | (0x100 << 24) | 64 };
-    assert_eq!(system(init), Some(System::SyslogInit { count: 64, entry_size: 0x100 }));
+    let req = Message { endpoint: ep::CRASHLOG, payload: (1 << 52) | (4 << 44) | 0xa_0000_1000 };
+    assert_eq!(system(req), Some(System::BufferRequest { pages: 4, iova: 0xa_0000_1000 }));
+    let high = Message { endpoint: ep::IOREPORT, payload: (1 << 52) | (1 << 44) | (0xfff << 32) };
+    assert_eq!(system(high), Some(System::BufferRequest { pages: 1, iova: 0xfff << 32 }), "43:0");
+    // Entries in 7:0 and the message size in 31:24; the bits between are not theirs.
+    let init = Message { endpoint: ep::SYSLOG, payload: (8 << 52) | (0x80 << 24) | (0xab << 8) | 64 };
+    assert_eq!(system(init), Some(System::SyslogInit { entries: 64, msg_size: 0x80 }));
+    assert_eq!(entry_size(0x80), 0xa0);
     let entry = Message { endpoint: ep::SYSLOG, payload: (5 << 52) | 9 };
     assert_eq!(system(entry), Some(System::SyslogEntry { index: 9 }));
     assert_eq!(syslog_ack(9), entry);
+    for t in [0x8u64, 0xc] {
+        let m = Message { endpoint: ep::IOREPORT, payload: (t << 52) | 0x1234 };
+        assert_eq!(system(m), Some(System::Echo), "I/O report type {t:#x}");
+    }
     assert_eq!(system(Message { endpoint: ep::DEBUG, payload: 1 << 52 }), Some(System::Other(1)));
     assert_eq!(system(Message { endpoint: ep::MGMT, payload: 1 << 52 }), None);
     assert_eq!(system(Message { endpoint: 0x20, payload: 1 << 52 }), None);
+}
+
+#[test]
+fn the_os_log_counts_its_size_in_bytes_and_its_address_in_pages() {
+    let req = Message { endpoint: ep::OSLOG, payload: (1 << 56) | (0x8000 << 36) | 0x12345 };
+    assert_eq!(
+        system(req),
+        Some(System::OslogBufferRequest { bytes: 0x8000, iova: 0x12345 * PAGE })
+    );
+    assert_eq!(oslog_reply(0x8000, 0x12345 * PAGE), Some(req));
+    assert_eq!(oslog_reply(0x8000, 0x1001), None, "not page aligned");
+    assert_eq!(oslog_reply(1 << 20, 0), None, "a size past 55:36");
+    assert_eq!(oslog_reply(1, (1 << 36) * PAGE), None, "an address past 35:0");
+    let other = Message { endpoint: ep::OSLOG, payload: 2 << 56 };
+    assert_eq!(system(other), Some(System::Other(2)));
 }
 
 #[test]

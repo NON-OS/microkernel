@@ -49,6 +49,7 @@ pub const VERSION_MAX: u16 = 12;
 pub mod power {
     pub const OFF: u16 = 0x00;
     pub const SLEEP: u16 = 0x01;
+    pub const IDLE: u16 = 0x201;
     pub const QUIESCED: u16 = 0x10;
     pub const ON: u16 = 0x20;
     /// Asked of the coprocessor to start it.
