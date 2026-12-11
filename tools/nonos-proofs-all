@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The nightly proof run, by hand: the same steps as
+# .github/workflows/ci-proofs-all.yml, for a runner while GitHub Actions is
+# off. The finder's own tests, then every proof crate in the tree, one line
+# per crate ("proofs: ok|FAIL <crate> (<s> s)") and a final count. Exit 1 when
+# any crate fails.
+#
+#   tools/nonos-proofs-all            (NONOS_PROOFS_TARGET picks the target dir)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+python3 -m unittest -q tools.nonos_proofs_affected.test_affected
+exec python3 -m tools.nonos_proofs_affected --all

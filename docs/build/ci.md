@@ -58,11 +58,16 @@ As written at this commit, the test cannot reach either boot. Its scratch keys i
 
 ## On a push, a schedule or a tag
 
+GitHub Actions is not enabled on this repository: no workflow here has run,
+on any event, and the runs of only Dependabot appear. Until it is, every
+scheduled row below is done on a runner by hand. For the nightly proof run
+that is `tools/nonos-proofs-all`, the same steps as `ci-proofs-all.yml`.
+
 | workflow | when | what it does |
 |---|---|---|
 | `ci`, `verify`, `lean` | push to `main` or `develop` | the same as on a pull request |
 | `ci-boot-smoke` | push to `main` | the same as on a pull request |
-| `nightly` | daily, 06:00 UTC | build, trust chain, adversarial, supply chain, evidence, the QEMU runtime checks and the reproducibility comparison (`cron`, `.github/workflows/nightly.yml:7-10`) |
+| `nightly` | daily, 06:00 UTC | build, trust chain, adversarial, supply chain, evidence, the QEMU runtime checks, the reproducibility comparison and every proof crate (`ci-proofs-all`) (`cron`, `.github/workflows/nightly.yml:7-10`) |
 | `ci-boot-matrix` | daily, 06:00 UTC | boots every cell of the machine matrix; its header says it is not a merge check and that the [SMP](../overview/glossary-rollback-index.md#smp) cells are known to fail (`schedule`, `.github/workflows/ci-boot-matrix.yml:3-14`) |
 | `ci-recon-lab` | daily, 05:40 UTC, or by hand | seals the `recon-lab` profile, serves a page on the runner at 127.0.0.1:18082 and boots it; the lab run of the recon probe must reach that server through the 10.0.2.2 of QEMU and print a 200 on the serial line. Not a merge check (`on`, `.github/workflows/ci-recon-lab.yml:1-18`) |
 | `fuzz` | daily, 01:00 UTC | 30 minutes per fuzz target over the parsers of untrusted input; a crash fails the run and keeps its input (`cron`, `.github/workflows/fuzz.yml:3-12`) |

@@ -1,0 +1,33 @@
+name: ci-proofs-all
+
+# Every proof crate in the tree, found by its name (tools/nonos_proofs_affected),
+# built and tested on the host in one target directory. nonos-ci/local-checks.sh tests only the
+# crates a unit reaches; this run catches what a scan cannot name, such as a
+# test that reads files it joins to the repository root at run time.
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  proofs:
+    name: every proof crate
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: |
+          channel="$(sed -nE 's/^channel *= *"([^"]+)".*/\1/p' rust-toolchain.toml)"
+          rustup toolchain install "${channel}" --profile minimal
+      - name: The finder's tests, then every proof crate
+        run: tools/nonos-proofs-all
