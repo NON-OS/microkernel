@@ -5762,7 +5762,7 @@ unset mutants_out
 
 # The other tools' suites, as static-hygiene runs them, and the guard that no
 # tools/ test file runs in no lane (check_tool_suites, its self-test first).
-for suite in nonos_data_plan nonos_linux_pack nonos_linux_sources nonos_office_roundtrip nonos_qemu nonos_qwen_tier nonos_zero_state; do
+for suite in nonos_city_gate nonos_data_plan nonos_linux_pack nonos_linux_sources nonos_office_roundtrip nonos_qemu nonos_qwen_tier nonos_zero_state; do
     if suite_out="$(python3 -m unittest discover -s "tools/${suite}" -t tools -p 'test_*.py' 2>&1)"; then
         note ok "tools/${suite}: its suite passes"
     else

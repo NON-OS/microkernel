@@ -1,0 +1,52 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""tools/nonos-city-gate --size WxH --out result.json [options]
+
+Boots the city development image (tools/nonos-dev-image --profile city),
+opens the City from the Terminal and leaves it on Watch. After --warm
+seconds it counts the City paints over --window seconds from its
+[CITY-FT] lines, and writes the result, the QEMU command, the serial log
+and every [CITY-FT] line beside --out. Run it from the repository root."""
+
+import argparse
+import json
+import sys
+
+from .run import run
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="nonos-city-gate", description=__doc__.split("\n\n")[0])
+    p.add_argument("--size", required=True, help="the screen, WxH")
+    p.add_argument("--out", required=True, help="where the result JSON goes")
+    p.add_argument("--image", default="target/dev/tree/target/release/city-dev/nonos.img")
+    p.add_argument("--smp", type=int, default=1)
+    p.add_argument("--net", choices=("isolated", "nat", "off"), default="isolated")
+    p.add_argument("--settle", type=int, default=90, help="seconds after the desktop is up")
+    p.add_argument("--warm", type=int, default=120, help="seconds before the count")
+    p.add_argument("--window", type=int, default=300, help="seconds counted")
+    args = p.parse_args(argv)
+    try:
+        out = run(args)
+    except (TimeoutError, ValueError, RuntimeError) as e:
+        print(f"nonos-city-gate: {e}", file=sys.stderr)
+        return 1
+    print(json.dumps(out))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
