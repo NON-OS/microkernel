@@ -40,21 +40,6 @@ mod keygen;
 mod make;
 mod sign;
 
-use nsh_enrol::Error;
+mod dispatch;
 
-const USAGE: &str =
-    "usage: nsh-enrol keygen | challenge | body | sign | show | inspect (see the README)";
-
-pub fn run(argv: &[String]) -> Result<(), Error> {
-    let (cmd, rest) = argv.split_first().ok_or(Error::Usage(USAGE.into()))?;
-    let a = args::Args::parse(rest)?;
-    match cmd.as_str() {
-        "keygen" => keygen::run(&a),
-        "challenge" => challenge::run(&a),
-        "body" => make::body(&a),
-        "sign" => sign::sign(&a),
-        "show" => sign::show(&a),
-        "inspect" => inspect::run(&a),
-        _ => Err(Error::Usage(USAGE.into())),
-    }
-}
+pub use dispatch::run;
