@@ -35,8 +35,21 @@ namespace NonosExtraction.ArchAarch64FpuSlot
 theorem the_fpsimdslot_zeroed_wrapper_is_its_method :
     fpsimdslot_zeroed = arch.aarch64.fpu.slot.FpSimdSlot.zeroed := rfl
 
+/-! ### A zeroed slot holds no state to load
+
+    The slot of a new task is invalid, disabled and clean, and its SME part is
+    closed, not live, with no area and no layout: the first switch-in loads
+    nothing, and SME stays shut until `open` grants it. -/
+
+theorem fpsimdslot_zeroed_holds_nothing :
+    ∃ s, fpsimdslot_zeroed = ok s ∧ s.valid = false ∧ s.enabled = false ∧
+      s.dirty = false ∧ s.sme.«open» = false ∧ s.sme.live = false ∧
+      s.sme.area = none ∧ s.sme.layout = none ∧ s.sme.saved.svcr = 0#u64 :=
+  ⟨_, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
 /-! ### Axiom profile -/
 
 #print axioms NonosExtraction.ArchAarch64FpuSlot.the_fpsimdslot_zeroed_wrapper_is_its_method
+#print axioms NonosExtraction.ArchAarch64FpuSlot.fpsimdslot_zeroed_holds_nothing
 
 end NonosExtraction.ArchAarch64FpuSlot
