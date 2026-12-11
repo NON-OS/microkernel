@@ -21,7 +21,7 @@ use super::flag::decode_flag;
 use crate::bytes::{Cursor, Put};
 use crate::error::LogError;
 
-/// One run of one suite. `sealed` marks a suite the owner approved and the
+/// One run of one suite. `sealed` marks a suite the approver approved and the
 /// builder cannot read or change, whose verdict is that of the task.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TestRun<'a> {
@@ -34,8 +34,8 @@ pub struct TestRun<'a> {
     pub suite: &'a str,
 }
 
-/// A suite sealed for a task graph and awaiting the owner: `digest` is the
-/// hash the approval covers of the owner (the seal root), so an approval names
+/// A suite sealed for a task graph and awaiting the approver: `digest` is the
+/// hash the approval covers (the agents' seal root), so an approval names
 /// exactly these tests.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TestSealed<'a> {

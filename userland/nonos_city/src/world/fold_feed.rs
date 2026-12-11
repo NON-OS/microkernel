@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Agent records into the city (nonos_agentfeed): a record of a kind
+//! The agents' records into the city (nonos_agentfeed): a record of a kind
 //! the event log itself does not know is offered to the reader of the feed, and
 //! what it reads is folded into the work, the crew and the tasks.
 

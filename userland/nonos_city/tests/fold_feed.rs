@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The agent records, written by their encoder, fold into the work.
+//! The agents' records, written by the agents' own encoder, fold into the work.
 
 use nonos_agentfeed::Feed;
 use nonos_city::world::work::SAID_KEPT;
