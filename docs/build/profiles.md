@@ -14,7 +14,7 @@ nix build .#core
 
 Not tested in this release.
 
-`make profiles` prints, for each profile, what it is, who it is for, its privacy posture and its [loader policy](../overview/glossary-linux-personality.md#loader-policy) (`describe`, [`tools/nix/config.nix:376-385`](../../tools/nix/config.nix#L376-L385 "describe")).
+`make profiles` prints, for each profile, what it is, who it is for, its privacy posture and its [loader policy](../overview/glossary-linux-personality.md#loader-policy) (`describe`, [`tools/nix/config.nix:387-396`](../../tools/nix/config.nix#L387-L396 "describe")).
 
 ## The profiles
 
