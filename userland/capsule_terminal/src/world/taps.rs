@@ -21,6 +21,9 @@
 
 use super::held::UP;
 
+/// Maximum correction for one direction in a frame, in seconds.
+const CATCHUP_LIMIT: f32 = 1.0;
+
 #[derive(Default)]
 pub struct Held {
     pub bits: u8,
@@ -53,15 +56,19 @@ impl Held {
             return;
         }
         self.bits &= !bit;
-        let held = at_ns.saturating_sub(self.down_ns[place(bit)]) as f32 / 1.0e9;
+        let index = place(bit);
+        let held = at_ns.saturating_sub(self.down_ns[index]) as f32 / 1.0e9;
         let secs = match (self.walked & bit == 0, at_ns) {
             (true, 0) => 0.1,
-            (true, _) => held.clamp(0.0, 1.0),
+            (true, _) => held.clamp(0.0, CATCHUP_LIMIT),
             // Walked past its let-go by a late event: taken back.
-            (false, t) if t != 0 && self.at_ns > t => -((self.at_ns - t) as f32 / 1.0e9).min(1.0),
+            (false, t) if t != 0 && self.at_ns > t => {
+                -((self.at_ns - t) as f32 / 1.0e9).min(CATCHUP_LIMIT)
+            }
             _ => return,
         };
-        self.owed[place(bit)] = (bit, secs);
+        let pending = self.owed[index].1 + secs;
+        self.owed[index] = (bit, pending.clamp(-CATCHUP_LIMIT, CATCHUP_LIMIT));
     }
 
     pub fn walked(&mut self, now_ns: u64) {
