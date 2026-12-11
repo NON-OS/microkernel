@@ -1,6 +1,6 @@
 # Threat model
 
-Status: BUILT for the attacks marked with a test, DESIGNED where marked.
+Status: BUILT for every attack below, each with its tests.
 This page is written from the side of the attacker. Each attack says who makes
 it, what they try, what stops it, the test that shows it stopped, and what
 is left over. Nothing here claims a property that a test has not shown;
@@ -134,14 +134,28 @@ runs it. INVARIANTS.md has the invariant tests.
   posture and does not refuse it.
 
 **X7 Hidden-test leak** (A1, A3).
-- Try: read the tests of a bounty before claims close, then fit a solution.
-- Stops it: only `vaultCommit` is on chain until claims close; the vault
-  cannot open before the deadline and must be the one committed.
+- Try: read the tests of a bounty before claims close and fit a solution; or
+  read them after judging and reuse the benchmark of a poster; or, as the poster,
+  withhold or garble the key to keep the reward.
+- Stops it:
+  - a settlement bounty keeps only `vaultCommit` on chain until claims
+    close, and its vault must be the one committed;
+  - a sealed-tests proof bounty never publishes the key: the poster wraps it
+    to the X25519 key of each drawn juror, per panel, and only those five can
+    open the tests;
+  - a poster who does not seal, or whose wraps the jury cannot open (bit 7),
+    loses the reward to the revealed claimants.
 - Tests: `test_theVaultOpensOnlyAfterClaimsClose`,
-  `test_theVaultMustBeTheOneCommitted`, `test_anUnopenedVaultLapsesToTheClaimants`.
-- Left over: DESIGNED, not built: encrypting the tests to the drawn jurors'
-  keys so that only the panel reads them before the reveal. Today the key is
-  public once the vault opens, so anyone can audit the jury afterwards.
+  `test_theVaultMustBeTheOneCommitted`, `test_anUnopenedVaultLapsesToTheClaimants`,
+  `test_aSealGoesOnceToTheDrawnPanelFromThePoster`,
+  `test_anUnsealedPanelPaysTheRevealedClaimants`,
+  `test_aSealTheJuryCannotOpenPaysTheRevealedClaimants`,
+  `test_anAppealPanelIsSealedLikeTheFirst`; the wrap itself in
+  `userland/nonos_nox_chunks/tests/vault_wrap.rs` (opens for its juror and
+  panel only; any changed byte refuses).
+- Left over: a juror can leak the tests it was sealed, and nothing on chain
+  shows it. The key of a settlement bounty is public once its vault opens, by
+  design, so anyone can audit that jury.
 
 **X8 Front-running a claim, proof or vote** (A1, A3, A4).
 - Try: copy a pending claim, proof or vote from the mempool.

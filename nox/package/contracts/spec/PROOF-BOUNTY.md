@@ -37,6 +37,40 @@ The reward pays only for a proof that checks: proof of useful work.
    reward and fee. The lock of every claim is released. Division remainders go
    to the treasury.
 
+## Sealed tests
+
+A bounty posted with `postSealed(vaultCommit, …)` hides its tests from
+everyone but the jurors drawn to judge it, and keeps them hidden after.
+`vaultCommit` is `Ids.vault(bountyId, vaultHash, vaultKey)`: the tests are
+encrypted under `vaultKey` and served off chain by `vaultHash`.
+
+1. **Seal keys.** the operator of a machine publishes an X25519 key with
+   `setSealKey`. A juror without one cannot be sealed to.
+2. **Claims** are committed and revealed as above; at most 7, because vote
+   bit 7 (`SEAL_FAILED_BIT`) is kept for the seal.
+3. **Seal.** After `judge` opens the jury and the panel is drawn, the poster
+   posts five wraps with `seal(bountyId, panelId, wraps)` before the panel
+   commit window closes: wrap i is the vault key wrapped to juror i seal
+   key, exactly `WRAP_LEN` (80) bytes, or empty for a juror with no key.
+   Once per panel. An appeal panel is sealed the same way with its own id.
+   The wrap is eph_pk[32] | ChaCha20-Poly1305 over the vault key, keyed by
+   keccak256(`NONOS.nox.vault.wrap.v1` | X25519 shared | eph_pk | juror_pk),
+   nonce zero, with bountyId | panelId as associated data
+   (`userland/nonos_nox_chunks/src/vault_wrap.rs`). The vault key is never
+   published on chain.
+4. **Vote.** Each juror opens its wrap, decrypts the tests and runs them on
+   every revealed claim: bit i is claim i passing. A juror whose wrap does
+   not open votes bit 7.
+5. **The poster default.** If the first panel was never sealed, or the
+   final verdict sets bit 7, the reward is split equally among the revealed
+   claimants (remainder to the treasury), never returned to the poster. A
+   jury that fails on an unsealed bounty does the same, with the jury fee
+   to the treasury. Otherwise the verdict pays as above.
+
+The contract cannot read a wrap. A poster who seals garbage is caught by
+the jurors' bit 7; a juror who leaks the tests it was sealed is not caught
+by anything on chain (THREAT-MODEL X7).
+
 ## Invariants
 
 | # | Invariant | Test | Result |
@@ -58,10 +92,19 @@ The reward pays only for a proof that checks: proof of useful work.
 | P15 | `held` is the reward and fee of every bounty not closed | `invariant_heldAndLocksAreTheOpenBounties` | pass |
 | P16 | Every bond lock it holds is a claim on a bounty not closed | `invariant_heldAndLocksAreTheOpenBounties` | pass |
 | P17 | The guardian pauses posts and commits, never a reveal, a judgement or a withdrawal | `test_theGuardianPausesPostsAndCommitsButNeverAReveal` | pass |
+| P18 | the operator of Only a machine sets its seal key | `test_onlyItsOperatorSetsASealKey` | pass |
+| P19 | Only the poster seals, once per panel, only a drawn panel of its bounty, each wrap 80 bytes or empty for a keyless juror | `test_aSealGoesOnceToTheDrawnPanelFromThePoster`, `test_aWrapIsTheEightyBytesUserlandMakes` | pass |
+| P20 | No seal once the commit window of the panel has closed; no seal on a public bounty | `test_noSealAfterThePanelsCommitWindow`, `test_aPublicBountyIsNeverSealed` | pass |
+| P21 | A sealed bounty pays the earliest passing claim, like a public one | `test_aSealedBountyPaysTheEarliestPassingClaim` | pass |
+| P22 | An unsealed panel, or a verdict with bit 7, pays the revealed claimants, never the poster | `test_anUnsealedPanelPaysTheRevealedClaimants`, `test_aSealTheJuryCannotOpenPaysTheRevealedClaimants` | pass |
+| P23 | A sealed bounty takes at most 7 claims | `test_aSealedBountyTakesAtMostSevenClaims` | pass |
+| P24 | A jury that fails on an unsealed bounty pays the claimants, and the fee to the treasury | `test_aFailedJuryOnAnUnsealedBountyPaysTheClaimantsNotThePoster` | pass |
+| P25 | An appeal panel is sealed with its own id, and its verdict is final | `test_anAppealPanelIsSealedLikeTheFirst` | pass |
 
-P14 to P16 ran 256 runs of depth 64 (16,384 random calls): posts, commits
-and reveals by 14 machines, judgements with random votes and absences,
-withdrawals and time.
+P14 to P16 ran 256 runs of depth 64 (16,384 random calls): public and
+sealed-tests posts (the sealed ones never sealed, so their verdicts take
+the default path), commits and reveals by 14 machines, judgements with
+random votes and absences, withdrawals and time.
 
 ## Interface, events and errors
 
@@ -69,13 +112,15 @@ withdrawals and time.
 storage layout `nox/package/layout/NoxProofBounty.json`.
 
 Events: `Posted`, `Committed`, `Revealed`, `Judging`, `Won`, `Unmet`
-(reason 1 no proof revealed, 2 none passed, 3 jury failed), `Credited`,
-`CreditWithdrawn`, `JuryFeeSet`, `Paused`, `Unpaused`.
+(reason 1 no proof revealed, 2 none passed, 3 jury failed), `Defaulted`,
+`SealKeySet`, `Sealed`, `Credited`, `CreditWithdrawn`, `JuryFeeSet`,
+`Paused`, `Unpaused`.
 
 Errors: `BadWindows`, `ZeroReward`, `WrongState`, `TooEarly`, `TooLate`,
 `TooManyClaims`, `AlreadyClaimed`, `NotOperator`, `NotClaimant`,
 `CommitMismatch`, `AlreadyRevealed`, `NotJury`, `UnknownJury`,
-`NothingToWithdraw`, and `Guarded`.
+`NothingToWithdraw`, `NotPoster`, `NotSealedTests`, `NotItsPanel`,
+`AlreadySealed`, `BadWrap`, and `Guarded`.
 
 ## Deployment, upgrade and pause
 

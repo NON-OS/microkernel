@@ -17,7 +17,7 @@ the live NOX V3_1 token bytecode; the owner runs the deploy scripts.
 | ABI JSON | `abi/`, written by `contracts/tools/export.py` | EXISTS, drift-checked |
 | Storage layouts | `layout/`, written by `contracts/tools/export.py` | EXISTS, drift-checked |
 | Invariants, each with its test | `contracts/spec/INVARIANTS.md` | EXISTS |
-| Threat model, attacker first, a test per attack | `contracts/spec/THREAT-MODEL.md`, `contracts/test/attack/` | EXISTS; hidden tests encrypted to jurors DESIGNED |
+| Threat model, attacker first, a test per attack | `contracts/spec/THREAT-MODEL.md`, `contracts/test/attack/` | EXISTS; hidden tests sealed to the drawn jurors BUILT (NoxProofBounty sealed mode) |
 | Gas of every call, code size margins | `contracts/spec/GAS.md`, written by `contracts/tools/gas_table.py` | EXISTS, measured |
 | Economics: why NOX, where it is held, team revenue, capture cost | `contracts/spec/ECONOMICS.md`, `contracts/tools/capture_sim.py` | EXISTS; simulation inputs labelled |
 | Governance, pause and upgrade policy | `contracts/spec/GOVERNANCE.md` | EXISTS |

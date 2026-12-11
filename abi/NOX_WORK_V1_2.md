@@ -112,6 +112,21 @@ The full ABI is `nox/package/abi/NoxReleaseRegistry.json`.
     onVerdict(bytes32 juryId, uint256 outcome, bool failed, address[] winners)
     withdrawCredit(address to)
     setJuryFee(uint256 juryFee)                        [timelock]
+    postSealed(bytes32 vaultCommit, uint256 reward, uint64 commitEnd, uint64 revealEnd) -> bountyId
+    setSealKey(bytes32 machineId, bytes32 x25519Key)   [the operator of the machine]
+    seal(bytes32 bountyId, bytes32 panelId, bytes[5] wraps)   [the poster]
+    sealKey(bytes32 machineId) -> bytes32
+    sealOf(bytes32 panelId) -> bytes32                 keccak256(abi.encode(wraps))
+    SEAL_FAILED_BIT() -> 7;  WRAP_LEN() -> 80
+    event SealKeySet(bytes32 indexed machineId, bytes32 key)
+    event Sealed(bytes32 indexed bountyId, bytes32 indexed panelId,
+                 bytes32[5] jurors, bytes32[5] keys, bytes[5] wraps)
+    event Defaulted(bytes32 indexed bountyId, uint8 paidClaims)
+    Bounty gains: bool sealedTests, bytes32 juryId
+
+A wrap: eph_pk[32] | ChaCha20-Poly1305(vaultKey), key keccak256(
+"NONOS.nox.vault.wrap.v1" | X25519 shared | eph_pk | juror_pk), nonce 0,
+AD bountyId | panelId (PROOF-BOUNTY.md, sealed tests).
 
     bountyId = keccak256(abi.encode(PROOF_BOUNTY_TAG, chainId, contract, poster, nonce))
     commit   = keccak256(abi.encode(PROOF_COMMIT_TAG, bountyId, machineId, proofHash, salt))
