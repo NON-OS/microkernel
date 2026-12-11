@@ -22,7 +22,19 @@ pub struct Aic {
     pub event: Option<(u64, u64)>,
 }
 
-#[derive(Debug, Clone, Default)]
+/// The three windows of MTP, the parts of the kernel `MtpInfo` the table
+/// builder maps.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Mtp {
+    pub mailbox: (u64, u64),
+    pub config: (u64, u64),
+    pub data: (u64, u64),
+}
+
+/// A node the tree finder of the kernel found, did not find, or refused.
+pub type Found<T> = Result<Option<T>, ()>;
+
+#[derive(Debug, Clone)]
 pub struct BootInfo {
     pub ram_base: u64,
     pub ram_size: u64,
@@ -38,6 +50,33 @@ pub struct BootInfo {
     pub pci_mmio_base: u64,
     pub pci_mmio_size: u64,
     pub rtc_base: u64,
+    pub mtp: Found<Mtp>,
+    pub wdt: Found<(u64, u64)>,
+    pub smc: Found<(u64, u64)>,
+}
+
+impl Default for BootInfo {
+    fn default() -> Self {
+        BootInfo {
+            ram_base: 0,
+            ram_size: 0,
+            regions: Vec::new(),
+            uart: Window::default(),
+            gic_dist_base: 0,
+            gic_cpu_base: 0,
+            gic_redist_base: 0,
+            aic: None,
+            msi: None,
+            pci_io_cpu_base: 0,
+            pci_io_size: 0,
+            pci_mmio_base: 0,
+            pci_mmio_size: 0,
+            rtc_base: 0,
+            mtp: Ok(None),
+            wdt: Ok(None),
+            smc: Ok(None),
+        }
+    }
 }
 
 impl BootInfo {

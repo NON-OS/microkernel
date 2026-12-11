@@ -78,9 +78,13 @@ pub fn direct_map_end() -> u64 {
 }
 
 pub fn map_page(virt: u64, phys: u64) {
-    map::map_page(virt, phys, PageAttributes::kernel_data());
+    // SAFETY: here the tables are host memory the builder wrote and only the
+    // walker reads; no code runs through them, so no live mapping is taken
+    // and `phys` is never touched.
+    unsafe { map::map_page(virt, phys, PageAttributes::kernel_data()) };
 }
 
 pub fn unmap_page(virt: u64) {
-    unmap::unmap_page(virt);
+    // SAFETY: as for `map_page`: nothing uses a page of these tables.
+    unsafe { unmap::unmap_page(virt) };
 }

@@ -6,5 +6,5 @@ pub mod arch;
 pub mod memory;
 pub mod sys;
 
-pub use arch::aarch64::boot::info::{Aic, BootInfo, MemoryRegion, MemoryType, Window};
+pub use arch::aarch64::boot::info::{Aic, BootInfo, MemoryRegion, MemoryType, Mtp, Window};
 pub use arch::aarch64::mmu::{leaves, probe};
