@@ -19,13 +19,13 @@
 use nonos_gfx_wire::errno::EINVAL;
 use nonos_gfx_wire::Errno;
 use nonos_libc::surface_registry::SURFACE_SHARE_WRITE;
-use nonos_libc::{mk_service_lookup, mk_surface_share};
+use nonos_libc::{slice::service::service_lookup_into, mk_surface_share};
 
 /// The pid of the compositor, by the endpoint the kernel registers for it.
 pub fn compositor_pid() -> Option<u32> {
     let name = b"compositor";
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
     (rc >= 0 && pid != 0).then_some(pid)
 }
 
