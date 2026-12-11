@@ -84,6 +84,14 @@ nothing) is told so, and what the attempt before it was told is passed on
 beneath, once (`forge/guard.rs`, `standing`; `standing_tests.rs`): the
 failure it was to fix is still the one to fix.
 
+An attempt that fails more tests than an earlier attempt of its task did
+is put aside: the next attempt is told of the earlier one, the nearest so
+far, under a line that says so (`forge/nearest.rs`; `nearest_tests.rs`).
+The count is the lines of the report that open with `FAIL` or `not ok`;
+a report that names no test changes nothing. The nearest is kept in
+`told/<task>.near` in the folder of the run, so a resumed run goes on
+from the same one.
+
 The proofs are `posix_tests.rs`, `posix_clean_tests.rs` and
 `syntax_tests.rs` in `userland/agent_forge_proofs/src/tests`.
 

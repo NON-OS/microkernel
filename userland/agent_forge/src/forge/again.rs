@@ -25,6 +25,9 @@ use super::shadow::shadows;
 use crate::agents::written;
 use crate::tree::Change;
 
+/// The line that opens the test report in what a red attempt is told.
+pub const TESTS_FAILED: &str = "\nThe tests failed:\n";
+
 /// What the next attempt is told of a red one: what it wrote, the files it
 /// wrote outside its folders that were refused, the files that do not
 /// parse (`unparsed`), the report, and what the forge can add to it.
@@ -46,7 +49,7 @@ pub fn red(
     };
     let missed = applied.told();
     format!(
-        "{}{refused}{missed}{unparsed}\nThe tests failed:\n{report}{again}{hidden}{bash}",
+        "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{hidden}{bash}",
         written(change)
     )
 }
