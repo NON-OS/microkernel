@@ -11,6 +11,7 @@
  "tools/nonos-apple-boot-object": "",
  "tools/nonos-install-mac": "",
  "tools/nonos-install-mac+partition": "--features partition",
+ "tools/nonos-launch-bench": "",
  "tools/nsh-enrol": "",
  "tools/nsh-roles": "",
  "userland/attest_receipt": "",

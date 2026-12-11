@@ -486,6 +486,45 @@
   "md": [],
   "signed": []
  },
+ "tools/nonos-launch-bench": {
+  "exclude": [
+   "nonos-attest-path/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "nonos-attest-path",
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
+   "nonos-data/trust/policy/zk_capsule_policy_root.bin",
+   "nonos-mldsa65",
+   "src/capabilities/bits.rs",
+   "src/capabilities/token/material.rs",
+   "src/capabilities/token/types",
+   "src/capabilities/types",
+   "src/crypto/asymmetric/alg_id",
+   "src/crypto/hash/blake3",
+   "src/security/admission_cache",
+   "src/security/capsule_attest",
+   "src/security/capsule_manifest",
+   "src/security/nonos_id_cert",
+   "src/security/nonos_trust_anchor",
+   "src/sys/clock/page/layout.rs",
+   "src/syscall/abi",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/allowlist",
+   "src/syscall/contract/cap_table",
+   "src/syscall/dispatch/audit/percpu.rs",
+   "src/syscall/numbers",
+   "third_party/pqclean",
+   "tools/nonos-launch-bench",
+   "userland/libc/src/time/clock_page.rs",
+   "userland/nonos_abi",
+   "userland/nonos_ed25519",
+   "userland/nonos_hash",
+   "userland/nonos_surface"
+  ],
+  "md": [],
+  "signed": []
+ },
  "tools/nonos-pack": {
   "exclude": [
    "userland/admission_proofs/fuzz"
