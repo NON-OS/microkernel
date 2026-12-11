@@ -22,7 +22,7 @@ Compiled with Vyper 0.4.3 as pinned in `nox/vyper/compiler.lock`.
   pins the verifier by code hash and passes it the 66 words.
 - The token: $NOX in its final implementation, out of this scope; the pool
   relies on 18 decimals, a supply below 2^61 units and exact transfers
-  to and from the pool (`nox/vyper/docs/specification.md`).
+  to and from the pool (`nox/vyper/docs/specification-shield.md`).
 - The wallet: proving, note encryption and discovery
   (`userland/shield_core`); its outgoing seal and change derivation are
   modelled in `tests/shield_change.py`.

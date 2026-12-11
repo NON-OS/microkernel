@@ -91,7 +91,7 @@ The Lean specification builds from `formal/` with `lake build`, then
 
 | File | Topic |
 |---|---|
-| `docs/specification.md` | each contract: purpose, state, functions, events, reverts, constants |
+| `docs/specification.md` | rules common to every contract, the deployment order, and an index of the topic pages that specify each contract: purpose, state, functions, events, reverts, constants |
 | `docs/threat-model.md` | trust assumptions, what each party can and cannot do, known limits |
 | `docs/submitters.md` | what each call makes public |
 | `docs/economics.md` | the fee and its split, pools, bonds, stakes, caps |
