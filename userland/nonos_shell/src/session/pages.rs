@@ -20,47 +20,9 @@
 //! three can never disagree, and the proofs check it names exactly the
 //! commands, filters and control words the session runs.
 
-/// Where a name is listed.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Group {
-    Text,
-    System,
-    Network,
-    Session,
-    Filter,
-    Control,
-}
-
-pub struct Page {
-    pub name: &'static [u8],
-    pub group: Group,
-    /// One line: what it does.
-    pub summary: &'static [u8],
-    /// How it is written; one form a line.
-    pub usage: &'static [&'static [u8]],
-    /// What it does, in lines of at most 76 columns.
-    pub body: &'static [&'static [u8]],
-    /// Lines to try.
-    pub examples: &'static [&'static [u8]],
-    /// Another name for the same command, if it has one.
-    pub also: Option<&'static [u8]>,
-}
-
-const fn page(
-    name: &'static [u8],
-    group: Group,
-    summary: &'static [u8],
-    usage: &'static [&'static [u8]],
-    body: &'static [&'static [u8]],
-    examples: &'static [&'static [u8]],
-) -> Page {
-    Page { name, group, summary, usage, body, examples, also: None }
-}
-
-const fn twin(mut p: Page, also: &'static [u8]) -> Page {
-    p.also = Some(also);
-    p
-}
+mod page;
+use page::{page, twin};
+pub use page::{Group, Page};
 
 use Group::*;
 
@@ -262,6 +224,31 @@ pub const PAGES: &[Page] = &[
         &[b"pcr"],
         &[b"Writes the digests the kernel recorded for this boot."],
         &[b"pcr"],
+    ),
+    page(
+        b"prove",
+        System,
+        b"prove this machine and write the bundle",
+        &[b"prove [--nonce HEX] [-o FILE]"],
+        &[
+            b"Proves to a verifier that this machine is an enrolled NONOS device, each",
+            b"step shown as it ends with its time, then checks the bundle here and",
+            b"writes it. The nonce is the verifier challenge, 64 hex digits. Exits 0",
+            b"proven, 1 not proven, 2 could not prove. Runs in the Terminal.",
+        ],
+        &[b"prove", b"prove --nonce 00ff...00 -o machine.nprf"],
+    ),
+    page(
+        b"verify",
+        System,
+        b"check a proof bundle on this machine",
+        &[b"verify FILE"],
+        &[
+            b"Checks each statement of the bundle and says what is proven (its proof",
+            b"checked here) and what is only reported. Exits 0 verified, 1 failed,",
+            b"2 could not check, as nonos-proof-verify does.",
+        ],
+        &[b"verify machine.nprf"],
     ),
     twin(
         page(
