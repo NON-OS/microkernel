@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from_at, mk_ipc_send};
+use nonos_libc::{mk_ipc_recv_from_at, ipc_send};
 
 use super::dispatch::dispatch;
 use super::gate::Sender;
@@ -43,6 +43,6 @@ pub fn run() -> ! {
              */
             None => encode_response(0, EINVAL, &[]),
         };
-        let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, resp.as_ptr(), resp.len());
+        let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &resp);
     }
 }
