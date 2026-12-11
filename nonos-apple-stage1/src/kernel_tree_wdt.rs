@@ -19,6 +19,12 @@
 //! (`apple,wdt`, at 201be96): the window its registers lie in, which the
 //! kernel restarts the machine through. A node of another kind, or a
 //! window shorter than the registers, is not written.
+//!
+//! iBoot hands over with the watchdog armed, so a stage that does not feed
+//! it is reset seconds after entry, and iBoot counts each reset as a failed
+//! boot. m1n1 writes 0 to its control register first thing (AsahiLinux/m1n1,
+//! src/wdt.c, `wdt_disable`); `disarm` does the same, by the node path
+//! alone, whatever compatible strings the machine gives it.
 
 use crate::adt::{Adt, Lineage};
 use crate::fdt_write::{FdtWriteError, FdtWriter};
@@ -26,6 +32,24 @@ use crate::kernel_tree::{reg2, Name};
 
 /// The bytes of the window the driver of the kernel reaches (wdt.rs).
 const WINDOW_LEN: u64 = 0x20;
+/// The control register of the timer iBoot arms (WD1_CTRL in wdt.rs).
+const CTRL: u64 = 0x1c;
+
+/// The control register to clear, None when the ADT has no watchdog window.
+pub fn ctrl(adt: &Adt<'_>) -> Option<u64> {
+    let (base, size) = Lineage::<4>::of(adt, "/arm-io/wdt")?.reg(0).ok()?;
+    (size >= WINDOW_LEN && base.checked_add(size).is_some()).then_some(base + CTRL)
+}
+
+/// Clear the watchdog control register, MMU off: the timer stops counting
+/// and no longer resets the SoC. Nothing is written without a window.
+pub fn disarm(adt: &Adt<'_>) {
+    if let Some(at) = ctrl(adt) {
+        // SAFETY: `ctrl` placed the register inside the watchdog window the
+        // ADT gives, 4-byte aligned; with the MMU off the access is Device.
+        unsafe { core::ptr::write_volatile(at as *mut u32, 0) };
+    }
+}
 
 /// The first window of the watchdog, None when the ADT has none the kernel can
 /// drive.
