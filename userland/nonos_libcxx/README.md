@@ -14,6 +14,9 @@ userland/nonos_libcxx/build.sh target/nonos_libcxx              # or target/nono
 target/nonos_libcxx/nonos-c++ -std=c++23 -O2 -o app app.cc
 ```
 
+Pass `-fexperimental-library` to enable the experimental declarations and link
+`libc++experimental.a` from the same sysroot.
+
 `build.sh` fetches the project tarball of the release, held to the sha256 it
 pins (`LLVM_DL` names a directory that already holds it), unpacks only the
 trees a runtimes build reads, and installs the three runtimes into a copy
