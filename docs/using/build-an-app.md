@@ -152,13 +152,15 @@ left unanswered for a minute, or Ctrl+C ends with the line that nothing of
 
 What the listing carries is in `userland/nonos_dev_listing`: the digests of
 the program and the manifest, the capabilities in the words of the
-manifest, the recipe digest of the build and the digest of its start tag.
-It has no proof trailer, because no prover has measured the program; the
-Marketplace window lists it but does not install it until the key is
-trusted there and the proof step for local builds is settled. Starting an
-installed local app from the window goes through the Terminal
-(`userland/nonos_terminal_start`), so the kernel checks the start tag as it
-does for `nonos dev run`.
+manifest, the recipe digest of the build, the digest of its start tag, and
+the proof another machine checks: `nonos dev build` writes
+`out/hello.trailer` and `out/hello.root` (`userland/nonos_dev_root`), a v5
+trailer that folds to a developer root for this program with exactly the
+capabilities it needs and for nothing else, and the listing names that root
+and the digest of the trailer. The Marketplace window does not install the
+listing until the key is trusted there. Starting an installed local app
+from the window goes through the Terminal (`userland/nonos_terminal_start`),
+so the kernel checks the start tag as it does for `nonos dev run`.
 
 ## On a release image
 

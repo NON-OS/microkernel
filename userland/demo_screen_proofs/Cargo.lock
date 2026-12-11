@@ -240,6 +240,7 @@ dependencies = [
  "nonos_bench_core",
  "nonos_dev",
  "nonos_dev_listing",
+ "nonos_dev_root",
  "nonos_devkey",
  "nonos_git",
  "nonos_gitcred",
@@ -435,6 +436,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos-attest-path"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+]
+
+[[package]]
 name = "nonos_app_skeleton"
 version = "0.3.0"
 dependencies = [
@@ -470,6 +478,14 @@ dependencies = [
  "blake3",
  "nonos_dev",
  "nonos_marketplace_abi",
+]
+
+[[package]]
+name = "nonos_dev_root"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "nonos-attest-path",
 ]
 
 [[package]]

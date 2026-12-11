@@ -19,7 +19,7 @@
 //! the same way.
 
 use nonos_attest_path::{capsule_context, verify_v5, Kind, LEN_V5, MAGIC_V5};
-use nonos_dev_root::{app_proof, EPOCH};
+use nonos_dev_root::{app_proof, app_proof_of, EPOCH};
 
 const LAYOUT: &str = include_str!("../../../src/security/capsule_attest/layout.rs");
 const PATH: &str = include_str!("../../../src/security/capsule_attest/path.rs");
@@ -83,4 +83,12 @@ fn the_kernel_folds_enrolled_roots_with_this_context() {
     assert!(PATH.contains("let ctx = capsule_context(digest, granted_caps, POLICY_EPOCH);"));
     assert!(PATH.contains("verify_v5(policy, Kind::Capsule, &ctx, trailer)"));
     assert!(ROOTS.contains("super::path::verify_against(trailer, digest, granted_caps, root)"));
+}
+
+#[test]
+fn the_proof_of_an_image_is_the_proof_of_its_measurement() {
+    let elf = b"\x7fELF the program nonos dev build wrote";
+    let by_image = app_proof_of(elf, 0x59).unwrap();
+    assert_eq!(by_image, app_proof(blake3::hash(elf).as_bytes(), 0x59).unwrap());
+    assert!(admits(&by_image.root, blake3::hash(elf).as_bytes(), 0x59, EPOCH, &by_image.trailer));
 }

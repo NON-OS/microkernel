@@ -50,7 +50,7 @@ pub enum Refusal {
  */
 fn as_built(e: &MarketplaceEntry, doc: &[u8], key: [u8; 32]) -> Result<(), Refusal> {
     let r = &e.releases[0];
-    let Some([recipe, tag_hash]) = r.ext.as_ref().map(|x| x.proof_anchors.as_slice()) else {
+    let Some([recipe, tag_hash, root]) = r.ext.as_ref().map(|x| x.proof_anchors.as_slice()) else {
         return Err(Refusal::NotAsBuilt);
     };
     let p = Parts {
@@ -60,6 +60,8 @@ fn as_built(e: &MarketplaceEntry, doc: &[u8], key: [u8; 32]) -> Result<(), Refus
         capabilities: r.required_capabilities.clone(),
         recipe: *recipe,
         tag_hash: *tag_hash,
+        trailer_hash: r.zk_trailer_hash,
+        root: *root,
         publisher_name: e.publisher_name.clone(),
         description: e.description.clone(),
     };

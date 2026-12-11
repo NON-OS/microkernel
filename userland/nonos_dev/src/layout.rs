@@ -41,3 +41,14 @@ pub fn start_tag(name: &str) -> String {
 pub fn ceiling_tag(name: &str) -> String {
     alloc::format!("{OUT}/{name}.ceiling")
 }
+
+/// The v5 trailer of the program and what it requires (nonos_dev_root), the
+/// proof a second machine checks against the developer root beside it.
+pub fn trailer(name: &str) -> String {
+    alloc::format!("{OUT}/{name}.trailer")
+}
+
+/// The developer root that trailer folds to, 32 bytes.
+pub fn root(name: &str) -> String {
+    alloc::format!("{OUT}/{name}.root")
+}

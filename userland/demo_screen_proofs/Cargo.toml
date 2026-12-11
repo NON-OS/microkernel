@@ -61,6 +61,8 @@ nonos_route_choice = { path = "../route_choice" }
 nonos_dev = { path = "../nonos_dev" }
 # nonos dev publish, in the mounted Terminal: the listing and the keyring framing.
 nonos_dev_listing = { path = "../nonos_dev_listing" }
+# The trailer and developer root nonos dev build writes beside the program.
+nonos_dev_root = { path = "../nonos_dev_root" }
 nonos_devkey = { path = "../nonos_devkey" }
 # The store start request, in the mounted Terminal (term/terminal/store_start.rs).
 nonos_terminal_start = { path = "../nonos_terminal_start" }

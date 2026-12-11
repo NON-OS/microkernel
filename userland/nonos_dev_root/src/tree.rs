@@ -65,3 +65,9 @@ pub fn app_proof(measurement: &[u8; 32], caps: u64) -> Option<AppProof> {
     let trailer = encode_v5(&tree, 0)?;
     verify_v5(&root, Kind::Capsule, &ctx, &trailer).then_some(AppProof { root, trailer })
 }
+
+/// The proof of the program image `elf` as the spawn gate measures it
+/// (BLAKE3-256 of the image), granted exactly `caps`.
+pub fn app_proof_of(elf: &[u8], caps: u64) -> Option<AppProof> {
+    app_proof(blake3::hash(elf).as_bytes(), caps)
+}

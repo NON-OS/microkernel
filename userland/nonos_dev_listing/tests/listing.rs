@@ -20,7 +20,7 @@
 #[path = "support/app.rs"]
 mod common;
 
-use common::{built, MANIFEST, PROGRAM, TAG};
+use common::{built, MANIFEST, PROGRAM, ROOT, TAG, TRAILER};
 use nonos_dev_listing::{capabilities, proposal, APP_PREFIX, ARCH};
 use nonos_marketplace_abi::{commerce_hash_input, decode_entry_document, PriceKind, SettleMode};
 
@@ -42,11 +42,12 @@ fn the_proposal_reads_back_as_the_market_reads_it() {
     assert_eq!(r.package_url, "local:app-name/out/app-name", "the app folder alone");
     assert_eq!(r.supported_arches, [ARCH]);
     assert_eq!(r.required_capabilities, ["run", "keep its own files"]);
-    assert_eq!(r.zk_trailer_hash, [0; 32], "no prover has measured it");
+    assert_eq!(r.zk_trailer_hash, *blake3::hash(TRAILER).as_bytes(), "the trailer it carries");
     let anchors = &r.ext.as_ref().unwrap().proof_anchors;
     assert_eq!(anchors[0], [7; 32], "anchor 0 is the recipe digest");
     assert_eq!(anchors[1], *blake3::hash(TAG).as_bytes(), "anchor 1 is the start tag");
-    assert_eq!(anchors.len(), 2);
+    assert_eq!(anchors[2], ROOT, "anchor 2 is the developer root");
+    assert_eq!(anchors.len(), 3);
     assert!(r.publisher_signature.is_empty(), "the key holder signs it");
     assert_eq!(e.releases.len(), 1);
 }

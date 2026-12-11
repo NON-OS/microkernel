@@ -22,6 +22,8 @@ use nonos_dev_listing::Built;
 pub const MANIFEST: &[u8] = include_bytes!("../../../nonos_dev/templates/rust/app.manifest");
 pub const PROGRAM: &[u8] = b"\x7fELF a program nonos dev build wrote";
 pub const TAG: &[u8] = b"the start tag of this machine";
+pub const TRAILER: &[u8] = b"the v5 trailer of the program";
+pub const ROOT: [u8; 32] = [5; 32];
 
 pub fn built(m: &nonos_dev::Manifest) -> Built<'_> {
     Built {
@@ -30,6 +32,8 @@ pub fn built(m: &nonos_dev::Manifest) -> Built<'_> {
         program: PROGRAM,
         recipe: [7; 32],
         tag: TAG,
+        trailer: TRAILER,
+        root: ROOT,
         publisher_name: "this machine",
         description: "a first app",
     }

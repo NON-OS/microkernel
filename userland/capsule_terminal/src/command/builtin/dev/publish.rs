@@ -60,6 +60,8 @@ pub fn prepare(state: &mut State, args: &[&[u8]]) -> Option<PublishJob> {
         program: &r.program,
         recipe: r.recipe,
         tag: &r.tag,
+        trailer: &r.trailer,
+        root: r.root,
         publisher_name: "this machine",
         description: &description,
     };

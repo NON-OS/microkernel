@@ -45,6 +45,8 @@ nonos_shell = { path = "../nonos_shell" }
 nonos_dev = { path = "../nonos_dev" }
 # nonos dev publish: the listing, and the keyring framing that seals it.
 nonos_dev_listing = { path = "../nonos_dev_listing" }
+# The trailer and developer root nonos dev build writes beside the program.
+nonos_dev_root = { path = "../nonos_dev_root" }
 nonos_devkey = { path = "../nonos_devkey" }
 # The Marketplace window asks the Terminal to start a local app (term/terminal/store_start.rs).
 nonos_terminal_start = { path = "../nonos_terminal_start" }
