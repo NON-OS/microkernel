@@ -17,7 +17,7 @@
 //! The one coherent DMA grant on the record, for the rings and the data
 //! buffer, refused when it comes back short or off a page boundary.
 
-use nonos_libc::{mk_device_release, mk_dma_map, DmaMapOut, MK_DMA_MAP_COHERENT};
+use nonos_libc::{mk_device_release, slice::into::dma_map_into, DmaMapOut, MK_DMA_MAP_COHERENT};
 
 use super::driver::abandon;
 use crate::constants::layout::{GRANT_BYTES, PAGE};
@@ -25,7 +25,7 @@ use crate::constants::layout::{GRANT_BYTES, PAGE};
 /// The grant, or the claim given back with whatever was mapped.
 pub fn map(device_id: u64, epoch: u64) -> Result<DmaMapOut, &'static str> {
     let mut dma = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
-    if mk_dma_map(device_id, epoch, GRANT_BYTES, MK_DMA_MAP_COHERENT, &mut dma) < 0 {
+    if dma_map_into(device_id, epoch, GRANT_BYTES, MK_DMA_MAP_COHERENT, &mut dma) < 0 {
         let _ = mk_device_release(device_id);
         return Err("dma map failed");
     }
