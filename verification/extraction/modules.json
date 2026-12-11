@@ -490,5 +490,21 @@
    "src/capabilities/core/ipc/rule.rs::send",
    "src/capabilities/core/ipc/transfer.rs::transfer"
   ]
+ },
+ "exclude": {
+  "src/hardware/boot_census/rule.rs": [
+   "crate::hardware::boot_census::rule::{impl core::fmt::Debug for crate::hardware::boot_census::rule::Census}",
+   "crate::hardware::boot_census::rule::{impl core::cmp::PartialEq<crate::hardware::boot_census::rule::Census> for crate::hardware::boot_census::rule::Census}",
+   "crate::hardware::boot_census::rule::{impl core::cmp::Eq for crate::hardware::boot_census::rule::Census}",
+   "crate::hardware::boot_census::rule::{impl core::marker::StructuralPartialEq for crate::hardware::boot_census::rule::Census}",
+   "crate::hardware::boot_census::rule::{impl core::fmt::Debug for crate::hardware::boot_census::rule::Count}",
+   "crate::hardware::boot_census::rule::{impl core::cmp::PartialEq<crate::hardware::boot_census::rule::Count> for crate::hardware::boot_census::rule::Count}",
+   "crate::hardware::boot_census::rule::{impl core::cmp::Eq for crate::hardware::boot_census::rule::Count}",
+   "crate::hardware::boot_census::rule::{impl core::marker::StructuralPartialEq for crate::hardware::boot_census::rule::Count}",
+   "crate::hardware::boot_census::rule::{impl core::fmt::Debug for crate::hardware::boot_census::rule::Facts}",
+   "crate::hardware::boot_census::rule::{impl core::cmp::PartialEq<crate::hardware::boot_census::rule::Facts> for crate::hardware::boot_census::rule::Facts}",
+   "crate::hardware::boot_census::rule::{impl core::cmp::Eq for crate::hardware::boot_census::rule::Facts}",
+   "crate::hardware::boot_census::rule::{impl core::marker::StructuralPartialEq for crate::hardware::boot_census::rule::Facts}"
+  ]
  }
 }

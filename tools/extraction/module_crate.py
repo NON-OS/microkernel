@@ -101,15 +101,20 @@ def strip_shared(text):
     return head + '\n' + '\n'.join(keep), dropped
 
 
-def external_file(template, module):
+def external_file(template, module, excluded=False):
     """The template with every axiom the shared library defines removed, and
-    the shared library imported in its place."""
+    the shared library imported in its place. With `excluded` (the module
+    has an `exclude` list), the default-method copies Charon still lists for
+    an excluded impl are dropped too: Aeneas cannot name them (`Could not
+    find`), so nothing refers to them."""
     have = shared_names()
     head, _, rest = template.partition('\n/--')
     blocks = re.split(r'\n(?=/--)', '/--' + rest) if rest else []
     keep, dropped = [], []
     for b in blocks:
         m = re.search(r'^axiom\s+([\w.]+)', b, re.M)
+        if excluded and re.search(r'^axiom\s*\n\s*sorry /- Could not find: ', b, re.M):
+            continue
         if m and m.group(1) in have:
             dropped.append(m.group(1))
         else:
@@ -189,7 +194,7 @@ def build(source, max_files=200, keep=False, out=None, leandir=None, holes_pinne
     for e, item in extra:
         starts += ['--start-from', 'crate::' + '::'.join(list(names(e)[0]) + [item])]
     rc, out = cc.run(['charon', 'cargo', '--preset=aeneas'] + starts
-                     + opaque_args() + ['--dest-file', '%s.llbc' % name], cdir)
+                     + opaque_args() + exclude_args(source) + ['--dest-file', '%s.llbc' % name], cdir)
     if rc != 0:
         return fail('charon: %s' % out.strip().splitlines()[-1:])
     import tempfile
@@ -234,7 +239,7 @@ def build(source, max_files=200, keep=False, out=None, leandir=None, holes_pinne
     axioms, dropped = [], []
     tmpl = dest / 'FunsExternal_Template.lean'
     if tmpl.exists():
-        ext, dropped, axioms = external_file(fix(tmpl.read_text()), lean)
+        ext, dropped, axioms = external_file(fix(tmpl.read_text()), lean, bool(exclude_args(source)))
         (lean_path / 'FunsExternal.lean').write_text(ext)
     if (lean_path / 'Funs.lean').exists() and not tmpl.exists():
         t = (lean_path / 'Funs.lean').read_text()
@@ -250,6 +255,18 @@ def build(source, max_files=200, keep=False, out=None, leandir=None, holes_pinne
 
 
 MANIFEST = ROOT / 'verification/extraction/modules.json'
+
+
+def exclude_args(source):
+    """`--exclude` for each item the manifest `exclude` map leaves out of
+    `source` module: derived Debug and PartialEq impls whose bodies are
+    outside what Aeneas translates and which no proof reads. Charon then
+    translates nothing for them, so the module carries neither a body that
+    is a hole nor an external declaration."""
+    if not MANIFEST.exists():
+        return []
+    items = json.loads(MANIFEST.read_text()).get('exclude', {}).get(source, [])
+    return [a for item in items for a in ('--exclude', item)]
 
 
 def with_files(source):

@@ -24,9 +24,14 @@ every entry in it, in the same order.
   pointer, an atomic or a mutable global. These stay holes. Each is part of
   the trusted base, listed here so that no claim leans on it unawares.
 
-Totals: 21 trusted and stated, 20 awaiting Aeneas support, 3 awaiting a
+Totals: 21 trusted and stated, 15 awaiting Aeneas support, 3 awaiting a
 subsystem rewrite. `program_this_cpu` and `setup_star` appear twice because two
 modules include them.
+
+The derived `Debug`, `PartialEq` and `Eq` impls of the census `Census`,
+`Count` and `Facts` are left out of the extraction (the `exclude` map in
+modules.json): no kernel code compares or prints them, so their bodies
+were holes nothing read, and an excluded impl yields no body and no axiom.
 
 `Capability::all`, a borrow of a constant slice, left the hole list without
 being translated: `bits_to_caps` walks the 64 bits through `from_bit` now,
@@ -51,13 +56,8 @@ so no extracted module reaches `all` and nothing about it is proved.
 | `drivers.pci.types.device.PciDevice.Insts.CoreFmtDisplay.fmt` | `src/drivers/pci/types/device.rs:59` | fmt | Aeneas support |
 | `elf.errors.types.strings.ElfError.as_str` | `src/elf/errors/types/strings.rs:20` | string | Aeneas support |
 | `hardware.boot_census.rule.Class.name` | `src/hardware/boot_census/rule.rs:54` | string | Aeneas support |
-| `hardware.boot_census.rule.Count.Insts.CoreCmpPartialEqCount.eq` | `src/hardware/boot_census/rule.rs:122` | string | Aeneas support |
-| `hardware.boot_census.rule.Count.Insts.CoreFmtDebug.fmt` | `src/hardware/boot_census/rule.rs:122` | fmt | Aeneas support |
-| `hardware.boot_census.rule.Facts.Insts.CoreFmtDebug.fmt` | `src/hardware/boot_census/rule.rs:140` | fmt | Aeneas support |
 | `hardware.boot_census.rule.Seen.word` | `src/hardware/boot_census/rule.rs:80` | string | Aeneas support |
 | `hardware.boot_census.rule.battery` | `src/hardware/boot_census/rule.rs:192` | string | Aeneas support |
-| `hardware.boot_census.rule.Census.Insts.CoreCmpPartialEqCensus.eq` | `src/hardware/boot_census/rule.rs:102` | string | Aeneas support |
-| `hardware.boot_census.rule.Census.Insts.CoreFmtDebug.fmt` | `src/hardware/boot_census/rule.rs:102` | fmt | Aeneas support |
 | `hardware.boot_census.rule.census` | `src/hardware/boot_census/rule.rs:215` | string | Aeneas support |
 | `hardware.boot_census.rule.census.closure_1` | `src/hardware/boot_census/rule.rs:215` | closure, string | Aeneas support |
 | `hardware.broker.acpi.cpu_store.thermal_limit.set` | `src/hardware/broker/acpi/thermal_limit.rs:33` | static, atomic | trusted, stated |

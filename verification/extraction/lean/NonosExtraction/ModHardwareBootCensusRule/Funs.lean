@@ -19,44 +19,6 @@ noncomputable section
 
 namespace nonos_m_hardware_boot_census_rule
 
-/-- Trait implementation: [core::fmt::{impl core::fmt::Debug for str}]
-    Source: '/rustc/library/core/src/fmt/mod.rs', lines 2916:0-2916:18
-    Name pattern: [core::fmt::Debug<str>] -/
-@[reducible, rust_trait_impl "core::fmt::Debug<str>"]
-def Str.Insts.CoreFmtDebug : core.fmt.Debug Str := {
-  fmt := Str.Insts.CoreFmtDebug.fmt
-}
-
-/-- Trait implementation: [core::option::{impl core::fmt::Debug for core::option::Option<T>}]
-    Source: '/rustc/library/core/src/option.rs', lines 591:15-591:20
-    Name pattern: [core::fmt::Debug<core::option::Option<@T>>] -/
-@[reducible, rust_trait_impl "core::fmt::Debug<core::option::Option<@T>>"]
-def core.option.Option.Insts.CoreFmtDebug {T : Type} (fmtDebugInst :
-  core.fmt.Debug T) : core.fmt.Debug (Option T) := {
-  fmt := core.option.Option.Insts.CoreFmtDebug.fmt fmtDebugInst
-}
-
-/-- Trait implementation: [core::option::{impl core::cmp::PartialEq<core::option::Option<T>> for core::option::Option<T>}]
-    Source: '/rustc/library/core/src/option.rs', lines 2438:0-2438:56
-    Name pattern: [core::cmp::PartialEq<core::option::Option<@T>, core::option::Option<@T>>] -/
-@[reducible, rust_trait_impl
-  "core::cmp::PartialEq<core::option::Option<@T>, core::option::Option<@T>>"]
-def core.option.Option.Insts.CoreCmpPartialEqOption {T : Type}
-  (cmpPartialEqInst : core.cmp.PartialEq T T) : core.cmp.PartialEq (Option T)
-  (Option T) := {
-  eq := core.option.Option.Insts.CoreCmpPartialEqOption.eq cmpPartialEqInst
-  ne := core.option.Option.Insts.CoreCmpPartialEqOption.ne cmpPartialEqInst
-}
-
-/-- Trait implementation: [core::str::traits::{impl core::cmp::PartialEq<str> for str}]
-    Source: '/rustc/library/core/src/str/traits.rs', lines 27:0-27:28
-    Name pattern: [core::cmp::PartialEq<str, str>] -/
-@[reducible, rust_trait_impl "core::cmp::PartialEq<str, str>"]
-def Str.Insts.CoreCmpPartialEqStr : core.cmp.PartialEq Str Str := {
-  eq := Str.Insts.CoreCmpPartialEqStr.eq
-  ne := Str.Insts.CoreCmpPartialEqStr.ne
-}
-
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Class}::clone]:
     Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 24:9-24:14
     Visibility: public -/
@@ -427,68 +389,6 @@ def hardware.boot_census.rule.Census.Insts.CoreMarkerCopy : core.marker.Copy
   cloneInst := hardware.boot_census.rule.Census.Insts.CoreCloneClone
 }
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Census}::fmt]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 101:22-101:27
-    Visibility: public -/
-def hardware.boot_census.rule.Census.Insts.CoreFmtDebug.fmt
-  (self : hardware.boot_census.rule.Census) (f : core.fmt.Formatter) :
-  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
-  := do
-  sorry
-
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Census}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 101:22-101:27 -/
-@[reducible]
-def hardware.boot_census.rule.Census.Insts.CoreFmtDebug : core.fmt.Debug
-  hardware.boot_census.rule.Census := {
-  fmt := hardware.boot_census.rule.Census.Insts.CoreFmtDebug.fmt
-}
-
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::marker::StructuralPartialEq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Census}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 101:29-101:38 -/
-@[reducible]
-def hardware.boot_census.rule.Census.Insts.CoreMarkerStructuralPartialEq :
-  core.marker.StructuralPartialEq hardware.boot_census.rule.Census := {
-}
-
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Census> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Census}::eq]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 101:29-101:38
-    Visibility: public -/
-def hardware.boot_census.rule.Census.Insts.CoreCmpPartialEqCensus.eq
-  (self : hardware.boot_census.rule.Census)
-  (other : hardware.boot_census.rule.Census) :
-  Result Bool
-  := do
-  sorry
-
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Census> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Census}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 101:29-101:38 -/
-@[reducible]
-def hardware.boot_census.rule.Census.Insts.CoreCmpPartialEqCensus :
-  core.cmp.PartialEq hardware.boot_census.rule.Census
-  hardware.boot_census.rule.Census := {
-  eq := hardware.boot_census.rule.Census.Insts.CoreCmpPartialEqCensus.eq
-  ne := hardware.boot_census.rule.Census.Insts.CoreCmpPartialEqCensus.ne
-}
-
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Census}::assert_fields_are_eq]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 101:40-101:42
-    Visibility: public -/
-def hardware.boot_census.rule.Census.Insts.CoreCmpEq.assert_fields_are_eq
-  (self : hardware.boot_census.rule.Census) : Result Unit := do
-  ok ()
-
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Census}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 101:40-101:42 -/
-@[reducible]
-def hardware.boot_census.rule.Census.Insts.CoreCmpEq : core.cmp.Eq
-  hardware.boot_census.rule.Census := {
-  partialEqInst :=
-    hardware.boot_census.rule.Census.Insts.CoreCmpPartialEqCensus
-  assert_fields_are_eq :=
-    hardware.boot_census.rule.Census.Insts.CoreCmpEq.assert_fields_are_eq
-}
-
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Battery}::clone]:
     Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 108:9-108:14
     Visibility: public -/
@@ -626,23 +526,6 @@ def hardware.boot_census.rule.Count.Insts.CoreMarkerCopy : core.marker.Copy
   cloneInst := hardware.boot_census.rule.Count.Insts.CoreCloneClone
 }
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Count}::fmt]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 124:22-124:27
-    Visibility: public -/
-def hardware.boot_census.rule.Count.Insts.CoreFmtDebug.fmt
-  (self : hardware.boot_census.rule.Count) (f : core.fmt.Formatter) :
-  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
-  := do
-  sorry
-
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Count}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 124:22-124:27 -/
-@[reducible]
-def hardware.boot_census.rule.Count.Insts.CoreFmtDebug : core.fmt.Debug
-  hardware.boot_census.rule.Count := {
-  fmt := hardware.boot_census.rule.Count.Insts.CoreFmtDebug.fmt
-}
-
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::default::Default for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Count}::default]:
     Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 124:29-124:36
     Visibility: public -/
@@ -664,50 +547,6 @@ def hardware.boot_census.rule.Count.Insts.CoreDefaultDefault.default
 def hardware.boot_census.rule.Count.Insts.CoreDefaultDefault :
   core.default.Default hardware.boot_census.rule.Count := {
   default := hardware.boot_census.rule.Count.Insts.CoreDefaultDefault.default
-}
-
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::marker::StructuralPartialEq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Count}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 124:38-124:47 -/
-@[reducible]
-def hardware.boot_census.rule.Count.Insts.CoreMarkerStructuralPartialEq :
-  core.marker.StructuralPartialEq hardware.boot_census.rule.Count := {
-}
-
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Count> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Count}::eq]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 124:38-124:47
-    Visibility: public -/
-def hardware.boot_census.rule.Count.Insts.CoreCmpPartialEqCount.eq
-  (self : hardware.boot_census.rule.Count)
-  (other : hardware.boot_census.rule.Count) :
-  Result Bool
-  := do
-  sorry
-
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Count> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Count}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 124:38-124:47 -/
-@[reducible]
-def hardware.boot_census.rule.Count.Insts.CoreCmpPartialEqCount :
-  core.cmp.PartialEq hardware.boot_census.rule.Count
-  hardware.boot_census.rule.Count := {
-  eq := hardware.boot_census.rule.Count.Insts.CoreCmpPartialEqCount.eq
-  ne := hardware.boot_census.rule.Count.Insts.CoreCmpPartialEqCount.ne
-}
-
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Count}::assert_fields_are_eq]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 124:49-124:51
-    Visibility: public -/
-def hardware.boot_census.rule.Count.Insts.CoreCmpEq.assert_fields_are_eq
-  (self : hardware.boot_census.rule.Count) : Result Unit := do
-  ok ()
-
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Count}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 124:49-124:51 -/
-@[reducible]
-def hardware.boot_census.rule.Count.Insts.CoreCmpEq : core.cmp.Eq
-  hardware.boot_census.rule.Count := {
-  partialEqInst := hardware.boot_census.rule.Count.Insts.CoreCmpPartialEqCount
-  assert_fields_are_eq :=
-    hardware.boot_census.rule.Count.Insts.CoreCmpEq.assert_fields_are_eq
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Declared}::clone]:
@@ -860,23 +699,6 @@ def hardware.boot_census.rule.Facts.Insts.CoreMarkerCopy : core.marker.Copy
   cloneInst := hardware.boot_census.rule.Facts.Insts.CoreCloneClone
 }
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Facts}::fmt]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 142:22-142:27
-    Visibility: public -/
-def hardware.boot_census.rule.Facts.Insts.CoreFmtDebug.fmt
-  (self : hardware.boot_census.rule.Facts) (f : core.fmt.Formatter) :
-  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
-  := do
-  sorry
-
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Facts}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 142:22-142:27 -/
-@[reducible]
-def hardware.boot_census.rule.Facts.Insts.CoreFmtDebug : core.fmt.Debug
-  hardware.boot_census.rule.Facts := {
-  fmt := hardware.boot_census.rule.Facts.Insts.CoreFmtDebug.fmt
-}
-
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::default::Default for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Facts}::default]:
     Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 142:29-142:36
     Visibility: public -/
@@ -911,112 +733,6 @@ def hardware.boot_census.rule.Facts.Insts.CoreDefaultDefault.default
 def hardware.boot_census.rule.Facts.Insts.CoreDefaultDefault :
   core.default.Default hardware.boot_census.rule.Facts := {
   default := hardware.boot_census.rule.Facts.Insts.CoreDefaultDefault.default
-}
-
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::marker::StructuralPartialEq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Facts}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 142:38-142:47 -/
-@[reducible]
-def hardware.boot_census.rule.Facts.Insts.CoreMarkerStructuralPartialEq :
-  core.marker.StructuralPartialEq hardware.boot_census.rule.Facts := {
-}
-
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Facts> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Facts}::eq]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 142:38-142:47
-    Visibility: public -/
-def hardware.boot_census.rule.Facts.Insts.CoreCmpPartialEqFacts.eq
-  (self : hardware.boot_census.rule.Facts)
-  (other : hardware.boot_census.rule.Facts) :
-  Result Bool
-  := do
-  if self.acpi_capsule = other.acpi_capsule
-  then
-    if self.ac_known = other.ac_known
-    then
-      if self.lid_known = other.lid_known
-      then
-        if self.boot_framebuffer = other.boot_framebuffer
-        then
-          let b ←
-            core.option.Option.Insts.CoreCmpPartialEqOption.eq
-              hardware.boot_census.rule.Declared.Insts.CoreCmpPartialEqDeclared
-              self.acpi other.acpi
-          if b
-          then
-            let b1 ←
-              hardware.boot_census.rule.Battery.Insts.CoreCmpPartialEqBattery.eq
-                self.battery other.battery
-            if b1
-            then
-              let b2 ←
-                hardware.boot_census.rule.Count.Insts.CoreCmpPartialEqCount.eq
-                  self.keyboard other.keyboard
-              if b2
-              then
-                let b3 ←
-                  hardware.boot_census.rule.Count.Insts.CoreCmpPartialEqCount.eq
-                    self.pointer other.pointer
-                if b3
-                then
-                  let b4 ←
-                    hardware.boot_census.rule.Count.Insts.CoreCmpPartialEqCount.eq
-                      self.display other.display
-                  if b4
-                  then
-                    let b5 ←
-                      hardware.boot_census.rule.Count.Insts.CoreCmpPartialEqCount.eq
-                        self.storage other.storage
-                    if b5
-                    then
-                      let b6 ←
-                        hardware.boot_census.rule.Count.Insts.CoreCmpPartialEqCount.eq
-                          self.network other.network
-                      if b6
-                      then
-                        let b7 ←
-                          hardware.boot_census.rule.Count.Insts.CoreCmpPartialEqCount.eq
-                            self.usb other.usb
-                        if b7
-                        then
-                          hardware.boot_census.rule.Count.Insts.CoreCmpPartialEqCount.eq
-                            self.audio other.audio
-                        else ok false
-                      else ok false
-                    else ok false
-                  else ok false
-                else ok false
-              else ok false
-            else ok false
-          else ok false
-        else ok false
-      else ok false
-    else ok false
-  else ok false
-
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Facts> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Facts}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 142:38-142:47 -/
-@[reducible]
-def hardware.boot_census.rule.Facts.Insts.CoreCmpPartialEqFacts :
-  core.cmp.PartialEq hardware.boot_census.rule.Facts
-  hardware.boot_census.rule.Facts := {
-  eq := hardware.boot_census.rule.Facts.Insts.CoreCmpPartialEqFacts.eq
-  ne := hardware.boot_census.rule.Facts.Insts.CoreCmpPartialEqFacts.ne
-}
-
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Facts}::assert_fields_are_eq]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 142:49-142:51
-    Visibility: public -/
-def hardware.boot_census.rule.Facts.Insts.CoreCmpEq.assert_fields_are_eq
-  (self : hardware.boot_census.rule.Facts) : Result Unit := do
-  ok ()
-
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Facts}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 142:49-142:51 -/
-@[reducible]
-def hardware.boot_census.rule.Facts.Insts.CoreCmpEq : core.cmp.Eq
-  hardware.boot_census.rule.Facts := {
-  partialEqInst := hardware.boot_census.rule.Facts.Insts.CoreCmpPartialEqFacts
-  assert_fields_are_eq :=
-    hardware.boot_census.rule.Facts.Insts.CoreCmpEq.assert_fields_are_eq
 }
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::NO_ACPI]
