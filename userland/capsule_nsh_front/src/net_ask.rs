@@ -22,7 +22,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_idle_ms, mk_ipc_call_timeout, mk_service_lookup, mk_uptime_ms};
+use nonos_libc::{mk_idle_ms, mk_ipc_call_timeout, slice::service::service_lookup_into, mk_uptime_ms};
 use nonos_shell::host::{Echo, Resolve};
 
 use crate::net_rule::{
@@ -43,7 +43,7 @@ const POLL_MAX: usize = 512;
 
 fn port_of(name: &[u8]) -> Option<u64> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
     (rc == 0 && port != 0).then_some(u64::from(port))
 }
 

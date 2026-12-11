@@ -24,7 +24,7 @@
 
 use alloc::vec;
 use alloc::vec::Vec;
-use nonos_libc::{mk_ipc_call, mk_service_lookup};
+use nonos_libc::{mk_ipc_call, slice::service::service_lookup_into};
 
 use crate::accepted::accepted;
 pub use crate::accepted::Accept;
@@ -69,7 +69,7 @@ impl Net {
     pub fn resolve() -> Option<Net> {
         let name = b"net.sockets";
         let (mut port, mut pid) = (0u32, 0u32);
-        if mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid) != 0 || port == 0 {
+        if service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid)) != 0 || port == 0 {
             return None;
         }
         Some(Net { port: port as u64, rid: 1, resp: vec![0u8; HDR + RECV_MAX + 64] })

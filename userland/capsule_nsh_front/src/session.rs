@@ -36,7 +36,7 @@ use crate::sock::{Net, Recv};
 use crate::turn_away::Away;
 use crate::session_start::start;
 use crate::{clock, rng};
-use nonos_libc::{mk_debug, mk_idle_ms};
+use nonos_libc::{slice::bytes::debug_line, mk_idle_ms};
 use nsh_server::{busy, turned_away, RoleStore, Server};
 
 /// The server, specialised to the host of this capsule.
@@ -67,7 +67,7 @@ pub fn serve(
         }
         Err(why) => {
             let text = why.line();
-            let _ = mk_debug(text.as_ptr(), text.len());
+            let _ = debug_line(text.as_ref());
             let answer = turned_away(why.reason()).unwrap_or_else(busy);
             newcomers::tell(net, &mut away, child, newcomers::uptime(), &answer);
         }

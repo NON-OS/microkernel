@@ -27,7 +27,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 use core::cell::RefCell;
 
-use nonos_libc::{mk_debug, mk_uptime_ms};
+use nonos_libc::{slice::bytes::debug_line, mk_uptime_ms};
 use nsh_front_wire::{
     ED_PUBLIC_LEN, ED_SIG_LEN, HDR_LEN, KEYS_LEN, ML_PUBLIC_LEN, OP_KEYS, OP_SIGN, SIG_LEN,
 };
@@ -55,7 +55,7 @@ pub fn relay(port: u64, op: u16, body: &[u8], resp: &mut [u8]) -> Result<Vec<u8>
     crate::relay::call(port, op, body, resp, RELAY_MS).inspect_err(|&f| {
         let waited = u64::try_from(mk_uptime_ms().wrapping_sub(start)).unwrap_or(0);
         let text = line(op_name(op), f, waited);
-        let _ = mk_debug(text.as_ptr(), text.len());
+        let _ = debug_line(text.as_ref());
     })
 }
 

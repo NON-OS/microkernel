@@ -26,7 +26,7 @@
 //! shell fails closed rather than reach.
 
 use alloc::vec::Vec;
-use nonos_libc::{mem_kb, mk_attest_status, mk_service_lookup, mk_uptime_ms, AttestStatus};
+use nonos_libc::{mem_kb, attest_status_into, slice::service::service_lookup_into, mk_uptime_ms, AttestStatus};
 use nonos_shell::host::{Attest, Echo, Host, Mem, Proc, Resolve, Service};
 
 use crate::{clock, net_ask, procs, rng};
@@ -61,7 +61,7 @@ impl Host for FrontHost {
 
     fn attest(&mut self) -> Option<Attest> {
         let mut att = AttestStatus::default();
-        if mk_attest_status(&mut att) != 0 {
+        if attest_status_into(&mut att) != 0 {
             return None;
         }
         Some(Attest {
@@ -76,7 +76,7 @@ impl Host for FrontHost {
 
     fn service(&mut self, name: &[u8]) -> Service {
         let (mut port, mut pid) = (0u32, 0u32);
-        match mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid) {
+        match service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid)) {
             0 if port != 0 => Service::Found { port, pid },
             0 | ENOENT => Service::Absent,
             _ => Service::Unanswered,

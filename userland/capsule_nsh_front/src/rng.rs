@@ -19,10 +19,10 @@
 //! from the CSPRNG of the kernel. A fill that does not complete says so, and the
 //! server fails the call closed rather than signing with weak randomness.
 
-use nonos_libc::crypto_random;
+use nonos_libc::random_fill;
 
 /// Fill `out` with fresh random bytes; `false` if the kernel could not.
 pub fn fill(out: &mut [u8]) -> bool {
-    let rc = crypto_random(out.as_mut_ptr(), out.len());
+    let rc = random_fill(&mut out[..]);
     rc >= 0 && rc as usize == out.len()
 }

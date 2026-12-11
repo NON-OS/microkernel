@@ -28,7 +28,7 @@ use crate::session::Host;
 use crate::shell_host::FrontHost;
 use crate::{clock, refused_said, rng};
 use alloc::vec::Vec;
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 use nonos_shell::session::Who;
 use nonos_shell::term::{Step, TermShell};
 use nsh_server::Event as S;
@@ -72,7 +72,7 @@ impl Shell {
             }
             S::Refused(why) => {
                 let text = refused_said::line(why);
-                let _ = mk_debug(text.as_ptr(), text.len());
+                let _ = debug_line(text.as_ref());
             }
             _ => {}
         }

@@ -21,7 +21,7 @@
 //! are resolved, so nothing is lost by waiting.
 
 use crate::sock::Net;
-use nonos_libc::{mk_ipc_recv, mk_service_lookup};
+use nonos_libc::{ipc_recv, slice::service::service_lookup_into};
 
 const OWN_INBOX: u64 = 0;
 const RETRY_MS: u64 = 250;
@@ -39,14 +39,14 @@ pub fn wait() -> Peers {
         if let (Some(net), Some(attest_port)) = (Net::resolve(), attest_port()) {
             return Peers { net, attest_port };
         }
-        let _ = mk_ipc_recv(OWN_INBOX, idle.as_mut_ptr(), idle.len(), RETRY_MS);
+        let _ = ipc_recv(OWN_INBOX, &mut idle[..], RETRY_MS);
     }
 }
 
 fn attest_port() -> Option<u32> {
     let name = b"nsh.attest";
     let (mut port, mut pid) = (0u32, 0u32);
-    if mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid) != 0 || port == 0 {
+    if service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid)) != 0 || port == 0 {
         return None;
     }
     Some(port)
