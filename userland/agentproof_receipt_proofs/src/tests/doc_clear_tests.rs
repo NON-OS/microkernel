@@ -16,7 +16,7 @@
 //! A whole receipt verifies, and says what it carries.
 //! The writer clear, by layout alone (napr/doc_clear.rs), gives the bytes
 //! the reader of the verifier (napr/doc_form.rs) does, for docs with and without
-//! a log, and nothing for a doc that is not v5.
+//! a log, and nothing for a doc that is not v6.
 
 use agentproof_receipt::napr::doc_clear::{clear, COUNT_AT, LOG_AT, PCRS};
 use agentproof_receipt::napr::doc_form::receipt_doc;

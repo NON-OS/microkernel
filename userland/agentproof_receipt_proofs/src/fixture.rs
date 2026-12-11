@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! One the receipt of boxed run, whole: a finished record by a trusted
-//! supervisor whose slot 0 binds this app to this box, and a v5 document
+//! supervisor whose slot 0 binds this app to this box, and a v6 document
 //! signed by the AK of the fixture for the challenge of this receipt, in the form a
 //! receipt carries it (fixture_bytes.rs).
 

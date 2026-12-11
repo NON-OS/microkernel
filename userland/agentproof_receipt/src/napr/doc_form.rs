@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The doc as a receipt carries it: the NONOSATT v5 document of the kernel with
+//! The doc as a receipt carries it: the NONOSATT v6 document of the kernel with
 //! its three parts the quote does not sign cleared: the capsule count, the
 //! registry complete flag and the event log of the firmware. nsh checks those
 //! against registry entries and an enrolment certificate a receipt does not
@@ -25,15 +25,16 @@ use alloc::vec::Vec;
 use nsh_attest::consts::PCR_COUNT;
 use nsh_attest::Doc;
 
-/// Magic, version, challenge and registry root come before the count.
-const COUNT_AT: usize = 8 + 4 + 32 + 32;
+/// Magic, version, challenge, registry root and release set come before the
+/// count.
+const COUNT_AT: usize = 8 + 4 + 32 + 32 + 32;
 /// The complete flag of the registry, after the count.
 const COMPLETE_AT: usize = COUNT_AT + 4;
 /// The count, the registry and DMA fields, the PCR count, then each PCR.
 const LOG_AT: usize = COUNT_AT + 4 + 1 + 1 + 1 + 4 + 4 + 1 + PCR_COUNT * 33;
 
 /// `kernel_doc` with the count zero, the complete flag clear and the log
-/// empty; None for bytes that are not one v5 document.
+/// empty; None for bytes that are not one v6 document.
 pub fn receipt_doc(kernel_doc: &[u8]) -> Option<Vec<u8>> {
     let log = Doc::parse(kernel_doc).ok()?.log.len();
     let mut out = kernel_doc.get(..LOG_AT)?.to_vec();

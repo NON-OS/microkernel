@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The doc half of a receipt: one NONOSATT v5 document, read and checked
+//! The doc half of a receipt: one NONOSATT v6 document, read and checked
 //! by nsh_attest, that answers the challenge of this receipt under the pinned AK;
 //! from a trusted release, by the rule of nsh_attest (PCR 9 names it and PCR 8 is
 //! its own); with the IOMMU enforcing; whose entries fold to the registry

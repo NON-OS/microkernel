@@ -31,5 +31,12 @@ them, or by `make nonos-mk-bootloader` in the shell of the flake, with
 `BOOTLOADER_POLICY` choosing the profile (default `standard-qemu`). The top of
 the root `Makefile` and `tools/nix/README.md` list the entry points.
 
-Internals: [docs/handbook/bootloader.md](../docs/handbook/bootloader.md).
-The boot in order: [docs/handbook/boot.md](../docs/handbook/boot.md).
+A bare `cargo build` or `cargo test` in this directory stops in
+`build_trust/signing_key.rs` unless a signing key is named: the tree carries
+no key, so a checkout without `keys/signing_key_v1.bin` (it is never
+committed) needs `NONOS_SIGNING_KEY` set to a 32-byte Ed25519 seed made
+outside the tree, or `NONOS_TRUST_ANCHOR_PUBKEY` with `NONOS_MLDSA65_PUBKEY`
+and `NONOS_KERNEL_ATTEST_ROOT`. `make` and `nix build` pass their own.
+
+Internals: [docs/security/boot-chain-and-signatures.md](../docs/security/boot-chain-and-signatures.md).
+The boot in order: [docs/internals/boot.md](../docs/internals/boot.md).

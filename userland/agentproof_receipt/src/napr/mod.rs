@@ -22,7 +22,7 @@
 //! | box | 1..=255 | the box `--box` word; its hash is recomputed |
 //! | app policy | 256 | the NLXPOL01 policy of the program; its app_id is recomputed |
 //! | launcher | 32 | the measurement of the capsule that asked; one of the entries |
-//! | doc | ..=DOC_MAX | NONOSATT v5 for the challenge of this receipt, its unsigned parts cleared |
+//! | doc | ..=DOC_MAX | NONOSATT v6 for the challenge of this receipt, its unsigned parts cleared |
 //! | entries | 45 each, 1..=4096 | MkAttestEntries: what ran; they fold to the signed root of the doc |
 //! | capsules | 65 each, 0..=4096 | PCR 14 events from the log of the doc; they replay to its PCR 14 |
 //!
@@ -31,11 +31,11 @@
 
 pub mod capsules;
 mod cursor;
-mod layout;
-mod le;
+pub mod doc_clear;
 #[cfg(feature = "verify")]
 pub mod doc_form;
-pub mod doc_clear;
+mod layout;
+mod le;
 pub mod read;
 pub mod write;
 

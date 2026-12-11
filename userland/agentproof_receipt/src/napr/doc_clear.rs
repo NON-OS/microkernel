@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! NAPR v0, the receipt of one boxed run (letter agent-02). Big-endian; after
 //! The doc as a receipt carries it, cleared by layout alone, for the writer
-//! in a capsule that does not carry nsh_attest: the kernel NONOSATT v5
+//! in a capsule that does not carry nsh_attest: the kernel NONOSATT v6
 //! document with its capsule count zero, the complete flag of its registry clear
 //! and its event log empty, the three parts its quote does not sign. The
 //! the reader of verifier (doc_form.rs) checks the result, and a proof holds
@@ -23,17 +23,18 @@
 
 use alloc::vec::Vec;
 
-/// The magic, version, challenge and registry root come before the count.
-pub const COUNT_AT: usize = 8 + 4 + 32 + 32;
-/// The PCRs a v5 doc carries, as the QUOTED_PCRS_V4 of nsh_attest lists them.
+/// The magic, version, challenge, registry root and release set come before
+/// the count.
+pub const COUNT_AT: usize = 8 + 4 + 32 + 32 + 32;
+/// The PCRs a v6 doc carries, as the QUOTED_PCRS_V4 of nsh_attest lists them.
 pub const PCRS: usize = 8;
 /// The count, registry and DMA fields, the PCR count, each PCR, then the log.
 pub const LOG_AT: usize = COUNT_AT + 4 + 1 + 1 + 1 + 4 + 4 + 1 + PCRS * 33;
 const MAGIC: &[u8; 8] = b"NONOSATT";
-const VERSION: u32 = 5;
+const VERSION: u32 = 6;
 
 /// `kernel_doc` with the count zero and the log empty; None when its head
-/// is not a v5 doc or its log runs past its end.
+/// is not a v6 doc or its log runs past its end.
 pub fn clear(kernel_doc: &[u8]) -> Option<Vec<u8>> {
     if kernel_doc.get(..8)? != MAGIC || kernel_doc.get(8..12)? != VERSION.to_be_bytes() {
         return None;
