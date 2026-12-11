@@ -77,6 +77,15 @@ contract LedgerSymbolic {
         }
     }
 
+    /// The bytecode computes exactly the parts Fee.lean defines (parts,
+    /// feeOf), so every bound Lean proves of them holds of the bytecode.
+    function check_split_is_lean_parts(uint256 amount) public view {
+        (uint256 fee, uint256 work, uint256 creators, uint256 team) = ledger.split(amount);
+        uint256 f = amount / 10;
+        assert(fee == f && team == f * 3 / 10 && creators == f / 5);
+        assert(work == f - f * 3 / 10 - f / 5);
+    }
+
     /// capAt_le_ceiling and the start as a floor, at every time.
     function check_cap_bounds(uint256 dt) public view {
         uint256 c = ledger.cap_at(genesis + (dt >> 1));

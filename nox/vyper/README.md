@@ -100,6 +100,7 @@ protect no wei that the cumulative rule does not already protect.
 cd nox/vyper/symbolic
 HALMOS_ALLOW_DOWNLOAD=1 halmos --solver bitwuzla --solver-timeout-assertion 0 \
   --function check_split
+halmos --function check_split_is_lean_parts
 halmos --function check_cap
 halmos --function check_no_caller --storage-layout generic
 ```
@@ -113,14 +114,16 @@ runs. For every input:
 | `check_split_sum` | passed, 4 paths | `split_sum` |
 | `check_split_team` | passed, 6 paths, 142 s | `team_bounds` |
 | `check_split_creators` | passed, 7 paths, 208 s | `creators_bounds` |
-| `check_split_work` | unfinished: stopped after 35 minutes of bitwuzla without an answer. The bound follows from the three above by arithmetic | `work_bounds` |
+| `check_split_is_lean_parts` | passed, 5 paths: the bytecode fee and three parts equal `feeOf` and `parts` of `Fee.lean` for every amount | `parts`, `feeOf` |
+| `check_split_work` | not answered directly: bitwuzla gave no answer in 35 minutes, and a longer run was cut short by session restarts. The bound holds of the bytecode through `check_split_is_lean_parts` and the Lean theorem `work_bounds` | `work_bounds` |
 | `check_cap_bounds` | passed, 3 paths | `capAt_le_ceiling` |
 | `check_cap_monotone` | passed, 19 paths | `capAt_mono` |
 | `check_cap_doubles` | passed, 16 paths | `capAt_eq` |
 | `check_no_caller_changes_parameters` | passed, 27 paths: every state-changing function and an unknown selector, from any caller with any arguments | `caller_irrelevant` |
 
-Two must-fail checks run during development (the cap is always its start;
-the fee is never 12345) each returned a counterexample, so the solver
+Three must-fail checks run during development (the cap is always its
+start; the fee is never 12345; the work part uses fee / 4) each returned a
+counterexample, so the solver
 explores real inputs. Vyper dispatches through a jump table, so the last
 check enumerates selectors concretely and leaves the arguments symbolic;
 it needs `--storage-layout generic` because Vyper hashes mapping slots in a
