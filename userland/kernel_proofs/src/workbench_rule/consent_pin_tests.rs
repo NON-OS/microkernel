@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Where a workbench consent comes from, pinned in the kernel source: the
-//! one place a `Consent` is made, the shell check that comes before anything
+//! one place a `Consent` is made, the caller check that comes before anything
 //! else in MkWorkbenchConsent, and the code kept off every path but the
 //! strip (consent_screen_tests: the screen and the keys).
 
@@ -34,12 +34,15 @@ fn only_an_approved_ask_is_made_into_a_consent() {
     let a = code(ASK);
     assert_eq!(a.matches("Consent::typed_back()").count(), 1);
     let at = a.find("Consent::typed_back()").unwrap();
-    let apply = a.find("pub fn apply(").unwrap();
+    let apply = a.find("\nfn collect(").unwrap();
     let next = a[apply + 1..].find("\npub fn ").map(|n| apply + 1 + n).unwrap();
-    assert!(apply < at && at < next, "typed_back is called outside apply");
+    assert!(apply < at && at < next, "typed_back is called outside collect");
     let body = &a[apply..at];
-    for must in ["p.ticket != ticket || p.asker != asker", "Verdict::Approved { .. } => {}"] {
-        assert!(body.contains(must), "apply no longer checks {must}");
+    for must in [
+        "p.ticket != ticket || p.asker != asker",
+        "Verdict::Approved { .. } => record(p, \"approved\"),",
+    ] {
+        assert!(body.contains(must), "collect no longer checks {must}");
     }
     // Nothing else in the kernel makes one.
     for (name, src) in [("handler", HANDLER), ("post", POST), ("held", HELD)] {
@@ -48,25 +51,21 @@ fn only_an_approved_ask_is_made_into_a_consent() {
 }
 
 #[test]
-fn mk_workbench_consent_refuses_everyone_but_the_shell_before_reading_anything() {
+fn mk_workbench_consent_refuses_every_other_caller_before_reading_anything() {
     let head = "pub fn sys_workbench_consent(op: u64, a: u64, b: u64, c: u64) -> i64 {";
     let at = HANDLER.find(head).expect("the handler's signature moved");
     let body = &HANDLER[at + head.len()..];
     let lines: Vec<&str> = body.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
     assert_eq!(
         lines[..3],
-        [
-            "if !crate::services::registry::caller_owns(\"desktop_shell\") {",
-            "return ERRNO_PERM;",
-            "}"
-        ],
-        "the shell check is no longer the handler's first statement"
+        ["if !crate::services::registry::caller_owns(caller_for(op)) {", "return ERRNO_PERM;", "}"],
+        "the caller check is no longer the handler's first statement"
     );
-    let gate = body.find("caller_owns(\"desktop_shell\")").unwrap();
-    for read in ["match op", "host_named", "ask::"] {
+    let gate = body.find("caller_owns(caller_for(op))").unwrap();
+    for read in ["match op", "host_named", "ask::", "ask_publish"] {
         assert!(
             body.find(read).unwrap_or(usize::MAX) > gate,
-            "{read} comes before the shell check"
+            "{read} comes before the caller check"
         );
     }
     let baked = include_str!(

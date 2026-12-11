@@ -26,6 +26,8 @@ pub(super) const ASK: &str = concat!(
     include_str!("../../../../src/security/workbench/ask/keys.rs"),
     include_str!("../../../../src/security/workbench/ask/lifecycle.rs"),
     include_str!("../../../../src/security/workbench/ask/mod.rs"),
+    include_str!("../../../../src/security/workbench/ask/publish.rs"),
+    include_str!("../../../../src/security/workbench/ask/record.rs"),
     include_str!("../../../../src/security/workbench/ask/screen.rs"),
     include_str!("../../../../src/security/workbench/ask/state.rs"),
     include_str!("../../../../src/security/workbench/ask/take.rs"),
@@ -37,6 +39,7 @@ pub(super) const HANDLER: &str = concat!(
     include_str!("../../../../src/syscall/microkernel/workbench_consent/host.rs"),
     include_str!("../../../../src/syscall/microkernel/workbench_consent/mod.rs"),
     include_str!("../../../../src/syscall/microkernel/workbench_consent/ops.rs"),
+    include_str!("../../../../src/syscall/microkernel/workbench_consent/publish.rs"),
 );
 pub(super) const POST: &str =
     include_str!("../../../../src/kernel_core/surface_registry/input_ring/post.rs");

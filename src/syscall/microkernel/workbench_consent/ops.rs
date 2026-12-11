@@ -14,12 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The operations of MkWorkbenchConsent and the call itself: the shell
+//! The operations of MkWorkbenchConsent and the call itself: the caller
 //! check first, then one widening asked, applied or withdrawn.
 
 use super::super::errnos::{ERRNO_INVAL, ERRNO_PERM};
 use super::errno::{asked, errno};
 use super::host::host_named;
+use super::publish::{apply_publish, ask_publish};
 use crate::security::workbench::ask::{self, Widening};
 use crate::security::workbench::rule::host::MAX_HOST;
 
@@ -29,9 +30,21 @@ pub const ASK_ALLOW: u64 = 3;
 pub const ASK_CRED: u64 = 4;
 pub const APPLY: u64 = 5;
 pub const WITHDRAW: u64 = 6;
+pub const ASK_PUBLISH: u64 = 7;
+pub const APPLY_PUBLISH: u64 = 8;
+pub const WITHDRAW_PUBLISH: u64 = 9;
+
+/// The one endpoint whose owner may make `op`: the keyring for a release,
+/// the desktop shell for the rest.
+pub const fn caller_for(op: u64) -> &'static str {
+    match op {
+        ASK_PUBLISH | APPLY_PUBLISH | WITHDRAW_PUBLISH => "keyring",
+        _ => "desktop_shell",
+    }
+}
 
 pub fn sys_workbench_consent(op: u64, a: u64, b: u64, c: u64) -> i64 {
-    if !crate::services::registry::caller_owns("desktop_shell") {
+    if !crate::services::registry::caller_owns(caller_for(op)) {
         return ERRNO_PERM;
     }
     let Some(asker) = crate::process::current_process_id() else {
@@ -57,7 +70,9 @@ pub fn sys_workbench_consent(op: u64, a: u64, b: u64, c: u64) -> i64 {
             Ok(v) => v as i64,
             Err(e) => errno(e),
         },
-        WITHDRAW => match ask::withdraw(asker, a) {
+        ASK_PUBLISH => ask_publish(asker, a, b, c),
+        APPLY_PUBLISH => apply_publish(asker, a, b),
+        WITHDRAW | WITHDRAW_PUBLISH => match ask::withdraw(asker, a) {
             Ok(()) => 0,
             Err(e) => errno(e),
         },

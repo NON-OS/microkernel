@@ -16,7 +16,9 @@
 
 //! An ask collected by its asker: applied once approved, or taken back.
 
-use super::lifecycle::{expire, void};
+use super::lifecycle::{expire, void_as};
+use super::publish::binds;
+use super::record::record;
 use super::state::{Verdict, ASKS};
 use super::widening::{AskError, Widening};
 use crate::security::workbench::consent::Consent;
@@ -24,8 +26,29 @@ use crate::security::workbench::registry;
 
 /// Apply the approved ask `ticket` of `asker`: the id made for a `Create`,
 /// 0 for the rest. Anything but an approval leaves the ask as it is, or
-/// gone if it is over.
+/// gone if it is over. A publish ask is collected by `apply_publish` alone.
 pub fn apply(asker: u32, ticket: u64) -> Result<u64, AskError> {
+    collect(asker, ticket, &|w| !matches!(w, Widening::Publish { .. }))
+}
+
+/// Collect the publish ask `ticket` of `asker`, with the digest and nonce
+/// the keyring is about to sign for: 0 once, and only when both are the
+/// ones asked with. Any other pair ends the ask as refused.
+pub fn apply_publish(
+    asker: u32,
+    ticket: u64,
+    digest: &[u8; 32],
+    nonce: &[u8; 16],
+) -> Result<u64, AskError> {
+    collect(asker, ticket, &|w| match w {
+        Widening::Publish { digest: d, nonce: n, .. } => binds(&d, &n, digest, nonce),
+        _ => false,
+    })
+}
+
+/// The one way an answer is collected; `fits` says whether the ask is the
+/// kind, and for a publish the exact release, this caller may collect.
+fn collect(asker: u32, ticket: u64, fits: &dyn Fn(Widening) -> bool) -> Result<u64, AskError> {
     let mut asks = crate::smp::lock_responsive(&ASKS);
     expire(&mut asks);
     let Some(p) = asks.pending.as_ref() else {
@@ -34,13 +57,18 @@ pub fn apply(asker: u32, ticket: u64) -> Result<u64, AskError> {
     if p.ticket != ticket || p.asker != asker {
         return Err(AskError::Unknown);
     }
+    if !fits(p.what) {
+        void_as(&mut asks, "refused: collected for another release");
+        return Err(AskError::Declined);
+    }
     match p.verdict {
         Verdict::Asking => return Err(AskError::Pending),
         Verdict::Declined => {
+            record(p, "declined");
             asks.pending = None;
             return Err(AskError::Declined);
         }
-        Verdict::Approved { .. } => {}
+        Verdict::Approved { .. } => record(p, "approved"),
     }
     let (what, generation) = (p.what, p.generation);
     asks.pending = None;
@@ -59,6 +87,8 @@ pub fn apply(asker: u32, ticket: u64) -> Result<u64, AskError> {
         Widening::Cred { id, host } => {
             registry::grant_cred(id, generation, host, approved).map(|_| 0)
         }
+        // Consumed by this answer: nothing stands for the rest of the boot.
+        Widening::Publish { .. } => Ok(0),
     };
     done.map_err(AskError::Failed)
 }
@@ -69,7 +99,7 @@ pub fn withdraw(asker: u32, ticket: u64) -> Result<(), AskError> {
     let mut asks = crate::smp::lock_responsive(&ASKS);
     match asks.pending.as_ref() {
         Some(p) if p.ticket == ticket && p.asker == asker => {
-            void(&mut asks);
+            void_as(&mut asks, "withdrawn");
             Ok(())
         }
         _ => Err(AskError::Unknown),

@@ -44,14 +44,17 @@ mod asking;
 mod describe;
 mod keys;
 mod lifecycle;
+mod publish;
+mod record;
 mod screen;
 mod state;
 mod take;
 mod widening;
 
-pub use apply::{apply, withdraw};
+pub use apply::{apply, apply_publish, withdraw};
 pub use asking::ask;
 pub use keys::takes;
+pub use publish::{app_named, MAX_APP};
 pub use screen::after_present;
 pub(crate) use screen::{band, screen_taken, strip_top};
 pub use state::STANDS_MS;
