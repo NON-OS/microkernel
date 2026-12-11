@@ -10,8 +10,11 @@ ATTEST_REFUSAL_DIR := $(TARGET_DIR)/attest-refusal
 ATTEST_REFUSAL_LOG := $(TARGET_DIR)/attest-refusal/serial.log
 ATTEST_REFUSAL_CERT := $(ATTEST_REFUSAL_DIR)/extra_cap.nonos_id_cert.bin
 ATTEST_REFUSAL_MANIFEST := $(ATTEST_REFUSAL_DIR)/extra_cap.manifest.bin
-# proof_io enrolled with 0x19; the probe identity grants one bit more (IO).
-ATTEST_REFUSAL_CAPS := 0x1b
+# proof_io enrolled with 0x18 (IPC, Memory); the probe identity grants one
+# bit more, CoreExec, which the image ceiling holds, so the attestation gate
+# is what refuses it (IO, the bit once used, the ceiling forbids, and the
+# ceiling refused the spawn before the gate saw it).
+ATTEST_REFUSAL_CAPS := 0x19
 # The certificate of the probe covers what its manifest asks for, the optional
 # Debug cap with the rest, so capsule-sign accepts the fixture and the kernel
 # attestation check is the one that refuses the extra cap. A ceiling of the

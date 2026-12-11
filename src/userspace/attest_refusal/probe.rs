@@ -26,11 +26,15 @@ pub fn run() {
     let Ok(anchor) = decode_trust_anchor(BAKED_TRUST_ANCHOR_POLICY) else {
         return say(b"trust anchor", false);
     };
-    let base = Capability::CoreExec.bit() | Capability::IPC.bit() | Capability::Memory.bit();
-    let with_io = base | Capability::IO.bit();
+    // the grant of proof_io exactly (its Capsule.mk, sealed): a request outside it
+    // is refused as GrantOutsideManifest before the attestation gate. The
+    // extra cap is one the image ceiling holds, so the gate is what refuses it
+    // (scripts/check_attest_probe_caps.py holds all three).
+    let base = Capability::IPC.bit() | Capability::Memory.bit();
+    let with_extra = base | Capability::CoreExec.bit();
     let cases: [(&[u8], &[u8], &[u8], &[u8], u64); 4] = [
         (b"flip", honest::PROOF_IO_NONOS_ID_CERT_BYTES, honest::PROOF_IO_MANIFEST_BYTES, FLIP_TRAILER, base),
-        (b"extra_cap", EXTRA_CAP_CERT, EXTRA_CAP_MANIFEST, honest::PROOF_IO_ATTESTATION_BYTES, with_io),
+        (b"extra_cap", EXTRA_CAP_CERT, EXTRA_CAP_MANIFEST, honest::PROOF_IO_ATTESTATION_BYTES, with_extra),
         (b"kernel_kind", honest::PROOF_IO_NONOS_ID_CERT_BYTES, honest::PROOF_IO_MANIFEST_BYTES, KERNEL_KIND_TRAILER, base),
         (b"stale_epoch", honest::PROOF_IO_NONOS_ID_CERT_BYTES, honest::PROOF_IO_MANIFEST_BYTES, STALE_EPOCH_TRAILER, base),
     ];

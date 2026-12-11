@@ -276,6 +276,7 @@ let
       "scripts/check_allows.py --self-test" "scripts/check_allows.py"
       "scripts/check_unreachable.py --self-test" "scripts/check_unreachable.py"
       "scripts/cap_audit_kill.py --self-test" "scripts/cap_audit_kill.py --strict"
+      "scripts/check_attest_probe_caps.py --self-test" "scripts/check_attest_probe_caps.py"
       "scripts/check_driver_proofs.py"
       "scripts/check_dark_features.py --self-test" "scripts/check_dark_features.py"
       "scripts/check_test_lanes.py --self-test" "scripts/check_test_lanes.py"
