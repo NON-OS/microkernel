@@ -1,0 +1,22 @@
+# NØNOS userland: agent_graph
+#
+# The task graph a planner writes and every agent is held to (abi/task_graph.md):
+# the `nonos-taskgraph 1` reader with every refusal, the canonical bytes and the
+# hashes receipts name, the box each task runs in, the task states, the NTGE
+# event records and the replay that folds them. The box word and its hash are
+# capsule_linux, reached through agentproof_policy, never restated here.
+
+[package]
+name = "agent_graph"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+blake3 = { version = "1", default-features = false, features = ["pure"] }
+# The box of a task: the folder rule, the terminal box and its hash.
+agentproof_policy = { path = "../agentproof_policy" }
