@@ -13,7 +13,7 @@ Ryzen 7040 (Phoenix); Realtek RTL8111EPV Ethernet (10ec:8168); MediaTek RZ616 (M
 2. Boot the stick with a cable in the Ethernet port. Desktop time, roughly.
 3. Network: `log rtl8169 net-core dhcp > rtl.txt`; load a page on Nym, Tor and Direct. This is the first real RTL8111 run: it proves or disproves [the receive fault](../../drivers/ethernet/README.md#the-receive-fault) fix on silicon.
 4. Wi-Fi: Settings, Wi-Fi; `log wifi > wifi.txt`. No MediaTek or Qualcomm driver exists: expect no Wi-Fi; the file records what the boot said about it.
-5. Storage: the disk list of the installer.
+5. Storage: the installer disk list.
 6. Input: type; move the pointer with the touchpad and TrackPoint; `log i2c ps2 > input.txt`.
 7. Reboot with AMD-Vi off: `log IOMMU > iommu-off.txt`, and the DMA row of About.
 8. Sound: the test sound, speakers and headphones; `log hda audio > audio.txt`. The microphone is expected silent (no ACP driver).

@@ -11,7 +11,7 @@ ASRock B650M Pro RS WiFi (AM5): Realtek RTL8125BG 2.5 GbE (10ec:8125), an 802.11
 ## Steps
 
 1. Before NONOS, from a Linux live stick: `lspci -nn > lspci.txt`, `lsusb > lsusb.txt`.
-2. Boot with a cable in the port of the board; a USB keyboard and mouse. Desktop time.
+2. Boot with a cable in the board port; a USB keyboard and mouse. Desktop time.
 3. Network: `log rtl8169 igc net-core dhcp > net.txt`; load a page on Nym, Tor and Direct.
 4. Storage: an NVMe disk and a SATA disk attached; the installer lists both. `log nvme ahci BLOCK > disks.txt`.
 5. Sound: the test sound from the rear jack; `log hda audio usb-audio > audio.txt`.
@@ -21,7 +21,7 @@ ASRock B650M Pro RS WiFi (AM5): Realtek RTL8125BG 2.5 GbE (10ec:8125), an 802.11
 ## What passes
 
 - `net.txt`: on the B650M, `[DRIVER-RTL8169] capsule spawned`, the RTL8125 version line, the bind line and a `[DHCP] lease`; on the B760-F, the same from `igc` (`igc: up 125c link=up`). The pages load.
-- `disks.txt`: `[DRIVER-NVME]` and `[DRIVER-AHCI]` each serve a disk; both are in the list of the installer.
+- `disks.txt`: `[DRIVER-NVME]` and `[DRIVER-AHCI]` each serve a disk; both are in the installer list.
 - A sound heard from the rear jack. On the B760-F, if the ALC4080 is a USB device, `usb-audio` claims it instead.
 - `usb.txt`: every xHCI the board has is bound (the CPU 15b6/15b7/15b8 and PROM21 43f7 on the B650M).
 

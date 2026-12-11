@@ -8,7 +8,7 @@ Part of [GPUs](gpu.md).
 (the `INTEL_GFX` broker row, `src/hardware/broker/scope_rows.rs`). It takes the device
 only when its id is in one of the capsule id files
 (`userland/capsule_driver_intel_display/data/gen*_ids.txt`). With no listed id it exits
-absent, and the desktop stays on the firmware framebuffer. Each family generation, and
+absent, and the desktop stays on the firmware framebuffer. The generation of each family, and
 whether that generation sets modes, comes from `Family::gen` and `Family::sets_modes`
 (`userland/capsule_driver_intel_display/src/family.rs`). Only Gen9 answers `MODE_SET`.
 The capsule ships only in `microkernel-driver-intel-display` and has never been booted
@@ -58,6 +58,6 @@ The display volume of Rocket Lake is the same document as that of Tiger Lake.
 
 ## Still to check
 
-- Each id file is unverified line by line against the lists of Intel.
+- Each id file is unverified line by line against the Intel lists.
 - On a machine, `lspci -nn -d 8086::0300` on another operating system gives the id to
   find in the files above.

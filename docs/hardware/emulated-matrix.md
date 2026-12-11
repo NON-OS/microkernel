@@ -6,7 +6,7 @@ under QEMU with one thing changed from the baseline, and passes only when
 the attack suite runs to its end, `nonos-ci/attack_suite_check.py --boot
 capsule` passes its log, and every device line the row expects is in it.
 
-These are emulator results. A row here says what NØNOS did on QEMU model
+These are emulator results. A row here says what NØNOS did on the QEMU model
 of a part, on the runner named in its record, at the commit named there. It
 is not a hardware result, and no speed is taken from it. A record is shaped
 as a receipt (`abi/receipt_chain.md`): its id is the BLAKE3 of its fields.

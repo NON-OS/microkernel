@@ -29,14 +29,14 @@ The replay is the `userland/acpi_replay_proofs` crate. It mounts these kernel
 files by `#[path]`, the way the proof crates do, so it runs the shipping
 source:
 
-| Table | Kernel code fed | Cut and gate, as the parser of the kernel applies them |
+| Table | Kernel code fed | Cut and gate, as the kernel parser applies them |
 |---|---|---|
 | FADT | `hw/fadt_decode.rs` `decode_fadt` | cut to 1024 bytes (`parser/fadt.rs`) |
 | MADT | `parser/madt/walk.rs` `structures` | cut to `MAX_TABLE_BYTES` |
 | MCFG | `parser/other/mcfg_decode.rs` `windows` | cut to `MAX_TABLE_BYTES` |
 | DMAR | `dmar_walk.rs` `walk_structures`, `dmar_parse.rs` `parse_drhd`, `dmar_rmrr.rs` `parse_rmrr`, `dmar_andd.rs` `parse_andd` | dropped on a bad checksum |
 | IVRS | `ivrs_walk.rs` `walk`, `ivhd_scope.rs` `spans` | dropped on a bad checksum, cut to 64 KiB |
-| DSDT, SSDTs | `nonos_aml`: `Machine::load_table` for each block, DSDT first, as `capsule_acpi/src/boot/load.rs` loads them | the header of the interpreter, checksum and order checks |
+| DSDT, SSDTs | `nonos_aml`: `Machine::load_table` for each block, DSDT first, as `capsule_acpi/src/boot/load.rs` loads them | the header of the interpreter itself, checksum and order checks |
 
 The MADT per-structure readers take raw pointers. What keeps them inside
 the table is `structures`, so that is what is replayed.
@@ -98,9 +98,9 @@ ASRock H170 Pro4S table is the regression fixture
 
 Three more SSDTs were refused before the fix: SSDTs 9 and 23 of the ASUS TUF
 Gaming A16 FA607PV, and SSDT 11 of the ROG Strix G713PV. They define
-`Name (ASMI, 0xB2)` and then use `ASMI` as an `OperationRegion` offset,
+`Name (ASMI, 0xB2)` and then use `ASMI` as the offset of an `OperationRegion`,
 while their DSDT has a one-argument method of the same name at the root. The
-parser counted a call arguments only from methods, so it read `ASMI` as the
+parser counted the arguments of a call only from methods, so it read `ASMI` as the
 method and took the length of the region as its argument. That was a `nonos_aml`
 defect, HW-T2-002 in [failures.md](failures.md), and it is fixed. The six
 SSDTs left under HW-T2-001 are firmware outside the grammar.
@@ -108,7 +108,7 @@ SSDTs left under HW-T2-001 are firmware outside the grammar.
 ## The device matcher
 
 Each PCI function class, subclass, programming interface and vendor and
-device ids go to the matcher of the kernel: `classify_family`
+device ids go to the kernel matcher: `classify_family`
 (`src/hardware/inventory/classify.rs`), then `family_driver` (`driver.rs`),
 each mounted by `#[path]`. A function no driver claims is named by why it is
 unclaimed. Either the classifier knows no family for it (`no-family`), or its
@@ -116,7 +116,7 @@ family has no driver (`family-without-driver`, which covers bridges, for
 example). Only ids are taken from a report. `classify_device`, which also
 reads BARs, is not replayed.
 
-This says which driver the kernel would start for the ids of a machine. It does
+This says which driver the kernel would start for a machine ids. It does
 not say the driver serves the part. That is for tier 3 to show.
 
 Result on the same run, for 662 machines and 19,467 PCI functions: **0
@@ -144,6 +144,6 @@ carry, more than 100 million inputs, with no panic.
 ## Not covered yet
 
 - **`-acpitable` under QEMU.** Booting the image with a corpus SSDT added
-  through QEMU `-acpitable` has not been run yet.
+  through the QEMU `-acpitable` has not been run yet.
 - **Real hardware answers.** the host of the replay refuses every region access.
   How firmware behaves with real answers is tier 3 to show.

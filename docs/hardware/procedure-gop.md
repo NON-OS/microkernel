@@ -11,13 +11,13 @@ hardware report names it. A firmware with no 32-bit linear mode is named
 A development image (`make dev-image`: the `dev` profile, or `<profile>-dev`),
 built from main and signed with throwaway dev keys, commit recorded. Development
 images keep `capsule-serial-debug`, which K6 (not yet on main) takes out of
-Standard; without it the lines of no driver, and no `log` copy of the
-console, exist. The machine boots UEFI with CSM (legacy BIOS) off: NONOS
+Standard; without it no driver prints its own lines and no `log` copy of the
+console exists. The machine boots UEFI with CSM (legacy BIOS) off: NONOS
 has no legacy boot path.
 
 ## Steps
 
-1. Note the panel of the machine or monitor resolution and the graphics in it
+1. Note the machine panel or monitor resolution and the graphics in it
    (from Linux: `lspci -nn | grep -iE 'vga|display|3d'`, and
    `cat /sys/class/drm/*/modes | head -3` for the native mode).
 2. Boot NONOS. Note whether a picture appears at each stage: the firmware
@@ -35,7 +35,7 @@ has no legacy boot path.
 
 ## What passes
 
-- A desktop at the native size of the panel, or at the mode of the firmware where
+- A desktop at the panel native size, or at the firmware mode where
   EDID was not readable; text sharp, colours right (red is red: a swap of
   red and blue is a finding).
 - `display` agrees with what step 1 says the panel is, or the line in
@@ -49,7 +49,7 @@ has no legacy boot path.
 
 ## What to send
 
-The commit, the CPU and graphics, the native mode of the panel, what each stage
+The commit, the CPU and graphics, the panel native mode, what each stage
 of step 2 showed, the `display` output, `gop-1.txt`, and for step 4 which
 screen showed the desktop. A black screen with a serial console: send the
 serial log; without one, the stage it stopped at.
