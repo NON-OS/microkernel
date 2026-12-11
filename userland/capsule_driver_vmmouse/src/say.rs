@@ -17,7 +17,7 @@
 //! The console lines. They name the backdoor version and nothing the
 //! host or the user did.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 const NAME: &[u8] = b"driver.vmmouse: ";
 
@@ -45,7 +45,7 @@ fn line(parts: &[&[u8]]) {
         n += 1;
     }
     out[n] = b'\n';
-    let _ = mk_debug(out.as_ptr(), n + 1);
+    let _ = debug_line(&out[..n + 1]);
 }
 
 fn dec(mut v: u32, buf: &mut [u8; 10]) -> &[u8] {
