@@ -14,6 +14,8 @@ Boot and admission:
   and the bootloader carry, and the anonymous device proof.
 - [STARK transcripts](stark-transcripts.md): why the kernel profile separate
   FRI transcript is sound, its error with two query sets, and the grinding bound.
+- [Kernel attestation profile v2](kernel-profile-v2.md): the design that brings the
+  kernel and bootloader gates to 100 provable bits, and the move to it.
 - [Measured boot and the TPM](measured-boot-and-tpm.md): which PCRs are
   extended, the kernel check of the bootloader, the machine key and the
   attestation key.
