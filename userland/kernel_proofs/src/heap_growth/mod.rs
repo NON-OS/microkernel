@@ -35,3 +35,27 @@ fn only_a_process_page_is_refused_and_only_under_the_floor() {
     assert!(!user_page_refused(true, 200 * MIB, floor));
     assert!(!user_page_refused(false, 0, floor), "the kernel's own mapping is never refused");
 }
+
+#[path = "../../../../src/memory/heap/types/canary.rs"]
+mod canary;
+
+#[test]
+fn canary_starts_at_the_exact_end_of_an_unaligned_allocation() {
+    #[repr(align(8))]
+    struct Aligned([u8; 17]);
+    let mut buffer = Aligned([0x55; 17]);
+    let value = 0x1234_5678_9abc_def0;
+    for offset in 1..=8 {
+        buffer.0.fill(0x55);
+        let at = buffer.0[offset..].as_mut_ptr();
+        // SAFETY: eight initialized bytes fit at every tested offset.
+        unsafe {
+            canary::write(at, value);
+            assert_eq!(canary::read(at), value);
+            at.write_volatile(0xa5);
+            assert_ne!(canary::read(at), value);
+        }
+        assert_eq!(buffer.0[offset - 1], 0x55);
+        assert_eq!(buffer.0[offset + 8], 0x55);
+    }
+}
