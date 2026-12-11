@@ -63,3 +63,12 @@ fn an_instance_read_wrongly_refuses_every_dart() {
         Some(DartError::Instance)
     );
 }
+
+#[test]
+fn a_window_whose_end_runs_past_the_address_space_refuses_every_dart() {
+    use crate::fixture::{set, u64s};
+    let mut far = dart_named("dart-x", 0x0_7500_0000, 1, None, vec![]);
+    set(&mut far, "reg", u64s(&[0x0_7500_0000, u64::MAX - 0x1000]));
+    let r = find(&Adt::new(&adt_with(vec![far])).unwrap());
+    assert!(matches!(r, Err(DartError::Window) | Err(DartError::Adt(_))), "{r:?}");
+}

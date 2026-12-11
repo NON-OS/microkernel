@@ -50,7 +50,8 @@ pub enum DartError {
     TooMany,
     /// A `vm-base` neither four nor eight bytes long.
     VmBase,
-    /// A window too small for the registers of 256 streams.
+    /// A window too small for the registers of 256 streams, or one whose
+    /// end runs past the address space.
     Window,
     /// A mapper without a phandle, with one another mapper has, or whose
     /// stream is past that of the DART.

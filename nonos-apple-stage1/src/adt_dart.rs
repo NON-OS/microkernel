@@ -86,7 +86,7 @@ pub fn find(adt: &Adt<'_>) -> Result<Darts, DartError> {
             continue;
         };
         let (base, size) = lineage.reg(window).map_err(DartError::Adt)?;
-        if size < WINDOW_MIN {
+        if size < WINDOW_MIN || base.checked_add(size).is_none() {
             return Err(DartError::Window);
         }
         let index = darts.count;
