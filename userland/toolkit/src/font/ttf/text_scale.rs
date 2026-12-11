@@ -23,7 +23,8 @@ use core::sync::atomic::{AtomicU32, Ordering};
 pub const ONE: u32 = 1024;
 
 /*
- * One factor per label in `FONT_SIZE_LABELS`: Tiny, Small, Normal, Large, Huge.
+ * One factor per label in `FONT_SIZE_LABELS`: Tiny, Small, Normal, Large, Huge,
+ * Larger, Very large and Largest, the last twice the size of the baseline.
  *
  * Anchored at index 1, not index 2. The default of the policy store is 1, so that is
  * what every window on this desktop is already drawn at, and a table anchored at
@@ -32,10 +33,10 @@ pub const ONE: u32 = 1024;
  * already have is the baseline.
  *
  * Steps of roughly an eighth. Smaller than that is not visible enough to be
- * worth a setting, and larger starts pushing text out of rows whose height is a
- * fixed number of pixels.
+ * worth a setting. A layout whose rows are a fixed number of pixels has to grow
+ * them with the factor, and its proof checks every step up to the last.
  */
-const STEPS: [u32; 5] = [922, ONE, 1152, 1280, 1434];
+const STEPS: [u32; 8] = [922, ONE, 1152, 1280, 1434, 1638, 1843, 2048];
 
 static SCALE: AtomicU32 = AtomicU32::new(ONE);
 

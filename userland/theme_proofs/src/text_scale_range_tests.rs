@@ -33,5 +33,5 @@ fn the_range_stays_inside_what_the_layout_tolerates() {
     let smallest = scale_of(0) as f64 / ONE as f64;
     let largest = scale_of(FONT_SIZE_LABELS.len() as u8 - 1) as f64 / ONE as f64;
     assert!(smallest >= 0.85, "the smallest is {smallest:.3}");
-    assert!(largest <= 1.50, "the largest is {largest:.3}");
+    assert!((largest - 2.0).abs() < 1e-9, "the largest is {largest:.3}, not 200%");
 }

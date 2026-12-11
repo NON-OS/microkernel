@@ -12,6 +12,7 @@ use capsule_settings_proofs::settings::ui::control_geom::{right_edge, slider_x, 
 use capsule_settings_proofs::settings::ui::metrics::metrics;
 use capsule_settings_proofs::settings::ui::nav_geom::{row_w, row_x, row_y};
 use nonos_toolkit::design::scale::{scale, set_scale};
+use nonos_policy_proto::font_size_labels::FONT_SIZE_LABELS;
 use nonos_toolkit::font::ttf::{line_height, text_scale};
 
 /// Every length, then every font size, the panel lays out with.
@@ -59,13 +60,30 @@ fn every_size_grows_with_the_scale_and_the_window_still_fits() {
         assert!(m.pill_h <= m.card_head_h, "q={q}: a card's pill leaves its head");
         let fixed = lengths[10];
         assert!(q < 8 || head_text() > fixed, "q={q}: a 1x band would have held the head");
-        for steps in 0..5 {
+        for steps in 0..FONT_SIZE_LABELS.len() as u8 {
             text_scale::set_steps(steps);
             let what = format!("q={q} text size {steps}");
             let head = metrics().head_h;
             assert!(head_text() <= head && m.head_icon <= head, "{what}: head overflows");
+            fits_every_band(&what, h);
         }
         text_scale::set_steps(1);
     }
     set_scale(4);
+}
+
+
+/// At the text size in force, up to 200%: each band holds the text drawn in
+/// it, and the last entry of the sidebar is still inside a window `h` tall.
+fn fits_every_band(what: &str, h: u32) {
+    let m = metrics();
+    let line = line_height(m.body_px) as u32;
+    assert!(line <= m.nav_h, "{what}: a section name leaves its entry");
+    assert!(line <= m.card_head_h, "{what}: a card title leaves its head");
+    assert!(2 * line <= m.card_head_note_h, "{what}: a card note leaves its head");
+    assert!(line <= m.row_h, "{what}: a row label leaves its row");
+    assert!(2 * line <= m.row_note_h, "{what}: a row note leaves its row");
+    assert!(m.switch_h <= m.row_h && m.pill_h <= m.card_head_h, "{what}: a control");
+    let last = row_y(SECTIONS.len() - 1) + m.nav_h;
+    assert!(last <= h, "{what}: the sidebar's last entry leaves the window");
 }
