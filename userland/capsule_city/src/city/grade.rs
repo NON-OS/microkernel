@@ -39,7 +39,8 @@ pub fn scale(c: u32, k: u32) -> u32 {
     ch(16) | ch(8) | ch(0)
 }
 
-/// What the grade keeps between frames: the last graded frame, for the trail.
+/// What the grade keeps between frames: the last graded frame, for the trail,
+/// held only while the decoration moves.
 #[derive(Default)]
 pub struct Grade {
     last: Vec<u32>,
@@ -48,13 +49,31 @@ pub struct Grade {
 
 impl Grade {
     /// Grade the `w` by `h` pixels of `px`, rows `stride` apart, in `theme`.
-    pub fn apply(&mut self, theme: &CityTheme, px: &mut [u32], stride: usize, (w, h): (usize, usize)) {
-        let trail = theme.persist > 0 && self.ready(w, h);
+    /// The trail is drawn only while `moving`: a still city leaves none, and
+    /// its buffer is let go. A pixel the same as the one before it in its row
+    /// takes that the ink of the one, which is the same colour computed once.
+    pub fn apply(
+        &mut self,
+        theme: &CityTheme,
+        (px, stride): (&mut [u32], usize),
+        (w, h): (u32, u32),
+        moving: bool,
+    ) {
+        let (w, h) = (w as usize, h as usize);
+        if !moving && self.size != (0, 0) {
+            (self.last, self.size) = (Vec::new(), (0, 0));
+        }
+        let trail = moving && theme.persist > 0 && self.ready(w, h);
         for y in 0..h {
             let dim = if theme.scanline > 0 && y % 2 == 1 { 256 - theme.scanline } else { 256 };
+            let mut seen: Option<(u32, u32)> = None;
             for x in 0..w {
                 let Some(p) = px.get_mut(y * stride + x) else { return };
-                let mut c = theme.ink(*p);
+                let mut c = match seen {
+                    Some((was, ink)) if was == *p => ink,
+                    _ => theme.ink(*p),
+                };
+                seen = Some((*p, c));
                 if trail {
                     let held = &mut self.last[y * w + x];
                     c = persist(c, *held, theme.persist);
