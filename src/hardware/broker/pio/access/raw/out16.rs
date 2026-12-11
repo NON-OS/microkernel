@@ -20,5 +20,9 @@
 /// `port` lies in a port grant the broker resolved for this access.
 #[inline]
 pub(in super::super::super) unsafe fn raw_out16(port: u16, value: u16) {
-    core::arch::asm!("out dx, ax", in("dx") port, in("ax") value, options(nostack, preserves_flags));
+    // SAFETY: one IN or OUT on a port inside the broker grant (the contract of this function);
+    // it touches no memory.
+    unsafe {
+        core::arch::asm!("out dx, ax", in("dx") port, in("ax") value, options(nostack, preserves_flags))
+    };
 }

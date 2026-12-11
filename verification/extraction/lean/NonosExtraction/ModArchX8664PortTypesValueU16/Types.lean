@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_arch_x86_64_port_types_value_u16
 
 /-- Trait declaration: [nonos_m_arch_x86_64_port_types_value_u16::arch::x86_64::port::types::value_trait::PortValue]
-    Source: 'src/arch/x86_64/port/types/../../../../../../../../../src/arch/x86_64/port/types/value_trait.rs', lines 17:0-23:1
+    Source: 'src/arch/x86_64/port/types/../../../../../../../../../src/arch/x86_64/port/types/value_trait.rs', lines 17:0-35:1
     Visibility: public -/
 structure arch.x86_64.port.types.value_trait.PortValue (Self : Type) where
   coremarkerCopyInst : core.marker.Copy Self

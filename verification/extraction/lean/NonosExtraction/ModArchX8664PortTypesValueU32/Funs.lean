@@ -20,7 +20,7 @@ noncomputable section
 namespace nonos_m_arch_x86_64_port_types_value_u32
 
 /-- [nonos_m_arch_x86_64_port_types_value_u32::arch::x86_64::port::types::value_u32::{impl nonos_m_arch_x86_64_port_types_value_u32::arch::x86_64::port::types::value_trait::PortValue for u32}::size]:
-    Source: 'src/arch/x86_64/port/types/../../../../../../../../../src/arch/x86_64/port/types/value_u32.rs', lines 56:4-58:5
+    Source: 'src/arch/x86_64/port/types/../../../../../../../../../src/arch/x86_64/port/types/value_u32.rs', lines 82:4-84:5
     Visibility: public -/
 def
   U32.Insts.Nonos_m_arch_x86_64_port_types_value_u32ArchX86_64PortTypesValue_traitPortValue.size
@@ -28,7 +28,7 @@ def
   ok 4#usize
 
 /-- Trait implementation: [nonos_m_arch_x86_64_port_types_value_u32::arch::x86_64::port::types::value_u32::{impl nonos_m_arch_x86_64_port_types_value_u32::arch::x86_64::port::types::value_trait::PortValue for u32}]
-    Source: 'src/arch/x86_64/port/types/../../../../../../../../../src/arch/x86_64/port/types/value_u32.rs', lines 19:0-59:1 -/
+    Source: 'src/arch/x86_64/port/types/../../../../../../../../../src/arch/x86_64/port/types/value_u32.rs', lines 19:0-85:1 -/
 @[reducible]
 def
   U32.Insts.Nonos_m_arch_x86_64_port_types_value_u32ArchX86_64PortTypesValue_traitPortValue
