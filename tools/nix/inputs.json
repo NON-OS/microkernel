@@ -8802,6 +8802,7 @@
    "userland/capsule_recon_probe/Capsule.mk",
    "userland/capsule_records/Capsule.mk",
    "userland/capsule_ripgrep/Capsule.mk",
+   "userland/capsule_ruby_test/Capsule.mk",
    "userland/capsule_sd/Capsule.mk",
    "userland/capsule_settings/Capsule.mk",
    "userland/capsule_setup_wizard/Capsule.mk",

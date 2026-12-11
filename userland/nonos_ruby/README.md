@@ -222,17 +222,64 @@ another file is named), and what follows for a Ruby program.
 | `clock_gettime` of `CLOCK_PROCESS_CPUTIME_ID` and `CLOCK_THREAD_CPUTIME_ID` | EINVAL | `Process.clock_gettime` raises for them; collector times come from `getrusage`, which answers zeros |
 | `fork`, `vfork`, `execve` | ENOSYS | see the table above; over the probe backquotes fail at `execve`, on NONOS they are `posix_spawn` of `/bin/sh` (bootstrap test_literal.rb:70 and :71, test_thread.rb:406, test_ractor.rb:725) |
 
+## The test capsule
+
+`suite/` makes `ruby-test`, the program of the development tool capsule
+`userland/capsule_ruby_test`: the NONOS ruby with its tests carried inside.
+
+- `suite/build.sh [out [arch]]`, after `build.sh` with the same `out`,
+  writes the carried files as one pack (`tools/nonos_ruby/pack.py`) and
+  links `suite/runner.c` and `suite/pack.c` with the objects and libraries
+  of `ruby` in the build tree (`suite/ruby-test.mk`), through
+  `nonos-ruby-cc`, into `OUT/bin/ruby-test`. The pack holds the Ruby files
+  of the installed library but RubyGems and Bundler, the files
+  `suite/cases.txt` names, every helper beside the `test/ruby` files, the
+  `test/lib` and `tool/lib` of the tree, and the runner. The kernel loads
+  no program image over 16 MiB (`ELF_MAX` in
+  `src/syscall/microkernel/capsule_load/bounds.rs`), and `suite/build.sh`
+  refuses a larger `ruby-test`. A pack of the same files, made on the
+  build machine with the Ruby files of a Linux build of this release, is
+  6,074,258 bytes; with the 9,149,640 bytes of the stripped x86_64 `ruby`
+  the program is predicted near 15.3 MB.
+- On NONOS `suite/runner.c` writes the pack under `/tmp/ruby-test` and
+  starts the interpreter on `suite/driver.rb` there. The runner runs every
+  case in that one interpreter, since NONOS has no fork and a Ruby program
+  here cannot start a ruby: each assertion of the listed bootstrap files,
+  evaluated in an object of its own with what it changes put back after it
+  (`suite/sandbox.rb`), then each listed `test/ruby` file under the
+  `test/unit` of the tree. A bootstrap assertion that needs a process of
+  its own, acts on the process or changes a class of the core is skipped
+  with its reason (`suite/skips.rb`); under `test/unit` a test that would
+  start a process, or that loads a C extension of the test tree, is skipped
+  (`suite/no_process.rb`, `suite/tally.rb`). A skip is never counted as a
+  pass, and the same cases are skipped on Linux and on NONOS.
+- `suite/check.sh [ruby]` checks the runner on Linux over `suite/fixture`:
+  each verdict, a timeout of an assertion and of a `test/ruby` file, the
+  crash of a case that ends the runner and the resume after it, a core
+  constant an assertion removes put back before `test/unit` loads,
+  batches, the done mark, a start at case N, a place the runner cannot
+  keep; then that
+  `suite/unpack.h` writes from `suite/pack.c` what `pack.py` lays out and
+  refuses a broken pack. It needs any ruby that runs the runner, not the
+  pinned release.
+- `suite/host.sh [ruby]` writes the Linux reference: the runner and the
+  same files, run by a ruby of the pinned release built for Linux on its
+  own library, resumed after a case that ends it, until its summary.
+- `test/ruby-test.steps` drives the capsule on a booted image, and
+  `python3 -m nonos_libc_compare LINUX NONOS --suite ruby` reads both runs.
+
 ## Not done here
 
-- No run on a booted NONOS, and no development tool capsule that carries
-  the programs and the library to one.
+- No run on a booted NONOS. `ruby-test` has not been built, and the Linux
+  reference (`suite/host.sh`) has not been written.
 - Starting a command from Ruby is not claimed (the table of what is
   configured out says what the probe showed). A `Process.spawn` made on
   `posix_spawn` of the C library, with a real pid and status, is not
   written.
 - The upstream test suite (`make test-all`) has not been run against the
-  NONOS build, on a boot or over the probe; only the bootstrap tests have,
-  over the probe.
+  NONOS build, on a boot or over the probe; `ruby-test` carries a part of
+  it, chosen in `suite/cases.txt`.
 - Nothing here runs an aarch64 program: that build is checked by its
   shape alone.
-- The Nix build does not build this directory.
+- The Nix build builds `ruby-test` (`upstream.ruby-test` in
+  `tools/nix/capsules.nix`); that derivation has been evaluated, not built.

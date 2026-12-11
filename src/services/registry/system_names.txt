@@ -347,6 +347,7 @@ endpoint.tool.wasm.reply
 endpoint.tool.zig-test.reply
 endpoint.tool.zig-std.reply
 endpoint.tool.lua-test.reply
+endpoint.tool.ruby-test.reply
 endpoint.toolkit.reply
 endpoint.user_files.reply
 endpoint.wallpaper.reply
@@ -428,6 +429,7 @@ tool.wasm
 tool.zig-test
 tool.zig-std
 tool.lua-test
+tool.ruby-test
 toolkit
 user_files
 vfs_pool

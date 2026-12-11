@@ -1,0 +1,55 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The cases of the ruby-test runner (driver.rb), in their order:
+#   btest FILE...  every assertion of each bootstraptest/FILE, one case each
+#   unit FILE...   each test/ruby/FILE, one case, run by test/unit in the runner
+# tools/nonos_ruby/pack.py carries exactly the files named here and
+# refuses a list that names a file the pinned release does not have.
+#
+# Left out of bootstraptest: test_yjit.rb, test_yjit_30k_ifelse.rb,
+# test_yjit_30k_methods.rb and test_yjit_rust_port.rb, since YJIT is not
+# built (userland/nonos_ruby/build.sh).
+btest test_attr.rb test_autoload.rb test_block.rb test_class.rb
+btest test_constant_cache.rb test_env.rb test_eval.rb test_exception.rb
+btest test_fiber.rb test_finalizer.rb test_flip.rb test_flow.rb
+btest test_fork.rb test_gc.rb test_insns.rb test_io.rb test_jump.rb
+btest test_literal.rb test_literal_suffix.rb test_load.rb test_marshal.rb
+btest test_massign.rb test_method.rb test_objectspace.rb test_proc.rb
+btest test_ractor.rb test_string.rb test_struct.rb test_syntax.rb
+btest test_thread.rb
+#
+# The test/ruby files below start no process for most of their tests and
+# use no network. Left out: test_bignum.rb, test_call.rb and test_file.rb,
+# which load a C extension of the test tree that is not built
+# (-test-/integer, -test-/iter, -test-/file); test_process.rb,
+# test_rubyoptions.rb, test_system.rb, test_signal.rb, test_io.rb and the
+# like, which start a ruby or a command in most of their tests; test_yjit.rb
+# and test_zjit.rb; test_gc_compact.rb, since compaction is configured out.
+unit test_array.rb test_hash.rb test_string.rb test_symbol.rb
+unit test_integer.rb test_integer_comb.rb test_fixnum.rb test_float.rb
+unit test_numeric.rb test_math.rb test_rational.rb test_rational2.rb
+unit test_complex.rb test_complex2.rb test_complexrational.rb
+unit test_range.rb test_arithmetic_sequence.rb test_comparable.rb
+unit test_enumerator.rb test_lazy_enumerator.rb test_set.rb
+unit test_struct.rb test_data.rb test_sprintf.rb test_sprintf_comb.rb
+unit test_pack.rb test_marshal.rb test_m17n.rb test_m17n_comb.rb
+unit test_encoding.rb test_transcode.rb test_econv.rb
+unit test_unicode_escape.rb test_mixed_unicode_escapes.rb
+unit test_stringchar.rb test_regexp.rb test_proc.rb test_lambda.rb
+unit test_method.rb test_yield.rb test_iterator.rb test_arity.rb
+unit test_assignment.rb test_case.rb test_pattern_matching.rb
+unit test_condition.rb test_ifunless.rb test_whileuntil.rb test_flip.rb
+unit test_not.rb test_super.rb test_alias.rb test_undef.rb test_const.rb
+unit test_variable.rb test_defined.rb test_literal.rb test_object.rb
+unit test_class.rb test_metaclass.rb test_frozen.rb test_frozen_error.rb
+unit test_dup.rb test_clone.rb test_nomethod_error.rb test_name_error.rb
+unit test_key_error.rb test_exception.rb test_basicinstructions.rb
+unit test_eval.rb test_backtrace.rb test_fiber.rb test_continuation.rb
+unit test_thread_queue.rb test_thread_cv.rb test_threadgroup.rb
+unit test_time.rb test_time_tz.rb test_dir.rb test_fnmatch.rb
+unit test_path.rb test_pipe.rb test_readpartial.rb test_io_buffer.rb
+unit test_env.rb test_rand.rb test_random_formatter.rb test_weakmap.rb
+unit test_weakkeymap.rb test_objectspace.rb test_primitive.rb
+unit test_sleep.rb

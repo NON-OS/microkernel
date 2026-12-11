@@ -38,6 +38,10 @@ userland/capsule_nonos_install aarch64-nonos-user,riscv64-nonos-user
     all. A port is a rewrite: in Rust over libc, or in each architecture's assembly. It is kept,
     not retired, while it checks each capsule of the install set with MkCapsuleVerify before
     anything is written and capsule_install does not (arch_reach_proofs installer_cover_tests).
+userland/capsule_ruby_test riscv64-nonos-user
+    CRuby and its tests are linked against the NONOS C library (userland/nonos_musl), whose
+    system-call overlay carries x86_64 and aarch64 (userland/nonos_ruby/build.sh names those
+    two). It waits on the same riscv64 port of that overlay as libc-test.
 userland/capsule_test262 riscv64-nonos-user
     QuickJS run-test262 is linked against the NONOS C library (userland/nonos_musl), whose
     system-call overlay carries x86_64 and aarch64. It waits on the same riscv64 port of that
