@@ -19,6 +19,7 @@
 /* mkdir and rmdir, in the private directories of the family. */
 
 mod make;
+pub mod parent_rule;
 mod remove;
 
 pub use make::mkdirat;

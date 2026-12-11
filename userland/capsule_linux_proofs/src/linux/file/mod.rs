@@ -27,16 +27,20 @@ pub mod at;
 pub mod calls;
 #[path = "../../../../capsule_linux/src/linux/file/calls/create_flags.rs"]
 pub mod create_flags;
+#[path = "../../../../capsule_linux/src/linux/file/cstr.rs"]
+pub mod cstr;
 #[path = "../../../../capsule_linux/src/linux/file/dev_steps.rs"]
 pub mod dev_steps;
 #[cfg(test)]
 mod dev_steps_tests;
-#[path = "../../../../capsule_linux/src/linux/file/cstr.rs"]
-pub mod cstr;
 #[path = "../../../../capsule_linux/src/linux/file/calls/dup3_args.rs"]
 pub mod dup3_args;
 #[path = "../../../../capsule_linux/src/linux/file/epoll_rules/mod.rs"]
 pub mod epoll_rules;
+#[path = "../../../../capsule_linux/src/linux/file/dirops/dirs/parent_rule.rs"]
+pub mod mkdir_parent;
+#[cfg(test)]
+mod mkdir_parent_tests;
 /* What NONOS declares of the system: /proc/sys and uname read it. */
 #[path = "../../../../capsule_linux/src/linux/file/system/declared/mod.rs"]
 pub mod declared;
@@ -55,12 +59,12 @@ pub use made::view::Proc;
 pub mod lock;
 #[path = "../../../../capsule_linux/src/linux/file/memfd_seal_rules.rs"]
 pub mod memfd_seal_rules;
+#[path = "../../../../capsule_linux/src/linux/file/made/proc/mounts/table.rs"]
+pub mod mounts;
 /* What openat asks for, and the flags open and openat2 refuse. */
 pub mod open;
 #[cfg(test)]
 mod open_tests;
-#[path = "../../../../capsule_linux/src/linux/file/made/proc/mounts/table.rs"]
-pub mod mounts;
 pub mod pack;
 #[path = "../../../../capsule_linux/src/linux/file/path.rs"]
 pub mod path;
