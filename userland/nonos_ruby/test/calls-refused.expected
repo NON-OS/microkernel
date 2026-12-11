@@ -1,0 +1,13 @@
+mmap
+socket
+sendmsg
+bind
+execve
+link
+symlink
+chmod
+chown
+setsid
+mknod
+tkill
+clock_gettime

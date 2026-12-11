@@ -1,0 +1,28 @@
+The stack of the main thread on NONOS. CRuby asks pthread_getattr_np where
+the stack of the main thread is and how large. musl answers for the main
+thread by probing down from the auxiliary vector with mremap. The NONOS C
+library answers mremap ENOSYS (userland/nonos_musl/overlay/src/nonos/sys.c),
+and its auxiliary vector is a static array of the start code
+(userland/nonos_musl/overlay/crt/crt1.c), not on the stack: the answer is
+one page of the program data. CRuby then finds main outside that range and
+runs with the size of the main stack unknown, so nothing stops a deep
+recursion in C before it leaves the stack. Under __NONOS__ the main stack
+is taken as on a platform with no such call: from the address main runs
+at, and RLIMIT_STACK, which the C library sets to the user stack the
+kernel gives.
+
+--- a/thread_pthread.c
++++ b/thread_pthread.c
+@@ -1915,6 +1915,12 @@
+ #define STACKADDR_AVAILABLE 1
+ #endif
+ 
++#if defined(__NONOS__)
++// pthread_getattr_np cannot measure the stack of the main thread on NONOS
++// (it probes with mremap, from an auxiliary vector that is not on the
++// stack): the stack is taken from where main runs and RLIMIT_STACK.
++#define MAINSTACKADDR_AVAILABLE 0
++#endif
+ #ifndef MAINSTACKADDR_AVAILABLE
+ # ifdef STACKADDR_AVAILABLE
+ #   define MAINSTACKADDR_AVAILABLE 1

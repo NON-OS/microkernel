@@ -1,0 +1,238 @@
+# nonos_ruby: CRuby for NONOS
+
+CRuby 4.0.9 (`tools/nonos_ruby/pins.py`) built as native NONOS programs on
+the NONOS C library (`userland/nonos_musl`): a static `miniruby` and a
+static `ruby` with its extension libraries and encodings linked in, each
+the same static PIE a C program is. Nothing here runs under the Linux
+personality. This page is for someone building or changing the port; it
+states what was built and what was run on the build machine. Neither
+program has run on a booted NONOS.
+
+## Building
+
+```
+userland/nonos_musl/build.sh target/nonos_musl
+userland/nonos_ruby/build.sh target/nonos_ruby
+```
+
+For aarch64, each step takes the machine, and each output has a directory
+of its own:
+
+```
+userland/nonos_musl/build.sh target/nonos_musl-aarch64 aarch64
+NONOS_MUSL=target/nonos_musl-aarch64 userland/nonos_ruby/build.sh target/nonos_ruby-aarch64 aarch64
+```
+
+`build.sh` does these steps:
+
+1. `python3 -m nonos_ruby` (run in `tools/`) fetches
+   `ruby-4.0.9.tar.xz` from cache.ruby-lang.org into `target/src-cache`
+   (`NONOS_SRC_CACHE`), refuses it unless its sha256 is the pinned one,
+   the value `pub/ruby/index.txt` on that host gives, and unpacks it under
+   `target/ruby`.
+2. Cross-compiling CRuby needs a ruby of the same release on the build
+   machine. `HOST_RUBY` names one; otherwise `build.sh` builds it once
+   from the same unpacked source into `target/ruby/host`. The release
+   tarball carries its generated files, so that build needs no other ruby
+   (`--with-baseruby=no`): no ruby from the distribution of the build machine
+   is used.
+3. The source is copied to `$OUT/src` and `patches/*.patch` are applied
+   there with no fuzz.
+4. `$OUT/nonos-ruby-cc` is written from `nonos-ruby-cc.in`, and CRuby is
+   configured for `<arch>-unknown-linux-musl` with it as the compiler,
+   `config.site` as the answers configure cannot find by running a
+   program, the extension libraries of `ext.list`, and
+   `--disable-shared --with-static-linked-ext --disable-dln
+   --disable-yjit --disable-zjit`.
+5. `make`, `make miniruby` and `make install DESTDIR=$OUT/install` run; the
+   stripped programs are `$OUT/bin/ruby` and `$OUT/bin/miniruby`, and the
+   library is under `$OUT/install/usr/lib/ruby/4.0.0`.
+
+## How it stays native
+
+CRuby is C. Every call it makes for the system goes to the C library, and
+the NONOS C library sends each one to `__nonos_syscall`
+(`userland/nonos_musl/overlay/src/nonos/sys.c`), which answers it from
+NONOS calls and services or refuses it with a fixed errno.
+
+`nonos-ruby-cc` is `nonos-cc` with a check at each link. Before anything
+is linked it disassembles what the link takes in besides the C library:
+
+- each object and archive named on the line or inside a `-Wl,` option;
+- the archive each `-l` name stands for, looked for as the linker looks:
+  in the directory of the C library first, then in each `-L` directory.
+  The interpreter itself comes to the link of `ruby` this way
+  (`-lruby-static`);
+- each source file named on the line, which it compiles to an object
+  first, and that object is what is linked.
+
+A file that holds a trap of its own (`syscall` on x86_64, `svc` on
+aarch64) stops the link, and so does a line the check cannot read (`-x`, a
+source on standard input, an `@file` of arguments). The check reads the
+instructions the disassembler names in the code sections; a trap written
+as data bytes is not seen. The build made no file that was refused.
+
+For a link that names its program the linker also writes its map beside it
+(`ruby.map`, `miniruby.map`). `test/run.sh` reads there which file every
+section came from and holds each trap in the two programs to a section
+taken from the C library or its start files.
+
+The JIT compilers, which write machine code at run time, are not built.
+
+## What is configured out, and why
+
+| Part | On NONOS | Where |
+|---|---|---|
+| `Kernel#fork`, `Process.daemon` | `NotImplementedError`: the C library answers fork ENOSYS | `config.site` |
+| `Kernel#system`, `spawn`, backquotes, `IO.popen` | not claimed. Built without fork, CRuby hands the command line to `system()` and `popen()` of the C library, which need `/bin/sh` and ProcessSpawn (`userland/nonos_musl/README.md`), and that path of CRuby does not report what the command did: over the probe, where no command can run, `system` returns true with `$?` 0 and `spawn` returns nil (`test/calls.expected`) | CRuby `process.c`, `io.c` |
+| `Kernel#exec` | `Errno::ENOSYS` from execve | the C library |
+| M:N threads (`RUBY_MN_THREADS`) | not built: they reserve stacks 512 MiB at a time with `mmap(PROT_NONE)`, and the kernel maps every page of a mapping as it makes it (`src/syscall/microkernel/memory/va/map_fresh.rs`); every Ruby thread is a thread of the C library, and the timer thread waits with poll | `config.site` |
+| loading a `.so` (`require` of a shared object) | not built: no dynamic loader | `--disable-dln` |
+| fiber stacks | the pool is mapped PROT_NONE and each stack opened, since the C library changes protection only inside such a range | `patches/fiber-guard-pages.patch` |
+| `GC.compact`, `GC.auto_compact=` | `NotImplementedError`: the read barrier of compaction needs mprotect of a mapped page | `patches/gc-no-compaction.patch` |
+| source files | read into memory, not mapped: the C library maps no file | `patches/prism-read-source.patch` |
+| the stack of the main thread | its limit is taken from where main runs and `RLIMIT_STACK`, since `pthread_getattr_np` cannot measure it | `patches/main-stack-limit.patch` |
+| the timer thread | wakes through a pipe: the C library has no eventfd | `config.site` |
+| openssl, psych, zlib, pty | not built: they need OpenSSL, libyaml, zlib and forkpty | `ext.list` |
+| YJIT, ZJIT | not built | `build.sh` |
+
+Without zlib, RubyGems cannot unpack a gem, and without psych there is no
+YAML.
+
+## Tests
+
+`test/run.sh [out [arch]]` checks, on the build machine (the first two
+only for x86_64, since nothing here runs an aarch64 program):
+
+- `test/smoke.rb` (17 checks: integers, strings and encodings, a file and
+  a directory under /tmp, threads, fibers, clocks, a pipe, random bytes, a
+  signal the process raises at itself, the collector, and the stringio,
+  json, digest, date, ripper and socket libraries) run by the ruby of the
+  build machine prints `test/smoke.expected`;
+- the objects of the NONOS ruby, linked again over the probe C library
+  (`test/probe.sh`), print the same. The probe C library is the pinned
+  musl with the seam of the NONOS one: its calls go to `__nonos_syscall`,
+  here `test/probe_shim.c`, which forwards to the host only the calls the
+  NONOS C library has a case for. Where the C library answers a call by
+  itself, with no NONOS service, the probe gives the same answer: no fork
+  or exec, no file mapping, mprotect only inside a range mapped PROT_NONE
+  (`test/probe_memory.h`), no signal to another thread, no clock of CPU
+  time, and the fixed answers of `fd.c`, `sock.c`, `unix.c` and `sys.c`
+  (`test/probe_fixed.h`): no links, no owners, no fifo or device nodes,
+  the modes a file can take, the socket families, no name and no
+  descriptor passing for a Unix-domain socket, one user, no sessions or
+  process groups. What a NONOS service or a descriptor answers (the
+  store, the network, a pipe, `fcntl`, `ioctl`, a socket option, a file
+  lock) is not modelled: those calls reach the host. The calls with no
+  case must be those in `test/unanswered.expected`, the refused ones
+  those in `test/refused.expected`;
+- `Process.respond_to?(:fork)` is false, and miniruby over the probe
+  prints 42 for `puts 6 * 7`;
+- `test/calls.rb`, one line for each call of the system a Ruby program
+  can ask for (files, directories, processes, clocks, pipes, sockets,
+  users, threads, signals, memory, commands), each `ok` or the class of
+  the error raised, prints `test/calls.expected` over the probe, and the
+  calls it leaves unanswered and has refused are those in
+  `test/calls-unanswered.expected` and `test/calls-refused.expected`;
+- the built `config.h` defines none of what `config.site` configures
+  out (`HAVE_SYS_EPOLL_H`, `HAVE_FORK`, `HAVE_WORKING_FORK`, `HAVE_VFORK`,
+  `HAVE_DAEMON`, `HAVE_DLOPEN`, `HAVE_EVENTFD`);
+- `ruby` and `miniruby` are static PIEs with no loader and only relative
+  relocations, and every trap in them lies in a section the linker map
+  gives to the C library or its start files;
+- `test/trap.c`, which traps by itself, is refused by `nonos-ruby-cc` as
+  an object, as a source, in an archive reached through `-l` and in one
+  named inside `-Wl,`, and nothing is linked; a link line with `-x` is
+  refused.
+
+`test/btest.sh [out]` runs the bootstrap tests of the release
+(`bootstraptest/`) for x86_64: the ruby of the build machine runs the
+upstream runner, which starts the probe program once for each test, and
+the script prints how many failed, which, and the calls the whole run
+left unanswered or had refused.
+
+`tools/nonos_ruby/test_ruby.py` checks the pin and the unpack.
+
+The probe is a prediction. It shows which calls CRuby asks and that the
+answers of a Linux kernel to the forwarded ones carry the smoke checks. It
+does not show what the NONOS services answer: the store, the network and
+the kernel are not in it. The probe host ran as root, and `/tmp` on it is
+a Linux file system.
+
+## What the probe recorded
+
+On an x86-64 Linux build machine (clang 18.1.3, musl 1.2.6 as
+`userland/nonos_musl/build.sh` pins it):
+
+- `test/run.sh`: smoke.rb 17 of 17 on the host and over the probe. No
+  call was left unanswered. Two were refused: `mmap`, musl mapping
+  `/etc/localtime` for the time zone (`__map_file`), after which local
+  time is UTC; and `clock_gettime` for the CPU time of the process, which
+  the collector asks for its own timing before it falls back to
+  `getrusage`.
+- The programs: for x86_64 `ruby` is about 9.1 MB stripped and `miniruby`
+  about 5.3 MB, and 65 functions in each trap; for aarch64 about 9.2 MB
+  and 5.3 MB, and 62 functions. Every trap lies in a section of the C
+  library. The path of the build directory is written into the programs,
+  so the exact size follows it.
+- `test/calls.rb`: 80 lines, 49 of them `ok`. Five calls were left
+  unanswered: `getpriority`, `setpriority`, `chroot`, `pwritev2` and
+  `fchmodat2`. Refused were `mmap`, `socket`, `sendmsg`, `bind`, `execve`,
+  `link`, `symlink`, `chmod`, `chown`, `setsid`, `mknod`, `tkill` and
+  `clock_gettime`. The table below says what each comes to.
+- `test/btest.sh`: the 2044 bootstrap tests of the release, each a run of
+  the probe program. The count that fails is not the same from run to
+  run: three runs gave 13, 14 and 15. Ten failed in every run, each named
+  in the table below: test_fiber.rb:26, test_thread.rb:38, :52, :406 and
+  :412, test_ractor.rb:725, :1452 and :2514, test_literal.rb:70 and :71.
+  Three to six of the tests at test_io.rb:90 failed besides: they race a
+  thread against a blocked write. In one run, on a loaded machine,
+  test_yjit_30k_methods.rb:3 passed the 60 second limit of the runner;
+  run by itself it ends in time. No call was left unanswered; refused
+  were `mmap`, `mprotect`, `mremap`, `execve`, `tkill` and
+  `clock_gettime`.
+
+## What CRuby asks that the C library does not answer
+
+Each row is a call or a property CRuby 4.0.9 uses, what the NONOS C
+library does today (`userland/nonos_musl/overlay/src/nonos/sys.c` unless
+another file is named), and what follows for a Ruby program.
+
+| Asked | Answer today | What follows |
+|---|---|---|
+| `eventfd2` | no case: ENOSYS | configured out: the timer thread uses a pipe |
+| `getpriority`, `setpriority` | no case: ENOSYS | `Process.getpriority` and `Process.setpriority` raise Errno::ENOSYS |
+| `chroot` | no case: ENOSYS | `Dir.chroot` raises Errno::ENOSYS |
+| `pwritev2` | no case: ENOSYS | musl asks it first for every `pwrite` and then asks `pwrite`, which is answered: `IO#pwrite` works, one refused call each |
+| `fchmodat2` | no case: ENOSYS | musl asks it first for `File.lchmod` and falls back to `fchmodat` through `/proc/self/fd`, which the probe host answers; what NONOS answers there was not seen |
+| `link`, `symlink` | EPERM (`fd.c`): the store has no links; `readlink` of a name that is there is EINVAL | `File.link` and `File.symlink` raise Errno::EPERM, `File.readlink` raises Errno::EINVAL |
+| `chown`, `lchown`, `fchown` | EPERM (`fd.c`), also when no owner is changed | `File.chown(nil, nil, path)` raises Errno::EPERM |
+| `chmod`, `fchmod` | taken (`fd.c`) when the mode is the one the file has, or 0644 or 0444 with any execute bits on a regular file; else EPERM | `File.chmod(0o755, file)` works, `File.chmod(0o600, file)` raises Errno::EPERM |
+| `mknod` | EPERM (`fd.c`) | `File.mkfifo` raises Errno::EPERM |
+| `bind`, `connect`, `listen`, `accept` on a Unix-domain socket | EOPNOTSUPP (`unix.c`): such a socket has no name, there is `socketpair` only | `UNIXServer.new` and `UNIXSocket.new` raise (Ruby names the class Errno::ENOTSUP); `UNIXSocket.pair` works |
+| `sendmsg` with ancillary data on a Unix-domain socket | EOPNOTSUPP (`unix.c`) | `UNIXSocket#send_io` raises: no descriptor passes from one socket end to the other |
+| `socket` of a family other than AF_INET and AF_UNIX | EAFNOSUPPORT (`sock.c`) | `Socket.getifaddrs` raises Errno::EAFNOSUPPORT (musl asks a netlink socket); there is no IPv6 socket |
+| `setsid`, `setpgid`, `setuid` and the calls like it | EPERM; `getuid` and `getgid` are 1000, `getppid` is 0 | `Process.setsid` raises Errno::EPERM. `Process::Sys.setuid` raised Errno::EAGAIN over the probe: musl first signals every other thread, which `tkill` refuses |
+| `mmap` of a file | ENODEV, while `<unistd.h>` still defines `_POSIX_MAPPED_FILES` | `patches/prism-read-source.patch`; `IO::Buffer.map` of a file raises; musl loads no time zone file |
+| `mprotect` of a mapped page | ENOSYS outside a range mapped PROT_NONE | `patches/fiber-guard-pages.patch`, `patches/gc-no-compaction.patch` |
+| more than 256 ranges mapped PROT_NONE (`NONE_MAX`) | further ranges are not recorded, and `mprotect` in them is ENOSYS | each fiber stack keeps one range for its guard page. CRuby takes the stacks of its pool in steps that double, up to 128 at a time, and the step that would pass the table fails whole: over the probe, with 128 fibers resumed and alive, the resume of the next one raises FiberError (`can't allocate fiber stack`). `Fiber.new` by itself takes no stack: 300 of them, never resumed, are made (bootstrap test_fiber.rb:26) |
+| the guard range of a thread stack | each live thread holds one entry of that table, and the exit of a detached thread (`overlay/src/thread/x86_64/__unmapself.s`) unmaps the stack without taking the entry out | CRuby starts every thread detached. Once the table is full, `pthread_create` gets ENOSYS from `mprotect`, which musl ignores, and the new thread runs on a stack it cannot write. Over the probe a program that keeps about 220 threads alive at once faults, and one that three times starts 100 threads and joins them faults in the third round; 400 threads started and joined one after another, and 300 rounds of two, run to the end (bootstrap test_thread.rb:38, :52 and :412, test_ractor.rb:1452 and :2514) |
+| `tkill` of another thread (`pthread_kill`) | ENOSYS | CRuby interrupts a thread blocked in a call with a signal. A thread blocked in a read or write is not interrupted by `Thread#kill`, `Timeout` or a trapped signal until the call returns (`test/calls.rb`; bootstrap test_io.rb:90) |
+| `mremap` | ENOSYS | `pthread_getattr_np` cannot measure the main stack (`patches/main-stack-limit.patch`); realloc in musl copies |
+| `clock_gettime` of `CLOCK_PROCESS_CPUTIME_ID` and `CLOCK_THREAD_CPUTIME_ID` | EINVAL | `Process.clock_gettime` raises for them; collector times come from `getrusage`, which answers zeros |
+| `fork`, `vfork`, `execve` | ENOSYS | see the table above; over the probe backquotes fail at `execve`, on NONOS they are `posix_spawn` of `/bin/sh` (bootstrap test_literal.rb:70 and :71, test_thread.rb:406, test_ractor.rb:725) |
+
+## Not done here
+
+- No run on a booted NONOS, and no development tool capsule that carries
+  the programs and the library to one.
+- Starting a command from Ruby is not claimed (the table of what is
+  configured out says what the probe showed). A `Process.spawn` made on
+  `posix_spawn` of the C library, with a real pid and status, is not
+  written.
+- The upstream test suite (`make test-all`) has not been run against the
+  NONOS build, on a boot or over the probe; only the bootstrap tests have,
+  over the probe.
+- Nothing here runs an aarch64 program: that build is checked by its
+  shape alone.
+- The Nix build does not build this directory.

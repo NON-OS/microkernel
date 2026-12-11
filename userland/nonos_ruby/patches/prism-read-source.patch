@@ -1,0 +1,30 @@
+Source files on NONOS. Prism reads a source file by mapping it
+(mmap of the open file, MAP_PRIVATE) wherever <unistd.h> defines
+_POSIX_MAPPED_FILES, as musl does. The NONOS C library maps no file
+(userland/nonos_musl/overlay/src/nonos/sys.c do_mmap answers ENODEV), so
+every script and every required file failed to load with "No such device".
+Under __NONOS__ both readers take the branch a platform without mapped
+files takes, pm_string_file_init, which reads the file into memory.
+
+--- a/prism/util/pm_string.c
++++ b/prism/util/pm_string.c
+@@ -157,7 +157,7 @@
+ 
+     *string = (pm_string_t) { .type = PM_STRING_MAPPED, .source = source, .length = (size_t) file_size };
+     return PM_STRING_INIT_SUCCESS;
+-#elif defined(_POSIX_MAPPED_FILES)
++#elif defined(_POSIX_MAPPED_FILES) && !defined(__NONOS__)
+     // Open the file for reading
+     int fd = open(filepath, O_RDONLY);
+     if (fd == -1) {
+--- a/prism_compile.c
++++ b/prism_compile.c
+@@ -11306,7 +11306,7 @@
+ 
+     *string = (pm_string_t) { .type = PM_STRING_MAPPED, .source = source, .length = (size_t) file_size };
+     return PM_STRING_INIT_SUCCESS;
+-#elif defined(_POSIX_MAPPED_FILES)
++#elif defined(_POSIX_MAPPED_FILES) && !defined(__NONOS__)
+     // Open the file for reading
+     const int open_mode = O_RDONLY | O_NONBLOCK;
+     int fd = open(filepath, open_mode);

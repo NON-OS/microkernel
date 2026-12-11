@@ -1,0 +1,31 @@
+# The extension libraries linked into the NONOS ruby: each one in the CRuby
+# tree that needs no library from outside it. Left out: openssl, psych and
+# zlib (OpenSSL, libyaml and zlib are not built here), pty (forkpty: NONOS
+# has no fork and no pseudo-terminals), win32 and win32/resolv.
+cgi/escape
+continuation
+coverage
+date
+digest
+digest/bubblebabble
+digest/md5
+digest/rmd160
+digest/sha1
+digest/sha2
+erb/escape
+etc
+fcntl
+io/console
+io/nonblock
+io/wait
+json
+json/generator
+json/parser
+monitor
+objspace
+rbconfig/sizeof
+ripper
+rubyvm
+socket
+stringio
+strscan
