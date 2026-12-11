@@ -20,7 +20,7 @@ extern crate alloc;
 
 use alloc::vec;
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 use super::errno::{E_CALL, E_ERRNO, E_LEN, E_MAGIC, E_OP, E_SHORT};
 
@@ -32,7 +32,7 @@ pub fn call(port: u32, op: u16, body: &[u8], out: &mut [u8]) -> Result<usize, u1
     write(&mut req, op, body.len() as u32);
     req[HDR..].copy_from_slice(body);
     let mut resp = vec![0u8; HDR + out.len()];
-    let n = mk_ipc_call(port as u64, req.as_ptr(), req.len(), resp.as_mut_ptr(), resp.len());
+    let n = ipc_call(port as u64, &req, &mut resp[..], 0);
     if n < 0 {
         return Err(E_CALL);
     }

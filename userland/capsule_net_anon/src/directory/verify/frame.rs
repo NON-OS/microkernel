@@ -19,7 +19,7 @@
 extern crate alloc;
 
 use alloc::vec;
-use nonos_libc::{mk_ipc_call, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 const MAGIC: u32 = 0x4E4F_4358;
 const OP_RSA_VERIFY: u16 = 21;
@@ -44,7 +44,7 @@ pub(super) fn call(port: u32, body: &[u8]) -> bool {
     tx[16..20].copy_from_slice(&(body.len() as u32).to_le_bytes());
     tx[HDR..].copy_from_slice(body);
     let mut rx = [0u8; 32];
-    let rc = mk_ipc_call(port as u64, tx.as_ptr(), tx.len(), rx.as_mut_ptr(), rx.len());
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], 0);
     rc >= 24
         && u32::from_le_bytes([rx[0], rx[1], rx[2], rx[3]]) == MAGIC
         && u16::from_le_bytes([rx[6], rx[7]]) == OP_RSA_VERIFY
