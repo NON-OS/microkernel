@@ -33,6 +33,11 @@ mapper (`mapper-mtp`, stream 0 on the M5, where the M2 tree of Asahi uses 1),
 and neither is written unless the DART of that mapper is one the stage kept, or
 when MTP and the transport name different mappers.
 
+The kernel reads them back with `arch::fdt::find::mtp`: one node of each,
+windows large enough for the registers the drivers reach, a FIFO of 1 to
+0x10000 bytes, and one `iommus` entry, the same DART and stream on both;
+anything else is refused.
+
 ## The DockChannel
 
 The layout is that of the driver of Asahi Linux (AsahiLinux/linux at 201be96,

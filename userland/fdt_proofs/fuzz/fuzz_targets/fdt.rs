@@ -25,7 +25,7 @@
 #![no_main]
 
 use fdt_proofs::arch::fdt::find::{
-    cpus, dart, framebuffer, gic, memory, msi, pci, psci, rtc, smmu, timer, uart,
+    cpus, dart, framebuffer, gic, memory, msi, mtp, pci, psci, rtc, smmu, timer, uart,
 };
 use fdt_proofs::arch::fdt::irq::{gic_edge, gic_intid};
 use fdt_proofs::arch::fdt::limits::{MAX_BLOB, MAX_DEPTH};
@@ -92,6 +92,11 @@ fn finders(fdt: &Fdt) {
             assert!(d.size >= dart::WINDOW_MIN && d.phandle != 0);
             assert!(all[..i].iter().all(|e| e.phandle != d.phandle));
         }
+    }
+    // MTP is taken whole: windows of the registers' size, a FIFO in range.
+    if let Ok(Some(m)) = mtp::find(fdt) {
+        assert!(m.mailbox.1 >= 0x840 && m.config.1 >= 8 && m.data.1 >= 0x30);
+        assert!(m.fifo > 0 && m.fifo <= 0x1_0000 && m.dart != 0);
     }
     let _ = framebuffer::find(fdt);
     let _ = (fdt.stdout(), fdt.initrd(), fdt.acpi_rsdp(), fdt.tables());

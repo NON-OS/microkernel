@@ -2,7 +2,7 @@
 //! MTP and its DockChannel, read from an ADT laid out as the M5 and
 //! written into the tree of the kernel: the mailbox 0x8000 into the window of MTP,
 //! the DockChannel config and data at their offsets, the size of the FIFO,
-//! and both behind the DART of MTP, as the kernel reads them back. A DockChannel
+//! and both behind the DART of MTP, as the finder of the kernel reads them back. A DockChannel
 //! of another layout, MTP and its transport naming different mappers, or a
 //! mapper on no DART the stage kept, and nothing of MTP is written.
 
@@ -11,6 +11,7 @@ use crate::adt::Adt;
 use crate::adt_dart::PHANDLE_BASE;
 use crate::adt_mtp::{find, Mtp, MtpError};
 use crate::arch::fdt::find::iommus::{iommus as kernel_iommus, Iommus};
+use crate::arch::fdt::find::mtp::{find as kernel_mtp, MtpInfo};
 use crate::arch::fdt::parser::Fdt;
 use crate::fixture::*;
 use crate::kernel_tree::{self, Plan};
@@ -78,6 +79,16 @@ fn mtp_is_read_as_the_m5_lays_it_out_and_written_behind_its_dart() {
         };
         assert_eq!((unit, sids[0], count), (PHANDLE_BASE, 0, 1), "behind MTP's DART");
     }
+    let got = kernel_mtp(&fdt).unwrap();
+    let want_k = MtpInfo {
+        mailbox: want.mailbox,
+        config: want.config,
+        data: want.data,
+        fifo: 0x800,
+        dart: PHANDLE_BASE,
+        stream: 0,
+    };
+    assert_eq!(got, Some(want_k), "the kernel reads back what the stage wrote");
     let input = named(b"input@");
     assert_eq!(fdt.mmio(&input, 1).unwrap().map(|w| w.0), Some(IO + 0x74b3_4000), "data");
 }
@@ -104,4 +115,5 @@ fn another_layout_other_mappers_or_no_dart_write_nothing_of_mtp() {
         .nodes()
         .flatten()
         .all(|n| !n.name.starts_with(b"input@") && !n.name.starts_with(b"mailbox@")));
+    assert_eq!(kernel_mtp(&fdt), Ok(None), "no MTP for the kernel");
 }
