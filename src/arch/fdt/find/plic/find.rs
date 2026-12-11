@@ -21,52 +21,58 @@ use crate::arch::fdt::walker::Event;
 use super::compatible::matches;
 use super::info::PlicInfo;
 
+/// Nodes deeper than this are walked past, not read: a PLIC sits at depth
+/// one or two (`/plic@..`, `/soc/plic@..`).
+const MAX_DEPTH: usize = 8;
+
+/// The first node, at any depth up to MAX_DEPTH, whose compatible names a
+/// PLIC, and its first reg address in its parent #address-cells and
+/// #size-cells. A node is judged when it closes, so its reg may come before
+/// or after its compatible.
 pub fn find(fdt: &Fdt) -> Result<Option<PlicInfo>, FdtError> {
     let mut walker = fdt.walker();
-    let mut depth: i32 = -1;
-    let mut matched = false;
-    let mut base_out: Option<u64> = None;
-    let mut address_cells: u32 = 2;
-    let mut size_cells: u32 = 1;
+    let mut depth: usize = 0;
+    // The cells each open node declares for its children; the root
+    // defaults are those of the specification, 2 and 1.
+    let mut cells = [(2u32, 1u32); MAX_DEPTH + 1];
+    let mut matched = [false; MAX_DEPTH + 1];
+    let mut base: [Option<u64>; MAX_DEPTH + 1] = [None; MAX_DEPTH + 1];
+    let mut started = false;
 
     while let Some(event) = walker.next_event()? {
         match event {
             Event::BeginNode { .. } => {
-                depth += 1;
-                if depth == 1 {
-                    matched = false;
-                    base_out = None;
+                if started {
+                    depth += 1;
+                }
+                started = true;
+                if depth <= MAX_DEPTH {
+                    cells[depth] = (2, 1);
+                    matched[depth] = false;
+                    base[depth] = None;
                 }
             }
             Event::EndNode => {
-                if depth == 1 {
-                    if matched {
-                        if let Some(b) = base_out {
-                            return Ok(Some(PlicInfo { base: b }));
-                        }
-                    }
-                    matched = false;
-                    base_out = None;
-                }
-                depth -= 1;
-            }
-            Event::Property(prop) => {
-                if depth == 0 {
-                    if prop.name == b"#address-cells" {
-                        address_cells = prop.u32()?;
-                    } else if prop.name == b"#size-cells" {
-                        size_cells = prop.u32()?;
-                    }
-                } else if depth == 1 {
-                    if prop.name == b"compatible" {
-                        matched = matches(&prop);
-                    } else if prop.name == b"reg" && matched {
-                        if let Some((b, _)) = prop.reg_iter(address_cells, size_cells).next() {
-                            base_out = Some(b);
-                        }
+                if depth <= MAX_DEPTH && matched[depth] {
+                    if let Some(b) = base[depth] {
+                        return Ok(Some(PlicInfo { base: b }));
                     }
                 }
+                depth = depth.saturating_sub(1);
             }
+            Event::Property(prop) if depth <= MAX_DEPTH => {
+                if prop.name == b"#address-cells" {
+                    cells[depth].0 = prop.u32()?;
+                } else if prop.name == b"#size-cells" {
+                    cells[depth].1 = prop.u32()?;
+                } else if prop.name == b"compatible" {
+                    matched[depth] = matches(&prop);
+                } else if prop.name == b"reg" && depth > 0 {
+                    let (a, s) = cells[depth - 1];
+                    base[depth] = prop.reg_iter(a, s).next().map(|(b, _)| b);
+                }
+            }
+            Event::Property(_) => {}
         }
     }
     Ok(None)
