@@ -21,8 +21,6 @@
 #![feature(thread_local)]
 #![feature(strict_provenance_lints)]
 #![allow(unsafe_op_in_unsafe_fn)]
-#![allow(unexpected_cfgs)]
-#![allow(clippy::integer_division)]
 #![allow(clippy::declare_interior_mutable_const)]
 #![allow(clippy::not_unsafe_ptr_arg_deref)]
 
