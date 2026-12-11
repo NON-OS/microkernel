@@ -25,6 +25,7 @@ use agent_graph::{Graph, Role, Unit};
 
 use super::config::Config;
 use super::error::ForgeError;
+use super::heat::heat;
 use super::recorder::Recorder;
 use super::talk::keep;
 use crate::engine::{Ask, Engine, Message};
@@ -73,7 +74,7 @@ impl<E: Engine> Work<'_, '_, E> {
             model: &self.cfg.models[role as usize],
             messages,
             max_tokens: self.cfg.answer_tokens[role as usize],
-            temperature_milli: if n == 1 { 0 } else { 700 },
+            temperature_milli: heat(n, self.rec.project().runs[usize::from(i)].repeats),
             seed: self.cfg.seed + u64::from(n),
         };
         let (text, tokens, receipt) = match self.engine.ask(&ask) {

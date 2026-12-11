@@ -21,6 +21,7 @@ mod box_tests;
 mod edit_tests;
 mod example_tests;
 mod file_writes_tests;
+mod heat_tests;
 mod judge_tests;
 mod links_tests;
 mod nevl_tests;

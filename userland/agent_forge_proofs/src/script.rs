@@ -29,6 +29,8 @@ pub const COST: u64 = 100;
 pub struct Script {
     answers: BTreeMap<String, Vec<String>>,
     pub asked: Vec<(String, Vec<Message>)>,
+    /// How warm each question was asked, by model, in order.
+    pub warmth: Vec<(String, u32)>,
 }
 
 impl Script {
@@ -52,6 +54,7 @@ impl Engine for Script {
     fn ask(&mut self, ask: &Ask) -> Result<Answer, EngineError> {
         let n = self.asked.iter().filter(|(m, _)| m == ask.model).count();
         self.asked.push((ask.model.into(), ask.messages.to_vec()));
+        self.warmth.push((ask.model.into(), ask.temperature_milli));
         let list =
             self.answers.get(ask.model).ok_or(EngineError::UnknownModel(ask.model.into()))?;
         let text = list.get(n).or(list.last()).cloned().unwrap_or_default();
