@@ -17,7 +17,7 @@ asking for more memory than the runner has runs on file-backed memory when
 the disk of the runner can hold it, and says so; past both, it is a runner limit.
 Failures are listed with their codes in [failures.md](failures.md).
 
-Records: 2 fail, 2 needs-kvm, 17 pass, 1 runner-limit.
+Records: 3 fail, 2 needs-kvm, 19 pass, 1 runner-limit.
 
 | Row | Axis | Configuration | Status | Codes | Record |
 |---|---|---|---|---|---|
@@ -43,3 +43,6 @@ Records: 2 fail, 2 needs-kvm, 17 pass, 1 runner-limit.
 | `x86-smp-2` | smp | x86_64, q35, launcher default, ovmf, 4 GiB, 2 CPU | pass | - | `7653968390ed1da1` |
 | `x86-smp-4` | smp | x86_64, q35, launcher default, ovmf, 4 GiB, 4 CPU | pass | - | `66c39622b21a539c` |
 | `x86-smp-8` | smp | x86_64, q35, launcher default, ovmf, 4 GiB, 8 CPU | pass | - | `c22e29c14ffd7b6f` |
+| `aarch64-virt-gicv2` | arch | aarch64, virt,gic-version=2, max, direct, 1 GiB, 1 CPU | pass | - | `7325000afac1aea8` |
+| `aarch64-virt-gicv3` | arch | aarch64, virt,gic-version=3, max, direct, 1 GiB, 1 CPU | pass | - | `ac1a0223738de8f0` |
+| `riscv64-virt` | arch | riscv64, virt, rv64, opensbi, 1 GiB, 1 CPU | fail | HWM-NOT-PORTED | `001c371c775659ac` |
