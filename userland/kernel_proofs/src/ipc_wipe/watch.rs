@@ -29,8 +29,11 @@ static WATCHED: AtomicUsize = AtomicUsize::new(0);
 static SEEN: spin::Mutex<([u8; KEEP], usize)> = spin::Mutex::new(([0; KEEP], 0));
 static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
 
+// SAFETY: every block comes from System and goes back to it with the
+// same layout; the watch only copies bytes out before the free.
 unsafe impl GlobalAlloc for Watching {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        // SAFETY: the `alloc` request of the caller, passed to System unchanged.
         unsafe { System.alloc(layout) }
     }
     unsafe fn dealloc(&self, p: *mut u8, layout: Layout) {
@@ -41,6 +44,8 @@ unsafe impl GlobalAlloc for Watching {
             unsafe { core::ptr::copy_nonoverlapping(p, seen.0.as_mut_ptr(), n) };
             seen.1 = n;
         }
+        // SAFETY: `p` came from System through `alloc` above, with this layout,
+        // as the caller `dealloc` contract says.
         unsafe { System.dealloc(p, layout) }
     }
 }

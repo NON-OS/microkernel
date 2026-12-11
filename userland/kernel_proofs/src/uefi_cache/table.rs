@@ -25,6 +25,8 @@ use crate::arch::x86_64::uefi::tables::RuntimeServices;
 
 pub(super) fn manager_with_firmware() -> (UefiManager, Box<RuntimeServices>) {
     let table = Box::new(RuntimeServices {
+        // SAFETY: TableHeader is five plain integers, for which all-zero bytes are
+        // a valid value.
         header: unsafe { core::mem::zeroed() },
         get_time,
         set_time,

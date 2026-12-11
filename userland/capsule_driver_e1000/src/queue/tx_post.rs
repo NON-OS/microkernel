@@ -27,11 +27,15 @@ use super::tx::TxRing;
 impl TxRing {
     pub fn post(&mut self, len: u16) -> u16 {
         let idx = self.tail;
+        // SAFETY: the index only moves modulo TX_DESC_COUNT, so the descriptor it names is
+        // inside the ring grant this ring was built on.
         let desc = unsafe { self.descriptor(idx) };
         /*
          * The part reads the descriptor by DMA once the tail moves, so the
          * fields are stored in program order and none is left in a register.
          */
+        // SAFETY: `desc` is inside the ring grant, and the part does not read the slot
+        // again until the tail register is moved onto it.
         unsafe {
             write_volatile(addr_of_mut!((*desc).buffer_addr), self.buffer_phys(idx));
             write_volatile(addr_of_mut!((*desc).length), len);

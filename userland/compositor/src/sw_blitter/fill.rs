@@ -32,6 +32,8 @@ pub fn fill_rect(surface: Surface, rect: Rect, argb: u32) {
             break;
         };
         let row_ptr = row_va as *mut u32;
+        // SAFETY: `row_start` bounds checked the row for `x1 - rect.x` pixels, which
+        // is `row_width`, inside the mapping of the surface.
         unsafe { core::slice::from_raw_parts_mut(row_ptr, row_width).fill(argb) };
     }
 }

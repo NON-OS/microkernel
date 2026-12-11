@@ -29,7 +29,7 @@ pub(super) fn start(regs: Regs, base: u32) -> AhciResult<()> {
     }
     // FRE was already enabled during program(); only ST is set here, after
     // the link is up, so command processing starts against a ready device.
-    // SAFETY: as above.
+    // SAFETY: PxCMD of the register block of the port, inside the mapped ABAR.
     unsafe {
         let cmd = regs.r32(base + PORT_CMD);
         regs.w32(base + PORT_CMD, cmd | CMD_ST);

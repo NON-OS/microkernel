@@ -42,6 +42,8 @@ impl TxRing {
         self.tail = 0;
         self.clean = 0;
         for idx in 0..TX_DESC_COUNT as u16 {
+            // SAFETY: `idx` runs below TX_DESC_COUNT, inside the ring grant, and the
+            // part has not yet been told where the ring is.
             unsafe { write_volatile(self.descriptor(idx), Default::default()) };
         }
     }
@@ -56,7 +58,11 @@ impl TxRing {
 
     fn post_with(&mut self, len: u16, flags: u32) -> u16 {
         let idx = self.tail;
+        // SAFETY: `tail` only moves modulo TX_DESC_COUNT (tx.rs), so the
+        // descriptor is inside the ring grant.
         let d = unsafe { self.descriptor(idx) };
+        // SAFETY: `d` is inside the ring grant and the caller checked the ring is
+        // not full, so OWN is clear and the part is not reading the slot.
         unsafe {
             write_volatile(addr_of_mut!((*d).control), tx_control(idx, len, flags));
             write_volatile(addr_of_mut!((*d).buf1), self.buffer_device_addr(idx));
@@ -65,6 +71,8 @@ impl TxRing {
         // The frame bytes and the fields above are plain stores; the part may
         // read them all the moment OWN is visible.
         fence(Ordering::Release);
+        // SAFETY: `d` is inside the ring grant; OWN, stored last after the Release
+        // fence, hands the filled slot to the part.
         unsafe { write_volatile(addr_of_mut!((*d).status), OWN) };
         self.tail = (self.tail + 1) % TX_DESC_COUNT as u16;
         idx

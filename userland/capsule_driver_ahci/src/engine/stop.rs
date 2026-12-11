@@ -34,7 +34,7 @@ pub(crate) fn stop(regs: Regs, base: u32) -> AhciResult<()> {
      * FR clears once the HBA stops writing received FISes; until then the
      * FIS region must stay mapped (AHCI 1.3.1, PxCMD.FR).
      */
-    // SAFETY: as above.
+    // SAFETY: PxCMD of the register block of the port, inside the mapped ABAR.
     if !wait_until(ENGINE_STOP_MS, || unsafe { regs.r32(base + PORT_CMD) } & CMD_FR == 0) {
         return Err(AhciError::Timeout);
     }
@@ -50,7 +50,7 @@ pub(super) fn stop_engine(regs: Regs, base: u32) -> AhciResult<()> {
         let cmd = regs.r32(base + PORT_CMD);
         regs.w32(base + PORT_CMD, cmd & !CMD_ST);
     }
-    // SAFETY: as above.
+    // SAFETY: PxCMD of the register block of the port, inside the mapped ABAR.
     if !wait_until(ENGINE_STOP_MS, || unsafe { regs.r32(base + PORT_CMD) } & CMD_CR == 0) {
         return Err(AhciError::Timeout);
     }

@@ -36,8 +36,10 @@ pub fn upscale(canvas: Surface, screen: Surface, rect: Rect, scale: u32) -> Opti
     for row in 0..sh {
         let src_va = canvas.row_start(rect.y + row / scale, rect.x, w)?;
         let dst_va = screen.row_start(sy + row, sx, sw)?;
-        // SAFETY: as the original: both rows bounds checked, distinct buffers.
+        // SAFETY: `row_start` bounds checked the canvas row for `w` pixels.
         let src: &[u32] = unsafe { core::slice::from_raw_parts(src_va as *const u32, w as usize) };
+        // SAFETY: `row_start` bounds checked the screen row for `sw` pixels;
+        // the screen is a different buffer from the canvas.
         let dst: &mut [u32] =
             unsafe { core::slice::from_raw_parts_mut(dst_va as *mut u32, sw as usize) };
         for (i, px) in dst.iter_mut().enumerate() {
@@ -67,7 +69,8 @@ pub fn stretch(canvas: Surface, screen: Surface, rect: Rect, q: u32) -> Option<R
     for sy in sy0..sy1 {
         let dst_va = screen.row_start(sy as u32, sx0 as u32, n)?;
         let row = canvas.row_start(src(sy), 0, canvas.width)?;
-        // SAFETY: as the original: both rows bounds checked, distinct buffers.
+        // SAFETY: `row_start` bounds checked the screen row for `n` pixels and
+        // the canvas row for its width; screen and canvas are distinct buffers.
         let (dst, line) = unsafe {
             let d = core::slice::from_raw_parts_mut(dst_va as *mut u32, n as usize);
             (d, core::slice::from_raw_parts(row as *const u32, canvas.width as usize))

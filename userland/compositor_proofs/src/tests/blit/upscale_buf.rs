@@ -41,6 +41,8 @@ impl Buf {
         Buf { w, h, px }
     }
     pub(crate) fn surface(&mut self) -> Surface {
+        // SAFETY: `px` holds GUARD words on each side of the pixels, so
+        // the offset is inside it.
         let base = unsafe { self.px.as_mut_ptr().add(GUARD) } as u64;
         let (w, h) = (self.w, self.h);
         Surface { base_va: base, stride: w * 4, width: w, height: h, byte_len: (w * h * 4) as u64 }

@@ -26,6 +26,8 @@ fn name_of(ptr: *const u16) -> String {
     let mut out = String::new();
     let mut i = 0;
     loop {
+        // SAFETY: the one caller passes the variable name the code under test
+        // hands the firmware, NUL-terminated UTF-16; the walk stops at the NUL.
         let c = unsafe { *ptr.add(i) };
         if c == 0 {
             return out;
@@ -49,6 +51,9 @@ pub(super) extern "efiapi" fn get_variable(
     size: *mut u64,
     data: *mut u8,
 ) -> u64 {
+    // SAFETY: the code under test calls this as firmware is called: a
+    // NUL-terminated name, live `attributes` and `size`, and `data`
+    // either null or at least one byte long.
     unsafe {
         *attributes = firmware_word(&name_of(name));
         if data.is_null() {

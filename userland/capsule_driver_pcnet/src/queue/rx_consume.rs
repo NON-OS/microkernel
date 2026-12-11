@@ -31,15 +31,21 @@ impl RxRing {
     /// The slot and the frame length in it, or `None` while the part still
     /// owns the next descriptor.
     pub fn consume(&mut self) -> Option<(u16, u16)> {
+        // SAFETY: `head` only moves modulo RX_DESC_COUNT (rx.rs), so the
+        // descriptor is inside the ring grant.
         let d = unsafe { self.descriptor(self.head) };
         // Written by DMA: every read goes to memory, or a hoisted read never
         // sees the part let go.
+        // SAFETY: `d` is inside the ring grant; volatile, since the part clears
+        // OWN by DMA.
         let status = unsafe { read_volatile(addr_of!((*d).status)) };
         if status & OWN != 0 {
             return None;
         }
         // The length and the frame are the only once OWN of the driver is clear.
         fence(Ordering::Acquire);
+        // SAFETY: `d` is inside the ring grant and OWN was seen clear before the
+        // Acquire fence, so the part has finished writing the slot.
         let mcnt = unsafe { read_volatile(addr_of!((*d).misc)) } & MCNT_MASK;
         let idx = self.head;
         self.head = (self.head + 1) % RX_DESC_COUNT as u16;

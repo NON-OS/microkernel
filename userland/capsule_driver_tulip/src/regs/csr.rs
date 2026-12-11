@@ -34,10 +34,14 @@ impl Regs {
     }
 
     pub fn csr(&self, n: u16) -> u32 {
+        // SAFETY: every caller passes one of CSR0 to CSR15, so `n * 8` is a
+        // longword inside the 128-byte window.
         unsafe { self.io.r32(n as usize * 8) }
     }
 
     pub fn set_csr(&self, n: u16, value: u32) {
+        // SAFETY: every caller passes one of CSR0 to CSR15, so `n * 8` is a
+        // longword inside the 128-byte window.
         unsafe { self.io.w32(n as usize * 8, value) }
     }
 

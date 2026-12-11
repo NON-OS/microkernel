@@ -37,7 +37,7 @@ use crate::regs::Regs;
 pub(crate) fn link_up(regs: Regs, base: u32, ready_ms: u64) -> AhciResult<()> {
     // SAFETY: the register block of the port lies inside the mapped ABAR.
     let r = |off: u32| unsafe { regs.r32(base + off) };
-    // SAFETY: as above.
+    // SAFETY: PxSCTL of the register block of the port, inside the mapped ABAR.
     unsafe {
         let sctl = regs.r32(base + PORT_SCTL);
         regs.w32(base + PORT_SCTL, (sctl & !SCTL_DET_MASK) | SCTL_DET_COMRESET);
@@ -63,7 +63,8 @@ pub(crate) fn link_up(regs: Regs, base: u32, ready_ms: u64) -> AhciResult<()> {
         }
         pace.rest();
     }
-    // SAFETY: as above.
+    // SAFETY: PxSERR of the register block of the port, inside the mapped ABAR;
+    // it is write-one-to-clear, so writing back what was read clears it.
     unsafe {
         regs.w32(base + PORT_SERR, regs.r32(base + PORT_SERR));
     }

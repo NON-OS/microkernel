@@ -36,7 +36,7 @@ impl CommandRing {
         // SAFETY: `offset` is a whole TRB short of the Link, inside the
         // the grant of the ring.
         let cycle = unsafe { read_volatile_at(va) }.get_cycle();
-        // SAFETY: as above.
+        // SAFETY: the same TRB slot of the grant of the ring, rewritten whole.
         unsafe { write_volatile_at(va, noop_command(cycle)) };
     }
 }

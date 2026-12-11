@@ -36,7 +36,7 @@ pub(super) fn claim(usblegsup: u64) {
     let mut owned = false;
     let deadline = Deadline::after_ms(HANDOFF_TIMEOUT_MS);
     loop {
-        // SAFETY: as above.
+        // SAFETY: USBLEGSUP, the capability `ext_caps` found inside the window.
         let v = unsafe { mmio_read32(usblegsup) };
         if v & USBLEGSUP_BIOS_OWNED == 0 && v & USBLEGSUP_OS_OWNED != 0 {
             owned = true;
@@ -50,7 +50,7 @@ pub(super) fn claim(usblegsup: u64) {
     // Buggy firmware that never releases: force the BIOS-owned bit down so the
     // controller is not left shared.
     if !owned {
-        // SAFETY: as above.
+        // SAFETY: USBLEGSUP, the capability `ext_caps` found inside the window.
         unsafe { mmio_write32(usblegsup, mmio_read32(usblegsup) & !USBLEGSUP_BIOS_OWNED) };
     }
     // Disable every SMI source and acknowledge pending SMI status so SMM stops
@@ -58,6 +58,6 @@ pub(super) fn claim(usblegsup: u64) {
     let ctlsts = usblegsup + 4;
     // SAFETY: USBLEGCTLSTS, the second dword of the capability, checked as above.
     let v = unsafe { mmio_read32(ctlsts) };
-    // SAFETY: as above.
+    // SAFETY: USBLEGCTLSTS, the second dword of the capability, inside the window.
     unsafe { mmio_write32(ctlsts, (v & CTLSTS_DISABLE_SMI) | CTLSTS_SMI_EVENTS) };
 }

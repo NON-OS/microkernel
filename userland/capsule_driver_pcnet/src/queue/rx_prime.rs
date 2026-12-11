@@ -29,7 +29,11 @@ use super::rx::RxRing;
 impl RxRing {
     /// Give slot `idx` back to the part, empty.
     pub fn recycle(&mut self, idx: u16) {
+        // SAFETY: `idx` is below RX_DESC_COUNT: `prime` counts up to it, and the
+        // server recycles only slots `consume` handed out.
         let d = unsafe { self.descriptor(idx) };
+        // SAFETY: `d` is inside the ring grant and its OWN bit is clear, so the
+        // part does not read the slot while these fields are stored.
         unsafe {
             write_volatile(addr_of_mut!((*d).addr), self.buffer_device_addr(idx));
             write_volatile(addr_of_mut!((*d).bcnt), bcnt(BUFFER_LEN));
@@ -37,6 +41,8 @@ impl RxRing {
             write_volatile(addr_of_mut!((*d).reserved), 0);
         }
         fence(Ordering::Release);
+        // SAFETY: `d` is inside the ring grant; OWN, stored last after the Release
+        // fence, hands the filled slot to the part.
         unsafe { write_volatile(addr_of_mut!((*d).status), OWN) };
     }
 

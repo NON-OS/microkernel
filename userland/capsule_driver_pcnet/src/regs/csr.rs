@@ -34,6 +34,9 @@ impl Regs {
     }
 
     pub fn csr(&self, n: u16) -> u16 {
+        // SAFETY: RAP and the data port are word registers inside the WIO window;
+        // the capsule is one thread, so the select and its data cycle stay
+        // paired.
         unsafe {
             self.io.w16(RAP, n);
             self.io.r16(RDP)
@@ -41,6 +44,9 @@ impl Regs {
     }
 
     pub fn set_csr(&self, n: u16, value: u16) {
+        // SAFETY: RAP and the data port are word registers inside the WIO window;
+        // the capsule is one thread, so the select and its data cycle stay
+        // paired.
         unsafe {
             self.io.w16(RAP, n);
             self.io.w16(RDP, value);
@@ -48,6 +54,9 @@ impl Regs {
     }
 
     pub fn bcr(&self, n: u16) -> u16 {
+        // SAFETY: RAP and the data port are word registers inside the WIO window;
+        // the capsule is one thread, so the select and its data cycle stay
+        // paired.
         unsafe {
             self.io.w16(RAP, n);
             self.io.r16(BDP)
@@ -55,6 +64,9 @@ impl Regs {
     }
 
     pub fn set_bcr(&self, n: u16, value: u16) {
+        // SAFETY: RAP and the data port are word registers inside the WIO window;
+        // the capsule is one thread, so the select and its data cycle stay
+        // paired.
         unsafe {
             self.io.w16(RAP, n);
             self.io.w16(BDP, value);
@@ -64,6 +76,8 @@ impl Regs {
     /// A read of RESET is the software reset: the part stops, forgets its
     /// rings, and drops back to word I/O.
     pub fn reset(&self) {
+        // SAFETY: RESET is a word register inside the WIO window, and the
+        // read is the reset itself: it changes no memory of this process.
         unsafe {
             let _ = self.io.r16(RESET);
         }

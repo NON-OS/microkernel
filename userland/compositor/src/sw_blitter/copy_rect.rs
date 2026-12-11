@@ -71,6 +71,8 @@ pub fn composite_with(
         // the timing of a single access, and the copy inside has to be able to
         // become a memcpy to be worth anything.
         let src_row: &[u32] = unsafe { core::slice::from_raw_parts(src_ptr, copy_w) };
+        // SAFETY: `row_start` bounds checked the destination row for `copy_w`
+        // pixels, and it is a different buffer from `src_row`, as above.
         let dst_row: &mut [u32] = unsafe { core::slice::from_raw_parts_mut(dst_ptr, copy_w) };
         row(src_row, dst_row);
     }

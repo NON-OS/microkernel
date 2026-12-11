@@ -30,6 +30,6 @@ pub(super) fn dw(r: &crate::dma::DmaRegion, byte: usize) -> u32 {
 }
 
 pub(super) fn set_dw(r: &crate::dma::DmaRegion, byte: usize, v: u32) {
-    // SAFETY: as for `dw`.
+    // SAFETY: the region is a live grant and `byte` is inside it, as for `dw`.
     unsafe { (r.as_mut_ptr::<u8>().add(byte) as *mut u32).write(v) }
 }

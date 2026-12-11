@@ -34,6 +34,8 @@ impl Canvas {
         Canvas { buf: vec![0u32; GUARD + (W * H) as usize + GUARD] }
     }
     pub(crate) fn surface(&mut self) -> Surface {
+        // SAFETY: `buf` holds GUARD words on each side of the pixels, so
+        // the offset is inside it.
         let base = unsafe { self.buf.as_mut_ptr().add(GUARD) } as u64;
         Surface { base_va: base, stride: W * 4, width: W, height: H, byte_len: (W * H * 4) as u64 }
     }

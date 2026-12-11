@@ -55,7 +55,8 @@ impl CommandRing {
         // the low dword is written: a following write of
         // the high dword, landing after the ring stopped, is taken as a new
         // ring pointer and corrupts it (as observed, unverified).
-        // SAFETY: as in `running`.
+        // SAFETY: The low dword of CRCR, at `op_base`, which a programmed ring
+        // holds as the mapped operational registers of the controller.
         unsafe { mmio_write32(crcr, CRCR_CA) };
         let deadline = Deadline::after_ms(ABORT_TIMEOUT_MS);
         loop {

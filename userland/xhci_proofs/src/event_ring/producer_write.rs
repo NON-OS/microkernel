@@ -42,7 +42,7 @@ impl Producer {
     /// `post` overwrites it.
     pub fn scribble(&mut self, mut event: Trb) {
         event.set_cycle(!self.cycle);
-        // SAFETY: as in `post`.
+        // SAFETY: `enqueue` is below `trbs`, a slot of the live segment of the driver.
         unsafe { write_volatile_at(self.slot_host(self.enqueue), event) };
     }
 
@@ -53,7 +53,8 @@ impl Producer {
         for at in self.trbs..page_end as usize {
             let mut t = Trb { d0: POISON as u32, d1: (POISON >> 32) as u32, d2: 0, d3: 63 << 10 };
             t.set_cycle(at % 2 == 0);
-            // SAFETY: as in `post`.
+            // SAFETY: the grant of the segment is whole 4 KiB pages from its
+            // page-aligned base, so slots up to the page end are inside it.
             unsafe { write_volatile_at(self.slot_host(at), t) };
         }
     }

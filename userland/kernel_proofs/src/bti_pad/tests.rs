@@ -21,7 +21,7 @@ const NOP: u32 = 0xD503201F;
 const BARE_BTI: u32 = 0xD503241F;
 
 fn check(word: u32) -> bool {
-    // SAFETY: a live local.
+    // SAFETY: `word` is a live local u32, which is all the check reads.
     unsafe { check_bti_landing_pad(&word) }
 }
 

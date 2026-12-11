@@ -24,6 +24,8 @@ use crate::sw_blitter::{downscale, Surface};
 const G: usize = 8;
 
 fn surface(px: &mut [u32], w: u32, h: u32) -> Surface {
+    // SAFETY: every caller passes a `buf`, which holds G words on each side
+    // of the pixels, so the offset is inside it.
     let base = unsafe { px.as_mut_ptr().add(G) } as u64;
     Surface { base_va: base, stride: w * 4, width: w, height: h, byte_len: (w * h * 4) as u64 }
 }

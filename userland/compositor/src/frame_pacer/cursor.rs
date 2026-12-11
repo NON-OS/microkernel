@@ -41,6 +41,9 @@ pub fn blit_shape(
             return;
         }
         let va = base_va as usize + py as usize * stride as usize + px as usize * 4;
+        // SAFETY: the one caller passes the base of the destination surface, stride
+        // and size; `px < sw` and `py < sh` were checked, so the pixel lies
+        // inside its mapping, 4-byte aligned.
         unsafe { core::ptr::write_volatile(va as *mut u32, argb) };
     };
     for (row, line) in shape.rows.iter().enumerate() {

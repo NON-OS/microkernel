@@ -26,6 +26,8 @@ pub(super) fn heap(n: usize, size: usize) -> (Vec<u128>, impl Fn(usize) -> bool)
 }
 
 pub(super) fn block(mem: &mut [u128], size: usize, i: usize) -> *mut u8 {
+    // SAFETY: every caller passes `i` below the block count `heap` made room
+    // for, so the offset stays inside `mem`.
     unsafe { (mem.as_mut_ptr() as *mut u8).add(i * size) }
 }
 
@@ -55,12 +57,20 @@ fn freed_blocks_come_back_last_first_with_their_magic_cleared() {
     let front = Front::new();
     let blocks: Vec<_> = (0..3).map(|i| block(&mut mem, 64, i)).collect();
     for &b in &blocks {
+        // SAFETY: `b` is a 16-aligned 64-byte block inside `mem`, which is alive.
         unsafe { (b as *mut u64).write(0x4E4F_4E4F_4E4F_4E4F) };
+        // SAFETY: `b` is a 64-byte block of `mem` the test gives up, which is
+        // what `push` asks of a freed block of class 0.
         assert!(unsafe { front.push(0, b) });
+        // SAFETY: `b` is still inside the live `mem`, 16-aligned.
         assert_eq!(unsafe { (b as *const u64).read() }, 0, "a freed block kept its magic");
     }
     for &b in blocks.iter().rev() {
+        // SAFETY: every block pushed to class 0 was 64 bytes of `mem`, which
+        // `ours` names as the heap.
         assert_eq!(taken(unsafe { front.pop(0, &ours) }), Some(b));
     }
+    // SAFETY: every block pushed to class 0 was 64 bytes of `mem`, which
+    // `ours` names as the heap.
     assert_eq!(taken(unsafe { front.pop(0, &ours) }), None);
 }

@@ -44,7 +44,7 @@ pub(super) fn run(port: &mut Port, regs: Regs) -> AhciResult<()> {
     // command-issue bit set. Order those stores ahead of the CI write so it
     // never fetches a stale command header, FIS, or PRDT.
     core::sync::atomic::fence(core::sync::atomic::Ordering::SeqCst);
-    // SAFETY: as above.
+    // SAFETY: PxCI of the register block of the port, inside the mapped ABAR.
     unsafe { regs.w32(base + PORT_CI, SLOT0) };
     let Err(e) = wait_done(read, || deadline.expired()) else {
         return Ok(());

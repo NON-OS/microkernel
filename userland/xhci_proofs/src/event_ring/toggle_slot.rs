@@ -32,7 +32,7 @@ pub fn dw(region: &DmaRegion, context: usize, dword: usize) -> u32 {
 
 pub fn set_dw(region: &DmaRegion, context: usize, dword: usize, value: u32) {
     let at = context * CONTEXT_SIZE as usize + dword * 4;
-    // SAFETY: as for `dw`.
+    // SAFETY: every context region holds 33 contexts of CONTEXT_SIZE bytes.
     unsafe { (region.as_mut_ptr::<u8>().add(at) as *mut u32).write_volatile(value) }
 }
 

@@ -29,21 +29,31 @@ use super::rx::RxRing;
 // grant taken in `setup::dma`, RX_DESC_COUNT descriptors long.
 impl RxRing {
     pub fn consume(&mut self) -> Option<(u16, u16)> {
+        // SAFETY: the index only moves modulo RX_DESC_COUNT, so the descriptor it names is
+        // inside the ring grant this ring was built on.
         let desc = unsafe { self.descriptor(self.head) };
         /*
          * The part writes these fields by DMA, so every read goes to memory. A
          * status read hoisted out of the poll loop would never see the
          * descriptor complete.
          */
+        // SAFETY: `desc` is inside the ring grant; the read is volatile because the
+        // part writes the slot by DMA and the value must come from memory.
         let status = unsafe { read_volatile(addr_of!((*desc).status)) };
         if status & RX_STATUS_DD == 0 {
             return None;
         }
         // Length, errors and the frame are only the part once DD is seen.
         nonos_libc::dma_rmb();
+        // SAFETY: `desc` is inside the ring grant; the read is volatile because the
+        // part writes the slot by DMA and the value must come from memory.
         let errors = unsafe { read_volatile(addr_of!((*desc).errors)) };
+        // SAFETY: `desc` is inside the ring grant; the read is volatile because the
+        // part writes the slot by DMA and the value must come from memory.
         let len = unsafe { read_volatile(addr_of!((*desc).length)) };
         let idx = self.head;
+        // SAFETY: `desc` is inside the ring grant, and the part does not read the slot
+        // again until the tail register is moved onto it.
         unsafe {
             write_volatile(addr_of_mut!((*desc).status), 0);
             write_volatile(addr_of_mut!((*desc).errors), 0);

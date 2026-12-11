@@ -26,6 +26,8 @@ use super::tx::TxRing;
 // SAFETY anchor: see tx.rs; `idx` is `clean`, below TX_DESC_COUNT.
 impl TxRing {
     pub fn done(&self, idx: u16) -> bool {
+        // SAFETY: the one caller passes `clean`, kept below TX_DESC_COUNT, so the slot
+        // is inside the ring grant; volatile, since the part writes it by DMA.
         let dd = unsafe { read_volatile(addr_of!((*self.descriptor(idx)).status)) } & TX_STATUS_DD;
         nonos_libc::dma_rmb();
         dd != 0

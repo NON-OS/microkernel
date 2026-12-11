@@ -28,6 +28,9 @@ use super::tx::TxRing;
 // SAFETY anchor: `clean` stays below TX_DESC_COUNT, see tx.rs.
 impl TxRing {
     pub fn done(&self, idx: u16) -> bool {
+        // SAFETY: the one caller passes `clean`, kept below
+        // TX_DESC_COUNT, so the descriptor is inside the ring grant; volatile,
+        // since the part clears OWN by DMA.
         let status = unsafe { read_volatile(addr_of!((*self.descriptor(idx)).status)) };
         fence(Ordering::Acquire);
         status & OWN == 0

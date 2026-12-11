@@ -42,13 +42,15 @@ pub fn write_stream_input(
 ) {
     input.zero();
     let w = |context: usize, dword: usize, v: u32| {
-        // SAFETY: as `at` says.
+        // SAFETY: `at` points inside `input` (33 contexts, `context` at most
+        // 32), and the pointer is written once, at once.
         unsafe { at(input, context_size, context, dword).write_volatile(v) }
     };
     w(0, 0, 1 << dci);
     w(0, 1, 1 | 1 << dci);
     copy_slot_context(input, output, context_size, dci);
-    // SAFETY: as `at` says.
+    // SAFETY: `at` points inside `output` (33 contexts, `dci` at most
+    // 31), and the pointer is read once, at once.
     let kept = unsafe { at(output, context_size, dci as usize, 1).read_volatile() };
     let ep = dci as usize + 1;
     w(ep, 0, (pipe.max_pstreams() as u32) << 10 | LSA);

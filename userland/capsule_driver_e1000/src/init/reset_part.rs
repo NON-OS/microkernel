@@ -57,15 +57,15 @@ pub fn run(regs: &Regs) -> Result<(), &'static str> {
         let _ = regs.r32(REG_STATUS);
     }
     hold_ms(DMA_DRAIN_MS);
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and CTRL is a register inside it.
     unsafe { regs.w32(REG_CTRL, regs.r32(REG_CTRL) | CTRL_RST) };
     hold_ms(RST_SETTLE_MS);
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and CTRL is a register inside it.
     if !until(RST_CLEAR_MS, || unsafe { regs.r32(REG_CTRL) } & CTRL_RST == 0) {
         return Err("CTRL.RST did not self-clear");
     }
     hold_ms(EEPROM_RELOAD_MS);
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and RCTL and TCTL are registers inside it.
     let running = unsafe { (regs.r32(REG_RCTL) & RCTL_EN) | (regs.r32(REG_TCTL) & TCTL_EN) };
     if running != 0 {
         return Err("RCTL/TCTL still on after reset");

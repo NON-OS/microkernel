@@ -36,9 +36,9 @@ pub fn run(d: &mut Driver, mac: &[u8; MAC_LEN]) -> Result<(), &'static str> {
     d.regs.set_csr(CSR3, d.rx.ring_device_addr as u32);
     d.regs.set_csr(CSR4, d.tx.ring_device_addr as u32);
     let frame = setup_frame::encode(mac);
+    let va = d.tx.buffer_va(d.tx.tail) as *mut u8;
     // SAFETY: slot `tail` (0, the ring is clear) of the transmit pool is
     // BUFFER_LEN bytes, longer than the frame, and the part does not own it.
-    let va = d.tx.buffer_va(d.tx.tail) as *mut u8;
     let slot = unsafe { core::slice::from_raw_parts_mut(va, SETUP_FRAME_LEN) };
     slot.copy_from_slice(&frame);
     let idx = d.tx.post_setup(SETUP_FRAME_LEN as u16);
