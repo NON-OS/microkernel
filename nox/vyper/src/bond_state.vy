@@ -352,6 +352,11 @@ DRAW_CAP_MULT: constant(uint256) = 6
 # Twice the draw weight each machine has in the tree now (live, not epoch
 # start), plus 1 while it is counted in the genesis class.
 drawn: HashMap[bytes32, uint256]
+# The tag of the epoch (bond_draw._tag) in which the machine was last
+# recorded as a loss of draw weight. One machine is recorded once an
+# epoch however often its weight falls and returns, so no machine takes
+# more than itself out of the count the jury reads (review B-1).
+downAt: HashMap[bytes32, uint256]
 
 
 @internal
@@ -395,7 +400,14 @@ def _sync(mid: bytes32):
         bond_draw._sub(slot, had - want)
     moved: bool = want_g != had_g
     if had != 0 and (want == 0 or moved):
-        bond_draw._leave(had_g, want == 0 or want_g)
+        lost: bool = want == 0 or want_g
+        if lost:
+            tag: uint256 = bond_draw._tag()
+            if self.downAt[mid] == tag:
+                lost = False
+            else:
+                self.downAt[mid] = tag
+        bond_draw._leave(had_g, lost)
     if want != 0 and (had == 0 or moved):
         bond_draw._join(want_g)
     self.drawn[mid] = want << 1 | convert(want_g, uint256)

@@ -60,11 +60,17 @@ library DrawTree {
     }
 
     /// @dev One slot moves from zero weight to some weight, or back; a
-    /// slot that loses its weight is recorded for the epoch.
-    function countStep(Tree storage t, bool up) internal {
+    /// slot that loses its weight is recorded for the epoch when `record`
+    /// (its first loss of the epoch; the caller keeps that per slot).
+    function countStep(Tree storage t, bool up, bool record) internal {
         uint256 live = t.count & VALUE_MAX;
         t.count = _write(t.count, up ? live + 1 : live - 1);
-        if (!up) t.downs = (epochDowns(t) + 1) | (_tag() << 224);
+        if (!up && record) t.downs = (epochDowns(t) + 1) | (_tag() << 224);
+    }
+
+    /// @return The tag of the current epoch, as the words of the tree hold it.
+    function epochTag() internal view returns (uint256) {
+        return _tag();
     }
 
     /// @return The slots that lost their weight in the current epoch.

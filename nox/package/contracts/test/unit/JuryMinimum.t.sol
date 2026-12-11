@@ -44,6 +44,25 @@ contract JuryMinimumTest is WorkFixture {
         );
     }
 
+    function test_aMachineThatCyclesItsWeightCountsOutOnce() public {
+        bytes32 id = city[0].machineId;
+        uint256 stake = bond.freeBond(id) - bond.seatLock() + 1;
+        for (uint256 i = 0; i < 30; ++i) {
+            vm.prank(address(work));
+            bond.lock(id, stake);
+            assertEq(bond.drawn(id), 0);
+            vm.prank(address(work));
+            bond.unlock(id, stake);
+            assertEq(bond.drawn(id), MIN_BOND);
+            assertEq(bond.drawCount(), 24, "one machine is one loss an epoch");
+        }
+        nextEpoch();
+        assertEq(bond.drawCount(), 25);
+        vm.prank(address(work));
+        bond.lock(id, stake);
+        assertEq(bond.drawCount(), 24);
+    }
+
     function test_aRevokedReleaseLeavesTheCountMachineByMachineAsPruned() public {
         bytes32 release = bond.machineOf(city[0].machineId).release;
         vm.prank(guardian);

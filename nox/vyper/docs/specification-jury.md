@@ -40,7 +40,10 @@ refund its opener already pays.
 
 `drawCount()`, worked out by the jury from the words the bond stores
 (`drawCounts`), is the machines with draw weight when the epoch began, less
-every one that lost its weight since. Until `genesisEnd`, the bond genesis
+every one that lost its weight since. The bond records a machine once an
+epoch, at its first loss (`downAt`): weight lost, taken back and lost again
+is one machine out of the count, never one a time (`one_loss`,
+`loss_bound`), so k machines lower the count by at most k. Until `genesisEnd`, the bond genesis
 plus its `GENESIS_PERIOD`, which the jury reads from the bond at
 construction, every machine counts; after it, only the machines that were
 not on a genesis release when the epoch began, so the end of that period

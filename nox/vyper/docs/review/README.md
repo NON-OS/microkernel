@@ -12,9 +12,9 @@ keeps its number and names the commit and the test that close it.
 |---|---|---:|---:|---:|---|
 | NoxV4Openings, NoxV4Verifier | [NoxV4Verifier.md](NoxV4Verifier.md) | 0 | 0 | 0 | |
 | NoxQuoteCheck | [NoxQuoteCheck.md](NoxQuoteCheck.md) | 0 | 0 | 1 | |
-| NoxMachineBond | [NoxMachineBond.md](NoxMachineBond.md) | 0 | 0 | 0 | B1, B2, B10 |
+| NoxMachineBond | [NoxMachineBond.md](NoxMachineBond.md) | 0 | 0 | 0 | B1, B2, B10, B11 |
 | NoxWorkSettlement | [NoxWorkSettlement.md](NoxWorkSettlement.md) | 0 | 0 | 2 | W4 |
-| NoxJury | [NoxJury.md](NoxJury.md) | 0 | 0 | 0 | J1, J2 |
+| NoxJury | [NoxJury.md](NoxJury.md) | 0 | 0 | 0 | J1, J2, J9 |
 | NoxReleaseRegistry | [NoxReleaseRegistry.md](NoxReleaseRegistry.md) | 0 | 0 | 0 | R1 |
 | NoxProofBounty | [NoxProofBounty.md](NoxProofBounty.md) | 0 | 0 | 1 | |
 | NoxDepositForwarder, NoxChunkEscrow | [NoxChunkEscrow.md](NoxChunkEscrow.md) | 0 | 0 | 4 | |
@@ -31,6 +31,7 @@ keeps its number and names the commit and the test that close it.
 | NoxReleaseRegistry R1 | repeated challenges kept a release suspended while juries failed | `4670b847d`, `dbc41baeb`, `8d3298662` | `test_repeated_challenges_keep_the_machines_active_and_each_costs_its_fee` |
 | NoxJury J2, NoxWorkSettlement W4 | a draw that could not seat five failed, and a failed order jury refunded the buyer | `52bbf91ef` (jury minimum of 25, drawable floor of 11, no owner) | `test_settlement_starts_no_jury_work_while_short` |
 | NoxMachineBond B10, NoxTpmChallenge T8 | a fake under the `ekHash` of a real TPM, once slashed, spent the id for good | the bond moves the key to a fresh id on a not-genuine verdict | `test_a_fake_found_not_genuine_frees_the_key_for_its_tpm` |
+| NoxJury J9, NoxMachineBond B11 | one machine that lost and retook its draw weight counted as many machines gone, and could close the jury minimum and fail every draw of an epoch | the bond records a machine once an epoch (`downAt`) | `test_cycles_of_one_machine_lower_the_count_by_one` |
 
 `9941cd2d0` is the earliest commit in this checkout; B1 and the vyper
 part of J1 are in the tree there.

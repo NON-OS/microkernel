@@ -385,3 +385,5 @@ import Formal
 #print axioms Formal.Nox.DrawCap.juryCount_eq
 #print axioms Formal.Nox.DrawCount.count_bound
 #print axioms Formal.Nox.DrawCount.lose_exact
+#print axioms Formal.Nox.DrawCount.one_loss
+#print axioms Formal.Nox.DrawCount.loss_bound
