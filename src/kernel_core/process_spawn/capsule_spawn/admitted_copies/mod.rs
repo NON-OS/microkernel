@@ -21,6 +21,7 @@
 //! copy_rule.rs, held by kernel_proofs); this keeps the one table.
 
 mod copy_rule;
+mod live;
 mod table;
 
 use alloc::string::String;
@@ -28,6 +29,7 @@ use alloc::sync::Arc;
 use spin::Mutex;
 
 pub(crate) use copy_rule::{admit_copy, Parent, Refused};
+pub(crate) use live::{live_copies, COPY_PREFIX};
 use table::{Recorded, Table};
 
 /// What a proved admission granted, kept for its copies.

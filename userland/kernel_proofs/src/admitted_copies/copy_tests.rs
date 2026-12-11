@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::copy_rule::{admit_copy, CopyGrant, Parent, Refused};
+use super::copy_rule::{admit_copy, CopyGrant, Parent, Refused, MAX_LIVE_COPIES};
 
 fn measure(elf: &[u8]) -> [u8; 32] {
     *blake3::hash(elf).as_bytes()
@@ -24,7 +24,7 @@ const STD_TESTS: &[u8] = b"\x7fELF std_tests";
 const SERVICE: &[u8] = b"\x7fELF a system service";
 
 fn parent(registers_service: bool) -> Parent {
-    Parent { measured: measure(STD_TESTS), holds: 0x1000_0000_0159, registers_service }
+    Parent { measured: measure(STD_TESTS), holds: 0x1000_0000_0159, registers_service, copies_alive: 0 }
 }
 
 #[test]
@@ -48,6 +48,21 @@ fn an_unknown_program_or_a_missing_cap_is_refused() {
     let mut changed = STD_TESTS.to_vec();
     changed[5] ^= 1;
     assert_eq!(admit_copy(&parent(false), &measure(&changed), None), Err(Refused::Unknown), "a changed byte");
-    let narrow = Parent { measured: copy, holds: 0x19, registers_service: false };
+    let narrow = Parent { measured: copy, holds: 0x19, registers_service: false, copies_alive: 0 };
     assert_eq!(admit_copy(&narrow, &copy, Some((0x59, 0x59))), Err(Refused::MissingCap));
 }
+
+#[test]
+fn copies_starting_copies_stop_at_the_live_limit() {
+    let copy = measure(STD_TESTS);
+    let admitted = Some((0x1000_0000_0059, 0x59));
+    for alive in 0..MAX_LIVE_COPIES {
+        let p = Parent { copies_alive: alive, ..parent(false) };
+        assert!(admit_copy(&p, &copy, admitted).is_ok(), "copy {} of {MAX_LIVE_COPIES}", alive + 1);
+    }
+    let full = Parent { copies_alive: MAX_LIVE_COPIES, ..parent(false) };
+    assert_eq!(admit_copy(&full, &copy, admitted), Err(Refused::Limit), "the next one");
+    // Another program copy, or an unknown one, is refused for that first.
+    assert_eq!(admit_copy(&full, &measure(SERVICE), admitted), Err(Refused::NotSelf));
+}
+

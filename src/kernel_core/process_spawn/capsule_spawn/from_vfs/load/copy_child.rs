@@ -26,7 +26,8 @@
 //! what its program was installed with inside what the caller holds, as its
 //! own bound, and is recorded under the namespace of the caller, IPC peers and
 //! authority. A caller that registers its service is refused: a copy that
-//! answers the service is not served yet.
+//! answers the service is not served yet. At most MAX_LIVE_COPIES copies of
+//! one program are alive at once (copy_rule.rs); the next is EAGAIN.
 
 use alloc::string::String;
 use core::sync::atomic::{AtomicU64, Ordering};
@@ -57,6 +58,7 @@ pub(crate) fn spawn_copy_child(
         measured: attested.measurement,
         holds,
         registers_service: holds & Capability::RegisterService.bit() != 0,
+        copies_alive: copies::live_copies(&measured),
     };
     let admitted = copies::find(&measured);
     let grant =
@@ -87,6 +89,9 @@ fn refused(caller: u32, r: copies::Refused) -> LoadError {
     crate::sys::serial::println(line.as_bytes());
     match r {
         copies::Refused::MissingCap => LoadError::BeyondParent,
+        // As every spawn bound refuses: EAGAIN, the caller may try again
+        // once a copy has ended.
+        copies::Refused::Limit => LoadError::Limit,
         copies::Refused::Unknown | copies::Refused::NotSelf => LoadError::NotAdmittedCopy,
     }
 }
@@ -94,7 +99,7 @@ fn refused(caller: u32, r: copies::Refused) -> LoadError {
 /// `copy.<measurement prefix>.<n>`: a label only, as a local build is.
 fn label(measured: &[u8; 32]) -> String {
     static NEXT: AtomicU64 = AtomicU64::new(1);
-    let mut name = String::from("copy.");
+    let mut name = String::from(copies::COPY_PREFIX);
     for b in &measured[..8] {
         let _ = core::fmt::Write::write_fmt(&mut name, format_args!("{b:02x}"));
     }

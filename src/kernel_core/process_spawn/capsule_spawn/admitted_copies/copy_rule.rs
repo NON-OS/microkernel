@@ -19,10 +19,16 @@
 //! admitted measurement, so no parent starts the copy of another program, such as
 //! an extra instance of a system service it read from the store. The copy
 //! answers a service endpoint only when the parent itself holds
-//! RegisterService; otherwise it runs with none. Pure, so kernel_proofs
-//! holds it.
+//! RegisterService; otherwise it runs with none. At most MAX_LIVE_COPIES
+//! copies of one program are alive at once, so copies starting copies stop
+//! there, inside the spawn bounds every child is held to (live children per
+//! parent, depth). Pure, so kernel_proofs holds it.
 
 use super::table::copy_caps;
+
+/// Copies of one admitted program alive at once, wherever in the process
+/// tree they sit.
+pub(crate) const MAX_LIVE_COPIES: usize = 32;
 
 /// Why a copy is refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -33,6 +39,8 @@ pub(crate) enum Refused {
     NotSelf,
     /// The parent lacks a cap the program requires.
     MissingCap,
+    /// MAX_LIVE_COPIES copies of the program are alive already.
+    Limit,
 }
 
 /// What a copy is started with.
@@ -48,6 +56,8 @@ pub(crate) struct Parent {
     pub(crate) measured: [u8; 32],
     pub(crate) holds: u64,
     pub(crate) registers_service: bool,
+    /// Copies of the program of the parent alive now, the parent not counted.
+    pub(crate) copies_alive: usize,
 }
 
 /// `copy` is the measurement of the ELF asked for; `admitted` the installed
@@ -62,5 +72,8 @@ pub(crate) fn admit_copy(
         return Err(Refused::NotSelf);
     }
     let caps = copy_caps(installed, required, parent.holds).ok_or(Refused::MissingCap)?;
+    if parent.copies_alive >= MAX_LIVE_COPIES {
+        return Err(Refused::Limit);
+    }
     Ok(CopyGrant { caps, endpoint: parent.registers_service })
 }
