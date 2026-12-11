@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: eKisNonos <ekisanon@proton.me>
+Date: Mon, 7 Dec 2026 12:01:01 +0000
+Subject: [PATCH] cmd/compile: check the pointer of a sync/atomic operation for
+ nil on nonos
+
+An atomic operation the compiler substitutes inline carries no nil check:
+the locked instruction faults on a nil pointer and the fault becomes the
+panic. NONOS delivers no fault to a native program, so the thread that
+ran CompareAndSwapInt32(nil, 0, 0) ended and the rest of the program
+waited for it. On nonos the pointer of each sync/atomic operation is now
+checked first, as any other dereference already is, and nil panics with
+the usual nil pointer error, which sync/atomic's TestNilDeref expects
+of each operation. The methods of atomic.Int32 and the rest already checked
+their receiver when taking the address of its value.
+---
+ src/cmd/compile/internal/ssagen/ssa.go | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/src/cmd/compile/internal/ssagen/ssa.go b/src/cmd/compile/internal/ssagen/ssa.go
+index f89d0953..13cbfeca 100644
+--- a/src/cmd/compile/internal/ssagen/ssa.go
++++ b/src/cmd/compile/internal/ssagen/ssa.go
+@@ -4793,6 +4793,15 @@ func (s *state) intrinsicArgs(n *ir.CallExpr) []*ssa.Value {
+ 	for i, n := range n.Args {
+ 		args[i] = s.expr(n)
+ 	}
++	// An atomic operation on a nil pointer is left to fault, and the fault
++	// to panic. NONOS delivers no fault to a native program, so on nonos
++	// the pointer sync/atomic operates on is checked first, as a nil check
++	// before any other dereference is.
++	if buildcfg.GOOS == "nonos" && len(args) > 0 && args[0].Type.IsPtrShaped() {
++		if sym := n.Fun.Sym(); sym != nil && sym.Pkg != nil && sym.Pkg.Path == "sync/atomic" {
++			args[0] = s.nilCheck(args[0])
++		}
++	}
+ 	return args
+ }
+ 

@@ -25,7 +25,7 @@ In `patches/`, applied in order to the source of the release tarball:
 | 0004, 0005 | `net`: sockets and names over `net.sockets` and `net.dns`; an unconnected UDP socket has no destination |
 | 0006 | `syscall` and `os`: processes and pipes |
 | 0007 | building the tests of the standard library for NONOS |
-| 0008, 0010 | `cmd/compile`: nil checks on closure pointers, and a nil check `sigpanic` returns to its own frame |
+| 0008, 0010, 0013 | `cmd/compile`: nil checks on closure pointers and on the pointer of each `sync/atomic` operation, and a nil check `sigpanic` returns to its own frame |
 | 0009, 0011 | test skips: the fault-catching runtime tests, and links, which NONOS does not have |
 
 ## Build
