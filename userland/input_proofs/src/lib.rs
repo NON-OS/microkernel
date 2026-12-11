@@ -29,11 +29,9 @@ pub mod packet;
 // the map of the USB HID driver onto it.
 #[path = "../../capsule_driver_ps2_input/src/keymap/set1/keycodes.rs"]
 pub mod ps2_keycodes;
-#[path = "../../capsule_driver_usb_hid/src/hid/usage_keycode/mod.rs"]
-pub mod usb_usage_keycode;
+pub use nonos_hid_decode::usage_keycode as usb_usage_keycode;
 // The USB the key repeat of HID driver, which a PS/2 keyboard does itself.
-#[path = "../../capsule_driver_usb_hid/src/hid/keyboard/repeat/mod.rs"]
-pub mod usb_key_repeat;
+pub use nonos_hid_decode::repeat as usb_key_repeat;
 // What the PS/2 driver posts to the input ring for one decoded packet.
 #[path = "../../capsule_driver_ps2_input/src/mouse/post.rs"]
 pub mod ps2_mouse_post;

@@ -24,11 +24,16 @@ dependencies = [
 name = "nonos_capsule_driver_usb_hid"
 version = "0.3.0"
 dependencies = [
+ "nonos_hid_decode",
  "nonos_keymap",
  "nonos_policy_client",
  "nonos_policy_proto",
  "nonos_userland_libc",
 ]
+
+[[package]]
+name = "nonos_hid_decode"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_keymap"

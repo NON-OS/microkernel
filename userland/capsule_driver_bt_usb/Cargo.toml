@@ -19,6 +19,8 @@ name = "driver_bt_usb"
 path = "src/main.rs"
 
 [dependencies]
+# The USB HID driver decoding, in the crate it links.
+nonos_hid_decode = { path = "../hid_decode" }
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_usbnet = { path = "../nonos_usbnet" }
 nonos_bt_wire = { path = "../nonos_bt_wire" }

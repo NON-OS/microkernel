@@ -1,0 +1,15 @@
+# NONOS userland: nonos_hid_decode
+#
+# HID input decoding with no transport: report descriptor layouts, report
+# and boot-protocol decoding, usage to keycode and the key repeat clock. The
+# USB HID capsule links it; any other bus that carries HID reports can.
+# no_std with alloc, no dependencies.
+[package]
+name = "nonos_hid_decode"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"

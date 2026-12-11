@@ -13,6 +13,8 @@ edition = "2021"
 path = "src/lib.rs"
 
 [dependencies]
+# The USB HID driver decoding, in the crate it links.
+nonos_hid_decode = { path = "../hid_decode" }
 nonos_keymap = { path = "../nonos_keymap" }
 # The included driver files name nonos_libc; on the host that is the shim
 # beside this crate.

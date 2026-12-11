@@ -25,16 +25,14 @@ pub mod binding;
 pub mod config;
 #[path = "../../../capsule_driver_usb_hid/src/descriptors/packet_size.rs"]
 pub mod packet_size;
-#[path = "../../../capsule_driver_usb_hid/src/descriptors/pad/mod.rs"]
-pub mod pad;
+pub use nonos_hid_decode::pad;
 // The parser returns Result<_, ()>, its own choice.
 #[allow(clippy::result_unit_err)]
 #[path = "../../../capsule_driver_usb_hid/src/descriptors/parse.rs"]
 pub mod parse;
 #[path = "../../../capsule_driver_usb_hid/src/descriptors/records.rs"]
 pub mod records;
-#[path = "../../../capsule_driver_usb_hid/src/descriptors/report/mod.rs"]
-pub mod report;
+pub use nonos_hid_decode::report;
 #[path = "../../../capsule_driver_usb_hid/src/descriptors/types.rs"]
 pub mod types;
 

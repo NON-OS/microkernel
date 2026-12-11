@@ -18,24 +18,19 @@
 //! `pub(in crate::hid::keyboard)` items are scoped to: the boot report
 //! decode and the per-interface state it feeds.
 
-#[path = "../../../../capsule_driver_usb_hid/src/hid/keyboard/boot_report.rs"]
-pub mod boot_report;
+pub use nonos_hid_decode::boot_report;
 #[path = "../../../../capsule_driver_usb_hid/src/hid/keyboard/feed.rs"]
 pub mod feed;
-#[path = "../../../../capsule_driver_usb_hid/src/hid/keyboard/is_error_code.rs"]
-pub mod is_error_code;
-#[path = "../../../../capsule_driver_usb_hid/src/hid/keyboard/is_real_key.rs"]
-pub mod is_real_key;
-#[path = "../../../../capsule_driver_usb_hid/src/hid/keyboard/key_changes.rs"]
-pub mod key_changes;
+pub use nonos_hid_decode::is_error_code;
+pub use nonos_hid_decode::is_real_key;
+pub use nonos_hid_decode::key_changes;
 #[path = "../../../../capsule_driver_usb_hid/src/hid/keyboard/new.rs"]
 pub mod new;
 #[path = "../../../../capsule_driver_usb_hid/src/hid/keyboard/push_key.rs"]
 pub mod push_key;
 #[path = "../../../../capsule_driver_usb_hid/src/hid/keyboard/release_all.rs"]
 pub mod release_all;
-#[path = "../../../../capsule_driver_usb_hid/src/hid/keyboard/repeat/mod.rs"]
-pub mod repeat;
+pub use nonos_hid_decode::repeat;
 #[path = "../../../../capsule_driver_usb_hid/src/hid/keyboard/tick.rs"]
 pub mod tick;
 #[path = "../../../../capsule_driver_usb_hid/src/hid/keyboard/types.rs"]

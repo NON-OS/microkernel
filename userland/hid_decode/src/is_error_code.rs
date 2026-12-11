@@ -14,26 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The US base character at a printable usage position.
-
-// The US base character at a printable HID usage position, 0 otherwise.
-pub(super) fn us_base(scancode: u8) -> u8 {
-    match scancode {
-        0x04..=0x1d => b'a' + (scancode - 0x04),
-        0x1e..=0x26 => b"123456789"[(scancode - 0x1e) as usize],
-        0x27 => b'0',
-        0x2c => b' ',
-        0x2d => b'-',
-        0x2e => b'=',
-        0x2f => b'[',
-        0x30 => b']',
-        0x31 => b'\\',
-        0x33 => b';',
-        0x34 => b'\'',
-        0x35 => b'`',
-        0x36 => b',',
-        0x37 => b'.',
-        0x38 => b'/',
-        _ => 0,
-    }
+/// ErrorRollOver (0x01), POSTFail (0x02) and ErrorUndefined (0x03). A
+/// keyboard fills its key slots with one of these when it cannot say which
+/// keys are down, most often because more are down than a report holds.
+pub fn is_error_code(key: u8) -> bool {
+    matches!(key, 0x01..=0x03)
 }

@@ -20,6 +20,8 @@ name = "driver_usb_hid"
 path = "src/main.rs"
 
 [dependencies]
+# The HID decoding, shared with any other bus that carries HID reports.
+nonos_hid_decode = { path = "../hid_decode" }
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_keymap = { path = "../nonos_keymap" }
 nonos_policy_client = { path = "../policy_client" }

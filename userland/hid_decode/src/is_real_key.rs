@@ -14,9 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/// ErrorRollOver (0x01), POSTFail (0x02) and ErrorUndefined (0x03). A
-/// keyboard fills its key slots with one of these when it cannot say which
-/// keys are down, most often because more are down than a report holds.
-pub(in crate::hid::keyboard) fn is_error_code(key: u8) -> bool {
-    matches!(key, 0x01..=0x03)
+/// A usage the HID keyboard page gives a key: 0x04 to 0xA4, and the keypad
+/// block 0xB0 to 0xDD. 0x00 is an empty slot and 0x01 to 0x03 are error
+/// codes. 0xE0 to 0xE7 are the modifiers, which a boot report carries as
+/// bits in its first byte, not in a key slot. Every other value is reserved
+/// and makes no key event.
+pub fn is_real_key(key: u8) -> bool {
+    matches!(key, 0x04..=0xA4 | 0xB0..=0xDD)
 }

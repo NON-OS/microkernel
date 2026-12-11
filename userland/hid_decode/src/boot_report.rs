@@ -17,7 +17,7 @@
 //! One boot keyboard report: the modifier bits, a reserved byte, and six
 //! key slots. Pure, so the decode is proven on the host.
 
-use crate::protocol::KEY_REPORT_LEN;
+use crate::lengths::KEY_REPORT_LEN;
 
 /// What one boot keyboard report names.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

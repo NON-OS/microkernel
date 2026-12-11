@@ -17,7 +17,7 @@
 //! One boot mouse report: buttons, then signed X and Y motion, then an
 //! optional signed wheel step. Pure, so the decode is proven on the host.
 
-use crate::protocol::MOUSE_REPORT_MIN;
+use crate::lengths::MOUSE_REPORT_MIN;
 
 use super::mouse_event::MouseEvent;
 

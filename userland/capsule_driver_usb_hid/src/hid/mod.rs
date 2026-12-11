@@ -14,16 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use nonos_hid_decode::{button_changes, mouse_event, mouse_report, usage_keycode};
+
 mod active;
-mod button_changes;
 mod device;
 mod key_event;
 mod key_post;
 mod keyboard;
 mod keymap;
 mod mouse;
-mod mouse_event;
-mod mouse_report;
 mod pad;
 mod post_failures;
 mod post_key;
@@ -31,7 +30,6 @@ mod post_mouse;
 mod post_wire;
 mod report;
 mod tablet;
-mod usage_keycode;
 
 pub use device::Device;
 pub use keyboard::Keyboard;

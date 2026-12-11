@@ -76,7 +76,7 @@ scancodes 0x20, 0x2E and 0x30 to `KEYCODE_MUTE`, `KEYCODE_VOLUME_DOWN` and
 `KEYCODE_VOLUME_UP`, and 0x5E to `KEYCODE_POWER`
 (`userland/capsule_driver_ps2_input/src/keymap/set1_e0.rs:28-46`), and the USB
 HID driver maps the usage 0x66 of the keyboard page to Power
-(`userland/capsule_driver_usb_hid/src/hid/usage_keycode/map.rs:57`,
+(`userland/hid_decode/src/usage_keycode/map.rs:57`,
 `KEYCODE_POWER`). The input router sends all four keys to the desktop shell
 whatever has focus, through `is_shell_key`
 (`userland/capsule_input_router/src/route/shell_keys.rs:17-34`).

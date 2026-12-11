@@ -50,7 +50,7 @@ keyboard.
   touchpads](i2c-hid.md).
 - A USB keyboard Mute and volume keys are read from the keyboard usage page
   only (`KEYCODE_MUTE`,
-  `userland/capsule_driver_usb_hid/src/hid/usage_keycode/map.rs:58-63`). Media
+  `userland/hid_decode/src/usage_keycode/map.rs:58-63`). Media
   keys sent on a consumer control interface are not read, since the USB HID
   driver binds the boot keyboard interface alone.
 

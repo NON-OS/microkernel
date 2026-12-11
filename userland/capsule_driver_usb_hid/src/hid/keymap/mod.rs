@@ -22,7 +22,6 @@
 mod ascii;
 mod caps_lock;
 mod resolve;
-mod us_base;
 
 pub use ascii::ascii;
 pub use caps_lock::is_caps_lock;

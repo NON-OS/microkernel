@@ -48,7 +48,7 @@ The headphone pin is sensed with GET_PIN_SENSE. With headphones in, a speaker pi
 
 ## Volume and the volume keys
 
-1. A laptop whose Fn volume keys reach the PS/2 driver as E0 20, E0 2E and E0 30 gets them posted as Mute, Volume Down and Volume Up (`KEYCODE_MUTE`, `userland/capsule_driver_ps2_input/src/keymap/set1_e0.rs:28-30`). Mute acts once per press. A USB keyboard Mute, Volume Up and Volume Down usages, 0x7F, 0x80 and 0x81, post the same codes (`KEYCODE_VOLUME_UP`, `userland/capsule_driver_usb_hid/src/hid/usage_keycode/map.rs:61-63`).
+1. A laptop whose Fn volume keys reach the PS/2 driver as E0 20, E0 2E and E0 30 gets them posted as Mute, Volume Down and Volume Up (`KEYCODE_MUTE`, `userland/capsule_driver_ps2_input/src/keymap/set1_e0.rs:28-30`). Mute acts once per press. A USB keyboard Mute, Volume Up and Volume Down usages, 0x7F, 0x80 and 0x81, post the same codes (`KEYCODE_VOLUME_UP`, `userland/hid_decode/src/usage_keycode/map.rs:61-63`).
 2. The input router sends these keys to `desktop_shell` whatever window has focus (`is_shell_key`, `userland/capsule_input_router/src/route/shell_keys.rs:32-34`).
 3. The shell steps the level by 5 out of 100. Up and Down stop at the ends and also unmute; Mute flips the mute switch (`after_key`, `userland/capsule_desktop_shell/src/state/volume.rs:55-67`).
 4. The shell sends `OP_SET_VOLUME` with the level and the mute switch (`userland/audio_proto/src/volume.rs:36-38`).

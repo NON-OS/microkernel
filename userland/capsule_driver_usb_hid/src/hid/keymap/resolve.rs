@@ -16,7 +16,7 @@
 
 //! The codepoint a printable key resolves to under the active layout.
 
-use super::us_base::us_base;
+use nonos_hid_decode::us_base::us_base;
 
 const SHIFT_MASK: u8 = 0x22;
 // Right alt alone. On every layout here but US it is AltGr and selects a

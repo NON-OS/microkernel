@@ -14,11 +14,26 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/// A usage the HID keyboard page gives a key: 0x04 to 0xA4, and the keypad
-/// block 0xB0 to 0xDD. 0x00 is an empty slot and 0x01 to 0x03 are error
-/// codes. 0xE0 to 0xE7 are the modifiers, which a boot report carries as
-/// bits in its first byte, not in a key slot. Every other value is reserved
-/// and makes no key event.
-pub(in crate::hid::keyboard) fn is_real_key(key: u8) -> bool {
-    matches!(key, 0x04..=0xA4 | 0xB0..=0xDD)
+//! The US base character at a printable usage position.
+
+// The US base character at a printable HID usage position, 0 otherwise.
+pub fn us_base(scancode: u8) -> u8 {
+    match scancode {
+        0x04..=0x1d => b'a' + (scancode - 0x04),
+        0x1e..=0x26 => b"123456789"[(scancode - 0x1e) as usize],
+        0x27 => b'0',
+        0x2c => b' ',
+        0x2d => b'-',
+        0x2e => b'=',
+        0x2f => b'[',
+        0x30 => b']',
+        0x31 => b'\\',
+        0x33 => b';',
+        0x34 => b'\'',
+        0x35 => b'`',
+        0x36 => b',',
+        0x37 => b'.',
+        0x38 => b'/',
+        _ => 0,
+    }
 }

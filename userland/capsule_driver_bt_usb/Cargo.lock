@@ -207,12 +207,17 @@ dependencies = [
  "nonos_bt_rtl",
  "nonos_bt_smp",
  "nonos_bt_wire",
+ "nonos_hid_decode",
  "nonos_keymap",
  "nonos_policy_client",
  "nonos_policy_proto",
  "nonos_usbnet",
  "nonos_userland_libc",
 ]
+
+[[package]]
+name = "nonos_hid_decode"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_keymap"

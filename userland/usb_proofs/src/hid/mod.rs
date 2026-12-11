@@ -20,8 +20,7 @@
 //! store over IPC, is replaced, by `active` here.
 
 pub mod active;
-#[path = "../../../capsule_driver_usb_hid/src/hid/button_changes.rs"]
-pub mod button_changes;
+pub use nonos_hid_decode::button_changes;
 #[path = "../../../capsule_driver_usb_hid/src/hid/device.rs"]
 pub mod device;
 /// What one key event posts: pure, apart from the posting.
@@ -34,10 +33,8 @@ pub mod keyboard;
 pub mod keymap;
 #[path = "../../../capsule_driver_usb_hid/src/hid/mouse.rs"]
 pub mod mouse;
-#[path = "../../../capsule_driver_usb_hid/src/hid/mouse_event.rs"]
-pub mod mouse_event;
-#[path = "../../../capsule_driver_usb_hid/src/hid/mouse_report.rs"]
-pub mod mouse_report;
+pub use nonos_hid_decode::mouse_event;
+pub use nonos_hid_decode::mouse_report;
 #[path = "../../../capsule_driver_usb_hid/src/hid/pad.rs"]
 pub mod pad;
 #[path = "../../../capsule_driver_usb_hid/src/hid/post_failures.rs"]
@@ -51,8 +48,7 @@ pub mod post_wire;
 pub mod report;
 #[path = "../../../capsule_driver_usb_hid/src/hid/tablet.rs"]
 pub mod tablet;
-#[path = "../../../capsule_driver_usb_hid/src/hid/usage_keycode/mod.rs"]
-pub mod usage_keycode;
+pub use nonos_hid_decode::usage_keycode;
 
 pub use device::Device;
 pub use keyboard::Keyboard;

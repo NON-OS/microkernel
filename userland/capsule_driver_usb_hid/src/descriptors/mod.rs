@@ -17,16 +17,15 @@
 mod binding;
 mod config;
 mod packet_size;
-mod pad;
 mod parse;
 mod records;
-pub mod report;
 mod types;
 mod wire;
 
 pub use binding::HidBinding;
 pub use config::{configuration_value, is_hub, total_length, CONFIG_HEADER_LEN};
-pub use pad::{pad_layout, PadEvent, PadLayout, PadState};
+pub use nonos_hid_decode::pad::{pad_layout, PadEvent, PadLayout, PadState};
+pub use nonos_hid_decode::report;
 pub use parse::hid_bindings;
 pub use types::HidKind;
 pub use wire::write_binding;

@@ -16,17 +16,18 @@
 
 //! A report descriptor walked into the touchpad and the mouse field
 //! maps. The item reader, the globals with Push and Pop, and the offset
-//! each report ID has reached are the parser of usb_hid, shared as its source:
+//! each report ID has reached are the parser of nonos_hid_decode, shared as its
+//! source:
 //! one walker for both HID drivers. The bounds, the locals and what is
 //! collected from the walk are those of this driver.
 
-#[path = "../../../../../capsule_driver_usb_hid/src/descriptors/report/cursors.rs"]
+#[path = "../../../../../hid_decode/src/report/cursors.rs"]
 mod cursors;
-#[path = "../../../../../capsule_driver_usb_hid/src/descriptors/report/global_state.rs"]
+#[path = "../../../../../hid_decode/src/report/global_state.rs"]
 mod global_state;
-#[path = "../../../../../capsule_driver_usb_hid/src/descriptors/report/globals.rs"]
+#[path = "../../../../../hid_decode/src/report/globals.rs"]
 mod globals;
-#[path = "../../../../../capsule_driver_usb_hid/src/descriptors/report/item.rs"]
+#[path = "../../../../../hid_decode/src/report/item.rs"]
 mod item;
 
 mod assign;

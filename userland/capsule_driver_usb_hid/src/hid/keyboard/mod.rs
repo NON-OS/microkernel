@@ -14,15 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-mod boot_report;
+pub use nonos_hid_decode::repeat;
+use nonos_hid_decode::{boot_report, key_changes};
+
 mod feed;
-mod is_error_code;
-mod is_real_key;
-mod key_changes;
 mod new;
 mod push_key;
 mod release_all;
-pub mod repeat;
 mod tick;
 mod types;
 

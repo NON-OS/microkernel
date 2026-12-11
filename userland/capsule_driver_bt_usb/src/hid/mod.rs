@@ -34,9 +34,7 @@ mod keymap;
 mod post_key;
 #[path = "../../../capsule_driver_usb_hid/src/hid/post_wire.rs"]
 mod post_wire;
-#[path = "../../../capsule_driver_usb_hid/src/hid/keyboard/repeat/mod.rs"]
-mod repeat;
-#[path = "../../../capsule_driver_usb_hid/src/hid/usage_keycode/mod.rs"]
-mod usage_keycode;
+use nonos_hid_decode::repeat;
+use nonos_hid_decode::usage_keycode;
 
 pub use keys::Keys;

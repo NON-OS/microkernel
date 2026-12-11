@@ -21,5 +21,4 @@ pub const REPORT_DESCRIPTOR_MAX: usize = 512;
 pub const IPC_PAYLOAD_MAX: usize = 768;
 pub const HID_BINDING_WIRE_LEN: usize = 8;
 pub const MAX_HID_BINDINGS: usize = 8;
-pub const KEY_REPORT_LEN: usize = 8;
-pub const MOUSE_REPORT_MIN: usize = 3;
+pub use nonos_hid_decode::{KEY_REPORT_LEN, MOUSE_REPORT_MIN};
