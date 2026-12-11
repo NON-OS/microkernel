@@ -19,6 +19,7 @@ from arm64_image import image
 from pathlib import Path
 import subprocess
 import tempfile
+from .qemu_args import CONFINED
 from .machine_checks import (
     HIGH_DTB, HIGH_KERNEL, HIGH_MEM_REG, HIGH_RAM_MIB, TERA_DTB, TERA_KERNEL, TERA_MEM_REG, TERA_QEMU_GIB,
     TERA_VIRT_MEM_REG, VIRT_MEM_REG,
@@ -42,14 +43,22 @@ def m1n1_stub(dtb, entry):
     return b"".join(w.to_bytes(4, "little") for w in words)
 
 
+# Both cells boot past the IOMMU posture, so their machine has an SMMUv3 in
+# front of the RNG and no network card, as the confined core machine has;
+# the tree QEMU dumps then names the SMMU, and the rewrite keeps it.
+HIGH_MACHINE = "virt,gic-version=3,virtualization=on,iommu=smmuv3"
+TERA_MACHINE = HIGH_MACHINE + ",highmem=on"
+DEVICES = ["-device", "virtio-rng-pci" + CONFINED, "-nic", "none"]
+
+
 def high_args(qemu, elf):
     """The Image at HIGH_KERNEL with a tree that has no RAM below 4 GiB."""
     img = image(elf)
     tmp = Path(tempfile.mkdtemp())
-    machine = "virt,gic-version=3,virtualization=on"
+    machine = HIGH_MACHINE
     stock = tmp / "virt.dtb"
     subprocess.run([qemu, "-M", f"{machine},dumpdtb={stock}", "-cpu", "max", "-smp", "4",
-                    "-m", str(HIGH_RAM_MIB), "-nographic", "-device", "virtio-rng-pci"],
+                    "-m", str(HIGH_RAM_MIB), "-nographic", *DEVICES],
                    check=True, capture_output=True)
     tree = stock.read_bytes()
     if tree.count(VIRT_MEM_REG) != 1:
@@ -58,7 +67,7 @@ def high_args(qemu, elf):
     (tmp / "kernel.img").write_bytes(img)
     (tmp / "stub.bin").write_bytes(m1n1_stub(HIGH_DTB, HIGH_KERNEL))
     return ["-M", machine, "-cpu", "max", "-smp", "4", "-m", str(HIGH_RAM_MIB), "-nographic",
-            "-serial", "mon:stdio", "-device", "virtio-rng-pci", "-bios", str(tmp / "stub.bin"),
+            "-serial", "mon:stdio", *DEVICES, "-bios", str(tmp / "stub.bin"),
             "-device", f"loader,file={tmp / 'high.dtb'},addr={HIGH_DTB:#x},force-raw=on",
             "-device", f"loader,file={tmp / 'kernel.img'},addr={HIGH_KERNEL:#x},force-raw=on"]
 
@@ -67,7 +76,7 @@ def tera_args(qemu, elf):
     """The Image at TERA_KERNEL with a tree that has RAM only from 1 TiB."""
     img = image(elf)
     tmp = Path(tempfile.mkdtemp())
-    machine = "virt,gic-version=3,virtualization=on,highmem=on"
+    machine = TERA_MACHINE
     size = f"{TERA_QEMU_GIB}G"
     backing = tmp / "ram.img"
     with open(backing, "wb") as f:
@@ -76,7 +85,7 @@ def tera_args(qemu, elf):
            "-machine", "memory-backend=ram"]
     stock = tmp / "virt.dtb"
     subprocess.run([qemu, "-M", f"{machine},dumpdtb={stock}", "-cpu", "max", "-smp", "4", *ram,
-                    "-nographic", "-device", "virtio-rng-pci"], check=True, capture_output=True)
+                    "-nographic", *DEVICES], check=True, capture_output=True)
     tree = stock.read_bytes()
     if tree.count(TERA_VIRT_MEM_REG) != 1:
         raise ValueError("virt's tree does not have exactly one memory reg of the expected shape")
@@ -84,6 +93,6 @@ def tera_args(qemu, elf):
     (tmp / "kernel.img").write_bytes(img)
     (tmp / "stub.bin").write_bytes(m1n1_stub(TERA_DTB, TERA_KERNEL))
     return ["-M", machine, "-cpu", "max", "-smp", "4", *ram, "-nographic",
-            "-serial", "mon:stdio", "-device", "virtio-rng-pci", "-bios", str(tmp / "stub.bin"),
+            "-serial", "mon:stdio", *DEVICES, "-bios", str(tmp / "stub.bin"),
             "-device", f"loader,file={tmp / 'tera.dtb'},addr={TERA_DTB:#x},force-raw=on",
             "-device", f"loader,file={tmp / 'kernel.img'},addr={TERA_KERNEL:#x},force-raw=on"]
