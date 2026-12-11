@@ -8,6 +8,7 @@ version = "0.1.0"
 dependencies = [
  "blake3",
  "nonos_app_image",
+ "nonos_user_agent",
  "nonos_xz",
 ]
 
@@ -82,6 +83,10 @@ dependencies = [
 
 [[package]]
 name = "nonos_hash"
+version = "0.1.0"
+
+[[package]]
+name = "nonos_user_agent"
 version = "0.1.0"
 
 [[package]]

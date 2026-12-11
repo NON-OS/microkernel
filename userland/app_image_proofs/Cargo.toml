@@ -19,3 +19,5 @@ path = "src/lib.rs"
 nonos_app_image = { path = "../nonos_app_image" }
 nonos_xz = { path = "../xz" }
 blake3 = { version = "1", default-features = false, features = ["pure"] }
+# The User-Agent the mounted image fetcher sends (nonos_user_agent).
+nonos_user_agent = { path = "../nonos_user_agent" }
