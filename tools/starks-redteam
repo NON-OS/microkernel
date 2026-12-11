@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+"""The red team of NON-OS/STARKs against the commit flake.lock pins.
+
+A pin change moves the trust path, so before it lands the new commit faces
+its own red team: every single bit of the pinned T1 proof flipped alone, each
+forgery family, the verifier fuzz (mutants of the pinned and the user proof
+judged by the Rust verifier and the chain entry, at a seed named by the
+commit), and forged transfers sent as transactions to the verifier on a local
+anvil chain. Any forgery accepted, or any part that does not run, fails.
+
+    tools/starks-redteam [--fuzz CASES] [--forged N]
+
+The source is fetched from GitHub at the pinned commit and held to the
+narHash in flake.lock (nix hash path over git archive), so the commit tested
+is the commit pinned. Work stays in $XDG_CACHE_HOME/nonos/starks-redteam.
+The chain run needs anvil (NONOS_ANVIL or on PATH); the fuzz and the chain
+run need a Python with the packages of the pin's evm/requirements.txt
+(NONOS_REDTEAM_PYTHON, default python3). Nothing is deployed to a public
+chain and no key is used.
+"""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+REPO = "https://github.com/NON-OS/STARKs"
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def run(cmd, cwd, env=None):
+    print("starks-redteam: " + " ".join(str(c) for c in cmd), flush=True)
+    if subprocess.run(cmd, cwd=cwd, env=env).returncode != 0:
+        sys.exit(f"starks-redteam: FAIL: {' '.join(str(c) for c in cmd)}")
+
+
+def pinned():
+    node = json.loads((ROOT / "flake.lock").read_text())["nodes"]["starks"]["locked"]
+    return node["rev"], node["narHash"]
+
+
+def nar_hash(src, rev):
+    """The narHash nix gives the tree of rev, from git archive alone."""
+    with tempfile.TemporaryDirectory() as tmp:
+        tree = Path(tmp) / "tree"
+        tree.mkdir()
+        tar = subprocess.run(["git", "archive", rev], cwd=src, capture_output=True, check=True)
+        subprocess.run(["tar", "-x", "-C", tree], input=tar.stdout, check=True)
+        out = subprocess.run(["nix", "hash", "path", tree], capture_output=True, text=True,
+                             check=True)
+        return out.stdout.strip()
+
+
+def source(rev, want):
+    cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
+    src = cache / "nonos" / "starks-redteam" / "src"
+    if not (src / ".git").exists():
+        src.parent.mkdir(parents=True, exist_ok=True)
+        run(["git", "clone", "-q", REPO, src], ROOT)
+    run(["git", "fetch", "-q", "origin", rev], src)
+    run(["git", "checkout", "-q", "--detach", rev], src)
+    run(["git", "clean", "-qfdx", "-e", "target"], src)
+    got = nar_hash(src, rev)
+    if got != want:
+        sys.exit(f"starks-redteam: FAIL: {rev} hashes to {got}, flake.lock says {want}")
+    print(f"starks-redteam: {rev} matches flake.lock ({want})")
+    return src
+
+
+def anvil():
+    path = os.environ.get("NONOS_ANVIL") or shutil.which("anvil")
+    if not path:
+        sys.exit("starks-redteam: FAIL: no anvil (set NONOS_ANVIL or put it on PATH)")
+    return path
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--fuzz", type=int, default=2000, help="mutants a proof")
+    ap.add_argument("--forged", type=int, default=1000, help="forged transactions a proof")
+    a = ap.parse_args()
+    rev, want = pinned()
+    chain = anvil()
+    src = source(rev, want)
+    bins = src / "target" / "release"
+    run(["cargo", "build", "--release", "-q", "-p", "t1lab", "--features", "parallel",
+         "--bin", "redteam", "--bin", "t1_verify_dir", "--bin", "emit_margins"], src)
+    run([bins / "redteam", "bitflip", "spec/t1/proof.bin", "spec/t1/words.json"], src)
+    run([bins / "redteam", "families"], src)
+    py = os.environ.get("NONOS_REDTEAM_PYTHON", "python3")
+    margins = src / "target" / f"redteam-margins-{rev}"
+    if not (margins / "user_m9" / "proof.bin").exists():
+        run([bins / "emit_margins", margins], src)
+    run([py, "ci/verifier_fuzz.py", bins / "t1_verify_dir", margins, "--count", str(a.fuzz),
+         "--jobs", str(max(1, (os.cpu_count() or 2) // 2)), "--seed", rev,
+         "--findings", src / "target" / "redteam-findings"], src)
+    for spec in ("spec/t1", "spec/t1-user"):
+        run([py, "evm/redteam_chain.py", "--anvil", chain, "--forged", str(a.forged),
+             "--spec", spec], src)
+    print(f"starks-redteam: ok, no forgery accepted at {rev}")
+
+
+main()
