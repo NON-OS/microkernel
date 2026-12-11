@@ -16,7 +16,7 @@
 
 //! Finding the drivers the server plays through.
 
-use nonos_libc::{mk_idle_ms, mk_service_lookup};
+use nonos_libc::{mk_idle_ms, slice::service::service_lookup_into};
 
 use super::choose::{choose, SINKS};
 
@@ -45,6 +45,6 @@ pub(super) fn fixed(ready: impl Fn(u32) -> bool) -> Option<(u32, usize)> {
 /// The port `name` is served on, if it is registered now.
 pub(super) fn once(name: &[u8]) -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let r = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let r = service_lookup_into(&name, Some(&mut port), Some(&mut pid));
     (r == 0 && port != 0).then_some(port)
 }
