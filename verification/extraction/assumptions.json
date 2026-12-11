@@ -5305,6 +5305,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.kill_good",
+  "file": "NonosExtraction/EmptyRowRefinement.lean",
+  "area": "Empty",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.leave_last_integrity",
   "file": "NonosExtraction/LeaveLastIntegrityRefinement.lean",
   "area": "Leave",

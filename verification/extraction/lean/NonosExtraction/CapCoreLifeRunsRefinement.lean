@@ -13,8 +13,9 @@ any later version. See <https://www.gnu.org/licenses/>.
 CapCoreRunsRefinement.lean) reaches is `Ready` and its abstraction is
 reachable. A successful call is one step (`run_refines`), a refused one
 changes nothing, a mask change is a chain of steps (`set_mask_refines`), a
-join or a leave one step, and `run_ready`, `set_mask_ready`, `join_ready`
-and `leave_ready` carry `Ready` on. `runs_inv`: the invariants of the
+join or a leave one step, a close a chain of steps (`close_refines`), and
+`run_ready`, `set_mask_ready`, `join_ready`, `leave_ready` and
+`close_ready` carry `Ready` on. `runs_inv`: the invariants of the
 specification hold of each state.
 -/
 
@@ -80,6 +81,16 @@ theorem runs_reachable : Ready P kd b' (tabs h') h'.ipc ∧
         e with heq | hst
       · exact absurd heq hne
       · exact Formal.Cap.Reachable.step hr1 hst
+  | @close b1 h1 h2 pid key _ hp hacts hclk hown hin e hne ih =>
+    obtain ⟨R1, hr1⟩ := ih
+    have J := Formal.Cap.ipcinv_reachable hr1
+    refine ⟨ready_base (close_ready P kd b1 h1 h2 pid key R1 hp h64 hclk J hacts e)
+      rfl rfl rfl rfl, ?_⟩
+    rcases close_refines P kd b1 h1 h2 pid key R1.shape R1.len hp R1.room
+      (fun q hq => ⟨R1.past q hq, (R1.rest q hq).2.2⟩) R1.blk R1.good h64 hclk J hacts hown hin
+      e with heq | ⟨s, hst, hstep⟩
+    · exact absurd heq hne
+    · exact Formal.Cap.Reachable.step (steps_reachable hr1 hst) hstep
 
 include h64 hslots hkd R hr r in
 /-- **The invariants of the specification hold along every such run.** -/
