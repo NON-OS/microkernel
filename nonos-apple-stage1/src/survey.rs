@@ -21,6 +21,7 @@
 //! shown, never its bytes.
 
 use crate::adt::Adt;
+use crate::adt_dart::{DartError, Darts};
 use crate::boot_args::BootArgs;
 use crate::fbcon::Console;
 
@@ -42,5 +43,33 @@ pub fn say(c: &mut Console<'_>, args: &BootArgs, adt: &Adt<'_>) {
             c.write(b" bytes\n");
         }
         None => c.write(b"no random-seed in /chosen\n"),
+    }
+}
+
+/// The DARTs the kernel tree will name, or why none: with no DART the kernel
+/// confines no device DMA and stops, so the line that says which belongs here.
+pub fn darts(c: &mut Console<'_>, darts: &Result<Darts, DartError>) {
+    match darts {
+        Ok(d) => {
+            c.write(b"DARTs ");
+            c.dec(d.count as u64);
+            c.write(b" for the kernel, ");
+            c.dec(d.mapper_count as u64);
+            c.write(b" mappers, ");
+            c.dec(d.left_out as u64);
+            c.write(b" nodes left out\n");
+        }
+        Err(e) => {
+            c.write(b"DARTs refused: ");
+            c.write(match e {
+                DartError::Adt(_) => b"a node or reg the ADT reader refuses",
+                DartError::TooMany => b"more DARTs or mappers than the stage holds",
+                DartError::VmBase => b"a vm-base neither 4 nor 8 bytes",
+                DartError::Window => b"a window too small or past the address space",
+                DartError::Mapper => b"a mapper without a phandle, twice, or past the streams",
+                DartError::Instance => b"an instance not 16 bytes a window",
+            });
+            c.write(b"\n");
+        }
     }
 }
