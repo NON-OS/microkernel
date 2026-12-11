@@ -21,6 +21,7 @@
  */
 
 use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::font::ttf::{band, line_extra};
 
 pub const WIN_W: u32 = 1000;
 pub const WIN_H: u32 = 680;
@@ -34,8 +35,7 @@ const TAB_H: u32 = 32;
 /// Air between the tab strip and the first card.
 const TAB_TO_LIST: u32 = 10;
 
-/// The search field in the head band, right-aligned.
-const SEARCH_W: u32 = 260;
+const SEARCH_W: u32 = 260; // the search field of the head band, right-aligned
 const SEARCH_H: u32 = 26;
 
 /// A card holds two lines of text over a tile, so it is tall enough for
@@ -45,8 +45,7 @@ const CARD_GAP: u32 = 6;
 const CARD_PAD: u32 = 14;
 const TILE: u32 = 36;
 const TILE_GAP: u32 = 14;
-/// The scrollbar beside the list, this far right of the cards.
-const SCROLL_GAP: u32 = 6;
+const SCROLL_GAP: u32 = 6; // the scrollbar, this far right of the cards
 const SCROLL_W: u32 = 3;
 
 /// The action sits at a fixed width on the right so every card button
@@ -95,19 +94,20 @@ pub struct Metrics {
     pub small_px: f32,
 }
 
-/// The layout sizes at the display scale in force: each logical size above
-/// read once through `scale()`.
+/// The sizes at the display scale in force, read once through `scale()`; a
+/// band holding text fits it at the chosen text size, a card grows by that.
 pub fn metrics() -> Metrics {
     let s = scale();
+    let fit = |base: u32, size: f32, air: u32| band(s.px(base), s.font(size), 1, s.px(air));
     Metrics {
         pad_x: s.px(PAD_X),
         pad_top: s.px(PAD_TOP),
-        head_h: s.px(HEAD_H),
-        tab_h: s.px(TAB_H),
+        head_h: fit(HEAD_H, TITLE_PX, 8),
+        tab_h: fit(TAB_H, BODY_PX, 8),
         tab_to_list: s.px(TAB_TO_LIST),
         search_w: s.px(SEARCH_W),
-        search_h: s.px(SEARCH_H),
-        card_h: s.px(CARD_H),
+        search_h: fit(SEARCH_H, BODY_PX, 4),
+        card_h: s.px(CARD_H) + line_extra(s.font(NAME_PX)) + line_extra(s.font(BODY_PX)),
         card_gap: s.px(CARD_GAP),
         card_pad: s.px(CARD_PAD),
         tile: s.px(TILE),
@@ -115,11 +115,11 @@ pub fn metrics() -> Metrics {
         scroll_gap: s.px(SCROLL_GAP),
         scroll_w: s.px(SCROLL_W),
         action_w: s.px(ACTION_W),
-        action_h: s.px(ACTION_H),
+        action_h: fit(ACTION_H, BODY_PX, 6),
         detail_w: s.px(DETAIL_W),
         detail_pad: s.px(DETAIL_PAD),
-        gate_row_h: s.px(GATE_ROW_H),
-        status_h: s.px(STATUS_H),
+        gate_row_h: fit(GATE_ROW_H, SMALL_PX, 4),
+        status_h: fit(STATUS_H, SMALL_PX, 6),
         status_pad_x: s.px(STATUS_PAD_X),
         title_px: s.font(TITLE_PX),
         name_px: s.font(NAME_PX),

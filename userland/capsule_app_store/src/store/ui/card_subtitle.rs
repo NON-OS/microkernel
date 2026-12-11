@@ -18,6 +18,7 @@
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::font::ttf::line_extra;
 use nonos_toolkit::widgets::{Ink, Label, Rect};
 
 use crate::status_wire::Status;
@@ -27,6 +28,7 @@ use crate::store::model_weights::MODEL_WEIGHTS;
 use crate::store::route_offer::progress_line;
 
 use super::super::bytes::as_str;
+use super::super::metrics::metrics;
 
 /// How far below a card top the line starts, in logical pixels.
 const SUB_TOP: u32 = 34;
@@ -50,5 +52,7 @@ pub(super) fn subtitle(
         (None, None) => (as_str(l.source.origin()), Ink::Muted),
     };
     let sub = Label::new(line).ink(ink);
-    sub.draw(fb, Rect { x: text_x, y: y + scale().px(SUB_TOP), w: room, h: sub.size().1 });
+    // Under the name, however much the chosen text size has grown it.
+    let top = y + scale().px(SUB_TOP) + line_extra(metrics().name_px);
+    sub.draw(fb, Rect { x: text_x, y: top, w: room, h: sub.size().1 });
 }

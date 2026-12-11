@@ -43,7 +43,7 @@ pub mod text_scale;
 mod upright;
 mod variants;
 
-pub use band::band;
+pub use band::{band, line_extra};
 pub use cache::{clear_glyph_cache, glyph_cache_bytes};
 pub use clipped::draw_text_clipped;
 pub use face::builtin_face;

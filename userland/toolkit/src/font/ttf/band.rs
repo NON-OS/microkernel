@@ -16,7 +16,10 @@
 
 //! How tall a band holding text must be at the chosen text size.
 
-use super::line_metrics::line_height;
+use super::face::face;
+use super::line_metrics::{line_height, line_height_with};
+use super::readable::MIN_UI_PX;
+use super::text_scale::{scale, ONE};
 
 /// `base`, or `lines` lines of `px` text with `air` around them when that is
 /// taller. The usual sizes stay as they are, and text at any chosen size
@@ -24,4 +27,18 @@ use super::line_metrics::line_height;
 pub fn band(base: u32, px: f32, lines: u32, air: u32) -> u32 {
     let line = u32::try_from(line_height(px).max(0)).unwrap_or(0);
     base.max(lines.saturating_mul(line).saturating_add(air))
+}
+
+/// What the chosen text size adds to one line of `px` text: nothing at the
+/// usual size or below. A box laid out for the usual text grows by this and
+/// keeps the room it had around the line.
+pub fn line_extra(px: f32) -> u32 {
+    if scale() <= ONE {
+        return 0;
+    }
+    let usual = match face(false) {
+        Some(f) => line_height_with(&f, px.max(MIN_UI_PX)),
+        None => px.max(MIN_UI_PX) as i32,
+    };
+    (line_height(px).max(0) as u32).saturating_sub(usual.max(0) as u32)
 }
