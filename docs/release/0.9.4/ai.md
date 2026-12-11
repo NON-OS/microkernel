@@ -67,8 +67,8 @@ before it runs.
 | Row | Gate | Area | Status |
 |---|---|---|---|
 | B-R4 | R4: 70B for 32 agents on 16 GB (10 tokens per second aggregate), 8 agents on 8 GB | engine | built (run in progress) |
-| B-R2 | R2: DeepSeek 671B on 16 GB, 2 tokens per second | engine | open |
-| B-R1 | R1: a 1T mixture-of-experts model on 16 GB, 1 token per second | engine | open |
+| B-R2 | R2: DeepSeek 671B on 16 GB, 2 tokens per second. Tide reads DeepSeek-V3 shaped files (sigmoid routing, low-rank query, split latent computed absorbed, `_mla` keys, IQ4_NL) and answered on Moonlight-16B-A3B, one of that shape, on the host ([measured.md](../../userland/tide/measured.md)); the record run is open | engine | open |
+| B-R1 | R1: a 1T mixture-of-experts model on 16 GB, 1 token per second. Tide reads DeepSeek-V3 shaped files (sigmoid routing, low-rank query, split latent computed absorbed, `_mla` keys, IQ4_NL) and answered on Moonlight-16B-A3B, one of that shape, on the host ([measured.md](../../userland/tide/measured.md)); the record run is open | engine | open |
 | B-R3 | R3: 405B dense serving 64 agents | engine | open |
 | B-R8 | R8: a 30B MoE on 8 GB faster than llama.cpp with 32 GB. Run as `--r8` in [0.9.4-tide-ladder.md](../0.9.4-tide-ladder.md): Qwen3-30B-A3B streamed with its pinned fit in an 8 GB KVM guest, llama.cpp on the same file in a 32 GB KVM guest (`nonos-llama-guest.py --record r8`), both reading the model with O_DIRECT. Open: the run, its numbers and receipt | engine | open |
 
@@ -77,7 +77,7 @@ read past the host page cache (`cache=none`, O_DIRECT):
 
 | Field | Value |
 |---|---|
-| Commit | pending 009 (on or after a later change) |
+| Commit | pending 009 |
 | Image sha256 | pending 009 |
 | Machine | pending 009 (CPU model, cores, RAM, drive) |
 | NONOS command | `python3 tools/nonos-tide-ladder.py --image <image> --models <dir> --smp 8 --r4 --out target/tide-ladder-r4` |
