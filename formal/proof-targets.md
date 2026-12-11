@@ -132,7 +132,9 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   as it was or moves `absI` by `threadJoin` (ghost base `joinBase`).
   `leave_refines` (`CapCoreLeaveRefinement.lean`) is proved for a member
   that is not the last and not the leader, under the named premise
-  `ReplyPair`: refined under ReplyPair until every step is shown to keep it.
+  `ReplyPair`, which is two halves of `Formal.Cap.IpcInv`, kept by every
+  step (`CapCoreLeaveInvRefinement.lean`: the `_inv` forms take the
+  invariant in its place).
   The leader leaving while threads remain refines the separate step
   `Step.threadLeaveLeader` (`leave_leader_refines`), which keeps the table
   live for them. Open: the leave of the last member (`close`, the `exit` row).

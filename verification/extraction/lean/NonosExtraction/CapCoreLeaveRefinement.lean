@@ -22,8 +22,9 @@ Premises, each named:
   owes it, and a server that owes the leaver a reply is the one the leaver
   waits on. The kernel releases one caller and clears one server slot
   (`outcome.rs` `abandon`); the specification releases every such thread.
-  That every step keeps the pairing is a further target, so this row counts
-  as refined under ReplyPair.
+  It is the `replyPair` and `replyBack` halves of `Formal.Cap.IpcInv`, which
+  every step keeps; `CapCoreLeaveInvRefinement.lean` states both theorems
+  with the invariant in its place.
 - `hsp` (`leave_refines`): the leaver is not the leader of the process. The
   leader leaving while other threads remain is `leave_leader_refines`,
   against `Step.threadLeaveLeader`, which keeps the table live for them.
@@ -74,7 +75,8 @@ def leaveBase (base : Formal.Cap.St) (t : Nat) : Formal.Cap.St :=
 /-- **ReplyPair** for thread `t`: a thread waits on `t` reply exactly when
     `t` owes it that reply, and a server that owes `t` a reply is the one
     `t` waits on. The kernel keeps one reply slot per server (`receive`
-    refuses `OwesReply`); that its steps keep this pairing is a further target. -/
+    refuses `OwesReply`). It is two halves of `Formal.Cap.IpcInv`, which every
+    step keeps (`CapCoreLeaveInvRefinement.lean`). -/
 def ReplyPair (s : Formal.Cap.St) (t : Nat) : Prop :=
   (∀ q, s.ipc.th q = .replyWait t ↔ s.ipc.replyTo t = some q) ∧
   (∀ q, s.ipc.replyTo q = some t → s.ipc.th t = .replyWait q)
