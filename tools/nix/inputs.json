@@ -13813,7 +13813,9 @@
   "signed": []
  },
  "userland/world_record": {
-  "exclude": [],
+  "exclude": [
+   "userland/world_record/fuzz"
+  ],
   "include": [
    ".cargo",
    "nonos-mldsa65",

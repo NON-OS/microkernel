@@ -535,6 +535,18 @@
     {
       "crate": "userland/nonos_pkg_drive",
       "target": "pkg_chunks"
+    },
+    {
+      "crate": "userland/world_record",
+      "target": "world_decode"
+    },
+    {
+      "crate": "userland/world_record",
+      "target": "world_verify"
+    },
+    {
+      "crate": "userland/world_record",
+      "target": "world_recon"
     }
   ],
   "not_in_ci": [

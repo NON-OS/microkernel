@@ -1,0 +1,39 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Fuzz targets for the records of the world: decode, verify and reconciliation.
+[package]
+name = "world_record-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+world_record = { path = "..", features = ["testing"] }
+
+[[bin]]
+name = "world_decode"
+path = "fuzz_targets/world_decode.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "world_verify"
+path = "fuzz_targets/world_verify.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "world_recon"
+path = "fuzz_targets/world_recon.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
