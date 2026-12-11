@@ -45,7 +45,10 @@ All in one binary, `tests/review/`, so the helpers in `support/` are shared:
   a zero signature.
 
 The fuzz target `fuzz/fuzz_targets/nrv1.rs` reads any bytes, and lays out
-again what it reads: the input, byte for byte.
+again what it reads: the input, byte for byte. It ran one hour on the
+reader as it ships, 18.5 million inputs with no crash; `fuzz/corpus/nrv1`
+is that run, minimised (140 inputs). Run it with
+`cargo +nightly fuzz run nrv1 corpus/nrv1 -- -max_len=1400` in `fuzz/`.
 
 ## Open
 
