@@ -7,13 +7,16 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-The money-grade soundness budget, in bits. Each FRI query contributes a fixed
-per-query strength, a blown-up rate raises that strength, and proof-of-work
-grinding adds a flat number of bits on top. The theorems below account the total
-exactly and show it is monotone in every knob, that dropping a query or the
-grinding never strengthens the proof, and that once the accounted total meets the
-128-bit target the configuration is money-grade: this is the arithmetic the
-verifier constants are chosen against.
+A soundness bit budget under the capacity heuristic (disproved
+conjecture). It credits each FRI query a fixed number of bits from the
+blown-up rate, which holds only under the correlated-agreement-up-to-capacity
+conjecture that Crites and Stewart disprove (ePrint 2025/2046; ePrint
+2026/782 for prime-field multiplicative subgroups). The 128 here is that
+heuristic target and is not a security level. The proved soundness of
+proof format 8 is formal/Formal/Stark/Soundness.lean (`format8_sum_100`,
+the BCIKS20 Johnson regime). The theorems below are only arithmetic over
+the budget of the heuristic: it is exact, monotone in every knob, and dropping a
+query or the grinding never raises it.
 -/
 
 namespace Nonos.Stark.Soundness
@@ -29,11 +32,12 @@ def queryBits (baseBits extraBlowupBits nQueries : Nat) : Nat :=
 def securityBits (baseBits extraBlowupBits nQueries grindBits : Nat) : Nat :=
   queryBits baseBits extraBlowupBits nQueries + grindBits
 
-/-- The money-grade target. -/
+/-- The target of the capacity heuristic (disproved conjecture); not a security level. -/
 def target : Nat := 128
 
-/-- A configuration is money-grade when its accounted soundness meets the target. -/
-def moneyGrade (baseBits extraBlowupBits nQueries grindBits : Nat) : Prop :=
+/-- A configuration meets the target of the capacity heuristic (disproved
+    conjecture); this is not a security level. -/
+def meetsCapacityHeuristic (baseBits extraBlowupBits nQueries grindBits : Nat) : Prop :=
   target ≤ securityBits baseBits extraBlowupBits nQueries grindBits
 
 /-- Grinding contributes exactly its bits. -/
@@ -85,18 +89,19 @@ theorem dropping_grind_not_stronger (b e nq g : Nat) :
   monotone_grind b e nq 0 g (Nat.zero_le g)
 
 /-- Meeting the target is preserved when any knob is raised: more queries. -/
-theorem money_grade_stable_queries (b e nq nq' g : Nat) (h : nq ≤ nq')
-    (hm : moneyGrade b e nq g) : moneyGrade b e nq' g :=
+theorem capacity_heuristic_stable_queries (b e nq nq' g : Nat) (h : nq ≤ nq')
+    (hm : meetsCapacityHeuristic b e nq g) : meetsCapacityHeuristic b e nq' g :=
   Nat.le_trans hm (monotone_queries b e nq nq' g h)
 
 /-- Meeting the target is preserved under more grinding. -/
-theorem money_grade_stable_grind (b e nq g g' : Nat) (h : g ≤ g')
-    (hm : moneyGrade b e nq g) : moneyGrade b e nq g' :=
+theorem capacity_heuristic_stable_grind (b e nq g g' : Nat) (h : g ≤ g')
+    (hm : meetsCapacityHeuristic b e nq g) : meetsCapacityHeuristic b e nq g' :=
   Nat.le_trans hm (monotone_grind b e nq g g' h)
 
-/-- A concrete money-grade witness: 4-bit base folding, blown-up by 3, 32 queries. -/
-theorem concrete_money_grade : moneyGrade 4 3 32 0 := by
-  unfold moneyGrade securityBits queryBits perQueryBits target; decide
+/-- A configuration meeting the target of the capacity heuristic (disproved
+    conjecture): 4-bit base folding, blown-up by 3, 32 queries. -/
+theorem concrete_capacity_heuristic : meetsCapacityHeuristic 4 3 32 0 := by
+  unfold meetsCapacityHeuristic securityBits queryBits perQueryBits target; decide
 
 /-- The Fp2 challenge doubles the effective base folding strength. -/
 def fp2Bits (baseBits : Nat) : Nat := 2 * baseBits
