@@ -47,6 +47,8 @@ mod url_controls_tests;
 mod dom_bytes_tests;
 #[cfg(test)]
 mod peak;
+#[cfg(test)]
+mod fade_name_tests;
 mod css_utf8_tests;
 mod damage_tests;
 mod dl_name_tests;

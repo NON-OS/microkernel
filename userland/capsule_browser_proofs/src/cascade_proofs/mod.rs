@@ -13,7 +13,7 @@ mod logical;
 mod memory;
 mod noscript;
 mod order;
-mod probe;
+pub(crate) mod probe;
 mod pseudo;
 mod relayout;
 mod tables;

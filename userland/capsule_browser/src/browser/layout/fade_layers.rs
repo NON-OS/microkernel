@@ -22,14 +22,22 @@ pub(super) fn gradient_layers(v: &str) -> Option<String> {
     let mut out = String::new();
     for layer in top_level(v) {
         let open = layer.find("gradient(")? + "gradient".len();
-        let name = layer[..open].rfind(|c: char| !(c.is_ascii_alphanumeric() || c == '-'));
         let close = close_paren(layer, open)?;
         if !out.is_empty() {
             out.push_str(", ");
         }
-        out.push_str(&layer[name.map_or(0, |i| i + 1)..=close]);
+        out.push_str(&layer[name_start(&layer[..open])..=close]);
     }
     (!out.is_empty()).then_some(out)
+}
+
+/* Where the function name ending `head` starts: after the last character
+ * that cannot be part of it, all of the bytes of that character. Starting one
+ * byte after it split a non-ASCII character and the slice panicked, which
+ * ended the browser (NKA-2026-105). */
+fn name_start(head: &str) -> usize {
+    let outside = head.char_indices().rev().find(|&(_, c)| !(c.is_ascii_alphanumeric() || c == '-'));
+    outside.map_or(0, |(i, c)| i + c.len_utf8())
 }
 
 /* The comma-separated layers of `v`, commas inside parentheses kept. */
