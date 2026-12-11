@@ -98,7 +98,7 @@ ZERO_ADDRESS = "0x" + "00" * 20
 
 
 class Kit:
-    def __init__(self, token, n=6, genesis=False, enrolment=None):
+    def __init__(self, token, n=6, genesis=False, tpm_challenge=None):
         p256.install()
         set_history()
         if boa.env.evm.patch.block_number < 300:
@@ -111,15 +111,14 @@ class Kit:
         self.outside = boa.env.generate_address("outside")
         self.keys = [p256.keypair(100 + i) for i in range(n)]
         self.eks = [keccak(b"ek%d" % i) for i in range(n)]
-        self.levels = tree([leaf(e, x, y) for e, (_, x, y) in zip(self.eks, self.keys)])
         self.q = quote(b"\x00" * 32)
         self.image = self.image_of(DIGEST)
         self.release = release_id(self.image, RELEASE_SET)
         self.check = nox_load(os.path.join(SRC, "NoxQuoteCheck.vy"))
         self.b = nox_load(os.path.join(SRC, "NoxMachineBond.vy"), token.address,
                           self.settlement, self.jury, self.reg.address, self.check.address, [],
-                          [self.levels[-1][0]], [self.release] if genesis else [], MIN_BOND,
-                          CAP_START, CAP_CEILING, enrolment or ZERO_ADDRESS)
+                          [self.release] if genesis else [], MIN_BOND,
+                          CAP_START, CAP_CEILING, tpm_challenge or ZERO_ADDRESS)
         self.reg.set_live(ANCHOR, self.release, True)
         self.ops = [keys.PrivateKey(keccak(b"op%d" % i)) for i in range(n)]
 
@@ -160,7 +159,7 @@ class Kit:
         q, r, s = self.signed_quote(i, op, ref)
         with boa.env.prank(op):
             return self.b.register(self.registration(i, op, owner, ref, anchor), POSTURE, q, r, s,
-                                   proof(self.levels, i), amount)
+                                   amount)
 
     def statement(self, i, kind=1, subject=b"\x05" * 32, seq=0, body=b"\x06" * 32,
                   release=None, attestation=0):

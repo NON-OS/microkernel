@@ -29,10 +29,8 @@ use super::decode_words::amount;
 use super::decode_work_fields::{listing, posture, registration, statement};
 use super::encode::encode;
 
-/// A TPMS_ATTEST is a few hundred bytes; the enrolment tree is at most
-/// 2^20 leaves deep.
+/// A TPMS_ATTEST is a few hundred bytes.
 pub const MAX_QUOTE: usize = 1024;
-pub const MAX_PROOF: usize = 20;
 
 /// The calldata after its selector as whole words, or None if it is empty
 /// or ends mid-word.
@@ -69,10 +67,7 @@ pub fn register(data: &[u8]) -> Option<Publisher> {
     let w = words(data)?;
     let (registration, posture) = (registration(w.get(..8)?)?, posture(w.get(8..14)?)?);
     let quote = tail(data, w.get(14)?, 1, MAX_QUOTE)?.to_vec();
-    let proof = tail(data, w.get(17)?, 32, MAX_PROOF)?;
-    let enrol_proof: Vec<[u8; 32]> = proof.chunks(32).filter_map(|c| c.try_into().ok()).collect();
-    let (sig_r, sig_s, amount) = (*w.get(15)?, *w.get(16)?, amount(w.get(18)?)?);
-    let call =
-        Publisher::Register { registration, posture, quote, sig_r, sig_s, enrol_proof, amount };
+    let (sig_r, sig_s, amount) = (*w.get(15)?, *w.get(16)?, amount(w.get(17)?)?);
+    let call = Publisher::Register { registration, posture, quote, sig_r, sig_s, amount };
     same(call, data)
 }

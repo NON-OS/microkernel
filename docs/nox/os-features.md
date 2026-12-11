@@ -12,11 +12,11 @@ are in [`os-contracts.md`](os-contracts.md).
 | Purpose | One TPM, one machine, with NOX locked behind everything it signs. A machine must be bonded to sell, attest, claim bounties or sit on a jury, and a publisher listings are admitted to other machines' maps only while its bond is active. |
 | Called by | Kinds 27 and 28 (`capsule_wallet_nonos/src/wallet/publish/work_flow.rs`, `src/wallet/intent/`), encoded in `userland/nonos_nox_work`; `machineOf`, view 81, read back before listing; map admission by `isActive`, view 31; the bond records of the market feed (`settle_proto/src/market/bond.rs`). |
 | Contract | `NoxMachineBond.vy` with `NoxQuoteCheck.vy`. |
-| NOX flows | The caller of `register` pays at least the minimum bond into the bond contract. No fee is taken. A proven equivocation or contradiction, or a slash by the settlement or the registry on a verdict, takes the whole bond: half is credited to the prover, half is shared over active bond, or burned when none is active. A juror that does not keep its seat forfeits up to one seat lock to those that did. `withdrawBond` credits the bond `EXIT_DELAY` after `requestExit`. Every payout is a credit its holder withdraws. |
-| Trust | The enrolment roots name genuine TPMs; a TPM signs only what the kernel measured; the genesis releases count for `GENESIS_PERIOD`; jury seats follow warmed bond, bounded by the cap and the enrolled TPMs. |
+| NOX flows | The caller of `register` pays at least the minimum bond into the bond contract. No fee is taken. A proven equivocation or contradiction, or a slash by the settlement, the registry or the TPM challenge on a verdict, takes the whole bond: half is credited to the prover, half is shared over active bond, or burned when none is active. A juror that does not keep its seat forfeits up to one seat lock to those that did. `withdrawBond` credits the bond `EXIT_DELAY` after `requestExit`. Every payout is a credit its holder withdraws. |
+| Trust | No list admits machines: anyone may have a jury check that a machine runs in a genuine TPM (`NoxTpmChallenge.vy`), and one that does not loses its bond; a TPM signs only what the kernel measured; the genesis releases count for `GENESIS_PERIOD`; jury seats follow warmed bond, bounded by the cap. |
 
 Fixed at deployment: token, settlement, jury, registry and quote
-check addresses, the further clients, the enrolment roots, the genesis
+check addresses, the further clients, the TPM challenge, the genesis
 releases, the minimum bond, the start of the cap and ceiling.
 
 ## 2. Paid installs and work listings

@@ -12,10 +12,6 @@ library Ids {
         return keccak256(abi.encode(Tags.MACHINE, ekHash));
     }
 
-    function enrolLeaf(bytes32 ekHash, bytes32 akX, bytes32 akY) internal pure returns (bytes32) {
-        return keccak256(bytes.concat(keccak256(abi.encode(Tags.ENROL, ekHash, akX, akY))));
-    }
-
     function image(bytes32 pcrSelectHash, bytes32 pcrDigest) internal pure returns (bytes32) {
         return keccak256(abi.encode(Tags.IMAGE, pcrSelectHash, pcrDigest));
     }

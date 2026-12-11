@@ -70,8 +70,7 @@ Attacks X10 to X15 on the funds the contracts hold. Assets and attackers (A1 to 
   `test_theFeeNeverExceedsTenPercent`,
   `test_pauseStopsRegistrationOnlyTheTimelockLiftsIt`.
 - Left: the delay lives in the timelock contract, not here, and nothing
-  in this reference checks it. An accepted bad enrolment root admits fake
-  machines. This reference is never deployed; the deployable Vyper set in
+  in this reference checks it. This reference is never deployed; the deployable Vyper set in
   `nox/vyper` has no timelock, guardian or pause.
 
 ## X15 Token-level action (A6)

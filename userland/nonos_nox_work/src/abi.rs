@@ -24,7 +24,6 @@ use alloc::vec::Vec;
 pub enum Arg<'a> {
     Word([u8; 32]),
     Bytes(&'a [u8]),
-    Words(&'a [[u8; 32]]),
     /// A fixed-size bytes[N]: dynamic, so an offset in the head, then N
     /// offsets from the start of its own block, then each bytes' tail.
     BytesN(&'a [&'a [u8]]),
@@ -42,11 +41,6 @@ pub fn encode(selector: [u8; 4], args: &[Arg]) -> Vec<u8> {
                 tail.extend_from_slice(&uint(b.len()));
                 tail.extend_from_slice(b);
                 tail.resize(tail.len().next_multiple_of(32), 0);
-            }
-            Arg::Words(ws) => {
-                out.extend_from_slice(&uint(head + tail.len()));
-                tail.extend_from_slice(&uint(ws.len()));
-                ws.iter().for_each(|w| tail.extend_from_slice(w));
             }
             Arg::BytesN(bs) => {
                 out.extend_from_slice(&uint(head + tail.len()));

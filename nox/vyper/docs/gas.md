@@ -31,7 +31,7 @@ cost depends on state.
 
 | Contract | Call | Execution | Refund | Transaction |
 |---|---|---:|---:|---:|
-| NoxMachineBond | `register` | 491,030 | 0 | 523,094 |
+| NoxMachineBond | `register` | 489,027 | 0 | 518,239 |
 | NoxMachineBond | `topUpBond` | 95,202 | 9,600 | 107,378 |
 | NoxMachineBond | `warm` | 245,140 | 4,800 | 261,916 |
 | NoxReleaseRegistry | `publish` | 113,375 | 0 | 135,975 |

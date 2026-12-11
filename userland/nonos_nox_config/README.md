@@ -68,7 +68,7 @@ receipt settlement.
   contracts (`abi/NOX_WORK_V1.md`), with its five kinds. They are listed in
   `TYPED` in the order of the table of the keyring.
 - Tags: `CHANNEL_TAG`, `ORDER_TAG`, `BOND_TAG`, `LISTING_TAG`, `RELEASE_TAG`
-  and `REFUND_TAG`, plus the work contracts' `MACHINE_TAG`, `ENROL_TAG`,
+  and `REFUND_TAG`, plus the work contracts' `MACHINE_TAG`,
   `QUOTE_TAG`, `IMAGE_TAG`, `BOUNTY_TAG`, `VAULT_TAG` and `JURY_TAG`. Each is
   the keccak256 of `NONOS.nox.<x>.v1` and is used as the first word inside
   `abi.encode` of its id or commitment.

@@ -19,10 +19,9 @@ deploy path is `tools/deploy_plan.py` and `tools/shield_plan.py`.
 | $NOX runs its final implementation | the bond, settlement, jury, registry, proof bounty and chunk escrow hold $NOX | `tools/deploy_plan.py` refuses mainnet $NOX unless the code behind its proxy matches the pin in `tools/final_token_pin.json` (length and keccak256 with the two `__self` words masked, each `__self` equal to the implementation address), the EIP-1967 admin slot is zero, `upgradeToAndCall` from the Safe reverts, and `noxVersion()` is `"NONOS_NOX_FINAL"`. The final implementation has no upgrade, blacklist, pause or mint function; its Safe can only lower the buy and sell tax on the listed Uniswap V2 pair. |
 | A transfer between an account and the set moves the exact amount | the ledgers count what they receive | $NOX taxes only transfers with its listed pair; `nox_flow.vy` reverts on any other balance change |
 | The genesis releases are what their published PCR values and capsule sets say | the first machines need a release to bond on | at most four, named at deployment, counted for 180 days only; after that only releases the registry reports reproduced count |
-| The TPM enrolment roots name genuine TPMs | the bond counts one machine per TPM | at most four roots, fixed at deployment, for the founding machines |
-| A majority of seated jurors checks each key it admits | `NoxEnrolment` admits every machine after the founding ones | each juror checks the endorsement chain against the pinned vendor roots and runs TPM2_MakeCredential with the candidate; minority jurors forfeit their seat lock; a key admitted wrongly still needs a bond and a quote of a counted release to register |
+| A machine runs in a genuine TPM | the per-machine draw cap counts one machine per TPM | no list admits machines: anyone may have a jury check any machine through `NoxTpmChallenge`, each juror checking the endorsement chain against the pinned vendor roots and running TPM2_MakeCredential with the machine; one found not genuine, or silent, loses its bond, half to the challenger |
 | A TPM signs only what the kernel measured | a quote is the evidence of the kernel, capsules and DMA posture | a TPM that signs arbitrary PCR values defeats attestation for that machine; its bond is what is at stake |
-| A majority of seated jurors votes on the evidence | juries decide disputes, bounties and release challenges | seats are drawn by warmed bond, bounded by the cap and the enrolled TPMs; minority jurors forfeit their seat lock; an appeal re-runs the case before five other machines |
+| A majority of seated jurors votes on the evidence | juries decide disputes, bounties and release challenges | seats are drawn by warmed bond, bounded by the cap; minority jurors forfeit their seat lock; an appeal re-runs the case before five other machines |
 | The chain has P256VERIFY at `0x100` (EIP-7951) | the quote signature check | on a chain without it every quote is refused, so no machine registers (`tests/test_anvil_quote.py`) |
 | A buyer keeps the refund address and salt its terms commit to | the chunk escrow pays a refund only to the committed address, and only a call that opens the commitment triggers it | a disputed order, or a funded one past its deadline, stays held until the opening is sent; nobody else can redirect it |
 | The key of the payee opens only the order it was made for | a delivered key is public in `Delivered` and in `keyOf` | the cipher of each order is made under a fresh key (`userland/nonos_nox_chunks`); a key reused across orders opens all of them |
@@ -109,8 +108,10 @@ compiled ABI.
   at the cost of the block reward.
 - A party holding most of the machines with draw weight decides juries.
   The per-machine draw cap (review J2) makes weight follow machines rather
-  than bond, so the cap on total bond and the number of enrolled TPMs bound
-  how fast it gets there; the code cannot rule it out.
+  than bond; a party that splits its bond across machines with no genuine
+  TPM gets around that cap until each is challenged and slashed, so the
+  cap on total bond and the bond such a party risks bound how fast it gets
+  there; the code cannot rule it out.
 - `solvent()` holds for a plain fixed-supply token; a token whose balances
   moved without a transfer could break it, and then the bond takes no new
   bond.

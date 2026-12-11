@@ -2,7 +2,6 @@
 // NONOS Operating System
 // Copyright (C) 2026 NONOS Contributors
 pragma solidity 0.8.31;
-import {MerkleProof} from "@openzeppelin/contracts/utils/cryptography/MerkleProof.sol";
 import {BondState} from "./BondState.sol";
 import {Blake3} from "../lib/Blake3.sol";
 import {Ids} from "../lib/Ids.sol";
@@ -60,9 +59,9 @@ abstract contract BondQuote is BondState {
         if (!P256.verify(sha256(quoteInfo), sigR, sigS, akX, akY)) revert BadQuoteSignature();
     }
 
-    /// Every check that comes before the quote: a new TPM, an enrolled key,
-    /// enough bond under the cap.
-    function _admit(Registration calldata r, bytes32[] calldata enrolProof, uint256 amount)
+    /// Every check that comes before the quote: a new TPM and enough bond
+    /// under the cap.
+    function _admit(Registration calldata r, uint256 amount)
         internal
         view
         returns (bytes32 machineId)
@@ -70,8 +69,6 @@ abstract contract BondQuote is BondState {
         if (r.operator == address(0) || r.owner == address(0)) revert ZeroAddress();
         machineId = Ids.machine(r.ekHash);
         if (machines[machineId].status != Status.None) revert AlreadyRegistered(machineId);
-        bytes32 leaf = Ids.enrolLeaf(r.ekHash, r.akX, r.akY);
-        if (!enrolRoots[MerkleProof.processProofCalldata(enrolProof, leaf)]) revert NotEnrolled();
         if (amount < minBond) revert BondTooSmall(amount, minBond);
         _withinCap(amount);
     }

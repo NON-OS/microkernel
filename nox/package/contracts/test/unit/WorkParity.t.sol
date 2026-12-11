@@ -22,7 +22,6 @@ interface IWorkCalls {
         bytes calldata,
         bytes32,
         bytes32,
-        bytes32[] calldata,
         uint256
     ) external;
     function registerBound(
@@ -31,7 +30,6 @@ interface IWorkCalls {
         bytes calldata,
         bytes32,
         bytes32,
-        bytes32[] calldata,
         uint256
     ) external;
 }
@@ -88,7 +86,6 @@ contract WorkParityTest is Test {
     function test_idsAreTheOss() public view {
         bytes32 machine = Ids.machine(_w(0x77));
         assertEq(abi.encode(machine), want["machine_id"]);
-        assertEq(abi.encode(Ids.enrolLeaf(_w(0x77), _w(0x88), _w(0x99))), want["enrol_leaf"]);
         bytes32 nonce = Ids.quoteNonce(BOND, machine, _a(0xaa), 26_550_770, _w(0xee));
         assertEq(abi.encode(nonce), want["quote_nonce"]);
         assertEq(abi.encode(keccak256(abi.encode(_listing()))), want["listing_body"]);
@@ -111,23 +108,21 @@ contract WorkParityTest is Test {
         assertEq(claim, want["claim_bounty"]);
         assertEq(abi.encodeCall(IWorkCalls.buy, (id, 25 ether)), want["buy"]);
         assertEq(abi.encodeCall(IWorkCalls.buyEscrowed, (id, 25 ether)), want["buy_escrowed"]);
-        bytes32[] memory proof = new bytes32[](2);
-        (proof[0], proof[1]) = (_w(0xab), _w(0xcd));
         bytes memory quote = new bytes(145);
         for (uint256 i; i < 145; ++i) {
             quote[i] = 0xc0;
         }
         bytes memory reg = abi.encodeCall(
-            IWorkCalls.register, (_registration(), quote, _w(0x12), _w(0x34), proof, 1_000 ether)
+            IWorkCalls.register, (_registration(), quote, _w(0x12), _w(0x34), 1_000 ether)
         );
         assertEq(reg, want["register"]);
         INoxMachineBondTypes.Posture memory posture =
             INoxMachineBondTypes.Posture(_w(0x5a), 1, true, 0, 3);
         bytes memory bound = abi.encodeCall(
             IWorkCalls.registerBound,
-            (_registration(), posture, quote, _w(0x12), _w(0x34), proof, 1_000 ether)
+            (_registration(), posture, quote, _w(0x12), _w(0x34), 1_000 ether)
         );
         assertEq(bound, want["register_bound"]);
-        assertEq(IWorkCalls.registerBound.selector, bytes4(0x27ca3f77), "the bond's own selector");
+        assertEq(IWorkCalls.registerBound.selector, bytes4(0x1d136c10), "the bond selector");
     }
 }

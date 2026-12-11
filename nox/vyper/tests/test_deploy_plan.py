@@ -29,13 +29,12 @@ def config(token):
         "nonce": boa.env.evm.vm.state.get_nonce(bytes.fromhex(str(me)[2:])),
         "token": str(token.address),
         "team": str(boa.env.generate_address("team")),
-        "enrol_roots": ["ab" * 32],
         "genesis_images": [{"pcr_select_hash": "01" * 32, "pcr_digest": "02" * 32,
                             "capsule_measurements": ["51" * 32, "52" * 32]}],
         "min_bond": 10**18, "bond_cap_start": 10**22, "bond_cap_ceiling": 10**24,
         "cap_start": 10**24, "cap_ceiling": 10**27, "jury_fee": 10**17,
         "registry_jury_fee": 10**17, "registry_stake": 10**18,
-        "bounty_jury_fee": 2 * 10**17, "enrol_jury_fee": 10**17, "escrow_cap_start": 10**23, "escrow_cap_ceiling": 10**26,
+        "bounty_jury_fee": 2 * 10**17, "tpm_jury_fee": 10**17, "escrow_cap_start": 10**23, "escrow_cap_ceiling": 10**26,
     }
 
 
@@ -71,18 +70,18 @@ def test_the_first_seven_keep_their_nonces():
         assert tx["address"] == deploy_plan.address_at(p["deployer"], c["nonce"] + i)
 
 
-def test_the_twelve_before_the_enrolment_keep_their_nonces():
+def test_the_twelve_before_the_tpm_challenge_keep_their_nonces():
     """The listing registry and the proof anchor follow the ten, and the
-    enrolment comes last, so each of the twelve is at the address its
-    nonce gave it before the enrolment was added."""
+    TPM challenge comes last, so each of the twelve is at the address its
+    nonce gave it before the TPM challenge was added."""
     c = config(load("token.vy", 0))
     p = deploy_plan.plan(c)
-    assert deploy_plan.ORDER[10:] == ["NoxListingRegistry", "NoxProofAnchor", "NoxEnrolment"]
+    assert deploy_plan.ORDER[10:] == ["NoxListingRegistry", "NoxProofAnchor", "NoxTpmChallenge"]
     assert len(deploy_plan.ORDER) == 13
     a = {tx["contract"]: tx for tx in p["transactions"]}
     assert a["NoxListingRegistry"]["nonce"] == c["nonce"] + 10
     assert a["NoxProofAnchor"]["nonce"] == c["nonce"] + 11
-    assert a["NoxEnrolment"]["nonce"] == c["nonce"] + 12
+    assert a["NoxTpmChallenge"]["nonce"] == c["nonce"] + 12
 
 
 def test_the_registry_and_anchor_serve_the_os_on_the_deployed_set():
@@ -131,7 +130,7 @@ def test_the_clients_are_paired_on_the_deployed_set():
     assert e.depositAddress(oid) == to_checksum_address(keccak(pre)[12:])
 
 
-@pytest.mark.parametrize("key", ["bounty_jury_fee", "enrol_jury_fee", "escrow_cap_start", "escrow_cap_ceiling",
+@pytest.mark.parametrize("key", ["bounty_jury_fee", "tpm_jury_fee", "escrow_cap_start", "escrow_cap_ceiling",
                                  "jury_fee", "registry_stake"])
 def test_a_parameter_other_than_the_configurations_fails_the_check(key):
     c = config(load("token.vy", 0))

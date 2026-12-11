@@ -24,7 +24,7 @@ NAMES = {"openings": "NoxV4Openings", "verifier": "NoxV4Verifier",
          "settlement": "NoxWorkSettlement", "jury": "NoxJury", "registry": "NoxReleaseRegistry",
          "proofBounty": "NoxProofBounty", "forwarder": "NoxDepositForwarder",
          "escrow": "NoxChunkEscrow", "listings": "NoxListingRegistry", "anchor": "NoxProofAnchor",
-         "enrolment": "NoxEnrolment"}
+         "tpmChallenge": "NoxTpmChallenge"}
 
 
 def lean():
@@ -94,7 +94,7 @@ def deployed_set():
 
 REASON = {"bond": "not locker", "jury": "not settlement", "settlement": "not jury",
           "registry": "not jury", "proofBounty": "not jury", "forwarder": "not escrow",
-          "enrolment": "not jury"}
+          "tpmChallenge": "not jury"}
 
 
 def reason(c, n):

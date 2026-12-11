@@ -65,7 +65,7 @@ mod why;
 
 pub use call::Publisher;
 pub use decode::decode;
-pub use decode_work::{MAX_PROOF, MAX_QUOTE};
+pub use decode_work::MAX_QUOTE;
 pub use encode::{calldata, encode, to};
 pub use entry::{agent_of, bond_of};
 pub use entry_bond::{credit_of, may_withdraw, unbond_of, withdraw_bond_of};

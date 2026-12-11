@@ -40,7 +40,7 @@ from eth_keys import keys
 import escrow_kit as ek
 import p256
 from bounty_kit import bounty_id
-from bond_kit import CAPSULES, DIGEST, MIN_BOND, Kit, leaf, tree
+from bond_kit import CAPSULES, DIGEST, MIN_BOND, Kit
 from test_bond_tpm import quote, selection
 from test_nox_access import PAID, listed, withdrawn
 
@@ -99,7 +99,6 @@ def machines(n):
     k = Kit.__new__(Kit)
     k.keys = [p256.keypair(300 + i) for i in range(n)]
     k.eks = [keccak(b"fork-ek%d" % i) for i in range(n)]
-    k.levels = tree([leaf(e, x, y) for e, (_, x, y) in zip(k.eks, k.keys)])
     k.ops = [keys.PrivateKey(keccak(b"fork-op%d" % i)) for i in range(n)]
     k.q = quote(b"\x00" * 32)
     k.image = k.image_of(DIGEST)
@@ -129,14 +128,13 @@ def deployed(final):
         "deployer": str(me), "nonce": boa.env.evm.vm.state.get_nonce(bytes.fromhex(str(me)[2:])),
         "token": NOX, "token_final_required": final,
         "team": str(boa.env.generate_address("team")),
-        "enrol_roots": [k.levels[-1][0].hex()],
         "genesis_images": [{"pcr_select_hash": hashlib.sha256(selection(k.q)).hexdigest(),
                             "pcr_digest": DIGEST.hex(),
                             "capsule_measurements": [c.hex() for c in CAPSULES]}],
         "min_bond": MIN_BOND, "bond_cap_start": 10**25, "bond_cap_ceiling": 10**26,
         "cap_start": 10**24, "cap_ceiling": 10**27, "jury_fee": 10**17,
         "registry_jury_fee": 10**17, "registry_stake": 10**18,
-        "bounty_jury_fee": 10**17, "enrol_jury_fee": 10**17, "escrow_cap_start": 10**24, "escrow_cap_ceiling": 10**27,
+        "bounty_jury_fee": 10**17, "tpm_jury_fee": 10**17, "escrow_cap_start": 10**24, "escrow_cap_ceiling": 10**27,
     }
     p = deploy_plan.plan(cfg)
     assert p["genesis_releases"] == ["0x" + k.release.hex()]

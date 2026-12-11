@@ -4,27 +4,23 @@
 # Copyright (C) 2026 NONOS Contributors
 """
 @title Registering a machine, and attesting it again
-@notice One TPM, one machine: the machine id is the hash of its endorsement key,
-        its attestation key must be enrolled under one of the roots fixed at
-        deployment, and its quote must answer a fresh challenge bound to a
+@notice One TPM, one machine: the machine id is the hash of its endorsement
+        key, and its quote must answer a fresh challenge bound to a
         recent block, this chain, this bond, the machine and its operator,
         folded with the capsule registry root and the DMA posture as a NØNOS
         kernel folds them, while running a release the registry reports
         reproduced. The bond must reach the minimum and stay under the cap.
+        No list admits a machine: anyone may later ask a jury, through
+        NoxTpmChallenge, to check that its keys live in a genuine TPM, and a
+        machine that fails is slashed.
 """
 
 uses: (bond_state, nox_flow)
 import bond_state
 import nox_flow
 
-
-interface Enrolment:
-    def admitted(leaf: bytes32) -> bool: view
-
 MACHINE_TAG: constant(bytes32) = keccak256("NONOS.nox.machine.v1")
-ENROL_TAG: constant(bytes32) = keccak256("NONOS.nox.enrol.v1")
 QUOTE_TAG: constant(bytes32) = keccak256("NONOS.nox.quote.v1")
-MAX_PROOF: constant(uint256) = 32
 
 # Emitted with every attestation, recording the posture its quote bound.
 event PostureAttested:
@@ -73,23 +69,6 @@ def _challenge(mid: bytes32, operator: address, ref_block: uint64) -> bytes32:
 
 @internal
 @view
-def _enrolled(r: Registration, proof: DynArray[bytes32, MAX_PROOF]) -> bool:
-    """The leaf of the attestation key, folded up its proof in sorted pairs as
-    The MerkleProof of OpenZeppelin does, reaches an enrolment root."""
-    h: bytes32 = keccak256(keccak256(abi_encode(ENROL_TAG, r.ekHash, r.akX, r.akY)))
-    e: address = bond_state.enrolment
-    if len(proof) == 0 and e != empty(address) and staticcall Enrolment(e).admitted(h):
-        return True
-    for p: bytes32 in proof:
-        if convert(h, uint256) < convert(p, uint256):
-            h = keccak256(concat(h, p))
-        else:
-            h = keccak256(concat(p, h))
-    return h != empty(bytes32) and h in bond_state.enrolRoots
-
-
-@internal
-@view
 def _quote(mid: bytes32, ak_x: bytes32, ak_y: bytes32, operator: address, image: bytes32,
            anchor: bytes32, ref_block: uint64, p: bond_state.Posture, q: Bytes[256], r: bytes32,
            s: bytes32) -> bytes32:
@@ -117,7 +96,7 @@ def _posture(mid: bytes32, n: uint32, p: bond_state.Posture):
 @external
 @nonreentrant
 def register(r: Registration, posture: bond_state.Posture, quote: Bytes[256], sigR: bytes32, sigS: bytes32,
-             enrolProof: DynArray[bytes32, MAX_PROOF], amount: uint256) -> bytes32:
+             amount: uint256) -> bytes32:
     """
     @notice Registers a machine on a checked TPM quote, gives it the next
             draw slot, and pulls `amount` of NOX from the caller as its bond.
@@ -130,12 +109,11 @@ def register(r: Registration, posture: bond_state.Posture, quote: Bytes[256], si
     @param quote The TPMS_ATTEST quote.
     @param sigR The r of the P-256 signature of the attestation key over the quote.
     @param sigS The s of that signature.
-    @param enrolProof The Merkle proof of the enrolment of the attestation key.
     @param amount The bond pulled from the caller.
     @return The machine id, derived from the endorsement key hash.
     @dev Reverts if the operator or owner is zero, if the caller is not the
          operator, if the machine is already
-         registered, if the attestation key is not enrolled, if `amount` is
+         registered, if `amount` is
          below the minimum bond or over the cap, if the contract is
          insolvent, if the release does not count, if the reference block is
          not one of the last 256, or if NoxQuoteCheck refuses the quote.
@@ -144,7 +122,6 @@ def register(r: Registration, posture: bond_state.Posture, quote: Bytes[256], si
     self._r_not_operator(msg.sender == r.operator)
     mid: bytes32 = keccak256(abi_encode(MACHINE_TAG, r.ekHash))
     assert bond_state.machines[mid].status == bond_state.UNREGISTERED, "already registered"
-    assert self._enrolled(r, enrolProof), "not enrolled"
     assert amount >= bond_state.minBond, "bond too small"
     bond_state._within_cap(amount)
     assert bond_state._solvent(nox_flow.nox.address), "insolvent"

@@ -14,9 +14,10 @@ re-attests with (`bond/BondQuote.sol`, `lib/QuoteParser.sol`,
    chain, the bond contract, the machine id, the operator and a block hash
    from the last 256 blocks.
 
-It does not establish that the attestation key is in a hardware TPM. That
-link rests on the enrolment root (below); a software TPM can produce a
-valid quote.
+It does not establish that the attestation key is in a hardware TPM. A
+software TPM can produce a valid quote, and registration takes no
+enrolment proof; whether a TPM is genuine is challenged later by a
+separate contract, outside this reference.
 
 ## extraData
 
@@ -64,13 +65,7 @@ refused (`test_attack_withoutThePrecompileEveryQuoteIsRefused`, run with
 `evm_version` prague). The precompile accepts both `s` and `n - s`; machine
 identity is keyed on the EK hash, not on the signature.
 
-## Enrolment root
-
-`enrolLeaf = keccak256(keccak256(abi.encode(ENROL_TAG, ekHash, akX, akY)))`
-must prove, by OpenZeppelin `MerkleProof` (sorted pairs), to a root the
-timelock accepted with `setEnrolRoot`. The contract does not check how a
-root was built; checking EK certificate chains and that the AK lives in the
-same TPM as the EK is the job of whoever builds the root, off chain.
+## Machine identity
 
 `machineId` derives from `ekHash`, so one EK is one machine. A second AK
 for the same EK maps to the same id and is refused, and an EK whose

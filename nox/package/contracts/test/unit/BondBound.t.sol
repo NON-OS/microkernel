@@ -57,13 +57,12 @@ contract BondBoundTest is BondFixture {
         INoxMachineBondTypes.Registration memory reg = registration(g);
         vm.startPrank(g.owner);
         nox.approve(address(bond), MIN_BOND);
-        bond.registerBound(reg, shown, q, r, s, new bytes32[](0), MIN_BOND);
+        bond.registerBound(reg, shown, q, r, s, MIN_BOND);
         vm.stopPrank();
     }
 
     function test_registersFromTheKernelsBoundQuote() public {
         Rig memory g = newRig();
-        enrol(g);
         (bytes memory q, bytes32 r, bytes32 s) = _kernelQuote(g, _posture());
         mint(g.owner, MIN_BOND);
         INoxMachineBondTypes.Registration memory reg = registration(g);
@@ -73,14 +72,13 @@ contract BondBoundTest is BondFixture {
         emit INoxMachineBondTypes.PostureAttested(
             g.machineId, 0, keccak256("capsule registry root"), 1, true, 0, 3
         );
-        bond.registerBound(reg, _posture(), q, r, s, new bytes32[](0), MIN_BOND);
+        bond.registerBound(reg, _posture(), q, r, s, MIN_BOND);
         vm.stopPrank();
         assertTrue(bond.isActive(g.machineId));
     }
 
     function test_refusesAPostureOtherThanTheOneQuoted() public {
         Rig memory g = newRig();
-        enrol(g);
         (bytes memory q, bytes32 r, bytes32 s) = _kernelQuote(g, _posture());
         INoxMachineBondTypes.Posture memory claimed = _posture();
         claimed.unconfinedGrants = 0;
@@ -95,7 +93,6 @@ contract BondBoundTest is BondFixture {
 
     function test_aRawNonceQuoteIsNotABoundOne() public {
         Rig memory g = newRig();
-        enrol(g);
         (bytes memory q, bytes32 r, bytes32 s) = quoteFor(g, DIGEST);
         vm.expectRevert(INoxMachineBondTypes.QuoteMismatch.selector);
         this.attempt(g, _posture(), q, r, s);
@@ -103,7 +100,6 @@ contract BondBoundTest is BondFixture {
 
     function test_reattestsBound() public {
         Rig memory g = newRig();
-        enrol(g);
         (bytes memory q, bytes32 r, bytes32 s) = _kernelQuote(g, _posture());
         _attempt(g, _posture(), q, r, s);
         vm.roll(block.number + 10);

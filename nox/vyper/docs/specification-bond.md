@@ -18,7 +18,7 @@ debt. Per attestation: the release and the registry anchor named. Totals:
 `undistributed`, `credit`, `totalCredit`, the warming bond and its time,
 and the draw tree (`bond_draw.vy`, a Fenwick tree over 2^20 slots).
 Immutables: token, settlement, jury, registry, quote check, up
-to three further clients, up to four enrolment roots, up to four genesis
+to three further clients, the TPM challenge, up to four genesis
 releases, `minBond`, the deployment time, the cap start and ceiling.
 
 A machine id is `keccak256(abi_encode(keccak256("NONOS.nox.machine.v1"),
@@ -30,7 +30,7 @@ release and fewer than 180 days have passed since deployment.
 
 | Function | Caller | Effect |
 |---|---|---|
-| `register(r, posture, quote, sigR, sigS, enrolProof, amount) -> bytes32` | the operator in `r` | Requires nonzero operator and owner, the caller to be that operator, an unregistered machine, an attestation key whose leaf reaches an enrolment root by a sorted-pair Merkle proof of at most 32 nodes, or, with an empty proof, a leaf `NoxEnrolment` admitted (`specification-enrolment.md`), `amount >= minBond`, room under the cap, a solvent bond, a release that counts, and a quote that answers `sha256(abi_encode(keccak256("NONOS.nox.quote.v1"), chain id, bond, machine id, operator, refBlock, blockhash(refBlock)))` with `refBlock` one of the last 256 blocks. Assigns the next draw slot and pulls `amount`. |
+| `register(r, posture, quote, sigR, sigS, amount) -> bytes32` | the operator in `r` | Requires nonzero operator and owner, the caller to be that operator, an unregistered machine, `amount >= minBond`, room under the cap, a solvent bond, a release that counts, and a quote that answers `sha256(abi_encode(keccak256("NONOS.nox.quote.v1"), chain id, bond, machine id, operator, refBlock, blockhash(refBlock)))` with `refBlock` one of the last 256 blocks. Assigns the next draw slot and pulls `amount`. |
 | `reattest(machineId, image, anchorId, refBlock, posture, quote, sigR, sigS)` | operator | Records a new attestation on a fresh quote and makes its release current. |
 | `topUpBond(machineId, amount)` | anyone | Adds to the bond of an active machine after harvesting its share; requires room under the cap and a solvent bond. |
 | `warm(machineId)` | anyone | Moves warming bond into the draw 7 days after it was added. |
@@ -91,8 +91,8 @@ Events: `Registered`, `PostureAttested` (with every attestation),
 `CreditWithdrawn`, `Slashed` (reason 1 equivocation, 2 contradiction, 3
 `slashFor`), `Forfeited`.
 
-Reverts: `"zero address"`, `"zero release"`, `"bad parameters"`, `"no
-roots"`, `"quote check"`, `"already registered"`, `"not enrolled"`,
+Reverts: `"zero address"`, `"zero release"`, `"bad parameters"`,
+`"quote check"`, `"already registered"`,
 `"bond too small"`, `"over cap"`, `"insolvent"`, `"release not live"`,
 `"stale ref block"`, `"unknown machine"`, `"not operator"`, `"not
 owner"`, `"not active"`, `"not exiting"`, `"exit pending"`, `"still
@@ -107,7 +107,7 @@ the reasons of NoxQuoteCheck.
 | `EXIT_DELAY` | 21 days |
 | `WARMUP` | 7 days |
 | `GENESIS_PERIOD` | 180 days |
-| clients, enrolment roots, genesis releases | at most 4 each (the registry is client 0) |
+| clients, genesis releases | at most 4 each (the registry is client 0) |
 | draw tree | 2^20 slots |
 | `DRAW_CAP_MULT` | 6 (a draw weight counts at most 6 `minBond`) |
 | `MIN_JURY_MACHINES` | 25 (NoxJury `juryReady`) |

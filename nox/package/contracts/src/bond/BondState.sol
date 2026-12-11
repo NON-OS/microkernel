@@ -40,7 +40,6 @@ abstract contract BondState is INoxMachineBond, Guarded, ReentrancyGuard {
     mapping(uint32 => bytes32) internal machineAtSlot;
     mapping(bytes32 => mapping(uint32 => bytes32)) public attestedRelease;
     mapping(bytes32 => Release) public releases;
-    mapping(bytes32 => bool) public enrolRoots;
     mapping(address => uint256) public credit;
     /// Contracts besides the settlement and the jury that may lock and
     /// slash, fixed at construction (abi/NOX_WORK_V1_2.md).

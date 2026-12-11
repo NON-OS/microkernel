@@ -28,7 +28,7 @@ reads state through the URL anvil was given. On the node, in order:
    only) to pay 1000 NOX to the second anvil account (the machine owner),
    25 NOX to the third (the buyer) and 100 NOX to the meter test payer;
 3. the owner registers a machine on a TPM quote signed by a fixed P-256
-   attestation key enrolled at deployment, under the genesis release of the
+   attestation key, under the genesis release of the
    quote image; seven days later the machine is warmed;
 4. the owner lists a paid install signed by the machine operator, 25 NOX
    per install, and the buyer buys it;
@@ -107,7 +107,7 @@ DEPOSIT, CUMULATIVE, EXPIRY = 100 * E18, 7 * E18, 1_799_000_000
 UNIT_SECOND = keccak(b"second")
 
 TAG = {k: keccak(f"NONOS.nox.{k}.v1".encode())
-       for k in ("machine", "enrol", "quote", "listing", "order", "channel")}
+       for k in ("machine", "quote", "listing", "order", "channel")}
 LISTING_T = "(uint8,uint8,bytes32,uint256,address,bytes32,bytes32,uint256,bytes32)"
 STATEMENT_T = "(bytes32,uint8,bytes32,uint64,bytes32,bytes32,uint32)"
 REGISTRATION_T = "(bytes32,bytes32,bytes32,address,address,bytes32,bytes32,uint64)"
@@ -236,18 +236,16 @@ def config():
     the configuration deploy_plan.plan() takes. tools/escrow_pins.py deploys
     from the same inputs."""
     q = quote(b"\x00" * 32, DIGEST)
-    _, x, y = ak_point()
     return {
         "deployer": DEPLOYER, "nonce": 0, "token": NOX,
         "team": DEPLOYER,
-        "enrol_roots": [keccak(keccak(encode(["bytes32"] * 4, [TAG["enrol"], EK, x, y]))).hex()],
         "genesis_images": [{"pcr_select_hash": hashlib.sha256(selection(q)).hexdigest(),
                             "pcr_digest": DIGEST.hex(),
                             "capsule_measurements": [c.hex() for c in CAPSULES]}],
         "min_bond": BOND, "bond_cap_start": 10**25, "bond_cap_ceiling": 10**27,
         "cap_start": 10**25, "cap_ceiling": 10**27, "jury_fee": 50 * E18,
         "registry_jury_fee": 50 * E18, "registry_stake": 100 * E18,
-        "bounty_jury_fee": 50 * E18, "enrol_jury_fee": 50 * E18, "escrow_cap_start": 10**25, "escrow_cap_ceiling": 10**27,
+        "bounty_jury_fee": 50 * E18, "tpm_jury_fee": 50 * E18, "escrow_cap_start": 10**25, "escrow_cap_ceiling": 10**27,
     }
 
 
@@ -308,7 +306,7 @@ def register(node, at, release, image, rset):
     node("anvil_setBalance", op, hex(E18))
     node.send(op, NOX, calldata("approve(address,uint256)", bond, BOND), "approve bond")
     node.send(op, bond, calldata(f"register({REGISTRATION_T},{POSTURE_T},bytes,bytes32,bytes32,"
-                                    "bytes32[],uint256)", reg, posture, q, r, s, [], BOND), "register")
+                                    "uint256)", reg, posture, q, r, s, BOND), "register")
     node("anvil_stopImpersonatingAccount", op)
     node.clock += WARMUP
     node.send(DEPLOYER, bond, calldata("warm(bytes32)", mid), "warm")

@@ -20,7 +20,7 @@
 
 use nonos_hash::sha256;
 use nonos_marketplace_abi::Keccak;
-use nonos_nox_config::{ENROL_TAG, MACHINE_TAG, QUOTE_TAG};
+use nonos_nox_config::{MACHINE_TAG, QUOTE_TAG};
 
 use crate::abi::{addr_word, u64_word, word};
 
@@ -75,12 +75,6 @@ impl Registration {
     /// keccak256(abi.encode(MACHINE_TAG, ekHash)): one TPM, one machine.
     pub fn machine_id(&self, k: &impl Keccak) -> [u8; 32] {
         k.keccak256(&[MACHINE_TAG, self.ek_hash].concat())
-    }
-
-    /// The OZ standard-tree leaf the enrolment root must hold.
-    pub fn enrol_leaf(&self, k: &impl Keccak) -> [u8; 32] {
-        let inner = k.keccak256(&[ENROL_TAG, self.ek_hash, self.ak_x, self.ak_y].concat());
-        k.keccak256(&inner)
     }
 
     /// The 32 bytes the TPM must put in the extraData of the quote: SHA-256 of

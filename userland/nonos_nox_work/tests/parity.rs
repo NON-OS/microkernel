@@ -75,7 +75,6 @@ fn every_id_and_call_is_the_contracts() {
     let body = l.body(&Host);
     let lines = [
         ("machine_id", machine.to_vec()),
-        ("enrol_leaf", r.enrol_leaf(&Host).to_vec()),
         ("quote_nonce", r.quote_nonce(&Host, DEVNET, &BOND, &[0xee; 32]).to_vec()),
         ("listing_body", body.to_vec()),
         ("listing_id", id.to_vec()),
@@ -88,13 +87,7 @@ fn every_id_and_call_is_the_contracts() {
         ("buy_escrowed", buy_escrowed(&id, 25_000_000_000_000_000_000)),
         (
             "register",
-            register(
-                &r,
-                &[0xc0; 145],
-                (&[0x12; 32], &[0x34; 32]),
-                &[[0xab; 32], [0xcd; 32]],
-                1_000_000_000_000_000_000_000,
-            ),
+            register(&r, &[0xc0; 145], (&[0x12; 32], &[0x34; 32]), 1_000_000_000_000_000_000_000),
         ),
         (
             "register_bound",
@@ -109,7 +102,6 @@ fn every_id_and_call_is_the_contracts() {
                 },
                 &[0xc0; 145],
                 (&[0x12; 32], &[0x34; 32]),
-                &[[0xab; 32], [0xcd; 32]],
                 1_000_000_000_000_000_000_000,
             ),
         ),

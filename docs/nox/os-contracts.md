@@ -119,7 +119,7 @@ Each figure in [`os-features.md`](os-features.md) is a constant of the Vyper set
 | Constant | Value | Command |
 |---|---|---|
 | `EXIT_DELAY`, `WARMUP`, `GENESIS_PERIOD` | 21, 7 and 180 days | `grep -n "^EXIT_DELAY\|^WARMUP\|^GENESIS_PERIOD" nox/vyper/src/bond_state.vy` |
-| bond clients, enrolment roots, genesis releases | at most 4 each, the registry being the first client | `grep -n "^MAX_" nox/vyper/src/bond_state.vy` |
+| bond clients, genesis releases | at most 4 each, the registry being the first client | `grep -n "^MAX_" nox/vyper/src/bond_state.vy` |
 | `seatLock()` | minimum bond / 10 | `grep -n -A5 "def seatLock" nox/vyper/src/NoxMachineBond.vy` |
 | fee and split | amount / 10; team 3/10, creators 1/5, work the rest | `sed -n "/^FEE_DIVISOR/p;/^def parts/,/^$/p" nox/vyper/src/fee_split.vy` |
 | `EPOCH` | 604,800 s | `grep -n "^EPOCH" nox/vyper/src/settle_ledger.vy` |

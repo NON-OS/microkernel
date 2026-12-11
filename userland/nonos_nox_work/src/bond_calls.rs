@@ -32,8 +32,8 @@ use nonos_nox_config::MACHINE_TAG;
 use crate::abi::{addr_word, encode, u128_word, u64_word, word, Arg};
 
 /// register((bytes32,bytes32,bytes32,address,address,bytes32,bytes32,uint64),
-/// (bytes32,bytes32,uint8,bool,uint32,uint32),bytes,bytes32,bytes32,bytes32[],uint256).
-pub const BOND_REGISTER: [u8; 4] = [0x66, 0xab, 0x16, 0x5a];
+/// (bytes32,bytes32,uint8,bool,uint32,uint32),bytes,bytes32,bytes32,uint256).
+pub const BOND_REGISTER: [u8; 4] = [0x13, 0x8b, 0xf8, 0xb3];
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct BondRegistration {
@@ -104,17 +104,11 @@ pub fn bond_register(
     p: &BondPosture,
     quote: &[u8],
     sig: (&[u8; 32], &[u8; 32]),
-    enrol_proof: &[[u8; 32]],
     amount: u128,
 ) -> Vec<u8> {
     let (rw, pw) = (r.words(), p.words());
-    let tail = [
-        Arg::Bytes(quote),
-        Arg::Word(*sig.0),
-        Arg::Word(*sig.1),
-        Arg::Words(enrol_proof),
-        Arg::Word(u128_word(amount)),
-    ];
+    let tail =
+        [Arg::Bytes(quote), Arg::Word(*sig.0), Arg::Word(*sig.1), Arg::Word(u128_word(amount))];
     let args: Vec<Arg> = each(&rw).chain(each(&pw)).chain(tail).collect();
     encode(BOND_REGISTER, &args)
 }

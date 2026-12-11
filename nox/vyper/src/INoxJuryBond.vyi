@@ -35,10 +35,10 @@ def nox() -> IERC20:
 
 @view
 @external
-def enrolment() -> address:
+def tpmChallenge() -> address:
     """
-    @notice Returns the enrolment contract the bond reads.
-    @return The NoxEnrolment address, or zero.
+    @notice Returns the TPM challenge contract the bond names.
+    @return The NoxTpmChallenge address, or zero.
     """
     ...
 

@@ -12,7 +12,7 @@ counsel.
   0% buy and 3% sell tax on the listed pair. These contracts mint nothing.
 - The contracts have no owner and no upgrade path. A timelock can change
   the fee (at most 10%), the jury fees, the registry stake, the minimum
-  bond, the caps, the accepted releases and enrolment roots. A guardian can
+  bond, the caps, the accepted releases. A guardian can
   pause new inflows and revoke releases. Neither can move a balance
   ([GOVERNANCE.md](GOVERNANCE.md)).
 - Machines lock NOX as a bond. A machine proven to equivocate or

@@ -48,7 +48,6 @@ pub(crate) fn every() -> Vec<Publisher> {
             quote: vec![0xc0; 145],
             sig_r: [0x12; 32],
             sig_s: [0x34; 32],
-            enrol_proof: vec![[0xab; 32], [0xcd; 32]],
             amount: 1_000,
         },
         WithdrawSaleCredit { to: [3; 20] },

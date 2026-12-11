@@ -46,8 +46,8 @@ def test_os_calls_match_the_compiled_bond():
                     b(0x44), 21_000_123)
     abi = _abi()
     want = {
-        "register": _call(abi["register"], [registration, posture, quote, *sig,
-                                            [b(0xab), b(0xcd)], 10 ** 21], "register"),
+        "register": _call(abi["register"], [registration, posture, quote, *sig, 10 ** 21],
+                          "register"),
         "reattest": _call(abi["reattest"], [b(0x55), b(0x66), b(0x00), 21_000_456, posture, quote,
                                             *sig], "reattest"),
     }
