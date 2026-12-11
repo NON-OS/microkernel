@@ -22,21 +22,33 @@ use super::memory::Memory;
 use super::segment::fill_segment;
 use super::wipe::wipe;
 
+/// What runs after every segment. A trait, not a closure, so the fill stays
+/// inside what the extraction translates; derive.rs adapts those of the caller.
+pub(super) trait Between {
+    fn between(&mut self);
+}
+
 /*
  * Within a slice no lane references the segment another lane is filling,
  * so filling the lanes one after another gives what parallel lanes
  * give.
  */
-pub(super) fn fill_all(shape: &Shape, mem: &mut Memory, between: &mut dyn FnMut()) {
+pub(super) fn fill_all<B: Between>(shape: &Shape, mem: &mut Memory, after: &mut B) {
     let mut scratch: Block = [0u64; 128];
-    for pass in 0..shape.passes {
-        for slice in 0..SLICES {
-            for lane in 0..shape.lanes {
+    let mut pass = 0;
+    while pass < shape.passes {
+        let mut slice = 0;
+        while slice < SLICES {
+            let mut lane = 0;
+            while lane < shape.lanes {
                 let at = Position { pass, lane, slice, index: 0 };
                 fill_segment(shape, mem, at, &mut scratch);
-                between();
+                after.between();
+                lane += 1;
             }
+            slice += 1;
         }
+        pass += 1;
     }
     wipe(&mut scratch);
 }

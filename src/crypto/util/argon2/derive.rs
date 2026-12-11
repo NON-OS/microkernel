@@ -18,7 +18,7 @@
 //! back wiped. At most `MAX_M_KIB` of it is ever asked for.
 
 use super::ends::{first_block, h0, tag, Inputs};
-use super::fill::fill_all;
+use super::fill::{fill_all, Between};
 use super::index::{Shape, SLICES};
 use super::memory::Memory;
 use super::params::{Argon2Error, Params};
@@ -56,7 +56,7 @@ pub fn argon2(
         }
     }
     secure_zero(&mut seed);
-    fill_all(&shape, &mut mem, between);
+    fill_all(&shape, &mut mem, &mut Call(between));
     let mut last = *mem.at(lane_len - 1);
     for lane in 1..lanes {
         let other = mem.at(lane * lane_len + lane_len - 1);
@@ -65,4 +65,13 @@ pub fn argon2(
     tag(&last, out);
     wipe(&mut last);
     Ok(())
+}
+
+/// The caller `between`, as the Between of the fill.
+struct Call<'a>(&'a mut dyn FnMut());
+
+impl Between for Call<'_> {
+    fn between(&mut self) {
+        (self.0)()
+    }
 }
