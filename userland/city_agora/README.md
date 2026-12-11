@@ -20,7 +20,8 @@ servers. `no_std` with `alloc`.
     (abi/review.md), at most `RECORD_MAX` bytes.
 
   A frame a peer must answer carries the address of the sender, the only way
-  back. What would not fit one payload is refused before it is sent.
+  back. What would not fit one payload is refused before it is sent, and a
+  frame with a reserved bit set is read as a later version and refused.
 - `answer`: the answer of the host to an ask, at most `PARTS_PER_ASK` parts, or
   a refusal when the log is closed.
 - `Visit`: the side of the visitor.
@@ -35,7 +36,7 @@ servers. `no_std` with `alloc`.
   - `hello`, `visit` and `say` return frames to send.
   - `on_message` handles one delivered message. It remembers greetings,
     answers asks or refuses them as the user decided, lays parts and asks
-    for the next run, and keeps refusals.
+    for the next run, and keeps the refusal of a visit open here, once.
   - A visit served, a visit completed and a message sent or heard become
     `Note`s, records for the log of the city.
 - `carry`: reviews between cities. `Agora::share` sends each review written
@@ -55,8 +56,21 @@ Tests:
   seals, and both record the visit. A message is recorded on both sides
   under one digest. A closed city refuses.
 - `tests/nymwire.rs`: the IPC header, and records joined and dropped.
+- `tests/refusals.rs`: a refusal of a visit never asked for is not kept,
+  and one refusal is kept once.
 - `tests/reviews.rs`: the review frame, the hourly shares of one peer and
   of all, a review that meets no one, each review to each peer once.
 - `tests/visit.rs`: logs rebuilt byte for byte from scrambled deliveries;
   an unsealed tail held but not drawn; closed logs, changed bytes and stray
   parts.
+
+Fuzz (`fuzz/`, in `fuzz/targets.json`):
+- `ncty`: any bytes as a frame, refused in words or read as the frame
+  whose bytes they are, byte for byte.
+- `inbound`: any batch from net.nym, joined and handled with a visit open:
+  no message past `JOIN_MAX`, at most one review from one message, never
+  more than `PEERS_MAX` peers.
+
+One hour each with no crash: `ncty` 618,383,383 runs, `inbound`
+45,980,393. The corpus kept in `fuzz/corpus` is that of the runs,
+minimised: 33 frames and 295 batches.

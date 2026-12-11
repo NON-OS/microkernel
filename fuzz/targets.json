@@ -677,6 +677,14 @@
     {
       "crate": "userland/nonos_review",
       "target": "nrv1"
+    },
+    {
+      "crate": "userland/city_agora",
+      "target": "ncty"
+    },
+    {
+      "crate": "userland/city_agora",
+      "target": "inbound"
     }
   ],
   "not_in_ci": [
