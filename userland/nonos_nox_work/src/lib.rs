@@ -31,8 +31,8 @@ pub mod nevl;
 pub mod registration;
 pub mod statement;
 
-pub use calls::{buy, buy_escrowed, claim_bounty, list, register};
+pub use calls::{buy, buy_escrowed, claim_bounty, list, register, register_bound};
 pub use listing::Listing;
 pub use nevl::{wallet_body, WalletOp};
-pub use registration::Registration;
+pub use registration::{Posture, Registration};
 pub use statement::Statement;

@@ -23,8 +23,8 @@ mod host;
 
 use host::Host;
 use nonos_nox_config::{STATEMENT_CLAIM, STATEMENT_LISTING, UNIT_INSTALL};
-use nonos_nox_work::{buy, buy_escrowed, claim_bounty, list, register};
-use nonos_nox_work::{Listing, Registration, Statement};
+use nonos_nox_work::{buy, buy_escrowed, claim_bounty, list, register, register_bound};
+use nonos_nox_work::{Listing, Posture, Registration, Statement};
 
 const FIXTURE: &str = include_str!("fixtures/work_calls.txt");
 const DEVNET: u64 = 31_337;
@@ -90,6 +90,23 @@ fn every_id_and_call_is_the_contracts() {
             "register",
             register(
                 &r,
+                &[0xc0; 145],
+                (&[0x12; 32], &[0x34; 32]),
+                &[[0xab; 32], [0xcd; 32]],
+                1_000_000_000_000_000_000_000,
+            ),
+        ),
+        (
+            "register_bound",
+            register_bound(
+                &r,
+                &Posture {
+                    registry_root: [0x5a; 32],
+                    dma_vendor: 1,
+                    dma_enforcing: true,
+                    unconfined_grants: 0,
+                    identity_devices: 3,
+                },
                 &[0xc0; 145],
                 (&[0x12; 32], &[0x34; 32]),
                 &[[0xab; 32], [0xcd; 32]],

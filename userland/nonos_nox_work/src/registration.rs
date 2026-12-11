@@ -22,7 +22,31 @@ use nonos_hash::sha256;
 use nonos_marketplace_abi::Keccak;
 use nonos_nox_config::{ENROL_TAG, MACHINE_TAG, QUOTE_TAG};
 
-use crate::abi::{addr_word, u64_word};
+use crate::abi::{addr_word, u64_word, word};
+
+/// What the kernel folds beside the challenge into the quote
+/// qualifyingData (src/security/attest_doc/binding.rs), as its attest
+/// document reports it: registerBound recomputes the fold from these.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Posture {
+    pub registry_root: [u8; 32],
+    pub dma_vendor: u8,
+    pub dma_enforcing: bool,
+    pub unconfined_grants: u32,
+    pub identity_devices: u32,
+}
+
+impl Posture {
+    pub fn words(&self) -> [[u8; 32]; 5] {
+        [
+            self.registry_root,
+            word(&[self.dma_vendor]),
+            word(&[u8::from(self.dma_enforcing)]),
+            word(&self.unconfined_grants.to_be_bytes()),
+            word(&self.identity_devices.to_be_bytes()),
+        ]
+    }
+}
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Registration {
