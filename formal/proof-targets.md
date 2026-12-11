@@ -208,7 +208,9 @@ a transfer-closed policy that covered the holdings before it
 mint from an unbadged one), `run_label_confined` (holdings stay within a
 labelled policy, new objects labelled by their one holder) and
 `run_obj_integrity` (notification words, thread levels and memory objects
-change only on authority over them). Axioms as for `run_refines`.
+change only on authority over them). `runs_reachable`
+(`CapCoreLifeRunsRefinement.lean`): runs of `life::run` from a `Ready` state
+with a reachable abstraction stay so. Axioms as for `run_refines`.
 
 ### E8. The class mask change refines `maskSet`: proved
 
