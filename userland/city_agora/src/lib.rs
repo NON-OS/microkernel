@@ -27,6 +27,7 @@ mod decode;
 mod encode;
 pub mod frame;
 mod inbound;
+pub mod nym_says;
 pub mod nymwire;
 mod speak;
 pub mod visit;

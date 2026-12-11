@@ -21,6 +21,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
+use city_agora::nym_says::{says, E_OK, E_RX_EMPTY};
 use city_agora::nymwire::{
     reply, request, OP_ADDRESS, OP_OPEN_SESSION, OP_RECV_BATCH, OP_SEND, OP_SET_DESTINATION,
 };
@@ -30,9 +31,6 @@ use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
 /// A mixnet send builds Sphinx packets and writes them to a gateway.
 const TIMEOUT_MS: u64 = 15_000;
 const REPLY_MAX: usize = 34 * 1024;
-/// net.nym errno when another session holds the one destination.
-const E_BUSY: u16 = 16;
-
 pub struct Line {
     port: u32,
     session: u32,
@@ -55,6 +53,14 @@ impl Line {
     }
 
     fn call(&mut self, op: u16, body: &[u8]) -> Result<Vec<u8>, &'static str> {
+        match self.answer(op, body)? {
+            (E_OK, body) => Ok(body),
+            (code, _) => Err(says(code)),
+        }
+    }
+
+    /// net.nym reply code and body, for a request it answered.
+    fn answer(&mut self, op: u16, body: &[u8]) -> Result<(u16, Vec<u8>), &'static str> {
         self.next = self.next.wrapping_add(1);
         let tx = request(op, self.next, body);
         let mut rx = vec![0u8; REPLY_MAX];
@@ -69,12 +75,9 @@ impl Line {
         if got <= 0 {
             return Err("net.nym did not answer");
         }
-        match reply(&rx[..got as usize]) {
-            Some((0, body)) => Ok(body.to_vec()),
-            Some((E_BUSY, _)) => Err("another app holds the mixnet line"),
-            Some(_) => Err("net.nym refused"),
-            None => Err("net.nym answered in a way it should not"),
-        }
+        let (code, body) =
+            reply(&rx[..got as usize]).ok_or("net.nym answered in a way it should not")?;
+        Ok((code, body.to_vec()))
     }
 
     fn with_session(&self, more: &[u8]) -> Vec<u8> {
@@ -99,6 +102,10 @@ impl Line {
     /// What was delivered since the last read, as batch records.
     pub fn receive(&mut self) -> Result<Vec<u8>, &'static str> {
         let body = self.with_session(&0u32.to_le_bytes());
-        self.call(OP_RECV_BATCH, &body)
+        match self.answer(OP_RECV_BATCH, &body)? {
+            (E_OK, batch) => Ok(batch),
+            (E_RX_EMPTY, _) => Ok(Vec::new()),
+            (code, _) => Err(says(code)),
+        }
     }
 }
