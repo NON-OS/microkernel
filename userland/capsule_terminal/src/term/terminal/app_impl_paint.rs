@@ -55,9 +55,10 @@ impl Terminal {
                 None => self.paint_pane(fb, self.active, 0),
             }
         }
-        // The key that asked for this frame has reached the screen.
+        // The frame has finished painting into its buffer.
         if self.key_at > 0 {
-            let ms = (nonos_libc::mk_uptime_ms() - self.key_at).clamp(0, u32::MAX as i64);
+            let ms =
+                nonos_libc::mk_uptime_ms().saturating_sub(self.key_at).clamp(0, u32::MAX as i64);
             self.cur().key_lat.push(ms as u32);
             self.key_at = 0;
         }

@@ -24,6 +24,7 @@ impl Terminal {
     pub(super) fn on_event_front(&mut self, event: InputEvent) -> EventOutcome {
         if let Some(outcome) = self.world.key(&event) {
             self.world_handoff();
+            self.key_at = 0;
             (self.partial, self.whole_owed) = (false, true);
             return outcome;
         }
@@ -31,8 +32,9 @@ impl Terminal {
         let key = event.kind == nonos_app_skeleton::InputKind::KeyDown;
         // A key-down alone is timed (key_timing.rs).
         let now = if key { nonos_libc::mk_uptime_ms().max(1) } else { 0 };
-        let was = self.key_at;
+        let tab = (self.active, self.tabs.len());
         let outcome = self.on_event_inner(event);
+        let was = if tab == (self.active, self.tabs.len()) { self.key_at } else { 0 };
         let repaint = outcome == EventOutcome::Repaint;
         self.key_at = super::key_timing::timed_from(was, now, key, repaint);
         self.line_only = key && outcome == EventOutcome::Repaint && self.frame_key() == before;

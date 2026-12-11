@@ -14,10 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `latency` times a key from its press to the frame that shows it, and only
-//! a press that asks for a frame (term/terminal/key_timing.rs). On a guest a
-//! key that drew nothing was timed to the next frame of any kind, and the
-//! Terminal reported a worst key of 11306 ms on an idle window.
+//! Terminal key-to-paint timing across an input drain and its frame.
 
 #[path = "../../capsule_terminal/src/term/terminal/key_timing.rs"]
 mod key_timing;
@@ -28,11 +25,19 @@ const APP: &str = include_str!("../../capsule_terminal/src/term/terminal/front.r
 const ON_EVENT: &str =
     include_str!("../../capsule_terminal/src/term/terminal/app_impl_on_event.rs");
 const PAINT: &str = include_str!("../../capsule_terminal/src/term/terminal/app_impl_paint.rs");
+const REPORT: &str = include_str!("../../capsule_terminal/src/command/builtin/nox/latency.rs");
 
 #[test]
 fn a_press_that_asks_for_a_frame_starts_the_clock() {
     assert_eq!(timed_from(0, 500, true, true), 500);
-    assert_eq!(timed_from(120, 500, true, true), 500, "the newest key is timed");
+}
+
+#[test]
+fn the_first_key_keeps_its_wait_when_repaints_share_a_frame() {
+    let first = timed_from(0, 100, true, true);
+    let second = timed_from(first, 140, true, true);
+    let third = timed_from(second, 150, true, true);
+    assert_eq!(160 - third, 60, "the earlier wait belongs to the coalesced frame");
 }
 
 #[test]
@@ -78,7 +83,10 @@ fn the_event_path_times_through_the_rule_and_the_paint_ends_it() {
         before.is_some() && before < handled && handled < rule,
         "the press read before it is handled"
     );
+    let retarget = APP.find("let was = if tab == (self.active, self.tabs.len())");
+    assert!(handled < retarget && retarget < rule, "the pending key follows the same tab");
     assert!(APP.contains("let repaint = outcome == EventOutcome::Repaint;"));
     assert!(!ON_EVENT.contains("key_at"), "no other place starts the clock");
     assert!(PAINT.contains("self.cur().key_lat.push(ms as u32);\n            self.key_at = 0;"));
+    assert!(REPORT.contains("key to paint, last {} frames"));
 }
