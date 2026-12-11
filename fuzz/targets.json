@@ -499,6 +499,10 @@
     {
       "crate": "userland/igc_proofs",
       "target": "igc_rx_reply"
+    },
+    {
+      "crate": "userland/apple_proofs",
+      "target": "rtkit_message"
     }
   ],
   "not_in_ci": [

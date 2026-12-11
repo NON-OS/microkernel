@@ -2,8 +2,9 @@
 # Copyright (C) 2026 NONOS Contributors
 #
 # Host-runnable proofs for the pure parts of the kernel Apple silicon
-# support: which of the sources of a core raised a FIQ, and the register values
-# that quiet one. The source of the kernel is included via #[path].
+# support: which of the sources of a core raised a FIQ, the register values
+# that quiet one, and the RTKit messages the coprocessors exchange. The
+# the source of kernel is included via #[path].
 [package]
 name = "apple_proofs"
 version = "0.1.0"
