@@ -8,6 +8,10 @@ let
   linuxOnly = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.sbsigntool pkgs.tpm2-tools ];
   # QEMU build of the UEFI firmware, the same on every host.
   firmware = "${pkgs.qemu}/share/qemu";
+  # The x86 guest needs x86_64 Linux musl even when the shell runs on ARM.
+  x86Musl = if pkgs.stdenv.hostPlatform.isLinux && pkgs.stdenv.hostPlatform.isx86_64
+    then pkgs.musl
+    else pkgs.pkgsCross.musl64.musl;
   # Every tool, as the packages themselves. The apps put these on PATH
   # (tools/nix/apps.nix): read back off the shell, the list of mkShell holds each
   # the dev output of the package, whose bin has no xorriso, openssl or jq.
@@ -79,7 +83,7 @@ pkgs.mkShell {
   # not link with the gcc of this shell; and the libc.so of musl, also its loader,
   # which the ldmusl guest serves as /lib/ld-musl-x86_64.so.1.
   NONOS_LINUX_MUSL_CC = "${userland.zig}/zig cc -target x86_64-linux-musl";
-  NONOS_LINUX_MUSL_LIBC = "${pkgs.musl}/lib/libc.so";
+  NONOS_LINUX_MUSL_LIBC = "${x86Musl}/lib/libc.so";
   # The same for the guests of an aarch64 image (Guests.mk, NONOS_USER_TARGET).
   NONOS_LINUX_MUSL_LIBC_AARCH64 = "${pkgs.pkgsCross.aarch64-multiplatform-musl.musl}/lib/libc.so";
   # The Go guests' toolchain, as a path: Guests.mk names it as a prerequisite.
