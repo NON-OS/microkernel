@@ -48,7 +48,7 @@ This is host-proven only, never booted on a BE200 or BE201: `iwlwifi_proofs` par
 ## Not supported
 
 - Hidden networks, open, TKIP and Enterprise networks.
-- 6 GHz, HT, VHT and HE rates, rate scaling, QoS and aggregation. Power save is the balanced scheme of Linux only.
+- 6 GHz, HT, VHT and HE rates, rate scaling, QoS and aggregation. Power save is the Linux balanced scheme only.
 - Interrupt-driven operation, roaming, access point and monitor mode.
 
 ## See also

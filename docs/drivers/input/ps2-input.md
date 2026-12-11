@@ -31,7 +31,7 @@ kept once it is posted but the code of a key still held.
 
 ## Lock keys and LEDs
 
-Caps Lock, Num Lock and Scroll Lock toggle the lock state of the driver; Caps Lock
+Caps Lock, Num Lock and Scroll Lock toggle the driver lock state; Caps Lock
 also decides the case of every letter. Between two waits the serve loop sends
 the state to the keyboard when it changed, 0xED and then the bitmap, each
 acknowledged within 200 ms (`set_leds`,

@@ -62,7 +62,7 @@ A machine whose audio the driver cannot play on is not an error. The driver give
 
 | Code | Case | What the person reads |
 |---|---|---|
-| 0 | plays | Sound plays through the speakers of this computer and headphone jack |
+| 0 | plays | Sound plays through the speakers and headphone jack of this computer |
 | 1 | no `driver.hda0` service for the server to send to | No sound hardware was found on this computer |
 | 2 | Intel DSP machine | the audio of this laptop needs the DSP firmware of Intel (SOF), which NONOS does not support |
 | 3 | controller with no codec | The sound controller answered, but no sound chip (codec) is connected to it |
@@ -73,12 +73,12 @@ A machine whose audio the driver cannot play on is not an error. The driver give
 
 ## Intel SST and SOF are not supported
 
-On some Intel laptops the speakers and microphones hang off the audio DSP of Intel over I2S or SoundWire instead of an HD Audio codec. Linux runs those machines with Sound Open Firmware: firmware loaded into the DSP, a topology for the board, and a driver for the codec on that bus. NONOS 0.9.2 has none of these. The HD Audio driver plays only through a codec on the HD Audio link, and there is no DSP driver in the tree.
+On some Intel laptops the speakers and microphones hang off the Intel audio DSP over I2S or SoundWire instead of an HD Audio codec. Linux runs those machines with Sound Open Firmware: firmware loaded into the DSP, a topology for the board, and a driver for the codec on that bus. NONOS 0.9.2 has none of these. The HD Audio driver plays only through a codec on the HD Audio link, and there is no DSP driver in the tree.
 
 What the driver does on such a machine:
 
 - An Intel SST engine, the Haswell and Broadwell ULT audio DSP (8086:9c36, 9cb6) or the Atom LPE engine (8086:0f28, 22a8, 119a), is never run as an HD Audio controller, since its registers belong to the DSP and not to HD Audio (`intel_sst`, [`userland/capsule_driver_hda/src/controller/sst.rs:40-44`](../../userland/capsule_driver_hda/src/controller/sst.rs#L40-L44 "intel_sst")). Its presence is logged as `[HDA] intel sst dsp 8086:<id> found, needs the SOF DSP driver, which NONOS does not have` and sets the verdict to code 2 (`start`, [`userland/capsule_driver_hda/src/start.rs:42-53`](../../userland/capsule_driver_hda/src/start.rs#L42-L53 "intel_sst")).
-- An Intel HD Audio function from Skylake on (the `AZX_DRIVER_SKL` ids) that reports class 0x04 and subclass 0x80 is its DSP, which only SOF runs. It is neither claimed nor driven; it is named the same way, with the same line and code 2, so a machine whose only audio function it is says it needs SOF instead of "no device present" (`intel_dsp`, `userland/capsule_driver_hda/src/controller/sst.rs`). The other 0x0480 functions of Intel, the IPU cameras, are not on the id list and name nothing.
+- An Intel HD Audio function from Skylake on (the `AZX_DRIVER_SKL` ids) that reports class 0x04 and subclass 0x80 is its DSP, which only SOF runs. It is neither claimed nor driven; it is named the same way, with the same line and code 2, so a machine whose only audio function it is says it needs SOF instead of "no device present" (`intel_dsp`, `userland/capsule_driver_hda/src/controller/sst.rs`). The Intel other 0x0480 functions, the IPU cameras, are not on the id list and name nothing.
 - An Intel controller that can route audio through a DSP (`dsp_capable`, [`userland/capsule_driver_hda/src/controller/intel/identity.rs:41-43`](../../userland/capsule_driver_hda/src/controller/intel/identity.rs#L41-L43 "dsp_capable")) and whose link has no codec, or only the HDMI codec of the display, is judged to need SOF, code 2 (`judge`, [`userland/capsule_driver_hda/src/controller/verdict.rs:53-64`](../../userland/capsule_driver_hda/src/controller/verdict.rs#L53-L64 "judge")).
 - An AMD audio coprocessor, vendor 1022 with class 0x04 and subclass 0x80, is the same case for AMD and gives code 6 (`amd_acp`, [`userland/capsule_driver_hda/src/controller/intel/identity.rs:60-62`](../../userland/capsule_driver_hda/src/controller/intel/identity.rs#L60-L62 "amd_acp")).
 
@@ -88,9 +88,9 @@ A DSP-capable Intel controller that does have an analog codec plays through it a
 
 A USB Audio Class device is driven by `driver.usb_audio0` over the xHCI isochronous OUT endpoint. While it says a device is ready, the audio server plays through it instead of the fixed sink (`with_usb`, `userland/capsule_audio/src/sink/choose.rs`).
 
-- The device counts as gone when three isochronous batches fail (`LOST_AFTER`, `userland/capsule_driver_usb_audio/src/serve/loss.rs`), or when the connect status of its port reads empty. The port is read about once a second, while the device plays as much as while it is idle (`look_now`, `userland/capsule_driver_usb_audio/src/serve/look.rs`).
+- The device counts as gone when three isochronous batches fail (`LOST_AFTER`, `userland/capsule_driver_usb_audio/src/serve/loss.rs`), or when its port connect status reads empty. The port is read about once a second, while the device plays as much as while it is idle (`look_now`, `userland/capsule_driver_usb_audio/src/serve/look.rs`).
 - A device that is gone is given back: its slot is disabled and its port is searched again (`give_back`, `userland/capsule_driver_usb_audio/src/serve/gone.rs`).
-- The driver then answers the next write `E_NODEV` of the server, and the server chooses its output again at once rather than at its two-second check, so playback moves to the fixed sink (`rechoose_now`, `userland/capsule_audio/src/server/pump_rule.rs`). The period it was writing is kept and goes out first on the fixed sink.
+- The driver then answers the server next write `E_NODEV`, and the server chooses its output again at once rather than at its two-second check, so playback moves to the fixed sink (`rechoose_now`, `userland/capsule_audio/src/server/pump_rule.rs`). The period it was writing is kept and goes out first on the fixed sink.
 
 This is written and tested on the host (`usb_audio_proofs`, `audio_proto_proofs`); no boot of it is recorded yet, and `driver.usb_audio0` is not in the shipped images until its publisher key is made.
 
@@ -114,7 +114,7 @@ With Debug granted the driver writes `[HDA]` lines and the server `[AUDIO]` line
 
 ## How this is checked
 
-- [Proof crates](../overview/glossary-peer-list.md#proof-crate), all passing: `hda_proofs` puts modelled codecs on the link, among them a Realtek ALC236, an ALC269, an Intel display codec and the duplex of QEMU codec, and holds the reset, the verb rings, the codec walk, the Realtek steps, the jack and the verdicts (116 tests); `audio_proto_proofs` holds the wire format, the refusals and the volume (38); `desktop_proofs` holds the volume key rules among its 230 tests.
+- [Proof crates](../overview/glossary-peer-list.md#proof-crate), all passing: `hda_proofs` puts modelled codecs on the link, among them a Realtek ALC236, an ALC269, an Intel display codec and the QEMU duplex codec, and holds the reset, the verb rings, the codec walk, the Realtek steps, the jack and the verdicts (116 tests); `audio_proto_proofs` holds the wire format, the refusals and the volume (38); `desktop_proofs` holds the volume key rules among its 230 tests.
 - The QEMU run target attaches an `intel-hda` controller with an `hda-duplex` codec (`QEMU_AUDIO`, [`mk/10-qemu.mk:110`](../../mk/10-qemu.mk#L110 "QEMU_AUDIO")).
 - Intel HD Audio and the volume keys have one real-hardware report. Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), hardware report of 6 October 2026; the image commit was not recorded.
 

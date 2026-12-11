@@ -4,7 +4,7 @@ Part of [Platform](platform.md).
 
 ## VT-d and AMD-Vi
 
-The [IOMMU](../overview/glossary-hardware-broker.md#iommu) is what confines the DMA of a driver to
+The [IOMMU](../overview/glossary-hardware-broker.md#iommu) is what confines a driver DMA to
 the buffers the [hardware broker](../overview/glossary-hardware-broker.md#hardware-broker) gave
 it. Every image is built with `nonos-arch-iommu`, `nonos-iommu-enforce`,
 `nonos-iommu-intremap` and `nonos-iommu-amdvi` as part of the core feature

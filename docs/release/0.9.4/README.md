@@ -27,8 +27,8 @@ roadmap page, the row here names it and does not repeat it.
 The carrier board is outside 0.9.4.
 
 Areas: **kernel** (kernel core, capabilities, IPC, the thought, boot chain,
-formal), **engine** (Tide, CPU kernels, agents, the Mesh, the agent of the bot
-loop), **desktop** (the City, design system, applications, browser, Tor and
+formal), **engine** (Tide, CPU kernels, agents, the Mesh, the agent loop of the
+bot), **desktop** (the City, design system, applications, browser, Tor and
 Nym, localisation, the Agora and NOX, the bot GitHub client), **platform**
 (runtimes, Linux layer, terminal, editor, storage, drivers, power,
 installer, updates), **apple** (the native M5), **release** (the release

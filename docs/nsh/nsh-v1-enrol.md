@@ -100,8 +100,8 @@ the machine of the operator.
    The machine is asked for a `NONOSATT` version 6 document over it.
 3. **body.** From the document, the nonce, the AK, the host keys, the host
    name, the fleet id, the release loader digests, the expected boot
-   applications, a validity of 1 to 3650 days and the public of the authority
-   key, the tool makes every field of the certificate before `sig`. It
+   applications, a validity of 1 to 3650 days and the public key of the
+   authority, the tool makes every field of the certificate before `sig`. It
    refuses unless:
    - the document parses as version 6, answers the enrolment challenge,
      its quote passes step 3, and its log replays to PCRs 0, 1, 2, 4, 7

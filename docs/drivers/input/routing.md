@@ -35,7 +35,8 @@ A grab is decided in this order (`may_grab`, same file):
 1. While the trusted band is up, only its holder may grab.
 2. A grabber may grab while its window has focus, and `desktop_shell` while no
    window has focus. With no window manager answering, the name alone decides.
-3. Over a focused window, `desktop_shell` may also grab while the last key-down of the user or press went to it. The router keeps that record itself, from what
+3. Over a focused window, `desktop_shell` may also grab while the last
+   key-down or press of the user went to it. The router keeps that record itself, from what
    it delivered (`route/recent.rs`). A capsule can't report input of its own
    into it.
    - The rule covers a menu the shell opens on a click over a focused app: the

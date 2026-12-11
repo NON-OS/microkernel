@@ -7,7 +7,7 @@ The four USB network [capsules](../../overview/glossary-boot-root-record.md#caps
 | `capsule_driver_cdc_ecm` | `driver.cdc_ecm0`, 4250 | a communications interface of subclass 0x06 with a Union and an Ethernet Networking descriptor |
 | `capsule_driver_cdc_ncm` | `driver.cdc_ncm0`, 4252 | a communications interface of subclass 0x0D, protocol 0, with the NCM descriptor |
 | `capsule_driver_rndis` | `driver.rndis0`, 4254 | three RNDIS control classes, listed below |
-| `capsule_driver_ax88179` | `driver.ax88179_0`, 4256 | 13 vendor:product pairs with the vendor interface of the chip, listed below |
+| `capsule_driver_ax88179` | `driver.ax88179_0`, 4256 | 13 vendor:product pairs with the chip vendor interface, listed below |
 | `capsule_driver_rtl8153` | `driver.rtl8153_0`, 4258 | sixteen RTL8153-family ids in their vendor configuration, an RTL8153 or RTL8153B chip inside |
 
 - CDC-ECM: `find_ecm` takes the first communications interface of subclass 0x06 at alternate 0 whose Union it masters and names a CDC Data interface, with a 13-byte Ethernet Networking descriptor and a data alternate 1 holding exactly one bulk IN and one bulk OUT (`userland/capsule_driver_cdc_ecm/src/ecm/function.rs`, `find_ecm`; `union.rs`, `data.rs`). Before configuring it holds every interface of the configuration with the host, and stops if another driver holds one (`claim.rs`). It binds the ECM configuration of an RTL8153 adapter like those of any other device, when it reaches the port before the RTL8153 capsule does; either then serves the adapter. One Ethernet frame goes in each bulk transfer, with one padding byte when its length is a multiple of 64 or of the packet size (`userland/capsule_driver_cdc_ecm/src/ecm/frame.rs`, `padded_len`).

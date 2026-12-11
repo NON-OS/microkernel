@@ -14,8 +14,8 @@ other axiom, and on an axiom declaration anywhere in `formal/`.
 
 `capability_monotonicity` says that in every reachable state, a capsule holds
 no capability outside what its manifest declared, required or optional, under
-the image ceiling. It also holds nothing above its publisher certificate
-ceiling, and nothing outside the envelope recorded when it was spawned. The
+the image ceiling. It also holds nothing above the certificate ceiling of
+its publisher, and nothing outside the envelope recorded when it was spawned. The
 proof runs over every step, including the grant syscall, and needs no
 assumption about who holds Admin. The first version of the model could not
 prove this, for a reason given below under what the proofs found.

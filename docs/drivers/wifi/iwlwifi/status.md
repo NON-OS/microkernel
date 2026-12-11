@@ -13,7 +13,7 @@ The status reply carries the stage byte the panel shows, then the step bring-up 
 | 7 | boot to ALIVE failed | `FirmwareFailed`, or `PowerFailed` for 0x11 to 0x13 and 0x70 | 0x11 to 0x13 start, 0x21 to 0x23 layout, 0x30 no ALIVE, 0x41 to 0x43 no ALIVE notice, 0x5ssss ALIVE status, 0x61 to 0x63 PNVM, 0x70 |
 | 8 | a post-ALIVE command failed | `FirmwareFailed` | 0x01ggcc0w for a command (group, command, wait result), 0x0200000w for INIT_COMPLETE, 0x03000000 NVM, 0x04000000 MCC, 0x05000000 unsupported API |
 | 9 | the firmware raised its error cause while running | `FirmwareFailed` | 0 |
-| 10 | the Bus Master of the device did not read back stopped, or the broker refused to turn it on | `NoDma` | 1 not stopped, 2 refused |
+| 10 | the device Bus Master did not read back stopped, or the broker refused to turn it on | `NoDma` | 1 not stopped, 2 refused |
 | 11 | a firmware command went unanswered | `FirmwareFailed` | 0 |
 | 12 | a transmitted frame went unanswered for 2.5 s | `FirmwareFailed` | 0 |
 
@@ -36,7 +36,7 @@ The capsule links two files from `nonos-bootloader/firmware/intel/` with `includ
 
 ## Tests
 
-`iwlwifi_proofs` compiles the source of the driver with `#[path]` and runs the SO boot to ALIVE, the passive scan, and WPA2 and WPA3-SAE joins with data both ways against `gen3_model` and a scripted access point. The flake check `proofs-iwlwifi_proofs` passed with 205 tests on this commit. These tests do not show that the firmware of a real card accepts the commands.
+`iwlwifi_proofs` compiles the driver source with `#[path]` and runs the SO boot to ALIVE, the passive scan, and WPA2 and WPA3-SAE joins with data both ways against `gen3_model` and a scripted access point. The flake check `proofs-iwlwifi_proofs` passed with 205 tests on this commit. These tests do not show that a real card firmware accepts the commands.
 
 ```sh
 cd userland/iwlwifi_proofs && cargo test --release --config profile.release.overflow-checks=true

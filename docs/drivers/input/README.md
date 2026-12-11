@@ -17,9 +17,9 @@ In a virtual machine the absolute pointer comes from `capsule_driver_vmmdev`
 (VirtualBox mouse integration) or `capsule_driver_vmmouse` (the VMware and
 QEMU vmmouse). Each switches the host into absolute mode last in its
 bring-up and has no way to switch it back if the capsule dies: the kernel
-runs no driver code at the exit of a capsule, and neither device offers a reset
-the broker could use. The PS/2 pointer of the host then stays still until the VM
-is reset or the driver starts again (the README of each driver, Failure model).
+runs no driver code at a capsule exit, and neither device offers a reset
+the broker could use. The host PS/2 pointer then stays still until the VM
+is reset or the driver starts again (each driver README, Failure model).
 
 Each driver is its own [capsule](../../overview/glossary-boot-root-record.md#capsule) in ring 3,
 and none of them decides which window gets the input. Only the PS/2 driver holds

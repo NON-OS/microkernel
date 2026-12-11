@@ -42,7 +42,7 @@ One namespace is served per controller: the first active NSID the list names. It
 - FLBAS selects a format the namespace has;
 - that format carries no metadata;
 - its block size is 512 or 4096 bytes;
-- the MDTS of the controller lets one command move at least one block.
+- the controller MDTS lets one command move at least one block.
 
 Otherwise the controller is still served for identify and health, and read and write requests answer `E_NODEV` ([`userland/capsule_driver_nvme/src/server/handlers/read.rs:27-30`](../../../userland/capsule_driver_nvme/src/server/handlers/read.rs#L27-L30 "E_NODEV"), `E_NODEV`). The kernel addresses 512-byte sectors and maps them onto a 4096-byte namespace itself; see [Storage drivers](README.md#sector-sizes).
 

@@ -10,8 +10,8 @@ Part of [IOMMU](iommu.md).
   RMRR), which keeps those ranges alone; anything the scan did not find is
   denied.
 - When a [driver capsule](../overview/glossary-dma-pool.md#driver-capsule) claims a
-  device behind a unit in service, the device moves into the own of that capsule
-  [IOMMU domain](../overview/glossary-hardware-broker.md#iommu-domain), which maps only the DMA
+  device behind a unit in service, the device moves into an
+  [IOMMU domain](../overview/glossary-hardware-broker.md#iommu-domain) of that capsule alone, which maps only the DMA
   buffers the capsule was granted.
 - AMD-Vi units are taken back from firmware and driven the same way: every
   requester id starts blocked with its interrupts refused, and a device with

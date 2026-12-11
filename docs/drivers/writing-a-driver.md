@@ -13,7 +13,7 @@ A new driver adds these pieces. Every path is the copy of virtio-rng.
 | Crate | `userland/capsule_driver_virtio_rng/` | the `no_std` program |
 | Manifest | `userland/capsule_driver_virtio_rng/Capsule.mk` | identity, endpoints, [capability word](../overview/glossary-boot-root-record.md#capability-word) |
 | Contract | `userland/capsule_driver_virtio_rng/README.md` | the sections the static checks require |
-| [Kernel mirror](../overview/glossary-hardware-broker.md#kernel-mirror) | `src/hardware/virtio_rng_capsule/` | embed, spawn and the client of the kernel |
+| [Kernel mirror](../overview/glossary-hardware-broker.md#kernel-mirror) | `src/hardware/virtio_rng_capsule/` | embed, spawn and the kernel client |
 | Spawn | `src/userspace/init/spawn_plan/drivers_virtio_io.rs` | when the kernel starts it |
 | Who may send | `src/services/registry/held_table.rs` | the [endpoint](../overview/glossary-dma-pool.md#endpoint) allowed callers |
 | Proof crate | `userland/virtio_rng_proofs/` | host tests on the shipping source |

@@ -7,7 +7,7 @@ they stand now; [what each binds](usb-net-binding.md) has its own page.
 
 ## State
 
-USB Ethernet adapters and USB tethering from a phone do not work in NONOS 0.9.2. Four facts in the code of that release stopped them, and each is now addressed on this tree:
+USB Ethernet adapters and USB tethering from a phone do not work in NONOS 0.9.2. Four facts in that release code stopped them, and each is now addressed on this tree:
 
 1. No image built them. Each now has a kernel mirror and a spawn wherever an xHCI controller is
    (`src/userspace/init/spawn_plan/drivers_usbnet.rs`, `spawn`), and the build includes their
@@ -26,7 +26,7 @@ USB Ethernet adapters and USB tethering from a phone do not work in NONOS 0.9.2.
    (`userland/nonos_usbnet/src/nnet/wire.rs`, `OP_STATS`), so `net.core` reads these drivers one
    frame at a time with operation 5.
 
-`net.core` tries the USB cards after the PCI cards, in the card table order of the kernel (`userland/capsule_net_core/src/setup/candidates.rs`, `candidate`). For a machine with no supported Ethernet port, see [Wi-Fi chips with no driver](../wifi/not-supported.md#what-to-use-instead) for what does work.
+`net.core` tries the USB cards after the PCI cards, in the kernel card table order (`userland/capsule_net_core/src/setup/candidates.rs`, `candidate`). For a machine with no supported Ethernet port, see [Wi-Fi chips with no driver](../wifi/not-supported.md#what-to-use-instead) for what does work.
 
 ## How the pieces fit
 
@@ -64,7 +64,7 @@ All four ask for the capability mask 0x18: IPC and Memory, with Debug (0x100) op
 
 ## Tests on this commit
 
-Each capsule has a [proof crate](../../overview/glossary-peer-list.md#proof-crate) that runs its binding and framing on the host against scripted devices, some of them built from QEMU `usb-net` descriptors. No QEMU run and no hardware boot exists for any of them. The counts below are host `cargo test` runs on this commit; the flake checks have not been run on it.
+Each capsule has a [proof crate](../../overview/glossary-peer-list.md#proof-crate) that runs its binding and framing on the host against scripted devices, some of them built from the QEMU `usb-net` descriptors. No QEMU run and no hardware boot exists for any of them. The counts below are host `cargo test` runs on this commit; the flake checks have not been run on it.
 
 | Crate | Result |
 |---|---|

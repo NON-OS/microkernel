@@ -27,7 +27,7 @@ flowchart TD
     Hosts -->|none| Retry[the attempt fails and is retried]
 ```
 
-The capsule tries the hosts in discovery order, Intel eMMC ones first, and serves the first whose card comes up, naming the part on the console (`driver.emmc: serving <maker> <product>, OCR 0x...`); the serial number of the card stays out of the boot log and goes only to the identify reply, which StoreWrite gates. When none gives a disk, the attempt fails and is retried on the shared schedule (`userland/capsule_driver_sdhci/src/served/bring_up.rs`, `bring_up`). The kernel block layer reaches the disk through its block wire client, asked right after SATA (`src/hardware/block_device/wire/`, `Backend::Wire`). The disk list of the installer, `nonos_blk_client`, still looks for eMMC behind `driver.ahci0`; until it speaks the block wire it does not list the eMMC disk.
+The capsule tries the hosts in discovery order, Intel eMMC ones first, and serves the first whose card comes up, naming the part on the console (`driver.emmc: serving <maker> <product>, OCR 0x...`); the card serial number stays out of the boot log and goes only to the identify reply, which StoreWrite gates. When none gives a disk, the attempt fails and is retried on the shared schedule (`userland/capsule_driver_sdhci/src/served/bring_up.rs`, `bring_up`). The kernel block layer reaches the disk through its block wire client, asked right after SATA (`src/hardware/block_device/wire/`, `Backend::Wire`). The installer disk list, `nonos_blk_client`, still looks for eMMC behind `driver.ahci0`; until it speaks the block wire it does not list the eMMC disk.
 
 ### Which hosts
 
@@ -37,7 +37,7 @@ A PCI function of class 08h, subclass 05h with prog-if up to 02h is an SD host c
 - any other SD host, but only when its slot reports the embedded slot type ([`userland/capsule_driver_sdhci/src/emmc/platform/open/embedded.rs:30-46`](../../../userland/capsule_driver_sdhci/src/emmc/platform/open/embedded.rs#L30-L46 "check_embedded"), `check_embedded`);
 - never the 14 Intel SD card and SDIO hosts ([`userland/capsule_driver_sdhci/src/emmc/platform/open/embedded.rs:30-46`](../../../userland/capsule_driver_sdhci/src/emmc/platform/open/embedded.rs#L30-L46 "check_embedded"), `INTEL_NOT_EMMC`).
 
-The start list of the kernel holds the same 13 Intel ids as the table of the capsule; `userland/emmc_proofs` holds the two equal.
+The kernel start list holds the same 13 Intel ids as the capsule table; `userland/emmc_proofs` holds the two equal.
 
 ### How it talks to the card
 

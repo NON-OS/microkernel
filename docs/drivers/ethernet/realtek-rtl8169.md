@@ -41,7 +41,7 @@ The kernel starts it on every boot of the full image. The make target `nonos-mk-
 
 ## Tests
 
-`rtl8169_proofs` compiles the source of the driver and runs it against a modelled part: the station address with the entropy source off, the rings, chip identification from the XID, the RTL8168 and RTL8125 register maps, the per-family start, and link speed decode up to 2500 Mb/s.
+`rtl8169_proofs` compiles the driver source and runs it against a modelled part: the station address with the entropy source off, the rings, chip identification from the XID, the RTL8168 and RTL8125 register maps, the per-family start, and link speed decode up to 2500 Mb/s.
 
 On this commit the flake check `proofs-rtl8169_proofs` fails. Its tests pass (72 with the receive batch tests); then clippy, which the check runs with warnings denied, stops on `manual_div_ceil` in the log formatter of the driver ([`userland/capsule_driver_rtl8169/src/log/line.rs:41-43`](../../../userland/capsule_driver_rtl8169/src/log/line.rs#L41-L43 "digits"), `digits`). The lint asks for `div_ceil` in place of an expression that computes the same value.
 

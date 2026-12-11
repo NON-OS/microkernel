@@ -54,7 +54,7 @@ that starts in one is refused with -1, `WouldExposeMsixTable`
 `src/syscall/microkernel/mmio/errno_map.rs:36`). `mk_mmio_unmap(grant_id)` gives
 a grant back.
 
-Grants land in two windows of the address space of every capsule: `USER_MMIO_BASE` to
+Grants land in two windows of every capsule address space: `USER_MMIO_BASE` to
 `USER_MMIO_END` for registers and `USER_DMA_BASE` to `USER_DMA_END` for DMA
 buffers ([`src/hardware/broker/windows.rs:34-37`](../../src/hardware/broker/windows.rs#L34-L37 "USER_DMA_END")). `MkMunmap` and a fixed-address
 `MkMmap` refuse any range that `touches_device_window`, so a generic unmap

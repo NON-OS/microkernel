@@ -12,7 +12,7 @@ checks pass:
 
 | Proof crate | What it holds | Tests |
 |---|---|---|
-| `input_proofs` | PS/2 packets, touchpad decode, gestures, layout tables, the routing of the router | 96 |
+| `input_proofs` | PS/2 packets, touchpad decode, gestures, layout tables, the router routing | 96 |
 | `ps2_input_proofs` | i8042 presence, bring-up sequence, keyboard and mouse setup | 38 |
 | `i2c_hid_proofs` | touchpad bind, wake, report descriptor, input mode | 51 |
 | `i2c_pci_proofs` | LPSS reset, clocks, id tables, doorbell | 35 |

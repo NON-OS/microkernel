@@ -38,15 +38,15 @@ included: `driver.gpio0` holds such a controller and refuses every pin on it
 The Intel pad layouts from Sunrise Point on were dropped in the originality
 audit (F 46): every table had been transcribed from another operating system
 source rather than from a published datasheet. `LAYOUTS` is empty until a
-layout is derived from the PCH datasheet of Intel and cited by section
+layout is derived from the Intel PCH datasheet and cited by section
 (`userland/nonos_pinctrl/src/layouts.rs`), so on those chipsets a firmware pin
 is refused, never guessed, and the touchpad driver reads on a timer. `AMD_IDS`
 lists the AMD bank (`userland/nonos_pinctrl/src/controller.rs`). The register
-facts the crate keeps are recalled from Intel and AMD published documents
+facts the crate keeps are recalled from the Intel and the AMD published documents
 and marked unverified. `nonos_pinctrl` itself touches no register: it turns a
 firmware pin number into the place its level is read.
 
-`driver.i2c_pci0` answers the doorbell request of the touchpad driver in `handle`
+`driver.i2c_pci0` answers the touchpad driver doorbell request in `handle`
 with two words, whether a line is mapped and whether it is asserted now
 (`userland/capsule_driver_i2c_pci/src/server/handlers/doorbell.rs:17-52`).
 Without a mapped layout, I2C-HID reads the pad on a timer. At this commit

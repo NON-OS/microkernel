@@ -34,4 +34,4 @@ TSSI and DPK (TX power is open loop, from rtw89 world-wide tables), RSSI (frames
 
 ## Licence
 
-The register tables and calibration lists come from rtw89 (Linux v6.12), taken under its BSD-3-Clause option, with the notice of Realtek beside them (`userland/capsule_driver_rtl8852be/tables/LICENSE`). The firmware, `rtw8852b_fw-1.bin` from linux-firmware, is the redistributable binary of Realtek, pinned by sha256 (`userland/capsule_driver_rtl8852be/docs/licence.md`).
+The register tables and calibration lists come from rtw89 (Linux v6.12), taken under its BSD-3-Clause option, with the Realtek notice beside them (`userland/capsule_driver_rtl8852be/tables/LICENSE`). The firmware, `rtw8852b_fw-1.bin` from linux-firmware, is the Realtek redistributable binary, pinned by sha256 (`userland/capsule_driver_rtl8852be/docs/licence.md`).

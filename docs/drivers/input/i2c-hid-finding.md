@@ -45,7 +45,7 @@ not support (`report`, [`src/hardware/broker/acpi_i2c/report.rs:32-74`](../../..
    that address alone for the rest of the session; it never widens again
    (`after_read`,
    [`userland/capsule_driver_i2c_pci/src/transaction/types/narrow.rs:34-43`](../../../userland/capsule_driver_i2c_pci/src/transaction/types/narrow.rs#L34-L43 "after_read")).
-4. A declaration with address 0, as the reference firmware of Intel writes its
+4. A declaration with address 0, as the Intel reference firmware writes its
    TPD0, names its controller and nothing else. There, and only there, the
    sweep reads 0x15, 0x2C and 0x10, those three alone, one byte each, and binds
    the first device that answers even if it is not a pad. Once the kernel
