@@ -82,6 +82,50 @@ including square roots and the circle table.
   against that chain, then lays the fork on the city of the parent at the cut.
   A fork on any other past is refused.
 
+## The street (`src/street`)
+
+The city at the height of a person, drawn in perspective by a software 3D
+engine that uses integers only, so a street frame is the same on every
+machine.
+
+- The engine:
+  - `trig`: a quarter-wave sine table.
+  - `camera`: yaw and pitch.
+  - `clip`: the near-plane cut.
+  - `raster`: a span rasterizer with a 1/z depth buffer, stepped across
+    each row.
+  - `texel`: surface coordinates, stepped straight across a face flat to
+    the eye, worked out exactly every 16 pixels on one seen in depth.
+  - `target`: fog from depth, and light or shade that falls only on what
+    is behind it.
+- `render_street(city, now, owner, frame, depth)` draws, in order:
+  - the sky, and the road as a plane solved per row;
+  - the landmarks;
+  - towers in sight, nearest first;
+  - blocks with pavements, lamps, and lit lots past the last district;
+  - soft shadows, then people;
+  - last, the lamps, landmark lights and markers.
+- Towers light window rows by the tests of their task, as on the map, and
+  their ground floor while an agent works there.
+- People (`avatar`, `figure`, `features`, `people`): shoes to hard hat,
+  a face, hair, a builder vest or the jacket of a planner. Each face is lit
+  as it is turned, and each agent carries a marker in its colour.
+  - `walk::where_is` puts every agent where the records say: walking the
+    road grid for `WALK_MS` after an edit sends it to a file, then working
+    at the door.
+- The owner (`rig`, `stride`):
+  - starts on the crossing of the hall;
+  - steps and turns, sliding along towers and solid landmarks rather than
+    entering them;
+  - is followed by a camera that comes in, and drops toward their eyes,
+    rather than enter a wall.
+- For the display:
+  - `tags` says where each agent in sight shows, read against the depth
+    buffer;
+  - `radar` says where everything lies on a map turned with the owner;
+  - `reach` says which agent is within the length of the arm, and whether the owner
+    is on the plaza of the hall.
+
 ## Following and counting
 
 - `Tape::catch_up(log)` (`recorder`): folds only the records a growing log
@@ -100,5 +144,15 @@ including square roots and the circle table.
 - `tests/tape.rs`, `tests/fork.rs`, `tests/playhead.rs`: every moment and
   record is the replay to it; scrubbing; bounded keyframes; forks laid on
   their parent and refused on another past; the playhead.
+- The street:
+  - `tests/street_engine.rs`: the sine table, the projection
+    handedness, the near cut, facing and depth.
+  - `tests/street_walk.rs`: routes along roads, a walk that ends in work,
+    and a frame drawn twice the same with its agents in it.
+  - `tests/street_stride.rs`: the start, walls, and the camera boom.
+  - `tests/street_tags.rs`: tags in sight, behind the camera, and behind a
+    tower.
+  - `tests/street_radar.rs`: the radar turn, radius and order.
+  - `tests/street_reach.rs`: reach, and the plaza of the hall.
 
 Whole-frame proofs and the benchmark are in `userland/city_proofs`.
