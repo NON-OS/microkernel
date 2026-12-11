@@ -20,6 +20,8 @@
 //! alone.
 
 mod batch;
+mod budget;
+mod cache;
 mod check;
 mod prove;
 mod prove8;

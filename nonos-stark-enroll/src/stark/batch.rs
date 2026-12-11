@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Proving many slots at once. Each proof is independent and peaks near 3 GB,
-//! so the workers are bounded by cores and by memory, and the trailers come
-//! back in slot order whatever order they finish in.
+//! Proving many slots at once. Each proof is independent, so up to
+//! `budget::workers` run together, each slot is first looked up in the proof
+//! cache, and the trailers come back in slot order whatever order they finish
+//! in. One line per proof and one for the run go to stderr.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
@@ -24,7 +25,9 @@ use std::time::Instant;
 
 use nonos_attest_path::Kind;
 
+use super::check::check_v4;
 use super::prove::prove_v4;
+use super::{budget, cache};
 
 /// One slot to prove: its kind, its context and its v3 path.
 pub struct Job {
@@ -33,77 +36,68 @@ pub struct Job {
     pub path: Vec<u8>,
 }
 
+type Slot = Option<Result<Vec<u8>, String>>;
+
 pub fn prove_all(root: &[u8; 32], jobs: &[Job]) -> Result<Vec<Vec<u8>>, String> {
     let next = AtomicUsize::new(0);
-    let out: Mutex<Vec<Option<Result<Vec<u8>, String>>>> = Mutex::new(vec![None; jobs.len()]);
-    let done = AtomicUsize::new(0);
+    let hits = AtomicUsize::new(0);
+    let out: Mutex<Vec<Slot>> = Mutex::new(vec![None; jobs.len()]);
     let start = Instant::now();
-    let n = workers().min(jobs.len());
-    eprintln!("progress: proving {} slots, {n} at a time", jobs.len());
+    let n = budget::workers(jobs.len());
+    eprintln!(
+        "proofs: {} slots, {n} at a time, budget {} MiB",
+        jobs.len(),
+        budget::memory_budget() >> 20
+    );
     std::thread::scope(|s| {
         for _ in 0..n {
             s.spawn(|| loop {
                 let i = next.fetch_add(1, Ordering::Relaxed);
                 let Some(j) = jobs.get(i) else { break };
-                let r = prove_v4(root, j.kind, &j.ctx, &j.path).map_err(|e| format!("slot {i}: {e}"));
+                let t = Instant::now();
+                let (r, hit) = one(root, j);
+                hits.fetch_add(hit as usize, Ordering::Relaxed);
+                line(i, j.kind, t.elapsed().as_millis(), hit);
                 if let Ok(mut o) = out.lock() {
-                    o[i] = Some(r);
+                    o[i] = Some(r.map_err(|e| format!("slot {i}: {e}")));
                 }
-                progress(done.fetch_add(1, Ordering::Relaxed) + 1, jobs.len(), i, start);
             });
         }
     });
-    let done = out.into_inner().map_err(|_| "a prover thread panicked")?;
-    done.into_iter().enumerate().map(|(i, r)| r.unwrap_or_else(|| Err(format!("slot {i} was never proven")))).collect()
-}
-
-/*
- * One line per finished proof, on stderr, so a run of hours says how far it is.
- * It reads nothing the proofs read and changes no byte they write.
- */
-fn progress(done: usize, total: usize, slot: usize, start: Instant) {
-    let secs = start.elapsed().as_secs();
-    let left = secs * (total - done) as u64 / done as u64;
+    let hits = hits.into_inner();
     eprintln!(
-        "progress: proved {done} of {total} (slot {slot}), {} elapsed, about {} left",
-        clock(secs),
-        clock(left)
+        "proofs: {} total, {hits} from the cache, {} proved, {n} workers, {:.1} s wall, peak RSS {} KiB",
+        jobs.len(),
+        jobs.len() - hits,
+        start.elapsed().as_secs_f64(),
+        budget::peak_rss_kb().map_or("unknown".into(), |k| k.to_string())
     );
+    let done = out.into_inner().map_err(|_| "a prover thread panicked")?;
+    let never = |i| Err(format!("slot {i} was never proven"));
+    done.into_iter().enumerate().map(|(i, r)| r.unwrap_or_else(|| never(i))).collect()
 }
 
-fn clock(secs: u64) -> String {
-    if secs >= 3600 {
-        format!("{}h{:02}m", secs / 3600, secs % 3600 / 60)
-    } else {
-        format!("{}m{:02}s", secs / 60, secs % 60)
+/// The trailer for one job and whether the cache held it. A cached trailer
+/// that the verifier refuses is proved again and replaced.
+fn one(root: &[u8; 32], j: &Job) -> (Result<Vec<u8>, String>, bool) {
+    let at = cache::entry(root, j.kind, &j.ctx, &j.path);
+    if let Some(t) = at.as_ref().and_then(cache::load) {
+        if check_v4(root, j.kind, &j.ctx, &t).is_ok() {
+            return (Ok(t), true);
+        }
     }
+    let r = prove_v4(root, j.kind, &j.ctx, &j.path);
+    if let (Ok(t), Some(at)) = (&r, &at) {
+        cache::store(at, t);
+    }
+    (r, false)
 }
 
-/*
- * NONOS_ENROLL_JOBS when set. Otherwise as many proofs at once as the machine
- * holds: one proof keeps about two cores busy and peaks near 3 GB, so half the
- * cores, no more than the memory allows at 3.5 GB each, at most 8.
- */
-fn workers() -> usize {
-    if let Some(n) = std::env::var("NONOS_ENROLL_JOBS").ok().and_then(|v| v.parse().ok()) {
-        return usize::max(n, 1);
-    }
-    let cores = std::thread::available_parallelism().map_or(1, |n| n.get());
-    let by_cores = (cores / 2).clamp(1, 8);
-    match memory_bytes() {
-        Some(m) => by_cores.min((m / PER_PROOF) as usize).max(1),
-        None => (cores / 4).clamp(1, 8),
-    }
-}
-
-const PER_PROOF: u64 = 3_500_000_000;
-
-/// The memory of the machine: /proc/meminfo on Linux, hw.memsize on macOS.
-fn memory_bytes() -> Option<u64> {
-    if let Ok(info) = std::fs::read_to_string("/proc/meminfo") {
-        let kb = info.lines().find(|l| l.starts_with("MemTotal:"))?.split_whitespace().nth(1)?;
-        return kb.parse::<u64>().ok().map(|k| k * 1024);
-    }
-    let out = std::process::Command::new("sysctl").args(["-n", "hw.memsize"]).output().ok()?;
-    String::from_utf8(out.stdout).ok()?.trim().parse().ok()
+/// Per proof: slot, kind, format, milliseconds, the peak RSS of the process so
+/// far (proofs run side by side, so the peak of no one proof is separable),
+/// and whether the cache held it.
+fn line(slot: usize, kind: Kind, ms: u128, hit: bool) {
+    let rss = budget::peak_rss_kb().map_or("unknown".into(), |k| k.to_string());
+    let from = if hit { "cache" } else { "proved" };
+    eprintln!("proof: slot {slot} kind {kind:?} format 8 {ms} ms peak {rss} KiB {from}");
 }

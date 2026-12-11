@@ -43,6 +43,11 @@ NONOS_JOBS ?= $(shell \
 MAKEFLAGS += -j$(NONOS_JOBS)
 export CARGO_BUILD_JOBS ?= 2
 
+# Every attestation proof the enroll tool makes, by what it proves: the
+# capsules', the kernel and those of the loader. A rebuild that asks for the same
+# proof reads it back, checked before use (nonos-stark-enroll/src/stark/cache.rs).
+export NONOS_PROOF_CACHE ?= $(CURDIR)/target/proof-cache
+
 # The toolchain is that of the flake: rust-toolchain.toml read through rust-overlay,
 # with the std platform layer already applied (tools/nix/capsules.nix). The
 # name stays for the recipes that pass it; with no rustup it changes nothing.

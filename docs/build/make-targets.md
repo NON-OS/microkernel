@@ -108,7 +108,7 @@ With `--headless --timeout N`, a boot passes when every `--expect` pattern appea
 
 The files in [mk/](../../mk) hold the older make build: it calls `cargo` directly instead of the flake. The Makefile includes them only inside the shell of the flake; outside it, any `make nonos-mk-<name>` or `make ci-<name>` re-runs itself inside `nix develop` (`NONOS_IN_FLAKE`, `Makefile:145-150`).
 
-These targets sign with a local development key. The first target that needs one generates an Ed25519 seed (`SIGNING_KEY`, `mk/10-qemu.mk:163-167`) and an ML-DSA-65 key (`KERNEL_MLDSA65_KEY`, `mk/10-qemu.mk:172-175`) in the key directory of the loader (`KEYS_DIR`, `mk/00-config.mk:18`). An image built this way carries those local keys and is never a release. `nonos-mk-distclean` deletes the Ed25519 and ML-DSA-65 key files at those paths, whoever made them (`SIGNING_KEY`, `mk/00-config.mk:76-79`).
+These targets sign with a local development key. The first target that needs one generates an Ed25519 seed (`SIGNING_KEY`, `mk/10-qemu.mk:163-167`) and an ML-DSA-65 key (`KERNEL_MLDSA65_KEY`, `mk/10-qemu.mk:172-175`) in the key directory of the loader (`KEYS_DIR`, `mk/00-config.mk:18`). An image built this way carries those local keys and is never a release. `nonos-mk-distclean` deletes the Ed25519 and ML-DSA-65 key files at those paths, whoever made them (`SIGNING_KEY`, `mk/00-config.mk:81-84`).
 
 | target | what it does |
 |---|---|
