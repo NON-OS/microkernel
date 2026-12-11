@@ -37,6 +37,18 @@ def with_gic(flags, version):
             for f in flags]
 
 
+def direct_flags(cell):
+    """Select the DMA-confined machine for the SME proof cells."""
+    flags = QEMU_FLAGS
+    if cell in ("proof-sme", "proof-sme-nofa64"):
+        confined = {
+            "virt,gic-version=3": "virt,gic-version=3,iommu=smmuv3",
+            "virtio-rng-pci": "virtio-rng-pci,disable-legacy=on,iommu_platform=on",
+        }
+        flags = [confined.get(arg, arg) for arg in flags] + ["-nic", "none"]
+    return flags + CELL_FLAGS.get(cell, [])
+
+
 def kernel_args(elf, cell):
     """Build direct boot arguments for the ELF image at its link address."""
     img = image(elf)
@@ -44,7 +56,7 @@ def kernel_args(elf, cell):
         raise ValueError(f"text_offset {text_offset(img):#x}: ELR would not match the ELF")
     img_path = Path(tempfile.mkdtemp()) / "kernel.img"
     img_path.write_bytes(img)
-    return QEMU_FLAGS + CELL_FLAGS.get(cell, []) + ["-kernel", str(img_path)]
+    return direct_flags(cell) + ["-kernel", str(img_path)]
 
 def esp_args(esp, firmware, varstore):
     """edk2 booting the ESP, with acpi=off so it publishes the device tree the

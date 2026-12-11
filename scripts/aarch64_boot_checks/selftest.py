@@ -17,7 +17,7 @@
 
 from .cells import CELLS
 from .core import RUNS_HIGH, image_address
-from .qemu_args import QEMU_FLAGS, with_gic
+from .qemu_args import QEMU_FLAGS, direct_flags, with_gic
 from .test_early_boot import early_boot_cases
 from .test_firmware import firmware_cases
 from .test_processor import processor_cases
@@ -44,6 +44,13 @@ def self_test():
     flags_in = [QEMU_FLAGS, QEMU_FLAGS, ["-M", "virt,gic-version=3,acpi=off"] + QEMU_FLAGS[2:]]
     wrong += [("gic", i) for i, ((v, want), given) in enumerate(zip(gics, flags_in))
               if with_gic(given, v) != want]
+    for cell in ("proof-sme", "proof-sme-nofa64"):
+        flags = direct_flags(cell)
+        if ("virt,gic-version=3,iommu=smmuv3" not in flags
+                or "virtio-rng-pci,disable-legacy=on,iommu_platform=on" not in flags):
+            wrong.append((cell, "DMA transport"))
+    if direct_flags("core") != QEMU_FLAGS:
+        wrong.append(("core", "DMA transport"))
     if wrong:
         print(f"aarch64-boot: self-test failed on cases {wrong}")
         return 1
