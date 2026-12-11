@@ -29,4 +29,5 @@ mod rng;
 mod tests;
 mod tiny;
 mod tiny_ds;
+mod tiny_ds3;
 mod tiny_layer;

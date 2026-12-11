@@ -20,6 +20,7 @@
 
 mod attention;
 mod attention_rows;
+mod choose;
 mod ctx;
 mod layer;
 mod logits;

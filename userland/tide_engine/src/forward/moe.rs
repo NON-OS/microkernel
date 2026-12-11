@@ -13,19 +13,15 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A mixture of experts' feed-forward, as llama.cpp computes those of Qwen3: the
-//! router logits through a softmax over every expert, the `used` most
-//! probable kept (the lower index first among equals), their weights
-//! divided by their sum, and the experts of each row added in the order chosen.
+//! The feed-forward of a mixture of experts, as llama.cpp computes it: the
+//! experts of each row chosen from the router logits (`choose`), and added
+//! in the order chosen.
 //! Every row is computed alone, so its result does not depend on the rows
 //! beside it or on which other experts the wave reads.
 
 use super::{matmul, swiglu, Ctx};
 use alloc::vec;
 use alloc::vec::Vec;
-
-/// The smallest sum the weights are divided by, as llama.cpp clamps it.
-const MIN_SUM: f32 = 6.103_515_6e-5;
 
 /// For each row, its experts in the order chosen and their weights.
 pub struct Routes {
@@ -44,23 +40,16 @@ impl Routes {
 }
 
 pub fn route(cx: Ctx, layer: usize, x: &[f32]) -> Routes {
-    let (crate::model::Ffn::Moe { router, .. }, Some(m)) =
+    let (crate::model::Ffn::Moe { router, bias, .. }, Some(m)) =
         (&cx.refs.layers[layer].ffn, cx.cfg.experts)
     else {
         return Routes { used: 0, picks: Vec::new() };
     };
     let logits = matmul(cx, router, x);
+    let bias = bias.map(|b| cx.store.f32s(&b));
     let mut picks = Vec::new();
     for l in logits.chunks_exact(m.count) {
-        let max = l.iter().fold(f32::NEG_INFINITY, |a, v| a.max(*v));
-        let e: Vec<f32> = l.iter().map(|v| libm::expf(v - max)).collect();
-        let total: f32 = e.iter().sum();
-        let mut order: Vec<usize> = (0..m.count).collect();
-        order.sort_by(|a, b| e[*b].total_cmp(&e[*a]).then(a.cmp(b)));
-        let chosen = &order[..m.used];
-        let sum: f32 = chosen.iter().map(|i| e[*i] / total).sum();
-        let weight = |p: f32| (if m.norm { p / sum.max(MIN_SUM) } else { p }) * m.scale;
-        picks.extend(chosen.iter().map(|i| (*i, weight(e[*i] / total))));
+        picks.extend(super::choose::choose(&m, l, bias.as_deref()));
     }
     Routes { used: m.used, picks }
 }

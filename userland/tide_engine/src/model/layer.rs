@@ -58,9 +58,11 @@ pub enum Ffn {
     /// The rows of each expert are a contiguous run of each of the three
     /// tensors (`Experts::of`), so a wave can read only those it needs.
     /// DeepSeek-V2 adds shared experts every token goes through, one
-    /// feed-forward of their combined width.
+    /// feed-forward of their combined width; DeepSeek-V3 adds a bias each
+    /// expert score takes when experts are chosen, not when weighed.
     Moe {
         router: TensorRef,
+        bias: Option<TensorRef>,
         gate: TensorRef,
         up: TensorRef,
         down: TensorRef,
@@ -84,8 +86,9 @@ impl LayerRefs {
         all.extend(self.rope_freqs);
         match &self.ffn {
             Ffn::Dense { gate, up, down } => all.extend([*gate, *up, *down]),
-            Ffn::Moe { router, shared, .. } => {
+            Ffn::Moe { router, bias, shared, .. } => {
                 all.push(*router);
+                all.extend(bias);
                 all.extend(shared.iter().flatten());
             }
         }

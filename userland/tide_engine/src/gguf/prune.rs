@@ -22,7 +22,8 @@ use super::file::Gguf;
 use super::rewrite::{string, Piece, Rewrite};
 use alloc::vec::Vec;
 
-/// The layer of an expert tensor (`blk.N.ffn_gate_inp`, `ffn_*_exps`).
+/// The layer of an expert tensor (`blk.N.ffn_gate_inp`, `ffn_*_exps`,
+/// `exp_probs_b`).
 fn expert_layer(name: &[u8]) -> Option<usize> {
     let s = core::str::from_utf8(name).ok()?.strip_prefix("blk.")?;
     let (n, rest) = s.split_once('.')?;
@@ -31,6 +32,7 @@ fn expert_layer(name: &[u8]) -> Option<usize> {
         "ffn_gate_exps.weight",
         "ffn_up_exps.weight",
         "ffn_down_exps.weight",
+        "exp_probs_b.bias",
     ];
     experts.contains(&rest).then(|| n.parse().ok()).flatten()
 }

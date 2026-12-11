@@ -66,6 +66,11 @@ fn ffn(
         }),
         Some(x) => Ok(Ffn::Moe {
             router: t("ffn_gate_inp.weight")?.shaped(e, x.count)?,
+            bias: match t("exp_probs_b.bias") {
+                Ok(b) => Some(b.shaped(x.count, 1)?),
+                Err(GgufError::Missing) => None,
+                Err(e) => return Err(e),
+            },
             gate: t("ffn_gate_exps.weight")?.shaped(e, x.n_ff * x.count)?,
             up: t("ffn_up_exps.weight")?.shaped(e, x.n_ff * x.count)?,
             down: t("ffn_down_exps.weight")?.shaped(x.n_ff, e * x.count)?,

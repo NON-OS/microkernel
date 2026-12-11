@@ -20,6 +20,7 @@ mod arch;
 mod config;
 mod config_read;
 mod experts;
+mod experts_read;
 mod layer;
 mod layer_read;
 mod model_refs;

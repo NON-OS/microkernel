@@ -55,4 +55,10 @@ pub struct Experts {
     pub norm: bool,
     /// The chosen experts' weights are multiplied by this.
     pub scale: f32,
+    /// Whether experts are scored by a sigmoid (DeepSeek-V3) rather than
+    /// a softmax over every expert.
+    pub sigmoid: bool,
+    /// Equal groups of experts, and how many of them a token chooses from.
+    pub groups: usize,
+    pub groups_used: usize,
 }
