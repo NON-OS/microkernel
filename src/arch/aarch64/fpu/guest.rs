@@ -78,6 +78,13 @@ pub fn put(ctx: &FpSimdContext) {
 
 /// The unit of a handler: every register zero, FPCR and FPSR zero, as a new
 /// Linux thread on arm64 starts.
+/// A new program image in this task (a foreign exec): no SME state and
+/// TPIDR2_EL0 0 from the old image, then a clean FP/SIMD unit.
+pub fn fresh_image() {
+    crate::arch::run_without_interrupts(|| with_slot(super::sme_tpidr2::fresh_image));
+    clean();
+}
+
 pub fn clean() {
     put(&FpSimdContext::zeroed());
 }

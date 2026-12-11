@@ -23,9 +23,11 @@ pub(super) fn enter(pid: u32) -> ! {
     let taken = crate::process::with_process(pid, |pcb| {
         (pcb.saved_user_context.lock().take(), pcb.get_tls_base())
     });
-    let Some((ctx, tls)) = taken else {
-        crate::process::terminate_current_with_signal(SIGSEGV)
-    };
+    let Some((ctx, tls)) = taken else { crate::process::terminate_current_with_signal(SIGSEGV) };
+    // The new image starts with no SME state and TPIDR2_EL0 0, and the old
+    // image FP/SIMD registers cleared.
+    #[cfg(target_arch = "aarch64")]
+    crate::arch::aarch64::fpu::guest::fresh_image();
     match ctx {
         // SAFETY: `c` passed `sane`, and this thread is the one running, so
         // its own address space is the one installed. The exec cleared the

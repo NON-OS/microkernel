@@ -18,7 +18,7 @@
 //! save buffer in: EL0 reaches it once SCTLR_EL1.EnTP2 is set, which
 //! `configure_sctlr` does on a core with SME while tasks are offered it.
 //! Every task then has its own: kept in its FP slot at switch-out, put back
-//! at switch-in, 0 for a new task.
+//! at switch-in, 0 for a new task and for a new program image.
 
 use core::arch::asm;
 
@@ -45,4 +45,22 @@ pub(super) fn put(slot: &FpSimdSlot) {
         // SAFETY: as in `keep`; EL0 reads only what this task wrote, or 0.
         unsafe { asm!("msr S3_3_C13_C0_5, {}", in(reg) slot.sme.tpidr2, options(nomem, nostack)) };
     }
+}
+
+/// A new program image in this task: SME closed with streaming mode and ZA
+/// off, nothing saved to load back, and TPIDR2_EL0 0.
+pub(super) fn fresh_image(slot: &mut FpSimdSlot) {
+    if slot.sme.open {
+        // SAFETY: SME is open for this task; leaving both modes drops what
+        // they held, which a new image must not see, and leaves the SVCR 0
+        // that `close` needs.
+        unsafe {
+            super::sme::enter(0);
+            super::sme_open::close();
+        }
+        slot.sme.open = false;
+    }
+    slot.sme.live = false;
+    slot.sme.tpidr2 = 0;
+    put(slot);
 }
