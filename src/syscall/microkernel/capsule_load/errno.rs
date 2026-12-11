@@ -45,6 +45,9 @@ pub(super) fn load_errno(e: LoadError) -> i64 {
         LoadError::BeyondCeiling => ERRNO_PERM,
         LoadError::FileRoot => ERRNO_INVAL,
         LoadError::NotLocalBuild => ERRNO_ACCES,
+        // The refusals of the copy form: raised only by MkProcSpawn.
+        LoadError::NotAdmittedCopy => ERRNO_ACCES,
+        LoadError::CopyEndpoint => ERRNO_PERM,
         LoadError::TrustAnchor | LoadError::Spawn(_) => ERRNO_ACCES,
     }
 }

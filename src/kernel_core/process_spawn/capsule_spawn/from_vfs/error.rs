@@ -43,4 +43,11 @@ pub enum LoadError {
     BeyondCeiling,
     /// A local-form spawn whose file root is not a path inside that of the caller.
     FileRoot,
+    /// A copy-form spawn whose ELF is no program the gate proved this boot,
+    /// or not the caller (admitted_copies).
+    NotAdmittedCopy,
+    /// A copy-form spawn from a parent that registers its service: a copy
+    /// that answers the service is not served yet, and none is started
+    /// without it in its place.
+    CopyEndpoint,
 }

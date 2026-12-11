@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What each refusal of `MkProcSpawn`, signed or local, answers.
+//! What each refusal of `MkProcSpawn`, signed, local or copy, answers.
 
 use super::super::errnos::{
-    ERRNO_ACCES, ERRNO_AGAIN, ERRNO_BUSY, ERRNO_INVAL, ERRNO_PERM, ERRNO_SRCH,
+    ERRNO_ACCES, ERRNO_AGAIN, ERRNO_BUSY, ERRNO_INVAL, ERRNO_NOTSUP, ERRNO_PERM, ERRNO_SRCH,
 };
 use crate::kernel_core::process_spawn::capsule_spawn::{LoadError, SpawnError};
 
@@ -29,6 +29,10 @@ pub(super) fn errno(e: LoadError) -> i64 {
         LoadError::Limit => ERRNO_AGAIN,
         // Killed while it was being installed: no such process is left.
         LoadError::Spawn(SpawnError::Killed) => ERRNO_SRCH,
-        LoadError::TrustAnchor | LoadError::NotLocalBuild | LoadError::Spawn(_) => ERRNO_ACCES,
+        LoadError::CopyEndpoint => ERRNO_NOTSUP,
+        LoadError::TrustAnchor
+        | LoadError::NotLocalBuild
+        | LoadError::NotAdmittedCopy
+        | LoadError::Spawn(_) => ERRNO_ACCES,
     }
 }

@@ -27,6 +27,9 @@ pub(crate) fn is_reserved_service(name: &str, port: u32) -> bool {
         // nobody registers, so none of them is ever a service to reach.
         || name == "local"
         || name.starts_with("local.")
+        // The label of an admitted copy (capsule_spawn::admitted_copies), likewise.
+        || name == "copy"
+        || name.starts_with("copy.")
         // Core service + reply ports (keyring..market occupy 4098..=4107).
         || (4098..=4107).contains(&port)
 }

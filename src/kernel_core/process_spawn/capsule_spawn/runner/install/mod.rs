@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod admit;
+pub(crate) mod copy;
 mod install;
 mod install_caps;
 mod load_elf_into_pid;

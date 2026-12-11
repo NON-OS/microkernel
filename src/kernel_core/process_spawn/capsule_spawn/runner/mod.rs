@@ -30,6 +30,7 @@ mod tier;
 mod verified;
 mod verified_argv;
 
+pub(crate) use install::copy::{run as spawn_copy_install, CopyParams};
 pub(crate) use install::local::{run as spawn_local_install, LocalParams};
 pub(crate) use tier::{classify as classify_tier, Tier};
 pub use verified::spawn_verified;

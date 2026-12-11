@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `local.` names programs this machine built (security::local_build); no
-//! loaded capsule takes it, or a name under it.
+//! `local.` names programs this machine built (security::local_build) and
+//! `copy.` admitted copies (capsule_spawn::admitted_copies); no loaded
+//! capsule takes either, or a name under one.
 
 use super::rule::NameRefusal;
 use super::tests::admit;
@@ -39,3 +40,19 @@ fn no_capsule_takes_a_local_builds_label() {
     assert_eq!(inner, Ok(()), "a component, not a substring");
     assert_eq!(admit("localhost", false, "localhost", true), Ok(()), "a component boundary");
 }
+
+#[test]
+fn no_capsule_takes_an_admitted_copys_label() {
+    for ns in [STORE, "copy", "systems.nonos.copy"] {
+        for publisher in [true, false] {
+            assert_eq!(admit("copy", false, ns, publisher), Err(NameRefusal::Reserved));
+            let label = admit("copy.0123456789abcdef.1", false, ns, publisher);
+            assert_eq!(label, Err(NameRefusal::Reserved));
+            let reply = admit("endpoint.copy.0123456789abcdef.1.reply", true, ns, publisher);
+            assert_eq!(reply, Err(NameRefusal::Reserved));
+        }
+    }
+    assert_eq!(admit("com.example.copy", false, "com.example.copy", true), Ok(()));
+    assert_eq!(admit("copyist", false, "copyist", true), Ok(()), "a component boundary");
+}
+

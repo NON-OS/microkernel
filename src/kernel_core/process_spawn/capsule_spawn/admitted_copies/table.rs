@@ -27,11 +27,11 @@
 use alloc::collections::BTreeMap;
 
 /// The most admitted programs the table keeps.
-pub const CAPACITY: usize = 256;
+pub(crate) const CAPACITY: usize = 256;
 
 /// What record() did.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Recorded {
+pub(crate) enum Recorded {
     Kept,
     /// The measurement was there: the grant of the first admission stands.
     Already,
@@ -39,18 +39,18 @@ pub enum Recorded {
     Full,
 }
 
-pub struct Table<T> {
+pub(crate) struct Table<T> {
     entries: BTreeMap<[u8; 32], T>,
 }
 
 impl<T> Table<T> {
-    pub const fn new() -> Self {
+    pub(crate) const fn new() -> Self {
         Table { entries: BTreeMap::new() }
     }
 
     /// `grant` under `measured`, the gate measurement of the whole
     /// ELF, unless the measurement is held or the table is full.
-    pub fn record(&mut self, measured: [u8; 32], grant: T) -> Recorded {
+    pub(crate) fn record(&mut self, measured: [u8; 32], grant: T) -> Recorded {
         if self.entries.contains_key(&measured) {
             return Recorded::Already;
         }
@@ -63,16 +63,12 @@ impl<T> Table<T> {
 
     /// The grant of the admitted program whose whole ELF measures `measured`;
     /// any other length or byte measures otherwise and finds nothing.
-    pub fn find(&self, measured: &[u8; 32]) -> Option<&T> {
+    pub(crate) fn find(&self, measured: &[u8; 32]) -> Option<&T> {
         self.entries.get(measured)
     }
 
-    pub fn len(&self) -> usize {
+    pub(crate) fn len(&self) -> usize {
         self.entries.len()
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.entries.is_empty()
     }
 }
 
@@ -85,7 +81,7 @@ impl<T> Default for Table<T> {
 /// The caps a copy starts with: what the admitted program was installed
 /// with, inside what its parent holds, never wider. None when the parent
 /// lacks a cap the program requires, which refuses the copy.
-pub fn copy_caps(installed: u64, required: u64, parent_holds: u64) -> Option<u64> {
+pub(crate) fn copy_caps(installed: u64, required: u64, parent_holds: u64) -> Option<u64> {
     if required & !parent_holds != 0 {
         return None;
     }

@@ -39,6 +39,10 @@ pub(crate) struct Preflighted {
     /// The services its signed manifest lets it send to; None for a v3
     /// manifest a development kernel admitted (INT-2026-001).
     pub ipc_peers: Option<alloc::sync::Arc<[alloc::string::String]>>,
+    /// The gate BLAKE3 of the whole ELF: what its copies must measure.
+    pub measured: [u8; 32],
+    /// The required caps of the manifest.
+    pub required: u64,
 }
 
 impl Preflighted {
@@ -62,6 +66,19 @@ impl Preflighted {
         }
         if let Some(peers) = &self.ipc_peers {
             crate::process::set_ipc_peers(pid, peers.clone());
+        }
+        // A proved program may start copies of itself, with what it was
+        // installed with now (admitted_copies); one on a publisher
+        // signature alone may not.
+        if self.proved.is_some() {
+            use crate::kernel_core::process_spawn::capsule_spawn::admitted_copies as copies;
+            let admitted = copies::Admitted {
+                installed: crate::process::caps::bits(pid).unwrap_or(0),
+                required: self.required,
+                namespace_hash: self.namespace_hash,
+                ipc_peers: self.ipc_peers.clone(),
+            };
+            copies::record(self.measured, admitted);
         }
     }
 }

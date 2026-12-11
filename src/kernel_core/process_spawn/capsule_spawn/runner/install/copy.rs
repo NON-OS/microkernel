@@ -1,0 +1,101 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The install of an admitted copy (from_vfs/load/copy_child.rs): local.rs
+//! install without its mark or file root. No service or reply endpoint; its
+//! caps are their own bound; it is recorded under its own measurement and
+//! its parent authority, namespace and IPC peers. Created under the same
+//! kill protocol as any spawn (settle.rs), and every record is written
+//! before it is queued, so its first instruction runs under all of them.
+
+use alloc::{string::String, sync::Arc, vec::Vec};
+
+use super::super::super::spec::SpawnError;
+use super::super::super::AttestedParent;
+use crate::kernel_core::process_spawn::{
+    allocate_kernel_stack, allocate_user_stack, setup_initial_user_context,
+};
+use crate::process::core::{create_installing, ProcessState};
+use crate::process::stdio_route::Routes;
+use crate::security::dev_roots::Authority;
+
+pub(crate) struct CopyParams<'a> {
+    /// `copy.<measurement prefix>.<n>`: a label only.
+    pub name: &'a str,
+    pub elf: &'a [u8],
+    /// admit_copy caps: the install of the program inside the holding of the parent.
+    pub caps: u64,
+    /// The measurement of the copy, the same as those of its parent.
+    pub measurement: [u8; 32],
+    /// The authority that proved the parent.
+    pub authority: Authority,
+    pub namespace_hash: [u8; 32],
+    pub ipc_peers: Option<Arc<[String]>>,
+    pub argv: Vec<String>,
+    pub stdio: Routes,
+    /// The calling process, never one of its threads: the child is its own.
+    pub parent: AttestedParent,
+}
+
+pub(crate) fn run(params: &CopyParams<'_>) -> Result<u32, SpawnError> {
+    if params.elf.is_empty() {
+        return Err(SpawnError::FeatureDisabled);
+    }
+    let pid = create_installing(
+        params.name,
+        ProcessState::Ready,
+        super::priority::for_capsule(params.name),
+        0,
+        Some(params.parent),
+    )
+    .map_err(|_| SpawnError::ProcessCreation)?;
+    let outcome = match finish(params, pid) {
+        Ok(()) => Ok(pid),
+        Err(e) => {
+            let e = if super::settle::ended(pid) { SpawnError::Killed } else { e };
+            crate::process::exit::teardown(pid, SPAWN_FAILED, false);
+            Err(e)
+        }
+    };
+    super::settle::settle(pid, outcome)
+}
+
+/// The exit status a spawn that failed half way is torn down with.
+const SPAWN_FAILED: i32 = -1;
+
+fn finish(params: &CopyParams<'_>, pid: u32) -> Result<(), SpawnError> {
+    super::own_inboxes::register(pid, params.stdio)?;
+    let entry = super::load_elf_into_pid::load_elf_into_pid(params.elf, pid, b"[COPY] elf error:")?;
+    // The grant is the bound: nothing may be granted to it later.
+    super::install_caps::install_caps(pid, params.caps, params.caps)?;
+    let _kernel_stack = allocate_kernel_stack(pid).map_err(|_| SpawnError::AddressSpace)?;
+    let user_rsp = allocate_user_stack(pid).map_err(|_| SpawnError::AddressSpace)?;
+    if let Some(asid) = crate::memory::paging::manager::lookup_asid_for_process(pid) {
+        let _ = crate::sys::clock::page::map_into(asid);
+    }
+    setup_initial_user_context(pid, entry, user_rsp).map_err(|_| SpawnError::AddressSpace)?;
+    // Nothing below can fail; all of it before the pid is queued.
+    let (measurement, caps, authority) = (params.measurement, params.caps, params.authority);
+    crate::security::attest_registry::record_attested(pid, measurement, caps, authority);
+    crate::security::attest_registry::record_namespace(pid, params.namespace_hash);
+    if let Some(peers) = &params.ipc_peers {
+        crate::process::set_ipc_peers(pid, peers.clone());
+    }
+    let _ = crate::process::set_argv(pid, params.argv.clone());
+    crate::process::set_stdio_routes(pid, params.stdio);
+    crate::sched::add_to_run_queue(pid);
+    Ok(())
+}

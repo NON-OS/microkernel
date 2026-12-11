@@ -80,10 +80,22 @@ pub(crate) fn run(
     let namespace_hash = *blake3::hash(namespace.as_bytes()).as_bytes();
     let (proved, system) = match super::tier::classify(namespace) {
         super::tier::Tier::Enrolled => (attest_gate(spec, required_caps, &measured)?, true),
-        super::tier::Tier::Publisher => {
-            (super::publisher_gate::publisher_gate(spec, namespace, required_caps, &measured)?, false)
-        }
+        super::tier::Tier::Publisher => (
+            super::publisher_gate::publisher_gate(spec, namespace, required_caps, &measured)?,
+            false,
+        ),
     };
     trace.mark(Phase::Attested);
-    Ok(Preflighted { install_caps, envelope, proved, capsule_id, namespace_hash, system, ipc_peers })
+    let required = required_caps;
+    Ok(Preflighted {
+        install_caps,
+        envelope,
+        proved,
+        capsule_id,
+        namespace_hash,
+        system,
+        ipc_peers,
+        measured,
+        required,
+    })
 }

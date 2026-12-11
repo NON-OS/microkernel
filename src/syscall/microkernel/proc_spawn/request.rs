@@ -26,6 +26,10 @@
 //! trailer is the tag of this machine over the image and `requested_caps`, and
 //! the manifest field carries instead the file root of the child, an absolute
 //! path inside the caller, as UTF-8 of 1 to 4096 bytes.
+//!
+//! `cert_len`, `manifest_len` and `trailer_len` all 0 select the copy form
+//! (copy.rs): the program of the caller again, from its ELF alone, with
+//! `requested_caps` 0.
 
 crate::plain_struct! {
     #[repr(C)]
@@ -45,4 +49,3 @@ crate::plain_struct! {
         pub reserved: u32,
     }
 }
-

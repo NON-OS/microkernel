@@ -24,6 +24,7 @@
 //! `MkProcInput`, drains its output with `MkProcOutput` and collects its
 //! status with `MkWait`, all of which already answer only the parent.
 
+mod copy;
 mod errno;
 mod local;
 mod request;
@@ -31,6 +32,7 @@ mod request;
 use super::capsule_load::{hold, read_blob, Artifact};
 use super::errnos::{ERRNO_FAULT, ERRNO_INVAL};
 use crate::kernel_core::process_spawn::capsule_spawn::{spawn_child, CapsuleArtifacts};
+use copy::copy;
 use errno::errno;
 use local::local;
 use request::ProcSpawnRequest;
@@ -65,6 +67,9 @@ fn run(req_ptr: u64) -> Result<i64, i64> {
     ])?;
     let args = read_blob(Artifact::Args, req.args_ptr, req.args_len)?;
     if req.cert_len == 0 {
+        if req.manifest_len == 0 && req.trailer_len == 0 {
+            return copy(&req, &args, stdio);
+        }
         return local(&req, &args, stdio);
     }
     let cert = read_blob(Artifact::Cert, req.cert_ptr, req.cert_len)?;

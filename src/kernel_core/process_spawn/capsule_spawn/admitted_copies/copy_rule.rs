@@ -26,7 +26,7 @@ use super::table::copy_caps;
 
 /// Why a copy is refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Refused {
+pub(crate) enum Refused {
     /// Its measurement is the this boot of no admitted program.
     Unknown,
     /// It is an admitted program, but not the parent.
@@ -37,22 +37,26 @@ pub enum Refused {
 
 /// What a copy is started with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct CopyGrant {
-    pub caps: u64,
+pub(crate) struct CopyGrant {
+    pub(crate) caps: u64,
     /// Whether it registers the service endpoint of its program.
-    pub endpoint: bool,
+    pub(crate) endpoint: bool,
 }
 
 /// The facts of the parent, as the kernel holds them for the calling process.
-pub struct Parent {
-    pub measured: [u8; 32],
-    pub holds: u64,
-    pub registers_service: bool,
+pub(crate) struct Parent {
+    pub(crate) measured: [u8; 32],
+    pub(crate) holds: u64,
+    pub(crate) registers_service: bool,
 }
 
 /// `copy` is the measurement of the ELF asked for; `admitted` the installed
 /// and required caps the table holds for it, or None when it holds none.
-pub fn admit_copy(parent: &Parent, copy: &[u8; 32], admitted: Option<(u64, u64)>) -> Result<CopyGrant, Refused> {
+pub(crate) fn admit_copy(
+    parent: &Parent,
+    copy: &[u8; 32],
+    admitted: Option<(u64, u64)>,
+) -> Result<CopyGrant, Refused> {
     let (installed, required) = admitted.ok_or(Refused::Unknown)?;
     if *copy != parent.measured {
         return Err(Refused::NotSelf);
