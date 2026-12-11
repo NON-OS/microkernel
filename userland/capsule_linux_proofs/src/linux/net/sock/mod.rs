@@ -56,6 +56,17 @@ mod unlisten;
 /* The server path of the family, which the door end of SERVE_ONE goes through. */
 include!("door_files.rs");
 
+#[path = "../../../../../capsule_linux/src/linux/net/sock/gram_in.rs"]
+mod gram_in;
+#[path = "../../../../../capsule_linux/src/linux/net/sock/pair.rs"]
+mod pair;
+#[path = "../../../../../capsule_linux/src/linux/net/sock/seqpacket.rs"]
+mod seqpacket;
+#[cfg(test)]
+mod seqpacket_tests;
+#[path = "../../../../../capsule_linux/src/linux/net/sock/take.rs"]
+mod take;
+
 pub use anon_rx::Got;
 pub use backend::{Anon, Backend, Close, End, Via};
 pub use kinds::Link;

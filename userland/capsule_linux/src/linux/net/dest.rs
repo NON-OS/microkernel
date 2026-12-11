@@ -25,6 +25,7 @@ use super::sock::{Dest, Domain, Proto};
 
 pub fn dest(guest: &Guest, proto: Proto, domain: Domain, to: Option<To>) -> Result<Dest, u64> {
     Ok(match (proto, to) {
+        (Proto::SeqPacket, Some(_)) => return Err(errno::fail(errno::EISCONN)),
         (Proto::Stream, _) | (_, None) => Dest::Default,
         (_, Some(To::Inet(a))) => Dest::Inet(a),
         (_, Some(To::Unix(_))) if domain == Domain::Inet => {

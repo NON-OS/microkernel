@@ -19,6 +19,16 @@
 use super::table::Socks;
 use super::types::{Domain, Proto};
 
+/// Accept the Linux socket types implemented by a Unix pair.
+pub fn pair_proto(kind: u64) -> Option<Proto> {
+    match kind {
+        1 => Some(Proto::Stream),
+        2 => Some(Proto::Dgram),
+        5 => Some(Proto::SeqPacket),
+        _ => None,
+    }
+}
+
 impl Socks {
     /// Two connected sockets, both held by `pid`.
     pub fn pair(&mut self, domain: Domain, proto: Proto, pid: u32) -> (u32, u32) {

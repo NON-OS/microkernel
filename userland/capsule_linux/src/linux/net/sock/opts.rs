@@ -46,7 +46,7 @@ impl Opts {
     pub fn new(proto: Proto) -> Opts {
         let (rcvbuf, sndbuf) = match proto {
             Proto::Stream => (131_072, 16_384),
-            Proto::Dgram => (212_992, 212_992),
+            Proto::Dgram | Proto::SeqPacket => (212_992, 212_992),
         };
         Opts {
             reuseaddr: false,

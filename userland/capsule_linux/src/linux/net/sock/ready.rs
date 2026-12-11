@@ -32,8 +32,13 @@ impl Socks {
     pub fn bits(&self, id: u32) -> Option<u16> {
         let s = self.get(id).filter(|s| s.svc.is_none())?;
         /* A stream is writable while its peer has room, or once it is gone. */
-        let room =
-            s.peer.and_then(|p| self.get(p)).is_none_or(|p| p.rx.len() < p.opts.rcvbuf as usize);
+        let room = s.peer.and_then(|p| self.get(p)).is_none_or(|p| {
+            if s.proto == Proto::SeqPacket {
+                p.rd_shut || super::seqpacket::room(p, 0)
+            } else {
+                p.rx.len() < p.opts.rcvbuf as usize
+            }
+        });
         Some(of(s, room))
     }
 }
@@ -58,7 +63,7 @@ fn of(s: &Sock, room: bool) -> u16 {
     }
     let shut_rd = s.eof || s.rd_shut;
     let mut set = err;
-    if !s.rx.is_empty() || shut_rd {
+    if !s.rx.is_empty() || !s.grams.is_empty() || shut_rd {
         set |= POLLIN;
     }
     if shut_rd {

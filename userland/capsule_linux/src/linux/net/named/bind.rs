@@ -24,9 +24,12 @@ use crate::linux::guest::Guest;
 use super::addr::{unix_addr, UAddr};
 use super::auto::fresh;
 use super::name::resolve;
-use crate::linux::net::sock;
+use crate::linux::net::sock::{self, Proto};
 
 pub fn bind(guest: &Guest, id: u32, at: u64, len: u64) -> u64 {
+    if sock::with(|t| t.get(id).is_some_and(|s| s.proto == Proto::SeqPacket)) {
+        return errno::fail(errno::EOPNOTSUPP);
+    }
     let ua = match unix_addr(guest, at, len) {
         Ok(ua) => ua,
         Err(e) => return e,

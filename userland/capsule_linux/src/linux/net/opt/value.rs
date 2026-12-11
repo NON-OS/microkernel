@@ -29,7 +29,7 @@ pub fn value(s: &mut Sock, level: u64, name: u64) -> Result<Vec<u8>, u64> {
     let pair = |a: u64, b: u64| Ok([a.to_le_bytes(), b.to_le_bytes()].concat());
     let stream = s.proto == Proto::Stream;
     match (level, name) {
-        (SOL_SOCKET, SO_TYPE) => int(if stream { 1 } else { 2 }),
+        (SOL_SOCKET, SO_TYPE) => int(s.proto.socket_type()),
         (SOL_SOCKET, SO_DOMAIN) => int(if s.domain == Domain::Unix { 1 } else { 2 }),
         (SOL_SOCKET, SO_PROTOCOL) => match (s.domain, stream) {
             (Domain::Unix, _) => int(0),

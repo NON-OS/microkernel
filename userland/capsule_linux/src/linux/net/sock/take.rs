@@ -37,7 +37,7 @@ impl Socks {
                 let n = bytes.len();
                 Ok((bytes, n, None))
             }
-            Some(Proto::Dgram) => {
+            Some(Proto::Dgram | Proto::SeqPacket) => {
                 let got = self.take_gram(id, want, peek)?;
                 /* The peer of a socketpair has no name, and Linux gives none. */
                 let from = match got.from {

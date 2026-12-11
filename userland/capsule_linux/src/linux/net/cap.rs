@@ -21,6 +21,8 @@
 const STREAM_CAP: usize = 128 << 10;
 /// One byte past the largest datagram, so a larger one is seen and refused.
 const GRAM_CAP: usize = 65508;
+/// Bound one Unix sequenced packet before reading the guest buffers.
+pub const SEQPACKET_CAP: usize = 212_992;
 
 /// The most one send on a family socket gathers: a stream peer default
 /// queue, or one byte past the largest datagram. A stream outside the

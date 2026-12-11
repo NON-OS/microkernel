@@ -20,6 +20,18 @@
 pub enum Proto {
     Stream,
     Dgram,
+    SeqPacket,
+}
+
+impl Proto {
+    /// The Linux socket type reported by SO_TYPE.
+    pub fn socket_type(self) -> u32 {
+        match self {
+            Self::Stream => 1,
+            Self::Dgram => 2,
+            Self::SeqPacket => 5,
+        }
+    }
 }
 
 /// AF_INET, or AF_UNIX for the two ends socketpair makes.

@@ -43,7 +43,7 @@ pub struct Sock {
     pub connected: bool,
     /// Bytes the peer wrote that this end has not read.
     pub rx: VecDeque<u8>,
-    /// Datagrams waiting to be read.
+    /// Datagrams or sequenced packets waiting to be read.
     pub grams: VecDeque<Gram>,
     /// The peer will write nothing more: it shut its side or it is gone.
     pub eof: bool,

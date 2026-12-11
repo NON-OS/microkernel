@@ -25,6 +25,7 @@ impl Socks {
     pub fn deliver(&mut self, id: u32, dest: Dest, bytes: &[u8]) -> Result<usize, i64> {
         match self.get(id).map(|s| s.proto) {
             Some(Proto::Stream) => self.write(id, bytes),
+            Some(Proto::SeqPacket) => self.send_packet(id, bytes),
             _ => self.autobind(id).and_then(|()| self.send_gram(id, dest, bytes)),
         }
     }
