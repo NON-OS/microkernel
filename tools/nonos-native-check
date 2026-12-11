@@ -30,9 +30,9 @@
 # libraries a runtime adds on top of the C library.
 # refuses: nonos_native_check/traps.c, built by the driver of NONOS_MUSL, is
 # refused as an object and as a program, each of its functions by name.
-# Only disassembled instructions are read: bytes a program makes or jumps
-# into at run time are outside what a build machine can see.
-# The LLVM tools read either machine; binutils on x86_64 reads only x86.
+# Only disassembled instructions are read, never bytes made at run time.
+# The checks parse LLVM output (binutils on x86_64 reads only x86): NONOS_OBJDUMP
+# and NONOS_READELF name the tools, never OBJDUMP, which builds set to binutils.
 set -euo pipefail
 fail() { echo "nonos-native-check: $*" >&2; exit 1; }
 usage() { sed -n '9,12p' "$0" | sed 's/^# *//' >&2; exit 2; }
@@ -44,7 +44,7 @@ case "$arch" in
 	aarch64) rel=R_AARCH64_ trap=svc machine=AArch64 ;;
 	*) fail "no port for $arch (x86_64, aarch64)" ;;
 esac
-READELF="${READELF:-llvm-readelf}" OBJDUMP="${OBJDUMP:-llvm-objdump}"
+READELF="${NONOS_READELF:-llvm-readelf}" OBJDUMP="${NONOS_OBJDUMP:-llvm-objdump}"
 PARTS="$(cd "$(dirname "$0")" && pwd)/nonos_native_check"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
