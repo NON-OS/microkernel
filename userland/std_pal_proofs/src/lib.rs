@@ -13,6 +13,9 @@ pub mod name_map;
 #[path = "../../../toolchain/nonos-std/sys/pal/nonos/thread_regs.rs"]
 pub mod thread_regs;
 
+#[cfg(test)]
+#[path = "../../../toolchain/nonos-std/sys/process/nonos/search.rs"]
+mod search;
 
 #[cfg(test)]
 mod enter;
@@ -23,6 +26,8 @@ mod libc_entry;
 mod libc_entry_tests;
 #[cfg(test)]
 mod name_map_tests;
+#[cfg(test)]
+mod search_tests;
 #[cfg(test)]
 mod unistd {
     /// the thread exit of libc, here the bare Linux one.
