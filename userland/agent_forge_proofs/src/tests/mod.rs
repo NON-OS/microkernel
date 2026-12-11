@@ -61,3 +61,4 @@ mod tide_tests;
 mod tokens_tests;
 mod tree_tests;
 mod view_tests;
+mod written_tests;
