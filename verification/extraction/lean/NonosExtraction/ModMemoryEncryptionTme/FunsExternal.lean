@@ -18,7 +18,10 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_memory_encryption_tme
 
-/-- [nonos_m_memory_encryption_tme::memory::encryption::tme::rdmsr]:
-    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/tme.rs', lines 64:0-72:1 -/
-axiom memory.encryption.tme.rdmsr : Std.U32 → Result Std.U64
+/-- [nonos_m_memory_encryption_tme::memory::encryption::msr::read]:
+    Source: 'src/memory/encryption/../../../../../../../src/memory/encryption/msr.rs', lines 26:0-34:1 -/
+axiom memory.encryption.msr.read
+  :
+  Std.U32 → Result (core.result.Result Std.U64
+    memory.encryption.error.MemEncryptionError)
 

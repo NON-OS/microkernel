@@ -14,11 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The SME files of the kernel, mounted as memory::encryption::sme.
+//! SME admission modules under the same hierarchy as the kernel.
 
 #[path = "../../../../src/memory/encryption/sme/constants.rs"]
 pub mod constants;
-#[path = "../../../../src/memory/encryption/sme/rdmsr.rs"]
-pub mod rdmsr;
 #[path = "../../../../src/memory/encryption/sme/init_sme.rs"]
 pub mod init_sme;

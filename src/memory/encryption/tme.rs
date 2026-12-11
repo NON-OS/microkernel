@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::error::{MemEncryptionError, MemEncryptionResult};
+use super::msr;
 use super::types::EncryptionCapability;
 
 const MSR_IA32_TME_CAPABILITY: u32 = 0x981;
@@ -23,25 +24,27 @@ const MSR_IA32_TME_ACTIVATE: u32 = 0x982;
 const TME_ENABLE_BIT: u64 = 1 << 1;
 const TME_LOCKED_BIT: u64 = 1 << 0;
 
+/// Check the reported TME capability and refuse if the register is unavailable or empty.
 pub fn init_tme(cap: &EncryptionCapability) -> MemEncryptionResult<()> {
     if !cap.tme_supported {
         return Err(MemEncryptionError::NotSupported);
     }
     // SAFETY: tme_supported (CPUID 7 ECX bit 13, checked above) means the
     // TME MSRs exist.
-    let tme_cap = unsafe { rdmsr(MSR_IA32_TME_CAPABILITY) };
+    let tme_cap = unsafe { msr::read(MSR_IA32_TME_CAPABILITY) }?;
     if tme_cap == 0 {
         return Err(MemEncryptionError::HardwareError);
     }
     Ok(())
 }
 
+/// Accept TME only when the activation register reports that firmware locked it on.
 pub fn enable_tme(cap: &EncryptionCapability) -> MemEncryptionResult<()> {
     if !cap.tme_supported {
         return Err(MemEncryptionError::NotSupported);
     }
     // SAFETY: tme_supported, checked above, means TME_ACTIVATE exists.
-    let activate = unsafe { rdmsr(MSR_IA32_TME_ACTIVATE) };
+    let activate = unsafe { msr::read(MSR_IA32_TME_ACTIVATE) }?;
     /*
      * Reported as firmware left it, never turned on here. Writing Lock and
      * Enable over an unlocked MSR whose algorithm bits (63:48) firmware left
@@ -55,18 +58,7 @@ pub fn enable_tme(cap: &EncryptionCapability) -> MemEncryptionResult<()> {
     }
 }
 
+/// Return the key identifier width reported by the capability.
 pub fn get_tme_keyid_bits(cap: &EncryptionCapability) -> u8 {
     cap.keyid_bits
-}
-
-/// # Safety
-/// `msr` exists on this part: CPUID reported TME, whose MSRs these are.
-unsafe fn rdmsr(msr: u32) -> u64 {
-    let (low, high): (u32, u32);
-    // SAFETY: the MSR exists (this function contract); a read changes no
-    // machine state.
-    unsafe {
-        core::arch::asm!("rdmsr", in("ecx") msr, out("eax") low, out("edx") high);
-    }
-    ((high as u64) << 32) | (low as u64)
 }

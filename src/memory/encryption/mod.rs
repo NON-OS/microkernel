@@ -22,6 +22,7 @@ mod api;
 mod cbit_validate;
 mod detect;
 mod error;
+mod msr;
 mod sme;
 mod tme;
 mod types;
