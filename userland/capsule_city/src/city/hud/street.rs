@@ -35,7 +35,7 @@ pub fn paint(fb: &mut PaintBuffer, city: &City, hud: &Hud) {
     let picked = hud.picked;
     let hand = hand(city, hud);
     glass(fb, x, y, WIDTH, if hand.is_some() { 88 } else { 64 });
-    let keys = "Arrows or WASD walk  ·  Tab next agent  ·  E map";
+    let keys = "Left and Right or A and D walk  ·  Tab next agent  ·  E map";
     fb.text_ttf((x + PAD) as i32, (y + PAD) as i32, keys, MUTED, SMALL);
     let line = match city.agents.get(picked) {
         Some(a) => {

@@ -13,15 +13,14 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Name tags over the agents in the street: a small pill over each head in
-//! sight with its number and the file it is writing, the picked agent
+//! Name tags over the agents in the street: a small pill over each marker
+//! in sight with its number and the file it is writing, the picked agent
 //! brighter, the nearest drawn last so it sits on top.
 
 use alloc::format;
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_city::render::palette::agent;
-use nonos_city::street::Tag;
 use nonos_city::City;
 
 use super::style::*;
@@ -30,9 +29,11 @@ use super::style::*;
 const HIGH: u32 = 22;
 const WIDEST: i32 = 240;
 
-pub fn paint(fb: &mut PaintBuffer, city: &City, tags: &[Tag], picked: usize) {
-    for t in tags {
-        let Some(a) = city.agents.get(t.agent) else { continue };
+/// `marks` are where the marker shows of each agent on the screen, with the
+/// agent place in the list of the city.
+pub fn paint(fb: &mut PaintBuffer, city: &City, marks: &[(i32, i32, usize)], picked: usize) {
+    for &(mx, my, who) in marks {
+        let Some(a) = city.agents.get(who) else { continue };
         let file = a.building.and_then(|b| city.buildings.get(b));
         let name = file.map(|b| b.path.rsplit('/').next().unwrap_or(&b.path));
         let line = match name {
@@ -40,14 +41,14 @@ pub fn paint(fb: &mut PaintBuffer, city: &City, tags: &[Tag], picked: usize) {
             None => format!("{}", a.id),
         };
         let w = (fb.measure_ttf(&line, SMALL).min(WIDEST) + 30) as u32;
-        let x = (t.x - w as i32 / 2).clamp(0, fb.width.saturating_sub(w) as i32) as u32;
-        let Ok(y) = u32::try_from(t.y - HIGH as i32) else { continue };
+        let x = (mx - w as i32 / 2).clamp(0, fb.width.saturating_sub(w) as i32) as u32;
+        let Ok(y) = u32::try_from(my - HIGH as i32 - 14) else { continue };
         if y + HIGH > fb.height {
             continue;
         }
         glass(fb, x, y, w, HIGH);
         dot(fb, x + 9, y + 7, agent(a.id));
-        let ink = if t.agent == picked { INK } else { MUTED };
+        let ink = if who == picked { INK } else { MUTED };
         fb.text_ttf(x as i32 + 22, y as i32 + 4, &line, ink, SMALL);
     }
 }

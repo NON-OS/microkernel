@@ -13,76 +13,71 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The owner on foot in Street: which movement keys are held, and each
-//! tick stride and turn from them, so walking lasts as long as a key is
-//! down and keeps the same pace at any frame rate, and the owner can be
-//! taken to stand just behind an agent.
+//! The owner on foot in Street: which walking keys are held, and each
+//! tick step from them, so walking lasts as long as a key is down and
+//! keeps one pace at any frame rate; and the owner taken to stand just
+//! behind an agent. Up, Down, W and S are held too, so they never switch
+//! the mode under a walking owner.
 
+use city_scene::people::{Figure, Owner};
+use city_scene::street::Street;
 use nonos_app_skeleton::{KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_UP};
-use nonos_city::street::stride::{start, step};
-use nonos_city::street::trig::TURN;
-use nonos_city::street::{where_is, Walker};
-use nonos_city::City;
 
-/// World units a second on foot, and turn a second.
-pub const PACE: i64 = 1600;
-pub const TURN_RATE: i64 = TURN as i64 * 3 / 8;
-/// How far behind an agent Tab puts the owner.
-pub const BEHIND: i64 = 520;
+/// Street pixels a second on foot, and how far behind an agent Tab puts
+/// the owner.
+pub const PACE: i64 = 120;
+pub const BEHIND: i64 = 34;
 
 /// The longest gap between ticks a step makes up for.
 const MAX_DT: u64 = 100;
 
 pub struct Feet {
-    pub walker: Walker,
-    /// Ahead, back, turn left, turn right.
-    held: [bool; 4],
+    pub owner: Owner,
+    /// West, east.
+    held: [bool; 2],
     last: Option<u64>,
+    /// What a step fell short of a sixteenth by, in thousandths, carried
+    /// to the next so the pace holds at any tick rate.
+    carry: i64,
 }
 
 impl Feet {
     pub fn new() -> Feet {
-        Feet { walker: start(), held: [false; 4], last: None }
+        Feet { owner: Owner::new(), held: [false; 2], last: None, carry: 0 }
     }
 
-    /// Takes a movement key going down or up; false for any other key.
+    /// Takes a walking key going down or up; false for any other key.
     pub fn key(&mut self, code: u32, down: bool) -> bool {
         let letter = char::from_u32(code).map(|c| c.to_ascii_lowercase());
-        let i = match (code, letter) {
-            (KEY_UP, _) | (_, Some('w')) => 0,
-            (KEY_DOWN, _) | (_, Some('s')) => 1,
-            (KEY_LEFT, _) | (_, Some('a')) => 2,
-            (KEY_RIGHT, _) | (_, Some('d')) => 3,
+        match (code, letter) {
+            (KEY_LEFT, _) | (_, Some('a')) => self.held[0] = down,
+            (KEY_RIGHT, _) | (_, Some('d')) => self.held[1] = down,
+            (KEY_UP | KEY_DOWN, _) | (_, Some('w' | 's')) => {}
             _ => return false,
-        };
-        self.held[i] = down;
+        }
         true
     }
 
     /// Lets go of every key, as when Street is left with one still down.
     pub fn release(&mut self) {
-        self.held = [false; 4];
-        self.last = None;
+        self.held = [false; 2];
+        (self.last, self.carry) = (None, 0);
     }
 
-    /// Moves the owner for the time since the last tick. Facing south,
-    /// the right hand points west, so turning right lowers the heading.
-    pub fn tick(&mut self, city: &City, now: u64) {
+    /// Moves the owner along `street` for the time since the last tick.
+    pub fn tick(&mut self, street: &Street, now: u64) {
         let dt = self.last.map_or(0, |t| now.saturating_sub(t).min(MAX_DT)) as i64;
         self.last = Some(now);
-        let [ahead, back, left, right] = self.held.map(i64::from);
-        let stride = (ahead - back) * PACE * dt / 1000;
-        let turn = ((left - right) * TURN_RATE * dt / 1000) as i32;
-        self.walker = step(city, self.walker, stride, turn);
+        let [west, east] = self.held.map(i64::from);
+        let go = (east - west) * PACE * 16 * dt + self.carry;
+        self.carry = go % 1000;
+        self.owner = self.owner.step(go / 1000, street);
     }
 
-    /// Takes the owner to stand just behind agent `i`, facing where they
-    /// face.
-    pub fn beside(&mut self, city: &City, i: usize, now: u64) {
-        let Some(agent) = city.agents.get(i) else { return };
-        let (at, yaw, _) = where_is(city, agent, now);
-        let w = step(city, Walker::new(at, yaw), -BEHIND, 0);
-        self.walker = Walker::new(w.at, yaw);
+    /// Takes the owner to stand just behind `f`, facing its way.
+    pub fn beside(&mut self, f: &Figure) {
+        let back = if f.west { BEHIND } else { -BEHIND };
+        self.owner = Owner { x: (f.x + back) * 16, west: f.west, moving: false };
     }
 }
 

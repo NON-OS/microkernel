@@ -22,7 +22,8 @@ use nonos_app_skeleton::{App, AppManifest, EventOutcome, InputEvent, InputKind, 
 
 use super::app::{CityApp, LOOK_EVERY_MS};
 use super::mode::Mode;
-use nonos_city::street::reach::{at_hall, within_reach};
+use city_scene::people::within_reach;
+use city_scene::street::SQUARE;
 
 impl App for CityApp {
     fn manifest(&self) -> AppManifest {
@@ -43,12 +44,10 @@ impl App for CityApp {
             self.look();
         }
         if self.hud.mode == Mode::Street {
-            let city = self.tape.head();
-            self.feet.tick(city, self.now);
-            let w = self.feet.walker;
-            let near = within_reach(city, &w, self.now);
+            self.feet.tick(&self.scene.street, self.now);
+            let near = within_reach(&self.scene.figures, &self.feet.owner);
             self.hud.picked = near.unwrap_or(self.hud.picked);
-            (self.hud.near, self.hud.at_hall) = (near.is_some(), at_hall(&w));
+            (self.hud.near, self.hud.at_hall) = (near.is_some(), self.feet.owner.at() < SQUARE);
         }
         true
     }

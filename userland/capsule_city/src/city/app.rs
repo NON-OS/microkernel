@@ -22,8 +22,6 @@ use nonos_city::{City, Renderer, Tape};
 use nonos_eventlog::{LogHeader, LogWriter};
 use nonos_libc::crypto_random;
 
-use alloc::vec::Vec;
-
 use super::agora::Square;
 use super::clock::Clock;
 use super::feet::Feet;
@@ -32,6 +30,7 @@ use super::look::Eyes;
 use super::recordings::Replay;
 use super::store::Store;
 use super::timeline::Timeline;
+use city_scene::Scene;
 
 /// How often the machine is looked at, in log milliseconds.
 pub const LOOK_EVERY_MS: u64 = 1000;
@@ -48,10 +47,10 @@ pub struct CityApp {
     pub(super) square: Square,
     pub(super) eyes: Eyes,
     pub(super) renderer: Renderer,
-    /// The owner on foot in Street, and the depth buffer its view is drawn
-    /// with, a word a pixel.
+    /// The owner on foot in Street, and the street they walk, drawn in the
+    /// the art of the terminal.
     pub(super) feet: Feet,
-    pub(super) depth: Vec<u32>,
+    pub(super) scene: Scene,
     pub(super) clock: Clock,
     pub(super) last_look: Option<u64>,
     pub(super) now: u64,
@@ -77,7 +76,7 @@ impl CityApp {
             eyes: Eyes::new(),
             renderer: Renderer::new(),
             feet: Feet::new(),
-            depth: Vec::new(),
+            scene: Scene::new(),
             clock,
             last_look: None,
             now: 0,

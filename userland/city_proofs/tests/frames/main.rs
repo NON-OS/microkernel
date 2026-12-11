@@ -23,6 +23,6 @@ mod recorder;
 mod replay;
 mod samples;
 mod samples_landmarks;
+mod scene;
 mod shots;
-mod street;
 mod trace;

@@ -18,6 +18,7 @@ path = "src/lib.rs"
 
 [dependencies]
 nonos_city = { path = "../nonos_city" }
+city_scene = { path = "../city_scene" }
 nonos_eventlog = { path = "../nonos_eventlog" }
 nonos_hash = { path = "../nonos_hash" }
 # The display of the capsule, mounted by tests/hud as capsule_city links it.

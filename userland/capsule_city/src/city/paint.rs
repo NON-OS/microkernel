@@ -16,12 +16,14 @@
 //! A frame: the moment the slider stands at, from the live tape, from the
 //! recording being replayed, or in Spectate from the city of the picked
 //! peer as far as its seals prove, drawn through the renderer, or in
-//! Street from where the owner stands, and the display over it.
+//! Street as the owner stretch of the street in the art of the terminal, and
+//! the display over it.
 
+use city_scene::scene::BELOW;
+use city_scene::{Owner, Scene};
 use nonos_app_skeleton::PaintBuffer;
 use nonos_city::recorder::Bounds;
-use nonos_city::street::{render_street, tags};
-use nonos_city::{Frame, Stats};
+use nonos_city::{City, Frame, Stats};
 
 use alloc::vec::Vec;
 
@@ -65,26 +67,45 @@ pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
             (city, at, playhead, b, "This machine")
         }
     };
-    let mut street = None;
-    if let Some(mut frame) = Frame::new(fb.pixels, stride, w, h) {
-        if app.hud.mode == Mode::Street {
-            app.depth.resize((w * h) as usize, 0);
-            let cam = render_street(city, at, &app.feet.walker, &mut frame, &mut app.depth);
-            street = Some(tags(city, &cam, at, &app.depth, w as i32));
-        } else {
-            app.renderer.render(city, at, &mut frame);
-        }
+    let mut marks = None;
+    if app.hud.mode == Mode::Street {
+        let (scene, owner) = (&mut app.scene, &app.feet.owner);
+        marks = Some(street(scene, owner, city, at, fb.pixels, stride, (w as usize, h as usize)));
+    } else if let Some(mut frame) = Frame::new(fb.pixels, stride, w, h) {
+        app.renderer.render(city, at, &mut frame);
     }
     let slider = Slider { playhead, bounds, label };
     let view = AgoraView { address, status, open, peers: &lines, picked, draft: draft.as_deref() };
     let agora = panel.then_some(&view);
-    if let Some(tags) = street {
-        hud::paint_tags(fb, city, &tags, app.hud.picked);
+    if let Some(marks) = marks {
+        hud::paint_tags(fb, city, &marks, app.hud.picked);
     }
     hud::paint(fb, &app.hud, &Stats::of(city), city, &slider, agora);
     if app.hud.mode == Mode::Street {
-        hud::paint_radar(fb, city, &app.feet.walker, at, app.hud.picked);
+        hud::paint_map(fb, city, &app.scene, &app.feet.owner, app.hud.picked);
     }
+}
+
+/// Street: the scene drawn at the largest whole scale that keeps it at
+/// least 240 street pixels tall, centred, its catwalk over the panels at
+/// the foot of the screen; and where the marker shows of each agent.
+fn street(
+    scene: &mut Scene,
+    owner: &Owner,
+    city: &City,
+    at: u64,
+    px: &mut [u32],
+    stride: usize,
+    (w, h): (usize, usize),
+) -> Vec<(i32, i32, usize)> {
+    let k = (h / 240).max(2);
+    let (sw, sh) = (w / k, h / k);
+    scene.below = BELOW + hud::FOOT as i64 / k as i64;
+    scene.render(city, at, owner, sw, sh);
+    let o = ((w - sw * k) / 2, (h - sh * k) / 2);
+    scene.canvas.present(px, stride, (w, h), o, k);
+    let on = |v: i64, o: usize| (o as i64 + v * k as i64) as i32;
+    scene.marks().into_iter().map(|(x, y, i)| (on(x, o.0), on(y, o.1), i)).collect()
 }
 
 fn peer_lines(app: &CityApp) -> Vec<PeerLine> {

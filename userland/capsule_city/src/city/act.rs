@@ -41,10 +41,12 @@ pub fn on_key(app: &mut CityApp, code: u32) -> EventOutcome {
             app.hud.mode = mode;
         }
         Action::NextAgent => {
-            let city = app.tape.head();
-            let n = city.agents.len().max(1);
-            app.hud.picked = (app.hud.picked + 1) % n;
-            app.feet.beside(city, app.hud.picked, app.now);
+            let n = app.scene.figures.len();
+            if n > 0 {
+                app.hud.picked = (app.hud.picked + 1) % n;
+                let f = app.scene.figures[app.hud.picked];
+                app.feet.beside(&f);
+            }
         }
         Action::Legend => app.hud.legend = !app.hud.legend,
         Action::Recordings => {

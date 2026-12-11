@@ -26,11 +26,21 @@ dependencies = [
 name = "city_proofs"
 version = "0.1.0"
 dependencies = [
+ "city_scene",
  "nonos_app_skeleton",
  "nonos_city",
  "nonos_eventlog",
  "nonos_hash",
  "nonos_toolkit",
+]
+
+[[package]]
+name = "city_scene"
+version = "0.1.0"
+dependencies = [
+ "nonos_city",
+ "nonos_eventlog",
+ "nonos_scene",
 ]
 
 [[package]]
@@ -96,6 +106,10 @@ dependencies = [
 [[package]]
 name = "nonos_policy_proto"
 version = "0.3.0"
+
+[[package]]
+name = "nonos_scene"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_toolkit"

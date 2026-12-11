@@ -28,3 +28,29 @@ mod png;
 mod shots;
 mod street;
 mod timeline;
+
+/// Screen pixels to a street pixel at 720 rows, as the capsule scales.
+pub const K: usize = 3;
+
+/// The street at `now` around `owner`, drawn and scaled to 1280x720 as the
+/// capsule draws it.
+pub fn scene_shot(
+    city: &nonos_city::City,
+    now: u64,
+    owner: &city_scene::Owner,
+) -> (Vec<u32>, city_scene::Scene) {
+    let mut scene = city_scene::Scene::new();
+    let (w, h) = (1280usize, 720usize);
+    scene.below = city_scene::scene::BELOW + city::hud::FOOT as i64 / K as i64;
+    scene.render(city, now, owner, w / K, h / K);
+    let mut px = vec![0xFF00_0000u32; w * h];
+    let at = ((w - w / K * K) / 2, (h - h / K * K) / 2);
+    scene.canvas.present(&mut px, w, (w, h), at, K);
+    (px, scene)
+}
+
+/// Where the marker of each agent shows on that screen.
+pub fn marks_on_screen(scene: &city_scene::Scene) -> Vec<(i32, i32, usize)> {
+    let k = K as i64;
+    scene.marks().into_iter().map(|(x, y, i)| ((x * k) as i32, (y * k) as i32, i)).collect()
+}

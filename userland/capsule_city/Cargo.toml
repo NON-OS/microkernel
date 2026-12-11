@@ -22,6 +22,7 @@ nonos_app_skeleton = { path = "../app_skeleton" }
 nonos_toolkit = { path = "../toolkit", default-features = false }
 nonos_eventlog = { path = "../nonos_eventlog" }
 nonos_city = { path = "../nonos_city" }
+city_scene = { path = "../city_scene" }
 city_sense = { path = "../city_sense" }
 city_agora = { path = "../city_agora" }
 
