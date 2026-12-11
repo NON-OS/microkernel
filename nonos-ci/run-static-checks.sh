@@ -5314,6 +5314,15 @@ else
     fail_with "check_test_lanes: a test runs in no lane and is not listed"
 fi
 unset lanes_out
+# Every committed Cargo.lock holds the path dependencies of its crate, so a
+# Cargo.toml that gains one fails here and not in make dev-image --locked.
+if locks_out="$(python3 scripts/check_path_locks.py 2>&1)"; then
+    note ok "every Cargo.lock holds its path dependencies (check_path_locks)"
+else
+    tail -n 5 <<< "${locks_out}" >&2
+    fail_with "check_path_locks: a Cargo.lock lacks a path dependency"
+fi
+unset locks_out
 # The keymap a Wayland guest is given is generated data; regenerating it is a
 # deliberate step (tools/nonos-linux-keymap), and this holds it to its pin.
 if keymap_out="$(python3 scripts/check_keymap.py 2>&1)"; then
