@@ -43,3 +43,8 @@ unsafe impl crate::slice::out::Plain for RtcTime {}
 pub fn time_rtc() -> Result<RtcTime, i64> {
     crate::slice::out::out_value(N_MK_TIME_RTC, [0; 6], 0)
 }
+
+/// `time_rtc` into the `out` of the caller: the result of the call.
+pub fn time_rtc_into(out: &mut RtcTime) -> i64 {
+    crate::slice::out::out_into(N_MK_TIME_RTC, [0; 6], 0, out)
+}

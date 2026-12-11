@@ -23,6 +23,8 @@ pub mod broker_hv;
 pub mod bytes;
 #[path = "../../../libc/src/slice/display.rs"]
 pub mod display;
+#[path = "../../../libc/src/slice/into.rs"]
+pub mod into;
 #[path = "../../../libc/src/slice/out.rs"]
 pub mod out;
 #[path = "../../../libc/src/slice/service.rs"]

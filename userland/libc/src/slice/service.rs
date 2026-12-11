@@ -40,6 +40,17 @@ pub fn service_lookup(name: &[u8]) -> Result<(u32, u32), i64> {
     }
 }
 
+/// `service_lookup` into the outputs of the caller, each optional, as
+/// `mk_service_lookup` with a null for one not wanted.
+pub fn service_lookup_into(name: &[u8], port: Option<&mut u32>, pid: Option<&mut u32>) -> i64 {
+    let pp = port.map_or(0, |p| p as *mut u32 as u64);
+    let dp = pid.map_or(0, |p| p as *mut u32 as u64);
+    let args = [name.as_ptr() as u64, name.len() as u64, pp, dp, 0, 0];
+    // SAFETY: the kernel reads `name` within its length and writes one u32 at
+    // each output given, each a `&mut u32` held for the call; 0 is none.
+    unsafe { call_raw(N_MK_SERVICE_LOOKUP, args) }
+}
+
 /// `len` bytes of fresh zeroed memory at an address the kernel picks, with
 /// `prot` (and MAP_GUARDED, 0x100, for guard pages). Nothing already mapped
 /// is touched, so no live borrow can be.

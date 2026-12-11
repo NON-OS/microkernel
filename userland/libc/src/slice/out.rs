@@ -55,3 +55,15 @@ pub fn out_value<T: Plain>(num: i64, mut args: [u64; 6], at: usize) -> Result<T,
         Ok(out)
     }
 }
+
+/// `out_value` into the `out` of the caller, for code that keeps one: the
+/// the result of the call, with `out` written only as the kernel writes it.
+pub fn out_into<T: Plain>(num: i64, mut args: [u64; 6], at: usize, out: &mut T) -> i64 {
+    if let Some(slot) = args.get_mut(at) {
+        *slot = out as *mut T as u64;
+    }
+    // SAFETY: the one pointer is `out`, a `T` this call borrows mutably, that
+    // the kernel writes at most `size_of::<T>()` bytes into; `T: Plain` makes
+    // any bytes written a value.
+    unsafe { call_raw(num, args) }
+}

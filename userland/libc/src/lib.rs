@@ -80,7 +80,7 @@ pub mod wait;
 pub use acpi_measured::{mk_acpi_measured, ACPI_MEASURED_LEN};
 pub use admin::{mk_admin_policy_push, mk_admin_reboot, mk_admin_shutdown, power_restart};
 pub use attest::{
-    attest_status, mk_attest_doc, mk_attest_entries, mk_attest_policy, mk_attest_status,
+    attest_status, attest_status_into, mk_attest_doc, mk_attest_entries, mk_attest_policy, mk_attest_status,
     mk_log_tail, AttestStatus, ATTEST_DOC_REFUSED, ATTEST_ENTRY_LEN, ZK_PATH_ONLY, ZK_STARK,
 };
 pub use attest_policy::{parse_attest_policy, AttestPolicy, PolicyTree, ATTEST_POLICY_LEN};
@@ -193,7 +193,7 @@ pub use thread::{
     mk_thread_name_get, mk_thread_name_set, mk_thread_spawn, Handoff, Look, WorkerSeat,
     THREAD_LABEL_LEN, WORKER_STACK,
 };
-pub use time::{mk_time_adjust, mk_time_millis, mk_time_rtc, mk_uptime_ms, time_rtc, Deadline, RtcTime};
+pub use time::{mk_time_adjust, mk_time_millis, mk_time_rtc, mk_uptime_ms, time_rtc, time_rtc_into, Deadline, RtcTime};
 pub use tool_run::mk_tool_run;
 pub use tty::{
     mk_tty_query, mk_tty_set, TAG_BOX, TAG_STDERR, TAG_STDOUT, TTY_STDERR, TTY_STDIN, TTY_STDOUT,
