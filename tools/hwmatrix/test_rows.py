@@ -29,8 +29,10 @@ from nonos_qemu import lanes
 AXIS_FIELDS = {"cpu": {"cpu"}, "firmware": {"firmware"}, "memory": {"mem_gb"}, "smp": {"smp"},
                "device": {"lanes", "tpm", "nvme", "sata", "image", "usb_data"}, "baseline": set()}
 FREE = {"name", "axis", "expect", "covers", "spawn"}
+# usb-storage is not here: the selftest image never serves a disk over USB
+# (rows.py, failures.md HW-T1-002), so no row can claim it.
 DEVICES = {"nvme", "ahci", "virtio-blk", "virtio-net", "e1000", "e1000e", "rtl8139", "qemu-xhci",
-           "usb-storage", "intel-hda", "tpm-crb", "tpm-tis"}
+           "intel-hda", "tpm-crb", "tpm-tis"}
 
 
 class Table(unittest.TestCase):

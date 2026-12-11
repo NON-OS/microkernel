@@ -50,11 +50,14 @@ DEVICE_ROWS = [
     nic("e1000"),
     nic("e1000e"),
     nic("rtl8139"),
-    # The store on a USB stick on xHCI, served by driver.usb_msc0, as in
-    # scripts/bootmatrix USB cells; the block layer says it settled there.
+    # The data disk on a USB stick on xHCI. The selftest image is amnesic: it
+    # runs from the loader copy of the store and its block layer never asks
+    # driver.usb_msc0 for a disk, so this row shows xHCI and the USB stack up
+    # (the kernel census) and the mass-storage driver started, not a disk
+    # served over USB. docs/hardware/failures.md HW-T1-002 names that gap.
     vary(BASELINE, "x86-dev-xhci-usb-storage", "device", usb_data=True,
-         expect=("[BLOCK] NONOS disk on USB mass storage (driver.usb_msc0)",),
-         covers=("qemu-xhci", "usb-storage")),
+         expect=("[CENSUS] usb up expected=1 up=1", "[DRIVER-USB-MSC] capsule spawned"),
+         covers=("qemu-xhci",), spawn=("driver.xhci0", "driver.usb_msc0")),
     vary(BASELINE, "x86-dev-tpm-crb", "device", tpm=True,
          expect=("[TPM] interface CRB at",), covers=("tpm-crb",)),
     vary(BASELINE, "x86-dev-tpm-tis", "device", tpm=True, lanes=("tpm-tis",),
