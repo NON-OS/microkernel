@@ -19,6 +19,7 @@
 
 use crate::quants::q8_0;
 use crate::rng::Rng;
+use tide_engine::kernels::SCALAR;
 use tide_engine::quant::{f16_to_f32, f32_to_f16, Act, GgmlType};
 
 #[test]
@@ -70,7 +71,7 @@ fn q8_0_dot_is_exact_integer_blocks() {
         let isum: i32 = (0..32).map(|j| blk[2 + j] as i8 as i32 * qs[b * 32 + j] as i32).sum();
         want += isum as f32 * (dw * d[b]);
     }
-    assert_eq!(act.dot(&row).to_bits(), want.to_bits());
+    assert_eq!(act.dot(&SCALAR, &row).to_bits(), want.to_bits());
     let float: f32 = w.iter().zip(&x).map(|(a, b)| a * b).sum();
     assert!((want - float).abs() < 0.05 * float.abs().max(1.0), "{want} vs {float}");
 }

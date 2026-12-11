@@ -13,36 +13,26 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The Pool of the engine on std threads: workers take chunks from a shared
-//! counter, so a slow worker never holds up the rest.
+//! The Pool of the engine on a fixed set of rayon workers, started once.
 
-use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::Mutex;
+use rayon::prelude::*;
+use rayon::{ThreadPool, ThreadPoolBuilder};
 use tide_engine::pool::Pool;
 
 pub struct Threads {
-    pub n: usize,
+    pool: ThreadPool,
+}
+
+impl Threads {
+    pub fn new(n: usize) -> Result<Threads, String> {
+        let pool =
+            ThreadPoolBuilder::new().num_threads(n.max(1)).build().map_err(|e| e.to_string())?;
+        Ok(Threads { pool })
+    }
 }
 
 impl Pool for Threads {
     fn chunks(&self, data: &mut [f32], chunk_len: usize, f: &(dyn Fn(usize, &mut [f32]) + Sync)) {
-        let chunks: Vec<Mutex<&mut [f32]>> = data.chunks_mut(chunk_len).map(Mutex::new).collect();
-        let next = AtomicUsize::new(0);
-        let work = || loop {
-            let i = next.fetch_add(1, Ordering::Relaxed);
-            let Some(chunk) = chunks.get(i) else { break };
-            // Each chunk is taken once, so its lock is never contended; a poisoned
-            // one means `f` panicked on another worker, which the scope re-raises.
-            f(i, &mut chunk.lock().unwrap_or_else(|p| p.into_inner()));
-        };
-        if self.n <= 1 || chunks.len() <= 1 {
-            return work();
-        }
-        std::thread::scope(|s| {
-            for _ in 1..self.n.min(chunks.len()) {
-                s.spawn(work);
-            }
-            work();
-        });
+        self.pool.install(|| data.par_chunks_mut(chunk_len).enumerate().for_each(|(i, c)| f(i, c)));
     }
 }

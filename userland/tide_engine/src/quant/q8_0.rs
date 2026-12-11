@@ -45,15 +45,6 @@ pub fn scale(w: &[u8]) -> f32 {
     f16_to_f32(u16::from_le_bytes([w[0], w[1]]))
 }
 
-/// The dot product of the row: one float term per block, added in block order.
-pub fn dot(row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
-    let mut acc = 0f32;
-    for ((w, da), a) in row.chunks_exact(BLOCK).zip(d).zip(qs.chunks_exact(QK)) {
-        acc += block_isum(w, a) as f32 * (scale(w) * da);
-    }
-    acc
-}
-
 pub fn dequantize(row: &[u8], out: &mut [f32]) {
     for (w, o) in row.chunks_exact(BLOCK).zip(out.chunks_exact_mut(QK)) {
         let d = scale(w);

@@ -17,8 +17,8 @@
 //! each weight row read once and met by every row of the batch. This is the
 //! heart of a wave: the cost of reading a row is shared by all who ride it.
 
-use crate::model::{Store, TensorRef};
-use crate::pool::Pool;
+use super::Ctx;
+use crate::model::TensorRef;
 use crate::quant::Act;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -28,7 +28,8 @@ const ROWS_PER_TASK: usize = 16;
 
 /// `xs` holds `xs.len() / t.row_len` activation rows; the result holds, for
 /// each of them in order, `t.rows` outputs.
-pub fn matmul(pool: &dyn Pool, store: &dyn Store, t: &TensorRef, xs: &[f32]) -> Vec<f32> {
+pub fn matmul(cx: Ctx, t: &TensorRef, xs: &[f32]) -> Vec<f32> {
+    let (pool, store, k) = (cx.pool, cx.store, cx.kernels);
     let acts: Vec<Act> = xs.chunks_exact(t.row_len).map(|x| Act::quantize(t.ty, x)).collect();
     let batch = acts.len();
     let (w, row_bytes) = (store.bytes(t), t.row_bytes());
@@ -39,7 +40,7 @@ pub fn matmul(pool: &dyn Pool, store: &dyn Store, t: &TensorRef, xs: &[f32]) -> 
             let r = task * ROWS_PER_TASK + i;
             let row = &w[r * row_bytes..(r + 1) * row_bytes];
             for (v, act) in o.iter_mut().zip(&acts) {
-                *v = act.dot(row);
+                *v = act.dot(k, row);
             }
         }
     });

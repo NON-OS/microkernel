@@ -23,8 +23,11 @@ extern crate alloc;
 
 pub mod forward;
 pub mod gguf;
+pub mod kernels;
 pub mod kv;
 pub mod model;
 pub mod pool;
 pub mod quant;
 pub mod sample;
+
+pub use tide_abi::CpuClass;

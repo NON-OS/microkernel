@@ -19,6 +19,7 @@ It is `no_std` with `alloc` and owns no threads: the caller hands it a
 | `forward` | RMS norm, RoPE, batched matmul, causal attention, a layer, logits |
 | `kv` | A session f16 KV cache, with truncation for refused drafts |
 | `sample` | Greedy and seeded sampling, SplitMix64 draws by position |
+| `kernels` | The hot loops once per CPU class: scalar, AVX2, AVX-512BW, AVX-512 VNNI; CPUID detection |
 | `pool` | The worker interface, and the serial pool |
 
 ## Why results do not depend on the batch
@@ -59,7 +60,47 @@ float sums change with its own kernel choice; agreeing with itself across
 runs, threads and batches is, and holds on every prompt.
 
 Speed in this state, scalar kernels on 4 threads: prefill 30 to 40 tokens/s,
-decode 8.7 to 9.3 tokens/s. The per-class kernels (gate M2) are next.
+decode 8.7 to 9.3 tokens/s.
 
 Reproduce: `cargo build --release` in `userland/tide_bench`, then
 `tide-run MODEL 151644,872,198,... 64 4` prints the token ids.
+
+## Gate M2: kernels per CPU class
+
+Every class computes the same bits as the scalar one, by construction: a
+SIMD kernel forms the integer sum of each block exactly (no 16-bit step can
+saturate: a weight is at most 128 in magnitude and an activation 127) and
+hands it to the float steps in `kernels::fold`, which every class expands
+from one definition. f16 is widened by F16C, which is exact. The proofs run
+every class this CPU has against scalar on rows with every kind of tail and
+on the most extreme weights, and the rows of the tiny model equal scalar on
+each class; on the real model the four classes print the same 64 tokens.
+
+Kernels alone (`tide-kernels`: a 3072 x 1024 matrix that stays in cache,
+one thread, best of five runs, millions of weights per second), on the
+4-vCPU Xeon (Sapphire Rapids class, AVX2, AVX-512, VNNI and AMX):
+
+| Class | Q8_0 | Q4_K | Q6_K |
+|---|---|---|---|
+| scalar | 3571 | 1765 | 2400 |
+| avx2 | 13217 | 15023 | 14645 |
+| avx512 (BW) | 8721 | 11269 | 6080 |
+| vnni (AVX-512) | 8929 | 12816 | 5271 |
+
+Whole model, Qwen3-0.6B Q8_0, 4 threads, 64 tokens (`tide-run`), all four
+printing token ids with the same digest:
+
+| Class | Prefill tok/s | Decode tok/s |
+|---|---|---|
+| scalar | 39.1 | 10.2 |
+| avx2 | 68.2 | 18.8 |
+| avx512 | 35.2 | 17.2 |
+| vnni | 35.9 | 18.3 |
+| llama.cpp, AVX2 build, same host | | 26.8 |
+
+The machine is shared and the figures move by up to a third between runs;
+the order does not. On this host the 512-bit classes are slower than AVX2
+for one row at a time, so AVX2 is the default (`kernels::best`); their
+place is the batched kernels a wave runs. What remains for a hardware run:
+the same table on a desktop CPU without frequency limits, and AMX, NEON and
+SME, which need their own kernels and a machine to measure them on.

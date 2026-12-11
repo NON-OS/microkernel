@@ -16,8 +16,10 @@
 //! Tide on a host: the thread pool and the model loader the bench programs
 //! share.
 
+mod class;
 mod load;
 mod threads;
 
+pub use class::class_named;
 pub use load::Loaded;
 pub use threads::Threads;

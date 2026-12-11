@@ -19,6 +19,7 @@
 use crate::tiny::{self, model};
 use tide_engine::forward::{forward, logits, Ctx, Row};
 use tide_engine::gguf::Gguf;
+use tide_engine::kernels::SCALAR;
 use tide_engine::kv::KvCache;
 use tide_engine::model::{Arch, Config, ModelRefs, Resident};
 use tide_engine::pool::Serial;
@@ -58,7 +59,7 @@ fn shapes_are_read_back() {
 fn prefill_equals_stepping(arch: &'static str) {
     let m = open(arch);
     let store = Resident { file: &m.file };
-    let cx = Ctx { pool: &Serial, store: &store, cfg: &m.cfg, refs: &m.refs };
+    let cx = Ctx { pool: &Serial, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs };
     let tokens = [3u32, 17, 42, 5, 63, 0, 9];
     let rows: Vec<Row> = (0..tokens.len()).map(|pos| Row { slot: 0, pos }).collect();
     let mut kv = [KvCache::new(&m.cfg)];

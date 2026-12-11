@@ -33,8 +33,15 @@ path = "src/lib.rs"
 name = "tide-run"
 path = "src/bin/tide_run.rs"
 
+[[bin]]
+name = "tide-kernels"
+path = "src/bin/tide_kernels.rs"
+
 [dependencies]
 tide_engine = { path = "../tide_engine" }
+# Workers that live as long as the pool: a wave calls the pool hundreds of
+# times per token, too often to start threads each time.
+rayon = "1.12"
 
 [profile.release]
 debug = false

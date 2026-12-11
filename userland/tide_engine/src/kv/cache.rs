@@ -16,8 +16,9 @@
 //! The KV cache of a session in f16, as ggml keeps it by default: per layer, one
 //! row of the keys of every KV head (and of its values) per position.
 
+use crate::kernels::Kernels;
 use crate::model::Config;
-use crate::quant::{f16_to_f32, f32_to_f16};
+use crate::quant::f32_to_f16;
 use alloc::vec::Vec;
 
 pub struct KvCache {
@@ -62,23 +63,18 @@ impl KvCache {
     }
 
     /// The keys of one KV head at one position, widened.
-    pub fn key(&self, layer: usize, pos: usize, head: usize, head_dim: usize, out: &mut [f32]) {
-        widen(&self.k[layer], pos * self.kv_dim + head * head_dim, out);
+    pub fn key(&self, k: &Kernels, layer: usize, pos: usize, head: usize, out: &mut [f32]) {
+        let at = pos * self.kv_dim + head * out.len();
+        k.widen(&self.k[layer][at..], out);
     }
 
-    pub fn value(&self, layer: usize, pos: usize, head: usize, head_dim: usize, out: &mut [f32]) {
-        widen(&self.v[layer], pos * self.kv_dim + head * head_dim, out);
+    pub fn value(&self, k: &Kernels, layer: usize, pos: usize, head: usize, out: &mut [f32]) {
+        let at = pos * self.kv_dim + head * out.len();
+        k.widen(&self.v[layer][at..], out);
     }
 
     /// Bytes the cache holds.
     pub fn bytes(&self) -> usize {
         self.k.iter().chain(self.v.iter()).map(|l| l.len() * 2).sum()
-    }
-}
-
-fn widen(src: &[u16], at: usize, out: &mut [f32]) {
-    let n = out.len();
-    for (o, h) in out.iter_mut().zip(&src[at..at + n]) {
-        *o = f16_to_f32(*h);
     }
 }

@@ -17,6 +17,7 @@
 //! positions on truncation.
 
 use tide_engine::gguf::Gguf;
+use tide_engine::kernels::SCALAR;
 use tide_engine::kv::KvCache;
 use tide_engine::model::Config;
 use tide_engine::quant::{f16_to_f32, f32_to_f16};
@@ -35,7 +36,7 @@ fn positions_round_trip_and_truncate() {
     }
     assert_eq!((kv.len(), kv.bytes()), (5, 5 * width * 2 * 2 * cfg.n_layer));
     let mut k = vec![0f32; cfg.head_dim];
-    kv.key(1, 3, 1, cfg.head_dim, &mut k);
+    kv.key(&SCALAR, 1, 3, 1, &mut k);
     let want: Vec<f32> =
         row(3)[cfg.head_dim..].iter().map(|v| f16_to_f32(f32_to_f16(*v))).collect();
     assert_eq!(k, want);

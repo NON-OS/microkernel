@@ -16,31 +16,22 @@
 //! Causal attention for every row and head at once: each row attends to its
 //! own session positions up to its own, through the cache of the session.
 
-use super::dot8;
 use crate::kv::KvCache;
-use crate::model::Config;
-use crate::pool::Pool;
 use crate::quant::{f16_to_f32, f32_to_f16};
 use alloc::vec;
 use alloc::vec::Vec;
 
-use super::Row;
+use super::{Ctx, Row};
 
 /// `q` holds the query heads of each row; the result, the attended values of each row.
 /// Every row keys and values are already in the cache of its session.
-pub fn attend(
-    pool: &dyn Pool,
-    c: &Config,
-    layer: usize,
-    rows: &[Row],
-    q: &[f32],
-    kvs: &[KvCache],
-) -> Vec<f32> {
+pub fn attend(cx: Ctx, layer: usize, rows: &[Row], q: &[f32], kvs: &[KvCache]) -> Vec<f32> {
+    let c = cx.cfg;
     let hd = c.head_dim;
     let group = c.n_head / c.n_head_kv;
     let scale = 1.0 / libm::sqrtf(hd as f32);
     let mut out = vec![0f32; rows.len() * c.q_dim()];
-    pool.chunks(&mut out, hd, &|i, o| {
+    cx.pool.chunks(&mut out, hd, &|i, o| {
         let (row, head) = (&rows[i / c.n_head], i % c.n_head);
         let kv = &kvs[row.slot];
         // The query meets f16 keys in f16, as ggml rounds it.
@@ -49,8 +40,8 @@ pub fn attend(
         let mut k = vec![0f32; hd];
         let mut scores: Vec<f32> = (0..=row.pos)
             .map(|t| {
-                kv.key(layer, t, head / group, hd, &mut k);
-                dot8(&qh, &k) * scale
+                kv.key(cx.kernels, layer, t, head / group, &mut k);
+                cx.kernels.dot8(&qh, &k) * scale
             })
             .collect();
         let max = scores.iter().fold(f32::NEG_INFINITY, |m, s| m.max(*s));
@@ -62,7 +53,7 @@ pub fn attend(
         let inv = 1.0 / sum;
         let mut v = vec![0f32; hd];
         for (t, s) in scores.iter().enumerate() {
-            kv.value(layer, t, head / group, hd, &mut v);
+            kv.value(cx.kernels, layer, t, head / group, &mut v);
             let p = s * inv;
             for (acc, x) in o.iter_mut().zip(&v) {
                 *acc += p * x;

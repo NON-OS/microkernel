@@ -21,9 +21,9 @@
 mod act;
 mod dot;
 mod f16;
-mod q4_k;
-mod q6_k;
-mod q8_0;
+pub(crate) mod q4_k;
+pub(crate) mod q6_k;
+pub(crate) mod q8_0;
 mod q8_k;
 mod ty;
 

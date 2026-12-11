@@ -1,0 +1,43 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The hot loops, once per CPU class. Every class computes the same bits:
+//! the integer block sums of a quantized dot product are exact whichever
+//! instructions form them, and the float steps that follow are the same
+//! scalar code in the same order (`fold`). So a deterministic session may
+//! run on any class, and its receipt names the one it ran on.
+
+mod class;
+mod fold;
+mod scalar;
+mod set;
+#[cfg(target_arch = "x86_64")]
+mod x86;
+#[cfg(target_arch = "x86_64")]
+mod x86_avx2;
+#[cfg(target_arch = "x86_64")]
+mod x86_avx2_blocks;
+#[cfg(target_arch = "x86_64")]
+mod x86_avx512;
+#[cfg(target_arch = "x86_64")]
+mod x86_vnni;
+#[cfg(target_arch = "x86_64")]
+mod x86_wide;
+#[cfg(target_arch = "x86_64")]
+mod x86_wide_k;
+
+pub use class::{available, best, kernels};
+pub use scalar::SCALAR;
+pub use set::Kernels;

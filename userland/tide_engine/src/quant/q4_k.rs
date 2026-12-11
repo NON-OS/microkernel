@@ -68,18 +68,6 @@ pub fn block_isums(w: &[u8], a: &[i8], bsums: &[i16]) -> (i32, i32) {
     (isum, imin)
 }
 
-pub fn dot(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
-    let mut acc = 0f32;
-    let blocks = row.chunks_exact(BLOCK).zip(qs.chunks_exact(QK)).zip(bsums.chunks_exact(16));
-    for (((w, a), s), da) in blocks.zip(d) {
-        let (isum, imin) = block_isums(w, a, s);
-        let (dw, mw) = multipliers(w);
-        acc += (dw * da) * isum as f32;
-        acc -= (mw * da) * imin as f32;
-    }
-    acc
-}
-
 pub fn dequantize(row: &[u8], out: &mut [f32]) {
     for (w, o) in row.chunks_exact(BLOCK).zip(out.chunks_exact_mut(QK)) {
         let (sc, mn) = scales_mins(&w[4..16]);

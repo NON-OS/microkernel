@@ -1,0 +1,91 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! Every class this CPU runs gives the bits of the scalar class, kernel by
+//! kernel, on random rows whose block counts leave every kind of tail.
+
+use crate::quants::{k_blocks, q8_0};
+use crate::rng::Rng;
+use tide_engine::kernels::{self, Kernels, SCALAR};
+use tide_engine::quant::{f32_to_f16, Act, GgmlType};
+use tide_engine::CpuClass;
+
+fn each_class(check: impl Fn(&Kernels)) -> usize {
+    let mut ran = 0;
+    for class in CpuClass::ALL {
+        if let Some(k) = kernels::kernels(*class) {
+            check(k);
+            ran += 1;
+        }
+    }
+    ran
+}
+
+#[test]
+fn quantized_rows() {
+    let mut r = Rng(21);
+    for blocks in [1usize, 7, 8, 9, 17, 64] {
+        let n = 32 * blocks;
+        let x = r.floats(n, 3.0);
+        let row = q8_0(&r.floats(n, 0.7));
+        let act = Act::quantize(GgmlType::Q8_0, &x);
+        let want = act.dot(&SCALAR, &row).to_bits();
+        each_class(|k| assert_eq!(act.dot(k, &row).to_bits(), want, "{:?} Q8_0 {blocks}", k.class));
+    }
+    for (ty, block, d_at) in
+        [(GgmlType::Q4K, 144, &[0usize, 2][..]), (GgmlType::Q6K, 210, &[208][..])]
+    {
+        for supers in [1usize, 2, 5] {
+            let n = 256 * supers;
+            let row = k_blocks(&mut r, n, block, d_at);
+            let act = Act::quantize(ty, &r.floats(n, 2.0));
+            let want = act.dot(&SCALAR, &row).to_bits();
+            each_class(|k| {
+                assert_eq!(act.dot(k, &row).to_bits(), want, "{:?} {ty:?} {supers}", k.class)
+            });
+        }
+    }
+}
+
+#[test]
+fn extreme_weights_do_not_saturate() {
+    // -128 weights against +-127 activations: the largest pair sums the
+    // byte multiplies can meet.
+    let row: Vec<u8> =
+        (0..4).flat_map(|_| f32_to_f16(0.01).to_le_bytes().into_iter().chain([0x80; 32])).collect();
+    let x: Vec<f32> = (0..128).map(|i| if i % 3 == 0 { -1.0 } else { 1.0 }).collect();
+    let act = Act::quantize(GgmlType::Q8_0, &x);
+    let want = act.dot(&SCALAR, &row).to_bits();
+    each_class(|k| assert_eq!(act.dot(k, &row).to_bits(), want, "{:?}", k.class));
+}
+
+#[test]
+fn dot8_and_widen() {
+    let mut r = Rng(22);
+    for n in [1usize, 7, 8, 13, 64, 128, 131] {
+        let (a, b) = (r.floats(n, 4.0), r.floats(n, 4.0));
+        let want = SCALAR.dot8(&a, &b).to_bits();
+        let h: Vec<u16> = r.floats(n, 100.0).iter().map(|v| f32_to_f16(*v)).collect();
+        let mut wide = vec![0f32; n];
+        SCALAR.widen(&h, &mut wide);
+        let ran = each_class(|k| {
+            assert_eq!(k.dot8(&a, &b).to_bits(), want, "{:?} dot8 {n}", k.class);
+            let mut got = vec![0f32; n];
+            k.widen(&h, &mut got);
+            assert_eq!(got, wide, "{:?} widen {n}", k.class);
+        });
+        assert!(ran >= 1);
+    }
+}

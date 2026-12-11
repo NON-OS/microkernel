@@ -20,7 +20,6 @@
 
 mod attention;
 mod ctx;
-mod dot8;
 mod layer;
 mod logits;
 mod matmul;
@@ -29,7 +28,6 @@ mod rope;
 mod wave;
 
 pub use ctx::Ctx;
-pub use dot8::dot8;
 pub use layer::apply_layer;
 pub use logits::logits;
 pub use matmul::matmul;

@@ -19,6 +19,7 @@
 
 use crate::quants::k_blocks;
 use crate::rng::Rng;
+use tide_engine::kernels::SCALAR;
 use tide_engine::quant::{dequantize_row, f16_to_f32, Act, GgmlType};
 
 fn half(b: &[u8], at: usize) -> f32 {
@@ -92,7 +93,7 @@ fn q4_k_dequantizes_and_dots_as_the_layout_says() {
         want += (dw * d[b]) * isum as f32;
         want -= (mw * d[b]) * imin as f32;
     }
-    assert_eq!(act.dot(&row).to_bits(), want.to_bits());
+    assert_eq!(act.dot(&SCALAR, &row).to_bits(), want.to_bits());
 }
 
 #[test]
@@ -114,5 +115,5 @@ fn q6_k_dequantizes_and_dots_as_the_layout_says() {
         }
         want += (dw * d[b]) * isum as f32;
     }
-    assert_eq!(act.dot(&row).to_bits(), want.to_bits());
+    assert_eq!(act.dot(&SCALAR, &row).to_bits(), want.to_bits());
 }

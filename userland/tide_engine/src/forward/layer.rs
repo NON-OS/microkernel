@@ -51,14 +51,10 @@ fn norm_heads(x: &mut [f32], w: &[f32], eps: f32) {
 /// Applies layer `layer` to the hidden state of every row in `h`, writing each
 /// row keys and values into the cache of its session.
 pub fn apply_layer(cx: Ctx, layer: usize, rows: &[Row], h: &mut [f32], kvs: &mut [KvCache]) {
-    let (pool, store, c) = (cx.pool, cx.store, cx.cfg);
+    let (store, c) = (cx.store, cx.cfg);
     let l = &cx.refs.layers[layer];
     let x = normed(store, c, &l.attn_norm, h);
-    let (mut q, mut k, mut v) = (
-        matmul(pool, store, &l.q, &x),
-        matmul(pool, store, &l.k, &x),
-        matmul(pool, store, &l.v, &x),
-    );
+    let (mut q, mut k, mut v) = (matmul(cx, &l.q, &x), matmul(cx, &l.k, &x), matmul(cx, &l.v, &x));
     if let Some([qb, kb, vb]) = &l.qkv_bias {
         add_rows(&mut q, &store.f32s(qb));
         add_rows(&mut k, &store.f32s(kb));
@@ -74,15 +70,15 @@ pub fn apply_layer(cx: Ctx, layer: usize, rows: &[Row], h: &mut [f32], kvs: &mut
         rope_neox(&mut k[i * kd..(i + 1) * kd], c.head_dim, row.pos, c.rope_base);
         kvs[row.slot].write(layer, row.pos, &k[i * kd..(i + 1) * kd], &v[i * kd..(i + 1) * kd]);
     }
-    let attended = attend(pool, c, layer, rows, &q, kvs);
-    let o = matmul(pool, store, &l.o, &attended);
+    let attended = attend(cx, layer, rows, &q, kvs);
+    let o = matmul(cx, &l.o, &attended);
     h.iter_mut().zip(&o).for_each(|(a, b)| *a += b);
 
     let x = normed(store, c, &l.ffn_norm, h);
-    let gate = matmul(pool, store, &l.gate, &x);
-    let up = matmul(pool, store, &l.up, &x);
+    let gate = matmul(cx, &l.gate, &x);
+    let up = matmul(cx, &l.up, &x);
     let act: Vec<f32> =
         gate.iter().zip(&up).map(|(g, u)| (g / (1.0 + libm::expf(-g))) * u).collect();
-    let down = matmul(pool, store, &l.down, &act);
+    let down = matmul(cx, &l.down, &act);
     h.iter_mut().zip(&down).for_each(|(a, b)| *a += b);
 }

@@ -55,14 +55,6 @@ pub fn block_isum(w: &[u8], a: &[i8]) -> i32 {
         .sum()
 }
 
-pub fn dot(row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
-    let mut acc = 0f32;
-    for ((w, a), da) in row.chunks_exact(BLOCK).zip(qs.chunks_exact(QK)).zip(d) {
-        acc += (multiplier(w) * da) * block_isum(w, a) as f32;
-    }
-    acc
-}
-
 pub fn dequantize(row: &[u8], out: &mut [f32]) {
     for (w, o) in row.chunks_exact(BLOCK).zip(out.chunks_exact_mut(QK)) {
         let d = multiplier(w);

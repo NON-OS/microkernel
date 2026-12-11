@@ -27,5 +27,5 @@ pub fn logits(cx: Ctx, h: &[f32]) -> Vec<f32> {
     for (r, o) in h.chunks_exact(c.n_embd).zip(x.chunks_exact_mut(c.n_embd)) {
         rms_norm(r, &w, c.rms_eps, o);
     }
-    matmul(cx.pool, cx.store, &m.output, &x)
+    matmul(cx, &m.output, &x)
 }

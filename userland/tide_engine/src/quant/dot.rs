@@ -17,14 +17,15 @@
 
 use super::f16::f16_to_f32;
 use super::{q4_k, q6_k, q8_0, Act, GgmlType};
+use crate::kernels::Kernels;
 
 impl Act {
     /// The dot product of one row of the weight type this was quantized for.
-    pub fn dot(&self, row: &[u8]) -> f32 {
+    pub fn dot(&self, k: &Kernels, row: &[u8]) -> f32 {
         match self {
-            Act::Q8_0 { d, qs } => q8_0::dot(row, d, qs),
-            Act::Q8K { q4k: true, d, qs, bsums } => q4_k::dot(row, d, qs, bsums),
-            Act::Q8K { q4k: false, d, qs, .. } => q6_k::dot(row, d, qs),
+            Act::Q8_0 { d, qs } => k.q8_0(row, d, qs),
+            Act::Q8K { q4k: true, d, qs, bsums } => k.q4_k(row, d, qs, bsums),
+            Act::Q8K { q4k: false, d, qs, bsums } => k.q6_k(row, d, qs, bsums),
             Act::F16(x) => {
                 let w = row.chunks_exact(2).map(|b| f16_to_f32(u16::from_le_bytes([b[0], b[1]])));
                 sum_f64(w.zip(x))

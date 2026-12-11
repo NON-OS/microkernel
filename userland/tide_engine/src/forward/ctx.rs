@@ -13,15 +13,18 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! What every step of the forward pass reads: the workers, where the
-//! weights are, and the model shape and tensors.
+//! What every step of the forward pass reads: the workers and the kernels
+//! they run, where the weights are, and the model shape and tensors.
 
+use crate::kernels::Kernels;
 use crate::model::{Config, ModelRefs, Store};
 use crate::pool::Pool;
 
 #[derive(Clone, Copy)]
 pub struct Ctx<'a> {
     pub pool: &'a dyn Pool,
+    /// The CPU class every dot product runs on.
+    pub kernels: &'a Kernels,
     pub store: &'a dyn Store,
     pub cfg: &'a Config,
     pub refs: &'a ModelRefs,
