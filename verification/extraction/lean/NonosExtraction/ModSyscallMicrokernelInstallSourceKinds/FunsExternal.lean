@@ -18,14 +18,3 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_syscall_microkernel_install_source_kinds
 
-/-- [core::ops::range::{core::ops::range::Range<Idx>}::contains]:
-    Source: '/rustc/library/core/src/ops/range.rs', lines 123:4-126:44
-    Name pattern: [core::ops::range::{core::ops::range::Range<@Idx>}::contains]
-    Visibility: public -/
-@[rust_fun "core::ops::range::{core::ops::range::Range<@Idx>}::contains"]
-axiom core.ops.range.Range.contains
-  {Idx : Type} {U : Type} (cmpPartialOrdInst : core.cmp.PartialOrd Idx Idx)
-  (cmpPartialOrdInst1 : core.cmp.PartialOrd Idx U) (cmpPartialOrdInst2 :
-  core.cmp.PartialOrd U Idx) :
-  core.ops.range.Range Idx → U → Result Bool
-

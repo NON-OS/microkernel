@@ -193,6 +193,15 @@ def core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_r
       ⦃ _ => True ⦄ := by
   simp [core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual]
 
+/-- `Range::contains`: `start <= item` and `item < end`. -/
+@[rust_fun "core::ops::range::{core::ops::range::Range<@Idx>}::contains"]
+def core.ops.range.Range.contains {Idx : Type} {U : Type}
+    (_ : core.cmp.PartialOrd Idx Idx) (inst1 : core.cmp.PartialOrd Idx U)
+    (inst2 : core.cmp.PartialOrd U Idx) (r : core.ops.range.Range Idx) (item : U) :
+    Result Bool := do
+  let lo ← inst1.le r.start item
+  if lo then inst2.lt item r.«end» else ok false
+
 /-- `RangeInclusive::contains`: `start <= item` and `item <= end`, where an
     the end of exhausted range bound is exclusive (`RangeBounds::end_bound` returns
     `Excluded(end)` once the iterator has yielded its last element). -/

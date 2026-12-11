@@ -234,7 +234,6 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:core.num.Usize.abs_diff` | lean-axiom | the Aeneas opaque model of `core.num.Usize.abs_diff`, an axiom of the extracted module ModSmpSpinVerdict. |
 | `lean-axiom:core.num.Usize.div_ceil` | lean-axiom | the Aeneas opaque model of `usize::div_ceil`, an axiom of the extracted module MemoryPagingConstantsAlignFuncs. |
 | `lean-axiom:core.num.Usize.saturating_mul` | lean-axiom | the Aeneas opaque model of `usize::saturating_mul`, an axiom of the extracted module TypesZoneStats. |
-| `lean-axiom:core.ops.range.Range.contains` | lean-axiom | the Aeneas opaque model of `core.ops.range.Range.contains`, an axiom of the extracted module ModSyscallMicrokernelInstallSourceKinds. |
 | `lean-axiom:core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.all` | lean-axiom | the Aeneas opaque model of `core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.all`, an axiom of the extracted module ModHardwareBrokerDmaPoolRunTaken. |
 | `lean-axiom:core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.collect` | lean-axiom | the Aeneas opaque model of `Range::collect`, an axiom of the extracted module SchedulerTaskTypesAffinity. |
 | `lean-axiom:core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.find` | lean-axiom | the Aeneas opaque model of `core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.find`, an axiom of the extracted module ModFsBlockfsDirBlock. |
