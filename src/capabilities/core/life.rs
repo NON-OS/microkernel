@@ -58,7 +58,7 @@ impl Held {
             members: Vec::new(),
             objects: Objects::new(preset),
             quota: super::quota::Quota::new(),
-            waits: Waits::new(),
+            waits: Waits::default(),
             ipc: Ipc::new(0, endpoints),
             notes: Notes::new(notifications),
             clock: 1,

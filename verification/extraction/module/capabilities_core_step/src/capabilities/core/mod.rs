@@ -28,6 +28,9 @@ pub mod mask;
 #[path = "../../../../../../../src/capabilities/core/member.rs"]
 pub mod member;
 
+#[path = "../../../../../../../src/capabilities/core/notice.rs"]
+pub mod notice;
+
 #[path = "../../../../../../../src/capabilities/core/objects.rs"]
 pub mod objects;
 

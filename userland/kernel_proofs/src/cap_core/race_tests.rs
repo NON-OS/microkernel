@@ -63,7 +63,10 @@ fn a_signal_racing_a_wait_at_its_deadline_loses_no_bit() {
         let next = wait(&mut g, P, K, WAITER, 1, false).unwrap();
         assert_eq!(raced | next, bit, "round {r}: the bit was taken once, by one of the two waits");
         assert_eq!(raced & next, 0, "round {r}: never taken twice");
-        assert!(g.waits.listed.is_empty() && g.waits.note.iter().all(|n| n.is_empty()), "round {r}: still listed");
+        assert!(
+            g.waits.via.iter().all(Option::is_none) && g.waits.note.iter().all(|n| n.is_empty()),
+            "round {r}: still listed"
+        );
     }
     signaller.join().unwrap();
 }

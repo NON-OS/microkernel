@@ -27,8 +27,7 @@ pub fn broken(h: &Held) -> Vec<String> {
     let mut out = Vec::new();
     queues(h, &mut out);
     replies(h, &mut out);
-    actors(h, &mut out);
-    notes(h, &mut out);
+    super::wait_inv::check(h, &mut out);
     objects(h, &mut out);
     spaces(h, &mut out);
     super::index_inv::check(&h.tables, &mut out);
@@ -41,13 +40,19 @@ pub fn broken(h: &Held) -> Vec<String> {
 /// a reused tid never inherits the table of its predecessor.
 fn spaces(h: &Held, out: &mut Vec<String>) {
     for (t, &s) in h.ipc.space.iter().enumerate() {
-        let home = h.members.iter().enumerate().find(|(g, m)| h.tables[*g].live && m.contains(&(t as u32)));
+        let home = h
+            .members
+            .iter()
+            .enumerate()
+            .find(|(g, m)| h.tables[*g].live && m.contains(&(t as u32)));
         match home {
             Some((g, _)) if s as usize != g || !h.owned(g as u32, h.owners[g]) => {
                 out.push(format!("thread {t} of process {g} acts on table {s}"))
             }
             Some(_) => {}
-            None if s != NO_TABLE => out.push(format!("thread {t} has ended and still acts on table {s}")),
+            None if s != NO_TABLE => {
+                out.push(format!("thread {t} has ended and still acts on table {s}"))
+            }
             None => {}
         }
     }
@@ -88,7 +93,11 @@ fn queues(h: &Held, out: &mut Vec<String>) {
         // that no longer holds a capability.
         if let TState::SendBlocked { h: slot, .. } | TState::RecvBlocked { h: slot, .. } = t {
             let s = h.ipc.space_of(p as u32) as usize;
-            let held = h.tables.get(s).and_then(|x| x.slots.get(*slot as usize)).is_some_and(|k| k.is_some());
+            let held = h
+                .tables
+                .get(s)
+                .and_then(|x| x.slots.get(*slot as usize))
+                .is_some_and(|k| k.is_some());
             if !held {
                 out.push(format!("pid {p} blocked through its slot {slot}, which is empty"));
             }
@@ -112,41 +121,6 @@ fn replies(h: &Held, out: &mut Vec<String>) {
                 out.push(format!("pid {s} owes pid {c} a reply it does not wait for"));
             }
         }
-    }
-}
-
-/// A thread recorded inside an endpoint call is recorded at its own index
-/// and is a member of the process whose table it acts on.
-fn actors(h: &Held, out: &mut Vec<String>) {
-    for (i, a) in h.waits.actor.iter().enumerate() {
-        if let Some((t, _)) = a {
-            let g = h.ipc.space_of(*t) as usize;
-            if *t as usize != i || !h.members.get(g).is_some_and(|m| m.contains(t)) {
-                out.push(format!("thread {t} (at {i}) inside a call for process {g}, not a member"));
-            }
-        }
-    }
-}
-
-/// Every listed thread is under exactly the notification the map names.
-fn notes(h: &Held, out: &mut Vec<String>) {
-    let mut count = 0;
-    for (i, list) in h.waits.note.iter().enumerate() {
-        for t in list {
-            count += 1;
-            if !h.members.iter().any(|m| m.contains(t)) {
-                out.push(format!("thread {t} waits on notification {i} and is in no process"));
-            }
-            if h.waits.listed.get(t) != Some(&i) {
-                out.push(format!("thread {t} under notification {i}, the map says {:?}", h.waits.listed.get(t)));
-            }
-        }
-    }
-    if count != h.waits.listed.len() {
-        out.push(format!("{count} listed, the map has {}", h.waits.listed.len()));
-    }
-    if !h.waits.listed.keys().eq(h.waits.via.keys()) {
-        out.push(format!("listed {:?}, but the slots waited through are {:?}", h.waits.listed, h.waits.via));
     }
 }
 

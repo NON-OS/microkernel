@@ -58,9 +58,8 @@ table built by `add` from `EMPTY` meets that bound.
   `life::run`: from a `Good` state, under the IPC premises of
   `cancel_gone_abs` over the state before the call, a call that returns `Ok`
   is one `Formal.Cap.Step` of `absI`, the IPC state included, and a refused
-  call leaves `Held` as it was. Axioms: propext, Classical.choice,
-  Quot.sound, and the opaque type `BTreeMap` of `Held` object table, as
-  for every theorem over `Held`.
+  call leaves `Held` as it was. Axioms: propext, Classical.choice and
+  Quot.sound; `Held` holds no opaque library type.
 - Caller: none in the image. The capability core is the target object
   model; the running `sys_cap_revoke` clears a mask of capability bits, and
   its rule is proved in `formal/Formal/Proofs/Revoke.lean`.

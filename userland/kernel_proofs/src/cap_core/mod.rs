@@ -69,6 +69,8 @@ mod transfer_call_tests;
 #[cfg(test)]
 mod transfer_tests;
 #[cfg(test)]
+mod wait_inv;
+#[cfg(test)]
 mod walk_ops;
 #[cfg(test)]
 mod walk_tests;

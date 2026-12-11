@@ -47,7 +47,7 @@ fn a_signal_wakes_every_listed_waiter_once() {
     let mut woken = signal(&mut h, P, K, P, 1, 0b101).unwrap();
     woken.sort();
     assert_eq!(woken, vec![T1, T2]);
-    assert!(h.waits.listed.is_empty(), "every waiter unlisted");
+    assert!(h.waits.via.iter().all(Option::is_none), "every waiter unlisted");
     assert_eq!(signal(&mut h, P, K, P, 1, 0b10).unwrap(), Vec::<u32>::new(), "unlisted");
     assert_eq!(wait(&mut h, P, K, T1, 1, true), Ok(0b111));
     assert_eq!(wait(&mut h, P, K, T2, 1, false), Ok(0));
@@ -58,6 +58,6 @@ fn a_thread_that_ends_is_unlisted() {
     let mut h = world();
     wait(&mut h, P, K, T1, 1, true).unwrap();
     leave(&mut h, P, K, T1);
-    assert!(h.waits.listed.is_empty());
+    assert!(h.waits.via.iter().all(Option::is_none));
     assert_eq!(signal(&mut h, P, K, P, 1, 1).unwrap(), Vec::<u32>::new());
 }
