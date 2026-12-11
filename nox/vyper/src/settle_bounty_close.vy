@@ -56,18 +56,22 @@ def onVerdict(jid: bytes32, outcome: uint256, failed: bool, winners: DynArray[ad
         return
     bid: bytes32 = d.subjectId
     settle_disputes.disputes[jid] = empty(settle_disputes.Dispute)
-    b: settle_bounties.Bounty = settle_bounties.bounties[bid]
+    # The fields the verdict uses, not the whole record of the bounty.
+    poster: address = settle_bounties.bounties[bid].poster
     if failed:
-        settle_bounties._close(bid, b.poster, settle_bounties.VOID, empty(bytes32))
+        settle_bounties._close(bid, poster, settle_bounties.VOID, empty(bytes32))
         return
-    settle_disputes._pay_jurors(b.juryFee, winners)
+    settle_disputes._pay_jurors(settle_bounties.bounties[bid].juryFee, winners)
     settle_bounties.bounties[bid].juryFee = 0
+    claims: uint256 = convert(settle_bounties.bounties[bid].claims, uint256)
     for i: uint256 in range(settle_bounties.MAX_CLAIMS):
-        if i < convert(b.claims, uint256) and (outcome >> i) & 1 != 0:
-            winner: bytes32 = b.claimants[i]
+        if i < claims and (outcome >> i) & 1 != 0:
+            winner: bytes32 = settle_bounties.bounties[bid].claimants[i]
             settle_bounties._release_claims(bid)
             settle_bounties.bounties[bid].state = settle_bounties.B_CLOSED
-            settle_ledger._settle(bid, b.reward, staticcall settle_listings.bond.ownerOf(winner), empty(address), empty(address))
+            settle_ledger._settle(bid, settle_bounties.bounties[bid].reward,
+                                  staticcall settle_listings.bond.ownerOf(winner), empty(address),
+                                  empty(address))
             log settle_bounties.BountyClosed(bountyId=bid, outcome=settle_bounties.WON, winner=winner)
             return
-    settle_bounties._close(bid, b.poster, settle_bounties.UNMET, empty(bytes32))
+    settle_bounties._close(bid, poster, settle_bounties.UNMET, empty(bytes32))
