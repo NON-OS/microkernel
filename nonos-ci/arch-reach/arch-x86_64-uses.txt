@@ -144,7 +144,7 @@ src/process/context/full/restore/sanitize_rflags.rs 1
 src/process/userspace/asm.rs 1
     user-entry assert (CR3/RIP/RSP). Elsewhere: aarch64/riscv64 user entry in arch
 
-src/process/userspace/types.rs 3
+src/process/userspace/fpu.rs 3
     XSAVE area size + use. Elsewhere: arch fpu on others
 
 src/smp/ap/bring_up.rs 2
