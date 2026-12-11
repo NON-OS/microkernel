@@ -79,7 +79,7 @@ pub fn nonos_group(default_group: &str, nonos: &Info) -> Result<String, Refusal>
 }
 
 /// What uninstall removes: the recorded group whole, or, before macOS
-/// was installed onto it, the one volume `prepare` added.
+/// was installed onto it, the one volume `prepare` added, by its UUID.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Removal {
     Group(String),
@@ -106,7 +106,7 @@ pub fn plan_remove(
         (None, Some(v)) => match group_of(v) {
             Some(g) => g,
             None if v.name == VOLUME_NAME && v.roles.is_empty() => {
-                return Ok(Removal::Volume(v.device.clone()))
+                return Ok(Removal::Volume(v.uuid.clone()))
             }
             None => return Err(Refusal::NotOurs(v.device.clone())),
         },

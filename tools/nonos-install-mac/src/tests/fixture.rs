@@ -132,7 +132,7 @@ impl Mac for Recorded {
                 Some(Vec::new())
             }
             ("diskutil", ["apfs", "deleteVolume", dev]) => {
-                self.vols.retain(|v| v.0 != *dev);
+                self.vols.retain(|v| v.0 != *dev && uuid_of(v.0) != *dev);
                 Some(Vec::new())
             }
             ("tmutil", ["latestbackup"]) if self.backup => {

@@ -36,7 +36,8 @@ fn the_added_volume_alone_goes_before_macos_was_installed() {
     let mut mac = Recorded::new(&vols, MIN_FREE, true);
     record(&mut mac, Some("disk3s7"), None);
     assert_eq!(uninstall(&mut mac, REC), Ok(()));
-    assert_eq!(deletes(&mac), ["diskutil apfs deleteVolume disk3s7"]);
+    assert_eq!(deletes(&mac), [format!("diskutil apfs deleteVolume {}", uuid_of("disk3s7"))]);
+    assert_eq!(mac.vols, [MACOS.as_slice(), &DECOY].concat());
 }
 
 #[test]

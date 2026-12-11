@@ -96,7 +96,7 @@ pub fn uninstall<M: Mac>(mac: &mut M, record_at: &str) -> Result<(), Stop> {
     let group_of = |v: &crate::apfs::Volume| groups.iter().find(|g| g.0 == v.device)?.1.clone();
     let ran = match plan_remove(&record, &cs, &default, group_of).map_err(Stop::Refused)? {
         Removal::Group(g) => mac.run("diskutil", &["apfs", "deleteVolumeGroup", &g]),
-        Removal::Volume(dev) => mac.run("diskutil", &["apfs", "deleteVolume", &dev]),
+        Removal::Volume(uuid) => mac.run("diskutil", &["apfs", "deleteVolume", &uuid]),
     };
     if !ran.ok {
         return Err(Stop::Command("diskutil apfs delete"));
