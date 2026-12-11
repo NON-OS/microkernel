@@ -89,7 +89,7 @@ From the default macOS, with the charger in:
     sudo target/release/nonos-install-mac partition
 
 It prints each `diskutil` command before it runs it, and ends with the boot
-area device and GPT UUID. Photograph the terminal, and keep
+area device and GPT UUID. Note them, and keep
 `~/Library/Logs/nonos-install-mac.log`. Then check:
 
     diskutil list disk0

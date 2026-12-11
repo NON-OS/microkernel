@@ -50,7 +50,7 @@ release stage is signed by the release signer
    recorded script lowers the policy of that install and configures the stage
    to boot (development build, step 6). The macOS policy is not named.
 6. **Boot it.** Choose `NONOS` in the startup picker. The stage reports
-   the machine on the panel; what the photograph must show is in
+   the machine on the panel; what the panel must show is in
    [a1-stage1-on-the-panel.md](a1-stage1-on-the-panel.md).
 7. **Check macOS is intact.** Back in macOS, run the commands under "After
    the install" in [macos-intact.md](macos-intact.md); the output must read

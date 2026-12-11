@@ -85,7 +85,7 @@ and writes `NS_01` alone and never issues a command to another namespace.
 **A-FB.** iBoot leaves the panel lit and passes the
 framebuffer in its boot arguments. The ADT map gives the panel as
 2560x1664 and the display service of macOS as 2048x1332; which one iBoot
-framebuffer is, the stage `panel` line on the A1 photograph says.
+framebuffer is, the stage `panel` line of the A1 run says.
 Today: stage 1 draws its console on it
 (`fbcon.rs`) and hands it to the kernel in the loader handoff, Reserved in
 the memory map of the handoff: BGRX at depth 32, XRGB2101010 at depth 30

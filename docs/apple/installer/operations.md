@@ -80,7 +80,7 @@ constructor beside `Recorded::m5()`.
 |---|---|
 | The decisions above, on the recorded `diskutil` output of the M5 | Shown by the tests |
 | `prepare`, `stage`, `recovery.sh` and `uninstall` on the machine | Not yet shown; the A1 run ([../install-a1-dev.md](../install-a1-dev.md)) shows them |
-| The prompts recoveryOS shows on the M5 | Not yet shown; photographed at the A1 run |
+| The prompts recoveryOS shows on the M5 | Not yet shown; seen at the A1 run |
 | `/private/var/db/nonos-install` made on the machine | Not yet shown; the log of the A1 run shows it |
 | The startup picker and `iSCPreboot` after `uninstall` | Not yet shown |
 | `diskutil list` giving a disk partitions in on-disk order | Not yet shown on the M5; `flow_unpartition.rs` depends on it |

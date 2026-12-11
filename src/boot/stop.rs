@@ -23,7 +23,7 @@
 use crate::sys::{boot_log, serial};
 
 const TITLE: &[u8] = b"NONOS BOOT STOPPED";
-const HINT: &[u8] = b"Photograph this screen. The serial log has the rest.";
+const HINT: &[u8] = b"The log on this panel, or the serial log, has the rest.";
 
 pub fn stop(step: &str, detail: &str) -> ! {
     let mut l = serial::Line::new();

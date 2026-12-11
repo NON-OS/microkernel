@@ -27,7 +27,7 @@ const TOP: u32 = 24;
 // leaves its verified-boot splash in the framebuffer and the compositor
 // paints the desktop over it. NONOS_FBCONSOLE=1 at build time flips it on
 // for hardware bring-up, where the panel is the only console there is and
-// every kernel milestone must be photographable.
+// every kernel milestone must be readable there.
 const FBCONSOLE: Option<&'static str> = option_env!("NONOS_FBCONSOLE");
 
 pub fn init_after_fb(_cursor_y: u32) {

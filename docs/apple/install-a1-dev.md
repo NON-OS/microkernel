@@ -121,7 +121,7 @@ that volume and the record.
 `sudo` asks for the password of this user. The installer prints the red banner,
 the volume group macOS runs from, whether Time Machine has a completed
 backup, and the APFS volumes before; it adds `NONOS` and prints the volumes
-after. Photograph both lists.
+after. Note both lists.
 
 ## 4. Install macOS onto NONOS
 
@@ -185,7 +185,7 @@ each volume it names is in the group of NONOS, and that `boot.bin` is still the
 verified one (`tools/nonos-install-mac/src/recovery.rs`). `bputil` then warns that it is lowering
 the security of this one installation and asks for an administrator
 user name and password; `kmutil configure-boot` asks for a password again.
-It ends with "done". Photograph the terminal. Its log is kept beside
+It ends with "done". Its log is kept beside
 `boot.bin` as `recovery.log` however it ends.
 
 On an M4-class or later Mac, where iBoot refuses a raw boot object with
@@ -198,7 +198,7 @@ minutes. On the M5 the stage ran this way on 10 Dec 2026.
 ## 7. The run
 
 Restart: `NONOS` is the startup disk, so the stage is entered directly. What
-the photograph must show is in [a1-stage1-on-the-panel.md](a1-stage1-on-the-panel.md).
+the panel must show is in [a1-stage1-on-the-panel.md](a1-stage1-on-the-panel.md).
 Then hold the power button until the startup options appear, choose
 `Macintosh HD`, and set it back as the startup disk (System Settings,
 General, Startup Disk).
@@ -242,5 +242,4 @@ group that no longer exists, so no boot reads it, and the installer never
 writes that partition (`tools/nonos-install-mac/src/boot_policy.rs`). `bputil -d` from macOS shows
 The macOS own policy unchanged. If Startup Disk was ever set to NONOS, set it
 back to `Macintosh HD` (System Settings, General, Startup Disk). Both the
-folder and the behaviour of the picker are yet to be confirmed on the M5 with a
-photograph.
+folder and the behaviour of the picker are yet to be confirmed on the M5.

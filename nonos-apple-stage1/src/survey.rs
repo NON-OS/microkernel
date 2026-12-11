@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Two facts about the machine the handoff of the kernel will depend on, said on
-//! the console so the photograph of the first boot records them: the panel
+//! the console so the panel of the first boot records them: the panel
 //! framebuffer as iBoot left it, and whether iBoot left an entropy seed in
 //! `/chosen` (`random-seed`, as it does for XNU). The length of Only the seed is
 //! shown, never its bytes.
