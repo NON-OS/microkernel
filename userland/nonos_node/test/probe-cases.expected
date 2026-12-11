@@ -1,0 +1,13 @@
+SYS_read forward
+SYS_getuid =1000
+SYS_geteuid =1000
+SYS_getresuid forward
+SYS_getresgid forward
+SYS_madvise =0
+SYS_setuid EPERM
+SYS_setgid EPERM
+SYS_setfsuid EPERM
+SYS_fork ENOSYS
+SYS_vfork ENOSYS
+SYS_clone3 ENOSYS
+SYS_getrandom forward
