@@ -17,8 +17,6 @@
 //! `sys_args` copies the argv of the caller, NUL-separated, to a user buffer, or
 //! returns the needed length when the buffer is absent or too small.
 
-extern crate alloc;
-
 use crate::process::current_pid;
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM};
 
@@ -29,13 +27,9 @@ pub fn sys_args(buf: u64, len: usize) -> i64 {
     let Some(pcb) = crate::process::get_process_table().find_by_pid(pid) else {
         return ERRNO_INVAL;
     };
-    let mut blob: alloc::vec::Vec<u8> = alloc::vec::Vec::new();
-    for (i, arg) in pcb.argv.lock().iter().enumerate() {
-        if i > 0 {
-            blob.push(0);
-        }
-        blob.extend_from_slice(arg.as_bytes());
-    }
+    // The argv of the calling process, found by the pid of the calling
+    // thread: no argument names a process, so no caller reads another argv.
+    let blob = super::args_join::joined(&pcb.argv.lock());
     if buf == 0 || len < blob.len() {
         return blob.len() as i64;
     }

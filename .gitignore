@@ -22,6 +22,7 @@ target/
 !userland/capsule_driver_bt_usb/firmware/*.bin
 # The pinned wallet vectors Test 5 proves on the machine.
 !userland/capsule_shield_vectors/vectors/*/proof-format7.bin
+!nonos-boot-measure/src/tests/fixture/attest8_kernel.bin
 
 # IDE and editor
 .vscode/
