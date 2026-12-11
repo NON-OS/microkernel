@@ -36,10 +36,13 @@ pub fn enable(regs: &Regs, part: Part) {
         sec
     });
     if held.is_some() {
-        // SAFETY: as above.
+        // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_SECRXSTAT is a 32-bit
+        // register inside it, each read and written volatile at that width.
         let _ = until(SECRX_MS, || unsafe { regs.r32(REG_SECRXSTAT) } & SECRXSTAT_RDY != 0);
     }
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_RXCTRL and
+    // REG_SECRXCTRL are 32-bit registers inside it, each read and written
+    // volatile at that width.
     unsafe {
         let rxctrl = regs.r32(REG_RXCTRL);
         regs.w32(REG_RXCTRL, rxctrl | RXCTRL_RXEN);

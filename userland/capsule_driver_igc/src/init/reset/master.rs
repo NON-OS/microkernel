@@ -37,7 +37,8 @@ pub fn stop(regs: &Regs) -> Result<(), &'static str> {
         let ctrl = regs.r32(REG_CTRL);
         regs.w32(REG_CTRL, ctrl | CTRL_GIO_MASTER_DISABLE);
     }
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_STATUS is a 32-bit
+    // register inside it, each read and written volatile at that width.
     let idle = || unsafe { regs.r32(REG_STATUS) } & STATUS_GIO_MASTER_ENABLE == 0;
     if until(MASTER_DISABLE_MS, idle) {
         Ok(())

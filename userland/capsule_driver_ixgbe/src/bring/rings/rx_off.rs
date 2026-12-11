@@ -31,9 +31,11 @@ pub fn disable(regs: &Regs) -> Result<u32, &'static str> {
     // SAFETY: `regs` carries a valid broker MmioMap base for BAR0 and RXDCTL
     // is a 32-bit register inside it (facts::regs).
     let rxdctl = unsafe { regs.r32(REG_RXDCTL) } & !RXDCTL_ENABLE;
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_RXDCTL is a 32-bit
+    // register inside it, each read and written volatile at that width.
     unsafe { regs.w32(REG_RXDCTL, rxdctl) };
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_RXDCTL is a 32-bit
+    // register inside it, each read and written volatile at that width.
     let off = || unsafe { regs.r32(REG_RXDCTL) } & RXDCTL_ENABLE == 0;
     if until(QUEUE_ENABLE_MS, off) {
         Ok(rxdctl)

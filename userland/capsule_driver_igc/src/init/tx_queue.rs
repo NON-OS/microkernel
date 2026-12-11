@@ -62,7 +62,8 @@ pub fn enable(regs: &Regs) -> Result<(), &'static str> {
     // SAFETY: `regs` carries a valid broker MmioMap base for BAR0 and TXDCTL
     // is a register inside it (igc_regs.h).
     unsafe { regs.w32(REG_TXDCTL, txdctl) };
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_TXDCTL is a 32-bit
+    // register inside it, each read and written volatile at that width.
     let on = || unsafe { regs.r32(REG_TXDCTL) } & TXDCTL_QUEUE_ENABLE != 0;
     if until(QUEUE_ENABLE_MS, on) {
         Ok(())

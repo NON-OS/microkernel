@@ -58,7 +58,8 @@ pub fn program(regs: &Regs, tx: &TxRing, ring_phys: u64) -> Result<(), &'static 
         let txdctl = TXDCTL_PTHRESH | TXDCTL_HTHRESH | TXDCTL_WTHRESH | TXDCTL_ENABLE;
         regs.w32(REG_TXDCTL, txdctl);
     }
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_TXDCTL is a 32-bit
+    // register inside it, each read and written volatile at that width.
     let on = || unsafe { regs.r32(REG_TXDCTL) } & TXDCTL_ENABLE != 0;
     if until(QUEUE_ENABLE_MS, on) {
         Ok(())

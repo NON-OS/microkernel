@@ -49,7 +49,8 @@ fn issue(
     // carries READY clear, so a READY left from the last cycle is not seen.
     unsafe { regs.w32(REG_MDIC, cmd) };
     let _ = until(MDIC_MS, || {
-        // SAFETY: as above.
+        // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_MDIC is a 32-bit
+        // register inside it, each read and written volatile at that width.
         last = unsafe { regs.r32(REG_MDIC) };
         outcome(last) != Mdic::Busy
     });

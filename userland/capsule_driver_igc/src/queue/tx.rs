@@ -63,7 +63,11 @@ impl TxRing {
     /// the DD bit the part writes back there starts clear.
     pub fn post(&mut self, len: u16) -> u16 {
         let idx = self.tail;
+        // SAFETY: the index only moves modulo TX_DESC_COUNT, so the descriptor it names is
+        // inside the ring grant this ring was built on.
         let desc = unsafe { self.descriptor(idx) };
+        // SAFETY: `desc` is inside the ring grant, and the part does not read the slot
+        // again until the tail register is moved onto it.
         unsafe {
             write_volatile(addr_of_mut!((*desc).buffer_addr), self.buffer_phys(idx));
             write_volatile(addr_of_mut!((*desc).cmd_type_len), cmd_type_len(len));

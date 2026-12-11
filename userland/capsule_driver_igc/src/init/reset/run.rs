@@ -48,12 +48,16 @@ pub fn run(regs: &Regs) -> Result<(), &'static str> {
         regs.w32(REG_RXDCTL, 0);
         regs.w32(REG_TXDCTL, 0);
     }
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_RXDCTL and REG_TXDCTL
+    // are 32-bit registers inside it, each read and written volatile at that
+    // width.
     let queue = || unsafe {
         regs.r32(REG_RXDCTL) & RXDCTL_QUEUE_ENABLE | regs.r32(REG_TXDCTL) & TXDCTL_QUEUE_ENABLE
     };
     let queues_off = until(QUEUE_ENABLE_MS, || queue() == 0);
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_RCTL and REG_TCTL are
+    // 32-bit registers inside it, each read and written volatile at that
+    // width.
     let engines = unsafe { regs.r32(REG_RCTL) & RCTL_EN | regs.r32(REG_TCTL) & TCTL_EN };
     if !queues_off || engines != 0 {
         return Err(STILL_ON);

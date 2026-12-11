@@ -38,14 +38,21 @@ pub const MASTER_STUCK: &str = "PCIe master did not stop in 80 ms";
  */
 
 pub fn run(regs: &Regs) -> Result<(), &'static str> {
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_CTRL is a 32-bit
+    // register inside it, each read and written volatile at that width.
     unsafe {
         let ctrl = regs.r32(REG_CTRL);
         regs.w32(REG_CTRL, ctrl | CTRL_GIO_MASTER_DISABLE);
     }
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_STATUS is a 32-bit
+    // register inside it, each read and written volatile at that width.
     let idle = || unsafe { regs.r32(REG_STATUS) } & STATUS_GIO_MASTER_ENABLE == 0;
     if !until(MASTER_DISABLE_MS, idle) {
         return Err(MASTER_STUCK);
     }
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_IMC, REG_RCTL,
+    // REG_STATUS and REG_TCTL are 32-bit registers inside it, each read and
+    // written volatile at that width.
     unsafe {
         regs.w32(REG_IMC, 0xFFFF_FFFF);
         regs.w32(REG_RCTL, 0);

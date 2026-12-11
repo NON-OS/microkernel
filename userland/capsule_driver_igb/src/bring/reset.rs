@@ -44,17 +44,26 @@ pub const NO_NVM_82575: &str = "82575 with no NVM needs an init script not carri
 
 pub fn run(regs: &Regs, part: Part) -> Result<(), &'static str> {
     quiet::run(regs)?;
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_CTRL is a 32-bit
+    // register inside it, each read and written volatile at that width.
     unsafe {
         let ctrl = regs.r32(REG_CTRL);
         regs.w32(REG_CTRL, ctrl | CTRL_RST);
     }
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_EECD is a 32-bit
+    // register inside it, each read and written volatile at that width.
     let loaded = || unsafe { regs.r32(REG_EECD) } & EECD_AUTO_RD != 0;
     if !until(AUTO_READ_MS, loaded) {
         Line::new().text(AUTO_READ_LATE).send();
     }
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_EECD is a 32-bit
+    // register inside it, each read and written volatile at that width.
     if part == Part::I82575 && unsafe { regs.r32(REG_EECD) } & EECD_PRES == 0 {
         return Err(NO_NVM_82575);
     }
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_ICR and REG_IMC are
+    // 32-bit registers inside it, each read and written volatile at that
+    // width.
     unsafe {
         regs.w32(REG_IMC, 0xFFFF_FFFF);
         let _ = regs.r32(REG_ICR);

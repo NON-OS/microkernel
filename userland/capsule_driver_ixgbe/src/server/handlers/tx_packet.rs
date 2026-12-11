@@ -51,11 +51,15 @@ pub fn handle(sender: u32, driver: &mut Driver, req: &Request, body: &[u8], tx: 
         return;
     }
     let dst = driver.tx.buffer_va(driver.tx.tail) as *mut u8;
+    // SAFETY: `dst` is slot `tail` of the TX buffer grant, TX_BUFFER_LEN bytes, and
+    // the body was checked to be at most MAX_ETHERNET_FRAME above.
     unsafe { core::ptr::copy_nonoverlapping(body.as_ptr(), dst, body.len()) };
     let idx = driver.tx.post(body.len() as u16);
     let next_tdt = ((idx as u32) + 1) % (TX_DESC_COUNT as u32);
     // The frame and descriptor are plain stores; TDT is what lets the part read them.
     fence(Ordering::Release);
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_TDT is a 32-bit
+    // register inside it, each read and written volatile at that width.
     unsafe { driver.regs.w32(REG_TDT, next_tdt) };
     reply_with_status(sender, tx, req, 0);
 }

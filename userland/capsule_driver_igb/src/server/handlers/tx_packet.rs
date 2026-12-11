@@ -52,6 +52,8 @@ pub fn handle(sender: u32, driver: &mut Driver, req: &Request, body: &[u8], tx: 
         return;
     }
     let dst = driver.tx.buffer_va(driver.tx.tail) as *mut u8;
+    // SAFETY: `dst` is slot `tail` of the TX buffer grant, TX_BUFFER_LEN bytes long,
+    // and the part reads that slot only after TDT moves past it.
     let slot = unsafe { core::slice::from_raw_parts_mut(dst, TX_BUFFER_LEN) };
     let Some(wire) = fill(slot, body) else {
         return reply_with_status(sender, tx, req, E_INVAL);
@@ -60,6 +62,8 @@ pub fn handle(sender: u32, driver: &mut Driver, req: &Request, body: &[u8], tx: 
     let next_tdt = ((idx as u32) + 1) % (TX_DESC_COUNT as u32);
     // The frame and descriptor are plain stores; TDT is what lets the part read them.
     fence(Ordering::Release);
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_TDT is a 32-bit
+    // register inside it, each read and written volatile at that width.
     unsafe { driver.regs.w32(REG_TDT, next_tdt) };
     reply_with_status(sender, tx, req, 0);
 }

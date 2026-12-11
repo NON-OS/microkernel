@@ -61,12 +61,14 @@ pub fn program(regs: &Regs, rx: &RxRing, ring_phys: u64) -> Result<(), &'static 
         regs.w32(REG_SRRCTL, SRRCTL_ONEBUF);
         regs.w32(REG_RXDCTL, rxdctl | RXDCTL_ENABLE);
     }
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_RXDCTL is a 32-bit
+    // register inside it, each read and written volatile at that width.
     let on = || unsafe { regs.r32(REG_RXDCTL) } & RXDCTL_ENABLE != 0;
     if !until(QUEUE_ENABLE_MS, on) {
         return Err(RX_NOT_ENABLED);
     }
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_RDT is a 32-bit
+    // register inside it, each read and written volatile at that width.
     unsafe { regs.w32(REG_RDT, RX_DESC_COUNT as u32 - 1) };
     Ok(())
 }

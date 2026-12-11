@@ -42,6 +42,8 @@ pub fn get(regs: &Regs) -> Result<(), &'static str> {
             return Err(SMBI_HELD);
         }
     }
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_SWSM is a 32-bit
+    // register inside it, each read and written volatile at that width.
     let latched = until(SEMAPHORE_MS, || unsafe {
         let swsm = regs.r32(REG_SWSM);
         regs.w32(REG_SWSM, swsm | SWSM_SWESMBI);
@@ -55,10 +57,14 @@ pub fn get(regs: &Regs) -> Result<(), &'static str> {
 }
 
 fn smbi_free(regs: &Regs) -> bool {
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_SWSM is a 32-bit
+    // register inside it, each read and written volatile at that width.
     until(SEMAPHORE_MS, || unsafe { regs.r32(REG_SWSM) } & SWSM_SMBI == 0)
 }
 
 pub fn put(regs: &Regs) {
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_SWSM is a 32-bit
+    // register inside it, each read and written volatile at that width.
     unsafe {
         let swsm = regs.r32(REG_SWSM);
         regs.w32(REG_SWSM, swsm & !(SWSM_SMBI | SWSM_SWESMBI));

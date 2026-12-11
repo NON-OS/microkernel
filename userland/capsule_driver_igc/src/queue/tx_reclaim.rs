@@ -33,6 +33,8 @@ use super::tx::TxRing;
  */
 impl TxRing {
     pub fn done(&self, idx: u16) -> bool {
+        // SAFETY: the one caller passes `clean`, kept below TX_DESC_COUNT, so the slot
+        // is inside the ring grant; volatile, since the part writes it by DMA.
         let status = unsafe { read_volatile(addr_of!((*self.descriptor(idx)).olinfo_status)) };
         nonos_libc::dma_rmb();
         status & TXD_STAT_DD != 0

@@ -40,24 +40,34 @@ pub const AUTO_READ_LATE: &str = "EEPROM auto read not done in 10 ms, going on";
 
 /// AUTOC as it was before the reset.
 pub fn run(regs: &Regs) -> Result<u32, &'static str> {
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_AUTOC is a 32-bit
+    // register inside it, each read and written volatile at that width.
     let autoc = unsafe { regs.r32(REG_AUTOC) };
     quiet::run(regs)?;
     for _ in 0..2 {
+        // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_CTRL is a 32-bit
+        // register inside it, each read and written volatile at that width.
         unsafe {
             let ctrl = regs.r32(REG_CTRL);
             regs.w32(REG_CTRL, ctrl | CTRL_RST);
         }
         hold(1);
+        // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_CTRL is a 32-bit
+        // register inside it, each read and written volatile at that width.
         let done = || unsafe { regs.r32(REG_CTRL) } & CTRL_RST_MASK == 0;
         if !until(RESET_CLEAR_MS, done) {
             return Err(RESET_STUCK);
         }
         hold(RESET_SETTLE_MS);
     }
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_EEC is a 32-bit
+    // register inside it, each read and written volatile at that width.
     let loaded = || unsafe { regs.r32(REG_EEC) } & EEC_ARD != 0;
     if !until(AUTO_READ_MS, loaded) {
         Line::new().text(AUTO_READ_LATE).send();
     }
+    // SAFETY: `regs` carries the broker-mapped BAR0 base, the mapping `mask_all`
+    // requires, and every other register named here lies inside it.
     unsafe {
         mask_all(regs);
         let _ = regs.r32(REG_EICR);

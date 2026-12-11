@@ -33,17 +33,27 @@ impl RxRing {
     /// in read format at once, since write-back overwrote the buffer address;
     /// the part only sees it again when the caller moves RDT onto it.
     pub fn consume(&mut self) -> Option<(u16, u16)> {
+        // SAFETY: the index only moves modulo RX_DESC_COUNT, so the descriptor it names is
+        // inside the ring grant this ring was built on.
         let desc = unsafe { self.descriptor(self.head) };
         // DD first. The part writes by DMA, so every read goes to memory and
         // none is hoisted; nothing else in the slot is its word before DD.
+        // SAFETY: `desc` is inside the ring grant; the read is volatile because the
+        // part writes the slot by DMA and the value must come from memory.
         if unsafe { read_volatile(addr_of!((*desc).staterr)) } & RXD_STAT_DD == 0 {
             return None;
         }
         fence(Ordering::Acquire);
+        // SAFETY: `desc` is inside the ring grant; the read is volatile because the
+        // part writes the slot by DMA and the value must come from memory.
         let staterr = unsafe { read_volatile(addr_of!((*desc).staterr)) };
+        // SAFETY: `desc` is inside the ring grant; the read is volatile because the
+        // part writes the slot by DMA and the value must come from memory.
         let length = unsafe { read_volatile(addr_of!((*desc).length)) };
         let len = self.judge(parse(staterr, length))?;
         let idx = self.head;
+        // SAFETY: `desc` is inside the ring grant, and the part does not read the slot
+        // again until the tail register is moved onto it.
         unsafe {
             write_volatile(addr_of_mut!((*desc).buffer_addr), self.buffer_phys(idx));
             write_volatile(addr_of_mut!((*desc).staterr), 0);

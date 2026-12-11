@@ -40,8 +40,12 @@ pub fn acquire(regs: &Regs) -> Result<(), &'static str> {
     let deadline = at_least(SWFW_SYNC_MS);
     loop {
         semaphore::get(regs)?;
+        // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_SW_FW_SYNC is a
+        // 32-bit register inside it, each read and written volatile at that width.
         let sync = unsafe { regs.r32(REG_SW_FW_SYNC) };
         if sync & (SWFW_PHY0_SW | SWFW_PHY0_FW) == 0 {
+            // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_SW_FW_SYNC is a
+            // 32-bit register inside it, each read and written volatile at that width.
             unsafe { regs.w32(REG_SW_FW_SYNC, sync | SWFW_PHY0_SW) };
             semaphore::put(regs);
             return Ok(());
@@ -59,6 +63,8 @@ pub fn acquire(regs: &Regs) -> Result<(), &'static str> {
 /// one starts clean, rather than serving with firmware locked out.
 pub fn release(regs: &Regs) -> Result<(), &'static str> {
     semaphore::get(regs)?;
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_SW_FW_SYNC is a
+    // 32-bit register inside it, each read and written volatile at that width.
     unsafe {
         let sync = regs.r32(REG_SW_FW_SYNC);
         regs.w32(REG_SW_FW_SYNC, sync & !SWFW_PHY0_SW);

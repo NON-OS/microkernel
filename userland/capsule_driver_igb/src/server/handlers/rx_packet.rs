@@ -48,6 +48,8 @@ pub fn handle(sender: u32, driver: &mut Driver, req: &Request, tx: &mut [u8]) {
     // must never reach past the buffer, whatever the part wrote.
     let room = tx.len().saturating_sub(RESP_HDR_LEN + STATUS_LEN + RX_PAYLOAD_PREFIX_LEN);
     if len == 0 || len as usize > room {
+        // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_RDT is a 32-bit
+        // register inside it, each read and written volatile at that width.
         unsafe { driver.regs.w32(REG_RDT, idx as u32) };
         reply_with_status(sender, tx, req, E_IO);
         return;
@@ -62,9 +64,13 @@ pub fn handle(sender: u32, driver: &mut Driver, req: &Request, tx: &mut [u8]) {
     // can never let a device-written length overflow it.
     let n = (len as usize).min(tx.len().saturating_sub(body_off));
     let src = driver.rx.buffer_va(idx) as *const u8;
+    // SAFETY: `src` is slot `idx` of the RX buffer grant, RX_BUFFER_LEN bytes, and
+    // `n` is at most the frame length and the room left in `tx`.
     unsafe { core::ptr::copy_nonoverlapping(src, tx[body_off..].as_mut_ptr(), n) };
     // The copy out of the buffer ends before the part may write it again.
     fence(Ordering::Release);
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_RDT is a 32-bit
+    // register inside it, each read and written volatile at that width.
     unsafe { driver.regs.w32(REG_RDT, idx as u32) };
     reply(sender, tx, prefix_off + body_len);
 }

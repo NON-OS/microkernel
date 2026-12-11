@@ -42,12 +42,18 @@ pub fn phy_bit(status: u32) -> u32 {
 }
 
 pub fn acquire(regs: &Regs) -> Result<(), &'static str> {
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_STATUS is a 32-bit
+    // register inside it, each read and written volatile at that width.
     let sw = phy_bit(unsafe { regs.r32(REG_STATUS) });
     let deadline = Deadline::after_ms(SWFW_SYNC_MS);
     loop {
         lock::get(regs)?;
+        // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_SW_FW_SYNC is a
+        // 32-bit register inside it, each read and written volatile at that width.
         let sync = unsafe { regs.r32(REG_SW_FW_SYNC) };
         if sync & (sw | sw << SWFW_FW_SHIFT) == 0 {
+            // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_SW_FW_SYNC is a
+            // 32-bit register inside it, each read and written volatile at that width.
             unsafe { regs.w32(REG_SW_FW_SYNC, sync | sw) };
             lock::put(regs);
             return Ok(());
@@ -64,8 +70,12 @@ pub fn acquire(regs: &Regs) -> Result<(), &'static str> {
 /// stops and the reset of the next one starts clean, rather than serving with
 /// firmware locked out.
 pub fn release(regs: &Regs) -> Result<(), &'static str> {
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_STATUS is a 32-bit
+    // register inside it, each read and written volatile at that width.
     let sw = phy_bit(unsafe { regs.r32(REG_STATUS) });
     lock::get(regs)?;
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and REG_SW_FW_SYNC is a
+    // 32-bit register inside it, each read and written volatile at that width.
     unsafe {
         let sync = regs.r32(REG_SW_FW_SYNC);
         regs.w32(REG_SW_FW_SYNC, sync & !sw);
