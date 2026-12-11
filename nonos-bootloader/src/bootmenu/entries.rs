@@ -17,7 +17,7 @@
 use crate::menu::{MenuAction, SecurityMode};
 
 /// What Enter does on a line: leave the menu with an action, or switch the
-/// Device memory setting and stay.
+/// No DMA protection setting and stay.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Pick {
     Run(MenuAction),
@@ -62,9 +62,9 @@ pub(super) const ENTRIES: [Entry; 8] = [
     ),
     Entry {
         action: Pick::DeviceMemory,
-        label: b"Device memory",
-        about: b"Lets devices reach all memory when no IOMMU is in service. Enter switches it.",
-        spec: b"OFF: SUCH A MACHINE STOPS AND SAYS WHY \xB7 KEPT ON THIS MACHINE",
+        label: b"No DMA protection",
+        about: b"Devices may read and write all memory. Only with no IOMMU. Enter switches it.",
+        spec: b"OFF: ONE DISK AND ONE DISPLAY \xB7 KEPT ON THIS MACHINE",
     },
     entry(MenuAction::Shutdown, b"Shut down", b"Power off.", b""),
 ];

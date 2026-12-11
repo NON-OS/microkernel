@@ -44,8 +44,9 @@ both; `python3 tools/hardware/coverage.py --check` fails while a page is out of 
 ## The P0 gaps, 25 October 2026
 
 1. **No IOMMU in service.** Firmware with VT-d or AMD-Vi off refuses every claim and the boot
-   stops at the splash. The no-IOMMU posture boots it unconfined and marked, once the person
-   allows Device memory in the boot menu; without that the boot stops and says how to go on.
+   stops at the splash. The no-IOMMU posture boots it marked: one disk and one display
+   controller unconfined and every other DMA device refused, or every device once the person
+   sets No DMA protection in the boot menu.
 2. **Drivers listed and not sealed.** e1000e (Intel I219, the onboard port of most Intel
    machines), igb, sdhci and ufs are in full-gui with no trust files committed, so a sealed
    Standard image cannot carry them until they are sealed; igc (I225/I226) has no

@@ -77,8 +77,24 @@ pub fn step(sel: usize, down: bool) -> usize {
 }
 
 /// One whole frame of the menu, as run draws it once the opening is over:
-/// `sel` selected, `remaining_s` left on a countdown of `total_s`. Returns
-/// the row the footer starts on, under its full-width rule.
+/// `sel` selected, `remaining_s` left on a countdown of `total_s`, the DMA
+/// consent as `dma` holds it. Returns the row the footer starts on.
+pub fn paint_dma(
+    sel: usize,
+    remaining_s: u32,
+    total_s: u32,
+    sec: &SecurityContext,
+    dma: bool,
+) -> u32 {
+    let mut f = state::Frame::new(default_entry(), total_s, sec, BootDevice::UsbStick, dma);
+    f.sel = sel;
+    f.remaining_s = remaining_s;
+    f.intro = false;
+    render::render(&f, state::Dirty::All);
+    layout::layout().footer_y
+}
+
+/// [`paint_dma`] from a stated boot device, with no DMA consent set.
 pub fn paint(
     sel: usize,
     remaining_s: u32,

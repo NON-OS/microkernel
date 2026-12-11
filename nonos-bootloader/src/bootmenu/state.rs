@@ -38,7 +38,7 @@ pub(super) struct Frame<'a> {
     pub sec: &'a SecurityContext,
     /// The kind of disk this loader was read from, read once before the menu.
     pub boot: BootDevice,
-    /// The Device memory setting as the firmware keeps it.
+    /// The No DMA protection setting as the firmware keeps it.
     pub dma_consent: bool,
 }
 

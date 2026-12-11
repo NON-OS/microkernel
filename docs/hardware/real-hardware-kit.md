@@ -20,9 +20,10 @@ one kind.
 | 7 | A rack or tower server | I350, BCM5720 or X710, SATA or NVMe | net, storage |
 
 Every machine is booted twice: once with VT-d or AMD-Vi on in the firmware setup, and once
-with it off. With it off, the first boot must stop and say to turn on VT-d or AMD-Vi or to
-allow Device memory in the boot menu; allow it there and boot again. That boot is the
-no-IOMMU posture: the boot log must carry `[IOMMU] posture=dma-unconfined` with `consent=1`, the DMA row of About must read red, the splash must say
+with it off. With it off, the first boot must carry `[IOMMU] posture=dma-allowlist` with
+`consent=0`, reach the desktop on its disk and display, and refuse every other DMA device by
+name; then set No DMA protection in the boot menu (it reads ON in red) and boot again. That
+boot is the full no-IOMMU posture: the boot log must carry `[IOMMU] posture=dma-unconfined` with `consent=1`, the DMA row of About must read red, the splash must say
 `device DMA not confined by hardware` in red, and the band of the compositor must have a red edge.
 
 ## The stick
