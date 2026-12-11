@@ -29,6 +29,7 @@
  "userland/linux_net_grant": "",
  "userland/market_proto": "",
  "userland/marketplace_abi": "",
+ "userland/nonos_amdgpu": "",
  "userland/nonos_app_image": "",
  "userland/nonos_avi": "",
  "userland/nonos_brotli": "",
