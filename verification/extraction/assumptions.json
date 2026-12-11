@@ -4707,6 +4707,94 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreMask.abs_setMask",
+  "file": "NonosExtraction/CapCoreMaskRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreMask.deletePost_maskSetPost",
+  "file": "NonosExtraction/CapCoreMaskRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreMask.good_shape",
+  "file": "NonosExtraction/CapCoreMaskRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreMask.mask_delete",
+  "file": "NonosExtraction/CapCoreMaskRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreMask.narrow_loop_spec",
+  "file": "NonosExtraction/CapCoreMaskRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreMask.narrow_spec",
+  "file": "NonosExtraction/CapCoreMaskRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreMask.shut_out_spec",
+  "file": "NonosExtraction/CapCoreMaskRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreQuota.charge_acc",
   "file": "NonosExtraction/CapCoreQuotaRefinement.lean",
   "area": "Cap",

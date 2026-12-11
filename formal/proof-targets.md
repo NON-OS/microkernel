@@ -187,6 +187,19 @@ labelled policy, new objects labelled by their one holder) and
 `run_obj_integrity` (notification words, thread levels and memory objects
 change only on authority over them). Axioms as for `run_refines`.
 
+### E8. The class mask change refines `maskSet`: proved
+
+`NonosExtraction/CapCoreMaskRefinement.lean`, over the extracted
+`core::mask::narrow` that `held::set_class_mask` reaches. `narrow_spec`:
+from `Good` tables in which a running thread acts on the table, `narrow`
+writes the new mask, deletes through `step` every capability it shuts out,
+and the result is a chain of `Step.delete`s followed by `Step.maskSet`, the
+tables and clock it leaves being that step post state. The kernel writes the
+mask before the Deletes and the specification after them; the two orders
+agree because a Delete reads no mask (`deletePost_maskSetPost`). Named
+premises: the mask stays within the ceiling, and the clock has room for one
+tick per slot. Open: `set_mask` around it (the owner check, `cancel_gone`).
+
 ## Spec (formal/Formal/Cap)
 
 The specification targets, F1 to F5, are on [their own page](proof-targets-spec.md).
