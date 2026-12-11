@@ -14,7 +14,7 @@ Find your machine ids first: [Reporting a machine](report.md#read-the-ids-on-ano
 How verified:
 
 - Proof crate: host tests that compile the shipping driver source against a model of the device. The number is the test count of its flake check, and the check passes unless the row says otherwise.
-- QEMU: a QEMU run in the tree attaches this device: `make boot` (`devices`, `tools/nonos_qemu/machine.py:91-100`), the boot of CI smoke, or the `mk/10-qemu.mk` and `mk/40-run.mk` targets. No boot log from this commit is recorded here.
+- QEMU: a QEMU run in the tree attaches this device: `make boot` (`devices`, [`tools/nonos_qemu/machine.py:193-202`](../../tools/nonos_qemu/machine.py#L193-L202 "devices")), the CI boot smoke, or the `mk/10-qemu.mk` and `mk/40-run.mk` targets. No boot log from this commit is recorded here.
 - Real hardware: the one report this release has. Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), maintainer hardware report, 6 October 2026; the image commit was not recorded. It covers Wi-Fi on Realtek RTL8821CE (scan, join, DHCP, DNS, browser traffic), the local Qwen model offline, the Linux programs sh, python3, sqlite3 and john, the installer writing to an internal NVMe disk and booting from it, the I2C-HID touchpad on Intel LPSS, the PS/2 keyboard with its layouts, Intel HD Audio, the power button and the volume keys. Nothing else in this matrix has been run on real hardware for this release.
 
 Reports since 0.9.2, for the 0.9.3 image:
@@ -29,7 +29,7 @@ Reports since 0.9.2, for the 0.9.3 image:
 
 No other Wi-Fi card (Intel, RTL8822CE, RTL8852BE, MediaTek) has run on real hardware yet; their rows say host-proven.
 
-Every row is for x86_64 machines; [Architectures](../architectures/README.md) says what the other ports have. The rows describe the image the Standard [build profile](../overview/glossary-boot-root-record.md#build-profile) makes. The Air-Gapped image drops every network driver (`networkFeatures`, `tools/nix/config.nix:92`), and the QEMU image leaves out the drivers only real hardware has (`microkernel-desktop-gui`, `tools/nix/config.nix:95-98`).
+Every row is for x86_64 machines; [Architectures](../architectures/README.md) says what the other ports have. The rows describe the image the Standard [build profile](../overview/glossary-boot-root-record.md#build-profile) makes. The Air-Gapped image drops every network driver (`networkFeatures`, [`tools/nix/config.nix:50`](../../tools/nix/config.nix#L50 "networkFeatures")), and the QEMU image leaves out the drivers only real hardware has (`microkernel-desktop-gui`, [`tools/nix/config.nix:111-114`](../../tools/nix/config.nix#L111-L114 "about")).
 
 PCI ids are vendor:device in hex. USB ids say USB, and ACPI ids are firmware `_HID` strings. Every driver named here is a [capsule](../overview/glossary-boot-root-record.md#capsule) unless the row says kernel.
 
