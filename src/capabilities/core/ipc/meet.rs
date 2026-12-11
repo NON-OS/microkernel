@@ -23,7 +23,13 @@ use super::types::{ix, Ipc, IpcError, Msg, TState};
 
 /// The endpoint capability at handle `h` of the table thread `caller` acts
 /// on, holding `right`, for an endpoint this table of queues has.
-pub(super) fn endpoint(tables: &[Table], ipc: &Ipc, caller: Pid, h: Handle, right: u16) -> Result<Cap, IpcError> {
+pub(super) fn endpoint(
+    tables: &[Table],
+    ipc: &Ipc,
+    caller: Pid,
+    h: Handle,
+    right: u16,
+) -> Result<Cap, IpcError> {
     let s = ipc.space_of(caller);
     if !live(tables, s) {
         return Err(IpcError::NoCaller);
@@ -48,11 +54,13 @@ pub(super) fn endpoint(tables: &[Table], ipc: &Ipc, caller: Pid, h: Handle, righ
 }
 
 /// The receiver waiting longest on `ep` and the slot it named for a
-/// capability, left on its queue.
+/// capability, left on its queue. Each meeting below matches the head
+/// whole endpoint id, generation included: a head still blocked on an older
+/// object at the same index is never met, and the caller blocks instead.
 pub(super) fn peek_receiver(ipc: &Ipc, ep: u64) -> Option<(Pid, Handle)> {
     let r = ipc.queues[ix(ep)].head?;
     match ipc.th[r as usize] {
-        TState::RecvBlocked { land, .. } => Some((r, land)),
+        TState::RecvBlocked { ep: e, land, .. } if e == ep => Some((r, land)),
         _ => None,
     }
 }
@@ -61,7 +69,7 @@ pub(super) fn peek_receiver(ipc: &Ipc, ep: u64) -> Option<(Pid, Handle)> {
 pub(super) fn take_receiver(ipc: &mut Ipc, ep: u64) -> Option<Pid> {
     let r = ipc.queues[ix(ep)].head?;
     match ipc.th[r as usize] {
-        TState::RecvBlocked { .. } => Some(pop(ipc, ep)),
+        TState::RecvBlocked { ep: e, .. } if e == ep => Some(pop(ipc, ep)),
         _ => None,
     }
 }
@@ -71,7 +79,9 @@ pub(super) fn take_receiver(ipc: &mut Ipc, ep: u64) -> Option<Pid> {
 pub(super) fn take_sender(ipc: &mut Ipc, ep: u64) -> Option<(Pid, u64, Msg, bool)> {
     let q = ipc.queues[ix(ep)].head?;
     match ipc.th[q as usize] {
-        TState::SendBlocked { badge, msg, call, .. } => Some((pop(ipc, ep), badge, msg, call)),
+        TState::SendBlocked { ep: e, badge, msg, call, .. } if e == ep => {
+            Some((pop(ipc, ep), badge, msg, call))
+        }
         _ => None,
     }
 }

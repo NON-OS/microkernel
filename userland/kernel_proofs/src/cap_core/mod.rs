@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! The capability core of the target object model, included by path: one
 //! pure `step` over the processes' tables, checked here on the rules the
 //! object model states and `Formal.Cap` proves of the specification.
@@ -22,48 +21,50 @@
 #[path = "../../../../src/capabilities/core/mod.rs"]
 pub mod core_rule;
 #[cfg(test)]
-mod tests;
-#[cfg(test)]
-mod sized_tests;
-#[cfg(test)]
-mod ipc_tests;
-#[cfg(test)]
-mod transfer_tests;
-#[cfg(test)]
-mod notify_tests;
-#[cfg(test)]
-mod life_tests;
-#[cfg(test)]
-mod thread_tests;
-#[cfg(test)]
-mod member_tests;
-#[cfg(test)]
-mod make_tests;
-#[cfg(test)]
-mod quota_tests;
-#[cfg(test)]
-mod quota_reuse_tests;
-#[cfg(test)]
-mod mask_tests;
-#[cfg(test)]
-mod rendezvous_tests;
-#[cfg(test)]
-mod notice_tests;
-#[cfg(test)]
-mod notice_stir_tests;
-#[cfg(test)]
-mod race_tests;
-#[cfg(test)]
-mod transfer_call_tests;
+mod index_inv;
 #[cfg(test)]
 mod invariants;
 #[cfg(test)]
-mod index_inv;
+mod ipc_stale_tests;
 #[cfg(test)]
-mod revoke_index_tests;
+mod ipc_tests;
+#[cfg(test)]
+mod life_tests;
+#[cfg(test)]
+mod make_tests;
+#[cfg(test)]
+mod mask_tests;
+#[cfg(test)]
+mod member_tests;
+#[cfg(test)]
+mod notice_stir_tests;
+#[cfg(test)]
+mod notice_tests;
+#[cfg(test)]
+mod notify_tests;
+#[cfg(test)]
+mod quota_reuse_tests;
+#[cfg(test)]
+mod quota_tests;
+#[cfg(test)]
+mod race_tests;
+#[cfg(test)]
+mod rendezvous_tests;
 #[cfg(test)]
 mod reparent_index_tests;
 #[cfg(test)]
-mod walk_tests;
+mod revoke_index_tests;
+#[cfg(test)]
+mod sized_tests;
+#[cfg(test)]
+mod tests;
+#[cfg(test)]
+mod thread_tests;
+#[cfg(test)]
+mod transfer_call_tests;
+#[cfg(test)]
+mod transfer_tests;
 #[cfg(test)]
 mod walk_ops;
+#[cfg(test)]
+mod walk_tests;
