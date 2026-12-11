@@ -36,10 +36,13 @@ def tools(root):
     lean = (root / "verification/lean/lean-toolchain").read_text().strip()
     out.add(f"tool:lean-{lean.rsplit(':', 1)[-1]}")
     ver = root / "verification"
-    # The register is left out, or its own rows would confirm themselves.
+    # The register and its topic pages are left out, or their own rows would
+    # confirm themselves.
     kinds = {".md", ".toml", ".py", ".lean", ".rs"}
+    pages = ver / "assumptions"
     files = [p for p in ver.rglob("*")
-             if p.is_file() and ours(p) and p.suffix in kinds and p.name != "ASSUMPTIONS.md"]
+             if p.is_file() and ours(p) and p.suffix in kinds and p.name != "ASSUMPTIONS.md"
+             and pages not in p.parents]
     text = "\n".join(p.read_text(errors="ignore").lower() for p in files)
     out |= {f"tool:{x}" for x in EXTRACTORS if re.search(rf"\b{x}\b", text)}
     return out

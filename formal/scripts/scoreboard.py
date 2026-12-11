@@ -417,10 +417,16 @@ def unsafe_sites(sources):
 
 def assumptions():
     rows = []
-    for line in open(os.path.join(ROOT, "verification", "ASSUMPTIONS.md"), encoding="utf-8"):
-        m = re.match(r"^\| `([^`]+)` \| ([a-z-]+) \| (.*) \|\s*$", line)
-        if m:
-            rows.append({"id": m.group(1), "kind": m.group(2), "what": m.group(3)})
+    # The register and its topic pages, verification/assumptions/*.md.
+    pages = [os.path.join(ROOT, "verification", "ASSUMPTIONS.md")]
+    topic = os.path.join(ROOT, "verification", "assumptions")
+    if os.path.isdir(topic):
+        pages += sorted(os.path.join(topic, f) for f in os.listdir(topic) if f.endswith(".md"))
+    for page in pages:
+        for line in open(page, encoding="utf-8"):
+            m = re.match(r"^\| `([^`]+)` \| ([a-z-]+) \| (.*) \|\s*$", line)
+            if m:
+                rows.append({"id": m.group(1), "kind": m.group(2), "what": m.group(3)})
     return rows
 
 

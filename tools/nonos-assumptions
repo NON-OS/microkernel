@@ -76,9 +76,12 @@ def main():
         print("\n".join(sorted(found)))
         return 0
     rows = {}
-    for line in (root / a.register).read_text().splitlines():
-        if m := ROW.match(line):
-            rows[m.group(1)] = m.group(2)
+    # The register and its topic pages, verification/assumptions/*.md.
+    pages = [root / a.register] + sorted((root / a.register).parent.glob("assumptions/*.md"))
+    for page in pages:
+        for line in page.read_text().splitlines():
+            if m := ROW.match(line):
+                rows[m.group(1)] = m.group(2)
     unlisted = sorted(found - rows.keys())
     stale = sorted(k for k, kind in rows.items() if kind != "stated" and k not in found)
     for k in unlisted:
