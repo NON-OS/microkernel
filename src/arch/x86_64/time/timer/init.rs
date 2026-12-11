@@ -20,7 +20,7 @@
 
 use core::sync::atomic::Ordering;
 
-use super::hpet::{configure_hpet, configure_hpet_for_timing, detect_hpet, is_valid_hpet_base};
+use super::hpet::{configure_hpet_for_timing, detect_hpet, is_valid_hpet_base};
 use super::state::{ACTIVE_TIMERS, BOOT_TIME, HPET_BASE, TIMER_INITIALIZED, TSC_FREQUENCY};
 use super::tsc::rdtsc;
 
@@ -55,32 +55,12 @@ pub fn init() {
     }
 }
 
-/// The enumerated rate of CPUID, else a bounded PIT measurement, else 0. The PIT
-/// loop used to spin on OUT2 with no timeout, which hangs for ever on a
-/// laptop whose 8254 is gated off.
+/// The rate CPUID enumerates, else a bounded PIT measurement, else 0. A PIT
+/// loop that spins on OUT2 with no timeout hangs for ever on a laptop whose
+/// 8254 is gated off, so the measurement is bounded.
 fn calibrate_tsc_frequency() -> u64 {
     if let Some(hz) = crate::arch::x86_64::time::tsc::get_cpuid_frequency() {
         return hz;
     }
     crate::arch::x86_64::time::tsc::calibrate_with_pit().map(|(hz, _)| hz).unwrap_or(0)
-}
-
-pub fn init_with_freq(freq_hz: u32) {
-    BOOT_TIME.store(rdtsc(), Ordering::SeqCst);
-    // SAFETY: ports 0x43 and 0x40 are the PIT command and channel 0 data;
-    // mode 3 with this divisor only sets its tick rate. Port I/O touches no
-    // memory.
-    unsafe {
-        let divisor = 1193182 / freq_hz;
-        crate::arch::x86_64::port::outb(0x43, 0x36);
-        crate::arch::x86_64::port::outb(0x40, (divisor & 0xFF) as u8);
-        crate::arch::x86_64::port::outb(0x40, ((divisor >> 8) & 0xFF) as u8);
-    }
-    if let Some(hpet_base) = detect_hpet() {
-        // SAFETY: detect_hpet returned the block it mapped.
-        unsafe { configure_hpet(hpet_base, freq_hz) };
-        crate::log_info!("HPET configured at frequency {} Hz", freq_hz);
-    } else {
-        crate::log_info!("PIT configured at frequency {} Hz", freq_hz);
-    }
 }

@@ -16,7 +16,7 @@
 
 //! `detect_features`: reads CPUID leaves 1, 7, 0x80000001 and 0x80000007
 //! into `TscFeatures` (TSC, RDTSCP, invariant, deadline mode, TSC_ADJUST),
-//! plus per-feature queries on the stored set.
+//! plus the invariant TSC query on the stored set.
 
 use super::asm::{cpuid, cpuid_max_extended_leaf, cpuid_max_leaf};
 use super::state::FEATURES;
@@ -49,22 +49,6 @@ pub fn detect_features() -> TscFeatures {
     }
 }
 
-pub fn is_tsc_available() -> bool {
-    FEATURES.read().tsc_available
-}
-
 pub fn is_invariant() -> bool {
     FEATURES.read().invariant_tsc
-}
-
-pub fn has_rdtscp() -> bool {
-    FEATURES.read().rdtscp_available
-}
-
-pub fn has_deadline_mode() -> bool {
-    FEATURES.read().deadline_mode
-}
-
-pub fn get_features() -> TscFeatures {
-    *FEATURES.read()
 }

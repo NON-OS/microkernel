@@ -14,9 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! TSC status queries: `is_calibrated`, the calibration source and
-//! confidence, and `get_statistics`, which gathers features, frequency,
-//! initialized CPUs, uptime and read counts into `TscStatistics`.
+//! `get_statistics`: gathers features, frequency, initialized CPUs, uptime
+//! and read counts into `TscStatistics`.
 
 use super::conversion::ticks_to_ns;
 use super::globals::{
@@ -24,12 +23,8 @@ use super::globals::{
     STATS_RDTSC_CALLS,
 };
 use super::rdtsc::rdtsc;
-use super::types::{CalibrationSource, TscStatistics};
+use super::types::TscStatistics;
 use core::sync::atomic::Ordering;
-
-pub fn is_calibrated() -> bool {
-    CALIBRATED.load(Ordering::Relaxed)
-}
 
 pub fn get_statistics() -> TscStatistics {
     let features = *FEATURES.read();
@@ -56,12 +51,4 @@ pub fn get_statistics() -> TscStatistics {
         rdtsc_calls: STATS_RDTSC_CALLS.load(Ordering::Relaxed),
         rdtscp_calls: STATS_RDTSCP_CALLS.load(Ordering::Relaxed),
     }
-}
-
-pub fn get_calibration_source() -> CalibrationSource {
-    CALIBRATION.read().source
-}
-
-pub fn get_confidence() -> u8 {
-    CALIBRATION.read().confidence
 }

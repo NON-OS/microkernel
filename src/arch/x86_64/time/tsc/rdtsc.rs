@@ -15,8 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The TSC read instructions: fenced `rdtsc`, `rdtsc_unserialized`,
-//! `rdtscp` with the CPU id, `read_tsc`, `read_tsc_cpu` and `tsc_fence`,
-//! counting each fenced read.
+//! `rdtscp` with the CPU id and `read_tsc`, counting each fenced read.
 
 use super::state::{FEATURES, STATS_RDTSCP_CALLS, STATS_RDTSC_CALLS};
 use core::sync::atomic::Ordering;
@@ -49,7 +48,7 @@ pub fn rdtscp() -> (u64, u32) {
     let (hi, lo, aux): (u32, u32, u32);
     // SAFETY: RDTSCP reads the counter and IA32_TSC_AUX into EDX:EAX and
     // ECX, touching no memory. Callers reach it only where CPUID reported
-    // it (read_tsc and read_tsc_cpu check FEATURES); elsewhere it raises
+    // it (read_tsc checks FEATURES); elsewhere it raises
     // #UD, a fault and not undefined behaviour.
     unsafe {
         core::arch::asm!("rdtscp", out("eax") lo, out("edx") hi, out("ecx") aux, options(nostack, preserves_flags, nomem));
@@ -64,22 +63,5 @@ pub fn read_tsc() -> u64 {
         rdtscp().0
     } else {
         rdtsc()
-    }
-}
-
-pub fn read_tsc_cpu() -> (u64, u32) {
-    if FEATURES.read().rdtscp_available {
-        rdtscp()
-    } else {
-        (rdtsc(), 0)
-    }
-}
-
-#[inline(always)]
-pub fn tsc_fence() {
-    // SAFETY: MFENCE only orders loads and stores; without `nomem` it is
-    // also a compiler barrier, which is its purpose here.
-    unsafe {
-        core::arch::asm!("mfence", options(nostack, preserves_flags));
     }
 }

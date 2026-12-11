@@ -81,10 +81,6 @@ pub fn ms_to_ticks(ms: u64) -> u64 {
     scale(ms, f, 1_000)
 }
 
-pub fn tsc_to_ns(tsc_ticks: u64, tsc_freq: u64) -> u64 {
-    scale(tsc_ticks, 1_000_000_000, tsc_freq)
-}
-
 pub fn ns_to_tsc(nanoseconds: u64, tsc_freq: u64) -> u64 {
     scale(nanoseconds, tsc_freq, 1_000_000_000)
 }

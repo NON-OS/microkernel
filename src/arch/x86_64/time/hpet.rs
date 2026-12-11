@@ -72,11 +72,3 @@ pub fn detect_hpet() -> Option<u64> {
         }
     }
 }
-
-/// Main counter of a mapped HPET (`base` as returned by [`detect_hpet`]).
-/// # Safety
-/// `base` is the HPET block `detect_hpet` mapped.
-pub unsafe fn read_hpet_counter(base: u64) -> u64 {
-    // SAFETY: `base` is the mapped HPET block; 0xF0 is the main counter.
-    unsafe { core::ptr::read_volatile((base + 0xF0) as *const u64) }
-}

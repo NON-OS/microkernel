@@ -19,4 +19,4 @@
 
 pub use super::cpuid_ops::{cpuid, cpuid_max_extended_leaf, cpuid_max_leaf};
 pub use super::io::{inb, outb};
-pub use super::rdtsc::{rdtsc, rdtsc_unserialized, rdtscp, read_tsc, read_tsc_cpu, tsc_fence};
+pub use super::rdtsc::{rdtsc, rdtsc_unserialized, rdtscp, read_tsc};

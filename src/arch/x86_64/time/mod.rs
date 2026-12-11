@@ -27,7 +27,7 @@ pub mod timer;
 pub mod tsc;
 
 pub use api::*;
-pub use hpet::{detect_hpet, read_hpet_counter};
+pub use hpet::detect_hpet;
 pub use pit::{
     AccessMode as PitAccessMode, Channel as PitChannel, Mode as PitMode, PitError, PitStatistics,
     PIT_FREQUENCY,
@@ -37,7 +37,6 @@ pub use rtc::{
     RtcTime,
 };
 pub use timer::{
-    cancel_timer, get_active_timer_count, get_hpet_counter, get_timer_stats, get_tsc_frequency,
-    hpet_to_ns, hrtimer_after_ns, ns_to_tsc, tick, tsc_to_ns, TimerStats,
+    get_timer_stats, get_tsc_frequency, hrtimer_after_ns, ns_to_tsc, tick, tsc_to_ns, TimerStats,
 };
 pub use tsc::{CalibrationSource as TscCalibrationSource, TscError, TscFeatures, TscStatistics};
