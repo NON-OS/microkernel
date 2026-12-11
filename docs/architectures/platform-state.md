@@ -77,43 +77,35 @@ Usercopy does not run inside a STAC and CLAC window. It walks the user page tabl
 
 ## aarch64
 
+[aarch64](aarch64.md) holds the port build, boot path and CI cells in
+full; this section gives the state of each piece in the marks above.
+
 ### What boots in QEMU virt
 
-- **booted, 24 October 2026, QEMU 11.1 `virt` with GICv3 and `-cpu max`, 1 CPU.** The aarch64 CI boot job runs only the two trap cells, `trap-sp0` and `trap-kernel-abort` (`.github/workflows/ci-boot-aarch64.yml:47-52`). The `core` cell named in the header of the job is not in its matrix, and neither are `-smp` or `iommu=smmuv3`.
-  - `trap-sp0` passes.
-  - `trap-kernel-abort` fails on. Every boot that returned from `boot::init` took a pointer-authentication failure (EC 0x1C), because `init` signed its return address with the MMU off and authenticated it after `init_mmu`. With the key installed after `init` returns (`src/arch/aarch64/boot/entry.rs`), the cell passes.
-  - The `core` image then reaches `[NONOS] Core ready` and stops at the bootloader check (next item).
-- **design.** The boot sequence:
-  1. An arm64 Image header carries the device tree in `x0` and an optional NONOS handoff in `x1`.
-  2. EL2 is dropped to EL1, and the kernel relocates itself.
-  3. The MMU comes up with 4K granules and 48-bit TTBR0 and TTBR1, and the kernel moves to the high half.
-  4. The GIC (v2 or v3, chosen from the tree), the generic timer at 10 ms and PSCI or spin-table secondaries come up.
-  5. Then the shared `microkernel_init` and `microkernel_main` run (`src/arch/aarch64/asm/start.S`, `src/arch/aarch64/boot/{entry,init,finish,core_entry}.rs`).
-- **booted.** The boot stops at the bootloader check. With `-kernel` there is no loader evidence, and `refuse_unchecked_loader` starts no userspace (`src/kernel_core/init/entry/loader_refusal.rs:37-48`). No aarch64 boot reaches `[UKERNEL] Entering userspace`, a capsule or the desktop.
-- **booted (QEMU `virt` GICv3 `-cpu max`, `-smp` 2/4/8: `online=N of N`, no refusal), 24 October 2026; no secondary-scheduled work yet, no hardware.** Every secondary checks in: the boot prints `[SMP] online=8 of 8` at `-smp 8`. After 30 s each secondary is in `idle_states::wait` or its IRQ vector, taking its own tick. Before this, each secondary refused at `secondary timer tick`: the PPI of the timer is banked per CPU, its one handler slot was filled by the boot CPU, and registering it again failed as already claimed. A secondary now checks the boot the registration of CPU and enables only its own PPI (`timer::arm_on_secondary`). Nothing yet runs work on the secondaries past the bootloader check, so the scheduler on them has not been booted.
-- **design.** Parking reads Aff0 only (`MPIDR & 0xFF`, `start.S:51-53`), so a core in cluster 1 with Aff0 of 0 would take the boot the path of CPU.
-- **booted (QEMU `virt` `-cpu max`, `trap-sp0` and `trap-kernel-abort`), host-tested (`arch_paging_proofs`, 44 tests); FEAT_TTL silicon not run.** `tlbi vaae1is` got `va >> 12` unmasked (`src/arch/aarch64/mmu/tlb.rs:25-29`, `src/arch/aarch64/abi/tlb.rs:22-31`). For a kernel address, bits [47:44] of the operand become `0xF`. A CPU with FEAT_TTL (Armv8.4 and later) reads those bits as a level hint: 64K granule, level 3. NONOS maps with 4K granules, and the architecture does not require a TLBI with a wrong hint to invalidate anything. Both flush paths now take their operand from `tlbi_operand::vaae1is`, which masks to bits [43:0] and leaves TTL at 0, "no hint" (`src/arch/aarch64/mmu/tlbi_operand.rs`). `arch_paging_proofs` holds that encoding to the layout of the architecture. QEMU TCG would not show the bug, and neither would the Pi 5 Cortex-A76 (Armv8.2, no FEAT_TTL).
+- **booted (CI, QEMU `virt` with GICv3 and `-cpu max`).** `ci-boot-aarch64.yml` boots thirteen cells and holds each serial log to `scripts/check_aarch64_boot.py`. With the NONOS loader under edk2 or U-Boot, the kernel takes the handoff of the loader, admits the loader against a boot-root record and enters userspace; in `esp-capsules` it verifies and spawns ramfs, keyring, entropy, crypto and vfs, and proof_io runs at EL0.
+- **booted.** A boot without the loader, as `-kernel` starts it, reaches `[NONOS] Core ready` and stops at the bootloader check, since it has no loader evidence (`src/kernel_core/init/entry/loader_refusal.rs`).
+- **booted (`-smp` 2, 4 and 8).** Every secondary checks in (`[SMP] online=8 of 8`) and takes its own tick: each enables only its own banked timer PPI (`timer::arm_on_secondary`).
+- **design.** Parking reads Aff0 only (`MPIDR & 0xFF`, `src/arch/aarch64/asm/start.S:52`), so a core in cluster 1 with Aff0 of 0 would take the boot the path of CPU.
+- **host-tested (`arch_paging_proofs`); FEAT_TTL silicon not run.** Both TLB flush paths take their `vaae1is` operand from `tlbi_operand::vaae1is`, which masks the page number to bits [43:0] and leaves the TTL hint at 0 (`src/arch/aarch64/mmu/tlbi_operand.rs`). Unmasked, a kernel address sets bits [47:44], which a FEAT_TTL core reads as a 64K-granule level 3 hint. QEMU TCG and the Pi 5 Cortex-A76 have no FEAT_TTL.
 
-### What exists for real boards
+### Pieces for real boards
 
 | Piece | State |
 |---|---|
-| GICv2 and GICv3, ITS, GICv2m, SGIs for IPIs | design; the GIC init no longer requires v3, so [aarch64](aarch64.md) is stale there |
-| PSCI over HVC or SMC, spin table | design |
-| Per-CPU base in TPIDR_EL1, a single writer enforced by static check | design |
-| Broadcast TLBI (`vmalle1is`, `vaae1is`, `aside1is`) | booted on one CPU; the `vaae1is` operand is host-tested; FEAT_TTL silicon not run |
-| SMMUv3 (stage 1, two-level stream table, abort by default) | host-tested (`smmu_proofs`); no QEMU lane gives `iommu=smmuv3` |
-| SMMUv2 | absent; IORT parses its nodes, but there is no driver |
-| Device tree: memory, GIC, timer, PCIe ECAM, PL011, PL031, SMMU, `iommu-map`, `msi-map`, PSCI, CPUs, reserved memory, TPM | design |
-| ACPI on ARM: MADT GICC, GTDT, SPCR, IORT, PPTT, SRAT, SLIT, HMAT, DBG2 | host-tested parsers; nothing calls them, and an ACPI-only boot is refused (`src/arch/aarch64/boot/dtb_adapter/parse/acpi.rs:30-39`) |
-| UEFI loader for aarch64 | absent; `nonos-bootloader` is x86_64-only in its toolchain file, `arch` module, ELF machine check, page-table builder and jump |
-| Kernel side of the loader handoff in `x1` | host-tested (`src/arch/aarch64/boot/loader/`) |
-| Display | the GOP framebuffer through a handoff (no loader exists to supply one) or the Raspberry Pi mailbox framebuffer; no ramfb, and `simple-framebuffer` is found in the tree but nothing uses it |
-| virtio-gpu capsule for `aarch64-nonos-user` | builds in CI; never booted |
-| Desktop input | `microkernel-desktop-base` lacks `driver-virtio-input`, so the arm GUI target has no keyboard or pointer on `virt` (`Cargo.toml:933-948`) |
-| std-platform capsules | do not build: the std layer issues x86_64 syscalls (`mk/20-build.mk:1158-1170`) |
-| Kernel stack guard pages | absent; `arm_stack_guards` exists only on x86_64 |
-| Power, reboot, sleep | PSCI `SYSTEM_OFF` and `SYSTEM_RESET` only; no ACPI power-button equivalent |
+| GICv2 and GICv3, ITS, GICv2m, SGIs for IPIs | booted (v3 under QEMU); host-tested (`gic_proofs`) |
+| Apple AIC3 | booted as a probe against a rewritten tree (`apple-aic`); driver host-tested (`apple_proofs`) |
+| PSCI over HVC or SMC, spin table | booted (PSCI under QEMU) |
+| Broadcast TLBI (`vmalle1is`, `vaae1is`, `aside1is`) | booted; the `vaae1is` operand host-tested |
+| SMMUv3 (stage 1, two-level stream table, abort by default) | host-tested (`smmu_proofs`); no cell gives `iommu=smmuv3` |
+| SMMUv2 | absent; IORT parses its nodes, and no driver takes them |
+| Device tree: memory, GIC, timer, PCIe ECAM, PL011, PL031, SMMU, `iommu-map`, `msi-map`, PSCI, CPUs, reserved memory, TPM | read from the tree of QEMU at every boot; host-tested (`fdt_proofs`) |
+| ACPI on ARM: MADT GICC, GTDT, SPCR, IORT, PPTT, SRAT, SLIT, HMAT, DBG2 | host-tested parsers; an ACPI-only boot is refused (`src/arch/aarch64/boot/dtb_adapter/parse/acpi.rs`) |
+| UEFI loader for aarch64 | booted (`esp`, `esp-userspace`, `uboot-userspace`, `esp-capsules`) |
+| Kernel stack guards | booted (`trap-stack-overflow`, `trap-thread-stack`) |
+| SME: lazy open, switch, EL0 use | booted (`proof-sme`, `esp-capsules`); SME2 not emulated ([SME](../apple/sme.md)) |
+| Display | the GOP framebuffer through the handoff, or the Raspberry Pi mailbox framebuffer; `simple-framebuffer` is found in the tree and not used |
+| Desktop | not booted; `microkernel-desktop-base` lacks `driver-virtio-input` (`Cargo.toml`) |
+| Power, reboot, sleep | PSCI `SYSTEM_OFF`, `SYSTEM_RESET` and `CPU_SUSPEND` idle states |
 
 ### Dead-code warnings
 
@@ -124,26 +116,15 @@ consumer was x86_64 code were answered without `allow`:
 - `zerostate::terminate_critical` and `CRITICAL_TOTAL_MS`: one `terminate_with(off, critical)`
   (`src/security/zerostate/terminate.rs`), which `terminate` calls with `false`; only the
   The critical watch of ACPI broker passes `true`, as only ACPI reports a critical zone or battery.
-- `device_secret_caller`: its re-export is gone; the x86 seal read imports it from
-  `device_proof::gate`.
-- `dev_unremapped::holds`: gone; the x86 MSI composer (`src/hardware/broker/irq/bind/message.rs`)
-  reads the opt-in itself, as only x86 composes a compatibility format message.
+- `device_secret_caller`: the x86 seal read imports it from `device_proof::gate`.
+- the x86 MSI composer (`src/hardware/broker/irq/bind/message.rs`) reads the remapping
+  opt-in itself, as only x86 composes a compatibility format message.
 
-### What a real board needs
+### Not on aarch64
 
-A desktop on a UEFI Arm board, whether a Raspberry Pi 5 with community EDK2 firmware, an Ampere box or a SystemReady board, needs these pieces, in dependency order:
-
-1. **An aarch64 UEFI loader.** The `nonos-bootloader` build for `aarch64-unknown-uefi` needs:
-   - the x86 port I/O, CPUID, TSC, CR3 and `global_asm!` sites put behind the architecture boundary;
-   - an AArch64 TTBR0 and TTBR1 table builder in place of the PML4 builder;
-   - an `EM_AARCH64` ELF check;
-   - a jump that cleans the handoff to the point of coherency, disables the MMU and enters with `x0` set to the device tree and `x1` set to the handoff.
-
-   It must hand over either the device tree of the firmware (EFI DTB configuration table) with `/reserved-memory` covering the handoff and the modules, or an ACPI RSDP.
-2. **ACPI boot on the kernel side.** SystemReady boards give ACPI, not a device tree. The parsers exist; `dtb_adapter` needs an ACPI twin that fills `BootInfo` from MADT GICC, GTDT, SPCR, IORT and the EFI memory map.
-3. **GOP framebuffer handoff on ARM.** The record is architecture-neutral. Only `tsc_hz` and the SMEP, SMAP and UMIP flag bits mean something only on x86, and an ARM handoff must mark them as not applicable rather than zero.
-4. **SMMU coverage.** SMMUv3 for server-class boards. The Pi 5 has no SMMU in front of PCIe, so the fail-closed broker refuses every DMA device there. That is the correct posture, and the page must say so rather than weaken it.
-5. **Pi 5 specifics.** The RP1 south bridge sits behind PCIe and carries Ethernet, USB and GPIO. Its drivers are absent. Display needs either the firmware GOP or a VC7 KMS capsule, which is absent.
+- An ACPI-only boot: SystemReady and SBSA boards publish ACPI and no tree, and the kernel takes its platform from a tree.
+- A sealed aarch64 image: the Nix image build makes the x86_64 kernel and loader only (`tools/nix/image.nix`).
+- The RP1 drivers of the Pi 5 (Ethernet, USB, GPIO behind PCIe), and an SMMU in front of its PCIe: the broker refuses every DMA device there.
 
 ## GPU
 
