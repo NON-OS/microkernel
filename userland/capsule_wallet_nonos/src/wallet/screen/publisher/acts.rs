@@ -26,6 +26,7 @@ use nonos_toolkit::widgets::Rect;
 use crate::wallet::etna::parts::quiet::quiet_group;
 use crate::wallet::etna::tokens::GAP;
 use crate::wallet::publish::{FOCUS_AGENT, FOCUS_AMOUNT, FOCUS_MACHINE, FOCUS_URI};
+use crate::wallet::publisher::{market_of, Market};
 use crate::wallet::screen::hits::{self, Press};
 use crate::wallet::screen::shield::parts::field;
 use crate::wallet::send::amount_text;
@@ -34,14 +35,19 @@ use crate::wallet::state::State;
 pub fn acts(state: &State, e: &MarketplaceEntry, fb: &mut PaintBuffer, c: Rect, y: u32) -> u32 {
     let p = &state.publisher;
     let amount = amount_text(&p.amount);
-    let fields = [
+    let work = market_of(crate::wallet::chain::current().id) == Market::Work;
+    let listing = [
         (FOCUS_AMOUNT, "BOND AMOUNT (NOX)", amount.as_str(), "0.0"),
         (FOCUS_AGENT, "DELIVERY AGENT", p.agent.as_str(), "0x and 40 hex digits"),
         (FOCUS_URI, "RELEASE URI (https)", p.uri.as_str(), "https://"),
+    ];
+    let staked = [
+        (FOCUS_AMOUNT, "STAKE (NOX)", amount.as_str(), "0.0"),
         (FOCUS_MACHINE, "BONDED MACHINE", p.machine.as_str(), "0x and 64 hex digits"),
     ];
+    let fields: &[_] = if work { &staked } else { &listing };
     let mut h = GAP;
-    for (n, name, text, hint) in fields {
+    for &(n, name, text, hint) in fields {
         let (at, used) = field(fb, c, y + h, name, text, hint, p.focus == n);
         hits::put(Press::Field(n), at);
         h += used + GAP / 2;

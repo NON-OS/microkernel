@@ -18,10 +18,12 @@ mod attest;
 mod attest_press;
 mod attest_review;
 mod binding;
+mod market;
 mod path;
 
 pub use attest::{attest_of, attest_rows};
 pub use attest_press::{attest_act, may_sign, AttestAct};
 pub use attest_review::{attest_review, AttestReview};
 pub use binding::{binding_plan, Refused};
+pub use market::{market_of, Market};
 pub use path::{attest_sig_path, binding_sig_path, doc_path_ok};

@@ -17,7 +17,8 @@
 //! The Bond rows and those of each release, under the attests: each only asks
 //! settle for a quote, and its review signs. Withdraw the bond waits on
 //! bondOf (Q6), the credit on credit (Q7), the bond on MIN_BOND and the
-//! allowance: greyed until each is read, none guessed.
+//! allowance: greyed until each is read, none guessed. Only the acts the
+//! the market serves of the network are drawn (publisher::market_of).
 
 use alloc::format;
 use alloc::string::String;
@@ -27,6 +28,7 @@ use nonos_marketplace_abi::MarketplaceEntry;
 
 use crate::wallet::arm::rows::{ROW_INTENT, ROW_RELEASE};
 use crate::wallet::intent::{credit_of, may_withdraw};
+use crate::wallet::publisher::market_of;
 use crate::wallet::send::amount_text;
 use crate::wallet::state::State;
 
@@ -45,15 +47,18 @@ pub fn rows(state: &State, e: &MarketplaceEntry) -> Vec<(String, bool, u8)> {
         v.bond.as_deref().is_some_and(|b| may_withdraw(b, crate::wallet::clock::now_s()));
     let credit = v.credit.is_some_and(|c| credit_of(me, &c).is_ok());
     let work = !p.amount.is_zero() && v.machine.as_deref().is_some_and(active);
-    let mut out = Vec::from([
+    let market = market_of(crate::wallet::chain::current().id);
+    let acts = [
         (format!("Bond {n} NOX for this publisher key"), bond, ROW_INTENT),
         ("Name the delivery agent".into(), !p.agent.is_empty(), ROW_INTENT + 1),
         ("Start unbonding".into(), true, ROW_INTENT + 2),
         ("Withdraw the bond".into(), unlocked, ROW_INTENT + 3),
         ("Withdraw the Bond's credit".into(), credit, ROW_INTENT + 4),
         (format!("List on the work market, {n} NOX staked"), work, ROW_INTENT + 5),
-    ]);
-    for (i, rel) in (0u8..).zip(e.releases.iter().take(16)) {
+    ];
+    let mut out: Vec<_> = acts.into_iter().filter(|a| market.offers(a.2 - ROW_INTENT)).collect();
+    let releases = e.releases.iter().take(if market.releases() { 16 } else { 0 });
+    for (i, rel) in (0u8..).zip(releases) {
         let (r, id) = (ROW_RELEASE + 3 * i, &rel.release_id);
         let anchors = rel.ext.as_ref().map_or(0, |x| x.proof_anchors.len());
         out.push((format!("Publish {id}"), !p.uri.is_empty(), r));

@@ -26,6 +26,7 @@ mod intents_bond;
 mod intents_refused;
 mod intents_release;
 mod intents_uri;
+mod market;
 mod path;
 mod press;
 mod release;
