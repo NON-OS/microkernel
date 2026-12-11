@@ -67,6 +67,7 @@ pub(super) fn boot(args_at: u64, base: u64) -> Booted {
     // describe.
     let tree = unsafe { phys(args.devtree, args.devtree_size) };
     let Ok(adt) = Adt::new(tree) else { stop(&mut con, Stop::BadAdt) };
+    crate::kernel_tree_wdt::disarm(&adt);
     let Ok(m) = machine::read(&adt) else { stop(&mut con, Stop::BadMachine) };
     status(1);
     if let Some(c) = &mut con {
