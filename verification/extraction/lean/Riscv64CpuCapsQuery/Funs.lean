@@ -45,7 +45,7 @@ def arch.riscv64.cpu.caps.bits.CAP_A : Result Std.U16 := 1#u16 <<< 3#i32
 def arch.riscv64.cpu.caps.bits.CAP_C : Result Std.U16 := 1#u16 <<< 4#i32
 
 /-- [nonos_x_riscv64_cpu_caps_query::arch::riscv64::cpu::caps::bits::CAP_CONFIGURED]
-    Source: 'src/arch/riscv64/cpu/caps/../../../../../../../../../src/arch/riscv64/cpu/caps/bits.rs', lines 22:0-22:47 -/
+    Source: 'src/arch/riscv64/cpu/caps/../../../../../../../../../src/arch/riscv64/cpu/caps/bits.rs', lines 23:0-23:47 -/
 @[global_simps, irreducible]
 def arch.riscv64.cpu.caps.bits.CAP_CONFIGURED : Result Std.U16 :=
   1#u16 <<< 15#i32

@@ -26,7 +26,7 @@ inductive mode.MmuMode where
 | Unknown : mode.MmuMode
 
 /-- [nonos_x_mmu_mode::mode::{nonos_x_mmu_mode::mode::MmuMode}::satp_mode]:
-    Source: 'src/../../../../../src/arch/riscv64/mmu/mode.rs', lines 32:4-40:5
+    Source: 'src/../../../../../src/arch/riscv64/mmu/mode.rs', lines 36:4-44:5
     Visibility: public -/
 def mode.MmuMode.satp_mode
   (self : mode.MmuMode) : Result (Option Std.Usize) := do
@@ -38,7 +38,7 @@ def mode.MmuMode.satp_mode
   | mode.MmuMode.Unknown => ok none
 
 /-- [nonos_x_mmu_mode::mode::{nonos_x_mmu_mode::mode::MmuMode}::va_bits]:
-    Source: 'src/../../../../../src/arch/riscv64/mmu/mode.rs', lines 42:4-50:5
+    Source: 'src/../../../../../src/arch/riscv64/mmu/mode.rs', lines 46:4-54:5
     Visibility: public -/
 def mode.MmuMode.va_bits (self : mode.MmuMode) : Result Std.Usize := do
   match self with
@@ -49,7 +49,7 @@ def mode.MmuMode.va_bits (self : mode.MmuMode) : Result Std.Usize := do
   | mode.MmuMode.Unknown => ok 0#usize
 
 /-- [nonos_x_mmu_mode::mode::{nonos_x_mmu_mode::mode::MmuMode}::levels]:
-    Source: 'src/../../../../../src/arch/riscv64/mmu/mode.rs', lines 52:4-60:5
+    Source: 'src/../../../../../src/arch/riscv64/mmu/mode.rs', lines 56:4-64:5
     Visibility: public -/
 def mode.MmuMode.levels (self : mode.MmuMode) : Result Std.Usize := do
   match self with
