@@ -55,7 +55,7 @@ impl Config {
             models,
             limit,
             testers: true,
-            answer_tokens: [240, 1500, 800, 160],
+            answer_tokens: [240, 1500, 800, 400],
             plans: 3,
             seed: 1,
             pay: Vec::new(),

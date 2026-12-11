@@ -67,3 +67,12 @@ fn with_the_sealed_tests_as_the_only_judge_no_model_reviews() {
         .collect();
     assert_eq!(merged, [2]);
 }
+
+#[test]
+fn a_reviewer_has_room_for_its_reason_and_its_verdict() {
+    // bench8 and bench9: 3 of 13 first reviews at 160 tokens were cut before
+    // their verdict, and the verdict asked for alone then went against the
+    // the reasons of the review (bench9 01-roman-numerals).
+    let cfg = agent_forge::forge::Config::new(["p", "c", "t", "r"].map(String::from));
+    assert!(cfg.answer_tokens[agent_graph::Role::Reviewer as usize] >= 400);
+}
