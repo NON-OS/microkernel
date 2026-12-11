@@ -17,9 +17,10 @@
 //! The arguments of a process are set inside its spawn, before it is queued to
 //! run, never after the spawn returns: set after, they raced its first
 //! instruction, and on KVM an install read none and ran in the heap of a program.
-//! So `set_argv` is called by the admit step of the spawn, a local build install
-//! and the terminal run admission alone, and each comes before the run
-//! queue (a local build: process::local_build::spawn_tests).
+//! So `set_argv` is called by the admit step of the spawn, the install of a local build,
+//! an admitted copy install and the admission of the terminal run alone, and
+//! each comes before the run queue (those of a local build:
+//! process::local_build::spawn_tests).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -28,6 +29,8 @@ const INSTALL: &str =
     include_str!("../../../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs");
 const ADMIT: &str =
     include_str!("../../../src/kernel_core/process_spawn/capsule_spawn/runner/install/admit.rs");
+const COPY: &str =
+    include_str!("../../../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs");
 
 fn sources(dir: &Path, out: &mut Vec<PathBuf>) {
     for e in fs::read_dir(dir).expect("readable source tree") {
@@ -57,8 +60,9 @@ fn only_the_spawn_sets_a_process_arguments() {
         .collect();
     callers.sort();
     let admit = "kernel_core/process_spawn/capsule_spawn/runner/install/admit.rs";
+    let copy = "kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs";
     let local = "kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs";
-    assert_eq!(callers, [admit, local, "userspace/capsule_linux/terminal/admit.rs"]);
+    assert_eq!(callers, [admit, copy, local, "userspace/capsule_linux/terminal/admit.rs"]);
 }
 
 #[test]
@@ -69,3 +73,12 @@ fn the_arguments_are_set_before_the_process_is_queued() {
     assert!(!INSTALL[admit..queued].contains('?'), "a step between them can fail");
     assert!(ADMIT.contains("crate::process::set_argv(pid, argv.clone());"));
 }
+
+#[test]
+fn an_admitted_copy_has_its_arguments_before_it_is_queued() {
+    let argv = COPY.find("crate::process::set_argv(pid, params.argv.clone());").expect("the copy's arguments");
+    let queued = COPY.find("crate::sched::add_to_run_queue(pid);").expect("the copy's run queue");
+    assert!(argv < queued, "the copy is queued before it has its arguments");
+    assert!(!COPY[argv..queued].contains('?'), "a step between them can fail");
+}
+
