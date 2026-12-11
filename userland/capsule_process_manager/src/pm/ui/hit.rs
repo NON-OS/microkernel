@@ -48,9 +48,14 @@ pub fn at(state: &State, w: u32, h: u32, x: i32, y: i32) -> Option<Target> {
     if let Some(screen) = nav_geom::at(w, x, y) {
         return Some(Target::Nav(screen));
     }
-    let (sx, sy, sw, sh) = search::rect(w, state.screen);
-    if x >= sx as i32 && x < (sx + sw) as i32 && y >= sy as i32 && y < (sy + sh) as i32 {
-        return Some(Target::Search);
+    // The band of the field first: its left edge is measured text, which every
+    // point outside the band would otherwise pay for.
+    let (by, bh) = search::band();
+    if y >= by as i32 && y < (by + bh) as i32 {
+        let (sx, _, sw, _) = search::rect(w, state.screen);
+        if x >= sx as i32 && x < (sx + sw) as i32 {
+            return Some(Target::Search);
+        }
     }
     if let Some(filter) = chips::at(w, state.screen, x, y) {
         return Some(Target::Filter(filter));

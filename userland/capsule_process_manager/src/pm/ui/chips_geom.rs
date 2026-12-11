@@ -54,12 +54,15 @@ pub fn top() -> u32 {
     m.pane_pad_top + m.head_h.saturating_sub(m.chip_h) / 2
 }
 
+// The band is asked first: it costs nothing, and the origin measures the
+// the title of the screen, which every point of the window below the head would
+// otherwise pay for.
 pub fn at(fb_w: u32, screen: Screen, x: i32, y: i32) -> Option<Filter> {
-    let mut cx = origin(fb_w, screen)?;
     let (y0, m) = (top(), metrics());
     if y < y0 as i32 || y >= (y0 + m.chip_h) as i32 {
         return None;
     }
+    let mut cx = origin(fb_w, screen)?;
     for &filter in FILTERS.iter() {
         let w = chip_w(filter);
         if x >= cx as i32 && x < (cx + w) as i32 {

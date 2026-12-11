@@ -34,6 +34,7 @@ const PLACEHOLDER: &str = "Filter processes";
 // The chip strip is measured text and cannot shrink, so the field is what gives
 // way when the band is tight, down to SEARCH_MIN_W and no further.
 pub fn rect(fb_w: u32, screen: Screen) -> (u32, u32, u32, u32) {
+    let (y, h) = band();
     let m = metrics();
     let right =
         if super::fit::inspector(screen, fb_w) { fb_w.saturating_sub(m.inspector_w) } else { fb_w };
@@ -41,8 +42,14 @@ pub fn rect(fb_w: u32, screen: Screen) -> (u32, u32, u32, u32) {
     let gap = m.search_meta_gap;
     let chips_end = chips::origin(fb_w, screen).map_or(0, |o| o + chips::width() + gap);
     let w = limit.saturating_sub(chips_end).clamp(m.search_min_w, m.search_w);
-    let y = m.pane_pad_top + m.head_h.saturating_sub(m.search_h) / 2;
-    (limit.saturating_sub(w), y, w, m.search_h)
+    (limit.saturating_sub(w), y, w, h)
+}
+
+/// The field top and height: what `rect` places it at, without measuring
+/// the title and chips its left edge depends on.
+pub fn band() -> (u32, u32) {
+    let m = metrics();
+    (m.pane_pad_top + m.head_h.saturating_sub(m.search_h) / 2, m.search_h)
 }
 
 /// The toolkit field over the whole box `rect` gives the hit test, drawing
