@@ -156,6 +156,7 @@ dependencies = [
  "nonos_policy_client",
  "nonos_policy_proto",
  "nonos_route_choice",
+ "nonos_sent_ledger",
  "nonos_userland_libc",
  "nonos_wifi_client",
  "smoltcp",
@@ -185,6 +186,10 @@ dependencies = [
 [[package]]
 name = "nonos_seal"
 version = "0.3.0"
+
+[[package]]
+name = "nonos_sent_ledger"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_toolkit"

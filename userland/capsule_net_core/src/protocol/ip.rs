@@ -25,6 +25,9 @@ pub const MAGIC_NIP4: u32 = 0x4E49_5034;
 pub const OP_SEND_PACKET: u16 = 4;
 /// Collect one delivered payload for a protocol. Body is the protocol byte.
 pub const OP_POLL_PACKET: u16 = 5;
+/// A page of the destinations frames have left for since boot, for the
+/// Settings app alone. Body is the u32 index the page starts at.
+pub const OP_LIST_SENT: u16 = 6;
 
 pub const PROTO_ICMP: u8 = 1;
 
@@ -43,6 +46,8 @@ pub const E_NOT_DIRECT: u16 = 12;
 pub const E_EMPTY: u16 = 11;
 /// A protocol this service does not carry.
 pub const E_BAD_PROTO: u16 = 13;
+/// The caller may not read what it asked for.
+pub const E_PERM: u16 = 14;
 
 /// Echo requests are small; this bounds what one call can move in either
 /// direction so a caller cannot make the capsule buffer without limit.

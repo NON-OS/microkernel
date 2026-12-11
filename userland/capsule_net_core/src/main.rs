@@ -30,6 +30,7 @@ mod iface;
 mod listeners;
 mod protocol;
 mod register;
+mod sent;
 mod server;
 mod setup;
 mod state;

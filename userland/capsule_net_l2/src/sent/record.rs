@@ -19,8 +19,8 @@
 use nonos_libc::mk_uptime_ms;
 use spin::Mutex;
 
-use super::flow::{read, By};
-use super::ledger::Ledger;
+use nonos_sent_ledger::flow::{read, By};
+use nonos_sent_ledger::ledger::Ledger;
 
 pub static SENT: Mutex<Ledger> = Mutex::new(Ledger::new());
 

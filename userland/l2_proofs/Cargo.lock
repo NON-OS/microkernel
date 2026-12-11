@@ -7,8 +7,13 @@ name = "l2_proofs"
 version = "0.1.0"
 dependencies = [
  "net_proofs_shim",
+ "nonos_sent_ledger",
 ]
 
 [[package]]
 name = "net_proofs_shim"
+version = "0.1.0"
+
+[[package]]
+name = "nonos_sent_ledger"
 version = "0.1.0"

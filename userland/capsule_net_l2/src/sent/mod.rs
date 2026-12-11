@@ -17,9 +17,8 @@
 //! Every destination a frame has left this machine for since boot, held
 //! in memory for the Settings app to show the user.
 
-pub mod flow;
-pub mod ledger;
-pub mod wire;
 mod record;
+
+pub use nonos_sent_ledger::{flow, wire};
 
 pub use record::{note, SENT};

@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::sent::flow::{read, By, Dest, Proto};
-use crate::sent::ledger::{Ledger, CAP};
-use crate::sent::wire::{page, HEAD, PAGE, RECORD};
+use nonos_sent_ledger::flow::{read, By, Dest, Proto};
+use nonos_sent_ledger::ledger::{Ledger, CAP};
+use nonos_sent_ledger::wire::{page, HEAD, PAGE, RECORD};
 
 /// An Ethernet frame carrying IPv4 `proto` to `dst`:`port`, `pad` bytes of
 /// payload after the transport ports.

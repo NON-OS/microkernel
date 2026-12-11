@@ -1,10 +1,11 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 #
-# Host-runnable proofs for the request header decode of the net.l2. Builds for the
-# host so `cargo test` runs the real decode and reply source (included via
-# #[path]) against any bytes a client can send, over the net proofs' stand-in
-# nonos_libc, which keeps each reply.
+# Host-runnable proofs for net.l2 request header decode and the sent
+# ledger. Builds for the host so `cargo test` runs the real decode and reply
+# source (included via #[path]) against any bytes a client can send, over the
+# net proofs' stand-in nonos_libc, which keeps each reply, and the ledger
+# net.l2 and net.core count every frame in.
 [package]
 name = "l2_proofs"
 version = "0.1.0"
@@ -16,3 +17,5 @@ path = "src/lib.rs"
 
 [dependencies]
 nonos_libc = { package = "net_proofs_shim", path = "../net_proofs/shim" }
+# The sent ledger net.l2 and net.core count every frame in.
+nonos_sent_ledger = { path = "../sent_ledger" }

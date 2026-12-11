@@ -17,6 +17,8 @@ path = "src/main.rs"
 dev-mirror = []
 
 [dependencies]
+# The sent ledger every frame handed to the NIC is counted in.
+nonos_sent_ledger = { path = "../sent_ledger" }
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_policy_client = { path = "../policy_client" }
 nonos_policy_proto = { path = "../policy_proto" }

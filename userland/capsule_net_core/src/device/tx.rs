@@ -23,7 +23,10 @@ use crate::device::DEVICE_CALL_MS;
 use crate::protocol::header::{parse_response, write_request};
 use crate::protocol::ops::{HDR_LEN, OP_TX_PACKET};
 
+/// Hands `frame` to the NIC at `port`, counted in the sent ledger first, so
+/// no frame leaves that the ledger does not hold.
 pub fn send_frame(port: u32, frame: &[u8]) -> bool {
+    crate::sent::note(frame);
     let total = HDR_LEN + frame.len();
     let mut req = vec![0u8; total];
     if write_request(&mut req, OP_TX_PACKET, next_rid(), frame.len() as u32).is_none() {

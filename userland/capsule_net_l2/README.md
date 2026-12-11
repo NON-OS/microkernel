@@ -58,7 +58,7 @@ requests carry the 20-byte header shared by the stack capsules, magic
 | `OP_LIST_SENT` | 8 | `app.settings` and its two instance names | a page of the sent ledger |
 
 every frame handed to the NIC is first counted in the sent ledger
-(`src/sent/`): one entry per sender and destination (protocol, IPv4 address,
+(`nonos_sent_ledger`, `src/sent/`): one entry per sender and destination (protocol, IPv4 address,
 port), with when it was first and last sent to since boot, its frames and its
 bytes. it is held in memory only, at most 64 destinations, the one sent to
 longest ago dropped and counted past that. only the Settings app may read it.

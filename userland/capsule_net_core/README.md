@@ -46,12 +46,20 @@ check under any magic.
 | UDP | `0x4E554450` | `OP_BIND` 2, `OP_UNBIND` 3, `OP_SEND` 4, `OP_RECV` 5 |
 | DNS | `0x4E444E53` | `OP_RESOLVE_A` 2 |
 | DHCP | `0x4E444843` | `OP_LEASE_STATUS` 3 |
-| IP | `0x4E495034` | `OP_SEND_PACKET` 4, `OP_POLL_PACKET` 5, ICMP only, sent only on the Direct route (`E_NOT_DIRECT` 12) |
+| IP | `0x4E495034` | `OP_SEND_PACKET` 4, `OP_POLL_PACKET` 5, ICMP only, sent only on the Direct route (`E_NOT_DIRECT` 12); `OP_LIST_SENT` 6, the sent ledger, to the Settings app alone (`E_PERM` 14 to anyone else) |
 
 An unknown magic gets `E_BAD_MAGIC` and an unknown op `E_BAD_OP`. A request that
 fails to parse is answered by `refuse`, which echoes the magic, op and request
 id it could read, or answers under zeros when the frame is too short.
 
+
+Every frame handed to the NIC (`src/device/tx.rs`) is first counted in the
+sent ledger (`nonos_sent_ledger`, `src/sent.rs`): one entry per destination
+(protocol, IPv4 address, port), with when it was first and last sent to since
+boot, its frames and its bytes. It is held in memory only, at most 64
+destinations, the one sent to longest ago dropped and counted past that.
+`OP_LIST_SENT` answers a page of 32 from the index in its body to
+`app.settings` and its two instance names.
 ## Authority
 
 `CAPSULE_REQUIRED_CAPS := 0x0047d`: CoreExec (`0x001`), Network (`0x004`), IPC

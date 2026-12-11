@@ -19,7 +19,7 @@
 //! since boot) and how much went. Held in memory only and never written anywhere: it ends with
 //! the boot.
 
-use super::flow::{By, Dest};
+use crate::flow::{By, Dest};
 
 /// The most destinations held. Past it the one sent to longest ago is
 /// dropped, and `dropped` counts it, so the page says the list is not whole.

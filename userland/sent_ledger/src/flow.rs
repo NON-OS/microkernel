@@ -17,13 +17,15 @@
 //! What one outgoing frame is, read from its bytes alone: the protocol it
 //! carries, where it goes and the port it names there.
 
-/// Who handed the frame to net.l2: net.ip for every routed packet,
-/// net.dhcp.client before an address is held, net.l2 itself for ARP.
+/// Who built the frame. On the split stack: net.ip for every routed
+/// packet, net.dhcp.client before an address is held, net.l2 itself for
+/// ARP. On the desktop, net.core builds every frame it sends.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum By {
     Ip = 0,
     Dhcp = 1,
     L2 = 2,
+    Core = 3,
 }
 
 /// The protocol a frame carries, as far as its headers say.

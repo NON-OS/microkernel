@@ -22,8 +22,8 @@
 //! port u16, 2 bytes zero, first sent ms u64, last sent ms u64, frames u32,
 //! bytes u64.
 
-use super::flow::Proto;
-use super::ledger::{Entry, Ledger};
+use crate::flow::Proto;
+use crate::ledger::{Entry, Ledger};
 
 pub const RECORD: usize = 40;
 /// Records on one page: with the 12 byte head, well inside one reply.

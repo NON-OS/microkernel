@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::{poll, send};
-use crate::protocol::ip::{MAGIC_NIP4, OP_POLL_PACKET, OP_SEND_PACKET};
+use super::{list_sent, poll, send};
+use crate::protocol::ip::{MAGIC_NIP4, OP_LIST_SENT, OP_POLL_PACKET, OP_SEND_PACKET};
 use crate::server::parse_req::Request;
 use crate::server::respond::reply;
 
@@ -25,6 +25,7 @@ pub fn dispatch(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     match req.op {
         OP_SEND_PACKET => send::handle(sender_pid, req, body, tx),
         OP_POLL_PACKET => poll::handle(sender_pid, req, body, tx),
+        OP_LIST_SENT => list_sent::handle(sender_pid, req, body, tx),
         _ => {
             let _ = reply(sender_pid, MAGIC_NIP4, req.op, E_BAD_OP, req.request_id, &[], tx);
         }

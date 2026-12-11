@@ -14,13 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! the sent ledger of net.l2, without the one static the capsule keeps it in:
-//! what a frame is read as, how frames are counted, and the page a reader
-//! is sent.
+//! Every destination frames have left this machine for since boot, held in
+//! memory by the capsule that hands frames to the NIC, for the Settings
+//! app to show the user.
 
-#[path = "../../capsule_net_l2/src/sent/flow.rs"]
+#![no_std]
+
 pub mod flow;
-#[path = "../../capsule_net_l2/src/sent/ledger.rs"]
 pub mod ledger;
-#[path = "../../capsule_net_l2/src/sent/wire.rs"]
 pub mod wire;

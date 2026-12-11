@@ -1,0 +1,15 @@
+# NONOS userland: nonos_sent_ledger
+#
+# Every destination frames have left this machine for since boot: what a
+# frame is read as, the counted entries, and the page the Settings app is
+# sent. Kept by the capsule that hands frames to the NIC (net.core on the
+# desktop, net.l2 on the split stack). no_std, no alloc, no dependencies.
+[package]
+name = "nonos_sent_ledger"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
