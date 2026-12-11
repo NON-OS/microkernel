@@ -72,7 +72,7 @@ against Linux on the same machine.
 |---|---|---|---|
 | O-I1 | install beside Windows and instead of Windows, encrypted, under 10 minutes | platform | open |
 | O-I2 | install beside macOS on the M5 (see M5 rows) | apple | open |
-| O-I3 | a reproducible build: a second machine rebuilds the release image to the same digest | release | open |
+| O-I3 | a reproducible build: a second machine rebuilds the release image to the same digest | release | open: two builds of b83055f45c on one machine, in one worktree and cache, gave different image digests (a2adae17…a3de and 428ee753…57f9); the cause is not yet found, so a second machine is not yet worth trying |
 | O-I4 | self-update fetched over Tor or Nym from any mirror or peer, verified by signature, installed to the spare slot (existing O-UPD) | platform | open |
 | O-I5 | automatic rollback after a failed boot | platform | open |
 | O-I6 | delta updates, verified as the full image digest | platform | open |
