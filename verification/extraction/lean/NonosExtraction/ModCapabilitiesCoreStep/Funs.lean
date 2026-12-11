@@ -945,7 +945,7 @@ def capabilities.core.ipc.types.Ipc.running
   else ok false
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::meet::endpoint]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/meet.rs', lines 26:0-48:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/meet.rs', lines 26:0-54:1 -/
 def capabilities.core.ipc.meet.endpoint
   (tables : Slice capabilities.core.types.Table)
   (ipc : capabilities.core.ipc.types.Ipc) (caller : Std.U32) (h : Std.U32)
@@ -997,7 +997,7 @@ def capabilities.core.ipc.meet.endpoint
     ok (core.result.Result.Err capabilities.core.ipc.types.IpcError.NoCaller)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::meet::peek_receiver]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/meet.rs', lines 52:0-58:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/meet.rs', lines 60:0-66:1 -/
 def capabilities.core.ipc.meet.peek_receiver
   (ipc : capabilities.core.ipc.types.Ipc) (ep : Std.U64) :
   Result (Option (Std.U32 × Std.U32))
@@ -1016,15 +1016,17 @@ def capabilities.core.ipc.meet.peek_receiver
     match t with
     | capabilities.core.ipc.types.TState.Running => ok none
     | capabilities.core.ipc.types.TState.SendBlocked _ _ _ _ _ => ok none
-    | capabilities.core.ipc.types.TState.RecvBlocked _ _ land =>
-      ok (some (val, land))
+    | capabilities.core.ipc.types.TState.RecvBlocked e _ land =>
+      if e = ep
+      then ok (some (val, land))
+      else ok none
     | capabilities.core.ipc.types.TState.ReplyWait _ => ok none
   | core.ops.control_flow.ControlFlow.Break residual =>
     core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
       (Std.U32 × Std.U32) residual
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::meet::pop]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/meet.rs', lines 91:0-101:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/meet.rs', lines 101:0-111:1 -/
 def capabilities.core.ipc.meet.pop
   (ipc : capabilities.core.ipc.types.Ipc) (ep : Std.U64) :
   Result (Std.U32 × capabilities.core.ipc.types.Ipc)
@@ -1061,7 +1063,7 @@ def capabilities.core.ipc.meet.pop
     ok (h, { ipc with next := v, queues := v1 })
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::meet::take_receiver]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/meet.rs', lines 61:0-67:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/meet.rs', lines 69:0-75:1 -/
 def capabilities.core.ipc.meet.take_receiver
   (ipc : capabilities.core.ipc.types.Ipc) (ep : Std.U64) :
   Result ((Option Std.U32) × capabilities.core.ipc.types.Ipc)
@@ -1081,9 +1083,12 @@ def capabilities.core.ipc.meet.take_receiver
     | capabilities.core.ipc.types.TState.Running => ok (none, ipc)
     | capabilities.core.ipc.types.TState.SendBlocked _ _ _ _ _ =>
       ok (none, ipc)
-    | capabilities.core.ipc.types.TState.RecvBlocked _ _ _ =>
-      let (i2, ipc1) ← capabilities.core.ipc.meet.pop ipc ep
-      ok (some i2, ipc1)
+    | capabilities.core.ipc.types.TState.RecvBlocked e _ _ =>
+      if e = ep
+      then
+        let (i2, ipc1) ← capabilities.core.ipc.meet.pop ipc ep
+        ok (some i2, ipc1)
+      else ok (none, ipc)
     | capabilities.core.ipc.types.TState.ReplyWait _ => ok (none, ipc)
   | core.ops.control_flow.ControlFlow.Break residual =>
     let o ←
@@ -1092,7 +1097,7 @@ def capabilities.core.ipc.meet.take_receiver
     ok (o, ipc)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::meet::take_sender]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/meet.rs', lines 71:0-77:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/meet.rs', lines 79:0-87:1 -/
 def capabilities.core.ipc.meet.take_sender
   (ipc : capabilities.core.ipc.types.Ipc) (ep : Std.U64) :
   Result ((Option (Std.U32 × Std.U64 × capabilities.core.ipc.types.Msg ×
@@ -1111,9 +1116,12 @@ def capabilities.core.ipc.meet.take_sender
         capabilities.core.ipc.types.TState) ipc.th i1
     match t with
     | capabilities.core.ipc.types.TState.Running => ok (none, ipc)
-    | capabilities.core.ipc.types.TState.SendBlocked _ _ badge msg call =>
-      let (i2, ipc1) ← capabilities.core.ipc.meet.pop ipc ep
-      ok (some (i2, badge, msg, call), ipc1)
+    | capabilities.core.ipc.types.TState.SendBlocked e _ badge msg call =>
+      if e = ep
+      then
+        let (i2, ipc1) ← capabilities.core.ipc.meet.pop ipc ep
+        ok (some (i2, badge, msg, call), ipc1)
+      else ok (none, ipc)
     | capabilities.core.ipc.types.TState.RecvBlocked _ _ _ => ok (none, ipc)
     | capabilities.core.ipc.types.TState.ReplyWait _ => ok (none, ipc)
   | core.ops.control_flow.ControlFlow.Break residual =>
@@ -1124,7 +1132,7 @@ def capabilities.core.ipc.meet.take_sender
     ok (o, ipc)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::meet::push]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/meet.rs', lines 80:0-88:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/meet.rs', lines 90:0-98:1 -/
 def capabilities.core.ipc.meet.push
   (ipc : capabilities.core.ipc.types.Ipc) (ep : Std.U64) (p : Std.U32) :
   Result capabilities.core.ipc.types.Ipc

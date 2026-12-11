@@ -123,8 +123,11 @@ theorem take_receiver_shape (ipc : Ipc) (o : Std.U64) (S : IpcShape ipc)
     simp only [lift, bind_tc_ok, iu_eq _ _ hr']
     cases ex : ipc.th.val[(UScalar.cast .Usize r).val]'hr' with
     | RecvBlocked e' h' l' =>
-      step with pop_shape ipc o r S hq hh as ⟨x, ipc', hS⟩
-      exact hS
+      simp only
+      split
+      · step with pop_shape ipc o r S hq hh as ⟨x, ipc', hS⟩
+        exact hS
+      · simp [S]
     | _ => simp [S]
 
 theorem take_sender_shape (ipc : Ipc) (o : Std.U64) (S : IpcShape ipc)
@@ -144,8 +147,11 @@ theorem take_sender_shape (ipc : Ipc) (o : Std.U64) (S : IpcShape ipc)
     simp only [lift, bind_tc_ok, iu_eq _ _ hr']
     cases ex : ipc.th.val[(UScalar.cast .Usize r).val]'hr' with
     | SendBlocked e' h' b' m' c' =>
-      step with pop_shape ipc o r S hq hh as ⟨x, ipc', hS⟩
-      exact hS
+      simp only
+      split
+      · step with pop_shape ipc o r S hq hh as ⟨x, ipc', hS⟩
+        exact hS
+      · simp [S]
     | _ => simp [S]
 
 theorem push_shape (ipc : Ipc) (o : Std.U64) (p : Std.U32) (S : IpcShape ipc)

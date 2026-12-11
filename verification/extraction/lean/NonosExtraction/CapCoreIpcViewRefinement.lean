@@ -153,9 +153,12 @@ theorem peek_spec (ipc : Ipc) (o : Std.U64) (hq : (ixV o).val < ipc.queues.lengt
       rw [List.getElem?_eq_getElem hr, hyv]; simp
     cases y with
     | RecvBlocked e' h' l' =>
-      simp only [WP.spec_ok]
-      intro x l h; cases h
-      exact ⟨by rw [hhead, e], e', h', hy⟩
+      simp only
+      split
+      · simp only [WP.spec_ok]
+        intro x l h; cases h
+        exact ⟨by rw [hhead, e], e', h', hy⟩
+      · simp only [WP.spec_ok]; intro x l h; cases h
     | _ => simp only [WP.spec_ok]; intro x l h; cases h
 
 

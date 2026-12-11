@@ -96,10 +96,13 @@ theorem take_receiver_spec (ipc : Ipc) (o : Std.U64) (S : IpcShape ipc)
       rw [List.getElem?_eq_getElem hr]; simp
     cases ex : ipc.th.val[(UScalar.cast .Usize r).val]'hr' with
     | RecvBlocked e' h' l' =>
-      step with pop_spec ipc o r hq hh (by rw [← S.next]; exact hr) as ⟨x, ipc', hx, hQ⟩
-      refine ⟨(fun h => by cases h), fun y hy => ?_⟩
-      cases hy; subst hx
-      exact ⟨hh, ⟨e', h', l', by rw [hth, ex]⟩, hQ⟩
+      simp only
+      split
+      · step with pop_spec ipc o r hq hh (by rw [← S.next]; exact hr) as ⟨x, ipc', hx, hQ⟩
+        refine ⟨(fun h => by cases h), fun y hy => ?_⟩
+        cases hy; subst hx
+        exact ⟨hh, ⟨e', h', l', by rw [hth, ex]⟩, hQ⟩
+      · simp
     | _ => simp
 
 /-- **`take_sender`**: none and nothing changed, or the head of the queue,
@@ -127,10 +130,13 @@ theorem take_sender_spec (ipc : Ipc) (o : Std.U64) (S : IpcShape ipc)
       rw [List.getElem?_eq_getElem hr]; simp
     cases ex : ipc.th.val[(UScalar.cast .Usize r).val]'hr' with
     | SendBlocked e' h' b' m' c' =>
-      step with pop_spec ipc o r hq hh (by rw [← S.next]; exact hr) as ⟨x, ipc', hx, hQ⟩
-      refine ⟨(fun h => by cases h), fun y b m call hy => ?_⟩
-      cases hy; subst hx
-      exact ⟨hh, ⟨e', h', by rw [hth, ex]⟩, hQ⟩
+      simp only
+      split
+      · step with pop_spec ipc o r hq hh (by rw [← S.next]; exact hr) as ⟨x, ipc', hx, hQ⟩
+        refine ⟨(fun h => by cases h), fun y b m call hy => ?_⟩
+        cases hy; subst hx
+        exact ⟨hh, ⟨e', h', by rw [hth, ex]⟩, hQ⟩
+      · simp
     | _ => simp
 
 /-- **`push`** changes only the queue links. -/
