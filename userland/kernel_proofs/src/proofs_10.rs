@@ -80,6 +80,10 @@ mod class_mask_follow_tests;
 #[path = "phys_own_frames_tests.rs"]
 mod phys_own_frames_tests;
 
+/// A result a receive or wait could not write out is kept for the next call.
+#[path = "undelivered/mod.rs"]
+pub mod undelivered;
+
 /// Freeing an address space is an unsafe fn; each caller says why it holds.
 #[path = "cleanup_contract_tests.rs"]
 mod cleanup_contract_tests;

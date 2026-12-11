@@ -24,6 +24,7 @@ mod decide;
 mod endpoint;
 mod grant_rule;
 mod handlers;
+mod kept_out;
 mod message;
 mod objects;
 mod refusal;

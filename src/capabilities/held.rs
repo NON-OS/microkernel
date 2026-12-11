@@ -86,6 +86,7 @@ pub fn leave_process(group: Pid, key: usize, pid: Pid) {
         stir(h)
     });
     wake(woken.unwrap_or_default());
+    super::undelivered::forget(pid);
 }
 
 /// Carry out `call` on `caller` table for the process `key`, through the

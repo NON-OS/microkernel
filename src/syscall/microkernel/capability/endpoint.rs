@@ -23,7 +23,8 @@
 //! none); the kernel writes the badge of the sender at 0 and the slot where a
 //! capability landed at 8 (0 for none).
 
-use super::message::{deadline, give, info_in, info_out, take, who, writable};
+use super::kept_out::{hand_bits, hand_over, received, waited};
+use super::message::{deadline, give, info_in, take, who, writable};
 use super::refusal::{fail, make};
 use crate::capabilities::calls;
 use crate::syscall::microkernel::errnos::ERRNO_INVAL;
@@ -78,9 +79,8 @@ pub fn sys_ep_receive(ep: u64, buf: u64, len: u64, info: u64, timeout_ns: u64) -
         writable(buf, len)?;
         let land = info_in(info)?;
         let (until, polled) = deadline(timeout_ns);
-        let g = calls::receive(c, ep, land, until).map_err(|e| fail(e, polled))?;
-        info_out(info, g.d.badge, g.landed)?;
-        give(&g.d.msg, buf, len)
+        let g = received(c, ep, land, until, polled)?;
+        hand_over(c, ep, g, info, buf, len)
     })())
 }
 
@@ -99,9 +99,8 @@ pub fn sys_ep_reply_receive(ep: u64, msg: u64, len: u64, buf: u64, blen: u64, in
         };
         calls::reply(c, m).map_err(|e| fail(e, false))?;
         let Some(ep) = ep else { return Ok(0) };
-        let g = calls::receive(c, ep, land, None).map_err(|e| fail(e, false))?;
-        info_out(info, g.d.badge, g.landed)?;
-        give(&g.d.msg, buf, blen)
+        let g = received(c, ep, land, None, false)?;
+        hand_over(c, ep, g, info, buf, blen)
     })())
 }
 
@@ -120,7 +119,7 @@ pub fn sys_ntf_wait(n: u64, timeout_ns: u64, out: u64) -> i64 {
         }
         writable(out, 8)?;
         let (until, polled) = deadline(timeout_ns);
-        let bits = calls::wait(c, n, until).map_err(|e| fail(e, polled))?;
-        super::message::word(bits, out).map(|()| 0)
+        let bits = waited(c, n, until, polled)?;
+        hand_bits(c, n, bits, out)
     })())
 }
