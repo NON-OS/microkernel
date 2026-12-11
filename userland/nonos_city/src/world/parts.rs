@@ -50,8 +50,23 @@ pub struct Agent {
     pub role: Role,
     pub task: Option<u32>,
     pub building: Option<usize>,
+    /// Where the agent was before `building`, and when it set off: the
+    /// street view walks it from one to the other.
+    pub from: Option<usize>,
+    pub moved_ms: u64,
     pub seen_ms: u64,
     pub halted: bool,
+}
+
+impl Agent {
+    /// Sends the agent to `to` at `t`, remembering where it set off from.
+    pub fn go(&mut self, to: Option<usize>, t: u64) {
+        if self.building != to {
+            self.from = self.building;
+            self.moved_ms = t;
+            self.building = to;
+        }
+    }
 }
 
 /// A task and the last verdict on it (`task_open`, `task_close`, `test_run`).

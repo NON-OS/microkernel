@@ -39,7 +39,7 @@ impl City {
         let agent = self.agent(e.agent, t);
         if agent.task == Some(e.task) {
             agent.task = None;
-            agent.building = None;
+            agent.go(None, t);
         }
     }
 
@@ -56,7 +56,7 @@ impl City {
         b.task = e.task;
         let agent = self.agent(e.agent, t);
         agent.task = Some(e.task);
-        agent.building = Some(at);
+        agent.go(Some(at), t);
     }
 
     /// A new building for a file never written before, in its district

@@ -30,6 +30,8 @@ impl City {
                     role: nonos_eventlog::Role::Builder,
                     task: None,
                     building: None,
+                    from: None,
+                    moved_ms: t,
                     seen_ms: t,
                     halted: false,
                 });
