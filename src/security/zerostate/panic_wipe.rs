@@ -40,7 +40,7 @@
 use super::panic_plan::{plan, Span, MAX_SPANS};
 use super::panic_stack::stack_keep;
 use crate::memory::layout::KSTACK_SIZE;
-use crate::security::hardening::memory_sanitization::erase::secure_zero;
+use crate::security::hardening::memory_sanitization::zero::secure_zero;
 
 /// Wipe and power off. Called once, from the panic handler, after everything
 /// it prints has been printed and the other CPUs have been stopped
@@ -69,7 +69,7 @@ pub(crate) fn panic_wipe_and_off() -> ! {
                 // allocator mapped read-write for the kernel and set once at
                 // init; the other CPUs were stopped, and no span overlaps the
                 // stack this runs on or the kernel image (`panic_plan`).
-                secure_zero(s.start as *mut u8, (s.end - s.start) as usize);
+                unsafe { secure_zero(s.start as *mut u8, (s.end - s.start) as usize) };
             }
         }
     }

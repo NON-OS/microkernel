@@ -17,43 +17,8 @@
 use super::primitives::{memory_fence, volatile_read_u8, volatile_write_u8};
 use super::state::{BYTES_SANITIZED, SANITIZATION_CALLS, SANITIZATION_LEVEL};
 use super::types::SanitizationLevel;
+use super::zero::secure_zero;
 use core::sync::atomic::Ordering;
-
-// On x86_64 the store loop is the assembly routine in scrub.S, so the wipe
-// never depends on what a compiler decides a volatile loop means: rep stosb
-// writes the range, sfence orders it, and the audit surface is four
-// instructions. Other architectures keep the volatile word walk until they
-// grow their own routine.
-#[inline(never)]
-pub fn secure_zero(ptr: *mut u8, len: usize) {
-    #[cfg(target_arch = "x86_64")]
-    /*
-     * SAFETY: the caller owns len writable bytes at ptr, which is this
-     * the contract of function; the routine writes exactly that range.
-     */
-    unsafe {
-        super::scrub_asm::nonos_scrub_bytes(ptr, len)
-    };
-
-    #[cfg(not(target_arch = "x86_64"))]
-    {
-        /*
-         * A volatile byte at a time. Slower than a word walk, and free of
-         * alignment cases the compiler could argue about; these arches get
-         * their own routine when one is written.
-         */
-        for i in 0..len {
-            // SAFETY: i < len, so ptr.add(i) is within the range the caller
-            // owns (the callers of secure_zero pass a buffer of their own).
-            unsafe { volatile_write_u8(ptr.add(i), 0) };
-        }
-    }
-}
-
-#[inline(always)]
-pub fn secure_zero_slice(slice: &mut [u8]) {
-    secure_zero(slice.as_mut_ptr(), slice.len());
-}
 
 /// # Safety
 /// `[ptr, ptr + len)` is valid for writes and reads, and nothing else uses

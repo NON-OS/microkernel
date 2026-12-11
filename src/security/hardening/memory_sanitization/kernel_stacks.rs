@@ -20,7 +20,7 @@
 //! copied in. The running stack is skipped by address, not pid, since the wipe
 //! runs on whichever stack the caller entered on.
 
-use super::erase::secure_zero;
+use super::zero::secure_zero;
 use crate::memory::addr::VirtAddr;
 use crate::memory::layout;
 use crate::memory::paging::manager;
@@ -63,7 +63,7 @@ pub(super) fn wipe_kernel_stacks() -> usize {
                 // directmap covers physical memory read-write for the kernel.
                 // The stack is not the running one and the other CPUs are
                 // stopped, so nothing is executing on it.
-                secure_zero(direct as *mut u8, page as usize);
+                unsafe { secure_zero(direct as *mut u8, page as usize) };
                 wiped += 1;
             }
             va = match va.checked_add(page) {
