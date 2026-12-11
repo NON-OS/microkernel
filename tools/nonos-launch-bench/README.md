@@ -36,6 +36,15 @@ cargo test --manifest-path tools/nonos-launch-bench/Cargo.toml
 The `tools/nonos-launch-bench` lane builds the host tool and checks that
 missing capsule inputs stop the run before timing begins.
 
+The same build carries one more test, `src/agree` (row F-9): the kernel
+certificate and manifest checks and the offline verifier of
+`nonos-sign/src/verify`, which verify.nonos.software runs, take every vector
+of `nonos-sign/tests/vectors/release-0.9.4.json` back into its chain (the
+trust anchor policy, the certificate, the manifest) and must give one
+verdict each, with and without a clock: accept or refuse, and on refusal
+the same rule. The kernel side takes the payload digest, triple, endpoints
+and grant the manifest declares, so only the signed chain decides.
+
 ## Limits
 
 Host figures only: no trap into the kernel, no guest memory, no other load.

@@ -32,6 +32,8 @@ mod syscall;
 mod time;
 
 mod admission;
+#[cfg(test)]
+mod agree;
 #[cfg(target_arch = "x86_64")]
 mod clock;
 mod gate;
