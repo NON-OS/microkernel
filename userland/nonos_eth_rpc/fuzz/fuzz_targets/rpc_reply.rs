@@ -33,6 +33,9 @@ fuzz_target!(|data: &[u8]| {
     let Some((&pick, resp)) = data.split_first() else { return };
     let _ = http_answer(resp);
     let _ = broadcast_error(resp);
+    if let Some(RpcError::Message(message)) = rpc_error(resp) {
+        assert!(inside(resp, message), "an error message outside the reply");
+    }
     for id in [0u64, 1, 2, u64::from(pick), u64::MAX] {
         if let Some(obj) = object_for_id(resp, id) {
             assert!(inside(resp, obj), "an object outside the reply");

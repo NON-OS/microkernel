@@ -23,10 +23,12 @@
 
 use alloc::vec::Vec;
 
-use nonos_eth_rpc::{object_for_id, parse_u64, request_batch, request_estimate_gas};
+use nonos_eth_rpc::{request_batch, request_estimate_gas};
 use nonos_eth_rpc::{request_fee_history, request_nonce};
 use nonos_nox_config::{address, Contract};
-use nonos_settle_proto::{approve_spender, claim_ok, kind_of, padded, Intent, Quote, EINVAL};
+use nonos_settle_proto::{
+    approve_spender, claim_ok, intent_estimate, kind_of, padded, Intent, Quote, EINVAL,
+};
 
 use super::gas::{fees_in, nonce_in};
 use crate::settle::Settle;
@@ -53,7 +55,7 @@ pub fn intent(s: &mut Settle, body: &[u8]) -> Result<Vec<u8>, i32> {
     let refs: Vec<&[u8]> = parts.iter().map(Vec::as_slice).collect();
     let resp = s.rpc.call(i.chain_id, &request_batch(&refs))?;
     /* An estimate the node refuses is a call that would revert. */
-    let estimate = object_for_id(&resp, 2).and_then(parse_u64).ok_or(EINVAL)?;
+    let estimate = intent_estimate(kind.id, &resp)?;
     let (tip, cap) = fees_in(&resp, 3)?;
     let quote = Quote {
         kind: kind.id,

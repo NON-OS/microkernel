@@ -53,6 +53,7 @@ mod request_logs;
 mod request_nonce;
 mod request_receipt;
 mod request_state;
+mod rpc_error;
 
 pub use append::append_quantity;
 pub use batch_id::object_for_id;
@@ -77,3 +78,5 @@ pub use {parse_fee_history::parse_fee_history, parse_receipt_logs::parse_receipt
 pub use {request_balance::request_balance, request_batch::request_batch};
 pub use {request_broadcast::request_broadcast, request_chain_id::request_chain_id};
 pub use {request_estimate_gas::request_estimate_gas, request_eth_call::request_eth_call};
+
+pub use rpc_error::{rpc_error, RpcError};
