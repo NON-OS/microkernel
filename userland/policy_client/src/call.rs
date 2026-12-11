@@ -16,7 +16,7 @@
 
 //! One request and its reply.
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 use nonos_policy_proto::{Header, E_OK, HDR_LEN, IPC_PAYLOAD_MAX};
 
 const REPLY_TIMEOUT_MS: u64 = 200;
@@ -49,14 +49,7 @@ pub fn call_within<'a>(
 ) -> Option<Reply<'a>> {
     let mut tx = [0u8; HDR_LEN];
     Header { op, field, kind, status: 0, payload_len: 0 }.encode(&mut tx);
-    let n = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        HDR_LEN,
-        rx.as_mut_ptr(),
-        rx.len(),
-        timeout_ms,
-    );
+    let n = ipc_call(port as u64, &tx[..HDR_LEN], &mut rx[..], timeout_ms);
     if n <= 0 || (n as usize) < HDR_LEN {
         return None;
     }
