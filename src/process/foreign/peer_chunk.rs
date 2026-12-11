@@ -39,7 +39,7 @@ pub(super) fn chunk_copy(
 ) -> Result<(), ()> {
     let at = PhysAddr::new(phys.as_u64() + offset);
     let virt = crate::memory::unified::phys_to_virt(at).ok_or(())?;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - `phys` came from the page of the guest
+    // SAFETY: `phys` came from the page of the guest
     // tables and `offset + len` stays inside that one frame, so this slice
     // is a mapped page of the guest and nothing else. The caller buffer
     // is not part of this slice: copy_from_user and copy_to_user check it

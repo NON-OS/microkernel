@@ -60,7 +60,7 @@ fn read(asid: u32, va: u64, len: u64, string: bool) -> Option<Vec<u8>> {
         }
         let phys = translate_in_asid(asid, VirtAddr::new(page))?;
         let virt = crate::memory::unified::phys_to_virt(PhysAddr::new(phys.as_u64() + at - page))?;
-        // SAFETY: eKisNonos <ekisanon@proton.me> - `phys` came from the page of the guest
+        // SAFETY: `phys` came from the page of the guest
         // tables for an address in its own half, and `take` stays inside
         // that one frame, which the held peer lock keeps mapped.
         out.extend_from_slice(unsafe {

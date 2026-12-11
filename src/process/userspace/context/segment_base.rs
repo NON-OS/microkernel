@@ -40,7 +40,7 @@ pub fn write_kernel_gs_base(base: u64) {
 #[inline(always)]
 pub fn read_fs_base() -> u64 {
     let (low, high): (u32, u32);
-    // SAFETY: ek@nonos.systems - FS_BASE is architectural on every x86_64 part
+    // SAFETY: FS_BASE is architectural on every x86_64 part
     // and reading an MSR has no effect on machine state.
     unsafe {
         core::arch::asm!(
@@ -56,7 +56,7 @@ pub fn read_fs_base() -> u64 {
 
 #[inline(always)]
 fn write(msr: u32, base: u64) {
-    // SAFETY: ek@nonos.systems - all three are architectural segment-base MSRs
+    // SAFETY: all three are architectural segment-base MSRs
     // and accept any canonical value; the caller owns which base it is setting.
     unsafe {
         core::arch::asm!(

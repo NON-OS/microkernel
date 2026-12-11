@@ -43,7 +43,7 @@ pub fn fill_guest(caller: u32, pid: u64, guest_addr: u64, bytes: &[u8]) -> Resul
         let virt = crate::memory::unified::phys_to_virt(at).ok_or(ERRNO_FAULT)?;
         let from = &bytes[done as usize..(done + chunk) as usize];
         /*
-         * SAFETY: eKisNonos <ekisanon@proton.me> - `phys` came from the page of the guest
+         * SAFETY: `phys` came from the page of the guest
          * tables under the peer lock, and `offset + chunk` stays inside that
          * one frame, so the destination is a mapped page of the guest and
          * nothing else; `from` is a kernel slice of exactly `chunk` bytes.

@@ -81,7 +81,7 @@ pub struct FpuState {
 
 impl FpuState {
     pub fn new() -> Box<Self> {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - FpuState is plain bytes, so all zeros is a
+        // SAFETY: FpuState is plain bytes, so all zeros is a
         // valid value, and a zeroed area is also a clear XSAVE header.
         unsafe { Box::<Self>::new_zeroed().assume_init() }
     }
@@ -92,7 +92,7 @@ impl FpuState {
         // on, FXSAVE otherwise. The aarch64 register file is saved by
         // `arch::aarch64::fpu`, so this body is x86_64 only.
         #[cfg(target_arch = "x86_64")]
-        // SAFETY: eKisNonos <ekisanon@proton.me> - `data` is AREA bytes, 64-byte aligned by
+        // SAFETY: `data` is AREA bytes, 64-byte aligned by
         // repr(align(64)), and `record_boot` keeps the enabled components within
         // AREA. The area is zeroed when made, so the XSAVE header starts clear.
         unsafe {
@@ -109,7 +109,7 @@ impl FpuState {
     #[inline(always)]
     pub fn restore(&self) {
         #[cfg(target_arch = "x86_64")]
-        // SAFETY: eKisNonos <ekisanon@proton.me> - reads back an area `save` wrote on a CPU
+        // SAFETY: reads back an area `save` wrote on a CPU
         // with the same XCR0, which `mirror_on_ap` guarantees for every CPU.
         unsafe {
             if crate::arch::x86_64::cpu::xstate::uses_xsave() {
