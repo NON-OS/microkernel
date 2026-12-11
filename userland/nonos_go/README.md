@@ -29,6 +29,9 @@ In `patches/`, applied in order to the source of the release tarball:
 | 0008, 0010, 0013, 0014 | nil checks: on closure pointers, and on the pointer of each `sync/atomic` operation, inline and in its assembly body; a nil check `sigpanic` returns to its own frame |
 | 0015, 0016 | `runtime` and `runtime/debug`: `WriteHeapDump` gathers the dump in memory, at most 16 GiB, and writes it to the file after the world restarts; a dump without memory is reported on standard error and not written |
 | 0009, 0011, 0017 | tests: the fault-catching runtime tests and links skipped, which NONOS does not have; the os tests list the package directory, not /etc, and go/types TestGenerate needs the source tree |
+| 0020 | `cmd`: the go tool, compiler, assembler and linker build for nonos; a tool is `<name>.elf`, long arguments go in a response file, telemetry is off |
+| 0021 | `syscall.Flock` over the file service, and `cmd/go` file locks built on it |
+| 0022 | `syscall`: a rename replaces an existing file, `UtimesNano` sets file times and refuses a time the store cannot keep, a stat carries the access time, and `os.Root.Chtimes` makes the same call |
 
 ## Build
 
@@ -66,6 +69,81 @@ proof program, that every entry the list names is in the program, and that
 run, so it is the same check for both machines; the build machine runs no
 arm64 program.
 
+## The Go tools as NONOS programs
+
+```
+userland/nonos_go/build-tools.sh NONOS_GO_OUT [DEST]   # default NONOS_GO_OUT/tools
+```
+
+builds `cmd/go`, `cmd/compile`, `cmd/asm` and `cmd/link` from the patched
+tree, each a static PIE for `nonos/amd64` and for `nonos/arm64`, with
+`-trimpath -ldflags='-s -w'`, and lays out per machine the GOROOT a store
+carries: `bin/go.elf`, `pkg/tool/nonos_ARCH/{compile,asm,link}.elf`, and
+`src`, `pkg/include`, `go.env` and `VERSION`. The script signs nothing: the
+certificate, manifest and attestation trailer a started program has beside
+its image are for a seal to write, and no seal carries the Go tools yet.
+
+Each image is then checked by `tools/nonos_go_probe/check.py`. A Go program
+links no C library: the runtime and `syscall` trap into the kernel
+themselves, by SYSCALL on amd64 and SVC on arm64, in two assembly files per
+machine (`runtime/sys_nonos_ARCH.s`, `syscall/asm_nonos_ARCH.s`). The check
+fails an image that is not a static PIE for its machine, or that holds a
+relocation that is not relative or a relocation table the kernel loader
+does not apply. It reads every assembly file of the build as source and
+fails the build when another file holds a trap, by its name (`SYSCALL`,
+`SYSENTER`, `INT $0x80`, `SVC`) or spelled as `BYTE`, `WORD` or `LONG`
+data in the code; the Go compiler emits none of its own. On arm64, where an
+instruction is one aligned word, it also counts the SVC words of each
+image and fails an image with none or with more than the port wrote. It
+does not read the instructions of an amd64 image.
+
+| Image | nonos/amd64, bytes | nonos/arm64, bytes |
+|---|---|---|
+| `go.elf` | 17 428 772 | 15 991 076 |
+| `compile.elf` | 29 815 076 | 27 984 164 |
+| `asm.elf` | 5 759 268 | 5 570 852 |
+| `link.elf` | 7 549 220 | 7 012 644 |
+
+With the standard library sources the layout is 106 MiB for amd64 and
+102 MiB for arm64. On arm64 each image holds 7 SVC words, the 7 the two
+files of the port hold.
+
+`MkProcSpawn` takes no image over 16 MiB
+([`bounds.rs:27`](../../src/syscall/microkernel/capsule_load/bounds.rs#L27 "ELF_MAX")).
+`compile.elf` is over it on both machines and `go.elf` on amd64, with no
+symbol table and no DWARF left to drop. No kernel at this commit starts the
+Go compiler, so `go build` has not run on a booted NONOS;
+[the proposal](../../docs/proposals/go-build-on-a-booted-image.md) lists
+what a booted run needs.
+
+## What go build asks of the system
+
+Read from the calls the tools made under the probe (see Test) and from the
+code that serves each.
+
+| `go build` needs | What serves it | State |
+|---|---|---|
+| to start `compile`, `asm` and `link` as children | `MkProcSpawn` of a signed program: the image and three signed files in the store (patch 0006) | the tools are found as `<name>.elf` (patch 0020); `compile.elf` is over the spawn bound, and no seal signs the tools |
+| arguments of any length | one start block of 4096 bytes for the working directory, environment and arguments ([`bounds.rs:36`](../../src/syscall/microkernel/capsule_load/bounds.rs#L36 "ARGS_MAX")) | the go tool passes over 1024 bytes of arguments in a response file (patch 0020) |
+| the output of a tool, whole | `MkProcOutput`, drained by a goroutine (patch 0006) | the port starts a child on the default route, where a write to a full inbox is dropped ([`mod.rs:29`](../../src/process/stdio_route/mod.rs#L29 "Own")); a long compiler error can lose lines |
+| to wait for a tool and read its exit code | `MkWait` (patch 0006) | served |
+| up to `-p N` tools at once | 64 live children and 16 generations ([`child_bounds.rs:24`](../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L24 "MAX_LIVE_CHILDREN")); the spawns in flight together hold at most two calls at their bound, and one past that is refused ENOMEM ([`hold.rs:36`](../../src/syscall/microkernel/capsule_load/hold.rs#L36 "hold")) | two spawns at their bound are admitted together ([`bounds.rs:78`](../../src/syscall/microkernel/capsule_load/bounds.rs#L78 "IN_FLIGHT_MAX")), so `-p 2` is refused only when a spawn of another capsule is in flight in the same moment or the kernel heap is at its floor, and `-p 3` or more by the build itself; the port does not start a tool again after ENOMEM. Read from the code, not seen in a run, since the probe starts a child in one step |
+| GOROOT, GOCACHE and GOTMPDIR as files | the file service, `vfs_pool` | served; a path is at most the 255 bytes its length byte says, under the bound of the service ([`types.rs:87`](../capsule_vfs/src/protocol/types.rs#L87 "MAX_PATH_BYTES")), and a listing over 64 KiB leaves names out ([`types.rs:94`](../capsule_vfs/src/protocol/types.rs#L94 "MAX_LIST_BYTES")) |
+| room in the store for the cache and the work files | 8192 names in all and 2048 made by one process, 1024 open handles and 512 of one process ([`types.rs:20`](../capsule_vfs/src/store/fdtable/types.rs#L20 "MAX_FILES")), 160 MiB in the files clients made, or a quarter of the memory of the machine where that is more ([`budget.rs:38`](../capsule_vfs/src/store/fdtable/budget.rs#L38 "DATA_BYTES_MAX")); past one the service answers ENOSPC | the probe keeps these counts and refuses the same way; what the test build reached is under Figures. The go tool makes every cache entry itself, so its names count against one process |
+| file locks between go processes | whole-file locks of the file service ([`lock.rs:25`](../capsule_vfs/src/server/handlers/lock.rs#L25 "lock")) | `syscall.Flock` (patch 0021) |
+| to rename a file onto an existing one | the replace byte of a rename ([`rename.rs:66`](../capsule_vfs/src/server/handlers/rename.rs#L66 "replace")) | sent (patch 0022) |
+| file times, to mark a cache entry used | set-times of the file service, in milliseconds ([`settimes.rs:30`](../capsule_vfs/src/server/handlers/settimes.rs#L30 "settimes")) | `syscall.UtimesNano` (patch 0022) |
+| cache files mapped into memory | no file mapping on NONOS | the go tool reads the file (patch 0020) |
+| signals, to clean up on an interrupt | none delivered | the go tool names no signal (patch 0020) |
+| its environment | the `env=` entries of the start block (patch 0006) | served; GOROOT must be set, since a `-trimpath` image names no tree, and GOCACHE or HOME, since nothing else names a cache directory |
+| another toolchain, by exec | no exec on NONOS | refused as on js and wasip1 (patch 0020); run with `GOTOOLCHAIN=local` |
+| telemetry counters and their uploader | mapped files and a child at every run | off on nonos (patch 0020) |
+| modules from a network | `net.sockets` and `net.dns` | not run: the check builds with `GOPROXY=off` |
+| to run what it built (`go run`, `go test`) | `MkProcSpawn` in its local form, as the Terminal starts a local build ([`start.rs:59`](../capsule_terminal/src/command/builtin/dev/start.rs#L59 "proc_spawn")) | not in the port: `StartProcess` starts signed programs alone, and a program `go build` wrote has no signature |
+
+The tools call no function of the NONOS C library, so none is missing for
+them and `userland/nonos_musl` is not changed.
+
 ## Test
 
 `userland/nonos_go/test-std.sh [K...]` runs the tests of the standard library on
@@ -76,6 +154,28 @@ NONOS: per batch, a development image whose `go_tests` capsule
 native Go program that prints a `GO-PROOF PASS` or `GO-PROOF FAIL` line per
 check.
 
+`userland/nonos_go/test/probe.sh NONOS_GO_OUT TOOLS WORK` runs the tools of
+`build-tools.sh` for `nonos/amd64` on an x86_64 Linux host, under
+`tools/nonos_go_probe`: every SYSCALL instruction of every thread stops
+under ptrace and is answered from `abi/syscalls.toml`, by the host for
+memory, futexes and threads and by the probe for the clocks, the arguments,
+child processes and the file service, over a directory that stands for the
+store. It runs `go version`, then `go build` of `test/hello` (a module of
+two packages, `GOFLAGS=-mod=mod`, `GOPROXY=off`) once under the kernel
+spawn bound and once with it lifted, then the program that build wrote. The
+standard library comes from a cache the build machine fills first. The
+script fails when the output is not `test/go-build.expected`, when a
+call, a file operation or a service the probe has no answer for was asked
+for, or when the bounded build does not end by itself at the spawn of
+`compile.elf`, refused EINVAL.
+
+The probe is not the kernel, and a run predicts a booted run and is not
+one. It checks no signature and reads no manifest. It starts its first
+program whatever its size, so `go version` runs here from a `go.elf` no
+kernel starts on amd64; the report notes it. It starts a child in one
+step, so it never refuses a spawn for the bytes in flight. Its store
+counts a file by its length where the service counts what it allocated.
+
 ## Known gaps
 
 - Signals: NONOS delivers no signal to a native program, so the runtime
@@ -83,6 +183,19 @@ check.
   profile holds no samples, and `os/signal` delivers nothing; its tests are
   built for `unix` alone, and none run on nonos. Both need signal delivery
   in the kernel.
+- `go build` on a booted NONOS: `compile.elf` (and `go.elf` on amd64) is
+  over the 16 MiB an image may be to be started, and no seal puts the tools
+  in a store with the three signed files each needs. No development image
+  carries them, so there is no booted run and no steps file for one.
+- A program `go build` wrote cannot be started from Go: the port has no
+  local form of `MkProcSpawn`, so `go run` and `go test` build and then
+  fail to start.
+- A child is started on the default output route, which drops a write to a
+  full inbox; the port does not ask for the route that makes the writer
+  wait.
+- A spawn refused ENOMEM is not tried again. The kernel refuses one when
+  the spawns in flight would hold more than two calls at their bound, or
+  when its heap is at the floor.
 
 ## Figures
 
@@ -97,6 +210,16 @@ On a 4-core cloud container, host Go 1.24.7, at b46ed37e2b:
 
 The standard library test totals come from `test-std.sh`, which boots one
 image per batch, and are not taken on that container.
+
+On a container of the same class, host Go 1.24.7, with patches 0001 to
+0022, under the probe and on no booted kernel:
+
+| What | Command | Result |
+|---|---|---|
+| the Go tools | `userland/nonos_go/build-tools.sh $OUT` | eight images, each passes the check; sizes in the table above |
+| `go version`, `go build`, the program | `userland/nonos_go/test/probe.sh $OUT $OUT/tools $WORK` | the seven expected lines, nothing unanswered; under the spawn bound the build ends at `compile.elf` with EINVAL; with the bound lifted it starts 6 tools, takes 4 file locks and writes a `hello.elf` of 2 515 367 bytes. The store reached 4654 names of 8192, 19 of them made by one process in this build, and 2.6 MB in client files |
+| the same build with an empty cache | `PROBE_COLD=1 userland/nonos_go/test/probe.sh $OUT $OUT/tools $WORK` | the probed tools build the 59 standard library packages too: 115 tools started, nothing unanswered, and a `hello.elf` equal byte for byte to the one above. The go tool made 452 names of the 2048 one process may, the store reached 4677 names of 8192, 63.5 MB of the 160 MiB in client files, and 15 open handles |
+| `syscall` Flock and UtimesNano tests, `os` rename and file time tests with TestRootChtimes | each test binary under `tools/nonos_go_probe` | 6 of 6 and 11 of 11 pass |
 
 ## License
 

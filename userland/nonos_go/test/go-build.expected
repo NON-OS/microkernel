@@ -1,0 +1,7 @@
+go version go1.27.4 nonos/amd64
+hello: go1.27.4 on nonos
+hello: 22 words, 11 distinct
+hello: 7 the
+hello: 3 kernel
+hello: 2 and
+hello: ok

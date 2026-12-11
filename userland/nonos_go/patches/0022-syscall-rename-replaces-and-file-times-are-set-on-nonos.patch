@@ -1,0 +1,197 @@
+Subject: [PATCH] syscall: rename replaces a file and file times are set on
+ nonos
+
+Rename sent vfs_pool the two names alone, and the service then refuses a
+destination that exists. It now sends the byte that asks for the rename
+POSIX describes: a file moved onto an existing file takes its place in
+one step. A directory on either side of an existing destination is
+still refused. The go tool moves what it built onto the old output this
+way, and os.TestRenameOverwriteDest expects it.
+
+UtimesNano answered ENOSYS. It now sets the access and modification
+times through the service (OP_SETTIMES, 27), which keeps milliseconds
+since the Unix epoch; a time whose Nsec is UTIME_OMIT is left as it is.
+A time the store cannot keep, one before the epoch or one whose
+milliseconds an int64 does not hold, is refused with EINVAL and nothing
+is set. internal/syscall/unix.Utimensat answered ENOSYS too, so
+os.Root.Chtimes failed where os.Chtimes worked; it now resolves its
+directory and makes the same call. The go tool marks a cache entry used
+by its file time, and trims the entries not used for days.
+
+A stat reply carries the access time after the modification time. Stat
+read the modification time for both; it now reads each, and falls back
+to the modification time for a reply too short to hold the other.
+
+diff --git a/src/internal/syscall/unix/utimes_nonos.go b/src/internal/syscall/unix/utimes_nonos.go
+--- a/src/internal/syscall/unix/utimes_nonos.go
++++ b/src/internal/syscall/unix/utimes_nonos.go
+@@ -11,2 +11,4 @@ import "syscall"
+-// Utimensat: the NONOS store keeps a modification stamp of its own and
+-// takes no times from a caller.
++// Utimensat sets the access and modification times of the file that path
++// names under dirfd, as syscall.UtimesNano sets them; with no times, both
++// are set to now. The store has no symbolic links, so AT_SYMLINK_NOFOLLOW
++// changes nothing.
+@@ -14 +16,13 @@ func Utimensat(dirfd int, path string, times *[2]syscall.Timespec, flag int) err
+-	return syscall.ENOSYS
++	p, err := at(dirfd, path)
++	if err != nil {
++		return err
++	}
++	if times == nil {
++		var tv syscall.Timeval
++		if err := syscall.Gettimeofday(&tv); err != nil {
++			return err
++		}
++		now := syscall.Timespec{Sec: tv.Sec, Nsec: tv.Usec * 1e3}
++		times = &[2]syscall.Timespec{now, now}
++	}
++	return syscall.UtimesNano(p, times[:])
+diff --git a/src/syscall/fs_nonos.go b/src/syscall/fs_nonos.go
+--- a/src/syscall/fs_nonos.go
++++ b/src/syscall/fs_nonos.go
+@@ -468,0 +469 @@ type vfsStat struct {
++	atimeMs  uint64
+@@ -489,0 +491,4 @@ func statAll(abs string) (vfsStat, error) {
++		st.atimeMs = st.mtimeMs
++	}
++	if len(rx) >= 28 {
++		st.atimeMs = byteorder.LEUint64(rx[20:])
+@@ -508 +513 @@ func fillStat(st *Stat_t, s vfsStat) {
+-	st.Mtime, st.Atime, st.Ctime = ns, ns, ns
++	st.Mtime, st.Atime, st.Ctime = ns, s.atimeMs*1e6, ns
+@@ -963 +968 @@ func Rename(from, to string) error {
+-	body := pathBody(a, 1+len(b))
++	body := pathBody(a, 2+len(b))
+@@ -965,0 +971,4 @@ func Rename(from, to string) error {
++	// The byte after the new name asks for the rename POSIX describes: a
++	// file moved onto an existing file takes its place in one step.
++	// Without it the service refuses an existing destination.
++	body = append(body, 1)
+@@ -1219 +1227,0 @@ func Lchown(path string, uid, gid int) error              { return ENOSYS }
+-func UtimesNano(path string, ts []Timespec) error         { return ENOSYS }
+diff --git a/src/syscall/times_nonos.go b/src/syscall/times_nonos.go
+new file mode 100644
+--- /dev/null
++++ b/src/syscall/times_nonos.go
+@@ -0,0 +1,49 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package syscall
++
++import "internal/byteorder"
++
++const (
++	vfsOpSettimes = 27
++
++	// In a set-times request: leave this time as it is.
++	vfsTimeOmit = ^uint64(0)
++
++	// internal/syscall/unix.UTIME_OMIT, which package os passes for a
++	// time it was given as zero.
++	utimeOmit = -2
++
++	// The last second whose milliseconds an int64 holds.
++	vfsTimeMaxSec = (1<<63 - 1) / 1000
++)
++
++// UtimesNano sets the access and modification times of the file at path.
++// vfs_pool keeps a time in milliseconds since the Unix epoch, so what is
++// under a millisecond is dropped. A time whose Nsec is UTIME_OMIT is left
++// as it is. A time the store cannot keep is refused with EINVAL and
++// nothing is set: one before the epoch, or one past vfsTimeMaxSec.
++func UtimesNano(path string, ts []Timespec) error {
++	if len(ts) != 2 {
++		return EINVAL
++	}
++	abs, err := absPath(path)
++	if err != nil {
++		return err
++	}
++	body := pathBody(abs, 16)
++	for _, t := range ts {
++		ms := vfsTimeOmit
++		if t.Nsec != utimeOmit {
++			if t.Sec < 0 || t.Sec > vfsTimeMaxSec || t.Nsec < 0 || t.Nsec >= 1e9 {
++				return EINVAL
++			}
++			ms = uint64(t.Sec)*1000 + uint64(t.Nsec)/1e6
++		}
++		body = byteorder.LEAppendUint64(body, ms)
++	}
++	_, err = vfsCall(vfsOpSettimes, body, 0)
++	return err
++}
+diff --git a/src/syscall/times_nonos_test.go b/src/syscall/times_nonos_test.go
+new file mode 100644
+--- /dev/null
++++ b/src/syscall/times_nonos_test.go
+@@ -0,0 +1,66 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package syscall_test
++
++import (
++	"os"
++	"path/filepath"
++	"syscall"
++	"testing"
++	"time"
++)
++
++func TestUtimesNanoRefusesWhatTheStoreCannotKeep(t *testing.T) {
++	name := filepath.Join(t.TempDir(), "f")
++	if err := os.WriteFile(name, nil, 0o666); err != nil {
++		t.Fatal(err)
++	}
++	then := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
++	if err := os.Chtimes(name, then, then); err != nil {
++		t.Fatal(err)
++	}
++	ok := syscall.Timespec{Sec: 1, Nsec: 0}
++	for _, ts := range [][]syscall.Timespec{
++		nil,
++		{ok},
++		{ok, ok, ok},
++		{ok, {Sec: 1, Nsec: 1e9}},
++		{ok, {Sec: 1, Nsec: -1}},
++		{{Sec: -1, Nsec: 0}, ok},
++		{ok, {Sec: (1<<63-1)/1000 + 1, Nsec: 0}},
++		// The second whose milliseconds, wrapped, are the word that
++		// leaves a time as it is.
++		{ok, {Sec: 18446744073709551, Nsec: 615e6}},
++	} {
++		if err := syscall.UtimesNano(name, ts); err != syscall.EINVAL {
++			t.Errorf("UtimesNano(%v) = %v, want EINVAL", ts, err)
++		}
++	}
++	fi, err := os.Stat(name)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !fi.ModTime().Equal(then) {
++		t.Errorf("a refused call moved the modification time to %v", fi.ModTime())
++	}
++}
++
++func TestUtimesNanoKeepsTheLastSecond(t *testing.T) {
++	name := filepath.Join(t.TempDir(), "f")
++	if err := os.WriteFile(name, nil, 0o666); err != nil {
++		t.Fatal(err)
++	}
++	omit := syscall.Timespec{Sec: -2, Nsec: -2}
++	if err := syscall.UtimesNano(name, []syscall.Timespec{omit, {Sec: 4102444800, Nsec: 999999999}}); err != nil {
++		t.Fatal(err)
++	}
++	var st syscall.Stat_t
++	if err := syscall.Stat(name, &st); err != nil {
++		t.Fatal(err)
++	}
++	if want := uint64(4102444800999) * 1e6; st.Mtime != want {
++		t.Errorf("modification time reads %d, want %d", st.Mtime, want)
++	}
++}

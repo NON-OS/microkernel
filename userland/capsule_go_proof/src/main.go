@@ -24,15 +24,9 @@
 package main
 
 import (
-	"bytes"
-	"errors"
 	"fmt"
-	"io"
-	"io/fs"
 	"os"
-	"path/filepath"
 	"runtime"
-	"slices"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -174,6 +168,12 @@ func main() {
 
 	ok, detail = dirs()
 	report("dirs", ok, detail)
+	ok, detail = locks()
+	report("file-locks", ok, detail)
+	ok, detail = replaces()
+	report("rename-replaces", ok, detail)
+	ok, detail = fileTimes()
+	report("file-times", ok, detail)
 
 	ok, detail = netNames()
 	report("net-names", ok, detail)
@@ -224,110 +224,4 @@ func clocks() (bool, string) {
 	year := t0.Year()
 	ok := slept >= 50*time.Millisecond && slept < 2*time.Second && year >= 2025
 	return ok, fmt.Sprintf("sleep 50ms took %v, wall %s", slept.Round(time.Millisecond), t0.UTC().Format(time.RFC3339))
-}
-
-func files() (bool, string) {
-	dir := filepath.Join(os.TempDir(), fmt.Sprintf("go-proof-%d", os.Getpid()))
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return false, "mkdir: " + err.Error()
-	}
-	defer os.RemoveAll(dir)
-	name := filepath.Join(dir, "data.bin")
-	want := bytes.Repeat([]byte("NONOS-go "), 20000) // 180000 bytes: several reads and writes
-	if err := os.WriteFile(name, want, 0o644); err != nil {
-		return false, "write: " + err.Error()
-	}
-	got, err := os.ReadFile(name)
-	if err != nil {
-		return false, "read: " + err.Error()
-	}
-	if !bytes.Equal(got, want) {
-		return false, fmt.Sprintf("read back %d bytes, wrote %d", len(got), len(want))
-	}
-	fi, err := os.Stat(name)
-	if err != nil || fi.Size() != int64(len(want)) || fi.IsDir() {
-		return false, fmt.Sprintf("stat: %v %v", fi, err)
-	}
-	f, err := os.OpenFile(name, os.O_RDWR, 0)
-	if err != nil {
-		return false, "open: " + err.Error()
-	}
-	if _, err := f.Seek(9, io.SeekStart); err != nil {
-		return false, "seek: " + err.Error()
-	}
-	buf := make([]byte, 5)
-	if _, err := io.ReadFull(f, buf); err != nil || string(buf) != "NONOS" {
-		return false, fmt.Sprintf("read at 9: %q %v", buf, err)
-	}
-	f.Close()
-	if _, err := os.OpenFile(name, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644); !errors.Is(err, fs.ErrExist) {
-		return false, fmt.Sprintf("O_EXCL on an existing file: %v", err)
-	}
-	moved := filepath.Join(dir, "moved.bin")
-	if err := os.Rename(name, moved); err != nil {
-		return false, "rename: " + err.Error()
-	}
-	if _, err := os.Stat(name); !errors.Is(err, fs.ErrNotExist) {
-		return false, fmt.Sprintf("old name after rename: %v", err)
-	}
-	if err := os.Truncate(moved, 100); err != nil {
-		return false, "truncate: " + err.Error()
-	}
-	if fi, err := os.Stat(moved); err != nil || fi.Size() != 100 {
-		return false, fmt.Sprintf("size after truncate: %v %v", fi, err)
-	}
-	return true, fmt.Sprintf("%d bytes round-tripped through vfs_pool", len(want))
-}
-
-func dirs() (bool, string) {
-	dir := filepath.Join(os.TempDir(), fmt.Sprintf("go-proof-dir-%d", os.Getpid()))
-	if err := os.MkdirAll(filepath.Join(dir, "sub"), 0o755); err != nil {
-		return false, "mkdir: " + err.Error()
-	}
-	defer os.RemoveAll(dir)
-	for _, n := range []string{"a.txt", "b.txt"} {
-		if err := os.WriteFile(filepath.Join(dir, n), []byte(n), 0o644); err != nil {
-			return false, "write: " + err.Error()
-		}
-	}
-	ents, err := os.ReadDir(dir)
-	if err != nil {
-		return false, "readdir: " + err.Error()
-	}
-	var names []string
-	for _, e := range ents {
-		n := e.Name()
-		if e.IsDir() {
-			n += "/"
-		}
-		names = append(names, n)
-	}
-	slices.Sort(names)
-	if !slices.Equal(names, []string{"a.txt", "b.txt", "sub/"}) {
-		return false, fmt.Sprintf("entries %q", names)
-	}
-	if err := os.Chdir(dir); err != nil {
-		return false, "chdir: " + err.Error()
-	}
-	b, err := os.ReadFile("a.txt")
-	os.Chdir("/")
-	if err != nil || string(b) != "a.txt" {
-		return false, fmt.Sprintf("relative read after chdir: %q %v", b, err)
-	}
-	if err := os.RemoveAll(dir); err != nil {
-		var left []string
-		filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
-			if err != nil {
-				left = append(left, p+" ("+err.Error()+")")
-				return nil
-			}
-			left = append(left, p)
-			return nil
-		})
-		return false, fmt.Sprintf("removeall: %v; left %q", err, left)
-	}
-	if _, err := os.Stat(dir); !errors.Is(err, fs.ErrNotExist) {
-		return false, fmt.Sprintf("after removeall: %v", err)
-	}
-	return true, fmt.Sprintf("entries %q, chdir and RemoveAll", names)
 }

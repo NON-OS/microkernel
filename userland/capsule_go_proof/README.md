@@ -5,7 +5,8 @@ the toolchain of the port (`userland/nonos_go`, the go1.27.4 patch series) from
 `src/`. It prints one `GO-PROOF PASS` or `GO-PROOF FAIL` line per check on
 its standard output: the layer of the runtime (threads, futexes, memory,
 clocks, nil checks) and the syscall layer over NONOS services: standard
-output, arguments, the environment, time, files on vfs, sockets and names on
+output, arguments, the environment, time, files on vfs with their locks,
+times and a rename onto a file that exists, sockets and names on
 net.sockets and net.dns, and a child process started with `os/exec`.
 
 - `CAPSULE_REQUIRED_CAPS = 0x10000000005D`: CoreExec, Network, IPC, Memory
