@@ -2,7 +2,8 @@
  ".": {
   "exclude": [
    "nonos-attest-path/fuzz",
-   "nonos-boot-measure/fuzz"
+   "nonos-boot-measure/fuzz",
+   "userland/nonos_pkg_drive/fuzz"
   ],
   "include": [
    ".cargo",
@@ -31,8 +32,12 @@
    "nonos-data/trust/capsules",
    "nonos-data/trust/keys",
    "nonos-data/trust/policy",
+   "nonos-mldsa65",
    "src",
-   "third_party/pqclean"
+   "third_party/pqclean",
+   "userland/nonos_ed25519",
+   "userland/nonos_hash",
+   "userland/nonos_pkg_drive"
   ],
   "md": [],
   "signed": [
@@ -8440,7 +8445,11 @@
    "userland/capsule_lab_probe/Capsule.mk",
    "userland/capsule_libc_test/Capsule.mk",
    "userland/capsule_linux/Capsule.mk",
+   "userland/capsule_linux/src/linux/attest.rs",
+   "userland/capsule_linux/src/linux/attest_drive.rs",
+   "userland/capsule_linux/src/linux/call/spawn/exec_resolve.rs",
    "userland/capsule_linux/src/linux/guest/mem_rows.rs",
+   "userland/capsule_linux/src/linux/image",
    "userland/capsule_linux/src/linux/install/tcg.rs",
    "userland/capsule_login/Capsule.mk",
    "userland/capsule_market/Capsule.mk",
