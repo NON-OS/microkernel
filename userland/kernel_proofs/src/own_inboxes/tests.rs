@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The names apart, and every writer, reader, spawn and teardown on them.
 
-use super::own_names::{requests, stdin, stdout};
+use super::own_names::{requests, stderr, stdin, stdout};
 use super::sender_pid::from_envelope;
 
 macro_rules! kernel {
@@ -40,6 +40,16 @@ fn the_three_inboxes_of_a_pid_are_three_and_no_other_pids() {
         assert_ne!(o, requests(pid.wrapping_add(1)));
         // A line, were it ever routed, would claim no capsule as its sender.
         assert_eq!(from_envelope(&o), 0);
+    }
+}
+
+#[test]
+fn a_piped_stderr_is_a_fourth_inbox_of_its_own() {
+    for pid in (0..2_000u32).chain([u32::MAX - 1, u32::MAX]) {
+        let e = stderr(pid);
+        assert!([requests(pid), stdin(pid), stdout(pid)].iter().all(|n| *n != e), "pid {pid}");
+        assert_ne!(e, stderr(pid.wrapping_add(1)));
+        assert_eq!(from_envelope(&e), 0, "a line on it claims no sender");
     }
 }
 
