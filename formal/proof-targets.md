@@ -36,7 +36,7 @@ shared definition. Axioms: propext, Classical.choice, Quot.sound.
 `covers_is_containment`, for a table of at most 128 runs. Axioms: propext,
 Classical.choice, Quot.sound. Open: that `add` keeps the length within 128.
 
-### E4. Revoke refines the specification: open in `run_refines`
+### E4. Revoke refines the specification: proved
 
 - Module: `NonosExtraction/CapCoreRevokeRefinement.lean` over
   `ModCapabilitiesCoreStep`, read through the cell and index views of
@@ -51,7 +51,13 @@ Classical.choice, Quot.sound. Open: that `add` keeps the length within 128.
   that the kernel `cancel_gone`, which `life::run` runs after Delete, Move
   and Revoke, performs `Formal.Cap.cancelled`, for an IPC state whose
   blocked threads act on a table index.
-- Open: `run_refines`, the composition of the two through `life::run`.
+- `run_refines` (`CapCoreLifeRunRefinement.lean`) composes the two through
+  `life::run`: from a `Good` state, under the IPC premises of
+  `cancel_gone_abs` over the state before the call, a call that returns `Ok`
+  is one `Formal.Cap.Step` of `absI`, the IPC state included, and a refused
+  call leaves `Held` as it was. Axioms: propext, Classical.choice,
+  Quot.sound, and the opaque type `BTreeMap` of `Held` object table, as
+  for every theorem over `Held`.
 - Caller: none in the image. The capability core is the target object
   model; the running `sys_cap_revoke` clears a mask of capability bits, and
   its rule is proved in `formal/Formal/Proofs/Revoke.lean`.
