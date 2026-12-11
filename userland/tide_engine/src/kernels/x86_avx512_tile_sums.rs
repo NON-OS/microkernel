@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The AVX-512BW tile pass blocks and integer sums: sixteen Q4_K rows a
-//! 512-bit register, made of two of AVX2 eight-row blocks side by side
-//! (rows 0..8 in the low half, 8..16 in the high), so each sum is
-//! those of `x86_avx2_tile_sums`, exact in i32, sixteen lanes at once.
+//! 512-bit register, row r four values of a step in 32-bit lane r, so
+//! each sum is `x86_avx2_tile_sums`, exact in i32, sixteen lanes at once.
 
 use super::batch::ActRow;
 use super::tiles::TILE_ROWS as T;
-use super::x86_avx2_tile_pack::Block;
+use crate::quant::q4_k;
+use alloc::vec::Vec;
 use core::arch::x86_64::*;
 
 /// One block of sixteen rows: steps, scales, minimums and multipliers,
@@ -33,32 +33,43 @@ pub(super) struct Wide {
     pub(super) mw: [f32; 16],
 }
 
-/// Rows 0..8 from `lo` and 8..16 from `hi`.
-pub(super) fn wide(lo: &Block, hi: &Block) -> Wide {
-    let mut w = Wide {
-        steps: [[0; 64]; 64],
-        scales: [[0; 32]; 8],
-        mins: [[0; 32]; 4],
-        dw: [0.0; 16],
-        mw: [0.0; 16],
-    };
-    for (s, step) in w.steps.iter_mut().enumerate() {
-        step[..32].copy_from_slice(&lo.steps[s]);
-        step[32..].copy_from_slice(&hi.steps[s]);
+/// Rows `first..first + 16` of `w` (rows `row_bytes` apart), block by
+/// block, laid out as `x86_avx2_tile_pack::eight` lays out eight.
+pub(super) fn sixteen(w: &[u8], row_bytes: usize, first: usize) -> Vec<Wide> {
+    let blocks = row_bytes / q4_k::BLOCK;
+    let mut out = Vec::with_capacity(blocks);
+    for b in 0..blocks {
+        let mut blk = Wide {
+            steps: [[0; 64]; 64],
+            scales: [[0; 32]; 8],
+            mins: [[0; 32]; 4],
+            dw: [0.0; 16],
+            mw: [0.0; 16],
+        };
+        for r in 0..16 {
+            let src = &w[(first + r) * row_bytes + q4_k::BLOCK * b..][..q4_k::BLOCK];
+            let (sc, mn) = q4_k::scales_mins(&src[4..16]);
+            (blk.dw[r], blk.mw[r]) = q4_k::multipliers(src);
+            // Sub-block s is run s / 2 low nibbles (s even) or high ones.
+            for s in 0..8 {
+                let run = &src[16 + 32 * (s / 2)..][..32];
+                let shift = 4 * (s % 2);
+                for t in 0..8 {
+                    for v in 0..4 {
+                        blk.steps[8 * s + t][4 * r + v] = (run[4 * t + v] >> shift) & 0x0f;
+                    }
+                }
+                blk.scales[s][2 * r] = sc[s] as i16;
+                blk.scales[s][2 * r + 1] = sc[s] as i16;
+            }
+            for k in 0..4 {
+                blk.mins[k][2 * r] = mn[2 * k] as i16;
+                blk.mins[k][2 * r + 1] = mn[2 * k + 1] as i16;
+            }
+        }
+        out.push(blk);
     }
-    for (s, sc) in w.scales.iter_mut().enumerate() {
-        sc[..16].copy_from_slice(&lo.scales[s]);
-        sc[16..].copy_from_slice(&hi.scales[s]);
-    }
-    for (k, mn) in w.mins.iter_mut().enumerate() {
-        mn[..16].copy_from_slice(&lo.mins[k]);
-        mn[16..].copy_from_slice(&hi.mins[k]);
-    }
-    w.dw[..8].copy_from_slice(&lo.dw);
-    w.dw[8..].copy_from_slice(&hi.dw);
-    w.mw[..8].copy_from_slice(&lo.mw);
-    w.mw[8..].copy_from_slice(&hi.mw);
-    w
+    out
 }
 
 /// Four activations' (`j..j + 4`, one group) scaled sums against block
