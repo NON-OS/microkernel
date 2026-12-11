@@ -356,6 +356,7 @@ dependencies = [
 name = "tide_abi"
 version = "0.1.0"
 dependencies = [
+ "blake3",
  "nonos_hash",
 ]
 
@@ -367,6 +368,7 @@ dependencies = [
  "rayon",
  "tide_abi",
  "tide_engine",
+ "tide_text",
 ]
 
 [[package]]
@@ -376,6 +378,13 @@ dependencies = [
  "libm",
  "nonos_hash",
  "tide_abi",
+]
+
+[[package]]
+name = "tide_text"
+version = "0.1.0"
+dependencies = [
+ "tide_engine",
 ]
 
 [[package]]
