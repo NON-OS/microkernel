@@ -62,6 +62,8 @@ mod rsa_pkcs1_encoding_tests;
 #[cfg(test)]
 mod rsa_fixture;
 #[cfg(test)]
+mod rsa_oaep_roundtrip_tests;
+#[cfg(test)]
 mod rsa_pss_roundtrip_tests;
 #[cfg(test)]
 mod rsa_rng_ok_tests;

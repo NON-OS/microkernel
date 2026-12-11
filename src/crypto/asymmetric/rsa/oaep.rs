@@ -63,9 +63,9 @@ pub fn oaep_encrypt(public_key: &RsaPublicKey, plaintext: &[u8]) -> CryptoResult
     Ok(result)
 }
 
-// SAFETY: This implementation uses constant-time validation to prevent
-// The attack of Manger, which exploits timing differences in padding validation.
-// All error conditions are accumulated and checked at the end.
+// Padding is checked without branching on its bytes, every error folded into
+// one mask read at the end, against the attack of Manger. The flags are 0x00 or
+// 0xFF throughout (ct_is_zero, ct_select_usize).
 pub fn oaep_decrypt(private_key: &RsaPrivateKey, ciphertext: &[u8]) -> CryptoResult<Vec<u8>> {
     let k = private_key.bits / 8;
     let hash_len = 32;
@@ -75,6 +75,10 @@ pub fn oaep_decrypt(private_key: &RsaPrivateKey, ciphertext: &[u8]) -> CryptoRes
     }
 
     let c = BigUint::from_bytes_be(ciphertext);
+    // A ciphertext representative must be below the modulus (RFC 8017 7.1.2).
+    if c >= private_key.n {
+        return Err(CryptoError::InvalidLength);
+    }
     let em_big = rsa_private_operation(&c, private_key)?;
     let mut em = em_big.to_bytes_be();
 
@@ -108,17 +112,17 @@ pub fn oaep_decrypt(private_key: &RsaPrivateKey, ciphertext: &[u8]) -> CryptoRes
         let is_zero = ct_is_zero(byte);
         let is_one = ct_is_eq(byte, 0x01);
 
+        // Every flag is 0x00 or 0xFF. The first 0x01 is the separator; before
+        // it only zero bytes may stand (NKA-2026-075).
         let should_update = (!found_sep) & is_one;
         sep_idx = ct_select_usize(should_update, i, sep_idx);
-
-        found_sep |= is_one & (!found_sep.wrapping_sub(1));
-
-        let in_padding = !found_sep.wrapping_sub(1);
+        let in_padding = !found_sep;
         invalid_padding |= in_padding & (!is_zero) & (!is_one);
+        found_sep |= is_one;
     }
 
     error_mask |= invalid_padding;
-    error_mask |= !found_sep.wrapping_sub(1);
+    error_mask |= !found_sep;
 
     if error_mask != 0 {
         return Err(CryptoError::InvalidLength);
@@ -127,10 +131,11 @@ pub fn oaep_decrypt(private_key: &RsaPrivateKey, ciphertext: &[u8]) -> CryptoRes
     Ok(db[sep_idx + 1..].to_vec())
 }
 
+/// 0xFF when `x` is zero, else 0x00, with no branch: only 0 - 1 borrows into
+/// the high byte. The old form was non-zero for every byte from 0x81 up.
 #[inline]
 fn ct_is_zero(x: u8) -> u8 {
-    let x_minus_1 = x.wrapping_sub(1);
-    !x & (x_minus_1 >> 7).wrapping_neg()
+    (u16::from(x).wrapping_sub(1) >> 8) as u8
 }
 
 #[inline]
@@ -140,7 +145,9 @@ fn ct_is_eq(a: u8, b: u8) -> u8 {
 
 #[inline]
 fn ct_select_usize(mask: u8, a: usize, b: usize) -> usize {
-    let m = (mask as usize).wrapping_neg();
+    // 0xFF sign-extends to all ones; widened as unsigned it was 255, and the
+    // selection took bits of both (NKA-2026-075).
+    let m = mask as i8 as isize as usize;
     (a & m) | (b & !m)
 }
 
