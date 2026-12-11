@@ -55,6 +55,7 @@ with each field below in snake case.
 
 The closed values (listing kind and price model, order and bounty outcomes,
 subject kinds, slash reasons) are listed in
+[NOX_WORK_V1_SETTLE_CALLS.md](NOX_WORK_V1_SETTLE_CALLS.md) and
 [NOX_WORK_V1_CALLS.md](NOX_WORK_V1_CALLS.md).
 
 `FeeTaken` `epoch` is a `uint256`, read as at most 64 bits. `Slashed`
