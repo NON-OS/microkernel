@@ -18,6 +18,8 @@
 //! the next attempt is asked warmer, of the larger coder where there is
 //! one, and told to write the file in full, and the loop guard ends a task
 //! that keeps on, so its attempts are not spent on answers that do nothing.
+//! An edit that asks for the lines it searches, after a failure, offers
+//! the failed code again and is a repeat at once.
 
 use agent_forge::agents::{MEND, WHOLE};
 use agent_graph::Unit;
@@ -74,4 +76,28 @@ fn a_coder_asked_for_the_whole_file_is_not_also_asked_for_an_edit() {
     let twice = &shown[3];
     assert!(twice.contains(TWICE) && twice.contains(WHOLE), "{twice}");
     assert!(!twice.contains(MEND), "two asks that disagree: {twice}");
+}
+
+#[test]
+fn an_edit_that_changes_nothing_after_a_failure_asks_the_larger_coder() {
+    let mut cfg = config(false);
+    cfg.coder_up = Some("coder-up".into());
+    cfg.limit.set(Unit::Attempts, 4);
+    let echo = "EDIT: src/add.sh\n```\n<<<<<<< SEARCH\necho $(($1 - $2))\n=======\n\
+                echo $(($1 - $2))\n>>>>>>> REPLACE\n```\n";
+    let mut engine = script(&[BAD, echo]).answer("coder-up", GOOD);
+    let (outcome, _s) = run(&mut engine, &cfg);
+    assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
+    assert_eq!(coders(&engine), ["coder", "coder", "coder-up"]);
+    let up = &engine.shown("coder-up")[0];
+    assert!(up.contains("changed nothing") && !up.contains(TWICE), "{up}");
+    let mut engine = script(&[echo, GOOD]);
+    let (outcome, _s) = run(&mut engine, &cfg);
+    assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
+    assert_eq!(coders(&engine), ["coder", "coder"], "with no failure before, no repeat");
+    let tried = format!("{echo}EDIT: src/sub.sh\n```\n<<<<<<< SEARCH\nnot there\n=======\nx\n>>>>>>> REPLACE\n```\n");
+    let mut engine = script(&[BAD, &tried]).answer("coder", GOOD);
+    let (outcome, _s) = run(&mut engine, &cfg);
+    assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
+    assert_eq!(coders(&engine), ["coder", "coder", "coder"], "an edit that missed tried");
 }
