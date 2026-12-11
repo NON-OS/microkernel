@@ -46,7 +46,7 @@ of capabilities:
 | `use the network` | open connections |
 | `show a window` | draw a window |
 | `read the keyboard and mouse` | read input |
-| `draw random numbers` | read the entropy of the system |
+| `draw random numbers` | read the system entropy |
 | `start programs` | start other programs |
 | `write to the debug console` | write to the serial console |
 
@@ -104,7 +104,7 @@ phrase, so a program cannot grant itself anything by typing.
 
 ## On a release image
 
-The Terminal of a release image holds neither the right to tag a program nor the
+A release image Terminal holds neither the right to tag a program nor the
 right to start one. `nonos dev build` builds, keeps nothing and says that
 the Terminal holds no LocalSign; `nonos dev run` says that it holds no
 ProcessSpawn. Building on a release image waits on a signer for local

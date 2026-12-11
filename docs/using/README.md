@@ -6,8 +6,8 @@ The guide for a person who uses NONOS every day: what each part of the desktop d
 
 - NONOS forgets by default. Unless it was installed to a disk, everything you make lives in memory and is gone at power off. Even an installed system keeps only some things; [Files](files.md) lists them.
 - Apps are [capsules](../overview/glossary-boot-root-record.md#capsule), each with its own short list of capabilities. A window that hangs cannot take the desktop with it: `Ctrl+Alt+Esc` always brings Processes forward, where you can end it.
-- The browser, Music downloads and the Terminal `curl` and `git` leave through the default network chosen at setup or in Settings: the Nym mixnet, Tor, or Direct. A route that cannot carry a request fails it and never falls back to another. Two things do not simply follow it: the wallet never goes direct, and Qwen model and Linux package downloads take Tor unless you ask for one model download to go direct. [Privacy networks](privacy-network.md) has the whole table.
-- The power key, or Power Off in the menu of the desktop, asks `Power off and wipe memory?` and then turns the machine off after wiping memory. Holding the power button four seconds still forces it off, and that skips the shutdown wipe ([Device secrets and keys](../security/device-secrets-and-keys.md#wiped-at-shutdown-and-reboot)).
+- The browser, Music downloads and the `curl` of the Terminal and `git` leave through the default network chosen at setup or in Settings: the Nym mixnet, Tor, or Direct. A route that cannot carry a request fails it and never falls back to another. Two things do not simply follow it: the wallet never goes direct, and Qwen model and Linux package downloads take Tor unless you ask for one model download to go direct. [Privacy networks](privacy-network.md) has the whole table.
+- The power key, or Power Off in the desktop menu, asks `Power off and wipe memory?` and then turns the machine off after wiping memory. Holding the power button four seconds still forces it off, and that skips the shutdown wipe ([Device secrets and keys](../security/device-secrets-and-keys.md#wiped-at-shutdown-and-reboot)).
 
 ## The pages
 
@@ -25,7 +25,7 @@ The guide for a person who uses NONOS every day: what each part of the desktop d
 | [Media formats](media-formats.md) | which image, audio and video formats each app opens |
 | [Wi-Fi and networking](wifi-and-networking.md) | join a wireless network and read the network status |
 | [Privacy networks](privacy-network.md) | choose between Nym, Tor and Direct |
-| [The Browser](browser.md) | open pages and search, switch the network of a window, and see what a site learns |
+| [The Browser](browser.md) | open pages and search, switch a window network, and see what a site learns |
 | [Linux programs](linux-programs.md) | run `sh`, `python3`, `sqlite3` and the other Linux tools |
 | [Run a program in a box](linux-box.md) | run a program you do not trust in a sealed box, and read what it tried |
 | [Build an app on this machine](build-an-app.md) | start a Rust app with `nonos dev new`, build it here, run it with only what it needs, and grant it more |
@@ -40,7 +40,7 @@ The guide for a person who uses NONOS every day: what each part of the desktop d
 
 ## A first hour
 
-1. Open the [Launchpad](desktop.md#the-launchpad) from the last tile of the dock, and type a few letters of the name of an app.
+1. Open the [Launchpad](desktop.md#the-launchpad) from the last tile of the dock, and type a few letters of an app name.
 2. Open Settings and look at Privacy. `Keep data across reboots` tells you whether this machine keeps anything at all past this boot.
 3. Join a network on the Wi-Fi panel of Settings, then check the `Default network` row on the Network panel.
 4. Open Terminal and type `help`. Then try `help keys` and `help shell`.

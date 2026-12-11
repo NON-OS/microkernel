@@ -17,7 +17,7 @@ NONOS resolves keys for six layouts. The table holds every one there is:
 
 The right `Alt` key is AltGr on every layout but US. AltGr over a key with nothing on its third level gives the ordinary character.
 
-The label list of the policy store also names `US Dvorak`, `Russian`, `Japanese` and `Chinese`. No key table exists for them, so setup does not offer them, and a driver that is told one keeps the layout it has.
+The policy store label list also names `US Dvorak`, `Russian`, `Japanese` and `Chinese`. No key table exists for them, so setup does not offer them, and a driver that is told one keeps the layout it has.
 
 Known limits of the key tables:
 

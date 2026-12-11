@@ -16,7 +16,7 @@ The first screen offers three buttons:
 
 | Button | What happens |
 |---|---|
-| `Create a wallet` | The keyring draws 128 bits of entropy from the mixed hardware sources of the machine and makes a 12-word BIP39 phrase. The phrase is shown once. |
+| `Create a wallet` | The keyring draws 128 bits of entropy from the machine mixed hardware sources and makes a 12-word BIP39 phrase. The phrase is shown once. |
 | `Import a private key` | Type the key as 64 hex digits, `0x` optional. Each digit shows as a dot, and the key goes straight to the keyring. |
 | `Restore from recovery words` | Type 12, 15, 18, 21 or 24 words in order, separated by spaces. They show as dots unless you choose `Show the words`. The BIP39 checksum is checked before anything is derived, so a mistyped phrase is refused and never opens a wrong account. |
 
@@ -60,7 +60,7 @@ The wallet refuses to sign when the node gives no fee, a fee of zero, or a fee a
 - The private key lives in `capsule_keyring`, in memory. The wallet window asks the keyring for an address, a signature or a sealed copy over IPC. The keyring answers a request only for the process that stored the key, and the kernel stamps who sent each message.
 - The window holds secret text only while it is on screen or being typed: the words on the `Recovery phrase` screen, a key or words you type to import or restore, and the key while `Show the private key` displays it. It wipes that copy when you hide the key.
 - The keyring holds at most 128 keys, 16 for any one program. A wallet made from words takes two of them: its key and its words.
-- Signing runs in the keyring: EIP-1559 transactions for transfers and staking, with secp256k1 in the process of the keyring.
+- Signing runs in the keyring: EIP-1559 transactions for transfers and staking, with secp256k1 in the process of the keyring itself.
 
 ```mermaid
 sequenceDiagram
@@ -101,7 +101,7 @@ The wallet reads the chain over TLS, one batch of calls per refresh, and never o
 
 The shield is stricter: it uses Nym or Tor only when the default names one of them, and under a Direct default it does not connect.
 
-The RPC node sees which addresses are asked about. Through Nym or Tor it does not see the address of this machine. See [Privacy networks](privacy-network.md).
+The RPC node sees which addresses are asked about. Through Nym or Tor it does not see this machine address. See [Privacy networks](privacy-network.md).
 
 ## What the wallet does not do
 

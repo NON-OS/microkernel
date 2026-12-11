@@ -2,7 +2,7 @@
 
 Give a prompt and the tests that decide it; approve the tests once; local models plan the work, write the code, test it, review it and ship it, offline, each step recorded so anyone can check it.
 
-Not yet on the desktop in this release: the forge runs as a host program, `forge`, with its boxes built from the namespaces of the host kernel in the shape of [a NONOS box](linux-box.md).
+Not yet on the desktop in this release: the forge runs as a host program, `forge`, with its boxes built from the host kernel namespaces in the shape of [a NONOS box](linux-box.md).
 
 ## A project
 
@@ -35,14 +35,14 @@ forge run <project> <run> --approve <seal root> --approver <your key> \
 ```
 
 - A planner (DeepSeek by default) splits the project into tasks: the task graph of `abi/task_graph.md`, which is refused if any task could write a sealed test.
-- Each task coder (Qwen2.5-Coder) works in its own worktree, in a box where only its own folders are writable, the sealed tests read-only, and nothing else of the machine, and no network, is in reach. A write outside its folders is refused and recorded.
+- The coder of each task (Qwen2.5-Coder) works in its own worktree, in a box where only its own folders are writable, the sealed tests read-only, and nothing else of the machine, and no network, is in reach. A write outside its folders is refused and recorded.
 - The sealed tests that bind the change run in the box; a tester (Qwen3) adds its own tests; a reviewer reads the diff. A change merges only when its tests are green and the reviewer approves it.
 - A failed attempt is put back to the last green tree and the coder is shown what it wrote and what failed. Repeating a failure twice ends the task, as do its token, time and attempt limits.
 - An agent may pay only within the NOX limit of its task and to the recipients its owner allowed, and only for a change that merges; anything else is refused and kept in a refusal log. A `forge` run on a host checks this with `HostKeyring`, the keyring capsule allowance table and refusal log held in the process of the forge: it counts payments exactly as the capsule does, but it is not the keyring, holds no wallet key, signs no transaction and pays nothing on any chain. On NØNOS the keyring capsule holds the allowances, and no caller may ask it to pay yet (`userland/capsule_keyring/README.md`).
 - A run that was interrupted, by a crash or a power cut, goes on with `--resume on`: the forge replays its log, puts the attempt it stopped in back to its base (it still counts as an attempt), and carries on from there, telling the next attempt why the last one failed. A log that does not replay is not resumed.
-- Each run keeps `models.lock` in its folder: for each role, the model name, its engine (llama or tide), and the SHA-256 of its file and of any LoRA adapter. A run resumed with other models than those is refused.
+- Each run keeps `models.lock` in its folder: for each role, the name of the model, its engine (llama or tide), and the SHA-256 of its file and of any LoRA adapter. A run resumed with other models than those is refused.
 - When every task has merged, the project ships: `package/` holds the tree and a manifest naming the graph, the seal root, the tree and the logs by their hashes. `package/RECEIPT_LINKS.json` holds what the run knows of its receipt chain (`abi/receipt_chain.md`): link 1, the tests you approved; link 2, the tree; and link 6, every sealed test run once more on that tree, with the event log that covers the run.
-- With `--machine <id> --release <imageId> --attestation <n> --chain <id> [--bond <address>]`, the ship is also asserted by your bonded machine: a RECEIPT Statement (`abi/NOX_WORK_V1.md` section 4) whose body is the package hash, signed by the keyring with the operator key of the machine (`--operator <key file>` on the host), in `package/RECEIPT.json`. If the keyring will not sign, the run does not ship.
+- With `--machine <id> --release <imageId> --attestation <n> --chain <id> [--bond <address>]`, the ship is also asserted by your bonded machine: a RECEIPT Statement (`abi/NOX_WORK_V1.md` section 4) whose body is the package hash, signed by the keyring with the machine operator key (`--operator <key file>` on the host), in `package/RECEIPT.json`. If the keyring will not sign, the run does not ship.
 
 Naming the reviewer `sealed` (`--reviewer sealed`) makes the sealed tests the only judge: no model reviews, and a change whose sealed tests pass merges. That is how a proof is built, where the check of Lean is the review.
 

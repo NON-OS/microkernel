@@ -12,7 +12,7 @@ Where your files live on NONOS, how to work with them in Files, and exactly what
 
 Files (`app.file_manager`) browses the file store and nothing else. Its sidebar has:
 
-- Home, Recents and Tags. Recents lists the files you opened, from the access journal of the file store.
+- Home, Recents and Tags. Recents lists the files you opened, from the file store access journal.
 - Favourites, the entries you pinned with `f`.
 - Places: Downloads (`/downloads/`), Root (`/`), Documents (`/docs/`) and Capsules (`/capsules/`). A fresh boot does not make `/downloads/` and no app saves into it, so Downloads shows an empty folder. The Browser saves nothing, and Music keeps its downloads in `/home/nonos/music`.
 - At the foot, the drive card, labelled `NØNOS Drive`. Its bar counts file slots in use, not bytes, because the store states no byte ceiling to divide by.
@@ -26,7 +26,7 @@ What a fresh boot holds:
 | `/docs` | `about.txt` and `demo.txt`. |
 | `/images` | Four sample pictures. |
 | `/tmp` | Scratch space. |
-| `/capsules` | Signed programs from the store of the disk. Ordinary writes are refused there. |
+| `/capsules` | Signed programs from the disk store. Ordinary writes are refused there. |
 | `/Movies` | Sample films, on an image built with them. |
 
 A USB stick written by another system does not show up in Files. The file store reads one store, the one on the NONOS disk the machine booted from, and has no reader for other file systems.
@@ -77,7 +77,7 @@ The file store refuses a write with "no room" (`ENOSPC`) past these limits, inst
 
 - 2048 names in all, and one program may create at most a quarter of them.
 - 64 MiB for one file.
-- An eighth of the memory of the machine for all programs' files together, at least 160 MiB and at most 512 MiB. The packages NØNOS itself staged at boot do not count against it.
+- An eighth of the machine memory for all programs' files together, at least 160 MiB and at most 512 MiB. The packages NØNOS itself staged at boot do not count against it.
 
 ## What is kept after power off
 
@@ -102,7 +102,7 @@ On a machine where `Keep data across reboots` is on, as on a NONOS installed to 
 - The answers of Setup: your name, keyboard layout, time zone, wallpaper, the wallpapers kept, Qwen model, the apps turned off, the computer name and the network route.
 - Every value you change in [Settings](settings.md) that the policy store keeps.
 - Saved Wi-Fi networks, sealed with the TPM machine key.
-- The Terminal theme, font size and side rail, and Files' tags, favourites and view settings.
+- The theme of the Terminal, font size and side rail, and Files' tags, favourites and view settings.
 - The wallet files under `/data`, a folder of the file store, not the data volume: its account key and recovery words, which the keyring seals, and three small files that are not secret. See [Wallet](wallet.md).
 - Qwen models installed from the store, in the data volume.
 - The data volume, on the disk, keyed by a key the TPM derives for this machine.
@@ -117,7 +117,7 @@ These are not kept, even on an installed disk:
 - Music downloads in `/home/nonos/music`.
 - Terminal history, scrollback, variables and aliases.
 - Linux packages installed from the store. Each is held in memory until restart.
-- The home of a Linux app. See [A Linux app home](#a-linux-apps-home).
+- A Linux app home. See [A Linux app home](#a-linux-apps-home).
 
 To keep a file, make it in the Terminal and keep it there:
 
@@ -141,7 +141,7 @@ A Linux app whose box grants FILES_HOME gets a home: its `/root`, which is its `
 - Each listing has its own home. A new release of an app keeps the home, and two apps never see the home of each other, even if two publishers use the same listing name.
 - A home lives in memory and never reaches the disk. It is gone after a restart, on every kind of boot.
 - Uninstalling an app erases its home, so if you install it again it starts with an empty one.
-- A home holds at most 16 MiB and 128 files and folders, and all homes together hold at most 128 MiB. The home of the Monero wallet holds 64 MiB, because its wallet saves a cache of more than 16 MiB beside the last one (`userland/capsule_linux/src/linux/app/home_listings.rs`, `MONERO_HOME`). A write past any limit fails with "No space left on device", and the Terminal says once per run that the home of the app is full, with its size. Removing files always works.
+- A home holds at most 16 MiB and 128 files and folders, and all homes together hold at most 128 MiB. The Monero wallet home holds 64 MiB, because its wallet saves a cache of more than 16 MiB beside the last one (`userland/capsule_linux/src/linux/app/home_listings.rs`, `MONERO_HOME`). A write past any limit fails with "No space left on device", and the Terminal says once per run that the app home is full, with its size. Removing files always works.
 - Moving a file into or out of the home is a copy, as moving between two disks is.
 
 ## Where this comes from
@@ -176,7 +176,7 @@ The code behind each section, at the commit in the footer.
   - Packages kept only on a boot that keeps data: `may_persist` in [`userland/capsule_vfs/src/server/handlers/store_install.rs:62`](../../userland/capsule_vfs/src/server/handlers/store_install.rs#L62 "may_persist").
   - Kept files written to the store as they are: `append` in [`userland/capsule_vfs/src/blk/store_write.rs:39-84`](../../userland/capsule_vfs/src/blk/store_write.rs#L39-L84 "append").
   - Linux packages held in memory until restart: `installed_line` in [`userland/market_proto/src/reason/line.rs:25-32`](../../userland/market_proto/src/reason/line.rs#L25-L32 "installed_line").
-  the home of - A Linux app, keyed by its listing: `home_key` in `userland/capsule_linux/src/linux/app/home_key.rs`, kept under `/linux-home` by `userland/capsule_linux/src/linux/file/private/home.rs`.
+  - A Linux app home, keyed by its listing: `home_key` in `userland/capsule_linux/src/linux/app/home_key.rs`, kept under `/linux-home` by `userland/capsule_linux/src/linux/file/private/home.rs`.
   - The limits of the home: `HOME`, `HOME_NAMES` and `HOMES` in `userland/capsule_linux/src/linux/file/system/declared/home.rs`, held by `home_allows` in `userland/capsule_linux/src/linux/file/system/space/quota/allow.rs`.
   - A home erased on uninstall: `userland/capsule_linux/src/linux/install/remove/home.rs`.
   - Only the creating process may keep a file: `persistable` in [`userland/capsule_vfs/src/store/fdtable/persist.rs:27`](../../userland/capsule_vfs/src/store/fdtable/persist.rs#L27 "persistable").

@@ -20,12 +20,12 @@ The Terminal takes at most 64 words on a line, so after `linux --box <box>` a pr
 | Box | Network | What it may write |
 |---|---|---|
 | `strict` | none | only `/tmp`, the scratch folder of the run |
-| `offline` | none | the folders of the run: `/tmp`, `/home`, `/root`, `/run`, `/var/tmp`, `/dev/shm` |
+| `offline` | none | the folders of the run itself: `/tmp`, `/home`, `/root`, `/run`, `/var/tmp`, `/dev/shm` |
 | `allow:<folder>,...` | none | only the folders named |
 | `allow:<folder>,...,net:<host>:<port>,...` | TCP to the destinations named, and no other | only the folders named |
-| `learn` | none; each destination tried is recorded | the folders of the run, each path recorded; not enforced as a policy (see [Learn a box](#learn-a-box)) |
+| `learn` | none; each destination tried is recorded | the folders of the run itself, each path recorded; not enforced as a policy (see [Learn a box](#learn-a-box)) |
 
-An `allow:` box names its folders with commas between and no spaces. A folder is a path from `/` inside one of the folders of the run, such as `/tmp/out` or `/home/work`, in printable ASCII. A folder anywhere else, a folder ending in `/`, or one with `.` or `..` in it is refused.
+An `allow:` box names its folders with commas between and no spaces. A folder is a path from `/` inside one of the folders of the run itself, such as `/tmp/out` or `/home/work`, in printable ASCII. A folder anywhere else, a folder ending in `/`, or one with `.` or `..` in it is refused.
 
 ## A box with destinations
 
@@ -36,12 +36,12 @@ The Terminal runs every box in the terminal role of the personality, which holds
 - The program may open TCP connections to the destinations named and to no other. A connection anywhere else, and any UDP datagram, is refused and counted as `network`.
 - Each connection goes over the anonymity network the system uses (the Nym mixnet, or Tor when it is chosen), never directly, even when the default network is Direct.
 - A name is answered by NONOS itself; the lookup never leaves the machine.
-- A program with no policy of its own gets the network the box names. A program with a published policy gets it only if its own policy grants the network, and is then held to its own destinations and the box both. A box never widens a published policy; such a program with no network starts, and each connection it tries is refused as needing `NET_ANON`.
+- A program with no policy of its own gets the network the box names. A program with a published policy gets it only if its own policy grants the network, and is then held to its own destinations and to those of the box, both. A box never widens a published policy; such a program with no network starts, and each connection it tries is refused as needing `NET_ANON`.
 - Each program the run starts is held to the same list.
 
 Every box lets the program use the terminal and start other programs. Each program it starts is held to the same box. The image itself, the Linux tree the programs come from, is always read-only.
 
-A box only takes rights away from a published policy: a program gets what both the box and its own policy allow. The one thing a box gives is the network it names, to a program with no policy of its own. The folders of the run are new at its start and wiped at its end.
+A box only takes rights away from a published policy: a program gets what both the box and its own policy allow. The one thing a box gives is the network it names, to a program with no policy of its own. The folders of the run itself are new at its start and wiped at its end.
 
 A box named wrongly is refused before anything runs, with the reason, such as `linux: --box refused: a folder is inside /tmp, /home, /root, /run, /var/tmp or /dev/shm`. `linux --box` with no box or no program prints the usage line.
 
@@ -49,7 +49,7 @@ A box named wrongly is refused before anything runs, with the reason, such as `l
 
 `linux --box learn <program>` runs the program once to learn the box it needs, not to hold it to one. A learn run is never an enforced run, and says so:
 
-- It is held as `offline` with no network: it may write the folders of only the run, which are new at its start and wiped at its end, and every connection is refused. Nothing is let through that `offline` would refuse.
+- It is held as `offline` with no network: it may write only the folders of the run itself, which are new at its start and wiped at its end, and every connection is refused. Nothing is let through that `offline` would refuse.
 - It records each path it wrote and each destination it tried to connect to. So that a connection names where it was going, it may open an internet socket, but every connection is still refused and counted as `network`. A name it looks up is answered by NONOS itself, as in any box.
 - Its report has `mode     LEARN, not enforced: ...` under its policy line, its `[BOX]` line has `preset=learn enforced=no`, and its policy hash is its own, never `offline`.
 - Only the word `learn` makes a learn run. `strict`, `offline` and every `allow:` box are enforced, and a learn run never runs in the network role.
@@ -103,7 +103,7 @@ If no report arrives (the box word was refused, or the run was stopped or failed
 
 A boxed run in the background that ends, or is stopped, while another program holds the screen keeps its report until that program has ended, then shows it.
 
-The counts are made by `capsule_linux` as it refuses each action. They are not the sealed histogram of the kernel, which counts every call by the error it returned and is what a proof of a run reads.
+The counts are made by `capsule_linux` as it refuses each action. They are not the kernel sealed histogram, which counts every call by the error it returned and is what a proof of a run reads.
 
 ## For automation
 
