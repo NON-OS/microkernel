@@ -79,7 +79,7 @@ pub(super) fn eight(w: &[u8], row_bytes: usize, first: usize) -> Vec<Block> {
 /// The 256 values of one block, each plus 32 (0 to 63), in `q6_k::unpack`
 /// order, 32 to a register.
 #[target_feature(enable = "avx2")]
-fn unpacked(src: &[u8]) -> [__m256i; 8] {
+pub(super) fn unpacked(src: &[u8]) -> [__m256i; 8] {
     let low = _mm256_set1_epi8(0x0f);
     let two = _mm256_set1_epi8(0x03);
     let mut q = [_mm256_setzero_si256(); 8];

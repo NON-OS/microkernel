@@ -70,6 +70,7 @@ arch_mods!("x86_64";
     x86_avx512,
     x86_avx512_tile,
     x86_avx512_tile_pack,
+    x86_avx512_tile_q6,
     x86_avx512_tile_sums,
     x86_gate,
     x86_q5,

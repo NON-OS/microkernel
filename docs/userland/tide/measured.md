@@ -64,7 +64,7 @@ Billions of byte products a second, and the share of the limit of the class:
 | Class | Limit | Q8_0 | Q4_K | Q6_K |
 |---|---|---|---|---|
 | avx2 | 188.6 (64 a cycle) | 16.3 (9%) | 76.5 (41%) | 70.8 (38%) |
-| avx512 | 367.7 (128 a cycle) | 16.6 (5%) | 104.6 (28%) | 72.5 (20%) |
+| avx512 | 367.7 (128 a cycle) | 16.6 (5%) | 104.6 (28%) | 94.4 (26%) |
 | vnni | 368.8 (128 a cycle) | 17.1 (5%) | 155.3 (42%) | 114.9 (31%) |
 | amx | 2242.0 (1024 a cycle at the clock of the unit) | 83.8 (4%) | 185.4 (8%) | 201.6 (9%) |
 
@@ -72,7 +72,7 @@ Decode, GB/s of weights read, and the share of 49.6 GB/s:
 
 | Class | Q8_0 | Q4_K | Q6_K |
 |---|---|---|---|
-| avx2 | 40.7 (82%) | 28.7 (58%) | 31.9 (64%) |
+| avx2 | 40.7 (82%) | 32.5 (66%) | 31.9 (64%) |
 | avx512 | 43.3 (87%) | 36.9 (74%) | 39.4 (79%) |
 | vnni | 42.0 (85%) | 36.0 (73%) | 39.6 (80%) |
 | amx | 45.7 (92%) | 36.1 (73%) | 38.9 (78%) |
@@ -89,10 +89,12 @@ The three largest gaps, and what closes each:
   it runs the batched row kernel, each row against 32 activations at a
   time, 5% to 9% of the multiplier. A Q8_0 tile pass as Q4_K (eight or sixteen rows a
   register, the packed batch broadcast four bytes at a time) closes it.
-- avx512 runs Q6_K through the avx2 tile pass, eight rows to a ymm
-  register: 20% of the multiplier, against 28% for its Q4_K, which has a
-  sixteen-row zmm pass. A sixteen-row zmm pass for Q6_K, laid out as the
-  Q4_K one, closes it.
+- The avx512 tile passes reach 26% to 28% of the multiplier, against 42%
+  for vnni: vpmaddubsw and vpmaddwd take two multiplies for each byte
+  product vpdpbusd makes in one, and Q6_K repacks its sixteen rows a
+  block on every call. A CPU with VNNI runs the vnni class; without it the
+  two multiplies are the limit of the ISA, and a pack kept between calls,
+  at the cost of its memory, removes the repack.
 
 The Q8_0 decode row kernels prefetch each group of eight blocks twelve
 groups ahead, as the K-quant ones do; without it they read at 43% to 50%.

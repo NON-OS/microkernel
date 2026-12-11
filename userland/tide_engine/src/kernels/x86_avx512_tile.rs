@@ -16,13 +16,15 @@
 //! The tile pass of the AVX-512BW table: Q4_K sixteen rows a 512-bit register
 //! (`x86_avx512_tile_sums`), folded lane by lane in `fold::q4_k_step`
 //! order as AVX2 eight-row pass folds, so each output has the bits of
-//! the row kernels; Q6_K and Q8_0 take the paths of AVX2 (`x86_avx2_tile`).
+//! the row kernels; Q6_K has its own sixteen-row pass (`x86_avx512_tile_q6`)
+//! and Q8_0 takes the AVX2 path (`x86_avx2_tile`).
 
 use super::batch::{ActRow, BatchKind};
 use super::by_act::ByAct;
 use super::tiles::TILE_ROWS as T;
 use super::x86_avx2_out::Out;
 use super::x86_avx512_tile_pack::sixteen;
+use super::x86_avx512_tile_q6::{high, q6_k as q6};
 use super::x86_avx512_tile_sums::{mins, sums4};
 use alloc::vec::Vec;
 use core::arch::x86_64::*;
@@ -41,6 +43,10 @@ pub(super) fn rows(
         // SAFETY: reached only through the AVX-512BW table, which `kernels`
         // hands out once CPUID shows AVX-512F and BW, AVX2 and F16C.
         BatchKind::Q4K => unsafe { q4_k(w, row_bytes, acts, packed, Out::Rows(out)) },
+        // SAFETY: as Q4_K. A single activation keeps the row kernel, as on AVX2.
+        BatchKind::Q6K if acts.len() > 1 => unsafe {
+            q6(w, row_bytes, acts, packed, Out::Rows(out))
+        },
         _ => super::x86_avx2_tile::rows(kind, w, row_bytes, acts, packed, out),
     }
 }
@@ -60,15 +66,13 @@ pub(super) fn rows_by_act(
     match kind {
         // SAFETY: as in `rows`: the AVX-512BW table alone reaches this.
         BatchKind::Q4K => unsafe { q4_k(w, row_bytes, acts, packed, Out::Acts(out, first)) },
+        // SAFETY: as in `rows`: the AVX-512BW table alone reaches this.
+        BatchKind::Q6K if acts.len() > 1 => unsafe {
+            q6(w, row_bytes, acts, packed, Out::Acts(out, first))
+        },
         _ => return super::x86_avx2_out::rows_by_act(kind, w, row_bytes, acts, packed, out, first),
     }
     true
-}
-
-/// Lanes 8..16 of `v`, as a 256-bit register.
-#[target_feature(enable = "avx512f")]
-fn high(v: __m512) -> __m256 {
-    _mm256_castpd_ps(_mm512_extractf64x4_pd::<1>(_mm512_castps_pd(v)))
 }
 
 #[target_feature(enable = "avx512f,avx512bw,avx2,f16c")]
