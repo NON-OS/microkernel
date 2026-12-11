@@ -72,11 +72,10 @@ Four groups of keys never reach the focused window:
 
 ## Privacy
 
-No input driver writes a key to disk or to a log. The one exception for pointer
-data is the touchpad driver: when it holds the Debug capability it writes the
-first 16 bytes of each of its first six raw reports to the console, so a decode
-can be checked against the wire (`frame_dumps`,
-`userland/capsule_driver_i2c_hid/src/input/poll/read_frame.rs:55-58`).
+No input driver writes a key to disk or to a log. The touchpad driver writes
+console lines that say what it bound, gave up or left, and never prints a
+report, frame or device identifier
+([`userland/capsule_driver_i2c_hid/src/diag.rs:17-24`](../../../userland/capsule_driver_i2c_hid/src/diag.rs#L17-L24 "line")).
 `input_router` is granted IPC, Memory and InputConsumer and nothing else, so it
 cannot write to the serial console (`CAPSULE_REQUIRED_CAPS`,
 [`userland/capsule_input_router/Capsule.mk:17-20`](../../../userland/capsule_input_router/Capsule.mk#L17-L20 "CAPSULE_REQUIRED_CAPS")).

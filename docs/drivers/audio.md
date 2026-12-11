@@ -54,7 +54,7 @@ The headphone pin is sensed with GET_PIN_SENSE. With headphones in, a speaker pi
 4. The shell sends `OP_SET_VOLUME` with the level and the mute switch ([`userland/audio_proto/src/volume.rs:36-38`](../../userland/audio_proto/src/volume.rs#L36-L38 "OP_SET_VOLUME")).
 5. The audio server applies a gain of the level squared, so 50 is about 12 dB down and 0 is silence (`gain`, [`userland/capsule_audio/src/volume.rs:37-45`](../../userland/capsule_audio/src/volume.rs#L37-L45 "gain")).
 
-The shell shows a notice: "Volume 45%", "Muted", or "No sound output" with the reason (`notice`, `userland/capsule_desktop_shell/src/state/volume.rs:99-116`).
+The shell shows a notice: "Volume 45%", "Muted", or "No sound output" with the reason (`notice`, [`userland/capsule_desktop_shell/src/state/volume/notice.rs:40-57`](../../userland/capsule_desktop_shell/src/state/volume/notice.rs#L40-L57 "notice")).
 
 ## Machines that cannot play
 

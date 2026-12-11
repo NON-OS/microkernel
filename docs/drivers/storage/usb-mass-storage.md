@@ -40,19 +40,21 @@ The driver looks at the root ports of the xHCI controllers only. A stick behind 
 
 ## Bringing a device up
 
-Bring-up opens with INQUIRY (`userland/capsule_driver_usb_msc/src/disk/ready.rs:39-97`, `unit_ready`):
+Bring-up asks each logical unit in turn, one command at a time, so the server answers requests in the pauses ([`userland/capsule_driver_usb_msc/src/scan/command.rs:31-59`](../../../userland/capsule_driver_usb_msc/src/scan/command.rs#L31-L59 "Asking"), `command`):
 
-- INQUIRY first, up to five tries, since some firmware answers nothing else correctly until it has seen one;
-- TEST UNIT READY up to 600 times, 50 ms apart, which gives a USB-SATA bridge or a slow stick 30 s, with one START STOP UNIT when the medium reports NOT READY;
-- on a card reader with several logical units, the first unit with a medium is served, and an empty slot that is not the last unit is given up at once.
+- INQUIRY until one is answered, then TEST UNIT READY until the medium is ready, then READ CAPACITY;
+- a unit that says NOT READY is sent one START UNIT ([`userland/capsule_driver_usb_msc/src/disk/ready.rs:53-71`](../../../userland/capsule_driver_usb_msc/src/disk/ready.rs#L53-L71 "test_ready"), `test_ready`);
+- an answer of not yet is asked again after 50 ms, and three transport failures in a row, on any unit, give the device up ([`userland/capsule_driver_usb_msc/src/scan/pace.rs:31-50`](../../../userland/capsule_driver_usb_msc/src/scan/pace.rs#L31-L50 "LOST_TRIES"), `again`);
+- the device has 30 s for all its units together, which gives a USB-SATA bridge or a slow stick time to come ready ([`userland/capsule_driver_usb_msc/src/scan/asking.rs:27`](../../../userland/capsule_driver_usb_msc/src/scan/asking.rs#L27 "DEVICE_MS"), `DEVICE_MS`);
+- a unit with no medium is passed for the next unit once a second has gone by since configuration, and after the last unit the device is given up ([`userland/capsule_driver_usb_msc/src/scan/units.rs:35-44`](../../../userland/capsule_driver_usb_msc/src/scan/units.rs#L35-L44 "no_medium"), `no_medium`).
 
-It then reads the size with READ CAPACITY(10), and asks READ CAPACITY(16) of a device past 2^32 blocks (`userland/capsule_driver_usb_msc/src/disk/ready.rs:99-119`, `capacity`).
+It reads the size with READ CAPACITY(10), and asks READ CAPACITY(16) of a device whose READ CAPACITY(10) last LBA is 0xFFFFFFFF ([`userland/capsule_driver_usb_msc/src/disk/capacity.rs:38-55`](../../../userland/capsule_driver_usb_msc/src/disk/capacity.rs#L38-L55 "capacity"), `capacity`).
 
 ## Reads, writes and flush
 
 - Reads and writes use READ(10) and WRITE(10), or READ(16) and WRITE(16) when a request passes the 32-bit LBA or the 16-bit block count ([`userland/capsule_driver_usb_msc/src/span/mod.rs:75-77`](../../../userland/capsule_driver_usb_msc/src/span/mod.rs#L75-L77 "needs_cdb16"), `needs_cdb16`).
 - The kernel asks in 512-byte sectors, at most 64 per request ([`userland/capsule_driver_usb_msc/src/protocol/limits.rs:26-29`](../../../userland/capsule_driver_usb_msc/src/protocol/limits.rs#L26-L29 "BLK_MAX_SECTORS"), `BLK_MAX_SECTORS`).
-- Device blocks of 1024, 2048 or 4096 bytes are mapped onto those sectors: a request that starts or ends inside a block reads it whole, and a write changes it and writes it back ([`userland/capsule_driver_usb_msc/src/span/mod.rs:29-46`](../../../userland/capsule_driver_usb_msc/src/span/mod.rs#L29-L46 "sectors_per_block"), `sectors_per_block`). Any other block length is reported as it is, and the kernel passes the device over (`src/hardware/block_device/fit.rs:32-43`, `usb_msc_sectors_fit`).
+- Device blocks of 1024, 2048 or 4096 bytes are mapped onto those sectors: a request that starts or ends inside a block reads it whole, and a write changes it and writes it back ([`userland/capsule_driver_usb_msc/src/span/mod.rs:29-46`](../../../userland/capsule_driver_usb_msc/src/span/mod.rs#L29-L46 "sectors_per_block"), `sectors_per_block`). The kernel passes over a stick whose capacity reply names a block length other than 512 bytes, and logs that length ([`src/hardware/block_device/rows/usb_msc_fit.rs:21-32`](../../../src/hardware/block_device/rows/usb_msc_fit.rs#L21-L32 "sectors_fit"), `sectors_fit`).
 - A flush is SYNCHRONIZE CACHE(10). A device that answers ILLEGAL REQUEST has no cache to flush, and that counts as done ([`userland/capsule_driver_usb_msc/src/disk/capacity.rs:60-68`](../../../userland/capsule_driver_usb_msc/src/disk/capacity.rs#L60-L68 "sync_cache"), `sync_cache`).
 
 Two habits of real devices that the Bulk-Only specification does not allow are accepted: a zero-length packet before the CSW, and a CSW sent in place of a data phase the device skipped. A transport that loses its phase is reset with Bulk-Only reset recovery ([`userland/capsule_driver_usb_msc/src/disk/recover.rs:45-55`](../../../userland/capsule_driver_usb_msc/src/disk/recover.rs#L45-L55 "reset_recovery"), `reset_recovery`).

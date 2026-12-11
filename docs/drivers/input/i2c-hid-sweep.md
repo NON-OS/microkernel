@@ -1,8 +1,8 @@
 # I2C-HID touchpads: a pad with no address
 
 What happens when the firmware does not say where the touchpad is: the
-controller sweep, and the scan of the HID driver, which reaches only what the
-controller put in reach. The rest of the search is in [finding the
+sweep of the controller, and the probe of the HID driver, which reaches only
+the address the controller bound. The rest of the search is in [finding the
 pad](i2c-hid-finding.md).
 
 ## The controller sweep
@@ -36,17 +36,16 @@ the sweep goes. `sweep_tests` and `sweep_neighbour_tests` in
 
 ## The HID driver scan
 
-When `OP_ACPI_HID` names no address, or no descriptor answers there,
-`driver.i2c_hid0` scans 0x10, 0x15, 0x2C, 0x38, 0x4B, 0x4C, 0x20 and 0x24 at
-descriptor registers 0x0001 and 0x0020 (`CANDIDATE_ADDRS`,
-`userland/capsule_driver_i2c_hid/src/hid/probe/scan.rs:20-23`); the
-controller refuses every address of the scan that is not in reach, so it
-only finds a pad there. Until a pad answers it probes again every 250 turns
-of its loop (`REPROBE_EVERY`,
-`userland/capsule_driver_i2c_hid/src/server/runner/run.rs:31`). After 20
-probes with no answer it writes one console line, when it holds Debug,
-saying that no touchpad answers on the bus (`UNANSWERED_PROBES`,
-`userland/capsule_driver_i2c_hid/src/setup.rs:61-68`).
+`driver.i2c_hid0` scans no address. It asks the controller through
+`OP_ACPI_HID` which device it bound and probes that address alone, at the
+declared descriptor register and then at 0x0001 and 0x0020
+(`FALLBACK_DESC_REGS`,
+[`userland/capsule_driver_i2c_hid/src/hid/probe/direct.rs:23-39`](../../../userland/capsule_driver_i2c_hid/src/hid/probe/direct.rs#L23-L39 "FALLBACK_DESC_REGS"));
+the controller refuses every address it has not put in reach. When
+`PROBE_WINDOW_MS` (30 s) has passed from the first probe with no pad to drive,
+the driver puts a device that answered back to sleep, writes one console line
+saying that no touchpad came up on the I2C bus, and leaves (`reprobe`,
+[`userland/capsule_driver_i2c_hid/src/setup/run.rs:45-63`](../../../userland/capsule_driver_i2c_hid/src/setup/run.rs#L45-L63 "reprobe")).
 
 ## See also
 

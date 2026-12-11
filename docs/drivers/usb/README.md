@@ -42,7 +42,7 @@ For each controller ([`userland/capsule_driver_xhci/src/setup/sequence.rs:41-65`
 
 - It claims the controller from the [hardware broker](../../overview/glossary-hardware-broker.md#hardware-broker), turns on bus mastering and maps BAR0 up to 512 KiB, enough for the Intel doorbells at 0x3000 and extended capabilities near 0x8000 ([`userland/capsule_driver_xhci/src/setup/mmio_map.rs:26-38`](../../../userland/capsule_driver_xhci/src/setup/mmio_map.rs#L26-L38 "REGISTER_WINDOW_LEN"), `REGISTER_WINDOW_LEN`).
 - It asks for one MSI-X vector. Every completion is decided from the event ring, and the interrupt only parks the driver between polls ([`userland/capsule_driver_xhci/src/setup/irq_bind.rs:29-40`](../../../userland/capsule_driver_xhci/src/setup/irq_bind.rs#L29-L40 "irq_bind"), `irq_bind`).
-- It takes the controller from the legacy USB support of the firmware through USBLEGSUP before the reset (`userland/capsule_driver_xhci/src/controller/legacy_handoff/legacy_handoff.rs:24-43`, `legacy_handoff`).
+- It takes the controller from the legacy USB support of the firmware through USBLEGSUP before the reset ([`userland/capsule_driver_xhci/src/controller/bringup/legacy_handoff/handoff.rs:31-43`](../../../userland/capsule_driver_xhci/src/controller/bringup/legacy_handoff/handoff.rs#L31-L43 "legacy_handoff"), `legacy_handoff`).
 - It waits for CNR to clear, halts and resets the controller, and touches nothing for 1 ms after HCRST, the wait the Linux XHCI_INTEL_HOST quirk gives Intel controllers ([`userland/capsule_driver_xhci/src/controller/bringup/reset.rs:27-42`](../../../userland/capsule_driver_xhci/src/controller/bringup/reset.rs#L27-L42 "POST_HCRST_MS"), `POST_HCRST_MS`).
 - It keeps all DMA below 4 GiB on a controller without 64-bit addressing, and refuses one with no device slots ([`userland/capsule_driver_xhci/src/controller/bringup/reset.rs:27-36`](../../../userland/capsule_driver_xhci/src/controller/bringup/reset.rs#L27-L36 "POST_HCRST_MS"), `refuse_unsupported`).
 - It sets up the scratchpads, the device context array, the command ring and the event ring, starts the controller, powers every root port and runs a No-op command.
@@ -60,7 +60,7 @@ Before a device is addressed, its port is ([`userland/capsule_driver_xhci/src/co
 - reset, with a warm reset for a USB 3 link stuck in Inactive or Compliance, and the reset must finish within 1 s;
 - given 50 ms to recover.
 
-Every port is reset before it is addressed, a USB 3 port that is already enabled included, because another class driver may have addressed and released the device on it (`userland/capsule_driver_xhci/src/controller/reset_port.rs:65-70`, `PortAction::Reset`).
+Every port is reset before it is addressed, a USB 3 port that is already enabled included, because another class driver may have addressed and released the device on it ([`userland/capsule_driver_xhci/src/controller/port/action.rs:28-41`](../../../userland/capsule_driver_xhci/src/controller/port/action.rs#L28-L41 "port_action"), `PortAction::Reset`).
 
 ## Transfers
 

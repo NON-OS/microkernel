@@ -21,10 +21,12 @@ things in order ([`src/hardware/broker/claim/claim.rs:26-48`](../../src/hardware
 
 1. It refuses a device someone already holds and records the caller with a fresh
    epoch.
-2. It attaches a PCI device to the caller [IOMMU
-   domain](../overview/glossary-hardware-broker.md#iommu-domain) through `attach`, which gives a
-   record with no PCI address, such as the PS/2 or an ACPI I2C record, no domain
-   (`src/hardware/broker/confine/attach.rs:34-105`).
+2. It attaches a PCI device to the [IOMMU
+   domain](../overview/glossary-hardware-broker.md#iommu-domain) of the caller through `attach`. A
+   record with no PCI address, such as the PS/2 or an ACPI I2C record, is confined
+   through its `iommus` when the firmware description names them, and otherwise
+   gets no domain unless `verdict` refuses it
+   ([`src/hardware/broker/confine/attach.rs:35-47`](../../src/hardware/broker/confine/attach.rs#L35-L47 "attach_as")).
 3. It brings a PCI function to power state D0 with `power_on_device`, because
    firmware may leave an LPSS function in D3 with its registers dead
    (`src/hardware/broker/power.rs:23-33`).

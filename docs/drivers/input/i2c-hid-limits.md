@@ -26,10 +26,9 @@ they are checked. What they are is in [I2C-HID touchpads](i2c-hid.md).
 - Not supported: I2C keyboards and other HID-over-I2C devices that are not
   pointers, interrupt-driven transfers and DMA.
 - No touch, report or gesture is stored. Each report is decoded, posted and
-  dropped. With Debug, the driver writes the first 16 bytes of each of its first
-  six raw reports to the console as `[i2chid] frm` lines, so a decode can be
-  checked against the wire (`frame_dumps`,
-  `userland/capsule_driver_i2c_hid/src/input/poll/read_frame.rs:55-58`).
+  dropped. The console lines of the driver say what it bound, gave up or left,
+  and never print a report, frame or device identifier
+  ([`userland/capsule_driver_i2c_hid/src/diag.rs:17-24`](../../../userland/capsule_driver_i2c_hid/src/diag.rs#L17-L24 "line")).
 
 ## How this is checked
 
