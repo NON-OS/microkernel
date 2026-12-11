@@ -26,7 +26,7 @@ pub fn say(words: &[&[u8]]) {
         line.extend_from_slice(w);
     }
     line.push(b'\n');
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(&line);
 }
 
 /// `n` in decimal, at least `width` digits.

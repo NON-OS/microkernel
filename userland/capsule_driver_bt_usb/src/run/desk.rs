@@ -26,7 +26,7 @@ use core::cell::{RefCell, RefMut};
 use super::kept::Kept;
 use super::serve::{now, serve};
 use crate::nbtc::Board;
-use nonos_libc::mk_ipc_recv_from;
+use nonos_libc::ipc_recv_from;
 
 const INBOX: u64 = 0;
 /// Room for any NBTC request: the header and five octets at most; a longer
@@ -56,7 +56,7 @@ impl Desk {
         loop {
             let left = until.saturating_sub(now()).max(1);
             let mut from = 0u32;
-            let n = mk_ipc_recv_from(INBOX, rx.as_mut_ptr(), rx.len(), left, &mut from);
+            let n = ipc_recv_from(INBOX, &mut rx[..], left, &mut from, None);
             if n <= 0 {
                 return;
             }

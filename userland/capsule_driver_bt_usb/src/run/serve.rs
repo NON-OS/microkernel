@@ -21,7 +21,7 @@ use core::cell::RefCell;
 use super::kept::Kept;
 use crate::nbtc::wire::REPLY_MAX;
 use crate::nbtc::{answer, busy, caller, Board};
-use nonos_libc::{mk_ipc_reply, mk_service_lookup, mk_uptime_ms};
+use nonos_libc::{ipc_reply, mk_service_lookup, mk_uptime_ms};
 
 pub(super) fn serve(board: &RefCell<Board<Kept>>, request: &[u8], from: u32) {
     let who = caller(from, owner_of);
@@ -32,7 +32,7 @@ pub(super) fn serve(board: &RefCell<Board<Kept>>, request: &[u8], from: u32) {
     };
     // A sender that called nothing has no reply waiting; the kernel finds
     // none to pair this with and the reply goes nowhere, which is right.
-    let _ = mk_ipc_reply(from, tx.as_ptr(), n);
+    let _ = ipc_reply(from, &tx[..n]);
 }
 
 pub(super) fn now() -> u64 {

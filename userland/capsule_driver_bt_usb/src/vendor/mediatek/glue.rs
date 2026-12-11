@@ -10,7 +10,7 @@
 use alloc::vec::Vec;
 
 use nonos_bt_hci::usb::Setup;
-use nonos_libc::{crypto_hash, mk_debug, mk_install_source};
+use nonos_libc::{crypto_hash, slice::bytes::debug_line, mk_install_source};
 use nonos_usbnet::Bus;
 
 use super::port::Port;
@@ -50,7 +50,7 @@ pub fn say(words: &[&[u8]]) {
     let mut line: Vec<u8> = b"bt-usb: ".to_vec();
     words.iter().for_each(|w| line.extend_from_slice(w));
     line.push(b'\n');
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(&line);
 }
 
 /// `n` in decimal.
