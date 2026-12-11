@@ -52,6 +52,12 @@ background job and answers `STATUS_STARTED`; the window polls `OP_RESULT`
 each tick and may `OP_CANCEL` a proof. A second job while one runs is
 answered `STATUS_BUSY` with the name of the running job (`src/jobs.rs`).
 
+`OP_POOL_ADDRESS` (19) answers at once with the address of the shielded pool
+account at tree depth 26 that the words open: account 0 of
+`shielded-pool-core` (NON-OS/shielded-pool `a341691`), as `address` (nonos1
+text) and `fingerprint`. The words come in the request, are held in the same
+zeroing wrapper as an open, and nothing is stored (`src/ops/pool_address.rs`).
+
 | Status | Meaning |
 |---|---|
 | `0` OK | the answer is in the body |

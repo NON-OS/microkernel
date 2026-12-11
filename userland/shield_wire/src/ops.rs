@@ -21,17 +21,17 @@ pub const SERVICE: &[u8] = b"nonos.shield";
 
 /// Whether a wallet is stored, unlocked, its nox1 address, balances, where
 /// the store is kept (`kept`, memory or volume) and the job the worker is
-/// running (`job`), and the account's history from its store: `history=1`
+/// running (`job`), and the history of the account from its store: `history=1`
 /// then one `entry` value an entry, `kind|coin|amount|stage|tx|at`, oldest
 /// first. Answered at once.
 pub const OP_STATE: u16 = 1;
-/// Open the shield from the wallet's recovery words, or unlock the one
+/// Open the shield from the recovery words of the wallet, or unlock the one
 /// stored. Fields: the 0x account, then the words, space separated.
 pub const OP_OPEN_WORDS: u16 = 2;
 /// Open the shield from a private key, for a wallet imported from one.
 /// Fields: the 0x account, then the key in hex.
 pub const OP_OPEN_KEY: u16 = 3;
-/// Read the pool's whole history and find this wallet's notes. A job.
+/// Read the whole history of the pool and find the notes of this wallet. A job.
 pub const OP_SYNC: u16 = 4;
 /// Review a deposit into the pool. Fields: coin (ETH or NOX), amount. A job.
 pub const OP_REVIEW_SHIELD: u16 = 5;
@@ -47,7 +47,7 @@ pub const OP_SEND: u16 = 8;
 pub const OP_WITHDRAW: u16 = 9;
 /// Follow the last spend: landed, waiting, republished, or spent
 /// elsewhere, and whether settling it yourself is offered. A job; in its
-/// RESULT the follow's own state is `job_state` (`Values::put_job`). Each
+/// RESULT the state of the follow is `job_state` (`Values::put_job`). Each
 /// spend kept before the last is one `earlier` value,
 /// `id|state|minutes|self_settle|tx`, oldest first; one that landed is
 /// reported once and then forgotten.
@@ -67,3 +67,7 @@ pub const OP_RESULT: u16 = 15;
 /// Forget the open session and stop a proof in flight; the sealed store
 /// stays. Answered at once, whatever the store is doing.
 pub const OP_LOCK: u16 = 16;
+/// The address of the shielded pool account at tree depth 26 the recovery
+/// words open: account 0, as `address` (nonos1 text) and `fingerprint`.
+/// Fields: the words, space separated. Answered at once; nothing stored.
+pub const OP_POOL_ADDRESS: u16 = 19;

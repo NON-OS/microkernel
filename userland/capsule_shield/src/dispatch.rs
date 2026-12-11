@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Each op to its answer: the quick ones at once, the long ones on the
-//! worker. Only a wallet window's request reaches here (service.rs).
+//! worker. The request of Only a wallet window reaches here (service.rs).
 
 use shield_wire::*;
 
@@ -31,6 +31,7 @@ pub(crate) fn dispatch(op: u16, body: &str) -> (i32, String) {
         OP_OPEN_WORDS => job("open", opening(f, ops::open_words)),
         OP_OPEN_KEY => job("open", opening(f, ops::open_key)),
         OP_LOCK => now(ops::lock()),
+        OP_POOL_ADDRESS => now(opening(f, ops::pool_address)()),
         OP_RESULT => answer(STATUS_OK, &jobs::result()),
         OP_CANCEL => now(ops::cancel()),
         OP_FRESH_ADDRESS if fields.first() == Some(&FRESH_ONCE) => {
