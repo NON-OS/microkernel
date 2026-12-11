@@ -15,8 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The counter stamp of the router on CURSOR_UPDATE (its second version): the
-//! frame that shows the input says the span in nanoseconds beside the
-//! milliseconds, and the two agree within a millisecond. Both come from one
+//! frame that shows the input says router to flip in nanoseconds beside the
+//! posted-to-flip milliseconds. Router to flip starts at the router
+//! receipt, so it is never end to end; the two agree within a millisecond
+//! where the router takes the input at once. Both come from one
 //! counter, the uptime milliseconds of the kernel being that counter at the
 //! the rate of clock page rounded down. The router takes the input at or after
 //! the kernel posted it, so the nanoseconds are never more than a
@@ -34,7 +36,7 @@ fn ms_at(c: u64, hz: u64) -> u64 {
 #[test]
 fn the_input_line_says_both_spans() {
     let line = input(7, 12, Some(11_500_000));
-    assert_eq!(line, "[FTRACE] # input frame=7 posted_to_flip_ms=12 posted_to_flip_ns=11500000\n");
+    assert_eq!(line, "[FTRACE] # input frame=7 posted_to_flip_ms=12 router_to_flip_ns=11500000\n");
 }
 
 #[test]

@@ -19,8 +19,9 @@ after the input was posted it was handed out (frame_pacer/trace/line.rs)."""
 import re
 
 LINE = re.compile(r"\[FTRACE\] # input frame=\d+ posted_to_flip_ms=(\d+)")
-# The same span from the counter stamp of the router, where the line has it.
-NS = re.compile(r"\[FTRACE\] # input frame=\d+ posted_to_flip_ms=\d+ posted_to_flip_ns=(\d+)")
+# Router to flip: from the counter stamp of the router as it took the input, where
+# the line has it; it starts at the receipt of the router, never the post of the kernel.
+NS = re.compile(r"\[FTRACE\] # input frame=\d+ posted_to_flip_ms=\d+ router_to_flip_ns=(\d+)")
 
 
 def spread(log):

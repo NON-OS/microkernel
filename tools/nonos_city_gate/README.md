@@ -90,6 +90,20 @@ Settings says on the serial line that it stored it. A screen that does not
 come about is a FAILED row naming its step, and an index with no shot in
 it is refused.
 
+## Input latency
+
+    tools/nonos-city-gate --latency --size 1920x1080 --out gate/latency.json
+
+Turns the frame trace of the compositor on and moves the pointer through QMP.
+Each frame that shows a move says two spans. Posted to flip, in
+milliseconds, runs from the kernel post of the input to the frame handed
+out. Router to flip, in nanoseconds, runs from the input router
+cycle-counter reading as it took the input from the ring of the kernel to the
+same frame; it is there only where the clock page of the kernel lets user code
+read the counter. Router to flip starts at the receipt of the router, so it is
+the router and the share of the compositor and never end to end. The gate
+prints the p50, p99 and max of each.
+
 ## Exit
 
 0 with the result printed as JSON; 1 with the reason when the image does
