@@ -1,7 +1,7 @@
 # Booting the image under QEMU (GUI, headless, serial, GDB, TPM), plus the
 # static and verification gates that run over the built kernel.
 
-.PHONY: nonos-mk-boot-matrix nonos-mk-boot-matrix-esp-eth nonos-mk-boot-matrix-esp-smp nonos-mk-boot-matrix-esp-up nonos-mk-check-caps nonos-mk-debug nonos-mk-plan-a-runtime nonos-mk-run nonos-mk-run-input-probe-inject-serial-log nonos-mk-run-iommu-serial-log nonos-mk-run-nat nonos-mk-run-net nonos-mk-run-serial nonos-mk-run-serial-log nonos-mk-run-serial-nat nonos-mk-run-serial-net nonos-mk-run-smp-serial-log nonos-mk-scan nonos-mk-static nonos-mk-swtpm-start nonos-mk-swtpm-stop nonos-mk-verify nonos-mk-verify-fast
+.PHONY: nonos-mk-boot-matrix nonos-mk-boot-matrix-esp-eth nonos-mk-boot-matrix-esp-smp nonos-mk-boot-matrix-esp-up nonos-mk-check-caps nonos-mk-debug nonos-mk-plan-a-runtime nonos-mk-run nonos-mk-run-input-probe-inject-serial-log nonos-mk-run-iommu-serial-log nonos-mk-run-nat nonos-mk-run-net nonos-mk-run-serial nonos-mk-run-serial-log nonos-mk-run-serial-log-image nonos-mk-run-serial-nat nonos-mk-run-serial-net nonos-mk-run-smp-serial-log nonos-mk-scan nonos-mk-static nonos-mk-swtpm-start nonos-mk-swtpm-stop nonos-mk-verify nonos-mk-verify-fast
 
 # Build a kernel profile, then pack the ESP from it.
 #
@@ -266,6 +266,12 @@ nonos-mk-run-serial-net:
 
 nonos-mk-run-serial-nat:
 	@$(MAKE) --no-print-directory QEMU_NET_MODE=nat nonos-mk-run-serial
+
+# What nonos-mk-run-serial-log boots, built and not booted: the selftest
+# linux lane builds it first under its build bound (tools/nonos_selftest/
+# linux_lane.py), so the bound of the boot is the boot alone.
+nonos-mk-run-serial-log-image: $(QEMU_BLK_IMG) $(QEMU_BLK_STORE_STAMP) $(QEMU_LANE_IMAGES)
+	$(call nonos_kernel_and_esp,nonos-mk-desktop-gui-prod)
 
 nonos-mk-run-serial-log: $(QEMU_BLK_IMG) $(QEMU_BLK_STORE_STAMP) $(QEMU_LANE_IMAGES)
 	$(call nonos_kernel_and_esp,nonos-mk-desktop-gui-prod)

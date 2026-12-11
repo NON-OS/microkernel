@@ -29,7 +29,8 @@ def refusal(boots, root, built):
     """Why this plan may not run, or None."""
     tree = os.path.realpath(os.path.join(root, TREE))
     for b in boots:
-        if b.cmd[0] == "make" and os.path.realpath(b.cwd) != tree:
+        makes = b.cmd[0] == "make" or (b.build or [""])[0] == "make"
+        if makes and os.path.realpath(b.cwd) != tree:
             return f"{b.name} would run make in {b.cwd}, which signs with the keys there"
         key = b.env.get("NONOS_SIGNING_KEY")
         if key and not os.path.realpath(key).startswith(tree + os.sep):

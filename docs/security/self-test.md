@@ -31,8 +31,8 @@ nix develop --command tools/nonos-selftest --only capsule --iommu
 | `--only NAME` | one boot, `capsule`, `attest` or `linux`; repeat for more. The checker then judges those boots' attacks alone, and the report `boots` line names them |
 | `--iommu` | the capsule boot behind an emulated Intel IOMMU, through `nix run .#qemu` `--lane iommu=intel` |
 | `--no-build` | use the copy under `target/dev/tree`, its throwaway keys and its sealed image as they are; refused when any of them is missing |
-| `--timeout S` | seconds each boot may take, make build included (default 3600) |
-| `--build-timeout S` | seconds the selftest image build and seal may take (default 7200) |
+| `--timeout S` | seconds each boot may take (default 3600); the build of the linux boot is not in it |
+| `--build-timeout S` | seconds each build may take: the selftest image build and seal, and the image of the linux lane (default 7200) |
 | `--out DIR` | where the logs and the report go (default `target/selftest`) |
 
 Each boot runs in a process group of its own and is stopped as a whole: once the lines
@@ -56,7 +56,13 @@ them. With the capsule boot planned it also seals the `selftest-dev` image; with
   signing key, so it signs with the copy throwaway trust anchor and `proof_io` keys.
 - **linux** is make `nonos-mk-run-serial-log` with `NONOS_DEV=1 NONOS_LINUX_GUESTS=1
   LINUX_GUEST_SET=suite`, inside the copy. `userland/linux_guests/Guests.mk` mints its
-  scratch guest publishers under the copy `.keys/`.
+  scratch guest publishers under the copy `.keys/`. Its image is built first, under
+  `--build-timeout`: the kernel, the ESP and the store, with every guest built and the
+  capsules and guests enrolled (`tools/nonos_selftest/linux_lane.py`). Only then does the
+  boot start, under `--timeout`, and make finds that image current. With `--no-build`
+  the image is used as it is.
+
+Each step prints its seconds, as `selftest: linux build: exited 0 after N s`.
 
 Before anything runs, `tools/nonos_selftest/guard.py` refuses a plan with a make boot
 outside the copy, or a signing key outside it (exit 2). No row needs the release seal.
@@ -67,7 +73,7 @@ outside the copy, or a signing key outside it (exit 2). No row needs the release
 |---|---|---|---|
 | capsule | `userland/capsule_attack`, the last capsule init spawns | `cap-escape`, `foreign-memory`, `service-squat`, `held-escape`, `deputy-escape`, `reply-twice`, `fault-containment` | its `[ATTACK-FAULT]` line is in the log, plus 30 s |
 | attest | the spawn gate of the probe kernel, against four tampered trailers (`src/userspace/attest_refusal`) | `trailer-flip`, `trailer-extra-cap`, `trailer-kernel-kind`, `trailer-stale-epoch` | make lane ends; it stops QEMU at 240 s |
-| linux | `/bin/suite` under the Linux personality (`userland/linux_guests`) | `linux-fs-escape`, `linux-foreign-memory`, `linux-raw-syscall` | all three attacks are in the log, plus 10 s |
+| linux | `/bin/suite` under the Linux personality (`userland/linux_guests`) | `linux-fs-escape`, `linux-foreign-memory`, `linux-raw-syscall` | all three attacks are in the log, plus 10 s; or at once on a panic, on no attack line 1200 s after the first serial line, or on nothing new 300 s after the last |
 
 ### A panic inside a box
 

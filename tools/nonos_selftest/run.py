@@ -19,6 +19,7 @@
 
 import os
 import shlex
+import time
 
 from . import watch
 
@@ -28,10 +29,14 @@ RAN = ("seen", "exited 0", "planned")
 
 
 def start(name, cmd, log, until, settle, bound, cwd=None, env=None, fail=None):
+    """How it ended, and its seconds on the line the report keeps."""
+    t = time.monotonic()
     try:
-        return watch.run(cmd, log, until, settle, bound, cwd, env, fail)
+        how = watch.run(cmd, log, until, settle, bound, cwd, env, fail)
     except OSError as e:
-        return f"cannot start {e.filename or cmd[0]}: {e.strerror}"
+        how = f"cannot start {e.filename or cmd[0]}: {e.strerror}"
+    print(f"selftest: {name}: {how} after {time.monotonic() - t:.0f} s", flush=True)
+    return how
 
 
 def prepare(cmd, bound, dry):
@@ -41,7 +46,15 @@ def prepare(cmd, bound, dry):
     return how if how in ("planned", "exited 0") else f"build {how}"
 
 
-def boot(b, bound, dry):
+def boot(b, bound, dry, build_bound=None):
+    """The boot, after its own build when it has one and the build is asked
+    for (build_bound); the build bound is never that of the boot."""
+    if b.build and build_bound:
+        print(f"selftest: {b.name} build: (in {b.cwd}) {shlex.join(b.build)}", flush=True)
+        if not dry:
+            how = start(f"{b.name} build", b.build, os.devnull, [], 0, build_bound, b.cwd, b.env)
+            if how != "exited 0":
+                return f"build {how}"
     print(f"selftest: {b.name}: (in {b.cwd}) {shlex.join(b.cmd)}", flush=True)
     if dry:
         return "planned"

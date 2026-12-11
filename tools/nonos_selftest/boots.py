@@ -24,7 +24,7 @@ import collections
 import os
 import re
 
-from . import probe, startup
+from . import linux_lane, probe, startup
 
 TREE = "target/dev/tree"
 DEV_IMAGE = f"{TREE}/target/release/selftest-dev/nonos.img"
@@ -33,7 +33,8 @@ DEV_IMAGE = f"{TREE}/target/release/selftest-dev/nonos.img"
 # the log, end the boot after `settle` seconds; with none the command ends by
 # itself. cwd: where it runs. env: what it adds to the environment. fail: the
 # log so far to why the boot cannot show its patterns any more, or None.
-Boot = collections.namedtuple("Boot", "name cmd log until settle cwd env fail", defaults=(None,))
+# build: what makes the image of the boot first, under the build bound, or None.
+Boot = collections.namedtuple("Boot", "name cmd log until settle cwd env fail build", defaults=(None, None))
 
 START = re.compile(r"\[ATTACK-START\] capsule pid (\d+)")
 DONE = "[ATTACK-DONE] capsule"
@@ -164,12 +165,10 @@ def attest(root, out):
 
 
 def linux(root, out):
-    """/bin/suite under the Linux personality, make lane in the copy."""
+    """/bin/suite under the Linux personality (linux_lane.py)."""
     log = os.path.join(out, "linux.log")
-    cmd = ["make", "--no-print-directory", "nonos-mk-run-serial-log", "NONOS_DEV=1",
-           "NONOS_LINUX_GUESTS=1", "LINUX_GUEST_SET=suite", f"QEMU_SERIAL_LOG={log}", TEST_IMAGE]
-    until = [rf"\[ATTACK\] {a} " for a in ("linux-fs-escape", "linux-foreign-memory", "linux-raw-syscall")]
-    return Boot("linux", cmd, log, until, 10, *in_copy(root))
+    return Boot("linux", linux_lane.boot_cmd(log), log, linux_lane.until(), 10, *in_copy(root),
+                linux_lane.Stalled(), linux_lane.build_cmd())
 
 
 NAMES = ("capsule", "attest", "linux")

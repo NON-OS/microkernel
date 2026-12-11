@@ -43,8 +43,8 @@ def main(argv=None):
     ap.add_argument("--out", default="target/selftest", help="where the logs and the report go")
     ap.add_argument("--iommu", action="store_true", help="the capsule boot behind a vIOMMU (--lane iommu=intel)")
     ap.add_argument("--no-build", action="store_true", help="use the copy, its keys and its image as they are")
-    ap.add_argument("--timeout", type=int, default=3600, help="seconds each boot may take, its build in make's")
-    ap.add_argument("--build-timeout", type=int, default=7200, help="seconds the selftest image's build may take")
+    ap.add_argument("--timeout", type=int, default=3600, help="seconds each boot may take")
+    ap.add_argument("--build-timeout", type=int, default=7200, help="seconds each build may take: the selftest image's, the linux lane's")
     ap.add_argument("--dry-run", action="store_true", help="print the commands and run nothing")
     a = ap.parse_args(argv)
     if a.timeout <= 0 or a.build_timeout <= 0:
@@ -61,7 +61,8 @@ def main(argv=None):
         results.append(("build", run.prepare(build.prepare([b.name for b in plan]), a.build_timeout, a.dry_run)))
         if results[0][1] not in run.RAN:
             return run.verdict(results, 0)
-    results += [(b.name, run.boot(b, a.timeout, a.dry_run)) for b in plan]
+    build_bound = None if a.no_build else a.build_timeout
+    results += [(b.name, run.boot(b, a.timeout, a.dry_run, build_bound)) for b in plan]
     return run.verdict(results, check.judge(plan, os.path.abspath(a.out), a.dry_run))
 
 
