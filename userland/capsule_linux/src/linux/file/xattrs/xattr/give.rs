@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `give`: size 0 returns the length only, a smaller buffer is ERANGE, else the bytes are
+//! copied out.
+
 /* An attribute value or the list, given back as Linux gives it. */
 
 use alloc::vec::Vec;

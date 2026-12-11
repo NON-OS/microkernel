@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.tcp STATE: one byte holding the connection `State` discriminant.
+
 use crate::protocol::{E_BAD_LEN, E_NO_SOCKET, E_OK, OP_STATE};
 use crate::server::handlers::io::u32_at;
 use crate::server::parse_req::Request;

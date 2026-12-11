@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `NetState` (interface, sockets, NIC, DHCP and up to 3 DNS sockets) and `Lease`.
+
 use smoltcp::iface::{Interface, SocketHandle, SocketSet};
 
 use crate::device::NicDevice;

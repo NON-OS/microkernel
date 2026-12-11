@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The getxattr, setxattr, listxattr and removexattr families over the table of the family.
+
 /*
  * The xattr calls: get, set, list and remove, by path (following the last
  * link or not) and by descriptor, on the table of the family (xattrs/xattr_table/).

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `lend` and `with`: the family view held for one call, an empty view taking it back.
+
 /* The view the family lends /proc for one call. */
 
 use alloc::vec::Vec;

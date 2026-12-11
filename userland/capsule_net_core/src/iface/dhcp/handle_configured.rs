@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_configured`: installs a new lease address and default route, replaces
+//! the DNS sockets with one per named server, records the lease and logs it.
+
 use smoltcp::iface::{Interface, SocketSet};
 use smoltcp::wire::IpCidr;
 

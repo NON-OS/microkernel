@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Per-process exec records that /proc reads for exe, comm, cmdline and environ.
+
 /*
  * What each program of the family was started as: the file, its name, and
  * where its arguments and environment lie in its own memory.

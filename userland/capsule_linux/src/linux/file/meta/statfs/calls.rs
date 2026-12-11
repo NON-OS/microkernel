@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `statfs` by path (ENOENT for a missing name) and `fstatfs` by descriptor, a descriptor
+//! with no path reported as on the root mount.
+
 /* statfs and fstatfs. */
 
 use crate::linux::abi::errno;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `node` and `content`: a /proc path node and bytes, made at each call from the lent
+//! family view; ENOENT for a path nothing makes.
+
 /*
  * A /proc path node, and the bytes of a /proc file, made now from the view the
  * family lent for the call.

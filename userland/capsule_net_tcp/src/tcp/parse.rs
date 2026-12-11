@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse`: the header of a segment, data offset of at least 5 words, a zero checksum
+//! over the pseudo-header, and its MSS and window scale options.
+
 use super::checksum::compute;
 use super::header::{TcpHeader, HDR_LEN_MIN};
 use super::options::{peer_mss, peer_wscale};

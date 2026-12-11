@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `with_iface`: runs a closure on the interface, socket set and NIC while a stack exists.
+
 use smoltcp::iface::{Interface, SocketSet};
 
 use crate::device::NicDevice;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mounts`, `mountinfo` and `filesystems`: the mount files of /proc written from the MOUNTS
+//! table, the parent of each mount found by the parent path of its point.
+
 /* mounts, mountinfo and filesystems, written from the table. */
 
 use alloc::vec::Vec;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `take_orphans`: removes every non-TIME-WAIT entry whose owner has ended and
+//! returns the TCBs of those a peer still holds open, for reset.
+
 /*
  * Connections whose owner ended without closing them. Only the project can
  * close or read one, so each stayed for good, holding a place in the table

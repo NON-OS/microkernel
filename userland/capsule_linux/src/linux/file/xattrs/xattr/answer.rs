@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `answer`: one xattr op on a path, EOPNOTSUPP on made or broker files (list is empty),
+//! names checked, EROFS for set or remove where nothing is writable, values up to 65537 read.
+
 /* One xattr call answered from the table of the family. */
 
 use crate::linux::abi::errno;

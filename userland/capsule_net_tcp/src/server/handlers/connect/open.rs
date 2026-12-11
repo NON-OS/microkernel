@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `connection`: a SynSent entry from an ephemeral port with the ISS of the pair and
+//! the normalised SYN window; returns the handle and the TCB to send the SYN from.
+
 use crate::state::{local_ip, next_ephemeral, TABLE};
 use crate::tcp::{Endpoint4, State, Tcb};
 

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `TABLE`, the connection table, with its lookups, limits and reaping.
+
 mod half_open;
 mod linger;
 mod lookup;

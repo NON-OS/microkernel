@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse`: a /proc path to `At`, with self, thread-self and mounts as links, and a bare
+//! thread id answered as that thread, unlisted, as Linux does.
+
 /* What each path under /proc names. */
 
 use super::super::super::synth::num;

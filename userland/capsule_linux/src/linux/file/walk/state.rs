@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Walk`, the names left and walked, the root floor and link hops; `up` stops at the
+//! floor, `enter_link` splices the names of a target in; `names` and `joined` split and join.
+
 /* Where a walk has got to, and the names of a path. */
 
 use alloc::collections::VecDeque;

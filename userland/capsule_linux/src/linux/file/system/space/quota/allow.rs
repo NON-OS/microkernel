@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `allows`, `home_allows` and `copies_allow`: ENOSPC only when a change grows bytes or
+//! names past the ceiling, so shrinking or removing is always taken.
+
 /* Which changes the quota takes, to the store and to the copies of the family. */
 
 use super::super::super::declared::{HOMES, HOME_NAMES, PRIVATE, PRIVATE_NAMES};

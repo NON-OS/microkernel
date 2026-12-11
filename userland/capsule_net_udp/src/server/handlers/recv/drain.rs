@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `drain_one`: polls one segment from net.ip and queues it on the bind for its
+//! destination port; errors and unbound ports drop it.
+
 use crate::ip_client::{poll_segment, RecvError, UdpInbound};
 use crate::state::STATE;
 use crate::udp::parse as udp_parse;

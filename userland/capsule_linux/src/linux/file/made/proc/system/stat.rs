@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `stat`: /proc/stat with the family user, system and idle ticks on each cpu line,
+//! ctxt, btime and process counts; `ticks` gives uptime and idle ticks.
+
 /* /proc/stat, and the ticks the family ran and did not. */
 
 use alloc::vec::Vec;

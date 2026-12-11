@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.tcp CONNECT: endpoint parsing, ephemeral ports and socket setup.
+
 mod endpoint;
 mod ephemeral;
 mod handle;

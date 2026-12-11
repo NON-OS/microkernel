@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `transmit`: always grants smoltcp a TX token for the driver port.
+
 use crate::device::types::NicTxToken;
 
 pub fn transmit(port: u32) -> Option<NicTxToken> {

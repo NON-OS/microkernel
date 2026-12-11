@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `iss_for`: the initial sequence number, the clock in ms plus SipHash-2-4 of the
+//! address and port pair under the key of the table.
+
 use crate::clock::now_ms;
 use crate::tcp::siphash24;
 

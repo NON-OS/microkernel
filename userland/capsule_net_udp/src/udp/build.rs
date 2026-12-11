@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `build`: an 8-byte UDP header and payload with the RFC 768 pseudo-header checksum.
+
 use super::checksum::compute;
 use super::header::{CHECKSUM_OFFSET, HDR_LEN};
 

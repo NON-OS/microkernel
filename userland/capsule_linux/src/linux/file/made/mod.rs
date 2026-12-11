@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The made trees /dev, /proc and /sys, and the family view they read.
+
 /*
  * The trees the personality makes, /dev, /proc and /sys, and what
  * they read of the family.

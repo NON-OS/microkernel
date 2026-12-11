@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Reads and writes of a file at an offset, shared by every read and write call.
+
 /*
  * The bytes of a file descriptor at an offset, in and out. read, write,
  * the p- and v- forms, sendfile and copy_file_range all come here, so a

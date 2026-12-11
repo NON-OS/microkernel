@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Path walking through link-table and /dev, /proc links, with `..` never above the root.
+
 /*
  * Following a path through the links in it: the image, and the ones
  * /dev and /proc make (/proc/self, /dev/fd, /proc/<pid>/cwd, /root, /exe).
@@ -26,11 +28,11 @@
  * socket, is not walked through, as Linux cannot walk through it either.
  */
 
-mod walk_core;
 mod link;
 mod path;
 mod state;
 mod step;
+mod walk_core;
 
 pub use path::{walk, walk_under};
 pub use step::{follow, Step};

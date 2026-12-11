@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BindEntry`: a bound port, its owner, and a receive ring of up to 32 segments.
+
 use alloc::collections::VecDeque;
 
 use crate::ip_client::UdpInbound;

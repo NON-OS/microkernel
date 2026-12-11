@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One source for stat, lstat, fstat, fstatat and statx metadata.
+
 /*
  * What stat says about a path or a descriptor, from one place, so stat,
  * lstat, fstat, fstatat and statx never disagree.

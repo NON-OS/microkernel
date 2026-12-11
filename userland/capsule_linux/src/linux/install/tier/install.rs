@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Tier `install`: the program checked against the listed pin, each model ensured on the
+//! volume, the fetcher run for any missing, and the count of verified files logged.
+
 /*
  * Installing a shipped tier: the program must be the one the market
  * listed, and the model is a dependency, never a package (`model_dep`).

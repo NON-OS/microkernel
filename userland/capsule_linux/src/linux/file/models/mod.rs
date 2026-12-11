@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! /models: read-only pinned model files on the data volume, kept only if their SHA-256 matches.
+
 /*
  * /models: model files on the data volume of the machine, read-only.
  *

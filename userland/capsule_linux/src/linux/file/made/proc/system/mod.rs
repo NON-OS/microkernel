@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! /proc system-wide files, from the declared system and the usage of the family.
+
 /*
  * /proc system-wide files, as NONOS declares the system to a family.
  *

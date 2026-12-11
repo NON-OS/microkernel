@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `build`: a `Meta` into the 144-byte x86_64 struct stat, owner root, 4096-byte blocks,
+//! and ctime equal to mtime.
+
 /* struct stat, x86_64 layout. */
 
 use super::shape::{blocks, Meta, STAT_LEN};

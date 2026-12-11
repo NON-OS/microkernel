@@ -14,14 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `walk` and `walk_under`: a path walked a name at a time under `/` or a given root, with
+//! a check asked at each step whose refusal ends the walk.
+
 /* Following a path, a name at a time, under a root. */
 
 use alloc::vec::Vec;
 
 use crate::linux::guest::Guest;
 
-use super::walk_core::{walk_with, Step};
 use super::link::link_at;
+use super::walk_core::{walk_with, Step};
 
 /*
  * The walk `follow` makes, with `check` asked about each step first; its

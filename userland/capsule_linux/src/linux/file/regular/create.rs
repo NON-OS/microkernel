@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `create`: O_CREAT makes an empty held copy, EROFS outside writable directories, ENOSPC
+//! past the names quota, with mode masked by umask.
+
 /* A file made by O_CREAT, with the mode it was asked for. */
 
 use alloc::vec::Vec;

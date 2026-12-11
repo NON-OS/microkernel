@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `fstat` and `newfstatat`, and `look`, the size of a followed path and whether it is a
+//! directory, from devices, made trees, held copies, the store or a built-in program.
+
 /* stat, fstat and newfstatat. */
 
 use crate::linux::abi::errno;
@@ -41,7 +44,9 @@ pub fn look(full: &[u8]) -> Option<(u64, bool)> {
     match store::stat_full(&resolve::key(full)) {
         Ok((size, is_dir, _, _)) => Some((size, is_dir)),
         /* A built-in BusyBox program, as node::path shows it. */
-        Err(_) => crate::linux::built_in::serves(full).map(|_| (crate::linux::built_in::size(), false)),
+        Err(_) => {
+            crate::linux::built_in::serves(full).map(|_| (crate::linux::built_in::size(), false))
+        }
     }
 }
 

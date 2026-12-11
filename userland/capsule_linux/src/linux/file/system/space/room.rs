@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `of`: statfs room in 4 KiB blocks, the read-only root sized by its bytes with none
+//! free, /home and /root by the home quota, other rw mounts by the shared scratch quota.
+
 /* The room a mount has. */
 
 use super::super::super::{private, resolve};

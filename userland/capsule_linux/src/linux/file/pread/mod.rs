@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Positional reads and writes: pread64, pwrite64, preadv, pwritev and the v2 forms.
+
 /*
  * The positional forms: pread64, pwrite64, preadv, pwritev, preadv2 and
  * pwritev2. Each reads or writes at the offset it is given and leaves the

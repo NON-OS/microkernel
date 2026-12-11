@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! sysinfo, getrusage and times over the kernel per-thread counters.
+
 /*
  * sysinfo, getrusage and times: what the family has used, as the kernel
  * measured it for the threads of the family (file/system/cpu/), and the system

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.tcp request handlers, one per op.
+
 pub mod accept;
 pub mod close;
 pub mod connect;

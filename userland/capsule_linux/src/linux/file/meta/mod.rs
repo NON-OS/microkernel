@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! File metadata calls: stat, statx, statfs, access, readlink and chmod.
+
 /* What the store knows about a name, and what a program may do with it. */
 
 mod node;

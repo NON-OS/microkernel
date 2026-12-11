@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read` slices the bytes of a made file, rebuilt from /sys or /proc at each call; `write`
+//! answers EACCES for every made file.
+
 /* Reading and writing a made file. */
 
 use alloc::vec::Vec;

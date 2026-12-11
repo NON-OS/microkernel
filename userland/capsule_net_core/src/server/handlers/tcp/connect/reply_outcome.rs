@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `reply_outcome`: The reply of CONNECT, the handle on success, E_NOT_CONNECTED or
+//! E_NO_SOCKET otherwise.
+
 use crate::protocol::tcp::{E_NOT_CONNECTED, E_NO_SOCKET, E_OK, MAGIC_NTCP, OP_CONNECT};
 use crate::server::handlers::tcp::connect::types::ConnectOutcome;
 use crate::server::respond::reply;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `pread64` and `pwrite64` at an offset, EINVAL when negative, ESPIPE for a non-file,
+//! EISDIR for a directory, EPERM when sealed; the offset of the descriptor is restored.
+
 /* pread64 and pwrite64, and the offset they use and give back. */
 
 use crate::linux::abi::errno;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mark`: sets FD_CLOEXEC on the descriptor an open returned, once its number is known.
+
 /*
  * The mark a descriptor carries of how it was opened, and the directory
  * a relative name starts from.

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! sendfile and copy_file_range: bytes from one descriptor to another inside the capsule.
+
 /*
  * sendfile and copy_file_range: bytes from one descriptor to another
  * without passing through the guest.

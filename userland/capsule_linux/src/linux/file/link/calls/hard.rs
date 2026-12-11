@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `linkat`: a hard link made as a copy of up to PROGRAM_MAX bytes, EXDEV across mounts or
+//! from a broker file, EPERM for a directory, and the copy counted against the quota.
+
 /* linkat: a hard link, which here is a copy of the file. */
 
 use super::super::super::at::resolve_at;

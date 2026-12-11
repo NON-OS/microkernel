@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `syn`: a SYN to a listener makes a SynReceived entry (normalised window, the
+//! peer window, scale and MSS) and returns the SYN-ACK TCB; a repeat SYN resends it.
+
 use crate::state::TABLE;
 use crate::tcp::{Endpoint4, State, Tcb, TcpHeader};
 

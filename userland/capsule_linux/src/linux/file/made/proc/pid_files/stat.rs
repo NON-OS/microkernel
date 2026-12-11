@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `stat`: the 52 fields of /proc/<pid>/stat in proc(5) order from the view, usage and exec
+//! record, with the comm written as is between `(` and `) `.
+
 /* /proc/<pid>/stat. */
 
 use alloc::vec::Vec;

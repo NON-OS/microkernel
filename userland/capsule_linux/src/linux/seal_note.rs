@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `seal_app`: notes the app id, and the armed box hash, in slot 0 of the kernel seal
+//! once before the first start; skipped for GTK preparation runs.
+
 use super::say::say;
 
 #[path = "seal_slot.rs"]

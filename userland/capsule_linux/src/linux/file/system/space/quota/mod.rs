@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The quota rules on the writable directories of the family, apart from the store.
+
 /*
  * The quota of the family on its private directories, apart from the store
  * and the calls that ask: what may be kept, and which changes it refuses.

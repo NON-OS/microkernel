@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sysinfo`: uptime, load averages shifted to 16 bits, total and free memory, tmpfs
+//! copies as sharedram, and the thread count, into a 112-byte `struct sysinfo`.
+
 /* sysinfo: the family uptime, load, memory and threads. */
 
 use crate::linux::abi::errno;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `impl Device for NicDevice`: smoltcp receive, transmit and capabilities
+//! calls forwarded to the device modules with the driver port.
+
 use smoltcp::phy::{Device, DeviceCapabilities};
 use smoltcp::time::Instant;
 

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The smoltcp interface: building it, DHCP, link watching, relinking and the poll pump.
+
 pub mod build;
 pub mod dhcp;
 pub mod icmp_socket;

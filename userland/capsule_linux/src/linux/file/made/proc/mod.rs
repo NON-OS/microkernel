@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The made /proc tree: the pid directories of the family and the declared system files.
+
 /*
  * /proc: the processes of the family, and the system as NONOS declares it.
  *

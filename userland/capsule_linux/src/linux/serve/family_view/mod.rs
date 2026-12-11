@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Lending /proc the family view for the one call that may read it.
+
 /*
  * Lending /proc its view of the family, for the one call that may read it.
  *

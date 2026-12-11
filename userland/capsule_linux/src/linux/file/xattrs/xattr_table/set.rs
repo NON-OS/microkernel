@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `set`: EINVAL for flags beyond XATTR_CREATE and XATTR_REPLACE, E2BIG past 64 KiB,
+//! EEXIST for CREATE on an existing name, ENODATA for REPLACE on a missing one.
+
 /* An attribute set, as the flags of the setxattr allow. */
 
 use alloc::vec::Vec;

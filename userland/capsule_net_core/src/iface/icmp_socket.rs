@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `install_icmp_socket`: a smoltcp ICMP socket bound to one echo identifier,
+//! with 8 packet slots of 512 bytes each way.
+
 use smoltcp::iface::{SocketHandle, SocketSet};
 use smoltcp::socket::icmp;
 

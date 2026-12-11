@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ftruncate`: EINVAL for a negative length or a non-file, EPERM when a memfd seal forbids
+//! the size, the size of a memfd recorded, and the copy of a writable file resized first.
+
 /* ftruncate: the file a descriptor holds open, cut or grown. */
 
 use super::super::advice::resize;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CloseWait `step`: takes the peer in-range ACKs and window, answers
+//! out-of-window segments with an ACK, and takes no data after the FIN.
+
 use crate::server::tcp_rx::action::RxAction;
 use crate::server::tcp_rx::transitions::established::{ack_range, handle_ack, reply_ack};
 use crate::state::Entry;

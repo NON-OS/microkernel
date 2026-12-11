@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `LOAD`: when the averages were last advanced, ticks run by then and by exited processes,
+//! and the three averages; `exited` adds the ticks of a process.
+
 /* The state of the load: when it was last taken, and what had run by then. */
 
 use core::cell::RefCell;

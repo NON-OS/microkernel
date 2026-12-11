@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `write` and `resize` on a held copy, mirrored into every shared map of the file, with
+//! gaps and cut ranges reading zero.
+
 /*
  * A copy written, cut or grown, as every shared map of the file in the
  * family sees it (shared_maps). Every write of the bytes of a file ends here:

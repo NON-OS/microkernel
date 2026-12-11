@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.udp HEALTHCHECK: an empty E_OK reply.
+
 use crate::protocol::{E_OK, OP_HEALTHCHECK};
 use crate::server::parse_req::Request;
 use crate::server::respond::respond;

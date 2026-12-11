@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `write_header` and `respond`: the 20-byte NUDP reply header with errno, sent
+//! with the payload in `tx`, or -90 when it does not fit.
+
 use nonos_libc::ipc_reply;
 
 use crate::protocol::MAGIC;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `write_octet_quad`: an IPv4 address as dotted decimal into the 64-byte line buffer.
+
 use crate::iface::dhcp::write_decimal_u8;
 
 pub fn write_octet_quad(buf: &mut [u8; 64], mut pos: usize, quad: [u8; 4]) -> usize {

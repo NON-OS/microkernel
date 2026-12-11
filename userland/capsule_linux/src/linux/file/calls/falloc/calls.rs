@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `fallocate` as tmpfs answers it: EINVAL for a negative offset or empty length,
+//! EOPNOTSUPP for PUNCH_HOLE without KEEP_SIZE or unknown modes, memfds sent to memfd.rs.
+
 /* fallocate, as tmpfs answers it. */
 
 use crate::linux::abi::errno;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_ops`: `data_ops` first, then sysinfo, getrusage, times, the group and id calls,
+//! priority and personality.
+
 /*
  * What the system is and what a process has used, and who it runs as;
  * then the file calls in table_data.

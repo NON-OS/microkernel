@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Entry::rwnd`: RWND_MAX less one MSS for each queued receive block.
+
 use super::types::Entry;
 
 impl Entry {

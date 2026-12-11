@@ -14,12 +14,22 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `step_entry`: routes a segment by connection state (RST, SynSent, SynReceived,
+//! closing, CloseWait, data states) and reports an accept or a timer to arm.
+
 use crate::server::tcp_rx::action::RxAction;
 use crate::server::tcp_rx::{rst, transitions};
 use crate::state::{Entry, TimerKind};
 use crate::tcp::{State, TcpHeader, FLAG_ACK, FLAG_RST};
 
-pub fn step_entry(e: &mut Entry, hdr: &TcpHeader, payload: &[u8], now: u64, accepted: &mut Option<(u32, u32)>, arm: &mut Option<(u32, TimerKind, u64)>) -> RxAction {
+pub fn step_entry(
+    e: &mut Entry,
+    hdr: &TcpHeader,
+    payload: &[u8],
+    now: u64,
+    accepted: &mut Option<(u32, u32)>,
+    arm: &mut Option<(u32, TimerKind, u64)>,
+) -> RxAction {
     if hdr.has_flag(FLAG_RST) {
         return rst::judge(e, hdr);
     }

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! /sys: transparent_hugepage/hpage_pmd_size from the declared value and the online-CPU
+//! files under devices; every other path is ENOENT.
+
 /*
  * /sys: only what programs are known to read, and nothing else.
  *

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Links::remove` and `Links::rename`: a symlink in the link table of the family removed, or
+//! moved over any link at the new name.
+
 /*
  * Removing and moving a symbolic link, for unlink and rename: a link made
  * by symlink lives in this table, not in the store.

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `openat2`: opens the name `check` approved and marks it close-on-exec on O_CLOEXEC.
+
 /* the entry of the openat2. */
 
 use crate::linux::abi::errno;

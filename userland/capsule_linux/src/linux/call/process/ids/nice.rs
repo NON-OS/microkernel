@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `getpriority` and `setpriority`: a per-process nice table, reported as 20 - nice,
+//! where a call that would lower nice (raise priority) gets EACCES.
+
 /*
  * The nice value of each process, as setpriority keeps it and getpriority
  * reports it. NONOS schedules the family threads without reading it.

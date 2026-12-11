@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `punched`: `[at, at + len)` cut to the size of the held file, None when no byte of it lies
+//! inside, so a punched hole never zeroes past the file.
+
 /*
  * The bytes a PUNCH_HOLE with KEEP_SIZE zeroes. Pure, so the host proofs
  * hold it.

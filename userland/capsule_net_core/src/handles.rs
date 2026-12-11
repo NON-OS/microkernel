@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Client socket handles: a table of up to 32 smoltcp sockets keyed by owner pid,
+//! with passive (listener-taken) entries, reaping of ended owners and a full reset.
+
 mod table;
 
 use alloc::vec::Vec;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `UdpInbound` (source, destination, segment), `RecvError`, and a 1500-byte
+//! packet limit.
+
 use alloc::vec::Vec;
 
 pub const MAX_PACKET: usize = 1500;

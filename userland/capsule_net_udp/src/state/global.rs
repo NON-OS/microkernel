@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `STATE`: the net.ip port, the cached local address and the bind table.
+
 use core::sync::atomic::{AtomicU32, Ordering};
 use spin::Mutex;
 

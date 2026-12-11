@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `RetxQueue`: sent segments in order; `ack` drops those wholly at or below
+//! SND.UNA, a FIN counting one.
+
 use alloc::collections::VecDeque;
 use alloc::vec::Vec;
 

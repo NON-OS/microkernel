@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! x86_64 syscall numbers (syscall_64.tbl) for sendfile, flock, truncate, the xattr family,
+//! fallocate, preadv2, close_range, openat2, getrusage, sysinfo, the set*id calls and priority.
+
 /*
  * Syscall numbers for the file, lock, xattr, id and usage calls, transcribed
  * from the x86_64 table.

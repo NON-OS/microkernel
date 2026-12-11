@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.ip dispatch: SEND_PACKET, POLL_PACKET and LIST_SENT to their handlers,
+//! any other op gets E_BAD_OP.
+
 use super::{list_sent, poll, send};
 use crate::protocol::ip::{MAGIC_NIP4, OP_LIST_SENT, OP_POLL_PACKET, OP_SEND_PACKET};
 use crate::server::parse_req::Request;

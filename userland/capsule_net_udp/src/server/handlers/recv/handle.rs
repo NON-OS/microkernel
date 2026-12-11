@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.udp RECV: a queued datagram for the port of the caller, else one drain from
+//! net.ip and a second look, else E_RX_EMPTY.
+
 use crate::ip_client::UdpInbound;
 use crate::protocol::{E_BAD_LEN, E_NO_PORT, E_RX_EMPTY, OP_RECV};
 use crate::server::parse_req::Request;

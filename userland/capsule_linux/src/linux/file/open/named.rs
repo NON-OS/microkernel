@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `open_named`: ELOOP for O_NOFOLLOW on a link, then shm buffers, ptys, devices, /models,
+//! broker files, made trees, and the store or held copy (EEXIST, EISDIR, ENOTDIR, ENOENT).
+
 /* Opening a name once it is walked: links, made trees, the store. */
 
 use alloc::vec::Vec;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `with_dhcp_and_dns_slot`: runs a closure on the interface, sockets, DHCP
+//! handle and DNS slots while a stack exists.
+
 use smoltcp::iface::{Interface, SocketHandle, SocketSet};
 
 use crate::state::globals::NET;

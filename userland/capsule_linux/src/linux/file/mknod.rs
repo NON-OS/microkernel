@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mknodat`: S_IFREG or type 0 makes an empty file under the names quota with mode masked
+//! by umask; device nodes and fifos are refused, EEXIST and EROFS as usual.
+
 /* `mknodat`: a regular file is an empty file; no device node or fifo is made. */
 
 use crate::linux::abi::errno;

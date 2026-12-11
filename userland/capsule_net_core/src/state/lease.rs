@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `lease` and `set_lease`: copy out or replace the current DHCP lease.
+
 use crate::state::globals::LEASE;
 use crate::state::types::Lease;
 

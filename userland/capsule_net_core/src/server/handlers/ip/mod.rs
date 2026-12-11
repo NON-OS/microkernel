@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.ip: raw ICMP send and poll over one identifier-bound socket.
+
 mod dispatch;
 mod last_ident;
 mod list_sent;

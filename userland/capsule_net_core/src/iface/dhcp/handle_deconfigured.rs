@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_deconfigured`: clears the address, default route, DNS sockets and
+//! lease, and logs whether a lease was dropped.
+
 use nonos_libc::slice::bytes::debug_line;
 use smoltcp::iface::{Interface, SocketSet};
 

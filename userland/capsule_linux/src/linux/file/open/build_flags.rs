@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `open_how_flags` drops unknown bits and cuts O_PATH to O_PATH_FLAGS; `refused` is EINVAL
+//! for O_CREAT|O_DIRECTORY, a bad O_TMPFILE, or O_PATH with other flags.
+
 /*
  * The open flags as Linux fs/open.c takes them before any name is read:
  * build_open_how, which open, openat and creat pass their flags through,

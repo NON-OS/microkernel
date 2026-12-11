@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `refuse_inet`, `refuse_socket` and `any_inet`: no AF_INET socket while the family holds
+//! a model (EACCES), and the check models use to refuse while one is open.
+
 /*
  * No internet sockets for a family that holds a model.
  *

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `report`: a write to /dev/nonos-metrics of up to MAX_LINE bytes of `name=value` pairs,
+//! logged rebuilt from the parsed numbers, EINVAL if any pair fails to parse.
+
 /*
  * /dev/nonos-metrics: numbers a guest reports about its own run, said in
  * the log as numbers and nothing else.

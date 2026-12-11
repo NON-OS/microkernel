@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `lend_view` builds the family view for a call that `needs_view` and `take_view` clears
+//! it; HOST_NS, pid 1, is the personality and never listed.
+
 /* The view a family lends /proc for a call. */
 
 use nonos_libc::ForeignFrame;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `place`: the offset of a v2 call, -1 for the descriptor, EINVAL for other negatives,
+//! and RWF_APPEND at the end of the file, moving the offset of the descriptor when it was -1.
+
 /* Where a v2 call reads or writes, and where the file ends. */
 
 use crate::linux::abi::errno;

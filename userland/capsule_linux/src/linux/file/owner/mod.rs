@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! chown and utimensat: every file is that of root, and set times are kept per path.
+
 /*
  * Owners and times: what the store does not record.
  *

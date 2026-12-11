@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `put` and `set_len` on a held copy: zero-filled gaps, MAX_FILE as the limit, ENOSPC past
+//! the quota, and ENOMEM rather than an abort when the heap cannot grow.
+
 /*
  * Writing into a copy, and cutting or growing it, as no shared map sees
  * it; what the maps see is seen.rs.

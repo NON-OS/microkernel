@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `link_at`: the target of a link-table entry or a made link a walk can pass through;
+//! a /proc link naming a pipe or socket is not one.
+
 /* The link at a name, if a walk can go through it. */
 
 use alloc::vec::Vec;

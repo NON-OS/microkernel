@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `rdev` encodes the st_rdev of a device as the makedev of glibc does (pts as major 136), `at`
+//! maps a /dev path to its device, and `pts` lists the slaves of open masters.
+
 /* The device numbers stat reports, and /dev/fd links. */
 
 use super::super::synth::Node;

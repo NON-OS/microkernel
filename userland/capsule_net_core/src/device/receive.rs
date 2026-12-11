@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `receive`: the next frame for smoltcp, from the batch path when the driver
+//! serves batches, else one OP_RX_PACKET poll while the poll window is open.
+
 use crate::device::poll_window;
 use crate::device::rx;
 use crate::device::types::{NicRxToken, NicTxToken};

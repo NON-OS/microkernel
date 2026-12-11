@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.dns dispatch: OP_RESOLVE_A goes to `resolve_a::handle`, any other op gets E_BAD_OP.
+
 use crate::protocol::dns::{E_BAD_OP, MAGIC_NDNS, OP_RESOLVE_A};
 use crate::server::parse_req::Request;
 use crate::server::respond::reply;

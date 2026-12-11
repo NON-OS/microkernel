@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `pos`, `set_pos` and `gone`: the offset of each file description, shared by every
+//! descriptor dup or fork made from it.
+
 /* The offset of each description, shared by the descriptors on it. */
 
 use alloc::vec::Vec;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The global state of the stack: interface, sockets, lease and orphaned connections.
+
 mod globals;
 mod lease;
 mod orphan_rule;

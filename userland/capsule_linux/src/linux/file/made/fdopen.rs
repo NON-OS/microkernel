@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `reopen`: opening /proc/<pid>/fd/<n> for a pipe gives a dup of the caller; a
+//! socket or anonymous object is ENXIO, the descriptor EACCES of another process.
+
 /*
  * Opening /proc/<pid>/fd/<n> when it names no path: a pipe, the console, a
  * socket, or an object with no file behind it.

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `walk_with`: the walk with the link lookup passed in, reporting each `Step` (At or
+//! Link) to a check, and following at most MAX_HOPS (40) links.
+
 /*
  * The walk itself, a name at a time, with the link lookup handed in: no
  * guest, no service, so the host proofs and the fuzz target drive the

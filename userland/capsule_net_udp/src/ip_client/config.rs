@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_ipv4`: one OP_GET_CONFIG call to net.ip, taking the address from bytes
+//! 6..10 of its 17-byte reply body, for the UDP checksum pseudo-header.
+
 use nonos_libc::ipc_call;
 
 use super::header::{parse_response, write_request};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `fetch` and `remove`: run the model fetcher tool with `get [--direct] <tier>` or
+//! `remove <tier>`, returning its exit status; its output is drained, not logged.
+
 /*
  * Handing a tier to the model fetcher, `tool.model-fetch`, as `qwen get
  * TIER` does from the Terminal. The kernel starts it through the verified

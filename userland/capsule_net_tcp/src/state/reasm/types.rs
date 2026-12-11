@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Reasm`: held out-of-order segments keyed by sequence number.
+
 use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The 20-byte NNET header to the NIC driver: `write_request` fills it,
+//! `parse_response` checks magic and version and returns op, request id and length.
+
 use super::ops::{HDR_LEN, MAGIC_NNET, VERSION};
 
 pub fn write_request(out: &mut [u8], op: u16, request_id: u32, payload_len: u32) -> Option<usize> {

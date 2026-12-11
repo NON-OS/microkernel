@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! File `write` at the offset or the end for O_APPEND; `whole` copies the guest buffer in
+//! MAX_IO chunks until all is written, returning a partial count after a later failure.
+
 /*
  * `write` on a file: at the offset of the descriptor, or at the end when it
  * was opened O_APPEND, and the offset moves to where the write ended.

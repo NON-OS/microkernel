@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `drain_one`: polls one segment from net.ip, drops non-unicast pairs, applies it
+//! to an existing connection, else answers a bare SYN to a listener with a SYN-ACK.
+
 use crate::ip_client::{poll_segment, RecvError};
 use crate::state::{ip_port, local_ip};
 use crate::tcp::{parse, Endpoint4, FLAG_ACK, FLAG_SYN};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Reasm::insert`: holds an out-of-order segment, up to REASM_MAX_SEGS, keeping
+//! the longer of two at one sequence number.
+
 use alloc::vec::Vec;
 
 use crate::tcp::REASM_MAX_SEGS;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `close_range`: closes or, with CLOSE_RANGE_CLOEXEC, marks close-on-exec each open
+//! descriptor in `[first, last]`; UNSHARE is accepted, other flags are EINVAL.
+
 /*
  * close_range: close, or mark close-on-exec, every descriptor from `first`
  * to `last`.

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `new_socket` (64 KiB receive, 16 KiB send, liveness armed) and `open_socket`,
+//! which connects it from an ephemeral port and takes a client handle for it.
+
 use smoltcp::socket::tcp;
 
 use crate::handles;

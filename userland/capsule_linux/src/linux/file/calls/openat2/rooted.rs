@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `rooted` and `magic`: an IN_ROOT step is ELOOP for any link under NO_SYMLINKS or any /proc
+//! magic link, and EXDEV onto another mount under NO_XDEV.
+
 /* RESOLVE_IN_ROOT walk and the magic links it never follows. */
 
 use crate::linux::abi::errno;

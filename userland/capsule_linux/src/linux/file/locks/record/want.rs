@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `wanted`: reads a struct flock into a `Lock` owned by the process or, for OFD commands,
+//! the description; EINVAL for a nonzero OFD l_pid, a bad l_whence or a negative range.
+
 /* The lock a struct flock asks for. */
 
 use crate::linux::abi::errno;

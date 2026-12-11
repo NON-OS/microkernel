@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Table lookups: by owner and handle, by handle, the listener on a port, and the
+//! non-listening connection matching a local and remote endpoint pair.
+
 use crate::state::Entry;
 use crate::tcp::{Endpoint4, State};
 

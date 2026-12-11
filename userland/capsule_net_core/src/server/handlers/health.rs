@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Healthcheck (op 1): an empty E_OK reply under the magic of the request and op.
+
 use crate::protocol::errno::E_OK;
 use crate::server::parse_req::Request;
 use crate::server::respond::reply;

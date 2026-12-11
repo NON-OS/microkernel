@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `deliver`: replies with a queued datagram as source address, source port and
+//! payload; a segment that fails UDP parsing is E_NO_IP_LINK.
+
 use crate::ip_client::UdpInbound;
 use crate::protocol::{E_NO_IP_LINK, E_OK, E_RX_EMPTY, OP_RECV};
 use crate::server::parse_req::Request;

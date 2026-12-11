@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Entry::push_accept`: queues a connection for ACCEPT, at most RX_DEPTH of them.
+
 use super::types::{Entry, RX_DEPTH};
 
 impl Entry {

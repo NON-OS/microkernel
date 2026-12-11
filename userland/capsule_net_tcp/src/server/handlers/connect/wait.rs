@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `established`: drains segments until the connection is Established, gone, or
+//! 8 s have passed, resending the SYN every 1 s while still SynSent.
+
 use nonos_libc::mk_yield;
 
 use crate::clock::now_ms;

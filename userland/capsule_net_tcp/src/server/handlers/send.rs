@@ -14,7 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::protocol::{E_BAD_LEN, E_CLOSED, E_NO_SOCKET, E_OK, E_TIMEOUT, OP_SEND, SEGMENT_PAYLOAD_MAX};
+//! net.tcp SEND: queues at most 1460 bytes on an Established connection and
+//! sends what the window allows; a full queue is E_TIMEOUT, other states E_CLOSED.
+
+use crate::protocol::{
+    E_BAD_LEN, E_CLOSED, E_NO_SOCKET, E_OK, E_TIMEOUT, OP_SEND, SEGMENT_PAYLOAD_MAX,
+};
 use crate::server::handlers::io::u32_at;
 use crate::server::parse_req::Request;
 use crate::server::respond::respond;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_into`: a model read by the kernel from the sealed volume straight into the guest
+//! pages, at most 1 MiB a call; None for /models/tiers or a non-model path.
+
 /*
  * Reading a model straight into a guest: the kernel opens the model
  * sealed sectors into the pages of the guest, so no copy of its bytes

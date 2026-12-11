@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `store`: installs a new stack state, forgetting every handle, listener and port
+//! of the old socket set and bumping the generation counter.
+
 use core::sync::atomic::{AtomicU32, Ordering};
 
 use crate::state::globals::NET;

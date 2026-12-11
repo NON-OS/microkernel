@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SynReceived `complete`: the ACK of the SYN sets SND.UNA and the first send
+//! window, moves to Established, and data or FIN on it goes to the established step.
+
 use crate::server::tcp_rx::action::RxAction;
 use crate::state::Entry;
 use crate::tcp::{State, TcpHeader, FLAG_FIN};

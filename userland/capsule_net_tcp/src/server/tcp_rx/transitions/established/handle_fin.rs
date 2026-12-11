@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_fin`: an in-order FIN with nothing held for reassembly moves to CloseWait.
+
 use crate::state::Entry;
 use crate::tcp::{seq, State, TcpHeader, FLAG_FIN};
 

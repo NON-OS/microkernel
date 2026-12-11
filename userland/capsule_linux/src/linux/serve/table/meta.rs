@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `meta_ops`: dispatch for fstat, stat, lstat, newfstatat, faccessat(2), statfs, statx,
+//! access and readlink; anything else goes to `data_ops`.
+
 /*
  * Calls that only look at a file: stat and its forms, access, statfs,
  * statx and readlink. Reached from the file table when it has no arm.

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `siphash24`: SipHash-2-4 of a byte string under a 128-bit key.
+
 use crate::tcp::siphash::{final_block, round};
 
 pub fn siphash24(key: [u64; 2], data: &[u8]) -> u64 {

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `usable_pair`: both ends unicast (not 0/8, 127/8 or 224 and up) and the source
+//! not the address of this host.
+
 /*
  * Whether an address off the wire can be one end of a TCP connection. A
  * connection is between two unicast hosts; 0/8 (this network), 127/8

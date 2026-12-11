@@ -14,7 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{random_fill, mk_time_millis};
+//! `build`: a smoltcp Ethernet interface for the MAC, seeded from 8 random bytes,
+//! with a socket set holding only the DHCP socket and no DNS sockets yet.
+
+use nonos_libc::{mk_time_millis, random_fill};
 use smoltcp::iface::{Config, Interface, SocketSet};
 use smoltcp::time::Instant;
 use smoltcp::wire::{EthernetAddress, HardwareAddress};

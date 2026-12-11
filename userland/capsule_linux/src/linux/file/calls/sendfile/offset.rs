@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_offset`: the 64-bit offset a pointer names, None for a null pointer, EFAULT
+//! when unreadable and EINVAL when negative.
+
 /* The offset a call names, or the descriptor. */
 
 use crate::linux::abi::errno;

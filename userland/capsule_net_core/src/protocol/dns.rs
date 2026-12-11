@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.dns wire constants: magic NDNS, OP_RESOLVE_A and its error codes,
+//! including E_NO_LEASE and E_NOT_DIRECT.
+
 pub const MAGIC_NDNS: u32 = 0x4E44_4E53;
 
 pub const OP_RESOLVE_A: u16 = 2;

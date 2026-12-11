@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! fcntl lock commands F_GETLK to F_SETLKW (5 to 7) and their OFD forms (36 to 38), the
+//! lock types, the 32-byte struct flock size, and `is_lock`.
+
 /* The commands and lock types the record locks of fcntl take. */
 
 pub const F_GETLK: u64 = 5;

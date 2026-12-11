@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Process ids, groups, nice values and execution domain for the guest.
+
 /*
  * Who the guest is beyond its uid: its three ids, its groups, its nice
  * value, and its execution domain.

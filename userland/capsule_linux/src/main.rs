@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Entry point of the Linux personality capsule: `_start` runs `linux::run`.
+
 #![no_std]
 #![no_main]
 

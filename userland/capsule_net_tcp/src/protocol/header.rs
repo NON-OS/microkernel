@@ -14,4 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The net.tcp request magic, NTCP (0x4E54_4350).
+
 pub const MAGIC: u32 = 0x4E54_4350;

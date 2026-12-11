@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! the request server of net.core: parsing, dispatch, replies and reaping.
+
 pub mod handlers;
 mod parse_req;
 mod reap;

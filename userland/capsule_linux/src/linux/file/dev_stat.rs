@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A character device stat mode, S_IFCHR 0666, and `rdev`, Linux st_rdev encoding of
+//! the device major and minor numbers.
+
 /*
  * What stat, fstat and statx say about a character device: S_IFCHR with
  * read and write for everyone, as the devtmpfs of Linux makes them, and the

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `emit_status_selfcheck`: encodes the DHCP status body and writes its state
+//! code and address as a `[NET-CORE] lease-status` debug line.
+
 use nonos_libc::slice::bytes::debug_line;
 
 use crate::iface::dhcp::{write_decimal_u8, write_octet_quad};

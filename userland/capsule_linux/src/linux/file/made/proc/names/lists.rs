@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The names /proc lists: seven system files, twelve per-process files (mem refused at open),
+//! the cwd, exe and root links, and the fd, fdinfo and task directories.
+
 /* The names each /proc directory holds. */
 
 /* Linux system-wide files that NONOS declares. */

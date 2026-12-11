@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `conflicts`, `blocker` and `take`: another owner overlapping lock of the same family
+//! (flock or record) blocks when either is a write lock; a full table is `Refused::Full`.
+
 /* The rules of Linux for when two locks meet. */
 
 use super::apply::apply;

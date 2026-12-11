@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Entry::take_rx`: the oldest received block, split at `max` with the rest left
+//! at the front of the queue.
+
 use alloc::vec::Vec;
 
 use super::types::Entry;

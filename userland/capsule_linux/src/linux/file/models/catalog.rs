@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! /models as a directory of pinned names plus `tiers`, and /models/tiers as one line per
+//! pin of tier, name, length and SHA-256; both read-only (EROFS for a write open).
+
 /*
  * What a user chooses from: /models lists every pinned model, and
  * /models/tiers says each its tier, length and digest, one a line, from

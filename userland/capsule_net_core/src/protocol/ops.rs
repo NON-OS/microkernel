@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! NIC driver ops (link status, MAC, TX, RX, RX batch), the NNET and NDHC magics,
+//! version 1 and the 20-byte header length.
+
 pub const MAGIC_NNET: u32 = 0x4E4E_4554;
 pub const MAGIC_NDHC: u32 = 0x4E44_4843;
 pub const VERSION: u16 = 1;

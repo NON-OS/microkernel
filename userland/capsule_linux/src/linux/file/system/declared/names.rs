@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! the declared names of uname: release 6.1.0, host and domain `nonos`, sysname Linux, the
+//! NONOS version string, and the architecture of the build as machine.
+
 /* The names a guest is told: the kernel, the host and the machine. */
 
 /* The kernel a guest is told it runs on: the release of uname. */

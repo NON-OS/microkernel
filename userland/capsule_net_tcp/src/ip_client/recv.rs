@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `poll_segment`: one OP_POLL_PACKET call for protocol 6, returning source,
+//! destination and segment; errno 10 is `RecvError::Empty`.
+
 use alloc::vec;
 use alloc::vec::Vec;
 

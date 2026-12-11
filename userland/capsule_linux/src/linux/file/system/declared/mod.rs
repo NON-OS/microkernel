@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The declared system values every uname, /proc, /sys and sysinfo answer reads.
+
 /*
  * Everything a guest can learn about the system it runs on, in one place.
  *

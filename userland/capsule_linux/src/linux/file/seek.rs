@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `lseek`: SEEK_SET, SEEK_CUR and SEEK_END on the description of a file offset, EINVAL for a
+//! negative result or bad whence, 0 for a device, ESPIPE for a pipe or console.
+
 /*
  * `lseek`. The position is that of this capsule, not those of the server: a read takes
  * a window at an offset, so the offset of the descriptor is the whole of it.

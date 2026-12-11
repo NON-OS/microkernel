@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The DHCPv4 client: socket creation, lease events and their debug lines.
+
 mod create;
-mod request_list;
 mod emit_dns_marker;
 mod emit_lease_marker;
 mod emit_status_selfcheck;
@@ -24,6 +25,7 @@ mod handle_configured;
 mod handle_deconfigured;
 mod install_dns_socket;
 mod poll_event;
+mod request_list;
 mod types;
 mod write_decimal_u8;
 mod write_octet_quad;

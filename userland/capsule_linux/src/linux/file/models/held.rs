@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `held` and `hold`: the family one-way mark, set at the first model open, after which
+//! its console reaches only its launcher and it has no network.
+
 /*
  * Whether this family holds a model.
  *

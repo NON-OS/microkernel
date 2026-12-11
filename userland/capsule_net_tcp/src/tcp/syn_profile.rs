@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! SYN and SYN-ACK shape: with `normalised-syn`, window 29200 and an MSS option plus
+//! a window scale of 0 when offered; without it, window 8192 and no options.
+
 /*
  * What this stack SYN and SYN-ACK look like on the wire. Without the
  * profile they carry no options and a window of 8192: no mainstream system

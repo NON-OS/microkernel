@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `judge`: RST handling; in SynSent only one acking the SYN ends it (RFC 9293
+//! 3.10.7.3), elsewhere RFC 5961 3.2 exact match ends it, in-window gets a challenge ACK.
+
 use alloc::vec::Vec;
 
 use crate::server::tcp_rx::action::RxAction;

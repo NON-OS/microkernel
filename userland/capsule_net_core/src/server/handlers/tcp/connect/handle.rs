@@ -14,10 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.tcp CONNECT: parse the endpoint, apply the route gate, open the socket,
+//! and on a full table reap ended clients and try once more.
+
 use crate::protocol::tcp::{E_REFUSED, MAGIC_NTCP, OP_CONNECT};
-use crate::server::handlers::tcp::listen::may_connect_to;
 use crate::server::handlers::tcp::connect::types::ConnectOutcome;
 use crate::server::handlers::tcp::connect::{endpoint, open_socket, reply_outcome};
+use crate::server::handlers::tcp::listen::may_connect_to;
 use crate::server::parse_req::Request;
 use crate::server::respond::reply;
 

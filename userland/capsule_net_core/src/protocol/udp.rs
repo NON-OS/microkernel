@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.udp wire constants: magic NUDP, ops BIND through ARM, the poll bits
+//! and the error codes, with E_PORT_IN_USE equal to E_BIND_FAILED.
+
 pub const MAGIC_NUDP: u32 = 0x4E55_4450;
 
 pub const OP_BIND: u16 = 2;

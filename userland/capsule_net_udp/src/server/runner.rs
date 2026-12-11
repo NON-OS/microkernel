@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `run`: the serve loop; receives a request, answers parse failures, and
+//! dispatches HEALTHCHECK, BIND, UNBIND, SEND and RECV.
+
 use alloc::vec;
 
 use nonos_libc::ipc_recv_from;

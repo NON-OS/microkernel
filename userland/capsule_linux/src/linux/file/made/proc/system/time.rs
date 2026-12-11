@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `uptime` and `loadavg` from the family ticks and measured load; `last` is the
+//! highest pid the namespace has given.
+
 /* /proc/uptime and /proc/loadavg. */
 
 use alloc::vec::Vec;

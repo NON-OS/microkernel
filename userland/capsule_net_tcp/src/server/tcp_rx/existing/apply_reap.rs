@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `apply_reap`: removes a connection from the table and cancels its timers.
+
 pub fn apply_reap(handle: u32) {
     let mut table = crate::state::TABLE.lock();
     table.remove_by_handle(handle);

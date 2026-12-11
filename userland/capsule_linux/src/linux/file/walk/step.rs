@@ -14,14 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `follow`: a path with every link, `.` and `..` resolved, the last name followed when
+//! asked or when the path ends in a slash; `/` if the walk fails.
+
 /* What the caller of a walk is told at each step, and the walk with no limit. */
 
 use alloc::vec::Vec;
 
 use crate::linux::guest::Guest;
 
-pub use super::walk_core::Step;
 use super::path::walk;
+pub use super::walk_core::Step;
 
 /*
  * `path` with every link in it followed, its last name too when `last` is

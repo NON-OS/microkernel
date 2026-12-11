@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! x86_64 open flags, AT_FDCWD, `dirfd` reading only the low 32 bits, and the
+//! `writes` and `wants_read` access mode tests.
+
 /*
  * The open flags and the special directory descriptor, as Linux defines
  * them on x86_64. Transcribed, never chosen.

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Entry::new`: empty queues sized to RX_DEPTH, fresh RTT, reassembly and
+//! congestion state, and an idle persist timer.
+
 use alloc::collections::VecDeque;
 
 use super::types::{Entry, RX_DEPTH};

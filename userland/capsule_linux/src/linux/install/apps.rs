@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Shipped Qwen tier apps: `App` (program, args, pinned model files), the `tier!` macro,
+//! `wanted` telling a tier, an unknown `qwen-` name and a package apart, and `app` by name.
+
 /*
  * Programs this personality ships, installed by name with nothing to
  * download: one per Qwen tier. The tables are part of the signed

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `send_segment`: one OP_SEND_PACKET call carrying destination, protocol 17 and
+//! the UDP segment; a nonzero errno is `SendError::Refused`.
+
 use alloc::vec;
 
 use nonos_libc::ipc_call;

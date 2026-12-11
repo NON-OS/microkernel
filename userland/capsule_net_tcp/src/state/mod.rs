@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.tcp state: the connection table, entries, timers, reassembly and retransmit.
+
 mod entry;
 mod globals;
 mod reasm;

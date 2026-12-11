@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Table` (entries, next handle, timers, ISS key), the global `TABLE` of up to
+//! 256 entries, and `iss_for_pair`.
+
 use alloc::vec::Vec;
 use spin::Mutex;
 
@@ -33,12 +36,7 @@ pub struct Table {
 
 impl Table {
     pub const fn new() -> Self {
-        Self {
-            entries: Vec::new(),
-            next_handle: 1,
-            timers: Timers::new(),
-            iss_key: [0, 0],
-        }
+        Self { entries: Vec::new(), next_handle: 1, timers: Timers::new(), iss_key: [0, 0] }
     }
 
     pub fn seed_iss(&mut self, key: [u64; 2]) {

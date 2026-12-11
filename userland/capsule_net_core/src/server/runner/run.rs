@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `run`: the serve loop; each pass probes or polls the device, sweeps watches,
+//! settles DNS lookups, then receives and dispatches one request.
+
 use alloc::vec;
 
 use nonos_libc::mk_uptime_ms;

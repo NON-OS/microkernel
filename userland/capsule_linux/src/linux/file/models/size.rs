@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `size_of`: the volume size of an unpinned file; a pinned one verified against its import
+//! record if present, or imported with its SHA-256 and length first.
+
 /* The size of a model on the volume, importing a pinned one that is not there. */
 
 use crate::linux::abi::errno;

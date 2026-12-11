@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `keepable`: the name of a pin fits the volume with its `.sha256` and `.partial` names
+//! (56-byte entries, 49-byte stream limit); a const assert fails the build otherwise.
+
 use super::{Pinned, FAMILIES};
 
 /*

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `dup3`: dup2 after `dup3_args` passes, then the FD_CLOEXEC of the copy set from O_CLOEXEC.
+
 /*
  * dup3: dup2 with the copy close-on-exec flag chosen in the same call, as
  * Go forkExec does when it moves descriptors out of the way of the ones

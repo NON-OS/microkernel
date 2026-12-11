@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Table changes: `insert` within TABLE_CAP (reclaiming a TIME-WAIT) and
+//! MAX_CONN_PER_PID per owner excluding TIME-WAIT, removal and accept queuing.
+
 use crate::tcp::{State, Tcb, MAX_CONN_PER_PID};
 
 use super::types::{Table, TableError, TABLE_CAP};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mkdirat`: EEXIST for a taken name, EROFS outside writable directories, ENOSPC past the
+//! names quota, then the store directory made with mode masked by umask.
+
 /* mkdir and mkdirat, in the private directories of the family. */
 
 use super::super::super::at::resolve_at;

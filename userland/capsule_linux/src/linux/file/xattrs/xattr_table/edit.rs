@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `remove` (ENODATA when absent), `list` as NUL-terminated names, and `forget` and
+//! `renamed` so attributes follow their file.
+
 /* An attribute removed or listed, and attributes that follow their file. */
 
 use alloc::vec::Vec;

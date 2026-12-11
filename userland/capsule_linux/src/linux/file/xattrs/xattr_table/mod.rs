@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The per-path extended attribute table, kept as tmpfs keeps attributes.
+
 /*
  * Extended attributes, kept by the family as tmpfs keeps them.
  *

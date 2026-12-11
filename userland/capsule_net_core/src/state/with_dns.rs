@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `with_dns` runs a closure while any DNS socket exists; `with_dns_at` only
+//! while the generation and DNS sockets are those a lookup started with.
+
 use smoltcp::iface::{Interface, SocketSet};
 
 use crate::state::globals::NET;

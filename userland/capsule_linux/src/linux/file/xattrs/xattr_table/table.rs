@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The attribute table `ATTRS` of (path, name, value); `check_name` allows 1 to 255 bytes
+//! in the user., trusted. or security. namespace; `get` is ENODATA when absent.
+
 /* The extended attributes of the family, by path. */
 
 use alloc::vec::Vec;

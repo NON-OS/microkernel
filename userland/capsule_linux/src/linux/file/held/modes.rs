@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Permission bits the store does not keep: a per-path table set at create and chmod,
+//! 0755 for the shared tree, 0644 and 0755 defaults, and `renamed` moving a subtree.
+
 /*
  * The permission bits of the files of the family, which the store does not keep.
  *

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Made files under /dev, /proc and /sys, built again at every read.
+
 /*
  * The files NONOS makes rather than keeps: /dev, /proc and /sys.
  *

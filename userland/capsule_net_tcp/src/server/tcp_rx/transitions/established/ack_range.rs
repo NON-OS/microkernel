@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `acceptable`: RFC 5961 5.2 ACK range, SND.UNA - 65535 <= SEG.ACK <= SND.NXT.
+
 use crate::state::Entry;
 use crate::tcp::seq;
 

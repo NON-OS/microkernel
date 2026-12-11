@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Sequence-space comparisons modulo 2^32 and `acceptable`, the RFC 9293 segment
+//! acceptability test against RCV.NXT and the receive window.
+
 pub fn lt(a: u32, b: u32) -> bool {
     (a.wrapping_sub(b) as i32) < 0
 }

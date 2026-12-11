@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `asked`: the flags of the openat normalised and checked first, as do_sys_open does, then the name
+//! read and made absolute against `dirfd`.
+
 /* What an openat asks for, short of the open itself. */
 
 use alloc::vec::Vec;

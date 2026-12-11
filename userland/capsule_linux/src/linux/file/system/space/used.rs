@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `kept`, `within` and `room_for`: bytes and names under the scratch or home root from
+//! the vfs dirstat, plus unstored copies, checked against the quota.
+
 /* What the family keeps in its private directories, and its quota. */
 
 use nonos_app_skeleton::clients::vfs;

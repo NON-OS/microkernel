@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Reasm::is_empty`: whether any out-of-order segment is held.
+
 use super::Reasm;
 
 impl Reasm {

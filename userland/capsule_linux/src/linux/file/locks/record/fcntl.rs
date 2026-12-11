@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `fcntl_lock`: GETLK reports the blocker, F_UNLCK removes, a write lock needs a writable
+//! descriptor and a read lock a readable one; SETLKW parks with `WAIT`, SETLK gets EAGAIN.
+
 /* the record locks of fcntl: F_GETLK, F_SETLK and F_SETLKW, and the OFD forms. */
 
 use crate::linux::abi::errno;

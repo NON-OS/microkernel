@@ -14,8 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Established `step`: window and ACK-range checks, ACK and duplicate ACK, data,
+//! FIN, and an ACK only for a segment that carried data or a FIN.
+
 use crate::server::tcp_rx::action::RxAction;
-use crate::server::tcp_rx::transitions::established::{ack_range, handle_ack, handle_dup_ack, handle_fin, handle_payload, reply_ack};
+use crate::server::tcp_rx::transitions::established::{
+    ack_range, handle_ack, handle_dup_ack, handle_fin, handle_payload, reply_ack,
+};
 use crate::state::Entry;
 use crate::tcp::{seq, TcpHeader, FLAG_ACK, FLAG_FIN};
 

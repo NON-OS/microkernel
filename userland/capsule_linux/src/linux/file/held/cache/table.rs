@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The copy table `CACHE`: one `Entry` per path with its bytes, dirty flag, stored length
+//! and mtime, and MAX_FILE as the largest the size of the home.
+
 /* The family copies, one per path, and the lookups on them. */
 
 use alloc::vec::Vec;

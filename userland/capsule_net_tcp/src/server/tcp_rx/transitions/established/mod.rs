@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Segment handling for synchronized connections: ACKs, data and FIN.
+
 pub(super) mod ack_range;
 pub(super) mod handle_ack;
 mod handle_dup_ack;

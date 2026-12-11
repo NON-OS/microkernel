@@ -14,5 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Size limits: a 1460-byte segment payload, and an IPC body of that plus 64 bytes.
+
 pub const SEGMENT_PAYLOAD_MAX: usize = 1460;
 pub const IPC_PAYLOAD_MAX: usize = SEGMENT_PAYLOAD_MAX + 64;

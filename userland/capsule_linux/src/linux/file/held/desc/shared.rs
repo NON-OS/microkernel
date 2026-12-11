@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `held_elsewhere`: whether another descriptor, in this process or, through the lent view,
+//! any process of the family, holds the same description.
+
 /* Whether another descriptor holds the same description. */
 
 use super::handle::of;

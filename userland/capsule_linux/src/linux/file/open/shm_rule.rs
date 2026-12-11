@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `is_buffer`: an O_CREAT|O_EXCL, O_RDWR open of a name directly under /dev/shm, which is
+//! served as a memfd for the buffer of a Wayland client.
+
 /*
  * A buffer a Wayland client makes with shm_open: a new name straight under
  * /dev/shm, created exclusively and opened to read and write, which the

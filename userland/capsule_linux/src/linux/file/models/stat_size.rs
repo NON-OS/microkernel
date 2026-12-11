@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `stat_size`: a pinned model the volume lacks (ENOENT) reports its pinned length; every
+//! other volume answer, error or size, stands.
+
 /*
  * The size `stat` reports for a model. One pinned and not brought onto the
  * volume yet (the volume says ENOENT) is the size its pin says, the size it

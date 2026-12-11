@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `uname`: six 65-byte `utsname` fields filled from the declared OS type, host name,
+//! release, version, machine and domain.
+
 /*
  * `uname`. Six fixed fields of sixty-five bytes, in the order of Linux.
  *

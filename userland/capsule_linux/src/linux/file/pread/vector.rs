@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `vectored`: preadv2 and pwritev2 with RWF_ flags up to 0x1f (others EOPNOTSUPP), -1
+//! for the current offset, APPEND at the end, and DSYNC or SYNC flushing after a write.
+
 /* preadv2 and pwritev2 with their RWF_ flags. */
 
 use crate::linux::abi::errno;

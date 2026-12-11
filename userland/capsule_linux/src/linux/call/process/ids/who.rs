@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `named`: the kernel pids the PRIO_PROCESS of a priority call, PRIO_PGRP or PRIO_USER
+//! names among the family, ESRCH when none match and EINVAL for another `which`.
+
 /* Which processes a priority call names: one, a group, or those of a user. */
 
 use alloc::vec::Vec;

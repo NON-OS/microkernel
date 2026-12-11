@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.tcp ACCEPT: pops a queued connection from the listener of the caller,
+//! draining one segment and yielding between up to 32 tries, else E_RX_EMPTY.
+
 use nonos_libc::mk_yield;
 
 use crate::protocol::{E_BAD_LEN, E_OK, E_RX_EMPTY, OP_ACCEPT};

@@ -14,9 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `should_update` (send window update by WL1/WL2) and `usable`, the lesser of
+//! send and congestion window less the bytes in flight.
+
 use super::seq;
 
-pub fn should_update(snd_wl1: u32, snd_wl2: u32, seg_seq: u32, _snd_una: u32, seg_ack: u32) -> bool {
+pub fn should_update(
+    snd_wl1: u32,
+    snd_wl2: u32,
+    seg_seq: u32,
+    _snd_una: u32,
+    seg_ack: u32,
+) -> bool {
     seq::lt(snd_wl1, seg_seq) || (snd_wl1 == seg_seq && seq::leq(snd_wl2, seg_ack))
 }
 

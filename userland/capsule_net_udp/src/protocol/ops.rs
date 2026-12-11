@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.udp op codes: HEALTHCHECK, BIND, UNBIND, SEND and RECV (1 to 5).
+
 pub const OP_HEALTHCHECK: u16 = 1;
 pub const OP_BIND: u16 = 2;
 pub const OP_UNBIND: u16 = 3;

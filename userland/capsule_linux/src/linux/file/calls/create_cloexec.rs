@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `epoll_create1` and `memfd_create` with their flags checked and FD_CLOEXEC set on the
+//! new descriptor when asked.
+
 /*
  * The calls that make a descriptor and may ask in the same call for it to
  * close on exec: The selectors of Python open their epoll that way, and

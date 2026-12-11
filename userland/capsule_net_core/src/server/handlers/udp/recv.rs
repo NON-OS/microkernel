@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.udp RECV: one datagram as source address, port, then at most 1518 payload bytes.
+
 use smoltcp::socket::udp;
 use smoltcp::wire::IpAddress;
 

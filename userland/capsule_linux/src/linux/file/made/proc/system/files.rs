@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `content` for the system files of /proc by name, version built from the declared release;
+//! `family` sums the family thread usage and leaders' resident size.
+
 /* /proc system-wide files, and the use of the family behind them. */
 
 use alloc::vec::Vec;

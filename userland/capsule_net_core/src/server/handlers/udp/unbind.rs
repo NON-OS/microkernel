@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.udp UNBIND: removes the caller socket for a port, its table entry and its watch.
+
 use crate::protocol::udp::{E_BAD_LEN, E_NO_SOCKET, E_OK, MAGIC_NUDP, OP_UNBIND};
 use crate::server::parse_req::Request;
 use crate::server::respond::reply;

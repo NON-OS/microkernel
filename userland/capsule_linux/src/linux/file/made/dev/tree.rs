@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! /the seven devices of dev with major and minor from devices.txt, the fd, stdin, stdout and
+//! stderr links, and `node` resolving names under /dev, shm and pts included.
+
 /* /dev names and what each is. */
 
 use alloc::vec::Vec;

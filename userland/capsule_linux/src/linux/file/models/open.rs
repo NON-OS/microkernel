@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Model `open`: needs MODELS_RO, EROFS for a write, EACCES while the family holds an
+//! internet socket, sized from the volume, and marks the family on success.
+
 /* Opening a model: read-only, sized from the volume, imported if pinned. */
 
 use crate::linux::abi::errno;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `flock`: LOCK_SH and LOCK_EX over the whole file owned by the description, LOCK_UN to
+//! drop it, EAGAIN with LOCK_NB, ENOLCK when full, and `WAIT` to park a blocked caller.
+
 /* flock: a lock on an open file description. */
 
 use crate::linux::abi::errno;

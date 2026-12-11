@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Pixels`: the frame of a surface in its own page-aligned mapping, unmapped on drop so a
+//! released the frames of the surface are never reused by the next buffer.
+
 /*
  * The pixels the window shows of a guest, in a mapping of their own. The kernel
  * registers a surface only at a page-aligned address, which a mapping

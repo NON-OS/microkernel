@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The TCP protocol core: segment build and parse, options, sequence math, timers and TCB.
+
 mod build;
 pub mod cc;
 mod checksum;
@@ -25,18 +27,19 @@ mod options;
 mod parse;
 pub mod persist;
 pub mod rtt;
-pub mod seq;
 mod send_mss;
+pub mod seq;
 mod siphash;
-pub mod syn_profile;
 mod state;
+pub mod syn_profile;
 mod tcb;
 pub mod window;
 
 pub use build::{build, BuildRequest};
 pub use constants::{
     DUP_ACK_THRESH, FIN_WAIT_2_MS, HALF_OPEN_MAX, HALF_OPEN_MS, INIT_CWND, MAX_CONN_PER_PID,
-    MAX_RETX, MSL_MS, MSS, REASM_MAX_SEGS, RTO_INIT_MS, RTO_MAX_MS, RTO_MIN_MS, RWND_MAX, SND_BUF_MAX,
+    MAX_RETX, MSL_MS, MSS, REASM_MAX_SEGS, RTO_INIT_MS, RTO_MAX_MS, RTO_MIN_MS, RWND_MAX,
+    SND_BUF_MAX,
 };
 pub use header::{TcpHeader, FLAG_ACK, FLAG_FIN, FLAG_PSH, FLAG_RST, FLAG_SYN};
 pub use iss::iss_for;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `apply` replaces an owner locks over a range, ENOLCK when the table would pass its
+//! ceiling; `drop_where` removes locks whose owner is gone.
+
 /* A lock taken or dropped in the table of the family, within its ceiling. */
 
 use super::super::room::fits;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The family load average, measured from the ticks its threads ran.
+
 /*
  * The family load average, measured. Linux averages the number of tasks
  * running or waiting to run, sampled every five seconds and decayed by

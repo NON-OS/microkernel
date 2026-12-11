@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `note`: a 16-entry ring of the number of each answered call, first argument and result,
+//! each also stepped into the sealed trace chain.
+
 /*
  * The last calls a family made, said when a guest dies on a signal, so a
  * crash names what the program was doing rather than only that it ended.

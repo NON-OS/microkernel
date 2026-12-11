@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `record_image`: exec record of the built image for /proc, the argv and environment
+//! span on the stack, the absolute path if named, and the start time.
+
 /*
  * What exec tells /proc about the image it built: the file, its name, and
  * where its arguments and environment lie.

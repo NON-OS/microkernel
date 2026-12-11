@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Segments for connections already in the table, and resets for those with none.
+
 mod apply_accept;
 mod apply_reap;
 mod no_match;

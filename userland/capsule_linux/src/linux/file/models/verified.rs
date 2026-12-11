@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `verified` and `held_to`: a model opens only if the import record of the kernel gives its
+//! pinned length; any other answer is logged and refused, EBADMSG for a wrong length.
+
 /*
  * A pinned model on the volume, held to its pin before it is opened. Its
  * size says nothing: anything that writes the volume could have put a file

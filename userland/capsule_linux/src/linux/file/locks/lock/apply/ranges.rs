@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `applied` splits an owner overlapped locks around a new range and adds it;
+//! `count_after` gives the resulting table size without building it.
+
 /* The table a lock leaves, its ranges split and merged, and its size. */
 
 use super::super::table::Lock;

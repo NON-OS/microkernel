@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.udp UNBIND: releases the port of the caller, E_NO_PORT when it holds none.
+
 use crate::protocol::{E_BAD_LEN, E_NO_PORT, E_OK, OP_UNBIND};
 use crate::server::parse_req::Request;
 use crate::server::respond::respond;

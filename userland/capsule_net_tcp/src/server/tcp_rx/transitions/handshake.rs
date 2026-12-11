@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SynSent `step`: a SYN-ACK acking the SYN sets the peer sequence, window,
+//! scale and MSS, moves to Established and replies with an ACK.
+
 use alloc::vec::Vec;
 
 use crate::server::tcp_rx::action::RxAction;
@@ -21,9 +24,7 @@ use crate::state::Entry;
 use crate::tcp::{State, TcpHeader, FLAG_ACK, FLAG_SYN};
 
 pub fn step(e: &mut Entry, hdr: &TcpHeader) -> RxAction {
-    if hdr.flags & (FLAG_SYN | FLAG_ACK) == FLAG_SYN | FLAG_ACK
-        && hdr.ack == e.tcb.send.nxt
-    {
+    if hdr.flags & (FLAG_SYN | FLAG_ACK) == FLAG_SYN | FLAG_ACK && hdr.ack == e.tcb.send.nxt {
         e.tcb.recv.nxt = hdr.seq.wrapping_add(1);
         e.tcb.send.una = hdr.ack;
         // The the window of SYN-ACK is never scaled (RFC 7323 2.2).

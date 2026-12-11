@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Entry` fields (owner, handle, parent, TCB, queues, retransmit, RTT, reassembly,
+//! congestion, persist) and RX_DEPTH of 32.
+
 use alloc::collections::VecDeque;
 use alloc::vec::Vec;
 

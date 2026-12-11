@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `flush` writes a changed copy to the store, checking the quota when it grows or is new;
+//! `flush_all` does it for every changed copy at sync and exit.
+
 /* A copy put in the store: at close, fsync and sync, and at exit. */
 
 use alloc::vec::Vec;

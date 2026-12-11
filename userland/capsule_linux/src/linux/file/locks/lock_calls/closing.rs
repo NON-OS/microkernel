@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `closing` drops the POSIX locks of the process on the closed file and, at the last
+//! descriptor, the description flock and OFD locks; `exiting` drops the POSIX locks of a pid.
+
 /* What a close and an exit take away: POSIX locks and those of flock. */
 
 use crate::linux::guest::Guest;

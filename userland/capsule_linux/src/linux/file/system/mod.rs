@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The declared system, the family measured use of it, and its storage room.
+
 /*
  * What the family is told about the system it runs on, and what it
  * has used of it.

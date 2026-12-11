@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `times`: the caller and its waited-for children user and system ticks, returning
+//! ticks since the family started; `mine` sums every thread of the calling process.
+
 /* times, and what the calling process and its waited-for children used. */
 
 use crate::linux::abi::errno;

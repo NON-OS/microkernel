@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The one copy of the family per path of each file it writes, shared by every descriptor on it.
+
 /*
  * The family copy of each file it is writing, one per path.
  *

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `build`: a TCP segment with up to 40 bytes of word-aligned options and the
+//! pseudo-header checksum filled in.
+
 use super::checksum::compute;
 use super::header::{CHECKSUM_OFFSET, HDR_LEN_MIN};
 

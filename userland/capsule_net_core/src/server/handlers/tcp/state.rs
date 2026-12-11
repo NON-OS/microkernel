@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.tcp STATE: one byte naming the TCP state of the connection, 0xFF with no interface.
+
 use smoltcp::socket::tcp;
 
 use crate::handles;

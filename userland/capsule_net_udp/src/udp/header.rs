@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `UdpHeader` (source and destination port), the 8-byte header length and checksum offset.
+
 pub const HDR_LEN: usize = 8;
 pub(super) const CHECKSUM_OFFSET: usize = 6;
 

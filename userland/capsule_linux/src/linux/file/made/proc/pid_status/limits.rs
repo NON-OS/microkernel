@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `limits`: /proc/<pid>/limits with the 16 names of Linux and units, each value taken from
+//! `limit_for` as getrlimit answers it.
+
 /* /proc/<pid>/limits. */
 
 use alloc::string::String;

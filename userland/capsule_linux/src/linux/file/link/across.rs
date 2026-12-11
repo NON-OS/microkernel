@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `same_mount`: a hard link across mounts is EXDEV, so a link from the read-only tree into
+//! a tmpfs directory cannot copy a file without the quota.
+
 /*
  * Whether a hard link may join two names. Pure, so the host proofs hold it.
  *

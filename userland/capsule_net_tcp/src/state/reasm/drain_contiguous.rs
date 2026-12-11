@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Reasm::drain_contiguous`: joins held segments from RCV.NXT onward in sequence
+//! order across wrap, stopping at the first gap.
+
 use alloc::vec::Vec;
 
 use crate::tcp::seq;
@@ -32,14 +35,17 @@ impl Reasm {
              * left segments already passed holding their slots for good. The
              * next segment is the one earliest relative to RCV.NXT.
              */
-            let Some(key) = self.segs.keys().copied().min_by_key(|k| k.wrapping_sub(rcv_nxt) as i32)
+            let Some(key) =
+                self.segs.keys().copied().min_by_key(|k| k.wrapping_sub(rcv_nxt) as i32)
             else {
                 break;
             };
             if !seq::leq(key, rcv_nxt) {
                 break;
             }
-            let Some(data) = self.segs.remove(&key) else { break; };
+            let Some(data) = self.segs.remove(&key) else {
+                break;
+            };
             let end = key.wrapping_add(data.len() as u32);
             if seq::gt(end, rcv_nxt) {
                 // The seq-window guards above imply skip < data.len(), but clamp

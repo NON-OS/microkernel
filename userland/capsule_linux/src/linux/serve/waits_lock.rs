@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Blocking flock and F_SETLKW: `lock` parks the caller on LOCK_WAIT, `retry` tries again
+//! after each call, and `answer_now` turns a wait that cannot park into ENOLCK.
+
 /*
  * A lock that must wait: flock without LOCK_NB and F_SETLKW, which Linux
  * blocks until the lock in the way goes. Parked like a read on an empty

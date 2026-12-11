@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `fchownat` and `fchown_ids`: ENOENT for a missing name, success for uid and gid 0 or -1,
+//! and EPERM, logged, for any other owner.
+
 /* chown and its forms: every file is that of root, and stays so. */
 
 use nonos_libc::slice::bytes::debug_line;

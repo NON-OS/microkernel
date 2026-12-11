@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `next_ephemeral`: local ports for outgoing connections, cycling 49152..=65535.
+
 use core::sync::atomic::{AtomicU16, Ordering};
 
 const EPHEMERAL_BASE: u16 = 49152;

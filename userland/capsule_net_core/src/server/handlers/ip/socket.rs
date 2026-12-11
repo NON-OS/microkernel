@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `with_icmp`: the one ICMP socket, created on first use and rebound when a
+//! caller sends with a different identifier.
+
 use smoltcp::iface::SocketHandle;
 use smoltcp::socket::icmp;
 use spin::Mutex;

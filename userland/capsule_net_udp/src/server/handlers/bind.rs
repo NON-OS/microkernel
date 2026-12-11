@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.udp BIND: claims a port for the caller, freeing ports of ended owners and
+//! retrying once; a held port or a full table is E_PORT_IN_USE.
+
 use crate::protocol::{E_BAD_LEN, E_OK, E_PORT_IN_USE, OP_BIND};
 use crate::server::parse_req::Request;
 use crate::server::respond::respond;

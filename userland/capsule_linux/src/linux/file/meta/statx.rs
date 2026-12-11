@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `statx`: a 256-byte struct statx with STATX_BASIC_STATS, ctime equal to mtime, and
+//! rdev and dev split into major and minor.
+
 /* `statx`, which a current libc reaches for before it tries `stat`. */
 
 use crate::linux::abi::errno;

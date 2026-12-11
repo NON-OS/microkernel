@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.tcp CONNECT: sends the SYN and waits for Established, replying with the
+//! handle, or dropping the entry and replying E_TIMEOUT.
+
 use crate::protocol::{E_OK, E_TIMEOUT, OP_CONNECT};
 use crate::server::handlers::connect::{body, open, wait};
 use crate::server::parse_req::Request;

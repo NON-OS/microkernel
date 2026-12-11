@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `by_path` (following the last link or not) and `by_fd` for get, set, list and remove;
+//! a descriptor that is not a file or directory is EOPNOTSUPP.
+
 /* The xattr calls by path and by descriptor. */
 
 use crate::linux::abi::errno;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `purge` drops locks whose process exited or whose description no process holds;
+//! `owners_ns` gives the namespace pid of a POSIX lock owner for F_GETLK.
+
 /* Locks whose owner is gone, and the namespace numbers of those of the project. */
 
 use super::super::super::view;

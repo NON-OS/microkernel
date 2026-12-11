@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Bound UDP ports: up to 16 sockets keyed by owner pid and port, one owner per
+//! port, with reaping of ended owners and a full reset.
+
 mod table;
 
 use alloc::vec::Vec;

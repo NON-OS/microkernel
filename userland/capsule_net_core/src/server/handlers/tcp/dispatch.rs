@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.tcp dispatch: LISTEN, ACCEPT, CONNECT, SEND, RECV, CLOSE, SHUTDOWN, STATE,
+//! POLL, WATCH, UNWATCH and ARM to their handlers, any other op gets E_BAD_OP.
+
 use crate::protocol::tcp::{
     E_BAD_OP, MAGIC_NTCP, OP_ACCEPT, OP_ARM, OP_CLOSE, OP_CONNECT, OP_LISTEN, OP_POLL, OP_RECV,
     OP_SEND, OP_SHUTDOWN, OP_STATE, OP_UNWATCH, OP_WATCH,

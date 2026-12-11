@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.dhcp.client OP_LEASE_STATUS: a 22-byte body of state (3 bound, 1 not),
+//! address, prefix, gateway, DNS, lease seconds and the bound NIC port.
+
 use crate::protocol::errno::{E_BAD_OP, E_OK};
 use crate::protocol::ops::{MAGIC_NDHC, OP_LEASE_STATUS};
 use crate::server::parse_req::Request;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Node` (Dir, Text, Link, Dev, Refused) and `node`, which dispatches a path under /dev,
+//! /sys or /proc to its tree; `owns` covers those three trees but not /dev/shm.
+
 /* The trees the personality makes, and what a path in them is. */
 
 use alloc::vec::Vec;

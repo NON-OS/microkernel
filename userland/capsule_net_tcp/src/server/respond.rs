@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `respond`: writes the 20-byte NTCP reply header with errno ahead of the
+//! payload already in `tx` and replies to the sender.
+
 use nonos_libc::ipc_reply;
 
 use crate::protocol::MAGIC;

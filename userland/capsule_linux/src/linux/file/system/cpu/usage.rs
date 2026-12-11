@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `usage`: sums user and system ticks, faults, switches and resident KiB over the asked
+//! pids from the proc_stat table of the kernel, with room for eight more entries.
+
 /* The counts of the kernel for the threads asked about, from its table. */
 
 use alloc::vec;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `cpuinfo` lists the x86-64 baseline flags per CPU; `meminfo` counts held copies as
+//! Cached and Shmem, no swap, and the machine or declared memory as the total.
+
 /* /proc/meminfo and /proc/cpuinfo. */
 
 use alloc::string::String;

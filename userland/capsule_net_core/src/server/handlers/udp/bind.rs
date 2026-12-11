@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.udp BIND: a UDP socket of 16 packets and 4096 bytes each way on a nonzero
+//! port; a full table or held port reaps ended clients and tries once more.
+
 use smoltcp::socket::udp;
 use smoltcp::storage::PacketMetadata;
 

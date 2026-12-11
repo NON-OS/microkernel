@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse`: the 20-byte request header (version 1) and its body; buffers hold
+//! IPC_BUF_MAX, a 32 KiB receive body plus 64 bytes.
+
 use crate::protocol::errno::{E_BAD_LEN, E_BAD_VERSION};
 
 pub const HDR_LEN: usize = 20;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! statfs room and the quotas on the family writable directories and home.
+
 /*
  * How much room a mount has, for statfs, from the files of the family and
  * nothing else: the use of the store as a whole would let a guest watch a

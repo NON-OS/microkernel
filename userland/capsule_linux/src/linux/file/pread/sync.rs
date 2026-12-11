@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `preadv` and `pwritev` through `vectored`; `synced` flushes the written file copy
+//! to the store for RWF_DSYNC and RWF_SYNC.
+
 /* preadv and pwritev, and a write put in the store as RWF_DSYNC asks. */
 
 use crate::linux::abi::errno;

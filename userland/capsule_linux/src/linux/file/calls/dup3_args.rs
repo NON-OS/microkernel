@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `dup3_args`: EINVAL for any flag but O_CLOEXEC or for `from == to`, checked on the low
+//! 32 bits as ksys_dup3 does; otherwise whether the copy closes on exec.
+
 /*
  * the arguments of dup3, checked in the order the ksys_dup3 of Linux checks them
  * (fs/file.c). Pure, so the host proofs hold it.

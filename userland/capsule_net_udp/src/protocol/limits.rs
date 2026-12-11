@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Size limits: a 1472-byte UDP payload, and an IPC body of that plus 64 bytes.
+
 // IPv4 MTU 1500 - 20-byte IP header - 8-byte UDP header.
 pub const UDP_PAYLOAD_MAX: usize = 1472;
 

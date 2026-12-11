@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `poll_segment`: one OP_POLL_PACKET call for protocol 17; errno 10 is Empty,
+//! 8 is NoConfig, and a reply for any other protocol is NotUdp.
+
 use alloc::vec;
 
 use nonos_libc::ipc_call;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Kept`, bytes and names kept, with saturating `plus`; `names_free`, the names left
+//! before the scratch quota refuses one, as f_ffree.
+
 /* What the family keeps in its private directories, and what is left. */
 
 use super::super::super::declared::PRIVATE_NAMES;

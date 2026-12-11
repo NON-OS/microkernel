@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Pinned` (tier, name, length, SHA-256) and the six family tables in one static, with
+//! `all` and `pin_of`; the only place models are pinned.
+
 /*
  * The models this personality vouches for, by tier: a name, its length and
  * the SHA-256 the file must have. The tables are part of the signed

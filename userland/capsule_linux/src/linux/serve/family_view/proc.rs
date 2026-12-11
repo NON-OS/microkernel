@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `proc_of`: one guest as a /proc `Proc` under the pids of the namespace, parent HOST_NS when
+//! none, the asking process never shown as sleeping.
+
 /* One process as /proc shows it, under the numbers of the family. */
 
 use alloc::vec::Vec;

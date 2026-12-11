@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The one mount table behind /proc mounts, mountinfo, filesystems, statfs and st_dev.
+
 /*
  * The mounts a family sees, in one table: /proc/<pid>/mounts, mountinfo,
  * /proc/filesystems, statfs f_type and stat st_dev all come from it,

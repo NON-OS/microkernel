@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.tcp LISTEN: a listening entry on a nonzero port; a port already listened
+//! on is E_PORT_IN_USE.
+
 use crate::protocol::{E_BAD_ADDR, E_BAD_LEN, E_OK, E_PORT_IN_USE, OP_LISTEN};
 use crate::server::handlers::io::u16_at;
 use crate::server::parse_req::Request;

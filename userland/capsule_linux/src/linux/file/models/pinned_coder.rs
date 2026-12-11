@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Pins for Qwen2.5-Coder Instruct Q4_K_M, 1.5B to 32B, the split parts under shortened
+//! names that fit the volume, with published lengths and SHA-256 digests.
+
 /*
  * Qwen2.5-Coder Instruct at Q4_K_M, 1.5B to 32B, from the
  * Qwen/Qwen2.5-Coder-*-Instruct-GGUF repositories; the larger ones in

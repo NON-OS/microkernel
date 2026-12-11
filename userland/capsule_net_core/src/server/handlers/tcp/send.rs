@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.tcp SEND: queues the payload and replies with the count taken, or resets
+//! the connection when its route no longer holds.
+
 use smoltcp::socket::tcp;
 
 use crate::handles;

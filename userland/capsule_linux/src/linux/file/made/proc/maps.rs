@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `maps`: /proc/<pid>/maps from the region list of the personality in address order, with
+//! ---p for PROT_NONE and only [stack] and [heap] named.
+
 /*
  * /proc/<pid>/maps: one line for each region the personality keeps for the
  * process, in address order, in the layout of Linux.

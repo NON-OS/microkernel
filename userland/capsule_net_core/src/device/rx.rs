@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `poll_frame`: one OP_RX_PACKET call naming a frame number that advances only
+//! on a reply with a frame in it, so a late reply is asked for again.
+
 extern crate alloc;
 
 use alloc::vec;
@@ -43,9 +46,7 @@ pub fn poll_frame(port: u32) -> Option<Vec<u8>> {
     write_request(&mut req, OP_RX_PACKET, next_rid(), 4)?;
     req[HDR_LEN..].copy_from_slice(&seq.to_le_bytes());
     let mut resp = vec![0u8; RESP_CAP];
-    let n = timed(&SINGLE_MS, &SINGLE, |ms| {
-        ipc_call(port as u64, &req, &mut resp[..], ms)
-    });
+    let n = timed(&SINGLE_MS, &SINGLE, |ms| ipc_call(port as u64, &req, &mut resp[..], ms));
     let frame = frame_of(resp.get(..usize::try_from(n).ok()?)?)?.to_vec();
     FRAME_SEQ.store(seq.wrapping_add(1).max(1), Ordering::Relaxed);
     Some(frame)

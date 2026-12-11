@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Process ids, nice value, execution domain and resource usage calls.
+
 /*
  * What a process is and has used: its ids, groups, nice value
  * and execution domain, and its usage.

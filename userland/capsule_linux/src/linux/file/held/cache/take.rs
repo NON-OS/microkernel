@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `hold` takes the bytes of a file from the store into a copy, `hold_emptied` takes it empty
+//! for O_TRUNC without reading it, and `read` reads from the copy.
+
 /* The bytes of a file taken into the copy of the family, and read from it. */
 
 use alloc::vec::Vec;

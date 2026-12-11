@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `TcpHeader` (ports, sequence, ACK, flags, window, MSS and window scale options),
+//! the flag bits and the 20-byte minimum header.
+
 pub const HDR_LEN_MIN: usize = 20;
 pub const CHECKSUM_OFFSET: usize = 16;
 

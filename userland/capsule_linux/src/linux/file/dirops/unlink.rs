@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `unlinkat`: AT_REMOVEDIR goes to rmdir; a link is removed from the link table; a file
+//! copy, shared maps, mode, times and xattrs are forgotten before the store unlink.
+
 /* unlinkat: a file, a link, or with AT_REMOVEDIR a directory. */
 
 use crate::linux::abi::errno;

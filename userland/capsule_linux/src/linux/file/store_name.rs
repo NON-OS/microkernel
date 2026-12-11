@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Store namespace calls `mkdir`, `rmdir`, `unlink` and `rename`, each checking the key
+//! is writable before asking the vfs service.
+
 /* Store operations that change the namespace rather than content. */
 
 use nonos_app_skeleton::clients::vfs;

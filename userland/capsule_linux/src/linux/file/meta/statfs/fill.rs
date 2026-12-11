@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `fill`: a 120-byte struct statfs with the magic of the mount, the room on it, f_namelen 255,
+//! and f_flags from ST_VALID plus the ro, nosuid, nodev, noexec and relatime options.
+
 /* struct statfs, from the mount table and the room on the mount. */
 
 use crate::linux::abi::errno;

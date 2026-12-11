@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `needs_view`: the 45 syscall numbers that always need the family view lent, plus reads,
+//! fstat and sendfile on a descriptor under /proc.
+
 /*
  * Which calls need the view of the family lent before they are answered: the
  * ones that may name a path under /proc, read a /proc descriptor, or

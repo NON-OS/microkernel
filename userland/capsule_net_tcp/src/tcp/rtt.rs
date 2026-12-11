@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Rtt`: smoothed RTT and variance from samples, RTO clamped to 200 ms..60 s,
+//! starting at 1 s and doubling on backoff.
+
 use super::{RTO_INIT_MS, RTO_MAX_MS, RTO_MIN_MS};
 
 pub struct Rtt {

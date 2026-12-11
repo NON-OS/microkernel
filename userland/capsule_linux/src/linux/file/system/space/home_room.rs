@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `room` for the home: its bytes and names quota and the all-homes total, with copies
+//! counted; a full home is ENOSPC, told to the person once a run.
+
 /*
  * The home of the family held to its quota (declared::HOME, HOME_NAMES) and
  * every home to theirs together (declared::HOMES), and the person told,

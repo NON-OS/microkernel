@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! /proc/sys: eight read-only files (pipe-max-size, hostname, osrelease, ostype, pid_max,
+//! boot_id, uuid, overcommit_memory) from the declared values, with their directories.
+
 /*
  * /proc/sys: the few settings programs read, each from the declared surface.
  *

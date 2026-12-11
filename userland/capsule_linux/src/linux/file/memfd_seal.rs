@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The memfd seal table by memfd identity: `seals_of` (SEAL alone when absent),
+//! `seals_start` from the create flags, and `fcntl_seal` for F_ADD_SEALS and F_GET_SEALS.
+
 /*
  * The memfd seals of the family, by the identity every dup of a memfd shares
  * (fd_make.rs). A memfd with no entry was made without MFD_ALLOW_SEALING

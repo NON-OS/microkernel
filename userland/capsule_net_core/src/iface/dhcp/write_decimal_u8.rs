@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `write_decimal_u8`: a u8 in decimal, no leading zeros, into the 64-byte line buffer.
+
 pub fn write_decimal_u8(buf: &mut [u8; 64], mut pos: usize, val: u8) -> usize {
     if val >= 100 {
         buf[pos] = b'0' + val / 100;

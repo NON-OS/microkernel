@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Pins for Qwen3-VL 2B Instruct: the model at Q4_K_M and its mmproj vision projector at Q8_0.
+
 /*
  * Qwen3-VL 2B Instruct, from the Qwen team
  * Qwen/Qwen3-VL-2B-Instruct-GGUF repository (Apache-2.0): the model at

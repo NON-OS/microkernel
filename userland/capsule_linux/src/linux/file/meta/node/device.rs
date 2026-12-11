@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `device`: a character device metadata, mode from dev_stat and st_rdev from its number.
+
 /* The metadata of a character device this capsule answers. */
 
 use super::super::super::dev_stat;

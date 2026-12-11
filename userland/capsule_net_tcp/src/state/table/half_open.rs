@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Half-open limits: at most HALF_OPEN_MAX SynReceived entries per listener, the
+//! oldest replaced, each ended HALF_OPEN_MS after its SYN.
+
 /*
  * Connections a SYN opened and the peer has not finished. Each its entry
  * counts against the connections of the listener owner, and every application

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `fill_marker`: formats `<prefix>a.b.c.d/len gw a.b.c.d\n` into a 64-byte buffer.
+
 use crate::iface::dhcp::{write_decimal_u8, write_octet_quad};
 
 pub fn fill_marker(

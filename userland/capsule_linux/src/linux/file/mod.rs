@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The filesystem a guest sees: every file, directory, device and made-tree call.
+
 /* The filesystem a guest sees. */
 
 mod at;
@@ -23,10 +25,10 @@ pub(super) mod close;
 pub(super) mod cstr;
 mod dev;
 mod dev_io;
-pub mod dev_steps;
 mod dev_metrics;
 pub mod dev_metrics_parse;
 mod dev_stat;
+pub mod dev_steps;
 mod dir;
 mod dir_children;
 mod dirent;
@@ -42,13 +44,13 @@ mod exports;
 pub mod family;
 pub mod flags;
 mod fsync;
+mod hash_windows;
 mod held;
 mod link;
 mod locks;
 mod made;
 mod memfd;
 mod memfd_map;
-mod shared_read;
 mod meta;
 mod mknod;
 pub mod models;
@@ -64,8 +66,8 @@ mod resolve;
 mod root;
 mod root_write;
 mod seek;
+mod shared_read;
 mod slot;
-mod hash_windows;
 mod store;
 mod store_found;
 mod store_name;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_payload`: trims bytes already taken, queues in-order data and what
+//! reassembly then releases in MSS pieces, and holds out-of-order data.
+
 use crate::state::{Entry, RX_DEPTH};
 use crate::tcp::{seq, TcpHeader, MSS};
 

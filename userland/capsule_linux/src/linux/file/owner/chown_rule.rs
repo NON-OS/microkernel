@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `found`: a broker-owned path is answered by the broker alone and the store is never
+//! asked; any other path is looked up in the store.
+
 /*
  * Whether chown finds the file it names: one of the folders of the person is
  * the user-files broker to answer, and the store is never asked for it,

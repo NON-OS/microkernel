@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `reply_ack`: an ACK carrying the current receive window.
+
 use alloc::vec::Vec;
 
 use crate::server::tcp_rx::action::RxAction;

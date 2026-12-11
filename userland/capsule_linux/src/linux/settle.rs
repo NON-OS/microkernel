@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `wait_settled`: polls the vfs every 20 ms until the store is loaded, up to 300 s, and
+//! logs the time it took in milliseconds.
+
 use nonos_app_skeleton::clients::vfs;
 use nonos_libc::{mk_idle_ms, mk_uptime_ms, Deadline};
 

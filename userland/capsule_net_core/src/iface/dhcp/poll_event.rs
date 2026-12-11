@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `poll_event`: polls the DHCPv4 socket and applies a Configured or Deconfigured event.
+
 use smoltcp::socket::dhcpv4;
 
 use crate::iface::dhcp::types::{ConfiguredLease, DhcpAction};
@@ -26,7 +28,9 @@ pub fn poll_event() {
             Some(dhcpv4::Event::Configured(cfg)) => DhcpAction::Configured(ConfiguredLease {
                 address: cfg.address,
                 router: cfg.router,
-                dns: core::array::from_fn(|i| cfg.dns_servers.get(i).map_or([0; 4], |d| d.octets())),
+                dns: core::array::from_fn(|i| {
+                    cfg.dns_servers.get(i).map_or([0; 4], |d| d.octets())
+                }),
             }),
             Some(dhcpv4::Event::Deconfigured) => DhcpAction::Deconfigured,
             None => DhcpAction::None,

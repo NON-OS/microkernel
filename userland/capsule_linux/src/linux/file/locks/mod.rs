@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! flock and fcntl record locks.
+
 /*
  * flock and the record locks of fcntl.
  */

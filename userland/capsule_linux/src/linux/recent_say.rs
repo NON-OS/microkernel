@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `say` logs the last-calls ring oldest first, only numbers when the console is held
+//! except for mmap, mprotect, munmap, brk and mremap; `died` logs a signal death first.
+
 /*
  * Saying the ring `recent` keeps: after the death of a guest thread on a signal,
  * and after a process that exited nonzero or was killed (recent_rule.rs).

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `resolve_at`, `named_at` and `join`: a dirfd and a path joined to one absolute name,
+//! EBADF or ENOTDIR for a bad directory descriptor.
+
 /* A `dirfd` and a path, resolved to one absolute name. */
 
 use alloc::vec::Vec;

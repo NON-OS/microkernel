@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.ip SEND_PACKET: a caller-built ICMP message sent on the socket bound to
+//! its own identifier, refused with E_NOT_DIRECT off the Direct route.
+
 use smoltcp::socket::icmp;
 use smoltcp::wire::{IpAddress, Ipv4Address};
 

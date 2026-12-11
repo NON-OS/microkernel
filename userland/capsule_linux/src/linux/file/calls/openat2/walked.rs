@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `walked`: walks the name as open does and refuses the first link, magic link, escape
+//! from the starting directory or mount crossing that the RESOLVE_ rules forbid.
+
 /* The walk open makes, refused at the first step the rules forbid. */
 
 use crate::linux::abi::errno;

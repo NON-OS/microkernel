@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `check`: reads open_how, refuses an absolute name under RESOLVE_BENEATH with EXDEV, and
+//! walks the name under the root for IN_ROOT or through `walked` otherwise.
+
 /* The name walked as the rules of open_how allow. */
 
 use alloc::vec::Vec;

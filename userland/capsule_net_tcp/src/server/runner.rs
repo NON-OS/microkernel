@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `run`: the serve loop; ticks timers, receives one request within the tick
+//! budget, answers parse failures, and dispatches by op (SHUTDOWN as CLOSE).
+
 use alloc::vec;
 
 use nonos_libc::ipc_recv_from;

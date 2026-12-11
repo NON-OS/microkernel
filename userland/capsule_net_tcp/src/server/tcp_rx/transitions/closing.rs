@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Closing-state `step` for FinWait1, FinWait2, Closing, LastAck and TimeWait: takes
+//! data while receiving, the FIN only once in order, and returns the deadline of the state.
+
 use alloc::vec::Vec;
 
 use crate::server::tcp_rx::action::RxAction;
@@ -21,7 +24,12 @@ use crate::server::tcp_rx::transitions::established::handle_payload::handle_payl
 use crate::state::Entry;
 use crate::tcp::{seq, State, TcpHeader, FLAG_ACK, FLAG_FIN};
 
-pub fn step(e: &mut Entry, hdr: &TcpHeader, payload: &[u8], now_ms: u64) -> (RxAction, Option<u64>) {
+pub fn step(
+    e: &mut Entry,
+    hdr: &TcpHeader,
+    payload: &[u8],
+    now_ms: u64,
+) -> (RxAction, Option<u64>) {
     let fin = u32::from(hdr.has_flag(FLAG_FIN));
     let rwnd = e.rwnd();
     e.tcb.recv.wnd = rwnd;

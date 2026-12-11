@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `of`: the metadata of a path, tried as link, device, made node, broker file, model, held
+//! copy, then the store with its default mode, and last a built-in program.
+
 /* The metadata of a path, from the store, the family copies and the trees
  * the personality makes. */
 

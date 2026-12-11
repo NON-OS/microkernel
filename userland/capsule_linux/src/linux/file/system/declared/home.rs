@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Home quotas: 16 MiB and 128 names per home, at most 64 MiB for a listed app, and 128 MiB
+//! for every home together, asserted below the 160 MiB of the store.
+
 /*
  * The most the home of a family (file/private/home.rs) may keep, in bytes and in
  * names, and the most every home in the store keeps together, as the maintainers

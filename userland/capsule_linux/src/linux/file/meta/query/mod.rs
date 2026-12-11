@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! access, faccessat and readlinkat.
+
 /* `access`, `faccessat` and `readlink`: questions about a name. */
 
 mod access;

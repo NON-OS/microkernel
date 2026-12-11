@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `dup_from`: F_DUPFD and F_DUPFD_CLOEXEC, a copy at the lowest free number at or above
+//! `min`, EINVAL at or past MAX_FDS and EMFILE when the table is full.
+
 /*
  * fcntl F_DUPFD and F_DUPFD_CLOEXEC: a second descriptor on the same open
  * file, at the lowest free number at or above the one asked for.

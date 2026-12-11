@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.core entry: `_start` sets up the heap, registers the five services and
+//! runs the server loop before any interface is bound.
+
 #![no_std]
 #![no_main]
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `status`: /proc/<pid>/status with ids, memory from the region list, threads, signal
+//! masks, zero capabilities and NoNewPrivs 1; the name escapes only `\n` and `\\`.
+
 /* /proc/<pid>/status. */
 
 use alloc::string::String;

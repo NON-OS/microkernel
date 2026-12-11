@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Endpoint` (remote address and port) and `ConnectOutcome` for CONNECT.
+
 use smoltcp::wire::IpAddress;
 
 #[derive(Clone, Copy)]

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The handle of a description: a counter-assigned number with an O_APPEND bit (31) and a
+//! readable bit (30), and `of`, `appends` and `reads` to test them.
+
 /*
  * What the handle of a descriptor holds: the description number and how
  * it was opened.

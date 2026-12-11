@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `openat`: `asked`, then `open_named`, then O_CLOEXEC marked on the result.
+
 /* openat. */
 
 use crate::linux::abi::errno;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Entry::retx_push`: records a sent segment for retransmit, stamped now, one transmission.
+
 use alloc::vec::Vec;
 
 use super::types::Entry;

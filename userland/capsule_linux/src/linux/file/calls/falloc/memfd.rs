@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! fallocate on a memfd: mode 0 extends its size, PUNCH_HOLE|KEEP_SIZE zeroes its mapping in
+//! 4 KiB chunks, and EPERM when a GROW, WRITE or FUTURE_WRITE seal forbids it.
+
 /* fallocate on a memfd, as tmpfs answers it, which is what a memfd is.
  *
  * the wlshm output of mpv sizes each window buffer with posix_fallocate on a

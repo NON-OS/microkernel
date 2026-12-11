@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `hex32`: a 64-digit lowercase hex digest to 32 bytes at compile time, all zero for any
+//! other digit so a mistyped pin matches no file.
+
 /*
  * A 64-digit hex digest as its 32 bytes, at compile time. A digit that is not
  * lowercase hex gives the all-zero digest, which no file hashes to, so a

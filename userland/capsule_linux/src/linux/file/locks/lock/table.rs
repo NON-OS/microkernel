@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The lock table `LOCKS`: each `Lock` names a file, an `Owner` (Flock, Posix or Ofd),
+//! read or write, and a byte range `[start, end)`.
+
 /* The family locks and what each covers. */
 
 use alloc::vec::Vec;

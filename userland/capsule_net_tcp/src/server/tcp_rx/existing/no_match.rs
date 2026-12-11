@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `no_match`: the RST for a segment with no connection (RFC 9293 3.10.7.1);
+//! none for a RST or for a bare SYN a listener takes.
+
 use crate::server::tcp_rx::action::RxAction;
 use crate::tcp::{Endpoint4, TcpHeader, FLAG_ACK, FLAG_FIN, FLAG_RST, FLAG_SYN};
 

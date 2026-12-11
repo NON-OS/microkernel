@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `of_fd`: fstat by descriptor kind, a file by path, the console as a tty or pipe, pipes
+//! and sockets by inode, memfds by size, anonymous objects as anon_inode; `now`.
+
 /* The metadata for a descriptor, and the kind of file it is on. */
 
 use crate::linux::abi::errno;

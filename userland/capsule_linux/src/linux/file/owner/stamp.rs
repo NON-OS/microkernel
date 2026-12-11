@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `stamp`: the times utimensat names recorded for a path or descriptor with the store
+//! time they were set at; EROFS on read-only names, broker files handed off.
+
 /* A time utimensat names, set on the family record of the file. */
 
 use crate::linux::abi::errno;

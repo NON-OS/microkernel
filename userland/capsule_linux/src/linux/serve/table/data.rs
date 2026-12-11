@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `data_ops`: dispatch for pwrite, preadv(2), pwritev(2), sendfile, copy_file_range,
+//! truncate, fallocate, fadvise, close_range, sync, creat, openat2, the xattrs and flock.
+
 /*
  * The data of a file beyond read and write: the positional and vector forms,
  * copies between descriptors, the length of a file, syncing, and the opens

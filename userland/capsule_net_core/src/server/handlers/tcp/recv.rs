@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.tcp RECV: drains up to `recv_cap` bytes from a connection, or resets it
+//! when its route no longer holds; no bytes is E_RX_EMPTY.
+
 use smoltcp::socket::tcp;
 
 use crate::handles;

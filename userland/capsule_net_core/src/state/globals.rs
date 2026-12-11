@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The `NET` and `LEASE` globals behind spin mutexes.
+
 use spin::Mutex;
 
 use crate::state::types::{Lease, NetState};

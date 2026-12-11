@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The exec record table by kernel pid: `record` replaces, `forget` removes on leaving the
+//! family, and `comm_of` cuts the last component of a name to 15 bytes.
+
 /* The family record of what each process runs. */
 
 use alloc::vec::Vec;

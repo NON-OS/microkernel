@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `image_of` (the parent image of a forked child until it execs), `parked`, and
+//! `dispositions`, the caught and ignored signal masks for /proc status.
+
 /*
  * What the view says of one process: its image, whether it waits,
  * and its dispositions.

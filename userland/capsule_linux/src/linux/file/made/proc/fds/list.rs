@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `open_fds`: the open descriptors of a process with target, offset, flags and description, and
+//! the inode bases for the console, pipes (0x1000) and sockets (0x100000).
+
 /* A process descriptors as /proc/<pid>/fd lists them. */
 
 use alloc::vec::Vec;

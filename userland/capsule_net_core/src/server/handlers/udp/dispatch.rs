@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.udp dispatch: BIND, UNBIND, SEND, RECV, POLL, WATCH, UNWATCH and ARM to
+//! their handlers, any other op gets E_BAD_OP.
+
 use crate::protocol::udp::{
     E_BAD_OP, MAGIC_NUDP, OP_ARM, OP_BIND, OP_POLL, OP_RECV, OP_SEND, OP_UNBIND, OP_UNWATCH,
     OP_WATCH,

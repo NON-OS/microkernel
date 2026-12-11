@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `pump`: one stack poll inside the poll window (held TX frames first, then
+//! smoltcp, listeners and reaping), followed by DHCP events and the no-lease check.
+
 use nonos_libc::mk_time_millis;
 use smoltcp::time::Instant;
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! File calls beyond open, read and write: dup3, close_range, fallocate, openat2, sendfile,
+//! truncate and the descriptor-making calls with close-on-exec.
+
 /*
  * The file calls beyond open, read and write.
  */

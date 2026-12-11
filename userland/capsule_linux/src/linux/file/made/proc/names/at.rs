@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `At`: where a parsed /proc path lands, root, a system file, sysctl, a pid or task
+//! directory, a pid file, fd or fdinfo entries, or a link.
+
 /* The things a /proc path can name. */
 
 use alloc::vec::Vec;

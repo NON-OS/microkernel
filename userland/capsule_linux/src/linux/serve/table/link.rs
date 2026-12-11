@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `link_ops`: symlink, link, readlink, rename, chown, utime and mknod calls, each plain
+//! form sent to its *at form at AT_FDCWD.
+
 /*
  * Links, renames, owners, times and nodes. The plain calls are their *at
  * forms at AT_FDCWD, so each property is decided in one place.

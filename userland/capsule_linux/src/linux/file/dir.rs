@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Directory `open`: a snapshot listing of `.`, `..`, the children of the store, links, held
+//! files, home names and, at `/`, the made roots; EMFILE when no slot is free.
+
 /*
  * Directory open. The listing is snapshotted here, which is all POSIX
  * promises a directory stream.

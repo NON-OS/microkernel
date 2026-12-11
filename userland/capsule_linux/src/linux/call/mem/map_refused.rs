@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `refused`: logs a refused mapping size and reason, then answers ENOMEM.
+
 /*
  * ENOMEM, said with the size it was for: a load that fails names why.
  */

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Cc`: Reno-style congestion window; slow start then additive increase, halving
+//! on RTO to one MSS, fast retransmit and window inflation on duplicate ACKs.
+
 use super::{INIT_CWND, MSS};
 
 pub struct Cc {

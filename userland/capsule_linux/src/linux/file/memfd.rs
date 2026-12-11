@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `memfd_create` installs a memfd descriptor (EMFILE when full); `is_memfd`; mounts the
+//! seal files by #[path].
+
 /* `memfd_create` and `ftruncate`. */
 
 use crate::linux::abi::errno;

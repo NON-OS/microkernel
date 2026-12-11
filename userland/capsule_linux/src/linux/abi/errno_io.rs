@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Errno values for the file, lock and xattr calls that errno.rs lacks: ENXIO, EXDEV,
+//! EFBIG, ENAMETOOLONG, ENOLCK and ENODATA, numbered as on x86_64 Linux.
+
 /*
  * The errnos the file, lock and xattr calls answer with, beyond the ones
  * errno.rs has always held.

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! TCP `State` with codes 0..=9, `accepts_data` (Established only) and `is_closing`.
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum State {
@@ -35,6 +37,9 @@ impl State {
     }
 
     pub fn is_closing(self) -> bool {
-        matches!(self, Self::FinWait1 | Self::FinWait2 | Self::Closing | Self::TimeWait | Self::LastAck)
+        matches!(
+            self,
+            Self::FinWait1 | Self::FinWait2 | Self::Closing | Self::TimeWait | Self::LastAck
+        )
     }
 }

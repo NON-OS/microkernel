@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `capabilities`: what smoltcp is told about the NIC, an Ethernet medium with
+//! an MTU of 1514 bytes.
+
 use smoltcp::phy::{DeviceCapabilities, Medium};
 
 pub fn capabilities() -> DeviceCapabilities {

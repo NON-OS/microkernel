@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `fits`: ENOLCK when a change grows the lock table past MOST_LOCKS (4096); a change
+//! that does not grow it always passes.
+
 /*
  * How many locks the table of the family holds. Pure, so the host proofs hold
  * it.

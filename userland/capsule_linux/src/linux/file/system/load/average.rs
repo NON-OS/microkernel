@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `averages`: the 1, 5 of Linux and 15 minute fixed-point load, decayed per 5 s period by
+//! EXP_1, EXP_5 and EXP_15 toward the share of ticks the family ran; `text` prints one.
+
 /* The three averages, decayed as Linux decays them. */
 
 use super::super::declared::HZ;

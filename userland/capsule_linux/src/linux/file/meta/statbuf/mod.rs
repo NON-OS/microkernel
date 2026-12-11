@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 struct stat and the `Meta` it is filled from.
+
 /* The `struct stat` an x86_64 Linux program expects, filled by hand. */
 
 mod build;

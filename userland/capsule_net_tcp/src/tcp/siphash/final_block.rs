@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `final_block`: The last word of SipHash, the trailing bytes with the length in the top byte.
+
 pub fn final_block(data: &[u8], mut i: usize) -> u64 {
     let mut last = (data.len() as u64) << 56;
     let mut shift = 0;

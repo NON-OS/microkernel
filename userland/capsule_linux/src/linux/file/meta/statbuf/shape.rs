@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Meta`, what stat reports; `inode`, an FNV-1a hash of the path with the low bit set so
+//! it is never zero; `blocks`, st_blocks as whole 4 KiB pages in 512-byte units.
+
 /* What stat says about a file, and a file number and blocks. */
 
 /* Bytes of a `struct stat` on this architecture. */

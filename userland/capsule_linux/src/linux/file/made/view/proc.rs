@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Proc`: one family process as /proc shows it, namespace and kernel pids, threads, exec
+//! record, cwd, descriptors, regions, brk, umask, signal masks and reaped usage.
+
 /* One process of the family, as /proc shows it. */
 
 use alloc::vec::Vec;

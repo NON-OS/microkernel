@@ -14,11 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_dup_ack`: on a duplicate ACK that the congestion control counts as the
+//! trigger, resends the oldest unacknowledged segment (fast retransmit).
+
 use crate::state::Entry;
 use crate::tcp::{TcpHeader, FLAG_ACK};
 
 pub fn handle_dup_ack(e: &mut Entry, hdr: &TcpHeader, payload: &[u8]) {
-    if !(hdr.has_flag(FLAG_ACK) && hdr.ack == e.tcb.send.una && e.tcb.send.window_of(hdr.window) == e.tcb.send.wnd && payload.is_empty()) {
+    if !(hdr.has_flag(FLAG_ACK)
+        && hdr.ack == e.tcb.send.una
+        && e.tcb.send.window_of(hdr.window) == e.tcb.send.wnd
+        && payload.is_empty())
+    {
         return;
     }
     if e.retx.is_empty() || !e.cc.on_dup_ack() {

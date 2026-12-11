@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Segment output to net.ip: `send` builds a segment from a TCB, with SYN options on
+//! SYN and SYN-ACK only; `send_rst` builds a bare RST or RST|ACK.
+
 use alloc::vec;
 
 use crate::ip_client::send_segment;
@@ -25,7 +28,11 @@ pub fn send(tcb: Tcb, flags: u8, payload: &[u8]) -> Result<(), &'static str> {
     // Options ride on the SYN and SYN-ACK only (syn_profile.rs). A SYN offers
     // a window scale; a SYN-ACK answers one only when the SYN carried it.
     let scale = flags & FLAG_ACK == 0 || tcb.send.scaling;
-    let (area, len) = if flags & FLAG_SYN != 0 { syn_options(NORMALISED, MSS as u16, scale) } else { ([0; 8], 0) };
+    let (area, len) = if flags & FLAG_SYN != 0 {
+        syn_options(NORMALISED, MSS as u16, scale)
+    } else {
+        ([0; 8], 0)
+    };
     let mut seg = vec![0u8; 20 + len + payload.len()];
     let req = BuildRequest {
         src: tcb.local.ip,
@@ -43,7 +50,12 @@ pub fn send(tcb: Tcb, flags: u8, payload: &[u8]) -> Result<(), &'static str> {
     send_segment(ip_port(), tcb.remote.ip, &seg[..n]).map_err(|_| "tcp send failed")
 }
 
-pub fn send_rst(local: Endpoint4, remote: Endpoint4, seq: u32, ack: u32) -> Result<(), &'static str> {
+pub fn send_rst(
+    local: Endpoint4,
+    remote: Endpoint4,
+    seq: u32,
+    ack: u32,
+) -> Result<(), &'static str> {
     let mut seg = vec![0u8; 20];
     let flags = if ack == 0 { FLAG_RST } else { FLAG_RST | FLAG_ACK };
     let req = BuildRequest {

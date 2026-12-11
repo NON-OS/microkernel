@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! /proc/<pid>/ text files: stat, statm, status, cmdline, environ and the rest.
+
 /*
  * The files in the /proc directory of a process.
  *

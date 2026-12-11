@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `send_mss`: the announced MSS of the peer, 536 when absent, clamped to 88..=1460.
+
 use super::MSS;
 
 /// What a peer that sent no MSS option takes (RFC 9293 3.7.1: 576 - 40).

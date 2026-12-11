@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `epoll_flags` and `memfd_flags`: EINVAL for unknown bits, a huge page size without
+//! MFD_HUGETLB, or MFD_EXEC with MFD_NOEXEC_SEAL; otherwise whether to close on exec.
+
 /*
  * The flags of the calls that make a descriptor of a kind of their own,
  * checked as Linux checks them. Pure, so the host proofs hold it.

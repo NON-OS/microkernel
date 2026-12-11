@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ConfiguredLease` (address, router, DNS servers in lease order) and `DhcpAction`.
+
 use smoltcp::wire::{Ipv4Address, Ipv4Cidr};
 
 use crate::state::DNS_SERVERS;

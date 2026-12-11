@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `tick` runs due timers, orphan reaping, retransmit and persist scans, then drains
+//! input; `recv_budget` is the wait to the next deadline, 10 to 250 ms.
+
 use crate::clock::now_ms;
 use crate::server::tcp_rx::drain_one;
 use crate::state::{TimerKind, TABLE};

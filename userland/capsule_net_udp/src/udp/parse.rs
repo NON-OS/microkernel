@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse`: a UDP segment ports and payload, length checked against the segment,
+//! checksum verified unless the wire value is 0 (RFC 768).
+
 use super::checksum::compute;
 use super::header::{UdpHeader, HDR_LEN};
 

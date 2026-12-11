@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `send_frame`: notes the frame in the sent ledger, then sends it in one
+//! OP_TX_PACKET call; true only on a 4-byte reply with a non-negative status.
+
 use alloc::vec;
 
 use nonos_libc::ipc_call;

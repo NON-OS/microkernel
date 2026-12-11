@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `is_link` and `readlinkat`: a link target from the link table or a made link, EINVAL
+//! for a non-link or a nonpositive length, cut to the buffer.
+
 /* Whether a name is a link, and readlinkat. */
 
 use alloc::vec::Vec;

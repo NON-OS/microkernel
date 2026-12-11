@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! statfs and fstatfs from the mount table and the room of the family.
+
 /*
  * How much room there is, in the shape `statfs` expects: the mount type
  * and flags from the mount table of the family, and its sizes from the family

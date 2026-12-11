@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! App identity and grants: binding, the bind/dial gate, home keys and start args.
+
 mod args_listed;
 mod bind;
 mod bound_line;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `boot_id`, drawn once per family and kept, and `uuid`, fresh at each read; both are
+//! random version 4 variant 1 uuids in the text form of Linux.
+
 /*
  * The boot id a family sees, and the fresh uuid Linux gives at each read.
  *

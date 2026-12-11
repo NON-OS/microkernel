@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Access and modify times set by utimensat, kept per path with the store time they were
+//! set at, so a later write replaces them.
+
 /*
  * The times the family set on its files with utimensat, which the store
  * cannot keep: it records one time, those of the last write.

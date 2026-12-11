@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `recv_cap`: the stated capacity of the caller (body bytes 4..8) clamped to
+//! 1..=IPC_BUF_MAX, or 1024 when the body has no such field.
+
 use crate::server::parse_req::IPC_BUF_MAX;
 
 /// What a caller could hold before this field existed, and so the most that

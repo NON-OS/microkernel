@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MOUNTS`: ten mounts (the read-only store at /, devtmpfs, proc, sysfs, six tmpfs) with
+//! statfs magic; `of` picks the longest containing point and `dev` gives st_dev 0:id.
+
 /* The mount table, and the mount a path is on. */
 
 /* Mount id, source, mount point, type, options, statfs magic. */

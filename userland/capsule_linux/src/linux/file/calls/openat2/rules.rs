@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! open_how 24-byte size, the RESOLVE_ bits 0x01 to 0x20, __O_TMPFILE, and
+//! VALID_OPEN_FLAGS, as Linux defines them.
+
 /*
  * struct open_how size and RESOLVE_ flags, and the open flags it may
  * carry, as Linux defines them. A file of their own, apart from the entry

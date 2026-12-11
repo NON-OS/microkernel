@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Pins for Qwen3 0.6B and 1.7B at Q8_0 and 4B to 32B, 30B-A3B included, at Q4_K_M.
+
 /*
  * Qwen3, 0.6B to 32B, from the Qwen/Qwen3-*-GGUF repositories: the two
  * smallest at Q8_0, the only quantisation published for them, the rest at

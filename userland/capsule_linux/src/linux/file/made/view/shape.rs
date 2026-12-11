@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Open`, the target of a descriptor, offset, flags and description, and `View`, the asking
+//! process and thread and the processes of the family, with `find` by namespace pid.
+
 /* What a family looks like from inside: its processes' files. */
 
 use alloc::vec::Vec;

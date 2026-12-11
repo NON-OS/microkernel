@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `limit_for`: the rlimit each resource reports, a 1 MiB stack, core 0, NPROC as
+//! MAX_TASKS, NOFILE as MAX_FDS, AS as the guest half, and RLIM_INFINITY otherwise.
+
 /* Which limit each resource number reports. */
 
 use crate::linux::file::MAX_FDS;

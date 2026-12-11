@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `meta_at`: a *at the metadata of the call, an empty name with AT_EMPTY_PATH meaning the
+//! descriptor itself (ENOENT without it); `write_out` copies the struct stat out.
+
 /* The metadata a *at call names, after its flags. */
 
 use alloc::vec::Vec;

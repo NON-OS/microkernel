@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `getrusage`: RUSAGE_SELF, RUSAGE_THREAD and RUSAGE_CHILDREN into a 144-byte
+//! `struct rusage`, with ru_maxrss the current resident size.
+
 /*
  * getrusage: what a process, a thread or the children it waited for
  * used, in the ticks of the kernel for the threads of the family.

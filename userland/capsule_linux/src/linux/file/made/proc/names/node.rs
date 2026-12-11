@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `node` maps a parsed /proc path to a dir, link or text node (environ 0400, mem
+//! refused); `number` accepts a decimal with no sign or leading zero.
+
 /* The node a parsed /proc path is, for the view of the asking process. */
 
 use alloc::vec::Vec;

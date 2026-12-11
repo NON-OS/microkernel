@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Entry::push_rx`: queues received bytes for RECV, at most RX_DEPTH blocks.
+
 use super::types::{Entry, RX_DEPTH};
 
 impl Entry {

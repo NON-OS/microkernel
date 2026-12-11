@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `content` for /proc/<pid>/ text files, cmdline and environ read from the process
+//! memory (at most 64 KiB), cgroup as `0::/`; `usage` and `vsize` per process or thread.
+
 /* The files in /proc/<pid>/ that are text, and the usage of a process. */
 
 use alloc::vec::Vec;

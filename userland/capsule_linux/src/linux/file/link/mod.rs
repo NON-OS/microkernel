@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Symbolic links in the family link table and hard links made as copies on one mount.
+
 /*
  * `symlinkat` and `linkat`; the plain forms are these at AT_FDCWD.
  *

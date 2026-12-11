@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `link_up`: one OP_LINK_STATUS call to the NIC driver; a status-0 reply of
+//! 5 bytes gives the carrier flag, any other reply gives None.
+
 use super::mac::next_rid;
 use crate::device::DEVICE_CALL_MS;
 use crate::protocol::header::{parse_response, write_request};

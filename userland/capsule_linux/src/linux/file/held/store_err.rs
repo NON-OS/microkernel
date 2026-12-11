@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `errno_of`: a store failure reason mapped to ENOSPC, EFBIG, EROFS, ENOENT, EACCES,
+//! EEXIST, EISDIR or ENOTEMPTY, and EIO for any other.
+
 /*
  * The errno for a store request that failed, from the reason the store
  * gave. A full store is ENOSPC and a file too large for it EFBIG, as a

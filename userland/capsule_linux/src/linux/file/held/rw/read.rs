@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_at`: up to MAX_IO (1 MiB) from a broker file, a model, a made file, the held
+//! copy, or the store stream; EISDIR, EINVAL or EBADF for the wrong descriptor.
+
 /* Reading a file at an offset: a made file, the family copy, or the store. */
 
 use alloc::vec::Vec;

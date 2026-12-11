@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Pins for Qwen2.5 Instruct Q4_K_M 14B (tier xxl, three parts) and 32B (tier max, five parts).
+
 /*
  * Qwen2.5 Instruct at Q4_K_M, 14B in three files and 32B in five, from the
  * Qwen/Qwen2.5-*-Instruct-GGUF repositories. Every part is pinned; the

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `stored`: a store file read whole into a copy, EFBIG when it reaches MAX_FILE so a
+//! longer file is never held cut short.
+
 /*
  * The bytes of a stored file taken whole into the copy of the family, or refused. A
  * family holds at most MAX_FILE bytes of a file it writes, and a flush puts

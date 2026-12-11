@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `chmod`, `fchmod` and `fchmodat`: the mode kept in the mode table of the family, ENOENT for
+//! a missing name and EROFS on the read-only tree and the made trees.
+
 /* Mode bits, and whether a path can be reached. */
 
 use crate::linux::abi::errno;

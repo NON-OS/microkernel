@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Entry`, one connection or listener in the table, and its queue operations.
+
 mod enqueue_send;
 mod new;
 mod push_accept;

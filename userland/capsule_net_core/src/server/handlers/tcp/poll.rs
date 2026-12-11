@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.tcp POLL: one readiness byte for a connection or listener, read without
+//! consuming anything; a listener is readable while a connection awaits ACCEPT.
+
 use smoltcp::socket::tcp;
 
 use crate::handles;

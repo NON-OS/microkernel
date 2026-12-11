@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.tcp op codes, HEALTHCHECK (1) through STATE (9).
+
 pub const OP_HEALTHCHECK: u16 = 1;
 pub const OP_LISTEN: u16 = 2;
 pub const OP_CONNECT: u16 = 3;

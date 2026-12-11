@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! getres*, setres*, setfs*, the group calls and personality: every id is 0, there are
+//! no supplementary groups, setgroups is EPERM, and only PER_LINUX is accepted.
+
 /*
  * The ids a guest runs as, which are those of root; its groups, which are none;
  * and its execution domain, which is that of Linux.

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Wire constants and the driver header for net.core services and NIC calls.
+
 pub mod dns;
 pub mod errno;
 pub mod header;

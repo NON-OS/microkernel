@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Model `read`: /models/tiers sliced from the catalog text, a pinned model read by
+//! `mk_data_read` at an offset, EISDIR for any other /models path.
+
 /* Reading a model: a range of it, straight from the volume. */
 
 use alloc::vec;

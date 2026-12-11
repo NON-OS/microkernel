@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `apply_accept`: queues a finished connection on its listener, or drops it and
+//! its timers when the accept queue is full.
+
 pub fn apply_accept(parent: u32, child: u32) -> bool {
     let mut table = crate::state::TABLE.lock();
     if table.queue_accept(parent, child) {

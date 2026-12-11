@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_mac`: one OP_MAC_ADDRESS call to the NIC driver, accepted only as a
+//! status-0 reply of exactly 10 bytes; `next_rid` numbers those requests, skipping 0.
+
 use core::sync::atomic::{AtomicU32, Ordering};
 
 use nonos_libc::ipc_call;

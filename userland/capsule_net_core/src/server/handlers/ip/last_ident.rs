@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The ICMP identifier of the last send packed with the pid of its sender, so a poll
+//! reaches that socket only for the process that sent it.
+
 use core::sync::atomic::{AtomicU64, Ordering};
 
 /// The identifier the last send bound the socket to, and who sent it.

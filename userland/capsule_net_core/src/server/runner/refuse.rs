@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `refuse`: an error reply to an unparsable request, echoing magic, op and
+//! request id from the raw header, or zeros when it is too short.
+
 use crate::server::parse_req::HDR_LEN;
 use crate::server::respond::reply;
 

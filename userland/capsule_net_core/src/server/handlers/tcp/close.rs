@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.tcp CLOSE and SHUTDOWN; `release` aborts a connection with unread bytes
+//! (RFC 2525 2.17), else closes it, and leaves the socket to the stack to drop.
+
 use smoltcp::iface::{SocketHandle, SocketSet};
 use smoltcp::socket::tcp;
 

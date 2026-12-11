@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Lingering closed entries: the oldest TIME-WAIT is reclaimed when the table is
+//! full, and FIN-WAIT-2 ends on its timer unless the FIN came.
+
 /*
  * Entries an application has closed and the stack keeps for the peer
  * sake. The sockets of every application reach net.tcp as one owner, so these

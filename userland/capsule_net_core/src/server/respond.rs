@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Reply framing: `reply` answers the current call of the sender, `reply_to` a held
+//! call by its kernel id, both with the 20-byte header carrying errno.
+
 use nonos_libc::ipc::ipc_reply_to;
 use nonos_libc::ipc_reply;
 

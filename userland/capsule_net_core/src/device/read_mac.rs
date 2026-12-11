@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mac`: the public name for reading the MAC address of the NIC from the driver port.
+
 pub fn mac(port: u32) -> Option<[u8; 6]> {
     crate::device::mac::read_mac(port)
 }

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! memfd seal rules from mm/memfd.c: `first_seals`, `add` (EINVAL, EPERM after SEAL, EBUSY
+//! for WRITE while mapped writable, EXEC adding the write and size seals) and the refusals.
+
 /* A memfd seals as mm/memfd.c adds and checks them. Pure, so the host proofs hold it. */
 
 use crate::linux::abi::errno;

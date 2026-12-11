@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.dns: A-record lookups over the DNS sockets of the lease, gated by the chosen route.
+
 mod answer;
 mod answered_by;
 pub mod dispatch;

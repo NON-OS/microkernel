@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `at` builds a `Meta` with the mount st_dev, a path inode and any utimensat times;
+//! `built_in` gives a built-in BusyBox program 0555 metadata.
+
 /* Metadata made rather than read: from its parts, or for a built-in
  * program. */
 

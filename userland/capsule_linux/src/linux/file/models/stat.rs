@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Model `stat`: ENOENT when the program may not read models, /models 0555, tiers and
+//! models 0444, the size of a model from `stat_size`; nothing is imported here.
+
 /* The metadata of a model by path: /models is a read-only directory. */
 
 use nonos_libc::mk_data_stat;

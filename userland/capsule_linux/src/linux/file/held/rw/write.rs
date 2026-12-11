@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `write_at`: writes into the held copy at the offset, or at the end for O_APPEND,
+//! returning the count and end; broker and made files are handed off first.
+
 /* Writing a file at an offset, into the copy of the family. */
 
 use crate::linux::abi::errno;

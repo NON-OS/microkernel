@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Exe`: the file path of a process, comm cut to 15 bytes, the stack span of argv and the
+//! environment, its start stack pointer, and its start time.
+
 /* What a process runs, as /proc/<pid>/exe, comm, cmdline and environ read it. */
 
 use alloc::vec::Vec;

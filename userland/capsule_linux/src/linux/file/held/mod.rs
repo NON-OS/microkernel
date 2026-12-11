@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What the family holds of its files: copies, descriptions, modes, times and shared maps.
+
 /*
  * What the family holds of the files it uses: one copy of each file
  * it writes, the open file descriptions, the modes and times it set,

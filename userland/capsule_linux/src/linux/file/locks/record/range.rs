@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `range` turns l_whence base, l_start and l_len into `[from, to)` (zero length means to
+//! the end); `report` writes the answer of F_GETLK, F_UNLCK when nothing blocks.
+
 /* The range a struct flock names, and the lock reported back in it. */
 
 use crate::linux::abi::errno;

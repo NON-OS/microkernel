@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `allocate`: mode 0 grows the copy of the family to `at + len` and the descriptor size
+//! after it; PUNCH_HOLE inside the file zeroes the range; anything else is a no-op.
+
 /* What a checked fallocate does to the file. */
 
 use crate::linux::abi::errno;

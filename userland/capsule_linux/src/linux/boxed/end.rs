@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `End`: how a boxed run finished, its exit status, why it never started, and the
+//! destinations it connected to.
+
 /// How the run ended: its exit status, why it never started, if it did not,
 /// and the destinations it connected to (connected.rs).
 pub struct End<'a> {

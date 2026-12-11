@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What seals refuse: `write_sealed`, `memfd_write` (EPERM or EBADF), `map_sealed` for a
+//! writable MAP_SHARED, `resize_sealed`, and `seals_keep` to drop unnamed memfds.
+
 /* What the seals of a memfd refuse, and when the family lets them go. */
 
 use crate::linux::abi::errno;

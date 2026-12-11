@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `smoltcp_state_to_code`: smoltcp TCP states as STATE codes 0..=9, Closed as 0xFF.
+
 use smoltcp::socket::tcp;
 
 pub fn smoltcp_state_to_code(s: tcp::State) -> u8 {

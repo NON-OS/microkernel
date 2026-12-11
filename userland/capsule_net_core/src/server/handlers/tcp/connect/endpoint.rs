@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse`: a CONNECT body IPv4 address and little-endian port; 0.0.0.0 or port 0
+//! is E_BAD_ADDR, under 6 bytes is E_BAD_LEN.
+
 use smoltcp::wire::{IpAddress, Ipv4Address};
 
 use crate::protocol::tcp::{E_BAD_ADDR, E_BAD_LEN};

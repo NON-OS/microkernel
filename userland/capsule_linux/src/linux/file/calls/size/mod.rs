@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The length of a file: ftruncate, truncate and fadvise64.
+
 /*
  * The length of a file: ftruncate and truncate; and fadvise, which is only
  * advice.

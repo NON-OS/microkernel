@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `made_file`, a descriptor whose bytes come from its path at each read, and `refuse`,
+//! which logs the reason and answers EACCES.
+
 /* A descriptor on a made file, and a made path refused by name. */
 
 use crate::linux::abi::errno;

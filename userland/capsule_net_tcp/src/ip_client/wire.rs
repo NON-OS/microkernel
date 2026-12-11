@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.ip wire constants used by net.tcp: magic NIP4, version 1, a 20-byte
+//! header, the GET_CONFIG, SEND_PACKET and POLL_PACKET ops and protocol 6.
+
 pub const IP_MAGIC: u32 = 0x4E49_5034;
 pub const IP_VERSION: u16 = 1;
 pub const IP_HDR_LEN: usize = 20;

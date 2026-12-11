@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `owns` for /models paths, and `volume_name`: `/<file>` only for a pinned name of at most
+//! 63 bytes of [A-Za-z0-9._-], not starting with a dot; no other volume file is reachable.
+
 /* Which paths are models, and the volume name each one is. */
 
 use super::pinned::pin_of;

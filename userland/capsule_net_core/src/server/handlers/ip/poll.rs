@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.ip POLL_PACKET: one ICMP message for the last identifier of the caller,
+//! replied as source address, protocol byte at offset 8, then the payload.
+
 use smoltcp::wire::IpAddress;
 
 use super::last_ident::last_ident;

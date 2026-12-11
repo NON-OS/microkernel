@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `truncate`: resolves and follows the path, then EACCES for a made file, EISDIR, ENOENT or
+//! EROFS, before resizing the copy of the family.
+
 /* truncate: the file a path names, cut or grown. */
 
 use super::super::super::super::{at, cache, resolve, store, walk};

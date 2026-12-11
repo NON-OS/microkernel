@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_ack`: advances SND.UNA, RTT sample, retransmit queue and congestion window on
+//! new data, updates the send window by WL1/WL2, and sends what the window now allows.
+
 use crate::state::Entry;
 use crate::tcp::{seq, TcpHeader, FLAG_ACK};
 
@@ -26,7 +29,9 @@ pub fn handle_ack(e: &mut Entry, hdr: &TcpHeader) -> bool {
     if new {
         if let Some(oldest) = e.retx.oldest_mut() {
             if oldest.xmits == 1 {
-                let r = crate::clock::now_ms().saturating_sub(oldest.sent_ms).min(crate::tcp::RTO_MAX_MS as u64) as u32;
+                let r = crate::clock::now_ms()
+                    .saturating_sub(oldest.sent_ms)
+                    .min(crate::tcp::RTO_MAX_MS as u64) as u32;
                 e.rtt.on_sample(r);
             }
         }
@@ -42,7 +47,13 @@ pub fn handle_ack(e: &mut Entry, hdr: &TcpHeader) -> bool {
      */
     let mut opened = false;
     if seq::leq(e.tcb.send.una, hdr.ack)
-        && crate::tcp::window::should_update(e.tcb.send.wl1, e.tcb.send.wl2, hdr.seq, e.tcb.send.una, hdr.ack)
+        && crate::tcp::window::should_update(
+            e.tcb.send.wl1,
+            e.tcb.send.wl2,
+            hdr.seq,
+            e.tcb.send.una,
+            hdr.ack,
+        )
     {
         let window = e.tcb.send.window_of(hdr.window);
         opened = window > e.tcb.send.wnd;

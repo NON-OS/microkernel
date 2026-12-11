@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `open_how`: reads struct open_how, E2BIG past 4096 bytes or for nonzero tail bytes,
+//! EINVAL for unknown flags, a stray mode or BENEATH with IN_ROOT, EAGAIN for CACHED.
+
 /* struct open_how read and checked as Linux checks it. */
 
 use crate::linux::abi::errno;

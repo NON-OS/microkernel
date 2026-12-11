@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! TCP option walk (RFC 9293 3.1): `peer_mss` and `peer_wscale` (capped at 14),
+//! stopping at a length under 2 or past the options area.
+
 const END: u8 = 0;
 const NOP: u8 = 1;
 const MSS: u8 = 2;

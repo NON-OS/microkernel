@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! flock and the lock-release hooks for close and exit, with `WAIT` for a parked caller.
+
 /*
  * flock(2), and fcntl record-lock commands, on the lock table of the family.
  *

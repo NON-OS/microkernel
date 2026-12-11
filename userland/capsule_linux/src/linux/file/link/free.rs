@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `free_and_writable`: EEXIST when the new name is a file or link, EROFS outside the
+//! writable directories, or the refusal of the broker.
+
 /* Whether a new name may be made where it is asked for. */
 
 use crate::linux::abi::errno;

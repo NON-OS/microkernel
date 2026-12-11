@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! fcntl record locks, F_GETLK, F_SETLK, F_SETLKW and the OFD forms, over a struct flock.
+
 /*
  * the record locks of fcntl: F_GETLK, F_SETLK, F_SETLKW and their OFD forms.
  *

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Entry::enqueue_send`: appends to the send buffer unless that passes SND_BUF_MAX.
+
 use super::types::Entry;
 
 impl Entry {

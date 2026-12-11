@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! File `read` at the offset of the descriptor, which advances; a model file is read by the
+//! kernel straight into the guest buffer, and a refusal logs only offset and errno.
+
 /*
  * `read` on a file: the bytes at the offset of the descriptor, which moves on.
  */

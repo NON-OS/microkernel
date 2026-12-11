@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Timers`: one deadline per handle and kind (TimeWait, HalfOpen, FinWait2), with
+//! re-arm, cancel, next deadline and draining of those due.
+
 use alloc::vec::Vec;
 
 #[derive(Clone, Copy, PartialEq, Eq)]

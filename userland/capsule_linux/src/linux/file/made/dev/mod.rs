@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The made /dev tree: device names with Linux numbers and the /proc/self/fd links.
+
 /*
  * /dev: the names a Linux program finds there, with the numbers of Linux, and
  * the links into /proc/self/fd. The devices themselves, null, zero, full,

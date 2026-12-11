@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `file_ops`: dispatch for read, write, open, close, dup, pipe, epoll, eventfd, timerfd,
+//! directory and chmod calls; anything else goes to `meta_ops`, then `sys_ops`.
+
 /* Calls that name a file or a descriptor. */
 
 use crate::linux::abi::{errno, nr, nr_path as np};

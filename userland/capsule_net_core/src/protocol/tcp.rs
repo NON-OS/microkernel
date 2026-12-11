@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.tcp wire constants: magic NTCP, ops LISTEN through ARM, the poll bits
+//! and the error codes, including E_REFUSED and E_NO_ROOM.
+
 pub const MAGIC_NTCP: u32 = 0x4E54_4350;
 
 pub const OP_LISTEN: u16 = 2;

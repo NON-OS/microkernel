@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `receive`: one request from the service inbox with a wait that shortens while
+//! traffic flows; records the kernel request id a held reply answers by.
+
 use core::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use nonos_libc::ipc::{ipc_recv_req, IpcReqMeta};
 

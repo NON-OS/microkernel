@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `zero`: holds the copy of the family, cuts the range with `punched`, and writes zeroes over it.
+
 /* Zeros written over a range of the copy of the family. */
 
 use crate::linux::abi::errno;

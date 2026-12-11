@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `note_exit`: on exit_group or a last-thread exit, the process usage plus its reaped
+//! children goes to its parent, its POSIX locks drop, and every held copy is flushed.
+
 /*
  * What a process leaves behind when it exits, settled on its last call,
  * while the family still holds it.

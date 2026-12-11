@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `rmdir` and `remove_dir`: never recursive, ENOTDIR, EROFS, or ENOTEMPTY when the family
+//! holds an unstored file in it or the store refuses.
+
 /* rmdir, and a directory removed by the AT_REMOVEDIR of unlinkat. */
 
 use super::super::super::at::resolve_at;

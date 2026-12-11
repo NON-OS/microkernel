@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel per-thread CPU ticks, faults, switches and resident pages for the family.
+
 /*
  * What the kernel measured of the threads of the family: CPU ticks split
  * into user and kernel, page faults, context switches and resident pages.

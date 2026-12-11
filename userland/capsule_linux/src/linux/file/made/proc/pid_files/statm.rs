@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `statm` in pages from the region list and resident size; `segment` finds the program
+//! own code or data span, below the heap or from EXEC_BASE to INTERP_BASE.
+
 /* /proc/<pid>/statm, and where the program code and data lie. */
 
 use alloc::vec::Vec;

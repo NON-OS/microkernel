@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.tcp CLOSE: from Established or CloseWait sends FIN and moves to FinWait1
+//! or LastAck with the FIN queued for retransmit; any other state drops the entry.
+
 use alloc::vec::Vec;
 
 use crate::protocol::{E_BAD_LEN, E_NO_SOCKET, E_OK, OP_CLOSE};

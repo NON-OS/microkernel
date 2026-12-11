@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Metadata for made nodes (/dev dirs 0755, others 0555, devices 0666), `named` for
+//! pipe and socket inodes, and `pty`, `tty` as character devices 5:2 or 136:n.
+
 /* The metadata for a made node, and for a name the store keeps. */
 
 use super::super::super::made::dev;

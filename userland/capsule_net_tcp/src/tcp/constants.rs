@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! TCP limits: MSS 1460, receive window of RX_DEPTH segments, 64 KiB send buffer,
+//! MSL 30 s, 8 retransmits, RTO 200 ms to 60 s, half-open and FIN-WAIT-2 limits.
+
 pub const MSS: usize = crate::protocol::SEGMENT_PAYLOAD_MAX;
 pub const RWND_MAX: u16 = (crate::state::RX_DEPTH * MSS) as u16;
 pub const SND_BUF_MAX: usize = 64 * 1024;

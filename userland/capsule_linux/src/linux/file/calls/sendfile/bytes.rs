@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `move_bytes`: reads up to MAX_IO bytes of a file at the given or its own offset, hands
+//! them to the writer, wipes the buffer, and advances the offset by what was written.
+
 /* The bytes moved from one descriptor to the other. */
 
 use crate::linux::abi::errno;

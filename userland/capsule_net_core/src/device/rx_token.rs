@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! smoltcp `RxToken` for `NicRxToken`: the consumer reads the held frame bytes.
+
 use crate::device::types::NicRxToken;
 
 impl smoltcp::phy::RxToken for NicRxToken {

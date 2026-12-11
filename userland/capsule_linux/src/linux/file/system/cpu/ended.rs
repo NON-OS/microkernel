@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ended` keeps the usage of an exited process for its parent; `children` sums the usage of
+//! waited-for children for RUSAGE_CHILDREN; `threads_of` lists kernel tids.
+
 /* What each process that has exited used, kept for its parent. */
 
 use alloc::vec::Vec;

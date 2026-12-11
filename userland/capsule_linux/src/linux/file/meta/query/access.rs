@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `access` and `faccessat`: the guest is root, so only X_OK on a file with no execute bit
+//! (EACCES) and W_OK where nothing is writable (EROFS) are refused.
+
 /* access and faccessat. */
 
 use crate::linux::abi::errno;

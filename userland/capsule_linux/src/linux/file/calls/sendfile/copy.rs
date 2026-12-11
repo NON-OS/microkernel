@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `copy_file_range`: file to file only, EINVAL for flags, EISDIR for a directory, EBADF for
+//! an unwritable or O_APPEND target; both offsets move by the bytes copied.
+
 /* copy_file_range. */
 
 use crate::linux::abi::errno;

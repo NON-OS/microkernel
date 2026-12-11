@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `resize` sets the copy of the family to a length, flushing it unless a descriptor keeps it;
+//! `fadvise64` accepts advice 0 to 5 and does nothing with it.
+
 /* The length a file takes, and fadvise64. */
 
 use crate::linux::abi::errno;

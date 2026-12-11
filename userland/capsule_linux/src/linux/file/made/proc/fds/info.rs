@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `fd_target` names a descriptor as Linux does (path, `pipe:[n]`, `socket:[n]`,
+//! `anon_inode:[kind]`); `info` prints fdinfo pos, octal flags and mnt_id.
+
 /* What each descriptor names, and the lines of the fdinfo. */
 
 use alloc::vec::Vec;

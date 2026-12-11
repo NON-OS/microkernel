@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `chdir`, `fchdir` and `getcwd`: the working directory of the guest, ENOTDIR for a
+//! non-directory, and ERANGE when the buffer cannot hold the path and its NUL.
+
 /* Moving the working directory. */
 
 use crate::linux::abi::errno;

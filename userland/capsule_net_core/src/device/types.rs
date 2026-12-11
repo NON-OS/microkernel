@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `NicDevice`, `NicRxToken` and `NicTxToken`: the driver port and the frame bytes.
+
 use alloc::vec::Vec;
 
 pub struct NicDevice {

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `close`: drops the locks of a descriptor, flushes a written file to the store, forgets its
+//! epoll interest, and ends the Wayland connection when its last descriptor closes.
+
 /* Closing a descriptor, and writing out anything it was holding. */
 
 use crate::linux::abi::errno;

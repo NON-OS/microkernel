@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! smoltcp `TxToken` for `NicTxToken`: the frame is built in a fresh buffer of
+//! the asked length, then sent or held by `tx_hold::send_or_hold`.
+
 use crate::device::tx_hold;
 use crate::device::types::NicTxToken;
 

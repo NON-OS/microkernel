@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `update`: applies one segment under the table lock, then arms its timer,
+//! queues a finished accept and carries out a reap after the lock is dropped.
+
 use crate::server::tcp_rx::action::RxAction;
 use crate::server::tcp_rx::existing::{apply_accept, apply_reap, no_match, step_entry};
 use crate::state::{TimerKind, TABLE};

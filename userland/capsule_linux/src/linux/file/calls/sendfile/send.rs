@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sendfile`: output to a writable file or to the console; any other output kind is
+//! EINVAL so callers fall back to read and write.
+
 /* sendfile. */
 
 use crate::linux::abi::errno;
@@ -43,11 +46,13 @@ pub fn sendfile(guest: &mut Guest, out: u64, input: u64, offset: u64, count: u64
         /*
          * The console, by the path write takes: private when it is.
          */
-        _ => match crate::linux::call::console_carry(bytes, if kind == Kind::Stderr { 2 } else { 1 })
-            as i64
-        {
-            e if e < 0 => Err(-e),
-            n => Ok(n as usize),
-        },
+        _ => {
+            match crate::linux::call::console_carry(bytes, if kind == Kind::Stderr { 2 } else { 1 })
+                as i64
+            {
+                e if e < 0 => Err(-e),
+                n => Ok(n as usize),
+            }
+        }
     })
 }

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse`: one metrics pair, a name from the twelve in NAMES and a decimal value of at most
+//! 16 digits and 10^18, or None.
+
 /*
  * One pair a guest reports: a name from a fixed list, and a decimal integer.
  * Nothing else parses, so nothing else is ever printed.

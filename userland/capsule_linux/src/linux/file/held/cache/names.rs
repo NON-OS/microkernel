@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Copy totals (`bytes`, `growth`, `unstored`), `forget` and `renamed` to follow a name,
+//! and `names_in`, the held files directly in a directory.
+
 /* Copies that follow their names, and what the copies add up to. */
 
 use alloc::vec::Vec;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `open` in a made tree: EROFS for O_CREAT, EISDIR or ENOTDIR by kind, ENXIO for /dev/tty,
+//! EACCES for writing a text file, and a /proc fd link reopened.
+
 /* Opening a path in a made tree. */
 
 use alloc::string::String;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `all`: registers net.tcp, net.udp, net.dhcp.client, net.dns and net.ip on
+//! their fixed ports and logs each failure by name.
+
 use nonos_libc::{slice::bytes::debug_line, slice::service::service_register};
 
 const NET_TCP: &[u8] = b"net.tcp";

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `remove_not_started` and `removed`: the model fetcher start errno and `remove` exit
+//! status mapped to the uninstall `Why`, with no volume counting as removed.
+
 /*
  * Uninstalling a shipped tier: its program is the image and stays; its
  * model files are taken off the data volume by the model fetcher `remove`,

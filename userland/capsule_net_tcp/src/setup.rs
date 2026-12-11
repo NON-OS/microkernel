@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `run`: keys the ISS from 16 random bytes, finds net.ip, and stores its port and
+//! a nonzero local address.
+
 use nonos_libc::{random_fill, slice::service::service_lookup_into};
 
 use crate::ip_client::read_ipv4;

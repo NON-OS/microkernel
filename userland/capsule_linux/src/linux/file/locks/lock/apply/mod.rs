@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Taking or dropping a lock, splitting the ranges it overlaps.
+
 /* A lock taken or dropped, splitting and merging the ranges it meets. */
 
 pub mod ranges;

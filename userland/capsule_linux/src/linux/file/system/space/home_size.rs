@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The home size of this run: HOME, or the larger size of a listed app chosen once as its home opens;
+//! a const check keeps each listed size above HOME and at most HOME_MOST.
+
 /*
  * How much the home of this run keeps: declared::HOME, or what the listing the
  * run started for is given (app/home_listings.rs), chosen once, as its home

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Declared sizes: one CPU, memory equal to RLIMIT_AS, pid_max 32768, HZ 100, 64 KiB pipes,
+//! overcommit 1, 2 MiB huge pages, and a 16 MiB, 1536-name scratch quota.
+
 /* The sizes a guest is told: CPUs, memory, pids, ticks, pipes and pages. */
 
 /*

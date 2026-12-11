@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.udp SEND: one datagram of at most 1472 bytes from a port the caller holds,
+//! built with the cached local address and handed to net.ip.
+
 use alloc::vec;
 
 use crate::ip_client::{read_ipv4, send_segment, SendError};

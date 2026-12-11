@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `symlinkat`: reads the target, then adds the new name to the link table of the family when
+//! the name is free and writable.
+
 /* symlinkat: a link made in the table of the family. */
 
 use super::super::super::at::resolve_at;

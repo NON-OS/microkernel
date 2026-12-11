@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Top-level dispatch: healthcheck on any magic, else by magic to DHCP, TCP,
+//! UDP, DNS or IP; an unknown magic gets E_BAD_MAGIC.
+
 use crate::protocol::dns::MAGIC_NDNS;
 use crate::protocol::errno::E_BAD_MAGIC;
 use crate::protocol::ip::MAGIC_NIP4;

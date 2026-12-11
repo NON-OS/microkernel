@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! the server of net.tcp: request handling, segment input and output, timers and retransmit.
+
 pub mod handlers;
 mod orphans;
 mod parse_req;

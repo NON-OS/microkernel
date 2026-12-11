@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Pins for ggml-org GGUF conversions of Qwen3.5 0.8B (Q8_0) and Qwen3.6 27B (Q4_K_M).
+
 /*
  * Qwen3.5 0.8B at Q8_0 and Qwen3.6 27B at Q4_K_M. The Qwen team publishes
  * Qwen3.5 and Qwen3.6 in safetensors only; these GGUF files are the ones
