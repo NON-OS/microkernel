@@ -14,18 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The prover's PERIODIC_ROOT check, on the files this capsule may be handed.
+//! The PERIODIC_ROOT check of the prover, on the files this capsule may be handed.
 
 use super::{accepted, SHIPPED};
 
-/// A tree top of one level holding `root`, in nox_prover's file format:
-/// the magic, the cut, the level count, then each level's length and nodes.
+/// A tree top of one level holding `root`, in the file format of nox_prover:
+/// the magic, the cut the prover uses (`PERIODIC_CUT`), the level count,
+/// then the length and nodes of each level.
 fn top(root: &[u8]) -> Vec<u8> {
-    let mut b = Vec::new();
-    b.extend_from_slice(b"NXTT");
-    b.extend_from_slice(&0u32.to_le_bytes());
-    b.extend_from_slice(&1u32.to_le_bytes());
-    b.extend_from_slice(&1u32.to_le_bytes());
+    let mut b = b"NXTT".to_vec();
+    for word in [nox_prover::PERIODIC_CUT as u32, 1, 1] {
+        b.extend_from_slice(&word.to_le_bytes());
+    }
     b.extend_from_slice(root);
     b
 }
