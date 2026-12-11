@@ -24,6 +24,8 @@
 
 extern crate alloc;
 
+pub mod ascii;
+pub mod ascii_face;
 pub mod avatar;
 pub mod bloom;
 pub mod cache;
