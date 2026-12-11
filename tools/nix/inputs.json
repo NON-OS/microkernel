@@ -5561,7 +5561,9 @@
   "signed": []
  },
  "userland/capsule_shield": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_eth_rpc/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
@@ -5571,6 +5573,7 @@
    "userland/capsule_crypto/src/server/handlers/rsa_scheme.rs",
    "userland/capsule_shield",
    "userland/libc",
+   "userland/nonos_eth_rpc",
    "userland/nonos_hash",
    "userland/nonos_hd",
    "userland/nonos_nox_config",
@@ -5583,6 +5586,8 @@
    "userland/policy_proto",
    "userland/route_choice",
    "userland/shield_core",
+   "userland/shield_pool_chain",
+   "userland/shield_pool_wallet",
    "userland/shield_wire",
    "userland/wallet_proofs/fixtures/nox1-phone.txt",
    "userland/wallet_proofs/fixtures/nox1-pinned.txt"
@@ -12310,8 +12315,15 @@
   "signed": []
  },
  "userland/shield_pool_wallet": {
-  "exclude": [],
-  "include": [],
+  "exclude": [
+   "userland/nonos_eth_rpc/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "userland/nonos_eth_rpc",
+   "userland/shield_pool_chain",
+   "userland/shield_pool_wallet"
+  ],
   "md": [],
   "signed": []
  },

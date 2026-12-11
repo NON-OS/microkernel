@@ -19,6 +19,13 @@ fn text(bytes: &[u8]) -> Result<&str, NetError> {
 
 /// One page of an event's logs from an HTTPS RPC, over the wallet's own Tor on
 /// circuits reserved for scanning, TLS end to end so the exit sees ciphertext.
+/// One JSON-RPC body posted to `host` on a scan circuit, and the body of
+/// its answer as it came: the caller reads it.
+pub fn ask_over_tor(tor: &Tor, host: &str, body: &str) -> Result<Vec<u8>, NetError> {
+    let stream = tls(tor.connect(Purpose::Scan, host, 443)?, host)?;
+    post(stream, host, "/", body)
+}
+
 pub fn page_over_tor(
     tor: &Tor,
     host: &str,

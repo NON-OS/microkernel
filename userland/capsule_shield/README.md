@@ -54,9 +54,19 @@ answered `STATUS_BUSY` with the name of the running job (`src/jobs.rs`).
 
 `OP_POOL_ADDRESS` (19) answers at once with the address of the shielded pool
 account at tree depth 26 that the words open: account 0 of
-`shielded-pool-core` (NON-OS/shielded-pool `80e7fe6`), as `address` (nox1
+`shielded-pool-core` (NON-OS/shielded-pool `5356f09`), as `address` (nox1
 text) and `fingerprint`. The words come in the request, are held in the same
 zeroing wrapper as an open, and nothing is stored (`src/ops/pool_address.rs`).
+
+`OP_POOL_OPEN` (20) opens the depth 26 pool for one sitting: the chain id
+(1 or 11155111), the pool contract, the block it was deployed in and the
+recovery words. The keys stay in the capsule (`shield_pool_wallet`) until
+`OP_LOCK`. `OP_POOL_SYNC` (21) is a job: it reads the `Pay` and `Transfer`
+logs of the pool to the head over Tor, each node of the list tried in turn
+(`src/ops/pool_node.rs`), and answers the block read to, the transfers and
+waiting payments seen, and one `held` line per asset
+(`asset|spendable|pending|notes`). `OP_POOL_STATE` (22) answers at once with
+what the last open or sync left, or `open=0`.
 
 | Status | Meaning |
 |---|---|

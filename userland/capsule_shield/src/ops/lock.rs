@@ -31,6 +31,7 @@ use super::Answer;
 pub fn lock() -> Answer {
     LOCKS.fetch_add(1, Ordering::SeqCst);
     let open = OPEN.lock().map_err(|_| String::from("the shield is busy"))?.take();
+    super::pool_session::close();
     if let Ok(mut seen) = SEEN.lock() {
         *seen = None;
     }
