@@ -61,8 +61,9 @@ theorem join_refines_held (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind
     (hfree : ¬ Holds h.tables tid) (hidle : SpaceIdle h.ipc tid)
     (hacts : Formal.Cap.Acts (absI kd base h.tables h.ipc h.clock) group.val)
     (hstep : capabilities.core.member.join h group key tid = ok h') :
-    h' = h ∨ Formal.Cap.Step P (absI kd base h.tables h.ipc h.clock)
-      (absI kd (joinBase base tid.val) h'.tables h'.ipc h'.clock) :=
+    h' = h ∨ Formal.Cap.StepAs P (absI kd base h.tables h.ipc h.clock)
+      (absI kd (joinBase base tid.val) h'.tables h'.ipc h'.clock)
+      (.threadJoin group.val tid.val) :=
   join_refines P kd base h h' group key tid S hpast
     (fresh_absI kd base h tid S (fun p hp => (hpast p hp).2.1) hn hfree hidle) hacts hstep
 

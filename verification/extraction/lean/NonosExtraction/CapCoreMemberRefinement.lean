@@ -66,8 +66,9 @@ theorem join_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (ba
     (hfresh : Formal.Cap.Fresh (absI kd base h.tables h.ipc h.clock) tid.val)
     (hacts : Formal.Cap.Acts (absI kd base h.tables h.ipc h.clock) group.val)
     (hstep : capabilities.core.member.join h group key tid = ok h') :
-    h' = h ∨ Formal.Cap.Step P (absI kd base h.tables h.ipc h.clock)
-      (absI kd (joinBase base tid.val) h'.tables h'.ipc h'.clock) := by
+    h' = h ∨ Formal.Cap.StepAs P (absI kd base h.tables h.ipc h.clock)
+      (absI kd (joinBase base tid.val) h'.tables h'.ipc h'.clock)
+      (.threadJoin group.val tid.val) := by
   unfold capabilities.core.member.join at hstep
   cases eo : capabilities.core.life.Held.owned h group key with
   | fail _ => rw [eo] at hstep; cases hstep
@@ -146,8 +147,7 @@ theorem join_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (ba
   | div => rw [e8] at hstep; cases hstep
   | ok w1 =>
   rw [e8] at hstep; simp only [bind_tc_ok] at hstep
-  cases hstep
-  right
+  cases hstep; right
   have hgl : group.val < h.tables.length := lt_of_liveB hlive
   have e : absI kd (joinBase base tid.val) h.tables
       { i2 with space := i2.space.set (UScalar.cast .Usize tid) group } h.clock =
@@ -205,7 +205,7 @@ theorem join_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (ba
           have hb := (hpast q (by have := Nat.le_of_not_lt hl; rw [← L] at this; exact this)).2.1
           simp only [if_neg hl, hn]
           by_cases hlt : q < tid.val + 1 <;> simp [hlt, hb]
-  exact e ▸ Formal.Cap.Step.threadJoin _ _ _ hacts hfresh
+  exact e ▸ Formal.Cap.StepAs.threadJoin _ _ _ hacts hfresh
 
 #print axioms join_refines
 

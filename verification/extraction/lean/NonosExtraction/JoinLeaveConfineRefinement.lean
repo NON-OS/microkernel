@@ -39,7 +39,7 @@ theorem leave_confined (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   refine same_or_step_confined J ?_ pas hcl hin hold hh
   rcases leave_refines P kd base h h' group key tid S ht hn hpast hsp hpair hstep with rfl | st
   · exact Or.inl (lookup_absI _ _ _ _ _ _ _ _)
-  · exact Or.inr st
+  · exact Or.inr st.step
 
 theorem chosen_join_confined (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (h h' : Held) (group : Std.U32) (key : Std.Usize)
@@ -68,7 +68,7 @@ theorem chosen_join_confined (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.K
   rcases chosen_join_refines P kd base h h' group key inst is_active current pid next hcall htaken
     hlisted hchoose S hm hpast hn hacts hstep with rfl | st
   · exact Or.inl (lookup_absI _ _ _ _ _ _ _ _)
-  · exact Or.inr st
+  · exact Or.inr st.step
 
 end NonosExtraction.SpaceMember
 

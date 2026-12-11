@@ -65,7 +65,7 @@ theorem runs_reachable : Ready P kd b' (tabs h') h'.ipc ∧
     rcases JoinFresh.join_refines_held P kd b1 h1 h2 group key tid R1.shape
       (fun q hq => ⟨R1.past q hq, R1.rest q hq⟩) R1.room hfree hidle hacts e with heq | hst
     · exact absurd heq hne
-    · exact Formal.Cap.Reachable.step hr1 hst
+    · exact Formal.Cap.Reachable.step hr1 hst.step
   | @leave b1 h1 h2 group tid key _ ht hwho e hne ih =>
     obtain ⟨R1, hr1⟩ := ih
     have J := Formal.Cap.ipcinv_reachable hr1
@@ -77,11 +77,11 @@ theorem runs_reachable : Ready P kd b' (tabs h') h'.ipc ∧
     · rcases leave_refines_inv P kd b1 h1 h2 group key tid R1.shape ht R1.room hp hsp J e
         with heq | hst
       · exact absurd heq hne
-      · exact Formal.Cap.Reachable.step hr1 hst
+      · exact Formal.Cap.Reachable.step hr1 hst.step
     · rcases leave_leader_refines_inv P kd b1 h1 h2 group key tid R1.shape ht R1.room hp hl hlv J
         e with heq | hst
       · exact absurd heq hne
-      · exact Formal.Cap.Reachable.step hr1 hst
+      · exact Formal.Cap.Reachable.step hr1 hst.step
   | @close b1 h1 h2 pid key _ hp hacts hclk hown hin e hne ih =>
     obtain ⟨R1, hr1⟩ := ih
     have J := Formal.Cap.ipcinv_reachable hr1
