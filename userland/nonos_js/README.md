@@ -40,7 +40,7 @@ NONOS_USER_TARGET=<arch>-nonos-user userland/capsule_js/target/<arch>-nonos-user
 builds it for x86_64 and aarch64 today. It is not included from
 `mk/20-build.mk` yet, because an included capsule must ship a committed
 cert, manifest and trailer, and those are signed under publisher keys only
-the release signer holds. Per `nonos-data/trust/CEREMONY.md`, the steps of the release signer are:
+the release signer holds. The steps of the release signer are:
 
 | Slug | Publisher keys | Committed artifacts |
 |---|---|---|
@@ -51,7 +51,7 @@ the release signer holds. Per `nonos-data/trust/CEREMONY.md`, the steps of the r
 2. Add `include userland/capsule_js/Capsule.mk` to `mk/20-build.mk` beside
    `capsule_cpython`, and `tool.js` with `endpoint.tool.js.reply` to
    `src/services/registry/system_names.txt`, the generated block of
-   `src/userspace/tool_capsules/registry.rs` (5216, 5217, caps 0x1000_0000_0159) and
+   `src/userspace/tool_capsules/apps.rs` (5216, 5217, caps 0x1000_0000_0159) and
    `baked_apps.rs`; regenerate `tools/nix/capsules.json` with
    `python3 tools/nix/catalogues.py`.
 3. `make nonos-mk-js-sign`, then `make nonos-mk-host-trust-test`, and commit

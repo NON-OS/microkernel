@@ -22,7 +22,7 @@ use crate::stand_in::world;
 use crate::tool_bound::{check, EXEMPT};
 
 const RUN: &str = include_str!("../../../../src/userspace/tool_capsules/run.rs");
-const REGISTRY: &str = include_str!("../../../../src/userspace/tool_capsules/registry.rs");
+const REGISTRY: &str = include_str!("../../../../src/userspace/tool_capsules/apps.rs");
 const FETCH: &str = include_str!("../../../../src/userspace/tool_capsules/model_fetch/spawn.rs");
 const IPC_ONLY: u64 = 0x1 | 0x8;
 const WIDE: u64 = 0x0000_0004_0000_003D;
@@ -43,8 +43,7 @@ fn no_name_is_exempt() {
 
 #[test]
 fn every_tool_name_is_bounded() {
-    let mut names =
-        vec!["tool.linux", "tool.qwen", "tool.install", "tool.model-fetch"];
+    let mut names = vec!["tool.linux", "tool.qwen", "tool.install", "tool.model-fetch"];
     for chunk in REGISTRY.split("tool_capsule!(").skip(1) {
         names.push(chunk.split('"').nth(1).expect("a tool's name"));
     }

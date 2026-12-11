@@ -16,7 +16,7 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """Every tool the kernel embeds is there under the prebuilt set of the flake.
 
-src/userspace/tool_capsules/registry.rs include_bytes each tool from
+src/userspace/tool_capsules/apps.rs include_bytes each tool from
 target/upstream-<bin>/bin/<bin>. A lane that sets NONOS_CAPSULE_BINS takes
 the binary of each capsule from the set of the flake instead, so make builds no file
 at that path. nonos-mk/capsule.mk lists each such tool in
@@ -33,7 +33,7 @@ import glob
 import re
 import sys
 
-REGISTRY = "src/userspace/tool_capsules/registry.rs"
+REGISTRY = "src/userspace/tool_capsules/apps.rs"
 DEV_TOOLS = "src/userspace/tool_capsules/dev_tools.rs"
 TEMPLATE = "nonos-mk/capsule.mk"
 BUILD = "mk/20-build.mk"

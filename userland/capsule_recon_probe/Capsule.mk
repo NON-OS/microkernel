@@ -36,7 +36,7 @@ CAPSULE_REPLY_ENDPOINT     := reply:5211:endpoint.tool.recon-probe.reply
 # through vfs. Debug (0x100) optional: the lab run of only a test image asks for
 # it, to copy the report to the serial log; from the terminal the report goes
 # to the terminal. The terminal runs it as `recon-probe` through the kernel
-# tool registry (src/userspace/tool_capsules/registry.rs).
+# tool registry (src/userspace/tool_capsules/first_party.rs).
 CAPSULE_REQUIRED_CAPS      := 0x5D
 CAPSULE_OPTIONAL_CAPS      := 0x100
 CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_recon_probe

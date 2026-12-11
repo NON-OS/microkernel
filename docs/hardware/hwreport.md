@@ -50,12 +50,11 @@ carries the errno. A report that is missing a part is never written.
 
 Still to do before it runs from the Terminal: its Capsule.mk, its manifest
 and capabilities (AttestRead, DeviceEnum, and FileSystem for the file), and its entry in
-`src/userspace/tool_capsules/registry.rs`. Each capsule in
+`src/userspace/tool_capsules/first_party.rs`. Each capsule in
 `tools/nix/capsules.json` has its own publisher key pair, and its signed
 certificate, manifest and trailer are baked into the kernel from
 `nonos-data/trust/capsules/`. Making the key of the hwreport and signing those three
-files is key work, done by the key holder with `tools/nonos_keys` and by
-no build step. Until then, the capsule builds and is tested, but no
+files is key work, done by the release signer and by no build step. Until then, the capsule builds and is tested, but no
 image carries it.
 
 ## Reading a report into matrix rows
@@ -166,7 +165,7 @@ to the same answers, at the same line.
   absence is not a zero.
 - **The command.** No `nonos` dispatcher exists. `hwreport` is a first-party
   tool capsule that the Terminal runs on demand, as `recon-probe` is
-  (`src/userspace/tool_capsules/registry.rs` `first_party_tools`).
+  (`src/userspace/tool_capsules/first_party.rs` `first_party_tools`).
 - **The sending path.** `hwreport --send` seals the receipt and computes
   its send digest (`hwreport_seal::digest`). `MkSendConsentAsk` has the
   kernel show a six-digit code and the first eight bytes of the digest on the

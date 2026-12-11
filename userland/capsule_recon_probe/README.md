@@ -9,8 +9,8 @@ codes are those of the Python tools in `nonos_recon_core`, so one signed scope
 and one log serve both; that Python code is not in this repository.
 
 On NONOS the terminal runs it as `recon-probe` through the kernel tool
-registry (`src/userspace/tool_capsules/registry.rs`), with the caller
-arguments; its output goes to that terminal.
+registry (`src/userspace/tool_capsules/first_party.rs`), with the arguments
+of the caller; its output goes to that terminal.
 
 ## Usage
 

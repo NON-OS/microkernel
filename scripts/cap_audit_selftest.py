@@ -282,7 +282,7 @@ def check_sandbox(tmp):
             "pub(super) const SANDBOX_CAPS: u64 = Capability::CoreExec.bit()\n"
             "    | Capability::IPC.bit() | Capability::Memory.bit()\n"
             "    | Capability::FileSystem.bit();\n"),
-        "src/userspace/tool_capsules/registry.rs": (
+        "src/userspace/tool_capsules/apps.rs": (
             'tool_capsule!(\n    "tool.a",\n    1,\n    "endpoint.tool.a.reply",\n    2,\n'
             '    "../a",\n    "a"\n),\n'
             '// a comment, with (parens)\n'

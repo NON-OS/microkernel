@@ -18,7 +18,7 @@ carries no `[patch.crates-io]` block, so no dependency is swapped for a local co
 binary from the same lock with `--frozen` (`tools/nix/capsules.nix`).
 
 The kernel embeds the ELF, certificate, manifest and attestation trailer through the generated block
-in `src/userspace/tool_capsules/registry.rs` (feature `nonos-tool-capsules`). `run_named` in
+in `src/userspace/tool_capsules/apps.rs` (feature `nonos-tool-capsules`). `run_named` in
 `src/userspace/tool_capsules/run.rs` spawns it on request, parented to the caller, with the argument
 vector the caller passed (`src/userspace/tool_capsules/spec.rs`).
 

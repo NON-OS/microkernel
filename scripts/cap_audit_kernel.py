@@ -47,7 +47,7 @@ REGISTRY = Path("src/services/registry.rs")
 INSTALL = Path("src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs")
 GRANT_RULE = Path("src/security/capsule_manifest/verify/caps_bits.rs")
 SANDBOX = Path("src/userspace/tool_capsules/spec.rs")
-TOOL_REGISTRY = Path("src/userspace/tool_capsules/registry.rs")
+TOOL_REGISTRY = Path("src/userspace/tool_capsules/apps.rs")
 DEV_TOOLS = Path("src/userspace/tool_capsules/dev_tools.rs")
 
 HARD, CONDITIONAL, SOFT, DIAGNOSTIC = "hard", "conditional", "soft", "diagnostic"

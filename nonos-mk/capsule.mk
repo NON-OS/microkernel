@@ -156,7 +156,7 @@ $(CAPSULE_SLUG)_CARGO_FEATURES   := $(_NONOS_CAPSULE_CARGO_FEATURES)
 # bytes differ from those of the flake. The production CI lane checks the committed
 # trust set this way; unset, nothing changes.
 $(CAPSULE_SLUG)_PREBUILT_BIN     := $(if $(NONOS_CAPSULE_BINS),$(NONOS_CAPSULE_BINS)/$(CAPSULE_SLUG)/$(CAPSULE_BIN_NAME),$(_NONOS_CAPSULE_PREBUILT_BIN))
-# A tool the kernel embeds (src/userspace/tool_capsules/registry.rs reads
+# A tool the kernel embeds (src/userspace/tool_capsules/apps.rs reads
 # target/upstream-<bin>/bin/<bin>): under NONOS_CAPSULE_BINS make builds no
 # such file, so the kernel build first copies the flake binary there, the
 # one the seal enrolled (nonos_kernel_build, NONOS_PREBUILT_EMBEDS).

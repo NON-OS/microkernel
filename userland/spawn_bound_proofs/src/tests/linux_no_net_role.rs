@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! No Linux role but install holds Network. A run's guests reach the
+//! No Linux role but install holds Network. The guests of a run reach the
 //! anonymity network on the grant a front makes for their family
 //! (userland/capsule_linux/design/network-grant.md), so the run and terminal
 //! roles ask for nothing beyond LINUX_CAPS, and there is no role, tool or
@@ -27,6 +27,8 @@ const SLOTS: &str = include_str!("../../../../src/userspace/capsule_linux/termin
 const MOD: &str = include_str!("../../../../src/userspace/capsule_linux/mod.rs");
 const RUN: &str = include_str!("../../../../src/userspace/tool_capsules/run.rs");
 const REGISTRY: &str = include_str!("../../../../src/userspace/tool_capsules/registry.rs");
+const APPS: &str = include_str!("../../../../src/userspace/tool_capsules/apps.rs");
+const FIRST_PARTY: &str = include_str!("../../../../src/userspace/tool_capsules/first_party.rs");
 
 fn flat(src: &str) -> String {
     code_of(src).split_whitespace().collect()
@@ -51,8 +53,17 @@ fn only_the_install_role_asks_for_network() {
 #[test]
 fn no_network_role_tool_or_ticket_is_left() {
     let m = flat(MOD);
-    for gone in ["modrole_term_net;", "modrun_net;", "modterm_ticket;", "spawn_terminal_net", "spawn_run_net"] {
+    for gone in [
+        "modrole_term_net;",
+        "modrun_net;",
+        "modterm_ticket;",
+        "spawn_terminal_net",
+        "spawn_run_net",
+    ] {
         assert!(!m.contains(gone), "{gone} is back");
     }
-    assert!(!flat(RUN).contains("LINUX_NET_TOOL") && !flat(REGISTRY).contains("tool.linux.net"));
+    assert!(!flat(RUN).contains("LINUX_NET_TOOL"));
+    for list in [REGISTRY, APPS, FIRST_PARTY] {
+        assert!(!flat(list).contains("tool.linux.net"), "no tool list names tool.linux.net");
+    }
 }

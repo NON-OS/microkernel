@@ -59,7 +59,7 @@ let
   # Puts each capsule the kernel embeds where its include_bytes! reads it.
   # Every capsule the features of the kernel embed, where the kernel
   # include_bytes! reads it. The crates.io tools in the tool registry
-  # (src/userspace/tool_capsules/registry.rs) are embedded under
+  # (src/userspace/tool_capsules/apps.rs) are embedded under
   # nonos-tool-capsules, not their own features, from target/upstream-*/bin.
   registryTool = e: builtins.match "target/upstream-[^/]+/bin/.*" e.prebuilt != null;
   shipped =

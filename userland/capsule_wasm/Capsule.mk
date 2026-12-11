@@ -34,7 +34,7 @@ WASM_MUSL                  := target/nonos_musl$(WASM_SUFFIX)
 CAPSULE_PREBUILT_BIN       := $(WASM_OUT)/bin/wasm
 CAPSULE_METADATA           := wasm, wasm3 with WASI preview 1 on the NONOS C library
 # A development tool until the release signer seals it: a development image
-# with nonos-capsule-wasm embeds it (src/userspace/tool_capsules/registry.rs).
+# with nonos-capsule-wasm embeds it (src/userspace/tool_capsules/dev_tools.rs).
 CAPSULE_FEATURE            := nonos-capsule-wasm
 CAPSULE_DEV_ONLY           := 1
 
