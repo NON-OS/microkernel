@@ -23,7 +23,7 @@
 
 use alloc::vec;
 
-use nonos_libc::mk_ipc_recv;
+use nonos_libc::ipc_recv;
 
 use crate::controller::verdict_name::name;
 use crate::protocol::{
@@ -47,7 +47,7 @@ pub fn run_status(status: OutputStatus) -> ! {
     let mut rx = vec![0u8; RX_LEN];
     let mut tx = vec![0u8; TX_LEN];
     loop {
-        let n = mk_ipc_recv(0, rx.as_mut_ptr(), RX_LEN, RECV_TIMEOUT_MS);
+        let n = ipc_recv(0, &mut rx[..RX_LEN], RECV_TIMEOUT_MS);
         if !nonos_libc::recv_ready(n) {
             continue;
         }

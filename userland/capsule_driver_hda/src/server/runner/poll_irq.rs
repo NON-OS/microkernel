@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_debug, mk_irq_ack, mk_irq_wait};
+use nonos_libc::{slice::bytes::debug_line, mk_irq_ack, slice::into::irq_wait_into};
 
 use super::refill::{refill, Refill};
 use crate::audio::PcmQueue;
@@ -33,7 +33,7 @@ pub(super) fn poll_irq(
     running: bool,
 ) {
     let mut seq = *last;
-    if mk_irq_wait(driver.handles.irq_grant_id(), *last, IRQ_WAIT_MS, &mut seq as *mut u64) >= 0
+    if irq_wait_into(driver.handles.irq_grant_id(), *last, IRQ_WAIT_MS, &mut seq) >= 0
         && seq != *last
     {
         *last = seq;
@@ -60,7 +60,7 @@ fn check_completion(
             refill(driver, q, rf);
         } else if !*played {
             *played = true;
-            mk_debug(PLAY_DONE.as_ptr(), PLAY_DONE.len());
+            debug_line(PLAY_DONE.as_ref());
         }
     }
 }

@@ -18,7 +18,7 @@
 
 use alloc::format;
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::refill::Refill;
 
@@ -42,12 +42,12 @@ impl Refill {
                 "[HDA] stream stop: {} periods played, {} underruns\n",
                 p.played, p.underruns
             );
-            mk_debug(line.as_ptr(), line.len());
+            debug_line(line.as_ref());
         }
         self.reset();
     }
 }
 
 pub(super) fn mark(s: &str) {
-    mk_debug(s.as_ptr(), s.len());
+    debug_line(s.as_ref());
 }

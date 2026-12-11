@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_dma_map, DmaMapOut};
+use nonos_libc::{slice::into::dma_map_into, DmaMapOut};
 
 use crate::controller::bdl::RING_BYTES;
 use crate::error::{HdaError, HdaResult};
@@ -31,7 +31,7 @@ fn page_round(n: u64) -> u64 {
 
 fn alloc(device_id: u64, claim_epoch: u64, bytes: u64) -> HdaResult<DmaMapOut> {
     let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
-    let r = mk_dma_map(device_id, claim_epoch, page_round(bytes), 0, &mut out);
+    let r = dma_map_into(device_id, claim_epoch, page_round(bytes), 0, &mut out);
     if r < 0 {
         Err(HdaError::BrokerCallFailed(r))
     } else {

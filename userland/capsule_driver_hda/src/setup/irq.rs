@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_irq_bind, IrqBindOut, MK_IRQ_BIND_MSI, MK_IRQ_BIND_MSIX};
+use nonos_libc::{slice::into::irq_bind_into, IrqBindOut, MK_IRQ_BIND_MSI, MK_IRQ_BIND_MSIX};
 
 use super::irq_plan::intx_routed;
 use super::mark::mark;
@@ -29,16 +29,16 @@ use crate::discover::Found;
 pub fn bind(dev: Found, claim_epoch: u64) -> IrqBindOut {
     let mut out = IrqBindOut { grant_id: 0, vector: 0 };
     let id = dev.device_id;
-    if mk_irq_bind(id, claim_epoch, 0, MK_IRQ_BIND_MSIX, 1, &mut out) >= 0 {
+    if irq_bind_into(id, claim_epoch, 0, MK_IRQ_BIND_MSIX, 1, &mut out) >= 0 {
         mark("[HDA] irq msi-x\n");
         return out;
     }
-    if mk_irq_bind(id, claim_epoch, 0, MK_IRQ_BIND_MSI, 1, &mut out) >= 0 {
+    if irq_bind_into(id, claim_epoch, 0, MK_IRQ_BIND_MSI, 1, &mut out) >= 0 {
         mark("[HDA] irq msi\n");
         return out;
     }
     if intx_routed(dev.irq_pin, dev.irq_line)
-        && mk_irq_bind(id, claim_epoch, dev.irq_line as u32, 0, 0, &mut out) >= 0
+        && irq_bind_into(id, claim_epoch, dev.irq_line as u32, 0, 0, &mut out) >= 0
     {
         mark("[HDA] irq intx\n");
         return out;

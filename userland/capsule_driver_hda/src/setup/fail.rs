@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::error::{exit_code, HdaError};
 
@@ -60,5 +60,5 @@ pub fn mark_setup_fail(e: HdaError) {
         n = put_u64(&mut buf, n, rc.unsigned_abs());
     }
     buf[n] = b'\n';
-    mk_debug(buf.as_ptr(), n + 1);
+    debug_line(&buf[..n + 1]);
 }

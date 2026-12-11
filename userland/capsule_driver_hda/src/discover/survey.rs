@@ -17,7 +17,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_device_list, DeviceRecord, BUS_KIND_PCI};
+use nonos_libc::{slice::broker::device_list, DeviceRecord, BUS_KIND_PCI};
 
 use super::candidate::is_candidate;
 use super::found::found;
@@ -36,7 +36,7 @@ pub fn survey() -> Survey {
     let mut n = 0usize;
     // Chipset controllers first, graphics after.
     for graphics in [false, true] {
-        let got = mk_device_list(CLASS_AUDIO, buf.as_mut_ptr(), MAX_DEVICES as u64);
+        let got = device_list(CLASS_AUDIO, &mut buf[..MAX_DEVICES as usize]);
         for r in &buf[..clamp(got)] {
             if n < MAX_CONTROLLERS
                 && is_candidate(r)
@@ -47,7 +47,7 @@ pub fn survey() -> Survey {
             }
         }
     }
-    let got = mk_device_list(CLASS_ALL, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let got = device_list(CLASS_ALL, &mut buf[..MAX_DEVICES as usize]);
     let pci = buf[..clamp(got)].iter().filter(|r| r.bus_kind == BUS_KIND_PCI);
     for r in pci {
         s.amd_acp |= amd_acp(r.vendor, r.pci_class, r.pci_subclass);

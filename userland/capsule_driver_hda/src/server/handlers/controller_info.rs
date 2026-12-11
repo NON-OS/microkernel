@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_send;
+use nonos_libc::ipc_send;
 
 use crate::controller::ControllerInfo;
 use crate::protocol::{
@@ -46,7 +46,7 @@ pub fn handle(driver: &Driver, req: &Request, tx: &mut [u8]) {
         info.bidi_streams,
         info.addr64,
     ]);
-    let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, tx.as_ptr(), RESP_HDR_LEN + payload_len as usize);
+    let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &tx[..(RESP_HDR_LEN + payload_len as usize)]);
 }
 
 fn put16(tx: &mut [u8], o: &mut usize, v: u16) {

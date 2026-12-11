@@ -16,10 +16,10 @@
 //! The `[HDA]` lines bring-up writes to the serial console, built on the
 //! stack. They are what a boot log on a machine without a debugger shows.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 pub(crate) fn mark(s: &str) {
-    mk_debug(s.as_ptr(), s.len());
+    debug_line(s.as_ref());
 }
 
 /// One console line, cut to fit.
@@ -84,6 +84,6 @@ impl Line {
 
     pub(crate) fn emit(&mut self) {
         self.buf[self.n] = b'\n';
-        mk_debug(self.buf.as_ptr(), self.n + 1);
+        debug_line(&self.buf[..self.n + 1]);
     }
 }

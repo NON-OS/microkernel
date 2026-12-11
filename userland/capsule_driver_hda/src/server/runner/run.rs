@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::mk_ipc_recv;
+use nonos_libc::ipc_recv;
 
 use super::jack_poll::JackPoll;
 use super::max_tx_body::max_tx_body;
@@ -59,7 +59,7 @@ pub fn run(mut driver: Driver) -> ! {
         poll_irq(&driver, &mut last_irq_seq, &mut st.played, &mut st.q, &mut st.rf, st.running);
         let mut wait = RECV_TIMEOUT_MS;
         for _ in 0..DRAIN_MAX {
-            let n = mk_ipc_recv(0, rx.as_mut_ptr(), RX_LEN, wait);
+            let n = ipc_recv(0, &mut rx[..RX_LEN], wait);
             if !nonos_libc::recv_ready(n) {
                 break;
             }
