@@ -33,6 +33,10 @@ in
   dontInstall = true;
   buildPhase = ''
     runHook preBuild
+    # Cargo runs as many rustc at once as the host has CPUs unless told; this
+    # holds it to nix --cores, so --cores times --max-jobs bounds the build
+    # memory. Scheduling only: the bytes do not depend on it.
+    [ "''${NIX_BUILD_CORES:-0}" -gt 0 ] && export CARGO_BUILD_JOBS=$NIX_BUILD_CORES
     ${cargo.setup vendor}
     ${script}
     runHook postBuild
