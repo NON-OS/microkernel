@@ -13,6 +13,8 @@ pub mod clock;
 pub mod constants;
 #[cfg(test)]
 mod discover;
+#[cfg(feature = "fuzzing")]
+pub mod fuzzing;
 pub mod modern;
 #[path = "../../capsule_driver_virtio_net/src/init/negotiate.rs"]
 pub mod negotiate;

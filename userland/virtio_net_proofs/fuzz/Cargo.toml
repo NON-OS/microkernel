@@ -1,0 +1,26 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Fuzz target for the virtio-net receive path: take_one over whatever the
+# device writes in the used ring and the buffers.
+[package]
+name = "virtio_net_proofs-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+virtio_net_proofs = { path = "..", features = ["fuzzing"] }
+
+[[bin]]
+name = "virtio_net_rx"
+path = "fuzz_targets/virtio_net_rx.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
