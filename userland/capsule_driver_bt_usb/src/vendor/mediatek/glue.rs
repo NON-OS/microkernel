@@ -10,7 +10,7 @@
 use alloc::vec::Vec;
 
 use nonos_bt_hci::usb::Setup;
-use nonos_libc::{crypto_hash, slice::bytes::debug_line, mk_install_source};
+use nonos_libc::{hash_into, slice::bytes::debug_line, mk_install_source};
 use nonos_usbnet::Bus;
 
 use super::port::Port;
@@ -40,7 +40,7 @@ impl Port for Glue<'_> {
     }
     fn sha256(&mut self, data: &[u8]) -> Option<[u8; 32]> {
         let mut d = [0u8; 32];
-        let n = crypto_hash(SHA256, data.as_ptr(), data.len(), d.as_mut_ptr(), d.len());
+        let n = hash_into(SHA256, &data, &mut d[..]);
         (n == 32).then_some(d)
     }
 }
