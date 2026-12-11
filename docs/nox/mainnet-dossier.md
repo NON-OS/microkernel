@@ -17,8 +17,8 @@ decision.
 |---|---|
 | `deployer`, `nonce` | the account that sends the twelve transactions and its next nonce; every address follows from these two |
 | `token` | $NOX, `0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA` |
-| `team` | the receive-only address the settlement and escrow name for the team share |
-| no `treasury` | pending owner decision: the set burns what a treasury received (review T1, `burn` on $NOX) and `deploy_plan.py` refuses a configuration that names one; if the owner names a treasury instead, the bond, registry and bounty constructors take it again and it must be a contract with no owner |
+| `team` | the receive-only address the settlement and escrow name for the team share (pending owner decision: keep, or redirect to creators, work pool or burn) |
+| no `treasury` | owner decision: burn. The set burns what a treasury received (review T1, `burn` on $NOX); the settlement sends a jury fee with no winner and split remainders to the unspendable 0x...dEaD address (review T1b; the supply is not reduced, unlike the T1 burns); `deploy_plan.py` refuses a configuration that names a treasury |
 | `enrol_roots` | the TPM enrolment roots the bond admits machines under |
 | `genesis_images` | the release images whose ids count for the first 180 days |
 | `min_bond`, `bond_cap_start`, `bond_cap_ceiling` | the bond floor and cap schedule |
@@ -58,7 +58,7 @@ time of its deploy block and is reported `after deploy`.
 `nox/vyper/tests/test_mainnet_dossier.py` runs the tool on the devnet
 configuration and holds it to what the OS already carries: every address
 is the one `userland/nonos_nox_config/src/deploy/devnet.rs` names, every
-pin is the hash in `devnet_pins.rs`, and exactly these three contracts are
+pin is the hash in `devnet_pins.rs`, and exactly these four contracts are
 `after deploy`.
 
 ## Parameters of the set
@@ -71,7 +71,7 @@ schedule that starts at the deploy block and moves by a fixed rule.
 
 | Parameter | Kind | Value |
 |---|---|---|
-| fee on every settlement | constant | 10% of the amount; of it 30% team, 20% creators pool, 50% work pool |
+| fee on every settlement | constant | 10% of the amount; of it 30% team (pending owner decision), 20% creators pool, 50% work pool (working machines by fee, winning jurors by verdict) |
 | bond warm-up, exit delay | constant | 7 days, 21 days |
 | genesis period | constant, from deploy | 180 days |
 | seat lock | immutable rule | `minBond / 10` |
@@ -82,12 +82,16 @@ schedule that starts at the deploy block and moves by a fixed rule.
 | settlement | constant | escrowed order window 3 days, channel grace 1 day, 64 vouchers a batch |
 | bounties | constant | at most 8 claims, reveal at least 1 day |
 | `minBond`, `team`, enrolment roots, genesis releases | immutable | the configuration values above |
-| burns | constant rule | a failed release jury burns its fee (review R1); the bond pot with no active bond, split and share remainders, and the fee of a failed jury on an unsealed bounty burn too (review T1, pending owner decision); each with `burn` on $NOX, only for a non-zero amount, with an event |
+| burns | constant rule | a failed release jury burns its fee (review R1); the bond pot with no active bond, split and share remainders, and the fee of a failed jury on an unsealed bounty burn too (review T1); each with `burn` on $NOX, only for a non-zero amount, with an event |
 | challenges | constant | each release claim and listing score takes up to 2^32 challenges, each on a jury of its own, one open at a time (reviews R2, S1) |
 | jury fees, registry stake | immutable | the configuration values above |
 | bond cap, settlement cap, escrow cap | schedule from the deploy block | `min(ceiling, start * 2^years)`: doubles each year to the ceiling |
 
-## Eligible machine minimum: owner decision, NOX recommends 25
+## Eligible machine minimum: owner decision, fully autonomous
+
+Owner decision: fully autonomous; minimum 25 by constant (unit J2). No
+owner, admin or setter can change it; the contracts switch jury work on
+and off by their own count.
 
 A jury draw seats five distinct machines that are active, not excluded,
 and have free bond of at least the seat lock, within 64 samples weighted
@@ -104,14 +108,55 @@ bond per machine (200,000 runs each):
 | release appeal | 20 | 14 | 1.6% |
 | release appeal | 25 | 14 | under 0.001% |
 
-Not decided. NOX recommends a minimum of 25 eligible machines, none holding more
-than a fifth of the draw weight. Below it the OS offers no sale whose
-remedy is a jury (Work `buyEscrowed`, score challenges, release
-challenges); chunk-escrow sales (disputes proven on chain, no jury) and
-paid Work sales stay offered. An order already contested below the
-minimum resolves as the contract says: a failed jury refunds the buyer.
-The OS reads the count from the bond (active machines with free bond of
-at least `seatLock()`).
+The rule in the contracts:
+
+- `DRAW_CAP_MULT = 6`: the draw weight of a machine is its warmed bond up
+  to 6 x `minBond`. Bond above that still backs slashing and its reward
+  share; it adds no draw weight.
+- A machine is counted, and has draw weight, only while it is active, its
+  free bond covers the seat lock, its warmed bond is at least `minBond`
+  and its latest release counts; every counted weight is then between
+  `minBond` and 6 x `minBond`.
+- `drawCount()`: the machines with draw weight as the epoch began
+  (review J1), less every one that lost it since, with the genesis
+  release machines counted only while `GENESIS_PERIOD` lasts, so the end
+  of that period drops them at once; a reattest off a genesis release
+  is not a loss. The jury works the count out from words the bond stores. `prune(machineId)`, open to anyone,
+  brings a machine on a release that stopped counting to zero; reattest
+  and every draw that skips a machine do the same.
+- `MIN_JURY_MACHINES = 25`: `juryReady()` is true while `drawCount()` is
+  at least 25. Below that, new jury work is refused: escrowed buys, score
+  challenges, release challenges and bounty posts that a jury judges. A
+  dispute already open is not refused: if its draw cannot seat five, the
+  jury fails into the refund path the contract already has.
+- `MIN_DRAWABLE = 11`: a draw seats only while `drawCount()` is at least
+  its exclusions plus 11; otherwise it fails into the refund path.
+- Bounds (`Formal/Nox/DrawCap.lean`): with 25 or more counted machines,
+  no machine holds more than 6/(6+24) = 1/5 of the draw weight; with 11 or
+  more machines a draw may seat, one capped machine holds at most
+  6/(6+10) = 37.5% of their weight (`panel_floor`), and the count the
+  jury works out never exceeds the machines a draw can seat
+  (`DrawCount.lean`, `count_bound`); five distinct seats
+  still limit it to one seat of five.
+- Size: the count words live in the bond and the arithmetic in the jury,
+  which reads the genesis end from the bond at construction. Deployed
+  code, immutables included: NoxMachineBond 24,512 B, 64 under EIP-170;
+  NoxWorkSettlement 24,527 B with T1b, 49 under; NoxJury 17,570 B.
+  Both compile with `# pragma optimize codesize`; with the default gas
+  mode the runtime alone is 24,473 B (bond) and 25,073 B (settlement), so
+  neither would fit, and there is no gas trade to make.
+- Gas, cold, against the code before J2 on the same 25 machines
+  (`nox/vyper/docs/gas.md`): `finalize` +114k, the largest, as each of the five
+  forfeiting jurors syncs its draw weight, with about 30k of that in the
+  release checks (a registry call for an anchored release); `warm` +46k,
+  `draw` +44k, `proveEquivocation` +41k, `reattest` +29k, `requestExit`
+  +24k, `buyEscrowed` and `post` +11k. Skipping the release check when a
+  weight does not change would save most of the 30k but needs a flag on
+  every sync; it is left for a version that frees bond bytes.
+- Residual: a release refuted in the registry keeps its machines in the
+  count until each is pruned. An exit after a draw seed is public can turn
+  that draw short (a refund, no seat moved); the exiting bond stays held
+  for 21 days.
 
 ## The token the set holds
 
@@ -138,7 +183,7 @@ balance and the total supply by the amount
    dev chain.
 3. Pin in the OS: a `MAINNET` slot for each contract in
    `userland/nonos_nox_config/src/deploy/mainnet.rs`, at its predicted
-   address, with the dossier pin; the three `after deploy` contracts are
+   address, with the dossier pin; the four `after deploy` contracts are
    pinned from `eth_getCode` once deployed, after checking that the code
    starts with the compiled runtime and that its immutables decode to the
    configured arguments and their deploy block time. The OS refuses any
@@ -200,6 +245,6 @@ contract upgrades.
 - The mainnet configuration values.
 - The fork dry run with the mainnet configuration (done with the stand-in
   configuration at block 26,586,733).
-- The three `after deploy` pins, read once deployed.
-- The owner decisions: a burn or a named treasury, and the eligible
-  machine minimum.
+- The four `after deploy` pins, read once deployed.
+- The eligible machine minimum and the draw weight cap in the contracts
+  (owner decision: fully autonomous, 25 by constant; unit J2).
