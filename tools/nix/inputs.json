@@ -5095,6 +5095,19 @@
   "md": [],
   "signed": []
  },
+ "userland/capsule_tide_proofs": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/capsule_tide/src/text.rs",
+   "userland/capsule_tide_proofs",
+   "userland/nonos_hash",
+   "userland/tide_abi",
+   "userland/tide_engine"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/capsule_user_files": {
   "exclude": [],
   "include": [

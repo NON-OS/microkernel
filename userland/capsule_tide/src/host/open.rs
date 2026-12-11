@@ -1,0 +1,97 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! Opening a model the signed set names by digest: its files found on the
+//! data volume at their lengths, their headers joined, then the weights
+//! held in memory when they fit what is left of the heap, or streamed.
+
+use super::Opened;
+use crate::volume::{self, Volume};
+use alloc::boxed::Box;
+use alloc::vec;
+use alloc::vec::Vec;
+use nonos_hash::Sha256;
+use tide_abi::{errno, ModelInfo, OpenModel};
+use tide_engine::catalogue;
+use tide_engine::engine::{Engine, Held, ModelId, Riding};
+use tide_engine::gguf::Gguf;
+use tide_engine::kernels;
+use tide_engine::model::{Config, ModelRefs};
+use tide_engine::pool::Serial;
+use tide_engine::tide::{Parts, Plan};
+
+fn vocab_digest(g: &Gguf) -> [u8; 32] {
+    let mut h = Sha256::new();
+    if let Ok(tokens) = g.strings(b"tokenizer.ggml.tokens") {
+        for t in tokens {
+            h.update(&(t.len() as u64).to_le_bytes());
+            h.update(t);
+        }
+    }
+    h.finalize()
+}
+
+/// The model, its info and its engine; `room` is the bytes still free for
+/// models held in memory.
+pub fn open(handle: u32, req: &OpenModel, room: u64) -> Result<(Opened, ModelInfo, Engine), i32> {
+    // This host keeps no fitted models or adapters; a request naming one
+    // gets the full model only if it allows that.
+    if req.adapter_sha256 != [0; 32] {
+        return Err(errno::EINVAL);
+    }
+    let files = catalogue::files(&req.model_sha256).ok_or(errno::EACCES)?;
+    let names: Vec<Vec<u8>> = files.iter().map(|f| volume::name(f.file)).collect();
+    for (f, n) in files.iter().zip(&names) {
+        if volume::size(n).ok_or(errno::ENOENT)? != f.bytes {
+            return Err(errno::EIO);
+        }
+    }
+    let lens: Vec<u64> = files.iter().map(|f| f.bytes).collect();
+    let mut parts = Parts::new(Volume { names }, &lens);
+    let heads =
+        (0..lens.len()).map(|k| parts.head(k).map(|g| (g, lens[k]))).collect::<Result<Vec<_>, _>>();
+    let g = Gguf::join(heads.map_err(|_| errno::EIO)?).map_err(|_| errno::EIO)?;
+    let cfg = Config::read(&g).map_err(|_| errno::EINVAL)?;
+    let refs = ModelRefs::read(&g, &cfg).map_err(|_| errno::EINVAL)?;
+    let kernels = kernels::best();
+    let span = parts.len();
+    let (vocab, tier) = (vocab_digest(&g), files[0].tier);
+    let experts = cfg.experts.map_or((0, 0), |x| (x.count as u32, x.used as u32));
+    let mut info = ModelInfo {
+        handle,
+        n_layers: cfg.n_layer as u32,
+        n_vocab: cfg.n_vocab as u32,
+        n_ctx_max: cfg.n_ctx as u32,
+        n_experts: experts.0,
+        n_experts_used: experts.1,
+        layer_bytes_max: 0,
+        resident_bytes: span,
+        streamed: false,
+        cpu_class: kernels.class,
+    };
+    let (runner, held, mib): (Box<dyn tide_engine::engine::Runner>, u64, u32) = if span <= room {
+        let mut file = vec![0u8; span as usize];
+        parts.read_into(0, &mut file).map_err(|_| errno::EIO)?;
+        (Box::new(Held { pool: Serial, kernels, file, cfg, refs }), span, (span >> 20) as u32)
+    } else {
+        let plan = Plan::new(&refs, &mut parts).map_err(|_| errno::EIO)?;
+        info.layer_bytes_max = plan.max_unit;
+        (info.resident_bytes, info.streamed) = (0, true);
+        let mib = (plan.max_unit >> 20) as u32;
+        (Box::new(Riding { pool: Serial, kernels, cfg, refs, plan, io: parts }), 0, mib)
+    };
+    let id = ModelId { sha256: req.model_sha256, cpu_class: kernels.class, engine_version: 1 };
+    Ok((Opened { handle, tier, held, mib, vocab, runner }, info, Engine::new(cfg, id)))
+}

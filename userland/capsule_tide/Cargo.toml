@@ -1,0 +1,50 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+#
+# engine.tide: the Tide engine as a NONOS capsule. It answers the engine ABI
+# (abi/engine.toml) on its service port, opens models of the signed set from
+# the data volume, holding small ones and streaming large ones through the
+# tide, keeps sleeping sessions' caches on the volume, and writes its stats
+# line for the event log.
+
+[package]
+name = "nonos_capsule_tide"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+
+[[bin]]
+name = "tide"
+path = "src/main.rs"
+
+[dependencies]
+nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
+nonos_hash = { path = "../nonos_hash" }
+tide_abi = { path = "../tide_abi" }
+tide_engine = { path = "../tide_engine" }
+
+[profile.release]
+panic = "abort"
+opt-level = 3
+lto = false
+debug = false
+strip = true
+
+[profile.dev]
+panic = "abort"
+opt-level = 1
+debug = true

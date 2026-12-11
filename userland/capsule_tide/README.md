@@ -1,0 +1,45 @@
+# capsule_tide: engine.tide
+
+The Tide engine as a NONOS capsule. Agents find it by the service name
+`engine.tide` (port 4620, replies on `endpoint.tide.reply`, 4621) and speak
+the engine ABI (`abi/engine.toml`, `docs/abi/engine.md`) to it: the
+service in `tide_engine::service` answers each frame, and between requests,
+while any session has work, the capsule runs a wave, so a caller polling
+for tokens finds the engine moving.
+
+- **Models.** `open_model` names a model by digest. The capsule opens only
+  models of the signed set (`tide_engine::catalogue`, MODELS.md), a split
+  model by the digest of its first part: each file must be on the data volume at
+  its listed length (the volume links a file only whole, at the SHA-256 it
+  was imported with). The parts' headers are joined, and the model is held
+  in memory when it fits what is left of the half of the heap for models, or
+  rides the tide from the volume, a unit at a time (`tide::Parts` over
+  `MkDataRead`).
+- **Memory.** The heap is backed when it is made, so it is sized once at
+  start: half the memory the machine has free, between 64 MiB and 4 GiB.
+- **Sleeping sessions.** A session put to sleep has its cache fed to the
+  volume as `/tide-sleep-<id>`, whose length and SHA-256 are known before
+  its first byte, so the volume links it only whole; waking reads it back
+  and removes it.
+- **Stats.** Once a second each model `engine_stats` record leaves as a
+  kernel log line, `[TIDE] nevl 0401 0004 <body hex>`, for the event log
+  producer to read through `MkLogTail` and frame into the log.
+- **Capabilities.** IPC, Memory, FileSystem (models off the volume),
+  StreamImport (sleeping caches) and Debug (the stats line):
+  `0x4_0000_0158`.
+
+`capsule_tide_proofs` holds the volume names, the stats line and the heap
+sizes on a host. What the capsule runs, opening split models from parts,
+the owning runners and the service, is that of the engine, proven in
+`tide_engine_proofs`.
+
+## Built, and what remains
+
+The capsule builds for `x86_64-nonos-user` and `aarch64-nonos-user` as
+`nonos-mk/capsule.mk` builds capsules. The kernel mirror
+(`src/userspace/capsule_tide`), its spawn beside the services of the desktop and
+its reserved names are in the tree behind the `nonos-capsule-tide` feature.
+What remains is that of the sealing owner, since it signs: the publisher keys,
+the certificate, manifest and trailer in the trust set, the capsule entry
+in `tools/nix/capsules.json` and `mk/20-build.mk`, the feature in a
+profile, and a boot of that image, where the gates are measured again.

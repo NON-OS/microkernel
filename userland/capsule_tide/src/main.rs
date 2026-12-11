@@ -1,0 +1,45 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! engine.tide: the Tide engine answering the engine ABI on its service
+//! port, with the models of the signed set read off the data volume.
+
+#![no_std]
+#![no_main]
+
+extern crate alloc;
+
+mod host;
+mod memory;
+mod server;
+mod stats;
+mod text;
+mod vault;
+mod volume;
+
+use nonos_libc::mk_exit;
+
+/// The entry of the process.
+///
+/// # Safety
+///
+/// The kernel calls it once, on the fresh stack of the process.
+#[no_mangle]
+pub unsafe extern "C" fn _start() -> ! {
+    match memory::init() {
+        Some(budget) => server::run(budget),
+        None => mk_exit(1),
+    }
+}

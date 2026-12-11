@@ -1,0 +1,55 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The service loop: a request answered as it comes, and while sessions
+//! have work, a wave between requests, so a caller polling for tokens
+//! always finds the engine moving.
+
+use crate::host::TideHost;
+use alloc::vec;
+use nonos_libc::ipc::MK_IPC_NO_WAIT;
+use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply};
+use tide_abi::MAX_FRAME_BYTES;
+use tide_engine::service::Service;
+
+const SERVICE_PORT: u64 = 4620;
+/// Sessions beyond those that always ride a wave.
+const WAVE_WIDTH: usize = 32;
+/// A receive waits for ever when nothing is running.
+const WAIT_FOREVER: u64 = 0;
+
+pub fn run(budget: usize) -> ! {
+    let mut host = TideHost::new(budget);
+    let mut service = Service::default();
+    let (mut inbox, mut outbox) = (vec![0u8; MAX_FRAME_BYTES], vec![0u8; MAX_FRAME_BYTES]);
+    loop {
+        let wait = if service.busy() { MK_IPC_NO_WAIT } else { WAIT_FOREVER };
+        let mut sender = 0u32;
+        let got =
+            mk_ipc_recv_from(SERVICE_PORT, inbox.as_mut_ptr(), inbox.len(), wait, &mut sender);
+        if let (Ok(n), true) = (usize::try_from(got), sender != 0) {
+            // A message that is no frame gets no reply: there is no op to
+            // answer it under, and the wait of the caller ends it.
+            if let Ok(len) = service.handle(&mut host, &inbox[..n], &mut outbox) {
+                let _ = mk_ipc_reply(sender, outbox.as_ptr(), len);
+            }
+        }
+        if service.busy() {
+            if let Err(e) = service.step(&mut host, WAVE_WIDTH) {
+                crate::stats::fault(e);
+            }
+        }
+    }
+}
