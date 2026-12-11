@@ -19,7 +19,6 @@
 
 use super::fatal::fatal;
 use crate::boot::handoff::{ArchSpecificHandoff, KernelHandoff};
-use crate::memory::mmu;
 
 pub(super) fn init_vm_and_protection() {
     // VM/paging must be ready before any process creator runs: the process
@@ -37,12 +36,12 @@ pub(super) fn init_vm_and_protection() {
     // without execute-never is fatal: that same directmap is built NX, and
     // with EFER.NXE clear the whole window stays executable.
     #[cfg(target_arch = "x86_64")]
-    if mmu::init_mmu().is_err() {
+    if crate::memory::mmu::init_mmu().is_err() {
         fatal("memory: init_mmu failed", "no execute-never support");
     }
     #[cfg(target_arch = "x86_64")]
-    match mmu::protection_flags() {
-        Ok(flags) => mmu::report_protection(flags),
+    match crate::memory::mmu::protection_flags() {
+        Ok(flags) => crate::memory::mmu::report_protection(flags),
         Err(_) => fatal("memory: protection flags unreadable", "mmu not initialised"),
     }
     #[cfg(target_arch = "aarch64")]
@@ -56,17 +55,15 @@ pub(super) fn enforce_cpu_protection(handoff: &KernelHandoff) {
     if !matches!(handoff.arch, ArchSpecificHandoff::X86_64 { .. }) {
         return;
     }
-    let Ok(flags) = mmu::protection_flags() else {
-        fatal("CPU protection", "MMU protection flags unavailable");
-    };
     let release = cfg!(any(
         feature = "nonos-release",
         all(feature = "nonos-production", not(feature = "nonos-dev-attest"))
     ));
-    if let Some(reason) = flags.release_boot_refusal(release) {
-        fatal("CPU protection", reason);
-    }
-    if !flags.umip_enabled {
+    let warn = match crate::arch::umip_warning(release) {
+        Ok(warn) => warn,
+        Err(reason) => fatal("CPU protection", reason),
+    };
+    if warn {
         crate::sys::boot_log::error("CPU protection: UMIP unavailable");
     }
 }
