@@ -106,7 +106,7 @@ pub fn wall(s: &Spec, st: &Style, p: Spot) -> Texel {
     } else if s.state.failing && floor >= s.state.lit && cell.is_multiple_of(3) {
         ramp(RED).glow
     } else if cell % 256 < s.state.warm * 3 / 5
-        && !(cell % 19 == 0 && (s.state.tick + cell) % 7 == 0)
+        && !(cell.is_multiple_of(19) && (s.state.tick + cell).is_multiple_of(7))
     {
         // Rooms still lit from recent work, warm, some a little cooler.
         mix(WORKED, INK, cell % 90)
