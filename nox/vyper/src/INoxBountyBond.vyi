@@ -1,0 +1,80 @@
+# pragma version 0.4.3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# The machine bond functions the proof bounty calls.
+
+@view
+@external
+def nox() -> address:
+    """
+    @notice Returns the token the bond holds.
+    @return The token address.
+    """
+    ...
+
+@view
+@external
+def jury() -> address:
+    """
+    @notice Returns the jury fixed at deployment.
+    @return The jury address.
+    """
+    ...
+
+@view
+@external
+def isClient(who: address) -> bool:
+    """
+    @notice Reports whether an address is a client fixed at deployment.
+    @param who The address to check.
+    @return True if `who` is a nonzero client.
+    """
+    ...
+
+@view
+@external
+def seatLock() -> uint256:
+    """
+    @notice Returns the amount clients lock per seat or claim.
+    @return One tenth of the minimum bond, rounded down.
+    """
+    ...
+
+@view
+@external
+def operatorOf(machineId: bytes32) -> address:
+    """
+    @notice Returns the operator that signs a machine's statements.
+    @param machineId The machine to read.
+    @return The operator, or the zero address for an unknown machine.
+    """
+    ...
+
+@view
+@external
+def ownerOf(machineId: bytes32) -> address:
+    """
+    @notice Returns the owner of a machine's bond.
+    @param machineId The machine to read.
+    @return The owner, or the zero address for an unknown machine.
+    """
+    ...
+
+@external
+def lock(machineId: bytes32, amount: uint256):
+    """
+    @notice Locks `amount` more of an active machine's bond for a client.
+    @param machineId The machine whose bond is locked.
+    @param amount The amount added to the machine's locked bond.
+    """
+    ...
+
+@external
+def unlock(machineId: bytes32, amount: uint256):
+    """
+    @notice Releases `amount` of a machine's locked bond.
+    @param machineId The machine whose bond is unlocked.
+    @param amount The amount taken off the machine's locked bond.
+    """
+    ...
