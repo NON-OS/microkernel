@@ -50,7 +50,7 @@ fn the_image_is_mapped_by_section() {
         &[
             "pages(text, text_end, PageAttributes::kernel_code());",
             "pages(ro, ro_end, PageAttributes::kernel_rodata());",
-            "pages(ro_end, end, PageAttributes::kernel_data());",
+            "pages(ro_end.next_multiple_of(PAGE), end, PageAttributes::kernel_data());",
         ],
     );
     let boot = code("arch/riscv64/mmu/boot_map.rs");

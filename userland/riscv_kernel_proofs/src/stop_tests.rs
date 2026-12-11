@@ -1,7 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! Where the riscv64 boot defers or stops: PMP left to the firmware, a console
-//! that waits a bounded time, and a named stop while the VM layer is not
-//! ported. Read from the source of the kernel.
+//! that waits a bounded time, a named stop for a device that does not start,
+//! and the VM layer taking the boot root as the satp of riscv64 gives it. Read
+//! from the source of the kernel.
 
 use crate::source::{code, order};
 
@@ -20,11 +21,16 @@ fn the_console_waits_a_bounded_time() {
 }
 
 #[test]
-fn the_unported_vm_layer_stops_the_boot_by_name() {
-    let p = code("arch/paging/ported.rs");
-    order(&p, &["#[cfg(target_arch = \"riscv64\")]", "the VM layer is not ported", "halt_loop()"]);
-    let vm = code("kernel_core/init/entry/init_vm_and_protection.rs");
-    order(&vm, &["require_vm_port();", "init_unified_vm()"]);
+fn the_vm_layer_adopts_the_boot_root_undecoded() {
+    // read_root returns the physical base of the table; a riscv64 entry keeps its
+    // address at bit 10, so decoding the root as an entry put it 4x too high.
+    let init = code("memory/paging/manager/core/init.rs");
+    order(
+        &init,
+        &["let root = read_root();", "self.active_page_table = Some(PhysAddr::new(root));"],
+    );
+    assert!(!init.contains("descriptor::address"), "the root is not an entry");
+    assert!(!std::path::Path::new("../../src/arch/paging/ported.rs").exists());
 }
 
 #[test]
@@ -34,7 +40,7 @@ fn a_device_that_does_not_start_stops_the_boot_by_name() {
     order(
         &init,
         &[
-            "plic::init_plic(boot_info.plic_base).is_err()",
+            "unsafe { plic::init_plic(boot_info.plic_base) }.is_err()",
             "the PLIC did not start; stopping",
             "timer::init_timer().is_err()",
             "the timer did not start; stopping",
