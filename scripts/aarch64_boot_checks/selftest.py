@@ -1,0 +1,52 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""Run the self-tests for the ARM boot checker."""
+
+from .cells import CELLS
+from .core import RUNS_HIGH, image_address
+from .qemu_args import QEMU_FLAGS, with_gic
+from .test_early_boot import early_boot_cases
+from .test_firmware import firmware_cases
+from .test_processor import processor_cases
+from .test_stack import stack_cases
+
+
+def self_test():
+    """Check rejection cases, accepted logs and address/argument helpers."""
+    cases = early_boot_cases() + firmware_cases() + stack_cases() + processor_cases()
+    wrong = [(cell, i) for i, (cell, log, ok) in enumerate(cases)
+             if (not CELLS[cell][0](log, None)) != ok]
+    # The TTBR1 alias is the image only once the log says the kernel runs
+    # there; before it, or below the alias, the address is taken as it is.
+    aliases = [
+        ([RUNS_HIGH], 0xFFFF_8000_400D_134C, 0x400D_134C),
+        ([], 0xFFFF_8000_400D_134C, 0xFFFF_8000_400D_134C),
+        ([RUNS_HIGH], 0x400D_134C, 0x400D_134C),
+        (["[MMU] the kernel stays one-to-one"], 0xFFFF_8000_400D_134C, 0xFFFF_8000_400D_134C),
+    ]
+    wrong += [("alias", i) for i, (log, addr, want) in enumerate(aliases)
+              if image_address(log, addr) != want]
+    gics = [(3, QEMU_FLAGS), (2, ["-M", "virt,gic-version=2"] + QEMU_FLAGS[2:]),
+            (2, ["-M", "virt,gic-version=2,acpi=off"] + QEMU_FLAGS[2:])]
+    flags_in = [QEMU_FLAGS, QEMU_FLAGS, ["-M", "virt,gic-version=3,acpi=off"] + QEMU_FLAGS[2:]]
+    wrong += [("gic", i) for i, ((v, want), given) in enumerate(zip(gics, flags_in))
+              if with_gic(given, v) != want]
+    if wrong:
+        print(f"aarch64-boot: self-test failed on cases {wrong}")
+        return 1
+    print(f"aarch64-boot: self-test passed, {sum(not ok for *_, ok in cases)} bad logs rejected "
+          f"and {sum(ok for *_, ok in cases)} good ones accepted, {len(aliases)} alias cases")
+    return 0
