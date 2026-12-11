@@ -16,7 +16,7 @@
 
 //! The loop of the driver: each request waited for in the kernel and answered.
 
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply, recv_ready};
+use nonos_libc::{ipc_recv_from, ipc_reply, recv_ready};
 
 use super::answer::{answer, Info};
 use crate::setup::Driver;
@@ -29,13 +29,13 @@ pub fn run(mut d: Driver) -> ! {
     let (mut rx, mut tx) = ([0u8; REQUEST_MAX], [0u8; REPLY_MAX]);
     loop {
         let mut sender = 0u32;
-        let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), 0, &mut sender);
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], 0, &mut sender, None);
         if !recv_ready(n) || sender == 0 {
             continue;
         }
         let msg = &rx[..(n as usize).min(rx.len())];
         let len = answer(&mut d.host, &info, msg, &mut tx);
         // A lost reply leaves the caller to its own timeout.
-        let _ = mk_ipc_reply(sender, tx.as_ptr(), len);
+        let _ = ipc_reply(sender, &tx[..len]);
     }
 }

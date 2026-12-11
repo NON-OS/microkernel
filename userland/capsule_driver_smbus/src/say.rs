@@ -16,7 +16,7 @@
 
 //! One console line, cut to fit, with the numbers the survey prints.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 const DIGITS: &[u8; 16] = b"0123456789abcdef";
 
@@ -53,6 +53,6 @@ impl Line {
 
     pub fn send(&mut self) {
         self.buf[self.n] = b'\n';
-        let _ = mk_debug(self.buf.as_ptr(), self.n + 1);
+        let _ = debug_line(&self.buf[..self.n + 1]);
     }
 }
