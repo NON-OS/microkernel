@@ -277,6 +277,110 @@
     {
       "crate": "userland/nonos_eth_rpc",
       "target": "rpc_reply"
+    },
+    {
+      "crate": "userland/capsule_browser_proofs",
+      "target": "css"
+    },
+    {
+      "crate": "userland/capsule_browser_proofs",
+      "target": "page_image"
+    },
+    {
+      "crate": "userland/capsule_browser_proofs",
+      "target": "webfont"
+    },
+    {
+      "crate": "userland/capsule_linux_proofs",
+      "target": "path_walk"
+    },
+    {
+      "crate": "userland/gitcred_proofs",
+      "target": "gitcred_wire"
+    },
+    {
+      "crate": "userland/net_core_proofs",
+      "target": "net_udp_poll"
+    },
+    {
+      "crate": "userland/net_core_proofs",
+      "target": "net_watch_body"
+    },
+    {
+      "crate": "userland/net_core_proofs",
+      "target": "net_watch_hop"
+    },
+    {
+      "crate": "userland/nonos_git",
+      "target": "advert"
+    },
+    {
+      "crate": "userland/nonos_git",
+      "target": "commit"
+    },
+    {
+      "crate": "userland/nonos_git",
+      "target": "config"
+    },
+    {
+      "crate": "userland/nonos_git",
+      "target": "delta"
+    },
+    {
+      "crate": "userland/nonos_git",
+      "target": "delta_encode"
+    },
+    {
+      "crate": "userland/nonos_git",
+      "target": "fetch_reply"
+    },
+    {
+      "crate": "userland/nonos_git",
+      "target": "index"
+    },
+    {
+      "crate": "userland/nonos_git",
+      "target": "pack"
+    },
+    {
+      "crate": "userland/nonos_git",
+      "target": "pack_index"
+    },
+    {
+      "crate": "userland/nonos_git",
+      "target": "pktline"
+    },
+    {
+      "crate": "userland/nonos_git",
+      "target": "tree"
+    },
+    {
+      "crate": "userland/nonos_git",
+      "target": "zlib"
+    },
+    {
+      "crate": "userland/nonos_qjs",
+      "target": "dom_eval"
+    },
+    {
+      "crate": "userland/sockets_proofs",
+      "target": "sockets_core_doorbell"
+    },
+    {
+      "crate": "userland/sockets_proofs",
+      "target": "sockets_doorbell"
+    },
+    {
+      "crate": "userland/sockets_proofs",
+      "target": "sockets_udp_poll_reply"
+    },
+    {
+      "crate": "userland/sockets_proofs",
+      "target": "sockets_watch_body"
+    },
+    {
+      "crate": "userland/sockets_proofs",
+      "target": "sockets_watch_ops"
     }
   ],
   "not_in_ci": [
