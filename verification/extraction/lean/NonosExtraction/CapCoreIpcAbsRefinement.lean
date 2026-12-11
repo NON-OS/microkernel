@@ -1,0 +1,101 @@
+/-
+NONOS Operating System
+Copyright (C) 2026 NONOS Contributors
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version. See <https://www.gnu.org/licenses/>.
+
+The extracted IPC state of `src/capabilities/core/ipc` as the specification
+(`ipcAbs`): the state of each thread, the table it acts on, its last delivery and
+the reply right it holds, read from the extracted vectors; a thread past
+their end keeps what `base` gives it. `absI` is the whole core, tables, IPC
+and clock, as one `Formal.Cap.St`. Under `IpcShape`, the per-thread vectors
+of one length and every queue head and owed reply naming a thread, the
+the threads of the specification are the extracted ones (`ipcRel_abs`), so the
+transfer refinement `IpcRel` premise is discharged (`transfer_refines_abs`).
+-/
+
+import NonosExtraction.CapCoreTransferRefinement
+
+open Aeneas Aeneas.Std Result ControlFlow
+open nonos_m_capabilities_core_step
+
+set_option linter.hashCommand false
+
+namespace NonosExtraction.CapCoreView
+
+abbrev Msg := capabilities.core.ipc.types.Msg
+
+/-- The payload of a message: its first `len` words. -/
+def msgAbs (m : Msg) : List Nat := (m.words.val.take m.len.val).map (·.val)
+
+def tAbs : TSt → Formal.Cap.TState
+  | .Running => .running
+  | .SendBlocked ep h b m call => .sendBlocked ep.val h.val b.val (msgAbs m) call
+  | .RecvBlocked ep h _ => .recvBlocked ep.val h.val
+  | .ReplyWait s => .replyWait s.val
+
+def dAbs (d : capabilities.core.ipc.types.Delivered) : Formal.Cap.Pid × Formal.Cap.Badge × List Nat :=
+  (d.«from».val, d.badge.val, msgAbs d.msg)
+
+/-- **The extracted IPC state as those of the specification.** -/
+def ipcAbs (b : Formal.Cap.Ipc) (ipc : Ipc) : Formal.Cap.Ipc :=
+  { b with
+    th := fun p => match ipc.th.val[p]? with | some x => tAbs x | none => b.th p
+    space := fun p => match ipc.space.val[p]? with | some x => x.val | none => b.space p
+    inbox := fun p => match ipc.inbox.val[p]? with | some x => x.map dAbs | none => b.inbox p
+    replyTo := fun p => match ipc.reply_to.val[p]? with
+      | some x => x.map (·.val) | none => b.replyTo p }
+
+/-- Tables, IPC state and clock as one specification state. -/
+def absI (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St) (t : Tables) (ipc : Ipc)
+    (clock : Std.U64) : Formal.Cap.St :=
+  abs kd { base with ipc := ipcAbs base.ipc ipc } t clock
+
+theorem absI_ipc (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St) (t : Tables) (ipc : Ipc)
+    (clock : Std.U64) : (absI kd base t ipc clock).ipc = ipcAbs base.ipc ipc := rfl
+
+/-- The per-thread vectors have one length, and every queue head and every
+    owed reply names a thread. `Ipc::new` and `Ipc::reach` keep them so. -/
+structure IpcShape (ipc : Ipc) : Prop where
+  space : ipc.th.length = ipc.space.length
+  inbox : ipc.th.length = ipc.inbox.length
+  reply : ipc.th.length = ipc.reply_to.length
+  heads : ∀ o x, headV ipc o = some x → x.val < ipc.th.length
+  owed : ∀ (p : Nat) (q : Std.U32), ipc.reply_to.val[p]? = some (some q) → q.val < ipc.th.length
+
+/-- **Under `IpcShape` the threads of the specification are the extracted ones.** -/
+theorem ipcRel_abs (b : Formal.Cap.Ipc) {ipc : Ipc} (S : IpcShape ipc) : IpcRel ipc (ipcAbs b ipc) where
+  len := by rw [S.space]
+  run := fun p h => by
+    unfold runB at h
+    show (match ipc.th.val[p.val]? with | some x => tAbs x | none => b.th p.val) = _
+    split at h
+    · rename_i e; rw [e]; rfl
+    · cases h
+  space := fun p hp => by
+    show (match ipc.space.val[p.val]? with | some x => x.val | none => b.space p.val) = _
+    unfold spaceV; rw [List.getElem?_eq_getElem hp]; rfl
+  recv := fun p e h l hth => by
+    show (match ipc.th.val[p.val]? with | some x => tAbs x | none => b.th p.val) = _
+    rw [hth]; rfl
+  heads := S.heads
+
+/-- **IPC transfer refines `Step.transfer` over the whole abstract state**,
+    with `IpcShape` in place of `IpcRel`. -/
+theorem transfer_refines_abs (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
+    (base : Formal.Cap.St) (t : Tables) (ipc : Ipc) (clock : Std.U64) (c ep src : Std.U32)
+    (hslots : P.slots = 4096) (hsend : P.sendRight = 0) (hgrant : P.grantRight = 2)
+    (hrow : ∀ T ∈ t.val, T.slots.length ≤ 4096) (hcls : ClassesNamed P kd t)
+    (hkd : KindsNamed kd) (S : IpcShape ipc) (Q : QueuesNamed t ipc) :
+    capabilities.core.ipc.transfer.transfer t ipc clock c ep src ⦃ r =>
+      (∀ x, r.1 = .Ok x → Formal.Cap.Step P (absI kd base t ipc clock) (absI kd base r.2.1 ipc r.2.2)) ∧
+      (∀ e, r.1 = .Err e → r.2 = (t, clock)) ⦄ :=
+  transfer_refines P kd { base with ipc := ipcAbs base.ipc ipc } t ipc clock c ep src hslots hsend
+    hgrant hrow hcls hkd (ipcRel_abs base.ipc S) Q
+
+#print axioms transfer_refines_abs
+
+end NonosExtraction.CapCoreView
