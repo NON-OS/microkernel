@@ -40,6 +40,23 @@ FONT = {"A": "010101111101101", "B": "110101110101110", "E": "111100110100111",
         " ": "000000000000000"}
 
 
+# A 5x7 face for the NØNOS mark: Ø is the O with its slash.
+MARK = {"N": ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
+        "O": ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+        "Ø": ["01111", "10011", "10101", "10101", "10101", "11001", "11110"],
+        "S": ["01111", "10000", "10000", "01110", "00001", "00001", "11110"]}
+
+
+def mark(p, x, y, c, k=1, down=False):
+    """NØNOS in the 5x7 face at `k` times, across or `down`."""
+    for i, ch in enumerate("NØNOS"):
+        ox, oy = (x, y + i * 8 * k) if down else (x + i * 6 * k, y)
+        for r, row in enumerate(MARK[ch]):
+            for col, bit in enumerate(row):
+                if bit == "1":
+                    p.rect(ox + col * k, oy + r * k, ox + (col + 1) * k, oy + (r + 1) * k, c)
+
+
 def text(p, x, y, word, c, k=1):
     for i, ch in enumerate(word):
         bits = FONT[ch]

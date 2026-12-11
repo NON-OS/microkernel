@@ -45,13 +45,13 @@ STEEL, EDGE, DEEP = props.STEEL, props.EDGE, props.DEEP
 
 
 def neon(f):
-    """The banner of the sign tower: NONOS down a lit tube, a light running it."""
+    """The banner of the sign tower: NØNOS down a lit tube, a light running it."""
     p = npx.Pic(35, 92)
     box(p, 4, 0, 31, 92, DEEP)
     p.rect(6, 2, 29, 90, (40, 16, 44))
-    for i, ch in enumerate("N0N0S"):
-        text(p, 12, 6 + i * 17, ch, CYAN if i == f else MAGENTA, 3)
+    props.mark(p, 13, 7, MAGENTA, 2, down=True)
     p.rect(6, 2 + f * 22, 8, 12 + f * 22, ICE)
+    p.rect(27, 2 + ((f + 2) % 4) * 22, 29, 12 + ((f + 2) % 4) * 22, CYAN)
     return p
 
 
@@ -88,17 +88,18 @@ def lamp(f):
 
 
 def board(f):
-    """The jobs board: a screen in a frame on two legs; frame 0 its
-    brackets lit, 2 blank, 1 and 3 its brackets dim."""
+    """The jobs board: a screen in a frame on two legs, the NØNOS mark in
+    brackets on it; frame 0 lit, 2 blank (those of the ticker), 1 and 3 dim."""
     p = npx.Pic(90, 60)
     box(p, 10, 0, 82, 44)
     p.rect(14, 3, 78, 41, DEEP)
     if f != 2:
         c = CYAN if f == 0 else (30, 96, 118)
-        for x0, flip in ((20, False), (64, True)):
+        for x0, flip in ((18, False), (68, True)):
             p.rect(x0, 16, x0 + 6, 18, c)
             p.rect(x0 + (4 if flip else 0), 16, x0 + (6 if flip else 2), 36, c)
             p.rect(x0, 34, x0 + 6, 36, c)
+        props.mark(p, 31, 23, ICE if f == 0 else (110, 150, 176))
     p.rect(20, 44, 24, 60, STEEL)
     p.rect(68, 44, 72, 60, STEEL)
     return p
