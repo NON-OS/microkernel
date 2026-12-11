@@ -55,8 +55,10 @@ fn the_boundaries_between_inputs_are_part_of_the_key() {
 }
 
 #[test]
-fn inputs_past_the_most_are_not_taken() {
+fn the_most_inputs_are_all_taken() {
     let one = [1u8; 8];
-    let many: Vec<&[u8]> = (0..MAX_INPUTS + 3).map(|_| &one[..]).collect();
-    assert_eq!(mix(&many), mix(&many[..MAX_INPUTS]));
+    let most = [&one[..]; MAX_INPUTS];
+    let mut fewer = most;
+    fewer[MAX_INPUTS - 1] = &[];
+    assert_ne!(mix(&most), mix(&fewer), "the last of the most inputs reaches the key");
 }

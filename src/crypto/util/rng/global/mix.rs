@@ -28,16 +28,16 @@ use crate::crypto::hash::blake3::Hasher;
 //those of / derivation.
 pub(crate) const CONTEXT: &str = "NONOS 2026-12 kernel rng seed mix";
 
-/// The most inputs one mix takes.
+/// The most inputs one mix takes; a call with more does not compile.
 pub(crate) const MAX_INPUTS: usize = 16;
 
 /// The 32-byte key from `inputs`, in order. Each is preceded by its length,
-/// so no two different lists of inputs give the same stream to hash. More
-/// than MAX_INPUTS is the error of a caller: the extra inputs are not taken.
-pub(crate) fn mix(inputs: &[&[u8]]) -> [u8; 32] {
+/// so no two different lists of inputs give the same stream to hash.
+pub(crate) fn mix<const N: usize>(inputs: &[&[u8]; N]) -> [u8; 32] {
+    const { assert!(N <= MAX_INPUTS, "more inputs than one seed mix takes") };
     let mut h = Hasher::new_derive_key(CONTEXT);
-    h.update(&(inputs.len().min(MAX_INPUTS) as u64).to_le_bytes());
-    for input in inputs.iter().take(MAX_INPUTS) {
+    h.update(&(N as u64).to_le_bytes());
+    for input in inputs {
         h.update(&(input.len() as u64).to_le_bytes());
         h.update(input);
     }
