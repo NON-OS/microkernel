@@ -147,4 +147,8 @@ extern char fake_host_name[256];
 
 /* How many times each call reached a fake service. */
 extern long fake_calls;
+/* MkThreadRedirect calls the library made: sets of the handler, marks,
+ * and the last thread marked. */
+extern long fake_redirect_sets, fake_redirect_marks, fake_redirect_tid;
+
 #endif

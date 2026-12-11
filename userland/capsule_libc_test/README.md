@@ -27,7 +27,8 @@ failure ends its batch the same way.
 ## Capabilities
 
 `CAPSULE_REQUIRED_CAPS := 0x5D`, `CAPSULE_OPTIONAL_CAPS := 0x100000000100`,
-`CAPSULE_CAPS_CEILING := 0x10000000015D`:
+`CAPSULE_CAPS_CEILING := 0x10000000015D`, and on a development image alone
+`CAPSULE_DEV_OPTIONAL_CAPS := 0x4000000000000`:
 
 - `0x01` CoreExec, `0x10` Memory: run, and the heap.
 - `0x08` IPC, `0x40` FileSystem: the vfs service, for the file tests and the place of the runner.
@@ -36,6 +37,9 @@ failure ends its batch the same way.
   reads them. Nothing fails without it.
 - `1 << 44` ProcessSpawn, optional: `functional/spawn` starts `echo` (`userland/capsule_echo`)
   with `posix_spawnp`. Without it that test fails with EPERM, and nothing else.
+- `1 << 50` ThreadRedirect, development image only: `functional/pthread_cancel` cancels a thread that spins
+  without a call, through MkThreadRedirect (ADR 0002, `overlay/src/nonos/cancel_async.c` in
+  userland/nonos_musl). Without it cancellation stays deferred and that case fails, and nothing else.
 
 Endpoints: service `service:5214:tool.libc-test`, reply `reply:5215:endpoint.tool.libc-test.reply`.
 

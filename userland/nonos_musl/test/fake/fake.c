@@ -826,6 +826,8 @@ static long child_call(long n, long a, long b, long c)
 	return -ENOSYS;
 }
 
+long fake_redirect_sets, fake_redirect_marks, fake_redirect_tid;
+
 long __nonos_trap(long n, long a, long b, long c, long d, long e, long f)
 {
 	(void)f;
@@ -841,6 +843,12 @@ long __nonos_trap(long n, long a, long b, long c, long d, long e, long f)
 	if (n == MK_STDIN_READ && con_on) return con_read((char *)a, b);
 	if (n == MK_STDOUT_WRITE && con_on) return con_write((const char *)a, b);
 	if (n == MK_GETPID) return tid();
+	if (n == MK_THREAD_REDIRECT) {
+		/* Set and mark are counted; a resume is never reached here. */
+		if (a == 0) __atomic_fetch_add(&fake_redirect_sets, 1, __ATOMIC_SEQ_CST);
+		if (a == 1) { __atomic_fetch_add(&fake_redirect_marks, 1, __ATOMIC_SEQ_CST); fake_redirect_tid = b; }
+		return 0;
+	}
 	if (n == MK_IPC_SEND_PID) {
 		if (fake_wake_refused) return -EPERM;
 		if (!our_thread(a)) return -ENOENT;

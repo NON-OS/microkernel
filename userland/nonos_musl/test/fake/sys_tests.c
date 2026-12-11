@@ -106,10 +106,20 @@ int cancel_timed_slice(void)
 	return 0;
 }
 
+int cancel_marks_thread(void)
+{
+	/* SIGCANCEL to another thread also marks it for a redirect, once. */
+	cancel_waiter(MASKED, 0, 1, 1000);
+	CHECK(fake_redirect_marks == 1, "%ld marks, not one", fake_redirect_marks);
+	CHECK(fake_redirect_tid == w.self->tid, "marked %ld, not the cancelled thread", fake_redirect_tid);
+	return 0;
+}
+
 static const struct { const char *name; int (*fn)(void); } tests[] = {
 	{ "cancel_ends_wait", cancel_ends_wait },
 	{ "cancel_disabled_sleeps", cancel_disabled_sleeps },
 	{ "cancel_timed_slice", cancel_timed_slice },
+	{ "cancel_marks_thread", cancel_marks_thread },
 	{ 0, 0 },
 };
 
