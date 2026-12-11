@@ -10,7 +10,7 @@
  "nonos-proof-bundle": "",
  "nonos-proof-verify": "",
  "nonos-proof-verify/wasm": "",
- "nonos-sign": "--lib --bins --test host_trust --test release --test release_vectors",
+ "nonos-sign": "--lib --bins --test host_trust --test release --test release_vectors --test wire_formats",
  "nonos-stark-enroll": "",
  "tools/docs_pack": "",
  "tools/nonos-apple-boot-object": "",

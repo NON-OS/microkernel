@@ -11,7 +11,7 @@ build = "build.rs"
 # lane it would read a tree with no ELFs in it.
 [package.metadata.nonos]
 test-lane = true
-test-args = "--lib --bins --test host_trust --test release --test release_vectors"
+test-args = "--lib --bins --test host_trust --test release --test release_vectors --test wire_formats"
 
 [lib]
 name = "nonos_capsule_sign"
@@ -44,6 +44,12 @@ path = "tests/release.rs"
 [[test]]
 name = "release_vectors"
 path = "tests/release_vectors.rs"
+
+# docs/wire-formats.md held to the committed chain: the trailer of each
+# artifact and the manifest schema.
+[[test]]
+name = "wire_formats"
+path = "tests/wire_formats.rs"
 
 # uninlined_format_args is a purely stylistic lint whose default level has
 # moved between clippy versions, so pin it here to keep CI deterministic
