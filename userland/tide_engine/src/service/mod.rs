@@ -24,6 +24,7 @@ mod finished;
 mod host;
 mod jury;
 mod models;
+mod moving;
 mod night;
 mod requests;
 mod sessions;

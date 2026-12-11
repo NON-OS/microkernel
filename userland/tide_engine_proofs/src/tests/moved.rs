@@ -48,7 +48,7 @@ fn told(bits: KvBits, move_after: Option<usize>) -> (Vec<u32>, Receipt, Vec<u32>
     for wave in 0.. {
         if Some(wave) == move_after {
             tokens.extend(e.poll(s, 2).unwrap().0);
-            let image = e.depart(s).unwrap();
+            let image = e.depart(s, usize::MAX).unwrap();
             assert_eq!(e.poll(s, 100).err(), Some(errno::ENOENT), "it runs in one place");
             assert_eq!(e.step(&mut run, None, 4).unwrap(), 0);
             e = Engine::new(m.cfg, ID);
@@ -62,7 +62,7 @@ fn told(bits: KvBits, move_after: Option<usize>) -> (Vec<u32>, Receipt, Vec<u32>
     tokens.extend(e.poll(s, 100).unwrap().0);
     let receipt = e.receipt(r).unwrap();
     if move_after.is_some() {
-        let image = e.depart(s).unwrap();
+        let image = e.depart(s, usize::MAX).unwrap();
         e = Engine::new(m.cfg, ID);
         s = e.arrive(&image).unwrap().0;
     }
@@ -91,7 +91,7 @@ fn a_changed_or_cut_image_or_one_of_another_model_opens_nothing() {
     let s = e.open_session(spec(21)).unwrap();
     e.submit(s, ask(&[6, 7, 8], 10)).unwrap();
     e.step(&mut run, None, 4).unwrap();
-    let image = e.depart(s).unwrap();
+    let image = e.depart(s, usize::MAX).unwrap();
     for at in 0..image.len() {
         let mut bad = image.clone();
         bad[at] ^= 0x40;
@@ -112,10 +112,12 @@ fn a_session_on_a_prefix_or_asleep_does_not_move() {
     let mut e = Engine::new(m.cfg, ID);
     let prefix = e.put_prefix(&mut run, &[1, 2, 3, 4], KvBits::F16).unwrap().0;
     let on_prefix = e.open_session(SessionSpec { prefix, ..spec(21) }).unwrap();
-    assert_eq!(e.depart(on_prefix).err(), Some(errno::EINVAL));
+    assert_eq!(e.depart(on_prefix, usize::MAX).err(), Some(errno::EINVAL));
     let asleep = e.open_session(spec(22)).unwrap();
     e.hibernate(asleep, &mut Shelf::default()).unwrap();
-    assert_eq!(e.depart(asleep).err(), Some(errno::EBUSY));
-    assert_eq!(e.depart(99).err(), Some(errno::ENOENT));
-    assert_eq!(e.status(0).sessions_alive, 2, "a session that does not move stays");
+    assert_eq!(e.depart(asleep, usize::MAX).err(), Some(errno::EBUSY));
+    assert_eq!(e.depart(99, usize::MAX).err(), Some(errno::ENOENT));
+    let long = e.open_session(spec(23)).unwrap();
+    assert_eq!(e.depart(long, 1).err(), Some(errno::E2BIG), "an image past the room");
+    assert_eq!(e.status(0).sessions_alive, 3, "a session that does not move stays");
 }

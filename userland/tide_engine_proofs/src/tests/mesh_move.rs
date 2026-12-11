@@ -75,7 +75,7 @@ fn told(cross: Option<Cross>) -> Option<(Vec<u32>, Receipt)> {
     if let Some(cross) = cross {
         (0..2).for_each(|_| assert!(e.step(&mut run, None, 4).unwrap() > 0));
         tokens.extend(e.poll(s, 100).unwrap().0);
-        let image = cross(&e.depart(s).unwrap()).ok()?;
+        let image = cross(&e.depart(s, usize::MAX).unwrap()).ok()?;
         e = Engine::new(m.cfg, ID);
         let (session, request) = e.arrive(&image).unwrap();
         (s, r) = (session, request.unwrap());

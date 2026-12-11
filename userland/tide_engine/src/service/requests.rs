@@ -28,7 +28,7 @@ const POLL_MAX: usize = (MAX_FRAME_BYTES - 16 - 32) / 4;
 /// model handle above the number of the engine, unique across engines.
 pub(super) const LOCAL_BITS: u32 = 40;
 
-fn global(model: u32, local: u64) -> u64 {
+pub(super) fn global(model: u32, local: u64) -> u64 {
     (model as u64) << LOCAL_BITS | local
 }
 

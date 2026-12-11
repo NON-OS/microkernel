@@ -20,6 +20,7 @@ mod frames;
 mod layout;
 mod layout_check;
 mod layout_more;
+mod moving;
 mod receipts;
 mod records;
 mod records_replay;

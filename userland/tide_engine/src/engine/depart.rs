@@ -31,8 +31,9 @@ use tide_abi::{errno, Mode};
 
 impl Engine {
     /// The image of session `id`, which is closed here. A session on a
-    /// shared prefix or asleep does not move (`EINVAL`, `EBUSY`).
-    pub fn depart(&mut self, id: u64) -> Result<alloc::vec::Vec<u8>, i32> {
+    /// shared prefix or asleep does not move (`EINVAL`, `EBUSY`), nor one
+    /// whose image is longer than `most` bytes, which stays open (`E2BIG`).
+    pub fn depart(&mut self, id: u64, most: usize) -> Result<alloc::vec::Vec<u8>, i32> {
         let model = self.base.model_sha256;
         let s = self.session_mut(id)?;
         if s.spec.prefix != [0; 32] {
@@ -42,6 +43,9 @@ impl Engine {
             return Err(errno::EBUSY);
         }
         let out = image(&model, s);
+        if out.len() > most {
+            return Err(errno::E2BIG);
+        }
         self.close_session(id)?;
         Ok(out)
     }

@@ -68,7 +68,7 @@ engine under memory pressure or by the agent with `hibernate` and
 A session belongs to its opener. The engine records the pid the kernel names as
 the sender of `open_session`, and answers `submit`, `poll`, `cancel`,
 `hibernate`, `resume`, `close_session` and `record` for that session only
-to that process; any other gets `ENOENT`, the answer for a session that does
+to that process, and so `depart`; any other gets `ENOENT`, the answer for a session that does
 not exist, so trying ids learns nothing. Receipts name digests alone and
 are for anyone to check. Before a session opens, the engine closes every
 session whose opener has exited, so its cache is freed and a later process
@@ -88,6 +88,14 @@ session whose every token is cached is `EINVAL`
 (`userland/tide_engine/src/engine/submit.rs`). `poll` hands back the tokens generated
 so far and the state of the request: running, or finished by length, by a stop
 token, by `cancel`, or by reaching the context limit.
+
+`depart` closes a session of the caller and answers its image (spec,
+context and request, closed by a SHA-256); `arrive` opens an image as a
+session of the caller on a model of the same digest, its request going on
+where it stood (`userland/tide_engine/src/service/moving.rs`). The image
+goes four bytes to a word, the padding zero (`EINVAL` if not). A session
+on a prefix (`EINVAL`), asleep (`EBUSY`) or too long for the reply
+(`E2BIG`) stays (`userland/tide_engine_proofs/src/tests/service_move.rs`).
 
 ## Waves
 
