@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+"""The deployment of the whole NOX set, planned for the deployer to send.
+
+Run by the deployer only; this repository never deploys or sends a
+transaction. From a configuration (the token, the treasury and team
+addresses, the enrolment roots, the genesis release images, the amounts),
+the deployer address and its next nonce, it:
+
+- compiles every contract with the pinned vyper and checks the pinned code
+  hashes (NoxV4Openings in NoxV4Verifier, NoxQuoteCheck in the bond);
+- computes each genesis release id from its published image (PCR selection
+  hash and PCR digest), so anyone can recompute it;
+- predicts every address from the nonces of the deployer and builds each
+  the arguments of the constructor, the pairings included;
+- sends the seven transactions in a local EVM from the same deployer and
+  nonces, the pairing check of every constructor included, and runs the
+  self-check on the result.
+
+`plan(config)` returns the transactions and the runtime code hash of each
+contract; `self_check(plan)` checks a deployment against it: each address
+holds that runtime code (followed by its immutable data, which includes the
+deployment time and so is read back through the getters), and every
+pairing and parameter reads back. Usage:
+  deploy_plan.py CONFIG.json > PLAN.json"""
+
+import json
+import os
+import subprocess
+import sys
+
+import boa
+import rlp
+from boa.util.abi import Address
+from eth_abi import encode
+from eth_utils import keccak, to_checksum_address
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+SRC = os.path.join(ROOT, "src")
+IMAGE_TAG = keccak(b"NONOS.nox.image.v1")
+ORDER = ["NoxV4Openings", "NoxV4Verifier", "NoxQuoteCheck", "NoxMachineBond",
+         "NoxWorkSettlement", "NoxJury", "NoxReleaseRegistry"]
+
+
+def compiled(name, fmt):
+    return subprocess.run(["vyper", "-p", SRC, "-f", fmt, os.path.join(SRC, name + ".vy")],
+                          capture_output=True, text=True, check=True).stdout.strip()
+
+
+def address_at(deployer, nonce):
+    return to_checksum_address(keccak(rlp.encode([bytes.fromhex(deployer[2:]), nonce]))[12:])
+
+
+def release_id(pcr_select_hash, pcr_digest):
+    """keccak256(abi.encode(image tag, SHA-256 of the PCR selection, PCR
+    digest)): what a TPM quote of that image proves, recomputable by anyone
+    from the published image."""
+    return keccak(encode(["bytes32"] * 3, [IMAGE_TAG, bytes.fromhex(pcr_select_hash),
+                                           bytes.fromhex(pcr_digest)]))
+
+
+def pinned(name, const):
+    with open(os.path.join(SRC, name)) as f:
+        for line in f:
+            if line.startswith(const + ":"):
+                return line.split("=")[1].strip().removeprefix("0x")
+    raise ValueError(const)
+
+
+def plan(cfg):
+    """The ordered transactions and what each address must hold after."""
+    for name, const, target in (("NoxV4Verifier.vy", "OPENINGS_CODEHASH", "NoxV4Openings"),
+                                ("bond_state.vy", "QUOTE_CHECK_CODEHASH", "NoxQuoteCheck")):
+        got = keccak(bytes.fromhex(compiled(target, "bytecode_runtime")[2:])).hex()
+        if got != pinned(name, const):
+            raise SystemExit(f"{target}'s code hash {got} is not the {const} pinned in {name}")
+    me, n = to_checksum_address(cfg["deployer"]), int(cfg["nonce"])
+    at = {name: address_at(me, n + i) for i, name in enumerate(ORDER)}
+    genesis = [release_id(g["pcr_select_hash"], g["pcr_digest"]) for g in cfg["genesis_images"]]
+    roots = [bytes.fromhex(r) for r in cfg["enrol_roots"]]
+    args = {
+        "NoxV4Openings": ([], []),
+        "NoxV4Verifier": (["address"], [at["NoxV4Openings"]]),
+        "NoxQuoteCheck": ([], []),
+        "NoxMachineBond": (["address"] * 6 + ["address[]", "bytes32[]", "bytes32[]"] + ["uint256"] * 3,
+                           [cfg["token"], cfg["treasury"], at["NoxWorkSettlement"], at["NoxJury"],
+                            at["NoxReleaseRegistry"], at["NoxQuoteCheck"], [], roots, genesis,
+                            int(cfg["min_bond"]), int(cfg["bond_cap_start"]),
+                            int(cfg["bond_cap_ceiling"])]),
+        "NoxWorkSettlement": (["address"] * 4 + ["uint256"] * 3,
+                              [cfg["token"], at["NoxMachineBond"], at["NoxJury"], cfg["team"],
+                               int(cfg["cap_start"]), int(cfg["cap_ceiling"]), int(cfg["jury_fee"])]),
+        "NoxJury": (["address", "address", "address[]"],
+                    [at["NoxMachineBond"], at["NoxWorkSettlement"], [at["NoxReleaseRegistry"]]]),
+        "NoxReleaseRegistry": (["address"] * 3 + ["uint256"] * 2,
+                               [at["NoxMachineBond"], at["NoxJury"], cfg["treasury"],
+                                int(cfg["registry_jury_fee"]), int(cfg["registry_stake"])]),
+    }
+    txs = []
+    for i, name in enumerate(ORDER):
+        types, values = args[name]
+        data = bytes.fromhex(compiled(name, "bytecode")[2:]) + encode(types, values)
+        txs.append({"nonce": n + i, "contract": name, "to": None, "value": 0,
+                    "data": "0x" + data.hex(), "address": at[name]})
+    runtime = {name: "0x" + keccak(bytes.fromhex(compiled(name, "bytecode_runtime")[2:])).hex()
+               for name in ORDER}
+    out = {"deployer": me, "genesis_releases": ["0x" + g.hex() for g in genesis],
+           "transactions": txs, "runtime_hashes": runtime, "config": cfg}
+    with boa.env.anchor():
+        boa.env.evm.vm.state.set_nonce(bytes.fromhex(me[2:]), n)
+        for tx in txs:
+            with boa.env.prank(me):
+                addr, _ = boa.env.deploy_code(bytecode=bytes.fromhex(tx["data"][2:]))
+            if str(addr) != tx["address"]:
+                raise SystemExit(f"{tx['contract']} landed at {addr}, planned {tx['address']}")
+        self_check(out)
+    return out
+
+
+def _at(name, address):
+    abi = json.loads(compiled(name, "abi"))
+    from boa.contracts.abi.abi_contract import ABIContractFactory
+    return ABIContractFactory.from_abi_dict(abi, name=name).at(address)
+
+
+def self_check(p):
+    """A deployment matches plan `p`: each address holds the planned runtime
+    code followed only by its immutable data, and every pairing and
+    parameter reads back. Raises on the first difference. Works on the local
+    EVM or, read-only, on a fork of the chain it was sent to."""
+    a = {tx["contract"]: tx["address"] for tx in p["transactions"]}
+    for name, want in p["runtime_hashes"].items():
+        rt = bytes.fromhex(compiled(name, "bytecode_runtime")[2:])
+        code = boa.env.evm.get_code(Address(a[name]))
+        assert code[:len(rt)] == rt and "0x" + keccak(rt).hex() == want, f"{name}: other code"
+    c = p["config"]
+    v, b = _at("NoxV4Verifier", a["NoxV4Verifier"]), _at("NoxMachineBond", a["NoxMachineBond"])
+    s, j = _at("NoxWorkSettlement", a["NoxWorkSettlement"]), _at("NoxJury", a["NoxJury"])
+    r = _at("NoxReleaseRegistry", a["NoxReleaseRegistry"])
+    eq = lambda x, y: str(x).lower() == str(y).lower()
+    checks = [
+        ("verifier openings", eq(v.openings(), a["NoxV4Openings"])),
+        ("verifier releases no funds", v.RELEASES_FUNDS() is False),
+        ("bond settlement", eq(b.settlement(), a["NoxWorkSettlement"])),
+        ("bond jury", eq(b.jury(), a["NoxJury"])),
+        ("bond registry", eq(b.registry(), a["NoxReleaseRegistry"])),
+        ("bond quote check", eq(b.quoteCheck(), a["NoxQuoteCheck"])),
+        ("bond token", eq(b.nox(), c["token"])),
+        ("bond treasury", eq(b.treasury(), c["treasury"])),
+        ("bond minimum", b.minBond() == int(c["min_bond"])),
+        ("bond genesis", ["0x" + bytes(b.genesisReleases(i)).hex()
+                          for i in range(len(p["genesis_releases"]))] == p["genesis_releases"]),
+        ("registry is the bond's client", b.isClient(a["NoxReleaseRegistry"])),
+        ("settlement bond", eq(s.bond(), a["NoxMachineBond"])),
+        ("settlement jury", eq(s.jury(), a["NoxJury"])),
+        ("settlement token", eq(s.nox(), c["token"])),
+        ("settlement team", eq(s.team(), c["team"])),
+        ("settlement jury fee", s.juryFee() == int(c["jury_fee"])),
+        ("jury bond", eq(j.bond(), a["NoxMachineBond"])),
+        ("jury settlement", eq(j.settlement(), a["NoxWorkSettlement"])),
+        ("registry bond", eq(r.bond(), a["NoxMachineBond"])),
+        ("registry jury", eq(r.jury(), a["NoxJury"])),
+        ("registry fee and stake", (r.juryFee(), r.stake())
+         == (int(c["registry_jury_fee"]), int(c["registry_stake"]))),
+    ]
+    bad = [n for n, ok in checks if not ok]
+    assert not bad, f"self-check failed: {bad}"
+    return [n for n, _ in checks]
+
+
+if __name__ == "__main__":
+    with open(sys.argv[1]) as f:
+        print(json.dumps(plan(json.load(f)), indent=1))

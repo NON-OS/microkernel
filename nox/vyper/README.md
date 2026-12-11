@@ -114,6 +114,40 @@ are signed so the receipt chain of the meter can cite the exact voucher; the
 reference contract does not check `seq` either, and a check on it would
 protect no wei that the cumulative rule does not already protect.
 
+## Deployment
+
+The deployer alone deploys; this repository never sends a transaction.
+`tools/deploy_plan.py CONFIG.json > PLAN.json` plans the whole set from a
+configuration. The configuration gives:
+
+- the deployer address and next nonce;
+- the NOX token, which must be a plain fixed-supply ERC-20;
+- the treasury and team addresses;
+- the TPM enrolment roots;
+- each genesis release published PCR selection hash and PCR digest;
+- the amounts and caps.
+
+The tool works in four steps:
+
+1. It compiles every contract with the pinned vyper and refuses if a pinned
+   code hash differs: NoxV4Openings in the verifier, NoxQuoteCheck in the
+   bond.
+2. It computes each genesis release id as keccak256 of the image tag, the
+   SHA-256 of the PCR selection and the PCR digest, which anyone can
+   recompute from the published image.
+3. It predicts every address from the nonces of the deployer and builds the
+   seven transactions in order: openings, verifier, quote check, bond,
+   settlement, jury and registry.
+4. It sends them in a local EVM and runs the self-check.
+
+The deployer sends the seven transactions as planned, from that address
+and those nonces, and then runs `deploy_plan.self_check(PLAN)` read-only
+against the chain. It confirms that each address holds the planned runtime
+code, followed only by its immutable data. It also reads back every
+pairing and parameter: 21 checks, with the verifier `RELEASES_FUNDS`
+False among them. A nonce spent elsewhere first, or other code at a
+planned address, fails it (`tests/test_deploy_plan.py`, local EVM only).
+
 ## Symbolic checks
 
 ```sh
