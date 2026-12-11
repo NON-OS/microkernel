@@ -46,7 +46,7 @@ const HALF_N: [u64; 4] =
 impl Scalar {
     /// 1 when the scalar is above (n - 1) / 2, else 0, with no branch on it.
     /// The high bit alone said 0 for the values in (n - 1) / 2 + 1 to 2^255 - 1.
-    pub(crate) fn ct_is_high(&self) -> u64 {
+    pub fn ct_is_high(&self) -> u64 {
         let (mut gt, mut eq) = (0u64, 1u64);
         for i in (0..4).rev() {
             let (a, h) = (self.0[i], HALF_N[i]);
