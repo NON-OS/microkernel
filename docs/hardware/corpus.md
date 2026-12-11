@@ -74,9 +74,8 @@ so the grammar of the interpreter meets every short body.
 
 ## Result
 
-The run was `nonos-ci/acpi-replay.sh` on the branch `arcology/w8-hardware`,
-on a 4-CPU x86_64 Linux runner, 4 December 2026, with the `nonos_aml` fixes
-for HW-T2-002 and HW-T2-001:
+The run was `nonos-ci/acpi-replay.sh` on a 4-CPU x86_64 Linux runner,
+4 December 2026, with the `nonos_aml` fixes for HW-T2-002 and HW-T2-001:
 
 - 662 machines, 11,923 tables. 11,922 were taken and 1 was refused, by
   name. **0 panicked.** (Before both fixes, 11,913 and 10. After the
