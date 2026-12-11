@@ -433,6 +433,46 @@
   "md": [],
   "signed": []
  },
+ "tools/nonos-apple-boot-object": {
+  "exclude": [
+   "nonos-attest-path/fuzz",
+   "tools/nonos-apple-boot-object/fuzz",
+   "userland/admission_proofs/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "nonos-apple-stage1/src/admitted.rs",
+   "nonos-apple-stage1/src/carry.rs",
+   "nonos-apple-stage1/src/kernel_check.rs",
+   "nonos-attest-path",
+   "nonos-bootloader/.cargo",
+   "nonos-bootloader/src/image_format",
+   "nonos-bootloader/src/kernel_verify/self_attest_check.rs",
+   "nonos-bootloader/src/kernel_verify/signature_message.rs",
+   "nonos-bootloader/tools/embed-trailer",
+   "nonos-bootloader/tools/sign-kernel",
+   "nonos-data/trust/capsules",
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
+   "nonos-mldsa65",
+   "nonos-sign",
+   "src/crypto/asymmetric/alg_id/lengths.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/capsule_manifest/cursor.rs",
+   "src/security/capsule_manifest/decode",
+   "src/security/capsule_manifest/error.rs",
+   "src/security/capsule_manifest/schema",
+   "src/security/nonos_id_cert/cursor.rs",
+   "src/security/nonos_id_cert/decode",
+   "src/security/nonos_id_cert/error.rs",
+   "src/security/nonos_id_cert/schema",
+   "third_party/pqclean",
+   "tools/nonos-apple-boot-object",
+   "tools/nonos-install-mac/src/boot_object.rs",
+   "userland/admission_proofs"
+  ],
+  "md": [],
+  "signed": []
+ },
  "tools/nonos-install-mac": {
   "exclude": [],
   "include": [
@@ -1525,7 +1565,10 @@
   "signed": []
  },
  "userland/ax88179_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/ax88179_proofs/fuzz",
+   "userland/usbnet_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/services/registry/usb_hosts.rs",
@@ -5642,7 +5685,9 @@
   "signed": []
  },
  "userland/ccid_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/usbnet_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/services/registry/usb_hosts.rs",
@@ -5677,7 +5722,9 @@
   "signed": []
  },
  "userland/cdc_acm_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/usbnet_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/services/registry/usb_hosts.rs",
@@ -5714,7 +5761,10 @@
   "signed": []
  },
  "userland/cdc_ecm_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/cdc_ecm_proofs/fuzz",
+   "userland/usbnet_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/services/registry/usb_hosts.rs",
@@ -5749,7 +5799,10 @@
   "signed": []
  },
  "userland/cdc_ncm_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/cdc_ncm_proofs/fuzz",
+   "userland/usbnet_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/services/registry/usb_hosts.rs",
@@ -6818,7 +6871,9 @@
   "signed": []
  },
  "userland/e1000_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/e1000_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_driver_e1000/src/constants",
@@ -6857,7 +6912,9 @@
   "signed": []
  },
  "userland/e1000e_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/e1000e_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_driver_e1000e/src",
@@ -7201,7 +7258,9 @@
   "signed": []
  },
  "userland/fido_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/usbnet_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/services/registry/usb_hosts.rs",
@@ -7795,7 +7854,9 @@
   "signed": []
  },
  "userland/igb_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/igb_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_driver_igb/src/bring",
@@ -7824,7 +7885,9 @@
   "signed": []
  },
  "userland/igc_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/igc_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_driver_igc/src/constants",
@@ -8793,7 +8856,11 @@
    "src/memory/buddy_alloc/constants/sizes.rs",
    "src/memory/layout/constants/canonical.rs",
    "src/memory/paging/constants/page_sizes.rs",
+   "src/memory/phys/bitmap/contiguous.rs",
+   "src/memory/phys/bitmap/count.rs",
    "src/memory/phys/bitmap/index.rs",
+   "src/memory/phys/bitmap/range.rs",
+   "src/memory/phys/bitmap/view.rs",
    "src/memory/phys/constants/pages.rs",
    "src/security/capsule_manifest/verify/caps_bits.rs",
    "userland/compositor/src/sw_blitter/row.rs",
@@ -10808,7 +10875,9 @@
   ]
  },
  "userland/rndis_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/usbnet_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/services/registry/usb_hosts.rs",
@@ -11013,7 +11082,9 @@
   "signed": []
  },
  "userland/rtl8153_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/usbnet_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/services/registry/usb_hosts.rs",
@@ -11048,10 +11119,13 @@
   "signed": []
  },
  "userland/rtl8169_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/rtl8169_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_driver_rtl8169/src",
+   "userland/capsule_net_core/src/device/batch_frames.rs",
    "userland/libc/src/broker/dma_order.rs",
    "userland/libc/src/broker/mmio_access.rs",
    "userland/nonos_devmodel",
@@ -12552,9 +12626,15 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "nonos-apple-stage1/src/admitted.rs",
+   "nonos-apple-stage1/src/carry.rs",
+   "nonos-apple-stage1/src/kernel_check.rs",
    "nonos-boot-measure/src/tcg/consts.rs",
    "nonos-bootloader/build_trust",
    "nonos-bootloader/build_trust.rs",
+   "nonos-bootloader/src/image_format",
+   "nonos-bootloader/src/kernel_verify/self_attest_check.rs",
+   "nonos-bootloader/src/kernel_verify/signature_message.rs",
    "nonos-bootloader/src/loader/file/floor_shadow.rs",
    "nonos-bootloader/src/security/anti_rollback/floor_rule.rs",
    "nonos-bootloader/src/security/anti_rollback/raise_rule.rs",
@@ -12882,7 +12962,9 @@
   "signed": []
  },
  "userland/usb_audio_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/usbnet_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/services/registry/usb_hosts.rs",
@@ -12949,7 +13031,9 @@
   "signed": []
  },
  "userland/usb_mic_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/usbnet_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/services/registry/usb_hosts.rs",
@@ -13126,7 +13210,9 @@
   "signed": []
  },
  "userland/usbnet_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/usbnet_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/services/registry/usb_hosts.rs",
@@ -13175,7 +13261,9 @@
   "signed": []
  },
  "userland/uvc_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/usbnet_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/services/registry/usb_hosts.rs",
