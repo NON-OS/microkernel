@@ -33,20 +33,34 @@ pub fn street(tx: i64, ty: i64) -> bool {
     tx.rem_euclid(b) == PLOTS as i64 || ty.rem_euclid(b) == PLOTS as i64
 }
 
-/// A street pixel at (u, v): asphalt, a dash down each lane middle, and
-/// darker puddles.
+/// A street pixel at (u, v): asphalt with darker puddles, a dash down the
+/// middle, a line along each kerb, and zebra crossings either side of every
+/// junction.
 fn asphalt(u: i64, v: i64) -> Texel {
     let g = scramble(u as u32, v as u32, 1);
     let (lu, lv) = (u.rem_euclid(TILE), v.rem_euclid(TILE));
-    let along_u = (u.div_euclid(TILE)).rem_euclid(BLOCK as i64) == PLOTS as i64;
-    let dash = if along_u { lu == TILE / 2 && lv % 6 < 3 } else { lv == TILE / 2 && lu % 6 < 3 };
+    let b = BLOCK as i64;
+    let (lx, ly) = (u.div_euclid(TILE).rem_euclid(b), v.div_euclid(TILE).rem_euclid(b));
+    let p = PLOTS as i64;
+    // Across the street, then along it, for a street running along v
+    // (lx == p) or along u.
+    let (across, along, at) = if lx == p { (lu, lv, ly) } else { (lv, lu, lx) };
+    let junction = lx == p && ly == p;
+    let zebra = !junction
+        && ((at == p - 1 && (10..14).contains(&along)) || (at == 0 && (2..6).contains(&along)))
+        && (2..14).contains(&across)
+        && across % 3 < 2;
+    let dash = !junction && across == TILE / 2 && along % 6 < 3;
+    let kerb_line = !junction && (across == 2 || across == TILE - 3);
     let puddle = scramble((u / 5) as u32, (v / 5) as u32, 7).is_multiple_of(5);
     let mut c = mix(NIGHT, SLATE, 70 + g % 24);
     if puddle {
         c = mix(c, VOID, 120);
     }
-    if dash {
-        c = mix(c, MIST, 110);
+    if zebra {
+        c = mix(c, MIST, 170);
+    } else if dash || kerb_line {
+        c = mix(c, MIST, if dash { 110 } else { 70 });
     }
     Texel { albedo: c, emit: 0 }
 }

@@ -27,6 +27,7 @@ use super::bloom::bloom;
 use super::building::{spec, FLOOR, MOST};
 use super::chunks::{key, Chunks, Key};
 use super::crowd::crowd;
+use super::furniture::furniture;
 use super::gbuf::Gbuf;
 use super::ground::tile;
 use super::iso::{View, TILE};
@@ -95,6 +96,7 @@ impl Neon {
             let s = spec(city, id, now, STYLES.len());
             tower(&mut self.g, &view, &s, (u, v), now);
         }
+        furniture(&mut self.g, &view, &tiles, city.power.load_permille, now);
         for p in crowd(city, now) {
             super::avatar::draw(&mut self.g, &view, &p);
         }

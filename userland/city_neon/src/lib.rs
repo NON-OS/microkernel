@@ -31,6 +31,7 @@ pub mod chunks;
 pub mod crowd;
 pub mod facade;
 pub mod far;
+pub mod furniture;
 pub mod gbuf;
 pub mod glyphs;
 pub mod ground;
