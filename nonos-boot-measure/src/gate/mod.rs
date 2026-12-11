@@ -20,6 +20,7 @@
 
 mod error;
 mod membership;
+pub mod slot;
 mod verdict;
 
 pub use error::BootError;

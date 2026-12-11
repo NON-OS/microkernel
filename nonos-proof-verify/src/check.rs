@@ -20,6 +20,8 @@
 use nonos_attest_path::{parse_v4, root_words, verify, Kind, MAGIC};
 use nox_verify::statements::ATTEST;
 
+pub use super::refused::Refused;
+
 /// The depth every gate folds to (the POLICY_TREE_DEPTH of the kernel, the enroll
 /// tool DEPTH).
 pub const DEPTH: usize = 8;
@@ -32,67 +34,6 @@ pub enum Proof {
     /// A development trailer: the path alone, no STARK. Only a development
     /// image gates take it; a release refuses it.
     PathOnly,
-}
-
-/// Why a trailer was refused. Each has a stable stage name and code, for a
-/// log or a script; the codes follow the STARK band of the boot gate for the
-/// the refusals of verifier (400 plus `Refusal::code`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Refused {
-    /// Not a v4 trailer of the expected kind: magic, kind byte, a length out
-    /// of bound, an inner path that is not a v3 path, or bytes past the proof.
-    Malformed,
-    /// A development trailer (the path alone), and development trailers were
-    /// not allowed.
-    PathOnlyRefused,
-    /// The path does not fold to the root for this context.
-    Path,
-    /// The root is not four canonical field words, so no proof can bind it.
-    Root,
-    /// The kind has no public words in the attestation statement.
-    Publics,
-    /// The STARK verifier refused the proof.
-    Stark(nox_verify::Refusal, &'static str),
-}
-
-impl Refused {
-    pub fn stage(self) -> &'static str {
-        match self {
-            Refused::Malformed => "parse",
-            Refused::PathOnlyRefused => "development",
-            Refused::Path => "path",
-            Refused::Root => "root",
-            Refused::Publics => "publics",
-            Refused::Stark(..) => "stark",
-        }
-    }
-
-    pub fn code(self) -> u32 {
-        match self {
-            Refused::Malformed => 300,
-            Refused::PathOnlyRefused => 301,
-            Refused::Path => 302,
-            Refused::Root => 303,
-            Refused::Publics => 304,
-            Refused::Stark(r, _) => 400 + r.code(),
-        }
-    }
-
-    pub fn reason(self) -> String {
-        match self {
-            Refused::Malformed => "not a v4 trailer of this kind".into(),
-            Refused::PathOnlyRefused => {
-                "a development trailer (path only, no STARK); a release refuses it".into()
-            }
-            Refused::Path => "the path does not fold to the root for this measurement".into(),
-            Refused::Root => "the root is not four canonical field words".into(),
-            Refused::Publics => "the statement has no public words for this kind".into(),
-            Refused::Stark(r, why) if why != r.reason() => {
-                format!("the STARK was refused: {} ({why})", r.reason())
-            }
-            Refused::Stark(r, _) => format!("the STARK was refused: {}", r.reason()),
-        }
-    }
 }
 
 /// The kind number of the statement for a leaf kind, as the gates name it. A
@@ -132,5 +73,5 @@ pub fn check_v4(
     let publics = statement_kind(kind)
         .and_then(|k| nox_verify::attest::words(words, ctx, k))
         .ok_or(Refused::Publics)?;
-    super::stark::seven(v.proof, &publics)
+    super::stark::attestation(v.proof, &publics)
 }

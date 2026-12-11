@@ -29,11 +29,15 @@ fn parts(t: &[u8]) -> (Vec<u8>, Vec<u8>) {
 }
 
 pub fn run(root: &[u8; 32], a: &[u8; 32], b: &[u8; 32], trailers: &[Vec<u8>]) {
-    let ok = |img, caps, t: &[u8]| check_v4(root, Kind::Capsule, &capsule_context(img, caps), t).is_ok();
+    let ok =
+        |img, caps, t: &[u8]| check_v4(root, Kind::Capsule, &capsule_context(img, caps), t).is_ok();
     let (path_a, proof_a) = parts(&trailers[0]);
     let (path_b, proof_b) = parts(&trailers[1]);
+    let eight = |p: &[u8]| nox_verify::gate::format_of(p) == Some(nox_verify::gate::Format::Eight);
+    check(eight(&proof_a) && eight(&proof_b), "the enrolled proofs are format 8");
 
-    let spliced = |path: &[u8], proof: &[u8]| encode_v4(Kind::Capsule, path, proof).unwrap_or_default();
+    let spliced =
+        |path: &[u8], proof: &[u8]| encode_v4(Kind::Capsule, path, proof).unwrap_or_default();
     check(!ok(a, 0x7, &spliced(&path_a, &proof_b)), "capsule A's path with capsule B's proof");
     check(!ok(b, 0x11, &spliced(&path_b, &proof_a)), "capsule B's path with capsule A's proof");
 

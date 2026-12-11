@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod bank_code_tests;
 mod boot_log;
 mod dev_attest_tests;
 mod gate_build;
@@ -25,8 +26,8 @@ mod pe_hostile_tests;
 mod pe_tests;
 mod record_build;
 mod record_tests;
-mod bank_code_tests;
 mod replay_bound_tests;
 mod replay_hostile_tests;
 mod replay_tests;
+mod slot_tests;
 mod tool_record_tests;

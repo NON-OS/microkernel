@@ -16,10 +16,11 @@
 
 use nonos_attest_path::{boot_context, parse_v4, root_words, verify, Kind};
 use nox_verify::attest::{words, KIND_BOOTLOADER};
-use nox_verify::gate::{verify_attestation, Format, Refusal};
+use nox_verify::gate::Refusal;
 use nox_verify::statements::ATTEST;
 
 use super::error::BootError;
+use super::slot::verify_slot;
 
 /// The boot epoch every boot slot is enrolled at, that of the enroll tool.
 pub const BOOT_EPOCH: u64 = 1;
@@ -58,7 +59,7 @@ pub fn membership(
     }
     let publics = words(root_words(root).ok_or(BootError::Root)?, &ctx, KIND_BOOTLOADER)
         .ok_or(BootError::Root)?;
-    verify_attestation(Format::Seven, v.proof, &publics).map_err(|r| BootError::Proof(code(r)))
+    verify_slot(v.proof, &publics).map_err(|r| BootError::Proof(code(r)))
 }
 
 /// The refusal of the gate as the code `BootError::Proof` carries: a header

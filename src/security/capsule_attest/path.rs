@@ -27,7 +27,7 @@ use nonos_attest_path::{capsule_context, parse_v4, root_words, verify, Kind};
 use nox_verify::attest::{words, KIND_CAPSULE};
 use nox_verify::statements::ATTEST;
 
-use super::format::{verify_attestation, Format};
+use super::format::verify_attestation;
 
 /// Check the v4 trailer of a capsule against `policy`, for its measurement (the
 /// BLAKE3 `digest` the gate took once, in serve units), its granted
@@ -75,7 +75,7 @@ fn check_against(
     }
     let root = root_words(policy).ok_or(AttestError::RootUnavailable)?;
     let publics = words(root, &ctx, KIND_CAPSULE).ok_or(AttestError::Rejected)?;
-    verify_attestation(Format::Seven, v.proof, &publics)?;
+    verify_attestation(v.proof, &publics)?;
     Ok(*digest)
 }
 

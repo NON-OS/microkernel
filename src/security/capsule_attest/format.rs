@@ -14,24 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! An attestation proof through `nox_verify` gate, in the format its
-//! caller names: the header of the proof must name that format before any
-//! verifier runs. Every slot names format 7 today, so acceptance is format
-//! the verifier of 7 exactly; moving a slot to format 8 is its own change.
+//! An attestation proof through the slot rule every gate shares
+//! (`nonos_boot_measure::gate::slot`): the format its header names, if the
+//! slot accepts it, verified by the verifier of that format.
 
-pub(crate) use nox_verify::gate::Format;
-use nox_verify::gate::{self, Refusal};
+use nonos_boot_measure::gate::slot::verify_slot;
+use nox_verify::gate::Refusal;
 
 use super::error::AttestError;
 
-/// `proof` for the attestation `publics`, in the format `required`.
-pub(crate) fn verify_attestation(
-    required: Format,
-    proof: &[u8],
-    publics: &[u64],
-) -> Result<(), AttestError> {
-    gate::verify_attestation(required, proof, publics)
-        .map_err(|r| AttestError::ProofRefused(code(r)))
+/// `proof` for the attestation `publics`, in a format the slot accepts.
+pub(crate) fn verify_attestation(proof: &[u8], publics: &[u64]) -> Result<(), AttestError> {
+    verify_slot(proof, publics).map_err(|r| AttestError::ProofRefused(code(r)))
 }
 
 /// The refusal as the code `AttestError::ProofRefused` carries: a header

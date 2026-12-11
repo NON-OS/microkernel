@@ -25,6 +25,7 @@ mod check;
 #[cfg(feature = "release-roots")]
 mod cli;
 mod measure;
+mod refused;
 #[cfg(feature = "release-roots")]
 mod report;
 #[cfg(feature = "release-roots")]

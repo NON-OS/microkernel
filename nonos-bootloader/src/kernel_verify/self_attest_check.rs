@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_attest_path::{boot_context, parse_v4, root_words, verify, Kind};
+use nonos_boot_measure::gate::slot::verify_slot;
 use nox_verify::attest::{words, KIND_KERNEL};
-use nox_verify::gate::{verify_attestation, Format};
 use nox_verify::statements::ATTEST;
 
 pub(crate) const DEPTH: usize = 8;
@@ -35,5 +35,5 @@ pub fn attests_under(root: &[u8; 32], kernel_bytes: &[u8], trailer: &[u8]) -> bo
         return false;
     }
     let publics = root_words(root).and_then(|r| words(r, &ctx, KIND_KERNEL));
-    publics.is_some_and(|w| verify_attestation(Format::Seven, v.proof, &w).is_ok())
+    publics.is_some_and(|w| verify_slot(v.proof, &w).is_ok())
 }

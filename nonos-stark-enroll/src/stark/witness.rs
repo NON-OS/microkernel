@@ -14,26 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A v3 path as the witness of the prover, and a root as its four words.
-
-use stark_proofs::attest::Witness;
-use stark_proofs::crypto::stark::field::Fp;
-
-use crate::context::DEPTH;
-
-/* A v3 path: magic, depth byte, the siblings, then direction bits from the leaf up. */
-pub(super) fn witness_of(path: &[u8]) -> Option<Witness> {
-    let sib_end = 9 + DEPTH * 32;
-    if path.len() != sib_end + DEPTH.div_ceil(8) || *path.get(8)? as usize != DEPTH {
-        return None;
-    }
-    let siblings = (0..DEPTH)
-        .map(|k| words(path.get(9 + k * 32..9 + k * 32 + 32)?).map(|w| w.map(Fp::from_u64)))
-        .collect::<Option<Vec<_>>>()?;
-    let dirs = path.get(sib_end..)?;
-    let right = (0..DEPTH).map(|k| (dirs[k / 8] >> (k % 8)) & 1 == 1).collect();
-    Some(Witness { siblings, right })
-}
+//! A root, or the sibling of a path, as its four canonical words.
 
 /// Four little-endian words, refused unless each is canonical.
 pub(super) fn words(b: &[u8]) -> Option<[u64; 4]> {
@@ -42,7 +23,7 @@ pub(super) fn words(b: &[u8]) -> Option<[u64; 4]> {
         let mut w = [0u8; 8];
         w.copy_from_slice(chunk);
         *lane = u64::from_le_bytes(w);
-        if *lane >= stark_proofs::crypto::stark::field::P {
+        if *lane >= stark8::fp::P {
             return None;
         }
     }

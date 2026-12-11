@@ -14,22 +14,29 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The attestation proof of a v4 trailer, in the format its slot requires:
-//! format 7 in every slot. A proof whose header names another format is
-//! refused before any verifier runs; the refusals of format 7 keep the
-//! reason `verify_why` gives.
+//! The attestation proof of a v4 trailer, verified in the format its header
+//! names: format 7 by `verify_why`, keeping the reason it gives, or format 8
+//! by its own verifier. Which formats a slot accepts is the gates' rule; this
+//! crate re-checks a trailer either way, as an enrollment or an audit does.
 
-use nox_verify::gate::{format_of, Format};
+use nox_verify::gate::{self, format_of, Format};
 use nox_verify::statements::ATTEST;
 
 use super::check::{Proof, Refused};
 
-pub(crate) fn seven(proof: &[u8], publics: &[u64]) -> Result<Proof, Refused> {
-    if format_of(proof) != Some(Format::Seven) {
-        let why = "the proof names another format than 7";
-        return Err(Refused::Stark(nox_verify::Refusal::Header, why));
+pub(crate) fn attestation(proof: &[u8], publics: &[u64]) -> Result<Proof, Refused> {
+    match format_of(proof) {
+        Some(Format::Seven) => nox_verify::verify_why(&ATTEST, proof, publics)
+            .map(|()| Proof::Stark)
+            .map_err(|(r, why)| Refused::Stark(r, why)),
+        Some(Format::Eight) => match gate::verify_attestation(Format::Eight, proof, publics) {
+            Ok(()) => Ok(Proof::Stark),
+            Err(gate::Refusal::Eight(r)) => Err(Refused::Stark8(r)),
+            Err(_) => Err(Refused::Stark(nox_verify::Refusal::Header, "format 8 header")),
+        },
+        None => {
+            let why = "the proof's header names no format";
+            Err(Refused::Stark(nox_verify::Refusal::Header, why))
+        }
     }
-    nox_verify::verify_why(&ATTEST, proof, publics)
-        .map(|()| Proof::Stark)
-        .map_err(|(r, why)| Refused::Stark(r, why))
 }

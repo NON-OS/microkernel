@@ -15,12 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The STARK half of a v4 trailer: the attestation proof over the same slot
-//! the path opens, made with the prover of the STARK project and checked with the
-//! verifier the gates run, over words computed from the bytes alone.
+//! the path opens, a format 8 proof made with the prover of the STARK project and
+//! checked with the verifier the gates run, over words computed from the bytes
+//! alone.
 
 mod batch;
 mod check;
 mod prove;
+mod prove8;
 mod witness;
 
 pub use batch::{prove_all, Job};

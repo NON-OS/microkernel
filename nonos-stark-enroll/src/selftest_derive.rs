@@ -54,7 +54,7 @@ pub fn run(check: impl Fn(bool, &str)) {
         tries[0] != tries[1] && tries[1] != tries[2] && tries[0] != tries[2],
         "each attempt its own blinding",
     );
-    let other = a.blinding(b"format8", &p.root, Kind::Capsule as u8, &ctx, path, 0);
+    let other = a.blinding(b"format7", &p.root, Kind::Capsule as u8, &ctx, path, 0);
     check(other != blind(&a, 0), "another format, other blinding");
     let ta = prove_v4_with(&a, &p.root, Kind::Capsule, &ctx, path);
     let tb = prove_v4_with(&b, &p.root, Kind::Capsule, &ctx, path);
