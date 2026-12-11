@@ -26,6 +26,7 @@ Roadmap: [supply-chain.md](../../roadmap/supply-chain.md),
 | SC-4 | the release image rebuilt by a second machine to the same digest (O-I3) | release | open |
 | SC-5 | no binary without a recorded source and hash | release | open |
 | SC-6 | third-party licences listed; AGPL obligations met in the image and the source release | release | open |
+| SC-7 | an on-chain STARK verifier releases bonds or funds only at a provable soundness the deployer has set. Open risk: the parameters of stark-attest give 45.2 provable bits (unique decoding) against 128 conjectured (`stark-attest/bench/soundness.json`); until a target is set from the query, blowup and fold table, the NOX verifier (E-7) stays behind a flag that cannot release funds | release | open |
 
 ## Incidents and release
 
