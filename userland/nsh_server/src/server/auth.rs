@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `USER_AUTH`, checked by the role table in the order
-//! docs/nsh/nsh-v1-roles.md gives: the proof of the key first, then the
+//! docs/nsh/nsh-v1-roles-checks.md gives: the proof of the key first, then the
 //! grant, the revocation list, the role and the capabilities. A refusal is
 //! answered `AUTH_REFUSED` with its one code and logged whole; a login
 //! that passes is handed to the host to start.

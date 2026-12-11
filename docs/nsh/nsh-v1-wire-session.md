@@ -25,7 +25,7 @@ and the handshake are in [nsh-v1-wire.md](nsh-v1-wire.md).
   one or a longer one.
 - `ESCALATE` carries an escalation grant. A base grant is refused
   (`PROTOCOL`). Whether it belongs to the base grant of this session is the
-  the check of the server ([nsh-v1-roles.md](nsh-v1-roles.md)).
+  the check of the server ([nsh-v1-roles-checks.md](nsh-v1-roles-checks.md)).
 - `ESCALATE_RESULT` with `reason` = `OK` (0) must carry `expires_ms` other
   than 0: the time the escalation ends. With any other reason it must carry
   `expires_ms` = 0, and the reason must be one that refuses an escalation
@@ -33,7 +33,7 @@ and the handshake are in [nsh-v1-wire.md](nsh-v1-wire.md).
 - `EXIT` carries the exit status of the shell.
 - `RECORD` carries one part of the session record. The part flagged
   `last` = 1 ends it. The parts joined in order are one `nsh-record/1`
-  ([nsh-v1-record.md](nsh-v1-record.md)).
+  ([nsh-v1-record-format.md](nsh-v1-record-format.md)).
 
 - `SIGNAL` reaches the host as it came. 1 (`Interrupt`) is delivered to
   the foreground program of the shell. 2 (`End`) asks the shell to end; when it
@@ -127,7 +127,7 @@ The server ends a session in this order:
   the user key digest, and its `doc_hash` is SHA-512 of the document
   `HOST_PROOF` carried. A mismatch is answered `ABORT(PROTOCOL)`.
 - The client hands the record to its caller. It is checked with the
-  offline checker ([nsh-v1-record.md](nsh-v1-record.md), "Checking a record offline").
+  offline checker ([nsh-v1-record-check.md](nsh-v1-record-check.md), "Checking a record offline").
 
 Implemented in: `userland/nsh_client/src/client/session.rs`, `userland/nsh_client/src/client/record.rs`, `userland/nsh_client/src/record/bound.rs`.
 

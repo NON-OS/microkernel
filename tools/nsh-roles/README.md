@@ -3,7 +3,7 @@
 The tool of the fleet operator for nsh/1 roles: the role table
 (`nsh-policy/1`), the revocation list (`nsh-revoke/1`), and role grants
 and their approvals (`nsh-grant/1`), as
-[docs/nsh/nsh-v1-roles.md](../../docs/nsh/nsh-v1-roles.md) lays them out.
+[docs/nsh/nsh-v1-roles-formats.md](../../docs/nsh/nsh-v1-roles-formats.md) lays them out.
 Run it on the machine of the operator. No image and no capsule builds it.
 
 ```

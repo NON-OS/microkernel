@@ -39,12 +39,12 @@ after the client has accepted the host.
 | Field | Size |
 |---|---|
 | user key | `HybridPublic`, 1984 |
-| grant | `bytes16(1..11 888)`, an `nsh-grant/1` base grant ([nsh-v1-roles.md](nsh-v1-roles.md)) |
+| grant | `bytes16(1..12 516)`, an `nsh-grant/1` base grant ([nsh-v1-roles-formats.md](nsh-v1-roles-formats.md)) |
 | signature | `HybridSig`, 3373 |
 
 - The grant must be a base grant. An escalation grant here is refused
   (`PROTOCOL`).
-- `MAX_GRANT` = 11 888: every list full and every name at its cap.
+- `MAX_GRANT` = 12 516: every list full and every name at its cap.
 - The user key signs `SHA-512("nsh/1 user-sig\0" || TH(USER_AUTH without its signatures))`.
   The transcript at that point holds the accepted `HOST_PROOF`.
 - Before it connects, the client checks that the grant parses, is a base
@@ -61,7 +61,7 @@ Sealed with `s2c_hs`. It closes the handshake.
 |---|---|---|
 | `session_id` | 16 | |
 | `idle_s` | `u32` | 1 to 86 400 |
-| `caps` | capability list | 0 to 41 names |
+| `caps` | capability list | 0 to 64 names |
 
 - `caps` names the capabilities the session capsule was given.
 - `AUTH_OK` is added to the transcript. The session keys are derived under

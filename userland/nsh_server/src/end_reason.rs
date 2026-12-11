@@ -16,7 +16,7 @@
 
 //! Why a session ended, as the footer of the record states it, and why an
 //! escalation ended, as its `ESC_ENDED` entry states it
-//! (docs/nsh/nsh-v1-record.md).
+//! (docs/nsh/nsh-v1-record-footer.md).
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EndReason {

@@ -51,7 +51,7 @@ pub fn header_with(
     put8(&mut out, b"ek");
     put8(&mut out, b"operator");
     out.extend_from_slice(&[0x6A; 64]);
-    out.push(2);
+    out.extend_from_slice(&[nsh_wire::CAP_LIST_VERSION, 2]);
     put8(&mut out, b"CoreExec");
     put8(&mut out, b"IPC");
     out

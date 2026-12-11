@@ -19,7 +19,7 @@
 use nsh_wire::{AuthOk, WireError, MAX_IDLE_S};
 
 pub fn list(names: &[&[u8]]) -> Vec<u8> {
-    let mut out = vec![names.len() as u8];
+    let mut out = vec![nsh_wire::CAP_LIST_VERSION, names.len() as u8];
     names.iter().for_each(|n| out.extend([&[n.len() as u8][..], n].concat()));
     out
 }

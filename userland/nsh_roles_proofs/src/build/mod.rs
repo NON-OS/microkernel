@@ -62,6 +62,7 @@ pub fn put8(out: &mut Vec<u8>, bytes: &[u8]) {
 pub fn caps(out: &mut Vec<u8>, names: &[&str]) {
     let mut sorted = names.to_vec();
     sorted.sort_unstable();
+    out.push(nsh_wire::CAP_LIST_VERSION);
     out.push(u8::try_from(sorted.len()).expect("too many names"));
     sorted.iter().for_each(|n| put8(out, n.as_bytes()));
 }

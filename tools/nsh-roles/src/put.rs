@@ -32,12 +32,13 @@ pub fn bytes8(out: &mut Vec<u8>, b: &[u8], what: &str) -> Result<(), Error> {
     Ok(())
 }
 
-/// A capability list as a grant and a table carry it: a count, then each
-/// name, in ascending byte order.
+/// A capability list as a grant and a table carry it: the version byte, a
+/// count, then each name, in ascending byte order.
 pub fn caps(out: &mut Vec<u8>, names: &[String]) -> Result<(), Error> {
     let mut sorted: Vec<&String> = names.iter().collect();
     sorted.sort_unstable();
     sorted.dedup();
+    out.push(nsh_wire::CAP_LIST_VERSION);
     out.push(u8::try_from(sorted.len()).map_err(|_| value("capability list"))?);
     sorted.iter().try_for_each(|n| bytes8(out, n.as_bytes(), "capability name"))
 }

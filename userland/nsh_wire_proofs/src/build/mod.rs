@@ -69,6 +69,7 @@ pub fn public(out: &mut Vec<u8>, fill: u8) {
 
 /// A capability-name list as `CapNames` lays it out.
 pub fn caps(out: &mut Vec<u8>, names: &[&[u8]]) {
+    out.push(nsh_wire::CAP_LIST_VERSION);
     out.push(u8::try_from(names.len()).expect("too many names"));
     names.iter().for_each(|n| put8(out, n));
 }

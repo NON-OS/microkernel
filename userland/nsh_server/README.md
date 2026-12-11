@@ -54,7 +54,7 @@ The host side of nsh/1, as specified in
   at a time. Keys are wiped when the connection ends.
 
 The footer end reasons and the `ESC_ENDED` reasons are in `EndReason` and
-`EscEnd`, and in [docs/nsh/nsh-v1-record.md](../../docs/nsh/nsh-v1-record.md).
+`EscEnd`, and in [docs/nsh/nsh-v1-record-footer.md](../../docs/nsh/nsh-v1-record-footer.md).
 
 Every primitive is one the tree already carries, through `nsh_crypto`
 (X-Wing, the key schedule, sealed frames), `nonos_ed25519` and

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The ceilings name of a role only capabilities the kernel has, never one of
-//! the seventeen no role may hold, and the login ceiling is never empty.
+//! the nineteen no role may hold, and the login ceiling is never empty.
 
 use crate::build::table::{RoleB, TableB};
 use nsh_roles::caps::FORBIDDEN;

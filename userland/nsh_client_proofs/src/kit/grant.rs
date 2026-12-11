@@ -36,6 +36,7 @@ pub fn grant(kind: u8, subject: &Hybrid) -> Vec<u8> {
     out.extend_from_slice(&subject.digest());
     put8(&mut out, b"ek");
     put8(&mut out, b"operator");
+    out.push(nsh_wire::CAP_LIST_VERSION);
     out.push(CAPS.len() as u8);
     CAPS.iter().for_each(|c| put8(&mut out, c));
     out.extend_from_slice(&1_000u64.to_le_bytes());

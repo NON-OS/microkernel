@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The `BOX` entry: The fields of BOX REPORT v1, read exactly, with the kinds in
-//! the fixed order of that report (docs/nsh/nsh-v1-record.md, "The `BOX`
+//! the fixed order of that report (docs/nsh/nsh-v1-record-footer.md, "The `BOX`
 //! entry").
 
 use nsh_wire::record::{BOX_BODY, BOX_KINDS};

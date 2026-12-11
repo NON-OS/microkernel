@@ -66,7 +66,7 @@ nsh --connect HOST:PORT --host NAME --fleet HEX --authority FILE ... \
 ## Checking a record offline
 
 A record does not carry the registry entries, so step 2 of
-[docs/nsh/nsh-v1-record.md](../../docs/nsh/nsh-v1-record.md), "Checking a
+[docs/nsh/nsh-v1-record-check.md](../../docs/nsh/nsh-v1-record-check.md), "Checking a
 record offline", holds the document to steps 1 to 6 of
 [docs/nsh/nsh-v1-attest.md](../../docs/nsh/nsh-v1-attest.md) and the
 registry root through the quote. The root is bound, because the quote

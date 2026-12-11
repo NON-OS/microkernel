@@ -17,7 +17,7 @@
 //! Each kind of record entry: its body read exactly, out-of-range values
 //! refused, and kinds no version defines refused.
 
-use nsh_wire::{EntryBody, Reason, WireError};
+use nsh_wire::{EntryBody, Reason, WireError, CAP_LIST_VERSION};
 
 fn body(kind: u8, b: &[u8]) -> Result<EntryBody<'_>, WireError> {
     EntryBody::parse(kind, b)
@@ -30,7 +30,7 @@ fn each_kind_reads_its_body() {
     assert_eq!(body(2, &out), Ok(EntryBody::Output { bytes: 9, digest: &[0x0F; 32] }));
     let call = [&0x4D43_4754u32.to_le_bytes()[..], &[5], b"Admin"].concat();
     assert_eq!(body(3, &call), Ok(EntryBody::RefusedCall { tag: 0x4D43_4754, cap: b"Admin" }));
-    let granted = [&d64[..], &77u64.to_le_bytes(), &[1, 3], b"Dma"].concat();
+    let granted = [&d64[..], &77u64.to_le_bytes(), &[CAP_LIST_VERSION, 1, 3], b"Dma"].concat();
     assert!(matches!(body(4, &granted), Ok(EntryBody::EscGranted { expires_ms: 77, .. })));
     let refused = [&33u16.to_le_bytes()[..], &d64].concat();
     let want = EntryBody::EscRefused { reason: Reason::EscApproval, grant: &d64 };
@@ -46,7 +46,10 @@ fn each_kind_reads_its_body() {
 fn out_of_range_values_are_refused() {
     let d64 = [0xDD; 64];
     assert_eq!(body(3, &[&[0; 4][..], &[5], b"admin"].concat()), Err(WireError::Value));
-    assert_eq!(body(4, &[&d64[..], &[0; 8], &[0]].concat()), Err(WireError::Value));
+    assert_eq!(
+        body(4, &[&d64[..], &[0; 8], &[CAP_LIST_VERSION, 0]].concat()),
+        Err(WireError::Value)
+    );
     assert_eq!(body(5, &[&0u16.to_le_bytes()[..], &d64].concat()), Err(WireError::Value));
     assert_eq!(body(5, &[&999u16.to_le_bytes()[..], &d64].concat()), Err(WireError::Value));
     assert_eq!(body(5, &[&1u16.to_le_bytes()[..], &d64].concat()), Err(WireError::Value));

@@ -207,7 +207,7 @@ The entries come from `HOST_PROOF` ([nonosatt-v6.md](nonosatt-v6.md),
    `front`.
 
 A record checked offline carries no entries. Step 7 then binds only the
-root, through the quote ([nsh-v1-record.md](nsh-v1-record.md), "Checking a record offline").
+root, through the quote ([nsh-v1-record-check.md](nsh-v1-record-check.md), "Checking a record offline").
 
 Implemented in: `userland/nsh_attest/src/steps/registry.rs`.
 

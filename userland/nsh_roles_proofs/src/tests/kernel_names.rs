@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The capability names of the crate are those of the kernel, each at its own bit, read
-//! from the kernel source itself; and the seventeen forbidden ones are among them.
+//! from the kernel source itself, and every one fits a wire list; and the
+//! nineteen forbidden ones are among them.
 
 use nsh_roles::caps::{bit, forbidden_mask, FORBIDDEN, KERNEL_CAPS};
 use nsh_roles::CapSet;
@@ -37,7 +38,7 @@ fn kernel_table() -> Vec<(String, u32)> {
 fn every_name_is_the_kernels_at_its_bit() {
     let table = kernel_table();
     assert_eq!(table.len(), KERNEL_CAPS.len());
-    assert_eq!(KERNEL_CAPS.len(), nsh_wire::MAX_CAPS);
+    assert!(KERNEL_CAPS.len() <= nsh_wire::MAX_CAPS, "the list must fit the wire");
     for (name, b) in &table {
         assert_eq!(KERNEL_CAPS[*b as usize], name, "bit {b}");
         assert_eq!(bit(name.as_bytes()), Some(*b));
@@ -45,9 +46,9 @@ fn every_name_is_the_kernels_at_its_bit() {
 }
 
 #[test]
-fn the_forbidden_seventeen_are_kernel_names() {
+fn the_forbidden_nineteen_are_kernel_names() {
     assert!(FORBIDDEN.iter().all(|n| bit(n.as_bytes()).is_some()));
-    assert_eq!(forbidden_mask().count_ones(), 17);
+    assert_eq!(forbidden_mask().count_ones(), 19);
 }
 
 #[test]

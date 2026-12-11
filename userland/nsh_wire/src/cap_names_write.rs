@@ -18,7 +18,7 @@
 //! is built in a scratch copy and read back with the same checks a receiver
 //! makes, so an encoder can never send a list its peer would refuse.
 
-use crate::cap_names::{MAX_CAPS, MAX_CAP_NAME};
+use crate::cap_names::{CAP_LIST_VERSION, MAX_CAPS, MAX_CAP_NAME};
 use crate::{CapNames, Reader, WireError, Writer};
 
 impl<'a> CapNames<'a> {
@@ -31,8 +31,9 @@ impl<'a> CapNames<'a> {
         let sorted = &mut sorted[..names.len()];
         sorted.sort_unstable();
         let count = names.len() as u8;
-        let mut copy = [0u8; 1 + MAX_CAPS * (1 + MAX_CAP_NAME)];
+        let mut copy = [0u8; 2 + MAX_CAPS * (1 + MAX_CAP_NAME)];
         let mut cw = Writer::new(&mut copy);
+        cw.u8(CAP_LIST_VERSION)?;
         cw.u8(count)?;
         sorted.iter().try_for_each(|n| cw.bytes8(n))?;
         let done = cw.done();

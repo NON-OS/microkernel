@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The capability names of the kernel, each at the index of its bit in a
-//! `caps_bits` mask (`src/capabilities/types/defs.rs`), and the seventeen that no
+//! `caps_bits` mask (`src/capabilities/types/defs.rs`), and the nineteen that no
 //! role may ever hold. Names, not bits, cross the wire, so this list is how
 //! a host knows a name: a name not on it is unknown.
 
@@ -43,12 +43,15 @@ pub const KERNEL_CAPS: [&str; 50] = [
 /// Nor `SpawnWindow`: the kernel bounds a loaded capsule by its parent
 /// capabilities unless the parent is a launcher, one holding `SpawnWindow`
 /// (`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/bound.rs`), so
-/// a session holding it could load past its own ceiling.
+/// a session holding it could load past its own ceiling. Nor the drive
+/// rights, `DrivePackages` and `DriveModels`: a whole data drive is read by
+/// the vfs and engine.tide alone.
 #[rustfmt::skip]
-pub const FORBIDDEN: [&str; 17] = [
-    "AcpiOwner", "Admin", "CameraCapture", "Debug", "DeviceSecret", "EnrolDevRoot", "Keyring",
-    "LocalSign", "MicrophoneCapture", "PolicyPush", "PowerControl", "RawNetCapture",
-    "RawNetInject", "ScreenCapture", "SpawnWindow", "UserFiles", "Workbench",
+pub const FORBIDDEN: [&str; 19] = [
+    "AcpiOwner", "Admin", "CameraCapture", "Debug", "DeviceSecret", "DriveModels",
+    "DrivePackages", "EnrolDevRoot", "Keyring", "LocalSign", "MicrophoneCapture", "PolicyPush",
+    "PowerControl", "RawNetCapture", "RawNetInject", "ScreenCapture", "SpawnWindow", "UserFiles",
+    "Workbench",
 ];
 
 /// The bit a capability name stands for, or `None` for a name the kernel

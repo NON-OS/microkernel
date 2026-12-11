@@ -21,8 +21,9 @@ use crate::cap_names::{MAX_CAPS, MAX_CAP_NAME};
 use crate::{CapNames, Reader, WireError, Writer};
 
 pub const SESSION_ID_LEN: usize = 16;
-/// The largest `AUTH_OK` body: the id, the timeout, and a full list.
-pub const MAX_AUTH_OK: usize = SESSION_ID_LEN + 4 + 1 + MAX_CAPS * (1 + MAX_CAP_NAME);
+/// The largest `AUTH_OK` body: the id, the timeout, and a full list behind
+/// its version byte and count.
+pub const MAX_AUTH_OK: usize = SESSION_ID_LEN + 4 + 2 + MAX_CAPS * (1 + MAX_CAP_NAME);
 /// The longest idle timeout a server may state: one day.
 pub const MAX_IDLE_S: u32 = 86_400;
 

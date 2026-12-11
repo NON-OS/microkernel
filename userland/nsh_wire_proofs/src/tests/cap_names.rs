@@ -17,7 +17,7 @@
 //! The capability-name lists that AUTH_OK, the grant and the record share.
 
 use super::auth_ok::list;
-use nsh_wire::{CapNames, Reader, WireError, MAX_CAPS};
+use nsh_wire::{CapNames, Reader, WireError, CAP_LIST_VERSION, MAX_CAPS};
 
 fn read(bytes: &[u8]) -> Result<Vec<Vec<u8>>, WireError> {
     let mut r = Reader::new(bytes);
@@ -34,17 +34,17 @@ fn a_name_is_an_uppercase_letter_then_letters_and_digits() {
     }
     assert_eq!(read(&list(&[&[b'A'; 33]])), Err(WireError::Oversize));
     assert!(read(&list(&[&[b'A'; 32]])).is_ok());
-    assert_eq!(read(&[1, 0]), Err(WireError::Value));
+    assert_eq!(read(&[CAP_LIST_VERSION, 1, 0]), Err(WireError::Value));
 }
 
 #[test]
-fn a_list_names_each_capability_once_and_at_most_forty_eight() {
+fn a_list_names_each_capability_once_and_at_most_sixty_four() {
     assert_eq!(read(&list(&[b"IPC", b"Dma", b"IPC"])), Err(WireError::Value));
-    let names: Vec<Vec<u8>> = (0..49).map(|i| format!("C{i:02}").into_bytes()).collect();
+    let names: Vec<Vec<u8>> = (0..65).map(|i| format!("C{i:02}").into_bytes()).collect();
     let refs: Vec<&[u8]> = names.iter().map(Vec::as_slice).collect();
-    assert_eq!(read(&list(&refs[..MAX_CAPS])).map(|v| v.len()), Ok(48));
+    assert_eq!(read(&list(&refs[..MAX_CAPS])).map(|v| v.len()), Ok(64));
     assert_eq!(read(&list(&refs)), Err(WireError::Oversize));
-    assert_eq!(read(&[0]), Ok(vec![]));
+    assert_eq!(read(&[CAP_LIST_VERSION, 0]), Ok(vec![]));
 }
 
 #[test]

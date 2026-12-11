@@ -50,13 +50,13 @@ A capability list names kernel capabilities by name, never by bit number.
 
 | Field | Size |
 |---|---|
-| count | `u8`, 0 to 41 |
+| version | `u8`, `CAP_LIST_VERSION` = `0x82`: version 2, high bit set |
+| count | `u8`, 0 to 64 (`MAX_CAPS`, one per bit of the mask of the kernel) |
 | each name | `bytes8(1..32)`, capability shape |
 
-- Names are in strictly ascending byte order. A list therefore names no
-  capability twice, and one set has one encoding.
-- 41 is the number of kernel capabilities. Whether a list may be empty is
-  set by the body that carries it.
+- Names are in strictly ascending byte order: no name twice, one encoding. Whether a list may be empty is set by the body that carries it.
+- Version 1 had no version byte and a count of 0 to 48. A version 1 list is refused (`BodyVersion`); a version 1 reader refuses a version 2 list as a count over 48 (`Oversize`). A list is never cut to fit.
+- A name the kernel lacks is refused where names map to bits (`userland/nsh_roles/src/cap_set.rs`).
 
 Implemented in: `userland/nsh_wire/src/cap_names.rs`, `userland/nsh_wire/src/cap_names_write.rs`.
 
@@ -116,8 +116,8 @@ The cap counts the type byte and the body, not the length field or the tag.
 | `ClientHello` | server, before anything | `CLIENT_HELLO` | `HELLO_CAP` = 2048 | no |
 | `ServerHello` | client, after its hello | `SERVER_HELLO`, `ABORT` | `HELLO_CAP` = 2048 | no |
 | `HostProof` | client, after `SERVER_HELLO` | `HOST_PROOF`, `ABORT` | `AUTH_CAP` = 1 179 648 (1152 KiB) | yes |
-| `UserAuth` | server, after `HOST_PROOF` | `USER_AUTH`, `ABORT` | `USER_AUTH_CAP` = 10 537 | yes |
-| `AuthResult` | client, after `USER_AUTH` | `AUTH_OK`, `AUTH_REFUSED`, `ABORT` | `AUTH_RESULT_CAP` = 1 606 | yes |
+| `UserAuth` | server, after `HOST_PROOF` | `USER_AUTH`, `ABORT` | `USER_AUTH_CAP` = 11 066 | yes |
+| `AuthResult` | client, after `USER_AUTH` | `AUTH_OK`, `AUTH_REFUSED`, `ABORT` | `AUTH_RESULT_CAP` = 2 135 | yes |
 | `ServerSession` | server, after `AUTH_OK` | `INPUT`, `WINDOW`, `SIGNAL`, `ESCALATE`, `CLOSE`, `ABORT` | `SESSION_CAP` = 16 385 | yes |
 | `ClientSession` | client, after `AUTH_OK` | `OUTPUT`, `ESCALATE_RESULT`, `EXIT`, `RECORD`, `CLOSE`, `ABORT` | `SESSION_CAP` = 16 385 | yes |
 
@@ -125,13 +125,12 @@ The cap counts the type byte and the body, not the length field or the tag.
 
 `USER_AUTH_CAP` is 1 + the largest legal `USER_AUTH` body: the user
 hybrid key (1984), the grant `u16` length (2), the largest base grant
-(`MAX_BASE_GRANT` = 5177, which is `MAX_GRANT` less the two approvals only an
-escalation carries) and the signature (3373). An escalation grant always
-carries an approval, so a `USER_AUTH` holding one is refused at its length.
+(`MAX_BASE_GRANT` = 5706, which is `MAX_GRANT` less the two approvals only an
+escalation carries) and the signature (3373). An escalation grant always carries an approval, so a `USER_AUTH` holding one is refused at its length.
 `AUTH_RESULT_CAP` is 1 + the largest `AUTH_OK` body: the session id (16), the
-idle timeout (4) and a full capability list (1 + 48 × 33). `AUTH_REFUSED` and
-`ABORT` are three bytes framed. Only `HOST_PROOF`, which carries the
-attestation document, needs `AUTH_CAP`.
+idle timeout (4) and a full capability list (2 + 64 × 33): version 2 grew
+`MAX_AUTH_OK` by 16 × (1 + 32) = 528 bytes plus the version byte, 529 in all, as it grew `MAX_GRANT`.
+`AUTH_REFUSED` and `ABORT` are three bytes framed. Only `HOST_PROOF`, which carries the attestation document, needs `AUTH_CAP`.
 
 Implemented in: `userland/nsh_wire/src/expect.rs`, `userland/nsh_wire/src/limits.rs`.
 
@@ -220,10 +219,11 @@ Keys, labels and sealed frames are in [nsh-v1-wire-keys.md](nsh-v1-wire-keys.md)
 | `MAX_DOC` | 1 114 112 |
 | `ENTRY_LEN` | 45 |
 | `MAX_ENTRIES` | 1024 |
-| `MAX_GRANT` | 11 888 |
+| `MAX_GRANT` | 12 516 |
 | `SESSION_ID_LEN` | 16 |
 | `MAX_IDLE_S` | 86 400 |
-| `MAX_CAPS` | 48 |
+| `MAX_CAPS` | 64 |
+| `CAP_LIST_VERSION` | `0x82` |
 | `MAX_CAP_NAME` | 32 |
 | `MAX_SEALED_FRAMES` | 2^32 |
 | `MAX_SEALED_BYTES` | 2^32 |

@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A list of kernel capability names, as `AUTH_OK`, a grant and the record
-//! carry them: a u8 count, then each name as a u8 length and its bytes.
+//! carry them: the version byte, a u8 count, then each name as a u8 length
+//! and its bytes.
 //! Names, not bit numbers, cross the wire, so a renumbered kernel cannot
 //! quietly change what a list means. A name is `[A-Z][A-Za-z0-9]*`, and the
 //! names come in ascending byte order, so a list never names a capability
@@ -24,10 +25,15 @@
 use crate::names;
 use crate::{Reader, WireError};
 
-/// There are 48 capabilities (`src/capabilities/types`); a list of more
-/// must repeat one.
-pub const MAX_CAPS: usize = 48;
+/// Room for every bit of the kernel 64-bit capability mask
+/// (`src/capabilities/types`); a list of more must repeat one.
+pub const MAX_CAPS: usize = 64;
 pub const MAX_CAP_NAME: usize = 32;
+/// The first byte of a list: version 2 with the high bit set. A version 1
+/// list began with its count, 0 to 48, so the reader of each version refuses the
+/// the list of other at that byte: this one as `BodyVersion`, a version 1 reader
+/// as a count over 48 (`Oversize`).
+pub const CAP_LIST_VERSION: u8 = 0x80 | 2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CapNames<'a> {
@@ -37,6 +43,9 @@ pub struct CapNames<'a> {
 
 impl<'a> CapNames<'a> {
     pub fn read(r: &mut Reader<'a>) -> Result<Self, WireError> {
+        if r.u8()? != CAP_LIST_VERSION {
+            return Err(WireError::BodyVersion);
+        }
         let count = r.u8()?;
         if usize::from(count) > MAX_CAPS {
             return Err(WireError::Oversize);

@@ -44,7 +44,7 @@ pub(super) fn admitted() -> (RawRun, CapSet) {
 pub(super) fn caps_of(names: &[&str]) -> CapNames<'static> {
     let mut sorted = names.to_vec();
     sorted.sort_unstable();
-    let mut out = vec![sorted.len() as u8];
+    let mut out = vec![nsh_wire::CAP_LIST_VERSION, sorted.len() as u8];
     for n in sorted {
         out.push(n.len() as u8);
         out.extend_from_slice(n.as_bytes());

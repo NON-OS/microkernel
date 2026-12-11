@@ -52,7 +52,7 @@ mod writer;
 mod writer_fields;
 
 pub use auth_ok::{AuthOk, MAX_AUTH_OK, MAX_IDLE_S, SESSION_ID_LEN};
-pub use cap_names::{CapNames, MAX_CAPS, MAX_CAP_NAME};
+pub use cap_names::{CapNames, CAP_LIST_VERSION, MAX_CAPS, MAX_CAP_NAME};
 pub use enrol::{boot::*, Enrol, AK_PUBLIC_LEN, FIRMWARE_PCRS, FLEET_ID_LEN, PCR_LEN};
 pub use error::WireError;
 pub use escalate::escalate;

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `nsh-policy/1`, the role table, laid out field by field
-//! (docs/nsh/nsh-v1-roles.md), signed by a role authority, and opened as a
+//! (docs/nsh/nsh-v1-roles-formats.md), signed by a role authority, and opened as a
 //! host opens it under the key id of that authority before it is handed back.
 
 use crate::error::{value, Error};

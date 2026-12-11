@@ -17,6 +17,7 @@
 //! The tests, one module per part of the format.
 
 mod auth_ok;
+mod cap_list_version;
 mod cap_names;
 mod enrol;
 mod enrol_boot;

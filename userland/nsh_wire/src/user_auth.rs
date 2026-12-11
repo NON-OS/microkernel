@@ -33,7 +33,7 @@ pub const MAX_GRANT: usize = 4
     + 64
     + (1 + MAX_USER)
     + (1 + MAX_ROLE)
-    + (1 + MAX_CAPS * (1 + MAX_CAP_NAME))
+    + (2 + MAX_CAPS * (1 + MAX_CAP_NAME))
     + 8
     + 8
     + 32

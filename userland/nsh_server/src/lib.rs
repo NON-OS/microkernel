@@ -20,7 +20,7 @@
 //! proves itself with its hybrid keys over the transcript, its enrolment
 //! certificate and the attestation document of the kernel for this handshake
 //! challenge; a user is admitted only on a base grant the host role
-//! table allows, checked in the order docs/nsh/nsh-v1-roles.md gives. Every
+//! table allows, checked in the order docs/nsh/nsh-v1-roles-checks.md gives. Every
 //! session is written to a hash-chained record the host keys sign. The
 //! specification is docs/nsh/nsh-v1*.md.
 

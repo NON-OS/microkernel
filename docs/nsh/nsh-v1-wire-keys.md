@@ -58,7 +58,7 @@ Other fixed strings:
 |---|---|
 | `nsh/1 transcript\0` | Start of the transcript chain. |
 | `nsh/1 attest\0` | Attestation challenge ([nsh-v1-attest.md](nsh-v1-attest.md)). |
-| `nsh/1 record\0` | Start of the record chain ([nsh-v1-record.md](nsh-v1-record.md)). |
+| `nsh/1 record\0` | Start of the record chain ([nsh-v1-record-chain.md](nsh-v1-record-chain.md)). |
 | `nsh-enrol challenge\0` | Challenge for an enrolment document ([nsh-v1-attest.md](nsh-v1-attest.md)). |
 
 Both halves of a hybrid signature sign the same 64-byte digest.
