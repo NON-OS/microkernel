@@ -228,9 +228,5 @@ def syscall.dispatch.router.microkernel_ops.ops1.matches
   | syscall.numbers.defs.SyscallNumber.MkAcpiMeasured => ok false
   | syscall.numbers.defs.SyscallNumber.MkAcpiLoaded => ok false
   | syscall.numbers.defs.SyscallNumber.MkAcpiThermalLimit => ok false
-  | syscall.numbers.defs.SyscallNumber.MkTpmVendor => ok true
-  | syscall.numbers.defs.SyscallNumber.MkSendConsentAsk => ok true
-  | syscall.numbers.defs.SyscallNumber.MkSendConsentRedeem => ok true
-  | syscall.numbers.defs.SyscallNumber.MkSendConsentTake => ok true
 
 end nonos_m_syscall_dispatch_router_microkernel_ops_ops1
