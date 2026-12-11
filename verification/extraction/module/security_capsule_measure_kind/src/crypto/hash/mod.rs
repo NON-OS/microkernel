@@ -21,4 +21,3 @@ pub use sha512::{sha512, sha512_hash, Hash512};
 pub(crate) use unified::tpm_bank_sha1;
 pub use unified::{hkdf_expand, hmac_sha256, hmac_verify, ripemd160, sha256, Hash256};
 pub use unified::{hkdf_expand_sha384, hkdf_extract_sha384, hmac_sha384};
-pub use unified::sha1;

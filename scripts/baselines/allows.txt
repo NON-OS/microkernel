@@ -4,8 +4,6 @@ src/crypto/asymmetric/ed25519/mod.rs:20
 src/crypto/asymmetric/ed25519/mod.rs:21
 src/crypto/hash/blake3/mod.rs:20
 src/crypto/hash/blake3/mod.rs:21
-src/crypto/hash/mod.rs:35
-src/crypto/hash/unified/mod.rs:46
 src/crypto/pqclean_support/mod.rs:59
 src/crypto/pqclean_support/mod.rs:76
 src/drivers/pci/vmd/domain/place.rs:25
