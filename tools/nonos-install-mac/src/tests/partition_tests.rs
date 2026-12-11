@@ -48,6 +48,11 @@ fn the_plan_takes_the_boot_area_and_the_data_area_and_keeps_60_gb() {
     assert!(plan(&s, mac.free, most & !(ALIGN - 1), MIN_FREE).is_some());
     assert!(plan(&s, mac.free, most + ALIGN, MIN_FREE).is_none(), "under 60 GB left");
     assert!(plan(&s, mac.free, u64::MAX, MIN_FREE).is_none());
+    // A store diskutil reports smaller than its own free space is refused,
+    // never wrapped round to a size near 2^64.
+    let small = Partition { size: BOOT_SIZE, ..s.clone() };
+    assert!(plan(&small, mac.free, 0, MIN_FREE).is_none());
+    assert!(plan(&small, mac.free, 100 * GIB, MIN_FREE).is_none());
 }
 
 #[test]

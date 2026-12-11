@@ -69,12 +69,14 @@ pub fn whole(device: &str) -> &str {
 
 /// How far to shrink the container whose physical store is `store`, with
 /// `free` bytes free in it, to make the boot area and `data` bytes of NONOS
-/// data area; None if macOS would keep less than `floor` free.
+/// data area; None if macOS would keep less than `floor` free, or if what
+/// diskutil reports is inconsistent (more free than the store holds).
 pub fn plan(store: &Partition, free: u64, data: u64, floor: u64) -> Option<u64> {
     let data = data.checked_add(ALIGN - 1)? & !(ALIGN - 1);
     let take = BOOT_SIZE.checked_add(data)?;
     let left = free.checked_sub(take)?;
-    (left >= floor).then(|| (store.size - take) & !(ALIGN - 1))
+    let size = store.size.checked_sub(take)? & !(ALIGN - 1);
+    (left >= floor && size > 0).then_some(size)
 }
 
 /// Whether the latest backup of Time Machine, as `tmutil latestbackup` prints
