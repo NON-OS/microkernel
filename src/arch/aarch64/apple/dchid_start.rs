@@ -35,6 +35,9 @@ pub struct Start {
     pub(super) outstanding: Option<Cmd>,
     pub(super) seq: u8,
     stm_ready: bool,
+    /// The caller can pulse the GPIO of an interface. Without it every GPIO
+    /// command is refused: an acknowledgement says only what was done.
+    pub gpio_pulse: bool,
 }
 
 impl Default for Start {
@@ -46,6 +49,7 @@ impl Default for Start {
             outstanding: None,
             seq: 0,
             stm_ready: false,
+            gpio_pulse: false,
         }
     }
 }
@@ -97,7 +101,7 @@ impl Start {
             }
             Event::Gpio { iface, gpio, cmd } => {
                 let asked = self.ifaces[usize::from(iface)].and_then(|f| f.gpio);
-                let pulse = (cmd == GPIO_PULSE)
+                let pulse = (self.gpio_pulse && cmd == GPIO_PULSE)
                     .then_some(asked)
                     .flatten()
                     .filter(|&id| id == u16::from(gpio));

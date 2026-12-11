@@ -132,7 +132,9 @@ if it carries the command sequence, flags and first byte; a timeout
 closes it as failed; the sequence moves on either way. A GPIO command is
 pulsed only for the GPIO its interface asked for, with command 3, and
 acknowledged with 0; any other is acknowledged with 0xe000f00d, as Linux
-answers it.
+answers it. Without a GPIO the kernel can pulse (`gpio_pulse` unset, as
+it is until a GPIO driver for MTP exists), every GPIO command is refused:
+an acknowledgement says only what was done.
 
 ## What is shown, and what is not
 

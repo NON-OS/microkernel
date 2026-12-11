@@ -71,6 +71,11 @@ impl Start {
         Some(retcode)
     }
 
+    /// A command is out and not yet answered.
+    pub fn waiting(&self) -> bool {
+        self.outstanding.is_some()
+    }
+
     /// The outstanding command had no answer in time: it failed.
     pub fn timed_out(&mut self) {
         if self.outstanding.is_some() {

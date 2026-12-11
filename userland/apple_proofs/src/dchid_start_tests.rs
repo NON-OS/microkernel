@@ -90,6 +90,7 @@ fn a_command_closes_only_on_its_own_reply_or_a_timeout() {
 #[test]
 fn a_gpio_command_for_the_asked_gpio_is_pulsed_and_any_other_refused() {
     let mut s = Start::default();
+    s.gpio_pulse = true;
     feed(&mut s, &init(3, "multi-touch", false, Some(7)));
     let ev = [0xa0, 3, 7, 0, GPIO_PULSE];
     assert_eq!(feed(&mut s, &ev), Some(Action::PulseGpio { iface: 3, gpio: 7 }));
@@ -106,4 +107,13 @@ fn a_gpio_command_for_the_asked_gpio_is_pulsed_and_any_other_refused() {
     let mut long = [0u8; 30];
     long[..5].copy_from_slice(&[0xa0, 3, 7, 0, GPIO_PULSE]);
     assert_eq!(s.event(event(&long).unwrap(), &long), Err(StartError::TooLong));
+}
+
+#[test]
+fn without_a_gpio_to_pulse_every_gpio_command_is_refused() {
+    let mut s = Start::default();
+    feed(&mut s, &init(3, "multi-touch", false, Some(7)));
+    assert_eq!(feed(&mut s, &[0xa0, 3, 7, 0, GPIO_PULSE]), None);
+    let (_, ack) = sent(&mut s).unwrap();
+    assert_eq!(ack[1..5], GPIO_REFUSED.to_le_bytes(), "never acknowledged as done");
 }
