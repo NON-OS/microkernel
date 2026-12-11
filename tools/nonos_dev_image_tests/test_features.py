@@ -147,3 +147,21 @@ class Relay(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WithFeature(unittest.TestCase):
+    """--with-feature names kernel features the Cargo.toml defines of the checkout,
+    and stops on any other by name."""
+
+    def setUp(self):
+        self.mod = load()
+
+    def test_the_kernel_defines_the_matrix_nic_features(self):
+        known = self.mod.cargo_features()
+        for name in ("microkernel-driver-e1000", "microkernel-driver-e1000e", "microkernel-driver-rtl8139"):
+            self.assertIn(name, known)
+
+    def test_unknown_names_in_order(self):
+        known = {"a", "b"}
+        self.assertEqual(self.mod.unknown_features(["a", "x", "b", "y"], known), ["x", "y"])
+        self.assertEqual(self.mod.unknown_features([], known), [])
