@@ -24,7 +24,7 @@ mod spec;
 
 pub(crate) use attested_parent::AttestedParent;
 pub(crate) use runner::spawn_verified_as;
-pub(crate) use runner::{classify_tier, Tier};
+pub(crate) use runner::{classify_tier, takes_system_name, Tier};
 pub(crate) use runner::{spawn_local_install, LocalParams};
 pub use runner::{spawn_verified, spawn_verified_with_argv};
 pub use spec::{CapsuleSpecVerified, SpawnError};

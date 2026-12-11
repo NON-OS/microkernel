@@ -26,11 +26,7 @@ pub(crate) fn publisher_gate(
     if !matches!(super::tier::classify(namespace), super::tier::Tier::Publisher) {
         return Err(SpawnError::AttestationRejected);
     }
-    // Never a name the capsules of the image declare, running or not,
-    // nor one under a root or in a form only the system takes.
-    use crate::services::registry::{is_reserved_form, is_system_name};
-    let system = |n: &str| is_system_name(n) || is_reserved_form(n);
-    if system(spec.name) || system(spec.reply_inbox) {
+    if takes_system_name(spec.name, spec.reply_inbox) {
         return Err(SpawnError::EndpointCollision);
     }
     /*
@@ -39,4 +35,14 @@ pub(crate) fn publisher_gate(
      * which refuses a capsule that carries none.
      */
     super::attest_gate::attest_gate(spec, attest_caps, measured)
+}
+
+/// Whether a publisher capsule names a service or reply endpoint the
+/// system holds: one the capsules of the image declare, running or not, or
+/// one under a root or in a form only the system takes. The spawn gate and
+/// MkCapsuleVerify both ask this (NKA-2026-027).
+pub(crate) fn takes_system_name(service: &str, reply: &str) -> bool {
+    use crate::services::registry::{is_reserved_form, is_system_name};
+    let system = |n: &str| is_system_name(n) || is_reserved_form(n);
+    system(service) || system(reply)
 }

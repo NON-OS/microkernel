@@ -22,9 +22,13 @@
 //! perturbing it. The two were verified equivalent when this was written and
 //! must be changed together: a rule tightened in `preflight.rs` alone leaves
 //! this syscall admitting artifacts the spawner would later reject, and a rule
-//! tightened here alone rejects artifacts that spawn fine.
+//! tightened here alone rejects artifacts that spawn fine. The image ceiling
+//! and the publisher name rule are the functions of the spawn gate, called
+//! here as there (NKA-2026-027).
 
-use crate::kernel_core::process_spawn::capsule_spawn::{classify_tier, validity_now_ms, Tier};
+use crate::kernel_core::process_spawn::capsule_spawn::{
+    classify_tier, takes_system_name, validity_now_ms, Tier,
+};
 use crate::security::capsule_manifest::{
     decode as decode_manifest, verify_with_publisher, CapsuleManifest, DeclaredEndpoint,
     EndpointKind,
@@ -73,9 +77,18 @@ pub(super) fn run(
         &declared,
     )
     .map_err(|_| ERRNO_ACCES)?;
+    let install_caps = verification.1;
+    // Over the image ceiling, no spawn, so no "would verify" either.
+    let ceiling = crate::security::image_ceiling::ceiling();
+    if crate::security::image_ceiling::gate(install_caps, ceiling).is_err() {
+        return Err(ERRNO_ACCES);
+    }
     let tier = classify_tier(manifest.namespace_str());
+    if matches!(tier, Tier::Publisher) && takes_system_name(service.0, reply.0) {
+        return Err(ERRNO_ACCES);
+    }
     super::gate::check(&manifest, elf, trailer)?;
-    Ok(Verified { manifest, tier, install_caps: verification.1 })
+    Ok(Verified { manifest, tier, install_caps })
 }
 
 fn endpoint(m: &CapsuleManifest, kind: EndpointKind) -> Option<(&str, u32)> {
