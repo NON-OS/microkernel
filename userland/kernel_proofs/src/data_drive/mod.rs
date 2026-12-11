@@ -37,6 +37,8 @@ pub mod rule;
 #[cfg(test)]
 mod seal_kind_tests;
 #[cfg(test)]
+mod serial_hint_tests;
+#[cfg(test)]
 #[path = "../../../../src/hardware/block_device/data_drive/serial_rule.rs"]
 mod serial_rule;
 #[cfg(test)]
