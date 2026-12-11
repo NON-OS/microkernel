@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The display of a frame: every panel the mode and the choices of the owner call
+//! The display of a frame: every panel the mode and the choices of the user call
 //! for, over the city.
 
 use nonos_app_skeleton::PaintBuffer;

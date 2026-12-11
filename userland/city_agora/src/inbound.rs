@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! What a frame that arrives does: a greeting is remembered, an ask is
-//! answered or refused as the owner decided, a part is laid and the next
+//! answered or refused as the user decided, a part is laid and the next
 //! ask made when a run of parts is in, a refusal is kept, a message is
 //! recorded. A visit served, a visit completed and a message heard become
 //! notes for the log of the city.

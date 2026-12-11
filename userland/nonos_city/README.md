@@ -1,6 +1,6 @@
 # nonos_city
 
-The city: the software the agents of an owner build, drawn as a city that grows
+The city: the software the agents of a user build, drawn as a city that grows
 only from the NEVL event log (`abi/event_log.md`). `no_std` with `alloc`,
 no `unsafe`, no floating point. A replay draws the same pixels on every
 architecture.
@@ -101,5 +101,5 @@ including square roots and the circle table.
   record is the replay to it; scrubbing; bounded keyframes; forks laid on
   their parent and refused on another past; the playhead.
 
-The street the owner walks in Street is drawn by `userland/city_scene`.
+The street the user walks in Street is drawn by `userland/city_scene`.
 Whole-frame proofs and the benchmark are in `userland/city_proofs`.

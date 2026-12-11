@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The landmark half of the trace samples: what the kernel and the engine
-//! report, and what the owner and peers do.
+//! report, and what the user and peers do.
 
 use nonos_eventlog::*;
 

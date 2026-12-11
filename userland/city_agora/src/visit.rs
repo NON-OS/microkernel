@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Visits, read-only both ways. The host answers an ask with the parts of
 //! its log from the offset asked, a bounded run of them per ask, or a
-//! refusal when its owner keeps the log closed. The visitor lays parts in
+//! refusal when its user keeps the log closed. The visitor lays parts in
 //! order, holds a bounded few that arrive early (the mixnet reorders), and
 //! trusts only what the seals of the log prove: that prefix is the city it
 //! draws.

@@ -54,7 +54,7 @@ pub fn banner(fb: &PaintBuffer, name: &str) -> Rect {
     ((fb.width.saturating_sub(w)) / 2, margin(), w, banner_h())
 }
 
-/// The street caption, taller when it shows what the hand of the owner can do.
+/// The street caption, taller when it shows what the hand of the user can do.
 pub fn street(width: u32, replaying: bool, hand: bool) -> Rect {
     let (w, h) = (px(STREET_W), px(if hand { 88 } else { 64 }));
     ((width.saturating_sub(w)) / 2, top_centre(replaying), w, h)

@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The Agora in the city: the line to net.nym, what the city keeps of its
-//! peers, and what the owner is doing in the panel. Once a look it reads
+//! peers, and what the user is doing in the panel. Once a look it reads
 //! what was delivered, answers, and writes what happened into the city
-//! log; the sends of the owner go out as they are asked for.
+//! log; the sends of the user go out as they are asked for.
 
 use alloc::string::String;
 
@@ -55,7 +55,7 @@ impl Square {
     }
 
     /// One look: on the line if not yet, then what was delivered, answered,
-    /// and written down. `open` is the law of the owner on visitors.
+    /// and written down. `open` is the law of the user on visitors.
     pub fn look(
         &mut self,
         log: &mut LogWriter,

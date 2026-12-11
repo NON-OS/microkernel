@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! What each key does to the window: modes, the legend, the recordings
 //! list, the time slider of whichever tape is shown, forks of the live
-//! one, and the hand of the owner in Command.
+//! one, and the hand of the user in Command.
 
 use nonos_toolkit::design::city_theme::CITY_THEMES;
 use nonos_app_skeleton::EventOutcome;

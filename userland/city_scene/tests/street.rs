@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The street laid out and who stands where: districts in order with a
 //! lamp between, every door inside its tower, agents at their doors or in
-//! the hall line, running from door to door at their pace, and the owner
+//! the hall line, running from door to door at their pace, and the user
 //! kept on the street.
 
 use city_scene::people::{agents, within_reach, Owner, QUICKEST_MS, REACH, RUN};

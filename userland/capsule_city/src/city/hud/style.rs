@@ -42,7 +42,7 @@ pub const ACCENT: u32 = R.accent;
 pub const WARM: u32 = R.warn;
 pub const EMBER: u32 = R.bad;
 pub const SEALED: u32 = R.ok;
-/// What waits on the owner: the warning role, as the amber of the city is.
+/// What waits on the user: the warning role, as the amber of the city is.
 pub const GOLD: u32 = R.warn;
 /// The banner over the city while a recording plays, under dark type.
 pub const BANNER: u32 = through(WARM, 0xE0);

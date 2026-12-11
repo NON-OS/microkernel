@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The window side of the city: its full screen and tick, the machine
-//! looked at once a second, the feet of the owner moved every tick in Street
+//! looked at once a second, the feet of the user moved every tick in Street
 //! and whoever is within their reach picked, and keys sent to the feet
 //! while walking, else to the modes.
 

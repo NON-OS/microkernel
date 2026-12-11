@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The four ways to play and the keys that move between them. Watch: one
-//! prompt, hands off, the city as it happens. Command: the owner at the
+//! prompt, hands off, the city as it happens. Command: the user at the
 //! town hall, choosing an agent and halting or resuming it. Spectate:
-//! walking the city of another person, read-only. Street: the owner on foot
+//! walking the city of another person, read-only. Street: the user on foot
 //! among the agents, where the walking keys are those of the feet, Tab goes to
-//! the next agent, and H, Y and N work as in Command once the owner has
+//! the next agent, and H, Y and N work as in Command once the user has
 //! walked up to the agent or onto the plaza of the hall. In every mode the keys rewind of the time slider, play back
 //! and fork, and R lists the recordings.
 
@@ -53,7 +53,7 @@ pub enum Action {
     NextAgent,
     /// Halt the picked agent, or set it back to its task if halted.
     Toggle,
-    /// Approve (true) or refuse the next sealed suite awaiting the owner.
+    /// Approve (true) or refuse the next sealed suite awaiting the user.
     Approve(bool),
     /// The time slider: seek by this many ms, play or pause, a speed up or
     /// down, back to live, fork from the moment shown.
@@ -76,7 +76,7 @@ pub enum Action {
     Close,
 }
 
-/// Whether the hand of the owner reaches the agents and the hall: from the hall
+/// Whether the hand of the user reaches the agents and the hall: from the hall
 /// itself in Command, or on foot in Street when they stand close enough.
 fn hands(mode: Mode) -> bool {
     matches!(mode, Mode::Command | Mode::Street)

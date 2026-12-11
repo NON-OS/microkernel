@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The flight recorder: a tape to stand in any moment of a log, the
-//! playhead the time slider moves, and forks that let the owner take a
+//! playhead the time slider moves, and forks that let the user take a
 //! moment and go on from there differently.
 
 mod fork;

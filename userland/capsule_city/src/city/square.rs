@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The hand of the owner in the Agora: greeting peers, visiting or messaging the
+//! The hand of the user in the Agora: greeting peers, visiting or messaging the
 //! picked one, pasting a peer address, opening or closing the city to
 //! visitors (a law, so the log keeps it), and writing a message a key at a
 //! time.

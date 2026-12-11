@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The people on the catwalk: the keeper of the hall standing on its square,
 //! every agent in its own dress, running or at rest by its door, greyed
-//! while the owner has it halted, a marker of its colour over its head,
-//! and the owner, the shinobi of the terminal, among them.
+//! while the user has it halted, a marker of its colour over its head,
+//! and the user, the shinobi of the terminal, among them.
 
 use nonos_city::render::frame::mix;
 use nonos_city::render::palette::agent;

@@ -29,7 +29,7 @@ pub const MIST: u32 = 0x0045_507A;
 pub const CYAN: u32 = 0x002C_F2FF;
 /// Agents at work.
 pub const MAGENTA: u32 = 0x00FF_2BD6;
-/// Warnings: high load, waiting on the owner.
+/// Warnings: high load, waiting on the user.
 pub const AMBER: u32 = 0x00FF_B02E;
 /// Failures and refusals.
 pub const RED: u32 = 0x00FF_3048;

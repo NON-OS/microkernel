@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The city: the software the agents of an owner build, drawn as a city grown
+//! The city: the software the agents of a user build, drawn as a city grown
 //! only from the NEVL event log. `world` folds records into the city
 //! state; `render` draws that state, isometric, into an ARGB frame.
 

@@ -2,8 +2,8 @@
 
 This folder is the record of how the design system was planned and built, kept as written. Phases 9 to 17 are all done; the pages one level up describe the system as it stands. The specification pages that guided the work are here too: [Current state](current-state.md) and [Migration](migration.md) for round 1, and [App inventory](app-inventory.md), [Widgets, version 2](widgets-v2.md), [Interaction](interaction.md) and [Migration, round 2](migration-2.md) for round 2.
 
-Phases 1 to 8 built the design system and are done on `feat/toolkit-design-system`. Round 2
-carries out [Migration, round 2](migration-2.md) on the same branch, as phases 9 to 17.
+Phases 1 to 8 built the design system. Round 2
+carries out [Migration, round 2](migration-2.md), as phases 9 to 17.
 
 | Phase | Work | Steps |
 |---|---|---|
@@ -27,7 +27,7 @@ From the working rules of the project, and from what round 1 learned:
   - `mod.rs` holds declarations only.
   - No `//` comments inside function bodies.
   - Remove what the edit orphans; report pre-existing dead code rather than deleting it.
-- **Commits:** `type(scope): imperative summary`, with a body that says why. Push only to `feat/toolkit-design-system`.
+- **Commits:** `type(scope): imperative summary`, with a body that says why.
 - **Helpers** do not commit, stage, sign, enroll, boot QEMU, or edit `.md`, `.keys` or
   `nonos-data`. Every edit they make is audited before it is committed.
 - **Before each commit:**
@@ -46,7 +46,7 @@ From the working rules of the project, and from what round 1 learned:
   - wires hover, press and focus for its controls;
   - adds its UI folder to `SCOPES` in `check_ui_literals.py` once it holds no literals;
   - records UI lines before and after in its commit body.
-- **Steps that need a boot** say so. The boot runs on the machine of the owner:
+- **Steps that need a boot** say so. The boot runs on a machine with a display:
   - `make nonos-mk-run` alone, twice;
   - then check that the staged `kernel.bin` carries the changed capsule.
 

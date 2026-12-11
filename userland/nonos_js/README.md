@@ -30,7 +30,7 @@ names a directory that already holds them), applies `patches/`, and links
 | `qjs:os` `signal`, `kill` | those of the C library: no signal reaches a native process, so a handler is recorded and never runs |
 | `qjs:os` `Worker` | threads over MkThreadSpawn, as pthreads are |
 
-## Signing: what the owner does
+## Signing: what the release signer does
 
 `userland/capsule_js/Capsule.mk` declares `js` as `userland/capsule_cpython`
 declares CPython: handle `js`, namespace `systems.nonos.tool.js`, endpoints
@@ -40,7 +40,7 @@ NONOS_USER_TARGET=<arch>-nonos-user userland/capsule_js/target/<arch>-nonos-user
 builds it for x86_64 and aarch64 today. It is not included from
 `mk/20-build.mk` yet, because an included capsule must ship a committed
 cert, manifest and trailer, and those are signed under publisher keys only
-the owner holds. Per `nonos-data/trust/CEREMONY.md`, the steps of the owner are:
+the release signer holds. Per `nonos-data/trust/CEREMONY.md`, the steps of the release signer are:
 
 | Slug | Publisher keys | Committed artifacts |
 |---|---|---|
@@ -59,5 +59,5 @@ the owner holds. Per `nonos-data/trust/CEREMONY.md`, the steps of the owner are:
 
 ## Not yet in the image
 
-Until the owner steps above are done, `js` is built here and carried as
+Until the release signer steps above are done, `js` is built here and carried as
 any locally built program is: it starts under a LocalSign vouch.

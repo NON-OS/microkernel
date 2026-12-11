@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The three art directions the owner picks from (City v2 brief, section
+//! The three art directions the user picks from (City v2 brief, section
 //! 5), each drawn from the same city: the model city, the neon megacity
 //! (city_neon, its art bible) and the Blueprint schematic. D steps through
 //! them; the HUD names the one shown.

@@ -38,7 +38,7 @@ fn at(cam: &Camera, block: u32, (dx, dy): (i32, i32), tiles: i32) -> (i32, i32, 
 }
 
 /// The hall: a wide hall and its tower, gold, lit brighter while suites
-/// wait on the owner.
+/// wait on the user.
 fn hall(f: &mut Frame, cam: &Camera, city: &City) {
     let waiting = !city.hall.pending.is_empty();
     let c = if waiting { AMBER } else { mix(INK, AMBER, 170) };

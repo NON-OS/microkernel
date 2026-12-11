@@ -40,7 +40,7 @@ its own box with its own database (simplex.core).
   SOCKS endpoint at 127.0.0.1:9050 by their public names, a preset relay
   on port 443, never a Tor `.onion` host, which the Nym mixnet cannot reach.
 - `src/ui/`: the window. Chat list on the left (name, last message, time,
-  unread count), the chat on the right (bubbles, ours on the right, time and
+  unread count), the chat on the right (bubbles, the user on the right, time and
   delivery status), the compose line at the bottom. Colours from the live
   theme; boxes grow with the text scale of the toolkit.
 
@@ -48,7 +48,7 @@ its own box with its own database (simplex.core).
 
 Up and Down move through the chats, Tab moves between the list and the
 compose line, Ctrl+K searches the chats by name, Enter sends, Esc goes back
-to the list, Ctrl+V pastes, Ctrl+C copies a new link, else our address, else
+to the list, Ctrl+V pastes, Ctrl+C copies a new link, else the address of the user, else
 the newest message. Typing in the list starts a message. The compose line
 also takes `/invite`, `/address`, `/connect <link>` and `/accept`.
 

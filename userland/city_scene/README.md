@@ -2,7 +2,7 @@
 
 The street of the City in pixel art: the city the agents build, from the NEVL
 event log, drawn as the neon street of the terminal is drawn and with its art,
-so the owner walks among the agents in the same world. `capsule_city`
+so the user walks among the agents in the same world. `capsule_city`
 draws it in Street. `no_std` with `alloc`, no `unsafe`, no floats.
 
 ## The art
@@ -14,7 +14,7 @@ sources `nonos_scene` already carries (`../nonos_scene/art/city/src`).
   - the dusk and the far blocks;
   - the catwalk and its struts;
   - the lamps and the jobs board;
-  - the shinobi, who is the owner;
+  - the shinobi, who is the user;
   - the android, who keeps the town hall.
 - Baked here by `art/bake.py` (Pillow) into `art/baked/*.npx`, in the
   format `nonos_scene` reads:
@@ -50,9 +50,9 @@ with the packs' licence copied beside it.
   - After an edit sends an agent on, it runs to the next door at its pace.
   - Each wears its own colours (`dress`). A halted agent is greyed.
   - A marker of the agent colour floats over its head.
-  - The owner walks where the keys take them.
+  - The user walks where the keys take them.
 - `lamps`: lit last, with the pools they throw on the catwalk.
-- `scene::camera`: keeps the owner in the middle and the ends of the street on
+- `scene::camera`: keeps the user in the middle and the ends of the street on
   screen. `Scene::below` raises the catwalk over a display laid across the
   foot of the screen.
 - `canvas::present`: scales the picture up whole into the screen.
@@ -68,7 +68,7 @@ cargo test
   - every door inside its tower;
   - agents at their doors and running between them;
   - a halted agent standing;
-  - the owner kept on the street;
+  - the user kept on the street;
   - reach.
 - `tests/draw.rs`:
   - a frame dressed, turned, lit or dark;

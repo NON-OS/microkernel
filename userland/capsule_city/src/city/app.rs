@@ -57,7 +57,7 @@ pub struct CityApp {
     pub(super) grade: super::grade::Grade,
     pub(super) theme_said: Option<usize>,
     pub(super) looks: super::looks::Looks,
-    /// The owner on foot in Street, and the street they walk, drawn in the
+    /// The user on foot in Street, and the street they walk, drawn in the
     /// the art of the terminal.
     pub(super) feet: Feet,
     pub(super) scene: Scene,

@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A whole frame: the camera keeps the owner in the middle and the ends on
+//! A whole frame: the camera keeps the user in the middle and the ends on
 //! screen, a frame is drawn the same from the same records, the agents are
 //! in it, and only those in the picture are marked.
 

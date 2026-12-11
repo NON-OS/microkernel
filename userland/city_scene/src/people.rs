@@ -57,11 +57,11 @@ pub fn agents(city: &City, street: &Street, now: u64) -> Vec<Figure> {
     out
 }
 
-/// How near an agent must be, in street pixels, for the owner to speak
+/// How near an agent must be, in street pixels, for the user to speak
 /// to it: two strides.
 pub const REACH: i64 = 28;
 
-/// The agent nearest the owner within REACH, by its place in the list.
+/// The agent nearest the user within REACH, by its place in the list.
 pub fn within_reach(figs: &[Figure], owner: &Owner) -> Option<usize> {
     figs.iter()
         .map(|f| ((f.x - owner.at()).abs(), f.agent))
@@ -70,7 +70,7 @@ pub fn within_reach(figs: &[Figure], owner: &Owner) -> Option<usize> {
         .map(|(_, i)| i)
 }
 
-/// The owner on foot: where they stand in sixteenths of a street pixel,
+/// The user on foot: where they stand in sixteenths of a street pixel,
 /// which way they face, and whether their last step went anywhere.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Owner {
@@ -79,7 +79,7 @@ pub struct Owner {
     pub moving: bool,
 }
 
-/// Where the owner first stands: on the square of the hall, facing the city.
+/// Where the user first stands: on the square of the hall, facing the city.
 pub const START: i64 = 260 * 16;
 
 impl Owner {
@@ -92,7 +92,7 @@ impl Owner {
         self.x / 16
     }
 
-    /// The owner after `by` sixteenths east (west if less than nought),
+    /// The user after `by` sixteenths east (west if less than nought),
     /// kept on the street.
     pub fn step(self, by: i64, street: &Street) -> Owner {
         let x = (self.x + by).clamp(8 * 16, (street.len - 8).max(9) * 16);

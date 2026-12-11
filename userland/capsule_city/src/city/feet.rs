@@ -13,9 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The owner on foot in Street: which walking keys are held, and each
+//! The user on foot in Street: which walking keys are held, and each
 //! tick step from them, so walking lasts as long as a key is down and
-//! keeps one pace at any frame rate; and the owner taken to stand just
+//! keeps one pace at any frame rate; and the user taken to stand just
 //! behind an agent. Up, Down, W and S are held too, so they never switch
 //! the mode under a walking owner.
 
@@ -24,7 +24,7 @@ use city_scene::street::Street;
 use nonos_app_skeleton::{KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_UP};
 
 /// Street pixels a second on foot, and how far behind an agent Tab puts
-/// the owner.
+/// the user.
 pub const PACE: i64 = 120;
 pub const BEHIND: i64 = 34;
 
@@ -64,7 +64,7 @@ impl Feet {
         (self.last, self.carry) = (None, 0);
     }
 
-    /// Moves the owner along `street` for the time since the last tick.
+    /// Moves the user along `street` for the time since the last tick.
     pub fn tick(&mut self, street: &Street, now: u64) {
         let dt = self.last.map_or(0, |t| now.saturating_sub(t).min(MAX_DT)) as i64;
         self.last = Some(now);
@@ -74,7 +74,7 @@ impl Feet {
         self.owner = self.owner.step(go / 1000, street);
     }
 
-    /// Takes the owner to stand just behind `f`, facing its way.
+    /// Takes the user to stand just behind `f`, facing its way.
     pub fn beside(&mut self, f: &Figure) {
         let back = if f.west { BEHIND } else { -BEHIND };
         self.owner = Owner { x: (f.x + back) * 16, west: f.west, moving: false };

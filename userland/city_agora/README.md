@@ -14,7 +14,7 @@ servers. `no_std` with `alloc`.
   - `Hello`: the sender address, log id, record count and name.
   - `VisitAsk`: the sender address, a log id and an offset.
   - `VisitPart`: log bytes from an offset, with the total length of the log.
-  - `VisitRefused`: the owner keeps the log closed.
+  - `VisitRefused`: the user keeps the log closed.
   - `Message`: the sender address and UTF-8 text.
 
   A frame a peer must answer carries the address of the sender, the only way
@@ -29,10 +29,10 @@ servers. `no_std` with `alloc`.
 
 - `Agora`: what a city keeps of the Agora.
   - It holds the peers heard from (at most `PEERS_MAX`), the visits made
-    and whether the owner lets others visit.
+    and whether the user lets others visit.
   - `hello`, `visit` and `say` return frames to send.
   - `on_message` handles one delivered message. It remembers greetings,
-    answers asks or refuses them as the owner decided, lays parts and asks
+    answers asks or refuses them as the user decided, lays parts and asks
     for the next run, and keeps refusals.
   - A visit served, a visit completed and a message sent or heard become
     `Note`s, records for the log of the city.

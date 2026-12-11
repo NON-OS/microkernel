@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The town hall, where the owner decides: a colonnaded hall on a stepped
+//! The town hall, where the user decides: a colonnaded hall on a stepped
 //! podium under a dome. Its grounds are hall_grounds.rs.
 
 use super::facade::{Blank, Facade, Pane};

@@ -16,7 +16,7 @@
 //! The crowd: every agent where its records put it and what it is doing.
 //! An edit sends it walking the street grid from the door it left to the
 //! next at the pace of a walker; then it works at that door; it stands blocked
-//! while the owner has it halted, celebrates for a moment when its task
+//! while the user has it halted, celebrates for a moment when its task
 //! tests have just all passed, and with no task it waits by the town hall.
 
 use alloc::vec::Vec;

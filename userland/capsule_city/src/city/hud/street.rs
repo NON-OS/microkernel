@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Street: the keys to walk by, the agent picked with the file it is
-//! working on, and what the hand of the owner can do where they stand: halt or
+//! working on, and what the hand of the user can do where they stand: halt or
 //! resume the agent within reach, approve or refuse a sealed suite on the
 //! the plaza of hall.
 
@@ -51,7 +51,7 @@ pub fn paint(fb: &mut PaintBuffer, city: &City, hud: &Hud) {
     }
 }
 
-/// What the hand of the owner can do where they stand, if anything.
+/// What the hand of the user can do where they stand, if anything.
 fn hand(city: &City, hud: &Hud) -> Option<String> {
     if hud.at_hall {
         if let Some(suite) = city.hall.pending.values().next() {

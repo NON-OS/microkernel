@@ -41,8 +41,8 @@ pub struct Hud {
     pub checks: BTreeMap<[u8; 32], Checked>,
     /// The recording being replayed, by file name.
     pub replaying: Option<String>,
-    /// In Street: whether the picked agent is within the reach of the owner,
-    /// and whether the owner stands on the plaza of the town hall.
+    /// In Street: whether the picked agent is within the reach of the user,
+    /// and whether the user stands on the plaza of the town hall.
     pub near: bool,
     pub at_hall: bool,
     /// What went wrong last, shown until it is old.

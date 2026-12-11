@@ -10,7 +10,7 @@ The city drawn on the host through the shipping code (`nonos_city`).
     Integer-only rendering keeps that hash the same on every architecture.
   - The cached `Renderer` draws exactly what `render` draws.
 - `tests/frames/recorder.rs`: the gate of the flight recorder. A game is
-  recorded frame by frame while the owner halts agents. Rewound to each
+  recorded frame by frame while the user halts agents. Rewound to each
   moment, replayed from its bytes alone, and forked and replayed on its
   parent, it draws every frame it drew, pixel for pixel.
 - `tests/frames/trace.rs`: every pixel traces to a record.

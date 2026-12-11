@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The street of the City in pixel art: the city the agents build, from the
 //! NEVL event log, drawn as the neon street of the terminal is drawn and with
-//! its art, so the owner walks among the agents in the same world. Every
+//! its art, so the user walks among the agents in the same world. Every
 //! tower is a file, lit by its tests and by work at its door; every agent
 //! runs where its records send it. no_std with alloc, no unsafe, no floats.
 

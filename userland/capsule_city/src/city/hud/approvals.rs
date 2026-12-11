@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Above the agents in Command: the sealed suites awaiting the owner, the
+//! Above the agents in Command: the sealed suites awaiting the user, the
 //! one that waited longest named, Y to approve it and N to refuse.
 
 use alloc::format;

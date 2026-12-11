@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! What a city keeps of the Agora: the peers it has heard from, its visits
-//! to them, and whether its owner lets others visit. What it learns becomes
+//! to them, and whether its user lets others visit. What it learns becomes
 //! records for its own log (`Note`), and what it must say goes out as
 //! frames to an address (`Send`). The capsule only carries them.
 

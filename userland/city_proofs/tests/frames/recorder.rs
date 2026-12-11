@@ -25,7 +25,7 @@ use nonos_eventlog::*;
 const W: u32 = 480;
 const H: u32 = 270;
 
-/// The records of the fixture played into a new log one at a time, the owner
+/// The records of the fixture played into a new log one at a time, the user
 /// halting agents as it goes; a frame drawn whenever the clock is about to
 /// move on, as the capsule draws after a look has written all of its
 /// moment records.

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The work as the agent loop reports it (abi/event_log_agents.md): the
-//! owner goal and the plan laid out for it, each agent of the crew with
+//! user goal and the plan laid out for it, each agent of the crew with
 //! what it is saying and writing now, and what each task has cost.
 
 use alloc::collections::BTreeMap;
@@ -24,14 +24,14 @@ use alloc::string::String;
 /// the panel that follows it.
 pub const SAID_KEPT: usize = 2048;
 
-/// The goal the owner gave at the town hall, and the shape of the plan.
+/// The goal the user gave at the town hall, and the shape of the plan.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Goal {
     pub text: String,
     pub tasks: u16,
     /// Whether the planner made the plan, or the loop fell back to one task.
     pub planned: bool,
-    /// The root of the sealed tests the owner is asked to approve.
+    /// The root of the sealed tests the user is asked to approve.
     pub seal_root: [u8; 32],
 }
 

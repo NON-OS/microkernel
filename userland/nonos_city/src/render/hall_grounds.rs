@@ -13,9 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The grounds of the town hall: a lit obelisk for each sealed suite the owner
+//! The grounds of the town hall: a lit obelisk for each sealed suite the user
 //! approved, an ember one for each refused and a gold one for each awaiting
-//! the owner, the vault of the treasury as
+//! the user, the vault of the treasury as
 //! tall as what is held, and idle agents waiting on the steps.
 
 use super::boxes::block_box;

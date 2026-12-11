@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A whole street frame: the backdrop, the people, the lamps' light over
 //! them and the markers over the agents, seen from where the camera keeps
-//! the owner in the middle and the ends of the street on screen. The street is
+//! the user in the middle and the ends of the street on screen. The street is
 //! laid out again only when the city gains a building or a district.
 
 use alloc::vec::Vec;
@@ -39,7 +39,7 @@ pub fn ground(h: usize, below: i64) -> i64 {
     (h as i64 - below).max(64)
 }
 
-/// The x of the street at the left edge of the picture: the owner in the middle, the
+/// The x of the street at the left edge of the picture: the user in the middle, the
 /// ends kept on screen, a street narrower than the picture centred.
 pub fn camera(x: i64, w: usize, len: i64) -> i64 {
     let w = w as i64;

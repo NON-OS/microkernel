@@ -29,7 +29,7 @@ Milestone pictures are in `docs/shots/`.
      its build the ship sails out.
    - The sea (`sea`): wherever nothing was drawn, the frame looks down onto
      open water at street level, worked back per pixel through the
-     projection. The city stands as an island and its edge mirrors in it.
+     projection. The city is an island and its edge mirrors in it.
    - Buildings (`building`, `tower`, `facade`, `roof`, `style`, `sign`)
      are worked out from the record of their file:
      - lines give floors, size the footprint, edits the setbacks, and
@@ -63,7 +63,7 @@ Milestone pictures are in `docs/shots/`.
    - Landmarks:
      - The town hall (`hall`): a stepped podium and a tower of warm
        chambers. A rib lights up its front for each law. Its crown burns
-       amber and breathes while a sealed suite waits on the owner, and burns
+       amber and breathes while a sealed suite waits on the user, and burns
        steady cyan once none do.
      - The power plant (`plant`): cooling towers that narrow to a waist,
        their cores glowing the colour of the load (cyan, amber, red), with steam

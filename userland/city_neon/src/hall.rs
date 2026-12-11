@@ -13,10 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The town hall, where the owner rules: a stepped podium filling its
+//! The town hall, where the user rules: a stepped podium filling its
 //! block, a tower of warm-lit chambers on it, and a crown that burns amber
-//! while sealed suites wait on the owner approval and cyan once none do;
-//! each law the owner has made lights one more rib up the front of the tower.
+//! while sealed suites wait on the user approval and cyan once none do;
+//! each law the user has made lights one more rib up the front of the tower.
 
 use nonos_city::world::layout::{block_origin, HALL_BLOCK, PLOTS};
 use nonos_city::City;
@@ -76,7 +76,7 @@ pub fn draw(g: &mut Gbuf, view: &View, city: &City, now: u64) {
             _ => Texel { albedo: mix(SLATE, STEEL, 120), emit: 0 },
         }
     });
-    // The crown breathes only while a sealed suite waits for the owner.
+    // The crown breathes only while a sealed suite waits for the user.
     let pulse = if city.hall.pending.is_empty() { 220 } else { 180 + ((now / 90) % 16) as u32 * 4 };
     let ring = Block { u0: u - 10, v0: v - 10, u1: u + 10, v1: v + 10, z0: top, z1: top + 6 };
     block(g, view, ring, &mut |f, _, _| match f {

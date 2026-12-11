@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The hand of the owner in Command: halting the picked agent, or setting a
+//! The hand of the user in Command: halting the picked agent, or setting a
 //! halted one back to its task, and approving or refusing the sealed suite
 //! that has waited longest. Each is a record in the log of the city, so the
 //! city shows it the way it shows everything else, and the recorder keeps
@@ -35,7 +35,7 @@ pub fn toggle(app: &mut CityApp) {
     app.write(t, &Event::Command(command));
 }
 
-/// Approves (`yes`) or refuses the oldest sealed suite awaiting the owner,
+/// Approves (`yes`) or refuses the oldest sealed suite awaiting the user,
 /// naming the digest the approval covers.
 pub fn decide(app: &mut CityApp, yes: bool) {
     let Some((digest, suite)) =

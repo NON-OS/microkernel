@@ -16,7 +16,7 @@
 //! The map of the street in Street: a bar over the time slider with the
 //! whole street from the square of the hall to its east end, each district a
 //! stretch of its own shade, every agent a dot of its colour with the
-//! picked one ringed, the stretch on screen bracketed, and the owner.
+//! picked one ringed, the stretch on screen bracketed, and the user.
 
 use city_scene::street::SQUARE;
 use city_scene::{Owner, Scene};

@@ -16,7 +16,7 @@
 //! A frame: the moment the slider stands at, from the live tape, from the
 //! recording being replayed, or in Spectate from the city of the picked
 //! peer as far as its seals prove, drawn through the renderer, or in
-//! Street as the owner stretch of the street in the art of the terminal, and
+//! Street as the user stretch of the street in the art of the terminal, and
 //! the display over it.
 
 use nonos_toolkit::design::city_theme::CITY_THEMES;

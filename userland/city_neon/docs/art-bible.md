@@ -37,7 +37,7 @@ All colours come from these ramps, darkest first. Code names them in
 |-----------|-----------|--------------------------------------------------|
 | `CYAN`    | `#2CF2FF` | healthy: tests passing, signed, sealed, online   |
 | `MAGENTA` | `#FF2BD6` | agents at work: trims, scaffolds in progress     |
-| `AMBER`   | `#FFB02E` | warnings: load high, waiting on the owner        |
+| `AMBER`   | `#FFB02E` | warnings: load high, waiting on the user        |
 | `RED`     | `#FF3048` | failures and refusals: failed tests, kills       |
 
 Each accent has a ramp of four: `core` (the hex above, emissive only),

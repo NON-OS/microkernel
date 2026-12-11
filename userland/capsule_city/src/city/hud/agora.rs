@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The Agora panel, on A: the address of this city to give out, whether it is on
-//! the mixnet, whether its owner lets others visit, the peers heard from
+//! the mixnet, whether its user lets others visit, the peers heard from
 //! with the picked one framed and how far a visit to it has come, and the
 //! message being written.
 

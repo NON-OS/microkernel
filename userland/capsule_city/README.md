@@ -1,6 +1,6 @@
 # capsule_city
 
-`city` is the city: the software the agents of the owner build, drawn as a city
+`city` is the city: the software the agents of the user build, drawn as a city
 that grows only from the NEVL event log (`abi/event_log.md`). It opens full
 screen on the compositor. Once a second it looks at the machine and writes
 what changed into its own log. It folds that log onto the flight
@@ -23,17 +23,17 @@ A `no_std` application on `nonos_app_skeleton`. `src/main.rs` calls
   comes from `crypto_random`.
 - `src/city/mode.rs`: four modes.
   - **Watch**: the city as it happens.
-  - **Command**: the owner picks an agent with Up and Down, and H halts it
+  - **Command**: the user picks an agent with Up and Down, and H halts it
     or sets it back to its task. Each act is a `command` record in the log.
   - **Spectate**: cities visited over Nym, read-only.
-  - **Street**: the owner on foot among the agents, entered and left with
+  - **Street**: the user on foot among the agents, entered and left with
     E (Esc also leaves). It is the neon street of the terminal, in its art,
     drawn by `city_scene`: every file a tower lit by its tests and by work
     at its door, every agent running where its records send it.
     - Left and Right, or A and D, walk while held, paced by the clock
       (`src/city/feet.rs`).
     - Tab goes to stand just behind the next agent.
-    - The agent within two strides is picked as the owner walks, and H
+    - The agent within two strides is picked as the user walks, and H
       halts it or sets it back to its task. On the hall square, Y and N
       approve or refuse the oldest sealed suite. These are the same records
       Command writes.
@@ -57,7 +57,7 @@ A `no_std` application on `nonos_app_skeleton`. `src/main.rs` calls
 - `src/city/agora`: the Agora over net.nym, with no account and no
   server.
   - The city opens a session of its own and asks net.nym for its address
-    (`OP_ADDRESS`). The owner gives that address to people.
+    (`OP_ADDRESS`). The user gives that address to people.
   - Once a look it reads what was delivered. `city_agora` decides what
     each frame does:
     - an ask to visit is answered with the log of the city, or refused;
@@ -70,7 +70,7 @@ A `no_std` application on `nonos_app_skeleton`. `src/main.rs` calls
     - P pastes the address of a peer from the clipboard. G greets every peer.
     - V visits the picked peer. M writes it a message (Enter sends).
     - O opens or closes the city to visitors. That is a `visitors` law,
-      so the log keeps the choice of the owner, and the city is closed until
+      so the log keeps the choice of the user, and the city is closed until
       opened.
   - Spectate draws the city of the picked peer as far as its seals prove,
     read-only.
@@ -78,7 +78,7 @@ A `no_std` application on `nonos_app_skeleton`. `src/main.rs` calls
   - The mode chips.
   - The city in numbers (`nonos_city::Stats`).
   - The agents panel in Command.
-  - In Street: the walking keys and what the hand of the owner can do where
+  - In Street: the walking keys and what the hand of the user can do where
     they stand (`street.rs`), name tags (`tags.rs`) and the street map
     (`map.rs`).
   - The legend of what each thing is, on L.
@@ -112,10 +112,10 @@ the logs it was forked from. A log holds:
 - the names, pids, capability words and measurements of the capsules that
   ran;
 - the refusals of the kernel;
-- the commands of the owner.
+- the commands of the user.
 
 It holds no Network or Debug bit. The Agora goes through net.nym over
-IPC. A visitor sees the log of the city only while its owner keeps the city
+IPC. A visitor sees the log of the city only while its user keeps the city
 open.
 
 ## Build and test
@@ -144,7 +144,7 @@ it. Enrolling a capsule takes four things:
 - the STARK enrollment of the seal;
 - the receipts.
 
-Those are the owner to make. With them in place, the include line and
+The release signer makes them. With them in place, the include line and
 the store entries like game_2048 are all that remain. Until then the
 City runs on a development image, signed with the scratch keys of that image:
 `tools/nonos-dev-image --profile city` builds it with `city-frametime` on.
