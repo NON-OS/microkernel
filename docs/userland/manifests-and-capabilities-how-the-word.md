@@ -25,12 +25,12 @@ At signing. The ceiling of the certificate is the required and optional sets tog
 unless `Capsule.mk` sets one (`nonos-mk/capsule.mk:70-74`,
 `CAPSULE_CAPS_CEILING`). Before any certificate or manifest is signed,
 `scripts/check_device_secret_cap.py` refuses DeviceSecret in every capsule but
-`prove` (`scripts/check_device_secret_cap.py:31-40`, `DEVICE_SECRET_BIT`). The
+`prove` ([`scripts/check_device_secret_cap.py:35-44`](../../scripts/check_device_secret_cap.py#L35-L44 "prove"), `DEVICE_SECRET_BIT`). The
 kernel ties the bit to no name: it honours it in any capsule the vendor root
 proved, and in none proved under a root enrolled on the machine
-(`src/syscall/microkernel/device_proof/gate.rs:28-36`, `device_secret_caller`).
+([`src/syscall/microkernel/device_proof/gate.rs:28-36`](../../src/syscall/microkernel/device_proof/gate.rs#L28-L36 "device_secret_caller"), `device_secret_caller`).
 Among the capsules the vendor root proves, this build check is what keeps it to
-one (`scripts/check_device_secret_cap.py:17-23`, `DeviceSecret`). Run with no
+one ([`scripts/check_device_secret_cap.py:17-23`](../../scripts/check_device_secret_cap.py#L17-L23 "DeviceSecret"), `DeviceSecret`). Run with no
 arguments it reads every `Capsule.mk`, the ten the build leaves out included:
 
 ```sh
@@ -64,6 +64,6 @@ profile](../overview/glossary-amnesic-boot.md#boot-profile) can only take away.
 On a boot without network, Network is removed from every capsule
 (`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:48-55`,
 `caps`), and the result is what `install_spawn` stores
-(`src/kernel_core/process_spawn/capsule_spawn/runner/install/install_caps.rs:24-28`,
+([`src/process/caps/calls.rs:100-104`](../../src/process/caps/calls.rs#L100-L104 "install_spawn"),
 `install_spawn`). The boot modes themselves are described in [Boot
 modes](../install/boot-modes.md).

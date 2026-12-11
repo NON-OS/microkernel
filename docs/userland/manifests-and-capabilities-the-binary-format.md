@@ -8,7 +8,7 @@ The manifest is schema version 4
 (`src/security/capsule_manifest/schema/constants.rs`,
 `MANIFEST_SCHEMA_VERSION`); version 3 is the same without the IPC peer list. Multi-byte integers are big-endian. The fields, in
 wire order, as `decode` reads them
-(`src/security/capsule_manifest/decode/mod.rs:28-50`, `decode`):
+([`src/security/capsule_manifest/decode/mod.rs:30-52`](../../src/security/capsule_manifest/decode/mod.rs#L30-L52 "decode"), `decode`):
 
 | Field | Size | Rule |
 |---|---|---|
@@ -33,10 +33,10 @@ duplicate endpoint (`src/security/capsule_manifest/decode/endpoints.rs:47-51`,
 `DuplicateEndpoint`), and any byte after the last signature
 (`src/security/capsule_manifest/decode/mod.rs:33-35`, `TrailingBytes`). The
 publisher signs every byte before the signature count
-(`src/security/capsule_manifest/verify/signed_region.rs:23-44`, `compute`).
-Signature sizes come from `src/crypto/asymmetric/alg_id/lengths.rs:19-29`
+([`src/security/capsule_manifest/verify/signed_region.rs:24-45`](../../src/security/capsule_manifest/verify/signed_region.rs#L24-L45 "compute"), `compute`).
+Signature sizes come from [`src/crypto/asymmetric/alg_id/lengths.rs:19-29`](../../src/crypto/asymmetric/alg_id/lengths.rs#L19-L29 "ED25519_PUBKEY_BYTES")
 (`MLDSA65_SIG_BYTES`), and the algorithm byte from
-`src/crypto/asymmetric/alg_id/types.rs:39-47` (`from_u8`). The decoder also
+[`src/crypto/asymmetric/alg_id/types.rs:39-47`](../../src/crypto/asymmetric/alg_id/types.rs#L39-L47 "from_u8") (`from_u8`). The decoder also
 knows ML-DSA-44 (2) and ML-DSA-87 (4), but the policy below asks only for
 Ed25519 and ML-DSA-65.
 

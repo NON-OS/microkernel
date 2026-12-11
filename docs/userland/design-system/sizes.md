@@ -4,20 +4,20 @@ The spacing, radii, heights and text sizes every widget is built from, all in lo
 
 ## Where they live
 
-`nonos_toolkit::design` holds four modules: `scale`, `size`, `spacing` and `text_role` (`userland/toolkit/src/design/mod.rs:1-4`). `size.rs` has every constant below, `text_role.rs` the text sizes, and `scale.rs` the conversion. The widgets read them, and so do eleven capsules that draw a few shapes of their own, from the Audio Player to the Video Player (`grep -rl design::size userland/*/src`).
+`nonos_toolkit::design` holds four modules: `scale`, `size`, `spacing` and `text_role` ([`userland/toolkit/src/design/mod.rs:9`](../../../userland/toolkit/src/design/mod.rs#L9 "text_role")). `size.rs` has every constant below, `text_role.rs` the text sizes, and `scale.rs` the conversion. The widgets read them, and so do eleven capsules that draw a few shapes of their own, from the Audio Player to the Video Player (`grep -rl design::size userland/*/src`).
 
 ## Spacing
 
-`SPACE` is `xs` 4, `sm` 8, `md` 12, `lg` 16 and `xl` 24 (`userland/toolkit/src/design/size.rs:22`, `SPACE`), a `SpacingScale` from `spacing.rs`, which also gives `Insets` with `uniform` and `hv` constructors (`userland/toolkit/src/design/spacing.rs:1-32`).
+`SPACE` is `xs` 4, `sm` 8, `md` 12, `lg` 16 and `xl` 24 ([`userland/toolkit/src/design/size.rs:23`](../../../userland/toolkit/src/design/size.rs#L23 "SPACE"), `SPACE`), a `SpacingScale` from `spacing.rs`, which also gives `Insets` with `uniform` and `hv` constructors ([`userland/toolkit/src/design/spacing.rs:10-41`](../../../userland/toolkit/src/design/spacing.rs#L10-L41 "uniform")).
 
 ## Radii
 
 | Name | Value | Used by |
 |---|---|---|
-| `CONTROL_RADIUS` | 8 | buttons, fields, menus (`userland/toolkit/src/design/size.rs:24`) |
-| `CARD_RADIUS` | 12 | cards, dialogs (`userland/toolkit/src/design/size.rs:27`) |
-| `CHECK_RADIUS` | 5 | the checkbox box (`userland/toolkit/src/design/size.rs:93`) |
-| half the height | | pills, switches, the search field (`userland/toolkit/src/design/size.rs:25-26`) |
+| `CONTROL_RADIUS` | 8 | buttons, fields, menus ([`userland/toolkit/src/design/size.rs:25`](../../../userland/toolkit/src/design/size.rs#L25 "CONTROL_RADIUS")) |
+| `CARD_RADIUS` | 12 | cards, dialogs ([`userland/toolkit/src/design/size.rs:28`](../../../userland/toolkit/src/design/size.rs#L28 "CARD_RADIUS")) |
+| `CHECK_RADIUS` | 5 | the checkbox box ([`userland/toolkit/src/design/size.rs:94`](../../../userland/toolkit/src/design/size.rs#L94 "CHECK_RADIUS")) |
+| half the height | | pills, switches, the search field ([`userland/toolkit/src/design/size.rs:94-95`](../../../userland/toolkit/src/design/size.rs#L94-L95 "CHECK_RADIUS")) |
 
 ## Heights and widths
 
@@ -39,7 +39,7 @@ The spacing, radii, heights and text sizes every widget is built from, all in lo
 | dialog, toast | `DIALOG_W`, `TOAST_W` | 440 and 360 wide |
 | icon | `ICON` | 18 |
 
-All are in `userland/toolkit/src/design/size.rs:29-109`.
+All are in [`userland/toolkit/src/design/size.rs:30-110`](../../../userland/toolkit/src/design/size.rs#L30-L110 "ROW_H").
 
 ## Text
 
@@ -49,7 +49,7 @@ All are in `userland/toolkit/src/design/size.rs:29-109`.
 | `TextRole::Title` | 21 | the title of a page or card |
 | `TextRole::Headline` | 26 | the largest heading on a screen |
 
-The sizes are `TextRole::px` (`userland/toolkit/src/design/text_role.rs:21-40`). A widget takes `scale().font(TextRole::Body.px())` (`userland/toolkit/src/widgets/button/geometry.rs:46-48`), and the text layer then passes it through `readable_px`, which raises anything under `MIN_UI_PX`, 17.0, and applies the person text-size setting (`userland/toolkit/src/font/ttf/readable.rs:22-37`). That setting has five steps, Tiny to Huge (`userland/toolkit/src/font/ttf/text_scale.rs:26`). Line boxes come from `line_height`, widths from `measure` (`userland/toolkit/src/font/ttf/metrics.rs:26-59`). Nothing is sized by counting characters, since the fonts are proportional.
+The sizes are `TextRole::px` ([`userland/toolkit/src/design/text_role.rs:31-40`](../../../userland/toolkit/src/design/text_role.rs#L31-L40 "readable_px")). A widget takes `scale().font(TextRole::Body.px())` ([`userland/toolkit/src/widgets/button/geometry.rs:56-58`](../../../userland/toolkit/src/widgets/button/geometry.rs#L56-L58 "px")), and the text layer then passes it through `readable_px`, which raises anything under `MIN_UI_PX`, 17.0, and applies the text-size setting of the user ([`userland/toolkit/src/font/ttf/readable.rs:25-40`](../../../userland/toolkit/src/font/ttf/readable.rs#L25-L40 "MIN_UI_PX")). That setting has five steps, Tiny to Huge ([`userland/toolkit/src/font/ttf/readable.rs:25`](../../../userland/toolkit/src/font/ttf/readable.rs#L25 "MIN_UI_PX")). Line boxes come from `line_height`, widths from `measure` ([`userland/toolkit/src/font/ttf/metrics.rs:26-56`](../../../userland/toolkit/src/font/ttf/metrics.rs#L26-L56 "measure")). Nothing is sized by counting characters, since the fonts are proportional.
 
 ## What sizes do not do
 

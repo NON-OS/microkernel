@@ -38,13 +38,13 @@ Read it this way:
 - The namespace sits under `systems.nonos`, so the [spawn
   gate](../overview/glossary-rollback-index.md#spawn-gate) treats it as an
   enrolled system capsule
-  (`src/kernel_core/process_spawn/capsule_spawn/runner/tier.rs:22-28`,
+  ([`src/kernel_core/process_spawn/capsule_spawn/runner/tier.rs:22-28`](../../src/kernel_core/process_spawn/capsule_spawn/runner/tier.rs#L22-L28 "classify"),
   `classify`).
 - Its [kernel mirror](../overview/glossary-hardware-broker.md#kernel-mirror)
   asks for exactly the five required bits plus `serial_debug_cap()`
-  (`src/userspace/capsule_hello/spawn.rs:50-55`, `requested_caps`), and
+  ([`src/userspace/capsule_hello/spawn.rs:50-55`](../../src/userspace/capsule_hello/spawn.rs#L50-L55 "requested_caps"), `requested_caps`), and
   `serial_debug_cap` returns Debug only in a build with the
-  `capsule-serial-debug` feature (`src/capabilities/serial_debug.rs:40-50`).
+  `capsule-serial-debug` feature ([`src/capabilities/serial_debug.rs:41-50`](../../src/capabilities/serial_debug.rs#L41-L50 "serial_debug_cap")).
 
 To declare an app of your own from this file, follow [Shipping an
 app](shipping-an-app.md).

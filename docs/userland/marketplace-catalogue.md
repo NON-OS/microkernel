@@ -16,7 +16,7 @@ The bytes hashed are the last copy of that name, which is the one that lands. A 
 
 The policy listing and release ids are derived from the publisher key by `marketplace_abi` rule, so the policy gate of the market answers Valid. A schema-3 Linux release without a policy answers Missing and can never be installed. Every catalogue listing is free (`settle_mode` 0): it needs no bond, binding or ReleaseAttest.
 
-init asks the market for the policy of the release (`OP_GET_LINUX_POLICY`, I-C5) and hands it to the installer, which binds it to the program of the app. A policy the market does not vouch for refuses the install, and no listed package from an index installs without one (`userland/capsule_linux/src/linux/install/market/run.rs`, `install_from`). The note of each release says so (`tools/nonos_market_catalogue/catalogue.py:30`, `NOTE`).
+init asks the market for the release policy (`OP_GET_LINUX_POLICY`, I-C5) and hands it to the installer, which binds it to the app program. A policy the market does not vouch for refuses the install, and no listed package from an index installs without one (`userland/capsule_linux/src/linux/install/market/run.rs`, `install_from`). Each release note says so ([`tools/nonos_market_catalogue/catalogue.py:30`](../../tools/nonos_market_catalogue/catalogue.py#L30 "NOTE"), `NOTE`).
 
 The policy of a market release names one program, the one its listing starts. Every other ELF of that package is held: the installer writes an unvouched policy beside each one before its bytes land, and the program gets its real policy only once that policy is bound. So no ELF of the listed package starts outside its box at its installed path. That holds if its install is cut off, and if an uninstall leaves some of it behind (`userland/capsule_linux/src/linux/install/market/minted.rs`). The other programs of the package are refused at their installed paths until they have a policy of their own. In 0.9.3 those are git HTTP and SSH helpers, age `age-keygen` and flac `metaflac`, and their listings say so.
 
@@ -32,7 +32,7 @@ Nothing is listed until the generator has authenticated it as the device does, u
 
 ## The recipes file
 
-`userland/capsule_market/linux-catalogue.json` is versioned. Its shape is `{"format": "nonos.linux-catalogue.v1", "apps": [...]}`, and a file of any other format, shape, encoding, or more than 1 MiB is refused whole (`tools/nonos_market_catalogue/recipes_file.py:29`, `load`). Each app is an object of strings, and `args` and `with` lists of them:
+`userland/capsule_market/linux-catalogue.json` is versioned. Its shape is `{"format": "nonos.linux-catalogue.v1", "apps": [...]}`, and a file of any other format, shape, encoding, or more than 1 MiB is refused whole ([`tools/nonos_market_catalogue/recipes_file.py:31`](../../tools/nonos_market_catalogue/recipes_file.py#L31 "load"), `load`). Each app is an object of strings, and `args` and `with` lists of them:
 
 | Key | Required | What it holds |
 |---|---|---|
@@ -46,9 +46,9 @@ Nothing is listed until the generator has authenticated it as the device does, u
 | `args` | no | the long options the program starts with, before the person (below) |
 | `with` | no | Alpine packages the install adds to the closure, which nothing the package needs names (below) |
 
-Without `calls` the set is UNMEASURED: buckets 0 to 511 set and 512 clear (`tools/nonos_market_catalogue/recipes.py:31`). That is the market-ready form of "no set yet". A recipe is refused if:
+Without `calls` the set is UNMEASURED: buckets 0 to 511 set and 512 clear ([`tools/nonos_market_catalogue/recipes.py:35`](../../tools/nonos_market_catalogue/recipes.py#L35 "UNMEASURED")). That is the market-ready form of "no set yet". A recipe is refused if:
 
-- its licence is off the allowlist (`tools/nonos_market_catalogue/licences.py:26`);
+- its licence is off the allowlist ([`tools/nonos_market_catalogue/licences.py:26`](../../tools/nonos_market_catalogue/licences.py#L26 "ALLOWED"));
 - it names an unknown service;
 - its set is not market ready;
 - it is listed twice.
