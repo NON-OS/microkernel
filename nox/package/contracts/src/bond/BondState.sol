@@ -17,6 +17,11 @@ abstract contract BondState is INoxMachineBond, Guarded, ReentrancyGuard {
     /// How long new bond waits before it weighs in the jury draw.
     uint64 public constant WARMUP = 7 days;
     uint256 internal constant ACC = 1e18;
+    /// A draw weight counts at most this many times the minimum bond (J2).
+    uint256 public constant DRAW_CAP_MULT = 6;
+    /// New jury work starts only while this many machines had draw weight
+    /// when the epoch began (J2).
+    uint256 public constant MIN_JURY_MACHINES = 25;
 
     IERC20 public immutable nox;
     address public immutable treasury;
@@ -44,6 +49,8 @@ abstract contract BondState is INoxMachineBond, Guarded, ReentrancyGuard {
     mapping(bytes32 => uint256) public warming;
     mapping(bytes32 => uint64) public warmAt;
     DrawTree.Tree internal tree;
+    /// The draw weight each machine has in the tree now (J2).
+    mapping(bytes32 => uint256) public drawn;
     /// Each machine as it stood when the current epoch began, for the jury
     /// draw (review J1): free bond in bits 0..95, the seats reserved on it
     /// in this epoch in 96..191, the epoch tag (its number plus one) in
@@ -189,9 +196,9 @@ abstract contract BondState is INoxMachineBond, Guarded, ReentrancyGuard {
         emit Warming(machineId, w, at);
     }
 
-    /// @dev Takes all of an active machine's bond out, warm or not.
+    /// @dev Takes all the bond of an active machine out of the slash-share
+    /// base, warm or not; the draw follows at the next _sync.
     function _weighOut(bytes32 machineId, Machine storage m) internal {
-        tree.sub(m.slot, m.bond - warming[machineId]);
         totalActiveBond -= m.bond;
         warming[machineId] = 0;
     }
@@ -205,12 +212,12 @@ abstract contract BondState is INoxMachineBond, Guarded, ReentrancyGuard {
             uint256 w = warming[machineId];
             uint256 cold = amount < w ? amount : w;
             warming[machineId] = w - cold;
-            tree.sub(m.slot, amount - cold);
             totalActiveBond -= amount;
         }
         m.bond -= amount;
         totalBonded -= amount;
         _rebase(m);
+        _sync(machineId);
         emit Forfeited(machineId, amount);
         emit BondChanged(machineId, m.bond, m.locked);
     }
@@ -231,6 +238,36 @@ abstract contract BondState is INoxMachineBond, Guarded, ReentrancyGuard {
         _setOwing(machineId, owed - paid, debt - taken);
         m.locked += paid;
         if (taken != 0) _cut(machineId, taken);
+        _sync(machineId);
+    }
+
+    /// @dev The weight the machine should have in the draw tree now (J2):
+    /// zero unless active, with free bond at least the seat lock and warmed
+    /// bond at least the minimum bond, its release live; then the warmed
+    /// bond, capped at DRAW_CAP_MULT times the minimum bond.
+    function _drawWeight(bytes32 machineId) internal view returns (uint256) {
+        Machine storage m = machines[machineId];
+        if (m.status != Status.Active) return 0;
+        uint256 warmed = m.bond - warming[machineId];
+        if (warmed < minBond || _freeNow(machineId) < minBond / 10) return 0;
+        if (!_live(m.release)) return 0;
+        uint256 cap_ = DRAW_CAP_MULT * minBond;
+        return warmed < cap_ ? warmed : cap_;
+    }
+
+    /// @dev Brings the draw tree and the count of slots with weight to the
+    /// weight the machine should have now. Called after every change of its
+    /// status, bond, warming, locks, owing or release, and by prune.
+    function _sync(bytes32 machineId) internal {
+        uint256 want = _drawWeight(machineId);
+        uint256 had = drawn[machineId];
+        if (want == had) return;
+        uint256 slot = machines[machineId].slot;
+        if (want > had) tree.add(slot, want - had);
+        else tree.sub(slot, had - want);
+        if (had == 0) tree.countStep(true);
+        else if (want == 0) tree.countStep(false);
+        drawn[machineId] = want;
     }
 
     function _distribute(uint256 amount) internal {

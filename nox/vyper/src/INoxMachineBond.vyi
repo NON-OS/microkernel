@@ -47,6 +47,16 @@ def jury() -> address:
 
 @view
 @external
+def juryReady() -> bool:
+    """
+    @notice Whether new jury work may start: at least MIN_JURY_MACHINES
+            machines had draw weight when the epoch began (review J2).
+    @return True while the jury minimum holds.
+    """
+    ...
+
+@view
+@external
 def seatLock() -> uint256:
     """
     @notice Returns the amount clients lock per seat or claim.
@@ -142,5 +152,15 @@ def slashFor(machineId: bytes32, prover: address) -> uint256:
     @dev Reverts if the caller is not the settlement or a client, if the
          machine is unknown or neither active nor exiting, or if `prover` is
          the zero address.
+    """
+    ...
+
+
+@external
+def prune(machineId: bytes32):
+    """
+    @notice Brings the draw weight of a machine, and the jury count, to what
+            they should be now (review J2). Anyone may call it.
+    @param machineId The machine.
     """
     ...

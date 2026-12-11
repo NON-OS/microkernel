@@ -18,7 +18,7 @@ from bond_kit import MIN_BOND
 from conftest import runs
 from test_gas_table import bounty_and_jury
 from test_nox_access import ESCROWED, PAID, listed, pay, world
-from test_nox_deploy import N, op
+from test_nox_deploy import JN, N, op
 
 DAY = 86400
 PRICE = 7 * 10**18 + 3
@@ -31,11 +31,12 @@ class Market(RuleBasedStateMachine):
         self.seller = boa.env.generate_address("inv-seller")
         self.buyer = boa.env.generate_address("inv-buyer")
         self.prover = boa.env.generate_address("inv-prover")
+        self.poster = boa.env.generate_address("inv-poster")
         self.paid = listed(self.k, 2, PAID, PRICE, self.seller)
         self.esc = listed(self.k, 3, ESCROWED, PRICE, self.seller, salt=b"\x02" * 32)
         self.orders, self.exiting, self.days, self.bounties = [], set(), 0, 0
-        self.people = [self.seller, self.buyer, self.prover] + \
-            [op(self.k, i) for i in range(N)]
+        self.people = [self.seller, self.buyer, self.prover, self.poster] + \
+            [op(self.k, i) for i in range(JN)]
 
     def _try(self, who, fn, *args):
         """(True, result) when the call is accepted; (False, None) when it is
@@ -102,7 +103,7 @@ class Market(RuleBasedStateMachine):
         self.bounties += 1
         try:
             bounty_and_jury(lambda who, c, fn, *a: getattr(c, fn)(*a, sender=who),
-                            self.k, self.mids)
+                            self.k, self.mids, self.poster)
         except Exception:
             pass
         self.days += 5

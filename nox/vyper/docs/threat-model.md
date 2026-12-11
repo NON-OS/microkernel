@@ -77,6 +77,7 @@ compiled ABI.
 | a voucher replayed or reordered | only the excess of the cumulative total over what is settled is paid |
 | taking a pending registration under another owner | `register` accepts only the operator the quote binds as its sender (`tests/test_bond_register_sender.py`) |
 | buying jury seats just before a draw | new bond weighs in the draw only after 7 days |
+| one large bond, or a handful of machines, holding the draw | a draw weight counts at most 6 `minBond` and only while the machine could take a seat (active, warmed bond at least `minBond`, free bond at least the seat lock), so every counted weight lies in `[minBond, 6 minBond]` by construction; new jury work starts only while at least 25 machines had weight when the epoch began (`juryReady`, `"too few machines"`). Global bound: one machine holds at most 6 / (6 + 24) = 1/5 of the draw. Per panel: with 14 machines excluded of 25, one capped machine can hold up to 6 / (6 + 10) = 37.5% of the weight left to that panel, and seats are distinct, so one seat of five. Release liveness is checked at draw time, like exclusions, so a counted machine on a release that stopped counting is skipped there (`Formal/Nox/DrawCap.lean`, `tests/test_jury_minimum.py`, `tests/test_differential_cap.py`) |
 | choosing the draw seed | the seed is the hash of a block fixed 5 blocks after the panel opens; past 256 blocks the draw block moves forward |
 | moving seats once the seed is public (an exit, a warm, a forfeit, a lock elsewhere) | the draw reads the bond draw tree and each machine eligibility as they stood when the epoch of the draw block began, and runs in that epoch or moves its draw block; panels draw in the order they opened; a seat locks what is free and owes the rest, paid first from any bond that frees, and a lost seat takes the owed part too (`Formal/Nox/DrawEpoch.lean`, `tests/test_jury_epoch.py`, `tests/test_bond_seat.py`) |
 | a false release challenge | the challenger loses the stake to the owners of the attesters |
@@ -105,9 +106,10 @@ compiled ABI.
   is False and no contract calls it.
 - The proposer of the draw block can withhold it to bias the jury seed,
   at the cost of the block reward.
-- A party holding most warmed bond decides juries. The cap and the
-  number of enrolled TPMs bound how fast it gets there; the code cannot
-  rule it out.
+- A party holding most of the machines with draw weight decides juries.
+  The per-machine draw cap (review J2) makes weight follow machines rather
+  than bond, so the cap on total bond and the number of enrolled TPMs bound
+  how fast it gets there; the code cannot rule it out.
 - `solvent()` holds for a plain fixed-supply token; a token whose balances
   moved without a transfer could break it, and then the bond takes no new
   bond.

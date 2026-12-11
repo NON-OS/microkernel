@@ -91,8 +91,10 @@ def challengeScore(lid: bytes32) -> bytes32:
     @param lid The listing id.
     @return The jury id.
     @dev Reverts if the listing is unknown, inactive or has no claim hash, held
-         funds would exceed the cap, or the token pull fails.
+         funds would exceed the cap, the token pull fails, or too few machines
+         have draw weight (review J2).
     """
+    settle_listings._jury_ready()
     e: settle_listings.Entry = settle_listings._entry(lid)
     assert e.active and e.listing.claimHash != empty(bytes32), "wrong state"
     assert not self.scoreOpen[lid], "challenge open"

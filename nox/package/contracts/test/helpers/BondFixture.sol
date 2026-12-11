@@ -62,6 +62,22 @@ abstract contract BondFixture is Test, StatementSigner {
         vm.roll(b);
     }
 
+    /// @dev The draw weight the J2 rule gives a machine now: its warmed
+    /// bond capped at DRAW_CAP_MULT minimum bonds, while Active with warmed
+    /// bond at least the minimum and free bond at least the seat lock.
+    function ruleWeight(bytes32 id) internal view returns (uint256) {
+        INoxMachineBondTypes.Machine memory m = bond.machineOf(id);
+        if (m.status != INoxMachineBondTypes.Status.Active) return 0;
+        uint256 min_ = bond.minBond();
+        uint256 warmed = m.bond - bond.warming(id);
+        (uint256 owed, uint256 debt) = bond.owingOf(id);
+        uint256 held = m.locked + owed + debt;
+        uint256 free = held >= m.bond ? 0 : m.bond - held;
+        if (warmed < min_ || free < min_ / 10) return 0;
+        uint256 cap_ = bond.DRAW_CAP_MULT() * min_;
+        return warmed < cap_ ? warmed : cap_;
+    }
+
     function clock() internal virtual {
         vm.roll(1_000);
         vm.warp(1_800_000_000);

@@ -180,3 +180,10 @@ def _forfeit_listing(lid: bytes32):
     if self.listings[lid].active:
         self.listings[lid].active = False
         log Delisted(listingId=lid)
+
+
+@internal
+@view
+def _jury_ready():
+    """New jury work starts only while the jury minimum holds (review J2)."""
+    assert staticcall bond.juryReady(), "too few machines"

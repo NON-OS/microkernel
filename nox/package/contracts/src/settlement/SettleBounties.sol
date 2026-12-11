@@ -17,6 +17,7 @@ abstract contract SettleBounties is SettleBountyClose {
         whenNotPaused
         returns (bytes32 bountyId)
     {
+        require(bond.juryReady(), "too few machines");
         if (claimEnd <= block.timestamp || revealEnd < claimEnd + 1 days) {
             revert BadWindows();
         }

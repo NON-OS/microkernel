@@ -104,6 +104,20 @@ does not lock or unlock; `withdrawBond` needs nothing owed. Each machine
 keeps one word of its epoch-start free bond, status and seats, written
 before any change in a later epoch, and the draw tree reads every node as
 the epoch began.
+
+Draw weight (J2): a machine weighs `min(warmed bond, DRAW_CAP_MULT *
+minBond)` (`DRAW_CAP_MULT` = 6) while Active with warmed bond at least
+`minBond`, free bond at least the seat lock and its release live, and
+nothing otherwise; `_sync` brings its slot, and the count of slots with
+weight, to that value after every change of status, bond, warming, locks,
+owing or release, and on `prune(machineId)`, which anyone may call. `drawn`
+is each weight now; `drawCount` is the count as the epoch began less every
+slot that lost its weight since, and `juryReady` is `drawCount() >=
+MIN_JURY_MACHINES` (25). A revoked release keeps its machines in the count
+until each is pruned. This reference has no genesis period, so it keeps no
+genesis class; the Vyper set counts that class in the jury. A later `setMinBond` (this
+reference only; the Vyper bond fixes `minBond`) takes effect on each
+machine at its next change.
 The total is credited in equal shares to the winning addresses; the
 remainder, or all of it with no winners, is spread over active bond.
 

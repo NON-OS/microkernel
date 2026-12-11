@@ -108,27 +108,33 @@
     "type": "struct DrawTree.Tree"
   },
   {
+    "label": "drawn",
+    "offset": 0,
+    "slot": 21,
+    "type": "mapping(bytes32 => uint256)"
+  },
+  {
     "label": "start",
     "offset": 0,
-    "slot": 19,
+    "slot": 22,
     "type": "mapping(bytes32 => uint256)"
   },
   {
     "label": "owing",
     "offset": 0,
-    "slot": 20,
+    "slot": 23,
     "type": "mapping(bytes32 => uint256)"
   },
   {
     "label": "_nameFallback",
     "offset": 0,
-    "slot": 21,
+    "slot": 24,
     "type": "string"
   },
   {
     "label": "_versionFallback",
     "offset": 0,
-    "slot": 22,
+    "slot": 25,
     "type": "string"
   }
 ]

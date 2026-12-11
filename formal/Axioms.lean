@@ -365,3 +365,9 @@ import Formal
 #print axioms Formal.Nox.Conserve.eth_conserves
 #print axioms Formal.Nox.Conserve.token_conserves
 #print axioms Formal.Nox.Conserve.wrap_without_bound
+#print axioms Formal.Nox.DrawCap.share_fifth
+#print axioms Formal.Nox.DrawCap.share_panel
+#print axioms Formal.Nox.DrawCap.panel_floor
+#print axioms Formal.Nox.DrawCap.juryCount_eq
+#print axioms Formal.Nox.DrawCount.count_bound
+#print axioms Formal.Nox.DrawCount.lose_exact

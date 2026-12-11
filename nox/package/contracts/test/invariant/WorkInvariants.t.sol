@@ -53,8 +53,8 @@ contract WorkInvariants is WorkFixture {
     }
 
     /// I1, I8, I11: the bond holds every bond and credit, no machine has
-    /// more locked than bonded, and the draw weight is the active bond
-    /// less what is still warming (I19).
+    /// more locked than bonded, and the draw weight is the sum of the
+    /// weights the capped rule of J2 gives (I19).
     function invariant_bondSolvencyAndLocks() public {
         uint256 bonds;
         for (uint256 i; i < city.length; ++i) {
@@ -64,10 +64,12 @@ contract WorkInvariants is WorkFixture {
         }
         assertEq(bonds, bond.totalBonded());
         assertGe(nox.balanceOf(address(bond)), bonds);
-        uint256 still;
+        uint256 drawn;
         for (uint256 i; i < city.length; ++i) {
-            still += bond.warming(city[i].machineId);
+            bytes32 id = city[i].machineId;
+            assertEq(bond.drawn(id), ruleWeight(id), "J2 draw weight");
+            drawn += bond.drawn(id);
         }
-        assertEq(liveWeight() + still, bond.totalActiveBond());
+        assertEq(liveWeight(), drawn);
     }
 }

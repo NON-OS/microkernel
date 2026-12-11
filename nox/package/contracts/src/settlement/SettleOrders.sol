@@ -33,6 +33,7 @@ abstract contract SettleOrders is SettleListings {
         whenNotPaused
         returns (bytes32 orderId)
     {
+        require(bond.juryReady(), "too few machines");
         Entry storage e = _usable(listingId, ESCROWED);
         orderId = _order(listingId, e.listing.price, maxPrice, true);
         Order storage o = orders[orderId];

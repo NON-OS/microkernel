@@ -43,7 +43,8 @@ Events: `Anchored`, `Attested`, `LockReleased`, `Challenged`, `Upheld`,
 
 Reverts: `"not paired"`, `"zero address"`, `"zero digest"`, `"already
 anchored"`, `"unknown anchor"`, `"not operator"`, `"already attested"`,
-`"wrong claim state"`, `"too many attesters"`, `"not attested"`,
+`"wrong claim state"`, `"too few machines"` (`challenge`; review J2),
+`"too many attesters"`, `"not attested"`,
 `"already released"`, `"still locked"`, `"no attesters"`, `"not jury"`,
 `"unknown jury"`, `"nothing to withdraw"`, and `nox_flow` reasons.
 

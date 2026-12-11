@@ -68,6 +68,61 @@ def set_client(who: address, yes: bool):
     self.isClient[who] = yes
 
 
+# Review J2: the jury minimum holds unless a test marks it short.
+short: public(bool)
+
+
+@external
+def set_short(yes: bool):
+    self.short = yes
+
+
+@external
+@view
+def drawCounts() -> (uint256, uint256, uint256):
+    # Count words with an old tag, so the jury reads their live value:
+    # enough for any draw floor unless set short.
+    if self.short:
+        return 0, 0, 0
+    return 1000, 0, 0
+
+
+@external
+@view
+def drawCount() -> uint256:
+    # The reference jury reads the count from its bond (JuryDraw.sol).
+    if self.short:
+        return 0
+    return 1000
+
+
+@external
+@view
+def genesis() -> uint256:
+    return 0
+
+
+@external
+@view
+def GENESIS_PERIOD() -> uint256:
+    return 0
+
+
+# The machines the jury asked to prune.
+pruned: public(HashMap[bytes32, bool])
+
+
+@external
+def prune(machine_id: bytes32):
+    self.pruned[machine_id] = True
+
+
+@external
+@view
+def juryReady() -> bool:
+    return not self.short
+
+
 @external
 @view
 def drawWeight() -> uint256:

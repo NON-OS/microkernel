@@ -37,7 +37,8 @@ contract BondForfeitTest is WorkFixture {
         assertEq(bond.warming(id), 0);
         assertEq(bond.drawWeight(), weight, "the draw reads the epoch start");
         nextEpoch();
-        assertEq(bond.drawWeight(), weight - 30 ether);
+        // Its warmed bond falls below the minimum bond: out of the draw (J2).
+        assertEq(bond.drawWeight(), weight - MIN_BOND);
     }
 
     /// A seat the free bond cannot cover is owed; forfeiting it leaves debt,

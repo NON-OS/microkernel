@@ -28,6 +28,55 @@ Immutables: bond, settlement, up to four clients, token.
 | `finalize(jid)` | anyone | After an unappealed window, makes the decision final and reports it. |
 | `withdrawCredit(to)` | credit holder | Sends all of the credit of the caller. |
 
+Jury minimum (review J2): `juryReady()` is true while `drawCount()` is
+at least `MIN_JURY_MACHINES` (25); the bond `juryReady()` returns it. The settlement refuses
+`buyEscrowed`, `challengeScore` and a bounty `post`, the registry
+`challenge` and the proof bounty `post` and `postSealed` with
+`"too few machines"` otherwise, each with one call to the bond, which
+asks the jury. A panel
+already open, and a contest of an order already held, are never refused:
+they draw as before, and a panel that cannot seat five fails into the
+refund its opener already pays.
+
+`drawCount()`, worked out by the jury from the words the bond stores
+(`drawCounts`), is the machines with draw weight when the epoch began, less
+every one that lost its weight since. Until `genesisEnd`, the bond genesis
+plus its `GENESIS_PERIOD`, which the jury reads from the bond at
+construction, every machine counts; after it, only the machines that were
+not on a genesis release when the epoch began, so the end of that period
+drops the genesis machines from the count at once, with no call. A
+reattest off a genesis release is not a loss; one onto a genesis release
+counts as a loss of the other class, so the count stays at most the
+machines a draw can seat in both regimes (`Formal/Nox/DrawCount.lean`,
+`count_bound`), and exact when machines only lose weight (`lose_exact`). A machine weighs only while
+its latest release counts. `prune(machineId)`, open to anyone, brings one
+machine to the weight it should have now; `reattest` and every change of
+bond, locks, status or warming do the same, and the draw prunes every
+machine it skips as not drawable.
+
+Concentration (`Formal/Nox/DrawCap.lean`). Every counted weight lies in
+`[minBond, 6 minBond]`, so one machine beside 24 or more others holds at
+most 6 / (6 + 24) = 1/5 of the draw (`share_fifth`). A draw seats only if
+`drawCount()` is at least the number of exclusions plus `MIN_DRAWABLE`
+(11), as each exclusion removes at most one counted machine; otherwise it
+is SHORT and the refund path runs. With 11 or more machines it may seat,
+one capped machine holds at most 6 / 16 = 37.5% of their weight
+(`panel_floor`, `share_panel`). Seats are distinct, so one machine takes
+at most one seat of five in any case. With no release refute pending, the
+count split by class equals the machines a draw can seat
+(`juryCount_eq`). Residual gap: a release refuted in the registry keeps
+its machines in the count until each is pruned, by anyone or by a draw
+that samples it, so until then the 6 / 16 bound can be exceeded among
+the machines a draw can still seat.
+
+`drawCount()` falls in the epoch a machine leaves, so after a seed is
+public an owner whose exit brings the count below the floor turns that
+draw SHORT. The seats cannot be moved this way; SHORT refunds the opener
+as any failed panel does; and the exit costs the owner its place: its
+bond stays held for `EXIT_DELAY` (21 days) after `requestExit` and the
+machine cannot return to the draw, as no call takes an exiting machine
+back to active.
+
 When seats are settled, a juror keeps its seat by revealing a vote equal
 to the outcome (or, with no decision, by revealing at all). The others
 forfeit up to the seat lock from free bond through `forfeit`, shared by
@@ -58,3 +107,4 @@ withdraw"`, `"not first"`, and the reasons of `nox_flow`.
 | commit, reveal and appeal windows | 2 days each |
 | appeal deposit | 5 seat locks |
 | outcome bits | 8 |
+| `MIN_JURY_MACHINES` | 25 |

@@ -70,6 +70,7 @@ abstract contract BondSlash is BondState, EIP712 {
         m.locked = 0;
         m.status = Status.Slashed;
         m.rewardDebt = 0;
+        _sync(machineId);
         totalBonded -= amount;
         uint256 toProver = amount / 2;
         credit[prover] += toProver;

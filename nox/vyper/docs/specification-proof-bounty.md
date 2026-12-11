@@ -59,7 +59,8 @@ Views: `bountyOf`, `SUBJECT_PROOF`, `MAX_CLAIMS`, `MIN_REVEAL`,
 Events: `Posted`, `Committed`, `Revealed`, `Judging`, `Won`, `Unmet`,
 `Defaulted`, `SealKeySet`, `Sealed`, `Credited`, `CreditWithdrawn`.
 
-Reverts: `"not paired"`, `"zero address"`, `"bad windows"`, `"zero
+Reverts: `"not paired"`, `"zero address"`, `"too few machines"` (`post`,
+`postSealed`; review J2), `"bad windows"`, `"zero
 reward"`, `"wrong state"`, `"too late"`, `"too early"`, `"too many
 claims"`, `"not operator"`, `"already claimed"`, `"not claimant"`,
 `"already revealed"`, `"commit mismatch"`, `"not jury"`, `"unknown

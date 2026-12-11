@@ -31,37 +31,37 @@ cost depends on state.
 
 | Contract | Call | Execution | Refund | Transaction |
 |---|---|---:|---:|---:|
-| NoxMachineBond | `register` | 490,650 | 0 | 522,214 |
-| NoxMachineBond | `topUpBond` | 90,440 | 9,600 | 102,616 |
-| NoxMachineBond | `warm` | 147,377 | 4,800 | 164,153 |
+| NoxMachineBond | `register` | 490,908 | 0 | 522,972 |
+| NoxMachineBond | `topUpBond` | 95,169 | 9,600 | 107,345 |
+| NoxMachineBond | `warm` | 245,071 | 4,800 | 261,847 |
 | NoxReleaseRegistry | `publish` | 113,375 | 0 | 135,975 |
-| NoxReleaseRegistry | `attest` | 276,673 | 0 | 299,273 |
-| NoxReleaseRegistry | `releaseLock` | 79,167 | 4,800 | 96,455 |
-| NoxMachineBond | `reattest` | 198,845 | 0 | 226,493 |
-| NoxWorkSettlement | `list` | 294,381 | 0 | 321,673 |
-| NoxWorkSettlement | `buy` | 404,069 | 19,900 | 405,945 |
+| NoxReleaseRegistry | `attest` | 287,595 | 0 | 310,195 |
+| NoxReleaseRegistry | `releaseLock` | 94,108 | 4,800 | 111,396 |
+| NoxMachineBond | `reattest` | 227,876 | 0 | 255,524 |
+| NoxWorkSettlement | `list` | 305,299 | 0 | 332,591 |
+| NoxWorkSettlement | `buy` | 404,067 | 19,900 | 405,943 |
 | NoxWorkSettlement | `withdraw_credit` | 48,808 | 4,800 | 65,440 |
-| NoxWorkSettlement | `buyEscrowed` | 227,720 | 0 | 249,508 |
+| NoxWorkSettlement | `buyEscrowed` | 238,596 | 0 | 260,384 |
 | NoxWorkSettlement | `confirm` | 92,163 | 9,600 | 104,127 |
 | NoxWorkSettlement | `collect` | 143,463 | 9,600 | 155,439 |
 | NoxWorkSettlement | `open` | 195,055 | 0 | 217,371 |
 | NoxWorkSettlement | `topUp` | 54,459 | 0 | 76,235 |
 | NoxWorkSettlement | `settle` | 129,484 | 0 | 154,688 |
 | NoxWorkSettlement | `close` | 74,391 | 4,800 | 91,155 |
-| NoxWorkSettlement | `post` | 273,180 | 9,600 | 285,720 |
-| NoxWorkSettlement | `claimBounty` | 159,198 | 0 | 184,626 |
+| NoxWorkSettlement | `post` | 284,008 | 9,600 | 296,548 |
+| NoxWorkSettlement | `claimBounty` | 170,118 | 0 | 195,546 |
 | NoxWorkSettlement | `openVault` | 362,321 | 0 | 384,909 |
-| NoxJury | `draw` | 832,223 | 0 | 853,799 |
-| NoxJury | `commitVote` | 89,298 | 0 | 111,886 |
-| NoxJury | `revealVote` | 109,864 | 0 | 132,604 |
-| NoxJury | `resolve` | 298,704 | 0 | 320,280 |
-| NoxJury | `finalize` | 827,096 | 52,800 | 795,872 |
-| NoxReleaseRegistry | `challenge` | 456,268 | 9,600 | 468,756 |
-| NoxMachineBond | `proveEquivocation` | 285,487 | 4,800 | 309,539 |
-| NoxMachineBond | `withdrawCredit` | 48,810 | 9,600 | 60,642 |
-| NoxMachineBond | `claimRewards` | 102,966 | 0 | 124,542 |
-| NoxMachineBond | `requestExit` | 191,622 | 4,800 | 208,398 |
-| NoxMachineBond | `withdrawBond` | 60,068 | 4,800 | 76,844 |
+| NoxJury | `draw` | 854,635 | 0 | 876,211 |
+| NoxJury | `commitVote` | 89,296 | 0 | 111,896 |
+| NoxJury | `revealVote` | 109,839 | 0 | 132,579 |
+| NoxJury | `resolve` | 298,671 | 0 | 320,247 |
+| NoxJury | `finalize` | 941,154 | 52,800 | 909,930 |
+| NoxReleaseRegistry | `challenge` | 467,074 | 9,600 | 479,562 |
+| NoxMachineBond | `proveEquivocation` | 334,648 | 9,600 | 353,900 |
+| NoxMachineBond | `withdrawCredit` | 48,808 | 9,600 | 60,640 |
+| NoxMachineBond | `claimRewards` | 102,964 | 0 | 124,540 |
+| NoxMachineBond | `requestExit` | 223,663 | 9,600 | 235,639 |
+| NoxMachineBond | `withdrawBond` | 60,066 | 4,800 | 76,842 |
 
 The test fails when any figure moves. The table is rewritten in place by:
 

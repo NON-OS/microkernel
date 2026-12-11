@@ -72,6 +72,8 @@ import Formal.Nox.AttestSlot
 import Formal.Nox.Reward
 import Formal.Nox.Deploy
 import Formal.Nox.DrawEpoch
+import Formal.Nox.DrawCap
+import Formal.Nox.DrawCount
 import Formal.Nox.Token
 import Formal.Nox.EscrowRun
 import Formal.Nox.BountyRun

@@ -31,16 +31,16 @@ N = 10
 FEE, STAKE = 10**17, 10**18
 
 
-def deploy():
+def deploy(n=N):
     p256.install()
     set_history()
     boa.env.time_travel(blocks=300)
     k = Kit.__new__(Kit)
     k.token = load("token.vy", 0)
-    k.keys = [p256.keypair(200 + i) for i in range(N)]
-    k.eks = [keccak(b"dek%d" % i) for i in range(N)]
+    k.keys = [p256.keypair(200 + i) for i in range(n)]
+    k.eks = [keccak(b"dek%d" % i) for i in range(n)]
     k.levels = tree([leaf(e, x, y) for e, (_, x, y) in zip(k.eks, k.keys)])
-    k.ops = [keys.PrivateKey(keccak(b"dop%d" % i)) for i in range(N)]
+    k.ops = [keys.PrivateKey(keccak(b"dop%d" % i)) for i in range(n)]
     k.q = quote(b"\x00" * 32)
     k.image = k.image_of(DIGEST)
     k.release = k.release_of(DIGEST)
@@ -64,22 +64,48 @@ def op(k, i):
     return k.ops[i].public_key.to_checksum_address()
 
 
+# The jury minimum (review J2): a release challenge needs 25 machines.
+JN = 25
+
+
+def starve(k, mids):
+    """Locks all free bond of `mids` for the settlement: each loses its draw
+    weight and the jury count falls at once (review J2), so a draw that
+    excludes nine is short of the floor. Returns what feed() unlocks."""
+    locked = [(m, k.b.freeBond(m)) for m in mids]
+    with boa.env.prank(k.s.address):
+        for m, a in locked:
+            k.b.lock(m, a)
+    return locked
+
+
+def feed(k, locked):
+    """Unlocks what starve() locked; the weight counts again from the next
+    epoch."""
+    with boa.env.prank(k.s.address):
+        for m, a in locked:
+            k.b.unlock(m, a)
+    mine_with_hashes(7200)
+
+
 def owes(k, people):
     b = k.b
     return b.totalBonded() + sum(b.credit(a) for a in people) + b.reserved() + b.undistributed()
 
 
 def test_the_four_contracts_work_together():
-    k = deploy()
+    # 25 machines: the jury minimum a release challenge needs (review J2).
+    n = 25
+    k = deploy(n)
     zero = b"\x00" * 32
-    mids = [k.register(i, 10 * MIN_BOND, anchor=zero) for i in range(N)]
+    mids = [k.register(i, 10 * MIN_BOND, anchor=zero) for i in range(n)]
     boa.env.time_travel(seconds=7 * DAY)
     for m in mids:
         k.b.warm(m)
     # Warmed weight joins the draw from the next epoch on (review J1).
     assert k.b.drawWeight() == 0
     mine_with_hashes(7200)
-    assert k.b.drawWeight() == 10 * N * MIN_BOND
+    assert k.b.drawWeight() == 6 * n * MIN_BOND, "each weight capped at 6 minimum bonds"
 
     # A new release, rebuilt by three machines, accepted after the window.
     r2 = k.release_of(b"\x22" * 32)
@@ -130,7 +156,7 @@ def test_the_four_contracts_work_together():
         assert k.b.machineOf(mids[i])[3] == 4
     assert k.b.credit(challenger) == 3 * 5 * MIN_BOND
     assert k.reg.credit(challenger) == STAKE
-    people = [op(k, i) for i in range(N)] + [challenger]
+    people = [op(k, i) for i in range(n)] + [challenger]
     assert k.token.balanceOf(k.b.address) == owes(k, people)
 
     # The genesis period ends: only the machine on an accepted release counts.

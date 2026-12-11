@@ -15,10 +15,12 @@ from eth_hash.auto import keccak
 
 from bond_kit import MIN_BOND
 from jury_kit import mine_with_hashes
-from test_nox_deploy import DAY, FEE, N, STAKE, deploy, op
+from test_nox_deploy import DAY, FEE, STAKE, deploy, op
 
 EPOCH = 7200
 ZERO = b"\x00" * 32
+# The jury minimum (review J2): a release challenge needs 25 machines.
+N = 25
 
 
 def into_fresh_epoch(at=10):
@@ -35,11 +37,18 @@ def first_point(k, jid):
     return int.from_bytes(keccak(encode(["bytes32", "uint256"], [seed, 0])), "big")
 
 
+def capped(bond):
+    """The draw weight of a warmed bond with free bond for a seat (review
+    J2): none below the minimum bond, at most six of them."""
+    return 0 if bond < MIN_BOND else min(bond, 6 * MIN_BOND)
+
+
 def owner_of_point(k, mids, h, less):
-    """The machine whose cumulative draw range, in slot order and at its bond
-    less `less`, holds h modulo the total, and that point."""
+    """The machine whose cumulative draw range, in slot order and at the
+    weight of its bond less `less`, holds h modulo the total, and that
+    point."""
     rows = sorted(mids, key=lambda m: k.b.machineOf(m)[1])
-    weights = [k.b.machineOf(m)[9] - less.get(m, 0) for m in rows]
+    weights = [capped(k.b.machineOf(m)[9] - less.get(m, 0)) for m in rows]
     u, lo = h % sum(weights), 0
     for m, w in zip(rows, weights):
         if u < lo + w:
@@ -48,7 +57,7 @@ def owner_of_point(k, mids, h, less):
 
 
 def ready(top_up=False, last=10 * MIN_BOND, bond=10 * MIN_BOND):
-    k = deploy()
+    k = deploy(N)
     mids = [k.register(i, last if i == N - 1 else bond, anchor=ZERO) for i in range(N)]
     boa.env.time_travel(seconds=7 * DAY)
     for m in mids:
@@ -160,12 +169,11 @@ def test_a_draw_past_its_epoch_moves_its_draw_block():
 
 def test_panels_draw_in_order_and_a_failing_head_does_not_stall():
     k, mids = ready()
-    # A release challenge whose jury excludes its nine attesters: one
-    # machine is left, so that panel cannot seat five.
+    # A release challenge whose jury excludes its nine attesters.
     r = k.release_of(b"\x66" * 32)
     with boa.env.prank(op(k, N - 1)):
         a = k.reg.publish(b"\x67" * 32, b"\x68" * 32, r)
-    for i in range(N - 1):
+    for i in range(9):
         with boa.env.prank(op(k, i)):
             k.reg.attest(a, mids[i], r)
     challenger = boa.env.generate_address("challenger")
@@ -174,10 +182,15 @@ def test_panels_draw_in_order_and_a_failing_head_does_not_stall():
         k.token.approve(k.reg.address, FEE + STAKE)
         short = k.reg.challenge(a, r)
     later = open_panel(k, b"\x07" * 32)
+    # Six exits leave 19 counted: below the nine exclusions plus 11, so the
+    # challenge panel is short, while the later panel needs only 11.
+    for m in mids[9:15]:
+        with boa.env.prank(k.b.ownerOf(m)):
+            k.b.requestExit(m)
     mine_with_hashes(6)
     with boa.reverts("not first"):
         k.jury.draw(later)
     k.jury.draw(short)
-    assert k.jury.panelOf(short)[2] == 4, "failed: one machine cannot seat five"
+    assert k.jury.panelOf(short)[2] == 4, "failed: short of the drawable floor"
     k.jury.draw(later)
     assert k.jury.panelOf(later)[3] == 5

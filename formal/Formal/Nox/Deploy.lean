@@ -71,6 +71,7 @@ def surface : List Entry :=
     ⟨bond, "warm", open_⟩, ⟨bond, "requestExit", open_⟩, ⟨bond, "withdrawBond", open_⟩,
     ⟨bond, "claimRewards", open_⟩, ⟨bond, "withdrawCredit", open_⟩,
     ⟨bond, "proveEquivocation", open_⟩, ⟨bond, "proveContradiction", open_⟩,
+    ⟨bond, "prune", open_⟩,
     ⟨jury, "open", paired [settlement, registry, proofBounty]⟩,
     ⟨jury, "draw", open_⟩, ⟨jury, "commitVote", open_⟩, ⟨jury, "revealVote", open_⟩,
     ⟨jury, "resolve", open_⟩, ⟨jury, "appeal", open_⟩, ⟨jury, "finalize", open_⟩,

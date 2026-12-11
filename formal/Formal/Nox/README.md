@@ -99,3 +99,16 @@ that hold, settle, refund, pay a pool share and withdraw.
   deadline check, so it covers more runs than the contract has); and every
   call keeps the escrow invariant and solvency, so the escrow results
   hold with the forwarder.
+- `weight_cap`, `weight_floor`, `share_bound`, `share_fifth`,
+  `share_panel`, `panel_floor`, `juryCount_eq` (`DrawCap.lean`): review J2.
+  A draw weight is the warmed bond capped at six minimum bonds and only
+  while the machine could take a seat, so every counted weight lies in
+  `[m, 6 m]`; one machine beside 24 others holds at most 1/5 of the draw,
+  and among 11 or more a panel can seat at most 6/16. With no release
+  refute pending, the count split by genesis class equals the slots a draw
+  can seat, at the end of the genesis period included.
+- `count_bound`, `lose_exact` (`DrawCount.lean`): the jury count of
+  `jury_state._draw_count` over the epoch words of `bond_draw.vy`, with
+  every slot free to lose, join or move between classes in the epoch, is
+  at most the slots a draw can seat in both regimes (genesis releases
+  counting or not), and exact when slots only lose weight.

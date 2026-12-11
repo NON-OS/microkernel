@@ -107,6 +107,7 @@ Events: `FeeTaken`, `CreditWithdrawn`, `PoolClaimed`, `PoolRolled`,
 won, 2 unmet, 3 lapsed, 4 void).
 
 Reverts: `"not paired"`, `"zero address"`, `"bad cap"`, `"over cap"`,
+`"too few machines"` (`buyEscrowed`, `challengeScore`, `post`; review J2),
 `"listing exists"`, `"bad listing"`, `"stake too small"`, `"bad
 statement"`, `"machine inactive"`, `"unknown listing"`, `"wrong price
 model"`, `"not operator"`, `"price above"`, `"not buyer"`, `"wrong

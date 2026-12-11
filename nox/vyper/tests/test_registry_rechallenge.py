@@ -16,29 +16,29 @@ from eth_hash.auto import keccak
 
 from bond_kit import MIN_BOND
 from jury_kit import mine_with_hashes
-from test_nox_deploy import DAY, FEE, N, STAKE, deploy, op
+from test_nox_deploy import DAY, FEE, JN, STAKE, deploy, feed, op, starve
 
 ZERO = b"\x00" * 32
 
 
 def attested():
-    k = deploy()
-    mids = [k.register(i, 10 * MIN_BOND, anchor=ZERO) for i in range(N)]
+    k = deploy(JN)
+    mids = [k.register(i, 10 * MIN_BOND, anchor=ZERO) for i in range(JN)]
     boa.env.time_travel(seconds=7 * DAY)
     for m in mids:
         k.b.warm(m)
     release = k.release_of(b"\x22" * 32)
-    with boa.env.prank(op(k, N - 1)):
+    with boa.env.prank(op(k, JN - 1)):
         anchor = k.reg.publish(b"\x51" * 32, b"\x52" * 32, release)
-    for i in range(N - 1):
+    for i in range(9):
         with boa.env.prank(op(k, i)):
             k.reg.attest(anchor, mids[i], release)
     boa.env.time_travel(seconds=7 * DAY + 1)
-    return k, anchor, release
+    return k, mids, anchor, release
 
 
 def test_a_claim_whose_jury_failed_is_challenged_again_one_jury_at_a_time():
-    k, anchor, release = attested()
+    k, mids, anchor, release = attested()
     cid = keccak(encode(["bytes32", "bytes32"], [anchor, release]))
     challenger = boa.env.generate_address("challenger")
     k.token.mint(challenger, 3 * (FEE + STAKE))
@@ -53,8 +53,10 @@ def test_a_claim_whose_jury_failed_is_challenged_again_one_jury_at_a_time():
                 k.reg.challenge(anchor, release)
         assert jid not in juries and k.reg.claimOfJury(jid) == cid
         juries.append(jid)
+        locked = starve(k, mids[9:15])
         mine_with_hashes(6)
         k.jury.draw(jid)
+        feed(k, locked)
         assert k.jury.panelOf(jid)[2] == 4, "the jury failed"
         assert k.reg.claimOf(cid)[2] == 1, "the claim reopened"
     assert k.reg.challenges(cid) == 3

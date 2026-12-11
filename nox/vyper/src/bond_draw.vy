@@ -34,6 +34,19 @@ VALUE_MAX: constant(uint256) = 2**112 - 1
 # written).
 node: HashMap[uint256, uint256]
 total: uint256
+# The number of slots with weight above zero, in the same word form, so a
+# draw and the jury minimum read it as it stood when the epoch began
+# (review J2).
+count: uint256
+# Of those, the slots whose release is a genesis release, in the same word
+# form, so they leave the jury count at once when GENESIS_PERIOD ends.
+gcount: uint256
+# The slots that lost their weight in the current epoch, by the class they
+# had: the other class in bits 0..111, the genesis class in 112..223, the
+# tag in 224..255; a move into the genesis class counts in the other. The
+# jury counts the slots of the epoch start less these
+# (jury_state._draw_count).
+downs: uint256
 
 
 @internal
@@ -81,6 +94,60 @@ def _total() -> uint256:
 @view
 def _live_total() -> uint256:
     return self.total & VALUE_MAX
+
+
+@internal
+@view
+def _count() -> uint256:
+    """The slots with weight above zero when the current epoch began."""
+    return self._read(self.count)
+
+
+@internal
+@view
+def _gcount() -> uint256:
+    """The genesis slots with weight when the current epoch began."""
+    return self._read(self.gcount)
+
+
+@internal
+@view
+def _downs() -> (uint256, uint256):
+    """The slots that left the other class and the genesis class in the
+    current epoch."""
+    w: uint256 = self.downs
+    if (w >> 224) < self._tag():
+        return 0, 0
+    return w & VALUE_MAX, (w >> VALUE_BITS) & VALUE_MAX
+
+
+@internal
+def _join(genesis: bool):
+    """A slot takes weight in a class."""
+    self.count = self._write(self.count, (self.count & VALUE_MAX) + 1)
+    if genesis:
+        self.gcount = self._write(self.gcount, (self.gcount & VALUE_MAX) + 1)
+
+
+@internal
+def _leave(genesis: bool, lost: bool):
+    """A slot leaves the class it had weight in, to zero or to the other
+    class. The epoch records it in that class when `lost`: a loss of
+    weight, or a move into the genesis class. A move out of the genesis
+    class is not recorded: the slot stays counted while that class is, and
+    a later loss is recorded in the other class."""
+    self.count = self._write(self.count, (self.count & VALUE_MAX) - 1)
+    if genesis:
+        self.gcount = self._write(self.gcount, (self.gcount & VALUE_MAX) - 1)
+    if lost:
+        n: uint256 = 0
+        g: uint256 = 0
+        n, g = self._downs()
+        if genesis:
+            g += 1
+        else:
+            n += 1
+        self.downs = n | (g << VALUE_BITS) | (self._tag() << 224)
 
 
 @internal

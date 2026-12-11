@@ -23,10 +23,11 @@ contract BondInvariants is BondFixture {
         targetContract(address(handler));
     }
 
-    /// I19: the draw weight is the active bond less what is still warming,
-    /// and no machine's warming bond waits longer than one WARMUP.
+    /// I19: no warming bond is drawn, and no warming bond waits longer than
+    /// one WARMUP; each draw weight follows the capped rule of J2.
     function invariant_warmingBondIsNeverDrawn() public {
         uint256 still;
+        uint256 drawn;
         for (uint256 i; i < handler.count(); ++i) {
             bytes32 id = handler.machineIds(i);
             INoxMachineBondTypes.Machine memory m = bond.machineOf(id);
@@ -35,7 +36,10 @@ contract BondInvariants is BondFixture {
             assertLe(w, m.bond);
             if (w != 0) assertLe(bond.warmAt(id), vm.getBlockTimestamp() + bond.WARMUP());
             still += w;
+            assertEq(bond.drawn(id), ruleWeight(id), "J2 draw weight");
+            drawn += bond.drawn(id);
         }
-        assertEq(liveWeight() + still, bond.totalActiveBond());
+        assertLe(drawn, bond.totalActiveBond() - still);
+        assertEq(liveWeight(), drawn);
     }
 }
