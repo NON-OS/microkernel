@@ -101,7 +101,13 @@ records every NONOS-type partition on the disk of the store (`flow_areas.rs`,
 
 The half of Uninstall (`flow_unpartition.rs`) reads the partition list again
 before each erase, finds each area by its GPT UUID, and erases only while
-the recorded areas follow the store directly with nothing between.
+the recorded areas follow the store directly with nothing between. A run
+of `partition` cut off between adding an area and recording it leaves an
+area no line names; with the store on record, a boot-type partition
+directly after the store and a data-type one directly after that can only
+be that run, so uninstall takes each into the empty slot of the record
+and removes it (`flow_unrecorded.rs`). A partition of the type anywhere
+else is never taken.
 `diskutil` renumbers slices on every add and erase, so a device name read
 earlier is never used. It then grows the store back and compares its size
 with the size recorded before the shrink.
