@@ -106,6 +106,7 @@ mod split;
 mod split_load;
 mod split_refusals;
 mod stats;
+mod thousand_agents;
 mod tide;
 mod tiers;
 mod tiers_refused;
