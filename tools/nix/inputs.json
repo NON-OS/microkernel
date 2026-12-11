@@ -5448,6 +5448,7 @@
    ".cargo",
    "VERSION",
    "abi/receipt_chain.toml",
+   "docs/using/build-an-app.md",
    "nonos-bench",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/security/local_build/rules_admit.rs",
@@ -5499,6 +5500,7 @@
    "userland/toolkit"
   ],
   "md": [
+   "docs/using/build-an-app.md",
    "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
    "userland/nonos_dev/templates/rust/cargo-config.toml",
@@ -9518,12 +9520,14 @@
   "include": [
    ".cargo",
    "abi/receipt_chain.toml",
+   "docs/using/build-an-app.md",
    "src/security/local_build/rules_admit.rs",
    "userland/nonos_dev",
    "userland/nonos_dev/templates/rust/app.manifest",
    "userland/nonos_dev/templates/rust/cargo-config.toml"
   ],
   "md": [
+   "docs/using/build-an-app.md",
    "userland/nonos_dev/templates/rust/app.manifest",
    "userland/nonos_dev/templates/rust/cargo-config.toml"
   ],
