@@ -53,6 +53,7 @@ pub fn follow() -> bool {
         PORT.store(0, Ordering::Relaxed);
         return false;
     };
+    super::motion_follow::follow(port);
     let high_contrast = get_bool(port, Field::HighContrast).unwrap_or(false);
     let choice = APPLIED_BIT | (u32::from(high_contrast) << 8) | u32::from(index);
     if APPLIED.load(Ordering::Relaxed) == choice {
