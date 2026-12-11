@@ -16,7 +16,7 @@
 
 //! One line of results per project, and the summary: the autonomy rate, the
 //! share of projects that shipped with every sealed test green and no help,
-//! overall and by tier.
+//! overall and by tier, and the finished projects per hour of wall time.
 
 use serde_json::{json, Value};
 
@@ -94,7 +94,15 @@ pub fn summary(entries: &[Entry], engine: &str) -> (Value, String) {
     text.push_str(&format!(
         "  planner's own plan used in {planned}/{n}; {tokens} tokens in all, {each}\n"
     ));
-    let v = json!({"engine": engine, "autonomous": ok, "projects": n, "rate": pct(ok, n), "tiers": tiers, "tokens": tokens, "tokens_per_finished": per});
+    // Finished projects per hour of the wall time of the whole run, every
+    // the time of the project counted, the ones that did not finish among them (C2).
+    let wall: u64 = entries.iter().map(|e| e.wall_s).sum();
+    let hourly = (wall > 0).then(|| ok as f64 * 3600.0 / wall as f64);
+    text.push_str(&match hourly {
+        Some(h) => format!("  {ok} finished in {wall} s of wall time, {h:.2} per hour\n"),
+        None => String::from("  no wall time recorded\n"),
+    });
+    let v = json!({"engine": engine, "autonomous": ok, "projects": n, "rate": pct(ok, n), "tiers": tiers, "tokens": tokens, "tokens_per_finished": per, "wall_s": wall, "finished_per_hour": hourly});
     (v, text)
 }
 
