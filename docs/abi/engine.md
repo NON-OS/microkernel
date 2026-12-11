@@ -70,7 +70,9 @@ the sender of `open_session`, and answers `submit`, `poll`, `cancel`,
 `hibernate`, `resume`, `close_session` and `record` for that session only
 to that process; any other gets `ENOENT`, the answer for a session that does
 not exist, so trying ids learns nothing. Receipts name digests alone and
-are any to check.
+are any to check. Before a session opens, the engine closes every
+session whose opener has exited, so its cache is freed and a later process
+the kernel gives the same pid finds none of them.
 
 `put_prefix` processes a token prefix once and keeps its cache; sessions
 opened on that prefix start from it without recomputing or copying it. Its

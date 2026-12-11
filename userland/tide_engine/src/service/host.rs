@@ -47,4 +47,9 @@ pub trait Host {
 
     /// Appends a record to the event log.
     fn log(&mut self, kind: u16, source: u16, body: &[u8]);
+
+    /// Whether the process `pid` is still running. A session owner that
+    /// is not has its sessions closed before another opens, so none is
+    /// left for a later process the kernel gives the same pid.
+    fn alive(&self, pid: u32) -> bool;
 }

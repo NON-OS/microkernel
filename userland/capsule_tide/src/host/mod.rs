@@ -111,4 +111,8 @@ impl Host for TideHost {
     fn log(&mut self, kind: u16, source: u16, body: &[u8]) {
         crate::stats::line(kind, source, body);
     }
+
+    fn alive(&self, pid: u32) -> bool {
+        nonos_libc::mk_pid_alive(pid)
+    }
 }

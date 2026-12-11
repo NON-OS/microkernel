@@ -20,6 +20,7 @@ use super::dispatch::{done, only, reply};
 use super::table::Named;
 use super::{Host, Service};
 use crate::engine::SessionSpec;
+use alloc::vec::Vec;
 use tide_abi::{errno, Handle, Op, OpenSession, Reader};
 
 impl Service {
@@ -32,6 +33,7 @@ impl Service {
     ) -> Result<usize, i32> {
         let req: OpenSession = only(r)?;
         done(r)?;
+        self.reap(host);
         if req.draft != 0 {
             self.attach_draft(host, req.model, req.draft)?;
         }
@@ -54,6 +56,24 @@ impl Service {
         let id = self.session_id();
         self.sessions.push(Named { id, owner: caller, model: req.model, local });
         reply(out, Op::OpenSession, &Handle { id }, &[])
+    }
+
+    /// Closes every session whose opener has exited, freeing its cache.
+    fn reap(&mut self, host: &dyn Host) {
+        let mut owners: Vec<u32> = self.sessions.iter().map(|s| s.owner).collect();
+        owners.sort_unstable();
+        owners.dedup();
+        owners.retain(|&pid| !host.alive(pid));
+        let gone: Vec<Named> =
+            self.sessions.iter().filter(|s| owners.contains(&s.owner)).copied().collect();
+        for n in gone {
+            // The engine holds every session the table names: its close
+            // answers only ENOENT, for one it no longer has.
+            if let Ok(m) = self.model(n.model) {
+                m.engine.close_session(n.local).ok();
+            }
+            self.sessions.retain(|s| s.id != n.id);
+        }
     }
 
     /// Pairs the engine of a model with a draft model before its first session;

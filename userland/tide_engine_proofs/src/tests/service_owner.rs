@@ -20,7 +20,7 @@
 use super::forward::open;
 use super::service_wire::*;
 use crate::host::Tiny;
-use tide_abi::{errno, Handle, Op, Poll};
+use tide_abi::{errno, Handle, Op, Poll, Status};
 use tide_engine::service::Service;
 
 const OTHER: u32 = CALLER + 1;
@@ -54,4 +54,25 @@ fn another_process_cannot_touch_a_session_it_did_not_open() {
     assert_eq!(call(s, &mut h, Op::Record, &record, &[]).0, 0);
     assert_eq!(call(s, &mut h, Op::Poll, &poll, &[]).0, 0);
     assert_eq!(call(s, &mut h, Op::CloseSession, &Handle { id: sess }, &[]).0, 0);
+}
+
+#[test]
+fn a_dead_owner_s_sessions_go_before_its_pid_is_given_again() {
+    // A process exits with a session open. The next open_session reaps it,
+    // so a later process the kernel hands the same pid finds nothing.
+    let models = [open("qwen3")];
+    let kept = kept(&models);
+    let mut h = Tiny::new(&kept);
+    let mut svc = Service::default();
+    let model = open_model(&mut svc, &mut h, kept[0].sha256);
+    let (_, sess) = call(&mut svc, &mut h, Op::OpenSession, &session(model, 0, 0), &[]);
+    let sess = get::<Handle>(&sess).id;
+    h.dead.push(CALLER);
+    let (status, _) = call_as(OTHER, &mut svc, &mut h, Op::OpenSession, &session(model, 0, 0), &[]);
+    assert_eq!(status, 0);
+    h.dead.clear();
+    let (_, status) = call(&mut svc, &mut h, Op::Status, &EmptyBody, &[]);
+    assert_eq!(get::<Status>(&status).sessions_alive, 1, "the dead owner's cache is freed");
+    let reused = call(&mut svc, &mut h, Op::CloseSession, &Handle { id: sess }, &[]).0;
+    assert_eq!(reused, errno::ENOENT, "a new process with the dead one's pid");
 }

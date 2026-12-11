@@ -43,6 +43,8 @@ pub struct Tiny<'a> {
     pub clock: Cell<u64>,
     /// Records logged: kind, source, body.
     pub events: Vec<(u16, u16, Vec<u8>)>,
+    /// Processes that have exited.
+    pub dead: Vec<u32>,
 }
 
 impl<'a> Tiny<'a> {
@@ -53,6 +55,7 @@ impl<'a> Tiny<'a> {
             shelf: Shelf::default(),
             clock: Cell::new(0),
             events: Vec::new(),
+            dead: Vec::new(),
         }
     }
 }
@@ -124,5 +127,9 @@ impl<'a> Host for Tiny<'a> {
 
     fn log(&mut self, kind: u16, source: u16, body: &[u8]) {
         self.events.push((kind, source, body.to_vec()));
+    }
+
+    fn alive(&self, pid: u32) -> bool {
+        !self.dead.contains(&pid)
     }
 }
