@@ -19,7 +19,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_proc_output, mk_tool_run, mk_wait};
+use nonos_libc::{slice::bytes::proc_output_into, mk_tool_run, mk_wait};
 
 const TOOL: &[u8] = b"tool.model-fetch";
 const ETIMEDOUT: i64 = -110;
@@ -51,5 +51,5 @@ pub(super) fn run(verb: &[u8], tier: &str) -> Result<i64, i64> {
 /* Read and drop what the fetcher has written so far. */
 fn drain(pid: u32) {
     let mut line = [0u8; LINE];
-    while mk_proc_output(pid, line.as_mut_ptr(), line.len()) > 0 {}
+    while proc_output_into(pid, &mut line[..]) > 0 {}
 }
