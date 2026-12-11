@@ -102,17 +102,17 @@ rather than from signing, and are gone:
 
 - the stick GPT drew a fresh disk and ESP GUID on each run; each is now a
   name-based UUID over the files of the ESP (`tools/nonos_seal/gpt_ids.py`);
-- the copy trust anchor and publisher keys were made anew on each run; a
+- the trust anchor and publisher keys of the copy were made anew on each run; a
   pair already made is now kept (`NONOS_SCRATCH_KEEP` in
   `nonos-ci/scratch-trust-bootstrap.sh`);
 - the copy was committed at the time of the clock, and the kernel names that
   commit; it is now dated at `tools/nix/source-date-epoch`.
 
-The draws of the seal are gone too. The enrollment pad seed and proof
-blinding are derived under the enroll key
+The draws of the seal itself are gone too. The pad seed and proof
+blinding of the enrollment are derived under the enroll key
 ([Deterministic signing and enrollment](../security/signing-determinism.md#the-enrollments-draws-derived)),
-every ML-DSA-65 signature, release and manifest alike, takes FIPS 204
-deterministic mode, and every P-256 approval takes RFC 6979 nonce
+every ML-DSA-65 signature, release and manifest alike, takes the FIPS 204
+deterministic mode, and every P-256 approval takes the RFC 6979 nonce
 ([P-256 approvals](../security/signing-determinism.md#p-256-approvals-rfc-6979)).
 With the same commit, keys and inputs, a sealed image rebuilds to the same
 bytes; what no build reproduces is the enrollment of a machine at install

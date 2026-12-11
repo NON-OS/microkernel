@@ -1,6 +1,6 @@
 # The seal
 
-See what turns the build unsigned artifacts into a bootable image, what it signs and writes, and how to get an image you can boot without the release keys.
+See what turns the unsigned artifacts of the build into a bootable image, what it signs and writes, and how to get an image you can boot without the release keys.
 
 ## What the seal is
 
@@ -98,7 +98,7 @@ Phase 6 stops the seal on the first failure (`checks`, [`tools/nonos_seal/verify
 |---|---|
 | A | the trust ledger, every file of the trust set by sha256 |
 | B | every manifest signature, Ed25519 and ML-DSA-65, under the [trust anchor](../overview/glossary-stark-proof.md#trust-anchor) policy |
-| C | each binary declared capabilities against its signed manifest |
+| C | the declared capabilities of each binary against its signed manifest |
 | D | every STARK membership proof, by the same verifier the kernel and the loader run |
 | E | the capsules a fresh build gives against the ones signed |
 | F | the kernel and loader a fresh `nix build` gives against the ones sealed |
@@ -120,11 +120,11 @@ make dev-boot PROFILE=standard
 
 Not tested in this release.
 
-`make dev-image` copies the source of the checkout into `target/dev/tree`, leaving out key directories, `target/` and `result` (`KEEP_OUT`, `tools/nonos-dev-image:43-45`). It makes that copy its own git repository, makes CI throwaway keys there and a throwaway market operator key, and seals the development of the profile twin with them (`keys`, `tools/nonos-dev-image:117-143`). The release keys beside a real checkout are never read. The image lands in `target/dev/tree/target/release/<profile>-dev/nonos.img`, and `make dev-boot` boots it (`DEV_ATTR`, `Makefile:73-78`).
+`make dev-image` copies the source of the checkout into `target/dev/tree`, leaving out key directories, `target/` and `result` (`KEEP_OUT`, `tools/nonos-dev-image:43-45`). It makes that copy its own git repository, makes the CI throwaway keys there and a throwaway market operator key, and seals the development twin of the profile with them (`keys`, `tools/nonos-dev-image:117-143`). The release keys beside a real checkout are never read. The image lands in `target/dev/tree/target/release/<profile>-dev/nonos.img`, and `make dev-boot` boots it (`DEV_ATTR`, `Makefile:73-78`).
 
 The other way is the older make build in `mk/`, which signs with local development keys it generates when none are there; [make-targets.md](make-targets.md) lists its targets. Neither image is a release, and the seal refuses a development twin for one.
 
-CI boot smoke test seals the full qemu profile, not its development twin, with scratch keys that exist only on the runner, then boots it (`Seal`, `.github/workflows/ci-boot-smoke.yml:82-89`). Those scratch keys include no market operator key, and the seal refuses any image without the development loader when that key is missing, so as the workflow stands at this commit its seal step stops in phase 1 (`required`, `tools/nonos_seal/market.py:71-81`). `make dev-image` makes a throwaway operator key for this reason (`seed`, `tools/nonos-dev-image:127-138`).
+The CI boot smoke test seals the full qemu profile, not its development twin, with scratch keys that exist only on the runner, then boots it (`Seal`, `.github/workflows/ci-boot-smoke.yml:82-89`). Those scratch keys include no market operator key, and the seal refuses any image without the development loader when that key is missing, so as the workflow stands at this commit its seal step stops in phase 1 (`required`, `tools/nonos_seal/market.py:71-81`). `make dev-image` makes a throwaway operator key for this reason (`seed`, `tools/nonos-dev-image:127-138`).
 
 ## See also
 
