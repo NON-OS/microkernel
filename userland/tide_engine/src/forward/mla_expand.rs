@@ -18,7 +18,7 @@
 //! from `attn_v_b`, and K from `attn_k_b`, whose rows run along K: each
 //! row, read once for the batch, is added to every row of K, scaled by
 //! its latent value, in latent order, so a row of the batch does not
-//! depend on the rows beside it.
+//! depend on the rows beside it. The heads are spread over the pool.
 
 use super::{matmul, Ctx};
 use crate::model::{Expand, TensorRef};
@@ -44,21 +44,29 @@ pub fn expand(cx: Ctx, kv_b: &Expand, latent: &[f32]) -> (Vec<f32>, Vec<f32>) {
     }
 }
 
+/// The unturned K of every row and head. One task per head computes the
+/// head for every row into a head-major buffer; each element is summed by
+/// one worker in latent order, so the pool never changes a bit.
 fn keys(cx: Ctx, k_b: &TensorRef, latent: &[f32], heads: usize, rank: usize) -> Vec<f32> {
     let nope = k_b.row_len;
     let rows = latent.len() / rank;
     let (bytes, rb) = (cx.store.bytes(k_b), k_b.row_bytes());
-    let mut out = vec![0f32; rows * heads * nope];
-    let mut w = vec![0f32; nope];
-    for h in 0..heads {
+    let mut by_head = vec![0f32; heads * rows * nope];
+    cx.pool.chunks(&mut by_head, rows * nope, &|h, out| {
+        let mut w = vec![0f32; nope];
         for r in 0..rank {
             let at = (h * rank + r) * rb;
             dequantize_row(k_b.ty, &bytes[at..at + rb], &mut w);
-            for i in 0..rows {
+            for (i, o) in out.chunks_exact_mut(nope).enumerate() {
                 let x = latent[i * rank + r];
-                let o = &mut out[(i * heads + h) * nope..(i * heads + h + 1) * nope];
                 o.iter_mut().zip(&w).for_each(|(o, w)| *o += x * w);
             }
+        }
+    });
+    let mut out = vec![0f32; rows * heads * nope];
+    for (h, head) in by_head.chunks_exact(rows * nope).enumerate() {
+        for (i, k) in head.chunks_exact(nope).enumerate() {
+            out[(i * heads + h) * nope..(i * heads + h + 1) * nope].copy_from_slice(k);
         }
     }
     out
