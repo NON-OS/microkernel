@@ -37453,6 +37453,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SpaceMember.allocated_join_refines",
+  "file": "NonosExtraction/PidTakenRefinement.lean",
+  "area": "Pid",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SpaceMember.chosen_join_confined",
   "file": "NonosExtraction/JoinLeaveConfineRefinement.lean",
   "area": "Join",
@@ -37560,6 +37573,19 @@
   "theorem": "NonosExtraction.SpaceMember.create_slot_integrity",
   "file": "NonosExtraction/EntriesIntegrityRefinement.lean",
   "area": "Entries",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.holds_taken",
+  "file": "NonosExtraction/PidTakenRefinement.lean",
+  "area": "Pid",
   "tier": "extracted",
   "axioms": [
    "propext",
