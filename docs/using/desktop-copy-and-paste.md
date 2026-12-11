@@ -109,7 +109,7 @@ The code behind each section, at the commit in the footer.
 - Windows
   - The three title bar buttons: `DecorationHit` in [`userland/toolkit/src/decorations/hit_test.rs:23-32`](../../userland/toolkit/src/decorations/hit_test.rs#L23-L32 "DecorationHit").
   - A resize applied on release: `ResizeTo` from `release` in [`userland/app_skeleton/src/runner/drag/press.rs:62-74`](../../userland/app_skeleton/src/runner/drag/press.rs#L62-L74 "release").
-  - The frame of the full-screen control: `full_screen` in [`userland/app_skeleton/src/runner/chrome.rs:118-121`](../../userland/app_skeleton/src/runner/chrome.rs#L118-L121 "full_screen").
+  - The frame of the full-screen control: `full_screen` in [`userland/app_skeleton/src/runner/chrome.rs:117-120`](../../userland/app_skeleton/src/runner/chrome.rs#L117-L120 "full_screen").
   - New windows centred, then stepped in runs of five: `cascade` and `CASCADE_WRAP` in [`userland/capsule_wm/src/server/handlers/window_open/cascade.rs:22-30`](../../userland/capsule_wm/src/server/handlers/window_open/cascade.rs#L22-L30 "CASCADE_WRAP").
 - Apps that ship
   - Labels, services and dock order: `LAUNCHER_APPS` in [`userland/capsule_desktop_shell/src/state/apps/table.rs:23-56`](../../userland/capsule_desktop_shell/src/state/apps/table.rs#L23-L56 "LAUNCHER_APPS").
