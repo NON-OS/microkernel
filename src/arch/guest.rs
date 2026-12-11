@@ -22,14 +22,14 @@
 
 #[cfg(target_arch = "x86_64")]
 pub use super::x86_64::guest::{
-    capture, enter_call, fpu_blank, fpu_clean, fpu_keep, fpu_keep_into, fpu_keepable, fpu_put,
+    capture, enter_call, fpu_blank, fpu_clean, fpu_give_back, fpu_keep, fpu_keep_into, fpu_put,
     fresh, from_words, resume, resume_pc, sane, set_pc, set_return, set_sp, tick_enter, tick_hold,
-    to_words, EntryFrame, GuestFpu, TickFpu, TickFrame, FRAME_WORDS, TICK_WORDS, WORDS,
+    to_words, EntryFrame, GuestFpu, HeldFpu, TickFpu, TickFrame, FRAME_WORDS, TICK_WORDS, WORDS,
 };
 
 #[cfg(target_arch = "aarch64")]
 pub use super::aarch64::guest::{
-    capture, fpu_clean, fpu_keep, fpu_put, fresh, from_words, resume, resume_pc, sane, set_pc,
-    set_return, set_sp, tick_enter, tick_hold, to_words, EntryFrame, GuestFpu, TickFpu, TickFrame,
-    WORDS,
+    capture, enter_call, fpu_blank, fpu_clean, fpu_give_back, fpu_keep, fpu_keep_into, fpu_put,
+    fresh, from_words, resume, resume_pc, sane, set_pc, set_return, set_sp, tick_enter, tick_hold,
+    to_words, EntryFrame, GuestFpu, HeldFpu, TickFpu, TickFrame, WORDS,
 };

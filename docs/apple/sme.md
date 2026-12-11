@@ -99,7 +99,9 @@ open with streaming mode or ZA on (`idle_states/allow.rs`,
 
 ## Not yet
 
-- SME kept across an asynchronous redirect (ADR 0002, proposed).
+- The proof-sme cell for an asynchronous redirect (ADR 0002): a thread
+  marked mid-SME, its handler using SME, every byte checked after op 2.
+  The kernel holds SME across the redirect; host tests hold the hand-over.
 - A run on the M5 itself: SME2 ZT0 moves and EZT0 have run in no
   emulator, since QEMU 8.2 has SME1 alone, and its 4-way SMOPA is not the
   those of architecture, so the SME tiles' equality with dot is the M5 to show

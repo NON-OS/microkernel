@@ -27,7 +27,9 @@ mod start;
 mod tick_frame;
 
 pub use fields::{enter_call, set_pc, set_return, set_sp};
-pub use fpu::{fpu_blank, fpu_clean, fpu_keep, fpu_keep_into, fpu_keepable, fpu_put, GuestFpu};
+pub use fpu::{
+    fpu_blank, fpu_clean, fpu_give_back, fpu_keep, fpu_keep_into, fpu_put, GuestFpu, HeldFpu,
+};
 pub use frame_snapshot::{capture, resume_pc, EntryFrame, FRAME_WORDS};
 pub use signal_regs::{from_words, to_words, WORDS};
 pub use start::{fresh, resume, sane};

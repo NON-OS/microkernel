@@ -101,11 +101,12 @@ impl<C, F> Slots<C, F> {
         self.dropped += 1;
     }
 
-    /// The context `tid` was taken from, and its FPU area, for the resume.
-    pub fn resume(&mut self, tid: u32) -> Option<(C, &F)> {
+    /// The context `tid` was taken from, and its FPU area, for the resume,
+    /// which may move parts of the area back into the thread (aarch64 SME).
+    pub fn resume(&mut self, tid: u32) -> Option<(C, &mut F)> {
         let slot = self.map.get_mut(&tid)?;
         let held = slot.held.take()?;
-        Some((held, &slot.fpu))
+        Some((held, &mut slot.fpu))
     }
 
     /// The thread is gone, and its slot with it.

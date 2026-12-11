@@ -28,9 +28,15 @@ mod resume;
 mod tick;
 
 pub use crate::arch::aarch64::fpu::guest::{clean as fpu_clean, keep as fpu_keep, put as fpu_put};
+/// A redirected thread FP, SIMD and SME state, TPIDR2_EL0 with it.
+pub use crate::arch::aarch64::fpu::held::{
+    blank as fpu_blank, give_back as fpu_give_back, keep_into as fpu_keep_into, HeldFpu,
+};
 /// The state kept: the FP/SIMD registers, FPSR and FPCR.
 pub use crate::arch::aarch64::fpu::FpSimdContext as GuestFpu;
 pub use capture::{capture, EntryFrame};
-pub use regs::{fresh, from_words, resume_pc, sane, set_pc, set_return, set_sp, to_words, WORDS};
+pub use regs::{
+    enter_call, fresh, from_words, resume_pc, sane, set_pc, set_return, set_sp, to_words, WORDS,
+};
 pub use resume::resume;
 pub use tick::{tick_enter, tick_hold, TickFpu, TickFrame};

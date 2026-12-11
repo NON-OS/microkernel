@@ -50,10 +50,19 @@ pub(super) fn put(slot: &FpSimdSlot) {
 /// A new program image in this task: SME closed with streaming mode and ZA
 /// off, nothing saved to load back, and TPIDR2_EL0 0.
 pub(super) fn fresh_image(slot: &mut FpSimdSlot) {
+    discard(slot);
+    slot.sme.tpidr2 = 0;
+    put(slot);
+}
+
+/// SME closed with streaming mode and ZA off, and nothing saved to load
+/// back: for a new image, and for the state of a redirect handler at op 2,
+/// which is the handler and is dropped, not refused.
+pub(super) fn discard(slot: &mut FpSimdSlot) {
     if slot.sme.open {
         // SAFETY: SME is open for this task; leaving both modes drops what
-        // they held, which a new image must not see, and leaves the SVCR 0
-        // that `close` needs.
+        // they held, which neither a new image nor a resumed thread may
+        // see, and leaves the SVCR 0 that `close` needs.
         unsafe {
             super::sme::enter(0);
             super::sme_open::close();
@@ -61,6 +70,4 @@ pub(super) fn fresh_image(slot: &mut FpSimdSlot) {
         slot.sme.open = false;
     }
     slot.sme.live = false;
-    slot.sme.tpidr2 = 0;
-    put(slot);
 }

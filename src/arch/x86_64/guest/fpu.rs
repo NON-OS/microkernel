@@ -24,6 +24,10 @@ use crate::process::userspace::types::FpuState;
 /// The state kept: the XSAVE area.
 pub type GuestFpu = FpuState;
 
+/// The state a thread redirect keeps: the same area, as nothing beside it
+/// is per thread here.
+pub type HeldFpu = FpuState;
+
 /// The state of the thread as it is now.
 pub fn fpu_keep() -> Box<FpuState> {
     let mut f = FpuState::new();
@@ -54,13 +58,12 @@ pub fn fpu_put(f: &FpuState) {
     f.restore();
 }
 
+/// A redirect op 2: the kept state back, as `fpu_put` puts it.
+pub fn fpu_give_back(f: &mut FpuState) {
+    f.restore();
+}
+
 /// The unit of a handler: every register zero, FCW 0x037F, MXCSR 0x1F80.
 pub fn fpu_clean() {
     FpuState::init();
-}
-
-/// Whether `fpu_keep` saves the whole unit: always, the FXSAVE area being
-/// all of it here.
-pub fn fpu_keepable() -> bool {
-    true
 }

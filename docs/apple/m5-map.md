@@ -192,9 +192,10 @@ SME, SME2 and SME2p1 at spawn (`cpu/hwcap.rs`, `cpu/start_words.rs`). A
 core without SME refuses, and says why. Tide `sme` class tiles a batch
 of sixteen activations or more through the streaming unit outer
 products (`kernels/arm_sme*.rs`), and on macOS the bench declares it from
-sysctl ([decode on the M5](m5-decode.md)). Missing: SME saved across an
-asynchronous redirect (ADR 0002, with that call), a run on the M5, and
-the Tide capsule on NØNOS declaring the class from the hwcaps of the kernel.
+sysctl ([decode on the M5](m5-decode.md)). An asynchronous redirect
+(ADR 0002) holds SME state and TPIDR2_EL0 across its handler. Missing:
+that redirect proof-sme cell, a run on the M5, and the Tide capsule on
+NØNOS declaring the class from the hwcaps of the kernel.
 
 ## Device classes, for production ready
 

@@ -22,7 +22,7 @@
 
 use super::state::{any, handler_of, with_slots};
 use super::USER_VA_MAX;
-use crate::arch::guest::{enter_call, fpu_clean, fpu_keep_into, fpu_keepable};
+use crate::arch::guest::{enter_call, fpu_clean, fpu_keep_into};
 use crate::arch::guest::{tick_enter, tick_hold, TickFpu, TickFrame};
 
 pub fn on_user_tick(frame: &mut TickFrame, fx: TickFpu) {
@@ -36,7 +36,9 @@ pub fn on_user_tick(frame: &mut TickFrame, fx: TickFpu) {
         return;
     }
     // The process table is read before the slots are locked, never under
-    // them: the exit path forgets the slot of a thread.
+    // them: the exit path forgets the slot of a thread. the keep of aarch64 finds its
+    // own FP slot by a table read under them, which cannot wait on that
+    // path: the writers of the table take no slot lock while they write.
     let group = crate::process::with_process(tid, |p| p.thread_group_id());
     // Asked again here, not only when marked: a handler cleared since the
     // mark sends the thread nowhere, and one out of the user half (which
@@ -53,13 +55,8 @@ pub fn on_user_tick(frame: &mut TickFrame, fx: TickFpu) {
             slots.drop_taken();
             return false;
         }
-        // A unit the kernel cannot save whole (aarch64 SME live) is not
-        // redirected yet: the mark stays for a later tick.
-        if !fpu_keepable() {
-            // The slot exists, so marking again makes nothing.
-            let _ = slots.mark(tid, || None);
-            return false;
-        }
+        // Whole on both: aarch64 stores SME live state and moves its area
+        // into the slot, so a thread in streaming mode never waits.
         fpu_keep_into(&mut slot.fpu);
         slot.held = Some(held);
         true

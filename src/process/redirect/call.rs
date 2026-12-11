@@ -64,10 +64,11 @@ pub fn sys_thread_redirect(op: u64, a1: u64, _a2: u64) -> i64 {
 
 fn resume(caller: u32) -> i64 {
     // The FPU state goes back under the lock, from the slot it was kept in;
-    // the context leaves it by value, as `resume` never returns.
+    // the context leaves it by value, as `resume` never returns. On aarch64
+    // the SME area of the handler moves into the slot here, so nothing is freed.
     let ctx = with_slots(|slots| {
         let (ctx, fpu) = slots.resume(caller)?;
-        crate::arch::guest::fpu_put(fpu);
+        crate::arch::guest::fpu_give_back(fpu);
         Some(ctx)
     });
     let Some(ctx) = ctx else {

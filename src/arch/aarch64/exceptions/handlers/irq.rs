@@ -49,6 +49,9 @@ pub(crate) unsafe extern "C" fn aarch64_exc_irq_lower(frame: *mut ExceptionFrame
         // A guest its supervisor marked stops here, after the tick, as on
         // x86_64 (process::foreign::on_user_tick).
         crate::process::foreign::on_user_tick(frame, ());
+        // A native thread its process redirected (adr/0002-thread-redirect.md);
+        // a guest is never marked there, so at most one of the two acts.
+        crate::process::redirect::on_user_tick(frame, ());
     }
 }
 

@@ -90,3 +90,13 @@ pub fn set_pc(c: &mut SavedUser, pc: u64) {
 pub fn set_sp(c: &mut SavedUser, sp: u64) {
     c.sp_el0 = sp;
 }
+
+/// A clean context entering `pc` as a call with first argument `arg0`, at
+/// EL0t: sp 128 bytes below `from` and 16-aligned, as AAPCS64 has sp at
+/// a public interface (it has no red zone; the gap is spare), and x30 0, so
+/// a handler that returned would jump to address 0.
+pub fn enter_call(pc: u64, from: &SavedUser, arg0: u64) -> SavedUser {
+    let mut c = fresh(pc, from.sp_el0.saturating_sub(128) & !15);
+    c.gprs[0] = arg0;
+    c
+}

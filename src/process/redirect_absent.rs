@@ -14,9 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `MkThreadRedirect` where it is not delivered yet: riscv64 has no guest
-//! register layer to take the context of a tick with, and aarch64 waits on the
-//! SME work adr/0002-thread-redirect.md names. The call is refused with
+//! `MkThreadRedirect` where it is not delivered: riscv64 has no guest
+//! register layer to take the context of a tick with. The call is refused with
 //! ENOSYS and there is nothing to forget.
 
 pub fn sys_thread_redirect(_op: u64, _a1: u64, _a2: u64) -> i64 {

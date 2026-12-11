@@ -26,10 +26,10 @@ use spin::Mutex;
 
 use super::slots::Slots;
 use crate::arch::context::SavedUser;
-use crate::arch::guest::GuestFpu;
+use crate::arch::guest::HeldFpu;
 
 static HANDLERS: Mutex<BTreeMap<u32, u64>> = Mutex::new(BTreeMap::new());
-static SLOTS: Mutex<Slots<SavedUser, GuestFpu>> = Mutex::new(Slots::new());
+static SLOTS: Mutex<Slots<SavedUser, HeldFpu>> = Mutex::new(Slots::new());
 /// Whether any thread is marked, read by every user tick without a lock.
 static ANY: AtomicBool = AtomicBool::new(false);
 
@@ -70,7 +70,7 @@ pub(super) fn pending(tid: u32) -> bool {
 }
 
 /// Tick side: `f` with the slots, ANY kept current after it.
-pub(super) fn with_slots<R>(f: impl FnOnce(&mut Slots<SavedUser, GuestFpu>) -> R) -> R {
+pub(super) fn with_slots<R>(f: impl FnOnce(&mut Slots<SavedUser, HeldFpu>) -> R) -> R {
     let mut slots = SLOTS.lock();
     let r = f(&mut slots);
     ANY.store(slots.any(), Ordering::Release);

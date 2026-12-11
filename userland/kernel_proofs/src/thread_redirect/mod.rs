@@ -16,8 +16,10 @@
 
 //! The decision of MkThreadRedirect (src/process/redirect/decide.rs), the
 //! the file of kernel: every refusal in adr/0002-thread-redirect.md table
-//! and the order the call asks in.
+//! and the order the call asks in; and the SME of the aarch64 delivery and
+//! TPIDR2_EL0 hand-over (arm/).
 
+pub mod arm;
 #[path = "../../../../src/process/redirect/decide.rs"]
 pub mod decide;
 #[cfg(test)]

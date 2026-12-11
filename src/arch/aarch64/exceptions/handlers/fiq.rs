@@ -51,6 +51,9 @@ pub(crate) unsafe extern "C" fn aarch64_exc_fiq_lower(frame: *mut ExceptionFrame
     if handle(frame, b"FIQ EL0", true) {
         // A marked guest stops after the tick, as on the IRQ path.
         crate::process::foreign::on_user_tick(frame, ());
+        // A native thread its process redirected (adr/0002-thread-redirect.md);
+        // a guest is never marked there, so at most one of the two acts.
+        crate::process::redirect::on_user_tick(frame, ());
     }
 }
 
