@@ -22,5 +22,6 @@
 
 pub mod pci;
 pub mod regs;
+pub mod vram;
 
 pub use pci::{identify, Family, Function, Rdna, Refusal};
