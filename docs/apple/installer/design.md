@@ -88,6 +88,11 @@ storage (`Internal`, not `RemovableMediaOrExternalDevice`, in `diskutil
 info /`), and while any volume of the container of macOS is locked or FileVault
 is being turned on or off in it (`Locked`, `CryptoMigrationOn` in `diskutil
 apfs list`). FileVault on and finished, as on the recorded M5, is allowed.
+It changes only the layout of Apple (`layout.rs`): the disk of the store holds
+the iSC container, macOS container and the Recovery container in that
+order and nothing else, and the container of macOS lives on that one store and
+spans all of it. The partitions of Another system, space already carved out, or
+a container on several stores are refused before anything changes.
 A partition it adds is looked for only on the disk of the store, and more
 than one new partition of the type there stops the run. The store GPT UUID and size are recorded before the shrink, and
 each area as soon as it exists. After any stop it reads the disk again and
