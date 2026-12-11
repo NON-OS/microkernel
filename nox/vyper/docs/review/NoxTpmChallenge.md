@@ -12,7 +12,7 @@ audit.
 | Files | `NoxTpmChallenge.vy`, `tpm_state.vy`, `tpm_challenges.vy`, `tpm_audit.vy` (333 lines), the interface `INoxTpmBond.vyi`, and the bond functions it calls (`juryReady`, `machineOf`, `slashFor`, `drawWeight`, `sample`) |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
 | Specification | [TPM challenge](../specification-tpm-challenge.md); no Lean model |
-| Tests | `tests/test_tpm_challenge.py` (8), `tests/test_tpm_audit.py` (3) |
+| Tests | `tests/test_tpm_challenge.py` (9), `tests/test_tpm_audit.py` (3), `tests/test_tpm_split_panel.py` (5) |
 | Audit-scope questions | 1, 2, 6 |
 
 ## Method
@@ -31,7 +31,7 @@ only for what a juror verifies.
 |---|---|---|
 | `challenge(machineId)` | anyone, with the jury fee, while the jury is ready | a jury of five that excludes the machine; one open challenge per machine |
 | `audit()` | anyone, once per epoch of 7,200 blocks, in the 256 blocks after its first | a challenge at no fee on the machine the bond samples for the seed, the caller as challenger |
-| `onVerdict(...)` | the paired jury only | GENUINE: cleared; else `slashFor`, half the bond to the challenger; the fee split among the winners, the remainder burned; a failed jury burns the fee |
+| `onVerdict(...)` | the paired jury only | GENUINE: cleared; three or more jurors on not genuine: `slashFor`, half the bond to the challenger; the fee split among the winners, the remainder burned; a panel that reached neither, and a failed jury, burn the fee |
 | `withdrawCredit(to)` | a credit holder | credit sent |
 | `challengeOf`, `audited`, `challengeCount`, `machineOfJury` | views | the open challenge, the epochs audited, the count per machine |
 
@@ -144,7 +144,7 @@ verdict. See `NoxMachineBond.md` B10.
 
 `held` rises by the fee at `challenge` and falls by the same fee at the
 verdict: split among the winners, the remainder burned, or all of it
-burned when the jury fails or no juror won. Credits are zeroed before
+burned when the jury fails or the panel reached neither verdict (T12). Credits are zeroed before
 the transfer in `withdrawCredit`, and `nox_flow.burn` reverts unless the
 balance drops by exactly the amount. The contract holds exactly `held`
 plus `totalCredit`. Tests: `test_a_fake_machine_is_slashed_for_the_challenger`,
@@ -175,8 +175,40 @@ weight, that it reads the tree of the epoch start, or that a challenge
 runs through the real jury and bond to a slash. An end to end test
 would close this.
 
+### T12 (Medium, fixed) A minority of not-genuine votes slashed a genuine machine
+
+Found by the independent review of the TPM challenge. The jury gives a
+TPM challenge one bit, GENUINE, set only by three revealed votes, and
+`onVerdict` slashed on any outcome without it. Two jurors who voted not
+genuine, against two who voted genuine and one silent, slashed the
+machine; with two silent, one such juror did. Jurors who cannot reach a
+machine vote not genuine, so honest jurors alone could do it, and an
+attacker needed two seats of five and one silent juror instead of three.
+The challenger took half the bond.
+
+A slash now needs three jurors who voted not genuine: `onVerdict` counts
+the winners the jury hands it, one entry a juror who voted with the
+outcome, against `SLASH_VOTES` (3, the same three the GENUINE bit needs).
+A panel that reaches neither decides nothing: the whole fee is burned,
+the bond stays, and the machine may be challenged again. The appeal path
+hands over the winners of the final panel, so it holds the same rule. No
+juror vote changes: genuine is still 1 and not genuine 0. Tests:
+`test_a_split_panel_slashes_nobody_and_burns_the_fee` (three vote
+patterns), `test_three_not_genuine_votes_slash_for_the_challenger`,
+`test_three_genuine_votes_clear_the_machine`
+(`tests/test_tpm_split_panel.py`, on the real bond, jury and TPM
+challenge), and `test_fewer_than_three_not_genuine_votes_slash_nothing`
+(`tests/test_tpm_challenge.py`).
+
+What remains is in the jury: a juror whose vote differs from the outcome
+forfeits its seat lock to those who match it, so in a split panel the
+jurors who voted genuine still lose their seat locks to the minority,
+though no machine is slashed.
+
 ## Open
 
+- A split TPM panel still moves the seat locks of the jurors who voted
+  genuine to the minority (T12); changing it is a change to the jury.
 - The transport of T2: how a juror reaches the endpoint the operator
   publishes, and how the evidence a machine shows is authenticated on the
   way, are not written; `userland/nsh_ek/src/juror.rs` takes both from

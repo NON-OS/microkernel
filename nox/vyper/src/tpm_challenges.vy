@@ -80,13 +80,16 @@ def _open(mid: bytes32, challenger: address, fee: uint256) -> bytes32:
 @nonreentrant
 def onVerdict(juryId: bytes32, outcome: uint256, failed: bool, winners: DynArray[address, 5]):
     """
-    @notice Applies the jury verdict: GENUINE clears the machine; anything
-            else slashes it for the challenger. The fee goes to `winners`
-            and its remainder is burned; a failed jury burns the whole fee.
+    @notice Applies the jury verdict: GENUINE clears the machine; three or
+            more jurors who voted not genuine slash it for the challenger.
+            The fee goes to `winners` and its remainder is burned. A panel
+            that reached neither, and a failed jury, burn the whole fee and
+            leave the machine as it was.
     @param juryId The jury panel id.
     @param outcome The verdict bits; GENUINE set clears the machine.
     @param failed True if the jury failed to reach a verdict.
-    @param winners The owners of the jurors who voted with the outcome.
+    @param winners The owners of the jurors who voted with the outcome, one
+           entry a juror.
     @dev Reverts if the caller is not the jury or `juryId` belongs to no
          open challenge.
     """
@@ -96,7 +99,10 @@ def onVerdict(juryId: bytes32, outcome: uint256, failed: bool, winners: DynArray
     tpm_state.machineOfJury[juryId] = empty(bytes32)
     c: tpm_state.Challenge = tpm_state.challenges[mid]
     tpm_state.challenges[mid] = empty(tpm_state.Challenge)
-    if failed:
+    # Without GENUINE the outcome reads not genuine, so a split panel would
+    # slash on a minority (review T12): a slash needs SLASH_VOTES jurors who
+    # voted it, else the panel decided nothing.
+    if failed or (outcome & tpm_state.GENUINE == 0 and len(winners) < tpm_state.SLASH_VOTES):
         tpm_state.held -= c.fee
         self._burn(c.fee)
         log ChallengeFailed(machineId=mid, burned=c.fee)

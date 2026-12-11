@@ -20,7 +20,7 @@ keeps its number and names the commit and the test that close it.
 | NoxDepositForwarder, NoxChunkEscrow | [NoxChunkEscrow.md](NoxChunkEscrow.md) | 0 | 0 | 4 | |
 | NoxListingRegistry | [NoxListingRegistry.md](NoxListingRegistry.md) | 0 | 0 | 1 | |
 | NoxProofAnchor | [NoxProofAnchor.md](NoxProofAnchor.md) | 0 | 0 | 0 | |
-| NoxTpmChallenge | [NoxTpmChallenge.md](NoxTpmChallenge.md) | 0 | 0 | 3 | T8; new at `82ef8a79f` |
+| NoxTpmChallenge | [NoxTpmChallenge.md](NoxTpmChallenge.md) | 0 | 0 | 3 | T8, T12; new at `82ef8a79f` |
 
 ## Fixed since the first pass
 
@@ -33,6 +33,7 @@ keeps its number and names the commit and the test that close it.
 | NoxMachineBond B10, NoxTpmChallenge T8 | a fake under the `ekHash` of a real TPM, once slashed, spent the id for good | the bond moves the key to a fresh id on a not-genuine verdict | `test_a_fake_found_not_genuine_frees_the_key_for_its_tpm` |
 | NoxMachineBond B12 | a stranger restarted the warmup of any new machine with one wei and kept it out of the draw | `topUpBond` from the owner or operator only; due bond is warmed first | `test_a_stranger_cannot_top_up_and_the_machines_warm` |
 | NoxJury J9, NoxMachineBond B11 | one machine that lost and retook its draw weight counted as many machines gone, and could close the jury minimum and fail every draw of an epoch | the bond records a machine once an epoch (`downAt`) | `test_cycles_of_one_machine_lower_the_count_by_one` |
+| NoxTpmChallenge T12 | a split panel, two jurors on not genuine against two on genuine, slashed the machine | a slash needs three jurors who voted not genuine; a panel that reaches neither burns the fee | `test_a_split_panel_slashes_nobody_and_burns_the_fee` |
 
 `9941cd2d0` is the earliest commit in this checkout; B1 and the vyper
 part of J1 are in the tree there.

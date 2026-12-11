@@ -55,6 +55,6 @@ pub(super) const LISTINGS: [u8; 32] =
 pub(super) const ANCHOR: [u8; 32] =
     crate::hex::hex32("ae793b3f43f192958530421dcbb2989025c3fa6c9c8d5f11e8899714d112de38");
 
-/// NoxTpmChallenge at 0xa51c1fc2f0d1a1b8494ed1fe312d7c3a78ed91c0: 6188 bytes.
+/// NoxTpmChallenge at 0xa51c1fc2f0d1a1b8494ed1fe312d7c3a78ed91c0: 6224 bytes.
 pub(super) const TPM: [u8; 32] =
-    crate::hex::hex32("6da7dd71120b0fe2ec06692c145e02a1e9624e7192e0721fef5b3bdc10a51878");
+    crate::hex::hex32("9e8ce3f3b6fbe734163e46a0614ec5562c8fc436c33a72de699a9c80175505b7");
