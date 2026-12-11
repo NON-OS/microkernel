@@ -1,0 +1,31 @@
+java.base: BLKGETSIZE64 from the C library header
+
+libjava and libnio include <linux/fs.h>, a Linux kernel header, for one
+name: BLKGETSIZE64, the ioctl that reads the size of a block device. The
+NONOS sysroot has no kernel headers, and <sys/mount.h> of the C library
+defines the same name.
+
+--- a/src/java.base/unix/native/libjava/io_util_md.c
++++ b/src/java.base/unix/native/libjava/io_util_md.c
+@@ -35,7 +35,8 @@
+ #endif
+ 
+ #if defined(__linux__)
+-#include <linux/fs.h>
++/* NONOS: BLKGETSIZE64 from the C library, not from a Linux kernel header. */
++#include <sys/mount.h>
+ #include <sys/stat.h>
+ #endif
+ 
+--- a/src/java.base/unix/native/libnio/ch/UnixFileDispatcherImpl.c
++++ b/src/java.base/unix/native/libnio/ch/UnixFileDispatcherImpl.c
+@@ -34,7 +34,8 @@
+ #endif
+ 
+ #if defined(__linux__)
+-#include <linux/fs.h>
++/* NONOS: BLKGETSIZE64 from the C library, not from a Linux kernel header. */
++#include <sys/mount.h>
+ #include <sys/ioctl.h>
+ #endif
+ 

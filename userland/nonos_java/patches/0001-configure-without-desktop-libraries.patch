@@ -1,0 +1,50 @@
+configure: no fontconfig, CUPS or ALSA headers on NONOS
+
+The OpenJDK configure stops unless it finds the headers of fontconfig, CUPS
+and ALSA, which only the native libraries of java.desktop read. NONOS has
+none of the three and userland/nonos_java builds no java.desktop native
+library, so the three are marked as not needed.
+
+--- a/make/autoconf/libraries.m4
++++ b/make/autoconf/libraries.m4
+@@ -51,35 +51,17 @@
+     NEEDS_LIB_X11=true
+   fi
+ 
+-  # Check if fontconfig is needed
+-  if test "x$OPENJDK_TARGET_OS" = xwindows || test "x$OPENJDK_TARGET_OS" = xmacosx; then
+-    # No fontconfig support on windows or macosx
+-    NEEDS_LIB_FONTCONFIG=false
+-  else
+-    # All other instances need fontconfig, even if building headless only,
+-    # libawt still needs fontconfig headers.
+-    NEEDS_LIB_FONTCONFIG=true
+-  fi
+-
+-  # Check if cups is needed
+-  if test "x$OPENJDK_TARGET_OS" = xwindows; then
+-    # Windows have a separate print system
+-    NEEDS_LIB_CUPS=false
+-  else
+-    NEEDS_LIB_CUPS=true
+-  fi
++  # NONOS has no fontconfig, CUPS or ALSA, and the java.desktop native
++  # libraries that read their headers are not built for it.
++  NEEDS_LIB_FONTCONFIG=false
++  NEEDS_LIB_CUPS=false
+ 
+   # A custom hook may have set this already
+   if test "x$NEEDS_LIB_FREETYPE" = "x"; then
+     NEEDS_LIB_FREETYPE=true
+   fi
+ 
+-  # Check if alsa is needed
+-  if test "x$OPENJDK_TARGET_OS" = xlinux; then
+-    NEEDS_LIB_ALSA=true
+-  else
+-    NEEDS_LIB_ALSA=false
+-  fi
++  NEEDS_LIB_ALSA=false
+ 
+   # Check if ffi is needed
+   if HOTSPOT_CHECK_JVM_VARIANT(zero) || test "x$ENABLE_FALLBACK_LINKER" = "xtrue"; then

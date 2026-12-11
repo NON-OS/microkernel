@@ -1,0 +1,272 @@
+runtime: find the VM and library entry points in the static program
+
+A static Java runtime finds its parts by name: the launcher asks for
+JNI_CreateJavaVM, the VM for JIMAGE_Open, ZIP_Open and JDK_Canonicalize,
+and every native method and JNI_OnLoad_<lib> is looked up when first used.
+OpenJDK does all of it with dlopen(NULL) and dlsym, which need a dynamic
+loader. NONOS has none, and dlopen and dlsym of the static C library
+answer nothing.
+
+- HotSpot: ProgramSymbols (os/linux/programSymbols_linux.cpp) reads the
+  dynamic symbol table of the program itself, which the link fills with every
+  global symbol (--export-dynamic, DT_HASH), through dl_iterate_phdr.
+  os::get_default_process_handle names the program, and os::dll_lookup and
+  os::lookup_function look names up there.
+- The launcher link (make/StaticLibs.gmk) keeps DT_HASH beside the GNU
+  hash table (--hash-style=both), whatever the default of the compiler driver.
+- libjava: getProcessHandle returns a handle that is not null, since every
+  lookup it is passed to ends in the VM (JVM_FindLibraryEntry).
+- libjli: a static launcher takes the three JNI invocation functions by
+  their names in the program, with no lookup.
+- libjsig is left out of the static program. It takes the place of
+  sigaction and signal and finds the C library functions with
+  dlsym(RTLD_NEXT), which a static program does not have: linked in, the
+  program ended at its first sigaction ("Symbol not found: sigaction").
+
+--- /dev/null
++++ b/src/hotspot/os/linux/programSymbols_linux.hpp
+@@ -0,0 +1,40 @@
++/*
++ * Copyright (c) 2026, NONOS Contributors. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ */
++
++#ifndef OS_LINUX_PROGRAMSYMBOLS_LINUX_HPP
++#define OS_LINUX_PROGRAMSYMBOLS_LINUX_HPP
++
++#include "memory/allStatic.hpp"
++
++// NONOS: the Java runtime is one static program, and the C library has no
++// loader to ask for a symbol (dlopen and dlsym of a static musl program
++// answer nothing). The VM and the JDK libraries find each other by name all
++// the same: JNI_OnLoad_<lib>, the Java_* functions, JIMAGE_Open, ZIP_Open.
++// The program is linked with its global symbols in its dynamic symbol table
++// (--export-dynamic), and this reads that table in place.
++class ProgramSymbols : AllStatic {
++ public:
++  // A handle that names this program. Never null.
++  static void* handle();
++  // The address of the function or object exported as name, or null.
++  static void* lookup(const char* name);
++};
++
++#endif // OS_LINUX_PROGRAMSYMBOLS_LINUX_HPP
+--- /dev/null
++++ b/src/hotspot/os/linux/programSymbols_linux.cpp
+@@ -0,0 +1,93 @@
++/*
++ * Copyright (c) 2026, NONOS Contributors. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ */
++
++#include "programSymbols_linux.hpp"
++#include "utilities/globalDefinitions.hpp"
++
++#include <elf.h>
++#include <link.h>
++#include <string.h>
++
++// The tables PT_DYNAMIC names. Nothing relocates the entries of a static
++// program, so each address in them is still relative to the load address.
++struct ProgramTables {
++  uintptr_t base;
++  const ElfW(Sym)* symtab;
++  const char* strtab;
++  const Elf32_Word* hash;
++};
++
++static int read_program_tables(struct dl_phdr_info* info, size_t size, void* arg) {
++  ProgramTables* t = (ProgramTables*)arg;
++  t->base = info->dlpi_addr;
++  for (int i = 0; i < info->dlpi_phnum; i++) {
++    const ElfW(Phdr)* ph = &info->dlpi_phdr[i];
++    if (ph->p_type != PT_DYNAMIC) {
++      continue;
++    }
++    for (const ElfW(Dyn)* d = (const ElfW(Dyn)*)(t->base + ph->p_vaddr); d->d_tag != DT_NULL; d++) {
++      const void* at = (const void*)(t->base + d->d_un.d_ptr);
++      switch (d->d_tag) {
++        case DT_SYMTAB: t->symtab = (const ElfW(Sym)*)at; break;
++        case DT_STRTAB: t->strtab = (const char*)at; break;
++        case DT_HASH:   t->hash = (const Elf32_Word*)at; break;
++      }
++    }
++  }
++  // The program comes first, and a static program is the only object.
++  return 1;
++}
++
++// The hash of the System V ABI, which DT_HASH is built with.
++static Elf32_Word sysv_hash(const char* name) {
++  Elf32_Word h = 0;
++  for (const unsigned char* p = (const unsigned char*)name; *p != 0; p++) {
++    h = (h << 4) + *p;
++    const Elf32_Word g = h & 0xf0000000;
++    h ^= g >> 24;
++    h &= ~g;
++  }
++  return h;
++}
++
++void* ProgramSymbols::handle() {
++  static char program;
++  return &program;
++}
++
++void* ProgramSymbols::lookup(const char* name) {
++  ProgramTables t = { 0, nullptr, nullptr, nullptr };
++  dl_iterate_phdr(read_program_tables, &t);
++  if (t.symtab == nullptr || t.strtab == nullptr || t.hash == nullptr || t.hash[0] == 0) {
++    return nullptr;
++  }
++  const Elf32_Word nbucket = t.hash[0];
++  const Elf32_Word* bucket = t.hash + 2;
++  const Elf32_Word* chain = bucket + nbucket;
++  for (Elf32_Word i = bucket[sysv_hash(name) % nbucket]; i != STN_UNDEF; i = chain[i]) {
++    const ElfW(Sym)* s = &t.symtab[i];
++    const int type = ELF64_ST_TYPE(s->st_info);
++    if (s->st_shndx != SHN_UNDEF && (type == STT_FUNC || type == STT_OBJECT) &&
++        strcmp(t.strtab + s->st_name, name) == 0) {
++      return (void*)(t.base + s->st_value);
++    }
++  }
++  return nullptr;
++}
+--- a/src/hotspot/os/posix/os_posix.cpp
++++ b/src/hotspot/os/posix/os_posix.cpp
+@@ -62,6 +62,7 @@
+ #endif
+ #ifdef LINUX
+ #include "os_linux.hpp"
++#include "programSymbols_linux.hpp"
+ #endif
+ 
+ #include <dirent.h>
+@@ -814,7 +815,10 @@
+ }
+ 
+ void* os::get_default_process_handle() {
+-#ifdef __APPLE__
++#ifdef LINUX
++  // NONOS: one static program and no loader. ProgramSymbols names it.
++  return ProgramSymbols::handle();
++#elif defined(__APPLE__)
+   // MacOS X needs to use RTLD_FIRST instead of RTLD_LAZY
+   // to avoid finding unexpected symbols on second (or later)
+   // loads of a library.
+@@ -825,6 +829,11 @@
+ }
+ 
+ void* os::dll_lookup(void* handle, const char* name) {
++#ifdef LINUX
++  // NONOS: nothing can be loaded beside the program, so every handle names
++  // the program, and its own symbol table answers.
++  return ProgramSymbols::lookup(name);
++#else
+   ::dlerror(); // Clear any previous error
+   void* ret = ::dlsym(handle, name);
+   if (ret == nullptr) {
+@@ -835,6 +844,7 @@
+     }
+   }
+   return ret;
++#endif
+ }
+ 
+ void os::dll_unload(void *lib) {
+@@ -878,7 +888,11 @@
+ void* os::lookup_function(const char* name) {
+   // This returns the global symbol in the main executable and its dependencies,
+   // as well as shared objects dynamically loaded with RTLD_GLOBAL flag.
++#ifdef LINUX
++  return ProgramSymbols::lookup(name);
++#else
+   return dlsym(RTLD_DEFAULT, name);
++#endif
+ }
+ 
+ int64_t os::ftell(FILE* file) {
+--- a/make/StaticLibs.gmk
++++ b/make/StaticLibs.gmk
+@@ -57,6 +57,10 @@
+   # libsplashscreen has a name conflict with libawt in the function
+   # BitmapToYXBandedRectangles, so we exclude it for now.
+   BROKEN_STATIC_LIBS += splashscreen
++  # NONOS: libjsig takes the place of sigaction and signal and finds the C
++  # library ones with dlsym(RTLD_NEXT), which a static program does not have:
++  # linked in, it ends the program at the first sigaction.
++  BROKEN_STATIC_LIBS += jsig
+ else ifeq ($(call isTargetOs, macosx), true)
+   # libosxsecurity has a name conflict with libosxapp in the function
+   # JavaStringToNSString, so we exclude it for now.
+@@ -101,7 +105,9 @@
+ ifeq ($(call isTargetOs, macosx), true)
+   STATIC_LIBS := $(addprefix -force_load$(SPACE), $(STATIC_LIB_FILES))
+ else ifeq ($(call isTargetOs, linux), true)
+-  STATIC_LIBS := -Wl,--export-dynamic -Wl,--whole-archive $(STATIC_LIB_FILES) -Wl,--no-whole-archive
++  # NONOS: the runtime finds its parts by name in the dynamic symbol table
++  # of the program (ProgramSymbols), which reads DT_HASH.
++  STATIC_LIBS := -Wl,--export-dynamic -Wl,--hash-style=both -Wl,--whole-archive $(STATIC_LIB_FILES) -Wl,--no-whole-archive
+ else ifeq ($(call isTargetOs, windows), true)
+   STATIC_LIBS := $(addprefix -wholearchive:, $(STATIC_LIB_FILES))
+ else ifeq ($(call isTargetOs, aix), true)
+--- a/src/java.base/unix/native/libjava/jni_util_md.c
++++ b/src/java.base/unix/native/libjava/jni_util_md.c
+@@ -46,7 +46,10 @@
+ #ifdef __APPLE__
+     procHandle = (void*)dlopen(NULL, RTLD_FIRST);
+ #else
+-    procHandle = (void*)dlopen(NULL, RTLD_LAZY);
++    /* NONOS: one static program and no loader, so dlopen(NULL) answers
++     * nothing. Any handle that is not null names the program: the VM looks
++     * every name up in the symbol table of the program (JVM_FindLibraryEntry). */
++    procHandle = (void*)&procHandle;
+ #endif
+     return procHandle;
+ }
+--- a/src/java.base/unix/native/libjli/java_md.c
++++ b/src/java.base/unix/native/libjli/java_md.c
+@@ -525,7 +525,12 @@
+     JLI_TraceLauncher("JVM path is %s\n", jvmpath);
+ 
+     if (JLI_IsStaticallyLinked()) {
+-        libjvm = dlopen(NULL, RTLD_NOW + RTLD_GLOBAL);
++        /* NONOS: the VM is linked into this program and there is no loader
++         * to ask for its entry points by name. */
++        ifn->CreateJavaVM = JNI_CreateJavaVM;
++        ifn->GetDefaultJavaVMInitArgs = JNI_GetDefaultJavaVMInitArgs;
++        ifn->GetCreatedJavaVMs = JNI_GetCreatedJavaVMs;
++        return JNI_TRUE;
+     } else {
+         libjvm = dlopen(jvmpath, RTLD_NOW + RTLD_GLOBAL);
+         if (libjvm == NULL) {
