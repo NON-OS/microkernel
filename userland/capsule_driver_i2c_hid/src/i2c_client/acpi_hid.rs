@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use crate::i2c_client::seq;
 use crate::i2c_client::wire::{HDR_LEN, MAGIC, OP_ACPI_HID, VERSION};
@@ -38,14 +38,7 @@ pub fn query_acpi_hid(port: u32) -> Option<(u8, u16)> {
     if !super::gate::may_call() {
         return None;
     }
-    let got = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        HDR_LEN,
-        rx.as_mut_ptr(),
-        rx.len(),
-        CALL_TIMEOUT_MS,
-    );
+    let got = ipc_call(port as u64, &tx[..HDR_LEN], &mut rx[..], CALL_TIMEOUT_MS);
     super::gate::record(got);
     if got < MIN_REPLY as i64 {
         return None;
