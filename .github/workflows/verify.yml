@@ -107,9 +107,7 @@ jobs:
       matrix:
         crate:
           - userland/kernel_proofs
-          - userland/net_proofs
           - userland/driver_proofs
-          - userland/usb_proofs
           - userland/nvme_proofs
           - userland/usb_msc_proofs
           - userland/virtio_blk_proofs
@@ -141,9 +139,17 @@ jobs:
         run: |
           cargo install --locked kani-verifier --version 0.67.0
           cargo kani setup
+      # A crate whose harnesses Kani never compiled passed while checking
+      # nothing, so a run with no harness fails (NKA-2026-149).
       - name: Kani model checks
         working-directory: ${{ matrix.crate }}
-        run: cargo kani --output-format terse
+        run: |
+          set -euo pipefail
+          cargo kani --output-format terse | tee kani.log
+          if grep -q "No proof harnesses" kani.log; then
+            echo "::error::no Kani harness ran in this crate"
+            exit 1
+          fi
 
   lean:
     runs-on: ubuntu-latest

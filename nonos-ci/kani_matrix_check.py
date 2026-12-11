@@ -20,7 +20,9 @@ Thirty harnesses sat in crates no verify.yml job named, the constant-time
 ones among them, while the project counted them (NKA-2026-035). This reads
 every tracked file with a #[kani::proof], finds its crate, and requires the
 crate in the proof-crates-kani matrix, or as the working directory of the
-kani job, or in EXCLUDED with the finding that holds it out.
+kani job, or in EXCLUDED with the finding that holds it out. A crate named
+in the matrix with no harness passed its job while checking nothing
+(NKA-2026-149), so that fails here too.
 """
 import os
 import re
@@ -74,11 +76,14 @@ def main():
     have = harness_crates()
     missing = sorted(have - ci - set(EXCLUDED))
     stale = sorted(c for c in EXCLUDED if c in ci or c not in have)
+    empty = sorted(ci - have)
     for c in missing:
         print("%s has Kani harnesses and no CI job" % c, file=sys.stderr)
     for c in stale:
         print("%s is excluded but is in CI or has no harness" % c, file=sys.stderr)
-    if missing or stale:
+    for c in empty:
+        print("%s is in the Kani CI matrix and has no harness" % c, file=sys.stderr)
+    if missing or stale or empty:
         return 1
     print("ok %d harness crates: %d in CI, %d excluded with a reason"
           % (len(have), len(have & ci), len(EXCLUDED)))
