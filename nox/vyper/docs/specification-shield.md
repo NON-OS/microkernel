@@ -19,7 +19,7 @@ Poseidon2 root (Goldilocks, width 8, height 32).
 | Function | Caller | Effect |
 |---|---|---|
 | `settle(record, proof, payee)` (payable) | anyone | Decodes the 14 header fields of the record; requires the insert index to equal `count`, the membership root to be one of the last 8,192 roots, canonical field words, values below 2^61 units, value moving in or out but not both, the asset to be ETH or `TOKEN`, a depositor equal to the sender, `msg.value` equal to an ETH deposit, and both nullifiers unspent; builds the 66 public words; requires the verifier to accept; records the new root; takes a token deposit with `transferFrom`; pays the amount out with bounded gas (2,300 for ETH, 60,000 for the token), crediting the recipient if the payment fails; sends fee plus tip in ETH to `payee`. |
-| `claim(to, asset)` | anyone | Pays `to` its whole credit in `asset`. |
+| `claim(to, asset)` | anyone | Pays `to` its whole credit in `asset`, ETH with 100,000 gas (`CLAIM_GAS`), so a recipient the bounded payout could not pay is paid. |
 
 Views: `count`, `root(i)`, `EMPTY_ROOT`, `spent`, `owed`, `VERIFIER`,
 `TOKEN`.

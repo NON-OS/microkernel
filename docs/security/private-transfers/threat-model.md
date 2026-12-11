@@ -8,7 +8,7 @@ do, and what stops it.
 | Anyone with a copy of a proof | send it first | change it: the words bind every field and the payee; a copy settles the same transfer, paying the same payee |
 | A racing sender | land a transfer first, so another made against the same count reverts "stale" | make the loser lose funds: the nullifiers of the loser are not spent, and it re-proves against the new root; the race costs the racer a whole transfer |
 | The holder of a note | spend it once | spend it twice: its nullifier is marked in the same step it is checked; nor spend a real note as a zero-value dummy, since dummy nullifiers use their own tag |
-| A payout recipient that is a contract | refuse the payout | make the transfer revert or spend its gas: the payout forwards 2,300 gas (ETH) or 60,000 (token) and a refusal is credited, claimable later |
+| A payout recipient that is a contract | refuse the payout | make the transfer revert or spend its gas: the payout passes 2,300 gas (ETH, plus the stipend of a call with value) or 60,000 (token), and a refusal is credited, then paid by a claim that passes 100,000 gas |
 | A token holder | approve and deposit NOX | deposit another token: the asset must be ETH or the NOX fixed at deployment |
 | The submitter of a deposit | deposit its own funds | deposit those of someone else: the counterparty must be the sender, and ETH sent must equal the deposit |
 | A re-entering contract | call back during a payout | re-enter `settle` or `claim`: both hold the reentrancy lock; payouts come after every state change |

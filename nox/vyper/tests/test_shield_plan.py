@@ -40,6 +40,12 @@ def test_plan_deploys_what_it_predicts():
     assert pool.VERIFIER() == cfg["verifier"] and pool.TOKEN() == cfg["token"]
     assert pool.EMPTY_ROOT() == K.EMPTY_ROOT and pool.count() == 0
     assert not shield_plan.self_check(p, boa.env.get_code(addr) + b"\0")
+    # A pool with the verifier and the token swapped is not the planned one
+    # (review S9): the words are read in the order vyper lays them out.
+    code = boa.env.get_code(addr)
+    rt = len(bytes.fromhex(p["runtime"][2:]))
+    swapped = code[:rt] + code[rt + 32:rt + 64] + code[rt:rt + 32]
+    assert not shield_plan.self_check(p, swapped)
 
 
 def load_at(addr):

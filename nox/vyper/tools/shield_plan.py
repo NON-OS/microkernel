@@ -105,13 +105,13 @@ def dry_run(out, verifier_code):
 
 def self_check(p, code):
     """True when the code at the address of the pool is exactly the planned
-    runtime code followed by its two immutables (verifier, token), each a
-    32-byte word, as vyper lays them out."""
+    runtime code followed by its two immutables, each a 32-byte word, in
+    the order vyper lays them out: VERIFIER, then TOKEN. A pool with the
+    two swapped is not the planned pool."""
     runtime = bytes.fromhex(p["runtime"][2:])
     tail = code[len(runtime):]
-    words = {tail[i : i + 32] for i in range(0, len(tail), 32)}
-    want = {bytes(12) + bytes.fromhex(p["verifier"][2:]), bytes(12) + bytes.fromhex(p["token"][2:])}
-    return code[: len(runtime)] == runtime and len(tail) == 64 and words == want
+    want = bytes(12) + bytes.fromhex(p["verifier"][2:]) + bytes(12) + bytes.fromhex(p["token"][2:])
+    return code[: len(runtime)] == runtime and tail == want
 
 
 if __name__ == "__main__":
