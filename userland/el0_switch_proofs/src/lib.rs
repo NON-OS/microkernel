@@ -5,6 +5,8 @@
 #[cfg(test)]
 mod el0_return_tests;
 #[cfg(test)]
+mod sme_order_tests;
+#[cfg(test)]
 mod softfloat_tests;
 #[cfg(test)]
 mod source;

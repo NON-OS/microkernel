@@ -84,6 +84,14 @@ pub(super) fn first_use(slot: &mut FpSimdSlot) -> bool {
     true
 }
 
+/// Whether the task is in streaming mode or has ZA on now, which a kernel
+/// FP/SIMD move may not run under.
+pub(super) fn live(slot: &FpSimdSlot) -> bool {
+    // SAFETY: `open` says SME is open on this CPU for this task, so reading
+    // SVCR does not trap; it changes nothing.
+    slot.sme.open && unsafe { super::sme::svcr() } & 0b11 != 0
+}
+
 /// At switch-out, before the FP/SIMD save.
 pub(super) fn out(slot: &mut FpSimdSlot) {
     let (true, Some(layout)) = (slot.sme.open, slot.sme.layout) else { return };

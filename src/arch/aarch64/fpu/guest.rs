@@ -28,7 +28,24 @@ use super::restore::restore;
 use super::save::save;
 
 /// The state of the thread as it is now, kept off the slot.
+/// A foreign thread signal handler, or its return, while the thread is in
+/// streaming mode or has ZA on: its state cannot be kept or put back by the
+/// FP/SIMD moves here, so the thread ends with SIGILL, said on the console.
+fn refuse_if_sme_live(what: &[u8]) {
+    if with_slot(|s| super::sme_switch::live(s)) == Some(true) {
+        crate::sys::serial::Line::new()
+            .str(b"[FPU] refused: ")
+            .str(what)
+            .str(b" with SME streaming mode or ZA live, pid=")
+            .dec(u64::from(crate::process::current_pid().unwrap_or(0)))
+            .str(b" signal=SIGILL")
+            .end();
+        crate::process::terminate_current_with_signal(crate::process::signal::SIGILL);
+    }
+}
+
 pub fn keep() -> Box<FpSimdContext> {
+    refuse_if_sme_live(b"a signal handler");
     crate::arch::run_without_interrupts(|| {
         with_slot(|s| {
             if s.enabled {
@@ -45,6 +62,7 @@ pub fn keep() -> Box<FpSimdContext> {
 
 /// Make `ctx` the state of the thread, live at once if the unit is on.
 pub fn put(ctx: &FpSimdContext) {
+    refuse_if_sme_live(b"a signal handler's return");
     crate::arch::run_without_interrupts(|| {
         with_slot(|s| {
             s.ctx = ctx.clone();
