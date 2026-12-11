@@ -55,7 +55,14 @@ impl<T> OnceLock<T> {
         if self.get().is_none() {
             let _ = self.set(f());
         }
-        unsafe { (*self.value.get()).assume_init_ref() }
+        // A set that lost to another thread still-writing one waits for
+        // that thread to publish FULL; the value is read only through `get`.
+        loop {
+            if let Some(v) = self.get() {
+                return v;
+            }
+            core::hint::spin_loop();
+        }
     }
 }
 

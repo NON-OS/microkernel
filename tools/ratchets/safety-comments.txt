@@ -117,7 +117,7 @@ bare 1 userland/rtl8821ce_proofs/src/bounds_tests.rs
 bare 1 userland/sdk/nonos_app/src/desktop/framebuffer.rs
 bare 1 userland/sdk/nonos_std/src/path/repr.rs
 bare 4 userland/sdk/nonos_std/src/sync/mutex.rs
-bare 6 userland/sdk/nonos_std/src/sync/oncelock.rs
+bare 5 userland/sdk/nonos_std/src/sync/oncelock.rs
 bare 3 userland/sdk/nonos_std/src/sync/rwlock/guards.rs
 bare 2 userland/sdk/nonos_std/src/sync/rwlock/mod.rs
 bare 1 userland/sdk/nonos_window/src/framebuffer.rs
