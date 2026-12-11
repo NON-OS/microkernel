@@ -26,5 +26,6 @@ pub(crate) mod list_apps;
 pub(crate) mod load_index;
 pub(crate) mod publish_local;
 pub(crate) mod put_review;
+pub(crate) mod share_reviews;
 pub(crate) mod trust_local;
 pub(crate) mod write_review;

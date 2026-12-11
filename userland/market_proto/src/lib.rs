@@ -58,6 +58,9 @@ pub mod request;
 mod reviews;
 #[cfg(test)]
 mod reviews_tests;
+mod share;
+#[cfg(test)]
+mod share_tests;
 pub mod status;
 mod write_review;
 #[cfg(test)]
@@ -82,5 +85,6 @@ pub use release_escrow::{parse_release_escrow, ReleaseEscrow};
 pub use reply::{reply_body, ReplyError};
 pub use request::request;
 pub use reviews::{parse_reviews, parse_reviews_answer, reviews_answer, reviews_body};
+pub use share::{parse_share_answer, parse_share_ask, share_answer, share_ask};
 pub use status::{status_name, SERVICE};
 pub use write_review::{parse_write_review, write_review_body};

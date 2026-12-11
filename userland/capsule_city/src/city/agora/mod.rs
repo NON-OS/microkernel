@@ -17,7 +17,9 @@
 //! records it writes, and the city a visit shows.
 
 mod line;
+mod market;
 mod notes;
+mod reviews;
 mod square;
 mod view;
 

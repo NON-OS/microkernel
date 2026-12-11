@@ -53,6 +53,10 @@ impl Frame {
                 out.extend_from_slice(&from.bytes());
                 out.extend_from_slice(text.as_bytes());
             }
+            Body::Review { from, record } => {
+                out.extend_from_slice(&from.bytes());
+                out.extend_from_slice(record);
+            }
         }
         if out.len() > MAX_FRAME {
             return Err(FrameError::TooLong);

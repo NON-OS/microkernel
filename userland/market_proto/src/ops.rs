@@ -45,6 +45,9 @@ pub const OP_WRITE_REVIEW: u16 = 14;
 /// The one service that may ask for a review written here: the shell, which
 /// asks the person in its own prompt first.
 pub const REVIEW_WRITER: &[u8] = b"desktop_shell";
+/// The reviews written here, a page at a time, for the City only to carry
+/// to the machines it meets (share.rs).
+pub const OP_SHARE_REVIEWS: u16 = 15;
 /// The validator a release of a trusted local key names: the person, on this
 /// machine, not the marketplace operator.
 pub const LOCAL_VALIDATOR: &str = "this machine";

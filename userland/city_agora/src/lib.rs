@@ -23,6 +23,7 @@ extern crate alloc;
 
 pub mod address;
 mod agora;
+pub mod carry;
 mod decode;
 mod encode;
 pub mod frame;
@@ -35,6 +36,6 @@ pub mod visit;
 pub use address::{Address, ADDRESS_LEN};
 pub use agora::{Agora, Note, Peer, Send, PEERS_MAX};
 pub use decode::decode;
-pub use frame::{Body, Frame, FrameError, MAX_FRAME, PART_MAX, TEXT_MAX};
+pub use frame::{Body, Frame, FrameError, MAX_FRAME, PART_MAX, RECORD_MAX, TEXT_MAX};
 pub use inbound::{Outcome, Own};
 pub use visit::{answer, Visit, HELD_MAX, PARTS_PER_ASK};

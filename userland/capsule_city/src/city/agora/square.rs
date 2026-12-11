@@ -1,18 +1,6 @@
 // NONOS Operating System
 // Copyright (C) 2026 NONOS Contributors
-//
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU Affero General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU Affero General Public License for more details.
-//
-// You should have received a copy of the GNU Affero General Public License
-// along with this program. If not, see <https://www.gnu.org/licenses/>.
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! The Agora in the city: the line to net.nym, what the city keeps of its
 //! peers, and what the user is doing in the panel. Once a look it reads
 //! what was delivered, answers, and writes what happened into the city
@@ -26,6 +14,7 @@ use nonos_eventlog::{LogError, LogWriter};
 
 use super::line::Line;
 use super::notes::write;
+use super::reviews::Reviews;
 use super::view::Visited;
 
 pub struct Square {
@@ -38,6 +27,7 @@ pub struct Square {
     /// A message being written to the picked peer.
     pub draft: Option<String>,
     pub visited: Visited,
+    pub reviews: Reviews,
 }
 
 impl Square {
@@ -51,6 +41,7 @@ impl Square {
             picked: 0,
             draft: None,
             visited: Visited::new(),
+            reviews: Reviews::default(),
         }
     }
 
@@ -89,15 +80,16 @@ impl Square {
             }
         };
         let log_id = nonos_eventlog::LogHeader::decode(log.bytes())?.log_id;
-        let mut notes = alloc::vec::Vec::new();
+        let (mut notes, mut reviews) = (alloc::vec::Vec::new(), alloc::vec::Vec::new());
         for message in self.joiner.take(&batch) {
             let own = Own { log_id, log: log.bytes(), records };
             let out = self.agora.on_message(&message, &own, t);
             notes.extend(out.notes);
-            for send in out.sends {
-                self.send(send);
-            }
+            reviews.extend(out.reviews);
+            out.sends.into_iter().for_each(|send| self.send(send));
         }
+        let carried = self.reviews.carry(&mut self.agora, reviews, t);
+        carried.into_iter().for_each(|send| self.send(send));
         crate::city::agora_lines::peers(&self.agora.peers);
         for n in &notes {
             crate::city::agora_lines::noted(n);

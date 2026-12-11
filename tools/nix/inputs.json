@@ -2868,6 +2868,7 @@
  },
  "userland/capsule_city": {
   "exclude": [
+   "userland/market_proto/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -2894,6 +2895,7 @@
    "userland/city_scene",
    "userland/city_sense",
    "userland/libc",
+   "userland/market_proto",
    "userland/nonos_agentfeed",
    "userland/nonos_city",
    "userland/nonos_eventlog",
@@ -9240,6 +9242,7 @@
    "userland/capsule_market/src/reviews/book.rs",
    "userland/capsule_market/src/reviews/mine.rs",
    "userland/capsule_market/src/reviews/pool.rs",
+   "userland/capsule_market/src/reviews/share.rs",
    "userland/capsule_market/src/reviews/status.rs",
    "userland/capsule_market/src/reviews/writer.rs",
    "userland/capsule_market/src/server/handlers/get_commerce/encode.rs",
