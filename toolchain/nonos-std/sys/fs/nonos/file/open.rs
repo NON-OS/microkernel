@@ -25,12 +25,15 @@ use crate::path::Path;
 use crate::sys::fd::{install, Backing, FileDesc};
 use crate::sys::fs::nonos::open_options::OpenOptions;
 use crate::sys::fs::nonos::transport::{
-    call, getpid, path_bytes, read_u32, vfs_port, BODY_OFF, OP_CLOSE, OP_OPEN, O_APPEND, O_CREATE,
-    O_EXCL, O_TRUNC, O_WRITE,
+    call, getpid, path_bytes, vfs_port, BODY_OFF, OP_CLOSE, OP_OPEN, O_APPEND, O_CREATE, O_EXCL,
+    O_TRUNC, O_WRITE,
 };
 use crate::vec::Vec;
 
+const HANDLE_BYTES: usize = 4;
+
 impl File {
+    /// Open a file and install its handle only after checking the reply.
     pub fn open(path: &Path, opts: &OpenOptions) -> io::Result<File> {
         let port = vfs_port()?;
         let pid = getpid();
@@ -58,8 +61,13 @@ impl File {
         body.push(pb.len() as u8);
         body.extend_from_slice(&pb);
         body.extend_from_slice(&flags.to_le_bytes());
-        let rx = call(port, OP_OPEN, &body, 8)?;
-        let fd = read_u32(&rx, BODY_OFF);
+        // One extra byte makes a reply with trailing data distinguishable.
+        let rx = call(port, OP_OPEN, &body, HANDLE_BYTES + 1)?;
+        let bytes = rx.get(BODY_OFF..).and_then(|b| b.try_into().ok());
+        let Some(bytes) = bytes else {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid VFS open reply size"));
+        };
+        let fd = u32::from_le_bytes(bytes);
         let desc = match install(Backing::File { port, handle: fd }) {
             // SAFETY: the slot was just installed and is owned by no other
             // value, so the descriptor takes sole ownership.
