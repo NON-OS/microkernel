@@ -18,7 +18,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply, mk_pid_alive, recv_ready};
+use nonos_libc::{ipc_recv_from, ipc_reply, mk_pid_alive, recv_ready};
 
 use crate::frame::decode;
 use crate::ops::answer;
@@ -34,7 +34,7 @@ pub fn run(h: Host) -> ! {
     let mut owner = Owner::default();
     loop {
         let mut from = 0u32;
-        let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), WAIT_MS, &mut from);
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx, WAIT_MS, &mut from, None);
         if owner.pid.is_some_and(|p| !mk_pid_alive(p)) {
             owner.close();
         }
@@ -43,7 +43,7 @@ pub fn run(h: Host) -> ! {
         }
         if let Some((req, body)) = decode(&rx[..(n as usize).min(rx.len())]) {
             let len = answer(&h, &mut owner, from, &req, body, &mut tx);
-            let _ = mk_ipc_reply(from, tx.as_ptr(), len);
+            let _ = ipc_reply(from, &tx[..len]);
         }
     }
 }
