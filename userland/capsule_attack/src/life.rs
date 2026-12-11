@@ -73,7 +73,7 @@ fn worker(i: usize) {
     let mut buf = [0u8; 8];
     match (case, i) {
         (0, 0) => {
-            let _ = ep_receive(ENDPOINT, &mut buf, FOREVER);
+            let _ = ep_receive(ENDPOINT, &mut buf, 0, FOREVER);
         }
         (1, 7) => {
             while !FAULT.load(Ordering::Acquire) {
@@ -87,7 +87,7 @@ fn worker(i: usize) {
             let _ = ntf_wait(NOTIFICATION, FOREVER);
         }
         (2, 0) => {
-            let _ = ep_send(ENDPOINT, b"no one");
+            let _ = ep_send(ENDPOINT, b"no one", 0);
         }
         _ => {}
     }

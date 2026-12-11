@@ -17,10 +17,13 @@
 //! surface.md: KNEW, KSND, KCAL, KRCV, KRPY, KSIG, KWAI), each a step of
 //! `capabilities::core` for the calling thread through `capabilities::calls`,
 //! which sleeps a blocked caller and wakes the thread a delivery is for.
-//! A message is up to 64 bytes; capabilities ride on a send through
-//! `core::ipc::transfer`, not through these calls yet.
+//! A message is up to 64 bytes and may carry one capability, to a receiver
+//! already waiting (`core::ipc::transfer`). A receive `info` is 16 bytes:
+//! the caller puts the slot a capability may land in at offset 8 (0 for
+//! none); the kernel writes the badge of the sender at 0 and the slot where a
+//! capability landed at 8 (0 for none).
 
-use super::message::{badge, deadline, give, take, who, writable};
+use super::message::{deadline, give, info_in, info_out, take, who, writable};
 use super::refusal::{fail, make};
 use crate::capabilities::calls;
 use crate::syscall::microkernel::errnos::ERRNO_INVAL;
@@ -43,38 +46,41 @@ pub fn sys_obj_new(kind: u64, dst: u64) -> i64 {
     })())
 }
 
-/// `send(ep, msg, len)`: blocks until a receiver takes the message.
-pub fn sys_ep_send(ep: u64, msg: u64, len: u64) -> i64 {
+/// `send(ep, msg, len, cap)`: blocks until a receiver takes the message.
+/// With `cap` nonzero the capability there goes along, and the send is
+/// refused (EAGAIN) unless a receiver is already waiting.
+pub fn sys_ep_send(ep: u64, msg: u64, len: u64, cap: u64) -> i64 {
     done((|| {
-        let (c, ep, m) = (who()?, h(ep)?, take(msg, len)?);
-        calls::send(c, ep, m, false).map(|_| 0).map_err(|e| fail(e, false))
+        let (c, ep, m, cap) = (who()?, h(ep)?, take(msg, len)?, h(cap)?);
+        calls::send(c, ep, m, false, cap).map(|_| 0).map_err(|e| fail(e, false))
     })())
 }
 
-/// `call(ep, msg, len, reply, rlen)`: send, then wait for the one reply;
-/// returns its length, of which `rlen` bytes at most are written.
-pub fn sys_ep_call(ep: u64, msg: u64, len: u64, reply: u64, rlen: u64) -> i64 {
+/// `call(ep, msg, len, reply, rlen, cap)`: send, carrying `cap` as `send`
+/// does, then wait for the one reply; returns its length, of which `rlen`
+/// bytes at most are written.
+pub fn sys_ep_call(ep: u64, msg: u64, len: u64, reply: u64, rlen: u64, cap: u64) -> i64 {
     done((|| {
-        let (c, ep, m) = (who()?, h(ep)?, take(msg, len)?);
+        let (c, ep, m, cap) = (who()?, h(ep)?, take(msg, len)?, h(cap)?);
         writable(reply, rlen)?;
-        match calls::send(c, ep, m, true).map_err(|e| fail(e, false))? {
-            Some(d) => give(&d.msg, reply, rlen),
+        match calls::send(c, ep, m, true, cap).map_err(|e| fail(e, false))? {
+            Some(g) => give(&g.d.msg, reply, rlen),
             None => Err(fail(calls::Fail::Cancelled, false)),
         }
     })())
 }
 
 /// `receive(ep, buf, len, info, timeout_ns)`: the length of the message, with
-/// `len` bytes at most at `buf` and the badge of the sender at `info`.
+/// `len` bytes at most at `buf`, and `info` as the module says.
 pub fn sys_ep_receive(ep: u64, buf: u64, len: u64, info: u64, timeout_ns: u64) -> i64 {
     done((|| {
         let (c, ep) = (who()?, h(ep)?);
         writable(buf, len)?;
-        writable(info, 8)?;
+        let land = info_in(info)?;
         let (until, polled) = deadline(timeout_ns);
-        let d = calls::receive(c, ep, until).map_err(|e| fail(e, polled))?;
-        badge(d.badge, info)?;
-        give(&d.msg, buf, len)
+        let g = calls::receive(c, ep, land, until).map_err(|e| fail(e, polled))?;
+        info_out(info, g.d.badge, g.landed)?;
+        give(&g.d.msg, buf, len)
     })())
 }
 
@@ -84,15 +90,18 @@ pub fn sys_ep_reply_receive(ep: u64, msg: u64, len: u64, buf: u64, blen: u64, in
     done((|| {
         let (c, m) = (who()?, take(msg, len)?);
         let ep = if ep == 0 { None } else { Some(h(ep)?) };
-        if ep.is_some() {
-            writable(buf, blen)?;
-            writable(info, 8)?;
-        }
+        let land = match ep {
+            Some(_) => {
+                writable(buf, blen)?;
+                info_in(info)?
+            }
+            None => 0,
+        };
         calls::reply(c, m).map_err(|e| fail(e, false))?;
         let Some(ep) = ep else { return Ok(0) };
-        let d = calls::receive(c, ep, None).map_err(|e| fail(e, false))?;
-        badge(d.badge, info)?;
-        give(&d.msg, buf, blen)
+        let g = calls::receive(c, ep, land, None).map_err(|e| fail(e, false))?;
+        info_out(info, g.d.badge, g.landed)?;
+        give(&g.d.msg, buf, blen)
     })())
 }
 
@@ -112,6 +121,6 @@ pub fn sys_ntf_wait(n: u64, timeout_ns: u64, out: u64) -> i64 {
         writable(out, 8)?;
         let (until, polled) = deadline(timeout_ns);
         let bits = calls::wait(c, n, until).map_err(|e| fail(e, polled))?;
-        badge(bits, out).map(|()| 0)
+        super::message::word(bits, out).map(|()| 0)
     })())
 }

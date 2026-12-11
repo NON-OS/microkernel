@@ -473,25 +473,25 @@ ret  = {type="i64"}
 [desc.KSND]
 nr   = 0x444E534B
 caps = ["valid_token"]
-args = [{name="ep",type="u32",dir="in"},{name="msg",type="u8*",dir="in"},{name="len",type="usize",dir="in",max="@limits.max_ep_msg"}]
+args = [{name="ep",type="u32",dir="in"},{name="msg",type="u8*",dir="in"},{name="len",type="usize",dir="in",max="@limits.max_ep_msg"},{name="cap",type="u32",dir="in"}]
 ret  = {type="i64"}
 
 [desc.KCAL]
 nr   = 0x4C41434B
 caps = ["valid_token"]
-args = [{name="ep",type="u32",dir="in"},{name="msg",type="u8*",dir="in"},{name="len",type="usize",dir="in",max="@limits.max_ep_msg"},{name="reply",type="u8*",dir="out"},{name="rlen",type="usize",dir="in",max="@limits.max_ep_msg"}]
+args = [{name="ep",type="u32",dir="in"},{name="msg",type="u8*",dir="in"},{name="len",type="usize",dir="in",max="@limits.max_ep_msg"},{name="reply",type="u8*",dir="out"},{name="rlen",type="usize",dir="in",max="@limits.max_ep_msg"},{name="cap",type="u32",dir="in"}]
 ret  = {type="i64"}
 
 [desc.KRCV]
 nr   = 0x5643524B
 caps = ["valid_token"]
-args = [{name="ep",type="u32",dir="in"},{name="buf",type="u8*",dir="out"},{name="len",type="usize",dir="in",max="@limits.max_ep_msg"},{name="info",type="u64",dir="out"},{name="timeout_ns",type="u64",dir="in"}]
+args = [{name="ep",type="u32",dir="in"},{name="buf",type="u8*",dir="out"},{name="len",type="usize",dir="in",max="@limits.max_ep_msg"},{name="info",type="u64",dir="inout"},{name="timeout_ns",type="u64",dir="in"}]
 ret  = {type="i64"}
 
 [desc.KRPY]
 nr   = 0x5950524B
 caps = ["valid_token"]
-args = [{name="ep",type="u32",dir="in"},{name="msg",type="u8*",dir="in"},{name="len",type="usize",dir="in",max="@limits.max_ep_msg"},{name="buf",type="u8*",dir="out"},{name="blen",type="usize",dir="in",max="@limits.max_ep_msg"},{name="info",type="u64",dir="out"}]
+args = [{name="ep",type="u32",dir="in"},{name="msg",type="u8*",dir="in"},{name="len",type="usize",dir="in",max="@limits.max_ep_msg"},{name="buf",type="u8*",dir="out"},{name="blen",type="usize",dir="in",max="@limits.max_ep_msg"},{name="info",type="u64",dir="inout"}]
 ret  = {type="i64"}
 
 [desc.KSIG]

@@ -73,12 +73,33 @@ pub(super) fn give(msg: &Msg, ptr: u64, cap: u64) -> Result<i64, i64> {
     Ok(len as i64)
 }
 
-/// The badge, eight bytes little-endian, at `info` unless it is 0.
-pub(super) fn badge(badge: u64, info: u64) -> Result<(), i64> {
-    if info == 0 {
+/// A word, eight bytes little-endian, at `out` unless it is 0.
+pub(super) fn word(v: u64, out: u64) -> Result<(), i64> {
+    if out == 0 {
         return Ok(());
     }
-    copy_to_user(info, &badge.to_le_bytes()).map_err(|_| ERRNO_FAULT)
+    copy_to_user(out, &v.to_le_bytes()).map_err(|_| ERRNO_FAULT)
+}
+
+/// The landing slot a receive 16-byte `info` names at offset 8, checked
+/// writable for the answer; 0 for no `info`.
+pub(super) fn info_in(info: u64) -> Result<u32, i64> {
+    if info == 0 {
+        return Ok(0);
+    }
+    validate_user_write(info, 16).map_err(|_| ERRNO_FAULT)?;
+    let mut b = [0u8; 8];
+    copy_from_user(info.saturating_add(8), &mut b).map_err(|_| ERRNO_FAULT)?;
+    u32::try_from(u64::from_le_bytes(b)).map_err(|_| ERRNO_INVAL)
+}
+
+/// The badge at `info` and the slot a capability landed in after it.
+pub(super) fn info_out(info: u64, badge: u64, landed: u32) -> Result<(), i64> {
+    word(badge, info)?;
+    if info != 0 {
+        word(u64::from(landed), info.saturating_add(8))?;
+    }
+    Ok(())
 }
 
 /// A timeout in nanoseconds as a deadline in milliseconds: 0 does not wait,

@@ -42,10 +42,12 @@ an empty slot the class mask of the caller admits under IPC. The seven are in th
 kernel as `src/syscall/microkernel/capability/endpoint.rs` over
 `capabilities::calls`. As built they differ from the rows above in three
 ways, each to be closed, not kept: a message is the 64 bytes of
-`core::ipc::Msg` and carries no capabilities yet (`caps`, `ncaps`,
-`caps_out` are absent; `core::ipc::transfer` exists and is not yet reached
-from a call); `KRCV` and `KRPY` return the message length and write the
-badge at `info`; `KWAI` writes the bits at a third argument, since a
+`core::ipc::Msg` and carries one capability, not four (`cap: H` in place of
+`caps`, `ncaps`), and only to a receiver already waiting, as
+`Formal.Cap.Step.transfer` asks; `KRCV` and `KRPY` return the message
+length and use a 16-byte `info` in place of `caps_out`: in, the slot a
+capability may land in at offset 8; out, the badge at 0 and the slot where
+one landed at 8; `KWAI` writes the bits at a third argument, since a
 64-bit word does not fit beside a negative errno. The IPC state of
 `Formal.Cap` is per process, so one thread of a process is inside an
 endpoint call at a time, and a process with a thread blocked in one is

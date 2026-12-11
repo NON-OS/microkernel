@@ -35,40 +35,51 @@ pub fn object_new(kind: u8, dst: u32) -> i64 {
     call_raw(N_OBJ_NEW, [kind as u64, dst as u64, 0, 0, 0, 0])
 }
 
-/// Send `msg` through `ep`; returns once a receiver took it.
-pub fn ep_send(ep: u32, msg: &[u8]) -> i64 {
-    call_raw(N_EP_SEND, [ep as u64, msg.as_ptr() as u64, msg.len() as u64, 0, 0, 0])
+/// What a receive was handed besides the bytes: its length, the sender
+/// badge, and the slot a capability sent with it landed in (0 for none).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct EpReceived {
+    pub len: usize,
+    pub badge: u64,
+    pub landed: u32,
 }
 
-/// Send `msg` and wait for the reply into `reply`; the length of the reply.
-pub fn ep_call(ep: u32, msg: &[u8], reply: &mut [u8]) -> i64 {
-    let r = [ep as u64, msg.as_ptr() as u64, msg.len() as u64, reply.as_mut_ptr() as u64, reply.len() as u64, 0];
+/// Send `msg` through `ep`; returns once a receiver took it. A nonzero
+/// `cap` goes along, to a receiver already waiting only (EAGAIN if none).
+pub fn ep_send(ep: u32, msg: &[u8], cap: u32) -> i64 {
+    call_raw(N_EP_SEND, [ep as u64, msg.as_ptr() as u64, msg.len() as u64, cap as u64, 0, 0])
+}
+
+/// Send `msg`, carrying `cap` as `ep_send` does, and wait for the reply
+/// into `reply`; the length of the reply.
+pub fn ep_call(ep: u32, msg: &[u8], reply: &mut [u8], cap: u32) -> i64 {
+    let r = [ep as u64, msg.as_ptr() as u64, msg.len() as u64, reply.as_mut_ptr() as u64, reply.len() as u64, cap as u64];
     call_raw(N_EP_CALL, r)
 }
 
-/// Wait up to `timeout_ns` for a message into `buf`; its length and the
-/// the badge of the sender.
-pub fn ep_receive(ep: u32, buf: &mut [u8], timeout_ns: u64) -> Result<(usize, u64), i64> {
-    let mut badge = 0u64;
-    let info = &mut badge as *mut u64 as u64;
-    let r = call_raw(N_EP_RECEIVE, [ep as u64, buf.as_mut_ptr() as u64, buf.len() as u64, info, timeout_ns, 0]);
+fn received(r: i64, info: [u64; 2]) -> Result<EpReceived, i64> {
     if r < 0 {
         return Err(r);
     }
-    Ok((r as usize, badge))
+    Ok(EpReceived { len: r as usize, badge: info[0], landed: info[1] as u32 })
 }
 
-/// Answer the call taken with `msg`, then wait on `ep` for the next
-/// message into `buf`: its length and badge.
-pub fn ep_reply_receive(ep: u32, msg: &[u8], buf: &mut [u8]) -> Result<(usize, u64), i64> {
-    let mut badge = 0u64;
-    let info = &mut badge as *mut u64 as u64;
-    let a = [ep as u64, msg.as_ptr() as u64, msg.len() as u64, buf.as_mut_ptr() as u64, buf.len() as u64, info];
-    let r = call_raw(N_EP_REPLY_RECEIVE, a);
-    if r < 0 {
-        return Err(r);
-    }
-    Ok((r as usize, badge))
+/// Wait up to `timeout_ns` for a message into `buf`; a capability sent with
+/// it lands in the empty slot `land` (0 takes none).
+pub fn ep_receive(ep: u32, buf: &mut [u8], land: u32, timeout_ns: u64) -> Result<EpReceived, i64> {
+    let mut info = [0u64, land as u64];
+    let i = info.as_mut_ptr() as u64;
+    let r = call_raw(N_EP_RECEIVE, [ep as u64, buf.as_mut_ptr() as u64, buf.len() as u64, i, timeout_ns, 0]);
+    received(r, info)
+}
+
+/// Answer the call taken with `msg`, then wait on `ep` for the next message
+/// into `buf`, a capability landing in `land` as `ep_receive` does.
+pub fn ep_reply_receive(ep: u32, msg: &[u8], buf: &mut [u8], land: u32) -> Result<EpReceived, i64> {
+    let mut info = [0u64, land as u64];
+    let i = info.as_mut_ptr() as u64;
+    let a = [ep as u64, msg.as_ptr() as u64, msg.len() as u64, buf.as_mut_ptr() as u64, buf.len() as u64, i];
+    received(call_raw(N_EP_REPLY_RECEIVE, a), info)
 }
 
 /// Answer the call taken with `msg`, without waiting for another.

@@ -58,12 +58,12 @@ fn world() -> Held {
 #[test]
 fn a_send_waits_for_a_receiver_and_the_receive_wakes_it() {
     let mut h = world();
-    assert_eq!(send(&mut h, C, KC, CT, 1, msg(5), false), Ok(Went { now: Now::Wait, wake: None }));
+    assert_eq!(send(&mut h, C, KC, CT, 1, msg(5), false, 0), Ok(Went { now: Now::Wait, wake: None }));
     assert_eq!(poll(&mut h, C, KC, CT), Polled::Pending);
-    let got = receive(&mut h, S, KS, ST, 1).unwrap();
+    let got = receive(&mut h, S, KS, ST, 1, 0).unwrap();
     assert_eq!(got.wake, Some(CT));
     match got.now {
-        Now::Done(Some(d)) => assert_eq!((d.badge, d.msg), (7, msg(5))),
+        Now::Done(Some(g)) => assert_eq!((g.d.badge, g.d.msg, g.landed), (7, msg(5), 0)),
         other => panic!("{other:?}"),
     }
     assert_eq!(poll(&mut h, C, KC, CT), Polled::Done(None));
@@ -73,10 +73,10 @@ fn a_send_waits_for_a_receiver_and_the_receive_wakes_it() {
 #[test]
 fn a_receive_waits_and_the_send_wakes_it_with_the_message() {
     let mut h = world();
-    assert_eq!(receive(&mut h, S, KS, ST, 1).unwrap().now, Now::Wait);
-    assert_eq!(send(&mut h, C, KC, CT, 1, msg(9), false), Ok(Went { now: Now::Done(None), wake: Some(ST) }));
+    assert_eq!(receive(&mut h, S, KS, ST, 1, 0).unwrap().now, Now::Wait);
+    assert_eq!(send(&mut h, C, KC, CT, 1, msg(9), false, 0), Ok(Went { now: Now::Done(None), wake: Some(ST) }));
     match poll(&mut h, S, KS, ST) {
-        Polled::Done(Some(d)) => assert_eq!((d.badge, d.msg), (7, msg(9))),
+        Polled::Done(Some(g)) => assert_eq!((g.d.badge, g.d.msg), (7, msg(9))),
         other => panic!("{other:?}"),
     }
 }
@@ -84,13 +84,13 @@ fn a_receive_waits_and_the_send_wakes_it_with_the_message() {
 #[test]
 fn a_call_gets_the_one_reply() {
     let mut h = world();
-    receive(&mut h, S, KS, ST, 1).unwrap();
-    assert_eq!(send(&mut h, C, KC, CT, 1, msg(1), true), Ok(Went { now: Now::Wait, wake: Some(ST) }));
+    receive(&mut h, S, KS, ST, 1, 0).unwrap();
+    assert_eq!(send(&mut h, C, KC, CT, 1, msg(1), true, 0), Ok(Went { now: Now::Wait, wake: Some(ST) }));
     assert!(matches!(poll(&mut h, S, KS, ST), Polled::Done(Some(_))));
     assert_eq!(poll(&mut h, C, KC, CT), Polled::Pending, "taken, not yet answered");
     assert_eq!(reply(&mut h, S, KS, msg(2)), Ok(Some(CT)));
     match poll(&mut h, C, KC, CT) {
-        Polled::Done(Some(d)) => assert_eq!((d.badge, d.msg), (0, msg(2))),
+        Polled::Done(Some(g)) => assert_eq!((g.d.badge, g.d.msg), (0, msg(2))),
         other => panic!("{other:?}"),
     }
     assert_eq!(reply(&mut h, S, KS, msg(3)), Err(Refused::Ipc(IpcError::NoRight)), "one reply");
@@ -99,8 +99,8 @@ fn a_call_gets_the_one_reply() {
 #[test]
 fn one_thread_of_a_process_is_inside_an_endpoint_call() {
     let mut h = world();
-    send(&mut h, C, KC, CT, 1, msg(1), false).unwrap();
-    assert_eq!(send(&mut h, C, KC, CT2, 1, msg(2), false), Err(Refused::Busy));
+    send(&mut h, C, KC, CT, 1, msg(1), false, 0).unwrap();
+    assert_eq!(send(&mut h, C, KC, CT2, 1, msg(2), false, 0), Err(Refused::Busy));
     assert_eq!(run(&mut h, C, KC, Call::Delete { slot: 1 }), Err(Refused::Busy), "a blocked process steps nothing");
 }
 
@@ -112,7 +112,7 @@ fn a_revoke_cancels_a_send_blocked_through_a_derived_capability() {
     // The copy reaches C as a transfer would: parent S slot 1.
     let k = h.tables[S as usize].slots[2].take().unwrap();
     h.tables[C as usize].slots[3] = Some(k);
-    send(&mut h, C, KC, CT, 3, msg(1), false).unwrap();
+    send(&mut h, C, KC, CT, 3, msg(1), false, 0).unwrap();
     assert_eq!(run(&mut h, S, KS, Call::Revoke { slot: 1 }), Ok(()));
     assert_eq!(stirred(&h), vec![CT]);
     assert_eq!(poll(&mut h, C, KC, CT), Polled::Cancelled);
@@ -122,8 +122,8 @@ fn a_revoke_cancels_a_send_blocked_through_a_derived_capability() {
 #[test]
 fn a_server_ending_cancels_the_call_it_took() {
     let mut h = world();
-    receive(&mut h, S, KS, ST, 1).unwrap();
-    send(&mut h, C, KC, CT, 1, msg(1), true).unwrap();
+    receive(&mut h, S, KS, ST, 1, 0).unwrap();
+    send(&mut h, C, KC, CT, 1, msg(1), true, 0).unwrap();
     poll(&mut h, S, KS, ST);
     leave(&mut h, S, KS, ST);
     assert!(leave(&mut h, S, KS, S));
@@ -134,31 +134,31 @@ fn a_server_ending_cancels_the_call_it_took() {
 #[test]
 fn giving_up_returns_a_delivery_that_landed_and_otherwise_leaves_the_queue() {
     let mut h = world();
-    receive(&mut h, S, KS, ST, 1).unwrap();
-    send(&mut h, C, KC, CT, 1, msg(4), false).unwrap();
+    receive(&mut h, S, KS, ST, 1, 0).unwrap();
+    send(&mut h, C, KC, CT, 1, msg(4), false, 0).unwrap();
     assert!(matches!(give_up(&mut h, S, KS, ST), Polled::Done(Some(_))), "not lost");
-    receive(&mut h, S, KS, ST, 1).unwrap();
+    receive(&mut h, S, KS, ST, 1, 0).unwrap();
     assert_eq!(give_up(&mut h, S, KS, ST), Polled::Pending);
     assert!(h.ipc.queues.iter().all(|q| q.head.is_none() && q.tail.is_none()), "off the queue");
-    assert_eq!(send(&mut h, C, KC, CT, 1, msg(5), false).unwrap().now, Now::Wait, "no receiver left on the queue");
+    assert_eq!(send(&mut h, C, KC, CT, 1, msg(5), false, 0).unwrap().now, Now::Wait, "no receiver left on the queue");
 }
 
 #[test]
 fn a_thread_ending_inside_a_call_frees_its_process() {
     let mut h = world();
-    send(&mut h, C, KC, CT, 1, msg(1), false).unwrap();
+    send(&mut h, C, KC, CT, 1, msg(1), false, 0).unwrap();
     assert!(!leave(&mut h, C, KC, CT));
     assert!(h.ipc.queues.iter().all(|q| q.head.is_none()), "off the queue");
-    assert_eq!(send(&mut h, C, KC, CT2, 1, msg(2), false).unwrap().now, Now::Wait);
-    let got = receive(&mut h, S, KS, ST, 1).unwrap();
-    assert!(matches!(got.now, Now::Done(Some(d)) if d.msg == msg(2)), "the ended thread's message is gone");
+    assert_eq!(send(&mut h, C, KC, CT2, 1, msg(2), false, 0).unwrap().now, Now::Wait);
+    let got = receive(&mut h, S, KS, ST, 1, 0).unwrap();
+    assert!(matches!(got.now, Now::Done(Some(g)) if g.d.msg == msg(2)), "the ended thread's message is gone");
 }
 
 #[test]
 fn a_thread_ending_with_a_message_it_never_read_leaves_none_behind() {
     let mut h = world();
-    receive(&mut h, S, KS, ST, 1).unwrap();
-    send(&mut h, C, KC, CT, 1, msg(6), false).unwrap();
+    receive(&mut h, S, KS, ST, 1, 0).unwrap();
+    send(&mut h, C, KC, CT, 1, msg(6), false, 0).unwrap();
     leave(&mut h, S, KS, ST);
     assert!(h.ipc.inbox[S as usize].is_none());
     assert_eq!(poll(&mut h, S, KS, ST), Polled::Cancelled);
@@ -167,8 +167,8 @@ fn a_thread_ending_with_a_message_it_never_read_leaves_none_behind() {
 #[test]
 fn a_caller_ending_spends_the_reply_owed_to_it() {
     let mut h = world();
-    receive(&mut h, S, KS, ST, 1).unwrap();
-    send(&mut h, C, KC, CT, 1, msg(1), true).unwrap();
+    receive(&mut h, S, KS, ST, 1, 0).unwrap();
+    send(&mut h, C, KC, CT, 1, msg(1), true, 0).unwrap();
     poll(&mut h, S, KS, ST);
     leave(&mut h, C, KC, CT);
     assert_eq!(reply(&mut h, S, KS, msg(2)), Err(Refused::Ipc(IpcError::NoRight)));

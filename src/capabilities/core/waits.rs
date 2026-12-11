@@ -24,7 +24,7 @@ use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
 
 use super::ipc::IpcError;
-use super::types::{CapError, Pid};
+use super::types::{CapError, Handle, Pid};
 
 /// Why a call through `Held` changed nothing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -49,6 +49,9 @@ pub struct Waits {
     /// For each process blocked in a send: a receiver took the message.
     /// A send that runs again without it was cancelled.
     pub taken: Vec<bool>,
+    /// For each process, the slot a capability carried with the message it
+    /// was handed landed in, 0 for none.
+    pub landed: Vec<Handle>,
     /// The threads waiting on each notification, by object index.
     pub note: Vec<Vec<Pid>>,
     /// The notification index each waiting thread is listed under.
@@ -57,7 +60,7 @@ pub struct Waits {
 
 impl Waits {
     pub fn new() -> Waits {
-        Waits { actor: Vec::new(), taken: Vec::new(), note: Vec::new(), listed: BTreeMap::new() }
+        Waits { actor: Vec::new(), taken: Vec::new(), landed: Vec::new(), note: Vec::new(), listed: BTreeMap::new() }
     }
 
     /// Room for process `p`.
@@ -66,6 +69,7 @@ impl Waits {
         if self.actor.len() < n {
             self.actor.resize(n, None);
             self.taken.resize(n, false);
+            self.landed.resize(n, 0);
         }
     }
 
@@ -79,6 +83,7 @@ impl Waits {
         if let Some(a) = self.actor.get_mut(p as usize) {
             *a = None;
             self.taken[p as usize] = false;
+            self.landed[p as usize] = 0;
         }
     }
 

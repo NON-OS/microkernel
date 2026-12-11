@@ -23,10 +23,10 @@
 //! state under the lock before it wakes. A wake that lands between the two
 //! has bumped the count, and the sleep is refused.
 
-use super::core::ipc::{Delivered, Msg};
+use super::core::ipc::Msg;
 use super::core::make::{make as make_in, MakeError};
 use super::core::notice;
-use super::core::rendezvous::{self, give_up, poll, Now, Polled, Went};
+use super::core::rendezvous::{self, give_up, poll, Got, Now, Polled, Went};
 use super::core::waits::Refused;
 use super::core::{Handle, Pid};
 use super::held::{wake, with};
@@ -68,7 +68,7 @@ fn ended(tid: Pid) -> bool {
 /// Wake whom `went` names, then wait for the call to finish if it blocked.
 /// `deadline` is in milliseconds of `time::timestamp_millis`; None waits
 /// until the call ends.
-fn settle(c: Caller, went: Went, deadline: Option<u64>) -> Result<Option<Delivered>, Fail> {
+fn settle(c: Caller, went: Went, deadline: Option<u64>) -> Result<Option<Got>, Fail> {
     wake(went.wake.into_iter().collect());
     if let Now::Done(d) = went.now {
         return Ok(d);
@@ -97,15 +97,17 @@ fn settle(c: Caller, went: Went, deadline: Option<u64>) -> Result<Option<Deliver
     }
 }
 
-/// `send` (`call` false) or `call`; a call returns the reply.
-pub fn send(c: Caller, ep: Handle, msg: Msg, call: bool) -> Result<Option<Delivered>, Fail> {
-    let went = with(|h| rendezvous::send(h, c.group, c.key, c.tid, ep, msg, call)).ok_or_else(no_table)?;
+/// `send` (`call` false) or `call`, carrying the capability at `cap`
+/// unless it is 0; a call returns the reply.
+pub fn send(c: Caller, ep: Handle, msg: Msg, call: bool, cap: Handle) -> Result<Option<Got>, Fail> {
+    let went = with(|h| rendezvous::send(h, c.group, c.key, c.tid, ep, msg, call, cap)).ok_or_else(no_table)?;
     settle(c, went.map_err(Fail::Refused)?, None)
 }
 
-/// `receive`, waiting until `deadline` (None: until a message comes).
-pub fn receive(c: Caller, ep: Handle, deadline: Option<u64>) -> Result<Delivered, Fail> {
-    let went = with(|h| rendezvous::receive(h, c.group, c.key, c.tid, ep)).ok_or_else(no_table)?;
+/// `receive`, waiting until `deadline` (None: until a message comes); a
+/// capability sent with the message lands in `land` (0 takes none).
+pub fn receive(c: Caller, ep: Handle, land: Handle, deadline: Option<u64>) -> Result<Got, Fail> {
+    let went = with(|h| rendezvous::receive(h, c.group, c.key, c.tid, ep, land)).ok_or_else(no_table)?;
     settle(c, went.map_err(Fail::Refused)?, deadline)?.ok_or(Fail::Cancelled)
 }
 

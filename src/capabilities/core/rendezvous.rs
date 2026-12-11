@@ -20,7 +20,7 @@
 //! finish. None of them sleeps or wakes: the kernel does, with the threads
 //! these return.
 
-use super::ipc::{self, Delivered, Msg, Received, Sent, TState};
+use super::ipc::{self, Delivered, IpcError, Msg, Received, Sent, TState};
 use super::life::Held;
 use super::types::{Handle, Pid};
 use super::waits::{Op, Refused};
@@ -32,10 +32,18 @@ pub struct Went {
     pub wake: Option<Pid>,
 }
 
+/// A message handed to a thread, and the slot of its table where the
+/// capability carried with it landed (0 for none).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Got {
+    pub d: Delivered,
+    pub landed: Handle,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Now {
     /// Finished: the message received or the reply, None for a send.
-    Done(Option<Delivered>),
+    Done(Option<Got>),
     /// Blocked: sleep, then `poll`.
     Wait,
 }
@@ -44,7 +52,7 @@ pub enum Now {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Polled {
     Pending,
-    Done(Option<Delivered>),
+    Done(Option<Got>),
     /// Ended without a delivery: its capability was revoked, or the
     /// process that owed the reply ended.
     Cancelled,
@@ -61,9 +69,13 @@ fn enter(h: &mut Held, group: Pid, key: usize) -> Result<(), Refused> {
     }
 }
 
-/// `send` (`call` false) or `call` of `msg` through `ep` by thread `tid`.
-pub fn send(h: &mut Held, group: Pid, key: usize, tid: Pid, ep: Handle, msg: Msg, call: bool) -> Result<Went, Refused> {
+/// `send` (`call` false) or `call` of `msg` through `ep` by thread `tid`,
+/// carrying the capability at `cap` unless it is 0.
+pub fn send(h: &mut Held, group: Pid, key: usize, tid: Pid, ep: Handle, msg: Msg, call: bool, cap: Handle) -> Result<Went, Refused> {
     enter(h, group, key)?;
+    if cap != 0 {
+        carry(h, group, ep, cap)?;
+    }
     let sent = ipc::send(&h.tables, &mut h.ipc, &mut h.clock, group, ep, msg, call).map_err(Refused::Ipc)?;
     let wake = match sent {
         Sent::Delivered { to } => h.waits.thread(to),
@@ -77,12 +89,32 @@ pub fn send(h: &mut Held, group: Pid, key: usize, tid: Pid, ep: Handle, msg: Msg
     Ok(Went { now: Now::Wait, wake })
 }
 
-/// `receive` through `ep` by thread `tid`.
-pub fn receive(h: &mut Held, group: Pid, key: usize, tid: Pid, ep: Handle) -> Result<Went, Refused> {
+/// The capability at `cap` carried over `ep` into the slot named by the
+/// receiver waiting longest, as `Formal.Cap.Step.transfer`: only to a
+/// receiver already blocked, so a send carrying one never blocks with it.
+/// The message follows in the same step, to that receiver; the clock has
+/// room for both, so the transfer is never left without its message.
+fn carry(h: &mut Held, group: Pid, ep: Handle, cap: Handle) -> Result<(), Refused> {
+    if h.clock > u64::MAX - 2 {
+        return Err(Refused::Ipc(IpcError::ClockExhausted));
+    }
+    let r = ipc::transfer(&mut h.tables, &h.ipc, &mut h.clock, group, ep, cap).map_err(Refused::Ipc)?;
+    let land = match h.ipc.th[r as usize] {
+        TState::RecvBlocked { land, .. } => land,
+        _ => 0,
+    };
+    h.waits.reach(r);
+    h.waits.landed[r as usize] = land;
+    Ok(())
+}
+
+/// `receive` through `ep` by thread `tid`; a capability sent with the
+/// message lands in the empty slot `land` (0 takes none).
+pub fn receive(h: &mut Held, group: Pid, key: usize, tid: Pid, ep: Handle, land: Handle) -> Result<Went, Refused> {
     enter(h, group, key)?;
-    match ipc::receive(&h.tables, &mut h.ipc, &mut h.clock, group, ep, 0).map_err(Refused::Ipc)? {
+    match ipc::receive(&h.tables, &mut h.ipc, &mut h.clock, group, ep, land).map_err(Refused::Ipc)? {
         Received::Took { from } => {
-            let d = h.ipc.inbox[group as usize].take();
+            let d = h.ipc.inbox[group as usize].take().map(|d| Got { d, landed: 0 });
             let mut wake = None;
             if h.ipc.th[from as usize] == TState::Running {
                 h.waits.reach(from);
@@ -117,14 +149,14 @@ pub fn poll(h: &mut Held, group: Pid, key: usize, tid: Pid) -> Polled {
     if h.ipc.th[g] != TState::Running {
         return Polled::Pending;
     }
-    let taken = h.waits.taken[g];
+    let (taken, landed) = (h.waits.taken[g], h.waits.landed[g]);
     h.waits.clear(group);
     let got = match op {
         Op::Send if taken => return Polled::Done(None),
         Op::Send => None,
         Op::Call | Op::Receive => h.ipc.inbox[g].take(),
     };
-    got.map_or(Polled::Cancelled, |d| Polled::Done(Some(d)))
+    got.map_or(Polled::Cancelled, |d| Polled::Done(Some(Got { d, landed })))
 }
 
 /// Take `tid` out of the call it is inside, if it is: off its endpoint
