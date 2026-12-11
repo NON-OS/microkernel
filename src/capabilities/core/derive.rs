@@ -16,11 +16,12 @@
 
 
 //! `Copy` and `Mint`: a derived capability, never stronger than its source.
-//! Rights only shrink, a badge is set at most once, and the copy records the
+//! Rights only shrink, a badge is set at most once and only on an endpoint
+//! or a notification, and the copy records the
 //! source as its parent so a revoke of the source reaches it.
 
 use super::slot::{get, handle_ok, put};
-use super::types::{Cap, CapError, Handle, Pid, SlotRef, Table};
+use super::types::{Cap, CapError, Handle, Pid, SlotRef, Table, KIND_ENDPOINT, KIND_NOTIFICATION};
 
 /// Derive from `src` into the empty `dst`, both in `caller` table.
 /// `badge` is `None` for Copy, which keeps the badge of the source.
@@ -51,6 +52,9 @@ pub(super) fn derive(
     let badge = match badge {
         None => k.badge,
         Some(b) => {
+            if k.kind != KIND_ENDPOINT && k.kind != KIND_NOTIFICATION {
+                return Err(CapError::NotMintable);
+            }
             if k.badge != 0 {
                 return Err(CapError::AlreadyBadged);
             }

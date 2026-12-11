@@ -19,4 +19,4 @@ pub mod step;
 pub mod types;
 
 pub use step::step;
-pub use types::{Call, Cap, CapError, Handle, Pid, SlotRef, Table, SLOTS};
+pub use types::{Call, Cap, CapError, Handle, Pid, SlotRef, Table, KIND_ENDPOINT, KIND_NOTIFICATION, SLOTS};

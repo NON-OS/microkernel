@@ -59,6 +59,20 @@ fn a_badge_is_set_once() {
 }
 
 #[test]
+fn only_an_endpoint_or_a_notification_is_minted() {
+    let mut t = tables(1);
+    let mut clock = 1;
+    t[0].slots[1] = Some(Cap { object: 7, kind: 5, rights: 0xF, badge: 0, parent: None, born: 0 });
+    assert_eq!(step(&mut t, &mut clock, 0, Call::Mint { src: 1, dst: 2, rights: 0xF, badge: 9 }),
+        Err(CapError::NotMintable));
+    assert_eq!((at(&t, 0, 2), clock), (None, 1), "a refused mint writes nothing");
+    t[0].slots[1] = Some(Cap { object: 7, kind: 4, rights: 0xF, badge: 0, parent: None, born: 0 });
+    assert_eq!(step(&mut t, &mut clock, 0, Call::Mint { src: 1, dst: 2, rights: 0xF, badge: 9 }), Ok(()));
+    assert_eq!(step(&mut t, &mut clock, 0, Call::Copy { src: 1, dst: 3, rights: 0xF }), Ok(()),
+        "a copy of any kind is allowed");
+}
+
+#[test]
 fn handle_zero_and_dead_callers_are_refused() {
     let mut t = tables(2);
     t[1].live = false;

@@ -342,11 +342,16 @@ theorem ne_zero64_iff (x : Std.U64) : (x != 0#u64) = true ↔ x.val ≠ 0 := by
   · intro h e; apply (show x ≠ 0#u64 by simpa using h); scalar_tac
   · intro h; simp only [bne_iff_ne, ne_eq]; intro e; apply h; rw [e]; rfl
 
+/-- `kd` names the core kind numbers as the kinds of the specification: 3 is an
+    endpoint and 4 a notification, the two kinds Mint accepts. -/
+def KindsNamed (kd : Std.U8 → Formal.Cap.Kind) : Prop :=
+  kd capabilities.core.types.KIND_ENDPOINT = .endpoint ∧
+    kd capabilities.core.types.KIND_NOTIFICATION = .notification
+
 /-- **Copy and Mint refine `Formal.Cap.Step.copy` and `.mint`**, on a
     platform with 4096 slots per table whose class masks admit every
-    capability. For a Mint, the source must also be an endpoint or a
-    notification: the specification mints only those and the core does not
-    check the kind yet, so it is a hypothesis here. When `derive` answers
+    capability, and with `kd` naming the core endpoint and notification
+    kinds. When `derive` answers
     `Ok`, the matching specification step takes the abstract state before to
     the abstract state after; on an error, nothing changed. -/
 theorem derive_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std.U8 → Formal.Cap.Kind)
@@ -354,8 +359,7 @@ theorem derive_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std
     (badge : Option Std.U64)
     (r : core.result.Result Unit capabilities.core.types.CapError) (t' : Tables) (clock' : Std.U64)
     (hslots : P.slots = 4096) (hadmit : MasksAdmit P M kd)
-    (hkind : badge.isSome → ∀ k, cell t c.val hs.val = some k →
-      kd k.kind = .endpoint ∨ kd k.kind = .notification)
+    (hkd : KindsNamed kd)
     (hc : liveAt t c.val = some true)
     (hrun : base.ipc.th c.val = .running)
     (hstep : capabilities.core.derive.derive t clock c hs hd rights badge = ok (r, t', clock')) :
@@ -441,22 +445,50 @@ theorem derive_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std
             fun e => absurd rfl e⟩
       | some b =>
         simp only at hstep
-        by_cases hb : k.badge != 0#u64
-        · simp only [hb, if_true] at hstep; exact unchanged _ hstep
-        have hb0 : k.badge.val = 0 := by
-          have := (not_congr (ne_zero64_iff k.badge)).1 (by simpa using hb); simpa using this
-        simp only [hb] at hstep
-        cases ho : U64.checked_add clock 1#u64 with
-        | none => simp only [ho] at hstep; exact unchanged _ hstep
-        | some n =>
-          obtain ⟨t3, e3, l3, live3, cell3⟩ := put_cells t { pid := c, handle := hd }
-            (some { k with rights := rights, badge := b, parent := (some { pid := c, handle := hs }), born := clock })
-          simp only [ho, e3, bind_tc_ok] at hstep
-          simp at hstep
-          obtain ⟨rfl, rfl, rfl⟩ := hstep
-          have hp := post b n ho t3 live3 cell3
-          refine ⟨fun _ => hp ▸ Formal.Cap.Step.mint _ c.val hs.val _ hd.val rights.val b.val hlook hw
-            (hkind rfl k hk) hb0 hlands hrun, fun e => absurd rfl e⟩
+        by_cases hke : k.kind = capabilities.core.types.KIND_ENDPOINT
+        · have hkk : kd k.kind = .endpoint ∨ kd k.kind = .notification := Or.inl (hke ▸ hkd.1)
+          have e0 : (k.kind != capabilities.core.types.KIND_ENDPOINT) = false := by simp [hke]
+          simp only [e0, Bool.false_eq_true, if_false] at hstep
+          by_cases hb : k.badge != 0#u64
+          · simp only [hb, if_true] at hstep; exact unchanged _ hstep
+          have hb0 : k.badge.val = 0 := by
+            have := (not_congr (ne_zero64_iff k.badge)).1 (by simpa using hb); simpa using this
+          simp only [hb] at hstep
+          cases ho : U64.checked_add clock 1#u64 with
+          | none => simp only [ho] at hstep; exact unchanged _ hstep
+          | some n =>
+            obtain ⟨t3, e3, l3, live3, cell3⟩ := put_cells t { pid := c, handle := hd }
+              (some { k with rights := rights, badge := b, parent := (some { pid := c, handle := hs }), born := clock })
+            simp only [ho, e3, bind_tc_ok] at hstep
+            simp at hstep
+            obtain ⟨rfl, rfl, rfl⟩ := hstep
+            have hp := post b n ho t3 live3 cell3
+            refine ⟨fun _ => hp ▸ Formal.Cap.Step.mint _ c.val hs.val _ hd.val rights.val b.val hlook hw
+              hkk hb0 hlands hrun, fun e => absurd rfl e⟩
+        · by_cases hkn : k.kind = capabilities.core.types.KIND_NOTIFICATION
+          · have hkk : kd k.kind = .endpoint ∨ kd k.kind = .notification := Or.inr (hkn ▸ hkd.2)
+            have e0 : (k.kind != capabilities.core.types.KIND_ENDPOINT) = true := by simpa using hke
+            have e1 : (k.kind != capabilities.core.types.KIND_NOTIFICATION) = false := by simp [hkn]
+            simp only [e0, e1, Bool.false_eq_true, if_true, if_false] at hstep
+            by_cases hb : k.badge != 0#u64
+            · simp only [hb, if_true] at hstep; exact unchanged _ hstep
+            have hb0 : k.badge.val = 0 := by
+              have := (not_congr (ne_zero64_iff k.badge)).1 (by simpa using hb); simpa using this
+            simp only [hb] at hstep
+            cases ho : U64.checked_add clock 1#u64 with
+            | none => simp only [ho] at hstep; exact unchanged _ hstep
+            | some n =>
+              obtain ⟨t3, e3, l3, live3, cell3⟩ := put_cells t { pid := c, handle := hd }
+                (some { k with rights := rights, badge := b, parent := (some { pid := c, handle := hs }), born := clock })
+              simp only [ho, e3, bind_tc_ok] at hstep
+              simp at hstep
+              obtain ⟨rfl, rfl, rfl⟩ := hstep
+              have hp := post b n ho t3 live3 cell3
+              refine ⟨fun _ => hp ▸ Formal.Cap.Step.mint _ c.val hs.val _ hd.val rights.val b.val hlook hw
+                hkk hb0 hlands hrun, fun e => absurd rfl e⟩
+          · have e0 : (k.kind != capabilities.core.types.KIND_ENDPOINT) = true := by simpa using hke
+            have e1 : (k.kind != capabilities.core.types.KIND_NOTIFICATION) = true := by simpa using hkn
+            simp only [e0, e1, if_true] at hstep; exact unchanged _ hstep
     · simp only [h2, decide_false] at hstep; exact unchanged _ hstep
   · simp only [h1, decide_false] at hstep; exact unchanged _ hstep
 
@@ -465,7 +497,7 @@ theorem derive_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std
 theorem copy_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c hs hd : Std.U32) (rights : Std.U16)
     (r : core.result.Result Unit capabilities.core.types.CapError) (t' : Tables) (clock' : Std.U64)
-    (hslots : P.slots = 4096) (hadmit : MasksAdmit P M kd)
+    (hslots : P.slots = 4096) (hadmit : MasksAdmit P M kd) (hkd : KindsNamed kd)
     (hrun : base.ipc.th c.val = .running)
     (hstep : capabilities.core.step.step t clock c (.Copy hs hd rights) = ok (r, t', clock')) :
     (r = .Ok () → Formal.Cap.Step P (abs M kd base t clock) (abs M kd base t' clock')) ∧
@@ -476,20 +508,19 @@ theorem copy_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std.U
   by_cases hc : liveAt t c.val = some true
   · simp only [hc, decide_true, if_true] at hstep
     exact derive_refines P M kd base t clock c hs hd rights none r t' clock' hslots hadmit
-      (fun h => by cases h) hc hrun hstep
+      hkd hc hrun hstep
   · simp only [hc, decide_false] at hstep
     simp at hstep
     obtain ⟨rfl, rfl, rfl⟩ := hstep
     exact ⟨fun e => (by cases e), fun _ => ⟨rfl, rfl⟩⟩
 
-/-- **Mint refines `Formal.Cap.Step.mint`** through `step`, for a source that
-    is an endpoint or a notification. -/
+/-- **Mint refines `Formal.Cap.Step.mint`** through `step`. -/
 theorem mint_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c hs hd : Std.U32) (rights : Std.U16)
     (badge : Std.U64)
     (r : core.result.Result Unit capabilities.core.types.CapError) (t' : Tables) (clock' : Std.U64)
     (hslots : P.slots = 4096) (hadmit : MasksAdmit P M kd)
-    (hkind : ∀ k, cell t c.val hs.val = some k → kd k.kind = .endpoint ∨ kd k.kind = .notification)
+    (hkd : KindsNamed kd)
     (hrun : base.ipc.th c.val = .running)
     (hstep : capabilities.core.step.step t clock c (.Mint hs hd rights badge) = ok (r, t', clock')) :
     (r = .Ok () → Formal.Cap.Step P (abs M kd base t clock) (abs M kd base t' clock')) ∧
@@ -500,7 +531,7 @@ theorem mint_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std.U
   by_cases hc : liveAt t c.val = some true
   · simp only [hc, decide_true, if_true] at hstep
     exact derive_refines P M kd base t clock c hs hd rights (some badge) r t' clock' hslots hadmit
-      (fun _ => hkind) hc hrun hstep
+      hkd hc hrun hstep
   · simp only [hc, decide_false] at hstep
     simp at hstep
     obtain ⟨rfl, rfl, rfl⟩ := hstep

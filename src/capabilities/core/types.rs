@@ -23,6 +23,13 @@
 /// Slots per table. Handle 0 is never valid, so a table holds 4,095.
 pub const SLOTS: usize = 4096;
 
+/// Object kinds are numbered in the order of `Formal.Cap.Kind`: process 0,
+/// address space 1, thread 2, endpoint 3, notification 4, memory object 5,
+/// IRQ handler 6, IOMMU domain 7, device 8, port range 9, quota 10,
+/// verdict 11. Mint takes only the two below.
+pub const KIND_ENDPOINT: u8 = 3;
+pub const KIND_NOTIFICATION: u8 = 4;
+
 /// The table of a process, by its index in the state of the core.
 pub type Pid = u32;
 
@@ -65,7 +72,8 @@ impl Table {
 pub enum Call {
     /// A derived copy of `src` into the empty `dst`, rights narrowed.
     Copy { src: Handle, dst: Handle, rights: u16 },
-    /// As Copy, also setting a badge on a capability that has none.
+    /// As Copy, also setting a badge on an endpoint or notification
+    /// capability that has none.
     Mint { src: Handle, dst: Handle, rights: u16, badge: u64 },
     /// `src` moves to the empty `dst`; its children follow it.
     Move { src: Handle, dst: Handle },
@@ -84,5 +92,6 @@ pub enum CapError {
     Occupied,
     RightsGrow,
     AlreadyBadged,
+    NotMintable,
     ClockExhausted,
 }

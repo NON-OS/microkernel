@@ -19,6 +19,18 @@ noncomputable section
 
 namespace nonos_m_capabilities_core_step
 
+/-- [nonos_m_capabilities_core_step::capabilities::core::types::KIND_NOTIFICATION]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 31:0-31:36
+    Visibility: public -/
+@[global_simps, irreducible]
+def capabilities.core.types.KIND_NOTIFICATION : Std.U8 := 4#u8
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::types::KIND_ENDPOINT]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 30:0-30:32
+    Visibility: public -/
+@[global_simps, irreducible]
+def capabilities.core.types.KIND_ENDPOINT : Std.U8 := 3#u8
+
 /-- [nonos_m_capabilities_core_step::capabilities::core::slot::live]:
     Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 30:0-32:1 -/
 def capabilities.core.slot.live
@@ -92,7 +104,7 @@ def capabilities.core.slot.get
   else ok none
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::derive::derive]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/derive.rs', lines 27:0-68:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/derive.rs', lines 28:0-72:1 -/
 def capabilities.core.derive.derive
   (tables : Slice capabilities.core.types.Table) (clock : Std.U64)
   (caller : Std.U32) (src : Std.U32) (dst : Std.U32) (rights : Std.U16)
@@ -154,31 +166,66 @@ def capabilities.core.derive.derive
                       })
                   ok (core.result.Result.Ok (), tables1, n)
               | some b3 =>
-                if k.badge != 0#u64
+                if k.kind != capabilities.core.types.KIND_ENDPOINT
                 then
-                  ok (core.result.Result.Err
-                    capabilities.core.types.CapError.AlreadyBadged, tables,
-                    clock)
-                else
-                  let o2 ← lift (U64.checked_add clock 1#u64)
-                  match o2 with
-                  | none =>
+                  if k.kind != capabilities.core.types.KIND_NOTIFICATION
+                  then
                     ok (core.result.Result.Err
-                      capabilities.core.types.CapError.ClockExhausted, tables,
+                      capabilities.core.types.CapError.NotMintable, tables,
                       clock)
-                  | some n =>
-                    let tables1 ←
-                      capabilities.core.slot.put tables
-                        { pid := caller, handle := dst } (some
-                        {
-                          k
-                            with
-                            rights,
-                            badge := b3,
-                            parent := (some { pid := caller, handle := src }),
-                            born := clock
-                        })
-                    ok (core.result.Result.Ok (), tables1, n)
+                  else
+                    if k.badge != 0#u64
+                    then
+                      ok (core.result.Result.Err
+                        capabilities.core.types.CapError.AlreadyBadged, tables,
+                        clock)
+                    else
+                      let o2 ← lift (U64.checked_add clock 1#u64)
+                      match o2 with
+                      | none =>
+                        ok (core.result.Result.Err
+                          capabilities.core.types.CapError.ClockExhausted,
+                          tables, clock)
+                      | some n =>
+                        let tables1 ←
+                          capabilities.core.slot.put tables
+                            { pid := caller, handle := dst } (some
+                            {
+                              k
+                                with
+                                rights,
+                                badge := b3,
+                                parent :=
+                                  (some { pid := caller, handle := src }),
+                                born := clock
+                            })
+                        ok (core.result.Result.Ok (), tables1, n)
+                else
+                  if k.badge != 0#u64
+                  then
+                    ok (core.result.Result.Err
+                      capabilities.core.types.CapError.AlreadyBadged, tables,
+                      clock)
+                  else
+                    let o2 ← lift (U64.checked_add clock 1#u64)
+                    match o2 with
+                    | none =>
+                      ok (core.result.Result.Err
+                        capabilities.core.types.CapError.ClockExhausted,
+                        tables, clock)
+                    | some n =>
+                      let tables1 ←
+                        capabilities.core.slot.put tables
+                          { pid := caller, handle := dst } (some
+                          {
+                            k
+                              with
+                              rights,
+                              badge := b3,
+                              parent := (some { pid := caller, handle := src }),
+                              born := clock
+                          })
+                      ok (core.result.Result.Ok (), tables1, n)
     else
       ok (core.result.Result.Err capabilities.core.types.CapError.BadHandle,
         tables, clock)
@@ -201,7 +248,7 @@ def capabilities.core.relink.tick
   | some n => ok (core.result.Result.Ok (), n)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::types::{impl core::cmp::PartialEq<nonos_m_capabilities_core_step::capabilities::core::types::SlotRef> for nonos_m_capabilities_core_step::capabilities::core::types::SlotRef}::eq]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 33:29-33:38
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 40:29-40:38
     Visibility: public -/
 def capabilities.core.types.SlotRef.Insts.CoreCmpPartialEqSlotRef.eq
   (self : capabilities.core.types.SlotRef)
@@ -213,7 +260,7 @@ def capabilities.core.types.SlotRef.Insts.CoreCmpPartialEqSlotRef.eq
   else ok false
 
 /-- Trait implementation: [nonos_m_capabilities_core_step::capabilities::core::types::{impl core::cmp::PartialEq<nonos_m_capabilities_core_step::capabilities::core::types::SlotRef> for nonos_m_capabilities_core_step::capabilities::core::types::SlotRef}]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 33:29-33:38 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 40:29-40:38 -/
 @[reducible]
 def capabilities.core.types.SlotRef.Insts.CoreCmpPartialEqSlotRef :
   core.cmp.PartialEq capabilities.core.types.SlotRef
