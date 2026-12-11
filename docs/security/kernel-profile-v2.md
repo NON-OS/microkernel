@@ -45,10 +45,11 @@ modulo `p`. A reference implementation with that check in its tests is
 is `(m + 1/2)^7 N^2 / (3 rho^(3/2) |F|)` with `m = 3`: 61.9 bits on one line
 with Fp2 (`Shield.Launch.one_line_bare_61_9`). With `|F| = p^4` it gains
 `log2(p^2)`, about 128 bits. These are estimates from that formula, not yet
-machine-checked; the Lean statements `Shield.RoundByRound.*` would be restated
-for `p^4`.
+machine-checked: every Fp4 figure below, and every "about 128 bits gained", is an
+estimate until the Lean statements `Shield.RoundByRound.*` and `Shield.Launch`
+are restated for `p^4`, which is the work of FORMAL.
 
-| round | Fp2 today | Fp4, estimated | grind needed |
+| round | Fp2 today | Fp4, estimated until restated in Lean | grind needed |
 |---|---:|---:|---|
 | composition coefficients | about 120 | about 248 | none |
 | out-of-domain point | above 110 | above 238 | none |
@@ -78,10 +79,11 @@ comes from the v2 prover, not from this page.
 | calldata at the EIP-7623 floor, 40 per byte | 4.60M gas | 5.6M to 6.6M gas |
 
 On-chain verification adds keccak256 for the shared paths and the field
-arithmetic of the composition, DEEP and fold checks, not yet measured. The
-deployed the verifier of the pool, which pins a v4 statement image
-(`docs/verify.md` section 5 at that commit), would give the measured
-baseline; its source is not in either repository this work can read.
+arithmetic of the composition, DEEP and fold checks, not yet measured. v4
+`docs/verify.md` (section 5 at that commit) describes a pool verifier that
+pins a v4 statement image; its source is in neither repository this work can
+read, so its existence is not assumed here, and the Vyper verifier is
+measured on its own.
 
 **The Solidity Poseidon hasher.** A verifier of v4 or v2 needs no Poseidon:
 commitments and the transcript are keccak256, the periodic root is pinned,
@@ -143,6 +145,6 @@ In this repository, once STARKs carries v2:
 
 - The exact v2 proof size and its on-chain verification gas, measured on a
   build within 24,576 bytes with calldata included (SC-7).
-- The Fp4 round figures, restated and checked in Lean.
-- Where the verifier of the deployed pool lives, for its measured gas.
+- The Fp4 round figures, restated and checked in Lean (FORMAL).
+- Whether the documentation of the pool verifier v4 describes exists, and where.
 - 26 or 27 queries.
