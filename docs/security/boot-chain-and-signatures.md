@@ -100,7 +100,7 @@ The loader verdict on a kernel arrives as three flags: a signature is present, t
 
 ## Secure Boot
 
-The make rules leave the loader unsigned for Secure Boot. The seal `secure_boot` signs `BOOTX64.EFI` with the db key through `sbsign` and checks it with `sbverify`, or uses `osslsigncode` on macOS ([`tools/nonos_seal/chain.py:107-118`](../../tools/nonos_seal/chain.py#L107-L118 "osslsigncode")). Without the db key the loader stays unsigned, and a `--release` seal of a `production` loader stops, as `secure_boot` is called with that requirement ([`tools/nonos_seal/__main__.py:163`](../../tools/nonos_seal/__main__.py#L163 "kernel_bin")).
+The make rules leave the loader unsigned for Secure Boot. The seal `secure_boot` signs `BOOTX64.EFI` with the db key through `sbsign` and checks it with `sbverify`, or uses `osslsigncode` on macOS ([`tools/nonos_seal/chain.py:107-118`](../../tools/nonos_seal/chain.py#L107-L118 "osslsigncode")). Without the db key the loader stays unsigned, and a `--release` seal of a `production` loader stops, as `secure_boot` is called with that requirement ([`tools/nonos_seal/__main__.py:84`](../../tools/nonos_seal/__main__.py#L84 "kernel_bin")).
 
 The signature lands in the PE certificate table, which the Authenticode digest leaves out, so signing does not change the loader enrolled measurement. At enrollment, `authenticode_of` refuses a loader whose digest would change when a signer pads it to eight bytes ([`nonos-stark-enroll/src/measure.rs:33-46`](../../nonos-stark-enroll/src/measure.rs#L33-L46 "authenticode_of")).
 
