@@ -9104,7 +9104,13 @@
  },
  "userland/nonos_nox_work": {
   "exclude": [],
-  "include": [],
+  "include": [
+   ".cargo",
+   "userland/marketplace_abi",
+   "userland/nonos_hash",
+   "userland/nonos_nox_config",
+   "userland/nonos_nox_work"
+  ],
   "md": [],
   "signed": []
  },
