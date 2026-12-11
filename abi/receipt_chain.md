@@ -19,7 +19,7 @@ graph (`task_graph.md`), the event log (`event_log.md`) and the payment ABI
 
 | # | link | what it holds | what it must agree with |
 |---|---|---|---|
-| 1 | `tests` | the task graph hash, the seal root, the prompt hash | the sealed tests the owner approved (`task_graph.md` §3) |
+| 1 | `tests` | the task graph hash, the seal root, the prompt hash | the sealed tests the user approved (`task_graph.md` §3) |
 | 2 | `source` | the tree hash, the commit id | link the tests of 1 are in the tree, at their sealed hashes |
 | 3 | `build` | the BLAKE3 of the ELF, the toolchain, the recipe, the inference records | the tree of link 2 |
 | 4 | `proofs` | the Lean proof sources' tree hash, the axiom profile digest, theorem, extra-axiom and sorry counts | the same source tree as link 2; sorry count 0 |

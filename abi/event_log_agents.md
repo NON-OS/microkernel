@@ -14,8 +14,8 @@ is never broken by a newer agent loop.
 
 | Kind | Number | What it tells the city |
 |---|---|---|
-| `agent` | 0x0104 | An agent of the run and what it is: its role, the engine it runs on, its model and adapter by the SHA-256 the models lock pins, its box by its policy hash, and the most it may pay for one task in the smallest unit of NOX (0 for a role that never pays, or when the owner lets no one be paid). Written once per agent when the run starts. |
-| `plan` | 0x0105 | The plan the planner returned for the goal of the owner: how many tasks, whether the planner made it or the loop fell back to one task, the hash of the graph, and the seal root of the tests the owner is asked to approve. |
+| `agent` | 0x0104 | An agent of the run and what it is: its role, the engine it runs on, its model and adapter by the SHA-256 the models lock pins, its box by its policy hash, and the most it may pay for one task in the smallest unit of NOX (0 for a role that never pays, or when the user lets no one be paid). Written once per agent when the run starts. |
+| `plan` | 0x0105 | The plan the planner returned for the goal of the user: how many tasks, whether the planner made it or the loop fell back to one task, the hash of the graph, and the seal root of the tests the user is asked to approve. |
 | `attempt` | 0x0106 | A coder starts an attempt at a task from a base tree. |
 | `tokens` | 0x0107 | What a model is saying, in batches of at most 1024 bytes, so the city can show it being written. `first` and `last` mark where one answer begins and ends. `session` is the engine.tide session that wrote it, as `open_session` numbered it (the `Handle.id` it returned) and the Tide engine `engine_agent` (0x0404) names it; the city joins an agent to its engine records by it. It is 0 when no engine.tide session wrote it: llama.cpp, a script, or Tide run inside the process of the forge on a host, whose engine is made for one question and writes no `engine_agent` records. |
 | `writing` | 0x0108 | The file an agent is writing now. |
@@ -23,7 +23,7 @@ is never broken by a newer agent loop.
 | `review` | 0x010A | the verdict of the reviewer on an attempt and its one line of reason. |
 | `spend` | 0x010B | What a task has cost so far: tokens, wall time, and NOX paid. |
 | `agent_refused` | 0x010C | A write an agent was refused, with the path and why. The refusals of the kernel stay `refusal` (0x0301). |
-| `plan_task` | 0x010D | One task of the plan, written with the plan before any task begins: its number, the task it follows (`u32::MAX` for none), the role that works it and its title, so the city can draw the blueprint before the owner approves. |
+| `plan_task` | 0x010D | One task of the plan, written with the plan before any task begins: its number, the task it follows (`u32::MAX` for none), the role that works it and its title, so the city can draw the blueprint before the user approves. |
 | `test_case` | 0x0203 | One test run in the box, red or green, with its name. Sealed tests and testers' tests alike, each named. |
 
 ## How the loop writes them

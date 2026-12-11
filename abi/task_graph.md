@@ -11,7 +11,7 @@ are `userland/agent_graph_proofs`.
 ## 1. The rule it exists for
 
 Tests are the specification. The acceptance tests of a project are written before
-any code, hashed into the graph, and approved once by the owner. From then on
+any code, hashed into the graph, and approved once by the user. From then on
 no coding agent can change them: each task runs in a box whose writable
 folders are named in the graph, and the graph is refused if any of those
 folders holds a sealed test. A change merges only when every sealed test it
@@ -29,7 +29,7 @@ read or refused with its number, never skipped. The first line read is
 | line | meaning | limits |
 |---|---|---|
 | `project <name>` | the name of the project | once; `[a-z0-9-]`, 1 to 64 |
-| `prompt <hex>` | BLAKE3 of the prompt of the owner, as UTF-8 bytes | once; 64 lower-case hex |
+| `prompt <hex>` | BLAKE3 of the prompt of the user, as UTF-8 bytes | once; 64 lower-case hex |
 | `seal <path> <hex>` | a sealed test: its path in the worktree and the BLAKE3 of its bytes | 1 to 256; each path once |
 | `role <role> <model>` | the engine model a role runs | `planner`, `coder`, `tester`, `reviewer`, each once, all four; model `[a-z0-9.-]`, 1 to 64 |
 | `budget <unit> <n>` | the whole allowance of the project | `nox`, `tokens`, `wall`, `attempts`, each once, all four |
@@ -61,7 +61,7 @@ A file is refused, with the reason, when:
 All BLAKE3-256. `|` is concatenation; `u16`, `u32`, `u64` are big-endian.
 
 - **seal root** = BLAKE3(`NONOS.taskgraph.seal.v1` | for each seal in path
-  byte order: `u16` path length | path | file hash). This is what the owner
+  byte order: `u16` path length | path | file hash). This is what the user
   approves: their one approval covers exactly these test bytes.
 - **graph hash** = BLAKE3(`NONOS.taskgraph.graph.v1` | canonical bytes). The
   canonical bytes (`agent_graph::encode`) are the meaning of the file with its order
@@ -144,7 +144,7 @@ twelve zero bytes, then the address. An amount past `u64` is recorded as
 the agent of task as BLAKE3(`NONOS.forge.agent.v1` | graph hash | task `u16`).
 
 `approved` must follow `sealed`, and no task event comes before `approved`:
-nothing runs until the owner has approved the sealed tests.
+nothing runs until the user has approved the sealed tests.
 
 `tested` counts the sealed tests that bind the attempt: the ones its task
 proves and every one that passed on its base tree. An attempt is green when
@@ -187,6 +187,6 @@ chain rebuilt from its records.
 
 ## 6. What this does not claim
 
-The graph is not signed: the approval of the owner is the `approved` event, whose
+The graph is not signed: the approval of the user is the `approved` event, whose
 signature is carried by the receipt that ships the project, not by this file.
 The counts in `refused` are what the box reported for the attempt.
