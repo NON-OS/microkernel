@@ -25,9 +25,11 @@ None of these values is real, and nobody holds a key for any of them:
 
 - Every `payee` is `0xdddd...dd000N`, a made-up pattern, not a derived
   address.
-- Every `binding_sig` is 65 bytes of `0xee`. No bond contract is deployed on
-  any chain (`nonos_nox_config`), so the binding check stops at "no domain"
-  before it would read the signature.
+- Every `binding_sig` is 65 bytes of `0xee`. The local test chain pins a
+  bond contract (`nonos_nox_config` `deploy/devnet.rs`, the PublisherBond
+  slot), so the binding check has its domain, reads the signature, and
+  refuses it as `WrongSigner`, so no priced placeholder listing passes its
+  commerce gate.
 - `bond_id` is left empty. The CLI derives it from the payee and the
   publisher key.
 - Hashes are repeated bytes, and every package URL is under
@@ -59,7 +61,12 @@ this catalogue for being schema 3: do not count on a schema gate.
 
 Every listing is priced on the local test chain, 31337, so a development
 the market of the image reads go to the devnet node behind its TLS proxy and nothing
-real. No contract is deployed there, so a read stops at the first contract
-it needs; no payment completes until test contracts exist (P1). A catalogue
+real. The chain is an anvil fork of mainnet (`nox/vyper/tools/devnet.py`)
+with the Vyper set deployed as `nox/vyper/tools/deploy_plan.py` plans it,
+and `nonos_nox_config` `deploy/devnet.rs` pins each address and its code:
+NOX, the bond, settlement, escrow, listing registry, proof anchor, jury,
+release registry and proof bounty. The shield pool and amount policy slots
+stay empty. A read needs that node running on the host; with none, a read
+stops at the first contract it needs and no payment completes. A catalogue
 under nonos-data/market, the one a release seals, may not name 31337
 (`scripts/dev_catalogue_chain.py`).
