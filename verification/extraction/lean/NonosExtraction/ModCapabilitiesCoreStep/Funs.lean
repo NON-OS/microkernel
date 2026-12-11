@@ -844,7 +844,7 @@ def capabilities.core.relink.delete
       tables, clock)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::revoke::parent]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 143:0-148:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 149:0-154:1 -/
 def capabilities.core.revoke.parent
   (tables : Slice capabilities.core.types.Table)
   (x : capabilities.core.types.SlotRef) :
@@ -856,7 +856,7 @@ def capabilities.core.revoke.parent
   | some k => ok k.parent
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::revoke::derived]: loop body 0:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 125:4-138:5 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 131:4-144:5 -/
 @[rust_loop_body]
 def capabilities.core.revoke.derived_loop.body
   (tables : Slice capabilities.core.types.Table)
@@ -888,7 +888,7 @@ def capabilities.core.revoke.derived_loop.body
     else ok (done found)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::revoke::derived]: loop 0:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 125:4-138:5 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 131:4-144:5 -/
 @[rust_loop]
 def capabilities.core.revoke.derived_loop
   (tables : Slice capabilities.core.types.Table)
@@ -903,7 +903,7 @@ def capabilities.core.revoke.derived_loop
     (at1, left, found, stop)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::revoke::derived]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 120:0-140:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 126:0-146:1 -/
 @[reducible]
 def capabilities.core.revoke.derived
   (tables : Slice capabilities.core.types.Table)
@@ -952,7 +952,7 @@ def capabilities.core.revoke.slot_count
   capabilities.core.revoke.slot_count_loop tables 0#usize 0#usize
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::revoke::walk]: loop body 0:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 86:4-115:5 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 92:4-121:5 -/
 @[rust_loop_body]
 def capabilities.core.revoke.walk_loop.body
   (a : capabilities.core.types.SlotRef) (slots : Std.Usize)
@@ -991,7 +991,7 @@ def capabilities.core.revoke.walk_loop.body
       | some child => ok (cont (tables, fuel1, child, ok1, false))
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::revoke::walk]: loop 0:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 86:4-115:5 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 92:4-121:5 -/
 @[rust_loop]
 def capabilities.core.revoke.walk_loop
   (tables : Slice capabilities.core.types.Table)
@@ -1006,7 +1006,7 @@ def capabilities.core.revoke.walk_loop
     (tables, fuel, cur, ok1, done1)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::revoke::walk]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 80:0-117:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 86:0-123:1 -/
 def capabilities.core.revoke.walk
   (tables : Slice capabilities.core.types.Table)
   (a : capabilities.core.types.SlotRef) :

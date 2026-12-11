@@ -77,6 +77,12 @@ fn slot_count(tables: &[Table]) -> usize {
 /// there are. False, with what was cleared so far cleared, when it does not:
 /// the fuel runs out, a listed child is not derived from `a`, or it has no
 /// parent.
+///
+/// Proved on the extracted code: `walk_safe` (CapCoreWalkSafeRefinement.lean)
+/// for any index; `walk_complete` (CapCoreWalkCompleteRefinement.lean) over a
+/// well-formed one (`IdxOk`) when twice the slots plus two fits in a `usize`:
+/// the walk then answers true, so `revoke` does not reach `IndexBroken`, and
+/// it empties exactly the slots derived from `a`.
 fn walk(tables: &mut [Table], a: SlotRef) -> bool {
     let slots = slot_count(tables);
     let mut fuel = slots.saturating_mul(2).saturating_add(2);
