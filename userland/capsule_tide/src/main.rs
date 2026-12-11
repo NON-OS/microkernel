@@ -32,6 +32,8 @@ mod gate_call;
 mod gate_class;
 #[cfg(feature = "gate")]
 mod gate_run;
+#[cfg(feature = "gate")]
+mod gate_speed;
 mod host;
 mod memory;
 mod server;

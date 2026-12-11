@@ -21,6 +21,7 @@
 
 use crate::gate_call::{body, call, open_tier, Nothing};
 use crate::gate_run::sessions;
+use crate::gate_speed::speed;
 use crate::host::TideHost;
 use crate::shares::shares;
 use crate::stats::note;
@@ -75,6 +76,14 @@ pub fn run(host: &mut TideHost, s: &mut Service, class: &Class, mem: u64) {
         Err(e) => note(
             format!("[TIDE-GATE] class {}: failed at status: errno {e}\n", class.name).as_bytes(),
         ),
+    }
+    // Each member alone and timed, after the counts above so they do not
+    // carry its session; the line of the last member ends the boot of the ladder.
+    for (tier, info) in &opened {
+        let label = format!("class {} {tier}", class.name);
+        if let Err((step, e)) = speed(host, s, &label, info) {
+            note(format!("[TIDE-SPEED] {label}: failed at {step}: errno {e}\n").as_bytes());
+        }
     }
 }
 
