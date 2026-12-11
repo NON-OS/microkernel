@@ -18,13 +18,15 @@
 //! on screen.
 
 use super::app::{new_id, CityApp};
+use super::fault::Fault;
 use super::mode::Action;
 use super::recordings;
 
 pub fn open(app: &mut CityApp) {
     let Some((names, picked)) = app.hud.recordings.take() else { return };
     let Some(name) = names.get(picked) else { return };
-    if let Ok(replay) = recordings::open(name) {
+    let opened = recordings::open(name);
+    if let Some(replay) = app.hud.faults.note(app.now, opened, Fault::Recordings) {
         let mut timeline = super::timeline::Timeline::new();
         timeline.playhead = nonos_city::recorder::Playhead::Held { at: replay.tape.span().0 };
         app.hud.replaying = Some(replay.name.clone());
@@ -37,8 +39,10 @@ pub fn fork(app: &mut CityApp) {
         return;
     }
     let b = app.live_bounds();
-    if let Ok(Some(parent)) = app.timeline.fork(&mut app.log, &mut app.tape, b, new_id()) {
-        app.store.forked(parent.bytes());
+    let forked = app.timeline.fork(&mut app.log, &mut app.tape, b, new_id());
+    if let Some(Some(parent)) = app.hud.faults.note(app.now, forked, Fault::Fork) {
+        let saved = app.store.forked(parent.bytes());
+        app.hud.faults.note(app.now, saved, Fault::Save);
     }
 }
 

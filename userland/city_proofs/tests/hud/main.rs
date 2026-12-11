@@ -22,6 +22,7 @@ extern crate alloc;
 
 mod agora_shots;
 mod city;
+mod faults;
 mod keys;
 #[path = "../../../demo_screen_proofs/tests/screens/png.rs"]
 mod png;

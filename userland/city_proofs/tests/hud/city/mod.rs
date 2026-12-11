@@ -16,6 +16,8 @@
 //! The capsule modes, display and timeline, mounted whole at the paths they have in
 //! capsule_city, so `crate::city::mode` names the same module here.
 
+#[path = "../../../../capsule_city/src/city/fault.rs"]
+pub mod fault;
 #[path = "../../../../capsule_city/src/city/feet.rs"]
 pub mod feet;
 #[path = "../../../../capsule_city/src/city/hud/mod.rs"]

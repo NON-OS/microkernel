@@ -22,7 +22,7 @@ use alloc::string::String;
 
 use city_agora::nymwire::Joiner;
 use city_agora::{Agora, Own, Send};
-use nonos_eventlog::LogWriter;
+use nonos_eventlog::{LogError, LogWriter};
 
 use super::line::Line;
 use super::notes::write;
@@ -56,7 +56,13 @@ impl Square {
 
     /// One look: on the line if not yet, then what was delivered, answered,
     /// and written down. `open` is the law of the owner on visitors.
-    pub fn look(&mut self, log: &mut LogWriter, t: u64, records: u64, open: bool) {
+    pub fn look(
+        &mut self,
+        log: &mut LogWriter,
+        t: u64,
+        records: u64,
+        open: bool,
+    ) -> Result<(), LogError> {
         self.agora.open = open;
         if self.line.is_none() {
             match Line::open().and_then(|mut l| l.address().map(|a| (l, a))) {
@@ -67,19 +73,19 @@ impl Square {
                 }
                 Err(why) => {
                     self.status = why;
-                    return;
+                    return Ok(());
                 }
             }
         }
-        let Some(line) = self.line.as_mut() else { return };
+        let Some(line) = self.line.as_mut() else { return Ok(()) };
         let batch = match line.receive() {
             Ok(batch) => batch,
             Err(why) => {
                 self.status = why;
-                return;
+                return Ok(());
             }
         };
-        let log_id = nonos_eventlog::LogHeader::decode(log.bytes()).map_or([0; 16], |h| h.log_id);
+        let log_id = nonos_eventlog::LogHeader::decode(log.bytes())?.log_id;
         let mut notes = alloc::vec::Vec::new();
         for message in self.joiner.take(&batch) {
             let own = Own { log_id, log: log.bytes(), records };
@@ -89,7 +95,10 @@ impl Square {
                 self.send(send);
             }
         }
-        notes.iter().for_each(|n| write(log, t, n));
+        for n in &notes {
+            write(log, t, n)?;
+        }
+        Ok(())
     }
 
     /// Carries one frame out, saying in the panel if it could not go.
@@ -101,7 +110,7 @@ impl Square {
                     self.status = why;
                 }
             }
-            Err(_) => self.status = "a frame too long for the mixnet",
+            Err(e) => self.status = e.says(),
         }
     }
 }

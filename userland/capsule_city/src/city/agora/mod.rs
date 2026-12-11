@@ -21,5 +21,5 @@ mod notes;
 mod square;
 mod view;
 
-pub use notes::write;
+pub use notes::event;
 pub use square::Square;

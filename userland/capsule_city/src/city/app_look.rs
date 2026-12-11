@@ -18,8 +18,10 @@
 //! Agora heard and answered, the log saved.
 
 use nonos_city::recorder::Bounds;
+use nonos_eventlog::Event;
 
 use super::app::CityApp;
+use super::fault::Fault;
 
 impl CityApp {
     /// The bounds of the live tape: it ends at the present.
@@ -32,16 +34,36 @@ impl CityApp {
         self.now.saturating_sub(self.tape.shift())
     }
 
+    /// Folds what the live log gained onto the tape, naming a log the
+    /// tape cannot fold.
+    pub(super) fn fold(&mut self) {
+        let r = self.tape.catch_up(self.log.bytes());
+        self.hud.faults.note(self.now, r, Fault::Fold);
+    }
+
+    /// Writes `event` at log time `t` and folds it, naming a record the
+    /// log refuses.
+    pub(super) fn write(&mut self, t: u64, event: &Event) {
+        let r = self.log.append(t, event);
+        if self.hud.faults.note(self.now, r, Fault::Write).is_some() {
+            self.fold();
+        }
+    }
+
     pub(super) fn look(&mut self) {
-        // A record the log refuses ends this look; the next one tries again.
-        let t = self.log_time();
-        let _ = self.eyes.look(&mut self.log, t);
-        let _ = self.tape.catch_up(self.log.bytes());
+        // A record the log refuses ends this look and is named; the next
+        // look tries again.
+        let (t, now) = (self.log_time(), self.now);
+        let r = self.eyes.look(&mut self.log, t);
+        self.hud.faults.note(now, r, Fault::Look);
+        self.fold();
         let open = super::square::open_to_visitors(self);
         let records = self.log.len();
-        self.square.look(&mut self.log, t, records, open);
-        let _ = self.tape.catch_up(self.log.bytes());
-        self.store.tend(self.log.bytes(), self.now);
-        self.last_look = Some(self.now);
+        let r = self.square.look(&mut self.log, t, records, open);
+        self.hud.faults.note(now, r, Fault::Write);
+        self.fold();
+        let r = self.store.tend(self.log.bytes(), now);
+        self.hud.faults.note(now, r, Fault::Save);
+        self.last_look = Some(now);
     }
 }

@@ -80,7 +80,7 @@ pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
     if let Some(marks) = marks {
         hud::paint_tags(fb, city, &marks, app.hud.picked);
     }
-    hud::paint(fb, &app.hud, &Stats::of(city), city, &slider, agora);
+    hud::paint(fb, &app.hud, &Stats::of(city), city, &slider, agora, app.now);
     if app.hud.mode == Mode::Street {
         hud::paint_map(fb, city, &app.scene, &app.feet.owner, app.hud.picked);
     }

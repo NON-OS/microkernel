@@ -25,7 +25,7 @@ use city_agora::Address;
 use nonos_app_skeleton::{clipboard_paste, KEY_BACKSPACE, KEY_ENTER, KEY_ESC};
 use nonos_eventlog::{Command, CommandOp, Event};
 
-use super::agora::write;
+use super::agora::event;
 use super::app::CityApp;
 use super::mode::Action;
 
@@ -67,18 +67,24 @@ pub fn act(app: &mut CityApp, action: Action) -> bool {
         Action::Gate => {
             let arg = if open_to_visitors(app) { "visitors=closed" } else { "visitors=open" };
             let law = Command { op: CommandOp::Law, agent: 0, task: 0, arg };
-            let _ = app.log.append(t, &Event::Command(law));
+            app.write(t, &Event::Command(law));
         }
         _ => return false,
     }
-    let _ = app.tape.catch_up(app.log.bytes());
+    app.fold();
     true
 }
 
 fn paste(app: &mut CityApp, t: u64) {
     let mut buf = vec![0u8; 1024];
-    let Ok(n) = clipboard_paste(&mut buf) else { return };
-    let text = core::str::from_utf8(&buf[..n]).unwrap_or("");
+    let Ok(n) = clipboard_paste(&mut buf) else {
+        app.square.status = "the clipboard could not be read";
+        return;
+    };
+    let Ok(text) = core::str::from_utf8(&buf[..n]) else {
+        app.square.status = "the clipboard holds text that is not UTF-8";
+        return;
+    };
     match Address::from_hex(text) {
         Some(address) => {
             app.square.agora.meet(address, t);
@@ -99,11 +105,13 @@ pub fn draft_key(app: &mut CityApp, code: u32) {
         KEY_ENTER => {
             let text = app.square.draft.take().unwrap_or_default();
             let Some((to, _)) = picked(app) else { return };
-            if let Ok((send, note)) = app.square.agora.say(to, &text) {
-                app.square.send(send);
-                let t = app.log_time();
-                write(&mut app.log, t, &note);
-                let _ = app.tape.catch_up(app.log.bytes());
+            match app.square.agora.say(to, &text) {
+                Ok((send, note)) => {
+                    app.square.send(send);
+                    let t = app.log_time();
+                    app.write(t, &event(&note));
+                }
+                Err(e) => app.square.status = e.says(),
             }
         }
         c => {

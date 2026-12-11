@@ -57,6 +57,7 @@ fn the_agora_panel_shows_the_address_the_gate_and_the_peers() {
             &city,
             &slider(&city, Playhead::Live),
             Some(&view),
+            0,
         );
         assert!(!seen.contains(&px), "{name}");
         png::save(&format!("city_hud_agora_{name}_1280x720"), &px, 1280);

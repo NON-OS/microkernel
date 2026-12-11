@@ -32,9 +32,7 @@ pub fn toggle(app: &mut CityApp) {
     };
     let command = Command { op, agent: agent.id, task, arg: "" };
     let t = app.log_time();
-    if app.log.append(t, &Event::Command(command)).is_ok() {
-        let _ = app.tape.catch_up(app.log.bytes());
-    }
+    app.write(t, &Event::Command(command));
 }
 
 /// Approves (`yes`) or refuses the oldest sealed suite awaiting the owner,
@@ -47,7 +45,5 @@ pub fn decide(app: &mut CityApp, yes: bool) {
     };
     let t = app.log_time();
     let approval = SealedApproval { approved: yes, digest, suite: &suite };
-    if app.log.append(t, &Event::SealedApproval(approval)).is_ok() {
-        let _ = app.tape.catch_up(app.log.bytes());
-    }
+    app.write(t, &Event::SealedApproval(approval));
 }

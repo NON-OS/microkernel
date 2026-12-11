@@ -21,6 +21,7 @@ use alloc::vec::Vec;
 
 use nonos_city::recorder::{Bounds, Playhead};
 
+use crate::city::fault::Faults;
 use crate::city::mode::Mode;
 
 pub struct Hud {
@@ -35,6 +36,8 @@ pub struct Hud {
     /// and whether the owner stands on the plaza of the town hall.
     pub near: bool,
     pub at_hall: bool,
+    /// What went wrong last, shown until it is old.
+    pub faults: Faults,
 }
 
 /// What the time slider shows: the playhead, the bounds of the tape, and what
@@ -55,6 +58,7 @@ impl Hud {
             replaying: None,
             near: false,
             at_hall: false,
+            faults: Faults::default(),
         }
     }
 

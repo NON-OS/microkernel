@@ -89,7 +89,7 @@ fn the_street_with_its_tags_map_and_display_over_it() {
     hud::paint_tags(&mut fb, &city, &marks, i);
     assert_ne!(fb.pixels.to_vec(), bare, "its tag is painted");
     let hud = Hud { mode: Mode::Street, picked: i, near: true, ..Hud::new() };
-    hud::paint(&mut fb, &hud, &Stats::of(&city), &city, &slider(&city, Playhead::Live), None);
+    hud::paint(&mut fb, &hud, &Stats::of(&city), &city, &slider(&city, Playhead::Live), None, 0);
     let before = fb.pixels.to_vec();
     hud::paint_map(&mut fb, &city, &scene, &feet.owner, i);
     assert_ne!(fb.pixels.to_vec(), before, "the map is painted");

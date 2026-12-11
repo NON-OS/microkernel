@@ -20,6 +20,7 @@ mod agents;
 mod agora;
 mod approvals;
 mod display;
+mod fault;
 mod legend;
 mod map;
 mod numbers;

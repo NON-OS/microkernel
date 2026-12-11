@@ -69,9 +69,10 @@ pub fn paint(fb: &mut PaintBuffer, v: &AgoraView) {
     ly += 24;
     fb.text_ttf(lx, ly, "This city's address, to give to a person:", MUTED, SMALL);
     let hex = v.address.as_deref().unwrap_or("none yet");
-    for (i, part) in hex.as_bytes().chunks(48).enumerate() {
-        let text = core::str::from_utf8(part).unwrap_or("");
-        fb.text_ttf_mono(lx, ly + 18 + i as i32 * 16, text, ACCENT, SMALL);
+    // The address is hex, one byte a character, so it breaks anywhere.
+    for (i, at) in (0..hex.len()).step_by(48).enumerate() {
+        let part = &hex[at..(at + 48).min(hex.len())];
+        fb.text_ttf_mono(lx, ly + 18 + i as i32 * 16, part, ACCENT, SMALL);
     }
     ly += 90;
     let (gate, colour) =

@@ -16,7 +16,7 @@
 //! The flight recorder on disk: every log the city writes, kept under
 //! /home/.city as <log id in hex>.nevl, written whole every half minute it
 //! has grown and when it becomes the parent of a fork, then persisted. A step the
-//! file system refuses is tried again at the next save.
+//! file system refuses is named, and tried again at the next save.
 
 use alloc::vec::Vec;
 
@@ -57,21 +57,23 @@ impl Store {
         Store::default()
     }
 
-    /// Saves `log` if it grew and the last save is old enough.
-    pub fn tend(&mut self, log: &[u8], now: u64) {
-        if log.len() != self.saved_len && now >= self.saved_at + SAVE_EVERY_MS && save(log).is_ok()
-        {
+    /// Saves `log` if it grew and the last save is old enough. A save that
+    /// fails is named, and tried again at the next look.
+    pub fn tend(&mut self, log: &[u8], now: u64) -> Result<(), &'static str> {
+        if log.len() != self.saved_len && now >= self.saved_at + SAVE_EVERY_MS {
+            save(log)?;
             self.saved_len = log.len();
             self.saved_at = now;
         }
+        Ok(())
     }
 
     /// A fork began: the log it was cut from is saved now, and the new one
     /// is saved at the next chance.
-    pub fn forked(&mut self, parent: &[u8]) {
-        let _ = save(parent);
+    pub fn forked(&mut self, parent: &[u8]) -> Result<(), &'static str> {
         self.saved_len = 0;
         self.saved_at = 0;
+        save(parent)
     }
 }
 
@@ -82,7 +84,9 @@ pub fn save(log: &[u8]) -> Result<(), &'static str> {
     let id = LogHeader::decode(log).map_err(|_| "not a NEVL log")?.log_id;
     let path = path_of(&id);
     vfs::mkdir(pid, DIR).or_else(|e| if vfs::stat(pid, DIR).is_ok() { Ok(()) } else { Err(e) })?;
-    let _ = vfs::unlink(pid, &path);
+    if vfs::stat(pid, &path).is_ok() {
+        vfs::unlink(pid, &path)?;
+    }
     vfs::write_file(pid, &path, log)?;
     vfs::persist(pid, &path)
 }

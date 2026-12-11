@@ -23,6 +23,7 @@ mod app;
 mod app_look;
 mod clock;
 mod command;
+mod fault;
 mod feet;
 mod hud;
 mod look;

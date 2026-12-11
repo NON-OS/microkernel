@@ -39,7 +39,7 @@ fn frame_at(city: &City, hud: &Hud, playhead: Playhead, w: u32, h: u32) -> Vec<u
     let mut f = Frame::new(&mut px, w as usize, w, h).unwrap();
     render(city, city.t_ms, &mut f);
     let mut fb = PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h };
-    hud::paint(&mut fb, hud, &Stats::of(city), city, &slider(city, playhead), None);
+    hud::paint(&mut fb, hud, &Stats::of(city), city, &slider(city, playhead), None, 0);
     px
 }
 

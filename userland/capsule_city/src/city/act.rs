@@ -20,6 +20,7 @@
 use nonos_app_skeleton::EventOutcome;
 
 use super::app::CityApp;
+use super::fault::Fault;
 use super::mode::{on_key as action_of, Action};
 use super::recordings;
 
@@ -52,7 +53,11 @@ pub fn on_key(app: &mut CityApp, code: u32) -> EventOutcome {
         Action::Recordings => {
             app.hud.recordings = match app.hud.recordings {
                 Some(_) => None,
-                None => Some((recordings::list(), 0)),
+                None => app
+                    .hud
+                    .faults
+                    .note(app.now, recordings::list(), Fault::Recordings)
+                    .map(|n| (n, 0)),
             };
         }
         Action::Pick(by) => pick(app, by),

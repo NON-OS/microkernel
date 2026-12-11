@@ -23,7 +23,7 @@ use alloc::vec::Vec;
 use nonos_app_skeleton::clients::vfs;
 use nonos_city::recorder::{fork_tape, Tape};
 use nonos_city::City;
-use nonos_eventlog::{Event, LogReader};
+use nonos_eventlog::{Event, LogError, LogReader};
 use nonos_libc::mk_getpid;
 
 use super::store::{path_of, DIR};
@@ -41,25 +41,25 @@ pub struct Replay {
 }
 
 /// The recordings kept, by file name.
-pub fn list() -> Vec<String> {
+pub fn list() -> Result<Vec<String>, &'static str> {
     let mut prefix = Vec::from(DIR);
     prefix.push(b'/');
-    let mut names: Vec<String> = vfs::list_paths(mk_getpid(), &prefix)
-        .unwrap_or_default()
+    let mut names: Vec<String> = vfs::list_paths(mk_getpid(), &prefix)?
         .into_iter()
         .filter(|p| p.ends_with(".nevl"))
         .map(|p| String::from(p.rsplit('/').next().unwrap_or(&p)))
         .collect();
     names.sort();
-    names
+    Ok(names)
 }
 
 /// The parent a log names in its first record, if it is a fork.
-fn parent_of(log: &[u8]) -> Option<[u8; 16]> {
-    let first = LogReader::new(log).ok()?.next()?.ok()?;
-    match first.event().ok()? {
-        Event::Fork(f) => Some(f.parent),
-        _ => None,
+fn parent_of(log: &[u8]) -> Result<Option<[u8; 16]>, &'static str> {
+    let first = LogReader::new(log).map_err(LogError::says)?.next();
+    let Some(first) = first else { return Ok(None) };
+    match first.map_err(LogError::says)?.event().map_err(LogError::says)? {
+        Event::Fork(f) => Ok(Some(f.parent)),
+        _ => Ok(None),
     }
 }
 
@@ -70,7 +70,7 @@ pub fn open(name: &str) -> Result<Replay, &'static str> {
     path.push(b'/');
     path.extend_from_slice(name.as_bytes());
     let mut logs = alloc::vec![vfs::read_file(pid, &path, MAX_LOG)?];
-    while let Some(parent) = logs.last().and_then(|l| parent_of(l)) {
+    while let Some(parent) = parent_of(&logs[logs.len() - 1])? {
         if logs.len() > MAX_DEPTH {
             return Err("forks nested too deep");
         }
@@ -86,7 +86,7 @@ pub fn open(name: &str) -> Result<Replay, &'static str> {
         }
     }
     let mut tape = Tape::new(City::new(), 0);
-    tape.catch_up(&logs[0]).map_err(|_| "a recording that does not read")?;
+    tape.catch_up(&logs[0]).map_err(LogError::says)?;
     for pair in logs.windows(2) {
         tape = fork_tape(&tape, &pair[0], &pair[1]).map_err(|_| "a fork its parent refuses")?;
     }

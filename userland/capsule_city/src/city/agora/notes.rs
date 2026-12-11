@@ -17,11 +17,11 @@
 //! peer, or a visit made or served.
 
 use city_agora::Note;
-use nonos_eventlog::{Event, LogWriter, Message, PeerVisit};
+use nonos_eventlog::{Event, LogError, LogWriter, Message, PeerVisit};
 
 /// The record a note becomes in the log of the city.
-pub fn write(log: &mut LogWriter, t: u64, note: &Note) {
-    let event = match note {
+pub fn event(note: &Note) -> Event<'_> {
+    match note {
         Note::Message { inbound, peer, digest, text } => {
             Event::Message(Message { inbound: *inbound, peer: *peer, digest: *digest, text })
         }
@@ -31,7 +31,10 @@ pub fn write(log: &mut LogWriter, t: u64, note: &Note) {
             city: *city,
             through_seq: *through_seq,
         }),
-    };
-    // A record the log refuses (text past its limit) is not written.
-    let _ = log.append(t, &event);
+    }
+}
+
+/// Writes the record `note` becomes at log time `t`.
+pub fn write(log: &mut LogWriter, t: u64, note: &Note) -> Result<u64, LogError> {
+    log.append(t, &event(note))
 }
