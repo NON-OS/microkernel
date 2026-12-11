@@ -99,4 +99,11 @@ theorem sd_zero (M N : Nat) (hN : 0 < N) (hd : M % N = 0) : sd2 M N = 0 := by
   simp only [Nat.mul_zero] at this
   omega
 
+/-- **Format 8 query index is exactly uniform**: the low `bits` bits of a
+    uniform 64-bit word (`stark8/src/transcript.rs`), for a domain of
+    `2^bits` with `bits ≤ 64`. -/
+theorem mask_uniform (bits : Nat) (h : bits ≤ 64) : sd2 (2 ^ 64) (2 ^ bits) = 0 :=
+  sd_zero _ _ (Nat.two_pow_pos bits)
+    (Nat.mod_eq_zero_of_dvd (Nat.pow_dvd_pow 2 h))
+
 end Formal.Stark.IndexBias

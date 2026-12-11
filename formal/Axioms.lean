@@ -242,8 +242,8 @@ import Formal
 #print axioms Formal.Stark.Transcript.context_bound_cf
 #print axioms Formal.Stark.Transcript.fri_root_bound
 #print axioms Formal.Stark.Soundness.format8_provable_100
-#print axioms Formal.Stark.Soundness.format8_fold_128
-#print axioms Formal.Stark.Soundness.format8_deep_131
+#print axioms Formal.Stark.Soundness.format8_fold_120
+#print axioms Formal.Stark.Soundness.format8_deep_123
 #print axioms Formal.Stark.Soundness.format8_query_tight
 #print axioms Formal.Stark.Soundness.fallback_provable_100
 #print axioms Formal.Stark.IndexBias.count_eq
@@ -251,3 +251,7 @@ import Formal
 #print axioms Formal.Stark.IndexBias.sd_zero
 #print axioms Formal.Stark.Hybrid.sum_pw
 #print axioms Formal.Stark.Hybrid.hybrid
+#print axioms Formal.Stark.Soundness.format8_sum_100
+#print axioms Formal.Stark.Soundness.format8_sum_tight
+#print axioms Formal.Stark.Soundness.format8_sum_all
+#print axioms Formal.Stark.IndexBias.mask_uniform
