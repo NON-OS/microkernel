@@ -99,6 +99,12 @@ if [ ! -d "$SRC" ]; then
 	done
 fi
 
+# The standard library landmarks under $OUT/lib (os.py, lib-dynload) are
+# found by the python of the build machine when it lives under $OUT, as the one
+# built here does, and taken for its own prefix. So none is left from an
+# earlier run before that python first runs, and this run places them last,
+# after every step that runs it.
+rm -rf "$OUT/lib"
 # The python of the build machine, the same major.minor.
 HOSTPY="${HOST_PYTHON:-$OUT/host/inst/bin/python${PY%.*}}"
 if [ ! -x "$HOSTPY" ]; then
@@ -245,12 +251,6 @@ cp "$HERE/nonos_regrtest.py" "$OUT/lib/nonos_regrtest.py"
 # the directory once it exists, so it changes nothing until the suite is
 # unpacked. It must name the UNPACKED of nonos_regrtest.py.
 printf '%s\n' /tmp/p > "$OUT/lib/nonos-regrtest.pth"
-# The two files getpath looks for under its /usr prefix: os.py says the
-# standard library is there (the zip, earlier on sys.path, is what imports),
-# and lib-dynload says exec_prefix is; without them every start warns.
-mkdir -p "$OUT/lib/python${PY%.*}/lib-dynload"
-cp "$SRC/Lib/os.py" "$OUT/lib/python${PY%.*}/os.py"
-cp "$HERE/lib-dynload.txt" "$OUT/lib/python${PY%.*}/lib-dynload/README"
 # What the build was (PEP 739), which sysconfig and tools read where an
 # install puts it, beside the standard library. The generator of CPython takes
 # the version from the python running it, the build machine (nixpkgs'
@@ -260,6 +260,7 @@ cp "$HERE/lib-dynload.txt" "$OUT/lib/python${PY%.*}/lib-dynload/README"
 # (patches/sysconfig-platform.patch). NONOS installs no C headers, no
 # libpython and no interpreter file (the interpreter is the tool.cpython
 # capsule), so the entries naming them go.
+mkdir -p "$OUT/lib/python${PY%.*}"
 "$HOSTPY" -I - "$SRC/Include/patchlevel.h" "$B/$(cat "$B/pybuilddir.txt")/build-details.json" \
 	"$OUT/lib/python${PY%.*}/build-details.json" <<'EOF'
 import json, re, sys
@@ -285,4 +286,10 @@ with open(dst, "w", encoding="utf-8") as f:
     json.dump(d, f, indent=2)
     f.write("\n")
 EOF
+# The two files getpath looks for under its /usr prefix: os.py says the
+# standard library is there (the zip, earlier on sys.path, is what imports),
+# and lib-dynload says exec_prefix is; without them every start warns.
+mkdir -p "$OUT/lib/python${PY%.*}/lib-dynload"
+cp "$SRC/Lib/os.py" "$OUT/lib/python${PY%.*}/os.py"
+cp "$HERE/lib-dynload.txt" "$OUT/lib/python${PY%.*}/lib-dynload/README"
 echo "nonos_cpython: $OUT/bin/cpython, $OUT/lib/python$V.zip, $OUT/lib/python$V-tests.zip"
