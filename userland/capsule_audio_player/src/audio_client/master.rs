@@ -23,7 +23,7 @@ use nonos_audio_proto::{
     read_volume_reply, volume_query, volume_request, MasterVolume, HDR_LEN, VOLUME_MSG_LEN,
     VOLUME_REPLY_LEN,
 };
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
 
 const SERVICE_NAME: &[u8] = b"audio.server";
 const REQUEST_ID: u32 = 3;
@@ -52,7 +52,7 @@ pub fn set_master(volume: MasterVolume) -> Option<MasterVolume> {
 fn call(req: &[u8]) -> Option<MasterVolume> {
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = mk_service_lookup(SERVICE_NAME.as_ptr(), SERVICE_NAME.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(SERVICE_NAME.as_ref(), Some(&mut port), Some(&mut pid));
     if rc < 0 || port == 0 {
         return None;
     }

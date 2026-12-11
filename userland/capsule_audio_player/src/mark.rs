@@ -15,14 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-audio-player-smoketest")]
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 /// A boot-harness marker ("[PLAYER] up", "pause-sent", "eof"). Printed in the
 /// smoketest build, whose harness reads them; the image a person runs wrote
 /// one to the serial console for every pause, resume and track end.
 #[cfg(feature = "nonos-audio-player-smoketest")]
 pub fn mark(s: &str) {
-    let _ = mk_debug(s.as_ptr(), s.len());
+    let _ = debug_line(s.as_ref());
 }
 
 #[cfg(not(feature = "nonos-audio-player-smoketest"))]
@@ -55,7 +55,7 @@ pub fn mark_frames(n: u64) {
     }
     buf[i] = b'\n';
     i += 1;
-    let _ = mk_debug(buf.as_ptr(), i);
+    let _ = debug_line(&buf[..i]);
 }
 
 #[cfg(feature = "nonos-audio-player-smoketest")]
@@ -85,5 +85,5 @@ pub fn mark_mp3_frames(n: u64) {
     }
     buf[i] = b'\n';
     i += 1;
-    let _ = mk_debug(buf.as_ptr(), i);
+    let _ = debug_line(&buf[..i]);
 }

@@ -49,7 +49,7 @@ impl Library {
                 #[cfg(feature = "nonos-audio-player-smoketest")]
                 {
                     let m = alloc::format!("[AP] audio n={}\n", paths.len());
-                    nonos_libc::mk_debug(m.as_ptr(), m.len());
+                    nonos_libc::slice::bytes::debug_line(m.as_ref());
                 }
                 for p in paths {
                     if is_playable(&p) {
@@ -59,9 +59,9 @@ impl Library {
             }
             Err(e) => {
                 let head = b"[AP] audio list ERR: ";
-                nonos_libc::mk_debug(head.as_ptr(), head.len());
-                nonos_libc::mk_debug(e.as_ptr(), e.len());
-                nonos_libc::mk_debug(b"\n".as_ptr(), 1);
+                nonos_libc::slice::bytes::debug_line(head.as_ref());
+                nonos_libc::slice::bytes::debug_line(e.as_ref());
+                nonos_libc::slice::bytes::debug_line(&b"\n"[..1]);
                 error = Some(e);
             }
         }

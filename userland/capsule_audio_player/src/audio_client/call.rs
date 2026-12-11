@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
 use super::proto::{close_request, feed_request, open_request, pause_request, read_status, read_stream_id, resume_request, E_AGAIN, E_NODEV};
 use nonos_audio_proto::{output_message, output_status_request, read_output_status, OUTPUT_NOT_ANSWERING, OUTPUT_REPLY_LEN};
 
@@ -30,7 +30,7 @@ impl AudioClient {
     pub fn connect() -> Result<AudioClient, &'static str> {
         let mut port = 0u32;
         let mut pid = 0u32;
-        let rc = mk_service_lookup(SERVICE_NAME.as_ptr(), SERVICE_NAME.len(), &mut port, &mut pid);
+        let rc = service_lookup_into(SERVICE_NAME.as_ref(), Some(&mut port), Some(&mut pid));
         if rc < 0 || port == 0 {
             return Err("audio.server lookup failed");
         }
