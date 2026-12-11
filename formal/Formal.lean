@@ -54,3 +54,4 @@ import Formal.Stark.Transcript
 import Formal.Stark.Soundness
 import Formal.Stark.IndexBias
 import Formal.Stark.Hybrid
+import Formal.Nox.Shield

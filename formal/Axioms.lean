@@ -255,3 +255,6 @@ import Formal
 #print axioms Formal.Stark.Soundness.format8_sum_tight
 #print axioms Formal.Stark.Soundness.format8_sum_all
 #print axioms Formal.Stark.IndexBias.mask_uniform
+#print axioms Formal.Nox.Shield.exec_fresh
+#print axioms Formal.Nox.Shield.exec_nodup
+#print axioms Formal.Nox.Shield.paid_from_notes
