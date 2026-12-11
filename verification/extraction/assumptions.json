@@ -14409,6 +14409,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.MemoryFrameAllocTypesRange.frames_remaining_counts",
+  "file": "NonosExtraction/MemoryFrameAllocTypesRangeRefinement.lean",
+  "area": "Memory",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.MemoryFrameAllocTypesRange.frames_remaining_of_aligned",
   "file": "NonosExtraction/MemoryFrameAllocTypesRangeRefinement.lean",
   "area": "Memory",

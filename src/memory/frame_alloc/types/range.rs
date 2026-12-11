@@ -35,12 +35,20 @@ impl FrameRange {
         Ok(Self { start, end })
     }
 
+    /// The whole frames from the start, rounded up to a frame, to the end.
+    /// Nothing here can overflow: the padding to the next frame boundary is
+    /// compared with the length before it is taken away.
     pub fn frames_remaining(&self) -> usize {
-        let aligned_start = self.start.align_up(FRAME_SIZE);
-        if aligned_start.as_u64() >= self.end.as_u64() {
+        let (start, end) = (self.start.as_u64(), self.end.as_u64());
+        if start >= end {
+            return 0;
+        }
+        let rem = start % FRAME_SIZE;
+        let pad = if rem == 0 { 0 } else { FRAME_SIZE - rem };
+        if pad >= end - start {
             0
         } else {
-            ((self.end.as_u64() - aligned_start.as_u64()) / FRAME_SIZE) as usize
+            ((end - start - pad) / FRAME_SIZE) as usize
         }
     }
 

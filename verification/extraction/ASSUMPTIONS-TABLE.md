@@ -9,12 +9,12 @@ that MIR as its semantics; beyond the three axioms of Lean, it rests on the
 Aeneas externals (opaque models of code Aeneas does not translate) and
 the bv_decide checks its closure names, each stated in ASSUMPTIONS.md.
 
-3681 theorems; 39 carry an external, 3 a bv_decide check.
+3682 theorems; 39 carry an external, 3 a bv_decide check.
 
 | tier | table | theorems | with an external | with bv_decide |
 |---|---|---:|---:|---:|
 | portable, areas A to L | [ASSUMPTIONS-TABLE-portable-a-l.md](ASSUMPTIONS-TABLE-portable-a-l.md) | 1829 | 13 | 3 |
-| portable, areas M to Z | [ASSUMPTIONS-TABLE-portable-m-z.md](ASSUMPTIONS-TABLE-portable-m-z.md) | 1380 | 22 | 0 |
+| portable, areas M to Z | [ASSUMPTIONS-TABLE-portable-m-z.md](ASSUMPTIONS-TABLE-portable-m-z.md) | 1381 | 22 | 0 |
 | x86_64 | [ASSUMPTIONS-TABLE-x86_64.md](ASSUMPTIONS-TABLE-x86_64.md) | 373 | 4 | 0 |
 | aarch64 | [ASSUMPTIONS-TABLE-aarch64.md](ASSUMPTIONS-TABLE-aarch64.md) | 40 | 0 | 0 |
 | riscv | [ASSUMPTIONS-TABLE-riscv.md](ASSUMPTIONS-TABLE-riscv.md) | 59 | 0 | 0 |
@@ -22,5 +22,5 @@ the bv_decide checks its closure names, each stated in ASSUMPTIONS.md.
 | what a theorem states | theorems |
 |---|---:|
 | a call never fails | 1329 |
-| a property of the code | 1454 |
+| a property of the code | 1455 |
 | a wrapper is its method | 898 |

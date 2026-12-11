@@ -33,23 +33,6 @@ structure memory.frame_alloc.types.range.FrameRange where
 @[global_simps, irreducible]
 def memory.frame_alloc.constants.FRAME_SIZE : Std.U64 := 4096#u64
 
-/-- [nonos_x_memory_frame_alloc_types_range::memory::addr::phys::{nonos_x_memory_frame_alloc_types_range::memory::addr::phys::PhysAddr}::align_up]:
-    Source: 'src/memory/addr/../../../../../../../src/memory/addr/phys.rs', lines 58:4-68:5
-    Visibility: public -/
-def memory.addr.phys.PhysAddr.align_up
-  (self : memory.addr.phys.PhysAddr) (align : Std.U64) :
-  Result memory.addr.phys.PhysAddr
-  := do
-  if align = 0#u64
-  then ok self
-  else
-    let rem ← self % align
-    if rem = 0#u64
-    then ok self
-    else let i ← align - rem
-         let i1 ← self + i
-         ok i1
-
 /-- [nonos_x_memory_frame_alloc_types_range::memory::addr::phys::{nonos_x_memory_frame_alloc_types_range::memory::addr::phys::PhysAddr}::as_u64]:
     Source: 'src/memory/addr/../../../../../../../src/memory/addr/phys.rs', lines 30:4-32:5
     Visibility: public -/
@@ -58,21 +41,27 @@ def memory.addr.phys.PhysAddr.as_u64
   ok self
 
 /-- [nonos_x_memory_frame_alloc_types_range::memory::frame_alloc::types::range::{nonos_x_memory_frame_alloc_types_range::memory::frame_alloc::types::range::FrameRange}::frames_remaining]:
-    Source: 'src/memory/frame_alloc/types/../../../../../../../../src/memory/frame_alloc/types/range.rs', lines 38:4-45:5
+    Source: 'src/memory/frame_alloc/types/../../../../../../../../src/memory/frame_alloc/types/range.rs', lines 41:4-53:5
     Visibility: public -/
 def memory.frame_alloc.types.range.FrameRange.frames_remaining
   (self : memory.frame_alloc.types.range.FrameRange) : Result Std.Usize := do
-  let aligned_start ←
-    memory.addr.phys.PhysAddr.align_up self.start
-      memory.frame_alloc.constants.FRAME_SIZE
-  let i ← memory.addr.phys.PhysAddr.as_u64 aligned_start
-  let i1 ← memory.addr.phys.PhysAddr.as_u64 self.«end»
-  if i >= i1
+  let start ← memory.addr.phys.PhysAddr.as_u64 self.start
+  let end1 ← memory.addr.phys.PhysAddr.as_u64 self.«end»
+  if start >= end1
   then ok 0#usize
   else
-    let i2 ← i1 - i
-    let i3 ← i2 / memory.frame_alloc.constants.FRAME_SIZE
-    ok (UScalar.cast .Usize i3)
+    let rem ← start % memory.frame_alloc.constants.FRAME_SIZE
+    let pad ←
+      if rem = 0#u64
+      then ok 0#u64
+      else memory.frame_alloc.constants.FRAME_SIZE - rem
+    let i ← end1 - start
+    if pad >= i
+    then ok 0#usize
+    else
+      let i1 ← i - pad
+      let i2 ← i1 / memory.frame_alloc.constants.FRAME_SIZE
+      ok (UScalar.cast .Usize i2)
 
 /-- [nonos_x_memory_frame_alloc_types_range::framerange_frames_remaining]:
     Source: 'src/lib.rs', lines 11:0-13:1
@@ -82,7 +71,7 @@ def framerange_frames_remaining
   memory.frame_alloc.types.range.FrameRange.frames_remaining this
 
 /-- [nonos_x_memory_frame_alloc_types_range::memory::frame_alloc::types::range::{nonos_x_memory_frame_alloc_types_range::memory::frame_alloc::types::range::FrameRange}::is_exhausted]:
-    Source: 'src/memory/frame_alloc/types/../../../../../../../../src/memory/frame_alloc/types/range.rs', lines 47:4-49:5
+    Source: 'src/memory/frame_alloc/types/../../../../../../../../src/memory/frame_alloc/types/range.rs', lines 55:4-57:5
     Visibility: public -/
 def memory.frame_alloc.types.range.FrameRange.is_exhausted
   (self : memory.frame_alloc.types.range.FrameRange) : Result Bool := do
