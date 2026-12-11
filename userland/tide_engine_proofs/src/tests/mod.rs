@@ -65,6 +65,7 @@ mod kv_widths;
 mod machines;
 mod memo;
 mod mesh_move;
+mod mesh_split;
 mod models;
 mod moe;
 mod moe_one;

@@ -16,8 +16,13 @@ source address and hop limit), and hands in fresh random bytes for each
 attempt. No capsule uses it yet.
 
 ```sh
-cargo test                      # 24 proofs
+cargo test                      # 28 proofs
 ```
 
+`split` chooses where to split a model between the two machines from what
+each measured of itself, and `send_states` carries the hidden states of a
+pass across.
+
 The move of a session between two engines over a pair is proved in
-`userland/tide_engine_proofs/src/tests/mesh_move.rs`.
+`userland/tide_engine_proofs/src/tests/mesh_move.rs`, and a model split
+between the pair in `userland/tide_engine_proofs/src/tests/mesh_split.rs`.

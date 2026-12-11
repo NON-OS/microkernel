@@ -46,4 +46,4 @@ pub use norm::rms_norm;
 pub use prepared::{prepare, Prepared};
 pub use rope::Turn;
 pub use swiglu::swiglu;
-pub use wave::{embed, forward, forward_between, Row};
+pub use wave::{embed, forward, forward_between, forward_span, Row};
