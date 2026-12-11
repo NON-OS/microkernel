@@ -154,7 +154,12 @@ City runs on a development image, signed with the scratch keys of that image:
 With `city-frametime`, the City opens the 16-agent recorded log
 (`city_proofs/vectors/terminal16.nevl`) held at its last record. Every 60
 paints it writes `[CITY-FT]` to the serial line: the paints so far and the
-milliseconds spent painting them, by the uptime clock.
+milliseconds spent painting them, by the uptime clock, with the heap held,
+its high-water mark and its size. `[CITY-FRAMES]` follows with the median,
+the 99th percentile and the slowest of those 60 paints, and `[CITY-SLOW]`
+with the split of the slowest one: `look_ms` (the moment and its look drawn),
+`grade_ms` (the art direction over it), `rest_ms` (the display over that)
+and `heap_mapped_kb`, what the heap mapped while it painted.
 
 ### The 0.9.4 gate
 
@@ -183,7 +188,7 @@ lines come every 60 paints. The readings and every line are kept in
 These are QEMU figures under software emulation, not hardware ones. The
 Agora ran with no network, its Nym client unable to reach a gateway; a run
 with it online needs a host whose QEMU user network reaches the internet.
-Earlier boots, a later change and a later change read 23.7, 23.8
+Three earlier boots read 23.7, 23.8
 and 22.0 paints per second at 1918x976.
 
 The City as it was drawn on a boot:

@@ -19,6 +19,7 @@
 //! Street as the user stretch of the street in the art of the terminal, and
 //! the display over it.
 
+use alloc::vec::Vec;
 use city_scene::scene::BELOW;
 use city_scene::{Owner, Scene};
 use nonos_app_skeleton::PaintBuffer;
@@ -26,16 +27,13 @@ use nonos_city::recorder::Bounds;
 use nonos_city::{City, Stats};
 use nonos_toolkit::design::city_theme::CITY_THEMES;
 
-use alloc::vec::Vec;
-
 use super::app::CityApp;
 use super::fault::Fault;
 use super::hud::{self, AgoraView, PeerLine, Slider};
 use super::mode::Mode;
 
 pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
-    let (w, h, stride) = (fb.width, fb.height, fb.stride_words as usize);
-    let now = app.now;
+    let (w, h, stride, now) = (fb.width, fb.height, fb.stride_words as usize, app.now);
     app.deco = super::deco::advance(app.deco, super::deco::moving(app.still));
     let deco = app.deco;
     let visiting = match app.hud.mode {
@@ -86,7 +84,9 @@ pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
     }
     // The art direction over the city just drawn, before the roles of the HUD.
     let theme = &CITY_THEMES[app.theme % CITY_THEMES.len()];
+    super::frame_slow::mark(super::frame_slow::AFTER_LOOK);
     app.looks.grade.apply(theme, (fb.pixels, stride), (w, h), super::deco::moving(app.still));
+    super::frame_slow::mark(super::frame_slow::AFTER_GRADE);
     super::look_lines::theme_painted(&mut app.theme_said, app.theme, theme.key, (w, h));
     let slider = Slider { playhead, bounds, label };
     let view = AgoraView { address, status, open, peers: &lines, picked, draft: draft.as_deref() };

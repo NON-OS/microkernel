@@ -56,7 +56,9 @@ mod on {
 
     /// One paint of `w` by `h` ended; every 60th says the sum of the window.
     pub fn end(start: u64, (w, h): (u32, u32)) {
-        let took = (mk_uptime_ms() as u64).saturating_sub(start);
+        let end = mk_uptime_ms() as u64;
+        crate::city::frame_slow::frame(start, end);
+        let took = end.saturating_sub(start);
         let total = TOTAL_MS.fetch_add(took, Ordering::Relaxed) + took;
         let n = FRAMES.fetch_add(1, Ordering::Relaxed) + 1;
         TIMES[((n - 1) % WINDOW) as usize]
@@ -83,6 +85,7 @@ mod on {
             );
             debug_line(line.as_ref());
         }
+        debug_line(crate::city::frame_slow::said((w, h)).as_ref());
     }
 }
 
