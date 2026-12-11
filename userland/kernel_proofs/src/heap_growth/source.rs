@@ -11,7 +11,7 @@ const ROUTE: &str = include_str!("../../../../src/memory/heap/types/region_pick.
 const FRONT: &str = include_str!("../../../../src/memory/heap/types/region_alloc.rs");
 const PANIC: &str = include_str!("../../../../src/security/zerostate/panic_wipe.rs");
 const SANITIZE: &str =
-    include_str!("../../../../src/security/hardening/memory_sanitization/api.rs");
+    include_str!("../../../../src/security/hardening/memory_sanitization/shutdown_wipe.rs");
 const CONSTANTS: &str = include_str!("../../../../src/memory/heap/constants.rs");
 
 #[test]

@@ -22,13 +22,13 @@ mod kernel_stacks;
 pub mod primitives;
 #[cfg(target_arch = "x86_64")]
 pub(super) mod scrub_asm;
+mod shutdown_wipe;
 pub mod state;
 pub mod types;
 mod user_range;
 
 pub use api::{
     get_level, init, on_free, on_realloc, sanitization_stats, sanitize_process_memory, set_level,
-    zerostate_shutdown_wipe,
 };
 pub use canary::{get_stack_canary, init_stack_canary, stack_canary_failed, verify_stack_canary};
 pub use containers::{SecureString, SensitiveData};
@@ -36,4 +36,5 @@ pub use erase::{
     dod_5220_erase, gutmann_erase, paranoid_erase, sanitize, sanitize_slice, secure_zero,
     secure_zero_slice,
 };
+pub use shutdown_wipe::zerostate_shutdown_wipe;
 pub use types::{SanitizationLevel, SanitizationStats, StackCanaryConfig};

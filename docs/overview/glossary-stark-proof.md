@@ -103,4 +103,4 @@ them, or a live stick in-memory volume. The desktop Power Off and the
 installers' restart run it, through the power capsule. Explained in [Device secrets and
 keys](../security/device-secrets-and-keys.md#wiped-at-shutdown-and-reboot).
 Code: `src/security/zerostate/terminate.rs`,
-`src/security/hardening/memory_sanitization/api.rs`.
+`src/security/hardening/memory_sanitization/shutdown_wipe.rs`.

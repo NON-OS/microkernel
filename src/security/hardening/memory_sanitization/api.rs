@@ -15,8 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::canary::init_stack_canary;
-use super::erase::{dod_5220_erase, sanitize};
-use super::kernel_stacks::wipe_kernel_stacks;
+use super::erase::sanitize;
 use super::state::{BYTES_SANITIZED, INITIALIZED, SANITIZATION_CALLS, SANITIZATION_LEVEL};
 use super::types::{SanitizationLevel, SanitizationStats};
 use super::user_range::wipe_user_range;
@@ -53,72 +52,6 @@ pub fn sanitize_process_memory(pid: u64) {
         for vma in &memory.vmas {
             wipe_user_range(asid, vma.start.as_u64(), vma.end.as_u64());
         }
-    }
-}
-
-/// The power-off wipe. `others_halted` is whether every other CPU said it
-/// halted: only then are the paging lock taken over and the kernel stacks
-/// zeroed, since a CPU still running may be on any of them.
-pub fn zerostate_shutdown_wipe(others_halted: bool) {
-    crate::log::info!("[SANITIZE] ZeroState shutdown wipe initiated");
-
-    let saved_level = SANITIZATION_LEVEL.load(Ordering::Relaxed);
-    SANITIZATION_LEVEL.store(SanitizationLevel::Paranoid as u64, Ordering::SeqCst);
-
-    // Devices first: one still mastering the bus would write packet and block
-    // buffers back behind the wipe. Then the frames those grants hold, which
-    // belong to no process VMA and no heap, so nothing below reaches them.
-    let _ = crate::hardware::broker::quiesce_all_devices();
-    let _ = crate::hardware::broker::dma_wipe_live_grants();
-
-    for process in crate::process::enumerate_all_processes() {
-        sanitize_process_memory(process.pid as u64);
-    }
-
-    // The VMAs of a process need not name every page it maps: the data of its image,
-    // an arena or a stack can lie outside them. Its page tables name them
-    // all, so every live address space is walked and scrubbed as well.
-    if crate::memory::paging::manager::scrub_every_user_space(others_halted).is_none() {
-        crate::sys::serial::print(b"[ZS] user frames not scrubbed: the paging lock is held\n");
-    }
-
-    // Kernel stacks hold what the kernel did for each process: bytes copied
-    // in from user space, key material a syscall touched. They come from the
-    // page allocator, so neither the heap erase nor the process wipe reaches
-    // them.
-    if others_halted {
-        wipe_kernel_stacks();
-    } else {
-        crate::sys::serial::print(b"[ZS] kernel stacks not wiped: a cpu did not halt\n");
-    }
-
-    // The host and domain names the person typed live in statics, which the
-    // heap erase below never reaches.
-    crate::sys::policy::hostname_wipe();
-
-    // The key vault walks a map that lives in the heap, so it has to run while
-    // the heap is still readable.
-    crate::crypto::vault::zeroize_all_keys();
-
-    SANITIZATION_LEVEL.store(saved_level, Ordering::SeqCst);
-    crate::log::info!("[SANITIZE] ZeroState shutdown wipe complete");
-
-    // The RAM buffer of the kernel log is a static, outside the heap, so the erase
-    // below never reaches it. It goes after the last line above, so nothing
-    // logged during the wipe survives it.
-    crate::log::wipe_ram_log();
-
-    // The heap goes last and nothing may allocate afterwards, because the
-    // erase covers the free list of the allocator. terminate() calls into the
-    // firmware from here, which does not allocate.
-    //
-    // The extent comes from the allocator, not from layout::KHEAP_BASE. That
-    // window is only mapped by heap::init, which never runs: init_bootstrap
-    // claims the heap first and init returns early once it is initialized. The
-    // wipe was erasing an unmapped range while every heap-resident secret, IPC
-    // payloads and loader scratch among them, stayed in DRAM.
-    for (start, size) in crate::memory::heap::get_allocator().extents().into_iter().flatten() {
-        dod_5220_erase(start, size);
     }
 }
 

@@ -136,7 +136,7 @@ On an installed system, a file persisted to the store is in the clear on the dis
 
 `AdminShutdown` and `AdminReboot` need `PowerControl`, and `Admin` does not stand in for it (`can_power_control` in `check`, `src/syscall/contract/cap_table/admin.rs:20-27`), and both end in `terminate` (`shutdown` in `src/syscall/dispatch/router/admin/shutdown.rs:25-27`). The power capsule makes the call with `mk_admin_shutdown` when the desktop shell confirms a power-off on `power.off` (`userland/capsule_power/src/off/mod.rs:38`), and the confirmation of the shell is the only way the desktop reaches it. capsule_acpi also holds `PowerControl` (`userland/capsule_acpi/Capsule.mk:4`) and makes the same call when the power button is pressed or a battery or thermal limit is reached (`power_off` and `serve`, `userland/capsule_acpi/src/power/off/serve.rs:29-35`, `:63-75`), so a power-off reaches the wipe without the shell too. The installers' restart reaches the wipe too: the Done screen of the window and `install write --reboot` ask the `power` service for its reboot with `power_restart` (`userland/libc/src/admin/restart.rs`), which capsule_power allows the shell and the two installers alone (`op_allowed`, `userland/capsule_power/src/off/rule.rs`); neither installer holds `PowerControl` (S-14). `terminate` stops the other CPUs, runs the wipe, then hands the machine to the firmware (`src/security/zerostate/terminate.rs:35-39`).
 
-`zerostate_shutdown_wipe` runs in this order (`src/security/hardening/memory_sanitization/api.rs:59-121`):
+`zerostate_shutdown_wipe` runs in this order (`src/security/hardening/memory_sanitization/shutdown_wipe.rs:27-89`):
 
 1. Stop every claimed device from mastering the bus.
 2. Zero every frame a live DMA grant holds.

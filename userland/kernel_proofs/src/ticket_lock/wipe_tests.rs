@@ -24,7 +24,7 @@ use super::ticket::TicketMutex;
 use super::{take, wait};
 
 const TERMINATE: &str = include_str!("../../../../src/security/zerostate/terminate.rs");
-const WIPE: &str = include_str!("../../../../src/security/hardening/memory_sanitization/api.rs");
+const WIPE: &str = include_str!("../../../../src/security/hardening/memory_sanitization/shutdown_wipe.rs");
 const SCRUB: &str = include_str!("../../../../src/memory/paging/manager/api/scrub.rs");
 const UNMAP: &str = include_str!("../../../../src/syscall/microkernel/memory/va/unmap_range.rs");
 

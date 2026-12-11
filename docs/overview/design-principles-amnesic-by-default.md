@@ -37,7 +37,7 @@ stopped, then memory is wiped, then the firmware is called (`terminate` in
 wipes their DMA buffers before it wipes process memory, kernel stacks,
 filesystem caches, the key vault of the kernel, the RAM log and the heap
 (`zerostate_shutdown_wipe` in
-`src/security/hardening/memory_sanitization/api.rs:59-109`).
+`src/security/hardening/memory_sanitization/shutdown_wipe.rs:27-77`).
 
 The limits: stopping the other CPUs is best effort. On an interrupt controller
 that refuses the broadcast, the wipe covers what the running core can reach

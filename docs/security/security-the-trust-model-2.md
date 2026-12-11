@@ -51,7 +51,7 @@ bootloader.
 | IPC | `caller_satisfies_endpoint` refuses a send unless the sender holds every bit the endpoint requires (`src/syscall/microkernel/ipc/send_caps.rs:36-63`) |
 | Devices | `claim` refuses a device that a remapping unit in service could not confine (`src/hardware/broker/claim/claim.rs:23-45`) |
 | Data at rest | `seal` encrypts each 512-byte sector of the data volume with ChaCha20-Poly1305, bound to its LBA (`src/fs/cryptoblock/seal.rs:22-48`); the [package store](../overview/glossary-linux-personality.md#package-store) beside it is written unencrypted |
-| Shutdown | `zerostate_shutdown_wipe` quiesces devices, then wipes DMA buffers, process memory, kernel stacks, file system caches, the key vault and the heap (`src/security/hardening/memory_sanitization/api.rs:59-110`) |
+| Shutdown | `zerostate_shutdown_wipe` quiesces devices, then wipes DMA buffers, process memory, kernel stacks, file system caches, the key vault and the heap (`src/security/hardening/memory_sanitization/shutdown_wipe.rs:27-78`) |
 
 None of these defends against everything. [Protections and
 limits](protections-and-limits.md) lists what NONOS addresses and what it does

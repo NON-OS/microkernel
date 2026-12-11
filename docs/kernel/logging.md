@@ -95,7 +95,7 @@ Each kernel line starts with a tag in square brackets. These are the ones a read
 - The random seed of the bootloader. `log_entropy` says only whether it arrived (`src/entry/security.rs:33-36`).
 - The output of a private Linux run, as above.
 
-Fault lines do print addresses: the `[TRAP xx]` line from `dump_trap` carries the instruction and stack pointers, CR3 and, for a page fault, the faulting address (`src/arch/x86_64/diag/dump_trap.rs:23-63`). At shutdown the [ZeroState](../overview/glossary-stark-proof.md#zerostate) wipe calls `wipe_ram_log` for the buffer of the structured log (`src/security/hardening/memory_sanitization/api.rs:92-96`); the serial tail is a separate static buffer, and the wipe does not clear it.
+Fault lines do print addresses: the `[TRAP xx]` line from `dump_trap` carries the instruction and stack pointers, CR3 and, for a page fault, the faulting address (`src/arch/x86_64/diag/dump_trap.rs:23-63`). At shutdown the [ZeroState](../overview/glossary-stark-proof.md#zerostate) wipe calls `wipe_ram_log` for the buffer of the structured log (`src/security/hardening/memory_sanitization/shutdown_wipe.rs:60-64`); the serial tail is a separate static buffer, and the wipe does not clear it.
 
 ## Limits
 
