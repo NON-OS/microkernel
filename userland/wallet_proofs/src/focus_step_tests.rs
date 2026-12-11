@@ -65,3 +65,24 @@ fn the_next_control_scrolls_only_as_far_as_needed() {
     assert_eq!(reveal(0, 100, 30, 150, 0, 30), 0);
     assert_eq!(step(usize::MAX, usize::MAX - 1, true), usize::MAX - 2);
 }
+
+#[test]
+fn every_release_control_is_reachable_by_pointer_and_keyboard() {
+    use crate::wallet::screen::hits::{self, Press};
+    use nonos_toolkit::widgets::Rect;
+
+    hits::clear();
+    for row in 0..48u8 {
+        hits::put(Press::Row(row), Rect::new(0, u32::from(row) * 20, 80, 20));
+    }
+    assert_eq!(hits::count(), 48);
+    for row in 0..48u8 {
+        let expected = Some(Press::Row(row));
+        assert!(hits::nth(usize::from(row)).is_some_and(|(action, _)| Some(action) == expected));
+        assert!(hits::at(5, u32::from(row) * 20 + 1) == expected);
+    }
+    hits::clear();
+    assert_eq!(hits::count(), 0);
+    assert!(hits::nth(47).is_none());
+    assert!(hits::at(5, 941).is_none());
+}

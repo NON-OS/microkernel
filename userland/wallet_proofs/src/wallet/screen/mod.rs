@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+#[path = "../../../../capsule_wallet_nonos/src/wallet/screen/hits.rs"]
 pub mod hits;
 /* The private-address check the copy rule names by its capsule path. */
 pub mod shield {
