@@ -19,7 +19,7 @@ use alloc::collections::BTreeMap;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use nonos_eventlog::{Event, Record};
+use nonos_eventlog::{Event, Receipt, Record};
 
 use super::landmarks::*;
 use super::parts::*;
@@ -45,6 +45,9 @@ pub struct City {
     pub ships: Vec<Ship>,
     pub hall: Hall,
     pub agora: Agora,
+    /// The latest receipt handed in for each program, by the BLAKE3 of its ELF.
+    /// A seal is drawn only once a checker has passed every link.
+    pub receipts: BTreeMap<[u8; 32], Receipt>,
     /// Lookups the fold keeps beside the lists: the building of a file, a
     /// the block of district name still filling, the rezoned district of a task.
     pub by_path: BTreeMap<String, usize>,
@@ -95,6 +98,9 @@ impl City {
             Event::EngineReplay(e) => self.engine_replay(e),
             Event::EngineAgent(e) => self.engine_agent(t, e),
             Event::BuildDone(e) => self.build_done(t, e),
+            Event::Receipt(e) => {
+                self.receipts.insert(e.elf_digest, *e);
+            }
             Event::Wallet(e) => self.wallet(t, e),
             Event::Permission(e) => self.permission(t, e),
             Event::SealedApproval(e) => self.sealed_approval(t, e),

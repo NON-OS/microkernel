@@ -105,3 +105,17 @@ fn the_engine_holds_the_plant_until_it_goes_quiet() {
     c.apply_event(10 + ENGINE_STALE_MS, &load(300));
     assert_eq!((c.power.load_permille, c.power.from_engine), (300, false));
 }
+
+#[test]
+fn a_programs_latest_receipt_is_kept_by_its_elf() {
+    let mut c = City::new();
+    let first = Receipt { id: [1; 32], elf_digest: [9; 32], admission: Admission::LocalBuild };
+    let again = Receipt { id: [2; 32], ..first };
+    let other = Receipt { id: [3; 32], elf_digest: [8; 32], admission: Admission::Vendor };
+    for (t, r) in [(1, first), (2, other), (3, again)] {
+        c.apply_event(t, &Event::Receipt(r));
+    }
+    assert_eq!(c.receipts.len(), 2);
+    assert_eq!(c.receipts[&[9; 32]], again, "the later receipt for an ELF replaces the earlier");
+    assert_eq!(c.receipts[&[8; 32]].admission, Admission::Vendor);
+}
