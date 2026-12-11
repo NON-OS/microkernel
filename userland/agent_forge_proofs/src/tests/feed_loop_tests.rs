@@ -149,3 +149,25 @@ fn a_write_to_a_sealed_test_is_fed_as_refused() {
         ["attempt 1", "tokens 1", "spend", refused.as_str(), "writing src/add.sh", "spend"]
     );
 }
+
+#[test]
+fn only_a_coder_allowed_to_pay_has_a_spend_limit() {
+    let limits = |pay: bool| {
+        let mut cfg = config(false);
+        cfg.limit.set(agent_graph::Unit::Nox, 40);
+        if pay {
+            cfg.pay = vec![[0xA1; 20]];
+        }
+        let mut engine = script(&[GOOD]);
+        let (outcome, dir) = run(&mut engine, &cfg);
+        assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
+        (feed(&dir).into_iter())
+            .filter_map(|f| match f {
+                Feed::Agent { role, spend_limit, .. } => Some((role, spend_limit)),
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(limits(true), [(0, 0), (1, 40), (2, 0), (3, 0)]);
+    assert_eq!(limits(false), [(0, 0), (1, 0), (2, 0), (3, 0)]);
+}

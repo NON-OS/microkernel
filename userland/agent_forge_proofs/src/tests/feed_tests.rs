@@ -31,6 +31,7 @@ fn every() -> Vec<Feed> {
             model: [1; 32],
             adapter: [0; 32],
             boxed: [2; 32],
+            spend_limit: 1_000_000_000_000_000_000,
             name: "qwen2.5-coder-7b".into(),
         },
         Feed::Plan {

@@ -23,8 +23,9 @@ use std::path::Path;
 
 use agent_graph::encode::graph_hash;
 use agent_graph::hash::unhex;
-use agent_graph::Role;
+use agent_graph::{Role, Unit};
 
+use super::config::Config;
 use super::error::ForgeError;
 use super::feed::cut;
 use super::recorder::Recorder;
@@ -36,7 +37,7 @@ use crate::nevl::Feed;
 pub fn begun(
     rec: &mut Recorder,
     dir: &Path,
-    models: &[String; 4],
+    cfg: &Config,
     goal: &str,
     planned: bool,
 ) -> Result<(), ForgeError> {
@@ -45,6 +46,12 @@ pub fn begun(
         Err(e) if e.kind() == io::ErrorKind::NotFound => None,
         Err(e) => return Err(e.into()),
     };
+    // Only a coder pays, up to the NOX limit of its task; the forge gives every
+    // task the same, so the largest is that of each one.
+    let nox = (rec.project().graph.tasks.iter())
+        .map(|t| u128::from(t.limit.get(Unit::Nox)))
+        .max()
+        .unwrap_or(0);
     for role in Role::ALL {
         let (engine, model, adapter) = match &lock {
             Some(text) => pinned(text, role)?,
@@ -57,7 +64,8 @@ pub fn begun(
             model,
             adapter,
             boxed: [0; 32],
-            name: cut(&models[role as usize]).to_string(),
+            spend_limit: if role == Role::Coder && !cfg.pay.is_empty() { nox } else { 0 },
+            name: cut(&cfg.models[role as usize]).to_string(),
         })?;
     }
     let graph = rec.project().graph;

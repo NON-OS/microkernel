@@ -24,13 +24,14 @@ impl Feed {
     pub fn body(&self) -> Vec<u8> {
         let b = Body::default();
         match self {
-            Feed::Agent { agent, role, engine, model, adapter, boxed, name } => b
+            Feed::Agent { agent, role, engine, model, adapter, boxed, spend_limit, name } => b
                 .u16(*agent)
                 .u8(*role)
                 .u8(*engine)
                 .bytes(model)
                 .bytes(adapter)
                 .bytes(boxed)
+                .u128(*spend_limit)
                 .text(name),
             Feed::Plan { tasks, planned, graph, seal_root, goal } => {
                 b.u16(*tasks).flag(*planned).bytes(graph).bytes(seal_root).text(goal)

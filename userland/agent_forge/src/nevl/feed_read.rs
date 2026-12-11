@@ -36,6 +36,7 @@ pub fn read_feed(kind: u16, body: &[u8]) -> Option<Result<Feed, String>> {
                 model: r.arr()?,
                 adapter: r.arr()?,
                 boxed: r.arr()?,
+                spend_limit: r.u128()?,
                 name: r.text()?,
             })
         })(),

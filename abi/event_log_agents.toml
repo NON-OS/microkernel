@@ -9,7 +9,7 @@
 [kinds.agent]
 number = 0x0104
 source = 1
-body = "agent u16, role u8 (0 planner, 1 coder, 2 tester, 3 reviewer), engine u8 (0 llama, 1 tide), model u8[32], adapter u8[32], box u8[32], name text"
+body = "agent u16, role u8 (0 planner, 1 coder, 2 tester, 3 reviewer), engine u8 (0 llama, 1 tide), model u8[32], adapter u8[32], box u8[32], spend_limit u128, name text"
 
 [kinds.plan]
 number = 0x0105

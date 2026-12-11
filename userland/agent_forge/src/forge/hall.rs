@@ -75,7 +75,7 @@ fn blueprint<E: Engine>(
     fs::write(dir.join("graph.txt"), &made.text)?;
     fs::write(dir.join("plan.txt"), format!("planned {}\ntokens {}\n", made.planned, made.tokens))?;
     let mut rec = Recorder::create(&made.graph, dir, name)?;
-    begun(&mut rec, dir, &cfg.models, prompt, made.planned)?;
+    begun(&mut rec, dir, cfg, prompt, made.planned)?;
     let root = rec.project().seal_root;
     rec.emit(PROJECT, 0, Event::Sealed { root })?;
     rec.close()?;

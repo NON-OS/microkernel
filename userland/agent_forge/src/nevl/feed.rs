@@ -27,6 +27,9 @@ pub enum Feed {
         model: [u8; 32],
         adapter: [u8; 32],
         boxed: [u8; 32],
+        /// The most it may pay for one task, in the smallest unit of NOX; 0 for
+        /// a role that never pays, or when the owner lets no one be paid.
+        spend_limit: u128,
         name: String,
     },
     Plan {
