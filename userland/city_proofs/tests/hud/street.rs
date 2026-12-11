@@ -21,10 +21,11 @@
 use city_proofs::{replay, TERMINAL16};
 use nonos_app_skeleton::{PaintBuffer, KEY_TAB, KEY_UP};
 use nonos_city::recorder::Playhead;
-use nonos_city::street::render_street;
 use nonos_city::street::stride::start;
 use nonos_city::street::trig::TURN;
-use nonos_city::street::where_is;
+use nonos_city::street::trig::{cos, sin, v3, ONE};
+use nonos_city::street::{render_street, tags};
+use nonos_city::street::{where_is, Walker, WALK_MS};
 use nonos_city::{Frame, Stats};
 
 use super::city::feet::{Feet, PACE};
@@ -86,19 +87,25 @@ fn tab_puts_the_owner_just_behind_an_agent_facing_its_way() {
 }
 
 #[test]
-fn the_street_with_its_display_over_it() {
+fn the_street_with_its_display_and_name_tags_over_it() {
     let city = replay(TERMINAL16);
     let (w, h) = (1280u32, 720u32);
-    let mut feet = Feet::new();
-    feet.beside(&city, 5, city.t_ms);
+    let i = (0..city.agents.len()).max_by_key(|&i| city.agents[i].moved_ms).expect("agents");
+    let now = city.agents[i].moved_ms + WALK_MS / 2;
+    let (at, yaw, _) = where_is(&city, &city.agents[i], now);
+    let owner = Walker::new(at.plus(v3(-sin(yaw) * 900 / ONE, 0, -cos(yaw) * 900 / ONE)), yaw);
     let mut px = vec![0u32; (w * h) as usize];
     let mut depth = vec![0u32; px.len()];
     let mut f = Frame::new(&mut px, w as usize, w, h).expect("a frame");
-    render_street(&city, city.t_ms, &feet.walker, &mut f, &mut depth);
+    let cam = render_street(&city, now, &owner, &mut f, &mut depth);
+    let tagged = tags(&city, &cam, now, &depth, w as i32);
+    let mine = tagged.iter().find(|t| t.agent == i).expect("the agent walking ahead is tagged");
     let bare = px.clone();
     let mut fb = PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h };
-    let hud = Hud { mode: Mode::Street, picked: 5, ..Hud::new() };
+    hud::paint_tags(&mut fb, &city, &tagged, i);
+    let at_tag = (mine.y as u32 - 10) * w + mine.x as u32;
+    assert_ne!(fb.pixels[at_tag as usize], bare[at_tag as usize], "its tag is painted over it");
+    let hud = Hud { mode: Mode::Street, picked: i, ..Hud::new() };
     hud::paint(&mut fb, &hud, &Stats::of(&city), &city, &slider(&city, Playhead::Live), None);
-    assert_ne!(px, bare);
     png::save("city_hud_street_1280x720", &px, w);
 }

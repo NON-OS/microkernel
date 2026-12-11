@@ -20,7 +20,7 @@
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_city::recorder::Bounds;
-use nonos_city::street::render_street;
+use nonos_city::street::{render_street, tags};
 use nonos_city::{Frame, Stats};
 
 use alloc::vec::Vec;
@@ -65,10 +65,12 @@ pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
             (city, at, playhead, b, "This machine")
         }
     };
+    let mut street = None;
     if let Some(mut frame) = Frame::new(fb.pixels, stride, w, h) {
         if app.hud.mode == Mode::Street {
             app.depth.resize((w * h) as usize, 0);
-            render_street(city, at, &app.feet.walker, &mut frame, &mut app.depth);
+            let cam = render_street(city, at, &app.feet.walker, &mut frame, &mut app.depth);
+            street = Some(tags(city, &cam, at, &app.depth, w as i32));
         } else {
             app.renderer.render(city, at, &mut frame);
         }
@@ -76,6 +78,9 @@ pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
     let slider = Slider { playhead, bounds, label };
     let view = AgoraView { address, status, open, peers: &lines, picked, draft: draft.as_deref() };
     let agora = panel.then_some(&view);
+    if let Some(tags) = street {
+        hud::paint_tags(fb, city, &tags, app.hud.picked);
+    }
     hud::paint(fb, &app.hud, &Stats::of(city), city, &slider, agora);
 }
 

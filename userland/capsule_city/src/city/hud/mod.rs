@@ -28,8 +28,10 @@ mod spectate;
 mod state;
 mod street;
 mod style;
+mod tags;
 mod top;
 
 pub use agora::{AgoraView, PeerLine};
 pub use display::paint;
 pub use state::{Hud, Slider};
+pub use tags::paint as paint_tags;
