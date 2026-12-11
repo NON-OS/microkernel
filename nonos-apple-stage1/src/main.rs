@@ -30,6 +30,8 @@ extern crate alloc;
 
 mod admitted;
 mod adt;
+mod adt_dart;
+mod adt_dart_types;
 mod allocator;
 mod boot_args;
 mod carry;
@@ -42,6 +44,7 @@ mod heap;
 mod kernel_check;
 mod kernel_load;
 mod kernel_tree;
+mod kernel_tree_dart;
 mod machine;
 mod memory;
 mod mmu;

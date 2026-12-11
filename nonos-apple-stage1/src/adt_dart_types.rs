@@ -1,0 +1,84 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! What the ADT DARTs and mappers are read into (adt_dart.rs).
+
+use crate::adt::AdtError;
+
+/// DARTs and mappers kept. An Apple M5 Mac has 29 DARTs and 109 mappers.
+pub const MAX_DARTS: usize = 32;
+pub const MAX_MAPPERS: usize = 160;
+/// Streams on a t8110 DART.
+pub const STREAMS: u32 = 256;
+/// The least window that holds the registers of 256 streams.
+pub const WINDOW_MIN: u64 = 0x1800;
+/// The phandle the kernel tree gives DART `i`: `PHANDLE_BASE + i`, clear of
+//those of / the AIC.
+pub const PHANDLE_BASE: u32 = 0x100;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Dart {
+    pub base: u64,
+    pub size: u64,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Mapper {
+    /// What a device `iommu-parent` names it by.
+    pub phandle: u32,
+    /// The DART it belongs to, as an index into `Darts::units`.
+    pub dart: usize,
+    pub stream: u8,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DartError {
+    Adt(AdtError),
+    TooMany,
+    /// A `vm-base` neither four nor eight bytes long.
+    VmBase,
+    /// A window too small for the registers of 256 streams.
+    Window,
+    /// A mapper without a phandle, with one another mapper has, or whose
+    /// stream is past that of the DART.
+    Mapper,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Darts {
+    pub units: [Option<Dart>; MAX_DARTS],
+    pub count: usize,
+    pub mappers: [Option<Mapper>; MAX_MAPPERS],
+    pub mapper_count: usize,
+    /// DARTs left out for having several windows.
+    pub left_out: usize,
+}
+
+impl Darts {
+    pub const EMPTY: Self = Darts {
+        units: [None; MAX_DARTS],
+        count: 0,
+        mappers: [None; MAX_MAPPERS],
+        mapper_count: 0,
+        left_out: 0,
+    };
+
+    /// The DART and stream a device `iommu-parent` names, if any.
+    pub fn resolve(&self, iommu_parent: u32) -> Option<(usize, u8)> {
+        let m = self.mappers[..self.mapper_count].iter().flatten();
+        m.clone().find(|m| m.phandle == iommu_parent).map(|m| (m.dart, m.stream))
+    }
+}

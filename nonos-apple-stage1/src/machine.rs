@@ -20,6 +20,7 @@
 //! not describe a machine the stage can boot is refused, by what it lacks.
 
 use crate::adt::{Adt, AdtError, Lineage};
+use crate::adt_dart::{DartError, Darts};
 
 /// The most cores the stage keeps: The largest parts of Apple have 32.
 pub const MAX_CPUS: usize = 32;
@@ -82,6 +83,8 @@ pub struct Machine {
     pub uart: Option<(u64, u64)>,
     pub cpus: [Option<Cpu>; MAX_CPUS],
     pub cpu_count: usize,
+    /// The DARTs under `/arm-io` and their mappers, or why none is taken.
+    pub darts: Result<Darts, DartError>,
 }
 
 /// A CPU node `reg`: core in bits 7:0, cluster in 10:8, die in 14:11.
@@ -151,5 +154,6 @@ pub fn read(adt: &Adt) -> Result<Machine, MachineError> {
     if cpu_count == 0 || booted != 1 {
         return Err(MachineError::BadCpus);
     }
-    Ok(Machine { chip, dram_base, dram_size, aic, pmgr, uart, cpus, cpu_count })
+    let darts = crate::adt_dart::find(adt);
+    Ok(Machine { chip, dram_base, dram_size, aic, pmgr, uart, cpus, cpu_count, darts })
 }
