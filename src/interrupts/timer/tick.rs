@@ -47,13 +47,16 @@ pub fn on_timer_interrupt() {
         super::clock::paced_work();
     }
 
-    /*
-     * Only a tick that interrupted user mode may switch. Kernel code here
-     * holds plain spin locks with interrupts open, and a switch taken inside
-     * one hands the CPU to a task whose resume takes the same lock: on one
-     * processor that spin never ends, as runG7 hung in the paging manager.
-     * A kernel path waits by yielding, which picks up the pending request.
-     */
+    switch_if_due();
+}
+
+/// Switches away when a reschedule is pending and the interrupt came from
+/// user mode. Only such an interrupt may switch: kernel code here holds
+/// plain spin locks with interrupts open, and a switch taken inside one
+/// hands the CPU to a task whose resume takes the same lock: on one
+/// processor that spin never ends, as runG7 hung in the paging manager. A
+/// kernel path waits by yielding, which picks up the pending request.
+fn switch_if_due() {
     let from_user =
         crate::smp::percpu::current().tick_from_user.load(core::sync::atomic::Ordering::Relaxed);
     if from_user
@@ -61,13 +64,9 @@ pub fn on_timer_interrupt() {
         && crate::sched::scheduler::preemption::need_reschedule()
     {
         crate::sched::scheduler::preemption::clear_reschedule();
-        if crate::process::scheduler::contract::switch(
+        let _ = crate::process::scheduler::contract::switch(
             crate::process::scheduler::contract::SwitchIntent::Preempt,
-        )
-        .is_err()
-        {
-            return;
-        }
+        );
     }
 }
 
@@ -92,4 +91,8 @@ pub fn on_timer_fire() {
 pub fn on_wake_interrupt() {
     crate::sched::scheduler::process::check_sleeping_processes();
     crate::process::scheduler::dispatch::try_wake::drain_deferred();
+    // A sleeper it woke that outranks what runs here switches in now, as
+    // at a tick, rather than at the next tick up to 10 ms on.
+    crate::sched::scheduler::preemption::wake_check();
+    switch_if_due();
 }

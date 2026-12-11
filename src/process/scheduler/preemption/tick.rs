@@ -20,6 +20,18 @@ use super::proc_ticks;
 use super::state::{set_reschedule, spend_time_slice, SCHEDULER_STATS};
 use core::sync::atomic::Ordering;
 
+/// What a timer firing between ticks asks, for the sleepers it woke: the
+/// the checks of tick for a woken process that outranks the running one and
+/// for realtime work, without charging a tick or spending the slice.
+pub fn wake_check() {
+    if crate::sys::policy::kernel_preempt() && give_way() {
+        set_reschedule();
+    }
+    if realtime::has_realtime_tasks() {
+        set_reschedule();
+    }
+}
+
 pub fn tick() {
     /*
      * A tick is taken with interrupts open, which no switch path allows, so
