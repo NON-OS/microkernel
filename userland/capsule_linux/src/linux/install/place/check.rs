@@ -52,7 +52,7 @@ pub(super) fn check(entries: &[Entry], pkg: &str) -> Result<(), Why> {
             if shadows(&at, matches!(e.kind, Kind::Symlink(_)), IMAGE_FILES) {
                 return refuse(pkg, &e.name, "the image carries it, or a file under it");
             }
-            mine.push(at);
+            mine.push(super::super::member::piece::recorded(&at, e.piece));
         }
     }
     match super::super::package_record::held_by_another(&mine, pkg) {

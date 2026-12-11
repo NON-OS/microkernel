@@ -26,3 +26,5 @@ pub mod tar_kind;
 pub mod tar_path;
 #[path = "../../../capsule_linux/src/linux/install/tar_pax.rs"]
 pub mod tar_pax;
+#[path = "../../../capsule_linux/src/linux/install/tar_piece.rs"]
+pub mod tar_piece;

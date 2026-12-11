@@ -15,10 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What fails a package by its members alone, before any of it is written:
-//! a name it may not place, and a path another package holds.
+//! a name it may not place, and a path another package holds, a piece of a
+//! larger file held by its own name.
 
 pub mod conflict;
 pub mod held_map;
 pub mod image;
 pub mod merged;
 pub mod name;
+pub mod piece;

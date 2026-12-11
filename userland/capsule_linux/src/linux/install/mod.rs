@@ -67,6 +67,7 @@ mod tar_field;
 mod tar_kind;
 mod tar_path;
 mod tar_pax;
+mod tar_piece;
 mod tcg;
 mod tier;
 mod timing;

@@ -27,6 +27,7 @@ use alloc::vec::Vec;
 use nonos_linux_pack::Source;
 
 use super::super::market::minted::{beside, TRAILER};
+use super::super::member::piece::recorded;
 use super::super::tar::{Entry, Kind};
 use super::super::Why;
 use super::entry::{allowed, one, Placed};
@@ -53,12 +54,18 @@ pub(super) fn place(entries: &[Entry], name: &str, held: bool) -> Result<Put, Wh
         }
     }
     let minted = |(at, e): (&Vec<u8>, &&Entry)| Some((beside(at, TRAILER), vouched(e.body)?));
+    // A piece is not a program: its whole is vouched once it is in (whole.rs).
     let trailers: Vec<(Vec<u8>, Vec<u8>)> =
-        files.iter().filter(|(_, e)| elf(e)).filter_map(minted).collect();
-    let mut sources: Vec<Source> = files.iter().map(|(at, e)| src(at, e.body)).collect();
+        files.iter().filter(|(_, e)| elf(e) && e.piece.is_none()).filter_map(minted).collect();
+    let mut sources: Vec<Source> =
+        files.iter().map(|(at, e)| Source { piece: e.piece, ..src(at, e.body) }).collect();
     sources.extend(trailers.iter().map(|(at, t)| src(at, t)));
     super::land::land(name, sources)?;
-    let mut put = Put { landed: files.into_keys().collect(), failed: 0 };
+    for (at, _) in files.iter().filter(|(_, e)| e.piece.is_some()) {
+        super::whole::vouch(at);
+    }
+    let landed = files.iter().map(|(at, e)| recorded(at, e.piece)).collect();
+    let mut put = Put { landed, failed: 0 };
     for e in loose {
         match one(e, true) {
             Placed::Landed(at) => put.landed.push(at),

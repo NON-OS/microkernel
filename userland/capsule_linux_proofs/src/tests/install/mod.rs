@@ -71,6 +71,7 @@ mod take_tests;
 mod tar_build;
 mod tar_link_tests;
 mod tar_pax_tests;
+mod tar_piece_tests;
 mod tar_tests;
 mod tar_walk_tests;
 mod tier_word_tests;

@@ -28,3 +28,4 @@ pub(super) mod packed;
 pub(super) mod report;
 pub(super) mod source;
 pub(super) mod undo;
+pub(super) mod whole;

@@ -16,14 +16,18 @@
 
 //! Pax extended headers: `length key=value\n` records that override the
 //! the fields of next entry. Only the two that change where a file lands are
-//! taken; timestamps and checksums are recorded by nothing here.
+//! taken, and the piece record of an image member (tar_piece.rs); timestamps and
+//! checksums are recorded by nothing here.
 
 use alloc::vec::Vec;
+
+use nonos_linux_pack::Piece;
 
 #[derive(Default)]
 pub struct Overrides {
     pub path: Option<Vec<u8>>,
     pub link: Option<Vec<u8>>,
+    pub piece: Option<Piece>,
 }
 
 pub fn read(body: &[u8], into: &mut Overrides) {
@@ -41,10 +45,11 @@ pub fn read(body: &[u8], into: &mut Overrides) {
         };
         let record = &body[at + space + 1..end - 1];
         if let Some(eq) = record.iter().position(|b| *b == b'=') {
-            let value = record[eq + 1..].to_vec();
+            let value = &record[eq + 1..];
             match &record[..eq] {
-                b"path" => into.path = Some(value),
-                b"linkpath" => into.link = Some(value),
+                b"path" => into.path = Some(value.to_vec()),
+                b"linkpath" => into.link = Some(value.to_vec()),
+                key if key == super::tar_piece::KEY => into.piece = super::tar_piece::piece(value),
                 _ => {}
             }
         }

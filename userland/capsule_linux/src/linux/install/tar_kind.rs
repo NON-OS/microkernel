@@ -20,6 +20,7 @@ use super::tar_field::{cstr, link_of, name_of};
 use super::tar_path::member;
 use super::tar_pax::{read as read_pax, Overrides};
 use alloc::vec::Vec;
+use nonos_linux_pack::Piece;
 
 pub enum Kind {
     File,
@@ -35,6 +36,8 @@ pub struct Entry<'a> {
     pub name: Vec<u8>,
     pub kind: Kind,
     pub body: &'a [u8],
+    /// The piece of a larger file a file is, as an image member says.
+    pub piece: Option<Piece>,
 }
 
 /// An entry; a pax, GNU long-name or global record; or a device, fifo or unknown.
@@ -69,7 +72,10 @@ pub(super) fn read<'a>(flag: u8, head: &[u8], body: &'a [u8], next: &mut Overrid
         }
     };
     let name = member(next.path.take().unwrap_or_else(|| name_of(head)));
-    let body = if matches!(kind, Kind::File) { body } else { &[] };
+    let (body, piece) = match kind {
+        Kind::File => (body, next.piece.take()),
+        _ => (&[][..], None),
+    };
     *next = Overrides::default();
-    Read::Entry(Entry { name, kind, body })
+    Read::Entry(Entry { name, kind, body, piece })
 }
