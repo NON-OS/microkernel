@@ -18,6 +18,11 @@ on:
         required: false
         default: "main"
         type: string
+      move:
+        description: "Move the tag if it already exists"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -37,31 +42,71 @@ jobs:
           ref: ${{ inputs.ref }}
           fetch-depth: 0
 
+      # The inputs reach the shell only through env, never interpolated
+      # into a script, and the version must look like one.
+      - name: Check the version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if ! [[ "${VERSION}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::version must be vMAJOR.MINOR.PATCH, not ${VERSION}"
+            exit 1
+          fi
+
+      # Every page of the check runs, and a run not yet finished is not
+      # green: one page held at most 30, and a queued or running check
+      # passed as if it had succeeded (NKA-2026-019). The jobs of this run
+      # are left out, as they are running by definition.
       - name: Require the ref's ci to be green
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
-          verdict="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${sha}/check-runs" \
-            --jq '[.check_runs[] | select(.conclusion != null and .conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral")] | length')"
-          if [ "${verdict}" != "0" ]; then
-            gh api "repos/${GITHUB_REPOSITORY}/commits/${sha}/check-runs" \
-              --jq '.check_runs[] | select(.conclusion != null and .conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral") | "  \(.name): \(.conclusion)"'
-            echo "::error::${verdict} check(s) on ${sha} are not green; refusing to tag"
+          own="/actions/runs/${GITHUB_RUN_ID}/"
+          bad=""
+          page=1
+          while :; do
+            json="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${sha}/check-runs?per_page=100&page=${page}")"
+            count="$(jq '.check_runs | length' <<<"${json}")"
+            bad+="$(jq -r --arg own "${own}" '.check_runs[]
+              | select((.details_url // "") | contains($own) | not)
+              | select(.status != "completed" or (.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral"))
+              | "  \(.name): \(.status)/\(.conclusion)\n"' <<<"${json}")"
+            [ "${count}" -lt 100 ] && break
+            page=$((page + 1))
+          done
+          if [ -n "${bad}" ]; then
+            printf '%b' "${bad}"
+            echo "::error::checks on ${sha} are not all finished and green; refusing to tag"
             exit 1
           fi
-          echo "all completed checks on ${sha} are green"
+          echo "every check on ${sha} finished green"
 
+      # An existing tag moves only when asked to: a release that already
+      # went out keeps the commit it named.
       - name: Point the tag
+        env:
+          VERSION: ${{ inputs.version }}
+          MOVE: ${{ inputs.move }}
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
           git config user.name  "nonos-release"
           git config user.email "release@nonos.systems"
-          git tag -f "${{ inputs.version }}" "${sha}"
-          git push origin "refs/tags/${{ inputs.version }}" --force
-          echo "tag ${{ inputs.version }} -> ${sha}"
+          if git ls-remote --exit-code --tags origin "refs/tags/${VERSION}" >/dev/null; then
+            if [ "${MOVE}" != "true" ]; then
+              echo "::error::tag ${VERSION} exists; run again with move set to move it"
+              exit 1
+            fi
+            git tag -f "${VERSION}" "${sha}"
+            git push origin "refs/tags/${VERSION}" --force
+          else
+            git tag "${VERSION}" "${sha}"
+            git push origin "refs/tags/${VERSION}"
+          fi
+          echo "tag ${VERSION} -> ${sha}"
 
       # A tag pushed with the workflow token fires no push event; that
       # suppression is the recursion guard of GitHub, and it silently swallowed a
@@ -70,8 +115,9 @@ jobs:
       - name: Start the release pipeline on the tag
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           gh workflow run release.yml --repo "${GITHUB_REPOSITORY}" \
-            --ref "refs/tags/${{ inputs.version }}"
-          echo "release pipeline dispatched on ${{ inputs.version }}"
+            --ref "refs/tags/${VERSION}"
+          echo "release pipeline dispatched on ${VERSION}"

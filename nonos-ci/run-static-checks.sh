@@ -5193,6 +5193,16 @@ else
     fail_with "third_party/pqclean differs from the hash PROVENANCE.md pins"
 fi
 
+# cut-release tags only a commit whose every check finished green, never
+# interpolates an input into a script, and moves an existing tag only when
+# asked (NKA-2026-019).
+if cut_out="$(python3 nonos-ci/cut_release_check.py 2>&1)"; then
+    note ok "cut-release reads every check, counts an unfinished one, and keeps tags (cut_release_check)"
+else
+    printf '%s\n' "${cut_out}" >&2
+    fail_with "cut-release's green gate or tag step: ${cut_out##*$'\n'}"
+fi
+
 # Every image starts every CPU: no profile, mk lane or QEMU lane drops back to
 # the boot CPU alone, as 0.9.2 did (cpu-2).
 if smp_out="$(python3 nonos-ci/check-smp-default.py 2>&1)"; then
