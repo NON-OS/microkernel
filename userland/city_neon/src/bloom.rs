@@ -104,6 +104,8 @@ impl Layer {
 
 #[path = "bloom_rows.rs"]
 mod bloom_rows;
+pub(crate) use bloom_rows::mark;
+pub use bloom_rows::reads;
 
 /// The two halos of the frame.
 pub struct Bloom {

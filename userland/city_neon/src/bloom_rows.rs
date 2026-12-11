@@ -13,10 +13,41 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A bloom layer read a row of the frame at a time, and which of its rows
-//! a frame row reads.
+//! A bloom layer read a row of the frame at a time, which of its rows a
+//! frame row reads, and which frame pixels read a layer pixel (`reads`),
+//! so the relight lights again exactly the pixels a changed layer moves.
 
 use super::{join, Layer};
+
+/// The frame columns (or rows), `first..end`, that read layer column (or
+/// row) `l` of a layer `lw` long, the frame `scale` times it and `n` long,
+/// as `Layer::row` reads it. Frame column x reads layer columns c and c + 1,
+/// c = (x * 16 / scale - 8) / 16 (0 below 8), both held to the last: c is
+/// at least k from the first x with x * 16 / scale >= 16k + 8, so l is read
+/// from where c reaches l - 1 to where it passes l, and the last column to
+/// the end of the frame.
+pub fn reads(l: usize, lw: usize, scale: usize, n: usize) -> (usize, usize) {
+    let from = |k: usize| if k == 0 { 0 } else { ((16 * k + 8) * scale).div_ceil(16).min(n) };
+    let end = if l + 1 >= lw { n } else { from(l + 1) };
+    (from(l.saturating_sub(1)), end)
+}
+
+/// Mark in `dirty` (a `w` by `h` frame) every pixel that reads one of the
+/// layer pixels `moved` of a layer `lw` by `lh`, the frame `scale` times it.
+pub(crate) fn mark(
+    dirty: &mut [bool],
+    (w, h): (usize, usize),
+    moved: &[(usize, usize)],
+    (lw, lh, scale): (usize, usize, usize),
+) {
+    for &(lx, ly) in moved {
+        let (x0, x1) = reads(lx, lw, scale, w);
+        let (y0, y1) = reads(ly, lh, scale, h);
+        for y in y0..y1 {
+            dirty[y * w + x0..y * w + x1].fill(true);
+        }
+    }
+}
 
 impl Layer {
     /// The two layer rows row `y` of a frame `scale` times its size reads.
@@ -54,7 +85,13 @@ impl Layer {
 
     /// Columns `x0` to `x1` (exclusive) of `row` row, into `out` from 0:
     /// each pixel as `row` gives it, working only the layer columns they read.
-    pub fn row_span(&self, y: usize, scale: usize, (x0, x1): (usize, usize), out: &mut alloc::vec::Vec<u32>) {
+    pub fn row_span(
+        &self,
+        y: usize,
+        scale: usize,
+        (x0, x1): (usize, usize),
+        out: &mut alloc::vec::Vec<u32>,
+    ) {
         out.clear();
         let fy = (y * 16 / scale).saturating_sub(8);
         let (y0, ay) = ((fy / 16).min(self.h - 1), (fy % 16) as u32);
@@ -70,7 +107,9 @@ impl Layer {
             let fx = (x * 16 / scale).saturating_sub(8);
             let (c0, ax) = ((fx / 16).min(self.w - 1), (fx % 16) as u32);
             let c1 = (fx / 16 + 1).min(self.w - 1);
-            let c: [u32; 3] = core::array::from_fn(|k| (col[c0 - first][k] * (16 - ax) + col[c1 - first][k] * ax) / 256);
+            let c: [u32; 3] = core::array::from_fn(|k| {
+                (col[c0 - first][k] * (16 - ax) + col[c1 - first][k] * ax) / 256
+            });
             out.push(join(c));
         }
     }

@@ -22,6 +22,7 @@
 
 use alloc::vec::Vec;
 
+use super::bloom::mark;
 use super::gbuf::Gbuf;
 use super::layer_part::{redo, tiles};
 use super::light::{compose_some, depths};
@@ -30,21 +31,6 @@ use super::wet::reflect_columns;
 
 fn split(c: u32) -> [u32; 3] {
     [(c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF]
-}
-
-/// Mark in `dirty` (a `w` by `h` frame) every pixel that reads one of the
-/// layer pixels `moved`, the frame `scale` times the layer: frame column x
-/// reads layer columns (x * 16 / scale - 8) / 16 and the next, so layer
-/// column l is read from at most columns (l - 1) * scale to (l + 2) * scale,
-/// and rows alike.
-fn mark(dirty: &mut [bool], (w, h): (usize, usize), moved: &[(usize, usize)], scale: usize) {
-    for &(lx, ly) in moved {
-        let (x0, x1) = (lx.saturating_sub(1) * scale, ((lx + 2) * scale + 1).min(w));
-        let (y0, y1) = (ly.saturating_sub(1) * scale, ((ly + 2) * scale + 1).min(h));
-        for y in y0..y1 {
-            dirty[y * w + x0..y * w + x1].fill(true);
-        }
-    }
 }
 
 pub(super) fn step(mut l: Last, g: &Gbuf, out: &mut [u32]) -> Last {
@@ -89,23 +75,28 @@ pub(super) fn step(mut l: Last, g: &Gbuf, out: &mut [u32]) -> Last {
     for r in tiles(tight.iter().map(|&(x, y)| (x / 2, y / 2)), (wl.w, wl.h), 6) {
         redo(wl, &|i| t.px[i], (t.w, t.h), r, &[3, 3], &mut wide);
     }
-    mark(&mut dirty, (w, h), &tight, 2);
-    mark(&mut dirty, (w, h), &wide, 4);
+    let (tl, wl) = (&l.bloom.tight, &l.bloom.wide);
+    mark(&mut dirty, (w, h), &tight, (tl.w, tl.h, 2));
+    mark(&mut dirty, (w, h), &wide, (wl.w, wl.h, 4));
     let d = depths(g);
     if d != l.depths {
         dirty.fill(true);
         l.depths = d;
     }
     compose_some(g, &l.bloom, &l.wet, &mut l.lit, d, &dirty);
-    // The soft picture, in the tiles over a pixel lit again.
+    // The soft picture, in the tiles over a pixel lit again that a row off
+    // the sharp band reads (focus::read_rows).
     let mut blend = dirty.clone();
     if let Some(s) = &mut l.soft {
         let (lit, mut moved) = (&l.lit, Vec::new());
-        let lit_again = (0..w * h).filter(|&i| dirty[i]).map(|i| ((i % w) / 2, (i / w) / 2));
-        for r in tiles(lit_again, (s.w, s.h), 2) {
+        let lit_again = super::dirty_runs::cells(&dirty, w);
+        let read = super::focus::read_rows(s, h);
+        for r in
+            tiles(lit_again, (s.w, s.h), 2).into_iter().filter(|r| read[r[1]..r[3]].contains(&true))
+        {
             redo(s, &|i| split(lit[i]), (w, h), r, &[1, 1], &mut moved);
         }
-        mark(&mut blend, (w, h), &moved, 2);
+        mark(&mut blend, (w, h), &moved, (s.w, s.h, 2));
     }
     finish(out, &l.lit, l.soft.as_ref(), &blend, (w, h));
     for y in (0..h).filter(|&y| rows[y]) {

@@ -44,8 +44,25 @@ pub fn weight(y: usize, h: usize) -> Option<u32> {
     (off > 0).then(|| ((off * 256 / (mid - band).max(1)) as u32).min(256) * MOST / 256)
 }
 
+/// Which rows of `soft` a frame `h` high reads: those the rows off the
+/// sharp band blend from (Layer::sources). The relight makes the soft
+/// picture again only there; no row reads the rest.
+pub fn read_rows(soft: &Layer, h: usize) -> Vec<bool> {
+    let mut read = alloc::vec![false; soft.h];
+    for (a, b) in (0..h).filter(|&y| weight(y, h).is_some()).map(|y| soft.sources(y, 2)) {
+        (read[a], read[b]) = (true, true);
+    }
+    read
+}
+
 /// Row `y` of `out` blended `k` toward `soft`, read as `Layer::row` reads it.
-pub fn blend_row(out: &mut [u32], soft: &Layer, (w, y): (usize, usize), k: u32, row: &mut Vec<u32>) {
+pub fn blend_row(
+    out: &mut [u32],
+    soft: &Layer,
+    (w, y): (usize, usize),
+    k: u32,
+    row: &mut Vec<u32>,
+) {
     soft.row(y, 2, w, row);
     for x in 0..w {
         let i = y * w + x;

@@ -18,7 +18,7 @@
 //! alone (Layer::at), at both scales the light pass reads, so the frame is
 //! unchanged by the faster read.
 
-use city_neon::bloom::Layer;
+use city_neon::bloom::{reads, Layer};
 
 fn layer(w: usize, h: usize, seed: u32) -> Layer {
     let mut s = seed;
@@ -59,6 +59,31 @@ fn a_span_of_a_row_is_those_columns_of_the_row() {
             for (x0, x1) in [(0, w), (0, 1), (w - 1, w), (w / 3, w / 2 + 1), (5.min(w - 1), w)] {
                 l.row_span(y, scale, (x0, x1), &mut span);
                 assert_eq!(span[..], row[x0..x1], "{lw}x{lh} at {scale}x: row {y}, {x0}..{x1}");
+            }
+        }
+    }
+}
+
+/// The frame columns that read a layer column (bloom::reads), which the
+/// relight marks to light again when that column changed, are exactly those
+/// whose read (Layer::row) takes it: none missed, so the relit frame is the
+/// frame lit whole, and none more, so no pixel is lit again for nothing.
+#[test]
+fn the_columns_that_read_a_layer_column_are_exactly_its_readers() {
+    for (lw, scale) in [(320usize, 2usize), (160, 4), (7, 2), (5, 4), (1, 2), (1, 4)] {
+        for n in (lw * scale).saturating_sub(scale - 1).max(1)..=lw * scale {
+            let read = |x: usize| {
+                let c0 = ((x * 16 / scale).saturating_sub(8) / 16).min(lw - 1);
+                [c0, (c0 + 1).min(lw - 1)]
+            };
+            for l in 0..lw {
+                let want: Vec<usize> = (0..n).filter(|&x| read(x).contains(&l)).collect();
+                let (x0, x1) = reads(l, lw, scale, n);
+                assert_eq!(
+                    (x0..x1).collect::<Vec<_>>(),
+                    want,
+                    "column {l} of {lw} at {scale}x over {n}"
+                );
             }
         }
     }

@@ -60,16 +60,28 @@ pub(super) fn same_row(a: &Gbuf, b: &Gbuf, y: usize) -> bool {
 
 /// Blend the pixels `blend` names from `lit` into `out`: toward `soft` by
 /// the focus weight off the sharp band, else as lit.
-pub(super) fn finish(out: &mut [u32], lit: &[u32], soft: Option<&Layer>, blend: &[bool], (w, h): (usize, usize)) {
+pub(super) fn finish(
+    out: &mut [u32],
+    lit: &[u32],
+    soft: Option<&Layer>,
+    blend: &[bool],
+    (w, h): (usize, usize),
+) {
     let mut row = Vec::new();
-    for y in (0..h).filter(|&y| blend[y * w..(y + 1) * w].contains(&true)) {
-        let xs = (0..w).filter(|&x| blend[y * w + x]);
-        match (soft.and_then(|_| weight(y, h)), soft) {
-            (Some(k), Some(s)) => {
-                s.row(y, 2, w, &mut row);
-                xs.for_each(|x| out[y * w + x] = 0xFF00_0000 | mix(lit[y * w + x] & 0x00FF_FFFF, row[x], k));
+    for y in 0..h {
+        for (lo, hi) in super::dirty_runs::runs(&blend[y * w..(y + 1) * w], super::dirty_runs::GAP)
+        {
+            let xs = (lo..hi).filter(|&x| blend[y * w + x]);
+            match (soft.and_then(|_| weight(y, h)), soft) {
+                (Some(k), Some(s)) => {
+                    s.row_span(y, 2, (lo, hi), &mut row);
+                    xs.for_each(|x| {
+                        out[y * w + x] =
+                            0xFF00_0000 | mix(lit[y * w + x] & 0x00FF_FFFF, row[x - lo], k)
+                    });
+                }
+                _ => xs.for_each(|x| out[y * w + x] = lit[y * w + x]),
             }
-            _ => xs.for_each(|x| out[y * w + x] = lit[y * w + x]),
         }
     }
 }

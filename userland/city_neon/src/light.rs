@@ -51,41 +51,51 @@ pub fn compose(g: &Gbuf, b: &Bloom, wet: &[u32], out: &mut [u32]) {
 /// between `depths` (`depths(g)`): each pixel reads only its own pixel of
 /// `g` and `wet` and the bloom at it, so a pixel lit alone is the pixel lit
 /// with the rest.
-pub fn compose_some(g: &Gbuf, b: &Bloom, wet: &[u32], out: &mut [u32], (dmin, dmax): (i32, i32), dirty: &[bool]) {
+pub fn compose_some(
+    g: &Gbuf,
+    b: &Bloom,
+    wet: &[u32],
+    out: &mut [u32],
+    (dmin, dmax): (i32, i32),
+    dirty: &[bool],
+) {
     let span = (dmax - dmin).max(1) as i64;
     let (mut tight, mut wide) = (alloc::vec::Vec::new(), alloc::vec::Vec::new());
-    for y in (0..g.h).filter(|&y| dirty[y * g.w..(y + 1) * g.w].contains(&true)) {
-        // Both halos for the whole row at once (Layer::row), each read
-        // once a pixel.
-        // Only the span of the dirty pixels of the row.
-        let line = &dirty[y * g.w..(y + 1) * g.w];
-        let lo = line.iter().position(|&d| d).unwrap_or(0);
-        let hi = line.iter().rposition(|&d| d).map_or(lo, |x| x + 1);
-        b.tight.row_span(y, 2, (lo, hi), &mut tight);
-        b.wide.row_span(y, 4, (lo, hi), &mut wide);
-        for x in (0..g.w).filter(|&x| dirty[y * g.w + x]) {
-            let i = y * g.w + x;
-            let k = g.kind[i];
-            let mut c = if k == kind::SKY {
-                // The night overhead, and low down the light of the city
-                // thrown back by the haze.
-                let t = (y * 256 / g.h) as u32;
-                add(mix(VOID, DUSK, t * 200 / 256), scale(mix(MAGENTA, AMBER, 110), t * t / 2600))
-            } else {
-                let a = g.albedo[i];
-                let spill = wide[x - lo];
-                let spill = add(add(spill, spill), spill);
-                let mut c = add(scale(a, facing(k)), lit(add(a, scale(MIST, 40)), spill));
-                c = add(c, g.emit[i]);
-                if k == kind::STREET || k == kind::WALK {
-                    c = add(c, if k == kind::STREET { wet[i] } else { scale(wet[i], 90) });
-                }
-                let far = ((dmax as i64 - g.depth[i] as i64).max(0) * 170 / span) as u32;
-                let low = (60 - g.lift[i].clamp(0, 60) as u32) * 60 / 60;
-                mix(mix(c, DUSK, far), NIGHT, low / 2)
-            };
-            c = add(c, add(scale(tight[x - lo], 330), scale(wide[x - lo], 260)));
-            out[i] = 0xFF00_0000 | c;
+    for y in 0..g.h {
+        // Both halos once a run of the dirty pixels of the row (dirty_runs.rs),
+        // each read once a pixel.
+        for (lo, hi) in
+            super::dirty_runs::runs(&dirty[y * g.w..(y + 1) * g.w], super::dirty_runs::GAP)
+        {
+            b.tight.row_span(y, 2, (lo, hi), &mut tight);
+            b.wide.row_span(y, 4, (lo, hi), &mut wide);
+            for x in (lo..hi).filter(|&x| dirty[y * g.w + x]) {
+                let i = y * g.w + x;
+                let k = g.kind[i];
+                let mut c = if k == kind::SKY {
+                    // The night overhead, and low down the light of the city
+                    // thrown back by the haze.
+                    let t = (y * 256 / g.h) as u32;
+                    add(
+                        mix(VOID, DUSK, t * 200 / 256),
+                        scale(mix(MAGENTA, AMBER, 110), t * t / 2600),
+                    )
+                } else {
+                    let a = g.albedo[i];
+                    let spill = wide[x - lo];
+                    let spill = add(add(spill, spill), spill);
+                    let mut c = add(scale(a, facing(k)), lit(add(a, scale(MIST, 40)), spill));
+                    c = add(c, g.emit[i]);
+                    if k == kind::STREET || k == kind::WALK {
+                        c = add(c, if k == kind::STREET { wet[i] } else { scale(wet[i], 90) });
+                    }
+                    let far = ((dmax as i64 - g.depth[i] as i64).max(0) * 170 / span) as u32;
+                    let low = (60 - g.lift[i].clamp(0, 60) as u32) * 60 / 60;
+                    mix(mix(c, DUSK, far), NIGHT, low / 2)
+                };
+                c = add(c, add(scale(tight[x - lo], 330), scale(wide[x - lo], 260)));
+                out[i] = 0xFF00_0000 | c;
+            }
         }
     }
 }
