@@ -24,18 +24,18 @@ fn type_name_unsized() {
     check!([u8], "[u8]");
     check!(str, "str");
     check!(dyn Send, "dyn core::marker::Send");
-    check!(NT, "type_name_unsized::NT");
-    check!(DST, "type_name_unsized::DST");
+    check!(NT, concat!(module_path!(), "::NT"));
+    check!(DST, concat!(module_path!(), "::DST"));
     check!(&i32, "&i32");
     check!(&'static i32, "&i32");
     check!((i32, u32), "(i32, u32)");
-    check!(val: foo(), "type_name_unsized::Foo");
-    check!(val: Foo::new, "type_name_unsized::Foo::new");
+    check!(val: foo(), concat!(module_path!(), "::Foo"));
+    check!(val: Foo::new, concat!(module_path!(), "::Foo::new"));
     check!(val:
         <Foo as Debug>::fmt,
-        "<type_name_unsized::Foo as core::fmt::Debug>::fmt"
+        concat!("<", module_path!(), "::Foo as core::fmt::Debug>::fmt")
     );
-    check!(val: || {}, "type_name_unsized::type_name_unsized::{{closure}}");
+    check!(val: || {}, concat!(module_path!(), "::type_name_unsized::{{closure}}"));
     bar::<i32>();
 }
 

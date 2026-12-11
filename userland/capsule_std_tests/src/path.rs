@@ -1676,7 +1676,7 @@ pub fn test_push() {
     );
 
     if cfg!(unix)
-        || cfg!(target_os = "wasi")
+        || cfg!(any(target_os = "wasi", target_vendor = "nonos"))
         || cfg!(all(target_env = "sgx", target_vendor = "fortanix"))
     {
         tp!("", "foo", "foo");
@@ -1841,7 +1841,7 @@ pub fn test_set_file_name() {
     tfn!("foo", "", "");
     tfn!("", "foo", "foo");
     if cfg!(unix)
-        || cfg!(target_os = "wasi")
+        || cfg!(any(target_os = "wasi", target_vendor = "nonos"))
         || cfg!(all(target_env = "sgx", target_vendor = "fortanix"))
     {
         tfn!(".", "foo", "./foo");

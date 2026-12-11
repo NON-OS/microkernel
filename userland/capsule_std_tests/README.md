@@ -3,7 +3,20 @@
 The integration tests of the standard library of Rust (`library/std/tests` in the
 rust-src component of the pinned toolchain, nightly-2026-01-16), run as one
 NONOS capsule. They are Rust project code under MIT OR Apache-2.0, as this
-crate `license` says; nothing in them is changed but the layout.
+crate `license` says. Nothing in them is changed but the layout and two
+ports, which `tools/merge.py` applies by name (`PORTS`), each teaching a
+the expectation of the test about NONOS or the layout, never changing what it
+checks:
+
+- `path.rs`: NONOS paths are `/`-separated, as wasi are, so
+  `test_push` and `test_set_file_name` take NONOS (`target_vendor = "nonos"`)
+  beside wasi where they list the targets whose paths use `/`;
+- `type-name-unsized.rs`: the name of a type starts with its module path, which in
+  the merged crate is `std_tests::type_name_unsized`, so the expected names
+  are written from `module_path!()`.
+
+A port that matches nothing stops the merge by name, so a refresh after a
+toolchain bump does not lose one silently.
 
 `tools/merge.py` produced `src/` from that directory: each test file becomes a
 module of one crate, the crate-level `#![feature]` attributes move to the
@@ -18,24 +31,28 @@ The capsule is development-only. spawn_proof starts it with
 
 ## The result, and why each failure fails
 
+The booted result below is from before the ports; the three tests they fix
+(`path::test_push`, `path::test_set_file_name`, `type_name_unsized`) pass on
+Linux with them and are to be booted again.
+
 On a development image (QEMU, 4 CPUs), with the suite built `panic=unwind`:
 498 passed, 4 failed, 2 ignored, of 504. Every one that does not pass is
 listed here with its cause.
 
 The same crate on Linux, as the comparison: `cargo test --release --target
 x86_64-unknown-linux-gnu --bin std_tests -- --test-threads=1` with
-nightly-2026-01-16, on a 4-vCPU x86_64 build container at dd2af25c5b, gives
-510 passed, 1 failed, 1 ignored, of 512. The one failure is
-`type_name_unsized::type_name_unsized`, the layout artifact below. Linux has
+nightly-2026-01-16, on a 4-vCPU x86_64 build container, gives 511 passed,
+0 failed, 1 ignored, of 512, with the ports (before them, 510 passed and
+`type_name_unsized` failed). The one ignored is Miri alone. Linux has
 8 tests more: the files' `cfg(unix)` tests, which NONOS, not a `unix` target,
 does not compile. On Linux the runner first waits its 120 s for `/capsules`,
 which a host does not have, so the run takes 133 s.
 
 | Test | Result | Why |
 | --- | --- | --- |
-| `path::test_push` | fails | The test expects `/` only under `cfg(unix)`, wasi or SGX, and Windows' `\` on any other target. NONOS is none of those, but its paths are `/`-separated, so it gets `foo/bar` where the test wants `foo\bar`. std behaves as the paths of NONOS do; the target list of the test does not know them. |
-| `path::test_set_file_name` | fails | The same expectation: `./foo` against `.\foo`. |
+| `path::test_push` | failed before the port | The test expected `/` only under `cfg(unix)`, wasi or SGX, and Windows' `\` on any other target. NONOS is none of those, but its paths are `/`-separated, so it got `foo/bar` where the test wanted `foo\bar`. The port lists NONOS beside wasi. |
+| `path::test_set_file_name` | failed before the port | The same expectation: `./foo` against `.\foo`. |
 | `process_spawning::issue_15149` | fails | It reads `PATH` and unwraps it; a capsule started at boot has no `PATH` in its environment. Past that, it copies its own ELF and runs the copy: NONOS starts only programs with a signed manifest, certificate and trailer, so an ELF copied on its own is refused, as designed. |
-| `type_name_unsized::type_name_unsized` | fails | It compares `type_name` with `"type_name_unsized::NT"`. Merged into one crate by `tools/merge.py`, the module is `std_tests::type_name_unsized`, so the name has that prefix. An artifact of the layout, not of std. |
+| `type_name_unsized::type_name_unsized` | failed before the port | It compared `type_name` with `"type_name_unsized::NT"`. Merged into one crate by `tools/merge.py`, the module is `std_tests::type_name_unsized`, so the name has that prefix: an artifact of the layout, not of std. The port writes the expected names from `module_path!()`. |
 | `env_modify::env_home_dir` | ignored | Upstream ignores it on every target that is neither `unix` nor `windows` (`#[cfg_attr(not(any(unix, windows)), ignore)]`). |
 | `env_modify::test_env_get_set_multithreaded` | ignored | Upstream ignores it everywhere but under Miri (`#[cfg_attr(any(not(miri), target_os = "emscripten"), ignore)]`). |

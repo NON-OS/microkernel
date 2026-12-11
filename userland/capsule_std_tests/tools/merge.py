@@ -38,6 +38,30 @@ def take_inner(src):
         i = start
     return out, src
 
+# The ports, each the expectation of a test taught about NONOS or about the
+# merged layout, never a change to what it checks:
+# - path.rs: NONOS paths are '/'-separated, as unix and wasi are, so the
+#   push and set_file_name expectations take NONOS (target_vendor "nonos")
+#   beside wasi, as upstream lists each target whose paths use '/';
+# - type-name-unsized.rs: the name of a type starts with its module path, which
+#   in the merged crate is that of this module, not a crate named after the file.
+PORTS = {
+    "path.rs": [(r'cfg!\(target_os = "wasi"\)', 'cfg!(any(target_os = "wasi", target_vendor = "nonos"))')],
+    "type-name-unsized.rs": [
+        (r'"<type_name_unsized::([^"]*)"', r'concat!("<", module_path!(), "::\1")'),
+        (r'"type_name_unsized::([^"]*)"', r'concat!(module_path!(), "::\1")'),
+    ],
+}
+
+
+def port(name, src):
+    for pattern, to in PORTS.get(name, []):
+        src, n = re.subn(pattern, to, src)
+        if n == 0:
+            sys.exit(f"{name}: the port {pattern!r} matched nothing; the upstream test moved")
+    return src
+
+
 for name in sorted(os.listdir(T)):
     p = os.path.join(T, name)
     if name in SKIP or name == "all.rs" or name == "common":
@@ -56,6 +80,7 @@ for name in sorted(os.listdir(T)):
     attrs, src = take_inner(src)
     root_attrs += attrs
     src = re.sub(r"^mod common;", '#[path = "common/mod.rs"]\nmod common;', src, flags=re.M)
+    src = port(name, src)
     open(target, "w").write(src)
     ident = re.sub(r"\W", "_", os.path.splitext(name)[0])
     mods.append(f'#[path = "{path}"]\nmod {ident};')
