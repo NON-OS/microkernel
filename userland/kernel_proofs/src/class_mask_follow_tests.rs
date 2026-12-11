@@ -20,7 +20,10 @@
 //! IPC was revoked, could still make endpoints and take IPC transfers. Every
 //! change now ends with the table following the word (core::mask).
 
-const CAPS: &str = include_str!("../../../src/process/caps/mod.rs");
+const CAPS: &str = concat!(
+    include_str!("../../../src/process/caps/locked.rs"),
+    include_str!("../../../src/process/caps/calls.rs")
+);
 
 fn flat(s: &str) -> String {
     s.split_whitespace().collect()

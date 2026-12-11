@@ -49,10 +49,10 @@ fn a_token_is_published_from_three_places_only() {
         sites,
         [
             // install_spawn, inside the install-once compare_exchange map.
-            "src/process/caps/mod.rs:publish(&pcb.authority_cells(), fresh);",
+            "src/process/caps/calls.rs:publish(&pcb.authority_cells(), fresh);",
             // rebind_address_space.
-            "src/process/caps/mod.rs:publish(&pcb.authority_cells(), fresh);",
-            "src/process/caps/mod.rs:use authority::publish;",
+            "src/process/caps/calls.rs:publish(&pcb.authority_cells(), fresh);",
+            "src/process/caps/calls.rs:use super::authority::publish;",
             "src/process/caps/reissue.rs:(Fate::Publish, Some(token)) => publish(&m.cells, token),",
         ]
     );

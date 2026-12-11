@@ -13,9 +13,9 @@ console](../overview/glossary-rollback-index.md#serial-console), and the Termina
 command does not show refusals.
 
 Revoking a bit through `revoke` mints a new token and raises the epoch, so the
-older token fails at the next call (`src/process/caps/mod.rs:155-173`, `src/process/caps/reissue.rs:33-52`). A process
+older token fails at the next call (`src/process/caps/calls.rs:52-75`, `src/process/caps/reissue.rs:33-52`). A process
 receives its [manifest](../overview/glossary-linux-personality.md#manifest) bits once:
-`install_spawn` refuses a second install (`src/process/caps/mod.rs:185-198`). After
+`install_spawn` refuses a second install (`src/process/caps/calls.rs:100-113`). After
 that it gains bits only from an `Admin` holder: `sys_cap_grant` refuses a caller
 without `Admin` and any bit the caller does not hold itself, while
 `sys_cap_revoke` needs `Admin` alone

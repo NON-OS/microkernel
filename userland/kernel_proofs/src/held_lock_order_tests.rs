@@ -23,7 +23,13 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const ENTRIES: [&str; 5] = ["capabilities::held::open_process(", "capabilities::held::join_thread(", "capabilities::held::leave_process(", "capabilities::held::holds(", "capabilities::held::set_class_mask("];
+const ENTRIES: [&str; 5] = [
+    "capabilities::held::open_process(",
+    "capabilities::held::join_thread(",
+    "capabilities::held::leave_process(",
+    "capabilities::held::holds(",
+    "capabilities::held::set_class_mask(",
+];
 
 /// (file, entry, what the caller holds at the call)
 const REVIEWED: &[(&str, &str, &str)] = &[
@@ -31,7 +37,7 @@ const REVIEWED: &[(&str, &str, &str)] = &[
     ("src/process/core/table/pid.rs", "capabilities::held::holds(", "PID_ALLOC_LOCK from allocate_tid, nothing from the other callers of pid_taken; HELD never takes it"),
     ("src/process/core/table/thread_spawn.rs", "capabilities::held::join_thread(", "nothing: after the group join"),
     ("src/process/exit/finalize.rs", "capabilities::held::leave_process(", "nothing: release_names, from teardown and finalize"),
-    ("src/process/caps/mod.rs", "capabilities::held::set_class_mask(", "caps' MUTATE, and from install_spawn the process table's read lock (with_process); HELD takes neither"),
+    ("src/process/caps/locked.rs", "capabilities::held::set_class_mask(", "caps' MUTATE, and from install_spawn the process table's read lock (with_process); HELD takes neither"),
 ];
 
 fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
@@ -59,13 +65,17 @@ fn the_capability_core_lock_is_a_leaf_and_every_entry_is_reviewed() {
     rust_files(&root.join("src/capabilities/core"), &mut core);
     for f in &core {
         let text = fs::read_to_string(f).expect("readable");
-        assert!(!code(&text).any(|l| l.contains(".lock()") || l.contains("Mutex")), "{f:?} takes a lock");
+        assert!(
+            !code(&text).any(|l| l.contains(".lock()") || l.contains("Mutex")),
+            "{f:?} takes a lock"
+        );
     }
     let mut files = Vec::new();
     rust_files(&root.join("src"), &mut files);
     let mut found: Vec<(String, &str)> = Vec::new();
     for f in files {
-        let rel = f.strip_prefix(&root).expect("under the root").to_string_lossy().replace('\\', "/");
+        let rel =
+            f.strip_prefix(&root).expect("under the root").to_string_lossy().replace('\\', "/");
         let text = fs::read_to_string(&f).expect("readable");
         for line in code(&text) {
             for e in ENTRIES {
@@ -77,7 +87,8 @@ fn the_capability_core_lock_is_a_leaf_and_every_entry_is_reviewed() {
     }
     found.sort();
     found.dedup();
-    let mut want: Vec<(String, &str)> = REVIEWED.iter().map(|(f, e, _)| (f.to_string(), *e)).collect();
+    let mut want: Vec<(String, &str)> =
+        REVIEWED.iter().map(|(f, e, _)| (f.to_string(), *e)).collect();
     want.sort();
     assert_eq!(found, want, "a call into capabilities::held not yet read for lock order");
 }
