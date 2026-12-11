@@ -59,7 +59,8 @@ fn an_empty_mask_names_nothing() {
 fn every_defined_capability_is_named_when_the_mask_is_full() {
     let all = Capability::all();
     let full = all.iter().fold(0u64, |acc, c| acc | c.bit());
-    assert_eq!(capability_names(full).len(), all.len());
+    let in_table: Vec<String> = all.iter().map(|c| c.as_str().to_string()).collect();
+    assert_eq!(capability_names(full), in_table, "every name, in the table's order");
 }
 
 #[test]

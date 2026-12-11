@@ -18,17 +18,26 @@
 
 use crate::kernel::capability::Capability;
 
-/// Names every bit the mask grants.
+/// Names every bit the mask grants, in ascending bit order, each read
+/// through the kernel `from_bit` as its `bits_to_caps` reads a token word.
 ///
 /// Bits this build does not define are reported, not dropped. An unrecognised
 /// grant is the one a reader most needs to see.
 pub fn capability_names(mask: u64) -> Vec<String> {
-    let all = Capability::all();
-    let defined = all.iter().fold(0u64, |acc, c| acc | c.bit());
-    let mut out: Vec<String> =
-        all.iter().filter(|c| mask & c.bit() != 0).map(|c| c.as_str().to_string()).collect();
-    if mask & !defined != 0 {
-        out.push(format!("unrecognised bits {:#x}", mask & !defined));
+    let mut out = Vec::new();
+    let mut unknown = 0u64;
+    for i in 0..64 {
+        let bit = mask & (1u64 << i);
+        if bit == 0 {
+            continue;
+        }
+        match Capability::from_bit(bit) {
+            Some(c) => out.push(c.as_str().to_string()),
+            None => unknown |= bit,
+        }
+    }
+    if unknown != 0 {
+        out.push(format!("unrecognised bits {unknown:#x}"));
     }
     out
 }
