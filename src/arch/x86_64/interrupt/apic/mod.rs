@@ -57,5 +57,5 @@ pub use state::{
 };
 pub use timer::{
     calibrate_timer, divider_to_code, timer_current, timer_deadline_tsc, timer_enable, timer_mask,
-    timer_oneshot, timer_rearm, timer_unmask, TimerMode,
+    timer_oneshot, timer_unmask, TimerMode,
 };

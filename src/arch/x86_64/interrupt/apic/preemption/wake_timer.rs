@@ -22,11 +22,8 @@
 use core::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use super::wake_plan::{count, next_fire, on_fire, sooner};
-use crate::arch::x86_64::interrupt::apic::{timer_oneshot, timer_rearm};
 use crate::smp::MAX_CPUS;
-
-/// The divider the timer counts at, as its calibration measured it.
-const DIVIDE: u8 = 16;
+use crate::sys::apic::{arm_oneshot, setup_oneshot};
 
 /// Per CPU: whether its timer is one-shot, its rate in ticks per
 /// millisecond, when its next scheduler tick falls and when it is armed to
@@ -44,7 +41,7 @@ fn cpu() -> usize {
 /// Starts this CPU timer one-shot at `hz` ticks a second. False when it
 /// could not be calibrated; the caller then runs it periodic.
 pub fn start(hz: u32) -> bool {
-    let ticks_per_ms = crate::sys::apic::local_calibrate::calibrate_lapic_ticks_per_ms();
+    let ticks_per_ms = setup_oneshot();
     if ticks_per_ms == 0 || hz == 0 {
         return false;
     }
@@ -54,17 +51,14 @@ pub fn start(hz: u32) -> bool {
     TICKS_PER_MS[c].store(ticks_per_ms, Ordering::Relaxed);
     let now = crate::time::now_ns();
     NEXT_TICK[c].store(now.saturating_add(period), Ordering::Relaxed);
-    ARMED[c].store(now.saturating_add(period), Ordering::Relaxed);
-    // Written through the APIC module the EOI goes through, which reaches
-    // the registers once the kernel runs in its own address space.
-    timer_oneshot(count(period, ticks_per_ms), DIVIDE);
     ONESHOT[c].store(true, Ordering::Release);
+    arm(c, now, now.saturating_add(period));
     true
 }
 
 fn arm(c: usize, now: u64, at: u64) {
     ARMED[c].store(at, Ordering::Relaxed);
-    timer_rearm(count(at.saturating_sub(now), TICKS_PER_MS[c].load(Ordering::Relaxed)));
+    arm_oneshot(count(at.saturating_sub(now), TICKS_PER_MS[c].load(Ordering::Relaxed)));
 }
 
 /// The timer of this CPU fired. Arms it for what is due next, before the handler

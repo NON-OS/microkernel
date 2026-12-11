@@ -59,16 +59,6 @@ pub fn timer_oneshot(ticks: u32, divider: u8) {
     }
 }
 
-/// Restarts a one-shot timer `timer_oneshot` set up, counting `ticks` at the
-/// divider it was given: only the initial count is written.
-pub fn timer_rearm(ticks: u32) {
-    if X2APIC_MODE.load(Ordering::Acquire) {
-        wrmsr(IA32_X2APIC_INITCNT, ticks as u64);
-    } else {
-        mmio_w32(LAPIC_INITCNT, ticks);
-    }
-}
-
 #[inline]
 pub fn timer_deadline_tsc(tsc: u64) {
     wrmsr(IA32_TSC_DEADLINE, tsc);
