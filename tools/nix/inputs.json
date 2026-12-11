@@ -9129,6 +9129,7 @@
  },
  "userland/market_proofs": {
   "exclude": [
+   "userland/city_agora/fuzz",
    "userland/market_proto/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_review/fuzz",
@@ -9137,6 +9138,7 @@
   "include": [
    ".cargo",
    ".keys/marketplace_operator_ed25519.pub",
+   "abi/event_log.toml",
    "abi/receipt_chain.toml",
    "build_cross_tools.rs",
    "docs/using/build-an-app.md",
@@ -9266,9 +9268,11 @@
    "userland/capsule_market/src/work/rebuilt.rs",
    "userland/capsule_market/src/work/rebuilt_read.rs",
    "userland/capsule_market/src/work/refresh.rs",
+   "userland/capsule_net_nym/src/protocol/errno.rs",
    "userland/capsule_terminal/src/command/builtin/dev/publish.rs",
    "userland/capsule_terminal/src/command/builtin/dev/publish_job.rs",
    "userland/capsule_terminal/src/command/builtin/market/wrap.rs",
+   "userland/city_agora",
    "userland/libc",
    "userland/market_proofs",
    "userland/market_proto",
@@ -9277,6 +9281,7 @@
    "userland/nonos_dev/templates/rust/app.manifest",
    "userland/nonos_dev/templates/rust/cargo-config.toml",
    "userland/nonos_ed25519",
+   "userland/nonos_eventlog",
    "userland/nonos_hash",
    "userland/nonos_nox_config",
    "userland/nonos_nox_meter/src/budget/add.rs",

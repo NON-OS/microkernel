@@ -27,4 +27,6 @@ mod share;
 #[path = "../../../capsule_market/src/reviews/share.rs"]
 mod share_page;
 mod status;
+mod two_machines;
+mod two_machines_rig;
 mod writer;
