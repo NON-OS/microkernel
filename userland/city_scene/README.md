@@ -7,20 +7,21 @@ draws it in Street. `no_std` with `alloc`, no `unsafe`, no floats.
 
 ## The art
 
-Everything is Warped City by Luis Zuno (@ansimuz), public domain, from the
-sources `nonos_scene` already carries (`../nonos_scene/art/city/src`).
+The towers and the people are drawn here for NØNOS. The rest is Warped
+City by Luis Zuno (@ansimuz), public domain, from the sources `nonos_scene`
+carries (`../nonos_scene/art/city/src`).
 
-- Read from `nonos_scene` baked art:
+- Read from `nonos_scene` baked art (Warped City):
   - the dusk and the far blocks;
   - the catwalk and its struts;
   - the lamps and the jobs board;
   - the shinobi, who is the user;
   - the android, who keeps the town hall.
-- Baked here by `art/bake.py` (Pillow) into `art/baked/*.npx`, in the
-  format `nonos_scene` reads:
-  - The seven towers, cut apart from the tile map of the pack. Every pane keeps
-    an unlit twin, so the windows of a tower can be dark.
-  - The runner as a worker and as a builder under a hard hat. Their
+- Drawn here in code for NØNOS, with no source image, into
+  `art/baked/*.npx`, in the format `nonos_scene` reads:
+  - The seven towers (`art/draw.py`). Every pane has an unlit twin, so a
+    the windows of the tower can be dark.
+  - A worker, and a builder under a hard hat (`art/people.py`). Their
     palettes open with six colours the street gives each agent: jacket,
     trousers and hair or hat, each with its shade.
 

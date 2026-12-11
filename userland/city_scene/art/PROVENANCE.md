@@ -36,8 +36,8 @@ pane; they add no drawing of their own.
 | `owner` (the shinobi, run and idle) | `nonos_scene/art/city/baked/hero-run.npx`, `hero-idle.npx` | `Run1.png` to `Run8.png`, `Idle1.png` to `Idle4.png`, recoloured | `nonos_scene/art/city/bake.py` |
 | `keeper` (the keeper of the hall) | `nonos_scene/art/city/baked/vendor.npx` | `cop1.png`, with a breathing frame made from it | `nonos_scene/art/city/bake.py` |
 | `towers` (seven) | `city_scene/art/baked/tower-0..6.npx` | drawn for NØNOS: stepped slabs, paired panes, ledges, crown, mast and signs, computed with no source image | `city_scene/art/draw.py` |
-| `worker` (run and idle) | `city_scene/art/baked/worker-run.npx`, `worker-idle.npx` | `Run1.png` to `Run8.png`, `Idle1.png` to `Idle4.png`, with each agent six colours | `city_scene/art/bake.py` |
-| `builder` (run and idle, under a hard hat) | `city_scene/art/baked/builder-run.npx`, `builder-idle.npx` | the same runner frames, the script cutting the spiked hair of the runner to a hard hat with a brim | `city_scene/art/bake.py` |
+| `worker` (run and idle) | `city_scene/art/baked/worker-run.npx`, `worker-idle.npx` | drawn for NØNOS: a worker in jacket, trousers, visor and tool belt, stroked on a skeleton, with each agent six colours | `city_scene/art/people.py` |
+| `builder` (run and idle, under a hard hat) | `city_scene/art/baked/builder-run.npx`, `builder-idle.npx` | drawn for NØNOS: the same worker under a hard hat with a brim | `city_scene/art/people.py` |
 
 The isometric view of the City (`nonos_city` renderer) draws no image: every
 shape in it is computed from the event log, so it has no art to source.

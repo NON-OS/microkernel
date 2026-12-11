@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The art the street is drawn with, all baked into the binary: the
 //! the dusk of terminal, catwalk, struts, lamps and shinobi from nonos_scene,
-//! and the towers of the City, workers, builders and the keeper of the hall from
-//! `art/bake.py`. Art that does not decode is left blank and named.
+//! the hall keeper from there too, and the towers of the City, workers and
+//! builders, drawn in code by `art/draw.py` and `art/people.py`. Art that
+//! does not decode is left blank and named.
 
 use alloc::vec::Vec;
 use nonos_scene::npx::Image;
