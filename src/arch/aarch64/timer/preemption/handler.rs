@@ -19,8 +19,12 @@
 
 use crate::arch::aarch64::timer::set_timer;
 use crate::process::scheduler::preemption::tick;
+use core::sync::atomic::{AtomicU64, Ordering};
 
 pub(super) const TICK_PERIOD_NS: u64 = 10_000_000;
+
+/// Ticks of the boot CPU, for the heartbeat of a bring-up build.
+static BEATS: AtomicU64 = AtomicU64::new(0);
 
 pub(super) fn timer_tick(_intid: u32) {
     set_timer(TICK_PERIOD_NS);
@@ -29,4 +33,10 @@ pub(super) fn timer_tick(_intid: u32) {
     // a sleeper past its deadline wakes here, and one that outranks what
     // runs switches in at the return to EL0 (exceptions::handlers::el0_return).
     crate::interrupts::timer::wake_due();
+    // The heartbeat a NONOS_FBCONSOLE=1 build draws, from the boot CPU as
+    // x86_64 draws it from its clock (interrupts::timer::clock): with no
+    // serial in reach, a square that changes color is the proof the tick runs.
+    if option_env!("NONOS_FBCONSOLE").is_some() && crate::arch::aarch64::cpu::id::cpu_id() == 0 {
+        crate::interrupts::timer::heartbeat::on_tick(BEATS.fetch_add(1, Ordering::Relaxed) + 1);
+    }
 }
