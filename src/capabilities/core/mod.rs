@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! The capability core of the target object model: one pure `step` over the
 //! processes' capability tables, written to be extracted whole and refined
 //! against `Formal.Cap`.
@@ -25,14 +24,15 @@ pub mod ipc;
 pub mod life;
 pub mod links;
 pub mod make;
+pub mod make_steps;
 pub mod mask;
 pub mod member;
 pub mod notice;
 pub mod objects;
-pub mod quota;
 mod outcome;
-pub mod rendezvous;
+pub mod quota;
 mod relink;
+pub mod rendezvous;
 mod revoke;
 mod slot;
 mod step;

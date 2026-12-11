@@ -31,6 +31,8 @@ mod ipc_tests;
 #[cfg(test)]
 mod life_tests;
 #[cfg(test)]
+mod make_steps_tests;
+#[cfg(test)]
 mod make_tests;
 #[cfg(test)]
 mod mask_tests;
