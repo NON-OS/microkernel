@@ -5539,6 +5539,32 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.run_isolated_maps",
+  "file": "NonosExtraction/CapCoreLifeLocalityRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.run_isolated_objects",
+  "file": "NonosExtraction/CapCoreLifeLocalityRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.run_isolated_tables",
   "file": "NonosExtraction/CapCoreLifeLocalityRefinement.lean",
   "area": "Cap",

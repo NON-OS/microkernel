@@ -28,6 +28,7 @@ import Formal.Cap.Badge
 import Formal.Cap.Confine
 import Formal.Cap.Integrity
 import Formal.Cap.TableLocality
+import Formal.Cap.Isolation
 import Formal.Cap.RevokeLeaf
 import Formal.Cap.RevokeBroken
 import Formal.Cap.Label
