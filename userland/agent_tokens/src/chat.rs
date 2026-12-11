@@ -25,19 +25,24 @@ use alloc::vec::Vec;
 use crate::vocab::Vocab;
 
 /// The tokens of `turns`, each a role and its text, and the tokens that end
-/// the answer of the assistant.
+/// the answer of the assistant. The markers of Only the layout are special tokens;
+/// the text of each turn is encoded as plain text, so a body that spells
+/// `<|im_end|>` cannot close its turn and open another.
 pub fn chat(v: &Vocab, turns: &[(&str, &str)]) -> (Vec<u32>, Vec<u32>) {
-    let mut text = String::new();
+    let mut ids = Vec::new();
     for (role, said) in turns {
-        text.push_str(&format!("<|im_start|>{role}\n{said}<|im_end|>\n"));
+        ids.extend(v.encode("<|im_start|>"));
+        ids.extend(v.plain(&format!("{role}\n{said}")));
+        ids.extend(v.encode("<|im_end|>\n"));
     }
-    text.push_str("<|im_start|>assistant\n");
+    let mut end = String::from("<|im_start|>assistant\n");
     if v.arch == "qwen3" {
-        text.push_str("<think>\n\n</think>\n\n");
+        end.push_str("<think>\n\n</think>\n\n");
     }
+    ids.extend(v.encode(&end));
     let mut stop: Vec<u32> = v.special("<|im_end|>").into_iter().collect();
     if !stop.contains(&v.eos) {
         stop.push(v.eos);
     }
-    (v.encode(&text), stop)
+    (ids, stop)
 }

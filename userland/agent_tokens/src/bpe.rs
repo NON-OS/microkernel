@@ -26,6 +26,9 @@ use crate::pre::qwen2;
 use crate::vocab::Vocab;
 
 impl Vocab {
+    /// `text` with the text of every special token matched as that token: for
+    /// text the program writes itself, never for what a model or a person
+    /// said.
     pub fn encode(&self, text: &str) -> Vec<u32> {
         let mut out = Vec::new();
         let mut rest = text;
@@ -52,7 +55,10 @@ impl Vocab {
         out
     }
 
-    fn plain(&self, text: &str) -> Vec<u32> {
+    /// `text` as plain text, special tokens' text and all: what a message
+    /// body is encoded as, so no body can spell a token only the template
+    /// may write.
+    pub fn plain(&self, text: &str) -> Vec<u32> {
         qwen2(text)
             .into_iter()
             .flat_map(|piece| self.merge(&bytes::encode(piece.as_bytes())))
