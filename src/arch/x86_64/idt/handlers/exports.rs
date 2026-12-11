@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Maps the named exception, IRQ and IPI stubs to their vector-numbered
+//! Maps the named exception, IRQ and IPI entries to their vector-numbered
 //! aliases (`isr_0` through `isr_47`, `isr_64` to `isr_68`, `isr_syscall`).
 
 pub(crate) use super::isr_exceptions::{

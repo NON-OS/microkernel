@@ -25,7 +25,7 @@ use super::fatal::stack_overflow;
 /// stack, for an exception the kernel stack could not take.
 ///
 /// # Safety
-/// Called only by that vector stub, with `frame` the frame it just saved,
+/// Called only by that vector entry, with `frame` the frame it just saved,
 /// live and unaliased until this returns.
 #[no_mangle]
 pub(crate) unsafe extern "C" fn aarch64_exc_stack_overflow(frame: *mut ExceptionFrame) -> ! {

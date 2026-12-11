@@ -39,7 +39,7 @@ pub fn enable_mitigations() -> MitigationStatus {
 
     // These two are buffer-clearing operations rather than modes. With
     // md_clear present every return to user mode issues VERW: the syscall
-    // path through kernel_exit, every iretq stub through VERW_TO_USER.
+    // path through kernel_exit, each IRETQ return path through VERW_TO_USER.
     // l1d_flush has no caller, so L1D support is recorded and the flush is
     // never issued.
     status.mds_clear_enabled = cpuid::has_md_clear();

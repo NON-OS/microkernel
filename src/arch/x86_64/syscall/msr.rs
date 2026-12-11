@@ -55,10 +55,10 @@ pub unsafe fn write_msr(msr_addr: u32, value: u64) {
 }
 
 /// # Safety
-/// `entry_point` is the SYSCALL entry stub of the kernel: from the next SYSCALL
+/// `entry_point` is the SYSCALL entry point of the kernel: from the next SYSCALL
 /// on this CPU, user mode lands there at ring 0.
 pub unsafe fn setup_lstar(entry_point: u64) {
-    // SAFETY: the contract of this fn: LSTAR names the entry stub.
+    // SAFETY: the contract of this fn: LSTAR names the entry point.
     unsafe { write_msr(IA32_LSTAR, entry_point) };
 }
 

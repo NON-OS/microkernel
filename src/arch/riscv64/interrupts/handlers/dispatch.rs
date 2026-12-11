@@ -23,11 +23,11 @@ use crate::arch::riscv64::interrupts::frame::TrapFrame;
 use super::{exception, interrupt, syscall};
 
 /// # Safety
-/// Called only by the trap entry stub, with `frame` the frame it just saved
+/// Called only by the trap entry routine, with `frame` the frame it just saved
 /// on the stack of this hart, live and unaliased until this returns.
 #[no_mangle]
 pub(super) unsafe extern "C" fn riscv64_trap_dispatch(frame: *mut TrapFrame) {
-    // SAFETY: the frame of the stub, live and unaliased (this fn contract).
+    // SAFETY: the frame saved by the entry routine, live and unaliased (this fn contract).
     let frame = unsafe { &mut *frame };
     match TrapCause::from_scause(frame.scause) {
         TrapCause::Interrupt(code) => interrupt::dispatch(code, frame),

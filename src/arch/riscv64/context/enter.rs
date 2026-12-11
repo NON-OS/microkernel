@@ -57,6 +57,6 @@ pub unsafe fn enter_user(ctx: &UserEntry) -> Result<core::convert::Infallible, E
     }
     // SAFETY: entry and stack are user addresses and the kernel stack is set
     // (checked above), the address space and kernel stack are this fn
-    // contract; the stub reads `ctx` and does not return.
+    // contract. The entry routine reads `ctx` and does not return.
     unsafe { riscv64_enter_user(ctx as *const _) }
 }
