@@ -40,8 +40,8 @@ Implemented in: `src/security/attest_doc/document.rs`, `src/security/attest_doc/
   for the rest).
 - A reader judges each length against its cap before it takes the bytes.
 - The minimum for `attest` and `signature`, the maximum of each, the fixed
-  `ak_len` and the document cap are the reader (`nsh_attest`); the
-  the encoder of the kernel writes the length of each field as it is.
+  `ak_len` and the document cap belong to the reader (`nsh_attest`); the
+  encoder of the kernel writes the length of each field as it is.
 
 Implemented in: `src/security/attest_doc/document_encode.rs`, `userland/nsh_attest/src/doc/parse.rs`, `userland/nsh_attest/src/consts.rs`.
 
@@ -101,7 +101,8 @@ qualifying_data = BLAKE3(
 )                                 = 32 bytes
 ```
 
-The `extraData` of the quote is this value. A verifier recomputes it from the fields of the document and compares. Replacing the challenge, the root, the
+The `extraData` of the quote is this value. A verifier recomputes it from the
+fields of the document itself and compares. Replacing the challenge, the root, the
 release set or any posture value gives a different value than the one the TPM signed.
 
 Implemented in: `src/security/attest_doc/binding.rs` (compiled unchanged into `userland/nsh_attest/src/steps/mod.rs`).
@@ -119,7 +120,7 @@ release_set = BLAKE3(
 )
 ```
 
-The measurements are those of every registry entry but the firmware
+The measurements are those of every registry entry but that of the firmware
 (pid 0). A client recomputes it from the registry entries it is sent and
 refuses a document whose `release_set` differs.
 
@@ -141,8 +142,8 @@ The kernel produces a document as follows:
    between the read and the quote, it takes the pair once more. A second
    disagreement is refused.
 5. It refuses if the registry became incomplete before the quote.
-6. It writes `registry_complete` = 1 and `capsule_count` = the registry
-   count.
+6. It writes `registry_complete` = 1 and `capsule_count` = the
+   count of the registry.
 
 - A log over 1 048 576 bytes is refused, never cut.
 - When the loader carried no log, the document carries an empty log, and
@@ -189,8 +190,8 @@ Implemented in: `userland/nsh_attest/src/log/header.rs`, `userland/nsh_attest/sr
 
 ## PCR 14
 
-PCR 14 holds the capsule events of only the kernel, appended to the firmware
-log. There is one event per distinct admitted capsule.
+PCR 14 holds only the capsule events of the kernel, appended to the
+log of the firmware. There is one event per distinct admitted capsule.
 
 | Field | Value |
 |---|---|

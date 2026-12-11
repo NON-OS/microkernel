@@ -8,8 +8,8 @@ in-guest boot test. It is the companion to the nsh specification in `docs/nsh`
 ("What waits") and `docs/nsh/nsh-v1*.md`.
 
 Both are release capsules, shipped by the `server` profile alone
-(`nonos-server`); a sealed release admits them only through the release
-signing ceremony (`nonos-data/trust/`, `CEREMONY.md`). The release build
+(`nonos-server`); a sealed release admits them only through the
+signer of the release, whose public halves are under `nonos-data/trust/`. The release build
 and the steps of the operator are in [nsh-server-runbook.md](nsh-server-runbook.md).
 This note covers the development side: the devkit and the development twin,
 which use throwaway keys only. Nothing here signs or enrols anything with the
@@ -24,8 +24,8 @@ So the host is split across two capsules:
 
 - **`nsh.front`**, holds `Network` (and IPC, Memory, CoreExec), not
   `AttestRead`. It listens on a `net.sockets` stream socket, drives the sans-IO
-  `nsh_server` state machine per connection, relays each handshake 32-byte
-  attestation challenge to `nsh.attest` over IPC, and runs a minimal in-guest
+  `nsh_server` state machine per connection, relays the 32-byte
+  attestation challenge of each handshake to `nsh.attest` over IPC, and runs a minimal in-guest
   shell behind the sealed session.
   Crate: `userland/capsule_nsh_front` (bin `nsh_front`).
 - **`nsh.attest`**, holds `AttestRead`, Crypto and FileSystem (and IPC,
@@ -33,7 +33,7 @@ So the host is split across two capsules:
   `nsh.front`, turning a challenge into the kernel real NONOSATT v5
   document (`sys_attest_doc`) and the registry (`sys_attest_entries`). It
   also holds the host hybrid keys, which the machine makes at its first
-  boot and seals to its TPM, signs the server of each digest nsh.front asks it
+  boot and seals to its TPM, signs each digest the server of nsh.front asks it
   to, and reads the enrolment of the machine itself, role table and revocation list
   for each connection (nsh-server-runbook.md, sections 3 to 5). Because it has no network, the quote never
   leaves the machine through it; because `nsh.front` has no `AttestRead`, it
@@ -48,8 +48,8 @@ kernel bound the `nsh.front` service name to ([`userland/capsule_nsh_attest/src/
 The session shell (`capsule_nsh_front/src/shell.rs`) is the shared NØNOS shell
 behind a terminal (`nonos_shell::term`): the line editor every NØNOS shell types
 into and the command language the GUI terminal reads: pipes and the filters
-after `|`, `if`/`for`/`while`, variables, aliases and history. The client
-terminal is in raw mode, so every key reaches the editor, which echoes and
+after `|`, `if`/`for`/`while`, variables, aliases and history. The
+terminal of the client is in raw mode, so every key reaches the editor, which echoes and
 draws it: a two-line prompt, colours as the line is typed, history
 suggestions, Tab completion with a menu, Ctrl-R, commands over several lines.
 `WINDOW` frames size it. A command is recorded once, whole, before its output; the keys that
@@ -72,7 +72,7 @@ at most 6 s; `ping` sends 4 ICMP echoes through `net.ip`, each waited for at
 most 1 s, so it holds the session about 4 s at most. A host name is 1 to 253
 letters, digits, dots and hyphens; nothing else reaches the resolver.
 A session runs inside nsh.front, so the shell itself holds a login to its
-the capabilities of the role (`nonos_shell::session::Who::caps`): `service` runs only
+role capabilities (`nonos_shell::session::Who::caps`): `service` runs only
 if the role holds IPC, and `nslookup` and `ping` only if it holds Network,
 which no shipped role does at login (nsh-v1-roles.md). A refused command says
 which capability the role lacks and asks the machine nothing.
@@ -91,7 +91,7 @@ The client sends the terminal size at login and again whenever it changes
 ## Ports
 
 - **TCP listener (the network port clients dial):** `nsh.front` binds
-  `0.0.0.0:2222` (the default of nsh/1, as the `nshd` dev harness uses). Binding a
+  `0.0.0.0:2222` (the nsh/1 default, as the `nshd` dev harness uses). Binding a
   non-loopback address requires the Direct route; a test or VPS guest serving nsh
   has it. **nsh.front is the first in-guest capsule to open a `net.sockets`
   listener** (OP_SOCKET/OP_BIND/OP_LISTEN/OP_ACCEPT); only net.sockets' own
@@ -100,7 +100,7 @@ The client sends the terminal size at login and again whenever it changes
 - **One session at a time.** nsh.front serves one connection to
   completion before taking the next. While a session runs it asks the
   listener every 250 ms for a newcomer and tells each one a plaintext
-  `ABORT(BUSY)`, the answer of nsh/1 from a host at its connection limit, so the
+  `ABORT(BUSY)`, the nsh/1 answer from a host at its connection limit, so the
   client says the host is serving all the sessions it takes instead of
   waiting out its handshake timeout. Each newcomer told is held, its bytes
   read and dropped, until it closes or 2 s pass, so the close does not reset
@@ -111,8 +111,8 @@ The client sends the terminal size at login and again whenever it changes
 - **Refusals on the serial line.** The client is told one reason code at
   most, and nothing for some refusals (nsh-v1-refusals.md). nsh.front
   writes the server whole `Why` for each one, a line
-  `[NSH-FRONT] refused or ended: Login(Expired)`, on a development image
-  serial console (`capsule_nsh_front/src/refused_said.rs`); a failed relay
+  `[NSH-FRONT] refused or ended: Login(Expired)`, on the
+  serial console of a development image (`capsule_nsh_front/src/refused_said.rs`); a failed relay
   to nsh.attest has its own `[NSH-FRONT] attest relay` line. An image
   without capsule serial output writes neither.
 - **IPC service ports (kernel endpoints, a separate namespace from TCP):**
@@ -129,9 +129,9 @@ on `0.0.0.0:2222` through net.sockets' Direct route.
   networking. The guest only interface is the emulated NIC behind the QEMU
   NAT, which accepts no inbound connection except through a host port
   forward. `nix run .#qemu -- --forward 2222:2222` adds one bound to the
-  the loopback of the host (`hostfwd=tcp:127.0.0.1:2222-:2222`), so the listener is
+  loopback of the host (`hostfwd=tcp:127.0.0.1:2222-:2222`), so the listener is
   reachable from the test machine only, never from its public address. Do not
-  use make `QEMU_NET_MODE=hostfwd` for this: it binds its forwards on every
+  use the make variable `QEMU_NET_MODE=hostfwd` for this: it binds its forwards on every
   host interface, and it already takes host port 2222 for the guest port
   22.
 - **Never in a release.** No profile in `tools/nix/config.nix` lists

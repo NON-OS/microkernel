@@ -28,7 +28,7 @@ send ([nsh-v1-wire-pace.md](nsh-v1-wire-pace.md)).
   one or a longer one.
 - `ESCALATE` carries an escalation grant. A base grant is refused
   (`PROTOCOL`). Whether it belongs to this session base grant is the
-  the check of the server ([nsh-v1-roles-checks.md](nsh-v1-roles-checks.md)).
+  check of the server ([nsh-v1-roles-checks.md](nsh-v1-roles-checks.md)).
 - `ESCALATE_RESULT` with `reason` = `OK` (0) must carry `expires_ms` other
   than 0: the time the escalation ends. With any other reason it must carry
   `expires_ms` = 0, and the reason must be one that refuses an escalation
@@ -113,7 +113,7 @@ Implemented in: `userland/nsh_client/src/client/api.rs`, `userland/nsh_client/sr
 The server ends a session in this order:
 
 1. `EXIT`, when the shell has exited. `OUTPUT` stops at `EXIT`.
-2. The record `RECORD` parts, in order, the last flagged `last` = 1.
+2. The `RECORD` parts of the record, in order, the last flagged `last` = 1.
 3. `CLOSE`.
 
 - `EXIT` comes before the first `RECORD` part, or not at all. A client
@@ -126,9 +126,9 @@ The server ends a session in this order:
 - The joined record is held to 64 MiB. A part that would pass it is
   answered `ABORT(LIMIT)`.
 - When the last part arrives, the client checks that the record is this
-  those of session: the header `session_id` is the one `AUTH_OK` gave, its
+  session: the `session_id` of the header is the one `AUTH_OK` gave, its
   `transcript` is the `TH(SERVER_HELLO)` of this handshake, its `subject` is
-  the user key digest, and its `doc_hash` is SHA-512 of the document
+  the key digest of the user, and its `doc_hash` is SHA-512 of the document
   `HOST_PROOF` carried. A mismatch is answered `ABORT(PROTOCOL)`.
 - The client hands the record to its caller. It is checked with the
   offline checker ([nsh-v1-record-check.md](nsh-v1-record-check.md), "Checking a record offline").
@@ -195,7 +195,7 @@ version".
 | Wire refusal | Told |
 |---|---|
 | The version of a hello or suite | `VERSION` |
-| The buffer of an encoder too small for the frame | `LIMIT` |
+| A buffer of the encoder too small for the frame | `LIMIT` |
 | Anything else: short, trailing, oversize, reserved, magic, body version, unknown type, out of order, value out of range | `PROTOCOL` |
 
 What each server-side and client-side refusal is told is in

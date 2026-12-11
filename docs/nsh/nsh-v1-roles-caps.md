@@ -37,15 +37,17 @@ No role ceiling and no escalation ceiling may name any of these twenty-one:
 `SpawnWindow`, `ThreadRedirect`, `UserFiles`, `Workbench`.
 
 `SpawnWindow` makes a process a launcher, which the kernel lets load
-capsules beyond its own capabilities; a session holding it could pass its
-the ceiling of the role. `AcpiOwner`, `PolicyPush` and `PowerControl` are the three slices of Admin.
+capsules beyond its own capabilities; a session holding it could pass the
+ceiling of its role. `AcpiOwner`, `PolicyPush` and `PowerControl` are the
+three slices of Admin.
 
-A login must never be able to mint authority, reach the secrets of the machine, see or hear what is in front of the machine (its camera,
+A login must never be able to mint authority, reach the
+secrets of the machine itself, see or hear what is in front of the machine (its camera,
 microphone or screen), or reach the files of the person on the volume past the
 broker, or put hand-built packets on the wire and read other hosts'
-frames (`RawNetInject`, `RawNetCapture`, which only a lab build net.raw
-holds), or read a whole data drive (`DrivePackages`, `DriveModels`, the vfs
-and engine.tide alone), or send the threads of its process to a handler
+frames (`RawNetInject`, `RawNetCapture`, which only net.raw in a lab build
+holds), or read a whole data drive (`DrivePackages`, `DriveModels`, which only the vfs
+and engine.tide hold), or send the threads of its process to a handler
 (`ThreadRedirect`, which only a manifest grants), or read the TPM
 identity keys or activate an enrolment credential (`Enrol`, nsh.attest
 alone). A table whose ceiling names one is refused. With twenty-one of the
@@ -77,7 +79,7 @@ nsh ships three roles. The role table of a fleet writes them as they are here.
   is a kernel change (K2 and later).
 - The ceiling of a role bounds the capabilities of the session capsule, and through
   it every capsule the session loads: the kernel refuses a load whose
-  capabilities pass its parent and the ambient set, unless the parent is
+  capabilities pass those of its parent and the ambient set, unless the parent is
   a launcher (`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/bound.rs`),
   and no ceiling may make it one.
 

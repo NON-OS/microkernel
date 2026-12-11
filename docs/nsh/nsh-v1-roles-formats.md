@@ -19,7 +19,7 @@ base grant, and may carry approvals from others.
 | `grant_id` | 16 | not all zeros |
 | `parent_id` | 16 | base: all zeros; escalation: not all zeros and not `grant_id` |
 | `fleet_id` | 16 | not all zeros |
-| `subject` | 64 | key digest of the user `HybridPublic` |
+| `subject` | 64 | key digest of the `HybridPublic` of the user |
 | `user` | `bytes8(1..32)` | user name shape |
 | `role` | `bytes8(1..16)` | role name shape |
 | `caps` | capability list | 1 to 64 names, ascending |
@@ -104,7 +104,7 @@ by hash, so one grant cannot be given a second hash that escapes the list.
 | magic | 4 | `NSHV` |
 | version | `u16` | 1 |
 | reserved | 2 | zero |
-| `fleet_id` | 16 | not all zeros; the table |
+| `fleet_id` | 16 | not all zeros; that of the table |
 | `issued_ms` | `u64` | |
 | count | `u16` | 0 to 4096 |
 | grant ids | count × 16 | strictly ascending, none all zeros |

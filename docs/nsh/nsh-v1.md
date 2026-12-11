@@ -22,12 +22,12 @@ The parts:
 | Client | The machine of the operator. | A client policy: the fleet id, the enrolment authorities' keys, the accepted releases and the withdrawn enrolments. |
 | User | A person who logs in through the client. | A hybrid user key pair and a base role grant (`nsh-grant/1`) for that key; optionally escalation grants. |
 
-- The client checks the host before it sends any credential: the host
-  signature over the transcript, the attestation document for this
-  handshake challenge, the enrolment certificate, and the firmware PCRs.
+- The client checks the host before it sends any credential: the
+  signature of the host over the transcript, the attestation document for this
+  challenge of the handshake, the enrolment certificate, and the firmware PCRs.
   A host that fails is told `ABORT(POLICY)`.
-- The user logs in with a base grant issued by a role authority the host
-  role table lists, and signs the transcript with the key the grant names.
+- The user logs in with a base grant issued by a role authority the
+  role table of the host lists, and signs the transcript with the key the grant names.
 - An escalation grant adds capabilities for at most one hour, under the
   base grant, with the approvals the role demands.
 - The host keeps a signed record of the session and sends it to the client
@@ -75,8 +75,8 @@ Suite 1 is the only suite.
   one good half is refused.
 - A key id is SHA-256 of the hybrid public key (Ed25519 key, then ML-DSA-65
   key). Grants, certificates and tables name keys by key id.
-- A key digest is SHA-512 of the hybrid public key in the same order. A
-  grant `subject` and a certificate `host_keys` are key digests.
+- A key digest is SHA-512 of the hybrid public key in the same order. The
+  `subject` of a grant and the `host_keys` of a certificate are key digests.
 
 Implemented in: `userland/nsh_wire/src/keys.rs`, `userland/nsh_crypto/src/kem.rs`, `userland/nsh_crypto/src/challenge.rs`, `userland/nsh_client/src/hybrid.rs`, `userland/nsh_roles/src/hybrid.rs`.
 
@@ -101,8 +101,8 @@ Implemented in: `userland/nsh_wire/src/keys.rs`, `userland/nsh_crypto/src/kem.rs
 - Bodies inside frames carry their own versions: `nsh-enrol/1`,
   `nsh-grant/1`, `nsh-record/1`, `nsh-ckpt/1`, `nsh-policy/1`,
   `nsh-revoke/1`, and the boot applications section of `nsh-enrol/1`. A
-  body version the reader does not know is refused as `PROTOCOL`. Only a
-  the version of hello is answered with `VERSION`.
+  body version the reader does not know is refused as `PROTOCOL`. Only
+  the version of a hello is answered with `VERSION`.
 - Version 1 of the sealed-frame layer does not rekey. A direction that
   reaches its limit ends the session.
 

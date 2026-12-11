@@ -50,16 +50,16 @@ Implemented in: `userland/nsh_crypto/src/challenge.rs`, `userland/nsh_attest/src
 | Step | Check | Refusal names |
 |---|---|---|
 | 1 | The document parses as `NONOSATT` version 6. Any other version is refused, versions 3 to 5 included. | `format`, `version` |
-| 2 | the challenge of the document is that of this handshake. | `challenge` |
-| 3 | The quote is a TPM quote, binds the document challenge, registry root, release set and DMA posture, is signed by the AK of the document, selects exactly the eight PCRs, and its digest covers the PCR values of the document. | `quote`, `binding`, `signer`, `signature`, `selection`, `pcr-digest` |
+| 2 | The challenge of the document is that of this handshake. | `challenge` |
+| 3 | The quote is a TPM quote, binds the challenge of the document, registry root, release set and DMA posture, is signed by the AK of the document, selects exactly the eight PCRs, and its digest covers the PCR values of the document. | `quote`, `binding`, `signer`, `signature`, `selection`, `pcr-digest` |
 | 4 | The enrolment certificate: the fleet authority signed it, for this fleet, host, AK and host keys; it has not run out; it is not revoked. | `enrol`, `enrol-authority`, `enrol-signature`, `enrol-fleet`, `enrol-host`, `enrol-ak`, `enrol-host-keys`, `enrol-expired`, `enrol-revoked` |
-| 5 | The boot chain: PCR 9 names an accepted release, PCR 8 is that of that release, the event log replays to the quoted PCRs, PCR 4 holds the loader of the release and only enrolled boot applications, PCR 14 records only vendor-admitted capsules, and PCRs 0, 1, 2 and 7 are the enrolled values. | `pcr9`, `pcr8`, `log`, `replay`, `boot-application`, `loader`, `pcr14`, `path-only`, `developer`, `local-build`, `pcr0`, `pcr1`, `pcr2`, `pcr7` |
+| 5 | The boot chain: PCR 9 names an accepted release, PCR 8 is that of the release, the event log replays to the quoted PCRs, PCR 4 holds the loader of the release and only enrolled boot applications, PCR 14 records only vendor-admitted capsules, and PCRs 0, 1, 2 and 7 are the enrolled values. | `pcr9`, `pcr8`, `log`, `replay`, `boot-application`, `loader`, `pcr14`, `path-only`, `developer`, `local-build`, `pcr0`, `pcr1`, `pcr2`, `pcr7` |
 | 6 | Device DMA is confined. | `dma` |
-| 7 | The registry entries fold to the quoted root and give the quoted release set, the registry is complete, the count matches, every entry is vendor-admitted, and every entry holding Network is that of the release: its `nsh.front`, exactly once, or one of its network stack. | `registry`, `registry-complete`, `capsule-count`, `not-vendor`, `network-capsule`, `front` |
+| 7 | The registry entries fold to the quoted root and give the quoted release set, the registry is complete, the count matches, every entry is vendor-admitted, and every entry holding Network belongs to the release: its `nsh.front`, exactly once, or one of its network stack. | `registry`, `registry-complete`, `capsule-count`, `not-vendor`, `network-capsule`, `front` |
 | 8 | The device proof, when the client policy asks for it. | |
 
 Within step 5 the checks run in the order: PCR 9, PCR 8, the log and its
-replay, PCR 4 applications, the loader, the capsules of PCR 14, then the
+replay, the applications of PCR 4, the loader, the capsules of PCR 14, then the
 firmware PCRs.
 
 The step numbers are fixed. The order in which the checks run differs
@@ -99,8 +99,8 @@ Implemented in: `userland/nsh_attest/src/doc/parse.rs`, `userland/nsh_attest/src
 
 ### Step 3: the quote
 
-The quote is `TPMS_ATTEST` as the TPM signed it, and the AK
-`TPMT_SIGNATURE` over it. TPM structures are big-endian.
+The quote is `TPMS_ATTEST` as the TPM signed it, and the
+`TPMT_SIGNATURE` of the AK over it. TPM structures are big-endian.
 
 `TPMS_ATTEST` is read to its last byte:
 
@@ -188,7 +188,7 @@ The entries come from `HOST_PROOF` ([nonosatt-v6.md](nonosatt-v6.md),
 "Registry entries").
 
 1. The entries fold to the `registry_root` of the document, and their measurements,
-   the firmware entry aside, give its `release_set`; else `registry`.
+   that of the firmware entry aside, give its `release_set`; else `registry`.
    The root is bound by the quote.
 2. `registry_complete` is 1, else `registry-complete`. The flag is not
    bound into the quote and is not the evidence: the kernel quotes only
@@ -198,10 +198,10 @@ The entries come from `HOST_PROOF` ([nonosatt-v6.md](nonosatt-v6.md),
    `capsule-count`. `capsule_count` is not bound into the quote; the
    entries are.
 4. The authority byte of every entry is 0 (vendor), Network or not, else
-   `not-vendor`. This matches step the rule of 5 that the capsules of PCR 14 are all
+   `not-vendor`. This matches the rule of step 5 that the capsules of PCR 14 are all
    kind 1.
 5. Every entry holding Network (bit 2 of the capability mask) has the
-   release `nsh.front` measurement or one in the network set of the release,
+   `nsh.front` measurement of the release or one in its network set,
    else `network-capsule`.
 6. Exactly one entry holding Network has the `nsh.front` measurement, else
    `front`.

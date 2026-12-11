@@ -34,8 +34,8 @@ login with `AUTH_REFUSED(<reason>)`.
   and the server answers `ABORT(PROTOCOL)`.
 
 An admitted login gives the session capsule the capabilities of the grant. The
-session ends at `min(not_after_ms, now + max_session_ms)`. The role
-`record-commands: digest` flag and `H(grant)` go to the record.
+session ends at `min(not_after_ms, now + max_session_ms)`. The
+`record-commands: digest` flag of the role and `H(grant)` go to the record.
 
 Implemented in: `userland/nsh_roles/src/check/login.rs`, `userland/nsh_roles/src/check/mod.rs`, `userland/nsh_roles/src/check/host.rs`, `userland/nsh_roles/src/reason.rs`.
 
@@ -51,7 +51,7 @@ session already gave.
 | 2 | The grant is an escalation grant. | `Kind` | `PROTOCOL` |
 | 3 | `issuer` is a role authority in the table. | `GrantSig` | `GRANT_SIG` |
 | 4 | Both issuer signatures verify. | `GrantSig` | `GRANT_SIG` |
-| 5 | `parent_id` is the base grant `grant_id`, and `user`, `subject`, `role` and `fleet_id` are those of the base grant. | `Parent` | `ESC_PARENT` |
+| 5 | `parent_id` is the `grant_id` of the base grant, and `user`, `subject`, `role` and `fleet_id` are those of the base grant. | `Parent` | `ESC_PARENT` |
 | 6 | `not_after_ms - not_before_ms <= 3 600 000`. | `TooLong` | `ESC_TOO_LONG` |
 | 7 | `now >= not_before_ms`. | `NotYet` | `GRANT_TIME` |
 | 8 | `now < not_after_ms`. | `Expired` | `GRANT_TIME` |
@@ -81,14 +81,14 @@ Approvals are checked in order, each approval in turn:
 | The key id of the approver is above the one before it. | `ApprovalOrder` |
 | The approver is not the issuer. | `ApprovalIssuer` |
 | The approver is a key the table lists as an approver. | `ApprovalUnknown` |
-| The key digest of the approver is not the grant `subject`. | `ApprovalSubject` |
+| The key digest of the approver is not the `subject` of the grant. | `ApprovalSubject` |
 | Both halves of the approval signature verify. | `ApprovalSig` |
 
 Every approval refusal is told `ESC_APPROVAL`.
 
-An admitted escalation gives a second session capsule the grant
-capabilities. It ends at `min(not_after_ms, base session end)`, the
-the hard end of kernel. `ESCALATE_RESULT(OK, expires_ms)` names that end.
+An admitted escalation gives a second session capsule the
+capabilities of the grant. It ends at `min(not_after_ms, base session end)`, the
+hard end of the kernel. `ESCALATE_RESULT(OK, expires_ms)` names that end.
 `H(grant)` goes to the record.
 
 Implemented in: `userland/nsh_roles/src/check/escalate.rs`, `userland/nsh_roles/src/check/approvals.rs`, `userland/nsh_roles/src/reason.rs`, `userland/nsh_roles/src/session.rs`.

@@ -34,7 +34,7 @@ remains.
 | Field | Size | Rule |
 |---|---|---|
 | `count` | `u32` | the number of entries |
-| `end_ms` | `u64` | not before the last entry `at_ms`, nor before `start_ms` |
+| `end_ms` | `u64` | not before the `at_ms` of the last entry, nor before `start_ms` |
 | `end_reason` | `u8` | 1 to 6 |
 | `chain` | 64 | the chain after the last entry |
 | `sig` | `HybridSig`, 3373 | |

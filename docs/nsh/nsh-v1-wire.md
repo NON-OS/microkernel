@@ -16,7 +16,7 @@ them. Session frames are in [nsh-v1-wire-session.md](nsh-v1-wire-session.md).
 | Notation | Meaning |
 |---|---|
 | `u8`, `u16`, `u32`, `u64` | Unsigned integer, little-endian. |
-| `i32` | Signed integer, little-endian, two complement. |
+| `i32` | Signed integer, little-endian, held as a Rust `i32` holds it. |
 | `bytes8(min..max)` | A `u8` length, then that many bytes. |
 | `bytes16(min..max)` | A `u16` length, then that many bytes. |
 | `bytes32(min..max)` | A `u32` length, then that many bytes. |
@@ -128,8 +128,8 @@ The cap counts the type byte and the body, not the length field or the tag.
 
 `SESSION_CAP` is 3 + `MAX_DATA`, where `MAX_DATA` = 16 384: the type byte, the `u16` body length and the body of a padded session frame.
 
-`USER_AUTH_CAP` is 1 + the largest legal `USER_AUTH` body: the user
-hybrid key (1984), the grant `u16` length (2), the largest base grant
+`USER_AUTH_CAP` is 1 + the largest legal `USER_AUTH` body: the
+hybrid key of the user (1984), the `u16` length of the grant (2), the largest base grant
 (`MAX_BASE_GRANT` = 5706, which is `MAX_GRANT` less the two approvals only an
 escalation carries) and the signature (3373). An escalation grant always carries an approval, so a `USER_AUTH` holding one is refused at its length.
 `AUTH_RESULT_CAP` is 1 + the largest `AUTH_OK` body: the session id (16), the
