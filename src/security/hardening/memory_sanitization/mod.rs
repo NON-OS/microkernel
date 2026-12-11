@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Memory sanitization: free and realloc wiping, process wipes, erase
-//! patterns, the stack canary, wipe-on-drop containers, kernel stack and
-//! shutdown wipes, with the public items re-exported.
+//! Memory sanitization: process wipes, erase patterns, the stack canary,
+//! wipe-on-drop containers, kernel stack and shutdown wipes, with the
+//! public items re-exported.
 
 pub mod api;
 pub mod canary;
@@ -32,9 +32,7 @@ pub mod types;
 mod user_range;
 pub mod zero;
 
-pub use api::{
-    get_level, init, on_free, on_realloc, sanitization_stats, sanitize_process_memory, set_level,
-};
+pub use api::{get_level, init, sanitize_process_memory, set_level};
 pub use canary::{get_stack_canary, init_stack_canary, stack_canary_failed, verify_stack_canary};
 pub use containers::{SecureString, SensitiveData};
 pub use erase::{dod_5220_erase, gutmann_erase, paranoid_erase, sanitize, sanitize_slice};

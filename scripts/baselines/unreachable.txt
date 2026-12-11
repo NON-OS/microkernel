@@ -289,11 +289,8 @@ src/security/hardening/memory_encryption/api.rs:83 protect_sensitive
 src/security/hardening/memory_encryption/api.rs:93 unprotect_sensitive
 src/security/hardening/memory_encryption/region.rs:65 get_protected_regions
 src/security/hardening/memory_encryption/region.rs:68 is_region_protected
-src/security/hardening/memory_sanitization/api.rs:100 get_level
-src/security/hardening/memory_sanitization/api.rs:30 on_free
-src/security/hardening/memory_sanitization/api.rs:39 on_realloc
-src/security/hardening/memory_sanitization/api.rs:68 sanitization_stats
-src/security/hardening/memory_sanitization/api.rs:95 set_level
+src/security/hardening/memory_sanitization/api.rs:73 get_level
+src/security/hardening/memory_sanitization/api.rs:68 set_level
 src/security/hardening/memory_sanitization/canary.rs:38 verify_stack_canary
 src/security/hardening/memory_sanitization/canary.rs:45 stack_canary_failed
 src/security/hardening/memory_sanitization/types.rs:101 get_level
