@@ -16,11 +16,11 @@
 
 //! Who owns a service name, by the word of the registry at the moment of asking.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 /// The pid that owns `name` now; None for a name nobody holds.
 pub fn owner_of(name: &[u8]) -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(&name, Some(&mut port), Some(&mut pid));
     (rc == 0 && pid != 0).then_some(pid)
 }

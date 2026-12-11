@@ -18,7 +18,7 @@
 
 mod rule;
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use crate::store::Store;
 
@@ -26,7 +26,7 @@ use crate::store::Store;
 pub fn holder(sender_pid: u32) -> Option<u8> {
     rule::holder_of(sender_pid, |name| {
         let (mut port, mut pid) = (0u32, 0u32);
-        let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+        let rc = service_lookup_into(&name, Some(&mut port), Some(&mut pid));
         (rc == 0 && pid != 0).then_some(pid)
     })
 }

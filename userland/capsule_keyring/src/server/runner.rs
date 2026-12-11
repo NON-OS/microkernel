@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_send};
+use nonos_libc::{ipc_recv_from, ipc_send};
 
 use super::answer::answer;
 use super::dispatch::dispatch;
@@ -36,7 +36,7 @@ pub fn run() -> ! {
     let mut agents = crate::allowance::Agents::default();
     loop {
         let mut sender_pid: u32 = 0;
-        let n = mk_ipc_recv_from(0, buf.as_mut_ptr(), MAX_MSG, 0, &mut sender_pid);
+        let n = ipc_recv_from(0, &mut buf[..MAX_MSG], 0, &mut sender_pid, None);
         if n <= 0 {
             continue;
         }
@@ -52,7 +52,7 @@ pub fn run() -> ! {
             None => encode_response(0, EINVAL, &[]),
         };
         answer(&mut buf[..used], &mut resp, |r| {
-            let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, r.as_ptr(), r.len());
+            let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &r);
         });
     }
 }

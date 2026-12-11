@@ -32,7 +32,7 @@ use super::rdrand::fill_hardware;
 /// Returns true and fills `secret` on success. On failure `secret` is zeroed.
 pub fn gather_secret(secret: &mut [u8; 32]) -> bool {
     let mut pool = [0u8; 32];
-    let have_pool = nonos_libc::crypto_random(pool.as_mut_ptr(), 32) == 32;
+    let have_pool = nonos_libc::random_fill(&mut pool[..32]) == 32;
 
     let mut hw = [0u8; 32];
     let have_hw = fill_hardware(&mut hw);
