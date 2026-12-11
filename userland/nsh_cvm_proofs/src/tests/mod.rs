@@ -23,6 +23,7 @@ mod snp_revoke;
 mod snp_roots;
 mod tdx_accept;
 mod tdx_fields;
+mod tdx_qe_identity;
 mod tdx_refuse;
 mod tdx_revoke;
 mod tdx_tcb_grade;

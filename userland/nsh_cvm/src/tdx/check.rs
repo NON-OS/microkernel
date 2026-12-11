@@ -21,9 +21,10 @@
 
 use super::fields::judge;
 use super::pck;
-use super::policy::{TdxPolicy, TdxRefusal as R, TdxVerdict};
+use super::policy::{TcbGrade, TdxPolicy, TdxRefusal as R, TdxVerdict};
 use super::quote::{self, QuoteFault};
 use super::sigdata;
+use super::tcb;
 use crate::snp::ct_eq;
 use crate::x509::verify_p256;
 use sha2::{Digest, Sha256};
@@ -85,9 +86,17 @@ pub fn check(
     {
         return Err(R::QeIdentity);
     }
+    let p = policy;
+    let id = tcb::open_qe(p.qe_identity, p.tcb_chain, p.now, p.min_tcb_evaluation)
+        .ok_or(R::QeCollateral)?;
+    let qe_grade = tcb::qe_grade(&id, qe);
+    if qe_grade == TcbGrade::Unaccepted || qe_grade > p.worst_tcb {
+        return Err(R::QeIdentity);
+    }
     let (r, s) = halves(sd.quote_sig);
     if !verify_p256(&point(sd.attest_key), &Sha256::digest(q.signed), &r, &s) {
         return Err(R::Signature);
     }
-    judge(q.version, q.body, &pck, report_data, policy)
+    let v = judge(q.version, q.body, &pck, report_data, policy)?;
+    Ok(TdxVerdict { tcb: v.tcb.max(qe_grade), ..v })
 }

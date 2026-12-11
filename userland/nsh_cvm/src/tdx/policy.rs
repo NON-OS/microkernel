@@ -48,10 +48,13 @@ pub struct TdxPolicy<'a> {
     /// client.
     pub now: u64,
     /// Intel TCB Info for TDX, JSON as Intel serves it, for the FMSPC of
-    /// the platform, and its PEM signing chain.
+    /// the platform, and the Intel QE Identity for TDX.
     pub tcb_info: &'a [u8],
+    pub qe_identity: &'a [u8],
+    /// The PEM chain that signed both: the TCB Signing certificate and,
+    /// optionally, the root.
     pub tcb_chain: &'a [u8],
-    /// The lowest TCB evaluation data number the TCB Info may carry.
+    /// The lowest TCB evaluation data number either document may carry.
     pub min_tcb_evaluation: u32,
     /// The worst grade Intel may give the platform and the TDX module.
     pub worst_tcb: TcbGrade,
@@ -71,7 +74,7 @@ pub struct TdxVerdict {
     pub version: u16,
     pub tee_tcb_svn: [u8; 16],
     pub fmspc: [u8; 6],
-    /// The worse of the platform and TDX module grades.
+    /// The worst of the platform, TDX module and quoting enclave grades.
     pub tcb: TcbGrade,
     pub release: usize,
     /// RTMR 3, reported as the running system left it.

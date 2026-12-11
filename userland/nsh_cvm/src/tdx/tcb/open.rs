@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Opening TCB Info as Intel serves it: `{"tcbInfo":{...},"signature":"..."}`
+//! Opening Intel collateral as Intel serves it, TCB Info here and the QE
+//! Identity in `qe`: `{"tcbInfo":{...},"signature":"..."}`
 //! with the signing chain beside it. The signature, ECDSA P-256 over
 //! SHA-256 of the exact bytes of the `tcbInfo` value, must verify under the
 //! Intel SGX TCB Signing certificate, which the pinned Intel SGX Root CA
@@ -23,7 +24,7 @@
 
 use super::doc::{read, TcbInfo};
 use super::field::hex_bytes;
-use crate::json::parse;
+use crate::json::{parse, Node};
 use crate::tdx::pck::ROOT;
 use crate::tdx::pem;
 use crate::x509::{parse as cert, verify_p256, Key};
@@ -45,19 +46,33 @@ fn signer_key(chain: &[u8]) -> Option<[u8; 65]> {
     (named && signer.signed_by(&root)).then_some(*key)
 }
 
-/// The TCB Info in `doc`, signed under `chain`, current at `now` and at
-/// evaluation `min_evaluation` or later; None otherwise.
-pub fn open(doc: &[u8], chain: &[u8], now: u64, min_evaluation: u32) -> Option<TcbInfo> {
+/// `read` of the `member` value of `doc`, when the `signature` beside it
+/// verifies over the exact bytes of that value under `chain`.
+pub fn signed<T>(
+    doc: &[u8],
+    chain: &[u8],
+    member: &[u8],
+    read: impl FnOnce(&Node<'_>) -> Option<T>,
+) -> Option<T> {
     let top = parse(doc)?;
-    let (body, sig) = (top.get(b"tcbInfo")?, top.get(b"signature")?.str()?);
+    let (body, sig) = (top.get(member)?, top.get(b"signature")?.str()?);
     let sig: [u8; 64] = hex_bytes(sig)?;
     let (r, s) = sig.split_at(32);
     let digest = Sha256::digest(body.raw);
     let key = signer_key(chain)?;
-    if !verify_p256(&key, &digest, r.try_into().ok()?, s.try_into().ok()?) {
-        return None;
-    }
-    let info = read(body)?;
-    let current = info.issued <= now && now < info.next_update;
-    (current && info.evaluation >= min_evaluation).then_some(info)
+    verify_p256(&key, &digest, r.try_into().ok()?, s.try_into().ok()?).then_some(())?;
+    read(body)
+}
+
+/// Whether a document issued at `issued`, next updated at `next` and at
+/// evaluation `evaluation` is current at `now` and at `min` or later.
+pub fn current(issued: u64, next: u64, evaluation: u32, now: u64, min: u32) -> bool {
+    issued <= now && now < next && evaluation >= min
+}
+
+/// The TCB Info in `doc`, signed under `chain`, current at `now` and at
+/// evaluation `min_evaluation` or later; None otherwise.
+pub fn open(doc: &[u8], chain: &[u8], now: u64, min_evaluation: u32) -> Option<TcbInfo> {
+    let info = signed(doc, chain, b"tcbInfo", read)?;
+    current(info.issued, info.next_update, info.evaluation, now, min_evaluation).then_some(info)
 }
