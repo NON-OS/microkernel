@@ -5193,6 +5193,15 @@ else
     fail_with "third_party/pqclean differs from the hash PROVENANCE.md pins"
 fi
 
+# The vendored minimp3 is the bytes its provenance pins: upstream ca7c706 and
+# two security lines (NKA-2026-067).
+if mp3_out="$(bash nonos-ci/check-minimp3-pin.sh 2>&1)"; then
+    note ok "third_party/minimp3 matches the hashes its PROVENANCE.md pins (check-minimp3-pin)"
+else
+    printf '%s\n' "${mp3_out}" >&2
+    fail_with "third_party/minimp3 differs from the hashes PROVENANCE.md pins"
+fi
+
 # The release workflow runs these checks and ships nothing past them
 # (NKA-2026-066).
 if rel_out="$(python3 nonos-ci/release_static_check.py 2>&1)"; then
