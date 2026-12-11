@@ -19,6 +19,7 @@ citation.
 """
 import os
 import re
+import subprocess
 
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 LINK = re.compile(r"\[((?:[^\[\]]|\[[^\]]*\])*)\]\(([^)\s]+)(?:\s+\"([^\"]*)\")?\)")
@@ -40,7 +41,10 @@ class Cite:
 
 
 def top_dirs(root):
-    return {d for d in os.listdir(root) if os.path.isdir(os.path.join(root, d)) and not d.startswith(".")}
+    """The top-level directories that hold a tracked file. Build output such
+    as target/ is not tracked, so a path into it is never a citation."""
+    out = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, text=True).stdout
+    return {f.split("/")[0] for f in out.split("\0") if "/" in f and not f.startswith(".")}
 
 
 def repo_path(root, page, target):
