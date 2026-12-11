@@ -25,6 +25,7 @@ pub mod constants;
 pub mod context;
 pub mod fpu;
 pub mod frames;
+#[cfg(target_arch = "x86_64")]
 pub mod ret_paths;
 #[cfg(target_arch = "x86_64")]
 pub mod transitions;
