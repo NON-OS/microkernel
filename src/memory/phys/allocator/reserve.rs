@@ -50,12 +50,15 @@ pub fn phys_reserve(start: u64, end: u64) {
  * usable regions, ordered by start.
  */
 pub fn phys_keep_usable(sorted: &[(u64, u64)]) {
-    super::api::locked(|state| {
-        if !state.is_initialized() {
-            return;
-        }
-        let (start, end) = super::managed_range(state);
-        let bytes = walk_usable(sorted, start, end, |a, b| reserve_range(state, a, b));
-        state.usable_frames = ((bytes / PAGE_SIZE_U64) as usize).min(state.frame_count);
-    })
+    super::api::locked(|state| keep_usable_in(state, sorted))
+}
+
+/// phys_keep_usable on a state whose lock the caller holds (heap_init.rs).
+pub(super) fn keep_usable_in(state: &mut AllocatorState, sorted: &[(u64, u64)]) {
+    if !state.is_initialized() {
+        return;
+    }
+    let (start, end) = super::managed_range(state);
+    let bytes = walk_usable(sorted, start, end, |a, b| reserve_range(state, a, b));
+    state.usable_frames = ((bytes / PAGE_SIZE_U64) as usize).min(state.frame_count);
 }

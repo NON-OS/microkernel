@@ -22,38 +22,44 @@ use crate::memory::addr::PhysAddr;
 use crate::sys::serial;
 
 use super::boot_frames::reserve_boot_frames;
-use super::fallback::{clipped, largest, whole_span};
+use super::bring_up::{bring_up, Refusal, Steps};
 use super::low_dma::find_low_dma_region;
-use super::span::{reserve_gaps, say_managed};
+use super::span::{keep_ram, say_managed};
 
 pub(crate) fn init_memory(handoff: &BootHandoffV1) {
     /*
      * The allocator manages the span from the lowest usable frame to the
-     * highest, every frame between regions marked in use before anything
-     * allocates. When the bitmap of that span cannot be had it manages the
-     * largest usable region alone. Both come from the map of the firmware and
-     * nothing else: with no usable memory in it the kernel does not boot.
+     * highest, every frame between regions marked in use in the same hold
+     * of its lock as its init. When the bitmap of that span cannot be had it
+     * manages the largest usable region alone. Both come from the
+     * firmware map and nothing else (bring_up.rs): with no usable memory
+     * in it the kernel does not boot.
      */
     // SAFETY: the handoff is that of the loader, checked by the entry; its map is
     // the entry array the loader left, read through the direct map.
-    let raw: Vec<(u64, u64)> = unsafe { handoff.mmap.usable_regions().collect() };
-    let usable = clipped(&raw, crate::memory::phys::MAX_PHYSICAL_MEMORY);
-    let Some(span) = whole_span(&usable) else {
-        refuse(b"[MEM] FATAL: the loader's memory map has no usable memory; not booting")
+    let mut raw: Vec<(u64, u64)> = unsafe { handoff.mmap.usable_regions().collect() };
+    raw.sort_unstable();
+    let manage = &mut |(start, end): (u64, u64)| {
+        crate::memory::phys::init_keeping(PhysAddr::new(start), PhysAddr::new(end), Some(&raw)).is_ok()
     };
-    let managed = if manage(span) {
-        span
-    } else {
-        serial::println(b"[MEM] the whole span refused; managing the largest region");
-        match largest(&usable) {
-            Some(r) if manage(r) => r,
-            _ => refuse(b"[MEM] FATAL: the frame allocator could not start; not booting"),
+    let steps = Steps {
+        manage,
+        reserve_boot: &mut || reserve_boot_frames(handoff),
+        say: &mut |line| serial::println(line),
+    };
+    let managed = match bring_up(&raw, crate::memory::phys::MAX_PHYSICAL_MEMORY, steps) {
+        Ok(span) => span,
+        Err(Refusal::NoUsableMemory) => {
+            refuse(b"[MEM] FATAL: the loader's memory map has no usable memory; not booting")
+        }
+        Err(Refusal::AllocatorRefused) => {
+            refuse(b"[MEM] FATAL: the frame allocator could not start; not booting")
+        }
+        Err(Refusal::TablesUnreadable) => {
+            refuse(b"[MEM] FATAL: the live page tables could not be read; not booting")
         }
     };
-    reserve_gaps(handoff);
-    if !reserve_boot_frames(handoff) {
-        refuse(b"[MEM] FATAL: the live page tables could not be read; not booting");
-    }
+    keep_ram(handoff);
     say_managed(managed.0, managed.1);
     /*
      * The low DMA pool is carved from usable memory below 4 GiB and its
@@ -63,10 +69,6 @@ pub(crate) fn init_memory(handoff: &BootHandoffV1) {
     crate::memory::phys::reserve(dma_base, dma_base + dma_pages as u64 * 0x1000);
     crate::hardware::broker::dma::init_display_pool();
     crate::hardware::broker::dma::init_low32_pool(dma_base, dma_pages);
-}
-
-fn manage((start, end): (u64, u64)) -> bool {
-    crate::memory::phys::init(PhysAddr::new(start), PhysAddr::new(end)).is_ok()
 }
 
 fn refuse(why: &[u8]) -> ! {

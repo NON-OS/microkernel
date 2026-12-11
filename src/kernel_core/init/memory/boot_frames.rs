@@ -16,7 +16,7 @@
 
 //! Frames the running kernel stands on, reserved by what they are: the
 //! loader stack under us, every page table CR3 names, the handoff, the
-//! memory map and the command line. The map files them as loader data,
+//! memory map, the command line and the modules array (boot_ranges.rs). The map files them as loader data,
 //! which reserve_gaps keeps already; reserving them here as well means a
 //! map that misfiled one cannot have the allocator hand it out and zero it.
 
@@ -24,25 +24,27 @@ use crate::boot::handoff::BootHandoffV1;
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::phys::reserve;
 
+use super::boot_ranges::{cmdline_len, ranges, Stood};
+
 const PAGE: u64 = 0x1000;
-/// The stack of the loader is 16 pages (nonos-bootloader handoff/prepare/alloc.rs)
-/// and the stack pointer lies inside it: this much either side covers it.
-const STACK_REACH: u64 = 16 * PAGE;
 
 /// Reserve them all. False when the page tables could not be read whole:
 /// the boot cannot then know which frames the CPU is walking.
 pub(super) fn reserve_boot_frames(handoff: &BootHandoffV1) -> bool {
     let here = 0u8;
-    let sp = core::hint::black_box(core::ptr::addr_of!(here)) as u64 & !(PAGE - 1);
-    reserve_virt(sp.saturating_sub(STACK_REACH), sp.saturating_add(STACK_REACH));
-    let at = handoff as *const BootHandoffV1 as u64;
-    reserve_virt(at, at.saturating_add(core::mem::size_of::<BootHandoffV1>() as u64));
     let m = &handoff.mmap;
-    let map_len = (m.entry_size as u64).saturating_mul(m.entry_count as u64);
-    reserve(m.ptr, m.ptr.saturating_add(map_len));
-    if handoff.cmdline_ptr != 0 {
-        reserve(handoff.cmdline_ptr, handoff.cmdline_ptr.saturating_add(PAGE));
-    }
+    let cmd = handoff.cmdline_ptr;
+    let module = core::mem::size_of::<crate::boot::handoff::Module>() as u64;
+    let stood = Stood {
+        sp: core::hint::black_box(core::ptr::addr_of!(here)) as u64,
+        handoff: (handoff as *const BootHandoffV1 as u64, core::mem::size_of::<BootHandoffV1>() as u64),
+        mmap: (m.ptr, (m.entry_size as u64).saturating_mul(m.entry_count as u64)),
+        cmdline: (cmd, if cmd == 0 { 0 } else { cmdline_len(cmd, &read_byte) }),
+        modules: (handoff.modules.ptr, (handoff.modules.count as u64).saturating_mul(module)),
+    };
+    let (virt, phys) = ranges(&stood);
+    virt.into_iter().for_each(|(a, b)| reserve_virt(a, b));
+    phys.into_iter().for_each(|(a, b)| reserve(a, b));
     match super::table_walk::table_frames(crate::arch::paging::read_root(), &read_entry) {
         Some(frames) => {
             frames.into_iter().for_each(|f| reserve(f, f + PAGE));
@@ -50,6 +52,15 @@ pub(super) fn reserve_boot_frames(handoff: &BootHandoffV1) -> bool {
         }
         None => false,
     }
+}
+
+/// One byte at physical `at`, through the direct map.
+fn read_byte(at: u64) -> Option<u8> {
+    let va = crate::memory::unified::phys_to_virt(PhysAddr::new(at))?;
+    // SAFETY: phys_to_virt gave a direct-map address, and the direct map
+    // maps every frame below its size; a one-byte read of the loader
+    // command line, which it left in its own data, changes nothing.
+    Some(unsafe { core::ptr::read_volatile(va.as_u64() as *const u8) })
 }
 
 /// Reserve the frame of each mapped page of `[start, end)`.

@@ -25,6 +25,12 @@
 #[path = "../../../../src/kernel_core/init/memory/fallback.rs"]
 pub mod fallback;
 #[allow(dead_code)]
+#[path = "../../../../src/kernel_core/init/memory/bring_up.rs"]
+pub mod bring_up;
+#[allow(dead_code)]
+#[path = "../../../../src/kernel_core/init/memory/boot_ranges.rs"]
+pub mod boot_ranges;
+#[allow(dead_code)]
 #[path = "../../../../src/kernel_core/init/memory/table_walk.rs"]
 pub mod table_walk;
 #[allow(dead_code)]
@@ -32,3 +38,5 @@ pub mod table_walk;
 pub mod own_frames_of;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod order_tests;

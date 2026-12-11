@@ -18,6 +18,7 @@ extern crate alloc;
 use super::super::constants::{bitmap_bytes_for_frames, BITS_PER_BYTE, PAGE_SIZE};
 use super::super::error::{PhysAllocError, PhysAllocResult};
 use super::api::locked;
+use super::reserve::keep_usable_in;
 use super::{init_with_bitmap, reserve_range};
 use crate::memory::addr::PhysAddr;
 
@@ -26,6 +27,18 @@ use crate::memory::addr::PhysAddr;
 /// the frames of bitmap cannot be found; those frames and the kernel
 /// image are reserved before anything is allocated (own_frames.rs).
 pub fn phys_init(managed_start: PhysAddr, managed_end: PhysAddr) -> PhysAllocResult<()> {
+    phys_init_keeping(managed_start, managed_end, None)
+}
+
+/// phys_init, and with `usable` (the usable regions of the firmware map, sorted)
+/// every frame of the span none covers reserved too, in the same hold of
+/// the lock: interrupts are on by now, and nothing may allocate a frame of
+/// a hole or of the memory of the loader between init and that reservation.
+pub fn phys_init_keeping(
+    managed_start: PhysAddr,
+    managed_end: PhysAddr,
+    usable: Option<&[(u64, u64)]>,
+) -> PhysAllocResult<()> {
     if locked(|s| s.is_initialized()) {
         return Err(PhysAllocError::AlreadyInitialized);
     }
@@ -46,9 +59,10 @@ pub fn phys_init(managed_start: PhysAddr, managed_end: PhysAddr) -> PhysAllocRes
         }
     };
     /*
-     * Init and the reservation of its own frames under one hold of the
-     * lock: no allocation on another cpu or in a handler can come between
-     * and take a frame the bitmap or the image stands on.
+     * Init and the reservation of its own frames, and of the holes of the map,
+     * under one hold of the lock: no allocation on another cpu or in a
+     * handler can come between and take a frame the bitmap, the image or
+     * the loader stands on.
      */
     locked(|state| {
         // SAFETY: the leaked vector is `bytes` bytes that nothing frees and
@@ -56,6 +70,9 @@ pub fn phys_init(managed_start: PhysAddr, managed_end: PhysAddr) -> PhysAllocRes
         unsafe { init_with_bitmap(state, managed_start, managed_end, bitmap, bytes)? };
         for frame in own {
             reserve_range(state, frame, frame + PAGE_SIZE as u64);
+        }
+        if let Some(sorted) = usable {
+            keep_usable_in(state, sorted);
         }
         Ok(())
     })

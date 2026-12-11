@@ -15,6 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod boot_frames;
+mod boot_ranges;
+mod bring_up;
 mod fallback;
 mod low_dma;
 mod setup;

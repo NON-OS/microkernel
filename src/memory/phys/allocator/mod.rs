@@ -25,7 +25,7 @@ mod zeroing;
 
 pub use alloc::{allocate_frame, deallocate_frame, deallocate_frame_zeroed};
 pub use api::*;
-pub use heap_init::phys_init;
+pub use heap_init::{phys_init, phys_init_keeping};
 pub use contiguous::{allocate_contiguous, free_contiguous};
 pub use init::init_with_bitmap;
 pub use query::{get_zone_stats, largest_free_run, managed_range, total_memory};

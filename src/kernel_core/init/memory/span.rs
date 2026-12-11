@@ -14,22 +14,20 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The frames between the usable regions of the firmware, and a line saying
-//! what the allocator was given.
+//! The RAM the map names of the firmware, and a line saying what the allocator
+//! was given.
 
 use crate::boot::handoff::BootHandoffV1;
 use crate::sys::serial;
 
 /*
- * Mark in use every frame of the managed span that no usable region covers:
- * holes, MMIO windows, firmware and the data of the loader. What the regions
- * cover is the RAM every total-memory figure reports, not the span.
+ * Record what RAM the map names: what every total-memory figure reports,
+ * and what the direct map may read. The holes of the managed span were
+ * reserved with the init of the allocator, in the same hold of its lock
+ * (phys::init_keeping).
  */
-pub(super) fn reserve_gaps(handoff: &BootHandoffV1) {
-    let mut usable: alloc::vec::Vec<(u64, u64)> =
-        unsafe { handoff.mmap.usable_regions().collect() };
-    usable.sort_unstable();
-    crate::memory::phys::keep_usable(&usable);
+pub(super) fn keep_ram(handoff: &BootHandoffV1) {
+    // SAFETY: as init_memory read of the same map.
     let mut ram: alloc::vec::Vec<(u64, u64)> = unsafe { handoff.mmap.ram_regions().collect() };
     ram.sort_unstable();
     crate::memory::phys::keep_ram(&ram);

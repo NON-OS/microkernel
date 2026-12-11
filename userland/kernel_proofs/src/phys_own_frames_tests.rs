@@ -44,7 +44,7 @@ fn its_own_frames_are_found_first_and_reserved_under_the_init_lock() {
     let found = heap.find("own_frames::own_frames(bitmap,bytes)").expect("found");
     let one = heap.find("locked(|state|{").expect("one hold");
     let init = heap.find("init_with_bitmap(state,managed_start,managed_end,bitmap,bytes)?").expect("init");
-    let kept = heap.find("forframeinown{reserve_range(state,frame,frame+PAGE_SIZEasu64);}Ok(())})").expect("kept");
+    let kept = heap.find("forframeinown{reserve_range(state,frame,frame+PAGE_SIZEasu64);}").expect("kept");
     assert!(found < one && one < init && init < kept);
     assert_eq!(heap.matches("locked(").count(), 2, "the early check and the one hold");
     assert!(heap.contains("Noneifcfg!(target_arch=\"x86_64\")=>returnErr(PhysAllocError::InvalidBitmapPointer)"));
@@ -61,4 +61,20 @@ fn the_allocator_lock_is_held_only_with_interrupts_off() {
     assert!(api.contains("staticALLOCATOR:Mutex<AllocatorState>") && !api.contains("pub(super)staticALLOCATOR"));
     assert_eq!(api.matches("ALLOCATOR.lock()").count(), 1, "one taker");
     assert!(api.contains("crate::arch::run_without_interrupts(||f(&mutALLOCATOR.lock()))"));
+}
+
+const SETUP: &str = include_str!("../../../src/kernel_core/init/memory/setup.rs");
+
+/// Interrupts are on by the time the boot inits the allocator, so the map
+/// holes are reserved in the same hold of the lock as the init itself, and
+/// the boot asks for that.
+#[test]
+fn the_maps_holes_are_reserved_in_the_init_hold() {
+    let heap = flat(HEAP_INIT);
+    let hold = heap.find("locked(|state|{").expect("one hold");
+    let end = hold + heap[hold..].find("Ok(())})").expect("its end");
+    let keep = heap.find("ifletSome(sorted)=usable{keep_usable_in(state,sorted);}").expect("holes");
+    assert!(hold < keep && keep < end);
+    assert!(flat(SETUP).contains("crate::memory::phys::init_keeping(PhysAddr::new(start),PhysAddr::new(end),Some(&raw))"));
+    assert!(!flat(SETUP).contains("keep_usable("), "no second hold for the holes");
 }
