@@ -1,0 +1,78 @@
+# Firmware from the user macOS
+
+Some devices on an Apple silicon Mac run only with firmware Apple ships in
+macOS. The trackpad is the first: its multi-touch controller is sent a
+firmware payload before it reports touches. NØNOS never ships or
+redistributes Apple firmware. The installer, running in the user macOS
+on the same machine, reads the firmware from that macOS, read only, and
+copies it into the boot partition of NØNOS beside a manifest. At boot the kernel
+sends a firmware file to a device only if the manifest lists it with the
+size and SHA-256 the file has.
+
+## Where the files are found
+
+The way of the Asahi installer (AsahiLinux/asahi-installer at 0259acb983e7,
+`src/stub.py`, `collect_firmware`, and `asahi_firmware/multitouch.py`):
+
+1. The boot of the macOS system caches (`bless2`) name its restore bundle
+   (`RestoreBundlePath`) on the Preboot volume.
+2. The build manifest of the bundle has one identity for this machine; its
+   entries marked `IsFUDFirmware`, loaded by neither iBoot stage and
+   ending `.im4p`, are the device firmware images.
+3. An image whose key begins `C1FD` is the multi-touch firmware of a trackpad.
+   Its payload is a property list, which is serialised into a `HIDF` file
+   as `multitouch.py` does (`plist_to_bin_trackpad`).
+
+Nothing else is read, and nothing on the macOS volumes is written.
+
+## Which files
+
+| File | From | Used by |
+|---|---|---|
+| `tpmtfw-<machine>.bin` | the `C1FD` image for this machine | the interface of the trackpad on MTP ([input.md](input.md)) |
+
+The M5 image key and machine name are taken from its build manifest at
+the M5 run, and recorded here then.
+
+A `HIDF` file is five le32 words (magic `HIDF`, version 1, the header
+length, the payload length, and the offset of the byte that names the
+interface) and the payload. `firmware_hidf.rs` refuses a file shorter than
+its header, of another magic or version, or whose payload or interface
+byte lies past the file.
+
+## The manifest
+
+`firmware.manifest`, in the boot partition `firmware/` directory beside
+the files:
+
+```text
+NONOS-FIRMWARE 1
+macos <version> <build>
+file <sha256, 64 lowercase hex> <size, decimal> <name>
+```
+
+One `file` line per file, at most 16. A name is `[a-z0-9._-]`, at most 64
+bytes, and appears once. The whole manifest is at most 4 KiB. The installer
+also says in words which files it took and from which macOS version and
+build. `firmware_manifest.rs` refuses a manifest out of form anywhere,
+whole, and a file not listed or of another size or hash.
+
+## At boot
+
+| Case | What happens |
+|---|---|
+| Listed, size and hash match | the payload is sent to the device |
+| Missing, unlisted, or size or hash differ | the trackpad stays off and a line says which file and why; the keyboard keeps working |
+| No manifest, or one out of form | every device that needs firmware stays off, each with a line |
+
+The manifest is measured into the boot log and the attestation document,
+so what a machine ran its trackpad with can be shown.
+
+## What is built, and what is not
+
+| Part | State |
+|---|---|
+| The manifest form and the check of a file against it | `firmware_manifest.rs`, tested (`firmware_tests.rs`) and fuzzed (`firmware`) |
+| The `HIDF` header and payload | `firmware_hidf.rs`, tested and fuzzed likewise |
+| The installer step that reads the images and writes the files and manifest | waits for the M5 run, which gives the image key |
+| Reading the manifest and files from the boot partition at boot, and measuring the manifest | not yet |

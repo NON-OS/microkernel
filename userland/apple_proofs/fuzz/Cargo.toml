@@ -117,4 +117,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "firmware"
+path = "fuzz_targets/firmware.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
