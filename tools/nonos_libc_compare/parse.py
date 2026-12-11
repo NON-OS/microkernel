@@ -23,9 +23,9 @@ reported nothing is "unfinished"."""
 import re
 from typing import NamedTuple
 
-# Only bracketed console prefixes may come before the word of the runner, so a
-# the message of test that says FAIL is not read as a verdict.
-PREFIX = r"^(?:\[[^\]]*\]\s*)*"
+# Serial can mix kernel diagnostics with the output of the suite.
+# Accept the transport and suite labels used by the conformance runners.
+PREFIX = r"^(?:\[serial\]\s*)?(?:\[(?:libc-test|libcxx-test|cpython|regrtest)\]\s*)?"
 VERDICT = re.compile(PREFIX + r"(PASS|FAIL|CRASH|TIMEOUT|SKIP) ([^\s:]+)(.*)$")
 # The regrtest runner of CPython (userland/nonos_cpython/nonos_regrtest.py): one
 # RESULT line a module. NO_TESTS is a skip; ENV_CHANGED, INTERRUPTED and
