@@ -26,6 +26,7 @@ impl MmuError {
             Self::NotMapped => "Not mapped",
             Self::NoPageTableLoaded => "No page table loaded",
             Self::AlreadyInitialized => "Already initialized",
+            Self::BlockMapped => "Address already mapped by a large page",
         }
     }
 

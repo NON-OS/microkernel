@@ -56,6 +56,8 @@ pub fn init_unified_vm() -> Result<(), &'static str> {
     // 256..511 from the active table; if every entry is zero, the
     // clone path returns `NoActivePageTable`. That mode is the
     // regression we are guarding against.
+    // SAFETY: `active` is the root this cpu runs, read from CR3, and the
+    // kernel half is entries 256..512 of it.
     let kernel_half_populated =
         unsafe { count_pml4_entries(active.as_u64(), KERNEL_HALF_START..KERNEL_HALF_END) }
             .ok_or("init_unified_vm: active PML4 is outside directmap")?;

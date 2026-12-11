@@ -33,6 +33,7 @@ impl From<&'static str> for MmuError {
                 Self::WXViolation
             }
             "Not mapped" => Self::NotMapped,
+            "Address already mapped by a large page" => Self::BlockMapped,
             "No page table loaded" | "CR3 not initialized" => Self::NoPageTableLoaded,
             _ => Self::NotInitialized,
         }

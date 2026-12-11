@@ -45,6 +45,8 @@ extern "C" {
 }
 
 pub fn kernel_sections() -> [Section; KERNEL_SECTION_COUNT] {
+    // SAFETY: only the addresses of the section symbols of the linker are taken;
+    // the bytes behind them are never read here.
     unsafe {
         [
             Section {
@@ -84,8 +86,10 @@ pub fn kernel_sections() -> [Section; KERNEL_SECTION_COUNT] {
 }
 
 pub fn kernel_start() -> u64 {
+    // SAFETY: the address of a linker symbol, not read.
     unsafe { &__kernel_image_start as *const _ as u64 }
 }
 pub fn kernel_end() -> u64 {
+    // SAFETY: the address of a linker symbol, not read.
     unsafe { &__kernel_image_end as *const _ as u64 }
 }

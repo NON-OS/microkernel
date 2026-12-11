@@ -23,10 +23,13 @@ impl MemorySafety {
     pub(super) fn check_corruption(&self, addr: u64, size: usize) -> SafetyResult<()> {
         self.corruption_detector.record_check();
         let canary = self.generate_canary(addr);
+        // SAFETY: validate_access found [addr, addr + size) inside a tracked
+        // region the kernel reads; each word is read unaligned, as `addr` may
+        // not be a multiple of 8, and only within size / 8 words.
         unsafe {
             let ptr = addr as *const u64;
             for i in 0..(size / 8) {
-                let value = ptr.add(i).read_volatile();
+                let value = ptr.add(i).read_unaligned();
                 if value == canary || value == !canary {
                     self.corruption_detector.violations.fetch_add(1, Ordering::Relaxed);
                     return Err(MemoryError::CorruptionDetected);

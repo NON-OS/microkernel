@@ -35,6 +35,13 @@ impl MMU {
         let pdpt_idx = pdpt_index(virt_addr.as_u64());
         let pd_idx = pd_index(virt_addr.as_u64());
         let pt_idx = pt_index(virt_addr.as_u64());
+        /*
+         * SAFETY: pml4_virt is the directmap view of the running root (the
+         * caller read CR3); each further table is a frame allocated here and
+         * zeroed before its entry is written, or the address in a present
+         * entry checked not to be a 1 GiB or 2 MiB block, so a block data
+         * frame is never taken for a table. Indices are below 512.
+         */
         unsafe {
             let pml4_table = pml4_virt.as_mut_ptr::<u64>();
             let pml4_entry_ptr = pml4_table.add(pml4_idx);
@@ -61,6 +68,8 @@ impl MMU {
                 );
                 *pdpt_entry_ptr = f.as_u64() | PTE_PRESENT | PTE_WRITABLE;
                 f
+            } else if *pdpt_entry_ptr & PTE_HUGE_PAGE != 0 {
+                return Err(MmuError::BlockMapped);
             } else {
                 PhysAddr::new(pte_address(*pdpt_entry_ptr))
             };
@@ -75,6 +84,8 @@ impl MMU {
                 );
                 *pd_entry_ptr = f.as_u64() | PTE_PRESENT | PTE_WRITABLE;
                 f
+            } else if *pd_entry_ptr & PTE_HUGE_PAGE != 0 {
+                return Err(MmuError::BlockMapped);
             } else {
                 PhysAddr::new(pte_address(*pd_entry_ptr))
             };

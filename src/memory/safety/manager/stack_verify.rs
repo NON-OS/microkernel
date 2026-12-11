@@ -35,8 +35,11 @@ pub fn verify_stack_integrity() -> bool {
     for region in layout::get_all_stack_regions() {
         if current_rsp >= region.base && current_rsp < region.base + region.size as u64 {
             let canary_addr = region.base + region.size as u64 - 8;
+            // SAFETY: rsp lies in this region, so it is the live stack this cpu
+            // runs on, mapped; its top word holds the canary, read unaligned
+            // in case the end of the region is not a multiple of 8.
             unsafe {
-                let canary = (canary_addr as *const u64).read_volatile();
+                let canary = (canary_addr as *const u64).read_unaligned();
                 if canary != CANARY_BASE {
                     return false;
                 }

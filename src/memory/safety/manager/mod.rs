@@ -20,7 +20,6 @@ mod detector;
 mod guards;
 mod helpers;
 mod patterns;
-mod safe_ops;
 mod stack_verify;
 mod state;
 mod stats;
@@ -28,7 +27,6 @@ mod validate;
 
 pub use api::{init, set_protection_level, validate_execute, validate_read, validate_write};
 pub use guards::get_guard_regions;
-pub use safe_ops::{safe_copy, safe_zero};
 pub use stack_verify::verify_stack_integrity;
 pub use state::REGIONS;
 pub use stats::{check_integrity, get_stats, last_corruption_check};

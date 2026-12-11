@@ -23,6 +23,7 @@ pub enum MmuError {
     NotMapped,
     NoPageTableLoaded,
     AlreadyInitialized,
+    BlockMapped,
 }
 
 pub type MmuResult<T> = Result<T, MmuError>;

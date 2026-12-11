@@ -63,3 +63,7 @@ pub mod mmio_fit;
 /// A copy-on-write fault copies from the frame of the page.
 #[path = "cow_copy_tests.rs"]
 mod cow_copy_tests;
+
+/// The mapper of the MMU refuses a large page before following it.
+#[path = "mmu_block_tests.rs"]
+mod mmu_block_tests;
