@@ -25,6 +25,10 @@
 mod map_loop;
 
 #[cfg(test)]
+mod kernel_tests;
+#[cfg(test)]
 mod race_tests;
+#[cfg(test)]
+mod rec;
 #[cfg(test)]
 mod tests;

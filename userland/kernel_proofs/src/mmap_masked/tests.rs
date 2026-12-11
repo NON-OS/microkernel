@@ -15,65 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
-use super::map_loop::{map_loop, MapOps, WINDOW_PAGES};
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Step {
-    Serve,
-    Window,
-    Alloc(u32),
-    Zero(u32),
-    Map(usize, u32),
-    Free(u32),
-    Rollback(usize),
-}
-
-#[derive(Default)]
-struct Rec {
-    steps: Vec<Step>,
-    next: u32,
-    /// The allocation, or the map, that fails: by page index.
-    fail_alloc: Option<usize>,
-    fail_map: Option<usize>,
-    allocs: usize,
-}
-
-impl MapOps for Rec {
-    type Frame = u32;
-    fn serve_shootdowns(&mut self) {
-        self.steps.push(Step::Serve);
-    }
-    fn window(&mut self) {
-        self.steps.push(Step::Window);
-    }
-    fn allocate(&mut self) -> Option<u32> {
-        let i = self.allocs;
-        self.allocs += 1;
-        if self.fail_alloc == Some(i) {
-            return None;
-        }
-        self.next += 1;
-        self.steps.push(Step::Alloc(self.next));
-        Some(self.next)
-    }
-    fn zero(&mut self, f: u32) {
-        self.steps.push(Step::Zero(f));
-    }
-    fn map(&mut self, i: usize, f: u32) -> bool {
-        self.steps.push(Step::Map(i, f));
-        self.fail_map != Some(i)
-    }
-    fn free(&mut self, f: u32) {
-        self.steps.push(Step::Free(f));
-    }
-    fn rollback(&mut self, mapped: usize) {
-        self.steps.push(Step::Rollback(mapped));
-    }
-}
-
-fn run(pages: usize, rec: &mut Rec) -> bool {
-    map_loop(rec, pages)
-}
+use super::map_loop::WINDOW_PAGES;
+use super::rec::{run, Rec, Step};
 
 #[test]
 fn every_frame_is_zeroed_before_it_is_mapped_and_mapped_once() {
@@ -149,48 +92,4 @@ fn a_page_that_cannot_be_mapped_frees_its_frame_then_undoes_the_rest() {
         assert_eq!(r.steps[n - 3], Step::Map(at, at as u32 + 1));
         assert_eq!((r.steps[n - 2], r.steps[n - 1]), (Step::Free(at as u32 + 1), Step::Rollback(at)));
     }
-}
-
-/// map_fresh.rs, map_kernel.rs and window.rs without whitespace: the
-/// kernel half, read as text.
-fn kernel_side() -> String {
-    ["map_fresh.rs", "map_kernel.rs", "window.rs"]
-        .iter()
-        .map(|f| {
-            let path = format!("{}/../../src/syscall/microkernel/memory/va/{f}", env!("CARGO_MANIFEST_DIR"));
-            std::fs::read_to_string(path).unwrap()
-        })
-        .collect::<String>()
-        .chars()
-        .filter(|c| !c.is_whitespace())
-        .collect()
-}
-
-#[test]
-fn the_kernels_window_opens_only_a_masked_cpu_and_masks_it_again() {
-    let k = kernel_side();
-    let at = k.find("fnwindow(&mutself){").expect("the kernel's window");
-    let window = &k[at..at + k[at..].find("fnallocate").unwrap()];
-    assert!(window.contains("super::window::take_pending_interrupts();"));
-    let at = k.find("pub(super)fntake_pending_interrupts(){").expect("the shared window");
-    let body = &k[at..];
-    assert!(
-        body.contains("ifcrate::arch::cpu::interrupts_enabled(){return;}"),
-        "a CPU already taking interrupts is left as it is"
-    );
-    let open = body.find("crate::arch::enable_interrupts();").expect("opened");
-    let shadow = body.find("core::hint::spin_loop();").expect("one instruction in STI's shadow");
-    let close = body.find("crate::arch::disable_interrupts();").expect("masked again");
-    assert!(open < shadow && shadow < close);
-}
-
-#[test]
-fn mkmmap_backs_its_range_through_the_loop_with_the_kernels_own_steps() {
-    let k = kernel_side();
-    assert!(k.contains("letmutkernel=Kernel{base,perms,taken:false};ifmap_loop(&mutkernel,pagesasusize)"), "map_fresh goes through map_loop");
-    assert!(k.contains("crate::memory::frame_alloc::zero_frame(frame);"), "zero is the allocator's zeroing");
-    assert!(k.contains("matchmap_page_fresh(va,frame,self.perms){Ok(())=>true,"));
-    assert!(k.contains("crate::smp::serve_shootdowns();"));
-    assert!(k.contains("rollback_mapped_pages(self.base,mapped);"));
-    assert!(k.contains("letlen=pages*PAGE_SIZEasu64;let_busy=crate::kernel_core::surface_registry::pin::busy::begin(base,len);"));
 }
