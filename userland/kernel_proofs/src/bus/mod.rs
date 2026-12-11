@@ -12,6 +12,11 @@ mod boot_command;
 #[cfg(test)]
 mod boot_command_tests;
 #[cfg(test)]
+#[path = "../../../../src/bus/pci/assign/clear.rs"]
+mod clear;
+#[cfg(test)]
+mod clear_tests;
+#[cfg(test)]
 #[path = "../../../../src/bus/pci/assign/held.rs"]
 mod held;
 #[cfg(test)]
