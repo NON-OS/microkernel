@@ -103,7 +103,7 @@ print(n)
 # Theorems whose axiom profile actually names a bv_decide axiom. This is lower
 # than the call count: the tactic only generates an axiom when it reaches the
 # solver, and a goal it closes by reduction adds nothing.
-sat_carriers=11
+sat_carriers=3
 
 # --- Other proof systems ---
 verus_files=$(find verification/verus -name '*.rs' 2>/dev/null | wc -l | tr -d ' ')

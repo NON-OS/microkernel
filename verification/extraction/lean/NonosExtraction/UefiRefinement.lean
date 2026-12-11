@@ -11,7 +11,7 @@ The UEFI variable attribute set, on the extracted code.
 
 `VariableAttributes` decides what the firmware is asked to do with a variable:
 whether it survives a reboot, whether the runtime can reach it, and whether a
-write has to be authenticated. Secure boot's own variables are carried in it, so
+write has to be authenticated. Secure the variables of the boot are carried in it, so
 the predicates below are read on a path where getting a flag wrong is a policy
 decision rather than a cosmetic one.
 
@@ -30,6 +30,7 @@ warning from the type.
 
 import NonosExtraction.Uefi
 import NonosExtraction.Bits
+import NonosExtraction.MaskBits
 
 open Aeneas Aeneas.Std Result
 open nonos_uefi_attrs
@@ -82,18 +83,6 @@ theorem the_join_is_above_both (a b : Std.U32) : join a b = ok (a ||| b) := by
   unfold join
   simp only [Std.lift, bind_tc_ok]
 
-/-- Anything the meet produces is contained in both arguments. Stated on the
-    bitvectors, for every pair, because this is the property a caller relies on
-    when it narrows a set before handing it to the firmware. -/
-theorem the_meet_is_contained_in_both (a b : BitVec 32) :
-    ((a &&& b) &&& a = a &&& b) ∧ ((a &&& b) &&& b = a &&& b) := by
-  bv_decide
-
-/-- The join contains both, likewise. -/
-theorem the_join_contains_both (a b : BitVec 32) :
-    ((a ||| b) &&& a = a) ∧ ((a ||| b) &&& b = b) := by
-  bv_decide
-
 /-! ### Emptiness -/
 
 /-- A set is reported empty exactly when it holds no flag at all. -/
@@ -126,12 +115,6 @@ theorem truncation_is_the_low_byte (w : Std.U32) :
 /-- And nothing above the eight defined flags survives it. -/
 theorem truncation_keeps_only_defined_flags (w : BitVec 32) :
     (w &&& 0xFF#32) &&& 0xFFFFFF00#32 = 0#32 := by
-  bv_decide
-
-/-- The eight flags fit inside that mask, so truncation is lossless on anything
-    the type can legitimately hold. -/
-theorem truncation_loses_nothing_defined (w : BitVec 32)
-    (h : w &&& 0xFFFFFF00#32 = 0#32) : w &&& 0xFF#32 = w := by
   bv_decide
 
 /-- The plain constructor does not mask, so it will happily build a set carrying
@@ -423,7 +406,7 @@ theorem an_empty_set_reaches_firmware_as_the_zero_word :
 /-- The word `bits` returns for a truncated set is the low byte of the word it
     was built from, for every word: 255 passes unchanged and 256 comes back as
     zero, so a set built by truncation can never hand `SetVariable` a bit at or
-    above bit 8. No kernel caller builds a set this way today; the manager's
+    above bit 8. No kernel caller builds a set this way today; the manager
     writes use the named constants or the set its own caller passed. -/
 theorem a_truncated_word_reaches_firmware_as_its_low_byte (w : Std.U32) :
     ∃ r, (do let a ← variableattributes_from_bits_truncate w; variableattributes_bits a) = ok r ∧
@@ -554,7 +537,7 @@ theorem authentication_survives_union_but_not_intersection (a b : Std.U32) :
       attributes.VariableAttributes.ENHANCED_AUTHENTICATED_ACCESS
     rfl
 
-/-- Why the manager's cache has to keep the word firmware returns.
+/-- Why the cache of the manager has to keep the word firmware returns.
     `DEFAULT_NV_BS_RT`, `NON_VOLATILE | BOOTSERVICE_ACCESS | RUNTIME_ACCESS`,
     built here from the extracted constants and `union` with
     `BOOTSERVICE_ACCESS` written as its value `2`, is non-volatile, runtime
@@ -603,14 +586,11 @@ theorem the_default_word_contradicts_the_firmware_words :
 #print axioms NonosExtraction.Uefi.containment_is_the_mask
 #print axioms NonosExtraction.Uefi.the_meet_is_below_both
 #print axioms NonosExtraction.Uefi.the_join_is_above_both
-#print axioms NonosExtraction.Uefi.the_meet_is_contained_in_both
-#print axioms NonosExtraction.Uefi.the_join_contains_both
 #print axioms NonosExtraction.Uefi.emptiness_is_zero
 #print axioms NonosExtraction.Uefi.the_empty_constructor_is_empty
 #print axioms NonosExtraction.Uefi.the_raw_word_round_trips
 #print axioms NonosExtraction.Uefi.truncation_is_the_low_byte
 #print axioms NonosExtraction.Uefi.truncation_keeps_only_defined_flags
-#print axioms NonosExtraction.Uefi.truncation_loses_nothing_defined
 #print axioms NonosExtraction.Uefi.from_bits_admits_undefined_flags
 #print axioms NonosExtraction.Uefi.non_volatile_is_bit_zero
 #print axioms NonosExtraction.Uefi.runtime_access_is_bit_two

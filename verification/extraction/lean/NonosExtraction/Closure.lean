@@ -37,11 +37,10 @@ and its statement is an equation `verifyBVExpr <expr> <cert> = true`.
 That is the same class of trust as `native_decide`: trust in compiled code, not
 in the SAT solver, whose certificate is checked.
 
-Eleven theorems across this project carry such an axiom, and `EVIDENCE.json`
-records the figure. It is lower than the number of `bv_decide` calls, because the
-tactic only generates an axiom when it reaches the solver and a goal it closes by
-reduction adds nothing. This paragraph previously said three, which was true when
-it was written and had stopped being true.
+Three theorems across this project carry such an axiom: this identity and the
+two comparisons built on it, and `EVIDENCE.json` records the figure. The other
+mask identities are proved bit by bit (`MaskBits.lean`), and a `bv_decide`
+goal closed by reduction generates no axiom.
 
 None of it reaches the core corpus under `verification/lean`, and
 `proof-corpus-root.sh` still refuses to emit a root for anything outside the three of Lean, which is the claim the release identity makes.

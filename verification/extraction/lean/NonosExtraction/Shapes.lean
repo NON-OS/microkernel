@@ -31,6 +31,7 @@ reach them.
 -/
 
 import Aeneas
+import NonosExtraction.MaskBits
 
 open Aeneas Aeneas.Std Result
 
@@ -51,23 +52,6 @@ theorem mask_is_self_contained (m : BitVec 32) : m &&& m = m := by bv_decide
     refuse. -/
 theorem the_empty_mask_is_always_carried (w : BitVec 32) : w &&& 0#32 = 0#32 := by
   bv_decide
-
-/-- Carrying a mask survives adding flags, so a caller cannot lose a capability
-    by setting an unrelated bit. -/
-theorem carrying_survives_more_flags (w m extra : BitVec 32)
-    (h : w &&& m = m) : (w ||| extra) &&& m = m := by
-  bv_decide
-
-/-- Carrying a union is carrying both halves, which is what makes a compound
-    permission test decomposable. -/
-theorem carrying_a_union_is_carrying_both (w a b : BitVec 32) :
-    ((w &&& (a ||| b)) = (a ||| b)) ↔ ((w &&& a = a) ∧ (w &&& b = b)) := by
-  bv_decide
-
-/-- Masking to a field keeps nothing outside it, which is the property a
-    truncating constructor owes its type. -/
-theorem masking_keeps_nothing_outside (w f : BitVec 32) :
-    (w &&& f) &&& (~~~f) = 0#32 := by bv_decide
 
 /-! ### Round trips
 
@@ -121,9 +105,6 @@ theorem constant_classifier_is_total {α β : Type} (v : β) :
 
 #print axioms NonosExtraction.Shapes.mask_is_self_contained
 #print axioms NonosExtraction.Shapes.the_empty_mask_is_always_carried
-#print axioms NonosExtraction.Shapes.carrying_survives_more_flags
-#print axioms NonosExtraction.Shapes.carrying_a_union_is_carrying_both
-#print axioms NonosExtraction.Shapes.masking_keeps_nothing_outside
 #print axioms NonosExtraction.Shapes.identity_round_trips
 #print axioms NonosExtraction.Shapes.truncation_does_not_round_trip
 #print axioms NonosExtraction.Shapes.constant_classifier_is_total

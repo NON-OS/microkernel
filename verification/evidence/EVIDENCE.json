@@ -9,7 +9,7 @@
       "axiom_shape": "One generated axiom per theorem, named <theorem>._native.bv_decide.ax_N, whose statement is an equation Std.Tactic.BVDecide.Reflect.verifyBVExpr <expr> <cert> = true. verifyBVExpr is a function, not the axiom; the axiom asserts that evaluating it returned true.",
       "introduced_by": "bv_decide",
       "scope": "verification/extraction only, never the core corpus. The release root hashes the extraction sources (proof-corpus-root.sh) but forms only behind the core corpus axiom gate, which admits none of these axioms.",
-      "theorems_carrying_it": 11,
+      "theorems_carrying_it": 3,
       "what_it_trusts": "That the LRAT certificate checker, run as compiled code rather than in the Lean kernel, answered correctly. The SAT solver itself is not trusted, because its certificate is checked. This is the same class of trust as native_decide."
     },
     "forbidden": [
@@ -22,8 +22,8 @@
       "harnesses": 114
     },
     "lean_extraction": {
-      "bv_decide_calls": 10,
-      "bv_decide_theorems": 11,
+      "bv_decide_calls": 4,
+      "bv_decide_theorems": 3,
       "counts": {
         "extracted": 1041,
         "proven": 1036,
