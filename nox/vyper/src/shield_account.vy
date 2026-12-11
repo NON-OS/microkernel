@@ -73,7 +73,10 @@ def validateUserOp(op: PackedUserOperation, op_hash: bytes32, missing: uint256) 
     gas_limit: uint256 = (gl >> 128) + (gl & LO) + op.preVerificationGas
     assert paid * sr.UNIT >= gas_limit * (convert(op.gasFees, uint256) & LO), "fee"
     payee: address = extract32(op.callData, 36, output_type=address)
-    batch.verify(op.signature, h, sr.gasbind(op.accountGasLimits, op.preVerificationGas, op.gasFees), payee)
+    # Inline: an internal call would copy the proof, and memory costs grow
+    # quadratically (it more than doubled the pool share of validation).
+    d: bytes32 = sr.batch(h, sr.gasbind(op.accountGasLimits, op.preVerificationGas, op.gasFees), payee)
+    assert staticcall batch.Verifier(config.VERIFIER).verify(op.signature, d), "proof"
     if missing > 0:
         gas.draw(missing)
         send(config.ENTRY, missing, gas=PREFUND_GAS)

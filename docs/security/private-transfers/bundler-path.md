@@ -118,18 +118,20 @@ use; the difference funds later prefunds.
 at 500,000 gas (`MAX_VERIFICATION_GAS`). Validation includes the proof check.
 Measured:
 
-| Rate | Validation, N = 1 | N = 8 | N = 32 |
-|---|---:|---:|---:|
-| 2^-4 | 1,179,476 | 1,227,657 | 1,392,811 |
-| 2^-8 | 702,206 | 750,387 | 915,541 |
-| 2^-12 | 577,712 | 625,893 | 791,047 |
-| 2^-16 | 505,121 | 553,302 | 718,456 |
+| Rate | Validation, N = 1 | the share of Pool | N = 8 | the share of Pool |
+|---|---:|---:|---:|---:|
+| 2^-4 | 1,185,734 | 185,734 | 1,259,171 | 259,171 |
+| 2^-8 | 708,464 | 168,464 | 781,901 | 241,901 |
+| 2^-12 | 583,970 | 163,970 | 657,407 | 237,407 |
+| 2^-16 | 511,379 | 161,379 | 584,816 | 234,816 |
 
-Every modelled final layer is over the cap. Public bundlers will not carry
-these operations unless the verifier executes in about 330,000 gas at N = 1
-and about 290,000 at N = 8. Of the validation total, the share of the pool is
-about 155,000 at N = 1 and 7,000 for each further transfer, of which about
-50,000 comes from the memory layout of Vyper around the proof. The pool share
-can be reduced; the budget of the verifier is the requirement this design hands
-to NON-OS/STARKs. Until a final layer meets it, the ERC-4337 path exists in
-the contract but no public bundler will take it.
+Every modelled final layer is over the cap. The share of the pool grows with the
+the size of proof, because the proof is copied into memory once to call the
+verifier. The pool calls the verifier inline for that reason: passing the
+proof through an internal function copied it again and raised the pool
+share above 400,000. Public bundlers will carry these operations only if the
+verifier executes in about 335,000 gas at N = 1 and about 265,000 at N = 8,
+for a proof near 37 KB. That budget is the requirement this design hands to
+NON-OS/STARKs; `test_shield_gas.py` fails if the share of the pool at N = 1 ever
+leaves the verifier less than 300,000. Until a final layer meets it, the
+ERC-4337 path exists in the contract but no public bundler will take it.

@@ -30,7 +30,7 @@ and the public fields every transfer carries.
    transfer, and none can be required later.
 3. A target of under 600,000 gas per private transfer on Ethereum, intrinsic
    and calldata gas included, with the EIP-7623 calldata floor applied.
-   [Proofs and gas](private-transfers/proofs.md) says exactly where it holds: per transfer, in batches of 3 to 6
+   [Proofs and gas](private-transfers/proofs.md) says exactly where it holds: per transfer, in batches of 4 to 6
    or more, with the modelled figures of the final layer.
 4. No owner, pause, upgrade or setter; every parameter fixed at deployment,
    under the same rules as the NOX contracts in `nox/vyper`. Contracts in
@@ -74,7 +74,7 @@ EVM, and even then it stays large on the wire.
 
 | Id | Risk | Bound or mitigation |
 |---|---|---|
-| R-1 | A lone transfer costs 1.5M to 3.2M gas | aggregation: under 600,000 per transfer from N = 3 to 6, with the model of the final layer at ±30% |
+| R-1 | A lone transfer costs 1.5M to 3.2M gas | aggregation: under 600,000 per transfer from N = 4 to 6, with the model of the final layer at ±30% |
 | R-2 | No public bundler carries the pool until the verifier fits the 500,000 validation cap | the verifier budget handed to NON-OS/STARKs; paths 2 and 3 meanwhile |
 | R-3 | Aggregators are optional, so a quiet pool has none | the user proves N = 1 alone; the cost is R-1 |
 | R-4 | Proposals to raise the calldata floor further would raise every figure here | proof size is the lever; tracked with the final layer |

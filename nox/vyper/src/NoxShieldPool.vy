@@ -83,7 +83,7 @@ def settle(records: Bytes[batch.RECORDS_MAX], proof: Bytes[batch.PROOF_MAX], pay
                 assert extcall Token(config.TOKEN).transferFrom(msg.sender, self, a_in), "deposit"
         h = sr.link(h, keccak256(slice(records, i * sr.RECORD, sr.RECORD)))
     assert msg.value == eth_in, "value"
-    batch.verify(proof, h, empty(bytes32), payee)
+    assert staticcall batch.Verifier(config.VERIFIER).verify(proof, sr.batch(h, empty(bytes32), payee)), "proof"
     batch.apply(records, n)
     if paid > 0:
         send(payee, paid * sr.UNIT)

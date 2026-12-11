@@ -68,28 +68,30 @@ about 2^12 rows by 80 columns, ±30% until built):
 
 ## Gas per transfer, measured on the pool
 
-Each cell is a whole transaction: the pool prototype settling N transfers,
-with a proof of the model size in calldata and a stand-in verifier that
-burns the execution gas of the model. Pool execution, calldata and the EIP-7623
-floor are measured; the share of the verifier is that of the model. Each transfer here
-withdraws to an address with no ETH, the most expensive case measured.
+Each cell is a whole transaction: `NoxShieldPool` settling N transfers, with
+a proof of the model size in calldata and a stand-in verifier that burns
+the execution gas of the model (`nox/vyper/tests/test_shield_gas.py`). Pool
+execution, calldata and the EIP-7623 floor are measured; the verifier
+share is that of the model. Each transfer withdraws ETH to an address with no
+balance, the costliest case. Figures move by a few thousand gas between runs
+with the zero bytes of random fields.
 
-| Rate | N = 1 | N = 2 | N = 3 | N = 8 | N = 32 | Smallest N under 600,000 |
-|---|---:|---:|---:|---:|---:|---|
-| 2^-4 | 3,200,540 | 1,632,745 | 1,109,856 | 456,940 | 205,880 | 6 (587,468) |
-| 2^-8 | 2,083,000 | 1,074,005 | 737,763 | 326,149 | 176,998 | 4 (569,410) |
-| 2^-12 | 1,764,530 | 914,815 | 631,446 | 294,656 | 169,134 | 4 (489,807) |
-| 2^-16 | 1,565,270 | 815,050 | 564,786 | 275,625 | 164,369 | 3 (564,786) |
+| Rate | N = 1 | N = 2 | N = 3 | N = 4 | N = 6 | N = 8 | N = 32 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2^-4 | 3,200,440 | 1,632,990 | 1,110,356 | 848,725 | 592,526 | 481,714 | 231,691 |
+| 2^-8 | 2,082,870 | 1,074,730 | 737,873 | 589,580 | 438,506 | 366,177 | 202,812 |
+| 2^-12 | 1,764,790 | 914,460 | 649,433 | 526,588 | 396,486 | 334,649 | 194,924 |
+| 2^-16 | 1,565,440 | 830,735 | 598,588 | 488,484 | 371,101 | 315,614 | 190,176 |
 
-Transfers that stay inside the pool cost slightly less: at rate 2^-16,
-1,564,160 at N = 1, 251,740 per transfer at N = 8 and 129,687 at N = 32.
-At N ≤ 6 the calldata floor sets the price. Without a proof, the work of the pool is 98,586 gas per transfer at N = 32.
-
-Per transfer, the cost falls under 600,000 only in batches of at least 3 to
-6 transfers, depending on the rate of the final layer. Even that holds only with
-the final layer modelled proof size and verifier execution, which are
-±30%. A user alone pays 1.5M to 3.2M. The final layer measured figures
-replace the model in this table when NON-OS/STARKs ships the layer.
+Per transfer, the cost falls under 600,000 only in batches of at least 4 to
+6 transfers, depending on the rate of the final layer. At rate 2^-16 a batch of
+3 measures 588,000 to 599,000, at the edge, so it is not counted. Even that
+holds only with the final layer modelled proof size and verifier
+execution, which are ±30%. A user alone pays 1.5M to 3.2M. Up to N = 6 the
+calldata floor or the calldata itself sets most of the price. The final
+the measured figures of the layer replace the model in this table when
+NON-OS/STARKs ships the layer; the test asserts the batch sizes stated
+here.
 
 ## What was ruled out
 

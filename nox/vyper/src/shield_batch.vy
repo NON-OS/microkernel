@@ -8,7 +8,9 @@
 @notice `admit` runs per record before the proof is accepted: the root must
         be known, both nullifiers fresh (and are claimed), every value in
         range, the asset ETH or the pool token, the record one-way.
-        `verify` checks the proof against the batch digest. `apply` runs
+        The pool calls the verifier inline, since passing a proof through an
+        internal function copies it and memory costs grow with the square of
+        its size. `apply` runs
         when the batch executes: nullifiers marked spent, subtrees inserted,
         payouts made, each record logged, and the root closed once.
 """
@@ -48,13 +50,6 @@ def admit(rec: bytes32[12]) -> uint256:
     sr.one_way(sr.value_ok(convert(rec[9], uint256)), sr.value_ok(convert(rec[10], uint256)))
     sr.address_ok(rec[11])
     return fee + tip
-
-
-@internal
-@view
-def verify(proof: Bytes[PROOF_MAX], h: bytes32, gasbind: bytes32, payee: address):
-    """The final-layer proof must accept the batch digest D."""
-    assert staticcall Verifier(config.VERIFIER).verify(proof, sr.batch(h, gasbind, payee)), "proof"
 
 
 @internal
