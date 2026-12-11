@@ -89,10 +89,11 @@ fn a_label_near_the_legacy_root_is_not_held() {
 #[test]
 fn the_held_namespaces_are_the_keyring_and_shield_manifests() {
     for (mk, want) in [
-        ("capsule_keyring/Capsule.mk", KEYRING_NAMESPACE),
-        ("capsule_shield/Capsule.mk", SHIELD_NAMESPACE),
+        ("../capsule_keyring/Capsule.mk", KEYRING_NAMESPACE),
+        ("../capsule_shield/Capsule.mk", SHIELD_NAMESPACE),
     ] {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../").to_string() + mk;
+        // Named from this crate, so the flake carries each Capsule.mk with it.
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/").to_string() + mk;
         let text = std::fs::read_to_string(&path).unwrap();
         let ns = text
             .lines()

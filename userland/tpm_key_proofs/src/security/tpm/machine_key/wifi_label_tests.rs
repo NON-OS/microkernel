@@ -55,11 +55,12 @@ fn the_label_is_the_one_the_wifi_client_seals_under() {
 #[test]
 fn the_held_namespaces_are_the_three_manifests() {
     for (mk, want) in [
-        ("capsule_net_core/Capsule.mk", NET_CORE_NAMESPACE),
-        ("capsule_settings/Capsule.mk", SETTINGS_NAMESPACE),
-        ("capsule_setup_wizard/Capsule.mk", SETUP_WIZARD_NAMESPACE),
+        ("../capsule_net_core/Capsule.mk", NET_CORE_NAMESPACE),
+        ("../capsule_settings/Capsule.mk", SETTINGS_NAMESPACE),
+        ("../capsule_setup_wizard/Capsule.mk", SETUP_WIZARD_NAMESPACE),
     ] {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../").to_string() + mk;
+        // Named from this crate, so the flake carries each Capsule.mk with it.
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/").to_string() + mk;
         let text = std::fs::read_to_string(&path).unwrap();
         let ns = text
             .lines()
