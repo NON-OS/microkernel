@@ -57,6 +57,8 @@ pub struct Agora {
     /// where the last ask started.
     pub visits: BTreeMap<[u8; 16], (Address, Visit, u64)>,
     pub refused: Vec<[u8; 16]>,
+    /// The reviews taken and sent (carry.rs).
+    pub carry: crate::carry::Carry,
     pub(crate) next: u32,
 }
 

@@ -28,7 +28,7 @@ use crate::reviews::{from_only, save, status, Reviews, PEERS};
 use crate::server::error::reply_status;
 use crate::store::Store;
 
-fn city_pid() -> Option<u32> {
+pub(crate) fn city_pid() -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
     let rc = service_lookup_into(REVIEW_PEER, Some(&mut port), Some(&mut pid));
     (rc >= 0 && pid != 0).then_some(pid)

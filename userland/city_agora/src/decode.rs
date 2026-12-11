@@ -92,6 +92,14 @@ pub fn decode(bytes: &[u8]) -> Result<Frame, FrameError> {
         }
         4 => Body::VisitRefused { log_id: t.id()? },
         5 => Body::Message { from: t.address()?, text: t.rest_text()? },
+        6 => {
+            let from = t.address()?;
+            let record = core::mem::take(&mut t.0).to_vec();
+            if record.is_empty() {
+                return Err(FrameError::Short);
+            }
+            Body::Review { from, record }
+        }
         _ => return Err(FrameError::UnknownKind),
     };
     t.done()?;

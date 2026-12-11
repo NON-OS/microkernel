@@ -120,6 +120,7 @@ dependencies = [
  "nonos_app_skeleton",
  "nonos_city",
  "nonos_eventlog",
+ "nonos_market_proto",
  "nonos_toolkit",
  "nonos_userland_libc",
 ]
@@ -133,6 +134,10 @@ dependencies = [
 
 [[package]]
 name = "nonos_hash"
+version = "0.1.0"
+
+[[package]]
+name = "nonos_market_proto"
 version = "0.1.0"
 
 [[package]]

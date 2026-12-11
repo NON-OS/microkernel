@@ -16,6 +16,8 @@ servers. `no_std` with `alloc`.
   - `VisitPart`: log bytes from an offset, with the total length of the log.
   - `VisitRefused`: the user keeps the log closed.
   - `Message`: the sender address and UTF-8 text.
+  - `Review`: the sender address and an NRV1 review written on its machine
+    (abi/review.md), at most `RECORD_MAX` bytes.
 
   A frame a peer must answer carries the address of the sender, the only way
   back. What would not fit one payload is refused before it is sent.
@@ -36,6 +38,11 @@ servers. `no_std` with `alloc`.
     for the next run, and keeps refusals.
   - A visit served, a visit completed and a message sent or heard become
     `Note`s, records for the log of the city.
+- `carry`: reviews between cities. `Agora::share` sends each review written
+  here to each peer once, `SENDS_PER_SHARE` frames at a time, and all
+  again each hour. `Carry::take` takes `PER_PEER` reviews an hour from one
+  address and `PER_WINDOW` from all, so no peer and no crowd of made-up
+  addresses floods the market; a review never adds a peer to the list.
 - `nymwire`: the net.nym IPC wire as a city speaks it: the request header,
   a reply read back, and `Joiner`, which puts batched records back into
   whole messages across reads.
@@ -48,6 +55,8 @@ Tests:
   seals, and both record the visit. A message is recorded on both sides
   under one digest. A closed city refuses.
 - `tests/nymwire.rs`: the IPC header, and records joined and dropped.
+- `tests/reviews.rs`: the review frame, the hourly shares of one peer and
+  of all, a review that meets no one, each review to each peer once.
 - `tests/visit.rs`: logs rebuilt byte for byte from scrambled deliveries;
   an unsealed tail held but not drawn; closed logs, changed bytes and stray
   parts.

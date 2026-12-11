@@ -30,6 +30,8 @@ use crate::visit::{answer, PARTS_PER_ASK};
 pub struct Outcome {
     pub notes: Vec<Note>,
     pub sends: Vec<Send>,
+    /// Reviews from peers, for the market of this machine to check.
+    pub reviews: Vec<Vec<u8>>,
 }
 
 /// The log of this city, for answering asks: its id, its bytes, its records.
@@ -77,6 +79,12 @@ impl Agora {
                 self.meet(from, now);
                 let digest = nonos_hash::sha256(bytes);
                 out.notes.push(Note::Message { inbound: true, peer: from.peer(), digest, text });
+            }
+            // Not met: a review never pushes a peer out of the list.
+            Body::Review { from, record } => {
+                if self.carry.take(from.peer(), &record, now) {
+                    out.reviews.push(record);
+                }
             }
         }
         out

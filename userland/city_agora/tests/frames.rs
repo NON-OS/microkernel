@@ -35,6 +35,7 @@ fn every_kind() -> Vec<Frame> {
         Body::VisitPart { log_id: [9; 16], offset: 4096, total: 9000, data: vec![7; PART_MAX] },
         Body::VisitRefused { log_id: [9; 16] },
         Body::Message { from: addr(7), text: String::from("ni hao, from the harbour") },
+        Body::Review { from: addr(8), record: vec![b'N'; RECORD_MAX] },
     ];
     bodies.into_iter().enumerate().map(|(i, body)| Frame { request: 40 + i as u32, body }).collect()
 }
