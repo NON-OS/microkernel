@@ -9,4 +9,4 @@ edition = "2021"
 path = "src/lib.rs"
 
 [dependencies]
-blake3 = { version = "1.5", default-features = false, features = ["pure"] }
+

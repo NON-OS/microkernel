@@ -333,35 +333,20 @@ def arch.x86_64.acpi.devices.i2c.names.is_name_seg
       else ok false
   else ok false
 
-/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::EXT_OP_PREFIX]
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 33:0-33:31 -/
+/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::package::EXT_OP_PREFIX]
+    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/package.rs', lines 23:0-23:42 -/
 @[global_simps, irreducible]
-def arch.x86_64.acpi.devices.i2c.walk.EXT_OP_PREFIX : Std.U8 := 91#u8
+def arch.x86_64.acpi.devices.i2c.package.EXT_OP_PREFIX : Std.U8 := 91#u8
 
-/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::DEVICE_OP]
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 34:0-34:27 -/
+/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::package::DEVICE_OP]
+    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/package.rs', lines 24:0-24:38 -/
 @[global_simps, irreducible]
-def arch.x86_64.acpi.devices.i2c.walk.DEVICE_OP : Std.U8 := 130#u8
+def arch.x86_64.acpi.devices.i2c.package.DEVICE_OP : Std.U8 := 130#u8
 
-/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::SCOPE_OP]
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 35:0-35:26 -/
-@[global_simps, irreducible]
-def arch.x86_64.acpi.devices.i2c.walk.SCOPE_OP : Std.U8 := 16#u8
-
-/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::MAX_STEPS]
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 36:0-36:35 -/
-@[global_simps, irreducible]
-def arch.x86_64.acpi.devices.i2c.walk.MAX_STEPS : Std.Usize := 4000000#usize
-
-/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::MAX_DEPTH]
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 37:0-37:28 -/
-@[global_simps, irreducible]
-def arch.x86_64.acpi.devices.i2c.walk.MAX_DEPTH : Std.Usize := 32#usize
-
-/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::valid_name_string]: loop body 0:
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 52:4-54:5 -/
+/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::package::valid_name_string]: loop body 0:
+    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/package.rs', lines 30:4-32:5 -/
 @[rust_loop_body]
-def arch.x86_64.acpi.devices.i2c.walk.valid_name_string_loop0.body
+def arch.x86_64.acpi.devices.i2c.package.valid_name_string_loop0.body
   (bytes : Slice Std.U8) (i : Std.Usize) :
   Result (ControlFlow Std.Usize Std.Usize)
   := do
@@ -379,20 +364,21 @@ def arch.x86_64.acpi.devices.i2c.walk.valid_name_string_loop0.body
       else ok (done i)
   else ok (done i)
 
-/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::valid_name_string]: loop 0:
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 52:4-54:5 -/
+/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::package::valid_name_string]: loop 0:
+    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/package.rs', lines 30:4-32:5 -/
 @[rust_loop]
-def arch.x86_64.acpi.devices.i2c.walk.valid_name_string_loop0
+def arch.x86_64.acpi.devices.i2c.package.valid_name_string_loop0
   (bytes : Slice Std.U8) (i : Std.Usize) : Result Std.Usize := do
   loop
-    (fun i1 => arch.x86_64.acpi.devices.i2c.walk.valid_name_string_loop0.body
-      bytes i1)
+    (fun i1 =>
+      arch.x86_64.acpi.devices.i2c.package.valid_name_string_loop0.body bytes
+      i1)
     i
 
-/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::valid_name_string]: loop body 1:
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 68:4-71:5 -/
+/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::package::valid_name_string]: loop body 1:
+    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/package.rs', lines 46:4-49:5 -/
 @[rust_loop_body]
-def arch.x86_64.acpi.devices.i2c.walk.valid_name_string_loop1.body
+def arch.x86_64.acpi.devices.i2c.package.valid_name_string_loop1.body
   (segs : Slice Std.U8) (all : Bool) (j : Std.Usize) :
   Result (ControlFlow (Bool × Std.Usize) Bool)
   := do
@@ -414,23 +400,23 @@ def arch.x86_64.acpi.devices.i2c.walk.valid_name_string_loop1.body
     ok (cont (all1, j1))
   else ok (done all)
 
-/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::valid_name_string]: loop 1:
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 68:4-71:5 -/
+/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::package::valid_name_string]: loop 1:
+    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/package.rs', lines 46:4-49:5 -/
 @[rust_loop]
-def arch.x86_64.acpi.devices.i2c.walk.valid_name_string_loop1
+def arch.x86_64.acpi.devices.i2c.package.valid_name_string_loop1
   (segs : Slice Std.U8) (all : Bool) (j : Std.Usize) : Result Bool := do
   loop
     (fun (all1, j1) =>
-      arch.x86_64.acpi.devices.i2c.walk.valid_name_string_loop1.body segs all1
-      j1)
+      arch.x86_64.acpi.devices.i2c.package.valid_name_string_loop1.body segs
+      all1 j1)
     (all, j)
 
-/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::valid_name_string]:
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 50:0-73:1 -/
-def arch.x86_64.acpi.devices.i2c.walk.valid_name_string
+/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::package::valid_name_string]:
+    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/package.rs', lines 28:0-51:1 -/
+def arch.x86_64.acpi.devices.i2c.package.valid_name_string
   (bytes : Slice Std.U8) : Result Bool := do
   let i ←
-    arch.x86_64.acpi.devices.i2c.walk.valid_name_string_loop0 bytes 0#usize
+    arch.x86_64.acpi.devices.i2c.package.valid_name_string_loop0 bytes 0#usize
   let o ←
     core.slice.Slice.get (core.slice.index.SliceIndexUsizeSlice Std.U8) bytes i
   match o with
@@ -465,133 +451,415 @@ def arch.x86_64.acpi.devices.i2c.walk.valid_name_string
       if i3 != 0#usize
       then ok false
       else
-        arch.x86_64.acpi.devices.i2c.walk.valid_name_string_loop1 segs true
+        arch.x86_64.acpi.devices.i2c.package.valid_name_string_loop1 segs true
           0#usize
 
-/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::first_nested_device::{impl core::ops::function::FnMut<(&'_ [u8],), bool> for nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::first_nested_device::closure}::call_mut]:
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 76:29-76:75 -/
-def
-  arch.x86_64.acpi.devices.i2c.walk.first_nested_device.closure.Insts.CoreOpsFunctionFnMutTupleSharedSliceU8Bool.call_mut
-  (c : arch.x86_64.acpi.devices.i2c.walk.first_nested_device.closure)
-  (tupled_args : Slice Std.U8) :
-  Result (Bool ×
-    arch.x86_64.acpi.devices.i2c.walk.first_nested_device.closure)
+/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::package::first_nested_device]: loop body 0:
+    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/package.rs', lines 56:4-63:1 -/
+@[rust_loop_body]
+def arch.x86_64.acpi.devices.i2c.package.first_nested_device_loop.body
+  (aml : Slice Std.U8) (end1 : Std.Usize) (j : Std.Usize) :
+  Result (ControlFlow Std.Usize Std.Usize)
   := do
-  let i ← Slice.index_usize tupled_args 0#usize
-  if i = arch.x86_64.acpi.devices.i2c.walk.EXT_OP_PREFIX
+  let i ← j + 1#usize
+  if i < end1
   then
-    let i1 ← Slice.index_usize tupled_args 1#usize
-    ok (i1 = arch.x86_64.acpi.devices.i2c.walk.DEVICE_OP, c)
-  else ok (false, c)
+    let i1 ← Slice.index_usize aml j
+    if i1 = arch.x86_64.acpi.devices.i2c.package.EXT_OP_PREFIX
+    then
+      let i2 ← Slice.index_usize aml i
+      if i2 = arch.x86_64.acpi.devices.i2c.package.DEVICE_OP
+      then ok (done j)
+      else ok (cont i)
+    else ok (cont i)
+  else ok (done end1)
 
-/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::first_nested_device::{impl core::ops::function::FnOnce<(&'_ [u8],), bool> for nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::first_nested_device::closure}::call_once]:
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 76:29-76:75 -/
-def
-  arch.x86_64.acpi.devices.i2c.walk.first_nested_device.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSliceU8Bool.call_once
-  (c : arch.x86_64.acpi.devices.i2c.walk.first_nested_device.closure)
-  (s : Slice Std.U8) :
-  Result Bool
+/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::package::first_nested_device]: loop 0:
+    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/package.rs', lines 56:4-63:1 -/
+@[rust_loop]
+def arch.x86_64.acpi.devices.i2c.package.first_nested_device_loop
+  (aml : Slice Std.U8) (end1 : Std.Usize) (j : Std.Usize) :
+  Result Std.Usize
   := do
-  let (b, _) ←
-    arch.x86_64.acpi.devices.i2c.walk.first_nested_device.closure.Insts.CoreOpsFunctionFnMutTupleSharedSliceU8Bool.call_mut
-      c s
-  ok b
+  loop
+    (fun j1 =>
+      arch.x86_64.acpi.devices.i2c.package.first_nested_device_loop.body aml
+      end1 j1)
+    j
 
-/-- Trait implementation: [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::first_nested_device::{impl core::ops::function::FnOnce<(&'_ [u8],), bool> for nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::first_nested_device::closure}]
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 76:29-76:75 -/
+/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::package::first_nested_device]:
+    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/package.rs', lines 54:0-63:1 -/
 @[reducible]
-def
-  arch.x86_64.acpi.devices.i2c.walk.first_nested_device.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSliceU8Bool
-  : core.ops.function.FnOnce
-  arch.x86_64.acpi.devices.i2c.walk.first_nested_device.closure (Slice Std.U8)
-  Bool := {
-  call_once :=
-    arch.x86_64.acpi.devices.i2c.walk.first_nested_device.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSliceU8Bool.call_once
-}
+def arch.x86_64.acpi.devices.i2c.package.first_nested_device
+  (aml : Slice Std.U8) (start : Std.Usize) (end1 : Std.Usize) :
+  Result Std.Usize
+  := do
+  arch.x86_64.acpi.devices.i2c.package.first_nested_device_loop aml end1 start
 
-/-- Trait implementation: [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::first_nested_device::{impl core::ops::function::FnMut<(&'_ [u8],), bool> for nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::first_nested_device::closure}]
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 76:29-76:75 -/
-@[reducible]
-def
-  arch.x86_64.acpi.devices.i2c.walk.first_nested_device.closure.Insts.CoreOpsFunctionFnMutTupleSharedSliceU8Bool
-  : core.ops.function.FnMut
-  arch.x86_64.acpi.devices.i2c.walk.first_nested_device.closure (Slice Std.U8)
-  Bool := {
-  FnOnceInst :=
-    arch.x86_64.acpi.devices.i2c.walk.first_nested_device.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSliceU8Bool
-  call_mut :=
-    arch.x86_64.acpi.devices.i2c.walk.first_nested_device.closure.Insts.CoreOpsFunctionFnMutTupleSharedSliceU8Bool.call_mut
-}
-
-/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::first_nested_device]:
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 75:0-77:1 -/
-def arch.x86_64.acpi.devices.i2c.walk.first_nested_device
-  (body : Slice Std.U8) : Result Std.Usize := do
-  let w ← core.slice.Slice.windows body 2#usize
-  let (o, _) ←
-    core.slice.iter.Windows.Insts.CoreIterTraitsIteratorIteratorSharedASlice.position
-      arch.x86_64.acpi.devices.i2c.walk.first_nested_device.closure.Insts.CoreOpsFunctionFnMutTupleSharedSliceU8Bool
-      w ()
-  let i := Slice.len body
-  ok (core.option.Option.unwrap_or o i)
-
-/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::{impl core::ops::function::FnOnce<((usize, usize),), core::option::Option<(usize, usize)>> for nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::closure<'_0, '_1, '_2>}::call_once]:
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 101:59-107:9 -/
-def
-  arch.x86_64.acpi.devices.i2c.walk.devices.closure.Insts.CoreOpsFunctionFnOnceTuplePairUsizeUsizeOptionPairUsizeUsize.call_once
-  (c : arch.x86_64.acpi.devices.i2c.walk.devices.closure)
-  (tupled_args : (Std.Usize × Std.Usize)) :
+/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::package::package]:
+    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/package.rs', lines 67:0-87:1 -/
+def arch.x86_64.acpi.devices.i2c.package.package
+  (aml : Slice Std.U8) (pkg_at : Std.Usize) (enclosing_end : Std.Usize) :
   Result (Option (Std.Usize × Std.Usize))
   := do
-  let (i, s, i1) := c
-  let (pkg_len, len_bytes) := tupled_args
-  let o ← lift (Usize.checked_add i pkg_len)
-  let cf ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o
-  match cf with
-  | core.ops.control_flow.ControlFlow.Continue val =>
-    let name_at ← i + len_bytes
-    let o1 ← arch.x86_64.acpi.aml.scan.skip_name_string s name_at
-    let cf1 ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o1
-    match cf1 with
-    | core.ops.control_flow.ControlFlow.Continue val1 =>
-      let fits ← if val <= i1
-                   then ok (val1 <= val)
-                   else ok false
-      let b ←
+  let o ← arch.x86_64.acpi.aml.scan.read_pkg_length aml pkg_at
+  match o with
+  | none => ok none
+  | some v =>
+    let (pkg_len, len_bytes) := v
+    let o1 ← lift (Usize.checked_add pkg_at pkg_len)
+    match o1 with
+    | none => ok none
+    | some e =>
+      let name_at ← pkg_at + len_bytes
+      let o2 ← arch.x86_64.acpi.aml.scan.skip_name_string aml name_at
+      match o2 with
+      | none => ok none
+      | some e1 =>
+        let fits ← if e <= enclosing_end
+                     then ok (e1 <= e)
+                     else ok false
         if fits
         then
-          do
-          let s1 ←
+          let s ←
             core.slice.index.Slice.index
-              (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) s
-              { start := name_at, «end» := val1 }
-          arch.x86_64.acpi.devices.i2c.walk.valid_name_string s1
-        else ok false
-      core.bool.Bool.then_some b (val, val1)
-    | core.ops.control_flow.ControlFlow.Break residual =>
-      core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
-        (Std.Usize × Std.Usize) residual
-  | core.ops.control_flow.ControlFlow.Break residual =>
-    core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
-      (Std.Usize × Std.Usize) residual
+              (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) aml
+              { start := name_at, «end» := e1 }
+          let b ← arch.x86_64.acpi.devices.i2c.package.valid_name_string s
+          if b
+          then ok (some (e, e1))
+          else ok none
+        else ok none
 
-/-- Trait implementation: [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::{impl core::ops::function::FnOnce<((usize, usize),), core::option::Option<(usize, usize)>> for nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::closure<'_0, '_1, '_2>}]
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 101:59-107:9 -/
-@[reducible]
-def
-  arch.x86_64.acpi.devices.i2c.walk.devices.closure.Insts.CoreOpsFunctionFnOnceTuplePairUsizeUsizeOptionPairUsizeUsize
-  : core.ops.function.FnOnce arch.x86_64.acpi.devices.i2c.walk.devices.closure
-  (Std.Usize × Std.Usize) (Option (Std.Usize × Std.Usize)) := {
-  call_once :=
-    arch.x86_64.acpi.devices.i2c.walk.devices.closure.Insts.CoreOpsFunctionFnOnceTuplePairUsizeUsizeOptionPairUsizeUsize.call_once
-}
+/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::SCOPE_OP]
+    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 32:0-32:26 -/
+@[global_simps, irreducible]
+def arch.x86_64.acpi.devices.i2c.walk.SCOPE_OP : Std.U8 := 16#u8
+
+/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::MAX_STEPS]
+    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 33:0-33:35 -/
+@[global_simps, irreducible]
+def arch.x86_64.acpi.devices.i2c.walk.MAX_STEPS : Std.Usize := 4000000#usize
+
+/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::MAX_DEPTH]
+    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 34:0-34:28 -/
+@[global_simps, irreducible]
+def arch.x86_64.acpi.devices.i2c.walk.MAX_DEPTH : Std.Usize := 32#usize
+
+/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::{nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::DeviceNode}::body]:
+    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 49:4-51:5 -/
+def arch.x86_64.acpi.devices.i2c.walk.DeviceNode.body
+  (self : arch.x86_64.acpi.devices.i2c.walk.DeviceNode) (aml : Slice Std.U8) :
+  Result (Slice Std.U8)
+  := do
+  core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+    Std.U8) aml { start := self.body_start, «end» := self.body_end }
+
+/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices]: loop body 1:
+    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 62:8-64:9 -/
+@[rust_loop_body]
+def arch.x86_64.acpi.devices.i2c.walk.devices_loop0_loop0.body
+  (i : Std.Usize) (stack : alloc.vec.Vec (Std.Usize × (Array Std.U8 4#usize)))
+  :
+  Result (ControlFlow (alloc.vec.Vec (Std.Usize × (Array Std.U8 4#usize)))
+    (alloc.vec.Vec (Std.Usize × (Array Std.U8 4#usize))))
+  := do
+  let b ← alloc.vec.Vec.is_empty Global stack
+  if b
+  then ok (done stack)
+  else
+    let i1 := alloc.vec.Vec.len stack
+    let i2 ← i1 - 1#usize
+    let (i3, _) ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Std.Usize ×
+        (Array Std.U8 4#usize))) stack i2
+    if i >= i3
+    then let (_, stack1) ← alloc.vec.Vec.pop Global stack
+         ok (cont stack1)
+    else ok (done stack)
+
+/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices]: loop 1:
+    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 62:8-64:9 -/
+@[rust_loop]
+def arch.x86_64.acpi.devices.i2c.walk.devices_loop0_loop0
+  (stack : alloc.vec.Vec (Std.Usize × (Array Std.U8 4#usize))) (i : Std.Usize)
+  :
+  Result (alloc.vec.Vec (Std.Usize × (Array Std.U8 4#usize)))
+  := do
+  loop
+    (fun stack1 => arch.x86_64.acpi.devices.i2c.walk.devices_loop0_loop0.body i
+      stack1)
+    stack
+
+/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices]: loop body 0:
+    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 60:4-91:5 -/
+@[rust_loop_body]
+def arch.x86_64.acpi.devices.i2c.walk.devices_loop0.body
+  (aml : Slice Std.U8)
+  (out : alloc.vec.Vec arch.x86_64.acpi.devices.i2c.walk.DeviceNode)
+  (stack : alloc.vec.Vec (Std.Usize × (Array Std.U8 4#usize))) (i : Std.Usize)
+  (steps : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec
+    arch.x86_64.acpi.devices.i2c.walk.DeviceNode) × (alloc.vec.Vec (Std.Usize
+    × (Array Std.U8 4#usize))) × Std.Usize × Std.Usize) (alloc.vec.Vec
+    arch.x86_64.acpi.devices.i2c.walk.DeviceNode))
+  := do
+  let i1 ← i + 1#usize
+  let i2 := Slice.len aml
+  if i1 < i2
+  then
+    if steps < arch.x86_64.acpi.devices.i2c.walk.MAX_STEPS
+    then
+      let steps1 ← steps + 1#usize
+      let stack1 ←
+        arch.x86_64.acpi.devices.i2c.walk.devices_loop0_loop0 stack i
+      let i3 ← Slice.index_usize aml i
+      if i3 = arch.x86_64.acpi.devices.i2c.package.EXT_OP_PREFIX
+      then
+        let i4 ← i + 1#usize
+        let i5 ← Slice.index_usize aml i4
+        if i5 = arch.x86_64.acpi.devices.i2c.package.DEVICE_OP
+        then
+          let pkg_at ← i + 2#usize
+          let b ← alloc.vec.Vec.is_empty Global stack1
+          let enclosing_end ←
+            if b
+            then ok (Slice.len aml)
+            else
+              do
+              let i6 := alloc.vec.Vec.len stack1
+              let i7 ← i6 - 1#usize
+              let (enclosing_end1, _) ←
+                alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+                  (Std.Usize × (Array Std.U8 4#usize))) stack1 i7
+              ok enclosing_end1
+          let o ←
+            arch.x86_64.acpi.devices.i2c.package.package aml pkg_at
+              enclosing_end
+          match o with
+          | none => ok (cont (out, stack1, i4, steps1))
+          | some p =>
+            let (pkg_end, name_end) := p
+            let name1 := Array.repeat 4#usize 0#u8
+            let (s, to_slice_mut_back) ← lift (Array.to_slice_mut name1)
+            let i6 ← name_end - 4#usize
+            let s1 ←
+              core.slice.index.Slice.index
+                (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) aml
+                { start := i6, «end» := name_end }
+            let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
+            let (out1, name2) ←
+              if 2#usize = 2#usize
+              then
+                do
+                let body_end ←
+                  arch.x86_64.acpi.devices.i2c.package.first_nested_device aml
+                    name_end pkg_end
+                let (name3, parent) ←
+                  if b
+                  then
+                    let parent1 := Array.repeat 4#usize 0#u8
+                    let name4 := to_slice_mut_back s2
+                    ok (name4, parent1)
+                  else
+                    do
+                    let i7 := alloc.vec.Vec.len stack1
+                    let i8 ← i7 - 1#usize
+                    let (_, parent1) ←
+                      alloc.vec.Vec.index
+                        (core.slice.index.SliceIndexUsizeSlice (Std.Usize ×
+                        (Array Std.U8 4#usize))) stack1 i8
+                    let name4 := to_slice_mut_back s2
+                    ok (name4, parent1)
+                let out2 ←
+                  alloc.vec.Vec.push out
+                    ({
+                       «name» := name3,
+                       parent,
+                       body_start := name_end,
+                       body_end
+                     } : arch.x86_64.acpi.devices.i2c.walk.DeviceNode)
+                ok (out2, name3)
+              else let name3 := to_slice_mut_back s2
+                   ok (out, name3)
+            let i7 := alloc.vec.Vec.len stack1
+            if i7 < arch.x86_64.acpi.devices.i2c.walk.MAX_DEPTH
+            then
+              let stack2 ← alloc.vec.Vec.push stack1 (pkg_end, name2)
+              ok (cont (out1, stack2, name_end, steps1))
+            else ok (cont (out1, stack1, name_end, steps1))
+        else
+          if i3 = arch.x86_64.acpi.devices.i2c.walk.SCOPE_OP
+          then
+            let b ← alloc.vec.Vec.is_empty Global stack1
+            let enclosing_end ←
+              if b
+              then ok (Slice.len aml)
+              else
+                do
+                let i6 := alloc.vec.Vec.len stack1
+                let i7 ← i6 - 1#usize
+                let (enclosing_end1, _) ←
+                  alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+                    (Std.Usize × (Array Std.U8 4#usize))) stack1 i7
+                ok enclosing_end1
+            let o ←
+              arch.x86_64.acpi.devices.i2c.package.package aml i4 enclosing_end
+            match o with
+            | none => ok (cont (out, stack1, i4, steps1))
+            | some p =>
+              let (pkg_end, name_end) := p
+              let name1 := Array.repeat 4#usize 0#u8
+              let (s, to_slice_mut_back) ← lift (Array.to_slice_mut name1)
+              let i6 ← name_end - 4#usize
+              let s1 ←
+                core.slice.index.Slice.index
+                  (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) aml
+                  { start := i6, «end» := name_end }
+              let s2 ←
+                core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
+              let (out1, name2) ←
+                if 1#usize = 2#usize
+                then
+                  do
+                  let body_end ←
+                    arch.x86_64.acpi.devices.i2c.package.first_nested_device
+                      aml name_end pkg_end
+                  let (name3, parent) ←
+                    if b
+                    then
+                      let parent1 := Array.repeat 4#usize 0#u8
+                      let name4 := to_slice_mut_back s2
+                      ok (name4, parent1)
+                    else
+                      do
+                      let i7 := alloc.vec.Vec.len stack1
+                      let i8 ← i7 - 1#usize
+                      let (_, parent1) ←
+                        alloc.vec.Vec.index
+                          (core.slice.index.SliceIndexUsizeSlice (Std.Usize ×
+                          (Array Std.U8 4#usize))) stack1 i8
+                      let name4 := to_slice_mut_back s2
+                      ok (name4, parent1)
+                  let out2 ←
+                    alloc.vec.Vec.push out
+                      ({
+                         «name» := name3,
+                         parent,
+                         body_start := name_end,
+                         body_end
+                       } : arch.x86_64.acpi.devices.i2c.walk.DeviceNode)
+                  ok (out2, name3)
+                else let name3 := to_slice_mut_back s2
+                     ok (out, name3)
+              let i7 := alloc.vec.Vec.len stack1
+              if i7 < arch.x86_64.acpi.devices.i2c.walk.MAX_DEPTH
+              then
+                let stack2 ← alloc.vec.Vec.push stack1 (pkg_end, name2)
+                ok (cont (out1, stack2, name_end, steps1))
+              else ok (cont (out1, stack1, name_end, steps1))
+          else ok (cont (out, stack1, i4, steps1))
+      else
+        if i3 = arch.x86_64.acpi.devices.i2c.walk.SCOPE_OP
+        then
+          let pkg_at ← i + 1#usize
+          let b ← alloc.vec.Vec.is_empty Global stack1
+          let enclosing_end ←
+            if b
+            then ok (Slice.len aml)
+            else
+              do
+              let i4 := alloc.vec.Vec.len stack1
+              let i5 ← i4 - 1#usize
+              let (enclosing_end1, _) ←
+                alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+                  (Std.Usize × (Array Std.U8 4#usize))) stack1 i5
+              ok enclosing_end1
+          let o ←
+            arch.x86_64.acpi.devices.i2c.package.package aml pkg_at
+              enclosing_end
+          match o with
+          | none => ok (cont (out, stack1, pkg_at, steps1))
+          | some p =>
+            let (pkg_end, name_end) := p
+            let name1 := Array.repeat 4#usize 0#u8
+            let (s, to_slice_mut_back) ← lift (Array.to_slice_mut name1)
+            let i4 ← name_end - 4#usize
+            let s1 ←
+              core.slice.index.Slice.index
+                (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) aml
+                { start := i4, «end» := name_end }
+            let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
+            let (out1, name2) ←
+              if 1#usize = 2#usize
+              then
+                do
+                let body_end ←
+                  arch.x86_64.acpi.devices.i2c.package.first_nested_device aml
+                    name_end pkg_end
+                let (name3, parent) ←
+                  if b
+                  then
+                    let parent1 := Array.repeat 4#usize 0#u8
+                    let name4 := to_slice_mut_back s2
+                    ok (name4, parent1)
+                  else
+                    do
+                    let i5 := alloc.vec.Vec.len stack1
+                    let i6 ← i5 - 1#usize
+                    let (_, parent1) ←
+                      alloc.vec.Vec.index
+                        (core.slice.index.SliceIndexUsizeSlice (Std.Usize ×
+                        (Array Std.U8 4#usize))) stack1 i6
+                    let name4 := to_slice_mut_back s2
+                    ok (name4, parent1)
+                let out2 ←
+                  alloc.vec.Vec.push out
+                    ({
+                       «name» := name3,
+                       parent,
+                       body_start := name_end,
+                       body_end
+                     } : arch.x86_64.acpi.devices.i2c.walk.DeviceNode)
+                ok (out2, name3)
+              else let name3 := to_slice_mut_back s2
+                   ok (out, name3)
+            let i5 := alloc.vec.Vec.len stack1
+            if i5 < arch.x86_64.acpi.devices.i2c.walk.MAX_DEPTH
+            then
+              let stack2 ← alloc.vec.Vec.push stack1 (pkg_end, name2)
+              ok (cont (out1, stack2, name_end, steps1))
+            else ok (cont (out1, stack1, name_end, steps1))
+        else let i4 ← i + 1#usize
+             ok (cont (out, stack1, i4, steps1))
+    else ok (done out)
+  else ok (done out)
+
+/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices]: loop 0:
+    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 60:4-91:5 -/
+@[rust_loop]
+def arch.x86_64.acpi.devices.i2c.walk.devices_loop0
+  (aml : Slice Std.U8)
+  (out : alloc.vec.Vec arch.x86_64.acpi.devices.i2c.walk.DeviceNode)
+  (stack : alloc.vec.Vec (Std.Usize × (Array Std.U8 4#usize))) (i : Std.Usize)
+  (steps : Std.Usize) :
+  Result (alloc.vec.Vec arch.x86_64.acpi.devices.i2c.walk.DeviceNode)
+  := do
+  loop
+    (fun (out1, stack1, i1, steps1) =>
+      arch.x86_64.acpi.devices.i2c.walk.devices_loop0.body aml out1 stack1 i1
+      steps1)
+    (out, stack, i, steps)
 
 /-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices]:
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 79:0-126:1 -/
+    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 54:0-93:1 -/
+@[reducible]
 def arch.x86_64.acpi.devices.i2c.walk.devices
   (aml : Slice Std.U8) :
   Result (alloc.vec.Vec arch.x86_64.acpi.devices.i2c.walk.DeviceNode)
   := do
-  sorry
+  arch.x86_64.acpi.devices.i2c.walk.devices_loop0 aml (alloc.vec.Vec.new
+    arch.x86_64.acpi.devices.i2c.walk.DeviceNode) (alloc.vec.Vec.new (Std.Usize
+    × (Array Std.U8 4#usize))) 0#usize 0#usize
 
 end nonos_m_arch_x86_64_acpi_devices_i2c_walk

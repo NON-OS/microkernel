@@ -24,7 +24,7 @@ every entry in it, in the same order.
   pointer, an atomic or a mutable global. These stay holes. Each is part of
   the trusted base, listed here so that no claim leans on it unawares.
 
-Totals: 21 trusted and stated, 20 awaiting Aeneas support, 5 awaiting a
+Totals: 21 trusted and stated, 20 awaiting Aeneas support, 4 awaiting a
 subsystem rewrite. `program_this_cpu` and `setup_star` appear twice because two
 modules include them.
 
@@ -36,7 +36,6 @@ so no extracted module reaches `all` and nothing about it is proved.
 
 | Function | Source | Construct | Closed by |
 |---|---|---|---|
-| `arch.x86_64.acpi.devices.i2c.walk.devices` | `src/arch/x86_64/acpi/devices/i2c/walk.rs:79` | closure | subsystem rewrite |
 | `arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.validate_extended_checksum` | `src/arch/x86_64/acpi/tables/rsdp_extended.rs:64` | raw pointer | trusted, stated |
 | `arch.x86_64.cpu.xstate.record_boot` | `src/arch/x86_64/cpu/xstate.rs:39` | asm | trusted, stated |
 | `arch.x86_64.syscall.manager.init.init` | `src/arch/x86_64/syscall/manager/init.rs:31` | asm, static | trusted, stated |

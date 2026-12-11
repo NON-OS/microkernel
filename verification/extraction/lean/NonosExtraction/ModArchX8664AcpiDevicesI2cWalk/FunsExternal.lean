@@ -18,27 +18,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_arch_x86_64_acpi_devices_i2c_walk
 
-/-- [core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a [T]> for core::slice::iter::Windows<'a, T>}::position]:
-    Source: '/rustc/library/core/src/slice/iter.rs', lines 1350:0-1350:39
-    Name pattern: [core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Windows<'a, @T>, &'a [@T]>}::position]
-    Visibility: public -/
-@[rust_fun
-  "core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Windows<'a, @T>, &'a [@T]>}::position"]
-axiom
-  core.slice.iter.Windows.Insts.CoreIterTraitsIteratorIteratorSharedASlice.position
-  {T : Type} {P : Type} (opsfunctionFnMutPTupleSharedASliceBoolInst :
-  core.ops.function.FnMut P (Slice T) Bool) :
-  core.slice.iter.Windows T → P → Result ((Option Std.Usize) ×
-    (core.slice.iter.Windows T))
-
-/-- [core::slice::{[T]}::windows]:
-    Source: '/rustc/library/core/src/slice/mod.rs', lines 1116:4-1116:62
-    Name pattern: [core::slice::{[@T]}::windows]
-    Visibility: public -/
-@[rust_fun "core::slice::{[@T]}::windows"]
-axiom core.slice.Slice.windows
-  {T : Type} : Slice T → Std.Usize → Result (core.slice.iter.Windows T)
-
 /-- [alloc::vec::{alloc::vec::Vec<T>}::is_empty]:
     Source: '/rustc/library/alloc/src/vec/mod.rs', lines 3085:4-3085:40
     Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::is_empty]
