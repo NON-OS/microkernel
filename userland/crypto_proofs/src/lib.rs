@@ -35,11 +35,6 @@ mod aesgcm_tests;
 mod blake3_tests;
 // The kernel the seed mix of RNG (src/crypto/util/rng/global/mix.rs).
 #[cfg(test)]
-#[path = "../../../src/crypto/util/rng/global/mix.rs"]
-mod rng_seed_mix;
-#[cfg(test)]
-mod rng_seed_mix_tests;
-#[cfg(test)]
 mod blake3_ref_tests;
 #[cfg(test)]
 mod boot_root_tests;
@@ -58,19 +53,26 @@ mod hkdf_tests;
 #[cfg(test)]
 mod hmac_tests;
 #[cfg(test)]
-mod keygen_tests;
+mod keccak_kat_tests;
 #[cfg(test)]
-mod p256_tests;
+mod keygen_tests;
 #[cfg(test)]
 mod p256_low_s_tests;
 #[cfg(test)]
+mod p256_tests;
+#[cfg(test)]
 mod p384_tests;
 #[cfg(test)]
-mod rsa_pkcs1_encoding_tests;
+#[path = "../../../src/crypto/util/rng/global/mix.rs"]
+mod rng_seed_mix;
+#[cfg(test)]
+mod rng_seed_mix_tests;
 #[cfg(test)]
 mod rsa_fixture;
 #[cfg(test)]
 mod rsa_oaep_roundtrip_tests;
+#[cfg(test)]
+mod rsa_pkcs1_encoding_tests;
 #[cfg(test)]
 mod rsa_pss_roundtrip_tests;
 #[cfg(test)]
@@ -81,8 +83,6 @@ mod rsa_rng_tests;
 mod rsa_tests;
 #[cfg(test)]
 mod secure_zero_tests;
-#[cfg(test)]
-mod keccak_kat_tests;
 #[cfg(test)]
 mod sha256_tests;
 #[cfg(test)]
