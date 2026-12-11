@@ -32,6 +32,7 @@ model file and quantisation. Last host measurement, Qwen3-30B-A3B in 15 GB,
 | B-18 | the tile kernels read only inside the packed batch: a batch whose activations are not the rows' length is not tiled | engine | built |
 | B-19 | every unsafe block and unsafe fn in the tide crates names its invariant, checked by `tide_unsafe` | engine | built |
 | B-20 | no hand-written tide source file over 125 lines; a generated Unicode table may be longer | engine | built |
+| B-21 | the tile path fuzzed with any kind, row and activation length, its inputs ending at a guard page (`tile_rows`): no read past them | engine | built |
 
 ## The records
 

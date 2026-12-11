@@ -2,7 +2,7 @@
 # Copyright (C) 2026 NONOS Contributors
 #
 # Fuzz targets for the engine readers of model bytes: the GGUF header,
-# its metadata and tensor table, and the quantized blocks.
+# its metadata and tensor table, the quantized blocks, and the tile path.
 [package]
 name = "tide_engine-fuzz"
 version = "0.0.0"
@@ -16,6 +16,7 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 tide_engine = { path = ".." }
 tide_bench = { path = "../../tide_bench" }
+libc = "0.2"
 
 [[bin]]
 name = "gguf_header"
@@ -27,6 +28,13 @@ bench = false
 [[bin]]
 name = "q4k_block"
 path = "fuzz_targets/q4k_block.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "tile_rows"
+path = "fuzz_targets/tile_rows.rs"
 test = false
 doc = false
 bench = false

@@ -563,6 +563,10 @@
     {
       "crate": "userland/nonos_pkg_drive",
       "target": "pkg_models"
+    },
+    {
+      "crate": "userland/tide_engine",
+      "target": "tile_rows"
     }
   ],
   "not_in_ci": [
