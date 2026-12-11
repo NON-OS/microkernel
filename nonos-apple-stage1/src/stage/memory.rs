@@ -47,7 +47,6 @@ pub(super) fn framebuffer(b: &Booted) -> (u64, u64) {
 /// gigabyte below the end of boot-argument RAM (phys_base is the load base);
 /// the rest, carve-outs speculation must not reach (aura#284), Device.
 pub(super) fn cache_on(b: &mut Booted, base: u64, args_at: u64) {
-    // Tables built with the MMU off; every range read later is invalidated.
     // SAFETY: only the booting core touches the tables, before they are live.
     let tables = unsafe { &mut *addr_of_mut!(TABLES) };
     let (l1, ram) = (addr_of!(tables.l1) as u64, b.m.dram_base);
@@ -57,6 +56,7 @@ pub(super) fn cache_on(b: &mut Booted, base: u64, args_at: u64) {
     if mmu::build(ram, normal - ram, &mut tables.l0, &mut tables.l1, at).is_err() {
         stop(&mut b.con, Stop::BadMap);
     }
+    let _ = super::ctxr::cuts().and_then(|c| super::split::split(&mut tables.l1, &c));
     // Lines another core or iBoot left must not be hit once caches are on.
     let fresh = |b: &Booted| {
         cpu::invalidate(base, b.kept_end);

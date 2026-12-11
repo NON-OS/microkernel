@@ -45,12 +45,23 @@ fn ranges() -> [(&'static [u8], u64, u64, u64); 6] {
     ]
 }
 
-/// On an Apple core (MIDR implementer 0x61), one line per range.
-pub(super) fn say(con: &mut Option<Console>) {
+/// Whether this is an Apple core (MIDR implementer 0x61).
+fn apple() -> bool {
     let midr: u64;
     // SAFETY: reading MIDR_EL1 has no effect.
     unsafe { asm!("mrs {}, midr_el1", out(reg) midr, options(nomem, nostack, preserves_flags)) };
-    if midr >> 24 & 0xff != 0x61 {
+    midr >> 24 & 0xff == 0x61
+}
+
+/// On an Apple core, every range bound: no mapping may cross one.
+pub(super) fn cuts() -> Option<[u64; 12]> {
+    let all = apple().then(ranges)?;
+    Some(core::array::from_fn(|i| if i % 2 == 0 { all[i / 2].1 } else { all[i / 2].2 }))
+}
+
+/// On an Apple core, one line per range.
+pub(super) fn say(con: &mut Option<Console>) {
+    if !apple() {
         return;
     }
     let all = ranges();
