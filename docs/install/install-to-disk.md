@@ -43,7 +43,7 @@ Escape steps back. On Welcome and on Stopped it closes the installer, and on Don
 
 ## Which disks are offered
 
-The Disks screen lists every disk the NVMe, SATA and virtio-blk drivers serve. eMMC and UFS installs are not in 0.9.3: their driver capsules have no publisher key and are not in a shipped image. Each row gives the model or the bus, the size, the serial, the block size when it is not 512 bytes, and what the disk holds now: `blank`, `NONOS installed`, `another system (GPT)`, `another system (MBR)`, `holds data, but no partition table NONOS knows` or `did not answer a read`.
+The Disks screen lists every disk the NVMe, SATA, virtio-blk, eMMC (Intel SDHCI) and UFS drivers serve. The installer has listed an eMMC and a UFS disk under QEMU; no install onto either is recorded in this release ([storage coverage](../hardware/coverage-storage.md)). Each row gives the model or the bus, the size, the serial, the block size when it is not 512 bytes, and what the disk holds now: `blank`, `NONOS installed`, `another system (GPT)`, `another system (MBR)`, `holds data, but no partition table NONOS knows` or `did not answer a read`.
 
 Some rows are not targets, and say why:
 
@@ -147,7 +147,7 @@ Installing to an internal NVMe disk and booting from it was reported on real har
   - The boot stick left off, a loader copy withheld: `By::Partition` and `withheld`, [`userland/nonos_blk_client/src/disks/scan.rs:50-51`](../../userland/nonos_blk_client/src/disks/scan.rs#L50-L51 "withheld"), [`userland/nonos_blk_client/src/disks/rows.rs:46-60`](../../userland/nonos_blk_client/src/disks/rows.rs#L46-L60 "withheld").
   - A driver that did not come up: `fault`, [`userland/nonos_blk_client/src/disks/fault.rs:27-41`](../../userland/nonos_blk_client/src/disks/fault.rs#L27-L41 "fault").
   - First sectors that did not read: `unread`, [`userland/nonos_blk_client/src/disks/probe.rs:56-69`](../../userland/nonos_blk_client/src/disks/probe.rs#L56-L69 "unread").
-  - The drivers asked: `ALL` and `serves`, `userland/nonos_blk_client/src/driver/table.rs`; the capsules an image carries: `DESKTOP_BASE_SLUGS`, `mk/20-build.mk`.
+  - The drivers asked: `ALL` and `serves`, `userland/nonos_blk_client/src/driver/table.rs`; the capsules an image carries: `shipped`, [`tools/nix/image.nix:64-67`](../../tools/nix/image.nix#L64-L67 "shipped").
   - Looking again: `EVERY_MS` and `due`, [`userland/capsule_install/src/install/rescan.rs:27-32`](../../userland/capsule_install/src/install/rescan.rs#L27-L32 "EVERY_MS").
   - The RST or VMD hint: `RAID`, [`userland/capsule_install/src/install/ui/screens/disks.rs:36`](../../userland/capsule_install/src/install/ui/screens/disks.rs#L36 "RAID"), and `raid_hides_disks`, [`userland/nonos_blk_client/src/disks/survey_count.rs:31-36`](../../userland/nonos_blk_client/src/disks/survey_count.rs#L31-L36 "raid_hides_disks").
 - The confirmation word
