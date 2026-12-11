@@ -15,11 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::super::boot::info::{BootInfo, MemoryRegion, MemoryType};
-use super::branch::ensure_child;
 use super::mode::KERNEL_MMU_MODE;
 use super::satp::{make_satp, write_satp};
+use super::map::walk_to;
 use super::state::root_table;
-use super::sv39::{Sv39, MEGA_PAGE_SIZE};
+use super::sv48::{Sv48, MEGA_PAGE_SIZE};
 use super::{tlb, PageAttributes};
 
 pub fn init_mmu(boot_info: &BootInfo) {
@@ -37,6 +37,7 @@ pub fn init_mmu(boot_info: &BootInfo) {
 unsafe fn setup_kernel_page_tables(boot_info: &BootInfo) {
     for region in boot_info.memory_map().iter() {
         map_region(region);
+        map_direct(region);
     }
     // SAFETY: the boot hart, before satp names these tables.
     unsafe { super::image_map::map_image_and_devices(boot_info) };
@@ -47,7 +48,25 @@ unsafe fn map_region(region: &MemoryRegion) {
     let mut phys = region.base;
     let end = region.base.saturating_add(region.size);
     while phys < end {
-        map_mega(phys, &attrs);
+        map_mega(phys as usize, phys, &attrs);
+        phys = phys.saturating_add(MEGA_PAGE_SIZE as u64);
+    }
+}
+
+/// The region again at `DIRECTMAP_BASE + phys`, where shared code reads
+/// memory it knows only by physical address: a page table first of all.
+/// Read and write, never executable: nothing runs from this window.
+unsafe fn map_direct(region: &MemoryRegion) {
+    if matches!(region.region_type, MemoryType::DeviceMemory | MemoryType::Unusable) {
+        return;
+    }
+    let attrs = PageAttributes::kernel_data();
+    let base = crate::memory::layout::DIRECTMAP_BASE;
+    let mut phys = region.base & !(MEGA_PAGE_SIZE as u64 - 1);
+    let end = region.base.saturating_add(region.size);
+    while phys < end {
+        let Some(va) = base.checked_add(phys) else { return };
+        map_mega(va as usize, phys, &attrs);
         phys = phys.saturating_add(MEGA_PAGE_SIZE as u64);
     }
 }
@@ -60,12 +79,8 @@ fn region_attrs(kind: MemoryType) -> PageAttributes {
     }
 }
 
-unsafe fn map_mega(phys: u64, attrs: &PageAttributes) {
-    let va = phys as usize;
-    let root = root_table();
-    let vpn2 = Sv39::vpn(va, 2);
-    let vpn1 = Sv39::vpn(va, 1);
-    if let Some(l1) = ensure_child(root, vpn2) {
-        l1.set_leaf(vpn1, phys >> 12, attrs);
+unsafe fn map_mega(va: usize, phys: u64, attrs: &PageAttributes) {
+    if let Some(l1) = unsafe { walk_to(va, 1) } {
+        l1.set_leaf(Sv48::vpn(va, 1), phys >> 12, attrs);
     }
 }

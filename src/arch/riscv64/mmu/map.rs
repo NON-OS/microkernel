@@ -16,7 +16,9 @@
 
 use super::branch::{ensure_child, split_leaf};
 use super::state::root_table;
-use super::sv39::Sv39;
+use super::mode::TOP_LEVEL;
+use super::sv48::Sv48;
+use super::table::PageTable;
 use super::{tlb, PageAttributes};
 
 pub fn map_page(virt: u64, phys: u64, attrs: PageAttributes) {
@@ -29,22 +31,25 @@ pub fn map_page(virt: u64, phys: u64, attrs: PageAttributes) {
 }
 
 unsafe fn map_page_inner(va: usize, phys: u64, attrs: &PageAttributes) -> bool {
-    let root = root_table();
-    let vpn2 = Sv39::vpn(va, 2);
-    let vpn1 = Sv39::vpn(va, 1);
-    let vpn0 = Sv39::vpn(va, 0);
-    if root.is_leaf(vpn2) && split_leaf(root, vpn2, 2).is_none() {
-        return false;
-    }
-    let Some(l1) = ensure_child(root, vpn2) else {
+    let Some(table) = (unsafe { walk_to(va, 0) }) else {
         return false;
     };
-    if l1.is_leaf(vpn1) && split_leaf(l1, vpn1, 1).is_none() {
-        return false;
-    }
-    let Some(l0) = ensure_child(l1, vpn1) else {
-        return false;
-    };
-    l0.set_leaf(vpn0, phys >> 12, attrs);
+    table.set_leaf(Sv48::vpn(va, 0), phys >> 12, attrs);
     true
+}
+
+/// The table at `level` that holds `va` entry, made as the walk needs it;
+/// a block in the way is split. None when a table cannot be had.
+pub(super) unsafe fn walk_to(va: usize, level: usize) -> Option<&'static mut PageTable> {
+    let mut table = root_table();
+    let mut at = TOP_LEVEL;
+    while at > level {
+        let index = Sv48::vpn(va, at);
+        if table.is_leaf(index) && split_leaf(table, index, at).is_none() {
+            return None;
+        }
+        table = ensure_child(table, index)?;
+        at -= 1;
+    }
+    Some(table)
 }

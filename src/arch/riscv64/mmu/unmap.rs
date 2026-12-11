@@ -16,21 +16,22 @@
 
 use super::branch::{child, split_leaf};
 use super::state::root_table;
-use super::sv39::Sv39;
+use super::mode::TOP_LEVEL;
+use super::sv48::Sv48;
 use super::table::PageTable;
 use super::tlb;
 
 pub fn unmap_page(virt: u64) {
     let va = virt as usize;
     unsafe {
-        if unmap_from(root_table(), va, 2) {
+        if unmap_from(root_table(), va, TOP_LEVEL) {
             tlb::flush_tlb_page(va);
         }
     }
 }
 
 unsafe fn unmap_from(table: &mut PageTable, va: usize, level: usize) -> bool {
-    let index = Sv39::vpn(va, level);
+    let index = Sv48::vpn(va, level);
     if !table.is_valid(index) {
         return false;
     }

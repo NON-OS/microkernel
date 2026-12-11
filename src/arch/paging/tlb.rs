@@ -18,7 +18,7 @@
 //! whole set, GLOBAL entries included, by toggling CR4.PGE and rewriting CR3;
 //! aarch64 issues the inner-shareable `tlbi` variants, which the arch layer
 //! already wraps with the `dsb`/`isb` barriers the architecture requires
-//! around them.
+//! around them; riscv64 issues `sfence.vma`, for one address or for all.
 
 /// Drop the translation for one virtual page.
 #[inline]
@@ -35,7 +35,11 @@ pub fn invalidate_page(va: u64) {
     {
         crate::arch::aarch64::mmu::flush_tlb_page(va);
     }
-    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+    #[cfg(target_arch = "riscv64")]
+    {
+        crate::arch::riscv64::mmu::flush_tlb_page(va as usize);
+    }
+    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64", target_arch = "riscv64")))]
     {
         let _ = va;
     }
@@ -69,5 +73,9 @@ pub fn invalidate_all() {
     #[cfg(target_arch = "aarch64")]
     {
         crate::arch::aarch64::mmu::flush_tlb_all();
+    }
+    #[cfg(target_arch = "riscv64")]
+    {
+        crate::arch::riscv64::mmu::flush_tlb_all();
     }
 }

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The active page-table root register: `CR3` on x86_64, `TTBR0_EL1` on
-//! aarch64. Both registers pack more than an address, so reads mask the
+//! aarch64, `satp` on riscv64. Both registers pack more than an address, so reads mask the
 //! the physical base of the table out of the surrounding fields (PCID on x86_64, ASID
 //! and CnP on aarch64) and writes take that base plus the address-space id the
 //! architecture wants alongside it.
@@ -38,7 +38,12 @@ pub fn read_root() -> u64 {
         // TTBR0_EL1 is ASID[63:48] : BADDR[47:1] : CnP[0].
         crate::arch::aarch64::mmu::read_ttbr0() & 0x0000_FFFF_FFFF_F000
     }
-    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+    #[cfg(target_arch = "riscv64")]
+    {
+        // satp is MODE[63:60] : ASID[59:44] : PPN[43:0].
+        (crate::arch::riscv64::mmu::current_ppn() as u64) << 12
+    }
+    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64", target_arch = "riscv64")))]
     {
         0
     }
@@ -67,7 +72,18 @@ pub fn write_root(root_pa: u64, asid: u16) {
         let _ = asid;
         crate::arch::aarch64::mmu::asid::switch_root(root_pa & 0x0000_FFFF_FFFF_F000);
     }
-    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+    // riscv64 runs every address space under ASID 0, for the reason aarch64
+    // ignores `asid`: the ids of the manager are not hardware ASIDs. write_satp
+    // follows the write with a full sfence.vma, so nothing stale survives.
+    #[cfg(target_arch = "riscv64")]
+    {
+        use crate::arch::riscv64::mmu::{make_satp, write_satp, KERNEL_MMU_MODE};
+        let _ = asid;
+        if let Some(satp) = make_satp(KERNEL_MMU_MODE, 0, (root_pa >> 12) as usize) {
+            write_satp(satp);
+        }
+    }
+    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64", target_arch = "riscv64")))]
     {
         let _ = (root_pa, asid);
     }

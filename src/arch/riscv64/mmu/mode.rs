@@ -23,9 +23,13 @@ pub enum MmuMode {
     Unknown,
 }
 
-/* The mode the kernel builds every page table for. */
-pub const KERNEL_MMU_MODE: MmuMode = MmuMode::Sv39;
+/* The mode the kernel builds every page table for. Sv48, so the direct map
+ * at DIRECTMAP_BASE (0xFFFF_8000_0000_0000), which Sv39 cannot address, is
+ * in reach. */
+pub const KERNEL_MMU_MODE: MmuMode = MmuMode::Sv48;
 const _: () = assert!(KERNEL_MMU_MODE.satp_mode().is_some());
+/* The level of the root table: every walk starts here and descends to 0. */
+pub(super) const TOP_LEVEL: usize = KERNEL_MMU_MODE.levels() - 1;
 
 impl MmuMode {
     /* None for Unknown: encoding it as 0 would turn translation off. */
@@ -49,7 +53,7 @@ impl MmuMode {
         }
     }
 
-    pub fn levels(&self) -> usize {
+    pub const fn levels(&self) -> usize {
         match self {
             MmuMode::Bare => 0,
             MmuMode::Sv39 => 3,
