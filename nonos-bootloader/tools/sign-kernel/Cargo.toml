@@ -22,7 +22,3 @@ clap = { version = "4", features = ["derive", "env"] }
 anyhow = "1"
 hex = "0.4"
 nonos_capsule_sign = { package = "nonos-sign", path = "../../../nonos-sign" }
-reqwest = { version = "0.12.28", features = ["blocking", "json"] }
-serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
-base64 = "0.21"

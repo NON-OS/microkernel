@@ -53,9 +53,7 @@ fn main() -> Result<()> {
     println!("  Kernel:    {} bytes", kernel_size);
     println!("  Signature: {} bytes", signature_size);
     println!("  Footer:    {} bytes", FOOTER_SIZE);
-    if args.verify {
-        verify_signed_kernel(&args, signature_blob.len(), &ed.verifying_key, &pq_pub)?;
-    }
+    verify_signed_kernel(&args, signature_blob.len(), &ed.verifying_key, &pq_pub)?;
     print_summary(&args, &ed.verifying_key);
     Ok(())
 }

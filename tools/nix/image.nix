@@ -193,9 +193,6 @@ let
       name = "nonos-host-${name}";
       src = src.crate dir [ ];
       lockFiles = [ (src.root + "/${dir}/Cargo.lock") ];
-      # the HTTP client of sign-kernel links the OpenSSL of the host; the others ignore it.
-      nativeBuildInputs = [ pkgs.pkg-config ];
-      extra.buildInputs = [ pkgs.openssl ];
       script = ''
         cd ${dir}
         mkdir -p $out/bin

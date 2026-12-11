@@ -23,11 +23,7 @@ pub fn print_summary(args: &Args, verifying_key: &VerifyingKey) {
     println!("=== Summary ===");
     println!("Input:     {}", args.input.display());
     println!("Output:    {}", args.output.display());
-    if let Some(ref key_path) = args.key {
-        println!("Key:       {}", key_path.display());
-    } else if let Some(ref vault_addr) = args.vault_addr {
-        println!("Vault:     {} (key: {})", vault_addr, args.vault_key_name);
-    }
+    println!("Key:       {}", args.key.display());
     println!("Signature: Ed25519 + ML-DSA-65");
     println!();
     println!("IMPORTANT: Embed this public key in the bootloader:");

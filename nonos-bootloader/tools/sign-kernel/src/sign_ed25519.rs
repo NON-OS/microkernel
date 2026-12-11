@@ -21,16 +21,9 @@ use ed25519_dalek::{Signer, SigningKey, VerifyingKey};
 
 use crate::args::Args;
 use crate::ed25519_result::Ed25519Result;
-use crate::sign_ed25519_vault::sign_ed25519_vault;
 
 pub fn sign_ed25519(args: &Args, message: &[u8]) -> Result<Ed25519Result> {
-    if args.vault_addr.is_some() {
-        return sign_ed25519_vault(args, message);
-    }
-    let key_path = args
-        .key
-        .as_ref()
-        .ok_or_else(|| anyhow::anyhow!("Must provide either --key or --vault-addr"))?;
+    let key_path = &args.key;
     let key_bytes = fs::read(key_path)
         .with_context(|| format!("Failed to read key file: {}", key_path.display()))?;
     if key_bytes.len() != 32 {

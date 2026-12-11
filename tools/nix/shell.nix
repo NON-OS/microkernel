@@ -32,10 +32,9 @@ let
     pkgs.dosfstools
     pkgs.osslsigncode
     pkgs.openssl
-    # How openssl-sys finds the OpenSSL above when make builds sign-kernel, as
-    # the host-tool build of the flake does (image.nix). Without it the crate
-    # fell back to the host /usr/include, a different OpenSSL from the
-    # library it links.
+    # How openssl-sys finds the OpenSSL above when a crate that links it is
+    # built in this shell (nonos-harden). Without it the crate fell back to
+    # the host /usr/include, a different OpenSSL from the library it links.
     pkgs.pkg-config
     pkgs.b3sum
     # the verify page smoke test and the browser prelude tests

@@ -24,8 +24,11 @@ use clap::Parser;
     about = "Sign NONOS kernel binary with Ed25519 and ML-DSA-65"
 )]
 pub struct Args {
-    #[arg(short, long, value_name = "FILE", conflicts_with = "vault_addr")]
-    pub key: Option<PathBuf>,
+    /// The 32-byte Ed25519 seed. The Vault transit path was removed: it signed
+    /// a hash of the message of the loader, so nothing it made could verify, and it
+    /// took its public key from the server unpinned (NKA-2026-144).
+    #[arg(short, long, value_name = "FILE")]
+    pub key: PathBuf,
     #[arg(long, value_name = "FILE")]
     pub mldsa65_key: Option<PathBuf>,
     #[arg(long, value_name = "FILE")]
@@ -34,12 +37,8 @@ pub struct Args {
     pub input: PathBuf,
     #[arg(short, long, value_name = "FILE")]
     pub output: PathBuf,
-    #[arg(long, value_name = "URL")]
-    pub vault_addr: Option<String>,
-    #[arg(long, value_name = "TOKEN", env = "VAULT_TOKEN")]
-    pub vault_token: Option<String>,
-    #[arg(long, value_name = "NAME", default_value = "nonos-kernel-signing")]
-    pub vault_key_name: String,
+    /// Accepted for the callers that pass it; the written kernel is always
+    /// verified against both keys before the tool reports success.
     #[arg(long, action = clap::ArgAction::SetTrue)]
     pub verify: bool,
     #[arg(long, value_name = "N", default_value_t = 0)]

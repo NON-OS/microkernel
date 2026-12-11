@@ -25,9 +25,7 @@ pub mod message;
 pub mod print_summary;
 pub mod release_signature_blob;
 pub mod sign_ed25519;
-pub mod sign_ed25519_vault;
 pub mod sign_mldsa65;
-pub mod vault;
 pub mod verify_signed_kernel;
 pub mod write_signed_kernel;
 
@@ -38,6 +36,5 @@ pub use print_summary::print_summary;
 pub use release_signature_blob::release_signature_blob;
 pub use sign_ed25519::sign_ed25519;
 pub use sign_mldsa65::sign_mldsa65;
-pub use vault::{sign_kernel_with_vault, VaultClient, VaultError, VAULT_TIMEOUT_SECS};
 pub use verify_signed_kernel::verify_signed_kernel;
 pub use write_signed_kernel::write_signed_kernel;
