@@ -16,7 +16,8 @@
 
 //! `microkernel_main`: applies the install and loader refusals, holds the
 //! on-screen boot log briefly, creates the init process with its address
-//! space and kernel stack, and enters userspace through `run_init`.
+//! space and kernel stack, and enters userspace through `run_init` on that
+//! stack.
 
 use crate::memory::paging::manager::api::create_address_space;
 use crate::process::core::{create_process, Priority, ProcessState, CURRENT_PID};
@@ -62,12 +63,18 @@ pub fn microkernel_main() -> ! {
         boot_log::error("Failed to create init address space");
         crate::boot::stop("Init address space creation failed", "")
     }
-    if crate::kernel_core::process_spawn::allocate_kernel_stack(init_pid).is_err() {
+    let Ok(init_stack) = crate::kernel_core::process_spawn::allocate_kernel_stack(init_pid) else {
         boot_log::error("Failed to allocate init kernel stack");
         crate::boot::stop("Init kernel stack allocation failed", "")
-    }
+    };
     CURRENT_PID.store(init_pid, Ordering::SeqCst);
     boot_log::ok("UKERNEL", "Entering userspace");
     crate::sys::bench::mark(b"init_enter_userspace");
+    // Init runs on the stack it was given, not on the own stack of the boot CPU,
+    // which a CPU parks on once a process it ran has exited (arch::park_stack).
+    crate::arch::park_stack::run_on_task_stack(init_stack, enter_init)
+}
+
+extern "C" fn enter_init(_: *const ()) -> ! {
     crate::userspace::run_init()
 }

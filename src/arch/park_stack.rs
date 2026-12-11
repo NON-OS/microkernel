@@ -14,11 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! Where a CPU that has nothing left to run waits.
 //!
 //! A CPU parks from the exit of the process it was running, on that
-//! process's kernel stack. While it waits there the stack cannot be freed,
+//! the kernel stack of the process. While it waits there the stack cannot be freed,
 //! so the deferred release of exited processes' stacks (process_spawn::
 //! pending_stack_free) runs only on a CPU that has a process again, and a
 //! CPU that stays idle keeps the last ones it queued for as long as it
@@ -33,7 +32,7 @@ use crate::smp::MAX_CPUS;
 
 static ON_OWN_STACK: [AtomicBool; MAX_CPUS] = [const { AtomicBool::new(false) }; MAX_CPUS];
 
-/// Continue in `f` on this CPU's own stack where it has one, where it is
+/// Continue in `f` on the stack of this CPU where it has one, where it is
 /// otherwise. Never returns.
 pub(crate) fn run_parked(f: extern "C" fn(*const ()) -> !) -> ! {
     #[cfg(target_arch = "aarch64")]
@@ -43,14 +42,33 @@ pub(crate) fn run_parked(f: extern "C" fn(*const ()) -> !) -> ! {
             (crate::arch::aarch64::mmu::cpu_stack_top(cpu), ON_OWN_STACK.get(cpu))
         {
             flag.store(true, Ordering::Release);
-            // SAFETY: this CPU's own window stack, which only its idle and
-            // parked code runs on. The CPU is running a thread's stack now,
+            // SAFETY: the window stack of this CPU, which only its idle and
+            // parked code runs on. The CPU is running the stack of a thread now,
             // so whatever idle or interrupt frames were left there belong to
             // nothing that will return into them: a switch to a process does
             // not come back to its caller once it has switched.
             unsafe { crate::arch::aarch64::boot::stack::run_on(top, core::ptr::null(), f) }
         }
     }
+    f(core::ptr::null())
+}
+
+/// Continue in `f` on `top`, the kernel stack the process now current was
+/// given, leaving every frame of the caller behind. On aarch64 the boot CPU
+/// runs on its window stack until here, and init would otherwise run on it
+/// for good: a CPU that parks there after a process exits would write over
+/// the frames init waits in, and init would return through them. Elsewhere
+/// no CPU parks on a stack of its own, and `f` runs where the caller is.
+pub(crate) fn run_on_task_stack(top: u64, f: extern "C" fn(*const ()) -> !) -> ! {
+    #[cfg(target_arch = "aarch64")]
+    // SAFETY: `top` is the top of the stack allocate_kernel_stack mapped for
+    // the current process alone, and nothing runs on it yet; the caller never
+    // returns, so no frame left behind is used again, and `f` takes no
+    // argument.
+    unsafe {
+        crate::arch::aarch64::boot::stack::run_on(top, core::ptr::null(), f)
+    }
+    #[cfg(not(target_arch = "aarch64"))]
     f(core::ptr::null())
 }
 
