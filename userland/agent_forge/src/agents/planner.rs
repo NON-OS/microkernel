@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What a planner is told: the prompt and its sealed tests; it answers with
-//! the tasks, which the forge completes into a graph and reads back. A graph
-//! the reader refuses goes back to the planner with the line and the reason.
+//! What a planner is told: the prompt, its sealed tests and the folders of
+//! the code it starts from, if any; it answers with the tasks, which the
+//! forge completes into a graph and reads back. A graph the reader refuses
+//! goes back to the planner with the line and the reason.
 
 use crate::engine::Message;
 
@@ -40,15 +41,26 @@ const EXAMPLE_ANSWER: &str = "task wordcount the word counting module\n\
 writes wordcount src\n\
 proves wordcount tests/sealed/test_wordcount.py";
 
+/// Folders of existing code listed at most.
+const FOLDERS_MAX: usize = 40;
+
 /// The conversation of the planner; `refused` is its last answer and why the
 /// graph it made was refused, shown as the exchange it was.
 pub fn planner(
     prompt: &str,
     sealed: &[(String, String)],
+    folders: &[String],
     refused: Option<(&str, &str)>,
 ) -> Vec<Message> {
     let paths: Vec<&str> = sealed.iter().map(|(p, _)| p.as_str()).collect();
     let mut u = format!("Project: {prompt}\n\nSealed tests: {}\n", paths.join(", "));
+    if !folders.is_empty() {
+        u.push_str("\nThe project changes existing code; tasks write in its folders. They are:\n");
+        folders.iter().take(FOLDERS_MAX).for_each(|f| u.push_str(&format!("{f}\n")));
+        if folders.len() > FOLDERS_MAX {
+            u.push_str(&format!("and {} more\n", folders.len() - FOLDERS_MAX));
+        }
+    }
     for (path, text) in sealed {
         u.push_str(&format!("\n{path}:\n```\n{text}```\n"));
     }

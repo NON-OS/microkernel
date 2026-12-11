@@ -72,7 +72,7 @@ pub fn run_project<E: Engine>(
 ) -> Result<Outcome, ForgeError> {
     fs::create_dir_all(dir)?;
     let Plan { graph, text, tokens, planned } =
-        plan(engine, dir, cfg, order.project, order.prompt, order.seals)?;
+        plan(engine, dir, cfg, order.project, order.prompt, order.seals, order.base)?;
     fs::write(dir.join("graph.txt"), &text)?;
     fs::write(dir.join("plan.txt"), format!("planned {planned}\ntokens {tokens}\n"))?;
     let mut rec = Recorder::create(&graph, dir, order.project)?;

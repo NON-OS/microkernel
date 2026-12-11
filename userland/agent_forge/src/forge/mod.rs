@@ -41,7 +41,7 @@ mod verify;
 pub use compose::compose;
 pub use config::Config;
 pub use error::ForgeError;
-pub use plan::{plan, single, Plan};
+pub use plan::{folders, plan, single, Plan};
 pub use recorder::Recorder;
 pub use resume::resume_project;
 pub use run::{run_project, Order, Outcome};

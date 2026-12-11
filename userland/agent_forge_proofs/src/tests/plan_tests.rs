@@ -18,7 +18,8 @@
 //! those of the forge; a refusal returned to the planner; and the one-task plan when
 //! no plan can be read.
 
-use agent_forge::forge::{compose, plan, single};
+use agent_forge::forge::{compose, folders, plan, single};
+use agent_forge::tree::Tree;
 use agent_graph::{parse, Role, Unit};
 
 use crate::project::{config, PROMPT, SEALED, TEST};
@@ -45,13 +46,16 @@ fn a_refused_plan_goes_back_with_its_reason_then_the_fallback() {
     let s = Scratch::new("plan");
     let mut engine = Script::default()
         .answer("planner", "task add adds\nwrites add tests\nproves add tests/sealed/test_add.sh");
-    let p = plan(&mut engine, s.path(), &config(false), "adder", PROMPT, &seals())
-        .unwrap_or_else(|e| panic!("{e}"));
+    let p =
+        plan(&mut engine, s.path(), &config(false), "adder", PROMPT, &seals(), &Tree::default())
+            .unwrap_or_else(|e| panic!("{e}"));
     assert!(!p.planned);
     assert_eq!(
         p.graph,
-        parse(compose("adder", PROMPT, &seals(), &single(&seals()), &config(false)).as_bytes())
-            .unwrap_or_else(|e| panic!("{}", e.why))
+        parse(
+            compose("adder", PROMPT, &seals(), &single(&seals(), &[]), &config(false)).as_bytes()
+        )
+        .unwrap_or_else(|e| panic!("{}", e.why))
     );
     let asked = engine.shown("planner");
     assert_eq!(asked.len(), 3);
@@ -67,9 +71,30 @@ fn a_refused_plan_goes_back_with_its_reason_then_the_fallback() {
 fn a_good_plan_is_taken_at_once() {
     let s = Scratch::new("plan-good");
     let mut engine = Script::default().answer("planner", crate::project::PLAN);
-    let p = plan(&mut engine, s.path(), &config(false), "adder", PROMPT, &seals())
-        .unwrap_or_else(|e| panic!("{e}"));
+    let p =
+        plan(&mut engine, s.path(), &config(false), "adder", PROMPT, &seals(), &Tree::default())
+            .unwrap_or_else(|e| panic!("{e}"));
     assert!(p.planned);
     assert_eq!(p.tokens, crate::script::COST);
     assert_eq!(engine.shown("planner").len(), 1);
+}
+
+#[test]
+fn a_project_on_existing_code_falls_back_on_its_top_folders() {
+    let mut base = Tree::default();
+    for p in [
+        "userland/libc/src/time/clock.rs",
+        "userland/libc/Cargo.toml",
+        "src/hw/wire.rs",
+        "tests/old.rs",
+    ] {
+        base.files.insert(p.into(), b"x".to_vec());
+    }
+    let seals = vec![("tests/sealed/test_build.sh".to_string(), TEST.to_string())];
+    let f = folders(&base);
+    assert_eq!(f, ["src/hw", "tests", "userland/libc", "userland/libc/src/time"]);
+    let text = compose("libc", PROMPT, &seals, &single(&seals, &f), &config(false));
+    let g = parse(text.as_bytes()).unwrap_or_else(|e| panic!("{}: {}\n{text}", e.line, e.why));
+    let writes: Vec<&[u8]> = g.tasks[0].writes.iter().map(|w| w.as_slice()).collect();
+    assert_eq!(writes, [b"src".as_slice(), b"userland".as_slice()]);
 }

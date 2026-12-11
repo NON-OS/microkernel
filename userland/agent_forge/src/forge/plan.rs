@@ -28,6 +28,7 @@ use super::error::ForgeError;
 use super::talk::keep;
 use crate::agents::planner;
 use crate::engine::{Ask, Engine};
+use crate::tree::Tree;
 
 /// A graph, its file, the tokens of the planner, and whether the planner made it.
 pub struct Plan {
@@ -46,12 +47,18 @@ pub fn plan<E: Engine>(
     project: &str,
     prompt: &str,
     seals: &[(String, String)],
+    base: &Tree,
 ) -> Result<Plan, ForgeError> {
+    let folders = folders(base);
     let mut refused: Option<(String, String)> = None;
     let mut tokens = 0;
     for try_no in 0..cfg.plans {
-        let messages =
-            planner(prompt, seals, refused.as_ref().map(|(a, w)| (a.as_str(), w.as_str())));
+        let messages = planner(
+            prompt,
+            seals,
+            &folders,
+            refused.as_ref().map(|(a, w)| (a.as_str(), w.as_str())),
+        );
         let ask = Ask {
             model: &cfg.models[Role::Planner as usize],
             messages: &messages,
@@ -74,7 +81,7 @@ pub fn plan<E: Engine>(
             }
         }
     }
-    let text = compose(project, prompt, seals, &single(seals), cfg);
+    let text = compose(project, prompt, seals, &single(seals, &folders), cfg);
     let g = parse(text.as_bytes()).map_err(|e| {
         ForgeError::Plan(format!(
             "{} and the one-task plan: {}",
@@ -86,9 +93,27 @@ pub fn plan<E: Engine>(
 }
 
 /// The plan the forge falls back on when the planner gave none it could read:
-/// one task that writes `src` and proves every sealed test.
-pub fn single(seals: &[(String, String)]) -> String {
-    let mut out = String::from("task build the whole project\nwrites build src\n");
+/// one task that proves every sealed test and writes `src`, or, when the
+/// project starts from existing code, the top folders of that code.
+pub fn single(seals: &[(String, String)], folders: &[String]) -> String {
+    let holds_seal = |t: &str| seals.iter().any(|(p, _)| p.starts_with(&format!("{t}/")));
+    let mut tops: Vec<&str> = folders.iter().filter_map(|f| f.split('/').next()).collect();
+    tops.dedup();
+    tops.retain(|t| !holds_seal(t));
+    tops.truncate(8);
+    if tops.is_empty() {
+        tops.push("src");
+    }
+    let mut out = String::from("task build the whole project\n");
+    tops.iter().for_each(|t| out.push_str(&format!("writes build {t}\n")));
     seals.iter().for_each(|(p, _)| out.push_str(&format!("proves build {p}\n")));
+    out
+}
+
+/// The folders that hold the files of the base, in path order.
+pub fn folders(base: &Tree) -> Vec<String> {
+    let mut out: Vec<String> =
+        base.files.keys().filter_map(|p| p.rsplit_once('/').map(|(d, _)| d.to_string())).collect();
+    out.dedup();
     out
 }
