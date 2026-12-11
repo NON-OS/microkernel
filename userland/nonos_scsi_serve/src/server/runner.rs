@@ -18,7 +18,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_getpid, mk_ipc_recv_from};
+use nonos_libc::{mk_getpid, ipc_recv_from};
 use nonos_scsi::Hba;
 
 use super::{dispatch::dispatch, medium, reply};
@@ -48,7 +48,7 @@ pub fn run<H: Hba>(u: &mut Units<H>) -> ! {
     let self_pid = mk_getpid();
     loop {
         let mut sender = 0u32;
-        let n = mk_ipc_recv_from(0, rx.as_mut_ptr(), rx_n, 0, &mut sender);
+        let n = ipc_recv_from(0, &mut rx[..rx_n], 0, &mut sender, None);
         if !nonos_libc::recv_ready(n) || sender == self_pid {
             continue;
         }
