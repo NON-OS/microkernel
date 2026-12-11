@@ -23,7 +23,7 @@
 use nonos_app_skeleton::clients::input_router::subscribe;
 use nonos_app_skeleton::discover::{from_router, lookup_port};
 use nonos_app_skeleton::input::{parse_routed, InputEvent, InputKind};
-use nonos_libc::{mk_ipc_recv_from, DELIVERY_LEN, DELIVERY_LEN_V1};
+use nonos_libc::{ipc_recv_from, DELIVERY_LEN, DELIVERY_LEN_V1};
 
 use super::took::{took, Took};
 use crate::linux::guest::Guest;
@@ -132,7 +132,7 @@ fn next(rx: &mut [u8], sender: &mut u32) -> i64 {
     if crate::linux::net::serve_one::serving() {
         return 0;
     }
-    mk_ipc_recv_from(OWN_INBOX, rx.as_mut_ptr(), rx.len(), NOWAIT, sender)
+    ipc_recv_from(OWN_INBOX, &mut rx[..], NOWAIT, sender, None)
 }
 
 /// A client that has left a mebibyte unread is sent no pointer motion: its

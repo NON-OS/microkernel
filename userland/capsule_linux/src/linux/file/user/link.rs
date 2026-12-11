@@ -25,7 +25,7 @@
 use core::cell::RefCell;
 
 use nonos_app_skeleton::discover::lookup_service;
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 use nonos_user_files::errno::{Errno, EIO};
 use nonos_user_files::wire::client::{Client, Transport};
 
@@ -43,14 +43,7 @@ pub struct Ipc;
 impl Transport for Ipc {
     fn call(&mut self, request: &[u8], reply: &mut [u8]) -> Result<usize, Errno> {
         let port = lookup_service(NAME).map_or(PORT, |p| p.port);
-        let rc = mk_ipc_call_timeout(
-            port as u64,
-            request.as_ptr(),
-            request.len(),
-            reply.as_mut_ptr(),
-            reply.len(),
-            WAIT_MS,
-        );
+        let rc = ipc_call(port as u64, &request, &mut reply[..], WAIT_MS);
         match rc {
             n if n > 0 => Ok(n as usize),
             0 => Err(ETIMEDOUT as Errno),

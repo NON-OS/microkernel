@@ -22,7 +22,7 @@
 //! answer is kept for the input pump, which reads the inbox itself only
 //! when nothing is served, so neither takes and drops those of the other.
 
-use nonos_libc::ipc::{mk_ipc_recv_req, ipc_reply_to, IpcReqMeta, MK_IPC_NO_WAIT};
+use nonos_libc::ipc::{ipc_recv_req, ipc_reply_to, IpcReqMeta, MK_IPC_NO_WAIT};
 use nonos_libc::mk_uptime_ms;
 use nonos_serve_wire::EBADF;
 
@@ -78,7 +78,7 @@ pub fn wake_ms() -> Option<u64> {
 
 /// The next frame in the inbox, taken into `buf`: its length, or None.
 fn next(buf: &mut [u8], meta: &mut IpcReqMeta) -> Option<usize> {
-    let n = mk_ipc_recv_req(OWN_INBOX, buf.as_mut_ptr(), buf.len(), MK_IPC_NO_WAIT, meta);
+    let n = ipc_recv_req(OWN_INBOX, &mut buf[..], MK_IPC_NO_WAIT, meta);
     usize::try_from(n).ok()
 }
 
