@@ -54,7 +54,8 @@ pub(super) fn q4_k(w: &[u8], row_bytes: usize, acts: &[ActRow], packed: &[i8], o
     }
     for k in 0..acts.len().div_ceil(2 * T) {
         for t in 0..rows / T {
-            let tile = (&q[T * t * len..T * (t + 1) * len], &facts[T * t * blocks..T * (t + 1) * blocks]);
+            let tile =
+                (&q[T * t * len..T * (t + 1) * len], &facts[T * t * blocks..T * (t + 1) * blocks]);
             let out = &mut out[T * t * acts.len()..T * (t + 1) * acts.len()];
             pair(tile, (len, blocks), acts, packed, k, out);
         }

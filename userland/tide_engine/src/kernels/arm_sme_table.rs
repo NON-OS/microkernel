@@ -43,7 +43,14 @@ fn rows16(
 }
 
 /// Whole tiles of sixteen rows, one tile at a time through `rows16`.
-fn rows(kind: BatchKind, w: &[u8], row_bytes: usize, acts: &[ActRow], packed: &[i8], out: &mut [f32]) {
+fn rows(
+    kind: BatchKind,
+    w: &[u8],
+    row_bytes: usize,
+    acts: &[ActRow],
+    packed: &[i8],
+    out: &mut [f32],
+) {
     let tiles = w.chunks(TILE * row_bytes).zip(out.chunks_mut(TILE * acts.len()));
     for (w, out) in tiles {
         rows16(kind, w, row_bytes, acts, packed, out);
