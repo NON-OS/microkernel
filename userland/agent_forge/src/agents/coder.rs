@@ -26,6 +26,8 @@ const RULES: &str = "You are a coding agent working alone in a worktree, offline
 You change the project only by writing whole files. You may write only inside the folders \
 you are given; a write anywhere else is refused. The sealed tests are fixed: you cannot change \
 them, so make the code pass them. Python code under src/ is importable by module name. \
+A .sh file is run by sh, which may be a strict POSIX shell: no [[ ]], (( )), arrays, ${var:i:n} or \
+`function`. \
 Answer with each file you create or change, in full, as:\n\
 FILE: path/to/file\n```\n<the whole file>\n```\n\
 Write nothing else but a one-line note if you must.";
