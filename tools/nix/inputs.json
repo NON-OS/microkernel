@@ -4829,6 +4829,7 @@
    "tools/devnet/tls/root_subject.der",
    "userland/capsule_crypto/src/server/handlers/rsa_scheme.rs",
    "userland/capsule_prove_fetch",
+   "userland/hwreport_seal",
    "userland/libc",
    "userland/nonos_cap",
    "userland/nonos_proof_abi",
@@ -10452,6 +10453,7 @@
    "nonos-attest-path",
    "nonos-device-attest",
    "userland/capsule_prove_fetch/src/desk",
+   "userland/hwreport_seal",
    "userland/isolation_stark",
    "userland/nonos_proof_abi",
    "userland/proof_abi_proofs"
