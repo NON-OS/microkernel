@@ -42,7 +42,7 @@ fn main() {
         let now = city.t_ms.saturating_sub(4000) + i as u64 * STEP_MS;
         let start = Instant::now();
         let mut f = Frame::new(&mut px, w as usize, w, h).expect("a frame that fits");
-        renderer.render(&city, now, &mut f).expect("a bench frame fits");
+        renderer.render(&city, now, &mut f);
         times.push(start.elapsed().as_micros() as u64);
     }
     // The first frame also draws the backdrop layer; it is reported apart.

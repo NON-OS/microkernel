@@ -56,8 +56,6 @@ impl Look {
 
 /// Why a frame was refused: the window handed over fewer pixels than its size.
 pub const TOO_FEW_PIXELS: &str = "the window's pixels are fewer than its size";
-/// Why a frame was not drawn: the layer of the model look did not fit in the heap.
-pub const NO_ROOM: &str = "a frame this size does not fit in the City's memory";
 
 /// The renderers behind the looks, each kept with what it caches, and how
 /// far back the neon view stands: 0 is closest, each step halves the city.
@@ -116,7 +114,8 @@ impl Looks {
         }
         let mut f = Frame::new(px, stride, w, h).ok_or(TOO_FEW_PIXELS)?;
         if look == Look::Model {
-            return self.model.render_with(city, at, deco, &mut f).map(|_| ()).map_err(|_| NO_ROOM);
+            self.model.render_with(city, at, deco, &mut f);
+            return Ok(());
         }
         let cam = Camera::fit(city.next_block.max(FIRST_DISTRICT), w as i32, h as i32);
         blueprint::draw(city, at, &mut f, &cam);

@@ -83,7 +83,7 @@ fn the_cached_renderer_draws_what_render_draws() {
     for (now, (w, h)) in [(0, (640, 360)), (city.t_ms, (640, 360)), (city.t_ms + 50, (800, 600))] {
         let mut px = vec![0u32; w * h];
         let mut f = Frame::new(&mut px, w, w as u32, h as u32).unwrap();
-        renderer.render(&city, now, &mut f).expect("a test frame fits");
+        renderer.render(&city, now, &mut f);
         assert_eq!(px, draw(&city, now, w as u32, h as u32), "at {now}, {w}x{h}");
     }
 }

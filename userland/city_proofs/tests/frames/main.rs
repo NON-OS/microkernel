@@ -27,10 +27,11 @@ mod egress;
 mod grade;
 mod layer_part;
 mod lit_cache;
+mod look_switch;
 mod neon;
-mod present;
 #[path = "../../../demo_screen_proofs/tests/screens/png.rs"]
 mod png;
+mod present;
 mod recorder;
 mod replay;
 mod samples;
