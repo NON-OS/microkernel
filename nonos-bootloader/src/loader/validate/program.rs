@@ -18,6 +18,7 @@ use crate::loader::errors::{LoaderError, LoaderResult};
 use crate::loader::types::{memory, ph_flags, ph_type, Elf64Header, Elf64Phdr, LoadedSegment};
 
 use super::context::ValidationContext;
+use super::ph_slot::ph_slot;
 
 pub fn validate_program_header(
     phdr: &Elf64Phdr,
@@ -90,20 +91,21 @@ pub fn validate_program_headers(
     let mut segments = [None; memory::MAX_LOAD_SEGMENTS];
     let mut load_idx = 0;
 
-    let ph_offset = header.e_phoff as usize;
     let ph_size = core::mem::size_of::<Elf64Phdr>();
 
     for i in 0..header.e_phnum as usize {
-        let offset = ph_offset + i * ph_size;
+        let slot = ph_slot(header.e_phoff, i, ph_size, data.len())
+            .ok_or(LoaderError::SegmentOutOfBounds)?;
+        let bytes = &data[slot];
 
-        if offset + ph_size > data.len() {
-            return Err(LoaderError::SegmentOutOfBounds);
-        }
+        // SAFETY: `bytes` is exactly size_of::<Elf64Phdr>() bytes inside
+        // `data` (ph_slot); Elf64Phdr is repr(C) integers, valid for any bit
+        // pattern; read_unaligned makes no alignment assumption, as a header
+        // at an odd e_phoff has none.
+        let phdr: Elf64Phdr =
+            unsafe { core::ptr::read_unaligned(bytes.as_ptr() as *const Elf64Phdr) };
 
-        // SAFETY: We've validated bounds and alignment
-        let phdr = unsafe { &*(data.as_ptr().add(offset) as *const Elf64Phdr) };
-
-        if let Some(segment) = validate_program_header(phdr, data.len(), ctx)? {
+        if let Some(segment) = validate_program_header(&phdr, data.len(), ctx)? {
             if load_idx < memory::MAX_LOAD_SEGMENTS {
                 segments[load_idx] = Some(segment);
                 load_idx += 1;

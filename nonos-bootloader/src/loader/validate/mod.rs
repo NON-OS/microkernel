@@ -16,6 +16,7 @@
 
 mod context;
 mod header;
+pub mod ph_slot;
 mod program;
 pub mod validate;
 

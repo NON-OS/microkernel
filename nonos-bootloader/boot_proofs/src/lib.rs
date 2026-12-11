@@ -37,6 +37,8 @@ mod boot_entry_tests;
 #[cfg(test)]
 mod measured_rule_tests;
 #[cfg(test)]
+mod ph_slot_tests;
+#[cfg(test)]
 mod pk_rule_tests;
 #[cfg(test)]
 mod display_mode_tests;
