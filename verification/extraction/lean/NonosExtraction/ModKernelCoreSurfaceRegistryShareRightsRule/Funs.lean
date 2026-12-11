@@ -260,144 +260,95 @@ def kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreFmtDebug :
     kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreFmtDebug.fmt
 }
 
-/-- [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant::{impl core::ops::function::FnMut<(&'_ &'_ nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::Right,), bool> for nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant::closure#1<'_0>}::call_mut]:
-    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 60:28-60:56 -/
-def
-  kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedSharedRightBool.call_mut
-  (c : kernel_core.surface_registry.share.rights_rule.grant.closure_1)
-  (tupled_args : kernel_core.surface_registry.share.rights_rule.Right) :
-  Result (Bool ×
-    kernel_core.surface_registry.share.rights_rule.grant.closure_1)
+/-- [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant]: loop body 0:
+    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 60:4-69:5 -/
+@[rust_loop_body]
+def kernel_core.surface_registry.share.rights_rule.grant_loop.body
+  (rights : alloc.vec.Vec kernel_core.surface_registry.share.rights_rule.Right)
+  (right : kernel_core.surface_registry.share.rights_rule.Right)
+  (same : Option Std.Usize) (receivers : Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow (kernel_core.surface_registry.share.rights_rule.Right ×
+    (Option Std.Usize) × Std.Usize × Std.Usize)
+    (kernel_core.surface_registry.share.rights_rule.Right × (Option Std.Usize)
+    × Std.Usize))
   := do
-  ok (tupled_args.handle = c, c)
+  let i1 := alloc.vec.Vec.len rights
+  if i < i1
+  then
+    let r ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+        kernel_core.surface_registry.share.rights_rule.Right) rights i
+    let b := core.option.Option.is_none same
+    let (right1, same1, r1) ←
+      if b
+      then
+        do
+        let o ←
+          if r.handle = right.handle
+          then if r.pid = right.pid
+               then ok (some i)
+               else ok same
+          else ok same
+        ok (right, o, r)
+      else ok (right, same, r)
+    let receivers1 ←
+      if r1.handle = right1.handle
+      then receivers + 1#usize
+      else ok receivers
+    let i2 ← i + 1#usize
+    ok (cont (right1, same1, receivers1, i2))
+  else ok (done (right, same, receivers))
 
-/-- [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant::{impl core::ops::function::FnOnce<(&'_ &'_ nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::Right,), bool> for nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant::closure#1<'_0>}::call_once]:
-    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 60:28-60:56 -/
-def
-  kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedSharedRightBool.call_once
-  (c : kernel_core.surface_registry.share.rights_rule.grant.closure_1)
-  (r : kernel_core.surface_registry.share.rights_rule.Right) :
-  Result Bool
+/-- [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant]: loop 0:
+    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 60:4-69:5 -/
+@[rust_loop]
+def kernel_core.surface_registry.share.rights_rule.grant_loop
+  (rights : alloc.vec.Vec kernel_core.surface_registry.share.rights_rule.Right)
+  (right : kernel_core.surface_registry.share.rights_rule.Right)
+  (same : Option Std.Usize) (receivers : Std.Usize) (i : Std.Usize) :
+  Result (kernel_core.surface_registry.share.rights_rule.Right × (Option
+    Std.Usize) × Std.Usize)
   := do
-  let (b, _) ←
-    kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedSharedRightBool.call_mut
-      c r
-  ok b
-
-/-- Trait implementation: [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant::{impl core::ops::function::FnOnce<(&'_ &'_ nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::Right,), bool> for nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant::closure#1<'_0>}]
-    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 60:28-60:56 -/
-@[reducible]
-def
-  kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedSharedRightBool
-  : core.ops.function.FnOnce
-  kernel_core.surface_registry.share.rights_rule.grant.closure_1
-  kernel_core.surface_registry.share.rights_rule.Right Bool := {
-  call_once :=
-    kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedSharedRightBool.call_once
-}
-
-/-- Trait implementation: [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant::{impl core::ops::function::FnMut<(&'_ &'_ nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::Right,), bool> for nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant::closure#1<'_0>}]
-    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 60:28-60:56 -/
-@[reducible]
-def
-  kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedSharedRightBool
-  : core.ops.function.FnMut
-  kernel_core.surface_registry.share.rights_rule.grant.closure_1
-  kernel_core.surface_registry.share.rights_rule.Right Bool := {
-  FnOnceInst :=
-    kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedSharedRightBool
-  call_mut :=
-    kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedSharedRightBool.call_mut
-}
-
-/-- [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant::{impl core::ops::function::Fn<(&'_ &'_ mut nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::Right,), bool> for nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant::closure<'_0, '_1>}::call]:
-    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 55:15-55:78 -/
-def
-  kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnTupleSharedMutRightBool.call
-  (c : kernel_core.surface_registry.share.rights_rule.grant.closure)
-  (tupled_args : kernel_core.surface_registry.share.rights_rule.Right) :
-  Result Bool
-  := do
-  sorry
-
-/-- [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant::{impl core::ops::function::FnMut<(&'_ &'_ mut nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::Right,), bool> for nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant::closure<'_0, '_1>}::call_mut]:
-    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 55:15-55:78 -/
-def
-  kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnMutTupleSharedMutRightBool.call_mut
-  (state : kernel_core.surface_registry.share.rights_rule.grant.closure)
-  (args : kernel_core.surface_registry.share.rights_rule.Right) :
-  Result (Bool × kernel_core.surface_registry.share.rights_rule.grant.closure)
-  := do
-  let b ←
-    kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnTupleSharedMutRightBool.call
-      state args
-  ok (b, state)
-
-/-- [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant::{impl core::ops::function::FnOnce<(&'_ &'_ mut nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::Right,), bool> for nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant::closure<'_0, '_1>}::call_once]:
-    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 55:15-55:78 -/
-def
-  kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMutRightBool.call_once
-  (c : kernel_core.surface_registry.share.rights_rule.grant.closure)
-  (r : kernel_core.surface_registry.share.rights_rule.Right) :
-  Result Bool
-  := do
-  let (b, _) ←
-    kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnMutTupleSharedMutRightBool.call_mut
-      c r
-  ok b
-
-/-- Trait implementation: [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant::{impl core::ops::function::FnOnce<(&'_ &'_ mut nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::Right,), bool> for nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant::closure<'_0, '_1>}]
-    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 55:15-55:78 -/
-@[reducible]
-def
-  kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMutRightBool
-  : core.ops.function.FnOnce
-  kernel_core.surface_registry.share.rights_rule.grant.closure
-  kernel_core.surface_registry.share.rights_rule.Right Bool := {
-  call_once :=
-    kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMutRightBool.call_once
-}
-
-/-- Trait implementation: [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant::{impl core::ops::function::FnMut<(&'_ &'_ mut nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::Right,), bool> for nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant::closure<'_0, '_1>}]
-    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 55:15-55:78 -/
-@[reducible]
-def
-  kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnMutTupleSharedMutRightBool
-  : core.ops.function.FnMut
-  kernel_core.surface_registry.share.rights_rule.grant.closure
-  kernel_core.surface_registry.share.rights_rule.Right Bool := {
-  FnOnceInst :=
-    kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMutRightBool
-  call_mut :=
-    kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnMutTupleSharedMutRightBool.call_mut
-}
+  loop
+    (fun (right1, same1, receivers1, i1) =>
+      kernel_core.surface_registry.share.rights_rule.grant_loop.body rights
+      right1 same1 receivers1 i1)
+    (right, same, receivers, i)
 
 /-- [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant]:
-    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 54:0-65:1 -/
+    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 54:0-80:1 -/
 def kernel_core.surface_registry.share.rights_rule.grant
   (rights : alloc.vec.Vec kernel_core.surface_registry.share.rights_rule.Right)
   (right : kernel_core.surface_registry.share.rights_rule.Right) :
   Result (kernel_core.surface_registry.share.rights_rule.Grant ×
     (alloc.vec.Vec kernel_core.surface_registry.share.rights_rule.Right))
   := do
-  sorry
-
-/-- Trait implementation: [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant::{impl core::ops::function::Fn<(&'_ &'_ mut nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::Right,), bool> for nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::grant::closure<'_0, '_1>}]
-    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 55:15-55:78 -/
-@[reducible]
-def
-  kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnTupleSharedMutRightBool
-  : core.ops.function.Fn
-  kernel_core.surface_registry.share.rights_rule.grant.closure
-  kernel_core.surface_registry.share.rights_rule.Right Bool := {
-  FnMutInst :=
-    kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnMutTupleSharedMutRightBool
-  call :=
-    kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnTupleSharedMutRightBool.call
-}
+  let (right1, same, receivers) ←
+    kernel_core.surface_registry.share.rights_rule.grant_loop rights right none
+      0#usize 0#usize
+  match same with
+  | none =>
+    if receivers >=
+      kernel_core.surface_registry.share.rights_rule.MAX_RECEIVERS
+    then ok (kernel_core.surface_registry.share.rights_rule.Grant.Full, rights)
+    else
+      let rights1 ← alloc.vec.Vec.push rights right1
+      ok (kernel_core.surface_registry.share.rights_rule.Grant.New, rights1)
+  | some i =>
+    let r ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+        kernel_core.surface_registry.share.rights_rule.Right) rights i
+    let b ← if r.write
+              then ok true
+              else ok right1.write
+    let (_, index_mut_back) ←
+      alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+        kernel_core.surface_registry.share.rights_rule.Right) rights i
+    let rights1 := index_mut_back { r with write := b }
+    ok (kernel_core.surface_registry.share.rights_rule.Grant.Already, rights1)
 
 /-- [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::revoke_handle::{impl core::ops::function::FnMut<(&'_ nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::Right,), bool> for nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::revoke_handle::closure<'_0>}::call_mut]:
-    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 69:18-69:40 -/
+    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 84:18-84:40 -/
 def
   kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut
   (c : kernel_core.surface_registry.share.rights_rule.revoke_handle.closure)
@@ -408,7 +359,7 @@ def
   ok (tupled_args.handle != c, c)
 
 /-- [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::revoke_handle::{impl core::ops::function::FnOnce<(&'_ nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::Right,), bool> for nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::revoke_handle::closure<'_0>}::call_once]:
-    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 69:18-69:40 -/
+    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 84:18-84:40 -/
 def
   kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once
   (c : kernel_core.surface_registry.share.rights_rule.revoke_handle.closure)
@@ -421,7 +372,7 @@ def
   ok b
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::revoke_handle::{impl core::ops::function::FnOnce<(&'_ nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::Right,), bool> for nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::revoke_handle::closure<'_0>}]
-    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 69:18-69:40 -/
+    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 84:18-84:40 -/
 @[reducible]
 def
   kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool
@@ -433,7 +384,7 @@ def
 }
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::revoke_handle::{impl core::ops::function::FnMut<(&'_ nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::Right,), bool> for nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::revoke_handle::closure<'_0>}]
-    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 69:18-69:40 -/
+    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 84:18-84:40 -/
 @[reducible]
 def
   kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool
@@ -447,7 +398,7 @@ def
 }
 
 /-- [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::revoke_handle]:
-    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 68:0-70:1 -/
+    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 83:0-85:1 -/
 def kernel_core.surface_registry.share.rights_rule.revoke_handle
   (rights : alloc.vec.Vec kernel_core.surface_registry.share.rights_rule.Right)
   (handle : Std.U64) :
@@ -458,7 +409,7 @@ def kernel_core.surface_registry.share.rights_rule.revoke_handle
     rights handle
 
 /-- [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::revoke_pid::{impl core::ops::function::FnMut<(&'_ nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::Right,), bool> for nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::revoke_pid::closure<'_0>}::call_mut]:
-    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 74:18-74:34 -/
+    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 89:18-89:34 -/
 def
   kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut
   (c : kernel_core.surface_registry.share.rights_rule.revoke_pid.closure)
@@ -469,7 +420,7 @@ def
   ok (tupled_args.pid != c, c)
 
 /-- [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::revoke_pid::{impl core::ops::function::FnOnce<(&'_ nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::Right,), bool> for nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::revoke_pid::closure<'_0>}::call_once]:
-    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 74:18-74:34 -/
+    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 89:18-89:34 -/
 def
   kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once
   (c : kernel_core.surface_registry.share.rights_rule.revoke_pid.closure)
@@ -482,7 +433,7 @@ def
   ok b
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::revoke_pid::{impl core::ops::function::FnOnce<(&'_ nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::Right,), bool> for nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::revoke_pid::closure<'_0>}]
-    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 74:18-74:34 -/
+    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 89:18-89:34 -/
 @[reducible]
 def
   kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool
@@ -494,7 +445,7 @@ def
 }
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::revoke_pid::{impl core::ops::function::FnMut<(&'_ nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::Right,), bool> for nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::revoke_pid::closure<'_0>}]
-    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 74:18-74:34 -/
+    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 89:18-89:34 -/
 @[reducible]
 def
   kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool
@@ -508,7 +459,7 @@ def
 }
 
 /-- [nonos_m_kernel_core_surface_registry_share_rights_rule::kernel_core::surface_registry::share::rights_rule::revoke_pid]:
-    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 73:0-75:1 -/
+    Source: 'src/kernel_core/surface_registry/share/../../../../../../../../src/kernel_core/surface_registry/share/rights_rule.rs', lines 88:0-90:1 -/
 def kernel_core.surface_registry.share.rights_rule.revoke_pid
   (rights : alloc.vec.Vec kernel_core.surface_registry.share.rights_rule.Right)
   (pid : Std.U32) :

@@ -52,12 +52,27 @@ pub(crate) enum Grant {
 
 /// Record `right`; naming a receiver again only widens its write.
 pub(crate) fn grant(rights: &mut Vec<Right>, right: Right) -> Grant {
-    let same = |r: &&mut Right| r.handle == right.handle && r.pid == right.pid;
-    if let Some(r) = rights.iter_mut().find(same) {
-        r.write |= right.write;
+    // Indexed loops; the iterator forms are outside the fragment the
+    // extraction translates.
+    let mut same = None;
+    let mut receivers = 0;
+    let mut i = 0;
+    while i < rights.len() {
+        let r = rights[i];
+        if same.is_none() && r.handle == right.handle && r.pid == right.pid {
+            same = Some(i);
+        }
+        if r.handle == right.handle {
+            receivers += 1;
+        }
+        i += 1;
+    }
+    if let Some(i) = same {
+        let r = rights[i];
+        rights[i] = Right { write: r.write || right.write, ..r };
         return Grant::Already;
     }
-    if rights.iter().filter(|r| r.handle == right.handle).count() >= MAX_RECEIVERS {
+    if receivers >= MAX_RECEIVERS {
         return Grant::Full;
     }
     rights.push(right);
