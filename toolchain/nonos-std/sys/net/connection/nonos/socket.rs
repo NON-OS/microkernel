@@ -23,7 +23,7 @@
 use super::transport::{close, err};
 use crate::io;
 use crate::os::fd::{AsFd, AsRawFd, BorrowedFd, FromRawFd, RawFd};
-use crate::sys::fd::{Backing, FileDesc, get, install};
+use crate::sys::fd::{Backing, FileDesc, dup_fd, get, install};
 use crate::sys::{FromInner, IntoInner};
 
 pub struct Socket(FileDesc);
@@ -42,6 +42,15 @@ impl Socket {
                 Err(e)
             }
         }
+    }
+
+    // A second descriptor over the same net.sockets handle (dup(2)); the
+    // handle is closed when the last of them is.
+    pub(crate) fn duplicate(&self) -> io::Result<Socket> {
+        let raw = dup_fd(self.0.as_raw_fd())?;
+        // SAFETY: dup_fd has just installed `raw` in the descriptor table, so
+        // it is open, and nothing else holds it, so this is its one owner.
+        Ok(Socket(unsafe { FileDesc::from_raw_fd(raw) }))
     }
 
     // The net.sockets handle behind this socket. Looked up per call so a

@@ -31,14 +31,24 @@ use crate::sys::net::connection::nonos::transport::{
     BODY, OP_ACCEPT, OP_LISTEN, TTL, bind_port, close, err, no, open_socket, read_u32, sk,
     sk_status, status_error, unspecified, v4_parts,
 };
-use core::sync::atomic::AtomicBool;
+use super::shared::Shared;
+use crate::sync::Arc;
+use core::ops::Deref;
 use core::sync::atomic::Ordering::Relaxed;
 
 pub struct TcpListener {
     socket: Socket,
     local: SocketAddr,
-    // Nonblocking, accept waits 1 ms and answers WouldBlock when none came.
-    nonblocking: AtomicBool,
+    // Nonblocking, accept waits 1 ms and answers WouldBlock when none came;
+    // one for every copy of the listener (shared.rs).
+    shared: Arc<Shared>,
+}
+
+impl Deref for TcpListener {
+    type Target = Shared;
+    fn deref(&self) -> &Shared {
+        &self.shared
+    }
 }
 
 impl TcpListener {
@@ -63,7 +73,7 @@ impl TcpListener {
             close(handle);
             return Err(e);
         }
-        Ok(TcpListener { socket: Socket::register(handle)?, local, nonblocking: AtomicBool::new(false) })
+        Ok(TcpListener { socket: Socket::register(handle)?, local, shared: Shared::new() })
     }
 
     pub(crate) fn socket(&self) -> &Socket {
@@ -103,8 +113,11 @@ impl TcpListener {
         let child = read_u32(&rx, BODY);
         Ok((TcpStream::wrap(child, unspecified())?, unspecified()))
     }
+    // The same listener, as a second value: its descriptor dup'd and its
+    // nonblocking mode shared. A connection is accepted by one of them.
     pub fn duplicate(&self) -> io::Result<TcpListener> {
-        crate::sys::unsupported()
+        let socket = self.socket.duplicate()?;
+        Ok(TcpListener { socket, local: self.local, shared: Arc::clone(&self.shared) })
     }
     pub fn set_ttl(&self, ttl: u32) -> io::Result<()> {
         if ttl == TTL { Ok(()) } else { no("the NONOS network stack sends with a fixed time to live of 64") }
@@ -131,7 +144,7 @@ impl FromInner<Socket> for TcpListener {
     // Reconstruction from a bare descriptor: the bound address is not
     // recoverable from the table, so socket_addr reads as unspecified.
     fn from_inner(socket: Socket) -> TcpListener {
-        TcpListener { socket, local: unspecified(), nonblocking: AtomicBool::new(false) }
+        TcpListener { socket, local: unspecified(), shared: Shared::new() }
     }
 }
 

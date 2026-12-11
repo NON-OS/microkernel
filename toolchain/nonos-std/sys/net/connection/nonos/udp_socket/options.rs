@@ -25,7 +25,6 @@ use super::UdpSocket;
 use crate::io;
 use crate::net::{Ipv4Addr, Ipv6Addr, SocketAddr};
 use crate::sys::net::connection::nonos::transport::{dur_to_ms, ms_to_dur, no, TTL};
-use crate::sys::unsupported;
 use crate::time::Duration;
 use core::sync::atomic::Ordering::Relaxed;
 
@@ -39,8 +38,11 @@ impl UdpSocket {
     pub fn socket_addr(&self) -> io::Result<SocketAddr> {
         Ok(self.local)
     }
+    // The same socket, as a second value: its descriptor dup'd, and its
+    // options and connected peer shared.
     pub fn duplicate(&self) -> io::Result<UdpSocket> {
-        unsupported()
+        let socket = self.socket.duplicate()?;
+        Ok(UdpSocket { socket, local: self.local, shared: crate::sync::Arc::clone(&self.shared) })
     }
     pub fn set_read_timeout(&self, t: Option<Duration>) -> io::Result<()> {
         if matches!(t, Some(d) if d.is_zero()) {

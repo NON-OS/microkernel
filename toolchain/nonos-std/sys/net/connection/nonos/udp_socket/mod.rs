@@ -24,36 +24,34 @@ mod io;
 mod options;
 mod recv;
 
+use super::shared::Shared;
 use super::socket::Socket;
 use super::transport::unspecified;
 use crate::fmt;
 use crate::net::SocketAddr;
+use crate::sync::Arc;
 use crate::sys::FromInner;
 use core::sync::atomic::Ordering::Relaxed;
-use core::sync::atomic::{AtomicBool, AtomicU64};
+use core::ops::Deref;
 
 pub struct UdpSocket {
     pub(super) socket: Socket,
     pub(super) local: SocketAddr,
-    // As those of TcpStream: 0 ms is no deadline, and a nonblocking call waits 1 ms
-    // and answers WouldBlock when that lapses.
-    pub(super) read_timeout_ms: AtomicU64,
-    pub(super) write_timeout_ms: AtomicU64,
-    pub(super) nonblocking: AtomicBool,
-    // The peer connect named, for peer_addr.
-    pub(super) peer: crate::sync::Mutex<Option<SocketAddr>>,
+    // As those of TcpStream, with the peer connect named, for peer_addr: one for
+    // every copy of the socket (shared.rs).
+    pub(super) shared: Arc<Shared>,
+}
+
+impl Deref for UdpSocket {
+    type Target = Shared;
+    fn deref(&self) -> &Shared {
+        &self.shared
+    }
 }
 
 impl UdpSocket {
     pub(super) fn new(socket: Socket, local: SocketAddr) -> UdpSocket {
-        UdpSocket {
-            socket,
-            local,
-            read_timeout_ms: AtomicU64::new(0),
-            write_timeout_ms: AtomicU64::new(0),
-            nonblocking: AtomicBool::new(false),
-            peer: crate::sync::Mutex::new(None),
-        }
+        UdpSocket { socket, local, shared: Shared::new() }
     }
 
     // The wait for a receive, and for a send.

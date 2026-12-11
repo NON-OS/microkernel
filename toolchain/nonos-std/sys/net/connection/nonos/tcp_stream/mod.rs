@@ -26,27 +26,32 @@ mod io;
 mod options;
 mod timeout;
 
-use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU64};
+use core::ops::Deref;
 
+use super::shared::Shared;
 use super::socket::Socket;
 use super::transport::unspecified;
 use crate::fmt;
 use crate::net::SocketAddr;
+use crate::sync::Arc;
 use crate::sys::FromInner;
 
 pub struct TcpStream {
     pub(super) socket: Socket,
     pub(super) peer: SocketAddr,
-    // Socket options live here so a getter returns what its setter stored. A
-    // 0 ms timeout means "no deadline"; a nonblocking read/write uses a 1 ms
-    // deadline and maps a lapse to WouldBlock.
-    pub(super) read_timeout_ms: AtomicU64,
-    pub(super) write_timeout_ms: AtomicU64,
-    pub(super) nonblocking: AtomicBool,
-    // The number of the next read. net.sockets keeps the last answer under
-    // its number, so a read whose answer was lost to a deadline asks again
-    // under the same number and gets those bytes back instead of losing them.
-    pub(super) recv_seq: AtomicU32,
+    // Socket options, so a getter returns what its setter stored, and the
+    // number of the next read: net.sockets keeps the last answer under its
+    // number, so a read whose answer was lost to a deadline asks again under
+    // the same number and gets those bytes back. One for every copy of the
+    // stream (shared.rs).
+    pub(super) shared: Arc<Shared>,
+}
+
+impl Deref for TcpStream {
+    type Target = Shared;
+    fn deref(&self) -> &Shared {
+        &self.shared
+    }
 }
 
 impl TcpStream {
@@ -54,15 +59,19 @@ impl TcpStream {
         Ok(TcpStream {
             socket: Socket::register(handle)?,
             peer,
-            read_timeout_ms: AtomicU64::new(0),
-            write_timeout_ms: AtomicU64::new(0),
-            nonblocking: AtomicBool::new(false),
-            recv_seq: AtomicU32::new(0),
+            shared: Shared::new(),
         })
     }
 
     pub(crate) fn socket(&self) -> &Socket {
         &self.socket
+    }
+
+    // The same stream, as a second value: its descriptor dup'd, and every
+    // option and its read number shared.
+    pub fn duplicate(&self) -> crate::io::Result<TcpStream> {
+        let socket = self.socket.duplicate()?;
+        Ok(TcpStream { socket, peer: self.peer, shared: Arc::clone(&self.shared) })
     }
 
     pub(crate) fn into_socket(self) -> Socket {
@@ -78,10 +87,7 @@ impl FromInner<Socket> for TcpStream {
         TcpStream {
             socket,
             peer: unspecified(),
-            read_timeout_ms: AtomicU64::new(0),
-            write_timeout_ms: AtomicU64::new(0),
-            nonblocking: AtomicBool::new(false),
-            recv_seq: AtomicU32::new(0),
+            shared: Shared::new(),
         }
     }
 }

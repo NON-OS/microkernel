@@ -27,7 +27,6 @@ use super::TcpStream;
 use crate::io;
 use crate::net::{Shutdown, SocketAddr};
 use crate::sys::net::connection::nonos::transport::{OP_SHUTDOWN, TTL, no, sk};
-use crate::sys::unsupported;
 use crate::time::Duration;
 
 impl TcpStream {
@@ -50,9 +49,6 @@ impl TcpStream {
         body[0..4].copy_from_slice(&self.socket.handle()?.to_le_bytes());
         body[4] = how;
         sk(OP_SHUTDOWN, &body, 0).map(|_| ())
-    }
-    pub fn duplicate(&self) -> io::Result<TcpStream> {
-        unsupported()
     }
     pub fn set_linger(&self, linger: Option<Duration>) -> io::Result<()> {
         if linger.is_none() { Ok(()) } else { no("the NONOS TCP stack does not linger on close") }

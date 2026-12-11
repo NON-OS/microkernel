@@ -36,6 +36,7 @@ impl TcpStream {
         let nb = self.nonblocking.load(Relaxed);
         let t = if nb { 1 } else { self.read_timeout_ms.load(Relaxed) };
         let cap = buf.len().min(MAX_PAYLOAD);
+        let _one = self.reading.lock().unwrap_or_else(|e| e.into_inner());
         let seq = self.recv_seq.load(Relaxed);
         match peek(handle, &mut buf[..cap], seq, t, true) {
             Err(e) if nb && e.kind() == io::ErrorKind::TimedOut => {
@@ -59,6 +60,7 @@ impl TcpStream {
         let limit_ms = self.read_timeout_ms.load(Relaxed);
         let began = Instant::now();
         let cap = buf.len().min(MAX_PAYLOAD);
+        let _one = self.reading.lock().unwrap_or_else(|e| e.into_inner());
         loop {
             let seq = self.recv_seq.load(Relaxed);
             let mut body = [0u8; 12];
