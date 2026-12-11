@@ -28,6 +28,7 @@
 extern crate alloc;
 
 pub mod budget;
+pub mod buy;
 pub mod caller;
 pub mod channel;
 mod error;

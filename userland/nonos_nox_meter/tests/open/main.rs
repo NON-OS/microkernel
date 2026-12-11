@@ -14,12 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! OPEN: the calldata, the two transactions and the event check, against
-//! encodings built here by hand.
+//! OPEN and BUY: the calldata, the two transactions and the event check,
+//! against encodings built here by hand.
 
 #[path = "../host/mod.rs"]
 mod host;
 
+mod buy;
 mod calldata;
 mod confirm;
 mod fixture;

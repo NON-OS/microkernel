@@ -143,11 +143,21 @@ dependencies = [
  "nonos_marketplace_abi",
  "nonos_nox_chunks",
  "nonos_nox_config",
+ "nonos_nox_work",
  "nonos_payment_proto",
  "nonos_secp256k1",
  "nonos_settle_proto",
  "sha3",
  "x25519-dalek",
+]
+
+[[package]]
+name = "nonos_nox_work"
+version = "0.1.0"
+dependencies = [
+ "nonos_hash",
+ "nonos_marketplace_abi",
+ "nonos_nox_config",
 ]
 
 [[package]]

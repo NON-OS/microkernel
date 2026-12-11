@@ -34,6 +34,11 @@ meter, the plan) links it.
   cap, or ETH short of gas for both; their calldata is encoded here, with
   pinned selectors, and `sign_tx_request` is the op 25 body of the keyring.
   `confirmed` is CONFIRM check of the ChannelOpened event.
+- `buy`: a paid install on NoxWorkSettlement. `buy_plan` is approve then
+  `buy` at the next two nonces of the meter, under the same fee and gas caps as
+  OPEN, with the calldata of the buy taken from `nonos_nox_work`. `bought` keeps
+  settle PURCHASED only when it is this meter purchase of the listing
+  at the asked price, paid outright rather than held in escrow.
 - `settle`: DRAIN SIGN `settle_plan`, the settle() calldata, and the
   TOPUP and CLOSE plans. Another settle() is signed only for a newer voucher
   than the last one carried, at the nonce of that one, or, once the account
@@ -65,8 +70,9 @@ TPM NV index, which is later work.
 
 ## Tests
 
-42 host tests in `tests/`, with `sha3` as a dev-dependency, so every hash is
-checked against an independent implementation.
+125 host tests in `tests/`, BUY in `open/buy.rs`, with `sha3` as a
+dev-dependency, so every hash is checked against an independent
+implementation.
 
 ```sh
 cd userland/nonos_nox_meter
