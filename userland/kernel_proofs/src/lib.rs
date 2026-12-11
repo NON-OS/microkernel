@@ -61,6 +61,7 @@ mod live_boot_tests;
 #[cfg(test)]
 mod caps_lock_order_tests;
 pub mod bus;
+#[cfg(test)]
 pub mod send_consent;
 pub mod capabilities;
 #[cfg(any(test, feature = "fuzz"))]
