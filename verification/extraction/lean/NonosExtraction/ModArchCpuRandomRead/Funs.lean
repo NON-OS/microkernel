@@ -136,7 +136,7 @@ def arch.x86_64.cpu_random.detect.has_rdseed : Result Bool := do
   ok (i1 != 0#u32)
 
 /-- [nonos_m_arch_cpu_random_read::arch::cpu_random::available::probe_entropy]:
-    Source: 'src/arch/cpu_random/../../../../../../../src/arch/cpu_random/available.rs', lines 63:0-70:1 -/
+    Source: 'src/arch/cpu_random/../../../../../../../src/arch/cpu_random/available.rs', lines 63:0-72:1 -/
 def arch.cpu_random.available.probe_entropy : Result Bool := do
   arch.x86_64.cpu_random.detect.has_rdseed
 
@@ -164,7 +164,7 @@ def arch.cpu_random.read.random_u64 : Result (Option Std.U64) := do
 def arch.x86_64.cpu_random.read.RDSEED_ATTEMPTS : Std.U32 := 100#u32
 
 /-- [nonos_m_arch_cpu_random_read::arch::cpu_random::read::entropy_u64]:
-    Source: 'src/arch/cpu_random/../../../../../../../src/arch/cpu_random/read.rs', lines 45:0-57:1 -/
+    Source: 'src/arch/cpu_random/../../../../../../../src/arch/cpu_random/read.rs', lines 45:0-59:1 -/
 def arch.cpu_random.read.entropy_u64 : Result (Option Std.U64) := do
   let b ← arch.cpu_random.available.entropy_available
   if b
