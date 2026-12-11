@@ -51,6 +51,9 @@ pub mod ioprio_word;
 #[path = "../../capsule_linux/src/linux/file/meta/perms_target.rs"]
 pub mod perms_target;
 
+#[path = "../../capsule_linux/src/linux/file/sync_range.rs"]
+pub mod sync_range;
+
 #[path = "../../capsule_linux/src/linux/file/owner/timeval.rs"]
 pub mod timeval;
 
