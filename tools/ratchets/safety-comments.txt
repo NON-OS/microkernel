@@ -193,7 +193,6 @@ bare 2 src/arch/x86_64/acpi/parser/madt/x2apic.rs
 bare 1 src/arch/x86_64/acpi/parser/root_rsdt.rs
 bare 1 src/arch/x86_64/acpi/parser/root_xsdt.rs
 bare 3 src/arch/x86_64/acpi/parser/rsdp.rs
-bare 1 src/arch/x86_64/acpi/tables/rsdp_base.rs
 bare 1 src/arch/x86_64/acpi/tables/rsdp_extended.rs
 bare 1 src/arch/x86_64/acpi/tables/slit/table.rs
 bare 3 src/arch/x86_64/boot/cpu_ops/control_regs_cr0.rs
@@ -279,9 +278,6 @@ bare 3 src/crypto/application/vault/zeroize.rs
 bare 1 src/crypto/asymmetric/ed25519/signature.rs
 bare 1 src/crypto/asymmetric/p256/ecdsa.rs
 bare 2 src/crypto/core/aead.rs
-bare 1 src/crypto/hash/blake3/chunk.rs
-bare 2 src/crypto/hash/blake3/hasher.rs
-bare 4 src/crypto/hash/blake3/output.rs
 bare 3 src/crypto/hash/unified/hkdf.rs
 bare 3 src/crypto/hash/unified/hkdf_sha384.rs
 bare 14 src/crypto/pqc/kyber.rs
@@ -302,7 +298,6 @@ bare 1 src/crypto/util/hmac/hkdf.rs
 bare 1 src/crypto/util/hmac/pbkdf2.rs
 bare 1 src/crypto/util/hmac/streaming.rs
 bare 1 src/crypto/util/misc.rs
-bare 6 src/crypto/util/rng/csprng.rs
 bare 1 src/crypto/util/rng/global/init.rs
 bare 1 src/elf/loader/core/parse_header/header.rs
 bare 1 src/elf/loader/core/parse_header/program_entry.rs
