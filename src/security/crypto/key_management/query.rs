@@ -14,18 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Key store queries: `KeyInfo` without the material, `get_key_info`,
-//! listing all or by owning module, lookup by fingerprint, and the total
-//! and active counts.
+//! Key store queries: `KeyInfo` without the material, `get_key_info` and
+//! the total count.
 
 extern crate alloc;
 
 use super::errors::{KeyError, KeyResult};
 use super::store::KEY_STORE;
 use super::types::{KeyType, KeyUsage};
-use crate::crypto::constant_time::ct_eq_32;
 use alloc::string::String;
-use alloc::vec::Vec;
 
 #[derive(Debug, Clone)]
 pub struct KeyInfo {
@@ -59,31 +56,6 @@ pub fn get_key_info(key_id: u64) -> KeyResult<KeyInfo> {
     })
 }
 
-pub fn list_keys() -> Vec<u64> {
-    let store = KEY_STORE.read();
-    store.keys.keys().copied().collect()
-}
-
-pub fn list_keys_by_owner(owner: u64) -> Vec<u64> {
-    let store = KEY_STORE.read();
-    store.keys.iter().filter(|(_, e)| e.owner_module == owner).map(|(id, _)| *id).collect()
-}
-
-pub fn find_key_by_fingerprint(fingerprint: &[u8; 32]) -> Option<u64> {
-    let store = KEY_STORE.read();
-    for (id, entry) in &store.keys {
-        if ct_eq_32(&entry.fingerprint, fingerprint) {
-            return Some(*id);
-        }
-    }
-    None
-}
-
 pub fn key_count() -> usize {
     KEY_STORE.read().keys.len()
-}
-
-pub fn active_key_count() -> usize {
-    let store = KEY_STORE.read();
-    store.keys.values().filter(|e| e.active).count()
 }

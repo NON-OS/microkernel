@@ -278,14 +278,8 @@ src/security/boot/secure_boot/types.rs:75 get_acpi_hash
 src/security/boot/secure_boot/types.rs:90 get_pcr
 src/security/crypto/constant_time/ops.rs:72 ct_max_u32
 src/security/crypto/constant_time/ops.rs:77 ct_copy_bounded
-src/security/crypto/key_management/deletion.rs:26 delete_key
-src/security/crypto/key_management/deletion.rs:55 delete_all_keys
 src/security/crypto/key_management/ops.rs:118 export_key
 src/security/crypto/key_management/ops.rs:59 import_key
-src/security/crypto/key_management/query.rs:62 list_keys
-src/security/crypto/key_management/query.rs:67 list_keys_by_owner
-src/security/crypto/key_management/query.rs:72 find_key_by_fingerprint
-src/security/crypto/key_management/query.rs:86 active_key_count
 src/security/crypto/trusted_hashes.rs:44 add_trusted_hash
 src/security/crypto/trusted_hashes.rs:52 get_trusted_hash
 src/security/crypto/trusted_keys.rs:116 get_trusted_keys

@@ -26,8 +26,7 @@ pub mod trusted_hashes;
 pub mod trusted_keys;
 
 pub use key_management::{
-    delete_all_keys, delete_key, derive_key, export_key, find_key_by_fingerprint, generate_key,
-    get_key_info, import_key, init as key_management_init, list_keys, list_keys_by_owner,
+    derive_key, export_key, generate_key, get_key_info, import_key, init as key_management_init,
     rotate_key, use_key, KeyAuditEntry, KeyEntry, KeyError, KeyInfo, KeyOperation, KeyResult,
     KeyStore, KeyType, KeyUsage,
 };

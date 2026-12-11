@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `KeyEntry`: a stored key id, name, type, material, fingerprint, usage,
-//! timestamps, rotation chain, active flag and owning module, with touch,
-//! wipe and a wiping `Drop`.
+//! timestamps, rotation chain, active flag and owning module, with touch
+//! and a wiping `Drop`.
 
 extern crate alloc;
 
@@ -72,11 +72,6 @@ impl KeyEntry {
 
     pub fn touch(&mut self) {
         self.last_used = crate::time::timestamp_secs();
-    }
-
-    pub fn secure_clear(&mut self) {
-        secure_erase(&mut self.material);
-        self.active = false;
     }
 
     pub fn material(&self) -> &[u8] {

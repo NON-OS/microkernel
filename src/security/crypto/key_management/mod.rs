@@ -15,11 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Kernel key management: the key store and its init, entries and types,
-//! generate, import, export and use, derivation, rotation, deletion,
-//! queries and the audit log.
+//! generate, import, export and use, derivation, rotation, queries and the
+//! audit log.
 
 pub mod audit;
-pub mod deletion;
 pub mod derivation;
 pub mod entry;
 pub mod errors;
@@ -30,15 +29,11 @@ pub mod store;
 pub mod types;
 
 pub use audit::{KeyAuditEntry, KeyOperation};
-pub use deletion::{delete_all_keys, delete_key};
 pub use derivation::derive_key;
 pub use entry::KeyEntry;
 pub use errors::{KeyError, KeyResult};
 pub use ops::{export_key, generate_key, import_key, use_key};
-pub use query::{
-    active_key_count, find_key_by_fingerprint, get_key_info, key_count, list_keys,
-    list_keys_by_owner, KeyInfo,
-};
+pub use query::{get_key_info, key_count, KeyInfo};
 pub use rotation::rotate_key;
 pub use store::{init, KeyStore, KEY_STORE};
 pub use types::{KeyType, KeyUsage};

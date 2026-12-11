@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `KeyStore`: keys by id, the next id, the master key and a bounded audit
-//! log, with `log_operation` and `clear_all`; the global `KEY_STORE`, and
+//! log, with `log_operation`; the global `KEY_STORE`, and
 //! `init`, which draws a random nonzero master key.
 
 extern crate alloc;
@@ -23,7 +23,6 @@ extern crate alloc;
 use super::audit::{KeyAuditEntry, KeyOperation};
 use super::entry::KeyEntry;
 use super::errors::{KeyError, KeyResult};
-use crate::crypto::constant_time::secure_erase;
 use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicBool, Ordering};
@@ -63,18 +62,6 @@ impl KeyStore {
             self.audit_log.remove(0);
         }
         self.audit_log.push(KeyAuditEntry::new(operation, key_id, fingerprint, caller, success));
-    }
-
-    pub fn clear_all(&mut self) {
-        for (_, entry) in self.keys.iter_mut() {
-            entry.secure_clear();
-        }
-        self.keys.clear();
-
-        if let Some(ref mut master) = self.master_key {
-            secure_erase(master);
-        }
-        self.master_key = None;
     }
 }
 
