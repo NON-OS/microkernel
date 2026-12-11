@@ -55,9 +55,8 @@ checked it gives:
 A policy that could never admit a host, or could admit an unmeasured one,
 is refused before use.
 
-> **Not settled by the code:** the `nsh-client-policy/1` file. The code
-> defines the policy contents once read and checked. It does not define
-> the byte layout of the file, its signer or its signature label.
+The signed file, its layout, its signer, its label and the order of
+its checks are in [nsh-v1-client-policy.md](nsh-v1-client-policy.md).
 
 Implemented in: `userland/nsh_attest/src/policy/`, `userland/nsh_client/src/policy.rs`.
 

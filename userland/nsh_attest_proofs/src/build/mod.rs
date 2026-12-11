@@ -28,6 +28,7 @@ mod make;
 mod make_built;
 mod make_doc;
 pub mod parts;
+pub mod policy_file;
 pub mod proof;
 pub mod sig;
 pub mod spec;

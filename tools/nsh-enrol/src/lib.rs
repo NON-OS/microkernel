@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The fleet operator's side of nsh/1 enrolment. From a machine's
+//! The fleet operator side of nsh/1 enrolment. From a machine
 //! attestation document and host keys it makes the `nsh-enrol/1` body,
-//! enrolling only values the client's own checks accept; the authority's
+//! enrolling only values the checks of the client accept; the authority
 //! key then signs it, and the certificate is checked the way the client
 //! will check it before it is written.
 //!
-//! What it does not do: prove that the AK lives in the machine's TPM. The
+//! What it does not do: prove that the AK lives in the TPM of the machine. The
 //! registrar does that through the EK (`src/security/tpm/enroll`), and
 //! this tool is given the AK it activated and refuses a document quoted
 //! by any other.
@@ -29,6 +29,7 @@ mod body;
 mod boot;
 mod challenge;
 mod check;
+mod client_policy;
 mod encode;
 mod error;
 pub mod files;
@@ -44,6 +45,7 @@ mod sign;
 pub use body::body;
 pub use boot::applications;
 pub use challenge::challenge;
+pub use client_policy::client_policy;
 pub use error::Error;
 pub use inspect::inspect;
 pub use keys::AuthorityKey;

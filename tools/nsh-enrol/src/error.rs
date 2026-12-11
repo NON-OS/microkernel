@@ -21,11 +21,11 @@ use core::fmt;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Error {
-    /// The document failed one of the client's own checks.
+    /// The document failed one of the checks of the client.
     Doc(nsh_attest::Refusal),
     /// The document was made for another challenge than the one given.
     Challenge,
-    /// The document's AK is not the one the registrar activated.
+    /// The AK of the document is not the one the registrar activated.
     Ak,
     /// Replaying the log does not give the quoted PCR.
     Replay(u8),
@@ -43,6 +43,9 @@ pub enum Error {
     Randomness,
     /// The certificate made does not verify; nothing is written.
     SelfCheck,
+    /// The client policy made would be refused by a client; nothing is
+    /// written.
+    ClientPolicy(nsh_attest::policy::file::FileError),
     Io(String),
     Usage(String),
 }
@@ -61,6 +64,7 @@ impl fmt::Display for Error {
             Error::KeyFile => f.write_str("not an nsh-enrol key file"),
             Error::Randomness => f.write_str("no randomness, or signing failed"),
             Error::SelfCheck => f.write_str("the certificate made does not verify"),
+            Error::ClientPolicy(e) => write!(f, "a client would refuse this policy: {e:?}"),
             Error::Io(e) => write!(f, "{e}"),
             Error::Usage(e) => write!(f, "{e}"),
         }

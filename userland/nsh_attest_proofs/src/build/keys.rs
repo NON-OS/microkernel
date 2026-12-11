@@ -21,23 +21,25 @@ use std::sync::OnceLock;
 
 use super::hybrid::Hybrid;
 
-/// The host's keys.
+/// The keys of the host.
 pub const HOST: u8 = 2;
-/// The fleet's enrolment authority.
+/// The enrolment authority of the fleet.
 pub const AUTHORITY: u8 = 1;
 /// An authority the policy does not hold.
 pub const STRANGER: u8 = 3;
+/// The fleet policy key that signs `nsh-client-policy/1` files.
+pub const POLICY: u8 = 4;
 
-static KEYS: [OnceLock<Hybrid>; 4] =
-    [OnceLock::new(), OnceLock::new(), OnceLock::new(), OnceLock::new()];
+static KEYS: [OnceLock<Hybrid>; 5] =
+    [OnceLock::new(), OnceLock::new(), OnceLock::new(), OnceLock::new(), OnceLock::new()];
 
 pub fn hybrid(tag: u8) -> &'static Hybrid {
     KEYS[tag as usize].get_or_init(|| Hybrid::new(tag))
 }
 
-/// Mixed into every key's seed once set. The proofs never set it, so their
+/// Mixed into the seed of every key once set. The proofs never set it, so their
 /// keys are the fixed ones; the devkit sets it from the OS generator, so a
-/// development identity is its own and nobody else's.
+/// development identity is its own and nobody that of else.
 static SPACE: OnceLock<[u8; 32]> = OnceLock::new();
 
 /// Make every key from `space`. Refused once any key is made, or if a space
