@@ -19,7 +19,9 @@ refuses an ordinary account on the deployed set.
 The set holds the existing $NOX token (0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA)
 and deploys no token of its own. $NOX is outside the set: the set calls only
 its open ERC-20 functions (transfer, transferFrom, approve), and no gate
-here names it.
+here names it. What the set assumes of it is the hypothesis
+`Formal.Nox.Token.Assumed` (18 decimals, a supply below 2^61 · 10^9),
+checked on the chain by the deploy plan, never taken as an axiom.
 
 Proved: the three verifier contracts change no state; every gate is open
 or names contracts of the set; every call between contracts is one its
