@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use super::controls::{encode_controls, strip_tab_newline};
 use super::host_port::host_port;
 use super::normalize_path::normalize_path;
 use super::scheme_rest::scheme_rest;
@@ -21,14 +22,15 @@ use super::split_path::split_path;
 use super::types::Url;
 
 pub fn parse(input: &str) -> Option<Url> {
-    let s = input.trim();
+    let clean = strip_tab_newline(input);
+    let s = clean.trim();
     let (scheme, rest) = scheme_rest(s)?;
     if rest.is_empty() {
         return None;
     }
     let (authority, path) = split_path(rest);
     let (host, port) = host_port(authority, scheme)?;
-    Some(Url { scheme, host, port, path: normalize_path(path) })
+    Some(Url { scheme, host, port, path: encode_controls(normalize_path(path)) })
 }
 
 /// Why `input` cannot be loaded: an address of another scheme (file://,

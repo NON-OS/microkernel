@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod authority;
+pub mod controls;
 mod default_port;
 mod dot_segments;
 mod has_scheme_prefix;

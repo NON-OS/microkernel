@@ -22,7 +22,7 @@ use super::types::Scheme;
 pub fn host_port(authority: &str, scheme: Scheme) -> Option<(String, u16)> {
     if authority.is_empty()
         || authority.contains('@')
-        || authority.bytes().any(|b| b.is_ascii_whitespace())
+        || authority.bytes().any(super::controls::is_control)
     {
         return None;
     }
