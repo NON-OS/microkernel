@@ -17,7 +17,7 @@
 //! The words that put a whole log line out of the report.
 
 /// Whole words: the line names one, ignoring case, and it is dropped.
-const WORDS: [&[u8]; 18] = [
+const WORDS: [&[u8]; 23] = [
     b"ssid",
     b"bssid",
     b"essid",
@@ -36,9 +36,15 @@ const WORDS: [&[u8]; 18] = [
     b"iccid",
     b"hostname",
     b"username",
+    b"cert",
+    b"certificate",
+    b"ek",
+    b"aik",
+    b"ekpub",
 ];
-/// Starts of words: "password", "passphrase", "/home/...".
-const PREFIXES: [&[u8]; 4] = [b"passw", b"passphrase", b"/home", b"psk"];
+/// Starts of words: "password", "passphrase", "/home/...", and the armour of
+/// a PEM block, as the endorsement certificate of a TPM is written.
+const PREFIXES: [&[u8]; 5] = [b"passw", b"passphrase", b"/home", b"psk", b"-----"];
 
 fn lower(b: u8) -> u8 {
     b.to_ascii_lowercase()
