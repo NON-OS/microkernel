@@ -37,6 +37,7 @@ cp "$HERE/sys/pal/nonos/cwd.rs"          "$SYS/pal/nonos/cwd.rs"
 cp "$HERE/sys/pal/nonos/fatal_line.rs"   "$SYS/pal/nonos/fatal_line.rs"
 cp "$HERE/sys/pal/nonos/local_spawn.rs"  "$SYS/pal/nonos/local_spawn.rs"
 cp "$HERE/sys/pal/nonos/unwind.rs"       "$SYS/pal/nonos/unwind.rs"
+cp "$HERE/backtrace/nonos.rs"            "$STD/../backtrace/src/backtrace/nonos.rs"
 cp "$HERE/sys/process/nonos.rs"          "$SYS/process/nonos.rs"
 rm -rf "$SYS/net/connection/nonos" "$SYS/net/connection/nonos.rs"
 cp -R "$HERE/sys/net/connection/nonos"   "$SYS/net/connection/nonos"
@@ -326,6 +327,17 @@ sub_once(f"{sysdir}/personality/mod.rs",
     '        target_os = "xous",\n        target_os = "solid_asp3",\n',
     '        target_os = "xous",\n        target_vendor = "nonos",\n        target_os = "solid_asp3",\n',
     'target_os = "xous",\n        target_vendor = "nonos",')
+# Backtraces: a program built with panic=unwind walks its stack with the
+# unwinder above (backtrace/nonos.rs); one built with panic=abort has no
+# frame table and keeps the empty walk. The arm goes ahead of the empty one.
+sub_once(f"{libdir}/backtrace/src/backtrace/mod.rs",
+    '    } else {\n        mod noop;',
+    '    } else if #[cfg(all(target_vendor = "nonos", feature = "panic-unwind"))] {\n'
+    '        mod nonos;\n'
+    '        use self::nonos::trace as trace_imp;\n'
+    '        pub(crate) use self::nonos::Frame as FrameImp;\n'
+    '    } else {\n        mod noop;',
+    'mod nonos;\n        use self::nonos::trace as trace_imp;')
 PY
 
 echo "NONOS std PAL applied to $STD"
