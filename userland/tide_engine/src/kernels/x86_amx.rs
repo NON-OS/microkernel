@@ -125,12 +125,15 @@ fn rows16(
     }
 }
 
+/// One row at a time the tile unit has nothing to multiply against, so a
+/// single row takes VNNI Q8_0 and AVX-512BW K-quants: every AMX machine
+/// has both (`amx` checks VNNI first), and they give the same bits.
 pub static AMX: Kernels = Kernels {
     class: CpuClass::X86Amx,
-    q8_0: avx2::q8_0_row,
+    q8_0: super::x86_vnni::q8_0_row,
     q5_0: super::x86_q5::q5_0_row,
-    q4_k: avx2::q4_k_row,
-    q6_k: avx2::q6_k_row,
+    q4_k: super::x86_wide_k::q4_k_row,
+    q6_k: super::x86_wide_q6::q6_k_row,
     dot8: avx2::dot8,
     widen: avx2::widen,
     batch: super::x86_avx2_batch::batch,
