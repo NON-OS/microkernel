@@ -20,7 +20,7 @@
 //! form, from_vfs/load/copy_child.rs). The rules are pure (table.rs,
 //! copy_rule.rs, held by kernel_proofs); this keeps the one table.
 
-mod copy_rule;
+pub(crate) mod copy_rule;
 mod live;
 mod table;
 
@@ -28,7 +28,7 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use spin::Mutex;
 
-pub(crate) use copy_rule::{admit_copy, is_copy_label, label_admitted, Parent, Refused};
+pub(crate) use copy_rule::{admit_copy, label_admitted, Parent, Refused};
 pub(crate) use live::{live_copies, take, COPY_PREFIX};
 use table::{Recorded, Table};
 
