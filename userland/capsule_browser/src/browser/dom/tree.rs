@@ -57,6 +57,9 @@ pub struct Dom {
     pub truncated: u8,
     /// The rendering mode the doctype selected.
     pub quirks: Quirks,
+    /// Bytes scripts have put into the strings of the document, at most
+    /// limits::MAX_SCRIPT_BYTES (script_bytes.rs).
+    pub script_bytes: usize,
 }
 
 impl Dom {
@@ -81,6 +84,7 @@ impl Dom {
             history: (0, 0),
             truncated: 0,
             quirks: Quirks::No,
+            script_bytes: 0,
         }
     }
 }

@@ -44,10 +44,8 @@ pub unsafe extern "C" fn njs_dom_remove_child(host: *mut c_void, _parent: i32, c
 pub unsafe extern "C" fn njs_dom_create_text(host: *mut c_void, text: *const u8) -> i32 {
     let d = dom(host);
     match d.create(NodeKind::Text, String::new()) {
-        Some(id) => {
-            d.nodes[id].text = cstr(text);
-            id as i32
-        }
+        Some(id) if d.set_text(id, cstr(text)) => id as i32,
+        Some(_) => -1,
         None => -1,
     }
 }

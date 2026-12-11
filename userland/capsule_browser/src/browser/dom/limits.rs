@@ -30,6 +30,10 @@ pub const MAX_ATTRS: usize = 200_000;
 /// Bytes of attribute names and values one document may hold.
 pub const MAX_ATTR_BYTES: usize = 16 << 20;
 
+/// Bytes of text and attributes the scripts of a page may add to its document
+/// beyond what the parser kept (script_bytes.rs).
+pub const MAX_SCRIPT_BYTES: usize = 16 << 20;
+
 /// `Dom::truncated` bits: the node cap stopped the parse.
 pub const TRUNC_NODES: u8 = 1;
 /// Attributes were dropped: the document budget, or the limits of a tag.

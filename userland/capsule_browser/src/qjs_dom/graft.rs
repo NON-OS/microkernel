@@ -16,6 +16,8 @@
 
 use core::ffi::c_void;
 
+use crate::browser::dom::limits::MAX_NODES;
+use crate::browser::dom::script_bytes::node_bytes;
 use crate::browser::dom::{parse_fragment, Dom};
 
 use super::ffi::{cstr, dom};
@@ -31,10 +33,11 @@ fn graft(dst: &mut Dom, src: &Dom, src_id: usize, dst_id: usize, depth: u32) {
         None => return,
     };
     for c in children {
-        let (kind, tag, text, attrs, ns) = match src.nodes.get(c) {
-            Some(n) => (n.kind, n.tag.clone(), n.text.clone(), n.attrs.clone(), n.ns),
-            None => continue,
-        };
+        let Some(n) = src.nodes.get(c) else { continue };
+        if dst.nodes.len() >= MAX_NODES || !dst.take_script_bytes(node_bytes(n), 0) {
+            return;
+        }
+        let (kind, tag, text, attrs, ns) = (n.kind, n.tag.clone(), n.text.clone(), n.attrs.clone(), n.ns);
         let Some(nid) = dst.push(dst_id, kind, tag) else {
             return;
         };

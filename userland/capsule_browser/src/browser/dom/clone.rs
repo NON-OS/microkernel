@@ -34,7 +34,10 @@ impl Dom {
     /// that inherited handlers would fire them twice.
     pub fn clone_node(&mut self, id: usize, deep: bool) -> Option<usize> {
         let node = self.nodes.get(id)?;
-        let (kind, tag) = (node.kind, node.tag.clone());
+        let (kind, tag, bytes) = (node.kind, node.tag.clone(), super::script_bytes::node_bytes(node));
+        if self.nodes.len() >= super::limits::MAX_NODES || !self.take_script_bytes(bytes, 0) {
+            return None;
+        }
         let copy = self.create(kind, tag)?;
         self.nodes[copy].text = self.nodes[id].text.clone();
         self.nodes[copy].attrs = self.nodes[id].attrs.clone();

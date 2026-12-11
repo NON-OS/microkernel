@@ -51,12 +51,16 @@ pub unsafe extern "C" fn njs_dom_set_text(host: *mut c_void, node: i32, text: *c
      * Elements replace their subtree with one fresh text child.
      */
     if d.nodes[node as usize].kind == NodeKind::Text {
-        d.nodes[node as usize].text = cstr(text);
+        d.set_text(node as usize, cstr(text));
+        return;
+    }
+    let text = cstr(text);
+    if !d.take_script_bytes(text.len(), 0) {
         return;
     }
     d.nodes[node as usize].children.clear();
     if let Some(tid) = d.create(NodeKind::Text, String::new()) {
-        d.nodes[tid].text = cstr(text);
+        d.nodes[tid].text = text;
         d.attach(node as usize, tid);
     }
 }

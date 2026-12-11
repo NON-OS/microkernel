@@ -27,14 +27,19 @@ impl Dom {
         let Some(node) = self.nodes.get_mut(id) else {
             return;
         };
-        for (k, v) in node.attrs.iter_mut() {
-            if k.eq_ignore_ascii_case(name) {
-                *v = value;
-                return;
-            }
+        let at = node.attrs.iter().position(|(k, _)| k.eq_ignore_ascii_case(name));
+        if at.is_none() && node.attrs.len() >= MAX_ATTRS {
+            return;
         }
-        if node.attrs.len() < MAX_ATTRS {
-            node.attrs.push((name.to_ascii_lowercase(), value));
+        let freed = at.map_or(0, |i| node.attrs[i].1.len());
+        let add = value.len() + if at.is_some() { 0 } else { name.len() };
+        if !self.take_script_bytes(add, freed) {
+            return;
+        }
+        let node = &mut self.nodes[id];
+        match at {
+            Some(i) => node.attrs[i].1 = value,
+            None => node.attrs.push((name.to_ascii_lowercase(), value)),
         }
     }
 }

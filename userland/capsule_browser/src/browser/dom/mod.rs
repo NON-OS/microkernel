@@ -28,6 +28,7 @@ mod place;
 mod push;
 pub mod quirks;
 mod remove_attr;
+pub mod script_bytes;
 pub mod script_scroll;
 mod serialize;
 mod set_attr;

@@ -43,6 +43,8 @@ mod cookie_suffix_tests;
 mod select_options_tests;
 #[cfg(test)]
 mod url_controls_tests;
+#[cfg(test)]
+mod dom_bytes_tests;
 mod css_utf8_tests;
 mod damage_tests;
 mod dl_name_tests;
