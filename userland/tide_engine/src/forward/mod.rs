@@ -27,6 +27,7 @@ mod logits;
 mod matmul;
 mod matmul_acts;
 mod mla;
+mod mla_expand;
 mod moe;
 mod moe_one;
 mod norm;

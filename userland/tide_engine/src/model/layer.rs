@@ -52,8 +52,18 @@ pub enum Attn {
         q_a: Option<[TensorRef; 2]>,
         kv_a: TensorRef,
         kv_norm: TensorRef,
-        kv_b: TensorRef,
+        kv_b: Expand,
     },
+}
+
+/// How the latent expands to the unturned K and the V of every head: one
+/// tensor of both (`attn_kv_b`), or as newer DeepSeek-V3 conversions write
+/// it, `attn_k_b` (for each head, a row of unturned K per latent value)
+/// and `attn_v_b` (for each head, the V rows).
+#[derive(Clone, Copy, Debug)]
+pub enum Expand {
+    Whole(TensorRef),
+    Split { k: TensorRef, v: TensorRef },
 }
 
 #[derive(Clone, Debug)]
@@ -90,7 +100,11 @@ impl LayerRefs {
                 all.extend(norm.iter().flatten());
             }
             Attn::Mla { q, q_a, kv_a, kv_norm, kv_b } => {
-                all.extend([*q, *kv_a, *kv_norm, *kv_b]);
+                all.extend([*q, *kv_a, *kv_norm]);
+                match kv_b {
+                    Expand::Whole(w) => all.push(*w),
+                    Expand::Split { k, v } => all.extend([*k, *v]),
+                }
                 all.extend(q_a.iter().flatten());
             }
         }

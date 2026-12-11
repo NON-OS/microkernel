@@ -33,6 +33,7 @@ mod copy;
 mod deepseek;
 mod deepseek3;
 mod deepseek3_query;
+mod deepseek3_split;
 mod direct;
 mod draft_context;
 mod engine;
