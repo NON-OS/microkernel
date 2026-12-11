@@ -17,6 +17,7 @@
 //! What a run of tests found.
 
 use super::build::Build;
+use super::quiet::quiet;
 
 /// The result of one test file.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -61,7 +62,7 @@ pub fn failures(outcomes: &[Outcome]) -> String {
     outcomes
         .iter()
         .filter(|o| !o.passed)
-        .map(|o| format!("FAILED {}\n{}\n", o.path, tail(&o.output, 3000)))
+        .map(|o| format!("FAILED {}\n{}\n", o.path, tail(&quiet(&o.output), 3000)))
         .collect()
 }
 

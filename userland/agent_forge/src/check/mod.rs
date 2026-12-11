@@ -21,11 +21,13 @@ mod build;
 mod build_script;
 mod commands;
 mod outcome;
+mod quiet;
 mod runner;
 mod syntax;
 
 pub use build::{target, Build};
 pub use commands::command;
 pub use outcome::{evidence, failures, unreached, Outcome, Score};
+pub use quiet::quiet;
 pub use runner::{parses, run_tests, TEST_TIME};
 pub use syntax::{complaint, unparsed};
