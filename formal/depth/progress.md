@@ -121,6 +121,14 @@ python3 -I formal/scripts/scoreboard.py --elf target/x86_64-nonos/release/nonos-
   - `Inv`, `IpcInv`, `MemInv` and the new `SchedInv` hold after every step,
     the new one included.
 
+- **Object quota (F5).** `St.made` counts the endpoints of each process and
+  notifications; `create` of one needs the count below the limit of the
+  the mask of the creator. `made_bounded`: no process exceeds the largest limit
+  (1,024). The target as first written, the limit of the current mask, does
+  not hold: a mask change can remove RegisterService from a process holding
+  1,024 objects. It then makes no more, because the kernel checks the limit
+  at each make, and that check is `create` premise.
+
 ### Proofs bound to running code
 
 The two tools are:
