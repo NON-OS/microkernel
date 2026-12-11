@@ -673,6 +673,10 @@
     {
       "crate": "userland/nsh_attest_proofs",
       "target": "attest_client_policy"
+    },
+    {
+      "crate": "userland/nonos_review",
+      "target": "nrv1"
     }
   ],
   "not_in_ci": [

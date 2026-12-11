@@ -10455,6 +10455,19 @@
   "md": [],
   "signed": []
  },
+ "userland/nonos_review": {
+  "exclude": [
+   "userland/nonos_review/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "userland/nonos_ed25519",
+   "userland/nonos_hash",
+   "userland/nonos_review"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/nonos_scene": {
   "exclude": [],
   "include": [
