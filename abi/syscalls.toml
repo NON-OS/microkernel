@@ -185,6 +185,12 @@ MYLD = 0x444C594D
 MCGT = 0x5447434D
 MCRV = 0x5652434D
 MCCK = 0x4B43434D
+KCPY = 0x5950434B
+KMNT = 0x544E4D4B
+KMOV = 0x564F4D4B
+KDEL = 0x4C45444B
+KRVK = 0x4B56524B
+KIDN = 0x4E44494B
 MDLS = 0x534C444D
 MDCL = 0x4C43444D
 MDRL = 0x4C52444D
@@ -413,6 +419,42 @@ caps = ["valid_token"]
 args = [{name="target_pid",type="u32",dir="in"},{name="caps_mask",type="u64",dir="in"}]
 ret  = {type="i64"}
 
+
+[desc.KCPY]
+nr   = 0x5950434B
+caps = ["valid_token"]
+args = [{name="src",type="u32",dir="in"},{name="dst",type="u32",dir="in"},{name="rights",type="u16",dir="in"}]
+ret  = {type="i64"}
+
+[desc.KMNT]
+nr   = 0x544E4D4B
+caps = ["valid_token"]
+args = [{name="src",type="u32",dir="in"},{name="dst",type="u32",dir="in"},{name="rights",type="u16",dir="in"},{name="badge",type="u64",dir="in"}]
+ret  = {type="i64"}
+
+[desc.KMOV]
+nr   = 0x564F4D4B
+caps = ["valid_token"]
+args = [{name="src",type="u32",dir="in"},{name="dst",type="u32",dir="in"}]
+ret  = {type="i64"}
+
+[desc.KDEL]
+nr   = 0x4C45444B
+caps = ["valid_token"]
+args = [{name="slot",type="u32",dir="in"}]
+ret  = {type="i64"}
+
+[desc.KRVK]
+nr   = 0x4B56524B
+caps = ["valid_token"]
+args = [{name="slot",type="u32",dir="in"}]
+ret  = {type="i64"}
+
+[desc.KIDN]
+nr   = 0x4E44494B
+caps = ["valid_token"]
+args = [{name="slot",type="u32",dir="in"},{name="out_ptr",type="u64",dir="out"}]
+ret  = {type="i64"}
 [desc.MDLS]
 nr   = 0x534C444D
 caps = ["DeviceEnum"]

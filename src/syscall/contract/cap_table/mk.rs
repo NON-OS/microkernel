@@ -37,7 +37,13 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         | SyscallNumber::MkAttestPolicy
         | SyscallNumber::MkKeeping
         | SyscallNumber::MkBootAttest
-        | SyscallNumber::MkCapCheck => caps.is_valid(),
+        | SyscallNumber::MkCapCheck
+        | SyscallNumber::MkObjCopy
+        | SyscallNumber::MkObjMint
+        | SyscallNumber::MkObjMove
+        | SyscallNumber::MkObjDelete
+        | SyscallNumber::MkObjRevoke
+        | SyscallNumber::MkObjIdentify => caps.is_valid(),
 
         /*
          * The document is signed by the attestation key of the TPM, which derives

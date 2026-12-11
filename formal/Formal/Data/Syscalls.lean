@@ -116,6 +116,12 @@ def abiSyscalls : List (Nat × String × String) := [
   (1413956429, "MCGT", "MkCapGrant"),
   (1448231757, "MCRV", "MkCapRevoke"),
   (1262699341, "MCCK", "MkCapCheck"),
+  (1498432331, "KCPY", "MkObjCopy"),
+  (1414417739, "KMNT", "MkObjMint"),
+  (1448037707, "KMOV", "MkObjMove"),
+  (1279607883, "KDEL", "MkObjDelete"),
+  (1263948363, "KRVK", "MkObjRevoke"),
+  (1313098059, "KIDN", "MkObjIdentify"),
   (1397507149, "MDLS", "MkDeviceList"),
   (1279476813, "MDCL", "MkDeviceClaim"),
   (1280459853, "MDRL", "MkDeviceRelease"),
@@ -334,6 +340,12 @@ def capTable : List (Nat × Req) := [
   (1413956429, (.and (.has 9) .valid)), -- MkCapGrant (mk_ipc)
   (1448231757, .valid), -- MkCapRevoke (mk_ipc)
   (1262699341, .valid), -- MkCapCheck (mk)
+  (1498432331, .valid), -- MkObjCopy (mk)
+  (1414417739, .valid), -- MkObjMint (mk)
+  (1448037707, .valid), -- MkObjMove (mk)
+  (1279607883, .valid), -- MkObjDelete (mk)
+  (1263948363, .valid), -- MkObjRevoke (mk)
+  (1313098059, .valid), -- MkObjIdentify (mk)
   (1397507149, (.has 15)), -- MkDeviceList (mk_device)
   (1279476813, (.has 16)), -- MkDeviceClaim (mk_device)
   (1280459853, (.has 16)), -- MkDeviceRelease (mk_device)
@@ -549,6 +561,12 @@ def sysMkTtyQuery : Nat := 1364481101 -- MTTQ
 def sysMkCapGrant : Nat := 1413956429 -- MCGT
 def sysMkCapRevoke : Nat := 1448231757 -- MCRV
 def sysMkCapCheck : Nat := 1262699341 -- MCCK
+def sysMkObjCopy : Nat := 1498432331 -- KCPY
+def sysMkObjMint : Nat := 1414417739 -- KMNT
+def sysMkObjMove : Nat := 1448037707 -- KMOV
+def sysMkObjDelete : Nat := 1279607883 -- KDEL
+def sysMkObjRevoke : Nat := 1263948363 -- KRVK
+def sysMkObjIdentify : Nat := 1313098059 -- KIDN
 def sysMkDeviceList : Nat := 1397507149 -- MDLS
 def sysMkDeviceClaim : Nat := 1279476813 -- MDCL
 def sysMkDeviceRelease : Nat := 1280459853 -- MDRL
@@ -666,8 +684,8 @@ def sysMkSendConsentAsk : Nat := 1094931277 -- MSCA
 def sysMkSendConsentRedeem : Nat := 1380143949 -- MSCR
 def sysMkSendConsentTake : Nat := 1413698381 -- MSCT
 
-/-- Syscalls in the ABI: 212; claimed by the table: 212. -/
-def abiCount : Nat := 212
-def claimedCount : Nat := 212
+/-- Syscalls in the ABI: 218; claimed by the table: 218. -/
+def abiCount : Nat := 218
+def claimedCount : Nat := 218
 
 end Formal.Data

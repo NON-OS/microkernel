@@ -33,6 +33,12 @@ pub(super) fn matches(nr: SyscallNumber) -> bool {
             | MkCapGrant
             | MkCapRevoke
             | MkCapCheck
+            | MkObjCopy
+            | MkObjMint
+            | MkObjMove
+            | MkObjDelete
+            | MkObjRevoke
+            | MkObjIdentify
             | MkDeviceList
             | MkDeviceClaim
             | MkDeviceRelease

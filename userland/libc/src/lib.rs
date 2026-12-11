@@ -89,7 +89,10 @@ pub use tpm_vendor::{mk_tpm_vendor, TPM_VENDOR_LEN};
 pub use send_consent::{mk_send_consent_ask, mk_send_consent_redeem, mk_send_consent_take};
 pub use bringup::{bring_up, recv_ready, say_absent, start_driver, EXIT_ABSENT, EXIT_GAVE_UP};
 pub use broker::*;
-pub use caps::{mk_cap_check, mk_cap_grant, mk_cap_revoke, mk_file_root};
+pub use caps::{
+    cap_copy, cap_delete, cap_identify, cap_mint, cap_move, cap_revoke, mk_cap_check, mk_cap_grant, mk_cap_revoke,
+    mk_file_root,
+};
 pub use capsule_load::{mk_capsule_load, CapsuleLoadRequest};
 pub use capsule_verify::{mk_capsule_verify, CapsuleVerifyRequest, CapsuleVerifySummary};
 pub use proc_spawn::{mk_proc_spawn, ProcSpawnRequest};

@@ -23,6 +23,8 @@
 mod decide;
 mod grant_rule;
 mod handlers;
+mod objects;
 mod revoke_target;
 
 pub use handlers::{sys_cap_check, sys_cap_grant, sys_cap_revoke};
+pub use objects::{sys_obj_copy, sys_obj_delete, sys_obj_identify, sys_obj_mint, sys_obj_move, sys_obj_revoke};

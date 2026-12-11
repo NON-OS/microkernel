@@ -21,6 +21,13 @@ use crate::syscall::abi::tag4;
 pub const SYS_CAP_GRANT: u64 = tag4(b"MCGT");
 pub const SYS_CAP_REVOKE: u64 = tag4(b"MCRV");
 pub const SYS_CAP_CHECK: u64 = tag4(b"MCCK");
+/// The table calls of the capability core (capability/objects.rs).
+pub const SYS_OBJ_COPY: u64 = tag4(b"KCPY");
+pub const SYS_OBJ_MINT: u64 = tag4(b"KMNT");
+pub const SYS_OBJ_MOVE: u64 = tag4(b"KMOV");
+pub const SYS_OBJ_DELETE: u64 = tag4(b"KDEL");
+pub const SYS_OBJ_REVOKE: u64 = tag4(b"KRVK");
+pub const SYS_OBJ_IDENTIFY: u64 = tag4(b"KIDN");
 pub const SYS_DEVICE_LIST: u64 = tag4(b"MDLS");
 pub const SYS_DEVICE_CLAIM: u64 = tag4(b"MDCL");
 pub const SYS_DEVICE_RELEASE: u64 = tag4(b"MDRL");

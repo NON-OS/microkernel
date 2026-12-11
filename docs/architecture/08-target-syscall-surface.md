@@ -10,12 +10,20 @@ Types: `H` is a `CapHandle` (`u32`), `Va` a user virtual address, `Rights` a `u1
 
 | Tag | Call | Effect |
 |---|---|---|
-| `KCPY` | `cap_copy(src: H, dst_proc: H, rights: Rights) -> H` | Copy into the table of the caller, or into a process the caller holds with `Grant`; rights only shrink; refused if the class is outside the class mask of the receiver |
-| `KMNT` | `cap_mint(src: H, rights: Rights, badge: Badge) -> H` | Copy an endpoint or notification capability with a badge; only from a badge-0 source |
-| `KMOV` | `cap_move(src: H, dst_proc: H) -> H` | Move without derivation |
-| `KDEL` | `cap_delete(h: H)` | Remove one slot |
+| `KCPY` | `cap_copy(src: H, dst: H, rights: Rights)` | A derived copy into the empty slot `dst` of the table of the caller; rights only shrink; refused if the class is outside the class mask of the table |
+| `KMNT` | `cap_mint(src: H, dst: H, rights: Rights, badge: Badge)` | As `cap_copy`, with a badge; only from an unbadged endpoint or notification |
+| `KMOV` | `cap_move(src: H, dst: H)` | To the empty slot `dst` of the table of the caller; what was derived from it follows it |
+| `KDEL` | `cap_delete(h: H)` | Remove one slot; what was derived from it hangs off its own parent |
 | `KRVK` | `cap_revoke(h: H)` | Delete every capability derived from `h`, in every process |
 | `KIDN` | `cap_identify(h: H, out: Va)` | Write kind, rights and badge of `h` |
+
+These six act on the table of the caller and name both slots, as
+`Formal.Cap` `copy`, `mint`, `move`, `delete` and `revoke` steps do. A
+capability reaches another process only by IPC transfer: a `send` through
+an endpoint held with `Grant` carrying it into a slot the receiver named
+(`Formal.Cap.Step.transfer`). They are in the kernel as
+`src/syscall/microkernel/capability/objects.rs`, one `step` of
+`capabilities::core` each.
 
 ### IPC (6)
 

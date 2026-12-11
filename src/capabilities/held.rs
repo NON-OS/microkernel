@@ -24,7 +24,7 @@
 use spin::Mutex;
 
 use super::core::life::{close, open, Held};
-use super::core::Pid;
+use super::core::{step, Call, CapError, Handle, Pid};
 
 /// Slots the table of a process opens with: 40 bytes each, 2,560 in all.
 /// Handle 0 is never used, so 63 capabilities.
@@ -45,4 +45,25 @@ pub fn close_process(pid: Pid) {
     if let Some(held) = HELD.lock().as_mut() {
         close(held, pid);
     }
+}
+
+/// Carry out `call` for the process `caller` through the one entry of the core.
+/// NoCaller before any process has a table.
+pub fn run(caller: Pid, call: Call) -> Result<(), CapError> {
+    let mut g = HELD.lock();
+    let held = g.as_mut().ok_or(CapError::NoCaller)?;
+    step(&mut held.tables, &mut held.clock, caller, call)
+}
+
+/// The kind, rights and badge of the capability at `caller` handle `h`,
+/// or None for an empty or invalid slot.
+pub fn identify(caller: Pid, h: Handle) -> Option<(u8, u16, u64)> {
+    let g = HELD.lock();
+    let held = g.as_ref()?;
+    let t = held.tables.get(caller as usize)?;
+    if !t.live || h == 0 {
+        return None;
+    }
+    let k = (*t.slots.get(h as usize)?)?;
+    Some((k.kind, k.rights, k.badge))
 }
