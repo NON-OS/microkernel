@@ -25,15 +25,21 @@ pub mod script;
 pub mod sha256;
 pub mod tiny_vocab;
 
-// The engine proofs' tiny model and what it is built with.
+// The engine proofs' tiny model and what it is built with. They are engine
+// proof files, included whole: what only the engine tests use is unused here.
 #[path = "../../tide_engine_proofs/src/build.rs"]
 mod build;
 #[path = "../../tide_engine_proofs/src/quants.rs"]
+#[allow(dead_code)]
 mod quants;
 #[path = "../../tide_engine_proofs/src/rng.rs"]
 mod rng;
 #[path = "../../tide_engine_proofs/src/tiny.rs"]
 mod tiny;
+#[path = "../../tide_engine_proofs/src/tiny_ds.rs"]
+mod tiny_ds;
+#[path = "../../tide_engine_proofs/src/tiny_layer.rs"]
+mod tiny_layer;
 
 #[cfg(test)]
 mod tests;
