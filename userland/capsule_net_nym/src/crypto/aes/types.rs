@@ -26,6 +26,8 @@ pub struct Aes128 {
 impl Drop for Aes128 {
     fn drop(&mut self) {
         for word in self.round_keys.iter_mut() {
+            // SAFETY: `word` is a `&mut` element of a buffer this call holds
+            // mutably, valid and unaliased; raw only so the store is volatile.
             unsafe { core::ptr::write_volatile(word, 0) };
         }
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);

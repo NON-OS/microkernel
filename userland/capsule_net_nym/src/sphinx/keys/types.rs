@@ -22,6 +22,8 @@ pub struct ExpandedSharedSecret(pub(super) [u8; EXPANDED_SHARED_SECRET_LENGTH]);
 impl Drop for ExpandedSharedSecret {
     fn drop(&mut self) {
         for byte in self.0.iter_mut() {
+            // SAFETY: `byte` is a `&mut` element of a buffer this call holds
+            // mutably, valid and unaliased; raw only so the store is volatile.
             unsafe { core::ptr::write_volatile(byte, 0) };
         }
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);

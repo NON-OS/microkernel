@@ -51,7 +51,8 @@ fn read() -> Option<u8> {
     if mk_proc_stat(buf.as_mut_ptr(), 1) < 0 {
         return None;
     }
-    /* The buffer holds a whole header at its start, read unaligned. */
+    // SAFETY: `buf` is LEN bytes, a whole ProcStatHeader at its start
+    // (LEN counts it), read unaligned as the buffer is bytes.
     let h = unsafe { core::ptr::read_unaligned(buf.as_ptr() as *const ProcStatHeader) };
     (h.version >= APPS_VERSION).then_some(h.apps_off as u8)
 }

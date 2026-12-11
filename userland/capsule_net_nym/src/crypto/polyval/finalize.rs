@@ -28,6 +28,8 @@ impl Polyval {
 impl Drop for Polyval {
     fn drop(&mut self) {
         for w in self.h.iter_mut().chain(self.acc.iter_mut()) {
+            // SAFETY: `w` is a `&mut` element of a buffer this call holds
+            // mutably, valid and unaliased; raw only so the store is volatile.
             unsafe { core::ptr::write_volatile(w, 0) };
         }
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);

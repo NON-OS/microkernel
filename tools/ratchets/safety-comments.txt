@@ -16,11 +16,6 @@ bare 1 userland/capsule_boot_splash/src/dma.rs
 bare 1 userland/capsule_browser/src/browser/qjs_run.rs
 bare 5 userland/capsule_browser_proofs/src/peak.rs
 bare 4 userland/capsule_browser_proofs/tests/glyph_heap/counting.rs
-bare 1 userland/capsule_desktop_shell/src/apps_off/mask.rs
-bare 1 userland/capsule_desktop_shell/src/render/layer.rs
-bare 1 userland/capsule_desktop_shell/src/render/surface.rs
-bare 1 userland/capsule_desktop_shell/src/render/text_aa.rs
-bare 1 userland/capsule_desktop_shell/src/server/handlers/launch_children.rs
 bare 1 userland/capsule_driver_bga/src/edid/read.rs
 bare 5 userland/capsule_driver_e1000/src/queue/rx_consume.rs
 bare 2 userland/capsule_driver_e1000/src/queue/tx_post.rs
@@ -77,14 +72,6 @@ bare 1 userland/capsule_install/src/install/source/tpm.rs
 bare 4 userland/capsule_login/src/render/locked.rs
 bare 1 userland/capsule_model_fetch/src/tiers/memory.rs
 bare 1 userland/capsule_net_core/src/state/types.rs
-bare 1 userland/capsule_net_nym/src/crypto/aes/aes256/types.rs
-bare 1 userland/capsule_net_nym/src/crypto/aes/types.rs
-bare 2 userland/capsule_net_nym/src/crypto/blake2b/types.rs
-bare 1 userland/capsule_net_nym/src/crypto/chacha20/types.rs
-bare 1 userland/capsule_net_nym/src/crypto/lioness/wipe.rs
-bare 1 userland/capsule_net_nym/src/crypto/polyval/finalize.rs
-bare 1 userland/capsule_net_nym/src/sphinx/keys/types.rs
-bare 2 userland/capsule_net_nym/tests/live_gateway/shim/src/lib.rs
 bare 1 userland/capsule_prove/src/job/isolation_wipe.rs
 bare 1 userland/capsule_prove/src/market/sealed.rs
 bare 2 userland/capsule_settings_proofs/src/tests/interface_names_tests.rs

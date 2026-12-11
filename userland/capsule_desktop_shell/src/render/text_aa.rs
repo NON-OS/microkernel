@@ -27,6 +27,8 @@ use crate::state::Context;
 pub fn text_aa(ctx: &Context, x: u32, top_y: u32, text: &str, argb: u32, px: f32) -> u32 {
     let stride_words = (ctx.stride / 4) as usize;
     let words = stride_words * ctx.height as usize;
+    // SAFETY: as surface(): the backing mapping of the shell, `stride` bytes
+    // by `height` rows, and no other view of it is live while text is drawn.
     let pixels = unsafe { core::slice::from_raw_parts_mut(ctx.backing_va as *mut u32, words) };
     let pen = ttf::draw_text(
         pixels,

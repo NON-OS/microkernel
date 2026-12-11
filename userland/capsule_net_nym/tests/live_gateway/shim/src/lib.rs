@@ -9,9 +9,14 @@
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 
 /// Returns 64 on success, as the kernel wrapper does.
-pub extern "C" fn crypto_ed25519_sign(
+///
+/// # Safety
+/// `seed` points at 32 readable bytes, `message` at `message_len`, and `out`
+/// at 64 writable bytes apart from both, as the caller passes of the handshake.
+pub unsafe extern "C" fn crypto_ed25519_sign(
     seed: *const u8, message: *const u8, message_len: usize, out: *mut u8,
 ) -> i64 {
+    // SAFETY: the contract of this fn gives every pointer and length used here.
     unsafe {
         let mut s = [0u8; 32];
         s.copy_from_slice(core::slice::from_raw_parts(seed, 32));
@@ -23,9 +28,14 @@ pub extern "C" fn crypto_ed25519_sign(
 }
 
 /// Returns 0 when the signature checks, as the kernel wrapper does.
-pub extern "C" fn crypto_ed25519_verify(
+///
+/// # Safety
+/// `pubkey` points at 32 readable bytes, `signature` at 64 and `message` at
+/// `message_len`, as the caller passes of the handshake.
+pub unsafe extern "C" fn crypto_ed25519_verify(
     pubkey: *const u8, signature: *const u8, message: *const u8, message_len: usize,
 ) -> i64 {
+    // SAFETY: the contract of this fn gives every pointer and length used here.
     unsafe {
         let mut pk = [0u8; 32];
         pk.copy_from_slice(core::slice::from_raw_parts(pubkey, 32));

@@ -16,6 +16,8 @@
 
 pub(super) fn wipe(bytes: &mut [u8]) {
     for byte in bytes.iter_mut() {
+        // SAFETY: `byte` is a `&mut` element of a buffer this call holds
+        // mutably, valid and unaliased; raw only so the store is volatile.
         unsafe { core::ptr::write_volatile(byte, 0) };
     }
 }

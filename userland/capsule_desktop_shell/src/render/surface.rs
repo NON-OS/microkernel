@@ -21,5 +21,8 @@ use nonos_toolkit::paint::PaintBuffer;
 /// shared primitives instead of raw writes. The buffer aliases the surface, so a
 /// caller must finish with one before taking another.
 pub fn surface(ctx: &Context) -> PaintBuffer<'_> {
+    // SAFETY: the backing store is the shell mapping of `stride`
+    // bytes by `height` rows; only one view of it is live at a time, by the
+    // rule above that callers finish with one before taking another.
     unsafe { super::layer::layer(ctx.backing_va, ctx.stride, ctx.width, ctx.height) }
 }

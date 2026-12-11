@@ -32,6 +32,8 @@ use nonos_toolkit::paint::PaintBuffer;
 pub unsafe fn layer<'a>(va: u64, stride_bytes: u32, width: u32, height: u32) -> PaintBuffer<'a> {
     let stride_words = stride_bytes / 4;
     let words = stride_words as usize * height as usize;
+    // SAFETY: the contract of this fn: `va` points at `words` writable words
+    // nothing else touches while the buffer lives.
     let pixels = unsafe { core::slice::from_raw_parts_mut(va as *mut u32, words) };
     PaintBuffer { pixels, stride_words, width, height }
 }
