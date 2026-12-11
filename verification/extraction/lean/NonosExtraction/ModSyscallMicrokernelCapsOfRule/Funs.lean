@@ -75,6 +75,7 @@ def capabilities.types.defs.Capability.bit
   | capabilities.types.defs.Capability.RawNetCapture => 1#u64 <<< 47#i32
   | capabilities.types.defs.Capability.DrivePackages => 1#u64 <<< 48#i32
   | capabilities.types.defs.Capability.DriveModels => 1#u64 <<< 49#i32
+  | capabilities.types.defs.Capability.ThreadRedirect => 1#u64 <<< 50#i32
 
 /-- [nonos_m_syscall_microkernel_caps_of_rule::syscall::microkernel::caps_of::rule::EPERM]
     Source: 'src/syscall/microkernel/caps_of/../../../../../../../../src/syscall/microkernel/caps_of/rule.rs', lines 25:0-25:33 -/

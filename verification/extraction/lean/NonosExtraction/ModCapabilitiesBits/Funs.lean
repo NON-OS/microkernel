@@ -75,6 +75,7 @@ def capabilities.types.defs.Capability.bit
   | capabilities.types.defs.Capability.RawNetCapture => 1#u64 <<< 47#i32
   | capabilities.types.defs.Capability.DrivePackages => 1#u64 <<< 48#i32
   | capabilities.types.defs.Capability.DriveModels => 1#u64 <<< 49#i32
+  | capabilities.types.defs.Capability.ThreadRedirect => 1#u64 <<< 50#i32
 
 /-- [nonos_m_capabilities_bits::capabilities::bits::fold_caps]: loop body 0:
     Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 35:4-38:5 -/
@@ -467,6 +468,15 @@ def capabilities.types.defs.Capability.from_bit
                                                                     then
                                                                     ok (some
                                                                     capabilities.types.defs.Capability.DriveModels)
+                                                                    else
+                                                                    let i50 ←
+                                                                    1#u64 <<<
+                                                                    50#i32
+                                                                    if bit =
+                                                                    i50
+                                                                    then
+                                                                    ok (some
+                                                                    capabilities.types.defs.Capability.ThreadRedirect)
                                                                     else
                                                                     ok none
 

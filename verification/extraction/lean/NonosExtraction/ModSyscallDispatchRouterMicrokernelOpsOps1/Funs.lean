@@ -178,6 +178,7 @@ def syscall.dispatch.router.microkernel_ops.ops1.matches
   | syscall.numbers.defs.SyscallNumber.MkForeignContext => ok false
   | syscall.numbers.defs.SyscallNumber.MkForeignSignal => ok false
   | syscall.numbers.defs.SyscallNumber.MkForeignInterrupt => ok false
+  | syscall.numbers.defs.SyscallNumber.MkThreadRedirect => ok false
   | syscall.numbers.defs.SyscallNumber.MkPeerMap => ok false
   | syscall.numbers.defs.SyscallNumber.MkPeerCopy => ok false
   | syscall.numbers.defs.SyscallNumber.MkPeerProtect => ok false

@@ -136,6 +136,8 @@ def capabilities.types.defs.Capability.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter.write_str f (toStr "DrivePackages")
   | capabilities.types.defs.Capability.DriveModels =>
     core.fmt.Formatter.write_str f (toStr "DriveModels")
+  | capabilities.types.defs.Capability.ThreadRedirect =>
+    core.fmt.Formatter.write_str f (toStr "ThreadRedirect")
 
 /-- Trait implementation: [nonos_m_capabilities_token_types_defs::capabilities::types::defs::{impl core::fmt::Debug for nonos_m_capabilities_token_types_defs::capabilities::types::defs::Capability}]
     Source: 'src/capabilities/types/../../../../../../../src/capabilities/types/table.rs', lines 21:17-21:22 -/
