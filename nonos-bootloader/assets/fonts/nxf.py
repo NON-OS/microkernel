@@ -14,8 +14,10 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The atlas file: "NXF1", a face count; per face px, weight, ascent, line,
-glyph count, table offset (16 B); per glyph code, left, top, width, height,
-advance in 1/64 px, data offset (16 B); coverage, two pixels a byte."""
+glyph count, table offset, kerning offset or 0 (16 B); per glyph code, left, top, width, height,
+advance in 1/64 px, data offset (16 B); coverage, two pixels a byte; then
+the kerning tables: a pair count, and per pair left, right, adjustment in
+1/64 px (4 B)."""
 
 import struct
 
@@ -28,10 +30,16 @@ def pack(cov):
 def write(out, faces):
     head, tables, data = bytearray(b"NXF1" + bytes([len(faces), 0, 0, 0])), bytearray(), bytearray()
     base, gsize = 8 + 16 * len(faces), 16 * sum(len(f[4]) for f in faces)
-    for px, w, ascent, line, glyphs in faces:
-        head += struct.pack("<BBHHHII", px, w, ascent, line, len(glyphs), base + len(tables), 0)
+    kerns = bytearray()
+    kbase = base + gsize + sum((len(g[6]) + 1) // 2 for f in faces for g in f[4])
+    for px, w, ascent, line, glyphs, kern in faces:
+        koff = kbase + len(kerns) if kern else 0
+        if kern:
+            kerns += struct.pack("<H", len(kern))
+            kerns += b"".join(struct.pack("<BBh", a, b, k) for a, b, k in kern)
+        head += struct.pack("<BBHHHII", px, w, ascent, line, len(glyphs), base + len(tables), koff)
         for code, left, top, gw, gh, adv, cov in glyphs:
             tables += struct.pack("<BBhhHHHI", code, 0, left, top, gw, gh, adv, base + gsize + len(data))
             data += pack(cov)
-    open(out, "wb").write(head + tables + data)
+    open(out, "wb").write(head + tables + data + kerns)
 

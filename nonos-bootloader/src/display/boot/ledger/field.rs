@@ -14,49 +14,47 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The field: black, the twelve column hairlines of the shared frame grid,
-//! a registration mark in each corner, and the telemetry row along the
-//! foot.
+//! The field: black, the twelve column hairlines of the shared frame grid
+//! inside 96 px margins, a registration mark at each corner of the content,
+//! and the one telemetry row at the foot. Lengths are given at 1080 lines
+//! and scale with the screen.
 
 use super::model::Ledger;
+use super::tone::{FAINT, HAIRLINE, REGISTER};
 use crate::display::gop::{fill_rect, get_dimensions, vline};
-use crate::display::ink::label;
-use crate::display::ink::palette::TEXT_3;
-use nonos_brand_spec::grid::frame::{
-    COLUMNS, GUTTER_MILLI, HAIRLINE, MARGIN_MILLI, MARK, MARK_ARM_MILLI,
-};
+use crate::display::ink::{at, role_metrics, set, Role};
+use nonos_brand_spec::grid::frame::{COLUMNS, GUTTER_MILLI};
 
-/// The left edge of the content and the width of one column with its
-/// gutter, in pixels.
+/// The outer margin.
+pub fn margin() -> u32 {
+    at(96)
+}
+
+/// The left edge of the content, the width of one column with its gutter,
+/// and the gutter, in pixels.
 pub fn columns() -> (u32, u32, u32) {
     let (w, _) = get_dimensions();
-    let margin = w * MARGIN_MILLI / 1000;
+    let m = margin();
     let gutter = w * GUTTER_MILLI / 1000;
-    let col = (w - 2 * margin + gutter) / COLUMNS;
-    (margin, col, gutter)
+    (m, (w - 2 * m + gutter) / COLUMNS, gutter)
 }
 
 pub fn draw(l: &Ledger) {
     let (w, h) = get_dimensions();
-    let (margin, col, gutter) = columns();
+    let (m, col, gutter) = columns();
     for i in 0..=COLUMNS {
-        let x = margin + i * col - if i == 0 { 0 } else { gutter };
+        let x = m + i * col - if i == 0 { 0 } else { gutter };
         vline(x.min(w - 1), 0, h, HAIRLINE);
     }
-    /* A registration mark in each corner: two arms meeting at the margin. */
-    let arm = h * MARK_ARM_MILLI / 1000;
-    let inset = margin / 2;
-    let weight = (h / 1080).max(1);
-    for (cx, sx) in [(inset, 1i32), (w - inset, -1)] {
-        for (cy, sy) in [(inset, 1i32), (h - inset, -1)] {
-            let x = if sx > 0 { cx } else { cx - arm };
-            let y = if sy > 0 { cy } else { cy - arm };
-            fill_rect(x, cy.saturating_sub(weight / 2), arm, weight, MARK);
-            fill_rect(cx.saturating_sub(weight / 2), y, weight, arm, MARK);
+    /* A registration mark, a cross 12 px wide, on each corner. */
+    let (arm, t) = (at(12), at(1).max(1));
+    for cx in [m, w - m] {
+        for cy in [m, h - m] {
+            fill_rect(cx - arm / 2, cy - t / 2, arm, t, REGISTER);
+            fill_rect(cx - t / 2, cy - arm / 2, t, arm, REGISTER);
         }
     }
-    /* Telemetry: release, commit, mode and time, in one mono row. */
-    let y = h - margin
-        + (margin - crate::display::ink::metrics(crate::display::ink::Style::Mono).line) / 2;
-    label(margin, y.min(h - 1), l.telemetry.as_bytes(), TEXT_3);
+    /* Telemetry sits on the bottom margin, clear of the mark at its corner. */
+    let line = role_metrics(Role::Telemetry).line;
+    set(m, h - m - line - arm, l.telemetry.as_bytes(), Role::Telemetry, FAINT, 0);
 }

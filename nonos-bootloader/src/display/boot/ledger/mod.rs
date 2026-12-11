@@ -23,11 +23,12 @@ mod field;
 mod lines;
 mod model;
 mod stroke;
+mod tone;
+mod verdict;
 
-pub use model::{Ledger, Line, Outcome, Status, LINES};
+pub use model::{Ledger, Line, Outcome, Status, ARRIVE_MS, FILL_MS, LINES};
 
-use crate::display::fx::clear_region;
-use crate::display::gop::{get_dimensions, is_initialized};
+use crate::display::gop::{fill_rect, get_dimensions, is_initialized};
 
 /// Draw the whole screen for `l`.
 pub fn draw_ledger(l: &Ledger) {
@@ -35,7 +36,7 @@ pub fn draw_ledger(l: &Ledger) {
         return;
     }
     let (w, h) = get_dimensions();
-    clear_region(0, 0, w, h);
+    fill_rect(0, 0, w, h, 0xFF00_0000);
     field::draw(l);
     stroke::draw(l);
     lines::draw(l);

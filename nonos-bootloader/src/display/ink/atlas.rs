@@ -32,10 +32,12 @@ pub struct Face {
     pub line: u32,
     pub(super) count: usize,
     pub(super) table: usize,
+    /// Where the kerning pairs of the face start; 0 when it has none.
+    pub(super) kern: usize,
 }
 
 impl Face {
-    pub const EMPTY: Face = Face { px: 0, ascent: 0, line: 0, count: 0, table: 0 };
+    pub const EMPTY: Face = Face { px: 0, ascent: 0, line: 0, count: 0, table: 0, kern: 0 };
 }
 
 pub(super) fn u16_at(at: usize) -> Option<u16> {
@@ -46,6 +48,20 @@ pub(super) fn u32_at(at: usize) -> Option<u32> {
     le(ATLAS, at, 4)
 }
 
+/// The kerning between `a` and `b` in `f`, in 1/64 px; 0 when the pair
+/// does not kern. Pairs are a count, then left, right and adjustment.
+pub fn kern(f: &Face, a: u8, b: u8) -> i32 {
+    if f.kern == 0 {
+        return 0;
+    }
+    let n = u16_at(f.kern).unwrap_or(0) as usize;
+    (0..n)
+        .map(|i| f.kern + 2 + i * 4)
+        .find(|&at| ATLAS.get(at) == Some(&a) && ATLAS.get(at + 1) == Some(&b))
+        .and_then(|at| u16_at(at + 2))
+        .map_or(0, |k| k as i16 as i32)
+}
+
 /// Face `i` of the atlas, in the order make_atlas.py writes them.
 pub fn face(i: usize) -> Option<Face> {
     if ATLAS.get(..4)? != b"NXF1" || i >= *ATLAS.get(4)? as usize {
@@ -54,5 +70,6 @@ pub fn face(i: usize) -> Option<Face> {
     let at = FACE_AT + i * FACE_LEN;
     let (ascent, line) = (u16_at(at + 2)? as u32, u16_at(at + 4)? as u32);
     let (count, table) = (u16_at(at + 6)? as usize, u32_at(at + 8)? as usize);
-    Some(Face { px: *ATLAS.get(at)? as u32, ascent, line, count, table })
+    let kern = u32_at(at + 12)? as usize;
+    Some(Face { px: *ATLAS.get(at)? as u32, ascent, line, count, table, kern })
 }
