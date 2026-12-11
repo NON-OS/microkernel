@@ -55,6 +55,20 @@ so that auditors and the OS can read the events they cause.
 Subject kinds: 1 bounty, 2 escrowed order, 3 score. `winners` are the owners
 of the jurors whose revealed vote equals the outcome.
 
+## Config slots
+
+Version 1, section 1, said the `listing_registry` slot would name
+NoxWorkSettlement. That slot means the calls of the old registry to the OS
+(`publish`, `releaseOf`, the "NONOS Listing" domain), and the settlement
+serves none of them. If it named the settlement, settle domain check
+would refuse it. So:
+- `listing_registry` stays `None` wherever the work contracts are
+  deployed;
+- listings are reached through the `settlement` slot;
+- `nonos_nox_config` gains a `Jury` slot (`Contract::Jury`, last in
+  `CONTRACTS`) for NoxJury. Settle does not ask it for fee exemption,
+  because it holds no funds.
+
 ## Clarifications of version 1 behaviour
 
 - `settle` accepts a voucher until `expiry + GRACE`, the same moment `close`
