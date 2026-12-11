@@ -25,16 +25,28 @@ use super::style::*;
 
 pub fn paint(fb: &mut PaintBuffer, city: &City, x: u32, y: u32) {
     let waiting = city.hall.pending.len();
-    glass(fb, x, y, super::agents::WIDTH, 60);
-    let (lx, ly) = ((x + PAD) as i32, (y + 12) as i32);
+    glass(fb, x, y, super::agents::width(), px(60));
+    let (lx, ly) = ((x + pad()) as i32, (y + px(12)) as i32);
     match city.hall.pending.values().next() {
         Some(suite) => {
-            fb.text_ttf(lx, ly, &format!("{waiting} sealed suite(s) awaiting you"), GOLD, BODY);
-            fb.text_ttf(lx, ly + 20, &format!("{suite}   Y approve  N refuse"), MUTED, SMALL);
+            fb.text_ttf(lx, ly, &format!("{waiting} sealed suite(s) awaiting you"), GOLD, body());
+            fb.text_ttf(
+                lx,
+                ly + off(20),
+                &format!("{suite}   Y approve  N refuse"),
+                MUTED,
+                small(),
+            );
         }
         None => {
-            fb.text_ttf(lx, ly, "No sealed suite awaits you", INK, BODY);
-            fb.text_ttf(lx, ly + 20, "Suites arrive when a task graph is sealed", MUTED, SMALL);
+            fb.text_ttf(lx, ly, "No sealed suite awaits you", INK, body());
+            fb.text_ttf(
+                lx,
+                ly + off(20),
+                "Suites arrive when a task graph is sealed",
+                MUTED,
+                small(),
+            );
         }
     }
 }

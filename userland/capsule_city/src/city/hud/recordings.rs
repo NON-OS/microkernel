@@ -20,9 +20,14 @@ use nonos_app_skeleton::PaintBuffer;
 
 use super::style::*;
 
-pub const WIDTH: u32 = 360;
+const WIDTH: u32 = 360;
 const ROW: u32 = 22;
 const SHOWN: usize = 12;
+
+/// The width of the panel at the scale of the display.
+pub fn width() -> u32 {
+    px(WIDTH)
+}
 
 /// The first eight hex digits of the file name of a recording, its log id.
 fn short(name: &str) -> &str {
@@ -32,35 +37,35 @@ fn short(name: &str) -> &str {
 pub fn list(fb: &mut PaintBuffer, names: &[alloc::string::String], picked: usize) {
     let first = picked.saturating_sub(SHOWN - 1);
     let shown = names.len().saturating_sub(first).min(SHOWN);
-    let h = PAD * 2 + 44 + ROW * shown.max(1) as u32;
-    let x = (fb.width.saturating_sub(WIDTH)) / 2;
+    let h = pad() * 2 + px(44 + ROW * shown.max(1) as u32);
+    let x = (fb.width.saturating_sub(width())) / 2;
     let y = (fb.height.saturating_sub(h)) / 2;
-    glass(fb, x, y, WIDTH, h);
-    fb.text_ttf((x + PAD) as i32, (y + PAD) as i32, "Recordings", INK, BODY);
+    glass(fb, x, y, width(), h);
+    fb.text_ttf((x + pad()) as i32, (y + pad()) as i32, "Recordings", INK, body());
     fb.text_ttf(
-        (x + PAD) as i32,
-        (y + PAD + 18) as i32,
+        (x + pad()) as i32,
+        (y + pad() + px(18)) as i32,
         "Up, Down to pick  Enter replay  R close",
         MUTED,
-        SMALL,
+        small(),
     );
     if names.is_empty() {
         fb.text_ttf(
-            (x + PAD) as i32,
-            (y + PAD + 44) as i32,
+            (x + pad()) as i32,
+            (y + pad() + px(44)) as i32,
             "Nothing kept yet: logs are saved every half minute",
             MUTED,
-            SMALL,
+            small(),
         );
         return;
     }
     for (i, name) in names.iter().enumerate().skip(first).take(shown) {
-        let ry = y + PAD + 44 + (i - first) as u32 * ROW;
+        let ry = y + pad() + px(44 + (i - first) as u32 * ROW);
         if i == picked {
-            fb.fill_round(x + 6, ry - 3, WIDTH - 12, ROW - 2, 6, SELECT);
+            fb.fill_round(x + px(6), ry - px(3), width() - px(12), px(ROW - 2), px(6), SELECT);
         }
         let label = alloc::format!("log {}", short(name));
-        fb.text_ttf((x + PAD) as i32, ry as i32, &label, INK, SMALL);
+        fb.text_ttf((x + pad()) as i32, ry as i32, &label, INK, small());
     }
 }
 
@@ -68,5 +73,5 @@ pub fn banner(fb: &mut PaintBuffer, name: &str) {
     let (x, y, w, h) = super::layout::banner(fb, name);
     fb.fill_round(x, y, w, h, h / 2, through(WARM, 0xE0));
     let text = super::layout::banner_text(name);
-    fb.text_ttf((x + PAD) as i32, (y + 8) as i32, &text, ON_FILL, SMALL);
+    fb.text_ttf((x + pad()) as i32, (y + px(8)) as i32, &text, ON_FILL, small());
 }

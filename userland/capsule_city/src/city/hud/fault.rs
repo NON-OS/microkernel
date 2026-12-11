@@ -28,9 +28,9 @@ pub fn paint(fb: &mut PaintBuffer, fault: Fault, count: u32) {
         1 => format!("{}: {}.", fault.what(), fault.why()),
         n => format!("{}: {}. ({n} so far)", fault.what(), fault.why()),
     };
-    let w = fb.measure_ttf(&text, SMALL).max(0) as u32 + PAD * 2;
+    let w = fb.measure_ttf(&text, small()).max(0) as u32 + pad() * 2;
     // Just over the time slider, which sits over the keys.
-    let y = fb.height.saturating_sub(MARGIN + super::slider::HEIGHT + 22 + 8 + 28);
-    glass(fb, MARGIN, y, w, 28);
-    fb.text_ttf((MARGIN + PAD) as i32, y as i32 + 7, &text, EMBER, SMALL);
+    let y = fb.height.saturating_sub(margin() + super::slider::height() + px(22 + 8 + 28));
+    glass(fb, margin(), y, w, px(28));
+    fb.text_ttf((margin() + pad()) as i32, y as i32 + off(7), &text, EMBER, small());
 }

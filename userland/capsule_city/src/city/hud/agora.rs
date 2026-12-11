@@ -25,9 +25,14 @@ use nonos_app_skeleton::PaintBuffer;
 
 use super::style::*;
 
-pub const WIDTH: u32 = 420;
+const WIDTH: u32 = 420;
 const ROW: u32 = 20;
 const SHOWN: usize = 8;
+
+/// The width of the panel at the scale of the display.
+pub fn width() -> u32 {
+    px(WIDTH)
+}
 
 /// One peer as the panel shows it.
 pub struct PeerLine {
@@ -59,46 +64,53 @@ fn peer_line(p: &PeerLine) -> String {
 
 pub fn paint(fb: &mut PaintBuffer, v: &AgoraView) {
     let shown = v.peers.len().min(SHOWN);
-    let h = PAD * 2 + 150 + ROW * shown.max(1) as u32 + 44;
-    let x = MARGIN;
-    let y = MARGIN + 104;
-    glass(fb, x, y, WIDTH, h);
-    let (lx, mut ly) = ((x + PAD) as i32, (y + PAD) as i32);
-    fb.text_ttf(lx, ly, "Agora", INK, BODY);
-    fb.text_ttf(lx + 60, ly + 2, v.status, MUTED, SMALL);
-    ly += 24;
-    fb.text_ttf(lx, ly, "This city's address, to give to a person:", MUTED, SMALL);
+    let h = pad() * 2 + px(150 + ROW * shown.max(1) as u32 + 44);
+    let x = margin();
+    let y = margin() + px(104);
+    glass(fb, x, y, width(), h);
+    let (lx, mut ly) = ((x + pad()) as i32, (y + pad()) as i32);
+    fb.text_ttf(lx, ly, "Agora", INK, body());
+    fb.text_ttf(lx + off(60), ly + off(2), v.status, MUTED, small());
+    ly += off(24);
+    fb.text_ttf(lx, ly, "This city's address, to give to a person:", MUTED, small());
     let hex = v.address.as_deref().unwrap_or("none yet");
     // The address is hex, one byte a character, so it breaks anywhere.
     for (i, at) in (0..hex.len()).step_by(48).enumerate() {
         let part = &hex[at..(at + 48).min(hex.len())];
-        fb.text_ttf_mono(lx, ly + 18 + i as i32 * 16, part, ACCENT, SMALL);
+        fb.text_ttf_mono(lx, ly + off(18 + i as i32 * 16), part, ACCENT, small());
     }
-    ly += 90;
+    ly += off(90);
     let (gate, colour) =
         if v.open { ("Open to visitors", SEALED) } else { ("Closed to visitors", EMBER) };
     chip_filled(fb, lx as u32, ly as u32, gate, colour);
-    ly += 34;
+    ly += off(34);
     if v.peers.is_empty() {
-        fb.text_ttf(lx, ly, "No peer yet: P pastes an address", MUTED, SMALL);
+        fb.text_ttf(lx, ly, "No peer yet: P pastes an address", MUTED, small());
     }
     for (i, p) in v.peers.iter().enumerate().take(shown) {
-        let ry = ly + i as i32 * ROW as i32;
+        let ry = ly + off(i as i32 * ROW as i32);
         if i == v.picked {
-            fb.fill_round(x + 6, ry as u32 - 3, WIDTH - 12, ROW - 2, 6, SELECT);
+            fb.fill_round(
+                x + px(6),
+                ry as u32 - px(3),
+                width() - px(12),
+                px(ROW - 2),
+                px(6),
+                SELECT,
+            );
         }
-        fb.text_ttf(lx, ry, &peer_line(p), INK, SMALL);
+        fb.text_ttf(lx, ry, &peer_line(p), INK, small());
     }
-    let foot = (y + h - PAD - 34) as i32;
+    let foot = (y + h - pad() - px(34)) as i32;
     match v.draft {
-        Some(d) => fb.text_ttf(lx, foot, &format!("To the picked city: {d}_"), WARM, SMALL),
+        Some(d) => fb.text_ttf(lx, foot, &format!("To the picked city: {d}_"), WARM, small()),
         None => fb.text_ttf(
             lx,
             foot,
             "P paste  G greet  V visit  M message  O open or close",
             MUTED,
-            SMALL,
+            small(),
         ),
     };
-    fb.text_ttf(lx, foot + 18, "Up, Down to pick  A closes", MUTED, SMALL);
+    fb.text_ttf(lx, foot + off(18), "Up, Down to pick  A closes", MUTED, small());
 }

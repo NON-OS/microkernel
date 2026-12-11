@@ -20,6 +20,7 @@
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::roles::INK as R;
+use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::design::size::{CARD_RADIUS, PILL_H};
 use nonos_toolkit::design::spacing::SPACE;
 use nonos_toolkit::design::text_role::TextRole;
@@ -48,43 +49,73 @@ pub const ON_FILL: u32 = R.on_accent;
 /// The districts of the map, alternating between the raised and the plain surface.
 pub const DISTRICTS: [u32; 2] = [R.raised, R.surface];
 
-/// Type from the design system: small text at its readable floor, body and
-/// titles at their text roles.
-pub const SMALL: f32 = MIN_UI_PX;
-pub const BODY: f32 = TextRole::Body.px();
-pub const TITLE: f32 = TextRole::Title.px();
+/// `logical` pixels at the scale of the display. The skeleton sets the scale from
+/// the size of the display (2x at 3840x2160), so the HUD keeps its size to the eye.
+pub fn px(logical: u32) -> u32 {
+    scale().px(logical)
+}
+
+/// A signed offset at the scale of the display.
+pub fn off(logical: i32) -> i32 {
+    let p = px(logical.unsigned_abs()) as i32;
+    if logical < 0 {
+        -p
+    } else {
+        p
+    }
+}
+
+/// Type from the design system, at the scale of the display: small text at its
+/// readable floor, body and titles at their text roles.
+pub fn small() -> f32 {
+    scale().font(MIN_UI_PX)
+}
+pub fn body() -> f32 {
+    scale().font(TextRole::Body.px())
+}
+pub fn title() -> f32 {
+    scale().font(TextRole::Title.px())
+}
 
 /// Space between the screen edge and a panel, and inside a panel.
-pub const MARGIN: u32 = SPACE[3] as u32;
-pub const PAD: u32 = SPACE[3] as u32;
-pub const RADIUS: u32 = CARD_RADIUS;
+pub fn margin() -> u32 {
+    px(SPACE[3] as u32)
+}
+pub fn pad() -> u32 {
+    px(SPACE[3] as u32)
+}
+pub fn pill_h() -> u32 {
+    px(PILL_H)
+}
 
 pub fn glass(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, h: u32) {
-    fb.fill_round(x, y, w, h, RADIUS, GLASS);
-    fb.stroke_round(x, y, w, h, RADIUS, 1, EDGE);
+    fb.fill_round(x, y, w, h, px(CARD_RADIUS), GLASS);
+    fb.stroke_round(x, y, w, h, px(CARD_RADIUS), scale().hair(), EDGE);
 }
 
 /// A rounded chip with `label`, filled when `on`; its width.
 pub fn chip(fb: &mut PaintBuffer, x: u32, y: u32, label: &str, on: bool) -> u32 {
-    let w = fb.measure_ttf(label, SMALL).max(0) as u32 + 20;
+    let w = fb.measure_ttf(label, small()).max(0) as u32 + px(20);
     if on {
         chip_filled(fb, x, y, label, ACCENT);
     } else {
-        fb.stroke_round(x, y, w, PILL_H, PILL_H / 2, 1, R.edge);
-        fb.text_ttf(x as i32 + 10, y as i32 + 6, label, MUTED, SMALL);
+        let h = pill_h();
+        fb.stroke_round(x, y, w, h, h / 2, scale().hair(), R.edge);
+        fb.text_ttf(x as i32 + off(10), y as i32 + off(6), label, MUTED, small());
     }
     w
 }
 
 /// A dot of colour `c` before a figure, as the city draws that thing.
 pub fn dot(fb: &mut PaintBuffer, x: u32, y: u32, c: u32) {
-    fb.fill_round(x, y, 8, 8, 4, c);
+    fb.fill_round(x, y, px(8), px(8), px(4), c);
 }
 
 /// A filled chip in colour `c`, its label dark on it; its width.
 pub fn chip_filled(fb: &mut PaintBuffer, x: u32, y: u32, label: &str, c: u32) -> u32 {
-    let w = fb.measure_ttf(label, SMALL).max(0) as u32 + 20;
-    fb.fill_round(x, y, w, PILL_H, PILL_H / 2, c);
-    fb.text_ttf(x as i32 + 10, y as i32 + 6, label, R.on_accent, SMALL);
+    let w = fb.measure_ttf(label, small()).max(0) as u32 + px(20);
+    let h = pill_h();
+    fb.fill_round(x, y, w, h, h / 2, c);
+    fb.text_ttf(x as i32 + off(10), y as i32 + off(6), label, R.on_accent, small());
     w
 }

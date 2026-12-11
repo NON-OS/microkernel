@@ -27,8 +27,13 @@ use nonos_city::render::palette::AGENTS;
 use super::legend::BUILDING;
 use super::style::*;
 
-pub const WIDTH: u32 = 250;
+const WIDTH: u32 = 250;
 const ROW: u32 = 20;
+
+/// The width of the panel at the scale of the display.
+pub fn width() -> u32 {
+    px(WIDTH)
+}
 
 fn rows(s: &Stats) -> [(u32, &'static str, String); 7] {
     let power = if s.engine { "Engine" } else { "Machine" };
@@ -44,15 +49,15 @@ fn rows(s: &Stats) -> [(u32, &'static str, String); 7] {
 }
 
 pub fn paint(fb: &mut PaintBuffer, s: &Stats) {
-    let x = fb.width.saturating_sub(WIDTH + MARGIN);
-    let y = MARGIN;
+    let x = fb.width.saturating_sub(width() + margin());
+    let y = margin();
     let list = rows(s);
-    glass(fb, x, y, WIDTH, PAD * 2 + ROW * list.len() as u32);
+    glass(fb, x, y, width(), pad() * 2 + px(ROW * list.len() as u32));
     for (i, (c, name, value)) in list.iter().enumerate() {
-        let ry = y + PAD + i as u32 * ROW;
-        dot(fb, x + PAD, ry + 4, *c);
-        fb.text_ttf((x + PAD + 16) as i32, ry as i32, name, MUTED, BODY);
-        let vw = fb.measure_ttf(value, BODY).max(0) as u32;
-        fb.text_ttf((x + WIDTH - PAD - vw) as i32, ry as i32, value, INK, BODY);
+        let ry = y + pad() + px(i as u32 * ROW);
+        dot(fb, x + pad(), ry + px(4), *c);
+        fb.text_ttf((x + pad() + px(16)) as i32, ry as i32, name, MUTED, body());
+        let vw = fb.measure_ttf(value, body()).max(0) as u32;
+        fb.text_ttf((x + width() - pad() - vw) as i32, ry as i32, value, INK, body());
     }
 }

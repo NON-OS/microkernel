@@ -21,7 +21,7 @@ use nonos_city::{City, Stats};
 
 use super::agora::{self, AgoraView};
 use super::state::{Hud, Slider};
-use super::style::{MARGIN, MUTED, SMALL};
+use super::style::{margin, px, small, MUTED};
 use super::{agents, fault, legend, numbers, receipt, recordings, slider, spectate, street, top};
 use crate::city::mode::Mode;
 
@@ -62,6 +62,6 @@ pub fn paint(
         fault::paint(fb, f, hud.faults.count);
     }
     let keys = "W Watch   C Command   S Spectate   A Agora   K Receipt   L Legend   R Recordings   Esc Close";
-    let y = fb.height.saturating_sub(MARGIN + 14) as i32;
-    fb.text_ttf(MARGIN as i32, y, keys, MUTED, SMALL);
+    let y = fb.height.saturating_sub(margin() + px(14)) as i32;
+    fb.text_ttf(margin() as i32, y, keys, MUTED, small());
 }

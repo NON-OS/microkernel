@@ -37,6 +37,6 @@ mod top;
 
 pub use agora::{AgoraView, PeerLine};
 pub use display::paint;
-pub use map::{paint as paint_map, FOOT};
+pub use map::{foot, paint as paint_map};
 pub use state::{Hud, Slider};
 pub use tags::paint as paint_tags;

@@ -24,11 +24,11 @@ use super::style::*;
 pub fn paint(fb: &mut PaintBuffer, city: &City, replaying: bool) {
     let (x, y, w, h) = super::layout::spectate(fb.width, replaying);
     glass(fb, x, y, w, h);
-    fb.text_ttf((x + PAD) as i32, (y + PAD) as i32, "Spectate", INK, BODY);
+    fb.text_ttf((x + pad()) as i32, (y + pad()) as i32, "Spectate", INK, body());
     let line = if city.agora.visits == 0 {
         "No city visited yet: peers met in the Agora appear here"
     } else {
         "Pick a city met in the Agora to walk it"
     };
-    fb.text_ttf((x + PAD) as i32, (y + PAD + 20) as i32, line, MUTED, SMALL);
+    fb.text_ttf((x + pad()) as i32, (y + pad() + px(20)) as i32, line, MUTED, small());
 }

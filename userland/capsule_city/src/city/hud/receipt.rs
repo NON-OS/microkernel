@@ -26,8 +26,13 @@ use nonos_city::City;
 
 use super::style::*;
 
-pub const WIDTH: u32 = 460;
+const WIDTH: u32 = 460;
 const ROW: u32 = 22;
+
+/// The width of the panel at the scale of the display.
+pub fn width() -> u32 {
+    px(WIDTH)
+}
 
 fn mark(check: &Check) -> (&'static str, u32) {
     match check {
@@ -39,14 +44,14 @@ fn mark(check: &Check) -> (&'static str, u32) {
 
 fn line(fb: &mut PaintBuffer, x: i32, y: i32, row: &Row) {
     let (word, colour) = mark(&row.check);
-    dot(fb, x as u32, y as u32 + 6, colour);
-    fb.text_ttf(x + 14, y, &format!("L{} {}", row.link, row.name), INK, SMALL);
-    fb.text_ttf(x + 130, y, word, colour, SMALL);
+    dot(fb, x as u32, y as u32 + px(6), colour);
+    fb.text_ttf(x + off(14), y, &format!("L{} {}", row.link, row.name), INK, small());
+    fb.text_ttf(x + off(130), y, word, colour, small());
     let says = match &row.check {
         Check::Failed(why) => why.as_str(),
         _ => row.says.as_str(),
     };
-    fb.text_ttf(x + 220, y, says, MUTED, SMALL);
+    fb.text_ttf(x + off(220), y, says, MUTED, small());
 }
 
 /// The `picked` receipt of those `city` keeps, with what a checker reported
@@ -57,33 +62,39 @@ pub fn paint(
     checks: &BTreeMap<[u8; 32], Checked>,
     picked: usize,
 ) {
-    let h = PAD * 2 + 56 + ROW * 7 + 40;
-    let x = fb.width.saturating_sub(WIDTH) / 2;
+    let h = pad() * 2 + px(56 + ROW * 7 + 40);
+    let x = fb.width.saturating_sub(width()) / 2;
     let y = fb.height.saturating_sub(h) / 2;
-    glass(fb, x, y, WIDTH, h);
-    let (lx, ly) = ((x + PAD) as i32, (y + PAD) as i32);
-    fb.text_ttf(lx, ly, "Receipt", INK, BODY);
+    glass(fb, x, y, width(), h);
+    let (lx, ly) = ((x + pad()) as i32, (y + pad()) as i32);
+    fb.text_ttf(lx, ly, "Receipt", INK, body());
     let picked = picked.min(city.receipts.len().saturating_sub(1));
     let Some(receipt) = city.receipts.values().nth(picked) else {
         let none = "No receipt yet: a program admitted on this machine hands one in";
-        fb.text_ttf(lx, ly + 30, none, MUTED, SMALL);
+        fb.text_ttf(lx, ly + off(30), none, MUTED, small());
         return;
     };
     let count = format!("{} of {}", picked + 1, city.receipts.len());
-    fb.text_ttf(lx + 80, ly + 2, &count, MUTED, SMALL);
+    fb.text_ttf(lx + off(80), ly + off(2), &count, MUTED, small());
     let checked = checks.get(&receipt.id);
     for (i, row) in rows(receipt, checked).iter().enumerate() {
-        line(fb, lx, ly + 30 + (i as u32 * ROW) as i32, row);
+        line(fb, lx, ly + off(30 + (i as u32 * ROW) as i32), row);
     }
-    let foot = ly + 30 + (7 * ROW) as i32 + 8;
+    let foot = ly + off(30 + (7 * ROW) as i32 + 8);
     match checked.filter(|_| sealed(checked)) {
         Some(c) => {
             let seal = format!("Sealed: every link passed, {} extra axioms", c.extra_axioms);
             chip_filled(fb, lx as u32, foot as u32, &seal, SEALED);
         }
         None => {
-            fb.text_ttf(lx, foot, "Not sealed: a checker has not passed every link", MUTED, SMALL);
+            fb.text_ttf(
+                lx,
+                foot,
+                "Not sealed: a checker has not passed every link",
+                MUTED,
+                small(),
+            );
         }
     }
-    fb.text_ttf(lx, foot + 36, "Up, Down another receipt  K closes", MUTED, SMALL);
+    fb.text_ttf(lx, foot + off(36), "Up, Down another receipt  K closes", MUTED, small());
 }

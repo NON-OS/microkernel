@@ -33,7 +33,7 @@ pub fn paint(fb: &mut PaintBuffer, city: &City, hud: &Hud) {
     let (x, y, w, h) = super::layout::street(fb.width, hud.replaying.is_some(), hand.is_some());
     glass(fb, x, y, w, h);
     let keys = "Left and Right or A and D walk  ·  Tab next agent  ·  E map";
-    fb.text_ttf((x + PAD) as i32, (y + PAD) as i32, keys, MUTED, SMALL);
+    fb.text_ttf((x + pad()) as i32, (y + pad()) as i32, keys, MUTED, small());
     let line = match city.agents.get(picked) {
         Some(a) => {
             let file = a.building.and_then(|b| city.buildings.get(b)).map(|b| b.path.as_str());
@@ -45,9 +45,9 @@ pub fn paint(fb: &mut PaintBuffer, city: &City, hud: &Hud) {
         }
         None => format!("{} agents in the city", city.agents.len()),
     };
-    fb.text_ttf((x + PAD) as i32, (y + PAD + 22) as i32, &line, INK, BODY);
+    fb.text_ttf((x + pad()) as i32, (y + pad() + px(22)) as i32, &line, INK, body());
     if let Some(hand) = hand {
-        fb.text_ttf((x + PAD) as i32, (y + PAD + 46) as i32, &hand, WARM, SMALL);
+        fb.text_ttf((x + pad()) as i32, (y + pad() + px(46)) as i32, &hand, WARM, small());
     }
 }
 

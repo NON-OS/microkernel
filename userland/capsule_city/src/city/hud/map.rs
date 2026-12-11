@@ -27,40 +27,48 @@ use nonos_city::City;
 use super::slider;
 use super::style::*;
 
-/// The bar height, and how much of the foot of the screen the bar, the
-/// time slider and the key line under it take together.
-pub const HIGH: u32 = 26;
-pub const FOOT: u32 = MARGIN + slider::HEIGHT + 22 + 10 + HIGH + 8;
+/// The height of the bar, logical.
+const HIGH: u32 = 26;
+
+/// How much of the foot of the screen the bar, the time slider and the key
+/// line under it take together, at the scale of the display.
+pub fn foot() -> u32 {
+    margin() + slider::height() + px(22 + 10 + HIGH + 8)
+}
 
 pub fn paint(fb: &mut PaintBuffer, city: &City, scene: &Scene, owner: &Owner, picked: usize) {
-    let Some(y) = fb.height.checked_sub(MARGIN + slider::HEIGHT + 22 + 10 + HIGH) else { return };
-    let (x, w) = (MARGIN, fb.width.saturating_sub(2 * MARGIN));
+    let high = px(HIGH);
+    let Some(y) = fb.height.checked_sub(margin() + slider::height() + px(22 + 10) + high) else {
+        return;
+    };
+    let (x, w) = (margin(), fb.width.saturating_sub(2 * margin()));
     let len = scene.street.len.max(1);
-    if w < 40 {
+    if w < px(40) {
         return;
     }
-    glass(fb, x, y, w, HIGH);
-    let inner = (w - 2 * PAD) as i64;
-    let at = |s: i64| x + PAD + (s.clamp(0, len) * inner / len) as u32;
-    let mid = y + HIGH / 2;
-    fb.fill_rect(at(0), mid - 2, at(SQUARE) - at(0), 4, GOLD);
+    glass(fb, x, y, w, high);
+    let inner = (w - 2 * pad()) as i64;
+    let at = |s: i64| x + pad() + (s.clamp(0, len) * inner / len) as u32;
+    let mid = y + high / 2;
+    fb.fill_rect(at(0), mid - px(2), at(SQUARE) - at(0), px(4), GOLD);
     for (i, &from) in scene.street.districts.iter().enumerate() {
         let to = scene.street.districts.get(i + 1).copied().unwrap_or(len);
         let shade = DISTRICTS[i % 2];
-        fb.fill_rect(at(from), mid - 1, (at(to) - at(from)).max(1), 2, shade);
+        fb.fill_rect(at(from), mid - px(1), (at(to) - at(from)).max(1), px(2), shade);
     }
     let (from, to) = (at(scene.cam), at(scene.cam + scene.canvas.w as i64));
-    fb.fill_rect(from, y + 4, 1, HIGH - 8, ACCENT);
-    fb.fill_rect(to.saturating_sub(1), y + 4, 1, HIGH - 8, ACCENT);
+    let hair = px(1);
+    fb.fill_rect(from, y + px(4), hair, high - px(8), ACCENT);
+    fb.fill_rect(to.saturating_sub(hair), y + px(4), hair, high - px(8), ACCENT);
     for f in &scene.figures {
         let Some(a) = city.agents.get(f.agent) else { continue };
         if f.agent == picked {
-            fb.ring(at(f.x), mid, 6, 2, INK);
+            fb.ring(at(f.x), mid, px(6), px(2), INK);
         }
-        fb.circle(at(f.x), mid, 3, agent(a.id));
+        fb.circle(at(f.x), mid, px(3), agent(a.id));
     }
     let o = at(owner.at());
-    for i in 0..6 {
-        fb.fill_rect(o.saturating_sub(i), mid - 10 + i, 2 * i + 1, 1, INK);
+    for i in 0..px(6) {
+        fb.fill_rect(o.saturating_sub(i), mid - px(10) + i, 2 * i + 1, 1, INK);
     }
 }

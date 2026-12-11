@@ -115,7 +115,7 @@ fn street(
 ) -> Vec<(i32, i32, usize)> {
     let k = (h / 240).max(2);
     let (sw, sh) = (w / k, h / k);
-    scene.below = BELOW + hud::FOOT as i64 / k as i64;
+    scene.below = BELOW + hud::foot() as i64 / k as i64;
     scene.render(city, at, owner, sw, sh);
     let o = ((w - sw * k) / 2, (h - sh * k) / 2);
     scene.canvas.present(px, stride, (w, h), o, k);

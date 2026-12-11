@@ -20,14 +20,19 @@ use nonos_app_skeleton::PaintBuffer;
 use super::style::*;
 use crate::city::mode::Mode;
 
-pub const WIDTH: u32 = 384;
+const WIDTH: u32 = 384;
+
+/// The width of the panel at the scale of the display.
+pub fn width() -> u32 {
+    px(WIDTH)
+}
 
 pub fn paint(fb: &mut PaintBuffer, mode: Mode) {
-    let (x, y) = (MARGIN, MARGIN);
-    glass(fb, x, y, WIDTH, 92);
-    fb.text_ttf((x + PAD) as i32, (y + 12) as i32, "NØNOS", ACCENT, SMALL);
-    fb.text_ttf((x + PAD) as i32, (y + 26) as i32, "City", INK, TITLE);
-    let mut cx = x + PAD;
+    let (x, y) = (margin(), margin());
+    glass(fb, x, y, width(), px(92));
+    fb.text_ttf((x + pad()) as i32, (y + px(12)) as i32, "NØNOS", ACCENT, small());
+    fb.text_ttf((x + pad()) as i32, (y + px(26)) as i32, "City", INK, title());
+    let mut cx = x + pad();
     let modes = [
         (Mode::Watch, "W  Watch"),
         (Mode::Command, "C  Command"),
@@ -35,6 +40,6 @@ pub fn paint(fb: &mut PaintBuffer, mode: Mode) {
         (Mode::Street, "E  Street"),
     ];
     for (m, label) in modes {
-        cx += chip(fb, cx, y + 58, label, m == mode) + 6;
+        cx += chip(fb, cx, y + px(58), label, m == mode) + px(6);
     }
 }

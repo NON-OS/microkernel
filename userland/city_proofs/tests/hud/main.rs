@@ -28,6 +28,7 @@ mod layout;
 #[path = "../../../demo_screen_proofs/tests/screens/png.rs"]
 mod png;
 mod receipt_shots;
+mod scaled;
 mod shots;
 mod street;
 mod timeline;
@@ -44,7 +45,7 @@ pub fn scene_shot(
 ) -> (Vec<u32>, city_scene::Scene) {
     let mut scene = city_scene::Scene::new();
     let (w, h) = (1280usize, 720usize);
-    scene.below = city_scene::scene::BELOW + city::hud::FOOT as i64 / K as i64;
+    scene.below = city_scene::scene::BELOW + city::hud::foot() as i64 / K as i64;
     scene.render(city, now, owner, w / K, h / K);
     let mut px = vec![0xFF00_0000u32; w * h];
     let at = ((w - w / K * K) / 2, (h - h / K * K) / 2);

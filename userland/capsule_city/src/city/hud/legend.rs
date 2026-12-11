@@ -40,15 +40,15 @@ pub const LINES: [(u32, &str, &str); 9] = [
 ];
 
 pub fn paint(fb: &mut PaintBuffer) {
-    let (w, h) = (380u32, PAD * 2 + 26 + 20 * LINES.len() as u32);
-    let x = MARGIN;
-    let y = fb.height.saturating_sub(h + MARGIN + 34 + super::slider::HEIGHT + 8);
+    let (w, h) = (px(380), pad() * 2 + px(26 + 20 * LINES.len() as u32));
+    let x = margin();
+    let y = fb.height.saturating_sub(h + margin() + px(34) + super::slider::height() + px(8));
     glass(fb, x, y, w, h);
-    fb.text_ttf((x + PAD) as i32, (y + PAD) as i32, "What you are seeing", INK, BODY);
+    fb.text_ttf((x + pad()) as i32, (y + pad()) as i32, "What you are seeing", INK, body());
     for (i, (c, name, says)) in LINES.iter().enumerate() {
-        let ry = y + PAD + 26 + i as u32 * 20;
-        dot(fb, x + PAD, ry + 4, *c);
-        fb.text_ttf((x + PAD + 16) as i32, ry as i32, name, INK, SMALL);
-        fb.text_ttf((x + PAD + 120) as i32, ry as i32, says, MUTED, SMALL);
+        let ry = y + pad() + px(26 + i as u32 * 20);
+        dot(fb, x + pad(), ry + px(4), *c);
+        fb.text_ttf((x + pad() + px(16)) as i32, ry as i32, name, INK, small());
+        fb.text_ttf((x + pad() + px(120)) as i32, ry as i32, says, MUTED, small());
     }
 }

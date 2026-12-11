@@ -40,15 +40,15 @@ pub fn paint(fb: &mut PaintBuffer, city: &City, marks: &[(i32, i32, usize)], pic
             Some(n) => format!("{}  {}", a.id, n),
             None => format!("{}", a.id),
         };
-        let w = (fb.measure_ttf(&line, SMALL).min(WIDEST) + 30) as u32;
+        let w = (fb.measure_ttf(&line, small()).min(off(WIDEST)) + off(30)) as u32;
         let x = (mx - w as i32 / 2).clamp(0, fb.width.saturating_sub(w) as i32) as u32;
-        let Ok(y) = u32::try_from(my - HIGH as i32 - 14) else { continue };
+        let Ok(y) = u32::try_from(my - off(HIGH as i32 + 14)) else { continue };
         if y + HIGH > fb.height {
             continue;
         }
         glass(fb, x, y, w, HIGH);
-        dot(fb, x + 9, y + 7, agent(a.id));
+        dot(fb, x + px(9), y + px(7), agent(a.id));
         let ink = if who == picked { INK } else { MUTED };
-        fb.text_ttf(x as i32 + 22, y as i32 + 4, &line, ink, SMALL);
+        fb.text_ttf(x as i32 + off(22), y as i32 + off(4), &line, ink, small());
     }
 }
