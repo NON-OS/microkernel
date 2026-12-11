@@ -14,11 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_send;
 
 use crate::protocol::{
-    encode_response_header, write_status, Request, E_MSGSIZE, E_NODEV, KERNEL_REPLY_ENDPOINT,
-    READ_REQ_LEN, RESP_HDR_LEN, STATUS_LEN,
+    encode_response_header, write_status, Request, E_MSGSIZE, E_NODEV, READ_REQ_LEN, RESP_HDR_LEN, STATUS_LEN,
 };
 use crate::server::error::reply_with_status;
 use crate::setup::Driver;
@@ -53,5 +51,5 @@ fn reply_with_blocks(tx: &mut [u8], req: &Request, bytes: usize) {
     let payload = STATUS_LEN + bytes;
     encode_response_header(tx, req, payload as u32);
     write_status(&mut tx[RESP_HDR_LEN..], 0);
-    let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, tx.as_ptr(), RESP_HDR_LEN + payload);
+    let _ = crate::server::reply_to::send(tx.as_ptr(), RESP_HDR_LEN + payload);
 }

@@ -14,11 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_send;
 
 use crate::protocol::{
     encode_response_header, write_status, Request, IDENTIFY_NAMESPACE_PAYLOAD_LEN,
-    KERNEL_REPLY_ENDPOINT, RESP_HDR_LEN,
+    RESP_HDR_LEN,
 };
 use crate::setup::Driver;
 
@@ -36,7 +35,7 @@ pub fn handle(driver: &Driver, req: &Request, tx: &mut [u8]) {
     put16(tx, &mut o, ns.metadata_size);
     tx[o] = ns.format_index;
     tx[o + 1] = ns.formatted_lba_count;
-    let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, tx.as_ptr(), RESP_HDR_LEN + payload_len as usize);
+    let _ = crate::server::reply_to::send(tx.as_ptr(), RESP_HDR_LEN + payload_len as usize);
 }
 
 fn put16(tx: &mut [u8], o: &mut usize, v: u16) {

@@ -14,14 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_send;
 
 use super::put128::put128;
 use super::put16::put16;
 use super::put32::put32;
 use super::put_i16::put_i16;
 use crate::protocol::{
-    encode_response_header, write_status, Request, KERNEL_REPLY_ENDPOINT, RESP_HDR_LEN,
+    encode_response_header, write_status, Request, RESP_HDR_LEN,
     SMART_HEALTH_PAYLOAD_LEN,
 };
 use crate::setup::Driver;
@@ -57,5 +56,5 @@ pub fn handle(driver: &Driver, req: &Request, tx: &mut [u8]) {
     }
     put32(tx, &mut o, h.warning_temp_time);
     put32(tx, &mut o, h.critical_temp_time);
-    let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, tx.as_ptr(), RESP_HDR_LEN + payload_len as usize);
+    let _ = crate::server::reply_to::send(tx.as_ptr(), RESP_HDR_LEN + payload_len as usize);
 }

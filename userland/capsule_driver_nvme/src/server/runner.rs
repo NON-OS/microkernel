@@ -47,6 +47,7 @@ pub fn run(driver: &mut Driver) -> ! {
         if !nonos_libc::recv_ready(n) {
             continue;
         }
+        super::reply_to::serving(sender_pid);
         let req = match decode_request(&rx[..n as usize]) {
             Some(r) => r,
             None => {

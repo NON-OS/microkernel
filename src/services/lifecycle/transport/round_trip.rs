@@ -37,6 +37,11 @@ pub fn round_trip(
     if !state.is_alive() {
         return Err(TransportError::Dead);
     }
+    // Whatever waits in the reply inbox came before this request, so it
+    // answers nothing asked now: a capsule could plant a reply there with
+    // the next id and have it taken (NKA-2026-111). The caller holds the
+    // capsule transport lock, so no other request is waiting on it.
+    while nonos_inbox::try_dequeue_existing(reply_inbox).is_some() {}
     let target = format!("proc.{}", state.pid());
     let msg = IpcMessage::new(sender_name, &target, request)
         .map_err(|_| TransportError::TransportFailure)?;

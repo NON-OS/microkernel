@@ -29,6 +29,8 @@ mod syscall_frame_tests;
 #[cfg(test)]
 mod crypto_reply_tests;
 #[cfg(test)]
+mod reply_drain_tests;
+#[cfg(test)]
 mod entry_state_tests;
 #[cfg(test)]
 mod fresh_leaf_tests;

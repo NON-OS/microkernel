@@ -42,6 +42,10 @@ mod hostile_tests;
 mod idle_tests;
 #[cfg(kani)]
 mod kani_proofs;
+#[path = "../../capsule_driver_nvme/src/server/reply_dest.rs"]
+pub mod reply_dest;
+#[cfg(test)]
+mod reply_dest_tests;
 #[path = "../../capsule_driver_nvme/src/server/medium_rule.rs"]
 pub mod medium_rule;
 #[cfg(test)]
