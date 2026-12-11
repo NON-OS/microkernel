@@ -13,12 +13,21 @@
         reward returns to the poster; a failed jury returns reward and fee.
         A sealed-tests bounty whose first panel was never sealed, or whose
         verdict sets SEAL_FAILED_BIT, shares the reward among the revealed
-        claimants instead (a default). Every branch credits exactly the
-        reward and the fee (Bounty.lean `payout`, `payout_whole`).
+        claimants instead (a default). Every branch credits or burns
+        exactly the reward and the fee (Bounty.lean `payout`,
+        `payout_whole`): what the model sends to its sink, the remainder of
+        a share and the fee of a failed jury on an unsealed bounty, is
+        burned (review T1).
 """
 
-uses: proof_state
+uses: (proof_state, nox_flow)
 import proof_state
+import nox_flow
+
+# Emitted when NOX of a bounty that pays no one is burned (review T1).
+event Burned:
+    bountyId: indexed(bytes32)
+    amount: uint256
 
 # Emitted when the jury of a bounty opens.
 event Judging:
@@ -84,8 +93,8 @@ def _default(bid: bytes32, b: proof_state.Bounty):
             break
         if convert(b.revealed, uint256) & (1 << i) != 0:
             owners.append(staticcall proof_state.bond.ownerOf(b.claimants[i]))
-    proof_state._share(bid, b.reward, owners)
-    proof_state._close(bid, proof_state.treasury, 0)
+    self._burn(bid, proof_state._share(bid, b.reward, owners))
+    proof_state._close(bid, empty(address), 0)
     log Defaulted(bountyId=bid, paidClaims=convert(len(owners), uint8))
 
 
@@ -110,7 +119,7 @@ def onVerdict(juryId: bytes32, outcome: uint256, failed: bool, winners: DynArray
     unsealed: bool = b.sealedTests and proof_state.sealOf[juryId] == empty(bytes32)
     if failed and unsealed:
         proof_state.held -= b.juryFee
-        proof_state._credit(proof_state.treasury, b.juryFee)
+        self._burn(bid, b.juryFee)
         self._default(bid, b)
         return
     if failed:
@@ -120,7 +129,7 @@ def onVerdict(juryId: bytes32, outcome: uint256, failed: bool, winners: DynArray
     w: DynArray[address, 8] = []
     for a: address in winners:
         w.append(a)
-    proof_state._share(bid, b.juryFee, w)
+    self._burn(bid, proof_state._share(bid, b.juryFee, w))
     if unsealed or (b.sealedTests and (outcome >> convert(proof_state.SEAL_FAILED_BIT, uint256)) & 1 != 0):
         self._default(bid, b)
         return
@@ -134,3 +143,11 @@ def onVerdict(juryId: bytes32, outcome: uint256, failed: bool, winners: DynArray
             return
     proof_state._close(bid, b.poster, b.reward)
     log Unmet(bountyId=bid, reason=proof_state.UNMET_NONE_PASSED)
+
+
+@internal
+def _burn(bid: bytes32, amount: uint256):
+    """Burns NOX no address receives (review T1)."""
+    if amount != 0:
+        nox_flow.burn(amount)
+        log Burned(bountyId=bid, amount=amount)

@@ -93,10 +93,10 @@ sweep. The bond is neither locked nor slashed by the escrow.
 |---|---|---|
 | nothing revealed at `judge` | to the poster | to the poster |
 | jury fails, plain or sealed | to the poster | to the poster |
-| jury fails, sealed tests never sealed | equal shares to the revealed claimants' owners, remainder to the treasury | to the treasury |
-| a revealed claim passes | to the owner of the earliest passing claim | equal shares to the jurors' owners who voted with the verdict, remainder to the treasury |
+| jury fails, sealed tests never sealed | equal shares to the owners of the revealed claimants, remainder burned (`burn` on the token, review T1) | burned (`burn` on the token, review T1) |
+| a revealed claim passes | to the owner of the earliest passing claim | equal shares to the owners of the jurors who voted with the verdict, remainder burned (`burn` on the token, review T1) |
 | no revealed claim passes | to the poster | as above |
-| sealed tests never sealed, or the verdict sets bit 7 | equal shares to the revealed claimants' owners, remainder to the treasury | as above |
+| sealed tests never sealed, or the verdict sets bit 7 | equal shares to the owners of the revealed claimants, remainder burned (`burn` on the token, review T1) | as above |
 
 Every closing credits exactly the reward and the fee (`payout_whole`,
 `formal/Formal/Nox/BountyInv.lean`); the halmos checks
@@ -132,14 +132,16 @@ A slash takes the whole bond. Half, rounded down, is credited to the
 prover (the caller of `proveEquivocation` or `proveContradiction`, the
 buyer or score challenger on a lost dispute, or the challenger on a
 refuted release). The other half is spread over all active bond in
-proportion to bond, or credited to the treasury when no bond is active.
+proportion to bond, or burned when no bond is active (review T1).
 
 Shares are tracked per unit of bond at 10^18 precision (`bond_reward.vy`).
 A distribution sets its share aside rounded up and never above its pot; a
 the debt of the machine is rounded up and its harvest rounded down. Rounding can
 carry a few wei to the next distribution (`undistributed`) and never pays
 out more than was set aside (`formal/Formal/Nox/Reward.lean`, `harvest`
-and `distribute`).
+and `distribute`). The dust rounding leaves, a few wei per
+distribution, stays in `reserved` and `undistributed`; it is neither paid
+nor burned.
 
 ## Release registry
 
@@ -149,7 +151,7 @@ costs only gas. A challenger pays the fee and the stake:
 
 | Outcome | Stake | Jury fee | Attesters |
 |---|---|---|---|
-| reproduces | shared equally by the attesters' owners, remainder to the treasury | shared equally by the jurors' owners who voted with the verdict, remainder to the treasury | keep their bond |
+| reproduces | shared equally by the owners of the attesters, remainder burned (`burn` on the token, review T1) | shared equally by the owners of the jurors who voted with the verdict, remainder burned (`burn` on the token, review T1) | keep their bond |
 | does not reproduce | back to the challenger | as above | each with bond left is slashed, half to the challenger |
 | jury fails | back to the challenger | burned (`burn` on the token: the supply drops) | keep their bond; the claim reopens and can be challenged again |
 

@@ -57,11 +57,13 @@ def _parts(token, seat):
     return bond, jury, at
 
 
-def deploy(token, treasury, fee=JURY_FEE, seat=SEAT):
+def deploy(token, fee=JURY_FEE, seat=SEAT):
+    """The Vyper bounty: it names no treasury and burns what one received
+    (review T1), so its World has none."""
     bond, jury, at = _parts(token, seat)
-    b = boa.load(os.path.join(SRC, "NoxProofBounty.vy"), bond.address, jury.address, treasury, fee)
+    b = boa.load(os.path.join(SRC, "NoxProofBounty.vy"), bond.address, jury.address, fee)
     assert b.address == at
-    return World(b, bond, jury, token, treasury)
+    return World(b, bond, jury, token, None)
 
 
 def deploy_reference(token, treasury, fee=JURY_FEE, seat=SEAT):

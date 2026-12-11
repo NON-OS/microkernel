@@ -5,7 +5,7 @@
 formal/Formal/Nox/Reward.lean proves: in fuzzed runs of joins, top-ups,
 slashes, harvests, exits and withdrawals, the pending harvests never exceed
 what is set aside, and every token that entered is a bond, a credit, set
-aside or carried, to the wei. A model of the reference round-down rule
+aside, carried or burned, to the wei. A model of the round-down rule of the reference
 on the same kind of run shows the shortfall this rounding removes."""
 
 import boa
@@ -16,14 +16,16 @@ from conftest import load, runs
 
 WHO = [boa.env.generate_address(f"m{i}") for i in range(5)]
 PROVER = boa.env.generate_address("prover")
-TREASURY = "0x000000000000000000000000000000000000dEaD"
 ACC = 10**18
 
 
 class Accounting(RuleBasedStateMachine):
     def __init__(self):
         super().__init__()
-        self.h = load("bond_reward_harness.vy")
+        self.token = load("token.vy", 0)
+        self.h = load("bond_reward_harness.vy", self.token.address)
+        self.token.mint(self.h.address, 10**30)
+        self.supply = self.token.totalSupply()
 
     @rule(i=st.integers(0, 4), amount=st.integers(1, 10**6))
     def join(self, i, amount):
@@ -53,9 +55,11 @@ class Accounting(RuleBasedStateMachine):
 
     @invariant()
     def every_token_is_accounted_for(self):
-        credits = sum(self.h.credit(a) for a in WHO + [PROVER, TREASURY])
+        credits = sum(self.h.credit(a) for a in WHO + [PROVER])
         assert self.h.held() == (self.h.totalBonded() + credits + self.h.reserved()
                                  + self.h.undistributed())
+        # What no active bond could take is burned, not credited (review T1).
+        assert self.token.totalSupply() == self.supply - self.h.burned()
 
 
 TestAccounting = Accounting.TestCase

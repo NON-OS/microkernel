@@ -12,8 +12,12 @@
         its accrual rounded down, less its debt. So `reserved`, the amount
         set aside and not yet harvested, always covers every pending
         harvest, and `undistributed` carries the remainder to the next
-        distribution. With no active bond, the pot goes to the treasury.
+        distribution. With no active bond, the pot is burned (review T1):
+        no address receives it.
 """
+
+uses: nox_flow
+import nox_flow
 
 ACC: constant(uint256) = 10**18
 
@@ -21,6 +25,10 @@ totalActiveBond: public(uint256)
 accRewardPerBond: public(uint256)
 undistributed: public(uint256)
 reserved: public(uint256)
+
+# Emitted when a pot with no active bond to spread over is burned.
+event Burned:
+    amount: uint256
 credit: public(HashMap[address, uint256])
 totalCredit: public(uint256)
 
@@ -79,12 +87,14 @@ def _harvest(owner: address, bond: uint256, debt: uint256, active: bool):
 
 
 @internal
-def _distribute(amount: uint256, treasury: address):
+def _distribute(amount: uint256):
     pot: uint256 = amount + self.undistributed
     total: uint256 = self.totalActiveBond
     if total == 0:
         self.undistributed = 0
-        self._credit(treasury, pot)
+        if pot != 0:
+            nox_flow.burn(pot)
+            log Burned(amount=pot)
         return
     per_bond: uint256 = pot * ACC // total
     aside: uint256 = self._ceil_div(per_bond * total, ACC)

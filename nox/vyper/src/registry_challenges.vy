@@ -98,7 +98,7 @@ def onVerdict(juryId: bytes32, outcome: uint256, failed: bool, winners: DynArray
             digest reproduces, the claim is upheld and the stake is split among
             the attesters' owners; if not, the claim is refuted, the stake is
             credited back and every attester still bonded is slashed for the
-            challenger. Split remainders go to the treasury.
+            challenger. Split remainders are burned.
     @param juryId The jury panel id.
     @param outcome The verdict bits; REPRODUCES set means the digest reproduces.
     @param failed True if the jury failed to reach a verdict.
@@ -127,13 +127,13 @@ def onVerdict(juryId: bytes32, outcome: uint256, failed: bool, winners: DynArray
     w: DynArray[address, registry_state.MAX_ATTESTERS] = []
     for a: address in winners:
         w.append(a)
-    registry_state._split(c.fee, w)
+    self._burn_rest(cid, registry_state._split(c.fee, w))
     if outcome & registry_state.REPRODUCES != 0:
         registry_state.claims[cid].state = registry_state.UPHELD
         owners: DynArray[address, registry_state.MAX_ATTESTERS] = []
         for m: bytes32 in c.attesters:
             owners.append(staticcall registry_state.bond.ownerOf(m))
-        registry_state._split(c.stake, owners)
+        self._burn_rest(cid, registry_state._split(c.stake, owners))
         log Upheld(claimId=cid)
         return
     registry_state.claims[cid].state = registry_state.REFUTED
@@ -148,3 +148,11 @@ def onVerdict(juryId: bytes32, outcome: uint256, failed: bool, winners: DynArray
             log AttesterSlashed(claimId=cid, machineId=m, amount=amount)
         else:
             log AttesterGone(claimId=cid, machineId=m)
+
+
+@internal
+def _burn_rest(cid: bytes32, rest: uint256):
+    """Burns the remainder of a split; no address receives it (review T1)."""
+    if rest != 0:
+        nox_flow.burn(rest)
+        log registry_state.RemainderBurned(claimId=cid, amount=rest)

@@ -6,16 +6,20 @@
 @notice Test harness only: the slash-share accounting over machines held
         here, with every bond change harvested and rebased as the bond
         contract does. `held` counts the tokens that entered and have not
-        left. Never deployed.
+        left; `burned` what a slash with no active bond burned (review T1).
+        The test mints the token the harness holds. Never deployed.
 """
 
+from ethereum.ercs import IERC20
+import nox_flow
 import bond_reward
 
-initializes: bond_reward
+initializes: nox_flow
+initializes: bond_reward[nox_flow := nox_flow]
 exports: (bond_reward.reserved, bond_reward.undistributed, bond_reward.credit,
           bond_reward.totalActiveBond)
 
-TREASURY: constant(address) = 0x000000000000000000000000000000000000dEaD
+burned: public(uint256)
 
 struct M:
     bond: uint256
@@ -25,6 +29,11 @@ struct M:
 machines: public(HashMap[address, M])
 totalBonded: public(uint256)
 held: public(uint256)
+
+
+@deploy
+def __init__(token: IERC20):
+    nox_flow.__init__(token)
 
 
 @internal
@@ -74,7 +83,11 @@ def slash(who: address, prover: address):
     self.machines[who] = empty(M)
     half: uint256 = m.bond // 2
     bond_reward._credit(prover, half)
-    bond_reward._distribute(m.bond - half, TREASURY)
+    before: uint256 = staticcall nox_flow.nox.balanceOf(self)
+    bond_reward._distribute(m.bond - half)
+    gone: uint256 = before - staticcall nox_flow.nox.balanceOf(self)
+    self.burned += gone
+    self.held -= gone
 
 
 @external

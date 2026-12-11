@@ -19,13 +19,15 @@ exports: (
     proof_state.credit,
     proof_state.totalCredit,
     proof_state.held,
-    proof_state.treasury,
 )
+
+# The remainder of the last share, which the bounty burns (review T1).
+rest: public(uint256)
 
 
 @deploy
-def __init__(bond_: INoxBountyBond, jury_: INoxBountyJury, treasury_: address):
-    proof_state.__init__(bond_, jury_, treasury_, 0)
+def __init__(bond_: INoxBountyBond, jury_: INoxBountyJury):
+    proof_state.__init__(bond_, jury_, 0)
 
 
 @external
@@ -35,4 +37,4 @@ def seed(amount: uint256):
 
 @external
 def share(amount: uint256, to: DynArray[address, 8]):
-    proof_state._share(empty(bytes32), amount, to)
+    self.rest = proof_state._share(empty(bytes32), amount, to)

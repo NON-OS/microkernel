@@ -17,7 +17,7 @@ debt. Per attestation: the release and the registry anchor named. Totals:
 `totalBonded`, `totalActiveBond`, `accRewardPerBond`, `reserved`,
 `undistributed`, `credit`, `totalCredit`, the warming bond and its time,
 and the draw tree (`bond_draw.vy`, a Fenwick tree over 2^20 slots).
-Immutables: token, treasury, settlement, jury, registry, quote check, up
+Immutables: token, settlement, jury, registry, quote check, up
 to three further clients, up to four enrolment roots, up to four genesis
 releases, `minBond`, the deployment time, the cap start and ceiling.
 

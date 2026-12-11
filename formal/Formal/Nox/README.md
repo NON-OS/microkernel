@@ -76,7 +76,12 @@ that hold, settle, refund, pay a pool share and withdraw.
   closed (P15); any set of distinct addresses holds at most the total
   credit; every closing credits exactly the reward and the fee; a closed
   bounty never changes; nothing revealed refunds the poster (P8); a default
-  pays only claimants, jurors and the treasury (P22, P24).
+  pays only claimants, jurors and the treasury (P22, P24). Since review
+  T1 the code burns what these models (and `Bond.lean` `distribute`) credit
+  the `treasury` parameter: the models keep it as an address that is
+  credited and never acts, and the code sends that amount to no address,
+  so the balance, held and cover results carry over with that credit
+  removed from the total.
 - `orders_solvent`, `orders_held`, `refund_whole`, `closes_once`
   (`Orders.lean`, `OrdersInv.lean`, `OrdersRun.lean`): purchases and their
   contests, as `settle_orders.vy` and the order half of `settle_disputes.vy`

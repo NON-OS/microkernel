@@ -12,14 +12,15 @@ After every step the results of the Lean model hold on the contract:
   closed;
 - bounty_cover: the credit of every account the run touched sums to the
   total credit;
-- payout_whole: a closing credits exactly the reward and the fee;
+- payout_whole: a closing credits or burns exactly the reward and the
+  fee (review T1: what the model gives its sink is burned);
 - closes_once: a closed bounty never changes again;
 - no_proof_refund (P8): judging with nothing revealed credits the poster
   the reward and the fee;
-- default_pays_claimants (P22, P24): a default credits only revealed
-  claimants' owners, majority jurors and the treasury;
+- default_pays_claimants (P22, P24): a default credits only the owners
+  of revealed claimants and the majority jurors, and burns the rest;
 - every claim lock is released when its bounty closes, and no token is
-  made or lost.
+  made or lost but what is burned.
 NOX_DEEP raises the number of sequences (conftest.runs)."""
 
 import boa
@@ -38,17 +39,18 @@ class Bounty(RuleBasedStateMachine):
     def __init__(self):
         super().__init__()
         self.token = load("token.vy", 0)
-        self.treasury = boa.env.generate_address("inv-treasury")
-        self.w = bk.deploy(self.token, self.treasury)
+        self.w = bk.deploy(self.token)
+        self.burned = 0
         self.posters = [boa.env.generate_address(f"inv-poster{i}") for i in range(2)]
         self.machines = [self.w.enrol(f"inv{i}") for i in range(6)]
         self.jurors = [boa.env.generate_address(f"inv-j{i}") for i in range(3)]
         for i, j in enumerate(JURORS):
             self.w.bond.enrol(j, self.machines[i][1], bk.RELEASE, 1)
         self.bids, self.jids, self.closed = [], {}, {}
-        self.people = self.posters + self.jurors + [self.treasury] + \
+        self.people = self.posters + self.jurors + \
             [self.w.bond.ownerOf(m) for m, _ in self.machines]
         self.days = 0
+        self.minted = self.token.totalSupply()
 
     def _try(self, who, fn, *args):
         try:
@@ -68,6 +70,7 @@ class Bounty(RuleBasedStateMachine):
     def post(self, who, sealed, reward):
         p = self.posters[who]
         self.token.mint(p, reward + bk.JURY_FEE)
+        self.minted += reward + bk.JURY_FEE
         self._try(p, self.token.approve, self.w.b.address, reward + bk.JURY_FEE)
         t = bk.now()
         fn = self.w.b.postSealed if sealed else self.w.b.post
@@ -157,10 +160,13 @@ class Bounty(RuleBasedStateMachine):
         b = self.w.b.bountyOf(bid)
         jid = self.jids[bid]
         before, total = self._credits(), self.w.b.totalCredit()
-        ok, _ = self._try(self.treasury, self.w.jury.deliver, jid, bits, failed, self.jurors[:n])
+        supply = self.token.totalSupply()
+        ok, _ = self._try(self.posters[0], self.w.jury.deliver, jid, bits, failed, self.jurors[:n])
         if not ok:
             return
-        assert self.w.b.totalCredit() - total == b[2] + b[3], "payout_whole"
+        burned = supply - self.token.totalSupply()
+        self.burned += burned
+        assert self.w.b.totalCredit() - total + burned == b[2] + b[3], "payout_whole"
         after = self._credits()
         gained = {a for a in after if after[a] != before[a]}
         unsealed = b[13] and self.w.b.sealOf(jid) == b"\x00" * 32
@@ -168,7 +174,7 @@ class Bounty(RuleBasedStateMachine):
         if default:
             event("verdict: default")
             owners = {self.w.bond.ownerOf(b[10][k]) for k in range(b[8]) if b[9] >> k & 1}
-            assert gained <= owners | set(self.jurors[:n]) | {self.treasury}, \
+            assert gained <= owners | set(self.jurors[:n]), \
                 "default_pays_claimants"
         else:
             event("verdict: " + ("failed" if failed else "decided"))
@@ -221,6 +227,7 @@ class Bounty(RuleBasedStateMachine):
     def no_token_made_or_lost(self):
         holders = set(map(str, self.people + [self.w.b.address]))
         assert sum(self.token.balanceOf(a) for a in holders) == self.token.totalSupply()
+        assert self.token.totalSupply() + self.burned == self.minted
 
 
 TestBounty = Bounty.TestCase

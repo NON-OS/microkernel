@@ -104,7 +104,8 @@ class Kit:
         self.reg = load("registry_stub.vy")
         self.settlement = boa.env.generate_address("settlement")
         self.jury = boa.env.generate_address("jury")
-        self.treasury = boa.env.generate_address("treasury")
+        # An address outside the set, to receive slash and forfeit shares.
+        self.outside = boa.env.generate_address("outside")
         self.keys = [p256.keypair(100 + i) for i in range(n)]
         self.eks = [keccak(b"ek%d" % i) for i in range(n)]
         self.levels = tree([leaf(e, x, y) for e, (_, x, y) in zip(self.eks, self.keys)])
@@ -112,7 +113,7 @@ class Kit:
         self.image = self.image_of(DIGEST)
         self.release = release_id(self.image, RELEASE_SET)
         self.check = boa.load(os.path.join(SRC, "NoxQuoteCheck.vy"))
-        self.b = boa.load(os.path.join(SRC, "NoxMachineBond.vy"), token.address, self.treasury,
+        self.b = boa.load(os.path.join(SRC, "NoxMachineBond.vy"), token.address,
                           self.settlement, self.jury, self.reg.address, self.check.address, [],
                           [self.levels[-1][0]], [self.release] if genesis else [], MIN_BOND,
                           CAP_START, CAP_CEILING)

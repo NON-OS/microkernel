@@ -15,6 +15,12 @@ interface IReward {
     function credit(address who) external view returns (uint256);
     function totalBonded() external view returns (uint256);
     function held() external view returns (uint256);
+    function burned() external view returns (uint256);
+}
+
+interface IMint {
+    function mint(address to, uint256 amount) external;
+    function totalSupply() external view returns (uint256);
 }
 
 /// @notice halmos checks of the compiled slash-share accounting
@@ -35,23 +41,26 @@ contract BondRewardSymbolic {
     address internal constant C = address(0xc3);
     address internal constant D = address(0xd4);
     address internal constant PROVER = address(0x9);
-    address internal constant TREASURY = address(0xdEaD);
     IReward internal r;
+    IMint internal token;
 
     function setUp() public {
-        bytes memory code = VyperBytecode.BOND_REWARD_HARNESS;
-        address a;
+        token = IMint(_deploy(abi.encodePacked(VyperBytecode.TEST_TOKEN, abi.encode(uint256(0)))));
+        r = IReward(_deploy(abi.encodePacked(VyperBytecode.BOND_REWARD_HARNESS, abi.encode(address(token)))));
+        token.mint(address(r), 2 ** 128);
+    }
+
+    function _deploy(bytes memory code) internal returns (address a) {
         assembly {
             a := create(0, add(code, 0x20), mload(code))
         }
         require(a != address(0), "deploy failed");
-        r = IReward(a);
     }
 
     function _accounted() internal view {
-        uint256 credits = r.credit(A) + r.credit(B) + r.credit(C) + r.credit(D) + r.credit(PROVER)
-            + r.credit(TREASURY);
+        uint256 credits = r.credit(A) + r.credit(B) + r.credit(C) + r.credit(D) + r.credit(PROVER);
         assert(r.held() == r.totalBonded() + credits + r.reserved() + r.undistributed());
+        assert(token.totalSupply() == 2 ** 128 - r.burned());
     }
 
     function _two(uint64 a, uint64 c) internal {
@@ -97,6 +106,16 @@ contract BondRewardSymbolic {
         _two(a, c);
         r.harvest(A);
         assert(r.pending(A) <= r.reserved());
+    }
+
+    /// The last active staker slashed: half to the prover, the rest burned
+    /// (review T1), every token accounted for.
+    function check_slash_last_burns(uint64 c) public {
+        require(c > 0);
+        r.join(C, c);
+        r.slash(C, PROVER);
+        assert(r.credit(PROVER) == c / 2 && r.burned() == c - c / 2);
+        _accounted();
     }
 
     function check_harvest_two_accounted(uint64 a, uint64 c) public {

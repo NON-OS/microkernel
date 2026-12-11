@@ -25,7 +25,7 @@ import bond_exit
 import bond_slash
 
 initializes: nox_flow
-initializes: bond_reward
+initializes: bond_reward[nox_flow := nox_flow]
 initializes: bond_draw
 initializes: bond_state[bond_reward := bond_reward, bond_draw := bond_draw]
 initializes: bond_admit[bond_state := bond_state, nox_flow := nox_flow]
@@ -40,7 +40,6 @@ exports: (
     bond_reward.reserved,
     bond_reward.credit,
     bond_reward.totalCredit,
-    bond_state.treasury,
     bond_state.settlement,
     bond_state.jury,
     bond_state.registry,
@@ -70,13 +69,13 @@ exports: (
 
 
 @deploy
-def __init__(nox_: IERC20, treasury_: address, settlement_: address, jury_: address,
+def __init__(nox_: IERC20, settlement_: address, jury_: address,
              registry_: address, quote_check: address, clients_: DynArray[address, 3],
              roots: DynArray[bytes32, 4],
              genesis_releases: DynArray[bytes32, 4], min_bond: uint256, cap_start: uint256,
              cap_ceiling: uint256):
     nox_flow.__init__(nox_)
-    bond_state.__init__(treasury_, settlement_, jury_, registry_, quote_check, clients_, roots,
+    bond_state.__init__(settlement_, jury_, registry_, quote_check, clients_, roots,
                         genesis_releases, min_bond, cap_start, cap_ceiling)
 
 
@@ -136,7 +135,7 @@ def unlock(machineId: bytes32, amount: uint256):
                                locked=locked)
     taken: uint256 = bond_slash._settle(machineId)
     if taken != 0:
-        bond_reward._distribute(taken, bond_state.treasury)
+        bond_reward._distribute(taken)
 
 
 @external
@@ -189,7 +188,7 @@ def unseat(machineId: bytes32, amount: uint256):
                                locked=locked)
     taken: uint256 = bond_slash._settle(machineId)
     if taken != 0:
-        bond_reward._distribute(taken, bond_state.treasury)
+        bond_reward._distribute(taken)
 
 
 @external

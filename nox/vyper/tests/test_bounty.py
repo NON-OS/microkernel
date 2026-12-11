@@ -22,13 +22,14 @@ DAY = bk.DAY
 
 
 @pytest.fixture
-def treasury():
-    return boa.env.generate_address("treasury")
+def other():
+    """An address outside the bounty, its bond and its jury."""
+    return boa.env.generate_address("other")
 
 
 @pytest.fixture
-def w(token, treasury):
-    return bk.deploy(token, treasury)
+def w(token):
+    return bk.deploy(token)
 
 
 def post(w, sealed=False, reward=REWARD, poster=None, commit_in=DAY, reveal_for=2 * DAY):
@@ -84,18 +85,18 @@ def drawn(w, jid):
 
 # Construction --------------------------------------------------------------
 
-def test_construction_pairs_with_the_bond_and_the_jury(token, treasury):
+def test_construction_pairs_with_the_bond_and_the_jury(token, other):
     bond, jury, _ = bk._parts(token, bk.SEAT)
     path = os.path.join(SRC, "NoxProofBounty.vy")
 
-    def attempt(client=True, bond_jury=True, named=True, to=treasury):
+    def attempt(client=True, bond_jury=True, named=True):
         at = bk.next_address(str(boa.env.eoa), 0)
         bond.set_client(at, client)
-        bond.pair_jury(jury.address if bond_jury else treasury, token.address)
-        jury.name_clients([treasury, at] if named else [treasury])
-        return at, lambda: boa.load(path, bond.address, jury.address, to, 1)
+        bond.pair_jury(jury.address if bond_jury else other, token.address)
+        jury.name_clients([other, at] if named else [other])
+        return at, lambda: boa.load(path, bond.address, jury.address, 1)
 
-    for kw, why in ((dict(to="0x" + "00" * 20), "zero address"), (dict(client=False), "not paired"),
+    for kw, why in ((dict(client=False), "not paired"),
                     (dict(bond_jury=False), "not paired"), (dict(named=False), "not paired")):
         _, go = attempt(**kw)
         with boa.reverts(why):
@@ -104,12 +105,12 @@ def test_construction_pairs_with_the_bond_and_the_jury(token, treasury):
     assert go().address == at
 
 
-def test_constants_and_parameters(w, treasury):
+def test_constants_and_parameters(w):
     b = w.b
     assert (b.SUBJECT_PROOF(), b.MAX_CLAIMS(), b.MIN_REVEAL(), b.SEAL_FAILED_BIT(), b.WRAP_LEN()) \
         == (5, 8, 86400, 7, 80)
-    assert (b.juryFee(), b.treasury(), b.bond(), b.jury(), b.nox()) == \
-        (bk.JURY_FEE, treasury, w.bond.address, w.jury.address, w.token.address)
+    assert (b.juryFee(), b.bond(), b.jury(), b.nox()) == \
+        (bk.JURY_FEE, w.bond.address, w.jury.address, w.token.address)
 
 
 def test_the_abi_has_no_setter_owner_pause_or_fee_setter():
@@ -154,9 +155,9 @@ def test_post_refusals(w):
             w.b.post(b"\x00" * 32, 1, t + DAY, t + 2 * DAY)
 
 
-def test_post_refuses_a_payment_that_arrives_short(treasury):
+def test_post_refuses_a_payment_that_arrives_short():
     taxed = load("token.vy", 100)
-    w = bk.deploy(taxed, treasury)
+    w = bk.deploy(taxed)
     with boa.reverts("fee charged"):
         post(w)
 
@@ -265,24 +266,28 @@ def test_on_verdict_refusals(w):
         w.b.onVerdict(b"\x03" * 32, 1, False, [])
 
 
-def test_the_earliest_passing_revealed_claim_wins(w, treasury):
+def test_the_earliest_passing_revealed_claim_wins(w):
     bid, poster, cs, jid = to_judging(w, n=3, reveals=[1, 2])
     j = [boa.env.generate_address(f"j{i}") for i in range(3)]
+    supply = w.token.totalSupply()
     w.jury.deliver(jid, 0b111, False, j)
     assert w.b.credit(owner(w, cs[1])) == REWARD and w.b.credit(owner(w, cs[0])) == 0
     share = bk.JURY_FEE // 3
     assert [w.b.credit(a) for a in j] == [share] * 3
-    assert w.b.credit(treasury) == bk.JURY_FEE - 3 * share and w.b.credit(poster) == 0
+    # The remainder of the fee is burned (review T1).
+    assert w.token.totalSupply() == supply - (bk.JURY_FEE - 3 * share) and w.b.credit(poster) == 0
     assert w.b.held() == 0 and sheet(w) and w.b.bountyOf(bid)[7] == 3
     assert all(w.bond.machineOf(c[0])[10] == 0 for c in cs)
     with boa.reverts("unknown jury"):
         w.jury.deliver(jid, 0b111, False, j)
 
 
-def test_no_passing_claim_returns_the_reward(w, treasury):
+def test_no_passing_claim_returns_the_reward(w):
     bid, poster, cs, jid = to_judging(w, n=2, reveals=[0])
-    w.jury.deliver(jid, 0b10, False, [])          # only the unrevealed claim bit
-    assert w.b.credit(poster) == REWARD and w.b.credit(treasury) == bk.JURY_FEE
+    supply = w.token.totalSupply()
+    w.jury.deliver(jid, 0b10, False, [])          # only the bit of the unrevealed claim
+    # With no juror to pay, the whole fee is burned (review T1).
+    assert w.b.credit(poster) == REWARD and w.token.totalSupply() == supply - bk.JURY_FEE
 
 
 def test_a_failed_jury_returns_reward_and_fee(w):
@@ -291,25 +296,30 @@ def test_a_failed_jury_returns_reward_and_fee(w):
     assert w.b.credit(poster) == REWARD + bk.JURY_FEE and w.b.held() == 0
 
 
-def test_an_unsealed_sealed_bounty_defaults_to_its_claimants(w, treasury):
+def test_an_unsealed_sealed_bounty_defaults_to_its_claimants(w):
     bid, poster, cs, jid = to_judging(w, sealed=True, n=3, reveals=[0, 2])
+    supply = w.token.totalSupply()
     w.jury.deliver(jid, 0b1, False, [poster])
     each = REWARD // 2
     assert w.b.credit(owner(w, cs[0])) == each and w.b.credit(owner(w, cs[2])) == each
     assert w.b.credit(owner(w, cs[1])) == 0
     assert w.b.credit(poster) == bk.JURY_FEE
-    assert w.b.credit(treasury) == REWARD - 2 * each and w.b.held() == 0 and sheet(w)
+    assert w.token.totalSupply() == supply - (REWARD - 2 * each)
+    assert w.b.held() == 0 and sheet(w)
 
 
-def test_a_failed_jury_on_an_unsealed_bounty_defaults_with_the_fee_to_the_treasury(w, treasury):
+def test_a_failed_jury_on_an_unsealed_bounty_defaults_and_burns_the_fee(w):
     bid, poster, cs, jid = to_judging(w, sealed=True, n=3)
+    supply = w.token.totalSupply()
     w.jury.deliver(jid, 0, True, [])
     each = REWARD // 3
     assert [w.b.credit(owner(w, c)) for c in cs] == [each] * 3
-    assert w.b.credit(treasury) == bk.JURY_FEE + REWARD - 3 * each and w.b.credit(poster) == 0
+    # The fee and the remainder of the reward are burned (review T1).
+    assert w.token.totalSupply() == supply - (bk.JURY_FEE + REWARD - 3 * each)
+    assert w.b.credit(poster) == 0 and w.b.held() == 0 and sheet(w)
 
 
-def test_a_sealed_bounty_follows_the_seal_failed_bit(w, treasury):
+def test_a_sealed_bounty_follows_the_seal_failed_bit(w):
     for bit, expect_default in ((1 << 7) | 1, True), (1, False):
         bid, poster, cs, jid = to_judging(w, sealed=True, n=2)
         drawn(w, jid)

@@ -37,7 +37,6 @@ def deploy():
     boa.env.time_travel(blocks=300)
     k = Kit.__new__(Kit)
     k.token = load("token.vy", 0)
-    k.treasury = boa.env.generate_address("treasury")
     k.keys = [p256.keypair(200 + i) for i in range(N)]
     k.eks = [keccak(b"dek%d" % i) for i in range(N)]
     k.levels = tree([leaf(e, x, y) for e, (_, x, y) in zip(k.eks, k.keys)])
@@ -49,14 +48,14 @@ def deploy():
     eoa = str(boa.env.eoa)
     bond_at, s_at, jury_at, reg_at = (next_address(eoa, i) for i in range(4))
     team = boa.env.generate_address("team")
-    k.b = boa.load(os.path.join(SRC, "NoxMachineBond.vy"), k.token.address, k.treasury, s_at,
+    k.b = boa.load(os.path.join(SRC, "NoxMachineBond.vy"), k.token.address, s_at,
                    jury_at, reg_at, check.address, [], [k.levels[-1][0]], [k.release], MIN_BOND, CAP_START,
                    CAP_CEILING)
     k.s = boa.load(os.path.join(SRC, "NoxWorkSettlement.vy"), k.token.address, k.b.address,
                    jury_at, team, CAP_START, CAP_CEILING, JURY_FEE)
     k.jury = boa.load(os.path.join(SRC, "NoxJury.vy"), k.b.address, k.s.address, [reg_at])
     k.reg = boa.load(os.path.join(SRC, "NoxReleaseRegistry.vy"), k.b.address, k.jury.address,
-                     k.treasury, FEE, STAKE)
+                     FEE, STAKE)
     assert (k.b.address, k.s.address, k.jury.address, k.reg.address) == (bond_at, s_at, jury_at, reg_at)
     return k
 
@@ -131,7 +130,7 @@ def test_the_four_contracts_work_together():
         assert k.b.machineOf(mids[i])[3] == 4
     assert k.b.credit(challenger) == 3 * 5 * MIN_BOND
     assert k.reg.credit(challenger) == STAKE
-    people = [op(k, i) for i in range(N)] + [challenger, k.treasury]
+    people = [op(k, i) for i in range(N)] + [challenger]
     assert k.token.balanceOf(k.b.address) == owes(k, people)
 
     # The genesis period ends: only the machine on an accepted release counts.

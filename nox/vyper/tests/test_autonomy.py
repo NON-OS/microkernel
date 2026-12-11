@@ -149,3 +149,22 @@ def test_the_deposit_clone_is_eip_1167_fixed_to_the_forwarder(deployed):
         runtime = bytes(boa.env.get_code(made))
     assert runtime == EIP1167_HEAD + forwarder + EIP1167_TAIL
     assert b"\x55" not in runtime  # no SSTORE: nothing in the clone can change
+
+
+def test_no_flow_credits_an_address_the_configuration_names(deployed):
+    """Review T1: the set names one recipient at deployment, the team, held
+    only by the settlement and the escrow for its fixed share. What a
+    treasury received is burned, so no contract carries a treasury, and a
+    configuration that names one is refused."""
+    at, code, _ = deployed
+    cfg = escrow_pins.devnet.config()
+    named = {k for k, v in cfg.items() if isinstance(v, str) and re.fullmatch(r"0x[0-9a-fA-F]{40}", v)}
+    assert named == {"deployer", "token", "team"}
+    team = bytes.fromhex(cfg["team"][2:])
+    holders = {n for n, runtime in code.items() if team in runtime}
+    assert holders == {"NoxWorkSettlement", "NoxChunkEscrow"}
+    for name in code:
+        abi = json.loads(compiled(name, "abi"))
+        assert not [f for f in abi if "treasury" in f.get("name", "").lower()], name
+    with pytest.raises(SystemExit, match="treasury"):
+        escrow_pins.deploy_plan.plan(dict(cfg, treasury=cfg["team"]))

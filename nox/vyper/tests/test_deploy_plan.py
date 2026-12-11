@@ -28,7 +28,6 @@ def config(token):
         "deployer": str(me),
         "nonce": boa.env.evm.vm.state.get_nonce(bytes.fromhex(str(me)[2:])),
         "token": str(token.address),
-        "treasury": str(boa.env.generate_address("treasury")),
         "team": str(boa.env.generate_address("team")),
         "enrol_roots": ["ab" * 32],
         "genesis_images": [{"pcr_select_hash": "01" * 32, "pcr_digest": "02" * 32,
@@ -56,7 +55,7 @@ def test_the_plan_deploys_and_checks_itself():
     assert len(deploy_plan.self_check(p)) == CHECKS
 
 
-CHECKS = 42
+CHECKS = 40
 
 
 def test_the_first_seven_keep_their_nonces():

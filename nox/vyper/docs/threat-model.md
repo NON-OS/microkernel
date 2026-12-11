@@ -46,7 +46,7 @@ deploy path is `tools/deploy_plan.py` and `tools/shield_plan.py`.
 | deposit forwarder clone | approve the escrow for an amount the escrow names | move NOX by itself, or for anyone but the escrow |
 | jury | lock, unlock, forfeit losing jurors' free bond up to a seat lock, report verdicts | slash |
 | `team` address | receive 30% of every fee and jury fee remainders, and withdraw that credit | call anything with effect beyond its own credit (`Privilege.lean`, `team_no_power`) |
-| treasury | receive slash shares when no bond is active, and registry remainders | anything beyond its own credit |
+| burn | what a treasury received before review T1 (slash shares with no active bond, split remainders, the fee of a failed jury on an unsealed bounty) is burned with `burn` on the token | be received or withdrawn by any address (`test_autonomy.py`, `test_no_flow_credits_an_address_the_configuration_names`) |
 | deployer | choose every parameter once, in the configuration `deploy_plan.py` reads | change any of them afterwards |
 | $NOX Safe | lower the buy and sell tax on the listed pair | upgrade, pause, blacklist or mint |
 
@@ -84,6 +84,8 @@ compiled ABI.
 | making a release unchallengeable by failing its first jury | each challenge opens a jury of its own subject, so a claim whose jury failed can be challenged again (`tests/test_registry_rechallenge.py`) |
 | making a score unchallengeable by failing its first jury | each score challenge opens a jury of its own subject, so a listing whose score jury failed can be challenged again, one jury at a time (`tests/test_score_rechallenge.py`) |
 | reentrancy | every external function reaching a non-static external call is `@nonreentrant` (`tools/check_reentrancy.py`) |
+| a $NOX burn that reverts and freezes verdicts, juror pay, slashing or unlock (review T1, R1) | every burn calls `burn` on the final $NOX, which cannot pause, block an address, run a hook on a transfer or a burn, upgrade or grant a role: its implementation is pinned by code hash (`tools/final_token_pin.json`, checked by `tools/deploy_plan.py` final_ok), `_authorizeUpgrade`, `grantRole` and `revokeRole` revert, the EIP-1967 admin slot is zero, and the code holds no pause, unpause or blacklist selector (read on a fork of mainnet at block 26,578,595: proxy `0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA`, implementation `0x961df76e76c4455fb7580a5e0330f03e4c07d409`, runtime keccak `0x0cb18d0d931a64a2ca90f2a3807178fe419d3fb1d5809a47b5f222a6c09717d6`; source `NOXTokenFinal.sol` in NON-OS/SmartContracts); a burn can only fail for lack of balance, which the ledger rules out |
+| a token callback in the middle of the proof bounty verdict | the unsealed failed-jury fee is burned by an external call before the bounty closes; this holds because the token is the fixed $NOX with no callback and `onVerdict` is `@nonreentrant` |
 | rounding that pays out more than set aside | shares set aside rounded up, harvests rounded down (`Reward.lean`); every token in the bond is a bond, credit, reserve or carry (`BondLedger.lean`, `bond_ledger`) |
 | a payout recipient that reverts or burns gas in the shielded pool | payouts forward 2,300 gas for ETH and 60,000 for the token, and a failed payout becomes a credit |
 | a payee delivering a key whose chunks are not the listed ones | any chunk whose cipher leaf is under `cipherRoot` and whose decryption under the delivered key does not hash to its leaf under `chunkRoot` refunds the whole order |

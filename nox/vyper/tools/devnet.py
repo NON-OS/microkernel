@@ -239,7 +239,7 @@ def config():
     _, x, y = ak_point()
     return {
         "deployer": DEPLOYER, "nonce": 0, "token": NOX,
-        "treasury": DEPLOYER, "team": DEPLOYER,
+        "team": DEPLOYER,
         "enrol_roots": [keccak(keccak(encode(["bytes32"] * 4, [TAG["enrol"], EK, x, y]))).hex()],
         "genesis_images": [{"pcr_select_hash": hashlib.sha256(selection(q)).hexdigest(),
                             "pcr_digest": DIGEST.hex(),

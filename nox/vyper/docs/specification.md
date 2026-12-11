@@ -47,8 +47,8 @@ deployed on its own by `tools/shield_plan.py`.
 | 4 | `NoxMachineBond` | machine bonds, slash shares, credit | the code hash of the quote check equals `QUOTE_CHECK_CODEHASH`; nonzero addresses; `0 < cap_start <= cap_ceiling`; at least one enrolment root |
 | 5 | `NoxWorkSettlement` | held payments, fee pools, credit | the bond names this contract as its settlement and the given jury as its jury |
 | 6 | `NoxJury` | appeal deposits, credit | the bond names this contract as its jury and the given settlement; each client is a client of the bond |
-| 7 | `NoxReleaseRegistry` | challenge fees and stakes, credit | the bond names this contract as a client; nonzero treasury |
-| 8 | `NoxProofBounty` | rewards and jury fees, credit | the bond names this contract as a client and the given jury as its jury; the jury names this contract among its clients; nonzero treasury |
+| 7 | `NoxReleaseRegistry` | challenge fees and stakes, credit | the bond names this contract as a client |
+| 8 | `NoxProofBounty` | rewards and jury fees, credit | the bond names this contract as a client and the given jury as its jury; the jury names this contract among its clients |
 | 9 | `NoxDepositForwarder` | nothing | nonzero escrow |
 | 10 | `NoxChunkEscrow` | held orders, fee pools, credit | the runtime code hashes of the forwarder to `FORWARDER_CODEHASH`, is `FORWARDER_RUNTIME` bytes plus one immutable word, and names this contract; nonzero team; `0 < cap_start <= cap_ceiling` |
 | 11 | `NoxListingRegistry` | nothing | nonzero bond |
