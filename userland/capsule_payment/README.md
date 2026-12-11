@@ -76,6 +76,7 @@ status defined there.
 | 15 JOB | wallet | id u32 | EAGAIN while the job runs, then its result once; ENOENT for any other id. Each step is an ASYNC settle request answered into the inbox of this capsule; a step with no answer in 150 s fails the job (ETIME) |
 | 16 CLAIM | wallet | chain_id u64 | a job id, or EBUSY; the job reads claimable(NOX, meter) (READ 60), ENOENT when nothing is credited, then signs ShieldedPool.claim(1, meter) itself (CLAIM_GAS 150000, the fee caps) and has settle broadcast it; its result is claimTx (v1.4.17) |
 | 21 FUNDED | app.store | `FundedAsk`: chain_id u64, lp listing | one byte: 1 when PAY of one unit, to the payee of the record in its unit at its unitPrice (the listing id from OP_GET_COMMERCE), would charge, by the `priced` of PAY and `landing`: channel, margin, deposit, unit and budget; 0 for every other case, a failed market lookup or no key included. EINVAL only for a body that does not parse |
+| 22 BUY | wallet | `BuyStart` or `BuyConfirm` | START: a job id (u32), or EBUSY; the result of the job is approveTx[32] and buyTx[32] (approve(settlement, price), then NoxWorkSettlement.buy(listingId), BUY_GAS 250000), signed by the key of the meter and broadcast by settle under the fee caps (EGAS); CONFIRM: the order id, the PURCHASED of once settle (op 13) for buyTx names this meter as buyer, the listing and price asked, paid outright (EAGAIN before; another purchase is refused) |
 
 Every refusal is a status named in `nonos_payment_proto::status`.
 

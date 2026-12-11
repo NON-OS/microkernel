@@ -16,6 +16,7 @@
 
 mod account;
 mod budget;
+mod buy;
 mod channel_ops;
 mod delivered;
 mod delivered_kept;
@@ -34,6 +35,7 @@ mod tokens;
 
 pub(crate) use account::account;
 pub(crate) use budget::{listing_cap, set_budget};
+pub(crate) use buy::buy;
 pub(crate) use channel_ops::{claim, close, job, topup};
 pub(crate) use delivered::{deliver_key, order_delivered};
 pub(crate) use drain::drain;
