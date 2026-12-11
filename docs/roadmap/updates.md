@@ -33,7 +33,7 @@ or peer ([decentralisation.md](decentralisation.md)). The machine checks the
 signature, the digest of the full image the delta produces, and the rollback
 floor, which refuses any image older than the floor
 ([rollback.md](../apple/rollback.md) for the M5; the TPM counter on x86-64).
-No update is fetched without the yes of the user.
+No update is fetched until the user says yes.
 
 ## Reproducible builds
 

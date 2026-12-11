@@ -18,7 +18,7 @@ until its gate has run.
 1. Models are kernel objects. A model file is admitted once, hashed, laid
    out on NVMe in 2 MiB extents in the order a pass reads it, and held
    read-only. Every thought on it shares it.
-2. The wave. The NVMe driver of the kernel reads layer n+1 by DMA into pinned,
+2. The wave. The kernel NVMe driver reads layer n+1 by DMA into pinned,
    cache-aligned buffers (no file system, no page cache) while every core
    computes layer n for every ready thought. One pass over the weights
    advances every waiting thought by one step. All DMA goes through the
@@ -37,7 +37,7 @@ until its gate has run.
 
 | Row | Component | Method | Gate |
 |---|---|---|---|
-| B2 | NVMe DMA path | kernel driver, pinned buffers, queue depth per drive | 90% of the measured read speed of the drive |
+| B2 | NVMe DMA path | kernel driver, pinned buffers, queue depth per drive | 90% of the drive measured read speed |
 | B3 | waves with prefetch | double buffering, layer n+1 during n | a model four times RAM runs; tokens per wave measured |
 | B4 | speculative waves | drafts per thought, one verification pass | tokens per pass against plain decoding |
 | B5 | shared prefix, 4-bit KV | the KV pages of the thought | thoughts per GB |

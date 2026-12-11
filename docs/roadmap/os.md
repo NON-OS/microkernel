@@ -8,7 +8,7 @@ done. The release rows named here are defined in
 
 Requirements common to every application:
 
-- it draws with the design system of the toolkit and none of its own chrome;
+- it draws with the toolkit design system and none of its own chrome;
 - everything is reachable from the keyboard;
 - text is sharp at 1080p, 4K and the panel of the MacBook Air M5;
 - it survives a 24-hour soak under fuzzed input without a crash;
@@ -94,7 +94,7 @@ clients against Arti, C Tor and the client of Nym.
 | Wallet | `wallet_nonos` (ETH, NOX, USDC, staking); key only in the keyring | signs only what the person has read |
 | Chat | `simplex_ui` (SimpleX) | messages over Nym, no account |
 | Media | `image_viewer`, `video_player`, `audio_player`, `image_codec` | common formats; decoders fuzzed |
-| Tools | calculator, clock, mdview, csview, qrgen, process manager | the process manager shares the City view of running work |
+| Tools | calculator, clock, mdview, csview, qrgen, process manager | the process manager shares the view of the City of running work |
 | Proof panel | `attest`, `prove` | row P1 |
 
 Each is compared with what macOS, Windows and GNOME ship for the same job,

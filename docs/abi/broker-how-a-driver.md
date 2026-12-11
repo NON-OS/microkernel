@@ -21,7 +21,7 @@ sequenceDiagram
     D->>K: MkDeviceRelease
 ```
 
-A driver lists the devices of the broker with `MkDeviceList` and reads one
+A driver lists the broker devices with `MkDeviceList` and reads one
 `DeviceRecord` per device. It claims one with `MkDeviceClaim`, which returns the
 [claim epoch](../overview/glossary-claim-epoch.md#claim-epoch). The map, bind,
 grant and PCI calls pass the epoch back, and an old epoch is refused with
@@ -48,7 +48,7 @@ the [capability](../overview/glossary-boot-root-record.md#capability) gate in th
 | `MDLS` | `MkDeviceList` | `class`, `buf_ptr`, `count` | Records written; with `count` 0, how many devices match | DeviceEnum | `mk_device_list` |
 | `MDCL` | `MkDeviceClaim` | `device_id` | The claim epoch | Driver | `mk_device_claim` |
 | `MDRL` | `MkDeviceRelease` | `device_id` | 0 | Driver | `mk_device_release` |
-| `MBFB` | `MkBootFramebuffer` | `device_id`, `out_ptr`, `out_len` | 24, with a `BootFramebufferInfo` written; `EPERM` unless the caller holds the claim, `ENODEV` for any other device, and for every caller once the claim of a GPU driver took the scanout | Mmio | `mk_boot_framebuffer` |
+| `MBFB` | `MkBootFramebuffer` | `device_id`, `out_ptr`, `out_len` | 24, with a `BootFramebufferInfo` written; `EPERM` unless the caller holds the claim, `ENODEV` for any other device, and for every caller once a GPU driver claim took the scanout | Mmio | `mk_boot_framebuffer` |
 | `MMMP` | `MkMmioMap` | `device_id`, `claim_epoch`, `bar_and_flags`, `offset`, `length`, `out_ptr` | 0, with a `MmioMapOut` written | Mmio | `mk_mmio_map` |
 | `MMUM` | `MkMmioUnmap` | `grant_id` | 0 | Mmio | `mk_mmio_unmap` |
 | `MIRB` | `MkIrqBind` | `device_id`, `claim_epoch`, `irq_source`, `flags`, `vector_count`, `out_ptr` | 0, with an `IrqBindOut` written | Irq | `mk_irq_bind` |
@@ -68,7 +68,7 @@ the [capability](../overview/glossary-boot-root-record.md#capability) gate in th
 | `MHVP` | `MkHvPost` | `device_id`, `connection`, `msg_type`, `payload`, `len` | 0: on the root, one of the messages of the bus; on the record of a channel, `connection` 0, one of that channel | Driver | `mk_hv_post` |
 | `MHVR` | `MkHvRecv` | `device_id`, `out` | the length of the message, with header and payload written: on the root, those of the core; on the record of a channel, the answers of the host for it | Driver | `mk_hv_recv` |
 | `MHVE` | `MkHvEvents` | `device_id`, `out`, `words` | The words written: on the root, the flags but for channels given to drivers; on the record of a channel, one word, 1 if its flag was set | Driver | `mk_hv_events` |
-| `MHVS` | `MkHvSignal` | `device_id`, `connection` | 0; on the record of a channel, `connection` 0 and the connection of the host for it | Driver | `mk_hv_signal` |
+| `MHVS` | `MkHvSignal` | `device_id`, `connection` | 0; on the record of a channel, `connection` 0 and the connection of the host itself for it | Driver | `mk_hv_signal` |
 | `MHVC` | `MkHvChannel` | `root_device_id`, `relid` | The new channel record id; -ENOENT not offered, -EBUSY already given, -EPERM a host service | Driver | `mk_hv_channel` |
 
 The rules behind the table:

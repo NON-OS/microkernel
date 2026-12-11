@@ -6,7 +6,7 @@ mouse, with a screen reader, at any text size. Rows O-T1 to O-T8 in
 
 ## Localisation
 
-- Strings live in the catalogue of the toolkit, never in application code; a
+- Strings live in the toolkit catalogue, never in application code; a
   string without a catalogue entry fails the build.
 - The workflow: English is the source; each language is a reviewed
   catalogue file; a missing translation shows English, never a key.
@@ -32,4 +32,4 @@ mouse, with a screen reader, at any text size. Rows O-T1 to O-T8 in
   setting.
 
 All of it is built in the design system ([city.md](city.md)), so an
-application gets it by using the components of the toolkit.
+application gets it by using the toolkit components.

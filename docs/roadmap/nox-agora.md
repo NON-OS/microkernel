@@ -7,7 +7,7 @@ crates (broker, chunks, config, license, meter, receipt, work) and
 
 No contract is deployed and no real funds move during development.
 Everything runs on a local fork of Ethereum mainnet with the real NOX
-bytecode. Mainnet needs two independent audits and the deployer sign-off.
+bytecode. Mainnet needs two independent audits and the sign-off of the deployer.
 
 ## Purpose
 

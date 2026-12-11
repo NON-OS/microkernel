@@ -41,7 +41,7 @@ which `bar_count` does not count
 
 | Field | Offset | Type | Meaning |
 |---|---|---|---|
-| `device_id` | 0 | `u64` | the id of the broker for the device |
+| `device_id` | 0 | `u64` | The broker id for the device |
 | `bus_kind` | 8 | `u8` | `BUS_KIND_*` |
 | `pci_class` | 9 | `u8` | PCI class code |
 | `pci_subclass` | 10 | `u8` | PCI subclass |

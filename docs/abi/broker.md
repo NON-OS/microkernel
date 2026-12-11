@@ -1,8 +1,8 @@
 # Broker
 
 The calls a [driver capsule](../overview/glossary-dma-pool.md#driver-capsule) makes to
-the device of the kernel [broker](../overview/glossary-hardware-broker.md#broker), the records they
-exchange, and the constants of the broker.
+the kernel device [broker](../overview/glossary-hardware-broker.md#broker), the records they
+exchange, and the broker constants.
 
 ## Parts
 
