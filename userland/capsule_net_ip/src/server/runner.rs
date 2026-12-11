@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::mk_ipc_recv_from;
+use nonos_libc::ipc_recv_from;
 
 use crate::protocol::{
     E_BAD_OP, IPC_PAYLOAD_MAX, OP_GET_CONFIG, OP_HEALTHCHECK, OP_POLL_PACKET, OP_ROUTE_ADD,
@@ -36,7 +36,7 @@ pub fn run() -> ! {
     let mut tx = vec![0u8; tx_len];
     loop {
         let mut sender_pid: u32 = 0;
-        let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx_len, 0, &mut sender_pid);
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..rx_len], 0, &mut sender_pid, None);
         if n <= 0 || sender_pid == 0 {
             continue;
         }

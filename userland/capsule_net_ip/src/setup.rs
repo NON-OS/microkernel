@@ -19,7 +19,7 @@
 //! with the MAC + a zero IPv4 (DHCP fills the IPv4 later through
 //! the OP_SET_CONFIG entry on `net.ip`).
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use crate::l2_client::{read_mac, MacError};
 use crate::state::IFACE;
@@ -35,7 +35,7 @@ const L2_NAME: &str = "net.l2";
 pub fn run() -> Result<(), SetupError> {
     let mut port: u32 = 0;
     let mut pid: u32 = 0;
-    let rc = mk_service_lookup(L2_NAME.as_ptr(), L2_NAME.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(L2_NAME.as_ref(), Some(&mut port), Some(&mut pid));
     if rc != 0 {
         return Err(SetupError::L2NotFound);
     }
