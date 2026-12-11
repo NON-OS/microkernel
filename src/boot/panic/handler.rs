@@ -62,6 +62,7 @@ fn panic(info: &PanicInfo) -> ! {
     super::end::end(|| {
         serial_print(format_args!("\n!!! KERNEL PANIC !!!\n"));
         serial_print(format_args!("{}\n", info));
+        #[cfg(feature = "dbg-ring")]
         crate::log::dbg_ring::dbg_drain_to_serial();
         // The VGA banner is invisible on UEFI machines; paint the GOP
         // framebuffer, through the kernel mapping of it, so real
