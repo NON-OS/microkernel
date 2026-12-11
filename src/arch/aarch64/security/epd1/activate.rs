@@ -33,7 +33,8 @@ extern "C" {
 
 /// Called by every CPU that security::spectre finds exposed, once.
 pub fn exposed_here() {
-    EXPOSED.fetch_add(1, Ordering::AcqRel);
+    // The boot CPU reaches here before translation (boot_cell.rs).
+    let _ = crate::arch::aarch64::boot_cell::fetch_update_u32(&EXPOSED, |n| Some(n + 1));
     state::switch_here();
 }
 

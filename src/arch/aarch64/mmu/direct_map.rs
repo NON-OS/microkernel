@@ -55,7 +55,11 @@ pub(super) unsafe fn map_direct_range(base: u64, size: u64) {
         let l1_idx = (phys / GIB) as usize;
         let l2 = l2_for(phys, Half::Direct);
         let Some(l2) = l2 else {
-            DIRECT_END.fetch_min(phys, Ordering::Relaxed);
+            // Boot builds the tables on the boot CPU alone, before
+            // translation: a load and a store, no atomic minimum.
+            if phys < DIRECT_END.load(Ordering::Relaxed) {
+                DIRECT_END.store(phys, Ordering::Relaxed);
+            }
             return;
         };
         let l2_idx = ((phys / BLOCK_2M) % ENTRIES as u64) as usize;

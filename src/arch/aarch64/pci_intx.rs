@@ -19,7 +19,8 @@
 //! line is firmware's note on x86 and never written here, so trusting it
 //! would let a capsule bind whatever SPI that byte happened to name.
 
-use spin::Once;
+// Pre-MMU safe: no atomic swap while the boot CPU runs untranslated.
+use crate::arch::aarch64::boot_cell::BootOnce as Once;
 
 use crate::arch::fdt::find::pci::IntxMap;
 

@@ -17,7 +17,10 @@
 //! The one unit of the driver, behind one lock. The broker takes its own lock
 //! first and never the other way round; nothing here calls back out.
 
-use spin::{Mutex, Once};
+use spin::Mutex;
+
+// Pre-MMU safe: no atomic swap while the boot CPU runs untranslated.
+use crate::arch::aarch64::boot_cell::BootOnce as Once;
 
 use crate::arch::fdt::find::smmu::{IommuMap, SmmuInfo};
 use crate::memory::iommu::{DeviceAddress, IommuError};

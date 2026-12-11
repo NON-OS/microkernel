@@ -61,4 +61,8 @@ pub fn println(s: &[u8]) {
         emit(s);
         emit(b"\r\n");
     });
+    // After the lock is let go: the screen draw prints nothing to serial.
+    if s.starts_with(b"[FATAL]") {
+        crate::sys::boot_log::fatal_line(s);
+    }
 }

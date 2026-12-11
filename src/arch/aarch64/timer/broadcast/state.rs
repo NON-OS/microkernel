@@ -17,7 +17,10 @@
 //! Broadcast timer state: the memory-mapped timer frame the tree describes, the
 //! CPU its interrupt targets, and the book of sleeping CPUs' deadlines.
 
-use spin::{Mutex, Once};
+use spin::Mutex;
+
+// Pre-MMU safe: no atomic swap while the boot CPU runs untranslated.
+use crate::arch::aarch64::boot_cell::BootOnce as Once;
 
 use super::book::Book;
 use super::frame::Frame;

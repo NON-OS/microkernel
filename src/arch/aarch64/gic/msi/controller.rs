@@ -20,7 +20,8 @@
 
 use core::sync::atomic::{AtomicU64, AtomicU8, Ordering};
 
-use spin::Once;
+// Pre-MMU safe: no atomic swap while the boot CPU runs untranslated.
+use crate::arch::aarch64::boot_cell::BootOnce as Once;
 
 use super::super::state::version;
 use super::super::version::GicVersion;
