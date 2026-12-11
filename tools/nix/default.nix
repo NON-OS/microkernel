@@ -37,7 +37,7 @@ let
     [ (k + "/Cargo.lock") (k + "/nonos-bootloader/Cargo.lock") cargo.rustSrcLock ./locks/ripgrep-14.1.1.Cargo.lock ./locks/ripgrep-15.2.0.Cargo.lock ./locks/fd-find-10.5.0.Cargo.lock ]
     ++ map (e: k + "/${e.dir}/Cargo.lock") (builtins.filter (e: e.prebuilt == "") capsules.catalogue)
     ++ map (t: k + "/userland/upstream-src/${t}/Cargo.lock") [ "sd-1.0.0" "tokio-smoke" "grex" "dotenv-linter" "pastel" "jsonxf" "tokei" "huniq" "csview" ]
-    ++ map (d: k + "/${d}/Cargo.lock") [ "toolchain/nonos-rt" "nonos-sign" "nonos-stark-enroll" "nonos-bootloader/tools/embed-trailer" "nonos-bootloader/tools/sign-kernel" "nonos-mk" "tools/nonos-pack" "nonos-verify" "nonos-proof-verify" "nonos-proof-verify/wasm" ];
+    ++ map (d: k + "/${d}/Cargo.lock") [ "toolchain/nonos-rt" "nonos-sign" "nonos-stark-enroll" "nonos-bootloader/tools/embed-trailer" "nonos-bootloader/tools/sign-kernel" "nonos-mk" "tools/nonos-pack" "nonos-verify" "nonos-proof-verify" "nonos-proof-verify/wasm" "userland/nonos_receipt" ];
 
   # The same locks, one repository-relative path a line: the advisory scan
   # (nonos-verify supply-chain) reads every one of them, so what the bill of
