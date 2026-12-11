@@ -24,7 +24,7 @@ every entry in it, in the same order.
   pointer, an atomic or a mutable global. These stay holes. Each is part of
   the trusted base, listed here so that no claim leans on it unawares.
 
-Totals: 21 trusted and stated, 20 awaiting Aeneas support, 4 awaiting a
+Totals: 21 trusted and stated, 20 awaiting Aeneas support, 3 awaiting a
 subsystem rewrite. `program_this_cpu` and `setup_star` appear twice because two
 modules include them.
 
@@ -54,13 +54,12 @@ so no extracted module reaches `all` and nothing about it is proved.
 | `hardware.boot_census.rule.Count.Insts.CoreCmpPartialEqCount.eq` | `src/hardware/boot_census/rule.rs:122` | string | Aeneas support |
 | `hardware.boot_census.rule.Count.Insts.CoreFmtDebug.fmt` | `src/hardware/boot_census/rule.rs:122` | fmt | Aeneas support |
 | `hardware.boot_census.rule.Facts.Insts.CoreFmtDebug.fmt` | `src/hardware/boot_census/rule.rs:140` | fmt | Aeneas support |
-| `hardware.boot_census.rule.Seen.Insts.CoreCmpPartialEqSeen.eq` | `src/hardware/boot_census/rule.rs:71` | string | Aeneas support |
-| `hardware.boot_census.rule.Seen.Insts.CoreFmtDebug.fmt` | `src/hardware/boot_census/rule.rs:71` | fmt | Aeneas support |
-| `hardware.boot_census.rule.Seen.why` | `src/hardware/boot_census/rule.rs:89` | string | Aeneas support |
 | `hardware.boot_census.rule.Seen.word` | `src/hardware/boot_census/rule.rs:80` | string | Aeneas support |
-| `hardware.boot_census.rule.tally.Tally.of` | `src/hardware/boot_census/rule_tally.rs:31` | iterator | subsystem rewrite |
-| `hardware.boot_census.rule.battery` | `src/hardware/boot_census/rule.rs:179` | string | Aeneas support |
-| `hardware.boot_census.rule.rows` | `src/hardware/boot_census/rule.rs:200` | string | Aeneas support |
+| `hardware.boot_census.rule.battery` | `src/hardware/boot_census/rule.rs:192` | string | Aeneas support |
+| `hardware.boot_census.rule.Census.Insts.CoreCmpPartialEqCensus.eq` | `src/hardware/boot_census/rule.rs:102` | string | Aeneas support |
+| `hardware.boot_census.rule.Census.Insts.CoreFmtDebug.fmt` | `src/hardware/boot_census/rule.rs:102` | fmt | Aeneas support |
+| `hardware.boot_census.rule.census` | `src/hardware/boot_census/rule.rs:215` | string | Aeneas support |
+| `hardware.boot_census.rule.census.closure_1` | `src/hardware/boot_census/rule.rs:215` | closure, string | Aeneas support |
 | `hardware.broker.acpi.cpu_store.thermal_limit.set` | `src/hardware/broker/acpi/thermal_limit.rs:33` | static, atomic | trusted, stated |
 | `hardware.broker.acpi.table_measure.digest` | `src/hardware/broker/acpi/table_measure.rs:62` | iterator | subsystem rewrite |
 | `interrupts.timer.hooks.clear_tick_hook` | `src/interrupts/timer/hooks.rs:33` | static | trusted, stated |

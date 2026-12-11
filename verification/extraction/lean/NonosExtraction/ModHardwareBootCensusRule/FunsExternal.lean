@@ -18,6 +18,16 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_hardware_boot_census_rule
 
+/-- [core::array::{[T; N]}::map]:
+    Source: '/rustc/library/core/src/array/mod.rs', lines 592:4-596:28
+    Name pattern: [core::array::{[@T; @N]}::map]
+    Visibility: public -/
+@[rust_fun "core::array::{[@T; @N]}::map"]
+axiom core.array.Array.map
+  {T : Type} {F : Type} {U : Type} {N : Std.Usize}
+  (opsfunctionFnMutFTupleTUInst : core.ops.function.FnMut F T U) :
+  Array T N → F → Result (Array U N)
+
 /-- [core::fmt::{impl core::fmt::Debug for str}::fmt]:
     Source: '/rustc/library/core/src/fmt/mod.rs', lines 2917:4-2917:50
     Name pattern: [core::fmt::{core::fmt::Debug<str>}::fmt]
@@ -37,6 +47,15 @@ axiom core.option.Option.Insts.CoreFmtDebug.fmt
   {T : Type} (fmtDebugInst : core.fmt.Debug T) :
   Option T → core.fmt.Formatter → Result ((core.result.Result Unit
     core.fmt.Error) × core.fmt.Formatter)
+
+/-- [core::option::{core::option::Option<T>}::unwrap_or_default]:
+    Source: '/rustc/library/core/src/option.rs', lines 1090:4-1092:27
+    Name pattern: [core::option::{core::option::Option<@T>}::unwrap_or_default]
+    Visibility: public -/
+@[rust_fun "core::option::{core::option::Option<@T>}::unwrap_or_default"]
+axiom core.option.Option.unwrap_or_default
+  {T : Type} (defaultDefaultInst : core.default.Default T) :
+  Option T → Result T
 
 /-- [core::str::traits::{impl core::cmp::PartialEq<str> for str}::eq]:
     Source: '/rustc/library/core/src/str/traits.rs', lines 29:4-29:37
@@ -69,15 +88,23 @@ axiom hardware.boot_census.rule.Seen.Insts.CoreCmpPartialEqSeen.ne
     Bool
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row}::ne]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 97:29-97:38
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 92:29-92:38
     Visibility: public -/
 axiom hardware.boot_census.rule.Row.Insts.CoreCmpPartialEqRow.ne
   :
   hardware.boot_census.rule.Row → hardware.boot_census.rule.Row → Result
     Bool
 
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Census> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Census}::ne]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 101:29-101:38
+    Visibility: public -/
+axiom hardware.boot_census.rule.Census.Insts.CoreCmpPartialEqCensus.ne
+  :
+  hardware.boot_census.rule.Census → hardware.boot_census.rule.Census →
+    Result Bool
+
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Battery> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Battery}::ne]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 106:38-106:47
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 108:38-108:47
     Visibility: public -/
 axiom hardware.boot_census.rule.Battery.Insts.CoreCmpPartialEqBattery.ne
   :
@@ -85,7 +112,7 @@ axiom hardware.boot_census.rule.Battery.Insts.CoreCmpPartialEqBattery.ne
     Result Bool
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Count> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Count}::ne]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 122:38-122:47
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 124:38-124:47
     Visibility: public -/
 axiom hardware.boot_census.rule.Count.Insts.CoreCmpPartialEqCount.ne
   :
@@ -93,7 +120,7 @@ axiom hardware.boot_census.rule.Count.Insts.CoreCmpPartialEqCount.ne
     Result Bool
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Declared> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Declared}::ne]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 132:38-132:47
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 134:38-134:47
     Visibility: public -/
 axiom hardware.boot_census.rule.Declared.Insts.CoreCmpPartialEqDeclared.ne
   :
@@ -101,7 +128,7 @@ axiom hardware.boot_census.rule.Declared.Insts.CoreCmpPartialEqDeclared.ne
     Result Bool
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Facts> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Facts}::ne]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 140:38-140:47
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 142:38-142:47
     Visibility: public -/
 axiom hardware.boot_census.rule.Facts.Insts.CoreCmpPartialEqFacts.ne
   :

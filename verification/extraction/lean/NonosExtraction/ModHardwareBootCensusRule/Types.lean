@@ -37,12 +37,12 @@ inductive hardware.boot_census.rule.Class where
 @[discriminant isize]
 inductive hardware.boot_census.rule.Seen where
 | Up : hardware.boot_census.rule.Seen
-| Absent : Str → hardware.boot_census.rule.Seen
-| Missing : Str → hardware.boot_census.rule.Seen
-| Held : Str → hardware.boot_census.rule.Seen
+| Absent : hardware.boot_census.rule.Seen
+| Missing : hardware.boot_census.rule.Seen
+| Held : hardware.boot_census.rule.Seen
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Row]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 98:0-103:1
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 93:0-98:1
     Visibility: public -/
 structure hardware.boot_census.rule.Row where
   «class» : hardware.boot_census.rule.Class
@@ -50,8 +50,15 @@ structure hardware.boot_census.rule.Row where
   up : Std.U8
   seen : hardware.boot_census.rule.Seen
 
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Census]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 102:0-105:1
+    Visibility: public -/
+structure hardware.boot_census.rule.Census where
+  rows : Array hardware.boot_census.rule.Row 11#usize
+  why : Array (Option Str) 11#usize
+
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Battery]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 107:0-117:1
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 109:0-119:1
     Visibility: public -/
 @[discriminant isize]
 inductive hardware.boot_census.rule.Battery where
@@ -61,7 +68,7 @@ inductive hardware.boot_census.rule.Battery where
 | Charged : hardware.boot_census.rule.Battery
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Count]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 123:0-129:1
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 125:0-131:1
     Visibility: public -/
 structure hardware.boot_census.rule.Count where
   expected : Std.U8
@@ -71,7 +78,7 @@ structure hardware.boot_census.rule.Count where
   unclaimed_by : Option Str
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Declared]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 133:0-138:1
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 135:0-140:1
     Visibility: public -/
 structure hardware.boot_census.rule.Declared where
   battery : Bool
@@ -80,7 +87,7 @@ structure hardware.boot_census.rule.Declared where
   thermal_zones : Std.U16
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Facts]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 141:0-158:1
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 143:0-160:1
     Visibility: public -/
 structure hardware.boot_census.rule.Facts where
   acpi : Option hardware.boot_census.rule.Declared
@@ -97,25 +104,15 @@ structure hardware.boot_census.rule.Facts where
   usb : hardware.boot_census.rule.Count
   audio : hardware.boot_census.rule.Count
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::battery::closure]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 186:32-186:45 -/
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::closure#1]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 248:52-248:59 -/
 @[reducible]
-def hardware.boot_census.rule.battery.closure := Unit
+def hardware.boot_census.rule.census.closure_1 := Unit
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::rows::closure#2]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 219:32-219:41 -/
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::census::closure]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 248:28-248:35 -/
 @[reducible]
-def hardware.boot_census.rule.rows.closure_2 := Unit
-
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::rows::closure#1]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 218:31-218:39 -/
-@[reducible]
-def hardware.boot_census.rule.rows.closure_1 := Unit
-
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::rows::closure]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 201:13-201:87 -/
-@[reducible]
-def hardware.boot_census.rule.rows.closure := Unit
+def hardware.boot_census.rule.census.closure := Unit
 
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally]
     Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule_tally.rs', lines 23:0-28:1
