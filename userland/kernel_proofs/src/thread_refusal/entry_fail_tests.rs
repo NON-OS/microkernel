@@ -30,7 +30,10 @@ fn a_failed_entry_never_stores_over_a_kill() {
     let live = format!("let mut state = self.state.lock(); let dead = {dead} if !dead {{");
     assert_eq!(body("fn live_to("), live + " *state = to; } !dead", "live_to weakened");
     for ((what, text, _), n) in SW.iter().zip(FAILS) {
-        let failed = text.matches("pcb.mark_failed();").count();
+        // After the block of the jump is dropped (NKA-2026-079) a failure reaches
+        // mark_failed through first_entry::mark_failed, by pid.
+        let failed = text.matches("pcb.mark_failed();").count()
+            + text.matches("first_entry::mark_failed(pid);").count();
         assert_eq!(failed, n, "{what}: a failure branch not through mark_failed");
     }
 }

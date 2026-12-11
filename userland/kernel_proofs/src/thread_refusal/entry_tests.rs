@@ -47,7 +47,7 @@ const PUT_BACK: [&str; 2] = [
 ];
 // The first thing each arch loads of the thread it enters.
 const K: &str = "gdt::set_kernel_stack(cpu, kstack)";
-const A: &str = "swap_address_space(pcb)";
+const A: &str = "swap_address_space(&pcb)";
 
 fn at(text: &str, needle: &str, what: &str) -> usize {
     text.find(needle).unwrap_or_else(|| panic!("{what}: missing `{needle}`"))

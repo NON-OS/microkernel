@@ -45,7 +45,7 @@ fn the_once_guard_then_the_leave_phase_come_before_the_stop_and_the_wipe() {
     let once = body.find("!first(&ENDING)").expect("the once-guard is gone");
     let leave = body.find("super::leave::run(off, leave_ms);").expect("end() no longer leaves");
     let stop = body.find("broadcast_ipi(Ipi::Stop)").expect("end() no longer stops the CPUs");
-    let wipe = body.find("zerostate_shutdown_wipe()").expect("end() no longer wipes");
+    let wipe = body.find("zerostate_shutdown_wipe(halted)").expect("end() no longer wipes");
     assert!(once < leave && leave < stop && stop < wipe, "{once} {leave} {stop} {wipe}");
 }
 
