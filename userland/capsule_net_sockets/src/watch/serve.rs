@@ -25,7 +25,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{ipc_send_to_pid, mk_syscall_raw};
+use nonos_libc::{ipc_send_to_pid, mk_thread_group};
 use spin::Mutex;
 
 use super::body;
@@ -43,7 +43,6 @@ use crate::state;
 
 /// The port of this service (Capsule.mk), which its doorbells name.
 const PORT: u32 = 4460;
-const THREAD_GROUP: i64 = u32::from_le_bytes(*b"MTGR") as i64;
 /// MkIpcSendToPid answers that mean the thread will never take one.
 const ERRNO_PERM: i64 = -1;
 const ERRNO_NOENT: i64 = -2;
@@ -56,7 +55,7 @@ static FAN: Mutex<Fan<TABLE_CAP>> = Mutex::new(Fan::new());
 static CORE_ARM: Mutex<Option<u64>> = Mutex::new(None);
 
 fn group_of(pid: u32) -> Option<u32> {
-    u32::try_from(mk_syscall_raw(THREAD_GROUP, [u64::from(pid), 0, 0, 0, 0, 0])).ok()
+    u32::try_from(mk_thread_group(pid)).ok()
 }
 
 /// Whether `waiter` is a live thread of `sender` process.

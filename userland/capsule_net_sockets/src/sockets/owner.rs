@@ -23,10 +23,8 @@
 //! are reaped when the process ends, not when the thread that made them
 //! does. Replies still go to the thread that asked.
 
-use nonos_libc::mk_syscall_raw;
+use nonos_libc::mk_thread_group;
 
-/// MkThreadGroup: a thread process, or the pid of a process.
-const THREAD_GROUP: i64 = u32::from_le_bytes(*b"MTGR") as i64;
 
 /// The process `sender` runs in. A pid the kernel no longer names (the
 /// sender ended after asking) keeps its own pid: nothing it opens outlives
@@ -35,7 +33,7 @@ pub fn process_of(sender: u32) -> u32 {
     if sender == 0 {
         return 0;
     }
-    match u32::try_from(mk_syscall_raw(THREAD_GROUP, [u64::from(sender), 0, 0, 0, 0, 0])) {
+    match u32::try_from(mk_thread_group(sender)) {
         Ok(g) if g != 0 => g,
         _ => sender,
     }
