@@ -16,7 +16,9 @@
 //! The judges after the coder do their part however a model words it: the
 //! the file of tester runs under the name the forge gives it, whatever the model
 //! called it, and a review cut short before its verdict is asked for the
-//! verdict alone rather than counted as a rejection.
+//! verdict alone rather than counted as a rejection. A tester failing test
+//! never turns a change red whose sealed tests passed: the reviewer weighs it,
+//! and the coder hears of it only if the reviewer rejects.
 
 use agent_graph::event::Event;
 
@@ -74,4 +76,37 @@ fn a_review_that_never_states_a_verdict_is_a_rejection() {
     let (outcome, s) = run(&mut engine, &config(false));
     assert!(!outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
     assert!(!log(s.path()).iter().any(|r| matches!(r.event, Event::Merged { .. })));
+}
+
+/// A tester test the right code fails.
+const WRONG_TEST: &str = "FILE: test_extra.sh\n```\n[ \"$(sh src/add.sh 1 1)\" = 3 ]\n```\n";
+
+#[test]
+fn a_testers_wrong_test_is_evidence_for_the_reviewer_not_a_veto() {
+    let mut engine = Script::default()
+        .answer("planner", PLAN)
+        .answer("coder", GOOD)
+        .answer("tester", WRONG_TEST)
+        .answer("reviewer", APPROVE);
+    let (outcome, s) = run(&mut engine, &config(true));
+    assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
+    assert_eq!(tested(&s), [(0, 1)]);
+    assert!(engine.shown("reviewer")[0].contains("A tester's extra tests failed"));
+}
+
+#[test]
+fn the_coder_hears_of_the_testers_failure_only_when_the_reviewer_rejects() {
+    let mut engine = Script::default()
+        .answer("planner", PLAN)
+        .answer("coder", GOOD)
+        .answer("tester", WRONG_TEST)
+        .answer("reviewer", "It is wrong.\nVERDICT: REJECT");
+    let (outcome, _s) = run(&mut engine, &config(true));
+    outcome.unwrap_or_else(|e| panic!("{e}"));
+    let coder = engine.shown("coder");
+    assert!(!coder[0].contains("tester's extra tests failed"));
+    assert!(
+        coder[1].contains("The reviewer rejected it")
+            && coder[1].contains("A tester's extra tests failed")
+    );
 }

@@ -34,12 +34,25 @@ The change:\n```diff\n--- /dev/null\n+++ b/src/double.py\n@@\n+def double(n):\n+
 const EXAMPLE_ANSWER: &str =
     "It computes n times two for every n, as the task asks.\nVERDICT: APPROVE";
 
-pub fn reviewer(prompt: &str, task: &str, tests: &[(String, String)], diff: &str) -> Vec<Message> {
+/// `evidence` is what the extra tests of a tester reported failing, if any.
+pub fn reviewer(
+    prompt: &str,
+    task: &str,
+    tests: &[(String, String)],
+    diff: &str,
+    evidence: Option<&str>,
+) -> Vec<Message> {
     let mut u = format!("Project: {prompt}\n\nTask: {task}\n");
     for (path, text) in tests {
         u.push_str(&format!("\nSealed test {path}:\n```\n{text}```\n"));
     }
     u.push_str(&format!("\nThe change:\n```diff\n{diff}```\n"));
+    if let Some(e) = evidence {
+        u.push_str(&format!(
+            "\nA tester's extra tests failed on this change. The tester can be wrong; reject \
+             only if they show the change does not do the task:\n{e}\n"
+        ));
+    }
     vec![
         Message::system(RULES),
         Message::user(EXAMPLE_ASKED),

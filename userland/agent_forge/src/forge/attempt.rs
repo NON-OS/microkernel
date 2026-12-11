@@ -20,7 +20,8 @@
 
 use std::fs;
 
-use agent_graph::event::{Event, Why};
+use agent_graph::event::{Event, Verdict, Why};
+use agent_graph::rules::{bound_green, may_merge};
 use agent_graph::{Role, Unit};
 
 use super::apply::apply;
@@ -79,7 +80,7 @@ pub fn attempt<E: Engine>(
         return Ok(end);
     }
 
-    let Step::Go((score, report)) = test(w, i, n, &wt, &writes, &after)? else {
+    let Step::Go((score, report, now)) = test(w, i, n, &wt, &writes, &after)? else {
         return Ok(Next::Ended);
     };
     if w.over(i)? {
@@ -87,7 +88,9 @@ pub fn attempt<E: Engine>(
     }
     let tree = after.hash();
     w.rec.emit(i, n, tested(score, tree))?;
-    if !score.green() {
+    let proves: Vec<bool> =
+        (0..w.sealed.len()).map(|s| task.proves.contains(&(s as u16))).collect();
+    if !bound_green(&proves, &w.passing, &now) {
         failed.push((base, diff));
         return rewind(
             w,
@@ -96,11 +99,21 @@ pub fn attempt<E: Engine>(
             format!("{}\nThe tests failed:\n{report}", written(&change)),
         );
     }
-    let Step::Go((verdict, rejected)) = review(w, i, n, &change)? else { return Ok(Next::Ended) };
+    // Every sealed test passed; what failed, if anything, is that of the tester.
+    let evidence = (!report.is_empty()).then_some(report.as_str());
+    let Step::Go((verdict, rejected)) = review(w, i, n, &change, evidence)? else {
+        return Ok(Next::Ended);
+    };
     w.rec.emit(i, n, Event::Reviewed { diff, verdict })?;
     if let Some(reason) = rejected {
         failed.push((base, diff));
         return rewind(w, (i, n, base), Why::Rejected, format!("{}\n{reason}", written(&change)));
+    }
+    if !may_merge(&proves, &w.passing, &now, verdict == Verdict::Approve) {
+        // The reviewer approved a change whose bound tests did not all pass:
+        // the rule, not the reviewer, has the last word.
+        failed.push((base, diff));
+        return rewind(w, (i, n, base), Why::Red, written(&change));
     }
     stage_green(&w.dir, &after)?;
     w.rec.emit(i, n, Event::Merged { tree })?;

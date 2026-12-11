@@ -13,7 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The second judge of a change: the reviewer reading its diff. A review
+//! The second judge of a change: the reviewer reading its diff, with any
+//! failure of a tester extra tests as evidence it weighs. A review
 //! that states no verdict at all, cut short or wandering, is asked once
 //! more for the verdict alone; one that still states none is a rejection,
 //! since nothing merges without an approval.
@@ -36,9 +37,10 @@ pub fn review<E: Engine>(
     i: u16,
     n: u16,
     change: &[Change],
+    evidence: Option<&str>,
 ) -> Result<Step<(Verdict, Option<String>)>, ForgeError> {
     let title = String::from_utf8_lossy(&w.graph.tasks[usize::from(i)].title).into_owned();
-    let mut messages = reviewer(&w.prompt, &title, &w.proves(i), &unified(change));
+    let mut messages = reviewer(&w.prompt, &title, &w.proves(i), &unified(change), evidence);
     let Step::Go(answer) = w.ask(i, n, Role::Reviewer, &messages)? else { return Ok(Step::Ended) };
     let stated = match verdict(&answer) {
         Some(v) => Some(v),
@@ -53,6 +55,12 @@ pub fn review<E: Engine>(
     };
     Ok(Step::Go(match stated {
         Some(true) => (Verdict::Approve, None),
-        _ => (Verdict::Reject, Some(format!("The reviewer rejected it: {}", answer.trim()))),
+        _ => {
+            let mut why = format!("The reviewer rejected it: {}", answer.trim());
+            if let Some(e) = evidence {
+                why.push_str(&format!("\nA tester's extra tests failed:\n{e}"));
+            }
+            (Verdict::Reject, Some(why))
+        }
     }))
 }

@@ -43,10 +43,6 @@ impl Score {
             added_failed: count(added, false),
         }
     }
-
-    pub fn green(&self) -> bool {
-        self.sealed_failed == 0 && self.added_failed == 0
-    }
 }
 
 /// The failures, as a model reads them: each failing file and the end of

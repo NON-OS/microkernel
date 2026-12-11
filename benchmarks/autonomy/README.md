@@ -26,3 +26,22 @@ and `result.json` under `<runs>/<project>/`, then `results.jsonl`, `summary.json
 `summary.txt` beside them. A project counts only when its shipped package, laid out afresh with
 the sealed tests as they were sealed, passes every one of them in the box: the word of the forge
 that it shipped is not taken for it.
+
+## Runs stopped before the end, and why
+
+Every run so far is on a Linux host (x86_64, 4 cores, 15 GB, no GPU), not a booted NØNOS
+image, with DeepSeek-Coder 6.7B planning and reviewing, Qwen2.5-Coder 7B coding and Qwen3 1.7B
+testing (Q4_K_M, Q8_0 for Qwen3), through the server of llama.cpp.
+
+- **bench2**, stopped at 6 of 11 autonomous: reading its failures found faults in the forge, not
+  only in the models. The test of No tester ever ran (the forge kept only a file named as it
+  expected), a review cut off before its verdict counted as a rejection, the planner copy of its
+  worked example was refused three times over, and coders wrote bash into POSIX `sh` scripts.
+- **bench3**, with those fixed, stopped at 1 of 7 autonomous: with testers'
+  tests now running, Qwen3 1.7B wrote tests that correct code fails (01-roman-numerals: the change
+  passed its sealed test, the failed of the tester, and the correct change of the coder was rewound
+  until the loop guard ended the task). The sealed tests are the only binding gate
+  (`abi/task_graph.md` section 5); the failing test of a tester is now evidence for the reviewer, shown
+  to the coder only when the reviewer rejects.
+
+Neither stopped the rate of the run is that of the benchmark: the rate is the one a run to the end publishes.

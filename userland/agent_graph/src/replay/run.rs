@@ -25,8 +25,10 @@ use crate::state::State;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Tested {
     pub tree: [u8; 32],
-    /// No binding sealed test and the test of no tester failed.
+    /// No binding sealed test failed: the change may be reviewed and merged.
     pub green: bool,
+    /// Some test failed, a tester included: the change may be rewound as red.
+    pub red: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

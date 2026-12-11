@@ -52,7 +52,7 @@ pub fn tested(
     if added_passed + added_failed > 0 {
         log.append(TEST_RUN, &run(added_passed, added_failed, ms(1), false, "added"))?;
     }
-    let green = sealed_failed + added_failed == 0;
+    let green = sealed_failed == 0;
     let (policy, preset) = boxed.map_or(([0; 32], ""), |(h, w)| (*h, w.as_str()));
     let mut body = Body::default().flag(true).i32(i32::from(!green)).u32(m.refused_writes);
     body = (0..8).fold(body, |b, _| b.u32(0));

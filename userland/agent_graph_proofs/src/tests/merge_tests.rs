@@ -69,3 +69,35 @@ fn only_an_approved_tested_tree_merges() {
     ok(&mut p, CORE, 2, Event::Merged { tree: tree(2) });
     assert_eq!(p.green, Some(tree(2)));
 }
+
+/// Every sealed test passed and the test of a tester failed.
+fn tester_red() -> Event {
+    Event::Tested {
+        tree: tree(2),
+        sealed_passed: 1,
+        sealed_failed: 0,
+        added_passed: 0,
+        added_failed: 1,
+    }
+}
+
+#[test]
+fn a_testers_failing_test_does_not_stop_a_green_change_merging() {
+    let g = graph();
+    let mut p = approved(&g);
+    begin(&mut p, 1);
+    ok(&mut p, CORE, 1, tester_red());
+    ok(&mut p, CORE, 1, Event::Reviewed { diff: [1; 32], verdict: Verdict::Approve });
+    ok(&mut p, CORE, 1, Event::Merged { tree: tree(2) });
+    assert_eq!(p.runs[usize::from(CORE)].state, State::Merged);
+}
+
+#[test]
+fn a_log_that_rewound_on_a_testers_failure_still_replays() {
+    let g = graph();
+    let mut p = approved(&g);
+    begin(&mut p, 1);
+    ok(&mut p, CORE, 1, tester_red());
+    ok(&mut p, CORE, 1, Event::Rewound { tree: tree(1), why: Why::Red });
+    assert_eq!(p.runs[usize::from(CORE)].state, State::Rewound);
+}

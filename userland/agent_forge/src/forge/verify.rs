@@ -35,7 +35,9 @@ use crate::tree::Tree;
 /// Where the file of the tester is seen in the box.
 const ADDED: &str = "/tmp/added";
 
-/// The binding sealed tests, then those of the tester, on the worktree `wt`.
+/// The binding sealed tests, then those of the tester, on the worktree `wt`: their
+/// counts, their failures as a model reads them, and for each sealed test in
+/// the order of the graph whether it ran and passed.
 pub fn test<E: Engine>(
     w: &mut Work<E>,
     i: u16,
@@ -43,7 +45,7 @@ pub fn test<E: Engine>(
     wt: &Path,
     writes: &[String],
     after: &Tree,
-) -> Result<Step<(Score, String)>, ForgeError> {
+) -> Result<Step<(Score, String, Vec<bool>)>, ForgeError> {
     let graph = w.graph;
     let task = &graph.tasks[usize::from(i)];
     let stage = w.dir.join("box");
@@ -95,7 +97,10 @@ pub fn test<E: Engine>(
         }
     }
     let report = failures(&[sealed.as_slice(), added.as_slice()].concat());
-    Ok(Step::Go((Score::of(&sealed, &added), report)))
+    let now = (w.sealed.iter())
+        .map(|(path, _)| sealed.iter().any(|o| o.passed && &o.path == path))
+        .collect();
+    Ok(Step::Go((Score::of(&sealed, &added), report, now)))
 }
 
 /// The `tested` event of a score on `tree`.

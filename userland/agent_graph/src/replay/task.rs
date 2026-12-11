@@ -101,7 +101,8 @@ pub fn apply(p: &mut Project, r: &Record) -> Result<(), &'static str> {
         _ if gone.is_some() => return Err("the task is over its limit; it can only end exhausted"),
         Event::Tested { tree, sealed_failed, added_failed, .. } => {
             run.go(State::Testing)?;
-            run.tested = Some(Tested { tree, green: sealed_failed == 0 && added_failed == 0 });
+            let (green, red) = (sealed_failed == 0, sealed_failed + added_failed > 0);
+            run.tested = Some(Tested { tree, green, red });
         }
         Event::Reviewed { .. } if !run.tested.is_some_and(|t| t.green) => {
             return Err("only a green change is reviewed")
@@ -120,7 +121,7 @@ pub fn apply(p: &mut Project, r: &Record) -> Result<(), &'static str> {
         }
         Event::Rewound { tree, why } => {
             let fits = match why {
-                Why::Red => run.tested.is_some_and(|t| !t.green),
+                Why::Red => run.tested.is_some_and(|t| t.red),
                 Why::Rejected => run.reviewed.is_some_and(|(_, ok)| !ok),
                 Why::Outside | Why::Stuck => true,
             };
