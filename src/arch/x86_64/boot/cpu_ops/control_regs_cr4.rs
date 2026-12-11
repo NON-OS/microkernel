@@ -26,11 +26,16 @@ pub fn read_cr4() -> u64 {
     value
 }
 
+/// # Safety
+/// Ring 0, and the value keeps PAE, SMEP, SMAP and every other bit the kernel relies on; a bit
+/// this CPU lacks raises #GP.
 #[inline]
 pub unsafe fn write_cr4(value: u64) {
-    // Serialise so subsequent instructions observe the new CR4 (PAE,
-    // SMEP, SMAP, OSFXSR, OSXMMEXCPT, etc.).
-    asm!("mov cr4, {}", "lfence", in(reg) value, options(nomem, nostack, preserves_flags));
+    // SAFETY: a MOV to CR4 at ring 0 with a value that keeps what the kernel relies on,
+    // serialised by the LFENCE after it (the contract of this function).
+    unsafe {
+        asm!("mov cr4, {}", "lfence", in(reg) value, options(nomem, nostack, preserves_flags))
+    };
 }
 
 #[inline]
@@ -43,7 +48,11 @@ pub fn read_cr8() -> u64 {
     value
 }
 
+/// # Safety
+/// Ring 0; interrupts below the priority set stay masked until the caller restores it.
 #[inline]
 pub unsafe fn write_cr8(value: u64) {
-    asm!("mov cr8, {}", in(reg) value, options(nomem, nostack, preserves_flags));
+    // SAFETY: a MOV to CR8 at ring 0; the masking it causes is for the caller (the contract of
+    // this function).
+    unsafe { asm!("mov cr8, {}", in(reg) value, options(nomem, nostack, preserves_flags)) };
 }

@@ -21,6 +21,8 @@ use super::super::constants::{CR0_PG, CR4_PAE, EFER_LMA, MSR_EFER};
 use super::super::cpu_ops::{rdmsr, read_cr0, read_cr3, read_cr4};
 use super::super::error::BootError;
 
+/// # Safety
+/// Ring 0 on an x86_64 CPU, where EFER exists.
 pub unsafe fn validate_memory() -> Result<(), BootError> {
     let cr3 = read_cr3();
     if cr3 == 0 {
@@ -37,7 +39,9 @@ pub unsafe fn validate_memory() -> Result<(), BootError> {
         return Err(BootError::PaeNotEnabled);
     }
 
-    let efer = rdmsr(MSR_EFER);
+    // SAFETY: EFER exists on every x86_64 CPU, read at ring 0 (the contract
+    // of this function).
+    let efer = unsafe { rdmsr(MSR_EFER) };
     if efer & EFER_LMA == 0 {
         return Err(BootError::LongModeNotActive);
     }

@@ -22,6 +22,9 @@ use super::super::cpu_ops::{read_cr0, read_cr4, write_cr0, write_cr4};
 use super::super::error::BootError;
 use crate::arch::x86_64::cpu;
 
+/// # Safety
+/// Ring 0, on the boot CPU, before any thread or interrupt handler uses
+/// the FPU or vector registers.
 pub unsafe fn enable_sse() -> Result<(), BootError> {
     let features = cpu::features();
     if !features.sse {
@@ -37,14 +40,18 @@ pub unsafe fn enable_sse() -> Result<(), BootError> {
     let mut cr0 = read_cr0();
     cr0 &= !(1 << 2);
     cr0 |= 1 << 1;
-    write_cr0(cr0);
+    // SAFETY: ring 0 on the boot CPU (the contract of this function); only
+    // EM is cleared and MP set, so paging and protection are kept.
+    unsafe { write_cr0(cr0) };
 
     let mut cr4 = read_cr4();
     cr4 |= CR4_OSFXSR | CR4_OSXMMEXCPT;
     if features.xsave {
         cr4 |= CR4_OSXSAVE;
     }
-    write_cr4(cr4);
+    // SAFETY: ring 0 on the boot CPU; only OSFXSR, OSXMMEXCPT and, where
+    // XSAVE is reported, OSXSAVE are added to what CR4 held.
+    unsafe { write_cr4(cr4) };
 
     Ok(())
 }
