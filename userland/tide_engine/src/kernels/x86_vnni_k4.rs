@@ -59,7 +59,8 @@ pub(super) fn q4_k(w: &[u8], row_bytes: usize, acts: &[ActRow], packed: &[i8], o
                 sums::<1>(&q, len, rows, b, [p(0)], &mut c);
             }
             for (j, group) in groups.iter().enumerate() {
-                fold_block(&mut acc[j], &zero, &c[j], rows, group, b);
+                let quads = super::tiles::quads(packed, acts.len(), len, 2 * k + j, b);
+                fold_block(&mut acc[j], &zero, &c[j], rows, group, b, quads);
             }
         }
         for (j, group) in groups.iter().enumerate() {

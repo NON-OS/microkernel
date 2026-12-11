@@ -35,21 +35,17 @@ pub(super) fn fold_block(
     rows: &[Facts],
     group: &[ActRow],
     b: usize,
+    quads: &[i8],
 ) {
     // Each minimum covers two groups of 16: their sums in pairs, two
     // minimums' pairs a lane, as i16 (a pair of sums is at most 16 * 2 * 127
     // in magnitude, a minimum at most 63), so one i16 multiply-add takes two
-    // minimums at once, exactly: the -= half of `fold::q4_k_step`.
+    // minimums at once, exactly: the -= half of `fold::q4_k_step`. The
+    // pairs are the quads of the batch, packed once (`tiles::pack`).
     let quads: [__m512i; 4] = core::array::from_fn(|q| {
-        let v: [i32; T] = core::array::from_fn(|n| {
-            group.get(n).map_or(0, |a| {
-                let s =
-                    |j: usize| a.bsums[16 * b + 2 * j] as i32 + a.bsums[16 * b + 2 * j + 1] as i32;
-                (s(2 * q) & 0xffff) | (s(2 * q + 1) << 16)
-            })
-        });
-        // SAFETY: `v` is an array of sixteen i32, as the 512-bit load
-        // reads, and the load has no alignment rule.
+        let v = &quads[64 * q..64 * q + 64];
+        // SAFETY: `v` is 64 readable bytes, as the 512-bit load reads, and
+        // the load has no alignment rule.
         unsafe { _mm512_loadu_si512(v.as_ptr().cast()) }
     });
     let da = per_act(group, |a| a.d[b]);

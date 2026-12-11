@@ -62,11 +62,50 @@ pub fn packed_len(acts: usize, len: usize) -> usize {
     acts.div_ceil(TILE_ROWS) * TILE_ROWS * len
 }
 
+/// The bytes `pack` adds after the values for K-quant activations (those
+/// with block sums): four quads of sixteen i32 per group and block.
+pub fn quads_len(acts: &[ActRow], len: usize) -> usize {
+    match acts.first() {
+        Some(a) if !a.bsums.is_empty() => acts.len().div_ceil(TILE_ROWS) * (len / 256) * QUADS,
+        _ => 0,
+    }
+}
+
+/// Bytes of one group and the quads of the block.
+const QUADS: usize = 4 * TILE_ROWS * 4;
+
+/// Group `g` quads for block `b`, from a batch of `acts` packed at `len`.
+#[cfg(target_arch = "x86_64")]
+pub(super) fn quads(packed: &[i8], acts: usize, len: usize, g: usize, b: usize) -> &[i8] {
+    let at = packed_len(acts, len) + (g * (len / 256) + b) * QUADS;
+    &packed[at..at + QUADS]
+}
+
 /// `acts` in tile order: group g of sixteen activations, then value v / 4,
 /// then activation n of the group, then v % 4. A group missing
-/// activations are zeros, whose products nobody reads.
+/// activations are zeros, whose products nobody reads. K-quant activations
+/// are followed by each group and the quads of the block: quad the lane of the q n holds
+/// activation n sums of 16-value groups 4 q and 4 q + 1 added, as an i16,
+/// and of groups 4 q + 2 and 4 q + 3 above it, for the minimums' fold.
 pub fn pack(acts: &[ActRow], len: usize) -> Vec<i8> {
-    let mut out = vec![0i8; packed_len(acts.len(), len)];
+    let mut out = vec![0i8; packed_len(acts.len(), len) + quads_len(acts, len)];
+    if quads_len(acts, len) > 0 {
+        for (g, group) in acts.chunks(TILE_ROWS).enumerate() {
+            for b in 0..len / 256 {
+                let at = packed_len(acts.len(), len) + (g * (len / 256) + b) * QUADS;
+                for (n, a) in group.iter().enumerate() {
+                    let s = |j: usize| {
+                        a.bsums[16 * b + 2 * j] as i32 + a.bsums[16 * b + 2 * j + 1] as i32
+                    };
+                    for q in 0..4 {
+                        let v = (s(2 * q) & 0xffff) | (s(2 * q + 1) << 16);
+                        let lane = at + 4 * (TILE_ROWS * q + n);
+                        out[lane..lane + 4].copy_from_slice(&v.to_le_bytes().map(|x| x as i8));
+                    }
+                }
+            }
+        }
+    }
     for (g, group) in acts.chunks(TILE_ROWS).enumerate() {
         let base = &mut out[g * TILE_ROWS * len..(g + 1) * TILE_ROWS * len];
         for (n, a) in group.iter().enumerate() {
