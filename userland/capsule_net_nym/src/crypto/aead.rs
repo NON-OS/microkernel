@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::crypto_encrypt;
+use nonos_libc::encrypt_into;
 
 use super::types::{CryptoError, Key, Nonce, TAG_BYTES};
 
@@ -29,14 +29,7 @@ pub fn seal(
     if out.len() < plaintext.len() + TAG_BYTES {
         return Err(CryptoError::OutputSmall);
     }
-    let n = crypto_encrypt(
-        ALGO_CHACHA20_POLY1305,
-        key.as_ptr(),
-        nonce.as_ptr(),
-        plaintext.as_ptr(),
-        plaintext.len() as u64,
-        out.as_mut_ptr(),
-    );
+    let n = encrypt_into(ALGO_CHACHA20_POLY1305, &key, &nonce, &plaintext, &mut out[..]);
     if n >= 0 {
         Ok(n as usize)
     } else {
