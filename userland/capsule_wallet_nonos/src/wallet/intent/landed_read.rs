@@ -19,8 +19,9 @@
  * the view of settle_proto table and its argument words. Approve reads
  * NOX allowance (2) of `from` for the spender; the Bond calls bondOf
  * (30), deliveryAgentOf (32) and credit (35); Publish and Withdraw the
- * registry releaseOf (40); Anchor anchoredAt (50). landed.rs reads the
- * answer.
+ * registry releaseOf (40); Anchor anchoredAt (50); a work listing the
+ * the listingOf of the settlement (80) by the subject of the Statement; a registration
+ * the machineOf of the machine bond (81). landed.rs reads the answer.
  */
 
 use alloc::vec::Vec;
@@ -58,5 +59,7 @@ pub fn landed_read(
             (50, Vec::from([*anchor, uint(u128::from(*kind)), *listing_id]))
         }
         WithdrawBondCredit { to } => (35, Vec::from([addr(to)])),
+        List { statement, .. } => (80, Vec::from([statement.subject])),
+        Register { registration, .. } => (81, Vec::from([registration.machine_id(k)])),
     })
 }

@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_nox_config::{Contract, MAINNET, SEPOLIA};
+use nonos_nox_work::{Listing, Registration, Statement};
 use nonos_settle_proto::kind_of;
 
 use crate::intent::{calldata, encode, to, Publisher};
@@ -40,7 +41,54 @@ pub(crate) fn every() -> Vec<Publisher> {
         WithdrawRelease { listing_id: [7; 32], release_id: [5; 32] },
         Anchor { anchor: [8; 32], kind: 1, listing_id: [7; 32] },
         WithdrawBondCredit { to: [3; 20] },
+        List { listing: work_listing(), statement: work_statement(), sig: [0x1b; 65] },
+        Register {
+            registration: work_registration(),
+            quote: vec![0xc0; 145],
+            sig_r: [0x12; 32],
+            sig_s: [0x34; 32],
+            enrol_proof: vec![[0xab; 32], [0xcd; 32]],
+            amount: 1_000,
+        },
     ]
+}
+
+pub(crate) fn work_listing() -> Listing {
+    Listing {
+        kind: 2,
+        price_model: 1,
+        unit: [9; 32],
+        price: 25,
+        payout: [0xbb; 20],
+        content_hash: [0x11; 32],
+        claim_hash: [0x22; 32],
+        stake: 100,
+        salt: [0x33; 32],
+    }
+}
+
+pub(crate) fn work_statement() -> Statement {
+    Statement {
+        machine_id: [0x44; 32],
+        kind: 1,
+        subject: [0x45; 32],
+        seq: 0,
+        body: [0x46; 32],
+        release: [0x55; 32],
+        attestation: 3,
+    }
+}
+
+pub(crate) fn work_registration() -> Registration {
+    Registration {
+        ek_hash: [0x77; 32],
+        ak_x: [0x88; 32],
+        ak_y: [0x99; 32],
+        operator: [0xaa; 20],
+        owner: [0xbb; 20],
+        release: [0x55; 32],
+        ref_block: 26_550_770,
+    }
 }
 
 #[test]

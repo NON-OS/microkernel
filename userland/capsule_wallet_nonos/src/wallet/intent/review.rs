@@ -29,6 +29,7 @@ use nonos_marketplace_abi::Keccak;
 
 use super::call::Publisher;
 use super::review_bond::{bond_rows, At, Rows};
+use super::review_work::work_rows;
 use super::text::hex;
 
 pub fn review_rows(p: &Publisher, k: &impl Keccak, at: At, nox: fn(u128) -> String) -> Rows {
@@ -58,6 +59,7 @@ pub fn review_rows(p: &Publisher, k: &impl Keccak, at: At, nox: fn(u128) -> Stri
             ("listing", hex(listing_id)),
             ("commits to", s("a hash, not a location: nothing is fetched from it")),
         ]),
+        List { .. } | Register { .. } => work_rows(p, k, nox).unwrap_or_default(),
         _ => bond_rows(p, k, at, nox).unwrap_or_default(),
     }
 }

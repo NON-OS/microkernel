@@ -24,6 +24,7 @@
 use alloc::vec::Vec;
 
 use nonos_nox_config::Contract;
+use nonos_nox_work::{Listing, Registration, Statement};
 
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Publisher {
@@ -53,6 +54,18 @@ pub enum Publisher {
     Anchor { anchor: [u8; 32], kind: u8, listing_id: [u8; 32] },
     /// Kind 19: the withdrawCredit of the Bond, to this account.
     WithdrawBondCredit { to: [u8; 20] },
+    /// Kind 21: list on NoxWorkSettlement, behind the machine LISTING
+    /// Statement and its keyring signature (typed-data entry 4).
+    List { listing: Listing, statement: Statement, sig: [u8; 65] },
+    /// Kind 27: register this machine on NoxMachineBond from its TPM quote.
+    Register {
+        registration: Registration,
+        quote: Vec<u8>,
+        sig_r: [u8; 32],
+        sig_s: [u8; 32],
+        enrol_proof: Vec<[u8; 32]>,
+        amount: u128,
+    },
 }
 
 impl Publisher {
@@ -67,6 +80,8 @@ impl Publisher {
             Publisher::WithdrawRelease { .. } => 7,
             Publisher::Anchor { .. } => 8,
             Publisher::WithdrawBondCredit { .. } => 19,
+            Publisher::List { .. } => 21,
+            Publisher::Register { .. } => 27,
         }
     }
 }

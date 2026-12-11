@@ -25,6 +25,7 @@ use nonos_settle_proto::https_target;
 
 use super::call::Publisher;
 use super::decode_words::{address, amount, exact, heads, string, uint8, SPENDERS};
+use super::decode_work;
 use super::encode::selector;
 
 pub fn decode(
@@ -63,6 +64,8 @@ pub fn decode(
             Anchor { anchor, kind: uint8(&k)?, listing_id }
         }
         19 => WithdrawBondCredit { to: address(&exact::<1>(data, sel)?[0])? },
+        21 => decode_work::list(data)?,
+        27 => decode_work::register(data)?,
         _ => return None,
     })
 }

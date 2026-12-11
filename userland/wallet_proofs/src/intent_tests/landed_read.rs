@@ -36,7 +36,7 @@ fn addr(a: [u8; 20]) -> [u8; 32] {
 
 #[test]
 fn each_kind_reads_its_own_view() {
-    let ids = [2, 30, 32, 30, 30, 40, 40, 50, 35];
+    let ids = [2, 30, 32, 30, 30, 40, 40, 50, 35, 80, 81];
     for (p, id) in every().iter().zip(ids) {
         let (got, args) = landed_read(&K, p, &FROM, &at).unwrap();
         let v = view(got).unwrap();

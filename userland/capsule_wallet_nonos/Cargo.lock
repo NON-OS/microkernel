@@ -399,6 +399,15 @@ name = "nonos_nox_config"
 version = "0.1.0"
 
 [[package]]
+name = "nonos_nox_work"
+version = "0.1.0"
+dependencies = [
+ "nonos_hash",
+ "nonos_marketplace_abi",
+ "nonos_nox_config",
+]
+
+[[package]]
 name = "nonos_payment_proto"
 version = "0.1.0"
 
@@ -485,6 +494,7 @@ dependencies = [
  "nonos_marketplace_abi",
  "nonos_nox_chunks",
  "nonos_nox_config",
+ "nonos_nox_work",
  "nonos_payment_proto",
  "nonos_policy_client",
  "nonos_policy_proto",

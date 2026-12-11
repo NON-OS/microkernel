@@ -14,6 +14,8 @@ mod decode_words;
 mod encode;
 #[path = "../../../capsule_wallet_nonos/src/wallet/intent/entry.rs"]
 mod entry;
+#[path = "../../../capsule_wallet_nonos/src/wallet/intent/decode_work.rs"]
+mod decode_work;
 #[path = "../../../capsule_wallet_nonos/src/wallet/intent/entry_bond.rs"]
 mod entry_bond;
 #[path = "../../../capsule_wallet_nonos/src/wallet/intent/entry_publish.rs"]
@@ -40,6 +42,8 @@ pub mod retry;
 mod review;
 #[path = "../../../capsule_wallet_nonos/src/wallet/intent/review_bond.rs"]
 mod review_bond;
+#[path = "../../../capsule_wallet_nonos/src/wallet/intent/review_work.rs"]
+mod review_work;
 #[path = "../../../capsule_wallet_nonos/src/wallet/intent/send.rs"]
 mod send;
 #[path = "../../../capsule_wallet_nonos/src/wallet/intent/step.rs"]
@@ -55,6 +59,7 @@ mod why;
 
 pub use call::Publisher;
 pub use decode::decode;
+pub use decode_work::{MAX_PROOF, MAX_QUOTE};
 pub use encode::{calldata, encode, to};
 pub use entry::{agent_of, bond_of};
 pub use entry_bond::{credit_of, may_withdraw, unbond_of, withdraw_bond_of};

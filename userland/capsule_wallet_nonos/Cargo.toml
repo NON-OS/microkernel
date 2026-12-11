@@ -32,6 +32,8 @@ nonos_policy_proto = { path = "../policy_proto" }
 # NOX address and the Shield pool, from the one config every chain
 # constant lives in.
 nonos_nox_config = { path = "../nonos_nox_config" }
+# The work contracts' ids, words and calldata (abi/NOX_WORK_V1.md).
+nonos_nox_work = { path = "../nonos_nox_work" }
 # The ACCOUNT of the meter: the address a Shield withdraw funds.
 nonos_payment_proto = { path = "../payment_proto" }
 nonos_market_proto = { path = "../market_proto" }

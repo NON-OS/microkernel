@@ -19,7 +19,10 @@
  * raw words, read strictly). allowance: one uint256. bondOf: payee,
  * publisherKey, amount net of slashes, unlockAt, slashed. deliveryAgentOf: one address. releaseOf:
  * releaseHash, bondId, publishedAt, withdrawn. anchoredAt: one uint64.
- * credit: one uint256. Any other count or shape is not landed.
+ * credit: one uint256. listingOf: machineId, the nine words of the listing,
+ * active, stakeLocked, open. machineOf: operator, slot, attestations,
+ * status, exitAt, owner, akX, akY, release, bond, locked, rewardDebt. Any
+ * other count or shape is not landed.
  */
 
 use super::abi::{uint, word_u64};
@@ -44,6 +47,17 @@ pub fn landed(p: &Publisher, words: &[[u8; 32]]) -> bool {
         (WithdrawRelease { .. }, [_, _, _, gone]) => *gone == uint(1),
         (Anchor { .. }, [at]) => set(at),
         (WithdrawBondCredit { .. }, [credit]) => *credit == [0; 32],
+        (List { listing, statement, .. }, [machine, rest @ ..]) if rest.len() == 12 => {
+            *machine == statement.machine_id && rest[..9] == listing.words() && rest[9] == uint(1)
+        }
+        (
+            Register { registration: r, amount: a, .. },
+            [op, _, _, status, _, owner, x, y, _, held, ..],
+        ) => {
+            let who = address(op) == Some(r.operator) && address(owner) == Some(r.owner);
+            let key = *x == r.ak_x && *y == r.ak_y;
+            who && key && *status == uint(1) && amount(held).is_some_and(|h| h >= *a)
+        }
         _ => false,
     }
 }

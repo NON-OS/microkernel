@@ -25,6 +25,7 @@ nonos_secp256k1 = { path = "../nonos_secp256k1" }
 # The wallet NOX address and the Shield pool come from the config, and
 # a withdrawal to the meter reads its ACCOUNT.
 nonos_nox_config = { path = "../nonos_nox_config" }
+nonos_nox_work = { path = "../nonos_nox_work" }
 nonos_payment_proto = { path = "../payment_proto" }
 nonos_market_proto = { path = "../market_proto" }
 # Typed data the wallet signs through keyring op 30: the words and
