@@ -30,7 +30,7 @@ fn run(mut r: Recent, budget: u64, seed: u64) {
     let (mut asks, mut kept_bytes) = (0u64, std::collections::HashMap::new());
     for _ in 0..4000 {
         let (layer, expert) = ((rng.next() % 4) as usize, (rng.next() % 32) as usize);
-        if (rng.next() % 3) == 0 {
+        if rng.next().is_multiple_of(3) {
             let n = 1 + (rng.next() % (budget / 3 + 2)) as usize;
             let was = r.holds(layer, expert);
             r.keep(layer, expert, buf(n));
