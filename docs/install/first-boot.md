@@ -98,42 +98,42 @@ Amnesic starts the desktop. Install holds the answers in memory for the installe
 ## Where this comes from
 
 - What starts before setup
-  - The proofs panel before the handoff: `show_proofs`, `nonos-bootloader/src/display/boot/proofs/show.rs:32-47`.
-  - Setup before any desktop app, and none on Recovery: `spawn_desktop` and `skips_setup`, `src/userspace/init/spawn_plan/wizard_plan.rs:27-38`.
-  - Kept answers skip setup: `already_done` and `install_boot`, `userland/capsule_setup_wizard/src/main.rs:29-42`.
-  - No setup with `install = false`: `installFeatures`, `tools/nix/config.nix:143`.
-  - The `login` service starts clear: `paint_clear`, `userland/capsule_login/src/setup/run.rs:37-39`.
+  - The proofs panel before the handoff: `show_proofs`, [`nonos-bootloader/src/display/boot/proofs/show.rs:38-52`](../../nonos-bootloader/src/display/boot/proofs/show.rs#L38-L52 "show_proofs").
+  - Setup before any desktop app, and none on Recovery: `spawn_desktop` and `skips_setup`, [`src/userspace/init/spawn_plan/wizard_plan.rs:30-41`](../../src/userspace/init/spawn_plan/wizard_plan.rs#L30-L41 "skips_setup").
+  - Kept answers skip setup: `already_done` and `install_boot`, [`userland/capsule_setup_wizard/src/main.rs:40-53`](../../userland/capsule_setup_wizard/src/main.rs#L40-L53 "install_boot").
+  - No setup with `install = false`: `installFeatures`, [`tools/nix/config.nix:46`](../../tools/nix/config.nix#L46 "installFeatures").
+  - The `login` service starts clear: `paint_clear`, [`userland/capsule_login/src/setup/run.rs:39-41`](../../userland/capsule_login/src/setup/run.rs#L39-L41 "paint_clear").
 - Keys in setup
-  - Enter and Escape: `default_key`, `userland/capsule_setup_wizard/src/server/step.rs:23-28`.
-  - Moving in a list: `list_nav`, `userland/capsule_setup_wizard/src/server/step.rs:31-58`.
-  - Ctrl+Alt+Space: `cycle`, `userland/capsule_driver_ps2_input/src/poll/absorb.rs:66-74`, `userland/capsule_driver_usb_hid/src/hid/keyboard/push_key.rs:26-29`.
+  - Enter and Escape: `default_key`, [`userland/capsule_setup_wizard/src/server/step.rs:23-28`](../../userland/capsule_setup_wizard/src/server/step.rs#L23-L28 "default_key").
+  - Moving in a list: `list_nav`, [`userland/capsule_setup_wizard/src/server/step.rs:32-59`](../../userland/capsule_setup_wizard/src/server/step.rs#L32-L59 "list_nav").
+  - Ctrl+Alt+Space: `cycle`, [`userland/capsule_driver_ps2_input/src/poll/absorb.rs:39-47`](../../userland/capsule_driver_ps2_input/src/poll/absorb.rs#L39-L47 "cycle"), [`userland/capsule_driver_usb_hid/src/hid/keyboard/push_key.rs:25-28`](../../userland/capsule_driver_usb_hid/src/hid/keyboard/push_key.rs#L25-L28 "cycle").
 - The steps
-  - The step names: `STEP_LABELS`, `userland/capsule_setup_wizard/src/render/theme.rs:29`; each screen is a file under `userland/capsule_setup_wizard/src/render/screens/`.
-  - Keyboard layouts: `POLICY_LAYOUTS`, `userland/nonos_keymap/src/policy.rs:28`.
-  - Time zone keys: `on_key`, `userland/capsule_setup_wizard/src/render/screens/timezone.rs:44-50`.
-  - The three modes: `MODES`, `userland/capsule_setup_wizard/src/render/screens/mode.rs:17-18`, and the start on Install, `mode_sel`, `userland/capsule_setup_wizard/src/state.rs:70`.
-  - The network list, every 2 seconds, strongest first: `POLL_MS` and `refresh`, `userland/capsule_setup_wizard/src/network/poll.rs:13-55`.
+  - The step names: `STEP_LABELS`, [`userland/capsule_setup_wizard/src/render/theme.rs:29`](../../userland/capsule_setup_wizard/src/render/theme.rs#L29 "STEP_LABELS"); each screen is a file under `userland/capsule_setup_wizard/src/render/screens/`.
+  - Keyboard layouts: `POLICY_LAYOUTS`, [`userland/nonos_keymap/src/policy.rs:28`](../../userland/nonos_keymap/src/policy.rs#L28 "POLICY_LAYOUTS").
+  - Time zone keys: `on_key`, [`userland/capsule_setup_wizard/src/render/screens/timezone.rs:42-48`](../../userland/capsule_setup_wizard/src/render/screens/timezone.rs#L42-L48 "on_key").
+  - The three modes: `MODES`, [`userland/capsule_setup_wizard/src/render/screens/mode.rs:17-18`](../../userland/capsule_setup_wizard/src/render/screens/mode.rs#L17-L18 "MODES"), and the start on Install, `mode_sel`, [`userland/capsule_setup_wizard/src/state.rs:76`](../../userland/capsule_setup_wizard/src/state.rs#L76 "mode_sel").
+  - The network list, every 2 seconds, strongest first: `POLL_MS` and `refresh`, [`userland/capsule_setup_wizard/src/network/poll.rs:39-62`](../../userland/capsule_setup_wizard/src/network/poll.rs#L39-L62 "refresh").
   - Open networks refused: `OpenNetwork`, `userland/nonos_wifi_core/src/mlme/beacon.rs:50-51`.
-  - The remembered network stays behind: `gather`, `userland/nonos_disk/src/carry/gather.rs:35-90`.
-  - Downloads over Tor: `for_installs`, `userland/nonos_route_link/src/chosen.rs:50-52`.
-  - The privacy statements: `FACTS`, `userland/capsule_setup_wizard/src/render/screens/privacy.rs:10-18`.
-  - Random MAC addresses: `draw`, `userland/capsule_driver_e1000/src/init/station_address.rs:24-26`; `program`, `userland/capsule_driver_rtl8169/src/init/mac.rs:27-29`; `draw`, `userland/capsule_driver_rtl8821ce/src/station.rs:24-26`; for the drivers the screen does not name, `apply`, `userland/nonos_mac/src/local.rs:53`.
-  the starting row of - The Qwen step: `default_row`, `userland/capsule_setup_wizard/src/qwen/default.rs:78-86`, and `STICK_TIER`, `userland/capsule_model_fetch/src/need.rs:96`.
-  - Installed software: `MODES`, `userland/capsule_setup_wizard/src/render/screens/local_software.rs:24-30`.
+  - The remembered network stays behind: `gather`, [`userland/nonos_disk/src/carry/gather.rs:35-90`](../../userland/nonos_disk/src/carry/gather.rs#L35-L90 "gather").
+  - Downloads over Tor: `for_installs`, [`userland/nonos_route_link/src/chosen.rs:46-48`](../../userland/nonos_route_link/src/chosen.rs#L46-L48 "for_installs").
+  - The privacy statements: `FACTS`, [`userland/capsule_setup_wizard/src/render/screens/privacy.rs:10-18`](../../userland/capsule_setup_wizard/src/render/screens/privacy.rs#L10-L18 "FACTS").
+  - Random MAC addresses: `draw`, [`userland/capsule_driver_e1000/src/init/station_address.rs:24-26`](../../userland/capsule_driver_e1000/src/init/station_address.rs#L24-L26 "draw"); `program`, [`userland/capsule_driver_rtl8169/src/init/mac.rs:39-41`](../../userland/capsule_driver_rtl8169/src/init/mac.rs#L39-L41 "program"); `draw`, [`userland/capsule_driver_rtl8821ce/src/station.rs:25-27`](../../userland/capsule_driver_rtl8821ce/src/station.rs#L25-L27 "draw"); for the drivers the screen does not name, `apply`, [`userland/nonos_mac/src/local.rs:53`](../../userland/nonos_mac/src/local.rs#L53 "apply").
+  - The starting row of the Qwen step: `default_row`, [`userland/capsule_setup_wizard/src/qwen/default.rs:78-86`](../../userland/capsule_setup_wizard/src/qwen/default.rs#L78-L86 "default_row"), and `STICK_TIER`, [`userland/capsule_model_fetch/src/need.rs:95`](../../userland/capsule_model_fetch/src/need.rs#L95 "STICK_TIER").
+  - Installed software: `MODES`, [`userland/capsule_setup_wizard/src/render/screens/local_software.rs:24-30`](../../userland/capsule_setup_wizard/src/render/screens/local_software.rs#L24-L30 "MODES").
   - A refused answer named once on Review: `unsaved_told`, `userland/capsule_setup_wizard/src/render/screens/review.rs:69-80`.
 - What is kept, and where
-  - Applied to this session: `commit`, `userland/capsule_setup_wizard/src/render/screens/commit.rs:21`.
-  - Where the answers go by mode, Install holding them in memory: `answers_for`, `userland/capsule_setup_wizard/src/keep/choice.rs:43-49`, and `stage`, `userland/capsule_setup_wizard/src/keep/save.rs:52-66`.
-  - The installer adds the marker beside the answers: `carry`, `userland/nonos_disk/src/carry/setup.rs:42-49`.
-  - The paths: `ANSWERS_PATH` and `DONE_PATH`, `userland/policy_proto/src/setup_record/layout.rs:33-34`; `TOKEN`, `userland/capsule_setup_wizard/src/consent/restore.rs:24`; `PATH`, `userland/nonos_wifi_client/src/saved/file.rs:21`.
-  - Answers first, marker last, in the one mode that would keep them on this disk, USB live: `save`, `userland/capsule_setup_wizard/src/keep/save.rs:30-45`.
-  - The store written as it is: `block_device::write`, `src/syscall/microkernel/store_write.rs:55`.
+  - Applied to this session: `commit`, [`userland/capsule_setup_wizard/src/render/screens/commit.rs:21`](../../userland/capsule_setup_wizard/src/render/screens/commit.rs#L21 "commit").
+  - Where the answers go by mode, Install holding them in memory: `answers_for`, [`userland/capsule_setup_wizard/src/keep/choice.rs:43-49`](../../userland/capsule_setup_wizard/src/keep/choice.rs#L43-L49 "answers_for"), and `stage`, [`userland/capsule_setup_wizard/src/keep/save.rs:52-66`](../../userland/capsule_setup_wizard/src/keep/save.rs#L52-L66 "stage").
+  - The installer adds the marker beside the answers: `carry`, [`userland/nonos_disk/src/carry/setup.rs:42-49`](../../userland/nonos_disk/src/carry/setup.rs#L42-L49 "carry").
+  - The paths: `ANSWERS_PATH` and `DONE_PATH`, [`userland/policy_proto/src/setup_record/layout.rs:38-39`](../../userland/policy_proto/src/setup_record/layout.rs#L38-L39 "DONE_PATH"); `TOKEN`, [`userland/capsule_setup_wizard/src/consent/restore.rs:24`](../../userland/capsule_setup_wizard/src/consent/restore.rs#L24 "TOKEN"); `PATH`, [`userland/nonos_wifi_client/src/saved/file.rs:21`](../../userland/nonos_wifi_client/src/saved/file.rs#L21 "PATH").
+  - Answers first, marker last, in the one mode that would keep them on this disk, USB live: `save`, [`userland/capsule_setup_wizard/src/keep/save.rs:37-52`](../../userland/capsule_setup_wizard/src/keep/save.rs#L37-L52 "DONE_PATH").
+  - The store written as it is: `block_device::write`, [`src/syscall/microkernel/store_write.rs:53`](../../src/syscall/microkernel/store_write.rs#L53 "write").
 - When setup cannot start
-  - The 30-second wait: `STORE_WAIT_MS`, `userland/capsule_setup_wizard/src/keep/skip.rs:29`.
-  - The `[SETUP] not started:` line: `say`, `userland/capsule_setup_wizard/src/main.rs:51-53`.
+  - The 30-second wait: `STORE_WAIT_MS`, [`userland/capsule_setup_wizard/src/keep/skip.rs:29`](../../userland/capsule_setup_wizard/src/keep/skip.rs#L29 "STORE_WAIT_MS").
+  - The `[SETUP] not started:` line: `say`, [`userland/capsule_setup_wizard/src/keep/skip.rs:29-31`](../../userland/capsule_setup_wizard/src/keep/skip.rs#L29-L31 "STORE_WAIT_MS").
 - After setup
-  - Install hands the screen to the installer: `Ended::Installer` and `hand_over`, `src/userspace/init/supervisor/after_setup.rs:37-44`.
-  - Leaving the installer starts the desktop: `spawn_post_wizard`, `src/userspace/init/supervisor/after_install.rs:41-46`.
+  - Install hands the screen to the installer: `Ended::Installer` and `hand_over`, [`src/userspace/init/supervisor/after_setup.rs:43-48`](../../src/userspace/init/supervisor/after_setup.rs#L43-L48 "hand_over").
+  - Leaving the installer starts the desktop: `spawn_post_wizard`, [`src/userspace/init/supervisor/after_install.rs:45-48`](../../src/userspace/init/supervisor/after_install.rs#L45-L48 "spawn_post_wizard").
 
 ## See also
 

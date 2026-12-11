@@ -161,52 +161,52 @@ The two `refused with EIO` lines print when a program, such as the model fetcher
 ## Where this comes from
 
 - Collect what NONOS says
-  - 30 seconds or a key: `HOLD_S` in `nonos-bootloader/src/display/boot/refusal/hold.rs:17-31`.
-  - The refusal title and its three parts: `draw_card` in `nonos-bootloader/src/display/boot/refusal/draw.rs:29-48`.
-  - `log`, its words and `>`: `NEWEST` in `userland/capsule_terminal/src/command/builtin/log.rs:17-31`, and its two refusals in `run` at `userland/capsule_terminal/src/command/builtin/log.rs:33-50`.
-  - The first and the last 64 KiB: `HEAD` and `CAPACITY` in `src/sys/serial/tail.rs:27-32`, kept with `nonos-log-tail` or capsule serial output by `keep` in `src/sys/serial/tail.rs:51-52`; `hardened` and `airgapped` drop both, `standard` only the second: `tailFeatures` and each profile `drop` in `tools/nix/config.nix:81-118`.
-  - The serial log of a headless boot: `serial` in `tools/nonos_qemu/__main__.py:68-69`.
+  - 30 seconds or a key: `HOLD_S` in [`nonos-bootloader/src/display/boot/refusal/hold.rs:31-45`](../../nonos-bootloader/src/display/boot/refusal/hold.rs#L31-L45 "HOLD_S").
+  - The title of the refusal and its three parts: `draw_card` in [`nonos-bootloader/src/display/boot/refusal/draw.rs:29-48`](../../nonos-bootloader/src/display/boot/refusal/draw.rs#L29-L48 "draw_card").
+  - `log`, its words and `>`: `NEWEST` in [`userland/capsule_terminal/src/command/builtin/log.rs:30-44`](../../userland/capsule_terminal/src/command/builtin/log.rs#L30-L44 "NEWEST"), and its two refusals in `run` at [`userland/capsule_terminal/src/command/builtin/log.rs:30-47`](../../userland/capsule_terminal/src/command/builtin/log.rs#L30-L47 "NEWEST").
+  - The first and the last 64 KiB: `HEAD` and `CAPACITY` in [`src/sys/serial/tail.rs:27-32`](../../src/sys/serial/tail.rs#L27-L32 "CAPACITY"), kept with `nonos-log-tail` or capsule serial output by `keep` in [`src/sys/serial/tail.rs:51-52`](../../src/sys/serial/tail.rs#L51-L52 "keep"); `hardened` and `airgapped` drop both, `standard` only the second: `tailFeatures` and each profile `drop` in [`tools/nix/config.nix:96-133`](../../tools/nix/config.nix#L96-L133 "tailFeatures").
+  - The serial log of a headless boot: `serial` in [`tools/nonos_qemu/machine.py:76-77`](../../tools/nonos_qemu/machine.py#L76-L77 "serial").
 - The firmware does not start the stick
-  - The menu needs a graphics display: `run` in `nonos-bootloader/src/bootmenu/run.rs:35-38`.
-  - So does a refusal screen: `show_error_screen` in `nonos-bootloader/src/display/boot/error.rs:22-25`.
-  - The loader signed with the db key alone: `secure_boot` in `tools/nonos_seal/chain.py:97-104`.
+  - The menu needs a graphics display: `run` in [`nonos-bootloader/src/bootmenu/run.rs:43-46`](../../nonos-bootloader/src/bootmenu/run.rs#L43-L46 "run").
+  - So does a refusal screen: `show_error_screen` in [`nonos-bootloader/src/display/boot/error.rs:22-25`](../../nonos-bootloader/src/display/boot/error.rs#L22-L25 "show_error_screen").
+  - The loader signed with the db key alone: `secure_boot` in [`tools/nonos_seal/chain.py:97-104`](../../tools/nonos_seal/chain.py#L97-L104 "secure_boot").
 - The boot menu says REFUSED HERE
-  - The names under each entry: `missing` in `nonos-bootloader/src/bootmenu/ready.rs:51-66`.
+  - The names under each entry: `missing` in [`nonos-bootloader/src/bootmenu/ready.rs:55-70`](../../nonos-bootloader/src/bootmenu/ready.rs#L55-L70 "missing").
 - The loader stops
-  - The title from the start of the reason, or `Boot stopped`: `advice` in `nonos-bootloader/src/display/boot/refusal/advice.rs:28-41`.
-  - The kernel titles: `KERNEL` in `nonos-bootloader/src/display/boot/refusal/kernel.rs:22-49`.
-  - The rollback, policy and randomness titles: `PLATFORM` in `nonos-bootloader/src/display/boot/refusal/platform.rs:21-36`.
-  - The `Rollback: tpm floor` reason: `enforce_floor` in `nonos-bootloader/src/boot/crypto/rollback/floor.rs:28-39`.
-  - The NX and 36-bit reasons: `verify_hardware_requirements` in `nonos-bootloader/src/boot/security/hardware.rs:27-35`.
-  - A TPM needed for Hardened and Air-Gapped: `Floor::Refuse` in `nonos-bootloader/src/boot/crypto/rollback/floor.rs:41-51`.
-  - The floor not raised: `raise_failed` in `nonos-bootloader/src/boot/crypto/rollback/raise.rs:33-45`.
-  - The per-key titles, never reached: `POLICY` in `nonos-bootloader/src/display/boot/refusal/policy.rs:28`, against `enforce_policy` in `nonos-bootloader/src/boot/security/policy.rs:28-39`.
+  - The title from the start of the reason, or `Boot stopped`: `advice` in [`nonos-bootloader/src/display/boot/refusal/advice.rs:29-42`](../../nonos-bootloader/src/display/boot/refusal/advice.rs#L29-L42 "advice").
+  - The kernel titles: `KERNEL` in [`nonos-bootloader/src/display/boot/refusal/kernel.rs:22-49`](../../nonos-bootloader/src/display/boot/refusal/kernel.rs#L22-L49 "KERNEL").
+  - The rollback, policy and randomness titles: `PLATFORM` in [`nonos-bootloader/src/display/boot/refusal/platform.rs:21-36`](../../nonos-bootloader/src/display/boot/refusal/platform.rs#L21-L36 "PLATFORM").
+  - The `Rollback: tpm floor` reason: `enforce_floor` in [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:30-41`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L30-L41 "enforce_floor").
+  - The NX and 36-bit reasons: `verify_hardware_requirements` in [`nonos-bootloader/src/boot/security/hardware.rs:27-35`](../../nonos-bootloader/src/boot/security/hardware.rs#L27-L35 "verify_hardware_requirements").
+  - A TPM needed for Hardened and Air-Gapped: `Floor::Refuse` in [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:52-62`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L52-L62 "Refuse").
+  - The floor not raised: `raise_failed` in [`nonos-bootloader/src/boot/crypto/rollback/raise.rs:35-47`](../../nonos-bootloader/src/boot/crypto/rollback/raise.rs#L35-L47 "raise_failed").
+  - The per-key titles, never reached: `POLICY` in [`nonos-bootloader/src/display/boot/refusal/policy.rs:29`](../../nonos-bootloader/src/display/boot/refusal/policy.rs#L29 "POLICY"), against `enforce_policy` in [`nonos-bootloader/src/boot/security/policy.rs:28-39`](../../nonos-bootloader/src/boot/security/policy.rs#L28-L39 "enforce_policy").
 - The kernel stops
-  - `NONOS BOOT STOPPED`, a step and a detail: `stop` in `src/boot/stop.rs:25-41`.
-  - The two loader checks: `refuse_unchecked_loader` in `src/kernel_core/init/entry/loader_refusal.rs:31-49`.
-  - No installer in the image: `refuse_install_without_installer` in `src/kernel_core/init/entry/install_refusal.rs:38-51`.
+  - `NONOS BOOT STOPPED`, a step and a detail: `stop` in [`src/boot/stop.rs:25-41`](../../src/boot/stop.rs#L25-L41 "TITLE").
+  - The two loader checks: `refuse_unchecked_loader` in [`src/kernel_core/init/entry/loader_refusal.rs:31-49`](../../src/kernel_core/init/entry/loader_refusal.rs#L31-L49 "refuse_unchecked_loader").
+  - No installer in the image: `refuse_install_without_installer` in [`src/kernel_core/init/entry/install_refusal.rs:38-51`](../../src/kernel_core/init/entry/install_refusal.rs#L38-L51 "refuse_install_without_installer").
 - Programs that do not start
-  - What each mode refuses: `refused` in `src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs:21-39`.
-  - The `[PROFILE]` line: `check` in `src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:31-44`.
+  - What each mode refuses: `refused` in [`src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs:35-46`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs#L35-L46 "refused").
+  - The `[PROFILE]` line: `check` in [`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:31-44`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L31-L44 "check").
 - Setup and Wi-Fi
   - `card not supported yet`: `NoAirPath` in `userland/nonos_wifi_client/src/driver/stage.rs:60`.
-  - The join lines: `join_text` in `userland/nonos_wifi_client/src/driver/join_text.rs:15-34`.
+  - The join lines: `join_text` in [`userland/nonos_wifi_client/src/driver/join_text.rs:18-37`](../../userland/nonos_wifi_client/src/driver/join_text.rs#L18-L37 "join_text").
   - Why a network was not remembered: `text` in `userland/nonos_wifi_client/src/saved/error.rs:31-36`.
 - The installer
-  - The Welcome messages: `load` in `userland/capsule_install/src/install/source/load.rs:51-64`.
-  - No disk, and RST or VMD: `NO_DISK` and `RAID` in `userland/capsule_install/src/install/ui/screens/disks.rs:34-36`.
-  - The boot disk not offered: `withheld` in `userland/nonos_blk_client/src/disks/rows.rs:45-59`.
-  - Too small, a refused transfer, a failed read-back: `WriteError` in `userland/nonos_disk/src/writer/error_text.rs:26-41`.
-  - 4096-byte blocks: `refusal` in `userland/nonos_blk_client/src/disks/describe.rs:48-56`.
-  - The store still loading: `store_settled` in `userland/capsule_install/src/install/job/plan.rs:45-47`.
-  - Stopped by you: `Outcome` in `userland/capsule_install/src/install/event/cancel.rs:39-50`.
-  - The Stopped screen: `paint` in `userland/capsule_install/src/install/ui/screens/failed.rs:39-77`.
+  - The Welcome messages: `load` in [`userland/capsule_install/src/install/source/load.rs:52-65`](../../userland/capsule_install/src/install/source/load.rs#L52-L65 "load").
+  - No disk, and RST or VMD: `NO_DISK` and `RAID` in [`userland/capsule_install/src/install/ui/screens/disks.rs:34-36`](../../userland/capsule_install/src/install/ui/screens/disks.rs#L34-L36 "NO_DISK").
+  - The boot disk not offered: `withheld` in [`userland/nonos_blk_client/src/disks/rows.rs:46-60`](../../userland/nonos_blk_client/src/disks/rows.rs#L46-L60 "withheld").
+  - Too small, a refused transfer, a failed read-back: `WriteError` in [`userland/nonos_disk/src/writer/error_text.rs:26-41`](../../userland/nonos_disk/src/writer/error_text.rs#L26-L41 "WriteError").
+  - 4096-byte blocks: `refusal` in [`userland/nonos_blk_client/src/disks/describe.rs:50-58`](../../userland/nonos_blk_client/src/disks/describe.rs#L50-L58 "refusal").
+  - The store still loading: `store_settled` in [`userland/capsule_install/src/install/job/plan.rs:45-47`](../../userland/capsule_install/src/install/job/plan.rs#L45-L47 "store_settled").
+  - Stopped by you: `Outcome` in [`userland/capsule_install/src/install/event/cancel.rs:39-50`](../../userland/capsule_install/src/install/event/cancel.rs#L39-L50 "Outcome").
+  - The Stopped screen: `paint` in [`userland/capsule_install/src/install/ui/screens/failed.rs:39-77`](../../userland/capsule_install/src/install/ui/screens/failed.rs#L39-L77 "paint").
 - After installing
-  - `[DATA] no machine key` and `MachineKey`: `open_machine_volume` in `src/fs/blockfs_volume/open_machine.rs:73-77`.
-  - `Unopenable`, and `[DATA] formatted a volume of` on the console: `mount_or_format` in `src/fs/blockfs_volume/mount_or_format.rs:64-76`.
-  - The live boot line: `LEAST` in `src/fs/blockfs_volume/session.rs:34-44`.
-  - The `refused with EIO` lines on the console: `ERRNO_IO` in `src/syscall/microkernel/data/errno.rs:47-53`.
-  - The amnesic refusal: `require_persistent` in `userland/capsule_vfs/src/server/handlers/persist_gate.rs:40-47`.
+  - `[DATA] no machine key` and `MachineKey`: `open_machine_volume` in [`src/fs/blockfs_volume/open_machine.rs:36-40`](../../src/fs/blockfs_volume/open_machine.rs#L36-L40 "open_machine_volume").
+  - `Unopenable`, and `[DATA] formatted a volume of` on the console: `mount_or_format` in [`src/fs/blockfs_volume/mount_or_format.rs:76-80`](../../src/fs/blockfs_volume/mount_or_format.rs#L76-L80 "Unopenable").
+  - The live boot line: `LEAST` in [`src/fs/blockfs_volume/session.rs:37-47`](../../src/fs/blockfs_volume/session.rs#L37-L47 "LEAST").
+  - The `refused with EIO` lines on the console: `ERRNO_IO` in [`src/syscall/microkernel/data/errno.rs:53-56`](../../src/syscall/microkernel/data/errno.rs#L53-L56 "ERRNO_IO").
+  - The amnesic refusal: `require_persistent` in [`userland/capsule_vfs/src/server/handlers/persist_gate.rs:40-47`](../../userland/capsule_vfs/src/server/handlers/persist_gate.rs#L40-L47 "require_persistent").
 
 ## See also
 
