@@ -24,7 +24,7 @@ use nonos_city::world::layout::block_origin;
 use nonos_city::City;
 
 use super::bloom::bloom;
-use super::chunks::Chunks;
+use super::chunks::{Chunks, Key};
 use super::crowd::crowd;
 use super::furniture::furniture;
 use super::gbuf::Gbuf;
@@ -91,6 +91,16 @@ impl Neon {
         furniture(&mut self.g, &view, &tiles, city.power.load_permille, now);
         super::hall::draw(&mut self.g, &view, city, now);
         super::plant::draw(&mut self.g, &view, city.power.load_permille, now);
+        let blocks: Vec<Key> = self
+            .chunks
+            .used
+            .iter()
+            .copied()
+            .filter(|&k| self.chunks.near(&view, k, w, h))
+            .collect();
+        super::traffic::traffic(&mut self.g, &view, &blocks, now);
+        super::drones::drones(&mut self.g, &view, &blocks, now);
+        super::drones::walkers(&mut self.g, &view, &blocks, now);
         for p in crowd(city, now) {
             super::avatar::draw(&mut self.g, &view, &p);
         }

@@ -76,6 +76,9 @@ pub fn tower(g: &mut Gbuf, view: &View, s: &Spec, (cu, cv): (i64, i64), now: u64
         floor += n;
         top = Some((b.u0, b.v0, b.z1, w));
     }
+    if let Some((u, v, z, w)) = top.filter(|_| s.state.risen < s.floors) {
+        super::drones::builders(g, view, (u, v, z), w, now);
+    }
     if let Some((u, v, z, w)) = top.filter(|_| s.state.risen >= s.floors) {
         match s.crown {
             Crown::Spire => spire(g, view, (u, v, z), w, beacon(s)),
