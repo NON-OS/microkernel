@@ -28,21 +28,26 @@ pub struct Entry {
 impl Entry {
     /// The bytes of the digest; None if the text is not 64 lower-case hex digits.
     pub fn digest(&self) -> Option<[u8; 32]> {
-        let b = self.sha256.as_bytes();
-        let nibble = |c: u8| match c {
-            b'0'..=b'9' => Some(c - b'0'),
-            b'a'..=b'f' => Some(c - b'a' + 10),
-            _ => None,
-        };
-        let mut out = [0u8; 32];
-        if b.len() != 64 {
-            return None;
-        }
-        for (o, pair) in out.iter_mut().zip(b.chunks_exact(2)) {
-            *o = nibble(pair[0])? << 4 | nibble(pair[1])?;
-        }
-        Some(out)
+        hex32(self.sha256)
     }
+}
+
+/// 64 lower-case hex digits as 32 bytes; None for anything else.
+pub fn hex32(text: &str) -> Option<[u8; 32]> {
+    let b = text.as_bytes();
+    let nibble = |c: u8| match c {
+        b'0'..=b'9' => Some(c - b'0'),
+        b'a'..=b'f' => Some(c - b'a' + 10),
+        _ => None,
+    };
+    let mut out = [0u8; 32];
+    if b.len() != 64 {
+        return None;
+    }
+    for (o, pair) in out.iter_mut().zip(b.chunks_exact(2)) {
+        *o = nibble(pair[0])? << 4 | nibble(pair[1])?;
+    }
+    Some(out)
 }
 
 #[rustfmt::skip]

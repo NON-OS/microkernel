@@ -22,6 +22,7 @@
 extern crate alloc;
 
 pub mod catalogue;
+pub mod fits;
 pub mod engine;
 pub mod forward;
 pub mod gguf;
