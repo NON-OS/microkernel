@@ -29,6 +29,10 @@ REFUSED = {
     "member gate": "ks: DynArray[address, 3]\n@external\ndef f():\n    assert msg.sender in self.ks\n",
     "selfdestruct": "@external\ndef f():\n    selfdestruct(msg.sender)\n",
     "delegate": "@external\ndef f(t: address):\n    raw_call(t, b'', is_delegate_call=True)\n",
+    "plain raw call": "@external\ndef f(t: address):\n    raw_call(t, b'')\n",
+    "static by variable": "@external\ndef f(t: address, k: bool):\n"
+                          "    raw_call(t, b'', is_static_call=k)\n",
+    "static false": "@external\ndef f(t: address):\n    raw_call(t, b'', is_static_call=False)\n",
     "proxy": "@external\ndef f(t: address):\n    x: address = create_minimal_proxy_to(t)\n",
     "blueprint": "@external\ndef f(t: address):\n    x: address = create_from_blueprint(t)\n",
     "origin": "@external\ndef f() -> address:\n    return tx.origin\n",
@@ -47,6 +51,10 @@ ALLOWED = {
     "paired contract": "settlement: immutable(address)  # paired: the settlement it serves\n"
                        "@deploy\ndef __init__(s: address):\n    settlement = s\n"
                        "@external\ndef f():\n    assert msg.sender == settlement\n",
+    "static call": "@external\n@view\ndef f(t: address) -> bool:\n"
+                   "    ok: bool = False\n    out: Bytes[32] = b''\n"
+                   "    ok, out = raw_call(t, b'', max_outsize=32, is_static_call=True,"
+                   " revert_on_failure=False)\n    return ok\n",
     "settle names": "@external\ndef settle():\n    pass\n@external\ndef settled() -> bool:\n"
                     "    return True\n",
 }

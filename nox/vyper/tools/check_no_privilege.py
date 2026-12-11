@@ -5,8 +5,9 @@
 """Fails on any privileged or upgrade path in the NOX Vyper sources (E10).
 
 Each file is parsed by the parser of the pinned compiler and refused when:
-- it calls selfdestruct, raw_call (the only route to a delegate call) or a
-  builtin that deploys code (create_minimal_proxy_to, create_forwarder_to,
+- it calls selfdestruct, raw_call (the only route to a delegate call) other
+  than a static call (is_static_call=True, which can neither delegate nor
+  change state, as to a precompile), or a builtin that deploys code (create_minimal_proxy_to, create_forwarder_to,
   create_copy_of, create_from_blueprint);
 - it reads tx.origin;
 - it compares msg.sender with a contract-wide value (a storage variable,
@@ -22,6 +23,15 @@ import sys
 
 import vyper.ast as va
 from vyper.ast import nodes
+
+def _static(call):
+    """A raw_call with is_static_call=True written as a literal and no
+    is_delegate_call: a call that cannot delegate or write."""
+    kw = {k.arg: k.value for k in call.keywords}
+    static = kw.get("is_static_call")
+    return (isinstance(static, nodes.NameConstant) and static.value is True
+            and "is_delegate_call" not in kw)
+
 
 BANNED_CALLS = {
     "selfdestruct", "raw_call", "create_minimal_proxy_to", "create_forwarder_to",
@@ -73,6 +83,8 @@ def findings(source, name="<source>"):
             out.append(f"{name}:{fn.lineno}: governance function {fn.name}")
     for c in tree.get_descendants(nodes.Call):
         if isinstance(c.func, nodes.Name) and c.func.id in BANNED_CALLS:
+            if c.func.id == "raw_call" and _static(c):
+                continue
             out.append(f"{name}:{c.lineno}: banned call {c.func.id}")
     for a in tree.get_descendants(nodes.Attribute):
         if a.attr == "origin" and isinstance(a.value, nodes.Name) and a.value.id == "tx":
