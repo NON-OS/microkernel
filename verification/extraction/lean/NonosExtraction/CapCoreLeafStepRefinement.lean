@@ -7,9 +7,9 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-One step of the walk of the revoke keeps the index well-formed: emptying a leaf with
-`slot::put` (`idxOk_put_leaf`), on the extracted code of
-`src/capabilities/core/slot.rs` and `links.rs`. The leaf leaves its parent
+One step of the walk of the revoke keeps the index well-formed: emptying a slot with
+`slot::put` (`idxOk_put_none`, and for a leaf `idxOk_put_leaf`), on the extracted code of
+`src/capabilities/core/slot.rs` and `links.rs`. The slot leaves its parent
 child list, the list closes over the gap, and no other list changes.
 -/
 
@@ -25,9 +25,10 @@ namespace NonosExtraction.CapCoreView
 theorem cell_of_parV {t : Tables} {c p : SlotRef} (h : parV t c = some p) : cell t c ≠ none := by
   intro hn; unfold parV at h; rw [hn] at h; cases h
 
-/-- **Emptying a leaf keeps the index well-formed.** -/
-theorem idxOk_put_leaf {t : Tables} (O : IdxOk t) {x p : SlotRef} (hp : parV t x = some p)
-    (hleaf : (lnk t x).first = none) : IdxOk (putV t x none) := by
+/-- **Emptying a slot keeps the index well-formed**, whether or not
+    capabilities still name it as their parent: their list stays where it was. -/
+theorem idxOk_put_none {t : Tables} (O : IdxOk t) {x p : SlotRef} (hp : parV t x = some p) :
+    IdxOk (putV t x none) := by
   have hc := cell_of_parV hp
   obtain ⟨L, hs, hd, hm⟩ := O.inv p
   have hxL : x ∈ L := (hm x).2 hp
@@ -171,5 +172,9 @@ theorem idxOk_put_leaf {t : Tables} (O : IdxOk t) {x p : SlotRef} (hp : parV t x
       · rename_i hz; subst hz; exact Or.inr ⟨rfl, DescV.child hp⟩
       · exact Or.inl rfl
     exact O.acyc y (descV_of_cleared cl hy)
+
+/-- **Emptying a leaf keeps the index well-formed.** -/
+theorem idxOk_put_leaf {t : Tables} (O : IdxOk t) {x p : SlotRef} (hp : parV t x = some p)
+    (_hleaf : (lnk t x).first = none) : IdxOk (putV t x none) := idxOk_put_none O hp
 
 end NonosExtraction.CapCoreView
