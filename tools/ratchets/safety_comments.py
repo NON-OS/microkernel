@@ -27,6 +27,8 @@ each file held when the list was made. A file over its count fails, so a
 new bare block, short reason or address may not land; a file under it fails
 until --shrink lowers the line, so the list stays exact.
 
+Upstream copies (VENDORED) count only in files that carry a NONOS change.
+
 Usage, from the repository root:
     python3 tools/ratchets/safety_comments.py             check
     python3 tools/ratchets/safety_comments.py --shrink    lower fixed counts
@@ -44,6 +46,14 @@ from safety_scan import scan, self_test  # noqa: E402
 ROOTS = ("src", "userland", "nonos-bootloader", "nonos-mldsa65", "nonos-sign")
 LIST = Path("tools/ratchets/safety-comments.txt")
 SKIP = ("/target/", "/.lake/", "/vendor/")
+# Upstream copies (crates.io releases, the Rust std tests): a file here counts
+# only once it carries a NONOS change, which every port so far names.
+VENDORED = ("userland/upstream-src/", "userland/capsule_std_tests/src/")
+
+
+def ours(rel, text):
+    """Whether `rel` is NONOS code: outside VENDORED, or changed for NONOS."""
+    return not rel.startswith(VENDORED) or "nonos" in text.lower()
 
 
 def found(root):
@@ -53,7 +63,10 @@ def found(root):
             rel = f.relative_to(root).as_posix()
             if any(s in "/" + rel for s in SKIP):
                 continue
-            for kind, n in scan(f.read_text(errors="replace")).items():
+            text = f.read_text(errors="replace")
+            if not ours(rel, text):
+                continue
+            for kind, n in scan(text).items():
                 rows[(kind, rel)] = n
     return rows
 
