@@ -37,7 +37,8 @@ impl Terminal {
         let was = if tab == (self.active, self.tabs.len()) { self.key_at } else { 0 };
         let repaint = outcome == EventOutcome::Repaint;
         self.key_at = super::key_timing::timed_from(was, now, key, repaint);
-        self.line_only = key && outcome == EventOutcome::Repaint && self.frame_key() == before;
+        // Palette keys change an overlay outside the shell input row.
+        self.line_only = key && repaint && !self.palette.open && self.frame_key() == before;
         self.uptime_only = false;
         self.whole_owed |= outcome == EventOutcome::Repaint && !self.line_only;
         if outcome == EventOutcome::Close {
