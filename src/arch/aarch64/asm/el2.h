@@ -24,6 +24,9 @@
  *                 With E2H it takes the layout of CPACR_EL1, where 0 traps:
  *                 FPEN, and ZEN with SVE and SMEN with SME, all 0b11
  *   ZCR_EL2       LEN at its largest, so the vector length of EL1 is uncapped
+ *   SMCR_EL2      with SME, LEN at its largest, so EL1 streaming vector
+ *                 length is uncapped, and EZT0 with SME2, or a ZT0 move
+ *                 at EL1 or EL0 traps here
  *   HSTR_EL2      no trapped system registers
  *   HFG*TR_EL2    with fine-grained traps, none set
  *   HCRX_EL2      with it present, every extra control off
@@ -103,7 +106,16 @@
     mov     x9, #0xf
     msr     S3_4_C1_C2_0, x9            /* ZCR_EL2 */
 
-6:  mrs     x9, id_aa64mmfr0_el1
+6:  cbz     x12, 62f
+    mov     x9, #0xf                    /* LEN at its largest */
+    mrs     x11, S3_0_C0_C4_5           /* ID_AA64SMFR0_EL1 */
+    ubfx    x11, x11, #56, #4           /* SMEver: SME2 and on */
+    cbz     x11, 61f
+    orr     x9, x9, #(1 << 30)          /* EZT0 */
+61: msr     S3_4_C1_C2_6, x9            /* SMCR_EL2 */
+    isb
+
+62: mrs     x9, id_aa64mmfr0_el1
     ubfx    x9, x9, #56, #4             /* FGT */
     cbz     x9, 7f
     msr     S3_4_C1_C1_4, xzr           /* HFGRTR_EL2 */

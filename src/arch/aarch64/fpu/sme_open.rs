@@ -29,7 +29,24 @@ const CPACR_SMEN: u64 = 0b11 << 24;
 /// own. 3 is 512 bits.
 pub const SMCR_LEN_M5: u64 = 3;
 
-/// Let EL1 use SME, with SMCR_EL1.LEN at `len`; then the granted SVL.
+/// SMCR_ELx.EZT0 on a core with SME2 (ID_AA64SMFR0_EL1.SMEver at least
+/// 1): without it a ZT0 move traps, at EL1 too.
+fn ezt0() -> u64 {
+    let smfr0: u64;
+    // SAFETY: an EL1 read of an ID register, which has no side effect and
+    // reads as zero on a core without SME.
+    unsafe {
+        asm!("mrs {}, s3_0_c0_c4_5", out(reg) smfr0, options(nomem, nostack, preserves_flags))
+    };
+    if (smfr0 >> 56) & 0xf >= 1 {
+        1 << 30
+    } else {
+        0
+    }
+}
+
+/// Let EL1 use SME, with SMCR_EL1.LEN at `len` and EZT0 on an SME2 core;
+/// then the granted SVL.
 ///
 /// # Safety
 /// The core has SME (ID_AA64PFR1_EL1.SME at least 1) and EL2, if any,
@@ -40,7 +57,7 @@ pub unsafe fn open(len: u64) -> usize {
     unsafe {
         asm!("mrs {t}, cpacr_el1", "orr {t}, {t}, {s}", "msr cpacr_el1, {t}", "isb",
             t = out(reg) _, s = in(reg) CPACR_SMEN, options(nostack));
-        asm!("msr S3_0_C1_C2_6, {}", "isb", in(reg) len & 0xf, options(nostack));
+        asm!("msr S3_0_C1_C2_6, {}", "isb", in(reg) (len & 0xf) | ezt0(), options(nostack));
         aarch64_sme_svl() as usize
     }
 }
