@@ -263,9 +263,9 @@ Views: `feeBps()`, `GRACE()`, `deposited(bytes32)`, `settled(bytes32)`,
 
 Events (the channel event is the meter, unchanged):
 
-    ChannelOpened(bytes32 channelId, address payer, address payee,
-                  bytes32 listingId, uint256 amount, uint64 expiry,
-                  uint64 openNonce, address reclaimTo)
+    ChannelOpened(bytes32 indexed channelId, address indexed payer,
+                  address indexed payee, bytes32 listingId, uint256 amount,
+                  uint64 expiry, uint64 openNonce, address reclaimTo)
     ChannelSettled(bytes32 indexed channelId, uint256 cumulative, uint256 paid)
     ChannelClosed(bytes32 indexed channelId, uint256 refunded)
     Listed(bytes32 indexed listingId, bytes32 indexed machineId, uint8 kind,

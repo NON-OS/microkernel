@@ -7,9 +7,9 @@ pragma solidity 0.8.31;
 /// section 7).
 interface IWorkEvents {
     event ChannelOpened(
-        bytes32 channelId,
-        address payer,
-        address payee,
+        bytes32 indexed channelId,
+        address indexed payer,
+        address indexed payee,
         bytes32 listingId,
         uint256 amount,
         uint64 expiry,
