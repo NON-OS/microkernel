@@ -35,6 +35,8 @@ import re
 import sys
 from pathlib import Path
 
+import stated_externals
+
 STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 
 # bv_decide names its axiom after the theorem that used it, so the register
@@ -101,6 +103,11 @@ def main():
         mark = ' ' if covered(name, stated) else '!'
         print('  %s %-58s %d' % (mark, name, found[name]))
 
+    externals = stated_externals.unstated(root, register)
+    for _, f, name in externals:
+        print('%s: %s is defined by hand and not named in the register'
+              % (f, name), file=sys.stderr)
+
     if unstated:
         print('\nthese axioms are not mentioned in %s:' % args.register,
               file=sys.stderr)
@@ -109,7 +116,7 @@ def main():
         print('\nAdd each one with what it models and why it is not a proof '
               'axiom. Do not widen the gate to make this pass.', file=sys.stderr)
         return 1
-    return 0
+    return 1 if externals else 0
 
 
 if __name__ == '__main__':

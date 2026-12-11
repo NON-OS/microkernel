@@ -215,6 +215,25 @@ is tested on the host in kernel_proofs `syscall/index_tests.rs`.
 `usize::div_ceil`, which sizes the bitmap, is defined there by its documented
 behaviour.
 
+## Tide direct-read rules, defined rather than assumed
+
+`ImportRead`, the extraction of the bounds rule
+(`src/hardware/block_device/import_read_rule.rs`) and the lend rule
+(`src/hardware/broker/dma/import/lend_rule.rs`), calls two standard-library
+functions Aeneas has no model for. `ImportRead/FunsExternal.lean` defines
+each by the behaviour the Rust standard library documents; neither is an
+axiom:
+
+- **`u64::div_ceil`**: the quotient rounded up, failing on a zero divisor
+  as Rust panics on one. `div_ceil_val` in `ImportReadRefinement.lean`
+  proves the definition computes `a / b` plus one when there is a
+  remainder, and every bound on sectors and pages rests on that.
+- **`Option::ok_or`**: `Some` to `Ok`, `None` to the error given, as
+  `Policy/FunsExternal.lean` defines it.
+
+`tools/ratchets/stated_externals.py`, run with `stated_axioms.py`, fails
+when a hand-made definition under the extraction is not named here.
+
 ## Adding one
 
 If a new axiom appears, the gate fails and the fix is to add it here with what it
