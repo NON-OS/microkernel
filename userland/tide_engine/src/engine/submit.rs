@@ -83,7 +83,7 @@ impl Engine {
         max: usize,
     ) -> Result<(Vec<u32>, u64, EndState, u64), i32> {
         let r = self.session_mut(session)?.request.as_mut().ok_or(errno::ENOENT)?;
-        let end = r.produced.len().min(r.delivered + max);
+        let end = r.produced.len().min(r.delivered.saturating_add(max));
         let tokens = r.produced[r.delivered..end].to_vec();
         let position = r.start_position + r.n_input as u64 + r.delivered as u64;
         r.delivered = end;

@@ -71,6 +71,7 @@ fn a_session_runs_to_its_length_and_polls_its_tokens() {
     assert_eq!(receipt.input_sha256, token_digest([1, 2, 3]));
     assert_eq!((receipt.n_input, receipt.n_output, receipt.start_position), (3, 6, 0));
     assert_eq!(e.poll(s, 100).unwrap().0, Vec::<u32>::new(), "a token is handed out once");
+    assert_eq!(e.poll(s, usize::MAX).unwrap().0, Vec::<u32>::new(), "any max is a bound");
     // The next request continues the context, the last token included.
     let r2 = e.submit(s, ask(&[9], 2)).unwrap();
     let again = drain(&mut e, &mut run, &[r2]).remove(0);
