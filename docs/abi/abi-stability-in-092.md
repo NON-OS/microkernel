@@ -29,8 +29,8 @@ The published files still disagree with the code in places. Where they differ,
 the code decides, and these pages follow it:
 
 - The argument lists in `abi/syscalls.toml` are checked for their length only,
-  and only where the `ARM` pattern of `check_syscall_args.py` finds the call
-  dispatch arm under `src/syscall/microkernel/dispatch/`
+  and only where the `ARM` pattern of `check_syscall_args.py` finds the
+  dispatch arm of the call under `src/syscall/microkernel/dispatch/`
   (`scripts/check_syscall_args.py:17-40`): 105 calls at this commit, with the
   other 25 unchecked. Several lists are wrong. For `MICL`, the file puts an op
   code second, while `sys_ipc_call` takes no op code and ends with a timeout

@@ -13,15 +13,15 @@ runs:
 - `RegisterService`: `caller_has_register_right` accepts it, or `Admin`, before
   a capsule may claim a runtime-registrable name
   (`src/services/registry/auth/caller_has_register_right.rs:20-23`).
-- `SpawnBroker`: `attest` honours a capsule load `on_behalf_of` pid only for a
+- `SpawnBroker`: `attest` honours the `on_behalf_of` pid of a capsule load only for a
   caller holding it
   ([`src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs:40-49`](../../src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs#L40-L49 "attest")).
 - `ProcessControl`: `sys_kill` lets a holder, or an `Admin` holder, end a
   process it does not parent or supervise
   ([`src/syscall/microkernel/procstat_redact.rs:30-39`](../../src/syscall/microkernel/procstat_redact.rs#L30-L39 "sees_all")), and `sees_all` shows it the full
   process table ([`src/syscall/microkernel/procstat_redact.rs:30-35`](../../src/syscall/microkernel/procstat_redact.rs#L30-L35 "sees_all")).
-- `Keyring`: `gate_caller` refuses every operation of the kernel keyring
-  client to a caller without it
+- `Keyring`: `gate_caller` refuses every operation of the keyring
+  client of the kernel to a caller without it
   ([`src/security/keyring_capsule/capability.rs:30-39`](../../src/security/keyring_capsule/capability.rs#L30-L39 "gate_caller")). The only users of the client
   are `mount_volume` and `format_volume`, and nothing calls either
   ([`src/fs/blockfs_volume/mount_volume.rs:29-30`](../../src/fs/blockfs_volume/mount_volume.rs#L29-L30 "mount_volume"),
@@ -29,11 +29,11 @@ runs:
   0.9.2.
 - `Entropy`: no kernel code asks for it. The kernel client `get_stats` and
   `healthcheck`, the only code that did, had no callers and are deleted; the
-  the asks of kernel for random bytes need no capability.
+  asks of the kernel itself for random bytes need no capability.
 - Neither bit gates a capsule that sends to the `keyring` or `entropy_pool`
   endpoint itself. Both endpoints ask for `IPC` alone, as every service endpoint
   outside `NETWORK_SERVICES` does. The keyring capsule ties each request to the
-  the pid of the sender with `resolve_caller`
+  pid of the sender with `resolve_caller`
   ([`userland/capsule_keyring/src/server/caller.rs:22-29`](../../userland/capsule_keyring/src/server/caller.rs#L22-L29 "resolve_caller")). [Randomness and
   cryptography](../security/randomness-and-cryptography.md#who-may-call-them)
   describes the same direct path to the entropy and crypto services.

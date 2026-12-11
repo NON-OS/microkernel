@@ -13,7 +13,7 @@ Part of [The NONOS ABI](README.md).
   the groups `abi/caps.toml` publishes.
 - [Broker](broker.md): the calls a driver makes to the device
   [broker](../overview/glossary-hardware-broker.md#broker), the records they exchange, and the
-  the constants of the broker.
+  constants of the broker.
 - [IPC](ipc.md): the IPC calls, the message envelope, the limits, and the
   well-known service ports.
 

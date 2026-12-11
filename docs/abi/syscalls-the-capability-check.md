@@ -15,14 +15,14 @@ flowchart TD
     B & C & D & E & F -->|fails| H[EPERM]
 ```
 
-Before any handler runs, `Capability::resolve` takes the caller [capability
-token](../overview/glossary-boot-root-record.md#capability-token) and runs five checks in order
+Before any handler runs, `Capability::resolve` takes the [capability
+token](../overview/glossary-boot-root-record.md#capability-token) of the caller and runs five checks in order
 ([`src/syscall/contract/resolver/resolve.rs:30-42`](../../src/syscall/contract/resolver/resolve.rs#L30-L42 "check_token")). `check_token` verifies the
-token signature, its expiry and that it is not revoked
+signature of the token, its expiry and that it is not revoked
 ([`src/syscall/contract/resolver/check_session.rs:26-35`](../../src/syscall/contract/resolver/check_session.rs#L26-L35 "check_session_binding")). `check_session_binding`
 compares the boot session nonce of the token with the live one
 ([`src/syscall/contract/resolver/check_session.rs:26-35`](../../src/syscall/contract/resolver/check_session.rs#L26-L35 "check_session_binding")). `check_asid_binding`
-requires the token to name the caller address space
+requires the token to name the address space of the caller
 ([`src/syscall/contract/resolver/check_asid.rs:25-33`](../../src/syscall/contract/resolver/check_asid.rs#L25-L33 "check_asid_binding")). `check_revocation_epoch`
 refuses a token whose revocation epoch is below the current one of the process, which
 every revoke raises ([`src/syscall/contract/resolver/check_epoch.rs:25-33`](../../src/syscall/contract/resolver/check_epoch.rs#L25-L33 "check_revocation_epoch")).

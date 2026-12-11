@@ -19,7 +19,7 @@ cutting it down (`src/syscall/microkernel/narrow.rs:17-35`). Three calls do not:
 ([`src/syscall/microkernel/dispatch/process.rs:82`](../../src/syscall/microkernel/dispatch/process.rs#L82 "SYS_CAPSULE_LOAD")), and `sys_futex_wait` its
 expected value ([`src/syscall/microkernel/dispatch/process.rs:78`](../../src/syscall/microkernel/dispatch/process.rs#L78 "handle")).
 
-On x86_64 the header of the entry stub gives the convention: `rax` holds the
+On x86_64 the header of the entry stub itself gives the convention: `rax` holds the
 number and `r10` the fourth argument, because the CPU overwrites `rcx`
 ([`src/arch/x86_64/asm/syscall.S:2-5`](../../src/arch/x86_64/asm/syscall.S#L2-L5 "rcx")). The `syscall` instruction clobbers `rcx`
 and `r11`, and the stub restores the `rdi` of the caller, `rsi` and `rdx` before it

@@ -7,7 +7,7 @@ Part of [Syscalls](syscalls.md).
 A supervising capsule that holds `ForeignExec`, such as the [Linux
 personality](../overview/glossary-linux-personality.md#linux-personality), uses these to host
 programs the kernel has not verified. They exist on x86_64 and aarch64; each
-the guest register file of the architecture is in `src/arch/<arch>/guest`, behind
+guest register file of the architecture is in `src/arch/<arch>/guest`, behind
 `src/arch/guest.rs`. On riscv64 the `foreign` module is built from
 `foreign_absent.rs` instead (`src/process/mod.rs`), and every call in it returns
 `ERRNO_NOSYS`, -38 ([`src/process/foreign_absent.rs:26-33`](../../src/process/foreign_absent.rs#L26-L33 "ERRNO_NOSYS")). The register words

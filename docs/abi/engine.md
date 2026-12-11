@@ -8,8 +8,8 @@ models, caches and receipts stay local.
 
 ## Frames
 
-Every request and every reply is a 16-byte `frame_v1` and then the call
-body. A reply echoes the op, sets `flags.reply`, and carries `status`: 0, or
+Every request and every reply is a 16-byte `frame_v1` and then the
+body of the call. A reply echoes the op, sets `flags.reply`, and carries `status`: 0, or
 a negative errno from `abi/syscalls.toml` `[errors]`, in which case it has
 no body. A body that carries tokens ends in a `u32` array whose length a
 count field before it gives; a frame whose length disagrees with its counts
@@ -35,22 +35,22 @@ model as a read-only kernel object, shared by every session on it: a second
 agent on the same model adds only its own cache. `model_info_v1.streamed`
 says the model is larger than the memory of the engine and rides the tide from
 the SSD, a layer at a time. With `allow_fitted`, the engine may serve a
-fitted model (a compact model of the experts and neurons this machine work
+fitted model (a compact model of the experts and neurons the work of this machine
 uses, with the full model as fallback) only if it passed the same sealed
 tests as the full one; the receipt names whichever produced the tokens.
-engine.tide serves a fitted mixture when the model is streamed. A fitted
-the file of model is `tide.fitted.v1`, the SHA-256 of the full model, then per layer
+engine.tide serves a fitted mixture when the model is streamed. The file of a fitted
+model is `tide.fitted.v1`, the SHA-256 of the full model, then per layer
 a bitmap of the experts kept (expert e at bit e % 8 of byte e / 8), and
 the fitted digest is SHA-256 of that file. Its length follows from the
-the shape of model, so a host lays it on the disk plan beside the model
+shape of the model, so a host lays it on the disk plan beside the model
 (`tide-fit` writes it) and engine.tide imports it as
 `/tide-fitted-<digest in hex>` by digest and length, the kernel checking
 the hash, and serves it if it is a fit of the model opened and its
-experts fit the memory left. A fitted mixture gives the full model
-bits, so it passes every test the full model passes. Any other request
+experts fit the memory left. A fitted mixture gives the
+bits of the full model, so it passes every test the full model passes. Any other request
 is served the full model, and says why on the kernel log.
 
-A model split across files (gguf-split `-00001-of-0000N` parts) is named
+A model split across files (the gguf-split `-00001-of-0000N` parts) is named
 by the digest of its first part, the part that holds the metadata of the model; the
 engine opens the other parts the catalogue pins beside it, checks each
 against its own digest, and reads them as one model.
@@ -65,12 +65,12 @@ hibernated to the SSD as a kernel object and resumed exactly, by the
 engine under memory pressure or by the agent with `hibernate` and
 `resume`.
 
-A session is that of its opener. The engine records the pid the kernel names as
+A session belongs to its opener. The engine records the pid the kernel names as
 the sender of `open_session`, and answers `submit`, `poll`, `cancel`,
 `hibernate`, `resume`, `close_session` and `record` for that session only
 to that process; any other gets `ENOENT`, the answer for a session that does
 not exist, so trying ids learns nothing. Receipts name digests alone and
-are any to check. Before a session opens, the engine closes every
+are for anyone to check. Before a session opens, the engine closes every
 session whose opener has exited, so its cache is freed and a later process
 the kernel gives the same pid finds none of them.
 
@@ -91,8 +91,8 @@ token, by `cancel`, or by reaching the context limit.
 A wave is one pass of the layers of the model. Each layer is read once, from
 memory or by direct NVMe DMA into a pinned buffer while the previous layer
 computes, and applied to every waiting session hidden state; one wave is
-one step for every session riding it. With a draft model a session draft
-proposes `draft_k` tokens before the wave, and the wave checks them all, so
+one step for every session riding it. With a draft model the draft
+of a session proposes `draft_k` tokens before the wave, and the wave checks them all, so
 a session can advance up to `draft_k + 1` tokens per wave.
 
 `put_source` gives a session a span of a file its agent was granted, as
@@ -119,12 +119,12 @@ the same on every machine; temperature 0 is greedy, ties going to the lower
 token id. Otherwise the candidates are the `top_k` highest logits (all when
 0), ordered by logit and then token id. Each gets the weight
 `expf((logit - max) * 65536 / temperature_16)` in f32, `max` being the
-the logit of first candidate; the candidates are kept up to and including the
+logit of the first candidate; the candidates are kept up to and including the
 first at which the running sum of weights reaches `top_p_16 / 65536` of
 the whole sum. The draw for the token at absolute position `p` is
 `u = (splitmix64(seed ^ splitmix64(p)) >> 40) / 2^24`, and the token is the
 first kept candidate whose running sum exceeds `u` times the kept sum.
-`splitmix64(x)` is the output of SplitMix64 for state `x`: `z = x + 0x9E3779B97F4A7C15`,
+`splitmix64(x)` is the SplitMix64 output for state `x`: `z = x + 0x9E3779B97F4A7C15`,
 `z = (z ^ z >> 30) * 0xBF58476D1CE4E5B9`, `z = (z ^ z >> 27) * 0x94D049BB133111EB`,
 `z ^ z >> 31`, all wrapping on 64 bits.
 
@@ -146,25 +146,26 @@ session may use any kernel the CPU has and makes no such promise.
 
 `receipt` returns `receipt_v1` for a finished request. It names the model,
 fitted model, adapter, draft and prefix by digest; the CPU class and engine
-version; the seed and sampling settings; the SHA-256 of the whole context of the session with the new input, prefix included, and of the tokens it produced; and `digest`, the
+version; the seed and sampling settings; the SHA-256 of the whole
+context of the session with the new input, prefix included, and of the tokens it produced; and `digest`, the
 SHA-256 of the first 288 bytes. Nothing in it depends on time or on which
 other sessions shared a wave, so in deterministic mode two runs on two
-machines of one class give byte-identical receipts. The machine signed
-statement carries these digests; the engine itself signs nothing.
+machines of one class give byte-identical receipts. The signed
+statement of the machine carries these digests; the engine itself signs nothing.
 
 ## Inference records
 
 `record` (op 13, added to version 1 with nothing before it changed) takes a
 request id and returns the inference record of the request:
 `inference_record_v1`, then the session whole context before the
-the output of the request (prefix included, `start_position + n_input` tokens) and
+output of the request (prefix included, `start_position + n_input` tokens) and
 the output. The head holds the receipt of the request whole (the model, fitted
 model and adapter digests, the seed, the sampling, the CPU class and the
-output token stream digest), the kernel of the engine set, and the SHA-256s
-of the prompt of the request (the last `n_input` tokens of the context) and of
+digest of the output token stream), the kernel set of the engine, and the SHA-256s
+of the prompt of the request itself (the last `n_input` tokens of the context) and of
 the whole context. Its digest is BLAKE3 of the domain
 `NONOS.engine.inference.v1` followed by the 408 bytes of the head; that digest
-is what the build link lists of the receipt chain (link 3,
+is what the build link of the receipt chain lists (link 3,
 `abi/receipt_chain.md`), and a bundle attaches the record itself.
 
 A record is proof by re-execution, not a zero-knowledge proof of

@@ -9,8 +9,8 @@ Part of [Broker](broker.md).
 function decodes at a fixed address outside its BARs, put in the record by the
 broker: BARs 0 to 3 of an IDE function whose channel runs in compatibility mode
 (0x1F0/8 and 0x3F6/1 for the primary, 0x170/8 and 0x376/1 for the secondary),
-and the DISPI ports of VBoxVGA (0x1CE/3) in its first free slot. `mk_pio_grant`
-grants it like any I/O BAR and answers `EBUSY` while another device claimant
+and the VBoxVGA DISPI ports (0x1CE/3) in its first free slot. `mk_pio_grant`
+grants it like any I/O BAR and answers `EBUSY` while the claimant of another device
 holds a grant sharing a port; `MkIrqBind` takes IRQ 14 or 15 in INTx mode from
 the claimant of an IDE function whose primary or secondary channel runs in
 compatibility mode (`src/hardware/broker/legacy/`). `DEVICE_FLAG_*` are defined,

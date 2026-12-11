@@ -24,8 +24,8 @@ with `ENOSYS`, -38, except one from a [foreign
 process](../overview/glossary-dma-pool.md#foreign-process) on x86_64, which its
 supervisor answers (see [Calling convention](abi-calling-convention.md#calling-convention)). A known
 number goes to the contract `dispatch`, which runs `Capability::resolve` and
-answers `EPERM`, -1, when the caller [capability
-token](../overview/glossary-boot-root-record.md#capability-token) does not admit the call
+answers `EPERM`, -1, when the [capability
+token](../overview/glossary-boot-root-record.md#capability-token) of the caller does not admit the call
 ([`src/syscall/contract/dispatch.rs:35-41`](../../src/syscall/contract/dispatch.rs#L35-L41 "dispatch")). Otherwise `handle_syscall_dispatch`
 reaches the handler, and the result of the handler goes back in the return register.
 The checks `Capability::resolve` makes are listed in
