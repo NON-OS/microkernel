@@ -34,7 +34,9 @@ shared definition. Axioms: propext, Classical.choice, Quot.sound.
 
 `NonosExtraction/UsableRunsRefinement.lean`: `touches_is_overlap` and
 `covers_is_containment`, for a table of at most 128 runs. Axioms: propext,
-Classical.choice, Quot.sound. Open: that `add` keeps the length within 128.
+Classical.choice, Quot.sound. `add_len` and `adds_len`
+(`UsableRunsAddRefinement.lean`): `add` keeps the length within 128, so every
+table built by `add` from `EMPTY` meets that bound.
 
 ### E4. Revoke refines the specification: proved
 
