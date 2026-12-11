@@ -26,6 +26,11 @@ use crate::why::Why;
 
 pub fn results(r: &Results, t: &Tests, b: &Build, a: &Attachments) -> (Status, Vec<Note>) {
     let fail = |field, why| (Status::Fail { field, why }, Vec::new());
+    // No step checks an events log against log_id, first_seq and last_seq,
+    // so a bundle that carries one is refused, never passed.
+    if a.events.is_some() {
+        return fail("events", Why::Unbound);
+    }
     if r.seal_root != t.seal_root {
         return fail("seal_root", Why::Differs);
     }

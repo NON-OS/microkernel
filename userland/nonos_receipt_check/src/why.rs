@@ -32,4 +32,6 @@ pub enum Why {
     NotPassed(usize),
     /// The document of the quote, refused by the attestation parser.
     Attest(Refusal),
+    /// An attachment no link field binds, so the receipt id says nothing of it.
+    Unbound,
 }

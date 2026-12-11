@@ -92,6 +92,8 @@ fn step_5_admission() {
 #[test]
 fn step_6_results() {
     assert_eq!(changed(|r, _| r.results.seal_root[0] ^= 1), (6, "seal_root", Why::Differs));
+    let events = |_: &mut Receipt, a: &mut Attachments| a.events = Some(b"NEVL log".to_vec());
+    assert_eq!(changed(events), (6, "events", Why::Unbound), "no link field binds an events log");
     assert_eq!(changed(|r, _| r.results.elf_digest[0] ^= 1), (6, "elf_digest", Why::Differs));
     assert_eq!(changed(|r, _| drop(r.results.outcomes.pop())), (6, "count", Why::OutOfRange(1)));
     assert_eq!(changed(|r, _| r.results.outcomes.swap(0, 1)), (6, "outcomes", Why::Differs));
