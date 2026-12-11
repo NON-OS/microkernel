@@ -76,7 +76,7 @@ IMAGE_TAG = keccak(b"NONOS.nox.image.v1")
 ORDER = ["NoxV4Openings", "NoxV4Verifier", "NoxQuoteCheck",
          "NoxMachineBond", "NoxWorkSettlement", "NoxJury", "NoxReleaseRegistry",
          "NoxProofBounty", "NoxDepositForwarder", "NoxChunkEscrow",
-         "NoxListingRegistry", "NoxProofAnchor"]
+         "NoxListingRegistry", "NoxProofAnchor", "NoxEnrolment"]
 # The create_minimal_proxy_to initcode of Vyper around the address of the forwarder:
 # what the deposit addresses of the escrow are CREATE2 of.
 CLONE_HEAD = bytes.fromhex("602d3d8160093d39f3363d3d373d3d3d363d73")
@@ -164,18 +164,19 @@ def plan(cfg):
         "NoxV4Openings": ([], []),
         "NoxV4Verifier": (["address"], [at["NoxV4Openings"]]),
         "NoxQuoteCheck": ([], []),
-        "NoxMachineBond": (["address"] * 5 + ["address[]", "bytes32[]", "bytes32[]"] + ["uint256"] * 3,
+        "NoxMachineBond": (["address"] * 5 + ["address[]", "bytes32[]", "bytes32[]"] + ["uint256"] * 3
+                           + ["address"],
                            [token, at["NoxWorkSettlement"], at["NoxJury"],
-                            at["NoxReleaseRegistry"], at["NoxQuoteCheck"], [at["NoxProofBounty"]],
-                            roots, genesis,
+                            at["NoxReleaseRegistry"], at["NoxQuoteCheck"],
+                            [at["NoxProofBounty"]], roots, genesis,
                             int(cfg["min_bond"]), int(cfg["bond_cap_start"]),
-                            int(cfg["bond_cap_ceiling"])]),
+                            int(cfg["bond_cap_ceiling"]), at["NoxEnrolment"]]),
         "NoxWorkSettlement": (["address"] * 4 + ["uint256"] * 3,
                               [token, at["NoxMachineBond"], at["NoxJury"], cfg["team"],
                                int(cfg["cap_start"]), int(cfg["cap_ceiling"]), int(cfg["jury_fee"])]),
         "NoxJury": (["address", "address", "address[]"],
                     [at["NoxMachineBond"], at["NoxWorkSettlement"],
-                     [at["NoxReleaseRegistry"], at["NoxProofBounty"]]]),
+                     [at["NoxReleaseRegistry"], at["NoxProofBounty"], at["NoxEnrolment"]]]),
         "NoxReleaseRegistry": (["address"] * 2 + ["uint256"] * 2,
                                [at["NoxMachineBond"], at["NoxJury"],
                                 int(cfg["registry_jury_fee"]), int(cfg["registry_stake"])]),
@@ -188,6 +189,8 @@ def plan(cfg):
                             int(cfg["escrow_cap_start"]), int(cfg["escrow_cap_ceiling"])]),
         "NoxListingRegistry": (["address"], [at["NoxMachineBond"]]),
         "NoxProofAnchor": ([], []),
+        "NoxEnrolment": (["address", "address", "uint256"],
+                         [at["NoxMachineBond"], at["NoxJury"], int(cfg["enrol_jury_fee"])]),
     }
     txs = []
     for i, name in enumerate(ORDER):
@@ -290,6 +293,7 @@ def self_check(p):
     q, e = _at("NoxProofBounty", a["NoxProofBounty"]), _at("NoxChunkEscrow", a["NoxChunkEscrow"])
     f = _at("NoxDepositForwarder", a["NoxDepositForwarder"])
     lr, pa = _at("NoxListingRegistry", a["NoxListingRegistry"]), _at("NoxProofAnchor", a["NoxProofAnchor"])
+    en = _at("NoxEnrolment", a["NoxEnrolment"])
     dom = lr.eip712Domain()
     t = token_ok(c["token"], c.get("token_final_required", True))
     eq = lambda x, y: str(x).lower() == str(y).lower()
@@ -321,7 +325,12 @@ def self_check(p):
         ("bounty is the bond's client", b.isClient(a["NoxProofBounty"])),
         ("jury clients", [j.clients(i) for i in range(4)] == [
             to_checksum_address(a["NoxReleaseRegistry"]), to_checksum_address(a["NoxProofBounty"]),
-            "0x" + "00" * 20, "0x" + "00" * 20]),
+            to_checksum_address(a["NoxEnrolment"]), "0x" + "00" * 20]),
+        ("bond enrolment", eq(b.enrolment(), a["NoxEnrolment"])),
+        ("enrolment is no client of the bond", not b.isClient(a["NoxEnrolment"])),
+        ("enrolment bond", eq(en.bond(), a["NoxMachineBond"])),
+        ("enrolment jury", eq(en.jury(), a["NoxJury"])),
+        ("enrolment jury fee", en.juryFee() == int(c["enrol_jury_fee"])),
         ("bounty bond", eq(q.bond(), a["NoxMachineBond"])),
         ("bounty jury", eq(q.jury(), a["NoxJury"])),
         ("bounty token", eq(q.nox(), c["token"])),

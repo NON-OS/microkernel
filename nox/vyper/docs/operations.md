@@ -16,7 +16,7 @@ reference.
 
 ## Deploying the set
 
-`tools/deploy_plan.py` plans the twelve contracts of the set on an
+`tools/deploy_plan.py` plans the thirteen contracts of the set on an
 existing token. It is run as `deploy_plan.py CONFIG.json > PLAN.json`, or
 from Python as `deploy_plan.plan(config)`. Planning reads the token, so it
 runs on a fork of the target chain (`boa.fork(RPC)`), as
@@ -27,7 +27,8 @@ runs on a fork of the target chain (`boa.fork(RPC)`), as
 | `deployer`, `nonce` | the sending address and its next nonce |
 | `token` | the token the set holds |
 | `team` | receives the team 30% of each fee |
-| `enrol_roots` | one to four TPM enrolment roots |
+| `enrol_roots` | one to four TPM enrolment roots, naming the founding machines; at least 25, the jury minimum, so the jury can admit every key after them |
+| `enrol_jury_fee` | the fee a key pays to be checked by a jury (`NoxEnrolment`) |
 | `genesis_images` | up to four images, each with `pcr_select_hash`, `pcr_digest` and `capsule_measurements` |
 | `min_bond`, `bond_cap_start`, `bond_cap_ceiling` | the bond minimum and cap |
 | `cap_start`, `cap_ceiling`, `jury_fee` | the settlement cap and jury fee |
@@ -48,7 +49,7 @@ runs on a fork of the target chain (`boa.fork(RPC)`), as
    `"nonos.attest.release-set.v1"`, the count and the distinct capsule
    measurements in ascending order). Anyone can recompute it from the
    published image.
-3. Predicts every address from the nonces of the deployer and builds the twelve
+3. Predicts every address from the nonces of the deployer and builds the thirteen
    creation transactions in order: openings, verifier, quote check, bond,
    settlement, jury, registry, proof bounty, deposit forwarder, chunk
    escrow, listing registry, proof anchor. The bond names the proof bounty
@@ -58,7 +59,7 @@ runs on a fork of the target chain (`boa.fork(RPC)`), as
    the first seven nonces as they were, and the listing registry and
    proof anchor leave those of the first ten. Neither takes a configuration key.
 4. Where the token has code, checks it (below).
-5. Sends the twelve transactions in a local EVM from the same deployer and
+5. Sends the thirteen transactions in a local EVM from the same deployer and
    nonces, the pairing check of every constructor included, and runs the
    self-check on the result.
 
@@ -80,7 +81,7 @@ For every token, `token_ok` then requires 18 decimals and a supply below
 
 ### After sending
 
-The deployer sends the twelve transactions as planned, from that address
+The deployer sends the thirteen transactions as planned, from that address
 and those nonces, and runs `deploy_plan.self_check(PLAN)` read-only on a
 fork of the chain. It confirms that each address holds the planned runtime
 code followed only by immutable data, repeats the token checks, and reads
@@ -129,7 +130,7 @@ python3 -I nox/vyper/tools/devnet.py http://127.0.0.1:8545
 
 The tool refuses a node with another chain id or fork block, or one that
 has mined past the fork block. It sets the first anvil account to nonce
-0 and sends the twelve planned transactions from it, runs `self_check`
+0 and sends the thirteen planned transactions from it, runs `self_check`
 against the node, registers and warms one machine on a quote from a fixed
 P-256 key, lists a 25 NOX paid install and buys it, and sends the meter
 channel calls. NOX comes from the listed Uniswap V2 pair, impersonated on

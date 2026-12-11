@@ -46,6 +46,7 @@ exports: (
     bond_state.settlement,
     bond_state.jury,
     bond_state.registry,
+    bond_state.enrolment,
     bond_state.quoteCheck,
     bond_state.minBond,
     bond_state.GENESIS_PERIOD,
@@ -78,10 +79,10 @@ def __init__(nox_: IERC20, settlement_: address, jury_: address,
              registry_: address, quote_check: address, clients_: DynArray[address, 3],
              roots: DynArray[bytes32, 4],
              genesis_releases: DynArray[bytes32, 4], min_bond: uint256, cap_start: uint256,
-             cap_ceiling: uint256):
+             cap_ceiling: uint256, enrolment_: address):
     nox_flow.__init__(nox_)
     bond_state.__init__(settlement_, jury_, registry_, quote_check, clients_, roots,
-                        genesis_releases, min_bond, cap_start, cap_ceiling)
+                        genesis_releases, min_bond, cap_start, cap_ceiling, enrolment_)
 
 
 @internal

@@ -244,7 +244,7 @@ def test_the_bond_takes_only_the_pinned_quote_check(token):
     yes = boa.loads("@external\n@view\ndef check(a: bytes32) -> bool:\n    return True\n")
     with boa.reverts("quote check"):
         nox_load(os.path.join(SRC, "NoxMachineBond.vy"), token.address, k_addr(), k_addr(),
-                 k_addr(), yes.address, [], [b"\x01" * 32], [], 10**18, 10**22, 10**24)
+                 k_addr(), yes.address, [], [b"\x01" * 32], [], 10**18, 10**22, 10**24, k_addr())
 
 
 def k_addr():

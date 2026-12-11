@@ -17,6 +17,10 @@ uses: (bond_state, nox_flow)
 import bond_state
 import nox_flow
 
+
+interface Enrolment:
+    def admitted(leaf: bytes32) -> bool: view
+
 MACHINE_TAG: constant(bytes32) = keccak256("NONOS.nox.machine.v1")
 ENROL_TAG: constant(bytes32) = keccak256("NONOS.nox.enrol.v1")
 QUOTE_TAG: constant(bytes32) = keccak256("NONOS.nox.quote.v1")
@@ -73,6 +77,9 @@ def _enrolled(r: Registration, proof: DynArray[bytes32, MAX_PROOF]) -> bool:
     """The leaf of the attestation key, folded up its proof in sorted pairs as
     The MerkleProof of OpenZeppelin does, reaches an enrolment root."""
     h: bytes32 = keccak256(keccak256(abi_encode(ENROL_TAG, r.ekHash, r.akX, r.akY)))
+    e: address = bond_state.enrolment
+    if len(proof) == 0 and e != empty(address) and staticcall Enrolment(e).admitted(h):
+        return True
     for p: bytes32 in proof:
         if convert(h, uint256) < convert(p, uint256):
             h = keccak256(concat(h, p))

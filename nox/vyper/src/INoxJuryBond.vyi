@@ -35,6 +35,16 @@ def nox() -> IERC20:
 
 @view
 @external
+def enrolment() -> address:
+    """
+    @notice Returns the enrolment contract the bond reads.
+    @return The NoxEnrolment address, or zero.
+    """
+    ...
+
+
+@view
+@external
 def isClient(who: address) -> bool:
     """
     @notice Returns whether the bond names `who` as a client.

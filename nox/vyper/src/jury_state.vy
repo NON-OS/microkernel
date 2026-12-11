@@ -112,8 +112,12 @@ def __init__(bond_: INoxJuryBond, settlement_: address, clients_: DynArray[addre
     for i: uint256 in range(MAX_CLIENTS):
         if i == len(clients_):
             break
-        assert clients_[i] != empty(address) and staticcall bond_.isClient(clients_[i]), "not paired"
-        fixed[i] = clients_[i]
+        # A client of the bond, or the enrolment the bond reads, which
+        # holds no lock on any bond.
+        c: address = clients_[i]
+        assert c != empty(address) and (staticcall bond_.isClient(c)
+                                        or c == staticcall bond_.enrolment()), "not paired"
+        fixed[i] = c
     bond = bond_
     settlement = settlement_
     clients = fixed

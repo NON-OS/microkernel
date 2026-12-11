@@ -1,0 +1,32 @@
+# pragma version 0.4.3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# What the enrolment reads from NoxMachineBond.
+
+@view
+@external
+def nox() -> address:
+    """
+    @notice Returns the token the bond holds.
+    @return The $NOX address.
+    """
+    ...
+
+@view
+@external
+def juryReady() -> bool:
+    """
+    @notice Tells whether enough machines can be drawn for a jury.
+    @return True when a jury can be drawn.
+    """
+    ...
+
+@view
+@external
+def enrolment() -> address:
+    """
+    @notice Returns the enrolment contract the bond reads.
+    @return The NoxEnrolment address.
+    """
+    ...

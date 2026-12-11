@@ -37,7 +37,7 @@ namespace Formal.Nox.Deploy
 
 inductive C
   | openings | verifier | quoteCheck | bond | settlement | jury | registry
-  | proofBounty | forwarder | escrow | listings | anchor
+  | proofBounty | forwarder | escrow | listings | anchor | enrolment
   deriving DecidableEq, Repr
 
 inductive Gate
@@ -72,7 +72,7 @@ def surface : List Entry :=
     ⟨bond, "claimRewards", open_⟩, ⟨bond, "withdrawCredit", open_⟩,
     ⟨bond, "proveEquivocation", open_⟩, ⟨bond, "proveContradiction", open_⟩,
     ⟨bond, "prune", open_⟩,
-    ⟨jury, "open", paired [settlement, registry, proofBounty]⟩,
+    ⟨jury, "open", paired [settlement, registry, proofBounty, enrolment]⟩,
     ⟨jury, "draw", open_⟩, ⟨jury, "commitVote", open_⟩, ⟨jury, "revealVote", open_⟩,
     ⟨jury, "resolve", open_⟩, ⟨jury, "appeal", open_⟩, ⟨jury, "finalize", open_⟩,
     ⟨jury, "withdrawCredit", open_⟩,
@@ -102,7 +102,9 @@ def surface : List Entry :=
     ⟨escrow, "claim_pool", open_⟩, ⟨escrow, "roll_pool", open_⟩,
     ⟨escrow, "withdrawCredit", open_⟩,
     ⟨listings, "publish", open_⟩, ⟨listings, "withdraw", open_⟩,
-    ⟨anchor, "anchor", open_⟩ ]
+    ⟨anchor, "anchor", open_⟩,
+    ⟨enrolment, "onVerdict", paired [jury]⟩,
+    ⟨enrolment, "request", open_⟩, ⟨enrolment, "withdrawCredit", open_⟩ ]
 
 open C in
 /-- Every call into a paired function, from the external function it
@@ -123,7 +125,9 @@ def edges : List Edge :=
     ⟨jury, "finalize", proofBounty, "onVerdict"⟩, ⟨jury, "resolve", proofBounty, "onVerdict"⟩,
     ⟨proofBounty, "commit", bond, "lock"⟩, ⟨proofBounty, "judge", jury, "open"⟩,
     ⟨proofBounty, "judge", bond, "unlock"⟩, ⟨proofBounty, "onVerdict", bond, "unlock"⟩,
-    ⟨escrow, "fundFrom", forwarder, "allow"⟩, ⟨escrow, "refund", forwarder, "allow"⟩ ]
+    ⟨escrow, "fundFrom", forwarder, "allow"⟩, ⟨escrow, "refund", forwarder, "allow"⟩,
+    ⟨enrolment, "request", jury, "open"⟩,
+    ⟨jury, "finalize", enrolment, "onVerdict"⟩, ⟨jury, "resolve", enrolment, "onVerdict"⟩ ]
 
 def admits : Gate → C → Bool
   | .open_, _ => true
