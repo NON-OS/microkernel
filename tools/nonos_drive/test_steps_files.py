@@ -13,12 +13,11 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Every committed steps file a drive or a lane reads, parsed as nonos-drive
-takes it: each step a kind it knows with an argument of the right shape,
-every typed character one a key types, and every file that boots to the
-desktop unlocking the boot lock screen first: the passphrase, Enter, at
-least 30 s for its hash, then Esc for the install offer of the live session.
-Recorded evidence under docs/ is what a past run did, and is left as it was."""
+"""Check drive step syntax and the unlock sequence in drive and media files.
+
+Media scenes expand parameters and dispatch additional commands before
+calling the drive runner. The film suite checks those command names.
+"""
 
 import re
 import sys
@@ -26,6 +25,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+MEDIA_SCENES = ROOT / "tools/nonos-media/scenes"
 sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
 
 from qmp import keys_for  # noqa: E402
@@ -83,7 +83,7 @@ class StepsFiles(unittest.TestCase):
         self.assertGreater(len(steps_files()), 5)
 
     def test_every_step_parses(self):
-        for path in steps_files():
+        for path in (path for path in steps_files() if MEDIA_SCENES not in path.parents):
             for i, s in enumerate(steps(path)):
                 with self.subTest(file=path.name, step=i):
                     self.assertIsNone(problem(s), f"{path}: {s!r}")
