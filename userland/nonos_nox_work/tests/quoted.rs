@@ -13,9 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! the arguments of registerBound from the fields of an attest document.
+//! The register arguments of the machine bond from the fields of an attest document.
 
-use nonos_nox_work::{signature_rs, DocFields, Posture, Quoted};
+use nonos_nox_work::{signature_rs, BondPosture, DocFields, Quoted};
 
 fn tpmt(r: &[u8], s: &[u8]) -> Vec<u8> {
     let mut out = vec![0x00, 0x18, 0x00, 0x0B];
@@ -26,10 +26,11 @@ fn tpmt(r: &[u8], s: &[u8]) -> Vec<u8> {
     out
 }
 
-fn posture() -> Posture {
+fn posture() -> BondPosture {
     let (dma_vendor, dma_enforcing, unconfined_grants, identity_devices) = (1, true, 0, 2);
-    Posture {
+    BondPosture {
         registry_root: [0x77; 32],
+        release_set: [0x78; 32],
         dma_vendor,
         dma_enforcing,
         unconfined_grants,

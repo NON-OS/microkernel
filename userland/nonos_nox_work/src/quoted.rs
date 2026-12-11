@@ -13,28 +13,29 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! What registerBound takes from a NØNOS attest document (NONOSATT v5):
-//! the TPMS_ATTEST the TPM signed, kept byte for byte; r and s from its
-//! TPMT_SIGNATURE; the attestation key point; and the registry root and
-//! DMA posture the extraData folds of the quote (spec/TPM-QUOTE.md, "Two forms
-//! of extraData"). The document parser hands these fields over; this
-//! only reshapes them, refusing any signature that is not ECDSA over
-//! SHA-256 with scalars of at most 32 bytes.
+//! What the machine bond register and reattest take from a NØNOS attest
+//! document (NONOSATT v6): the TPMS_ATTEST the TPM signed, kept byte for
+//! byte; r and s from its TPMT_SIGNATURE; the point of the attestation key; and
+//! the registry root, release set and DMA posture the quote extraData
+//! folds (nonos.attest.bind.v4, docs/nsh/nonosatt-v6.md). The document
+//! own parser hands these fields over; this only reshapes them, refusing
+//! any signature that is not ECDSA over SHA-256 with scalars of at most 32
+//! bytes.
 
 use alloc::vec::Vec;
 
-use crate::registration::Posture;
+use crate::bond_calls::BondPosture;
 
 /// TPM_ALG_ECDSA and TPM_ALG_SHA256 (TPM 2.0 Library, Part 2, table 9).
 const ALG_ECDSA: u16 = 0x0018;
 const ALG_SHA256: u16 = 0x000B;
 
-/// The fields of the document registerBound needs, as its parser reads them.
+/// The document fields the bond register needs, as its parser reads them.
 pub struct DocFields<'a> {
     pub attest: &'a [u8],
     pub signature: &'a [u8],
     pub ak_public: &'a [u8; 64],
-    pub posture: Posture,
+    pub posture: BondPosture,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug)]
@@ -44,7 +45,7 @@ pub struct Quoted {
     pub sig_s: [u8; 32],
     pub ak_x: [u8; 32],
     pub ak_y: [u8; 32],
-    pub posture: Posture,
+    pub posture: BondPosture,
 }
 
 fn u16_at(b: &[u8], at: usize) -> Option<u16> {

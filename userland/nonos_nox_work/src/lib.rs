@@ -27,6 +27,7 @@ extern crate alloc;
 
 pub mod abi;
 pub mod calls;
+pub mod bond_calls;
 pub mod listing;
 pub mod nevl;
 pub mod quoted;
@@ -37,6 +38,7 @@ pub mod v12_calls;
 pub mod v12_ids;
 pub mod vault;
 
+pub use bond_calls::{bond_reattest, bond_register, BondPosture, BondRegistration};
 pub use calls::{buy, buy_escrowed, claim_bounty, list, register, register_bound};
 pub use listing::Listing;
 pub use nevl::{wallet_body, WalletOp};
