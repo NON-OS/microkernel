@@ -34509,6 +34509,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.PidChoose.choose_pid_spec",
+  "file": "NonosExtraction/PidChooseRefinement.lean",
+  "area": "Pid",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.PinRegisterRace.the_ranges_meet_wrapper_is_its_method",
   "file": "NonosExtraction/PinRegisterRaceRefinement.lean",
   "area": "Pin",
