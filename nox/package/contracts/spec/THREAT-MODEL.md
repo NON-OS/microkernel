@@ -120,8 +120,19 @@ runs it. INVARIANTS.md has the invariant tests.
   `test_attack_bondAddedAfterTheSeedChangesNoSeat` (bond added once the
   seed is known is still warming, so it weighs nothing in the draw).
 - Left over: a proposer may withhold the seed block at the price of its
-  block reward, one re-roll per block withheld. A beacon-root seed
-  (EIP-4788) is a v2 candidate.
+  block reward, one re-roll per block withheld. The bound: an attacker
+  holding a fraction f of the warmed draw weight seats three of five with
+  probability p(f) = sum over k = 3..5 of C(5, k) f^k (1 - f)^(5 - k) per
+  roll, so a captured panel costs about one block reward divided by p(f)
+  in forgone rewards, and only to proposers who are due the seed block.
+  What a captured first panel can take is the subject escrow or bounty
+  reward plus the losers' seat locks; it is not final, because anyone may
+  appeal and the appeal panel excludes all five first jurors, so the
+  attacker must win a second, independent draw as well. The Vyper jury
+  (`nox/vyper/src/jury_draw.vy`) has the same exposure. Later fixes: a
+  beacon-root seed (EIP-4788), a seed committed and revealed by the drawn
+  machines themselves, or a verifiable random function; each is a new
+  deployment, since the deployed contracts cannot change.
 
 **X6 Machine attests, then runs modified software** (A2).
 - Try: register honestly, then sell results from altered software.
