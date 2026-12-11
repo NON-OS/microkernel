@@ -28,7 +28,8 @@ fn an_empty_sample_has_no_live_processes() {
     // Nothing in the empty sample claims a reading.
     let p = s.procs[0];
     assert_eq!((p.pid, p.cpu_pct, p.mem_kb, p.run_ticks), (0, 0, 0, 0));
-    assert_eq!((s.total_ticks, s.mem_total_kb, s.cpu_pct, s.uptime_ms), (0, 0, 0, 0));
+    assert_eq!((s.total_ticks, s.mem_total_kb, s.mem_free_kb), (0, 0, 0));
+    assert_eq!((s.cpu_pct, s.uptime_ms), (0, 0));
     assert_eq!((s.mem, s.disk.used_kb), (Mem::UNKNOWN, Metric::Unknown));
     assert_eq!(s.load_avg.value(), None);
     assert_eq!(s.net.name_str(), "net0");
