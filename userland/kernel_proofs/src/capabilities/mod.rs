@@ -53,4 +53,6 @@ pub fn bit_of(cap: Capability) -> u64 {
 }
 
 #[cfg(test)]
+mod mac_tests;
+#[cfg(test)]
 mod table_tests;

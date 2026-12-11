@@ -34,4 +34,4 @@ pub mod constant_time;
 
 pub mod hash;
 
-pub use hash::blake3::{blake3_keyed_hash, Hasher as Blake3Hasher};
+pub use hash::blake3::Hasher as Blake3Hasher;

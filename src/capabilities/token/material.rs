@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::crypto::{blake3_keyed_hash, Blake3Hasher};
+use crate::crypto::Blake3Hasher;
 
 use super::types::CapabilityToken;
 
@@ -38,15 +38,13 @@ pub fn token_material(tok: &CapabilityToken, bits: u64) -> [u8; TOKEN_MATERIAL_S
     out
 }
 
+/// The 64 byte tag of the token: one keyed BLAKE3 over the material, read to 64
+/// bytes of extended output. Two compressions over the 128 byte material;
+/// its first 32 bytes are `blake3_keyed_hash(key, mat)`.
 pub fn mac64(key: &[u8; 32], mat: &[u8]) -> [u8; 64] {
-    let mac1 = blake3_keyed_hash(key, mat);
-    let mut ctx2 = Blake3Hasher::new_keyed(key);
-    ctx2.update(mat);
-    ctx2.update(b"CAP2");
-    let mac2 = ctx2.finalize();
-
+    let mut h = Blake3Hasher::new_keyed(key);
+    h.update(mat);
     let mut out = [0u8; 64];
-    out[..32].copy_from_slice(&mac1);
-    out[32..].copy_from_slice(&mac2);
+    h.finalize_xof().fill(&mut out);
     out
 }

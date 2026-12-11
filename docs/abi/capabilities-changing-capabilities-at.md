@@ -48,8 +48,8 @@ does not read this file.
   `src/capabilities/token/types/defs.rs:22-32`), which `sign_token` fills with
   `mac64` (`src/capabilities/token/sign.rs:24-31`). The `algo` the `[mac]`
   section publishes is `sha3-256` (`abi/caps.toml:67-70`). The `mac64` the
-  kernel computes is two keyed BLAKE3 hashes
-  (`src/capabilities/token/material.rs:41-51`).
+  kernel computes is one keyed BLAKE3 hash read to 64 bytes
+  (`src/capabilities/token/material.rs:41-50`).
 - `check_caps_abi.py` checks bit values, and `read_abi` collects every name a
   group or delegation line uses, each of which must be a published bit
   (`scripts/check_caps_abi.py:71-81`). Which capabilities a group should hold is

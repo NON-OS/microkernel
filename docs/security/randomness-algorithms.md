@@ -9,7 +9,7 @@ Part of [Randomness and cryptography](randomness-and-cryptography.md).
 | Ed25519 and ML-DSA-65 | every [NONOS ID certificate](../overview/glossary-linux-personality.md#nonos-id-certificate) and capsule [manifest](../overview/glossary-linux-personality.md#manifest) at spawn, both required | `NONOS_PRODUCTION_POLICY`, `src/security/nonos_id_cert/policy.rs:30-32` |
 | Ed25519 | the kernel in-tree verifier | `verify`, `src/crypto/asymmetric/alg_id/verify.rs:32-39` |
 | ML-DSA-65 | PQClean C code called through FFI; ML-DSA-44 and ML-DSA-87 ids are refused | `MlDsa44`, `src/crypto/asymmetric/alg_id/verify.rs:40-41` |
-| BLAKE3 | the capability token MAC, two keyed hashes | `mac64`, `src/capabilities/token/material.rs:41-52` |
+| BLAKE3 | the capability token MAC, one keyed hash read to 64 bytes | `mac64`, `src/capabilities/token/material.rs:41-50` |
 | SHA-256 | the seed hash of the kernel generator | `sha256`, `src/crypto/util/rng/entropy/collect/pool.rs:65` |
 | ChaCha20 | both generators | `chacha20_block`, `src/security/entropy_capsule/fast.rs:65`; `ChaChaRng`, `src/crypto/util/rng/csprng.rs:26` |
 | ChaCha20-Poly1305 | each sector of the [data volume](../overview/glossary-claim-epoch.md#data-volume) | `aead_encrypt`, `src/fs/cryptoblock/seal.rs:41-42` |

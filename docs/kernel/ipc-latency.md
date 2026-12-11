@@ -21,7 +21,7 @@ Measured on an Intel Xeon at 2.30 GHz, 4 CPUs, release build, at
 | IPC call and reply, capability core | 53 ns | 56 ns | 100 000 | the receive of a server, the call of a client, the server poll and reply, the poll of the client for the reply |
 | IPC one-way send, capability core | 37 ns | 38 ns | 100 000 | the receive of a server, a client send that meets it, the poll of the server |
 | Syscall gate, default build | 18.9 ns | | 2 000 000 | registry lookup, capability decision, witness and audit name for one call, modelled from its timed parts |
-| Syscall gate, token MAC on every call | 723.4 ns | | 2 000 000 | as above with `nonos-syscall-token-mac-every-call` |
+| Syscall gate, token MAC on every call | 322.8 ns | | 2 000 000 | as above with `nonos-syscall-token-mac-every-call` |
 | `MkTimeMonotonic`, gate and handler | 35.0 ns | | 5 000 000 | the gate and the handler body, without the trap |
 
 The IPC rows run `src/capabilities/core/rendezvous.rs` and its outcome poll
@@ -34,30 +34,21 @@ bench `gate` phase (`tools/nonos-launch-bench/src/gate.rs`) and its
 
 No build profile in `tools/nix/profiles.json` enables
 `nonos-syscall-token-mac-every-call`, release or development, so no shipped
-image pays the 723.4 ns row. A default build checks the MAC of a token once, when
+image pays that row. A default build checks the MAC of a token once, when
 the token is installed (`src/syscall/contract/allowlist/derive.rs`,
 `fn for_token`), and a token that fails it holds an empty allowlist; on each
 call it checks only expiry and revocation
 (`src/syscall/contract/resolver/check_token.rs`). The feature adds the MAC to
 every call as a guard against kernel memory changed under a live token.
 
-That MAC is `mac64` (`src/capabilities/token/material.rs`): two keyed BLAKE3
-hashes over the 128 byte token material, the second with a 4 byte suffix, on
-the portable BLAKE3 of the kernel with no SIMD. That is five BLAKE3 compressions a
-call. One keyed BLAKE3 over the same material with a 64 byte extended output
-is two, and tokens live for one boot (`boot_session_nonce`), so the form can
-change without a migration. That change, measured with the gate phase of the bench,
-is the open row for a cheaper per-call MAC.
-
-## Measuring again
-
-```
-cargo run --release --manifest-path tools/nonos-launch-bench/Cargo.toml -- .
-```
-
-The `ipc` table is the last one printed. A change to the rendezvous of the core,
-the gate or the clock path records its new figures here, with the commit
-measured at and the machine.
+That MAC is `mac64` (`src/capabilities/token/material.rs`): one keyed BLAKE3
+hash over the 128 byte token material, read to 64 bytes of extended output, on
+the portable BLAKE3 of the kernel with no SIMD: two compressions a call. It was two
+keyed hashes, the second over the material and a 4 byte suffix, five
+compressions; measured in one run of the gate phase of the bench, the MAC went from
+698.6 ns to 302.7 ns and the gate with it on every call from 717.9 ns to
+322.8 ns. Tokens live for one boot (`boot_session_nonce`), so the form changed
+without a migration.
 
 ## Booted figures
 

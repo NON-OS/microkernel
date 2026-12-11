@@ -17,9 +17,9 @@ returns `None` until the boot session nonce exists, so no token is bound to a
 zero nonce (`src/process/caps.rs:24-26`).
 
 The token `signature` field is a message authentication code, not a public key
-signature: `mac64` over the 128 byte `token_material`, two keyed BLAKE3 hashes,
-one of the material and one of the material followed by `CAP2`
-(`src/capabilities/token/material.rs:41-52`). Only the kernel holds the key, so
+signature: `mac64` over the 128 byte `token_material`, one keyed BLAKE3 hash of the
+material read to 64 bytes of extended output
+(`src/capabilities/token/material.rs:41-50`). Only the kernel holds the key, so
 only the kernel can make or check one. `init_token_signing_key` draws the 32 key
 bytes at boot with `get_bytes_secure` and halts if the draw reports a failure
 (`src/kernel_core/init/platform/token_signing_key.rs:19-31`). The draw never

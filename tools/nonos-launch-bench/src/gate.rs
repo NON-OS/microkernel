@@ -18,7 +18,7 @@
 //! registry lookup, the token MAC, the capability decision, the witness the
 //! resolver builds, and the audit name lookup. `before` is the code before
 //! this change (the two linear scans are copied from it verbatim; the tables
-//! are still in the tree); `after` is this branch. The locks around them
+//! are still in the tree); `after` is the code after it. The locks around them
 //! (PCB token RwLock, revocation set, ASID lookup) are the same before and
 //! after and are not timed.
 
@@ -26,75 +26,14 @@ use std::hint::black_box;
 use std::sync::Arc;
 use std::time::Instant;
 
-use crate::capabilities::bits::caps_to_bits;
-use crate::capabilities::token::material::{mac64, token_material};
-use crate::capabilities::{Capability, CapabilityToken};
 use crate::syscall::abi::{self, REGISTRY};
 use crate::syscall::contract::allowlist::{allowed, decide, for_token};
 use crate::syscall::contract::tables_allow;
-use crate::syscall::numbers::SyscallNumber;
 
-const KEY: [u8; 32] = [0x5a; 32];
-const CALLS: u32 = 2_000_000;
+mod inputs;
 
-fn old_lookup_id(id: u64) -> Option<SyscallNumber> {
-    for slice in REGISTRY {
-        for entry in *slice {
-            if entry.id == id {
-                return Some(entry.variant);
-            }
-        }
-    }
-    None
-}
-
-fn old_lookup_name(id: u64) -> Option<&'static str> {
-    for slice in REGISTRY {
-        for entry in *slice {
-            if entry.id == id {
-                return Some(entry.name);
-            }
-        }
-    }
-    None
-}
-
-fn ct_eq_64(a: &[u8; 64], b: &[u8; 64]) -> bool {
-    a.iter().zip(b.iter()).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
-}
-
-pub(crate) fn verify_token(t: &CapabilityToken) -> bool {
-    let mat = token_material(t, caps_to_bits(&t.permissions));
-    ct_eq_64(&mac64(&KEY, &mat), &t.signature)
-}
-
-fn app_token() -> CapabilityToken {
-    let mut t = CapabilityToken::with_caps(&[
-        Capability::CoreExec,
-        Capability::IPC,
-        Capability::Memory,
-        Capability::FileSystem,
-        Capability::GraphicsDisplayQuery,
-        Capability::GraphicsSurfaceCreate,
-        Capability::GraphicsSurfaceMap,
-        Capability::GraphicsPresent,
-    ]);
-    t.owner_module = 42;
-    t.nonce = 0x1234;
-    let mat = token_material(&t, caps_to_bits(&t.permissions));
-    t.signature = mac64(&KEY, &mat);
-    t
-}
-
-const HOT: [SyscallNumber; 7] = [
-    SyscallNumber::MkSurfacePresent,
-    SyscallNumber::MkInputEventDrain,
-    SyscallNumber::MkIpcSend,
-    SyscallNumber::MkIpcRecv,
-    SyscallNumber::MkFutexWait,
-    SyscallNumber::MkFutexWake,
-    SyscallNumber::MkTimeMonotonic,
-];
+pub(crate) use inputs::verify_token;
+use inputs::{app_token, old_lookup_id, old_lookup_name, CALLS, HOT};
 
 fn per_call<F: FnMut(u64) -> bool>(mut f: F) -> f64 {
     let mut best = f64::MAX;
@@ -123,7 +62,10 @@ pub fn run() -> f64 {
             return 0.0;
         }
     }
-    println!("# syscall gate, per call over a mix of {} hot syscalls (best of 5 x {CALLS})", HOT.len());
+    println!(
+        "# syscall gate, per call over a mix of {} hot syscalls (best of 5 x {CALLS})",
+        HOT.len()
+    );
     let parts: [(&str, f64, f64); 5] = [
         (
             "registry lookup (linear scan -> hash)",
@@ -148,7 +90,11 @@ pub fn run() -> f64 {
             per_call(|n| old_lookup_name(n).is_some()),
             per_call(|n| abi::lookup_name(n).is_some()),
         ),
-        ("token MAC, 2 x keyed BLAKE3 (unchanged)", per_call(|_| verify_token(&token)), per_call(|_| verify_token(&token))),
+        (
+            "token MAC, keyed BLAKE3 to 64 bytes",
+            per_call(|_| verify_token(&token)),
+            per_call(|_| verify_token(&token)),
+        ),
     ];
     let every: Vec<u64> = REGISTRY.iter().flat_map(|s| s.iter().map(|e| e.id)).collect();
     let spread = |f: &dyn Fn(u64) -> bool| {
@@ -173,7 +119,14 @@ pub fn run() -> f64 {
         after += a;
     }
     let mac = parts[4].2;
-    println!("{:<44} before={before:>8.1} ns  after={:>8.1} ns  modelled", "gate total, default build", after - mac);
-    println!("{:<44} before={before:>8.1} ns  after={after:>8.1} ns  modelled", "gate total, nonos-syscall-token-mac-every-call");
+    println!(
+        "{:<44} before={before:>8.1} ns  after={:>8.1} ns  modelled",
+        "gate total, default build",
+        after - mac
+    );
+    println!(
+        "{:<44} before={before:>8.1} ns  after={after:>8.1} ns  modelled",
+        "gate total, nonos-syscall-token-mac-every-call"
+    );
     after - mac
 }
