@@ -31,6 +31,7 @@ mod people;
 mod place;
 pub mod radar;
 pub mod raster;
+pub mod reach;
 mod rig;
 pub mod road;
 pub mod scene;
