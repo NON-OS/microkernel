@@ -39,7 +39,7 @@ impl Store {
     /// past its length back, as its own close would (budget.rs trim), so a
     /// writer that crashed mid-file does not hold that room for good.
     pub fn close_ended(&mut self, alive: impl Fn(u32) -> bool) -> usize {
-        let mut closed = 0;
+        let mut closed = self.pkg.close_ended(&alive);
         for slot in self.fds.iter_mut() {
             if slot.as_ref().is_some_and(|fd| fd.owner_pid != KERNEL && !alive(fd.owner_pid)) {
                 let was = slot.take();

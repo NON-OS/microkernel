@@ -113,4 +113,6 @@ pub struct Store {
     pub(super) files: Vec<File>,
     pub(super) fds: Vec<Option<OpenFd>>,
     pub(super) journal: Vec<(u64, String)>,
+    /// /pkg, the package drive, served apart from the files above.
+    pub(super) pkg: crate::pkg::Pkg,
 }

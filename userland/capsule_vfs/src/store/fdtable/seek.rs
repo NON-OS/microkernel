@@ -28,6 +28,9 @@ impl Store {
         whence: SeekWhence,
         offset: i64,
     ) -> Result<u64, StoreError> {
+        if crate::pkg::is_pkg_fd(fd) {
+            return self.pkg.seek(fd, owner_pid, whence, offset);
+        }
         let (file_idx, pos) = {
             let entry = self.entry(fd, owner_pid)?;
             (entry.file_idx, entry.pos)

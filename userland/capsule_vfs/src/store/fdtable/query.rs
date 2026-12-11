@@ -23,6 +23,9 @@ const PRIVATE: &str = "/linux-private";
 
 impl Store {
     pub fn stat(&self, path: &str) -> Result<(u64, bool, u64, u16), StoreError> {
+        if let Some(rel) = crate::pkg::rel(path) {
+            return self.pkg.stat(rel);
+        }
         match self.find(path) {
             Some(i) => {
                 let f = &self.files[i];
@@ -52,7 +55,10 @@ impl Store {
     /// scratch directories are its own: listed to the process that made
     /// them, and to no file manager, editor or other capsule.
     pub fn list(&self, prefix: &str, max_bytes: usize, viewer: u32) -> Vec<u8> {
-        let mut out = Vec::new();
+        if let Some(rel) = crate::pkg::rel(prefix.trim_end_matches('/')) {
+            return self.pkg.list(rel, max_bytes);
+        }
+        let mut out = self.pkg_entry(prefix, max_bytes);
         for f in self.shown(prefix) {
             if !f.name.starts_with(prefix) || (f.name.starts_with(PRIVATE) && f.owner != viewer) {
                 continue;
@@ -68,5 +74,13 @@ impl Store {
             out.extend_from_slice(&nb);
         }
         out
+    }
+
+    /// "/pkg/" itself, in a listing of a directory it is in, once the drive
+    /// is mounted; its thousands of paths only in a listing of /pkg.
+    fn pkg_entry(&self, prefix: &str, max_bytes: usize) -> Vec<u8> {
+        let name = b"/pkg/";
+        let shown = "/pkg/".starts_with(prefix) && name.len() < max_bytes && self.pkg.present();
+        if shown { [&[name.len() as u8][..], name].concat() } else { Vec::new() }
     }
 }

@@ -40,6 +40,10 @@ pub fn relatime_due(accessed: u64, modified: u64, now: u64) -> bool {
 
 impl Store {
     pub fn times(&self, path: &str) -> StoreResult<Times> {
+        if let Some(rel) = crate::pkg::rel(path) {
+            // The drive keeps no times: each reads as 0, as an unknown one does.
+            return self.pkg.stat(rel).map(|_| Times { accessed: 0, modified: 0, born: 0 });
+        }
         let f = &self.files[self.find(path).ok_or(StoreError::NotFound)?];
         Ok(Times { accessed: f.atime, modified: f.mtime, born: f.btime })
     }

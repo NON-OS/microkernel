@@ -33,6 +33,9 @@ impl Store {
         append: bool,
         writable: bool,
     ) -> Result<u32, StoreError> {
+        if let Some(rel) = crate::pkg::rel(path) {
+            return self.pkg.open(rel, owner_pid);
+        }
         // Refused before anything is created or truncated, so an owner at its
         // share changes nothing by asking.
         if self.held_by(owner_pid) >= PER_OWNER_FDS {

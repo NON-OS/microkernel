@@ -118,6 +118,7 @@ dependencies = [
  "fs_proofs_libc_shim",
  "nonos_blk_wire",
  "nonos_disk_map",
+ "nonos_pkg_drive",
 ]
 
 [[package]]
@@ -162,6 +163,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos-mldsa65"
+version = "0.1.0"
+dependencies = [
+ "cc",
+]
+
+[[package]]
 name = "nonos_blk_wire"
 version = "0.1.0"
 
@@ -188,6 +196,15 @@ version = "0.1.0"
 [[package]]
 name = "nonos_mac"
 version = "0.3.0"
+
+[[package]]
+name = "nonos_pkg_drive"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "nonos-mldsa65",
+ "nonos_ed25519",
+]
 
 [[package]]
 name = "nonos_usb_virt"

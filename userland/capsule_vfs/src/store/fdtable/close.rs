@@ -20,6 +20,9 @@ impl Store {
     /// A handle given up. One that could write gives the room of its file past
     /// its length back to the budget (budget.rs trim).
     pub fn close(&mut self, fd: u32, owner_pid: u32) -> Result<(), StoreError> {
+        if crate::pkg::is_pkg_fd(fd) {
+            return self.pkg.close(fd, owner_pid);
+        }
         let slot = self.slot_mut(fd, owner_pid)?;
         let was = slot.take();
         if let Some(file) = was.filter(|e| e.writable).and_then(|e| self.files.get_mut(e.file_idx)) {

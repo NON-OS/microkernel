@@ -69,6 +69,19 @@ unreadable file, a file that changes length while packed, or a label over
 
 ## What it needs
 
-From the kernel: a read of whole sectors of the drive with the right role,
-which is not built yet. Nothing else: the crate holds no device, no
-allocator beyond `alloc`, and no clock.
+From the kernel: `MkDriveRead(role, lba, buf, len)`, whole sectors and at
+most 32 KiB a read, under the right of the role (`DrivePackages`,
+`DriveModels`). The kernel keeps a drive only once its header verifies, and
+answers reads of the sectors of the header from that verified copy. Nothing else:
+the crate holds no device, no allocator beyond `alloc`, and no clock.
+
+## /pkg in the vfs
+
+`userland/capsule_vfs/src/pkg` mounts the packages drive at `/pkg` the
+first time a path under it is asked for, and again at most once a second
+while no drive answers. The store hands every path under `/pkg`, and every
+handle from `0x4000_0000` up, to the mount; the handlers refuse a write
+intent under `/pkg` (`path/is_read_only.rs`). A listing of `/pkg` gives
+the paths of the drive; a listing of a directory above it shows `/pkg/` alone.
+Checked chunks are kept in a 32 MiB cache. Without a drive, or without the
+vfs `DrivePackages` right, `/pkg` is absent.

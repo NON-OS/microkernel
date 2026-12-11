@@ -40,9 +40,10 @@ the first time it is read (`userland/nonos_pkg_drive/tests/roundtrip.rs`,
 | Image writer | `userland/nonos_pkg_drive`, feature `pack` | built, tested |
 | Packing tool | `tools/nonos-drive-pack` | built, tested |
 | Header signatures and the floor of the serial | `userland/nonos_pkg_drive/src/sig.rs` | built, tested; the reader keys and floor are open |
-| The kernel read of a drive found by its role | `src/hardware/block_device` | open |
+| The kernel read of a drive found by its role, its header checked when kept | `MkDriveRead`, `src/hardware/block_device` | built |
 | The reader: open, cached and streamed reads over any sector read | `userland/nonos_pkg_drive/src/reader` | built, tested on a device in memory |
-| The vfs mount over the kernel read | `userland/capsule_vfs` | open |
+| The read-only mount: stat, handles, links, listing | `userland/nonos_pkg_drive/src/mount` | built, tested |
+| `/pkg` in the vfs over the kernel read | `userland/capsule_vfs/src/pkg` | built, host-tested (`fs_proofs`); the vfs `DrivePackages` right is not yet in its manifest |
 | `engine.tide` direct reads from a models drive | `userland/capsule_tide/src/direct` | open |
 | The Linux personality paths into the mount | `userland/capsule_linux` | open |
 
@@ -56,5 +57,5 @@ A package drive is never written by NONOS: no call writes to it, and the
 packer runs on a host. It is not the data volume, whose bytes are encrypted;
 the bytes of a drive are plaintext, and their integrity comes from the digest tree.
 The digest tree shows that the drive is unchanged since its header was
-written. Who wrote it is the header two signatures (`sig::verify`), and the
+written. Who wrote it is the two signatures of the header (`sig::verify`), and the
 the floor of serial keeps an older signed image out.

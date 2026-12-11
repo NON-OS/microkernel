@@ -20,6 +20,9 @@ use super::types::{Store, StoreError};
 
 impl Store {
     pub fn read(&mut self, fd: u32, owner_pid: u32, max: usize) -> Result<Vec<u8>, StoreError> {
+        if crate::pkg::is_pkg_fd(fd) {
+            return self.pkg.read(fd, owner_pid, max);
+        }
         let (file_idx, pos) = {
             let entry = self.entry(fd, owner_pid)?;
             (entry.file_idx, entry.pos)

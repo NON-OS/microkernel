@@ -5548,12 +5548,15 @@
   "signed": []
  },
  "userland/capsule_vfs": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_pkg_drive/fuzz"
+  ],
   "include": [
    ".cargo",
    "nonos-bootloader/src/loader/file/disk_mirror/plan.rs",
    "nonos-bootloader/src/loader/file/pages.rs",
    "nonos-bootloader/src/loader/file/store_copy.rs",
+   "nonos-mldsa65",
    "src/fs/blockfs/constants.rs",
    "src/fs/blockfs_volume/key_header.rs",
    "src/fs/blockfs_volume/plan_types.rs",
@@ -5563,6 +5566,7 @@
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/syscall/microkernel/store_read.rs",
    "src/syscall/microkernel/store_write.rs",
+   "third_party/pqclean",
    "tools/nonos-store-check",
    "tools/nonos-store-pack",
    "tools/nonos_data_plan/__main__.py",
@@ -5571,7 +5575,10 @@
    "userland/capsule_vfs",
    "userland/fs_proofs/libc_shim/src/store.rs",
    "userland/libc",
-   "userland/nonos_disk_map"
+   "userland/nonos_disk_map",
+   "userland/nonos_ed25519",
+   "userland/nonos_hash",
+   "userland/nonos_pkg_drive"
   ],
   "md": [],
   "signed": []
@@ -7384,7 +7391,9 @@
   "signed": []
  },
  "userland/fs_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_pkg_drive/fuzz"
+  ],
   "include": [
    ".cargo",
    "nonos-boot-measure/src/tests/fixture/boot_root.approval",
@@ -7396,6 +7405,7 @@
    "nonos-data/trust/capsules/hello.nonos_id_cert.bin",
    "nonos-data/trust/capsules/hello.zk_trailer.bin",
    "nonos-data/wallpapers",
+   "nonos-mldsa65",
    "src/crypto/asymmetric/curve25519",
    "src/crypto/asymmetric/ed25519",
    "src/crypto/asymmetric/p256",
@@ -7477,6 +7487,7 @@
    "src/syscall/microkernel/store_read.rs",
    "src/syscall/microkernel/store_write.rs",
    "src/userspace/init/app_choice/bits.rs",
+   "third_party/pqclean",
    "tools/nonos-store-check",
    "tools/nonos-store-pack",
    "tools/nonos_data_plan/__main__.py",
@@ -7544,6 +7555,7 @@
    "userland/capsule_vfs/src/blk/store_write.rs",
    "userland/capsule_vfs/src/blk/streamed.rs",
    "userland/capsule_vfs/src/blk/wire.rs",
+   "userland/capsule_vfs/src/pkg",
    "userland/capsule_vfs/src/protocol/decode.rs",
    "userland/capsule_vfs/src/protocol/encode.rs",
    "userland/capsule_vfs/src/protocol/errno.rs",
@@ -7592,6 +7604,7 @@
    "userland/nonos_disk_map",
    "userland/nonos_ed25519",
    "userland/nonos_hash",
+   "userland/nonos_pkg_drive",
    "userland/nonos_wallpapers",
    "userland/nonos_wifi_client/src/saved/file.rs",
    "userland/policy_proto"

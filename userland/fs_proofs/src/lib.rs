@@ -49,6 +49,11 @@ pub mod net;
 #[cfg(kani)]
 mod kani_proofs;
 
+// /pkg, the mount of the package drive, from the capsule source, over the shim
+// drive read.
+#[path = "../../capsule_vfs/src/pkg/mod.rs"]
+pub mod vfs_pkg;
+
 // The vfs wire protocol codec.
 pub mod vfs_protocol;
 
@@ -62,6 +67,7 @@ pub mod vfs_disk;
 // Aliases so capsule source that uses crate-absolute paths (`crate::protocol`,
 // `crate::store`, `crate::blk`) resolves when included here.
 pub use vfs_blk as blk;
+pub use vfs_pkg as pkg;
 pub use vfs_protocol as protocol;
 pub use vfs_store as store;
 
@@ -74,6 +80,8 @@ mod vfs_util;
 mod tests;
 #[cfg(test)]
 mod vfs_budget_tests;
+#[cfg(test)]
+mod vfs_pkg_tests;
 // The production reply encoders, with the module shape they resolve against.
 #[cfg(test)]
 mod vfs_handlers;
