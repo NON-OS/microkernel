@@ -27,12 +27,14 @@ use nonos_app_skeleton::run;
 /// The kernel enters here once, on the fresh stack of the capsule.
 /* The neon look buffers and caches (its G-buffers, the kept sea, the
  * tower sprites) are about 50 MB at the picture both 1080p and 4K draw;
- * the trail of the grade is the size of the window again. The caches are taken only
- * while the heap has room beyond a reserve for each frame (city/budget.rs),
- * and the buffers of a look are let go when another look shows, so the City
- * never asks for what is not there. If the claim fails the skeleton keeps
- * the default, and the caches stay small. */
-const CITY_HEAP: usize = 96 * 1024 * 1024;
+ * the trail of the grade is the size of the window again. At 4K neon the worst case
+ * measured 84 of 96 MiB with the trail shed, so the cap leaves the trail
+ * room. The heap maps 8 MiB and grows only as blocks need it, so a small
+ * screen pays for none of the cap. The caches are taken only while the heap
+ * has room beyond a reserve for each frame (city/budget.rs), and a look
+ * buffers are let go when another look shows. If the claim fails the
+ * skeleton keeps the default, and the caches stay small. */
+const CITY_HEAP: usize = 128 * 1024 * 1024;
 
 /// # Safety
 ///
