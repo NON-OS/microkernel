@@ -90,7 +90,7 @@ fn partition_shrinks_macos_adds_and_records_the_areas_and_touches_no_volume() {
     let (vols, before) = (mac.vols.clone(), mac.parts.clone());
     assert_eq!(partition(&mut mac, REC, NOW), Ok(()));
     let changes: Vec<&String> =
-        mac.ran.iter().filter(|c| !c.contains("-plist") && !c.starts_with("tmutil")).collect();
+        mac.ran.iter().filter(|c| c.starts_with("diskutil") && !c.contains("-plist")).collect();
     let new = (store(&Recorded::m5()).size - BOOT_SIZE - DATA_SIZE - 2 * ALIGN) & !(ALIGN - 1);
     assert_eq!(
         changes,

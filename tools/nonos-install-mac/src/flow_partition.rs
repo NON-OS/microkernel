@@ -43,6 +43,7 @@ pub fn partition<M: Mac>(mac: &mut M, record_at: &str, local_now: u64) -> Result
         ));
         return Err(Stop::Refused(Refusal::NoBackup));
     }
+    crate::preflight::check(mac)?;
     let sys = running(mac)?;
     if !sys.internal {
         mac.log(&format!("macOS runs from {}, not the Mac's internal storage", sys.device));
@@ -53,10 +54,10 @@ pub fn partition<M: Mac>(mac: &mut M, record_at: &str, local_now: u64) -> Result
         .iter()
         .find(|c| c.reference == sys.container)
         .ok_or(Stop::Unreadable("macOS's container"))?;
-    if let Some(v) = c.volumes.iter().find(|v| v.locked || v.converting) {
+    if let Some(v) = c.volumes.iter().find(|v| v.locked || v.converting || !v.crypto_said) {
         mac.log(&format!(
-            "{} ({}) is locked or FileVault is being turned on or off in it: \
-             wait until it finishes (fdesetup status), then run again",
+            "{} ({}) is locked, FileVault is being turned on or off in it, or diskutil \
+             does not say which: wait until it finishes (fdesetup status), then run again",
             v.device, v.name
         ));
         return Err(Stop::Refused(Refusal::Encrypting(v.device.clone())));
@@ -84,6 +85,7 @@ pub fn partition<M: Mac>(mac: &mut M, record_at: &str, local_now: u64) -> Result
     let new_size = plan(&store, c.free, MIN_FREE)
         .ok_or(Stop::Refused(Refusal::TooLittleFree { free: c.free }))?;
     let view = default_view(mac, &cs)?;
+    crate::preflight::store_still(mac, &store)?;
     // The store and the size to come back to, on record before anything
     // changes: whatever stops the run from here, uninstall can restore it.
     let next =

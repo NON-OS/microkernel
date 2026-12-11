@@ -51,6 +51,16 @@ pub enum Refusal {
     /// The disk around the store of macOS is not the layout of Apple (layout.rs).
     #[cfg(feature = "partition")]
     NotAppleLayout(String),
+    /// The Mac runs on its battery (preflight.rs).
+    #[cfg(feature = "partition")]
+    OnBattery,
+    /// A Time Machine backup is running, or tmutil cannot say (preflight.rs).
+    #[cfg(feature = "partition")]
+    BackupRunning,
+    /// the store of macOS has another device name than when it was read: the disk
+    /// changed under the run, and nothing is resized by a stale name.
+    #[cfg(feature = "partition")]
+    StoreMoved(String),
     /// The record names NONOS partitions, and this build has no code to
     /// erase them: the partition build uninstall removes them.
     PartitionsNeedTheirBuild,

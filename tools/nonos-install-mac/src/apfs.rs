@@ -16,6 +16,8 @@ pub struct Volume {
     pub locked: bool,
     /// FileVault is being turned on or off (CryptoMigrationOn).
     pub converting: bool,
+    /// diskutil said both Locked and CryptoMigrationOn, true or false.
+    pub crypto_said: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -81,6 +83,9 @@ fn volume(d: &Dictionary) -> Result<Volume, Unreadable> {
         filevault: flag(d, "FileVault"),
         locked: flag(d, "Locked"),
         converting: flag(d, "CryptoMigrationOn"),
+        crypto_said: ["Locked", "CryptoMigrationOn"]
+            .iter()
+            .all(|k| d.get(*k).and_then(Value::as_boolean).is_some()),
     })
 }
 

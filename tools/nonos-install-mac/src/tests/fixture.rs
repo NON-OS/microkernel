@@ -75,6 +75,7 @@ fn container(reference: &str, vols: &[Vol], free: u64, store: Option<(&str, u64)
         d.insert("Roles".into(), Value::Array(roles.iter().map(|&r| r.into()).collect()));
         d.insert("FileVault".into(), true.into());
         d.insert("Locked".into(), false.into());
+        d.insert("CryptoMigrationOn".into(), false.into());
         Value::Dictionary(d)
     });
     let mut c = Dictionary::new();
@@ -262,6 +263,15 @@ pub struct Recorded {
     pub volume_flag: Option<(&'static str, &'static str)>,
     /// `diskutil list -plist` leaves this key out of every partition.
     pub disk_list_without: Option<&'static str>,
+    /// `diskutil apfs list -plist` leaves this key out of every volume.
+    pub apfs_list_without: Option<&'static str>,
+    /// What `pmset -g batt` and `tmutil status` print.
+    pub power: &'static str,
+    pub tm_status: &'static str,
+    /// From this `diskutil list` on (1 the first), the store answers to
+    /// another device name, as after another program changed the disk.
+    pub store_renamed_at_list: Option<usize>,
+    lists: usize,
     list_fails: bool,
     pub logged: Vec<String>,
 }
@@ -294,6 +304,11 @@ impl Recorded {
             arrives_on_add: None,
             volume_flag: None,
             disk_list_without: None,
+            apfs_list_without: None,
+            power: "Now drawing from 'AC Power'\n -InternalBattery-0 (id=1)\t100%; charged;\n",
+            tm_status: "Backup session status:\n{\n    ClientID = \"com.apple.backupd\";\n    Percent = \"-1\";\n    Running = 0;\n}\n",
+            store_renamed_at_list: None,
+            lists: 0,
             list_fails: false,
             logged: Vec::new(),
         }
@@ -373,6 +388,18 @@ impl Recorded {
         Some(Vec::new())
     }
 
+    /// Count a `diskutil list`, renaming the store when its time has come;
+    /// always false, so the list is answered by the arm below it.
+    fn rename_store_now(&mut self) -> bool {
+        self.lists += 1;
+        if self.store_renamed_at_list == Some(self.lists) {
+            if let Some(p) = self.parts.iter_mut().find(|p| p.device == "disk0s2") {
+                p.device = "disk0s7".into();
+            }
+        }
+        false
+    }
+
     /// An install record put in place as the installer keeps it: the
     /// person copy at `at` and those of root, the same.
     pub fn put_record(&mut self, at: &str, text: String) {
@@ -448,12 +475,16 @@ impl Mac for Recorded {
                     .as_deref()
                     .and_then(|s| self.parts.iter().find(|p| p.device == s).map(|p| (s, p.size)));
                 let list = apfs_list(&self.vols, self.free, store);
-                Some(match self.volume_flag {
+                let list = match self.volume_flag {
                     Some((dev, key)) => set_in(&list, "DeviceIdentifier", dev, key, true),
                     None => list,
-                })
+                };
+                Some(self.apfs_list_without.map_or(list.clone(), |k| without(&list, k)))
             }
             ("diskutil", ["list", "-plist"]) if std::mem::take(&mut self.list_fails) => None,
+            ("diskutil", ["list", "-plist"]) if self.rename_store_now() => {
+                Some(disk_list(&self.parts))
+            }
             ("diskutil", ["list", "-plist"]) => Some(match self.disk_list_without {
                 Some(key) => without(&disk_list(&self.parts), key),
                 None => disk_list(&self.parts),
@@ -498,6 +529,8 @@ impl Mac for Recorded {
                 self.vols.retain(|v| v.0 != *dev && uuid_of(v.0) != *dev);
                 Some(Vec::new())
             }
+            ("pmset", ["-g", "batt"]) => Some(self.power.as_bytes().to_vec()),
+            ("tmutil", ["status"]) => Some(self.tm_status.as_bytes().to_vec()),
             ("tmutil", ["latestbackup"]) if self.backup => {
                 Some(b"/Volumes/TM/2026-12-04-120000\n".to_vec())
             }

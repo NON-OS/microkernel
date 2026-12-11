@@ -46,6 +46,8 @@ mod flow_unpartition;
 mod flow_unrecorded;
 #[cfg(feature = "partition")]
 mod layout;
+#[cfg(feature = "partition")]
+mod preflight;
 
 // No build that can resize macOS container, debug or release, is made
 // before the partition code has been reviewed and signed off; the sign-off

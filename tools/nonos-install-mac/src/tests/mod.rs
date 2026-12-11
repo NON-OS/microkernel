@@ -16,6 +16,8 @@ mod partition_disks_tests;
 mod partition_records_tests;
 #[cfg(feature = "partition")]
 mod partition_tests;
+#[cfg(feature = "partition")]
+mod preflight_tests;
 mod records_tests;
 mod recovery_tests;
 mod root_tests;
