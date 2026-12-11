@@ -37,6 +37,6 @@ pub fn on_bool_set(field: Field, value: bool) {
 fn keep_on() {
     if raw::submit(KEEP_ACROSS_BOOTS, KIND_BOOL, &[1]) != 0 {
         let line = b"[POLICY] the kernel refused to turn keeping on\n";
-        let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     }
 }

@@ -5,7 +5,7 @@
 use core::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use nonos_app_skeleton::clients::vfs;
-use nonos_libc::{mk_getpid, mk_service_lookup, mk_uptime_ms};
+use nonos_libc::{mk_getpid, slice::service::service_lookup_into, mk_uptime_ms};
 use spin::Mutex;
 
 use super::super::stage::{next, Got, Stage};
@@ -67,7 +67,7 @@ pub fn store_whole() -> bool {
 /// once, telling nothing.
 pub(super) fn settle() -> Got {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(VFS_SERVICE.as_ptr(), VFS_SERVICE.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(VFS_SERVICE.as_ref(), Some(&mut port), Some(&mut pid));
     if rc < 0 || port == 0 {
         return Got::No;
     }

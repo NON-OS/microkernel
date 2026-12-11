@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 use nonos_policy_proto::{
     kind_of, Field, E_ACCES, KIND_BOOL, KIND_I8, KIND_STR, KIND_U64, KIND_U8, OP_SET,
 };
@@ -32,7 +32,7 @@ const SETTERS: [&[u8]; 4] =
 fn lookup_pid(name: &[u8]) -> Option<u32> {
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
     if rc < 0 || pid == 0 {
         None
     } else {

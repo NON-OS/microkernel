@@ -16,7 +16,7 @@
 
 //! Putting kept answers back into the store.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 use nonos_policy_proto::setup_record::Record;
 use nonos_policy_proto::Field;
 
@@ -61,5 +61,5 @@ pub(super) fn refused(part: &str) {
 }
 
 pub(super) fn say(line: &[u8]) {
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
 }

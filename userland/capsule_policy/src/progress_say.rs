@@ -2,7 +2,7 @@
 
 //! The progress of a job, said on serial: its first late ask, and its finish.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::progress::Progress;
 
@@ -29,7 +29,7 @@ pub fn done(job: &[u8], progress: Progress) {
 
 fn say(parts: &[&[u8]]) {
     for part in parts {
-        let _ = mk_debug(part.as_ptr(), part.len());
+        let _ = debug_line(part.as_ref());
     }
 }
 
