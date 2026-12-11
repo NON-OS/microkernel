@@ -39,14 +39,20 @@ pub(super) struct Shrink {
 }
 
 impl Shrink {
-    /// None when the target raster cannot be allocated.
+    /// None when the target raster or its row of sums cannot be allocated.
+    /// The sums, 40 bytes a target column, were allocated infallibly and
+    /// outside the image budget (NKA-2026-103); plan::target now caps a
+    /// side at MAX_SCALED_SIDE, and both are reserved here or refused.
     pub(super) fn new(src: (u32, u32), dst: (u32, u32)) -> Option<Shrink> {
         let (src, dst) =
             ((src.0 as usize, src.1 as usize), (dst.0.max(1) as usize, dst.1.max(1) as usize));
         let mut px = Vec::new();
         px.try_reserve_exact(dst.0.checked_mul(dst.1)?).ok()?;
         px.resize(dst.0 * dst.1, 0);
-        Some(Shrink { src, dst, sums: alloc::vec![[0; 5]; dst.0], px, row: 0 })
+        let mut sums = Vec::new();
+        sums.try_reserve_exact(dst.0).ok()?;
+        sums.resize(dst.0, [0; 5]);
+        Some(Shrink { src, dst, sums, px, row: 0 })
     }
 
     pub(super) fn row(&mut self, y: usize, line: &[u32]) {
