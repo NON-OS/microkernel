@@ -326,10 +326,14 @@ wave:
 
 With half the lane time the chat runs beside 32 agents as fast as it
 runs alone, and the agents keep 90% of their rate. With the agents on
-Qwen3-32B streamed through the tide and one chat token a unit, a unit
-takes half a second and the chat 560 ms a token (0.33 against 0.36
-agent tokens/s); the share is what brings it back, and NONOS, which owns
-the scheduler, can give the lane a core of its own.
+Qwen3-32B streamed through the tide (32 agents asking 4 tokens each), a
+unit takes half a second, so one chat token a unit is 560 ms a token
+(agents 0.33 against 0.36 tokens/s). With half the lane time the chat
+takes 92 ms a token, its first after 1.45 s, and the agents keep 89% of
+their rate (0.31 against 0.35 tokens/s). The rest of the gap to the 50 ms
+the chat takes alone is the four threads it shares with the agents'
+kernels; NONOS, which owns the scheduler, can give the lane a core of its
+own.
 
 ## Gate M6: mixtures of experts, read expert by expert
 
