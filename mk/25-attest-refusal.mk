@@ -11,6 +11,12 @@ ATTEST_REFUSAL_CERT := $(ATTEST_REFUSAL_DIR)/extra_cap.nonos_id_cert.bin
 ATTEST_REFUSAL_MANIFEST := $(ATTEST_REFUSAL_DIR)/extra_cap.manifest.bin
 # proof_io enrolled with 0x19; the probe identity grants one bit more (IO).
 ATTEST_REFUSAL_CAPS := 0x1b
+# The certificate of the probe covers what its manifest asks for, the optional
+# Debug cap with the rest, so capsule-sign accepts the fixture and the kernel
+# attestation check is the one that refuses the extra cap. A ceiling of the
+# required caps alone was refused at signing ("caps exceed cert ceiling").
+# nonos-ci/attest_refusal_fixture_check.py holds both sides.
+ATTEST_REFUSAL_CEILING = $(shell printf '0x%X' $$(( $(ATTEST_REFUSAL_CAPS) | $(proof-io_OPTIONAL_CAPS) )))
 
 # One run writes all three, so they hang off one stamp the other rules can
 # name.
@@ -26,7 +32,7 @@ $(ATTEST_REFUSAL_CERT): $(NONOS_TRUST_ANCHOR_POLICY_BIN) $(proof-io_KEY_ED_PUB) 
 		$(CAPSULE_SIGN_BIN) | nonos-mk-check-trust-keys nonos-mk-check-proof-io-keys
 	@mkdir -p $(ATTEST_REFUSAL_DIR)
 	@$(CAPSULE_SIGN_BIN) sign-id-cert --serial 9001 --nonos-id $(proof-io_NONOS_ID_HEX) \
-		--ns-glob $(proof-io_NAMESPACE) --caps-ceiling $(ATTEST_REFUSAL_CAPS) \
+		--ns-glob $(proof-io_NAMESPACE) --caps-ceiling $(ATTEST_REFUSAL_CEILING) \
 		--epoch $(NONOS_TRUST_ANCHOR_EPOCH) \
 		--valid-from-ms $(NONOS_CERT_VALID_FROM_MS) --valid-until-ms $(NONOS_CERT_VALID_UNTIL_MS) \
 		--pub-key ed25519=$(proof-io_KEY_ED_PUB) --pub-key mldsa65=$(proof-io_KEY_MLDSA_PUB) \

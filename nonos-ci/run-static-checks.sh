@@ -5229,6 +5229,15 @@ else
     fail_with "a tracked Cargo.lock pins a crate below its advisory floor or one deny.toml bans"
 fi
 
+# The attest lane extra-cap fixture is one capsule-sign accepts, so the
+# kernel is the one that refuses its extra cap.
+if arf_out="$(python3 nonos-ci/attest_refusal_fixture_check.py 2>&1)"; then
+    note ok "the attest lane's extra-cap fixture signs, and still asks for one cap more (attest_refusal_fixture_check)"
+else
+    printf '%s\n' "${arf_out}" >&2
+    fail_with "the attest lane's extra-cap fixture is refused at signing or adds no cap"
+fi
+
 # The release workflow runs these checks and ships nothing past them
 # (NKA-2026-066).
 if rel_out="$(python3 nonos-ci/release_static_check.py 2>&1)"; then
