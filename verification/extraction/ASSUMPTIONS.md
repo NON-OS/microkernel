@@ -104,19 +104,6 @@ which hold by `rfl` whatever the opaque function computes.
 Each only declares that the function exists, with no equation about what it
 returns, so a theorem that reaches one says nothing about the result of that call.
 
-## Kernel code left opaque
-
-**`memory.addr.phys.PhysAddr.Insts.CoreCmpPartialOrdPhysAddr.ge`**, 2 uses.
-This one is not the standard library. It is the `>=` of the kernel on `PhysAddr`,
-which the extraction of `memory::frame_alloc::types::range` did not bring in, so
-Aeneas declared it without a body.
-
-It is in the profile of two theorems only, and both are wrapper theorems:
-`the_framerange_frames_remaining_wrapper_is_its_method` and
-`the_framerange_is_exhausted_wrapper_is_its_method`. No property about the order
-of physical addresses rests on it, and none is claimed. `frames_remaining` and
-`is_exhausted` stay counted as trivial until the comparison is extracted.
-
 ## Library calls, crate by crate
 
 The calls each crate makes that Aeneas has no model for, and how each is

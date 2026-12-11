@@ -12,9 +12,6 @@ set_option maxHeartbeats 1000000
 /- You can set the `maxRecDepth` value with the `-max-recdepth` CLI option -/
 set_option maxRecDepth 2048
 
-/- You can remove the following line by using the CLI option `-all-computable`: -/
-noncomputable section
-
 namespace nonos_x_memory_frame_alloc_types_range
 
 /-- [nonos_x_memory_frame_alloc_types_range::memory::addr::phys::PhysAddr]
@@ -60,12 +57,6 @@ def memory.addr.phys.PhysAddr.as_u64
   (self : memory.addr.phys.PhysAddr) : Result Std.U64 := do
   ok self
 
-/-- [nonos_x_memory_frame_alloc_types_range::memory::addr::phys::{impl core::cmp::PartialOrd<nonos_x_memory_frame_alloc_types_range::memory::addr::phys::PhysAddr> for nonos_x_memory_frame_alloc_types_range::memory::addr::phys::PhysAddr}::ge]:
-    Source: 'src/memory/addr/../../../../../../../src/memory/addr/phys.rs', lines 17:44-17:54
-    Visibility: public -/
-axiom memory.addr.phys.PhysAddr.Insts.CoreCmpPartialOrdPhysAddr.ge
-  : memory.addr.phys.PhysAddr → memory.addr.phys.PhysAddr → Result Bool
-
 /-- [nonos_x_memory_frame_alloc_types_range::memory::frame_alloc::types::range::{nonos_x_memory_frame_alloc_types_range::memory::frame_alloc::types::range::FrameRange}::frames_remaining]:
     Source: 'src/memory/frame_alloc/types/../../../../../../../../src/memory/frame_alloc/types/range.rs', lines 38:4-45:5
     Visibility: public -/
@@ -74,15 +65,12 @@ def memory.frame_alloc.types.range.FrameRange.frames_remaining
   let aligned_start ←
     memory.addr.phys.PhysAddr.align_up self.start
       memory.frame_alloc.constants.FRAME_SIZE
-  let b ←
-    memory.addr.phys.PhysAddr.Insts.CoreCmpPartialOrdPhysAddr.ge aligned_start
-      self.«end»
-  if b
+  let i ← memory.addr.phys.PhysAddr.as_u64 aligned_start
+  let i1 ← memory.addr.phys.PhysAddr.as_u64 self.«end»
+  if i >= i1
   then ok 0#usize
   else
-    let i ← memory.addr.phys.PhysAddr.as_u64 self.«end»
-    let i1 ← memory.addr.phys.PhysAddr.as_u64 aligned_start
-    let i2 ← i - i1
+    let i2 ← i1 - i
     let i3 ← i2 / memory.frame_alloc.constants.FRAME_SIZE
     ok (UScalar.cast .Usize i3)
 

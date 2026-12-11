@@ -26,7 +26,7 @@ pub struct FrameRange {
 
 impl FrameRange {
     pub fn new(start: PhysAddr, end: PhysAddr) -> FrameResult<Self> {
-        if start >= end {
+        if start.as_u64() >= end.as_u64() {
             return Err(FrameAllocError::InvalidRegion);
         }
         if !start.is_aligned(FRAME_SIZE) || !end.is_aligned(FRAME_SIZE) {
@@ -37,7 +37,7 @@ impl FrameRange {
 
     pub fn frames_remaining(&self) -> usize {
         let aligned_start = self.start.align_up(FRAME_SIZE);
-        if aligned_start >= self.end {
+        if aligned_start.as_u64() >= self.end.as_u64() {
             0
         } else {
             ((self.end.as_u64() - aligned_start.as_u64()) / FRAME_SIZE) as usize
