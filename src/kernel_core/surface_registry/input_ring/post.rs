@@ -53,7 +53,7 @@ fn post_stamped(mut ev: InputEvent, source: u8, poster: u32) -> Result<(), Regis
         return Ok(());
     }
     // While the kernel asks the person for a code, their key presses are
-    // its own and enter no ring (security/workbench/ask.rs).
+    // its own and enter no ring (security/workbench/ask/).
     if crate::security::workbench::ask::takes(ev.kind, ev.code, poster) {
         return Ok(());
     }
