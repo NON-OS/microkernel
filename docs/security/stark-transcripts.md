@@ -98,6 +98,44 @@ the error of set grows by `k` bits. The figures in `soundness.json` add the
 grinding bits to the query error as one total; read with this page, they
 hold for the FRI set, and the bits of the DEEP set stand without them.
 
+## The parameters of the NOX profile, derived
+
+The release set the target for any verifier that releases funds: at least
+100 provable bits under the Johnson bound, the commit-phase error included,
+and at least 128 conjectured (SC-7). With the code rate `rho = 2^-b`, `q`
+query positions, `g` grinding bits and the Johnson parameter `m = 3`:
+
+- per query, provable: `b/2 - log2(1 + 1/(2m))`, that is `b/2 - 0.222`;
+- query phase, provable: `q * (b/2 - 0.222) + g`;
+- commit phase, provable: `-log2((m + 1/2)^7 n^2 / (2 rho^(3/2) |F|))` over the
+  largest domain `n`, with `|F|` the challenge field;
+- conjectured: `q * b + g`, capped by `log2 |F|`.
+
+With `Fp2` challenges (`|F| ~ 2^128`) the commit phase caps the provable
+figure near 78 bits at any query count (`examples/soundness_table.rs`), so
+the target is out of reach. The NOX profile draws its challenges from `Fp4 =
+Fp2[Y]/(Y^2 - u)` (`src/field/fp4.rs`), about `2^255` elements. `Y^2 - u` is
+irreducible because `N(u) = -7` is a non-residue modulo `p`, so `u` is not a
+square in `Fp2`. The existing `Ext2` tower (`X^2 = 7`) cannot serve, since
+`7` is a square in `Fp2`.
+
+`src/nox_params.rs` takes `q = 32`, `b = 6`, `g = 16`, domains up to `2^24`:
+
+| Quantity | Bits |
+|---|---|
+| per query, Johnson | 2.78 |
+| query phase, `32 * 2.78 + 16` | 104.9 |
+| commit phase at `n = 2^24`, `Fp4` | 186.3 |
+| provable, the smaller | 104.9 |
+| conjectured, `32 * 6 + 16` | 208 |
+
+The tests of the module recompute these from its constants and fail the build
+below 100 provable or 128 conjectured; they run on every push. The cost in
+proof size and gas is measured once the profile prover and the on-chain
+verifier exist, on a build within the 24,576-byte limit, calldata included.
+Until a build meets the target, SC-7 stays open and the verifier cannot
+release funds.
+
 ## What the NOX profile does instead
 
 The NOX profile (E-7) chains one transcript: profile id and label, context,
