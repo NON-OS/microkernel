@@ -20,7 +20,7 @@
 
 #[path = "../../../../../capsule_browser/src/browser/net/mixnet/choice.rs"]
 mod choice;
-#[path = "../../../../../capsule_browser/src/browser/net/mixnet/conv.rs"]
+#[path = "../../../../../capsule_browser/src/browser/net/mixnet/conv/mod.rs"]
 pub mod conv;
 #[path = "../../../../../capsule_browser/src/browser/net/mixnet/fault.rs"]
 pub mod fault;

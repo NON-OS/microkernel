@@ -31,14 +31,7 @@ use alloc::format;
 use alloc::string::String;
 
 use super::budget::budget;
-use super::closed::EXIT_CLOSED;
-use super::exits::EXIT_SILENT;
-use super::open::NO_STREAM;
-use super::proxy_fault::{
-    NOT_READY, PROXY_ENDED, PROXY_FULL, PROXY_GARBLED, PROXY_GONE, PROXY_LOST,
-};
-use super::socks::hold::HOLD_MS;
-use crate::browser::net::mixnet::{Network, Way};
+use crate::browser::net::mixnet::Way;
 
 /// The sentence for a fetch of `host` that stopped with `code`, having left
 /// (or been about to leave) by `way`.
@@ -98,95 +91,9 @@ pub fn words(code: &str, way: Way, host: &str) -> String {
             "The proxy answered with something that is not SOCKS5, so nothing was sent.",
         ),
         "socks connect rejected" => format!("{lead} refused to connect to {host}."),
-        "socket failed" => String::from(
-            "net.sockets would not open a connection; it may have run out. Try again in a moment.",
-        ),
-        "net.sockets unavailable" => String::from(
-            "The network service net.sockets is not running, so no page can be fetched. It may \
-             still be starting; try again in a moment.",
-        ),
-        "bad url" => String::from("That address could not be read. Check it and try again."),
-        "not a web address" => String::from(
-            "This browser opens web addresses, http and https, only; that address is not one.",
-        ),
-        "response too large" => {
-            String::from("The page is larger than 4 MB, the most this browser reads.")
+        other => {
+            site::words(other, host).unwrap_or_else(|| exit::words(other, way, host, proxy, lead))
         }
-        "tls init failed" => format!(
-            "A secure connection to {host} could not be started: the browser could not build \
-             its first message (no random numbers, or a name too long to send)."
-        ),
-        "tls handshake failed" => format!(
-            "A secure connection to {host} could not be set up: its handshake did not complete."
-        ),
-        "tls handshake refused" => format!(
-            "{host} refused the secure connection. It may need something this browser does not \
-             offer."
-        ),
-        "tls too slow" => format!(
-            "The signature {host} sent could not be checked in time, so nothing was sent. \
-             Reload to try again."
-        ),
-        "tls record failed" => format!(
-            "A secure record from {host} could not be decrypted, so what came was dropped. \
-             Reload to try again."
-        ),
-        "tls flight too large" => {
-            format!("{host} sent a handshake larger than the 512 KB this browser accepts.")
-        }
-        /* net.socks5 answers the CONNECT before the exit has tried the
-         * host, so a name the Nym exit could not resolve, or a host it
-         * could not reach, arrives as this close. */
-        EXIT_CLOSED if net == Network::Nym => format!(
-            "The Nym exit closed the connection to {host} before any answer came: it could not \
-             resolve or reach the site, or the site refuses the mixnet. Check the address, or try \
-             again later."
-        ),
-        EXIT_CLOSED if way.proxied() => format!(
-            "The exit closed the connection to {host} before any answer came. The site may \
-             refuse visitors from the {}; try again later.",
-            net.label()
-        ),
-        EXIT_CLOSED => format!("{host} closed the connection before answering."),
-        PROXY_GONE => format!(
-            "{lead} is no longer running where this page reached it: it was stopped or \
-             restarted. Reload to try again."
-        ),
-        PROXY_LOST => format!(
-            "{lead} was restarted and no longer holds this connection. Reload to try again."
-        ),
-        PROXY_GARBLED => format!(
-            "{lead} sent an answer the browser cannot read, so the page was dropped. Reload to \
-             try again."
-        ),
-        PROXY_ENDED => format!(
-            "{lead} ended the connection before it was set up. It may be starting or \
-             restarting; try again in a moment."
-        ),
-        NOT_READY => format!(
-            "The {} did not finish connecting in {}, so nothing was sent. Try again later.",
-            net.label(),
-            span(HOLD_MS)
-        ),
-        PROXY_FULL => format!(
-            "{lead} was serving as many connections as it can for {}. Close other programs \
-             using the {}, or try again later.",
-            span(HOLD_MS),
-            net.label()
-        ),
-        EXIT_SILENT => String::from(
-            "Nym exits are not answering right now; try Tor. net.socks5 walked away from \
-             exits that did not answer, and none of those tried after them answered either.",
-        ),
-        NO_STREAM => format!(
-            "Every connection this browser may hold through {proxy} is in use. Try again in a \
-             moment."
-        ),
-        "the page could not be fetched" => String::from(
-            "The page could not be fetched, and the browser has no more detail. Reload to try \
-             again.",
-        ),
-        other => sentence(other),
     }
 }
 
@@ -194,3 +101,8 @@ pub fn words(code: &str, way: Way, host: &str) -> String {
 mod say;
 pub use say::sentence;
 use say::{service, span};
+
+#[path = "words_exit.rs"]
+mod exit;
+#[path = "words_site.rs"]
+mod site;

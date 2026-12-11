@@ -22,20 +22,17 @@
 extern crate alloc;
 
 use alloc::{format, string::String};
-use nonos_app_skeleton::{clients::vfs, clipboard_paste_line};
+use nonos_app_skeleton::clients::vfs;
 use nonos_libc::{mk_getpid, mk_uptime_ms};
 
 use super::PlayerApp;
 use crate::fetch::list::{Act, State};
-use crate::fetch::{self, name::file_name, row_text};
-use crate::library::{same_path, Track};
-use crate::transport::State as Play;
-use crate::ui::search_key::{paste_query, Pasted};
+use crate::fetch::{self, name::file_name};
 use crate::ui::View;
 
-const PASTE_CUT: &str = "Only the start of what was copied fits the field; copy a shorter address";
-const PASTE_NONE: &str = "The clipboard holds no text to paste; copy the address, then paste again";
-const PASTE_UNREACHED: &str = "The clipboard could not be read; type the address, or try again";
+mod paste;
+mod poll;
+
 const ALREADY: &str = "That link is already downloading; see Downloads";
 
 impl PlayerApp {
@@ -114,83 +111,6 @@ impl PlayerApp {
             Ok(()) => self.fetching = Some(id),
             Err(why) => self.downloads.ended(id, Err((why, fetch::transient(why)))),
         }
-    }
-
-    /// Ctrl+V on the Search page: the first line of the clipboard onto the query.
-    pub(super) fn paste(&mut self) {
-        // Room for an address and more, so a longer one is seen as cut.
-        let mut buf = [0u8; 2048];
-        let said = match clipboard_paste_line(&mut buf) {
-            Ok(Some(line)) => match paste_query(&mut self.ui.query, line.text) {
-                Pasted::Whole => None,
-                Pasted::Cut => Some(PASTE_CUT),
-                Pasted::Empty => Some(PASTE_NONE),
-            },
-            Ok(None) => Some(PASTE_NONE),
-            Err(_) => Some(PASTE_UNREACHED),
-        };
-        self.ui.scroll = 0;
-        if said.is_some() {
-            self.trouble = said;
-        }
-    }
-
-    /// Follow the download a tick at a time. True when the window changed.
-    pub(super) fn poll_fetch(&mut self) -> bool {
-        let Some(id) = self.fetching else {
-            return false;
-        };
-        let (_, done, total) = fetch::progress();
-        self.downloads.progress(id, done, total, mk_uptime_ms());
-        let Some(outcome) = fetch::outcome() else {
-            return self.bar_moved(id);
-        };
-        self.fetching = None;
-        self.downloads.ended(id, outcome.clone());
-        self.fetch_line = String::new();
-        if let Ok(path) = outcome {
-            self.add_to_library(&path);
-            if self.transport.state() != Play::Playing && self.loading.is_none() {
-                self.play_path(&path);
-            }
-        }
-        self.start_next();
-        true
-    }
-
-    /// The line of the bar for the running download; true when it changed.
-    fn bar_moved(&mut self, id: u32) -> bool {
-        let line = match self.downloads.get(id) {
-            Some(r) => format!("Downloading {}: {}", r.name, row_text::status(r)),
-            None => String::new(),
-        };
-        if line == self.fetch_line {
-            return false;
-        }
-        self.fetch_line = line;
-        true
-    }
-
-    /// A finished download joins the library, unless a rescan already
-    /// listed it.
-    fn add_to_library(&mut self, path: &str) {
-        if self.library.tracks.iter().any(|t| same_path(&t.path, path)) {
-            return;
-        }
-        self.library.tracks.push(Track::from_path(path));
-        self.queue.enqueue(self.library.tracks.len() - 1);
-    }
-
-    /// Play the file at `path`: its library entry when it has one.
-    fn play_path(&mut self, path: &str) {
-        match self.library.tracks.iter().position(|t| same_path(&t.path, path)) {
-            Some(i) => self.select(i),
-            None => {
-                self.outside = Some(Track::from_path(path));
-                self.load_outside();
-            }
-        }
-        self.ui.go(View::NowPlaying);
     }
 }
 
