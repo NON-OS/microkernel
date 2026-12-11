@@ -282,8 +282,13 @@ src/security/hardening/speculation/init.rs 2
 src/security/mod.rs 2
     mitigation re-exports. Elsewhere: nothing: absent, callers also x86-gated
 
-src/smp/init/bsp.rs 1
-    record boot TSC_ADJUST. Elsewhere: aarch64 registers IPI handlers; others skip
+src/smp/cpu_id.rs 1
+    CPU index from IA32_TSC_AUX before CPUID. Elsewhere: aarch64 dense roster index; riscv64
+    hart id lookup
+
+src/smp/init/bsp.rs 2
+    record boot TSC_ADJUST; turn on the IA32_TSC_AUX CPU index. Elsewhere: aarch64 registers
+    IPI handlers; others skip
 
 src/smp/init/mod.rs 6
     GAP: AP start via INIT/SIPI, AP stacks. Elsewhere: riscv64 starts no APs; aarch64 in arch boot

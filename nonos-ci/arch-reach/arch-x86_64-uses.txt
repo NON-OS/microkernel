@@ -147,18 +147,25 @@ src/process/userspace/asm.rs 1
 src/process/userspace/fpu.rs 3
     XSAVE area size + use. Elsewhere: arch fpu on others
 
-src/smp/ap/bring_up.rs 2
-    GAP: AP LAPIC, CPU, XSAVE, GDT, timer. Elsewhere: riscv64 no APs; aarch64 multicore in arch
+src/smp/ap/bring_up.rs 3
+    GAP: AP LAPIC, CPU, XSAVE, GDT, timer, IA32_TSC_AUX index. Elsewhere: riscv64 no APs; aarch64
+    multicore in arch
 
 src/smp/ap/bring_up_late.rs 3
     x86 AP late bring-up: XSAVE mirror, GDT guard pages, the LAPIC timer. Elsewhere: nothing:
     smp::ap is x86-gated; aarch64 starts its cores through PSCI in src/arch
+
+src/smp/ap/entry.rs 1
+    clear IA32_TSC_AUX on AP entry. Elsewhere: nothing: smp::ap is x86-gated
 
 src/smp/ap/tsc_adjust.rs 1
     TSC_ADJUST MSR sync. Elsewhere: nothing: no TSC off x86
 
 src/smp/ap/user_setup.rs 1
     per-AP SYSCALL MSRs. Elsewhere: nothing: no SYSCALL MSRs off x86
+
+src/smp/cpu_id.rs 1
+    CPU index read from IA32_TSC_AUX. Elsewhere: aarch64 dense roster index; riscv64 hart id lookup
 
 src/smp/init/ap_identity.rs 1
     GAP: clear low half on AP. Elsewhere: low map kept
@@ -169,6 +176,9 @@ src/smp/init/ap_unit.rs 1
 src/smp/init/ap_unit/abandon.rs 1
     parks a failed AP with an INIT through the LAPIC. Elsewhere: nothing: ap_unit is x86-gated;
     aarch64 starts its cores through PSCI in src/arch
+
+src/smp/init/bsp.rs 1
+    turn on the IA32_TSC_AUX CPU index on the boot CPU. Elsewhere: nothing: no such register
 
 src/smp/topology/detection/probe_x86_64/mod.rs 1
     GAP: ACPI MADT processors. Elsewhere: riscv64 reports 1 CPU; aarch64 probe

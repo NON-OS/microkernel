@@ -72,5 +72,7 @@ pub mod seeded_tables;
 pub mod smbios;
 #[path = "tpm2/mod.rs"]
 pub mod tpm2;
+#[path = "tsc_aux_word/mod.rs"]
+pub mod tsc_aux_word;
 #[path = "wdat/mod.rs"]
 pub mod wdat;

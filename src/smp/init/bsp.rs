@@ -36,6 +36,12 @@ pub fn init_bsp() -> Result<(), &'static str> {
     super::super::ap::record_boot_tsc_adjust();
     BSP_APIC_ID.store(bsp_apic, Ordering::Release);
     configure_bsp_descriptor(bsp_apic);
+    // SAFETY: the boot CPU, once (claim_bsp_init), before any AP is started.
+    #[cfg(target_arch = "x86_64")]
+    match unsafe { crate::arch::x86_64::cpu::tsc_aux_index::enable_on_boot_cpu() } {
+        Some(how) => crate::log_info!("[SMP] CPU index read from IA32_TSC_AUX by {}", how),
+        None => crate::log_info!("[SMP] CPU index asked of CPUID: no RDPID or RDTSCP"),
+    }
     topology::record_core_kind(0, bsp_apic);
 
     let cpu_count = topology::detect_cpus();
