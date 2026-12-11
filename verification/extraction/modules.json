@@ -489,7 +489,8 @@
    "src/capabilities/core/ipc/rule.rs::receive",
    "src/capabilities/core/ipc/rule.rs::send",
    "src/capabilities/core/ipc/transfer.rs::transfer",
-   "src/capabilities/core/member.rs::join"
+   "src/capabilities/core/member.rs::join",
+   "src/capabilities/core/member.rs::leave"
   ]
  },
  "exclude": {

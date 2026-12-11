@@ -18,3 +18,31 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_capabilities_core_step
 
+/-- [core::borrow::{impl core::borrow::Borrow<T> for T}::borrow]:
+    Source: '/rustc/library/core/src/borrow.rs', lines 214:4-214:26
+    Name pattern: [core::borrow::{core::borrow::Borrow<@T, @T>}::borrow]
+    Visibility: public -/
+@[rust_fun "core::borrow::{core::borrow::Borrow<@T, @T>}::borrow"]
+axiom core.borrow.Borrow.Blanket.borrow {T : Type} : T → Result T
+
+/-- [alloc::collections::btree::map::{alloc::collections::btree::map::BTreeMap<K, V, A>}::remove]:
+    Source: '/rustc/library/alloc/src/collections/btree/map.rs', lines 1129:4-1132:15
+    Name pattern: [alloc::collections::btree::map::{alloc::collections::btree::map::BTreeMap<@K, @V, @A>}::remove]
+    Visibility: public -/
+@[rust_fun
+  "alloc::collections::btree::map::{alloc::collections::btree::map::BTreeMap<@K, @V, @A>}::remove"]
+axiom alloc.collections.btree.map.BTreeMap.remove
+  {K : Type} {V : Type} {A : Type} {Q : Type} (corecloneCloneInst :
+  core.clone.Clone A) (coreborrowBorrowInst : core.borrow.Borrow K Q)
+  (corecmpOrdInst : core.cmp.Ord K) (corecmpOrdInst1 : core.cmp.Ord Q) :
+  alloc.collections.btree.map.BTreeMap K V A → Q → Result ((Option V) ×
+    (alloc.collections.btree.map.BTreeMap K V A))
+
+/-- [alloc::vec::{alloc::vec::Vec<T>}::is_empty]:
+    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 3085:4-3085:40
+    Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::is_empty]
+    Visibility: public -/
+@[rust_fun "alloc::vec::{alloc::vec::Vec<@T>}::is_empty"]
+axiom alloc.vec.Vec.is_empty
+  {T : Type} (A : Type) : alloc.vec.Vec T → Result Bool
+

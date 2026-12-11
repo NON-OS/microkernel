@@ -15,6 +15,14 @@ set_option maxRecDepth 2048
 
 namespace nonos_m_capabilities_core_step
 
+/-- Trait declaration: [core::borrow::Borrow]
+    Source: '/rustc/library/core/src/borrow.rs', lines 158:0-158:40
+    Name pattern: [core::borrow::Borrow]
+    Visibility: public -/
+@[rust_trait "core::borrow::Borrow"]
+structure core.borrow.Borrow (Self : Type) (Borrowed : Type) where
+  borrow : Self → Result Borrowed
+
 /-- [nonos_m_capabilities_core_step::capabilities::core::types::CapError]
     Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 111:0-124:1
     Visibility: public -/
@@ -66,23 +74,6 @@ structure capabilities.core.types.Table where
   mask : Std.U64
   slots : alloc.vec.Vec (Option capabilities.core.types.Cap)
   links : alloc.vec.Vec capabilities.core.links.Link
-
-/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::IpcError]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 149:0-164:1
-    Visibility: public -/
-@[discriminant isize]
-inductive capabilities.core.ipc.types.IpcError where
-| NotRunning : capabilities.core.ipc.types.IpcError
-| BadHandle : capabilities.core.ipc.types.IpcError
-| Empty : capabilities.core.ipc.types.IpcError
-| NotEndpoint : capabilities.core.ipc.types.IpcError
-| NotNotification : capabilities.core.ipc.types.IpcError
-| NoRight : capabilities.core.ipc.types.IpcError
-| OwesReply : capabilities.core.ipc.types.IpcError
-| NoCaller : capabilities.core.ipc.types.IpcError
-| NoReceiver : capabilities.core.ipc.types.IpcError
-| NoLanding : capabilities.core.ipc.types.IpcError
-| ClockExhausted : capabilities.core.ipc.types.IpcError
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::Queue]
     Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 80:0-83:1
@@ -136,6 +127,23 @@ structure capabilities.core.ipc.types.Ipc where
   queues : alloc.vec.Vec capabilities.core.ipc.types.Queue
   inbox : alloc.vec.Vec (Option capabilities.core.ipc.types.Delivered)
   reply_to : alloc.vec.Vec (Option Std.U32)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::IpcError]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 149:0-164:1
+    Visibility: public -/
+@[discriminant isize]
+inductive capabilities.core.ipc.types.IpcError where
+| NotRunning : capabilities.core.ipc.types.IpcError
+| BadHandle : capabilities.core.ipc.types.IpcError
+| Empty : capabilities.core.ipc.types.IpcError
+| NotEndpoint : capabilities.core.ipc.types.IpcError
+| NotNotification : capabilities.core.ipc.types.IpcError
+| NoRight : capabilities.core.ipc.types.IpcError
+| OwesReply : capabilities.core.ipc.types.IpcError
+| NoCaller : capabilities.core.ipc.types.IpcError
+| NoReceiver : capabilities.core.ipc.types.IpcError
+| NoLanding : capabilities.core.ipc.types.IpcError
+| ClockExhausted : capabilities.core.ipc.types.IpcError
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::notify::Notes]
     Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/notify.rs', lines 35:0-37:1
@@ -225,5 +233,15 @@ inductive capabilities.core.types.Call where
 | Move : Std.U32 → Std.U32 → capabilities.core.types.Call
 | Delete : Std.U32 → capabilities.core.types.Call
 | Revoke : Std.U32 → capabilities.core.types.Call
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::waits::{nonos_m_capabilities_core_step::capabilities::core::waits::Waits}::unlist::closure]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 106:32-106:45 -/
+@[reducible]
+def capabilities.core.waits.Waits.unlist.closure := Std.U32
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::member::leave::closure]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/member.rs', lines 50:37-50:50 -/
+@[reducible]
+def capabilities.core.member.leave.closure := Std.U32
 
 end nonos_m_capabilities_core_step

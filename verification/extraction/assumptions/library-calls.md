@@ -126,6 +126,13 @@ two-complement negation.
 - `Ct/FunsExternal.lean`: `core::num::u8::wrapping_neg` and
   `core::num::u64::wrapping_neg`, two-complement negation; the
   constant-time selects take it as the hypothesis `hneg`.
+- `ModCapabilitiesCoreStep/FunsExternal.lean`: `BTreeMap::remove`, with the
+  blanket `Borrow::borrow` that hands it the key, and `Vec::is_empty`.
+  `Waits::unlist`, reached from `leave`, removes a thread from the two
+  `Waits` maps. The leave refinement is stated for a `leave` that returns,
+  and the maps are not part of the abstract state, so no theorem reads what
+  `remove` returns; `is_empty` decides whether the last member left, and the
+  refinement takes that case on its own.
 - `DriversPciStatsPciStats/FunsExternal.lean`: `BTreeMap::new` and
   `BTreeMap::default`, the empty map; no theorem reads the contents of the map.
 - `Elf/FunsExternal.lean`: `core::mem::size_of`, the size of a type in bytes;
