@@ -123,10 +123,10 @@ by the settlement or jury for a lost jury. The whole bond `b` is taken:
 - If the jury upholds the delivery: the jury fee of the buyer pays the jurors and
   the order pays out.
 - If the jury rejects it:
-  - the price is refunded and the jury fee of the buyer is returned;
-  - the machine is slashed with reason LOST_JURY, with the buyer as prover;
-  - the jurors are paid `juryFee` from the slash, before the halves are
-    split.
+  - the price is refunded;
+  - the jury fee of the buyer pays the jurors;
+  - the machine is slashed with reason LOST_JURY, with the buyer as prover,
+    so half the bond reaches the buyer.
 - If the jury fails: the price is refunded and the jury fee is returned.
 
 **challengeScore** (packs). Anyone can challenge.
@@ -136,8 +136,8 @@ by the settlement or jury for a lost jury. The whole bond `b` is taken:
 - If the jury upholds the score: the stake share of the deposit is credited
   to the payout, and the jury fee pays the jurors.
 - If the jury rejects it: the machine is slashed with the challenger as
-  prover, the deposit is returned, and the jurors are paid from the slash.
-  The listing is delisted.
+  prover, the stake share of the deposit is returned, and the jury fee pays
+  the jurors. The listing is delisted.
 
 **Channels.** `open`, `topUp`, `settle` and `close` behave as the meter
 already expects (`userland/nonos_nox_meter/README.md`).
@@ -150,7 +150,7 @@ already expects (`userland/nonos_nox_meter/README.md`).
 - **settle:** for each voucher:
   - it must be signed by the payer of the channel under the Settlement domain;
   - its fields must equal those of the channel;
-  - `now < expiry`;
+  - `now < expiry + GRACE`, the moment `close` opens;
   - `cumulative ≤ deposited`;
   - a voucher at or below `settled` is skipped, not refused, so stale
     retries cost no revert.
