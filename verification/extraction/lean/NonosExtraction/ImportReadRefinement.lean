@@ -25,7 +25,9 @@ sectors, the buffer page-aligned, the sectors the fewest that cover the range.
 
 `admit_ok` and `admit_surface_ok` are the two halves of the lend rule: a lend is
 made only to a drive a driver holds and a remapping unit confines, and only
-of a surface the reader holds attached, of one to LEND_PAGES_MAX pages.
+of a surface the reader holds attached and may write, of one to
+LEND_PAGES_MAX pages; `a_read_only_share_lends_nothing` names the refusal a
+receiver of a read-only share gets.
 
 The two library calls the rules make, `u64::div_ceil` and `Option::ok_or`,
 are defined in `ImportRead/FunsExternal.lean` as their documented behaviour,
@@ -206,23 +208,31 @@ theorem admit_ok (held iommu : Bool) :
     lend_rule.admit held iommu = ok (.Ok ()) ↔ held = true ∧ iommu = true := by
   cases held <;> cases iommu <;> simp [lend_rule.admit]
 
-/-- A lend is made only of a surface the reader holds attached, of one page
-    up to the ceiling. -/
-theorem admit_surface_ok (attached : Bool) (pages : Std.Usize) :
-    lend_rule.admit_surface attached pages = ok (.Ok ()) ↔
-      attached = true ∧ 0 < pages.val ∧ pages.val ≤ 1024 := by
+/-- A lend is made only of a surface the reader holds attached and may
+    write, of one page up to the ceiling. -/
+theorem admit_surface_ok (attached writable : Bool) (pages : Std.Usize) :
+    lend_rule.admit_surface attached writable pages = ok (.Ok ()) ↔
+      attached = true ∧ writable = true ∧ 0 < pages.val ∧ pages.val ≤ 1024 := by
   have hmax : lend_rule.LEND_PAGES_MAX.val = 1024 := by simp [lend_rule.LEND_PAGES_MAX]
   cases attached
   · simp [lend_rule.admit_surface]
-  · by_cases h0 : pages = 0#usize
-    · have : pages.val = 0 := by rw [h0]; rfl
-      simp [lend_rule.admit_surface, h0]
-    · have hp : pages.val ≠ 0 := fun h => h0 (by apply UScalar.eq_of_val_eq; simpa using h)
-      by_cases h1 : pages > lend_rule.LEND_PAGES_MAX
-      · have : 1024 < pages.val := by rw [← hmax]; exact h1
-        simp [lend_rule.admit_surface, h1]; omega
-      · have : pages.val ≤ 1024 := by rw [← hmax]; exact Nat.le_of_not_lt h1
-        simp [lend_rule.admit_surface, h0, h1]; omega
+  · cases writable
+    · simp [lend_rule.admit_surface]
+    · by_cases h0 : pages = 0#usize
+      · have : pages.val = 0 := by rw [h0]; rfl
+        simp [lend_rule.admit_surface, h0]
+      · have hp : pages.val ≠ 0 := fun h => h0 (by apply UScalar.eq_of_val_eq; simpa using h)
+        by_cases h1 : pages > lend_rule.LEND_PAGES_MAX
+        · have : 1024 < pages.val := by rw [← hmax]; exact h1
+          simp [lend_rule.admit_surface, h1]; omega
+        · have : pages.val ≤ 1024 := by rw [← hmax]; exact Nat.le_of_not_lt h1
+          simp [lend_rule.admit_surface, h0, h1]; omega
+
+/-- A reader that holds a surface attached but may not write it, a
+    receiver of a read-only share, is refused the lend by name. -/
+theorem a_read_only_share_lends_nothing (pages : Std.Usize) :
+    lend_rule.admit_surface true false pages = ok (.Err .NotWritable) := by
+  simp [lend_rule.admit_surface]
 
 #print axioms NonosExtraction.ImportReadRefinement.div_ceil_val
 #print axioms NonosExtraction.ImportReadRefinement.plan_ok
@@ -230,4 +240,5 @@ theorem admit_surface_ok (attached : Bool) (pages : Std.Usize) :
 #print axioms NonosExtraction.ImportReadRefinement.every_byte_written_lies_in_the_buffer
 #print axioms NonosExtraction.ImportReadRefinement.admit_ok
 #print axioms NonosExtraction.ImportReadRefinement.admit_surface_ok
+#print axioms NonosExtraction.ImportReadRefinement.a_read_only_share_lends_nothing
 end NonosExtraction.ImportReadRefinement

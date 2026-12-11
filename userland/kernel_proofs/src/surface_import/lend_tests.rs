@@ -111,14 +111,20 @@ fn the_drive_writes_only_inside_its_lend_and_reads_nothing_of_it() {
 #[test]
 fn a_refused_lend_names_why() {
     use super::lend_rule::{admit, admit_surface, LendRefusal};
-    let all =
-        [admit(false, true), admit(true, false), admit_surface(false, 1), admit_surface(true, 0)];
+    let all = [
+        admit(false, true),
+        admit(true, false),
+        admit_surface(false, true, 1),
+        admit_surface(true, false, 1),
+        admit_surface(true, true, 0),
+    ];
     assert_eq!(
         all,
         [
             Err(LendRefusal::NoDevice),
             Err(LendRefusal::Unconfined),
             Err(LendRefusal::NotAttached),
+            Err(LendRefusal::NotWritable),
             Err(LendRefusal::Size),
         ]
     );

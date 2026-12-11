@@ -28,19 +28,33 @@ fn nothing_is_lent_to_an_unheld_or_unconfined_drive() {
 }
 
 #[test]
-fn a_surface_is_lent_only_attached_and_within_the_ceiling() {
+fn a_surface_is_lent_only_attached_writable_and_within_the_ceiling() {
     for attached in [false, true] {
-        for pages in [0, 1, 2, LEND_PAGES_MAX - 1, LEND_PAGES_MAX, LEND_PAGES_MAX + 1, usize::MAX] {
-            let want = if !attached {
-                Err(LendRefusal::NotAttached)
-            } else if pages == 0 || pages > LEND_PAGES_MAX {
-                Err(LendRefusal::Size)
-            } else {
-                Ok(())
-            };
-            assert_eq!(admit_surface(attached, pages), want, "{attached} {pages}");
+        for writable in [false, true] {
+            for pages in
+                [0, 1, 2, LEND_PAGES_MAX - 1, LEND_PAGES_MAX, LEND_PAGES_MAX + 1, usize::MAX]
+            {
+                let want = if !attached {
+                    Err(LendRefusal::NotAttached)
+                } else if !writable {
+                    Err(LendRefusal::NotWritable)
+                } else if pages == 0 || pages > LEND_PAGES_MAX {
+                    Err(LendRefusal::Size)
+                } else {
+                    Ok(())
+                };
+                let got = admit_surface(attached, writable, pages);
+                assert_eq!(got, want, "{attached} {writable} {pages}");
+            }
         }
     }
+}
+
+#[test]
+fn a_reader_holding_a_read_only_share_lends_nothing() {
+    // The drive writes a lent surface, so a reader that may only read it,
+    // a receiver of a read-only share, must not have it written for it.
+    assert_eq!(admit_surface(true, false, 1), Err(LendRefusal::NotWritable));
 }
 
 #[test]
@@ -60,6 +74,7 @@ fn a_map_the_unit_refused_is_its_own_refusal() {
         LendRefusal::NoDevice,
         LendRefusal::Unconfined,
         LendRefusal::NotAttached,
+        LendRefusal::NotWritable,
         LendRefusal::Size,
         LendRefusal::Failed,
     ];

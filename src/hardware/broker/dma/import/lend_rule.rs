@@ -20,8 +20,10 @@
 //! the reader holds attached into the domain of the driver of the drive for one
 //! read; the device writes the frames and never reads them, so a read can
 //! leave nothing of the reader in the device. It is never made for a
-//! drive nothing confines, never of a surface the reader does not hold, and
-//! never past the ceiling of the block class.
+//! drive nothing confines, never of a surface the reader does not hold,
+//! never of one it may not write, and never past the ceiling of the block class.
+//! The drive writes what is lent: a reader holding only a read-only share
+//! would have the drive write the frames of another capsule for it.
 
 /// The device writes a lent frame and never reads it.
 pub(crate) const DEVICE_READS: bool = false;
@@ -38,6 +40,9 @@ pub(crate) enum LendRefusal {
     Unconfined,
     /// The reader does not hold the surface attached.
     NotAttached,
+    /// The reader holds the surface attached but may not write it: neither
+    /// its owner nor a receiver of a writable share.
+    NotWritable,
     /// The surface has no pages, or more than LEND_PAGES_MAX.
     Size,
     /// The domain had no room or would not map the run.
@@ -54,10 +59,18 @@ pub(crate) fn admit(held: bool, iommu: bool) -> Result<(), LendRefusal> {
     }
 }
 
-/// The surface side, under the gate of the registry.
-pub(crate) fn admit_surface(attached: bool, pages: usize) -> Result<(), LendRefusal> {
+/// The surface side, under the gate of the registry: `writable` when the reader
+/// owns the surface or a share named it a writable receiver.
+pub(crate) fn admit_surface(
+    attached: bool,
+    writable: bool,
+    pages: usize,
+) -> Result<(), LendRefusal> {
     if !attached {
         return Err(LendRefusal::NotAttached);
+    }
+    if !writable {
+        return Err(LendRefusal::NotWritable);
     }
     if pages == 0 || pages > LEND_PAGES_MAX {
         return Err(LendRefusal::Size);

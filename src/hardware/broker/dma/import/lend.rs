@@ -28,6 +28,7 @@ use super::table_rule::{take_one, Import};
 use crate::hardware::broker::claim;
 use crate::hardware::broker::confine::{map_import, NoAddress};
 use crate::kernel_core::surface_registry::pin::import_view::with_attached;
+use crate::kernel_core::surface_registry::share::may_write;
 
 /// Where the drive may write the lent surface, and the lend to give back.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -46,7 +47,10 @@ pub(crate) fn lend_surface(lender: u32, handle: u64, driver: u32) -> Result<Lent
     admit(held.is_some(), iommu)?;
     let (device_id, epoch) = held.as_ref().map_or((0, 0), |c| (c.device_id, c.epoch));
     let lent = with_attached(lender, handle, |attached, frames| {
-        admit_surface(attached, frames.len())?;
+        // Under the gate, as attach_surface asks it: no share is taken back
+        // between this answer and the record of the lend.
+        let writable = may_write(handle, lender);
+        admit_surface(attached, writable, frames.len())?;
         let runs = runs(frames.iter().map(|f| f.as_u64()));
         let length = (frames.len() as u64).saturating_mul(PAGE);
         let access = (DEVICE_READS, DEVICE_WRITES);

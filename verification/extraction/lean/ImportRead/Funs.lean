@@ -173,12 +173,12 @@ def import_read_rule.plan
         residual
 
 /-- [nonos_import_read::lend_rule::LEND_PAGES_MAX]
-    Source: 'src/../../../../src/hardware/broker/dma/import/lend_rule.rs', lines 31:0-31:46 -/
+    Source: 'src/../../../../src/hardware/broker/dma/import/lend_rule.rs', lines 33:0-33:46 -/
 @[global_simps, irreducible]
 def lend_rule.LEND_PAGES_MAX : Std.Usize := 1024#usize
 
 /-- [nonos_import_read::lend_rule::admit]:
-    Source: 'src/../../../../src/hardware/broker/dma/import/lend_rule.rs', lines 49:0-55:1 -/
+    Source: 'src/../../../../src/hardware/broker/dma/import/lend_rule.rs', lines 54:0-60:1 -/
 def lend_rule.admit
   (held : Bool) (iommu : Bool) :
   Result (core.result.Result Unit lend_rule.LendRefusal)
@@ -191,19 +191,22 @@ def lend_rule.admit
   else ok (core.result.Result.Err lend_rule.LendRefusal.NoDevice)
 
 /-- [nonos_import_read::lend_rule::admit_surface]:
-    Source: 'src/../../../../src/hardware/broker/dma/import/lend_rule.rs', lines 58:0-66:1 -/
+    Source: 'src/../../../../src/hardware/broker/dma/import/lend_rule.rs', lines 64:0-79:1 -/
 def lend_rule.admit_surface
-  (attached : Bool) (pages : Std.Usize) :
+  (attached : Bool) (writable : Bool) (pages : Std.Usize) :
   Result (core.result.Result Unit lend_rule.LendRefusal)
   := do
   if attached
   then
-    if pages = 0#usize
-    then ok (core.result.Result.Err lend_rule.LendRefusal.Size)
-    else
-      if pages > lend_rule.LEND_PAGES_MAX
+    if writable
+    then
+      if pages = 0#usize
       then ok (core.result.Result.Err lend_rule.LendRefusal.Size)
-      else ok (core.result.Result.Ok ())
+      else
+        if pages > lend_rule.LEND_PAGES_MAX
+        then ok (core.result.Result.Err lend_rule.LendRefusal.Size)
+        else ok (core.result.Result.Ok ())
+    else ok (core.result.Result.Err lend_rule.LendRefusal.NotWritable)
   else ok (core.result.Result.Err lend_rule.LendRefusal.NotAttached)
 
 end nonos_import_read

@@ -156,6 +156,7 @@
    "nonos-bootloader/src/security/tpm_nv/old_pair.rs",
    "nonos-bootloader/src/security/tpm_nv/pair.rs",
    "nonos-bootloader/src/security/tpm_nv/pair_cmd.rs",
+   "nonos-bootloader/src/security/tpm_nv/pair_read.rs",
    "nonos-bootloader/src/security/tpm_nv/pcr4.rs",
    "nonos-bootloader/src/security/tpm_nv/policy_cmd.rs",
    "nonos-bootloader/src/security/tpm_nv/policy_digest.rs",
@@ -608,6 +609,8 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "abi/event_log_agents.toml",
+   "abi/receipt_chain.toml",
    "userland/agent_forge",
    "userland/agent_forge_proofs",
    "userland/agent_graph",
@@ -627,7 +630,8 @@
    "userland/tide_engine_proofs/src/build.rs",
    "userland/tide_engine_proofs/src/quants.rs",
    "userland/tide_engine_proofs/src/rng.rs",
-   "userland/tide_engine_proofs/src/tiny.rs"
+   "userland/tide_engine_proofs/src/tiny.rs",
+   "userland/tide_text"
   ],
   "md": [],
   "signed": []
@@ -9305,7 +9309,8 @@
    "userland/marketplace_abi",
    "userland/nonos_hash",
    "userland/nonos_nox_config",
-   "userland/nonos_nox_work"
+   "userland/nonos_nox_work",
+   "userland/nonos_seal"
   ],
   "md": [],
   "signed": []
@@ -12089,6 +12094,7 @@
    "nonos-bootloader/src/security/tpm_nv/old_pair.rs",
    "nonos-bootloader/src/security/tpm_nv/pair.rs",
    "nonos-bootloader/src/security/tpm_nv/pair_cmd.rs",
+   "nonos-bootloader/src/security/tpm_nv/pair_read.rs",
    "nonos-bootloader/src/security/tpm_nv/pcr4.rs",
    "nonos-bootloader/src/security/tpm_nv/policy_cmd.rs",
    "nonos-bootloader/src/security/tpm_nv/policy_digest.rs",

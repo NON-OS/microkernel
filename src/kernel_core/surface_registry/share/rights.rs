@@ -52,6 +52,16 @@ pub(super) fn may_attach(handle: SurfaceHandle, pid: u32) -> Attach {
     attach(&RIGHTS.lock(), owner, handle, pid, same_process)
 }
 
+/// Whether `pid` may write `handle`: its owner, or a receiver of a writable
+/// share. Asked under the pin gate, as `attach_surface` asks `may_attach`.
+pub(crate) fn may_write(handle: SurfaceHandle, pid: u32) -> bool {
+    match may_attach(handle, pid) {
+        Attach::Owner => true,
+        Attach::Receiver { write } => write,
+        Attach::Refused => false,
+    }
+}
+
 /// the project releasing `handle` takes back the right of every receiver; a view
 /// already mapped stays until that receiver releases it.
 pub fn owner_releases(pid: u32, handle: SurfaceHandle) {

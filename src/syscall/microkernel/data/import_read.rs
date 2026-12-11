@@ -50,7 +50,7 @@ fn errno_of(e: DirectError) -> i64 {
         DirectError::Volume(v) => errno(v),
         DirectError::Bounds(_) => ERRNO_INVAL,
         DirectError::Lend(LendRefusal::NoDevice | LendRefusal::Unconfined) => ERRNO_NODEV,
-        DirectError::Lend(LendRefusal::NotAttached) => ERRNO_PERM,
+        DirectError::Lend(LendRefusal::NotAttached | LendRefusal::NotWritable) => ERRNO_PERM,
         DirectError::Lend(LendRefusal::Size) => ERRNO_INVAL,
         DirectError::Lend(LendRefusal::Failed) => ERRNO_NOMEM,
         DirectError::NoLend | DirectError::Device(BlockDeviceError::Dead) => ERRNO_NODEV,
