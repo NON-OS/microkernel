@@ -39,6 +39,10 @@ hardened = []
 dev-mode = []
 dev-attest = []
 
+[dev-dependencies]
+# Reads the goldens back (tests/screens/png.rs).
+nonos_inflate = { path = "../inflate" }
+
 [[test]]
 name = "screens"
 path = "tests/screens/main.rs"

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A picture as PNG in stored blocks, written when BOOT_SHOTS names a
-//! directory.
+//! A picture as PNG, written when BOOT_SHOTS names a directory, and read
+//! back for the goldens.
 
 use std::io::Write;
 
@@ -41,16 +41,10 @@ fn chunk(out: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
     out.extend_from_slice(&c.to_be_bytes());
 }
 
-/// zlib of `raw` in stored blocks of at most 65535 bytes.
-fn stored(raw: &[u8]) -> Vec<u8> {
+/// zlib of `raw`: the DEFLATE stream and its Adler-32.
+fn zlib(raw: &[u8]) -> Vec<u8> {
     let mut z = vec![0x78, 0x01];
-    let blocks: Vec<&[u8]> = raw.chunks(65_535).collect();
-    for (i, b) in blocks.iter().enumerate() {
-        z.push(u8::from(i + 1 == blocks.len()));
-        z.extend_from_slice(&(b.len() as u16).to_le_bytes());
-        z.extend_from_slice(&(!(b.len() as u16)).to_le_bytes());
-        z.extend_from_slice(b);
-    }
+    z.extend(crate::deflate::deflate(raw));
     let (mut a, mut s) = (1u32, 0u32);
     for &x in raw {
         a = (a + u32::from(x)) % 65_521;
@@ -60,9 +54,8 @@ fn stored(raw: &[u8]) -> Vec<u8> {
     z
 }
 
-/// Write `shot` as `name`.png under BOOT_SHOTS, when it is set.
-pub fn save(name: &str, shot: &Shot) {
-    let Ok(dir) = std::env::var("BOOT_SHOTS") else { return };
+/// `shot` as PNG bytes: 8 bit RGB, every row unfiltered.
+pub fn encode(shot: &Shot) -> Vec<u8> {
     let mut raw = Vec::with_capacity(shot.px.len() * 3 + shot.h as usize);
     for row in shot.px.chunks(shot.w as usize) {
         raw.push(0);
@@ -72,8 +65,41 @@ pub fn save(name: &str, shot: &Shot) {
     let mut ihdr = [shot.w.to_be_bytes(), shot.h.to_be_bytes()].concat();
     ihdr.extend_from_slice(&[8, 2, 0, 0, 0]);
     chunk(&mut out, b"IHDR", &ihdr);
-    chunk(&mut out, b"IDAT", &stored(&raw));
+    chunk(&mut out, b"IDAT", &zlib(&raw));
     chunk(&mut out, b"IEND", &[]);
+    out
+}
+
+/// A PNG this file wrote, back as a shot: 8 bit RGB, rows unfiltered.
+pub fn decode(png: &[u8]) -> Option<Shot> {
+    let (mut at, mut idat, mut wh) = (8, Vec::new(), (0, 0));
+    while at + 8 <= png.len() {
+        let len = u32::from_be_bytes(png[at..at + 4].try_into().ok()?) as usize;
+        let (kind, data) = (&png[at + 4..at + 8], png.get(at + 8..at + 8 + len)?);
+        if kind == b"IHDR" {
+            let be = |i: usize| u32::from_be_bytes(data[i..i + 4].try_into().expect("4 bytes"));
+            wh = (be(0), be(4));
+        } else if kind == b"IDAT" {
+            idat.extend_from_slice(data);
+        }
+        at += 12 + len;
+    }
+    let (w, h) = wh;
+    let raw = nonos_inflate::zlib_within(&idat, (w as usize * 3 + 1) * h as usize)?;
+    let mut px = Vec::with_capacity((w * h) as usize);
+    for row in raw.chunks(w as usize * 3 + 1) {
+        if row[0] != 0 {
+            return None;
+        }
+        px.extend(row[1..].chunks(3).map(|c| u32::from_be_bytes([0xFF, c[0], c[1], c[2]])));
+    }
+    (px.len() == (w * h) as usize).then_some(Shot { w, h, px })
+}
+
+/// Write `shot` as `name`.png under BOOT_SHOTS, when it is set.
+pub fn save(name: &str, shot: &Shot) {
+    let Ok(dir) = std::env::var("BOOT_SHOTS") else { return };
+    let out = encode(shot);
     let path = format!("{dir}/{name}_{}x{}.png", shot.w, shot.h);
     std::fs::File::create(path).and_then(|mut f| f.write_all(&out)).expect("written");
 }

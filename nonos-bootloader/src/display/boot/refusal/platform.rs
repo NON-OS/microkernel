@@ -31,7 +31,7 @@ pub const PLATFORM: [(&[u8], Advice); 4] = [
     }),
     (b"Insufficient entropy", Advice {
         title: b"Not enough randomness",
-        what: b"The loader could not gather enough randomness from the hardware to make this boot's keys.",
+        what: b"The loader could not gather enough randomness from the hardware to make the keys of this boot.",
         remedy: b"Turn on RDRAND or the TPM in the firmware settings. A virtual machine needs a virtio-rng device.",
     }),
     (b"Hardware requirements not met", Advice {

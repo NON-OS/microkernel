@@ -18,9 +18,12 @@
 //! at every display mode a machine may latch. BOOT_SHOTS=dir also writes each
 //! frame as PNG.
 
+mod deflate;
+mod golden;
 mod ink;
 mod menu;
 mod menu_frame;
 mod modes;
 mod png;
 mod refusal;
+mod words;

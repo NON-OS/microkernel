@@ -21,9 +21,9 @@ use uefi::prelude::*;
 
 use crate::boot::util::fatal_reset;
 use crate::display::{log_warn, show_error_screen};
+use crate::loader::file::read_floor_shadow;
 use crate::log::logger::{log_error, log_info_st};
 use crate::menu::SecurityMode;
-use crate::loader::file::read_floor_shadow;
 use crate::security::{audit, floor_rule, read_floor, AuditEvent, BaseDeleted, Floor};
 use alloc::format;
 
@@ -34,14 +34,18 @@ pub(super) fn enforce_floor(st: &mut SystemTable<Boot>, mode: SecurityMode, gop:
         None => None,
     };
     let shadow = read_floor_shadow(st.boot_services());
-    log_info_st(st, "rollback", &format!("tpm floor {:?} shadow {:?} index {}", tpm, shadow, index));
+    log_info_st(
+        st,
+        "rollback",
+        &format!("tpm floor {:?} shadow {:?} index {}", tpm, shadow, index),
+    );
     match floor_rule(tpm, shadow, mode.requires_tpm()) {
         Floor::Held(floor) => held(st, mode, gop, floor, index),
         Floor::ShadowOnly(floor) => {
             log_info_st(st, "rollback", "no TPM floor: held to the data volume's shadow");
             audit(AuditEvent::PolicyEnforced, 0, b"rollback floor from the shadow only");
             if gop {
-                log_warn(b"No TPM floor: rollback held by the disk's record alone");
+                log_warn(b"No TPM floor: rollback held by the record on the disk alone");
             }
             held(st, mode, gop, floor, index);
         }
@@ -83,7 +87,7 @@ fn deleted_base(st: &mut SystemTable<Boot>, mode: SecurityMode, gop: bool) {
     }
     if gop {
         show_error_screen(
-            b"The TPM's rollback record was deleted. Clear the TPM in the firmware setup to start it again; the disk's record keeps older kernels out.",
+            b"The rollback record in the TPM was deleted. Clear the TPM in the firmware setup to start it again; the record on the disk keeps older kernels out.",
         );
     }
     fatal_reset(st, "rollback floor base deleted");

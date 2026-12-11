@@ -24,11 +24,22 @@ and 3840x2160, and holds:
   line and wrapping, and a countdown tick changing only the footer;
 - every refusal the advice tables name, and one they do not, fitting every
   mode, each with what happened and what to do as sentences;
-- the same frame drawn twice being the same, pixel for pixel.
+- the same frame drawn twice being the same, pixel for pixel;
+- the goldens: the menu at 1024x768, 1920x1080 and 3840x2160, on a bare
+  platform at 1920x1080, and the refusal card at 1920x1080 and 3840x2160,
+  checked in under `tests/goldens` and matched with up to 8 per channel, or
+  more on at most 1 pixel in 2000;
+- no byte string in the loader source carrying an apostrophe s, and the
+  release the screens name being the one in the repository VERSION file.
+
+The goldens are PNG written by the harness itself (`tests/screens/png.rs`,
+DEFLATE with fixed codes in `deflate.rs`) and read back through
+`userland/inflate`, so the comparison needs no outside crate.
 
 ```sh
 cargo test --release
 BOOT_SHOTS=/some/dir cargo test --release     # also writes every frame as PNG
+BOOT_GOLDEN=update cargo test --release golden # writes the goldens again
 ```
 
 How the frame reaches a real screen (the mode choice, EDID and the latched

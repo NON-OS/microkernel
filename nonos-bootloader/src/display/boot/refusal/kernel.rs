@@ -36,7 +36,7 @@ pub const KERNEL: [(&[u8], Advice); 6] = [
         remedy: b"Write the boot media again from a release you trust. Loader and kernel must come from the same release.",
     }),
     (b"Kernel self-attestation invalid", Advice {
-        title: b"The kernel's STARK attestation failed",
+        title: b"The kernel STARK attestation failed",
         what: b"Its STARK proof or its path did not verify against the root enrolled in this loader. The kernel is not the one this release enrolled.",
         remedy: b"Use the loader and kernel of one release together, and write the boot media again.",
     }),

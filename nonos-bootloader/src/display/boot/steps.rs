@@ -25,9 +25,7 @@ use super::stage::StageStatus;
 use crate::display::fx::clear_region;
 use crate::display::gop::{hline, is_initialized};
 use crate::display::ink::palette::{BAD, BORDER, CYAN, TEXT, TEXT_2, TEXT_3};
-use crate::display::ink::{
-    draw, draw_captions, label, label_width, metrics, round_rect, Style,
-};
+use crate::display::ink::{draw, draw_captions, label, label_width, metrics, round_rect, Style};
 use crate::display::version::version_label;
 
 const PENDING: u8 = 0;
@@ -36,7 +34,8 @@ const DONE: u8 = 2;
 const FAILED: u8 = 3;
 
 /* The state of each stage, by stage number; 0 (init) is not listed. */
-static STATE: [AtomicU8; STEPS as usize + 1] = [const { AtomicU8::new(PENDING) }; STEPS as usize + 1];
+static STATE: [AtomicU8; STEPS as usize + 1] =
+    [const { AtomicU8::new(PENDING) }; STEPS as usize + 1];
 
 /// What the row names: the step, as a person reads it.
 fn name(stage: usize) -> &'static [u8] {
@@ -63,9 +62,9 @@ fn doing(stage: usize) -> &'static [u8] {
         3 => b"Reading the hardware",
         4 => b"Loading the kernel",
         5 => b"Measuring the kernel",
-        6 => b"Checking the kernel's signature",
-        7 if cfg!(feature = "dev-attest") => b"Checking the kernel's path",
-        7 => b"Checking the kernel's proof",
+        6 => b"Checking the kernel signature",
+        7 if cfg!(feature = "dev-attest") => b"Checking the kernel path",
+        7 => b"Checking the kernel proof",
         8 => b"Reading the kernel image",
         9 => b"Handing off to the kernel",
         _ => b"Starting N\xD8NOS",

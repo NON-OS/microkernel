@@ -45,7 +45,7 @@ pub fn draw_card(a: &Advice, reason: &[u8]) -> Scene {
         draw_wrapped(s.col_x, ty + mono.line + 3 * u, cw, a.title, Style::Heading, TEXT, 3) + 8 * u;
     ty = section(&s, ty, b"01", b"WHAT HAPPENED", a.what, Style::Body, TEXT_2);
     ty = section(&s, ty, b"02", b"WHAT TO DO", a.remedy, Style::Body, TEXT);
-    section(&s, ty, b"03", b"THE LOADER'S REASON", reason, Style::Mono, TEXT_3);
+    section(&s, ty, b"03", b"REASON FROM THE LOADER", reason, Style::Mono, TEXT_3);
     s
 }
 
