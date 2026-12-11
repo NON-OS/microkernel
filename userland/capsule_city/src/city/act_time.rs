@@ -27,6 +27,7 @@ pub fn open(app: &mut CityApp) {
     let Some(name) = names.get(picked) else { return };
     let opened = recordings::open(name);
     if let Some(replay) = app.hud.faults.note(app.now, opened, Fault::Recordings) {
+        super::recorder_lines::opened(app, &replay);
         let mut timeline = super::timeline::Timeline::new();
         timeline.playhead = nonos_city::recorder::Playhead::Held { at: replay.tape.span().0 };
         app.hud.replaying = Some(replay.name.clone());
@@ -42,11 +43,13 @@ pub fn fork(app: &mut CityApp) {
     let forked = app.timeline.fork(&mut app.log, &mut app.tape, b, new_id());
     if let Some(Some(parent)) = app.hud.faults.note(app.now, forked, Fault::Fork) {
         let saved = app.store.forked(parent.bytes());
+        super::recorder_lines::forked(app, parent.bytes(), saved);
         app.hud.faults.note(app.now, saved, Fault::Save);
     }
 }
 
 pub fn move_playhead(app: &mut CityApp, action: Action) {
+    let replaying = app.replay.is_some();
     let (timeline, b) = match &mut app.replay {
         Some((r, tl)) => {
             let (first, end) = r.tape.span();
@@ -65,4 +68,5 @@ pub fn move_playhead(app: &mut CityApp, action: Action) {
         Action::Live => *p = nonos_city::recorder::Playhead::Live,
         _ => {}
     }
+    super::recorder_lines::moved(p.moment(b), b, replaying);
 }

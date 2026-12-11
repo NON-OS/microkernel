@@ -31,6 +31,7 @@ mod look;
 mod manifest;
 mod mode;
 mod paint;
+mod recorder_lines;
 mod recordings;
 mod square;
 mod store;

@@ -54,11 +54,14 @@ pub fn on_key(app: &mut CityApp, code: u32) -> EventOutcome {
         Action::Recordings => {
             app.hud.recordings = match app.hud.recordings {
                 Some(_) => None,
-                None => app
-                    .hud
-                    .faults
-                    .note(app.now, recordings::list(), Fault::Recordings)
-                    .map(|n| (n, 0)),
+                None => {
+                    let listed =
+                        app.hud.faults.note(app.now, recordings::list(), Fault::Recordings);
+                    if let Some(names) = &listed {
+                        super::recorder_lines::listed(names);
+                    }
+                    listed.map(|n| (n, 0))
+                }
             };
         }
         Action::Pick(by) => pick(app, by),

@@ -70,3 +70,28 @@ fn a_fork_hands_back_its_parent_and_replays_on_it() {
     assert_eq!(replayed.head(), tape.head());
     assert_eq!(tape.head().t_ms, now, "the fork goes on at the present");
 }
+
+#[test]
+fn a_saved_prefix_of_the_live_fork_replays_to_the_live_tape_at_its_last_record() {
+    let (mut w, mut tape) = live_log();
+    let now = tape.span().1 + 1_000;
+    let b = Bounds { clock: now, first: tape.span().0, end: now };
+    let mut tl = Timeline::new();
+    tl.playhead.seek(-15_000, b);
+    let parent = tl.fork(&mut w, &mut tape, b, [8; 16]).unwrap().expect("a fork");
+    let mut saved = Vec::new();
+    for (i, task) in (100u32..104).enumerate() {
+        let edit = Edit { task, agent: 2, added: 10, removed: 1, size: 1, path: "fork/more.rs" };
+        w.append(now - tape.shift() + i as u64, &Event::Edit(edit)).unwrap();
+        if i == 1 {
+            saved = w.bytes().to_vec();
+        }
+    }
+    tape.catch_up(w.bytes()).unwrap();
+    let records = LogReader::new(&saved).unwrap().count() as u64;
+    let mut ptape = Tape::new(City::new(), 0);
+    ptape.catch_up(parent.bytes()).unwrap();
+    let replayed = fork_tape(&ptape, parent.bytes(), &saved).unwrap();
+    assert_eq!(replayed.head(), &tape.at_record(w.bytes(), records - 1));
+    assert_ne!(replayed.head(), tape.head(), "the live tape went on past the saved file");
+}

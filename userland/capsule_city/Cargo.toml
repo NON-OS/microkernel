@@ -30,6 +30,10 @@ city_agora = { path = "../city_agora" }
 # Replays the 16-agent recorded log built in and says its paint times on the
 # serial line (src/city/frametime.rs). A development image takes it.
 city-frametime = []
+# Says what the flight recorder did on the serial line: seeks, forks, the
+# recordings listed, and whether a replay of the live log from disk is the
+# live city (src/city/recorder_lines.rs). A development image takes it.
+city-recorder = []
 
 [profile.release]
 panic = "abort"
