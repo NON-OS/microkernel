@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv, mk_ipc_send};
+use nonos_libc::{ipc_recv, ipc_send};
 
 use super::dispatch::dispatch;
 use crate::pool::Pool;
@@ -28,7 +28,7 @@ pub fn run() -> ! {
     let mut buf = vec![0u8; MAX_MSG];
     let pool = Pool::new();
     loop {
-        let n = mk_ipc_recv(0, buf.as_mut_ptr(), MAX_MSG, 0);
+        let n = ipc_recv(0, &mut buf[..MAX_MSG], 0);
         if !nonos_libc::recv_ready(n) {
             continue;
         }
@@ -40,6 +40,6 @@ pub fn run() -> ! {
             // timeout.
             Err(_) => encode_response(0, 0, 0, EINVAL, &[]),
         };
-        let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, resp.as_ptr(), resp.len());
+        let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &resp);
     }
 }
