@@ -20,7 +20,7 @@
 use super::batch::{one_by_one, ActRow, BatchKind};
 use super::fold::q6_k_step;
 use super::x86::{hsum256, load256_i8};
-use super::x86_avx2_blocks::q6_k_values;
+use super::x86_avx2_blocks::q6::q6_k_values;
 use crate::quant::q6_k;
 use core::arch::x86_64::*;
 

@@ -18,7 +18,8 @@
 
 use super::fold::{fold_q4_k, fold_q6_k, q8_0_term};
 use super::x86::{hsum256, lanes, load_ps};
-use super::x86_avx2_blocks::{q4_k_isums, q6_k_isum, q8_0_lanes, sum8};
+use super::x86_avx2_blocks::q6::q6_k_isum;
+use super::x86_avx2_blocks::{q4_k_isums, q8_0_lanes, sum8};
 use super::Kernels;
 use crate::quant::q8_0;
 use core::arch::x86_64::*;
