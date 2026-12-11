@@ -1,6 +1,6 @@
 //! The answers to `reads::calls`, read into what a quote needs, with every
 //! pinned fact checked on the way: the token order of each pair, and NOX
-//! implementation, pause and blacklist.
+//! implementation.
 
 use super::quote::NoxState;
 use super::reads::NOX_READS;
