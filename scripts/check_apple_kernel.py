@@ -32,6 +32,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import check_apple_evidence as ev  # noqa: E402
 import check_apple_stage1 as c  # noqa: E402
 
 AIC_WINDOW = 0x1C_C000
@@ -106,6 +107,8 @@ def main():
     ap.add_argument("--elf", required=True, help="the ELF of the same build")
     ap.add_argument("--kernel", required=True, help="the signed, attested kernel the stage trusts")
     ap.add_argument("--kernel-elf", required=True, help="the kernel ELF, built with nonos-log-tail")
+    ap.add_argument("--trailer", required=True, help="the trailer of the stage, carried after the kernel")
+    ap.add_argument("--record", required=True, help="the boot-root record, carried after the trailer")
     ap.add_argument("--qemu", default="qemu-system-aarch64")
     ap.add_argument("--deadline", type=float, default=60.0)
     a = ap.parse_args()
@@ -128,10 +131,14 @@ def main():
     c.subprocess.run = run
     tmp_dir = Path(a.stage).resolve().parent
     obj = tmp_dir / "kernel-check-object.bin"
-    obj.write_bytes(c.carrying(a.stage, a.elf, Path(a.kernel).read_bytes()))
+    trailer, record = Path(a.trailer).read_bytes(), Path(a.record).read_bytes()
+    carried, at = ev.append(c.carrying(a.stage, a.elf, Path(a.kernel).read_bytes()), trailer, record)
+    obj.write_bytes(carried)
+    rela = (c.symbol(a.elf, "__rela_start"), c.symbol(a.elf, "__rela_end"))
+    measured = ev.measure(Path(a.stage).read_bytes(), rela, c.symbol(a.elf, "__load_end"))
     code, lines, tmp = c.boot(a.qemu, str(obj), c.LOADS[0], a.deadline, True,
                               video=(FB, STRIDE, WIDTH, HEIGHT, 30))
-    bad = []
+    bad = ev.check(tmp, c.LOADS[0], at, trailer, record, measured)
     steps = [int(l.split()[-1], 16) for l in lines if l.startswith("[STAGE1] status")]
     if not steps or steps[-1] != ENTERED:
         bad.append(f"the stage did not enter the kernel: steps {[hex(s) for s in steps]}")
@@ -175,6 +182,7 @@ def main():
     if bad:
         sys.exit(1)
     print("apple-kernel: the stage entered the kernel; its log and the panel hold every step")
+    print(f"apple-kernel: the stage handed its trailer, record and measurement {measured.hex()}")
 
 
 if __name__ == "__main__":

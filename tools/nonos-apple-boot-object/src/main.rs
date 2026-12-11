@@ -17,39 +17,14 @@
 //! nonos-apple-boot-object --stage-raw <boot.bin> --stage-elf <elf>
 //!     --kernel <kernel_attested.bin> --ed25519-pub <file>
 //!     --mldsa65-pub <file> --attest-root <file> --floor <n> --output <file>
+//!     [--stage-trailer <file> --boot-record <file>]
 
 use std::process::ExitCode;
 
-use nonos_apple_boot_object::{compose, elf_symbol, public_key, Trust};
+use nonos_apple_boot_object::{compose, elf_symbol, evidence, public_key, stage_measure, Trust};
 use sha2::{Digest, Sha256};
 
-const FLAGS: [&str; 8] = [
-    "--stage-raw",
-    "--stage-elf",
-    "--kernel",
-    "--ed25519-pub",
-    "--mldsa65-pub",
-    "--attest-root",
-    "--floor",
-    "--output",
-];
-
-fn flags(args: &[String]) -> Result<[String; 8], String> {
-    let mut found: [Option<String>; 8] = Default::default();
-    let mut it = args.iter();
-    while let Some(flag) = it.next() {
-        let i = FLAGS.iter().position(|f| f == flag).ok_or(format!("unknown argument {flag}"))?;
-        let value = it.next().ok_or(format!("{flag} takes a value"))?;
-        if found[i].replace(value.clone()).is_some() {
-            return Err(format!("{flag} given twice"));
-        }
-    }
-    let mut out: [String; 8] = Default::default();
-    for (i, v) in found.into_iter().enumerate() {
-        out[i] = v.ok_or(format!("{} is required", FLAGS[i]))?;
-    }
-    Ok(out)
-}
+mod args;
 
 fn read(path: &str) -> Result<Vec<u8>, String> {
     std::fs::read(path).map_err(|e| format!("{path}: {e}"))
@@ -62,8 +37,9 @@ fn attest_root(data: &[u8]) -> Option<[u8; 32]> {
 }
 
 fn run(args: &[String]) -> Result<(), String> {
-    let [raw, elf, kernel, ed, pq, root, floor, output] = flags(args)?;
-    let image_end = elf_symbol::symbol(&read(&elf)?, "__image_end")
+    let ([raw, elf, kernel, ed, pq, root, floor, output], carried) = args::flags(args)?;
+    let (raw, elf_bytes) = (read(&raw)?, read(&elf)?);
+    let image_end = elf_symbol::symbol(&elf_bytes, "__image_end")
         .map_err(|e| format!("{elf}: __image_end: {e:?}"))?;
     let trust = Trust {
         ed25519: public_key::ed25519(&read(&ed)?)
@@ -75,12 +51,17 @@ fn run(args: &[String]) -> Result<(), String> {
         ))?,
         floor: floor.trim().parse().map_err(|_| format!("--floor {floor}: not a u32"))?,
     };
-    let object = compose(&read(&raw)?, image_end, &read(&kernel)?, &trust)
-        .map_err(|e| format!("refused: {e:?}"))?;
+    let mut object =
+        compose(&raw, image_end, &read(&kernel)?, &trust).map_err(|e| format!("refused: {e:?}"))?;
+    if let Some((t, r)) = carried {
+        evidence::append(&mut object, &read(&t)?, &read(&r)?).map_err(|e| format!("{e:?}"))?;
+    }
+    let measured = stage_measure::of(&raw, &elf_bytes).map_err(|e| format!("{elf}: {e}"))?;
     let carried = nonos_apple_boot_object::check(&object, image_end, &trust)
         .map_err(|e| format!("refused on reading back: {e:?}"))?;
     std::fs::write(&output, &object).map_err(|e| format!("{output}: {e}"))?;
-    let sha: String = Sha256::digest(&object).iter().map(|b| format!("{b:02x}")).collect();
+    let hex = |b: &[u8]| b.iter().map(|b| format!("{b:02x}")).collect::<String>();
+    let sha = hex(&Sha256::digest(&object));
     println!(
         "{output}: {} bytes, kernel {} bytes at 0x{:x}, rollback index {} (floor {})",
         object.len(),
@@ -90,6 +71,13 @@ fn run(args: &[String]) -> Result<(), String> {
         trust.floor
     );
     println!("SHA-256 {sha}");
+    println!("stage measurement {}", hex(&measured));
+    match (carried.evidence.trailer, carried.evidence.record) {
+        (Some(t), Some(r)) => {
+            println!("carries a trailer of {} and a record of {} bytes", t.1, r.1)
+        }
+        _ => println!("carries no boot evidence: the kernel will find the stage unchecked"),
+    }
     Ok(())
 }
 

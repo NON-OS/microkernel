@@ -47,7 +47,7 @@ pub enum Refusal {
     NoKernel,
     /// The length of the header is refused, or runs past the object.
     Carry(CarryError),
-    /// Bytes follow the carried kernel.
+    /// Bytes follow the carried kernel and its evidence.
     TrailingBytes,
     /// The signature check of the stage refuses the kernel.
     Kernel(Refused),
@@ -60,6 +60,7 @@ pub enum Refusal {
 pub struct Carried {
     pub len: u64,
     pub rollback_index: u32,
+    pub evidence: crate::carry_evidence::Evidence,
 }
 
 fn admit(kernel: &[u8], trust: &Trust) -> Result<u32, Refusal> {
@@ -73,7 +74,8 @@ fn admit(kernel: &[u8], trust: &Trust) -> Result<u32, Refusal> {
 }
 
 /// Read `object` as the stage does: the header at `image_end`, the kernel
-/// after it, then the kernel signatures, floor and self-attestation.
+/// after it and its evidence, then the kernel signatures, floor and
+/// self-attestation.
 pub fn check(object: &[u8], image_end: u64, trust: &Trust) -> Result<Carried, Refusal> {
     let at = usize::try_from(image_end).map_err(|_| Refusal::NoHeader)?;
     let header = at
@@ -86,11 +88,9 @@ pub fn check(object: &[u8], image_end: u64, trust: &Trust) -> Result<Carried, Re
         Ok(carry::Carried::Nothing) => return Err(Refusal::NoKernel),
         Err(e) => return Err(Refusal::Carry(e)),
     };
-    if start + len != object.len() {
-        return Err(Refusal::TrailingBytes);
-    }
-    let rollback_index = admit(&object[start..], trust)?;
-    Ok(Carried { len: len as u64, rollback_index })
+    let evidence = crate::evidence::read(object, start + len)?;
+    let rollback_index = admit(&object[start..start + len], trust)?;
+    Ok(Carried { len: len as u64, rollback_index, evidence })
 }
 
 /// The boot object: `raw` padded to `image_end`, the header, `kernel`.

@@ -21,9 +21,15 @@
 //! written; and the whole tree is written down as a transcript, from which the
 //! root can be rebuilt with nothing else.
 
+// The measurement of the Apple first stage from its build, the code
+// nonos-apple-boot-object reads it with.
+#[path = "../../tools/nonos-apple-boot-object/src/stage_measure.rs"]
+mod apple_stage;
 mod commands;
 mod context;
 mod derive;
+#[path = "../../tools/nonos-apple-boot-object/src/elf_symbol.rs"]
+mod elf_symbol;
 mod exact;
 mod io;
 mod measure;
@@ -46,6 +52,7 @@ fn usage() -> ! {
          nonos-stark-enroll selftest\n  \
          nonos-stark-enroll kernel <kernel-image> <root.bin> <trailer.bin>\n  \
          nonos-stark-enroll bootloader <bootloader.efi> <root.bin> <trailer.bin>\n  \
+         nonos-stark-enroll apple-stage1 <stage.elf> <stage.bin> <root.bin> <trailer.bin>\n  \
          nonos-stark-enroll kernel-native <kernel-image> <root.bin> <trailer.bin> (development)\n  \
          nonos-stark-enroll bootloader-native <bootloader.efi> <root.bin> <trailer.bin> (development)\n  \
          nonos-stark-enroll capsules <root.bin> <CAPS:image:trailer-out> ...\n  \
@@ -65,6 +72,7 @@ fn main() {
         (Some("selftest"), 2) => selftest::run(),
         (Some("kernel"), 5) => commands::kernel(&a[2], &a[3], &a[4], false),
         (Some("bootloader"), 5) => commands::bootloader(&a[2], &a[3], &a[4], false),
+        (Some("apple-stage1"), 6) => commands::apple_stage1(&a[2], &a[3], &a[4], &a[5]),
         (Some("kernel-native"), 5) => commands::kernel(&a[2], &a[3], &a[4], true),
         (Some("bootloader-native"), 5) => commands::bootloader(&a[2], &a[3], &a[4], true),
         (Some("capsules"), n) if n >= 4 => commands::capsules(&a[2], &a[3..]),

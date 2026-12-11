@@ -12,6 +12,7 @@ the enrolled root. See the [attestation format](../docs/security/stark-attestati
 | `capsules <root.bin> <CAPS:image:trailer-out> ...` | one 256-slot tree over every capsule given, each with its capability word |
 | `kernel <image> <root.bin> <trailer.bin>` | a one-slot tree over the BLAKE3 of the kernel |
 | `bootloader <image.efi> <root.bin> <trailer.bin>` | a one-slot tree over the PE Authenticode SHA-256 of the loader |
+| `apple-stage1 <stage.elf> <stage.bin> <root.bin> <trailer.bin>` | the same over the measurement the Apple first stage takes of itself (`nonos-boot-measure/src/apple_stage.rs`) |
 | `kernel-native <image> <root.bin> <trailer.bin>` | a native kernel path for development |
 | `bootloader-native <image.efi> <root.bin> <trailer.bin>` | a native loader path for development |
 | `verify`, `verify-kernel`, `verify-bootloader` | re-check written trailers with the gates' own check |

@@ -63,6 +63,15 @@ pub fn bootloader(image: &str, root_out: &str, trailer_out: &str, native: bool) 
     emit(&[Slot::Bootloader(authenticode_of(image))], root_out, &[trailer_out], native);
 }
 
+/// The Apple first stage, under the measurement it takes of itself
+/// (nonos_boot_measure::apple_stage): a tree of its own, as the bootloader.
+pub fn apple_stage1(elf: &str, raw: &str, root_out: &str, trailer_out: &str) {
+    let m = crate::apple_stage::of(&read(raw), &read(elf))
+        .unwrap_or_else(|e| die(&format!("{elf}: {e}")));
+    println!("apple stage1 measurement {}", hex(&m));
+    emit(&[Slot::Bootloader(m)], root_out, &[trailer_out], false);
+}
+
 /// Each spec is `CAPS:image:path`, CAPS the granted capability word in hex.
 pub(crate) fn spec(s: &str) -> (u64, &str, &str) {
     let p: Vec<&str> = s.splitn(3, ':').collect();
