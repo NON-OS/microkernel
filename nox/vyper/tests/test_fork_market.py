@@ -143,7 +143,8 @@ def deployed(final):
         with boa.env.prank(p["deployer"]):
             addr, _ = boa.env.deploy_code(bytecode=bytes.fromhex(tx["data"][2:]))
         assert str(addr) == tx["address"]
-    assert len(deploy_plan.self_check(p)) == 42
+    # 40 checks: review T1 removed the bond and bounty treasury checks.
+    assert len(deploy_plan.self_check(p)) == 40
     at = {tx["contract"]: tx["address"] for tx in p["transactions"]}
     assert nox.balanceOf(buyer) == 1000 * 10**18
 
