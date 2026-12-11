@@ -26,7 +26,7 @@ use crate::wifi::station::rows;
 
 use super::metrics::metrics;
 use super::walk::Item;
-use super::walk_metrics::{bt_rows, network_rows, saved_rows};
+use super::walk_metrics::{bt_rows, network_rows, saved_rows, sent_rows};
 
 /// How many entries a list has, the item the walker gives each one, and
 /// the height of each entry.
@@ -40,6 +40,7 @@ pub fn list_of(state: &State, r: &Row) -> Option<List> {
         Row::Wallpapers => Some((WALLPAPER_LABELS.len(), |i| Item::Wallpaper(i as u8), row)),
         Row::BtDevices => Some((bt_rows(state), Item::BtDevice, row)),
         Row::Station => Some(station_list(state)),
+        Row::Sent => Some((sent_rows(state), Item::Sent, metrics().row_note_h)),
         Row::Field(_) | Row::Live(..) | Row::Access(_) | Row::Action(..) => None,
     }
 }

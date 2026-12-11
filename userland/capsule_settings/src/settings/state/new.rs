@@ -59,6 +59,7 @@ pub fn new() -> State {
         lock_set: None,
         audio_output: AudioOutput::Unasked,
         nym_cover: NymCover::Unasked,
+        sent: super::sent::Sent::new(),
         access: crate::settings::access::AccessPage::default(),
         screens: crate::settings::screens::ScreenPage::default(),
         bt: crate::bluetooth::Panel::new(),

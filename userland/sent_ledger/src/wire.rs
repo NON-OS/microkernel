@@ -22,7 +22,7 @@
 //! port u16, 2 bytes zero, first sent ms u64, last sent ms u64, frames u32,
 //! bytes u64.
 
-use crate::flow::Proto;
+use crate::flow::{By, Dest, Proto};
 use crate::ledger::{Entry, Ledger};
 
 pub const RECORD: usize = 40;
@@ -68,4 +68,43 @@ fn proto_code(p: Proto) -> (u8, u16) {
         Proto::Ip(n) => (4, u16::from(n)),
         Proto::Ether(t) => (5, t),
     }
+}
+
+/// The head of a page: the destinations held, the number dropped for room and
+/// the records on this page, or None when it is shorter than HEAD.
+pub fn read_head(p: &[u8]) -> Option<(u32, u32, usize)> {
+    let u32_at = |i: usize| p.get(i..i + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]));
+    Some((u32_at(0)?, u32_at(4)?, u32_at(8)? as usize))
+}
+
+/// One record read back, or None when it is short or names no known
+/// sender or protocol kind.
+pub fn read_record(r: &[u8]) -> Option<Entry> {
+    let r = r.get(..RECORD)?;
+    let u64_at = |i: usize| {
+        let mut b = [0u8; 8];
+        b.copy_from_slice(&r[i..i + 8]);
+        u64::from_le_bytes(b)
+    };
+    let by = match r[0] {
+        0 => By::Ip,
+        1 => By::Dhcp,
+        2 => By::L2,
+        3 => By::Core,
+        _ => return None,
+    };
+    let number = u16::from_le_bytes([r[2], r[3]]);
+    let proto = match r[1] {
+        0 => Proto::Arp,
+        1 => Proto::Tcp,
+        2 => Proto::Udp,
+        3 => Proto::Icmp,
+        4 => Proto::Ip(u8::try_from(number).ok()?),
+        5 => Proto::Ether(number),
+        _ => return None,
+    };
+    let dest =
+        Dest { proto, addr: [r[4], r[5], r[6], r[7]], port: u16::from_le_bytes([r[8], r[9]]) };
+    let frames = u32::from_le_bytes([r[28], r[29], r[30], r[31]]);
+    Some(Entry { by, dest, first_ms: u64_at(12), last_ms: u64_at(20), frames, bytes: u64_at(32) })
 }

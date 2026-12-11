@@ -23,7 +23,7 @@ use nonos_toolkit::widgets::Rect;
 use crate::settings::state::State;
 
 use super::walk::Item;
-use super::{bt_rows, net_rows, row, saved_rows, station_row};
+use super::{bt_rows, net_rows, row, saved_rows, sent_rows, station_row};
 
 /// The entry `item` at `at`, in content coordinates.
 pub fn paint(fb: &mut PaintBuffer, state: &State, item: Item, scroll: u32, at: Rect) {
@@ -32,6 +32,7 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, item: Item, scroll: u32, at: R
         Item::Saved(i) => saved_rows::paint(fb, state, i, scroll, at),
         Item::BtDevice(i) => bt_rows::paint(fb, state, i, scroll, at),
         Item::Station => station_row::paint(fb, state, scroll, at),
+        Item::Sent(i) => sent_rows::paint(fb, state, i, scroll, at),
         _ => return,
     }
     row::hairline(fb, scroll, at.x, at.w, at.y, at.h);

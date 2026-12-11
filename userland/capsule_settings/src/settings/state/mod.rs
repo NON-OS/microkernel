@@ -37,6 +37,8 @@ pub mod nym_cover_probe;
 pub mod model;
 pub mod new;
 pub mod search;
+pub mod sent;
+pub mod sent_probe;
 pub mod searching;
 pub mod set_section;
 pub mod slot_of;

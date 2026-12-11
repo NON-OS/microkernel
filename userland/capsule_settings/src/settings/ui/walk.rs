@@ -32,6 +32,7 @@ pub enum Item {
     Wallpaper(u8),
     BtDevice(usize),
     Station,
+    Sent(usize),
 }
 
 /// The one place section geometry is defined. The painter and the hit test both

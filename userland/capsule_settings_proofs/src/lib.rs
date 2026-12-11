@@ -83,6 +83,12 @@ mod hover_tests;
 #[cfg(test)]
 pub mod tests;
 
+// What the Privacy page reads of the sent ledger, without the IPC call.
+#[path = "../../capsule_settings/src/settings/state/sent.rs"]
+pub mod sent;
+#[cfg(test)]
+mod sent_tests;
+
 /* The Nym cover line on the Network page: the request it sends net.nym and
  * how it reads the answer. */
 #[path = "../../capsule_settings/src/settings/state/nym_cover.rs"]

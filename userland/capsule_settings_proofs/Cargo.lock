@@ -30,6 +30,7 @@ dependencies = [
  "nonos_bt_proto",
  "nonos_policy_proto",
  "nonos_seal",
+ "nonos_sent_ledger",
  "nonos_toolkit",
 ]
 
@@ -86,6 +87,10 @@ version = "0.3.0"
 [[package]]
 name = "nonos_seal"
 version = "0.3.0"
+
+[[package]]
+name = "nonos_sent_ledger"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_toolkit"

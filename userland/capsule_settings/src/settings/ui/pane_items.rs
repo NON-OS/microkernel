@@ -35,7 +35,7 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, item: Item, scroll: u32, at: R
         Item::Head => page_head::paint(fb, state.section, sy),
         Item::Card(bi) => card::paint(fb, state, &blocks[bi], scroll, at),
         Item::CardHead(bi) => card::paint_pill(fb, state, &blocks[bi], at.x, sy, at.w),
-        Item::Network(_) | Item::Saved(_) | Item::BtDevice(_) | Item::Station => {
+        Item::Network(_) | Item::Saved(_) | Item::BtDevice(_) | Item::Station | Item::Sent(_) => {
             list_rows::paint(fb, state, item, scroll, at)
         }
         Item::Row(..) | Item::Wallpaper(_) => {}

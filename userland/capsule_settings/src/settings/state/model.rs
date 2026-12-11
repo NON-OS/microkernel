@@ -71,6 +71,9 @@ pub struct State {
     /// What audio.server said the last time the Sound page asked.
     pub audio_output: AudioOutput,
     pub nym_cover: NymCover,
+    /// What the network stack said it has sent since boot, the last time
+    /// the Privacy page asked.
+    pub sent: super::sent::Sent,
     /// The Accessibility page display, and the displays' arrangement, as
     /// the compositor holds them; what driver.bt_usb0 last said.
     pub access: crate::settings::access::AccessPage,

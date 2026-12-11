@@ -23,4 +23,9 @@ pub const PRIVACY: &[Block] = &[Block {
     note: Some("Chosen once, during setup. Without it, nothing is written to disk."),
     pill: Pill::None,
     rows: &[Row::Field(Field::Persistent)],
+}, Block {
+    title: "Sent since boot",
+    note: Some("Every destination this machine has sent to, counted as each frame leaves. Held in memory only."),
+    pill: Pill::None,
+    rows: &[Row::Sent],
 }];

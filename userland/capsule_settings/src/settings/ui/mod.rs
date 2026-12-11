@@ -58,6 +58,7 @@ pub mod results_pane;
 pub mod results_row;
 pub mod row;
 pub mod saved_rows;
+pub mod sent_rows;
 pub mod scroll;
 pub mod search_field;
 pub mod sidebar;

@@ -128,3 +128,40 @@ fn pages_hold_every_entry_once_in_the_order_first_sent() {
     let mut out = vec![0u8; HEAD + PAGE * RECORD];
     assert_eq!(page(&l, 1000, &mut out), HEAD);
 }
+
+#[test]
+fn every_record_reads_back_as_it_was_counted() {
+    use nonos_sent_ledger::wire::{read_head, read_record};
+    let mut l = Ledger::new();
+    let dests = [
+        (By::Core, Dest { proto: Proto::Tcp, addr: [1, 2, 3, 4], port: 443 }),
+        (By::Ip, Dest { proto: Proto::Udp, addr: [9, 9, 9, 9], port: 53 }),
+        (By::Dhcp, Dest { proto: Proto::Udp, addr: [255, 255, 255, 255], port: 67 }),
+        (By::L2, Dest { proto: Proto::Arp, addr: [10, 0, 2, 2], port: 0 }),
+        (By::Core, Dest { proto: Proto::Icmp, addr: [8, 8, 4, 4], port: 0 }),
+        (By::Core, Dest { proto: Proto::Ip(47), addr: [5, 5, 5, 5], port: 0 }),
+        (By::Core, Dest { proto: Proto::Ether(0x86dd), addr: [0; 4], port: 0 }),
+    ];
+    for (i, (by, d)) in dests.iter().enumerate() {
+        l.note(*by, *d, 100 + i, 10 + i as u64);
+        l.note(*by, *d, 1 << 20, u64::MAX - i as u64);
+    }
+    let mut out = vec![0u8; HEAD + PAGE * RECORD];
+    let n = page(&l, 0, &mut out);
+    assert_eq!(read_head(&out[..n]), Some((dests.len() as u32, 0, dests.len())));
+    let back: Vec<_> = out[HEAD..n].chunks(RECORD).map(|r| read_record(r).unwrap()).collect();
+    assert_eq!(back, l.entries().copied().collect::<Vec<_>>());
+    // A short record, an unknown sender or kind, or an IP number past a byte
+    // reads as nothing.
+    assert_eq!(read_record(&out[HEAD..HEAD + RECORD - 1]), None);
+    for (at, v) in [(0usize, 4u8), (1, 6)] {
+        let mut r = out[HEAD..HEAD + RECORD].to_vec();
+        r[at] = v;
+        assert_eq!(read_record(&r), None);
+    }
+    let mut r = out[HEAD..HEAD + RECORD].to_vec();
+    r[1] = 4;
+    r[2..4].copy_from_slice(&300u16.to_le_bytes());
+    assert_eq!(read_record(&r), None);
+    assert_eq!(read_head(&out[..HEAD - 1]), None);
+}

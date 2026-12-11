@@ -37,6 +37,11 @@ pub fn set_section(state: &mut State, section: Section) {
     if section == Section::Network {
         state.nym_cover = probe_nym_cover();
     }
+    // Asked in full each time the page opens: every destination this
+    // machine has sent to since boot.
+    if section == Section::Privacy {
+        state.sent = super::sent_probe::probe_sent();
+    }
     // Asked each time the page opens, so the row is what the TPM says now.
     if section == Section::Security {
         state.machine_key = probe_machine_key();

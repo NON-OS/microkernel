@@ -73,6 +73,7 @@ pub enum Row {
     Access(Knob), // A row the compositor holds (`access_knob`).
     BtDevices,
     Station, // Where the wired address came from, when its driver says.
+    Sent,    // Every destination this machine has sent to since boot.
     Action(&'static str, Action),
 }
 

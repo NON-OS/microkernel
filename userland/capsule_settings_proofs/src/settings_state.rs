@@ -32,6 +32,7 @@ pub struct State {
     pub wifi: Wifi,
     pub wifi_diag: WifiDiag,
     pub bt: Bt,
+    pub sent: Sent,
     pub hover: Target,
 }
 
@@ -59,12 +60,21 @@ pub struct Bt {
     pub bond_count: usize,
 }
 
+/// The destinations held and the number dropped, as `state::sent::Sent`
+/// keeps them.
+#[derive(Default)]
+pub struct Sent {
+    pub count: usize,
+    pub dropped: u32,
+}
+
 impl State {
     /// The page of Section `section`, `win_w` wide, nothing scrolled, found or
     /// saved, and nothing under the pointer.
     pub fn page(section: Section, win_w: u32) -> State {
         let (scroll_px, hover) = ([0; SECTION_COUNT], Target::None);
-        let (search, wifi, wifi_diag, bt) = Default::default();
-        State { section, scroll_px, search, win_w, wifi_network_count: 0, wifi, wifi_diag, bt, hover }
+        let (search, wifi, wifi_diag, bt, sent) = Default::default();
+        let wifi_network_count = 0;
+        State { section, scroll_px, search, win_w, wifi_network_count, wifi, wifi_diag, bt, sent, hover }
     }
 }

@@ -51,6 +51,12 @@ pub fn bt_rows(state: &State) -> usize {
     state.bt.bond_count.max(1)
 }
 
+/// The destinations sent to since boot, or one row saying there are none or
+/// why they could not be read; and one more saying how many were dropped.
+pub fn sent_rows(state: &State) -> usize {
+    state.sent.count.max(1) + usize::from(state.sent.dropped > 0)
+}
+
 pub fn block_h(state: &State, b: &Block) -> u32 {
     let rows = b.rows.iter().map(|r| list_of(state, r).map_or(row_h(r), |l| l.2 * l.0 as u32));
     head_h(state, b) + rows.sum::<u32>()
