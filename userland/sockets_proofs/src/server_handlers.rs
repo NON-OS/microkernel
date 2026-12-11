@@ -17,6 +17,8 @@
 //! net.sockets' mixnet frame and the remainders a short read leaves, from
 //! the source of the capsule. The read that calls the transport stays out.
 
+#[path = "../../capsule_net_sockets/src/server/handlers/addr_route.rs"]
+pub mod addr_route;
 #[path = "../../capsule_net_sockets/src/server/handlers/bind.rs"]
 pub mod bind;
 #[path = "../../capsule_net_sockets/src/server/handlers/ephemeral.rs"]

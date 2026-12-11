@@ -50,6 +50,8 @@ mod fresh_table;
 #[cfg(test)]
 mod held_reply_tests;
 #[cfg(test)]
+mod connect_route_tests;
+#[cfg(test)]
 mod passive_tests;
 #[cfg(test)]
 mod peek_held_tests;

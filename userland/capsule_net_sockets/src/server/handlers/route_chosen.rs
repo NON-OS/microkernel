@@ -14,11 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The chosen network of the person, as connect by name and listen ask it.
+//! The chosen network of the person, as connect and listen ask it.
 
+use nonos_libc::mk_debug;
 use nonos_policy_proto::Field;
 
+use super::addr_route::addr_route;
 use super::connect::is_direct;
+
+/* Said once per refusal, without the address, which the log does not keep. */
+const CONNECT_REFUSED: &[u8] = b"[SOCKETS] connect refused: the chosen network is not Direct, \
+and a stream or datagram socket would leave outside it\n";
 
 /// Whether the chosen network is Direct, asked afresh each time
 /// (`is_direct` holds the rule).
@@ -27,4 +33,12 @@ pub fn direct_chosen() -> bool {
         nonos_policy_client::lookup()
             .and_then(|port| nonos_policy_client::get_u8(port, Field::NetworkRoute)),
     )
+}
+
+/// Whether a connect by address may proceed on a socket of this kind, said
+/// in the log when refused (`addr_route` holds the rule).
+pub fn connect_allowed(mixnet: bool) -> Result<(), u16> {
+    addr_route(mixnet, direct_chosen).inspect_err(|_| {
+        mk_debug(CONNECT_REFUSED.as_ptr(), CONNECT_REFUSED.len());
+    })
 }

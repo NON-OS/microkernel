@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod accept;
+mod addr_route;
 mod bind;
 mod close;
 mod connect;

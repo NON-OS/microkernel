@@ -18,6 +18,7 @@ use crate::protocol::{E_BAD_ADDR, E_NO_HANDLE};
 use crate::server::parse_req::Request;
 use crate::sockets::{Kind, SocketKey, SOCKETS};
 
+use super::super::route_chosen::connect_allowed;
 use super::{parse_body, status, update_datagram, update_mixnet, update_stream};
 
 pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
@@ -32,6 +33,9 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     let Some(sock) = SOCKETS.with(key, |s| *s) else {
         return status::status(pid, req, E_NO_HANDLE, tx);
     };
+    if let Err(e) = connect_allowed(sock.kind == Kind::Mixnet) {
+        return status::status(pid, req, e, tx);
+    }
     match sock.kind {
         Kind::Datagram => update_datagram::update_datagram(pid, req, key, ip, port, tx),
         Kind::Mixnet => update_mixnet::update_mixnet(pid, req, key, ip, port, tx),

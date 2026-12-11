@@ -21,7 +21,7 @@ use crate::server::parse_req::Request;
 use crate::sockets::{Kind, SocketKey, SOCKETS};
 use crate::{clients::dns, state};
 
-use super::super::route_chosen::direct_chosen;
+use super::super::route_chosen::{connect_allowed, direct_chosen};
 use super::host_target::host_target;
 use super::{finish_host, parse_host, status_host};
 
@@ -40,7 +40,10 @@ pub fn handle_host(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     };
     let resolve = |name: &[u8]| dns::resolve_a(state::dns(), name);
     match host_target(kind == Kind::Mixnet, host, direct_chosen, resolve) {
-        Ok(ip) => finish_host::finish(pid, req, key, ip, port, tx),
+        Ok(ip) => match connect_allowed(kind == Kind::Mixnet) {
+            Ok(()) => finish_host::finish(pid, req, key, ip, port, tx),
+            Err(errno) => status_host::status(pid, req, errno, tx),
+        },
         Err(errno) => {
             if errno == E_NAME_REFUSED {
                 mk_debug(NAME_REFUSED.as_ptr(), NAME_REFUSED.len());

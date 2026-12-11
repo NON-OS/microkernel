@@ -37,7 +37,9 @@ fn only_the_direct_route_is_direct() {
         assert!(!is_direct(Some(v)), "route {v}");
     }
     assert!(ROUTE_CHOSEN.contains("get_u8(port, Field::NetworkRoute)"));
-    assert!(HANDLE_HOST.contains("use super::super::route_chosen::direct_chosen;"));
+    assert!(
+        HANDLE_HOST.contains("use super::super::route_chosen::{connect_allowed, direct_chosen};")
+    );
     assert!(HANDLE_HOST
         .contains("match host_target(kind == Kind::Mixnet, host, direct_chosen, resolve) {"));
 }
@@ -53,10 +55,15 @@ fn a_name_on_a_plain_socket_is_refused_unless_direct_is_chosen() {
     }
 }
 
+/// An address needs no lookup, so host_target hands it on whatever the
+/// chosen network; the connect is then held to the route like every other
+/// (`connect_allowed`, sockets_proofs connect_route_tests).
 #[test]
-fn an_address_goes_whatever_the_chosen_network() {
+fn an_address_is_handed_on_to_the_route_check() {
     for mixnet in [false, true] {
         let (got, asked) = connect_under(false, mixnet, b"10.0.2.2", Err(7));
         assert_eq!((got, asked), (Ok([10, 0, 2, 2]), 0));
     }
+    let held = HANDLE_HOST.find("connect_allowed(kind == Kind::Mixnet)").expect("held");
+    assert!(held < HANDLE_HOST.find("finish_host::finish(").expect("finish"));
 }
