@@ -94,7 +94,7 @@ What that chain must have, and what happens when it does not:
   `NONOS_NOX_MAINNET_V3_1`, or the script refuses. A chain without it needs
   NOX deployed or bridged there first, and the Safe of that token.
 - **The Safe and a TimelockController** on that chain, set up as step 1.
-- **Room for the deployment:** 15,764,082 gas for the five contracts; the
+- **Room for the deployment:** 16,544,446 gas for the five contracts; the
   settlement alone is 5,097,367, so a chain whose block gas limit is below
   that cannot take it in one transaction.
 - **Blocks with a timestamp and a recent block hash**, as every Ethereum
@@ -115,5 +115,5 @@ deployed the timelock and the five contracts, passed every check, and left
 the sender at nonce 6. `test/fork/ForkDeploy.t.sol` runs the same
 `deploy()` against each refusal above and a full run.
 
-Deployment costs 15,764,082 gas for the five contracts (spec/GAS.md:
-4,606,495 + 5,097,367 + 2,539,039 + 1,839,715 + 1,681,466).
+Deployment costs 16,544,446 gas for the five contracts (spec/GAS.md:
+4,611,439 + 5,097,367 + 2,541,631 + 1,836,507 + 2,457,502).
