@@ -26,11 +26,17 @@ The token must have 18 decimals and a total supply below 2**61 * 10**9 base
 units, the records of the bound NOX Shield need (values in units of 10**9, each
 below 2**61). $NOX supply, about 795.46 million NOX, is about 2.9 times
 below it, and the final $NOX implementation cannot mint. On mainnet the
-plan also requires $NOX to run its final implementation (noxVersion
-"NONOS_NOX_FINAL": no upgrade, blacklist or pause), since the set
-holdings are only as safe as the powers of the token allow; a configuration may
-waive this only with "token_final_required": false, which the fork test of
-the live token sets of the today.
+plan also requires $NOX to run its final implementation, since the set
+holdings are only as safe as the powers of the token allow. Three checks, read
+on chain, each refusing with what it observed: the code behind the
+the EIP-1967 implementation slot of the proxy equals the pinned runtime of the final
+implementation (tools/final_token_pin.json: its keccak with the two
+self-address immutables masked); the upgrade path is closed (the EIP-1967
+admin slot is zero, and upgradeToAndCall from the Safe reverts); and
+noxVersion() is "NONOS_NOX_FINAL". The string alone proves nothing, so it
+is the last check, not the only one. A configuration may waive all three
+only with "token_final_required": false, which the fork test of the current
+live token sets.
 
 `plan(config)` returns the transactions and the runtime code hash of each
 contract; `self_check(plan)` checks a deployment against it: each address
@@ -58,6 +64,11 @@ ORDER = ["NoxV4Openings", "NoxV4Verifier", "NoxQuoteCheck",
 NOX_MAINNET = "0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA"
 SUPPLY_BOUND = 2**61 * 10**9
 FINAL_VERSION = "NONOS_NOX_FINAL"
+SAFE = "0x3a52ea60F61036Afbbec25F46a64485Ac4477Ccc"
+IMPL_SLOT = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc
+ADMIN_SLOT = 0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "final_token_pin.json")) as _f:
+    FINAL_PIN = json.load(_f)
 
 
 def compiled(name, fmt):
@@ -163,20 +174,49 @@ def _at(name, address):
 
 
 def token_ok(token, final_required=True):
-    """The token the set will hold: 18 decimals, a supply under the bound,
-    and, for mainnet $NOX, its final implementation."""
+    """The token the set will hold: for mainnet $NOX, its final implementation,
+    checked first so that no answer from other code is read; then 18 decimals
+    and a supply under the bound."""
     from boa.contracts.abi.abi_contract import ABIContractFactory
     erc20 = [{"type": "function", "name": n, "inputs": [], "stateMutability": "view",
               "outputs": [{"type": t, "name": ""}]}
              for n, t in (("decimals", "uint8"), ("totalSupply", "uint256"), ("noxVersion", "string"))]
     t = ABIContractFactory.from_abi_dict(erc20, name="NOX").at(token)
+    if final_required and token.lower() == NOX_MAINNET.lower():
+        final_ok(token, t)
     if t.decimals() != 18:
         raise SystemExit(f"{token}: {t.decimals()} decimals, the set needs 18")
     if t.totalSupply() >= SUPPLY_BOUND:
         raise SystemExit(f"{token}: supply {t.totalSupply()} is not below {SUPPLY_BOUND}")
-    if final_required and token.lower() == NOX_MAINNET.lower() and t.noxVersion() != FINAL_VERSION:
-        raise SystemExit(f"{token} runs {t.noxVersion()}, not {FINAL_VERSION}: upgrade it before the set")
     return t
+
+
+def final_ok(token, t):
+    """$NOX runs its final implementation: the pinned code, a closed upgrade
+    path, and only then the version string. Refuses with what it observed."""
+    impl = to_checksum_address(boa.env.evm.get_storage(Address(token), IMPL_SLOT).to_bytes(32, "big")[12:])
+    code = bytearray(boa.env.evm.get_code(Address(impl)))
+    for start, length in FINAL_PIN["immutable_spans"]:
+        code[start:start + length] = bytes(length)
+    got = "0x" + keccak(bytes(code)).hex()
+    if len(code) != FINAL_PIN["runtime_length"] or got != FINAL_PIN["runtime_keccak_masked"]:
+        raise SystemExit(f"{token}: implementation {impl} has code {got} ({len(code)} bytes), expected the "
+                         f"final implementation {FINAL_PIN['runtime_keccak_masked']} "
+                         f"({FINAL_PIN['runtime_length']} bytes)")
+    admin = boa.env.evm.get_storage(Address(token), ADMIN_SLOT)
+    if admin != 0:
+        raise SystemExit(f"{token}: EIP-1967 admin slot holds {admin:#x}, expected 0")
+    data = keccak(text="upgradeToAndCall(address,bytes)")[:4] + encode(["address", "bytes"], [impl, b""])
+    with boa.env.anchor():
+        try:
+            boa.env.raw_call(token, sender=SAFE, data=data)
+            opened = True
+        except Exception:
+            opened = False
+    if opened:
+        raise SystemExit(f"{token}: upgradeToAndCall from the Safe {SAFE} succeeded; the upgrade path is open")
+    if t.noxVersion() != FINAL_VERSION:
+        raise SystemExit(f"{token}: noxVersion() is {t.noxVersion()}, expected {FINAL_VERSION}")
 
 
 def self_check(p):

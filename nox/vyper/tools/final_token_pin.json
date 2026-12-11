@@ -1,0 +1,16 @@
+{
+ "note": "The runtime code of $NOX's final implementation, NONOS_NOX_FINAL, with its two immutable fields (the implementation's own address, written at deployment) masked to zero. Built from contracts/token/NOXTokenFinal.sol with FOUNDRY_PROFILE=upgrade (solc 0.8.24, via IR, 1 run, EVM paris, OpenZeppelin 5.0.0); the source is published in NON-OS/SmartContracts with the upgrade, where tools/reproduce.py rebuilds it to this hash. tools/deploy_plan.py requires the code behind the $NOX proxy to match it.",
+ "contract": "NONOS_NOX_FINAL",
+ "runtime_length": 14389,
+ "immutable_spans": [
+  [
+   4938,
+   32
+  ],
+  [
+   5102,
+   32
+  ]
+ ],
+ "runtime_keccak_masked": "0x5e2d5b0ae360d0bc2744d315e59c5eadf5982835ed82a05d670f5e960c75d23f"
+}
