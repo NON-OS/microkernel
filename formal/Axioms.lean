@@ -261,3 +261,6 @@ import Formal
 #print axioms Formal.Nox.Shield.exec_synced
 #print axioms Formal.Nox.Shield.exec_ledger
 #print axioms Formal.Nox.Shield.pool_ledger
+#print axioms Formal.Nox.Bond.step_good
+#print axioms Formal.Nox.Bond.bond_ledger
+#print axioms Formal.Nox.Bond.bond_solvent
