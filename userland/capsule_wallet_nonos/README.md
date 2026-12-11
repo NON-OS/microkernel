@@ -62,7 +62,7 @@ and what 0.9.2 does flow by flow is in
   `src/wallet/screen/shield`. On mainnet the screens say the pool is not
   deployed there and offer Sepolia. On the receive screen P copies the
   shielded pool address at tree depth 26: the recovery words go from the
-  keyring to the shield (`OP_POOL_ADDRESS`), only a whole `nonos1` address
+  keyring to the shield (`OP_POOL_ADDRESS`), only a whole `nox1` address
   reaches the clipboard, and its fingerprint is shown to compare the pasted
   copy by (`src/wallet/shield/pool_address.rs`).
 - **Network route.** Every request opens a `Link` on

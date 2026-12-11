@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The answer of the Shield to OP_POOL_ADDRESS: the shielded pool account at tree
-//! depth 26 that the recovery words open, as its nonos1 text and the short
+//! depth 26 that the recovery words open, as its nox1 text and the short
 //! fingerprint to compare two copies by eye. Pure, so the wallet proofs run
 //! it on the host.
 
@@ -23,8 +23,8 @@ use alloc::string::String;
 
 use shield_wire::{field, STATUS_OK};
 
-/// `nonos1`, then base32 of the 1,249 address bytes and the 4 checksum bytes.
-const POOL_LEN: usize = 6 + (1_253usize * 8).div_ceil(5);
+/// `nox1`, then base32 of the 1,249 address bytes and the 4 checksum bytes.
+const POOL_LEN: usize = 4 + (1_253usize * 8).div_ceil(5);
 const FINGERPRINT_LEN: usize = 10;
 
 pub const NO_POOL: &str = "The shield gave no pool address, so nothing was copied.";
@@ -41,7 +41,7 @@ fn base32(text: &str) -> bool {
 
 /// A whole pool address: the prefix, the exact length, lower case base32.
 pub fn pool_text_ok(text: &str) -> bool {
-    text.len() == POOL_LEN && text.strip_prefix("nonos1").is_some_and(base32)
+    text.len() == POOL_LEN && text.strip_prefix("nox1").is_some_and(base32)
 }
 
 /// The address and fingerprint of a reply that succeeded; a missing, cut or
