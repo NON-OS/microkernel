@@ -30,6 +30,11 @@ nox_verify = { git = "https://github.com/NON-OS/STARKs.git", branch = "main" }
 blake3 = { version = "1.5", default-features = false, features = ["pure", "no_sse2", "no_sse41", "no_avx2", "no_avx512"] }
 spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex", "once"] }
 
+# The offline verifier, so a test can hold the verdict of the kernel on each
+# release vector to the verdict verify.nonos.software gives (src/agree).
+[dev-dependencies]
+nonos-sign = { path = "../../nonos-sign" }
+
 # The lane builds it and runs its tests: with none, a build of the kernel
 # decode and verify files on the host, which a kernel change can break.
 [package.metadata.nonos]
