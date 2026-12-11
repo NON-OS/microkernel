@@ -97,6 +97,8 @@ pub mod spawn_instance;
 pub mod stdout_write;
 mod store_errno;
 pub mod store_read;
+pub mod drive_proof;
+mod drive_proof_rule;
 pub mod drive_read;
 pub mod store_write;
 pub mod time;

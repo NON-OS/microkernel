@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkSpawnInstance (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkSpawnInstance l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSpawnInstance)) := by
+  have e : Formal.lookupReq (tag .MkSpawnInstance) = some ((.has 24) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkForeignSpawn (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkForeignSpawn l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkForeignSpawn)) := by
@@ -81,13 +88,6 @@ theorem row_MkPeerCopy (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkPeerCopy l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPeerCopy)) := by
   have e : Formal.lookupReq (tag .MkPeerCopy) = some ((.and (.has 32) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkPeerProtect (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkPeerProtect l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPeerProtect)) := by
-  have e : Formal.lookupReq (tag .MkPeerProtect) = some ((.and (.has 32) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

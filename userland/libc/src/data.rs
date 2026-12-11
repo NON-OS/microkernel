@@ -17,7 +17,7 @@
 //! The machine data volume, by names of a slash and 1 to 63 [A-Za-z0-9._-]; errnos negative.
 
 use crate::syscall::{
-    call_raw, N_MK_DATA_FEED, N_MK_DATA_FEED_BEGIN, N_MK_DATA_IMPORT, N_MK_DATA_IMPORT_READ, N_MK_DRIVE_READ,
+    call_raw, N_MK_DATA_FEED, N_MK_DATA_FEED_BEGIN, N_MK_DATA_IMPORT, N_MK_DATA_IMPORT_READ, N_MK_DRIVE_READ, N_MK_DRIVE_PROOF,
     N_MK_DATA_PASSPHRASE, N_MK_DATA_READ, N_MK_DATA_REMOVE, N_MK_DATA_STAT,
 };
 
@@ -65,6 +65,14 @@ pub fn mk_data_import_read(handle: u64, import_bytes: u64, offset: u64, len: u64
 /// right. The bytes are those of the drive: check each chunk against its tree.
 pub fn mk_drive_read(role: u64, lba: u64, buf: &mut [u8]) -> i64 {
     call_raw(N_MK_DRIVE_READ, [role, lba, buf.as_mut_ptr() as u64, buf.len() as u64, 0, 0])
+}
+
+/// MkDriveProof: the packages drive file at `path`, every chunk checked
+/// by the kernel, proved to be `image`. `out`: the proof digest, the drive
+/// serial, the file size and the class of the image (0 release, 1 dev).
+pub fn mk_drive_proof(path: &[u8], image: &[u8], out: &mut [u8; 56]) -> i64 {
+    let (p, i) = (path.as_ptr() as u64, image.as_ptr() as u64);
+    call_raw(N_MK_DRIVE_PROOF, [1, p, path.len() as u64, i, image.len() as u64, out.as_mut_ptr() as u64])
 }
 
 /// Key the data volume with `passphrase`, 1 to 256 bytes (8 to `create` one over a ring never

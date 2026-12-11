@@ -165,6 +165,7 @@ syscalls.numbers MDRO 1330791501
 syscalls.numbers MDRQ 1364345933
 syscalls.numbers MDST 1414743117
 syscalls.numbers MDUS 1398096973
+syscalls.numbers MDVP 1347830861
 syscalls.numbers MDVR 1381385293
 syscalls.numbers MDVS 1398162509
 syscalls.numbers MDVW 1465271373

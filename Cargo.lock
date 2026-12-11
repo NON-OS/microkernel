@@ -430,6 +430,7 @@ dependencies = [
  "nonos-attest-path",
  "nonos-boot-measure",
  "nonos_bench_core",
+ "nonos_pkg_drive",
  "nox_verify",
  "sha2 0.10.9",
  "sha3",
@@ -439,6 +440,13 @@ dependencies = [
  "volatile 0.6.1",
  "x25519-dalek",
  "x86_64",
+]
+
+[[package]]
+name = "nonos_pkg_drive"
+version = "0.1.0"
+dependencies = [
+ "blake3",
 ]
 
 [[package]]

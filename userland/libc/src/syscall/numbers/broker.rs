@@ -49,6 +49,7 @@ pub(crate) const N_MK_DATA_STAT: i64 = tag4(b"MDST");
 pub(crate) const N_MK_DATA_READ: i64 = tag4(b"MDRD");
 pub(crate) const N_MK_DATA_IMPORT_READ: i64 = tag4(b"MDIR");
 pub(crate) const N_MK_DRIVE_READ: i64 = tag4(b"MDVR");
+pub(crate) const N_MK_DRIVE_PROOF: i64 = tag4(b"MDVP");
 pub(crate) const N_MK_DATA_PASSPHRASE: i64 = tag4(b"MDPW");
 pub(crate) const N_MK_DATA_HANDOVER: i64 = tag4(b"MDHO");
 pub(crate) const N_MK_DATA_FEED_BEGIN: i64 = tag4(b"MDFB");

@@ -1520,6 +1520,9 @@ nonos_bench_core = { path = "nonos-bench", version = "0.1.0" }
 # The attestation path check, shared with the bootloader and secops.
 nonos-attest-path = { path = "nonos-attest-path" }
 nonos-boot-measure = { path = "nonos-boot-measure" }
+# The tree checks of the package drive, without its signature code: the kernel
+# walks a file of the drive it kept at boot, every chunk checked (MkDriveProof).
+nonos_pkg_drive = { path = "userland/nonos_pkg_drive", default-features = false }
 # The gate verifier of the STARK project, no_std. Every capsule is admitted only when
 # its path and its STARK proof over the same slot both check. Pinned by rev.
 nox_verify = { version = "0.1", git = "https://github.com/NON-OS/STARKs.git", branch = "main" }

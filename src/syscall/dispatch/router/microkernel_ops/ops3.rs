@@ -64,5 +64,6 @@ pub(super) fn matches(nr: SyscallNumber) -> bool {
             | MkDataRead
             | MkDataImportRead
             | MkDriveRead
+            | MkDriveProof
     )
 }

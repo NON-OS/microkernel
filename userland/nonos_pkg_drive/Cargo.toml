@@ -66,3 +66,7 @@ required-features = ["testing"]
 [[test]]
 name = "mount"
 required-features = ["testing"]
+
+[[test]]
+name = "drive_proof"
+required-features = ["testing"]

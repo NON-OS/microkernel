@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkFamilyFact (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkFamilyFact l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkFamilyFact)) := by
+  have e : Formal.lookupReq (tag .MkFamilyFact) = some ((.and (.has 2) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkServeOne (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkServeOne l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkServeOne)) := by
@@ -81,13 +88,6 @@ theorem row_MkLocalVerify (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkLocalVerify l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkLocalVerify)) := by
   have e : Formal.lookupReq (tag .MkLocalVerify) = some ((.and (.has 32) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkAppInstall (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkAppInstall l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAppInstall)) := by
-  have e : Formal.lookupReq (tag .MkAppInstall) = some ((.and (.has 30) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

@@ -117,7 +117,7 @@ pub use crypto::{
     MACHINE_KEY_NO_TPM, MACHINE_KEY_WRONG_STATE,
 };
 pub use data::{
-    mk_data_import, mk_data_import_read, mk_drive_read, mk_data_read, mk_data_read_peer, mk_data_remove,
+    mk_data_import, mk_data_import_read, mk_drive_read, mk_drive_proof, mk_data_read, mk_data_read_peer, mk_data_remove,
     mk_data_stat, mk_data_volume_passphrase,
 };
 pub use debug::mk_debug;

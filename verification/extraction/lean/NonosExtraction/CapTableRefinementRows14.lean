@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkSurfaceShare (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkSurfaceShare l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSurfaceShare)) := by
+  have e : Formal.lookupReq (tag .MkSurfaceShare) = some ((.and (.has 12) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkSurfaceAttach (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkSurfaceAttach l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSurfaceAttach)) := by
@@ -81,13 +88,6 @@ theorem row_MkInputEventWait (t : Token) (h : t.expires_at_ms = none) (l : Bool)
     syscall.contract.is_allowed t .MkInputEventWait l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkInputEventWait)) := by
   have e : Formal.lookupReq (tag .MkInputEventWait) = some ((.has 36) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkSpawnInstance (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkSpawnInstance l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSpawnInstance)) := by
-  have e : Formal.lookupReq (tag .MkSpawnInstance) = some ((.has 24) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

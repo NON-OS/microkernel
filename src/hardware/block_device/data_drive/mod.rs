@@ -22,6 +22,7 @@
 //! write can reach one.
 
 pub(crate) mod generation;
+pub(crate) mod walk;
 pub(crate) mod header_rule;
 pub(crate) mod rule;
 mod pass;
@@ -108,7 +109,7 @@ pub(super) fn drop_role(role: u8) {
     crate::log::warn!("[DRIVE] role {} dropped: its disk failed or changed", role);
 }
 
-fn drive(role: u8) -> Option<(Backend, u64)> {
+pub(super) fn drive(role: u8) -> Option<(Backend, u64)> {
     if let Some(d) = DRIVES.lock().get(role) {
         return Some(d);
     }

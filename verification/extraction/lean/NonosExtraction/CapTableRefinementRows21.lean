@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkAcpiProximity (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkAcpiProximity l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiProximity)) := by
+  have e : Formal.lookupReq (tag .MkAcpiProximity) = some ((.and (.has 41) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkNumaNodeOf (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkNumaNodeOf l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkNumaNodeOf)) := by
@@ -81,13 +88,6 @@ theorem row_MkAcpiSlot (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkAcpiSlot l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiSlot)) := by
   have e : Formal.lookupReq (tag .MkAcpiSlot) = some ((.and (.has 41) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkAcpiMeasured (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkAcpiMeasured l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiMeasured)) := by
-  have e : Formal.lookupReq (tag .MkAcpiMeasured) = some ((.and (.has 31) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

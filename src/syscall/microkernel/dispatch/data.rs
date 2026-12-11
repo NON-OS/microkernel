@@ -33,6 +33,7 @@ pub(super) fn handle(nr: u64, a: Args) -> Option<i64> {
         SYS_DATA_READ => sys_data_read(a.a0, a.a1, a.a2, a.a3, a.a4, a.a5),
         SYS_DATA_IMPORT_READ => sys_data_import_read(a.a0, a.a1, a.a2, a.a3),
         SYS_DRIVE_READ => crate::syscall::microkernel::drive_read::sys_drive_read(a.a0, a.a1, a.a2, a.a3),
+        SYS_DRIVE_PROOF => crate::syscall::microkernel::drive_proof::sys_drive_proof(a.a0, a.a1, a.a2, a.a3, a.a4, a.a5),
         SYS_DATA_PASSPHRASE => sys_data_passphrase(a.a0, a.a1, a.a2),
         SYS_DATA_HANDOVER => sys_data_handover(),
         SYS_DATA_FEED_BEGIN => sys_data_feed_begin(a.a0, a.a1, a.a2, a.a3, a.a4),

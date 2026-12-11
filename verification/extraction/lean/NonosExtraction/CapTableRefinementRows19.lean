@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkAcpiTable (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkAcpiTable l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiTable)) := by
+  have e : Formal.lookupReq (tag .MkAcpiTable) = some ((.and (.has 41) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkAcpiRegion (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkAcpiRegion l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiRegion)) := by
@@ -81,13 +88,6 @@ theorem row_MkAcpiHolds (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkAcpiHolds l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiHolds)) := by
   have e : Formal.lookupReq (tag .MkAcpiHolds) = some ((.and (.has 41) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkPciProbeFunction (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkPciProbeFunction l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPciProbeFunction)) := by
-  have e : Formal.lookupReq (tag .MkPciProbeFunction) = some ((.and (.has 41) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

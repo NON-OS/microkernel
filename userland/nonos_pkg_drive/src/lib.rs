@@ -49,6 +49,7 @@ pub mod header;
 mod header_geometry;
 pub mod layout;
 pub mod mount;
+pub mod proof;
 mod le;
 pub mod reader;
 #[cfg(feature = "sig")]

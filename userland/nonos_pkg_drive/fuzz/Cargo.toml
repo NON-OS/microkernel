@@ -46,3 +46,9 @@ doc = false
 bench = false
 
 [workspace]
+
+[[bin]]
+name = "pkg_proof"
+path = "fuzz_targets/pkg_proof.rs"
+test = false
+doc = false

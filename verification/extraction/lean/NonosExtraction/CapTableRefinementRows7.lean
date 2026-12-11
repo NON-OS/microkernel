@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkDataHandover (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkDataHandover l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDataHandover)) := by
+  have e : Formal.lookupReq (tag .MkDataHandover) = some ((.and (.and (.has 26) .valid) (.and (.has 6) .valid)) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkDataFeedBegin (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkDataFeedBegin l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDataFeedBegin)) := by
@@ -81,13 +88,6 @@ theorem row_MkAttestDoc (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkAttestDoc l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAttestDoc)) := by
   have e : Formal.lookupReq (tag .MkAttestDoc) = some ((.and (.and (.has 31) .valid) (.not (.has 2))) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkAttestEntries (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkAttestEntries l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAttestEntries)) := by
-  have e : Formal.lookupReq (tag .MkAttestEntries) = some ((.and (.has 31) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

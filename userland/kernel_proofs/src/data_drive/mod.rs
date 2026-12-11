@@ -32,3 +32,5 @@ mod tests;
 mod header_tests;
 #[cfg(test)]
 mod generation_tests;
+#[cfg(test)]
+mod walk_tests;

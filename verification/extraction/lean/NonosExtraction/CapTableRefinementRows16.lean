@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkPeerProtect (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkPeerProtect l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPeerProtect)) := by
+  have e : Formal.lookupReq (tag .MkPeerProtect) = some ((.and (.has 32) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkPeerReadRows (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkPeerReadRows l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPeerReadRows)) := by
@@ -81,13 +88,6 @@ theorem row_MkLinuxRunNet (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkLinuxRunNet l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkLinuxRunNet)) := by
   have e : Formal.lookupReq (tag .MkLinuxRunNet) = some (.valid : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkFamilyFact (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkFamilyFact l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkFamilyFact)) := by
-  have e : Formal.lookupReq (tag .MkFamilyFact) = some ((.and (.has 2) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 
