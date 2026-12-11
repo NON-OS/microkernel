@@ -20,7 +20,7 @@
 //! carries the position anew.
 
 use nonos_libc::{
-    input_abs_scale, mk_input_event_post, InputEvent, INPUT_KIND_BUTTON_DOWN, INPUT_KIND_BUTTON_UP,
+    input_abs_scale, slice::surface::input_event_post, InputEvent, INPUT_KIND_BUTTON_DOWN, INPUT_KIND_BUTTON_UP,
     INPUT_KIND_POINTER_ABS, INPUT_KIND_POINTER_REL, INPUT_KIND_WHEEL,
 };
 
@@ -76,5 +76,5 @@ fn send(kind: u16, code: u32, at: (i32, i32), delta: (i32, i32)) -> bool {
         delta_y: delta.1,
         timestamp_ns: 0,
     };
-    mk_input_event_post(&ev) >= 0
+    input_event_post(&ev) >= 0
 }
