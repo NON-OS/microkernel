@@ -16,7 +16,7 @@
 
 use core::mem::size_of;
 
-use nonos_libc::{mk_proc_stat, ProcStatEntry, ProcStatHeader};
+use nonos_libc::{slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader};
 
 use super::verify::live_count;
 
@@ -40,7 +40,7 @@ pub struct Runtime {
 pub fn sample() -> Option<Runtime> {
     let capsules = live_count()?;
     let mut buf = [0u8; HEADER_LEN + ENTRY_LEN];
-    if mk_proc_stat(buf.as_mut_ptr(), 1) <= 0 {
+    if proc_stat_into(&mut buf[..]) <= 0 {
         return None;
     }
     /*

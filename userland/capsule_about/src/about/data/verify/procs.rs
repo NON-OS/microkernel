@@ -21,7 +21,7 @@ use alloc::vec;
 use core::mem::size_of;
 use core::ptr;
 
-use nonos_libc::{mk_proc_stat, ProcStatEntry, ProcStatHeader};
+use nonos_libc::{slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader};
 
 const HEADER_LEN: usize = size_of::<ProcStatHeader>();
 const ENTRY_LEN: usize = size_of::<ProcStatEntry>();
@@ -33,7 +33,7 @@ const TRIES: usize = 3;
 /// How many processes are live, as the kernel counts them (`MkProcStat`
 /// with no buffer); `None` when it would not answer.
 pub(crate) fn live_count() -> Option<u32> {
-    let n = mk_proc_stat(ptr::null_mut(), 0);
+    let n = proc_stat_into(&mut []);
     (n > 0).then_some(n as u32)
 }
 
@@ -48,7 +48,7 @@ pub(crate) fn each(mut f: impl FnMut(&ProcStatEntry)) -> bool {
     let mut room = live as usize + SLACK;
     for _ in 0..TRIES {
         let mut buf = vec![0u8; HEADER_LEN + room * ENTRY_LEN];
-        let written = mk_proc_stat(buf.as_mut_ptr(), room as u32);
+        let written = proc_stat_into(&mut buf[..]);
         if written <= 0 {
             return false;
         }
