@@ -7,6 +7,7 @@ by `#[path]`:
 - `src/memory/asid_store/*`: stores into an address space that is not
   running, translated and bounded one 4 KiB page at a time.
 - `src/elf/loader/core/relocate.rs`: the RELATIVE relocation pass.
+- `src/elf/loader/core/rela_table.rs`: where that pass finds its table in the file.
 - `src/elf/loader/core/entry.rs`: the checked entry address.
 - `src/elf/loader/core/relro.rs`: the PT_GNU_RELRO walk.
 - `src/elf/loader/core/map_image.rs` and `load_segment/*`: mapping the
@@ -27,6 +28,10 @@ shows up in the next one.
   frame untouched and refuses the image. The frame after the data frame
   stands for the page table populate_page allocates there. A misaligned entry
   and an entry on a read-only page are refused as well.
+- `rela_table_tests.rs`: a relocation table whose PT_LOAD puts it near 2^64,
+  past the end of the file or across it refuses the image (`DynamicSectionError`);
+  it once overflowed the sums of the pass, an abort in the kernel, or was skipped.
+  `verification/host_mutants/elf-relocate.json` removes each half of the check.
 - `bounds_tests.rs`: NKA-2026-021. An `e_entry` that overflows the base is an
   error, never a panic, and `e_entry` must lie inside an executable PT_LOAD.
   RELRO outside the image, past its segment, wrapping, or repeated is refused

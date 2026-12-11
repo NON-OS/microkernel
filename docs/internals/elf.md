@@ -12,7 +12,7 @@ flowchart TB
     load --> hdr["parse_elf_header, validate_elf,<br/>program_header_bounds"]
     hdr --> entry["entry_point: e_entry inside an executable PT_LOAD<br/>core/entry.rs:31"]
     entry --> map["map_image: PT_LOADs on pages of their own<br/>core/map_image.rs:39"]
-    map --> reloc["apply_relative_relocations<br/>core/relocate.rs:49"]
+    map --> reloc["apply_relative_relocations<br/>core/relocate.rs:50"]
     reloc --> store["store_word_in_asid, one page at a time<br/>memory/asid_store/word.rs:25"]
     reloc --> relro["enforce_relro<br/>core/relro.rs:42"]
     security["security: blake3 measure + manifest/attest"] -.gates.-> load
@@ -41,7 +41,8 @@ src/elf/
 | `program_header_bounds` | `src/elf/loader/core/parse_header/bounds.rs:18` | The program-header table lies inside the image (proven, `Nonos.ElfPhdr`). |
 | `entry_point` | `src/elf/loader/core/entry.rs:31` | `e_entry` lies inside an executable PT_LOAD; the base is added checked. |
 | `map_image` | `src/elf/loader/core/map_image.rs:39` | Refuses PT_LOADs that share a page, then maps each one. |
-| `apply_relative_relocations` | `src/elf/loader/core/relocate.rs:49` | RELATIVE only: each place eight aligned bytes inside a writable segment. |
+| `apply_relative_relocations` | `src/elf/loader/core/relocate.rs:50` | RELATIVE only: each place eight aligned bytes inside a writable segment. |
+| `table_offset` | `src/elf/loader/core/rela_table.rs` | Where the `DT_RELA` table lies in the file, refused unless the whole table is inside it. |
 | `covers` | `src/elf/loader/core/writable.rs:42` | Whether a write lies wholly inside one writable segment (proven, `Nonos.Bounds`). |
 | `enforce_relro` | `src/elf/loader/core/relro.rs:42` | Drops write on the RELRO pages, each inside one writable PT_LOAD. |
 | `store_word_in_asid` | `src/memory/asid_store/word.rs:25` | Writes a relocated word into an address space that is not running. |

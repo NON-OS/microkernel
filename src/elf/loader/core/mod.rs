@@ -17,6 +17,7 @@ mod load_segment;
 mod loader;
 mod map_image;
 mod parse_header;
+mod rela_table;
 mod relocate;
 mod relro;
 mod writable;

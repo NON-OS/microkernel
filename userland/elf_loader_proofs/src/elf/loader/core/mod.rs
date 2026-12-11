@@ -15,6 +15,9 @@ pub(crate) mod map_image;
 
 pub(crate) mod parse_header;
 
+#[path = "../../../../../../src/elf/loader/core/rela_table.rs"]
+mod rela_table;
+
 #[path = "../../../../../../src/elf/loader/core/relocate.rs"]
 pub(crate) mod relocate;
 
@@ -38,6 +41,10 @@ mod map_image_tests;
 #[cfg(test)]
 #[path = "../../../relocate_tests.rs"]
 mod relocate_tests;
+
+#[cfg(test)]
+#[path = "../../../rela_table_tests.rs"]
+mod rela_table_tests;
 
 #[cfg(test)]
 #[path = "../../../window_tests.rs"]

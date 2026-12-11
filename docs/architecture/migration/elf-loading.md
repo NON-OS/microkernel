@@ -11,7 +11,7 @@ One function loads every capsule: `load_elf_entry_into` (`src/elf/loader/global.
 1. Parses and validates the ELF header and program-header bounds (`src/elf/loader/core/loader/load_entry_into.rs:25-28`).
 2. Picks a base: a fixed one for `ET_EXEC`, a random one for a PIE, or refuses when no entropy answers (`src/elf/loader/core/loader/base_addr.rs:22-29`).
 3. For each `PT_LOAD`, allocates a fresh frame per page, maps it into the target ASID and copies the file bytes in through the direct map (`src/elf/loader/core/load_segment/run.rs:28-49`, `src/elf/loader/core/load_segment/populate_page.rs:28-55`).
-4. Applies `R_X86_64_RELATIVE` relocations from `DT_RELA`: for each entry it checks the eight bytes lie in a writable `PT_LOAD` range, translates one virtual address, and stores `base + r_addend` at `DIRECTMAP_BASE + pa` (`src/elf/loader/core/relocate.rs:49-110`).
+4. Applies `R_X86_64_RELATIVE` relocations from `DT_RELA`: for each entry it checks the eight bytes lie in a writable `PT_LOAD` range, translates one virtual address, and stores `base + r_addend` at `DIRECTMAP_BASE + pa` (`src/elf/loader/core/relocate.rs:50-121`).
 5. Drops write on every page of `PT_GNU_RELRO` (`src/elf/loader/core/relro.rs:31-57`).
 6. Returns `base + e_entry` for a PIE (`src/elf/loader/core/loader/base_addr.rs:31-37`).
 
@@ -41,7 +41,7 @@ The personality already loads guests from userland: it parses the ELF, maps segm
 
 ## The boundary failure
 
-Ring 0 acts on numbers a capsule image chooses: where to write (`r_offset`), what to write (`base + r_addend`), where to start (`e_entry`), how far to walk (`PT_GNU_RELRO` size). Each check that bounds them is a check the kernel can get wrong, and when it does the result is a kernel write (NKA-2026-020, through a store at `src/elf/loader/core/relocate.rs:106` that can cross into the physically next frame) or a kernel halt (NKA-2026-021, through the overflow at `src/elf/loader/core/loader/base_addr.rs:33` with `panic = "abort"`, and the unbounded walk at `src/elf/loader/core/relro.rs:44-54` under the global lock of `src/elf/loader/global.rs:30`).
+Ring 0 acts on numbers a capsule image chooses: where to write (`r_offset`), what to write (`base + r_addend`), where to start (`e_entry`), how far to walk (`PT_GNU_RELRO` size). Each check that bounds them is a check the kernel can get wrong, and when it does the result is a kernel write (NKA-2026-020, through a store at `src/elf/loader/core/relocate.rs:118` that can cross into the physically next frame) or a kernel halt (NKA-2026-021, through the overflow at `src/elf/loader/core/loader/base_addr.rs:33` with `panic = "abort"`, and the unbounded walk at `src/elf/loader/core/relro.rs:44-54` under the global lock of `src/elf/loader/global.rs:30`).
 
 ## Target design
 

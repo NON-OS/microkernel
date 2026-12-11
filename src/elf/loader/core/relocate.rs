@@ -20,6 +20,7 @@ use crate::memory::addr::VirtAddr;
 use crate::memory::asid_store::store_word_in_asid;
 
 use super::parse_header::parse_program_header_at;
+use super::rela_table::table_offset;
 use super::writable::covers;
 use super::writable_ranges::writable_ranges;
 
@@ -76,7 +77,7 @@ pub(in crate::elf::loader::core) fn apply_relative_relocations(
         }
     }
     let Some(rela_vaddr) = rela_vaddr else { return Ok(()) };
-    let file_off = vaddr_to_file_offset(elf_data, header, ph_count, rela_vaddr)?;
+    let file_off = table_offset(elf_data, header, ph_count, rela_vaddr, rela_size)?;
     // Every header parsed in the scan above, so collecting them cannot fail
     // where the per-entry check would not have.
     let writable = writable_ranges(elf_data, header, ph_count)?;
@@ -117,27 +118,4 @@ pub(in crate::elf::loader::core) fn apply_relative_relocations(
         store_word_in_asid(target_asid, va, value).map_err(|_| ElfError::RelocationFailed)?;
     }
     Ok(())
-}
-
-fn vaddr_to_file_offset(
-    elf_data: &[u8],
-    header: &ElfHeader,
-    ph_count: usize,
-    vaddr: u64,
-) -> Result<usize, ElfError> {
-    for index in 0..ph_count {
-        let ph = parse_program_header_at(elf_data, header, index)?;
-        let end = ph.p_vaddr.wrapping_add(ph.p_filesz);
-        if ph.p_type == phdr_type::PT_LOAD && vaddr >= ph.p_vaddr && vaddr < end {
-            // vaddr >= p_vaddr above, so the subtraction cannot underflow; the
-            // addition still can (attacker-controlled p_offset), so keep it
-            // checked to fail closed rather than abort under overflow-checks.
-            return ph
-                .p_offset
-                .checked_add(vaddr - ph.p_vaddr)
-                .and_then(|v| usize::try_from(v).ok())
-                .ok_or(ElfError::DynamicSectionError);
-        }
-    }
-    Err(ElfError::DynamicSectionError)
 }
