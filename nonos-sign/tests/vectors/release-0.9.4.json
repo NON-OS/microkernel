@@ -1344,5 +1344,342 @@
    "expect": false,
    "forgery": "message plus one byte"
   }
- ]
+ ],
+ "ed25519_edge": {
+  "rule": "RFC 8032 decoding with y < p and no x = 0 with the sign bit set; S < L; A and R of large order; [S]B = R + [k]A without the cofactor (NKA-2026-169)",
+  "test_seed": "9ed2d107a5a25f0897d8d5a6987e64c0f93df71c0ac71430b77a944f7bef187e",
+  "test_seed_note": "test key only, never a release key",
+  "vectors": [
+   {
+    "name": "honest",
+    "scheme": "ed25519",
+    "key": "08ae0d8e1f8d26b4ed6436e89ecff958a33e13e813917988f0c0adc94876ecdc",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "7366a4c92aa9930b1c566cd1ea92e8023519321c2193af4102ce4f09cf0fc796ff65c441a2c824a783cd998fcc17702885818b24bb81a9a34f7b4633ddd38e0d",
+    "expect": true,
+    "reason": "accepted",
+    "note": "a signature by the test key"
+   },
+   {
+    "name": "s_eq_l",
+    "scheme": "ed25519",
+    "key": "08ae0d8e1f8d26b4ed6436e89ecff958a33e13e813917988f0c0adc94876ecdc",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "7366a4c92aa9930b1c566cd1ea92e8023519321c2193af4102ce4f09cf0fc796edd3f55c1a631258d69cf7a2def9de1400000000000000000000000000000010",
+    "expect": false,
+    "reason": "S >= L",
+    "note": "S = L"
+   },
+   {
+    "name": "s_plus_l",
+    "scheme": "ed25519",
+    "key": "08ae0d8e1f8d26b4ed6436e89ecff958a33e13e813917988f0c0adc94876ecdc",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "7366a4c92aa9930b1c566cd1ea92e8023519321c2193af4102ce4f09cf0fc796ec39ba9ebc2b37ff596a9132ab114f3d85818b24bb81a9a34f7b4633ddd38e1d",
+    "expect": false,
+    "reason": "S >= L",
+    "note": "S + L, the same S mod L"
+   },
+   {
+    "name": "s_max",
+    "scheme": "ed25519",
+    "key": "08ae0d8e1f8d26b4ed6436e89ecff958a33e13e813917988f0c0adc94876ecdc",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "7366a4c92aa9930b1c566cd1ea92e8023519321c2193af4102ce4f09cf0fc796ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "expect": false,
+    "reason": "S >= L",
+    "note": "S = 2^256 - 1"
+   },
+   {
+    "name": "r_y3_plus_p",
+    "scheme": "ed25519",
+    "key": "08ae0d8e1f8d26b4ed6436e89ecff958a33e13e813917988f0c0adc94876ecdc",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "f0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fff65c441a2c824a783cd998fcc17702885818b24bb81a9a34f7b4633ddd38e0d",
+    "expect": false,
+    "reason": "R encoding",
+    "note": "y = 3 + p, a point of large order once reduced, as R"
+   },
+   {
+    "name": "a_y3_plus_p",
+    "scheme": "ed25519",
+    "key": "f0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "7366a4c92aa9930b1c566cd1ea92e8023519321c2193af4102ce4f09cf0fc796ff65c441a2c824a783cd998fcc17702885818b24bb81a9a34f7b4633ddd38e0d",
+    "expect": false,
+    "reason": "A encoding",
+    "note": "y = 3 + p, a point of large order once reduced, as A"
+   },
+   {
+    "name": "r_identity_y1_plus_p",
+    "scheme": "ed25519",
+    "key": "08ae0d8e1f8d26b4ed6436e89ecff958a33e13e813917988f0c0adc94876ecdc",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fff65c441a2c824a783cd998fcc17702885818b24bb81a9a34f7b4633ddd38e0d",
+    "expect": false,
+    "reason": "R encoding",
+    "note": "y = 1 + p, the identity once reduced, as R"
+   },
+   {
+    "name": "a_identity_y1_plus_p",
+    "scheme": "ed25519",
+    "key": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "7366a4c92aa9930b1c566cd1ea92e8023519321c2193af4102ce4f09cf0fc796ff65c441a2c824a783cd998fcc17702885818b24bb81a9a34f7b4633ddd38e0d",
+    "expect": false,
+    "reason": "A encoding",
+    "note": "y = 1 + p, the identity once reduced, as A"
+   },
+   {
+    "name": "r_y_eq_p",
+    "scheme": "ed25519",
+    "key": "08ae0d8e1f8d26b4ed6436e89ecff958a33e13e813917988f0c0adc94876ecdc",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fff65c441a2c824a783cd998fcc17702885818b24bb81a9a34f7b4633ddd38e0d",
+    "expect": false,
+    "reason": "R encoding",
+    "note": "y = p, that is y = 0 once reduced, a point of order 4, as R"
+   },
+   {
+    "name": "a_y_eq_p",
+    "scheme": "ed25519",
+    "key": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "7366a4c92aa9930b1c566cd1ea92e8023519321c2193af4102ce4f09cf0fc796ff65c441a2c824a783cd998fcc17702885818b24bb81a9a34f7b4633ddd38e0d",
+    "expect": false,
+    "reason": "A encoding",
+    "note": "y = p, that is y = 0 once reduced, a point of order 4, as A"
+   },
+   {
+    "name": "r_identity_minus_zero",
+    "scheme": "ed25519",
+    "key": "08ae0d8e1f8d26b4ed6436e89ecff958a33e13e813917988f0c0adc94876ecdc",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "0100000000000000000000000000000000000000000000000000000000000080ff65c441a2c824a783cd998fcc17702885818b24bb81a9a34f7b4633ddd38e0d",
+    "expect": false,
+    "reason": "R encoding",
+    "note": "the identity with the sign bit set (-0), as R"
+   },
+   {
+    "name": "a_identity_minus_zero",
+    "scheme": "ed25519",
+    "key": "0100000000000000000000000000000000000000000000000000000000000080",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "7366a4c92aa9930b1c566cd1ea92e8023519321c2193af4102ce4f09cf0fc796ff65c441a2c824a783cd998fcc17702885818b24bb81a9a34f7b4633ddd38e0d",
+    "expect": false,
+    "reason": "A encoding",
+    "note": "the identity with the sign bit set (-0), as A"
+   },
+   {
+    "name": "r_order2_minus_zero",
+    "scheme": "ed25519",
+    "key": "08ae0d8e1f8d26b4ed6436e89ecff958a33e13e813917988f0c0adc94876ecdc",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff65c441a2c824a783cd998fcc17702885818b24bb81a9a34f7b4633ddd38e0d",
+    "expect": false,
+    "reason": "R encoding",
+    "note": "y = p - 1 (x = 0) with the sign bit set (-0), as R"
+   },
+   {
+    "name": "a_order2_minus_zero",
+    "scheme": "ed25519",
+    "key": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "7366a4c92aa9930b1c566cd1ea92e8023519321c2193af4102ce4f09cf0fc796ff65c441a2c824a783cd998fcc17702885818b24bb81a9a34f7b4633ddd38e0d",
+    "expect": false,
+    "reason": "A encoding",
+    "note": "y = p - 1 (x = 0) with the sign bit set (-0), as A"
+   },
+   {
+    "name": "r_small_order_0",
+    "scheme": "ed25519",
+    "key": "08ae0d8e1f8d26b4ed6436e89ecff958a33e13e813917988f0c0adc94876ecdc",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "0100000000000000000000000000000000000000000000000000000000000000c3fcb1f1572fcf9cb6efa41fbf99d5a3036bfcdfd9475d7bc724958568cb040b",
+    "expect": false,
+    "reason": "R small order",
+    "note": "R = [0]T8, order 1, S = k a so the equation holds"
+   },
+   {
+    "name": "a_small_order_0",
+    "scheme": "ed25519",
+    "key": "0100000000000000000000000000000000000000000000000000000000000000",
+    "message": "656467652030",
+    "signature": "647af36a9e89b5138c00871f0ac78ad53e2fc64b9590d797641cfe6ca5449ec5c001b6d8f21d8b08fbb14fefd359dbcf86c16b3192701c8084015ebc2c212a0e",
+    "expect": false,
+    "reason": "A small order",
+    "note": "A = [0]T8, order 1, k = 0 mod 1 so the equation holds"
+   },
+   {
+    "name": "r_small_order_1",
+    "scheme": "ed25519",
+    "key": "08ae0d8e1f8d26b4ed6436e89ecff958a33e13e813917988f0c0adc94876ecdc",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037aff65c441a2c824a783cd998fcc17702885818b24bb81a9a34f7b4633ddd38e0d",
+    "expect": false,
+    "reason": "R small order",
+    "note": "R = [1]T8, order 8"
+   },
+   {
+    "name": "a_small_order_1",
+    "scheme": "ed25519",
+    "key": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+    "message": "656467652034",
+    "signature": "e19d9a17842543a89018887efe881770af12f3d11b21545cdac9c1a9a4b31c379ff2ecd3a3d0cfd83f48b0badf8f94d4e5aad54d706a2144eecdabef390cec0c",
+    "expect": false,
+    "reason": "A small order",
+    "note": "A = [1]T8, order 8, k = 0 mod 8 so the equation holds"
+   },
+   {
+    "name": "r_small_order_2",
+    "scheme": "ed25519",
+    "key": "08ae0d8e1f8d26b4ed6436e89ecff958a33e13e813917988f0c0adc94876ecdc",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "0000000000000000000000000000000000000000000000000000000000000080ff65c441a2c824a783cd998fcc17702885818b24bb81a9a34f7b4633ddd38e0d",
+    "expect": false,
+    "reason": "R small order",
+    "note": "R = [2]T8, order 4"
+   },
+   {
+    "name": "a_small_order_2",
+    "scheme": "ed25519",
+    "key": "0000000000000000000000000000000000000000000000000000000000000080",
+    "message": "656467652030",
+    "signature": "c5ab69c2be307e24c7556ed5a6639bddc69fc46481ba2dde0133ac56c756f414c0e7597503382eb425ed8258a85d47aa96bb77a5f7d75847d4ce932e9982370c",
+    "expect": false,
+    "reason": "A small order",
+    "note": "A = [2]T8, order 4, k = 0 mod 4 so the equation holds"
+   },
+   {
+    "name": "r_small_order_3",
+    "scheme": "ed25519",
+    "key": "08ae0d8e1f8d26b4ed6436e89ecff958a33e13e813917988f0c0adc94876ecdc",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05ff65c441a2c824a783cd998fcc17702885818b24bb81a9a34f7b4633ddd38e0d",
+    "expect": false,
+    "reason": "R small order",
+    "note": "R = [3]T8, order 8"
+   },
+   {
+    "name": "a_small_order_3",
+    "scheme": "ed25519",
+    "key": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+    "message": "656467652039",
+    "signature": "3655dfa413f299f5d280ab8b7d61a7f22b2daa51e5481b1202c0328bc99c62b996318768ca1fc0ce809d77205fc760b1fcde78f125da48f3f3373e136b04920f",
+    "expect": false,
+    "reason": "A small order",
+    "note": "A = [3]T8, order 8, k = 0 mod 8 so the equation holds"
+   },
+   {
+    "name": "r_small_order_4",
+    "scheme": "ed25519",
+    "key": "08ae0d8e1f8d26b4ed6436e89ecff958a33e13e813917988f0c0adc94876ecdc",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fff65c441a2c824a783cd998fcc17702885818b24bb81a9a34f7b4633ddd38e0d",
+    "expect": false,
+    "reason": "R small order",
+    "note": "R = [4]T8, order 2"
+   },
+   {
+    "name": "a_small_order_4",
+    "scheme": "ed25519",
+    "key": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "message": "656467652030",
+    "signature": "e21cc5fd9f8c073c50cd8fdedd8fbbdec1ea2ad9db0b9782c543a218fa43b6218919b23a6be180e82541420ef7c50681a33a85f15c6a176f78f4f6547a16a800",
+    "expect": false,
+    "reason": "A small order",
+    "note": "A = [4]T8, order 2, k = 0 mod 2 so the equation holds"
+   },
+   {
+    "name": "r_small_order_5",
+    "scheme": "ed25519",
+    "key": "08ae0d8e1f8d26b4ed6436e89ecff958a33e13e813917988f0c0adc94876ecdc",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85ff65c441a2c824a783cd998fcc17702885818b24bb81a9a34f7b4633ddd38e0d",
+    "expect": false,
+    "reason": "R small order",
+    "note": "R = [5]T8, order 8"
+   },
+   {
+    "name": "a_small_order_5",
+    "scheme": "ed25519",
+    "key": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85",
+    "message": "656467652030",
+    "signature": "618813a6f317776dcf3b555c5186954c21b3a077c2800222d2550845540f4738de64ce02f10ebcf692a5572ab4033b6024ca04c7c973fb9c56ab895c2c8a9d01",
+    "expect": false,
+    "reason": "A small order",
+    "note": "A = [5]T8, order 8, k = 0 mod 8 so the equation holds"
+   },
+   {
+    "name": "r_small_order_6",
+    "scheme": "ed25519",
+    "key": "08ae0d8e1f8d26b4ed6436e89ecff958a33e13e813917988f0c0adc94876ecdc",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "0000000000000000000000000000000000000000000000000000000000000000ff65c441a2c824a783cd998fcc17702885818b24bb81a9a34f7b4633ddd38e0d",
+    "expect": false,
+    "reason": "R small order",
+    "note": "R = [6]T8, order 4"
+   },
+   {
+    "name": "a_small_order_6",
+    "scheme": "ed25519",
+    "key": "0000000000000000000000000000000000000000000000000000000000000000",
+    "message": "656467652031",
+    "signature": "2553df37070f11119a678f0fbdac05aed24756203f1f5ae42872d2e10e5fe888547596dfab41519f46518b1b7df16709686f0cd8b890c5e8c74d671e10142e0d",
+    "expect": false,
+    "reason": "A small order",
+    "note": "A = [6]T8, order 4, k = 0 mod 4 so the equation holds"
+   },
+   {
+    "name": "r_small_order_7",
+    "scheme": "ed25519",
+    "key": "08ae0d8e1f8d26b4ed6436e89ecff958a33e13e813917988f0c0adc94876ecdc",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03faff65c441a2c824a783cd998fcc17702885818b24bb81a9a34f7b4633ddd38e0d",
+    "expect": false,
+    "reason": "R small order",
+    "note": "R = [7]T8, order 8"
+   },
+   {
+    "name": "a_small_order_7",
+    "scheme": "ed25519",
+    "key": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa",
+    "message": "656467652032",
+    "signature": "6d9eb132c1c2c78f60c6daf6c354ea9b7b83956891d81f52615893f50be5185855bfe0437d1ff1dd80898061b8004ad1582aba253ae790073e72a4f90add1c08",
+    "expect": false,
+    "reason": "A small order",
+    "note": "A = [7]T8, order 8, k = 0 mod 8 so the equation holds"
+   },
+   {
+    "name": "a_mixed_k0",
+    "scheme": "ed25519",
+    "key": "015078df63411a46dcd58e779c0fcb73afb6ad40b2a258d551c43abb3380a901",
+    "message": "656467652038",
+    "signature": "081a08106442736ce02f2d32487a196d995165ed5a3c9d5695a2360f2a05d059d643492738e1a6cd67a08742c243bf4a3eae22edecfb37714963daec21579e0f",
+    "expect": true,
+    "reason": "accepted",
+    "note": "A = [a]B + T8, k = 0 mod 8: the cofactorless equation holds; accept"
+   },
+   {
+    "name": "a_mixed_knot0",
+    "scheme": "ed25519",
+    "key": "015078df63411a46dcd58e779c0fcb73afb6ad40b2a258d551c43abb3380a901",
+    "message": "656467652030",
+    "signature": "081a08106442736ce02f2d32487a196d995165ed5a3c9d5695a2360f2a05d0596807be45f38685b434ecc4929054fd8e5c0caf6b7d37c7d9d497129b21cd020b",
+    "expect": false,
+    "reason": "equation",
+    "note": "A = [a]B + T8, k != 0 mod 8: only a cofactored verifier accepts"
+   },
+   {
+    "name": "r_mixed",
+    "scheme": "ed25519",
+    "key": "08ae0d8e1f8d26b4ed6436e89ecff958a33e13e813917988f0c0adc94876ecdc",
+    "message": "4e4f4e4f53206564676520766563746f72",
+    "signature": "654a5af5c96583a37410bf8671b4410edaee6d25c0112d149c95a71a8446525bf3e89e18e72a27a1c667b63f66293ce7df77b7279b0b33a3d0905deb9825fb04",
+    "expect": false,
+    "reason": "equation",
+    "note": "R = [r]B + T8: only a cofactored verifier accepts"
+   }
+  ]
+ }
 }

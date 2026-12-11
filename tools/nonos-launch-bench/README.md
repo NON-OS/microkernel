@@ -48,7 +48,11 @@ of `nonos-sign/tests/vectors/release-0.9.4.json` back into its chain (the
 trust anchor policy, the certificate, the manifest) and must give one
 verdict each, with and without a clock: accept or refuse, and on refusal
 the same rule. The kernel side takes the payload digest, triple, endpoints
-and grant the manifest declares, so only the signed chain decides.
+and grant the manifest declares, so only the signed chain decides. The
+`ed25519_edge` group of the same file, the edge cases of the Ed25519 rule of
+NKA-2026-169 under a test key (`nonos-sign/tests/vectors/edge.py`), goes
+through the kernel signature dispatch and the nonos-sign one, and both must
+give the verdict of the rule on each of its 33 vectors.
 
 ## Limits
 

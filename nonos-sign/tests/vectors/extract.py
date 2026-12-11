@@ -6,7 +6,9 @@
 # (nonos-data/trust): each capsule certificate, signed by the trust anchor,
 # and each manifest, signed by its publisher, give one Ed25519 and one
 # ML-DSA-65 vector over the exact signed region; each then yields forged
-# vectors. Read only; needs the blake3 package for key ids.
+# vectors. Then the ed25519_edge group of edge.py: the edge cases of the
+# Ed25519 rule of NKA-2026-169 under a test key. Read only; needs the
+# blake3 package for key ids.
 #
 #   python3 nonos-sign/tests/vectors/extract.py nonos-data/trust about crypto driver_e1000 \
 #     > nonos-sign/tests/vectors/release-0.9.4.json
@@ -15,6 +17,8 @@ import struct
 import sys
 
 import blake3
+
+import edge
 
 MANIFEST = 4  # SCHEMA_CAPSULE_MANIFEST; 3 is the earlier form, no peers
 ORDER = 2**252 + 27742317777372353535851937790883648493
@@ -158,7 +162,7 @@ def main():
                "source": "nonos-data/trust of the 0.9.4 release chain",
                "schemes": {"ed25519": "RFC 8032 Ed25519 over the signed region",
                            "mldsa65": "FIPS 204 ML-DSA-65, pure, empty context, over the signed region"},
-               "vectors": allv}, sys.stdout, indent=1)
+               "vectors": allv, "ed25519_edge": edge.group()}, sys.stdout, indent=1)
 
 
 if __name__ == "__main__":
