@@ -24,6 +24,9 @@ use crate::wallet::state::{State, VIEW_SWAP};
 use crate::wallet::{arm::gate::held_back, screen};
 
 pub fn on_key(state: &mut State, code: u32) -> EventOutcome {
+    if !screen::hits::complete() {
+        return EventOutcome::Repaint;
+    }
     if state.locked {
         if code == KEY_ENTER {
             return super::locking::lock::unlock(state);

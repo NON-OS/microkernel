@@ -18,6 +18,7 @@
 //! same pass that draws them writes them here, so a click is tested against
 //! exactly what the person saw.
 
+use alloc::vec::Vec;
 use spin::Mutex;
 
 use nonos_toolkit::widgets::Rect;
@@ -26,37 +27,44 @@ use nonos_toolkit::widgets::Rect;
 mod press;
 pub use press::Press;
 
-const MAX: usize = 32;
-static HITS: Mutex<([(Press, Rect); MAX], usize)> =
-    Mutex::new(([(Press::Back, Rect::new(0, 0, 0, 0)); MAX], 0));
+type Controls = Vec<(Press, Rect)>;
+static HITS: Mutex<Option<Controls>> = Mutex::new(Some(Vec::new()));
 
+/// Begin a frame with no controls, retaining the previous allocation when available.
 pub fn clear() {
-    HITS.lock().1 = 0;
+    HITS.lock().get_or_insert_with(Vec::new).clear();
 }
 
+/// Register a painted control. If its storage cannot grow, refuse the entire frame.
 pub fn put(what: Press, at: Rect) {
-    let mut h = HITS.lock();
-    let n = h.1;
-    if n < MAX {
-        h.0[n] = (what, at);
-        h.1 = n + 1;
+    let mut hits = HITS.lock();
+    if let Some(items) = hits.as_mut() {
+        if items.try_reserve(1).is_ok() {
+            items.push((what, at));
+        } else {
+            *hits = None;
+        }
     }
 }
 
-/// How many controls the screen on show drew.
+/// Whether the last paint could register all of its controls.
+pub fn complete() -> bool {
+    HITS.lock().is_some()
+}
+
+/// Return the number of registered controls in paint order.
 pub fn count() -> usize {
-    HITS.lock().1
+    HITS.lock().as_ref().map_or(0, Vec::len)
 }
 
-/// The control drawn `i`-th, and where.
+/// Return the action and rectangle at a keyboard focus index.
 pub fn nth(i: usize) -> Option<(Press, Rect)> {
-    let h = HITS.lock();
-    h.0[..h.1].get(i).copied()
+    HITS.lock().as_ref()?.get(i).copied()
 }
 
+/// Return the first painted control containing the pointer.
 pub fn at(x: u32, y: u32) -> Option<Press> {
-    let h = HITS.lock();
-    h.0[..h.1].iter().find(|(_, r)| r.contains(x, y)).map(|(p, _)| *p)
+    HITS.lock().as_ref()?.iter().find(|(_, r)| r.contains(x, y)).map(|(p, _)| *p)
 }
 
 static SCROLL: Mutex<(u32, u32)> = Mutex::new((0, 0));

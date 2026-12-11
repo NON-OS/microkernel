@@ -28,12 +28,20 @@ pub fn paint(state: &State, fb: &mut PaintBuffer) {
     /* What the wallet said last, drawn by the frame above the status line. */
     crate::wallet::etna::notice::set(core::str::from_utf8(state.status).unwrap_or(""));
     if state.locked {
-        return screen::locked::locked(state, fb);
+        screen::locked::locked(state, fb);
+    } else if state.keys.backup_active {
+        screen::backup::backup(state, fb);
+    } else {
+        screen_for(state, fb);
     }
-    if state.keys.backup_active {
-        return screen::backup::backup(state, fb);
+    if !screen::hits::complete() {
+        fb.clear(0xff000000);
+        fb.text(16, 16, b"Wallet controls unavailable: insufficient memory.", 0xffffffff);
+        return;
     }
-    screen_for(state, fb);
+    if state.locked || state.keys.backup_active {
+        return;
+    }
     /* The keyboard focus, around the control it is on, once a key moved it. */
     if state.focus.selected.is_some() && state.focus.view == state.view {
         let at = state.focus.at;
