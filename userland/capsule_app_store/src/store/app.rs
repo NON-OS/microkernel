@@ -45,6 +45,11 @@ impl App for Store {
     fn paint(&mut self, fb: &mut PaintBuffer) {
         frame(&mut self.state, fb);
     }
+    /// The Terminal answer to a start asked for; any other frame is
+    /// dropped unread, as every frame not from the router always was.
+    fn peer_frame(&mut self, sender: u32, frame: &[u8]) -> bool {
+        self.state.heard_start(sender, frame)
+    }
     /// Asks the market what is still unasked, one listing a tick, and the
     /// system where a moving install stands. An idle store costs nothing.
     /// The catalogue itself is asked on the first tick, which the runner
@@ -63,6 +68,6 @@ impl App for Store {
      * Never busy. A moving install is asked about on the 500 ms tick, which
      * the runner keeps by blocking on its inbox until the tick is due; busy
      * would cap that wait at a millisecond and spin the store for as long
-     * as an install took. `busy` is left at the trait's default.
+     * as an install took. `busy` is left at the default of the trait.
      */
 }

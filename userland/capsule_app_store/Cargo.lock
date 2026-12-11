@@ -237,6 +237,7 @@ dependencies = [
  "nonos_policy_proto",
  "nonos_proof_abi",
  "nonos_route_link",
+ "nonos_terminal_start",
  "nonos_toolkit",
  "nonos_userland_libc",
  "sha3",
@@ -308,6 +309,10 @@ version = "0.2.0"
 dependencies = [
  "nonos_userland_libc",
 ]
+
+[[package]]
+name = "nonos_terminal_start"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_toolkit"

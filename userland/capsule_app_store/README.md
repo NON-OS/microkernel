@@ -24,7 +24,7 @@ standard desktop images carry the window and the offline desktop does not. The h
 
 - `0x00000001` CoreExec and `0x00000010` Memory: run, and hold the catalogue (replies up to 96 KiB,
   `src/store/market/wire.rs`).
-- `0x00000008` IPC: `market.index` and the window services.
+- `0x00000008` IPC: `market.index`, `app.terminal` and the window services.
 - `0x00000800` GraphicsDisplayQuery and `0x00001000` GraphicsSurfaceCreate: its window surface.
 - `0x40000000` AppInstall: the `mk_app_install`, `mk_app_install_status` and `mk_app_launch` calls
   in `src/store/install.rs` and `src/store/poll.rs`. The `Capsule.mk` comment states this asks for
@@ -34,7 +34,7 @@ Endpoints: service `service:4940:app.store`, reply `reply:4941:endpoint.app.stor
 
 ## Interface
 
-It serves no IPC requests. As a client of `market.index` (magic `0x4E4D4B54`, version 1, 1500 ms
+It serves no IPC requests; the one frame it reads on its service is the Terminal answer below. As a client of `market.index` (magic `0x4E4D4B54`, version 1, 1500 ms
 timeout, `src/store/market/wire.rs`) it uses:
 
 | Op | File | Purpose |
@@ -74,6 +74,13 @@ Linux listing the pane asks once per store session whether to prove how it ran (
 `src/store/proof.rs`): `y` asks the headless prover, `n` says not now or stops a run, `p` asks
 again. Painting lives in `src/store/ui/`.
 
+An app built on this machine (a `community.` listing whose release the market vouched for, with
+every gate passed) is never installed: Enter sends `nonos_terminal_start::request` with the name
+after `community.` to `app.terminal`, without waiting (`src/store/local_send.rs`). The Terminal
+answers the store service; the skeleton hands that frame to `peer_frame`, and only the answer to
+the request awaited, from the pid that owned `app.terminal` when it was sent, is read. Each answer
+reads as a sentence in `src/store/local_start.rs`, which `market_proofs` mounts.
+
 ## State and privacy
 
 In memory only: the listings with the install progress of each one, the cursor, scroll, tab, search
@@ -93,6 +100,7 @@ in, the progress words and buttons, and what Enter and `u` do (`src/store/next_s
 
 ## Not done yet
 
-- Only `linux.` listings can be installed or opened (`src/store/install.rs:50`, `:65`); NONOS and
-  Community listings answer "nothing to fetch for this listing".
+- Only `linux.` listings can be installed or opened (`src/store/install.rs`), and Community
+  listings built on this machine started; NONOS listings and other Community listings answer
+  "part of this system: start it from the dock".
 - `build.rs` exports `ABOUT_GIT_SHA`, but nothing in `src/` reads it.

@@ -1,0 +1,82 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Enter on an app built on this machine: a `community.` listing whose
+//! shown release this machine vouched for, with every gate passed, starts
+//! through the Terminal by its name (nonos_terminal_start) and is never
+//! fetched or installed. The window holds no ProcessSpawn; the Terminal
+//! does, and answers the store service once the run is in a tab.
+//!
+//! Pure; market_proofs holds it.
+
+use nonos_terminal_start::{parse_answer, valid, Status};
+
+use super::listing::Listing;
+
+const LOCAL: &[u8] = b"community.";
+
+pub const WAITING: &[u8] = b"asking the Terminal to start it";
+pub const NO_TERMINAL: &[u8] = b"the Terminal is not running: open it, then press Enter";
+
+/// A request sent and the answer awaited: its sequence, and the pid that
+/// owned the Terminal service when it was sent.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Pending {
+    pub seq: u32,
+    pub terminal: u32,
+}
+
+/// What Enter means for a listing, as far as the Terminal is concerned.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Local<'a> {
+    /// Start the app of this name in a Terminal tab.
+    Start(&'a [u8]),
+    /// Built and vouched for here, but a gate still fails.
+    NotReady,
+    /// Not an app built here: Enter does what it always did.
+    Other,
+}
+
+pub fn local(l: &Listing) -> Local<'_> {
+    let name = l.id.strip_prefix(LOCAL).filter(|n| valid(n));
+    match (name, l.known.vouched) {
+        (Some(name), true) if l.known.readiness.as_ref().is_some_and(|r| r.install_ready) => {
+            Local::Start(name)
+        }
+        (Some(_), true) => Local::NotReady,
+        _ => Local::Other,
+    }
+}
+
+/// The status the Terminal answered the request awaited with, or None for
+/// a frame from any other sender, for another request, or no frame at all.
+pub fn heard(pending: Option<Pending>, sender: u32, frame: &[u8]) -> Option<i32> {
+    let p = pending.filter(|p| p.terminal == sender)?;
+    parse_answer(frame, p.seq)
+}
+
+/// The Terminal answer in words.
+pub fn said(status: i32) -> &'static [u8] {
+    match status {
+        s if s == Status::Started as i32 => b"started in a Terminal tab",
+        s if s == Status::NotInstalled as i32 => {
+            b"not built on this machine: build it with nonos dev build"
+        }
+        s if s == Status::Busy as i32 => b"every Terminal tab is busy: close one, then ask again",
+        s if s == Status::Invalid as i32 => b"the Terminal refused the name",
+        _ => b"the Terminal did not start it",
+    }
+}

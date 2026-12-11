@@ -197,6 +197,7 @@ dependencies = [
  "nonos_nox_config",
  "nonos_payment_proto",
  "nonos_secp256k1",
+ "nonos_terminal_start",
  "nonos_toolkit",
  "sha3",
 ]
@@ -238,6 +239,10 @@ version = "0.1.0"
 dependencies = [
  "nonos_hash",
 ]
+
+[[package]]
+name = "nonos_terminal_start"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_toolkit"

@@ -24,7 +24,7 @@ impl Asked {
             Asked::Queued => b"install requested",
             // The exec gate has the last word, after this window has asked. A
             // run started here has no terminal, so a program for one is shown
-            // where it runs: the Terminal's `linux` command.
+            // where it runs: the Terminal `linux` command.
             Asked::Opening => b"starting it; a terminal app runs in the Terminal",
             // EBUSY: the queue is full, or holds this very request already.
             Asked::Busy => b"the system is busy with it or with others; ask again soon",
@@ -46,6 +46,9 @@ impl Asked {
             Asked::WalletWaiting => {
                 b"another purchase waits in your wallet: confirm it or let it lapse"
             }
+            Asked::Starting => super::local_start::WAITING,
+            Asked::NoTerminal => super::local_start::NO_TERMINAL,
+            Asked::Terminal(status) => super::local_start::said(status),
             Asked::NoMeter => b"the meter did not answer, so the wallet was not asked; try again",
         }
     }

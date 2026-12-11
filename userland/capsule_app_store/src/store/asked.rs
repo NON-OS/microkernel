@@ -22,10 +22,10 @@ pub enum Asked {
     Queued,
     Opening,
     Busy,
-    /// Refused outright, with the kernel's errno (`refused`).
+    /// Refused outright, with the kernel errno (`refused`).
     Refused(i64),
     NotInstallable,
-    /// A NONOS capsule or community listing: part of this system's image,
+    /// A NONOS capsule or community listing: part of the image of this system,
     /// so there is nothing to install and the dock starts it.
     InImage,
     /// A Linux listing the market says this machine cannot install yet.
@@ -40,17 +40,23 @@ pub enum Asked {
     Moving,
     /// A package not installed has nothing to start.
     InstallFirst,
-    /// A tier's install was queued, its model to come over a direct
+    /// The install of a tier was queued, its model to come over a direct
     /// connection, as the person asked with `d`.
     QueuedDirect,
     /// `d` on a listing with no direct download to offer.
     NoDirect,
-    /// A sold listing's names went to the wallet (op 19/0, the plan).
+    /// A the names of sold listing went to the wallet (op 19/0, the plan).
     InWallet,
     /// Another purchase still waits in the wallet (EBUSY).
     WalletWaiting,
     /// The meter, which carries the names, did not take them.
     NoMeter,
-    /// The order's state and plain byte, from ORDER_STATUS (v1.4.42).
+    /// The order state and plain byte, from ORDER_STATUS (v1.4.42).
     Order(u8, bool),
+    /// An app built here: the Terminal was asked to start it.
+    Starting,
+    /// No Terminal holds its service, so none was asked.
+    NoTerminal,
+    /// The Terminal answered, with a nonos_terminal_start status.
+    Terminal(i32),
 }
