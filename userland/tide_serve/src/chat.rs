@@ -29,6 +29,19 @@ pub struct ChatAsk {
     pub stop: Vec<String>,
 }
 
+/// An optional field: None when absent or null, the value of `read` when it
+/// reads, and a refusal naming the field when it is there as another type.
+fn optional<T>(
+    v: &Value,
+    key: &str,
+    read: impl Fn(&Value) -> Option<T>,
+) -> Result<Option<T>, String> {
+    match &v[key] {
+        Value::Null => Ok(None),
+        x => read(x).map(Some).ok_or_else(|| format!("{key} has the wrong type")),
+    }
+}
+
 pub fn parse(body: &[u8]) -> Result<ChatAsk, String> {
     let v: Value = serde_json::from_slice(body).map_err(|e| e.to_string())?;
     let messages = v["messages"]
@@ -41,19 +54,25 @@ pub fn parse(body: &[u8]) -> Result<ChatAsk, String> {
         })
         .collect::<Result<Vec<_>, _>>()?;
     let stop = match &v["stop"] {
+        Value::Null => Vec::new(),
         Value::String(s) => vec![s.clone()],
-        Value::Array(a) => a.iter().filter_map(|s| s.as_str().map(String::from)).collect(),
-        _ => Vec::new(),
+        Value::Array(a) => a
+            .iter()
+            .map(|s| s.as_str().map(String::from).ok_or("stop holds a non-text"))
+            .collect::<Result<_, _>>()?,
+        _ => return Err("stop has the wrong type".into()),
     };
-    let temperature = v["temperature"].as_f64().unwrap_or(0.8);
+    // the defaults of llama.cpp when a field is absent.
+    let temperature = optional(&v, "temperature", Value::as_f64)?.unwrap_or(0.8);
     if !(0.0..=8.0).contains(&temperature) {
         return Err("temperature out of range".into());
     }
     Ok(ChatAsk {
         messages,
-        max_tokens: v["max_tokens"].as_u64().map(|n| n.min(u32::MAX as u64) as u32),
+        max_tokens: optional(&v, "max_tokens", Value::as_u64)?
+            .map(|n| n.min(u32::MAX as u64) as u32),
         temperature,
-        seed: v["seed"].as_u64().unwrap_or(0),
+        seed: optional(&v, "seed", Value::as_u64)?.unwrap_or(0),
         stop,
     })
 }

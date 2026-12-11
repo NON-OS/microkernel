@@ -67,8 +67,9 @@ impl Model<'_> {
             top_p_16: if greedy { 1 << 16 } else { TOP_P_16 },
         };
         let ran = run(e, &mut *self.runner, session, submission);
-        let _ = e.close_session(session);
+        let closed = e.close_session(session).map_err(|n| format!("close: errno {n}"));
         let (mut tokens, state) = ran?;
+        closed?;
         if state == EndState::Stop {
             tokens.pop();
         }

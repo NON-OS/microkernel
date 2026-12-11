@@ -27,6 +27,8 @@ fn the_agents_request() {
     assert_eq!(a.messages, [("system".into(), "Be brief.".into()), ("user".into(), "Hi".into())]);
     assert_eq!((a.max_tokens, a.temperature, a.seed), (Some(64), 0.2, 7));
     assert_eq!(a.stop, ["<|im_end|>", "END"]);
+    let nulls = parse(br#"{"messages":[],"seed":null,"temperature":null,"stop":null}"#).unwrap();
+    assert_eq!((nulls.temperature, nulls.seed, nulls.stop.len()), (0.8, 0, 0));
     let bare = parse(br#"{"messages":[],"stop":"X"}"#).unwrap();
     assert_eq!(
         (bare.max_tokens, bare.temperature, bare.seed, bare.stop),
@@ -37,6 +39,11 @@ fn the_agents_request() {
         b"not json",
         br#"{"messages":[{"role":"user"}]}"#,
         br#"{"messages":[],"temperature":-1}"#,
+        br#"{"messages":[],"temperature":"hot"}"#,
+        br#"{"messages":[],"seed":"seven"}"#,
+        br#"{"messages":[],"max_tokens":-4}"#,
+        br#"{"messages":[],"stop":["END",3]}"#,
+        br#"{"messages":[],"stop":5}"#,
     ] {
         assert!(parse(bad).is_err());
     }

@@ -36,20 +36,33 @@ fn fail(why: String) -> ! {
 }
 
 /// Whether the files of the model take the memory of more than half the machine.
+/// When the memory cannot be read the model rides the tide, which fits
+/// any memory, and the log says why.
 fn too_large(model: &Path) -> bool {
     let bytes: u64 =
         parts::paths(model).iter().filter_map(|p| std::fs::metadata(p).ok()).map(|m| m.len()).sum();
-    let total_kib: u64 = std::fs::read_to_string("/proc/meminfo")
+    let total_kib: Option<u64> = std::fs::read_to_string("/proc/meminfo")
         .ok()
         .and_then(|m| m.lines().find(|l| l.starts_with("MemTotal:")).map(String::from))
-        .and_then(|l| l.split_whitespace().nth(1).and_then(|n| n.parse().ok()))
-        .unwrap_or(u64::MAX / 2048);
-    bytes > total_kib * 1024 / 2
+        .and_then(|l| l.split_whitespace().nth(1).and_then(|n| n.parse::<u64>().ok()));
+    match total_kib {
+        Some(kib) => bytes > kib * 1024 / 2,
+        None => {
+            eprintln!("tide-serve: /proc/meminfo gave no MemTotal; the model rides the tide");
+            true
+        }
+    }
 }
 
 fn serve(listener: &TcpListener, m: &mut Model, name: &str) {
     for stream in listener.incoming() {
-        let Ok(stream) = stream else { continue };
+        let stream = match stream {
+            Ok(s) => s,
+            Err(e) => {
+                eprintln!("tide-serve: a connection failed before its request: {e}");
+                continue;
+            }
+        };
         let (status, body) = match http::read(&stream) {
             Err(why) => (400, chat::error(&why)),
             Ok(r) => match (r.method.as_str(), r.path.as_str()) {
@@ -65,7 +78,9 @@ fn serve(listener: &TcpListener, m: &mut Model, name: &str) {
             },
         };
         // A client gone before its answer loses only that answer.
-        let _ = http::write(&stream, status, &body);
+        if let Err(e) = http::write(&stream, status, &body) {
+            eprintln!("tide-serve: an answer could not be sent: {e}");
+        }
     }
 }
 
