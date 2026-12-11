@@ -1,0 +1,22 @@
+# NØNOS userland: nonos_c_rt
+# eKisNonos <ekisanon@proton.me>
+#
+# compiler-rt builtins for C programs on NONOS, as a static archive built
+# from the compiler_builtins of Rust in the pinned toolchain. nonos_musl/build.sh
+# builds it where the host clang carries no compiler-rt for the target, and
+# nonos-cc links it after the C library.
+
+[package]
+name = "nonos_c_rt"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+path = "src/lib.rs"
+
+[profile.release]
+panic = "abort"
+opt-level = 2
+codegen-units = 1

@@ -474,14 +474,17 @@ hidden long __nonos_poll_syscall(long n, long a, long b, long c, long d, long e,
 	(void)f;
 	*handled = 1;
 	switch (n) {
+#ifdef SYS_poll
 	case SYS_poll:
 		return poll_ms((struct pollfd *)a, b, c < 0 ? -1 : c);
+#endif
 	case SYS_ppoll: {
 		/* The signal mask has nothing to change: no signal is delivered. */
 		long ms = ts_ms((const struct timespec *)c);
 		if (ms == -2) return -EINVAL;
 		return poll_ms((struct pollfd *)a, b, ms);
 	}
+#ifdef SYS_select
 	case SYS_select: {
 		struct timeval *tv = (struct timeval *)e;
 		long ms = -1;
@@ -495,6 +498,7 @@ hidden long __nonos_poll_syscall(long n, long a, long b, long c, long d, long e,
 		if (r == 0 && tv) tv->tv_sec = tv->tv_usec = 0;
 		return r;
 	}
+#endif
 	case SYS_pselect6: {
 		long ms = ts_ms((const struct timespec *)e);
 		if (ms == -2) return -EINVAL;

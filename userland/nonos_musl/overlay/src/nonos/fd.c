@@ -1900,14 +1900,20 @@ hidden long __nonos_file_syscall(long n, long a, long b, long c, long d, long e,
 	case SYS_copy_file_range: return do_copy_file_range(a, (long *)b, c, (long *)d, e, f);
 	case SYS_pread64: return do_prw(a, (void *)b, c, d, 0);
 	case SYS_pwrite64:return do_prw(a, (void *)b, c, d, 1);
+#ifdef SYS_open
 	case SYS_open:    return do_open(AT_FDCWD, (const char *)a, b, c);
+#endif
 	case SYS_openat:  return do_open(a, (const char *)b, c, d);
+#ifdef SYS_creat
 	case SYS_creat:   return do_open(AT_FDCWD, (const char *)a, O_CREAT | O_WRONLY | O_TRUNC, b);
+#endif
 	case SYS_close:   return fd_close(a);
 	case SYS_dup:     return fd_dup(a, 0, 0, 0);
+#ifdef SYS_dup2
 	case SYS_dup2:
 		if (a == b) { if (!(o = __nonos_fd_get(a))) return -EBADF; __nonos_ofd_put(o); return b; }
 		return fd_dup(a, b, 0, 1);
+#endif
 	case SYS_dup3:
 		if (a == b) return -EINVAL;
 		if (c & ~O_CLOEXEC) return -EINVAL;
@@ -1930,25 +1936,33 @@ hidden long __nonos_file_syscall(long n, long a, long b, long c, long d, long e,
 		rc = stat_fd(o, (struct kstat *)b);
 		__nonos_ofd_put(o);
 		return rc;
+#ifdef SYS_stat
 	case SYS_stat:
 	case SYS_lstat:
 		if ((rc = __nonos_resolve(AT_FDCWD, (const char *)a, path))) return rc;
 		return stat_path(path, (struct kstat *)b);
+#endif
 	case SYS_newfstatat:
 		return do_fstatat(a, (const char *)b, (struct kstat *)c, d);
 	case SYS_getdents64:
 		return do_getdents(a, (char *)b, c);
+#ifdef SYS_mkdir
 	case SYS_mkdir:
 		if ((rc = __nonos_resolve(AT_FDCWD, (const char *)a, path))) return rc;
 		return vfs_path_op(OP_MKDIR, path);
+#endif
 	case SYS_mkdirat:
 		if ((rc = __nonos_resolve(a, (const char *)b, path))) return rc;
 		return vfs_path_op(OP_MKDIR, path);
+#ifdef SYS_rmdir
 	case SYS_rmdir:
 		return do_unlinkat(AT_FDCWD, (const char *)a, AT_REMOVEDIR);
 	case SYS_unlink:  return do_unlinkat(AT_FDCWD, (const char *)a, 0);
+#endif
 	case SYS_unlinkat:return do_unlinkat(a, (const char *)b, c);
+#ifdef SYS_rename
 	case SYS_rename:  return do_rename(AT_FDCWD, (const char *)a, AT_FDCWD, (const char *)b);
+#endif
 	case SYS_renameat:return do_rename(a, (const char *)b, c, (const char *)d);
 	case SYS_renameat2:
 		if (e) return -EINVAL;
@@ -1974,7 +1988,9 @@ hidden long __nonos_file_syscall(long n, long a, long b, long c, long d, long e,
 		return rc;
 	case SYS_fcntl:   return do_fcntl(a, b, c);
 	case SYS_ioctl:   return do_ioctl(a, b, c);
+#ifdef SYS_access
 	case SYS_access:  return do_access(AT_FDCWD, (const char *)a, b);
+#endif
 	case SYS_faccessat:
 	case SYS_faccessat2:
 		return do_access(a, (const char *)b, c);
@@ -1986,25 +2002,36 @@ hidden long __nonos_file_syscall(long n, long a, long b, long c, long d, long e,
 		rc = o->kind == K_FILE || o->kind == K_DIR ? 0 : -EINVAL;
 		__nonos_ofd_put(o);
 		return rc;
+#ifdef SYS_readlink
 	case SYS_readlink:
 		if ((rc = __nonos_resolve(AT_FDCWD, (const char *)a, path))) return rc;
 		if ((rc = vfs_path_op(OP_STAT, path)) < 0) return rc;
 		return -EINVAL;     /* exists, and is not a link: there are none */
+#endif
 	case SYS_readlinkat:
 		if ((rc = __nonos_resolve(a, (const char *)b, path))) return rc;
 		if ((rc = vfs_path_op(OP_STAT, path)) < 0) return rc;
 		return -EINVAL;
-	case SYS_link: case SYS_linkat: case SYS_symlink: case SYS_symlinkat:
+#ifdef SYS_link
+	case SYS_link: case SYS_symlink:
+#endif
+	case SYS_linkat: case SYS_symlinkat:
 		return -EPERM;      /* the store has no links */
-	case SYS_chown: case SYS_fchown: case SYS_lchown: case SYS_fchownat:
+#ifdef SYS_chown
+	case SYS_chown: case SYS_lchown:
+#endif
+	case SYS_fchown: case SYS_fchownat:
 		return -EPERM;      /* there are no owners to change to */
-	case SYS_chmod: case SYS_fchmod: case SYS_fchmodat:
+#ifdef SYS_chmod
+	case SYS_chmod:
+#endif
+	case SYS_fchmod: case SYS_fchmodat:
 		/* The modes the store can keep and STAT can give back: a file
 		 * 0644 or 0444 (its owner-write bit, CHMOD), a directory 0755.
 		 * Asking for one of those is honoured; any other cannot be,
 		 * and is refused rather than read back different. */
 		{
-			mode_t m = (n == SYS_chmod ? b : n == SYS_fchmod ? b : c) & 07777;
+			mode_t m = (n == SYS_fchmodat ? c : b) & 07777;
 			struct kstat k;
 			if (n == SYS_fchmod) {
 				if (!(o = __nonos_fd_get(a))) return -EBADF;
@@ -2013,8 +2040,8 @@ hidden long __nonos_file_syscall(long n, long a, long b, long c, long d, long e,
 				__nonos_ofd_put(o);
 				if (!path[0]) return -EPERM;
 			} else {
-				int dfd = n == SYS_chmod ? AT_FDCWD : a;
-				const char *p = n == SYS_chmod ? (const char *)a : (const char *)b;
+				int dfd = n == SYS_fchmodat ? a : AT_FDCWD;
+				const char *p = n == SYS_fchmodat ? (const char *)b : (const char *)a;
 				if ((rc = __nonos_resolve(dfd, p, path))) return rc;
 			}
 			if ((rc = stat_path(path, &k))) return rc;
@@ -2031,20 +2058,28 @@ hidden long __nonos_file_syscall(long n, long a, long b, long c, long d, long e,
 		rc = file_mode_mask;
 		file_mode_mask = a & 0777;
 		return rc;
-	case SYS_utimensat: case SYS_utimes: case SYS_utime: case SYS_futimesat:
+#ifdef SYS_utimes
+	case SYS_utimes: case SYS_utime: case SYS_futimesat:
+#endif
+	case SYS_utimensat:
 		return -ENOSYS;     /* the store sets times itself, on write */
 	case SYS_flock:
 		if (!(o = __nonos_fd_get(a))) return -EBADF;
 		rc = __nonos_lock_flock(o, b);
 		__nonos_ofd_put(o);
 		return rc;
+#ifdef SYS_pipe
 	case SYS_pipe:
 		return __nonos_pipe_new((int *)a, 0);
+#endif
 	case SYS_pipe2:
 		return __nonos_pipe_new((int *)a, b);
 	case SYS_statfs: case SYS_fstatfs:
 		return -ENOSYS;
-	case SYS_mknod: case SYS_mknodat:
+#ifdef SYS_mknod
+	case SYS_mknod:
+#endif
+	case SYS_mknodat:
 		return -EPERM;
 	default:
 		*handled = 0;

@@ -612,7 +612,11 @@ static long do_uname(struct utsname *u)
 	strcpy(u->nodename, "nonos");
 	strcpy(u->release, "0.9");
 	strcpy(u->version, "nonos-sys-v1");
+#if defined(__aarch64__)
+	strcpy(u->machine, "aarch64");
+#else
 	strcpy(u->machine, "x86_64");
+#endif
 	return 0;
 }
 
@@ -707,9 +711,11 @@ static long dispatch(long n, long a, long b, long c, long d, long e, long f)
 		return __nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0);
 	case SYS_set_robust_list: return robust_set((void *)a, b);
 	case SYS_get_robust_list: return robust_get(a, (void **)b, (size_t *)c);
+#ifdef SYS_arch_prctl
 	case SYS_arch_prctl:
 		if (a == ARCH_SET_FS) return __nonos_trap(MK_SET_TLS, b, 0, 0, 0, 0, 0);
 		return -EINVAL;
+#endif
 	case SYS_mmap:        return do_mmap(a, b, c, d, e, f);
 	case SYS_munmap:
 		if (a & 4095) return -EINVAL;
@@ -735,11 +741,13 @@ static long dispatch(long n, long a, long b, long c, long d, long e, long f)
 		if (tv) { tv->s = ts.tv_sec; tv->us = ts.tv_nsec / 1000; }
 		return 0;
 	}
+#ifdef SYS_time
 	case SYS_time: {
 		long t = __nonos_now_wall_ms() / 1000;
 		if (a) *(long *)a = t;
 		return t;
 	}
+#endif
 	case SYS_nanosleep:       return do_nanosleep(CLOCK_MONOTONIC, 0, (void *)a, (void *)b);
 	case SYS_clock_nanosleep: return do_nanosleep(a, b, (void *)c, (void *)d);
 	case SYS_sched_yield: __nonos_trap(MK_YIELD, 0, 0, 0, 0, 0, 0); return 0;
@@ -785,7 +793,10 @@ static long dispatch(long n, long a, long b, long c, long d, long e, long f)
 	case SYS_getcpu:      if (a) *(unsigned *)a = 0; if (b) *(unsigned *)b = 0; return 0;
 	case SYS_membarrier:  return -ENOSYS;
 	case SYS_prctl:       return -EINVAL;
-	case SYS_fork: case SYS_vfork: case SYS_clone: case SYS_clone3:
+#ifdef SYS_fork
+	case SYS_fork: case SYS_vfork:
+#endif
+	case SYS_clone: case SYS_clone3:
 	case SYS_execve: case SYS_execveat:
 		return -ENOSYS;
 	default:
@@ -807,9 +818,11 @@ hidden long __nonos_syscall(long n, long a, long b, long c, long d, long e, long
 		__nonos_clear_tid = (volatile int *)a;
 		return __nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0);
 	}
+#ifdef SYS_arch_prctl
 	if (n == SYS_arch_prctl) {
 		if (a == ARCH_SET_FS) return __nonos_trap(MK_SET_TLS, b, 0, 0, 0, 0, 0);
 		return -EINVAL;
 	}
+#endif
 	return dispatch(n, a, b, c, d, e, f);
 }

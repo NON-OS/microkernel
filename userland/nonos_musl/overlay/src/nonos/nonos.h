@@ -45,8 +45,12 @@
 #define MK_PROC_OUTPUT   NONOS_TAG('M','O','U','T')
 #define CRYPTO_RANDOM    NONOS_TAG('C','R','N','D')
 
-/* The one way into the kernel: number in rax, arguments in rdi, rsi, rdx,
- * r10, r8, r9, the answer in rax; the instruction burns rcx and r11. */
+/* The one way into the kernel, as the trap of the std layer makes it
+ * (toolchain/nonos-std/sys/pal/nonos/trap.rs). x86_64: number in rax,
+ * arguments in rdi, rsi, rdx, r10, r8, r9, the answer in rax; the
+ * instruction burns rcx and r11. aarch64: number in x8, arguments in
+ * x0..x5, the answer in x0. */
+#if defined(__x86_64__)
 static inline long __nonos_trap(long n, long a1, long a2, long a3,
                                 long a4, long a5, long a6)
 {
@@ -59,6 +63,24 @@ static inline long __nonos_trap(long n, long a1, long a2, long a3,
 	                      : "rcx", "r11", "memory");
 	return ret;
 }
+#elif defined(__aarch64__)
+static inline long __nonos_trap(long n, long a1, long a2, long a3,
+                                long a4, long a5, long a6)
+{
+	register long x8 __asm__("x8") = n;
+	register long x0 __asm__("x0") = a1;
+	register long x1 __asm__("x1") = a2;
+	register long x2 __asm__("x2") = a3;
+	register long x3 __asm__("x3") = a4;
+	register long x4 __asm__("x4") = a5;
+	register long x5 __asm__("x5") = a6;
+	__asm__ __volatile__ ("svc #0" : "+r"(x0) : "r"(x8), "r"(x1), "r"(x2),
+	                      "r"(x3), "r"(x4), "r"(x5) : "memory");
+	return x0;
+}
+#else
+#error "the NONOS C library has no system call for this architecture"
+#endif
 
 /* The Linux-numbered request the code of musl makes, answered in NONOS
  * terms: a negative errno or a result, exactly as the Linux kernel would

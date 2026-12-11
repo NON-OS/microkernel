@@ -209,7 +209,7 @@ static int model_chdir(struct model *m, const char *path)
 	int rc = __nonos_resolve(AT_FDCWD, joined, abs);
 	if (rc) return -rc;
 	struct stat st;
-	long r = sys(SYS_stat, (long)abs, (long)&st, 0, 0);
+	long r = sys(SYS_newfstatat, AT_FDCWD, (long)abs, (long)&st, 0);
 	if (r < 0) return -r;
 	if (!S_ISDIR(st.st_mode)) return ENOTDIR;
 	strcpy(m->cwd, abs);

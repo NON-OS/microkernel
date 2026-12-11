@@ -2,6 +2,11 @@
 # the overlay does not replace under the same name.
 src/thread/x86_64/clone.s
 src/process/x86_64/vfork.s
+src/thread/aarch64/clone.s
+src/process/aarch64/vfork.s
+# Set with MkSetTls in the overlay's __set_thread_area.s, so the C version
+# beside it would define the same symbol twice.
+src/thread/aarch64/__set_thread_area.c
 # posix_spawnp is defined with posix_spawn in the overlay's
 # src/process/posix_spawn.c, over MkProcSpawn.
 src/process/posix_spawnp.c
