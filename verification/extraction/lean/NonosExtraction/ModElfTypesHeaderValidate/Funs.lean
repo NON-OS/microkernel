@@ -20,62 +20,62 @@ noncomputable section
 namespace nonos_m_elf_types_header_validate
 
 /-- [nonos_m_elf_types_header_validate::elf::types::constants::class::ELFCLASS64]
-    Source: 'src/elf/../../../../../../src/elf/types/constants/class.rs', lines 19:0-19:29
+    Source: 'src/elf/../../../../../../src/elf/types/constants/class.rs', lines 21:0-21:29
     Visibility: public -/
 @[global_simps, irreducible]
 def elf.types.constants.class.ELFCLASS64 : Std.U8 := 2#u8
 
 /-- [nonos_m_elf_types_header_validate::elf::types::constants::data::ELFDATA2LSB]
-    Source: 'src/elf/../../../../../../src/elf/types/constants/data.rs', lines 18:0-18:30
+    Source: 'src/elf/../../../../../../src/elf/types/constants/data.rs', lines 20:0-20:30
     Visibility: public -/
 @[global_simps, irreducible]
 def elf.types.constants.data.ELFDATA2LSB : Std.U8 := 1#u8
 
 /-- [nonos_m_elf_types_header_validate::elf::types::constants::elf_magic::ELF_MAGIC]
-    Source: 'src/elf/../../../../../../src/elf/types/constants/elf_magic.rs', lines 17:0-17:56
+    Source: 'src/elf/../../../../../../src/elf/types/constants/elf_magic.rs', lines 19:0-19:56
     Visibility: public -/
 @[global_simps, irreducible]
 def elf.types.constants.elf_magic.ELF_MAGIC : Array Std.U8 4#usize :=
   Array.make 4#usize [ 127#u8, 69#u8, 76#u8, 70#u8 ]
 
 /-- [nonos_m_elf_types_header_validate::elf::types::constants::elf_type::ET_EXEC]
-    Source: 'src/elf/../../../../../../src/elf/types/constants/elf_type.rs', lines 19:0-19:27
+    Source: 'src/elf/../../../../../../src/elf/types/constants/elf_type.rs', lines 21:0-21:27
     Visibility: public -/
 @[global_simps, irreducible]
 def elf.types.constants.elf_type.ET_EXEC : Std.U16 := 2#u16
 
 /-- [nonos_m_elf_types_header_validate::elf::types::constants::elf_type::ET_DYN]
-    Source: 'src/elf/../../../../../../src/elf/types/constants/elf_type.rs', lines 20:0-20:26
+    Source: 'src/elf/../../../../../../src/elf/types/constants/elf_type.rs', lines 22:0-22:26
     Visibility: public -/
 @[global_simps, irreducible]
 def elf.types.constants.elf_type.ET_DYN : Std.U16 := 3#u16
 
 /-- [nonos_m_elf_types_header_validate::elf::types::constants::ident::EI_CLASS]
-    Source: 'src/elf/../../../../../../src/elf/types/constants/ident.rs', lines 18:0-18:30
+    Source: 'src/elf/../../../../../../src/elf/types/constants/ident.rs', lines 20:0-20:30
     Visibility: public -/
 @[global_simps, irreducible]
 def elf.types.constants.ident.EI_CLASS : Std.Usize := 4#usize
 
 /-- [nonos_m_elf_types_header_validate::elf::types::constants::ident::EI_DATA]
-    Source: 'src/elf/../../../../../../src/elf/types/constants/ident.rs', lines 19:0-19:29
+    Source: 'src/elf/../../../../../../src/elf/types/constants/ident.rs', lines 21:0-21:29
     Visibility: public -/
 @[global_simps, irreducible]
 def elf.types.constants.ident.EI_DATA : Std.Usize := 5#usize
 
 /-- [nonos_m_elf_types_header_validate::elf::types::constants::ident::EI_VERSION]
-    Source: 'src/elf/../../../../../../src/elf/types/constants/ident.rs', lines 20:0-20:32
+    Source: 'src/elf/../../../../../../src/elf/types/constants/ident.rs', lines 22:0-22:32
     Visibility: public -/
 @[global_simps, irreducible]
 def elf.types.constants.ident.EI_VERSION : Std.Usize := 6#usize
 
 /-- [nonos_m_elf_types_header_validate::elf::types::header::state::{nonos_m_elf_types_header_validate::elf::types::header::state::ElfHeader}::SIZE]
-    Source: 'src/elf/../../../../../../src/elf/types/header/state.rs', lines 37:4-37:31
+    Source: 'src/elf/../../../../../../src/elf/types/header/state.rs', lines 39:4-39:31
     Visibility: public -/
 @[global_simps, irreducible]
 def elf.types.header.state.ElfHeader.SIZE : Std.Usize := 64#usize
 
 /-- [nonos_m_elf_types_header_validate::elf::types::header::validate::{nonos_m_elf_types_header_validate::elf::types::header::state::ElfHeader}::is_valid_magic]:
-    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 24:4-26:5
+    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 27:4-29:5
     Visibility: public -/
 def elf.types.header.validate.ElfHeader.is_valid_magic
   (self : elf.types.header.state.ElfHeader) : Result Bool := do
@@ -87,7 +87,7 @@ def elf.types.header.validate.ElfHeader.is_valid_magic
     elf.types.constants.elf_magic.ELF_MAGIC
 
 /-- [nonos_m_elf_types_header_validate::elf::types::header::validate::{nonos_m_elf_types_header_validate::elf::types::header::state::ElfHeader}::is_64bit]:
-    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 27:4-29:5
+    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 30:4-32:5
     Visibility: public -/
 def elf.types.header.validate.ElfHeader.is_64bit
   (self : elf.types.header.state.ElfHeader) : Result Bool := do
@@ -95,7 +95,7 @@ def elf.types.header.validate.ElfHeader.is_64bit
   ok (i = elf.types.constants.class.ELFCLASS64)
 
 /-- [nonos_m_elf_types_header_validate::elf::types::header::validate::{nonos_m_elf_types_header_validate::elf::types::header::state::ElfHeader}::is_little_endian]:
-    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 30:4-32:5
+    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 33:4-35:5
     Visibility: public -/
 def elf.types.header.validate.ElfHeader.is_little_endian
   (self : elf.types.header.state.ElfHeader) : Result Bool := do
@@ -103,7 +103,7 @@ def elf.types.header.validate.ElfHeader.is_little_endian
   ok (i = elf.types.constants.data.ELFDATA2LSB)
 
 /-- [nonos_m_elf_types_header_validate::elf::types::header::validate::{nonos_m_elf_types_header_validate::elf::types::header::state::ElfHeader}::version_is_current]:
-    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 33:4-35:5
+    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 36:4-38:5
     Visibility: public -/
 def elf.types.header.validate.ElfHeader.version_is_current
   (self : elf.types.header.state.ElfHeader) : Result Bool := do
@@ -113,7 +113,7 @@ def elf.types.header.validate.ElfHeader.version_is_current
   else ok false
 
 /-- [nonos_m_elf_types_header_validate::elf::types::header::validate::{nonos_m_elf_types_header_validate::elf::types::header::state::ElfHeader}::is_executable]:
-    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 36:4-38:5
+    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 39:4-41:5
     Visibility: public -/
 def elf.types.header.validate.ElfHeader.is_executable
   (self : elf.types.header.state.ElfHeader) : Result Bool := do
@@ -122,14 +122,14 @@ def elf.types.header.validate.ElfHeader.is_executable
   else ok (self.e_type = elf.types.constants.elf_type.ET_DYN)
 
 /-- [nonos_m_elf_types_header_validate::elf::types::header::validate::{nonos_m_elf_types_header_validate::elf::types::header::state::ElfHeader}::is_pie]:
-    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 39:4-41:5
+    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 42:4-44:5
     Visibility: public -/
 def elf.types.header.validate.ElfHeader.is_pie
   (self : elf.types.header.state.ElfHeader) : Result Bool := do
   ok (self.e_type = elf.types.constants.elf_type.ET_DYN)
 
 /-- [nonos_m_elf_types_header_validate::elf::types::header::validate::{nonos_m_elf_types_header_validate::elf::types::header::state::ElfHeader}::has_native_header_size]:
-    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 42:4-44:5
+    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 45:4-47:5
     Visibility: public -/
 def elf.types.header.validate.ElfHeader.has_native_header_size
   (self : elf.types.header.state.ElfHeader) : Result Bool := do
@@ -137,13 +137,13 @@ def elf.types.header.validate.ElfHeader.has_native_header_size
   ok (i = elf.types.header.state.ElfHeader.SIZE)
 
 /-- [nonos_m_elf_types_header_validate::elf::types::program::state::{nonos_m_elf_types_header_validate::elf::types::program::state::ProgramHeader}::SIZE]
-    Source: 'src/elf/../../../../../../src/elf/types/program/state.rs', lines 31:4-31:31
+    Source: 'src/elf/../../../../../../src/elf/types/program/state.rs', lines 34:4-34:31
     Visibility: public -/
 @[global_simps, irreducible]
 def elf.types.program.state.ProgramHeader.SIZE : Std.Usize := 56#usize
 
 /-- [nonos_m_elf_types_header_validate::elf::types::header::validate::{nonos_m_elf_types_header_validate::elf::types::header::state::ElfHeader}::has_native_program_header_size]:
-    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 45:4-47:5
+    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 48:4-50:5
     Visibility: public -/
 def elf.types.header.validate.ElfHeader.has_native_program_header_size
   (self : elf.types.header.state.ElfHeader) : Result Bool := do
@@ -154,13 +154,13 @@ def elf.types.header.validate.ElfHeader.has_native_program_header_size
     ok (i = elf.types.program.state.ProgramHeader.SIZE)
 
 /-- [nonos_m_elf_types_header_validate::elf::types::section::state::{nonos_m_elf_types_header_validate::elf::types::section::state::SectionHeader}::SIZE]
-    Source: 'src/elf/../../../../../../src/elf/types/section/state.rs', lines 33:4-33:31
+    Source: 'src/elf/../../../../../../src/elf/types/section/state.rs', lines 36:4-36:31
     Visibility: public -/
 @[global_simps, irreducible]
 def elf.types.section.state.SectionHeader.SIZE : Std.Usize := 64#usize
 
 /-- [nonos_m_elf_types_header_validate::elf::types::header::validate::{nonos_m_elf_types_header_validate::elf::types::header::state::ElfHeader}::has_native_section_header_size]:
-    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 48:4-50:5
+    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 51:4-53:5
     Visibility: public -/
 def elf.types.header.validate.ElfHeader.has_native_section_header_size
   (self : elf.types.header.state.ElfHeader) : Result Bool := do
@@ -171,7 +171,7 @@ def elf.types.header.validate.ElfHeader.has_native_section_header_size
     ok (i = elf.types.section.state.SectionHeader.SIZE)
 
 /-- [nonos_m_elf_types_header_validate::elf::types::header::validate::{nonos_m_elf_types_header_validate::elf::types::header::state::ElfHeader}::has_valid_section_name_table_index]:
-    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 51:4-53:5
+    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 54:4-56:5
     Visibility: public -/
 def elf.types.header.validate.ElfHeader.has_valid_section_name_table_index
   (self : elf.types.header.state.ElfHeader) : Result Bool := do

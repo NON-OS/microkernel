@@ -13,8 +13,8 @@ namespace NonosExtraction.ModKernelCoreSurfaceRegistryInputRingPostedAtRefinemen
 /-- `posted_ns` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
-theorem kernel_core_surface_registry_input_ring_posted_at_posted_ns_never_fails (since_boot_ms : Std.U64) :
-    kernel_core.surface_registry.input_ring.posted_at.posted_ns since_boot_ms ⦃ _ => True ⦄ := by
+theorem kernel_core_surface_registry_input_ring_posted_at_posted_ns_never_fails (ticks : Std.U64) (hz : Std.U64) (since_boot_ms : Std.U64) :
+    kernel_core.surface_registry.input_ring.posted_at.posted_ns ticks hz since_boot_ms ⦃ _ => True ⦄ := by
   first
   | no_sorry (unfold kernel_core.surface_registry.input_ring.posted_at.posted_ns; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
   | no_sorry (simp [kernel_core.surface_registry.input_ring.posted_at.posted_ns, lift])

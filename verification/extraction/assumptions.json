@@ -29961,6 +29961,17 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.ModProcessContextFullDefinitionRefinement.process_context_full_definition_Context_Insts_CoreDefaultDefault_default_never_fails",
+  "file": "NonosExtraction/ModProcessContextFullDefinition/Refinement.lean",
+  "area": "Process",
+  "tier": "extracted",
+  "axioms": [
+   "propext"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.ModProcessContextFullRestoreIsCanonicalRefinement.process_context_full_restore_is_canonical_Context_is_canonical_never_fails",
   "file": "NonosExtraction/ModProcessContextFullRestoreIsCanonical/Refinement.lean",
   "area": "Process",

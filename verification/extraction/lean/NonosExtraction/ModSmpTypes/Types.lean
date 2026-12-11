@@ -23,7 +23,7 @@ def smp.boot_claim.BootClaim :=
   core.sync.atomic.Atomic Std.U32 (core.sync.atomic.private.Align4 Std.U32)
 
 /-- [nonos_m_smp_types::smp::types::CpuState]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 23:0-29:1
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 25:0-31:1
     Visibility: public -/
 @[discriminant u8]
 inductive smp.types.CpuState where
@@ -34,7 +34,7 @@ inductive smp.types.CpuState where
 | Halted : smp.types.CpuState
 
 /-- [nonos_m_smp_types::smp::types::CpuDescriptor]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 45:0-94:1
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 47:0-96:1
     Visibility: public -/
 structure smp.types.CpuDescriptor where
   cpu_id : core.sync.atomic.Atomic Std.U32 (core.sync.atomic.private.Align4

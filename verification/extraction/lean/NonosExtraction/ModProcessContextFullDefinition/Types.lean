@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_process_context_full_definition
 
 /-- [nonos_m_process_context_full_definition::process::context::full::definition::Context]
-    Source: 'src/process/context/full/../../../../../../../../src/process/context/full/definition.rs', lines 19:0-38:1
+    Source: 'src/process/context/full/../../../../../../../../src/process/context/full/definition.rs', lines 22:0-41:1
     Visibility: public -/
 structure process.context.full.definition.Context where
   rax : Std.U64

@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_elf_aslr_manager_state
 
 /-- [nonos_m_elf_aslr_manager_state::elf::aslr::manager::state::AslrManager]
-    Source: 'src/elf/aslr/manager/../../../../../../../../src/elf/aslr/manager/state.rs', lines 18:0-23:1
+    Source: 'src/elf/aslr/manager/../../../../../../../../src/elf/aslr/manager/state.rs', lines 21:0-26:1
     Visibility: public -/
 structure elf.aslr.manager.state.AslrManager where
   entropy_pool : Std.U64

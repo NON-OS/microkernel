@@ -16,7 +16,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_process_context_full_definition
 
 /-- [nonos_m_process_context_full_definition::process::context::full::definition::{impl core::clone::Clone for nonos_m_process_context_full_definition::process::context::full::definition::Context}::clone]:
-    Source: 'src/process/context/full/../../../../../../../../src/process/context/full/definition.rs', lines 18:9-18:14
+    Source: 'src/process/context/full/../../../../../../../../src/process/context/full/definition.rs', lines 21:9-21:14
     Visibility: public -/
 def process.context.full.definition.Context.Insts.CoreCloneClone.clone
   (self : process.context.full.definition.Context) :
@@ -25,7 +25,7 @@ def process.context.full.definition.Context.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_process_context_full_definition::process::context::full::definition::{impl core::clone::Clone for nonos_m_process_context_full_definition::process::context::full::definition::Context}]
-    Source: 'src/process/context/full/../../../../../../../../src/process/context/full/definition.rs', lines 18:9-18:14 -/
+    Source: 'src/process/context/full/../../../../../../../../src/process/context/full/definition.rs', lines 21:9-21:14 -/
 @[reducible]
 def process.context.full.definition.Context.Insts.CoreCloneClone :
   core.clone.Clone process.context.full.definition.Context := {
@@ -33,7 +33,7 @@ def process.context.full.definition.Context.Insts.CoreCloneClone :
 }
 
 /-- Trait implementation: [nonos_m_process_context_full_definition::process::context::full::definition::{impl core::marker::Copy for nonos_m_process_context_full_definition::process::context::full::definition::Context}]
-    Source: 'src/process/context/full/../../../../../../../../src/process/context/full/definition.rs', lines 18:16-18:20 -/
+    Source: 'src/process/context/full/../../../../../../../../src/process/context/full/definition.rs', lines 21:16-21:20 -/
 @[reducible]
 def process.context.full.definition.Context.Insts.CoreMarkerCopy :
   core.marker.Copy process.context.full.definition.Context := {
@@ -41,7 +41,7 @@ def process.context.full.definition.Context.Insts.CoreMarkerCopy :
 }
 
 /-- [nonos_m_process_context_full_definition::process::context::full::definition::{impl core::fmt::Debug for nonos_m_process_context_full_definition::process::context::full::definition::Context}::fmt]:
-    Source: 'src/process/context/full/../../../../../../../../src/process/context/full/definition.rs', lines 18:22-18:27
+    Source: 'src/process/context/full/../../../../../../../../src/process/context/full/definition.rs', lines 21:22-21:27
     Visibility: public -/
 def process.context.full.definition.Context.Insts.CoreFmtDebug.fmt
   (self : process.context.full.definition.Context) (f : core.fmt.Formatter) :
@@ -82,7 +82,7 @@ def process.context.full.definition.Context.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.debug_struct_fields_finish f (toStr "Context") s values
 
 /-- Trait implementation: [nonos_m_process_context_full_definition::process::context::full::definition::{impl core::fmt::Debug for nonos_m_process_context_full_definition::process::context::full::definition::Context}]
-    Source: 'src/process/context/full/../../../../../../../../src/process/context/full/definition.rs', lines 18:22-18:27 -/
+    Source: 'src/process/context/full/../../../../../../../../src/process/context/full/definition.rs', lines 21:22-21:27 -/
 @[reducible]
 def process.context.full.definition.Context.Insts.CoreFmtDebug : core.fmt.Debug
   process.context.full.definition.Context := {
@@ -90,7 +90,7 @@ def process.context.full.definition.Context.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [nonos_m_process_context_full_definition::process::context::full::definition::{impl core::default::Default for nonos_m_process_context_full_definition::process::context::full::definition::Context}::default]:
-    Source: 'src/process/context/full/../../../../../../../../src/process/context/full/definition.rs', lines 18:29-18:36
+    Source: 'src/process/context/full/../../../../../../../../src/process/context/full/definition.rs', lines 21:29-21:36
     Visibility: public -/
 def process.context.full.definition.Context.Insts.CoreDefaultDefault.default
   : Result process.context.full.definition.Context := do
@@ -117,7 +117,7 @@ def process.context.full.definition.Context.Insts.CoreDefaultDefault.default
     }
 
 /-- Trait implementation: [nonos_m_process_context_full_definition::process::context::full::definition::{impl core::default::Default for nonos_m_process_context_full_definition::process::context::full::definition::Context}]
-    Source: 'src/process/context/full/../../../../../../../../src/process/context/full/definition.rs', lines 18:29-18:36 -/
+    Source: 'src/process/context/full/../../../../../../../../src/process/context/full/definition.rs', lines 21:29-21:36 -/
 @[reducible]
 def process.context.full.definition.Context.Insts.CoreDefaultDefault :
   core.default.Default process.context.full.definition.Context := {

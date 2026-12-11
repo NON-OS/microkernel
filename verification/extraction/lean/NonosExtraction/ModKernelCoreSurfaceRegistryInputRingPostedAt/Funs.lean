@@ -20,9 +20,19 @@ noncomputable section
 namespace nonos_m_kernel_core_surface_registry_input_ring_posted_at
 
 /-- [nonos_m_kernel_core_surface_registry_input_ring_posted_at::kernel_core::surface_registry::input_ring::posted_at::posted_ns]:
-    Source: 'src/kernel_core/surface_registry/input_ring/../../../../../../../../src/kernel_core/surface_registry/input_ring/posted_at.rs', lines 27:0-29:1 -/
+    Source: 'src/kernel_core/surface_registry/input_ring/../../../../../../../../src/kernel_core/surface_registry/input_ring/posted_at.rs', lines 31:0-36:1 -/
 def kernel_core.surface_registry.input_ring.posted_at.posted_ns
-  (since_boot_ms : Std.U64) : Result Std.U64 := do
-  core.num.U64.saturating_mul since_boot_ms 1000000#u64
+  (ticks : Std.U64) (hz : Std.U64) (since_boot_ms : Std.U64) :
+  Result Std.U64
+  := do
+  if hz = 0#u64
+  then core.num.U64.saturating_mul since_boot_ms 1000000#u64
+  else
+    let i ← lift (UScalar.cast .U128 ticks)
+    let i1 ← i * 1000000000#u128
+    let i2 ← lift (UScalar.cast .U128 hz)
+    let i3 ← i1 / i2
+    let r ← U64.Insts.CoreConvertTryFromU128TryFromIntError.try_from i3
+    core.result.Result.unwrap_or r core.num.U64.MAX
 
 end nonos_m_kernel_core_surface_registry_input_ring_posted_at

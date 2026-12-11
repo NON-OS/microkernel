@@ -20,19 +20,19 @@ noncomputable section
 namespace nonos_m_elf_loader_core_load_segment_plan
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::types::constants::phdr_flags::PF_X]
-    Source: 'src/elf/../../../../../../src/elf/types/constants/phdr_flags.rs', lines 17:0-17:29
+    Source: 'src/elf/../../../../../../src/elf/types/constants/phdr_flags.rs', lines 19:0-19:29
     Visibility: public -/
 @[global_simps, irreducible]
 def elf.types.constants.phdr_flags.PF_X : Result Std.U32 := 1#u32 <<< 0#i32
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::types::constants::phdr_flags::PF_W]
-    Source: 'src/elf/../../../../../../src/elf/types/constants/phdr_flags.rs', lines 18:0-18:29
+    Source: 'src/elf/../../../../../../src/elf/types/constants/phdr_flags.rs', lines 20:0-20:29
     Visibility: public -/
 @[global_simps, irreducible]
 def elf.types.constants.phdr_flags.PF_W : Result Std.U32 := 1#u32 <<< 1#i32
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::types::program::permissions::{nonos_m_elf_loader_core_load_segment_plan::elf::types::program::state::ProgramHeader}::is_writable]:
-    Source: 'src/elf/../../../../../../src/elf/types/program/permissions.rs', lines 21:4-23:5
+    Source: 'src/elf/../../../../../../src/elf/types/program/permissions.rs', lines 23:4-25:5
     Visibility: public -/
 def elf.types.program.permissions.ProgramHeader.is_writable
   (self : elf.types.program.state.ProgramHeader) : Result Bool := do
@@ -41,7 +41,7 @@ def elf.types.program.permissions.ProgramHeader.is_writable
   ok (i1 != 0#u32)
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::types::program::permissions::{nonos_m_elf_loader_core_load_segment_plan::elf::types::program::state::ProgramHeader}::is_executable]:
-    Source: 'src/elf/../../../../../../src/elf/types/program/permissions.rs', lines 24:4-26:5
+    Source: 'src/elf/../../../../../../src/elf/types/program/permissions.rs', lines 26:4-28:5
     Visibility: public -/
 def elf.types.program.permissions.ProgramHeader.is_executable
   (self : elf.types.program.state.ProgramHeader) : Result Bool := do
@@ -50,12 +50,12 @@ def elf.types.program.permissions.ProgramHeader.is_executable
   ok (i1 != 0#u32)
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::plan::PAGE]
-    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/plan.rs', lines 23:0-23:25 -/
+    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/plan.rs', lines 27:0-27:25 -/
 @[global_simps, irreducible]
 def elf.loader.core.load_segment.plan.PAGE : Std.Usize := 4096#usize
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::plan::USER_VA_MAX]
-    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/plan.rs', lines 24:0-24:47 -/
+    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/plan.rs', lines 28:0-28:47 -/
 @[global_simps, irreducible]
 def elf.loader.core.load_segment.plan.USER_VA_MAX : Std.U64 :=
   140737488355327#u64
@@ -68,7 +68,7 @@ def memory.addr.virt.VirtAddr.as_u64
   ok self
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::{impl core::ops::function::FnOnce<(core::num::error::TryFromIntError,), nonos_m_elf_loader_core_load_segment_plan::elf::errors::types::state::ElfError> for nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::closure#3}::call_once]:
-    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 41:64-41:92 -/
+    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 45:64-45:92 -/
 def
   elf.loader.core.load_segment.validate.input_fields.closure_3.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once
   (c : elf.loader.core.load_segment.validate.input_fields.closure_3)
@@ -78,7 +78,7 @@ def
   ok elf.errors.types.state.ElfError.InvalidAddress
 
 /-- Trait implementation: [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::{impl core::ops::function::FnOnce<(core::num::error::TryFromIntError,), nonos_m_elf_loader_core_load_segment_plan::elf::errors::types::state::ElfError> for nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::closure#3}]
-    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 41:64-41:92 -/
+    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 45:64-45:92 -/
 @[reducible]
 def
   elf.loader.core.load_segment.validate.input_fields.closure_3.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError
@@ -90,7 +90,7 @@ def
 }
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::{impl core::ops::function::FnOnce<(core::num::error::TryFromIntError,), nonos_m_elf_loader_core_load_segment_plan::elf::errors::types::state::ElfError> for nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::closure#2}::call_once]:
-    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 40:49-40:85 -/
+    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 44:49-44:85 -/
 def
   elf.loader.core.load_segment.validate.input_fields.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once
   (c : elf.loader.core.load_segment.validate.input_fields.closure_2)
@@ -100,7 +100,7 @@ def
   ok elf.errors.types.state.ElfError.SegmentDataOutOfBounds
 
 /-- Trait implementation: [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::{impl core::ops::function::FnOnce<(core::num::error::TryFromIntError,), nonos_m_elf_loader_core_load_segment_plan::elf::errors::types::state::ElfError> for nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::closure#2}]
-    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 40:49-40:85 -/
+    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 44:49-44:85 -/
 @[reducible]
 def
   elf.loader.core.load_segment.validate.input_fields.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError
@@ -112,7 +112,7 @@ def
 }
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::{impl core::ops::function::FnOnce<(core::num::error::TryFromIntError,), nonos_m_elf_loader_core_load_segment_plan::elf::errors::types::state::ElfError> for nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::closure#1}::call_once]:
-    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 38:59-38:95 -/
+    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 42:59-42:95 -/
 def
   elf.loader.core.load_segment.validate.input_fields.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once
   (c : elf.loader.core.load_segment.validate.input_fields.closure_1)
@@ -122,7 +122,7 @@ def
   ok elf.errors.types.state.ElfError.SegmentDataOutOfBounds
 
 /-- Trait implementation: [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::{impl core::ops::function::FnOnce<(core::num::error::TryFromIntError,), nonos_m_elf_loader_core_load_segment_plan::elf::errors::types::state::ElfError> for nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::closure#1}]
-    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 38:59-38:95 -/
+    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 42:59-42:95 -/
 @[reducible]
 def
   elf.loader.core.load_segment.validate.input_fields.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError
@@ -134,7 +134,7 @@ def
 }
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::{impl core::ops::function::FnOnce<(core::num::error::TryFromIntError,), nonos_m_elf_loader_core_load_segment_plan::elf::errors::types::state::ElfError> for nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::closure}::call_once]:
-    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 37:49-37:85 -/
+    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 41:49-41:85 -/
 def
   elf.loader.core.load_segment.validate.input_fields.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once
   (c : elf.loader.core.load_segment.validate.input_fields.closure)
@@ -144,7 +144,7 @@ def
   ok elf.errors.types.state.ElfError.SegmentDataOutOfBounds
 
 /-- Trait implementation: [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::{impl core::ops::function::FnOnce<(core::num::error::TryFromIntError,), nonos_m_elf_loader_core_load_segment_plan::elf::errors::types::state::ElfError> for nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::closure}]
-    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 37:49-37:85 -/
+    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 41:49-41:85 -/
 @[reducible]
 def
   elf.loader.core.load_segment.validate.input_fields.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError
@@ -156,7 +156,7 @@ def
 }
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields]:
-    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 20:0-47:1 -/
+    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 24:0-51:1 -/
 def elf.loader.core.load_segment.validate.input_fields
   (elf_len : Std.Usize) (header : elf.types.program.state.ProgramHeader) :
   Result (core.result.Result (Std.Usize × Std.Usize × Std.Usize × Std.Usize
@@ -873,7 +873,7 @@ def elf.loader.core.load_segment.validate.input_fields
               (core.convert.FromSame elf.errors.types.state.ElfError) residual
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::plan::build]:
-    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/plan.rs', lines 35:0-54:1 -/
+    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/plan.rs', lines 39:0-58:1 -/
 def elf.loader.core.load_segment.plan.build
   (elf_data : Slice Std.U8) (header : elf.types.program.state.ProgramHeader)
   (base_addr : memory.addr.virt.VirtAddr) :
