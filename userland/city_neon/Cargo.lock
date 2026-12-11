@@ -11,9 +11,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_agentfeed"
+version = "0.1.0"
+
+[[package]]
 name = "nonos_city"
 version = "0.1.0"
 dependencies = [
+ "nonos_agentfeed",
  "nonos_eventlog",
 ]
 
