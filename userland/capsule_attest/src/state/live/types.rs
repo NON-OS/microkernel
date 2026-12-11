@@ -16,8 +16,8 @@
 
 //! The snapshot and the questions it answers.
 
-/// Ceiling on one read. A response is bounded by the reply buffer long before
-/// this, and the count the caller receives is what was actually walked.
+/// The most processes a snapshot holds. A table larger than this gives no
+/// snapshot, so a verdict never covers only part of the machine.
 pub const MAX_PROCS: usize = 128;
 
 pub struct Capsule {

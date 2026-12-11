@@ -32,6 +32,7 @@ mod caps;
 mod identity;
 mod read;
 mod types;
+mod whole;
 
 pub use caps::{ADMIN_HOLDERS, CAP_ADMIN, CAP_DEBUG, CAP_SECRETS};
 pub use identity::identity;
