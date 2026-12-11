@@ -51,3 +51,11 @@ def args(packages=None, models=None):
         out += ["-drive", f"file={os.path.abspath(path)},format=raw,if=none,id={ident},readonly=on",
                 "-device", f"virtio-blk-pci,drive={ident},serial=NONOS-{name.upper()}"]
     return out
+
+
+def iommu(packages=None, models=None, asked=None):
+    """The IOMMU lane the machine runs: the one asked for, else intel when a
+    drive is attached, else none."""
+    if asked is not None:
+        return asked
+    return "intel" if packages or models else None

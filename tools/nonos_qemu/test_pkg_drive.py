@@ -59,5 +59,21 @@ class PkgDrive(unittest.TestCase):
             pkg_drive.args(os.path.join(self.d, "gone.img"))
 
 
+    def test_a_drive_brings_an_iommu_unless_one_was_asked_for(self):
+        self.assertIsNone(pkg_drive.iommu())
+        self.assertEqual(pkg_drive.iommu(packages="p.img"), "intel")
+        self.assertEqual(pkg_drive.iommu(models="m.img"), "intel")
+        self.assertEqual(pkg_drive.iommu("p.img", asked="amd"), "amd")
+        self.assertEqual(pkg_drive.iommu(asked="amd"), "amd")
+
+    def test_the_drive_device_goes_through_the_iommu(self):
+        from nonos_qemu import iommu
+        words = ["-machine", "q35", *pkg_drive.args(image(self.d, "p.img", 1))]
+        out = iommu.apply(words, pkg_drive.iommu(packages="p.img"))
+        self.assertIn("intel-iommu,intremap=on,caching-mode=on", out)
+        self.assertIn("virtio-blk-pci,disable-legacy=on,iommu_platform=on,drive=lane-pkg-packages,"
+                      "serial=NONOS-PACKAGES", out)
+
+
 if __name__ == "__main__":
     unittest.main()
