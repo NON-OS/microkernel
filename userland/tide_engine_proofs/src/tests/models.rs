@@ -48,7 +48,7 @@ fn pinned(file: &str) -> Option<(u64, String)> {
 #[test]
 fn qwen_digests_match_the_personality() {
     let rows = rows();
-    assert_eq!(rows.len(), 19, "every file of the model set");
+    assert_eq!(rows.len(), 20, "every file of the model set");
     let mut checked = 0;
     for (file, bytes, digest) in &rows {
         assert_eq!(digest.len(), 64, "{file}");
@@ -62,7 +62,7 @@ fn qwen_digests_match_the_personality() {
             checked += 1;
         }
     }
-    assert_eq!(checked, 12, "every Qwen file is checked against its pin");
+    assert_eq!(checked, 13, "every Qwen file is checked against its pin");
 }
 
 #[test]

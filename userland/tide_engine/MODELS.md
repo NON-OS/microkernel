@@ -37,6 +37,7 @@ through the waves of Tide.
 
 | Tier | File | Bytes | SHA-256 | Source |
 |---|---|---|---|---|
+| coder-1.5b | qwen2.5-coder-1.5b-instruct-q4_k_m.gguf | 1117320768 | cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046 | Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF |
 | coder-7b | qwen2.5-coder-7b-q4_k_m-00001-of-00002.gguf | 3993201376 | 89f120544682078148c5a86117de9af3a65c339111262f2d3ff01d80d48b14be | Qwen/Qwen2.5-Coder-7B-Instruct-GGUF |
 | | qwen2.5-coder-7b-q4_k_m-00002-of-00002.gguf | 689872288 | 0183b3c850cfa96c31082c3af0123115300d3f62798c4448fa8f57bd0eac05e0 | |
 | coder-14b | qwen2.5-coder-14b-q4_k_m-00001-of-00002.gguf | 8000444480 | 310a553a856d7b238c05ed1b0cb877c4dca5b65c2286324854a1397149a00af2 | Qwen/Qwen2.5-Coder-14B-Instruct-GGUF |
