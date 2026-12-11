@@ -65,7 +65,7 @@ Goldilocks with the quadratic extension X² = 7, radix-8 FRI, DEEP, a keccak
 transcript) against nine public words and the attestation program image.
 Both halves are pinned: the image by keccak256, and `NoxV4Openings` by its
 code hash. The verifier reverts on any proof it refuses and holds no state.
-`PROVABLE_BITS` is 80 and `FUNDS_THRESHOLD_BITS` is 100, so
+`PROVABLE_BITS` is 78 (the round errors summed) and `FUNDS_THRESHOLD_BITS` is 100, so
 `RELEASES_FUNDS` is False. No contract in the set moves funds on this
 the answer of verifier.
 

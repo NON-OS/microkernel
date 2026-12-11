@@ -13,7 +13,8 @@
         deployment, the Merkle openings and the FRI folds; the code hash of that contract is pinned
         and checked at deployment. Reverts on any
         proof it refuses.
-        The attestation point is 80 provable bits, below the 100 the release
+        The attestation point is 78 provable bits with the round errors
+        summed (STARKs' soundness calculator), below the 100 the release
         requires of anything that releases funds (SC-7, SC-9). So
         `RELEASES_FUNDS`, which follows from `PROVABLE_BITS` and
         `FUNDS_THRESHOLD_BITS`, is False, and no NOX contract may move funds
@@ -34,7 +35,7 @@ from . import INoxV4Openings
 # the two, not from a switch anyone holds: a verifier of a point at 100
 # provable bits or more releases funds from its deployment, and this one,
 # at 80, never does.
-PROVABLE_BITS: public(constant(uint256)) = 80
+PROVABLE_BITS: public(constant(uint256)) = 78
 FUNDS_THRESHOLD_BITS: public(constant(uint256)) = 100
 RELEASES_FUNDS: public(constant(bool)) = PROVABLE_BITS >= FUNDS_THRESHOLD_BITS
 ATTEST_PARAMS: constant(bytes32) = 0xca819110ed337eeeb9dfa3282d9c0a6c37e5e6eabb45170c2158be0c12117f89

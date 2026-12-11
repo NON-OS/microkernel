@@ -77,7 +77,7 @@ Also in scope:
 
 ## Known limits, stated ahead
 
-- The verifier gives 80 provable bits. It moves no funds; a verifier of
+- The verifier gives 78 provable bits, the round errors summed. It moves no funds; a verifier of
   100 bits or more is planned as a separate deployment.
 - echidna and medusa do not run Vyper 0.4.3 here, so stateful fuzzing uses
   titanoboa.

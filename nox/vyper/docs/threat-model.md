@@ -19,7 +19,7 @@ public release.
 | The TPM enrolment roots name genuine TPMs | the bond counts machines by TPM | up to four roots, fixed at deployment; one TPM is one machine |
 | The TPM signs only what the kernel measured | a quote is evidence of the kernel and capsules that ran | a TPM that can be made to sign arbitrary PCR values defeats attestation for that machine; its bond is what is at stake |
 | Jury seats follow drawn bond | a jury of five decides disputes and challenges | seats are weighted by warmed bond, bounded by the cap and by the enrolled TPMs; bond added within 7 days of a draw buys no seat |
-| The STARK verifier releases no funds below 100 provable bits | the v4 verifier gives 80 | `RELEASES_FUNDS` is derived from the constants and is False; no contract moves funds on its answer |
+| The STARK verifier releases no funds below 100 provable bits | the v4 verifier gives 78, the round errors summed | `RELEASES_FUNDS` is derived from the constants and is False; no contract moves funds on its answer |
 
 **Balances held by contracts.** the v2 of a contract is claimable only to that
 the address of the contract. For an AMM pair, a burn or dead address, or a
@@ -101,7 +101,8 @@ every bond plus every credit plus `reserved` plus `undistributed`, the sum
 calls: on every reachable state a reward claim, a slash and a forfeit go
 through, a harvest never exceeding `reserved`.
 
-**A forged STARK proof.** At 80 provable bits, forging is not ruled out at
+**A forged STARK proof.** At 78 provable bits (78 summed: STARKs' calculator
+sums the round errors of deployed format 7 to 78.0 to 78.3), forging is not ruled out at
 the level funds require. That is why no funds depend on the verifier.
 
 ## Out of scope
