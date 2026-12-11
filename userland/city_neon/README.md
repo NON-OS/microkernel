@@ -106,3 +106,5 @@ Milestone pictures are in `docs/shots/`.
     halfway back, and the whole city; agents at their doors; and an agent
     walking the street; and the harbour with its ships.
   - `examples/neon_bench.rs` times frames at 16 and 64 agents.
+  - `examples/neon_shots.rs` draws the pictures in `docs/shots` from a real
+    NEVL log; `docs/shots/README.md` gives the log, commit and command.
