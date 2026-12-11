@@ -1,0 +1,78 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""The ladder reads the classes the ABI names, lays each class set the
+way the launcher can, ends each boot at the rate of its last member, refuses
+to start with the file of a member missing, and tabulates the lines of the gate."""
+
+import os
+import tempfile
+import unittest
+
+from .plan import argv, expect, missing
+from .summary import rows, table
+from .table import MEMORY, classes, files
+
+
+class Ladder(unittest.TestCase):
+    def test_the_classes_are_the_abi_s(self):
+        names = [c[0] for c in classes()]
+        self.assertEqual(names, ["4g", "8g", "16g", "32g", "64g"])
+        self.assertEqual(set(names), set(MEMORY))
+        self.assertEqual(classes()[0][3], [("coder-1.5b", "all", "held")])
+        set_files = files()
+        for _, _, _, members in classes():
+            for tier, _, _ in members:
+                self.assertIn(tier, set_files, tier)
+        self.assertEqual(len(set_files["coder-32b"]), 3, "a split model's parts")
+
+    def test_a_class_boots_with_its_set_at_its_memory(self):
+        c8 = classes()[1]
+        pinned = {"coder-7b"}
+        set_files = files()
+        args = argv(c8, pinned, set_files, "/m", "/img", "/s.log", 8, 600)
+        self.assertEqual(args[args.index("--model") + 1], "coder-7b")
+        self.assertEqual(args[args.index("--with") + 1], "/m/DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf")
+        self.assertEqual(args[args.index("--mem") + 1], "8192M")
+        self.assertEqual(args[-1], "class 8g r1-qwen-7b: determinism rate")
+        self.assertIn("--fresh", args)
+        with self.assertRaises(ValueError):
+            argv(c8, set(), set_files, "/m", "/img", "/s.log", 8, 600)
+
+    def test_a_missing_file_is_named_before_anything_boots(self):
+        c8 = classes()[1]
+        set_files = files()
+        with tempfile.TemporaryDirectory() as d:
+            need = os.path.join(d, "DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf")
+            self.assertEqual(missing(c8[3], {"coder-7b"}, set_files, d), [need])
+            with open(need, "wb") as f:
+                f.truncate(12)
+            self.assertEqual(missing(c8[3], {"coder-7b"}, set_files, d), [need], "wrong length")
+            self.assertEqual(missing(c8[3], {"coder-7b", "r1-qwen-7b"}, set_files, d), [])
+
+    def test_the_gate_lines_become_the_table(self):
+        serial = ("[TIDE] tier 8g: heap 5619 MiB\n"
+                  "[TIDE-GATE] class 8g coder-7b: 4 sessions, 8 waves, 32 tokens, 4.00 tokens per wave\n"
+                  "[TIDE-GATE] class 8g coder-7b: determinism rate 4 of 4 records re-ran byte for byte\n")
+        self.assertEqual(rows(serial), [("8g", "coder-7b", 4, 8, 32, "4.00", 4, 4)])
+        out = table([("8g", "8192M", 0, serial), ("4g", "4096M", 1, "")])
+        self.assertIn("| 8g | 8192M | 8g (5619) | coder-7b | 4 | 8 | 4.00 | 4 of 4 | 0 |", out)
+        self.assertIn("| 4g | 4096M | none | - | 0 | 0 | - | 0 of 0 | 1 |", out)
+        self.assertEqual(expect("4g", [("coder-1.5b", "all", "held")]),
+                         "class 4g coder-1.5b: determinism rate")
+
+
+if __name__ == "__main__":
+    unittest.main()

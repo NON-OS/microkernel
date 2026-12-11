@@ -1,0 +1,63 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+import argparse
+import os
+import subprocess
+import sys
+
+from nonos_qwen_tier.pins import pins
+
+from .plan import argv, missing
+from .summary import table
+from .table import MEMORY, ROOT, classes, files
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="nonos_tide_ladder")
+    ap.add_argument("--image", required=True, help="the dev image, built with --tide (the gate)")
+    ap.add_argument("--models", required=True, help="the unpinned members' files, by model-set name")
+    ap.add_argument("--class", dest="only", action="append", default=[], help="a class (default all)")
+    ap.add_argument("--out", default="target/tide-ladder")
+    ap.add_argument("--smp", type=int, default=8)
+    ap.add_argument("--timeout", type=int, default=21600)
+    a = ap.parse_args()
+    a.image, a.models, a.out = (os.path.abspath(p) for p in (a.image, a.models, a.out))
+    ladder = [c for c in classes() if not a.only or c[0] in a.only]
+    if a.only and len(ladder) != len(set(a.only)):
+        sys.exit(f"nonos_tide_ladder: classes are {' '.join(c[0] for c in classes())}")
+    pinned, set_files = set(pins()), files()
+    needed = (p for c in ladder for p in missing(c[3], pinned, set_files, a.models))
+    lacking = list(dict.fromkeys(needed))
+    if lacking:
+        sys.exit("nonos_tide_ladder: missing or of the wrong length:\n  " + "\n  ".join(lacking))
+    results = []
+    for c in ladder:
+        out = os.path.join(a.out, c[0])
+        os.makedirs(out, exist_ok=True)
+        serial = os.path.join(out, "serial.log")
+        args = argv(c, pinned, set_files, a.models, a.image, serial, a.smp, a.timeout)
+        print(f"nonos_tide_ladder: class {c[0]}: nix run .#qemu -- {' '.join(args)}", flush=True)
+        rc = subprocess.call(["nix", "run", ".#qemu", "--", *args], cwd=ROOT)
+        text = open(serial, errors="replace").read() if os.path.exists(serial) else ""
+        results.append((c[0], MEMORY[c[0]], rc, text))
+    summary = table(results)
+    with open(os.path.join(a.out, "summary.md"), "w") as f:
+        f.write(summary)
+    print(summary, end="")
+
+
+if __name__ == "__main__":
+    main()
