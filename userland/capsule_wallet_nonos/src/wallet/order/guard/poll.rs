@@ -31,9 +31,10 @@ use crate::wallet::order::terms::arming::{armed, look, Guard, Look};
 use crate::wallet::state::{State, VIEW_PURCHASE};
 
 /// Whether the purchase is a consent a press could act on: escrow Buy, or
-/// a voucher Open channel or Use it.
+/// a voucher Open channel or Use it, or the Buy of a work sale.
 pub fn guarded(p: &Pending) -> bool {
-    matches!((&p.step, &p.read), (Step::Consent, Ok(Named::Escrow(_) | Named::Voucher(_))))
+    let named = |n: &Named| matches!(n, Named::Escrow(_) | Named::Voucher(_) | Named::Work(_));
+    matches!((&p.step, &p.read), (Step::Consent, Ok(n)) if named(n))
 }
 
 /// Whether the consent shows and its guard is looked at each tick.

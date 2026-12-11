@@ -18,12 +18,15 @@
  * A work listing from the publisher screen: the entry the person opened,
  * the bonded machine they typed, read back by machineOf, and the stake
  * typed as the amount. The hash of the newest release is the content the
- * listing sells. Its LISTING Statement is signed here by the keyring
+ * listing sells, except under the Work mode: there the commerce block,
+ * which the hash covers of every release, names the id of the listing, so the
+ * listing sells the catalogue entry by its id, the same for every release
+ * (contracts/nox-work/spec/INSTALL-GATE.md). Its LISTING Statement is signed here by the keyring
  * (typed-data entry 4), and only then is the List call built for the
  * person to review and sign.
  */
 
-use nonos_marketplace_abi::{release_hash, Keccak, MarketplaceEntry};
+use nonos_marketplace_abi::{listing_id, release_hash, Keccak, MarketplaceEntry, SettleMode};
 use nonos_nox_config::{address, Contract, STATEMENT};
 
 use super::binding_flow::why;
@@ -38,6 +41,10 @@ use crate::wallet::typed::ENTRY_STATEMENT;
 /// Why a work listing was refused for its price, kind or stake.
 pub const UNPRICED: &str =
     "the market sells it free, once, per use or escrowed, with a stake behind it";
+
+/// Why the listing of a Work sale is not the one its commerce block names.
+pub const NOT_ITS_LISTING: &str =
+    "its commerce block names another work listing: another machine, entry or salt";
 
 /// The catalogue sells apps; packs are listed from their own artifacts.
 const KIND_APP: u8 = 1;
@@ -71,6 +78,10 @@ pub fn list_call(s: &State, e: &MarketplaceEntry, stake: u128) -> Result<Publish
     let (release, attestation) = attested(words).ok_or("the machine has no attestation")?;
     let newest = e.releases.last().ok_or("the entry has no release")?;
     let content_hash = release_hash(&Kec, newest).ok_or("the newest release is schema 2")?;
+    let content_hash = match e.commerce.as_ref().map(|c| c.settle_mode) {
+        Some(SettleMode::Work) => listing_id(&Kec, &e.publisher_pubkey, &e.listing_id),
+        _ => content_hash,
+    };
     let settlement = address(chain_id, Contract::Settlement)
         .map_err(|_| "no work settlement on this network yet")?;
     let behind = Behind {
@@ -86,6 +97,7 @@ pub fn list_call(s: &State, e: &MarketplaceEntry, stake: u128) -> Result<Publish
     let (listing, statement) = list_of(&Kec, e, me, KIND_APP, &behind, chain_id, &settlement)
         .map_err(|w| match w {
             Why::Entry(r) => why(r),
+            Why::NotItsListing => NOT_ITS_LISTING,
             _ => UNPRICED,
         })?;
     let sig = sign_typed(s, ENTRY_STATEMENT, &STATEMENT, &statement.words(), chain_id)?;

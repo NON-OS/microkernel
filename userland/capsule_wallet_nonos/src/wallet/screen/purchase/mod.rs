@@ -31,6 +31,7 @@ mod show;
 mod voucher_rows;
 mod words;
 mod words_voucher;
+mod work;
 
 pub use click::click;
 pub use show::show;

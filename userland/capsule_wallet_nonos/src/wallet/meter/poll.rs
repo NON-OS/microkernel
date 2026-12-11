@@ -35,6 +35,7 @@ pub fn tick(state: &mut State) -> bool {
         || crate::wallet::shield::landed_poll::poll(state)
         || crate::wallet::shield::scan_job::derive(state)
         || crate::wallet::order::opened::poll(state)
+        || crate::wallet::order::work_bought::poll(state)
         || crate::wallet::order::voucher_cap::poll(state)
         || crate::wallet::order::intake::take_due(state)
         || crate::wallet::publish::send_drive::poll(state)

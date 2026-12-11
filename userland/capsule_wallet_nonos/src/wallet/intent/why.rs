@@ -49,6 +49,9 @@ pub enum Why {
     /// A work listing with no price model the settlement sells by (a
     /// subscription, or a paid listing at 0), an unknown kind, or no stake.
     Unpriced,
+    /// A work sale whose commerce block names another work listing than
+    /// the one this call would list.
+    NotItsListing,
 }
 
 impl From<Refused> for Why {

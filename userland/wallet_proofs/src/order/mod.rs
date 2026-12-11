@@ -72,3 +72,5 @@ pub mod voucher;
 pub mod voucher_form;
 #[path = "../../../capsule_wallet_nonos/src/wallet/order/voucher_open.rs"]
 mod voucher_open;
+#[path = "../../../capsule_wallet_nonos/src/wallet/order/work.rs"]
+pub mod work;

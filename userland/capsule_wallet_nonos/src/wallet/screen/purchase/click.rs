@@ -31,6 +31,7 @@ pub fn click(state: &mut State, press: Press) -> EventOutcome {
         Press::Footer(1) if offering(state) => return super::escrow_click::click(state),
         Press::Footer(1) if funding(state) => return super::fund::fund(state),
         Press::Footer(1) if opening(state) => return open_channel(state),
+        Press::Footer(1) if super::work::buying(state) => return super::work::click(state),
         Press::Footer(n @ (1 | 2)) if held(state).is_some() => choose(state, n),
         Press::Footer(1) if budgeting(state) => {
             return super::budget::set_budget_for_channel(state)

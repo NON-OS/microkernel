@@ -17,8 +17,9 @@
 /*
  * A work listing from the catalogue entry: what the entry sells and to
  * whom, behind which bonded machine. The price model follows the entry
- * commerce block (pay per use by voucher, escrowed delivery, or paid once
- * or free by its price). The Statement returned is unsigned: its words go
+ * commerce block: pay per use by voucher, escrowed delivery, sold once
+ * under the Work mode, or free. The commerce of a Work sale block names the
+ * listing id, so this listing must be that one. The Statement returned is unsigned: its words go
  * to the keyring typed-data entry 4, and the signature then makes the
  * List call.
  */
@@ -53,8 +54,8 @@ fn price_model(e: &MarketplaceEntry, mode: SettleMode) -> Result<(u8, u128), Why
     Ok(match (mode, e.price.kind) {
         (SettleMode::Voucher, _) => (PER_USE, price),
         (SettleMode::Escrow, _) => (ESCROWED, price),
+        (SettleMode::Work, PriceKind::OneTime) if price > 0 => (PAID, price),
         (SettleMode::Free, PriceKind::Free) => (FREE, 0),
-        (SettleMode::Free, PriceKind::OneTime) if price > 0 => (PAID, price),
         _ => return Err(Why::Unpriced),
     })
 }
@@ -88,10 +89,14 @@ pub fn list_of(
         stake: b.stake,
         salt: b.salt,
     };
+    let id = listing.id(k, chain_id, settlement, &b.machine_id);
+    if c.settle_mode == SettleMode::Work && c.bond_id != id {
+        return Err(Why::NotItsListing);
+    }
     let statement = Statement {
         machine_id: b.machine_id,
         kind: STATEMENT_LISTING,
-        subject: listing.id(k, chain_id, settlement, &b.machine_id),
+        subject: id,
         seq: 0,
         body: listing.body(k),
         release: b.release,

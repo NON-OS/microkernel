@@ -39,6 +39,7 @@ pub fn rows(p: &Pending) -> Vec<(&'static str, String)> {
         Ok(Named::Voucher(v)) => {
             return [out, super::voucher_rows::rows(v, &p.step, &p.form, p.held)].concat()
         }
+        Ok(Named::Work(w)) => return [out, super::work::rows(w, &p.step)].concat(),
         Err(_) => return Vec::new(),
     };
     if let Some(consent) = super::consent::lines(p) {

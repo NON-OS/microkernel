@@ -42,6 +42,10 @@ pub fn lead(p: &Pending) -> (&'static str, Option<&'static str>) {
         (Step::Opening(..) | Step::Confirming(..) | Step::Opened(_) | Step::Kept(_), _) => {
             super::words_voucher::lead(p)
         }
+        (Step::Consent, Ok(Named::Work(_))) => super::work::lead(&p.step),
+        (Step::Buying(..) | Step::BuyConfirming(..) | Step::Bought(_), _) => {
+            super::work::lead(&p.step)
+        }
         (Step::Failed(why), _) => (why, None),
     }
 }
@@ -54,6 +58,11 @@ pub fn closable(p: &Pending) -> bool {
     !sending
         && !matches!(
             p.step,
-            Step::Offering(_) | Step::Ordering(..) | Step::Opening(..) | Step::Confirming(..)
+            Step::Offering(_)
+                | Step::Ordering(..)
+                | Step::Opening(..)
+                | Step::Confirming(..)
+                | Step::Buying(..)
+                | Step::BuyConfirming(..)
         )
 }

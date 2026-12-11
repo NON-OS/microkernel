@@ -71,3 +71,6 @@ pub mod voucher_cap;
 pub mod voucher_form;
 mod voucher_open;
 pub mod watch;
+pub mod work;
+pub mod work_bought;
+pub mod work_buy;

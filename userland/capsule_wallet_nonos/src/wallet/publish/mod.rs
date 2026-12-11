@@ -35,4 +35,4 @@ pub use attest_flow::sign_attest;
 pub use binding_flow::{load, sign_binding, why};
 pub use kec::{Kec, Noted};
 pub use ui::{PublisherUi, FOCUS_AGENT, FOCUS_AMOUNT, FOCUS_MACHINE, FOCUS_PATH, FOCUS_URI};
-pub use work_flow::{list_call, UNPRICED};
+pub use work_flow::{list_call, NOT_ITS_LISTING, UNPRICED};

@@ -18,7 +18,7 @@
 
 use alloc::boxed::Box;
 
-use nonos_payment_proto::{OpenConfirm, OpenStart, OrderMade, OrderNew};
+use nonos_payment_proto::{BuyConfirm, BuyStart, OpenConfirm, OpenStart, OrderMade, OrderNew};
 
 pub enum Step {
     Consent,
@@ -32,5 +32,10 @@ pub enum Step {
     Opened([u8; 32]),
     /// The person chose the channel the listing already had.
     Kept([u8; 32]),
+    /// A work sale: The job of BUY START, then CONFIRM until it is mined; the
+    /// order id the meter kept.
+    Buying(u32, Box<BuyStart>),
+    BuyConfirming(Box<BuyConfirm>, u64),
+    Bought([u8; 32]),
     Failed(&'static str),
 }

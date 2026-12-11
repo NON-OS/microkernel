@@ -50,6 +50,11 @@ pub fn open_confirm(body: &[u8]) -> Result<Vec<u8>, i32> {
     call(nonos_payment_proto::OP_OPEN, body, 32)
 }
 
+/// BUY CONFIRM: the order id, once the buy is mined and kept.
+pub fn buy_confirm(body: &[u8]) -> Result<Vec<u8>, i32> {
+    call(nonos_payment_proto::OP_BUY, body, 32)
+}
+
 /// ORDER_REFUND: the order refundTo and refundSalt, kept by the meter.
 pub fn order_refund(order_id: &[u8; 32]) -> Option<([u8; 20], [u8; 32])> {
     let b = call(nonos_payment_proto::OP_ORDER_REFUND, order_id, 52).ok()?;
