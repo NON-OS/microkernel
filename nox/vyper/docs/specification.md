@@ -48,7 +48,8 @@ compiled ABI.
 ## Token and claim
 
 `NoxToken` has `transfer`, `transferFrom` and `approve`, and nothing else
-that changes state. Its whole supply is created once, to `NoxClaim`.
+that changes state. Its whole supply, below `MAX_SUPPLY` (2^61 · 10^9 base
+units), is created once, to `NoxClaim`.
 `NoxClaim.claim(account, amount, proof)` pays `amount` to `account` once,
 when the leaf `keccak256(keccak256(abi.encode(account, amount)))` folds
 with sorted pairs to the root fixed at deployment. The root is the old

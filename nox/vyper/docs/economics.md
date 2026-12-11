@@ -8,8 +8,13 @@ number on this page can change after deployment: none has a setter.
 
 The supply of NOX v2 is the total supply of the old token at the snapshot block. All
 of it is created once, to `NoxClaim`, and is never minted or burned again.
+The supply must be below `2^61 · 10^9` base units: at 18 decimals, about
+2.3 billion NOX. `NoxToken` refuses any larger supply at construction.
 Each snapshot holder claims their own balance once. What is never claimed
-stays in the claim contract permanently: there is no sweep. The supply of
+stays in the claim contract permanently: there is no sweep. v2 credited to
+a contract (an AMM pair, a burn address, a bridge) can be claimed only to
+that contract, so part of the supply may never circulate. The snapshot
+tool lists each such holder for the deployer. The supply of
 v2 in circulation is therefore the amount claimed so far.
 
 ## Fees on work

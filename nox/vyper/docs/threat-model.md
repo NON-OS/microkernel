@@ -14,11 +14,31 @@ public release.
 |---|---|---|
 | NOX v2 is a plain fixed-supply ERC-20, claimed by balance snapshot | the old NOX token 3-of-5 Safe holds a fee, a blacklist, a pause and an emergency stop, and can upgrade it; a bond holding that token could be frozen or drained | v2 has no function beyond the three ERC-20 calls; nothing done to the old token after the snapshot block reaches v2 (`Token.lean`) |
 | The snapshot root is the balances of the old token at the stated block | the holders of v2 are whoever the root names | anyone can recompute the root from chain data with `tools/snapshot_root.py`; it refuses balances that miss the total supply |
+| The snapshot block is chosen after a public announcement | a block known in advance lets a holder arrange balances for it | a deployer decision, stated before deployment |
 | The genesis releases are what their published PCR values say | the first machines need a release to bond on before any release is attested | at most four, named at deployment, accepted for 180 days only; after that only releases the registry reports reproduced count |
 | The TPM enrolment roots name genuine TPMs | the bond counts machines by TPM | up to four roots, fixed at deployment; one TPM is one machine |
 | The TPM signs only what the kernel measured | a quote is evidence of the kernel and capsules that ran | a TPM that can be made to sign arbitrary PCR values defeats attestation for that machine; its bond is what is at stake |
 | Jury seats follow drawn bond | a jury of five decides disputes and challenges | seats are weighted by warmed bond, bounded by the cap and by the enrolled TPMs; bond added within 7 days of a draw buys no seat |
 | The STARK verifier releases no funds below 100 provable bits | the v4 verifier gives 80 | `RELEASES_FUNDS` is derived from the constants and is False; no contract moves funds on its answer |
+
+**Balances held by contracts.** the v2 of a contract is claimable only to that
+the address of the contract. For an AMM pair, a burn or dead address, or a
+contract that cannot call `claim` and move v2, that v2 stays locked
+permanently. The same applies to the old token Safe, bridges and
+exchange wallets, whose v2 reaches their users only if the contract
+controllers act. How each class is treated is a deployer decision, stated
+before deployment. `tools/snapshot_root.py` requires the deployer to name
+every holder with code and lists each one with its balance, largest first.
+
+**The old token upgrade powers.** The NOX v2 switch rests on the old
+token Safe being able to upgrade it (implementation `V3_1`). This is
+read from its source and has not yet been confirmed on a mainnet fork. That
+confirmation stays open under E-9 and E-12.
+
+**Supply bound.** `NoxToken` refuses a supply of `2^61 · 10^9` base units
+or more (`MAX_SUPPLY`), and the snapshot tool refuses the same. A shielded
+note, counted in units of 10^9 base units and range-checked below 2^62,
+therefore holds the whole supply, and two such values sum below 2^63.
 
 No relayer exists. Users and machines submit their own transactions, so a
 direct submitter address and timing are public on chain, as for any

@@ -26,7 +26,7 @@ from conftest import SRC
 from market import next_address
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
-from snapshot_root import snapshot  # noqa: E402
+from snapshot_root import MAX_SUPPLY, snapshot  # noqa: E402
 
 HOLDERS = [str(boa.env.generate_address(f"h{i}")) for i in range(5)]
 BALANCES = {h: (i + 1) * 10**21 + i for i, h in enumerate(HOLDERS)}
@@ -34,7 +34,8 @@ SUPPLY = sum(BALANCES.values())
 
 
 def pair():
-    snap = snapshot({"block": 21_000_000, "total_supply": SUPPLY, "balances": BALANCES})
+    snap = snapshot({"block": 21_000_000, "total_supply": SUPPLY, "balances": BALANCES,
+                     "contracts": {HOLDERS[1]: "AMM pair", HOLDERS[3]: "bridge"}})
     planned = next_address(str(boa.env.eoa), 1)
     v2 = boa.load(os.path.join(SRC, "NoxToken.vy"), "NOX", "NOX", 18, snap["supply"], planned)
     c = boa.load(os.path.join(SRC, "NoxClaim.vy"), v2.address, bytes.fromhex(snap["root"][2:]),
@@ -82,11 +83,38 @@ def test_each_holder_claims_its_balance_once_to_itself():
 
 def test_the_snapshot_must_sum_to_the_supply_and_name_each_holder_once():
     with pytest.raises(SystemExit):
-        snapshot({"block": 1, "total_supply": SUPPLY + 1, "balances": BALANCES})
+        snapshot({"block": 1, "total_supply": SUPPLY + 1, "balances": BALANCES, "contracts": {}})
     twice = dict(BALANCES)
     twice[HOLDERS[0].lower()] = 5
     with pytest.raises(SystemExit):
-        snapshot({"block": 1, "total_supply": SUPPLY + 5, "balances": twice})
+        snapshot({"block": 1, "total_supply": SUPPLY + 5, "balances": twice, "contracts": {}})
+    with pytest.raises(KeyError):
+        snapshot({"block": 1, "total_supply": SUPPLY, "balances": BALANCES})
+    with pytest.raises(SystemExit):
+        snapshot({"block": 1, "total_supply": SUPPLY, "balances": BALANCES,
+                  "contracts": {str(boa.env.generate_address("nobody")): "pair"}})
+    big = {HOLDERS[0]: MAX_SUPPLY}
+    with pytest.raises(SystemExit):
+        snapshot({"block": 1, "total_supply": MAX_SUPPLY, "balances": big, "contracts": {}})
+    edge = snapshot({"block": 1, "total_supply": MAX_SUPPLY - 1,
+                     "balances": {HOLDERS[0]: MAX_SUPPLY - 1}, "contracts": {}})
+    assert edge["supply"] == MAX_SUPPLY - 1
+
+
+def test_every_contract_holder_is_listed_with_its_balance():
+    _, _, snap = pair()
+    assert [(x["address"], x["amount"]) for x in snap["contracts"]] == [
+        (HOLDERS[3], BALANCES[HOLDERS[3]]), (HOLDERS[1], BALANCES[HOLDERS[1]])]
+    assert [x["what"] for x in snap["contracts"]] == ["bridge", "AMM pair"]
+
+
+def test_v2_refuses_a_supply_a_shielded_note_cannot_hold():
+    with boa.reverts("supply too large"):
+        boa.load(os.path.join(SRC, "NoxToken.vy"), "NOX", "NOX", 18, MAX_SUPPLY,
+                 boa.env.generate_address("h"))
+    v2 = boa.load(os.path.join(SRC, "NoxToken.vy"), "NOX", "NOX", 18, MAX_SUPPLY - 1,
+                  boa.env.generate_address("h"))
+    assert v2.MAX_SUPPLY() == MAX_SUPPLY
 
 
 class Claims(RuleBasedStateMachine):

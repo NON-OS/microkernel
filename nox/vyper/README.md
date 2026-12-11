@@ -129,7 +129,8 @@ configuration. The configuration gives:
 
 - the deployer address and next nonce;
 - the snapshot built by `tools/snapshot_root.py` from the old token
-  balances at one block, and NOX v2 name, symbol and decimals, which must
+  balances at one block, announced in advance, with every holder that has
+  code named (the tool lists them with their balances), and NOX v2 name, symbol and decimals, which must
   be that of the old token;
 - the treasury and team addresses;
 - the TPM enrolment roots;
