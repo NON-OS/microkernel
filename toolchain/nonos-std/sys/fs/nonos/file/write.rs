@@ -20,7 +20,7 @@
 
 use super::File;
 use crate::io::{self, IoSlice};
-use crate::sys::fs::nonos::transport::{BODY_OFF, OP_WRITE, call, getpid, read_u32};
+use crate::sys::fs::nonos::transport::{call, getpid, BODY_OFF, OP_WRITE};
 use crate::vec::Vec;
 
 // The most one OP_WRITE carries: the store payload ceiling
@@ -29,16 +29,30 @@ use crate::vec::Vec;
 // cannot hold, and the call failed outright; a write takes what fits and
 // says how much, as write may, and write_all sends the rest.
 const MAX_WRITE: usize = 65536 - 8;
+const WRITE_COUNT_BYTES: usize = 4;
 
 impl File {
+    /// Write one VFS payload and refuse a reply that cannot describe the write.
     pub fn write(&self, buf: &[u8]) -> io::Result<usize> {
         let buf = &buf[..buf.len().min(MAX_WRITE)];
         let mut body = Vec::with_capacity(8 + buf.len());
         body.extend_from_slice(&getpid().to_le_bytes());
         body.extend_from_slice(&self.fd.to_le_bytes());
         body.extend_from_slice(buf);
-        let rx = call(self.port, OP_WRITE, &body, 8)?;
-        Ok(read_u32(&rx, BODY_OFF) as usize)
+        // Leave one byte of space to distinguish an oversized body from a count.
+        let rx = call(self.port, OP_WRITE, &body, WRITE_COUNT_BYTES + 1)?;
+        let count = rx.get(BODY_OFF..).and_then(|bytes| bytes.try_into().ok());
+        let Some(count) = count else {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid VFS write reply size"));
+        };
+        let written = u32::from_le_bytes(count) as usize;
+        if written > buf.len() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "VFS write count exceeds request",
+            ));
+        }
+        Ok(written)
     }
 
     pub fn write_vectored(&self, bufs: &[IoSlice<'_>]) -> io::Result<usize> {
