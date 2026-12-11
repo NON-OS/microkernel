@@ -77,6 +77,16 @@ design they change is in [design.md](design.md).
   batch, out of L1; thirty-two activations at a time, as the matmul does
   for untiled classes, took pp512 from 68.4 to 92.8 tok/s (+36%, three
   faster) against llama 102.7 (0.90x).
+- **Q6_K in AVX2 tile pass.** Eight rows a register as for Q4_K, each
+  value plus 32 as an unsigned byte, two steps added in i16 (at most
+  32,256) before one `vpmaddwd` by the sixteen values' scale; the 32 the
+  values carry comes back out of the group sums by one `vpmaddwd` a
+  scale pair. A single activation keeps the row kernel, since the tile
+  would spend each load on three empty activations (decode fell 1.5%
+  until it did). pp512, three pairs, 93.6 to 102.7 tok/s (three
+  faster) against the AVX2 build of llama.cpp at 101.3 in the same loop
+  (1.01x); a second set on the final build 84.5 against 79.9 (1.06x,
+  three of three). pp2048, two pairs, 73.6 to 78.5 against 85.8 (0.91x).
 
 ## Set aside
 
@@ -154,3 +164,8 @@ it; none won, so none is in the engine.
   68.5 to 68.8 tok/s (two faster), llama.cpp built for AVX2 alone at
   100.8 in the same loop. Q6_K is about 11% of the prefill of the class, too
   little for its fold to show.
+- **Eight activations a weight load in AVX2 tile pass.** The Q4_K
+  the sums of the tile for eight activations at a time instead of four halve the
+  weight loads but hold sixteen accumulators, more than the sixteen
+  registers leave room for: pp512, three pairs, 87.8 to 85.2 tok/s
+  against the AVX2 build of llama.cpp at 92.5.

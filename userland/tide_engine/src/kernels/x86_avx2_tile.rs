@@ -20,7 +20,7 @@
 //! one vpmaddwd scales them into i32, exact; the minimums' sums come from
 //! the group of the activation sums the same way. Lane r then folds row r
 //! block term in `fold::q4_k_step` order, so each output has the bits of
-//! the row kernels. Q8_0 and Q6_K go row by row.
+//! the row kernels. Q6_K takes `x86_avx2_tile_q6`; Q8_0 goes row by row.
 
 use super::batch::{ActRow, BatchKind};
 use super::x86_avx2_tile_pack::{eight, ROWS};
@@ -44,6 +44,12 @@ pub(super) fn rows(
         // SAFETY: reached only through the AVX2 table, which `kernels`
         // hands out once CPUID shows AVX2 and F16C.
         BatchKind::Q4K => unsafe { q4_k(w, row_bytes, acts, packed, out) },
+        // SAFETY: as Q4_K: the AVX2 table alone reaches this. A single
+        // activation, as in decode, keeps the row kernel: the tile pass
+        // would spend a load on three empty activations.
+        BatchKind::Q6K if acts.len() > 1 => unsafe {
+            super::x86_avx2_tile_q6::q6_k(w, row_bytes, acts, packed, out)
+        },
         // Thirty-two activations at a time, as `forward::matmul` hands the
         // untiled classes theirs: a slice stays in L1 while the rows sweep it.
         _ => {
