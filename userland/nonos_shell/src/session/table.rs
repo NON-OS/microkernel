@@ -25,17 +25,19 @@ use super::help::help;
 use super::history::history;
 use super::names::{alias, kind, unalias};
 use super::release::version;
-use super::script::is_name;
 use super::who::{role_allows, whoami};
-use super::{Session, VAR_REFUSED};
+use super::Session;
 use crate::builtin::{
-    attest, b64, clock, diff, dns, echo, ed25519, hash, hex, mem, path, ping, printf, ps, rand,
-    seq, service, test,
+    attest, b64, clock, diff, dns, echo, ed25519, hash, hex, mem, path, ping, printf, prove, ps,
+    rand, seq, service, test, verify,
 };
 use crate::host::Host;
-use crate::out::{ShellOut, Tone};
+use crate::out::ShellOut;
+pub use own::CLEAR;
+use own::{assign, clear, exit};
 use vars::{env, read, set, unset};
 
+mod own;
 mod vars;
 
 pub(super) enum Done {
@@ -69,6 +71,7 @@ pub const NAMES: &[&[u8]] = &[
     b"pcr",
     b"ping",
     b"printf",
+    b"prove",
     b"ps",
     b"rand",
     b"read",
@@ -82,6 +85,7 @@ pub const NAMES: &[&[u8]] = &[
     b"unalias",
     b"unset",
     b"uptime",
+    b"verify",
     b"version",
     b"which",
     b"whoami",
@@ -121,6 +125,8 @@ pub(super) fn call(
         b"nslookup" => dns::nslookup(out, host, w),
         b"ping" => ping::run(out, host, w),
         b"ed25519" => ed25519::run(out, host, w),
+        b"prove" => return Done::Status(prove::prove(out, host, w)),
+        b"verify" => return Done::Status(verify::verify(out, host, w)),
         b"true" => true,
         b"false" => false,
         b"test" => return Done::Status(test::run(out, w)),
@@ -140,39 +146,4 @@ pub(super) fn call(
         other => return assign(s, out, other, w.len()),
     };
     Done::Status(i32::from(!ok))
-}
-
-fn exit(out: &mut dyn ShellOut, w: &[&[u8]]) -> Done {
-    match w.get(1).map(|c| core::str::from_utf8(c).ok().and_then(|c| c.parse::<i32>().ok())) {
-        None => Done::Exit(0),
-        Some(Some(code)) if w.len() == 2 => Done::Exit(code),
-        _ => {
-            out.writeln(b"usage: exit [status]");
-            Done::Status(2)
-        }
-    }
-}
-
-/// The cursor home and the screen erased, for the terminal at the other
-/// end; a session keeps no screen of its own.
-pub const CLEAR: &[u8] = b"\x1b[H\x1b[2J";
-
-fn clear(out: &mut dyn ShellOut) -> bool {
-    out.writeln(CLEAR);
-    true
-}
-
-/// `NAME=VALUE` alone sets a variable; any other word is not a command.
-fn assign(s: &mut Session, out: &mut dyn ShellOut, word: &[u8], words: usize) -> Done {
-    if let Some(eq) = word.iter().position(|c| *c == b'=') {
-        if words == 1 && is_name(&word[..eq]) {
-            if s.set_var(&word[..eq], &word[eq + 1..]) {
-                return Done::Status(0);
-            }
-            out.writeln(VAR_REFUSED);
-            return Done::Status(1);
-        }
-    }
-    out.styled(&[(Tone::Name, word), (Tone::Bad, b": command not found")]);
-    Done::Status(127)
 }

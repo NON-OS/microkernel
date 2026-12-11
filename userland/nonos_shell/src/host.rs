@@ -16,64 +16,21 @@
 
 //! What a builtin may ask of the machine it runs on, beyond writing lines:
 //! randomness, the clocks, memory figures, the process table, the service
-//! registry, reading a file, and on the Direct route a name lookup and an
-//! ICMP echo. The GUI terminal answers from the kernel under its own
+//! registry, reading and writing a file, a proof of the machine and the
+//! check of a bundle, and on the Direct route a name lookup and an ICMP
+//! echo. The GUI terminal answers from the kernel under its own
 //! capabilities; a headless session answers from whatever its capsule holds. Every answer may be
 //! None: a builtin whose host cannot answer says so and fails, it never
 //! guesses.
 
 use alloc::vec::Vec;
 
+mod facts;
 mod net;
+mod prove;
+pub use facts::{Attest, Mem, Proc, Service, PROOF_PATH_ONLY, PROOF_STARK};
 pub use net::{Echo, Resolve};
-
-/// Memory figures, in bytes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Mem {
-    pub total: u64,
-    pub used: u64,
-}
-
-/// One row of the process table of the machine, as the kernel shows it to the
-/// host: no counter, no capability, only who it is and what it is doing.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Proc {
-    pub pid: u32,
-    pub ppid: u32,
-    /// The state number of the kernel (`ps` names it).
-    pub state: u8,
-    pub name: Vec<u8>,
-}
-
-/// What the kernel recorded of the measurement of this boot.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Attest {
-    /// The loader checked the signature of the kernel.
-    pub kernel_sig_ok: bool,
-    pub secure_boot: bool,
-    /// The attestation of the kernel check passed.
-    pub attested: bool,
-    /// `PROOF_STARK`, `PROOF_PATH_ONLY`, or anything else for none recorded.
-    pub proof: u8,
-    pub kernel_blake3: [u8; 32],
-    pub program_hash: [u8; 32],
-}
-
-/// What the service registry of the kernel answered for one name.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Service {
-    /// Registered: the port its requests go to and the pid that serves it.
-    Found { port: u32, pid: u32 },
-    /// The registry holds no service of that name.
-    Absent,
-    /// The host could not ask the registry.
-    Unanswered,
-}
-
-/// The loader checked the STARK proof of the kernel.
-pub const PROOF_STARK: u8 = 1;
-/// A development kernel, checked on its Merkle path alone.
-pub const PROOF_PATH_ONLY: u8 = 2;
+pub use prove::{Proved, Standing, Statement, Verified, NEEDS_TERMINAL};
 
 pub trait Host {
     /// Fill `buf` from the generator of the kernel; false if it would not.
@@ -114,5 +71,21 @@ pub trait Host {
     /// Only on the Direct route: ICMP crosses no anonymity network.
     fn echo(&mut self, _dst: [u8; 4], _seq: u16) -> Echo {
         Echo::Unavailable
+    }
+    /// Prove this machine to a verifier that chose `nonce` (None: the host
+    /// draws one), calling `step` with each step and its milliseconds as it
+    /// ends, so the person sees it run. A host that cannot keeps the
+    /// default: `prove` then says so and could not check.
+    fn prove(&mut self, _nonce: Option<[u8; 32]>, _step: &mut dyn FnMut(&[u8], u64)) -> Proved {
+        Proved::Refused(NEEDS_TERMINAL.into())
+    }
+    /// Check each statement a bundle holds, on this machine.
+    fn verify_bundle(&mut self, _bundle: &[u8]) -> Verified {
+        Verified::Unchecked(NEEDS_TERMINAL.into())
+    }
+    /// Write `bytes` to `path` whole, replacing what was there; false if
+    /// it could not.
+    fn write_file(&mut self, _path: &[u8], _bytes: &[u8]) -> bool {
+        false
     }
 }
