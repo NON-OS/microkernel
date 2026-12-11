@@ -39,6 +39,8 @@ pub struct City {
     pub capsules: Vec<Capsule>,
     pub sparks: Vec<Spark>,
     pub boxes: BoxTally,
+    /// Every refusal seen, a box counted by what it refused.
+    pub refusals: u64,
     pub power: Power,
     pub ships: Vec<Ship>,
     pub hall: Hall,

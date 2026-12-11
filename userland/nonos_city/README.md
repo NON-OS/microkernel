@@ -64,11 +64,20 @@ sparks and sailing are functions of `now` and the records' times. An empty
 city looks the same at every moment. The renderer uses integers only,
 including square roots and the circle table.
 
+## Following and counting
+
+- `Follow::catch_up(log)`: folds only the records a growing log gained since
+  the last call. The capsule calls it after each look.
+- `Stats::of(&city)`: the figures the display shows, each counted from the
+  the state of the city.
+
 ## Tests
 
 - `tests/layout.rs`: the spiral, plots and districts.
 - `tests/fold.rs` and `tests/fold_hall.rs`: what each kind does to the
   state.
 - `tests/render.rs`: mixing, camera fit, diamond symmetry, prism faces.
+- `tests/follow.rs`: following a growing log equals replaying it; the
+  the numbers of the display.
 
 Whole-frame proofs and the benchmark are in `userland/city_proofs`.

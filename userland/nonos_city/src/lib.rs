@@ -21,8 +21,12 @@
 
 extern crate alloc;
 
+mod follow;
 pub mod render;
+mod stats;
 pub mod world;
 
+pub use follow::Follow;
 pub use render::{render, Frame, Renderer};
+pub use stats::Stats;
 pub use world::City;

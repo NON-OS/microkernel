@@ -71,12 +71,14 @@ impl City {
             self.capsules[at].killed = true;
             self.capsules[at].exited_ms = Some(t);
         }
+        self.refusals += 1;
         let spark = Spark { t_ms: t, capsule, killed: e.killed, weight: 1 };
         keep_last(&mut self.sparks, spark, SPARKS_KEPT);
     }
 
     pub(crate) fn box_run(&mut self, t: u64, e: &BoxRun<'_>) {
         self.boxes = e.refused;
+        self.refusals += e.total() as u64;
         if e.total() > 0 {
             let spark = Spark { t_ms: t, capsule: None, killed: false, weight: e.total() };
             keep_last(&mut self.sparks, spark, SPARKS_KEPT);
