@@ -56,7 +56,8 @@ pub fn rename(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     if is_read_only(&old) || is_read_only(&new) || encloses_read_only(&old) {
         return encode_response(OP_RENAME, req.flags, req.request_id, EACCES, &[]);
     }
-    if store.held_by_another(&old, pid) || store.held_by_another(&new, pid) {
+    // A directory renamed moves every pack under it (fdtable/held.rs).
+    if store.held_under_another(&old, pid) || store.held_under_another(&new, pid) {
         return encode_response(OP_RENAME, req.flags, req.request_id, EBUSY, &[]);
     }
     // A byte after the new name asks for the replace of POSIX: 1 moves a file onto

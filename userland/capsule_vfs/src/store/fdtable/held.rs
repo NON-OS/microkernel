@@ -36,4 +36,24 @@ impl Store {
         let Some(idx) = self.find(path) else { return false };
         self.fds.iter().flatten().any(|fd| fd.file_idx == idx && fd.owner_pid != owner)
     }
+
+    /// Whether a process other than `owner` holds a pack at `path` or
+    /// anywhere under it: a directory removed or renamed takes every name
+    /// below it, so its packs are as held as if each were named
+    /// (NKA-2026-131).
+    pub fn held_under_another(&self, path: &str, owner: u32) -> bool {
+        self.fds.iter().flatten().filter(|fd| fd.owner_pid != owner).any(|fd| {
+            self.files.get(fd.file_idx).is_some_and(|f| {
+                f.name.starts_with(HELD_PREFIX) && within(&f.name, path)
+            })
+        })
+    }
+}
+
+/// Whether `name` is `dir` or below it, as whole components.
+pub fn within(name: &str, dir: &str) -> bool {
+    match name.strip_prefix(dir) {
+        Some(rest) => rest.is_empty() || rest.starts_with('/') || dir.ends_with('/'),
+        None => false,
+    }
 }

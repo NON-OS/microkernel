@@ -19,14 +19,14 @@ use core::str;
 
 use super::path::{encloses_read_only, is_read_only, normalize};
 use super::util::{map_store_err, split_caller};
-use crate::protocol::{encode_response, Request, EACCES, EINVAL, MAX_PATH_BYTES, OP_RMDIR};
+use crate::protocol::{encode_response, Request, EACCES, EBUSY, EINVAL, MAX_PATH_BYTES, OP_RMDIR};
 use crate::store::Store;
 
 // Payload: u32 caller_pid, u8 path_len, path bytes, u8 recursive. A non-zero
 // recursive byte removes the whole subtree of the directory; otherwise a non-empty
 // directory returns ENOTEMPTY.
 pub fn rmdir(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
-    let (_pid, rest) = match split_caller(req.payload, sender_pid) {
+    let (pid, rest) = match split_caller(req.payload, sender_pid) {
         Ok(v) => v,
         Err(s) => return encode_response(OP_RMDIR, req.flags, req.request_id, s, &[]),
     };
@@ -47,6 +47,10 @@ pub fn rmdir(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     };
     if is_read_only(&path) || encloses_read_only(&path) {
         return encode_response(OP_RMDIR, req.flags, req.request_id, EACCES, &[]);
+    }
+    // Removing a directory takes every pack under it (fdtable/held.rs).
+    if store.held_under_another(&path, pid) {
+        return encode_response(OP_RMDIR, req.flags, req.request_id, EBUSY, &[]);
     }
     match store.rmdir(&path, recursive) {
         Ok(()) => encode_response(OP_RMDIR, req.flags, req.request_id, 0, &[]),

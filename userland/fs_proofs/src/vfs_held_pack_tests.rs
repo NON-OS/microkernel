@@ -67,6 +67,10 @@ fn the_hold_is_the_packs_alone() {
     assert!(!s.held_by_another("/home/nonos/a.txt", INSTALL), "any other file is as it was");
 }
 
+/// A held pack is held under every directory above it.
+#[path = "vfs_held_tree_tests.rs"]
+mod tree_hold;
+
 /// A run that holds the packs of a large app, beside the hold rule above.
 #[path = "vfs_run_hold_tests.rs"]
 mod run_hold;
