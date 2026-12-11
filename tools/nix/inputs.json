@@ -5634,6 +5634,12 @@
   "md": [],
   "signed": []
  },
+ "userland/city_neon": {
+  "exclude": [],
+  "include": [],
+  "md": [],
+  "signed": []
+ },
  "userland/city_proofs": {
   "exclude": [
    "userland/toolkit/image_tests"
@@ -5651,11 +5657,13 @@
    "userland/capsule_city/src/city/timeline.rs",
    "userland/capsule_install/brand/src/scale_rule.rs",
    "userland/city_proofs",
+   "userland/city_scene",
    "userland/demo_screen_proofs/tests/screens/png.rs",
    "userland/libc",
    "userland/nonos_city",
    "userland/nonos_eventlog",
    "userland/nonos_hash",
+   "userland/nonos_scene",
    "userland/nonos_surface/src/present.rs",
    "userland/nonos_surface/src/swap_driver.rs",
    "userland/nonos_surface/src/swap_present.rs",
@@ -5671,7 +5679,15 @@
  },
  "userland/city_scene": {
   "exclude": [],
-  "include": [],
+  "include": [
+   ".cargo",
+   "abi/event_log.toml",
+   "userland/city_scene",
+   "userland/nonos_city",
+   "userland/nonos_eventlog",
+   "userland/nonos_hash",
+   "userland/nonos_scene"
+  ],
   "md": [],
   "signed": []
  },
