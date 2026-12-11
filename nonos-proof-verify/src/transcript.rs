@@ -19,7 +19,7 @@
 //! slots and the pad seed alone: leaves in slot order, the rest padded with
 //! Pad leaves from the seed, committed at the gates' depth.
 
-use nonos_attest_path::{digest_to_bytes, leaf, pad_leaf, Poseidon, Tree};
+use nonos_attest_path::{digest_to_bytes, Poseidon, Tree};
 
 use crate::check::DEPTH;
 use crate::measure::{Slot, BOOT_EPOCH, POLICY_EPOCH};
@@ -92,10 +92,7 @@ pub fn rebuild(slots: &[Slot], seed: &[u8; 32]) -> Result<[u8; 32], String> {
         return Err(format!("{} slots, want 1 to {LEAVES}", slots.len()));
     }
     let h = Poseidon::new();
-    let mut leaves: Vec<_> = (0..LEAVES as u32).map(|i| pad_leaf(&h, seed, i)).collect();
-    for (at, s) in leaves.iter_mut().zip(slots) {
-        *at = leaf(&h, s.kind(), &s.context()).ok_or("a slot has no leaf")?;
-    }
+    let leaves = crate::leaves::of(&h, slots, seed, LEAVES)?;
     let tree = Tree::commit(&h, &leaves, DEPTH).ok_or("the tree does not commit")?;
     Ok(digest_to_bytes(&tree.root().ok_or("the tree has no root")?))
 }

@@ -42,9 +42,9 @@ fn refused(r: Result<Proof, Refused>) -> Refused {
 
 #[test]
 fn the_honest_trailers_pass() {
-    let caps = root(&fx("caps_root.bin"));
-    let a = bytes(&fx("a.trailer"));
-    let b = bytes(&fx("b.trailer"));
+    let caps = root(&fx("caps_root_v4.bin"));
+    let a = bytes(&fx("a_v4.trailer"));
+    let b = bytes(&fx("b_v4.trailer"));
     assert_eq!(
         check_v4(&caps, Kind::Capsule, &capsule_ctx("a.elf", CAPS_A), &a, false),
         Ok(Proof::Stark)
@@ -66,9 +66,9 @@ fn the_honest_trailers_pass() {
 /// whole proof, each flipped by every one-bit mask in turn of a few.
 #[test]
 fn a_flipped_byte_anywhere_is_refused() {
-    let caps = root(&fx("caps_root.bin"));
+    let caps = root(&fx("caps_root_v4.bin"));
     let ctx = capsule_ctx("a.elf", CAPS_A);
-    let honest = bytes(&fx("a.trailer"));
+    let honest = bytes(&fx("a_v4.trailer"));
     let head = 13 + 266 + 4;
     let mut at: Vec<usize> = (0..head).collect();
     let body = honest.len() - head;
@@ -86,7 +86,7 @@ fn a_flipped_byte_anywhere_is_refused() {
 #[test]
 fn the_wrong_root_is_refused() {
     let ctx = capsule_ctx("a.elf", CAPS_A);
-    let a = bytes(&fx("a.trailer"));
+    let a = bytes(&fx("a_v4.trailer"));
     for r in [fx("kernel_root.bin"), fx("dev_root.bin"), trust("policy/zk_capsule_policy_root.bin")]
     {
         assert_eq!(
@@ -95,15 +95,15 @@ fn the_wrong_root_is_refused() {
             "{r}"
         );
     }
-    let mut near = root(&fx("caps_root.bin"));
+    let mut near = root(&fx("caps_root_v4.bin"));
     near[0] ^= 1;
     assert_eq!(refused(check_v4(&near, Kind::Capsule, &ctx, &a, false)), Refused::Path);
 }
 
 #[test]
 fn a_swapped_image_is_refused() {
-    let caps = root(&fx("caps_root.bin"));
-    let a = bytes(&fx("a.trailer"));
+    let caps = root(&fx("caps_root_v4.bin"));
+    let a = bytes(&fx("a_v4.trailer"));
     // The image of B with A capabilities, B image and capabilities, those of the kernel.
     for ctx in [
         capsule_ctx("b.elf", CAPS_A),
@@ -121,8 +121,8 @@ fn a_swapped_image_is_refused() {
 
 #[test]
 fn every_changed_capability_bit_is_refused() {
-    let caps = root(&fx("caps_root.bin"));
-    let a = bytes(&fx("a.trailer"));
+    let caps = root(&fx("caps_root_v4.bin"));
+    let a = bytes(&fx("a_v4.trailer"));
     let m = blake3_of(&bytes(&fx("a.elf")));
     for bit in 0..64 {
         let ctx = capsule_context(&m, CAPS_A ^ (1 << bit), 1);
@@ -136,9 +136,9 @@ fn every_changed_capability_bit_is_refused() {
 
 #[test]
 fn another_epoch_is_refused() {
-    let caps = root(&fx("caps_root.bin"));
+    let caps = root(&fx("caps_root_v4.bin"));
     let m = blake3_of(&bytes(&fx("a.elf")));
-    let a = bytes(&fx("a.trailer"));
+    let a = bytes(&fx("a_v4.trailer"));
     for epoch in [0, 2, u64::MAX] {
         let ctx = capsule_context(&m, CAPS_A, epoch);
         assert_eq!(refused(check_v4(&caps, Kind::Capsule, &ctx, &a, false)), Refused::Path);
@@ -153,9 +153,9 @@ fn another_epoch_is_refused() {
 
 #[test]
 fn a_cut_or_extended_trailer_is_refused() {
-    let caps = root(&fx("caps_root.bin"));
+    let caps = root(&fx("caps_root_v4.bin"));
     let ctx = capsule_ctx("a.elf", CAPS_A);
-    let honest = bytes(&fx("a.trailer"));
+    let honest = bytes(&fx("a_v4.trailer"));
     let mut cuts: Vec<usize> = (0..300).collect();
     cuts.extend((1..64).map(|i| i * honest.len() / 64));
     cuts.push(honest.len() - 1);
@@ -175,9 +175,9 @@ fn a_cut_or_extended_trailer_is_refused() {
 
 #[test]
 fn another_kind_is_refused() {
-    let caps = root(&fx("caps_root.bin"));
+    let caps = root(&fx("caps_root_v4.bin"));
     let ctx = capsule_ctx("a.elf", CAPS_A);
-    let a = bytes(&fx("a.trailer"));
+    let a = bytes(&fx("a_v4.trailer"));
     // Checked as a kernel or a loader, and with its kind byte rewritten.
     for k in [Kind::Kernel, Kind::Bootloader, Kind::Pad] {
         assert_eq!(refused(check_v4(&caps, k, &ctx, &a, false)), Refused::Malformed);
@@ -204,9 +204,9 @@ fn another_kind_is_refused() {
 /// folds for B, is refused by the verifier.
 #[test]
 fn a_proof_from_another_slot_is_refused() {
-    let caps = root(&fx("caps_root.bin"));
-    let a = bytes(&fx("a.trailer"));
-    let b = bytes(&fx("b.trailer"));
+    let caps = root(&fx("caps_root_v4.bin"));
+    let a = bytes(&fx("a_v4.trailer"));
+    let b = bytes(&fx("b_v4.trailer"));
     let (head, path) = (13, 266);
     let mut spliced = b[..head + path].to_vec();
     spliced.extend_from_slice(&a[head + path..]);
@@ -218,18 +218,18 @@ fn a_proof_from_another_slot_is_refused() {
 
 #[test]
 fn a_development_trailer_is_refused_unless_allowed_and_never_a_stark() {
-    let dev = root(&fx("dev_root.bin"));
+    let dev = root(&fx("dev_root_v1.bin"));
     let ctx = capsule_ctx("a.elf", CAPS_A);
-    let a = bytes(&fx("a.dev"));
+    let a = bytes(&fx("a_v1.dev"));
     assert_eq!(refused(check_v4(&dev, Kind::Capsule, &ctx, &a, false)), Refused::PathOnlyRefused);
     assert_eq!(check_v4(&dev, Kind::Capsule, &ctx, &a, true), Ok(Proof::PathOnly));
     // The same path folds only under its own root and for its own context.
-    let caps = root(&fx("caps_root.bin"));
+    let caps = root(&fx("caps_root_v4.bin"));
     assert_eq!(refused(check_v4(&caps, Kind::Capsule, &ctx, &a, true)), Refused::Path);
     let other = capsule_ctx("a.elf", CAPS_B);
     assert_eq!(refused(check_v4(&dev, Kind::Capsule, &other, &a, true)), Refused::Path);
     // A the path of v4 trailer, lifted out alone, is a development trailer.
-    let lifted = bytes(&fx("a.trailer"))[13..13 + 266].to_vec();
+    let lifted = bytes(&fx("a_v4.trailer"))[13..13 + 266].to_vec();
     assert_eq!(
         refused(check_v4(&caps, Kind::Capsule, &ctx, &lifted, false)),
         Refused::PathOnlyRefused
@@ -239,7 +239,7 @@ fn a_development_trailer_is_refused_unless_allowed_and_never_a_stark() {
 #[test]
 fn a_root_that_is_not_canonical_is_refused_before_any_proof() {
     let ctx = capsule_ctx("a.elf", CAPS_A);
-    let a = bytes(&fx("a.trailer"));
+    let a = bytes(&fx("a_v4.trailer"));
     assert_eq!(refused(check_v4(&[0xff; 32], Kind::Capsule, &ctx, &a, false)), Refused::Path);
 }
 
@@ -247,9 +247,9 @@ fn a_root_that_is_not_canonical_is_refused_before_any_proof() {
 /// inserted or removed anywhere. None passes.
 #[test]
 fn random_mutants_never_pass() {
-    let caps = root(&fx("caps_root.bin"));
+    let caps = root(&fx("caps_root_v4.bin"));
     let ctx = capsule_ctx("a.elf", CAPS_A);
-    let honest = bytes(&fx("a.trailer"));
+    let honest = bytes(&fx("a_v4.trailer"));
     let mut rng = Rng(0x9e37_79b9_7f4a_7c15);
     for _ in 0..600 {
         let mut t = honest.clone();

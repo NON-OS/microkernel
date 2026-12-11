@@ -17,7 +17,7 @@
 //! The check itself: the four steps every gate runs, in the gates' order, with
 //! the gates' own crates. Nothing here proves or folds on its own.
 
-use nonos_attest_path::{parse_v4, root_words, verify, Kind, MAGIC};
+use nonos_attest_path::{parse_v4, root_words, verify, verify_v5, Kind, MAGIC, MAGIC_V5};
 use nox_verify::statements::ATTEST;
 
 pub use super::refused::Refused;
@@ -34,6 +34,34 @@ pub enum Proof {
     /// A development trailer: the path alone, no STARK. Only a development
     /// image gates take it; a release refuses it.
     PathOnly,
+    /// A v5 trailer: the slot-bound path alone, folded natively, which every
+    /// policy takes for a capsule.
+    Native,
+}
+
+impl Proof {
+    /// Whether a release may carry it: a STARK or a native path, never a
+    /// development path.
+    pub fn releases(self) -> bool {
+        matches!(self, Proof::Stark | Proof::Native)
+    }
+
+    /// How the JSON report names it.
+    pub fn tag(self) -> &'static str {
+        match self {
+            Proof::Stark => "stark",
+            Proof::PathOnly => "path-only",
+            Proof::Native => "native",
+        }
+    }
+}
+
+#[cfg(feature = "release-roots")]
+impl crate::report::Outcome {
+    /// Verified in a form a release may carry.
+    pub fn releases(&self) -> bool {
+        matches!(self, crate::report::Outcome::Verified(p) if p.releases())
+    }
 }
 
 /// The kind number of the statement for a leaf kind, as the gates name it. A
@@ -59,6 +87,9 @@ pub fn check_v4(
     t: &[u8],
     allow_path_only: bool,
 ) -> Result<Proof, Refused> {
+    if t.starts_with(&MAGIC_V5) {
+        return verify_v5(root, kind, ctx, t).then_some(Proof::Native).ok_or(Refused::Path);
+    }
     if t.starts_with(&MAGIC) {
         if !allow_path_only {
             return Err(Refused::PathOnlyRefused);

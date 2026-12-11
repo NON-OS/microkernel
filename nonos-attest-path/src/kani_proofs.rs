@@ -55,3 +55,21 @@ fn v3_path_never_panics_and_has_no_spare_direction_bits() {
         assert!(p.right(0).is_some() && p.right(1).is_some());
     }
 }
+
+/// `slot_of`, the v5 shape check every gate runs before any hash: for every
+/// input up to one byte past the layout, it names a slot only for exactly
+/// the v5 magic, a depth byte of 8 and the exact length, and that slot is
+/// the last byte.
+#[kani::proof]
+fn v5_shape_accepts_only_its_layout() {
+    use crate::v5::{slot_of, DEPTH_V5, LEN_V5, MAGIC_V5};
+    let t: [u8; LEN_V5 + 1] = kani::any();
+    let len: usize = kani::any();
+    kani::assume(len <= LEN_V5 + 1);
+    if let Some(slot) = slot_of(&t[..len]) {
+        assert_eq!(len, LEN_V5);
+        assert!(t[..8] == MAGIC_V5);
+        assert_eq!(t[8] as usize, DEPTH_V5);
+        assert_eq!(slot, t[LEN_V5 - 1]);
+    }
+}

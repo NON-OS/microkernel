@@ -28,14 +28,18 @@ pub struct Policy {
 }
 
 /*
- * Leaves in slot order, the rest padded with Pad leaves drawn from the tree
- * pad seed. Every slot leaves as a v4 trailer: its path, checked with the gate
- * own fold, and a STARK proof of the same slot, checked with the gates'
- * verifier. A trailer that would be refused at boot is an error here instead.
+ * Leaves in slot order, the rest padded with Pad leaves drawn from the pad
+ * seed of the tree. A capsule tree is enrolled natively (native.rs): v5 paths,
+ * no proof. A kernel or bootloader slot leaves as a v4 trailer: its path,
+ * checked with the gate fold, and a STARK proof of the same slot, checked with
+ * the verifier of the gates. A trailer the boot would refuse is an error here.
  */
 pub fn enroll(slots: &[Slot], pad_seed: &[u8; 32]) -> Result<Policy, String> {
     if slots.is_empty() || slots.len() > LEAVES {
         return Err(format!("{} slots, want 1 to {LEAVES}", slots.len()));
+    }
+    if slots.iter().all(|s| matches!(s, Slot::Capsule(..))) {
+        return crate::native::enroll_native(slots, pad_seed);
     }
     let h = Poseidon::new();
     let mut leaves: Vec<_> = (0..LEAVES as u32).map(|i| pad_leaf(&h, pad_seed, i)).collect();

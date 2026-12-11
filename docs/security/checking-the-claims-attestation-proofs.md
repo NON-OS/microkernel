@@ -53,7 +53,7 @@ root a3189f36...b1a8  the release capsule policy root (nonos-data/trust/policy/z
 transcript ...zk_capsule_policy_root.bin.transcript: 115 slots, root reproduced
 VERIFIED      capsule slot 30  nonos-data/trust/capsules/about.zk_trailer.bin  (path and STARK)
 ...
-verdict: VERIFIED, 115 of 115, release root, STARK proofs
+verdict: VERIFIED, 115 of 115, release root, release trailers
 ```
 
 For any root other than the three committed in `nonos-data/trust/policy`, the

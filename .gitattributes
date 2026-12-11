@@ -3,3 +3,10 @@ nonos-ci/run-static-checks.sh merge=union
 *.S linguist-language=Assembly
 *.s linguist-language=Assembly
 *.inc linguist-language=Assembly
+
+# Trust artifacts and proof fixtures are bytes, never text: a short trailer
+# has no NUL for git to tell, and its diff would be read as UTF-8.
+nonos-data/trust/**/*.bin binary
+nonos-proof-verify/tests/fixture/*.trailer binary
+nonos-proof-verify/tests/fixture/*.dev binary
+nonos-proof-verify/tests/fixture/*.bin binary

@@ -141,12 +141,12 @@ impl Report {
         self.root.as_ref().and_then(release_of)
     }
 
-    /// The verdict of a release: verified, under a committed release root, with
-    /// every trailer a STARK. A development trailer or root is never one.
+    /// A release verdict: verified, under a committed release root, with
+    /// every trailer a STARK or a native path. A development one never is.
     pub fn release(&self) -> bool {
         self.verdict() == Verdict::Verified
             && self.release_root().is_some()
-            && self.subjects.iter().all(|s| s.outcome == Outcome::Verified(Proof::Stark))
+            && self.subjects.iter().all(|s| s.outcome.releases())
     }
 
     pub fn text(&self) -> String {
@@ -170,7 +170,7 @@ impl Report {
         let count = |v| self.subjects.iter().filter(|x| x.outcome.verdict() == v).count();
         s += &match self.verdict() {
             Verdict::Verified if self.release() => {
-                format!("verdict: VERIFIED, {total} of {total}, release root, STARK proofs\n")
+                format!("verdict: VERIFIED, {total} of {total}, release root, release trailers\n")
             }
             Verdict::Verified => format!(
                 "verdict: VERIFIED, {total} of {total}, NOT A RELEASE ({})\n",
@@ -242,6 +242,7 @@ fn line(x: &Subject, release: Option<&Release>) -> String {
     let t = shown(&x.trailer);
     let mut s = match &x.outcome {
         Outcome::Verified(Proof::Stark) => format!("VERIFIED      {what}  {t}  (path and STARK)"),
+        Outcome::Verified(Proof::Native) => format!("VERIFIED      {what}  {t}  (native path)"),
         Outcome::Verified(Proof::PathOnly) => format!(
             "VERIFIED      {what}  {t}  (path only: a development trailer, no STARK, never a release)"
         ),
@@ -274,8 +275,7 @@ pub fn shown(s: &str) -> String {
 fn subject_json(x: &Subject) -> String {
     let opt = |o: Option<String>| o.unwrap_or_else(|| "null".into());
     let (proof, stage, code, reason) = match &x.outcome {
-        Outcome::Verified(Proof::Stark) => (q("stark"), None, None, None),
-        Outcome::Verified(Proof::PathOnly) => (q("path-only"), None, None, None),
+        Outcome::Verified(p) => (q(p.tag()), None, None, None),
         Outcome::Failed(f) => {
             ("null".into(), Some(q(f.stage)), Some(f.code.to_string()), Some(q(&f.reason)))
         }

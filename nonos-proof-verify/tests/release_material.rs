@@ -64,7 +64,7 @@ fn every_committed_capsule_trailer_verifies_under_the_release_root() {
     let mut slots: Vec<u64> = results
         .iter()
         .map(|r| {
-            assert_eq!(r["proof"], "stark", "{r}");
+            assert_eq!(r["proof"], "native", "{r}");
             assert_eq!(r["kind"], "capsule");
             r["slot"].as_u64().unwrap()
         })

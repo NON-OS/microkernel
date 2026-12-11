@@ -66,8 +66,12 @@ fuzz_target!(|data: &[u8]| {
         let root = if t.starts_with(b"NZKPATH1") { DEV_ROOT } else { ROOT };
         match check_v4(&root, Kind::Capsule, &ctx, &t, allow_dev) {
             Ok(Proof::Stark) => assert!(t == HONEST, "a trailer other than the honest one passed"),
+            Ok(Proof::Native) => panic!("no v5 trailer folds to this root"),
             Ok(Proof::PathOnly) => {
-                assert!(allow_dev && t == HONEST_DEV, "a development path passed unasked or altered")
+                assert!(
+                    allow_dev && t == HONEST_DEV,
+                    "a development path passed unasked or altered"
+                )
             }
             Err(r) => {
                 let _ = (r.stage(), r.code(), r.reason());

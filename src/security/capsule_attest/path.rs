@@ -14,22 +14,27 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The spawn gate. A capsule ships a v4 trailer: the path from its leaf to the
-//! kernel policy root, and a STARK proof of the same slot. The gate computes the
-//! leaf context itself from the ELF it is about to run, the capabilities it is
-//! about to grant and the policy epoch, folds the path, then checks the proof
-//! over the words of the statement built from that same context. Both must hold, and
-//! the trusted root is always the kernel, those of never the trailer.
+//! The spawn gate. A capsule ships a v5 trailer (NZKPATH2): the eight siblings
+//! from its leaf, bound to its slot, to the kernel policy root. The gate builds
+//! the context of the leaf itself from the ELF it is about to run, the
+//! capabilities it is about to grant and the policy epoch, rebuilds the leaf at
+//! the slot the trailer names, folds the siblings and compares with the root
+//! of the kernel, never one the trailer carries. Every input is public, so no
+//! proof is checked; any other trailer is refused.
 
 use super::error::AttestError;
-use super::layout::{POLICY_EPOCH, POLICY_TREE_DEPTH};
-use nonos_attest_path::{capsule_context, parse_v4, root_words, verify, Kind};
-use nox_verify::attest::{words, KIND_CAPSULE};
-use nox_verify::statements::ATTEST;
+use super::layout::POLICY_EPOCH;
+use nonos_attest_path::{capsule_context, verify_v5, Kind, MAGIC_V5};
+#[cfg(feature = "nonos-dev-attest")]
+use {
+    super::format::verify_attestation,
+    super::layout::POLICY_TREE_DEPTH,
+    nonos_attest_path::{parse_v4, root_words, verify},
+    nox_verify::attest::{words, KIND_CAPSULE},
+    nox_verify::statements::ATTEST,
+};
 
-use super::format::verify_attestation;
-
-/// Check the v4 trailer of a capsule against `policy`, for its measurement (the
+/// Check the v5 trailer of a capsule against `policy`, for its measurement (the
 /// BLAKE3 `digest` the gate took once, in serve units), its granted
 /// capabilities and the epoch. The root is a parameter, so a capsule
 /// built on this machine clears exactly the bar a shipped one does.
@@ -37,7 +42,7 @@ use super::format::verify_attestation;
  * The check is a pure function of the trailer, the measured digest, the
  * capabilities and the root, so an acceptance is remembered under all four
  * (admission_cache) and the same four bytes-for-bytes are answered again
- * without the STARK. Any change to the image changes the digest and misses.
+ * without folding. Any change to the image changes the digest and misses.
  */
 #[must_use = "a capsule must not be spawned unless its attestation verifies"]
 pub(super) fn verify_against(
@@ -63,52 +68,42 @@ fn check_against(
     granted_caps: u64,
     policy: &[u8; 32],
 ) -> Result<[u8; 32], AttestError> {
-    #[cfg(feature = "nonos-dev-attest")]
-    if trailer.starts_with(&nonos_attest_path::MAGIC) {
-        return dev_path(trailer, digest, granted_caps, policy);
-    }
-    let v =
-        parse_v4(trailer, Kind::Capsule, ATTEST.max_proof_bytes).ok_or(AttestError::Malformed)?;
     let ctx = capsule_context(digest, granted_caps, POLICY_EPOCH);
-    if !verify(policy, POLICY_TREE_DEPTH, Kind::Capsule, &ctx, v.path) {
-        return Err(AttestError::Rejected);
+    if trailer.starts_with(&MAGIC_V5) {
+        return if verify_v5(policy, Kind::Capsule, &ctx, trailer) {
+            Ok(*digest)
+        } else {
+            Err(AttestError::Rejected)
+        };
     }
-    let root = root_words(policy).ok_or(AttestError::RootUnavailable)?;
-    let publics = words(root, &ctx, KIND_CAPSULE).ok_or(AttestError::Rejected)?;
-    verify_attestation(v.proof, &publics)?;
-    Ok(*digest)
+    #[cfg(feature = "nonos-dev-attest")]
+    if trailer.starts_with(&nonos_attest_path::MAGIC_V4) {
+        return dev_v4(trailer, digest, &ctx, policy);
+    }
+    Err(AttestError::Malformed)
 }
 
 /*
- * The capsules of a development image carry the path alone, with no STARK proof, so
- * a test image is enrolled in seconds instead of hours. Everything else is the
- * check above: the context is built here from the ELF about to run, the
- * capabilities about to be granted and the epoch, and the path must fold to
- * the root of the kernel. A capsule whose bytes, capabilities or slot differ is
- * refused exactly as a release refuses it. The nix build turns the feature on
- * only with the development policy of the loader (tools/nix/config.nix), and
- * nonos-release refuses it at compile time (src/lib.rs). nonos-production
- * takes it only beside nonos-dev-twin: the development twin takes this
- * path, and any other production pairing does not compile.
+ * A development tree enrolled before v5 still carries v4 trailers, the path
+ * and a STARK proof. A development image takes them for one more week of
+ * local trees; a release never does (nonos-release refuses the feature at
+ * compile time, src/lib.rs). The path must fold to the kernel own root and
+ * the proof verify over the words of that same context and root.
  */
 #[cfg(feature = "nonos-dev-attest")]
-fn dev_path(
+fn dev_v4(
     trailer: &[u8],
     digest: &[u8; 32],
-    granted_caps: u64,
+    ctx: &[u8],
     policy: &[u8; 32],
 ) -> Result<[u8; 32], AttestError> {
-    use core::sync::atomic::{AtomicBool, Ordering};
-    static SAID: AtomicBool = AtomicBool::new(false);
-    if !SAID.swap(true, Ordering::Relaxed) {
-        crate::sys::serial::print(
-            b"[ZK-ATTEST] development image: paths only, no STARK proofs, never a release\n",
-        );
+    let v =
+        parse_v4(trailer, Kind::Capsule, ATTEST.max_proof_bytes).ok_or(AttestError::Malformed)?;
+    if !verify(policy, POLICY_TREE_DEPTH, Kind::Capsule, ctx, v.path) {
+        return Err(AttestError::Rejected);
     }
-    let ctx = capsule_context(digest, granted_caps, POLICY_EPOCH);
-    if verify(policy, POLICY_TREE_DEPTH, Kind::Capsule, &ctx, trailer) {
-        Ok(*digest)
-    } else {
-        Err(AttestError::Rejected)
-    }
+    let root = root_words(policy).ok_or(AttestError::RootUnavailable)?;
+    let publics = words(root, ctx, KIND_CAPSULE).ok_or(AttestError::Rejected)?;
+    verify_attestation(v.proof, &publics)?;
+    Ok(*digest)
 }

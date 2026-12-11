@@ -19,13 +19,13 @@
 //! them. This only says which transcript slot to build the context from; the
 //! check then decides, so a trailer that lies about its slot is refused.
 
-use nonos_attest_path::{parse_v4, Kind, MAGIC, MAX_PROOF_V4};
+use nonos_attest_path::{parse_v4, slot_of, Kind, MAGIC, MAX_PROOF_V4};
 
 use crate::check::DEPTH;
 
 const PATH_LEN: usize = 9 + DEPTH * 32 + DEPTH.div_ceil(8);
 
-/// What a trailer says it is: the kind of a v4 trailer, or none for a development
+/// What a trailer says it is: the kind of a v4 or v5 trailer, or none for a development
 /// trailer (the path alone), and the slot its path opens.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Opens {
@@ -36,6 +36,10 @@ pub struct Opens {
 /// Read the slot a trailer opens, or `None` when it is neither a v4 trailer of
 /// a proven kind nor a development path of the gates' depth.
 pub fn opens(t: &[u8]) -> Option<Opens> {
+    // A v5 trailer is a capsule slot; its last byte is the slot.
+    if let Some(slot) = slot_of(t) {
+        return Some(Opens { kind: Some(Kind::Capsule), index: slot as usize });
+    }
     if t.starts_with(&MAGIC) {
         return Some(Opens { kind: None, index: index(t)? });
     }
