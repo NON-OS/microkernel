@@ -46,7 +46,8 @@ returns `Unsupported` loudly; nothing pretends.
 | `create_new` (O_EXCL) | real | the file service `O_EXCL`: the name is checked free and the file created in one request, so of two `create_new` of one name exactly one succeeds and the other is `AlreadyExists` |
 | `set_permissions`, `Permissions::readonly` | real | `OP_CHMOD` (0o644/0o444, directories 0o755/0o555) and the writable flag of the store |
 | `canonicalize` | real | lexical, then checked to exist (the store has no links) |
-| symlink, hard link, file locks | Unsupported error | the store has none of them; each call answers `ErrorKind::Unsupported`, never a silent success |
+| file locks: `lock`, `lock_shared`, `try_lock`, `try_lock_shared`, `unlock` | real | `OP_LOCK`, flock(2) semantics held by the store against the open handle: shared by any number of handles or exclusive to one, let go on unlock, on close, or when the process ends. The store never waits: a conflicting lock answers `EAGAIN`, which `try_lock` reports as `WouldBlock`, and a blocking lock asks again 1 ms apart, backing off to 10 ms |
+| symlink, hard link | Unsupported error | the store has none of them; each call answers `ErrorKind::Unsupported`, never a silent success |
 | `remove_dir_all` | real | walks `read_dir`, then removes each entry |
 | `File::duplicate` | Unsupported error | the protocol has no by-fd dup |
 | threads: spawn/join/sleep/yield | real | `MTSP` spawn, `MPAL`+`MYLD` polling join, `MTMS` sleep |

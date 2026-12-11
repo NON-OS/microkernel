@@ -37,6 +37,10 @@ pub(crate) const OP_SEEK: u16 = 16;
 pub(crate) const OP_SETTIMES: u16 = 27;
 // In an OP_SETTIMES payload: leave this time as it is.
 pub(crate) const TIME_OMIT: u64 = u64::MAX;
+pub(crate) const OP_LOCK: u16 = 28;
+pub(crate) const LOCK_UN: u8 = 0;
+pub(crate) const LOCK_SH: u8 = 1;
+pub(crate) const LOCK_EX: u8 = 2;
 pub(crate) const O_CREATE: u32 = 1;
 pub(crate) const O_TRUNC: u32 = 1 << 1;
 pub(crate) const O_APPEND: u32 = 1 << 2;

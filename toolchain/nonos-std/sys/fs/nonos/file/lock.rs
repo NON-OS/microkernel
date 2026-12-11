@@ -14,38 +14,65 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Advisory file locks, which the store does not have: each call answers
-// Unsupported rather than claiming a lock nothing holds.
+// Advisory whole-file locks, as flock(2) keeps them, held by the store
+// against this handle: shared by any number of handles or exclusive to one,
+// and let go on unlock, when the handle closes, or when the process ends.
+// The store never waits, it answers a conflicting lock EAGAIN, so a blocking
+// lock asks again, 1 ms apart at first and backing off to 10 ms.
 
 use super::File;
 use crate::fs::TryLockError;
 use crate::io;
-
-// The store has no file locks, and a lock that only looked held would let two
-// programs believe each had the file to itself. Every lock call says so
-// instead; a program that can go on unlocked can test for Unsupported.
-fn no_locks() -> io::Error {
-    io::const_error!(io::ErrorKind::Unsupported, "the NONOS store has no file locks")
-}
+use crate::sys::fs::nonos::transport::{LOCK_EX, LOCK_SH, LOCK_UN, OP_LOCK, call, getpid};
+use crate::time::Duration;
+use crate::vec::Vec;
 
 impl File {
     pub fn lock(&self) -> io::Result<()> {
-        Err(no_locks())
+        self.lock_waiting(LOCK_EX)
     }
 
     pub fn lock_shared(&self) -> io::Result<()> {
-        Err(no_locks())
+        self.lock_waiting(LOCK_SH)
     }
 
     pub fn try_lock(&self) -> Result<(), TryLockError> {
-        Err(TryLockError::Error(no_locks()))
+        self.lock_once(LOCK_EX).map_err(held)
     }
 
     pub fn try_lock_shared(&self) -> Result<(), TryLockError> {
-        Err(TryLockError::Error(no_locks()))
+        self.lock_once(LOCK_SH).map_err(held)
     }
 
     pub fn unlock(&self) -> io::Result<()> {
-        Err(no_locks())
+        self.lock_once(LOCK_UN)
+    }
+
+    fn lock_waiting(&self, mode: u8) -> io::Result<()> {
+        let mut pause = Duration::from_millis(1);
+        loop {
+            match self.lock_once(mode) {
+                Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
+                    crate::thread::sleep(pause);
+                    pause = (pause * 2).min(Duration::from_millis(10));
+                }
+                done => return done,
+            }
+        }
+    }
+
+    fn lock_once(&self, mode: u8) -> io::Result<()> {
+        let mut body = Vec::with_capacity(9);
+        body.extend_from_slice(&getpid().to_le_bytes());
+        body.extend_from_slice(&self.fd.to_le_bytes());
+        body.push(mode);
+        call(self.port, OP_LOCK, &body, 0).map(drop)
+    }
+}
+
+fn held(e: io::Error) -> TryLockError {
+    match e.kind() {
+        io::ErrorKind::WouldBlock => TryLockError::WouldBlock,
+        _ => TryLockError::Error(e),
     }
 }

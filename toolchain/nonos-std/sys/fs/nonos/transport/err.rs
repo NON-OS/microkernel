@@ -27,6 +27,7 @@ pub(crate) fn err(msg: &'static str) -> Error {
 pub(crate) fn vfs_err(status: i32) -> Error {
     let kind = match status {
         -2 => ErrorKind::NotFound,
+        -11 => ErrorKind::WouldBlock,
         -13 => ErrorKind::PermissionDenied,
         -16 => ErrorKind::ResourceBusy,
         -17 => ErrorKind::AlreadyExists,
