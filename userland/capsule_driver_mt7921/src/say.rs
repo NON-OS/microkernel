@@ -62,7 +62,7 @@ impl Line {
 
     pub fn say(mut self) {
         self.buf[self.len] = b'\n';
-        let _ = nonos_libc::mk_debug(self.buf.as_ptr(), self.len + 1);
+        let _ = nonos_libc::slice::bytes::debug_line(&self.buf[..self.len + 1]);
     }
 }
 

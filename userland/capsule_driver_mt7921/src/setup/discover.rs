@@ -7,7 +7,7 @@
 //! list, with its BAR0, which must be memory (`pcim_iomap_regions(pdev,
 //! BIT(0))` in `mt7921_pci_probe`).
 
-use nonos_libc::{mk_device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_PCI};
+use nonos_libc::{slice::broker::device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_PCI};
 
 use crate::ids::supported;
 
@@ -21,7 +21,7 @@ pub struct Found {
 
 pub fn find() -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
     let n = usize::try_from(n).ok()?.min(MAX_DEVICES);
     buf[..n].iter().find_map(|r| {
         let bar = r.bars.first().filter(|b| r.bar_count > 0 && b.kind == BAR_KIND_MMIO)?;

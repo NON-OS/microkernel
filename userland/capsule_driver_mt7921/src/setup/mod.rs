@@ -13,7 +13,7 @@ mod discover;
 pub use discover::{find, Found};
 
 use nonos_libc::{
-    mk_device_claim, mk_device_release, mk_mmio_map, mk_pci_config_write, MmioMapOut,
+    mk_device_claim, mk_device_release, slice::into::mmio_map_into, mk_pci_config_write, MmioMapOut,
     MK_PCI_CFG_COMMAND, MK_PCI_CMD_BUS_MASTER, MK_PCI_CMD_MEMORY_SPACE,
 };
 
@@ -44,7 +44,7 @@ pub fn claim(f: Found) -> Result<Mapped, &'static str> {
         return Err("mt7921: memory space refused");
     }
     let mut out = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
-    if mk_mmio_map(f.device_id, epoch, 0, 0, 0, f.bar_size, &mut out) < 0 {
+    if mmio_map_into(f.device_id, epoch, 0, 0, 0, f.bar_size, &mut out) < 0 {
         let _ = mk_device_release(f.device_id);
         return Err("mt7921: BAR0 map refused");
     }

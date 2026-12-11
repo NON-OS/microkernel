@@ -50,7 +50,7 @@ pub fn firmware(card: &mut Card, files: &Files) -> Result<Caps, Stage> {
 /// the factory address of the card is never read.
 fn draw() -> Option<[u8; 6]> {
     let mut mac = [0u8; 6];
-    let n = nonos_libc::crypto_random(mac.as_mut_ptr(), mac.len());
+    let n = nonos_libc::random_fill(&mut mac[..]);
     (n == mac.len() as i64).then(|| {
         nonos_mac::apply(&mut mac);
         mac

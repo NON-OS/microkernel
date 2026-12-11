@@ -7,7 +7,7 @@
 //! since the WFDMA takes 32-bit addresses (`dma_set_mask(32)` in
 //! `mt7921_pci_probe`). The accesses are in `access`.
 
-use nonos_libc::{mk_dma_map, DmaMapOut, MK_DMA_MAP_COHERENT, MK_DMA_MAP_DMA32};
+use nonos_libc::{slice::into::dma_map_into, DmaMapOut, MK_DMA_MAP_COHERENT, MK_DMA_MAP_DMA32};
 
 #[derive(Clone, Copy)]
 pub struct Grant {
@@ -23,7 +23,7 @@ impl Grant {
         let len = (bytes.checked_add(0xfff)? & !0xfff) as u64;
         let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
         let flags = MK_DMA_MAP_COHERENT | MK_DMA_MAP_DMA32;
-        if mk_dma_map(device_id, epoch, len, flags, &mut out) < 0 || out.length < len {
+        if dma_map_into(device_id, epoch, len, flags, &mut out) < 0 || out.length < len {
             return None;
         }
         (out.device_addr.checked_add(out.length)? <= 1 << 32).then_some(Grant {

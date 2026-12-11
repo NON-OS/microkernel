@@ -17,7 +17,7 @@ impl Env for Kernel {
     }
 
     fn random(&mut self, out: &mut [u8]) -> bool {
-        nonos_libc::crypto_random(out.as_mut_ptr(), out.len()) == out.len() as i64
+        nonos_libc::random_fill(&mut out[..]) == out.len() as i64
     }
 }
 

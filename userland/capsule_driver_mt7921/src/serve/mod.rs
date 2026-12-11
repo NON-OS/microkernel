@@ -13,7 +13,7 @@
 
 pub mod env;
 
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply};
+use nonos_libc::{ipc_recv_from, ipc_reply};
 use nonos_wifi_core::netif::wire::{HDR_LEN, MAX_FRAME};
 use nonos_wifi_core::netif::{is_link, link_admits, refuse_link, MAX_RESPONSE};
 use nonos_wifi_core::softmac::SoftStation;
@@ -48,10 +48,10 @@ pub fn run(radio: Option<Mt7921>, stage: Stage) -> ! {
     let mut tx = [0u8; MAX_RESPONSE + 512];
     loop {
         let mut sender = 0u32;
-        let n = mk_ipc_recv_from(INBOX, rx.as_mut_ptr(), rx.len(), IDLE_MS, &mut sender);
+        let n = ipc_recv_from(INBOX, &mut rx[..], IDLE_MS, &mut sender, None);
         if n > 0 && sender != 0 {
             let len = answer(&mut st, &rx[..n as usize], sender, &mut tx);
-            let _ = mk_ipc_reply(sender, tx.as_ptr(), len);
+            let _ = ipc_reply(sender, &tx[..len]);
             rx[..n as usize].fill(0);
         }
         st.tick();
