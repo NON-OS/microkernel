@@ -27,56 +27,31 @@
 
 use alloc::vec::Vec;
 
-use super::names::is_name_seg;
-use crate::arch::x86_64::acpi::aml::scan::{read_pkg_length, skip_name_string};
+use super::package::{first_nested_device, package, DEVICE_OP, EXT_OP_PREFIX};
 
-const EXT_OP_PREFIX: u8 = 0x5B;
-const DEVICE_OP: u8 = 0x82;
 const SCOPE_OP: u8 = 0x10;
 const MAX_STEPS: usize = 4_000_000;
 const MAX_DEPTH: usize = 32;
 
-pub(super) struct DeviceNode<'a> {
+pub(super) struct DeviceNode {
     /// The NameSeg of the Device.
     pub name: [u8; 4],
     /// The NameSeg of the Scope or Device that encloses it, zero at the root.
     pub parent: [u8; 4],
-    /// The objects of the Device: its package up to the first nested Device.
-    pub body: &'a [u8],
+    /// The objects of the Device, `aml[body_start..body_end]`: its package up
+    /// to the first nested Device. Offsets, not a slice, as the extraction
+    /// takes no borrowed slice inside a struct.
+    pub body_start: usize,
+    pub body_end: usize,
 }
 
-/// Validate a NameString spanning `bytes`: optional root or parent prefixes,
-/// then one NameSeg, a dual or a multi name path, every segment well formed.
-fn valid_name_string(bytes: &[u8]) -> bool {
-    let mut i = 0;
-    while i < bytes.len() && (bytes[i] == b'\\' || bytes[i] == b'^') {
-        i += 1;
+impl DeviceNode {
+    pub(super) fn body<'a>(&self, aml: &'a [u8]) -> &'a [u8] {
+        &aml[self.body_start..self.body_end]
     }
-    let segs = match bytes.get(i) {
-        Some(0x2E) => &bytes[i + 1..],
-        Some(0x2F) => bytes.get(i + 2..).unwrap_or(&[]),
-        Some(_) => &bytes[i..],
-        None => return false,
-    };
-    if segs.is_empty() || segs.len() % 4 != 0 {
-        return false;
-    }
-    // Four bytes at a time by index; `chunks` is outside the fragment the
-    // extraction translates.
-    let mut all = true;
-    let mut j = 0;
-    while j < segs.len() {
-        all = all && is_name_seg(&segs[j..j + 4]);
-        j += 4;
-    }
-    all
 }
 
-fn first_nested_device(body: &[u8]) -> usize {
-    body.windows(2).position(|w| w[0] == EXT_OP_PREFIX && w[1] == DEVICE_OP).unwrap_or(body.len())
-}
-
-pub(super) fn devices(aml: &[u8]) -> Vec<DeviceNode<'_>> {
+pub(super) fn devices(aml: &[u8]) -> Vec<DeviceNode> {
     let mut out = Vec::new();
     // Open scopes: (end offset, NameSeg).
     let mut stack: Vec<(usize, [u8; 4])> = Vec::new();
@@ -98,24 +73,16 @@ pub(super) fn devices(aml: &[u8]) -> Vec<DeviceNode<'_>> {
         let is_device = op_len == 2;
         let pkg_at = i + op_len;
         let enclosing_end = if stack.is_empty() { aml.len() } else { stack[stack.len() - 1].0 };
-        let parsed = read_pkg_length(aml, pkg_at).and_then(|(pkg_len, len_bytes)| {
-            let pkg_end = pkg_at.checked_add(pkg_len)?;
-            let name_at = pkg_at + len_bytes;
-            let name_end = skip_name_string(aml, name_at)?;
-            let fits = pkg_end <= enclosing_end && name_end <= pkg_end;
-            (fits && valid_name_string(&aml[name_at..name_end])).then_some((pkg_end, name_end))
-        });
-        let Some((pkg_end, name_end)) = parsed else {
+        let Some((pkg_end, name_end)) = package(aml, pkg_at, enclosing_end) else {
             i += 1;
             continue;
         };
         let mut name = [0u8; 4];
         name.copy_from_slice(&aml[name_end - 4..name_end]);
         if is_device {
-            let body = &aml[name_end..pkg_end];
-            let own = &body[..first_nested_device(body)];
+            let body_end = first_nested_device(aml, name_end, pkg_end);
             let parent = if stack.is_empty() { [0; 4] } else { stack[stack.len() - 1].1 };
-            out.push(DeviceNode { name, parent, body: own });
+            out.push(DeviceNode { name, parent, body_start: name_end, body_end });
         }
         if stack.len() < MAX_DEPTH {
             stack.push((pkg_end, name));

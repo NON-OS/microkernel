@@ -23,6 +23,7 @@ use super::configs::{has_touchpad_vendor_prefix, ids_of, is_hid_over_i2c_id};
 use super::dsm::hid_descriptor_register;
 use super::hids::classify_hid_device;
 use super::names::{buffer_or_method, named_integer};
+use super::platform_hids::is_platform_i2c;
 use super::resources::{apic_level_and_high, extras, gpio_level_and_high};
 use super::types::{HidInterrupt, I2cHidDevice, I2cHidDeviceType};
 use super::walk::devices;
@@ -35,29 +36,29 @@ use crate::arch::x86_64::acpi::aml::types::I2cHidDevice as CrsFields;
 pub fn parse_hid_devices(aml: &[u8]) -> Vec<I2cHidDevice> {
     let mut out = Vec::new();
     for node in devices(aml) {
-        let Some(hid) = ids_of(node.body, b"_HID").first().copied() else { continue };
+        let Some(hid) = ids_of(node.body(aml), b"_HID").first().copied() else { continue };
         let cid = if is_hid_over_i2c_id(&hid) {
             hid
         } else {
-            ids_of(node.body, b"_CID").into_iter().find(is_hid_over_i2c_id).unwrap_or([0; 8])
+            ids_of(node.body(aml), b"_CID").into_iter().find(is_hid_over_i2c_id).unwrap_or([0; 8])
         };
         if cid == [0; 8] && !has_touchpad_vendor_prefix(&hid) {
             continue;
         }
-        if named_integer(node.body, b"_STA") == Some(0) {
+        if named_integer(node.body(aml), b"_STA") == Some(0) {
             continue;
         }
-        let crs = buffer_or_method(node.body, b"_CRS");
+        let crs = buffer_or_method(node.body(aml), b"_CRS");
         let mut f = CrsFields::new(hid);
         if let Some(c) = crs {
             parse_crs(c, &mut f);
         }
         // Templates a _CRS method concatenates live in the device body.
         if f.slave_addr == 0 || !f.has_gpio {
-            parse_crs(node.body, &mut f);
+            parse_crs(node.body(aml), &mut f);
         }
         let slave_addr = (f.slave_addr & 0x7F) as u8;
-        let regions: Vec<&[u8]> = crs.into_iter().chain(core::iter::once(node.body)).collect();
+        let regions: Vec<&[u8]> = crs.into_iter().chain(core::iter::once(node.body(aml))).collect();
         let ex = extras(&regions, slave_addr, f.has_gpio.then_some(f.gpio_pin));
         let interrupt = if f.has_gpio {
             let (level, active_high) = ex.gpio_flags.map_or((true, false), gpio_level_and_high);
@@ -68,7 +69,7 @@ pub fn parse_hid_devices(aml: &[u8]) -> Vec<I2cHidDevice> {
         } else {
             HidInterrupt::None
         };
-        let dsm_reg = hid_descriptor_register(node.body);
+        let dsm_reg = hid_descriptor_register(node.body(aml));
         let controller = if f.controller != [0; 4] { f.controller } else { node.parent };
         let mut device_type = classify_hid_device(&hid);
         if device_type == I2cHidDeviceType::Unknown && has_touchpad_vendor_prefix(&hid) {
@@ -100,33 +101,17 @@ pub struct I2cHostName {
     pub mmio_base: u64,
 }
 
-const PLATFORM_I2C_HIDS: [&[u8]; 15] = [
-    b"INT33C2", b"INT33C3", b"INT3432", b"INT3433", b"INT3442", b"INT3443", b"INT3444",
-    b"INT3445", b"INT3446", b"INT3447", b"80860F41", b"808622C1", b"AMDI0010", b"AMDI0510",
-    b"AMD0010",
-];
-
-fn is_platform_i2c(hid: &[u8; 8]) -> bool {
-    PLATFORM_I2C_HIDS.iter().any(|id| {
-        if id.len() == 7 {
-            &hid[..7] == *id && hid[7] == 0
-        } else {
-            &hid[..] == *id
-        }
-    })
-}
-
 /// The ACPI name and MMIO base of every platform I2C controller in `aml`, so
 /// the ResourceSource of a touchpad can be matched to the controller record the
 /// broker registers for the same window.
 pub fn parse_platform_controllers(aml: &[u8]) -> Vec<I2cHostName> {
     let mut out = Vec::new();
     for node in devices(aml) {
-        let Some(hid) = ids_of(node.body, b"_HID").first().copied() else { continue };
+        let Some(hid) = ids_of(node.body(aml), b"_HID").first().copied() else { continue };
         if !is_platform_i2c(&hid) {
             continue;
         }
-        let Some(crs) = buffer_or_method(node.body, b"_CRS") else { continue };
+        let Some(crs) = buffer_or_method(node.body(aml), b"_CRS") else { continue };
         if let Some(base) = memory32_base(crs) {
             out.push(I2cHostName { name: node.name, hid, mmio_base: base });
         }

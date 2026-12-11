@@ -38,7 +38,7 @@ pub fn parse_pci_controllers(aml: &[u8]) -> Vec<I2cPciHost> {
     devices(aml)
         .into_iter()
         .filter_map(|node| {
-            let adr = u32::try_from(named_integer(node.body, b"_ADR")?).ok()?;
+            let adr = u32::try_from(named_integer(node.body(aml), b"_ADR")?).ok()?;
             Some(I2cPciHost { name: node.name, adr })
         })
         .collect()
