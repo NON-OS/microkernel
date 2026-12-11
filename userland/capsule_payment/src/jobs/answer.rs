@@ -19,7 +19,7 @@
 //! magic and that step op and request id (v1.4.15). Anything else from
 //! settle on its wire, a late answer included, is dropped unanswered.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 use nonos_payment_proto::EIO;
 use nonos_settle_proto::{async_answer, parse_header, Gas, Page, ReplyError, OP_FETCH, OP_GAS};
 use nonos_settle_proto::{OP_READ, SERVICE};
@@ -34,7 +34,7 @@ use crate::server::status_of;
 
 fn settle_pid() -> u32 {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(&SERVICE, Some(&mut port), Some(&mut pid));
     if rc == 0 {
         pid
     } else {

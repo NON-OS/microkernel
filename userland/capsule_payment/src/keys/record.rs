@@ -20,7 +20,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::crypto_random;
+use nonos_libc::random_fill;
 use nonos_payment_proto::{EAGAIN, EIO};
 use nonos_seal::NONCE_LEN;
 use nonos_vault::OVERHEAD;
@@ -30,7 +30,7 @@ use crate::wipe::wipe;
 
 /// `out` filled from the generator of the kernel; never all zero.
 pub fn random(out: &mut [u8]) -> Result<(), i32> {
-    let short = crypto_random(out.as_mut_ptr(), out.len()) < out.len() as i64;
+    let short = random_fill(&mut out[..]) < out.len() as i64;
     if short || out.iter().all(|b| *b == 0) {
         return Err(EAGAIN);
     }

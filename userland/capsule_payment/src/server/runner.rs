@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_send};
+use nonos_libc::{ipc_recv_from, ipc_send};
 use nonos_payment_proto::{parse_header, status_reply, EINVAL};
 
 use super::call::Call;
@@ -35,7 +35,7 @@ pub fn run() -> ! {
     let mut work = Work::default();
     loop {
         let mut sender = 0u32;
-        let n = mk_ipc_recv_from(0, buf.as_mut_ptr(), MAX_MSG, work.wait_ms(), &mut sender);
+        let n = ipc_recv_from(0, &mut buf[..MAX_MSG], work.wait_ms(), &mut sender, None);
         work.tick(uptime_ms());
         // A slice of an offer proof of work between requests (v1.4.34).
         solve_step(&mut work, &mut meter);
@@ -59,6 +59,6 @@ pub fn run() -> ! {
              */
             None => status_reply(0, 0, 0, EINVAL),
         };
-        let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, resp.as_ptr(), resp.len());
+        let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &resp);
     }
 }

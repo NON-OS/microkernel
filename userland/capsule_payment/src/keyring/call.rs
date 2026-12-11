@@ -20,7 +20,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
 use nonos_payment_proto::EAGAIN;
 
 const KEYRING: &[u8] = b"keyring";
@@ -31,7 +31,7 @@ const TIMEOUT_MS: u64 = 5_000;
 /// The reply buffer and how many bytes of it arrived, once the status is 0.
 fn exchange(op: u16, payload: &[u8], cap: usize) -> Result<(Vec<u8>, usize), i32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    if mk_service_lookup(KEYRING.as_ptr(), KEYRING.len(), &mut port, &mut pid) != 0 {
+    if service_lookup_into(&KEYRING, Some(&mut port), Some(&mut pid)) != 0 {
         return Err(EAGAIN);
     }
     let mut tx = Vec::with_capacity(8 + payload.len());

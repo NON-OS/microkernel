@@ -19,7 +19,7 @@
 //! the deposit of every open channel to a key nobody holds. A sealed key that does
 //! not open is refused, never replaced.
 
-use nonos_libc::crypto_random;
+use nonos_libc::random_fill;
 use nonos_payment_proto::{EAGAIN, EIO, ENOPERSIST};
 use nonos_seal::NONCE_LEN;
 use nonos_vault::OVERHEAD;
@@ -51,7 +51,7 @@ pub fn restore(root: &[u8; 32]) -> Result<u32, i32> {
 fn fresh(root: &[u8; 32]) -> Result<u32, i32> {
     let id = keyring::generate()?;
     let mut nonce = [0u8; NONCE_LEN];
-    if crypto_random(nonce.as_mut_ptr(), NONCE_LEN) < NONCE_LEN as i64 {
+    if random_fill(&mut nonce[..NONCE_LEN]) < NONCE_LEN as i64 {
         return Err(EAGAIN);
     }
     let mut secret = keyring::export(id)?;
