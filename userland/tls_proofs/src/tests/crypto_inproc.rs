@@ -145,17 +145,14 @@ fn rsa_refuses_what_the_pool_frame_could_not_carry_and_keys_that_do_not_parse() 
     assert!(!rsa(0, 0, &[0x30, 0x03, 0x02, 0x01, 0x00], &[0u8; 256], &digest), "not an SPKI");
 }
 
-// the protocol constants of capsule_crypto, from its own source.
-#[path = "../../../capsule_crypto/src/protocol/primitives.rs"]
-mod pool_primitives;
-#[path = "../../../capsule_crypto/src/protocol/types.rs"]
-mod pool_types;
-
 #[test]
 fn crypto_inproc_limits_are_the_pools() {
     use crate::crypto_inproc::limits::*;
-    use pool_primitives::{P256_VERIFY_BYTES, P384_VERIFY_BYTES, X25519_KEY_BYTES};
-    assert_eq!(PAYLOAD_MAX, pool_types::MAX_PAYLOAD_BYTES as usize);
+    // the protocol of capsule_crypto, from its own source, as the shim hosts it.
+    use nonos_libc::protocol::{
+        MAX_PAYLOAD_BYTES, P256_VERIFY_BYTES, P384_VERIFY_BYTES, X25519_KEY_BYTES,
+    };
+    assert_eq!(PAYLOAD_MAX, MAX_PAYLOAD_BYTES as usize);
     assert_eq!(P256_INPUT, P256_VERIFY_BYTES);
     assert_eq!(P384_INPUT, P384_VERIFY_BYTES);
     assert_eq!(X25519_KEY, X25519_KEY_BYTES);
