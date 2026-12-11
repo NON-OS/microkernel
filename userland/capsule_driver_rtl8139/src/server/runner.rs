@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::mk_ipc_recv_from;
+use nonos_libc::ipc_recv_from;
 
 use crate::constants::MAX_ETHERNET_FRAME;
 use crate::protocol::{
@@ -46,7 +46,7 @@ pub fn run(driver: &mut Driver) -> ! {
 
 fn dispatch_once(driver: &mut Driver, rx: &mut [u8], tx: &mut [u8], batches: &mut Batches) {
     let mut sender: u32 = 0;
-    let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), 0, &mut sender);
+    let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], 0, &mut sender, None);
     if !nonos_libc::recv_ready(n) || sender == 0 {
         return;
     }

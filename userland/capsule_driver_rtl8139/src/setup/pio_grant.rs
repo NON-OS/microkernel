@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_device_release, mk_pio_grant, PioGrantOut};
+use nonos_libc::{mk_device_release, slice::into::pio_grant_into, PioGrantOut};
 
 use crate::discover::Found;
 
 pub fn grant(dev: Found, claim_epoch: u64) -> Result<PioGrantOut, &'static str> {
     let mut out = PioGrantOut { port_base: 0, port_count: 0, _pad: 0, grant_id: 0 };
-    let r = mk_pio_grant(dev.device_id, claim_epoch, dev.pio_bar_index, 0, &mut out);
+    let r = pio_grant_into(dev.device_id, claim_epoch, dev.pio_bar_index, 0, &mut out);
     if r < 0 {
         let _ = mk_device_release(dev.device_id);
         return Err("pio grant failed");

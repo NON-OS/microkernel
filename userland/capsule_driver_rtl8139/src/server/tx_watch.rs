@@ -21,7 +21,7 @@
 //! a hang (the part sends them when it returns), so the clock runs only
 //! while the link is up, frames are in flight, and none finishes.
 
-use nonos_libc::{mk_debug, Deadline};
+use nonos_libc::{slice::bytes::debug_line, Deadline};
 
 use crate::constants::dma::TX_HANG_MS;
 use crate::constants::regs::{MSR_LINK_BAD, REG_MSR};
@@ -59,5 +59,5 @@ fn say(outcome: Result<(), &'static str>) {
         n += 1;
     }
     line[n] = b'\n';
-    let _ = mk_debug(line.as_ptr(), n + 1);
+    let _ = debug_line(&line[..n + 1]);
 }

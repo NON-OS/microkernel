@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_pio_read, mk_pio_write};
+use nonos_libc::{slice::into::pio_read_into, mk_pio_write};
 
 #[derive(Clone, Copy)]
 pub struct Pio {
@@ -52,7 +52,7 @@ impl Pio {
 
     fn read(&self, off: u16, width: u8) -> Result<u32, &'static str> {
         let mut v = 0u32;
-        if mk_pio_read(self.grant, off, width, &mut v) < 0 {
+        if pio_read_into(self.grant, off, width, &mut v) < 0 {
             Err("pio read failed")
         } else {
             Ok(v)

@@ -21,7 +21,7 @@
 //! that is not that of this driver. A failing step gives the device back through
 //! `rollback`, whose release frees whatever was granted.
 
-use nonos_libc::{mk_dma_map, DmaMapOut, PioGrantOut, MK_DMA_MAP_DMA32};
+use nonos_libc::{slice::into::dma_map_into, DmaMapOut, PioGrantOut, MK_DMA_MAP_DMA32};
 
 use crate::constants::dma::{RX_BUF_BYTES, TX_BUF_BYTES};
 
@@ -41,7 +41,7 @@ fn alloc(
     refused: &'static str,
 ) -> Result<DmaMapOut, &'static str> {
     let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
-    if mk_dma_map(device_id, epoch, page_round(bytes), MK_DMA_MAP_DMA32, &mut out) < 0 {
+    if dma_map_into(device_id, epoch, page_round(bytes), MK_DMA_MAP_DMA32, &mut out) < 0 {
         return Err(refused);
     }
     if out.length < bytes {
