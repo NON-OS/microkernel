@@ -74,6 +74,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
+name = "city_agora"
+version = "0.1.0"
+dependencies = [
+ "nonos_eventlog",
+ "nonos_hash",
+]
+
+[[package]]
 name = "constant_time_eq"
 version = "0.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -191,6 +199,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_eventlog"
+version = "0.1.0"
+dependencies = [
+ "nonos_hash",
+]
+
+[[package]]
 name = "nonos_hash"
 version = "0.1.0"
 
@@ -199,6 +214,7 @@ name = "nonos_market_proofs"
 version = "0.1.0"
 dependencies = [
  "blake3",
+ "city_agora",
  "nonos_app_skeleton",
  "nonos_ed25519",
  "nonos_market_proto",

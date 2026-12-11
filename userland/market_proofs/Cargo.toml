@@ -42,3 +42,6 @@ sha3 = { version = "=0.10.9", default-features = false }
 # injected, with the host hashes of sha3 and blake3 above.
 [dev-dependencies]
 nonos_secp256k1 = { path = "../nonos_secp256k1" }
+# The City Agora, for two machines carrying reviews to each other
+# (review_book_tests/two_machines.rs).
+city_agora = { path = "../city_agora" }

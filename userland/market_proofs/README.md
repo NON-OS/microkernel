@@ -29,6 +29,14 @@ cap is read whole and handed to ingest; one byte more is refused with its own
 line and never taken; the refusal reasons of ingest are each said, and a stale
 serial installs nothing.
 
+`review_book_tests/two_machines.rs` is the two-machine acceptance of the
+Agora (B10). Each machine holds its review key, the reviews written on it
+and those it read, and its City (`city_agora`), and only encoded frames pass
+between them, in a scrambled order. A review written on one is shown on the
+other, both ways; a newer one replaces the older; a forged, unlisted,
+replayed or flooded review, a frame with a reserved bit and a review planted
+as written here are each refused.
+
 ## Running
 
 ```sh
