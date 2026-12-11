@@ -23,7 +23,7 @@ import os
 import subprocess
 import sys
 
-from . import capsules, chain, floor_gate, go_tests, keys, market, market_inputs, media, release_set, verify
+from . import capsules, chain, floor_gate, go_tests, keys, market, market_inputs, media, release_set, store_fit, verify
 from .run import Step, nix_build, nix_json, say
 
 
@@ -149,6 +149,7 @@ def main():
     go_entries = go_tests.prepare(step, cfg, out, nix_build)
     capsules_out, kept = current_capsules(step, tools)
     release_set.refuse(capsules_out, cfg["release"])
+    store_fit.store_fits(cfg["store"], capsules_out, linux_out, capsules.catalogue(), cfg["enabled"], out, go_entries)
     capsules.seal(step, tools, capsules_out, args.release, kept)
 
     say("[3/6] kernel")
