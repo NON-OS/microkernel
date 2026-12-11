@@ -21,7 +21,7 @@
 use alloc::vec::Vec;
 
 use crate::bake::bake;
-use crate::tile::{oct, Tile, ACROSS, AO, COVER, FRES, GLOW, INLAY, KEY, PLANES, RX, RY};
+use crate::tile::{oct, Tile, ACROSS, AO, COVER, FRES, GLOW, HALO, INLAY, KEY, PLANES, RX, RY};
 
 pub use crate::pack_span::SPAN;
 
@@ -53,7 +53,38 @@ pub fn make(size: u32) -> Tile {
         }
     }
     debug_assert_eq!(t.planes.len(), PLANES * n);
+    halo(&mut t);
     t
+}
+
+/// The bloom of the inlay: the inlay plane blurred wide, a box three times
+/// over each way, normalised so its peak fills the byte.
+fn halo(t: &mut Tile) {
+    let (s, n) = (t.size as usize, (t.size * t.size) as usize);
+    let mut b: alloc::vec::Vec<f32> = t.planes[INLAY * n..(INLAY + 1) * n]
+        .iter()
+        .zip(&t.planes[COVER * n..(COVER + 1) * n])
+        .map(|(&i, &c)| i as f32 * c as f32 / 255.0)
+        .collect();
+    let r = s / 40;
+    for _ in 0..3 {
+        for along_x in [true, false] {
+            let mut out = alloc::vec![0.0f32; n];
+            for line in 0..s {
+                let at = |i: usize| if along_x { line * s + i } else { i * s + line };
+                for i in 0..s {
+                    let (lo, hi) = (i.saturating_sub(r), (i + r).min(s - 1));
+                    let sum: f32 = (lo..=hi).map(|k| b[at(k)]).sum();
+                    out[at(i)] = sum / (2 * r + 1) as f32;
+                }
+            }
+            b = out;
+        }
+    }
+    let peak = b.iter().cloned().fold(1e-6f32, f32::max);
+    for (o, v) in t.planes[HALO * n..(HALO + 1) * n].iter_mut().zip(&b) {
+        *o = (v / peak * 255.0) as u8;
+    }
 }
 
 /// The tile as the loader stores it: header, then zlib of the filtered

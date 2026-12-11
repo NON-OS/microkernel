@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The mark tile: the baked surface of the mark at one canonical size, as
-//! the loader carries it. Nine planes of a byte a pixel (the reflected
+//! the loader carries it. Ten planes of a byte a pixel (the reflected
 //! direction in two, fresnel, coverage, occlusion, key light, inlay, place
-//! across the face, glow), each row stored as differences from its left
+//! across the face, glow, the bloom of the inlay), each row stored as differences from its left
 //! neighbour and the whole deflated. Decoding needs only inflate.
 
 use alloc::vec;
@@ -25,7 +25,7 @@ use alloc::vec::Vec;
 
 use crate::math::{sqrt, v3, V3};
 
-pub const PLANES: usize = 9;
+pub const PLANES: usize = 10;
 pub const RX: usize = 0;
 pub const RY: usize = 1;
 pub const FRES: usize = 2;
@@ -35,6 +35,9 @@ pub const KEY: usize = 5;
 pub const INLAY: usize = 6;
 pub const ACROSS: usize = 7;
 pub const GLOW: usize = 8;
+/// The inlay blurred wide: the bloom its light throws, before the beat
+/// sets how bright.
+pub const HALO: usize = 9;
 
 const MAGIC: &[u8; 4] = b"NXMT";
 

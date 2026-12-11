@@ -64,8 +64,9 @@ quarter size buffer. The opening slides the baked mark up into place.
 The loader carries the mark baked on the host (`pack.rs`, feature `bake`)
 as a tile of 512 by 512 pixels: per pixel the reflected direction in two
 bytes, fresnel, coverage, occlusion, key light, inlay, place across the
-face and glow, each row stored as differences and the whole deflated, 194
-KiB (`tile.rs`). A frame (`runtime.rs`) then works in integers:
+face, glow and the bloom of the inlay (the inlay blurred wide at bake),
+each row stored as differences and the whole deflated, 240 KiB
+(`tile.rs`). A frame (`runtime.rs`) then works in integers:
 
 - `relight.rs` lights the tile from a 64 by 64 table of the studio by
   reflected direction and per frame tables of the sweep band and the glow,
@@ -93,11 +94,11 @@ The runtime path from the tile (`tests/runtime.rs`, feature `bake`):
 
 | | frame, p50 | frame, p99 |
 |---|---|---|
-| 1920x1080 | 16.6 ms | 29 ms |
-| 3840x2160 | 55 ms | 92 ms |
+| 1920x1080 | 16.7 ms | 18 ms |
+| 3840x2160 | 55 ms | 84 ms |
 
-The runtime frame is within 24 to 25 dB PSNR of the reference at the same
-moment; the difference is the lens passes the runtime does not run yet and
-the cipher field at a quarter of the size. The loader budget is a p99
+The runtime frame is within 27 dB PSNR of the reference at the same
+moment; the difference is the light rays and the streak the runtime does
+not run, and the cipher field at a quarter of the size. The loader budget is a p99
 under 8 ms at 1080p and 16 ms at 4K: the screen pass at 4K and the
 quarter size field are where the rest goes.

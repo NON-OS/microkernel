@@ -23,7 +23,7 @@ use alloc::vec::Vec;
 
 use crate::look::Look;
 use crate::math::exp;
-use crate::tile::{unoct, Tile, ACROSS, AO, COVER, FRES, GLOW, INLAY, KEY, RX, RY};
+use crate::tile::{unoct, Tile, ACROSS, AO, COVER, FRES, GLOW, HALO, INLAY, KEY, RX, RY};
 
 pub const ONE: u32 = 4096;
 const ENV: usize = 64;
@@ -78,6 +78,7 @@ pub fn relight(tile: &Tile, studio: &Studio, look: &Look, lit: f32, out: &mut Li
     let body0: [u32; 3] = core::array::from_fn(|i| fx(body[i] * 0.15));
     let body1: [u32; 3] = core::array::from_fn(|i| fx(body[i] * 0.85));
     let glow_k: [u32; 3] = core::array::from_fn(|i| fx(c[i] * look.halo * 0.012));
+    let halo_k: [u32; 3] = core::array::from_fn(|i| fx(c[i] * (0.05 + 0.12 * look.energy)));
     /* The sweep band and the glow, by their stored byte. */
     let band: [u32; 256] = core::array::from_fn(|a| match look.sweep {
         Some(at) => {
@@ -90,6 +91,7 @@ pub fn relight(tile: &Tile, studio: &Studio, look: &Look, lit: f32, out: &mut Li
     let p = |k: usize| tile.plane(k);
     let (rx, ry, fres, cover, ao, key, inlay, across, gl) =
         (p(RX), p(RY), p(FRES), p(COVER), p(AO), p(KEY), p(INLAY), p(ACROSS), p(GLOW));
+    let halo = p(HALO);
     for i in 0..n {
         let g = glow[gl[i] as usize];
         let mut rgb = [0u32; 3];
@@ -106,7 +108,8 @@ pub fn relight(tile: &Tile, studio: &Studio, look: &Look, lit: f32, out: &mut Li
             }
         }
         for ch in 0..3 {
-            rgb[ch] = ((rgb[ch] + ((g * glow_k[ch]) >> 12)) * lit_k) >> 12;
+            let bloom = halo_k[ch] * halo[i] as u32 / 255;
+            rgb[ch] = ((rgb[ch] + ((g * glow_k[ch]) >> 12) + bloom) * lit_k) >> 12;
         }
         out.rgb[i] = rgb;
     }

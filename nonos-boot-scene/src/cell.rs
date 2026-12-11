@@ -43,7 +43,9 @@ pub fn cell(f: &Field<'_>, col: f32, row: f32, speed: f32, t: f32) -> Memo {
     let (ci, ri) = (col as i32 as u32, row as i32 as u32);
     /* The centre of the cell decides: settled or not, flare and fade. */
     let (cx, cy) = ((col + 0.5) * CELL_W, (row + 0.5) * CELL_H - t * speed);
-    let front = -4.0 + 8.0 * f.reveal;
+    /* The front crosses both planes edge to edge, the far plane being the
+    wider: from 6.5 left of centre to 6.5 right, past every column. */
+    let front = -6.5 + 13.0 * f.reveal;
     let settled = cx < front;
     let digit = if settled && !f.data.is_empty() {
         let k =
