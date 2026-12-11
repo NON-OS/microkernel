@@ -37,7 +37,7 @@ key it signs `BOOTX64.EFI` with that key alone, and a release seal of a
 
 ## Serial console
 
-The main log of the kernel, a UART that takes its tagged lines: on x86_64 the 16550
+The kernel main log, a UART that takes its tagged lines: on x86_64 the 16550
 at I/O port 0x3F8, set to 115200 8N1, and on aarch64 the PL011. With no UART
 present the output is dropped and the boot goes on; a capsule may write to it
 only with the Debug capability, which a spawn grants only in an image built with

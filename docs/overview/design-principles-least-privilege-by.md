@@ -19,7 +19,7 @@ capability does not resolve for that call
 Services hold the same line. The file store answers only the kernel and holders
 of FileSystem (`CAP_FILE_SYSTEM` in
 [`userland/capsule_vfs/src/server/fs_gate.rs:44-67`](../../userland/capsule_vfs/src/server/fs_gate.rs#L44-L67 "CAP_FILE_SYSTEM")). The NVMe, AHCI and
-virtio-blk drivers serve raw sectors only to the client of the kernel and to
+virtio-blk drivers serve raw sectors only to the client of the kernel itself and to
 holders of StoreWrite (`permits` in
 [`userland/capsule_driver_nvme/src/server/medium.rs:28-31`](../../userland/capsule_driver_nvme/src/server/medium.rs#L28-L31 "permits")). Each asks the kernel
 on every request instead of caching the answer, so a verdict never outlives the

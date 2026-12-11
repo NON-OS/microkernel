@@ -8,9 +8,9 @@ Part of [Threat model](threat-model.md).
 |---|---|---|
 | Qwen models on an installed disk | the [data volume](glossary-claim-epoch.md#data-volume) | every sector sealed, under a TPM-derived key |
 | Files a program keeps, the answers of the setup and kept settings | the [package store](glossary-linux-personality.md#store) on the NONOS disk | nothing: the store is not encrypted, and only a record its capsule sealed, such as the saved Wi-Fi list or the key of the wallet, is protected |
-| What a live boot holds | RAM | power off; the [ZeroState](glossary-stark-proof.md#zerostate) wipe runs in 0.9.2 only at the restart of the installer, and leaves the in-memory data volume and its key |
+| What a live boot holds | RAM | power off; the [ZeroState](glossary-stark-proof.md#zerostate) wipe runs in 0.9.2 only at the installer restart, and leaves the in-memory data volume and its key |
 | The wallet key | the keyring capsule | the vault gate of the keyring |
-| Where this machine is on the network | its IP address and its cards' station addresses | the chosen anonymity network for the connections of the system, and a fresh station address at each bring-up |
+| Where this machine is on the network | its IP address and its cards' station addresses | the chosen anonymity network for the connections of the system itself, and a fresh station address at each bring-up |
 | What runs | the kernel image and every capsule | signatures, attestation and the [capability word](glossary-boot-root-record.md#capability-word) |
 | The [device secret](glossary-claim-epoch.md#device-secret) | derived from the [TPM](glossary-stark-proof.md#tpm) | the `DeviceSecret` bit, held by one capsule |
 
@@ -35,7 +35,7 @@ mode and not who made it
 ([`userland/capsule_vfs/src/store/fdtable/open.rs:27-52`](../../userland/capsule_vfs/src/store/fdtable/open.rs#L27-L52 "open")). It cannot read raw
 sectors from the NVMe, AHCI or virtio-blk driver without StoreWrite (`permits`
 in [`userland/capsule_driver_nvme/src/server/medium.rs:28-31`](../../userland/capsule_driver_nvme/src/server/medium.rs#L28-L31 "permits")). It cannot have
-the keyring open the sealed record of the wallet unless the service registry names it
+the keyring open the wallet sealed record unless the service registry names it
 as the wallet (`allowed` in
 [`userland/capsule_keyring/src/server/vault_gate/mod.rs:22-24`](../../userland/capsule_keyring/src/server/vault_gate/mod.rs#L22-L24 "allowed")). A capsule that
 holds Crypto and FileSystem can read the sealed blob under `/data`, but cannot

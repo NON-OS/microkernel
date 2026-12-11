@@ -32,7 +32,7 @@ The keyring capsule holds the wallet key and signs with it. The wallet keeps onl
 
 ## Who it is for
 
-- A person who wants a laptop that keeps nothing by default and sends the connections of the system through an anonymity network. Start with [Install](../install/README.md).
+- A person who wants a laptop that keeps nothing by default and sends the connections of the system itself through an anonymity network. Start with [Install](../install/README.md).
 - A person who holds keys and wants every program on the machine to run with only the rights it was enrolled for. Read the [threat model](threat-model.md), then [Wallet](../using/wallet.md).
 - An OS developer or a security reviewer who wants each claim tied to a file and a line. Read [Architecture](architecture.md) and [Design principles](design-principles.md).
 - A contributor who wants to write an app or a driver. Read [Contributing](../contributing/README.md), then [Writing an app](../userland/writing-an-app.md) or [Writing a driver](../drivers/writing-a-driver.md).
@@ -41,7 +41,7 @@ The keyring capsule holds the wallet key and signs with it. The wallet keeps onl
 
 - Not a Linux distribution. There is no Linux kernel. Linux programs run in processes that hold no NONOS capabilities, and a call the personality does not serve gets ENOSYS (`unserved` in [`userland/capsule_linux/src/linux/serve/unserved.rs:23-43`](../../userland/capsule_linux/src/linux/serve/unserved.rs#L23-L43 "unserved")).
 - Not broad hardware support yet. This release builds bootable images for x86_64 only. The aarch64 kernel builds as a preview that boots under QEMU and is not a release target (`nonos-arch-preview` in `Cargo.toml`). The riscv64 backend does not build into a kernel at all: it has no kernel target file, and its entry calls a `kernel_main` that does not exist (`src/arch/riscv64/boot/entry.rs`); see [Architectures](../architectures/README.md). A Standard or Hardened image carries 18 [driver capsules](glossary-dma-pool.md#driver-capsule) for a fixed list of device classes and chips, which the [support matrix](../hardware/MATRIX.md) gives; the Air-Gapped image drops the six network drivers, and the QEMU image carries 11 (`profiles` in [`tools/nix/config.nix:109-157`](../../tools/nix/config.nix#L109-L157 "profiles")).
-- Not anonymous against every observer. Direct shows the address of this machine to every site it reaches. net.nym and net.anon start on every boot that starts the network stack, whatever the choice, and contact a gateway or build a circuit even when nothing uses them, so the local network can see that NONOS runs Nym and Tor. The [threat model](threat-model.md) lists the other limits.
+- Not anonymous against every observer. Direct shows this machine address to every site it reaches. net.nym and net.anon start on every boot that starts the network stack, whatever the choice, and contact a gateway or build a circuit even when nothing uses them, so the local network can see that NONOS runs Nym and Tor. The [threat model](threat-model.md) lists the other limits.
 - Not verified as a whole. [Proof crates](glossary-peer-list.md#proof-crate) test the shipped kernel and capsule source on the host, and Lean 4 models cover chosen properties. NONOS makes no claim of functional correctness for the whole kernel; [Design principles](design-principles-proofs-live-next.md#proofs-live-next-to-the-code) gives the results on this commit.
 - Not independently audited. This release claims no third-party security audit.
 

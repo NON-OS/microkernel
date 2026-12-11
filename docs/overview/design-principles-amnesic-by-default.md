@@ -35,7 +35,7 @@ both run the [ZeroState](glossary-stark-proof.md#zerostate) wipe first (`shutdow
 stopped, then memory is wiped, then the firmware is called (`terminate` in
 [`src/security/zerostate/terminate.rs:51-69`](../../src/security/zerostate/terminate.rs#L51-L69 "terminate")). The wipe stops claimed devices and
 wipes their DMA buffers before it wipes process memory, kernel stacks,
-filesystem caches, the key vault of the kernel, the RAM log and the heap
+filesystem caches, the kernel key vault, the RAM log and the heap
 (`zerostate_shutdown_wipe` in
 [`src/security/hardening/memory_sanitization/shutdown_wipe.rs:30-80`](../../src/security/hardening/memory_sanitization/shutdown_wipe.rs#L30-L80 "zerostate_shutdown_wipe")).
 
@@ -47,7 +47,7 @@ outside the heap are not wiped, the data volume key in `VOLUME` among them
 wiped either: `Ram` keeps its sealed sectors in frames outside the heap
 (`src/fs/cryptoblock/ram.rs:41-47`).
 
-The desktop can power off through the wipe. Power Off in the menu of the desktop and
+The desktop can power off through the wipe. Power Off in the desktop menu and
 the Power key ask "Power off and wipe memory?", and a confirmed answer goes to
 `power.off`, which the power capsule serves by asking the kernel for
 `AdminShutdown` (`requested` in `userland/capsule_power/src/off/mod.rs`). The

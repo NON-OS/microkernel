@@ -6,7 +6,7 @@ Part of [Threat model](threat-model.md).
 
 - A capsule, an app or a Linux program that tries to reach past its capability
   word.
-- A device that tries DMA outside the grants of its capsule, where a VT-d unit in
+- A device that tries DMA outside its capsule grants, where a VT-d unit in
   service covers it.
 - An observer on the network path, for connections made under Nym or Tor.
 - Someone who reads the disk of a machine that is off.
@@ -24,7 +24,7 @@ Part of [Threat model](threat-model.md).
   [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:63-69`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L63-L69 "Unprotected")), or on one whose
   TPM was cleared, which starts the floor again at 0.
 - A changed loader on a machine with no TPM, or one that hands the kernel no TCG
-  log: the kernel check of it then rests on the word of the loader (`decide` in
+  log: the kernel check of it then rests on the word of the loader itself (`decide` in
   [`src/security/boot/loader_check/run.rs:34-55`](../../src/security/boot/loader_check/run.rs#L34-L55 "decide")).
 - A whole image sealed with other keys, booted with Secure Boot off. Booting
   with Secure Boot on is not tested in this release.

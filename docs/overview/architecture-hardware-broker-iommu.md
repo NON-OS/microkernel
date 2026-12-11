@@ -18,7 +18,7 @@ domain](glossary-hardware-broker.md#iommu-domain), which every device that capsu
 VT-d and AMD-Vi, and every image turns translation and interrupt remapping on at
 boot (`nonos-iommu-enforce`, `nonos-iommu-intremap` and `nonos-iommu-amdvi` in
 `microkernel-core`). When a claim
-is released, the broker turns the bus mastering of the device off, then detaches it
+is released, the broker turns the device bus mastering off, then detaches it
 from its domain (`release` in [`src/hardware/broker/claim/release.rs:50-62`](../../src/hardware/broker/claim/release.rs#L50-L62 "release")).
 
 Confinement does not reach every device. A device found at boot that no driver
@@ -46,13 +46,13 @@ are the drivers this release builds: `ahci`, `e1000`, `hda`, `i2c_hid`,
 `usb_hid`, `usb_msc`, `virtio_blk`, `virtio_gpu`, `virtio_net`, `virtio_rng` and
 `xhci`. The other eight, `ax88179`, `cdc_ecm`, `cdc_ncm`, `e1000e`, `igc`,
 `rndis`, `rtl8153` and `rtsx`, are in the tree with [proof
-crates](glossary-peer-list.md#proof-crate) but not in the catalogue of this release, so no
+crates](glossary-peer-list.md#proof-crate) but not in this release catalogue, so no
 image carries them. A 27th directory, `capsule_driver_bga`, has no `Capsule.mk`.
 
 When a driver ends, by exit or by fault, the process teardown gives back every
 claim and grant it held (`release_all_for_pid` in
 `src/process/exit/teardown.rs:51-55`). The NVMe, AHCI and virtio-blk drivers
-serve raw sectors only to the client of the kernel and to holders of StoreWrite,
+serve raw sectors only to the client of the kernel itself and to holders of StoreWrite,
 and ask the kernel on every request (`permits` in
 [`userland/capsule_driver_nvme/src/server/medium.rs:28-31`](../../userland/capsule_driver_nvme/src/server/medium.rs#L28-L31 "permits")).
 

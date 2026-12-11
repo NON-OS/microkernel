@@ -22,7 +22,7 @@ driver](../drivers/writing-a-driver.md). Code: `mk/20-build.mk`,
 
 ## Endpoint
 
-A named IPC address with a port. The manifest of a capsule declares its service
+A named IPC address with a port. A capsule manifest declares its service
 endpoint, which others send to, and its reply endpoint; the kernel service
 registry records each with the pid that serves it and the capability bits a
 sender must hold. Explained in [IPC](../kernel/ipc.md#the-model). Code:

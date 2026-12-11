@@ -22,7 +22,7 @@ setup, or pick `Install NØNOS` in the boot menu, and the installer writes to th
 disk you choose after you confirm. Until then NONOS writes none of your answers
 to any disk: Install holds them in memory for the installer. Only a Wi-Fi
 network you ask setup to remember, and consent to run installed software, go
-to the store of the stick. See [Install to disk](../install/install-to-disk.md).
+to the store of the stick itself. See [Install to disk](../install/install-to-disk.md).
 
 ## Trying NONOS in a virtual machine
 
@@ -46,12 +46,12 @@ image](../install/get-an-image.md) and [Make targets](../build/make-targets.md).
 
 ## What happens at shutdown
 
-The Power key, or Power Off in the menu of the desktop, asks first and then powers
+The Power key, or Power Off in the desktop menu, asks first and then powers
 off through the wipe below. Forcing the machine off with its power button skips
 that wipe, as a power cut does; a kernel panic wipes the kernel heap and powers
 off, but not process memory (see the [release notes](../release/0.9.2.md)).
 
-The orderly paths, that power-off and the restart of the installer, run the
+The orderly paths, that power-off and the installer restart, run the
 [ZeroState](glossary-stark-proof.md#zerostate) wipe first. The kernel stops the other CPUs
 and every claimed device, then wipes device buffers, process memory, kernel
 stacks, filesystem caches, its key vault, its RAM log and its heap, and only
@@ -69,6 +69,6 @@ other entry boots with rollback protection off, so an older signed kernel would
 boot. Without a TPM the [machine key](glossary-linux-personality.md#machine-key) cannot be
 derived, so an installed data volume stays closed. The kernel could key a volume
 with a passphrase instead, but no capsule in this release asks for one. Without
-a TPM the keyring cannot seal the record of the wallet, so it answers ENOENT and
+a TPM the keyring cannot seal the wallet record, so it answers ENOENT and
 nothing is saved. See [Boot modes](../install/boot-modes.md) and [Measured boot
 and the TPM](../security/measured-boot-and-tpm.md).

@@ -4,7 +4,7 @@ Part of [Glossary](glossary.md).
 
 ## Hardware broker
 
-<a id="broker"></a>The ring 0 code through which a driver capsule lists devices, claims one and receives grants on it: MMIO windows, DMA buffers, interrupt bindings and, on x86_64 only, port I/O, each behind its own capability. When a VT-d unit in service covers a claimed PCI device, the broker moves it into the IOMMU domain of the capsule before powering it, and every grant a process holds is released when it exits. Explained in [The hardware broker](../kernel/hardware-broker.md), with the calls in [Broker ABI](../abi/broker.md). Code: `src/hardware/broker/mod.rs`, `src/hardware/broker/claim/claim.rs`.
+<a id="broker"></a>The ring 0 code through which a driver capsule lists devices, claims one and receives grants on it: MMIO windows, DMA buffers, interrupt bindings and, on x86_64 only, port I/O, each behind its own capability. When a VT-d unit in service covers a claimed PCI device, the broker moves it into the capsule IOMMU domain before powering it, and every grant a process holds is released when it exits. Explained in [The hardware broker](../kernel/hardware-broker.md), with the calls in [Broker ABI](../abi/broker.md). Code: `src/hardware/broker/mod.rs`, `src/hardware/broker/claim/claim.rs`.
 
 ## Held endpoint
 
@@ -31,7 +31,7 @@ those ranges alone. Explained in
 ## Inbox
 
 A named, bounded message queue in the kernel into which IPC messages are
-delivered, such as `proc.<pid>`, where the requests of a capsule arrive, and
+delivered, such as `proc.<pid>`, where a capsule requests arrive, and
 `stdin.<pid>`, which its parent feeds. An inbox holds 1024 messages by default
 and at most 16 MiB. Explained in [IPC](../kernel/ipc.md#limits). Code:
 `src/ipc/nonos_inbox/inbox/`, `src/ipc/nonos_inbox/budget/`.
@@ -41,7 +41,7 @@ and at most 16 MiB. Explained in [IPC](../kernel/ipc.md#limits). Code:
 The DMA remapping unit, which limits the memory a device can reach and, with
 interrupt remapping, the interrupts it can raise. On Intel VT-d and AMD-Vi
 machines every image turns both on at boot and confines each claimed PCI device
-to the IOMMU domain of its driver capsule. A claim on a device no unit in service
+to its driver capsule IOMMU domain. A claim on a device no unit in service
 can confine and remap is refused, and the boot log says so. Explained in
 [IOMMU](../kernel/iommu.md). Code: `src/hardware/broker/confine/decide.rs`.
 
@@ -59,7 +59,7 @@ and platform devices get no domain. Explained in
 
 The kernel module that carries one capsule, named by `CAPSULE_KERNEL_MIRROR` in
 its `Capsule.mk`, such as `src/hardware/virtio_rng_capsule` or
-`src/userspace/capsule_linux`. It embeds the four files of the capsule with
+`src/userspace/capsule_linux`. It embeds the capsule four files with
 `include_bytes!` and spawns it through the spawn gate with the capabilities it
 offers. Explained in [Writing a
 driver](../drivers/writing-a-driver-service.md#11-the-kernel-mirror). Code:
