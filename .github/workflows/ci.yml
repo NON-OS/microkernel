@@ -41,6 +41,10 @@ jobs:
   every-arch-proofs:
     uses: ./.github/workflows/ci-every-arch-proofs.yml
 
+  # The tests of the STARK engine, the pinned kernel attestation profile among them.
+  stark-core:
+    uses: ./.github/workflows/ci-stark-core.yml
+
   # Capsule A never maps the frames of capsule B unless B named it (4.5).
   isolation:
     uses: ./.github/workflows/ci-isolation.yml

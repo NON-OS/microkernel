@@ -1,0 +1,35 @@
+name: ci-stark-core
+
+# The tests of the STARK engine on every push: stark-attest/crates/stark-core,
+# the nonos-stark crate the kernel attestation gates and the NOX verifier
+# build on. tests/golden_kernel_trailer.rs holds the kernel attestation
+# profile byte for byte: the real enrolled kernel trailer in stark-attest/web
+# verifies, a flipped bit is refused, and the output of the prover for a fixed set
+# is pinned. Any other proof profile added to the crate must keep it green.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  stark-core:
+    name: stark-core tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: |
+          channel="$(sed -nE 's/^channel *= *"([^"]+)".*/\1/p' rust-toolchain.toml)"
+          rustup toolchain install "${channel}" --profile minimal
+      - name: Test nonos-stark, the golden kernel trailer included
+        working-directory: stark-attest
+        run: cargo test --locked --release -p nonos-stark
