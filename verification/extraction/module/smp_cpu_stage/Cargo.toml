@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/smp/cpu_stage.rs.
+[package]
+name = "nonos_m_smp_cpu_stage"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

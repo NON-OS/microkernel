@@ -4,7 +4,7 @@ Generated: do not edit. `tools/extraction/module_crate.py` writes every crate he
 
 | | |
 |---|---|
-| Crates | 474, listed in `verification/extraction/modules.json` |
+| Crates | 475, listed in `verification/extraction/modules.json` |
 | With a refinement theorem | 104 |
 | Add a crate | `python3 tools/extraction/module_crate.py src/PATH/FILE.rs` |
 | Drift check | `python3 tools/extraction/module_crate.py --check` |

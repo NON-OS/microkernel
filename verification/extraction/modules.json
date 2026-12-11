@@ -427,6 +427,7 @@
   "src/services/lifecycle/trip_turn.rs",
   "src/services/registry/addressed.rs",
   "src/services/registry/endpoint.rs",
+  "src/smp/cpu_stage.rs",
   "src/smp/spin_verdict.rs",
   "src/smp/spin_watch.rs",
   "src/smp/ticket.rs",
