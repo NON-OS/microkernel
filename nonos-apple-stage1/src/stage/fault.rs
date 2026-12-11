@@ -26,6 +26,20 @@ use crate::fbcon::{Console, CELL_H};
 
 static mut FAULTED: bool = false;
 
+// From the vectors, x0 the kind: turn the MMU and data cache off before
+// anything touches the stack, so a fault the map caused still reaches the
+// panel, then report with x1 the SCTLR_EL2 the fault was taken under.
+core::arch::global_asm!(
+    ".global stage1_fault_entry",
+    "stage1_fault_entry:",
+    "mrs x1, sctlr_el2",
+    "bic x2, x1, #1",
+    "bic x2, x2, #4",
+    "msr sctlr_el2, x2",
+    "isb",
+    "b stage1_fault",
+);
+
 /// The row, in console cells, the report starts on: below the boot lines.
 const FIRST_ROW: usize = 16;
 
@@ -44,14 +58,14 @@ fn el2(which: u8) -> u64 {
 }
 
 #[no_mangle]
-extern "C" fn stage1_fault(kind: u64) -> ! {
+extern "C" fn stage1_fault(kind: u64, sctlr: u64) -> ! {
     // SAFETY: only the booting core takes this path; a nested exception
     // finds the flag set and parks.
     let again = unsafe { read_volatile(addr_of!(FAULTED)) };
     if !again {
         // SAFETY: as above.
         unsafe { write_volatile(addr_of_mut!(FAULTED), true) };
-        say(kind);
+        say(kind, sctlr);
     }
     loop {
         // SAFETY: waiting for an event changes no state.
@@ -59,7 +73,7 @@ extern "C" fn stage1_fault(kind: u64) -> ! {
     }
 }
 
-fn say(kind: u64) {
+fn say(kind: u64, sctlr: u64) {
     let Some((base, width, height, stride, depth)) = video() else { return };
     let skip = FIRST_ROW * CELL_H * stride as usize;
     let Some(left) =
@@ -88,6 +102,8 @@ fn say(kind: u64) {
     c.hex(el2(2));
     c.write(b"  SPSR ");
     c.hex(el2(3));
+    c.write(b"\nSCTLR at the fault ");
+    c.hex(sctlr);
     c.write(b"\n");
     crate::cpu::clean(base + skip as u64, base + skip as u64 + c.drawn_bytes() as u64);
 }

@@ -22,9 +22,9 @@ use core::arch::asm;
 
 /// SCTLR_EL2 MMU, data cache and instruction cache enables: the same
 /// bits in either layout E2H selects.
-const SCTLR_M: u64 = 1 << 0;
-const SCTLR_C: u64 = 1 << 2;
-const SCTLR_I: u64 = 1 << 12;
+pub const SCTLR_M: u64 = 1 << 0;
+pub const SCTLR_C: u64 = 1 << 2;
+pub const SCTLR_I: u64 = 1 << 12;
 
 /// Whether HCR_EL2.E2H is set, which changes the layout of TCR_EL2.
 pub fn e2h() -> bool {
@@ -81,12 +81,12 @@ pub fn clean(start: u64, end: u64) {
     unsafe { asm!("dsb sy", options(nostack, preserves_flags)) };
 }
 
-/// Turn the MMU and caches on with the given tables and attributes.
+/// Turn on the SCTLR_EL2 `bits` (MMU, caches) with these tables and attributes.
 ///
 /// # Safety
 /// `ttbr` is a level 0 table mapping, one to one, everything the stage runs
 /// from and touches, and every range read while on was invalidated first.
-pub unsafe fn on(ttbr: u64, tcr: u64, mair: u64) {
+pub unsafe fn on(ttbr: u64, tcr: u64, mair: u64, bits: u64) {
     unsafe {
         asm!(
             "tlbi alle2",
@@ -103,7 +103,7 @@ pub unsafe fn on(ttbr: u64, tcr: u64, mair: u64) {
             mair = in(reg) mair,
             tcr = in(reg) tcr,
             ttbr = in(reg) ttbr,
-            bits = in(reg) SCTLR_M | SCTLR_C | SCTLR_I,
+            bits = in(reg) bits,
             s = out(reg) _,
             options(nostack),
         )
