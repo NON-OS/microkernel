@@ -29,6 +29,8 @@ pub(crate) fn device_secret_caller() -> bool {
 }
 
 pub(crate) mod usercopy {
+    pub(crate) use crate::value_rules::Plain;
+
     pub(crate) fn copy_from_user(ptr: u64, out: &mut [u8]) -> Result<(), ()> {
         if ptr == 0 {
             return Err(());

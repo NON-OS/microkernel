@@ -10,6 +10,14 @@ extern crate alloc;
 pub mod aml;
 pub mod corpus;
 pub mod hardware;
+
+// The rule of the kernel for values that cross its typed user copies; the kernel
+// records included here implement it with `plain!`.
+#[path = "../../../src/usercopy/value_rules.rs"]
+mod value_rules;
+mod usercopy {
+    pub use super::value_rules::Plain;
+}
 pub mod kernel;
 pub mod lost_take;
 pub mod outcome;

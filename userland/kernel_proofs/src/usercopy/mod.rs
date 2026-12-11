@@ -21,6 +21,12 @@ pub mod error;
 #[path = "../../../../src/usercopy/policy.rs"]
 pub mod policy;
 
+// What a value must be to cross the typed copies, and the `plain!` macro the
+// the ABI records of kernel (the broker DeviceRecord and Bar among them) use.
+#[path = "../../../../src/usercopy/value_rules.rs"]
+mod value_rules;
+pub use value_rules::Plain;
+
 // The fallible buffer a copy of a caller-chosen length lands in.
 #[cfg(test)]
 #[path = "../../../../src/usercopy/buffer.rs"]

@@ -23,6 +23,14 @@ mod entry;
 #[path = "../../../src/syscall/microkernel/procstat_header.rs"]
 mod header;
 
+// The rule of the kernel for values that cross its typed user copies; the kernel
+// records included here implement it with `plain!`.
+#[path = "../../../src/usercopy/value_rules.rs"]
+mod value_rules;
+mod usercopy {
+    pub use super::value_rules::Plain;
+}
+
 use core::mem::{offset_of, size_of};
 
 mod common;
