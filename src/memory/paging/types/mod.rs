@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The paging types: `AddressSpace`, `PageMapping`, `PageSize`,
+//! `PagePermissions`, `PagingStats` and the `get_timestamp` helper.
+
 mod address_space;
 mod helpers;
 mod mapping;

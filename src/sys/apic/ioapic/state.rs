@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! IOAPIC state: MMIO base, first GSI, redirection entry count and the
+//! `IOAPIC_INIT` flag.
+
 use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicU8};
 
 use super::constants::IOAPIC_DEFAULT_BASE;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `report_fatal`: writes the riscv64 fatal trap lines (label, `sepc`, SP,
+//! U- or S-mode origin) and the cause detail.
+
 use crate::arch::trap::contract::cause::TrapCause;
 use crate::arch::trap::contract::frame::TrapFrame;
 use crate::sys::serial::Line;

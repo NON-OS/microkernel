@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Kernel key management: the key store and its init, entries and types,
+//! generate, import, export and use, derivation, rotation, deletion,
+//! queries and the audit log.
+
 pub mod audit;
 pub mod deletion;
 pub mod derivation;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `verify_heap_integrity`: checks the heap is initialized and sized, and
+//! with `heap-track` walks the tracked live pointers to confirm each lies in
+//! the heap window; without the feature the walk is a no-op.
+
 #[cfg(feature = "heap-track")]
 use super::super::types::AllocationHeader;
 #[cfg(feature = "heap-track")]

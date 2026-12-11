@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `write_path`: resolves a path to its node and replaces the file contents.
+
 use super::read_node::read_node;
 use super::resolve::resolve;
 use super::write_file::write_file;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Host name `init`: stores the default host name and clears the domain
+//! name.
+
 use super::state::STATE;
 
 const DEFAULT_HOSTNAME: &[u8] = b"nonos";

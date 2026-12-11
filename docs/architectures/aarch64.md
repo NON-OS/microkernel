@@ -124,7 +124,7 @@ The generic timer ticks every 10 ms and each tick calls the shared scheduler `ti
 
 ## Where a boot stops today
 
-A boot started without a NONOS loader, as QEMU `-kernel` starts it, comes up to the kernel check of the bootloader and stops there. `check_bootloader` needs the loader boot-root record and boot trailer, and either a TCG log with a TPM to read or the image of the loader (`decide`, `src/security/boot/loader_check/run.rs:30-55`). With no loader there is none of them, so the verdict is `NoEvidence`, and `refuse_unchecked_loader` starts no userspace (`src/kernel_core/init/entry/loader_refusal.rs:27-50`). The serial log then ends with:
+A boot started without a NONOS loader, as QEMU `-kernel` starts it, comes up to the kernel check of the bootloader and stops there. `check_bootloader` needs the loader boot-root record and boot trailer, and either a TCG log with a TPM to read or the image of the loader (`decide`, `src/security/boot/loader_check/run.rs:30-55`). With no loader there is none of them, so the verdict is `NoEvidence`, and `refuse_unchecked_loader` starts no userspace (`src/kernel_core/init/entry/loader_refusal.rs:31-54`). The serial log then ends with:
 
 ```
 [BOOT-ATTEST] bootloader not checked: no boot-root record or trailer

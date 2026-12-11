@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CRB locality handling: `probe` maps the register window and confirms a
+//! CRB interface, and acquire and release request and give back the
+//! locality.
+
 use super::area::in_register_window;
 use super::regs::{
     LOCALITY_MS, TPM_INTERFACE_ID, TPM_INTF_TYPE_CRB, TPM_INTF_TYPE_MASK, TPM_LOC_CTRL,

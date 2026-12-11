@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_memory32_fixed`: the base and length of an ACPI Memory32Fixed
+//! descriptor, `None` for a zero base.
+
 /// Decode a Memory32Fixed descriptor payload (ACPI 6.x 6.4.3.4): the base
 /// address at offset 1 and the range length at offset 5, both little-endian.
 /// A zero base is treated as absent.

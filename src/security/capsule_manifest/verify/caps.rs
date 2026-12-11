@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Manifest capability checks: `check_ceiling` against the certificate
+//! ceiling, and `check_grant`, which admits a grant within the manifest and
+//! returns the capabilities to install.
+
 use super::super::error::ManifestVerifyError;
 use super::super::schema::CapsuleManifest;
 use super::caps_bits::{grant_within_manifest, install_caps, within_ceiling};

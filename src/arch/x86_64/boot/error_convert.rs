@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BootError` conversions: `as_str` gives each failure a readable message
+//! and `from_u8` decodes the stored error byte back into a variant.
+
 use super::error_types::BootError;
 
 impl BootError {

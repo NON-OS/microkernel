@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ProofSystem::audit`: appends a timestamped `AuditEntry` for a capsule
+//! operation, keeping the log to the newest 10000 entries.
+
 use super::super::types::*;
 use super::helpers::get_timestamp;
 use super::state::ProofSystem;

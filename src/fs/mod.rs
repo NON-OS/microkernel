@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! File systems: declares `blockfs`, `blockfs_volume`, `cryptoblock` and the
+//! `ramfs_capsule` and `vfs_capsule` spawners.
+
 pub mod blockfs;
 pub mod blockfs_volume;
 pub mod cryptoblock;

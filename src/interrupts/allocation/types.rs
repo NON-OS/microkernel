@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Vector handler types over the portable `TrapFrame` (`NoErrorHandler`,
+//! `ErrorCodeHandler`) and the vector numbers: count, reserved end, timer,
+//! keyboard and syscall.
+
 use crate::arch::trap::contract::TrapFrame;
 
 /// A handler for a vector that arrives without an error code.

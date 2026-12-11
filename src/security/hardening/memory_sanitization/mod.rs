@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Memory sanitization: free and realloc wiping, process wipes, erase
+//! patterns, the stack canary, wipe-on-drop containers, kernel stack and
+//! shutdown wipes, with the public items re-exported.
+
 pub mod api;
 pub mod canary;
 pub mod containers;

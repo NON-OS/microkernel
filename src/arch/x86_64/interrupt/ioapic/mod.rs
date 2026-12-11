@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The I/O APIC module: init from ACPI, register access, GSI claims,
+//! route allocation and programming, MSI claims, snapshots and status.
+
 pub mod constants;
 pub mod error;
 pub mod gsi_owners;

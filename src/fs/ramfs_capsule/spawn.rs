@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_ramfs_capsule`: checks the RAM file system capsule against the
+//! baked trust anchor and starts it as `ramfs` on port 4096, asking for IPC,
+//! Memory and Crypto.
+
 use super::embed::{
     RAMFS_ATTESTATION_BYTES, RAMFS_ELF, RAMFS_MANIFEST_BYTES, RAMFS_NONOS_ID_CERT_BYTES,
 };

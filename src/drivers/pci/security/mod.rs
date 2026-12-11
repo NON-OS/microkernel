@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PCI DMA-capability analysis: re-exports `is_dma_capable`.
+
 pub mod analysis;
 
 pub use analysis::is_dma_capable;

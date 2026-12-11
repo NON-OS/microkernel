@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `unmap_page_in_asid`: removes a page from a named address space and
+//! records the unmapping in the statistics.
+
 use crate::memory::addr::{PhysAddr, VirtAddr};
 
 use super::super::core::PagingManager;

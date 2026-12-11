@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The virtio driver spawn plan: the I/O drivers, then the display drivers.
+
 pub(super) fn spawn() {
     super::drivers_virtio_io::spawn();
     super::drivers_virtio_display::spawn();

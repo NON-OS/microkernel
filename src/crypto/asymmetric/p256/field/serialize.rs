@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! P-256 field element encoding: `from_bytes` reads 32 big-endian bytes
+//! and rejects values at or above p, `to_bytes` writes them back.
+
 use super::compare::ct_lt_u64;
 use super::types::FieldElement;
 

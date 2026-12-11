@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `writable_ranges`: the writable PT_LOAD of the image ranges in link-time
+//! addresses, where relocations may write and PT_GNU_RELRO may lie.
+
 use alloc::vec::Vec;
 
 use crate::elf::errors::ElfError;

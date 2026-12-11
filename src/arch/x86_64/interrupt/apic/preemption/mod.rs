@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The LAPIC preemption tick: timer install for boot and AP CPUs, the tick
+//! handler, and the one-shot wake planning and timer.
+
 mod install;
 mod tick_handler;
 pub mod wake_plan;

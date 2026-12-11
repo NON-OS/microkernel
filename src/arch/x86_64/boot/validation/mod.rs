@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Boot validation checks: required CPU features, the long mode paging
+//! state, SIMD support detection and the SSE, AVX and AVX-512 enable steps.
+
 mod cpu;
 mod memory;
 mod simd;

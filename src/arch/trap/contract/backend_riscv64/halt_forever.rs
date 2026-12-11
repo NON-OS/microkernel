@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `halt_forever`: clears `sstatus.SIE` and loops on `wfi`.
+
 use core::arch::asm;
 
 pub(in crate::arch::trap::contract) fn halt_forever() -> ! {

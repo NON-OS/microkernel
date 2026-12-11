@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Fills riscv64 `BootInfo` from the device tree: `populate`, with the
+//! memory and device readers it calls.
+
 mod devices;
 mod memory;
 mod parse;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ACPI device lookups for drivers: I2C HID enumeration and classing, ISA
+//! IRQ overrides, table-derived addresses and counts, and PCI enumeration.
+
 pub mod i2c;
 pub mod irq;
 pub mod lookup;

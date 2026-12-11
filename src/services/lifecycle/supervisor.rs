@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The capsule supervisor: `tick` walks `Supervised` entries and respawns
+//! each one that has died, was once started, and passes the respawn check,
+//! returning the number respawned.
+
 use super::state::CapsuleState;
 
 pub struct Supervised {

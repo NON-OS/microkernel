@@ -11,6 +11,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Time text: `format_time` writes local `HH:MM` and `format_time_full`
+//! writes `HH:MM:SS` into fixed buffers.
+
 use crate::sys::clock::time::get_time;
 
 pub fn format_time(buf: &mut [u8; 5]) {

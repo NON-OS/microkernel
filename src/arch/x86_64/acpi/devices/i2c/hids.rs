@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Known touchpad and touchscreen `_HID`s and `classify_hid_device`, which
+//! types a HID-over-I2C device by exact id, then by vendor prefix.
+
 use super::types::I2cHidDeviceType;
 
 pub const TOUCHPAD_HIDS: &[[u8; 8]] = &[

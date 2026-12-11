@@ -11,6 +11,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Allocation tracking: `track_allocation` records size, TSC and an id;
+//! `track_deallocation` marks it freed and counts double frees and frees
+//! of unknown pointers.
+
 use super::super::types::AllocationInfo;
 use super::core::{MemoryHardening, HARDENING_STATS};
 use core::sync::atomic::{AtomicU64, Ordering};

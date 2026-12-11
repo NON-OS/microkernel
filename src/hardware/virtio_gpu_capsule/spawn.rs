@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_virtio_gpu_capsule` spawns `driver.virtio_gpu0`
+//! on port 4226, verified by the baked trust anchor; marks it alive.
+//! Caps: IPC, Memory, GraphicsSurfaceCreate, DeviceEnum, Driver, Mmio, Dma.
+
 use super::embed::{
     DRIVER_VIRTIO_GPU_ATTESTATION_BYTES, DRIVER_VIRTIO_GPU_ELF, DRIVER_VIRTIO_GPU_MANIFEST_BYTES,
     DRIVER_VIRTIO_GPU_NONOS_ID_CERT_BYTES,

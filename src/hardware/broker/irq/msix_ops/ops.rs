@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MsixOps`: the trait the IRQ broker programs MSI-X through:
+//! `program_run`, `teardown_vector` and `disable_for_device`.
+
 use crate::drivers::pci::types::{MsiMessage, MsixInfo, PciAddress, PciBar};
 
 use super::super::types::IrqBindError;

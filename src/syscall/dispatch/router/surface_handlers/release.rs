@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `do_release`: drops the reference of the caller to a surface handle, only
+//! when the process has an attach record for it.
+
 use crate::kernel_core::surface_registry::attach_map;
 use crate::kernel_core::surface_registry::pin::drop_attach::drop_attach;
 use crate::process::current_pid;

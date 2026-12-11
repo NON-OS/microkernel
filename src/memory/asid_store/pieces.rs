@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Span splitting for address space stores: `Piece` and `piece`, the part
+//! of a byte span that falls in one 4 KiB page.
+
 /// One 4 KiB page.
 pub(super) const PAGE: u64 = 4096;
 

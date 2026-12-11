@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The timing share of the wallet pool: the starting cycle count and 16
+//! jitter samples of variable delay loops timed by the cycle counter.
+
 use super::pool::EntropyPool;
 
 pub(super) struct TimingSeed {

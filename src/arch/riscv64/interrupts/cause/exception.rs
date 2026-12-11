@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ExceptionCode`: the RISC-V synchronous exception codes from `scause`,
+//! with `Unknown` for any other value.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExceptionCode {
     InstructionMisaligned,

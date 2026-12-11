@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 UEFI layer: runtime-services tables, variables, CRC32,
+//! signature lists, boot-verification state and statistics, with the
+//! free-function API and main types re-exported.
+
 mod api;
 pub mod constants;
 pub mod crc;

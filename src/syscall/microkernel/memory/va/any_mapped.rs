@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `any_mapped` reports whether any page of a range is already mapped,
+//! serving TLB shootdowns between pages of a long walk.
+
 use crate::memory::VirtAddr;
 
 use super::super::consts::PAGE_SIZE;

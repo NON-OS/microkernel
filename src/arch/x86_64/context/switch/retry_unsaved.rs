@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `retry_unsaved`: a task picked before its context was saved is parked on
+//! a one-millisecond deadline so the sleep sweep retries it later.
+
 /*
  * No saved context yet: the task was woken on another CPU while the CPU it
  * runs on had not finished yielding it. Parking it Sleeping with no deadline

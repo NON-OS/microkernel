@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `report_dma_posture`: on aarch64 brings up the SMMUv3, else Apple DARTs,
+//! and logs the resulting DMA posture; x86_64 does this in its own bring-up.
+
 /// Bring up the IOMMU and state the DMA posture on an architecture whose
 /// IOMMU bring-up does not happen elsewhere.
 ///

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SyscallStats`: global counters of total, successful, failed and denied
+//! syscalls and audit entries, read by `get_syscall_stats`.
+
 use core::sync::atomic::{AtomicU64, Ordering};
 
 pub static SYSCALL_STATS: SyscallStats = SyscallStats::new();

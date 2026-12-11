@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Kernel core init: the boot entry, the boot framebuffer, platform
+//! baseline, secondary CPU start and, on x86-64, boot memory setup.
+
 mod entry;
 pub(crate) mod framebuffer;
 mod platform;

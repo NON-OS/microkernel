@@ -7,7 +7,7 @@ Part of [Capsule isolation](capsule-isolation.md).
 Every process gets its own page tables. `create_address_space` allocates a fresh
 top-level table under a new address space ID and copies in only the kernel half;
 the user half starts empty
-(`src/memory/paging/manager/address_space/create.rs:37-48`). A
+(`src/memory/paging/manager/address_space/create.rs:41-52`). A
 [capsule](../overview/glossary-boot-root-record.md#capsule) therefore has no
 mapping of the memory of another capsule. Pages are shared where the kernel maps them
 on purpose, for example a display surface (`MkSurfaceShare`) or a DMA buffer

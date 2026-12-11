@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `has_8042`: whether the FADT reports an i8042 PS/2 controller, true when
+//! the FADT is missing so legacy machines keep it.
+
 use crate::arch::x86_64::acpi::parser;
 
 // True when the platform has an i8042 PS/2 controller. Defaults to true

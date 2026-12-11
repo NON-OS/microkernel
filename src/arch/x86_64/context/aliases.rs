@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! x86_64 aliases for the arch-neutral context types: `UserEntry` is the
+//! iretq `InterruptFrame` and `SavedUser` the full `UserContext` capture.
+
 // On x86_64 the live first-entry record IS the iretq 5-tuple; the
 // preempt snapshot IS the 15-GPR-plus-iretq capture. Both types
 // already exist in the userspace module; alias them here so the

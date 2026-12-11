@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `claim_owned`: on an unmap, detaches the surfaces a process registered
+//! in the range; a window nobody else maps is freed, one still attached
+//! elsewhere becomes an orphan, per the unmap rule.
+
 use alloc::vec::Vec;
 
 use crate::kernel_core::surface_registry::attach_map::snapshot::has_foreign_holder;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Deadline types: `AdmissionError`, the public `DeadlineStatsSnapshot`,
+//! and the internal atomic `DeadlineStats` counters.
+
 use core::sync::atomic::AtomicU64;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The bootstrap heap: `init_bootstrap` points `KERNEL_HEAP` at the static
+//! `BOOTSTRAP_HEAP_MEMORY` on first use, and `is_using_bootstrap` reports
+//! whether the heap still runs from that static region.
+
 use super::super::constants::BOOTSTRAP_HEAP_SIZE;
 use super::globals::{BOOTSTRAP_HEAP_MEMORY, HEAP_STATS, KERNEL_HEAP, USING_BOOTSTRAP};
 use core::ptr::addr_of_mut;

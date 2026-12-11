@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The riscv64 architecture port: ABI backend, boot, CPU and CSRs, context,
+//! FPU, traps, MMU, PLIC, SBI, timer, UART and the re-exports others use.
+
 pub mod abi;
 pub mod asm;
 pub mod boot;

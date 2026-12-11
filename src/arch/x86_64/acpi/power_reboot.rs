@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `reboot`: the ACPI reset register, keyboard controller and port 0xCF9
+//! sequence, then a triple fault through a null IDT; never returns.
+
 use super::error::AcpiResult;
 use super::hw::port_bus::PortBus;
 use super::hw::reset::reset_sequence;

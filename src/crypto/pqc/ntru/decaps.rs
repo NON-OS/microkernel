@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ntru_decaps`: multiplies the ciphertext by f, reduces mod q and 3,
+//! recovers m with fp and hashes it into the shared secret.
+
 use super::poly::{hash_to_shared_secret, Polynomial};
 use super::{NtruCiphertext, NtruSecretKey, NTRU_SHARED_SECRET_BYTES};
 

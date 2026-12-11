@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PLIC interrupt handler table: registration for the kernel or a capsule,
+//! release, and dispatch.
+
 mod dispatch;
 mod register;
 mod state;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! TLB and CR3 control: CR3 read and write, page, range and full
+//! invalidation, and the CR0 write-protect toggles.
+
 mod cr3;
 mod invalidate;
 mod write_protect;

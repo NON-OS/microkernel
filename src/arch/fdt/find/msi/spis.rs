@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spi_range`: the SPIs a GICv2m frame node declares, both properties or
+//! neither, checked by `spi_range_ok` against INTIDs 32 to 1019.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::node::NodeRef;
 use crate::arch::fdt::parser::Fdt;

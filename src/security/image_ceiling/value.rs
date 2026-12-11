@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The baked image capability ceiling: `ceiling` reads the 8-byte value
+//! staged by build.rs, masked to known capabilities, and reads as
+//! unrestricted only in development builds; release builds assert it is set.
+
 use crate::capabilities::Capability;
 
 // Staged by build.rs: the ceiling file of the image when it ships one, otherwise,

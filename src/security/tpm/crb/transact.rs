@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `transact`: one CRB TPM exchange; probes, takes locality, executes the
+//! command, and releases locality on every path.
+
 use super::{exec, locality};
 use crate::security::tpm::error::TpmError;
 

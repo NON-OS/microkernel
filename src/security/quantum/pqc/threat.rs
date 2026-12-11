@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `KernelThreatAI`: a `ThreatDetectionEngine` that flags inputs over 1 KiB
+//! with entropy above 7.5 bits per byte and counts detections.
+
 extern crate alloc;
 use super::types::ThreatDetectionEngine;
 use alloc::string::String;

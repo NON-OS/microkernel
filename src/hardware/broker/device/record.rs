@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `DeviceRecord`: the `#[repr(C)]` broker ABI record of the bus of a device,
+//! class codes, ids, flags, IRQ routing, NUMA node and six bars, with
+//! `empty` and `NUMA_UNKNOWN`.
+
 use super::bar::Bar;
 
 /// `numa_node` for a device no firmware table places.

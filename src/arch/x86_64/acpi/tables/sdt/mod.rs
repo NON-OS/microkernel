@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The ACPI system description table basics: `SdtHeader`, `GenericAddress`,
+//! `AddressSpace`, `sdt_entry_count` with its `MAX_TABLE_BYTES` limit and
+//! `table_span`.
+
 mod address_space;
 mod entry_count;
 mod generic_address;

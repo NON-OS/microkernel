@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! VMAP release entry points: `free_pages` and `free_aligned` release with
+//! frames freed, `deallocate_pages` and `deallocate_aligned` without, the
+//! aligned forms rounding a byte size up to pages.
+
 use super::super::super::constants::PAGE_SIZE;
 use super::super::super::error::{BuddyAllocError, BuddyAllocResult};
 use super::release::release;

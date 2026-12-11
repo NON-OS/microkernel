@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_sockets` starts the `net.sockets` capsule through `boot::capsule`
+//! when its feature is on.
+
 #[cfg(feature = "nonos-capsule-net-sockets")]
 pub(super) fn spawn_sockets() {
     use crate::userspace::capsule_net_sockets as c;

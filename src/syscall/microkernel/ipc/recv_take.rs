@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `taken` finishes a receive: records the correlation of the message as served
+//! for reply pairing, copies the bytes to the user buffer and bumps the
+//! the IPC accounting of the receiver.
+
 use crate::ipc::nonos_channel::IpcMessage;
 use crate::syscall::microkernel::errnos::ERRNO_FAULT;
 

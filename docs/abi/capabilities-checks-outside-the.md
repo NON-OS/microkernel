@@ -12,20 +12,20 @@ runs:
   (`src/services/registry/policy.rs:26-44`). See [IPC](ipc.md).
 - `RegisterService`: `caller_has_register_right` accepts it, or `Admin`, before
   a capsule may claim a runtime-registrable name
-  (`src/services/registry/auth/caller_has_register_right.rs:17-20`).
+  (`src/services/registry/auth/caller_has_register_right.rs:20-23`).
 - `SpawnBroker`: `attest` honours a capsule load `on_behalf_of` pid only for a
   caller holding it
-  (`src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs:36-45`).
+  (`src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs:40-49`).
 - `ProcessControl`: `sys_kill` lets a holder, or an `Admin` holder, end a
   process it does not parent or supervise
-  (`src/syscall/microkernel/kill.rs:45-54`), and `sees_all` shows it the full
+  (`src/syscall/microkernel/kill.rs:49-58`), and `sees_all` shows it the full
   process table (`src/syscall/microkernel/procstat_redact.rs:29-34`).
 - `Keyring`: `gate_caller` refuses every operation of the kernel keyring
   client to a caller without it
-  (`src/security/keyring_capsule/capability.rs:26-35`). The only users of the client
+  (`src/security/keyring_capsule/capability.rs:30-39`). The only users of the client
   are `mount_volume` and `format_volume`, and nothing calls either
-  (`src/fs/blockfs_volume/mount_volume.rs:23-24`,
-  `src/fs/blockfs_volume/format_volume.rs:22-25`), so the check never runs in
+  (`src/fs/blockfs_volume/mount_volume.rs:26-27`,
+  `src/fs/blockfs_volume/format_volume.rs:25-28`), so the check never runs in
   0.9.2.
 - `Entropy`: no kernel code asks for it. The kernel client `get_stats` and
   `healthcheck`, the only code that did, had no callers and are deleted; the
@@ -43,7 +43,7 @@ runs:
 ## Rules the predicates add
 
 - `Admin` stands in for `ProcessControl` in `sys_kill`, which reads the
-  caller bits itself (`src/syscall/microkernel/kill.rs:45-51`). It stands in
+  caller bits itself (`src/syscall/microkernel/kill.rs:49-55`). It stands in
   for neither `DeviceEnum` nor `SpawnWindow`: `can_device_enum` and
   `can_spawn_window` ask for their own bit alone
   (`src/capabilities/token/types/authority_admin.rs:29-44`). It stands in for

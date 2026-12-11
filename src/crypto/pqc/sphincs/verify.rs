@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sphincs_verify`: hashes the message to FORS indices, rebuilds the
+//! FORS public key from the signature and climbs the hypertree layers to
+//! compare with the public root.
+
 use super::address::{Address, ADDR_TYPE_TREE};
 use super::fors::fors_pk_from_sig;
 use super::hash::{hash_message, thash};

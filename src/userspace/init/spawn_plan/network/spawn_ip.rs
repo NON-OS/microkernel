@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_ip` starts the `net.ip` capsule through `boot::capsule` when its
+//! feature is on, in the split network stack.
+
 #[cfg(feature = "nonos-capsule-net-ip")]
 pub(super) fn spawn_ip() {
     use crate::userspace::capsule_net_ip as c;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Multiboot2 tag parsers on `MultibootManager`: the tag walk, EFI,
+//! ELF, firmware, hardware, memory map, module and string tags.
+
 mod core;
 mod efi;
 mod elf;

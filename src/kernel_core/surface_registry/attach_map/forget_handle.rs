@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `forget_handle`: drops every attach record for a surface handle.
+
 use crate::kernel_core::surface_registry::attach_map::state::ATTACHES;
 use crate::kernel_core::surface_registry::types::SurfaceHandle;
 

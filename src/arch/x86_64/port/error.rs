@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PortError`: denied, reserved, bad range, timeouts and short buffers,
+//! with `as_str` and a `Display` naming the port through `port_name`.
+
 use super::constants::port_name;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

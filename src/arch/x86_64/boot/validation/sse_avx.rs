@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AVX and AVX-512 enabling through XCR0 when the CPU and CR4.OSXSAVE allow,
+//! and `enable_sse_avx`, which runs every step then records the boot xstate
+//! layout with `xstate::record_boot`.
+
 use super::super::constants::{
     CR4_OSXSAVE, XCR0_AVX, XCR0_HI16_ZMM, XCR0_OPMASK, XCR0_SSE, XCR0_X87, XCR0_ZMM_HI256,
 };

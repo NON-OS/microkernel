@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Gdt`, the packed descriptor table (null, kernel code and data, user
+//! data and code, TSS), with `set_tss`, and `GdtPtr`, the `lgdt` operand.
+
 use crate::arch::x86_64::gdt::constants::TSS_SIZE;
 use crate::arch::x86_64::gdt::entry::GdtEntry;
 use crate::arch::x86_64::gdt::tss::TssEntry;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `program_route`: writes the redirection entry of a GSI when compatibility
+//! format is allowed, after moving the destination to a CPU the 8-bit
+//! field can reach, and records the route in the memory audit.
+
 use super::super::error::{IoApicError, IoApicResult};
 use super::super::mmio::redtbl_write;
 use super::super::ops_helpers::locate;

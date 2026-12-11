@@ -19,7 +19,7 @@ call needs `AttestRead` (`can_attest_read`,
 spawn gate writes one line for each capsule whose trailer it checks:
 `[ZK-ATTEST] ok <name> <authority>`, `[ZK-ATTEST] FAIL <name>: <reason>` or
 `[ZK-ATTEST] none <name>` (`print`,
-`src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs:28-59`).
+`src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs:32-63`).
 
 ```sh
 log zk-attest

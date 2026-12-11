@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_error_name` gives each `SpawnError` variant a short byte-string
+//! name for the spawn log lines of the init.
+
 use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
 
 pub(super) fn spawn_error_name(e: SpawnError) -> &'static [u8] {

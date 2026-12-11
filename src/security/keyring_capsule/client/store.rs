@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `store`: sends a typed key with its creation and expiry times to the
+//! keyring capsule and returns the 4-byte key id it assigns.
+
 use super::super::capability;
 use super::super::error::KeyringCapsuleError;
 use super::super::protocol::encode_store;

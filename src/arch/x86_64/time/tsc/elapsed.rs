@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Time since boot from the TSC: `elapsed_ns`, `elapsed_us`,
+//! `elapsed_ms` and `elapsed_secs`, zero while the frequency is unknown.
+
 use super::asm::rdtsc;
 use super::conversion::{ticks_to_ms, ticks_to_ns, ticks_to_us};
 use super::state::CALIBRATION;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Context::sanitize_rflags`: cleans saved RFLAGS while keeping the saved
+//! IF, since these kernel-mode resumes must not enable interrupts early.
+
 use super::super::definition::Context;
 use crate::arch::x86_64::context::rflags;
 

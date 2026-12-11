@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the I/O APIC state: the vector allocator, chip table, init
+//! flag and count, override cache and MSI claim bits.
+
 pub(crate) use super::state_alloc::VEC_ALLOC;
 pub use super::state_chip::{count, is_initialized};
 pub(crate) use super::state_chip::{IoApicChip, COUNT, INITIALIZED, IOAPICS, ISO, MSI_CLAIMED};

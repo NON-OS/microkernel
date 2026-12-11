@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Address space switching: `switch_address_space` writes a space root
+//! only when the running table base differs, recording it as current;
+//! `init` enables PCID.
+
 use core::sync::atomic::{AtomicU64, Ordering};
 
 use super::pcid::enable_pcid;

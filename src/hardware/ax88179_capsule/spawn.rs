@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_ax88179_capsule`: checks the ASIX AX88179 USB Ethernet
+//! driver capsule against the baked trust anchor and starts it as
+//! `driver.ax88179_0` on port 4256, asking for IPC and Memory.
+
 use super::embed::{
     DRIVER_AX88179_ATTESTATION_BYTES, DRIVER_AX88179_ELF, DRIVER_AX88179_MANIFEST_BYTES,
     DRIVER_AX88179_NONOS_ID_CERT_BYTES,

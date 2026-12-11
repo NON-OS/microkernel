@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Volume `read`: reads the file at `path` into `out` under the read lock.
+
 use super::error::VolumeError;
 use super::state::VOLUME;
 use crate::fs::blockfs;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! VT-d table plumbing: root and context entries, frame allocation and
+//! views, second-level PTEs, walks, publishing writes to the unit, entry
+//! pairs, and table release.
+
 pub mod context;
 pub mod frame;
 pub mod frames_of;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Multiboot entry points: `init_with_info` parses the loader info block
+//! and sets up platform features, `init` only detects the platform, and
+//! getters for platform, command line, memory map, framebuffer and modules.
+
 extern crate alloc;
 
 use crate::memory::addr::VirtAddr;

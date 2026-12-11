@@ -6,15 +6,15 @@
 
 ```mermaid
 flowchart TB
-    idt["init() builds + loads IDT<br/>idt/init.rs:19"]
+    idt["init() builds + loads IDT<br/>idt/init.rs:21"]
     idt --> gates["install_ipi_gates (from smp)<br/>idt/table.rs:44"]
-    timervec["timer vector"] --> ot["on_timer_interrupt<br/>timer/tick.rs:17"]
+    timervec["timer vector"] --> ot["on_timer_interrupt<br/>timer/tick.rs:21"]
     ot -->|sched::tick| sch["scheduler preemption"]
     ot -->|check_sleeping_processes| wake["wake sleepers"]
     ot -->|need_reschedule| resched["reschedule"]
     exc["CPU exception<br/>(page fault, #GP, ...)"] --> eh["exception handler"]
     eh -->|kill faulting process| eay["process::exit::exit_and_yield"]
-    alloc["allocate_vector<br/>allocation/allocator.rs:20"] --> drv["driver / service IRQ binding"]
+    alloc["allocate_vector<br/>allocation/allocator.rs:24"] --> drv["driver / service IRQ binding"]
 ```
 
 The IDT is built and loaded during early init, and the SMP module installs its IPI gates into the same table. The timer vector drives the scheduler: each tick advances preemption, wakes sleepers and decides whether to reschedule. A CPU exception runs its handler, which for a fault in a process calls `exit_and_yield` to kill it. Vectors for devices are handed out by the allocator.
@@ -38,12 +38,12 @@ src/interrupts/
 
 | Item | Where | What it does |
 |---|---|---|
-| `init` (IDT) | `src/interrupts/idt/init.rs:19` | Build and load the IDT (re-exported as `init_idt`). |
+| `init` (IDT) | `src/interrupts/idt/init.rs:21` | Build and load the IDT (re-exported as `init_idt`). |
 | `install_ipi_gates` call | `src/interrupts/idt/table.rs:44` | Pulls the SMP IPI gates into the table. |
-| `allocate_vector` | `src/interrupts/allocation/allocator.rs:20` | Allocate an interrupt vector. |
-| `free_vector` | `src/interrupts/allocation/allocator.rs:34` | Release a vector. |
-| `on_timer_interrupt` | `src/interrupts/timer/tick.rs:17` | The timer ISR body; drives the scheduler. |
-| `tick` | `src/interrupts/timer/tick.rs:74` | Bump the tick counter. |
+| `allocate_vector` | `src/interrupts/allocation/allocator.rs:24` | Allocate an interrupt vector. |
+| `free_vector` | `src/interrupts/allocation/allocator.rs:38` | Release a vector. |
+| `on_timer_interrupt` | `src/interrupts/timer/tick.rs:21` | The timer ISR body; drives the scheduler. |
+| `tick` | `src/interrupts/timer/tick.rs:78` | Bump the tick counter. |
 | `set_tick_hook` | `src/interrupts/timer/hooks.rs:27` | Register a periodic tick hook. |
 | `get_interrupt_stats` | `src/interrupts/mod.rs:94` | Read the interrupt stats. |
 | exception handlers | `src/interrupts/mod.rs:46-52` | `page_fault`, `double_fault`, `general_protection_fault`, timer, syscall. |
@@ -53,7 +53,7 @@ src/interrupts/
 
 - **Reached from:** early kernel init (the IDT is built and loaded there) and every hardware interrupt or CPU exception thereafter.
 - **Receives from [smp](process.md#smp):** `src/interrupts/idt/table.rs:44` installs `crate::smp::install_ipi_gates` into the IDT: so smp injects its vectors here.
-- **Drives [process](process.md):** the timer path calls `crate::sched::tick()` (`timer/tick.rs:36`), `check_sleeping_processes` (`:43`) and `need_reschedule`/`clear_reschedule` (`:61-63`); exception handlers call `crate::process::exit::exit_and_yield(...)` to kill a faulting process (for example `handlers/exceptions/segment.rs:81`, `stack.rs:52`, `divide.rs:41`). It also feeds `kernel_core::surface_registry` on each tick.
+- **Drives [process](process.md):** the timer path calls `crate::sched::tick()` (`timer/tick.rs:40`), `check_sleeping_processes` (`:43`) and `need_reschedule`/`clear_reschedule` (`:61-63`); exception handlers call `crate::process::exit::exit_and_yield(...)` to kill a faulting process (for example `handlers/exceptions/segment.rs:85`, `stack.rs:52`, `divide.rs:41`). It also feeds `kernel_core::surface_registry` on each tick.
 - **Calls into [arch](arch.md):** the APIC and PIC drivers here sit on the arch interrupt hardware.
 
 ## See also

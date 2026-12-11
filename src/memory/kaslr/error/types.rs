@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `KaslrError`, the KASLR failure cases (policy, alignment, range, entropy,
+//! layout apply, integrity, hardware RNG, key derivation), and `KaslrResult`.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KaslrError {
     NotInitialized,

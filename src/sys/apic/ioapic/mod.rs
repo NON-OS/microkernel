@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The I/O APIC driver: base discovery, legacy PIC shutdown, GSI
+//! resolution, redirection entry programming, and IRQ enable and disable.
+
 mod adopt;
 mod constants;
 mod disable_irq;

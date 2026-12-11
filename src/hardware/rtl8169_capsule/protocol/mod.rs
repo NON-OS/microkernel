@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel side of the rtl8169 capsule protocol: wires `codec`, `header`
+//! and `ops` and re-exports the encoder, decoder, frame limits and op codes.
+
 mod codec;
 mod header;
 mod ops;

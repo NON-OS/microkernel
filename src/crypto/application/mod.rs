@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Application-level crypto: algorithm self-certification, NONOS manifest
+//! signing checks and the in-kernel key vault.
+
 pub mod certification;
 pub mod nonos_signing;
 pub mod vault;

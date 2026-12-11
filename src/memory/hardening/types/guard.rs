@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `GuardPage` (address, size, kind) and `GuardType`: stack, heap, kernel
+//! or user guard.
+
 use crate::memory::addr::VirtAddr;
 
 #[derive(Debug, Clone, Copy)]

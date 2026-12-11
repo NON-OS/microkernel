@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `derive`: builds a token syscall `Allowlist` by asking the capability
+//! tables about every ABI slot, once per launcher answer, as of an
+//! unexpired copy of the token.
+
 use crate::capabilities::CapabilityToken;
 use crate::syscall::abi::index::{entry, COUNT};
 

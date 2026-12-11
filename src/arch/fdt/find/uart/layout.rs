@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `layout`: a UART `(reg_shift, io_width)`, fixed for PL011, Samsung and
+//! the mini UART, read from `reg-shift` and `reg-io-width` for a 16550.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::node::NodeRef;
 use crate::arch::fdt::parser::Fdt;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Cells`: a bus `#address-cells` and `#size-cells`, folded in from
+//! properties, with unreadable counts recorded so their subtree reads empty.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::limits::{DEFAULT_ADDRESS_CELLS, DEFAULT_SIZE_CELLS, MAX_CELLS};
 use crate::arch::fdt::property::Property;

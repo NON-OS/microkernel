@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_nvme_capsule`: checks the NVMe driver capsule against the
+//! baked trust anchor and starts it as `driver.nvme0` on port 4220, asking
+//! for IPC, Memory, Driver, DeviceEnum, Mmio, Irq and Dma.
+
 use super::client::REPLY_INBOX;
 use super::embed::{
     DRIVER_NVME_ATTESTATION_BYTES, DRIVER_NVME_ELF, DRIVER_NVME_MANIFEST_BYTES,

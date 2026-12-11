@@ -14,5 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the CPU intrinsics: memory fences and `invlpg`, and the
+//! interrupt flag, `hlt`, `pause` and `halt_loop` helpers.
+
 pub use super::intrinsics_fence::{invlpg, lfence, mfence, sfence};
 pub use super::intrinsics_interrupt::{cli, halt_loop, hlt, pause, sti};

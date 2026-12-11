@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The serial console: port setup, column tracking, whole-line writes,
+//! fatal output, the kept tail and the print helpers.
+
 pub mod column;
 pub mod core;
 pub mod fatal;

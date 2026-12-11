@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The legacy 0xCF8/0xCFC config transport: address encoding, dword
+//! port access and the 8, 16 and 32-bit reads and writes.
+
 mod access;
 mod address;
 mod dword;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports MSR access: `rdmsr`, `wrmsr`, the range-checked `try_rdmsr`
+//! and `try_wrmsr`, and the read and write counters.
+
 pub use super::msr_core::{rdmsr, wrmsr};
 pub use super::msr_safe::{try_rdmsr, try_wrmsr};
 pub use super::msr_stats::{msr_reads, msr_writes};

@@ -8,7 +8,7 @@ The one function that produces the authority of a capsule is `install_caps`: the
 
 ```mermaid
 flowchart TB
-    spawn["kernel_core spawn_verified"] --> verify["verify_with_publisher<br/>capsule_manifest/verify/mod.rs:37"]
+    spawn["kernel_core spawn_verified"] --> verify["verify_with_publisher<br/>capsule_manifest/verify/mod.rs:41"]
     verify --> sig["signed region check<br/>verify/dispatch.rs:17 (crypto verify)"]
     verify --> caps["install_caps<br/>verify/caps_bits.rs:45"]
     caps --> word["the capability word (required | (optional & granted))"]
@@ -44,8 +44,8 @@ src/security/
 | Item | Where | What it does |
 |---|---|---|
 | `install_caps` | `src/security/capsule_manifest/verify/caps_bits.rs:45` | The capability word: `required | (optional & granted)`. |
-| `verify_with_publisher` | `src/security/capsule_manifest/verify/mod.rs:37` | Verify a manifest against its publisher cert. |
-| signed-region check | `src/security/capsule_manifest/verify/dispatch.rs:17` | Uses `crypto::asymmetric` to verify the signed region. |
+| `verify_with_publisher` | `src/security/capsule_manifest/verify/mod.rs:41` | Verify a manifest against its publisher cert. |
+| signed-region check | `src/security/capsule_manifest/verify/dispatch.rs:21` | Uses `crypto::asymmetric` to verify the signed region. |
 | `verify_capsule_attestation` | `src/security/capsule_attest/verify.rs:33` | Prove a capsule image against a policy root. |
 | `measure` | `src/security/capsule_attest/measure.rs:26` | The capsule image digest: `blake3::hash(elf)`. |
 | `transact` (TPM) | `src/security/tpm/mod.rs:37` | The TPM command transport (CRB driver under `crb/`). |

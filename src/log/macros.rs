@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The exported log macros (`info`, `debug`, `warn`, `log_info`,
+//! `log_error` and the rest): each formats its arguments and logs them at
+//! its fixed `Severity`.
+
 #[macro_export]
 macro_rules! info {
     ($($arg:tt)*) => { $crate::log::log($crate::log::Severity::Info, &alloc::format!($($arg)*)) };

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `CpuTopology`: the boot CPU id and CPU count carried in a
+//! `KernelHandoff`.
+
 #[derive(Debug, Clone, Copy)]
 pub struct CpuTopology {
     pub boot_cpu_id: u32,

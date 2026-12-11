@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `verify_idt_integrity`: reports whether the IDT has been initialized.
+
 use super::ops::is_initialized;
 
 pub fn verify_idt_integrity() -> bool {

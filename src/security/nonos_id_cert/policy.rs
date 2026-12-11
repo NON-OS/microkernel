@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SignaturePolicy`: the algorithms a certificate must be signed with;
+//! `NONOS_PRODUCTION_POLICY` requires both Ed25519 and ML-DSA-65.
+
 use crate::crypto::asymmetric::alg_id::AlgId;
 
 #[derive(Debug, Clone, Copy)]

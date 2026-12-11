@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The GIC distributor `compatible` strings searched for, GICv3 first, and
+//! the `GicVersion` each maps to.
+
 use super::version::GicVersion;
 
 /// Every distributor we know, GICv3 first. GIC-400 is that of the Pi 4; the

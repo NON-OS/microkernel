@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `map_device_memory`: maps a physical range page by page with
+//! `PagePermissions::device()` so device mappings are uncached.
+
 use super::map_page;
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::paging::constants::{pages_needed, PAGE_SIZE_4K};

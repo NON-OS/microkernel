@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MultibootManager::new`: the empty manager, uninitialized, with no
+//! parsed info and the platform defaulting to bare metal.
+
 use core::sync::atomic::{AtomicBool, AtomicU64};
 use spin::RwLock;
 

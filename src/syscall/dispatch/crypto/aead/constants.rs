@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AEAD syscall constants: algorithm numbers for ChaCha20-Poly1305 and
+//! AES-256-GCM, the 1 MiB plaintext limit and the 16-byte tag length.
+
 pub(super) const ALGO_CHACHA20_POLY1305: u64 = 0;
 pub(super) const ALGO_AES256_GCM: u64 = 1;
 pub(super) const MAX_AEAD_PLAINTEXT: usize = 1024 * 1024;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_crypto_keccak256`: the Keccak-256 syscall; checks the `Crypto`
+//! capability and bounds, hashes up to 1 MiB of user data, and writes the
+//! 32-byte digest.
+
 extern crate alloc;
 
 use crate::capabilities::Capability;

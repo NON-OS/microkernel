@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `TrapCause::from_scause`: splits `scause` on its top bit into an
+//! `Interrupt` or `Exception` code.
+
 use super::{ExceptionCode, InterruptCode};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

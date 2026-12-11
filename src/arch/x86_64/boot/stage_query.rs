@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BootStage::is_complete` and `all`, an iterator over every stage in
+//! order.
+
 use super::stage_enum::BootStage;
 
 impl BootStage {

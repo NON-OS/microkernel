@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Security monitoring: the audit log, the event monitor and the rootkit
+//! scanner, re-exporting their entry points and types.
+
 // Capability/security audit ring is on the trusted path: syscall
 // namespace enforcement, seccomp logging, process isolation events.
 // Stays unconditional.

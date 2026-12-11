@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SHA-512: the incremental `Sha512` hasher, the `Hash512` type and the
+//! one-shot `sha512`/`sha512_hash`.
+
 mod constants;
 mod hasher;
 

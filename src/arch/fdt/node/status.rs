@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Fdt::is_enabled`: a node is in service when it has no `status` or one of
+//! `okay` or `ok`.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::parser::Fdt;
 

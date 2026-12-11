@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PagingManager::init`: adopts the root the boot path left installed as
+//! the active page table, logs it, and registers the kernel address space.
+
 use super::types::PagingManager;
 use crate::arch::paging::read_root;
 use crate::memory::addr::PhysAddr;

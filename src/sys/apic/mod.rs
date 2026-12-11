@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The APIC layer: local APIC and IOAPIC drivers, MADT IOAPIC discovery,
+//! timer calibration and IRQ vector numbers, re-exported for interrupt
+//! setup.
+
 pub mod api;
 pub mod ioapic;
 pub mod ioapic_madt;

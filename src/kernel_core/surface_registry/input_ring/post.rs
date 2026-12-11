@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Input posting: `post_input` for the kernel, `post_input_from` stamped
+//! with the source of the poster, and `try_post_input` for interrupt context;
+//! diagnostic kinds only bump counters; keys a code prompt takes stay out.
+
 use core::sync::atomic::Ordering::{self, Relaxed};
 
 use super::super::types::{InputEvent, RegistryError};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `map_ahci_error`: maps each `DriverAhciError` onto the matching
+//! `BlockDeviceError`.
+
 use super::BlockDeviceError;
 use crate::hardware::ahci_capsule::DriverAhciError;
 

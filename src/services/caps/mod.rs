@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Service capabilities: the `ServiceCap` type, the `CAP_*` bits for each
+//! service class, and the caller checks built on them.
+
 pub mod check;
 pub mod types;
 

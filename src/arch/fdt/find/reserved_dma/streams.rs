@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `streams`: keys the platform device of a reserved DMA range by its `iommus`
+//! stream ids, or says why it cannot be keyed.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::find::iommus::{iommus, Iommus};
 use crate::arch::fdt::node::NodeRef;

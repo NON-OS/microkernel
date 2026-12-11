@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `rx_packet`: pulls one received frame from the virtio-net capsule and
+//! returns it as `RxPacket`, checking the declared length against the body.
+
 use alloc::vec::Vec;
 
 use super::super::capability::gate_call;

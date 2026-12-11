@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `input_drains`: the total input events the router has drained, read
+//! against `input_seq` to place an input stall.
+
 use core::sync::atomic::Ordering;
 
 use super::ring::DRAINED;

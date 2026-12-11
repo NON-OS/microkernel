@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `setup_timer`: programs the local APIC timer of this CPU as periodic at a
+//! given frequency on `TIMER_VECTOR`, using the calibrated ticks per
+//! millisecond.
+
 use core::sync::atomic::Ordering;
 
 use crate::sys::serial;

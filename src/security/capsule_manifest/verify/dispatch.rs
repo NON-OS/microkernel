@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `run`: verifies the signed region of the manifest under one required
+//! algorithm, trying each matching publisher signature and skipping
+//! revoked or unknown keys.
+
 use crate::crypto::asymmetric::alg_id::AlgId;
 use crate::security::admission_cache::signature as alg_verify;
 use crate::security::nonos_id_cert::NonosIdCertificate;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AHCI client `read_blocks`: checks the buffer is whole sectors within
+//! `MAX_RW_PAYLOAD_BYTES`, sends `OP_READ_BLOCKS` and copies the reply.
+
 use alloc::vec::Vec;
 
 use super::super::capability::gate_call;

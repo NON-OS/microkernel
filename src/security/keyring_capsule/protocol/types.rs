@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Keyring wire constants: op codes for store through count, request and
+//! reply header lengths, and the errno values the capsule returns.
+
 pub(super) const OP_STORE: u16 = 1;
 pub(super) const OP_RETRIEVE: u16 = 2;
 pub(super) const OP_DELETE: u16 = 3;

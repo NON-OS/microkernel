@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `hid_is_gpio_controller` and `id_matches`: whether a `_HID` names an
+//! Intel PCH or AMD FCH GPIO controller the I2C driver knows a layout for.
+
 use super::sideband::community_pids;
 
 // Intel PCH GPIO `_HID`s with no sideband entry here: Broxton and Gemini

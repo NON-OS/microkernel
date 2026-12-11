@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_signature_lists`: walks a `db`/`dbx` byte buffer list by list,
+//! reading the type GUID of each header and sizes and its entries, and fails
+//! with the offset of any malformed list.
+
 extern crate alloc;
 use super::types::{SignatureEntry, SignatureList};
 use crate::arch::x86_64::uefi::constants::{

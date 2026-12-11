@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `publish`: marks an AP online, after interrupts are enabled, by setting
+//! its state and stage and incrementing `CPUS_ONLINE`, so shootdowns only
+//! target CPUs able to answer.
+
 use crate::smp::state::{CPUS_ONLINE, CPU_DESCRIPTORS};
 use crate::smp::types::CpuState;
 use core::sync::atomic::Ordering;

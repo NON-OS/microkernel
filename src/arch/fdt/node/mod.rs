@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Device-tree node access: `NodeRef`, cell counts, paths and aliases,
+//! phandles, properties, status, children, `reg` translation and DMA windows.
+
 mod alias;
 mod cells;
 mod chain;

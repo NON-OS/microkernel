@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BootError`: the one-byte boot failure codes, from missing CPU features
+//! and failed GDT, IDT or TSS loads to paging, long mode and ACPI faults;
+//! `Display` prints the `as_str` message.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum BootError {

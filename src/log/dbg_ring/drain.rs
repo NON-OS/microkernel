@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `dbg_drain_to_serial`: from the panic path, writes every debug ring
+//! entry still held as one fatal serial line with tag, TSC, cpu, pid and
+//! hex payload, between begin and end markers.
+
 use core::sync::atomic::Ordering;
 
 use crate::sys::serial::Line;

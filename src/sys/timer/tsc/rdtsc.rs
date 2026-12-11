@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `rdtsc`: reads the architecture free-running cycle counter through the
+//! arch boundary.
+
 /// The CPU free-running cycle counter.
 ///
 /// Named for the x86 instruction this used to be, because the timer code above

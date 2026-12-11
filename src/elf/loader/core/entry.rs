@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `entry_point`: `e_entry` moved by the load base for a PIE, refusing
+//! the image when the entry lies outside every executable PT_LOAD or the
+//! addition overflows.
+
 use crate::elf::errors::ElfError;
 use crate::elf::types::{phdr_type, ElfHeader};
 use crate::memory::addr::VirtAddr;

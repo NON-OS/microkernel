@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The microkernel driver surface: only the PCI manager, which the boot
+//! path needs for enumeration; the legacy device stacks are off in every
+//! microkernel profile.
+
 // Microkernel hardware bring-up surface. The boot path needs PCI
 // enumeration (from `init_core_systems`). The kernel drives no RNG device.
 //

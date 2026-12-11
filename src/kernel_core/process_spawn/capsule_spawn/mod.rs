@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Verified capsule spawning: the spec and errors, attested parents, the
+//! runner with its tiers and local and copy installs, store loading, extra
+//! app instances, and the launch trace.
+
 pub(crate) mod admitted_copies;
 mod attested_parent;
 mod from_vfs;

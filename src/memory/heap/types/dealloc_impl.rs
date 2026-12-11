@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `dealloc_impl`, the free path behind `GlobalAlloc::dealloc`: checks the
+//! `AllocationHeader` and canary, reports double frees or corruption instead
+//! of freeing, and returns the padded block to its region.
+
 use super::super::constants::MIN_ALIGNMENT;
 use super::allocator::SecureHeapAllocator;
 use super::header::{data_offset, AllocationHeader};

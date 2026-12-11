@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Device-tree RAM discovery: `find` and the `MemoryRange` it fills.
+
 mod find;
 mod range;
 

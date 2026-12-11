@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PCI config transports: ECAM and the legacy port pair, with `route`
+//! choosing between them and the shared access functions.
+
 mod access;
 pub mod ecam;
 mod legacy;

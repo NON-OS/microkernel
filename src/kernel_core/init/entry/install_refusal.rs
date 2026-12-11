@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `refuse_install_without_installer`: when the boot menu asked to install
+//! but the image lacks the setup wizard or install capsule, shows a notice
+//! on the panel and halts before init.
+
 use crate::sys::boot_log;
 
 /*

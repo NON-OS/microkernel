@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init` for the constant-time crypto module, which logs and succeeds.
+
 pub fn init() -> Result<(), &'static str> {
     crate::log::info!("[SECURITY] Constant-time crypto initialized");
     Ok(())

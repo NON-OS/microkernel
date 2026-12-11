@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Context save: `Context::save_to`, the naked routine that stores every
+//! register into a `Context`, and the per-CPU just-restored flags that tell
+//! the return of a save from those of a restore.
+
 use super::definition::Context;
 use core::sync::atomic::{AtomicBool, Ordering};
 

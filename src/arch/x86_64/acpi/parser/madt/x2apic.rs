@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! MADT entries beyond xAPIC: the 64-bit LAPIC address override, x2APIC
+//! processors and x2APIC NMI records.
+
 use super::record::record;
 
 use super::super::state::TableRegistry;

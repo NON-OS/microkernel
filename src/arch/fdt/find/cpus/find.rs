@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `find`: walks `/cpus` and writes each CPU node `reg` id (MPIDR or hart
+//! id) into the slice of the caller, dropping ids past its end.
+
 use crate::arch::fdt::endian::be_cells;
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::parser::Fdt;

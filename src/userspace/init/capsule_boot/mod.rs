@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The capsule boot step of Init: `boot` and `restart` spawn a capsule and log the
+//! outcome, with failure tallies and readable cert and manifest reasons.
+
 mod cert_reason;
 mod error;
 mod failures;

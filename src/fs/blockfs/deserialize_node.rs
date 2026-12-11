@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Node decode: checks node magic, version and BLAKE3 digest, then reads the
+//! `BlockFsNode` fields from their fixed offsets.
+
 use super::constants::{NODE_BYTES, NODE_DIGEST_OFFSET, NODE_MAGIC, VERSION};
 use super::digest::digest;
 use super::read_u16::read_u16;

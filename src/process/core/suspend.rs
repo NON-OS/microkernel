@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Per-pid interrupt-saved state: the saved `Context` and FPU state maps,
+//! with save, restore, clear and query calls and `init_fpu`.
+
 use alloc::boxed::Box;
 use alloc::collections::BTreeMap;
 use spin::RwLock;

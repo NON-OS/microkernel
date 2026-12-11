@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Getters for the detected CPU state: vendor, `cpu_id`, features, cache,
+//! topology, per-CPU records and the current APIC id, each an empty value
+//! before `init` runs.
+
 use super::cache::CacheInfo;
 use super::features::{has_feature as check_feature, CpuFeatures};
 use super::identification::CpuId;

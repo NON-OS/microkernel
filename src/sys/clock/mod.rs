@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The system clock: the TSC-based wall clock, civil date math, text
+//! formatting, the user clock page, and uptime and tick helpers built on the
+//! the uptime of timer.
+
 pub mod civil;
 pub mod core;
 pub mod format;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The web browser app capsule baked ELF, ID cert, signed manifest and
+//! attestation trailer (`BROWSER_*`), empty without `nonos-capsule-browser`;
+//! an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-browser")]
 pub(crate) const BROWSER_ELF: crate::kernel_core::capsule_piece::Piece =
     crate::capsule_elf!("../../../userland/capsule_browser/target/", "/release/browser", "browser");

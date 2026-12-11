@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! NVMe SMART `decode`: reads the `NvmeSmartHealth` fields from a
+//! `SMART_HEALTH_PAYLOAD_LEN` reply at their fixed offsets.
+
 use super::super::error::DriverNvmeError;
 use super::super::protocol::SMART_HEALTH_PAYLOAD_LEN;
 use super::read::{i16_at, u128_at, u16_at, u32_at};

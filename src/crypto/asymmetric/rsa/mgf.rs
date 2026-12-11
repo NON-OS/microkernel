@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mgf1`: the SHA-256 MGF1 mask generator used by OAEP and PSS.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `controller`: the MSI controller at a phandle as an `MsiController`, ITS
+//! or GICv2m frame, refusing nodes whose register window is too small.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::parser::Fdt;
 

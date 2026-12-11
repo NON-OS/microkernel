@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The IPC call path: `sys_ipc_call` with its correlation tokens, settle and
+//! verdict logic, give-up and silence tracking, and late-drop accounting.
+
 mod given_up;
 mod late_drops;
 mod marks;

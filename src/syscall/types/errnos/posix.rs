@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Errno constants 1 to 40, the standard POSIX set in Linux numbering, plus
+//! the `EWOULDBLOCK` and `EDEADLOCK` aliases.
+
 // Standard POSIX errnos 1..40 plus the two aliases (EWOULDBLOCK, EDEADLOCK).
 pub const EPERM: i32 = 1;
 pub const ENOENT: i32 = 2;

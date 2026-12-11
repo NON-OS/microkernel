@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The boot handoff content checks (entropy, memory map, framebuffer,
+//! entry point), run by `validate_security`.
+
 mod entropy;
 mod entry_point;
 mod framebuffer;

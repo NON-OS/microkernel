@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the MADT x2APIC entries: `MadtLocalX2Apic`,
+//! `MadtLocalX2ApicNmi` and `MadtMultiprocessorWakeup`.
+
 pub use super::x2apic_local::MadtLocalX2Apic;
 pub use super::x2apic_nmi::MadtLocalX2ApicNmi;
 pub use super::x2apic_wakeup::MadtMultiprocessorWakeup;

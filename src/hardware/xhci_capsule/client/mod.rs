@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel client of the xHCI capsule: healthcheck, controller and port
+//! status, slot enable and disable, device addressing and descriptor
+//! reads, over a shared request sequence and transport.
+
 mod address_device;
 mod config_descriptor;
 mod controller_status;

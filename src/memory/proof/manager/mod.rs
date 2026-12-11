@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The memory proof system: capsule creation and sealing, region hashing,
+//! proof records in a bounded ring, the audit log, integrity checks, and
+//! the public API.
+
 mod api;
 mod api_info;
 mod audit;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mmio_map` unpacks the MMIO map call, whose seven inputs ride in six
+//! registers with the BAR index and flags packed into `a2`, and calls
+//! `sys_mmio_map`.
+
 use crate::syscall::microkernel::mmio::sys_mmio_map;
 
 // MkMmioMap carries seven 64-bit inputs but the syscall ABI only

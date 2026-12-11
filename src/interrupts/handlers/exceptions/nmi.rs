@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The NMI handler: lets the SMP layer take the NMIs first of the kernel,
+//! then, with no logger, heap or blocking lock, records the source and
+//! tries one serial line with the RIP, masked in production.
+
 use x86_64::structures::idt::InterruptStackFrame;
 
 use crate::sys::serial::Line;

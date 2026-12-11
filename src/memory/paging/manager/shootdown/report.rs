@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `report_stuck`: prints the outstanding acks, the address of the request and
+//! page count, and each online or starting the state of CPU before a shootdown
+//! timeout halts the machine.
+
 use core::sync::atomic::Ordering;
 
 use super::request::{REQ_PAGES, REQ_PENDING_ACKS, REQ_VA};

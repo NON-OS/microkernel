@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_buslogic_capsule`: checks the BusLogic SCSI driver capsule
+//! against the baked trust anchor and starts it as `driver.buslogic0` on port
+//! 4296, asking for CoreExec, IPC, Memory, Driver, DeviceEnum, Dma and Pio.
+
 use super::embed::{
     DRIVER_BUSLOGIC_ATTESTATION_BYTES, DRIVER_BUSLOGIC_ELF, DRIVER_BUSLOGIC_MANIFEST_BYTES,
     DRIVER_BUSLOGIC_NONOS_ID_CERT_BYTES,

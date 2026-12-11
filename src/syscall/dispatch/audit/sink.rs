@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `audit_syscall`: records a completed syscall with time, name, pid, args
+//! and result when auditing is on, logging it when verbose, under the
+//! `AUDIT_ENABLED` and `AUDIT_VERBOSE` switches.
+
 use core::sync::atomic::{AtomicBool, Ordering};
 
 use crate::syscall::{SyscallNumber, SyscallResult};

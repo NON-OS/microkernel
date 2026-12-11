@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ApicError` and `ApicResult`: local APIC failures, including ICR busy,
+//! unreachable destination and ESR send errors, with `as_str` and
+//! `to_errno` mappings.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ApicError {
     NotSupported,

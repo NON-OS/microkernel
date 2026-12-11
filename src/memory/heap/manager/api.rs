@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The public controls of the kernel heap: toggles for zero-on-alloc and
+//! zero-on-free, the `HeapStats` snapshot, the `KERNEL_HEAP` handle and
+//! `heap_total_size`, the bytes the regions span of the heap.
+
 use super::super::types::{HeapStats, SecureHeapAllocator};
 use super::globals::{HEAP_STATS, HEAP_ZERO_ON_ALLOC, HEAP_ZERO_ON_FREE, KERNEL_HEAP};
 use core::sync::atomic::Ordering;

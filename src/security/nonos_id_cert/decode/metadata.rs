@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Certificate metadata decode: a length byte up to `MAX_METADATA_LEN`
+//! followed by UTF-8 text, copied into a fixed buffer.
+
 use super::super::cursor::Cursor;
 use super::super::error::IdCertDecodeError;
 use super::super::schema::MAX_METADATA_LEN;

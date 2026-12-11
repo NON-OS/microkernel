@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! McEliece matrices: `compute_parity_check_matrix` from the Goppa
+//! polynomial and support, and `to_systematic_form` by Gaussian
+//! elimination.
+
 extern crate alloc;
 
 use super::super::gf::GF2m;

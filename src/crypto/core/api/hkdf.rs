@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `hkdf_expand_labeled`: HKDF-Expand over a PRK with the label and
+//! context concatenated as info.
+
 extern crate alloc;
 use alloc::vec::Vec;
 

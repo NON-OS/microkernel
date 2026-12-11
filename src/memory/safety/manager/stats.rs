@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Memory check reports: `check_integrity` runs the pattern analysis,
+//! `get_stats` snapshots violations, level and counts, and
+//! `last_corruption_check` gives the last check time.
+
 use super::super::types::{MemoryAnomaly, MemoryStats};
 use super::state::MEMORY_SAFETY;
 use alloc::vec::Vec;

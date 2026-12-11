@@ -6,7 +6,7 @@ A capsule is a statically linked position-independent ELF built offline for the 
 
 \subsection{The manifest}
 
-The manifest is schema version 3 and big-endian. In wire order it carries the schema version; a certificate id, the BLAKE3 hash of the \nonos{} ID certificate; a namespace of 1 to 96 bytes; a version; the target triple; a payload hash, the BLAKE3 hash of the whole ELF; the required capability word; the optional word, which must not overlap the required one; up to 16 endpoints; and one to four signatures.\srcs{src/security/capsule_manifest/schema/constants.rs:17-25}{src/security/capsule_manifest/decode/mod.rs:25-47} The publisher signs every byte before the signature count. Algorithm 1 is Ed25519 with 64-byte signatures and algorithm 3 is ML-DSA-65 with 3309-byte signatures.\src{src/crypto/asymmetric/alg_id/lengths.rs:19-26}
+The manifest is schema version 3 and big-endian. In wire order it carries the schema version; a certificate id, the BLAKE3 hash of the \nonos{} ID certificate; a namespace of 1 to 96 bytes; a version; the target triple; a payload hash, the BLAKE3 hash of the whole ELF; the required capability word; the optional word, which must not overlap the required one; up to 16 endpoints; and one to four signatures.\srcs{src/security/capsule_manifest/schema/constants.rs:21-29}{src/security/capsule_manifest/decode/mod.rs:28-50} The publisher signs every byte before the signature count. Algorithm 1 is Ed25519 with 64-byte signatures and algorithm 3 is ML-DSA-65 with 3309-byte signatures.\src{src/crypto/asymmetric/alg_id/lengths.rs:19-26}
 
 \subsection{Admission}
 
@@ -19,7 +19,7 @@ Figure~\ref{fig:admit} shows admission at spawn. The certificate must verify und
 \label{fig:admit}
 \end{figure}
 
-A second admission path exists for code built on the machine itself. When the vendor root refuses a capsule, the kernel tries roots the person enrolled locally, and under such a root a trailer is a keyed tag the kernel minted for a local build instead of a STARK proof. The serial line \code{[ZK-ATTEST] ok} names the authority that admitted each capsule.\srcs{src/security/capsule_attest/against_root.rs:31-45}{docs/security/stark-attestation.md} The publisher tier, under which a capsule outside the namespace of the project could run on the signature of its publisher, admits no capsule in the release image.\src{docs/userland/signing-and-publisher-keys.md}
+A second admission path exists for code built on the machine itself. When the vendor root refuses a capsule, the kernel tries roots the person enrolled locally, and under such a root a trailer is a keyed tag the kernel minted for a local build instead of a STARK proof. The serial line \code{[ZK-ATTEST] ok} names the authority that admitted each capsule.\srcs{src/security/capsule_attest/against_root.rs:35-49}{docs/security/stark-attestation.md} The publisher tier, under which a capsule outside the namespace of the project could run on the signature of its publisher, admits no capsule in the release image.\src{docs/userland/signing-and-publisher-keys.md}
 
 \subsection{An example: the Linux personality}
 

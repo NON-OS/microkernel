@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `record`: the FDT-bus `DeviceRecord` for a described device, with MMIO
+//! bars from its windows, the clock in bar 0 `aux`, PCI-style class codes
+//! and the SPI as `irq_source`.
+
 use crate::hardware::broker::device::{
     Bar, BarKind, BusKind, DeviceRecord, DEVICE_FLAG_DMA_NONCOHERENT,
 };

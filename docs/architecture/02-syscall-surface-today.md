@@ -6,9 +6,9 @@ This is the system-call surface at `551bbd34`, from `abi/syscalls.toml` and `src
 
 `abi/syscalls.toml` publishes **196** system calls. The count is `grep -c '^\[desc\.' abi/syscalls.toml`, and the `[numbers]` table holds the same 196 keys. Each entry is a `[desc.TAG]` block with `nr`, `args` (name, type, direction, optional bound) and `ret`, and either `caps` (every listed capability is needed) or `caps_any` (any one). Only two use `caps_any`: `MCOF` (`abi/syscalls.toml:690`) and `MAIS` (`abi/syscalls.toml:980`). `MBGL` (`abi/syscalls.toml:1385`) is published but retired and answered `EINVAL` by `src/syscall/microkernel/retired.rs`.
 
-Numbers are FourCC tags, four ASCII bytes packed little-endian (`src/syscall/abi/tag.rs:20`), so `MISD` is `0x4453494D`. The first letter groups them loosely: `C` for crypto, `A` for admin, `G` for graphics, `M` for everything else.
+Numbers are FourCC tags, four ASCII bytes packed little-endian (`src/syscall/abi/tag.rs:23`), so `MISD` is `0x4453494D`. The first letter groups them loosely: `C` for crypto, `A` for admin, `G` for graphics, `M` for everything else.
 
-The TOML is not the source of truth. Nothing generates Rust from it; `build.rs` does not read it. The Rust side is maintained by hand in five places that must agree: the number registry (`src/syscall/abi/registry/`), the `SyscallNumber` enum (`src/syscall/numbers/defs.rs`), the capability table (`src/syscall/contract/cap_table/`), the router (`src/syscall/dispatch/router/dispatch_fn.rs:22`) and the second-stage `SYS_*` arms (`src/syscall/microkernel/dispatch/route.rs:33`). Agreement is checked after the fact by `scripts/check_syscall_abi.py`, `scripts/check_syscall_caps.py` and `scripts/check_syscall_args.py`. At this commit all five layers hold the same 196 tags; no number is published and unreachable, or reachable and unpublished.
+The TOML is not the source of truth. Nothing generates Rust from it; `build.rs` does not read it. The Rust side is maintained by hand in five places that must agree: the number registry (`src/syscall/abi/registry/`), the `SyscallNumber` enum (`src/syscall/numbers/defs.rs`), the capability table (`src/syscall/contract/cap_table/`), the router (`src/syscall/dispatch/router/dispatch_fn.rs:26`) and the second-stage `SYS_*` arms (`src/syscall/microkernel/dispatch/route.rs:37`). Agreement is checked after the fact by `scripts/check_syscall_abi.py`, `scripts/check_syscall_caps.py` and `scripts/check_syscall_args.py`. At this commit all five layers hold the same 196 tags; no number is published and unreachable, or reachable and unpublished.
 
 ## By family
 
@@ -48,13 +48,13 @@ flowchart LR
 
 1. `SyscallNumber::from_u64` decodes the tag (`src/arch/x86_64/syscall/manager/entry.rs:38`). An unknown number from a supervised guest is parked for its supervisor (`src/arch/x86_64/syscall/manager/entry.rs:49`); otherwise it is `ENOSYS`.
 2. A guest naming a native number is refused (`src/arch/x86_64/syscall/manager/entry.rs:60`).
-3. `Capability::resolve` runs the resolver (`src/syscall/contract/dispatch.rs:32`). The resolver checks the caller token: its MAC only under the feature `nonos-syscall-token-mac-every-call` (`src/syscall/contract/resolver/check_token.rs:27`; by default the MAC is checked once, when the token is installed), its expiry (`src/syscall/contract/resolver/check_token.rs:30`), its revocation (`src/syscall/contract/resolver/check_token.rs:33`), the boot-session nonce, the ASID binding and the revocation epoch, and finally one bit in a per-token allowlist (`src/syscall/contract/resolver/check_syscall.rs:28`).
-4. The allowlist is not the capability word. When a token is published, `derive` evaluates the capability table once for every registry slot (`src/syscall/contract/allowlist/derive.rs:31`, `src/syscall/contract/cap_table/mod.rs:38`) and stores the answers as two bitmaps, one for ordinary callers and one for launchers. At call time only the bit is read.
-5. On refusal the call returns `EPERM`. A call outside the capsule signed `declared_caps` envelope ends the process with `SIGSYS` (`src/syscall/contract/dispatch.rs:61`).
+3. `Capability::resolve` runs the resolver (`src/syscall/contract/dispatch.rs:36`). The resolver checks the caller token: its MAC only under the feature `nonos-syscall-token-mac-every-call` (`src/syscall/contract/resolver/check_token.rs:30`; by default the MAC is checked once, when the token is installed), its expiry (`src/syscall/contract/resolver/check_token.rs:33`), its revocation (`src/syscall/contract/resolver/check_token.rs:36`), the boot-session nonce, the ASID binding and the revocation epoch, and finally one bit in a per-token allowlist (`src/syscall/contract/resolver/check_syscall.rs:31`).
+4. The allowlist is not the capability word. When a token is published, `derive` evaluates the capability table once for every registry slot (`src/syscall/contract/allowlist/derive.rs:35`, `src/syscall/contract/cap_table/mod.rs:38`) and stores the answers as two bitmaps, one for ordinary callers and one for launchers. At call time only the bit is read.
+5. On refusal the call returns `EPERM`. A call outside the capsule signed `declared_caps` envelope ends the process with `SIGSYS` (`src/syscall/contract/dispatch.rs:65`).
 
-Some handlers check again on their own: `MkKill` needs `ProcessControl` or `Admin` to end a process that is not its child (`src/syscall/microkernel/kill.rs:48`), `MkCapGrant` needs `Admin` (`src/syscall/contract/cap_table/mk_ipc.rs:61`) and then every granted bit.
+Some handlers check again on their own: `MkKill` needs `ProcessControl` or `Admin` to end a process that is not its child (`src/syscall/microkernel/kill.rs:52`), `MkCapGrant` needs `Admin` (`src/syscall/contract/cap_table/mk_ipc.rs:61`) and then every granted bit.
 
-The token itself is a `Vec<Capability>` with a nonce and a 64-byte keyed-BLAKE3 MAC (`src/capabilities/token/types/defs.rs:23`, `src/capabilities/token/material.rs:41`).
+The token itself is a `Vec<Capability>` with a nonce and a 64-byte keyed-BLAKE3 MAC (`src/capabilities/token/types/defs.rs:23`, `src/capabilities/token/material.rs:45`).
 
 ## The capability word
 
@@ -64,13 +64,13 @@ Bits that no system call names: `IO` and `Hardware` (both commented "Enforces no
 
 ## Signals
 
-There is no native `sigaction`, `sigprocmask` or `sigreturn` system call. `MkKill` accepts only `SIGINT`, `SIGTERM` and `SIGKILL` (`src/syscall/microkernel/kill.rs:27`). Guest signals are built by the Linux personality and installed through `MkForeignContext` and `MkForeignSignal` (`src/process/foreign/signal_call.rs`). The kernel also raises `SIGSYS` for an undeclared call.
+There is no native `sigaction`, `sigprocmask` or `sigreturn` system call. `MkKill` accepts only `SIGINT`, `SIGTERM` and `SIGKILL` (`src/syscall/microkernel/kill.rs:31`). Guest signals are built by the Linux personality and installed through `MkForeignContext` and `MkForeignSignal` (`src/process/foreign/signal_call.rs`). The kernel also raises `SIGSYS` for an undeclared call.
 
 ## Service logic reached through system calls
 
 These families do work in ring 0 that is service logic:
 
-- **Crypto.** Hash, AEAD, HMAC, HKDF and X25519 are serialised by the kernel and round-tripped to the crypto capsule over the client transport of the kernel (`src/security/crypto_capsule/client/transport.rs:23`) while the caller blocks. Keccak-256 is computed in ring 0 (`src/syscall/dispatch/crypto/keccak/handler.rs:42`).
+- **Crypto.** Hash, AEAD, HMAC, HKDF and X25519 are serialised by the kernel and round-tripped to the crypto capsule over the client transport of the kernel (`src/security/crypto_capsule/client/transport.rs:27`) while the caller blocks. Keccak-256 is computed in ring 0 (`src/syscall/dispatch/crypto/keccak/handler.rs:46`).
 - **Storage.** The encrypted data volume (`src/syscall/microkernel/data/`) and raw store sectors.
 - **Trust and install.** Capsule verification, local signing and verification, install sources, app install and launch, prover jobs.
 - **Process manager.** Process statistics (`MPST`, eight `procstat*.rs` files), capability listings, log tail, boot census, a terminal table, process stdout and stdin.

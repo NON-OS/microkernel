@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `QuantumRng`: a 4 KiB pool drawn from the seeded RNG for health checks,
+//! starting unhealthy when no randomness is available, and handing out
+//! fresh bytes on request.
+
 extern crate alloc;
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};

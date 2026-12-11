@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CLINT software IPIs on the installed CLINT: send, clear and test pending
+//! for a hart.
+
 use super::state::current_clint;
 
 pub fn send_ipi(hart: usize) {

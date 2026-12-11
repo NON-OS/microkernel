@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `get_stats`: a `DeadlineStatsSnapshot` of active tasks, bandwidth,
+//! misses, activations, runtime, rejections, throttles and replenishments.
+
 use super::queue::get_scheduler;
 use super::types::DeadlineStatsSnapshot;
 use core::sync::atomic::Ordering as AO;

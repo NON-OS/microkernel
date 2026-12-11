@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_rtl8169_capsule` spawns `driver.rtl8169_0`
+//! on port 4214, verified by the baked trust anchor; marks it alive.
+//! Caps: IPC, Memory, Driver, DeviceEnum, Mmio, Dma, serial debug if built.
+
 use super::client::REPLY_INBOX;
 use super::embed::{
     DRIVER_RTL8169_ATTESTATION_BYTES, DRIVER_RTL8169_ELF, DRIVER_RTL8169_MANIFEST_BYTES,

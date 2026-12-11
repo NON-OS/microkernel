@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! NTRU-HPS-4096-821 parameters: n, q, key, ciphertext and shared
+//! secret sizes, the ternary weight and `ntru_param_name`.
+
 pub const NTRU_N: usize = 821;
 pub const NTRU_Q: u16 = 4096;
 pub const NTRU_LOG_Q: usize = 12;

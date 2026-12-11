@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! riscv64 CPU access: capabilities, CSRs, extensions, fences, halt, hart
+//! ids, interrupt mask and `init_cpu`.
+
 pub mod caps;
 pub mod csr;
 pub mod extensions;

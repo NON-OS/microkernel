@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `pci_intx_source`: the INTx source of a PCI function, the line of config space on
+//! x86_64 and riscv64, the device tree `interrupt-map` route on aarch64.
+
 use crate::drivers::pci::types::PciDevice;
 
 /// The interrupt source the device record of a PCI function carries.

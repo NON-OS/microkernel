@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `switch_to_user_pcb_x86_64`: installs the FS base of the task behind a branch
+//! predictor barrier, then tries first entry, kernel context resume or user
+//! context resume, restoring the prior FS base if nothing was entered.
+
 use alloc::sync::Arc;
 
 use crate::arch::x86_64::gdt::fs_gs;

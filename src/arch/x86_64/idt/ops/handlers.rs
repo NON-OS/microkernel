@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Handler registration: IRQ handlers for lines 0 to 15, the syscall
+//! handler, and handlers for vectors from 32 up; exception vectors 0 to 31
+//! are refused as `ReservedVector`.
+
 use super::super::entry::InterruptFrame;
 use super::super::error::IdtError;
 use super::super::state::{set_irq_handler, set_other_handler, set_syscall_handler};

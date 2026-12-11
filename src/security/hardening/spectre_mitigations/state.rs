@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Mitigation globals: initialised and enabled flags, the detected
+//! `CpuVulnerabilities` (all assumed present until probed), and the
+//! `MitigationStatus` of each mitigation.
+
 use super::types::{CpuVulnerabilities, MitigationStatus};
 use core::sync::atomic::AtomicBool;
 

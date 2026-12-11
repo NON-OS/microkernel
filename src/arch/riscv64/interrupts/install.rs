@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `install_stvec`: points `stvec` at the trap entry in direct mode, halting
+//! if the entry is misaligned or the write fails.
+
 use crate::arch::riscv64::asm::trap_entry_addr;
 use crate::arch::riscv64::cpu::csr::{write_csr, STVEC};
 

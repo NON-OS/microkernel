@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Constant-time primitives: compiler and memory barriers, equality and
+//! order comparisons, conditional move, swap, copy and wipe, table
+//! lookup, branch-free math and selection.
+
 mod barriers;
 mod compare;
 mod copy;

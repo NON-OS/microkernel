@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_image_bytes`: copies bytes from the kernel image read-only part,
+//! boot header through rodata, refusing any range outside it.
+
 use super::image_range::{inside, read_only_end};
 use crate::memory::layout;
 

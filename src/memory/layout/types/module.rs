@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ModuleRegion`: a named module mapping with base, size and permission
+//! bits, and its writable, executable and end queries.
+
 use super::super::constants::{PERM_EXEC, PERM_WRITE};
 
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_core` starts the `net.core` network capsule through
+//! `boot::capsule` when its feature is on.
+
 #[cfg(feature = "nonos-capsule-net-core")]
 pub(super) fn spawn_core() {
     use crate::userspace::capsule_net_core as c;

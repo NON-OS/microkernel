@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mceliece_decaps`: computes the syndrome polynomial of a ciphertext
+//! under the Goppa code, decodes the error vector and hashes it into the
+//! shared secret.
+
 extern crate alloc;
 
 use super::gf::GF2m;

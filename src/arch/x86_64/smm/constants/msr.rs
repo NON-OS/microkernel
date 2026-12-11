@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SMM MSR constants: AMD `SMM_BASE`, `SMM_ADDR`, `SMM_MASK` and lock bit;
+//! Intel feature control and SMM feature control bits; CR4 SMEP and SMAP.
+
 pub mod amd_msr {
     pub const SMM_BASE: u32 = 0xC001_0111;
     pub const SMM_ADDR: u32 = 0xC001_0112;

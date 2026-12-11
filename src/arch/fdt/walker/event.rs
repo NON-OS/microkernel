@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Event`: one step of a structure-block walk, a node opening with its
+//! name and body offset, a node closing, or a property.
+
 use crate::arch::fdt::property::Property;
 
 #[derive(Debug)]

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Context-switch FP hooks: `save_outgoing` saves dirty state and turns the
+//! unit off; `prepare_incoming` restores saved state for the next task.
+
 use super::current::with_slot;
 use super::enable::{disable, enable_initial, mark_dirty};
 use super::restore::restore;

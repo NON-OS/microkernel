@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The scheduler tick: settles CPU hand-offs, charges the tick to the
+//! running process or idle time, spends the slice of the CPU, and requests a
+//! reschedule on exhaustion, a higher-ranked wake or realtime work.
+
 use super::super::realtime;
 use super::band_wake::give_way;
 use super::proc_ticks;

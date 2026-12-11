@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! x86_64 Spectre-class mitigations: CPU vulnerability detection, MSR
+//! controls (IBRS, IBPB, STIBP, SSBD), barriers, RSB, MDS and L1D handling,
+//! retpoline thunks and entry, exit and switch hooks.
+
 mod barriers;
 mod constants;
 mod cpu_apply;

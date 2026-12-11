@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! x86_64 IPI dispatch: the gate functions and `install_gates`, which puts
+//! them in the IDT.
+
 mod gates;
 mod install;
 

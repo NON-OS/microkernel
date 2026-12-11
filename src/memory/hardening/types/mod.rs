@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Memory hardening types: allocation info, stack canaries, guard pages
+//! and the statistics snapshot.
+
 mod allocation;
 mod canary;
 mod guard;

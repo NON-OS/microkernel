@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Debug and PCI config syscall routing: `SYS_MK_DEBUG` and PCI config read
+//! and write, refusing an offset, width or 16-bit value that does not fit.
+
 use super::args::Args;
 use crate::syscall::microkernel::debug::sys_mk_debug;
 use crate::syscall::microkernel::errnos::ERRNO_INVAL;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The I/O APIC register lock: `locked` runs an index/window access with
+//! interrupts masked under one lock, so two CPUs never interleave register
+//! selects and corrupt a redirection entry.
+
 /*
  * The IOAPIC is reached through an index register and a data window, so each
  * access is two MMIO operations and updating a redirection entry takes four

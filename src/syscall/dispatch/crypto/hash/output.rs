@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Digest output: `write_or_truncate` copies a full digest to a matching
+//! user buffer, or with no buffer returns its first 8 bytes as the value.
+
 use crate::syscall::dispatch::errno;
 use crate::syscall::SyscallResult;
 use crate::usercopy::copy_to_user;

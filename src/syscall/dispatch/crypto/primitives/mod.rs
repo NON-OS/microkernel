@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Keyed crypto primitive syscalls: X25519, HKDF-SHA256 and HMAC-SHA256,
+//! with shared user copy helpers.
+
 pub(super) mod copy;
 mod ecdh;
 mod hkdf;

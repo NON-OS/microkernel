@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SwitchIntent`: why a switch is asked for: `Preempt` from the timer or
+//! `Yield` from the running task.
+
 /// Why the scheduler is being asked to switch. `Preempt` is the timer
 /// path: time slice ran out, give the CPU to whoever is next. `Yield`
 /// is the voluntary path: caller is ready to hand off to whoever

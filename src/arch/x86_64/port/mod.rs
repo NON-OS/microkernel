@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! x86_64 port I/O: typed port handles, byte, word and dword and string
+//! operations with delays, the port range reservation manager, port
+//! constants and access statistics.
+
 mod api;
 pub mod constants;
 mod constants_dma;

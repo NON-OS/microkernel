@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_video_player_capsule` starts the video player app as
+//! `app.video_player` on port 4926 through the verified spawn path;
+//! `spawn_video_player_instance` opens one of 2 extra windows.
+
 use super::embed::{
     VIDEO_PLAYER_ATTESTATION_BYTES, VIDEO_PLAYER_ELF, VIDEO_PLAYER_MANIFEST_BYTES,
     VIDEO_PLAYER_NONOS_ID_CERT_BYTES,

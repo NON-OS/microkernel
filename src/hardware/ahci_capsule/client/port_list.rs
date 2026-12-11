@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AHCI client `port_list`: requests `OP_PORT_LIST` and decodes up to
+//! `MAX_PORTS` `AhciPortInfo` entries with the status registers of each port.
+
 use alloc::vec::Vec;
 
 use super::super::capability::gate_call;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_x87_status`: reads the x87 status word with FNSTSW into
+//! `X87Status`.
+
 use super::status::X87Status;
 
 pub(crate) fn read_x87_status() -> X87Status {

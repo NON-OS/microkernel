@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! HDA status `lift`: maps `-EINVAL` to `InvalidArgument` and any other
+//! nonzero driver status to `DeviceFailure`.
+
 use super::super::error::DriverHdaError;
 
 const E_INVAL: i32 = -22;

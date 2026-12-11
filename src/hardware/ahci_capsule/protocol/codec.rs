@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AHCI wire codec: `encode_request` and `decode_response` over the shared
+//! v1 transport framing with the AHCI magic and version.
+
 use alloc::vec::Vec;
 
 use super::header::{MAGIC, MAX_PAYLOAD_BYTES, VERSION};

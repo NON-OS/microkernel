@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `hash_error`: derives the McEliece shared secret as the SHA3-256
+//! digest of the error vector.
+
 use super::constants::MCELIECE_SHARED_SECRET_BYTES;
 
 pub(crate) fn hash_error(error: &[u8]) -> [u8; MCELIECE_SHARED_SECRET_BYTES] {

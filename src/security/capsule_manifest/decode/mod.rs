@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `decode`: parses a capsule manifest as header, endpoints, the v4 IPC
+//! peer list and publisher signatures, refusing trailing bytes.
+
 mod endpoints;
 mod header;
 mod peers;

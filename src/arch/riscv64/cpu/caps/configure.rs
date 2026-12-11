@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `configure`: records the boot hart `IsaFlags` as capability bits in
+//! `CAPS`, marking them configured.
+
 use core::sync::atomic::Ordering;
 
 use crate::arch::fdt::find::isa::IsaFlags;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `resolve`: runs the token, boot session, ASID, revocation epoch and
+//! syscall allowlist checks in that order.
+
 use alloc::sync::Arc;
 
 use crate::capabilities::token::CapabilityToken;

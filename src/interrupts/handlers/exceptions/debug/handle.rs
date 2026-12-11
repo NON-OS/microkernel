@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The #DB debug exception handler: reads DR6, dispatches single step,
+//! hardware breakpoint or task switch, clears DR6 and finishes the trap.
+
 use x86_64::structures::idt::InterruptStackFrame;
 
 use super::clear::clear_debug_status;

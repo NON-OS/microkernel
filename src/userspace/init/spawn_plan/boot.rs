@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `capsule` is the single entry of the spawn plan for a boot capsule: tried once
+//! per boot, skipped when turned off at setup, otherwise started through
+//! `capsule_boot::boot`.
+
 use super::once::Tried;
 use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
 use crate::services::lifecycle::CapsuleState;

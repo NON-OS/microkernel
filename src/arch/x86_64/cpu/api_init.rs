@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CPU detection entry points: `init` for the boot CPU, `init_ap` for an
+//! application processor (also mirroring the boot PAT setup there), and
+//! `is_initialized`.
+
 use super::error::CpuError;
 use super::state;
 

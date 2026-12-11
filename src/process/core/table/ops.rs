@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ProcessTable::terminate_process`: removes a PCB from the table with
+//! interrupts masked, marks it terminated, drops it with interrupts back
+//! on, and removes it from the run queue.
+
 use super::super::types::{Pid, ProcessState};
 use super::types::ProcessTable;
 

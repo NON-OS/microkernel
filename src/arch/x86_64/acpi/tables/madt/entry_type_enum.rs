@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MadtEntryType`: the MADT interrupt controller structure types 0 to 16,
+//! with `from_u8` mapping a raw entry type byte to a variant or `None`.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum MadtEntryType {

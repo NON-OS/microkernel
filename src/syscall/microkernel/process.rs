@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Process syscalls: `sys_exit` (logging a non-zero code with the process
+//! name), `sys_yield`, `sys_getpid` and kin, and re-exports for pid liveness,
+//! args, file root, threads, TLS and thread names.
+
 use super::errnos::{ERRNO_INVAL, ERRNO_PERM};
 use crate::process::current_pid;
 

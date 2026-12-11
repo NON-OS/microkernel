@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! BlockFS `write_file`: replaces a file whole, sealing each data chunk into
+//! a fresh block, building the index tree and closing the file node.
+
 use super::file_close::close_file;
 use super::file_consts::{DATA_BYTES, MAX_FILE_BYTES};
 use super::tree_store::BlockStore;

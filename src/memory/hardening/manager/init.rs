@@ -11,6 +11,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Hardening `init`, run once: records guard pages around read-only
+//! executable kernel sections and a canary and guard page for the kernel
+//! stack, the canary mixed from the boot nonce and TSC.
+
 use super::super::constants::CANARY_MIX_CONSTANT;
 use super::super::types::*;
 use super::core::{MemoryHardening, MEMORY_HARDENING};

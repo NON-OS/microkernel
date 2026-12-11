@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Redaction for production logs: `redact_pointer` and `redact_address`
+//! hide values, and `redact_panic_message` masks paths and hex addresses,
+//! when production mode is on.
+
 extern crate alloc;
 
 use super::policy::is_production_mode;

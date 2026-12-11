@@ -169,7 +169,7 @@ The code behind each section, at the commit in the footer.
   - Exit status 3: `NO_CATALOGUE` in `userland/capsule_model_fetch/src/exit.rs:35`, with its message in `userland/capsule_model_fetch/src/catalogue/embed.rs`.
   - `qwen get --direct`: `DIRECT` in `userland/capsule_terminal/src/command/builtin/qwen/fetch_words.rs:29-36`.
 - Where models are kept
-  - Sealed sectors: `seal` in `src/fs/cryptoblock/seal.rs:22-46`.
+  - Sealed sectors: `seal` in `src/fs/cryptoblock/seal.rs:26-50`.
   - The pin check before a file is linked: `src/fs/blockfs_volume/import_feed/finish.rs`.
   - A `.partial` mark every 64 MiB: `MARK_EVERY` in `src/fs/blockfs_volume/import_feed/live.rs:35`.
   - The growth of the live-boot volume: `reserve` in `src/fs/cryptoblock/ram.rs:55-59`.

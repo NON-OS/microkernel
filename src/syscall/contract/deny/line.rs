@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `kill_line`: formats the `[CAP-KILL]` serial line naming the pid,
+//! capsule, syscall and the manifest bits its allowlist came from.
+
 use alloc::string::String;
 use core::fmt::Write;
 

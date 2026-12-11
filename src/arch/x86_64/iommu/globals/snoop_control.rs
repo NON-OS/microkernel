@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `snoop_control` and `set_snoop_control`: whether the unit reports
+//! ECAP.SC, which decides if leaf entries may set the snoop bit.
+
 use core::sync::atomic::Ordering;
 
 use super::state::SNOOP_CONTROL;

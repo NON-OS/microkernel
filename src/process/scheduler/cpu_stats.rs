@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `CpuStats`: per-CPU time buckets, process counts and context switches
+//! built from the scheduler statistics, as `/proc/stat` style figures.
+
 extern crate alloc;
 
 use super::stats::get_scheduler_stats;

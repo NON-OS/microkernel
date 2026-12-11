@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Framebuffer`: base, size, dimensions, stride and console cursor row
+//! of the early framebuffer in a `KernelHandoff`.
+
 #[derive(Debug, Clone, Copy)]
 pub struct Framebuffer {
     pub base: u64,

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MemoryStats`: violation count, protection level, region count and
+//! recorded access count.
+
 use super::protection_level::ProtectionLevel;
 
 #[derive(Debug)]

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Constant-time primitives: comparison, selection and swap, integer
+//! compare and bounded copy, wipes, AES, Ed25519 and X25519 shape checks,
+//! and the result and self-check types.
+
 pub mod aes;
 pub mod core;
 pub mod ed25519;

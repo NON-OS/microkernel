@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `fault_to_signal`: the signal number for each `FaultKind` (SIGSEGV,
+//! SIGILL, SIGBUS or SIGFPE).
+
 use super::class::FaultKind;
 use crate::process::signal::{SIGBUS, SIGFPE, SIGILL, SIGSEGV};
 

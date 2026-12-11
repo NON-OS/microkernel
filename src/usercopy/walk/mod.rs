@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The usercopy page-table walk: root, levels, steps and leaf lookup with
+//! bounds and access checks, exposing `translate_read` and
+//! `translate_write`.
+
 mod access;
 mod bounds;
 mod leaf;

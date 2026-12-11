@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The image capability ceiling check: `excess` and `admits` compare a
+//! requested capability set with the ceiling, and `report` and `report_pid`
+//! log which capability bits were refused.
+
 use super::rule::over;
 use super::value::ceiling;
 

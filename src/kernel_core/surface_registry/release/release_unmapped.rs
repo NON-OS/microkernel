@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `release_unmapped`: frees the slot of a surface its registering process
+//! unmapped whole, only if the handle still names it and it has no frames,
+//! dropping DMA imports, attach records and shares.
+
 use crate::kernel_core::surface_registry::attach_map;
 use crate::kernel_core::surface_registry::table::{bump_generation, SLOTS};
 use crate::kernel_core::surface_registry::types::{decode_handle, SurfaceHandle};

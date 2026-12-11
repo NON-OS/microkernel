@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `IoApicStatus` and `status`: the init flag, chip count and total GSIs
+//! across all chips.
+
 use super::state::{count, is_initialized, IOAPICS};
 
 #[derive(Debug, Clone)]

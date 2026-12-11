@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PCI constants: config address packing, capability ids, class codes,
+//! helpers, MSI, PCIe and register offsets, re-exported flat.
+
 mod address_packing;
 mod capabilities;
 mod classes;

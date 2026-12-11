@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The wallet entropy pool seeded-generator share: appends 64 bytes
+//! from the seeded RNG, refusing before it is seeded, and wipes the copy.
+
 use super::pool::EntropyPool;
 use crate::crypto::error::{CryptoError, CryptoResult};
 use crate::crypto::util::rng;

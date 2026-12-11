@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `has_legacy_pics`: whether the MADT reports dual 8259 PICs, true when
+//! unknown.
+
 use crate::arch::x86_64::acpi::parser;
 
 pub fn has_legacy_pics() -> bool {

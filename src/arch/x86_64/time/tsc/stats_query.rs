@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! TSC status queries: `is_calibrated`, the calibration source and
+//! confidence, and `get_statistics`, which gathers features, frequency,
+//! initialized CPUs, uptime and read counts into `TscStatistics`.
+
 use super::conversion::ticks_to_ns;
 use super::globals::{
     CALIBRATED, CALIBRATION, FEATURES, INITIALIZED, PER_CPU_TSC, STATS_RDTSCP_CALLS,

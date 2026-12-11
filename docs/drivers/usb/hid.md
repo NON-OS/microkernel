@@ -55,7 +55,7 @@ The router holds the [capabilities](../../overview/glossary-boot-root-record.md#
 
 The driver looks up `driver.xhci0` for about 2 s, 100 tries 20 ms apart, and exits with code 2 when there is no controller (`userland/capsule_driver_usb_hid/src/orchestrator/run.rs:22-40`, `LOOKUP_ATTEMPTS`). It then addresses every free root port with a device on it, three tries per port (`userland/capsule_driver_usb_hid/src/orchestrator/enumerate/run.rs:25-50`, `enumerate`). It looks at the ports again whenever the bound devices have been quiet for 64 polls, so a keyboard plugged in later is bound too (`userland/capsule_driver_usb_hid/src/orchestrator/poll/run.rs:51-60`, `RESCAN_INTERVAL`). A device that is neither HID nor a hub is left alone. A keyboard or mouse behind a hub is not reached in this release; see [USB hubs](hubs.md).
 
-The lines of the driver, such as `[USB-HID-ENUM] HID device bound`, are written with `mk_debug` (`userland/capsule_driver_usb_hid/src/orchestrator/poll/run.rs:37-40`, `mk_debug`). The kernel grants `driver.usb_hid0` no Debug capability (`src/userspace/capsule_driver_usb_hid/spawn.rs:51-53`, `requested_caps`), so they do not reach the [serial console](../../overview/glossary-rollback-index.md#serial-console) in this release.
+The lines of the driver, such as `[USB-HID-ENUM] HID device bound`, are written with `mk_debug` (`userland/capsule_driver_usb_hid/src/orchestrator/poll/run.rs:37-40`, `mk_debug`). The kernel grants `driver.usb_hid0` no Debug capability (`src/userspace/capsule_driver_usb_hid/spawn.rs:54-56`, `requested_caps`), so they do not reach the [serial console](../../overview/glossary-rollback-index.md#serial-console) in this release.
 
 ## How it was verified
 

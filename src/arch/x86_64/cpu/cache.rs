@@ -14,5 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the cache description types `CacheInfo`, `CacheLevel` and
+//! `CacheType`, and `decode_l2_assoc`.
+
 pub use super::cache_assoc::decode_l2_assoc;
 pub use super::cache_types::{CacheInfo, CacheLevel, CacheType};

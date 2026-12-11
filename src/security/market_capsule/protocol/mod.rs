@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The market capsule wire protocol: request and reply codec, header and
+//! op codes for index load, app, release, install and policy queries.
+
 mod codec;
 mod header;
 mod ops;

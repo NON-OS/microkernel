@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `get_all_stats`: the TSC, PIT, RTC and timer statistics as one tuple.
+
 use super::super::{pit, rtc, timer as nonos_timer, tsc};
 use super::super::{PitStatistics, RtcStatistics, TimerStats, TscStatistics};
 

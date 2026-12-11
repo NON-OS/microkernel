@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The surface table: `Slot` (registering pid, epoch, refcount, geometry,
+//! base address, frames, shares, DMA grant), the locked `SLOTS` array and
+//! generation counters, and the `owner_of` and `lookup_owned` queries.
+
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicU32, Ordering};
 use spin::Mutex;

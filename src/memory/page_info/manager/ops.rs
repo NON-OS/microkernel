@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PageInfoManager` record operations: `add_page` inserts a `PageInfo` up
+//! to `MAX_TRACKED_PAGES` and updates the mapped, dirty and locked counts;
+//! `remove_page` and `get_page_info` by physical address.
+
 use super::super::constants::MAX_TRACKED_PAGES;
 use super::super::error::{PageInfoError, PageInfoResult};
 use super::super::types::{PageFlags, PageInfo};

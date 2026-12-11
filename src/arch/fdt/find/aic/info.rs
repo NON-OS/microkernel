@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `AicVersion` and `AicInfo`: the revision of an Apple AIC, register blocks and
+//! interrupt cell count as its device-tree node describes them.
+
 /// The revision an AIC node declares.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AicVersion {

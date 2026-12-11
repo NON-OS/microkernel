@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Apple MTP discovery (ASC mailbox and DockChannel HID nodes): re-exports
+//! `find` and `MtpInfo`.
+
 mod find;
 
 pub use find::{find, MtpInfo};

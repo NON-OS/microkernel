@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Frame allocation entry points: `allocate_frame` from the `phys` bitmap,
+//! `allocate_zeroed_frame` cleared through the directmap, and
+//! `deallocate_frame` and `add_memory_region`.
+
 use super::super::constants::FRAME_SIZE;
 use super::super::error::FrameResult;
 use super::global::get_allocator;

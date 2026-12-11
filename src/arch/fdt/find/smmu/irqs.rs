@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `named_spi`: the SPI an SMMUv3 node wires for a name in
+//! `interrupt-names`, zero for none; a non-edge or non-SPI line refuses.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::irq::{gic_edge, gic_intid};
 use crate::arch::fdt::node::NodeRef;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The SMM API over `SMM_MANAGER`: `init`, integrity verification, SMI
+//! monitoring, region and handler lists, protection state and stats.
+
 use super::error::SmmError;
 use super::manager::SMM_MANAGER;
 use super::stats::SmmStats;

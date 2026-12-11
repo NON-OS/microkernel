@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The capsule installer capsule baked ELF, ID cert, signed manifest and
+//! attestation trailer (`INSTALLER_*`), empty without
+//! `nonos-capsule-installer`; an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-installer")]
 pub(crate) const INSTALLER_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_installer/target/",

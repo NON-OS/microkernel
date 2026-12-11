@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_local_apic`: detects xAPIC or x2APIC mode and the register base,
+//! programs the local vectors on the identity-mapped page, and logs the
+//! version and APIC id.
+
 use core::sync::atomic::Ordering;
 
 use crate::sys::serial;

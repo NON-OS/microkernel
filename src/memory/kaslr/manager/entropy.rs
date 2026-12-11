@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! KASLR entropy: `secure_hash` (SHA3-256) and `collect_entropy`, which
+//! mixes the pool, time-counter jitter over a fixed spin, and the CPU
+//! random and entropy instructions when present.
+
 use core::sync::atomic::Ordering;
 use sha3::{Digest, Sha3_256};
 

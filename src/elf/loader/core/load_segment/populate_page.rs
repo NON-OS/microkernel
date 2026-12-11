@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `populate_page`: backs one page of a segment in the target address
+//! space with a fresh frame holding the source bytes at an offset and
+//! zeros elsewhere, filled before it is mapped.
+
 use crate::elf::errors::ElfError;
 use crate::memory::addr::VirtAddr;
 use crate::memory::asid_store::fill_frame;

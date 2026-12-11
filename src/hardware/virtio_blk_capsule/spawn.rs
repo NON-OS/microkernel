@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_virtio_blk_capsule` spawns `driver.virtio_blk0`
+//! on port 4202, verified by the baked trust anchor; marks it alive.
+//! Caps: IPC, Memory, Driver, DeviceEnum, Mmio, Irq, Dma, Pio (+ debug).
+
 use super::client::REPLY_INBOX;
 use super::embed::{
     DRIVER_VIRTIO_BLK_ATTESTATION_BYTES, DRIVER_VIRTIO_BLK_ELF, DRIVER_VIRTIO_BLK_MANIFEST_BYTES,

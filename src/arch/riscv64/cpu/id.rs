@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Hart identity: `hart_id` and `cpu_id` from `tp`, vendor, architecture
+//! and implementation ids through SBI, and `HartInfo` bundling them.
+
 use core::arch::asm;
 
 use crate::arch::riscv64::sbi::base as sbi_base;

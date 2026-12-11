@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Hardware random draws: `init` warns at boot when no RDRAND/RDSEED source
+//! answers, and the u64 draw retries the source until it yields a value;
+//! the try variant falls back from RDRAND to RDSEED and errors otherwise.
+
 extern crate alloc;
 
 pub use super::random_fill::{

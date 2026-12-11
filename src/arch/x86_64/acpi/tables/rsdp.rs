@@ -14,5 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the RSDP layouts: the ACPI 1.0 `Rsdp` with its BIOS search
+//! constants and the ACPI 2.0+ `RsdpExtended`.
+
 pub use super::rsdp_base::*;
 pub use super::rsdp_extended::*;

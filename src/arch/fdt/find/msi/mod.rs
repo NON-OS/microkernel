@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Device-tree MSI discovery: controller lookup by phandle, the PCI MSI map
+//! and the v2m SPI range check.
+
 mod controller;
 mod info;
 mod map;

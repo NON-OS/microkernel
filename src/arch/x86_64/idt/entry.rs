@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the IDT entry types: `IdtEntry`, `InterruptFrame`,
+//! `PageFaultError` and the ISR and exception handler pointer types.
+
 pub use super::entry_frame::{InterruptFrame, PageFaultError};
 pub use super::entry_idt::IdtEntry;
 pub use super::entry_types::{ExceptionHandler, ExceptionHandlerWithError, IsrEntry};

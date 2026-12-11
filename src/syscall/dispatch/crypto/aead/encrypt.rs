@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_crypto_encrypt`: the AEAD encrypt syscall; checks the `Crypto`
+//! capability and algorithm, copies key, nonce and plaintext in, seals it in
+//! the crypto capsule and writes the ciphertext out.
+
 use super::{algorithm, constants::MAX_AEAD_PLAINTEXT, copy};
 use crate::capabilities::Capability;
 use crate::syscall::dispatch::crypto::error::{map_capsule_error, CryptoErrorContext};

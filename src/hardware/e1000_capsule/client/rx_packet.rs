@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! e1000 client `rx_packet`: requests `OP_RX_PACKET` and returns the frame
+//! whose length the first four bytes of the reply declare as an `RxPacket`.
+
 use alloc::vec::Vec;
 
 use super::super::capability::gate_call;

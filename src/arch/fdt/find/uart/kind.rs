@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `UartKind`: the UART register sets the kernel drives, PL011, 16550, the
+//! BCM2835 mini UART and Apple Samsung S5L-style UART.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UartKind {
     Pl011,

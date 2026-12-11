@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The riscv64 switch into a user process: dispatch, first entry, resume
+//! and address-space load.
+
 mod address_space;
 mod dispatch;
 mod first_entry;

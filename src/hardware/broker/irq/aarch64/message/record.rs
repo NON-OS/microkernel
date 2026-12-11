@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MessageBind` and `BINDS`: one aarch64 MSI or the vectors of MSI-X bind, grant
+//! base, live mask and doorbell, held in a 32-entry table under one lock.
+
 use spin::Mutex;
 
 use crate::arch::aarch64::gic::msi::{Vector, MAX_VECTORS};

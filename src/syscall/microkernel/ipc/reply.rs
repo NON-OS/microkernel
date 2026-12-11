@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_ipc_reply`: copies the reply in, takes the authorizing pending entry
+//! for the reply inbox of the destination, stamps its correlation token and
+//! delivers it; with no entry owed the reply is dropped.
+
 extern crate alloc;
 
 use crate::ipc::nonos_channel::IpcMessage;

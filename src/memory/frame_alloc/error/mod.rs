@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Frame allocator errors: `FrameAllocError` and `FrameResult`, with their
+//! messages and display.
+
 mod display;
 mod methods;
 mod types;

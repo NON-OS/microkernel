@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The protected region registry: a map from start address to
+//! `EncryptedRegion`, with register, unregister, lookup and update calls
+//! that keep the region count in the stats.
+
 extern crate alloc;
 use super::engine::{generate_key_id, STATS};
 use super::types::{EncryptedRegion, EncryptionError};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `emit`: writes the `[SPAWN]` line with name, pid, caps and entry in one
+//! serial write so boot checks can parse it.
+
 pub(super) fn emit(name: &str, pid: u32, caps: u64, entry: u64) {
     // One write: boot judges parse this line, so no other CPU lands inside.
     let mut l = crate::sys::serial::Line::new();

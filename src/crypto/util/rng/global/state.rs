@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The global RNG state: the init state machine constants and
+//! `GLOBAL_STATE`, `GLOBAL_COUNTER` and the `GLOBAL_RNG` ChaCha instance
+//! behind a mutex.
+
 use super::super::csprng::ChaChaRng;
 use core::sync::atomic::AtomicU8;
 use spin::Mutex;

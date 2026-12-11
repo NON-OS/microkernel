@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ntru_keygen`: samples ternary f until it inverts mod 3 and mod q,
+//! then samples g and forms the public key h from 3*fq*g.
+
 use super::poly::{poly_inverse_mod_3, poly_inverse_mod_q, sample_ternary};
 use super::{NtruKeyPair, NtruPublicKey, NtruSecretKey, NTRU_WEIGHT};
 

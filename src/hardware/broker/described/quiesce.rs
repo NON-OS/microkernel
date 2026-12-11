@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Described device `stop`: halts or resets an SDHCI, xHCI or AHCI
+//! the DMA of controller before its frames are freed, logging a failed stop.
+
 use super::interface::Interface;
 use super::state::DESCRIBED;
 use super::stop_regs::{halt_xhci, reset_ahci, reset_sdhci};

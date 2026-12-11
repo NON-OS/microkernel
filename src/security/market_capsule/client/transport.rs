@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The IPC round trip of the market capsule: reply inbox slot 7 and sender
+//! name, a yielding lock that serialises requests, and mapping of transport
+//! failures into `MarketError`.
+
 use alloc::vec::Vec;
 use spin::Mutex;
 

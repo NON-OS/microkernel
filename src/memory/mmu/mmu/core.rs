@@ -11,6 +11,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MMU`: the current CR3, a page-table entry map, the recorded protection
+//! flags and the init flag, with their accessors and the directmap
+//! `frame_to_virt` conversion.
+
 extern crate alloc;
 use super::super::types::{PageTableEntry, ProtectionFlags};
 use crate::memory::addr::{PhysAddr, VirtAddr};

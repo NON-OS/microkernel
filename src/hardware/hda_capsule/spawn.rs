@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_hda_capsule`: checks the Intel HD Audio driver capsule
+//! against the baked trust anchor and starts it as `driver.hda0` on port
+//! 4218, asking for IPC, Memory, Driver, DeviceEnum, Mmio, Irq and Dma.
+
 use super::client::REPLY_INBOX;
 use super::embed::{
     DRIVER_HDA_ATTESTATION_BYTES, DRIVER_HDA_ELF, DRIVER_HDA_MANIFEST_BYTES,

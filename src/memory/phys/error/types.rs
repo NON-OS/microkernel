@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PhysAllocError`, the frame allocator failure cases (init, range,
+//! bitmap, address bounds and alignment, out of memory, double free,
+//! unallocated frame), and `PhysAllocResult`.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PhysAllocError {
     NotInitialized,

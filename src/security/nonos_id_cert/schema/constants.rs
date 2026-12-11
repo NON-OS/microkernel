@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! NONOS ID certificate limits: schema version, ID and key id lengths, and
+//! maximum globs, glob length, metadata, publisher keys and signatures.
+
 pub const ID_CERT_SCHEMA_VERSION: u16 = 2;
 pub const NONOS_ID_LEN: usize = 32;
 pub const PUBLISHER_KEY_ID_LEN: usize = 16;

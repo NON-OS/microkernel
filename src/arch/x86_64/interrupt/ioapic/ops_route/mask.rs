@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mask`: sets or clears the mask bit of the redirection entry of a GSI.
+
 use super::super::error::{IoApicError, IoApicResult};
 use super::super::mmio::redtbl_update;
 use super::super::ops_helpers::locate;

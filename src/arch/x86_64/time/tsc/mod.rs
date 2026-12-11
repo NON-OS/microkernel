@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 TSC driver: feature detection, calibration, unit
+//! conversion, delays, elapsed time, the deadline MSR, per-CPU offsets
+//! and statistics, with its public API re-exported here.
+
 pub mod asm;
 pub mod calibration;
 pub mod constants;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `StringList`: iterates the NUL-separated strings of a property value,
+//! stopping at the first empty one.
+
 pub struct StringList<'a> {
     data: &'a [u8],
     offset: usize,

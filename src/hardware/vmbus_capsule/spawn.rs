@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_vmbus_capsule` spawns `driver.vmbus0`
+//! on port 4302, verified by the baked trust anchor; marks it alive.
+//! Caps: IPC, Memory, Driver, DeviceEnum, Dma, serial debug if built.
+
 use super::embed::{
     DRIVER_VMBUS_ATTESTATION_BYTES, DRIVER_VMBUS_ELF, DRIVER_VMBUS_MANIFEST_BYTES,
     DRIVER_VMBUS_NONOS_ID_CERT_BYTES,

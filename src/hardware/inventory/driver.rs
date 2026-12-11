@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `family_driver`: the driver capsule name that serves each
+//! `HardwareFamily`, or `None` when no driver exists.
+
 use super::family::HardwareFamily::{self, *};
 
 pub fn family_driver(family: HardwareFamily) -> Option<&'static str> {

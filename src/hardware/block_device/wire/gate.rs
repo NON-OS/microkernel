@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Block-wire `gate`: admits the caller under the disk rule, finds the
+//! endpoint and checks the unit exists, returning the `Target`.
+
 use super::error::WireError;
 use super::table::endpoint;
 use super::target::{units, Target};

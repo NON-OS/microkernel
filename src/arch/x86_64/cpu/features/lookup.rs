@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `has_feature`: maps a feature name string such as "avx2" or "smap" to
+//! the matching `CpuFeatures` flag; unknown names answer false.
+
 use super::types::CpuFeatures;
 
 pub fn has_feature(features: &CpuFeatures, name: &str) -> bool {

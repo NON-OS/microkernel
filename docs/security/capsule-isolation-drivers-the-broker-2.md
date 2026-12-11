@@ -14,8 +14,8 @@ Part of [Capsule isolation](capsule-isolation.md).
   network functions; it refuses every other config-space write before it reaches
   the bus (`src/hardware/broker/pci/allowlist.rs:17-60`).
 - `alloc_and_zero` zeroes every frame of a DMA grant before the device or the
-  capsule sees it (`src/hardware/broker/dma/map/alloc.rs:35-39`), and `scrub`
+  capsule sees it (`src/hardware/broker/dma/map/alloc.rs:39-43`), and `scrub`
   zeroes the frames again before they go back to the allocator
-  (`src/hardware/broker/dma/scrub.rs:27-35`).
+  (`src/hardware/broker/dma/scrub.rs:30-38`).
 - When a process ends, its MMIO, IRQ, DMA and PIO grants are released,
-  `dma_release_all_for_pid` among them (`src/process/exit/teardown.rs:48-52`).
+  `dma_release_all_for_pid` among them (`src/process/exit/teardown.rs:52-56`).

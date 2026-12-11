@@ -5,9 +5,9 @@ Part of [Capsule isolation](capsule-isolation.md).
 ## The capability check on every NONOS system call, continued
 
 A refusal is passed by `log_deny` to the structured log of the kernel as `[CAP-DENY]
-pid=<pid> syscall=<name>(<number>)` (`src/syscall/contract/dispatch.rs:43-46`).
+pid=<pid> syscall=<name>(<number>)` (`src/syscall/contract/dispatch.rs:47-50`).
 That `log` writes only when a log manager is installed, and nothing in the
-kernel calls its `init` (`src/log/manager/api.rs:26-53`), so in this release the
+kernel calls its `init` (`src/log/manager/api.rs:29-56`), so in this release the
 line is dropped. It reaches neither the screen nor the [serial
 console](../overview/glossary-rollback-index.md#serial-console), and the Terminal `log`
 command does not show refusals.
@@ -25,7 +25,7 @@ Two limits apply to the check itself:
 
 - The token is bound to a pid, an address space and a boot, not to a code
   measurement. `mint`, which `new_token` calls, writes 32 zero bytes into
-  `subject_measurement` (`src/process/caps/mint.rs:44`).
+  `subject_measurement` (`src/process/caps/mint.rs:48`).
 - `Admin` stands in for no broker bit at the gate: `can_driver`, `can_mmio`,
   `can_irq`, `can_dma` and `can_pio` each ask for their own bit alone
   (`src/capabilities/token/types/authority_broker.rs:29-51`). A capsule holding

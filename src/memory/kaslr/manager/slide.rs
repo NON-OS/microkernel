@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `choose_slide`: turns entropy into a slide within a `Policy`
+//! `[min_slide, max_slide)` range, aligned to its granularity, refusing
+//! invalid policies and out-of-range or unaligned results.
+
 use super::super::error::{KaslrError, KaslrResult};
 use super::super::types::Policy;
 use crate::memory::layout;

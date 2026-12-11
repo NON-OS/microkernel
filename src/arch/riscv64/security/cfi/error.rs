@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `CfiError`: a shadow-stack operation while disabled, overflowing or
+//! underflowing.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CfiError {
     Disabled,

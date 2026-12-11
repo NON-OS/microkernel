@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! BlockFS `create`: allocates a block for a new node, commits, writes the
+//! node and links it into the parent directory under `name`.
+
 use super::alloc_block::alloc_block;
 use super::child_node::child_node;
 use super::commit::commit;

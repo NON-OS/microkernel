@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Table`, the fixed set of launches that have a pid but no frame yet:
+//! insert pushes out the oldest when full, and the first frame mark hands
+//! the finished record back to be written.
+
 use super::phase::Phase;
 use super::record::Record;
 

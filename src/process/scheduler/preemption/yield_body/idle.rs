@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The idle path of Yield: with nothing runnable, waits for an interrupt with
+//! the CPU marked idle and accounted as idle, so other CPUs can wake it and
+//! the halt is not charged to a process.
+
 // Nothing is runnable: every process is parked on a timeout or an
 // IRQ/IPC wake. Yield used to plain-return here, which sent the
 // caller recv/wait loop spinning at CPL=0 with IF=0 (SFMASK):

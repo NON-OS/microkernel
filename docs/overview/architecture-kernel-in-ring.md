@@ -18,11 +18,11 @@ boundary (`src/syscall/`), process creation and capsule spawn
 (`src/userspace/init/`). In this release it also keeps the TPM driver
 (`src/security/tpm/`) and the encrypted [data volume](glossary-claim-epoch.md#data-volume)
 (`src/fs/`). For its own boot it keeps PCI enumeration (`init_pci` in
-`src/drivers/mod.rs:17-32`), and it drives no RNG device.
+`src/drivers/mod.rs:21-36`), and it drives no RNG device.
 
 Every syscall number the kernel knows goes through `dispatch`, which resolves
 the caller capability for that call and refuses with EPERM when it does not
-resolve (`src/syscall/contract/dispatch.rs:25-40`). A number it does not know is
+resolve (`src/syscall/contract/dispatch.rs:29-44`). A number it does not know is
 parked for the supervisor of the caller, as for a Linux program, or else answered
 with ENOSYS (`syscall_handler` in
 `src/arch/x86_64/syscall/manager/entry.rs:24-53`). The kernel defines 179

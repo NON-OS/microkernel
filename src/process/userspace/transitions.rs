@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! x86_64 user mode transitions: re-exports the assembly entry and return
+//! paths, and `exec_process`, which loads a context CR3 and enters user
+//! mode at its entry and stack.
+
 pub use super::asm::{jump_to_usermode, return_to_usermode};
 pub use super::ret_paths::{restore_user_context_iretq, sysret_to_usermode};
 use super::types::ExecContext;

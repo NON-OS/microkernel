@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Cache description types: `CacheType`, `CacheLevel` for one CPUID leaf 4
+//! entry, and `CacheInfo` with per-level size, line size and associativity.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum CacheType {

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `map_user_dma`: maps a DMA buffer into the active user address space as
+//! user, read-write, no-execute and write-back, rolling back on failure;
+//! called by the hardware broker.
+
 use super::{map_page, unmap_page};
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::paging::constants::{pages_needed, PAGE_SIZE_4K};

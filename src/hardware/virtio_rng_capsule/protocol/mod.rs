@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel side of the virtio-rng capsule protocol: codec, header and op
+//! codes, re-exporting the encoder, decoder, fill cap and op numbers.
+
 mod codec;
 mod header;
 mod ops;

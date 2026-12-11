@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel log API over `LOGGER`: `log` and `log_critical`, panic mode
+//! entry, logger access, and reads of all, recent and counted entries.
+
 use super::state::{LogManager, LOGGER, PANIC_MODE};
 use crate::log::types::{LogEntry, Severity};
 use crate::sys::sync::IrqMutex;

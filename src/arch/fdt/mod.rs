@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The flattened device tree parser: header, layout and structure checks,
+//! node and property access, interrupt decoding, reservations and finders.
+
 pub mod chosen;
 pub mod endian;
 pub mod error;

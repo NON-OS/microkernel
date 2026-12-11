@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Input syscall routing: `handle` sends `MkInputEventPost`, `Drain` and
+//! `Wait` to their handlers and refuses other numbers.
+
 use super::consts::ENOTSUP;
 use super::{do_drain::do_drain, do_post::do_post, do_wait::do_wait};
 use crate::syscall::dispatch::util::errno;

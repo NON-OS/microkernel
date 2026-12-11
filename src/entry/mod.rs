@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Kernel entry helpers: declares the `fallback`, `oom` and `security`
+//! modules and re-exports `handle_oom`.
+
 pub mod fallback;
 pub mod oom;
 pub mod security;

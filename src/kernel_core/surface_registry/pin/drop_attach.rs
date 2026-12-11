@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `drop_attach`: a process lets go of an attached surface: drops any DMA
+//! import, unmaps its view, forgets the record, returns the reserved
+//! window, then releases its reference and reclaims orphaned frames.
+
 use crate::kernel_core::surface_registry::attach_map;
 use crate::kernel_core::surface_registry::release_surface;
 use crate::kernel_core::surface_registry::types::{RegistryError, SurfaceHandle};

@@ -16,7 +16,7 @@ Part of [Capabilities](capabilities.md).
   `within_ceiling` checks
   (`src/security/capsule_manifest/verify/caps_bits.rs:26-47`). A spawn site that
   asks for a bit the manifest does not declare is refused with
-  `GrantOutsideManifest` (`src/security/capsule_manifest/verify/caps.rs:31-39`).
+  `GrantOutsideManifest` (`src/security/capsule_manifest/verify/caps.rs:35-43`).
 - The [boot profile](../overview/glossary-amnesic-boot.md#boot-profile) trims that word
   before it is installed: `caps` removes `Network` when the profile runs no
   network

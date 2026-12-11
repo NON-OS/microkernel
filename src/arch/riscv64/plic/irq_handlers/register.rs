@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `register`, `register_for_capsule` and their `unregister` pairs: claim
+//! or release the handler slot of a PLIC source under a kernel or capsule tag.
+
 use core::sync::atomic::Ordering;
 
 use super::state::{IRQ_HANDLERS, IRQ_OWNERS, MAX_IRQ, OWNER_CAPSULE, OWNER_FREE, OWNER_KERNEL};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `TimerStats` and `get_timer_stats`: TSC frequency, active callback
+//! timer count, HPET presence and uptime in nanoseconds.
+
 use core::sync::atomic::Ordering;
 
 use super::state::{ACTIVE_TIMERS, HPET_BASE, TSC_FREQUENCY};

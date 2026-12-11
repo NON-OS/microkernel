@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! riscv64 trap handlers: the dispatch entry, exception, interrupt and
+//! `ecall` paths, and the fatal halt.
+
 mod dispatch;
 mod exception;
 mod fatal;

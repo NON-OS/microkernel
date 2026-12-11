@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! HDA client `stream_layout`: requests `OP_STREAM_LAYOUT` and decodes up
+//! to `MAX_STREAMS` `HdaStreamInfo` entries with kind, indices and MMIO
+//! offset.
+
 use alloc::vec::Vec;
 
 use super::super::capability::gate_call;

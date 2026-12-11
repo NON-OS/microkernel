@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Capsule types: `CapsulePermissions`, `CryptographicCapsule` (region,
+//! integrity hash, access key, permissions, creation time) and the
+//! `CapsuleInfo` summary.
+
 use super::region::MemoryRegion;
 use super::tags::CapTag;
 

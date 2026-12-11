@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `REGISTRY`: the syscall ABI as a slice of per-domain tables (four Mk
+//! tables, crypto, admin, graphics), flattened by the lookups.
+
 mod admin;
 mod crypto;
 mod graphics;

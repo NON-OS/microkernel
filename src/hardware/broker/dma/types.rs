@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! DMA grant types: `DmaGrant`, `DmaMapRequest`, `DmaMapResult`, and the
+//! `DmaMapError` and `DmaError` refusals.
+
 #[derive(Debug, Clone, Copy)]
 pub struct DmaGrant {
     pub grant_id: u64,

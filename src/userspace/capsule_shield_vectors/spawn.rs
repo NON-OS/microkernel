@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_shield_vectors_capsule` starts the Shield wallet vector test as
+//! `shield_vectors` on port 4988 through the verified spawn path.
+
 use super::embed::{
     SHIELD_VECTORS_ATTESTATION_BYTES, SHIELD_VECTORS_ELF, SHIELD_VECTORS_MANIFEST_BYTES,
     SHIELD_VECTORS_NONOS_ID_CERT_BYTES,

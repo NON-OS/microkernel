@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `service` runs every queued window-instance spawn from init loop
+//! through the verified pipeline, logging and skipping a refused or failed
+//! request so one bad request cannot wedge the drain.
+
 use super::apps_desk::{spawn_about, spawn_clock, spawn_file_manager, spawn_wallet_nonos};
 use super::apps_media::{
     spawn_audio_player, spawn_install, spawn_process_manager, spawn_simplex_ui, spawn_video_player,

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `unregistered`: the fatal stop for a CPU whose APIC id has no descriptor;
+//! it logs the id and halts rather than run as another CPU.
+
 /// A CPU the descriptor table does not know about has no per-CPU block, no
 /// current-process slot and no time slice. There is no index it can be given
 /// that is not a guess, so it stops here instead of running as another CPU.

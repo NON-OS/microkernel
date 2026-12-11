@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_single_step`: logs a #DB raised by single stepping.
+
 use crate::interrupts::handlers::exceptions::context::ExceptionContext;
 
 pub(crate) fn handle_single_step(_ctx: &ExceptionContext) {

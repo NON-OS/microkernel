@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_fadt`: copies the FADT bounded by its length, decodes it and
+//! records PM profile, SCI, i8042 presence and the decoded `FadtInfo`.
+
 use alloc::vec::Vec;
 use core::ptr;
 

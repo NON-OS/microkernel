@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The paging manager: `PagingManager`, address spaces, the ASID directory,
+//! fault handling, mapping, pending flushes, protection, translation, and
+//! the SMP TLB shootdown, with the public API re-exported.
+
 mod address_space;
 pub mod api;
 mod core;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `load_index`: passes a signed marketplace index blob to the market
+//! capsule, which decodes and verifies it, and lifts the reply status.
+
 use super::super::capability::gate_call;
 use super::super::error::MarketError;
 use super::super::protocol::{encode_request, OP_LOAD_INDEX};

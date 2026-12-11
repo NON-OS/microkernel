@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Global RNG seeding: `seed_rng` reseeds from hardware entropy, jitter
+
 use super::super::csprng::ChaChaRng;
 use super::super::entropy::{
     collect_seed_entropy_secure, get_tsc_entropy, mark_bootloader_entropy_provided,

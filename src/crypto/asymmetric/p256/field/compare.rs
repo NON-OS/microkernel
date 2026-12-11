@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! P-256 field element predicates and selection: `is_even`, `negate`
+//! mod p and the constant-time `ct_select`, `ct_is_zero`, `ct_eq` and
+//! `ct_lt_u64`.
+
 use super::types::FieldElement;
 
 #[inline]

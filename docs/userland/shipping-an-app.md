@@ -57,7 +57,7 @@ On this tree it prints `capsule ports: 498 ports declared, 0 shared`.
 Start from the five bits of hello and add one only for a call your app makes. 0x1819 is `CORE_EXEC`, `IPC`, `MEMORY`, `GRAPHICS_DISPLAY_QUERY` and `GRAPHICS_SURFACE_CREATE` (`abi/caps.toml:6-18`, `GRAPHICS_SURFACE_CREATE`). Editor adds FileSystem for the files it opens and saves through vfs, 0x1859 (`userland/capsule_text_editor/Capsule.mk:12`, `CAPSULE_REQUIRED_CAPS`), because vfs answers only a sender the kernel says holds FileSystem (`userland/capsule_vfs/src/server/fs_gate.rs:40-52`, `CAP_FILE_SYSTEM`). Clock adds TimeSet to set the time, 0x401819 (`userland/capsule_clock/Capsule.mk:12`, `CAPSULE_REQUIRED_CAPS`). [Capabilities](../abi/capabilities.md) lists every bit.
 
 - Keep Debug, 0x100, optional, as hello does. `serial_debug_cap` adds it to what the spawn site offers only in a kernel built with `capsule-serial-debug` (`src/capabilities/serial_debug.rs:41-50`, `serial_debug_cap`), which the hardened and airgapped [build profiles](../overview/glossary-boot-root-record.md#build-profile) leave out.
-- The kernel installs the required bits plus the optional bits the spawn site grants (`src/security/capsule_manifest/verify/caps_bits.rs:45-47`, `install_caps`), and refuses an offer wider than the [manifest](../overview/glossary-linux-personality.md#manifest) with `GrantOutsideManifest` (`src/security/capsule_manifest/verify/caps.rs:31-38`, `check_grant`).
+- The kernel installs the required bits plus the optional bits the spawn site grants (`src/security/capsule_manifest/verify/caps_bits.rs:45-47`, `install_caps`), and refuses an offer wider than the [manifest](../overview/glossary-linux-personality.md#manifest) with `GrantOutsideManifest` (`src/security/capsule_manifest/verify/caps.rs:35-42`, `check_grant`).
 - Signing refuses DeviceSecret in any capsule but `prove`, in make (`nonos-mk/capsule.mk:255-256`, `check_device_secret_cap`) and in the seal (`tools/nonos_seal/capsules.py:80`, `check_device_secret_cap`).
 
 The capability audit holds each bit to a call the code makes (`scripts/cap_audit.py:17-23`, `CAPSULE_REQUIRED_CAPS`), and the static checks run it with `--strict` (`nonos-ci/run-static-checks.sh:4825-4830`, `cap_audit_out`). Run it on your capsule alone:
@@ -94,9 +94,9 @@ The feature then goes into a feature set. hello is in `microkernel-full-gui` (`C
 
 The mirror is a directory with four files, named in the declaration as `CAPSULE_KERNEL_MIRROR` (`userland/capsule_hello/Capsule.mk:15`, `CAPSULE_KERNEL_MIRROR`), and declared as a module in `src/userspace/apps.rs` (`src/userspace/apps.rs:33-34`, `capsule_hello`).
 
-- `embed.rs` includes the ELF from the crate `target/` directory and the certificate, manifest and [trailer](../overview/glossary-amnesic-boot.md#attestation-trailer) from the [trust set](../overview/glossary-stark-proof.md#trust-set), behind the feature, as `HELLO_ELF` and its neighbours, and empty slices without it (`src/userspace/capsule_hello/embed.rs:17-47`, `HELLO_ELF`).
-- `spawn.rs` names the service and reply endpoints again, `SERVICE_PORT` 4810 and `REPLY_PORT` 4811, which must match the declaration (`src/userspace/capsule_hello/spawn.rs:28-32`, `SERVICE_PORT`). Its `requested_caps` are the five required bits and `serial_debug_cap()` (`src/userspace/capsule_hello/spawn.rs:47-52`, `requested_caps`), and it hands the spec to the [spawn gate](../overview/glossary-rollback-index.md#spawn-gate) through `spawn_verified` (`src/userspace/capsule_hello/spawn.rs:55`, `spawn_verified`).
-- `state.rs` holds the lifecycle state of the capsule, and `mod.rs` exports `spawn_hello_capsule` and `shared_state` (`src/userspace/capsule_hello/mod.rs:17-22`, `shared_state`).
+- `embed.rs` includes the ELF from the crate `target/` directory and the certificate, manifest and [trailer](../overview/glossary-amnesic-boot.md#attestation-trailer) from the [trust set](../overview/glossary-stark-proof.md#trust-set), behind the feature, as `HELLO_ELF` and its neighbours, and empty slices without it (`src/userspace/capsule_hello/embed.rs:21-51`, `HELLO_ELF`).
+- `spawn.rs` names the service and reply endpoints again, `SERVICE_PORT` 4810 and `REPLY_PORT` 4811, which must match the declaration (`src/userspace/capsule_hello/spawn.rs:31-35`, `SERVICE_PORT`). Its `requested_caps` are the five required bits and `serial_debug_cap()` (`src/userspace/capsule_hello/spawn.rs:50-55`, `requested_caps`), and it hands the spec to the [spawn gate](../overview/glossary-rollback-index.md#spawn-gate) through `spawn_verified` (`src/userspace/capsule_hello/spawn.rs:58`, `spawn_verified`).
+- `state.rs` holds the lifecycle state of the capsule, and `mod.rs` exports `spawn_hello_capsule` and `shared_state` (`src/userspace/capsule_hello/mod.rs:20-25`, `shared_state`).
 
 `check_mirror_caps.py` evaluates every mirror `requested_caps` against its declaration (`scripts/check_mirror_caps.py:17-30`, `requested_caps`):
 
@@ -110,10 +110,10 @@ A plain `make` on a tree where a capsule the profile ships has no certificate, m
 
 ## 5. The spawn-plan entry
 
-`spawn_hello` starts hello at boot when its feature is on, and does nothing without it (`src/userspace/init/spawn_plan/apps.rs:74-80`, `spawn_hello`). It is one call in the spawn plan `spawn` (`src/userspace/init/spawn_plan/apps.rs:17-28`, `spawn`).
+`spawn_hello` starts hello at boot when its feature is on, and does nothing without it (`src/userspace/init/spawn_plan/apps.rs:78-84`, `spawn_hello`). It is one call in the spawn plan `spawn` (`src/userspace/init/spawn_plan/apps.rs:21-32`, `spawn`).
 
-- `capsule` skips an app turned off at first-boot setup (`src/userspace/init/spawn_plan/boot.rs:20-31`, `capsule_off`). Only the names `capsule_off` lists can be turned off, so a new app always starts unless it is given a switch (`src/userspace/init/app_choice/names.rs:24-36`, `capsule_off`).
-- The serial log then shows `[APP-HELLO] capsule spawned`, or the reason the gate refused it (`src/userspace/init/capsule_boot/run.rs:21-33`, `boot_log`).
+- `capsule` skips an app turned off at first-boot setup (`src/userspace/init/spawn_plan/boot.rs:24-35`, `capsule_off`). Only the names `capsule_off` lists can be turned off, so a new app always starts unless it is given a switch (`src/userspace/init/app_choice/names.rs:24-36`, `capsule_off`).
+- The serial log then shows `[APP-HELLO] capsule spawned`, or the reason the gate refused it (`src/userspace/init/capsule_boot/run.rs:25-37`, `boot_log`).
 - Safe Mode refuses the names in `NOT_SAFE`, which include `app.hello` (`src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs:30`, `NOT_SAFE`). A new app runs under every [boot profile](../overview/glossary-amnesic-boot.md#boot-profile) unless it is added there. [Boot modes](../install/boot-modes.md) describes the five.
 - Init restarts the system services in `WATCHED` when they end, and no app is among them (`src/userspace/init/supervisor/watch_rule.rs:17-28`, `WATCHED`). An app started at boot does not exit when its window closes; if it ends anyway, an app with no extra-window slots stays gone until the next boot.
 
@@ -134,8 +134,8 @@ An app that opens a new window per click, as Editor does, also needs:
 
 - `CAPSULE_INSTANCE_ENDPOINTS` with a service and reply pair per extra window (`userland/capsule_text_editor/Capsule.mk:10`, `CAPSULE_INSTANCE_ENDPOINTS`).
 - No more than `INSTANCE_SLOTS`, four, extra windows: the shell looks for no more by name (`userland/capsule_desktop_shell/src/state/instance/matcher.rs:22`, `INSTANCE_SLOTS`).
-- An `InstanceEndpoint` table and a `spawn_<name>_instance` that calls `spawn_next_instance` in the mirror (`src/userspace/capsule_text_editor/spawn.rs:41-75`, `TEXT_EDITOR_INSTANCES`). When every slot is live, `spawn_next` hands back a running window to focus (`src/kernel_core/process_spawn/capsule_spawn/instance/mod.rs:67`, `spawn_next`).
-- A `PendingApp` variant (`src/userspace/init/instance_spawn/queue.rs:25-41`, `PendingApp`), its name in `named` (`src/userspace/init/instance_spawn/named.rs:23-42`, `named`) and an arm in `service` (`src/userspace/init/instance_spawn/service.rs:32-68`, `service`).
+- An `InstanceEndpoint` table and a `spawn_<name>_instance` that calls `spawn_next_instance` in the mirror (`src/userspace/capsule_text_editor/spawn.rs:45-79`, `TEXT_EDITOR_INSTANCES`). When every slot is live, `spawn_next` hands back a running window to focus (`src/kernel_core/process_spawn/capsule_spawn/instance/mod.rs:67`, `spawn_next`).
+- A `PendingApp` variant (`src/userspace/init/instance_spawn/queue.rs:29-45`, `PendingApp`), its name in `named` (`src/userspace/init/instance_spawn/named.rs:23-42`, `named`) and an arm in `service` (`src/userspace/init/instance_spawn/service.rs:36-72`, `service`).
 
 ## 7. Publisher keys, signing and enrollment
 

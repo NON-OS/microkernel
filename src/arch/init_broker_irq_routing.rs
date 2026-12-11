@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_broker_irq_routing`: installs the routes carrying device interrupts
+//! to a CPU (IO-APIC from ACPI on x86_64, the MSI controller on aarch64)
+//! and returns how many; riscv64 installs none here.
+
 /// Program the routes that carry device interrupts to a CPU, and report how
 /// many were installed.
 ///

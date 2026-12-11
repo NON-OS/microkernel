@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The chipset SMRAMC register offset and its bits: `G_SMRAME`, `D_LCK`,
+//! `D_CLS` and `D_OPEN`.
+
 pub const SMRAMC_REGISTER: u16 = 0x88;
 
 pub mod bits {

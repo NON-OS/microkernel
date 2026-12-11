@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! Confined DMA mapping: `map` gives a grant an IOVA in the holding
+//! capsule domain, or its physical address under the development opt-in,
+//! reporting a refusal as `NoAddress`.
+
 use super::iova;
 use super::map_fail::{after_refusal, MapFail};
 use super::table::CAPSULES;

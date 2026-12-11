@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The global state of the TSC driver: init and calibration flags, the
+//! `FEATURES` and `CALIBRATION` records, the per-CPU offset table and
+//! the RDTSC and RDTSCP call counters.
+
 use super::constants::MAX_CPUS;
 use super::types::{CalibrationSource, PerCpuTsc, TscCalibration, TscFeatures};
 use core::sync::atomic::{AtomicBool, AtomicU64};

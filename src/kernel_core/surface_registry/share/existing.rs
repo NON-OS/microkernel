@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `existing`: when a receiver already holds an attach of a surface, fills
+//! its descriptor with that window and returns the base address.
+
 use crate::kernel_core::surface_registry::types::{
     RegistryError, SurfaceDescriptor, SurfaceHandle,
 };

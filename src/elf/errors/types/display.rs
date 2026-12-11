@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Display` for `ElfError`, naming the relocation type for unsupported
+//! relocations, and `From<&'static str>` into `ElfError::Other`.
+
 use super::state::ElfError;
 
 impl core::fmt::Display for ElfError {

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! L1D cache flush: `l1d_flush` writes `IA32_FLUSH_CMD` when supported and
+//! otherwise reads a 32 KiB static area line by line to displace the cache.
+
 use super::constants::{FLUSH_CMD_L1D, MSR_IA32_FLUSH_CMD};
 use super::cpuid;
 use super::msr::wrmsr;

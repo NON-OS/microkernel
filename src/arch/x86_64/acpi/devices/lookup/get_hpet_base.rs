@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `get_hpet_base`: the HPET base address from the ACPI tables.
+
 use crate::arch::x86_64::acpi::parser;
 
 pub fn get_hpet_base() -> Option<u64> {

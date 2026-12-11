@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Input syscall constants: errno values, the 64-event drain limit, the
+//! 50 ms default wait, and the first-drain marker flag.
+
 use core::sync::atomic::AtomicBool;
 
 pub(super) const EINVAL: i32 = 22;

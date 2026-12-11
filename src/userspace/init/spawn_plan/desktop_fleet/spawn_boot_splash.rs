@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_boot_splash` starts the boot splash capsule unless it is already
+//! alive, when its feature is on.
+
 #[cfg(feature = "nonos-capsule-boot-splash")]
 pub(super) fn spawn_boot_splash() {
     use crate::userspace::capsule_boot_splash as c;

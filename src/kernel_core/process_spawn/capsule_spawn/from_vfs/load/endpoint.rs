@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `endpoint`: finds the manifest endpoint of a given kind and returns its
+//! name and port, or `LoadError::Manifest` when none is declared.
+
 use super::super::error::LoadError;
 use crate::security::capsule_manifest::{CapsuleManifest, EndpointKind};
 

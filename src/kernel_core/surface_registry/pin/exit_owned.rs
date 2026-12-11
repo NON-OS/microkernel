@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `orphan_owned`: empties every surface an exiting group registered; one
+//! still attached elsewhere becomes an `Orphan` tied to the dying tables,
+//! with DMA grant frames left to the broker.
+
 use alloc::vec::Vec;
 
 use crate::kernel_core::surface_registry::attach_map::snapshot::has_foreign_holder;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports port statistics: `PortStats`, the global `PORT_STATS`,
+//! snapshots and reset.
+
 pub use super::stats_api::{get_snapshot, reset_stats, stats, PORT_STATS};
 pub use super::stats_snapshot::PortStatsSnapshot;
 pub use super::stats_types::PortStats;

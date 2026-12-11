@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_csr` and named readers (`sstatus`, `scause`, `sepc`, `stval`,
+//! `time`, `cycle`): `csrr` of the supervisor CSRs and user counters.
+
 use core::arch::asm;
 
 use super::{CsrError, CsrResult};

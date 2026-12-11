@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AEAD algorithm selection for syscalls: `seal` and `open` map the
+//! algorithm number to ChaCha20-Poly1305 or AES-256-GCM in the crypto
+//! capsule, and `require_known` rejects others.
+
 extern crate alloc;
 
 use super::constants::{ALGO_AES256_GCM, ALGO_CHACHA20_POLY1305};

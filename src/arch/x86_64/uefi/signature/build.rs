@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! EFI signature list encoders: `build_signature_list` for one hash,
+//! `build_multi_signature_list` for several entries and
+//! `merge_signature_lists` to concatenate lists into one byte buffer.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

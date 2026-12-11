@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `map_user_dma_coherent`: maps a DMA buffer into the active user address
+//! space uncached (strong UC) or write-combining when the PAT of every CPU has
+//! it, for devices that may not snoop; called by the hardware broker.
+
 use super::{map_page, unmap_page};
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::paging::constants::{pages_needed, PAGE_SIZE_4K};

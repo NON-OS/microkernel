@@ -34,13 +34,13 @@ src/sys/
 
 | Item | Where | What it does |
 |---|---|---|
-| `struct Time` / `get_time` | `src/sys/clock/time.rs:20` / `:26` | An RTC wall-clock snapshot. |
-| `unix_timestamp` | `src/sys/clock/mod.rs:35` | Derived Unix time from the RTC. |
+| `struct Time` / `get_time` | `src/sys/clock/time.rs:23` / `:26` | An RTC wall-clock snapshot. |
+| `unix_timestamp` | `src/sys/clock/mod.rs:39` | Derived Unix time from the RTC. |
 | `io_wait` | `src/sys/io/ops.rs:76` | The port-I/O settle wait (with `inb`/`outb`). |
-| `trace` / `trace_str` | `src/sys/serial/mod.rs:37` / `:42` | The serial debug sink. |
+| `trace` / `trace_str` | `src/sys/serial/mod.rs:40` / `:42` | The serial debug sink. |
 | `struct Site` / `refused` | `src/sys/diag/mod.rs:35` / `:54` | Structured refusal diagnostics. |
-| `idt_setup` | `src/sys/mod.rs:36` | The IDT setup re-export. |
-| timer re-exports | `src/sys/mod.rs:56-62` | `delay_ms`, `register_callback`, `uptime_ms`, `Stopwatch`, `rdtsc`. |
+| `idt_setup` | `src/sys/mod.rs:40` | The IDT setup re-export. |
+| timer re-exports | `src/sys/mod.rs:60-66` | `delay_ms`, `register_callback`, `uptime_ms`, `Stopwatch`, `rdtsc`. |
 
 ## time
 
@@ -55,7 +55,7 @@ src/time/
 
 | Item | Where | What it does |
 |---|---|---|
-| `now_ns` | `src/time/now.rs:34` | Raw monotonic nanoseconds from the counter. |
+| `now_ns` | `src/time/now.rs:37` | Raw monotonic nanoseconds from the counter. |
 | `timestamp_millis` / `timestamp_secs` | `src/time/units.rs:26` / `:32` | Elapsed milliseconds and seconds. |
 | `monotonic_ns` | `src/time/units.rs:52` | Monotonic nanoseconds. |
 | `anchor` / `set_counter_hz_if_unknown` | `src/time/mod.rs` (via `boot`) | The calibration API. |
@@ -75,14 +75,14 @@ src/log/
 
 | Item | Where | What it does |
 |---|---|---|
-| `init` | `src/log/manager/api.rs:26` | Install the global `LogManager`. |
-| `log` | `src/log/manager/api.rs:49` | Record a severity-tagged entry. |
-| `enter_panic_mode` / `log_critical` | `src/log/manager/api.rs:55` / `:59` | Panic-path logging. |
-| `get_log_entries` | `src/log/manager/api.rs:67` | Read the buffered entries back. |
+| `init` | `src/log/manager/api.rs:29` | Install the global `LogManager`. |
+| `log` | `src/log/manager/api.rs:52` | Record a severity-tagged entry. |
+| `enter_panic_mode` / `log_critical` | `src/log/manager/api.rs:58` / `:59` | Panic-path logging. |
+| `get_log_entries` | `src/log/manager/api.rs:70` | Read the buffered entries back. |
 | `enum Severity` | `src/log/types/severity.rs:21` | The log levels and their colours. |
 | `trait LogBackend` | `src/log/backend/traits.rs:19` | The backend interface (RAM, VGA). |
-| `dbg_emit` | `src/log/dbg_ring/emit.rs:23` | Emit a binary trace record. |
-| the macro surface | `src/log/mod.rs:37-49` | `debug!`, `info!`, `warn!`, `error!`, `security_log!`, `log_fatal!`. |
+| `dbg_emit` | `src/log/dbg_ring/emit.rs:26` | Emit a binary trace record. |
+| the macro surface | `src/log/mod.rs:41-53` | `debug!`, `info!`, `warn!`, `error!`, `security_log!`, `log_fatal!`. |
 
 ## Wiring
 

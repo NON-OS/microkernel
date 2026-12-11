@@ -11,7 +11,7 @@ walks through the checks. Attestation passes under the vendor root compiled into
 the kernel or, when that refuses, under a root a person enrolled on this
 machine, where a capsule built on this machine carries a keyed tag the kernel
 minted instead of a STARK proof (`enrolled` in
-`src/security/capsule_attest/against_root.rs:34-45`). The `[ZK-ATTEST] ok` line
+`src/security/capsule_attest/against_root.rs:38-49`). The `[ZK-ATTEST] ok` line
 names which authority admitted each capsule. The boot of the loader menu names the
 checks it makes on the kernel image before the kernel runs, and [Boot chain and
 signatures](../security/boot-chain-and-signatures.md) and [Rollback
@@ -22,7 +22,7 @@ also refuses an older signed kernel (`enforce_floor` in
 kernel checks the loader against the signed [boot-root
 record](glossary-boot-root-record.md#boot-root-record), and starts no program when that fails
 (`refuse_unchecked_loader` in
-`src/kernel_core/init/entry/loader_refusal.rs:27-48`). These checks hold each
+`src/kernel_core/init/entry/loader_refusal.rs:31-52`). These checks hold each
 part of an image to the rest of that image: the loader checks the kernel against
 keys compiled into that loader, so with [Secure Boot](glossary-rollback-index.md#secure-boot)
 off an image sealed whole with other keys passes them. The TPM then gives that

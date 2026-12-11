@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! VT-d types: `IoVirtAddr`, `VtdError`, `IommuPageFlags`, `DomainId`,
+//! `SourceId`, and the domain, device, mapping and 4 KiB page limits.
+
 mod addr;
 mod error;
 mod flags;

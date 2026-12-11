@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `boot` spawns one capsule, then logs it, registers it with the lifecycle
+//! and hands it to the supervisor, or notes and logs the failure;
+//! `restart` starts a watched service again after it ended.
+
 use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
 use crate::services::lifecycle::{self, CapsuleState};
 use crate::sys::boot_log;

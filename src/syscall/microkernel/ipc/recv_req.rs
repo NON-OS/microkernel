@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_ipc_recv_req`: a receive that writes the v1 request meta (sender,
+//! enqueue time, request id for `MkIpcReplyTo`), refusing any other meta
+//! length with `EINVAL`.
+
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL};
 
 use super::recv_from_deliver::Outs;

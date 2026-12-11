@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Wall clock globals: the TSC frequency, the Unix time and TSC count at
+//! boot, and the NTP offset in milliseconds.
+
 use core::sync::atomic::{AtomicI64, AtomicU64};
 
 pub static TSC_HZ: AtomicU64 = AtomicU64::new(0);

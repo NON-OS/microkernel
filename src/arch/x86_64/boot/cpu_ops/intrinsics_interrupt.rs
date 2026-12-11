@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `hlt`, `pause` and `halt_loop`, which disables interrupts and halts
+//! forever; `cli` and `sti` are re-exported from `interrupt::irq_flag`.
+
 use core::arch::asm;
 
 pub use crate::arch::x86_64::interrupt::irq_flag::{cli, sti};

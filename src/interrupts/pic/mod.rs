@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The legacy 8259 PIC pair: port numbers, command constants, the remap
+//! `init`, EOI and IRQ masking.
+
 mod commands;
 mod eoi;
 mod init;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The hash syscall: algorithm selection, the handler and digest output,
+//! exporting `handle_crypto_hash`.
+
 mod algorithm;
 mod handler;
 mod output;

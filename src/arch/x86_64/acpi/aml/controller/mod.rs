@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! LPSS I2C host controller discovery from AML: `_HID` matching, `_CRS`
+//! parsing and enumeration, plus descriptor decoders the GPIO code reuses.
+
 mod apply;
 mod crs;
 mod enumerate;

@@ -34,7 +34,7 @@ one. Before any program starts, the kernel checks the bootloader in turn against
 the signed [boot-root
 record](../overview/glossary-boot-root-record.md#boot-root-record), and stops
 when that check fails (`check_bootloader` in
-`src/kernel_core/init/entry/microkernel_main.rs:24-27`).
+`src/kernel_core/init/entry/microkernel_main.rs:28-31`).
 
 The kernel runs in ring 0 and is trusted. It admits a
 [capsule](../overview/glossary-boot-root-record.md#capsule) only after
@@ -44,18 +44,18 @@ certificate](../overview/glossary-linux-personality.md#nonos-id-certificate) and
 [manifest](../overview/glossary-linux-personality.md#manifest) and its image
 (`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:41-66`). The
 signature policy it passes, `NONOS_PRODUCTION_POLICY`, requires both an Ed25519
-and an ML-DSA-65 signature (`src/security/nonos_id_cert/policy.rs:30-32`). The
+and an ML-DSA-65 signature (`src/security/nonos_id_cert/policy.rs:33-35`). The
 [capabilities](../overview/glossary-boot-root-record.md#capability) a manifest
 asks for must fit under the
 [ceiling](../overview/glossary-boot-root-record.md#capability-ceiling) in that
 certificate, or `check_ceiling` refuses the capsule
-(`src/security/capsule_manifest/verify/caps.rs:21-29`).
+(`src/security/capsule_manifest/verify/caps.rs:25-33`).
 
 Capsules run in ring 3, each in its own address space, and hold only the
 capability bits their verified manifest granted. Every NONOS system call passes
 through one `dispatch` function, which refuses with `EPERM` when the caller
 [capability token](../overview/glossary-boot-root-record.md#capability-token)
-does not admit that call (`src/syscall/contract/dispatch.rs:31-40`). A capsule
+does not admit that call (`src/syscall/contract/dispatch.rs:35-44`). A capsule
 with no bits can compute, and every call it makes except `MkTtyQuery` is
 refused.
 

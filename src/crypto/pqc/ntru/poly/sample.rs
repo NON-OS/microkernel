@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sample_ternary`: shuffles coefficient positions with the seeded RNG
+//! and sets the given counts of +1 and -1, refusing before the RNG is
+//! seeded.
+
 extern crate alloc;
 
 use super::super::NTRU_N;

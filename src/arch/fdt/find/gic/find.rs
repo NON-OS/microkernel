@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `find`: the first GIC node with two `reg` entries, returning distributor
+//! and redistributor (v3) or CPU interface (v2) physical bases.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::parser::Fdt;
 

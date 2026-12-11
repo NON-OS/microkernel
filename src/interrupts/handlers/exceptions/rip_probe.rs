@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `rip_byte_range_mapped`: checks that both ends of a byte range at RIP
+//! translate in the page tables before a handler reads instruction bytes.
+
 use crate::memory::addr::VirtAddr;
 use crate::memory::paging::manager::api::translate_address;
 

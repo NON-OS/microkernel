@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ACPI facade table queries: NUMA regions, PCIe segments, HPET, PM
+//! profile, SCI, stats, and table presence and address by signature.
+
 use alloc::vec::Vec;
 
 use crate::arch::x86_64::acpi::data::{AcpiStats, NumaMemoryRegion, PcieSegment};

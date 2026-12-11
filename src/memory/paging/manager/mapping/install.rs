@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `install_mapping`: walks the live root for an address and writes the
+//! leaf, refusing a `fresh` install where a leaf is already present, and
+//! returns the TLB flush the write owes.
+
 use super::super::core::PagingManager;
 use super::super::pending_flush::PendingFlush;
 use super::super::tlb_scope::mutation_asid;

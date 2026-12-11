@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Crypto domain ABI entries: random, hash, encrypt and decrypt with and
+//! without AAD, X25519, HMAC, HKDF, Keccak-256 and machine key, routed to
+//! the entropy and crypto capsules.
+
 use crate::syscall::abi::{tag4, AbiDomain, AbiEntry, AbiStatus};
 use crate::syscall::numbers::SyscallNumber;
 

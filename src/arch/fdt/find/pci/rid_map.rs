@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `rid_map`: reads an `iommu-map` or `msi-map` and its mask into an
+//! `IommuMap`, refusing the whole map on a bad entry or target.
+
 use crate::arch::fdt::endian::be_u32;
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::find::smmu::{IommuMap, MapEntry, MAX_MAP_ENTRIES};

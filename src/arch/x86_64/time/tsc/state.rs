@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the globals of the TSC driver, init entry points and statistics
+//! queries as one state surface.
+
 pub use super::globals::{
     CALIBRATED, CALIBRATION, FEATURES, PER_CPU_TSC, STATS_RDTSCP_CALLS, STATS_RDTSC_CALLS,
 };

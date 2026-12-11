@@ -14,4 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the packed `Fadt` table structure.
+
 pub use super::fadt_struct::Fadt;

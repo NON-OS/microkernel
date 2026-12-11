@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BootStage` conversions: `as_str` names each stage, `from_u8` decodes a
+//! stored byte (anything past 9 reads as `Complete`), `as_u8` encodes it.
+
 use super::stage_enum::BootStage;
 
 impl BootStage {

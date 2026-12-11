@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BAKED_TRUST_ANCHOR_POLICY`: the trust anchor policy blob compiled into
+//! the kernel from the committed trust data; a missing file fails the build.
+
 // Non-optional on purpose: the kernel cannot ship without a trust
 // anchor. The policy blob lives under nonos-data/trust/ (committed
 // public artifact); a missing file must break the build, not be

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `NmiSource` and `identify_nmi_source`: reads system control port B and
+//! names a memory parity or I/O channel check, else unknown; also the
+//! port A and B numbers.
+
 use x86_64::instructions::port::Port;
 
 /// System control port A - used for system reset and A20 gate control

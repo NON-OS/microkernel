@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `dma_posture`: reads the IOMMU vendor and enforcement, unconfined grants
+//! and identity-mapped devices once into a `DmaPosture` for the quote.
+
 use super::binding::DmaPosture;
 use super::document::{
     IOMMU_AMD_VI, IOMMU_APPLE_DART, IOMMU_ARM_SMMU_V3, IOMMU_INTEL_VTD, IOMMU_NONE,

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! VT-d root and context entries: the shared root table, and setting and
+//! clearing the context entry of a device.
+
 mod clear;
 mod context_table;
 mod set;

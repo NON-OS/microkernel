@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! riscv64 lazy FP state: per-process `FpSlot` in the PCB, save and restore
+//! through assembly, `FS` control and context-switch hooks.
+
 mod context;
 mod current;
 mod enable;

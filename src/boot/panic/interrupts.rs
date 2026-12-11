@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Interrupt and halt wrappers over `crate::arch`: `halt_loop`, `halt`,
+//! enable and disable, `interrupts_enabled` and `without_interrupts`.
+
 #[inline]
 pub fn halt_loop() -> ! {
     crate::arch::halt_loop()

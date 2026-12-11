@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Fault policy: a user fault terminates the process with the mapped
+//! signal; a kernel fault is fatal until fixup sites exist.
+
 use super::cause::TrapCause;
 use super::class::FaultKind;
 use super::fatal;

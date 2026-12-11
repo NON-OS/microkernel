@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `rebind_to_virt`: atomically republishes the local APIC register base as
+//! its permanent uncached kernel-half mapping before the boot identity map
+//! is removed.
+
 use core::sync::atomic::Ordering;
 
 use super::state::LAPIC_BASE;

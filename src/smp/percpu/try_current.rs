@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `try_current`: the current CPU `PerCpuData`, or `None` on a CPU not yet
+//! registered, without halting.
+
 use super::operations::get;
 use super::types::PerCpuData;
 

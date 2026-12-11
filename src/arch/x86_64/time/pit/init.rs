@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PIT init: `init` and `init_with_frequency` start the system timer once,
+//! `init_pit` ignores the result, and `reset` silences the speaker and
+//! clears the state of every channel.
+
 use super::constants::DEFAULT_FREQUENCY;
 use super::speaker::disable_speaker;
 use super::state::{CHANNELS, INITIALIZED};

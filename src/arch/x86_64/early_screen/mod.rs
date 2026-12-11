@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The early screen module: exposes `early_screen`, the firmware
+//! framebuffer reached through the boot identity mapping.
+
 mod frame;
 mod screen;
 

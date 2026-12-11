@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `walk_create` and `walk_create_to`: descend a domain second-level
+//! tables to an IOVA leaf (or a large-page level), allocating zeroed
+//! tables on the way so a concurrent walk sees no path or a complete one.
+
 use super::slot::LeafSlot;
 use crate::arch::x86_64::iommu::tables::frame::allocate_table;
 use crate::arch::x86_64::iommu::tables::publish::publish;

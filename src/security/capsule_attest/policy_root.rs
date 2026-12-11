@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The capsule policy root: the baked 32-byte root kept whole in `.rodata`,
+//! or with `nonos-capsule-blobs` the linked piece, refused unless 32 bytes.
+
 /*
  * A static, read through black_box, so the root stays one contiguous run in
  * .rodata where the build receipt finds it. A constant copy was folded into

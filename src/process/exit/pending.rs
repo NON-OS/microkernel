@@ -6,6 +6,9 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! The pending teardown queue: `enqueue` adds a pid once, and `drain`, run
+//! from the timer, finalizes each queued pid no CPU can still be running.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

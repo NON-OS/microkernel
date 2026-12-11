@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `dispatch_ecall`: decodes a user `ecall` from `a7` and `a0`..`a5`,
+//! refuses native numbers from foreign guests, writes the result to `a0`.
+
 use crate::arch::riscv64::interrupts::frame::TrapFrame;
 use crate::syscall::contract::{dispatch as contract_dispatch, SyscallArgs};
 use crate::syscall::numbers::SyscallNumber;

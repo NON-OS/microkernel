@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `wait_for_acks`: spins until every target acknowledges the round,
+//! serving the requests of this CPU and paying acks for abandoned targets,
+//! with a warning budget and a timeout deadline.
+
 use core::sync::atomic::Ordering;
 
 use super::abandoned::answer_for_abandoned;

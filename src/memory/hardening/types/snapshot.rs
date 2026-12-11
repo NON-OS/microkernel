@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `HardeningStatsSnapshot`: counts of guard, W^X, stack, heap, double free
+//! and use after free findings, with guard page, canary and tracked
+//! allocation totals.
+
 #[derive(Debug)]
 pub struct HardeningStatsSnapshot {
     pub guard_violations: u64,

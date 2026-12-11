@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The SMM inspection module: SMRAM region and handler discovery, SMRAM
+//! locking, SMI monitoring, integrity checks and SMI hardening, with its
+//! constants, errors, stats and types.
+
 pub mod advanced;
 mod api;
 pub mod constants;

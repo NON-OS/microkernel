@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `user_frames`: validates a surface descriptor length and alignment and
+//! that its range is the writable user memory of the caller, then translates it
+//! to physical frames.
+
 use alloc::vec::Vec;
 
 use crate::kernel_core::init::framebuffer::boot_frame_len;

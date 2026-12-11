@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The ECAM config transport: window registry with `publish`, `lookup`
+//! and `segments`, slots, MMIO accessors and `EcamError`.
+
 mod error;
 mod io;
 mod registry;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Storage and audio driver spawns: `spawn_disks` starts AHCI and NVMe ahead
+//! of the bus drivers so DMA isolation groups are claimed first; `spawn`
+//! starts HDA, SDHCI and UFS.
+
 #[cfg(any(feature = "nonos-capsule-driver-ahci", feature = "nonos-capsule-driver-nvme"))]
 use crate::hardware::inventory::HardwareFamily;
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! HDA wire opcodes: healthcheck, controller info, codec mask, stream
+//! layout and codec list.
+
 pub(in super::super) const OP_HEALTHCHECK: u16 = 1;
 pub(in super::super) const OP_CONTROLLER_INFO: u16 = 2;
 pub(in super::super) const OP_CODEC_MASK: u16 = 3;

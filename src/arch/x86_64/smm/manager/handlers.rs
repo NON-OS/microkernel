@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SMM handler enumeration: hashes 4 KiB at each region SMM entry point
+//! with SHA-256, then `verify_handler_code` rehashes and compares.
+
 use core::sync::atomic::Ordering;
 
 use super::state::SmmManager;

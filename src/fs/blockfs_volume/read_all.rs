@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Volume `read_all`: reads a whole file into a `Vec`, refusing files over
+//! `WHOLE_READ_MAX` (64 MiB) and zeroing in serve units between shootdowns.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

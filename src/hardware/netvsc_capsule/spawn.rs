@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_netvsc_capsule`: checks the Hyper-V netvsc driver capsule
+//! against the baked trust anchor and starts it as `driver.netvsc0` on port
+//! 4306, asking for IPC, Memory, Driver, DeviceEnum and Dma.
+
 use super::embed::{
     DRIVER_NETVSC_ATTESTATION_BYTES, DRIVER_NETVSC_ELF, DRIVER_NETVSC_MANIFEST_BYTES,
     DRIVER_NETVSC_NONOS_ID_CERT_BYTES,

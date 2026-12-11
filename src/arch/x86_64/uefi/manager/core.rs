@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `UefiManager`: holds the runtime services pointer, firmware info, a
+//! cache of variables keyed by name and GUID, and statistics, each behind
+//! a lock.
+
 extern crate alloc;
 
 use alloc::collections::BTreeMap;

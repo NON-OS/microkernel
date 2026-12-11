@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Boot log framebuffer drawing: `put_pixel` with bounds checks,
+//! `fill_rect`, and the font scale chosen for large panels.
+
 use super::font::get_char_bitmap;
 use crate::kernel_core::init::framebuffer::KernelFramebuffer;
 

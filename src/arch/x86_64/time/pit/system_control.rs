@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! System control port B bits used by the PIT: timer 2 gate, speaker
+//! enable and timer 2 output.
+
 pub(super) const TIMER2_GATE: u8 = 0x01;
 pub(super) const SPEAKER_ENABLE: u8 = 0x02;
 pub(super) const TIMER2_OUTPUT: u8 = 0x20;

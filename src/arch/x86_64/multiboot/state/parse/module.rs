@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_module`: decodes a Multiboot2 module tag into `ModuleInfo` with
+//! its physical bounds and optional UTF-8 command line; refuses inverted
+//! bounds.
+
 extern crate alloc;
 
 use crate::memory::addr::PhysAddr;

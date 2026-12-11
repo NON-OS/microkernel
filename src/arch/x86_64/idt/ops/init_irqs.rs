@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `setup_irqs`: installs interrupt gates for legacy IRQ vectors 32 to 47
+//! and IPI vectors 64 to 68, and a user-callable trap gate at 0x80.
+
 use super::super::constants::*;
 use super::super::entry::IdtEntry;
 use super::super::handlers::*;

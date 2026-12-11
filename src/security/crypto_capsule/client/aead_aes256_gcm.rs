@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AES-256-GCM through the crypto capsule: `aes256_gcm_seal` and
+//! `aes256_gcm_open` pass key, nonce, AAD and data to the shared AEAD path.
+
 use alloc::vec::Vec;
 
 use super::super::error::CryptoCapsuleError;

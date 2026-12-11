@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The P-384 `Scalar`: six 64-bit limbs mod n, with `ZERO`, `ONE` and
+//! `N`, wiped with volatile writes on drop.
+
 use super::super::P384_N;
 
 #[derive(Clone, PartialEq, Eq)]

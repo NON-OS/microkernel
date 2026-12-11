@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `map_capsule_error`: turns a `CryptoCapsuleError` into a syscall errno,
+//! reporting an authentication failure as EBADMSG for AEAD and EIO for
+//! digests.
+
 use crate::security::crypto_capsule::CryptoCapsuleError;
 use crate::syscall::dispatch::errno;
 use crate::syscall::SyscallResult;

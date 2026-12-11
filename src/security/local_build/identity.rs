@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The local build identity: `LocalIdentity` holds a key derived from the
+//! TPM machine key (or a per-boot random key without one) and its public
+//! BLAKE3-derived root.
+
 use spin::Mutex;
 
 use crate::crypto::rng::get_random_bytes_secure;

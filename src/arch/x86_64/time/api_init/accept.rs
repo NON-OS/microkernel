@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Init result filters `accept_tsc`, `accept_pit` and `accept_rtc`: treat
+//! `AlreadyInitialized` as success and turn other errors into messages.
+
 use super::super::{pit, rtc, tsc};
 
 pub(super) fn accept_tsc(result: Result<(), tsc::TscError>) -> Result<(), &'static str> {

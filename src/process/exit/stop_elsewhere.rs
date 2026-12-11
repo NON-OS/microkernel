@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `stop_elsewhere`: sends a reschedule IPI to the CPU running a killed
+//! process so it switches away from the zombie.
+
 use crate::process::core::Pid;
 
 /*

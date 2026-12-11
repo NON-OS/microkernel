@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The keyring capsule kernel-side client: store, retrieve, delete, lock,
+//! unlock, count and metadata calls, each gated on `CAP_KEYRING` and sent as
+//! an IPC round trip.
+
 mod count;
 mod delete;
 mod errno;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PagingStats`: a snapshot of mapping, address-space, fault, TLB flush,
+//! huge, user and kernel page, and modification counts.
+
 #[derive(Debug, Clone, Default)]
 pub struct PagingStats {
     pub total_mappings: usize,

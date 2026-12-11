@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `TrustedHashDB`: a lock-guarded table of named 32-byte hashes, with
+//! `add_trusted_hash`, lookup, listing, and `verify_integrity`, which checks
+//! a measured hash against the stored one.
+
 extern crate alloc;
 
 use alloc::{collections::BTreeMap, string::String, vec::Vec};

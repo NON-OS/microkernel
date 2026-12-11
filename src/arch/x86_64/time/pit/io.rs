@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PIT port access: `inb`, `outb`, `io_delay`, `configure_channel_raw`
+//! writing a mode command and 16-bit divisor, and read-back of a channel
+//! latched count and status.
+
 use super::types::{AccessMode, Channel, Mode};
 use super::{command, ports};
 

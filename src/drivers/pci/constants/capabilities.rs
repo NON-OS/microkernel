@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PCI capability ids (`CAP_ID_PM`, `CAP_ID_MSI`, `CAP_ID_PCIE` and the
+//! rest) and the related capability constants.
+
 pub const CAP_ID_PM: u8 = 0x01;
 pub const CAP_ID_AGP: u8 = 0x02;
 pub const CAP_ID_VPD: u8 = 0x03;

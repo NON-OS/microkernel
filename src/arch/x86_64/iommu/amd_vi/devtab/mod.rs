@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The AMD-Vi device table: entry read and update, the location of the table,
+//! and the stray writer check run before a unit is enabled.
+
 mod entry;
 mod stray;
 mod table;

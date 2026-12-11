@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Plic::set_priority` and `get_priority`: the priority register of a source.
+
 use core::ptr::{read_volatile, write_volatile};
 
 use super::{address, Plic, PlicResult};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `shutdown`, the legacy SBI power-off, and `system_reset`, the SRST call;
+//! neither returns.
+
 use core::arch::asm;
 
 pub fn shutdown() -> ! {

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `get_scheduler_stats`: a snapshot of switches, preemptions, yields,
+//! wakeups, ticks, slice exhaustions and runnable and pending counts.
+
 use super::core::pending_task_count;
 use super::dispatch::runnable_process_count;
 use super::preemption::SCHEDULER_STATS;

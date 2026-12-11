@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The deadline (EDF) scheduling class: admission control, the run queue
+//! ordered by absolute deadline, runtime accounting and replenishment, and
+//! statistics.
+
 mod admission;
 mod queue;
 mod queue_ops;

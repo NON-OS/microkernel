@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ELF address-space layout randomization: `AslrManager` and the stack,
+//! heap and executable randomization ranges.
+
 mod manager;
 
 pub use manager::constants::{

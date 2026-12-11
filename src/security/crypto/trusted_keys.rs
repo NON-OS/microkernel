@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `TrustedKeyDB`: a lock-guarded table of named public keys, with add,
+//! get and list helpers and `verify_signature`, which checks a message
+//! signature against the key stored under a name.
+
 extern crate alloc;
 
 use alloc::{collections::BTreeMap, string::String, vec::Vec};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! RTL8139 wire constants: magic, version, MAC length, Ethernet header,
+//! MTU and frame size limits, payload ceiling and stats reply size.
+
 pub(in super::super) const MAGIC: u32 = 0x4E52_3839;
 pub(in super::super) const VERSION: u16 = 1;
 

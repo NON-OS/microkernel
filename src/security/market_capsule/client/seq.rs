@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Request id sequence for the market capsule client: `next_request_id`
+//! draws from a counter through the shared transport helper.
+
 use core::sync::atomic::AtomicU32;
 
 use crate::services::lifecycle::transport;

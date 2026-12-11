@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! In-place region encryption: `encrypt_region` and `decrypt_region` seal
+//! and open a registered range with AES-GCM under a per-region key, plus
+//! `protect_sensitive`, `unprotect_sensitive` and `rotate_keys`.
+
 use super::engine::{
     aes_gcm_decrypt, aes_gcm_encrypt, derive_region_key, generate_nonce, is_initialized,
     rotate_master_key,

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_hardware_breakpoint`: picks which of DR0 to DR3 fired from the
+//! decoded DR6 bits and logs it with the redacted RIP.
+
 use super::types::DebugInfo;
 use crate::interrupts::handlers::exceptions::context::ExceptionContext;
 use crate::security::observability::redact::redact_address;

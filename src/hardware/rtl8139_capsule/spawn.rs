@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_rtl8139_capsule`: checks the Realtek RTL8139 Ethernet driver
+//! capsule against the baked trust anchor and starts it as `driver.rtl8139_0`
+//! on port 4212, asking for IPC, Memory, Driver, DeviceEnum, Dma and Pio.
+
 use super::client::REPLY_INBOX;
 use super::embed::{
     DRIVER_RTL8139_ATTESTATION_BYTES, DRIVER_RTL8139_ELF, DRIVER_RTL8139_MANIFEST_BYTES,

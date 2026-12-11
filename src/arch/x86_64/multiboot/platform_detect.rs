@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `detect_platform`: bare metal when CPUID reports no hypervisor,
+//! otherwise matches the 0x40000000 leaf signature, telling QEMU from plain
+//! KVM through the fw_cfg port signature.
+
 use super::platform_signatures::HYPERVISOR_SIGNATURES;
 use super::platform_types::Platform;
 

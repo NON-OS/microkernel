@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `deliver`: the single entry from the trap shim of each architecture,
+//! classifying the cause of a frame and routing it to user, kernel or fatal.
+
 use super::cause::TrapCause;
 use super::class::{FaultKind, TrapClass};
 use super::fatal;

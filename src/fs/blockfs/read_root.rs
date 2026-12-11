@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_root`: reads the root directory node named by the superblock.
+
 use super::read_node::read_node;
 use super::{BlockFsError, BlockFsMount, BlockFsNode};
 

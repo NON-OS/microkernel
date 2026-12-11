@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The UEFI constants: table revisions, table signatures and EFI status
+//! codes, re-exported from `revisions`, `signatures` and `status`.
+
 pub mod revisions;
 pub mod signatures;
 pub mod status;

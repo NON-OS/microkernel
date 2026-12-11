@@ -14,4 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the AES block ciphers `Aes128`, `Aes256` and
+//! `AES_BLOCK_SIZE`.
+
 pub use super::super::symmetric::aes::{Aes128, Aes256, BLOCK_SIZE as AES_BLOCK_SIZE};

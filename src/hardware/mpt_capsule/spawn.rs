@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_mpt_capsule`: checks the LSI MPT SCSI driver capsule against
+//! the baked trust anchor and starts it as `driver.mpt0` on port 4298, asking
+//! for CoreExec, IPC, Memory, Driver, DeviceEnum, Mmio and Dma.
+
 use super::embed::{
     DRIVER_MPT_ATTESTATION_BYTES, DRIVER_MPT_ELF, DRIVER_MPT_MANIFEST_BYTES,
     DRIVER_MPT_NONOS_ID_CERT_BYTES,

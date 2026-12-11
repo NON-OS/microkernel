@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! riscv64 interrupt mask: enable, disable and query `sstatus.SIE` on this
+//! hart.
+
 use core::arch::asm;
 
 use super::csr::SSTATUS_SIE;

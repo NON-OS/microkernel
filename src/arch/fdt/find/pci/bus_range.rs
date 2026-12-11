@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `bus_range`: a PCI host bridge `bus-range` as first and last bus,
+//! defaulting to 0 to 255, refusing malformed or reversed ranges.
+
 use crate::arch::fdt::endian::be_u32;
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::node::NodeRef;

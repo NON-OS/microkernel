@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `GicVersion`: the GIC architecture revision a node declares, v2 or v3.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GicVersion {
     V2,

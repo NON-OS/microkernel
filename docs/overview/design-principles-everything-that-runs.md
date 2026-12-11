@@ -27,18 +27,18 @@ sequenceDiagram
    certificate](glossary-linux-personality.md#nonos-id-certificate) against the [trust
    anchor](glossary-stark-proof.md#trust-anchor) under `NONOS_PRODUCTION_POLICY`, which
    requires both Ed25519 and ML-DSA-65
-   (`src/security/nonos_id_cert/policy.rs:30-32`).
+   (`src/security/nonos_id_cert/policy.rs:33-35`).
 2. `verify_with_publisher` checks the manifest and the ELF image under the same
    policy and returns `install_caps`, the capabilities to install
    (`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:55-67`).
 3. The capsule and its trailer then pass `attest_gate`: an empty [attestation
    trailer](glossary-amnesic-boot.md#attestation-trailer), or one whose proof does not
    verify, ends the spawn with `AttestationRejected`
-   (`src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs:23-34`).
+   (`src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs:27-38`).
    A capsule in the `systems.nonos` namespace goes straight to it; any other is
    in the publisher tier and reaches the same gate through `publisher_gate`
    (`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:72-77`,
-   `src/kernel_core/process_spawn/capsule_spawn/runner/publisher_gate.rs:20-33`).
+   `src/kernel_core/process_spawn/capsule_spawn/runner/publisher_gate.rs:24-37`).
 4. Once a pid exists, `record_attested` writes the measurement of the capsule and
    capabilities into the attestation registry
    (`src/security/attest_registry/record.rs:31`). The measurement is the BLAKE3
@@ -60,7 +60,7 @@ Boot](glossary-rollback-index.md#secure-boot), when the [seal](glossary-rollback
 key. It is held to its own [STARK proof](glossary-stark-proof.md#stark-proof) slot instead,
 which the kernel checks under the signed [boot-root
 record](glossary-boot-root-record.md#boot-root-record) before any program starts
-(`check_bootloader` in `src/kernel_core/init/entry/microkernel_main.rs:24-27`).
+(`check_bootloader` in `src/kernel_core/init/entry/microkernel_main.rs:28-31`).
 
 The limit: a `dev` image admits capsules on their path alone, without the STARK
 proof, and the seal refuses it for release (`tools/nix/config.nix:102-109`). Its

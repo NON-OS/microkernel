@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! FDT v17 structure-block token ids, the header magic and the version
+//! bounds the parser accepts.
+
 // FDT v17 token IDs. All tokens are 4-byte aligned within the
 // structure block.
 pub const FDT_BEGIN_NODE: u32 = 0x0000_0001;

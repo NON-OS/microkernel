@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_irq_bind`: asks the hardware broker to bind a claimed device IRQ
+//! source and writes the grant id and vector as `IrqBindOut`, rolling the
+//! bind back if the write faults.
+
 use core::mem::size_of;
 
 use crate::hardware::broker::IrqBindRequest;

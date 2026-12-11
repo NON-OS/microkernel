@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Chain` and `Fdt::chain`: a node and its ancestors up to the root, root
+//! first, found in one document-order walk.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::limits::MAX_DEPTH;
 use crate::arch::fdt::parser::Fdt;

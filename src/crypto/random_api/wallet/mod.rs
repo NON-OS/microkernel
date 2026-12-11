@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Wallet entropy generation: the pool, its timing, system and seeded
+//! RNG sources, and the BLAKE3 finalization.
+
 mod csprng;
 mod finalize;
 mod generate;

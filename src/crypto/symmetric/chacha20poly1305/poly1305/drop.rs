@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Drop` for `Poly1305`: volatile-wipes the accumulator, key, pad and
+//! buffered bytes.
+
 use super::types::Poly1305;
 use crate::crypto::constant_time::{compiler_fence, volatile_write};
 

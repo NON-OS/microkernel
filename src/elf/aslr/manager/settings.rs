@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `AslrManager` constructors: `new` with stack, heap and executable
+//! randomization on, `with_settings` per kind, and `disabled`; the
+//! starting pool is one draw, zero if none answers.
+
 use super::{entropy::draw, state::AslrManager};
 
 impl AslrManager {

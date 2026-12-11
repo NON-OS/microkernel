@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Window`: a surface window inside a range being unmapped: its base,
+//! frames by page index, the orphan it becomes if others still map it,
+//! and the frames whose PTEs were removed.
+
 use alloc::vec::Vec;
 
 use crate::kernel_core::surface_registry::types::SurfaceHandle;

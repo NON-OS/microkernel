@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_args` copies the argv of the caller, NUL-separated, to a user buffer, or
+//! returns the needed length when the buffer is absent or too small.
+
 extern crate alloc;
 
 use crate::process::current_pid;

@@ -5,12 +5,12 @@ Part of [Syscalls](syscalls.md).
 ## Graphics and input structures
 
 `MSRG` reads a `SurfaceDescriptor` from the caller, and `MSAT` writes one back
-(`src/syscall/dispatch/router/surface_handlers/register.rs:35-38`,
+(`src/syscall/dispatch/router/surface_handlers/register.rs:39-42`,
 `do_attach` in `src/syscall/dispatch/router/surface_handlers/share.rs`). `do_register`
 refuses a `byte_len` of 0 or over `MAX_SURFACE_BYTES`, 64 MiB, and a `base_va`
 that is not page aligned
-(`src/syscall/dispatch/router/surface_handlers/frames.rs:34-37`). `MIEP` reads one
-`InputEvent` (`src/syscall/dispatch/router/input_ops/do_post.rs:23-27`). Both
+(`src/syscall/dispatch/router/surface_handlers/frames.rs:38-41`). `MIEP` reads one
+`InputEvent` (`src/syscall/dispatch/router/input_ops/do_post.rs:26-30`). Both
 layouts match `abi/wire.toml`.
 
 ### `SurfaceDescriptor`, 48 bytes
@@ -51,15 +51,15 @@ the kinds are the `INPUT_KIND_KEY_DOWN` to `INPUT_KIND_TOUCH` constants of
   ABI](abi-stability-in-092.md#stability-in-092). The broker and IPC arguments
   in [Broker](broker.md) and [IPC](ipc.md) are read from the handlers.
 - When no microkernel group handles a number, `route_tail` returns -1, which
-  reads as `EPERM` (`src/syscall/microkernel/dispatch/route.rs:52-68`). The
+  reads as `EPERM` (`src/syscall/microkernel/dispatch/route.rs:56-72`). The
   the default of the router, `util::errno` with 38, is `ENOSYS`
-  (`src/syscall/dispatch/router/dispatch_fn.rs:58`). Neither is reached by a
+  (`src/syscall/dispatch/router/dispatch_fn.rs:62`). Neither is reached by a
   number in `REGISTRY` at this commit; `scripts/check_syscall_abi.py` checks
   that every published call reaches a handler.
 - `AbiStatus::Unavailable` is declared and never used: every entry is routed
-  (`src/syscall/abi/status.rs:17-21`).
+  (`src/syscall/abi/status.rs:20-24`).
 - `handle_syscall` in `src/syscall/entry.rs` is a second entry point that no
-  architecture calls (`src/syscall/entry.rs:25-35`).
+  architecture calls (`src/syscall/entry.rs:29-39`).
 
 ## See also
 

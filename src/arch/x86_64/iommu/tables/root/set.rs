@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `set_context`: points the context entry of a device at a domain
+//! second-level root, writing the present half last; refuses a device
+//! already attached.
+
 use super::context_table::{context_table_for, slot_of};
 use crate::arch::x86_64::iommu::tables::context::{
     context_high, context_index, context_low, is_present,

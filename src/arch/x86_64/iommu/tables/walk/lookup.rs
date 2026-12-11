@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `walk_lookup`: descends existing second-level tables to an IOVA leaf
+//! slot; `None` when no path reaches it.
+
 use super::slot::LeafSlot;
 use crate::arch::x86_64::iommu::tables::sl_pte::{entry_address, index_for, is_present};
 use crate::arch::x86_64::iommu::tables::view::Frame;

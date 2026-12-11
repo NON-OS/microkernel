@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `map_wire_error`: maps `WireError` onto `BlockDeviceError`, treating no
+//! device and no medium as dead and a timeout as a device failure.
+
 use super::error::WireError as E;
 use crate::hardware::block_device::BlockDeviceError;
 

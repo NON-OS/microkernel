@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Kernel text and data section windows: `KTEXT_BASE` at `KERNEL_BASE` and
+//! `KDATA_BASE` after it, with their sizes.
+
 use super::canonical::KERNEL_BASE;
 
 pub const KTEXT_BASE: u64 = KERNEL_BASE;

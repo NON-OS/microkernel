@@ -10,9 +10,9 @@ The kernel walks the ACPI tables for HID-over-I2C devices: a `_HID` or `_CID` of
 PNP0C50 or ACPI0C50, or a `_HID` that starts with a touchpad vendor prefix
 (`parse_hid_devices`, `src/arch/x86_64/acpi/devices/i2c/parse.rs:35`). It
 registers touchpads first and leaves touchscreens out (`register_acpi_i2c`,
-`src/hardware/broker/acpi_i2c/register.rs:36-51`). Known touchpad and
+`src/hardware/broker/acpi_i2c/register.rs:40-55`). Known touchpad and
 touchscreen ids are listed in `TOUCHPAD_HIDS` and `TOUCHSCREEN_HIDS`
-(`src/arch/x86_64/acpi/devices/i2c/hids.rs:19-62`). For each touchpad the kernel
+(`src/arch/x86_64/acpi/devices/i2c/hids.rs:22-65`). For each touchpad the kernel
 writes one line to the boot console with its id, bus, address, speed and
 interrupt, and a warning when the pad uses 10-bit addressing, which NONOS does
 not support (`report`, `src/hardware/broker/acpi_i2c/report.rs:32-74`).

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Conversions between `Frame` and `u64` and between `Frame` and
+//! `PhysAddr`.
+
 use super::frame::Frame;
 use crate::memory::addr::PhysAddr;
 

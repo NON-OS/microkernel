@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `kernel_route_ipc` and `kernel_route_ipc_corr`: look up the target
+//! service, check the route gate, enqueue an `IpcMessage` to the process
+//! or kernel inbox and wake the receiver; errno-style failures.
+
 use crate::ipc::nonos_inbox::{self, StrictEnqueueError, KERNEL_OWNER};
 use crate::ipc::route_gate::route_admits;
 use crate::services::registry::lookup_service;

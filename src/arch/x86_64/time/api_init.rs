@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Time source init: `init` brings up the TSC, PIT, RTC and timer layer,
+//! `init_with_hpet` calibrates the TSC through a mapped HPET when present;
+//! also TSC and RTC read wrappers.
+
 mod accept;
 mod stats;
 

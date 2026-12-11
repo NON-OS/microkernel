@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `calibrate_with_hpet`: times the TSC over a fixed HPET interval for
+//! several samples, drops out-of-range ones and returns the median
+//! frequency, failing with fewer than three valid samples.
+
 use super::super::asm::rdtsc_unserialized;
 use super::super::constants::{
     CALIBRATION_SAMPLES, DEFAULT_CALIBRATION_MS, MAX_FREQUENCY, MIN_FREQUENCY,

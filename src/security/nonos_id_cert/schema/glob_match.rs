@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `glob_match`: matches a namespace against a glob, where a trailing `.*`
+//! accepts the prefix itself or any dotted child, otherwise exact equality.
+
 pub(super) fn glob_match(glob: &str, candidate: &str) -> bool {
     if let Some(prefix) = glob.strip_suffix(".*") {
         candidate == prefix

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `context_restore_asm`: the naked kernel-mode restore that loads every
+//! general register from a `Context` at its fixed offsets, switches stack
+//! and returns into the saved RIP.
+
 use super::definition::Context;
 
 // Naked context-restore for kernel-mode resume. Layout offsets match

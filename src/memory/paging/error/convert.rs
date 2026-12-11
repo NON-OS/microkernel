@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A `From<&'static str>` for `PagingError` that maps the legacy paging
+//! error strings, including the per-level table messages, to variants.
+
 use super::types::PagingError;
 
 impl From<&'static str> for PagingError {

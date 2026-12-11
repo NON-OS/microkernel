@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `active_page_table_root`: the page-table root the paging hardware holds
+//! now, read through `arch::paging::read_root` on every architecture.
+
 // Reads through the paging hardware boundary, so every architecture that can
 // name its page-table root reports the real one. Answering with a fixed value
 // would hand callers an address that translates nothing.

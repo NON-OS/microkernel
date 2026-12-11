@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The RAM file system capsule built-in ELF, ID certificate, manifest and
+//! attestation trailer under `nonos-capsule-ramfs`; empty without it, and an
+//! empty piece fails the build.
+
 #[cfg(feature = "nonos-capsule-ramfs")]
 pub(super) const RAMFS_ELF: crate::kernel_core::capsule_piece::Piece =
     crate::capsule_elf!("../../../userland/capsule_ramfs/target/", "/release/ramfs", "ramfs");

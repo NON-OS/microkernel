@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_wm` starts the window manager capsule through `boot::capsule` when
+//! its feature is on.
+
 #[cfg(feature = "nonos-capsule-wm")]
 pub(super) fn spawn_wm() {
     use crate::userspace::capsule_wm as c;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AEAD request body layout: `build` packs key, nonce, little-endian AAD
+//! length, AAD and payload into one frame for the crypto capsule.
+
 use alloc::vec::Vec;
 
 use super::super::super::protocol::AEAD_HEADER_BYTES;

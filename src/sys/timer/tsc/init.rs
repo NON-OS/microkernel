@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Timer `init`: records the boot counter and boot epoch and sets the
+//! counter frequency from the caller, else calibration, else 2.5 GHz, once.
+
 use crate::sys::serial;
 use core::sync::atomic::Ordering;
 

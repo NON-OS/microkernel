@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The virtio-blk client transport: reply inbox and sender name, a lock that
+//! serializes `round_trip`, and the map from transport errors to
+//! `DriverBlkError`.
+
 use alloc::vec::Vec;
 use spin::Mutex;
 

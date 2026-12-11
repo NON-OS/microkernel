@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `switch`: loads `satp` with a page-table root in the kernel fixed MMU
+//! mode, not the mode currently live.
+
 use crate::memory::addr::PhysAddr;
 
 use super::super::mmu::{make_satp, write_satp, KERNEL_MMU_MODE};

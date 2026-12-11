@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `map_user_run`: maps a physically contiguous run page by page with one
+//! set of permissions, unmapping what it mapped on failure so the caller
+//! gets all of the run or none.
+
 use super::{map_page, unmap_page};
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::paging::constants::{pages_needed, PAGE_SIZE_4K};

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MemorySafety::validate_access`: refuses null, overflowing or misaligned
+//! ranges and ranges outside every tracked region, then checks the region
+//! read, write or execute rule and records the access.
+
 use super::super::constants::ACCESS_HISTORY_MAX;
 use super::super::error::{MemoryError, SafetyResult};
 use super::super::types::*;

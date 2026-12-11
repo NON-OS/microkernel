@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The riscv64 PLIC-backed IRQ broker for external sources 1..1023: declares
+//! bind, ack, poll, wait, release and trampoline and re-exports them.
+
 // riscv64 PLIC-backed IRQ broker. PLIC external sources only (id
 // 1..1023). Timer (sip.STIP) and software (sip.SSIP) interrupts are
 // kernel-owned and not delegatable. ACLINT layouts are not supported.

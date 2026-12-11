@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 architecture layer: boot, CPU, GDT, IDT, interrupt
+//! controllers, IOMMU, paging, ports, time, SMM, UEFI and more, with the
+//! selectors, vectors and CPU primitives re-exported at the top.
+
 extern crate alloc;
 
 #[cfg(not(feature = "nonos-arch-iommu"))]

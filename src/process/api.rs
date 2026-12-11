@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Process queries and changes by pid: PCB lookup and closures, pid
+//! listing, uid and parent, exit status, fault and signal termination, and
+//! the controlling TTY and its process group.
+
 extern crate alloc;
 
 use super::core::{current_pid, get_process_table, ProcessControlBlock, ProcessState};

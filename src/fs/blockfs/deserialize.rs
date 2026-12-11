@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Superblock decode: checks magic, version and the BLAKE3 digest, then reads
+//! generation, geometry, root and free LBAs and the UUID.
+
 use super::constants::{MAGIC, SUPERBLOCK_BYTES, VERSION};
 use super::digest::digest;
 use super::read_u64::read_u64;

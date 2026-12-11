@@ -12,8 +12,8 @@ flowchart TB
     lookup["lookup_service / lookup_port<br/>registry.rs:66 / :70"] --> ep
     policy["NETWORK_SERVICES (11)<br/>registry/policy.rs:26"] --> req["required_caps (OR Network)<br/>registry/policy.rs:40"]
     reach["caller_may_reach<br/>registry/peers_check.rs:54"] --> ep
-    sup["Supervised::tick<br/>lifecycle/supervisor.rs:25"] --> resp["should_respawn<br/>lifecycle/state/respawn.rs:32"]
-    resp --> alive["is_alive (pid + generation)<br/>lifecycle/state/liveness.rs:36"]
+    sup["Supervised::tick<br/>lifecycle/supervisor.rs:29"] --> resp["should_respawn<br/>lifecycle/state/respawn.rs:32"]
+    resp --> alive["is_alive (pid + generation)<br/>lifecycle/state/liveness.rs:40"]
     alive --> ptable["process table"]
 ```
 
@@ -41,11 +41,11 @@ src/services/
 | `required_caps` | `src/services/registry/policy.rs:40` | OR the Network bit onto the caps of a network service. |
 | `struct ServiceEndpoint` | `src/services/registry/endpoint.rs:22` | A name/port/pid/caps record. |
 | `caller_may_reach` | `src/services/registry/peers_check.rs:54` | The reachability policy check. |
-| `check_service_cap` | `src/services/caps/check.rs:21` | Verify a caller holds the caps of a service. |
-| `struct Supervised` | `src/services/lifecycle/supervisor.rs:19` | A supervised capsule: name + state fn + spawn fn. |
-| `Supervised::tick` | `src/services/lifecycle/supervisor.rs:25` | Respawn dead capsules per the restart policy. |
+| `check_service_cap` | `src/services/caps/check.rs:25` | Verify a caller holds the caps of a service. |
+| `struct Supervised` | `src/services/lifecycle/supervisor.rs:23` | A supervised capsule: name + state fn + spawn fn. |
+| `Supervised::tick` | `src/services/lifecycle/supervisor.rs:29` | Respawn dead capsules per the restart policy. |
 | `should_respawn` | `src/services/lifecycle/state/respawn.rs:32` | The restart gate. |
-| `is_alive` | `src/services/lifecycle/state/liveness.rs:36` | Whether a capsule pid+generation is still live. |
+| `is_alive` | `src/services/lifecycle/state/liveness.rs:40` | Whether a capsule pid+generation is still live. |
 
 ## Wiring
 

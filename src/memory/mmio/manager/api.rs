@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The MMIO API over the global `MMIO_MANAGER`: init, `map_mmio` with device
+//! and framebuffer variants, unmap, region listing, statistics and the
+//! `is_mmio_region` lookup.
+
 extern crate alloc;
 use super::super::error::MmioResult;
 use super::super::stats::MMIO_STATS;

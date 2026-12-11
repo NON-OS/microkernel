@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The fatal fault notice printed on the way to the panic path:
+//! `emit_fatal_notice` through the serial writer, and a `_nolock` variant
+//! that writes bytes directly when the COM1 lock may already be held.
+
 pub fn emit_fatal_notice(name: &[u8], rip: u64) {
     let mut l = crate::sys::serial::Line::new();
     l.str(b"[PANIC ").str(name).str(b"] fatal kernel fault, no recovery path rip=");

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Block-wire `write_blocks`: writes 512-byte sectors to a unit in
+//! driver-sized requests, refusing a read-only medium and read-patch-writing
+//! partial end blocks.
+
 use alloc::vec;
 
 use super::error::WireError;

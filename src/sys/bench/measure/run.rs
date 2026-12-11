@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `measure`: runs a closure through warm-up then up to 1024 timed
+//! iterations with interrupts live, reading the architecture counter, and
+//! returns a `Sample`.
+
 use super::sample::Sample;
 use crate::arch::read_time_counter;
 

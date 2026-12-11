@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The memory proof API: `init` creates capsules over kernel text (sealed),
+//! data and heap; capsule integrity verification, and the `audit_map` and
+//! `audit_phys_alloc` proof records.
+
 use super::super::types::*;
 use super::state::PROOF_SYSTEM;
 use crate::memory::addr::PhysAddr;

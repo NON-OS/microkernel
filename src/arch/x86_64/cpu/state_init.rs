@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CPU detection init: `init` detects the boot CPU once and publishes its
+//! record; `init_ap` loads an AP GDT and TSS before publishing its record.
+
 use super::cache::CacheInfo;
 use super::error::CpuError;
 use super::features::CpuFeatures;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Sanitization globals: the initialised flag, the current
+//! `SanitizationLevel`, the stack canary value, and byte and call counters.
+
 use super::types::SanitizationLevel;
 use core::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize};
 

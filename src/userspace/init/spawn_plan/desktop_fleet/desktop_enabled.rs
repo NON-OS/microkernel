@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `desktop_enabled` is false on a `NONOS_NODESKTOP` build, which brings up
+//! drivers and input but leaves the desktop unspawned so the on-screen
+//! kernel log stays visible for hardware bring-up.
+
 // NONOS_NODESKTOP=1 builds bring up drivers and the input stack but leave
 // the compositor, splash and shell unspawned, so the on-screen kernel log
 // stays visible for the whole session. This is the hardware bring-up

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `validate_cpu_features`: fails boot with the matching `BootError` when
+//! SSE, SSE2, FXSR, APIC or MSR support is missing.
+
 use super::super::error::BootError;
 use crate::arch::x86_64::cpu;
 

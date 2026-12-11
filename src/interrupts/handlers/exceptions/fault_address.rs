@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Page fault address helpers: `fault_address` reads CR2 raw so a
+//! non-canonical value cannot panic, and `unfilled` hides a lazily backed
+//! Linux guest page so the access retries without logging.
+
 use x86_64::registers::control::Cr2;
 
 /*

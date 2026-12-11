@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `check_session_binding`: requires the boot session nonce to be latched
+//! and the nonce of the token to match it in constant time.
+
 use crate::capabilities::token::CapabilityToken;
 use crate::crypto::util::constant_time::ct_eq_16;
 

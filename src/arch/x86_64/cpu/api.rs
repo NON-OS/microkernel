@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The public API of the CPU module: re-exports the vendor, ID, feature, cache,
+//! topology, per-CPU and stats getters, and `init`, `init_ap`.
+
 pub use super::api_getters::{
     cache_info, cpu_count, cpu_id, current_cpu_id, features, get_stats, has_feature, per_cpu_data,
     topology, vendor,

@@ -11,6 +11,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The memory hardening manager: its state, init, allocation tracking,
+//! guard page checks and the kernel integrity verifiers.
+
 mod api;
 mod core;
 mod init;

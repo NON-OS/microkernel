@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Non-exception dispatch: `handle_irq` runs a registered IRQ handler then
+//! sends EOI; `handle_syscall` and `handle_other` call registered handlers.
+
 use super::acknowledge_interrupt;
 use crate::arch::x86_64::idt::constants::IRQ_BASE;
 use crate::arch::x86_64::idt::entry::InterruptFrame;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The unified hash surface: `Hash256`, SHA-256, HMAC and HKDF over
+//! SHA-256 and SHA-384, BLAKE3, SHA3-256, RIPEMD-160 and the SHA-1 kept
+//! for WPA and the TPM bank.
+
 mod blake3;
 mod hkdf;
 pub(crate) mod hkdf_sha384;

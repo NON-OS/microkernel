@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The liveness record of the keyring capsule: a static `CapsuleState`, set
+//! alive with the spawned pid and shared through `shared_state`.
+
 use crate::services::lifecycle::CapsuleState;
 
 static STATE: CapsuleState = CapsuleState::new();

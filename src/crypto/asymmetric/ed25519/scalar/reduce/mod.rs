@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Ed25519 scalar reduction `sc_reduce_mod_l`, split into limb
+//! unpacking, carry propagation, the core reduction and repacking.
+
 mod carry;
 mod core;
 mod limbs;

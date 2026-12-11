@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Paging init and the `is_initialized` query, each taking the manager lock
+//! with interrupts disabled.
+
 use super::globals::PAGING_MANAGER;
 use crate::arch::run_without_interrupts as without_interrupts;
 use crate::memory::paging::error::PagingResult;

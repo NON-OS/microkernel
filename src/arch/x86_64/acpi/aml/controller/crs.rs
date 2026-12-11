@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_controller_crs`: fills an `LpssController` from its `_CRS`
+//! template by descriptor walk, falling back to a raw byte scan.
+
 use crate::arch::x86_64::acpi::aml::crs::{
     resource_bytes, scan_large_descriptors, walk_large_descriptors,
 };

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The riscv64 MMU: boot page tables, Sv39 and Sv48 layouts, PTE
+//! attributes, `satp` access, page map and unmap, and TLB flushes.
+
 pub mod attributes;
 mod boot_map;
 mod branch;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The layout types: `LayoutConfig`, `ModuleRegion`, `PercpuRegion`,
+//! `Region`, `RegionKind`, `Section` and `StackRegion`.
+
 mod config;
 mod module;
 mod percpu;

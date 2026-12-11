@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `map_image`: maps every PT_LOAD of an image into the target address
+//! space, first refusing images whose PT_LOADs share a page, which would
+//! orphan a frame.
+
 use alloc::vec::Vec;
 
 use crate::elf::errors::ElfError;

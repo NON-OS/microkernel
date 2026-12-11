@@ -11,6 +11,9 @@
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 // GNU Affero General Public License for more details.
 
+//! `draw_bar`: paints one horizontal heartbeat bar of a given row, length
+//! and color into the framebuffer, clipped to its live geometry.
+
 use super::consts::{BAR_H, BAR_X0};
 
 pub(super) fn draw_bar(y0: u32, len: u32, color: u32) {

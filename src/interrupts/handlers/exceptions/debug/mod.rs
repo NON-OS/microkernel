@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The #DB debug exception path: DR6 read and clear, the single step,
+//! hardware breakpoint and task switch cases, and the finish that ends the
+//! user group or halts; exports `handle` and `DebugInfo`.
+
 mod clear;
 mod finish;
 mod handle;

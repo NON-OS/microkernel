@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `misa` readers: whether the bit of an extension is set (G as IMAFD), the MXL
+//! field and RV32 or RV64 width.
+
 use core::arch::asm;
 
 use super::extension::Extension;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `enter_user`: checks a first `UserEntry` (Sv39 user entry and stack, a
+//! kernel stack, U-mode `sstatus`) and jumps to it through assembly.
+
 use super::types::UserEntry;
 use crate::arch::riscv64::cpu::csr::{SSTATUS_SPIE, SSTATUS_SPP};
 

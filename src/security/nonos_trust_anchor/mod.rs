@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The NONOS trust anchor policy: the baked policy blob, its decoder and
+//! schema of anchor keys and revocation lists that NONOS ID certificates
+//! are verified against.
+
 mod baked;
 mod baked_trust;
 mod cursor;

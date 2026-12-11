@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_mxcsr`: reads the SSE control and status register with STMXCSR.
+
 pub(crate) fn read_mxcsr() -> u32 {
     let mut mxcsr: u32 = 0;
     // SAFETY: STMXCSR writes four bytes to the local `mxcsr`, live and

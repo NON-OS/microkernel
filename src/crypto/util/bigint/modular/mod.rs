@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BigUint` modular arithmetic: GCD, constant-time helpers, inverse,
+//! exponentiation and Montgomery form.
+
 mod gcd;
 mod helpers;
 mod inverse;

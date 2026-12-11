@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The lifecycle record of the virtio_scsi capsule: a static `CapsuleState` that
+//! spawn marks alive with the pid, shared with the block endpoint, read
+//! through `shared_state`.
+
 use crate::services::lifecycle::CapsuleState;
 
 pub(super) static STATE: CapsuleState = CapsuleState::new();

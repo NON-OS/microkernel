@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Fdt::resolve`: a node path that may start with an `/aliases` entry, such
+//! as `serial0/bluetooth`; an alias to another alias names nothing.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::parser::Fdt;
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `AbiDomain`: the syscall ABI families (Mk, Crypto, Hardware, Debug,
+//! Admin, Graphics).
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AbiDomain {
     Mk,

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Memory encryption: AMD SME and Intel TME detection and enable, C-bit
+//! validation and the page table walker that applies it, page encrypt and
+//! decrypt helpers, errors, status types and the region API.
+
 mod api;
 mod cbit_validate;
 mod detect;

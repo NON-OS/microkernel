@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BigUint` bit queries: `bit`, constant-time `bit_ct` and `ct_select`,
+//! `leading_zeros` and `trailing_zeros`.
+
 extern crate alloc;
 
 use super::super::{BigUint, LIMB_BITS};

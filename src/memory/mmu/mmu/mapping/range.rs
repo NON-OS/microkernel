@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MMU::map_kernel_range`: checks init and a loaded CR3, then maps a
+//! physical range page by page into the running root with the given
+//! permissions through `map_memory_range`.
+
 use super::super::super::constants::PAGE_SIZE;
 use super::super::super::error::{MmuError, MmuResult};
 use super::super::super::types::PagePermissions;

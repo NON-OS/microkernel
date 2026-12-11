@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SmmManager::detect_regions`: finds SMRAM regions by CPU vendor (the
+//! legacy ASEG window as open for an unknown vendor) and counts the
+//! protected ones.
+
 use core::sync::atomic::Ordering;
 
 use super::state::SmmManager;

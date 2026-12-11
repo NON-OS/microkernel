@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Packed DMAR table layouts: the `Dmar` header with host address width
+//! and flags, and the `Drhd` remapping-unit structure.
+
 use super::sdt::SdtHeader;
 
 #[repr(C, packed)]

@@ -28,7 +28,7 @@ output records, the device record, the class IDs and the errors.
 The code is the authority. Three things in the kernel decide every call:
 
 - `REGISTRY` lists every number the kernel accepts, one table per family
-  (`src/syscall/abi/registry/mod.rs:27-28`). There are 196 calls in 0.9.3.5,
+  (`src/syscall/abi/registry/mod.rs:30-31`). There are 196 calls in 0.9.3.5,
   listed in [Syscalls](syscalls.md).
 - `is_allowed` decides which capability admits which call
   (`src/syscall/contract/cap_table/mod.rs:29-35`). The 40 capability bits are

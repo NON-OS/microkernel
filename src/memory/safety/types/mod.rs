@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The memory check types: access records, anomalies, guard regions,
+//! tracked regions, protection levels and statistics.
+
 mod access;
 mod anomaly;
 mod guard;

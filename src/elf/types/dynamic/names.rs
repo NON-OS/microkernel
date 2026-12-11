@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `DynamicEntry::is_null`: true when the tag is `DT_NULL`, the terminator
+//! of the dynamic table.
+
 use super::state::DynamicEntry;
 use crate::elf::types::dyn_tag;
 

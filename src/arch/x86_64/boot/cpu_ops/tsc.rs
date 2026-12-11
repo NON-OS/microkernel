@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Time stamp counter reads: `rdtsc` returns the 64-bit count, `rdtscp`
+//! also returns the `IA32_TSC_AUX` value from ECX.
+
 use core::arch::asm;
 
 #[inline]

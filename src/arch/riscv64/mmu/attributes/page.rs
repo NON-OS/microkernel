@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PageAttributes`: read, write, execute, user and global bits for a
+//! mapping, with presets for kernel and user code and data.
+
 use super::flags::PteFlags;
 
 #[derive(Debug, Clone, Copy)]

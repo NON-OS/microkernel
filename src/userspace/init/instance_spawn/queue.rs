@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The instance spawn queue: `PendingApp` names each app with instance
+//! windows, and `PENDING` holds up to 8 requests; `push` refuses when full
+//! so the caller retries.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

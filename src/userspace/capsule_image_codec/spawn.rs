@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_image_codec_capsule` starts the image decode service as
+//! `image_codec` on port 4412 through the verified spawn path.
+
 use super::embed::{
     IMAGE_CODEC_ATTESTATION_BYTES, IMAGE_CODEC_ELF, IMAGE_CODEC_MANIFEST_BYTES,
     IMAGE_CODEC_NONOS_ID_CERT_BYTES,

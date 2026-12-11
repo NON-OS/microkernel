@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Cryptoblock, the sealed sector layer under BlockFS: declares the seal,
+//! open, pending-send, read-ahead, window and RAM modules and re-exports
+//! `read`, `write`, `write_deferred`, `seal`, `open` and the window controls.
+
 mod constants;
 mod device;
 mod epoch;

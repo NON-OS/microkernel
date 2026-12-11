@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The SBI HSM extension id and its function ids.
+
 pub(super) const EID_HSM: usize = 0x48534D;
 pub(super) const FID_HART_START: usize = 0;
 pub(super) const FID_HART_STOP: usize = 1;

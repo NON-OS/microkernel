@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The caller gate of the keyring capsule: `gate_caller` reads the current pid
+//! from process accounting, requires `CAP_KEYRING`, and returns the pid the
+//! client embeds for per-key ownership checks.
+
 use super::error::KeyringCapsuleError;
 use crate::services::caps::{has_capability, CAP_KEYRING};
 

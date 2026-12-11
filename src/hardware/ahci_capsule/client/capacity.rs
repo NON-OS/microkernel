@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AHCI client `capacity`: sends `OP_CAPACITY` to the driver capsule and
+//! decodes the little-endian sector count from the reply.
+
 use super::super::capability::gate_call;
 use super::super::error::DriverAhciError;
 use super::super::protocol::{encode_request, OP_CAPACITY};

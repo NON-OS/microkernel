@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_memory_encryption`: detects AMD SME/SEV or Intel TME/MKTME and
+//! logs the outcome, including a pending SME C-bit, to serial.
+
 use crate::memory::encryption::{
     init_memory_encryption as detect_and_init, MemEncryption, MemEncryptionError,
 };

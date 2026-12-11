@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Constant-time result types: `CtVerifyResult`, `TimingMode` (quick or
+//! statistical), and `SelfCheckResult` with check counts and a reason.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CtVerifyResult {
     Equal,

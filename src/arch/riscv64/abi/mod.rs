@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The riscv64 `ArchOps` backend, `Riscv64`, and its per-operation pieces:
+//! halt, interrupt mask, CPU id, time CSR, TLB flush and `satp` switch.
+
 mod address_space;
 mod archops;
 mod cpu_id;

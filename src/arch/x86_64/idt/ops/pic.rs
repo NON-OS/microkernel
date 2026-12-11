@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! 8259 PIC control for the IDT: `remap_pic` moves both PICs to `IRQ_BASE`
+//! keeping their masks, `disable_pic` masks every line, and the mask
+//! setter and getter.
+
 use super::super::constants::*;
 use super::super::handlers::{inb, io_wait, outb};
 

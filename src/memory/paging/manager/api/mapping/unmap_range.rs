@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `unmap_range`: unmaps a run of 4 KiB pages under one lock hold, folding
+//! the invalidation of every page into a single cross-CPU flush; stops at the
+//! first failure after flushing what it already removed.
+
 use super::super::super::pending_flush::PendingFlush;
 use super::super::globals::{PAGING_MANAGER, PAGING_STATS};
 use crate::arch::run_without_interrupts as without_interrupts;

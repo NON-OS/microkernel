@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `RegIter`: iterates `reg` as `(address, size)` pairs; cell counts it
+//! cannot read into a u64 yield nothing instead of hanging.
+
 use crate::arch::fdt::endian::be_cells;
 
 /// `(address, size)` pairs. Cell counts past two cannot be read into a u64,

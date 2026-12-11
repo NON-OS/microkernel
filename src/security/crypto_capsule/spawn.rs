@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_crypto_capsule`: decodes the baked trust anchor and launches the
+//! crypto capsule from its embedded, certificate-verified image on its
+//! service and reply ports with IPC and memory capabilities.
+
 use super::client::REPLY_INBOX;
 use super::embed::{
     CRYPTO_ATTESTATION_BYTES, CRYPTO_ELF, CRYPTO_MANIFEST_BYTES, CRYPTO_NONOS_ID_CERT_BYTES,

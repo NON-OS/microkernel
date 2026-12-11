@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_path`: resolves a path to its node and reads the file into `out`.
+
 use super::read_file::read_file;
 use super::read_node::read_node;
 use super::resolve::resolve;

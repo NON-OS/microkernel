@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ChaCha20: `chacha20_block` writes one 64-byte keystream block for a
+//! key, nonce and counter, `chacha20_xor` applies the stream, and a
+//! volatile buffer wipe.
+
 use super::chacha_core::{keystream, setup};
 use crate::crypto::constant_time::{compiler_fence, volatile_write};
 

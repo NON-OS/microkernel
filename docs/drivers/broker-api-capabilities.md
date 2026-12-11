@@ -33,7 +33,7 @@ post input events: `can_input_source` takes `InputSource` alone
 
 `MkDeviceList` copies out `DeviceRecord` entries of 176 bytes, a size
 `DeviceRecord` asserts at compile time
-(`src/hardware/broker/device/record.rs:21-61`):
+(`src/hardware/broker/device/record.rs:25-65`):
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -50,9 +50,9 @@ post input events: `can_input_source` takes `InputSource` alone
 
 A `Bar` has kind 1 for memory and 2 for port I/O, and `aux` carries the
 DesignWare source clock of an ACPI I2C controller, zero otherwise
-(`src/hardware/broker/device/bar.rs:17-49`). `DEVICE_FLAG_CLAIMED` and
+(`src/hardware/broker/device/bar.rs:20-52`). `DEVICE_FLAG_CLAIMED` and
 `DEVICE_FLAG_DISABLED` are defined but nothing sets them, so the list never
-shows a device as claimed (`src/hardware/broker/device/flags.rs:19-20`).
+shows a device as claimed (`src/hardware/broker/device/flags.rs:23-24`).
 
 `classify_pci` turns the PCI class into the broker class
 (`src/hardware/broker/class.rs:57-84`):

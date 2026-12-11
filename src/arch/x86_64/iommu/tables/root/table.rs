@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `root_table`: the one bus-indexed root table shared by every unit,
+//! created on first use; a racing creator adopts the table of the winner.
+
 use core::sync::atomic::Ordering;
 
 use crate::arch::x86_64::iommu::globals::state::ROOT_TABLE;

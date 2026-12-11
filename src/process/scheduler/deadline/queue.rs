@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The deadline run queue: `DeadlineTask` ordered by absolute deadline,
+//! the locked `DeadlineScheduler`, `init`, and `spawn_deadline`, which
+//! admits a task and enqueues it.
+
 extern crate alloc;
 
 use super::super::task::{DeadlineFlags, Task};

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The TSC calibration sources: CPUID, HPET, PIT and ACPI PM timer
+//! measurement plus the shared math, with `calibrate` and the frequency
+//! accessors re-exported.
+
 mod calibrate;
 pub mod cpuid;
 pub mod hpet;

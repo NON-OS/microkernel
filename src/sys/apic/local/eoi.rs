@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `eoi`: writes zero to the local APIC EOI register to end the in-service
+//! interrupt; called from every IRQ handler.
+
 use super::constants::LAPIC_EOI;
 use super::regs::lapic_write_raw;
 

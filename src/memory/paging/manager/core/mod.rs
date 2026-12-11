@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The `PagingManager` core: the struct, its init, simple queries, and the
+//! `record_key` for mapping records.
+
 mod init;
 mod query;
 mod record_key;

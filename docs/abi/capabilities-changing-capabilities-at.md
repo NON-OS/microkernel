@@ -46,10 +46,10 @@ does not read this file.
   `id_bytes` and `mac_bytes` say 32, while `CapabilityToken` holds a `u64`
   `token_id` and a 64-byte `signature` (`abi/caps.toml:58-65`,
   `src/capabilities/token/types/defs.rs:22-32`), which `sign_token` fills with
-  `mac64` (`src/capabilities/token/sign.rs:24-31`). The `algo` the `[mac]`
+  `mac64` (`src/capabilities/token/sign.rs:27-34`). The `algo` the `[mac]`
   section publishes is `sha3-256` (`abi/caps.toml:67-70`). The `mac64` the
   kernel computes is one keyed BLAKE3 hash read to 64 bytes
-  (`src/capabilities/token/material.rs:41-50`).
+  (`src/capabilities/token/material.rs:45-54`).
 - `check_caps_abi.py` checks bit values, and `read_abi` collects every name a
   group or delegation line uses, each of which must be a published bit
   (`scripts/check_caps_abi.py:71-81`). Which capabilities a group should hold is

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Config-space probes for one PCI function: `device_exists` checks the
+//! vendor id, and `read_device` reads ids, class codes, header type and
+//! BARs into a `PciDevice`.
+
 use super::config::{pci_read16, pci_read32, pci_read8};
 use super::types::PciDevice;
 

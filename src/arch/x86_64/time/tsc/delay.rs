@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! TSC spin delays: `delay_ns`, `delay_us`, `delay_ms` and
+//! `delay_precise_ns`, with a crude loop count before calibration.
+
 use super::asm::rdtsc_unserialized;
 use super::conversion::ns_to_ticks;
 use super::state::CALIBRATED;

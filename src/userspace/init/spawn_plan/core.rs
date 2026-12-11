@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Boot spawns for the core services: ramfs, then keyring, entropy, crypto
+//! and policy, the VFS, and the market when its feature is on.
+
 pub(super) fn spawn_ramfs() {
     use crate::fs::ramfs_capsule as c;
     super::boot::capsule("RAMFS", "ramfs", c::spawn_ramfs_capsule, c::shared_state);

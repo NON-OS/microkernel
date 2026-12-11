@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The boot framebuffer as a broker device: declares the cover, hold, info,
+//! register, rule and sink modules and re-exports registration, info lookup
+//! and the admit and release checks.
+
 mod cover;
 mod cover_rule;
 mod hold;

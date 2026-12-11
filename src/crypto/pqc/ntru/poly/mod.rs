@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! NTRU polynomials: the `Polynomial` type, ring operations, inverses
+//! mod 3 and q, ternary sampling and the shared-secret hash.
+
 mod hash;
 mod inverse;
 mod ops;

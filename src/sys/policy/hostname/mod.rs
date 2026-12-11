@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Host and domain name policy: stored names, RFC 1123 validation, getters,
+//! setters reached through the policy push, and wiping.
+
 mod get;
 mod get_domain;
 mod init;

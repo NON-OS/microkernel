@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PerCpuData`: one CPU id, APIC id, TSC and core frequency, features and
+//! cache info, with `MAX_CPUS` bounding the table.
+
 use super::cache::CacheInfo;
 use super::features::CpuFeatures;
 

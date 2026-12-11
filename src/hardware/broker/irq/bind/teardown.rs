@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! MSI teardown helpers: `teardown_msix_vector`, `disable_msix_for_device`
+//! and `disable_msi_for_device` clear the message interrupts of a device.
+
 use super::super::msix_ops::current_ops;
 use super::msi_program::clear;
 use crate::hardware::broker::pci_index;

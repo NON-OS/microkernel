@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! riscv64 user context: saving trap frames, first entry and resume to
+//! U-mode, initial PCB setup, the PCB switch and the context types.
+
 mod capture;
 mod enter;
 mod kernel;

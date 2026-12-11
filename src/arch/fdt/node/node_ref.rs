@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `NodeRef`: a node found by a walk, its name, body offset, depth and
+//! parent cell counts, with base-name and path-component matching.
+
 use super::cells::Cells;
 
 /// A node found by a walk: enough to come back to its properties and to read

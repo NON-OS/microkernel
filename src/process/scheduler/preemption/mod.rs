@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Preemption: per-CPU time slices and the reschedule flag, the timer
+//! tick, the preempting switch, voluntary yield, ready-band wakes and the
+//! syscall user RSP save.
+
 mod band_wake;
 mod hand_off;
 pub mod proc_ticks;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The rootkit scanner: `scan_system` builds a `RootkitScanResult` of
+//! suspicious modules, syscalls and kernel changes with a score, and `init`
+//! runs a baseline scan once at boot and warns on alerts.
+
 extern crate alloc;
 
 use alloc::{string::String, vec::Vec};

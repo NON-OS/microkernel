@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `remote_fence_i`: SBI RFENCE call making the named harts sync their
+//! instruction fetch.
+
 use crate::arch::riscv64::sbi::base::sbi_call;
 use crate::arch::riscv64::sbi::error::SbiError;
 

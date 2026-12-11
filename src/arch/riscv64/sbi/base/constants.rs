@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SBI base extension id and its function ids.
+
 pub(super) const EID_BASE: usize = 0x10;
 pub(super) const FID_GET_SPEC_VERSION: usize = 0;
 pub(super) const FID_GET_IMPL_ID: usize = 1;

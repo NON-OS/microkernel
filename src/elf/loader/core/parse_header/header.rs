@@ -11,6 +11,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_elf_header`: reads the `repr(C)` `ElfHeader` unaligned from the
+//! start of the image, refusing a file shorter than the header.
+
 use crate::elf::errors::ElfError;
 use crate::elf::types::ElfHeader;
 use core::ptr;

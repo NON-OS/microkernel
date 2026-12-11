@@ -50,7 +50,7 @@ flowchart TD
 
 The first disk that passes is kept for the rest of the boot. A driver that cannot answer yet stops the search instead of letting a later disk win, so reads and writes never split across two disks (`src/hardware/block_device/select.rs:59-72`, `Found::Refused`). The disk plan sits at `PLAN_LBA`, 120 MiB in (`src/fs/blockfs_volume/plan_types.rs:35-37`, `PLAN_LBA`).
 
-Until a disk is kept, and for as long as the kept disk is a USB stick, a read that the copy of the loader in memory can answer is answered from that copy (`src/hardware/block_device/read.rs:25-41`, `copy_answers`). The copy holds the live plan sector and the model files it names, in at most 31 ranges (`src/hardware/block_device/mirror/record.rs:19-20`, `EXTENTS`). So a live boot opens its volume even from a stick no kernel driver serves.
+Until a disk is kept, and for as long as the kept disk is a USB stick, a read that the copy of the loader in memory can answer is answered from that copy (`src/hardware/block_device/read.rs:29-45`, `copy_answers`). The copy holds the live plan sector and the model files it names, in at most 31 ranges (`src/hardware/block_device/mirror/record.rs:19-20`, `EXTENTS`). So a live boot opens its volume even from a stick no kernel driver serves.
 
 ## What the console shows
 
@@ -61,7 +61,7 @@ The block layer writes its own lines, so they appear whatever the drivers may pr
 - with no disk found, `[BLOCK] no disk carries the NONOS store or disk plan yet; block I/O refused` (`src/hardware/block_device/select.rs:73-78`, `TOLD_NONE`);
 - one `[USB-MSC]` line saying where the stick search stands (`src/hardware/usb_msc_capsule/report.rs:32-38`, `report_line`).
 
-The drivers' own lines are a different matter. They write to the [serial console](../../overview/glossary-rollback-index.md#serial-console) with `mk_debug`, which needs the Debug [capability](../../overview/glossary-boot-root-record.md#capability). The kernel never grants it to `driver.ahci0` (`src/hardware/ahci_capsule/spawn.rs:51-57`, `requested_caps`), and the spawn grants in `src/hardware/xhci_capsule/spawn.rs`, `src/userspace/capsule_driver_usb_hid/spawn.rs` and `src/userspace/capsule_driver_usb_msc/spawn.rs` leave it out as well. `driver.nvme0` and `driver.virtio_blk0` get it only in an image built with `capsule-serial-debug` (`src/hardware/nvme_capsule/spawn.rs:51-53`, `serial_debug_cap`). The standard, qemu and dev profiles have that feature through `microkernel-desktop-base`; the hardened and air-gapped profiles drop it (`tools/nix/config.nix:60-62`, `debugFeatures`).
+The drivers' own lines are a different matter. They write to the [serial console](../../overview/glossary-rollback-index.md#serial-console) with `mk_debug`, which needs the Debug [capability](../../overview/glossary-boot-root-record.md#capability). The kernel never grants it to `driver.ahci0` (`src/hardware/ahci_capsule/spawn.rs:55-61`, `requested_caps`), and the spawn grants in `src/hardware/xhci_capsule/spawn.rs`, `src/userspace/capsule_driver_usb_hid/spawn.rs` and `src/userspace/capsule_driver_usb_msc/spawn.rs` leave it out as well. `driver.nvme0` and `driver.virtio_blk0` get it only in an image built with `capsule-serial-debug` (`src/hardware/nvme_capsule/spawn.rs:55-57`, `serial_debug_cap`). The standard, qemu and dev profiles have that feature through `microkernel-desktop-base`; the hardened and air-gapped profiles drop it (`tools/nix/config.nix:60-62`, `debugFeatures`).
 
 ## The disk layout
 
@@ -84,7 +84,7 @@ A disk plan whose volume base and size are both 0 belongs to a live stick: the v
 
 Every caller in NONOS addresses 512-byte sectors, and a disk whose blocks cannot be mapped onto them is passed over by name in the log (`src/hardware/block_device/fit.rs:22-30`, `sectors_fit`). What each driver maps:
 
-- NVMe: namespaces of 512 or 4096-byte LBAs. The NVMe client of the kernel reads a 4096-byte LBA whole and writes part of one by reading it, patching it and writing it back (`src/hardware/nvme_capsule/client/write_blocks.rs:27-35`, `write_blocks`).
+- NVMe: namespaces of 512 or 4096-byte LBAs. The NVMe client of the kernel reads a 4096-byte LBA whole and writes part of one by reading it, patching it and writing it back (`src/hardware/nvme_capsule/client/write_blocks.rs:31-39`, `write_blocks`).
 - SATA: 512-byte logical sectors only (`userland/capsule_driver_ahci/src/identity/refusal.rs:23-24`, `SectorSize`).
 - USB: logical blocks of 512, 1024, 2048 or 4096 bytes (`userland/capsule_driver_usb_msc/src/span/mod.rs:27-34`, `sectors_per_block`).
 - eMMC: 512-byte sectors (`userland/capsule_driver_ahci/src/emmc/disk/sizes.rs:19-21`, `SECTOR_SIZE`).
@@ -98,7 +98,7 @@ The USB mass-storage driver serves its block operations to the kernel alone (`us
 
 ## When drivers start and when they give up
 
-The kernel starts a storage driver only when its inventory has seen that kind of controller, and logs `no controller present, not spawned` otherwise (`src/userspace/init/spawn_plan/device_present.rs:29-35`, `present`). The SATA capsule also starts for an Intel eMMC host (`src/userspace/init/spawn_plan/drivers_storage.rs:26-41`, `spawn_ahci`). The USB mass-storage driver starts wherever there is an xHCI controller, because a stick is known only after USB enumeration (`src/userspace/init/spawn_plan/drivers_usb.rs:51-70`, `spawn_usb_msc`).
+The kernel starts a storage driver only when its inventory has seen that kind of controller, and logs `no controller present, not spawned` otherwise (`src/userspace/init/spawn_plan/device_present.rs:29-35`, `present`). The SATA capsule also starts for an Intel eMMC host (`src/userspace/init/spawn_plan/drivers_storage.rs:30-45`, `spawn_ahci`). The USB mass-storage driver starts wherever there is an xHCI controller, because a stick is known only after USB enumeration (`src/userspace/init/spawn_plan/drivers_usb.rs:55-74`, `spawn_usb_msc`).
 
 The NVMe, SATA and virtio-blk drivers share one bring-up schedule. A driver that finds no controller exits with code 2 before claiming anything. A driver whose controller fails to come up tries 7 times, sleeping 100 ms after the first failure and doubling up to 3200 ms, then exits with code 6 (`userland/libc/src/bringup/policy.rs:30-41`, `BRINGUP_ATTEMPTS`, `EXIT_ABSENT`, `EXIT_GAVE_UP`). Each failed try releases what it claimed, so the next one can claim the controller again. A controller that comes up with no disk behind it is given back and the driver exits with code 3, `EXIT_EMPTY`, not 2: the SATA driver once no attempt found a disk (`userland/capsule_driver_ahci/src/exit_code.rs`, `exit_code`), and the virtio-scsi, PVSCSI, BusLogic, MPT, PIIX IDE and Hyper-V storvsc drivers when their scan found none (each capsule `src/main.rs`).
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `find_low_dma_region`: sites the 32-bit DMA pool in usable memory
+//! between 16 MiB and 4 GiB, sized from the low usable total, taking the
+//! largest region when none holds the target.
+
 use crate::boot::handoff::BootHandoffV1;
 
 /// The top a 32-bit DMA address can name.

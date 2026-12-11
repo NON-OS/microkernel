@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Conversions between the kernel `PhysAddr` and `VirtAddr` and the
+//! `x86_64` crate address types, both ways.
+
 use super::phys::PhysAddr;
 use super::virt::VirtAddr;
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ProcessManager`: a pid-keyed map of `Process` records with get,
+//! upsert, remove and listing, and the global manager init and access.
+
 extern crate alloc;
 
 use alloc::collections::BTreeMap;

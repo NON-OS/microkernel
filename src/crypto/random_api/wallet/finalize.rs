@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `fill_output`: hashes the wallet entropy pool with BLAKE3 into the
+//! output, using the XOF for outputs longer than 32 bytes.
+
 pub(super) fn fill_output(buffer: &mut [u8], entropy_pool: &[u8]) {
     let hash = crate::crypto::blake3_hash(entropy_pool);
 

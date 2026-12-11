@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! x86_64 paging helpers: CR3 read and write, removal of the boot identity
+//! map and its liveness flag, and the PCID/INVPCID support check.
+
 mod boot_identity;
 mod clear_low_half;
 mod read_cr3;

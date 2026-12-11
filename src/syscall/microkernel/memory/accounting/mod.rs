@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Per-process mmap accounting: per-pid byte counts, a system total and a
+//! short event ring, recorded on map and unmap and dumped on OOM.
+
 mod dump;
 mod record_mmap;
 mod record_munmap;

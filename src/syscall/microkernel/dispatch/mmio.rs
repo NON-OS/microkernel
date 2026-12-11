@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! MMIO syscall routing: `SYS_MMIO_MAP` through the packed-argument unpack
+//! and `SYS_MMIO_UNMAP`.
+
 use super::args::Args;
 use crate::syscall::microkernel::mmio::sys_mmio_unmap;
 use crate::syscall::microkernel::numbers::*;

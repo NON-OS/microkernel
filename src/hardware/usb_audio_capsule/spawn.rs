@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_usb_audio_capsule` spawns the `driver.usb_audio0`
+//! capsule on port 4246, verified by the baked trust anchor, and
+//! marks it alive. Caps: IPC, Memory, serial debug if built.
+
 use super::embed::{
     DRIVER_USB_AUDIO_ATTESTATION_BYTES, DRIVER_USB_AUDIO_ELF, DRIVER_USB_AUDIO_MANIFEST_BYTES,
     DRIVER_USB_AUDIO_NONOS_ID_CERT_BYTES,

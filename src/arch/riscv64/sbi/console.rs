@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The legacy SBI console: `console_putchar` and `console_getchar` through
+//! `ecall` extensions 0x01 and 0x02.
+
 use core::arch::asm;
 
 pub fn console_putchar(c: u8) {

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `alloc_route`: allocates a vector for a GSI not claimed by MSI and
+//! builds a fixed `Rte` to the given APIC id, taking level trigger and
+//! active-low polarity from the MADT override when one exists.
+
 use super::super::error::{IoApicError, IoApicResult};
 use super::super::ops_helpers::iso_flags_for;
 use super::super::ops_msi::is_gsi_claimed;

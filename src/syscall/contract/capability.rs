@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Capability`: the witness that a syscall passed its check; built only by
+//! `Capability::resolve`, which applies workbench limits and the resolver to
+//! the current process token.
+
 use alloc::sync::Arc;
 
 use crate::capabilities::CapabilityToken;

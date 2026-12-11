@@ -9,7 +9,7 @@ epoch `ESTALE`, an unknown device `ENODEV`, a bad index, length or range
 `EINVAL`, an unknown flag `EOPNOTSUPP`, no memory or address space `ENOMEM`.
 `errno_for` in `src/syscall/microkernel/mmio/errno_map.rs` is one example, and
 it also maps a window that would expose the device MSI-X table or pending-bit
-array to `EPERM` (`src/syscall/microkernel/mmio/errno_map.rs:22-36`). See
+array to `EPERM` (`src/syscall/microkernel/mmio/errno_map.rs:25-39`). See
 [Errors](errors.md).
 
 
@@ -17,14 +17,14 @@ array to `EPERM` (`src/syscall/microkernel/mmio/errno_map.rs:22-36`). See
 
 Every record is `repr(C)`, little-endian, and the same in the kernel and in the
 libc copy under `userland/libc/src/broker/types/`. `DeviceRecord` asserts its
-size at compile time (`src/hardware/broker/device/record.rs:61`).
+size at compile time (`src/hardware/broker/device/record.rs:65`).
 
 An `I2C_HID` record reuses fields: `hid_record` puts the 7-bit I2C address in
 `vendor`, the HID descriptor register in `device`, the host controller slot in
 `pci_progif`, the GPIO community in `irq_pin`, the pin or GSI in `irq_source`,
 and the controller and its `HID_INFO_*` bits in bar 0, whose kind is none and
 which `bar_count` does not count
-(`src/hardware/broker/acpi_i2c/hid_record.rs:31-47`).
+(`src/hardware/broker/acpi_i2c/hid_record.rs:35-51`).
 
 ### `Bar`, 24 bytes
 

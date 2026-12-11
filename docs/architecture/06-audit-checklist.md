@@ -31,13 +31,13 @@ Seven of the sixteen sit on the boundaries of the kernel, on the capsule-to-caps
 
 ### NKA-2026-020: the relocator writes capsule-chosen bytes across a frame boundary
 
-- **What fails.** Ring 0 performs a store whose address and value the ELF of a capsule chooses. `apply_relative_relocations` checks `r_offset` only against the writable `PT_LOAD` range in virtual terms, translates one address and stores eight bytes through the direct map (`src/elf/loader/core/relocate.rs:109-118`). An unaligned offset near the end of a page spills into the physically next frame, which the allocator ascending order and `populate_page` allocating the data frame before any table frame can make a page-table frame (`src/elf/loader/core/load_segment/populate_page.rs:38`).
+- **What fails.** Ring 0 performs a store whose address and value the ELF of a capsule chooses. `apply_relative_relocations` checks `r_offset` only against the writable `PT_LOAD` range in virtual terms, translates one address and stores eight bytes through the direct map (`src/elf/loader/core/relocate.rs:113-122`). An unaligned offset near the end of a page spills into the physically next frame, which the allocator ascending order and `populate_page` allocating the data frame before any table frame can make a page-table frame (`src/elf/loader/core/load_segment/populate_page.rs:42`).
 - **Target.** Ring 0 never writes bytes chosen by a capsule image into a frame while loading. Capsules self-relocate in their own address space before they hold any capability ([migration/elf-loading.md](migration/elf-loading.md)); a bad relocation faults the capsule. The loader in userland maps file bytes into frames through ordinary mappings, so even a loader bug writes the frames of only the child.
 - **In-place fix.** The page-safe store primitive for every kernel write into another address space stays necessary: after the migration, ring 0 still copies IPC messages into a receiver, serves `copy_to_user` and copies for the foreign-process peer operations. The loader-specific alignment check is deleted with the loader. The frame-adjacency hazard is answered separately by a page-table frame pool ([07-target-object-model.md](07-target-object-model.md)).
 
 ### NKA-2026-021: `e_entry` overflow panics the kernel; the RELRO walk is unbounded under a global lock
 
-- **What fails.** Ring 0 parses an untrusted image with overflow checks on and `panic = "abort"` (`Cargo.toml:1633`, `Cargo.toml:1641`), so a crafted `e_entry` halts the machine at `base_addr + header.e_entry` (`src/elf/loader/core/loader/base_addr.rs:33`). `enforce_relro` walks the `PT_GNU_RELRO` span page by page with no bound to the image (`src/elf/loader/core/relro.rs:44-54`) while the global `ELF_LOADER` lock is held (`src/elf/loader/global.rs:50-53`).
+- **What fails.** Ring 0 parses an untrusted image with overflow checks on and `panic = "abort"` (`Cargo.toml:1633`, `Cargo.toml:1641`), so a crafted `e_entry` halts the machine at `base_addr + header.e_entry` (`src/elf/loader/core/loader/base_addr.rs:36`). `enforce_relro` walks the `PT_GNU_RELRO` span page by page with no bound to the image (`src/elf/loader/core/relro.rs:47-57`) while the global `ELF_LOADER` lock is held (`src/elf/loader/global.rs:54-57`).
 - **Target.** The parse runs in the userland loader. A panic ends the loader handling of one spawn; RELRO protection is a `ProtectRange` call on an address space the loader holds, bounded by that address space and holding no kernel-wide lock.
 - **In-place fix.** Needed until the kernel loader is deleted. The same checks (checked addition, entry inside an executable segment, RELRO inside the image) belong in the userland loader as correctness checks; they are no longer safety checks.
 
@@ -63,7 +63,7 @@ Unrelated to the shape of the kernel. It is the target model working: a parser b
 
 ### NKA-2026-023: the committed image ceiling disagrees with the catalogue
 
-- **What fails.** A missing, short or zero ceiling file reads back as unrestricted (`src/security/image_ceiling/value.rs:38-49`), and the build writes eight zero bytes when the file is absent (`build_trust_stage.rs:34`). A staging mistake weakens the bound instead of failing the build.
+- **What fails.** A missing, short or zero ceiling file reads back as unrestricted (`src/security/image_ceiling/value.rs:42-53`), and the build writes eight zero bytes when the file is absent (`build_trust_stage.rs:34`). A staging mistake weakens the bound instead of failing the build.
 - **Target.** The ceiling stays in ring 0 as the one bound no userland verdict can raise, so its integrity matters more. The target makes it a required artefact generated from the catalogue, with no unrestricted fallback in a release build ([migration/spawn-gate.md](migration/spawn-gate.md)).
 - **In-place fix.** Stays necessary; the target builds on it.
 
@@ -81,7 +81,7 @@ Unrelated to the kernel today: the audit found no caller of `verify_aggregate` i
 
 ### NKA-2026-012: the measured-boot verdict takes the last PCR 4 application as the loader
 
-Moves. The replay keeps only the last `EV_EFI_BOOT_SERVICES_APPLICATION` digest (`nonos-boot-measure/src/tcg/replay.rs:59-60`) and the verdict treats it as the loader (`nonos-boot-measure/src/gate/verdict.rs:36-57`). In the target the verdict is computed by the tpm and attest services in userland, which read the same log; the bug moves with the code. The effect of the verdict also moves: today a `Refused` verdict halts the boot in ring 0 (`src/kernel_core/init/entry/loader_refusal.rs:27-47`); in the target init refuses to start the boot set. The fix (apply the nsh PCR 4 rule) stays necessary.
+Moves. The replay keeps only the last `EV_EFI_BOOT_SERVICES_APPLICATION` digest (`nonos-boot-measure/src/tcg/replay.rs:59-60`) and the verdict treats it as the loader (`nonos-boot-measure/src/gate/verdict.rs:36-57`). In the target the verdict is computed by the tpm and attest services in userland, which read the same log; the bug moves with the code. The effect of the verdict also moves: today a `Refused` verdict halts the boot in ring 0 (`src/kernel_core/init/entry/loader_refusal.rs:31-51`); in the target init refuses to start the boot set. The fix (apply the nsh PCR 4 rule) stays necessary.
 
 ### NKA-2026-006: the NV indices of the rollback floor have empty authorisation
 
@@ -94,5 +94,5 @@ Unrelated to the shape of the kernel: the weakness is in how the bootloader defi
 | NKA-2026-014 | the axiom gate of the proof corpus is a script in `verification/lean`. A smaller kernel makes the corpus root a stronger claim, so the gate matters more. |
 | NKA-2026-016 | A soundness figure of the STARK system in the pinned `nox_verify` dependency. The verifier moves to userland with the same parameters. |
 | NKA-2026-017 | A CI gate for vendored PQClean. ML-DSA verification leaves ring 0 with the verifier, so a tampered PQClean would compromise the verifier instead of the kernel; the gate is still needed. |
-| NKA-2026-038 | `SeqLock` has no caller and is deleted in phase 0 of [13-migration-plan.md](13-migration-plan.md). The clock page has its own seqlock writer (`src/sys/clock/page/layout.rs:48`), which stays and is not covered by the finding. |
+| NKA-2026-038 | `SeqLock` has no caller and is deleted in phase 0 of [13-migration-plan.md](13-migration-plan.md). The clock page has its own seqlock writer (`src/sys/clock/page/layout.rs:52`), which stays and is not covered by the finding. |
 | NKA-2026-039 | Counts and release state disagree across documents. The scripts in [method.md](method.md) can generate the kernel-size figures; the rest is documentation work. |

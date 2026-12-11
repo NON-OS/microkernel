@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The floating point exception paths: `handle_x87` for #MF and
+//! `handle_simd` for #XM, with their status reads, logs, flag clears and
+//! the shared finish.
+
 mod clear_simd_exception;
 mod clear_x87_exception;
 mod finish;

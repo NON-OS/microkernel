@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `IrqMutex::new`: the const constructor wrapping a value in the inner
+//! mutex.
+
 use spin::Mutex;
 
 use super::state::IrqMutex;

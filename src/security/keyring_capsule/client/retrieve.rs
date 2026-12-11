@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `retrieve`: fetches the bytes of a key by id from the keyring capsule for the
+//! gated caller pid.
+
 use alloc::vec::Vec;
 
 use super::super::capability;

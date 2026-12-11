@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Memory regions from the Multiboot2 map: usable RAM above 1 MiB and ACPI
+//! reclaimable areas, sorted, and `get_fallback_memory_regions`, a fixed
+//! region sized by the detected platform when no map exists.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

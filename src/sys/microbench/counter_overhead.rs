@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Counter overhead: `measure` times back-to-back counter reads and returns
+//! the median, which the other microbenchmark cases subtract.
+
 use super::sample::Sample;
 
 /// What one measurement costs, so every other case can have it removed.

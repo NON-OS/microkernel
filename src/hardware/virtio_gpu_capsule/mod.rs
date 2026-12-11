@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The virtio-gpu capsule: its embedded image, spawn and lifecycle state,
+//! exporting `spawn_driver_virtio_gpu_capsule` and `shared_state`.
+
 mod embed;
 mod spawn;
 mod state;

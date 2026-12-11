@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The MMU error module: `MmuError`, `MmuResult`, and their message and
+//! `Display` impls.
+
 mod display;
 mod methods;
 mod types;

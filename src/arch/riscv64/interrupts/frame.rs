@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The riscv64 trap frame: re-exports `TrapFrame` and its `FRAME_SIZE`.
+
 mod fields;
 mod state;
 

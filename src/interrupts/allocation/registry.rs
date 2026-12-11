@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Registry`, the per-vector reserved flags and optional handlers for all
+//! 256 vectors, and the `REGISTRY` lock that holds it.
+
 use spin::RwLock;
 
 use super::types::{NoErrorHandler, VECTOR_COUNT};

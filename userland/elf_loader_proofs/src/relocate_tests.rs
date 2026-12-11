@@ -6,7 +6,7 @@
 //! the one physically after the first data frame, is mapped nowhere in the
 //! capsule: it stands for the page table the next-fit allocator places
 //! there when populate_page takes a data frame and then a table frame
-//! (src/elf/loader/core/load_segment/populate_page.rs:38-39). Nothing the
+//! (src/elf/loader/core/load_segment/populate_page.rs:42-43). Nothing the
 //! capsule asks for may change it.
 
 use super::relocate::apply_relative_relocations;

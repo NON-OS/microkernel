@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! IDT bring-up: `init` builds the exception and IRQ gates, remaps the PIC
+//! and loads the table once with interrupts off; a racing caller waits and
+//! gets `AlreadyInitialized`. Also holds `load_idt` and the AP load path.
+
 use core::arch::asm;
 use core::ptr::addr_of_mut;
 use core::sync::atomic::Ordering;

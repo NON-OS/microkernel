@@ -37,17 +37,17 @@ src/fs/
 
 | Item | Where | What it does |
 |---|---|---|
-| `seal` | `src/fs/cryptoblock/seal.rs:22` | AEAD-seal a sector. |
+| `seal` | `src/fs/cryptoblock/seal.rs:26` | AEAD-seal a sector. |
 | `open` / `open_into` | `src/fs/cryptoblock/open.rs:24` / `:36` | Open (decrypt) a sealed sector. |
-| `read` / `write` (sector) | `src/fs/cryptoblock/read.rs:23` / `write.rs:21` | Read/write by LBA with a key. |
-| `write_deferred` / `flush_held` / `drop_held` | `src/fs/cryptoblock/write_deferred.rs:28` / `:44` / `:54` | Seal a sector and hold it in a run of up to 64 consecutive sectors, sent as one device request; send what is held; drop, unsent, what a writer leaving the volume left held. A run is moved out of its lock before it is sent (`pending.rs`, `pending_send.rs`), so a sender asleep or killed in that round trip holds no lock. |
+| `read` / `write` (sector) | `src/fs/cryptoblock/read.rs:26` / `write.rs:21` | Read/write by LBA with a key. |
+| `write_deferred` / `flush_held` / `drop_held` | `src/fs/cryptoblock/write_deferred.rs:32` / `:44` / `:54` | Seal a sector and hold it in a run of up to 64 consecutive sectors, sent as one device request; send what is held; drop, unsent, what a writer leaving the volume left held. A run is moved out of its lock before it is sent (`pending.rs`, `pending_send.rs`), so a sender asleep or killed in that round trip holds no lock. |
 | `passphrase_volume` | `src/fs/blockfs_volume/passphrase.rs:32` | Create or unlock a passphrase-keyed volume. |
-| `mount_volume` | `src/fs/blockfs_volume/mount_volume.rs:23` | Mount a volume by key id. |
+| `mount_volume` | `src/fs/blockfs_volume/mount_volume.rs:26` | Mount a volume by key id. |
 
 ## Wiring
 
 - **Calls into [crypto](crypto.md):** every seal: `cryptoblock` uses ChaCha20-Poly1305 (`seal.rs:19`), and the volume key sealing uses the ChaCha AEAD and the RNG.
-- **Calls into [security](security.md):** the volume key is sealed to `security::tpm::machine_key` and managed through `security::keyring_capsule` (`blockfs_volume/error.rs:22-23`).
+- **Calls into [security](security.md):** the volume key is sealed to `security::tpm::machine_key` and managed through `security::keyring_capsule` (`blockfs_volume/error.rs:26-27`).
 - **Called by:** the [syscall](syscall.md) `microkernel/data/` and store handlers, process exit (`process/exit/purge.rs`), [userspace](userspace.md) init, and [hardware](hardware.md) `block_device`.
 
 ## See also

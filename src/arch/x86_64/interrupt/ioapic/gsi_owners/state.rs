@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `GSI_OWNERS`: one atomic byte per GSI recording free, kernel or capsule,
+//! updated only by compare-and-swap.
+
 use core::sync::atomic::AtomicU8;
 
 use super::super::constants::MAX_GSI;

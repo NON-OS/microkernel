@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CPU identity getters for the boot API: `cpu_features`, `cpu_family`,
+//! `cpu_model` and `cpu_stepping`, read from the CPUID data of the `cpu` module.
+
 use super::types::CpuFeatures;
 
 #[inline]

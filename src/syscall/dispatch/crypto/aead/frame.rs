@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AAD frame split: `split` reads a little-endian AAD length up to 256 and
+//! returns the AAD and the remaining payload.
+
 use crate::syscall::dispatch::errno;
 use crate::syscall::SyscallResult;
 

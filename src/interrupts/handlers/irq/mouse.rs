@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The mouse IRQ handler: the microkernel consumes no events here, so it
+//! counts the IRQ and sends EOI to the APIC or to PIC line 12.
+
 use crate::interrupts::apic;
 use crate::interrupts::pic;
 use crate::interrupts::stats;

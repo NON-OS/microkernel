@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! VT-d unit bring-up: probe-driven `init` and `bring_up`, device
+//! assignment to the blocked and reserved-memory domains, firmware and
+//! RMRR logging, and the final verdict.
+
 mod assign;
 mod assign_named;
 mod domain;

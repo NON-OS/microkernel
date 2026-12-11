@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_mmio_unmap`: releases an MMIO grant through the hardware broker for
+//! its holder; not-holder is `EPERM`, unknown grant `EINVAL`.
+
 use crate::hardware::broker::{self, GrantError};
 use crate::process::current_pid;
 use crate::syscall::microkernel::errnos::{ERRNO_INVAL, ERRNO_PERM};

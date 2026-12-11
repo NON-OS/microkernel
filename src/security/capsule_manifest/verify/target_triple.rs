@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `check`: the target of the manifest triple must equal those of the running kernel.
+
 use super::super::error::ManifestVerifyError;
 use super::super::schema::CapsuleManifest;
 

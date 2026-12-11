@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_ahci_capsule`: checks the AHCI SATA driver capsule against
+//! the baked trust anchor and starts it as `driver.ahci0` on port 4216,
+//! asking for IPC, Memory, Driver, DeviceEnum, Mmio, Irq and Dma.
+
 use super::client::REPLY_INBOX;
 use super::embed::{
     DRIVER_AHCI_ATTESTATION_BYTES, DRIVER_AHCI_ELF, DRIVER_AHCI_MANIFEST_BYTES,

@@ -41,9 +41,9 @@ On aarch64 an `svc` from EL0 arrives with exception class `EC_SVC64`
 number from `x8` and writes the result to `x0`
 (`src/arch/aarch64/exceptions/handlers/svc.rs:22-31`). On riscv64 a `UserEcall`
 reaches `dispatch_ecall`
-(`src/arch/riscv64/interrupts/handlers/dispatch.rs:27`), which reads `a7`,
+(`src/arch/riscv64/interrupts/handlers/dispatch.rs:30`), which reads `a7`,
 writes `a0` and steps the program counter past the `ecall`
-(`src/arch/riscv64/interrupts/handlers/syscall.rs:22-38`). Neither architecture
+(`src/arch/riscv64/interrupts/handlers/syscall.rs:25-41`). Neither architecture
 has a foreign redirect.
 
 Only on x86_64 do both user-side paths trap. `raw_syscall` in `nonos_abi`

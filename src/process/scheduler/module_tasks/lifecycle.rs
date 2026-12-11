@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Module task ends: `terminate_module_tasks` removes each of a module
+//! tasks from the run queue, and `force_kill_module_tasks` drops the
+//! module set and kills its tasks.
+
 use super::super::core::get_queue;
 use super::super::types::ModuleTaskResult;
 use super::state::MODULE_TASKS;

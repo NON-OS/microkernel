@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Symbol`: the `#[repr(C)]` 24-byte ELF64 symbol table entry.
+
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct Symbol {

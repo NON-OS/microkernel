@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The field of the Ed25519 signer arithmetic: `Fe` and its add, multiply,
+//! square, invert, constant-time compare and move, and byte encoding
+//! functions.
+
 mod arithmetic;
 mod compare;
 mod power;

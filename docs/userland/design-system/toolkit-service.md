@@ -13,9 +13,9 @@ The `toolkit` [capsule](../../overview/glossary-boot-root-record.md#capsule): a 
 | Service | `service:4610:toolkit` | `userland/toolkit/Capsule.mk:8-12` |
 | Reply | `reply:4611:endpoint.toolkit.reply` | `userland/toolkit/Capsule.mk:8-12` |
 | Capabilities | `0x19`: CoreExec, IPC and Memory | `userland/toolkit/Capsule.mk:8-12` |
-| Kernel mirror | `spawn_toolkit_capsule`, ports 4610 and 4611 | `src/userspace/capsule_toolkit/spawn.rs:30-56` |
+| Kernel mirror | `spawn_toolkit_capsule`, ports 4610 and 4611 | `src/userspace/capsule_toolkit/spawn.rs:33-59` |
 
-The kernel no longer starts it. The desktop start-up plan ends at the login screen (`src/userspace/init/spawn_plan/desktop_services.rs:17-25`), because nothing sends the service a request. A build with the `nonos-capsule-toolkit` feature still embeds the capsule and its spawner.
+The kernel no longer starts it. The desktop start-up plan ends at the login screen (`src/userspace/init/spawn_plan/desktop_services.rs:21-29`), because nothing sends the service a request. A build with the `nonos-capsule-toolkit` feature still embeds the capsule and its spawner.
 
 ## Operations
 

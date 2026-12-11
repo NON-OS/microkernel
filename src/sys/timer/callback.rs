@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Periodic timer callbacks: up to 16 `TimerCallback` entries with an
+//! interval and next deadline, `register_callback`, `unregister_callback`
+//! and processing of those that are due.
+
 use super::uptime::uptime_ms;
 use crate::sys::sync::IrqMutex;
 use core::sync::atomic::{AtomicU64, Ordering};

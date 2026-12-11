@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PublisherSignature`: an algorithm, key id and signature bytes, with
+//! `sig_bytes` for the used length.
+
 use crate::crypto::asymmetric::alg_id::{AlgId, MAX_SIG_BYTES};
 
 use super::constants::PUBLISHER_KEY_ID_LEN;

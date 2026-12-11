@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mark_named`: writes a `[BENCH]` serial line with uptime, an event and a
+//! name suffix, as one write.
+
 pub fn mark_named(event: &[u8], name: &[u8]) {
     // One write, so the line of another CPU never lands inside it.
     let mut l = crate::sys::serial::Line::new();

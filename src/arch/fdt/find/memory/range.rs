@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MemoryRange`: one RAM range from a memory node, as base and size.
+
 #[derive(Debug, Clone, Copy)]
 pub struct MemoryRange {
     pub base: u64,

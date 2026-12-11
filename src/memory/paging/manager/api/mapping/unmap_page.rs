@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `unmap_page`: removes the leaf of one page under the paging lock, commits the
+//! TLB flush, records the unmapping in `PAGING_STATS` and returns the frame.
+
 use super::super::globals::{PAGING_MANAGER, PAGING_STATS};
 use crate::arch::run_without_interrupts as without_interrupts;
 use crate::memory::addr::{PhysAddr, VirtAddr};

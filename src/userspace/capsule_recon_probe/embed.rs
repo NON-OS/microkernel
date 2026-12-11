@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The scope-checked HTTP probe capsule baked ELF, ID cert, signed manifest
+//! and attestation trailer (`RECON_PROBE_*`), empty without
+//! `nonos-capsule-recon-probe`; an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-recon-probe")]
 pub(crate) const RECON_PROBE_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_recon_probe/target/",

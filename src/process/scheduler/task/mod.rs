@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The scheduler task types: `Task`, `Priority`, `SchedPolicy`,
+//! `CpuAffinity` and the deadline parameters and flags.
+
 mod types;
 
 pub use types::{CpuAffinity, DeadlineFlags, DeadlineParams, Priority, SchedPolicy, Task};

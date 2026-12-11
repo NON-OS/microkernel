@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The #BR bound range handler: logs and counts the fault, ends a user
+//! process group with SIGSEGV, and halts fatally on a kernel fault.
+
 use x86_64::structures::idt::InterruptStackFrame;
 
 use super::context::{log_exception, ExceptionContext};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `finish_debug_exception`: ends a user process group with SIGTRAP after a
+//! #DB, or halts fatally when the debug exception came from the kernel.
+
 use crate::interrupts::handlers::exceptions::context::ExceptionContext;
 
 pub(crate) fn finish_debug_exception(ctx: &ExceptionContext) -> ! {

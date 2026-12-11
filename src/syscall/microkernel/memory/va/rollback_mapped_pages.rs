@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `rollback_mapped_pages` unmaps the pages a failed mmap installed and
+//! returns their frames to the allocator, logging a failed release.
+
 use crate::memory::paging::unmap_page;
 use crate::memory::VirtAddr;
 

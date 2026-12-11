@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Boot spawns for the browser, NONOS wallet, terminal, file manager, audio
+//! player and Linux personality apps, each through `boot::capsule` when its
+//! feature is on.
+
 pub(super) fn spawn() {
     spawn_browser();
     spawn_wallet_nonos();

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Page permission changes: `update_page_flags` and
+//! `update_page_protection` rewrite a mapping permissions under the
+//! paging lock and commit the TLB flush after it.
+
 use super::globals::{PAGING_MANAGER, PAGING_STATS};
 use crate::arch::run_without_interrupts as without_interrupts;
 use crate::memory::addr::VirtAddr;

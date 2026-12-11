@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! RNG convenience calls: `fill_bytes`, and a seeded-only random `u64`
+//! that spins rather than return a weak value.
+
 use super::global::{fill_random_bytes, random_u64_secure};
 
 #[inline]

@@ -34,7 +34,7 @@ flowchart LR
 
 `driver.xhci0` takes every PCI function of class 0Ch, subclass 03h, prog-if 30h with a memory BAR0 (`userland/capsule_driver_xhci/src/discover.rs:59-77`, `raw_xhci`). The controller of the chipset comes first, ahead of the 15 Intel Thunderbolt and USB4 controllers, whose ports are the Type-C ones only (`userland/capsule_driver_xhci/src/discover.rs:30-37`, `INTEL_THUNDERBOLT_XHCI`). Discovery reads at most 64 device records (`userland/capsule_driver_xhci/src/discover.rs:25`, `MAX_DEVICES`).
 
-The kernel starts `driver.xhci0` at every boot (`src/userspace/init/spawn_plan/drivers_usb.rs:23-32`, `spawn_xhci`). Without a controller it exits with code 2. The first controller must come up, on the shared bring-up schedule of 7 tries; the others are best effort, so a Thunderbolt controller that is powered down leaves the ports of the chipset served (`userland/capsule_driver_xhci/src/main.rs:49-63`, `start_driver`). All controllers sit behind the one endpoint `driver.xhci0`: root ports are numbered across them, the first controller from 1, and slot ids are the capsule (`userland/capsule_driver_xhci/src/server/mux.rs:17-26`, `driver.xhci0`).
+The kernel starts `driver.xhci0` at every boot (`src/userspace/init/spawn_plan/drivers_usb.rs:27-36`, `spawn_xhci`). Without a controller it exits with code 2. The first controller must come up, on the shared bring-up schedule of 7 tries; the others are best effort, so a Thunderbolt controller that is powered down leaves the ports of the chipset served (`userland/capsule_driver_xhci/src/main.rs:49-63`, `start_driver`). All controllers sit behind the one endpoint `driver.xhci0`: root ports are numbered across them, the first controller from 1, and slot ids are the capsule (`userland/capsule_driver_xhci/src/server/mux.rs:17-26`, `driver.xhci0`).
 
 ## Bring-up
 
@@ -47,7 +47,7 @@ For each controller (`userland/capsule_driver_xhci/src/setup/sequence.rs:41-94`,
 - It keeps all DMA below 4 GiB on a controller without 64-bit addressing, and refuses one with no device slots (`userland/capsule_driver_xhci/src/controller/refuse_unsupported.rs:19-28`, `refuse_unsupported`).
 - It sets up the scratchpads, the device context array, the command ring and the event ring, starts the controller, powers every root port and runs a No-op command.
 
-The capsule marks each step with a `[driver_xhci]` line written with `mk_debug` (`userland/capsule_driver_xhci/src/setup/marker.rs:17-19`, `marker`). The kernel grants `driver.xhci0` no Debug [capability](../../overview/glossary-boot-root-record.md#capability), so those lines do not reach the [serial console](../../overview/glossary-rollback-index.md#serial-console) in this release (`src/hardware/xhci_capsule/spawn.rs:51-57`, `requested_caps`).
+The capsule marks each step with a `[driver_xhci]` line written with `mk_debug` (`userland/capsule_driver_xhci/src/setup/marker.rs:17-19`, `marker`). The kernel grants `driver.xhci0` no Debug [capability](../../overview/glossary-boot-root-record.md#capability), so those lines do not reach the [serial console](../../overview/glossary-rollback-index.md#serial-console) in this release (`src/hardware/xhci_capsule/spawn.rs:55-61`, `requested_caps`).
 
 ## USB 2 and USB 3 ports
 
@@ -82,7 +82,7 @@ The capsule holds the capabilities IPC, Memory, Driver, DeviceEnum, Mmio, Irq an
 
 ## Controllers without a driver
 
-EHCI, OHCI and UHCI controllers are listed by the inventory of the kernel and get no driver (`src/hardware/inventory/missing.rs:28-30`, `UsbEhci`; `src/hardware/inventory/classify_serial_bus.rs:19-28`, `classify_serial_bus`). On a machine whose ports hang off such a controller, USB devices do not work in NONOS.
+EHCI, OHCI and UHCI controllers are listed by the inventory of the kernel and get no driver (`src/hardware/inventory/missing.rs:31-33`, `UsbEhci`; `src/hardware/inventory/classify_serial_bus.rs:19-28`, `classify_serial_bus`). On a machine whose ports hang off such a controller, USB devices do not work in NONOS.
 
 The USB network adapter capsules (CDC-ECM, CDC-NCM, RNDIS, ASIX AX88179, Realtek RTL8153) exist as source under `userland/`, but the build includes none of them (`mk/20-build.mk:528-547`, `capsule_driver_xhci`), and the kernel would not let them send to `driver.xhci0` (`src/services/registry/held_table.rs:32`, `driver.xhci0`).
 

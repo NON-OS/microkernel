@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The surface attach map: which process has mapped which surface handle
+//! at what base and length, with record, lookup, forget and snapshot
+//! queries over one locked list.
+
 mod forget;
 mod forget_handle;
 mod forget_pid;

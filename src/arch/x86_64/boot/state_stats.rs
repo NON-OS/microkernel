@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `get_stats`: snapshots the boot state atomics and per-stage TSC stamps
+//! into a `BootStats` value.
+
 use core::sync::atomic::Ordering;
 
 use super::stage::BootStage;

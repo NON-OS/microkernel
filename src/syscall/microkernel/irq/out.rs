@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `IrqBindOut` and `IrqPollOut`: the fixed 16-byte `#[repr(C)]` records the
+//! IRQ bind and poll syscalls write to user memory; field order is ABI.
+
 use core::mem::size_of;
 
 // Userland sees both records as 16-byte fixed-shape blobs. Field

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_page_fault`: looks up the faulting thread group for demand fills,
+//! resolves the fault under `PAGING_MANAGER` with interrupts off, then
+//! commits any remote TLB flush a copy-on-write owes.
+
 use super::globals::{PAGING_MANAGER, PAGING_STATS};
 use crate::arch::run_without_interrupts as without_interrupts;
 use crate::memory::addr::VirtAddr;

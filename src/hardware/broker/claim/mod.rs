@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Device claims in the broker: declares the claim, hold, reset, restore,
+//! release, quiesce, scanout and wipe modules and re-exports `claim`,
+//! `release`, lookups and `quiesce_all`.
+
 mod claim;
 mod claimed;
 mod enter;

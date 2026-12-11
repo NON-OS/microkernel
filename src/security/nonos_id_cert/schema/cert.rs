@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `NonosIdCertificate` and `VerifiedNonosId`: the decoded certificate
+//! fields, with namespace glob matching and publisher key lookup by id.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

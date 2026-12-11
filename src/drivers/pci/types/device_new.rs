@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PciDevice::new`: an empty record for an address with absent BARs and
+//! no capabilities, and `sync_compat_fields` for the legacy fields.
+
 extern crate alloc;
 
 use super::address::PciAddress;

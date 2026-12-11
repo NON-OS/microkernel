@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `EntropySource` and `ENTROPY_SOURCE`: whether the CPU has a
+//! conditioned DRBG tap (RDRAND, RNDR) and a reseeded entropy tap
+//! (RDSEED, RNDRRS), latched at boot.
+
 /// What the CPU underneath this kernel can produce, latched at boot.
 pub(crate) struct EntropySource {
     /// A conditioned DRBG tap is present (RDRAND, RNDR).

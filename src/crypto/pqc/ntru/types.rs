@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! NTRU key and ciphertext types: `NtruPublicKey`, `NtruSecretKey`
+//! (wiped on drop), the key pair and `NtruCiphertext`.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

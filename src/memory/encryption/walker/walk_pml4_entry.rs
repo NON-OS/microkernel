@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `walk_pml4_entry`: follows one present PML4 entry to its PDPT and walks
+//! it, returning the count of entries given the C-bit.
+
 use super::walk_pdpt::walk_pdpt;
 use crate::memory::layout::DIRECTMAP_BASE;
 use crate::memory::paging::constants::{pte_address, pte_is_present, PAGE_TABLE_ENTRIES};

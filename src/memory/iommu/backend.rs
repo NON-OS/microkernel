@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The IOMMU backend switch: pulls in the x86_64 VT-d / AMD-Vi backend by
+//! path under `nonos-arch-iommu`, else the generic `arch/iommu_backend`, and
+//! re-exports domain, attach, map and fault entry points to `memory::iommu`.
+
 // The x86_64 VT-d / AMD-Vi backend lives in the arch tree
 // (`src/arch/x86_64/iommu/backend/`) next to the hardware it drives;
 // it is pulled in here by path so `memory::iommu` stays the single

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The heap allocator types: `SecureHeapAllocator`, its alloc and dealloc
+//! paths, size bins, regions, `AllocationHeader`, and the statistics types.
+
 mod alloc_impl;
 mod allocator;
 mod bins;

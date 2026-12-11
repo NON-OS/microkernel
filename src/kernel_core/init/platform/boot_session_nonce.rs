@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_boot_session_nonce`: latches the boot session nonce from the RNG
+//! and halts the boot if that fails.
+
 use crate::sys::serial;
 
 pub(super) fn init_boot_session_nonce() {

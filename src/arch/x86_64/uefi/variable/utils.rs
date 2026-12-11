@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! UCS-2 helpers for UEFI variable names: `name_to_ucs2` fills a fixed
+//! buffer and rejects overlong names, `ucs2_to_string` decodes up to the
+//! first NUL.
+
 extern crate alloc;
 
 use alloc::string::String;

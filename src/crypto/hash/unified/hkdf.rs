@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! HKDF over HMAC-SHA-256: `hkdf_extract` with an optional salt and
+//! `hkdf_expand`, which refuses output longer than 255 blocks.
+
 use super::{hmac_sha256, Hash256};
 use alloc::vec::Vec;
 

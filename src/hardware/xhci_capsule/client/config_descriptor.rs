@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `config_descriptor`: fetches the configuration descriptor of a slot from the
+//! xHCI capsule, bounded by `CONFIG_DESCRIPTOR_MAX_LEN`, and checks the
+//! length prefix of the reply.
+
 use alloc::vec::Vec;
 
 use super::super::capability::gate_call;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Broker `claim`: refuses firmware devices, enters the claim, confines it,
+//! turns bus mastering off, powers, resets and restores the device, then
+//! admits the claim and returns its epoch.
+
 use super::hold;
 use super::types::ClaimError;
 

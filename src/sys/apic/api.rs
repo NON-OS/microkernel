@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The APIC entry points: `init` brings up the local APIC and IOAPIC, and
+//! `setup_keyboard_irq` and `setup_mouse_irq` route those legacy IRQs and
+//! register the mouse handler.
+
 use super::ioapic::{enable_irq, init_ioapic, IOAPIC_INIT};
 use super::local::{init_local_apic, LAPIC_INIT};
 use super::vectors::{IRQ_KEYBOARD, IRQ_MOUSE, VECTOR_KEYBOARD, VECTOR_MOUSE};

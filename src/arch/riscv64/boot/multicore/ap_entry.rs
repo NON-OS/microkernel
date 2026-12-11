@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `riscv64_ap_entry`: the Rust entry of a secondary hart, setting up traps, CPU,
+//! PLIC context and timer, counting itself online, then idling.
+
 use core::sync::atomic::Ordering;
 
 use crate::arch::cpu::idle_cpu;

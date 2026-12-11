@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Block-wire `read_blocks`: reads 512-byte sectors from a unit, cutting the
+//! span into driver-sized requests and reading partial end blocks whole.
+
 use alloc::vec;
 
 use super::error::WireError;

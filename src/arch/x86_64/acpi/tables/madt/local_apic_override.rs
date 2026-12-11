@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MadtLocalApicOverride`: the packed MADT type 5 entry that supplies a
+//! 64-bit local APIC base address replacing the 32-bit one in the header.
+
 use super::header::MadtEntryHeader;
 
 #[repr(C, packed)]

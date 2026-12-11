@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `baud`: the line speed from the `stdout-path` options, else the node
+//! `current-speed`.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::node::NodeRef;
 use crate::arch::fdt::parser::Fdt;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_rsdt`: validates the RSDT (warning on a bad checksum) and
+//! registers each 32-bit table pointer it lists.
+
 use super::state::TableRegistry;
 use crate::arch::x86_64::acpi::error::{AcpiError, AcpiResult};
 use crate::arch::x86_64::acpi::tables::{

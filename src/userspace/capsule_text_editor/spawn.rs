@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_text_editor_capsule` starts the text editor app as
+//! `app.text_editor` on port 4726 through the verified spawn path;
+//! `spawn_text_editor_instance` opens one of 2 extra windows.
+
 use super::embed::{
     TEXT_EDITOR_ATTESTATION_BYTES, TEXT_EDITOR_ELF, TEXT_EDITOR_MANIFEST_BYTES,
     TEXT_EDITOR_NONOS_ID_CERT_BYTES,

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Cryptoblock `read`: drains held writes, reads the sector at the window
+//! device LBA and opens it into a plain block.
+
 use super::constants::{PLAIN_BLOCK_BYTES, SECTOR_BYTES};
 use super::map_block::map_block_error;
 use super::open::open;

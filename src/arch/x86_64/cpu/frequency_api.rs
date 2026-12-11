@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Cached TSC and core frequencies: `tsc_frequency` picks the value of the timer,
+//! CPUID leaf 15h or 16h, or a PIT calibration, recording which source won;
+//! `core_frequency` prefers leaf 16h and falls back to the TSC rate.
+
 use super::frequency_cpuid::{detect_frequency_cpuid_16h, detect_tsc_frequency_cpuid_15h};
 use super::frequency_pick::pick_tsc_hz;
 use super::frequency_pit::calibrate_tsc_with_pit;

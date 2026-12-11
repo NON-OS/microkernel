@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Device syscall routing: device list, claim and release, and the boot
+//! framebuffer query, mapped to their handlers.
+
 use super::args::Args;
 use crate::syscall::microkernel::boot_framebuffer::sys_boot_framebuffer;
 use crate::syscall::microkernel::device::{sys_device_claim, sys_device_list, sys_device_release};

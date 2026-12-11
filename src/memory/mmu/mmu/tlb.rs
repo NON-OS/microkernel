@@ -11,6 +11,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MMU::invalidate_tlb_page`: drops the TLB entry for one page through
+//! `arch::paging::invalidate_page`.
+
 use super::core::MMU;
 use crate::memory::addr::VirtAddr;
 

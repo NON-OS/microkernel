@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `detect_extended`: reads cache sizes, line sizes and associativity from
+//! the AMD-style CPUID leaves 0x80000005 and 0x80000006.
+
 use super::cache_assoc::decode_l2_assoc;
 use super::cache_types::CacheInfo;
 use super::cpuid::{cpuid, cpuid_max_extended_leaf};

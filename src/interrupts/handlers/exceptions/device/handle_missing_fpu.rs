@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_missing_fpu`: the #NM case with no FPU; ends a user group with
+//! SIGILL, or emits a fatal notice and halts in the kernel.
+
 use crate::arch::x86_64::diag::emit_fatal_notice;
 use crate::interrupts::handlers::exceptions::context::ExceptionContext;
 

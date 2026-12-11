@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `preempt_current_process`: saves the FPU and register context of the
+//! current process, returns at once when resumed, otherwise selects the
+//! next process and switches to it.
+
 use super::super::selection::{
     adopt_current, is_dead, release_leaving, select_next_process, switch_to_process,
 };

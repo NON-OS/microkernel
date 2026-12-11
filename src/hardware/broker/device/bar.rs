@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Bar` and `BarKind`: a device record 24-byte window entry with base,
+//! size, bus-specific `aux`, kind (none, MMIO, port I/O) and flags.
+
 const BAR_KIND_NONE: u8 = 0;
 pub(in crate::hardware::broker) const BAR_KIND_MMIO: u8 = 1;
 pub(in crate::hardware::broker) const BAR_KIND_PIO: u8 = 2;

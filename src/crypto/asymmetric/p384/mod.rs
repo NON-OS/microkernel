@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The P-384 curve: field and scalar arithmetic, affine and projective
+//! points and ECDSA `verify`, with the key and signature types and curve
+//! constants.
+
 mod constants;
 mod ecdsa;
 mod field;

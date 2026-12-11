@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PageTable`: one 512-entry page-aligned table with entry access and
+//! valid, leaf, branch and next-table tests and setters.
+
 use super::super::attributes::{PageAttributes, PteFlags};
 use super::super::sv39::Sv39;
 

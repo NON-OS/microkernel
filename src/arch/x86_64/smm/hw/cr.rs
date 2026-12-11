@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CR4 access for the SMM module: `read_cr4` and the unsafe `write_cr4`,
+//! whose caller keeps every CR4 bit the kernel relies on.
+
 #[inline]
 pub unsafe fn read_cr4() -> u64 {
     let cr4: u64;

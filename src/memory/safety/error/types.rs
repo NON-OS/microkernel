@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MemoryError`, the memory access check failures (null, overflow,
+//! alignment, unmapped, read, write and execute violations, corruption),
+//! `SafetyResult`, and `Display`.
+
 use core::fmt;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

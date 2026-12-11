@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! 8259 end-of-interrupt: `eoi` and `specific_eoi` (slave then cascade on
+//! the master), and spurious IRQ 7 and 15 checks against the ISR.
+
 use super::constants::*;
 use super::io::*;
 use super::ops::read_isr_internal;

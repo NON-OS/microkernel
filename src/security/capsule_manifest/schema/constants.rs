@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Manifest schema constants: v4 and v3 schema versions, id, hash and key
+//! id lengths, and the namespace, triple, endpoint, signature and IPC peer
+//! limits.
+
 /// The version the signer of this kernel writes: v3 with the IPC peer list.
 pub const MANIFEST_SCHEMA_VERSION: u16 = 4;
 /// The version before the peer list. Decoded as carrying no list, and

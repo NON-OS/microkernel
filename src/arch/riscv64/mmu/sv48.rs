@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Sv48`: the four-level 48-bit layout constants, VPN extraction and
+//! PTE encode and decode helpers.
+
 use super::attributes::PteFlags;
 
 pub const VA_BITS_48: usize = 48;

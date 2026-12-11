@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `detect_tco_watchdog`: reports a TCO watchdog when the PCI ISA bridge
+//! (class 0x06, subclass 0x01) is an Intel part.
+
 pub fn detect_tco_watchdog() -> bool {
     if let Some(lpc) = crate::bus::pci::find_device(0x06, 0x01, None) {
         let vendor = lpc.vendor_id;

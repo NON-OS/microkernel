@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Embedded `driver_vmware_svga` capsule pieces: ELF, NONOS ID cert, manifest
+//! and attestation trailer under `nonos-capsule-driver-vmware-svga`, empty
+//! slices otherwise; a const assert rejects an empty built-in image.
+
 #[cfg(feature = "nonos-capsule-driver-vmware-svga")]
 pub(super) const DRIVER_VMWARE_SVGA_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_vmware_svga/target/",

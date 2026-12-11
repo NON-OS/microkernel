@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Arm architected timer discovery: `find`, `TimerInfo` and `TimerVariant`.
+
 mod compatible;
 mod find;
 mod info;

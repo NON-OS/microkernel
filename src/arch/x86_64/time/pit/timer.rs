@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The PIT channel 0 system timer: init by frequency or divisor in rate
+//! generator mode, `system_timer_tick` counting, tick and frequency
+//! getters, and elapsed ns and ms.
+
 use super::conversion::{divisor_to_frequency, divisor_to_period_ns, frequency_to_divisor};
 use super::io::configure_channel_raw;
 use super::state::CHANNELS;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! NVMe client `smart_health`: `NvmeSmartHealth`, the warning of the SMART log,
+//! temperature, spare, wear and usage counters, fetched with
+//! `OP_SMART_HEALTH`.
+
 use super::super::capability::gate_call;
 use super::super::error::DriverNvmeError;
 use super::super::protocol::{encode_request, OP_SMART_HEALTH};

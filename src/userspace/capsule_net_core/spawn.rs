@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_net_core_capsule` starts the network core service as `net.core` on
+//! port 4480 through the verified spawn path.
+
 use super::embed::{
     NET_CORE_ATTESTATION_BYTES, NET_CORE_ELF, NET_CORE_MANIFEST_BYTES, NET_CORE_NONOS_ID_CERT_BYTES,
 };

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `lookup`: the base address and length of a process first attach of
+//! a surface handle, if any.
+
 use crate::kernel_core::surface_registry::attach_map::state::ATTACHES;
 use crate::kernel_core::surface_registry::types::SurfaceHandle;
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SPHINCS+ Merkle trees: recursive `treehash` from WOTS leaves to a
+//! node at the target height, and `compute_auth_path` for a leaf.
+
 extern crate alloc;
 
 use super::address::{Address, ADDR_TYPE_TREE};

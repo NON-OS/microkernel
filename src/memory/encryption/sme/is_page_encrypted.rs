@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `is_page_encrypted`: whether a physical address carries the SME C-bit.
+
 use crate::memory::addr::PhysAddr;
 
 pub fn is_page_encrypted(phys_addr: PhysAddr, c_bit_mask: u64) -> bool {

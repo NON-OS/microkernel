@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_tcp` starts the `net.tcp` capsule through `boot::capsule` when its
+//! feature is on, in the split network stack.
+
 #[cfg(feature = "nonos-capsule-net-tcp")]
 pub(super) fn spawn_tcp() {
     use crate::userspace::capsule_net_tcp as c;

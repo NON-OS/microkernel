@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The realtime scheduling class: init, spawn, run, and pending checks.
+
 mod core;
 
 pub use core::{

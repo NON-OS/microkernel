@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `select`: picks the CPUs a shootdown round for an ASID must reach,
+//! scanning every CPU slot rather than the online count, and counts targets
+//! and those still starting.
+
 use super::eligible::{cpu_should_flush, may_hold_entries};
 
 pub(super) const WORDS: usize = crate::smp::MAX_CPUS.div_ceil(64);

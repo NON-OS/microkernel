@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Stopwatch`: records a starting counter value and reports elapsed ticks,
+//! microseconds or milliseconds, with `reset`.
+
 use super::tsc::{rdtsc, ticks_to_ms, ticks_to_us};
 
 pub struct Stopwatch {

@@ -13,12 +13,12 @@ its registers needs Mmio, and a DMA buffer needs Dma (`MkDeviceClaim`,
 [IOMMU](glossary-hardware-broker.md#iommu) confines device DMA: each PCI device a driver claims
 moves into the domain of that driver capsule, which maps only the buffers granted
 to it, and a claim the unit in service cannot confine is refused (`attach` in
-`src/hardware/broker/confine/attach.rs:30-101`). A driver that crashes ends as a
+`src/hardware/broker/confine/attach.rs:34-105`). A driver that crashes ends as a
 process, and the process teardown releases its claims and grants on the way out
-(`release_all_for_pid` in `src/process/exit/teardown.rs:47-51`).
+(`release_all_for_pid` in `src/process/exit/teardown.rs:51-55`).
 
 Of device code, the kernel keeps PCI enumeration for its own boot (`init_pci`
-in `src/drivers/mod.rs:17-32`), plus the interrupt controllers, the timers and
+in `src/drivers/mod.rs:21-36`), plus the interrupt controllers, the timers and
 the TPM. It drives no RNG device.
 
 The limits: every device a capsule claims shares its one domain, so each can

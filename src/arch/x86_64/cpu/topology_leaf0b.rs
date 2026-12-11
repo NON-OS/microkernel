@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `detect_leaf_0b`: walks CPUID leaf 0Bh levels for the SMT and core
+//! counts and APIC id shift widths; `None` when no level reports.
+
 use super::cpuid::cpuid_count;
 use super::topology_types::CpuTopology;
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Classic McEliece 348864 KEM (unvetted): parameters, GF(2^12), Goppa
+//! codes, key generation, encapsulation, decapsulation and key and
+//! ciphertext encoding.
+
 extern crate alloc;
 
 mod constants;

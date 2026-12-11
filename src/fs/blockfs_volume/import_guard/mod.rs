@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The import guard: declares `guard` and `name` and re-exports the check
+//! that keeps outside writes off import records, marks and imported files.
+
 mod guard;
 mod name;
 

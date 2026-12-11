@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `enumerate_pci_devices`: every function in every MCFG segment, walking
+//! each bus number in range through ECAM rather than following bridges.
+
 use alloc::vec::Vec;
 
 use super::types::PciDevice;

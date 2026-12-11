@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `check_asid_binding`: refuses a token whose subject ASID differs from
+//! the current address space.
+
 use crate::capabilities::token::CapabilityToken;
 
 use super::context::ResolveContext;

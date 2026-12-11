@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Reads of the device tree `/chosen` node: ACPI tables, initrd range,
+//! raw properties and the `stdout-path` console.
+
 mod acpi;
 mod address;
 mod initrd;

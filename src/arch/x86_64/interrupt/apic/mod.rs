@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The local APIC module: init for boot and AP CPUs, xAPIC and x2APIC
+//! access, IPIs, EOI and TPR, LVT gates, device IRQ destinations, the
+//! timer, idle timer and preemption tick.
+
 mod adopt;
 mod boot_id;
 pub mod boot_id_rule;

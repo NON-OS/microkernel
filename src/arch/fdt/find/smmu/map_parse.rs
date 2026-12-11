@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `pci_iommu_map`: the ECAM host bridge `iommu-map`, every unit taking a
+//! one-cell stream id specifier; `None` when DMA is untranslated.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::find::pci::{host, rid_map};
 use crate::arch::fdt::parser::Fdt;

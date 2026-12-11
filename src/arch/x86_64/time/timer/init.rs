@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Timer bring-up: `init_boot_time` records the boot TSC, `init`
+//! calibrates the TSC frequency, configures the HPET when its base checks
+//! out, clears pending timers and marks the timer initialized.
+
 use core::sync::atomic::Ordering;
 
 use super::hpet::{configure_hpet, configure_hpet_for_timing, detect_hpet, is_valid_hpet_base};

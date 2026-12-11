@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MsiKind` and `MsiController`: how the MSI of a device write becomes an
+//! interrupt (GICv3 ITS or GICv2m SPI) and the register window of the controller.
+
 /// How a message a device writes becomes an interrupt.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MsiKind {

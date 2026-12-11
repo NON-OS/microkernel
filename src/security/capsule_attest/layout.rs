@@ -14,5 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Capsule policy layout constants: `POLICY_EPOCH` and
+//! `POLICY_TREE_DEPTH`.
+
 pub(crate) const POLICY_EPOCH: u64 = 1;
 pub(crate) const POLICY_TREE_DEPTH: usize = 8;

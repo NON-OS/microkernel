@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BootError::is_fatal`: every boot error other than `None` is fatal.
+
 use super::error_types::BootError;
 
 impl BootError {

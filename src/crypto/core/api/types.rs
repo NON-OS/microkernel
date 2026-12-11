@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SignatureAlgorithm`: Ed25519, ECDSA P-256 or RSA-2048, as chosen for
+//! key generation.
+
 #[derive(Debug, Clone, Copy)]
 pub enum SignatureAlgorithm {
     Ed25519,

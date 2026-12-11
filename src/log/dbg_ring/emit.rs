@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Debug ring writers: `dbg_emit` stores a tag, the low TSC word and up to
+//! 16 payload bytes in the next slot, with `u64` and two-`u64` forms.
+
 use core::sync::atomic::{compiler_fence, Ordering};
 
 use super::storage::ring;

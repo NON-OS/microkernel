@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel heap manager: bootstrap and full init, sizing, the global
+//! allocator statics, statistics, zeroing controls and the integrity walk.
+
 mod api;
 mod bootstrap;
 mod globals;

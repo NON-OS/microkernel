@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PerCpuData`: the page-aligned per-CPU block (self pointer, ids, current
+//! process and thread, stacks, IRQ nesting, active ASID, scheduling flags),
+//! and `ASID_NONE` for no user address space.
+
 use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU64};
 
 /// Address-space id reserved for "no user CR3 currently active on

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `unmap_range`: clears the leaves of a fully mapped IOVA range in a
+//! domain and commits the IOTLB invalidation before returning; intermediate
+//! tables stay allocated.
+
 use super::commit::commit;
 use super::domain_root::domain_root;
 use super::validate_range::validate_range;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MemorySafety::check_corruption`: scans a range word by word for the
+//! address-derived canary or its complement and counts a hit as a
+//! violation; `generate_canary` computes that value.
+
 use super::super::constants::CANARY_MIX_CONSTANT;
 use super::super::error::{MemoryError, SafetyResult};
 use super::state::MemorySafety;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_vmmouse_capsule` spawns `driver.vmmouse0`
+//! on port 4300, verified by the baked trust anchor; marks it alive.
+//! Caps: IPC, Memory, Pio, InputSource, serial debug if built.
+
 use super::embed::{
     DRIVER_VMMOUSE_ATTESTATION_BYTES, DRIVER_VMMOUSE_ELF, DRIVER_VMMOUSE_MANIFEST_BYTES,
     DRIVER_VMMOUSE_NONOS_ID_CERT_BYTES,

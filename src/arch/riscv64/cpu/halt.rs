@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `halt`, a `wfi` loop that never returns, and `wait_for_interrupt`, one
+//! `wfi`.
+
 use core::arch::asm;
 
 pub fn halt() -> ! {

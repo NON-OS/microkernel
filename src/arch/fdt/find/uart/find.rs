@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `find`: the console UART, the one `/chosen` names when it is driven,
+//! else the first enabled supported UART in the tree.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::parser::Fdt;
 

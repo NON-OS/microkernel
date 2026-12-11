@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `DeclaredEndpoint` and `check`: every endpoint a spawn site registers
+//! must appear in the manifest by kind, port and name.
+
 use super::super::error::ManifestVerifyError;
 use super::super::schema::{CapsuleManifest, EndpointKind};
 

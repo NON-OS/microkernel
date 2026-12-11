@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Display` for `MmioError`, and a `From<&'static str>` that maps the
+//! legacy MMIO error strings back to their variants.
+
 use super::types::MmioError;
 use core::fmt;
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `report`: sorts a sample and prints an `[UBENCH]` line with count, min,
+//! p50, p95 and max ticks net of counter overhead, plus p50 in nanoseconds.
+
 use super::sample::Sample;
 
 /// Emit one case as a marker the host side can collect.

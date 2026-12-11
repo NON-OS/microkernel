@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PageInfoError`, the page tracking failure cases, with `PageInfoResult`,
+//! `Display`, and a `From<&'static str>` for legacy strings.
+
 use core::fmt;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

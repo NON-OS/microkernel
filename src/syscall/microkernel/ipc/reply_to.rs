@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_ipc_reply_to`: answers exactly the request id `MkIpcRecvReq` gave,
+//! returning `ENOENT` when none is owed and `ETIMEDOUT` when the caller gave
+//! up; the request is spent once found.
+
 extern crate alloc;
 
 use crate::ipc::nonos_channel::IpcMessage;

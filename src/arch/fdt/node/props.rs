@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Fdt::properties` and `Fdt::property`: the properties of a node, all of
+//! which come before its first subnode, and lookup by name.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::parser::Fdt;
 use crate::arch::fdt::property::Property;

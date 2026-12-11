@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Context::validate_userspace`: `validate` plus RIP and RSP in user
+//! space.
+
 use super::super::definition::Context;
 
 impl Context {

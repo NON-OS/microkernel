@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `retarget`: moves the redirection entry of a GSI to a new destination CPU,
+//! one the 8-bit field can address, when compatibility format is allowed.
+
 use super::super::error::{IoApicError, IoApicResult};
 use super::super::mmio::redtbl_update;
 use super::super::ops_helpers::locate;

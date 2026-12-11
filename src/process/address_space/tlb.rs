@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Process TLB flushes: `invlpg`, `flush_tlb`, `flush_tlb_pcid` (full flush
+//! without PCID) and `flush_tlb_everywhere`.
+
 use super::pcid::pcid_enabled;
 use crate::memory::addr::VirtAddr;
 

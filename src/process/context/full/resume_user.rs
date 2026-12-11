@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Context::resume_user`: validates a user context (SIGSEGV on failure),
+//! forces IF on in the sanitized RFLAGS, and IRETQs to ring 3 with the
+//! pinned user CS and SS selectors.
+
 use super::definition::Context;
 use crate::process::signal::SIGSEGV;
 

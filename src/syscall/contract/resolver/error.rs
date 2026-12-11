@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ResolverError`: why capability resolution failed (bad MAC, expired,
+//! revoked, session not latched or mismatched, ASID, stale epoch, syscall
+//! not permitted).
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(in crate::syscall::contract) enum ResolverError {
     #[cfg(feature = "nonos-syscall-token-mac-every-call")]

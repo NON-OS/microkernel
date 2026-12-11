@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Fdt`: a blob that passed header, layout and full structure validation,
+//! with its reservation, structure and strings blocks; built by `from_bytes`.
+
 use super::error::FdtError;
 use super::header::{self, FdtHeader};
 use super::layout;

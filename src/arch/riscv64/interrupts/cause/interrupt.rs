@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `InterruptCode`: the RISC-V interrupt codes from `scause` (software,
+//! timer, external per mode), with `Unknown` for any other value.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InterruptCode {
     UserSoftware,

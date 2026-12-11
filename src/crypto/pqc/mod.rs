@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Post-quantum schemes: ML-KEM (Kyber) by feature, ML-DSA-65, and
+//! McEliece, NTRU and SPHINCS+ only under `pqc-unvetted`, refused by name
+//! otherwise.
+
 #[cfg(any(feature = "mlkem512", feature = "mlkem768", feature = "mlkem1024"))]
 pub mod kyber;
 

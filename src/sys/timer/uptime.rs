@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Uptime and Unix time: milliseconds, microseconds and seconds since boot
+//! from the counter, and Unix milliseconds from the boot epoch or the RTC.
+
 use super::tsc::{rdtsc, ticks_to_ms, ticks_to_us, BOOT_EPOCH_MS, BOOT_TSC};
 use core::sync::atomic::Ordering;
 

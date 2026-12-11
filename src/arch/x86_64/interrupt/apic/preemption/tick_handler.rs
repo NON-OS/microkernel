@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `timer_tick`, the LAPIC timer IRQ handler: sends the LAPIC EOI first so
+//! the timer keeps firing, then runs the full timer service in
+//! `interrupts::timer::on_timer_fire`.
+
 // LAPIC timer (IRQ 0 / vector 0x20). EOI is issued by the IDT IRQ dispatcher
 // after this returns (or, when a reschedule switches away, when the preempted
 // task is resumed and unwinds back through the dispatcher).

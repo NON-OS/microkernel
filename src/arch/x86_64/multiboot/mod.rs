@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Multiboot2 boot information module: tag constants and layouts,
+//! parsed info, memory maps, framebuffer, modules, hypervisor platform
+//! detection, the global `MULTIBOOT_MANAGER` and its query functions.
+
 pub mod constants;
 pub mod error;
 pub mod framebuffer;

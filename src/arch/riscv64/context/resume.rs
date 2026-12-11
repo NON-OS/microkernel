@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `resume_user`: returns to U-mode with saved registers, refusing a frame
+//! with no kernel stack or one not taken from U-mode.
+
 use super::types::SavedUser;
 use crate::arch::riscv64::cpu::csr::SSTATUS_SPP;
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Backend`: one disk the block layer may ask, a static `Disk` row and a
+//! key within it, compared by row identity and key and shown by its probe
+//! log name.
+
 use core::fmt;
 
 use super::disk::Disk;

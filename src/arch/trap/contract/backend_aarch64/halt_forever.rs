@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `halt_forever`: masks DAIF on this CPU and loops on `wfi`.
+
 use core::arch::asm;
 
 // Mask DAIF on this CPU and wfi forever. SError can wake a single wfi;

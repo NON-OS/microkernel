@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `check`: the certificate of the manifest id must equal the BLAKE3 hash of
+//! the presented NONOS ID certificate bytes.
+
 use super::super::error::ManifestVerifyError;
 use super::super::schema::CapsuleManifest;
 use crate::crypto::hash::blake3_hash;

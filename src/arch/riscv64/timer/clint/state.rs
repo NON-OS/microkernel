@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The installed CLINT base: `set_clint_base`, `clint_base` and the
+//! `current_clint` the other calls use.
+
 use core::sync::atomic::{AtomicU64, Ordering};
 
 use super::constants::DEFAULT_BASE;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The clock page layout: magic, version and word indices (sequence, flags,
+//! counter rate, boot count, appearance epoch and more) that capsules read
+//! without a syscall.
+
 use core::sync::atomic::{fence, AtomicU64, Ordering};
 
 /// "NXCLKPG\0", little-endian: the page is the clock page.

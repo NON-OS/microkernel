@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Address space creation: `create_kernel_address_space` registers the
+//! kernel root and seeds its kernel-half PDPTs; `create_address_space`
+//! allocates a root, clones the kernel half and publishes the new ASID.
+
 use super::super::core::PagingManager;
 use super::super::directory;
 use super::kernel_half::seed_kernel_half_pdpts;

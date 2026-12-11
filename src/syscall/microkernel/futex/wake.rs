@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_futex_wake`: drains up to `count` live waiters (0 means all) from the
+//! caller (tgid, address) futex queue and wakes them after dropping the
+//! queue lock; returns the number woken.
+
 use alloc::vec::Vec;
 
 use super::queue::{ended, tgid_of, FUTEX_QUEUE};

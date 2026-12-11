@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `register_acpi_i2c`: registers ACPI I2C controllers and the firmware
+//! I2C-HID devices with the broker table, touchpads first and touchscreens
+//! left out, logging each pad found.
+
 use alloc::vec::Vec;
 
 use crate::arch::firmware_table::devices::{enumerate_gpio_controllers, enumerate_i2c_controllers};

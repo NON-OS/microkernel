@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `context_table_for`: the context table for a PCI bus, allocated and
+//! installed in the root table on the first device of the bus; `slot_of` maps
+//! a 128-bit entry index to its quadword slot.
+
 use super::table::root_table;
 use crate::arch::x86_64::iommu::tables::context::{entry_address, is_present, root_low};
 use crate::arch::x86_64::iommu::tables::frame::allocate_table;

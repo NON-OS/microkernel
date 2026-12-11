@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_nonos_install_capsule` starts the install capsule as
+//! `app.nonos_install` on port 4956 through the verified spawn path.
+
 use super::embed::{
     NONOS_INSTALL_ATTESTATION_BYTES, NONOS_INSTALL_ELF, NONOS_INSTALL_MANIFEST_BYTES,
     NONOS_INSTALL_NONOS_ID_CERT_BYTES,

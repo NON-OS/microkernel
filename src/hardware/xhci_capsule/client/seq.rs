@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The request of the xHCI client counter: `next_request_id` draws the next id
+//! from a static atomic through the lifecycle transport helper.
+
 use core::sync::atomic::AtomicU32;
 
 use crate::services::lifecycle::transport;

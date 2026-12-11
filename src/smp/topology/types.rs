@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Topology records: `CpuTopology` (logical CPUs, physical cores, NUMA
+//! nodes, SMT and x2APIC flags), per-CPU `CpuInfo` ids, and
+//! `MAX_NUMA_NODES`.
+
 #[derive(Debug, Clone, Copy)]
 pub struct CpuTopology {
     pub logical_cpus: usize,

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The memory check API: `init`, `set_protection_level` once initialized,
+//! and `validate_execute` for an address range.
+
 use super::super::error::SafetyResult;
 use super::super::types::{AccessType, ProtectionLevel};
 use super::state::MEMORY_SAFETY;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `reason`: the short log text for a VT-d bring-up failure, such as a
+//! unit firmware left enabled or an exhausted table allocator.
+
 use crate::arch::x86_64::iommu::types::VtdError;
 
 pub(super) fn reason(e: VtdError) -> &'static [u8] {

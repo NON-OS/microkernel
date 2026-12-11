@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! riscv64 fences: `fence`, `fence.i` and `sfence.vma` variants for all,
+//! one address, one ASID or both.
+
 use core::arch::asm;
 
 /*

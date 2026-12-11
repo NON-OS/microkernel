@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_input_proof_capsule` starts the input proof app as
+//! `app.input_proof` on port 4790 through the verified spawn path.
+
 use super::embed::{
     INPUT_PROOF_ATTESTATION_BYTES, INPUT_PROOF_ELF, INPUT_PROOF_MANIFEST_BYTES,
     INPUT_PROOF_NONOS_ID_CERT_BYTES,

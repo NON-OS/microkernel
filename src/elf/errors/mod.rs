@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ELF loader errors: re-exports `ElfError` and `ElfResult`.
+
 mod types;
 
 pub use types::{ElfError, ElfResult};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! aarch64 grant slot lookups: `find_by_intid`, `find_by_grant`, and `free`
+//! to clear a slot after its handler is unregistered.
+
 use core::sync::atomic::Ordering;
 
 use super::pending::{Entry, SLOTS};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `probe_extension` and the `has_*` helpers: whether the SBI firmware
+//! implements a given extension.
+
 use crate::arch::riscv64::sbi::base::probe_extension_base;
 use crate::arch::riscv64::sbi::SbiError;
 

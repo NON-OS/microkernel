@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `input_seq`: the count of input events posted to the ring.
+
 use core::sync::atomic::Ordering;
 
 use super::ring::SEQ;

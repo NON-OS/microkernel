@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MmioManager` lookups: `find_region` by address, `validate_access`, which
+//! admits an access only wholly inside a mapped region and aligned to its
+//! width, and the `regions` iterator.
+
 use super::super::super::error::{MmioError, MmioResult};
 use super::super::super::types::{fit, Fit, MmioRegion};
 use super::types::MmioManager;

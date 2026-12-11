@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `do_register`: reads a surface descriptor, checks and translates its
+//! frames, registers the surface for the process of the caller and returns its
+//! id, logging the display mode once.
+
 use crate::kernel_core::surface_registry::pin::register_check::register_owned;
 use crate::kernel_core::surface_registry::SurfaceDescriptor;
 use crate::process::current_pid;

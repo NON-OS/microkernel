@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `flush_one`: `sfence.vma` for one virtual address in every address
+//! space.
+
 use core::arch::asm;
 
 use crate::memory::addr::VirtAddr;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SmmManager::monitor_smi`: reads SMI_EN and SMI_STS, classifies the
+//! last SMI source, updates the SMI counters and lists verified handlers.
+
 use alloc::vec::Vec;
 use core::sync::atomic::Ordering;
 

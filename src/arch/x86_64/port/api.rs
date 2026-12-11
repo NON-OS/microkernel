@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Port handle constructors `port`, `port_read_only` and `port_write_only`
+//! for any `PortValue` width, and `get_stats` for the port I/O counters.
+
 use super::stats::{PortStats, PORT_STATS};
 use super::types::{Port, PortReadOnly, PortValue, PortWriteOnly};
 

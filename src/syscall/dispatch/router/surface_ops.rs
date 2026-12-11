@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Surface syscall routing: errno constants and `handle`, which sends each
+//! MkSurface call to its handler.
+
 use crate::kernel_core::surface_registry::RegistryError;
 use crate::syscall::dispatch::util::errno;
 use crate::syscall::numbers::SyscallNumber;

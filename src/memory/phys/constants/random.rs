@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SplitMix64 constants: the golden increment, the two mix multipliers, and
+//! the fallback seed.
+
 pub const SPLITMIX64_GOLDEN: u64 = 0x9e3779b97f4a7c15;
 pub const SPLITMIX64_MIX1: u64 = 0xbf58476d1ce4e5b9;
 pub const SPLITMIX64_MIX2: u64 = 0x94d049bb133111eb;

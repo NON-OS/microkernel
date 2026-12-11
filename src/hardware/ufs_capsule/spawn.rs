@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_ufs_capsule` spawns `driver.ufs0`
+//! on port 4238, verified by the baked trust anchor; marks it alive.
+//! Caps: IPC, Memory, Driver, DeviceEnum, Mmio, Dma, serial debug if built.
+
 use super::embed::{
     DRIVER_UFS_ATTESTATION_BYTES, DRIVER_UFS_ELF, DRIVER_UFS_MANIFEST_BYTES,
     DRIVER_UFS_NONOS_ID_CERT_BYTES,

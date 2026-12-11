@@ -14,4 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SMP statistics module stub: declares the alloc crate and holds no items.
+
 extern crate alloc;

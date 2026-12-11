@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `NodeIter` and `Fdt::nodes`: every node in document order, each with its
+//! the cell counts of the parent, stopping after the first walk error.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::limits::MAX_DEPTH;
 use crate::arch::fdt::parser::Fdt;

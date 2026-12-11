@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Handoff constants: `HANDOFF_MAGIC`, `HANDOFF_VERSION`, the command
+//! line limit with its check and truncation, and the `flags` bits the
+//! loader sets (W^X, NXE, SMEP, SMAP, UMIP and more).
+
 pub const HANDOFF_MAGIC: u32 = 0x4E_4F_4E_4F;
 pub const HANDOFF_VERSION: u16 = 2;
 pub const MAX_CMDLINE_LEN: usize = 4096;

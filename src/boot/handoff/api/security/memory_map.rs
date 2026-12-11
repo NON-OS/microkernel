@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The handoff memory map check: requires the kernel
+//! `MemoryMapEntry` size and a map window the direct map can reach.
+
 use core::mem::size_of;
 
 use super::super::super::types::map_window::map_window;

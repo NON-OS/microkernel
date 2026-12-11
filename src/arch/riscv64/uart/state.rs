@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The console UART base: QEMU virt 16550 until `init_uart` records the
+//! those of device tree, with `set_uart_base` and `uart_base`.
+
 use core::sync::atomic::{AtomicU64, Ordering};
 
 /// QEMU virt 16550 until init_uart records those of the device tree.

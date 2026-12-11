@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_usb_mic_capsule` spawns the `driver.usb_mic0`
+//! capsule on port 4520, verified by the baked trust anchor, and
+//! marks it alive. Caps: IPC, Memory, serial debug if built.
+
 use super::embed::{
     DRIVER_USB_MIC_ATTESTATION_BYTES, DRIVER_USB_MIC_ELF, DRIVER_USB_MIC_MANIFEST_BYTES,
     DRIVER_USB_MIC_NONOS_ID_CERT_BYTES,

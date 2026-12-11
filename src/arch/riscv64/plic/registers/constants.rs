@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PLIC register-map offsets and strides, the source and hart limits and
+//! the default base address.
+
 pub(super) const PRIORITY_BASE: u64 = 0x0000;
 pub(super) const PENDING_BASE: u64 = 0x1000;
 pub(super) const ENABLE_BASE: u64 = 0x2000;

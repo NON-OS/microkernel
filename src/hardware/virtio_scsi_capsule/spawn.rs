@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_virtio_scsi_capsule` spawns `driver.virtio_scsi0`
+//! on port 4292, verified by the baked trust anchor; marks it alive.
+//! Caps: CoreExec, IPC, Memory, Driver, DeviceEnum, Mmio, Dma (+ debug).
+
 use super::embed::{
     DRIVER_VIRTIO_SCSI_ATTESTATION_BYTES, DRIVER_VIRTIO_SCSI_ELF,
     DRIVER_VIRTIO_SCSI_MANIFEST_BYTES, DRIVER_VIRTIO_SCSI_NONOS_ID_CERT_BYTES,

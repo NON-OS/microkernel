@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `unlink_path`: resolves the parent directory of a path and unlinks the name
+//! from it.
+
 use super::dir_unlink::unlink;
 use super::read_node::read_node;
 use super::resolve::resolve;

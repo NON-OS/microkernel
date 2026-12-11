@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_shell` starts the desktop shell capsule through `boot::capsule`
+//! when its feature is on.
+
 #[cfg(feature = "nonos-capsule-desktop-shell")]
 pub(super) fn spawn_shell() {
     use crate::userspace::capsule_desktop_shell as c;

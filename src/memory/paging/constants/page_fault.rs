@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! x86_64 page-fault error code bits: present, write, user, reserved,
+//! instruction fetch, protection key and shadow stack.
+
 pub const PF_PRESENT: u64 = 1 << 0;
 pub const PF_WRITE: u64 = 1 << 1;
 pub const PF_USER: u64 = 1 << 2;

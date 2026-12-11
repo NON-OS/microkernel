@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sha3_256_hash`: the unified surface SHA3-256 digest.
+
 use super::Hash256;
 use crate::crypto::hash::sha3::Sha3_256;
 

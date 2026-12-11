@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `AffinePoint` on P-256: identity and generator, SEC1 compressed and
+//! uncompressed decoding and encoding, and conversion to projective form.
+
 use super::super::{FieldElement, P256_A, P256_B, P256_GX, P256_GY};
 use super::types::{AffinePoint, ProjectivePoint};
 

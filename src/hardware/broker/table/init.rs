@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Broker table setup: `init_from_pci` builds records and kernel PCI handles
+//! from the scan and installs them; `register_platform_device` appends a
+//! non-PCI record under a fresh id.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

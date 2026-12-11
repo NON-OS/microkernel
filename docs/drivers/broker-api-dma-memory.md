@@ -16,7 +16,7 @@ as a receive buffer) (`userland/libc/src/broker/dma.rs:22-46`). The direction is
 enforced by the IOMMU where one confines the device; set neither for a ring.
 `validate` refuses HIGH with DMA32, COHERENT with WC, the two directions
 together, and a length that is zero or not a multiple of 4096
-(`src/hardware/broker/dma/map/validate.rs:39-55`).
+(`src/hardware/broker/dma/map/validate.rs:43-59`).
 
 One grant may not exceed the page ceiling of the class of the device, from
 `dma_page_limit_for_class` (`src/hardware/broker/dma/limits.rs:27-47`):

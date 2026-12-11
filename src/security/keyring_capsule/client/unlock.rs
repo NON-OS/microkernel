@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `unlock`: asks the keyring capsule to unlock a key by id for the gated
+//! caller pid.
+
 use super::super::capability;
 use super::super::error::KeyringCapsuleError;
 use super::super::protocol::encode_unlock;

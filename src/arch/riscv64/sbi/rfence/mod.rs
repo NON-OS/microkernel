@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The SBI remote fence extension: remote `fence.i`, `sfence.vma` and
+//! `sfence.vma` by ASID.
+
 mod ext;
 mod fence_i;
 mod sfence_vma;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Checked MMIO reads `read8` through `read64`: each validates the access
+//! against the mapped regions of the manager and performs it with the manager
+//! lock held so no unmap can race it.
+
 use super::super::constants::*;
 use super::super::error::MmioResult;
 use super::super::ops;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Firmware region handling: `region_from_firmware` maps memory-map codes to
+//! `RegionKind`, `managed_span` bounds the usable pages, plus section
+//! logging and `layout_summary`.
+
 use super::super::constants::*;
 use super::super::types::{Region, RegionKind};
 use super::align::{align_down, align_up};

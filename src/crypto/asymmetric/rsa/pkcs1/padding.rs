@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `pkcs1_pad_type1`: builds the 00 01 FF..FF 00 block around the
+//! digest info, refusing data that leaves fewer than 11 bytes of padding.
+
 use crate::crypto::{CryptoError, CryptoResult};
 use alloc::vec::Vec;
 

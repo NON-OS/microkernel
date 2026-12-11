@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `raw_out16`: the x86 `out dx, ax` port write behind a broker PIO grant.
+
 /// # Safety
 /// `port` lies in a port grant the broker resolved for this access.
 #[inline]

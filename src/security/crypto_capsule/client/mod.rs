@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The crypto capsule kernel-side client: hashing, AEAD, HMAC, HKDF,
+//! X25519, Ed25519 verify and health check calls, each sent as an IPC
+//! request over the shared transport.
+
 mod aead_aes256_gcm;
 mod aead_chacha20_poly1305;
 mod aead_op;

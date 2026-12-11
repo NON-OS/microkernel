@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Ed25519 group operations: point add and convert, pack and unpack,
+//! constant-time base multiply, variable-time multiply and the
+//! large-order check.
+
 pub(super) mod ops;
 mod pack;
 mod scalarmult;

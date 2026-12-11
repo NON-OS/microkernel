@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `KernelStack` and `IrqStack`: 16-byte aligned fixed-size stack buffers
+//! with their sizes and base and top addresses.
+
 pub const KERNEL_STACK_SIZE: usize = 32768;
 pub const IRQ_STACK_SIZE: usize = 8192;
 

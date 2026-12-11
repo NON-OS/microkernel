@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Key store queries: `KeyInfo` without the material, `get_key_info`,
+//! listing all or by owning module, lookup by fingerprint, and the total
+//! and active counts.
+
 extern crate alloc;
 
 use super::errors::{KeyError, KeyResult};

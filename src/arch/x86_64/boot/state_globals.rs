@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The boot state atomics: current stage, error code, completion flag,
+//! boot TSC, exception count and `STAGE_TSC`, the TSC stamp of each stage.
+
 use core::sync::atomic::{AtomicBool, AtomicU64, AtomicU8};
 
 use super::stage::BootStage;

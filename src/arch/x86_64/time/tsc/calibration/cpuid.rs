@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `get_cpuid_frequency`: reads CPUID leaves 0, 1, 0x15 and 0x16 and
+//! returns the TSC frequency they enumerate, within the accepted range,
+//! or `None` when the part reports no ratio.
+
 use super::super::asm::{cpuid, cpuid_max_leaf};
 use super::super::constants::{MAX_FREQUENCY, MIN_FREQUENCY};
 use super::math::{cpuid_tsc_hz, family_model, vendor_from_leaf0};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PerformanceMetrics`: average config read and write latency,
+//! enumeration throughput and interrupt rate.
+
 #[derive(Debug, Clone)]
 pub struct PerformanceMetrics {
     pub avg_config_read_ns: u64,

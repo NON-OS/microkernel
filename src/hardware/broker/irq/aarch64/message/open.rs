@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Message bind `open`: maps the MSI doorbell for the device, takes vectors
+//! from the controller with their slots and handlers, programs the function
+//! and enables the vectors, in reversible order.
+
 use crate::arch::aarch64::gic::msi::{self, MsiError};
 use crate::hardware::broker::irq::types::IrqBindError;
 use crate::hardware::broker::pci_index::PciHandle;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BootInfo` methods: total available memory, the filled memory map,
+//! bounded region recording and the first usable address past the kernel.
+
 use super::memory::{MemoryRegion, MemoryType};
 use super::types::BootInfo;
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `UsbHidError`: the USB HID driver capsule failure kinds, from a dead or
+//! stale device to transport, protocol and short-reply errors.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UsbHidError {
     Dead,

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Pending reply state: the `PENDING` map of per-server caller queues and a
+//! lock-free `LAST_SERVED` table of the correlation each server dequeued
+//! last, read by the reply redirect to pair a reply with its call.
+
 extern crate alloc;
 
 use alloc::collections::{BTreeMap, VecDeque};

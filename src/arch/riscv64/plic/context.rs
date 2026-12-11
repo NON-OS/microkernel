@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PlicContext`: one hart S-mode PLIC context (2h + 1), with per-hart
+//! enable, disable, threshold, claim and complete, and `init_plic_hart`.
+
 use super::registers::{current_plic, set_threshold, PlicResult};
 
 pub struct PlicContext {

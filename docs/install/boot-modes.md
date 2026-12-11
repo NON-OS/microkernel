@@ -114,7 +114,7 @@ The menu has no development entry, on purpose. A loader built with the developme
   - Bit 11: `INSTALL_REQUESTED` and `handoff_flag`, `nonos-bootloader/src/handoff/types/install.rs:44-48`.
   - Setup starts on Install: `mode_sel`, `userland/capsule_setup_wizard/src/state.rs:70`.
 - How the kernel learns the mode
-  - The mode bits: `PROFILE_RECOVERY`, `src/boot/handoff/types/constants.rs:51-54`.
+  - The mode bits: `PROFILE_RECOVERY`, `src/boot/handoff/types/constants.rs:55-58`.
   - The reading order and the no-handoff default: `boot_profile`, `src/boot/handoff/api/profile.rs:60-75`.
   - The process stat header: `BOOT_PROFILE_HARDENED`, `src/syscall/microkernel/procstat_header.rs:66-69`.
   the splash of - The Terminal: `os_line`, `userland/capsule_terminal/src/paint/fetch_boot.rs:17-35`.

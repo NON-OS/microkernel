@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_debug_info`: reads DR6 and decodes the four breakpoint hits, the
+//! single step bit and the task switch bit into `DebugInfo`.
+
 use super::types::DebugInfo;
 
 pub(crate) fn read_debug_info() -> DebugInfo {

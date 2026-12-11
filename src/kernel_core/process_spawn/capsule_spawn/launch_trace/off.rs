@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The launch trace hooks without `nonos-launch-trace`: a zero-sized
+//! `Trace` and empty inline bodies that compile away.
+
 /*
  * The hooks as a build without `nonos-launch-trace` sees them: a zero-sized
  * handle and empty bodies, inlined away at every call site.

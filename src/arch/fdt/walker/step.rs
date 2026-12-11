@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Walker::next_event`: decodes the next token into an `Event`, treating a
+//! missing `FDT_END`, misalignment, overdepth or imbalance as errors.
+
 use crate::arch::fdt::endian::be_u32;
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::limits::MAX_DEPTH;

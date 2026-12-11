@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MultibootManager` accessors: init flag, platform, parsed info, stats,
+//! command line, loader name, memory map, framebuffer, modules and RSDP.
+
 extern crate alloc;
 
 use alloc::string::String;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! VT-d unit enabling: firmware release, invalidation queue start, root
+//! table install, translation enable and the combined `bring_into_service`.
+
 mod firmware_remap;
 mod invalidation;
 mod release;

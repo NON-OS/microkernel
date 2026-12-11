@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Lab build network spawns: `spawn_raw` starts `net.raw` after the lab
+//! card driver, and `spawn_probe` starts the lab probe after `net.raw`,
+//! each only when its feature is on.
+
 /* net.raw, the raw sockets of a lab build: after the driver of the lab card, which the
  * drivers start before the network does. No other build has it. */
 #[cfg(feature = "nonos-capsule-net-raw")]

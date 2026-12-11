@@ -11,6 +11,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The ELF loader core: header parsing, entry check, image and segment
+//! mapping, writable ranges, relative relocations and RELRO enforcement.
+
 mod entry;
 mod image_pages;
 mod load_segment;

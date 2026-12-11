@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The sd text-replace tool capsule baked ELF, ID cert, signed manifest and
+//! attestation trailer (`SD_*`), empty without `nonos-capsule-sd`; an empty
+//! built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-sd")]
 pub(crate) const SD_ELF: crate::kernel_core::capsule_piece::Piece =
     crate::capsule_elf!("../../../userland/capsule_sd/target/", "/release/sd", "sd");

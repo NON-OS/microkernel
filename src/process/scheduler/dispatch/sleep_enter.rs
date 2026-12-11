@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `enter_sleep`: under the process state lock, leaves the run queue, sets
+//! the state to sleeping and records the wake deadline together, skipping
+//! dead processes and stale wake tokens.
+
 use super::run_queue::remove_from_run_queue;
 use super::sleep_table::SLEEPING_PROCESSES;
 use super::wake_gen::wake_slot;

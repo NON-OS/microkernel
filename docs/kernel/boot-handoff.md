@@ -14,7 +14,7 @@ The jump itself is `nonos_arch_handoff_jump` (`nonos-bootloader/src/arch/x86_64/
 
 ## The handoff structure
 
-The [boot handoff](../overview/glossary-amnesic-boot.md#boot-handoff) is one `#[repr(C)]` structure, `BootHandoffV1`, defined identically on both sides (`src/boot/handoff/types/handoff.rs:28-46`, `nonos-bootloader/src/handoff/types/handoff.rs:28-47`). Its first fields are `magic`, `version` and `size`. The constants file holds the magic value `0x4E4F4E4F`, the layout version 2 and `MAX_CMDLINE_LEN` (`src/boot/handoff/types/constants.rs:17-19`).
+The [boot handoff](../overview/glossary-amnesic-boot.md#boot-handoff) is one `#[repr(C)]` structure, `BootHandoffV1`, defined identically on both sides (`src/boot/handoff/types/handoff.rs:28-46`, `nonos-bootloader/src/handoff/types/handoff.rs:28-47`). Its first fields are `magic`, `version` and `size`. The constants file holds the magic value `0x4E4F4E4F`, the layout version 2 and `MAX_CMDLINE_LEN` (`src/boot/handoff/types/constants.rs:21-23`).
 
 | Field | What it carries |
 |---|---|
@@ -31,7 +31,7 @@ The [boot handoff](../overview/glossary-amnesic-boot.md#boot-handoff) is one `#[
 | `firmware` | device firmware blobs read from the boot medium |
 | `cmdline_ptr` | an optional kernel command line |
 
-The `flags` word uses these bits, as listed in the `flags` module (`src/boot/handoff/types/constants.rs:33-57`):
+The `flags` word uses these bits, as listed in the `flags` module (`src/boot/handoff/types/constants.rs:37-61`):
 
 | Bit | Name | Meaning |
 |---|---|---|
@@ -55,24 +55,24 @@ The loader `build_handoff_flags` sets the framebuffer, ACPI, Secure Boot, attest
 
 A few sizes are fixed by the code:
 
-- Each memory map entry is a `MemoryMapEntry`: type, padding, physical start, virtual start, page count and attributes, 40 bytes in all (`src/boot/handoff/types/memory.rs:42-49`). Only entries of type `CONVENTIONAL`, 7, count as usable RAM (`src/boot/handoff/types/memory.rs:25`).
+- Each memory map entry is a `MemoryMapEntry`: type, padding, physical start, virtual start, page count and attributes, 40 bytes in all (`src/boot/handoff/types/memory.rs:46-53`). Only entries of type `CONVENTIONAL`, 7, count as usable RAM (`src/boot/handoff/types/memory.rs:29`).
 - The `AttestPolicy` block is asserted at build time to be 176 bytes (`nonos-bootloader/src/handoff/types/security.rs:68`).
 - The firmware table holds at most `MAX_FIRMWARE_ENTRIES`, 64 (`src/boot/handoff/types/firmware.rs:17`).
-- The command line is read up to `MAX_CMDLINE_LEN`, 4096 bytes (`src/boot/handoff/types/constants.rs:19`). The `cmdline` reader returns nothing for a pointer above 48 bits or for a control byte other than tab, line feed or carriage return (`src/boot/handoff/types/handoff.rs:79-112`).
+- The command line is read up to `MAX_CMDLINE_LEN`, 4096 bytes (`src/boot/handoff/types/constants.rs:23`). The `cmdline` reader returns nothing for a pointer above 48 bits or for a control byte other than tab, line feed or carriage return (`src/boot/handoff/types/handoff.rs:79-112`).
 
 ## What the kernel checks
 
-`init_handoff` accepts the handoff once and checks it in this order (`src/boot/handoff/api/init.rs:40-72`):
+`init_handoff` accepts the handoff once and checks it in this order (`src/boot/handoff/api/init.rs:44-76`):
 
 1. The pointer is non-zero, 8-byte aligned and canonical.
 2. `magic`, `version` and `size` match this kernel `BootHandoffV1` exactly.
-3. Three pointers fit in 48 bits, the `MAX_PHYS_PTR` limit (`src/boot/handoff/api/init.rs:28`): the framebuffer when `FB_AVAILABLE` is set, the memory map, and the RSDP when `ACPI_AVAILABLE` is set. Otherwise the result is `InvalidData` (`src/boot/handoff/api/init.rs:74-85`).
-4. `validate_security` runs four checks (`src/boot/handoff/api/security/orchestrator.rs:21-27`). The random seed must not be all zero, or the result is `WeakEntropy` (`src/boot/handoff/api/security/entropy.rs:20-25`). When a memory map is present, its entry size must equal the kernel, or the result is `MemoryMapEntrySize` (`src/boot/handoff/api/security/memory_map.rs:26-28`). When `FB_AVAILABLE` is set, the framebuffer needs a non-zero width, height and stride, a stride of at least one row of pixels, and a frame that fits its size, or the result is `FramebufferGeometry` (`src/boot/handoff/api/security/framebuffer.rs:20-47`). The entry point must lie inside the 256 MiB `KERNEL_IMAGE_WINDOW` above `KERNEL_BASE`, or in the low half above 1 MiB (`src/boot/handoff/api/security/entry_point.rs:24-36`).
+3. Three pointers fit in 48 bits, the `MAX_PHYS_PTR` limit (`src/boot/handoff/api/init.rs:32`): the framebuffer when `FB_AVAILABLE` is set, the memory map, and the RSDP when `ACPI_AVAILABLE` is set. Otherwise the result is `InvalidData` (`src/boot/handoff/api/init.rs:78-89`).
+4. `validate_security` runs four checks (`src/boot/handoff/api/security/orchestrator.rs:25-31`). The random seed must not be all zero, or the result is `WeakEntropy` (`src/boot/handoff/api/security/entropy.rs:23-28`). When a memory map is present, its entry size must equal the kernel, or the result is `MemoryMapEntrySize` (`src/boot/handoff/api/security/memory_map.rs:29-31`). When `FB_AVAILABLE` is set, the framebuffer needs a non-zero width, height and stride, a stride of at least one row of pixels, and a frame that fits its size, or the result is `FramebufferGeometry` (`src/boot/handoff/api/security/framebuffer.rs:24-51`). The entry point must lie inside the 256 MiB `KERNEL_IMAGE_WINDOW` above `KERNEL_BASE`, or in the low half above 1 MiB (`src/boot/handoff/api/security/entry_point.rs:28-40`).
 5. A second call fails with `AlreadyInitialized`.
 
-Each failure is one `HandoffError` with a fixed text, such as `Invalid handoff magic value` or `Bootloader entropy seed is all zero` (`src/boot/handoff/api/error/handoff_error.rs:20-47`). A version or size mismatch is a refusal, so a loader and a kernel built for different handoff versions do not boot together.
+Each failure is one `HandoffError` with a fixed text, such as `Invalid handoff magic value` or `Bootloader entropy seed is all zero` (`src/boot/handoff/api/error/handoff_error.rs:24-51`). A version or size mismatch is a refusal, so a loader and a kernel built for different handoff versions do not boot together.
 
-On failure `kernel_entry` prints `[NONOS] Handoff FAIL` and `[NONOS] Handoff ERR:` with the error text on the [serial console](../overview/glossary-rollback-index.md#serial-console), then calls `vga_fallback` (`src/nonos_main.rs:79-88`). `vga_fallback` writes `NONOS <version> <channel> - No framebuffer available` into the legacy VGA text buffer at `0xB8000` and halts (`src/entry/fallback.rs:14-43`). The comment of the panic handler says the VGA text buffer is invisible on UEFI machines, which is why the handler also calls `panic_screen` (`src/boot/panic/handler.rs:54-57`). A refused handoff has no such step: its only mark on the framebuffer is the breadcrumb segment described below. What a given panel shows here was not tested on hardware in this release. See [panic and boot stop](panic-and-boot-stop.md).
+On failure `kernel_entry` prints `[NONOS] Handoff FAIL` and `[NONOS] Handoff ERR:` with the error text on the [serial console](../overview/glossary-rollback-index.md#serial-console), then calls `vga_fallback` (`src/nonos_main.rs:83-92`). `vga_fallback` writes `NONOS <version> <channel> - No framebuffer available` into the legacy VGA text buffer at `0xB8000` and halts (`src/entry/fallback.rs:17-46`). The comment of the panic handler says the VGA text buffer is invisible on UEFI machines, which is why the handler also calls `panic_screen` (`src/boot/panic/handler.rs:58-61`). A refused handoff has no such step: its only mark on the framebuffer is the breadcrumb segment described below. What a given panel shows here was not tested on hardware in this release. See [panic and boot stop](panic-and-boot-stop.md).
 
 ## Kernel entry
 
@@ -90,7 +90,7 @@ flowchart TD
 
 The kernel image is entered at `_start` (`src/arch/x86_64/asm/start.S:10-45`). It masks interrupts, writes `NX64` to the COM1 port `0x3F8`, resets the x87 unit, sets CR0 and CR4 for SSE, aligns the stack and calls `kernel_entry`.
 
-`kernel_entry` (`src/nonos_main.rs:52-95`) paints the first breadcrumb, writes `R` to COM1, starts the serial console, validates the handoff, runs `init_core_systems`, prints the security status and enters the microkernel.
+`kernel_entry` (`src/nonos_main.rs:56-99`) paints the first breadcrumb, writes `R` to COM1, starts the serial console, validates the handoff, runs `init_core_systems`, prints the security status and enters the microkernel.
 
 The breadcrumbs are a strip of segments along the top of the framebuffer, each 180 pixels wide and 10 pixels tall with 20 pixels between them, written by `paint` straight to the framebuffer through the mapping of the loader (`src/boot/entry_marker.rs:25-35`). The header of the module says what `paint` is for: a machine with no serial console, where the strip records how far the kernel got before any other output exists (`src/boot/entry_marker.rs:17-35`). `paint` checks every geometry field first, since it may be handed the raw, unchecked handoff (`src/boot/entry_marker.rs:37-47`).
 
@@ -103,17 +103,17 @@ The breadcrumbs are a strip of segments along the top of the framebuffer, each 1
 
 `paint` writes the value as it is, without converting it to the pixel format of the panel, so the colour seen depends on that format. Read the position of the segment, then its colour.
 
-Inside `init_core_systems`, just before `init_platform_baseline` draws the boot session nonce and the token signing key, `apply_boot_seed` feeds the 32-byte seed to the kernel random generator through `seed_from_bootloader`, then `wipe_boot_seed` overwrites the seed in the handoff page (`src/entry/security.rs:32-61`, `src/boot/handoff/api/cleanup.rs:31-45`). After `init_core_systems`, `log_security_status` prints whether the kernel signature was verified and whether Secure Boot is on. The seed itself is never printed. The measurements stay readable for the life of the system; only the seed is secret.
+Inside `init_core_systems`, just before `init_platform_baseline` draws the boot session nonce and the token signing key, `apply_boot_seed` feeds the 32-byte seed to the kernel random generator through `seed_from_bootloader`, then `wipe_boot_seed` overwrites the seed in the handoff page (`src/entry/security.rs:32-61`, `src/boot/handoff/api/cleanup.rs:35-49`). After `init_core_systems`, `log_security_status` prints whether the kernel signature was verified and whether Secure Boot is on. The seed itself is never printed. The measurements stay readable for the life of the system; only the seed is secret.
 
 ## Core systems
 
-`init_core_systems` runs on the boot CPU with interrupts masked until its fifth step (`src/boot/main/core_init/init_core_systems.rs:24-70`):
+`init_core_systems` runs on the boot CPU with interrupts masked until its fifth step (`src/boot/main/core_init/init_core_systems.rs:28-74`):
 
 1. The serial console, the boot timestamp and the clock anchor. See [timers](timers.md).
 2. `init_cpu_tables`: the GDT, the SYSCALL registers, an early IDT, the 64 MiB bootstrap heap and the full IDT (`src/boot/main/core_init/cpu_tables.rs:26-48`).
-3. `init_acpi_tables`: the RSDP from the handoff, the ACPI parse, the power button, and a TSC calibration against the ACPI PM timer when no rate is known yet (`src/boot/main/core_init/acpi_tables.rs:19-33`). The tables are on [PCI and ACPI](pci-and-acpi.md).
-4. The local APIC, the idle-timer fix and the 100 Hz preemption timer. A failure in `install_on_bsp` stops the boot (`src/boot/main/core_init/init_core_systems.rs:42-44`).
-5. `sti`, memory encryption detection, the PCI scan, `apply_boot_seed`, and `init_platform_baseline`: BAR assignment, the device broker, the entropy source, the boot session nonce and the [capability token](../overview/glossary-boot-root-record.md#capability-token) signing key (`src/kernel_core/init/platform/baseline.rs:35-61`).
+3. `init_acpi_tables`: the RSDP from the handoff, the ACPI parse, the power button, and a TSC calibration against the ACPI PM timer when no rate is known yet (`src/boot/main/core_init/acpi_tables.rs:23-37`). The tables are on [PCI and ACPI](pci-and-acpi.md).
+4. The local APIC, the idle-timer fix and the 100 Hz preemption timer. A failure in `install_on_bsp` stops the boot (`src/boot/main/core_init/init_core_systems.rs:46-48`).
+5. `sti`, memory encryption detection, the PCI scan, `apply_boot_seed`, and `init_platform_baseline`: BAR assignment, the device broker, the entropy source, the boot session nonce and the [capability token](../overview/glossary-boot-root-record.md#capability-token) signing key (`src/kernel_core/init/platform/baseline.rs:39-65`).
 
 ## Microkernel init
 
@@ -134,13 +134,13 @@ Inside `init_core_systems`, just before `init_platform_baseline` draws the boot 
 | `init_device_routing`, `init_process_runtime` (`src/kernel_core/init/entry/microkernel_init.rs:76-77`) | device interrupt routing, then the process tables and the ELF loader |
 | `start_secondary_cpus` (`src/kernel_core/init/entry/microkernel_init.rs:85`) | starts every other CPU; see [scheduler and SMP](scheduler-and-smp.md) |
 
-Not every stage stops the boot. `init_core_services`, `init_vm_and_protection` and `init_extended_state` stop it on failure through `fatal`, which calls `boot::stop` for a [boot stop](../overview/glossary-amnesic-boot.md#boot-stop) (`src/kernel_core/init/entry/fatal.rs:19-22`). A missing boot nonce, an unarmed stack guard and a failed device routing step each print a warning and the boot goes on. A failed self test prints `[CRYPTO-POST] FAIL` with the primitive name and the boot also goes on: `run_selftest` returns whether all four passed (`src/crypto/application/certification/selftest.rs:43-62`), and `microkernel_init` discards that answer (`src/kernel_core/init/entry/microkernel_init.rs:58`). The full list of steps that stop the boot is on [panic and boot stop](panic-and-boot-stop.md).
+Not every stage stops the boot. `init_core_services`, `init_vm_and_protection` and `init_extended_state` stop it on failure through `fatal`, which calls `boot::stop` for a [boot stop](../overview/glossary-amnesic-boot.md#boot-stop) (`src/kernel_core/init/entry/fatal.rs:22-25`). A missing boot nonce, an unarmed stack guard and a failed device routing step each print a warning and the boot goes on. A failed self test prints `[CRYPTO-POST] FAIL` with the primitive name and the boot also goes on: `run_selftest` returns whether all four passed (`src/crypto/application/certification/selftest.rs:43-62`), and `microkernel_init` discards that answer (`src/kernel_core/init/entry/microkernel_init.rs:58`). The full list of steps that stop the boot is on [panic and boot stop](panic-and-boot-stop.md).
 
 ## From init to the first capsule
 
-`microkernel_main` runs two refusals first (`src/kernel_core/init/entry/microkernel_main.rs:22-61`). If the person asked to install and the image has no installer, the boot stops with a notice. If the kernel check of the bootloader refused it or had nothing to check, the boot stops with a notice. Both are on [panic and boot stop](panic-and-boot-stop.md).
+`microkernel_main` runs two refusals first (`src/kernel_core/init/entry/microkernel_main.rs:26-65`). If the person asked to install and the image has no installer, the boot stops with a notice. If the kernel check of the bootloader refused it or had nothing to check, the boot stops with a notice. Both are on [panic and boot stop](panic-and-boot-stop.md).
 
-It then waits 2500 ms by `uptime_ms` so the boot log can be read (`src/kernel_core/init/entry/microkernel_main.rs:34`), creates the `init` process at `High` priority, gives it an address space and a kernel stack, and calls `run_init`.
+It then waits 2500 ms by `uptime_ms` so the boot log can be read (`src/kernel_core/init/entry/microkernel_main.rs:38`), creates the `init` process at `High` priority, gives it an address space and a kernel stack, and calls `run_init`.
 
 `run_init` applies the boot profile and spawns the capsules in a fixed order: the RAM file system, the core services that need it, the display core, the drivers, the virtual file system, the network, the desktop, the marketplace and the apps (`src/userspace/init/entry.rs:20-48`). Afterwards `init` lowers itself to `Low` priority and stays as the supervisor. Spawning is described on [processes and spawn](processes-and-spawn.md).
 
@@ -149,7 +149,7 @@ The boot profile changes what starts. `network` is true only for Standard and Ha
 ## Limits
 
 - The handoff is x86_64 and UEFI only. The aarch64 `kernel_entry` takes a device tree pointer instead (`src/arch/aarch64/boot/entry.rs:31-32`); see [aarch64](../architectures/aarch64.md).
-- The CPU count in the kernel summary of the handoff is fixed at one by `cpus` (`src/boot/handoff/kernel_handoff/x86_64/builders.rs:43-45`). The real count comes from the ACPI MADT during SMP bring-up.
+- The CPU count in the kernel summary of the handoff is fixed at one by `cpus` (`src/boot/handoff/kernel_handoff/x86_64/builders.rs:47-49`). The real count comes from the ACPI MADT during SMP bring-up.
 - The checks above are about structure. Whether the kernel image was signed and attested is decided by the loader, which also measures it into PCR 9 when it finds a TPM measuring; the later check of the kernel covers the loader, not the kernel. See [boot chain and signatures](../security/boot-chain-and-signatures.md).
 
 ## See also

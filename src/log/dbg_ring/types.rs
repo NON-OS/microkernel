@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Debug ring layout: the 4096-entry `DbgRing` with magic and head, and
+//! `DbgEntry`, all-atomic fields so writers and readers may race.
+
 use core::sync::atomic::{AtomicU32, AtomicU8};
 
 pub(super) const RING_LEN: usize = 4096;

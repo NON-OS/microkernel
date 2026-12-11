@@ -47,7 +47,7 @@ Part of [Threat model](threat-model.md).
   `userland/capsule_linux/src/linux/install/route_read.rs:84-94`).
 - Seeing that NONOS runs Nym and Tor. Both anonymity transports start on
   every boot that starts the network stack, whatever the choice (`spawn_nym` and
-  `spawn_anon` in `src/userspace/init/spawn_plan/network/spawn.rs:17-29`).
+  `spawn_anon` in `src/userspace/init/spawn_plan/network/spawn.rs:21-33`).
   net.nym reaches for a gateway from its serve loop while idle (`_start` in
   `userland/capsule_net_nym/src/main.rs:48-63`), and net.anon fetches its
   directory, opens a link to a guard and builds a circuit while idle (`idle` in
@@ -68,4 +68,4 @@ Part of [Threat model](threat-model.md).
   `src/security/hardening/spectre_mitigations/report.rs:22-44`). This model
   claims nothing beyond that.
 - A kernel panic. It halts every CPU without the ZeroState wipe (`panic` in
-  `src/boot/panic/handler.rs:41-64`).
+  `src/boot/panic/handler.rs:45-68`).

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The physical allocator constants: bitmap limits, page sizes, helpers and
+//! SplitMix64 seeds.
+
 mod bitmap;
 mod helpers;
 mod pages;

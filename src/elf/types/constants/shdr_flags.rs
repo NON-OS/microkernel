@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ELF section header flag bits: `SHF_WRITE`, `SHF_ALLOC`, `SHF_EXECINSTR`
+//! and `SHF_TLS`.
+
 pub const SHF_WRITE: u64 = 1 << 0;
 pub const SHF_ALLOC: u64 = 1 << 1;
 pub const SHF_EXECINSTR: u64 = 1 << 2;

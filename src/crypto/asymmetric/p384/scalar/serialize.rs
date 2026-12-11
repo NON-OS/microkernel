@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! P-384 scalar encoding: `from_bytes` accepts 48 big-endian bytes below
+//! n, with the matching `to_bytes` and a reducing decode.
+
 use super::arithmetic::reduce;
 use super::compare::is_valid;
 use super::types::Scalar;

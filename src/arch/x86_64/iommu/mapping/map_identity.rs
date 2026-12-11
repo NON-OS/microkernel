@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `map_identity`: identity maps a physical range into second-level tables
+//! with leaves of 4 KiB, 2 MiB or 1 GiB, rounding the end up to a leaf;
+//! used for the reserved memory regions firmware lists for a device.
+
 use crate::arch::x86_64::iommu::globals::snoop_control;
 use crate::arch::x86_64::iommu::tables::sl_pte::{leaf, level_span, SL_LARGE};
 use crate::arch::x86_64::iommu::tables::touched::Touched;

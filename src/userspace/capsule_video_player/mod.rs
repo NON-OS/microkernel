@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The video player app capsule, service `app.video_player`: its baked
+//! artifacts, the spawn entry and window instances and its lifecycle state.
+
 mod embed;
 mod spawn;
 mod state;

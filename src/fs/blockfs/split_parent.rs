@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `split_parent`: trims trailing slashes and splits a path into parent and
+//! final name, refusing an empty name with `InvalidName`.
+
 use super::BlockFsError;
 
 pub(super) fn split_parent(path: &[u8]) -> Result<(&[u8], &[u8]), BlockFsError> {

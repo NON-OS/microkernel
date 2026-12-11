@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BigUint` queries: zero, one, odd and even tests, `bits`, `limbs`
+//! and `num_limbs`.
+
 use super::types::{BigUint, LIMB_BITS};
 
 impl BigUint {

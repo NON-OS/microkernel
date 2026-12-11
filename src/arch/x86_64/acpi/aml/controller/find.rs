@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `find_i2c_controller_devices`: the device scopes in one AML block whose
+//! `_HID` names an LPSS I2C host controller.
+
 use alloc::vec::Vec;
 
 use crate::arch::x86_64::acpi::aml::scan::{find_devices, DeviceScope};

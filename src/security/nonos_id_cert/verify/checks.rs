@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Certificate policy checks: rejects a stale trust anchor epoch, a revoked
+//! serial or NONOS ID, and, given a time, a certificate outside its
+//! validity window.
+
 use crate::security::nonos_trust_anchor::NonosTrustAnchorPolicy;
 
 use super::super::error::IdCertVerifyError;

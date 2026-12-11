@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! riscv64 IRQ trampoline `handle`: counts a PLIC delivery on the grant and
+//! disables the source until the capsule `MkIrqAck`.
+
 use core::sync::atomic::Ordering;
 
 use crate::arch::riscv64::plic;

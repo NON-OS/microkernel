@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The virtio-rng driver capsule: capability gate, client, embedded image,
+//! errors, protocol, spawn and state, exporting `fill_random`,
+//! `healthcheck`, `DriverRngError` and the spawn entry point.
+
 mod capability;
 pub mod client;
 mod embed;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `domain_root`: the second-level root of a live domain, read under the
+//! the state lock of caller; `DomainNotFound` for a free or out-of-range id.
+
 use crate::arch::x86_64::iommu::globals::state::VtdState;
 use crate::arch::x86_64::iommu::types::{DomainId, VtdError, MAX_VTD_DOMAINS};
 

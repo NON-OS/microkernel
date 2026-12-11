@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! KASLR init: collects entropy, chooses the slide, sets the boot nonce,
+//! applies the slide to the layout and returns a `Kaslr`; also the
+//! `boot_nonce`, `get_slide` and `is_initialized` accessors.
+
 use core::sync::atomic::Ordering;
 
 use super::super::constants::NONCE_GEN_MULTIPLIER;

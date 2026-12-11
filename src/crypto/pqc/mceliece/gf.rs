@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `GF2m`: GF(2^12) arithmetic for McEliece (add, multiply, invert)
+//! under modulus 0x1009.
+
 use super::MCELIECE_M;
 
 pub(super) struct GF2m;

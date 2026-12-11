@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! MPS INTI flag encodings for MADT entries: the `polarity` and `trigger`
+//! two-bit field values (conforms, active high/low, edge/level).
+
 pub mod polarity {
     pub const CONFORMS: u8 = 0;
     pub const ACTIVE_HIGH: u8 = 1;

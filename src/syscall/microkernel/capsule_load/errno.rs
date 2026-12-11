@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `load_errno` maps each `LoadError` from the capsule loader to the negative
+//! errno `sys_capsule_load` returns: malformed input is `EINVAL`, rejected
+//! verification `EACCES`, an endpoint collision `EEXIST`.
+
 use crate::kernel_core::process_spawn::capsule_spawn::{LoadError, SpawnError};
 use crate::syscall::microkernel::errnos::{
     ERRNO_ACCES, ERRNO_AGAIN, ERRNO_BUSY, ERRNO_EXIST, ERRNO_INVAL, ERRNO_PERM, ERRNO_SRCH,

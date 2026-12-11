@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The P-384 base field `FieldElement`: six 64-bit limbs with
+//! arithmetic, comparison, exponentiation and byte encoding.
+
 mod arithmetic;
 mod compare;
 mod power;

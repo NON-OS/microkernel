@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `VolumeError`: the failures of the mounted volume, wrapping keyring, BlockFS,
+//! plan, TPM key, block device and cryptoblock errors, plus import and
+//! read-size refusals.
+
 use super::handover::HandoverRefusal;
 use super::plan_types::PlanError;
 use crate::crypto::util::argon2::Argon2Error;

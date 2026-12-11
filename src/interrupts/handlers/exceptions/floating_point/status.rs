@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `X87Status`: the raw x87 FPU status word read at an #MF fault.
+
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct X87Status {
     pub bits: u16,

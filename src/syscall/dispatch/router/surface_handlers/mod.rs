@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Surface syscall handlers: register, share, attach, present, vsync wait,
+//! fences and release, with frame checks and display mode logging.
+
 mod cap;
 mod display_mode;
 mod fence;

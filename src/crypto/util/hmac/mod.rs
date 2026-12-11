@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! HMAC-based constructions: HMAC-SHA-256/512, HKDF, HOTP and TOTP,
+//! PBKDF2-HMAC-SHA-512 and the streaming `HmacSha256`.
+
 mod core;
 mod hkdf;
 mod otp;

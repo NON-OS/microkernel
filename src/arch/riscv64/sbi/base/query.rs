@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SBI base queries: spec version, implementation id and version, vendor,
+//! architecture and implementation ids, and extension probing.
+
 use crate::arch::riscv64::sbi::SbiError;
 
 use super::call::sbi_call;

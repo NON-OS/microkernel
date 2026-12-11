@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! MSI-X table operations: declares the `MsixOps` trait, its hardware
+//! implementation and the table programming helpers; re-exports
+//! `current_ops`.
+
 mod mmio_zero;
 mod ops;
 mod program;

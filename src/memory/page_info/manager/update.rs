@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PageInfoManager` updates: `update_flags` keeps the dirty and locked
+//! counts in step with flag changes, and the reference count increment and
+//! decrement.
+
 use super::super::error::{PageInfoError, PageInfoResult};
 use super::super::types::PageFlags;
 use super::api::get_timestamp;

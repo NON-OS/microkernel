@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The AMD-Vi IOMMU driver: device table, command and event rings, domains,
+//! interrupt remapping, flushes and unit bring-up behind the
+//! `nonos-iommu-amdvi` feature, plus firmware release and `init`.
+
 #[cfg(feature = "nonos-iommu-amdvi")]
 mod bringup;
 pub mod command;

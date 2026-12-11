@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `do_present`: presents a surface the process of the caller holds, or a
+//! rectangle of it, through the graphics present path, marking the first
+//! present; with the vsync wait.
+
 use crate::kernel_core::surface_registry::{lookup_attached_va, wait_for_vsync};
 use crate::process::current_pid;
 use crate::syscall::dispatch::util::errno;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `hmac_sha256`: packs a length-prefixed key and the data into a request
+//! and returns the crypto capsule 32-byte HMAC-SHA256 tag.
+
 use alloc::vec::Vec;
 
 use super::super::error::CryptoCapsuleError;

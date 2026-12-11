@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `own_core_kind`: on a hybrid CPU, reads CPUID leaf 1Ah for the executing
+//! core and maps it to a performance, efficiency or unknown `CoreKind`.
+
 use super::hybrid::{core_type, CoreType, LEAF7_EDX_HYBRID, LEAF_CORE_TYPE};
 use crate::arch::x86_64::boot::cpu_ops::cpuid_count;
 use crate::smp::topology::CoreKind;

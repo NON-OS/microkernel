@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `CpuFeatures::detect`: fills the feature set from CPUID leaf 1, leaf 7
+//! and extended leaf 0x80000001, each read only when the CPU reports it.
+
 use super::detect_extended::{detect_extended_ecx, detect_extended_edx};
 use super::detect_leaf1::{detect_leaf1_ecx, detect_leaf1_edx};
 use super::detect_leaf7::{detect_leaf7_ebx, detect_leaf7_ecx, detect_leaf7_edx};

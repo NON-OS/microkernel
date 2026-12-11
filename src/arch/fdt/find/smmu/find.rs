@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `find`: the first enabled SMMUv3 node with a register window big enough
+//! for both 64 KiB pages, with phandle, coherence and SPIs as `SmmuInfo`.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::parser::Fdt;
 

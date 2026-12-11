@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! VT-d cache invalidation: context, IOTLB and write buffer flushes for one
+//! unit, and the variants applied to every unit.
+
 mod all;
 mod context;
 mod every;

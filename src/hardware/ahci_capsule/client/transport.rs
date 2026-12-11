@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AHCI client transport: `round_trip` sends a frame to the driver capsule
+//! under a yielding lock and maps transport errors; `wire` hands the same
+//! lock and inbox to the leave phase.
+
 use alloc::vec::Vec;
 use spin::Mutex;
 

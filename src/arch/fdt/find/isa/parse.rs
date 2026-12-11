@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse`: decodes a `riscv,isa` string such as `rv64imafdc` into
+//! `IsaFlags`, expanding `g` and reading Zkr from the `_` extensions.
+
 use super::flags::IsaFlags;
 
 // `riscv,isa` is a NUL-terminated lowercase string like "rv64imafdc".

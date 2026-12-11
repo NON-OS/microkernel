@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `inb` and `outb`: raw x86 port I/O used by the PIT calibration.
+
 #[inline(always)]
 pub unsafe fn inb(port: u16) -> u8 {
     let value: u8;

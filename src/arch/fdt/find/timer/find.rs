@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `find`: the Arm architected timer node interrupts as GIC INTIDs in
+//! binding order, plus any `clock-frequency`; undecodable cells are errors.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::irq::gic_intid;
 use crate::arch::fdt::parser::Fdt;

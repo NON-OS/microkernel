@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The KASLR operations of the layout: `apply_kaslr_slide` shifts the heap, VM
+//! and MMIO windows; slid address and range helpers, window queries,
+//! `validate_layout`, `kernel_vaddr_to_phys` and the KASLR randomize call.
+
 use super::super::constants::*;
 use super::super::error::{LayoutError, LayoutResult};
 use super::super::types::LayoutConfig;

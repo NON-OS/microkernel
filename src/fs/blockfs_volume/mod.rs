@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The mounted BlockFS volume of the kernel: declares the key, passphrase, plan,
+//! import, handover and file modules and re-exports the volume operations
+//! that read, write, list, import and remove files.
+
 mod create;
 mod direct_pick;
 mod direct_read;

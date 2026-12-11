@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `repr(C)` handoff measurement records: `Measurements` (kernel BLAKE3,
+//! signature and attestation flags), `ZkAttestation`, `RngSeed` and
+//! `AttestPolicy`.
+
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct Measurements {

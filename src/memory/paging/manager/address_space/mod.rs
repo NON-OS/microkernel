@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The paging manager address-space lifecycle: create, kernel-half clone
+//! and seeding, switch, scrub, leaf release, teardown and cleanup.
+
 mod cleanup;
 mod clone;
 mod create;

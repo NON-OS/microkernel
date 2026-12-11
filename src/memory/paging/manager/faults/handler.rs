@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PagingManager::handle_page_fault`: dispatches by error code, sending
+//! present write faults to copy-on-write and not-present data faults to
+//! demand fill, and refusing instruction fetches of absent pages.
+
 use crate::memory::addr::VirtAddr;
 
 use super::super::core::PagingManager;

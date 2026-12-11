@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `report_fatal`: writes the aarch64 fatal trap line (label, ESR, ELR, SP,
+//! EL0 or EL1) and detail through the fatal writer, once per CPU.
+
 use crate::arch::aarch64::exceptions::terminal;
 use crate::arch::trap::contract::cause::TrapCause;
 use crate::arch::trap::contract::frame::TrapFrame;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_wait`: waits in 5 ms slices for the child of the caller to exit and
+//! returns its code, reaping an already-exited child, with `ECHILD` for a
+//! pid that is not that of the caller.
+
 use super::errnos::{ERRNO_CHILD, ERRNO_INVAL, ERRNO_TIMEDOUT};
 use super::narrow::u32_arg;
 use crate::process::{current_pid, exit_status, get_parent_pid};

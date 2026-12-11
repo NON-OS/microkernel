@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Trampoline installation: `install_trampoline_at` copies the trampoline
+//! below 1 MiB at a page boundary, `write_per_ap_context` patches each AP
+//! fields, and `ap_signaled_ready` reads its flag.
+
 use super::asm::{
     nonos_ap_trampoline_cpu_id, nonos_ap_trampoline_end, nonos_ap_trampoline_entry,
     nonos_ap_trampoline_pml4, nonos_ap_trampoline_ready, nonos_ap_trampoline_stack,

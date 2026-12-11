@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! `Kernel`, the kernel `MapOps` for `map_loop`: serves shootdowns, opens
+//! interrupt windows, allocates and zeroes frames (refusing one outside the
+//! directmap) and maps them, noting a page taken by another thread.
+
 use crate::memory::addr::PhysAddr;
 use crate::memory::paging::{map_page_fresh, PagePermissions, PagingError};
 use crate::memory::VirtAddr;

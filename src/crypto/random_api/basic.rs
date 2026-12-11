@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The basic random API: `fill_bytes`, `get_bytes`, `get_bytes_checked`
+//! (which requires a buffer large enough for the entropy asked) and the
+//! seeded-only byte and vector draws.
+
 use super::entropy_check::required_entropy_bytes;
 use super::hardware_mix::mix_hardware_entropy;
 use crate::crypto::error::{CryptoError, CryptoResult};

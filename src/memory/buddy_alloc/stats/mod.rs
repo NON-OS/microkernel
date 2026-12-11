@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Buddy allocator statistics: the `AllocationStatistics` type and the
+//! global `ALLOCATION_STATS`, with its record and query methods.
+
 mod query;
 mod record;
 mod types;

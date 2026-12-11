@@ -37,7 +37,7 @@ flowchart TD
   (`src/hardware/broker/confine/join.rs`).
 - Drives behind one VMD share a requester id; one capsule may hold several of
   them, and a second capsule is refused the shared id with `Refused`
-  (`src/hardware/broker/confine/attach.rs:72-82`).
+  (`src/hardware/broker/confine/attach.rs:76-86`).
 - A device with no PCI requester id, such as a controller found through ACPI, is
   no bus master: `pci_address` returns nothing for it and the claim goes ahead
   with no DMA grant ever made (`src/hardware/broker/confine/table.rs`), but
@@ -45,10 +45,10 @@ flowchart TD
 
 A DMA [grant](../overview/glossary-dma-pool.md#grant) in a confined domain is mapped with
 `IommuProtection::READ_WRITE` at an I/O virtual address from the capsule
-range (`src/hardware/broker/confine/map.rs:22-50`). When the capsule releases
+range (`src/hardware/broker/confine/map.rs:26-54`). When the capsule releases
 the device, `detach` puts it back to denied, not to the identity domain, and the
 domain goes with the last device of the capsule
-(`src/hardware/broker/confine/detach.rs:21-46`).
+(`src/hardware/broker/confine/detach.rs:24-49`).
 
 ## When remapping is not in service
 

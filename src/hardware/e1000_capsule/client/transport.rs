@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! e1000 client transport: `round_trip` sends a frame to the NIC driver
+//! the service of capsule under a yielding lock, replies arriving on inbox
+//! 4294967308, and maps transport errors to `DriverNetError`.
+
 use alloc::vec::Vec;
 use spin::Mutex;
 

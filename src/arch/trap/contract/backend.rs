@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The trap contract per-architecture backend selector: `report_fatal`
+//! and `halt_forever` forward to the x86_64, aarch64 or riscv64 module.
+
 use super::cause::TrapCause;
 use super::frame::TrapFrame;
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Key deletion: `delete_key` lets only the owning module or the kernel
+//! (caller 0) remove a key, wiping it and auditing the attempt;
+//! `delete_all_keys` clears the store.
+
 use super::audit::KeyOperation;
 use super::errors::{KeyError, KeyResult};
 use super::store::{KEY_STORE, KEY_STORE_INITIALIZED};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_view`: builds the `MsixHandleView` the MSI-X validator checks
+//! from a PCI handle capability and its table and PBA bars.
+
 use super::super::validate::MsixHandleView;
 use crate::drivers::pci::types::PciBar;
 use crate::hardware::broker::pci_index::PciHandle;

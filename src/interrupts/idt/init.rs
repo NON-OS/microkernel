@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The IDT `init`: loads the built table on this CPU.
+
 use super::load::load;
 
 pub fn init() {

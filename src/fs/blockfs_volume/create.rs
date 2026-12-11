@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Volume `create`: under the volume write lock, checks the import guard and
+//! creates a node at `path` in the mounted BlockFS.
+
 use super::error::VolumeError;
 use super::state::VOLUME;
 use crate::fs::blockfs;

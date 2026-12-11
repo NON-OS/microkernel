@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `decode`: parses a NONOS ID certificate (header, publisher keys, trust
+//! anchor signatures), rejects trailing bytes, and assembles a
+//! `NonosIdCertificate`.
+
 mod header;
 mod metadata;
 mod namespace_globs;

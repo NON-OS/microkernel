@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Per-process tick counts in 256 pid-hashed slots: `charge_tick`,
+//! `ticks_for` and `clear`.
+
 use core::sync::atomic::{AtomicU64, Ordering};
 
 pub const PROC_TICK_SLOTS: usize = 256;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Display driver spawns: virtio-gpu, the Bochs adapter only where the
+//! inventory saw one, the native display drivers, then the virtio-net
+//! driver.
+
 mod net;
 
 pub(super) fn spawn() {

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CPU descriptor access: `current_cpu`, `get_cpu` by index,
+//! `apic_to_cpu_id` for callers holding an APIC id, and `is_bsp`.
+
 use super::state::{BSP_APIC_ID, CPU_COUNT, CPU_DESCRIPTORS};
 use super::types::CpuDescriptor;
 use core::sync::atomic::Ordering;

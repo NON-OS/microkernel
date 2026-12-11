@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `FramebufferInfo` from the Multiboot2 framebuffer tag: address, pitch,
+//! size, depth, `FramebufferType` and the RGB `ColorInfo` field layout.
+
 use crate::memory::addr::PhysAddr;
 
 #[derive(Debug, Clone)]

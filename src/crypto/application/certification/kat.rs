@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Known-answer tests: re-exports the hash, AEAD and signature KATs and
+//! defines `kat_rng`, which passes when two random draws succeed, are
+//! nonzero and differ, recording the result in `CRYPTO_STATE`.
+
 use core::sync::atomic::Ordering;
 
 use super::{AlgorithmStatus, CRYPTO_STATE};

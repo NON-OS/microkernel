@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The PS/2 keyboard driver client of the kernel: declares `get_state`,
+//! `healthcheck`, sequence, status mapping and transport, and re-exports
+//! the calls.
+
 mod get_state;
 mod healthcheck;
 mod seq;

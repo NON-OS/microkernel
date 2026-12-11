@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The LSI MPT SCSI driver capsule built-in ELF, ID certificate, manifest
+//! and attestation trailer under `nonos-capsule-driver-mpt`; empty without
+//! it, and an empty piece fails the build.
+
 #[cfg(feature = "nonos-capsule-driver-mpt")]
 pub(super) const DRIVER_MPT_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_mpt/target/",

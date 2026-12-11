@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The UART `compatible` strings the kernel drives and the `UartKind` each
+//! one names.
+
 use super::kind::UartKind;
 
 /// The UARTs we can drive, by the `compatible` strings that name them.

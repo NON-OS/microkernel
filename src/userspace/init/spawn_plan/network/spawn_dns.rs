@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_dns` starts the `net.dns` capsule through `boot::capsule` when its
+//! feature is on, in the split network stack.
+
 #[cfg(feature = "nonos-capsule-net-dns")]
 pub(super) fn spawn_dns() {
     use crate::userspace::capsule_net_dns as c;

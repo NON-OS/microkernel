@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_mt7921_capsule`: checks the MediaTek MT7921 Wi-Fi driver
+//! capsule against the baked trust anchor and starts it as `driver.mt7921e0`
+//! on port 4266, asking for IPC, Memory, Driver, DeviceEnum, Mmio and Dma.
+
 use super::embed::{
     DRIVER_MT7921_ATTESTATION_BYTES, DRIVER_MT7921_ELF, DRIVER_MT7921_MANIFEST_BYTES,
     DRIVER_MT7921_NONOS_ID_CERT_BYTES,

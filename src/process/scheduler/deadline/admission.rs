@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Deadline admission: `can_admit` refuses invalid parameters, too-short
+//! periods and tasks that would push total bandwidth past the cap;
+//! `bandwidth_utilization` reports the percentage in use.
+
 use super::super::task::DeadlineParams;
 use super::queue::get_scheduler;
 use super::types::{AdmissionError, MAX_DL_BANDWIDTH, MIN_DL_PERIOD};

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Per-CPU data: the `PerCpuData` block, its layout and lookup by base,
+//! and accessors for the current process, thread, kernel stack, IRQ depth
+//! and active ASID.
+
 mod by_base;
 pub mod layout;
 pub mod operations;

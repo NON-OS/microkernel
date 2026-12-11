@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! MMIO ordering: the `Mmio` register accessor, its ordered operations, and
+//! the write, read and full fences over the arch backend.
+
 mod accessor;
 mod backend;
 mod fence;

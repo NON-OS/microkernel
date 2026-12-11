@@ -24,9 +24,9 @@ refuses it unless its LPSS capabilities register says I2C (`classify`,
 that firmware declares in ACPI rather than on PCI are matched by `_HID`:
 INT33C2, INT33C3, INT3432, INT3433, INT3442 to INT3447, 80860F41, 808622C1, and
 the AMD controllers AMDI0010, AMDI0510 and AMD0010 (`hid_is_i2c_controller`,
-`src/arch/x86_64/acpi/aml/controller/hid_match.rs:21-38`). The kernel gives
+`src/arch/x86_64/acpi/aml/controller/hid_match.rs:24-41`). The kernel gives
 AMD0010 a 133 MHz clock, other AMD ids 150 MHz and the Intel ones 100 MHz
-(`source_clock_hz`, `src/hardware/broker/acpi_i2c/clock.rs:23-31`). The driver
+(`source_clock_hz`, `src/hardware/broker/acpi_i2c/clock.rs:27-35`). The driver
 tries at most 8 controllers in one bring-up (`MAX_CONTROLLERS`,
 `userland/capsule_driver_i2c_pci/src/discover/found.rs:22`).
 

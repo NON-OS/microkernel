@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Classic McEliece 348864 parameters: n, k, t, m, key, ciphertext and
+//! shared secret sizes, the field size and `mceliece_param_name`.
+
 pub const MCELIECE_N: usize = 3488;
 pub const MCELIECE_K: usize = 2720;
 pub const MCELIECE_T: usize = 64;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The USB mass storage driver capsule baked ELF, ID cert, signed manifest
+//! and attestation trailer (`DRIVER_USB_MSC_*`), empty without
+//! `nonos-capsule-driver-usb-msc`; an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-driver-usb-msc")]
 pub(super) const DRIVER_USB_MSC_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_usb_msc/target/",

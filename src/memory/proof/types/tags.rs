@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The proof enums: `CapTag` (kernel, user, device, crypto, proof),
+//! `AuditOperation` and `AuditResult`.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CapTag {
     KERNEL,

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `drain` is the server receive loop: reads the wake token, dequeues and
+//! marks the message served, or sleeps until the deadline; `EAGAIN` or
+//! `ETIMEDOUT` when nothing arrives.
+
 use crate::ipc::nonos_inbox;
 use crate::process::current_pid;
 use crate::syscall::microkernel::errnos::{ERRNO_AGAIN, ERRNO_TIMEDOUT};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `UefiError` helpers: `as_str` gives each variant a fixed message,
+//! alongside the other conversions on the error type.
+
 use super::types::UefiError;
 use crate::arch::x86_64::uefi::constants::status;
 

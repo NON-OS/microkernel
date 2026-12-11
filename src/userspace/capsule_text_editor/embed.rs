@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The text editor app capsule baked ELF, ID cert, signed manifest and
+//! attestation trailer (`TEXT_EDITOR_*`), empty without
+//! `nonos-capsule-text-editor`; an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-text-editor")]
 pub(crate) const TEXT_EDITOR_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_text_editor/target/",

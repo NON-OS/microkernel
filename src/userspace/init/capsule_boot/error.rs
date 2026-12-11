@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `message` renders a `SpawnError` as a boot log line for a capsule, from
+//! feature off and ELF load failure to rejected cert, manifest or
+//! attestation, profile, image ceiling and peer list refusals.
+
 extern crate alloc;
 
 use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;

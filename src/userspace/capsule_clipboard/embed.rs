@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The clipboard service capsule baked ELF, ID cert, signed manifest and
+//! attestation trailer (`CLIPBOARD_*`), empty without
+//! `nonos-capsule-clipboard`; an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-clipboard")]
 pub(crate) const CLIPBOARD_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_clipboard/target/",

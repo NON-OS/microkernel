@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_iwlwifi_capsule`: checks the Intel Wi-Fi driver capsule
+//! against the baked trust anchor and starts it as `driver.iwlwifi0` on port
+//! 4228, asking for IPC, Memory, Driver, DeviceEnum, Mmio, Irq and Dma.
+
 use super::embed::{
     DRIVER_IWLWIFI_ATTESTATION_BYTES, DRIVER_IWLWIFI_ELF, DRIVER_IWLWIFI_MANIFEST_BYTES,
     DRIVER_IWLWIFI_NONOS_ID_CERT_BYTES,

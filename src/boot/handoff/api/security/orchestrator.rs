@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `validate_security`: runs the entropy, memory map, framebuffer and
+//! entry point checks on a handoff in order, stopping at the first
+//! failure.
+
 use super::super::super::types::BootHandoffV1;
 use super::super::error::HandoffError;
 use super::{entropy, entry_point, framebuffer, memory_map};

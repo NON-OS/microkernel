@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `x25519_public`: derives an X25519 public key from a 32-byte scalar
+//! through the crypto capsule.
+
 use super::super::error::CryptoCapsuleError;
 use super::prf_op;
 

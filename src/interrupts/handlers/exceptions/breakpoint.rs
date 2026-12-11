@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The #BP breakpoint handler: counts and logs it, ends a user process group
+//! with SIGTRAP, and for a kernel breakpoint logs RIP, RSP, RFLAGS and the
+//! DR6 and DR7 debug registers, then returns.
+
 use x86_64::structures::idt::InterruptStackFrame;
 
 use super::context::ExceptionContext;

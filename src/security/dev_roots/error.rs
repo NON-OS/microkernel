@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `EnrolError`: why a developer-root enrolment was refused (no capability,
+//! incomplete registry, zero root, no slots, wrong code, no entropy, closed),
+//! with `as_str` messages.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EnrolError {
     /// The caller does not hold `EnrolDevRoot`.

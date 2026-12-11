@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `is_dma_capable`: treats every PCI function as able to master DMA
+//! except bridges and the base-peripheral class other than subclass 0x05.
+
 use super::super::constants::*;
 use super::super::types::PciDevice;
 

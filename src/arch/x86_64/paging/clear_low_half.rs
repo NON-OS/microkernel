@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `clear_low_half`: zeroes every low-half PML4 slot of the live tables,
+//! dropping the identity maps of the loader (framebuffer windows included),
+//! reloads CR3, and marks the boot identity map gone.
+
 use crate::memory::layout::{DIRECTMAP_BASE, DIRECTMAP_SIZE};
 
 use super::boot_identity::mark_boot_identity_gone;

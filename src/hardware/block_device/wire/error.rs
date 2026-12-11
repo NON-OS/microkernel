@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `WireError`: block-wire driver failures, from a dead or restarted capsule
+//! through device and transport faults to not-ready, no device, no medium,
+//! read-only and unaddressable block size.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WireError {
     /// The capsule is not running.

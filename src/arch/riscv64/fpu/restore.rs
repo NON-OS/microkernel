@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `restore`: loads the FP registers of this hart from an `FpContext` through
+//! assembly; the unit must be on.
+
 use super::context::FpContext;
 
 extern "C" {

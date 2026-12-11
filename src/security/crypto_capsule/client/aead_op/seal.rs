@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AEAD seal through the crypto capsule: `seal` gates on `CAP_CRYPTO`,
+//! bounds AAD and plaintext sizes, round-trips the request, and checks the
+//! reply is the plaintext length plus the tag.
+
 use alloc::vec::Vec;
 
 use super::{frame, status};

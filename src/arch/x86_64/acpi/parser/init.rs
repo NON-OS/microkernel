@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init`: finds the RSDP, registers tables from the XSDT (RSDT as
+//! fallback) and parses the FADT, MADT and other tables, once.
+
 use core::sync::atomic::Ordering;
 
 use super::fadt::parse_fadt;

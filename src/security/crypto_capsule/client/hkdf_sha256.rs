@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `hkdf_sha256`: HKDF-SHA256 over a caller-built frame, computed by the
+//! crypto capsule and returned at the requested output length.
+
 use alloc::vec::Vec;
 
 use super::super::error::CryptoCapsuleError;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The `secure_boot` module: trusted keys, enforcement policy, boot
+//! measurements, the attestation report, and their state and types.
+
 pub mod api;
 pub mod keys;
 pub mod policy;

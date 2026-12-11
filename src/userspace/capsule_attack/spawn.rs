@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The attack self-test launcher: `run` runs the loader, gate and lifecycle
+//! attacks, then spawns `test.attack` through the verified path and logs the
+//! outcome; `spawn` starts one attack capsule with optional argv.
+
 extern crate alloc;
 
 use alloc::string::String;

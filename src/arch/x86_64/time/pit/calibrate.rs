@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! TSC calibration against PIT channel 2: times one gated countdown with
+//! `rdtsc` (with spin timeouts), and `calibrate_tsc_accurate`, which
+
 use super::constants::{MAX_DIVISOR, MIN_TIMER_FREQUENCY};
 use super::conversion::{divisor_to_period_ns, frequency_to_divisor};
 use super::io::{configure_channel_raw, inb, outb};

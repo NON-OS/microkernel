@@ -14,5 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports GDT operations: `init`, `init_ap`, `is_initialized`, and the
+//! kernel stack (RSP0) and IST getters and setters.
+
 pub use super::ops_init::{init, init_ap, is_initialized};
 pub use super::ops_stack::{get_ist, get_kernel_stack, set_ist, set_kernel_stack};

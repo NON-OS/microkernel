@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `describe`: a matched UART node as a `UartInfo` (base, clock, baud and
+//! register layout), or `None` when it has no window or a layout not driven.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::node::NodeRef;
 use crate::arch::fdt::parser::Fdt;

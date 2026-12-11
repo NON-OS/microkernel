@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BuddyBlock`, a free block by address and order, and `AllocatedBlock`,
+//! a handed-out block with its size, order and flags.
+
 #[derive(Debug, Clone, Copy)]
 pub struct BuddyBlock {
     pub addr: u64,

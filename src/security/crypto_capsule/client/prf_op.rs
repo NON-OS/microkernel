@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The fixed-output request path for keyed primitives: `variable` gates,
+//! round-trips and checks the reply length, `fixed32` wraps it for 32-byte
+//! results, and `map_status` turns capsule errno codes into errors.
+
 use alloc::vec::Vec;
 
 use super::super::capability::gate_hash;

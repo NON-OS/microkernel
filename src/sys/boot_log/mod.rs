@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The boot log console: serial lines with optional framebuffer rendering,
+//! leveled output calls, notice and panic screens, and the text drawing
+//! reused for the consent strip.
+
 mod draw;
 mod font;
 mod init;

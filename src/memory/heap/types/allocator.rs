@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SecureHeapAllocator`: the `LockedHeap`, the canary value, the recorded
+//! heap base and size, the second region, and under `heap-track` the set of
+//! live allocation pointers.
+
 use super::super::constants::CANARY_VALUE;
 use super::regions::SecondRegion;
 use core::sync::atomic::{AtomicBool, AtomicUsize, Ordering};

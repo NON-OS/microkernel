@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The named key vault: `STRING_KEY_VAULT` maps string ids to key bytes,
+//! with `init_vault`, `store_key` (refusing empty ids or keys),
+//! `retrieve_key` and `list_keys`.
+
 extern crate alloc;
 use alloc::collections::BTreeMap;
 use alloc::string::String;

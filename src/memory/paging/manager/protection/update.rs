@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PagingManager::update_page_flags`: refuses W^X, rewrites a recorded
+//! the permissions of the mapping while keeping its memory-type bits (device,
+//! uncached, write-through), and returns the flush owed.
+
 use crate::memory::addr::VirtAddr;
 
 use super::super::core::PagingManager;

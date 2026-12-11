@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PagingManager::get_mapping_info`: the recorded `PageMapping` for the
+//! page holding an address.
+
 use crate::memory::addr::VirtAddr;
 
 use super::core::PagingManager;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The lab raw-socket probe capsule baked ELF, ID cert, signed manifest and
+//! attestation trailer (`LAB_PROBE_*`), empty without
+//! `nonos-capsule-lab-probe`; an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-lab-probe")]
 pub(super) const LAB_PROBE_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_lab_probe/target/",

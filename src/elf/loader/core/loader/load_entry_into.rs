@@ -11,6 +11,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ElfLoader::load_entry_into`: parses and validates the header, picks
+//! the base, checks the entry, maps the image, applies relative
+//! relocations, then enforces RELRO and returns the entry address.
+
 use super::{base_addr, state::ElfLoader};
 use crate::elf::errors::ElfError;
 use crate::memory::addr::VirtAddr;

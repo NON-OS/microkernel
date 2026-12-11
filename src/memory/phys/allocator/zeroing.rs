@@ -11,6 +11,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `zero_frame`: zeroes a frame the allocator holds through the directmap,
+//! leaving a frame outside the directmap untouched.
+
 use super::super::constants::{PAGE_SIZE, PAGE_SIZE_U64};
 use super::super::types::Frame;
 use crate::memory::layout;

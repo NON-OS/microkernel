@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! I/O APIC lookups: `gsi_for_irq` applies MADT source overrides to an ISA
+//! IRQ (identity otherwise), `iso_flags_for` gives the override flags of a GSI,
+//! `locate` finds the chip and pin serving a GSI.
+
 use super::state::{IoApicChip, IOAPICS, ISO};
 use super::types::IsoFlags;
 

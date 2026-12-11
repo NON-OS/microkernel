@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GDT bring-up: `init` builds and loads the boot CPU GDT and TSS once
+//! (a racing caller waits then gets `AlreadyInitialized`); `init_ap` does
+//! the same for the slot of one application processor.
+
 use crate::arch::x86_64::gdt::constants::MAX_CPUS;
 use crate::arch::x86_64::gdt::error::GdtError;
 use crate::arch::x86_64::gdt::state::*;

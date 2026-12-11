@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `apply_descriptor`: fills an `LpssController` MMIO window from a
+//! Memory32Fixed `_CRS` descriptor and its IRQ from an Extended Interrupt.
+
 use crate::arch::x86_64::acpi::aml::types::LpssController;
 
 use super::interrupt::parse_extended_interrupt;

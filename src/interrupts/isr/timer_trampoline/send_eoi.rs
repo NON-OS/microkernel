@@ -11,6 +11,9 @@
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 // GNU Affero General Public License for more details.
 
+//! The timer trampoline `send_eoi`: acknowledges the tick to the local
+//! APIC when enabled, else to PIC line 0.
+
 use crate::interrupts::apic;
 use crate::interrupts::pic;
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The in-tree BLAKE3 hash: chunk state, compression, the incremental
+//! `Hasher`, the XOF `OutputReader` and one-shot helpers.
+
 #![allow(clippy::many_single_char_names)]
 #![allow(clippy::identity_op)]
 

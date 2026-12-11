@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The UFS capsule on the block wire: its reply inbox and the `ENDPOINT`
+//! for `driver.ufs0`, with up to eight logical units from REPORT LUNS.
+
 use super::state::STATE;
 use crate::hardware::block_device::wire::{Endpoint, Slot};
 

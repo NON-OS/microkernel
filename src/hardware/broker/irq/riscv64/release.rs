@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! riscv64 IRQ release: `tear_down` disables the PLIC source, unregisters
+//! the capsule handler and frees the slot; `unmap_grant` and the per-pid
+//! and per-device releases use it.
+
 use core::sync::atomic::AtomicU64;
 use core::sync::atomic::Ordering::{self, Acquire};
 

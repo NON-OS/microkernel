@@ -13,13 +13,13 @@ comment says so.
 
 The kernel registers each GPIO controller ACPI declares with
 `register_acpi_gpio`, as a `GPIO_CTRL` record with one BAR per community window
-(`src/hardware/broker/acpi_gpio/register.rs:28-49`,
+(`src/hardware/broker/acpi_gpio/register.rs:31-52`,
 `src/hardware/broker/class.rs:39-42`). When no fixed window can be read from
 `_CRS`, as on Sunrise Point and later where firmware patches the windows in at
 run time, `register_acpi_gpio` computes them with `community_window` from
 SBREG_BAR and the port of each community id
-(`src/hardware/broker/acpi_gpio/register.rs:33-44`,
-`src/arch/x86_64/acpi/aml/gpio_enumerate/sideband.rs:51-55`). `sbreg_bar` reads
+(`src/hardware/broker/acpi_gpio/register.rs:36-47`,
+`src/arch/x86_64/acpi/aml/gpio_enumerate/sideband.rs:54-58`). `sbreg_bar` reads
 it from the P2SB bridge at 00:1f.1, unhiding the bridge and hiding it again,
 before any capsule can reach configuration space
 (`src/hardware/broker/acpi_gpio/p2sb.rs:17-66`).

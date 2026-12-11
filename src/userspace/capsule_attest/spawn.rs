@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_attest_capsule` starts the attestation report service as `attest`
+//! on port 4444 through the verified spawn path.
+
 use super::embed::{
     ATTEST_ATTESTATION_BYTES, ATTEST_ELF, ATTEST_MANIFEST_BYTES, ATTEST_NONOS_ID_CERT_BYTES,
 };

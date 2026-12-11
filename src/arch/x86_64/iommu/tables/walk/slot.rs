@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `LeafSlot`: the physical address of the table holding a page leaf
+//! and the index of the leaf within it.
+
 /// Where the permissions of a page live: the table holding the leaf, and the index
 /// of the leaf within it.
 pub struct LeafSlot {

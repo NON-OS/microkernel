@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Ns16550` receive side: `getc`, `getc_blocking` and the line-status
+//! ready checks for receive and transmit.
+
 use super::constants::{LSR, LSR_DR, LSR_THRE, RBR};
 use super::device::Ns16550;
 

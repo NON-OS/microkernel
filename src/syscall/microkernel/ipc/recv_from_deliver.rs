@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `deliver` hands a dequeued message to the receiver: copies its bytes out,
+//! then writes `Outs`, either the sender pid and enqueue time or the v1
+//! request meta with the id the server replies by.
+
 use crate::syscall::microkernel::errnos::ERRNO_FAULT;
 
 use super::recv_meta::meta_v1;

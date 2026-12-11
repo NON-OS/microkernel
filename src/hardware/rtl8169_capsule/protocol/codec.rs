@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The rtl8169 wire codec: `encode_request` and `decode_response` wrap the
+//! shared lifecycle transport with this protocol magic, version and
+//! payload limit.
+
 use alloc::vec::Vec;
 
 use super::header::{MAGIC, MAX_PAYLOAD_BYTES, VERSION};

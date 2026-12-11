@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AHCI client `write_blocks`: checks the data is whole sectors within
+//! `MAX_RW_PAYLOAD_BYTES` and sends it with `OP_WRITE_BLOCKS`.
+
 use alloc::vec::Vec;
 
 use super::super::capability::gate_call;

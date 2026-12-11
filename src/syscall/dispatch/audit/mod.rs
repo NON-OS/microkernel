@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Syscall auditing: per-CPU audit records, name lookup, the audit sink
+//! and its switches, and per-syscall statistics.
+
 mod entry;
 mod name;
 mod percpu;

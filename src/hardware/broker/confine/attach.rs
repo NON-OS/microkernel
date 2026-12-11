@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! IOMMU confinement at claim: `attach` puts a claimed device in its
+//! the domain of the capsule, through its `iommus` for a described device, or
+//! refuses or leaves it unconfined by the `verdict` posture rules.
+
 use super::decide::{verdict, Verdict};
 use super::refuse::{Refusal, Refused};
 use super::streams::attach_streams;

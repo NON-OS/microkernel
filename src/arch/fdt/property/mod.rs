@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Device-tree property values: `Property`, the `RegIter` over `reg` pairs
+//! and the `StringList` iterator.
+
 mod prop;
 mod reg_iter;
 mod string_list;

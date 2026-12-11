@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_uvc_capsule` spawns the `driver.uvc0`
+//! capsule on port 4518, verified by the baked trust anchor, and
+//! marks it alive. Caps: IPC, Memory, serial debug if built.
+
 use super::embed::{
     DRIVER_UVC_ATTESTATION_BYTES, DRIVER_UVC_ELF, DRIVER_UVC_MANIFEST_BYTES,
     DRIVER_UVC_NONOS_ID_CERT_BYTES,

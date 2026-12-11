@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Typed port handles: `Port`, `PortReadOnly`, `PortWriteOnly`,
+//! `PortRange`, and the `PortValue` trait with its u8, u16 and u32 impls.
+
 mod port;
 mod port_readonly;
 mod port_rw;

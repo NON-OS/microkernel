@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The lifecycle record of the setup wizard: `set_alive` keeps the pid exit
+//! status and stores it in `SPAWNED` and the `CapsuleState`, so
+//! `spawned_pid` can read the answer of the wizard after it exits.
+
 use core::sync::atomic::{AtomicU32, Ordering};
 
 use crate::services::lifecycle::CapsuleState;

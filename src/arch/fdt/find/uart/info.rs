@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `UartInfo`: a UART kind, base, input clock, requested baud and register
+//! stride and access width, as the device tree gives them.
+
 use super::kind::UartKind;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sbi_call`: one SBI `ecall` with extension and function ids and three
+//! arguments, returning the error and value as `SbiRet`.
+
 use core::arch::asm;
 
 use super::ret::SbiRet;

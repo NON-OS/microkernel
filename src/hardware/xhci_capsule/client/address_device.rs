@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `address_device`: asks the xHCI capsule to address a device on a slot and
+//! port, returning `AddressedDevice` with its speed and max packet size.
+
 use super::super::capability::gate_call;
 use super::super::error::DriverXhciError;
 use super::super::protocol::{encode_request, OP_ADDRESS_DEVICE};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The random draws of the crypto API: `fill_random`, checked key generation
+//! and random `u8`/`u32`/`u64`, re-exported from `api`.
+
 mod api;
 
 pub use api::{

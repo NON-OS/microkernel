@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `for_capsule`: starts input, display, packet, NIC and storage path
+//! capsules in the High band and all others in Normal; the band lists and
+//! why each parks when idle are kept here.
+
 use super::priority_vm::{INTERACTIVE_VM, STORAGE_PATH_VM};
 use crate::process::core::Priority;
 use crate::services::registry::displays::DISPLAYS;

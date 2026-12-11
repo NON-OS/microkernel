@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_socks5_capsule` starts the SOCKS5 front end as `net.socks5` on port
+//! 4908 through the verified spawn path.
+
 use super::embed::{
     SOCKS5_ATTESTATION_BYTES, SOCKS5_ELF, SOCKS5_MANIFEST_BYTES, SOCKS5_NONOS_ID_CERT_BYTES,
 };

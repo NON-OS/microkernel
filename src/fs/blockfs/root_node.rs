@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `root_node`: the root directory `BlockFsNode`, mode `MODE_DIR | MODE_755`
+//! with two links, at the given generation.
+
 use super::constants::{MODE_755, MODE_DIR};
 use super::BlockFsNode;
 

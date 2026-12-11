@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! RISC-V ISA discovery in the device tree: `find_boot_hart`, the string
+//! parser and the resulting `IsaFlags`.
+
 mod find;
 mod flags;
 mod parse;

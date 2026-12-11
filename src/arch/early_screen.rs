@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `early_screen`: the firmware framebuffer as the loader mapped it, for a
+//! stop screen before the kernel maps its own; x86_64 only.
+
 use crate::kernel_core::init::framebuffer::KernelFramebuffer;
 
 /// The firmware framebuffer as the loader left it mapped, for a stop screen

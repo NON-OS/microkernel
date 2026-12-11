@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PerCpuLog`: per-CPU rings of 256 audit records allocated on the heap
+//! entry by entry, with newest-first reads and in-place clearing.
+
 extern crate alloc;
 
 use alloc::boxed::Box;

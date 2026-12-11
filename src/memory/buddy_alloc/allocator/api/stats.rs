@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The global `VMAP_ALLOCATOR` with `init`, allocation lookups, a range
+//! check that the span lies in the VMAP region inside one allocation, and
+//! the total and peak allocated bytes.
+
 use super::super::super::error::BuddyAllocResult;
 use super::super::super::stats::ALLOCATION_STATS;
 use super::super::core::VmapAllocator;

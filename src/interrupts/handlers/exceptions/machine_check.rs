@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The #MC machine check handler: emits a fatal notice, reads MCG_CAP and
+//! MCG_STATUS into `MachineCheckStatus`, logs and dumps the MCA banks, and
+//! halts on the unrecoverable hardware error.
+
 use x86_64::structures::idt::InterruptStackFrame;
 
 use super::context::{log_exception, ExceptionContext};

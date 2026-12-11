@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `zero_frame`: clears the frame of a caller through the directmap, returning
+//! false with nothing written for a frame outside it.
+
 use super::super::constants::FRAME_SIZE;
 use crate::memory::addr::PhysAddr;
 use crate::memory::layout::{DIRECTMAP_BASE, DIRECTMAP_SIZE};

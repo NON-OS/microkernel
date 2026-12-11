@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The atomics of the watchdog: `ENABLED`, `LAST_KICK` and `TIMEOUT_MS`
+//! (30 s by default).
+
 use core::sync::atomic::{AtomicBool, AtomicU64};
 
 pub static ENABLED: AtomicBool = AtomicBool::new(false);

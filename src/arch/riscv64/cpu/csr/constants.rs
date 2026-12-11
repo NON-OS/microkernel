@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! riscv64 CSR numbers for the supervisor, machine and counter registers
+//! the kernel names.
+
 pub const SSTATUS: usize = 0x100;
 pub const SIE: usize = 0x104;
 pub const STVEC: usize = 0x105;

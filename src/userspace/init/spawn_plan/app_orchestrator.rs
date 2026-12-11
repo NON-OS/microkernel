@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_apps` starts the desktop apps through `apps::spawn`; on a build
+//! with the first-boot setup wizard it does nothing, so the apps wait for
+//! the desktop that follows setup.
+
 #[cfg(not(feature = "microkernel-setup-wizard"))]
 pub(in crate::userspace::init) fn spawn_apps() {
     super::apps::spawn();

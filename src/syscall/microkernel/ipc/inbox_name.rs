@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `resolve_for_recv` maps the endpoint argument of a receive syscall to the
+//! registry name to drain: 0 is the caller `proc.<pid>` inbox; any other
+//! endpoint must be registered and held by the caller.
+
 extern crate alloc;
 
 use alloc::string::String;

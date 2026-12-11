@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The syscall entry: `handle_syscall` decodes the number, bumps per-process
+//! and total syscall accounting and launch tracing, then calls
+//! `contract_dispatch`; an unknown number returns `ENOSYS`.
+
 use super::contract::{dispatch as contract_dispatch, SyscallArgs};
 use super::numbers::SyscallNumber;
 use super::types::errnos;

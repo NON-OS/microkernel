@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Application processor startup: trampoline entry, bring-up, going live,
+//! online publication, idle loop, parking, TSC adjust and user-mode setup,
+//! exporting `ap_entry`.
+
 mod bring_up;
 mod bring_up_late;
 mod entry;

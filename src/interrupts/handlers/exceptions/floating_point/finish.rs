@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `finish_floating_point_exception`: ends a user process group with SIGFPE
+//! after an x87 or SIMD fault, or halts fatally for a kernel fault.
+
 use crate::interrupts::handlers::exceptions::context::ExceptionContext;
 
 pub(crate) fn finish_floating_point_exception(ctx: &ExceptionContext) -> ! {

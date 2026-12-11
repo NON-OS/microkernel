@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Revocation list decode: revoked certificate serials, NONOS IDs and
+//! publisher key ids, each count bounded by its schema maximum.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

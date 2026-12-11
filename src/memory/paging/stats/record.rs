@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PagingStatistics` record methods: mapping and unmapping counts split by
+//! user, kernel and huge pages, plus faults, TLB flushes and modifications.
+
 use super::state::PagingStatistics;
 use crate::memory::paging::types::{PagePermissions, PageSize};
 use core::sync::atomic::Ordering;

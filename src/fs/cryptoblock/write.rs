@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Cryptoblock `write`: seals and holds one block, drains the held sectors
+//! to the device and flushes it.
+
 use super::map_block::map_block_error;
 use super::write_deferred::write_deferred;
 use super::CryptoBlockError;

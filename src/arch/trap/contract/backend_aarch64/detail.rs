@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `report`: the cause detail line of the aarch64 fatal trap, the fault address
+//! and access for page faults, else the ESR or exception class.
+
 use crate::arch::trap::contract::cause::{FaultAccess, PageFaultInfo, TrapCause};
 use crate::sys::serial::Line;
 

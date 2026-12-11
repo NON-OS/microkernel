@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Orphan` and `ORPHANS`: frames of surfaces unmapped by the registering
+//! process while another still had them attached; `reclaim` frees those no
+//! one maps under the gate, then their DMA runs outside it.
+
 use alloc::vec::Vec;
 use spin::Mutex;
 

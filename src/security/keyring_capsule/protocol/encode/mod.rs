@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Keyring request encoders: the header, the count request, the per-key
+//! requests and the store request, re-exported for the client.
+
 mod count;
 mod header;
 mod id_ops;

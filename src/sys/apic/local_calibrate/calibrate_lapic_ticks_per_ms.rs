@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 
+//! `calibrate_lapic_ticks_per_ms`: counts local APIC timer ticks across a
+//! 10 ms TSC window, caching the result, with a backstop for a TSC that does
+//! not advance.
+
 use core::sync::atomic::Ordering;
 
 use super::super::local::constants::{

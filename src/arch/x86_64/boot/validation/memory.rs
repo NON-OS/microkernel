@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `validate_memory`: checks the paging state boot relies on, failing when
+//! CR3 is zero, CR0.PG or CR4.PAE is clear, or EFER.LMA is not set.
+
 use super::super::constants::{CR0_PG, CR4_PAE, EFER_LMA, MSR_EFER};
 use super::super::cpu_ops::{rdmsr, read_cr0, read_cr3, read_cr4};
 use super::super::error::BootError;

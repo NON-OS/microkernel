@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The unified VM facade: init, mapping and unmapping, translation, page
+//! fault forwarding, TLB flushes, subsystem init and integrity checks.
+
 mod init;
 mod mapping;
 mod query;

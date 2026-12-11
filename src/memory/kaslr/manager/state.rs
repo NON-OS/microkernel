@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The KASLR manager atomics: `BOOT_NONCE`, `ENTROPY_POOL` and
+//! `KASLR_SLIDE`.
+
 use super::super::constants::INITIAL_ENTROPY_SEED;
 use core::sync::atomic::AtomicU64;
 

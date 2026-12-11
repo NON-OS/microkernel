@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_task_switch`: logs a #DB raised by a task switch trap.
+
 use crate::interrupts::handlers::exceptions::context::ExceptionContext;
 
 pub(crate) fn handle_task_switch(_ctx: &ExceptionContext) {

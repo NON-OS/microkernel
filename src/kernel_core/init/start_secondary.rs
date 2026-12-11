@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `start_secondary_cpus`: with `nonos-smp`, adopts the boot LAPIC state,
+//! starts the application processors and prints one `[SMP-PROOF]` line with
+//! the CPU count or the failure.
+
 pub(super) fn start_secondary_cpus() {
     // The IPI path reaches the LAPIC through the state of the arch module; adopt
     // the live mode and base from the boot-time init before the first ICR

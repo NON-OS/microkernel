@@ -43,10 +43,10 @@ pstate), of which only N, Z, C and V are kept from pstate.
 
 `handle_crypto_random` serves `CRND` in the kernel, at most 4096 bytes a call,
 from the generator the entropy capsule seeds, and falls back to the hardware
-generator (`src/syscall/dispatch/crypto/random.rs:33-47`). `CKEC` and `CMKY`
+generator (`src/syscall/dispatch/crypto/random.rs:37-51`). `CKEC` and `CMKY`
 also run in the kernel. The hash, AEAD, X25519, HMAC and HKDF calls go to the
 crypto capsule, and `map_capsule_error` turns its failures into errnos
-(`src/syscall/dispatch/crypto/error.rs:26-43`). [Randomness and
+(`src/syscall/dispatch/crypto/error.rs:30-47`). [Randomness and
 cryptography](../security/randomness-and-cryptography.md#the-crypto-system-calls)
 follows each call to the code that serves it.
 

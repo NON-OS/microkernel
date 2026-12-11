@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Developer-root enrolment consent: `arm_challenge` draws a six-digit code
+//! from the entropy source and prints it to the console only, skipping the
+//! log tail, so approval needs someone at the machine.
+
 use super::error::EnrolError;
 use super::misses::{counted, open};
 use super::pending::PENDING;

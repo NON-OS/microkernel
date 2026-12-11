@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `now_ns`: monotonic nanoseconds since the clock anchor, scaled in 128-bit
+//! math by the latched counter rate, assuming 2.5 GHz when none was reported.
+
 use super::boot;
 
 /// Assumed counter rate when the platform never reported one.

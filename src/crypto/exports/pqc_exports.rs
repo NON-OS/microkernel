@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the post-quantum schemes by build feature: ML-KEM (Kyber)
+//! and its encodings, ML-DSA-65, and the unvetted McEliece, NTRU and
+//! SPHINCS+ modules.
+
 #[cfg(any(feature = "mlkem512", feature = "mlkem768", feature = "mlkem1024"))]
 pub use super::super::pqc::kyber;
 #[cfg(feature = "pqc-unvetted")]

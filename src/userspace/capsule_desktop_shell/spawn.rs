@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_desktop_shell_capsule` starts the desktop shell as `desktop_shell`
+//! on port 4410 through the verified spawn path.
+
 use super::embed::{
     DESKTOP_SHELL_ATTESTATION_BYTES, DESKTOP_SHELL_ELF, DESKTOP_SHELL_MANIFEST_BYTES,
     DESKTOP_SHELL_NONOS_ID_CERT_BYTES,

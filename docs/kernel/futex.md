@@ -40,14 +40,14 @@ sequenceDiagram
     kernel-->>waiter: woken, leaves the queue, returns 0
 ```
 
-`sys_futex_wait` works in this order (`src/syscall/microkernel/futex/wait.rs:26-73`):
+`sys_futex_wait` works in this order (`src/syscall/microkernel/futex/wait.rs:30-77`):
 
 1. It reads the wake of the caller token from the scheduler.
-2. It joins the queue with `join`, before reading the word, the way Linux reads the word with the bucket of the waiter held (`src/syscall/microkernel/futex/wait.rs:39-46`).
+2. It joins the queue with `join`, before reading the word, the way Linux reads the word with the bucket of the waiter held (`src/syscall/microkernel/futex/wait.rs:43-50`).
 3. It reads the word with `copy_from_user`. If the read fails it returns `ERRNO_FAULT`. If the word no longer holds `expected`, it leaves the queue with `leave_early` and returns 0 at once.
 4. It sleeps until a deadline unless a wake arrived after step 1, then yields, then leaves the queue if no waker took it off already.
 
-The deadline depends on `timeout_ms` (`src/syscall/microkernel/futex/wait.rs:60-67`):
+The deadline depends on `timeout_ms` (`src/syscall/microkernel/futex/wait.rs:64-71`):
 
 - A timeout of 0 means no deadline, and the kernel caps the sleep at `SAFETY_MS`, 20 ms, then returns 0.
 - Any other timeout sleeps that long, up to `MAX_TIMED_MS`, 60 000 ms per call (`src/syscall/microkernel/futex/queue.rs:23-25`).
@@ -58,7 +58,7 @@ If a waker already took this waiter off the list while it was returning early, `
 
 ## Waking
 
-`sys_futex_wake` takes up to `count` waiters from the front of the list for that key, where a `count` of 0 means all of them, releases the queue lock, and only then wakes each one through the scheduler (`src/syscall/microkernel/futex/wake.rs:25-52`). Waiters are woken in the order they joined. It returns how many it woke; a wake on a word nobody waits on returns 0.
+`sys_futex_wake` takes up to `count` waiters from the front of the list for that key, where a `count` of 0 means all of them, releases the queue lock, and only then wakes each one through the scheduler (`src/syscall/microkernel/futex/wake.rs:29-56`). Waiters are woken in the order they joined. It returns how many it woke; a wake on a word nobody waits on returns 0.
 
 The sleep and the wake both go through the sleep table of the scheduler and wake tokens; see [scheduler and SMP](scheduler-and-smp.md).
 

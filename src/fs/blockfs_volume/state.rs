@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Volume state: `VolumeState` holds key and mount in the `VOLUME` trip lock,
+//! whose `let_go` drops held sectors; `forget_holder` purges the rows of a pid and
+//! `READS` is the read cache of the volume.
+
 use crate::fs::blockfs::{BlockFsMount, ReadCache};
 use crate::services::lifecycle::TripLock;
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_pcnet_capsule`: checks the AMD PCnet Ethernet driver capsule
+//! against the baked trust anchor and starts it as `driver.pcnet0` on port
+//! 4274, asking for IPC, Memory, Driver, DeviceEnum, Mmio and Dma.
+
 use super::embed::{
     DRIVER_PCNET_ATTESTATION_BYTES, DRIVER_PCNET_ELF, DRIVER_PCNET_MANIFEST_BYTES,
     DRIVER_PCNET_NONOS_ID_CERT_BYTES,

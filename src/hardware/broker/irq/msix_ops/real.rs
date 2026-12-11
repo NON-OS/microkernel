@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! x86 `RealMsixOps`: the `MsixOps` implementation over PCI config space and
+//! the MSI-X table, masking, zeroing and disabling vectors; `current_ops`
+//! returns it.
+
 // x86-only: PCI MSI-X capability access + MSI-X table layout.
 #![cfg(target_arch = "x86_64")]
 

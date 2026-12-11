@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The #DF double fault handler: emits a lock-free fatal notice and a
+//! serial line with the error code and CS, allocating nothing, then halts.
+
 use x86_64::structures::idt::InterruptStackFrame;
 
 use super::context::ExceptionContext;

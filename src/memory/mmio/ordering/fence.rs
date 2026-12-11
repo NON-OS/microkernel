@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! MMIO fences: `fence_writes` drains prior writes, `fence_reads` orders
+//! reads, and `fence_full` orders all loads and stores across MMIO and
+//! cacheable memory, each delegating to the arch backend.
+
 use super::backend;
 
 /// Drain prior MMIO writes: including any sitting in a write-combining

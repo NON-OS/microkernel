@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Declares `_start`, the assembly entry point of the riscv64 kernel.
+
 extern "C" {
     pub fn _start() -> !;
 }

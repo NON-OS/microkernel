@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CPU getters over the detected `state`: vendor, `cpu_id`, features, cache
+//! info, topology, per-CPU data, CPU count, current CPU id, named feature
+//! lookup and `get_stats`.
+
 use super::cache::CacheInfo;
 use super::features::CpuFeatures;
 use super::identification::CpuId;

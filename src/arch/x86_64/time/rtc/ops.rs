@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports RTC time operations: local, raw, checked and Unix reads, and
+//! `set_unix_timestamp` and `write_rtc`.
+
 pub use super::read::{
     read_local_time, read_rtc, read_rtc_checked, read_rtc_time, read_unix_timestamp,
 };

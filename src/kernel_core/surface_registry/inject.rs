@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The input probe injector, ticked under `input-probe-inject`: once the
+//! input consumer is ready and a grace period passes, posts a fixed
+//! keystroke script, one key every 30 ticks.
+
 use core::sync::atomic::{AtomicUsize, Ordering};
 
 use super::input_ring::{consumer_ready, post_input};

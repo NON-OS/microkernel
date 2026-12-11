@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SectionHeader` permission tests: `is_writable` and `is_executable` read
+//! the `SHF_WRITE` and `SHF_EXECINSTR` flag bits.
+
 use super::state::SectionHeader;
 use crate::elf::types::shdr_flags;
 

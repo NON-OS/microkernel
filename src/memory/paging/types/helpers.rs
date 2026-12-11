@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `get_timestamp`: the arch time counter, used to stamp paging records.
+
 #[inline]
 pub fn get_timestamp() -> u64 {
     crate::arch::read_time_counter()

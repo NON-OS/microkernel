@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `forget` and `forget_at`: remove the attach records of a process for a
+//! surface, or only the one at a given base, reporting whether one was
+//! there so only one racing release drops the reference.
+
 use crate::kernel_core::surface_registry::attach_map::state::ATTACHES;
 use crate::kernel_core::surface_registry::types::SurfaceHandle;
 

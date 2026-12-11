@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! I/O APIC init: caches the MADT source overrides and NMIs, maps each
+//! the register window of the chip uncached, reads its redirection count and
+//! records the mapping in the memory audit; runs once.
+
 use crate::memory::addr::PhysAddr;
 use core::sync::atomic::Ordering;
 

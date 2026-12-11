@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `count_pml4_entries`: counts the nonzero entries in a slice of a root
+//! page table, read through the directmap.
+
 /// Present-looking entries of the root at `pml4_phys` within `range`.
 ///
 /// # Safety

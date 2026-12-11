@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `FdtHeader` and `parse`: decodes and checks the 40-byte flattened device
+//! tree header (magic, supported versions, minimum total size).
+
 use super::endian::be_u32;
 use super::error::FdtError;
 use super::tokens::{FDT_FIRST_VERSION, FDT_LAST_COMP_VERSION, FDT_MAGIC};

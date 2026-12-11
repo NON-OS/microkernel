@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel crypto crate: asymmetric and symmetric primitives, hashes,
+//! post-quantum schemes, the core API, application services, random
+//! API and utilities, with `CryptoError` and the flat exports.
+
 extern crate alloc;
 
 pub mod application;

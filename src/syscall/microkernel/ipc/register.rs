@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_service_register`: reads a bounded service name, refuses locally
+//! built programs and names `register_allowed` denies, and registers the
+//! name and port for the caller.
+
 extern crate alloc;
 
 use alloc::vec;

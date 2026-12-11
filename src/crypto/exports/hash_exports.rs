@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the hash surface: BLAKE3, SHA-3, Keccak and SHAKE, SHA-256,
+//! HMAC and HKDF.
+
 pub use super::super::hash::blake3::{
     blake3_derive_key, blake3_hash, blake3_hash as hash_blake3_hash, blake3_hash_xof,
     blake3_keyed_hash, Hasher as Blake3Hasher,

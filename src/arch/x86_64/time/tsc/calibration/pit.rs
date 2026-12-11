@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `calibrate_with_pit`: gates PIT channel 2 for a fixed interval and
+//! counts TSC ticks over several samples, bounding each wait in TSC ticks
+//! so an absent PIT fails with `NoReferenceTimer`.
+
 use super::super::asm::{inb, outb, rdtsc_unserialized};
 use super::super::constants::{
     CALIBRATION_SAMPLES, DEFAULT_CALIBRATION_MS, MAX_FREQUENCY, MIN_FREQUENCY,

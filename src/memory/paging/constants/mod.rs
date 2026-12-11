@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The paging constants: address-space bounds, alignment and index helpers,
+//! CR0 bits, page-fault error bits, page sizes, permissions and PTE flags
+//! and functions, re-exported flat.
+
 mod address_space;
 mod align_funcs;
 mod cr0;

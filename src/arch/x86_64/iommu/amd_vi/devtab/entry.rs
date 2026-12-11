@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AMD-Vi device table entry access: `read_dte`, and `update_dte`, which
+//! rewrites an entry under a lock, writing the first quadword last and
+//! flushing the line so a unit never sees a new root with an old domain.
+
 use core::sync::atomic::{compiler_fence, Ordering};
 
 use spin::Mutex;

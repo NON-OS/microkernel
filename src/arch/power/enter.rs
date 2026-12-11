@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `enter`: hands the machine to firmware to shut down or reboot and never
+//! returns (ACPI, PSCI or the Apple watchdog), parking the CPU on failure.
+
 use super::kind::PowerOff;
 
 /// Hand the machine to the firmware and never come back.

@@ -11,6 +11,9 @@
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 // GNU Affero General Public License for more details.
 
+//! `paint_blip`: paints one palette-colored square at a column of the
+//! heartbeat row, clipped to the live framebuffer geometry.
+
 use super::consts::{PALETTE, SIZE, Y0};
 
 pub(super) fn paint_blip(x0: u32, phase: u32) {

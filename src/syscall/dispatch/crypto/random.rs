@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_crypto_random`: fills up to 4096 user bytes from the fast
+//! ChaCha20 generator seeded by CPU and entropy capsule sources, falling
+//! back to the hardware RNG; needs no capability.
+
 extern crate alloc;
 
 use crate::syscall::dispatch::errno;

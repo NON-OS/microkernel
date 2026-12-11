@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_ioapic`: disables the 8259 PICs, adopts the MADT base, reads the
+//! entry count from the version register and masks every redirection entry.
+
 use core::sync::atomic::Ordering;
 
 use crate::sys::serial;

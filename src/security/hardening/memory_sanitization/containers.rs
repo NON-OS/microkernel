@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Wipe-on-drop containers: `SensitiveData<T>` zeroes the bytes of its value when
+//! dropped unless taken out with `into_inner`, plus a string counterpart.
+
 use super::erase::{sanitize, sanitize_slice};
 use alloc::vec::Vec;
 

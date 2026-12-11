@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The boot layer: the loader handoff, firmware blobs, the x86_64
+//! bring-up sequence, the panic path and `stop`, with the handoff queries
+//! and interrupt helpers re-exported.
+
 pub mod entry_marker;
 pub mod firmware;
 pub mod handoff;

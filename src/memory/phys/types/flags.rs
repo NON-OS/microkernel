@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `AllocFlags`: frame allocation options: zero, high, DMA, contiguous,
+//! and `DMA32` for frames below 4 GiB.
+
 bitflags::bitflags! {
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub struct AllocFlags: u32 {

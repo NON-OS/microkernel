@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! 8259 PIC constants: command and data ports, ICW1/ICW4 and OCW2/OCW3
+//! codes, the IMCR ports used to route legacy interrupts to the APIC, and
+//! the cascade and spurious IRQ numbers.
+
 pub(crate) const PIC1_CMD: u16 = 0x20;
 pub(crate) const PIC1_DATA: u16 = 0x21;
 pub(crate) const PIC2_CMD: u16 = 0xA0;

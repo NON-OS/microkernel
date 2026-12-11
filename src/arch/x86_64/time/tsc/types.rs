@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The records of the TSC driver: `TscFeatures`, `CalibrationSource`,
+//! `TscCalibration`, `PerCpuTsc` and `TscStatistics`.
+
 #[derive(Debug, Clone, Copy, Default)]
 pub struct TscFeatures {
     pub tsc_available: bool,

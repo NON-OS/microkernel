@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! RSA PKCS#1 v1.5 signing: `sign_pkcs1v15` hashes with SHA-256, pads and
+//! applies the RSA secret-key operation; `sign_message` wraps it with a
+//! string error.
+
 use super::super::keys::{rsa_private_operation, RsaPrivateKey};
 use super::digest::pkcs1_digest_info_sha256;
 use super::padding::pkcs1_pad_type1;

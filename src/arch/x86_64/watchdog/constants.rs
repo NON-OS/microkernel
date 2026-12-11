@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Intel TCO watchdog I/O ports: `TCO_RLD`, `TCO1_CNT`, `TCO1_STS`
+//! and `TCO2_STS`.
+
 pub const TCO_RLD: u16 = 0x460;
 pub const TCO1_CNT: u16 = 0x468;
 pub const TCO1_STS: u16 = 0x464;

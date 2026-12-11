@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Scheduler tasks owned by loaded modules: spawn, terminate and kill, and
+//! the running-tasks check.
+
 mod lifecycle;
 mod spawn;
 mod state;

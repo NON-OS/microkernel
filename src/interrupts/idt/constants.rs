@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! IDT constants: the IST indices for double fault, machine check, NMI and
+//! page fault from the GDT, and the timer, keyboard, mouse and syscall
+//! vector ids.
+
 use super::vectors;
 
 pub use crate::arch::x86_64::gdt::{

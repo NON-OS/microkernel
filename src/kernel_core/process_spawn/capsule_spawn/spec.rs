@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `CapsuleSpecVerified`: a capsule to spawn, borrowed for the call: names
+//! and ports, ELF, ID cert, manifest, attestation trailer, target triple,
+//! requested caps and debug tag.
+
 pub use super::spawn_error::SpawnError;
 
 /*

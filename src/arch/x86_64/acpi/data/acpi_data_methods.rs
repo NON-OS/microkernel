@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `AcpiData` queries: processor counts, the BSP APIC id, ISA IRQ override
+//! lookup and GSI mapping, and the NUMA node of an address.
+
 use super::acpi_data_struct::AcpiData;
 use super::interrupt::InterruptOverride;
 

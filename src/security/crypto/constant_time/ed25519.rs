@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Ed25519 shape checks without data-dependent branches:
+//! `validate_secret_key` refuses an all-zero key, and
+//! `validate_signature_format` checks the top byte of S.
+
 use super::ops::ct_lt_u32;
 use core::sync::atomic::{compiler_fence, Ordering};
 

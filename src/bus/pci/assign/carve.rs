@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `carve`: takes a size-aligned power-of-two block from a window cursor
+//! for a memory BAR, returning the base and next cursor or `None` when it
+//! does not fit; kept pure for the `pci_window` proofs.
+
 /// Take `size` bytes from a window, at the alignment the bus requires.
 ///
 /// A memory BAR decodes an address whose low bits are fixed at zero, so the

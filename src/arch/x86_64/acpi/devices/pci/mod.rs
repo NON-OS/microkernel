@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PCI enumeration over the MCFG ECAM windows: full `PciDevice` records,
+//! raw addresses, and the per-bus config window.
+
 mod enumerate;
 mod raw;
 mod types;

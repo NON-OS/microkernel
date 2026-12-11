@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_early_display` brings up the GUI core and boot splash before the
+//! driver and network fleets, so the splash shows right after hand-off;
+//! later calls are idempotent.
+
 use super::desktop_enabled::desktop_enabled;
 use super::spawn_boot_splash::spawn_boot_splash;
 use super::spawn_gui_core::spawn_gui_core;

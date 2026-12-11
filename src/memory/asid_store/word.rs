@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `store_word_in_asid`: writes one aligned `u64` into an address space, so
+//! the word lies in one page and is written whole or refused whole.
+
 use super::error::StoreError;
 use super::store::store_in_asid;
 

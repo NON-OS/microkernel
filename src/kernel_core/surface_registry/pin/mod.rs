@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Surface pinning against the page tables: the gate, busy ranges, register
+//! checks, attach drops, unmap and exit handling, orphans and their
+//! reclaim, DMA grant runs, and the rules each step follows.
+
 pub mod busy;
 mod claim_owned;
 pub mod closing;

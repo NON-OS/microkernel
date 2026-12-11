@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Montgomery helpers for `BigUint`: `montgomery_inverse` computes
+//! -m0^-1 mod 2^64 by Newton steps, and `montgomery_reduce` performs
+//! REDC against a modulus.
+
 extern crate alloc;
 use super::super::BigUint;
 use alloc::vec::Vec;

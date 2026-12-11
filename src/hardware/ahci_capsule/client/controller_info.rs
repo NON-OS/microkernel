@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AHCI client `controller_info`: requests `OP_CONTROLLER_INFO` and decodes
+//! `AhciControllerInfo` (CAP, GHC, PI, version, CAP2 and port count).
+
 use super::super::capability::gate_call;
 use super::super::error::DriverAhciError;
 use super::super::protocol::{encode_request, CONTROLLER_INFO_PAYLOAD_LEN, OP_CONTROLLER_INFO};

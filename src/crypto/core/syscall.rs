@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Syscall-facing signatures: `sign_message` signs with an Ed25519 key
+//! from the vault by id, `verify_signature_syscall` checks against a
+//! vault public key, with `SyscallCryptoError` codes.
+
 use crate::crypto::application::vault;
 use crate::crypto::asymmetric::ed25519;
 

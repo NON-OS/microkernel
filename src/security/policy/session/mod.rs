@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! User sessions: accounts, the session manager, sessions, password
+//! helpers, salts and uid, gid and privilege types, with the session API.
+
 pub mod account;
 pub mod api;
 pub mod helpers;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The timebase frequency: `set_frequency` from the device tree and its
+//! readers.
+
 use core::sync::atomic::{AtomicU64, Ordering};
 
 static TIMER_FREQ: AtomicU64 = AtomicU64::new(10_000_000);

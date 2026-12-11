@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PhysAllocError::as_str` gives the message of each allocator error, and
+//! `is_fatal` marks out-of-memory and not-initialized.
+
 use super::types::PhysAllocError;
 
 impl PhysAllocError {

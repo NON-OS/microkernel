@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `HandoffError`: why a boot handoff is refused (null pointer, magic,
+//! version or size mismatch, zero entropy seed, memory map or framebuffer
+//! faults, entry point out of range), with messages.
+
 use super::fb_geometry_reason::FbGeometryReason;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

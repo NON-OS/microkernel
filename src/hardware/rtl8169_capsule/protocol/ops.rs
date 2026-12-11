@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The rtl8169 op codes: healthcheck, link status, MAC address, TX packet,
+//! RX packet and stats (op 7, as 6 is the receive batch).
+
 pub(in super::super) const OP_HEALTHCHECK: u16 = 1;
 pub(in super::super) const OP_LINK_STATUS: u16 = 2;
 pub(in super::super) const OP_MAC_ADDRESS: u16 = 3;

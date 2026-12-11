@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `unmap_receiver`: removes an attaching process PTEs that still map a
+//! surface frames, freeing none, and reports whether the window can be
+//! given back, is kept, or its address space is lost.
+
 use crate::kernel_core::surface_registry::types::SurfaceHandle;
 use crate::memory::addr::VirtAddr;
 use crate::memory::paging::manager::api::{translate_in_asid, unmap_page_in_asid};

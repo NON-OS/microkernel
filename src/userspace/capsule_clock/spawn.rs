@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_clock_capsule` starts the clock app as `app.clock` on port 4730
+//! through the verified spawn path; `spawn_clock_instance` opens one of 2
+//! extra windows.
+
 use super::embed::{
     CLOCK_ATTESTATION_BYTES, CLOCK_ELF, CLOCK_MANIFEST_BYTES, CLOCK_NONOS_ID_CERT_BYTES,
 };

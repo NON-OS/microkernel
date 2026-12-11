@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PCI base `class_codes` values and `bar_bits`, the BAR decode masks for
+//! I/O versus memory, 32/64-bit type and prefetchable flags.
+
 pub mod class_codes {
     pub const UNCLASSIFIED: u8 = 0x00;
     pub const MASS_STORAGE: u8 = 0x01;

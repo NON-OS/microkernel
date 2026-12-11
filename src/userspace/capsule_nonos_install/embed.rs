@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The install capsule capsule baked ELF, ID cert, signed manifest and
+//! attestation trailer (`NONOS_INSTALL_*`), empty without
+//! `nonos-capsule-nonos-install`; an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-nonos-install")]
 pub(crate) const NONOS_INSTALL_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_nonos_install/target/",

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! x86_64 user context helpers: FS and GS base access, the new-thread
+//! start, the context switch, and `with_user_access`.
+
 // CR4 and the AC flag are deliberately absent. SMEP, SMAP and UMIP go on once
 // at boot from `memory::mmu`, which reads back what the part accepted, and the
 // AC window belongs to `arch::user_access`, which is the only code that knows

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `FieldElement`: five 51-bit limbs of a GF(2^255-19) element, wiped
+//! with volatile writes on drop, with `zero` and `one`.
+
 use core::sync::atomic::{compiler_fence, Ordering};
 
 #[derive(Clone)]

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The graphics syscall backend: `matches` and `handle` for the one
+//! remaining graphics call, the display dimensions query.
+
 use crate::syscall::numbers::SyscallNumber;
 use crate::syscall::SyscallResult;
 use crate::usercopy::write_user_value;

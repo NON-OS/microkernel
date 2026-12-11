@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The riscv64 boot hart id: an atomic cell with `store`, `load` and the
+//! assembly-facing store hook.
+
 mod abi;
 mod load;
 mod state;

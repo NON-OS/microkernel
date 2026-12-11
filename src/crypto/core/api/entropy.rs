@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `estimate_entropy`: the Shannon entropy of a byte buffer in bits per
+//! byte, from byte counts and an approximate log2.
+
 pub fn estimate_entropy(data: &[u8]) -> f64 {
     if data.is_empty() {
         return 0.0;

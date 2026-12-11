@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SleepState`, the ACPI S0 to S5 states with names, and `pm1_bits`, the
+//! SLP_TYP shift and SLP_EN bit.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum SleepState {

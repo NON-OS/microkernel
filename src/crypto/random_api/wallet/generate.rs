@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `generate_wallet_entropy`: gathers timing and system values and 64
+//! seeded RNG bytes into a pool, mixes CPU entropy and hashes it out,
+//! refusing when the seeded generator cannot answer.
+
 use crate::crypto::error::CryptoResult;
 
 /// Fills `buffer` with wallet entropy, or refuses when the seeded generator

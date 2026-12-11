@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `enable_runtime_protection`: on Intel sets `SMM_Code_Chk_En` and
+//! `SMM_BWP` in `MSR_SMM_FEATURE_CONTROL`; a no-op on other vendors.
+
 use crate::arch::x86_64::smm::constants::intel_msr;
 use crate::arch::x86_64::smm::error::SmmError;
 use crate::arch::x86_64::smm::hw::{read_msr, write_msr};

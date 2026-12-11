@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! I/O APIC constants: the IOREGSEL and IOWIN window offsets, version and
+//! redirection table indexes, chip and GSI limits, and the vector range.
+
 pub(crate) const IOREGSEL: u64 = 0x00;
 pub(crate) const IOWIN: u64 = 0x10;
 pub(crate) const IOAPICVER: u32 = 0x01;

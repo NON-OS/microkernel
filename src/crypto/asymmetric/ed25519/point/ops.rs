@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Ed25519 point formulas: `ge_identity`, `ge_to_cached`, `ge_add`,
+//! `ge_double` and `ge_p1p1_to_p3` over the P3, cached and P1P1
+//! coordinate forms.
+
 use super::types::{GeCached, GeP1P1, GeP2, GeP3, D2};
 use crate::crypto::asymmetric::ed25519::field::{fe_add, fe_copy, fe_mul, fe_sq, fe_sub};
 

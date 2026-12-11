@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The boot page-table storage: a static root table and a fixed pool of
+//! 256 tables handed out by `alloc_table`, plus PPN to table conversion.
+
 use super::table::PageTable;
 
 const TABLE_POOL_COUNT: usize = 256;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Unit cache invalidation through the queue when it is live, otherwise
+//! through the CCMD and IOTLB registers: `invalidate_all`, per-domain
+//! `invalidate_iotlb_domain`, and `invalidate_iotlb`.
+
 use super::context::invalidate_context_global;
 use super::iotlb::{invalidate_iotlb_domain_reg, invalidate_iotlb_global};
 use super::write_buffer::flush_write_buffer;

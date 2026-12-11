@@ -25,7 +25,7 @@ unless a capsule holding Admin grants it more, and only bits that capsule holds
 itself (`sys_cap_grant` in
 `src/syscall/microkernel/capability/handlers.rs:33-52`). Every NONOS syscall it
 makes passes the capability check (`dispatch` in
-`src/syscall/contract/dispatch.rs:25-40`). Reaching any of the 11 services that
+`src/syscall/contract/dispatch.rs:29-44`). Reaching any of the 11 services that
 carry traffic off the machine needs Network (`NETWORK_SERVICES` in
 `src/services/registry/policy.rs:19-45`). It cannot read the file store without
 FileSystem (`CAP_FILE_SYSTEM` in

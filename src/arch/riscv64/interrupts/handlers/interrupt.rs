@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Interrupt dispatch: saves a user frame, then handles the supervisor
+//! timer, PLIC external claims and software IPIs; anything else is fatal.
+
 use crate::arch::riscv64::context::save_user_frame;
 use crate::arch::riscv64::cpu::csr::{clear_csr, SIP, SIP_SSIP};
 use crate::arch::riscv64::interrupts::cause::InterruptCode;

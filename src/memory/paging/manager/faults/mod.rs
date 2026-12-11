@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Page fault resolution: the dispatcher, copy-on-write with its race
+//! check, and demand fill with its accounting, cap and refusal rules.
+
 mod cow;
 mod cow_race;
 mod demand;

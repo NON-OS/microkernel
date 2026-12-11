@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SmmHandler`: the entry point of an SMM handler, size, SHA-256 hash,
+//! verification flag and the type of region it sits in.
+
 use super::region::SmmRegionType;
 
 #[derive(Debug, Clone)]

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The scheduler core: the global run queue and `Scheduler`, `init` with
+//! the realtime and deadline classes, `spawn` routing deadline tasks, and
+//! the `run` and `enter` loops.
+
 use super::realtime;
 use super::runqueue::RunQueue;
 use super::task::Task;

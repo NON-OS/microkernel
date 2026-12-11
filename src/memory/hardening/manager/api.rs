@@ -11,6 +11,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The hardening API: `check_guard_page_access` counts hits on a known
+//! guard page, and `track_allocation` and `track_deallocation` feed the
+//! allocation tracker; `init` is re-exported.
+
 use super::core::{HARDENING_STATS, MEMORY_HARDENING};
 pub use super::init::init;
 use crate::memory::addr::VirtAddr;

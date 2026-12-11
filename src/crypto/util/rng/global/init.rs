@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_rng`: moves the global RNG from uninitialized to initialized
+//! once, checking entropy sources and seeding a `ChaChaRng` from the
+//! strict seed pool, and maps `EntropyError` to `RngError`.
+
 use super::super::csprng::ChaChaRng;
 use super::super::entropy::{collect_seed_entropy_secure, init_entropy, EntropyError};
 use super::super::error::{RngError, RngResult};

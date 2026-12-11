@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `token_material`: lays the holder module of a capability token, rights bits,
+//! expiry, nonce and authority fields into 128 bytes, and `mac64` makes
+//! the two keyed BLAKE3 halves of its 64-byte tag.
+
 use crate::crypto::Blake3Hasher;
 
 use super::types::CapabilityToken;

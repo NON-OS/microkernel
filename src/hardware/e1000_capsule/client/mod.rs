@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The e1000 NIC driver client of the kernel: declares the healthcheck, link,
+//! MAC, RX and TX request modules, sequence, status mapping and transport,
+//! and re-exports the calls.
+
 mod healthcheck;
 mod link_status;
 mod mac_address;

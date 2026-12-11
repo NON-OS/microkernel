@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Module task state: `MODULE_TASKS`, task ids per module, the next task
+//! id, and `has_running_tasks`.
+
 use alloc::collections::{BTreeMap, BTreeSet};
 use core::sync::atomic::AtomicU64;
 

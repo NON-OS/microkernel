@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The ACPI table parser: RSDP, RSDT and XSDT roots, FADT, MADT and other
+//! tables, direct-map access, parser state and the getters over it.
+
 pub mod fadt;
 mod getters_core;
 mod getters_table;

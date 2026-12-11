@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The capsule verify syscall: request layout, verification chain,
+//! attestation gate and the consent summary behind `sys_capsule_verify`.
+
 mod gate;
 mod handle;
 mod request;

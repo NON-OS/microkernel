@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SPHINCS+ hashing over SHAKE256: the tweakable hash `thash`, the key
+//! and message PRFs, and `hash_message`, which yields the FORS digest
+//! and tree and leaf indices.
+
 extern crate alloc;
 
 use super::address::Address;

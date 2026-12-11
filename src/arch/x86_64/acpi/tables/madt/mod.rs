@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The ACPI MADT module: the table header, entry header and every decoded
+//! entry layout (local APIC, I/O APIC, overrides, NMI, x2APIC, wakeup),
+//! re-exported with the `polarity` and `trigger` flag encodings.
+
 mod entry_type_enum;
 mod entry_type_flags;
 mod entry_types;

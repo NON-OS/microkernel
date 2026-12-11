@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The post-quantum security module: declares `pqc` and re-exports its
+//! items.
+
 pub mod pqc;
 
 pub use pqc::*;

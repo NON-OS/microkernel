@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Cursor`: a bounds-checked big-endian reader over trust anchor policy
+//! bytes, returning `UnexpectedEof` past the end.
+
 use super::error::TrustAnchorDecodeError;
 
 pub(super) struct Cursor<'a> {

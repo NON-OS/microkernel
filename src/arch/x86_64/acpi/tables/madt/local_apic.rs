@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the MADT local APIC entries: `MadtLocalApic`,
+//! `MadtLocalApicNmi` and `MadtLocalApicOverride`.
+
 pub use super::local_apic_entry::MadtLocalApic;
 pub use super::local_apic_nmi::MadtLocalApicNmi;
 pub use super::local_apic_override::MadtLocalApicOverride;

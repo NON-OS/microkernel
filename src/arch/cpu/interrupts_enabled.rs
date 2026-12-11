@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `interrupts_enabled`: whether this CPU now takes interrupts (`ArchOps`).
+
 use crate::arch::abi::ArchOps;
 use crate::arch::Arch;
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The sanitization entry points: `on_free` and `on_realloc` wipe released
+//! blocks once initialised, and `sanitize_process_memory` wipes a process
+//! code and VMA ranges through its address space and the directmap.
+
 use super::canary::init_stack_canary;
 use super::erase::sanitize;
 use super::state::{BYTES_SANITIZED, INITIALIZED, SANITIZATION_CALLS, SANITIZATION_LEVEL};

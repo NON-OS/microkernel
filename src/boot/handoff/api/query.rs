@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The stored boot handoff: `BOOT_HANDOFF` with `get_handoff`,
+//! `is_initialized`, `total_memory` from its memory map, and
+//! `install_requested` from the boot menu flag.
+
 use spin::Once;
 
 use super::super::types::{flags, BootHandoffV1};

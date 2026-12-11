@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Constant-time `BigUint` predicates: `ct_ge`, `ct_gt_limb`,
+//! `ct_is_odd`, `ct_is_one` and `ct_is_zero`.
+
 use super::super::BigUint;
 
 impl BigUint {

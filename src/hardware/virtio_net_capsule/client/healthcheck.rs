@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `healthcheck`: probes the virtio-net capsule behind the call gate and
+//! succeeds only when the round trip completes with status 0.
+
 use super::super::capability::gate_call;
 use super::super::error::DriverNetError;
 use super::super::protocol::{encode_request, OP_HEALTHCHECK};

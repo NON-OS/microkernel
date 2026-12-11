@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_fpu_emulation`: the #NM case with CR0.EM set, unsupported; ends
+//! a user group with SIGILL or halts fatally in the kernel.
+
 use crate::interrupts::handlers::exceptions::context::ExceptionContext;
 
 pub(crate) fn handle_fpu_emulation(ctx: &ExceptionContext) -> ! {

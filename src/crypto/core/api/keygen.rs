@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `generate_keypair`: makes an Ed25519, ECDSA P-256 or RSA-2048 key pair
+//! as public and secret key byte vectors, plus the `sig` namespace of
+//! Ed25519 verify and base-point helpers.
+
 extern crate alloc;
 use alloc::vec::Vec;
 

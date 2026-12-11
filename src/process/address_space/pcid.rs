@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PCID management: `enable_pcid` turns on tagged invalidation where
+//! supported, and `allocate_pcid` and `release_pcid` hand out tags from a
+//! bitmap, reserving `KERNEL_PCID`.
+
 use super::{tlb::flush_tlb_pcid, types::MAX_PCID};
 use core::sync::atomic::{AtomicBool, Ordering};
 use spin::Mutex;

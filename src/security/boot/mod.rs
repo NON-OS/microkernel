@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Boot verification: firmware hashes, the loader check, module records,
+//! the `secure_boot` keys, policy and measurements, and boot slots.
+
 pub mod firmware;
 pub mod loader_check;
 pub(in crate::security) mod modules;

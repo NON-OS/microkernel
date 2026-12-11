@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Boot log setup: `init_after_fb` sets the log start row and enables the
+//! on-screen log only in `NONOS_FBCONSOLE=1` builds, and `on_screen` reports
+//! whether it is drawn.
+
 use super::state::{DISPLAY_ENABLED, LOG_Y, MIN_LOG_Y};
 use core::sync::atomic::Ordering;
 

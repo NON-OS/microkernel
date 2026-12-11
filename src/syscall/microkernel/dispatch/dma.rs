@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! DMA syscall routing: map, unmap, and surface import and unimport, with the
+//! map flags checked to fit in `u32`.
+
 use super::args::Args;
 use crate::syscall::microkernel::dma::{
     sys_dma_import_surface, sys_dma_map, sys_dma_unimport_surface, sys_dma_unmap,

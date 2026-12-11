@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `config_address`: the value for port 0xCF8 (enable, bus, device,
+//! function, dword register), or `None` for a device, function or offset
+//! the word cannot carry.
+
 /// The value port 0xCF8 takes: enable bit, then bus, device, function and the
 /// dword-aligned register number. `None` for anything the word cannot carry:
 /// an offset of 0x100 or more would otherwise alias onto the first 256 bytes,

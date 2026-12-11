@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_smbus_capsule` spawns `driver.smbus0`
+//! on port 4244, verified by the baked trust anchor; marks it alive.
+//! Caps: IPC, Memory, DeviceEnum, Driver, Pio, serial debug if built.
+
 use super::embed::{
     DRIVER_SMBUS_ATTESTATION_BYTES, DRIVER_SMBUS_ELF, DRIVER_SMBUS_MANIFEST_BYTES,
     DRIVER_SMBUS_NONOS_ID_CERT_BYTES,

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The probed VT-d unit report: `init` probes and describes the units,
+//! and `probed` and `units` give the recorded results.
+
 mod describe;
 mod failure;
 mod firmware;

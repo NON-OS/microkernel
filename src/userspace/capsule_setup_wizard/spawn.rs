@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_setup_wizard_capsule` starts the setup wizard as `app.setup_wizard`
+//! on port 4794 through the verified spawn path.
+
 use super::embed::{
     SETUP_WIZARD_ATTESTATION_BYTES, SETUP_WIZARD_ELF, SETUP_WIZARD_MANIFEST_BYTES,
     SETUP_WIZARD_NONOS_ID_CERT_BYTES,

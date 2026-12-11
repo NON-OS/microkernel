@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! User mode entry: the x86_64 assembly, context helpers and transitions,
+//! the shared constants and layout types; aarch64 entry lives in its arch
+//! context.
+
 // Entering user mode is the one thing with no shared shape at all: iretq and
 // sysret against a GDT selector here, `eret` to EL0 against SPSR there. The
 // aarch64 counterpart lives in `arch::aarch64::context`. Only the layouts and

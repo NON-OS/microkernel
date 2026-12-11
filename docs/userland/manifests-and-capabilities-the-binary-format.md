@@ -8,7 +8,7 @@ The manifest is schema version 4
 (`src/security/capsule_manifest/schema/constants.rs`,
 `MANIFEST_SCHEMA_VERSION`); version 3 is the same without the IPC peer list. Multi-byte integers are big-endian. The fields, in
 wire order, as `decode` reads them
-(`src/security/capsule_manifest/decode/mod.rs:25-47`, `decode`):
+(`src/security/capsule_manifest/decode/mod.rs:28-50`, `decode`):
 
 | Field | Size | Rule |
 |---|---|---|
@@ -28,12 +28,12 @@ wire order, as `decode` reads them
 | each signature | algorithm byte, 16-byte key id, 2-byte length, signature | algorithm 1 is Ed25519 (64 bytes), 3 is ML-DSA-65 (3309 bytes); the length must match the algorithm |
 
 The decoder refuses a required and optional set that overlap
-(`src/security/capsule_manifest/decode/header.rs:45-49`, `OverlappingCaps`), a
-duplicate endpoint (`src/security/capsule_manifest/decode/endpoints.rs:44-48`,
+(`src/security/capsule_manifest/decode/header.rs:49-53`, `OverlappingCaps`), a
+duplicate endpoint (`src/security/capsule_manifest/decode/endpoints.rs:47-51`,
 `DuplicateEndpoint`), and any byte after the last signature
-(`src/security/capsule_manifest/decode/mod.rs:30-32`, `TrailingBytes`). The
+(`src/security/capsule_manifest/decode/mod.rs:33-35`, `TrailingBytes`). The
 publisher signs every byte before the signature count
-(`src/security/capsule_manifest/verify/signed_region.rs:20-41`, `compute`).
+(`src/security/capsule_manifest/verify/signed_region.rs:23-44`, `compute`).
 Signature sizes come from `src/crypto/asymmetric/alg_id/lengths.rs:19-29`
 (`MLDSA65_SIG_BYTES`), and the algorithm byte from
 `src/crypto/asymmetric/alg_id/types.rs:39-47` (`from_u8`). The decoder also

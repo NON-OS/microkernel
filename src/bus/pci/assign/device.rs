@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `assign_device`: with decoding turned off, sizes each of a function
+//! six BARs and gives an address to those that hold none, leaving
+//! firmware-assigned BARs untouched.
+
 use super::access::{read16, read32, write16, write32};
 use super::boot_command::boot_command;
 use super::command_rule::{after_assign, while_sizing};

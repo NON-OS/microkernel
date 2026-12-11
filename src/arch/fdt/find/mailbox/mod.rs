@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! BCM2835-family VideoCore mailbox discovery: re-exports `find` and
+//! `MailboxInfo`.
+
 mod find;
 
 pub use find::{find, MailboxInfo};

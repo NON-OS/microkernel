@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The ELF file header type: declares the `default_impl`, `state` and
+//! `validate` children and re-exports `ElfHeader`.
+
 mod default_impl;
 mod state;
 mod validate;

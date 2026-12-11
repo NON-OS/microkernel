@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The IOMMU backend for builds with none: vendor `Absent`, no capabilities,
+//! no device translated, no identity domain; domain calls live beside it.
+
 use crate::memory::iommu::{DeviceAddress, IommuCapabilities, IommuVendor};
 
 /// A build with no IOMMU backend reads no DMAR or IVRS table, so it has nothing to select.

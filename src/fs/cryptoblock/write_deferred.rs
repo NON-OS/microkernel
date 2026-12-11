@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Deferred sector writes: `write_deferred` seals and holds a block unsent,
+//! `flush_held` sends what is held, and `drop_held` discards a departing
+//! writer held sectors and advances the epoch.
+
 use core::sync::atomic::{AtomicBool, Ordering};
 
 use super::seal::seal;

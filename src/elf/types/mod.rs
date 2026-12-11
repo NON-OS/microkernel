@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ELF64 on-disk types: declares the constant, dynamic, header, program,
+//! reloc, section and symbol modules, re-exports their structs and constants
+//! and aliases `Rela` to `RelaEntry`.
+
 mod constants;
 mod dynamic;
 mod header;

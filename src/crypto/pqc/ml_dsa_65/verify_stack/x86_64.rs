@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `call_on_stack` for x86_64: moves RSP to the 16-byte aligned verify
+//! stack, keeps the old RSP in its top slot, calls the trampoline and
+//! restores RSP.
+
 use super::dedicated::{trampoline, VerifyCall};
 
 /// Runs the trampoline on the stack ending at `stack_top`.

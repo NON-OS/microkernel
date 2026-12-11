@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The #NM device not available handler: logs and counts it, then reads CR0
+//! to choose the task switch, FPU emulation or missing FPU case.
+
 use x86_64::registers::control::{Cr0, Cr0Flags};
 use x86_64::structures::idt::InterruptStackFrame;
 

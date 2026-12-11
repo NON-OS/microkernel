@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Legacy storage and serial port numbers: primary and secondary IDE
+//! registers, LPT1 and LPT2, COM1 to COM4 bases and the 16550 UART
+//! register offsets.
+
 pub const IDE1_DATA: u16 = 0x1F0;
 pub const IDE1_ERROR: u16 = 0x1F1;
 pub const IDE1_FEATURES: u16 = 0x1F1;

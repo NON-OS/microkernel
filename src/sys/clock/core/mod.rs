@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The wall clock core: boot TSC and epoch, scaling of ticks to
+//! milliseconds, and `unix_ms`, `since_boot_ms` and NTP offset access.
+
 mod consts;
 mod init;
 mod rdtsc;

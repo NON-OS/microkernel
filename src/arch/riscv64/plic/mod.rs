@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The riscv64 PLIC driver: per-hart contexts, the handler table and the
+//! register-level `Plic` with its claim, complete and enable calls.
+
 pub mod context;
 pub mod irq_handlers;
 pub mod registers;

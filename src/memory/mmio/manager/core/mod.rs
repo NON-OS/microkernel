@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The `MmioManager` core: init and virtual range allocation, region and
+//! page mapping, region lookup and access checks, and the free-range set.
+
 mod init;
 mod map;
 mod map_page;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The boot handoff API: validated init, queries, the boot profile, the
+//! seed wipe, error types and the content checks run on the loader
+//! handoff.
+
 mod cleanup;
 mod error;
 mod init;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Message bind release: `unmap_vector` closes one vector of a bind,
+//! dropping the bind with its last, and `release_where` closes every bind a
+//! predicate picks.
+
 use crate::hardware::broker::irq::types::IrqError;
 use crate::hardware::broker::pci_index;
 

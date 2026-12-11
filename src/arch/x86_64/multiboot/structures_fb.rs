@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Multiboot2 display structures: `FramebufferInfo`, `FramebufferType`,
+//! the RGB `ColorInfo` layout and the VBE mode `VbeInfo`.
+
 use crate::memory::addr::PhysAddr;
 
 #[derive(Debug, Clone)]

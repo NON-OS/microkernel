@@ -14,5 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the dispatch targets: `handle_exception` (the trap contract
+//! bridge) and the IRQ, syscall and other vector handlers.
+
 pub(crate) use super::contract_bridge::dispatch_via_contract as handle_exception;
 pub(crate) use super::dispatch_other::{handle_irq, handle_other, handle_syscall};

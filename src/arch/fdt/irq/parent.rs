@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Fdt::interrupt_parent`, the nearest `interrupt-parent` on a node or its
+//! ancestors, and `Fdt::interrupt_cells`, the nonzero cell count of a controller.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::node::NodeRef;
 use crate::arch::fdt::parser::Fdt;

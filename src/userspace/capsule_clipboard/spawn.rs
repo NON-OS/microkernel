@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_clipboard_capsule` starts the clipboard service as `clipboard` on
+//! port 4414 through the verified spawn path.
+
 use super::embed::{
     CLIPBOARD_ATTESTATION_BYTES, CLIPBOARD_ELF, CLIPBOARD_MANIFEST_BYTES,
     CLIPBOARD_NONOS_ID_CERT_BYTES,

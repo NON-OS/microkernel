@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! BlockFS `format`: validates geometry, builds a new superblock, writes the
+//! root node and the first header, and returns the new `BlockFsMount`.
+
 use super::header_lba::header_lba;
 use super::new_superblock::new_superblock;
 use super::root_node::root_node;

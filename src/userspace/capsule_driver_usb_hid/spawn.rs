@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_usb_hid_capsule` starts the USB HID input driver as
+//! `driver.usb_hid0` on port 4222 through the verified spawn path.
+
 use super::embed::{
     DRIVER_USB_HID_ATTESTATION_BYTES, DRIVER_USB_HID_ELF, DRIVER_USB_HID_MANIFEST_BYTES,
     DRIVER_USB_HID_NONOS_ID_CERT_BYTES,

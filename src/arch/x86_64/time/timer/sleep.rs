@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Busy-wait delays: `busy_sleep_ns` spins on `now_ns`, and
+//! `delay_precise_ns`, `delay_us` and `delay_ms` spin with PAUSE until
+//! the TSC reaches the target tick count.
+
 use super::time::now_ns;
 use super::tsc::{ns_to_tsc, rdtsc};
 

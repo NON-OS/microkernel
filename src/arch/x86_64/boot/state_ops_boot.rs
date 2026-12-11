@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Accessors for the boot completion flag, the boot TSC and the exception
+//! counter held in `state_globals`.
+
 use super::state_globals::*;
 use core::sync::atomic::Ordering;
 

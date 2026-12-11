@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `capacity`: asks the virtio-blk capsule for the disk size behind the
+//! call gate and decodes the little-endian u64 from the reply body.
+
 use super::super::capability::gate_call;
 use super::super::error::DriverBlkError;
 use super::super::protocol::{encode_request, OP_CAPACITY};

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_ipc_recv_from`: the plain receive plus optional outputs for the
+//! sender pid and the monotonic time the kernel queued the message, so a
+//! server can answer with `MkIpcSendToPid`.
+
 use crate::syscall::microkernel::errnos::ERRNO_FAULT;
 
 use super::recv_from_deliver::Outs;

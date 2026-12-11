@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The frame allocator front: global instance and init, frame allocate,
+//! zeroed allocate and free, region add, stats and frame zeroing.
+
 mod alloc;
 mod global;
 mod stats;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init`: enables the local APIC once per CPU, switches to x2APIC mode
+//! where CPUID offers it, programs the LVTs, clears TPR, records TSC
+//! deadline support and the APIC id, and logs the chosen mode.
+
 use super::constants::*;
 use super::error::{ApicError, ApicResult};
 use super::init_x2apic::init_x2apic;

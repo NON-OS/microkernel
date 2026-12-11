@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Trust anchor key decode: one to `MAX_TRUST_ANCHOR_KEYS` entries of
+//! algorithm, public key and validity window, checking key length and that
+//! the window is non-empty.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

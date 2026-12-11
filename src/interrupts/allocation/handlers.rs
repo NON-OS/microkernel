@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Dynamic vector handlers: `register_handler`, `unregister_handler` and
+//! `get_handler` on `REGISTRY`, refusing the CPU exception vectors.
+
 use super::registry::REGISTRY;
 use super::types::{NoErrorHandler, RESERVED_VECTORS_END};
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CRB response readout: `read_response` reads the 10-byte header, checks
+//! the claimed size against the buffer and the slice of the caller, then copies
+//! that many bytes.
+
 use super::buffer::response_buffer;
 use crate::security::tpm::error::TpmError;
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The #TS invalid TSS handler and `TssErrorCode`, decoding the external
+//! bit, `DescriptorTable` and selector index without panicking; always logs
+//! the fault and halts fatally.
+
 use x86_64::structures::idt::InterruptStackFrame;
 
 use super::context::{log_exception_with_code, ExceptionContext};

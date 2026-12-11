@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Speculation barriers: `lfence`, `mfence` and `sfence` wrappers, and
+//! `array_index_mask_nospec` and `array_access_nospec` for bounds checks
+//! that hold under speculation.
+
 #[inline(always)]
 pub fn lfence() {
     // SAFETY: LFENCE is always safe to execute.

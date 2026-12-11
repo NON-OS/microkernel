@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_gpio_capsule`: checks the GPIO controller driver capsule
+//! against the baked trust anchor and starts it as `driver.gpio0` on port
+//! 4236, asking for IPC, Memory, Driver, DeviceEnum and Mmio.
+
 use super::embed::{
     DRIVER_GPIO_ATTESTATION_BYTES, DRIVER_GPIO_ELF, DRIVER_GPIO_MANIFEST_BYTES,
     DRIVER_GPIO_NONOS_ID_CERT_BYTES,

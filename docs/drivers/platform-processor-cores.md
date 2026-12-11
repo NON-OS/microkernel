@@ -13,13 +13,13 @@ profile takes it out, so every image runs on every core the firmware enables
 `start_secondary_cpus` starts the [application
 processors](../overview/glossary-amnesic-boot.md#application-processor) at boot and logs
 `[SMP-PROOF] cpu_count=` with the number running
-(`src/kernel_core/init/start_secondary.rs:17-48`).
+(`src/kernel_core/init/start_secondary.rs:21-52`).
 
 `start_aps` walks every secondary in `get_ap_list`, the list the platform
-reported, and stops at `MAX_CPUS` (256) (`src/smp/init/ap_start.rs:22-62`,
-`src/smp/topology/detection/state.rs:32-36`, `src/smp/constants.rs:17`). It logs
+reported, and stops at `MAX_CPUS` (256) (`src/smp/init/ap_start.rs:26-66`,
+`src/smp/topology/detection/state.rs:32-36`, `src/smp/constants.rs:20`). It logs
 how many answered and how many `cpus_online` reports, which can differ when an
-AP comes up late (`src/smp/init/ap_start.rs:65-83`). The same bring-up path
+AP comes up late (`src/smp/init/ap_start.rs:69-87`). The same bring-up path
 serves Intel and AMD; a few other parts of the kernel read the vendor, for
 example `vendor_from_leaf0` for TSC calibration
 (`src/arch/x86_64/time/tsc/calibration/math.rs:28-39`).

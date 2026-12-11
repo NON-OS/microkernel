@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `RtcStatistics`: a snapshot of the mode flags of the RTC driver (binary,
+//! 24-hour, century, battery), timezone offset, read and write counts and
+//! per-kind interrupt counters.
+
 #[derive(Debug, Clone, Default)]
 pub struct RtcStatistics {
     pub initialized: bool,

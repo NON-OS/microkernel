@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The file manager app capsule baked ELF, ID cert, signed manifest and
+//! attestation trailer (`FILE_MANAGER_*`), empty without
+//! `nonos-capsule-file-manager`; an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-file-manager")]
 pub(crate) const FILE_MANAGER_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_file_manager/target/",

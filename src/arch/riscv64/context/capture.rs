@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `save_user_frame`: copies a U-mode trap frame registers, `sepc` and
+//! `sstatus` into the saved user context of the current process.
+
 use core::sync::atomic::Ordering;
 
 use crate::arch::riscv64::interrupts::frame::TrapFrame;

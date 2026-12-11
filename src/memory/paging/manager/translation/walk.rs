@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PagingManager::translate_address`: walks the live root of this CPU through
+//! the directmap to the physical address, answering at 1 GiB and 2 MiB
+//! blocks and naming the level where an entry is absent.
+
 use super::super::core::PagingManager;
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::layout;

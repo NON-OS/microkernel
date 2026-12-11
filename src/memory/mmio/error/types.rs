@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MmioError`, the MMIO failure cases (init, size, alignment, exhausted
+//! window, unknown region, bounds, map and unmap, overflow, misaligned
+//! access), and `MmioResult`.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MmioError {
     NotInitialized,

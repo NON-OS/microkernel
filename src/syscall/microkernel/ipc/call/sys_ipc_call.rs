@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_ipc_call`: validates the response buffer, registers a pending reply
+//! under a fresh correlation token, sends the request and waits for the
+//! matching reply, removing only its own entry when the send fails.
+
 use crate::process::{accounting, current_pid};
 use crate::services::registry::lookup_port;
 use crate::syscall::microkernel::errnos::{ERRNO_BUSY, ERRNO_FAULT, ERRNO_INVAL, ERRNO_SRCH};

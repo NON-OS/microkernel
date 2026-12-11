@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The user-files broker capsule, service `user_files`: its baked artifacts,
+//! the spawn entry and its lifecycle state.
+
 mod embed;
 mod spawn;
 mod state;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The lifecycle record of the uvc capsule: a static `CapsuleState` that spawn
+//! marks alive with the pid, read through `shared_state`.
+
 use crate::services::lifecycle::CapsuleState;
 
 static STATE: CapsuleState = CapsuleState::new();

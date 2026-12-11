@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GPIO boot log lines: `say` names a controller, `read_sbreg` reads and
+//! reports SBREG_BAR once, and `windows_line` counts community windows,
+//! showing addresses only in a census build.
+
 use alloc::format;
 
 use crate::arch::firmware_table::devices::GpioController;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Delayed port I/O: `inb_p`, `outb_p`, `inw_p` and `outw_p` follow each
+//! access with an `io_delay`.
+
 use super::ops_basic::{inb, inw, io_delay, outb, outw};
 
 #[inline]

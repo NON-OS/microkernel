@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! NVMe wire opcodes: healthcheck, controller info, identify, SMART,
+//! capacity, block read and write, flush, and the kernel-only
+//! `OP_POWER_OFF` and lent-IOVA `OP_READ_AT`.
+
 pub(in super::super) const OP_HEALTHCHECK: u16 = 0x0001;
 pub(in super::super) const OP_CONTROLLER_INFO: u16 = 0x0002;
 pub(in super::super) const OP_IDENTIFY_CONTROLLER: u16 = 0x0003;

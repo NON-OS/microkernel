@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_std_proof_capsule` starts the Rust std proof as `std_proof` on port
+//! 4502 through the verified spawn path.
+
 use super::embed::{
     STD_PROOF_ATTESTATION_BYTES, STD_PROOF_ELF, STD_PROOF_MANIFEST_BYTES,
     STD_PROOF_NONOS_ID_CERT_BYTES,

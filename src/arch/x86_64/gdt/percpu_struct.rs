@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PerCpuGdt`: one CPU GDT and TSS; `init` points every IST slot and
+//! RSP0 at the stack block of that CPU and installs the TSS descriptor, since a
+//! gate naming an empty IST slot would triple-fault the CPU.
+
 use crate::arch::x86_64::gdt::constants::*;
 use crate::arch::x86_64::gdt::percpu_stacks::CpuStacks;
 use crate::arch::x86_64::gdt::table::Gdt;

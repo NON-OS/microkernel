@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Legacy IRQ numbering: `irq_to_vector` (IRQ plus 0x20), the ISA IRQ
+//! constants, and the timer, keyboard and mouse vectors.
+
 use super::local::TIMER_VECTOR;
 
 pub const fn irq_to_vector(irq: u8) -> u8 {

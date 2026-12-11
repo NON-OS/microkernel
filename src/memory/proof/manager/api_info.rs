@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Capsule queries and changes: `get_capsule_info`, `get_proof_stats`,
+//! `destroy_capsule`, and `unseal_capsule` gated on the capsule access
+//! key.
+
 use super::super::types::*;
 use super::state::PROOF_SYSTEM;
 use crate::crypto::util::constant_time::ct_eq_32;

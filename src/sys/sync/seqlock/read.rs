@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SeqLock::read`: copies the words between two sequence samples and
+//! retries while a write is in progress or raced the copy, so no torn value
+//! is returned.
+
 use core::hint::spin_loop;
 use core::sync::atomic::{fence, Ordering};
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Display` for `UefiError`: formats each variant with its fields, such
+//! as the EFI status name and code, expected and found signatures, or
+//! CRC values.
+
 use core::fmt;
 
 use super::types::UefiError;

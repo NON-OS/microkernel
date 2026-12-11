@@ -5,7 +5,7 @@ notation: README.md.
 
 Across all six wired drivers the verifiers found that no driver is ever
 respawned, and that the boot of the kernel pass already sets Bus Master on every
-endpoint (kernel-grants-and-ipc.md, bus/pci/assign/device.rs:76, K6). That
+endpoint (kernel-grants-and-ipc.md, bus/pci/assign/device.rs:80, K6). That
 refuted the four "Bus Master before reset" highs as live bugs; they remain a
 latent ordering hazard that K6 and D3 close together. The USB NIC verifier
 adds that the op-6 probe breaks of the net.core receive on e1000, rtl8139 and rtl8169

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Per-CPU TSS stack slots: set and get RSP0 (`set_kernel_stack`) and the
+//! IST entries, under the rule that only the owning CPU writes its TSS.
+
 use crate::arch::x86_64::gdt::constants::MAX_CPUS;
 use crate::arch::x86_64::gdt::error::GdtError;
 use crate::arch::x86_64::gdt::state::*;

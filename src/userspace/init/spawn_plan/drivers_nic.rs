@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The wired NIC driver spawn plan: e1000, Intel PCIe, igc and Realtek
+//! drivers, each started only when the hardware inventory reports its
+//! device family.
+
 mod intel_pcie;
 mod realtek;
 

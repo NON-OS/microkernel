@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `verify_with_publisher`: decodes a manifest and checks certificate
+//! binding, namespace, cap ceiling, publisher signatures, payload hash,
+//! target triple, endpoints and grant, then derives the capsule id.
+
 mod caps;
 mod caps_bits;
 mod capsule_id;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AMD SMRAM detection: reads `SMM_BASE`, `SMM_ADDR` and `SMM_MASK`, and
+//! records ASEG and TSEG regions with their lock state; TSEG size comes
+//! from the mask.
+
 use alloc::vec::Vec;
 
 use super::state::SmmManager;

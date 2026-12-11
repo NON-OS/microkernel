@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The `MkDmaMap` pipeline: declares the validate, alloc, zero, install,
+//! placement and record steps and re-exports `map_for_caller`.
+
 mod alloc;
 mod bus_window;
 mod fail;

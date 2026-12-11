@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The ACPI HPET table module: re-exports the `Hpet` table, its
+//! `PageProtection` field, the register bit modules and period limits, and
+//! exposes the `registers` submodule.
+
 mod bits;
 mod protection;
 mod table;

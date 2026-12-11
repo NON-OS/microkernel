@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 
+//! `discover_ioapics`: collects the MADT IOAPIC entries and interrupt
+//! source overrides into `DiscoveredIoApics`, or `None` before ACPI is up.
+
 use alloc::vec::Vec;
 
 use crate::arch::x86_64::acpi::data::{InterruptOverride, IoApicInfo};

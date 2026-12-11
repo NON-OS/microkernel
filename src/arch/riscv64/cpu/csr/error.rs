@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `CsrError` and `CsrResult`: a CSR read, write or bit operation the
+//! accessors do not support.
+
 pub type CsrResult<T> = Result<T, CsrError>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

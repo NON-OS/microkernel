@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! riscv64 CPU capability bits from `riscv,isa`: `configure` and the
+//! `has_*` queries for F, D, V, A, C and Zkr.
+
 mod bits;
 mod configure;
 mod query;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MmioError::as_str` gives the message of each MMIO error, and `is_fatal`
+//! marks exhausted address space and map or unmap failures.
+
 use super::types::MmioError;
 
 impl MmioError {

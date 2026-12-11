@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PagePermissions`: the flag set, its operations, and its conversions to
+//! and from page-table bits.
+
 mod convert;
 mod flags;
 mod ops;

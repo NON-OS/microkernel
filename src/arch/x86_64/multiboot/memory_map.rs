@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MemoryMapEntry`, one Multiboot2 memory map record with availability
+//! and type helpers, and `EfiMemoryDescriptor` from the EFI memory map tag.
+
 use super::constants::memory_type;
 use crate::memory::addr::PhysAddr;
 

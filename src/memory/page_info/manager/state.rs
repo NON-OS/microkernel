@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PageInfoManager`, the page records keyed by frame number, with init, and
+//! the `PAGE_INFO_MANAGER` and `PAGE_STATS` globals.
+
 use super::super::error::PageInfoResult;
 use super::super::types::{PageInfo, PageStats};
 use alloc::collections::BTreeMap;

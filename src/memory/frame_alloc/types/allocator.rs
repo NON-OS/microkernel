@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `FrameAllocator`: usable ranges, an allocated-frame count and an init
+//! flag, with `add_region` bounded by `MAX_MEMORY_REGIONS` and a one-time
+//! `init`.
+
 use super::super::constants::MAX_MEMORY_REGIONS;
 use super::super::error::{FrameAllocError, FrameResult};
 use super::range::FrameRange;

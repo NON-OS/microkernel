@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Buddy allocation flags (zero, DMA, uncached, write combine, user, exec)
+//! and the maximum allocation count and memory usage.
+
 pub const ALLOC_FLAG_ZERO: u32 = 0x0001;
 pub const ALLOC_FLAG_DMA: u32 = 0x0002;
 pub const ALLOC_FLAG_UNCACHED: u32 = 0x0004;

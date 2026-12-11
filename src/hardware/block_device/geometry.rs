@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Block device `geometry`: a `BlockGeometry` of 512-byte sectors and the
+//! current capacity.
+
 use super::capacity::capacity;
 use super::{BlockDeviceError, BlockGeometry};
 

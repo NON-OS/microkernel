@@ -7,7 +7,7 @@ Part of [Threat model](threat-model.md).
 On Intel VT-d machines the [IOMMU](glossary-hardware-broker.md#iommu) confines
 device DMA. Every image turns translation on at boot, and a device the boot PCI
 scan did not find, such as a card added later, is denied (`bring_up` in
-`src/arch/x86_64/iommu/unit/bringup/run.rs:26-36`). When a driver claims a
+`src/arch/x86_64/iommu/unit/bringup/run.rs:30-40`). When a driver claims a
 device that a unit in service covers, the broker puts it in the [IOMMU
 domain](glossary-hardware-broker.md#iommu-domain) of that driver capsule, so it
 reaches only what that capsule was granted, and refuses a claim the unit cannot
@@ -35,7 +35,7 @@ the chain of the wallet reads never go direct (`private_only` in
 `userland/nonos_route_link/src/pick.rs:86-100`). No image this release builds
 asks a time server: net.ntp, which would ask only under Direct, is not started
 on any release image (`spawn_ntp` in
-`src/userspace/init/spawn_plan/network/mod.rs:28-29`). The network drivers this
+`src/userspace/init/spawn_plan/network/mod.rs:31-32`). The network drivers this
 release builds (e1000, rtl8139, rtl8169, virtio-net, iwlwifi and rtl8821ce) draw
 a random, locally administered station address at bring-up instead of using the
 factory one (`apply` in `userland/nonos_mac/src/local.rs:46-55`). [How the Nym

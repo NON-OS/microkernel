@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `free_memory`: bytes of RAM free to allocate, the free frame count times
+//! the page size, excluding holes in the managed span.
+
 use super::{total_free_frames, PAGE_SIZE_U64};
 
 /*

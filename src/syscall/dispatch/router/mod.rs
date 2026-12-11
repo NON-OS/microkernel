@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The syscall router: the entry and dispatch function, with routing for
+//! admin, crypto, graphics, input, surface and microkernel calls.
+
 mod admin;
 mod crypto;
 mod dispatch_fn;

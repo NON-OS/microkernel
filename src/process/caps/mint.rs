@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mint`: builds and signs a process `CapabilityToken` for a set of
+//! capability bits, bound to pid, ASID, epoch and boot nonce; `None`
+//! without a signing key.
+
 use alloc::sync::Arc;
 use core::sync::atomic::{AtomicU64, Ordering};
 

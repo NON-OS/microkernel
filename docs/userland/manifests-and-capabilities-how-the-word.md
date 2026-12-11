@@ -64,6 +64,6 @@ profile](../overview/glossary-amnesic-boot.md#boot-profile) can only take away.
 On a boot without network, Network is removed from every capsule
 (`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:48-55`,
 `caps`), and the result is what `install_spawn` stores
-(`src/kernel_core/process_spawn/capsule_spawn/runner/install/install_caps.rs:20-24`,
+(`src/kernel_core/process_spawn/capsule_spawn/runner/install/install_caps.rs:24-28`,
 `install_spawn`). The boot modes themselves are described in [Boot
 modes](../install/boot-modes.md).

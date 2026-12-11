@@ -132,7 +132,7 @@ Installing to an internal NVMe disk and booting from it was reported on real har
   - Install on the Mode step hands over the screen on any boot: `Ended::Installer`, `src/userspace/init/supervisor/after_setup.rs:37-44`.
   - The Install tile on the dock: `tile(LauncherIcon::Install, ...)`, `userland/capsule_desktop_shell/src/state/apps/table.rs:39`.
   - Leaving the installer starts the desktop: `spawn_post_wizard`, `src/userspace/init/supervisor/after_install.rs:41-46`.
-  - A kernel without the installer stops: `refuse_install_without_installer`, `src/kernel_core/init/entry/install_refusal.rs:34-39`.
+  - A kernel without the installer stops: `refuse_install_without_installer`, `src/kernel_core/init/entry/install_refusal.rs:38-43`.
 - The screens
   - Screen order and titles: `Screen` and `title`, `userland/capsule_install/src/install/state/screen.rs:21-43`; the titles of the update row: `kept_title`, `userland/capsule_install/src/install/state/screen.rs:48-55`, chosen by `title`, `userland/capsule_install/src/install/state/choice.rs:54-62`.
   - The prepare row on a boot from an installed NØNOS, and P: `prepare_row`, `userland/capsule_install/src/install/ui/screens/welcome_prepare.rs:31-46`, and `on_start_key`, `userland/capsule_install/src/install/event/start.rs:35-38`.

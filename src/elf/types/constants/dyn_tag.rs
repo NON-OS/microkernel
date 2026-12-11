@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ELF dynamic section tags `DT_NULL` through the RELA, symbol, string
+//! and init/fini entries.
+
 pub const DT_NULL: u64 = 0;
 pub const DT_NEEDED: u64 = 1;
 pub const DT_PLTRELSZ: u64 = 2;

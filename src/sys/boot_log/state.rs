@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Boot log display state: the on-screen enable flag and the current and
+//! minimum log rows.
+
 use core::sync::atomic::{AtomicBool, AtomicU32};
 
 pub(super) static DISPLAY_ENABLED: AtomicBool = AtomicBool::new(false);

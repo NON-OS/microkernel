@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The #VE virtualization exception handler: reads `VeInfo` when a VE info
+//! page is configured (none is), ends a user group with SIGBUS, and halts
+//! on a kernel fault after logging the exit reason.
+
 use x86_64::structures::idt::InterruptStackFrame;
 
 use super::context::{log_exception, ExceptionContext};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! HKDF over HMAC-SHA-256: `hkdf_extract`, `hkdf_expand` (at most 255
+//! blocks, 8160 bytes) and the combined `hkdf`.
+
 extern crate alloc;
 use super::core::hmac_sha256;
 use crate::crypto::hash::Hash256;

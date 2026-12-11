@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MultibootError`: Multiboot2 parse and state failures (bad magic, size,
+//! malformed tags, memory map, framebuffer, modules, ACPI, SMBIOS), with
+//! `as_str` and a `Display` that prints the detail fields.
+
 use super::constants::tag;
 
 #[derive(Debug, Clone, PartialEq, Eq)]

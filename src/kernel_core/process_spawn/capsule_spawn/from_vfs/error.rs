@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `LoadError`: why a runtime capsule load failed, from a bad manifest,
+//! trust anchor or reserved name to spawn verdicts, caps beyond the parent,
+//! busy endpoints, limits and the local and copy spawn rules.
+
 use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
 
 // Why a runtime capsule load failed inside the loader. Spawn carries the verdict

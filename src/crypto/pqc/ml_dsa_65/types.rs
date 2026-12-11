@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ML-DSA-65 types: `MlDsa65PublicKey`, `MlDsa65SecretKey` (whose
+//! `Debug` hides the bytes), key pair, signature and `MlDsa65Error`.
+
 use super::constants::{PUBLICKEY_BYTES, SECRETKEY_BYTES, SIGNATURE_BYTES};
 use core::ptr;
 

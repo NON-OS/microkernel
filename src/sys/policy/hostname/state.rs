@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `HostnameState`: fixed 64-byte host and domain name buffers with
+//! lengths, held in an `IrqMutex`.
+
 use crate::sys::sync::IrqMutex;
 
 pub(super) const NAME_MAX: usize = 64;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `KeyError`, the key store failure cases (init, missing, expired,
+//! inactive, type, length, usage, permission, export, derivation, master
+//! key, duplicate, crypto, audit), and `KeyResult`.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KeyError {
     NotInitialized,

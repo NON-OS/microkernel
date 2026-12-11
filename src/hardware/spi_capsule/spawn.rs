@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_spi_capsule` spawns `driver.spi0`
+//! on port 4528, verified by the baked trust anchor; marks it alive.
+//! Caps: IPC, Memory, DeviceEnum, Driver, Mmio, serial debug if built.
+
 use super::embed::{
     DRIVER_SPI_ATTESTATION_BYTES, DRIVER_SPI_ELF, DRIVER_SPI_MANIFEST_BYTES,
     DRIVER_SPI_NONOS_ID_CERT_BYTES,

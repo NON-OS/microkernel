@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `register_owned`: registers a process surface frames under the gate
+//! only if the range is not busy, the frames are still mapped where walked
+//! and they are its own to give, binding any DMA grant it holds.
+
 use alloc::vec::Vec;
 
 use crate::kernel_core::surface_registry::attach_map;

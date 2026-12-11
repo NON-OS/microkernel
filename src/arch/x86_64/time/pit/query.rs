@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PIT queries: a channel configuration, latched count and status,
+//! output level, `get_statistics`, `find_best_divisor` for a target rate,
+//! and the frequency bounds.
+
 use super::constants::{
     MAX_DIVISOR, MAX_TIMER_FREQUENCY, MIN_DIVISOR, MIN_TIMER_FREQUENCY, PIT_FREQUENCY,
 };

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `drain_faults`: takes and clears every pending VT-d fault record on all
+//! units, notes each faulting source, logs records within the line budget
+//! and reports overflow; returns the count drained.
+
 use super::budget::Budget;
 use super::count::count;
 use super::log::{log_hidden, log_overflow, log_record};

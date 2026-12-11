@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! riscv64 stack lookups: each hart kernel and IRQ stack tops, the current
+//! stack pointer and the room left on the kernel stack of this hart.
+
 use super::{register, state};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

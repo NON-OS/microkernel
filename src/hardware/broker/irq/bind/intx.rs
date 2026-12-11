@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! x86 `bind_intx`: validates an INTx request against the pin of the device and
+//! line, resolves the GSI, takes a broker vector and opens the IOAPIC route
+//! for the claimed device.
+
 use super::super::grant::{IrqGrant, IrqGrantKind};
 use super::super::types::{IrqBindError, IrqBindRequest, IrqBindResult};
 use super::super::validate::validate_intx_request;

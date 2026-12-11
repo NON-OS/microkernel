@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! TSC calibration: `calibrate` takes the CPUID-reported frequency or
+//! measures against the PIT, `calibrate_with_hpet_base` uses the HPET,
+//! and `set_frequency`/`get_frequency` store and read the result.
+
 use super::super::asm::rdtsc;
 use super::super::constants::{CALIBRATION_SAMPLES, MAX_FREQUENCY, MIN_FREQUENCY};
 use super::super::error::{TscError, TscResult};

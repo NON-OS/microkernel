@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Audio spawns: the USB audio driver wherever a USB host exists, started
+//! before the audio server that asks it for a device, then the audio server.
+
 pub(super) fn spawn() {
     spawn_usb_audio();
     spawn_audio();

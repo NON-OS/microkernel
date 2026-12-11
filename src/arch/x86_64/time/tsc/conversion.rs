@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! TSC tick and time-unit conversions (`ticks_to_ns`, `ns_to_ticks` and
+//! kin) scaled in 128 bits and saturating at `u64::MAX`, against the
+//! calibrated or a given frequency.
+
 use super::state::CALIBRATION;
 
 /*

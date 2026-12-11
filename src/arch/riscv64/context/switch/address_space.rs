@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `swap_address_space`: loads a PCB page-table root through `ArchOps`,
+//! leaving the current one when the PCB has none.
+
 use alloc::sync::Arc;
 use core::sync::atomic::Ordering;
 

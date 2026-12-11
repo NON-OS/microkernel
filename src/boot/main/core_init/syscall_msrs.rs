@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `print_syscall_msrs`: under `nonos-user-entry-proof`, prints EFER,
+//! STAR, LSTAR and SFMASK to serial.
+
 use crate::sys::serial;
 
 #[cfg(feature = "nonos-user-entry-proof")]

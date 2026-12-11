@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PciManager`: the enumerated device list with readiness, count, and
+//! lookups by address and class, bridge listing and statistics.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

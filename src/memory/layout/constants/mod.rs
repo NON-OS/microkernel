@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The memory layout constants: canonical bounds, firmware region codes,
+//! fixmap, KPTI, MMIO, page sizes, per-CPU, permissions, page-table indices,
+//! regions and section addresses, all re-exported flat.
+
 mod canonical;
 mod firmware;
 mod fixmap;

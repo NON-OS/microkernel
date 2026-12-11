@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PCI class codes (`CLASS_MASS_STORAGE`, `CLASS_NETWORK`,
+//! `CLASS_BRIDGE` and the rest) and their subclass constants.
+
 pub const CLASS_UNCLASSIFIED: u8 = 0x00;
 pub const CLASS_MASS_STORAGE: u8 = 0x01;
 pub const CLASS_NETWORK: u8 = 0x02;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the core APIC operations (id, TPR, EOI, version, max LVT)
+//! and `status` with `ApicStatus`.
+
 pub use super::ops_core::{
     eoi, get_tpr, id, max_lvt, read_id_internal, send_eoi, set_tpr, version,
 };

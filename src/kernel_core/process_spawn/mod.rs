@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Process spawning: capsule spawn, the first user context, kernel and user
+//! stack allocation, and the deferred release of kernel stacks.
+
 pub mod capsule_spawn;
 mod context;
 mod kernel_stack;

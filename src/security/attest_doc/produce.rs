@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `produce`: refuses with an incomplete registry, binds root, release set
+//! and DMA posture into the qualifying data, takes the event log and PCR
+//! quote under the measurement lock, and assembles the document.
+
 use super::binding::qualifying_data;
 use super::document::AttestationDoc;
 use super::error::AttestDocError;

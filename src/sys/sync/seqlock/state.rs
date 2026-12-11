@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SeqLock<N>`: a sequence lock over `N` atomic words; readers never block
+//! and retry on a concurrent write, and writers exclude each other through
+//! the sequence.
+
 use core::sync::atomic::{AtomicU32, AtomicU64};
 
 /// A sequence lock over `N` words of read-mostly data. Readers never block

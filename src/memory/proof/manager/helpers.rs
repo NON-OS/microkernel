@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Proof helpers: `get_timestamp`, and `blake3_hash`, a 64-bit
+//! multiply-rotate mix over the input that yields 32 bytes (not BLAKE3).
+
 pub(super) fn get_timestamp() -> u64 {
     crate::arch::read_time_counter()
 }

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `pci_msi_map`: the MSI controller the functions of the ECAM host bridge write
+//! to and the requester-id map, from `msi-map` or a bare `msi-parent`.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::find::pci::{host, rid_map};
 use crate::arch::fdt::find::smmu::{IommuMap, MapEntry, MAX_MAP_ENTRIES};

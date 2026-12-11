@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `QuantumAuditLog`: an in-memory list of post-quantum key events with
+//! timestamp, type, details and optional key id, and a `recent` reader.
+
 extern crate alloc;
 use super::types::QuantumAuditEvent;
 use alloc::vec::Vec;

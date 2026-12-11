@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GDT globals: the boot CPU `BSP_GDT`, the `AP_GDTS` array, the init
+//! flags, and counters for GDT loads, TSS loads and syscall setups.
+
 use crate::arch::x86_64::gdt::constants::MAX_CPUS;
 use crate::arch::x86_64::gdt::percpu::PerCpuGdt;
 use core::sync::atomic::{AtomicBool, AtomicU64};

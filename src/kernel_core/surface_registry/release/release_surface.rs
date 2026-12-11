@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `release_surface`: drops one reference to a surface; at zero frees the
+//! slot, bumps its generation, revokes its shares and wakes fence waiters.
+
 use crate::kernel_core::surface_registry::table::{bump_generation, SLOTS};
 use crate::kernel_core::surface_registry::types::{decode_handle, RegistryError, SurfaceHandle};
 

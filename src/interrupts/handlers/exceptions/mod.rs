@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The CPU exception handlers, one module per vector from #DE to #VE plus
+//! the shared context, fault address and RIP probes, re-exported under the
+//! names the IDT installs.
+
 pub mod alignment;
 pub mod bound;
 pub mod breakpoint;

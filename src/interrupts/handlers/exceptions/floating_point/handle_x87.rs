@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The #MF x87 floating point handler: counts the fault, reads and logs the
+//! x87 status word, clears the exception flags and finishes the fault.
+
 use x86_64::structures::idt::InterruptStackFrame;
 
 use super::clear_x87_exception::clear_x87_exception;

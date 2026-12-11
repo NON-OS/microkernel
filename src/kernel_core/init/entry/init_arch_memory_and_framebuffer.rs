@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_arch_memory_and_framebuffer`: hands boot memory to the arch layer,
+//! from EFI descriptors on x86-64 or device tree regions on aarch64 and
+//! riscv64.
+
 use crate::boot::handoff::{ArchSpecificHandoff, KernelHandoff};
 
 // EFI memory descriptor walks and UEFI framebuffer init are inherently

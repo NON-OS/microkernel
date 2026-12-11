@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `device_descriptor`: fetches the 18-byte USB device descriptor of a
+//! nonzero slot from the xHCI capsule, rejecting short replies.
+
 use super::super::capability::gate_call;
 use super::super::error::DriverXhciError;
 use super::super::protocol::{encode_request, OP_GET_DEVICE_DESCRIPTOR};

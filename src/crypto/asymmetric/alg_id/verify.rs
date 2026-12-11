@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `verify`: checks key and signature lengths for an `AlgId`, then
+//! verifies with Ed25519 or ML-DSA-65; ML-DSA-44 and -87 are refused as
+//! unsupported.
+
 use crate::crypto::asymmetric::ed25519::{self as ed25519, Signature as Ed25519Signature};
 use crate::crypto::pqc::ml_dsa_65::ml_dsa_65_verify_bytes;
 

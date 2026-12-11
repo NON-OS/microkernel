@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SMM MSR access: unsafe `read_msr` and `write_msr`, for MSRs the caller
+//! has confirmed exist on this CPU vendor.
+
 /// # Safety
 /// Ring 0, and `msr` exists on this CPU (the caller checked the vendor).
 #[inline]

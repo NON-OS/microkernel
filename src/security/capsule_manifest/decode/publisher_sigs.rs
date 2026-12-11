@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Publisher signature decode: one to `MAX_PUBLISHER_SIGNATURES` entries of
+//! algorithm, key id and a signature whose length must match the algorithm.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

@@ -11,6 +11,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MemoryHardening`, the guard page, stack canary and allocation tracker
+//! maps with an init flag, and the `HARDENING_STATS` counters.
+
 use super::super::stats::HardeningStats;
 use super::super::types::*;
 use alloc::collections::BTreeMap;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Port I/O: re-exports the `in` and `out` byte, word and dword operations
+//! and `io_wait`.
+
 mod ops;
 
 pub use ops::{inb, inl, inw, io_wait, outb, outl, outw};

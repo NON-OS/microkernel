@@ -99,6 +99,6 @@ there is no ACPI, as on aarch64 and riscv64, each answers ENOSYS.
 
 Both display calls know display 0 only. `wait_for_vsync` sleeps to the next
 multiple of a period taken from `TARGET_HZ`, 60 by default, and reads no
-hardware sync (`src/kernel_core/surface_registry/vsync.rs:19-58`).
+hardware sync (`src/kernel_core/surface_registry/vsync.rs:23-62`).
 `handle_display_dimensions` refuses any other display with `EINVAL`
-(`src/syscall/dispatch/router/graphics_backend.rs:47-50`).
+(`src/syscall/dispatch/router/graphics_backend.rs:50-53`).

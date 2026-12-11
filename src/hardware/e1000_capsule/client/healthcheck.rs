@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! e1000 client `healthcheck`: sends `OP_HEALTHCHECK` to the NIC driver
+//! capsule and reports a nonzero status as `DeviceFailure`.
+
 use super::super::capability::gate_call;
 use super::super::error::DriverNetError;
 use super::super::protocol::{encode_request, OP_HEALTHCHECK};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Memory region encryption: the engine, the region registry and the
+//! encrypt and decrypt API, re-exporting their items and types.
+
 mod api;
 mod engine;
 pub mod region;

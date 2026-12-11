@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SbiRet`: an SBI call returned error code and value, as `a0` and `a1`.
+
 #[repr(C)]
 pub struct SbiRet {
     pub error: isize,

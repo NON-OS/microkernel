@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `reserve_unmapped`: takes VA pages from the process mmap allocator
+//! until a range with no present PTE in the ASID is found, up to 64 tries,
+//! and a guarded variant with an unmapped page either side.
+
 use crate::memory::addr::VirtAddr;
 use crate::memory::paging::manager::api::translate_in_asid;
 

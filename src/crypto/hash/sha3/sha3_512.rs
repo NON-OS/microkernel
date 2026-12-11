@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Sha3_512`: the FIPS 202 SHA3-512 hasher over the Keccak sponge, with
+//! `digest` and the one-shot `sha3_512`.
+
 use super::keccak::Keccak;
 
 pub struct Sha3_512 {

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Service capability checks: `check_service_cap` tests a caller
+//! `ServiceCap` against a named endpoint requirement and expiry, and
+//! `verify_caller_cap` and `has_capability` test the held bits of a pid.
+
 use super::types::ServiceCap;
 use crate::process::caps;
 use crate::services::registry::lookup_service;

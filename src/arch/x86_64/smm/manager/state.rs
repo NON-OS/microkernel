@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SmmManager`, the SMM state (init and protection flags, CPU vendor,
+//! regions, handlers, stats), and the global `SMM_MANAGER`.
+
 use alloc::vec::Vec;
 use core::sync::atomic::AtomicBool;
 use spin::RwLock;

@@ -11,8 +11,8 @@ flowchart TB
     table["capability_table! macro<br/>types/defs.rs:19 (44 bits)"] --> cap["enum Capability<br/>types/table.rs:22"]
     cap --> bits["caps_to_bits / has_capability<br/>bits.rs:64"]
     bits --> word["a capsule capability word (u64)"]
-    create["create_token<br/>token/create.rs:25"] --> tok["CapabilityToken (MAC-signed)"]
-    tok --> verify["verify_token<br/>token/verify.rs:24"]
+    create["create_token<br/>token/create.rs:29"] --> tok["CapabilityToken (MAC-signed)"]
+    tok --> verify["verify_token<br/>token/verify.rs:27"]
     verify --> mac["crypto MAC / signing"]
 ```
 
@@ -36,8 +36,8 @@ src/capabilities/
 | `enum Capability` | `src/capabilities/types/table.rs:22` | The generated enum (`all()` at `:35`, `count()` at `:41`). |
 | `caps_to_bits` | `src/capabilities/bits.rs:64` | Fold a capability slice into a `u64` mask. |
 | `has_capability` | `src/capabilities/bits.rs:74` | Test a bit in a capability word. |
-| `create_token` | `src/capabilities/token/create.rs:25` | Mint a `CapabilityToken`. |
-| `verify_token` | `src/capabilities/token/verify.rs:24` | MAC-verify a token. |
+| `create_token` | `src/capabilities/token/create.rs:29` | Mint a `CapabilityToken`. |
+| `verify_token` | `src/capabilities/token/verify.rs:27` | MAC-verify a token. |
 
 ## Wiring
 

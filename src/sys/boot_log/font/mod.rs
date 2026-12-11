@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The boot log bitmap font: glyph tables for letters, digits, symbols and
+//! special characters behind `get_char_bitmap`.
+
 mod lookup;
 mod lower;
 mod num;

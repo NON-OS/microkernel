@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `FbGeometryReason`: why a handoff framebuffer is rejected (zero
+//! dimensions, short stride, area overflow, or a framebuffer and a
+//! refusal both), with a message per reason.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FbGeometryReason {
     ZeroWidth,

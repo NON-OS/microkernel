@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MultibootManager`: the init flag, loader magic, parsed info and
+//! platform behind read-write locks, and the stats counters.
+
 use core::sync::atomic::{AtomicBool, AtomicU64};
 use spin::RwLock;
 

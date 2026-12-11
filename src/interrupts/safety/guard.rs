@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `InterruptGuard`: masks interrupts through the arch backend on creation
+//! if they were on and restores them on drop; `disable_interrupts_guard`
+//! makes one.
+
 use crate::arch::cpu::{disable_interrupts, enable_interrupts, interrupts_enabled};
 
 /// # Safety

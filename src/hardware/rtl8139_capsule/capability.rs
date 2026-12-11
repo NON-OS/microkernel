@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! RTL8139 client `gate_call`: admits only a calling pid that holds
+//! `CAP_DRIVER`, else `AccessDenied`.
+
 use super::error::DriverRtl8139Error;
 use crate::services::caps::{has_capability, CAP_DRIVER};
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! NVMe client `identify_namespace`: requests `OP_IDENTIFY_NAMESPACE` and
+//! decodes `NvmeNamespaceIdentity` (sizes, LBA size, metadata and format).
+
 use super::super::capability::gate_call;
 use super::super::error::DriverNvmeError;
 use super::super::protocol::{

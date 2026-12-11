@@ -43,7 +43,7 @@ keyboard.
   (`character`, `userland/capsule_driver_ps2_input/src/keymap/keypad.rs:43-48`).
 - I2C touchscreens are left out of the device table the kernel builds from the
   ACPI tables (`register_acpi_i2c`,
-  `src/hardware/broker/acpi_i2c/register.rs:36-51`).
+  `src/hardware/broker/acpi_i2c/register.rs:40-55`).
 - A touchpad on the PS/2 aux port works as a plain PS/2 mouse, without its
   the protocol of the vendor. See [PS/2 pointer](ps2-pointer.md).
 - An I2C touchpad in touchpad mode gives no right click. See [I2C-HID

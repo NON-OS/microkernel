@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `TableHeader`: the EFI table header, with signature and CRC32 checks
+//! and the major and minor revision accessors.
+
 use crate::arch::x86_64::uefi::crc;
 use crate::arch::x86_64::uefi::error::UefiError;
 

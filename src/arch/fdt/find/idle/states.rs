@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `states`: the `/cpus/idle-states` entries in tree order, taken only when
+//! their `entry-method` is PSCI; overflow is refused, not cut short.
+
 use crate::arch::fdt::parser::Fdt;
 
 use super::read::state;

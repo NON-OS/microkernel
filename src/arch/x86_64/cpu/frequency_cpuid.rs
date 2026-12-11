@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Frequency from CPUID: leaf 15h gives the TSC rate from the crystal and
+//! ratio, leaf 16h the base core frequency in MHz; `None` when absent.
+
 use super::cpuid::{cpuid, cpuid_max_leaf};
 
 pub fn detect_tsc_frequency_cpuid_15h() -> Option<u64> {

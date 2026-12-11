@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Verdict` for a refused syscall: `Refuse` with EPERM or `Kill` the
+//! process; processes without a manifest, the Linux personality and
+//! `MkDebug` calls are refused rather than killed.
+
 use crate::capabilities::{bits_to_caps, Capability, CapabilityToken};
 use crate::syscall::numbers::SyscallNumber;
 

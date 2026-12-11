@@ -2,6 +2,10 @@
 // Copyright (C) 2026 NONOS Contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+//! The hardware inventory: classifies broker device records into
+//! `HardwareFamily`, names their driver and support state, and declares the
+//! device id lists, presence checks and report modules.
+
 mod classify;
 mod classify_device;
 mod classify_display;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The input ring state: the locked event `Ring` many drivers post to and
+//! one router drains, the dropped, sequence and waiter counters, and the
+//! `DIAG` milestone slots shown by the on-screen bars.
+
 use core::sync::atomic::{AtomicBool, AtomicU64};
 use spin::Mutex;
 

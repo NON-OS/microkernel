@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `wipe_boot_seed`: clears the handoff 32-byte RNG seed once the
+//! kernel CSPRNG has taken it, leaving the measurements and attestation
+//! that `MkAttestStatus` serves for the life of the system.
+
 use core::ptr;
 use core::sync::atomic::{compiler_fence, Ordering};
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_xapic`: maps the APIC page named by `IA32_APIC_BASE` uncached,
+//! stores its base, programs SVR and the LVTs, and records the mapping in
+//! the memory audit.
+
 use crate::memory::addr::PhysAddr;
 use core::sync::atomic::Ordering;
 

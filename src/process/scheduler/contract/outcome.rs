@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SwitchOutcome` (the backend returned) and `SwitchError` (interrupts
+//! were enabled, or no current task to switch out of).
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SwitchOutcome {
     /// The backend returned. Whether a different task actually ran is

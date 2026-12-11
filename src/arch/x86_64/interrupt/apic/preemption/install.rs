@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Preemption tick install: on the boot CPU registers `timer_tick` for the
+//! timer IRQ and starts a 100 Hz LAPIC timer, one-shot through `wake_timer`
+//! or periodic when uncalibrated; APs only start their own timer.
+
 use crate::arch::x86_64::idt::register_irq_handler;
 use crate::sys::apic::vectors::IRQ_TIMER;
 use crate::sys::apic::{setup_timer, stop_timer};

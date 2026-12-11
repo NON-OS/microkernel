@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! I2C enumeration from AML: HID-over-I2C devices, platform I2C hosts with
+//! their ACPI names, and devices with a constant `_ADR` (PCI I2C hosts).
+
 use alloc::vec::Vec;
 
 use super::parse::{parse_hid_devices, parse_platform_controllers, I2cHostName};

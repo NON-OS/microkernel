@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Directmap translation: `phys_to_virt` and `virt_to_phys` with checked
+//! variants that refuse addresses outside the directmap window.
+
 use super::super::layout;
 use crate::memory::addr::{PhysAddr, VirtAddr};
 

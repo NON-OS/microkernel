@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sha1`: the deprecated SHA-1 digest kept for WPA, forwarding to the
+//! TPM bank implementation.
+
 // SHA-1 needed for WPA compatibility - use SHA-256 or SHA-3 for new code.
 // The digest is the TPM bank (sha1_tpm.rs), here under its deprecation.
 #[deprecated(

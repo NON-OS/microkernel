@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `for_cause`: the riscv64 name printed for each `TrapCause` in a fatal
+//! trap report.
+
 use crate::arch::trap::contract::cause::TrapCause;
 
 pub(super) fn for_cause(cause: &TrapCause) -> &'static str {

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `advance`: raises the revocation epoch of a process by compare-exchange and
+//! refuses at the top rather than wrapping, so a stale token never compares
+//! as current.
+
 use core::sync::atomic::{AtomicU64, Ordering};
 
 use super::rule::next_epoch;

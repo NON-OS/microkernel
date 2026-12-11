@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `start_aps`: the x86_64 AP start walk; installs the trampoline and its
+//! identity map, then starts each non-boot APIC id with a never-reused CPU
+//! index, counting those that come up.
+
 use crate::smp::constants::MAX_CPUS;
 use crate::smp::state::{BSP_APIC_ID, CPU_COUNT, SMP_INITIALIZED};
 use crate::smp::topology;

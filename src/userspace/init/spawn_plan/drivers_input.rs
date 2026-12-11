@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The input driver spawn plan: the PS/2 input driver capsule, started
+//! through `boot::capsule` when its feature is on.
+
 pub(super) fn spawn() {
     spawn_ps2_input();
 }

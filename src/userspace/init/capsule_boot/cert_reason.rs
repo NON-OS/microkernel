@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `message` renders an `IdCertVerifyError` as a boot log line: decode
+//! failure, trust-anchor policy or signature, stale epoch, revocation, or a
+//! validity window not yet open or expired.
+
 extern crate alloc;
 
 use crate::security::nonos_id_cert::IdCertVerifyError;

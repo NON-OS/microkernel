@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Boot aliases for the GDT segment selectors: kernel and user code and
+//! data, and the TSS selector, taken from the `gdt` module.
+
 pub const KERNEL_CS: u16 = crate::arch::x86_64::gdt::SEL_KERNEL_CODE;
 pub const KERNEL_DS: u16 = crate::arch::x86_64::gdt::SEL_KERNEL_DATA;
 pub const USER_CS: u16 = crate::arch::x86_64::gdt::SEL_USER_CODE;

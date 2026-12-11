@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_acpi_tables`: hands the RSDP of the loader to the ACPI parser, starts
+//! the power button on success, then recalibrates the TSC against the
+//! ACPI PM timer when CPUID and the PIT gave no rate.
+
 use crate::sys::serial;
 
 pub(super) fn init_acpi_tables() {

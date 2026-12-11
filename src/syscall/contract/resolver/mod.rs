@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The syscall capability resolver: token, session, ASID, epoch and
+//! allowlist checks run in order by `resolve`.
+
 mod check_asid;
 mod check_epoch;
 mod check_session;

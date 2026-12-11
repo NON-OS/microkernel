@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `current`: the CPU of this hart id for `ArchOps`.
+
 #[inline(always)]
 pub(super) fn current() -> u32 {
     super::super::cpu::id::cpu_id() as u32

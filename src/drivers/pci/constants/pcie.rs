@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PCIe constants: device and port types, link speeds from 2.5 to 64
+//! GT/s, link widths and related capability fields.
+
 pub const PCIE_TYPE_ENDPOINT: u8 = 0x0;
 pub const PCIE_TYPE_LEGACY_ENDPOINT: u8 = 0x1;
 pub const PCIE_TYPE_ROOT_PORT: u8 = 0x4;

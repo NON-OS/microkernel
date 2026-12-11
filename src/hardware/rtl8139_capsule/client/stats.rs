@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! RTL8139 client `stats`: requests `OP_STATS` and decodes `Rtl8139Stats`,
+//! a snapshot of the NIC command, status and ring registers.
+
 use super::super::capability::gate_call;
 use super::super::error::DriverRtl8139Error;
 use super::super::protocol::{encode_request, OP_STATS, STATS_PAYLOAD_LEN};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The memory proof types: audit records and stats, capsules and their
+//! permissions, proofs and regions, and the tag and audit enums.
+
 mod audit;
 mod capsule;
 mod region;

@@ -5,13 +5,13 @@ Part of [Broker](broker.md).
 ## The calls, continued
 
 - `MkDeviceList` with class 0 lists every device; `list_by_class` filters on any
-  other value (`src/hardware/broker/table/list.rs:29-34`). With `count` 0,
+  other value (`src/hardware/broker/table/list.rs:33-38`). With `count` 0,
   `sys_device_list` returns how many devices match and writes nothing
   (`src/syscall/microkernel/device.rs:40-45`).
 - `claim` asks `attach` to move the device into the claiming capsule [IOMMU
   domain](../overview/glossary-hardware-broker.md#iommu-domain) before it powers the device, and
   refuses the claim with `Unconfined` when an IOMMU unit in service will not
-  take it (`src/hardware/broker/claim/claim.rs:33-40`). `sys_device_claim`
+  take it (`src/hardware/broker/claim/claim.rs:37-44`). `sys_device_claim`
   returns that refusal as `EPERM` (`src/syscall/microkernel/device.rs:67-81`).
   When no IOMMU unit in service covers the device, or its interrupts are not
   remapped, the claim is refused with `Unconfined` too; only a kernel built
@@ -25,10 +25,10 @@ Part of [Broker](broker.md).
   (`src/syscall/microkernel/device.rs:84-102`). When a capsule exits, the exit
   path calls `release_all_for_pid` and its IRQ, DMA and port siblings, which
   release every claim and grant it still holds
-  (`src/process/exit/teardown.rs:48-51`).
+  (`src/process/exit/teardown.rs:52-55`).
 - `MkMmioMap` needs seven inputs and has six registers, so `mmio_map` takes the
   third as the BAR index in the high 32 bits and flags in the low 32 bits
-  (`src/syscall/microkernel/dispatch/unpack.rs:19-40`). One flag is accepted,
+  (`src/syscall/microkernel/dispatch/unpack.rs:23-44`). One flag is accepted,
   `MK_MMIO_MAP_WC` (bit 0): write-combining, only on a BAR with
   `BAR_FLAG_PREFETCH` and for pages wholly inside it (`EINVAL` otherwise), and
   uncached until the PAT of every CPU has its WC entry
@@ -51,8 +51,8 @@ Part of [Broker](broker.md).
   (`src/hardware/broker/irq/validate/intx.rs:35-38`). On aarch64 and riscv64
   only INTx exists: `bind` refuses any flag, and `irq_source` must equal the
   record `irq_source`, on aarch64 a GIC SPI from 32 to 1019
-  (`src/hardware/broker/irq/aarch64/bind.rs:25-61`,
-  `src/hardware/broker/irq/riscv64/bind.rs:33-67`). On x86_64 the broker
+  (`src/hardware/broker/irq/aarch64/bind.rs:29-65`,
+  `src/hardware/broker/irq/riscv64/bind.rs:37-71`). On x86_64 the broker
   vectors are `BROKER_VEC_MIN` to `BROKER_VEC_MAX`, 64 of them
   (`src/arch/x86_64/interrupt/broker/vectors.rs:39-41`).
 - `MkIrqWait` with `grant_id` 0 waits on every grant the caller holds. A timeout

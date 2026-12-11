@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 trap contract backend: `report_fatal` prints the label, RIP,
+//! RSP, origin and cause detail; `halt_forever` runs `cli` and a `hlt` loop.
+
 use core::arch::asm;
 
 use super::cause::{FaultAccess, PageFaultInfo, TrapCause};

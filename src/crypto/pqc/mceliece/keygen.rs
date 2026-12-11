@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mceliece_keygen`: generates an irreducible Goppa polynomial, a
+//! coprime support and a permutation, and derives the systematic public
+//! matrix.
+
 use super::goppa::{
     compute_parity_check_matrix, generate_goppa_polynomial, generate_permutation, generate_support,
     is_irreducible, polynomial_gcd, to_systematic_form,

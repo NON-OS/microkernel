@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `terminate`: the single exit from a running system; once only, it flushes
+//! and powers down disks, stops other CPUs, wipes process memory, the heap
+//! and the key vault, then hands off to firmware.
+
 use core::sync::atomic::AtomicBool;
 
 use super::once::first;

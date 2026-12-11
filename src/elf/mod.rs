@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel ELF loader: ELF types and constants, errors, ASLR and the
+//! loader that maps a capsule image into an address space.
+
 pub mod aslr;
 pub mod errors;
 pub mod loader;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PLIC address math: source and hart range checks, the hart S-mode
+//! context, and each priority, pending, enable, threshold and claim offset.
+
 use super::constants::*;
 use super::{PlicError, PlicResult};
 

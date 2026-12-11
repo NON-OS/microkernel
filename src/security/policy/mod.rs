@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Security policy: the advanced policy controls and the user session
+//! layer, re-exported.
+
 pub mod advanced;
 pub mod session;
 

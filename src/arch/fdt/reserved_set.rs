@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Reserved`: fixed storage of physical ranges the allocator must not hand
+//! out (the blob, initrd and firmware reservations); full is an error.
+
 /// Reserved ranges kept: the blob, the initrd, and firmware.
 const MAX_RESERVED: usize = 16;
 

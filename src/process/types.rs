@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Process`: a pid and name with an optional PCB, and accessors that read
+//! state and details through the PCB.
+
 extern crate alloc;
 
 use alloc::string::String;

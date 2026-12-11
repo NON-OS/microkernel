@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The cycle counter timebase: boot count, frequency and epoch globals,
+//! tick conversions, calibration and initialisation.
+
 mod consts;
 mod convert;
 mod init;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Keyring reply status mapping: `map` turns the capsule errno codes into
+//! `KeyringCapsuleError` variants, defaulting to a protocol mismatch.
+
 use super::super::error::KeyringCapsuleError;
 use super::super::protocol::{ERRNO_ACCESS, ERRNO_BUSY, ERRNO_INVAL, ERRNO_NOSPC, ERRNO_NOT_FOUND};
 

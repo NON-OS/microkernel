@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PCI capabilities: enumeration, the `CapabilityWalker`, MSI, MSI-X and
+//! PCIe parsers and lookup helpers.
+
 mod enumerate;
 mod helpers;
 mod parse;

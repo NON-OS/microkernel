@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `errno_for` maps each `MmioMapError` from the hardware broker to the
+//! errno `sys_mmio_map` returns.
+
 use crate::hardware::broker::MmioMapError;
 use crate::syscall::microkernel::errnos::{
     ERRNO_ACCES, ERRNO_INVAL, ERRNO_NODEV, ERRNO_NOMEM, ERRNO_NOTSUP, ERRNO_PERM, ERRNO_STALE,

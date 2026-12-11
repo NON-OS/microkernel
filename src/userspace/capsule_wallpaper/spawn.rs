@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_wallpaper_capsule` starts the wallpaper as `wallpaper` on port 4340
+//! through the verified spawn path.
+
 use super::embed::{
     WALLPAPER_ATTESTATION_BYTES, WALLPAPER_ELF, WALLPAPER_MANIFEST_BYTES,
     WALLPAPER_NONOS_ID_CERT_BYTES,

@@ -26,7 +26,7 @@ the identity domain, whatever these lines say.
 
 Capability refusals are not visible anywhere in this release. The `[CAP-DENY]`
 lines go through the kernel structured `log`, and nothing in the kernel calls
-its `init` (`src/log/manager/api.rs:26-53`), so they are dropped;
+its `init` (`src/log/manager/api.rs:29-56`), so they are dropped;
 [Logging](../kernel/logging.md) explains.
 
 The Security page in Settings shows whether the TPM gave a machine key in this

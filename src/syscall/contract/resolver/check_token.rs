@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `check_token`: refuses an expired or revoked token, and one with a bad
+//! MAC when `nonos-syscall-token-mac-every-call` is enabled.
+
 #[cfg(feature = "nonos-syscall-token-mac-every-call")]
 use crate::capabilities::token::verify_token;
 use crate::capabilities::token::{is_token_not_revoked, CapabilityToken};

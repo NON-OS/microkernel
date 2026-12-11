@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The boot entry `fatal`: logs the failed stage to the boot log and stops
+//! the boot with its detail.
+
 use crate::sys::boot_log;
 
 pub(super) fn fatal(stage: &str, detail: &str) -> ! {

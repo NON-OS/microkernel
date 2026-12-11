@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The NONOS ID certificate header decode: schema version, serial, ID,
+//! namespace globs, capability ceiling, metadata, validity window and trust
+//! anchor epoch, rejecting an empty or inverted window.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

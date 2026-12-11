@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! NVMe client `capacity`: the namespace size in 512-byte sectors, computed
+//! from its LBA count and LBA size.
+
 use super::super::capability::gate_call;
 use super::super::error::DriverNvmeError;
 use super::layout::layout;

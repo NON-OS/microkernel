@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The core calls of the ACPI facade: init, RSDP address, revision, OEM id,
+//! LAPIC address, legacy PICs, processors, IO-APICs, overrides and NMIs.
+
 use alloc::vec::Vec;
 
 use crate::arch::x86_64::acpi::data::{InterruptOverride, IoApicInfo, NmiConfig, ProcessorInfo};

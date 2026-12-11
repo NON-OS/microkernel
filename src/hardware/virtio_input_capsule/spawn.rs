@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_virtio_input_capsule` spawns `driver.virtio_input0`
+//! on port 4278, verified by the baked trust anchor; marks it alive.
+//! Caps: IPC, Memory, Driver, DeviceEnum, Mmio, Dma, InputSource (+ debug).
+
 use super::embed::{
     DRIVER_VIRTIO_INPUT_ATTESTATION_BYTES, DRIVER_VIRTIO_INPUT_ELF,
     DRIVER_VIRTIO_INPUT_MANIFEST_BYTES, DRIVER_VIRTIO_INPUT_NONOS_ID_CERT_BYTES,

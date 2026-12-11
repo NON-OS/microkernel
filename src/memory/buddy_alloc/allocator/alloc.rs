@@ -11,6 +11,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `VmapAllocator` range allocation: `allocate_range` rounds and aligns the
+//! size, takes a block of the needed order, checks it is in the region and
+//! records it; `deallocate_range` merges it back and updates the stats.
+
 use super::super::constants::{size_to_order, MAX_ORDER, PAGE_SIZE};
 use super::super::error::{BuddyAllocError, BuddyAllocResult};
 use super::super::stats::ALLOCATION_STATS;

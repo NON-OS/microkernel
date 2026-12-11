@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `frames_of`: the registering pid and frame list of a surface handle,
+//! from its live slot or, once unmapped, from its orphan record.
+
 use alloc::vec::Vec;
 
 use crate::kernel_core::surface_registry::table::SLOTS;

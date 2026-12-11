@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! x86_64 fault diagnostics: GDT dump, trap frame dump with its page walk,
+//! the fatal notice, and, under `nonos-user-entry-proof`, the user entry
+//! assertion.
+
 mod cpl;
 mod dump_gdt;
 mod dump_trap;

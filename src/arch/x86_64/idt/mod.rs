@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 IDT module: gate entries, the interrupt frame, the static
+//! table and its init, handler registration, 8259 PIC control, interrupt
+//! enable helpers and vector stats.
+
 mod api;
 pub mod constants;
 pub mod entry;

@@ -14,5 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the MADT entry type enum `MadtEntryType` and the `polarity`
+//! and `trigger` flag modules as one path.
+
 pub use super::entry_type_enum::MadtEntryType;
 pub use super::entry_type_flags::{polarity, trigger};

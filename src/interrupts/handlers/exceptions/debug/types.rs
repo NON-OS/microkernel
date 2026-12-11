@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `DebugInfo`: the raw DR6 value and its decoded breakpoint, single step
+//! and task switch flags.
+
 #[derive(Debug, Clone, Copy)]
 pub struct DebugInfo {
     pub dr6: u64,

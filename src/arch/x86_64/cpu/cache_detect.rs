@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `CacheInfo::detect`: walks CPUID leaf 4 subleaves to size the L1d, L1i,
+//! L2 and L3 caches, falling back to the extended leaves on older CPUs.
+
 use super::cache_extended::detect_extended;
 use super::cache_types::CacheInfo;
 use super::cpuid::{cpuid_count, cpuid_max_leaf};

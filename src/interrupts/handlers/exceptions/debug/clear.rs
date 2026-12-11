@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `clear_debug_status`: writes zero to DR6 once the #DB handler has read
+//! the debug status bits.
+
 pub(crate) fn clear_debug_status() {
     // SAFETY: a MOV to DR6 at ring 0 only clears the debug status bits the
     // #DB handler has just read; no memory is touched.

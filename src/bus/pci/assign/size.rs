@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `size_bar`: probes a BAR by writing all ones and reading back the
+//! fixed bits, restores the original value, and reports its size, I/O or
+//! memory kind and 64-bit width as a `Bar`.
+
 use super::access::{read32, write32};
 
 /// What one BAR decodes, learned the only way the spec offers: write all ones

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `EntropyPool`: a 256-byte append-only buffer for wallet entropy with
+//! `push_u64`, `append`, accessors and `zeroize`.
+
 const ENTROPY_POOL_LEN: usize = 256;
 
 pub(super) struct EntropyPool {

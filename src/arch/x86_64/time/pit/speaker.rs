@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PC speaker and channel 2 gate control through system control port B:
+//! gate enable, output read, speaker on and off, `beep`, `start_tone` and
+//! `stop_tone`.
+
 use super::conversion::frequency_to_divisor;
 use super::io::{configure_channel_raw, inb, outb};
 use super::sleep::pit_sleep_ms;

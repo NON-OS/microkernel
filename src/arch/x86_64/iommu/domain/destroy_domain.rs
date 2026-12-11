@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `destroy_domain`: clears the context entry of every bound device and
+//! invalidates the units before freeing the slot, then releases the page
+//! tables only when all can be read; otherwise the slot stays quarantined.
+
 use super::super::globals::state::STATE;
 use super::super::globals::{is_present, page_levels};
 use super::super::tables::free::all_readable;

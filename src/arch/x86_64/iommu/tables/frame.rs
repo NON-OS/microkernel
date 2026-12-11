@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `allocate_table`: takes a frame, zeroes it so every entry denies, and
+//! publishes it before returning its physical address.
+
 use crate::memory::frame_alloc::manager::allocate_frame;
 
 use super::super::types::VtdError;

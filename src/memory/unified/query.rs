@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Unified VM queries over the paging manager: `translate_virtual`,
+//! `is_address_mapped`, and `handle_unified_page_fault`.
+
 use super::super::paging::manager;
 use crate::memory::addr::{PhysAddr, VirtAddr};
 

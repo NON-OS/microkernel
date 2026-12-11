@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SmiSource`, the SMI causes with names and `from_smi_sts` decoding of
+//! the SMI_STS register, and `SmiInfo`, one monitoring snapshot.
+
 use alloc::vec::Vec;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

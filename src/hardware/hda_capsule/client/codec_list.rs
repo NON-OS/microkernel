@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! HDA client `codec_list`: requests `OP_CODEC_LIST` and decodes up to
+//! `MAX_CODECS` `HdaCodecInfo` entries (address, vendor and device id).
+
 use alloc::vec::Vec;
 
 use super::super::capability::gate_call;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `dump_mmap_accounting` prints to serial the mapped bytes of each pid, the
+//! system total, and the ring of recent mmap and munmap events, for OOM
+//! diagnosis.
+
 use core::sync::atomic::Ordering;
 
 use super::state::{EVENTS, EVENT_CAP, EVENT_CURSOR, OWNERS, SYSTEM_BYTES};

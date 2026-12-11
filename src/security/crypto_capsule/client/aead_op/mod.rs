@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The shared AEAD request path for the crypto capsule client: frame
+//! building, seal, open and status mapping, re-exporting `seal` and `open`.
+
 mod frame;
 mod open;
 mod seal;

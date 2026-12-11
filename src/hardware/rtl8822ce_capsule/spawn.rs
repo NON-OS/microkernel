@@ -2,6 +2,10 @@
 // Copyright (C) 2026 NONOS Contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+//! `spawn_driver_rtl8822ce_capsule` spawns `driver.rtl8822ce0`
+//! on port 4264, verified by the baked trust anchor; marks it alive.
+//! Caps: IPC, Memory, Driver, DeviceEnum, Mmio, Dma, serial debug if built.
+
 use super::embed::{
     DRIVER_RTL8822CE_ATTESTATION_BYTES, DRIVER_RTL8822CE_ELF, DRIVER_RTL8822CE_MANIFEST_BYTES,
     DRIVER_RTL8822CE_NONOS_ID_CERT_BYTES,

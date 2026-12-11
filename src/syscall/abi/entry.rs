@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `AbiEntry`: one syscall ABI record with its numeric id, `SyscallNumber`
+//! variant, name, domain and status.
+
 use super::{AbiDomain, AbiStatus};
 use crate::syscall::numbers::SyscallNumber;
 

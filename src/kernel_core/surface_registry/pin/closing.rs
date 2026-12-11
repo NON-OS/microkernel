@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Surfaces of exiting processes: `close_owned` lists a pid slots as
+//! closing, `attachable` refuses attaches to them, and `forget_exited`
+//! drops the list once release has run.
+
 use alloc::vec::Vec;
 
 use spin::Mutex;

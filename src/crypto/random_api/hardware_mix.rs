@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mix_hardware_entropy`: XORs CPU random or entropy instruction output
+//! into a buffer eight bytes at a time when the CPU offers either.
+
 use crate::crypto::util::rng;
 
 pub(super) fn mix_hardware_entropy(buffer: &mut [u8]) {

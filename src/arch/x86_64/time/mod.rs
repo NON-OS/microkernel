@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! x86_64 time sources: TSC, HPET, PIT, RTC and the timer layer, with the
+//! init, delay and timestamp API re-exported.
+
 mod api;
 mod api_init;
 mod api_time;

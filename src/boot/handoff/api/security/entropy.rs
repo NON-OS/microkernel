@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The handoff entropy check: refuses an all-zero RNG seed as
+//! `WeakEntropy`.
+
 use super::super::super::types::BootHandoffV1;
 use super::super::error::HandoffError;
 

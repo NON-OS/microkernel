@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The IOMMU vendor backend: selects VT-d or AMD-Vi and dispatches domain
+//! allocation, map and unmap, device attach and detach, capabilities,
+//! identity devices and fault blocking to it.
+
 #[cfg(feature = "nonos-iommu-amdvi")]
 mod amd_capabilities;
 #[cfg(feature = "nonos-iommu-amdvi")]

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Kernel hardening: memory encryption, memory sanitization, speculation
+//! control, and the x86_64-only Spectre mitigations, with their public
+//! items re-exported.
+
 pub mod memory_encryption;
 pub mod memory_sanitization;
 pub mod speculation;

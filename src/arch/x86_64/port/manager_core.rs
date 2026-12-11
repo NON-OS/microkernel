@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PortManager`: up to 32 reserved port ranges behind a lock; init
+//! reserves the PIC, PIT, PS/2 and CMOS ports, and a range overlapping an
+//! existing reservation is refused.
+
 use super::constants::{
     CMOS_ADDRESS, PIC1_COMMAND, PIC2_COMMAND, PIT_CHANNEL0, PS2_COMMAND, PS2_DATA,
 };

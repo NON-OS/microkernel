@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! TCO watchdog control: `enable` clears the halt bit and reloads,
+//! `disable` sets it, `kick` reloads the timer and records the time, plus
+//! the enabled and timeout accessors.
+
 use super::constants::{TCO1_CNT, TCO_RLD};
 use super::detect::detect_tco_watchdog;
 use super::state::{ENABLED, LAST_KICK, TIMEOUT_MS};

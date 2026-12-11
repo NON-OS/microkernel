@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_storvsc_capsule` spawns `driver.storvsc0`
+//! on port 4304, verified by the baked trust anchor; marks it alive.
+//! Caps: CoreExec, IPC, Memory, Driver, DeviceEnum, Dma (+ debug).
+
 use super::embed::{
     DRIVER_STORVSC_ATTESTATION_BYTES, DRIVER_STORVSC_ELF, DRIVER_STORVSC_MANIFEST_BYTES,
     DRIVER_STORVSC_NONOS_ID_CERT_BYTES,

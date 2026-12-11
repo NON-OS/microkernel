@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! BlockFS `resolve`: walks a slash-separated path from the root node,
+//! looking up each component, and returns the LBA of the final node.
+
 use super::dir_lookup::lookup;
 use super::read_node::read_node;
 use super::{BlockFsError, BlockFsMount};

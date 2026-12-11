@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `rdmsr` and the unsafe `wrmsr`, each counting the access; the write
+//! contract bars changes to paging, segment bases or syscall entry.
+
 use super::msr_stats::{increment_reads, increment_writes};
 use core::arch::asm;
 

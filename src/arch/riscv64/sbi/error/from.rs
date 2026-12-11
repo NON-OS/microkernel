@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `From<isize>` for `SbiError`: maps the SBI standard error codes 0 to -8,
+//! anything else to `Unknown`.
+
 use super::kind::SbiError;
 
 impl From<isize> for SbiError {

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Interrupt context tracking and masking: the per-CPU interrupt context
+//! depth and the `InterruptGuard` that holds interrupts off.
+
 mod context;
 mod guard;
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Boot spawns for the desktop services: image codec and viewer, video
+//! player, clipboard, engine, user files, attest, installer, payment, NOX
+//! settle, login and toolkit, each when its feature is on.
+
 pub(super) fn spawn() {
     spawn_image_codec();
     spawn_image_viewer();

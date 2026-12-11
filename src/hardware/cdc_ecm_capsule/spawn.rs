@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_cdc_ecm_capsule`: checks the USB CDC-ECM Ethernet driver
+//! capsule against the baked trust anchor and starts it as `driver.cdc_ecm0`
+//! on port 4250, asking for IPC and Memory.
+
 use super::embed::{
     DRIVER_CDC_ECM_ATTESTATION_BYTES, DRIVER_CDC_ECM_ELF, DRIVER_CDC_ECM_MANIFEST_BYTES,
     DRIVER_CDC_ECM_NONOS_ID_CERT_BYTES,

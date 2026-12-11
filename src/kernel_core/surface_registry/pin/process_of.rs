@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `group` and `same_process`: map a pid to its thread group so DMA grants
+//! and surfaces are matched by process, never by thread pid.
+
 /*
  * The process a pid is a thread of (K15b). A worker thread maps DMA under
  * its own pid while its main thread registers the surface, so a grant and

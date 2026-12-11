@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_socks5` starts the SOCKS5 front end capsule through
+//! `boot::capsule` when its feature is on.
+
 #[cfg(feature = "nonos-capsule-socks5")]
 pub(super) fn spawn_socks5() {
     use crate::userspace::capsule_socks5 as c;

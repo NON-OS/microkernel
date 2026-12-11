@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The tokio smoke test capsule baked ELF, ID cert, signed manifest and
+//! attestation trailer (`TOKIO_SMOKE_*`), empty without
+//! `nonos-capsule-tokio-smoke`; an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-tokio-smoke")]
 pub(crate) const TOKIO_SMOKE_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_tokio_smoke/target/",

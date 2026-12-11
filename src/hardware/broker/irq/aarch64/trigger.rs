@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! aarch64 `configure`: sets the trigger mode of an SPI from the device tree
+//! interrupt-map or described device, refusing a line neither names.
+
 use crate::arch::aarch64::{gic, pci_intx, platform_devices};
 use crate::hardware::broker::irq::types::IrqBindError;
 

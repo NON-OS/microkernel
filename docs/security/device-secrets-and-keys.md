@@ -65,7 +65,7 @@ The keyring capsule, `capsule_keyring`, stores key records for the capsules that
 - `retrieve` returns a record only to the pid that stored it, and never returns a wallet signing key (`userland/capsule_keyring/src/store/retrieve.rs:22-35`).
 - `drop_ended` wipes and drops the records of a process that has exited (`userland/capsule_keyring/src/store/ended.rs:32-42`).
 - The receive buffer is wiped with `wipe` after each request (`userland/capsule_keyring/src/server/runner.rs:52`).
-- The kernel-side keyring client refuses any caller without the `Keyring` bit, through `gate_caller` (`src/security/keyring_capsule/capability.rs:26-35`), but no kernel code calls that client in this release. A capsule that sends to the keyring itself needs only `IPC`, so the pid checks above of the keyring are what hold.
+- The kernel-side keyring client refuses any caller without the `Keyring` bit, through `gate_caller` (`src/security/keyring_capsule/capability.rs:30-39`), but no kernel code calls that client in this release. A capsule that sends to the keyring itself needs only `IPC`, so the pid checks above of the keyring are what hold.
 
 ## Sealed records
 
@@ -95,7 +95,7 @@ What a sealed record does not do, by design (`userland/nonos_vault/src/lib.rs`):
 
 On an installed disk the data volume lies past the [disk plan](../overview/glossary-claim-epoch.md#disk-plan). `PLAN_LBA` is sector 245760, 120 MiB in, and nothing the plan names starts below `DATA_FLOOR`, 128 MiB in (`src/fs/blockfs_volume/plan_types.rs:35-39`). The capsule store sits below the plan.
 
-Every 512-byte sector is sealed on its own. `seal` draws a random 12-byte nonce and encrypts 484 bytes with ChaCha20-Poly1305 under associated data made of `AAD_PREFIX` and the LBA of the sector (`src/fs/cryptoblock/seal.rs:22-48`). A sector moved to another LBA, or altered, fails its tag, and `open_sealed` writes nothing for it (`src/fs/cryptoblock/sector_open.rs:41-73`).
+Every 512-byte sector is sealed on its own. `seal` draws a random 12-byte nonce and encrypts 484 bytes with ChaCha20-Poly1305 under associated data made of `AAD_PREFIX` and the LBA of the sector (`src/fs/cryptoblock/seal.rs:26-52`). A sector moved to another LBA, or altered, fails its tag, and `open_sealed` writes nothing for it (`src/fs/cryptoblock/sector_open.rs:41-73`).
 
 The key of the volume is random, made when the volume is first formatted, and the key header, the plain sector after the disk plan, says how it is reached (`src/fs/blockfs_volume/key_header.rs:17-29`). On a boot whose kernel the release approved, `fresh` wraps it with ChaCha20-Poly1305 under `approved_key` for `blockfs.data.v2`, which is the policy of the device secret: the approved PCR 9, then PCR 0, 4 and 7 as they are on this machine (way 3; `src/fs/blockfs_volume/key_pick.rs:43-61`, `src/security/tpm/device_secret/approved_key.rs:37-42`). A kernel update the release signed computes the same wrapping key. A firmware update, a change to Secure Boot settings or another bootloader does not. A boot with no approval formats way 1 instead, its key derived under `blockfs.data.v1` and PCR 0, 4, 7 and 9, and says that volume will not outlive an update; a volume made before key headers opens the same way (`src/fs/blockfs_volume/key_pick.rs:36-56`).
 
@@ -125,7 +125,7 @@ On an installed system, a file persisted to the store is in the clear on the dis
 
 | Secret | Where it comes from |
 |---|---|
-| The [capability token](../overview/glossary-boot-root-record.md#capability-token) MAC key | 32 bytes from the kernel generator, `init_token_signing_key` (`src/kernel_core/init/platform/token_signing_key.rs:19-31`) |
+| The [capability token](../overview/glossary-boot-root-record.md#capability-token) MAC key | 32 bytes from the kernel generator, `init_token_signing_key` (`src/kernel_core/init/platform/token_signing_key.rs:22-34`) |
 | The boot session nonce bound into every token | 16 bytes from the same generator, `init_once_from_rng` (`src/security/boot_session.rs:33-42`) |
 | Keyring records, apart from the two wallet records it seals | the keyring `Store` (`userland/capsule_keyring/src/store/types/store.rs:20-23`) |
 | The Shield store and its file key | `session` (`userland/capsule_shield/src/guard.rs:39-47`) |
@@ -134,7 +134,7 @@ On an installed system, a file persisted to the store is in the clear on the dis
 
 ## Wiped at shutdown and reboot
 
-`AdminShutdown` and `AdminReboot` need `PowerControl`, and `Admin` does not stand in for it (`can_power_control` in `check`, `src/syscall/contract/cap_table/admin.rs:20-27`), and both end in `terminate` (`shutdown` in `src/syscall/dispatch/router/admin/shutdown.rs:25-27`). The power capsule makes the call with `mk_admin_shutdown` when the desktop shell confirms a power-off on `power.off` (`userland/capsule_power/src/off/mod.rs:38`), and the confirmation of the shell is the only way the desktop reaches it. capsule_acpi also holds `PowerControl` (`userland/capsule_acpi/Capsule.mk:4`) and makes the same call when the power button is pressed or a battery or thermal limit is reached (`power_off` and `serve`, `userland/capsule_acpi/src/power/off/serve.rs:29-35`, `:63-75`), so a power-off reaches the wipe without the shell too. The installers' restart reaches the wipe too: the Done screen of the window and `install write --reboot` ask the `power` service for its reboot with `power_restart` (`userland/libc/src/admin/restart.rs`), which capsule_power allows the shell and the two installers alone (`op_allowed`, `userland/capsule_power/src/off/rule.rs`); neither installer holds `PowerControl` (S-14). `terminate` stops the other CPUs, runs the wipe, then hands the machine to the firmware (`src/security/zerostate/terminate.rs:35-39`).
+`AdminShutdown` and `AdminReboot` need `PowerControl`, and `Admin` does not stand in for it (`can_power_control` in `check`, `src/syscall/contract/cap_table/admin.rs:20-27`), and both end in `terminate` (`shutdown` in `src/syscall/dispatch/router/admin/shutdown.rs:28-30`). The power capsule makes the call with `mk_admin_shutdown` when the desktop shell confirms a power-off on `power.off` (`userland/capsule_power/src/off/mod.rs:38`), and the confirmation of the shell is the only way the desktop reaches it. capsule_acpi also holds `PowerControl` (`userland/capsule_acpi/Capsule.mk:4`) and makes the same call when the power button is pressed or a battery or thermal limit is reached (`power_off` and `serve`, `userland/capsule_acpi/src/power/off/serve.rs:29-35`, `:63-75`), so a power-off reaches the wipe without the shell too. The installers' restart reaches the wipe too: the Done screen of the window and `install write --reboot` ask the `power` service for its reboot with `power_restart` (`userland/libc/src/admin/restart.rs`), which capsule_power allows the shell and the two installers alone (`op_allowed`, `userland/capsule_power/src/off/rule.rs`); neither installer holds `PowerControl` (S-14). `terminate` stops the other CPUs, runs the wipe, then hands the machine to the firmware (`src/security/zerostate/terminate.rs:39-43`).
 
 `zerostate_shutdown_wipe` runs in this order (`src/security/hardening/memory_sanitization/shutdown_wipe.rs:27-89`):
 
@@ -151,7 +151,7 @@ On an installed system, a file persisted to the store is in the clear on the dis
 
 What it does not reach:
 
-- Kernel statics outside the heap. The data volume key is one: `VOLUME` holds it (`src/fs/blockfs_volume/state.rs:21-26`), and the wipe does not name it. The token MAC key in `SIGNING_KEY` is another (`src/capabilities/token/signing_key.rs:19`), and so is the copy of the serial console that `FIRST` and `TAIL` keep on standard, qemu and dev images (`src/sys/serial/tail.rs:39-47`).
+- Kernel statics outside the heap. The data volume key is one: `VOLUME` holds it (`src/fs/blockfs_volume/state.rs:25-30`), and the wipe does not name it. The token MAC key in `SIGNING_KEY` is another (`src/capabilities/token/signing_key.rs:19`), and so is the copy of the serial console that `FIRST` and `TAIL` keep on standard, qemu and dev images (`src/sys/serial/tail.rs:39-47`).
 - On a live boot, the in-memory volume. `Ram` keeps its sectors in frames taken as they are first written, outside the heap (`src/fs/cryptoblock/ram.rs:41-47`), and its key stays in `VOLUME`.
 - A kernel panic. It erases the kernel heap, but it does not reach process memory (`src/security/zerostate/panic_wipe.rs:17-73`).
 - A forced power-off or a power cut. Neither runs any code. The power button module notes that holding the button for four seconds still forces the machine off in hardware (`src/arch/x86_64/acpi/power_button.rs`). Memory contents then fade on their own time.

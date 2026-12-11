@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `matches`: whether a `compatible` list names a RISC-V PLIC
+//! (`sifive,plic-1.0.0` or `riscv,plic0`).
+
 use crate::arch::fdt::property::Property;
 
 pub(crate) fn matches(compat: &Property) -> bool {

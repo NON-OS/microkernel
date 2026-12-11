@@ -11,10 +11,10 @@ comes from its signed [manifest](glossary-linux-personality.md#manifest): its re
 those of its optional bits the spawning code allows (`install_caps` in
 `src/security/capsule_manifest/verify/caps_bits.rs:38-47`). At spawn, a grant
 outside the manifest is refused with `GrantOutsideManifest` (`check_grant` in
-`src/security/capsule_manifest/verify/caps.rs:31-39`). Every syscall the kernel
+`src/security/capsule_manifest/verify/caps.rs:35-43`). Every syscall the kernel
 knows then passes `dispatch`, which refuses with EPERM when the caller
 capability does not resolve for that call
-(`src/syscall/contract/dispatch.rs:25-40`).
+(`src/syscall/contract/dispatch.rs:29-44`).
 
 Services hold the same line. The file store answers only the kernel and holders
 of FileSystem (`CAP_FILE_SYSTEM` in

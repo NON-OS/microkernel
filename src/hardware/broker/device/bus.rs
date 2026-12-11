@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BusKind`: the bus a device record came from: PCI, ACPI, virtual, device
+//! tree or firmware.
+
 const BUS_KIND_PCI: u8 = 1;
 const BUS_KIND_ACPI: u8 = 2;
 const BUS_KIND_VIRT: u8 = 3;

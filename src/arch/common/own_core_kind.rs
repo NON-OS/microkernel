@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `own_core_kind`: this CPU `CoreKind` on hybrid parts, read through
+//! CPUID on x86_64; `None` on aarch64 and riscv64.
+
 use crate::smp::topology::CoreKind;
 
 /// The core kind of this CPU on a part whose cores differ, read on that CPU.

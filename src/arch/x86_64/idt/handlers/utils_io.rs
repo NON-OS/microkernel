@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Handler helpers: `read_cr2`, `send_eoi` for the 8259 PIC pair, `outb`,
+//! `inb`, and `io_wait` through POST port 0x80.
+
 use crate::arch::x86_64::idt::constants::{PIC1_COMMAND, PIC2_COMMAND, PIC_EOI};
 use core::arch::asm;
 

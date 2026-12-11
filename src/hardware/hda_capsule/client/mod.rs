@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Intel HD Audio driver client of the kernel: declares the codec, controller
+//! and stream layout request modules, sequence, status mapping and
+//! transport, and re-exports the calls.
+
 mod codec_list;
 mod codec_mask;
 mod controller_info;

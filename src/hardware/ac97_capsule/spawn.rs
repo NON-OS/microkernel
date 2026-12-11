@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_ac97_capsule`: checks the AC'97 audio driver capsule against
+//! the baked trust anchor and starts it as `driver.ac97_0` on port 4282,
+//! asking for IPC, Memory, Driver, DeviceEnum, Dma and Pio.
+
 use super::embed::{
     DRIVER_AC97_ATTESTATION_BYTES, DRIVER_AC97_ELF, DRIVER_AC97_MANIFEST_BYTES,
     DRIVER_AC97_NONOS_ID_CERT_BYTES,

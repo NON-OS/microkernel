@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BootStats`: a snapshot of boot stage, error, completion, exception
+//! count and stage TSC stamps, with `duration_tsc` and a stage-aware `Debug`.
+
 use super::stage::BootStage;
 
 #[derive(Clone, Copy, Default)]

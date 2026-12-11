@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Timer status helpers: `is_init`, `stats` (frequency, uptime, callback
+//! count) and `format_uptime` as `HH:MM:SS`.
+
 use super::callback::CALLBACK_COUNT;
 use super::tsc::{TIMER_INIT, TSC_FREQ_HZ};
 use super::uptime::uptime_ms;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Port<T>`: a typed I/O port handle whose unsafe `read`, `write` and
+//! string transfers go through `PortValue` and update `PORT_STATS`.
+
 use super::value::PortValue;
 use crate::arch::x86_64::port::stats::PORT_STATS;
 use core::marker::PhantomData;

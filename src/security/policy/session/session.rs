@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `UserSession`: a logged-in session with id, random token, uid, state,
+//! activity times, working directory, environment, terminal, elevation and
+//! process group, created from a `UserAccount`.
+
 extern crate alloc;
 
 use super::account::UserAccount;

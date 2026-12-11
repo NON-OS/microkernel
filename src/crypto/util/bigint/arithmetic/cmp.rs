@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BigUint` ordering: `PartialOrd` and `Ord` by limb count, then limbs
+//! from the most significant down.
+
 use super::super::BigUint;
 use core::cmp::Ordering;
 

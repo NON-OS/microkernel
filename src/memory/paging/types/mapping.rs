@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PageMapping`: the per-page record the paging manager keeps for lookups
+//! and unmaps: virtual and physical address, page size, permissions,
+//! owning process and reference count.
+
 use super::page_size::PageSize;
 use super::permissions::PagePermissions;
 use crate::memory::addr::{PhysAddr, VirtAddr};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ISA DMA controller port numbers: address, count and control registers
+//! of both 8237 controllers, and the channel page registers.
+
 pub const DMA1_ADDR_CH0: u16 = 0x00;
 pub const DMA1_COUNT_CH0: u16 = 0x01;
 pub const DMA1_ADDR_CH1: u16 = 0x02;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ML-DSA-65 over PQClean: the FFI, sizes, key and signature types,
+//! key generation and signing, and verification run on a dedicated stack.
+
 mod api;
 mod constants;
 mod drawn;

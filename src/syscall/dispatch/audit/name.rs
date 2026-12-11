@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `syscall_name`: the ABI display name of a `SyscallNumber` for audit
+//! records, or `UnknownSyscall`.
+
 use crate::syscall::{abi, SyscallNumber};
 
 // Display name for an audit log entry. Kept in lockstep with the

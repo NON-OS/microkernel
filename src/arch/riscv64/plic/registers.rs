@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PLIC register access: the `Plic` type, MMIO address math, priority,
+//! enable, pending, threshold and claim ops, and the installed base.
+
 mod address;
 mod api;
 mod constants;

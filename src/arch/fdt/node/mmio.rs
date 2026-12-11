@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Fdt::reg` and `Fdt::mmio`: a node `reg` entries, and the nth one as a
+//! CPU physical `(base, size)` translated through the buses above it.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::parser::Fdt;
 use crate::arch::fdt::property::RegIter;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `remove_latest` strips the newest pending entry for the inbox of a caller, as
+//! the failed-send path must, leaving any older reply still owed to it.
+
 use super::state::PENDING;
 
 /// Remove the newest entry for `caller_inbox`. The failed-send path must strip

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `check_syscall_allowed`: tests the syscall against the token derived
+//! allowlist, asking the launcher question only where it matters.
+
 use crate::syscall::contract::allowlist::{decide, Allowlist};
 use crate::syscall::numbers::SyscallNumber;
 

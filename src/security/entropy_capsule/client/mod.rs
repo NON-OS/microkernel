@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The entropy capsule kernel-side client: request ids, the reply inbox
+//! and the asking rule, exporting `poll`, which drains replies.
+
 mod ask;
 mod ask_rule;
 mod seq;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The keyring capsule wire protocol: request encoders, the reply decoder,
+//! and the op and errno constants shared with the client.
+
 mod decode;
 mod encode;
 mod types;

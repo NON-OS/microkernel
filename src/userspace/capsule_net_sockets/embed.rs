@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The socket service capsule baked ELF, ID cert, signed manifest and
+//! attestation trailer (`NET_SOCKETS_*`), empty without
+//! `nonos-capsule-net-sockets`; an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-net-sockets")]
 pub(super) const NET_SOCKETS_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_net_sockets/target/",

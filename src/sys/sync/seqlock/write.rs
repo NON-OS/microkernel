@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SeqLock::write`: takes the lock by moving the sequence from even to odd,
+//! stores the words, and returns it to even so readers can validate.
+
 use core::hint::spin_loop;
 use core::sync::atomic::{fence, Ordering};
 

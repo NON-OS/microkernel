@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Surface sharing: `do_share` lets another process attach a surface read
+//! only or, with `SHARE_WRITE`, writable, and `do_attach` maps a shared
+//! surface into the caller.
+
 use crate::kernel_core::surface_registry::share::share_write;
 use crate::kernel_core::surface_registry::{
     attach_surface, lookup_owned, share_surface, SurfaceDescriptor,

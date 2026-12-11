@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Deadline queue operations: `pick_next` pops the earliest deadline,
+//! counting misses and requeuing throttled tasks; enqueue, removal,
+//! runnable check and task count.
+
 extern crate alloc;
 use super::super::task::{DeadlineFlags, Task};
 use super::queue::{get_scheduler, DeadlineTask};

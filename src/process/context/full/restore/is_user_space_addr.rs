@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Context::is_user_space_addr`: true for addresses at or below
+//! `USER_SPACE_MAX`.
+
 use super::super::definition::Context;
 use super::consts::USER_SPACE_MAX;
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `CapabilityWalker`: an iterator over a function standard capability
+//! list from the capabilities pointer, with an iteration bound.
+
 use super::super::config::ConfigSpace;
 use super::super::constants::*;
 use super::super::error::Result;

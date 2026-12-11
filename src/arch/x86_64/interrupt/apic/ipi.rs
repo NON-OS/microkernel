@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports IPI senders: fixed IPIs to one, self, others or all, NMIs to
+//! one or others, and AP start and park sequences.
+
 pub use super::ipi_ap::{park_ap, start_ap};
 pub use super::ipi_basic::{ipi_all, ipi_one, ipi_others, ipi_self};
 pub use super::ipi_nmi::{nmi_one, nmi_others};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Where the clock page maps in a capsule: a fixed user address above the
+//! mmap window, read-only and no-execute.
+
 use crate::memory::paging::types::PagePermissions;
 
 /// Where a capsule sees the page: above the mmap window

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The fixmap and boot identity-map windows: base addresses and sizes in
+//! the upper half of the kernel.
+
 pub const FIXMAP_BASE: u64 = 0xFFFF_FFA0_0000_0000;
 pub const FIXMAP_SIZE: u64 = 0x0000_0010_0000_0000;
 pub const BOOT_IDMAP_BASE: u64 = 0xFFFF_FFB0_0000_0000;

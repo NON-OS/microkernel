@@ -56,7 +56,7 @@ holds; neither `Irq` nor `Admin` stands in for either (`can_input_consumer`,
 The ring holds 1024 events (`INPUT_RING_CAP`,
 `src/kernel_core/surface_registry/types.rs:18`). When it is full, `push` drops
 the new event and counts it rather than wait
-(`src/kernel_core/surface_registry/input_ring/post.rs:50-58`).
+(`src/kernel_core/surface_registry/input_ring/post.rs:54-62`).
 
 `input_router` drains the ring. It takes up to 32 events a pass (`MAX_BATCH`,
 `userland/capsule_input_router/src/sources/kernel_ring.rs:25`) and parks for at

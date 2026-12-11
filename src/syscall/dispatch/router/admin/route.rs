@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Admin syscall routing: `matches` picks the reboot, shutdown and policy
+//! push numbers, and `handle` dispatches them with their arguments.
+
 use crate::syscall::numbers::SyscallNumber;
 use crate::syscall::SyscallResult;
 

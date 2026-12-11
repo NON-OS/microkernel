@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! aarch64 MSI and MSI-X `bind`: validates the request as x86 does, takes a
+//! `BINDS` slot and opens vectors for the function requester id through
+//! the device tree `msi-map`.
+
 use crate::arch::aarch64::gic::msi::{self, Vector, MAX_VECTORS};
 use crate::hardware::broker::irq::types::{IrqBindError, IrqBindRequest, IrqBindResult, BIND_MSIX};
 use crate::hardware::broker::pci_index::{self, msi_of};

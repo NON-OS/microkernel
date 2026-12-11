@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `from_envelope` parses the `proc.<pid>` sender stamped by
+//! `kernel_route_ipc` back into a pid; a kernel-internal sender yields 0.
+
 // `kernel_route_ipc_corr` stamps `proc.<pid>` on every routed message
 // `from` field. Parse it back into a u32. A kernel-internal sender
 // (no `proc.` prefix) returns 0 so receivers can tell apart capsule

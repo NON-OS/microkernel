@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The security audit log: `SecurityAuditEvent` records with subsystem,
+//! `AuditSeverity`, pid and tags in a bounded in-memory ring, with
+//! `log_security_event`, `log_security_violation`, `audit_event` and readers.
+
 extern crate alloc;
 
 use alloc::{string::String, vec::Vec};

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `validate_geometry`: checks the device sector size (skipped for a RAM
+//! volume) and returns the sector count of the cryptoblock window, refusing one
+//! too small to hold data past `FIRST_ALLOC_LBA`.
+
 use super::constants::FIRST_ALLOC_LBA;
 use super::BlockFsError;
 

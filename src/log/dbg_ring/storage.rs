@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The storage of the debug ring: one `DbgRing` static placed in the
+//! `.nonos.dbg_ring` link section, reached through `ring`.
+
 use core::sync::atomic::AtomicU32;
 
 use super::types::{DbgEntry, DbgRing, RING_LEN};

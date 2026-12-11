@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AES: the S-boxes and round functions, `Aes128`, `Aes256`, the key
+//! schedule, `aes128_ctr_apply` and in-place AES-GCM encrypt and decrypt.
+
 mod core;
 mod decrypt;
 mod encrypt;

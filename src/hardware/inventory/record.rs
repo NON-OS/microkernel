@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `InventoryRecord`: one device ids, class codes, family, driver, support
+//! state and missing-driver text, built by `from_device_record`.
+
 use super::classify_device::classify_device;
 use super::driver::family_driver;
 use super::family::HardwareFamily;

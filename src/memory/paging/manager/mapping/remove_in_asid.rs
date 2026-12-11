@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `remove_mapping_in_asid`: walks the root of a named address space to the
+//! last-level table, refusing blocks, clears the leaf and returns its frame
+//! with the flush it owes.
+
 use super::super::core::PagingManager;
 use super::super::pending_flush::PendingFlush;
 use super::super::shootdown::ASID_KERNEL;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `halt`: clears `sstatus.SIE` and waits in `wfi` forever.
+
 use core::arch::asm;
 
 #[inline(always)]

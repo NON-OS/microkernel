@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PciDevice::disable_msi` and `disable_msix` on x86_64, whose LAPIC
+//! message format they encode; enabling is left to the interrupt broker
+//! through remapping.
+
 // MSI and MSI-X delivery here is written in terms of the local APIC: the
 // message address names an APIC ID and the message data carries an
 // interrupt vector. An arm64 machine routes the same PCI messages through

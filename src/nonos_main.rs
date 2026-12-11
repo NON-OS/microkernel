@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 entry of the kernel binary: `kernel_entry` takes the UEFI
+//! handoff, paints breadcrumbs, starts serial, validates the handoff, runs
+//! core init and hands off to `microkernel_init` and `microkernel_main`.
+
 #![no_std]
 #![no_main]
 

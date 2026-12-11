@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PortStats`: atomic counters of bytes and operations read and written,
+//! string operations and I/O delays, with `reset`, `snapshot` and totals.
+
 use super::stats_snapshot::PortStatsSnapshot;
 use core::sync::atomic::{AtomicU64, Ordering};
 

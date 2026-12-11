@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_uart_interrupt`: drains up to 64 received bytes so the 16550
+//! drops its interrupt; the bytes are discarded.
+
 use super::super::state;
 use super::device::Ns16550;
 

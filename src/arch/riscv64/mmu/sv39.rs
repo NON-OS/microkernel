@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Sv39`: the three-level 39-bit layout constants, VPN extraction and
+//! PTE encode and decode helpers.
+
 use super::attributes::PteFlags;
 
 pub const VA_BITS_39: usize = 39;

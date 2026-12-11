@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! VT-d remapping units: register access, probe, bring-up and enabling,
+//! the invalidation queue, cache invalidation, fault reporting, coverage,
+//! RMRR lookup and the probed unit report.
+
 pub mod access;
 pub mod bringup;
 pub mod clock;

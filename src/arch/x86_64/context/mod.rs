@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 user context module: entry and saved-context aliases, RFLAGS
+//! rules, staging a first user entry on a PCB, and the switch into a task.
+
 mod aliases;
 pub(crate) mod rflags;
 mod setup;

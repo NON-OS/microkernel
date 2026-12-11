@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! LAPIC timer programming: `timer_enable` picks TSC deadline mode when
+//! available or a calibrated periodic count, plus `timer_oneshot`,
+//! `timer_deadline_tsc` and `timer_current`.
+
 use super::constants::*;
 use super::mmio::{mmio_r32, mmio_w32};
 use super::state::*;

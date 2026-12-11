@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `disable_irq`: masks the IOAPIC redirection entry for a legacy IRQ after
+//! resolving its GSI, when that GSI belongs to the driven IOAPIC.
+
 use core::sync::atomic::Ordering;
 
 use super::constants::{IOAPIC_REDTBL, REDIR_MASK_BIT};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! HDA wire constants: magic, version, controller info, codec mask, codec
+//! list and stream layout sizes, and the payload ceiling.
+
 pub(in super::super) const MAGIC: u32 = 0x4E48_4441;
 pub(in super::super) const VERSION: u16 = 1;
 

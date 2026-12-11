@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `secure_boot` policy: `set_policy` records the policy and sets
+//! enforcement for `Enforcing` and `Strict`, logging each mode; with the
+//! `get_policy` and `is_enforcing` queries.
+
 use super::state::{CURRENT_POLICY, SECURE_BOOT_ENFORCED};
 use super::types::SecureBootPolicy;
 use core::sync::atomic::Ordering;

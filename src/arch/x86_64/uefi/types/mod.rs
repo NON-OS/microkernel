@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The UEFI value types: `VariableAttributes`, `Guid` and `ResetType`.
+
 pub mod attributes;
 pub mod guid;
 pub mod reset;

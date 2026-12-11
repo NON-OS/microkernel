@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The crypto capsule built-in image pieces: ELF, identity certificate,
+//! manifest and attestation trailer under `nonos-capsule-crypto`, with a
+//! compile-time check that none is empty, and empty slices otherwise.
+
 #[cfg(feature = "nonos-capsule-crypto")]
 pub(super) const CRYPTO_ELF: crate::kernel_core::capsule_piece::Piece =
     crate::capsule_elf!("../../../userland/capsule_crypto/target/", "/release/crypto", "crypto");

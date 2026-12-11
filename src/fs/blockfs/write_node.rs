@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `write_node`: serializes a `BlockFsNode` and writes it through
+//! cryptoblock at the given LBA.
+
 use super::serialize_node::serialize_node;
 use super::{BlockFsError, BlockFsNode};
 

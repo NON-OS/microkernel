@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Halting other CPUs on a fatal path: `send_panic_ipi` sends an NMI where
+//! possible, else the panic vector, and `others_halted` waits a bounded
+//! time for every started CPU to report halted.
+
 use super::types::CpuState;
 use crate::arch::interrupt_controller::{broadcast_ipi, Ipi};
 

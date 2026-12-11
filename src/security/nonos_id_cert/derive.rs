@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! NONOS ID derivations: `derive_nonos_id` hashes a domain-separated handle,
+//! domain and recovery value into a stable ID, and
+//! `derive_publisher_key_id` hashes algorithm and key into a short key id.
+
 use crate::crypto::asymmetric::alg_id::AlgId;
 use crate::crypto::hash::blake3::Hasher;
 

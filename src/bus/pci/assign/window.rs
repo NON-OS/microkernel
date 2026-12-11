@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The forwarded address of the host bridge windows: `set_windows` records
+//! the memory and I/O ranges, and `alloc_mmio`/`alloc_io` carve BAR
+//! addresses from them until exhausted.
+
 use core::sync::atomic::{AtomicU64, Ordering};
 
 use super::carve::carve;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Preemption state: `SCHEDULER_STATS`, and the per-CPU time slice and
+//! reschedule flag with get, set, spend and clear calls.
+
 use super::super::types::SchedulerStats;
 use core::sync::atomic::Ordering;
 

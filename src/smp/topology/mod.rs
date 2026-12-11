@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CPU topology: core kinds for hybrid parts, NUMA and cache sharing, and
+//! the enumeration and AP list used at bring-up.
+
 mod core_kind;
 mod core_kind_record;
 pub mod detection;

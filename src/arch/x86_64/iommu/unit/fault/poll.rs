@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `poll_faults`: called from the timer, every 128 ticks drains VT-d faults
+//! when enforcing and, with AMD-Vi built in, the AMD-Vi event logs.
+
 use super::drain::drain_faults;
 use crate::arch::x86_64::iommu::globals::is_enforcing;
 

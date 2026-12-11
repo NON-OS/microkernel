@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_ehci_capsule`: checks the EHCI USB host driver capsule
+//! against the baked trust anchor and starts it as `driver.ehci0` on port
+//! 4512, asking for IPC, Memory, DeviceEnum, Driver, Mmio and Dma.
+
 use super::embed::{
     DRIVER_EHCI_ATTESTATION_BYTES, DRIVER_EHCI_ELF, DRIVER_EHCI_MANIFEST_BYTES,
     DRIVER_EHCI_NONOS_ID_CERT_BYTES,

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Direct MMIO reads `mmio_r8` through `mmio_r64`: one relaxed read through
+//! an `Mmio` accessor at a caller-vouched device address.
+
 use crate::memory::addr::VirtAddr;
 use crate::memory::mmio::ordering::Mmio;
 

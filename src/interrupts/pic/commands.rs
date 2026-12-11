@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! 8259 PIC command constants: ICW1 and ICW4 bits, the EOI command, the
+//! master and slave vector offsets and the cascade wiring.
+
 pub const ICW1_INIT: u8 = 0x10;
 pub const ICW1_ICW4: u8 = 0x01;
 pub const ICW4_8086: u8 = 0x01;

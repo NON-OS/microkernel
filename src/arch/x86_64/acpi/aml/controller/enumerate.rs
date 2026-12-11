@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `enumerate_i2c_controllers`: the LPSS I2C host controllers the DSDT and
+//! SSDTs declare that have a usable MMIO window.
+
 use alloc::vec::Vec;
 
 use crate::arch::x86_64::acpi::aml::tables;

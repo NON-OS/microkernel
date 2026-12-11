@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the SRAT layouts: processor affinity, memory affinity, other
+//! affinity entries and the shared SRAT types.
+
 pub use super::srat_memory::*;
 pub use super::srat_other::*;
 pub use super::srat_processor::*;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PIC state: init and disabled flags, cached master and slave masks, and
+//! the firmware mask snapshot taken at init.
+
 use core::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use spin::Once;
 

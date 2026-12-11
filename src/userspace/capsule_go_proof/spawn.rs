@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_go_proof_capsule` starts the Go runtime proof as `go_proof` on port
+//! 4552 through the verified spawn path.
+
 use super::embed::{
     GO_PROOF_ATTESTATION_BYTES, GO_PROOF_ELF, GO_PROOF_MANIFEST_BYTES, GO_PROOF_NONOS_ID_CERT_BYTES,
 };

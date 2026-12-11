@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SPHINCS+ `sphincs_keygen`, which draws the seeds from the seeded RNG
+//! and derives the public root, and `sphincs_sign`.
+
 extern crate alloc;
 
 use super::address::Address;

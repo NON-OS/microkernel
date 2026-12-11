@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! 8259 PIC setup: `init` snapshots firmware masks, remaps both PICs, masks
+//! every line and routes legacy IRQs to the APIC via the IMCR;
+//! `init_default` uses offsets 0x20/0x28, `disable_hard` masks all for good.
+
 use core::sync::atomic::Ordering;
 
 use super::constants::*;

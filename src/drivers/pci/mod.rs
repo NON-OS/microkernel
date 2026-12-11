@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The PCI driver: config access (ECAM or the PC port pair), BARs,
+//! capabilities, the device manager, MSI and MSI-X, DMA-capability
+//! analysis, statistics, types and VMD.
+
 mod api;
 pub mod bar;
 mod bar_page;

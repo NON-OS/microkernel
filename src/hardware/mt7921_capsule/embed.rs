@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The MediaTek MT7921 Wi-Fi driver capsule built-in ELF, ID certificate,
+//! manifest and attestation trailer under `nonos-capsule-driver-mt7921`;
+//! empty without it, and an empty piece fails the build.
+
 #[cfg(feature = "nonos-capsule-driver-mt7921")]
 pub(super) const DRIVER_MT7921_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_mt7921/target/",

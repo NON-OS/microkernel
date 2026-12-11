@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `AllocationInfo`: the size of a tracked allocation, TSC timestamp, id and
+//! freed flag.
+
 #[derive(Debug, Clone)]
 pub struct AllocationInfo {
     pub size: usize,

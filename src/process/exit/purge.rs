@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `purge_for_new_pid`: clears postmortem, reap log, transport holder and
+//! block volume holder state a reused pid would otherwise inherit.
+
 /// Drop everything a freshly allocated pid would inherit from a dead one.
 pub(crate) fn purge_for_new_pid(pid: crate::process::core::Pid) {
     super::postmortem::purge_for_new_pid(pid);

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Errno values for surface presentation: EBUSY while a claimed device
+//! holds the boot framebuffer, EFAULT, EINVAL and ENOTSUP.
+
 /// A claimed device holds the boot framebuffer (broker::boot_fb_held).
 pub(super) const EBUSY: i32 = 16;
 pub(super) const EFAULT: i32 = 14;

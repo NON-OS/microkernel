@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CPU protection setup: `apply` enables the ring-0 restrictions through the
+//! x86_64 CPUID, CR0, CR4 and EFER modules, with per-CPU apply and compare
+//! and the protection report.
+
 // The register modules speak x86_64 instructions and are only declared where
 // those assemble. `apply` carries the per-architecture split and reports the
 // architectural properties directly on the targets that have no CR4.

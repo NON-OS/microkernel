@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! P-256 points: the `AffinePoint` and `ProjectivePoint` types and their
+//! operations.
+
 mod affine;
 mod projective;
 mod types;

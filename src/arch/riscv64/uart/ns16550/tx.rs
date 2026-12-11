@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Ns16550` transmit side: `putc` waiting on THRE, `puts` with CR before
+//! LF, and `flush` until the transmitter is empty.
+
 use super::constants::{LSR, LSR_TEMT, LSR_THRE, THR};
 use super::device::Ns16550;
 

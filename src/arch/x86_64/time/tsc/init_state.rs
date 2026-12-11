@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! TSC bring-up: `init` and `init_with_hpet` detect features, refuse a
+//! second init or a missing TSC, calibrate (from CPUID/PIT or the HPET)
+//! and set up CPU 0; `is_initialized` reports the state.
+
 use super::calibration::{calibrate, calibrate_with_hpet_base};
 use super::error::{TscError, TscResult};
 use super::features::detect_features;

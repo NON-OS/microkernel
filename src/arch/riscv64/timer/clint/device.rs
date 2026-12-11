@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Clint`: the MMIO window of a CLINT with bounded per-hart MSIP and MTIMECMP
+//! access, MTIME reads and IPI set, clear and pending checks.
+
 use core::ptr::{read_volatile, write_volatile};
 
 use super::constants::{HARTS, MSIP_BASE, MTIME, MTIMECMP_BASE};

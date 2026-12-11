@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `verify_token`: recomputes the tag of a token under the signing key and
+//! compares it in constant time, false when no key is set.
+
 use crate::capabilities::bits::caps_to_bits;
 use crate::crypto::util::constant_time::ct_eq_64;
 

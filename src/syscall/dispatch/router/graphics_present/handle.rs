@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Surface presentation: `handle` blits a surface, or one damage rectangle,
+//! to the display, refusing with EBUSY while a claimed device holds the
+//! boot framebuffer.
+
 use super::blit::blit;
 use super::consts::EBUSY;
 use crate::syscall::dispatch::util;

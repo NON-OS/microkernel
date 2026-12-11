@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_ipc_recv`: checks the user buffer, resolves the endpoint to an inbox
+//! the caller may drain, and receives through `recv_from_inbox`.
+
 extern crate alloc;
 
 use crate::process::current_pid;

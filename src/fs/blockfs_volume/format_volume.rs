@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `format_volume`: draws a random volume key, stores it in the keyring
+//! as a master key, formats BlockFS, installs the mount and returns its id.
+
 use super::error::VolumeError;
 use super::state::{VolumeState, VOLUME};
 use crate::fs::blockfs;

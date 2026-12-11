@@ -6,14 +6,14 @@ Part of [Randomness and cryptography](randomness-and-cryptography.md).
 
 | Algorithm | Used for | Code |
 |---|---|---|
-| Ed25519 and ML-DSA-65 | every [NONOS ID certificate](../overview/glossary-linux-personality.md#nonos-id-certificate) and capsule [manifest](../overview/glossary-linux-personality.md#manifest) at spawn, both required | `NONOS_PRODUCTION_POLICY`, `src/security/nonos_id_cert/policy.rs:30-32` |
-| Ed25519 | the kernel in-tree verifier | `verify`, `src/crypto/asymmetric/alg_id/verify.rs:32-39` |
-| ML-DSA-65 | PQClean C code called through FFI; ML-DSA-44 and ML-DSA-87 ids are refused | `MlDsa44`, `src/crypto/asymmetric/alg_id/verify.rs:40-41` |
-| BLAKE3 | the capability token MAC, one keyed hash read to 64 bytes | `mac64`, `src/capabilities/token/material.rs:41-50` |
+| Ed25519 and ML-DSA-65 | every [NONOS ID certificate](../overview/glossary-linux-personality.md#nonos-id-certificate) and capsule [manifest](../overview/glossary-linux-personality.md#manifest) at spawn, both required | `NONOS_PRODUCTION_POLICY`, `src/security/nonos_id_cert/policy.rs:33-35` |
+| Ed25519 | the kernel in-tree verifier | `verify`, `src/crypto/asymmetric/alg_id/verify.rs:36-43` |
+| ML-DSA-65 | PQClean C code called through FFI; ML-DSA-44 and ML-DSA-87 ids are refused | `MlDsa44`, `src/crypto/asymmetric/alg_id/verify.rs:44-45` |
+| BLAKE3 | the capability token MAC, one keyed hash read to 64 bytes | `mac64`, `src/capabilities/token/material.rs:45-54` |
 | SHA-256 | the seed hash of the kernel generator | `sha256`, `src/crypto/util/rng/entropy/collect/pool.rs:65` |
 | ChaCha20 | both generators | `chacha20_block`, `src/security/entropy_capsule/fast.rs:65`; `ChaChaRng`, `src/crypto/util/rng/csprng.rs:26` |
-| ChaCha20-Poly1305 | each sector of the [data volume](../overview/glossary-claim-epoch.md#data-volume) | `aead_encrypt`, `src/fs/cryptoblock/seal.rs:41-42` |
-| Keccak-256 | `CryptoKeccak256` | `keccak256`, `src/syscall/dispatch/crypto/keccak/handler.rs:42` |
+| ChaCha20-Poly1305 | each sector of the [data volume](../overview/glossary-claim-epoch.md#data-volume) | `aead_encrypt`, `src/fs/cryptoblock/seal.rs:45-46` |
+| Keccak-256 | `CryptoKeccak256` | `keccak256`, `src/syscall/dispatch/crypto/keccak/handler.rs:46` |
 | hashes, AEAD, X25519, HMAC, HKDF for capsules | `crypto_pool` | `dispatch`, `userland/capsule_crypto/src/server/dispatch.rs:28-50` |
 | P-256, P-384, RSA | certificate checks in TLS, through `crypto_pool` | `crypto_status`, `userland/nonos_tls/src/verify_p256.rs:22` |
 
@@ -21,7 +21,7 @@ The Ed25519 of the loader and ML-DSA-65 checks of the kernel are on [Boot chain 
 
 ## Post-quantum code in the kernel
 
-`src/crypto/pqc` holds five algorithm modules and `quantum`, a dispatch layer over them, and only `kyber` is behind a feature (`src/crypto/pqc/mod.rs:17-28`).
+`src/crypto/pqc` holds five algorithm modules and `quantum`, a dispatch layer over them, and only `kyber` is behind a feature (`src/crypto/pqc/mod.rs:21-32`).
 
 | Module | In a release kernel | Origin | Row in `verification/ASSUMPTIONS.md` |
 |---|---|---|---|
@@ -31,7 +31,7 @@ The Ed25519 of the loader and ML-DSA-65 checks of the kernel are on [Boot chain 
 | `ntru`, NTRU-HPS-4096-821 | not shipped: built only with `pqc-unvetted` | in-tree Rust | `prim:crypto/pqc/ntru` |
 | `mceliece`, McEliece348864 | not shipped: built only with `pqc-unvetted` | in-tree Rust | `prim:crypto/pqc/mceliece` |
 
-`kyber` needs `mlkem512`, `mlkem768` or `mlkem1024`, and no [build profile](../overview/glossary-boot-root-record.md#build-profile) turns one on (`src/crypto/pqc/mod.rs:17-18`, `Cargo.toml:898-906` with `mlkem768`). `build.rs` still compiles PQClean ML-KEM-768 C files into every kernel build, with no Rust code calling them unless a feature is on (`compile_pqclean_mlkem`, `build.rs:166-178`). It compiles ML-DSA-65 the same way unless `mldsa2` or `mldsa5` picks ML-DSA-44 or ML-DSA-87 (`compile_pqclean_mldsa`, `build.rs:247-259`). The three in-tree modules are called only by the dispatch layer `quantum`, by `src/security/quantum`, whose key operations nothing outside it calls, and, for SPHINCS+ and NTRU, by the round trips `kat_sphincs` and `kat_ntru` (`src/crypto/application/certification/unvetted/`, built only with `pqc-unvetted`). Nothing calls those two, and the boot self-test leaves them out of `CHECKS` on purpose (`src/crypto/application/certification/selftest.rs:32-35`). None of the three is reached by a system call or a capsule in this release.
+`kyber` needs `mlkem512`, `mlkem768` or `mlkem1024`, and no [build profile](../overview/glossary-boot-root-record.md#build-profile) turns one on (`src/crypto/pqc/mod.rs:21-22`, `Cargo.toml:898-906` with `mlkem768`). `build.rs` still compiles PQClean ML-KEM-768 C files into every kernel build, with no Rust code calling them unless a feature is on (`compile_pqclean_mlkem`, `build.rs:166-178`). It compiles ML-DSA-65 the same way unless `mldsa2` or `mldsa5` picks ML-DSA-44 or ML-DSA-87 (`compile_pqclean_mldsa`, `build.rs:247-259`). The three in-tree modules are called only by the dispatch layer `quantum`, by `src/security/quantum`, whose key operations nothing outside it calls, and, for SPHINCS+ and NTRU, by the round trips `kat_sphincs` and `kat_ntru` (`src/crypto/application/certification/unvetted/`, built only with `pqc-unvetted`). Nothing calls those two, and the boot self-test leaves them out of `CHECKS` on purpose (`src/crypto/application/certification/selftest.rs:32-35`). None of the three is reached by a system call or a capsule in this release.
 
 **SPHINCS+, NTRU and McEliece are not shipped.** Each of the three in-tree implementations fails its first full run:
 

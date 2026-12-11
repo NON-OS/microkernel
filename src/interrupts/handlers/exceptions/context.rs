@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ExceptionContext` and `PageFaultContext` built from the interrupt frame,
+//! `PageFaultErrorCode` bit queries, and the exception log helpers that
+//! print redacted addresses.
+
 use crate::security::observability::redact::redact_address;
 use x86_64::structures::idt::InterruptStackFrame;
 

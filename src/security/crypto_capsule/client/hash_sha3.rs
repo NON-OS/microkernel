@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `hash_sha3_256`: a 32-byte SHA3-256 digest computed by the crypto capsule
+//! through the fixed-size hash request path.
+
 use super::super::error::CryptoCapsuleError;
 use super::super::protocol::OP_SHA3_256_HASH;
 use super::hash_op::fixed_size_hash;

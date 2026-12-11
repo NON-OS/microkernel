@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `collect_seed_entropy`: a 32-byte seed from the strict pool when it
+//! answers, otherwise four entropy words XORed with the stack address;
+//! and `mix_entropy_into_seed`.
+
 use super::super::hardware::read_cycle_counter;
 use super::get::get_entropy64;
 

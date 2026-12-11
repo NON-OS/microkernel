@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PCI BAR assignment for functions firmware left unassigned: window
+//! bookkeeping, BAR sizing, aligned carving, command register rules and
+//! the `assign_unassigned` pass.
+
 mod access;
 mod boot_command;
 mod carve;

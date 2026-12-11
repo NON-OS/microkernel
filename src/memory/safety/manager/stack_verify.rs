@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `verify_stack_integrity`: fails if any stack guard page is mapped or the
+//! canary at the top of the stack region of the current CPU has changed.
+
 use super::super::constants::CANARY_BASE;
 use super::super::types::GuardType;
 use super::guards::get_guard_regions;

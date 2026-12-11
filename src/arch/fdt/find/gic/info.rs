@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `GicInfo`: a GIC version, distributor base and redistributor or CPU
+//! interface base as found in the device tree.
+
 use super::version::GicVersion;
 
 #[derive(Debug, Clone, Copy)]

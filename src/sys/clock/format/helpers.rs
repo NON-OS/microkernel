@@ -11,6 +11,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Date helpers: `local_unix_secs` applies the timezone policy offset, and
+//! `date_from_secs` walks years and months from 1970 to month, day and
+//! weekday.
+
 use crate::sys::clock::core::unix_ms;
 use crate::sys::policy;
 

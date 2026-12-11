@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Parser getters over the registered tables: revision, OEM id, LAPIC
+//! address, PIC and i8042 presence, processors, IO-APICs, NUMA and more.
+
 use super::state::TABLES;
 use crate::arch::x86_64::acpi::data::*;
 use crate::arch::x86_64::acpi::tables::PmProfile;

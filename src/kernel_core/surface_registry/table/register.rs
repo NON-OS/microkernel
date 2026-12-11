@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `register_surface`: validates the size of an ARGB8888 descriptor, stride and
+//! page count, then fills the first free slot with refcount 1 under the
+//! current generation and returns its sid and handle.
+
 use alloc::vec::Vec;
 use core::sync::atomic::Ordering;
 

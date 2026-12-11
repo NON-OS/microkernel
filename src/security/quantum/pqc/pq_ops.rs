@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Post-quantum operations by `QuantumAlgorithm`: keypair generation across
+//! Kyber, ML-DSA, SPHINCS+, NTRU, McEliece and lattice, and sign and verify
+//! for the signature schemes.
+
 extern crate alloc;
 use super::types::QuantumAlgorithm;
 use alloc::vec::Vec;

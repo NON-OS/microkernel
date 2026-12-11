@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Raw CPU operations used during boot: control registers, CPUID, RFLAGS,
+//! fences and halts, MSR read/write, TSC reads and XCR0 access.
+
 mod control_regs;
 mod control_regs_cr0;
 mod control_regs_cr4;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! VGA register ports, the secondary floppy controller ports, PCI config
+//! address and data, and fixed ACPI PM1, PM timer and GPE0 block ports.
+
 pub const VGA_MISC_WRITE: u16 = 0x3C2;
 pub const VGA_MISC_READ: u16 = 0x3CC;
 pub const VGA_SEQ_INDEX: u16 = 0x3C4;

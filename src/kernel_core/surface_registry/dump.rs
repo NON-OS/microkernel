@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `dump_surface_accounting`: prints `[OOM]` lines for every live surface
+//! (pid, process name, bytes, refs), the surface and frame totals, and the
+//! frame allocator and heap usage.
+
 use super::table::SLOTS;
 
 pub fn dump_surface_accounting() {

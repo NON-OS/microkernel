@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `report`: the riscv64 the cause detail of fatal trap, `stval` and access for
+//! page faults, else `stval` or the `scause` code.
+
 use crate::arch::trap::contract::cause::{FaultAccess, PageFaultInfo, TrapCause};
 use crate::sys::serial::Line;
 

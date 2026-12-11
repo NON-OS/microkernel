@@ -6,6 +6,10 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! The PCI I2C controller driver capsule lifecycle record: a static
+//! `CapsuleState` that `set_alive` marks with the spawned pid and
+//! `shared_state` exposes.
+
 use crate::services::lifecycle::CapsuleState;
 
 static STATE: CapsuleState = CapsuleState::new();

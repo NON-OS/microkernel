@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The AES key schedule: `rot_word`, the constant-time S-box
+//! `sub_word_ct`, and `expand_key_128` and `expand_key_256`.
+
 use super::core::SBOX;
 use super::RCON;
 use crate::crypto::constant_time::{compiler_fence, ct_lookup_u8};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The global `PORT_MANAGER` and wrappers over it: `init`,
+//! `is_initialized`, `reserve_range`, `release_range` and `is_reserved`.
+
 use super::error::PortError;
 use super::manager_core::PortManager;
 use super::types::PortRange;

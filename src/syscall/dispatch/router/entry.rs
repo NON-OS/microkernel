@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_syscall_dispatch`: the router entry; counts the call, dispatches,
+//! counts success, failure and EPERM separately, and audits results marked
+//! for audit.
+
 use core::sync::atomic::Ordering;
 
 use crate::syscall::dispatch::audit::{audit_syscall, SYSCALL_STATS};

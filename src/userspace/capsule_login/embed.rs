@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The login and lock screen capsule baked ELF, ID cert, signed manifest
+//! and attestation trailer (`LOGIN_*`), empty without `nonos-capsule-login`;
+//! an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-login")]
 pub(crate) const LOGIN_ELF: crate::kernel_core::capsule_piece::Piece =
     crate::capsule_elf!("../../../userland/capsule_login/target/", "/release/login", "login");

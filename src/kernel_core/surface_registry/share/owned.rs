@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `with_owned`: runs a closure on the slot of a surface under the table lock
+//! when the handle is current and the given pid registered it.
+
 use crate::kernel_core::surface_registry::table::{Slot, SLOTS};
 use crate::kernel_core::surface_registry::types::{decode_handle, RegistryError, SurfaceHandle};
 

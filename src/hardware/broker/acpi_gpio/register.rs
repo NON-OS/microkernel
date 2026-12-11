@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `register_acpi_gpio`: registers each ACPI GPIO controller with the broker
+//! table, deriving community windows from SBREG_BAR when firmware lists none.
+
 use crate::arch::firmware_table::devices::{community_window, enumerate_gpio_controllers};
 
 use super::super::acpi::platform_paths::keep_unpathed;

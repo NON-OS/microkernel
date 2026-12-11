@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! riscv64 extension queries: the `Extension` enum, `misa` decoding and
+//! `has_*` checks backed by the capability bits of the boot hart.
+
 mod extension;
 mod misa;
 mod query;

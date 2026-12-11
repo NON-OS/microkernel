@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 
+//! Local APIC timer calibration against the TSC, exporting
+//! `calibrate_lapic_ticks_per_ms`.
+
 mod accurate_tsc_hz;
 mod calibrate_lapic_ticks_per_ms;
 mod consts;

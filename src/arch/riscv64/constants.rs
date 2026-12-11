@@ -14,5 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! riscv64 `PAGE_SIZE` and default `STACK_SIZE`.
+
 pub const PAGE_SIZE: usize = 4096;
 pub const STACK_SIZE: usize = 32768;

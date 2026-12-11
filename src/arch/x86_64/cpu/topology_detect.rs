@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `CpuTopology::detect`: uses CPUID leaf 0Bh when present, otherwise
+//! derives cores and threads per package from leaves 1 and 4.
+
 use super::cpuid::{cpuid, cpuid_count, cpuid_max_leaf};
 use super::topology_leaf0b::detect_leaf_0b;
 use super::topology_types::CpuTopology;

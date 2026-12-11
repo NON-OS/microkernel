@@ -8,13 +8,13 @@ Every syscall passes through one capability check. A call whose capability does 
 
 ```mermaid
 flowchart TB
-    shim["arch syscall shim<br/>arch/x86_64/syscall/manager/entry.rs:24"] --> hs["handle_syscall<br/>syscall/entry.rs:25"]
-    hs --> num["from_u64(id)<br/>numbers/convert.rs:22"]
+    shim["arch syscall shim<br/>arch/x86_64/syscall/manager/entry.rs:24"] --> hs["handle_syscall<br/>syscall/entry.rs:29"]
+    hs --> num["from_u64(id)<br/>numbers/convert.rs:24"]
     num -->|unknown| foreign["process::foreign::redirect (or ENOSYS)"]
-    num -->|known| disp["dispatch(number, args)<br/>contract/dispatch.rs:31"]
-    disp --> res["Capability::resolve<br/>contract/capability.rs:35"]
+    num -->|known| disp["dispatch(number, args)<br/>contract/dispatch.rs:35"]
+    disp --> res["Capability::resolve<br/>contract/capability.rs:39"]
     res -->|none| eperm["SyscallResult::error(EPERM)"]
-    res -->|ok| route["router fan-out<br/>dispatch/router/entry.rs:29"]
+    res -->|ok| route["router fan-out<br/>dispatch/router/entry.rs:33"]
     route --> handler["one of ~65 microkernel/ handlers"]
     handler -->|touch user memory| uc["usercopy: copy_from_user / read_user_bytes"]
 ```
@@ -35,15 +35,15 @@ src/syscall/
 
 | Item | Where | What it does |
 |---|---|---|
-| `handle_syscall` | `src/syscall/entry.rs:25` | The shim entry: validate the id, account, call dispatch. |
-| `dispatch` | `src/syscall/contract/dispatch.rs:31` | The single dispatch path; resolves capability or returns `EPERM` (`:32-39`). |
-| `struct Capability` | `src/syscall/contract/capability.rs:30` | The per-call resolved capability. |
-| `Capability::resolve` | `src/syscall/contract/capability.rs:35` | Resolve the token of the caller against the syscall. |
+| `handle_syscall` | `src/syscall/entry.rs:29` | The shim entry: validate the id, account, call dispatch. |
+| `dispatch` | `src/syscall/contract/dispatch.rs:35` | The single dispatch path; resolves capability or returns `EPERM` (`:32-39`). |
+| `struct Capability` | `src/syscall/contract/capability.rs:34` | The per-call resolved capability. |
+| `Capability::resolve` | `src/syscall/contract/capability.rs:39` | Resolve the token of the caller against the syscall. |
 | `struct SyscallArgs` | `src/syscall/contract/args.rs:21` | The raw six-register argument block. |
 | `enum SyscallNumber` | `src/syscall/numbers/defs.rs:17` | The 179 syscall numbers (FourCC tags, `:18-196`). |
-| `from_u64` | `src/syscall/numbers/convert.rs:22` | Map a raw id to a `SyscallNumber` or none. |
+| `from_u64` | `src/syscall/numbers/convert.rs:24` | Map a raw id to a `SyscallNumber` or none. |
 | `struct SyscallResult` | `src/syscall/types/result.rs:17` | The result: value, capability consumed, audit required. |
-| `handle_syscall_dispatch` | `src/syscall/dispatch/router/entry.rs:29` | Fan out a resolved call to its handler. |
+| `handle_syscall_dispatch` | `src/syscall/dispatch/router/entry.rs:33` | Fan out a resolved call to its handler. |
 
 ## usercopy
 

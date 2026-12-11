@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel preemption switch: `kernel_preempt` reads it and
+//! `set_kernel_preempt` stores the pushed value; on by default.
+
 use core::sync::atomic::{AtomicBool, Ordering};
 
 static KERNEL_PREEMPT: AtomicBool = AtomicBool::new(true);

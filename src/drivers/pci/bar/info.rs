@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BarInfo` and `BarIterator`: walk the BARs of a function counting 64-bit
+//! ones as two slots, with `enumerate_bars`, `calculate_bar_alignment`
+//! and `is_bar_address_valid`.
+
 use super::super::types::PciBar;
 use super::decode::decode_all_bars;
 use super::validation::{validate_io_port, validate_mmio_address};

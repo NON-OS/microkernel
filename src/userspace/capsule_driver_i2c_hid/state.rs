@@ -6,6 +6,10 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! The I2C HID input driver capsule lifecycle record: a static
+//! `CapsuleState` that `set_alive` marks with the spawned pid, read through
+//! `shared_state`.
+
 use crate::services::lifecycle::CapsuleState;
 
 static STATE: CapsuleState = CapsuleState::new();

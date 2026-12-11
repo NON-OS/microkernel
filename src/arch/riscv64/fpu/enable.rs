@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sstatus.FS` control: turn the FP unit on in Initial state, off, or mark
+//! its state Dirty.
+
 use core::arch::asm;
 
 use crate::arch::riscv64::cpu::csr::{SSTATUS_FS_DIRTY, SSTATUS_FS_INITIAL, SSTATUS_FS_MASK};

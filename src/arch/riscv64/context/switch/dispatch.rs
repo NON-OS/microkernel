@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `switch_to_user_pcb_riscv64`: runs a process by first entry or resume,
+//! marking it ready again when neither enters.
+
 use crate::process::core::PROCESS_TABLE;
 
 use super::first_entry::try_first_entry;

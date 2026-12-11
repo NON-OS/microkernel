@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SMP bring-up: boot CPU setup and AP start, with the x86_64 trampoline,
+//! identity map, INIT-SIPI walk, stacks and timing kept apart from the PSCI
+//! path.
+
 // The trampoline, the identity map and the INIT-SIPI walk are the PC way of
 // releasing a core. PSCI needs none of them, so they stay with x86_64 and
 // `start` picks whichever applies.

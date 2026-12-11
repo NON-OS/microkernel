@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `apply_relative_relocations`: reads `DT_RELA`/`DT_RELASZ` from the
+//! dynamic section and applies the architecture RELATIVE relocation
+//! by load base, writing only into writable segments.
+
 use crate::elf::errors::ElfError;
 use crate::elf::types::{phdr_type, ElfHeader};
 use crate::memory::addr::VirtAddr;

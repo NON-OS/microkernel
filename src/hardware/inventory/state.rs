@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SupportState`: how far a device family is supported, from unsupported
+//! and enumerate-only through controller status and data path to
+//! production candidate.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SupportState {
     Unsupported,

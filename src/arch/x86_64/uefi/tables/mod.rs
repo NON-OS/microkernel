@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The UEFI firmware tables: the table header, memory descriptors and
+//! types, the runtime services table and the EFI time records.
+
 mod header;
 mod memory;
 mod memory_desc;

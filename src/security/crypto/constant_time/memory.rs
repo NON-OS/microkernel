@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Constant-time memory helpers: volatile `ct_zero` and `ct_zero_u64`
+//! wipes behind a fence, and fixed-size HMAC and signature comparisons
+//! through `ct_compare`.
+
 use super::core::ct_compare;
 use core::sync::atomic::{compiler_fence, Ordering};
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_timer_interrupt`: records the origin of the tick, rearms the timer,
+//! clears `sip.STIP`, runs the scheduler tick and teardown reclaim.
+
 use super::deadline::{default_tick_delta, set_next_timer};
 
 /// `from_user`: sstatus.SPP was clear, so the trap came from U-mode

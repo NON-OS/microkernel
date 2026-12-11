@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! User-mode context: re-exports each architecture `SavedUser` and
+//! `UserEntry`, with the PCB setup, switch and TLS-base entry points.
+
 mod facade;
 mod setup;
 mod tls;

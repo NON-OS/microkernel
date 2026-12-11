@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! NVMe client `flush`: sends `OP_FLUSH` and maps a nonzero status to a
+//! `DriverNvmeError`.
+
 use super::super::capability::gate_call;
 use super::super::error::DriverNvmeError;
 use super::super::protocol::{encode_request, OP_FLUSH};

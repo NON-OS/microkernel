@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BootstrapHeapMemory`: the page-aligned static byte array that backs the
+//! kernel heap before the full heap region is set up.
+
 use super::super::constants::BOOTSTRAP_HEAP_SIZE;
 
 #[repr(C, align(4096))]

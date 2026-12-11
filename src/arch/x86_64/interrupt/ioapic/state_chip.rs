@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! I/O APIC state: `IoApicChip` (GSI base, redirection count, window), the
+//! chip table, init flag and count, the MADT override and NMI cache, and
+//! the `MSI_CLAIMED` bit vector.
+
 use crate::memory::addr::VirtAddr;
 use core::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use lazy_static::lazy_static;

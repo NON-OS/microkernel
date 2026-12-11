@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The full saved register `Context`: its definition, validation and
+//! restore, the naked restore routine, user resume, and save.
+
 mod definition;
 mod restore;
 mod restore_asm;

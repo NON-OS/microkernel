@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The verified spawn runner: preflight with cert, manifest, attestation,
+//! publisher, peer and profile gates, the tier rule, install, and the
+//! `spawn_verified` entry points with and without argv.
+
 mod attest_gate;
 pub(crate) mod built_gate;
 mod install;

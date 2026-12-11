@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `load_segment`: refuses a writable and executable segment, plans the
+//! segment, keeps it out of the broker device windows and maps and
+//! fills each of its pages in the target address space.
+
 use crate::elf::errors::ElfError;
 use crate::elf::types::ProgramHeader;
 use crate::memory::addr::VirtAddr;

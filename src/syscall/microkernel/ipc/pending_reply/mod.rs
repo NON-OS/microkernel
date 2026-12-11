@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Pending IPC replies: per-server queues of callers owed a reply, with
+//! push, pop by served correlation, removal, give-up, death handling and the
+//! rules that pair each reply with the call that asked for it.
+
 mod abandoned;
 mod clear_pid;
 mod death;

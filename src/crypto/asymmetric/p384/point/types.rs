@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! P-384 point types: `AffinePoint` with an infinity flag and
+//! `ProjectivePoint` in X, Y, Z coordinates.
+
 use super::super::field::FieldElement;
 
 #[derive(Clone)]

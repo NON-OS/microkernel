@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Send` and `Sync` for `IrqMutex<T>` when `T: Send`, matching the inner
+//! spin mutex.
+
 use super::state::IrqMutex;
 
 // SAFETY: The interior Mutex is Send when T: Send. IrqMutex adds only

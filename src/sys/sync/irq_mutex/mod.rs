@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `IrqMutex`: a spin mutex that masks local interrupts while held so an
+//! interrupt handler cannot re-enter it on the same CPU, with its guard.
+
 mod deref;
 mod drop;
 mod guard;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `program_route_external`: programs a GSI with a broker-supplied vector,
+//! claiming the GSI for a capsule first and releasing it if the write
+//! fails; trigger and polarity come from `line_mode`.
+
 use super::super::error::{IoApicError, IoApicResult};
 use super::super::gsi_owners;
 use super::super::ops_helpers::iso_flags_for;

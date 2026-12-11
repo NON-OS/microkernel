@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BigUint::from_hex`: parses an optionally `0x`-prefixed hex string
+//! into limbs, rejecting non-hex characters.
+
 extern crate alloc;
 use super::types::BigUint;
 use alloc::vec;

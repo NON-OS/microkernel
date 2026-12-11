@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sme_decrypt_page`: clears the SME C-bit from a physical address.
+
 use crate::memory::addr::PhysAddr;
 
 pub fn sme_decrypt_page(phys_addr: PhysAddr, c_bit_mask: u64) -> PhysAddr {

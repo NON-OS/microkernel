@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ApBootInputs`: installs the AP trampoline and gathers what every AP
+//! needs from the boot CPU, the root page table address and `ap_entry`.
+
 use crate::memory::addr::PhysAddr;
 use crate::smp::constants::AP_TRAMPOLINE_ADDR;
 use crate::smp::trampoline::install_trampoline_at;

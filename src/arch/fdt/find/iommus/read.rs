@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Iommus` and `iommus`: a device node `iommus` property decoded into one
+//! IOMMU unit and its stream ids, or marked `Unreadable` with the reason.
+
 use crate::arch::fdt::endian::be_u32;
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::node::NodeRef;

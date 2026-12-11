@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Power queries: whether a sleep state is supported (S0, or S5 with a
+//! `\_S5` package and usable control register) and the PM profile.
+
 use super::parser;
 use super::power_types::SleepState;
 

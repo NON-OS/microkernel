@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The session API over a static `SessionManager`: `init`, and current uid,
+//! username and working directory, environment get and set, `chdir`, and
+//! stats, defaulting to the anonymous user.
+
 extern crate alloc;
 
 use super::manager::SessionManager;

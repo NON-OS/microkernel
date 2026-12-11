@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! IDT loading and interrupt control: `load` and `is_loaded`, enable,
+//! disable and query of IF, `without_interrupts`, `halt` and `halt_loop`.
+
 use core::sync::atomic::{AtomicBool, Ordering};
 
 use super::table::IDT;

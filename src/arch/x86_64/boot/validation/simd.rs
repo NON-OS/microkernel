@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `get_simd_support`: builds a `SimdSupport` from the CPU feature flags;
+//! re-exports `SimdLevel` and `SimdSupport`.
+
 pub use super::simd_level::SimdLevel;
 pub use super::simd_types::SimdSupport;
 use crate::arch::x86_64::cpu;

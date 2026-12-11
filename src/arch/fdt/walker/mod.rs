@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The structure-block walker: `Walker`, its `Event`s and the token
+//! alignment, reading and stepping code behind them.
+
 mod align;
 mod event;
 mod pass;

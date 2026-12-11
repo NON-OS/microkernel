@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SbiCapabilities`: which SBI extensions the firmware has, filled by
+//! `discover` probing each one.
+
 use crate::arch::riscv64::sbi::SbiError;
 
 use super::query;

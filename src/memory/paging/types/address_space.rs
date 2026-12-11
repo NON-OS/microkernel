@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `AddressSpace`: the root table of an ASID, owning process and creation time,
+//! with the `is_kernel` check.
+
 use super::helpers::get_timestamp;
 use crate::memory::addr::PhysAddr;
 use crate::memory::paging::constants::KERNEL_ASID;

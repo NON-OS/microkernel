@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `port_name`: a readable device name for a legacy I/O port number, used
+//! in port error messages; "Unknown" when unlisted.
+
 pub const fn port_name(port: u16) -> &'static str {
     match port {
         0x20 => "PIC1 Command",

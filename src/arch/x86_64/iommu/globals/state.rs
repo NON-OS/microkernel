@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! VT-d global state: domain slots with their second-level roots, device
+//! bindings, and atomics for DMAR presence, enforcement, page depth, snoop
+//! control and the shared root table address.
+
 use core::sync::atomic::{AtomicBool, AtomicU64, AtomicU8};
 use spin::Mutex;
 

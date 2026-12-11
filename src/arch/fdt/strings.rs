@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `resolve`: the NUL-terminated name at an offset in the strings block.
+
 use super::error::FdtError;
 
 // Resolve a NUL-terminated string at `offset` inside the strings block.

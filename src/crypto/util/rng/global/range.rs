@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `random_range`: a uniform value below n by masking for powers of two
+//! and rejection sampling otherwise, plus a strict seeded-only form.
+
 use super::super::error::RngResult;
 use super::generate::{random_u32, random_u32_secure};
 

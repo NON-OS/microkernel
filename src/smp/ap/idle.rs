@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ap_idle_loop`: the idle loop of an AP; with interrupts masked it publishes
+//! idle, checks the run queue and halts only when no work is queued, so a
+//! missed wake IPI cannot strand a task.
+
 use super::idle_steps::{halt_once, take_work};
 use crate::smp::state::CPU_DESCRIPTORS;
 use core::sync::atomic::Ordering;

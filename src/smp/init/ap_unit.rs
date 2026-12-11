@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! Starting one AP: `start` maps its stack, fills its descriptor and boot
+//! context, fences so `Starting` is visible, sends INIT-SIPI, then waits for
+//! it, parking it if it misses the deadline.
+
 mod abandon;
 mod park;
 mod prepare;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `bring_into_service`: refuses a unit firmware left translating, then
+//! releases firmware remapping, starts the queue, installs the root table,
+//! invalidates all caches and enables translation.
+
 use super::firmware_remap::release_remapping;
 use super::invalidation::start_invalidation;
 use super::root_table::install_root_table;

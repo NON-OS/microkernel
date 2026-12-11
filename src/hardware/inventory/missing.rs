@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `missing_path`: the reason text for families with no driver: Realtek
+//! Wi-Fi parts, native AMD and NVIDIA display, and Intel VMD.
+
 use super::family::HardwareFamily::{self, *};
 
 pub fn missing_path(family: HardwareFamily) -> Option<&'static str> {

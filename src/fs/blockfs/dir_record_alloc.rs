@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ensure_record`: returns the first record block of a directory, allocating,
+//! committing and writing an empty `REC_MAGIC` record when it has none.
+
 use super::alloc_block::alloc_block;
 use super::commit::commit;
 use super::dir_consts::REC_MAGIC;

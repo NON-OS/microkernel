@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Device-tree `/cpus` reads: CPU ids, per-CPU idle-state lists and
+//! spin-table release addresses.
+
 mod find;
 mod idle_lists;
 mod node;

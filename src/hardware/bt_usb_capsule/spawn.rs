@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_bt_usb_capsule`: checks the USB Bluetooth driver capsule
+//! against the baked trust anchor and starts it as `driver.bt_usb0` on port
+//! 4342, asking for IPC, Memory, Crypto, DeviceEnum, InputSource and Keyring.
+
 use super::embed::{
     DRIVER_BT_USB_ATTESTATION_BYTES, DRIVER_BT_USB_ELF, DRIVER_BT_USB_MANIFEST_BYTES,
     DRIVER_BT_USB_NONOS_ID_CERT_BYTES,

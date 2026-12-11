@@ -11,6 +11,9 @@
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 // GNU Affero General Public License for more details.
 
+//! Heartbeat drawing constants: the blip origin and size, a six-color
+//! palette, and the input activity bar origin, height and maximum width.
+
 pub(super) const X0: u32 = 6;
 pub(super) const Y0: u32 = 30;
 pub(super) const SIZE: u32 = 16;

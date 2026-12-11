@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PciDevice` capability lookups: `find_capability` and
+//! `has_capability` by capability id.
+
 use super::capability::PciCapability;
 use super::device::PciDevice;
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `teardown`: ends a process once, reporting guest signal deaths to the
+//! supervisor, retaining postmortem state, leaving the run queue and other
+//! CPUs, ending group members and Linux runs, and queuing finalize.
+
 use core::sync::atomic::Ordering;
 
 use crate::process::core::{clear_current_if, Pid, ProcessState, CURRENT_PID, PROCESS_TABLE};

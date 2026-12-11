@@ -8,7 +8,7 @@ So every wait through `lock_responsive` that lasts `REPORT_MS`, 1000 ms, prints 
 
 ```text
 [LOCK] cpu=0 waiting ms=1000 pid=0x0000000000000008 at src/kernel_core/surface_registry/pin/dma_held.rs:34
-[LOCK] cpu=0 held from src/kernel_core/surface_registry/pin/orphans.rs:37
+[LOCK] cpu=0 held from src/kernel_core/surface_registry/pin/orphans.rs:41
 [FATAL] cpu=0 lock re-taken by its own holder, cannot go on
 ```
 

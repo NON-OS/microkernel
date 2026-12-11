@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MemoryHandoff`: the memory map pointer, entry count and largest
+//! usable region size carried in a `KernelHandoff`.
+
 #[derive(Debug, Clone, Copy)]
 pub struct MemoryHandoff {
     pub map_ptr: u64,

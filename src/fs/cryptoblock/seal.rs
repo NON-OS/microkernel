@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Cryptoblock `seal`: encrypts one plain block with ChaCha20-Poly1305 under
+//! a random nonce and LBA-bound AAD into a sector, serving TLB shootdowns
+//! first.
+
 use super::constants::{AAD_PREFIX, NONCE_BYTES, PLAIN_BLOCK_BYTES, SECTOR_BYTES};
 use super::CryptoBlockError;
 use crate::crypto::chacha20poly1305::aead_encrypt;

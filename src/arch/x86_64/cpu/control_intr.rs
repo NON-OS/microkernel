@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `pause`, `hlt` and `interrupts_enabled`, which tests RFLAGS.IF; `cli`
+//! and `sti` are re-exported from `interrupt::irq_flag`.
+
 use core::arch::asm;
 
 #[inline]

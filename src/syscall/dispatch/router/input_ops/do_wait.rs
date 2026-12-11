@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `do_wait`: the input wait syscall; blocks the caller until the input
+//! sequence passes the one it last saw or the timeout ends, and writes the
+//! current sequence out.
+
 use super::consts::{DEFAULT_WAIT_MS, EFAULT, EPERM};
 use crate::kernel_core::surface_registry::{arm_input_waiter, clear_input_waiter, input_seq};
 use crate::process::current_pid;

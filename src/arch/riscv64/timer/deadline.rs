@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Timer arming through SBI: `init_timer`, `init_timer_hart` and
+//! `set_next_timer`, a tick delta ahead of `time`.
+
 use crate::arch::riscv64::sbi::SbiError;
 
 use super::read::read_time;

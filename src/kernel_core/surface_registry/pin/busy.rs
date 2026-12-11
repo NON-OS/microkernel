@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! Busy ranges: `begin` marks an address range an mmap or munmap is
+//! changing in the address space of the caller until the `Busy` drops, and
+//! `busy_over` lets a surface register refuse an overlapping range.
+
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicU64, Ordering};
 

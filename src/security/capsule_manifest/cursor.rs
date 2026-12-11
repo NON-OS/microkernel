@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Cursor`: a bounds-checked reader over manifest bytes, with byte,
+//! big-endian integer and fixed array reads that fail on early end.
+
 use super::error::ManifestDecodeError;
 
 pub(super) struct Cursor<'a> {

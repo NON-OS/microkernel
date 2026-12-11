@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `push` queues a caller awaiting the reply of a server, refusing with
+//! `Refused::Gone` for a dead server or `Refused::Busy` when the caller
+//! already holds its share of the places of the server.
+
 use alloc::string::String;
 
 use super::entry::Entry;

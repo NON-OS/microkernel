@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The paging mapping API: kernel, user, device, huge, fresh, DMA and MMIO
+//! page mappings, ASID remapping, and the page, range, image-page, DMA and
+//! MMIO unmaps.
+
 mod map_device_memory;
 mod map_huge_page;
 mod map_kernel_page;

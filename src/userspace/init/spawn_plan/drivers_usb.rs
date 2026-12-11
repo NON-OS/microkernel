@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The USB class driver spawn plan: hub, HID, mass storage, video, CDC ACM,
+//! microphone, smart card, FIDO and Bluetooth drivers, after their host
+//! controllers.
+
 // The Bluetooth host, last of the class drivers, beside this file.
 #[path = "drivers_bt.rs"]
 mod drivers_bt;

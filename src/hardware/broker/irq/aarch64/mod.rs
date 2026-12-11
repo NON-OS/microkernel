@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The aarch64 GIC-backed IRQ broker: SPIs the device tree routes and MSI or
+//! MSI-X through the ITS or GICv2m; declares bind, ack, poll, wait, release
+//! and trampoline and re-exports them.
+
 // aarch64 GIC-backed IRQ broker: INTx as SPIs the device tree routes, and
 // MSI or MSI-X through the ITS or GICv2m frame it names. PPIs and SGIs are
 // kernel-owned and not delegatable to capsules.

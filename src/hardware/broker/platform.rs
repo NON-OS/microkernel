@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `register_legacy`: fabricates broker records for the i8042 PS/2 keyboard
+//! and aux device (ports 0x60..0x64, IRQ 1 and 12), letting the driver
+//! decide whether a controller is there; returns the keyboard record id.
+
 use super::class::ids;
 use super::device::{Bar, BarKind, BusKind, DeviceRecord};
 use super::table;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Waiting`: a guard that names the current process as waiting on a reply
+//! inbox so a reply wakes it directly, and clears the mark on drop.
+
 use crate::ipc::nonos_inbox;
 
 /// This caller named as the one waiting on a reply inbox, for as long as it

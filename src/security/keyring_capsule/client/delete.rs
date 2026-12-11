@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `delete`: asks the keyring capsule to remove a key by id on behalf of
+//! the gated caller pid.
+
 use super::super::capability;
 use super::super::error::KeyringCapsuleError;
 use super::super::protocol::encode_delete;

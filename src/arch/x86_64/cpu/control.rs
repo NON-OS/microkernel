@@ -14,5 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the CPU control primitives: fences and `serialize`, and the
+//! interrupt flag, `hlt`, `pause` and `interrupts_enabled` helpers.
+
 pub use super::control_fence::{lfence, mfence, serialize, sfence};
 pub use super::control_intr::{cli, hlt, interrupts_enabled, pause, sti};

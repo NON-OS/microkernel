@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_platform_baseline`, run once: remaps PCI windows, assigns BARs,
+//! builds the device table, seeds the hardware broker, then the entropy,
+//! boot session nonce and capability token signing key.
+
 use core::sync::atomic::{AtomicBool, Ordering};
 
 use super::boot_session_nonce::init_boot_session_nonce;

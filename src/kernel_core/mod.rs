@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel core: capsule pieces and blobs, boot init, process and
+//! capsule spawning, and the surface registry; exports the microkernel
+//! init and main entry points.
+
 #[cfg(feature = "nonos-capsule-blobs")]
 pub mod capsule_blobs;
 pub mod capsule_piece;

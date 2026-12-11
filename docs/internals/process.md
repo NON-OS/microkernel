@@ -6,14 +6,14 @@
 
 ```mermaid
 flowchart TB
-    spawn["kernel_core spawn_verified"] --> cp["create_process<br/>process/core/table/create.rs:27"]
+    spawn["kernel_core spawn_verified"] --> cp["create_process<br/>process/core/table/create.rs:31"]
     cp --> arq["sched::add_to_run_queue<br/>(shim -> scheduler/dispatch/run_queue.rs:41)"]
-    arq --> run["scheduler::run()<br/>process/scheduler/core.rs:60"]
-    run --> exec["exec_process -> user mode<br/>process/userspace/transitions.rs:28"]
-    timer["timer IRQ"] --> tick["interrupts::timer::on_timer_interrupt<br/>interrupts/timer/tick.rs:17"]
-    tick -->|sched::tick| preempt["preemption::tick<br/>scheduler/preemption/mod.rs:33"]
+    arq --> run["scheduler::run()<br/>process/scheduler/core.rs:64"]
+    run --> exec["exec_process -> user mode<br/>process/userspace/transitions.rs:32"]
+    timer["timer IRQ"] --> tick["interrupts::timer::on_timer_interrupt<br/>interrupts/timer/tick.rs:21"]
+    tick -->|sched::tick| preempt["preemption::tick<br/>scheduler/preemption/mod.rs:37"]
     fault["CPU exception"] --> eay["exit_and_yield<br/>process/exit/exit_and_yield.rs:26"]
-    exec -->|exit or fault| td["teardown<br/>process/exit/teardown.rs:21"]
+    exec -->|exit or fault| td["teardown<br/>process/exit/teardown.rs:25"]
     eay --> td
     td -->|release claims| broker["hardware::broker::release_all_for_pid"]
 ```
@@ -38,12 +38,12 @@ src/process/
 | Item | Where | What it does |
 |---|---|---|
 | `struct ProcessControlBlock` | `src/process/core/pcb.rs:31` | The PCB: the whole state of one process. |
-| `create_process` | `src/process/core/table/create.rs:27` | Allocate a new process in the table. |
+| `create_process` | `src/process/core/table/create.rs:31` | Allocate a new process in the table. |
 | `context_switch` | `src/process/core/api.rs:54` | Switch the CPU to a given pid. |
 | `update_load_averages` / `load_averages_fixed` | `src/process/scheduler/loadavg/mod.rs` | Fold the runnable count into the 1, 5 and 15 minute load averages on the timer tick; read them for `MkProcStat`. |
-| `teardown` | `src/process/exit/teardown.rs:21` | Tear a process down; releases its hardware claims at `:48-51`. |
+| `teardown` | `src/process/exit/teardown.rs:25` | Tear a process down; releases its hardware claims at `:48-51`. |
 | `exit_and_yield` | `src/process/exit/exit_and_yield.rs:26` | Exit the current process and reschedule; never returns. |
-| `exec_process` | `src/process/userspace/transitions.rs:28` | Enter user mode for a process image. |
+| `exec_process` | `src/process/userspace/transitions.rs:32` | Enter user mode for a process image. |
 | `struct ForeignFrame` | `src/process/foreign/frame.rs:36` | A parked Linux-guest register frame. |
 | `is_foreign` | `src/process/foreign/registry.rs:41` | Whether a pid is a Linux guest. |
 
@@ -53,13 +53,13 @@ src/process/
 
 | Item | Where | What it does |
 |---|---|---|
-| `run` | `src/process/scheduler/core.rs:60` | The main dispatcher loop; never returns. |
-| `enter` | `src/process/scheduler/core.rs:97` | Enter the scheduler. |
-| `init` | `src/process/scheduler/core.rs:39` | Initialize scheduler state. |
+| `run` | `src/process/scheduler/core.rs:64` | The main dispatcher loop; never returns. |
+| `enter` | `src/process/scheduler/core.rs:101` | Enter the scheduler. |
+| `init` | `src/process/scheduler/core.rs:43` | Initialize scheduler state. |
 | `add_to_run_queue` | `src/process/scheduler/dispatch/run_queue.rs:41` | Make a pid runnable. |
 | `sleep_until` | `src/process/scheduler/dispatch/sleep.rs:19` | Sleep a pid until a wake time. |
-| `tick` / `yield_now` | `src/process/scheduler/preemption/mod.rs:33` / `:35` | The preemption tick and voluntary yield. |
-| `struct RunQueue` | `src/process/scheduler/runqueue/types.rs:20` | The run queue itself. |
+| `tick` / `yield_now` | `src/process/scheduler/preemption/mod.rs:37` / `:35` | The preemption tick and voluntary yield. |
+| `struct RunQueue` | `src/process/scheduler/runqueue/types.rs:23` | The run queue itself. |
 
 ## sched
 
@@ -71,14 +71,14 @@ src/process/
 
 | Item | Where | What it does |
 |---|---|---|
-| `init_bsp` | `src/smp/init/bsp.rs:24` | Boot-CPU SMP init. |
+| `init_bsp` | `src/smp/init/bsp.rs:28` | Boot-CPU SMP init. |
 | `start_aps` | `src/smp/init/start.rs:31` | Bring every application processor online. |
-| `ap_entry` | `src/smp/ap/entry.rs:25` | The AP trampoline entry point. |
-| `current_cpu` / `is_bsp` | `src/smp/cpu.rs:30` / `:43` | The current CPU descriptor; whether it is the boot CPU. |
+| `ap_entry` | `src/smp/ap/entry.rs:29` | The AP trampoline entry point. |
+| `current_cpu` / `is_bsp` | `src/smp/cpu.rs:33` / `:43` | The current CPU descriptor; whether it is the boot CPU. |
 | `call_on_cpu` / `call_on_all` | `src/smp/ipi/operations.rs:46` / `:75` | Targeted and broadcast IPIs. |
-| `install_ipi_gates` | `src/smp/mod.rs:53` | Install the IPI vectors into the IDT. |
+| `install_ipi_gates` | `src/smp/mod.rs:57` | Install the IPI vectors into the IDT. |
 
-`init_bsp` is called from the core-services init stage and `start_aps` from `start_secondary.rs`. `smp` injects its IPI vectors **into** [interrupts](interrupts.md) (`src/interrupts/idt/table.rs:44`), and `src/smp/preempt.rs:42` calls back into the scheduler.
+`init_bsp` is called from the core-services init stage and `start_aps` from `start_secondary.rs`. `smp` injects its IPI vectors **into** [interrupts](interrupts.md) (`src/interrupts/idt/table.rs:44`), and `src/smp/preempt.rs:45` calls back into the scheduler.
 
 ## Wiring
 

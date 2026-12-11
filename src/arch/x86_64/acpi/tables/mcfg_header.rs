@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PCI `header_type` field values (standard, bridge, CardBus, multi-function
+//! bit) and the `capability_ids` used when walking a capability list.
+
 pub mod header_type {
     pub const TYPE_MASK: u8 = 0x7F;
     pub const MULTI_FUNCTION: u8 = 0x80;

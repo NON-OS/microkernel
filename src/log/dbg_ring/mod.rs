@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The debug ring, a lock-free trace buffer: emit and drain under the
+//! `dbg-ring` feature, empty inline stubs otherwise.
+
 #[cfg(feature = "dbg-ring")]
 mod drain;
 #[cfg(feature = "dbg-ring")]

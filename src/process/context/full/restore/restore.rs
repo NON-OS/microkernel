@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Context::restore`: validates the context (fatal on failure), sanitizes
+//! RFLAGS, marks the restore and jumps into `context_restore_asm`.
+
 use super::super::definition::Context;
 use super::super::restore_asm::context_restore_asm;
 

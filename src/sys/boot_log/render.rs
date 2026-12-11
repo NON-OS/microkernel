@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `write_line`: draws a tagged boot log line on the framebuffer at the
+//! current row, scaled for the panel, clearing back to the top when the
+//! screen fills.
+
 use super::draw::{draw_char, fill_rect, scale};
 use super::state::{DISPLAY_ENABLED, LOG_Y, MIN_LOG_Y};
 use crate::kernel_core::init::framebuffer::{drawable, KernelFramebuffer};

@@ -11,7 +11,7 @@ Driver, Irq, Pio and InputSource and nothing else: no MMIO, no DMA and no Debug
 (`CAPSULE_REQUIRED_CAPS`, `userland/capsule_driver_ps2_input/Capsule.mk:18`).
 The kernel installs the set the signed manifest names, and its spawn site asks
 for nothing beyond it (`requested_caps`,
-`src/hardware/ps2_kbd_capsule/spawn.rs:51-57`). Without Debug the `[driver_ps2]` lines of the driver are refused by the kernel and never reach the console. When
+`src/hardware/ps2_kbd_capsule/spawn.rs:55-61`). Without Debug the `[driver_ps2]` lines of the driver are refused by the kernel and never reach the console. When
 the driver ends with a status other than 0, the kernel prints an `[EXIT]` line
 with its service name and status, and for status 2 or 6 the reason in words
 (`words`, `src/process/exit/end_rule.rs:38-44`).

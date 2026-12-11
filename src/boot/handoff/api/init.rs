@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_handoff`: accepts the loader `BootHandoffV1` only if its
+//! magic, version, size, physical pointers and content checks hold, then
+//! stores it once; `plausible` screens the raw pointer first.
+
 use core::mem::size_of;
 
 use super::super::types::{flags, BootHandoffV1, HANDOFF_MAGIC, HANDOFF_VERSION};

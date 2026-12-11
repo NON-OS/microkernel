@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init`: brings up the local APIC through `crate::sys::apic`.
+
 pub fn init() {
     crate::sys::apic::init();
 }

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PS/2 client transport: `round_trip` sends a frame to the keyboard driver
+//! capsule under a yielding lock, replies arriving on inbox 4294967306, and
+//! maps transport errors to `DriverPs2Error`.
+
 use alloc::vec::Vec;
 use spin::Mutex;
 

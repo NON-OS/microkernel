@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The KASLR manager: entropy, slide choice, init, the boot nonce, hardware
+//! RNG detection, subkey derivation, validation and slide integrity checks.
+
 mod derive;
 mod entropy;
 mod hwrng;

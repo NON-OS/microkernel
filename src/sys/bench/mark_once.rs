@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mark_once`: emits a bench mark the first time a given flag is set.
+
 use core::sync::atomic::{AtomicBool, Ordering};
 
 pub fn mark_once(flag: &AtomicBool, event: &[u8]) {

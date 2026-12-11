@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! MDS buffer clearing: `mds_clear` runs `VERW` on a memory operand when
+//! CPUID reports `MD_CLEAR`.
+
 use super::cpuid;
 
 #[inline(always)]

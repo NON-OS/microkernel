@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_tool_run`: starts one baked, attested command-line tool by service
+//! name with a NUL-separated argv, parented to the caller; `tool.linux` and
+//! `tool.qwen` run the Linux personality instead.
+
 use super::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM};
 use crate::usercopy::{read_user_bytes, validate_user_read};
 

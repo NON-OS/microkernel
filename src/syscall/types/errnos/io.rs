@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Errno constants 42 to 86: System V messaging, tty and stream errors in
+//! their Linux numbering.
+
 // System V messaging, ttys, and stream / library errnos 42..86.
 pub const ENOMSG: i32 = 42;
 pub const EIDRM: i32 = 43;

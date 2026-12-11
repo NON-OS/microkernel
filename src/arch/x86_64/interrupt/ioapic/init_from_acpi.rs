@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_from_acpi`: converts the parsed MADT I/O APICs, source overrides
+//! and NMI entries into I/O APIC init input and returns the chip count.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

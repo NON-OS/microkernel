@@ -6,14 +6,14 @@ Findings: NKA-2026-020 (medium), NKA-2026-021 (low). Target design: [09-target-s
 
 ### The live path
 
-One function loads every capsule: `load_elf_entry_into` (`src/elf/loader/global.rs:50-54`), called from exactly one place, `load_elf_into_pid` in the install step of the spawn gate (`src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs:34`). Under the global `ELF_LOADER` spin lock it:
+One function loads every capsule: `load_elf_entry_into` (`src/elf/loader/global.rs:54-58`), called from exactly one place, `load_elf_into_pid` in the install step of the spawn gate (`src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs:34`). Under the global `ELF_LOADER` spin lock it:
 
-1. Parses and validates the ELF header and program-header bounds (`src/elf/loader/core/loader/load_entry_into.rs:25-28`).
-2. Picks a base: a fixed one for `ET_EXEC`, a random one for a PIE, or refuses when no entropy answers (`src/elf/loader/core/loader/base_addr.rs:22-29`).
-3. For each `PT_LOAD`, allocates a fresh frame per page, maps it into the target ASID and copies the file bytes in through the direct map (`src/elf/loader/core/load_segment/run.rs:28-49`, `src/elf/loader/core/load_segment/populate_page.rs:28-55`).
-4. Applies `R_X86_64_RELATIVE` relocations from `DT_RELA`: for each entry it checks the eight bytes lie in a writable `PT_LOAD` range, translates one virtual address, and stores `base + r_addend` at `DIRECTMAP_BASE + pa` (`src/elf/loader/core/relocate.rs:50-121`).
-5. Drops write on every page of `PT_GNU_RELRO` (`src/elf/loader/core/relro.rs:31-57`).
-6. Returns `base + e_entry` for a PIE (`src/elf/loader/core/loader/base_addr.rs:31-37`).
+1. Parses and validates the ELF header and program-header bounds (`src/elf/loader/core/loader/load_entry_into.rs:29-32`).
+2. Picks a base: a fixed one for `ET_EXEC`, a random one for a PIE, or refuses when no entropy answers (`src/elf/loader/core/loader/base_addr.rs:25-32`).
+3. For each `PT_LOAD`, allocates a fresh frame per page, maps it into the target ASID and copies the file bytes in through the direct map (`src/elf/loader/core/load_segment/run.rs:32-53`, `src/elf/loader/core/load_segment/populate_page.rs:32-59`).
+4. Applies `R_X86_64_RELATIVE` relocations from `DT_RELA`: for each entry it checks the eight bytes lie in a writable `PT_LOAD` range, translates one virtual address, and stores `base + r_addend` at `DIRECTMAP_BASE + pa` (`src/elf/loader/core/relocate.rs:54-125`).
+5. Drops write on every page of `PT_GNU_RELRO` (`src/elf/loader/core/relro.rs:34-60`).
+6. Returns `base + e_entry` for a PIE (`src/elf/loader/core/loader/base_addr.rs:34-40`).
 
 The capsules are static PIEs: the user target passes `-pie` and `relocation-model = "pic"` (`userland/x86_64-nonos-user.json`), and no capsule start code relocates itself, so step 4 is what makes their GOTs non-null; `src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs:29-33` says so.
 
@@ -24,7 +24,7 @@ The input is trusted by signature but not by construction: the ELF of every caps
 | Part | phys | Callers outside `src/elf` |
 |---|---:|---|
 | The live path above, with `types`, `errors`, `aslr` | about 3,160 | `src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs:34`; `init_elf_loader` at `src/kernel_core/init/entry/init_runtime.rs:45` |
-| `load_executable_into`, `load_parts`, `runtime_load`, `build_image`, `section_queries`, `parse_dynamic`, `parse_sections`, `image/` | about 990 | None: reached only from `load_elf_executable` and `load_elf_executable_into` (`src/elf/loader/global.rs:44-60`), which nothing outside `src/elf` calls |
+| `load_executable_into`, `load_parts`, `runtime_load`, `build_image`, `section_queries`, `parse_dynamic`, `parse_sections`, `image/` | about 990 | None: reached only from `load_elf_executable` and `load_elf_executable_into` (`src/elf/loader/global.rs:48-64`), which nothing outside `src/elf` calls |
 | `libmgr`, `got`, `symbol`, `hash`, `dynlink`, `reloc`, `embedded`, `cache`, `init`, `fini`, `interpreter`, `tls`, `auxv`, `stack`, `process`, `minimal` | 7,304 | None |
 
 The 61 strings `"... load_elf_executable error:"` in the per-capsule `spawn.rs` files are log tags (`debug_tag`), not calls.
@@ -33,7 +33,7 @@ The dead dynamic-linking code is unsafe in a way the live code is not: it derefe
 
 ### The embedded boot capsules and the spawn plan
 
-The ELF of each boot capsule is an `include_bytes!` of its userland build output, and its certificate, manifest and trailer come through `baked_trust!` (for example `src/userspace/capsule_linux/embed.rs:22`, `src/security/nonos_trust_anchor/baked_trust.rs:23-27`); there are 147 `include_bytes!` and 422 `baked_trust!` sites in `src/`. The spawn plan of Init, in ring 0, calls the spawn function of each capsule through `spawn_plan::boot::capsule` (`src/userspace/init/spawn_plan/boot.rs:24`) and `capsule_boot::run` (`src/userspace/init/capsule_boot/run.rs:27`); that function builds the spec and calls `spawn_verified`, as the nvme driver does (`src/hardware/nvme_capsule/spawn.rs:41-61`).
+The ELF of each boot capsule is an `include_bytes!` of its userland build output, and its certificate, manifest and trailer come through `baked_trust!` (for example `src/userspace/capsule_linux/embed.rs:22`, `src/security/nonos_trust_anchor/baked_trust.rs:23-27`); there are 147 `include_bytes!` and 422 `baked_trust!` sites in `src/`. The spawn plan of Init, in ring 0, calls the spawn function of each capsule through `spawn_plan::boot::capsule` (`src/userspace/init/spawn_plan/boot.rs:28`) and `capsule_boot::run` (`src/userspace/init/capsule_boot/run.rs:31`); that function builds the spec and calls `spawn_verified`, as the nvme driver does (`src/hardware/nvme_capsule/spawn.rs:45-65`).
 
 ### Linux guests
 
@@ -41,7 +41,7 @@ The personality already loads guests from userland: it parses the ELF, maps segm
 
 ## The boundary failure
 
-Ring 0 acts on numbers a capsule image chooses: where to write (`r_offset`), what to write (`base + r_addend`), where to start (`e_entry`), how far to walk (`PT_GNU_RELRO` size). Each check that bounds them is a check the kernel can get wrong, and when it does the result is a kernel write (NKA-2026-020, through a store at `src/elf/loader/core/relocate.rs:118` that can cross into the physically next frame) or a kernel halt (NKA-2026-021, through the overflow at `src/elf/loader/core/loader/base_addr.rs:33` with `panic = "abort"`, and the unbounded walk at `src/elf/loader/core/relro.rs:44-54` under the global lock of `src/elf/loader/global.rs:30`).
+Ring 0 acts on numbers a capsule image chooses: where to write (`r_offset`), what to write (`base + r_addend`), where to start (`e_entry`), how far to walk (`PT_GNU_RELRO` size). Each check that bounds them is a check the kernel can get wrong, and when it does the result is a kernel write (NKA-2026-020, through a store at `src/elf/loader/core/relocate.rs:122` that can cross into the physically next frame) or a kernel halt (NKA-2026-021, through the overflow at `src/elf/loader/core/loader/base_addr.rs:36` with `panic = "abort"`, and the unbounded walk at `src/elf/loader/core/relro.rs:47-57` under the global lock of `src/elf/loader/global.rs:34`).
 
 ## Target design
 

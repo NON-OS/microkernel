@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `log_simd_exception`: logs a SIMD floating point fault with the redacted
+//! RIP and the MXCSR value.
+
 use crate::interrupts::handlers::exceptions::context::ExceptionContext;
 use crate::security::observability::redact::redact_address;
 

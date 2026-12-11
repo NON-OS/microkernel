@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_uhci_capsule` spawns `driver.uhci0`
+//! on port 4508, verified by the baked trust anchor; marks it alive.
+//! Caps: IPC, Memory, DeviceEnum, Driver, Dma, Pio, serial debug if built.
+
 use super::embed::{
     DRIVER_UHCI_ATTESTATION_BYTES, DRIVER_UHCI_ELF, DRIVER_UHCI_MANIFEST_BYTES,
     DRIVER_UHCI_NONOS_ID_CERT_BYTES,

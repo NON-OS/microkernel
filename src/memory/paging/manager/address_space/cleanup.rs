@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Address space removal: `take_address_space` pulls an ASID and its
+//! mapping records from the manager and directory, and `free_taken` tears
+//! down the user half and frees the root outside the manager lock.
+
 use super::super::core::PagingManager;
 use super::super::directory;
 use super::teardown::teardown_user_half;

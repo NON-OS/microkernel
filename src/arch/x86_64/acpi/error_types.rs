@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `AcpiError` and `AcpiResult`: ACPI init and table errors, such as a
+//! missing RSDP, failed checksums, bad signatures and missing tables.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum AcpiError {

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The handoff framebuffer check: refuses a framebuffer claimed along
+//! with a refusal, and when one is present rejects zero sizes, a stride
+//! shorter than a row and an area that overflows its size.
+
 use super::super::super::types::{flags, BootHandoffV1};
 use super::super::error::{FbGeometryReason, HandoffError};
 

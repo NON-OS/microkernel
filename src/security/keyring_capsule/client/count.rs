@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `count`: asks the keyring capsule how many keys the caller holds and
+//! decodes the 4-byte little-endian reply.
+
 use super::super::capability;
 use super::super::error::KeyringCapsuleError;
 use super::super::protocol::encode_count;

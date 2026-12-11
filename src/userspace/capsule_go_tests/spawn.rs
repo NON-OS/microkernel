@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_go_tests_capsule` starts the Go test suite as `go_tests` on port
+//! 4544 through the verified spawn path.
+
 use super::embed::{
     GO_TESTS_ATTESTATION_BYTES, GO_TESTS_ELF, GO_TESTS_MANIFEST_BYTES, GO_TESTS_NONOS_ID_CERT_BYTES,
 };

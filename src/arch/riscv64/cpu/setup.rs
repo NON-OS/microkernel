@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_cpu`: sets `sstatus.SUM` and `MXR` and enables the software,
+//! timer and external sources in `sie`.
+
 use core::arch::asm;
 
 use super::csr::{SIE_SEIE, SIE_SSIE, SIE_STIE, SSTATUS_MXR, SSTATUS_SUM};

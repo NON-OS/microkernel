@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! `matches`: whether a syscall number is one of the Mk calls handled by the
+//! microkernel dispatch, split across four tables.
+
 pub(super) use super::microkernel_handle::handle;
 use crate::syscall::numbers::SyscallNumber;
 

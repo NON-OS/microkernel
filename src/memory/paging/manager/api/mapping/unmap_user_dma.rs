@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `unmap_user_dma`: unmaps a DMA range installed by `map_user_dma`, page
+//! by page, with the shootdown done inside `unmap_page`.
+
 use super::unmap_page;
 use crate::memory::addr::VirtAddr;
 use crate::memory::paging::constants::{pages_needed, PAGE_SIZE_4K};

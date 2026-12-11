@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MemorySafety::analyze_patterns`: slides windows over the access history
+//! and reports buffer-overflow and use-after-free shaped sequences as
+//! `MemoryAnomaly` values.
+
 use super::super::constants::*;
 use super::super::types::*;
 use super::state::MemorySafety;

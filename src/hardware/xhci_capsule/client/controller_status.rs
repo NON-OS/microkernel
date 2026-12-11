@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `controller_status`: reads the controller of the xHCI capsule snapshot into
+//! `ControllerStatus`: slot and port limits, scratchpad, USBSTS, USBCMD,
+//! IMAN, command cycle, drained events, DCBAA and allocated slots.
+
 use super::super::capability::gate_call;
 use super::super::error::DriverXhciError;
 use super::super::protocol::{encode_request, CONTROLLER_STATUS_PAYLOAD_LEN, OP_CONTROLLER_STATUS};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_nym` starts the `net.nym` mixnet transport capsule through
+//! `boot::capsule` when its feature is on.
+
 #[cfg(feature = "nonos-capsule-net-nym")]
 pub(super) fn spawn_nym() {
     use crate::userspace::capsule_net_nym as c;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Ed25519 point encoding: `ge_pack` normalizes by Z and stores y with
+//! the sign of x in the top bit; `ge_unpack` recovers x by square root
+//! and rejects encodings that are not on the curve.
+
 use super::ops::ge_identity;
 use super::types::{GeP3, D};
 use crate::crypto::asymmetric::ed25519::field::{

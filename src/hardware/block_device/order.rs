@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `order`: the backend probe order, USB mass storage, NVMe, AHCI, the
+//! block-wire endpoints, then virtio-blk, which sets which NONOS disk is
+//! kept first and where a refused row ends a pass.
+
 use super::backend::Backend;
 use super::rows::{AHCI, NVME, USB_MSC, VIRTIO_BLK};
 

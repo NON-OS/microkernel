@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PageTableAllocator`: bump-allocates zeroed `PageTable`s from a range
+//! the caller hands over.
+
 use core::ptr::NonNull;
 
 use super::page_table::PageTable;

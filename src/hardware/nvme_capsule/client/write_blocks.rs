@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! NVMe client `write_blocks`: under `WRITE_LOCK`, maps 512-byte sectors
+//! onto namespace LBAs, writes them in capsule-sized commands and
+//! read-patch-writes partial end LBAs.
+
 use alloc::vec;
 use spin::Mutex;
 

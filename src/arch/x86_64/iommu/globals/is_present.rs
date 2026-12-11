@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `is_present`: whether a DMAR (VT-d) unit has been recorded present.
+
 use core::sync::atomic::Ordering;
 
 use super::state::DMAR_PRESENT;

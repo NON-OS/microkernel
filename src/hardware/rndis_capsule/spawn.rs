@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_rndis_capsule`: checks the USB RNDIS Ethernet driver capsule
+//! against the baked trust anchor and starts it as `driver.rndis0` on port
+//! 4254, asking for IPC and Memory.
+
 use super::embed::{
     DRIVER_RNDIS_ATTESTATION_BYTES, DRIVER_RNDIS_ELF, DRIVER_RNDIS_MANIFEST_BYTES,
     DRIVER_RNDIS_NONOS_ID_CERT_BYTES,

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MapEntry` and `IommuMap`: a host bridge `iommu-map` or `msi-map`, with
+//! lookups giving the stream or device id a requester id carries at a unit.
+
 /// Entries kept from one `iommu-map`. A host bridge splits its requester ids
 /// between a few units at most; more than this is refused, not truncated.
 pub const MAX_MAP_ENTRIES: usize = 8;

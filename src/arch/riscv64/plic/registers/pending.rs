@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Plic::is_pending`: whether the bit of a source is set in the pending words.
+
 use core::ptr::read_volatile;
 
 use super::{address, Plic, PlicResult};

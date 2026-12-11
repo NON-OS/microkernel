@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `share_surface`: names one live, non-guest process group as the
+//! receiver that may attach a surface, readable or writable, recorded in
+//! the slot and as a right; neither holds a reference.
+
 use crate::kernel_core::surface_registry::types::{RegistryError, SurfaceHandle};
 
 use super::owned::with_owned;

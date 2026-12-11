@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Entropy collection for the RNG: word reads, init, the seed pool, the
+//! boot source report and seed mixing.
+
 mod get;
 mod init;
 mod pool;

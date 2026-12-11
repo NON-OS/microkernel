@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `first_spi`: the first interrupt of a node when it is a GIC SPI, with its
+//! trigger; falling-edge or low-level flags are refused.
+
 use crate::arch::fdt::endian::be_u32;
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::irq::gic_intid;

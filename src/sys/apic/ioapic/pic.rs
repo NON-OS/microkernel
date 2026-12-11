@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `disable_pic`: remaps the two 8259A PICs to vectors 0x20 and 0x28 and
+//! masks every line, leaving the IOAPIC as the only delivery path.
+
 use crate::sys::io::outb;
 use crate::sys::serial;
 

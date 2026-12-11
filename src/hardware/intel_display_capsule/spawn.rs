@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_intel_display_capsule`: starts the verified Intel display
+//! capsule as `driver.intel_display0` (port 4574) with graphics surface,
+//! device, MMIO, IRQ and DMA rights on top of IPC and Memory.
+
 use super::embed::{
     DRIVER_INTEL_DISPLAY_ATTESTATION_BYTES, DRIVER_INTEL_DISPLAY_ELF,
     DRIVER_INTEL_DISPLAY_MANIFEST_BYTES, DRIVER_INTEL_DISPLAY_NONOS_ID_CERT_BYTES,

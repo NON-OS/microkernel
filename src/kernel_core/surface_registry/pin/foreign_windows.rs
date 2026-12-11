@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `foreign_windows`: collects the windows a process attached from surfaces
+//! other processes registered that overlap an address range.
+
 use alloc::vec::Vec;
 
 use crate::kernel_core::surface_registry::attach_map::snapshot::records_of;

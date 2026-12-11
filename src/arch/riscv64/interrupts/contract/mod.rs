@@ -14,5 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The view of the riscv64 trap frame through the arch-neutral trap contract.
+
 mod cause;
 mod impl_frame;

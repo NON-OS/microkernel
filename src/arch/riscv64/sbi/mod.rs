@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The riscv64 SBI client: base calls, errors, extension probes, HSM, IPI,
+//! remote fences, timer, the legacy console and system reset.
+
 pub mod base;
 pub mod error;
 pub mod extensions;

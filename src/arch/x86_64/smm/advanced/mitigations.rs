@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SMM hardening: `apply_mitigations` locks `IA32_FEATURE_CONTROL` on Intel
+//! and clears the legacy USB SMI enable; `minimize_smi_surface` keeps only
+//! the global and APMC SMI sources in SMI_EN.
+
 use crate::arch::x86_64::smm::constants::{intel_msr, smi_en, SMI_EN_OFFSET};
 use crate::arch::x86_64::smm::error::SmmError;
 use crate::arch::x86_64::smm::hw::{get_acpi_pm_base, read_msr, write_msr};

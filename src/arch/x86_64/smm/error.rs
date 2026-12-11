@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SmmError` and `SmmResult`: SMM failures such as unsupported CPU,
+//! region or handler detection, SMRAM unlocked or open, MSR, PCI and ACPI
+//! PM base access, with `as_str` messages.
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SmmError {
     NotInitialized,

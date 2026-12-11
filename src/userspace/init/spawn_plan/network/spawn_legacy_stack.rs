@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_legacy_stack` starts the split network stack (L2, IP, UDP, DHCP,
+//! TCP, DNS, NTP) in order when `net.core` is not built in; otherwise it does
+//! nothing.
+
 #[cfg(not(feature = "nonos-capsule-net-core"))]
 pub(super) fn spawn_legacy_stack() {
     super::spawn_l2::spawn_l2();

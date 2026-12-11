@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! Mk domain ABI entries, first table: IPC send, receive, call and reply
+//! forms, service lookup and register, mmap, capsule load, exit, wait and
+//! related calls, each with a four-byte tag.
+
 use crate::syscall::abi::{tag4, AbiDomain, AbiEntry, AbiStatus};
 use crate::syscall::numbers::SyscallNumber;
 /// Every Mk* syscall. Most route to the microkernel dispatch; the surface and

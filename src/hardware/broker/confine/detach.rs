@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! IOMMU detach at release: `detach` returns each of a device requesters
+//! to denied and drops the domain of the capsule with its last device.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

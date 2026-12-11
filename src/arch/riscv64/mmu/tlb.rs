@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! riscv64 TLB flushes by `sfence.vma`: all entries, one page or one ASID.
+
 use core::arch::asm;
 
 pub fn flush_tlb_all() {

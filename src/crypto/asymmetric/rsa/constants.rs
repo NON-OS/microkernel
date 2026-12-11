@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The RSA modulus sizes in bits: `RSA_2048`, `RSA_3072` and `RSA_4096`.
+
 pub const RSA_2048: usize = 2048;
 pub const RSA_3072: usize = 3072;
 pub const RSA_4096: usize = 4096;

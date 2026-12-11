@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Shield wallet vector test capsule baked ELF, ID cert, signed
+//! manifest and attestation trailer (`SHIELD_VECTORS_*`); an empty built-in
+//! image fails the build.
+
 pub(crate) const SHIELD_VECTORS_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_shield_vectors/target/",
     "/release/shield_vectors",

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Rust declaration of `_start`, the kernel entry symbol defined in
+//! `start.S`; it never returns.
+
 // Defined in start.S.
 extern "C" {
     pub fn _start() -> !;

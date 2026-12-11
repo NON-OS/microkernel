@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! 8259 PIC masking: mask and unmask one IRQ line or all of them, and read
+//! or set the combined mask.
+
 use x86_64::instructions::port::Port;
 
 use super::ports::{MASTER_DATA, SLAVE_DATA};

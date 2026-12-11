@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_wallet_nonos_capsule` starts the NONOS wallet app as
+//! `app.nonos_wallet` on port 4734 through the verified spawn path;
+//! `spawn_wallet_nonos_instance` opens one of 2 extra windows.
+
 use super::embed::{
     WALLET_NONOS_ATTESTATION_BYTES, WALLET_NONOS_ELF, WALLET_NONOS_MANIFEST_BYTES,
     WALLET_NONOS_NONOS_ID_CERT_BYTES,

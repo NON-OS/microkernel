@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_payment_capsule` starts the payment service as `payment` on port
+//! 4114 through the verified spawn path.
+
 use super::embed::{
     PAYMENT_ATTESTATION_BYTES, PAYMENT_ELF, PAYMENT_MANIFEST_BYTES, PAYMENT_NONOS_ID_CERT_BYTES,
 };

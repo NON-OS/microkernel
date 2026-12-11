@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `check`: the namespace of the manifest must lie within those of the certificate.
+
 use crate::security::nonos_id_cert::NonosIdCertificate;
 
 use super::super::error::ManifestVerifyError;

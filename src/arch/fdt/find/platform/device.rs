@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PlatformDevice` and `PlatformIrq`: what the broker publishes for one
+//! allowlisted device-tree node, with the window and device count limits.
+
 use crate::arch::fdt::find::iommus::Iommus;
 use crate::arch::fdt::node::DmaWindow;
 

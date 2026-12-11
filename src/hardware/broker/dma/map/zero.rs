@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `zero_run`: zeroes a freshly allocated DMA run with volatile stores
+//! through the kernel direct map.
+
 use crate::memory::layout::DIRECTMAP_BASE;
 
 // SAFETY: DIRECTMAP_BASE + phys is the canonical

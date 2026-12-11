@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PCI capability enumeration: walks the standard list (bounded at 64
+//! entries) and the PCIe extended list, with `find_capability` and
+//! `has_capability`.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

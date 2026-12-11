@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Multiboot2 memory structures: `MemoryMapEntry` with availability and
+//! type helpers, `BasicMemInfo` and the BIOS `BiosBootDevice`.
+
 use super::constants::memory_type;
 use crate::memory::addr::PhysAddr;
 

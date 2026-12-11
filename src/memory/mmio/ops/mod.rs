@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! MMIO access primitives: the direct `mmio_r*` and `mmio_w*` accessors and
+//! the manager-validated `read*_at` and `write*_at` volatile operations.
+
 mod read_direct;
 mod read_validated;
 mod write_direct;

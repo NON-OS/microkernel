@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! X25519 checks without data-dependent branches:
+//! `validate_shared_secret` refuses an all-zero secret, and
+//! `verify_clamping` checks the clamped bits of a scalar.
+
 use super::ops::ct_eq_u32;
 use core::sync::atomic::{compiler_fence, Ordering};
 

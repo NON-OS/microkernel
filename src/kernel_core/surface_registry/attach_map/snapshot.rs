@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Attach map snapshots: `has_foreign_holder` asks whether a process other
+//! than the given one has a surface attached, and `records_of` lists a
+//! the attaches of the process.
+
 use alloc::vec::Vec;
 
 use crate::kernel_core::surface_registry::attach_map::state::ATTACHES;

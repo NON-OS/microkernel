@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `compute`: the manifest bytes the publisher signatures cover, all bytes
+//! before the signature count, sized from the decoded fields.
+
 use super::super::error::{ManifestDecodeError, ManifestVerifyError};
 use super::super::schema::CapsuleManifest;
 

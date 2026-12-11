@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MmioManager::map_region`: checks size and alignment, takes a virtual
+//! range, maps each page with the flags' attributes, and records the
+//! `MmioRegion` and its statistics.
+
 use super::super::super::constants::align_up;
 use super::super::super::error::{MmioError, MmioResult};
 use super::super::super::stats::MMIO_STATS;

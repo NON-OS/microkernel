@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Wall clock `init`: records the TSC frequency, boot Unix time and boot TSC,
+//! falling back from the handoff values to calibration and RTC reads when
+//! they are zero.
+
 use core::sync::atomic::Ordering;
 
 use super::consts::{BOOT_TSC, BOOT_UNIX_MS, TSC_HZ};

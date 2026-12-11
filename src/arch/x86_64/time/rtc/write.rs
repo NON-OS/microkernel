@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `write_rtc`: validates an `RtcTime`, sets the CMOS SET bit, encodes
+//! each field in the clock BCD or binary and 12- or 24-hour mode, writes
+//! the registers and counts the write.
+
 use super::cmos::{cmos_read, cmos_write};
 use super::constants::{status_b, Register};
 use super::conversion::{bin_to_bcd, day_of_week};

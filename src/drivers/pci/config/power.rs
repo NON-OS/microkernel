@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ConfigSpace` power management: `find_pm_capability` walks the list
+//! for capability 0x01, and `set_power_state_d0` puts the function in D0.
+
 use super::super::error::Result;
 use super::config_space::ConfigSpace;
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! riscv64 control-flow integrity: `init_cfi` turns on a software shadow
+//! stack; push, pop and the current `CfiMode` and support queries.
+
 mod error;
 mod mode;
 mod stack;

@@ -49,7 +49,7 @@ loader then hands the kernel a boot record (`BootHandoffV1` in
 loader in turn against the signed [boot-root
 record](glossary-boot-root-record.md#boot-root-record), and starts no program when that check
 fails (`check_bootloader` in
-`src/kernel_core/init/entry/microkernel_main.rs:24-27`). [Boot chain and
+`src/kernel_core/init/entry/microkernel_main.rs:28-31`). [Boot chain and
 signatures](../security/boot-chain-and-signatures.md), [Rollback
 protection](../security/rollback-protection.md) and [Measured boot and the
 TPM](../security/measured-boot-and-tpm.md) cover the checks, [Boot

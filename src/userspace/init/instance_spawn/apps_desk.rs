@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Per-app instance spawners for desk apps (clock, about, wallet, file
+//! manager and others), each calling the capsule `spawn_*_instance` or
+//! returning `FeatureDisabled` when its feature is off.
+
 use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
 
 #[cfg(feature = "nonos-capsule-clock")]

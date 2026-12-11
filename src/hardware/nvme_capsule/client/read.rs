@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Little-endian field readers for NVMe replies: `u16_at`, `i16_at`,
+//! `u32_at`, `u64_at` and `u128_at`.
+
 pub(super) fn u16_at(body: &[u8], off: usize) -> u16 {
     u16::from_le_bytes([body[off], body[off + 1]])
 }

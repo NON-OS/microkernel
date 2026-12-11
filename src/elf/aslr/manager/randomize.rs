@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `AslrManager` placement: `randomize_base`, `randomize_stack` and
+//! `randomize_heap` add a page-aligned random slide within each range,
+//! returning `None` when no randomness answers or the slide overflows.
+
 use super::{
     constants::{EXEC_RANDOMIZATION_RANGE, HEAP_RANDOMIZATION_RANGE, STACK_RANDOMIZATION_RANGE},
     entropy::draw,

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `apply_cbit_to_kernel_mappings`: validates the C-bit position, sets it
+//! on every kernel mapping under PML4 entries 256 and 511, reloads CR3 and
+//! returns how many entries changed.
+
 use super::reload_cr3::reload_cr3;
 use super::walk_pml4_entry::walk_pml4_entry;
 use crate::memory::encryption::cbit_validate::validate_c_bit_position;

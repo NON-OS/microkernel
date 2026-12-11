@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Realtek of the kernel RTL8139 NIC driver client: declares the health,
+//! link, MAC, RX, TX and stats request modules, sequence, status mapping
+//! and transport, and re-exports the calls.
+
 mod healthcheck;
 mod link_status;
 mod mac_address;

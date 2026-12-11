@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `page_levels` and `set_page_levels`: the page table depth domains are
+//! built to, recorded once from the probed unit; `None` before that.
+
 use core::sync::atomic::Ordering;
 
 use super::state::PAGE_LEVELS;

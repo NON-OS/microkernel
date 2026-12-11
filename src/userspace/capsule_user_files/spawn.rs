@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_user_files_capsule` starts the user-files broker as `user_files` on
+//! port 4424 through the verified spawn path.
+
 use super::embed::{
     USER_FILES_ATTESTATION_BYTES, USER_FILES_ELF, USER_FILES_MANIFEST_BYTES,
     USER_FILES_NONOS_ID_CERT_BYTES,

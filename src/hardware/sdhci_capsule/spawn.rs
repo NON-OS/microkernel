@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_sdhci_capsule` spawns `driver.sdhci0`
+//! on port 4260, verified by the baked trust anchor; marks it alive.
+//! Caps: IPC, Memory, Driver, DeviceEnum, Mmio, Dma, serial debug if built.
+
 use super::embed::{
     DRIVER_SDHCI_ATTESTATION_BYTES, DRIVER_SDHCI_ELF, DRIVER_SDHCI_MANIFEST_BYTES,
     DRIVER_SDHCI_NONOS_ID_CERT_BYTES,

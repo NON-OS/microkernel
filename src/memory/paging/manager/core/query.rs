@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PagingManager` queries: init state, active page table, mapping and
+//! address-space counts, and `lookup_asid_for_process`.
+
 use super::types::PagingManager;
 use crate::memory::addr::PhysAddr;
 

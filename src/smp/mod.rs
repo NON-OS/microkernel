@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Symmetric multiprocessing: CPU descriptors and state, boot and AP
+//! bring-up, IPIs and NMIs, per-CPU data, topology, ticket locks, spin
+//! watching and shootdown serving.
+
 extern crate alloc;
 
 #[cfg(target_arch = "x86_64")]

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Crypto utilities: Argon2, `BigUint`, constant-time primitives,
+//! entropy sources, HMAC constructions, the RNG and misc helpers.
+
 pub mod argon2;
 pub mod bigint;
 pub mod constant_time;

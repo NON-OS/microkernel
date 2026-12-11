@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel crypto support module: declares key management, constant-time
+//! helpers, the hardware random source, and the trusted key and hash tables,
+//! and re-exports their public items.
+
 pub mod constant_time;
 pub mod key_management;
 pub mod random;

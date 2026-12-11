@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `EdwardsPoint`: extended-coordinate Edwards25519 points with
+//! identity, add, double, compress, negate and identity test, zeroized
+//! on drop.
+
 use super::super::FieldElement;
 use super::constants::D2;
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_ohci_capsule`: checks the OHCI USB host driver capsule
+//! against the baked trust anchor and starts it as `driver.ohci0` on port
+//! 4510, asking for IPC, Memory, DeviceEnum, Driver, Mmio and Dma.
+
 use super::embed::{
     DRIVER_OHCI_ATTESTATION_BYTES, DRIVER_OHCI_ELF, DRIVER_OHCI_MANIFEST_BYTES,
     DRIVER_OHCI_NONOS_ID_CERT_BYTES,

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! RFLAGS access through `pushfq`/`popfq`: `read_rflags` and the unsafe
+//! `write_rflags`, whose caller vouches for the flag value.
+
 use core::arch::asm;
 
 #[inline]

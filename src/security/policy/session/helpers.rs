@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Session helpers: `derive_password_hash`, an iterated salted SHA-256, and
+//! `constant_time_compare` for equal-length byte slices.
+
 extern crate alloc;
 
 use super::types::HASH_ITERATIONS;

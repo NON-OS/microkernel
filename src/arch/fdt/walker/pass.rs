@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Walker`: one bounded pass over the structure block, from the start or
+//! from the body of a node, holding nesting to `MAX_DEPTH`.
+
 /// One pass over the structure block. Each step consumes at least one token,
 /// so a walk ends within `structure.len() / 4` steps whatever the blob holds,
 /// and nesting is held to `MAX_DEPTH` so no caller per-depth table can be

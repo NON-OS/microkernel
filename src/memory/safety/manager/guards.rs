@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `get_guard_regions`: lists the guard ranges below and above every
+//! per-CPU stack and around the kernel heap.
+
 use super::super::types::{GuardRegion, GuardType};
 use crate::memory::layout;
 use alloc::vec::Vec;

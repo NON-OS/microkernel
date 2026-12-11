@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `alloc_and_zero`: takes physically contiguous frames for a DMA grant
+//! from the uncached pool or the allocator, trims them to whole grant units
+//! and zeroes them through the direct map.
+
 use super::super::pool;
 use super::take::take;
 use crate::hardware::broker::dma::types::DmaMapError;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `LayoutError`, the layout failure cases (slide alignment, kernel base,
+//! window overlap, region order, capacity, address space, config lock,
+//! region bounds), and `LayoutResult`.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LayoutError {
     SlideNotAligned,

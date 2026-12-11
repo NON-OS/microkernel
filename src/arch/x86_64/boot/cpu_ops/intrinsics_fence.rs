@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `lfence`, `mfence` and `sfence`, declared without `nomem` so they also
+//! act as compiler barriers, and `invlpg` to drop one TLB translation.
+
 use core::arch::asm;
 
 /*

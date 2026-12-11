@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `cpu_yield`: wait for the next interrupt without changing the mask, by
+//! `hlt` on x86_64 and `wfi` on aarch64 and riscv64.
+
 use core::arch::asm;
 
 // cpu_yield: halt until next interrupt with the current mask state.

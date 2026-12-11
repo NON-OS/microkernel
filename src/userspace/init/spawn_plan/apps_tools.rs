@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Boot spawns for the text editor, settings and process manager apps, each
+//! through `boot::capsule` when its feature is on.
+
 pub(super) fn spawn() {
     spawn_text_editor();
     spawn_settings();

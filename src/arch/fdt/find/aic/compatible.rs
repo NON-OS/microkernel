@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Apple AIC `compatible` strings searched for, newest first, and the
+//! `AicVersion` each one maps to.
+
 use super::info::AicVersion;
 
 /// The generic name the nodes of each revision end with. AIC3, from the M3

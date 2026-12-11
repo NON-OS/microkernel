@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the port handle types `Port`, `PortReadOnly` and
+//! `PortWriteOnly`.
+
 pub use super::port_readonly::PortReadOnly;
 pub use super::port_rw::Port;
 pub use super::port_writeonly::PortWriteOnly;

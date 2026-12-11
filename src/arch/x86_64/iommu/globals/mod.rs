@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! VT-d global state and accessors: presence, enforcement, page table
+//! depth, snoop control, identity devices and domain id allocation.
+
 mod allocate_domain_id;
 mod domain_id_limit;
 mod identity_devices;

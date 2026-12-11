@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `map_user_mmio`: maps a device BAR range into the active user address
+//! space as user, read-write, no-execute, strong uncached or, when asked
+//! and ready, write-combining; called by the hardware broker.
+
 use super::map_user_run::map_user_run;
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::paging::error::PagingResult;

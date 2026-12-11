@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Kernel integrity verification: read-only image reads, the integrity and
+//! page table checks, section permission faults, and module memory
+//! protection init.
+
 pub(super) mod helpers;
 mod image_range;
 mod integrity;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Broker device records: declares `bar`, `bus`, `flags` and `record` and
+//! re-exports `Bar`, `BarKind`, `BusKind`, the flag bits and `DeviceRecord`.
+
 pub(super) mod bar;
 mod bus;
 mod flags;

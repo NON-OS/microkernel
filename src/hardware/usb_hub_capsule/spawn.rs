@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_usb_hub_capsule` spawns the `driver.usb_hub0`
+//! capsule on port 4516, verified by the baked trust anchor, and
+//! marks it alive. Caps: IPC, Memory, serial debug if built.
+
 use super::embed::{
     DRIVER_USB_HUB_ATTESTATION_BYTES, DRIVER_USB_HUB_ELF, DRIVER_USB_HUB_MANIFEST_BYTES,
     DRIVER_USB_HUB_NONOS_ID_CERT_BYTES,

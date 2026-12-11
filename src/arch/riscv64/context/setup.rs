@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `setup_initial_user_pcb_riscv64`: checks an entry point and user stack
+//! against Sv39 user space and stores the pending `UserEntry` on the PCB.
+
 use crate::process::core::{Pid, PROCESS_TABLE};
 
 use super::enter::SSTATUS_USER_INITIAL;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The global `PCI_MANAGER`: `init_pci` enumerates every bus once and
+//! refuses an empty result; free functions look devices up by id, class
+//! or address and run closures under the lock.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

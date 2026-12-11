@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The network spawn plan: `net.core` or the legacy split stack, onion
+//! transports, sockets, SOCKS5, `nsh`, proof fetch and lab raw sockets.
+
 mod spawn;
 mod spawn_anon;
 mod spawn_core;

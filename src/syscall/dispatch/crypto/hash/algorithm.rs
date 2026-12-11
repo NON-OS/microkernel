@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Hash algorithm selection: `digest` maps algorithm numbers 0 to 3 to
+//! BLAKE3, SHA-256, SHA-512 and SHA3-256 in the crypto capsule.
+
 extern crate alloc;
 
 use crate::security::crypto_capsule::client as crypto_client;

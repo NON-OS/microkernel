@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One-time passwords: `totp_hmac_sha256` truncates an HMAC-SHA-256 of
+//! the time step to the requested digits, and `hotp_hmac_sha256` does the
+//! same for a counter.
+
 use super::core::hmac_sha256;
 
 pub fn totp_hmac_sha256(key: &[u8], time_step: u64, digits: usize) -> u32 {

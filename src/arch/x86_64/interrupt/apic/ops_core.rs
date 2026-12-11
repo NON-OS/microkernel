@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Core APIC register operations: `id` reads the APIC id of the calling CPU
+//! once initialized, plus TPR set and get, EOI, version and max LVT, each
+//! through x2APIC MSRs or xAPIC MMIO.
+
 use super::constants::*;
 use super::mmio::{mmio_r32, mmio_w32};
 use super::state::*;

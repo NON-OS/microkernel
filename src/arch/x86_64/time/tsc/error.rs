@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `TscError`: the failure codes of the TSC driver (not available, not
+//! calibrated, no reference timer, deadline mode missing and others) with
+//! their message strings, and the `TscResult` alias.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum TscError {

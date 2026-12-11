@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PM1 register bit constants from the FADT power management block:
+//! `pm1_status`, `pm1_enable` and `pm1_control`, including the `SLP_TYP`
+//! field shift and mask and `SLP_EN` used to enter sleep states.
+
 pub mod pm1_status {
     pub const TMR_STS: u16 = 1 << 0;
     pub const BM_STS: u16 = 1 << 4;

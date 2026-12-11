@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `room_for_thread`: admits one more thread for a group only when group
+//! and total task counts and free heap above `USER_MAP_FLOOR` allow;
+//! refusals carry `NO_THREAD_ROOM`, answered EAGAIN.
+
 use core::sync::atomic::Ordering;
 
 use super::super::pcb::ProcessControlBlock;

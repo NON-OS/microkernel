@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Local APIC state: the current register base, the `LAPIC_INIT` flag, the
+//! latched x2APIC mode, and the physical register page read from
+//! `IA32_APIC_BASE`.
+
 use core::sync::atomic::{AtomicBool, AtomicU64};
 
 use super::constants::LOCAL_APIC_DEFAULT_BASE;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SPHINCS+ encodings: public keys as seed then root, plus secret keys
+//! and signatures, with exact length checks on decode.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

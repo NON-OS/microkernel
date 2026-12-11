@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Allowlisted platform-device discovery for the broker: `find`,
+//! `PlatformDevice`, `PlatformIrq` and `PlatformKind`.
+
 mod describe;
 mod device;
 mod find;

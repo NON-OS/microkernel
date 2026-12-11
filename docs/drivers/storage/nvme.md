@@ -53,7 +53,7 @@ Otherwise the controller is still served for identify and health, and read and w
 - One command moves at most 64 sectors of 512 bytes, the 32 KiB data buffer (`userland/capsule_driver_nvme/src/nvm/constants.rs:22-24`, `MAX_SECTORS`, `DATA_BYTES`). A smaller MDTS lowers that, and MDTS 0 means the whole buffer (`userland/capsule_driver_nvme/src/nvm/geometry/transfer.rs:21-37`, `max_transfer_bytes`).
 - A transfer of more than two 4 KiB pages uses a PRP list (`userland/capsule_driver_nvme/src/nvm/prp.rs:20-35`, `build_prp`).
 - Every queue, PRP list, data buffer and host memory buffer piece is one broker DMA grant, taken only when it is as long as asked and starts on a page on both sides; any other grant is given straight back as `DmaGrantShort`, which fails the attempt for a queue or buffer and ends the host memory buffer at the pieces already mapped (`userland/capsule_driver_nvme/src/dma/region.rs`, `DmaRegion::map`).
-- The client of the kernel cuts larger requests into commands of that size (`src/hardware/nvme_capsule/client/write_blocks.rs:47-52`, `chunks`).
+- The client of the kernel cuts larger requests into commands of that size (`src/hardware/nvme_capsule/client/write_blocks.rs:51-56`, `chunks`).
 
 ## Host memory buffer
 
@@ -99,7 +99,7 @@ The capsule holds the [capabilities](../../overview/glossary-boot-root-record.md
 
 ## When it gives up
 
-On a machine whose inventory shows no NVMe controller the kernel does not start the capsule, and its boot log says `no controller present, not spawned` for `DRIVER-NVME` (`src/userspace/init/spawn_plan/drivers_storage.rs:55-60`, `spawn_nvme`). A capsule that starts and finds no usable controller exits with code 2 before claiming anything; with Debug it first says `driver.nvme: no controller present, not started` (`userland/libc/src/bringup/run.rs:64-67`, `say_absent`). One attempt brings up the controllers found in rank order until one gives a disk with an I/O queue, and a failed attempt is retried on the shared schedule of 7 tries described in [Storage drivers](README.md#when-drivers-start-and-when-they-give-up) (`userland/capsule_driver_nvme/src/setup/sequence/run.rs:25-67`, `run`).
+On a machine whose inventory shows no NVMe controller the kernel does not start the capsule, and its boot log says `no controller present, not spawned` for `DRIVER-NVME` (`src/userspace/init/spawn_plan/drivers_storage.rs:59-64`, `spawn_nvme`). A capsule that starts and finds no usable controller exits with code 2 before claiming anything; with Debug it first says `driver.nvme: no controller present, not started` (`userland/libc/src/bringup/run.rs:64-67`, `say_absent`). One attempt brings up the controllers found in rank order until one gives a disk with an I/O queue, and a failed attempt is retried on the shared schedule of 7 tries described in [Storage drivers](README.md#when-drivers-start-and-when-they-give-up) (`userland/capsule_driver_nvme/src/setup/sequence/run.rs:25-67`, `run`).
 
 ## How it was verified
 

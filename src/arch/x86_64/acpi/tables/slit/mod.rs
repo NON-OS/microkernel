@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The ACPI SLIT module: the `Slit` table and `NumaDistances`, the decoded
+//! node distance matrix with its neighbor and query helpers.
+
 mod neighbors;
 mod numa;
 mod query;

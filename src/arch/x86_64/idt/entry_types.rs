@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Handler pointer types for IDT gates: `IsrEntry` for assembly stubs, and
+//! `ExceptionHandler` and `ExceptionHandlerWithError` for Rust handlers.
+
 /// An interrupt entry stub: assembly the CPU jumps to through a gate. The
 /// gate holds its address. A fn item names no address until it is coerced
 /// to this pointer type, so gates take the pointer and never a generic.

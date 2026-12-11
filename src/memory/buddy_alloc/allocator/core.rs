@@ -11,6 +11,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `VmapAllocator`: per-order free lists and allocated blocks over the VMAP
+//! region; `init` seeds the lists with max-order blocks across it.
+
 extern crate alloc;
 use super::super::constants::{FREE_LIST_COUNT, MAX_ORDER, MIN_ORDER};
 use super::super::error::BuddyAllocResult;

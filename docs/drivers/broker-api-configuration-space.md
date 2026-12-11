@@ -6,7 +6,7 @@ Part of [Broker API](broker-api.md).
 
 `mk_pci_config_read(device_id, epoch, offset, width)` returns the value read.
 The broker `read` accepts widths 1, 2 and 4, aligned, inside the first
-`CONFIG_LIMIT` (256) bytes (`src/hardware/broker/pci/read.rs:22-48`).
+`CONFIG_LIMIT` (256) bytes (`src/hardware/broker/pci/read.rs:25-51`).
 
 `mk_pci_config_write(device_id, epoch, offset, value)` writes 16 bits, and only
 to a few registers. `validate` accepts the Command register, the MSI-X Message
@@ -51,7 +51,7 @@ No mapping ever covers an MSI-X table or pending-bit array, of any device. The
 mapping is cut short at the page below the first `protected` page, and a request
 that starts in one is refused with -1, `WouldExposeMsixTable`
 (`src/hardware/broker/mmio/window.rs:32-37`,
-`src/syscall/microkernel/mmio/errno_map.rs:33`). `mk_mmio_unmap(grant_id)` gives
+`src/syscall/microkernel/mmio/errno_map.rs:36`). `mk_mmio_unmap(grant_id)` gives
 a grant back.
 
 Grants land in two windows of the address space of every capsule: `USER_MMIO_BASE` to
@@ -59,11 +59,11 @@ Grants land in two windows of the address space of every capsule: `USER_MMIO_BAS
 buffers (`src/hardware/broker/windows.rs:31-34`). `MkMunmap` and a fixed-address
 `MkMmap` refuse any range that `touches_device_window`, so a generic unmap
 cannot hand a frame the device still reaches back to the allocator
-(`src/syscall/microkernel/memory/munmap.rs:43`,
+(`src/syscall/microkernel/memory/munmap.rs:47`,
 `src/syscall/microkernel/memory/mmap.rs:35`).
 
 Port I/O exists only on x86_64; other targets build `pio_absent` and the calls
-fail with ENOSYS (`src/hardware/broker/mod.rs:39-45`). `mk_pio_grant(device_id,
+fail with ENOSYS (`src/hardware/broker/mod.rs:43-49`). `mk_pio_grant(device_id,
 epoch, bar_index, flags, out)` grants a whole port BAR, and `grant_for_caller`
 refuses a BAR that is not a port BAR, has size zero or runs past port 0xFFFF
 (`src/hardware/broker/pio/map.rs:32-78`). `mk_pio_read` and `mk_pio_write` name

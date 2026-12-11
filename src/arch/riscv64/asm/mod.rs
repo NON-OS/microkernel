@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! riscv64 assembly entry points (`start.S`, `trap.S` and friends) and the
+//! Rust declarations of `_start`, the secondary start and the trap entry.
+
 mod secondary_start;
 mod start;
 mod trap;

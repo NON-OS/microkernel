@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Per-line PIC masking: `mask` and `unmask` read, change and write one
+//! 8259 OCW1 mask for an IRQ 0 to 15 and update the cached mask.
+
 use super::constants::*;
 use super::error::{PicError, PicResult};
 use super::io::*;

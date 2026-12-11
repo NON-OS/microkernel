@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `UserAccount`: uid, gid, groups, name, home, shell, salted password hash,
+//! lock state, privilege level, login record and environment, with
+//! construction from a password.
+
 extern crate alloc;
 
 use super::helpers::{constant_time_compare, derive_password_hash};

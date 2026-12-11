@@ -11,6 +11,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The `ElfLoader` module: its state, load base choice, default
+//! constructor and `load_entry_into`.
+
 mod base_addr;
 mod default_impl;
 mod load_entry_into;

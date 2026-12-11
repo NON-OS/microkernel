@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The backend of the switch contract: reports whether interrupts are enabled,
+//! and `perform` refuses with no current task, else preempts or yields
+//! inline as the `SwitchIntent` asks.
+
 use super::intent::SwitchIntent;
 use super::lease::SwitchLease;
 use super::outcome::{SwitchError, SwitchOutcome};

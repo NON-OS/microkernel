@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_pid_alive` answers 1 for a pid in the process table that is neither
+//! zombie nor terminated, else 0.
+
 pub fn sys_pid_alive(pid: u32) -> i64 {
     if pid == 0 {
         return 0;

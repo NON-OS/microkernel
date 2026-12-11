@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `DynamicEntry`: the `#[repr(C)]` 16-byte ELF64 dynamic entry with
+//! `d_tag` and `value`.
+
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct DynamicEntry {

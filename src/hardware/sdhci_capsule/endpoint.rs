@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The sdhci capsule on the block wire: its reply inbox and the `ENDPOINT`
+//! naming it "eMMC (driver.sdhci0)" with one unit, its slot and state.
+
 use super::state::STATE;
 use crate::hardware::block_device::wire::{Endpoint, Slot};
 

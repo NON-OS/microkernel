@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The global kernel RNG: state, init, seeding and reseeding, the
+//! pre-seed fallback, output mixing, draws and range sampling.
+
 mod fallback;
 mod generate;
 mod init;

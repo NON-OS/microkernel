@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SPHINCS+-128s-simple parameters: n, h, d, k, a, w, WOTS and FORS
+//! sizes, and the key and signature byte lengths.
+
 pub const SPHINCS_N: usize = 16;
 pub const SPHINCS_H: usize = 63;
 pub const SPHINCS_D: usize = 7;

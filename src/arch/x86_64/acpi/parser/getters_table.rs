@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Parser table getters: stats, table presence and address by signature,
+//! and `with_data` for a closure over the parsed `AcpiData`.
+
 use super::state::{STATS, TABLES};
 use crate::arch::x86_64::acpi::data::{AcpiData, AcpiStats};
 

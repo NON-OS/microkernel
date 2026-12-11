@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `dump_trap`: writes one fatal-path serial line with the CPL of a trap, RIP,
+//! RSP, segments, RFLAGS, CR3, ASID, pid, error code and CR2, then prints
+//! the page walk for a user-mode fault address.
+
 use x86_64::structures::idt::InterruptStackFrame;
 
 use super::cpl::cpl_from_cs;

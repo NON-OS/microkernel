@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PitStatistics`: init flag, channel 0 and 2 frequency and divisor,
+//! channel 0 ticks, calibration count and last result, beeps and one-shots.
+
 #[derive(Debug, Clone, Default)]
 pub struct PitStatistics {
     pub initialized: bool,

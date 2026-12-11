@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SyscallAuditEntry`: one audited syscall (time, number, name, pid,
+//! result, args), kept in a per-CPU log with `get_audit_log` and
+//! `clear_audit_log`.
+
 extern crate alloc;
 
 use crate::smp::MAX_CPUS;

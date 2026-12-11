@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `walk_pd`: sets the C-bit on each present 2 MiB entry of a page
+//! directory and descends into its page tables, counting changed entries.
+
 use super::set_cbit_on_pte::set_cbit_on_pte;
 use super::walk_pt::walk_pt;
 use crate::memory::layout::DIRECTMAP_BASE;

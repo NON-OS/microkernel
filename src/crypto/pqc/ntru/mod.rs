@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! NTRU-HPS-4096-821 KEM (unvetted): parameters, polynomial arithmetic,
+//! key generation, encapsulation, decapsulation and encodings.
+
 mod constants;
 mod decaps;
 mod encaps;

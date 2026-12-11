@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Crypto self-certification: the KAT suites, algorithm metadata and
+//! `run_selftest`, with `CertificationStatus` and the `CRYPTO_STATE`
+//! flags and pass and fail counters.
+
 extern crate alloc;
 
 mod kat;

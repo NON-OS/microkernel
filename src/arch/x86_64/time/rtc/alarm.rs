@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! RTC alarm control: `set_alarm` writes the seconds, minutes and hours
+//! alarm registers (BCD or binary, 0xFF as wildcard), and alarm interrupt
+//! enable, disable and query.
+
 use super::cmos::{cmos_read, cmos_write};
 use super::constants::{status_b, Register};
 use super::conversion::bin_to_bcd;

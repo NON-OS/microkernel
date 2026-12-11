@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The `secure_boot` API: `init` loads the embedded keys once; boot
+//! measurements, the attestation report and statistics queries.
+
 use super::keys::load_embedded_keys;
 use super::policy::{get_policy, is_enforcing};
 use super::state::{

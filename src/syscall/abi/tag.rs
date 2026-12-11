@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `tag4`: packs a four-byte ASCII tag little-endian into the u64 syscall
+//! id.
+
 // 4-byte ASCII tag packed little-endian into u64. The first byte
 // is the lowest 8 bits, so `tag4(b"MDBG")` reads back as the bytes
 // "MDBG" if dumped at low memory.

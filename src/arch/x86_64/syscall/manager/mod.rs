@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 syscall manager: the Rust entry handler, MSR programming,
+//! and `init` and `init_ap` for each CPU.
+
 pub mod entry;
 mod init;
 mod program;

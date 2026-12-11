@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `IommuDomain`: the handle for an IOMMU translation domain, with allocate,
+//! attach, detach and map calls into the backend; dropping it denies the
+//! attached devices, invalidates translations and frees the tables.
+
 use super::backend;
 use super::device::DeviceAddress;
 use super::domain_id::DomainId;

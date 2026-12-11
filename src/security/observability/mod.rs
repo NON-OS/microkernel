@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Log output policy: production mode and output switches, redaction of
+//! pointers, addresses and panic text, and serial logging helpers.
+
 mod policy;
 pub mod redact;
 mod serial;

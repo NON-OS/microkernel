@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! NVMe client transport: `round_trip` sends a frame to the NVMe capsule
+//! under a yielding lock, marking the DMA lend fence on each answer, and
+//! maps transport errors; `wire` serves the leave phase.
+
 use alloc::vec::Vec;
 use spin::Mutex;
 

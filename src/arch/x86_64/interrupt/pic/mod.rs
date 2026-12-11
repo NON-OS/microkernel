@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The 8259 PIC driver: init and hard disable, masking, EOI and spurious
+//! IRQ checks, IRR/ISR reads, auto-EOI and special mask mode, saved mask
+//! restore and status.
+
 pub mod constants;
 pub mod eoi;
 pub mod error;

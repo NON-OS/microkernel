@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BigUint` bit operations: queries, bitwise operator impls and shifts.
+
 mod methods;
 mod ops;
 mod shift;

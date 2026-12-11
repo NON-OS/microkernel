@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! aarch64 IRQ `bind`: checks the claim and epoch, hands message binds to
+//! the MSI path, and binds an SPI (32..1019) that matches the device
+//! published IRQ to a pending slot and the trampoline.
+
 use crate::arch::aarch64::gic;
 use crate::hardware::broker::claim;
 use crate::hardware::broker::irq::types::{IrqBindError, IrqBindRequest, IrqBindResult};

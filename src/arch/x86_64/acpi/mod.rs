@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! x86_64 ACPI: AML scanning, the table parser and parsed data, device
+//! lookups, hardware registers, power-off, reboot and the power button.
+
 pub mod aml;
 mod api;
 pub mod data;

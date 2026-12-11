@@ -183,8 +183,8 @@ The two `refused with EIO` lines print when a program, such as the model fetcher
   - The per-key titles, never reached: `POLICY` in `nonos-bootloader/src/display/boot/refusal/policy.rs:28`, against `enforce_policy` in `nonos-bootloader/src/boot/security/policy.rs:28-39`.
 - The kernel stops
   - `NONOS BOOT STOPPED`, a step and a detail: `stop` in `src/boot/stop.rs:25-41`.
-  - The two loader checks: `refuse_unchecked_loader` in `src/kernel_core/init/entry/loader_refusal.rs:27-45`.
-  - No installer in the image: `refuse_install_without_installer` in `src/kernel_core/init/entry/install_refusal.rs:34-47`.
+  - The two loader checks: `refuse_unchecked_loader` in `src/kernel_core/init/entry/loader_refusal.rs:31-49`.
+  - No installer in the image: `refuse_install_without_installer` in `src/kernel_core/init/entry/install_refusal.rs:38-51`.
 - Programs that do not start
   - What each mode refuses: `refused` in `src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs:21-39`.
   - The `[PROFILE]` line: `check` in `src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:31-44`.

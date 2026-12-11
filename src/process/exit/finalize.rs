@@ -6,6 +6,10 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! `finalize_teardown`: the deferred end of an exit, requeued while a spawn
+//! is installing or devices remain; then releases surfaces and the address
+//! space, fences broker MMIO, and drops names and the PCB.
+
 use crate::process::core::{Pid, PROCESS_TABLE};
 
 pub(super) fn finalize_teardown(pid: Pid) {

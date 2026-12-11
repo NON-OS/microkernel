@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! 8259 port I/O for the PIC driver: unsafe `inb` and `outb` over ports the
+//! driver owns, and `io_wait` through POST port 0x80.
+
 #[inline(always)]
 /// # Safety
 /// `port` is one this driver owns, and reading it has no effect the

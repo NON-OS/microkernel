@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `StoreError`: why a store into an address space was refused, with
+//! nothing written: overflow, unmapped or read-only page, misaligned word,
+//! a write past the frame, or a bad frame.
+
 /// Why a store into an address space was refused. Nothing of the refused
 /// piece is written.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `hash_to_shared_secret`: packs the ternary coefficients one byte each
+//! and takes their SHA3-256 digest as the NTRU shared secret.
+
 extern crate alloc;
 
 use super::super::{NTRU_N, NTRU_SHARED_SECRET_BYTES};

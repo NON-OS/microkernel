@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `verify`: decodes a NONOS ID certificate, applies epoch, revocation and
+//! validity checks, requires every algorithm the signature policy names,
+//! and checks each trust anchor signature over the signed region.
+
 mod checks;
 mod dispatch;
 mod entries;

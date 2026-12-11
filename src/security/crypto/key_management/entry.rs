@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `KeyEntry`: a stored key id, name, type, material, fingerprint, usage,
+//! timestamps, rotation chain, active flag and owning module, with touch,
+//! wipe and a wiping `Drop`.
+
 extern crate alloc;
 
 use super::types::{KeyType, KeyUsage};

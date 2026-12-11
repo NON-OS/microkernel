@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `walk_pt`: sets the C-bit on every present entry of a page table through
+//! the directmap, counting those changed.
+
 use super::set_cbit_on_pte::set_cbit_on_pte;
 use crate::memory::layout::DIRECTMAP_BASE;
 use crate::memory::paging::constants::{pte_address, pte_is_present, PAGE_TABLE_ENTRIES};

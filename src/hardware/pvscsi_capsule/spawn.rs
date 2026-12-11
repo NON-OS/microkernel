@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_pvscsi_capsule`: checks the VMware PVSCSI driver capsule
+//! against the baked trust anchor and starts it as `driver.pvscsi0` on port
+//! 4294, asking for CoreExec, IPC, Memory, Driver, DeviceEnum, Mmio and Dma.
+
 use super::embed::{
     DRIVER_PVSCSI_ATTESTATION_BYTES, DRIVER_PVSCSI_ELF, DRIVER_PVSCSI_MANIFEST_BYTES,
     DRIVER_PVSCSI_NONOS_ID_CERT_BYTES,

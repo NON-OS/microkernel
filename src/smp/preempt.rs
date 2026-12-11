@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `preempt_enabled`: whether the preemption disable count of the current CPU is
+//! zero.
+
 use super::cpu::current_cpu;
 use core::sync::atomic::Ordering;
 

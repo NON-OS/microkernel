@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The syscall ABI table: domains, entries, the per-domain registry, an id
+//! index and four-byte tags, with `lookup_id` and `lookup_name`.
+
 mod domain;
 mod entry;
 pub mod index;

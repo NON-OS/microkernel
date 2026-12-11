@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! VT-d register definitions: capability decoding, register offsets and
+//! bit fields, and the register window accessor.
+
 pub mod cap;
 pub mod offsets;
 pub mod window;

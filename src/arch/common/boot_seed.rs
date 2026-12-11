@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The device tree `/chosen` `rng-seed`: `keep` hands it to boot entropy
+//! and returns its place in the blob; `erase` zeroes those bytes after.
+
 use crate::arch::fdt::Fdt;
 
 /// Keep `/chosen` `rng-seed` for the RNG, and say where its bytes lie in the

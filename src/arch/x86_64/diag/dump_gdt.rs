@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `dump_gdt`: reads GDTR with `sgdt` and prints its base, limit and the
+//! first six descriptors to the serial log.
+
 use crate::sys::serial::Line;
 
 #[repr(C, packed)]

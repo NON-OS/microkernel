@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SMM types: `SmmHandler`, `SmmRegion` with `SmmRegionType`, `SmiInfo`
+//! with `SmiSource`, and the SMM `CpuVendor`.
+
 mod handler;
 mod region;
 mod smi;

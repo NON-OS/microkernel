@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Deref` and `DerefMut` for `IrqMutexGuard`, giving access to the guarded
+//! value.
+
 use core::ops::{Deref, DerefMut};
 
 use super::guard::IrqMutexGuard;

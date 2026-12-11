@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! BlockFS block allocation: `alloc_limit` caps it at the cryptoblock window,
+//! and `alloc_block` reuses a reclaimed block or bumps `free_lba`, refusing
+//! when out of window or when a RAM volume finds memory short.
+
 use super::{BlockFsError, BlockFsMount};
 use crate::fs::cryptoblock::ram;
 

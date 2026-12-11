@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Display` for `BuddyAllocError` by its message, and the reverse map from
+//! a message string back to the error variant.
+
 use super::types::BuddyAllocError;
 use core::fmt;
 

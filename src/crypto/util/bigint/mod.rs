@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BigUint`: arbitrary-precision unsigned integers over 64-bit limbs,
+//! with arithmetic, bit operations, conversions, division, modular
+//! arithmetic and primality testing.
+
 mod arithmetic;
 mod bitops;
 mod constructors;

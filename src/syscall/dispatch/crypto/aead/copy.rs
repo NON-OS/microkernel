@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! User copies for AEAD syscalls: fixed-size array and bounded vector reads
+//! from user memory and result writes, returning EINVAL or EFAULT.
+
 extern crate alloc;
 
 use crate::syscall::dispatch::errno;

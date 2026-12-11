@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The baked ELF of the UI toolkit service capsule, ID cert, signed manifest and
+//! attestation trailer (`TOOLKIT_*`), empty without `nonos-capsule-toolkit`;
+//! an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-toolkit")]
 pub(crate) const TOOLKIT_ELF: crate::kernel_core::capsule_piece::Piece =
     crate::capsule_elf!("../../../userland/toolkit/target/", "/release/toolkit", "toolkit");

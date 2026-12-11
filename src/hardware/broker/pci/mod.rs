@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Broker PCI config access: declares the allowlist, command rules,
+//! ownership and quirk modules and re-exports `read`, `write` and their
+//! request types.
+
 pub mod allowlist;
 mod apply;
 mod change;

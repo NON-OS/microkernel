@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `stop_timer`: masks the local APIC timer LVT and zeroes its initial count
+//! so no further tick arrives on this CPU.
+
 use super::constants::{LAPIC_LVT_TIMER, LAPIC_TIMER_INIT, LVT_MASKED};
 use super::regs::lapic_write_raw;
 

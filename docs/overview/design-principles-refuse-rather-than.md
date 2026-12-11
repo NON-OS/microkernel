@@ -20,7 +20,7 @@ taking a weaker path.
   Direct is chosen (`step` in `userland/capsule_net_ntp/src/decide.rs:17-45`).
   No image built from a build profile starts it: init has `spawn_ntp` only when
   `nonos-capsule-net-core` is off
-  (`src/userspace/init/spawn_plan/network/mod.rs:28-29`), and no build profile
+  (`src/userspace/init/spawn_plan/network/mod.rs:31-32`), and no build profile
   turns on `nonos-capsule-net-ntp` (`tools/nix/config.nix`). The one kernel that
   carries it, the `nonos-mk-ntp-test` smoke test, has no [policy
   store](glossary-peer-list.md#policy-store), so net.ntp there cannot read Direct and asks

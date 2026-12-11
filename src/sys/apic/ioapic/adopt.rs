@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `adopt_madt_ioapic_base`: takes the IOAPIC address and GSI base from the
+//! MADT, driving only the lowest-GSI IOAPIC and logging any others, or keeps
+//! the default base when MADT has none.
+
 use core::sync::atomic::Ordering;
 
 use crate::sys::serial;

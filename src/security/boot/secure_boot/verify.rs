@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `record_boot_measurements` stores the bootloader and kernel hashes and
+//! the UEFI flag with a timestamp; `is_boot_chain_verified` reads the flag.
+
 use super::state::{BOOT_CHAIN_VERIFIED, BOOT_MEASUREMENTS};
 use core::sync::atomic::Ordering;
 

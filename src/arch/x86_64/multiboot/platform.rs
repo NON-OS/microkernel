@@ -14,5 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports `detect_platform` and the `Platform` and `ConsoleType`
+//! types.
+
 pub use super::platform_detect::detect_platform;
 pub use super::platform_types::{ConsoleType, Platform};

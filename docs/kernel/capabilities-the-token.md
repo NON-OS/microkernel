@@ -19,12 +19,12 @@ zero nonce (`src/process/caps.rs:24-26`).
 The token `signature` field is a message authentication code, not a public key
 signature: `mac64` over the 128 byte `token_material`, one keyed BLAKE3 hash of the
 material read to 64 bytes of extended output
-(`src/capabilities/token/material.rs:41-50`). Only the kernel holds the key, so
+(`src/capabilities/token/material.rs:45-54`). Only the kernel holds the key, so
 only the kernel can make or check one. `init_token_signing_key` draws the 32 key
 bytes at boot with `get_bytes_secure` and halts if the draw reports a failure
-(`src/kernel_core/init/platform/token_signing_key.rs:19-31`). The draw never
+(`src/kernel_core/init/platform/token_signing_key.rs:22-34`). The draw never
 does: `get_bytes_secure` always returns success
-(`src/crypto/random_api/basic.rs:38-42`), so on a machine with no hardware
+(`src/crypto/random_api/basic.rs:42-46`), so on a machine with no hardware
 random source the key comes from the cycle counter, as [Randomness and
 cryptography](../security/randomness-and-cryptography.md#when-a-source-is-missing)
 explains. `set_signing_key` refuses a second key

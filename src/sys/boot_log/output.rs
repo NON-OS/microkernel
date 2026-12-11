@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Leveled boot log output: `info`, `ok`, `warn`, `error` and `stage` write
+//! `[tag] msg` to serial as one line and draw it on screen in the tag
+//! color when enabled.
+
 use super::render::write_line;
 use crate::sys::serial::Line;
 

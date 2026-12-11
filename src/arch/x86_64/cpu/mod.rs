@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 CPU module: CPUID and MSR access, identification, features,
+//! caches, topology, frequency calibration, hybrid core type, per-CPU data
+//! and the detection state with its getters.
+
 mod api;
 mod api_getters;
 mod api_init;

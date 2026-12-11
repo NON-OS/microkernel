@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PCI types: `PciAddress`, `PciBar`, bridge info, capabilities, class
+//! codes, `PciDevice` and its methods, ids, header types, MSI and
+//! MSI-X info and messages, PCIe and power data.
+
 mod address;
 mod bar;
 mod bridge;

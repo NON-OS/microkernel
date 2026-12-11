@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! HMAC: `hmac_sha256` and `hmac_sha512` over a generic block-size
+//! construction that hashes long keys, and `hmac_verify`.
+
 extern crate alloc;
 use crate::crypto::hash::{sha256, Hash256};
 use crate::crypto::sha512::{sha512, Hash512};

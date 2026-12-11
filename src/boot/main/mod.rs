@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 pre-kernel bring-up (`init_core_systems`, memory
+//! encryption detection) and the `BootMode` selection shared by all
+//! architectures.
+
 // The pre-kernel bring-up sequence for a PC: ACPI tables, the local APIC, the
 // legacy interrupt controllers, SME/SEV detection and PCI enumeration. It is
 // the counterpart of `arch::aarch64::boot::init`, which does the same job with

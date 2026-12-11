@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_tide_capsule` starts `engine.tide` through the verified spawn path,
+//! adding `DriveModels` on a dev-attest kernel only; on aarch64 Tide starts
+//! with a nonos-start header the kernel fills with hwcap words.
+
 use super::embed::{
     TIDE_ATTESTATION_BYTES, TIDE_ELF, TIDE_MANIFEST_BYTES, TIDE_NONOS_ID_CERT_BYTES,
 };

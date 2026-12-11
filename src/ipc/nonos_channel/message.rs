@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `IpcMessage`: sender, receiver, payload, timestamp, correlation id and
+//! workbench stamp, with a checksum computed at construction and checked
+//! by `validate_integrity`; payloads over `MAX_MESSAGE_SIZE` are refused.
+
 extern crate alloc;
 
 use alloc::{string::String, vec::Vec};

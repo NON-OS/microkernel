@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Linux-numbered errno constants, split into POSIX, I/O and stream, and
+//! network ranges and re-exported together.
+
 mod io;
 mod net;
 mod posix;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `idle_cpu`: wait for an interrupt with interrupts opened for the wait.
+//! x86_64 spins instead when the LAPIC timer may not survive a halt, and
+//! returns with interrupts closed; aarch64 and riscv64 return them open.
+
 use core::arch::asm;
 
 // idle_cpu: enable interrupts atomically with the halt. When the platform

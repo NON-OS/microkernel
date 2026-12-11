@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `KernelFramebuffer` and its once-set statics: geometry, mapping, packing
+//! and panel size, the physical range of the frame, and the loader refusal
+//! reason, with the accessors built on them.
+
 use crate::memory::addr::VirtAddr;
 use spin::Once;
 

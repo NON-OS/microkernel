@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The timer layer: the tick counter and clock, tick hooks, the on-screen
+//! heartbeat, and the entry points for timer and wake interrupts.
+
 mod clock;
 pub mod heartbeat;
 pub mod hooks;

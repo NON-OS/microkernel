@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The surface registry: shared pixel surfaces with register, share, attach
+//! and release, pins tied to mappings, fences, vsync, the attach map and
+//! the kernel input ring.
+
 pub mod attach_map;
 mod dump;
 pub mod fence;

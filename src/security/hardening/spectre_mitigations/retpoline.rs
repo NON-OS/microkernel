@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Retpoline thunks: naked `__x86_indirect_thunk_*` functions per register
+//! that capture speculation in a pause and lfence loop and return to the
+//! target held in that register.
+
 #[unsafe(naked)]
 #[no_mangle]
 pub unsafe extern "C" fn __x86_indirect_thunk_rax() {

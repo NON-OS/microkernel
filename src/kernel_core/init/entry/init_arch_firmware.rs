@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_arch_firmware`: on x86-64 indexes the ACPI and SMBIOS tables from
+//! the stored handoff; aarch64 and riscv64 already read their device tree.
+
 use crate::boot::handoff::{ArchSpecificHandoff, KernelHandoff};
 
 // Firmware tables (ACPI/SMBIOS on x86_64; DTB on aarch64/riscv64) are

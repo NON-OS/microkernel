@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `keep_at_exit`: when a thread group ends, under the gate, closes its
+//! surfaces to attaches, orphans those still attached elsewhere, and keeps
+//! those frames and frames it attached from others out of the teardown.
+
 use crate::kernel_core::surface_registry::attach_map::snapshot::records_of;
 use crate::smp::lock_responsive;
 

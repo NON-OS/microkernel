@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CLINT timer calls: arm this hart `mtimecmp` a number of ticks ahead,
+//! disarm it, and read `mtime`.
+
 use super::state::current_clint;
 
 pub fn set_timer_interrupt(ticks: u64) {

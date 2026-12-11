@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The AP trampoline code: assembles the real, protected and long mode
+//! stages and their tables from the `.S` sources with `global_asm!`.
+
 use core::arch::global_asm;
 
 global_asm!(

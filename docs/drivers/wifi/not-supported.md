@@ -54,7 +54,7 @@ No driver [capsule](../../overview/glossary-boot-root-record.md#capsule) for any
 The tree carries vendor firmware for several of these chips, and their presence does not mean support.
 
 - The bootloader embeds firmware for the RTL8822B, RTL8822C, RTL8723D, RTL8851B and RTL8852A, B and C, and hands it to the kernel (`nonos-bootloader/src/firmware/loader.rs:33-47`, `FIRMWARE_TABLE`).
-- The lookup of the kernel for Realtek Wi-Fi firmware has no caller, and no capsule reads those files through it (`src/boot/firmware.rs:85-104`, `get_realtek_wifi_firmware`).
+- The lookup of the kernel for Realtek Wi-Fi firmware has no caller, and no capsule reads those files through it (`src/boot/firmware.rs:89-108`, `get_realtek_wifi_firmware`).
 - The Realtek files a driver links are `rtw8821c_fw.bin` (`userland/capsule_driver_rtl8821ce/src/fwload.rs:38`, `include_bytes`) `rtw8822c_fw.bin` (`userland/capsule_driver_rtl8822ce/src/fwload/image.rs`, `FW`) and `rtw8852b_fw-1.bin` (`userland/capsule_driver_rtl8852be/src/fw/mod.rs`, `IMAGE`).
 - `nonos-bootloader/firmware/mediatek/mt7921e_fw.bin` and `mt7922_fw.bin` are empty files and stay so (`scripts/check_mediatek_firmware.py` fails otherwise); the firmware of the MT7921 driver is a package on the boot medium ([mt7921](mt7921.md#the-firmware-package)), and `nonos-bootloader/firmware/qualcomm/qca6174a-wifi.bin` is 57 bytes. No code reads any of them.
 

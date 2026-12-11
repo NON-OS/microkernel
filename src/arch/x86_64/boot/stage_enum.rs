@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BootStage`: the eleven ordered boot stages from `Entry` through GDT,
+//! IDT, SSE and memory validation to `Complete`, with `COUNT` and `Display`.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(u8)]
 pub enum BootStage {

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! NONOS ID certificate errors: `IdCertDecodeError` for malformed bytes and
+//! out-of-range counts or lengths, and `IdCertVerifyError` for rejected
+//! certificates.
+
 use crate::crypto::asymmetric::alg_id::{AlgId, AlgIdError};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

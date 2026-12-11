@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_spawn_proof_capsule` starts the std::process proof as `spawn_proof`
+//! on port 4506 through the verified spawn path.
+
 use super::embed::{
     SPAWN_PROOF_ATTESTATION_BYTES, SPAWN_PROOF_ELF, SPAWN_PROOF_MANIFEST_BYTES,
     SPAWN_PROOF_NONOS_ID_CERT_BYTES,

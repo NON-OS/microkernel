@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Name validation: `host` and `domain` check length against the buffer and
+//! RFC 1123 limits and validate each label; an empty domain is allowed.
+
 use super::state::NAME_MAX;
 
 const RFC1123_MAX_LABEL: usize = 63;

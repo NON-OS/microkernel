@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `RtcError` and `RtcResult`: RTC failures such as invalid time, date or
+//! alarm, update in progress, battery failure, bad checksum and timeout.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum RtcError {

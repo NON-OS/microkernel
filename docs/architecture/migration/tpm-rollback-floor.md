@@ -16,9 +16,9 @@ The kernel maps the PC Client window, five 4 KiB localities from `0xFED40000` (`
 
 | Operation | Commands | When | Caller |
 |---|---|---|---|
-| Boot verdict | `PCR_Read` (PCR 4), `NV_Read` (floor) | Once, before userland | `src/kernel_core/init/entry/microkernel_main.rs:26` |
-| Capsule event | `PCR_Extend` (PCR 14) | Every capsule admission | `src/security/capsule_measure/extend.rs:44`, from `src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs:46` |
-| Machine key | `StartAuthSession`, `PolicyPCR`, `PolicyGetDigest`, `CreatePrimary`, `HMAC`, `FlushContext` | On demand | Volume key (`src/fs/blockfs_volume/key_pick.rs:38`), local-build key (`src/security/local_build/identity.rs:41`), `CryptoMachineKey` (`src/syscall/dispatch/crypto/machine_key.rs`) |
+| Boot verdict | `PCR_Read` (PCR 4), `NV_Read` (floor) | Once, before userland | `src/kernel_core/init/entry/microkernel_main.rs:30` |
+| Capsule event | `PCR_Extend` (PCR 14) | Every capsule admission | `src/security/capsule_measure/extend.rs:44`, from `src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs:50` |
+| Machine key | `StartAuthSession`, `PolicyPCR`, `PolicyGetDigest`, `CreatePrimary`, `HMAC`, `FlushContext` | On demand | Volume key (`src/fs/blockfs_volume/key_pick.rs:38`), local-build key (`src/security/local_build/identity.rs:45`), `CryptoMachineKey` (`src/syscall/dispatch/crypto/machine_key.rs`) |
 | Device secret | `StartAuthSession`, `PolicyPCR`, `PolicyGetDigest`, `LoadExternal`, `VerifySignature`, `PolicyAuthorize`, `CreatePrimary`, `HMAC`, `FlushContext` (`src/security/tpm/device_secret/derive.rs:50-54`, `src/security/tpm/device_secret/authorized.rs:42-53`) | On demand | Volume key v2 (`src/fs/blockfs_volume/key_pick.rs:60`), handover (`src/fs/blockfs_volume/handover/sector.rs:43`), `MkDeviceSecret` |
 | Enrolment | `NV_ReadPublic`, `NV_Read` (EK certificates), `ReadPublic`, `ActivateCredential`, `PolicySecret`, `Sign`, `Hash` | On demand | `MkEnroll` |
 | Attestation document | `CreatePrimary` (AK), `PCR_Read`, `Quote` | On demand | `MkAttestDoc` |

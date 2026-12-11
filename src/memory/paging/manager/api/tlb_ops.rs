@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! TLB and CR3 operations: page and full flushes counted in
+//! `PAGING_STATS`, and `get_current_cr3` and `set_cr3` over the arch layer.
+
 use super::globals::PAGING_STATS;
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::paging::error::PagingResult;

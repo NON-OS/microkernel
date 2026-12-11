@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Entropy word reads: a strict form that takes the CPU entropy or
+//! random instruction or fails, `get_entropy64`, which falls back to a
+//! logged TSC-jitter mix, and `get_tsc_entropy`.
+
 use super::super::error::EntropyError;
 use super::super::hardware::{cpu_entropy64, cpu_random64, read_cycle_counter};
 use super::super::state::ENTROPY_COUNTER;

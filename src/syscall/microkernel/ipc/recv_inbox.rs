@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `recv_from_inbox`: refuses a missing inbox loudly, then dequeues or
+//! sleeps on the wake token until a message or the timeout, with sampled
+//! diagnostics of early drains.
+
 use crate::ipc::nonos_inbox;
 use crate::syscall::microkernel::errnos::{ERRNO_AGAIN, ERRNO_NOENT, ERRNO_TIMEDOUT};
 

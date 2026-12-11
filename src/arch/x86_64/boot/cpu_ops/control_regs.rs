@@ -14,5 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the control register accessors: CR0, CR2 and CR3 from
+//! `control_regs_cr0`, CR4 and CR8 from `control_regs_cr4`.
+
 pub use super::control_regs_cr0::{read_cr0, read_cr2, read_cr3, write_cr0, write_cr3};
 pub use super::control_regs_cr4::{read_cr4, read_cr8, write_cr4, write_cr8};

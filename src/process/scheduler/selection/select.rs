@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `select_next_process`: picks and claims the next process, retrying a
+//! bounded number of times on lost claims, and records the last pid
+//! scheduled overall and per band.
+
 use super::pick::pick;
 use core::sync::atomic::{AtomicU32, Ordering};
 

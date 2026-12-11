@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Broker flag bits: BAR prefetch, 64-bit and fixed-window flags, and device
+//! flags for claimed, disabled, external, unmet dependencies, IRQ edge and
+//! polarity and non-coherent DMA.
+
 pub(in crate::hardware::broker) const BAR_FLAG_PREFETCH: u8 = 1 << 0;
 pub(in crate::hardware::broker) const BAR_FLAG_MEM64: u8 = 1 << 1;
 // A window the function decodes at a fixed address outside its BARs (an IDE

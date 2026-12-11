@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `do_post`: the input post syscall; reads an `InputEvent` from user memory
+//! and queues it stamped with the pid of the caller.
+
 use super::consts::{EFAULT, ENOMEM};
 use crate::kernel_core::surface_registry::{post_input_from, InputEvent};
 use crate::syscall::dispatch::util::errno;

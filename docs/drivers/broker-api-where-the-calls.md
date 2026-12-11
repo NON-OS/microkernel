@@ -12,7 +12,7 @@ the rest (`userland/libc/src/broker/mod.rs:29-51`). Each makes one system call
 whose number is four ASCII letters read as a little-endian integer by `tag4`,
 such as `N_MK_DEVICE_LIST` for `MDLS`
 (`userland/libc/src/syscall/numbers/broker.rs:18-33`,
-`src/syscall/abi/tag.rs:20-22`).
+`src/syscall/abi/tag.rs:23-25`).
 
 `nonos_abi`, the bottom of the native runtime, carries no broker numbers
 (`userland/nonos_abi/README.md`). The crates in `userland/sdk` are for

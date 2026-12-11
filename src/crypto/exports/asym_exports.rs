@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the Ed25519 sign and verify API and the Curve25519,
+//! Ed25519, P-256 and RSA modules.
+
 pub use super::super::asymmetric::ed25519::{
     sign, verify, verify as verify_ed25519, KeyPair, Signature,
 };

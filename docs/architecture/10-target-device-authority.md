@@ -6,12 +6,12 @@ How a userland driver gets MMIO, DMA and interrupt authority, and whether `src/h
 
 The broker (29,348 phys lines) is both the mechanism and the policy for device access.
 
-- **Claim.** A driver calls `MkDeviceClaim`, which needs the Driver capability bit (`src/syscall/contract/cap_table/mk_device.rs:25`). `claim` refuses firmware devices, applies hold rules and a scope check, prepares a wipe, enters a claim with a fresh epoch, confines the device to the IOMMU domain of the holder, turns bus mastering off, powers it to D0, resets it, restores BARs and admits it (`src/hardware/broker/claim/claim.rs:22-40` and the steps after). The scope check admits a device only if it matches a scope row for a service endpoint the holder serves (`src/hardware/broker/claim/scope_check.rs:27`); hold rules pin particular devices to particular service names (`src/hardware/broker/claim/hold_rule.rs`).
+- **Claim.** A driver calls `MkDeviceClaim`, which needs the Driver capability bit (`src/syscall/contract/cap_table/mk_device.rs:25`). `claim` refuses firmware devices, applies hold rules and a scope check, prepares a wipe, enters a claim with a fresh epoch, confines the device to the IOMMU domain of the holder, turns bus mastering off, powers it to D0, resets it, restores BARs and admits it (`src/hardware/broker/claim/claim.rs:26-44` and the steps after). The scope check admits a device only if it matches a scope row for a service endpoint the holder serves (`src/hardware/broker/claim/scope_check.rs:27`); hold rules pin particular devices to particular service names (`src/hardware/broker/claim/hold_rule.rs`).
 - **Confinement.** One IOMMU domain per holder, allocated on first claim (`src/hardware/broker/confine/capsule.rs:46`); isolation-group and ACS checks; a device no unit translates is refused unless the development posture allows it (`src/hardware/broker/confine/attach.rs`).
 - **DMA.** The kernel allocates zeroed frames from its own pools, maps them into the caller and into the domain of the holder at a fresh IOVA, and records a grant tied to the epoch of the claim (`src/hardware/broker/dma/map/transaction.rs`).
 - **MMIO.** A claimed BAR is mapped into the caller (`src/hardware/broker/mmio/map_install.rs:39`), never over the MSI-X table (`src/hardware/broker/mmio/msix_exclusion.rs`).
 - **Interrupts.** A bound slot holds a sequence counter and a waiter pid (`src/hardware/broker/irq/slots.rs:34-38`); the ISR masks the line, bumps the counter, wakes the waiter and sends EOI (`src/hardware/broker/irq/dispatch.rs`); the driver waits with `MkIrqWait` and unmasks with `MkIrqAck`.
-- **Port I/O.** Every single `in` or `out` is a system call executed in ring 0 (`src/hardware/broker/pio/access/raw/in16.rs:22`); the TSS I/O bitmap (`src/arch/x86_64/gdt/tss_struct.rs:83`) is unused.
+- **Port I/O.** Every single `in` or `out` is a system call executed in ring 0 (`src/hardware/broker/pio/access/raw/in16.rs:24`); the TSS I/O bitmap (`src/arch/x86_64/gdt/tss_struct.rs:83`) is unused.
 - **PCI config.** Mediated reads and writes with a register allow-list; only a holder with Dma may set bus master and only one with Mmio may enable memory space (`src/hardware/broker/pci/write.rs`).
 - **Revocation.** On holder exit the broker stops bus mastering, settles the claims, detaches the domain and wipes (`src/process/exit/devices.rs:45`, `src/process/exit/devices.rs:50`); every grant carries the claim epoch, so a stale grant is refused.
 
@@ -51,7 +51,7 @@ flowchart LR
 
 ### What moves to devmgr
 
-- Enumeration results become the device root: at boot the kernel enumerates PCI (`src/kernel_core/init/platform/hardware_broker.rs:20`) and creates one Device object per function, handing all of them to init, which gives them to devmgr.
+- Enumeration results become the device root: at boot the kernel enumerates PCI (`src/kernel_core/init/platform/hardware_broker.rs:24`) and creates one Device object per function, handing all of them to init, which gives them to devmgr.
 - The claim admission rules: firmware exclusion as data, hold rules, the scope tables (`src/hardware/broker/scope*.rs`), the VMD and non-standard-header refusals.
 - Reset, restore and wipe sequencing between holders, using the Device rights `Reset` and `ConfigWrite`.
 - Inventory and census (`src/hardware/inventory`, `src/hardware/boot_census`) and BAR assignment (`src/bus/pci/assign`).
@@ -63,7 +63,7 @@ The ACPI capsule already interprets AML in userland. It receives firmware tables
 
 ### The wipe between holders
 
-Today the broker prepares a wipe when a device changes holder (`src/hardware/broker/claim/claim.rs:27`). Device-internal memory can hold the data of the previous holder, so this is a confidentiality property between drivers. In the target devmgr sequences it, which puts devmgr in the TCB for that property: a devmgr that skips the reset can let a second driver read what the first left in the device. The kernel can enforce a weaker rule cheaply, and should: a Device capability revoked from one process cannot be granted to another until `dev_reset` has completed on it. That makes the reset mandatory and leaves only its adequacy to devmgr.
+Today the broker prepares a wipe when a device changes holder (`src/hardware/broker/claim/claim.rs:31`). Device-internal memory can hold the data of the previous holder, so this is a confidentiality property between drivers. In the target devmgr sequences it, which puts devmgr in the TCB for that property: a devmgr that skips the reset can let a second driver read what the first left in the device. The kernel can enforce a weaker rule cheaply, and should: a Device capability revoked from one process cannot be granted to another until `dev_reset` has completed on it. That makes the reset mandatory and leaves only its adequacy to devmgr.
 
 ### Hypervisor devices
 

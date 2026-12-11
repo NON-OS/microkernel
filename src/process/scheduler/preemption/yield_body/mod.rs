@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The voluntary yield body: the inline yield, the idle wait, and waiting
+//! out a job-control stop.
+
 mod idle;
 mod perform;
 mod stopped;

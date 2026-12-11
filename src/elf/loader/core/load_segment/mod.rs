@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Loading one PT_LOAD: planning, page source slices, per-page frame
+//! population, PTE permissions, validation and `load_segment`.
+
 mod plan;
 mod populate_page;
 mod pte_flags;

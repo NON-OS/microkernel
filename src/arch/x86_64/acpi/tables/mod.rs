@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The ACPI table layouts module: RSDP, SDT, FADT, MADT, HPET, MCFG/PCI,
+//! SRAT, SLIT and DMAR types, re-exported flat, plus the four-byte `SIG_*`
+//! signatures used to match tables found through the RSDT or XSDT.
+
 mod dmar_types;
 pub mod fadt;
 pub mod hpet;

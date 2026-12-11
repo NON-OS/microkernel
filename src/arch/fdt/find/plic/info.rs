@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PlicInfo`: the MMIO base of the RISC-V PLIC from the device tree.
+
 #[derive(Debug, Clone, Copy)]
 pub struct PlicInfo {
     pub base: u64,

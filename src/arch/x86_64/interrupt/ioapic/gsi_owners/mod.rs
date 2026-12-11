@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Per-GSI claim tracking between the kernel and capsules: re-exports the
+//! claim, release and query functions.
+
 mod claim;
 mod state;
 

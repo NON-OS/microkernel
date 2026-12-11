@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Manifest header decode: schema version (v3 or v4), certificate id,
+//! namespace, version, target triple, payload hash and capability masks,
+//! refusing bad lengths, non-UTF-8 text and overlapping caps.
+
 use super::super::cursor::Cursor;
 use super::super::error::ManifestDecodeError;
 use super::super::schema::{

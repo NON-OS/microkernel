@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Inline assembly accessors for CR0, CR2 and CR3: `read_cr0`, `read_cr2`,
+//! `read_cr3` and the unsafe `write_cr0` and `write_cr3`.
+
 use core::arch::asm;
 
 #[inline]

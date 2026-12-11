@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The ML-DSA-65 API: `ml_dsa_65_verify` and `ml_dsa_65_verify_bytes`
+//! through the dedicated verify stack, with length checks, and byte
+//! encoders and decoders for keys and signatures.
+
 extern crate alloc;
 use alloc::vec::Vec;
 

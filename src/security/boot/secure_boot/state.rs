@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `secure_boot` globals: enforcement, init and chain-verified flags, the
+//! violation count, boot measurements, trusted keys and current policy.
+
 use super::types::{BootMeasurements, SecureBootPolicy, TrustedBootKeys};
 use core::sync::atomic::{AtomicBool, AtomicU64};
 use spin::{Mutex, RwLock};

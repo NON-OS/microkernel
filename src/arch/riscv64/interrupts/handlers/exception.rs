@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Exception dispatch: S- and M-mode `ecall` are fatal, a user illegal
+//! instruction may lazily enable the FPU, the rest are delivered.
+
 use crate::arch::riscv64::cpu::caps;
 use crate::arch::riscv64::fpu;
 use crate::arch::riscv64::interrupts::cause::ExceptionCode;

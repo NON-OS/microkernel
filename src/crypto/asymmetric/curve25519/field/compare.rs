@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `FieldElement` comparisons and sign: constant-time `ct_eq`,
+//! `is_negative`, `neg`, `zeroize`, `is_zero` and `equals`.
+
 use super::types::FieldElement;
 use core::sync::atomic::{compiler_fence, Ordering};
 

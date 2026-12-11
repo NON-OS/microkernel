@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Frame allocator types: `FrameAllocator`, `FrameRange`, its operations,
+//! and an x86-64 shim.
+
 mod allocator;
 mod ops;
 mod range;

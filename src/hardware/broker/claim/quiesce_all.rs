@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `quiesce_all`: stops bus mastering on every claimed device for the
+//! shutdown wipe, waiting at most a millisecond for the claim table.
+
 extern crate alloc;
 
 use super::state::CLAIMS;

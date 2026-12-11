@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `dispatch`: calls the handler registered for a PLIC interrupt source,
+//! returning false for an unregistered or out-of-range one.
+
 use core::sync::atomic::Ordering;
 
 use super::state::{IRQ_HANDLERS, MAX_IRQ};

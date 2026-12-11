@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The GCM mode core: `inc32`, `derive_j0` from a 96-bit nonce, AES-256
+//! and AES-128 counter-mode keystreams and the GHASH-based tag
+
 use crate::crypto::symmetric::aes::{Aes128, Aes256};
 
 use super::ghash::{u128_to_block, GhashKey, GhashState};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ContractFrame` for the riscv64 `TrapFrame`: `sepc`, `sp`, user origin
+//! and the projected cause.
+
 use crate::arch::riscv64::interrupts::frame::TrapFrame;
 use crate::arch::trap::contract::{TrapCause, TrapFrame as ContractFrame};
 

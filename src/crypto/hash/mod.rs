@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The hash layer: BLAKE3, SHA-3 and Keccak, SHA-384, SHA-512 and the
+//! unified SHA-256, HMAC, HKDF, RIPEMD-160 and legacy SHA-1 surface.
+
 pub mod blake3;
 pub mod sha3;
 pub mod sha384;

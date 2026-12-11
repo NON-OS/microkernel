@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `record_from_pci`: a PCI function `DeviceRecord`, with its BARs, class
+//! codes, ids, IRQ routing and coherence flag, plus legacy fixed windows.
+
 use crate::drivers::pci::types::{PciBar, PciDevice};
 use crate::hardware::broker::device::{BAR_FLAG_MEM64, BAR_FLAG_PREFETCH};
 use crate::hardware::broker::DEVICE_FLAG_DMA_NONCOHERENT;

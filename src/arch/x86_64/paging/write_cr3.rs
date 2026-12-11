@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `write_cr3`: loads CR3, flushing non-global TLB entries; the caller
+//! keeps RIP and RSP mapped in the new tables.
+
 // Write CR3. Flushes the non-global TLB on retire. The next
 // instruction fetch goes through the new mapping, so the caller
 // has to make sure RIP and RSP are still reachable in `cr3`.

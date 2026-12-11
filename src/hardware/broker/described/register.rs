@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Described device registration: `Described` holds a firmware-described
+//! the windows of the device, clock, IRQ, DMA window and IOMMU streams; `register`
+//! maps its registers and publishes it.
+
 use crate::hardware::broker::table::register_platform_device;
 use crate::memory::addr::PhysAddr;
 

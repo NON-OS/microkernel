@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Keccak256`: the original Keccak-256 (padding 0x01) as an
+//! incremental hasher, with `digest` and the one-shot `keccak256`.
+
 use super::keccak::Keccak;
 
 pub struct Keccak256 {

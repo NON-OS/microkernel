@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 `KernelHandoff` section builders: memory from the
+//! loader map and its largest usable region, CPU topology and the
+//! other parts, each read from a `BootHandoffV1`.
+
 use super::super::cpu::CpuTopology;
 use super::super::framebuffer::Framebuffer;
 use super::super::measurement::Measurement;

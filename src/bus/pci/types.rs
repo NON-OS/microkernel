@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The PCI device table: up to `MAX_DEVICES` entries written only by the
+//! one-time `SCAN`, read through `devices()`, and the `PciDevice` record
+//! of ids, class codes and BARs.
+
 use core::ptr::{addr_of, addr_of_mut};
 use spin::Once;
 

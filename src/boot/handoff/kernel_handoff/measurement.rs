@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Measurement`: the boot-verification and kernel signature flags
+//! carried in a `KernelHandoff`.
+
 #[derive(Debug, Clone, Copy)]
 pub struct Measurement {
     pub secure_boot: bool,

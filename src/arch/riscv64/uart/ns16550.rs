@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The NS16550 driver: `Ns16550`, configuration, receive, transmit, the
+//! interrupt drain and the console `init_uart`/`putc`/`getc` calls.
+
 mod api;
 mod config;
 mod constants;

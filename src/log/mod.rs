@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel log: backends, the hash-chained log manager, entry and
+//! severity types, the debug ring, helper functions and macros, and the
+//! older module paths kept for compatibility.
+
 pub mod backend;
 mod compat;
 pub mod dbg_ring;

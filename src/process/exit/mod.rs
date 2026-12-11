@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Process exit: teardown, deferred finalize, device and surface release,
+//! thread group ends, fault selection, postmortem retention, reaping, and
+//! stopping a process running on another CPU.
+
 mod devices;
 mod end_note;
 pub mod end_rule;

@@ -15,6 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 // GPIO and I2C controllers only firmware knows of. ACPI describes them in AML, an x86 firmware
 // interface; the same parts on an ARM board come out of the device tree, through `arch::fdt`.
+//! The device broker, which hands claimed devices to driver capsules:
+//! declares the claim, confine, DMA, IRQ, MMIO, PCI, PIO, power, quota and
+//! scope modules and re-exports its API.
+
 crate::arch::acpi_only! {
     pub mod acpi;
     mod acpi_gpio;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_all_memory_subsystems` runs layout, physical, frame, heap,
+//! allocator, check, module protection and KASLR init in order;
+//! `verify_all_memory_integrity` runs the heap, stack and kernel checks.
+
 use super::super::{
     buddy_alloc as allocator,
     hardening::{verify_kernel_data_integrity, verify_kernel_page_tables},

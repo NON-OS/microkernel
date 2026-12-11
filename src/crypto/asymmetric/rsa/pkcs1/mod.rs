@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! RSA PKCS#1 v1.5 signatures: `DigestInfo` encoding, type 1 padding,
+//! signing and SHA-256/384/512 verification.
+
 mod digest;
 mod padding;
 mod sign;

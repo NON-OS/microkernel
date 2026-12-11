@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The one-shot callback timers: `hrtimer_after_ns` registers a closure
+//! by expiry time in `ACTIVE_TIMERS`, `check_expired_timers` and `tick`
+//! run the expired ones, `cancel_timer` removes one by id.
+
 use alloc::boxed::Box;
 use core::sync::atomic::Ordering;
 

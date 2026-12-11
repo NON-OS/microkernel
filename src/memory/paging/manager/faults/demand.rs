@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_demand_fault`: fills a not-present user page with a zeroed
+//! frame unless the address is refused or another thread already filled it
+//! under the same lock, charging the fill to the thread group.
+
 use crate::memory::addr::VirtAddr;
 
 use super::super::core::PagingManager;

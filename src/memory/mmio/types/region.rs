@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MmioRegion`: a mapped device range (virtual and physical base, size,
+//! flags, id) with overflow-aware `contains` and access validation.
+
 use super::flags::MmioFlags;
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::mmio::ordering::Mmio;

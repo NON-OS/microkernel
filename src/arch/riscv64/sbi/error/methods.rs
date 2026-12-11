@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SbiError` methods: a description string and the numeric SBI code.
+
 use super::kind::SbiError;
 
 impl SbiError {

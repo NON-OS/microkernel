@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! VT-d fault log lines: one whole line per record with the BDF, address or
+//! remapping index, source id and reason, plus the hidden-count and
+//! overflow notices.
+
 use super::reason::{bdf_text, is_interrupt, reason_text};
 use super::record::FaultRecord;
 use crate::sys::serial::Line;

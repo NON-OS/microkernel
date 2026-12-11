@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! DMA map `validate`: rejects unknown or conflicting flags, misaligned or
+//! oversized lengths for the device class and unclaimed or stale devices,
+//! returning the held claim.
+
 use crate::hardware::broker::dma::flags::{
     DMA_MAP_COHERENT, DMA_MAP_DMA32, DMA_MAP_FROM_DEVICE, DMA_MAP_HIGH, DMA_MAP_TO_DEVICE,
     DMA_MAP_WC,

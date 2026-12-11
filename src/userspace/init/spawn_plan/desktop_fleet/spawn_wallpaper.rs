@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_wallpaper` starts the wallpaper capsule through `boot::capsule`
+//! when its feature is on.
+
 #[cfg(feature = "nonos-capsule-wallpaper")]
 pub(super) fn spawn_wallpaper() {
     use crate::userspace::capsule_wallpaper as c;

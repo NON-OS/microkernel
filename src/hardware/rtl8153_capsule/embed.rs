@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Realtek RTL8153 USB Ethernet driver capsule built-in ELF, ID
+//! certificate, manifest and attestation trailer under
+//! `nonos-capsule-driver-rtl8153`; an empty piece fails the build.
+
 #[cfg(feature = "nonos-capsule-driver-rtl8153")]
 pub(super) const DRIVER_RTL8153_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_rtl8153/target/",

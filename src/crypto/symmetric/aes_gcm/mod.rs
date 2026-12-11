@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AES-GCM: `Aes128Gcm` and `Aes256Gcm` with their one-shot encrypt and
+//! decrypt, GHASH, the GCM core and the 16-byte tag and 12-byte nonce
+//! sizes.
+
 mod aes128;
 mod aes256;
 mod gcm;

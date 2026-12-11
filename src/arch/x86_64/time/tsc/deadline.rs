@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The `IA32_TSC_DEADLINE` MSR: `write_deadline`, `read_deadline`,
+//! `set_deadline_ns` and `clear_deadline`, each refused when TSC
+//! deadline mode is unavailable.
+
 use super::asm::rdtsc;
 use super::conversion::ns_to_ticks;
 use super::error::{TscError, TscResult};

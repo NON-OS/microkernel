@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The boot app spawn plan: input proof, about, app store, install, hello,
+//! calculator, City and clock, then the work and tool app groups, each
+//! through `boot::capsule` when its feature is on.
+
 pub(super) fn spawn() {
     spawn_input_proof();
     spawn_about();

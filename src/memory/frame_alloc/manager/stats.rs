@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Frame allocator stats: `get_stats` gives allocated frames and regions,
+//! and `total_free_frames` reads the `phys` bitmap.
+
 use super::global::get_allocator;
 use crate::memory::phys;
 

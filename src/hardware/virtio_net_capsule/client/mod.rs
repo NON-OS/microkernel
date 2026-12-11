@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel client of the virtio-net capsule: healthcheck, link status,
+//! MAC address, packet receive and transmit over a shared request sequence,
+//! status map and transport.
+
 mod healthcheck;
 mod link_status;
 mod mac_address;

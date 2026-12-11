@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `riscv64_trap_dispatch`: the Rust trap entry the assembly calls, routing
+//! interrupts, user `ecall`s and other exceptions to their handlers.
+
 use crate::arch::riscv64::interrupts::cause::{ExceptionCode, TrapCause};
 use crate::arch::riscv64::interrupts::frame::TrapFrame;
 

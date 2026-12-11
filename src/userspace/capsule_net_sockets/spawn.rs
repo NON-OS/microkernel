@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_net_sockets_capsule` starts the socket service as `net.sockets` on
+//! port 4460 through the verified spawn path.
+
 use super::embed::{
     NET_SOCKETS_ATTESTATION_BYTES, NET_SOCKETS_ELF, NET_SOCKETS_MANIFEST_BYTES,
     NET_SOCKETS_NONOS_ID_CERT_BYTES,

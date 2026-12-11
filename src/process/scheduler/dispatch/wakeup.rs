@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `wakeup`: counts the wakeup, wakes sleepers whose time has come, and
+//! requests a reschedule when any process is runnable.
+
 use super::super::preemption::{set_reschedule, SCHEDULER_STATS};
 use super::run_queue::runnable_process_count;
 use super::sweep::check_sleeping_processes;

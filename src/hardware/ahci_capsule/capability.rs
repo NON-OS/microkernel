@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AHCI client `gate_call`: admits the calling pid only when the block
+//! the disk rule of device layer allows it, else `AccessDenied`.
+
 use super::error::DriverAhciError;
 
 pub(super) fn gate_call() -> Result<u32, DriverAhciError> {

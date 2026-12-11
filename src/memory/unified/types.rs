@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MemoryProtection` (none, read, read-write, read-execute) and
+//! `MemoryType`, the kinds of kernel, user, device and shared memory.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MemoryProtection {
     None,

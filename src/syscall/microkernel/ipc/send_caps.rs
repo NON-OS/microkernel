@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `caller_satisfies_endpoint` decides whether the caller may send to an
+//! endpoint: unknown names and endpoints with no stated requirement are
+//! refused; otherwise held caps must meet those of the endpoint.
+
 use crate::capabilities::caps_to_bits;
 use crate::services::registry::{endpoint_caps, lookup_port, lookup_service};
 use crate::syscall::caps::current_caps_or_default;

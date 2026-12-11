@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! MADT inputs for the I/O APIC: chip base and GSI base, source overrides,
+//! NMI entries, and `IsoFlags` with `from_polarity_trigger` decoding.
+
 #[derive(Clone, Copy, Debug)]
 pub struct MadtIoApic {
     pub phys_base: u64,

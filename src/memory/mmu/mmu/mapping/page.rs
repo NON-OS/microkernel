@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MMU::map_single_page`: refuses W^X permissions, walks the four table
+//! levels from the running root, allocating and zeroing missing tables and
+//! refusing large-page blocks, then writes the leaf entry.
+
 use super::super::super::constants::*;
 use super::super::super::error::{MmuError, MmuResult};
 use super::super::super::types::PagePermissions;

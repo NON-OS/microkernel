@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Timebase conversions: current time in nanoseconds and microseconds, and
+//! ticks to and from nanoseconds at the recorded frequency.
+
 use super::frequency::frequency;
 use super::read::read_time;
 

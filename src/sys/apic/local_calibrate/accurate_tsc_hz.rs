@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 
+//! `accurate_tsc_hz`: the TSC frequency from CPUID leaves 0x15/0x16 when
+//! plausible, else the bootloader estimate, else 2 GHz, with no port I/O.
+
 use super::sane::sane;
 use crate::sys::timer::tsc::tsc_frequency;
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Deadline runtime: `update_runtime` charges consumed time and throttles
+//! at zero; `replenishment_timer` refills tasks whose period has elapsed;
+//! `run_deadline_tasks` runs the class.
+
 extern crate alloc;
 use super::super::task::{DeadlineFlags, Task};
 use super::queue::{get_scheduler, DeadlineTask};

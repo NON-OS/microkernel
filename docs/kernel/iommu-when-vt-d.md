@@ -18,11 +18,11 @@ lists of every image profile in `tools/nix/config.nix` build on
 `microkernel-core`.
 
 `bring_up` then does the work in an order chosen so the disk and network keep
-working (`src/arch/x86_64/iommu/unit/bringup/run.rs:26-67`):
+working (`src/arch/x86_64/iommu/unit/bringup/run.rs:30-71`):
 
 1. It refuses to start if firmware left any unit translating, with
    `FirmwareOwnsUnit`, rather than take over tables nobody reasons about
-   (`src/arch/x86_64/iommu/unit/bringup/run.rs:38-43`).
+   (`src/arch/x86_64/iommu/unit/bringup/run.rs:42-47`).
 2. It builds one root table that every unit shares, and a blocked domain that
    maps nothing (`blocked_domain` in
    `src/arch/x86_64/iommu/unit/bringup/domain.rs`).

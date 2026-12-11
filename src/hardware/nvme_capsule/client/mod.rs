@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The NVMe driver client of the kernel: declares identify, SMART, layout, LBA
+//! mapping, block I/O, leave and transport modules, re-exports the calls and
+//! defines `lba_size_addressable`.
+
 mod capacity;
 mod controller_info;
 mod flush;

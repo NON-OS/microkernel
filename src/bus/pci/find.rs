@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PCI device lookups over the scanned table: by vendor and device id,
+//! by class and subclass with optional prog-if, counts, an extended
+//! enumeration and `rescan`.
+
 extern crate alloc;
 
 use super::types::{devices, PciDevice, SCAN};

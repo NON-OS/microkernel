@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! NONOS manifest signature checks: the embedded kernel Ed25519 public
+//! key, `VerificationResult`, and `verify_manifest_signature` built on
+//! the in-tree or dalek verifier, with a build error if neither is on.
+
 use core::{convert::TryInto, fmt};
 
 pub const ED25519_PUBLIC_KEY_LEN: usize = 32;

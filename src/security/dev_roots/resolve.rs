@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Developer-root lookup: `authority_for` maps an enrolled root to
+//! `Authority::Developer`, kept apart from the vendor root, and
+//! `enrolled_roots` copies every enrolled root out for verifiers.
+
 use super::authority::Authority;
 use super::table::TABLE;
 

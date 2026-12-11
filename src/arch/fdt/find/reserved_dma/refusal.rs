@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Refusal`: why the reserved DMA ranges of the tree were not read, a tree
+//! error or too many ranges.
+
 use crate::arch::fdt::error::FdtError;
 
 /// Why the reserved DMA ranges of the tree were not read.

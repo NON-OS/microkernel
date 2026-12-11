@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Init prove job queue: `request`, `service` and `has_pending`, with
+//! caller checks in `ask_for`, rate limiting and slot accounting.
+
 mod ask;
 mod queue;
 mod rate;

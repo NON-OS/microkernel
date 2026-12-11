@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PerCpuGdt::load`: loads the GDT with `lgdt`, reloads the segment
+//! registers and loads the task register with the TSS selector.
+
 use super::percpu_struct::PerCpuGdt;
 use crate::arch::x86_64::gdt::constants::SEL_TSS;
 use crate::arch::x86_64::gdt::error::GdtError;

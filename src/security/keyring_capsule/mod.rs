@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The keyring capsule: a userland key store service; declares its caller
+//! gate, client, embedded image, protocol, spawn and state, and re-exports
+//! `store`, `retrieve` and the key types.
+
 mod capability;
 pub mod client;
 mod embed;

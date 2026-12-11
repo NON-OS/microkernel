@@ -10,9 +10,9 @@ Who uses which part, at `551bbd34`:
 
 | Part | Reached from | Effect today |
 |---|---|---|
-| Fault to signal | Every user fault: `deliver_user_fault` maps the fault kind to a signal number (`src/arch/trap/contract/signal.rs:20-29`) and terminates (`src/arch/trap/contract/policy.rs:23-30`) | The process ends with code 128 + signal |
-| `MkKill` | `sys_kill` accepts only `SIGINT`, `SIGTERM` and `SIGKILL` (`src/syscall/microkernel/kill.rs:27`) and terminates the target | The process ends |
-| Undeclared system call | `SIGSYS` termination (`src/syscall/contract/dispatch.rs:61`) | The process ends |
+| Fault to signal | Every user fault: `deliver_user_fault` maps the fault kind to a signal number (`src/arch/trap/contract/signal.rs:23-32`) and terminates (`src/arch/trap/contract/policy.rs:26-33`) | The process ends with code 128 + signal |
+| `MkKill` | `sys_kill` accepts only `SIGINT`, `SIGTERM` and `SIGKILL` (`src/syscall/microkernel/kill.rs:31`) and terminates the target | The process ends |
+| Undeclared system call | `SIGSYS` termination (`src/syscall/contract/dispatch.rs:65`) | The process ends |
 | `SIGALRM` | `alarm::tick` runs on every tenth timer tick (`src/interrupts/timer/clock.rs:44-45`) and sends `SIGALRM` to expired alarms (`src/process/alarm.rs:25-31`) | Nothing: `Pcb::set_alarm` (`src/process/core/pcb_ops.rs:46`) has no caller, so no alarm is ever set |
 | Delivery on syscall return | `syscall.S` calls `syscall_return_signal_hook` after every system call (`src/arch/x86_64/asm/syscall.S:101-106`), which captures a `Context` and runs `run_on_syscall_return` (`src/arch/x86_64/syscall/manager/signal_return.rs:31-40`, `src/process/signal/delivery/syscall_return.rs:22-51`) | For a pending signal with the default action: terminate, stop or continue (`src/process/signal/delivery/default.rs:43-70`). Nothing raises one except the paths above, which terminate directly |
 | Handler frames | `dispatch_one` calls `install_handler_frame` when the action is a handler (`src/process/signal/delivery/dispatch.rs:37-43`), which pushes a frame and rewrites the saved context (`src/process/signal/delivery/install.rs:25-53`) | Unreachable: `SignalState::set_action` (`src/process/signal/state/actions.rs:25-27`) has no caller and no system call installs a handler |
@@ -35,7 +35,7 @@ Ring 0 builds a user-visible structure from kernel state. `capture_user_context`
 ## Target design
 
 - The kernel has no signals. It has three events, each a fixed action or a message:
-  - **Fault**: delivered to the fault endpoint of the thread as a message carrying the fault kind, address and the registers saved at entry; with no fault endpoint, the process terminates with code `128 + n`, where `n` is the mapping of the today (`src/arch/trap/contract/signal.rs:20-29`), so exit codes stay the same.
+  - **Fault**: delivered to the fault endpoint of the thread as a message carrying the fault kind, address and the registers saved at entry; with no fault endpoint, the process terminates with code `128 + n`, where `n` is the mapping of the today (`src/arch/trap/contract/signal.rs:23-32`), so exit codes stay the same.
   - **Kill**: `process_kill(p, code)` on a Process capability with `Kill`; the code is the exit code.
   - **Timer**: `timer_arm` signals a notification bit; a capsule that wants alarm semantics waits on it.
 - Registers are read and written only from the frame the entry assembly saved, through `thread_read_regs` and `thread_write_regs` on a suspended or parked thread. The Linux personality `MkForeignContext` and `MkForeignSignal` become exactly those two calls.

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Poly1305: the incremental `Poly1305` state, its update and wipe, and
+//! the one-shot `poly1305_mac`.
+
 mod core;
 mod drop;
 mod types;

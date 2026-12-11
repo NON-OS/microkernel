@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_token_signing_key`: draws 32 random bytes, installs them as the
+//! capability token signing key, wipes the copy, and halts on failure.
+
 use crate::sys::serial;
 
 pub(super) fn init_token_signing_key() {

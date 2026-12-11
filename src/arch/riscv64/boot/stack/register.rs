@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `current_stack_pointer`: copies `sp` into a register and returns it.
+
 use core::arch::asm;
 
 pub(super) fn current_stack_pointer() -> u64 {

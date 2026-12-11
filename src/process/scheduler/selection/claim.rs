@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `claim`: moves a pid from `Ready` to `Running` under its state lock,
+//! refusing one still on or leaving another CPU or stopped by job control.
+
 use super::on_cpu::held_elsewhere;
 
 /// Take `pid` from `Ready` to `Running` under the state lock, reporting

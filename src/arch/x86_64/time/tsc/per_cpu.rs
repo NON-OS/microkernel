@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Per-CPU TSC offsets: `init_cpu` records the offset of a CPU from the boot
+//! TSC, `sync_with_bsp` refreshes it, `get_cpu_offset` and
+//! `read_synchronized` give an offset-corrected reading.
+
 use super::asm::rdtsc;
 use super::constants::MAX_CPUS;
 use super::error::{TscError, TscResult};

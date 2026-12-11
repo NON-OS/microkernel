@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The 8254 PIT driver: channel 0 system timer, channel 2 one-shots,
+//! speaker tones and TSC calibration, divisor conversions, tick-based
+//! sleeps, channel queries and statistics.
+
 mod access;
 mod calibrate;
 mod channel;

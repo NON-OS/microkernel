@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GF(2^12) polynomial helpers: `poly_eval`, `poly_degree`, `poly_gcd`
+//! and the `is_likely_irreducible` test.
+
 extern crate alloc;
 
 use super::super::gf::GF2m;

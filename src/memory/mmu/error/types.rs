@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MmuError`, the MMU failure cases (init, NX support, frame allocation,
+//! W^X, unmapped, no page table, large-page conflict), and `MmuResult`.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MmuError {
     NotInitialized,

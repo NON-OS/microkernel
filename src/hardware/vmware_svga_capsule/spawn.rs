@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_vmware_svga_capsule` spawns `driver.vmware_svga0`
+//! on port 4280, verified by the baked trust anchor; marks it alive.
+//! Caps: IPC, Memory, GraphicsSurfaceCreate, Driver, DeviceEnum, Mmio, Pio.
+
 use super::embed::{
     DRIVER_VMWARE_SVGA_ATTESTATION_BYTES, DRIVER_VMWARE_SVGA_ELF,
     DRIVER_VMWARE_SVGA_MANIFEST_BYTES, DRIVER_VMWARE_SVGA_NONOS_ID_CERT_BYTES,

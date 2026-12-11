@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_image_viewer_capsule` starts the image viewer app as
+//! `app.image_viewer` on port 4746 through the verified spawn path.
+
 use super::embed::{
     IMAGE_VIEWER_ATTESTATION_BYTES, IMAGE_VIEWER_ELF, IMAGE_VIEWER_MANIFEST_BYTES,
     IMAGE_VIEWER_NONOS_ID_CERT_BYTES,

@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The KASLR types: `Kaslr` (slide, entropy hash, boot nonce), the slide
+//! `Policy` with its default bounds, and the `Range` pair.
+
 use super::constants::*;
 use crate::memory::layout;
 

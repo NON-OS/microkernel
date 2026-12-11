@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `microkernel_main`: applies the install and loader refusals, holds the
+//! on-screen boot log briefly, creates the init process with its address
+//! space and kernel stack, and enters userspace through `run_init`.
+
 use crate::memory::paging::manager::api::create_address_space;
 use crate::process::core::{create_process, Priority, ProcessState, CURRENT_PID};
 use crate::sys::{boot_log, clock};

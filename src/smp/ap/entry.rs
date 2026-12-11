@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ap_entry`: the Rust entry from the AP trampoline; claims this start or
+//! parks if the boot CPU gave up, aligns the TSC, sets up the CPU, and
+//! moves on to going live.
+
 use crate::smp::state::CPU_DESCRIPTORS;
 
 /// Entered from the trampoline once this AP is in long mode on its own stack.

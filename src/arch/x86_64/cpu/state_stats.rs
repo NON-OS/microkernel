@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `CpuStats` and `get_stats`: CPUID and MSR access counts, TSC and core
+//! frequency, CPU count and the init flag.
+
 use super::cpuid::cpuid_calls;
 use super::frequency::{get_core_frequency, get_tsc_frequency};
 use super::msr::{msr_reads, msr_writes};

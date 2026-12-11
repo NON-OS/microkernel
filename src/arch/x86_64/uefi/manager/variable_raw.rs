@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `UefiManager::read_variable_raw`: reads a UEFI variable and returns
+//! its data without the attributes.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! X25519 syscalls: `handle_x25519_public` derives a public key and
+//! `handle_x25519_shared` computes a shared value through the crypto
+//! capsule, both gated on `Crypto`.
+
 use super::copy;
 use crate::capabilities::Capability;
 use crate::security::crypto_capsule::client;

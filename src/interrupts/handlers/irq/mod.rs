@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The device IRQ handlers installed in the IDT: keyboard, mouse and
+//! syscall, re-exported by those names.
+
 mod keyboard;
 mod mouse;
 mod syscall;

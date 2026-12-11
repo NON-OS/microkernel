@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init`: scans every PCI function once (later or racing calls wait for
+//! that scan) and logs the valid devices found to serial.
+
 use super::device::{device_exists, read_device};
 use super::types::{devices, put, MAX_DEVICES, SCAN};
 use crate::sys::serial;

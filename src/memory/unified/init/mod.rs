@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Unified VM bring-up: `init_unified_vm`, its once flag, the root entry
+//! count, and the low-half identity map teardown.
+
 mod clear_low_half;
 mod count_pml4_entries;
 mod run;

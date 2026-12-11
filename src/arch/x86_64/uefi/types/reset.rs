@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ResetType`: the EFI reset kinds (cold, warm, shutdown,
+//! platform-specific) with their `u32` conversions.
+
 use core::fmt;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]

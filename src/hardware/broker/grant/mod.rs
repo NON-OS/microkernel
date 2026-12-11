@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Broker MMIO grants: declares the drain, lookup, table, type and VA
+//! modules and re-exports `MmioGrant` and the grant table operations.
+
 mod drain;
 mod one;
 mod table;

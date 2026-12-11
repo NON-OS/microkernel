@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! xAPIC register access: `mmio_r32` and `mmio_w32` at compile-time checked
+//! offsets of the mapped LAPIC page; an access before the page is mapped
+//! is dropped and counted in `UNMAPPED_ACCESSES`.
+
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use core::sync::atomic::{AtomicU64, Ordering};
 

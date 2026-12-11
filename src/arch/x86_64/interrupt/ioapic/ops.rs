@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the I/O APIC operations: IRQ to GSI mapping, MSI claims,
+//! query and snapshot, route allocation and programming, and status.
+
 pub use super::ops_helpers::gsi_for_irq;
 pub use super::ops_msi::{claim_gsi_for_msi, release_gsi_from_msi};
 pub use super::ops_query::{query, restore, snapshot};

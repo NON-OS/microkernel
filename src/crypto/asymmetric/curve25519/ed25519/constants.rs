@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `D2`: twice the Edwards curve constant d, as a radix-2^51 field
+//! element, used by point addition.
+
 use super::super::FieldElement;
 
 pub(crate) const D2: FieldElement = FieldElement([

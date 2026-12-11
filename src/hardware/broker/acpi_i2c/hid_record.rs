@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `hid_record`: an ACPI-bus `DeviceRecord` for a firmware-declared I2C-HID
+//! device, packing slave address, descriptor register, host, GPIO interrupt,
+//! bus speed and info flags into record fields and bar 0.
+
 use crate::arch::firmware_table::devices::GpioController;
 use crate::arch::firmware_table::devices::I2cHidDevice;
 use crate::hardware::broker::class::ids;

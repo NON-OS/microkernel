@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `UefiManager` operations: firmware info, boot-verification and setup
+//! mode queries, `get_time` and `reset_system` through the runtime
+//! services table, cache invalidation and statistics.
+
 extern crate alloc;
 
 use core::ptr;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `enable_irq`: routes a legacy IRQ to a vector on the current CPU APIC
+//! id as an edge-triggered, active-high entry, with ACPI overrides applied.
+
 use super::set_irq::ioapic_set_irq;
 
 // Convenience wrapper: route `irq` to `vector` on this CPU (the boot CPU at

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The entropy capsule built-in image pieces: ELF, identity certificate,
+//! manifest and attestation trailer under `nonos-capsule-entropy`, with a
+//! compile-time non-empty check, and empty slices otherwise.
+
 #[cfg(feature = "nonos-capsule-entropy")]
 pub(super) const ENTROPY_ELF: crate::kernel_core::capsule_piece::Piece =
     crate::capsule_elf!("../../../userland/capsule_entropy/target/", "/release/entropy", "entropy");

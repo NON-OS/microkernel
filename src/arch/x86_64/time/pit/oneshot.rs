@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PIT channel 2 one-shots: `start_oneshot` programs a terminal-count
+//! delay (one pending at a time), `wait_oneshot` spins on the output with
+//! a timeout, and `oneshot_delay_us` does both.
+
 use super::conversion::period_us_to_divisor;
 use super::io::configure_channel_raw;
 use super::speaker::{enable_channel2_gate, get_channel2_output};

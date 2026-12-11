@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ProofSystem` capsule operations: `create_capsule` checks the region,
+//! hashes it and derives an access key; sealing records the change and
+//! audits it.
+
 use super::super::types::*;
 use super::helpers::get_timestamp;
 use super::state::ProofSystem;

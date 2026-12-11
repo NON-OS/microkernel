@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Task::run`: calls the task function or module entry point, adds the
+//! elapsed ticks to its runtime, and throttles a deadline task whose
+//! budget is spent.
+
 use super::deadline_types::DeadlineFlags;
 use super::task::Task;
 

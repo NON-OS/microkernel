@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! P-256 scalar encoding: `from_bytes` accepts 32 big-endian bytes below
+//! n, `to_bytes` writes them, `from_bytes_reduce` reduces any value mod n.
+
 use super::arithmetic::reduce;
 use super::compare::is_valid;
 use super::types::Scalar;

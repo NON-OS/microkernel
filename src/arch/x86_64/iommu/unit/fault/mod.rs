@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! VT-d fault reporting: record take and decode, status, the per-poll log
+//! budget, drain, counting and the timer-driven poll.
+
 mod budget;
 mod count;
 mod drain;

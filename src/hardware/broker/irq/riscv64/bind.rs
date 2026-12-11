@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! riscv64 IRQ `bind`: checks flags, source range (1..1023), PLIC presence
+//! and the claim, then binds the published source of the device to a slot and
+//! the trampoline at the default priority.
+
 use crate::arch::riscv64::plic;
 use crate::hardware::broker::claim;
 use crate::hardware::broker::irq::types::{IrqBindError, IrqBindRequest, IrqBindResult};

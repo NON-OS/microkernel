@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `blake3_hash`: the unified hash surface 32-byte BLAKE3 digest,
+//! forwarding to the BLAKE3 module.
+
 pub fn blake3_hash(data: &[u8]) -> [u8; 32] {
     crate::crypto::hash::blake3::blake3_hash(data)
 }

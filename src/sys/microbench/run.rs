@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `run`: measures counter overhead, then times IPC message build and
+//! validate at 64-byte and 1 KiB payloads and reports each case.
+
 use super::{counter_overhead, ipc_message, report::report};
 
 const ROUNDS: usize = 1024;

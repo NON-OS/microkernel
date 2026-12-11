@@ -47,9 +47,9 @@ src/ipc/
 | `try_enqueue_strict` | `src/ipc/nonos_inbox/enqueue.rs:29` | Budgeted enqueue; fails if over budget. |
 | `try_dequeue_existing` | `src/ipc/nonos_inbox/query.rs:28` | Pop one message from an inbox. |
 | `register_inbox` | `src/ipc/nonos_inbox/register.rs:32` | Create a named inbox for an owner pid. |
-| `struct IpcMessage` | `src/ipc/nonos_channel/message.rs:25` | The wire envelope (`validate_integrity` at `:71`). |
+| `struct IpcMessage` | `src/ipc/nonos_channel/message.rs:29` | The wire envelope (`validate_integrity` at `:71`). |
 | `route_admits` | `src/ipc/route_gate.rs:28` | Peer-list permission check before a send. |
-| `kernel_route_ipc_corr` | `src/ipc/kernel_ipc.rs:27` | Route a message to an inbox. |
+| `kernel_route_ipc_corr` | `src/ipc/kernel_ipc.rs:31` | Route a message to an inbox. |
 
 ## Wiring
 

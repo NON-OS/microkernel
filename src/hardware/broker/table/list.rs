@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Broker table queries: `list`, `list_by_class`, `list_shown` (zeroing
+//! window bases of records the caller does not hold), `contains` and
+//! per-device class, kind, flag and coherence lookups.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

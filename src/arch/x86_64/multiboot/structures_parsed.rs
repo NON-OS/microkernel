@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ModuleInfo` and a `ParsedMultibootInfo` layout gathering the command
+//! line, loader name, memory maps, framebuffer, modules and firmware tables.
+
 extern crate alloc;
 use super::structures_acpi::{AcpiRsdp, EfiMemoryDescriptor, SmbiosInfo};
 use super::structures_elf::{ApmTable, ElfSections};

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Phase`: the points a capsule launch passes in order, from cert and
+//! manifest checks to install, and with the trace feature the queue and
+//! the first syscall, surface and frame.
+
 /*
  * The points a launch passes, in the order it passes them. The first eight
  * happen inside the spawn call; the last three happen once the capsule runs

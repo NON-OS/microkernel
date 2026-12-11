@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PowerOff`: how the machine leaves this boot, shutdown or reboot.
+
 /// Which way the machine leaves this boot.
 ///
 /// Both ends of the machine, not just the quiet one: a warm reset keeps DRAM

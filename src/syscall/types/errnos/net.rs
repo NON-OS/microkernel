@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Errno constants 88 to 133: socket, network, key and other later Linux
+//! errors in their Linux numbering.
+
 // Network, security, and modern errnos 88..133.
 pub const ENOTSOCK: i32 = 88;
 pub const EDESTADDRREQ: i32 = 89;

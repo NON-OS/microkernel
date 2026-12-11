@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! VT-d domain lifecycle: `create_domain`, `destroy_domain` and the
+//! `DomainId` type.
+
 mod create_domain;
 mod destroy_domain;
 

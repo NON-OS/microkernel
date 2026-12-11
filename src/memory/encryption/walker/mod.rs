@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The C-bit page table walker: PML4, PDPT, PD and PT walks that set the
+//! SME C-bit on kernel mappings, then a TLB flush.
+
 mod apply_cbit_to_kernel_mappings;
 mod reload_cr3;
 mod set_cbit_on_pte;

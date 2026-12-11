@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BridgeConfigSpace`: type 1 header accessors for a PCI bridge:
+//! primary, secondary and subordinate buses, I/O and memory base and
+//! limit, memory window and bridge control.
+
 use super::super::constants::*;
 use super::super::error::Result;
 use super::super::types::PciAddress;

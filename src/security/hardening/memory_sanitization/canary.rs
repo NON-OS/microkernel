@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The stack canary: `init_stack_canary` draws it from the seeded RNG,
+//! `verify_stack_canary` compares a value against it, and
+//! `stack_canary_failed` logs, audits and halts on corruption.
+
 use super::state::STACK_CANARY;
 use core::sync::atomic::Ordering;
 

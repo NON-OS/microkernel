@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `get_char_bitmap`: the 8x16 glyph for an ASCII byte, chosen from the
+//! upper, lower, digit and symbol tables, with a default glyph otherwise.
+
 use super::{lower, num, special, sym, upper};
 
 pub(in crate::sys::boot_log) fn get_char_bitmap(ch: u8) -> [u8; 16] {

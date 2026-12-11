@@ -18,7 +18,7 @@ The USB Realtek RTL8153 and RTL8153B have their own capsule, `capsule_driver_rtl
 
 ### Identity and authority
 
-The driver takes vendor 0x10EC, device 0x8139, PCI class network, subclass Ethernet (`userland/capsule_driver_rtl8139/src/discover/support.rs:21-30`, `is_supported`; `userland/capsule_driver_rtl8139/src/constants/pci.rs:17-18`, `RTL8139_DEVICE_ID`). It is the one wired driver that uses port I/O alone: its [capability](../../overview/glossary-boot-root-record.md#capability-word) mask 0x198018 holds IPC, Memory, Driver, DeviceEnum, Dma and Pio, and no Mmio (`userland/capsule_driver_rtl8139/Capsule.mk:19`, `CAPSULE_REQUIRED_CAPS`). The kernel requests the same set and no Debug (`src/hardware/rtl8139_capsule/spawn.rs:51-59`, `requested_caps`), so its own log lines are dropped. The service is `driver.rtl8139_0` on port 4212 (`userland/capsule_driver_rtl8139/Capsule.mk:13`, `CAPSULE_SERVICE_ENDPOINT`).
+The driver takes vendor 0x10EC, device 0x8139, PCI class network, subclass Ethernet (`userland/capsule_driver_rtl8139/src/discover/support.rs:21-30`, `is_supported`; `userland/capsule_driver_rtl8139/src/constants/pci.rs:17-18`, `RTL8139_DEVICE_ID`). It is the one wired driver that uses port I/O alone: its [capability](../../overview/glossary-boot-root-record.md#capability-word) mask 0x198018 holds IPC, Memory, Driver, DeviceEnum, Dma and Pio, and no Mmio (`userland/capsule_driver_rtl8139/Capsule.mk:19`, `CAPSULE_REQUIRED_CAPS`). The kernel requests the same set and no Debug (`src/hardware/rtl8139_capsule/spawn.rs:55-63`, `requested_caps`), so its own log lines are dropped. The service is `driver.rtl8139_0` on port 4212 (`userland/capsule_driver_rtl8139/Capsule.mk:13`, `CAPSULE_SERVICE_ENDPOINT`).
 
 ### How it runs
 

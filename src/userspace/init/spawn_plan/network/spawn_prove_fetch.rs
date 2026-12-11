@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_prove_fetch` starts the `nonos.prove.fetch` capsule through
+//! `boot::capsule` when its feature is on.
+
 #[cfg(feature = "nonos-capsule-prove-fetch")]
 pub(super) fn spawn_prove_fetch() {
     use crate::userspace::capsule_prove_fetch as c;

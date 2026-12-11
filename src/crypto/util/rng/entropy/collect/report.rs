@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `report_entropy_sources`: prints one boot line naming the sources the
+//! RNG was seeded from (CPU entropy, CPU random, vouched firmware seed),
+//! naming an unvouched loader seed apart.
+
 use super::super::hardware::{has_cpu_entropy, has_cpu_random};
 use super::super::state::BOOTLOADER_ENTROPY_PROVIDED;
 use super::super::vouched::{vouched, Device};

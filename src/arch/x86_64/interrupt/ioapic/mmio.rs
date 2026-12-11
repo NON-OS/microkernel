@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! I/O APIC register access: `map_mmio`, and indexed reads and writes
+//! through IOREGSEL/IOWIN under the chip register lock, including
+//! redirection table entry reads and writes.
+
 use crate::memory::addr::{PhysAddr, VirtAddr};
 
 use super::constants::*;

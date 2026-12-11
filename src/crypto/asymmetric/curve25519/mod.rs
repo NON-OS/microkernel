@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Curve25519 arithmetic: the field element, Edwards points and the
+//! little-endian load/store helpers and `SQRT_M1` constant.
+
 #![allow(clippy::needless_range_loop)]
 
 mod ed25519;

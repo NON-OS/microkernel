@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sign_token`: fills a missing nonce and sets the token 64-byte tag
+//! over its material under the kernel signing key.
+
 use crate::capabilities::bits::caps_to_bits;
 
 use super::material::{mac64, token_material};

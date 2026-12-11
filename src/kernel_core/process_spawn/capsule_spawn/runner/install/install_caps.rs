@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `install_caps`, the cap install of every spawn: applies the workbench rule and
+//! boot profile to caps and envelope, records the grant bound and declared
+//! caps, marks withheld debug, and refuses spawns in a stopped workbench.
+
 use super::super::super::spec::SpawnError;
 use crate::process::caps as proc_caps;
 use crate::security::workbench::registry;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `clear_simd_exception`: clears the six MXCSR exception flags and loads
+//! the result back with LDMXCSR.
+
 use super::read_mxcsr::read_mxcsr;
 
 pub(crate) fn clear_simd_exception() {

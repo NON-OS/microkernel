@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Block device `read`: answers from the boot disk copy of the loader while it
+//! applies, else reads the selected backend; `read_on` and `head` serve the
+//! backend probe.
+
 use super::backend::Backend;
 use super::select::selected;
 use super::BlockDeviceError;

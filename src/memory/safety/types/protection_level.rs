@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ProtectionLevel`: the ordered checking levels `None`, `Basic`,
+//! `Paranoid` and `Cryptographic`.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ProtectionLevel {
     None,

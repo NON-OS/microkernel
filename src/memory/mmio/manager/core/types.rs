@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MmioManager`: the mapped regions keyed by virtual address, the free
+//! ranges of the MMIO window, and the initialized flag.
+
 extern crate alloc;
 
 use super::super::super::types::MmioRegion;

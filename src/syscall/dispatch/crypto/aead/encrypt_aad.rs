@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_crypto_encrypt_aad`: AEAD encrypt with associated data; reads a
+//! frame of AAD and plaintext from user memory and seals it in the crypto
+//! capsule.
+
 use super::{algorithm, constants::MAX_AEAD_PLAINTEXT, copy, frame};
 use crate::capabilities::Capability;
 use crate::syscall::dispatch::crypto::error::{map_capsule_error, CryptoErrorContext};

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `boot` wakes a freshly spawned window instance by delivering the NCTL
+//! focus-self frame as the desktop shell, retrying until it lands or a
+//! 3 second monotonic deadline passes.
+
 extern crate alloc;
 
 use alloc::format;

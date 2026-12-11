@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_calculator_capsule` starts the calculator app as `app.calculator`
+//! on port 4720 through the verified spawn path; `spawn_calculator_instance`
+//! opens one of 2 extra windows.
+
 use super::embed::{
     CALCULATOR_ATTESTATION_BYTES, CALCULATOR_ELF, CALCULATOR_MANIFEST_BYTES,
     CALCULATOR_NONOS_ID_CERT_BYTES,

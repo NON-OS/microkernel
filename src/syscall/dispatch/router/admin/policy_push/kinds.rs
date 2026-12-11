@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Policy push value kinds: bool, i8, string and bump, and the 63-byte
+//! string limit.
+
 pub(super) const KIND_BOOL: u32 = 1;
 pub(super) const KIND_I8: u32 = 2;
 pub(super) const KIND_STR: u32 = 3;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 assembly entry points: re-exports `_start` from `start.S` and
+//! `syscall_entry_asm` with `SYSCALL_FRAME_WORDS` from the syscall stub.
+
 mod start;
 mod syscall;
 

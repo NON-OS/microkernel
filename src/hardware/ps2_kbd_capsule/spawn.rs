@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_ps2_input_capsule`: starts the trust-anchor-verified PS/2
+//! keyboard driver capsule as `driver.ps2_kbd0` on port 4208, asking for IPC,
+//! Memory, Driver, DeviceEnum, Pio, Irq and InputSource.
+
 use super::client::REPLY_INBOX;
 use super::embed::{
     DRIVER_PS2_INPUT_ATTESTATION_BYTES, DRIVER_PS2_INPUT_ELF, DRIVER_PS2_INPUT_MANIFEST_BYTES,

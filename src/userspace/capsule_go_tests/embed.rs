@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Go test suite capsule baked ELF, ID cert, signed manifest and
+//! attestation trailer (`GO_TESTS_*`), empty without
+//! `nonos-capsule-go-tests`; an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-go-tests")]
 pub(crate) const GO_TESTS_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_go_tests/target/",

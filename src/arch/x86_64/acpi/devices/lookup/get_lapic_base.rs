@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `get_lapic_base`: the local APIC base address from the MADT.
+
 use crate::arch::x86_64::acpi::parser;
 
 pub fn get_lapic_base() -> Option<u64> {

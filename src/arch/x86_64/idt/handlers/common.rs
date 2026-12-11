@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `interrupt_dispatch`, called by the shared assembly entry in
+//! `vectors.S`: counts the vector and routes exceptions, legacy IRQs 32 to
+//! 47, vector 0x80 and all others to their handlers.
+
 use core::sync::atomic::Ordering;
 
 use super::dispatch::{handle_exception, handle_irq, handle_other, handle_syscall};

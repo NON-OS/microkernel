@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `check_revocation_epoch`: refuses a token older than the capsule
+//! current revocation epoch.
+
 use crate::capabilities::token::CapabilityToken;
 
 use super::context::ResolveContext;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SMM hardening steps: SMI source mitigations, Intel SMM runtime checks,
+//! and SMEP/SMAP enabling.
+
 mod mitigations;
 mod runtime;
 mod sandboxing;

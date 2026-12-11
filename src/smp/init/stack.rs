@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Per-CPU stack allocation: `allocate` maps fresh read-write frames for a
+//! CPU stack at its slot above `PERCPU_STACKS_BASE` and returns the base.
+
 use crate::memory::addr::VirtAddr;
 use crate::memory::nonos_layout as layout;
 use crate::memory::paging::types::PagePermissions;

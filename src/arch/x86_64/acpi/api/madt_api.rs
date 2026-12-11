@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ParsedMadt` and `parse_madt`: the LAPIC address, IO-APICs, interrupt
+//! overrides and NMI entries gathered from the parsed MADT.
+
 use alloc::vec::Vec;
 
 use crate::arch::x86_64::acpi::data::{InterruptOverride, IoApicInfo, NmiConfig};

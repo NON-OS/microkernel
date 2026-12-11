@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PCI BAR handling: decoding (checked and unchecked), enumeration, slot
+//! bookkeeping and address validation.
+
 mod decode;
 mod info;
 pub(crate) mod slots;

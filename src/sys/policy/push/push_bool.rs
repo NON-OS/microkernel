@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `push_bool`: applies a boolean policy field, kernel preemption or the
+//! keep-across-boots switch, rejecting other fields as the wrong type.
+
 use crate::sys::policy::field_id::PolicyField;
 use crate::sys::policy::kernel_preempt::set_kernel_preempt;
 

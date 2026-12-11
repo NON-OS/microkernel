@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `push_bool_arg`: reads one byte from user memory as a boolean and
+//! applies it to a policy field, returning EFAULT on a bad pointer.
+
 use crate::sys::policy::{push_bool, PolicyField};
 use crate::usercopy::{copy_from_user, validate_user_read};
 

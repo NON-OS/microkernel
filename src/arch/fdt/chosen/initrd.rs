@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Fdt::initrd` reads the `linux,initrd-start`/`-end` range from `/chosen`,
+//! refusing half a range; `Fdt::chosen_bytes` returns a raw property.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::parser::Fdt;
 

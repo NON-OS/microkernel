@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Local APIC constants: x2APIC MSR numbers, xAPIC MMIO register offsets,
+//! base MSR bits, SVR, LVT and timer mode bits, and ICR delivery fields.
+
 pub const IA32_APIC_BASE: u32 = 0x1B;
 pub const IA32_TSC_DEADLINE: u32 = 0x6E0;
 pub const IA32_X2APIC_APICID: u32 = 0x802;

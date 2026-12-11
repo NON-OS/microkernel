@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Surface release: drop one reference, release every surface a pid
+//! registered, or free a slot whose window was unmapped whole.
+
 mod release_owned_by_pid;
 mod release_surface;
 mod release_unmapped;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PLIC calls on the installed controller for the current hart: enable and
+//! disable a source, set priority or threshold, claim and complete.
+
 use super::{state, PlicResult};
 
 pub fn enable_irq(irq: u32) -> PlicResult<()> {

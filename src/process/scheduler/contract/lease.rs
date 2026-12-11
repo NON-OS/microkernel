@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SwitchLease`: a witness, minted only by `acquire` and only with
+//! interrupts disabled, that a context switch may proceed.
+
 use super::backend;
 
 /// Witness that the contract precondition held at construction time.

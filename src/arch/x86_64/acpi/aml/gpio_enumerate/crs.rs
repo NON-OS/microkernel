@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_gpio_crs`: keeps every Memory32Fixed window of a GPIO
+//! controller `_CRS` in order, dropping the template if any base is zero.
+
 use super::super::controller::{parse_extended_interrupt, parse_memory32_fixed};
 use super::super::crs::{resource_bytes, scan_large_descriptors, walk_large_descriptors};
 use super::super::types::GpioController;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_net_tcp_capsule` starts the TCP transport as `net.tcp` on port 4430
+//! through the verified spawn path.
+
 use super::embed::{
     NET_TCP_ATTESTATION_BYTES, NET_TCP_ELF, NET_TCP_MANIFEST_BYTES, NET_TCP_NONOS_ID_CERT_BYTES,
 };

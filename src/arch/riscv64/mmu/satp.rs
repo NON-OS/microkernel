@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `satp` access: read, write with `sfence.vma`, build from mode, ASID and
+//! root PPN, and decode the current ASID, PPN and mode.
+
 use core::arch::asm;
 
 use super::mode::MmuMode;

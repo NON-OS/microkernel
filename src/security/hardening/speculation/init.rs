@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Architecture-neutral speculation setup: `init` runs the x86_64 Spectre
+//! mitigations, and does nothing on aarch64, where each CPU sets its own
+//! mitigations before entering EL0.
+
 /// Detect what this CPU is vulnerable to and turn on what it supports.
 pub fn init() -> Result<(), &'static str> {
     #[cfg(target_arch = "x86_64")]

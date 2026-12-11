@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! HDA client `controller_info`: requests `OP_CONTROLLER_INFO` and decodes
+//! `HdaControllerInfo`, the global registers and stream counts.
+
 use super::super::capability::gate_call;
 use super::super::error::DriverHdaError;
 use super::super::protocol::{encode_request, CONTROLLER_INFO_PAYLOAD_LEN, OP_CONTROLLER_INFO};

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PageCopy` and `page`: for one page index of a segment plan, the
+//! the virtual address of the page, the offset into it and the file bytes to copy
+//! there, with overflow checks.
+
 use crate::elf::errors::ElfError;
 use crate::memory::addr::VirtAddr;
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `StackBank` and the static per-hart kernel and IRQ stacks, up to
+//! `MAX_HARTS`, handing out base and top addresses without references.
+
 use core::cell::UnsafeCell;
 
 use super::types::{IrqStack, KernelStack};

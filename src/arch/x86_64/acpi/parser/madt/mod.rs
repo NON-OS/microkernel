@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The MADT parser: entry types, the structure walk, per-record decoding,
+//! x2APIC entries and `parse_madt`.
+
 mod entries;
 mod parse;
 mod record;

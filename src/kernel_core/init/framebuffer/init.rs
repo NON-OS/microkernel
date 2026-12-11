@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_framebuffer` and `init_framebuffer_from`: validate the handed-over
+//! frame, program PAT for write combining, map it through the MMIO window,
+//! record the physical window and adopt it as `KernelFramebuffer`.
+
 use super::frame::frame;
 use super::log::log_handoff_fb;
 use super::marker::paint_mapped_marker;

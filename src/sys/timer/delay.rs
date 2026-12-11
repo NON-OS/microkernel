@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Busy-wait delays: `delay_us` and `delay_ms` spin on the cycle counter
+//! until the converted tick count passes, and `short_delay` spins briefly.
+
 use super::tsc::{ms_to_ticks, rdtsc, us_to_ticks};
 
 pub fn delay_us(us: u64) {

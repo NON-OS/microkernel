@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Table<N>`: a fixed set of 32-byte admission keys with `contains` and
+//! `insert`, evicting the oldest when full.
+
 /*
  * A fixed set of keys. When full, the oldest goes; there is no other
  * eviction and no way to put in anything but a 32-byte key.

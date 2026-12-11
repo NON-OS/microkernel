@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Polynomial`: n `i16` coefficients for NTRU, with construction and
+//! reduction mod q and mod 3.
+
 extern crate alloc;
 
 use super::super::{NTRU_N, NTRU_Q};

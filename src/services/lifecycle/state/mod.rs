@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `CapsuleState`: per-capsule pid, generation and restart accounting, split
+//! into constants, liveness, respawn policy and the type itself.
+
 mod constants;
 mod liveness;
 mod respawn;

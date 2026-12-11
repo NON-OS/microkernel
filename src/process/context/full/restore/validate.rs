@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Context::validate`: refuses a non-canonical RIP or RSP and a null RSP.
+
 use super::super::definition::Context;
 
 impl Context {

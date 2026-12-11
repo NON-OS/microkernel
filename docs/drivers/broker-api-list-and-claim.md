@@ -5,7 +5,7 @@ Part of [Broker API](broker-api.md).
 ## List and claim
 
 `mk_device_list(class, buf, count)` asks for one class, or every record with
-class 0, through `list_by_class` (`src/hardware/broker/table/list.rs:29-34`).
+class 0, through `list_by_class` (`src/hardware/broker/table/list.rs:33-38`).
 `sys_device_list` returns the number of records when `count` is 0 and copies at
 most `count` records otherwise (`src/syscall/microkernel/device.rs:40-65`). Most
 drivers in the tree pass a buffer of 128 records, as virtio-rng `MAX_DEVICES`
@@ -17,17 +17,17 @@ epoch](../overview/glossary-claim-epoch.md#claim-epoch) or a negative errno, and
 `sys_device_claim` answers -19 for an unknown device, -16 when another process
 holds it and -1 when the device cannot be confined
 (`src/syscall/microkernel/device.rs:67-82`). The broker `claim` does four
-things in order (`src/hardware/broker/claim/claim.rs:23-45`):
+things in order (`src/hardware/broker/claim/claim.rs:27-49`):
 
 1. It refuses a device someone already holds and records the caller with a fresh
    epoch.
 2. It attaches a PCI device to the caller [IOMMU
    domain](../overview/glossary-hardware-broker.md#iommu-domain) through `attach`, which gives a
    record with no PCI address, such as the PS/2 or an ACPI I2C record, no domain
-   (`src/hardware/broker/confine/attach.rs:30-101`).
+   (`src/hardware/broker/confine/attach.rs:34-105`).
 3. It brings a PCI function to power state D0 with `power_on_device`, because
    firmware may leave an LPSS function in D3 with its registers dead
-   (`src/hardware/broker/power.rs:20-30`).
+   (`src/hardware/broker/power.rs:23-33`).
 4. It clears Enable No Snoop in the PCIe Device Control register with
    `snoop_every_request`, so every DMA request snoops the CPU caches, and logs
    whether the bit stayed off (`src/hardware/broker/claim/no_snoop.rs:33-52`).

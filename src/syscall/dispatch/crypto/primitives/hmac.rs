@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_hmac_sha256`: the HMAC-SHA256 syscall; checks the `Crypto`
+//! capability, reads a key up to 256 bytes and data up to 64 KiB, and
+//! computes the tag through the crypto capsule.
+
 use super::copy;
 use crate::capabilities::Capability;
 use crate::security::crypto_capsule::client;

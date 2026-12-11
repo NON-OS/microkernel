@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BigUint::mod_pow`: constant-time modular exponentiation, through
+//! Montgomery form for odd moduli of 64 bits or more.
+
 use super::super::{BigUint, LIMB_BITS};
 
 impl BigUint {

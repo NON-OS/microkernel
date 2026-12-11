@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The physical allocator types: `AllocatorState`, `AllocFlags`, `Frame`
+//! and `PhysFrame` with conversions, and `ZoneStats`.
+
 mod allocator_state;
 mod flags;
 mod frame;

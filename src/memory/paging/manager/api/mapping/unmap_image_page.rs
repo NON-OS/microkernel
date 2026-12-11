@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `unmap_image_page`: unmaps a bootloader-mapped kernel image page the
+//! manager has no record of, used to make the stack guard pages absent.
+
 use super::super::globals::PAGING_MANAGER;
 use crate::arch::run_without_interrupts as without_interrupts;
 use crate::memory::addr::{PhysAddr, VirtAddr};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The GF(2^255-19) `FieldElement`: arithmetic, comparison,
+//! exponentiation and byte encoding in its child modules.
+
 mod arithmetic;
 mod compare;
 mod power;

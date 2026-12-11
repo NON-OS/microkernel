@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `map_memory` and `unmap_memory`: map a range with permissions from a
+//! `MemoryProtection` and `MemoryType` (user or uncached device as the type
+//! says), rolling back on failure.
+
 use super::super::layout;
 use super::super::paging::manager;
 use super::super::paging::types::PagePermissions;

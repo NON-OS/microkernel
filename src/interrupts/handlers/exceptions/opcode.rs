@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The #UD invalid opcode handler: dumps the trap and halts at once for a
+//! kernel fault; for a user fault logs, never reading user RIP bytes, and
+//! ends the process group.
+
 use x86_64::structures::idt::InterruptStackFrame;
 
 use super::context::{log_exception, ExceptionContext};

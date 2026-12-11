@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Region permission bits: `PERM_READ`, `PERM_WRITE` and `PERM_EXEC`.
+
 pub const PERM_READ: u32 = 1;
 pub const PERM_WRITE: u32 = 2;
 pub const PERM_EXEC: u32 = 4;

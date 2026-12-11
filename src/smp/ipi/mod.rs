@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Cross-CPU function calls: the IPI work queue, barriers and per-CPU locks,
+//! with `call_on_cpu`, `call_on_all`, `call_on_others`, `barrier_all` and
+//! their IPI handlers.
+
 pub mod operations;
 pub mod types;
 

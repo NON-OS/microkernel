@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `HARTS_ONLINE` and its readers: the online hart count, whether a hart is
+//! up, and a spin until a count is reached.
+
 use core::sync::atomic::{AtomicU32, Ordering};
 
 pub(super) static HARTS_ONLINE: AtomicU32 = AtomicU32::new(1);

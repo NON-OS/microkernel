@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The IDT handler layer: vector stubs, the common dispatcher, the trap
+//! contract bridge, port I/O helpers and `acknowledge_interrupt` (PIC EOI).
+
 mod common;
 mod contract_bridge;
 mod dispatch;

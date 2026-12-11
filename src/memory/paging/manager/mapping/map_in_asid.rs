@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `map_page_in_asid` and `map_page_fresh_in_asid`: install a leaf in a
+//! named address space through `map_leaf_in_asid`, record the mapping in
+//! the statistics, and return the pending flush.
+
 use crate::memory::addr::{PhysAddr, VirtAddr};
 
 use super::super::core::PagingManager;

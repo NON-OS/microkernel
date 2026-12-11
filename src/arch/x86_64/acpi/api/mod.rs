@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The public ACPI facade over the parser: core table queries, table
+//! lookups and the `madt` module.
+
 mod core;
 mod madt_api;
 mod tables;

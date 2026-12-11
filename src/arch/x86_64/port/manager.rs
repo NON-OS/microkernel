@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the port reservation manager: `PortManager`, the global
+//! `PORT_MANAGER` and its init, reserve, release and query functions.
+
 pub use super::manager_api::{
     init, is_initialized, is_reserved, release_range, reserve_range, PORT_MANAGER,
 };

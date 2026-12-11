@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! User mode constants: the x86_64 kernel and user segment selectors
+//! matching the GDT and SYSRET layout, user RFLAGS, stack sizes, and the
+//! user stack, heap and code base addresses.
+
 // Selector truth, mirrored from `arch::x86_64::gdt::constants`:
 //   GDT offset 0x08  kernel_code   → KERNEL_CS = 0x08
 //   GDT offset 0x10  kernel_data   → KERNEL_DS = 0x10

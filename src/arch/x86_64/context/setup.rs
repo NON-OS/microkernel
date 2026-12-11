@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `setup_initial_user_pcb_x86_64`: checks the entry point and user stack
+//! lie in the canonical low half, then stages the first iretq frame on the
+//! the PCB of the process as `pending_user_entry`; `SetupError` names the refusals.
+
 use crate::process::core::{Pid, PROCESS_TABLE};
 use crate::process::userspace::types::InterruptFrame;
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SMRAM layout constants: the legacy SMRAM window at 0xA0000, the SMM
+//! entry offset and the 32 and 64-bit save state offsets.
+
 pub const LEGACY_SMRAM_BASE: u64 = 0xA0000;
 pub const LEGACY_SMRAM_SIZE: u64 = 0x20000;
 pub const SMM_ENTRY_OFFSET: u64 = 0x8000;

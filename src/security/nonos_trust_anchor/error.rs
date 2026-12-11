@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `TrustAnchorDecodeError`: why a trust anchor policy blob failed to
+//! decode (truncation, trailing bytes, version, counts, key lengths,
+//! validity window, algorithm).
+
 use crate::crypto::asymmetric::alg_id::AlgIdError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

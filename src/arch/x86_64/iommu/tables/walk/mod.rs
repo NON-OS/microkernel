@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Second-level table walks: creating walks, lookup walks and `LeafSlot`.
+
 mod create;
 mod lookup;
 mod slot;

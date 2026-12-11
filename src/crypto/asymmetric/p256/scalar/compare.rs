@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! P-256 scalar predicates in constant time: `is_valid` (below n),
+//! `ct_is_high`, zero tests, `ct_select`, `ct_eq` and `negate`.
+
 use super::types::Scalar;
 
 #[inline]

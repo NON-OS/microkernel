@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_vfs_capsule`: checks the VFS pool capsule against the baked trust
+//! anchor and starts it as `vfs_pool` on port 4104, asking for IPC, Memory
+//! and StoreWrite.
+
 use super::embed::{VFS_ATTESTATION_BYTES, VFS_ELF, VFS_MANIFEST_BYTES, VFS_NONOS_ID_CERT_BYTES};
 use super::state;
 use crate::capabilities::Capability;

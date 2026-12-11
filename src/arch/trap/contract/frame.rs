@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `TrapFrame`: the portable view of a captured frame (IP, SP, user origin,
+//! cause and an optional syndrome) that each architecture implements.
+
 use super::cause::TrapCause;
 
 /// Portable view of a captured trap frame. The per-arch shim implements

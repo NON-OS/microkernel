@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Entropy counters: `ENTROPY_COUNTER` for the fallback mix and
+//! `BOOTLOADER_ENTROPY_PROVIDED`.
+
 use core::sync::atomic::{AtomicBool, AtomicU64};
 
 pub(crate) static ENTROPY_COUNTER: AtomicU64 = AtomicU64::new(0);

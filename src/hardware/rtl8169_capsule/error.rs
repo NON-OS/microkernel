@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `DriverRtl8169Error`: the failures a kernel call to the rtl8169 capsule
+//! reports, from a dead or stale capsule and denied access to bad arguments,
+//! an empty RX queue, transport faults and protocol mismatches.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DriverRtl8169Error {
     Dead,

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `deny_stray_writers`: scans every device table entry before a unit is
+//! enabled and refuses with `StrayWriter` if any would let a device write
+//! untranslated memory.
+
 use super::super::dte::{stray_writer, Dte};
 use super::super::error::AmdViError;
 use super::super::regs::DEV_TABLE_PAGES;

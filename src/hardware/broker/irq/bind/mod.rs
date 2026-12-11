@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86 IRQ bind path: IOAPIC INTx routing and PCI MSI and MSI-X
+//! programming with optional interrupt remapping; declares the steps and
+//! re-exports `bind` and teardown helpers.
+
 // x86-only: IO-APIC redirect (INTx) + PCI MSI-X capability program.
 #![cfg(target_arch = "x86_64")]
 

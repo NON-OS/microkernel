@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `GuardRegion`, an address range with its `GuardType` (stack guard, heap
+//! guard, red zone, canary).
+
 #[derive(Debug, Clone)]
 pub struct GuardRegion {
     pub start: u64,

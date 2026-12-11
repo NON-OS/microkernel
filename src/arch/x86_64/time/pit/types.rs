@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the PIT types: `AccessMode`, `Channel`, `Mode`, `PitError`,
+//! `PitResult`, `PitStatistics` and the internal `ChannelState`.
+
 pub use super::access::AccessMode;
 pub use super::channel::Channel;
 pub(super) use super::channel_state::ChannelState;

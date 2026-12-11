@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The SHAKE extendable-output functions: `Shake128` and `Shake256` over
+//! the Keccak sponge with caller-chosen output length, and the one-shot
+//! `shake128`/`shake256`.
+
 extern crate alloc;
 use alloc::vec::Vec;
 

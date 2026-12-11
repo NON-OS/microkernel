@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! TSC limits: `MAX_CPUS`, calibration interval and sample count, and
+//! the accepted frequency range `MIN_FREQUENCY` to `MAX_FREQUENCY`.
+
 pub const MAX_CPUS: usize = 256;
 
 pub const DEFAULT_CALIBRATION_MS: u32 = 50;

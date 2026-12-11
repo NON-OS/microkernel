@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `FrameAllocator` operations: `alloc` draws only from the `phys` bitmap,
+//! with no fallback bump region, and `dealloc` frees through it zeroed,
+//! both keeping the allocated count.
+
 use super::super::error::{FrameAllocError, FrameResult};
 use super::allocator::FrameAllocator;
 use crate::memory::addr::PhysAddr;

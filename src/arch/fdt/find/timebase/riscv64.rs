@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `find`: the RISC-V `timebase-frequency` from `/cpus`, falling back to
+//! the first per-CPU child value.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::parser::Fdt;
 use crate::arch::fdt::walker::Event;

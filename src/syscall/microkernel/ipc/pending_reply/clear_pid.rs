@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `clear_pid` runs at process teardown: it records the dead server as gone,
+//! marks every caller waiting on it abandoned (ESRCH), drops its own queued
+//! calls and request ids, and wakes the callers.
+
 use super::state::PENDING;
 
 /// `pid` died: every caller waiting on it is told at once (ESRCH, through

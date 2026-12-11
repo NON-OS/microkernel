@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Volume `stat`: resolves `path` and returns its size and whether it is a
+//! directory.
+
 use super::error::VolumeError;
 use super::state::VOLUME;
 use crate::fs::blockfs::{self, MODE_DIR};

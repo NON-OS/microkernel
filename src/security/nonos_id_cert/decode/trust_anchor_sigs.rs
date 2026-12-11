@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Trust anchor signature decode: one to `MAX_TRUST_ANCHOR_SIGNATURES`
+//! entries of algorithm and signature, checking each length matches the
+//! algorithm.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

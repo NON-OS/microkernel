@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Interface`: the register interface of a firmware-described device (SDHCI,
+//! xHCI, AHCI) and `class`, the broker class and PCI class codes it matches.
+
 use crate::hardware::broker::class::ids;
 
 /// The register interface a described device presents. The value is its

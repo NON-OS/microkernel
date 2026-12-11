@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PageStats`: atomic counts of tracked, mapped, dirty and locked pages and
+//! of page accesses, with increment, decrement and record methods.
+
 use core::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 
 pub struct PageStats {

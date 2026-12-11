@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BlockFsNode`: an inode generation, mode, ownership, link count, size,
+//! block count, timestamps, first record LBA and digest.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BlockFsNode {
     pub generation: u64,

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `KaslrError::as_str`: the fixed message text for each KASLR error variant.
+
 use super::types::KaslrError;
 
 impl KaslrError {

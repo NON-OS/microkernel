@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `caller_satisfies_inbox` decides whether the caller may write straight to
+//! the inbox of a pid: it must pass the gate of every endpoint that pid serves;
+//! a refusal logs a `CAP-DENY` line.
+
 use crate::capabilities::caps_to_bits;
 use crate::services::registry::caller_may_write_inbox;
 use crate::syscall::caps::current_caps_or_default;

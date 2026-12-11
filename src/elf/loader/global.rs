@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The global `ELF_LOADER` behind a spin mutex held for a whole load:
+//! `init_elf_loader`, `is_initialized`, `get_elf_loader` and
+//! `load_elf_entry_into`.
+
 use spin::Once;
 
 use crate::elf::errors::ElfError;

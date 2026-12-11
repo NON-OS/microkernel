@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Context` restore helpers: canonical and user address checks, RFLAGS
+//! sanitizing, validation, and `restore`.
+
 mod consts;
 mod is_canonical;
 mod is_user_space_addr;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The BusLogic SCSI driver capsule built-in ELF, ID certificate, manifest
+//! and attestation trailer under `nonos-capsule-driver-buslogic`; empty
+//! without it, and an empty piece fails the build.
+
 #[cfg(feature = "nonos-capsule-driver-buslogic")]
 pub(super) const DRIVER_BUSLOGIC_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_buslogic/target/",

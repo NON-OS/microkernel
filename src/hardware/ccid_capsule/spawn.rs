@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_ccid_capsule`: checks the USB smart card (CCID) driver
+//! capsule against the baked trust anchor and starts it as `driver.ccid0` on
+//! port 4524, asking for IPC and Memory.
+
 use super::embed::{
     DRIVER_CCID_ATTESTATION_BYTES, DRIVER_CCID_ELF, DRIVER_CCID_MANIFEST_BYTES,
     DRIVER_CCID_NONOS_ID_CERT_BYTES,

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `TimerInfo`: the architected timer INTIDs per variant, zero when
+//! absent, and the node `clock-frequency` for unprogrammed CNTFRQ_EL0.
+
 // Intids resolved from the architected-timer node. Zero means the
 // corresponding variant was not present in the DTB. EL1 kernels use
 // `nonsecure_phys_intid` (CNTP_*_EL0) unless explicitly running under

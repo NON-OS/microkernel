@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Console calls on the recorded 16550: `init_uart` (115200 baud), `putc`,
+//! `puts` and `getc`; init failure halts the hart.
+
 use super::super::state;
 use super::device::Ns16550;
 

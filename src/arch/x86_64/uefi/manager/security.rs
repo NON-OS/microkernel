@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `UefiManager` image-hash checks: reads and parses the `db` and `dbx`
+//! signature databases, `verify_hash` rejects revoked or unlisted hashes,
+//! and `authorize_hash`/`revoke_hash` append in setup mode only.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

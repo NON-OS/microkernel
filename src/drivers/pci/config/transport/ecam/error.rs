@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `EcamError`: why an ECAM window was not published: no free slot, an
+//! overlap with a published window buses, or an empty window.
+
 /// Why a window was not published. Each is the producer to report: the
 /// buses it described stay unreachable through ECAM.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_toolkit_capsule` starts the UI toolkit service as `toolkit` on port
+//! 4610 through the verified spawn path.
+
 use super::embed::{
     TOOLKIT_ATTESTATION_BYTES, TOOLKIT_ELF, TOOLKIT_MANIFEST_BYTES, TOOLKIT_NONOS_ID_CERT_BYTES,
 };

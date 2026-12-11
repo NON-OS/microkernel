@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The interrupt layer local APIC front: `init`, `send_eoi` and
+//! `is_enabled`, each forwarding to `crate::sys::apic`.
+
 mod eoi;
 mod init;
 mod query;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_shootdown_ipi`: serves the round in progress if this CPU is a
+//! target, clearing the pending flag before acking; NMI-callable, so it
+//! takes no lock, allocates nothing and names the CPU by APIC id.
+
 use core::sync::atomic::Ordering;
 
 use super::request::{REQ_PAGES, REQ_PENDING_ACKS, REQ_VA};

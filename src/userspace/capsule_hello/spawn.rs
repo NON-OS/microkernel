@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_hello_capsule` starts the hello window app as `app.hello` on port
+//! 4810 through the verified spawn path.
+
 use super::embed::{
     HELLO_ATTESTATION_BYTES, HELLO_ELF, HELLO_MANIFEST_BYTES, HELLO_NONOS_ID_CERT_BYTES,
 };

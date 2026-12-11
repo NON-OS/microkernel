@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `metadata`: fetches a key 36-byte record from the keyring capsule and
+//! decodes it into `KeyMetadata` (id, type, size, holder pid, times, uses,
+//! lock flag).
+
 use super::super::capability;
 use super::super::error::KeyringCapsuleError;
 use super::super::protocol::encode_metadata;

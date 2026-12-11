@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SBI extension discovery: the `Extension` ids, `SbiCapabilities` and
+//! `has_*` probes for timer, IPI, RFENCE, HSM, SRST, PMU, DBCN and SUSP.
+
 mod capabilities;
 mod extension;
 mod query;

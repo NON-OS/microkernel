@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Selectors`, the standard kernel, user and TSS selectors, and `GdtStats`
+//! with `get_stats` reading the GDT counters and init flag.
+
 use crate::arch::x86_64::gdt::constants::*;
 use crate::arch::x86_64::gdt::state::*;
 use core::sync::atomic::Ordering;

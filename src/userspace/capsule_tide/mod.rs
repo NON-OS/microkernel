@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Tide engine capsule, service `engine.tide`: its baked artifacts, the
+//! spawn entry and its lifecycle state.
+
 mod embed;
 mod grant;
 mod spawn;

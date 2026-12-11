@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Device-tree PCI host discovery: the ECAM host, `bus-range`, INTx
+//! `interrupt-map` parsing and requester-id maps.
+
 mod bus_range;
 mod find;
 mod info;

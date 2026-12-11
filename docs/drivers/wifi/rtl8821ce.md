@@ -16,7 +16,7 @@ The kernel starts the capsule only when the boot PCI scan found 10ec:b821 or 10e
 
 ## Authority
 
-The [manifest](../../overview/glossary-linux-personality.md#manifest) asks for the [capability](../../overview/glossary-boot-root-record.md#capability-word) mask 0xB8018: IPC, Memory, Driver, DeviceEnum, Mmio and Dma, with Debug (0x100) optional (`userland/capsule_driver_rtl8821ce/Capsule.mk:27-30`, `CAPSULE_REQUIRED_CAPS`, `CAPSULE_OPTIONAL_CAPS`). The spawn request of the kernel matches it and adds Debug only through `serial_debug_cap` (`src/hardware/rtl8821ce_capsule/spawn.rs:50-56`, `requested_caps`), which returns Debug only in a build with the `capsule-serial-debug` feature (`src/capabilities/serial_debug.rs:37-50`, `serial_debug_cap`).
+The [manifest](../../overview/glossary-linux-personality.md#manifest) asks for the [capability](../../overview/glossary-boot-root-record.md#capability-word) mask 0xB8018: IPC, Memory, Driver, DeviceEnum, Mmio and Dma, with Debug (0x100) optional (`userland/capsule_driver_rtl8821ce/Capsule.mk:27-30`, `CAPSULE_REQUIRED_CAPS`, `CAPSULE_OPTIONAL_CAPS`). The spawn request of the kernel matches it and adds Debug only through `serial_debug_cap` (`src/hardware/rtl8821ce_capsule/spawn.rs:54-60`, `requested_caps`), which returns Debug only in a build with the `capsule-serial-debug` feature (`src/capabilities/serial_debug.rs:37-50`, `serial_debug_cap`).
 
 - No Irq: the driver polls its rings and binds no interrupt.
 - No Crypto: `CryptoRandom`, which draws the station address, the handshake nonce and the SAE secrets, is open to every capsule.

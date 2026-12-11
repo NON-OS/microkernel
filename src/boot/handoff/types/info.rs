@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `repr(C)` handoff records: `AcpiInfo` (RSDP), `SmbiosInfo`, the
+//! loaded `Module` list and `Timing`.
+
 #[repr(C)]
 #[derive(Debug, Clone, Copy, Default)]
 pub struct AcpiInfo {

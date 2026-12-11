@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `call_on_stack` for aarch64: switches SP to the aligned verify stack,
+//! saving the SP of the caller there, calls the trampoline through x16 and
+//! restores SP.
+
 use super::dedicated::{trampoline, VerifyCall};
 
 /// The SP of the caller is kept on the verify stack itself, below its top,

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! P-384 ECDSA `verify`: checks a 96-byte r||s signature over a SHA-384
+//! hash against a 97-byte uncompressed key, carrying a validity mask
+//! through each step.
+
 use super::{AffinePoint, PublicKey, Scalar, Signature};
 
 /// ECDSA verification over P-384.

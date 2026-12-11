@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `free_vector`: returns an I/O APIC vector to the allocator.
+
 use super::super::state::VEC_ALLOC;
 
 pub fn free_vector(vec: u8) {

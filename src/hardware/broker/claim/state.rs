@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Claim table state: the `CLAIMS` vector, `claims` locking it while serving
+//! TLB shootdowns, and the `EPOCH` counter behind `next_epoch`.
+
 extern crate alloc;
 
 use super::types::Claim;

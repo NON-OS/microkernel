@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The 8259 PIC `send_eoi`: writes EOI to the slave for IRQs 8 to 15, then
+//! always to the master.
+
 use x86_64::instructions::port::Port;
 
 use super::commands::EOI;

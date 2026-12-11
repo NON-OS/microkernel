@@ -11,6 +11,9 @@
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 // GNU Affero General Public License for more details.
 
+//! `input_post_blip`: advances an on-screen marker once per input event a
+//! driver posts to the kernel.
+
 use core::sync::atomic::{AtomicU32, Ordering};
 
 use super::paint_blip::paint_blip;

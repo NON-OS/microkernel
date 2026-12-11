@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `CapsuleVerifySummary`: the consent summary written back by
+//! `sys_capsule_verify`; `fill` sets install caps, trust tier, and the
+//! service name and namespace from the verified manifest.
+
 use super::verify::Verified;
 use crate::kernel_core::process_spawn::capsule_spawn::Tier;
 use crate::security::capsule_manifest::EndpointKind;

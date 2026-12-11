@@ -6,6 +6,9 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! `spawn_driver_i2c_hid_capsule` starts the I2C HID input driver as
+//! `driver.i2c_hid0` on port 4232 through the verified spawn path.
+
 use super::embed::{
     DRIVER_I2C_HID_ATTESTATION_BYTES, DRIVER_I2C_HID_ELF, DRIVER_I2C_HID_MANIFEST_BYTES,
     DRIVER_I2C_HID_NONOS_ID_CERT_BYTES,

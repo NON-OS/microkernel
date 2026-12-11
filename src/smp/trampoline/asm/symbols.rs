@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Linker symbols of the AP trampoline: start and end, and the PML4,
+//! stack, entry, CPU id and ready fields patched per AP.
+
 extern "C" {
     pub(in crate::smp::trampoline) static nonos_ap_trampoline_start: u8;
     pub(in crate::smp::trampoline) static nonos_ap_trampoline_end: u8;

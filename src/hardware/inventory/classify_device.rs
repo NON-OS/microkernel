@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `classify_device`: the `HardwareFamily` of one broker record, adding to
+//! `classify_family` the ACPI SD host case, the BAR5 check for RAID-mode
+//! AHCI and the port window check for SVGA II.
+
 use super::classify::classify_family;
 use super::classify_display::svga_ports;
 use super::family::HardwareFamily;

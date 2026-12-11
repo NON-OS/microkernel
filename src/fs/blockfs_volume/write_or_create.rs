@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Volume `write_or_create`: under one write hold, checks whether `path`
+//! exists, asks the import guard with the matching verb, creates the file
+//! if needed and writes `data`.
+
 use super::error::VolumeError;
 use super::state::VOLUME;
 use crate::fs::blockfs::{self, BlockFsError, MODE_FILE};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The saved execution point of the scheduler: `Context` from the x86_64 `full`
+//! module or the aarch64 and riscv64 arch contexts, plus `CpuContext`.
+
 mod cpu_context;
 // `full` saves and restores the x86_64 register file from naked functions, which
 // are emitted whatever the body says, so the gate has to sit on the module. The

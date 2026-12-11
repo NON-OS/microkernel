@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `give_back`: returns a freed run to the uncached, low-32-bit or display
+//! pool that owns it, false when none does; a refused free is logged and
+//! its frames kept.
+
 use super::display_free;
 use super::low32_free::{low32_free, low32_owns};
 use super::uncached::{uncached_free, uncached_owns};

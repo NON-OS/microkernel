@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! aarch64 IRQ trampoline `handle`: bumps the pending count of the grant, masks
+//! a line until `MkIrqAck`, and try-wakes the waiting process.
+
 use core::sync::atomic::Ordering;
 
 use crate::arch::aarch64::gic;

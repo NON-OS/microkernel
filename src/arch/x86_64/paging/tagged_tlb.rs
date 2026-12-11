@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `supports_tagged_invalidation`: true only when the CPU has both PCID
+//! and INVPCID, logging which one is missing otherwise.
+
 /// PCID in leaf 1, and the `invpcid` instruction that makes it useful in
 /// leaf 7. Both are needed: a CPU that tags entries but cannot invalidate by
 /// tag leaves no way to retire one address space, so the pair is reported as

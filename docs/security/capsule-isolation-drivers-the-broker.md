@@ -20,7 +20,7 @@ own bit, starting with `can_device_enum` for the device list
 `claim` refuses a device another capsule already holds, moves the device into
 the claiming capsule [IOMMU domain](../overview/glossary-hardware-broker.md#iommu-domain)
 before powering it, and sets it so that no request it makes is no-snoop
-(`src/hardware/broker/claim/claim.rs:23-45`). The domain maps nothing until
+(`src/hardware/broker/claim/claim.rs:27-49`). The domain maps nothing until
 `MkDmaMap` grants a buffer, so the device reaches that the buffers of the capsule and
 faults on everything else (`src/hardware/broker/confine/mod.rs`).
 

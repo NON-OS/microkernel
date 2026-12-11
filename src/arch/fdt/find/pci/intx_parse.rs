@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `interrupt_map`: the ECAM host `interrupt-map` and mask as an
+//! `IntxMap`; any entry that is not a GIC SPI refuses the whole map.
+
 use crate::arch::fdt::endian::be_u32;
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::parser::Fdt;

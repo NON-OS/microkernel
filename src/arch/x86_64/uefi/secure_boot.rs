@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The UEFI boot-verification surface: re-exports the hash authorize,
+//! revoke and verify operations, the enabled and setup-mode queries
+//! and the PK, KEK, db and dbx status record.
+
 pub use super::secure_boot_ops::{
     authorize_hash, get_authorized_hashes, get_revoked_hashes, get_status, is_enabled,
     is_setup_mode, revoke_hash, revoke_signature, verify_hash,

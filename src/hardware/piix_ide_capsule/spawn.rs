@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_piix_ide_capsule`: checks the PIIX IDE driver capsule
+//! against the baked trust anchor and starts it as `driver.piix_ide0` on port
+//! 4288, asking for CoreExec, IPC, Memory, Driver, DeviceEnum, Dma and Pio.
+
 use super::embed::{
     DRIVER_PIIX_IDE_ATTESTATION_BYTES, DRIVER_PIIX_IDE_ELF, DRIVER_PIIX_IDE_MANIFEST_BYTES,
     DRIVER_PIIX_IDE_NONOS_ID_CERT_BYTES,

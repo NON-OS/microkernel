@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `start_secondary_harts`: starts every non-boot hart through SBI HSM on
+//! its own kernel stack and waits until all are online.
+
 use core::sync::atomic::Ordering;
 
 use crate::arch::riscv64::asm::_riscv64_secondary_start;

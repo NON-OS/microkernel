@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The SBI base extension: the raw `sbi_call`, `SbiRet`, implementation
+//! names and the version, id and extension-probe queries.
+
 mod call;
 mod constants;
 mod name;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_file_manager_capsule` starts the file manager app as
+//! `app.file_manager` on port 4724 through the verified spawn path;
+//! `spawn_file_manager_instance` opens one of 2 extra windows.
+
 use super::embed::{
     FILE_MANAGER_ATTESTATION_BYTES, FILE_MANAGER_ELF, FILE_MANAGER_MANIFEST_BYTES,
     FILE_MANAGER_NONOS_ID_CERT_BYTES,

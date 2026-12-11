@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SmmManager::initialize`: detects the CPU vendor, SMRAM regions and
+//! handlers, then enables vendor protection, once.
+
 use core::sync::atomic::Ordering;
 
 use super::state::SmmManager;

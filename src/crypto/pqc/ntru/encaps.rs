@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ntru_encaps`: samples ternary m and r, forms c = r*h + m mod q and
+//! hashes m into the shared secret.
+
 use super::poly::{hash_to_shared_secret, sample_ternary, Polynomial};
 use super::{NtruCiphertext, NtruPublicKey, NTRU_SHARED_SECRET_BYTES, NTRU_WEIGHT};
 

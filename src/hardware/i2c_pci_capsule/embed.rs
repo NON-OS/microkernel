@@ -6,6 +6,10 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! The PCI I2C controller driver capsule built-in ELF, ID certificate,
+//! manifest and attestation trailer under `nonos-capsule-driver-i2c-pci`;
+//! empty without it, and an empty piece fails the build.
+
 #[cfg(feature = "nonos-capsule-driver-i2c-pci")]
 pub(super) const DRIVER_I2C_PCI_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_i2c_pci/target/",

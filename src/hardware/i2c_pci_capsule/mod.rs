@@ -6,6 +6,9 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! The PCI I2C controller driver capsule: declares `embed`, `spawn` and
+//! `state` and re-exports `spawn_driver_i2c_pci_capsule` and `shared_state`.
+
 mod embed;
 mod spawn;
 mod state;

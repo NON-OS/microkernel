@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `alloc_impl`, the allocation path behind `GlobalAlloc::alloc`: pads the
+//! layout for an `AllocationHeader` and a trailing canary, aligns the data
+//! pointer, and writes the header and canary around the returned block.
+
 use super::super::constants::MIN_ALIGNMENT;
 use super::allocator::SecureHeapAllocator;
 use super::header::{data_offset, AllocationHeader};

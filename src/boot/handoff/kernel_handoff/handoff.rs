@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `KernelHandoff`: the architecture-neutral boot record of memory, CPU
+//! topology, early console, framebuffer, timing, measurement and
+//! arch-specific data.
+
 use super::arch::ArchSpecificHandoff;
 use super::console::EarlyConsole;
 use super::cpu::CpuTopology;

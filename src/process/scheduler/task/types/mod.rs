@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The task type modules: affinity, deadline types, priority and policy,
+//! `Task`, and its run method.
+
 mod affinity;
 mod deadline_types;
 mod priority;

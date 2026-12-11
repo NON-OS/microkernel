@@ -11,6 +11,10 @@
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 // GNU Affero General Public License for more details.
 
+//! The timer heartbeat `on_tick`: every tenth tick redraws the input bars
+//! and steps a corner square through the palette, so a frozen or slow
+//! color shows a stopped or miscalibrated tick.
+
 use core::sync::atomic::{AtomicU32, Ordering};
 
 use super::consts::{PALETTE, SIZE, X0, Y0};

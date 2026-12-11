@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_task_switch_fpu`: the #NM case with CR0.TS set; clears TS so FP
+//! and SSE instructions run again.
+
 use x86_64::registers::control::{Cr0, Cr0Flags};
 
 pub(crate) fn handle_task_switch_fpu() {

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `IrqMutex::try_lock`: disables interrupts, tries the inner lock, and
+//! restores interrupts at once when the lock is busy.
+
 use crate::arch::cpu::{disable_interrupts, enable_interrupts, interrupts_enabled};
 use core::mem::ManuallyDrop;
 

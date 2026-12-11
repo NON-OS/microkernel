@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The input probe fleet: input router, compositor and the input probe
+//! capsule, each through `boot::capsule` when its feature is on.
+
 pub(super) fn spawn() {
     spawn_input_router();
     spawn_compositor();

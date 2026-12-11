@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `resume_kernel_thread`: resumes at CPL 0 a context parked in
+//! `INTERRUPT_SAVED_CONTEXTS` by preemption or yield, after loading the
+//! task kernel stack, address space and FPU state.
+
 use alloc::sync::Arc;
 use core::sync::atomic::Ordering;
 

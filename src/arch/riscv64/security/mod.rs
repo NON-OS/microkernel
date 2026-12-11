@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! riscv64 supervisor hardening: the software shadow-stack CFI module and
+//! `init_all`, which turns it on at boot.
+
 pub mod cfi;
 mod init;
 

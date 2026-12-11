@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Boot state getters: `boot_stage`, `boot_error`, `is_boot_complete`,
+//! `boot_tsc`, the exception counter, `simd_support` and `kernel_stack`,
+//! each a thin read of the boot `state` or validation module.
+
 use super::error::BootError;
 use super::stage::BootStage;
 use super::state;

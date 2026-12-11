@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Serial print calls: `print` and `passthrough` write bytes under the
+//! serial lock, and `line` and `line_unkept` write a whole line from column
+//! zero, the latter kept out of the tail.
+
 use super::core::{with_serial_lock, write_byte, write_byte_unkept};
 
 fn emit(s: &[u8]) {

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_ipc_send_to_pid`: delivers a message to a pid `proc.<pid>` inbox
+//! after the peer-list and inbox capability checks, recording the sender in
+//! the envelope for a follow-up reply.
+
 extern crate alloc;
 
 use crate::ipc::nonos_channel::IpcMessage;

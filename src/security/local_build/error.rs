@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `LocalBuildError`: no local build identity, or a requested capability a
+//! local tag may not carry, with `as_str` messages.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LocalBuildError {
     NoIdentity,

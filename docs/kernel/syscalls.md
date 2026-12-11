@@ -4,9 +4,9 @@ How a system call travels from a [capsule](../overview/glossary-boot-root-record
 
 ## Numbers are tags
 
-A system call number is four ASCII letters packed into a `u64` by `tag4`, first letter in the lowest byte (`src/syscall/abi/tag.rs:17-22`). These are the [syscall tags](../overview/glossary-stark-proof.md#syscall-tag). `MkIpcSend` is `MISD`, which is `0x4453494D` (`abi/syscalls.toml:150`), and a memory dump of the number reads `MISD`.
+A system call number is four ASCII letters packed into a `u64` by `tag4`, first letter in the lowest byte (`src/syscall/abi/tag.rs:20-25`). These are the [syscall tags](../overview/glossary-stark-proof.md#syscall-tag). `MkIpcSend` is `MISD`, which is `0x4453494D` (`abi/syscalls.toml:150`), and a memory dump of the number reads `MISD`.
 
-`SyscallNumber::from_u64` calls `lookup_id`, which searches the registry (`src/syscall/abi/mod.rs:31-40`). A number that is not there gets `ENOSYS`, -38, unless the caller is a Linux guest, described below.
+`SyscallNumber::from_u64` calls `lookup_id`, which searches the registry (`src/syscall/abi/mod.rs:34-43`). A number that is not there gets `ENOSYS`, -38, unless the caller is a Linux guest, described below.
 
 ## Calling convention
 
@@ -56,23 +56,23 @@ flowchart TD
 1. At boot each CPU runs `program_this_cpu`, which writes `STAR`, points `LSTAR` at `syscall_entry_asm`, sets the flag mask, enables `EFER.SCE`, and reads `STAR` back to confirm the selectors (`src/arch/x86_64/syscall/manager/program.rs:23-47`). `init_ap` refuses to program an [application processor](../overview/glossary-amnesic-boot.md#application-processor) before the boot CPU has passed those checks (`src/arch/x86_64/syscall/manager/init.rs:40-49`).
 2. `setup_fmask` makes the CPU clear `IF`, `TF`, `DF` and `AC` on every entry, so the kernel starts with interrupts off (`src/arch/x86_64/syscall/msr.rs:108-111`).
 3. `syscall_entry_asm` swaps to the kernel `GS` base, clears the direction flag, moves to the kernel stack the per CPU block records for the running process and saves the registers of the caller; it refuses to assemble if the count differs from `SYSCALL_FRAME_WORDS` (`src/arch/x86_64/asm/syscall.S:29-69`). That count is 17 words, set in `SYSCALL_FRAME_WORDS` (`src/arch/x86_64/asm/syscall_frame.inc:4`).
-4. `syscall_handler` first runs `kernel_entry`, which fills the return stack buffer and sets IBRS where the CPU has it (`kernel_entry_mitigations`, `src/security/hardening/spectre_mitigations/hooks.rs:22-26`), then decodes the number with `SyscallNumber::from_u64`, counts the call and hands it to the contract dispatch (`src/arch/x86_64/syscall/manager/entry.rs:23-61`).
+4. `syscall_handler` first runs `kernel_entry`, which fills the return stack buffer and sets IBRS where the CPU has it (`kernel_entry_mitigations`, `src/security/hardening/spectre_mitigations/hooks.rs:25-29`), then decodes the number with `SyscallNumber::from_u64`, counts the call and hands it to the contract dispatch (`src/arch/x86_64/syscall/manager/entry.rs:23-61`).
 5. An unknown number goes to `redirect` (`src/arch/x86_64/syscall/manager/entry.rs:38-53`). For a process hosted under the [Linux personality](../overview/glossary-linux-personality.md#linux-personality), `redirect` parks the call and wakes the supervising capsule, which answers it; for any other process it returns nothing and the call gets `ENOSYS` (`src/process/foreign/trap.rs:28-41`).
 6. On the way out the entry code restores every register it saved, from the frame, in reverse, with nothing called in between, and sets `IF` in the returned flags (`src/arch/x86_64/asm/syscall.S:98-133`; `userland/kernel_proofs/src/syscall_frame_tests.rs` holds the order). It returns with `sysretq` only when bits 63 to 47 of the return address are clear, and with `iretq` otherwise, because `sysretq` faults in ring 0 on a non-canonical address (`src/arch/x86_64/asm/syscall.S:135-158`).
 
 ## Dispatch and the capability check
 
-`dispatch` is the single way into the handlers: it runs `Capability::resolve` and returns `EPERM` when the caller token does not admit the call (`src/syscall/contract/dispatch.rs:25-40`). The five checks inside `resolve` are on [Capabilities](capabilities.md).
+`dispatch` is the single way into the handlers: it runs `Capability::resolve` and returns `EPERM` when the caller token does not admit the call (`src/syscall/contract/dispatch.rs:29-44`). The five checks inside `resolve` are on [Capabilities](capabilities.md).
 
-`handle_syscall_dispatch` counts every call, successes and failures, and writes an audit record when the handler asks for one (`src/syscall/dispatch/router/entry.rs:29-52`). `dispatch_syscall` then picks the family: the 12 crypto calls, the admin calls, the 154 calls `microkernel_ops` matches, the graphics query, the 6 surface calls and the 3 input calls (`src/syscall/dispatch/router/dispatch_fn.rs:22-59`). The 154 are listed in `matches`, in four parts (`src/syscall/dispatch/router/microkernel_ops.rs:25-27`, `src/syscall/dispatch/router/microkernel_ops/`).
+`handle_syscall_dispatch` counts every call, successes and failures, and writes an audit record when the handler asks for one (`src/syscall/dispatch/router/entry.rs:33-56`). `dispatch_syscall` then picks the family: the 12 crypto calls, the admin calls, the 154 calls `microkernel_ops` matches, the graphics query, the 6 surface calls and the 3 input calls (`src/syscall/dispatch/router/dispatch_fn.rs:26-63`). The 154 are listed in `matches`, in four parts (`src/syscall/dispatch/router/microkernel_ops.rs:28-30`, `src/syscall/dispatch/router/microkernel_ops/`).
 
-A microkernel call goes to `dispatch_microkernel_syscall`, whose `route` offers it to the IPC, process, capability, device and IRQ handlers, then to MMIO, DMA, PIO, debug and data, and returns -1 when none takes it (`src/syscall/microkernel/dispatch/route.rs:33-69`). Each handler group matches on the `SYS_*` constants, which repeat the tags, for example `SYS_IPC_SEND` (`src/syscall/microkernel/numbers/ipc_process.rs:21`).
+A microkernel call goes to `dispatch_microkernel_syscall`, whose `route` offers it to the IPC, process, capability, device and IRQ handlers, then to MMIO, DMA, PIO, debug and data, and returns -1 when none takes it (`src/syscall/microkernel/dispatch/route.rs:37-73`). Each handler group matches on the `SYS_*` constants, which repeat the tags, for example `SYS_IPC_SEND` (`src/syscall/microkernel/numbers/ipc_process.rs:21`).
 
 ## Results
 
 A handler returns a non-negative value on success and a negative errno on failure. The values are on [Errors](../abi/errors.md). A few calls return a positive status that is not an error; `MkIrqWait` returns 1 when it slept out its whole timeout ([Hardware broker](hardware-broker.md#interrupts)), and `MkCapCheck` answers 1 or 0 ([Capabilities](capabilities-granting-and-revoking.md#granting-and-revoking)).
 
-Every entry in the registry is marked `Routed`. The status `Unavailable` exists in `AbiStatus` but no entry uses it (`src/syscall/abi/status.rs:17-21`).
+Every entry in the registry is marked `Routed`. The status `Unavailable` exists in `AbiStatus` but no entry uses it (`src/syscall/abi/status.rs:20-24`).
 
 ## Adding a system call
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ManifestDecodeError` and `ManifestVerifyError`: every reason a capsule
+//! manifest fails to parse or to verify against its certificate, policy,
+//! payload and spawn site.
+
 use crate::crypto::asymmetric::alg_id::{AlgId, AlgIdError};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `source_clock_hz`: the assumed source clock of an ACPI DesignWare I2C
+//! controller by `_HID`: 133 MHz for AMD0010, 150 MHz for other AMD ids,
+//! 100 MHz for Intel LPSS.
+
 /// Source clock for a platform (ACPI-enumerated) DesignWare I2C controller,
 /// keyed off its `_HID`, since firmware does not describe it: AMD
 /// Carrizo-era AMD0010 runs the block at 133 MHz, AMDI0010 and AMDI0510

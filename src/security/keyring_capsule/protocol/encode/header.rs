@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `header`: starts a keyring request with the sequence number, the op code
+//! and a reserved zero half-word.
+
 use alloc::vec::Vec;
 
 use crate::security::keyring_capsule::protocol::types::HDR_LEN;

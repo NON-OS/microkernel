@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BuddyAllocError`, the VMAP allocator failures from bad sizes and
+//! alignment to exhausted memory, map faults, double frees and overflow,
+//! and the `BuddyAllocResult` alias.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BuddyAllocError {
     NotInitialized,

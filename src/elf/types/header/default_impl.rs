@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Default` for `ElfHeader`: zeroed fields with the header, program header
+//! and section header entry sizes filled in from their `SIZE` constants.
+
 use super::state::ElfHeader;
 use crate::elf::types::{ProgramHeader, SectionHeader};
 

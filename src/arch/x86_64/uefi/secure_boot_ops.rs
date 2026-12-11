@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Free functions over `UEFI_MANAGER` for boot verification: enabled and
+//! setup-mode queries, hash verify, authorize and revoke, and
+//! `get_status`, which reports PK, KEK, db and dbx presence and counts.
+
 use super::error::UefiError;
 use super::manager::UEFI_MANAGER;
 use super::secure_boot_status::SecureBootStatus;

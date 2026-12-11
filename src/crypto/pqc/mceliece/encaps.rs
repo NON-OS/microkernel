@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mceliece_encaps`: draws a weight-t error vector by shuffling
+//! positions, encodes it with the public matrix and hashes it into the
+//! shared secret.
+
 extern crate alloc;
 
 use super::{

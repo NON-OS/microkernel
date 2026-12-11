@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The numbered key vault: `KEY_VAULT` maps ids to key pairs, with
+//! signing and public key lookups, Ed25519 pair generation and storage,
+//! deletion and listing.
+
 extern crate alloc;
 use alloc::collections::BTreeMap;
 use alloc::vec::Vec;

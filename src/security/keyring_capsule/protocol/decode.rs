@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Keyring reply decoding: `decode_response` reads the request id and
+//! status header and returns the remaining bytes as the body.
+
 use super::types::RESPONSE_HDR_LEN;
 use crate::services::lifecycle::transport::DecodedResponse;
 

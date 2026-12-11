@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The video player app capsule baked ELF, ID cert, signed manifest and
+//! attestation trailer (`VIDEO_PLAYER_*`), empty without
+//! `nonos-capsule-video-player`; an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-video-player")]
 pub(crate) const VIDEO_PLAYER_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_video_player/target/",

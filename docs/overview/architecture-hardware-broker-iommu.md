@@ -51,7 +51,7 @@ image carries them. A 27th directory, `capsule_driver_bga`, has no `Capsule.mk`.
 
 When a driver ends, by exit or by fault, the process teardown gives back every
 claim and grant it held (`release_all_for_pid` in
-`src/process/exit/teardown.rs:47-51`). The NVMe, AHCI and virtio-blk drivers
+`src/process/exit/teardown.rs:51-55`). The NVMe, AHCI and virtio-blk drivers
 serve raw sectors only to the client of the kernel and to holders of StoreWrite,
 and ask the kernel on every request (`permits` in
 `userland/capsule_driver_nvme/src/server/medium.rs:17-30`).

@@ -11,6 +11,9 @@
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 // GNU Affero General Public License for more details.
 
+//! `input_drain_blip`: advances an on-screen marker once per batch the
+//! input router drains from the kernel ring.
+
 use core::sync::atomic::{AtomicU32, Ordering};
 
 use super::paint_blip::paint_blip;

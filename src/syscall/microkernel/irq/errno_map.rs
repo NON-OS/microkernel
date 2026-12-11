@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! IRQ syscall errno mapping: `bind_errno` turns each `IrqBindError` into an
+//! errno, and `grant_errno_for` maps grant errors, answering `ENODEV` for a
+//! grant a device depart took.
+
 use crate::hardware::broker::{IrqBindError, IrqError};
 use crate::syscall::microkernel::errnos::{
     ERRNO_BUSY, ERRNO_INVAL, ERRNO_NODEV, ERRNO_NOMEM, ERRNO_NOTSUP, ERRNO_PERM, ERRNO_STALE,

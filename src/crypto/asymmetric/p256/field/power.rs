@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! P-256 field exponentiation: constant-time `pow`, `invert` by
+//! Fermat (`None` for zero) and `sqrt`.
+
 use super::types::FieldElement;
 
 impl FieldElement {

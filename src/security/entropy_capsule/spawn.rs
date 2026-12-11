@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_entropy_capsule`: decodes the baked trust anchor and launches the
+//! entropy pool capsule from its verified embedded image on its service
+//! and reply ports with IPC and memory capabilities.
+
 use super::client::REPLY_INBOX;
 use super::embed::{
     ENTROPY_ATTESTATION_BYTES, ENTROPY_ELF, ENTROPY_MANIFEST_BYTES, ENTROPY_NONOS_ID_CERT_BYTES,

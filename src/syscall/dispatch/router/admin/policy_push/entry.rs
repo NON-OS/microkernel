@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `policy_push`: the admin policy push syscall; handles a bump event by id,
+//! or decodes the field and value kind and dispatches to the bool, i8 or
+//! string push.
+
 use crate::sys::policy::{bump, PolicyField};
 use crate::syscall::microkernel::narrow::u32_arg;
 

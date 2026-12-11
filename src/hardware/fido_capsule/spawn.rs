@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_fido_capsule`: checks the USB FIDO authenticator driver
+//! capsule against the baked trust anchor and starts it as `driver.fido0` on
+//! port 4526, asking for IPC and Memory.
+
 use super::embed::{
     DRIVER_FIDO_ATTESTATION_BYTES, DRIVER_FIDO_ELF, DRIVER_FIDO_MANIFEST_BYTES,
     DRIVER_FIDO_NONOS_ID_CERT_BYTES,

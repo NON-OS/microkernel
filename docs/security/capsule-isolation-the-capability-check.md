@@ -17,11 +17,11 @@ The kernel keeps the word inside a [capability
 token](../overview/glossary-boot-root-record.md#capability-token), and the token is what the
 check reads. `new_token` binds the bits to the pid, the address space ID, this
 boot session nonce and the revocation epoch of the process, then signs the result
-(`src/process/caps/locked.rs:45-57`, `src/process/caps/mint.rs:34-51`). The signature, `mac64`, is one keyed BLAKE3
+(`src/process/caps/locked.rs:45-57`, `src/process/caps/mint.rs:38-55`). The signature, `mac64`, is one keyed BLAKE3
 hash over a 128-byte encoding of those fields, read to 64 bytes
-(`src/capabilities/token/material.rs:41-50`). Its key is 32 bytes drawn at boot
+(`src/capabilities/token/material.rs:45-54`). Its key is 32 bytes drawn at boot
 by `init_token_signing_key`
-(`src/kernel_core/init/platform/token_signing_key.rs:19-31`). The key lives only
+(`src/kernel_core/init/platform/token_signing_key.rs:22-34`). The key lives only
 in RAM and changes every boot. The function halts the machine when the draw
 reports a failure, but the draw never does: on a machine where no hardware
 random source answers the kernel, the key comes from the cycle counter, as
@@ -46,10 +46,10 @@ flowchart TD
 
 `dispatch` asks `Capability::resolve` for a witness and returns `EPERM` without
 running the handler when it gets none
-(`src/syscall/contract/dispatch.rs:31-40`). The witness wraps a private token,
+(`src/syscall/contract/dispatch.rs:35-44`). The witness wraps a private token,
 and `Capability::resolve` is its only constructor
-(`src/syscall/contract/capability.rs:26-35`). `resolve` runs five checks in
-order (`src/syscall/contract/resolver/resolve.rs:31-43`):
+(`src/syscall/contract/capability.rs:30-39`). `resolve` runs five checks in
+order (`src/syscall/contract/resolver/resolve.rs:34-46`):
 
 1. `check_token`: the MAC verifies in constant time, the token has not expired,
    and its pid and nonce are not on the revocation list.

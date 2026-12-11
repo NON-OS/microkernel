@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The table work of the paging manager: table descent and allocation, leaf
+//! install and removal in the running or a named address space, per-ASID
+//! translation, and page and image-page unmapping.
+
 mod descend;
 mod install;
 mod install_in_asid;

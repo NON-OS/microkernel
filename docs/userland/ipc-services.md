@@ -23,17 +23,17 @@ sequenceDiagram
   K-->>C: reply
 ```
 
-What the kernel does on a call (`src/syscall/microkernel/ipc/call/sys_ipc_call.rs:48-139`, `sys_ipc_call`):
+What the kernel does on a call (`src/syscall/microkernel/ipc/call/sys_ipc_call.rs:52-143`, `sys_ipc_call`):
 
 - The reply buffer must hold 1 byte to 1 MiB, the kernel `MAX_MESSAGE_SIZE` (`src/ipc/nonos_channel/limits.rs:26`, `MAX_MESSAGE_SIZE`).
-- Each call carries a fresh [correlation token](../overview/glossary-claim-epoch.md#correlation-token), never zero. Only a reply with that token completes the call, so a message forged with a plain send cannot pose as the answer (`src/syscall/microkernel/ipc/call/sys_ipc_call.rs:34-46`, `next_call_token`).
-- A timeout of 0 means 5000 ms (`src/syscall/microkernel/ipc/call/sys_ipc_call.rs:90`, `timeout_ms`).
+- Each call carries a fresh [correlation token](../overview/glossary-claim-epoch.md#correlation-token), never zero. Only a reply with that token completes the call, so a message forged with a plain send cannot pose as the answer (`src/syscall/microkernel/ipc/call/sys_ipc_call.rs:38-50`, `next_call_token`).
+- A timeout of 0 means 5000 ms (`src/syscall/microkernel/ipc/call/sys_ipc_call.rs:94`, `timeout_ms`).
 
 A service should not trust a pid written inside a message. The kernel records who sent each message, and a receiver compares that with the pid `mk_service_lookup` reports for the service it expects (`userland/nonos_service/src/lookup.rs:25-30`, `raw`).
 
 ## Who may send
 
-Every send is checked against the caller [capability word](../overview/glossary-boot-root-record.md#capability-word). The caller must hold every bit the endpoint requires. A name nobody registered and an endpoint with no stated requirement are refused outright, and a caller short of a bit is refused (`src/syscall/microkernel/ipc/send_caps.rs:36-63`, `caller_satisfies_endpoint`). The refusal also builds a `[CAP-DENY]` line naming the bits needed and the bits held, but it goes to the structured log of the kernel, whose log manager nothing installs in this release, so the line is dropped ([Logging](../kernel/logging.md#the-structured-log-and-the-debug-ring)). A service endpoint requires IPC. The eleven network services, `net.core`, `net.l2`, `net.ip`, `net.udp`, `net.tcp`, `net.dns`, `net.dhcp.client`, `net.sockets`, `net.nym`, `net.anon` and `net.socks5`, require Network as well (`src/services/registry/policy.rs:26-45`, `NETWORK_SERVICES`).
+Every send is checked against the caller [capability word](../overview/glossary-boot-root-record.md#capability-word). The caller must hold every bit the endpoint requires. A name nobody registered and an endpoint with no stated requirement are refused outright, and a caller short of a bit is refused (`src/syscall/microkernel/ipc/send_caps.rs:40-67`, `caller_satisfies_endpoint`). The refusal also builds a `[CAP-DENY]` line naming the bits needed and the bits held, but it goes to the structured log of the kernel, whose log manager nothing installs in this release, so the line is dropped ([Logging](../kernel/logging.md#the-structured-log-and-the-debug-ring)). A service endpoint requires IPC. The eleven network services, `net.core`, `net.l2`, `net.ip`, `net.udp`, `net.tcp`, `net.dns`, `net.dhcp.client`, `net.sockets`, `net.nym`, `net.anon` and `net.socks5`, require Network as well (`src/services/registry/policy.rs:26-45`, `NETWORK_SERVICES`).
 
 Two kernel lists go further, whatever bits a sender holds. A driver endpoint in `HELD` is a [held endpoint](../overview/glossary-hardware-broker.md#held-endpoint): it takes messages only from the services that drive it. `PEERS`, the [peer list](../overview/glossary-peer-list.md#peer-list), holds one capsule, `shield_prover`, and lets it send only to `shield.core` (`src/services/registry/peers_check.rs:54-61`, `caller_may_reach`). [IPC](../kernel/ipc.md#who-may-send-to-whom) lists both.
 
@@ -83,7 +83,7 @@ It answers only a sender the kernel says holds FileSystem, asking the kernel on 
 
 Keys and wallets. The request header is 8 bytes: a 32-bit sequence number, a 16-bit operation and two bytes the decoder does not read (`userland/capsule_keyring/src/protocol/decode.rs:19-26`, `decode_request`). The reply is the sequence number, a 32-bit status and the payload (`userland/capsule_keyring/src/protocol/encode.rs:21-27`, `encode_response`). There are 29 operations, from store, retrieve and delete through wallet generation and transaction signing, and the build fails if two share a code (`userland/capsule_keyring/src/protocol/ops.rs:31-80`, `all_distinct`).
 
-A key operation names the pid of the holder of the key in the payload, and the keyring accepts it only when it equals the pid the kernel attributes to the message; a kernel-internal message with sender 0 is refused (`userland/capsule_keyring/src/server/caller.rs:22-30`, `resolve_caller`). Inside the kernel, its own keyring client also requires the Keyring capability of the calling process (`src/security/keyring_capsule/capability.rs:26-35`, `CAP_KEYRING`).
+A key operation names the pid of the holder of the key in the payload, and the keyring accepts it only when it equals the pid the kernel attributes to the message; a kernel-internal message with sender 0 is refused (`userland/capsule_keyring/src/server/caller.rs:22-30`, `resolve_caller`). Inside the kernel, its own keyring client also requires the Keyring capability of the calling process (`src/security/keyring_capsule/capability.rs:30-39`, `CAP_KEYRING`).
 
 ### policy
 
@@ -115,7 +115,7 @@ No app calls it to draw or to learn the theme. Each app reads the chosen theme f
 
 ### net.core
 
-The network stack of the desktop image, whose `microkernel-desktop-base` feature set in `Cargo.toml` turns on `nonos-capsule-net-core`. With that feature the separate `net.l2`, `net.ip`, `net.udp`, `net.tcp`, `net.dns`, `net.dhcp.client` and `net.ntp.client` capsules are not started (`src/userspace/init/spawn_plan/network/mod.rs:19-37`, `spawn_tcp`). It routes each request by its magic, and operation 1 is a health check under any magic (`userland/capsule_net_core/src/server/runner/dispatch.rs:27-41`, `dispatch`):
+The network stack of the desktop image, whose `microkernel-desktop-base` feature set in `Cargo.toml` turns on `nonos-capsule-net-core`. With that feature the separate `net.l2`, `net.ip`, `net.udp`, `net.tcp`, `net.dns`, `net.dhcp.client` and `net.ntp.client` capsules are not started (`src/userspace/init/spawn_plan/network/mod.rs:22-40`, `spawn_tcp`). It routes each request by its magic, and operation 1 is a health check under any magic (`userland/capsule_net_core/src/server/runner/dispatch.rs:27-41`, `dispatch`):
 
 | Family | Magic | Operations |
 |---|---|---|

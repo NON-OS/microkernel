@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `release_va` returns a range to the mmap allocator of the current process, and
+//! `cuts_guarded` tells whether a munmap would take only part of a guarded
+//! range or its guards.
+
 use crate::process::{current_pid, with_process_mut};
 
 pub(crate) fn release_va(base: u64, pages: u64) -> bool {

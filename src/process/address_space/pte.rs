@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PageTableEntry` and `PageTable` for process address spaces: entry flag
+//! queries and edits, table zero and copy, and kernel-half entry copying.
+
 use crate::memory::addr::PhysAddr;
 
 use super::pte_flags;

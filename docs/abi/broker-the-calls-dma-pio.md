@@ -7,9 +7,9 @@ Part of [Broker](broker.md).
 - `MkDmaMap` takes a length in bytes, a non-zero multiple of 4096, and
   `validate` refuses `DMA_MAP_HIGH` with `DMA_MAP_DMA32`, `DMA_MAP_COHERENT`
   with `DMA_MAP_WC`, and `DMA_MAP_TO_DEVICE` with `DMA_MAP_FROM_DEVICE`
-  (`src/hardware/broker/dma/map/validate.rs:39-52`). A map longer than its
+  (`src/hardware/broker/dma/map/validate.rs:43-56`). A map longer than its
   the ceiling of the class, below, is refused as `BadLengthForClass`
-  (`src/hardware/broker/dma/map/validate.rs:63-67`). A `DMA_MAP_DMA32` map that
+  (`src/hardware/broker/dma/map/validate.rs:67-71`). A `DMA_MAP_DMA32` map that
   would end above 4 GiB fails with `Above4G`, returned as `ERANGE`
   (`src/syscall/microkernel/dma.rs:109-111`).
 - The PCI calls check a live claim and an allowlist of registers in the broker,
@@ -18,7 +18,7 @@ Part of [Broker](broker.md).
   (`src/syscall/microkernel/pci/config.rs:27-34`,
   `src/syscall/microkernel/pci/config.rs:42-49`). A write is one 16-bit register, and
   `u16_arg` refuses a wider value with `EINVAL`
-  (`src/syscall/microkernel/dispatch/debug.rs:31-36`). A Command value of
+  (`src/syscall/microkernel/dispatch/debug.rs:34-39`). A Command value of
   writable bits alone is ORed on; bits 16 to 31 of `offset` name the bits to
   change instead, so a driver can clear Bus Master or Interrupt Disable
   (`mk_pci_config_update`, `src/hardware/broker/pci/change.rs`).

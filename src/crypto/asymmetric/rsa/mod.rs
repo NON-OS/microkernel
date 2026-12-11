@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! RSA: key generation and extraction, OAEP encryption, PKCS#1 v1.5 and
+//! PSS signatures over `BigUint`, and the MGF1 mask function.
+
 extern crate alloc;
 
 mod constants;

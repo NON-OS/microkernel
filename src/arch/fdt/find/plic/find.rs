@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `find`: walks the tree for the first PLIC node up to `MAX_DEPTH` and
+//! reads its first `reg` address with the cell sizes of its parent.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::parser::Fdt;
 use crate::arch::fdt::walker::Event;

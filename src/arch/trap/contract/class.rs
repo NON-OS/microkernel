@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `TrapClass` and `FaultKind`: the policy bucket a trap falls in, a user
+//! or kernel fault of some kind, or `Fatal` whatever the privilege level.
+
 /// Policy bucket the contract has classified the trap into.
 ///
 /// `UserFault` and `KernelFault` carry the same `FaultKind` set because

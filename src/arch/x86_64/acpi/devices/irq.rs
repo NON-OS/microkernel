@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ISA IRQ queries against the MADT overrides: the GSI an IRQ maps to and
+//! whether it is level-triggered or active-low.
+
 use crate::arch::x86_64::acpi::parser;
 
 pub fn irq_to_gsi(irq: u8) -> u32 {

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_bga_capsule`: starts the trust-anchor-verified Bochs
+//! graphics adapter driver capsule as `driver.bga0` on port 4240, asking for
+//! IPC, Memory, GraphicsSurfaceCreate, DeviceEnum, Driver and Mmio.
+
 use super::embed::{
     DRIVER_BGA_ATTESTATION_BYTES, DRIVER_BGA_ELF, DRIVER_BGA_MANIFEST_BYTES,
     DRIVER_BGA_NONOS_ID_CERT_BYTES,

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The network spawn order: core or legacy stack, both onion transports
+//! before the SOCKS front end that resolves them, sockets, `nsh`, proof
+//! fetch after the routes it uses, then the lab raw service and probe.
+
 pub(in crate::userspace::init::spawn_plan) fn spawn() {
     super::spawn_core::spawn_core();
     super::spawn_legacy_stack::spawn_legacy_stack();

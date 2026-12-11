@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Paging queries: `translate_address`, `is_mapped`, mapping info and
+//! permissions, the recorded active page table and the address-space count.
+
 use super::globals::PAGING_MANAGER;
 use crate::arch::run_without_interrupts as without_interrupts;
 use crate::memory::addr::{PhysAddr, VirtAddr};

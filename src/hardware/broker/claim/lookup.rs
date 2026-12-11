@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Claim lookups: `InUse` pins a ready claim for a grant path and removes
+//! a finished claim on drop; `lookup`, `lookup_held` and `inside` find the
+//! ready claim by device or holder.
+
 use core::ops::Deref;
 
 use super::stage_rule::{gone, grantable};

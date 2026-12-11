@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `enable_smm_sandboxing`: sets CR4.SMEP and CR4.SMAP where CPUID leaf 7
+//! reports them, and logs which were available.
+
 use crate::arch::x86_64::smm::constants::cr4;
 use crate::arch::x86_64::smm::error::SmmError;
 use crate::arch::x86_64::smm::hw::{read_cr4, write_cr4};

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `counter`: reads the `time` CSR, the monotonic tick counter.
+
 use core::arch::asm;
 
 #[inline(always)]

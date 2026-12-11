@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_ripgrep_capsule` starts the ripgrep tool as `tool.ripgrep` on port
+//! 4820 through the verified spawn path.
+
 use super::embed::{
     RIPGREP_ATTESTATION_BYTES, RIPGREP_ELF, RIPGREP_MANIFEST_BYTES, RIPGREP_NONOS_ID_CERT_BYTES,
 };

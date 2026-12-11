@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `detect_features`: reads CPUID leaves 1, 7, 0x80000001 and 0x80000007
+//! into `TscFeatures` (TSC, RDTSCP, invariant, deadline mode, TSC_ADJUST),
+//! plus per-feature queries on the stored set.
+
 use super::asm::{cpuid, cpuid_max_extended_leaf, cpuid_max_leaf};
 use super::state::FEATURES;
 use super::types::TscFeatures;

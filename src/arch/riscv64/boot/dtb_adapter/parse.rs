@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `populate`: parses the boot device tree into `BootInfo` (blob extent,
+//! memory, devices), keeps the `rng-seed` and then zeroes it in the blob.
+
 use crate::arch::fdt::find::memory::{find as find_memory, MemoryRange};
 use crate::arch::fdt::Fdt;
 use crate::arch::riscv64::boot::info::BootInfo;

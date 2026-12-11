@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_mmio_map`: maps a window of the BAR of a claimed device through the
+//! hardware broker and writes the user VA, length and grant id as a 24-byte
+//! `MmioMapOut`.
+
 use core::mem::size_of;
 
 use crate::hardware::broker::{self, MmioMapRequest};

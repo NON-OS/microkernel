@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BootInfo`: what the riscv64 boot path learns from the device tree (RAM,
+//! kernel, blob, UART, PLIC, CLINT, harts, memory map, reserved ranges).
+
 use super::memory::MemoryRegion;
 use crate::arch::fdt::reserved_set::Reserved;
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The rtl8169 protocol constants: magic, version, MAC and Ethernet header
+//! lengths, MTU and frame bounds, TX and total payload caps, and the size
+//! of the stats payload.
+
 pub(in super::super) const MAGIC: u32 = 0x4E52_3639;
 pub(in super::super) const VERSION: u16 = 1;
 

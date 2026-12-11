@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The keyboard IRQ handler: no scancode pipeline lives in the microkernel,
+//! so it marks interrupt context, counts the IRQ and sends EOI to the APIC
+//! or to PIC line 1.
+
 use crate::interrupts::apic;
 use crate::interrupts::pic;
 use crate::interrupts::safety::set_interrupt_context;

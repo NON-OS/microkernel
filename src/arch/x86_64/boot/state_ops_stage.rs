@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Stage and error state: `set_stage` records the stage and its TSC stamp,
+//! `get_stage`, `set_error`, `get_error` and `get_stage_tsc` read them back.
+
 use super::error::BootError;
 use super::stage::BootStage;
 use super::state_globals::*;

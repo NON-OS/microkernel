@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ProofSystem`: the capsule and proof maps, the audit log, and the id
+//! counters, with the `PROOF_SYSTEM` global.
+
 use super::super::types::*;
 use alloc::collections::BTreeMap;
 use alloc::vec::Vec;

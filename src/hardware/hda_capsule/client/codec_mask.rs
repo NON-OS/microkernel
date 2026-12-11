@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! HDA client `codec_mask`: requests `OP_CODEC_MASK` and decodes the
+//! present-codec mask and count as `HdaCodecMask`.
+
 use super::super::capability::gate_call;
 use super::super::error::DriverHdaError;
 use super::super::protocol::{encode_request, CODEC_MASK_PAYLOAD_LEN, OP_CODEC_MASK};

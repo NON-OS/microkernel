@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Rte::flags_bits`: a compact flag word (logical, active-low, level,
+//! masked, delivery mode) used in the route audit record.
+
 use super::types::Rte;
 
 impl Rte {

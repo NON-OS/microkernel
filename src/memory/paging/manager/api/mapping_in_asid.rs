@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `map_page_in_asid` and its kin: map and unmap pages in a named address
+//! space rather than the running one, under the paging lock with the flush
+//! committed afterwards.
+
 use super::globals::{PAGING_MANAGER, PAGING_STATS};
 #[cfg(not(target_arch = "x86_64"))]
 use crate::arch::run_without_interrupts as without_interrupts;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Memory check helpers: `get_timestamp`, and `is_guard_compromised`, true
+//! when any page of a guard range translates to a mapping.
+
 use crate::memory::layout;
 
 pub(super) fn get_timestamp() -> u64 {

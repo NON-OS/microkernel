@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CMOS checksum over bytes 0x10 to 0x2D: calculate, read, write, verify
+//! and update the stored value.
+
 use super::cmos::{cmos_read, cmos_write};
 use super::constants::Register;
 

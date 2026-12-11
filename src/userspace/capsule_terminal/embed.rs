@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The terminal app capsule baked ELF, ID cert, signed manifest and
+//! attestation trailer (`TERMINAL_*`), empty without
+//! `nonos-capsule-terminal`; an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-terminal")]
 pub(crate) const TERMINAL_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_terminal/target/",

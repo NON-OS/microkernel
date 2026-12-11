@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The memory encryption engine: a random master key, HMAC-derived region
+//! keys, key ids, nonces, AES-GCM helpers, key rotation and the
+//! `MemEncryptStats` counters.
+
 use super::types::MemEncryptStats;
 use core::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use spin::Mutex;

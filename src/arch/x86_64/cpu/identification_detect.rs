@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `CpuId::detect`: reads the vendor string and leaf 1 signature, and
+//! computes the display family and model from the extended fields.
+
 use super::cpuid::cpuid;
 use super::identification_types::CpuId;
 use super::vendor::CpuVendor;

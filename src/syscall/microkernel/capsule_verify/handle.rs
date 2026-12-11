@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_capsule_verify`: runs the spawn-time verification chain on the
+//! installer cert, manifest, trailer and ELF without spawning, and writes a
+//! `CapsuleVerifySummary` to the buffer of the caller.
+
 use super::request::CapsuleVerifyRequest;
 use super::summary::{fill, CapsuleVerifySummary};
 use crate::syscall::microkernel::capsule_load::{hold, read_blob, Artifact};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `entry`: decodes one PCI `interrupt-map` entry into an `IntxRoute`,
+//! requiring a three-cell GIC SPI, level-high or rising edge.
+
 use crate::arch::fdt::endian::be_u32;
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::irq::gic_intid;

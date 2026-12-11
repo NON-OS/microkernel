@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_proof_io_capsule` starts the `proof_io` capsule through the
+//! verified spawn path with IPC, Memory and optional Debug; on aarch64 it
+//! starts with a nonos-start header the kernel fills with hwcap words.
+
 use super::embed::{
     PROOF_IO_ATTESTATION_BYTES, PROOF_IO_ELF, PROOF_IO_MANIFEST_BYTES, PROOF_IO_NONOS_ID_CERT_BYTES,
 };

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The ACPI FADT table module: declares the `Fadt` layout, address, boot
+//! and method parts, and re-exports `Fadt`, `PmProfile`, the boot and FADT
+//! flag sets and the PM1 register bit modules.
+
 mod fadt;
 mod fadt_addresses;
 mod fadt_boot;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Crypto bring-up: `init_crypto_subsystem` reports an RNG init failure,
+//! `init` halts on one, and `feature_summary` names the ML-KEM level the
+//! build enables.
+
 use crate::crypto::util::rng;
 
 pub fn init_crypto_subsystem() -> Result<(), &'static str> {

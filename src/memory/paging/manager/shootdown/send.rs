@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mark_and_send`: marks each selected the pending flush flag of CPU and sends
+//! it the shootdown IPI, only after the request and ack count are armed.
+
 use core::sync::atomic::Ordering;
 
 use crate::arch::interrupt_controller::Ipi;

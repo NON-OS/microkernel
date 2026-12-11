@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Direct MMIO writes `mmio_w8` through `mmio_w64`: one relaxed write
+//! through an `Mmio` accessor at a caller-vouched device address.
+
 use crate::memory::addr::VirtAddr;
 use crate::memory::mmio::ordering::Mmio;
 

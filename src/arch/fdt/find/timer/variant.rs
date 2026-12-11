@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `TimerVariant`: the four Arm architected timer interrupts, in the
+//! order the `arm,armv8-timer` binding fixes for its `interrupts` cells.
+
 // `arm,armv8-timer` interrupts cell order is fixed by the binding:
 // secure-phys, non-secure-phys, virt, hyp-phys.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

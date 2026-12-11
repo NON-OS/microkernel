@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `yield_now`: counts a voluntary yield and asks the switch contract for a
+//! `Yield` with interrupts disabled.
+
 use super::state::SCHEDULER_STATS;
 use crate::arch::run_without_interrupts as without_interrupts;
 use crate::process::scheduler::contract::{switch as contract_switch, SwitchIntent};

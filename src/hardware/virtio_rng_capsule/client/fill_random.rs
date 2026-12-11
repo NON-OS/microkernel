@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `fill_random`: fills a buffer from the virtio-rng capsule, refusing empty
+//! or oversized requests before any round trip; the wanted length travels
+//! in the header `payload_len`, and reply statuses map to errors.
+
 use super::super::capability::gate_read;
 use super::super::error::DriverRngError;
 use super::super::protocol::{encode_request, MAX_FILL_BYTES, OP_FILL_RANDOM};

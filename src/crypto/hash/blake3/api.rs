@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One-shot BLAKE3: `blake3_hash`, `blake3_hash_xof`,
+//! `blake3_keyed_hash` and `blake3_derive_key`.
+
 use super::hasher::Hasher;
 use super::{KEY_LEN, OUT_LEN};
 

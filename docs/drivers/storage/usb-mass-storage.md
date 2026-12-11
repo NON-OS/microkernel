@@ -63,7 +63,7 @@ The driver serves service [endpoint](../../overview/glossary-dma-pool.md#endpoin
 
 When a stick carries NONOS, the block layer asks it before any internal disk, so a live boot keeps its state on the stick; see [Storage drivers](README.md#how-a-disk-becomes-the-nonos-disk).
 
-The driver holds no Debug capability and writes nothing to the [serial console](../../overview/glossary-rollback-index.md#serial-console) (`src/userspace/capsule_driver_usb_msc/spawn.rs:51-53`, `requested_caps`). The kernel says where the search of the driver stands instead, in one `[USB-MSC]` line read from the state reply of the driver (`src/hardware/usb_msc_capsule/report.rs:18-38`, `report_line`).
+The driver holds no Debug capability and writes nothing to the [serial console](../../overview/glossary-rollback-index.md#serial-console) (`src/userspace/capsule_driver_usb_msc/spawn.rs:54-56`, `requested_caps`). The kernel says where the search of the driver stands instead, in one `[USB-MSC]` line read from the state reply of the driver (`src/hardware/usb_msc_capsule/report.rs:18-38`, `report_line`).
 
 ## How it was verified
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! VT-d CAP and ECAP decoding: AGAW levels, cache and coherence behaviour,
+//! drain support, interrupt remapping and queued invalidation, fault
+//! record layout, domain and address limits, and values shared by all units.
+
 mod agaw;
 mod behaviour;
 mod drain;

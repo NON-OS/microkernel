@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! riscv64 timekeeping: CLINT, the `time` CSR, timebase frequency and
+//! conversions, SBI deadlines, delays and the timer interrupt handler.
+
 pub mod clint;
 
 mod convert;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `walk_pdpt`: sets the C-bit on each present 1 GiB entry of a PDPT and
+//! descends into its page directories, counting changed entries.
+
 use super::set_cbit_on_pte::set_cbit_on_pte;
 use super::walk_pd::walk_pd;
 use crate::memory::layout::DIRECTMAP_BASE;

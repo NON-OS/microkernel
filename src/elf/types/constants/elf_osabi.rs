@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ELF `EI_OSABI` identification values: `ELFOSABI_NONE`, `ELFOSABI_SYSV`,
+//! `ELFOSABI_LINUX`, `ELFOSABI_FREEBSD` and `ELFOSABI_STANDALONE`.
+
 pub const ELFOSABI_NONE: u8 = 0;
 pub const ELFOSABI_SYSV: u8 = 0;
 pub const ELFOSABI_LINUX: u8 = 3;

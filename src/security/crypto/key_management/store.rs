@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `KeyStore`: keys by id, the next id, the master key and a bounded audit
+//! log, with `log_operation` and `clear_all`; the global `KEY_STORE`, and
+//! `init`, which draws a random nonzero master key.
+
 extern crate alloc;
 
 use super::audit::{KeyAuditEntry, KeyOperation};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SmmRegionType` (ASEG, HSEG, TSEG) and `SmmRegion`: base, size, type,
+//! protected and open flags, with address and range containment checks.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SmmRegionType {
     Aseg,

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `FrameAllocError` methods: `as_str` gives the message of each variant, and
+//! `is_recoverable` marks running out of frames or a repeated init.
+
 use super::types::FrameAllocError;
 
 impl FrameAllocError {

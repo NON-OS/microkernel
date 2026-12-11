@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Node encode: writes a `BlockFsNode` into a plain block at fixed offsets
+//! behind the node magic and version, then appends its BLAKE3 digest.
+
 use super::constants::{NODE_DIGEST_OFFSET, NODE_MAGIC, VERSION};
 use super::digest::digest;
 use super::write_u16::write_u16;

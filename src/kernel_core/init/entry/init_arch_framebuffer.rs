@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_arch_framebuffer`: maps the handoff framebuffer per arch (UEFI GOP
+//! or Raspberry Pi firmware on aarch64, none on riscv64), then stops a boot
+//! the IOMMU posture refused, now that the panel can show it.
+
 use super::super::framebuffer::init_framebuffer;
 use crate::boot::handoff::{ArchSpecificHandoff, KernelHandoff};
 

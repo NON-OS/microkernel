@@ -151,12 +151,12 @@ The source behind the facts above, at the commit in the footer.
   - Lines that name any word, ignoring case: `contains` in `userland/capsule_terminal/src/command/builtin/log.rs:57-59`.
   - `push` sends an HTTP PUT, on Direct only: `run` in `userland/capsule_terminal/src/command/builtin/nox/push/run.rs:32-47`.
   - Hardened and Air-Gapped images keep nothing: `keep` in `src/sys/serial/tail.rs:49-54`.
-  - The on-screen boot log is off unless built in: `FBCONSOLE` in `src/sys/boot_log/init.rs:22-27`.
+  - The on-screen boot log is off unless built in: `FBCONSOLE` in `src/sys/boot_log/init.rs:26-31`.
 - What the lines mean
   - The `[DRIVER-...]` lines: `present` in `src/userspace/init/spawn_plan/device_present.rs:29-35`.
   - The `[EXIT]` line: `words` in `src/process/exit/end_rule.rs:38-44`. No line after a signal: `told` in `src/process/exit/end_rule.rs:31-35`.
-  - The Debug capability, for the sound driver: `serial_debug_cap` in `src/hardware/hda_capsule/spawn.rs:58`.
-  - Started without it, for the PS/2 driver: `requested_caps` in `src/hardware/ps2_kbd_capsule/spawn.rs:51-57`.
+  - The Debug capability, for the sound driver: `serial_debug_cap` in `src/hardware/hda_capsule/spawn.rs:62`.
+  - Started without it, for the PS/2 driver: `requested_caps` in `src/hardware/ps2_kbd_capsule/spawn.rs:55-61`.
   - The `version` command: `run` in `userland/capsule_terminal/src/command/builtin/version.rs:30-40`.
   - The `capsules` command: `run` in `userland/capsule_terminal/src/command/builtin/capsules.rs:34`.
   - The `display` command: `run` in `userland/capsule_terminal/src/command/builtin/display.rs:22-39`.

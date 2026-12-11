@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel boot entry sequence: per-arch firmware, memory and framebuffer
+//! init, entropy, heap, DMA protection, runtime and core services, the boot
+//! refusals, `microkernel_init` and `microkernel_main`.
+
 mod fatal;
 mod init_arch_firmware;
 mod init_arch_framebuffer;

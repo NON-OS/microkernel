@@ -6,6 +6,10 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! `spawn_driver_i2c_pci_capsule`: checks the PCI I2C controller driver
+//! capsule against the baked trust anchor and starts it as `driver.i2c_pci0`
+//! on port 4230, asking for IPC, Memory, Driver, DeviceEnum and Mmio.
+
 use super::embed::{
     DRIVER_I2C_PCI_ATTESTATION_BYTES, DRIVER_I2C_PCI_ELF, DRIVER_I2C_PCI_MANIFEST_BYTES,
     DRIVER_I2C_PCI_NONOS_ID_CERT_BYTES,

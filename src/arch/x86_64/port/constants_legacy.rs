@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Legacy PC port numbers: PIC, PIT, PS/2 controller, CMOS, NMI status,
+//! FPU, PC speaker, and the QEMU and Bochs debug ports.
+
 pub const PIC1_COMMAND: u16 = 0x20;
 pub const PIC1_DATA: u16 = 0x21;
 pub const PIC2_COMMAND: u16 = 0xA0;

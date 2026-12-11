@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The PLIC handler table: an atomic handler pointer and a claim tag (free,
+//! kernel or capsule) for each of 1024 sources.
+
 use core::sync::atomic::{AtomicPtr, AtomicU8};
 
 pub(super) const MAX_IRQ: u32 = 1024;

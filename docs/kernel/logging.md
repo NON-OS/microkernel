@@ -28,7 +28,7 @@ The tail exists only in kernels built with `nonos-log-tail` or `capsule-serial-d
 
 ### The panel
 
-The kernel on-screen boot log is off. `init_after_fb` prints `[fbconsole] on-screen log disabled; serial only` unless the kernel was built with `NONOS_FBCONSOLE=1` (`src/sys/boot_log/init.rs:22-39`). The panel is still used when the [boot stops](../overview/glossary-amnesic-boot.md#boot-stop) or the kernel panics; see [panic and boot stop](panic-and-boot-stop.md).
+The kernel on-screen boot log is off. `init_after_fb` prints `[fbconsole] on-screen log disabled; serial only` unless the kernel was built with `NONOS_FBCONSOLE=1` (`src/sys/boot_log/init.rs:26-43`). The panel is still used when the [boot stops](../overview/glossary-amnesic-boot.md#boot-stop) or the kernel panics; see [panic and boot stop](panic-and-boot-stop.md).
 
 ### Capsule lines
 
@@ -38,8 +38,8 @@ A capsule holding the `Debug` capability writes one line of up to `MAX_LEN`, 256
 
 Two more facilities exist and are not active on a normal image:
 
-- The `log_info!`, `log_warn!` and related macros format a message and pass it to `log::log` (`src/log/macros.rs:17-80`). A `LogManager` is installed when the kernel image is loaded (`LOGGER`, `src/log/manager/state.rs:27`) and keeps the last `RAM_BUF_SIZE`, 1024, entries with a SHA3 hash chain (`src/log/backend/ram_buffer.rs:20`); `log::init` runs once the heap is up (`src/boot/main/core_init/cpu_tables.rs:47`), and adds a serial echo only on attack-suite and serial-debug images (`src/log/manager/lifecycle.rs:28-34`). So on every build these messages fill the RAM ring, and reach the console only on those images (NKA-2026-044).
-- With the `dbg-ring` feature, `RING_LEN`, 4096, fixed 32-byte records go to a ring in the `.nonos.dbg_ring` section, and the panic handler drains them to the console (`src/log/dbg_ring/types.rs:19-31`, `src/log/dbg_ring/drain.rs:24-39`). Without the feature, every ring call compiles to nothing.
+- The `log_info!`, `log_warn!` and related macros format a message and pass it to `log::log` (`src/log/macros.rs:21-84`). A `LogManager` is installed when the kernel image is loaded (`LOGGER`, `src/log/manager/state.rs:31`) and keeps the last `RAM_BUF_SIZE`, 1024, entries with a SHA3 hash chain (`src/log/backend/ram_buffer.rs:20`); `log::init` runs once the heap is up (`src/boot/main/core_init/cpu_tables.rs:47`), and adds a serial echo only on attack-suite and serial-debug images (`src/log/manager/lifecycle.rs:28-34`). So on every build these messages fill the RAM ring, and reach the console only on those images (NKA-2026-044).
+- With the `dbg-ring` feature, `RING_LEN`, 4096, fixed 32-byte records go to a ring in the `.nonos.dbg_ring` section, and the panic handler drains them to the console (`src/log/dbg_ring/types.rs:22-34`, `src/log/dbg_ring/drain.rs:28-43`). Without the feature, every ring call compiles to nothing.
 
 ## Reading the log on a running system
 
@@ -78,7 +78,7 @@ Each kernel line starts with a tag in square brackets. These are the ones a read
 |---|---|---|
 | `[NONOS]`, `[UKERNEL]`, `[INIT]` | `kernel_entry` and the `boot_log` helpers | boot milestones |
 | `[FATAL]` | `stop` (`src/boot/stop.rs:28-35`) | a boot step failed and the boot stopped |
-| `[ERROR]`, `[WARN]` | `error` and `warn` in `boot_log` (`src/sys/boot_log/output.rs:42-54`) | something failed or fell short; a stage of kernel init prints `[ERROR]` just before it stops the boot |
+| `[ERROR]`, `[WARN]` | `error` and `warn` in `boot_log` (`src/sys/boot_log/output.rs:46-58`) | something failed or fell short; a stage of kernel init prints `[ERROR]` just before it stops the boot |
 | `[CRYPTO-POST]` | `run_selftest` | the known-answer tests of SHA3-256, BLAKE3, ChaCha20-Poly1305 and Ed25519; a failure names the primitive and the boot goes on |
 | `[TRAP xx]`, `[PANIC xx]` | `dump_trap`, `emit_fatal_notice` | a CPU exception; `xx` is its short name, such as `PF`. `[TRAP xx]` is printed for `PF`, `GP` and `UD` only |
 | `[SMP]`, `[SMP-PROOF]` | CPU bring-up | CPUs found, started and online |
@@ -95,7 +95,7 @@ Each kernel line starts with a tag in square brackets. These are the ones a read
 - The random seed of the bootloader. `log_entropy` says only whether it arrived (`src/entry/security.rs:33-36`).
 - The output of the Linux run of a Terminal, as above.
 
-Fault lines do print addresses: the `[TRAP xx]` line from `dump_trap` carries the instruction and stack pointers, CR3 and, for a page fault, the faulting address (`src/arch/x86_64/diag/dump_trap.rs:23-63`). At shutdown the [ZeroState](../overview/glossary-stark-proof.md#zerostate) wipe clears the ring of the structured log (`wipe_ram_log`) and then the serial tail (`tail::wipe`), both statics outside the heap. Neither waits for its lock, since its holder may be the CPU shutting down; one that was held keeps its bytes until power goes, and the wipe prints `[ZS] kernel log not wiped` or `[ZS] serial tail not wiped` when that happens (`src/security/hardening/memory_sanitization/shutdown_wipe.rs`, NKA-2026-044). The panic wipe clears both the same way before it powers off (`src/security/zerostate/panic_wipe.rs`).
+Fault lines do print addresses: the `[TRAP xx]` line from `dump_trap` carries the instruction and stack pointers, CR3 and, for a page fault, the faulting address (`src/arch/x86_64/diag/dump_trap.rs:27-67`). At shutdown the [ZeroState](../overview/glossary-stark-proof.md#zerostate) wipe clears the ring of the structured log (`wipe_ram_log`) and then the serial tail (`tail::wipe`), both statics outside the heap. Neither waits for its lock, since its holder may be the CPU shutting down; one that was held keeps its bytes until power goes, and the wipe prints `[ZS] kernel log not wiped` or `[ZS] serial tail not wiped` when that happens (`src/security/hardening/memory_sanitization/shutdown_wipe.rs`, NKA-2026-044). The panic wipe clears both the same way before it powers off (`src/security/zerostate/panic_wipe.rs`).
 
 ## Limits
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 task switch paths: dispatch, first user entry, user context
+//! resume with its validation, kernel thread resume and the unsaved retry.
+
 mod dispatch;
 mod first_entry;
 mod kernel_thread;

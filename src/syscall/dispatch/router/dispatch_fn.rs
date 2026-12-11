@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `dispatch_syscall`: routes a syscall number to its handler family,
+//! testing the frequent frame, input and IPC calls first, then crypto,
+//! admin, graphics, surface, input and microkernel calls.
+
 use crate::syscall::numbers::SyscallNumber;
 use crate::syscall::SyscallResult;
 

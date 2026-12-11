@@ -11,6 +11,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Buddy operations on `VmapAllocator`: `find_block` takes the smallest
+//! free block of at least an order and splits it down, and `merge_buddies`
+//! joins a freed block with free buddies up the orders.
+
 use super::super::constants::{buddy_address, MAX_ORDER, MIN_ORDER};
 use super::super::types::BuddyBlock;
 use super::core::VmapAllocator;

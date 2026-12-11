@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The IPC round trip of the keyring capsule: a dedicated reply inbox and sender
+//! name, a yielding lock that serialises requests, and mapping of transport
+//! failures into `KeyringCapsuleError`.
+
 use alloc::vec::Vec;
 use spin::Mutex;
 

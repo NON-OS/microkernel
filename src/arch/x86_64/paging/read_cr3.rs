@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_cr3`: returns CR3, PML4 frame and control flags together.
+
 // Read CR3. Low 12 bits are control flags; mask them off if you
 // only want the PML4 frame.
 #[inline]

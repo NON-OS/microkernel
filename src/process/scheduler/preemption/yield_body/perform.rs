@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `perform_yield_inline`: saves the context of the yielding process, user RSP
+//! and FPU state, requeues it and switches to the next pick, idling when
+//! there is none; returns at once when resumed.
+
 use super::super::super::selection::{adopt_current, is_dead, release_leaving, switch_to_process};
 use super::super::hand_off::{count_switch, requeue, run_on};
 use super::super::save_syscall_user_rsp;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Process selection: band choice and scan, the pick and its claim, dead
+//! checks, CPU hand-off, tracking which CPU runs which pid and tables,
+//! wakes, and thread ASID ownership.
+
 mod band_choice;
 mod band_scan;
 mod claim;

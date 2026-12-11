@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `release_from_firmware`: maps the control register of each AMD IOMMU and
+//! turns off any unit firmware left enabled, logging each; returns the
+//! number stopped.
+
 use super::control::{stopped, CONTROL};
 use crate::arch::x86_64::acpi::parser::other::amd_iommu_bases;
 use crate::memory::addr::PhysAddr;

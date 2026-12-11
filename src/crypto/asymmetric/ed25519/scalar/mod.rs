@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Ed25519 scalars mod L: the group order `L`, clamping, `sc_addmul_mod_l`,
+//! `sc_ge` and the `sc_reduce_mod_l` reduction.
+
 mod constants;
 mod ops;
 mod reduce;

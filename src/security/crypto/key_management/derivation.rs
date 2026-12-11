@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `derive_key`: expands the master key of the store with HMAC-SHA256 over a
+//! context and counter into a new key of the length of the type, stores it and
+//! audits the derivation.
+
 extern crate alloc;
 
 use super::audit::KeyOperation;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Block-wire codec: `encode_request` frames an op for a unit and
+//! `decode_response` decodes a v1 reply bounded by `MAX_TRANSFER_BYTES`.
+
 use alloc::vec::Vec;
 
 use super::frame::frame;

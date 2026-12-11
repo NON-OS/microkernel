@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_elf_sections`: decodes the Multiboot2 ELF sections tag into
+//! `ElfSections`, reading each 64-bit section header the entry size allows.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

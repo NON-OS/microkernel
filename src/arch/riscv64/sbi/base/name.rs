@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `impl_name`: the SBI implementation name for an implementation id.
+
 pub fn impl_name(id: usize) -> &'static str {
     match id {
         0 => "Berkeley Boot Loader (BBL)",

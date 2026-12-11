@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The clock anchor: `anchor` latches the counter frequency and reading at
+//! boot; `ticks_since_anchor` and `counter_hz` measure time from it.
+
 use core::sync::atomic::{AtomicU64, Ordering};
 
 use crate::arch::read_time_counter;

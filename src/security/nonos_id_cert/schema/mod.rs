@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The NONOS ID certificate schema: the certificate types, limits, glob
+//! matching and sub-records, re-exported for decode and verify.
+
 mod cert;
 mod constants;
 mod glob_match;

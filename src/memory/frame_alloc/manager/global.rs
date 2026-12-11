@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The global `FrameAllocator` behind a lock: `init` without any shadow
+//! region, `get_allocator` and `is_initialized`.
+
 use super::super::error::FrameResult;
 use super::super::types::FrameAllocator;
 use spin::Mutex;

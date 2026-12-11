@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Goppa code machinery for McEliece: generation, polynomial helpers,
+//! matrices and decoding, plus `is_irreducible` and `polynomial_gcd`.
+
 mod decode;
 mod generate;
 mod matrix;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PortWriteOnly<T>`: a port handle exposing only `write` and
+//! `write_string`, wrapping `Port<T>`.
+
 use super::port_rw::Port;
 use super::value::PortValue;
 

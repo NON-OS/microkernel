@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Local APIC globals (init, x2APIC and TSC deadline flags, MMIO base,
+//! cached id, TPR) and the MSR helpers `rdmsr`, `wrmsr`, the range-checked
+//! `x2apic_write`, and `cpuid`.
+
 use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicU8, Ordering};
 use x86_64::registers::model_specific::Msr;
 

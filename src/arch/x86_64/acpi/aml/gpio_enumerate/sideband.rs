@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Intel PCH GPIO communities behind SBREG_BAR: port ids per `_HID`, each
+//! community window, and SBREG_BAR decoded from the BAR0 of the P2SB bridge.
+
 use super::hid_match::id_matches;
 
 /// Length of the register window of one community: 64 KiB, recalled: unverified.

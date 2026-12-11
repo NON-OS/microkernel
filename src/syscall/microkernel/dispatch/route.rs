@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `dispatch_microkernel_syscall`: packs the six registers into `Args` and
+//! tries the retired table, then each syscall family `handle` in turn
+//! until one claims the number.
+
 use super::args::Args;
 use super::{capability, data, debug, device, dma, ipc, irq, mmio, pio, process};
 

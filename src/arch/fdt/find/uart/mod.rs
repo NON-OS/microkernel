@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Console UART discovery in the device tree: `find`, `UartInfo`, `UartKind`
+//! and the clock, layout and baud readers behind them.
+
 mod clock;
 mod compatible;
 mod describe;

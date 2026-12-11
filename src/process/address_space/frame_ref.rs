@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Shared frame reference counts for process address spaces:
+//! `share_frame` counts a frame in `page_info`, and `release_frame` frees it
+//! when the last reference goes, skipping device leaves.
+
 use super::types::{pte_flags, PageTableEntry};
 use crate::memory::addr::PhysAddr;
 use crate::memory::page_info::{self, PageFlags};

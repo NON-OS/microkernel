@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `get_paging_stats` snapshots `PAGING_STATS` with the manager mapping
+//! and address-space counts; `get_memory_usage` gives user and kernel bytes.
+
 use super::globals::{PAGING_MANAGER, PAGING_STATS};
 use crate::arch::run_without_interrupts as without_interrupts;
 use crate::memory::layout;

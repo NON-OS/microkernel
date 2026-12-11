@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel side of the virtio-blk capsule protocol: codec, header and op
+//! codes, re-exporting the encoder, decoder, sector size and payload cap.
+
 mod codec;
 mod header;
 mod ops;

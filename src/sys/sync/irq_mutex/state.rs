@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `IrqMutex<T>`: the container around a spin `Mutex<T>` whose lock masks
+//! local interrupts and whose guard restores the prior state on drop.
+
 use spin::Mutex;
 
 // Irq-safe mutex container. Acquiring `lock()` masks interrupts on the

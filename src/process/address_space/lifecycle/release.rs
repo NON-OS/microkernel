@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `release`: clears the VMAs of a process, and when it holds its group
+//! tables frees the user frames and tables through its own ASID, keeping
+//! frames other processes still map, outside any foreign peer call.
+
 use alloc::sync::Arc;
 use core::sync::atomic::Ordering;
 

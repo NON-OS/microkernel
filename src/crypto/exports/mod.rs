@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The flat export surface of the crypto crate: asymmetric, core, hash,
+//! post-quantum and symmetric re-exports.
+
 pub mod asym_exports;
 pub mod core_exports;
 pub mod hash_exports;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `device_record`: an ACPI-bus `DeviceRecord` for a GPIO controller, one
+//! MMIO bar per community window, the `_HID` in bar 5, the `_UID` in
+//! `device` and the shared IRQ line when it fits a byte.
+
 use crate::arch::firmware_table::devices::GpioController;
 use crate::hardware::broker::class::ids;
 use crate::hardware::broker::device::{Bar, BarKind, BusKind, DeviceRecord};

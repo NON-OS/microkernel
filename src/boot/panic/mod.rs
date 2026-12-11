@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The panic path: the handler, the fatal end sequence and its stage
+//! tracking, and the interrupt helpers re-exported to the boot layer.
+
 mod end;
 mod handler;
 mod interrupts;

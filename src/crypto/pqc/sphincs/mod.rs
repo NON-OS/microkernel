@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SPHINCS+-128s-simple signatures (unvetted): addresses, hashing, WOTS,
+//! FORS, the hypertree, key generation, signing, verification and
+//! encodings.
+
 mod address;
 mod constants;
 mod fors;

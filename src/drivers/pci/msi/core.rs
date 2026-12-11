@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! MSI control over a `ConfigSpace`: `disable_msi`, `is_msi_enabled`,
+//! and per-vector mask and unmask, refused when the function lacks
+//! per-vector masking.
+
 use super::super::config::ConfigSpace;
 use super::super::constants::*;
 use super::super::error::{PciError, Result};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `key`: the admission cache key, a BLAKE3 hash over a domain and each
+//! length-prefixed input a verify call read.
+
 /*
  * A key names one verify call by everything it read: a domain, then each
  * input with its length in front, so no two different input lists hash

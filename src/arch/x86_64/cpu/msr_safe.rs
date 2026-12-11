@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `try_rdmsr` and `try_wrmsr`: refuse MSR numbers in the reserved range
+//! between 0xC0002FFF and 0xC0010000 with `CpuError::InvalidMsr`.
+
 use super::error::CpuError;
 use super::msr_core::{rdmsr, wrmsr};
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The xHCI capsule op codes: healthcheck, controller and port status, slot
+//! enable and disable, address device, and device and config descriptors.
+
 pub(in super::super) const OP_HEALTHCHECK: u16 = 0x0001;
 pub(in super::super) const OP_CONTROLLER_STATUS: u16 = 0x0002;
 pub(in super::super) const OP_PORT_STATUS: u16 = 0x0003;

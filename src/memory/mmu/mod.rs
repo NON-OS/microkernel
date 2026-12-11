@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The MMU subsystem: constants, `MmuError`, the `MMU` object and its global
+//! API (init, kernel mapping, invalidation, CR3, protection reports), and
+//! the PTE and permission types.
+
 pub mod constants;
 pub mod error;
 pub mod mmu;

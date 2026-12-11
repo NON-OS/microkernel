@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Compatibility paths for the kernel log: `logger`, `nonos_logger` and
+//! `simple_logger` re-export the log API and macros under older names.
+
 pub mod logger {
     pub use crate::log::{
         enter_panic_mode, init, log, log_critical, try_get_logger, LogManager, Severity,

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Scheduler`, whose `tick` drives preemption, and `SchedulerStats`, the
+//! atomic switch, preemption, yield, wakeup, tick and exhaustion counters
+//! with their snapshot type.
+
 use core::sync::atomic::AtomicU64;
 
 pub struct Scheduler {

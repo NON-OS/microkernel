@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Typed policy pushes: `push_bool`, `push_i8` and `push_string`, with
+//! `PolicyPushError`.
+
 pub mod error;
 pub mod push_bool;
 pub mod push_i8;

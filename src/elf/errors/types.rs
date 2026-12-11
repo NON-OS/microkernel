@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The ELF error module: `ElfError`, its messages and `Display`, and the
+//! `ElfResult` alias.
+
 mod display;
 mod result;
 mod state;

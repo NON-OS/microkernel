@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mount_volume`: fetches the volume key from the keyring by id, mounts
+//! BlockFS with it and installs the state under one write hold.
+
 use super::error::VolumeError;
 use key_to_array::key_to_array;
 

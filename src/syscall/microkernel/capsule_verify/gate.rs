@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The capsule verify attestation gate: `check` requires a non-empty trailer
+//! that passes `verify_capsule_attestation` against the ELF and the
+//! the required caps of manifest, recording the measurement; else `EACCES`.
+
 use crate::process::foreign::seal::kind::PUBLISHER;
 use crate::security::capsule_attest::verify_capsule_attestation;
 use crate::security::capsule_manifest::CapsuleManifest;

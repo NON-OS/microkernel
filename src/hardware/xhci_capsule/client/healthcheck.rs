@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `healthcheck`: probes the xHCI capsule behind the call gate and succeeds
+//! only when the round trip completes with status 0.
+
 use super::super::capability::gate_call;
 use super::super::error::DriverXhciError;
 use super::super::protocol::{encode_request, OP_HEALTHCHECK};

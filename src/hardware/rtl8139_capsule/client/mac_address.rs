@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! RTL8139 client `mac_address`: requests `OP_MAC_ADDRESS` and returns the
+//! NIC six-byte MAC address.
+
 use super::super::capability::gate_call;
 use super::super::error::DriverRtl8139Error;
 use super::super::protocol::{encode_request, MAC_LEN, OP_MAC_ADDRESS};

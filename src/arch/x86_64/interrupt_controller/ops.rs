@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! x86_64 interrupt controller operations over the local APIC: `local_id`,
+//! `end_of_interrupt`, and `send_ipi` and `broadcast_ipi`, which refuse
+//! until the APIC is initialized since its command register is unmapped.
+
 use super::vector::vector_of;
 use crate::arch::interrupt_controller::Ipi;
 use crate::arch::x86_64::interrupt::apic;

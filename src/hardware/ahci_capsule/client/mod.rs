@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The AHCI driver client of the kernel: declares the per-operation request
+//! modules, sequence, status mapping, leave leg and transport, and
+//! re-exports the calls.
+
 mod capacity;
 mod controller_info;
 mod flush;

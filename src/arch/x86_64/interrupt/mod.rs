@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 interrupt controllers: local APIC, I/O APIC, 8259 PIC, the
+//! interrupt broker vectors, and the IF and AC flag helpers.
+
 pub mod apic;
 pub mod broker;
 pub mod entry_flags;

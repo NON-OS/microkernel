@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The UEFI error type: declares `display`, `impls` and `types` and
+//! re-exports `UefiError` and `UefiResult`.
+
 mod display;
 mod impls;
 mod types;

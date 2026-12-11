@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Post-quantum key handling: the engine, key vault, PQ operations, RNG,
+//! threat detection, trust scores, audit log and shared types.
+
 pub mod audit;
 pub mod engine;
 pub mod pq_ops;

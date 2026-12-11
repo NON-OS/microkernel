@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `get_ioapic_for_gsi`: the address of the IO-APIC whose range holds a
+//! GSI.
+
 use crate::arch::x86_64::acpi::parser;
 
 pub fn get_ioapic_for_gsi(gsi: u32) -> Option<u64> {

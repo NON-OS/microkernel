@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 AP trampoline: its assembly, installation into low memory,
+//! and the per-AP boot context written before each start.
+
 mod asm;
 mod install;
 mod per_ap;

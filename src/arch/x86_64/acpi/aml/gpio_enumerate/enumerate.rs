@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `enumerate_gpio_controllers`: GPIO controllers from the DSDT and SSDTs
+//! with their name, `_UID`, sideband port ids and static `_CRS` windows.
+
 use alloc::vec::Vec;
 
 use super::super::scan::find_devices;

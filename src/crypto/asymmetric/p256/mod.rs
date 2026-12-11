@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The P-256 curve: field and scalar arithmetic, affine and projective
+//! points, key generation, ECDH and ECDSA sign and verify, with the curve
+//! constants.
+
 mod constants;
 pub mod ecdh;
 mod ecdsa;

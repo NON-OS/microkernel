@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PS/2 client `healthcheck`: probes the keyboard driver capsule with
+//! `OP_HEALTHCHECK`, reporting a nonzero status as `DeviceFailure`.
+
 use super::super::capability::gate_call;
 use super::super::error::DriverPs2Error;
 use super::super::protocol::{encode_request, OP_HEALTHCHECK};

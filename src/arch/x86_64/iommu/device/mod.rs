@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! VT-d device operations: PCI BDF to source id, mapping and unmapping a
+//! device into a domain, and blocking a device.
+
 mod attach_steps;
 mod bdf_to_source_id;
 mod block_device;

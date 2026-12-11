@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `trap_entry_addr`: the address of the assembly trap entry, for `stvec`.
+
 extern "C" {
     static __riscv64_trap_entry: u8;
 }

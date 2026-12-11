@@ -14,5 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 `KernelHandoff` construction from the loader
+//! `BootHandoffV1`, via the section builders in `builders`.
+
 mod builders;
 mod from;

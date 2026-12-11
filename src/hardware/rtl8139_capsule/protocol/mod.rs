@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The RTL8139 driver wire protocol: declares `codec`, `header` and `ops`
+//! and re-exports the framing functions, sizes and opcodes.
+
 mod codec;
 mod header;
 mod ops;

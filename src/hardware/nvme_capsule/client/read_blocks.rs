@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! NVMe client `read_blocks`: maps 512-byte sectors onto the namespace
+//! LBAs, cuts the span into capsule-sized commands and reads partial end
+//! LBAs whole.
+
 use alloc::vec;
 
 use super::super::capability::gate_call;

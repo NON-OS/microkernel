@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_audio_player_capsule` starts the audio player app as
+//! `app.audio_player` on port 4870 through the verified spawn path;
+//! `spawn_audio_player_instance` opens one of 2 extra windows.
+
 use super::embed::{
     AUDIO_PLAYER_ATTESTATION_BYTES, AUDIO_PLAYER_ELF, AUDIO_PLAYER_MANIFEST_BYTES,
     AUDIO_PLAYER_NONOS_ID_CERT_BYTES,

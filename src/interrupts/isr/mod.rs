@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The interrupt service routine entry points: the assembly trampolines per
+//! vector, the timer trampoline, and the wrappers, with fatal ones for
+//! double fault and machine check.
+
 mod timer_trampoline;
 mod trampolines;
 mod wrappers;

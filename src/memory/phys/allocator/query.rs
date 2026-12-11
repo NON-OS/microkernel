@@ -11,6 +11,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Physical allocator queries: zone statistics, the managed range, usable
+//! memory in bytes, and the largest free run.
+
 use super::super::bitmap;
 use super::super::constants::PAGE_SIZE_U64;
 use super::super::types::{AllocatorState, ZoneStats};

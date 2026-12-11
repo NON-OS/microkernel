@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The boot splash capsule baked ELF, ID cert, signed manifest and
+//! attestation trailer (`BOOT_SPLASH_*`), empty without
+//! `nonos-capsule-boot-splash`; an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-boot-splash")]
 pub(crate) const BOOT_SPLASH_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_boot_splash/target/",

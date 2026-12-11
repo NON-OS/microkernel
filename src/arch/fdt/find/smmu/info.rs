@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SmmuInfo`: an SMMUv3 register window, phandle, `dma-coherent` flag and
+//! event queue and global error SPIs from the device tree.
+
 /// An SMMUv3 the device tree describes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SmmuInfo {

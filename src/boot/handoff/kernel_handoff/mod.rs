@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The architecture-neutral `KernelHandoff` and its parts (memory, CPUs,
+//! console, framebuffer, timing, measurement, arch data), built per
+//! target from the x86_64, aarch64 or riscv64 boot information.
+
 #[cfg(target_arch = "aarch64")]
 mod aarch64;
 mod arch;

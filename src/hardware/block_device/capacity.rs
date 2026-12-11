@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Block device `capacity`: the kept disk sector count, or the loader
+//! boot disk copy size until a disk is kept; `capacity_on` asks one backend.
+
 use super::backend::Backend;
 use super::select::selected;
 use super::BlockDeviceError;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Fdt::find_path` and `find_joined`: the node at an absolute path, or at a
+//! head path plus relative tail as alias resolution needs.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::limits::MAX_DEPTH;
 use crate::arch::fdt::parser::Fdt;

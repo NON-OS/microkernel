@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The AP trampoline assembly: the source blob and the symbols that mark its
+//! start, end and the patched PML4, stack, entry, CPU id and ready slots.
+
 mod source;
 mod symbols;
 

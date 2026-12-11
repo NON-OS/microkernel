@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `clear_input_waiter`: clears the recorded waiter of the input ring.
+
 use core::sync::atomic::Ordering;
 
 use super::ring::WAITER;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `AttestedParent`: the only way to attribute a capsule spawn to another
+//! pid; `attest` requires the caller `SpawnBroker` cap and a live target,
+//! and `own_process` names the process of the caller.
+
 use crate::capabilities::Capability;
 use crate::process::Pid;
 

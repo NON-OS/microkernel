@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MmioManager::map_page`: turns MMIO VM flags into page permissions and
+//! caching (PAT write-combining for the framebuffer, uncached otherwise) and
+//! maps one page.
+
 use super::super::super::constants::{
     VM_FLAG_CACHE_DISABLE, VM_FLAG_NX, VM_FLAG_USER, VM_FLAG_WRITABLE, VM_FLAG_WRITE_COMBINE,
 };

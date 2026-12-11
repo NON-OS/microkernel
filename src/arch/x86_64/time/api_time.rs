@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Time and delay wrappers over the timer layer: `now_ns`, nanosecond,
+//! microsecond and millisecond delays, ms, microsecond and second
+//! timestamps, uptime, sleep and `yield_now`.
+
 use super::timer as nonos_timer;
 
 #[inline(always)]

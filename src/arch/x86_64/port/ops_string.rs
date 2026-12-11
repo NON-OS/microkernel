@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! String port I/O: `insb`, `insw`, `insl`, `outsb`, `outsw` and `outsl`
+//! move a buffer through one port and count the bytes.
+
 use super::stats::PORT_STATS;
 use super::types::PortValue;
 use core::sync::atomic::Ordering;

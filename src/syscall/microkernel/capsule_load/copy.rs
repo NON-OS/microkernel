@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_blob` copies one capsule artifact out of user memory, refusing a
+//! length outside its bound before allocating; compile-time asserts tie the
+//! bounds to what the manifest, certificate and trailer decoders accept.
+
 use alloc::vec::Vec;
 
 use super::bounds::{admitted, pieces, Artifact, ARGS_MAX, RECORD_MAX, TRAILER_MAX};

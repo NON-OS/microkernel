@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Bitmap sizing limits: 64 GiB of physical memory, the frame count and the
+//! bitmap bytes it needs.
+
 use super::pages::{BITS_PER_BYTE, PAGE_SIZE_U64};
 
 pub const MAX_PHYSICAL_MEMORY: u64 = 64 * 1024 * 1024 * 1024;

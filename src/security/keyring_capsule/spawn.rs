@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_keyring_capsule`: decodes the baked trust anchor and launches the
+//! keyring capsule from its verified embedded image on its service and
+//! reply ports with the capabilities its manifest grants.
+
 use super::client::REPLY_INBOX;
 use super::embed::{
     KEYRING_ATTESTATION_BYTES, KEYRING_ELF, KEYRING_MANIFEST_BYTES, KEYRING_NONOS_ID_CERT_BYTES,

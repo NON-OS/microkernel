@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Window instance spawning in init: `PendingApp` requests queued by the
+//! syscall, per-app spawners, drain priority, the focus boot frame and
+//! `service`, which drains the queue.
+
 mod apps_desk;
 mod apps_media;
 mod apps_tools;

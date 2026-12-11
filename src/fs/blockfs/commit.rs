@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! BlockFS `commit`: bumps the superblock generation, picks the next header
+//! ring slot and writes the serialized superblock there through cryptoblock.
+
 use super::header_lba::header_lba;
 use super::serialize::serialize;
 use super::{BlockFsError, BlockFsMount};

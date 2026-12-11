@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The entropy layer: CPU tap detection, a latched source record and the
+//! collection functions for entropy and random words.
+
 mod collect;
 mod hardware;
 mod state;

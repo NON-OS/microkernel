@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `domain_id_limit`: how many domain ids the probed unit accepts, capped
+//! at `MAX_VTD_DOMAINS`; zero before any unit is probed.
+
 use super::super::regs::cap::usable_domain_ids;
 use super::super::types::MAX_VTD_DOMAINS;
 use super::super::unit::report::probed;

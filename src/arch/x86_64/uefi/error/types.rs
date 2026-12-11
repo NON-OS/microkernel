@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `UefiError`: the failures of the UEFI layer (init state, variable reads and
+//! writes, signature and CRC checks, boot verification, access, parameters,
+//! signature-list parsing) and the `UefiResult` alias.
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum UefiError {
     NotInitialized,

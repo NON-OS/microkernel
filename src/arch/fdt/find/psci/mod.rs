@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PSCI discovery in the device tree: re-exports `find` and the `Conduit`
+//! (SMC or HVC) its calls go through.
+
 mod find;
 
 pub use find::{find, Conduit};

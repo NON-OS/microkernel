@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The market capsule health probe: `healthcheck` round-trips an empty
+//! `OP_HEALTHCHECK` request and accepts only status 0.
+
 use super::super::capability::gate_call;
 use super::super::error::MarketError;
 use super::super::protocol::{encode_request, OP_HEALTHCHECK};

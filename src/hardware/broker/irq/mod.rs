@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The IRQ grants of the device broker: shared error, grant and request types,
+//! with the backend chosen by arch (x86 IOAPIC and MSI-X, aarch64 GIC,
+//! riscv64 PLIC) and its bind, poll, wait, ack and release re-exported.
+
 // Shared types across all arch backends.
 mod errors;
 pub mod gone;

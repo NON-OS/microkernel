@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MultibootManager::initialize`: checks the Multiboot2 magic, parses the
+//! info block, records memory totals and the platform, and logs a summary;
+//! refuses a second call.
+
 use crate::memory::addr::VirtAddr;
 use core::sync::atomic::Ordering;
 

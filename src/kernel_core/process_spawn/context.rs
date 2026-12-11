@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `setup_initial_user_context`: hands the first entry of a capsule and user
+//! stack to the PCB setup of the arch layer and maps its errors to
+//! `UserEntryError`.
+
 use crate::arch::context::{setup_initial_user_pcb, SetupError};
 use crate::process::core::Pid;
 

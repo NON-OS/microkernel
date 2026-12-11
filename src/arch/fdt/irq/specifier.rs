@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Specifier` and `Fdt::interrupt`: the nth of a node interrupt with its
+//! controller and raw cells, from `interrupts-extended` or `interrupts`.
+
 use crate::arch::fdt::endian::be_u32;
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::node::NodeRef;

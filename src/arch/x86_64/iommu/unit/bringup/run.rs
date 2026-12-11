@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `bring_up`: refuses if firmware left any unit translating, records page
+//! depth and snoop control, gives every known device a context entry in the
+//! blocked or reserved domain, then brings each unit into service.
+
 use super::assign::assign_enumerated;
 use super::assign_named::assign_named;
 use super::domain::blocked_domain;

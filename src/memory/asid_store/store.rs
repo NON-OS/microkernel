@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `store_in_asid`: writes bytes into another address space page by page,
+//! each a present 4 KiB USER and WRITE leaf, under the paging manager lock
+//! so teardown cannot free a frame mid-write.
+
 use super::error::StoreError;
 use super::pieces::piece;
 use super::window::window;

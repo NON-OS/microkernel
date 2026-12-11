@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `WatchdogStatus` and `get_status`: enabled state, timeout, last kick,
+//! TCO presence and status registers, and the WDAT watchdog of the firmware.
+
 use super::constants::{TCO1_STS, TCO2_STS};
 use super::detect::detect_tco_watchdog;
 use super::ops::is_enabled;

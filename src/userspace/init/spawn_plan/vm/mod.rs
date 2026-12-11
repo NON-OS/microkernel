@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Virtual machine driver spawn plan: audio, bus, display, input, NIC and
+//! storage groups, with the device presence check built in only for the
+//! VM drivers that ask first.
+
 // Every virtual machine driver whose spawn asks first: one left out here
 // fails the build of a profile that carries that driver alone.
 #[cfg(any(

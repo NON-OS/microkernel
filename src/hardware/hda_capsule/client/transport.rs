@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! HDA client transport: `round_trip` sends a frame to the HDA driver
+//! capsule under a yielding lock and maps transport errors to
+//! `DriverHdaError`.
+
 use alloc::vec::Vec;
 use spin::Mutex;
 

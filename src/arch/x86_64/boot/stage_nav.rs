@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BootStage::next` and `prev`: step forward or back along the fixed
+//! stage sequence, `None` past either end.
+
 use super::stage_enum::BootStage;
 
 impl BootStage {

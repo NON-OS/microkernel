@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The PCI manager: the `PciManager` type, bus enumeration, header
+//! probing and the global instance with its lookup functions.
+
 mod device;
 mod enumerate;
 mod global;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `resolve_gsi_for_legacy_irq`: maps an ISA IRQ to its GSI and polarity
+//! and trigger bits from the MADT interrupt source overrides, else the
+//! identity mapping.
+
 use super::constants::{REDIR_ACTIVE_LOW, REDIR_LEVEL_TRIGGERED};
 
 // Map a legacy ISA IRQ number to the GSI it lands on plus the polarity

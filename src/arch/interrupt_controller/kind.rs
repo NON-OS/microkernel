@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Ipi`: the closed set of inter-processor requests (TLB shootdown,
+//! reschedule, cross-CPU call, barrier, panic, stop), each with a handler.
+
 /// What one CPU is telling another to do.
 ///
 /// The set is closed on purpose: every kind here has a handler installed at

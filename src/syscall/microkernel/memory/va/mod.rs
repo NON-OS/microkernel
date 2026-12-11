@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The mmap virtual address layer: reserve and release ranges in the
+//! per-process allocator, map fresh frames, unmap and roll back ranges, and
+//! the interrupt windows long loops take.
+
 mod any_mapped;
 mod map_fresh;
 mod map_kernel;

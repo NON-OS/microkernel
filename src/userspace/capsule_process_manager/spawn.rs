@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_process_manager_capsule` starts the process manager app as
+//! `app.process_manager` on port 4736 through the verified spawn path;
+//! `spawn_process_manager_instance` opens one of 2 extra windows.
+
 use super::embed::{
     PROCESS_MANAGER_ATTESTATION_BYTES, PROCESS_MANAGER_ELF, PROCESS_MANAGER_MANIFEST_BYTES,
     PROCESS_MANAGER_NONOS_ID_CERT_BYTES,

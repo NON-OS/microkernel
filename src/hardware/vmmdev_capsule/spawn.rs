@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_vmmdev_capsule` spawns `driver.vmmdev0`
+//! on port 4284, verified by the baked trust anchor; marks it alive.
+//! Caps: IPC, Memory, Driver, DeviceEnum, Mmio, Dma, Pio, InputSource.
+
 use super::embed::{
     DRIVER_VMMDEV_ATTESTATION_BYTES, DRIVER_VMMDEV_ELF, DRIVER_VMMDEV_MANIFEST_BYTES,
     DRIVER_VMMDEV_NONOS_ID_CERT_BYTES,

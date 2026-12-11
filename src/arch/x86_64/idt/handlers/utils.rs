@@ -14,4 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the handler helpers: port I/O, `io_wait`, `read_cr2` and
+//! `send_eoi`.
+
 pub(crate) use super::utils_io::{inb, io_wait, outb, read_cr2, send_eoi};

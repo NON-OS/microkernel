@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86-64 IDT: the static `IDT` built from exception, IRQ, IST and
+//! trampoline entries, its load and interrupt controls, the vector map and
+//! IST constants.
+
 mod constants;
 mod entry;
 mod init;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! RSA PKCS#1 v1.5 verification for SHA-256, SHA-384 and SHA-512:
+//! recovers the encoded message and accepts it if it matches the digest
+//! info with or without the NULL parameter.
+
 use super::super::keys::{rsa_public_operation, RsaPublicKey};
 use super::digest::{
     pkcs1_digest_info_sha256, pkcs1_digest_info_sha256_no_null, pkcs1_digest_info_sha384,

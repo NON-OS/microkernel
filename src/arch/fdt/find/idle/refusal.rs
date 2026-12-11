@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Refusal`: why the idle states of the tree were not taken (a tree error or too
+//! many states overall or for one CPU), leaving every CPU on plain WFI.
+
 use crate::arch::fdt::error::FdtError;
 
 /// Why the idle states of the tree were not taken. Any of these leaves every CPU

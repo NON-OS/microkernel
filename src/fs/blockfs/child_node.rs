@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `child_node`: a fresh `BlockFsNode` for a new file or directory at the
+//! given generation and mode, with one link and no data records.
+
 use super::BlockFsNode;
 
 pub(crate) fn child_node(generation: u64, mode: u16) -> BlockFsNode {

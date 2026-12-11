@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ProcessTable` reads and inserts: `add` with interrupts masked, lookup
+//! by pid (single, sorted batch, or try-lock), thread group and name checks,
+//! pid liveness, and children of a parent.
+
 use super::super::pcb::ProcessControlBlock;
 use super::super::types::Pid;
 use super::types::ProcessTable;

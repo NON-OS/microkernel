@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_process_memory`: lets a process read its own memory, bounded to
+//! the VMA holding the address and copied with `copy_from_user` after the
+//! VMA lock is released; errno-style failures.
+
 extern crate alloc;
 
 pub fn read_process_memory(pid: u32, addr: u64, buf: &mut [u8]) -> Result<usize, i32> {

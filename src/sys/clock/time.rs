@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Time` and `get_time`: the local hour, minute and second from Unix
+//! milliseconds and the timezone policy offset.
+
 use super::core::unix_ms;
 use crate::sys::policy;
 

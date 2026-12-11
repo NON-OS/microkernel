@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! aarch64 IRQ grant slots: `Entry` holds an INTID holder, grant, claim,
+//! pending and overflow counts, waiter and message flag, in a static
+//! `SLOTS` array of `MAX_GRANTS` (128).
+
 use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU64};
 
 // 128 GIC bindings per kernel; the linear scan of the trap path stays cheap.

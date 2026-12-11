@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the CPUID helpers: `cpuid`, `cpuid_count`, the maximum
+//! standard and extended leaf queries, and the `cpuid_calls` counter.
+
 pub use super::cpuid_core::{cpuid, cpuid_count};
 pub use super::cpuid_leaf::{cpuid_max_extended_leaf, cpuid_max_leaf};
 pub use super::cpuid_stats::cpuid_calls;

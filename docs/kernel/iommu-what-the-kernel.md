@@ -35,6 +35,6 @@ tables exist VT-d wins and the AMD units are named as unconfined
 
 The x86_64 backend is compiled with `nonos-arch-iommu`; any other build, and any
 other architecture, uses the stand in `backend_unsupported`, which selects
-nothing and refuses every domain call (`src/memory/iommu/backend.rs:17-27`). An
+nothing and refuses every domain call (`src/memory/iommu/backend.rs:21-31`). An
 ARM board has no SMMU driver yet, so a mapping request there is refused rather
 than ignored, as the note above `iommu` says (`src/memory/mod.rs:43-46`).

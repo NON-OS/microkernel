@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `cpuid_max_leaf` and `cpuid_max_extended_leaf`: the highest standard and
+//! extended CPUID leaves, from leaves 0 and 0x80000000.
+
 use super::cpuid_core::cpuid;
 
 #[inline]

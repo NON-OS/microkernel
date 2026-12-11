@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `message` renders a `ManifestVerifyError` as a boot log line: decode
+//! failure, cert mismatch, namespace or caps beyond the cert, publisher
+//! policy, revoked key, bad signature, hash or target triple mismatch.
+
 extern crate alloc;
 
 use crate::security::capsule_manifest::ManifestVerifyError;

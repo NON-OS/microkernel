@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Scalar::invert` for P-384: raises to n-2 by Fermat with
+//! constant-time selection, returning `None` for zero.
+
 use super::types::Scalar;
 
 impl Scalar {

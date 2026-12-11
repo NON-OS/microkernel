@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The 8259 PIC `init`: runs the ICW1 to ICW4 sequence on both chips to
+//! remap them to vectors 0x20 and 0x28, keeping the saved masks.
+
 use x86_64::instructions::port::Port;
 
 use super::commands::{

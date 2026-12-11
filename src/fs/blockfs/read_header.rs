@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_header`: reads and decodes the superblock at a header LBA into a
+//! `BlockFsMount`.
+
 use super::deserialize::deserialize;
 use super::{BlockFsError, BlockFsMount};
 

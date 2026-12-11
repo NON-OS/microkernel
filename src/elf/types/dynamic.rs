@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The ELF dynamic entry type: declares the `default_impl`, `names` and
+//! `state` children and re-exports `DynamicEntry`.
+
 mod default_impl;
 mod names;
 mod state;

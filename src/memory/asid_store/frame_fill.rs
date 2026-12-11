@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `fill_frame`: zeroes a frame not yet handed out and copies bytes into it
+//! at an offset, refusing a copy that runs past the frame.
+
 use super::error::StoreError;
 use super::pieces::PAGE;
 use super::window::window;

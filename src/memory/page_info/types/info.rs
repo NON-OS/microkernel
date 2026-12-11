@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PageInfo`: one tracked frame physical and optional virtual address,
+//! flags, reference count, and allocation and last-access timestamps.
+
 use super::super::constants::INITIAL_REF_COUNT;
 use super::flags::PageFlags;
 use crate::memory::addr::{PhysAddr, VirtAddr};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Legacy INTx helpers over a `ConfigSpace`: enable and disable the pin
+//! interrupt and read the interrupt line and pin.
+
 use super::super::config::ConfigSpace;
 use super::super::error::Result;
 

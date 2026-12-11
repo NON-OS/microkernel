@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `encode_store`: builds a keyring store request carrying caller pid,
+//! current time, expiry, key type, a 16-bit length and the key bytes.
+
 use alloc::vec::Vec;
 
 use super::header::header;

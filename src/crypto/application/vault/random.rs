@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `generate_random_bytes`: fills a buffer eight bytes at a time from the
+//! CPU random source, falling back to its entropy source, and fails with
+//! `InsufficientEntropy` when both are empty.
+
 use crate::crypto::CryptoResult;
 
 pub fn generate_random_bytes(buffer: &mut [u8]) -> CryptoResult<()> {

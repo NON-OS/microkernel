@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `create_domain`: claims a VT-d domain slot below the units' usable id
+//! limit, allocating its root table before marking the slot used.
+
 use super::super::globals::state::STATE;
 use super::super::globals::{domain_id_limit, is_present};
 use super::super::tables::frame::allocate_table;

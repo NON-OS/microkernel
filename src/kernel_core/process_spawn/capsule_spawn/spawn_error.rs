@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SpawnError`: why a verified capsule spawn failed, from a missing image,
+//! ELF load and address space faults to rejected certs, manifests and
+//! attestations, ceilings, profile refusals, kills and stopped workbenches.
+
 use crate::security::capsule_manifest::ManifestVerifyError;
 use crate::security::nonos_id_cert::IdCertVerifyError;
 

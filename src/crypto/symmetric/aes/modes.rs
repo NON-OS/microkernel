@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `increment_be128`: the constant-time 128-bit big-endian counter
+//! increment used by AES CTR.
+
 #[inline]
 pub(crate) fn increment_be128(v: &mut [u8; 16]) {
     // Constant-time counter increment - always processes all 16 bytes

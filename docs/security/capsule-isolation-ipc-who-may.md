@@ -7,14 +7,14 @@ Part of [Capsule isolation](capsule-isolation.md).
 The kernel copies every message; capsules share no queue memory. A message is at
 most `MAX_MESSAGE_SIZE`, 1 MiB (`src/ipc/nonos_channel/limits.rs:26`), and the
 size is checked against `MAX_MESSAGE_SIZE` before anything is allocated
-(`src/syscall/microkernel/ipc/send.rs:45-47`).
+(`src/syscall/microkernel/ipc/send.rs:49-51`).
 
 The `IPC` bit admits the IPC calls through `can_ipc`
 (`src/syscall/contract/cap_table/mk_ipc.rs:38-46`). It does not admit any
 particular destination. Each [endpoint](../overview/glossary-dma-pool.md#endpoint) states
 the bits a sender must hold, and `caller_satisfies_endpoint` refuses a send
 unless the sender holds all of them
-(`src/syscall/microkernel/ipc/send_caps.rs:36-63`). It also refuses a name that
+(`src/syscall/microkernel/ipc/send_caps.rs:40-67`). It also refuses a name that
 is not registered yet, so a capsule cannot win a race for a service that has not
 started, and an endpoint whose requirement is zero, which was never finished
 being set up. A refusal passes `[CAP-DENY] pid=<pid> ipc to <name> needs caps
@@ -47,7 +47,7 @@ because they are all read from that one inbox (`inbox_admits` in
 `src/services/registry/held_gate.rs:51-59`).
 
 The kernel names the sender. `IpcMessage::new` is given `proc.<pid>` of the
-calling process (`src/syscall/microkernel/ipc/send_to_pid.rs:68-70`), so a
+calling process (`src/syscall/microkernel/ipc/send_to_pid.rs:72-74`), so a
 service can trust the sender pid rather than a pid written in the payload. The
 keyring relies on this; see [Device secrets and
 keys](device-secrets-and-keys.md).

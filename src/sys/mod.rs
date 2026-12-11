@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Core system services: APIC, benchmarking, boot log, bring-up, clock,
+//! diagnostics, early IDT, port I/O, policy, serial, sync and timers, with
+//! common items re-exported.
+
 #[cfg(target_arch = "x86_64")]
 pub mod apic;
 pub mod bench;

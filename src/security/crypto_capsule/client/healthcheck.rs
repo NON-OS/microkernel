@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `healthcheck`: sends an empty `OP_HEALTHCHECK` request to the crypto
+//! capsule and accepts only a zero status with an empty body.
+
 use super::super::capability::gate_hash;
 use super::super::error::CryptoCapsuleError;
 use super::super::protocol::{encode_request, OP_HEALTHCHECK};

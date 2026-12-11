@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Timer interrupt entry points: `on_timer_interrupt` stamps the per-CPU
+//! tick, advances the clock on CPU 0, ticks and wakes sleepers;
+//! `on_timer_fire` splits ticks from wake-only firings; user ticks preempt.
+
 pub fn on_timer_interrupt() {
     /*
      * Per-CPU evidence that this CPU takes interrupts at all. The tick counter

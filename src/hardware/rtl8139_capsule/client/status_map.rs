@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! RTL8139 status `lift`: maps driver errno replies to `DriverRtl8139Error`:
+//! `EINVAL`, `EIO`, `EAGAIN` as an empty RX queue, `EMSGSIZE` as oversized.
+
 use super::super::error::DriverRtl8139Error;
 
 const E_INVAL: i32 = -22;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `create_path`: splits a path into parent and name, resolves the parent
+//! and creates the child node in it.
+
 use super::create::create;
 use super::read_node::read_node;
 use super::resolve::resolve;

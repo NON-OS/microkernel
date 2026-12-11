@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PIC diagnostics: `dump` logs the init state, masks, IRR and ISR, and
+//! `status` returns them as `PicStatus`.
+
 use super::mask::get_masks;
 use super::ops_isr::{read_irr, read_isr};
 use super::state::{is_disabled, is_initialized};

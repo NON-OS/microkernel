@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `seed_hardware_broker`: fills the broker from the PCI scan and described
+//! devices; on x86-64 also reports AER, closes ACS switches and registers
+//! the i8042, ACPI I2C, GPIO and SCI; then the boot framebuffer.
+
 use crate::sys::serial;
 
 pub(super) fn seed_hardware_broker() {

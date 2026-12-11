@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `TimingHandoff`: an optional fixed counter frequency and the wall
+//! clock at boot in Unix milliseconds.
+
 #[derive(Debug, Clone, Copy)]
 pub struct TimingHandoff {
     pub fixed_freq_hz: Option<u64>,

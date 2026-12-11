@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The #NM device not available path: the CR0 dispatch in `handle` and its
+//! task switch, FPU emulation and missing FPU cases.
+
 mod handle;
 mod handle_fpu_emulation;
 mod handle_missing_fpu;

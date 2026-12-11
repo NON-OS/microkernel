@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel `panic` handler: formats the message into a 1 KiB stack
+//! buffer for the fatal serial writer, drains the debug ring and paints
+//! the panic location on the framebuffer.
+
 use core::fmt::Write;
 use core::panic::PanicInfo;
 

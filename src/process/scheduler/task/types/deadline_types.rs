@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Deadline task types: `DeadlineFlags` (throttled, overrun, new and
+//! others) and `DeadlineParams`, the runtime, deadline, period and the
+//! running counters.
+
 bitflags::bitflags! {
     #[derive(Debug, Clone, Copy, Default)]
     pub struct DeadlineFlags: u32 {

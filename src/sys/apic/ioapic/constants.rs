@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! IOAPIC constants: default MMIO base, window offset, ID, version and
+//! redirection table registers, and the mask, active-low and level bits of
+//! a redirection entry.
+
 // Default MMIO base when no MADT IOAPIC entry overrides it.
 pub(super) const IOAPIC_DEFAULT_BASE: u64 = 0xFEC0_0000;
 

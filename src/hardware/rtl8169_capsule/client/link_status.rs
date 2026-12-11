@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! RTL8169 client `link_status`: requests `OP_LINK_STATUS` and returns
+//! whether the link is up.
+
 use super::super::capability::gate_call;
 use super::super::error::DriverRtl8169Error;
 use super::super::protocol::{encode_request, OP_LINK_STATUS};

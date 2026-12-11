@@ -14,5 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the TSS types: `Tss` and its 16-byte GDT descriptor
+//! `TssEntry`.
+
 pub use super::tss_entry::TssEntry;
 pub use super::tss_struct::Tss;

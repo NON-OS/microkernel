@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Developer-root enrolment entry points: `request_dev_root` checks the
+//! `EnrolDevRoot` capability, registry completeness, root and slot space and
+//! arms a code; confirmation with that code then adds the root.
+
 use super::authority::Authority;
 use super::consent;
 use super::error::EnrolError;

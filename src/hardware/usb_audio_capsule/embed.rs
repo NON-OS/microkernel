@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Embedded `driver_usb_audio` capsule pieces: ELF, NONOS ID cert, manifest
+//! and attestation trailer under `nonos-capsule-driver-usb-audio`, empty
+//! slices otherwise; a const assert rejects an empty built-in image.
+
 #[cfg(feature = "nonos-capsule-driver-usb-audio")]
 pub(super) const DRIVER_USB_AUDIO_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_usb_audio/target/",

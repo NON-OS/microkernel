@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `consumer_ready`, under `input-probe-inject`: whether the input ring
+//! consumer has armed its waiter.
+
 #[cfg(feature = "input-probe-inject")]
 use core::sync::atomic::Ordering;
 

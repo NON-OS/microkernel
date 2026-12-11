@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PCI config space access: checked and unchecked reads and writes,
+//! `ConfigSpace`, bridge headers, power state, command edits and the
+//! legacy-port and ECAM transports.
+
 pub mod access;
 pub mod bridge;
 pub mod check;

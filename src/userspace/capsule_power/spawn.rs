@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_power_capsule` starts the `power` service on port 4448 with IPC,
+//! Memory and `PowerControl` for shutdown and reboot, and registers its pid
+//! with `power_off`.
+
 use super::embed::{
     POWER_ATTESTATION_BYTES, POWER_ELF, POWER_MANIFEST_BYTES, POWER_NONOS_ID_CERT_BYTES,
 };

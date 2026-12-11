@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Surface sharing: naming a receiver, attach with its frame mapping,
+//! rights and permits, write sharing, self attach and the answerable pid;
+//! exports `share_surface`, `attach_surface` and the revokes.
+
 pub(crate) mod answerable;
 mod attach_frames;
 mod attach_surface;

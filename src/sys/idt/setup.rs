@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `setup`: fills the static early IDT with one naked `iretq` handler for
+//! all 256 vectors and loads it, until the full IDT replaces it.
+
 use super::types::{IdtPtr, IDT};
 
 /// The one handler of the early table: IRETQ straight back. Naked, so no

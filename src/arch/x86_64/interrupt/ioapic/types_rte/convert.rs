@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Rte` encoding: `to_u32s` packs vector, delivery, polarity, trigger,
+//! mask and 8-bit destination (warning when an id is truncated), and
+//! `from_u32s` decodes them.
+
 use super::types::Rte;
 
 impl Rte {

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ELF program header `p_type` values: the `PT_*` constants, GNU extensions
+//! (`PT_GNU_EH_FRAME`, `PT_GNU_STACK`, `PT_GNU_RELRO`) and short aliases.
+
 pub const PT_NULL: u32 = 0;
 pub const PT_LOAD: u32 = 1;
 pub const PT_DYNAMIC: u32 = 2;

@@ -26,7 +26,7 @@ epoch and picks the path from the flags
 (`src/hardware/broker/irq/bind/bind.rs:23-39`). A bind fails with -1 on a line
 the kernel keeps for itself (`ReservedGsi`), -16 on a line another grant holds
 and -12 when no vector is free
-(`src/syscall/microkernel/irq/errno_map.rs:33-38`).
+(`src/syscall/microkernel/irq/errno_map.rs:37-42`).
 
 When the interrupt fires, `on_vector` masks an INTx line at the IO-APIC, bumps
 the sequence counter of the grant, wakes a waiting driver and sends EOI
@@ -60,4 +60,4 @@ the domain of the capsule (`src/hardware/broker/claim/release.rs:24-36`).
 
 A driver that exits or crashes loses the same things. The exit path calls
 `release_all_for_pid` and the IRQ, DMA and PIO equivalents for the dying process
-(`src/process/exit/teardown.rs:48-51`).
+(`src/process/exit/teardown.rs:52-55`).

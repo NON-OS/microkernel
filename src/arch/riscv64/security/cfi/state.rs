@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The global `ShadowStack` behind a mutex, with enable, status, capacity,
+//! push and pop wrappers.
+
 use super::error::CfiError;
 use super::stack::{ShadowStack, SHADOW_STACK_CAPACITY};
 use spin::Mutex;

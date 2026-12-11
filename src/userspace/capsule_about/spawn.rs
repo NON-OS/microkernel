@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_about_capsule` starts the About window app as `app.about` on port
+//! 4710 through the verified spawn path; `spawn_about_instance` opens one of
+//! 2 extra windows.
+
 use super::embed::{
     ABOUT_ATTESTATION_BYTES, ABOUT_ELF, ABOUT_MANIFEST_BYTES, ABOUT_NONOS_ID_CERT_BYTES,
 };

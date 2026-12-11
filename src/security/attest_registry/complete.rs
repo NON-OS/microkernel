@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Registry completeness: `registry_complete`, and the one-way
+//! `mark_incomplete` set when a running capsule could not be recorded.
+
 use core::sync::atomic::{AtomicBool, Ordering};
 
 /// Cleared for good the first time a running capsule could not be recorded.

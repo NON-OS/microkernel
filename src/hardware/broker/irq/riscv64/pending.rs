@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! riscv64 IRQ grant slots: `Entry` holds the holder of a PLIC source, grant,
+//! claim, pending and overflow counts in a static `SLOTS` array of 128,
+//! with the lookup and allocation helpers.
+
 use core::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
 // 128 simultaneous PLIC bindings. PLIC source 0 is reserved by spec,

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init` for the vector registry: reserves the CPU exception vectors and
+//! the timer, keyboard and syscall vectors before any dynamic allocation.
+
 use super::registry::REGISTRY;
 use super::types::{KEYBOARD_VECTOR, RESERVED_VECTORS_END, SYSCALL_VECTOR, TIMER_VECTOR};
 

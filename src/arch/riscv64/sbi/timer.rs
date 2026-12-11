@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SBI timer extension: `set_timer` to an absolute time, relative to now,
+//! or `clear_timer` by setting it to the maximum.
+
 use super::base::sbi_call;
 use super::error::SbiError;
 

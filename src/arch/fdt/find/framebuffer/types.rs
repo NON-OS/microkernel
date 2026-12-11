@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SimpleFramebuffer`, a framebuffer base, size, geometry and format, and
+//! `Refused`, why a present node is not used rather than guessed at.
+
 use crate::arch::fdt::error::FdtError;
 
 use super::format::PixelFormat;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Device-tree interrupt decoding: interrupt-parent lookup, the `Specifier`
+//! type and GIC specifier helpers `gic_intid` and `gic_edge`.
+
 mod gic;
 mod parent;
 mod specifier;

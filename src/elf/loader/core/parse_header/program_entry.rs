@@ -11,6 +11,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_program_header_at`: reads program header `index` within the
+//! checked table bounds, refusing an index past the count or an offset
+//! that overflows.
+
 use super::bounds::program_header_bounds;
 use crate::elf::errors::ElfError;
 use crate::elf::types::{ElfHeader, ProgramHeader};

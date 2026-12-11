@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The `Kem` and `Sig` traits, with `KyberKem` (ML-KEM builds),
+//! `Ed25519Sig` and `MlDsa65Sig` (ML-DSA builds) implementing them.
+
 use crate::crypto::asymmetric::ed25519::{self, KeyPair, Signature};
 use crate::crypto::CryptoError;
 

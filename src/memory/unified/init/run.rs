@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_unified_vm`: brings the paging manager up and checks each
+//! precondition for address-space creation (active root, kernel space,
+//! kernel-half entries, a frame), then drops the low identity map.
+
 use core::sync::atomic::Ordering;
 
 use super::clear_low_half::clear_low_half;

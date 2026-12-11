@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `caller_has_register_right`: whether the current process token may
+//! register service names, either by the register right or as admin.
+
 /// True if the current process is allowed to register a service name it does
 /// not already own.
 pub(crate) fn caller_has_register_right() -> bool {

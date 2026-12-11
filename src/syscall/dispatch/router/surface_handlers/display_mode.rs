@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `log_display_mode`: prints the width of the first registered surface and
+//! height to serial once per boot, as the display mode the scanout came up
+//! in.
+
 use core::sync::atomic::{AtomicBool, Ordering};
 
 use crate::kernel_core::surface_registry::SurfaceDescriptor;

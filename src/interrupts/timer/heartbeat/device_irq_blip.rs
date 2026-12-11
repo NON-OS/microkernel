@@ -11,6 +11,10 @@
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 // GNU Affero General Public License for more details.
 
+//! `device_irq_blip`: advances a second on-screen marker once per delivered
+//! device interrupt, painted from the broker dispatch with raw framebuffer
+//! writes and no allocation.
+
 use core::sync::atomic::{AtomicU32, Ordering};
 
 use super::paint_blip::paint_blip;

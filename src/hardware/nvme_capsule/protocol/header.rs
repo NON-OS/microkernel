@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! NVMe wire constants: magic, version, payload sizes for controller info,
+//! identify and SMART replies, and the 32 KiB data buffer ceiling.
+
 pub(in super::super) const MAGIC: u32 = 0x4E4E_564D;
 pub(in super::super) const VERSION: u16 = 1;
 

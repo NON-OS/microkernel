@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Process address space lifecycle: setup (allocate, inherit), the table
+//! holder hand-over, and release.
+
 pub mod holder;
 pub mod release;
 pub mod setup;

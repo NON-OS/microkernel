@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `AddressSpace`: the ACPI Generic Address Structure space IDs (memory,
+//! I/O, PCI config, SMBus, CMOS, FFH and others), with `from_u8` decoding.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum AddressSpace {

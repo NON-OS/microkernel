@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The UEFI manager: core struct, init, operations, security queries,
+//! global state and variable access, with `UefiManager`, `UEFI_MANAGER`
+//! and `is_initialized` re-exported.
+
 pub mod core;
 pub mod init;
 pub mod ops;

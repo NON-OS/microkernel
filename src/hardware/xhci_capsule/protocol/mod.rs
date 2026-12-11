@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel side of the xHCI capsule protocol: codec, header and op codes,
+//! re-exporting the encoder, decoder, status payload size and port cap.
+
 mod codec;
 mod header;
 mod ops;

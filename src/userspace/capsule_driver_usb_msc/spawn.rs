@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_driver_usb_msc_capsule` starts the USB mass storage driver as
+//! `driver.usb_msc0` on port 4224 through the verified spawn path.
+
 use super::embed::{
     DRIVER_USB_MSC_ATTESTATION_BYTES, DRIVER_USB_MSC_ELF, DRIVER_USB_MSC_MANIFEST_BYTES,
     DRIVER_USB_MSC_NONOS_ID_CERT_BYTES,

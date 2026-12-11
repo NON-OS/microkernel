@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `run_periodic_checks`: runs a rootkit scan, lists trusted hashes, and
+//! logs a completion event to the security monitor.
+
 use crate::security::{crypto, monitoring};
 
 pub fn run_periodic_checks() {

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! MMIO ordering fences: `fence_writes` (release plus `sfence`, draining
+//! write-combining buffers), `fence_reads` (`lfence` plus acquire) and
+//! `fence_full` (`mfence` for store-load order).
+
 use core::sync::atomic::{compiler_fence, Ordering};
 
 #[inline(always)]

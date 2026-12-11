@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MemoryRegion`: a named address range with a protection level and its
+//! read, write, execute and user permissions, plus range checks.
+
 use super::protection_level::ProtectionLevel;
 
 #[derive(Debug, Clone)]

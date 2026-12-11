@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! User memory access: validation, byte, value and string copies, plain
+//! value rules, buffers and the page-table walk that translates user
+//! addresses for reads and writes.
+
 mod buffer;
 mod bytes;
 mod copy;

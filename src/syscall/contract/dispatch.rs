@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `dispatch`: the one entry from the arch shims into syscall handling;
+//! resolves the capability of the caller, logs and refuses or ends the process on
+//! failure, and otherwise invokes the handler.
+
 use crate::syscall::dispatch::handle_syscall_dispatch;
 use crate::syscall::numbers::SyscallNumber;
 use crate::syscall::types::errnos;

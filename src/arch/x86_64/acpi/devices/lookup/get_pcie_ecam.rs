@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `get_pcie_ecam`: the ECAM base of the MCFG segment whose bus range holds
+//! a given segment and bus.
+
 use crate::arch::x86_64::acpi::parser;
 
 pub fn get_pcie_ecam(segment: u16, bus: u8) -> Option<u64> {

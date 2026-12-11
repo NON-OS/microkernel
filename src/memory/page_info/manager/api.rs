@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The page-info API over `PAGE_INFO_MANAGER`: init, add and remove pages,
+//! lookup, flag updates, reference counts, and statistics queries.
+
 use super::super::error::PageInfoResult;
 use super::super::types::{PageFlags, PageInfo, PageStatsSnapshot};
 use super::state::{PAGE_INFO_MANAGER, PAGE_STATS};

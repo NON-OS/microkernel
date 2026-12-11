@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The lab raw-socket service capsule baked ELF, ID cert, signed manifest
+//! and attestation trailer (`NET_RAW_*`), empty without
+//! `nonos-capsule-net-raw`; an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-net-raw")]
 pub(super) const NET_RAW_ELF: crate::kernel_core::capsule_piece::Piece =
     crate::capsule_elf!("../../../userland/capsule_net_raw/target/", "/release/net_raw", "net_raw");

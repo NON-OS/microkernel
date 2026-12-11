@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Registry authorization checks: the register of the caller right and whether
+//! the process of an endpoint holds the required capabilities of a name.
+
 mod caller_has_register_right;
 mod owner_has_required;
 

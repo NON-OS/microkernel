@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! BAR address checks: `validate_mmio_address` rejects zero, legacy BIOS
+//! and out-of-range addresses and protected regions; `validate_io_port`
+//! does the same for port ranges.
+
 use super::super::constants::*;
 use super::super::error::{PciError, ProtectedRegion, Result};
 

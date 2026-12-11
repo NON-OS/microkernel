@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Goppa decoding steps: `berlekamp_massey` finds the error locator from
+//! the syndrome, `chien_search` finds its roots.
+
 extern crate alloc;
 
 use super::super::gf::GF2m;

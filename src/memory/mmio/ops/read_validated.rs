@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read8_at` through `read64_at`: volatile device reads between compiler
+//! fences at an address `validate_access` already checked, counted in
+//! `MMIO_STATS`.
+
 use super::super::stats::MMIO_STATS;
 use core::ptr;
 use core::sync::atomic::{compiler_fence, Ordering};

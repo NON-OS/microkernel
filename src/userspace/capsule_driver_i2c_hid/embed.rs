@@ -6,6 +6,10 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! The I2C HID input driver capsule baked ELF, ID cert, signed manifest and
+//! attestation trailer (`DRIVER_I2C_HID_*`), empty without
+//! `nonos-capsule-driver-i2c-hid`; an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-driver-i2c-hid")]
 pub(super) const DRIVER_I2C_HID_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_i2c_hid/target/",

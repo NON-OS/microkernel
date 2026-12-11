@@ -11,6 +11,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Date text: `format_date_short` writes weekday, month, day and 12-hour
+//! time with AM or PM, and `format_date_only` the date alone, in local time.
+
 use super::helpers::{date_from_secs, local_unix_secs, DOW_NAMES, MON_NAMES};
 use crate::sys::clock::time::get_time;
 

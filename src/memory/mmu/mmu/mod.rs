@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The `MMU` object: core state, init, page and range mapping, page tables,
+//! CPU protection setup and reporting, and TLB invalidation.
+
 mod api;
 mod core;
 mod init;

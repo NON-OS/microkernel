@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `describe`: builds a `PlatformDevice` for one node from its register
+//! windows, first GIC SPI, DMA window, coherence and `iommus`.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::find::iommus::iommus;
 use crate::arch::fdt::node::NodeRef;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `clear_context`: denies a device again by clearing its context entry,
+//! present bit first; `DeviceNotAttached` when no entry was present.
+
 use super::context_table::slot_of;
 use super::table::root_table;
 use crate::arch::x86_64::iommu::tables::context::{context_index, entry_address, is_present};

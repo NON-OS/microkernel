@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Capability token minting: `create_token` builds and signs a token
+//! bound to the boot session nonce with an optional TTL, and variants
+//! take a caller nonce or draw a 128-bit random one.
+
 use crate::capabilities::types::Capability;
 
 use super::nonce::{default_nonce, secure_nonce_128};

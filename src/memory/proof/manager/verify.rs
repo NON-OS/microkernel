@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ProofSystem::verify_capsule_integrity`: recomputes a capsule region
+//! hash, compares it to the stored one, and audits the result.
+
 use super::super::types::*;
 use super::state::ProofSystem;
 

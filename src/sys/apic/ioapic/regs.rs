@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! IOAPIC register access: select and window reads and writes that work
+//! only while the boot identity map is live, counting and refusing any
+//! later access.
+
 use core::sync::atomic::{AtomicU64, Ordering};
 
 use super::constants::IOAPIC_WIN;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SMP constants: `MAX_CPUS`, the per-CPU stack size and the physical
+//! address of the AP trampoline.
+
 pub const MAX_CPUS: usize = 256;
 
 pub const PERCPU_STACK_SIZE: usize = 64 * 1024;

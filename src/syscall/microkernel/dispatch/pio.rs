@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Port I/O and hypervisor channel syscall routing: PIO grant, read, write
+//! and release, and the `SYS_HV_*` backdoor, post, receive, events, signal
+//! and channel calls.
+
 use super::args::Args;
 use crate::syscall::microkernel::errnos::ERRNO_INVAL;
 use crate::syscall::microkernel::hv_backdoor::sys_hv_backdoor;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! x86 `bind_msix`: validates an MSI-X request, allocates broker vectors,
+//! turns MSI off and programs the routed table entries, recording the run
+//! of grants.
+
 use super::super::records;
 use super::super::slots;
 use super::super::types::{IrqBindError, IrqBindRequest, IrqBindResult};

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The settings app capsule baked ELF, ID cert, signed manifest and
+//! attestation trailer (`SETTINGS_*`), empty without
+//! `nonos-capsule-settings`; an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-settings")]
 pub(crate) const SETTINGS_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_settings/target/",

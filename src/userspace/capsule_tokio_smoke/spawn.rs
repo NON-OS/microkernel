@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_tokio_smoke_capsule` starts the tokio smoke test as `tokio_smoke`
+//! on port 4504 through the verified spawn path.
+
 use super::embed::{
     TOKIO_SMOKE_ATTESTATION_BYTES, TOKIO_SMOKE_ELF, TOKIO_SMOKE_MANIFEST_BYTES,
     TOKIO_SMOKE_NONOS_ID_CERT_BYTES,

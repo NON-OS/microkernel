@@ -11,6 +11,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `load_base`: a static image loads at `DEFAULT_STATIC_BASE`, a PIE at
+//! a randomized base, and the load is refused when no randomness answers.
+
 use super::state::{DEFAULT_PIE_BASE, DEFAULT_STATIC_BASE};
 use crate::elf::aslr::AslrManager;
 use crate::elf::errors::ElfError;

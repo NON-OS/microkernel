@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Property`: a property name and raw bytes, with readers for a u32, a
+//! bounded `#...-cells` count, one string and a string list.
+
 use crate::arch::fdt::endian::be_u32;
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::limits::MAX_CELLS;

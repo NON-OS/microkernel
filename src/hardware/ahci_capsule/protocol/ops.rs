@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AHCI wire opcodes: healthcheck, controller info, port list, capacity,
+//! block read and write, flush, and the kernel-only `OP_POWER_OFF` with
+//! its flush-only flag.
+
 pub(in super::super) const OP_HEALTHCHECK: u16 = 1;
 pub(in super::super) const OP_CONTROLLER_INFO: u16 = 2;
 pub(in super::super) const OP_PORT_LIST: u16 = 3;

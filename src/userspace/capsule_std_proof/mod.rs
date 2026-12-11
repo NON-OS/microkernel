@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Rust std proof capsule, service `std_proof`: its baked artifacts and
+//! the spawn entry.
+
 mod embed;
 mod spawn;
 

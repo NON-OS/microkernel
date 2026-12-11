@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The bus driver spawn plan: Wi-Fi, then GPIO before I2C (the touchpad
+//! interrupt runs through GPIO pins), then SMBus and SPI drivers.
+
 mod i2c;
 
 pub(super) fn spawn() {

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_x2apic`: enables the APIC with the spurious vector and programs
+//! LVTs through MSRs: LINT0, thermal and timer masked, LINT1 as NMI, error
+//! on `VEC_ERROR`.
+
 use super::constants::*;
 use super::state::x2apic_write;
 

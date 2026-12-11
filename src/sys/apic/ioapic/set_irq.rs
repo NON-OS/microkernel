@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ioapic_set_irq`: programs one redirection entry for a legacy IRQ with
+//! vector, destination APIC id and ACPI polarity and trigger bits, refusing
+//! out-of-range GSIs and compatibility format under remapping.
+
 use core::sync::atomic::Ordering;
 
 use crate::sys::serial;

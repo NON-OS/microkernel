@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Superblock encode: writes magic, version, generation, geometry, root and
+//! free LBAs and UUID into a plain block and seals them with a BLAKE3 digest.
+
 use super::constants::{MAGIC, SUPERBLOCK_BYTES, VERSION};
 use super::digest::digest;
 use super::write_u64::write_u64;

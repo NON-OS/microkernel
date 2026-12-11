@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Runtime capsule loading: argument, name, cap and child limit rules,
+//! trust, slots and the baked app lists, exporting the store load and the
+//! child, local child and copy child spawns.
+
 mod args;
 mod asked;
 mod baked_apps;

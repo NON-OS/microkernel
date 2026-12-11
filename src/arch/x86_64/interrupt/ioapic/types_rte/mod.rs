@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The I/O APIC redirection table entry `Rte`: its fields, constructors,
+//! register encoding and audit flag word.
+
 mod convert;
 mod ctor;
 mod flags;

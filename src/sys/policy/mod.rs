@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Kernel policy store: host and domain names, timezone offset, kernel
+//! preemption, field ids, appearance bumps and the typed push entry points.
+
 pub mod bump;
 pub mod field_id;
 pub mod hostname;

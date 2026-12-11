@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ACPI GPIO controllers in the device broker: declares the P2SB, record,
+//! register and log modules and re-exports `register_acpi_gpio`.
+
 mod p2sb;
 mod record;
 mod register;

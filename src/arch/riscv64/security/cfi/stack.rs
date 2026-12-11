@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ShadowStack`: a fixed 256-entry stack of return addresses with enable,
+//! push and pop, reporting overflow, underflow and use while disabled.
+
 use super::error::CfiError;
 
 pub(super) const SHADOW_STACK_CAPACITY: usize = 256;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `pop` takes the pending entry whose token matches the request the server
+//! dequeued last, not the queue front, and clears the served record so a
+//! second reply to the same request finds nothing.
+
 use alloc::string::String;
 
 use super::served_rule::redirect_at;

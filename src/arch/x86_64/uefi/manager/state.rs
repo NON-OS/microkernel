@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The global `UEFI_MANAGER` instance, its `INITIALIZED` flag and the
+//! `is_initialized` query.
+
 use core::sync::atomic::{AtomicBool, Ordering};
 
 use super::core::UefiManager;

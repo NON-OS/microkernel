@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init`: riscv64 boot bring-up in order, UART, CPU, trap vector, MMU,
+//! PLIC, timer and time anchor, then secondary harts; stops on failure.
+
 use super::info::BootInfo;
 use crate::arch::riscv64::{cpu, interrupts, mmu, plic, security, timer, uart};
 

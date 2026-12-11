@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Direct-map access for ACPI tables: `directmap`, `mapped_header`, and
+//! `mapped_table`, which checks the whole declared length is mapped.
+
 use core::mem::size_of;
 
 use crate::arch::x86_64::acpi::tables::{table_span, SdtHeader};

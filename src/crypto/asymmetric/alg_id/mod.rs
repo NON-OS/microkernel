@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Signature algorithm identifiers: `AlgId`, the Ed25519 and ML-DSA key
+//! and signature lengths, `AlgIdError` and the dispatching `verify`.
+
 mod lengths;
 mod types;
 mod verify;

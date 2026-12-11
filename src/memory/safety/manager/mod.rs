@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The memory check manager: tracked regions and access validation,
+//! corruption canaries, access-pattern analysis, guard regions, stack
+//! verification and statistics.
+
 mod api;
 mod corruption;
 mod detector;

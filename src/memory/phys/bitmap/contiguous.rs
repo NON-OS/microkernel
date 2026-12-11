@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Contiguous run search over the frame bitmap: `find_contiguous_free`
+//! lowest first, and `find_contiguous_high` from the top.
+
 use super::view::Bits;
 
 /// The first index of `count` free frames in a row, lowest first.

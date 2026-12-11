@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The boot stack placement (`BOOT_STACK_BASE`, size and 16-byte aligned
+//! top) and `BOOT_STAGE_COUNT`, the number of boot stages.
+
 pub const BOOT_STACK_BASE: u64 = 0x100000;
 pub const BOOT_STACK_SIZE: u64 = 0x10000;
 pub const BOOT_STACK_TOP: u64 = BOOT_STACK_BASE + BOOT_STACK_SIZE - 16;

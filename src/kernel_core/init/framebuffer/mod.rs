@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The boot framebuffer: validation, mapping and adoption, drawing access,
+//! takeover and hold state, HiDPI scale, pixel packing, and the refusal
+//! and physical window queries.
+
 mod drawing;
 mod frame;
 mod held;

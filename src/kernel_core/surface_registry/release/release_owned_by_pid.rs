@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `release_owned_by_pid`: frees every slot a pid registered, bumping each
+//! generation, forgets its own attach records, revokes shares to and from
+//! it and clears its closing marks; returns the count.
+
 use crate::kernel_core::surface_registry::table::{bump_generation, SLOTS};
 use crate::kernel_core::surface_registry::types::{encode_handle, SLOT_CAP};
 

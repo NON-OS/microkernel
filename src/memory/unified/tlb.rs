@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Unified TLB flushes: per-page invalidation over a range, and a full
+//! flush.
+
 use super::super::layout;
 use super::super::paging::manager;
 use crate::memory::addr::VirtAddr;

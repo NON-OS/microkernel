@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `CapsuleState` liveness: `set_alive` records the pid and bumps the
+//! generation, `mark_dead` clears it, and `is_alive` checks the process
+//! table and clears the pid once the capsule has exited.
+
 use core::sync::atomic::Ordering;
 
 use super::types::CapsuleState;

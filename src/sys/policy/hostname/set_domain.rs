@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `set_domain`: validates a domain name and stores it, an empty name
+//! clearing it.
+
 use super::state::STATE;
 use super::validate::domain;
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SMMUv3 discovery in the device tree: `find`, `SmmuInfo`, named SPIs and
+//! the PCI `iommu-map` types and parser.
+
 mod find;
 mod info;
 mod irqs;

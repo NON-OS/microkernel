@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `restore_saved_masks` puts back the masks firmware left at init, and
+//! `reinit_with_icw4` reruns the ICW sequence with new ICW4 values while
+//! keeping the current masks.
+
 use super::constants::*;
 use super::error::{PicError, PicResult};
 use super::io::{inb, io_wait, outb};

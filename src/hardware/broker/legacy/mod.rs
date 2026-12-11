@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Legacy fixed windows: declares `attach`, `compat` and `dispi` and
+//! re-exports `attach`, which adds a function fixed I/O windows to its
+//! broker record.
+
 mod attach;
 // The PIO broker reads the IDE rule again when a bind names a fixed line.
 pub(in crate::hardware::broker) mod compat;

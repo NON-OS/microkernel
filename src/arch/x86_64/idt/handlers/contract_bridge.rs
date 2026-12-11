@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Implements `TrapFrame` for `InterruptFrame` and routes exception frames
+//! into the trap delivery contract; `#DB` clears TF and `#BP` only logs.
+
 use super::utils::read_cr2;
 use crate::arch::trap::contract::{deliver, FaultAccess, PageFaultInfo, TrapCause, TrapFrame};
 use crate::arch::x86_64::idt::constants::{

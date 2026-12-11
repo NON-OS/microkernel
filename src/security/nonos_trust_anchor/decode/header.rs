@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The trust anchor policy header decode: checks the schema version and
+//! returns the trust anchor epoch.
+
 use super::super::cursor::Cursor;
 use super::super::error::TrustAnchorDecodeError;
 use super::super::schema::TRUST_ANCHOR_SCHEMA_VERSION;

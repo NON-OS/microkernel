@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! IPC syscall routing: send, receive, call, reply variants, service lookup
+//! and register, thread group and `serve_one`, mapped to their handlers.
+
 use super::args::Args;
 use crate::syscall::microkernel::errnos::ERRNO_INVAL;
 use crate::syscall::microkernel::ipc::{

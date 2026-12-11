@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Display` for `HandoffError`: spells out expected and received values
+//! for version, size and memory map entry mismatches and the framebuffer
+//! reason, and the fixed message otherwise.
+
 use super::handoff_error::HandoffError;
 
 impl core::fmt::Display for HandoffError {

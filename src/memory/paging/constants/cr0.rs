@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CR0 write-protect constants: the `CR0_WP` bit and its enable and disable
+//! masks.
+
 pub const CR0_WP: u64 = 1 << 16;
 pub const CR0_WP_ENABLE_MASK: u32 = 0x10000;
 pub const CR0_WP_DISABLE_MASK: u32 = 0xFFFE_FFFF;

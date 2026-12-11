@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The #NP segment not present handler and `SegmentErrorCode`, which decodes
+//! the external, IDT, LDT and selector index fields; logs the code, ends a
+//! user group with SIGSEGV and halts fatally on a kernel fault.
+
 use x86_64::structures::idt::InterruptStackFrame;
 
 use super::context::{log_exception_with_code, ExceptionContext};

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `DriverRtl8139Error`: the failures of the RTL8139 client: dead or restarted
+//! capsule, denied access, bad or oversized requests, device failure,
+//! an empty RX queue and transport errors.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DriverRtl8139Error {
     Dead,

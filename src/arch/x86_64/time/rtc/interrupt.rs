@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! RTC update-ended interrupt control: enable and disable the Status B UIE
+//! bit and report whether it is on.
+
 use super::cmos::{cmos_read, cmos_write};
 use super::constants::{status_b, Register};
 use super::error::RtcResult;

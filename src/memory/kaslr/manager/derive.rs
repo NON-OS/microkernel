@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `derive_subkey`: fills an output buffer with SHA3 hashes over a label,
+//! the boot nonce and the KASLR slide, extending block by block with the
+//! running offset.
+
 use super::super::constants::{HASH_OUTPUT_SIZE, KDF_LABEL_PREFIX};
 use super::super::error::KaslrResult;
 use super::entropy::secure_hash;

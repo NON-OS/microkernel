@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! 16550 register offsets and the LSR, LCR, FCR, IER and MCR bits the
+//! driver uses.
+
 pub(super) const RBR: u64 = 0;
 pub(super) const THR: u64 = 0;
 pub(super) const IER: u64 = 1;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The random API: basic byte draws, an entropy size check, hardware
+//! mixing, platform counters and wallet entropy generation.
+
 mod basic;
 mod entropy_check;
 mod hardware_mix;

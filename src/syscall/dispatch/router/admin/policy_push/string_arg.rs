@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `push_string_arg`: reads up to 63 bytes of UTF-8 from user memory and
+//! applies it to a policy field, an empty value clearing it.
+
 extern crate alloc;
 
 use alloc::vec;

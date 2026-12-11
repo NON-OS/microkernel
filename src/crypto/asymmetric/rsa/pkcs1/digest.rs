@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PKCS#1 v1.5 `DigestInfo` builders for SHA-256, SHA-384 and SHA-512,
+//! each with and without the NULL algorithm parameter.
+
 use alloc::vec::Vec;
 
 pub(super) fn pkcs1_digest_info_sha256(hash: &[u8]) -> Vec<u8> {

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `FieldElement` byte encoding: `from_bytes` unpacks 32 little-endian
+//! bytes into five 51-bit limbs, `to_bytes` reduces fully and packs back.
+
 use super::super::{load_u64_le, store_u64_le};
 use super::arithmetic::reduce;
 use super::types::FieldElement;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `enumerate_pci_raw`: the segment, bus, device and function of every
+//! function the MCFG ECAM windows answer for.
+
 use alloc::vec::Vec;
 
 use super::window::BusWindow;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Counted port I/O: `inb`, `inw`, `inl`, `outb`, `outw`, `outl`, and
+//! `io_delay` through port 0x80, each updating `PORT_STATS`.
+
 use super::stats::PORT_STATS;
 use super::types::PortValue;
 use core::sync::atomic::Ordering;

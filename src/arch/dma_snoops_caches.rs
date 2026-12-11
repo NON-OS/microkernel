@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! DMA coherence answers for the broker: whether device DMA snoops CPU
+//! caches, whether the does of a PCI function, and whether uncached grants need
+//! frames the kernel also maps uncached (aarch64).
+
 /// Whether the DMA of every device snoops the caches of the CPU, so a buffer the CPU
 /// wrote through a write-back mapping is what the device reads.
 ///

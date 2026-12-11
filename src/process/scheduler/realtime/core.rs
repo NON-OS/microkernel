@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The realtime class: its own run queue, `spawn_realtime` for
+//! `Priority::RealTime` tasks, `run_realtime_tasks` running each until
+//! complete, and pending-count queries.
+
 use super::super::runqueue::RunQueue;
 use super::super::task::{Priority, Task};
 use spin::{Mutex, Once};

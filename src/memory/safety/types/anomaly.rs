@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MemoryAnomaly`: a suspected buffer overflow or use-after-free found in
+//! the access history.
+
 #[derive(Debug)]
 pub enum MemoryAnomaly {
     BufferOverflow { start_addr: u64, pattern_length: usize },

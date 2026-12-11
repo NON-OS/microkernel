@@ -11,6 +11,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_with_bitmap`: takes a physical range under management with every
+//! frame free and its bitmap at a caller-given buffer, refusing a second
+//! init, an empty range or a bitmap too small.
+
 use super::super::constants::{
     align_down, align_up, bitmap_bytes_for_frames, frames_in_range, PAGE_SIZE_U64,
 };

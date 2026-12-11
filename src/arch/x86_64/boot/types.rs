@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the boot types: `ExceptionContext`, `BootStats`, and the
+//! `CpuFeatures`, `Tss` and `InterruptFrame` types from their own modules.
+
 pub use super::types_context::ExceptionContext;
 pub use super::types_stats::BootStats;
 pub use crate::arch::x86_64::cpu::CpuFeatures;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! EFI signature lists: the `SignatureList`/`SignatureEntry` types, their
+//! byte encoders and the parse and lookup helpers, re-exported.
+
 mod build;
 mod parse;
 mod parse_core;

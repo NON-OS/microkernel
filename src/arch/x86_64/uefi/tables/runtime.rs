@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `RuntimeServices`: the `repr(C)` EFI runtime services table of
+//! `efiapi` function pointers (time, variables, reset, capsules), with
+//! `validate` to check a table before use.
+
 use super::header::TableHeader;
 use super::time::{EfiTime, EfiTimeCapabilities};
 use crate::arch::x86_64::uefi::constants::RUNTIME_SERVICES_SIGNATURE;

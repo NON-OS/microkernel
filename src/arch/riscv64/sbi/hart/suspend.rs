@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SBI default suspend types and wrappers for a retentive suspend and a
+//! non-retentive one resuming at a given address.
+
 use crate::arch::riscv64::sbi::SbiError;
 
 use super::control::hart_suspend;

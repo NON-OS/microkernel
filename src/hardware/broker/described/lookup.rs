@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Described device lookups: `dma_window` and `iommus` return a published
+//! device bus DMA window and IOMMU streams.
+
 use super::iommus::DescribedIommus;
 use super::state::DESCRIBED;
 use super::window::BusWindow;

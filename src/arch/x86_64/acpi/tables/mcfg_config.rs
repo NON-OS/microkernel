@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `config_offsets`: byte offsets of the standard PCI type 0 configuration
+//! header fields, from vendor ID through the six BARs to `MAX_LAT`.
+
 pub mod config_offsets {
     pub const VENDOR_ID: u16 = 0x00;
     pub const DEVICE_ID: u16 = 0x02;

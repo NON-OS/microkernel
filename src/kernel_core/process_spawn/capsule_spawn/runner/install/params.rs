@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `InstallParams`: what an install needs: names and ports, the ELF, caps
+//! and envelope, an attested parent, the gate proof, argv, stdio routes
+//! and the launch trace.
+
 use super::super::super::attested_parent::AttestedParent;
 use super::super::super::launch_trace::Trace;
 use alloc::string::String;

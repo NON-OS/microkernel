@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! IBRS control: `ibrs_enable` and `ibrs_disable` set or clear the IBRS bit
+//! in `IA32_SPEC_CTRL` when CPUID reports the feature.
+
 use super::constants::{MSR_IA32_SPEC_CTRL, SPEC_CTRL_IBRS};
 use super::cpuid_spec;
 use super::msr::{rdmsr, wrmsr};

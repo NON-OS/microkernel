@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The SPHINCS+ hash address: type codes for WOTS, tree and FORS
+//! addresses and `Address` with its byte encoding and field setters.
+
 pub(super) const ADDR_TYPE_WOTS: u8 = 0;
 pub(super) const ADDR_TYPE_WOTS_PK: u8 = 1;
 pub(super) const ADDR_TYPE_TREE: u8 = 2;

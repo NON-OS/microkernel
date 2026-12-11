@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_compositor_capsule` starts the display compositor as `compositor`
+//! on port 4310 through the verified spawn path.
+
 use super::embed::{
     COMPOSITOR_ATTESTATION_BYTES, COMPOSITOR_ELF, COMPOSITOR_MANIFEST_BYTES,
     COMPOSITOR_NONOS_ID_CERT_BYTES,

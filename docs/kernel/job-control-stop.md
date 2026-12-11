@@ -10,9 +10,9 @@ Ctrl-Z in the shell stops the program in the foreground, `fg` continues it in
 the foreground, and `bg` continues it in the background. Today the kernel
 cannot do any of this from userland:
 
-- `MkKill` (`src/syscall/microkernel/kill.rs:26-58`) only ends a process. It
+- `MkKill` (`src/syscall/microkernel/kill.rs:30-62`) only ends a process. It
   takes INT, TERM and KILL and refuses everything else.
-- `stop_process` and `resume_process` (`src/process/api.rs:72-82`) exist only
+- `stop_process` and `resume_process` (`src/process/api.rs:76-86`) exist only
   inside the kernel.
 
 The line editor already reports `Event::Suspend` for Ctrl-Z
@@ -26,7 +26,7 @@ own personality. This call is for native children only.
 
 ## Why the existing kernel functions cannot be exposed as they are
 
-`suspend_process` (`src/process/core/suspend.rs:35-80`) was written for a
+`suspend_process` (`src/process/core/suspend.rs:38-83`) was written for a
 single CPU, and it captures the registers of the target at the moment it is called.
 That is wrong in three ways on the SMP kernel as shipped:
 
@@ -51,11 +51,11 @@ The stop also covers only the one pid, not the other threads in its group.
 
 So the call does not reuse these functions. Nothing calls them, either.
 
-- `ProcessManager::pause_process` (`src/process/manager.rs:47-49`) has no
+- `ProcessManager::pause_process` (`src/process/manager.rs:50-52`) has no
   caller.
 - `stop_process`, `resume_process` and `resume_process_by_pid`
-  (`src/process/api.rs:72-82`) have no caller.
-- `resume_and_switch` (`src/process/core/suspend.rs:150`) has no caller.
+  (`src/process/api.rs:76-86`) have no caller.
+- `resume_and_switch` (`src/process/core/suspend.rs:153`) has no caller.
 - `suspend_process` and `core::resume_process` are reached only through
   those wrappers.
 
@@ -71,7 +71,7 @@ the process control block, beside its state, never a value of the state
 itself.
 
 - **`stop`** sets the flag on every member of the target thread group
-  (`thread_group_id`, as `src/process/exit/teardown.rs:63` gathers them).
+  (`thread_group_id`, as `src/process/exit/teardown.rs:67` gathers them).
   For each member:
   - If it is Ready, it leaves the run queue.
   - If it is Running on another CPU, that CPU is sent the reschedule
@@ -91,7 +91,7 @@ itself.
 
   The wait has a hard limit. The target leaves its CPU at its next
   preemption point, which is where the reschedule interrupt
-  (`send_reschedule_ipi`, `src/smp/ipi_handler.rs:23`) takes effect. A long
+  (`send_reschedule_ipi`, `src/smp/ipi_handler.rs:27`) takes effect. A long
   kernel path that cannot be preempted, such as a large usercopy with
   interrupts masked, delays that point, and an interrupt can be lost.
   - Each time the caller wakes to check, it sends the interrupt again to
@@ -115,7 +115,7 @@ itself.
     ends: a member off its CPU cannot create a thread, and after the drain
     every flagged member is off its CPU.
 - **Claiming** refuses a process whose flag is set. `claim`
-  (`src/process/scheduler/selection/claim.rs:23-35`) is where every CPU,
+  (`src/process/scheduler/selection/claim.rs:26-38`) is where every CPU,
   whatever path chose the process (`pick`, a hand-off, the fallback), turns
   Ready into Running, under the state lock. The check goes there, and
   `stop` sets the flag under the same lock. So a claim either happens
@@ -145,7 +145,7 @@ itself.
   Sleeping with or without a passed deadline, or Blocked.
 - **The parent exits.** Its children are handed to pid 1
   (`reparent_orphans`, `src/process/core/init.rs:40-44`, called from
-  `src/process/exit/finalize.rs:53`). Pid 1 has no shell to continue them
+  `src/process/exit/finalize.rs:57`). Pid 1 has no shell to continue them
   with, so a stopped child would stay stopped forever. Instead,
   `reparent_orphans` continues every stopped member as it re-parents it,
   under the same rule as `continue`, and the child runs on as any other

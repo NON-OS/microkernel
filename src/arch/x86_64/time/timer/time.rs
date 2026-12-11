@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The timer clock reads: `now_ns` converts TSC ticks since boot to
+//! nanoseconds (2.5 GHz if uncalibrated), plus `now_ns_checked`,
+//! `now_ms`, `get_timestamp_ms` and the init and deadline-mode queries.
+
 use core::sync::atomic::Ordering;
 
 use super::state::{BOOT_TIME, TIMER_INITIALIZED, TSC_FREQUENCY};

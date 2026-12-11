@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! McEliece key material draws from the seeded RNG: a monic irreducible
+//! Goppa polynomial, the support set and the permutation, each refused
+//! before the RNG is seeded.
+
 extern crate alloc;
 
 use super::super::{FIELD_SIZE, MCELIECE_M, MCELIECE_N, MCELIECE_T};

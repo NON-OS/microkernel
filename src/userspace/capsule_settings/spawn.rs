@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_settings_capsule` starts the settings app as `app.settings` on port
+//! 4728 through the verified spawn path; `spawn_settings_instance` opens one
+//! of 2 extra windows.
+
 use super::embed::{
     SETTINGS_ATTESTATION_BYTES, SETTINGS_ELF, SETTINGS_MANIFEST_BYTES, SETTINGS_NONOS_ID_CERT_BYTES,
 };

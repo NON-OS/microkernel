@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The signed region of the certificate: `compute` re-walks field offsets from the
+//! decoded certificate to find where the trust anchor signature count
+//! begins, and returns the bytes before it.
+
 use super::super::error::{IdCertDecodeError, IdCertVerifyError};
 use super::super::schema::NonosIdCertificate;
 

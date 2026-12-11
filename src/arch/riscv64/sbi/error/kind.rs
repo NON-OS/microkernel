@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SbiError`: the SBI standard error codes, plus `Unknown` for any other.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SbiError {
     Success,

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CPU feature detection: the `CpuFeatures` flag set, its per-register
+//! decoders for CPUID leaves 1, 7 and 0x80000001, and `has_feature`.
+
 mod detect;
 pub mod detect_extended;
 pub mod detect_leaf1;

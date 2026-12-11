@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! BlockFS file reads: `read_file` and `read_file_at` copy bytes from an
+//! offset, never past the size, through a flat index or an index tree.
+
 use super::index_block::{decode, Index};
 use super::read_file_flat::read_flat;
 use super::tree_range::read_range;

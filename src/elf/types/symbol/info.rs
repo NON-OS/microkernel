@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Symbol` info accessors: `binding` takes the high nibble of `st_info` and
+//! `sym_type` the low nibble.
+
 use super::state::Symbol;
 
 impl Symbol {

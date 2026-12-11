@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ELF constant groups: class, data encoding, dynamic tags, magic, OS
+//! ABI, file type, machine, segment and section types and flags, symbol
+//! binding and type.
+
 pub mod class;
 pub mod data;
 pub mod dyn_tag;

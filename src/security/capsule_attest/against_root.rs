@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Capsule verification by root: `vendor` accepts only the v4 path-and-
+//! STARK trailer, and `enrolled` checks a developer root or this machine
+//! local-build root.
+
 use super::error::AttestError;
 
 /// Verify a capsule against the root of the vendor. Only a v4 trailer opens it, path

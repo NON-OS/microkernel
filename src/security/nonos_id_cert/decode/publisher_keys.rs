@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Publisher key decode: one to `MAX_PUBLISHER_KEYS` entries of algorithm,
+//! key id and public key, checking each key length for its algorithm and
+//! the per-algorithm key limit.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

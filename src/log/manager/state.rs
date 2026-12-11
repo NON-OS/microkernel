@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `LogManager`: stamps each entry with TSC and CPU, chains a SHA3-256 hash
+//! over messages, sends warnings and worse to its backends and every entry
+//! to the RAM buffer; also its wipe. Holds `LOGGER` and `PANIC_MODE`.
+
 use crate::arch::cpu::get_cpu_id as cpu_id;
 use crate::arch::read_time_counter as tsc_now;
 use crate::crypto::sha3;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Capsule loading from the store: artifacts, `LoadError`, the load and
+//! child spawn paths, and the validity clock for certificate checks.
+
 mod artifacts;
 mod error;
 mod load;

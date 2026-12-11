@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CPU thermal and P-state control through MSRs: `temperature` from the
+//! thermal status readout below Tj max, `tj_max`, `set_power_state` writing
+//! the turbo bit and `IA32_PERF_CTL`, and `current_pstate`.
+
 use super::error::CpuError;
 use super::msr::{rdmsr, wrmsr};
 

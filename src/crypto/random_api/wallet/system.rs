@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The system share of the wallet pool: wall clock, kernel milliseconds, heap
+//! and stack address mix, a counter mix and elapsed cycles since timing
+//! collection began.
+
 use super::pool::EntropyPool;
 use super::timing::TimingSeed;
 use core::sync::atomic::{AtomicU64, Ordering};

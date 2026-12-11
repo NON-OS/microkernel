@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `walk_page_tables`: an Sv39 walk from a root to the leaf for a virtual
+//! address, returning its PPN and level.
+
 use super::super::attributes::PteFlags;
 use super::super::sv39::Sv39;
 use super::page_table::PageTable;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Log backends: the `LogBackend` trait, the RAM buffer backend, and the
+//! serial backend in attack or capsule serial debug builds.
+
 mod ram_buffer;
 #[cfg(any(feature = "nonos-capsule-attack", feature = "capsule-serial-debug"))]
 mod serial;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Key audit records: `KeyOperation` (create, import, export, use, rotate,
+//! delete, derive) and `KeyAuditEntry` with time, key id, fingerprint,
+//! calling module and success.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KeyOperation {
     Create,

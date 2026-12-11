@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Broker PCI config `read`: validates width and aligned offset within the
+//! first 256 bytes, resolves the device for the caller and reads it.
+
 use crate::drivers::pci::config::ConfigSpace;
 
 use super::ownership::resolve_read;

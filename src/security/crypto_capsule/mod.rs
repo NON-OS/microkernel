@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The crypto capsule: a userland service that runs hashing, AEAD and key
+//! agreement for the kernel; declares its client, embedded image, protocol,
+//! spawn and liveness state.
+
 mod capability;
 pub mod client;
 mod embed;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ChannelState`: one PIT channel configured flag, mode, divisor,
+//! frequency, tick count and pending one-shot flag.
+
 use super::mode::Mode;
 use core::sync::atomic::{AtomicBool, AtomicU64};
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `REPLY_INBOX`: the reply endpoint name of the entropy capsule, distinct from
+//! the other capsules' inboxes so replies cannot cross-route.
+
 // 0x1_0000_0003 = 4294967299. Distinct from ramfs/keyring/crypto/vfs
 // reply inboxes. The replies land of the capsule here; ask::poll drains it.
 pub(crate) const REPLY_INBOX: &str = "endpoint.4294967299";

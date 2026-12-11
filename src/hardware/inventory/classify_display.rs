@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Display classification: `classify_display` maps a display vendor id to
+//! its family, and `svga_ports` checks an SVGA II function index and value
+//! port BAR to tell VBoxSVGA from VBoxVGA.
+
 use super::family::HardwareFamily;
 use crate::hardware::broker::{BarKind, DeviceRecord, BAR_FLAG_FIXED};
 

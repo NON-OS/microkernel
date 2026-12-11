@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel input ring: drivers post events with a source stamp, the
+//! input router drains them, a waiter is armed and cleared, and sequence,
+//! drain and diagnostic counters track delivery.
+
 mod arm_waiter;
 mod clear_waiter;
 mod consumer_ready;

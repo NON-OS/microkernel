@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `FirmwareDB`: a once-initialized map of trusted firmware hashes by name,
+//! and its `init`.
+
 extern crate alloc;
 
 use alloc::collections::BTreeMap;

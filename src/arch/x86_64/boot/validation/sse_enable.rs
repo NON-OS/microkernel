@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `enable_sse`: requires SSE, SSE2 and FXSR, clears CR0.EM, sets CR0.MP,
+//! and sets CR4.OSFXSR, OSXMMEXCPT and, with XSAVE, OSXSAVE.
+
 use super::super::constants::{CR4_OSFXSR, CR4_OSXMMEXCPT, CR4_OSXSAVE};
 use super::super::cpu_ops::{read_cr0, read_cr4, write_cr0, write_cr4};
 use super::super::error::BootError;

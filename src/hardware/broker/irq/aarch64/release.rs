@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! aarch64 IRQ release: `tear_down` disables the SPI, unregisters the
+//! capsule handler and frees the slot; `unmap_grant` and the per-pid and
+//! per-device releases use it.
+
 use core::sync::atomic::Ordering::{self, Acquire};
 
 use crate::arch::aarch64::gic;

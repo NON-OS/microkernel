@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The riscv64 trap contract backend: fatal report with labels and detail,
+//! and the final halt.
+
 mod detail;
 mod halt_forever;
 mod label;

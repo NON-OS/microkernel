@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_munmap`: refuses ranges outside user space, broker device windows,
+//! the shared clock page or part of a guarded range, then unmaps the pages
+//! and frees their frames.
+
 use crate::process::current_pid;
 use crate::syscall::microkernel::errnos::ERRNO_INVAL;
 

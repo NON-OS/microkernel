@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Block-wire `call`: sends one op to the endpoint of a unit under its call lock,
+//! logs slow or lost requests, and lifts a nonzero status to a `WireError`.
+
 use alloc::vec::Vec;
 
 use super::codec::{decode_response, encode_request};

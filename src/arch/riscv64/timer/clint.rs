@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The riscv64 CLINT: the `Clint` device, its base address, software IPIs
+//! and the `mtime`/`mtimecmp` timer calls.
+
 mod constants;
 mod device;
 mod ipi;

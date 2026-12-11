@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_tsc`: the time counter read used to time AP start-up.
+
 #[inline]
 pub(super) fn read_tsc() -> u64 {
     crate::arch::read_time_counter()

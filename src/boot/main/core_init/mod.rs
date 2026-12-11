@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 early bring-up: ACPI and CPU table setup, the
+//! `init_core_systems` sequence and, under a feature, a syscall MSR dump.
+
 mod acpi_tables;
 mod cpu_tables;
 mod init_core_systems;

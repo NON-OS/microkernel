@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `copy`: moves the general registers from a `TrapFrame` into
+//! `SavedUser::gprs` in their fixed order.
+
 use crate::arch::riscv64::context::types::SavedUser;
 use crate::arch::riscv64::interrupts::frame::TrapFrame;
 

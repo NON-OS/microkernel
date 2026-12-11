@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The entropy capsule: a userland entropy pool service; declares its
+//! client, embedded image, fast path, protocol, spawn and liveness state.
+
 pub mod client;
 mod embed;
 pub mod fast;

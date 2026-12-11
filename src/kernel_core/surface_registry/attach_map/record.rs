@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `record`: notes a process attach of a surface at a base, updating the
+//! length of a matching record and keeping racing views as separate
+//! records.
+
 use crate::kernel_core::surface_registry::attach_map::state::{AttachRecord, ATTACHES};
 use crate::kernel_core::surface_registry::types::SurfaceHandle;
 

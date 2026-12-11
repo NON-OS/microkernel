@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The UEFI free-function API over `UEFI_MANAGER`: init, firmware info,
+//! variable get and set, boot-verification and setup-mode queries, system
+//! reset, statistics and `get_time`.
+
 use super::error::UefiError;
 use super::manager::{is_initialized, UEFI_MANAGER};
 use super::stats::UefiStats;

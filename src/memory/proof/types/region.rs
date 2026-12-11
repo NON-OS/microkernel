@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MemoryProof`, a hashed record of an address range with tag, time and
+//! nonce, and `MemoryRegion`, a tagged physical range.
+
 use super::tags::CapTag;
 use crate::memory::addr::PhysAddr;
 

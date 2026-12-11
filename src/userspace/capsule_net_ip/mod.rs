@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The IPv4 layer capsule, service `net.ip`: its baked artifacts, the spawn
+//! entry and its lifecycle state.
+
 mod embed;
 mod spawn;
 mod state;

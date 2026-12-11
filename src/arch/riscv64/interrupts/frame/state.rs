@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `FRAME_SIZE` and `TrapFrame` accessors: interrupt or exception, cause
+//! code, user origin, return and fault addresses, syscall number and result.
+
 use crate::arch::riscv64::cpu::csr::SSTATUS_SPP;
 
 use super::fields::TrapFrame;

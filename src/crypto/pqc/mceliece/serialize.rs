@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! McEliece encodings: serialize and deserialize public keys (the
+//! systematic matrix), secret keys and ciphertexts, with length checks.
+
 extern crate alloc;
 
 use super::goppa::{compute_parity_check_matrix, to_systematic_form};

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `HartStatus`: the SBI HSM hart states, decoded from the status value.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HartStatus {
     Started,

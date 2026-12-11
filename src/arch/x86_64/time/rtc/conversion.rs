@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports RTC conversions: BCD encoding, calendar helpers and Unix
+//! timestamp to date and back.
+
 pub use super::bcd::{bcd_to_bin, bin_to_bcd};
 pub use super::calendar::{day_name, day_of_week, days_in_month, is_leap_year, month_name};
 pub use super::unix::{datetime_to_unix, unix_to_datetime};

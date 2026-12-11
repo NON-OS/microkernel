@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `arm_input_waiter`: records the pid waiting on the input ring and, with
+//! `input-probe-inject`, marks the consumer ready.
+
 use core::sync::atomic::Ordering;
 
 #[cfg(feature = "input-probe-inject")]

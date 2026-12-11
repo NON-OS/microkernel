@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! IRQ syscall routing: bind, unbind, ack, poll and wait, with the bind
+//! source, flags and count checked to fit in `u32`.
+
 use super::args::Args;
 use crate::syscall::microkernel::errnos::ERRNO_INVAL;
 use crate::syscall::microkernel::irq::{

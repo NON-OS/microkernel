@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_boot_splash_capsule` starts the boot splash as `app.boot_splash` on
+//! port 4796 through the verified spawn path.
+
 use super::embed::{
     BOOT_SPLASH_ATTESTATION_BYTES, BOOT_SPLASH_ELF, BOOT_SPLASH_MANIFEST_BYTES,
     BOOT_SPLASH_NONOS_ID_CERT_BYTES,

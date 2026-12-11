@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_core_systems`: the x86_64 early bring-up order: serial, time
+//! anchor, CPU and ACPI tables, APIC and preemption timer, interrupts,
+//! memory encryption, PCI, the boot seed and the platform baseline.
+
 use crate::bus;
 use crate::sys::{apic, serial};
 

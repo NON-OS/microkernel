@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 boot module: boot stages, errors, atomic boot state and stats,
+//! CPU primitives, boot constants and validation checks, re-exported as the
+//! boot query API.
+
 mod api;
 mod api_boot;
 mod api_cpu;

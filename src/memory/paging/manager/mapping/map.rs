@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PagingManager::map_page` and `map_page_fresh` over `map_leaf`, which
+//! installs a leaf, records the mapping and statistics, and returns the
+//! pending flush for the caller to commit after the lock.
+
 use crate::memory::addr::{PhysAddr, VirtAddr};
 
 use super::super::core::PagingManager;

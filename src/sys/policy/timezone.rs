@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The timezone offset: `timezone_offset` reads the hour offset and
+//! `set_timezone_offset` stores a pushed value clamped to -12..=14.
+
 use core::sync::atomic::{AtomicI8, Ordering};
 
 const MIN_OFFSET: i8 = -12;

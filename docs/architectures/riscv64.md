@@ -49,25 +49,25 @@ The shared code riscv64 needed has a riscv64 branch:
 
 | Module | Size | What it holds |
 |---|---|---|
-| `abi` (`src/arch/riscv64/mod.rs:17`) | 10 files, 295 lines | the `Riscv64` implementation of `ArchOps` |
-| `asm` (`src/arch/riscv64/mod.rs:18`) | 12 files, 508 lines | `start.S`, the trap entry with its register save and restore, user entry and resume, FP save and restore, secondary hart start |
-| `boot` (`src/arch/riscv64/mod.rs:19`) | 27 files, 1048 lines | entry, the device tree adapter, the hart id, `BootInfo`, `init`, secondary harts, stacks |
-| `context` (`src/arch/riscv64/mod.rs:21`) | 15 files, 695 lines | first entry to user mode, saving and resuming user frames, the switch, the scheduler saved kernel `Context` |
-| `cpu` (`src/arch/riscv64/mod.rs:22`) | 22 files, 874 lines | CSR access, extension and capability queries, fences, hart and vendor ids, interrupt masking |
-| `fpu` (`src/arch/riscv64/mod.rs:23`) | 10 files, 355 lines | lazy floating point state per task |
-| `interrupts` (`src/arch/riscv64/mod.rs:24`) | 18 files, 696 lines | trap causes, the trap frame, handlers, the `stvec` install |
-| `mmu` (`src/arch/riscv64/mod.rs:25`) | 20 files, 1128 lines | Sv39 and Sv48 tables, `satp`, page attributes, TLB fences |
-| `plic` (`src/arch/riscv64/mod.rs:26`) | 18 files, 687 lines | the PLIC: claim, complete, priorities, per-hart contexts, interrupt handlers including ones bound for capsules |
-| `sbi` (`src/arch/riscv64/mod.rs:27`) | 29 files, 1025 lines | SBI calls: base, hart start, stop and suspend, IPIs, remote fences, the timer, the console, reset |
-| `security` (`src/arch/riscv64/mod.rs:28`) | 7 files, 246 lines | control-flow integrity; PMP is the M-mode firmware |
-| `timer` (`src/arch/riscv64/mod.rs:29`) | 13 files, 445 lines | the CLINT, tick conversion, deadlines, delays |
-| `uart` (`src/arch/riscv64/mod.rs:30`) | 10 files, 361 lines | the NS16550 console |
+| `abi` (`src/arch/riscv64/mod.rs:20`) | 10 files, 295 lines | the `Riscv64` implementation of `ArchOps` |
+| `asm` (`src/arch/riscv64/mod.rs:21`) | 12 files, 508 lines | `start.S`, the trap entry with its register save and restore, user entry and resume, FP save and restore, secondary hart start |
+| `boot` (`src/arch/riscv64/mod.rs:22`) | 27 files, 1048 lines | entry, the device tree adapter, the hart id, `BootInfo`, `init`, secondary harts, stacks |
+| `context` (`src/arch/riscv64/mod.rs:24`) | 15 files, 695 lines | first entry to user mode, saving and resuming user frames, the switch, the scheduler saved kernel `Context` |
+| `cpu` (`src/arch/riscv64/mod.rs:25`) | 22 files, 874 lines | CSR access, extension and capability queries, fences, hart and vendor ids, interrupt masking |
+| `fpu` (`src/arch/riscv64/mod.rs:26`) | 10 files, 355 lines | lazy floating point state per task |
+| `interrupts` (`src/arch/riscv64/mod.rs:27`) | 18 files, 696 lines | trap causes, the trap frame, handlers, the `stvec` install |
+| `mmu` (`src/arch/riscv64/mod.rs:28`) | 20 files, 1128 lines | Sv39 and Sv48 tables, `satp`, page attributes, TLB fences |
+| `plic` (`src/arch/riscv64/mod.rs:29`) | 18 files, 687 lines | the PLIC: claim, complete, priorities, per-hart contexts, interrupt handlers including ones bound for capsules |
+| `sbi` (`src/arch/riscv64/mod.rs:30`) | 29 files, 1025 lines | SBI calls: base, hart start, stop and suspend, IPIs, remote fences, the timer, the console, reset |
+| `security` (`src/arch/riscv64/mod.rs:31`) | 7 files, 246 lines | control-flow integrity; PMP is the M-mode firmware |
+| `timer` (`src/arch/riscv64/mod.rs:32`) | 13 files, 445 lines | the CLINT, tick conversion, deadlines, delays |
+| `uart` (`src/arch/riscv64/mod.rs:33`) | 10 files, 361 lines | the NS16550 console |
 
 As written, the boot would go like this:
 
 - `_start` takes the hart id in a0 and the device tree in a1 from SBI firmware, and `_riscv64_secondary_start` is the address handed to SBI to start the other harts (`src/arch/riscv64/asm/start.S:1-9`).
 - `init` installs `stvec`, runs the security setup, `init_mmu`, the PLIC when the device tree names one, and the timer, then starts the other harts. A PLIC or timer that does not start stops the boot with a line that names it (`src/arch/riscv64/boot/init.rs`).
-- Secondary harts start through SBI `hart_start` (`src/arch/riscv64/boot/multicore/start_harts.rs:38`).
+- Secondary harts start through SBI `hart_start` (`src/arch/riscv64/boot/multicore/start_harts.rs:41`).
 - The kernel builds every page table for Sv39, `KERNEL_MMU_MODE` (`src/arch/riscv64/mmu/mode.rs:26-28`).
 - `BootInfo` starts from QEMU `virt` layout: 4 GB of RAM at `0x8000_0000`, the kernel at `0x8020_0000`, the UART at `0x1000_0000`, the CLINT at `0x0200_0000`, no PLIC and one hart (`src/arch/riscv64/boot/info/types.rs`). Those values only open the console: without a device tree the boot stops (`src/arch/riscv64/boot/entry.rs`).
 
@@ -83,7 +83,7 @@ The facade modules in `src/arch` have no riscv64 branch, so riscv64 gets the fal
 - `unix_timestamp` answers `None`, so there is no wall clock before the network (`src/arch/wall_clock.rs:29-36`).
 - `random_u64` answers `None` (`src/arch/cpu_random/read.rs:29-41`).
 - `send_ipi` answers an error (`src/arch/interrupt_controller/ipi.rs:28-38`).
-- `init_broker_irq_routing`, which installs the routes that carry device interrupts for the [hardware broker](../overview/glossary-hardware-broker.md#hardware-broker), answers an error (`src/arch/init_broker_irq_routing.rs:17-34`).
+- `init_broker_irq_routing`, which installs the routes that carry device interrupts for the [hardware broker](../overview/glossary-hardware-broker.md#hardware-broker), answers an error (`src/arch/init_broker_irq_routing.rs:21-38`).
 - Port I/O compiles its `backend` from `unsupported.rs` (`src/arch/port_io/mod.rs:35-37`).
 - `set_user_tls` reports failure (`src/arch/context/tls.rs:25-39`).
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `window`: the directmap pointer to bytes at an offset in one frame,
+//! refused when the frame is unaligned or outside the directmap or the
+//! bytes would leave the frame.
+
 use super::error::StoreError;
 use super::pieces::PAGE;
 use crate::memory::addr::PhysAddr;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `derive`: the capsule id, a BLAKE3 hash under a fixed v3 label over the
+//! certificate id, payload hash, namespace and major version.
+
 use super::super::schema::{CapsuleManifest, MANIFEST_SCHEMA_V3};
 use crate::crypto::hash::blake3::Hasher;
 

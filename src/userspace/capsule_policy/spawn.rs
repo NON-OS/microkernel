@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_policy_capsule` starts the policy service as `policy` on port 4108
+//! through the verified spawn path.
+
 use super::embed::{
     POLICY_ATTESTATION_BYTES, POLICY_ELF, POLICY_MANIFEST_BYTES, POLICY_NONOS_ID_CERT_BYTES,
 };

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Platform baseline init: PCI and hardware broker seeding, entropy, the
+//! boot session nonce and the token signing key, behind
+//! `init_platform_baseline`.
+
 mod baseline;
 mod boot_session_nonce;
 mod entropy;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Fdt::children`: an iterator over the direct subnodes of a node in order, each
+//! carrying the cell counts of the node.
+
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::parser::Fdt;
 use crate::arch::fdt::walker::Event;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `project`: maps a riscv64 trap frame `scause` onto the arch-neutral
+//! `TrapCause`, building `PageFaultInfo` from `stval` for page faults.
+
 use crate::arch::riscv64::interrupts::cause::{ExceptionCode, TrapCause as RiscvCause};
 use crate::arch::riscv64::interrupts::frame::TrapFrame;
 use crate::arch::trap::contract::{FaultAccess, PageFaultInfo, TrapCause};

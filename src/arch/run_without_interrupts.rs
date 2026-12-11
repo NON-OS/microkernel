@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `run_without_interrupts`: runs a closure with interrupts masked through
+//! `ArchOps` and restores the prior mask of the caller afterwards.
+
 // Runs `f` with interrupts masked and restores the mask of the caller afterwards, so
 // a nested scope does not re-enable them early. This goes through `ArchOps`,
 // which every architecture implements: the previous form ran `f` untouched

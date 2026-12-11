@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! HDA client `healthcheck`: sends `OP_HEALTHCHECK` and maps a nonzero
+//! status to a `DriverHdaError`.
+
 use super::super::capability::gate_call;
 use super::super::error::DriverHdaError;
 use super::super::protocol::{encode_request, OP_HEALTHCHECK};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the CPU detection state: getters, CPU count, `init`,
+//! `init_ap` and `get_stats` with `CpuStats`.
+
 pub use super::state_getters::{
     cache_info, cpu_id, current_cpu_id, features, has_feature, per_cpu_data, topology, vendor,
 };

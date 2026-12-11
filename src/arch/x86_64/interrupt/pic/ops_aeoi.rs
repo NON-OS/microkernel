@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Auto end-of-interrupt mode: `enable_aeoi` reprograms both PICs with the
+//! AEOI bit in ICW4; `disable_aeoi` restores normal ICW4 and masks all.
+
 use super::constants::*;
 use super::error::{PicError, PicResult};
 use super::mask::mask_all_internal;

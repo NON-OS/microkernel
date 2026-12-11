@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sanitize_user_context`: refuses a saved user context whose CS or SS is
+//! not the user selector or whose RIP or RSP leaves the low half, and
+//! sanitizes its RFLAGS before resume.
+
 use crate::arch::x86_64::context::rflags;
 use crate::process::userspace::{UserContext, USER_CS, USER_DS};
 

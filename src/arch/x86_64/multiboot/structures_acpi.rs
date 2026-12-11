@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Multiboot2 firmware structures: `AcpiRsdp` (revision, address, XSDT
+//! flag), `SmbiosInfo` with its raw tables, and `EfiMemoryDescriptor`.
+
 extern crate alloc;
 use crate::memory::addr::PhysAddr;
 

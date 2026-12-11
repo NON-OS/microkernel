@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `power_on_device`: puts a claimed PCI device into D0 before its driver
+//! maps MMIO, a no-op for devices outside the PCI index.
+
 use super::pci_index;
 use crate::drivers::pci::ConfigSpace;
 

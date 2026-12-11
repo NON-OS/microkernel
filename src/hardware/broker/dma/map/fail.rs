@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! DMA map `fail`: logs the failed stage and error of an `MkDmaMap`, with
+//! free-frame figures on an allocation failure, and returns the error.
+
 use super::super::types::{DmaMapError, DmaMapResult};
 
 pub(super) fn fail(stage: &str, error: DmaMapError) -> Result<DmaMapResult, DmaMapError> {

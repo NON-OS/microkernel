@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The DMA syscalls: `sys_dma_map` and `sys_dma_unmap` for driver buffers,
+//! and surface import and unimport, with their errno mapping.
+
 mod errno;
 mod import;
 mod map;

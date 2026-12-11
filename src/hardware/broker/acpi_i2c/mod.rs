@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ACPI I2C controllers and I2C-HID devices in the device broker: declares
+//! clock, host resolution, record and report modules and re-exports
+//! `register_acpi_i2c`.
+
 pub(in crate::hardware::broker) mod clock;
 mod hid_info;
 mod hid_record;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_plic` and `Plic::init`: records the PLIC base, zeroes every source
+//! priority and opens the threshold of the boot hart.
+
 use super::constants::MAX_INTERRUPTS;
 use super::{state, Plic, PlicResult};
 

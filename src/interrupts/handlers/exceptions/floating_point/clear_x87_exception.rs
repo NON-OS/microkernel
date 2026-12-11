@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `clear_x87_exception`: clears the x87 exception flags with FNCLEX.
+
 pub(crate) fn clear_x87_exception() {
     // SAFETY: FNCLEX only clears the x87 exception flags; no memory touched.
     unsafe {

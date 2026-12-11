@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `UefiManager::init`: validates and stores the runtime services table
+//! when given, detects firmware info, caches the security variables and
+//! marks the manager initialized, refusing a second call.
+
 extern crate alloc;
 
 use alloc::string::String;

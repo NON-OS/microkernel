@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Maps the named exception, IRQ and IPI stubs to their vector-numbered
+//! aliases (`isr_0` through `isr_47`, `isr_64` to `isr_68`, `isr_syscall`).
+
 pub(crate) use super::isr_exceptions::{
     isr_alignment_check as isr_17, isr_bound_range as isr_5, isr_breakpoint as isr_3,
     isr_control_protection as isr_21, isr_coprocessor_segment as isr_9, isr_debug as isr_1,

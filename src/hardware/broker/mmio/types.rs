@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! MMIO grant types: `MmioMapRequest`, `MmioMapResult` and `MmioMapError`,
+//! whose refusals include exposing the MSI-X table or PBA.
+
 #[derive(Debug, Clone, Copy)]
 pub struct MmioMapRequest {
     pub device_id: u64,

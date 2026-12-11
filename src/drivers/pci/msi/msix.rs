@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! MSI-X control register access: `enable_msix` sets enable and clears
+//! the function mask, `disable_msix` clears enable, `is_msix_enabled`
+//! reads it.
+
 use super::super::config::ConfigSpace;
 use super::super::constants::*;
 use super::super::error::Result;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `EntryOptions` and `GateType`: the gate kind, privilege level, present
+//! bit and IST index for an IDT entry, with interrupt and trap presets.
+
 use x86_64::PrivilegeLevel;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The MMIO syscalls: `sys_mmio_map` and `sys_mmio_unmap` over the hardware
+//! broker, with errno mapping.
+
 mod errno_map;
 mod map;
 mod unmap;

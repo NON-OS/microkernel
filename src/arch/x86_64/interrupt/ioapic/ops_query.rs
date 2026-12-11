@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Redirection table reads: `query` decodes one the entry of GSI, `snapshot`
+//! collects the entries of every chip, and `restore` reprograms them masked.
+
 use super::mmio::redtbl_read;
 use super::ops_helpers::locate;
 use super::ops_route::program_route;

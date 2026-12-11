@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The paging globals: `PAGING_MANAGER` behind a `TicketMutex` so mapping
+//! CPUs take turns, and the `PAGING_STATS` counters.
+
 use super::super::core::PagingManager;
 use crate::memory::paging::stats::PagingStatistics;
 use crate::smp::TicketMutex;

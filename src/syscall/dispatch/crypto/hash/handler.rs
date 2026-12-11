@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_crypto_hash`: the hash syscall; checks the `Crypto` capability,
+//! copies up to 1 MiB of input, digests it in the crypto capsule and writes
+//! or truncates the result.
+
 extern crate alloc;
 
 use super::{algorithm, output};

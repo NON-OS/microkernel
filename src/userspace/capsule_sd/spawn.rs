@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_sd_capsule` starts the sd text-replace tool as `tool.sd` on port
+//! 4822 through the verified spawn path.
+
 use super::embed::{SD_ATTESTATION_BYTES, SD_ELF, SD_MANIFEST_BYTES, SD_NONOS_ID_CERT_BYTES};
 use crate::capabilities::Capability;
 use crate::kernel_core::process_spawn::capsule_spawn::{self, CapsuleSpecVerified, SpawnError};

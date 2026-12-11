@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! DMA map `install`: reserves user VA for a grant and maps its frames as
+//! coherent, write-combining or cached pages, flushing caches first when
+//! the mapping or the device needs it.
+
 use crate::hardware::broker::dma::cache::flush_range;
 use crate::hardware::broker::dma::flags::{DMA_MAP_COHERENT, DMA_MAP_WC};
 use crate::hardware::broker::dma::types::DmaMapError;

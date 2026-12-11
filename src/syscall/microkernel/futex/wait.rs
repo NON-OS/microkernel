@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_futex_wait`: queues the caller on its (tgid, address) key, rereads
+//! the 32-bit word, and sleeps until a wake, a changed word or the timeout;
+//! the wake token and queue-before-read order close lost-wake races.
+
 use super::queue::{tgid_of, FUTEX_QUEUE, MAX_TIMED_MS, SAFETY_MS};
 use super::waiters::{join, leave, leave_early};
 use crate::process::current_pid;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `load`: the recorded boot hart id, `None` before one is stored.
+
 use core::sync::atomic::Ordering;
 
 use super::state::BOOT_HART_ID;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 hardware watchdog: TCO port constants, detection, enable,
+//! kick and timeout operations, state, status and the read-only ACPI
+//! WDAT view.
+
 pub mod constants;
 pub mod detect;
 mod ops;

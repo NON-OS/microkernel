@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Boot MSR numbers (`MSR_EFER`, `MSR_STAR`, `MSR_LSTAR`, `MSR_SFMASK`, FS
+//! and GS bases) and the EFER bits SCE, LME, LMA and NXE.
+
 pub const MSR_EFER: u32 = 0xC000_0080;
 pub const MSR_STAR: u32 = 0xC000_0081;
 pub const MSR_LSTAR: u32 = 0xC000_0082;

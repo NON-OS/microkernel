@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `enter_sleep_state` and `shutdown`: S5 soft-off through PM1 control or
+//! the hardware-reduced sleep register; S1 to S4 are refused.
+
 use super::error::{AcpiError, AcpiResult};
 use super::parser;
 use super::power_prepared::{prepare_shutdown, shutdown_prepared};

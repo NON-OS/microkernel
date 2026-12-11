@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_dmar`: walks the DMAR table remapping structures into the
+//! registry, noting whether any DRHD unit was found.
+
 use core::mem;
 use core::ptr;
 

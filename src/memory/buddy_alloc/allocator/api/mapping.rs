@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `map_page`: maps a VMAP page to a frame read, write and user through
+//! the paging manager, reporting `MappingFailed` on error.
+
 use super::super::super::error::{BuddyAllocError, BuddyAllocResult};
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::paging::manager;

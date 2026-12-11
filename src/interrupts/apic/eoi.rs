@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `send_eoi`: counts the interrupt in process accounting and signals end
+//! of interrupt to the local APIC.
+
 #[inline]
 pub fn send_eoi() {
     crate::process::accounting::bump_total(crate::process::accounting::Total::Interrupts);

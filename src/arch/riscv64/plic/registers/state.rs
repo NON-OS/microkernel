@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The installed PLIC: its base and presence flags, `install`, and
+//! `current_plic`, which refuses when none was installed.
+
 use core::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use super::constants::DEFAULT_BASE;

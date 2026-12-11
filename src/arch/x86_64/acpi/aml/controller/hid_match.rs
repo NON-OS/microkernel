@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `hid_is_i2c_controller`: whether a decoded `_HID` is a known Intel LPSS
+//! or AMD I2C host controller id.
+
 /// Match a decoded `_HID` against the known LPSS I2C host controllers: the
 /// Intel Lynx Point and Wildcat Point EISAIDs, the Bay Trail and Braswell
 /// string identifiers, and the AMD I2C controllers. Seven-character EISAIDs

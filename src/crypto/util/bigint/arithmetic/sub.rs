@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BigUint` subtraction: `Sub` (zero when the result would be negative),
+//! `saturating_sub` and `sub_u64`.
+
 use super::super::BigUint;
 use core::ops::Sub;
 

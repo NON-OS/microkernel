@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ParsedMultibootInfo`: everything decoded from the Multiboot2 info
+//! block (command line, memory maps, framebuffer, modules, ACPI, SMBIOS,
+//! EFI tables), with memory totals and ACPI and EFI boot checks.
+
 extern crate alloc;
 
 use crate::memory::addr::{PhysAddr, VirtAddr};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_login_capsule` starts the login and lock screen as `login` on port
+//! 4416 through the verified spawn path.
+
 use super::embed::{
     LOGIN_ATTESTATION_BYTES, LOGIN_ELF, LOGIN_MANIFEST_BYTES, LOGIN_NONOS_ID_CERT_BYTES,
 };

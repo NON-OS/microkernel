@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_smram`: copies physical memory at an SMRAM address through the
+//! directmap a volatile byte at a time; `None` outside the directmap.
+
 use alloc::vec::Vec;
 
 /// `size` bytes of physical memory at `base`, read through the directmap a

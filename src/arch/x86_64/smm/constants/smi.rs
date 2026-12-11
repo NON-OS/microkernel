@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SMI_EN and SMI_STS offsets in the ACPI PM block and the `smi_en` source
+//! enable bits (global, APMC, legacy USB, TCO, periodic, GPIO and more).
+
 pub const SMI_EN_OFFSET: u16 = 0x30;
 pub const SMI_STS_OFFSET: u16 = 0x34;
 

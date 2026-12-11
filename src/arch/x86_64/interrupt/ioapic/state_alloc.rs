@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `VecAlloc`, the I/O APIC vector allocator: a round-robin cursor over
+//! `VEC_MIN` to `VEC_MAX` with a reserved bit per vector.
+
 use super::constants::*;
 use spin::Mutex;
 

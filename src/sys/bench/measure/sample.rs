@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Sample`: percentile figures from a set of tick counts, sorted in place
+//! and reduced by `nonos_bench_core`, with nanosecond conversion when the
+//! counter rate is known.
+
 use nonos_bench_core::{sort, Summary};
 
 /// What one timing run produced, in counter ticks.

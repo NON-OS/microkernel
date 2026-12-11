@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `timer_mask` and `timer_unmask`: set or clear the mask bit of the LAPIC
+//! timer LVT through x2APIC MSRs or xAPIC MMIO.
+
 use super::constants::*;
 use super::mmio::{mmio_r32, mmio_w32};
 use super::state::*;

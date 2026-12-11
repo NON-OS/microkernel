@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `publisher_gate`: a publisher capsule runs only outside system names and
+//! with a verifying attestation trailer; `takes_system_name` says whether
+//! a service or reply name belongs to the system.
+
 use super::super::spec::{CapsuleSpecVerified, SpawnError};
 use crate::security::capsule_attest::Proved;
 

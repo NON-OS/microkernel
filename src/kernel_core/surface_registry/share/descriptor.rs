@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `descriptor`: a surface `SurfaceDescriptor` as an attach hands it out,
+//! its pid set to the process answerable for it, the guest supervisor
+//! for a surface pinned from a guest.
+
 use crate::kernel_core::surface_registry::table::SLOTS;
 use crate::kernel_core::surface_registry::types::{
     decode_handle, RegistryError, SurfaceDescriptor, SurfaceHandle,

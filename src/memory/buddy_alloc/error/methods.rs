@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BuddyAllocError` methods: `as_str` gives the message of each variant, and
+//! `is_fatal` marks running out of virtual memory or frames.
+
 use super::types::BuddyAllocError;
 
 impl BuddyAllocError {

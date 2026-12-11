@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_extended_interrupt`: the first interrupt number in an ACPI
+//! Extended Interrupt descriptor, `None` for an empty table.
+
 /// Decode an Extended Interrupt descriptor payload (ACPI 6.x 6.4.3.6): the
 /// interrupt table length at offset 1 and the first interrupt number, a
 /// little-endian dword, at offset 2. An empty table is treated as absent.

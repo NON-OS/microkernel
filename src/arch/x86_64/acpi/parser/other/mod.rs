@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Parsers for the remaining ACPI tables: DMAR, IVRS, HMAT, HPET, LPIT,
+//! MCFG, SRAT, SLIT, PCCT, SDEV, SPCR, WDAT and the raw tables kept.
+
 pub mod dmar_tables;
 mod exports;
 mod hmat_decode;

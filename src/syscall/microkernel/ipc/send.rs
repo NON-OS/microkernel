@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_ipc_send` and `send_with_correlation`: bound and copy the message,
+//! resolve the target, and route it as a redirected reply, a reply-inbox
+//! write or an addressed send, with IPC accounting.
+
 extern crate alloc;
 
 use crate::process::accounting::{Kind, Total};

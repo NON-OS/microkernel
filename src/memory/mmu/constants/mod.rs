@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The MMU constants: control register bits, page-table entry bits and
+//! helper functions, re-exported flat.
+
 mod control_regs;
 mod helpers;
 mod pte;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The interrupt handlers: CPU exceptions and device IRQs, re-exported
+//! under the names the IDT and ISR wrappers call, with the context types.
+
 pub mod exceptions;
 pub mod irq;
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `attest_gate`: verifies the attestation trailer of a capsule against its
+//! measured digest and install caps, logs `[ZK-ATTEST]` with the authority,
+//! admits the measurement, and refuses an empty or failed trailer.
+
 use super::super::spec::{CapsuleSpecVerified, SpawnError};
 use crate::security::capsule_attest::{verify_capsule_digest, Proved};
 

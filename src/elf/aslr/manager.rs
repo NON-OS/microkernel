@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The `AslrManager` module: constants, entropy draws, base, stack and
+//! heap randomization, settings and the manager state.
+
 pub(super) mod constants;
 mod entropy;
 mod randomize;

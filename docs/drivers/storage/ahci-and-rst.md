@@ -38,13 +38,13 @@ With Intel Rapid Storage Technology (RST) on in firmware, the disks of a machine
 
 ### RAID On with SATA disks
 
-The controller reports the RAID subclass, but it is a standard AHCI controller with its ABAR in BAR5, so NONOS binds it as one (`src/hardware/inventory/classify_storage.rs:26-33`, `classify_storage`). The capsule does not read RST metadata, so a RAID volume made of several disks is not supported: to NONOS each member is a separate raw disk, and the capsule serves one disk.
+The controller reports the RAID subclass, but it is a standard AHCI controller with its ABAR in BAR5, so NONOS binds it as one (`src/hardware/inventory/classify_storage.rs:30-37`, `classify_storage`). The capsule does not read RST metadata, so a RAID volume made of several disks is not supported: to NONOS each member is a separate raw disk, and the capsule serves one disk.
 
 ### NVMe drives hidden behind the SATA controller
 
 In RAID mode RST can remap an NVMe drive behind the ABAR of the SATA controller, and the NVMe function then disappears from PCI. The capsule reads the remap registers when the ABAR is 512 KiB or more: VSCAP at 0xA4, REMAP_CAP at 0x800, and a class code at 0x880 for each of three slots, 0x80 apart (`userland/capsule_driver_ahci/src/controller/remap.rs:23-42`, `may_remap`). When VSCAP bit 0 is set, each slot marked in REMAP_CAP whose class code is NVMe counts as one hidden drive (`userland/capsule_driver_ahci/src/controller/remap.rs:44-57`, `remapped_nvme`). NONOS does not drive the hidden drives.
 
-The capsule writes `Intel RST hides N NVMe drive(s) behind this controller; set the SATA mode of the firmware to AHCI` with `mk_debug` (`userland/capsule_driver_ahci/src/setup/remap.rs:23-49`, `say_remapped`), but `driver.ahci0` holds no Debug [capability](../../overview/glossary-boot-root-record.md#capability) (`src/hardware/ahci_capsule/spawn.rs:51-57`, `requested_caps`), so in this release that line, like every other line the capsule writes, does not reach the [serial console](../../overview/glossary-rollback-index.md#serial-console). The message of the installer below is what a person sees.
+The capsule writes `Intel RST hides N NVMe drive(s) behind this controller; set the SATA mode of the firmware to AHCI` with `mk_debug` (`userland/capsule_driver_ahci/src/setup/remap.rs:23-49`, `say_remapped`), but `driver.ahci0` holds no Debug [capability](../../overview/glossary-boot-root-record.md#capability) (`src/hardware/ahci_capsule/spawn.rs:55-61`, `requested_caps`), so in this release that line, like every other line the capsule writes, does not reach the [serial console](../../overview/glossary-rollback-index.md#serial-console). The message of the installer below is what a person sees.
 
 ### Intel VMD
 

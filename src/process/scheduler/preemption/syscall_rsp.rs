@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `save_syscall_user_rsp`: on x86_64 reads the user RSP saved in per-CPU
+//! data at syscall entry and stores it in the PCB of the process; a no-op on
+//! other architectures.
+
 #[cfg(target_arch = "x86_64")]
 use crate::process::nonos_core::PROCESS_TABLE;
 #[cfg(target_arch = "x86_64")]

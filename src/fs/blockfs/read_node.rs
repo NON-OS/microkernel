@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_node`: reads a node block through cryptoblock and decodes it.
+
 use super::deserialize_node::deserialize_node;
 use super::{BlockFsError, BlockFsNode};
 

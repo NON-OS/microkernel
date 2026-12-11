@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The user-files broker capsule baked ELF, ID cert, signed manifest and
+//! attestation trailer (`USER_FILES_*`), empty without
+//! `nonos-capsule-user-files`; an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-user-files")]
 pub(crate) const USER_FILES_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_user_files/target/",

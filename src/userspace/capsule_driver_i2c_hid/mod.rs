@@ -6,6 +6,9 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! The I2C HID input driver capsule, service `driver.i2c_hid0`: its baked
+//! artifacts, the spawn entry and its lifecycle state.
+
 mod embed;
 mod spawn;
 mod state;

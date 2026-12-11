@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_l2` starts the `net.l2` capsule through `boot::capsule` when its
+//! feature is on, in the split network stack.
+
 #[cfg(feature = "nonos-capsule-net-l2")]
 pub(super) fn spawn_l2() {
     use crate::userspace::capsule_net_l2 as c;

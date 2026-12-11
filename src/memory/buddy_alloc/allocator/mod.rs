@@ -11,6 +11,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The VMAP buddy allocator: its core state, allocation, split and merge
+//! operations, queries, alignment helper and public API.
+
 mod alloc;
 mod api;
 mod core;

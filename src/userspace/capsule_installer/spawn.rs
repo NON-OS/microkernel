@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_installer_capsule` starts the capsule installer as `installer` on
+//! port 4112 through the verified spawn path.
+
 use super::embed::{
     INSTALLER_ATTESTATION_BYTES, INSTALLER_ELF, INSTALLER_MANIFEST_BYTES,
     INSTALLER_NONOS_ID_CERT_BYTES,

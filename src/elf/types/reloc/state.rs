@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `RelaEntry`: the `#[repr(C)]` 24-byte ELF64 relocation with addend
+//! (`r_offset`, `r_info`, `r_addend`).
+
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct RelaEntry {

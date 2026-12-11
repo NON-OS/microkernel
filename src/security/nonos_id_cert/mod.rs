@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! NONOS ID certificates: the publisher identity record that binds keys,
+//! namespaces and a capability ceiling under trust anchor signatures, with
+//! decode, derivation, policy, schema and verify.
+
 mod cursor;
 mod decode;
 mod derive;

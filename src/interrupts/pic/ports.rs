@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The 8259 PIC I/O ports: master and slave command and data.
+
 pub const MASTER_COMMAND: u16 = 0x20;
 pub const MASTER_DATA: u16 = 0x21;
 pub const SLAVE_COMMAND: u16 = 0xA0;

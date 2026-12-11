@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 GDT and TSS module: descriptors, per-CPU tables and IST
+//! stacks with guard pages, FS/GS base access, syscall MSR setup and stats,
+//! plus the 1-based IST slot numbers that IDT gates use.
+
 pub mod constants;
 pub mod entry;
 mod entry_base;

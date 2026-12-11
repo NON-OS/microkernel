@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Curve25519 helpers: the `SQRT_M1` constant and `load_u64_le` and
+//! `store_u64_le` for limb packing.
+
 use super::field::FieldElement;
 
 pub(crate) const SQRT_M1: FieldElement = FieldElement([

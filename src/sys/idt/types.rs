@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Early IDT types: the packed `IdtEntry` gate and `IdtPtr` descriptor, and
+//! the static 256-entry `IDT`.
+
 #[repr(C, packed)]
 #[derive(Copy, Clone)]
 pub struct IdtEntry {

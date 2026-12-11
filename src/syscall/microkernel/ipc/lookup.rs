@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_service_lookup`: reads a bounded service name, applies the caller
+//! peer list and the signed service list, and writes the resolved port and
+//! pid to the outputs of the caller.
+
 extern crate alloc;
 
 use alloc::vec;

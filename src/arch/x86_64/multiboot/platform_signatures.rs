@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `HypervisorSignature` and `HYPERVISOR_SIGNATURES`: the CPUID 0x40000000
+//! vendor register values for KVM, Hyper-V, VMware, Xen, QEMU TCG,
+//! VirtualBox and others, each mapped to a `Platform`.
+
 use super::platform_types::Platform;
 
 pub struct HypervisorSignature {

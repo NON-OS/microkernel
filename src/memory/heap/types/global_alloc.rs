@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The `GlobalAlloc` impl for `SecureHeapAllocator`, forwarding `alloc` and
+//! `dealloc` to `alloc_impl` and `dealloc_impl`.
+
 use super::alloc_impl::alloc_impl;
 use super::allocator::SecureHeapAllocator;
 use super::dealloc_impl::dealloc_impl;

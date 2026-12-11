@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Signature list queries: `hash_in_signature_lists`, `count_signatures`
+//! and `extract_hashes`, which collects the entries of one hash type.
+
 extern crate alloc;
 use super::parse_core::parse_signature_lists;
 use super::types::SignatureList;

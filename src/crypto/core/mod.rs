@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The crypto core: the `Aead` construction, the public API, the
+//! syscall-facing sign and verify, and the `Kem` and `Sig` traits.
+
 pub mod aead;
 pub mod api;
 pub mod syscall;

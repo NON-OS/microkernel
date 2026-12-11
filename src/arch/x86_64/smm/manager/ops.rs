@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SmmManager` getters: init and protection flags, CPU vendor, region and
+//! handler copies, and stats.
+
 use alloc::vec::Vec;
 use core::sync::atomic::Ordering;
 

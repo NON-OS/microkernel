@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `broadcast`: runs one TLB shootdown round for an address, page count and
+//! ASID with interrupts masked, then reports the outcome of the round.
+
 use super::round::round;
 use crate::memory::addr::VirtAddr;
 

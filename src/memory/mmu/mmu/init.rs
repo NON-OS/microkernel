@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MMU::initialize`: applies the ring-0 protections of the CPU, records the
+//! flags as read back from hardware, and adopts the bootloader live page
+//! table; a second call does nothing.
+
 use super::super::error::MmuResult;
 use super::core::MMU;
 use super::protect;

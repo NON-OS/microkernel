@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Crypto hardware acceleration flags: `init` records AES-NI and SHA-NI
+//! support on x86_64, and `is_enabled` reports the global switch.
+
 use core::sync::atomic::{AtomicBool, Ordering};
 
 static HARDWARE_ACCEL_ENABLED: AtomicBool = AtomicBool::new(true);

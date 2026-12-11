@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The caller gate of the crypto capsule: `gate_hash` reads the current pid from
+//! process accounting and refuses the call unless it holds `CAP_CRYPTO`.
+
 use super::error::CryptoCapsuleError;
 use crate::services::caps::{has_capability, CAP_CRYPTO};
 

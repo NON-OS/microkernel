@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `allocate_domain_id`: the lowest unused dynamic domain id the units
+//! accept, or the limit itself when none is free, which creation refuses.
+
 use super::domain_id_limit::domain_id_limit;
 use super::state::{FIRST_DYNAMIC_DOMAIN_ID, STATE};
 

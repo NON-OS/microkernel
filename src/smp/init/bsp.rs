@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_bsp`: boot CPU SMP setup run once; latches the boot APIC id,
+//! configures its descriptor, detects CPUs, sets up per-CPU data and
+//! registers the IPI handlers.
+
 use crate::smp::state::{
     BSP_APIC_ID, BSP_INITIALIZING, CPU_COUNT, CPU_DESCRIPTORS, SMP_INITIALIZED,
 };

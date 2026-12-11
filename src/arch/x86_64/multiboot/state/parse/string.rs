@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_string_tag`: reads a NUL-terminated UTF-8 string from a
+//! Multiboot2 tag body, bounded by the tag size; `None` when empty.
+
 extern crate alloc;
 
 use alloc::string::String;

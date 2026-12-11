@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MemorySafety`: tracked regions, protection level, corruption detector,
+//! access history and init flag, plus the `REGIONS` table of kernel text,
+//! heap and other windows with their allowed accesses.
+
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicUsize, Ordering};
 use spin::RwLock;

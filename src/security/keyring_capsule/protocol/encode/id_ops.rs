@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Keyring requests that name one key: retrieve, delete, lock, unlock and
+//! metadata, each a header followed by the caller pid and key id.
+
 use alloc::vec::Vec;
 
 use super::header::header;

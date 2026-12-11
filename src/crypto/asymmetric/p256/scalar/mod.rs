@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The P-256 `Scalar` mod n: arithmetic, comparison, inversion and byte
+//! encoding.
+
 mod arithmetic;
 mod compare;
 mod invert;

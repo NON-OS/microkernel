@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SyscallNumber::from_u64` resolves a raw syscall id through the ABI table.
+
 use super::defs::SyscallNumber;
 use crate::syscall::abi;
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Admin syscall routing: reboot, shutdown and policy push, with the
+//! `matches` and `handle` entry used by the router.
+
 mod errno;
 mod policy_push;
 mod reboot;

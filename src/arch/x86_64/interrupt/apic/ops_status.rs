@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ApicStatus` and `status`: init, x2APIC and TSC deadline flags, APIC id,
+//! version, max LVT and TPR in one snapshot.
+
 use super::ops_core::{get_tpr, id, max_lvt, version};
 use super::state::{is_initialized, is_x2apic, supports_tsc_deadline};
 

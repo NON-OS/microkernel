@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `report_ap_tsc_rate`: logs which source gave the APs their TSC rate, on
+//! x86_64 only, once the boot CPU has started them.
+
 /// Say on the log which source gave the APs their TSC rate. Called by the
 /// boot CPU once the APs are started. Only x86_64 calibrates a TSC per CPU;
 /// elsewhere every CPU reads the one system counter, and there is nothing to say.

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `IsaFlags`: the RISC-V extensions read from the boot hart `riscv,isa`
+//! (F, D, V, C, A and the Zkr entropy source).
+
 // Resolved from the `riscv,isa` string on the cpu node of the boot hart.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct IsaFlags {

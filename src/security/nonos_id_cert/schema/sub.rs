@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Certificate sub-records: `NamespaceGlob`, `PublisherKey` and
+//! `TrustAnchorSignature`, fixed buffers with length fields and slice
+//! accessors.
+
 use crate::crypto::asymmetric::alg_id::{AlgId, MAX_PUBKEY_BYTES, MAX_SIG_BYTES};
 
 use super::constants::{MAX_NAMESPACE_GLOB_LEN, PUBLISHER_KEY_ID_LEN};

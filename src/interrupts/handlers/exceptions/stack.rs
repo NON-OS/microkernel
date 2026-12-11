@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The #SS stack segment fault handler: logs the error code, selector and
+//! stack pointer, ends a user group with SIGSEGV, halts on a kernel fault.
+
 use x86_64::structures::idt::InterruptStackFrame;
 
 use super::context::{log_exception_with_code, ExceptionContext};

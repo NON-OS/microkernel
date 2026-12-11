@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Namespace glob decode: one to `MAX_NAMESPACE_GLOBS` length-prefixed
+//! UTF-8 globs, each non-empty and within the length limit.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `AffinePoint` on P-384: identity and generator, SEC1 compressed
+//! (49-byte) and uncompressed (97-byte) decoding, encoding and conversion
+//! to projective form.
+
 use super::super::field::FieldElement;
 use super::super::{P384_A, P384_B, P384_GX, P384_GY};
 use super::types::{AffinePoint, ProjectivePoint};

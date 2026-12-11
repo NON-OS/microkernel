@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `unmap_user_mmio`: unmaps a user MMIO range installed by
+//! `map_user_mmio` in the active address space, used when broker grants are
+//! revoked.
+
 use super::unmap_page;
 use crate::memory::addr::VirtAddr;
 use crate::memory::paging::constants::{pages_needed, PAGE_SIZE_4K};

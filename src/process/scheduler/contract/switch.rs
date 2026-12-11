@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `switch`: the single entry for timer preemption and voluntary yield;
+//! acquires a `SwitchLease` or fails, then performs the switch.
+
 use super::backend;
 use super::intent::SwitchIntent;
 use super::lease::SwitchLease;

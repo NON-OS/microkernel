@@ -5,7 +5,7 @@ Part of [Manifests and capabilities](manifests-and-capabilities.md).
 ## What the kernel checks
 
 `verify_with_publisher` runs these checks in this order, and the first failure
-refuses the capsule (`src/security/capsule_manifest/verify/mod.rs:37-63`,
+refuses the capsule (`src/security/capsule_manifest/verify/mod.rs:41-67`,
 `verify_with_publisher`):
 
 1. The manifest decodes.
@@ -16,7 +16,7 @@ refuses the capsule (`src/security/capsule_manifest/verify/mod.rs:37-63`,
    under a publisher key the certificate carries and the [trust
    anchor](../overview/glossary-stark-proof.md#trust-anchor) policy has not
    revoked. The policy requires both Ed25519 and ML-DSA-65
-   (`src/security/nonos_id_cert/policy.rs:30-32`, `NONOS_PRODUCTION_POLICY`).
+   (`src/security/nonos_id_cert/policy.rs:33-35`, `NONOS_PRODUCTION_POLICY`).
 6. The payload hash equals the BLAKE3 of the ELF being loaded.
 7. The target triple equals the one the spawn site names. A capsule in the
    kernel image is held to the user target of the kernel; a capsule loaded from the
@@ -30,7 +30,7 @@ refuses the capsule (`src/security/capsule_manifest/verify/mod.rs:37-63`,
 
 Each failure has its own variant of `ManifestVerifyError`, from
 `NonosIdCertIdMismatch` to `GrantOutsideManifest`
-(`src/security/capsule_manifest/error.rs:45-58`). The certificate itself is
+(`src/security/capsule_manifest/error.rs:49-62`). The certificate itself is
 checked before any of this; [Signing and publisher
 keys](signing-and-publisher-keys.md) lists those refusals.
 

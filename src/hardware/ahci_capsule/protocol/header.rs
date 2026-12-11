@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AHCI wire constants: magic, version, controller info and port list
+//! sizes, sector size and the 64-sector payload ceiling.
+
 pub(in super::super) const MAGIC: u32 = 0x4E41_4843;
 pub(in super::super) const VERSION: u16 = 1;
 

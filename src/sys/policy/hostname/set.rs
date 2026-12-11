@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `set`: validates a host name and stores it in the policy state.
+
 use super::state::STATE;
 use super::validate::host;
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The globals of the heap: the `#[global_allocator]` `KERNEL_HEAP`, the zeroing
+//! flags, `HEAP_STATS`, the static bootstrap region, and `get_timestamp`.
+
 use super::super::constants::BOOTSTRAP_HEAP_SIZE;
 use super::super::types::{BootstrapHeapMemory, HeapStatistics, SecureHeapAllocator};
 use core::sync::atomic::AtomicBool;

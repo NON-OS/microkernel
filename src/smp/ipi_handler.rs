@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Wake and reschedule IPIs: `send_reschedule_ipi` targets one online CPU,
+//! and `wake_idle_cpu` wakes a single halted CPU for new work, preferring
+//! P-cores on hybrid parts.
+
 use super::cpu::{current_cpu, get_cpu};
 use super::state::CPUS_ONLINE;
 use super::types::CpuState;

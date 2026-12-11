@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `QuantumZeroTrust`: a table of trust scores per key id, with `set_trust`
+//! and a `verify` that requires a minimum score.
+
 extern crate alloc;
 use alloc::collections::BTreeMap;
 use spin::Mutex;

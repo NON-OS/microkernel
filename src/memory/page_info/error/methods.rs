@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PageInfoError::as_str` gives the message of each page-info error, and
+//! `is_recoverable` marks the not-found and already-exists cases.
+
 use super::types::PageInfoError;
 
 impl PageInfoError {

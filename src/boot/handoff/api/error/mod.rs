@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The handoff error types: re-exports `HandoffError` and
+//! `FbGeometryReason` with their `Display` support.
+
 mod display;
 mod fb_geometry_reason;
 mod handoff_error;

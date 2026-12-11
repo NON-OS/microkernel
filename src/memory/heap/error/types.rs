@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `HeapError`, the failures of the kernel heap from init state and exhaustion
+//! to map faults, corruption, double frees and bad pointers; its
+//! `HeapResult` alias, `Display`, and map from message strings.
+
 use core::fmt;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

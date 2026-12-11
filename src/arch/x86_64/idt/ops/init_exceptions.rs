@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `setup_exceptions`: installs gates for vectors 0 to 31, with IST stacks
+//! for `#DB`, NMI, `#DF`, `#GP`, `#PF` and `#MC`, and user-callable trap
+//! gates for breakpoint and overflow.
+
 use super::super::constants::*;
 use super::super::entry::IdtEntry;
 use super::super::handlers::*;

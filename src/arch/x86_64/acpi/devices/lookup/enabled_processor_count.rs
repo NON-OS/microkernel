@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `enabled_processor_count`: the MADT processors marked enabled.
+
 use crate::arch::x86_64::acpi::parser;
 
 pub fn enabled_processor_count() -> usize {

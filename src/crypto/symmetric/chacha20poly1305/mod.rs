@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ChaCha20-Poly1305 AEAD (RFC 8439): the ChaCha20 core and block,
+//! Poly1305 and the AEAD encrypt and decrypt, by copy and in place.
+
 mod aead;
 mod chacha20;
 mod chacha_core;

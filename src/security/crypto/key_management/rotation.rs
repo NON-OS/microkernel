@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `rotate_key`: for the owning module or the kernel, creates a fresh
+//! random key of the same type and usage linked to the old one, deactivates
+//! the old key and audits both steps.
+
 extern crate alloc;
 
 use super::audit::KeyOperation;

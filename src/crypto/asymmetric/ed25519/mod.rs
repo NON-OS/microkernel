@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The in-tree Ed25519 signature scheme: field, point and scalar layers,
+//! `KeyPair`, `sign`, `verify` and `pubkey_from_secret`.
+
 #![allow(non_snake_case)]
 #![allow(clippy::many_single_char_names)]
 

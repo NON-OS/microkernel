@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PCB views of shared memory: `reserve_vma` reserves a guarded free user
+//! window as a VMA for the surface registry to fill, with `give_back_view`
+//! and `unreserve_vma` to return it.
+
 use crate::arch::paging::descriptor::flags;
 use crate::memory::addr::VirtAddr;
 use core::sync::atomic::Ordering;

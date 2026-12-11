@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `DriverHdaError`: the failures of the HDA client, from a dead or restarted
+//! capsule and denied access to device, transport and protocol errors.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DriverHdaError {
     Dead,

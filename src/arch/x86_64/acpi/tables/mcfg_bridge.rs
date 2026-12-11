@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PCI type 1 (bridge) configuration header offsets in `bridge_offsets`,
+//! with the PCI `command_bits` and `status_bits` register flags.
+
 pub mod bridge_offsets {
     pub const PRIMARY_BUS: u16 = 0x18;
     pub const SECONDARY_BUS: u16 = 0x19;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `setup_syscall`: sets EFER.SCE, programs STAR with the kernel and
+//! `sysret` user selector bases, LSTAR with the entry point and SFMASK with
+//! the RFLAGS mask, then counts the setup.
+
 use crate::arch::x86_64::gdt::constants::*;
 use crate::arch::x86_64::gdt::state::SYSCALL_SETUPS;
 use core::arch::asm;

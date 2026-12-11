@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Draws from the global ChaCha RNG: random 32-byte blocks, `u32`,
+//! `u64` and buffer fills, each in a form that falls back before seeding
+//! and a strict form that fails instead.
+
 use super::super::entropy::get_entropy64_secure;
 use super::super::error::{RngError, RngResult};
 use super::fallback::{fill_with_fallback_secure, say_pre_seed, weak_u64};

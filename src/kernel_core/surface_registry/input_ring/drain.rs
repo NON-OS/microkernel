@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `drain_input`: moves queued input events from the ring into the caller
+//! buffer under the ring lock and adds them to the drained count.
+
 use core::sync::atomic::Ordering;
 
 use super::super::types::InputEvent;

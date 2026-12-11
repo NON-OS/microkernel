@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_kill`: accepts SIGINT, SIGTERM or SIGKILL and allows the kill only
+//! for a parent, a foreign supervisor of the target, or a caller holding
+//! `ProcessControl` or `Admin`.
+
 use super::errnos::{ERRNO_INVAL, ERRNO_PERM};
 use super::narrow::u32_arg;
 use crate::capabilities::Capability;

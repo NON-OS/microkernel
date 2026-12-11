@@ -20,7 +20,7 @@ imported files go to a [data volume](glossary-claim-epoch.md#data-volume). On a 
 whose disk plan keeps no volume, that volume is held in RAM
 (`open_session_volume` in `src/fs/blockfs_volume/open_machine.rs:46-53`). On an
 installed disk every sector is sealed with ChaCha20-Poly1305 (`seal` and
-`aead_encrypt` in `src/fs/cryptoblock/seal.rs:18-46`), under a [machine
+`aead_encrypt` in `src/fs/cryptoblock/seal.rs:22-50`), under a [machine
 key](glossary-linux-personality.md#machine-key) the [TPM](glossary-stark-proof.md#tpm) derives for this
 machine in this boot state (`KEY_LABEL` in
 `src/fs/blockfs_volume/open_machine.rs:17-38`). The kernel can instead seal a
@@ -30,10 +30,10 @@ asks for one.
 
 Shutting down and restarting, the `AdminShutdown` and `AdminReboot` syscalls,
 both run the [ZeroState](glossary-stark-proof.md#zerostate) wipe first (`shutdown` in
-`src/syscall/dispatch/router/admin/shutdown.rs:20-27`, `reboot` in
-`src/syscall/dispatch/router/admin/reboot.rs:20-28`): the other CPUs are
+`src/syscall/dispatch/router/admin/shutdown.rs:23-30`, `reboot` in
+`src/syscall/dispatch/router/admin/reboot.rs:23-31`): the other CPUs are
 stopped, then memory is wiped, then the firmware is called (`terminate` in
-`src/security/zerostate/terminate.rs:21-39`). The wipe stops claimed devices and
+`src/security/zerostate/terminate.rs:25-43`). The wipe stops claimed devices and
 wipes their DMA buffers before it wipes process memory, kernel stacks,
 filesystem caches, the key vault of the kernel, the RAM log and the heap
 (`zerostate_shutdown_wipe` in
@@ -41,9 +41,9 @@ filesystem caches, the key vault of the kernel, the RAM log and the heap
 
 The limits: stopping the other CPUs is best effort. On an interrupt controller
 that refuses the broadcast, the wipe covers what the running core can reach
-(`terminate` in `src/security/zerostate/terminate.rs:31-35`). Kernel statics
+(`terminate` in `src/security/zerostate/terminate.rs:35-39`). Kernel statics
 outside the heap are not wiped, the data volume key in `VOLUME` among them
-(`src/fs/blockfs_volume/state.rs:21-26`). A live stick in-memory volume is not
+(`src/fs/blockfs_volume/state.rs:25-30`). A live stick in-memory volume is not
 wiped either: `Ram` keeps its sealed sectors in frames outside the heap
 (`src/fs/cryptoblock/ram.rs:41-47`).
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_irq_unbind`: releases an IRQ grant through the hardware broker for
+//! its holder, mapping broker errors to errnos.
+
 use crate::hardware::broker::IrqError;
 use crate::process::current_pid;
 use crate::syscall::microkernel::errnos::{ERRNO_INVAL, ERRNO_NODEV, ERRNO_PERM};

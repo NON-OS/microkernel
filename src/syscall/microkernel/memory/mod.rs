@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The memory syscalls: `sys_mmap`, `sys_munmap`, their constants, the user
+//! virtual address allocator and per-process mmap accounting.
+
 mod accounting;
 mod consts;
 mod mmap;

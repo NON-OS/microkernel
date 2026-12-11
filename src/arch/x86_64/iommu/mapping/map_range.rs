@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `map_range`: maps a page-aligned IOVA range to physical memory in a
+//! domain while VT-d is enforcing, checking every page is unmapped before
+//! writing any leaf.
+
 use super::domain_root::domain_root;
 use super::leaves::leaves;
 use super::validate_range::validate_range;

@@ -14,5 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the I/O APIC types: the MADT-derived `MadtIoApic`, `MadtIso`,
+//! `MadtNmi`, `IsoFlags`, and the redirection entry `Rte`.
+
 pub use super::types_madt::{IsoFlags, MadtIoApic, MadtIso, MadtNmi};
 pub use super::types_rte::Rte;

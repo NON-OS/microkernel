@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Held`: the surface frames an munmap must not free, gathered under the
+//! gate: attached views, owned surfaces still attached elsewhere, frames
+//! kept at exit and sibling orphans; `holds` tests one unmapped frame.
+
 use alloc::vec::Vec;
 
 use crate::memory::addr::PhysAddr;

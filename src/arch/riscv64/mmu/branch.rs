@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Page-table branch helpers: follow a child table, create one on demand,
+//! or split a large leaf into a child table of smaller leaves.
+
 use super::state::{alloc_table, table_from_ppn};
 use super::sv39::Sv39;
 use super::table::PageTable;

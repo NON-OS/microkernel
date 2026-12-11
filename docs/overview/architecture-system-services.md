@@ -15,7 +15,7 @@ display core, the drivers, vfs, the network, the desktop, the market and the
 apps (`run_init` in `src/userspace/init/entry.rs:20-48`). When a service on its
 watch list of 30 names ends, init starts it again (`WATCHED` in
 `src/userspace/init/supervisor/watch_rule.rs:17-59`), at most 8 times
-(`DEFAULT_MAX_RESTARTS` in `src/services/lifecycle/state/constants.rs:17`).
+(`DEFAULT_MAX_RESTARTS` in `src/services/lifecycle/state/constants.rs:20`).
 Drivers, apps, setup, the installer and the Linux personality end on purpose, so
 the list leaves them out. Reaching any of the 11 services that carry traffic off
 the machine takes the Network bit as well as IPC (`NETWORK_SERVICES` in

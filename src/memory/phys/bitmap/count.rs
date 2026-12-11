@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Frame bitmap scans: count of free bits, first free frame at or after a
+//! start with wraparound, and the longest free run.
+
 use super::view::Bits;
 
 pub(in super::super) fn count_free_bits(bits: &Bits) -> usize {

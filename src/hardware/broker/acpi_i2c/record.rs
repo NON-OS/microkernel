@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `device_record`: an ACPI-bus `DeviceRecord` for an LPSS I2C controller,
+//! with an MMIO bar over its registers, its IRQ and the source clock in the
+//! bar `aux`.
+
 use crate::arch::firmware_table::devices::LpssController;
 use crate::hardware::broker::class::ids;
 use crate::hardware::broker::device::{Bar, BarKind, BusKind, DeviceRecord};

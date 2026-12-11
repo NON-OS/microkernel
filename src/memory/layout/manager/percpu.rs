@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Per-CPU layout: `get_all_stack_regions` lists each CPU kernel and IST
+//! stacks with guard sizes, and `get_percpu_region_for` gives one CPU
+//! per-CPU window.
+
 use super::super::constants::*;
 use super::super::types::*;
 use super::stack_slots::stack_slot_offset;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MmuError::as_str` gives each MMU error message, and `is_fatal` marks
+//! missing NX, frame allocation failure and no loaded page table.
+
 use super::types::MmuError;
 
 impl MmuError {

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_net_nym_capsule` starts the Nym mixnet transport as `net.nym` on
+//! port 4470 through the verified spawn path.
+
 use super::embed::{
     NET_NYM_ATTESTATION_BYTES, NET_NYM_ELF, NET_NYM_MANIFEST_BYTES, NET_NYM_NONOS_ID_CERT_BYTES,
 };

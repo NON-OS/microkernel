@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ModuleDB`: a once-initialised table of trusted module names and hashes,
+//! with `is_trusted_module` and `get_loaded_modules` lookups.
+
 extern crate alloc;
 
 use alloc::{collections::BTreeMap, string::String, vec::Vec};

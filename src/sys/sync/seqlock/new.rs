@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SeqLock::new`: the const constructor storing the initial words with the
+//! sequence at zero.
+
 use core::sync::atomic::{AtomicU32, AtomicU64};
 
 use super::state::SeqLock;

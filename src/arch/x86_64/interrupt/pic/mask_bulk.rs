@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Bulk PIC masking: `mask_all`, `get_masks` from the cached mask atomics,
+//! and the unsafe `set_masks`, whose caller vouches that every opened line
+//! has a handler.
+
 use super::constants::*;
 use super::io::*;
 use super::state::*;

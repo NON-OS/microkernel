@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GSI claims by compare-and-swap: `claim_for_kernel` and
+//! `claim_for_capsule` take a free GSI and refuse one already held,
+//! `release_capsule` frees the GSI of a capsule, `owner_of` reads the holder.
+
 use core::sync::atomic::Ordering;
 
 use super::super::constants::MAX_GSI;

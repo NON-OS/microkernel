@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Process capability tokens: `current_caps` and
+//! `current_caps_or_default` read the current process token, and
+//! `mint_process_token` and `revoke_process_token` create and revoke them.
+
 use crate::capabilities::{create_token, revoke_token, Capability, CapabilityToken};
 
 pub fn current_caps() -> Option<CapabilityToken> {

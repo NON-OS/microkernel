@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `handle_hkdf_sha256`: the HKDF-SHA256 syscall; checks the `Crypto`
+//! capability, bounds the frame and output length, and derives through the
+//! crypto capsule.
+
 use super::copy;
 use crate::capabilities::Capability;
 use crate::security::crypto_capsule::client;

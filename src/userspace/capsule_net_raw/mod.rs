@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The lab raw-socket service capsule, service `net.raw`: its baked
+//! artifacts, the spawn entry, `lab_args` and its lifecycle state.
+
 mod embed;
 mod lab_args;
 mod spawn;

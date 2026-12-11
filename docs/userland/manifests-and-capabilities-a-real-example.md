@@ -42,7 +42,7 @@ Read it this way:
   `classify`).
 - Its [kernel mirror](../overview/glossary-hardware-broker.md#kernel-mirror)
   asks for exactly the five required bits plus `serial_debug_cap()`
-  (`src/userspace/capsule_hello/spawn.rs:47-52`, `requested_caps`), and
+  (`src/userspace/capsule_hello/spawn.rs:50-55`, `requested_caps`), and
   `serial_debug_cap` returns Debug only in a build with the
   `capsule-serial-debug` feature (`src/capabilities/serial_debug.rs:40-50`).
 

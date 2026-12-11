@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_audio_capsule`: checks the audio server capsule against the baked
+//! trust anchor and starts it as `audio.server` on port 4872, asking for IPC
+//! and Memory.
+
 use super::embed::{
     AUDIO_ATTESTATION_BYTES, AUDIO_ELF, AUDIO_MANIFEST_BYTES, AUDIO_NONOS_ID_CERT_BYTES,
 };

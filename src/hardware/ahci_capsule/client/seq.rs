@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `next_request_id`: the request of the AHCI client id counter.
+
 use core::sync::atomic::AtomicU32;
 
 use crate::services::lifecycle::transport;

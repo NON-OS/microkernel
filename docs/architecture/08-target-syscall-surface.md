@@ -1,6 +1,6 @@
 # Target kernel: the system-call surface
 
-Today: 196 system calls ([02-syscall-surface-today.md](02-syscall-surface-today.md)). Target: **46**, every one acting on an object named by a capability handle ([07-target-object-model.md](07-target-object-model.md)). The register convention stays (`rax` number, arguments in `rdi, rsi, rdx, r10, r8, r9`, negative errno in `rax`), and so does the FourCC numbering of `src/syscall/abi/tag.rs:20`, so the ABI checker scripts keep working.
+Today: 196 system calls ([02-syscall-surface-today.md](02-syscall-surface-today.md)). Target: **46**, every one acting on an object named by a capability handle ([07-target-object-model.md](07-target-object-model.md)). The register convention stays (`rax` number, arguments in `rdi, rsi, rdx, r10, r8, r9`, negative errno in `rax`), and so does the FourCC numbering of `src/syscall/abi/tag.rs:23`, so the ABI checker scripts keep working.
 
 ## The calls
 
@@ -143,7 +143,7 @@ The clock page is a read-only MemoryObject every process receives at start; read
 
 ## How a call is checked
 
-The resolver chain of today (`src/syscall/contract/resolver/resolve.rs:37-41`) becomes one lookup: the handle indexes the table of the caller, the kind of the slot must match the call, the right of the call must be in the rights of the slot. There is no allowlist, no token and no per-call predicate table. For transfers (`KCPY`, `KMOV`, IPC with capabilities) the kernel also checks the receiver class mask, which is where the image ceiling is enforced.
+The resolver chain of today (`src/syscall/contract/resolver/resolve.rs:40-44`) becomes one lookup: the handle indexes the table of the caller, the kind of the slot must match the call, the right of the call must be in the rights of the slot. There is no allowlist, no token and no per-call predicate table. For transfers (`KCPY`, `KMOV`, IPC with capabilities) the kernel also checks the receiver class mask, which is where the image ceiling is enforced.
 
 ## Compatibility during the migration
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Embedded `driver_rtl8821ce` capsule pieces: ELF, NONOS ID cert, manifest
+//! and attestation trailer under `nonos-capsule-driver-rtl8821ce`, empty
+//! slices otherwise; a const assert rejects an empty built-in image.
+
 #[cfg(feature = "nonos-capsule-driver-rtl8821ce")]
 pub(super) const DRIVER_RTL8821CE_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_driver_rtl8821ce/target/",

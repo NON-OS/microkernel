@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `write_csr`: `csrw` of a supervisor CSR such as `stvec`, `satp` or
+//! `sstatus`; the caller vouches for the value.
+
 use core::arch::asm;
 
 use super::{CsrError, CsrResult};

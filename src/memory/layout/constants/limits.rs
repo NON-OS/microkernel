@@ -14,5 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Layout limits: `MAX_PHYS_ADDR`, the highest physical address, and
+//! `MAX_CPUS`.
+
 pub const MAX_PHYS_ADDR: u64 = 0x0000_FFFF_FFFF_FFFF;
 pub const MAX_CPUS: u32 = 64;

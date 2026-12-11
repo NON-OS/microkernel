@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_madt`: reads the MADT header and walks its structures, recording
+//! the LAPIC address, PIC presence, CPUs, IO-APICs, overrides and NMIs.
+
 use core::ptr;
 
 use super::super::state::TableRegistry;

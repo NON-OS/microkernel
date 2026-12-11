@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The syscall authority of a process: the token, allowlist, bits and epoch
+//! `Cells`, the `Snapshot` the gate decides on, and `publish`, which swaps
+//! token and derived list together under the write lock of the token.
+
 use alloc::sync::Arc;
 use core::sync::atomic::{AtomicU64, Ordering};
 use spin::RwLock;

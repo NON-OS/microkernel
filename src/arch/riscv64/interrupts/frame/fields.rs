@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `TrapFrame`: the riscv64 register frame the trap entry saves, every GPR
+//! plus `sepc`, `sstatus`, `scause` and `stval`, in the layout of the assembly.
+
 #[repr(C)]
 #[derive(Debug, Clone, Copy, Default)]
 pub struct TrapFrame {

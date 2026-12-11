@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! 8259 special mask mode: `enable_smm` and `disable_smm` send OCW3 0x68
+//! or 0x48 to both PICs.
+
 use super::constants::*;
 use super::error::{PicError, PicResult};
 use super::io::outb;

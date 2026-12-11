@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `HeapStatistics`: atomic counters for heap size, current and peak usage,
+//! and allocation and free counts and bytes, with the record methods.
+
 use super::stats::HeapStats;
 use core::sync::atomic::{AtomicUsize, Ordering};
 

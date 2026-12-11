@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Quote binding: `DmaPosture` (IOMMU vendor, enforcement, unconfined
+//! grants, identity devices) and `qualifying_data`, which folds challenge,
+//! registry root, release set and posture into the TPM qualifying data.
+
 /// Domain separator. Without one, a digest computed here could be replayed as
 /// a digest computed for some other purpose over the same bytes.
 const BIND_CONTEXT: &[u8] = b"nonos.attest.bind.v4";

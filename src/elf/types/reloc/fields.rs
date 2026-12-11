@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `RelaEntry::reloc_type`: the relocation type taken from the low 32 bits
+//! of `r_info`.
+
 use super::state::RelaEntry;
 
 impl RelaEntry {

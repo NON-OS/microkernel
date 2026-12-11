@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Bus master shutoff for released devices: `stop_bus_master` clears Bus
+//! Master Enable and logs the readback; `stop_bus_master_quietly` does it
+//! silently ahead of DMA teardown.
+
 use crate::drivers::pci::config::ConfigSpace;
 use crate::drivers::pci::constants::CMD_BUS_MASTER;
 

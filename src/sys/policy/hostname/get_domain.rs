@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `get_domain`: the current domain name as a string, empty when unset.
+
 extern crate alloc;
 
 use alloc::string::String;

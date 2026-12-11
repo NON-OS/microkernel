@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_wallpaper_catalog_capsule` starts the wallpaper catalog as
+//! `wallpaper_catalog` on port 4110 through the verified spawn path.
+
 use super::embed::{
     WALLPAPER_CATALOG_ATTESTATION_BYTES, WALLPAPER_CATALOG_ELF, WALLPAPER_CATALOG_MANIFEST_BYTES,
     WALLPAPER_CATALOG_NONOS_ID_CERT_BYTES,

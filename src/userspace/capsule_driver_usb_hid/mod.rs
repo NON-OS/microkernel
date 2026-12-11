@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The USB HID input driver capsule, service `driver.usb_hid0`: its baked
+//! artifacts, the spawn entry, `error` and its lifecycle state.
+
 mod embed;
 mod error;
 mod spawn;

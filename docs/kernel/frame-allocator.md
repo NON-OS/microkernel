@@ -23,9 +23,9 @@ flowchart TD
 
 ## From the memory map to the bitmap
 
-`init_memory` runs in the first stages of kernel init (`src/kernel_core/init/memory/setup.rs:25-75`). It takes the span from the lowest usable frame at or above 1 MiB to the highest usable frame. If the map gives no usable span of at least 1 MiB it uses 1 MiB to 2 GiB instead, and the end is capped at `MAX_PHYSICAL_MEMORY`, 64 GiB (`src/kernel_core/init/memory/setup.rs:44-48`, `src/memory/phys/constants/bitmap.rs:19`).
+`init_memory` runs in the first stages of kernel init (`src/kernel_core/init/memory/setup.rs:25-75`). It takes the span from the lowest usable frame at or above 1 MiB to the highest usable frame. If the map gives no usable span of at least 1 MiB it uses 1 MiB to 2 GiB instead, and the end is capped at `MAX_PHYSICAL_MEMORY`, 64 GiB (`src/kernel_core/init/memory/setup.rs:44-48`, `src/memory/phys/constants/bitmap.rs:22`).
 
-`phys_init` allocates the bitmap for that span from the kernel heap (`src/memory/phys/allocator/api.rs:37-44`). Only map entries of type `CONVENTIONAL` count as usable, through `usable_regions` (`src/boot/handoff/types/memory.rs:75-82`). `phys_keep_usable` then marks every frame of the span that no usable region covers as taken: holes, device windows, firmware and the data of the loader (`src/memory/phys/allocator/reserve.rs:56-65`). The walk over the sorted regions is `walk_usable` (`src/memory/phys/usable_span.rs:31-54`). The same file is compiled into the `kernel_proofs` [proof crate](../overview/glossary-peer-list.md#proof-crate) as its `usable_span` module, which is tested on the host (`userland/kernel_proofs/src/memory/phys/mod.rs:21-22`) and passes on this commit.
+`phys_init` allocates the bitmap for that span from the kernel heap (`src/memory/phys/allocator/api.rs:37-44`). Only map entries of type `CONVENTIONAL` count as usable, through `usable_regions` (`src/boot/handoff/types/memory.rs:79-86`). `phys_keep_usable` then marks every frame of the span that no usable region covers as taken: holes, device windows, firmware and the data of the loader (`src/memory/phys/allocator/reserve.rs:56-65`). The walk over the sorted regions is `walk_usable` (`src/memory/phys/usable_span.rs:31-54`). The same file is compiled into the `kernel_proofs` [proof crate](../overview/glossary-peer-list.md#proof-crate) as its `usable_span` module, which is tested on the host (`userland/kernel_proofs/src/memory/phys/mod.rs:21-22`) and passes on this commit.
 
 The result is one line on the [serial console](../overview/glossary-rollback-index.md#serial-console) from `say_managed` (`src/kernel_core/init/memory/span.rs:35-45`):
 
@@ -35,7 +35,7 @@ The result is one line on the [serial console](../overview/glossary-rollback-ind
 
 The numbers depend on the machine; the example is the one in the comment of the code. If the bitmap cannot be set up, `init_fallback` tries fixed spans of 1 MiB to 2 GiB, 1 MiB to 1 GiB and 2 MiB to 256 MiB in turn and prints `[MEM] fallback OK` when one works (`src/kernel_core/init/memory/fallback.rs:20-32`).
 
-Last, `find_low_dma_region` picks usable memory between `DMA_POOL_MIN_BASE`, 16 MiB, and `DMA_CEILING_32BIT`, 4 GiB, for the 32-bit DMA pool, and those frames are reserved so the bitmap never hands them out (`src/kernel_core/init/memory/low_dma.rs:19-23`, `src/kernel_core/init/memory/setup.rs:69-74`). The display pool is one high contiguous run that `init_display_pool` takes from the bitmap with `HIGH` (`src/hardware/broker/dma/pool/display.rs:37-55`). Both pools belong to the [hardware broker](hardware-broker.md).
+Last, `find_low_dma_region` picks usable memory between `DMA_POOL_MIN_BASE`, 16 MiB, and `DMA_CEILING_32BIT`, 4 GiB, for the 32-bit DMA pool, and those frames are reserved so the bitmap never hands them out (`src/kernel_core/init/memory/low_dma.rs:23-27`, `src/kernel_core/init/memory/setup.rs:69-74`). The display pool is one high contiguous run that `init_display_pool` takes from the bitmap with `HIGH` (`src/hardware/broker/dma/pool/display.rs:37-55`). Both pools belong to the [hardware broker](hardware-broker.md).
 
 ## Allocating and freeing frames
 
@@ -43,32 +43,32 @@ Last, `find_low_dma_region` picks usable memory between `DMA_POOL_MIN_BASE`, 16 
 
 `deallocate_frame` refuses a frame below or above the span, a misaligned address, and a frame that is already free, which it reports as `DoubleFree` (`src/memory/phys/allocator/alloc.rs:55-76`).
 
-`allocate_contiguous` finds a run of free frames, from the bottom or with `HIGH` from the top. With `DMA32` it refuses a run that would end above 4 GiB, before claiming anything (`src/memory/phys/allocator/contiguous.rs:24-66`). The flags are defined in `AllocFlags` (`src/memory/phys/types/flags.rs:19-28`).
+`allocate_contiguous` finds a run of free frames, from the bottom or with `HIGH` from the top. With `DMA32` it refuses a run that would end above 4 GiB, before claiming anything (`src/memory/phys/allocator/contiguous.rs:28-70`). The flags are defined in `AllocFlags` (`src/memory/phys/types/flags.rs:22-31`).
 
-Kernel code outside the memory subsystem goes through `frame_alloc`. Its `alloc` draws only from `phys`, and an exhausted bitmap returns nothing (`src/memory/frame_alloc/types/ops.rs:23-41`). There is no fallback pool: the comment in `alloc` records why a second range over 16 MiB to 512 MiB was taken out. `deallocate_frame` zeroes the frame before it frees it (`src/memory/frame_alloc/manager/alloc.rs:33-37`). Page-table builders from the `x86_64` crate draw frames through `X86FrameAllocator`, implemented on the same allocator (`src/memory/frame_alloc/types/x86_shim.rs:29-33`).
+Kernel code outside the memory subsystem goes through `frame_alloc`. Its `alloc` draws only from `phys`, and an exhausted bitmap returns nothing (`src/memory/frame_alloc/types/ops.rs:27-45`). There is no fallback pool: the comment in `alloc` records why a second range over 16 MiB to 512 MiB was taken out. `deallocate_frame` zeroes the frame before it frees it (`src/memory/frame_alloc/manager/alloc.rs:37-41`). Page-table builders from the `x86_64` crate draw frames through `X86FrameAllocator`, implemented on the same allocator (`src/memory/frame_alloc/types/x86_shim.rs:29-33`).
 
 ## Kernel virtual ranges
 
-`VmapAllocator` is a buddy allocator over the 256 MiB vmap window, with block orders from `MIN_ORDER`, 12, to `MAX_ORDER`, 20, that is 4 KiB to 1 MiB (`src/memory/buddy_alloc/allocator/core.rs:22-60`, `src/memory/buddy_alloc/constants/orders.rs:17-19`). A request larger than 1 MiB fails with `AllocationTooLarge` (`src/memory/buddy_alloc/allocator/alloc.rs:33-37`).
+`VmapAllocator` is a buddy allocator over the 256 MiB vmap window, with block orders from `MIN_ORDER`, 12, to `MAX_ORDER`, 20, that is 4 KiB to 1 MiB (`src/memory/buddy_alloc/allocator/core.rs:25-63`, `src/memory/buddy_alloc/constants/orders.rs:17-19`). A request larger than 1 MiB fails with `AllocationTooLarge` (`src/memory/buddy_alloc/allocator/alloc.rs:37-41`).
 
 `allocate_guarded` takes a range from it with an unmapped guard page below, backs each page with a frame from `frame_alloc` and maps it (`src/memory/buddy_alloc/allocator/api/guarded.rs`). `release` gives pages back in a fixed order: unmap up to 32 pages under one [TLB shootdown](../overview/glossary-stark-proof.md#tlb-shootdown), free the frames, then free the range (`src/memory/buddy_alloc/allocator/api/release.rs:43-66`). Freeing a frame while another CPU might still translate to it would let that CPU reach memory that now belongs to someone else.
 
-Its main user is `allocate_kernel_stack`, which gives every process a kernel-only stack of `KERNEL_STACK_SIZE`, 32 KiB, from `allocate_guarded`, and refuses the stack if the guard page below it turns out to be mapped (`src/kernel_core/process_spawn/kernel_stack.rs`, `src/process/userspace/constants.rs:31`).
+Its main user is `allocate_kernel_stack`, which gives every process a kernel-only stack of `KERNEL_STACK_SIZE`, 32 KiB, from `allocate_guarded`, and refuses the stack if the guard page below it turns out to be mapped (`src/kernel_core/process_spawn/kernel_stack.rs`, `src/process/userspace/constants.rs:35`).
 
 ## Modules that are present but not on the boot path
 
 One piece exists in the tree and is not used to boot in this release:
 
-- `init_all_memory_subsystems` would start every memory module from a fixed 1 MiB to 1 GiB span, but the boot path does not call it (`src/memory/unified/system.rs:24-35`).
+- `init_all_memory_subsystems` would start every memory module from a fixed 1 MiB to 1 GiB span, but the boot path does not call it (`src/memory/unified/system.rs:28-39`).
 
 ## Limits
 
 - Physical memory at addresses above 64 GiB is not managed: `init_memory` caps the span at `MAX_PHYSICAL_MEMORY` (`src/kernel_core/init/memory/setup.rs:48`). RAM there is never handed out.
 - The fallback spans are not checked against the memory map. `init_fallback` only sets up the bitmap (`src/kernel_core/init/memory/fallback.rs:20-32`), so every frame of the span it picks starts out free, firmware and device memory inside it included.
-- The bitmap has one lock, `ALLOCATOR` (`src/memory/phys/allocator/api.rs:26`), and `frame_alloc` has its own, `GLOBAL_ALLOCATOR` (`src/memory/frame_alloc/manager/global.rs:21`). A frame taken through `frame_alloc` takes both.
+- The bitmap has one lock, `ALLOCATOR` (`src/memory/phys/allocator/api.rs:26`), and `frame_alloc` has its own, `GLOBAL_ALLOCATOR` (`src/memory/frame_alloc/manager/global.rs:24`). A frame taken through `frame_alloc` takes both.
 - The scan is linear. On a nearly full machine one allocation can walk the whole bitmap.
 - Every range `page_allocator` hands out comes from the one 256 MiB vmap window. At 32 KiB each, at most 8192 process kernel stacks fit, fewer when other users hold part of the window.
-- Allocation order is not randomised. `init` stores a `random_seed` drawn from the boot nonce, but the scan never reads it and starts from frame 0 (`src/memory/phys/allocator/init.rs:52-53`).
+- Allocation order is not randomised. `init` stores a `random_seed` drawn from the boot nonce, but the scan never reads it and starts from frame 0 (`src/memory/phys/allocator/init.rs:56-57`).
 
 ## See also
 

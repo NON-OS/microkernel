@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! `unmap_range` unmaps the pages of a pid and frees their frames, handing frames
+//! of surfaces another process still maps to the surface registry; returns
+//! the count actually unmapped.
+
 use crate::kernel_core::surface_registry::pin::busy;
 use crate::kernel_core::surface_registry::pin::held::Held;
 use crate::memory::paging::unmap_page;

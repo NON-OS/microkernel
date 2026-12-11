@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! VT-d interrupt remapping: the remapping table and its slots, IRTE
+//! encoding, I/O APIC and MSI remappable formats, routing and release,
+//! and table init and enable.
+
 mod enable;
 mod init;
 mod ioapic_rte;

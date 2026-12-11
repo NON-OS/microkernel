@@ -14,5 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The aarch64 `KernelHandoff` construction: `from` builds it from the
+//! platform `BootInfo` using the section builders in `builders`.
+
 mod builders;
 mod from;

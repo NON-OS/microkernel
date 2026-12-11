@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Re-exports the legacy I/O port constants (DMA, IDE, serial, parallel,
+//! PIC, PIT, PS/2, CMOS, VGA, PCI) and `port_name`.
+
 pub use super::constants_dma::*;
 pub use super::constants_io::*;
 pub use super::constants_legacy::*;

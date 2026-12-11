@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! aarch64 grant slot allocation: `alloc` and `claim` CAS-take a free slot
+//! for an INTID under a new grant id from `grant_ids`.
+
 use core::sync::atomic::{AtomicU64, Ordering};
 
 use super::pending::{Entry, SLOTS};

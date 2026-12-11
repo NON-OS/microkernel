@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `digest`: the BLAKE3 hash BlockFS uses to seal superblock and node bytes.
+
 pub(super) fn digest(prefix: &[u8]) -> [u8; 32] {
     crate::crypto::hash::blake3_hash(prefix)
 }

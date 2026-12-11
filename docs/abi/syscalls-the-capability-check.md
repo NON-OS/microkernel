@@ -17,17 +17,17 @@ flowchart TD
 
 Before any handler runs, `Capability::resolve` takes the caller [capability
 token](../overview/glossary-boot-root-record.md#capability-token) and runs five checks in order
-(`src/syscall/contract/resolver/resolve.rs:31-43`). `check_token` verifies the
+(`src/syscall/contract/resolver/resolve.rs:34-46`). `check_token` verifies the
 token signature, its expiry and that it is not revoked
-(`src/syscall/contract/resolver/check_token.rs:21-32`). `check_session_binding`
+(`src/syscall/contract/resolver/check_token.rs:24-35`). `check_session_binding`
 compares the boot session nonce of the token with the live one
-(`src/syscall/contract/resolver/check_session.rs:23-32`). `check_asid_binding`
+(`src/syscall/contract/resolver/check_session.rs:26-35`). `check_asid_binding`
 requires the token to name the caller address space
-(`src/syscall/contract/resolver/check_asid.rs:22-30`). `check_revocation_epoch`
+(`src/syscall/contract/resolver/check_asid.rs:25-33`). `check_revocation_epoch`
 refuses a token whose revocation epoch is below the current one of the process, which
-every revoke raises (`src/syscall/contract/resolver/check_epoch.rs:22-30`).
+every revoke raises (`src/syscall/contract/resolver/check_epoch.rs:25-33`).
 `check_syscall_allowed` asks the cap table
-(`src/syscall/contract/resolver/check_syscall.rs:23-31`). Any failure is
+(`src/syscall/contract/resolver/check_syscall.rs:26-34`). Any failure is
 `EPERM`, and the handler never runs. The `[CAP-DENY]` line `log_deny` builds
 goes to the structured log, which this release never starts, so it is dropped
 ([Logging](../kernel/logging.md#the-structured-log-and-the-debug-ring)). The

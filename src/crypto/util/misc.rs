@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Crypto utility functions: random `u64` and `u32` drawn only from the
+//! seeded RNG, failing before it is seeded, and a volatile buffer wipe.
+
 use super::rng::{random_u64_secure, RngResult};
 
 /// Draws only from the seeded RNG, and fails before it is seeded.

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `publish_described_devices`: hands the broker the devices firmware
+//! describes, from the device tree on aarch64; returns how many it took.
+
 /// Hand the broker the devices firmware describes rather than a bus
 /// enumerates, once its table exists. Returns how many it took.
 ///

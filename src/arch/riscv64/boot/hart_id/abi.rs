@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `riscv64_store_boot_hart`: the C-ABI hook the assembly calls to record
+//! the boot hart id.
+
 use super::store::store;
 
 #[no_mangle]

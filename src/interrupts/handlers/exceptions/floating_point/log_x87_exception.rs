@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `log_x87_exception`: logs an x87 fault with the redacted RIP and the IE,
+//! DE, ZE, OE, UE, PE and SF flags of the status word.
+
 use super::status::X87Status;
 use crate::interrupts::handlers::exceptions::context::ExceptionContext;
 use crate::security::observability::redact::redact_address;

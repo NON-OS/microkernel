@@ -11,6 +11,10 @@
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 // GNU Affero General Public License for more details.
 
+//! `input_activity_bars`: draws the stacked on-screen input diagnostic bars,
+//! from drivers reaching their loops and touchpad and i8042 probes to the
+//! events posted and drained, so a photo shows where input stops.
+
 use super::consts::BAR_MAX;
 use super::draw_bar::draw_bar;
 

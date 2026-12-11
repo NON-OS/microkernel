@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `x25519_shared`: computes an X25519 shared value from a local scalar
+//! and a peer public key through the crypto capsule.
+
 use alloc::vec::Vec;
 
 use super::super::error::CryptoCapsuleError;

@@ -15,10 +15,10 @@ flowchart TB
     fw --> cs["init_core_services<br/>(sched::init, smp::init_bsp)"]
     cs --> vm["VM + protection, DMA protection"]
     vm --> xs["extended state, crypto self-test"]
-    xs --> pb["init_platform_baseline<br/>init/platform/baseline.rs:35"]
+    xs --> pb["init_platform_baseline<br/>init/platform/baseline.rs:39"]
     pb --> rt["process runtime"]
     rt --> sec["start_secondary_cpus<br/>init/start_secondary.rs"]
-    sec --> mm["microkernel_main()<br/>init/entry/microkernel_main.rs:22"]
+    sec --> mm["microkernel_main()<br/>init/entry/microkernel_main.rs:26"]
     mm -->|refuse unchecked install/loader| stop["boot::stop"]
     mm --> cp["create_process(init)"]
     cp --> ri["userspace::run_init()"]
@@ -48,8 +48,8 @@ src/kernel_core/
 | Item | Where | What it does |
 |---|---|---|
 | `microkernel_init` | `src/kernel_core/init/entry/microkernel_init.rs:33` | Runs the ordered post-handoff bring-up once. |
-| `microkernel_main` | `src/kernel_core/init/entry/microkernel_main.rs:22` | Creates the init process and enters userspace; never returns. |
-| `init_platform_baseline` | `src/kernel_core/init/platform/baseline.rs:35` | Brings up the platform baseline (broker, signing key, boot nonce). |
+| `microkernel_main` | `src/kernel_core/init/entry/microkernel_main.rs:26` | Creates the init process and enters userspace; never returns. |
+| `init_platform_baseline` | `src/kernel_core/init/platform/baseline.rs:39` | Brings up the platform baseline (broker, signing key, boot nonce). |
 | `spawn_verified` | `src/kernel_core/process_spawn/capsule_spawn/` (`mod.rs`) | Spawns a capsule only after its manifest verifies. |
 | `dump_surface_accounting` | `src/kernel_core/surface_registry/dump.rs` | Dumps the shared-surface accounting; also used by the OOM handler. |
 

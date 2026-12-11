@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `commit`: finishes a run of leaf writes and makes them the view of the unit,
+//! invalidating the IOTLB of the domain for an unmap (or a map under caching
+//! mode) and otherwise flushing write buffers.
+
 use super::flush_rule::invalidates;
 use crate::arch::x86_64::iommu::tables::touched::Touched;
 use crate::arch::x86_64::iommu::types::{DomainId, VtdError};

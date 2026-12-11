@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Local APIC register access: `lapic_read_raw` and its write counterpart
+//! go through the MMIO page in xAPIC mode or the matching MSR in x2APIC
+//! mode, ignoring offsets not shaped as registers.
+
 use core::sync::atomic::Ordering;
 
 use super::shape::shaped;

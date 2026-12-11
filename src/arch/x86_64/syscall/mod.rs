@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 `syscall` instruction setup: the entry manager and the MSR
+//! register and STAR encoding helpers.
+
 pub mod manager;
 pub mod msr;
 mod msr_regs;

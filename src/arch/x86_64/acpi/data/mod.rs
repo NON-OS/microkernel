@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Parsed ACPI data: `AcpiData` and its parts (processors, IO-APICs,
+//! interrupt overrides and NMIs, NUMA regions, PCIe segments, stats).
+
 mod acpi_data_methods;
 mod acpi_data_new;
 mod acpi_data_struct;

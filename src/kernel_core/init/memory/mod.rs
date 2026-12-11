@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Boot memory init: frame and range bookkeeping, bring-up, fallback, the
+//! low DMA region, page table walks, and the `init_memory` entry.
+
 mod boot_frames;
 mod boot_ranges;
 mod bring_up;

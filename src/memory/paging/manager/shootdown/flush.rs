@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SMP TLB flushes: `flush_tlb_one_smp`, `flush_tlb_range_smp` (a full
+//! flush past 32 pages) and the full flush, each invalidating locally and
+//! broadcasting when more than one CPU is online.
+
 use super::broadcast::broadcast;
 use crate::memory::addr::VirtAddr;
 use crate::memory::paging::constants::PAGE_SIZE_4K;

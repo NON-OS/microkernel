@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PageTableEntry::to_raw`: packs the entry address and present,
+//! writable, user, caching, accessed, dirty, huge, global and NX fields into
+//! a raw x86_64 PTE.
+
 use super::super::constants::*;
 use super::pte::PageTableEntry;
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `refuse_unchecked_loader`: enforces the bootloader check of the kernel; a
+//! refused loader or a boot with no evidence gets a panel notice and halts
+//! before any userspace starts.
+
 use crate::security::boot::loader_check::Verdict;
 use crate::sys::boot_log;
 

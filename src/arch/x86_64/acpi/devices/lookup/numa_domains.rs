@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `numa_domains`: the sorted, distinct proximity domains of the SRAT
+//! memory regions.
+
 use alloc::vec::Vec;
 
 use crate::arch::x86_64::acpi::parser;

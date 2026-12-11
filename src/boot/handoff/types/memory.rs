@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The handoff memory map: EFI `memory_type` codes, `MemoryMapEntry`
+//! laid out to match the loader and `EFI_MEMORY_DESCRIPTOR`, and the
+//! `MemoryMap` header.
+
 pub mod memory_type {
     pub const RESERVED: u32 = 0;
     pub const LOADER_CODE: u32 = 1;

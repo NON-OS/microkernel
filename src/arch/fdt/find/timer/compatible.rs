@@ -14,4 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `NEEDLES`: the Arm architected timer `compatible` strings, v8 then v7.
+
 pub(super) const NEEDLES: &[&[u8]] = &[b"arm,armv8-timer", b"arm,armv7-timer"];

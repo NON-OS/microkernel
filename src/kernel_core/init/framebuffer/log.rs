@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `log_handoff_fb`: writes the handoff framebuffer pointer, stride and
+//! pixel format to serial as hex.
+
 use super::hex::hex_u64;
 
 pub(super) fn log_handoff_fb(ptr: u64, stride: u32, format: u32) {

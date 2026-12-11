@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Drop` for `IrqMutexGuard`: releases the inner lock, then re-enables
+//! interrupts if the guard disabled them.
+
 use crate::arch::cpu::enable_interrupts;
 
 use super::guard::IrqMutexGuard;

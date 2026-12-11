@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `calibrate_tsc_with_pit`: times a 50 ms PIT channel 0 countdown with the
+//! TSC, bounded by a timeout, and falls back to `FALLBACK_HZ` when the wait
+//! expires or the result lies outside 0.5 to 6 GHz.
+
 use super::control::lfence;
 use super::control_intr::pause;
 use super::frequency_pit_io::{inb, outb};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `spawn_input_probe_capsule` starts the input probe app as
+//! `app.input_probe` on port 4792 through the verified spawn path.
+
 use super::embed::{
     INPUT_PROBE_ATTESTATION_BYTES, INPUT_PROBE_ELF, INPUT_PROBE_MANIFEST_BYTES,
     INPUT_PROBE_NONOS_ID_CERT_BYTES,

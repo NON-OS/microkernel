@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `simple-framebuffer` discovery in the device tree: `find`, the pixel
+//! format, the decoded `SimpleFramebuffer` and its `Refused` reasons.
+
 mod find;
 mod format;
 mod region;

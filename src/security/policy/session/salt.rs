@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `fresh_salt`: draws a password salt from the seeded RNG, refusing an
+//! empty password before anything is written.
+
 /// A salt for `password`, drawn from the seeded RNG. An empty password is
 /// refused: no account is kept without a credential. Either refusal comes
 /// before anything is written to `salt`.

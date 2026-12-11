@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PIC register reads through OCW3: `read_irr` for the request registers
+//! and `read_isr` for the in-service registers of both PICs.
+
 use super::constants::*;
 use super::io::{inb, outb};
 

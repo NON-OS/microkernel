@@ -46,7 +46,7 @@ Realtek RTS5227/RTS522A SD card reader: identifies a card and reads block 0. Pat
 - **medium** `card/read.rs:61`: removing the card mid-transfer is not detected, so the read waits out its 10 s. -> wave 4
 - **medium** `engine/wait.rs:30`: hardware waits busy-spin for up to 10 s. -> wave 4
 - **medium** `userland/rtsx_proofs/src/lib.rs:22`: the engine, card and setup flows are untested, and the parsers have no hostile fuzzing. -> wave 4
-- low: `engine/wait.rs:42` an all-ones BIPR returns Gone without stopping the engines; `log/mod.rs:27` function bodies in a mod.rs.
+- low: `engine/wait.rs:42` an all-ones BIPR returns Gone without stopping the engines; `log/mod.rs:31` function bodies in a mod.rs.
 
 ## capsule_driver_virtio_rng: partial
 
@@ -59,7 +59,7 @@ virtio-rng capsule serving raw bytes to the kernel only (held endpoint); the ker
 - **medium** `main.rs:68`: only an all-zero check on the first fill; no continuous health tests. -> K9 (the kernel tests the bytes it credits)
 - **medium** `fill.rs:22`: the completion deadline is a count of 100,000 yields, not a time. -> wave 4
 - **medium** `userland/virtio_rng_proofs/src/tests/queue_tests.rs:61`: the proofs assert the legacy queue shrink and never run a late completion. -> D7 in part
-- The dead kernel client (`src/hardware/virtio_rng_capsule/client/fill_random.rs:27`, medium, was high) is in kernel-grants-and-ipc.md, K9.
+- The dead kernel client (`src/hardware/virtio_rng_capsule/client/fill_random.rs:31`, medium, was high) is in kernel-grants-and-ipc.md, K9.
 - low: `queue/used.rs:89` raw-pointer Queue is Copy, two conflicting Safety sections, four files over 75 lines.
 
 ## kernel src/drivers/virtio_rng: skeleton

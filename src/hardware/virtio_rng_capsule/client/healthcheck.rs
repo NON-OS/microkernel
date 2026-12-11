@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `healthcheck`: probes the virtio-rng capsule and succeeds only on status
+//! 0, run by the boot harness before entropy fills.
+
 use super::super::capability::gate_read;
 use super::super::error::DriverRngError;
 use super::super::protocol::{encode_request, OP_HEALTHCHECK};

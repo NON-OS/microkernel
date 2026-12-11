@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The PCI bus: config access, device scan and lookup, BAR assignment,
+//! the device table and, on x86_64, AER reporting.
+
 #[cfg(target_arch = "x86_64")]
 mod aer;
 mod assign;

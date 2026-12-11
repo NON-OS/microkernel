@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Local build tags: `sign` tags an image digest with granted capabilities
+//! under the local key, refusing any beyond `LOCAL_CEILING`, and the check
+//! side accepts only tags under the root of this machine.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

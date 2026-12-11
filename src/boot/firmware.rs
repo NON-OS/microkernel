@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The firmware blob handoff of the loader: `init` records the
+//! `FirmwareHandoff` when it lists entries, and `get_firmware` finds an
+//! entry by `FirmwareType`, with availability and count queries.
+
 use crate::boot::handoff::types::{FirmwareEntry, FirmwareHandoff, FirmwareType};
 use core::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 

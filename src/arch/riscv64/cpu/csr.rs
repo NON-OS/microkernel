@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! riscv64 CSR access: numbers, `sstatus`/`sie`/`sip` bit constants, reads,
+//! writes, bit set and clear, and `CsrError`.
+
 mod bits;
 mod constants;
 mod error;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `pbkdf2_hmac_sha512`: PBKDF2 key derivation with HMAC-SHA-512 for the
+//! given salt, iteration count and output length.
+
 extern crate alloc;
 use super::core::hmac_sha512;
 use alloc::vec::Vec;

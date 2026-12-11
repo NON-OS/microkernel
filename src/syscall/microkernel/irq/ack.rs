@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_irq_ack`: acknowledges an IRQ grant through the hardware broker for
+//! the holder of the grant, mapping not-holder, unknown grant and platform errors
+//! to errnos.
+
 use crate::hardware::broker::IrqError;
 use crate::process::current_pid;
 use crate::syscall::microkernel::errnos::{ERRNO_INVAL, ERRNO_NODEV, ERRNO_PERM};

@@ -11,6 +11,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The global API of the MMU over the `MMU_INSTANCE` once-cell: `init_mmu`,
+//! `get_mmu`, `map_kernel_memory`, page invalidation and the CR3 query.
+
 use super::super::error::{MmuError, MmuResult};
 use super::super::types::{PagePermissions, ProtectionFlags};
 use super::core::MMU;

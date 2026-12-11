@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Interrupt vector allocation: the vector `REGISTRY`, its `init`, vector
+//! allocate and free, handler registration, and the handler types and
+//! fixed vector numbers.
+
 mod allocator;
 mod handlers;
 mod init;

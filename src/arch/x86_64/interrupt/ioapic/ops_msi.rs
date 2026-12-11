@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! MSI claims on GSIs: `claim_gsi_for_msi` and `release_gsi_from_msi` set
+//! and clear the bit of a GSI in `MSI_CLAIMED`; `is_gsi_claimed` lets routing
+//! refuse a line taken over by MSI.
+
 use super::state::MSI_CLAIMED;
 
 pub fn claim_gsi_for_msi(gsi: u32) {

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Rust std proof capsule baked ELF, ID cert, signed manifest and
+//! attestation trailer (`STD_PROOF_*`), empty without
+//! `nonos-capsule-std-proof`; an empty built-in image fails the build.
+
 #[cfg(feature = "nonos-capsule-std-proof")]
 pub(crate) const STD_PROOF_ELF: crate::kernel_core::capsule_piece::Piece = crate::capsule_elf!(
     "../../../userland/capsule_std_proof/target/",

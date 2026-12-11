@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PIT busy-wait sleeps: `pit_sleep_ticks` on the channel 0 tick count,
+//! and `pit_sleep_ms` and `pit_sleep_us`, which fall back to spin loops
+//! when the timer frequency is unknown.
+
 use super::timer::{get_system_timer_frequency, get_system_timer_ticks};
 
 pub fn pit_sleep_ticks(ticks: u64) {

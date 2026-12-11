@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `with_user_access`: runs a closure with user memory reachable (SMAP on
+//! x86_64, PAN and SUM elsewhere), closing the window by a guard after.
+
 /// Run `f` with user memory reachable, and close the window again afterwards.
 ///
 /// The guard closes on unwind as well as on return. This kernel aborts rather

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `VM_UNIFIED_INITIALIZED`: the flag that makes `init_unified_vm` run its
+//! steps once.
+
 use core::sync::atomic::AtomicBool;
 
 // Tracks whether `init_unified_vm` has already run. Boot calls it

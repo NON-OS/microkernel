@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ProofSystem` hashing: `compute_region_hash` over the bounds of a region,
+//! tag, salt and boot nonce, and `derive_access_key` from the capsule id,
+//! integrity hash and nonce.
+
 use super::super::types::MemoryRegion;
 use super::helpers::blake3_hash;
 use super::state::ProofSystem;

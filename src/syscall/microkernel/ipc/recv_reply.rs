@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `recv_reply_correlated` waits for an `mk_ipc_call` reply and delivers only
+//! a message whose correlation matches the call token, discarding forged,
+//! stale or duplicate messages in the reply inbox.
+
 use crate::ipc::nonos_inbox;
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_NOENT, ERRNO_SRCH, ERRNO_TIMEDOUT};
 

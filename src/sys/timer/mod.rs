@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The timer layer: cycle counter setup and conversions, uptime and Unix
+//! time, delays, a stopwatch, periodic callbacks and status helpers.
+
 pub mod callback;
 pub mod delay;
 pub mod stopwatch;

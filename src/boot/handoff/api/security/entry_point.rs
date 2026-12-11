@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The handoff entry point check: accepts an `entry_point` inside the
+//! 256 MiB window above `KERNEL_BASE` or in the low loader range, and
+//! refuses anything else.
+
 use super::super::super::types::BootHandoffV1;
 use super::super::error::HandoffError;
 use crate::memory::layout::constants::{CANONICAL_LOW_MAX, KERNEL_BASE};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The log manager: the global `LOGGER` and panic flag, its init and RAM
+//! log wipe, and the log and read API.
+
 mod api;
 mod lifecycle;
 mod state;

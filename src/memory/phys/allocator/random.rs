@@ -11,6 +11,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Allocator randomness: `derive_seed` from the KASLR boot nonce or a
+//! fallback, and the SplitMix64 `mix64` finalizer.
+
 use super::super::constants::{FALLBACK_SEED, SPLITMIX64_GOLDEN, SPLITMIX64_MIX1, SPLITMIX64_MIX2};
 
 pub fn derive_seed() -> u64 {
