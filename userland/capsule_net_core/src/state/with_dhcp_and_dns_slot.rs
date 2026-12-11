@@ -27,5 +27,6 @@ pub fn with_dhcp_and_dns_slot<R>(
 ) -> Option<R> {
     let mut guard = NET.lock();
     let state = guard.as_mut()?;
-    Some(f(&mut state.iface, &mut state.sockets, state.dhcp_handle, &mut state.dns))
+    let link = state.link.as_mut()?;
+    Some(f(&mut link.iface, &mut state.sockets, link.dhcp_handle, &mut link.dns))
 }

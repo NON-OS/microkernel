@@ -21,10 +21,19 @@ use smoltcp::iface::{Interface, SocketSet};
 use crate::device::NicDevice;
 use crate::state::globals::NET;
 
+/// Run a device operation only while a physical link is attached.
 pub fn with_iface<R>(
     f: impl FnOnce(&mut Interface, &mut SocketSet<'static>, &mut NicDevice) -> R,
 ) -> Option<R> {
     let mut guard = NET.lock();
     let state = guard.as_mut()?;
-    Some(f(&mut state.iface, &mut state.sockets, &mut state.device))
+    let link = state.link.as_mut()?;
+    Some(f(&mut link.iface, &mut state.sockets, &mut link.device))
+}
+
+/// Run a local socket operation, including before a link is available.
+pub fn with_sockets<R>(f: impl FnOnce(&mut SocketSet<'static>) -> R) -> R {
+    let mut guard = NET.lock();
+    let state = guard.get_or_insert_with(super::types::NetState::offline);
+    f(&mut state.sockets)
 }

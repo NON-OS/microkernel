@@ -14,19 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `build`: a smoltcp Ethernet interface for the MAC, seeded from 8 random bytes,
-//! with a socket set holding only the DHCP socket and no DNS sockets yet.
+//! Construct the link from its discovered device and a fresh random seed.
 
 use nonos_libc::{mk_time_millis, random_fill};
-use smoltcp::iface::{Config, Interface, SocketSet};
+use smoltcp::iface::{Config, Interface};
 use smoltcp::time::Instant;
 use smoltcp::wire::{EthernetAddress, HardwareAddress};
 
 use crate::device::NicDevice;
-use crate::iface::dhcp;
-use crate::state::{NetState, DNS_SERVERS};
 
-pub fn build(mac: [u8; 6], port: u32) -> Option<NetState> {
+/// Return the Ethernet interface and device, or refuse a missing random seed.
+pub fn build(mac: [u8; 6], port: u32) -> Option<(Interface, NicDevice)> {
     let mut seed_bytes = [0u8; 8];
     if random_fill(&mut seed_bytes[..8]) != 8 {
         return None;
@@ -40,8 +38,5 @@ pub fn build(mac: [u8; 6], port: u32) -> Option<NetState> {
     let mut device = NicDevice { port };
     let iface = Interface::new(config, &mut device, now);
 
-    let mut sockets = SocketSet::new(alloc::vec![]);
-    let dhcp_handle = dhcp::create(&mut sockets);
-
-    Some(NetState { iface, sockets, device, dhcp_handle, dns: [None; DNS_SERVERS] })
+    Some((iface, device))
 }

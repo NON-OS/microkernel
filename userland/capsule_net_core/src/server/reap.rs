@@ -55,12 +55,14 @@ pub fn reap_now() {
         conns.extend(listeners::take_all());
     }
     let carriers = transports();
-    let cut = handles::refused_by(|owner, passive| gate::conn_may_stay(owner, passive, &carriers, chosen));
+    let cut = handles::refused_by(|owner, passive| {
+        gate::conn_may_stay(owner, passive, &carriers, chosen)
+    });
     let ports = udp_ports::take_ended(alive);
     if conns.is_empty() && ports.is_empty() && cut.is_empty() {
         return;
     }
-    state::with_iface(|_iface, sockets, _dev| {
+    state::with_sockets(|sockets| {
         for sock_handle in conns {
             release(sockets, sock_handle);
         }

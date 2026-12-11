@@ -45,7 +45,7 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         }
     };
 
-    let result = state::with_iface(|_iface, sockets, _dev| {
+    let result = state::with_sockets(|sockets| {
         let sock = sockets.get_mut::<udp::Socket>(sock_handle);
         sock.recv().ok().map(|(payload, meta)| {
             let IpAddress::Ipv4(v4) = meta.endpoint.addr;
@@ -60,7 +60,7 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         })
     });
 
-    match result.flatten() {
+    match result {
         Some(datagram) => {
             let _ = reply(sender_pid, MAGIC_NUDP, OP_RECV, E_OK, req.request_id, &datagram, tx);
         }

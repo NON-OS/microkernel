@@ -14,31 +14,36 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `store`: installs a new stack state, forgetting every handle, listener and port
-//! of the old socket set and bumping the generation counter.
+//! Install the first link into the existing socket set and retire a replaced link.
 
 use core::sync::atomic::{AtomicU32, Ordering};
+use smoltcp::iface::Interface;
 
-use crate::state::globals::NET;
-use crate::state::types::NetState;
+use super::globals::NET;
+use super::types::{Link, NetState, DNS_SERVERS};
+use crate::device::NicDevice;
+use crate::iface::dhcp;
 
-/// Counts stores, so a handle kept across a serve-loop pass (a DNS lookup that
-/// is still waiting) can tell the socket set it names was replaced.
 static GENERATION: AtomicU32 = AtomicU32::new(0);
 
-/// Which socket set is current.
+/// Identify the socket set in use by an outstanding DNS lookup.
 pub fn generation() -> u32 {
     GENERATION.load(Ordering::Acquire)
 }
 
-pub fn store(state: NetState) {
-    super::orphans::forget_all();
-    // Every client connections and ports name sockets in the old set too.
-    // Their next call is told the socket is gone, which it is.
-    crate::handles::forget_all();
-    crate::listeners::forget_all();
-    crate::udp_ports::forget_all();
-    let mut net = NET.lock();
+/// Attach the first link without disturbing local ports. Replace all handles
+/// when switching from one network link to another.
+pub fn store((iface, device): (Interface, NicDevice)) {
+    let mut guard = NET.lock();
+    let state = guard.get_or_insert_with(NetState::offline);
+    if state.link.is_some() {
+        super::orphans::forget_all();
+        crate::handles::forget_all();
+        crate::listeners::forget_all();
+        crate::udp_ports::forget_all();
+        *state = NetState::offline();
+    }
+    let dhcp_handle = dhcp::create(&mut state.sockets);
+    state.link = Some(Link { iface, device, dhcp_handle, dns: [None; DNS_SERVERS] });
     GENERATION.fetch_add(1, Ordering::AcqRel);
-    *net = Some(state);
 }

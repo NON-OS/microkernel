@@ -27,10 +27,11 @@ pub fn with_dns<R>(
 ) -> Option<R> {
     let mut guard = NET.lock();
     let state = guard.as_mut()?;
-    if state.dns.iter().all(Option::is_none) {
+    let link = state.link.as_mut()?;
+    if link.dns.iter().all(Option::is_none) {
         return None;
     }
-    Some(f(&mut state.iface, &mut state.sockets, state.dns))
+    Some(f(&mut link.iface, &mut state.sockets, link.dns))
 }
 
 /// Run `f` on the DNS sockets `dns` names, only while they are still the ones
@@ -47,7 +48,7 @@ pub fn with_dns_at<R>(
         return None;
     }
     let state = guard.as_mut()?;
-    if state.dns != dns {
+    if state.link.as_ref()?.dns != dns {
         return None;
     }
     Some(f(&mut state.sockets))

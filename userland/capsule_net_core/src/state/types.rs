@@ -14,35 +14,61 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `NetState` (interface, sockets, NIC, DHCP and up to 3 DNS sockets) and `Lease`.
+//! Socket storage before and after the first network link comes up.
 
 use smoltcp::iface::{Interface, SocketHandle, SocketSet};
 
 use crate::device::NicDevice;
 
-pub struct NetState {
+/// A network link with the DHCP and DNS sockets created for it.
+pub struct Link {
+    /// Interface that exchanges frames with the bound device.
     pub iface: Interface,
-    pub sockets: SocketSet<'static>,
+    /// Device that owns the active Ethernet link.
     pub device: NicDevice,
+    /// DHCP socket in the current socket set.
     pub dhcp_handle: SocketHandle,
+    /// DNS sockets in lease order.
     pub dns: DnsSockets,
 }
 
-/// Every DNS server a DHCP lease can name (the DHCP client of smoltcp keeps three).
+/// Bound sockets can receive local traffic before a network link exists.
+pub struct NetState {
+    /// Socket storage shared by local traffic and the active interface.
+    pub sockets: SocketSet<'static>,
+    /// Attached interface, when a network device has a link.
+    pub link: Option<Link>,
+}
+
+impl NetState {
+    /// Start with an empty socket set and no network device.
+    pub fn offline() -> Self {
+        Self { sockets: SocketSet::new(alloc::vec![]), link: None }
+    }
+}
+
+/// Maximum number of DNS servers accepted from a lease.
 pub const DNS_SERVERS: usize = 3;
 
-/// One DNS socket per server the lease named, in the order of the lease.
+/// Socket handles in the order supplied by DHCP.
 pub type DnsSockets = [Option<SocketHandle>; DNS_SERVERS];
 
-// SAFETY: net_core is single threaded (device/budget.rs): the NET Mutex
-// is only ever taken by its one thread, so the state never crosses.
+// SAFETY: the single service thread owns the socket set and accesses it
+// only through the global mutex. References never escape its guard.
 unsafe impl Send for NetState {}
 
+/// IPv4 configuration learned through DHCP.
 pub struct Lease {
+    /// Leased IPv4 address.
     pub ip: [u8; 4],
+    /// Network prefix length.
     pub prefix: u8,
+    /// Gateway address.
     pub gw: [u8; 4],
+    /// Preferred DNS address.
     pub dns: [u8; 4],
+    /// Lease duration in seconds.
     pub secs: u32,
+    /// Whether the lease is active.
     pub bound: bool,
 }

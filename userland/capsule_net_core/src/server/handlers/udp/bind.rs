@@ -65,7 +65,7 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
 }
 
 fn bind_socket(sender_pid: u32, local_port: u16) -> BindOutcome {
-    let outcome = state::with_iface(|_iface, sockets, _dev| {
+    state::with_sockets(|sockets| {
         let rx =
             udp::PacketBuffer::new(alloc::vec![PacketMetadata::EMPTY; 16], alloc::vec![0u8; 4096]);
         let tx_buf =
@@ -82,9 +82,5 @@ fn bind_socket(sender_pid: u32, local_port: u16) -> BindOutcome {
         };
         sockets.remove(handle);
         outcome
-    });
-    match outcome {
-        Some(value) => value,
-        None => BindOutcome::TableFull,
-    }
+    })
 }
