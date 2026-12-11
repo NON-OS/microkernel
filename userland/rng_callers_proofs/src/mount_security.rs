@@ -45,7 +45,7 @@ pub mod security {
             pub mod flags;
             pub mod global;
             pub mod manager;
-            pub use {canary::*, cfi::*, config::*, flags::*, global::*, manager::*};
+            pub use {canary::*, cfi::*, config::*, global::*, manager::*};
         }
     }
 
