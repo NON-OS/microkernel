@@ -20,7 +20,7 @@
 //! partial setup. Grants are page aligned, which covers the 128-byte ring
 //! base alignment the queues need.
 
-use nonos_libc::{mk_dma_map, DmaMapOut, MmioMapOut};
+use nonos_libc::{slice::into::dma_map_into, DmaMapOut, MmioMapOut};
 
 use crate::constants::queue::{
     RX_BUFFER_POOL_BYTES, RX_RING_BYTES, TX_BUFFER_POOL_BYTES, TX_RING_BYTES,
@@ -33,7 +33,7 @@ const PAGE_MASK: u64 = 0xFFF;
 fn alloc(device_id: u64, claim_epoch: u64, bytes: usize) -> Option<DmaMapOut> {
     let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
     let len = (bytes as u64 + PAGE_MASK) & !PAGE_MASK;
-    if mk_dma_map(device_id, claim_epoch, len, 0, &mut out) < 0 {
+    if dma_map_into(device_id, claim_epoch, len, 0, &mut out) < 0 {
         None
     } else {
         Some(out)
