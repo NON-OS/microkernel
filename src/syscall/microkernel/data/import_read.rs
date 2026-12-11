@@ -13,13 +13,15 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! `MkDataImportRead(handle, import_bytes, offset, len)` (FileSystem):
+//! `MkDataImportRead(handle, import_bytes, offset, len)` (FileSystem and StoreWrite):
 //! bytes `offset..offset + len` of the plan plaintext import of
 //! `import_bytes` bytes, which the drive writes straight into the caller
 //! attached surface `handle` from its first byte, through a write-only lend
 //! of the surface to the driver of the drive for this one call
 //! (docs/kernel/tide-direct-read.md). Returns `len`. ENODEV when the kept
-//! disk cannot be lent to or nothing confines it: the caller then reads the
+//! disk cannot be lent to or nothing confines it, when the read starts or
+//! ends inside one of the logical blocks of the drive, or when the driver domain
+//! holds too much from reads it did not answer: the caller then reads the
 //! copying way, MkDataRead.
 
 use super::super::errnos::{

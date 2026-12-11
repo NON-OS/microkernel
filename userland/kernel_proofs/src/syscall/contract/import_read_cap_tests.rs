@@ -47,3 +47,10 @@ fn a_direct_read_asks_what_an_import_asks() {
         assert_eq!(read, import, "{held:?}");
     }
 }
+
+#[test]
+fn the_handler_names_the_rights_the_table_asks() {
+    let handler = include_str!("../../../../../src/syscall/microkernel/data/import_read.rs");
+    let head = handler.lines().find(|l| l.starts_with("//! `MkDataImportRead(")).unwrap();
+    assert!(head.contains("(FileSystem and StoreWrite)"), "{head}");
+}
