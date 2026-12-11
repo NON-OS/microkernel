@@ -8,11 +8,17 @@ addresses that hold nothing. Every step is a real
 signed transaction sent over JSON-RPC to the node, and each receipt gas
 is recorded. Nothing leaves the machine: the node is spawned here, on
 localhost, with the published development accounts of anvil. Skipped unless
-anvil is found (NOX_ANVIL, or anvil on PATH). NOX_SHIELD_NODE names a node
-already running at http://127.0.0.1:PORT instead, such as the devnet node
-after tools/devnet.py, so the kit deploys there. The verifier is the stand-in
-that accepts keccak256 of the 66 public words, until NON-OS/STARKs ships
-it. Run with -s to print the gas table."""
+anvil is found (NOX_ANVIL, or anvil on PATH; CI installs it).
+NOX_SHIELD_NODE names a node already running at http://127.0.0.1:PORT
+instead, such as the devnet node after tools/devnet.py, so the kit
+deploys there. The verifier is the stand-in that accepts keccak256 of
+the 66 public words, until NON-OS/STARKs ships it. Run with -s to print
+the gas table.
+
+A behaviour test, not the gas source: the node runs Prague, which prices
+MODEXP below Osaka (EIP-7883). The pool calls no MODEXP, so these receipts
+match Osaka for this code, but the budget figures come from
+tests/test_shield_gas.py."""
 
 import os
 
@@ -30,7 +36,11 @@ from shield_node import ANVIL, NODE, attach, spawn
 SUPPLY = 795_461_437_198_953_677_663_408_004  # $NOX total supply
 U = sr.UNIT
 
-pytestmark = pytest.mark.skipif(not (ANVIL or NODE), reason="anvil not installed")
+# CI installs anvil from the pinned foundry tarball, so this suite runs
+# there; the reason below matches none of the skips CI allows, so a run
+# without anvil fails there instead of passing silently.
+pytestmark = pytest.mark.skipif(not (ANVIL or NODE),
+                                reason="anvil not found (NOX_ANVIL or PATH) and NOX_SHIELD_NODE not set")
 
 
 @pytest.fixture(scope="module")

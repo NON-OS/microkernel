@@ -53,7 +53,7 @@ jobs:
           echo "58850106984038f3a7200f38a4182c8cb423d3a4f4c7848eacbc2453e6bc35fc  $RUNNER_TEMP/foundry.tgz" \
             | sha256sum -c -
           mkdir -p "$RUNNER_TEMP/foundry"
-          tar xzf "$RUNNER_TEMP/foundry.tgz" -C "$RUNNER_TEMP/foundry" forge
+          tar xzf "$RUNNER_TEMP/foundry.tgz" -C "$RUNNER_TEMP/foundry" forge anvil
           echo "$RUNNER_TEMP/foundry" >> "$GITHUB_PATH"
       - name: Build the Solidity reference
         working-directory: nox/package/contracts
