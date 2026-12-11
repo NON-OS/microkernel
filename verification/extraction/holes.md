@@ -24,7 +24,7 @@ every entry in it, in the same order.
   pointer, an atomic or a mutable global. These stay holes. Each is part of
   the trusted base, listed here so that no claim leans on it unawares.
 
-Totals: 21 trusted and stated, 20 awaiting Aeneas support, 12 awaiting a
+Totals: 21 trusted and stated, 20 awaiting Aeneas support, 11 awaiting a
 subsystem rewrite. `program_this_cpu` and `setup_star` appear twice because two
 modules include them.
 
@@ -52,7 +52,6 @@ modules include them.
 | `drivers.pci.types.class_code.ClassCode.name` | `src/drivers/pci/types/class_code.rs:32` | string | Aeneas support |
 | `drivers.pci.types.device.PciDevice.Insts.CoreFmtDisplay.fmt` | `src/drivers/pci/types/device.rs:59` | fmt | Aeneas support |
 | `elf.errors.types.strings.ElfError.as_str` | `src/elf/errors/types/strings.rs:20` | string | Aeneas support |
-| `fs.blockfs.reclaim.runs.gaps` | `src/fs/blockfs/reclaim/runs.rs:55` | iterator | subsystem rewrite |
 | `hardware.boot_census.rule.Class.name` | `src/hardware/boot_census/rule.rs:54` | string | Aeneas support |
 | `hardware.boot_census.rule.Count.Insts.CoreCmpPartialEqCount.eq` | `src/hardware/boot_census/rule.rs:122` | string | Aeneas support |
 | `hardware.boot_census.rule.Count.Insts.CoreFmtDebug.fmt` | `src/hardware/boot_census/rule.rs:122` | fmt | Aeneas support |

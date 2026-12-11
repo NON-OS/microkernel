@@ -55,7 +55,10 @@ impl Runs {
 pub(crate) fn gaps(lo: u64, hi: u64, taken: &[(u64, u64)]) -> Vec<(u64, u64)> {
     let mut out = Vec::new();
     let mut at = lo;
-    for &(s, e) in taken {
+    let mut i = 0;
+    while i < taken.len() {
+        let (s, e) = taken[i];
+        i += 1;
         if e <= at {
             continue;
         }

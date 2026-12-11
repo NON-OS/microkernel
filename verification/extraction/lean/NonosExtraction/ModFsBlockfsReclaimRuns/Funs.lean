@@ -190,12 +190,63 @@ def fs.blockfs.reclaim.runs.Runs.settle
   let iter ← alloc.vec.IntoIteratorVec.into_iter v
   fs.blockfs.reclaim.runs.Runs.settle_loop iter out
 
+/-- [nonos_m_fs_blockfs_reclaim_runs::fs::blockfs::reclaim::runs::gaps]: loop body 0:
+    Source: 'src/fs/blockfs/reclaim/../../../../../../../../src/fs/blockfs/reclaim/runs.rs', lines 59:4-72:5 -/
+@[rust_loop_body]
+def fs.blockfs.reclaim.runs.gaps_loop.body
+  (hi : Std.U64) (taken : Slice (Std.U64 × Std.U64))
+  (out : alloc.vec.Vec (Std.U64 × Std.U64)) (at1 : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec (Std.U64 × Std.U64)) × Std.U64 ×
+    Std.Usize) ((alloc.vec.Vec (Std.U64 × Std.U64)) × Std.U64))
+  := do
+  let i1 := Slice.len taken
+  if i < i1
+  then
+    let p ← Slice.index_usize taken i
+    let (s, _) := p
+    let (_, e) := p
+    let i2 ← i + 1#usize
+    if e <= at1
+    then ok (cont (out, at1, i2))
+    else
+      if s >= hi
+      then ok (done (out, at1))
+      else
+        let out1 ←
+          if s > at1
+          then
+            do
+            let i3 ← lift (core.cmp.impls.OrdU64.min s hi)
+            alloc.vec.Vec.push out (at1, i3)
+          else ok out
+        let at2 ← lift (core.cmp.impls.OrdU64.max at1 e)
+        ok (cont (out1, at2, i2))
+  else ok (done (out, at1))
+
+/-- [nonos_m_fs_blockfs_reclaim_runs::fs::blockfs::reclaim::runs::gaps]: loop 0:
+    Source: 'src/fs/blockfs/reclaim/../../../../../../../../src/fs/blockfs/reclaim/runs.rs', lines 59:4-72:5 -/
+@[rust_loop]
+def fs.blockfs.reclaim.runs.gaps_loop
+  (hi : Std.U64) (taken : Slice (Std.U64 × Std.U64))
+  (out : alloc.vec.Vec (Std.U64 × Std.U64)) (at1 : Std.U64) (i : Std.Usize) :
+  Result ((alloc.vec.Vec (Std.U64 × Std.U64)) × Std.U64)
+  := do
+  loop
+    (fun (out1, at2, i1) => fs.blockfs.reclaim.runs.gaps_loop.body hi taken
+      out1 at2 i1)
+    (out, at1, i)
+
 /-- [nonos_m_fs_blockfs_reclaim_runs::fs::blockfs::reclaim::runs::gaps]:
-    Source: 'src/fs/blockfs/reclaim/../../../../../../../../src/fs/blockfs/reclaim/runs.rs', lines 55:0-74:1 -/
+    Source: 'src/fs/blockfs/reclaim/../../../../../../../../src/fs/blockfs/reclaim/runs.rs', lines 55:0-77:1 -/
 def fs.blockfs.reclaim.runs.gaps
   (lo : Std.U64) (hi : Std.U64) (taken : Slice (Std.U64 × Std.U64)) :
   Result (alloc.vec.Vec (Std.U64 × Std.U64))
   := do
-  sorry
+  let (out, at1) ←
+    fs.blockfs.reclaim.runs.gaps_loop hi taken (alloc.vec.Vec.new (Std.U64 ×
+      Std.U64)) lo 0#usize
+  if at1 < hi
+  then alloc.vec.Vec.push out (at1, hi)
+  else ok out
 
 end nonos_m_fs_blockfs_reclaim_runs
