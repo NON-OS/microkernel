@@ -47,8 +47,10 @@ $(ATTEST_REFUSAL_MANIFEST): $(ATTEST_REFUSAL_CERT) $(proof-io_BIN) $(CAPSULE_SIG
 		--endpoint $(proof-io_SERVICE_ENDPOINT) --endpoint $(proof-io_REPLY_ENDPOINT) \
 		--pub-seed ed25519=$(proof-io_KEY_ED_SEED) --pub-seed mldsa65=$(proof-io_KEY_MLDSA_SEED) \
 		--out $@
+	@# A manifest the signer refuses is removed, so the next make builds it
+	@# again instead of taking it as done.
 	@$(CAPSULE_SIGN_BIN) verify-manifest --manifest $@ --cert $(ATTEST_REFUSAL_CERT) \
-		--policy $(NONOS_TRUST_ANCHOR_POLICY_BIN) >/dev/null
+		--policy $(NONOS_TRUST_ANCHOR_POLICY_BIN) >/dev/null || { rm -f $@; exit 1; }
 
 nonos-mk-attest-refusal-variants: $(ATTEST_REFUSAL_STAMP) $(ATTEST_REFUSAL_MANIFEST)
 
