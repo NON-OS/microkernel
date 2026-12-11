@@ -13,7 +13,7 @@ model file and quantisation. Last host measurement, Qwen3-30B-A3B in 15 GB,
 | Row | Gate | Area | Status |
 |---|---|---|---|
 | B-1 | decode tokens per second at or above llama.cpp on every machine class (existing T23) | engine | failing |
-| B-2 | prefill tokens per second at or above llama.cpp on every class | engine | failing |
+| B-2 | prefill tokens per second at or above llama.cpp on every class. Measured on an AMD Ryzen 9 7900, 4 pinned idle physical cores, qwen2.5-coder-1.5b-instruct Q4_K_M (sha256 cc324af0…bb046), tide_bench against llama-bench at llama.cpp 00af635, 10 interleaved repetitions each: pp128 94.2 against 255.8 tokens per second (0.37×), pp512 86.2 against 223.0 (0.39×). To find next: which kernel class the guest selects (AVX-512 or AVX2), thread count and pinning, and the matrix tiling of the prefill path | engine | failing |
 | B-3 | time to first token at or below llama.cpp | engine | open |
 | B-4 | joules per token at or below llama.cpp (R5) | engine | open |
 | B-5 | every kernel at 80% of the measured limit: AVX2, AVX-512, VNNI, AMX (existing T16) | engine | open |
