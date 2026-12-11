@@ -14,14 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Boot proof (nonos-proof-sme), after the slot redirect: a thread whole
-//! redirect, mark to op 2, through the slots threads are marked in. The mark
-//! makes the held context; the thread enters streaming mode with ZA on and
-//! patterns Z, whose low 128 bits are Q0..Q31 there, P, ZA, ZT0 with SME2,
-//! the SVCR, TPIDR2_EL0, FPSR and FPCR. The steps of the tick take the mark, keep
-//! the state and clean the unit: the handler must find TPIDR2_EL0 0, SME
-//! shut and Q, FPSR and FPCR 0, and then enters streaming mode with its own
-//! patterns. After op 2 every byte must be the thread again.
+//! Boot proof (nonos-proof-sme): the redirect of a thread, mark to op 2, in real
+//! slots. The thread patterns Z (Q its low 128 bits), P, ZA, ZT0, SVCR,
+//! TPIDR2_EL0, FPSR, FPCR; the handler finds them clean, uses SME, and
+//! after op 2 every byte must be the thread again.
 
 use super::context::FpSimdContext;
 use super::guest::put_slot;
@@ -30,7 +26,7 @@ use super::save::save as fp_save;
 use super::slot::FpSimdSlot;
 use super::sme::{restore, save, Saved};
 use super::sme_layout::{SmeLayout, SVCR_SM, SVCR_ZA};
-use super::sme_open::close;
+use super::sme_open::{close, smfr0};
 use super::sme_proof::{ok, AREAS};
 use super::sme_switch::first_use;
 use super::sme_switch_proof::tpidr2;
@@ -103,14 +99,18 @@ unsafe fn thread(l: &SmeLayout, t: &mut FpSimdSlot, slots: &mut Marks, out: &mut
         }
         restore(ph.0.as_ptr(), l, HANDLER);
         tpidr2(Some(TP_HANDLER));
-        // Op 2. STP of Q registers is a SIMD&FP store, legal in streaming
-        // mode, so Q0..Q31 are read as the thread sees them.
+        // Op 2. Q by STP where FA64 makes it legal in streaming mode, else Z.
         let Some(((), fpu)) = slots.resume(TID) else { return };
         give_back_slot(t, fpu);
-        let tp = tpidr2(None) == TP_THREAD;
-        fp_save(&mut seen);
-        let q = (0..32).all(|i| seen.q[i].to_le_bytes()[..] == pt.0[i * l.svl..][..16]);
+        let (tp, fa64) = (tpidr2(None) == TP_THREAD, smfr0() >> 63 == 1);
+        if fa64 {
+            fp_save(&mut seen);
+        }
         let ctl = save(check.0.as_mut_ptr(), l) == THREAD;
+        let q = (0..32).all(|i| {
+            let z: [u8; 16] = core::array::from_fn(|b| check.0[i * l.svl + b]);
+            (if fa64 { seen.q[i].to_le_bytes() } else { z }) == pt.0[i * l.svl..][..16]
+        });
         close();
         said(out, b" z-p-za=", check.0[..z] == pt.0[..z]);
         if l.sme2 {

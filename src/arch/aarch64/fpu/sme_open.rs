@@ -29,16 +29,19 @@ const CPACR_SMEN: u64 = 0b11 << 24;
 /// own. 3 is 512 bits.
 pub const SMCR_LEN_M5: u64 = 3;
 
-/// SMCR_ELx.EZT0 on a core with SME2 (ID_AA64SMFR0_EL1.SMEver at least
-/// 1): without it a ZT0 move traps, at EL1 too.
-fn ezt0() -> u64 {
-    let smfr0: u64;
+/// ID_AA64SMFR0_EL1: SMEver in bits 59:56, FEAT_SME_FA64 in bit 63.
+pub(super) fn smfr0() -> u64 {
+    let v: u64;
     // SAFETY: an EL1 read of an ID register, which has no side effect and
     // reads as zero on a core without SME.
-    unsafe {
-        asm!("mrs {}, s3_0_c0_c4_5", out(reg) smfr0, options(nomem, nostack, preserves_flags))
-    };
-    if (smfr0 >> 56) & 0xf >= 1 {
+    unsafe { asm!("mrs {}, s3_0_c0_c4_5", out(reg) v, options(nomem, nostack, preserves_flags)) };
+    v
+}
+
+/// SMCR_ELx.EZT0 on a core with SME2 (SMEver at least 1): without it a ZT0
+/// move traps, at EL1 too.
+fn ezt0() -> u64 {
+    if (smfr0() >> 56) & 0xf >= 1 {
         1 << 30
     } else {
         0
@@ -92,18 +95,21 @@ pub(crate) fn live_here() -> bool {
     cpacr & CPACR_SMEN == CPACR_SMEN && unsafe { super::sme::svcr() } & 0b11 != 0
 }
 
+/// SMCR_EL1 as the core holds it; the caller has opened SME.
+fn smcr() -> u64 {
+    let v: u64;
+    // SAFETY: the caller has just opened SME (CPACR_EL1.SMEN 0b11), so the
+    // SMCR_EL1 read does not trap, and it changes no state.
+    unsafe { asm!("mrs {}, S3_0_C1_C2_6", out(reg) v, options(nomem, nostack, preserves_flags)) };
+    v
+}
+
 /// The line said once, at the first open, so a runner or the M5 run can
 /// check what the core holds: "[SME] svl=<bytes> ezt0=<0|1> smever=<n>",
 /// read back from SMCR_EL1 and ID_AA64SMFR0_EL1 rather than from what was
 /// asked for.
 fn say_granted(svl: usize) {
-    let (smcr, smfr0): (u64, u64);
-    // SAFETY: the caller has just opened SME (CPACR_EL1.SMEN 0b11), so the
-    // SMCR_EL1 read does not trap; both reads change no state.
-    unsafe {
-        asm!("mrs {}, S3_0_C1_C2_6", out(reg) smcr, options(nomem, nostack, preserves_flags));
-        asm!("mrs {}, s3_0_c0_c4_5", out(reg) smfr0, options(nomem, nostack, preserves_flags));
-    }
+    let (smcr, smfr0): (u64, u64) = (smcr(), smfr0());
     crate::sys::serial::Line::new()
         .str(b"[SME] svl=")
         .dec(svl as u64)

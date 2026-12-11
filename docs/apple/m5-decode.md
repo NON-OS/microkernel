@@ -23,8 +23,10 @@ The run of A-11 on the M5 (see [the M5 map](m5-map.md), A-SME).
       hw.perflevel0.l2cachesize hw.perflevel1.logicalcpu
 
 The SME class needs `FEAT_SME` and `SME_I8I32` at 1. `FEAT_SME_FA64`
-says whether FP/SIMD moves are legal in streaming mode, which the
-the Q read of proof-sme cell takes; the kernel prints the same bit as `fa64=`. `perflevel0` is the
+says whether FP/SIMD moves are legal in streaming mode; the kernel prints
+the same bit as `fa64=`. The proof-sme cell reads Q0..Q31 with STP when it
+is 1, and from the low 128 bits of Z in the saved area when it is 0, so the cell
+runs on either core. `perflevel0` is the
 four performance cores, `perflevel1` the six efficiency cores.
 
 ## 2. The kernels of Tide, class by class
