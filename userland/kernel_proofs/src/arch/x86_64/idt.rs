@@ -21,8 +21,14 @@ mod tests {
     use super::constants::{DPL_KERNEL, DPL_USER, KERNEL_CS};
     use super::entry_idt::IdtEntry;
 
-    extern "C" fn stub_a() {}
-    extern "C" fn stub_b() {}
+    // Bodies that differ: a release build merges identical functions, and
+    // two empty stubs would then share one address.
+    extern "C" fn stub_a() {
+        core::hint::black_box(1u8);
+    }
+    extern "C" fn stub_b() {
+        core::hint::black_box(2u8);
+    }
 
     /// A gate built from a stub named directly holds that the address of the stub.
     #[test]
