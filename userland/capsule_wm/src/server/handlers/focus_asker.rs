@@ -19,7 +19,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_proc_stat, mk_syscall_raw, ProcStatEntry, ProcStatHeader};
+use nonos_libc::{slice::bytes::proc_stat_into, mk_syscall_raw, ProcStatEntry, ProcStatHeader};
 
 use crate::focus::{may_take, Asker, Holder};
 use crate::state::Context;
@@ -48,7 +48,7 @@ pub(crate) fn group_of(pid: u32) -> Option<u32> {
 pub(crate) fn asker(pid: u32) -> Asker {
     let mut a = Asker { group: group_of(pid), ..Asker::default() };
     let mut buf = vec![0u8; HEADER_LEN + MAX_PROCS * ENTRY_LEN];
-    let written = mk_proc_stat(buf.as_mut_ptr(), MAX_PROCS as u32);
+    let written = proc_stat_into(&mut buf[..]);
     let Ok(count) = usize::try_from(written) else { return a };
     // SAFETY: `buf` is a zero-filled Vec longer than HEADER_LEN =
     // size_of::<ProcStatHeader>(), so the read is in bounds; read_unaligned
