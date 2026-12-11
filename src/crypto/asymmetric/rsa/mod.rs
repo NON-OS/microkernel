@@ -17,6 +17,7 @@
 extern crate alloc;
 
 mod constants;
+mod key_debug;
 mod keys;
 mod mgf;
 mod oaep;

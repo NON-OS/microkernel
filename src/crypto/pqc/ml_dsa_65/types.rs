@@ -24,9 +24,16 @@ pub struct MlDsa65PublicKey {
 }
 
 #[repr(C)]
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct MlDsa65SecretKey {
     pub bytes: [u8; SECRETKEY_BYTES],
+}
+
+/// A logged or panicking `{:?}` names the key, never its bytes (NKA-2026-141).
+impl core::fmt::Debug for MlDsa65SecretKey {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str("MlDsa65SecretKey(redacted)")
+    }
 }
 
 impl Drop for MlDsa65SecretKey {

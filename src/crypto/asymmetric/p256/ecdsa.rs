@@ -77,12 +77,11 @@ pub fn sign(sk: &SecretKey, message_hash: &[u8; 32]) -> Option<Signature> {
         return None;
     }
 
-    // SECURITY: Constant-time high-S normalization
-    // Check if s > n/2 by looking at the high bit of the scalar
-    let s_bytes = s.to_bytes();
-    let high_s = (s_bytes[0] >> 7) & 1;
+    // Low-s form: n - s when s is above (n - 1) / 2, chosen with no branch
+    // on s. The comparison is that of the whole value, not its top bit.
+    let high_s = s.ct_is_high();
     let s_negated = s.negate();
-    let mask = 0u64.wrapping_sub(high_s as u64);
+    let mask = 0u64.wrapping_sub(high_s);
     let s = Scalar::ct_select(mask, &s_negated, &s);
 
     let mut sig = [0u8; 64];

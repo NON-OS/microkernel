@@ -29,7 +29,7 @@ pub struct RsaPublicKey {
     pub bits: usize,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct RsaPrivateKey {
     pub n: BigUint,
     pub e: BigUint,

@@ -29,10 +29,21 @@ use crate::crypto::asymmetric::ed25519::scalar::{
     clamp_scalar, sc_addmul_mod_l, sc_ge, sc_reduce_mod_l, L,
 };
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct KeyPair {
     pub public: [u8; 32],
     pub private: [u8; 32],
+}
+
+/// The public half, and the private one redacted: a `{:?}` in a log line or a
+/// panic printed the key (NKA-2026-141).
+impl core::fmt::Debug for KeyPair {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("KeyPair")
+            .field("public", &self.public)
+            .field("private", &"redacted")
+            .finish()
+    }
 }
 
 impl Drop for KeyPair {

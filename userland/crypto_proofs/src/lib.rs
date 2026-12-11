@@ -56,6 +56,8 @@ mod keygen_tests;
 #[cfg(test)]
 mod p256_tests;
 #[cfg(test)]
+mod p256_low_s_tests;
+#[cfg(test)]
 mod p384_tests;
 #[cfg(test)]
 mod rsa_pkcs1_encoding_tests;
