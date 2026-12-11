@@ -10,7 +10,13 @@ CAPSULE_REPLY_ENDPOINT   := reply:5231:endpoint.app.city.reply
 # AttestRead: FileSystem for the flight recorder logs under /home/.city;
 # AttestRead for the process table unredacted, the attestation registry
 # and the kernel log tail the refusals of the city are read from.
+CAPSULE_FEATURE          := nonos-capsule-city
 CAPSULE_REQUIRED_CAPS    := 0x80001859
+# Debug, granted only by a build that compiles `capsule-serial-debug`.
+CAPSULE_OPTIONAL_CAPS    := 0x100
+CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_city
+# A development capsule until the owner enrols it: only dev images carry it.
+CAPSULE_DEV_ONLY         := 1
 
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router net.dns net.nym net.sockets policy power tool.tokei vfs_pool wm
 include nonos-mk/capsule.mk

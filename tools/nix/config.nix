@@ -187,6 +187,15 @@ let
       # nonos.toml [lab] names another.
       lab = { nic = "00:10.0"; addr = "10.9.0.15"; nets = "10.9.0.0/24"; };
     };
+    city = {
+      about = "the dev image with the City, the agents' work drawn as a city from the NEVL log";
+      for = "the City's gate: the capsule on a booted image";
+      privacy = "none promised, as dev; the city's log stays on the machine";
+      # No first-boot setup, as selftest: the City starts at boot.
+      kernel = [ "microkernel-desktop-gui" "nonos-dev-attest" "nonos-capsule-city" ];
+      loader = "dev-qemu";
+      drop = [ ];
+    };
     recon-lab = {
       about = "the dev image that runs the recon probe once at boot against a lab server on the QEMU host, with the lab scope a development vfs seeds";
       for = "ci-recon-lab: the probe's whole path in a booted image, scope, signature, audit and one HTTP request to 10.0.2.2:18082";

@@ -26,6 +26,8 @@ pub mod capsule_audio_player;
 pub mod capsule_browser;
 #[path = "capsule_calculator/mod.rs"]
 pub mod capsule_calculator;
+#[path = "capsule_city/mod.rs"]
+pub mod capsule_city;
 #[path = "capsule_clock/mod.rs"]
 pub mod capsule_clock;
 #[path = "capsule_file_manager/mod.rs"]

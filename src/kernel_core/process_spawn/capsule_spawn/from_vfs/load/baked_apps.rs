@@ -23,6 +23,7 @@ pub(crate) const APPS: &[(&str, &str)] = &[
     ("app.boot_splash", "systems.nonos.app.boot_splash"),
     ("app.browser", "systems.nonos.app.browser"),
     ("app.calculator", "systems.nonos.app.calculator"),
+    ("app.city", "systems.nonos.app.city"),
     ("app.clock", "systems.nonos.app.clock"),
     ("app.file_manager", "systems.nonos.app.file_manager"),
     ("app.hello", "systems.nonos.app.hello"),

@@ -13,6 +13,7 @@ app.browser.3
 app.calculator
 app.calculator.1
 app.calculator.2
+app.city
 app.clock
 app.clock.1
 app.clock.2
@@ -225,6 +226,7 @@ endpoint.app.calculator.2.reply
 endpoint.app.calculator.reply
 endpoint.app.clock.1.reply
 endpoint.app.clock.2.reply
+endpoint.app.city.reply
 endpoint.app.clock.reply
 endpoint.app.egui_proof.reply
 endpoint.app.file_manager.1.reply

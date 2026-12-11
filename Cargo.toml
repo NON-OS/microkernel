@@ -301,6 +301,9 @@ nonos-capsule-net-raw           = ["nonos-lab-raw-net"]
 # lab.probe, a lab build check of net.raw: it scans the host of the lab through
 # it at boot and says what it found on the serial line.
 nonos-capsule-lab-probe         = ["nonos-capsule-net-raw"]
+# app.city, the City: the agents' work as a city, from the NEVL log. A
+# development capsule until it is enrolled.
+nonos-capsule-city              = []
 nonos-capsule-net-ntp           = []
 nonos-capsule-net-core          = []
 nonos-capsule-net-sockets       = []

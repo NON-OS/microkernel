@@ -21,6 +21,7 @@ pub(super) fn spawn() {
     spawn_nonos_install();
     spawn_hello();
     spawn_calculator();
+    spawn_city();
     spawn_clock();
     spawn_browser();
     spawn_wallet_nonos();
@@ -95,6 +96,14 @@ fn spawn_calculator() {
 }
 #[cfg(not(feature = "nonos-capsule-calculator"))]
 fn spawn_calculator() {}
+
+#[cfg(feature = "nonos-capsule-city")]
+fn spawn_city() {
+    use crate::userspace::capsule_city as c;
+    super::boot::capsule("APP-CITY", "app_city", c::spawn_city_capsule, c::shared_state);
+}
+#[cfg(not(feature = "nonos-capsule-city"))]
+fn spawn_city() {}
 
 #[cfg(feature = "nonos-capsule-clock")]
 fn spawn_clock() {
