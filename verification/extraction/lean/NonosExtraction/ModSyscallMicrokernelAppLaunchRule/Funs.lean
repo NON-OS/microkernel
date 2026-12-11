@@ -127,64 +127,34 @@ def syscall.microkernel.app_launch_rule.Launch.Insts.CoreCmpEq : core.cmp.Eq
     syscall.microkernel.app_launch_rule.Launch.Insts.CoreCmpEq.assert_fields_are_eq
 }
 
-/-- [nonos_m_syscall_microkernel_app_launch_rule::syscall::microkernel::app_launch_rule::admit_launch::{impl core::ops::function::FnMut<(&'_ (&'_ str, &'_ str),), bool> for nonos_m_syscall_microkernel_app_launch_rule::syscall::microkernel::app_launch_rule::admit_launch::closure<'_0, '_1, '_2, T0>}::call_mut]:
-    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/app_launch_rule.rs', lines 45:30-45:79 -/
-def
-  syscall.microkernel.app_launch_rule.admit_launch.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairSharedStrSharedStrBool.call_mut
+/-- [nonos_m_syscall_microkernel_app_launch_rule::syscall::microkernel::app_launch_rule::served]:
+    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/app_launch_rule.rs', lines 55:0-69:1 -/
+def syscall.microkernel.app_launch_rule.served
   {T0 : Type} (coreopsfunctionFnT0TupleShared0StrBoolInst :
-  core.ops.function.Fn T0 Str Bool)
-  (c : syscall.microkernel.app_launch_rule.admit_launch.closure T0)
-  (tupled_args : (Str × Str)) :
-  Result (Bool × (syscall.microkernel.app_launch_rule.admit_launch.closure
-    T0))
-  := do
-  sorry
-
-/-- [nonos_m_syscall_microkernel_app_launch_rule::syscall::microkernel::app_launch_rule::admit_launch::{impl core::ops::function::FnOnce<(&'_ (&'_ str, &'_ str),), bool> for nonos_m_syscall_microkernel_app_launch_rule::syscall::microkernel::app_launch_rule::admit_launch::closure<'_0, '_1, '_2, T0>}::call_once]:
-    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/app_launch_rule.rs', lines 45:30-45:79 -/
-def
-  syscall.microkernel.app_launch_rule.admit_launch.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairSharedStrSharedStrBool.call_once
-  {T0 : Type} (coreopsfunctionFnT0TupleShared0StrBoolInst :
-  core.ops.function.Fn T0 Str Bool)
-  (c : syscall.microkernel.app_launch_rule.admit_launch.closure T0)
-  (p : (Str × Str)) :
+  core.ops.function.Fn T0 Str Bool) (owns : T0) (listing : Str)
+  (listings : Slice (Str × Str)) (i : Std.Usize) :
   Result Bool
   := do
-  let (b, _) ←
-    syscall.microkernel.app_launch_rule.admit_launch.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairSharedStrSharedStrBool.call_mut
-      coreopsfunctionFnT0TupleShared0StrBoolInst c p
-  ok b
-
-/-- Trait implementation: [nonos_m_syscall_microkernel_app_launch_rule::syscall::microkernel::app_launch_rule::admit_launch::{impl core::ops::function::FnOnce<(&'_ (&'_ str, &'_ str),), bool> for nonos_m_syscall_microkernel_app_launch_rule::syscall::microkernel::app_launch_rule::admit_launch::closure<'_0, '_1, '_2, T0>}]
-    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/app_launch_rule.rs', lines 45:30-45:79 -/
-@[reducible]
-def
-  syscall.microkernel.app_launch_rule.admit_launch.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairSharedStrSharedStrBool
-  {T0 : Type} (coreopsfunctionFnT0TupleShared0StrBoolInst :
-  core.ops.function.Fn T0 Str Bool) : core.ops.function.FnOnce
-  (syscall.microkernel.app_launch_rule.admit_launch.closure T0) (Str × Str)
-  Bool := {
-  call_once :=
-    syscall.microkernel.app_launch_rule.admit_launch.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairSharedStrSharedStrBool.call_once
-    coreopsfunctionFnT0TupleShared0StrBoolInst
-}
-
-/-- Trait implementation: [nonos_m_syscall_microkernel_app_launch_rule::syscall::microkernel::app_launch_rule::admit_launch::{impl core::ops::function::FnMut<(&'_ (&'_ str, &'_ str),), bool> for nonos_m_syscall_microkernel_app_launch_rule::syscall::microkernel::app_launch_rule::admit_launch::closure<'_0, '_1, '_2, T0>}]
-    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/app_launch_rule.rs', lines 45:30-45:79 -/
-@[reducible]
-def
-  syscall.microkernel.app_launch_rule.admit_launch.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairSharedStrSharedStrBool
-  {T0 : Type} (coreopsfunctionFnT0TupleShared0StrBoolInst :
-  core.ops.function.Fn T0 Str Bool) : core.ops.function.FnMut
-  (syscall.microkernel.app_launch_rule.admit_launch.closure T0) (Str × Str)
-  Bool := {
-  FnOnceInst :=
-    syscall.microkernel.app_launch_rule.admit_launch.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairSharedStrSharedStrBool
-    coreopsfunctionFnT0TupleShared0StrBoolInst
-  call_mut :=
-    syscall.microkernel.app_launch_rule.admit_launch.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairSharedStrSharedStrBool.call_mut
-    coreopsfunctionFnT0TupleShared0StrBoolInst
-}
+  let i1 := Slice.len listings
+  if i >= i1
+  then ok false
+  else
+    let (s, s1) ← Slice.index_usize listings i
+    let b ← coreopsfunctionFnT0TupleShared0StrBoolInst.call owns s
+    if b
+    then
+      let b1 ← Str.Insts.CoreCmpPartialEqStr.eq s1 listing
+      if b1
+      then ok true
+      else
+        let i2 ← i + 1#usize
+        syscall.microkernel.app_launch_rule.served
+          coreopsfunctionFnT0TupleShared0StrBoolInst owns listing listings i2
+    else
+      let i2 ← i + 1#usize
+      syscall.microkernel.app_launch_rule.served
+        coreopsfunctionFnT0TupleShared0StrBoolInst owns listing listings i2
+partial_fixpoint
 
 /-- [nonos_m_syscall_microkernel_app_launch_rule::syscall::microkernel::app_launch_rule::admit_launch]:
     Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/app_launch_rule.rs', lines 36:0-49:1 -/
@@ -197,11 +167,10 @@ def syscall.microkernel.app_launch_rule.admit_launch
   if free
   then ok syscall.microkernel.app_launch_rule.Launch.Free
   else
-    let i ← core.slice.Slice.iter listings
-    let (b, _) ←
-      core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any
-        (syscall.microkernel.app_launch_rule.admit_launch.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairSharedStrSharedStrBool
-        coreopsfunctionFnT0TupleShared0StrBoolInst) i (owns, listing)
+    let b ←
+      syscall.microkernel.app_launch_rule.served
+        coreopsfunctionFnT0TupleShared0StrBoolInst owns listing listings
+        0#usize
     if b
     then ok syscall.microkernel.app_launch_rule.Launch.Served
     else ok syscall.microkernel.app_launch_rule.Launch.Refused

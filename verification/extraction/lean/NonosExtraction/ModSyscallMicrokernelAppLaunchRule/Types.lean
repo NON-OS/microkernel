@@ -22,9 +22,4 @@ inductive syscall.microkernel.app_launch_rule.Launch where
 | Served : syscall.microkernel.app_launch_rule.Launch
 | Refused : syscall.microkernel.app_launch_rule.Launch
 
-/-- [nonos_m_syscall_microkernel_app_launch_rule::syscall::microkernel::app_launch_rule::admit_launch::closure]
-    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/app_launch_rule.rs', lines 45:30-45:79 -/
-def syscall.microkernel.app_launch_rule.admit_launch.closure (T0 : Type) :=
-  T0 × Str
-
 end nonos_m_syscall_microkernel_app_launch_rule
