@@ -1,4 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The kernel modules under `src/boot/handoff/types/` this crate reaches, each included by #[path].
 
 #[path = "../../../../../../../../src/boot/handoff/types/boot_evidence.rs"]
 pub mod boot_evidence;

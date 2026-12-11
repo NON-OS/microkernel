@@ -1,4 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The kernel modules under `src/log/backend/` this crate reaches, each included by #[path].
 
 #[path = "../../../../../../../src/log/backend/ram_buffer.rs"]
 pub mod ram_buffer;

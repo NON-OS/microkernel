@@ -1,4 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The kernel modules under `src/crypto/hash/blake3/` this crate reaches, each included by #[path].
 
 #[path = "../../../../../../../../src/crypto/hash/blake3/compress.rs"]
 pub mod compress;

@@ -34,6 +34,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'src'
 TREE = ROOT / 'verification/extraction/tree'
+# The module comment of every mod.rs the closure writes; tools/doc_audit
+# counts a .rs file without one.
+MOD_DOC = '//! The kernel modules under `src/%s/` this crate reaches, each included by #[path].\n'
 LEANDIR = ROOT / 'verification/extraction/lean/NonosExtraction'
 EXTERNAL = re.compile(r'(?:^\s*(?:pub\s+)?use\s+|[^\w:])(spin|x86_64|bitflags|log|lazy_static|hashbrown|heapless|blake3|sha2|sha3|zeroize|subtle|rand_core|curve25519_dalek|ed25519_dalek|aes|chacha20|poly1305|ring)::', re.M)
 SUPPORTED = {
@@ -323,7 +326,8 @@ def write_tree(cdir, nodes):
                 elif names != '*' and not covered(nodes, resolve(list(parent) + [m.group(2)] + mid + [names.split(' as ')[0]])):
                     continue
                 uses.append('%s%s%s::%s;' % (m.group(1), m.group(2), ''.join('::' + x for x in mid), names))
-        (d / 'mod.rs').write_text('// NONOS Operating System (AGPL-3.0-or-later)\n\n'
+        (d / 'mod.rs').write_text('// NONOS Operating System (AGPL-3.0-or-later)\n'
+                                  + MOD_DOC % '/'.join(parent) + '\n'
                                   + '\n\n'.join(lines) + '\n' + ('\n' + '\n'.join(uses) + '\n' if uses else ''))
     return decls.get((), [])
 

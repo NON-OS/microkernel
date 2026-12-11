@@ -1,4 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The kernel modules under `src/arch/riscv64/cpu/caps/` this crate reaches, each included by #[path].
 
 #[path = "../../../../../../../../../src/arch/riscv64/cpu/caps/bits.rs"]
 pub mod bits;

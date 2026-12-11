@@ -1,4 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The kernel modules under `src/crypto/symmetric/chacha20poly1305/poly1305/` this crate reaches, each included by #[path].
 
 #[path = "../../../../../../../../../src/crypto/symmetric/chacha20poly1305/poly1305/core.rs"]
 pub mod core;

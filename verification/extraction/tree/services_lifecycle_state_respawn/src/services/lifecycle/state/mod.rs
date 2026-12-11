@@ -1,4 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The kernel modules under `src/services/lifecycle/state/` this crate reaches, each included by #[path].
 
 #[path = "../../../../../../../../src/services/lifecycle/state/constants.rs"]
 pub mod constants;
