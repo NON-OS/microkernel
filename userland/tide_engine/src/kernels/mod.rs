@@ -73,6 +73,7 @@ arch_mods!("x86_64";
 );
 pub mod attend;
 mod batch;
+mod cache;
 mod class;
 mod declared;
 pub mod exp;
@@ -87,6 +88,7 @@ mod tiles;
 mod tiles_sums;
 
 pub use batch::{ActRow, BatchKind};
+pub use cache::{described, l2_bytes};
 
 /// The arithmetic every class shares: the scalar fold and the order it
 /// adds block terms in, the quantizers, and every other step a token

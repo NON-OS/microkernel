@@ -28,15 +28,12 @@ use alloc::vec::Vec;
 /// Weight rows one worker takes at a time: the rows of a tile pass.
 const ROWS_PER_TASK: usize = TILE_ROWS;
 
-/// Weight rows one worker takes when the packed batch is too large to stay
-/// in the cache of a core between tasks: four tiles, so each pair of packed
-/// activation groups is read once and met by all four from cache.
+/// Weight rows one worker takes when the packed batch is more than half
+/// a core L2 (the rest for the weights) and so is not kept there between
+/// tasks: four tiles, so each pair of packed activation groups is read
+/// once and met by all four from cache. Smaller batches stay cached, and
+/// single tiles keep more tasks to share out.
 const TILED_ROWS_PER_TASK: usize = 4 * TILE_ROWS;
-
-/// Packed batches larger than this (the 2 MiB L2 of half a typical core, the
-/// rest for the weights) are taken four tiles a task; smaller ones stay
-/// cached anyway, and single tiles keep more tasks to share out.
-const PACKED_CACHED: usize = 1 << 20;
 
 /// Activations one weight row meets at a time: 32 rows of the widest
 /// model activations fit the L2 of a core beside the weights.
@@ -66,7 +63,7 @@ pub fn multiply(cx: Ctx, t: &TensorRef, p: &Prepared) -> Vec<f32> {
     // Laid out weight row by weight row, so each task owns a contiguous run.
     let tiled = p.packed(cx);
     let mut by_row = vec![0f32; t.rows * batch];
-    let spills = tiled.is_some_and(|p| p.len() > PACKED_CACHED);
+    let spills = tiled.is_some_and(|p| p.len() > crate::kernels::l2_bytes() / 2);
     let per = if spills { TILED_ROWS_PER_TASK } else { ROWS_PER_TASK };
     pool.chunks(&mut by_row, per * batch, &|task, out| {
         if let (Some(packed), Some((kind, rows))) = (&tiled, &quantized) {

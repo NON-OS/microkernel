@@ -23,6 +23,7 @@ mod ahead_host;
 mod attend_classes;
 mod attention_rows;
 mod batch;
+mod cache;
 mod classes;
 mod classes_offered;
 mod config;
