@@ -107,7 +107,7 @@ invariant ran 256 runs of depth 64 (16,384 calls).
 | I17 Guardian powerlessness | `test_theGuardianMovesNothing`, `test_pauseStopsInflowsButNeverExits` | unit | pass |
 | I18 Caps | `test_heldFundsNeverPassTheCap`, `test_refusesASmallBondAndOneOverTheCap` | unit | pass |
 | I20 Kept seats | `test_theMinorityForfeitsItsSeatsToTheMajority`, `test_tooFewRevealsChargesTheSilentAndRedraws`, `test_aReversalRefundsTheAppellantAndChargesTheFirstMajority`, `test_aForfeitTakesWarmingBondFirst`, `test_aSlashedJurorGivesNothing`, `testFuzz_anAppealEndsFinalSolventAndUnlocked` | unit, fuzz | pass |
-| I21 Appeal custody | `testFuzz_anAppealEndsFinalSolventAndUnlocked` (1000 vote sets on both panels), `test_theClientHearsTheVerdictOnlyAfterTheWindow`, `test_anAppealReversesAVerdictOnTheLiveToken` (fork) | fuzz, unit, fork | pass |
+| I21 Appeal custody | `invariant_juryHoldsItsDepositsAndCredit` (random proof bounties judged and, at random, appealed with their own random votes, the handler its own appellant), `testFuzz_anAppealEndsFinalSolventAndUnlocked` (1000 vote sets on both panels), `test_theClientHearsTheVerdictOnlyAfterTheWindow`, `test_anAppealReversesAVerdictOnTheLiveToken` (fork) | invariant fuzz, fuzz, unit, fork | pass |
 | I19 Warm-up | `invariant_warmingBondIsNeverDrawn`, `invariant_bondSolvencyAndLocks`, `test_newBondWeighsInTheDrawOnlyAfterItsWarmUp`, `test_anExitTakesOutWarmAndWarmingBondAlike`, `test_registersAMachineFromItsQuote` | invariant fuzz, unit | pass |
 
 The four symbolic properties this page once listed as to build are proven
