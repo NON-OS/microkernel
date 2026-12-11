@@ -11845,9 +11845,7 @@
   "exclude": [],
   "include": [
    ".cargo",
-   "toolchain/nonos-std/sys/net/connection/nonos/tunnel",
    "toolchain/nonos-std/sys/pal/nonos/thread_regs.rs",
-   "userland/capsule_net_anon/src/server/socks/frame.rs",
    "userland/libc/src/thread/entry.rs",
    "userland/std_pal_proofs"
   ],
