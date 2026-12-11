@@ -66,9 +66,10 @@ pub fn root(
     kind: u8,
 ) -> Result<(), MakeError> {
     match rights_of(kind) {
-        Some(rights) => {
-            create(tables, clock, pid, dst, id, kind, CLASS_IPC, rights).map_err(MakeError::Cap)
-        }
+        Some(rights) => match create(tables, clock, pid, dst, id, kind, CLASS_IPC, rights) {
+            Ok(()) => Ok(()),
+            Err(e) => Err(MakeError::Cap(e)),
+        },
         None => Err(MakeError::NotMade),
     }
 }
