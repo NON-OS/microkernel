@@ -32,7 +32,18 @@ const STREAK: usize = 3;
 /// The light each street pixel mirrors, a word a pixel.
 pub fn reflect(g: &Gbuf) -> Vec<u32> {
     let mut out = alloc::vec![0u32; g.w * g.h];
-    for x in 0..g.w {
+    reflect_columns(g, &mut out, 0..g.w);
+    out
+}
+
+/// The mirrored light of columns `cols` written again into `out`. A
+/// column reads its own kinds and, for the ripple, the light of the column
+/// either side: a column changed in `g` moves at most its neighbours.
+pub fn reflect_columns(g: &Gbuf, out: &mut [u32], cols: impl Iterator<Item = usize>) {
+    for x in cols {
+        for y in 0..g.h {
+            out[y * g.w + x] = 0;
+        }
         let mut foot: Option<usize> = None;
         for y in 0..g.h {
             let i = y * g.w + x;
@@ -61,5 +72,4 @@ pub fn reflect(g: &Gbuf) -> Vec<u32> {
             }
         }
     }
-    out
 }

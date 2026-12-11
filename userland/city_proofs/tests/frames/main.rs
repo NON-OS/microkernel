@@ -25,6 +25,7 @@ mod blueprint;
 mod bounds;
 mod egress;
 mod grade;
+mod layer_part;
 mod lit_cache;
 mod neon;
 mod present;
