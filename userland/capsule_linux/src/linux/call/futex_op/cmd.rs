@@ -53,6 +53,8 @@ pub enum Cmd {
 /// pthread_mutexattr_setprotocol probes with FUTEX_LOCK_PI and returns its
 /// errno, and PulseAudio (Telegram audio) aborts on any but 0 or ENOTSUP.
 pub fn decode(uaddr: u64, op: u64, uaddr2: u64, val3: u64) -> Result<Cmd, i64> {
+    /* op is an int: whatever the register holds above it is not read. */
+    let op = op as u32 as u64;
     let cmd = op & !(FUTEX_PRIVATE_FLAG | FUTEX_CLOCK_REALTIME);
     if op & FUTEX_CLOCK_REALTIME != 0 && cmd != FUTEX_WAIT_BITSET {
         return Err(errno::ENOSYS);

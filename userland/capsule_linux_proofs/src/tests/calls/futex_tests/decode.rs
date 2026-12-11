@@ -70,3 +70,16 @@ fn each_operation_decodes_or_is_refused_with_linux_errno() {
         assert_eq!(decode(uaddr, op, uaddr2, val3), want, "{uaddr:#x} op {op:#x}");
     }
 }
+
+/// The call takes op as an int, so a register holding anything above its
+/// low 32 bits is the same operation, FUTEX_WAKE_OP included; it was
+/// ENOSYS here, which the futex fuzz target found.
+#[test]
+fn op_is_read_as_the_int_the_call_takes() {
+    let high = 0xffff_ffff_0000_0000u64;
+    let wait = Ok(Cmd::Wait { bits: MATCH_ANY, absolute: false });
+    assert_eq!(decode(W, high | WAIT, 0, 0), wait);
+    assert_eq!(decode(W, 1 << 32 | WAKE | PRIVATE, 0, 0), Ok(Cmd::Wake { bits: MATCH_ANY }));
+    assert_eq!(decode(W, high | WAIT | REALTIME, 0, 0), Err(ENOSYS));
+    assert!(crate::linux::call::futex_op::is_wake_op(high | 5 | PRIVATE));
+}

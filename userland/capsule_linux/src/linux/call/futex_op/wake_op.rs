@@ -33,7 +33,8 @@ pub struct WakeOp(u32, i32, u32, i32);
 /// Whether `op` is FUTEX_WAKE_OP, private or not. With the realtime clock it
 /// is not, and `decode` refuses it as Linux does.
 pub fn named(op: u64) -> bool {
-    op & !FUTEX_PRIVATE_FLAG == FUTEX_WAKE_OP
+    /* op is an int, as `decode` reads it. */
+    op as u32 as u64 & !FUTEX_PRIVATE_FLAG == FUTEX_WAKE_OP
 }
 
 /// The operation in `val3`, or ENOSYS for an operation or a comparison Linux
