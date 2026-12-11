@@ -91,13 +91,14 @@ def tcHeld (h : Held) (t : alloc.vec.Vec capabilities.core.types.Table) (c : Std
 def Rest (h h1 : Held) : Prop := h1 = tcHeld h h1.tables h1.clock
 
 /-- **`close` Delete loop**: from slot 1 it empties every slot of table `pid`
-    through `Step.delete`s, keeps the tables `Good` and the table live, and
-    changes nothing else in `Held`. -/
+    through `Step.delete`s, keeps the tables `Good`, every table liveness
+    and mask (`SameRows`) and the table live, and changes nothing else in
+    `Held`. -/
 theorem close_loop_spec (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (s0 : Formal.Cap.St)
     (h : Held) (pid : Std.U32) (i : Std.Usize) (hi : i.val = pid.val)
     (h64 : System.Platform.numBits = 64) :
     ∀ (h1 : Held) (slot : Std.Usize),
-      Rest h h1 → Good P kd h1.tables → liveB h1.tables pid = true →
+      Rest h h1 → SameRows h.tables h1.tables → Good P kd h1.tables → liveB h1.tables pid = true →
       1 ≤ slot.val → slot.val ≤ 4096 →
       (∀ hd : Std.U32, hd.val < slot.val → cell h1.tables ⟨pid, hd⟩ = none) →
       h1.clock.val + (4096 - slot.val) ≤ U64.max →
@@ -105,21 +106,21 @@ theorem close_loop_spec (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) 
     capabilities.core.life.close_loop h1 pid i slot ⦃ R =>
       R.2.1 = h.owners ∧ R.2.2.1 = h.members ∧ R.2.2.2.1 = h.objects ∧ R.2.2.2.2.1 = h.quota ∧
       R.2.2.2.2.2.1 = h.waits ∧ R.2.2.2.2.2.2.1 = h.ipc ∧ R.2.2.2.2.2.2.2.1 = h.notes ∧
-      Good P kd R.1 ∧ liveB R.1 pid = true ∧ (∀ hd, cell R.1 ⟨pid, hd⟩ = none) ∧
+      Good P kd R.1 ∧ SameRows h.tables R.1 ∧ liveB R.1 pid = true ∧ (∀ hd, cell R.1 ⟨pid, hd⟩ = none) ∧
       Reached P kd s0 R.1 R.2.2.2.2.2.2.2.2 pid.val ⦄ := by
-  intro h1 slot e1 G hl hs1 hs2 hem hclk hr
+  intro h1 slot e1 sr G hl hs1 hs2 hem hclk hr
   unfold capabilities.core.life.close_loop
   apply loop.spec_decr_nat
     (measure := fun (st : Held × Std.Usize) => 4097 - st.2.val)
     (inv := fun (st : Held × Std.Usize) =>
-      Rest h st.1 ∧ Good P kd st.1.tables ∧ liveB st.1.tables pid = true ∧
+      Rest h st.1 ∧ SameRows h.tables st.1.tables ∧ Good P kd st.1.tables ∧ liveB st.1.tables pid = true ∧
       1 ≤ st.2.val ∧ st.2.val ≤ 4096 ∧
       (∀ hd : Std.U32, hd.val < st.2.val → cell st.1.tables ⟨pid, hd⟩ = none) ∧
       st.1.clock.val + (4096 - st.2.val) ≤ U64.max ∧
       Reached P kd s0 st.1.tables st.1.clock pid.val)
-  · rintro ⟨h2, sl⟩ ⟨e2, G2, hl2, hs3, hs4, hem2, hclk2, hr2⟩
+  · rintro ⟨h2, sl⟩ ⟨e2, sr2, G2, hl2, hs3, hs4, hem2, hclk2, hr2⟩
     unfold capabilities.core.life.close_loop.body
-    simp only at e2 G2 hl2 hs3 hs4 hem2 hclk2 hr2
+    simp only at e2 sr2 G2 hl2 hs3 hs4 hem2 hclk2 hr2
     step*
     · have := lt_of_liveB hl2; rw [hi]; exact this
     · rename_i hlt
@@ -142,7 +143,7 @@ theorem close_loop_spec (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) 
       | none =>
         simp only [bind_tc_ok]
         step*
-        refine ⟨?_, G2, hl2, by scalar_tac, by scalar_tac, ?_, by scalar_tac, ⟨s, hsteps, habs, hacts, hipc, hrest⟩,
+        refine ⟨?_, sr2, G2, hl2, by scalar_tac, by scalar_tac, ?_, by scalar_tac, ⟨s, hsteps, habs, hacts, hipc, hrest⟩,
           by scalar_tac⟩
         · unfold Rest at e2 ⊢; exact e2
         · intro hd hlt'
@@ -169,7 +170,8 @@ theorem close_loop_spec (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) 
           have ho := okB_of_cell (t := h2.tables) (x := ⟨pid, UScalar.cast .U32 sl⟩) (by rw [hcell]; simp)
           have ho' : okB s1 pid (UScalar.cast .U32 sl) = true := by rw [v_post5]; exact ho
           exact liveB_of_okB ho'
-        refine ⟨?_, v_post8, hl3, by scalar_tac, by scalar_tac, ?_, by scalar_tac, ?_, by scalar_tac⟩
+        refine ⟨?_, rows_trans sr2 v_post4, v_post8, hl3, by scalar_tac, by scalar_tac, ?_, by scalar_tac, ?_,
+          by scalar_tac⟩
         · unfold Rest at e2 ⊢; rw [e2]; rfl
         · intro hd hlt'
           show cell s1 _ = none
@@ -213,14 +215,14 @@ theorem close_loop_spec (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) 
       unfold Rest at e2
       refine ⟨congrArg (·.owners) e2, congrArg (·.members) e2, congrArg (·.objects) e2,
         congrArg (·.quota) e2, congrArg (·.waits) e2, congrArg (·.ipc) e2, congrArg (·.notes) e2,
-        G2, hl2, fun hd => ?_, hr2⟩
+        G2, sr2, hl2, fun hd => ?_, hr2⟩
       by_cases hlt : hd.val < sl.val
       · exact hem2 hd hlt
       · unfold cell; rw [hT]; dsimp only
         split
         · rw [List.getElem?_eq_none (by omega)]; rfl
         · rfl
-  · exact ⟨e1, G, hl, hs1, hs2, hem, hclk, hr⟩
+  · exact ⟨e1, sr, G, hl, hs1, hs2, hem, hclk, hr⟩
 
 #print axioms close_loop_spec
 
