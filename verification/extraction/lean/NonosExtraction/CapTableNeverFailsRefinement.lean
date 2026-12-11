@@ -178,15 +178,6 @@ theorem capabilities_token_types_authority_broker_CapabilityToken_can_input_sour
   all_goals first | (simp [hb]; done) | (step*; done) | (simp [hb]; cases b <;> simp <;> step*)
 
 @[step]
-theorem syscall_caps_checks_core_exec_CapabilityToken_can_getpid_never_fails (t : Token) (clock : Clock) :
-    syscall.caps.checks.core_exec.CapabilityToken.can_getpid t ⦃ _ => True ⦄ := by
-  obtain ⟨b, hb⟩ := is_valid_ok t clock
-  unfold syscall.caps.checks.core_exec.CapabilityToken.can_getpid
-  simp only [grants_spec, bind_tc_ok]
-  repeat' split
-  all_goals first | (simp [hb]; done) | (step*; done) | (simp [hb]; cases b <;> simp <;> step*)
-
-@[step]
 theorem syscall_caps_checks_drive_CapabilityToken_can_drive_read_never_fails (t : Token) (clock : Clock) :
     syscall.caps.checks.drive.CapabilityToken.can_drive_read t ⦃ _ => True ⦄ := by
   obtain ⟨b, hb⟩ := is_valid_ok t clock
@@ -600,7 +591,6 @@ theorem is_allowed_never_fails (t : Token) (n : Sys) (launcher : Bool) (clock : 
 #print axioms capabilities_token_types_authority_broker_CapabilityToken_can_dma_never_fails
 #print axioms capabilities_token_types_authority_broker_CapabilityToken_can_pio_never_fails
 #print axioms capabilities_token_types_authority_broker_CapabilityToken_can_input_source_never_fails
-#print axioms syscall_caps_checks_core_exec_CapabilityToken_can_getpid_never_fails
 #print axioms syscall_caps_checks_drive_CapabilityToken_can_drive_read_never_fails
 #print axioms syscall_caps_checks_drive_CapabilityToken_can_drive_proof_never_fails
 #print axioms syscall_caps_checks_fs_CapabilityToken_can_open_files_never_fails
