@@ -14,13 +14,17 @@ weights, listings, orders, locked stake and the token balance less what the
 two splits route differently."""
 
 import boa
+from boa.contracts.base_evm_contract import BoaError
 import pytest
 from hypothesis import event, settings, strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, invariant, precondition, rule
 
 import reference
+from eth_account import Account
+
 from conftest import load
 from market import Operator
+from vouchers import sign, voucher
 
 pytestmark = pytest.mark.skipif(not reference.available(),
                                 reason="build nox/package first: forge build --no-lint")
@@ -29,6 +33,8 @@ ACTORS = [boa.env.generate_address(f"diff{i}") for i in range(3)]
 PAYOUT = boa.env.generate_address("diffpayout")
 who = st.sampled_from(ACTORS)
 DAY = 86400
+PAYER = Account.from_key(b"\x33" * 32)
+NONE = b"\x00" * 32
 
 
 def both(name, calls):
@@ -37,7 +43,7 @@ def both(name, calls):
     for c in calls:
         try:
             out.append(("ok", c()))
-        except Exception:  # a revert, from either side
+        except BoaError:  # an EVM revert; any other error fails the test
             out.append(("revert", None))
     assert out[0][0] == out[1][0], f"{name}: vyper {out[0][0]}, reference {out[1][0]}"
     event(f"{name} {out[0][0]}")
@@ -55,6 +61,7 @@ class Pair(RuleBasedStateMachine):
                           self.v.bond.machineOf(self.op.machine)[9])
         self.listings = []
         self.orders = []
+        self.channels = []
 
     def _pay(self, side, buyer, amount):
         self.token.mint(buyer, amount)
@@ -110,6 +117,36 @@ class Pair(RuleBasedStateMachine):
         both("withdraw", [lambda: _as(PAYOUT, lambda: self.v.s.withdraw_credit(PAYOUT)),
               lambda: _as(PAYOUT, lambda: self.r.s.withdrawCredit(PAYOUT))])
 
+    @rule(amount=st.integers(0, 10**21), days=st.integers(0, 4))
+    def open(self, amount, days):
+        expiry = boa.env.evm.patch.timestamp + days * DAY
+        calls = []
+        for side in (self.v, self.r):
+            self._pay(side, PAYER.address, amount)
+            calls.append(lambda side=side: _as(PAYER.address, lambda: side.s.open(
+                PAYOUT, NONE, amount, expiry, PAYER.address)))
+        res = both("open", calls)
+        if res[0][0] == "ok":
+            self.channels.append((res[0][1], res[1][1], expiry, amount))
+
+    @precondition(lambda self: self.channels)
+    @rule(i=st.integers(0, 50), frac=st.integers(0, 110))
+    def drain(self, i, frac):
+        cv, cr, expiry, amount = self.channels[i % len(self.channels)]
+        cum = amount * frac // 100
+        calls = []
+        for side, cid in ((self.v, cv), (self.r, cr)):
+            vo = voucher(cid, PAYER.address, PAYOUT, NONE, cum, expiry)
+            calls.append(lambda side=side, vo=vo: side.s.settle(
+                [vo], [sign(PAYER.key, side.s.address, vo)]))
+        both("settle voucher", calls)
+
+    @precondition(lambda self: self.channels)
+    @rule(i=st.integers(0, 50))
+    def close(self, i):
+        cv, cr, _, _ = self.channels[i % len(self.channels)]
+        both("close", [lambda: self.v.s.close(cv), lambda: self.r.s.close(cr)])
+
     @rule(dt=st.sampled_from([1, DAY, 3 * DAY, 7 * DAY]))
     def warp(self, dt):
         boa.env.time_travel(seconds=dt)
@@ -118,7 +155,7 @@ class Pair(RuleBasedStateMachine):
     def same_state(self):
         v, r = self.v.s, self.r.s
         assert v.held() == r.held()
-        for a in ACTORS + [PAYOUT]:
+        for a in ACTORS + [PAYOUT, PAYER.address]:
             assert v.credit(a) == r.credit(a)
         e = v.epoch_now()
         assert e == r.epochNow()
@@ -130,6 +167,8 @@ class Pair(RuleBasedStateMachine):
         for ov, orf, _ in self.orders:
             a, b = v.orderOf(ov), r.orderOf(orf)
             assert tuple(a)[1:] == tuple(b)[1:]
+        for cv, cr, _, _ in self.channels:
+            assert tuple(v.channelOf(cv))[1:] == tuple(r.channelOf(cr))[1:]
         assert self.v.bond.machineOf(self.op.machine)[10] == self.r.bond.machineOf(self.op.machine)[10]
         # The token balance less what the two splits route differently.
         assert self.token.balanceOf(v.address) - v.credit(self.team) - v.pooled() == \

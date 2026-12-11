@@ -16,6 +16,8 @@ import settle_ledger
 import settle_pools
 import settle_listings
 import settle_orders
+import settle_channels
+import settle_channel_views
 from . import INoxMachineBond
 
 initializes: nox_flow
@@ -23,6 +25,8 @@ initializes: settle_ledger
 initializes: settle_pools[nox_flow := nox_flow, settle_ledger := settle_ledger]
 initializes: settle_listings
 initializes: settle_orders[nox_flow := nox_flow, settle_ledger := settle_ledger, settle_listings := settle_listings]
+initializes: settle_channels[nox_flow := nox_flow, settle_ledger := settle_ledger, settle_listings := settle_listings]
+initializes: settle_channel_views[settle_channels := settle_channels]
 
 exports: (
     nox_flow.nox,
@@ -53,6 +57,16 @@ exports: (
     settle_orders.confirm,
     settle_orders.collect,
     settle_orders.orderOf,
+    settle_channels.open,
+    settle_channels.topUp,
+    settle_channels.settle,
+    settle_channels.close,
+    settle_channels.openNonce,
+    settle_channel_views.channelOf,
+    settle_channel_views.deposited,
+    settle_channel_views.settled,
+    settle_channel_views.expiryOf,
+    settle_channel_views.closed,
 )
 
 

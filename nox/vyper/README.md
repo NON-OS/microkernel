@@ -30,11 +30,16 @@ Nothing here is deployed on any network, and nothing here has been audited.
 | `src/settle_pools.vy` | credit withdrawal, pool claims and rolls |
 | `src/settle_listings.vy` | signed listings backed by stake locked from the bond |
 | `src/settle_orders.vy` | paid and escrowed purchases: buy, confirm, collect |
+| `src/settle_channels.vy` | pay-per-use channels: open, top up, settle vouchers, close |
+| `src/settle_channel_views.vy` | the channel reads the OS makes, under the reference names |
+| `src/channel_vouchers.vy` | the meter voucher, its EIP-712 hash and signer |
+| `src/eip712_sig.vy` | EIP-712 domain and signature recovery, high s refused |
 | `src/INoxMachineBond.vyi` | the bond functions the settlement calls |
 | `src/NoxWorkSettlement.vy` | the settlement contract: the modules above, initialised once |
 | `tools/check_no_privilege.py` | fails on any privileged or upgrade path |
 | `tests/harness/` | test-only contracts: the modules initialised, a token, a bond |
 | `tests/spec.py` | the Lean specification as a Python oracle |
+| `tests/vouchers.py` | signs vouchers as the meter does (EIP-712) |
 | `tests/reference.py` | the Solidity reference deployed from its forge artifact, fee fixed at 10% |
 
 ## Build and test
@@ -62,5 +67,6 @@ CI runs the same steps in `.github/workflows/nox-vyper.yml`.
 | `test_ledger.py` | cap schedule, exact settlement credits, pull payouts, exact pool shares, rolls, fee tokens refused | `capAt_eq`, `settle_pays`, `withdraw_own` |
 | `test_no_privilege.py` | the check passes `src/` and refuses 13 privileged patterns and 500 fuzzed stored-address gates; allows per-object roles | `caller_irrelevant`, `team_no_power` |
 | `test_orders.py` | pairing with the bond, signed listings and refused statements, a paid install settled with the exact split, escrow by confirmation and by window, stake freed after delisting | `settle_pays` |
-| `test_differential.py` | 200 random sequences of 30 calls run on the Vyper contract and on the Solidity reference: the same calls revert, and held funds, every non-team credit, the creator pool and weights, listings, orders and locked stake agree. The fee split is not compared: the reference splits 10/20/70 by design, the product 30/20/50 | `split_sum` pins the split |
+| `test_channels.py` | cumulative vouchers settled with the fixed split, a replay skipped, forged, overdrawn and high-s signatures refused, top-ups, expiry, the rest refunded on close | `settle_pays` |
+| `test_differential.py` | 200 random sequences of 30 calls run on the Vyper contract and on the Solidity reference: the same calls revert, and held funds, every non-team credit, the creator pool and weights, listings, orders, channels and locked stake agree; vouchers signed for each contract are accepted by both, so their EIP-712 hashing matches. The fee split is not compared: the reference splits 10/20/70 by design, the product 30/20/50 | `split_sum` pins the split |
 | `test_ledger_invariant.py` | 300 random sequences of 40 calls: balance equals credit plus held plus pooled, held under the cap, team credit falls only on its own withdrawal | `reachable_solvent`, `reachable_held_le_cap`, `team_only_receives` |
