@@ -1,6 +1,6 @@
 # memory
 
-`src/memory/` is the memory authority of the kernel: physical frame allocation, virtual-memory paging and page tables, per-process address spaces, the global kernel heap, the IOMMU domain types, and the memory-hardening layers (KASLR, encryption, access proofs). The kernel allocates no DMA buffers itself: device memory is granted to driver capsules through the broker and `MkDmaMap`. Most of the kernel reaches it through one facade, `crate::memory::unified`, rather than the allocators underneath.
+`src/memory/` is the kernel memory authority: physical frame allocation, virtual-memory paging and page tables, per-process address spaces, the global kernel heap, the IOMMU domain types, and the memory-hardening layers (KASLR, encryption, access proofs). The kernel allocates no DMA buffers itself: device memory is granted to driver capsules through the broker and `MkDmaMap`. Most of the kernel reaches it through one facade, `crate::memory::unified`, rather than the allocators underneath.
 
 At 628 files it is the second-largest module, because each allocator, each paging operation and each protection is its own small, separately testable file. The map below groups them by job.
 

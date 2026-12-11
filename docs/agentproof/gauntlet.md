@@ -2,7 +2,7 @@
 
 The Gauntlet builds a NONOS development image that holds your agent, boots it headless with
 the IOMMU enforcing, runs the agent in the box you name, and fails when the box refused
-anything. You get a pass or a fail, the reasons, the agent output and the report of the box.
+anything. You get a pass or a fail, the reasons, the output of the agent and the report of the box.
 
 ```
 python3 tools/agentproof-gauntlet --job path/to/job-folder --out target/agentproof
@@ -15,7 +15,7 @@ booted, so nothing was judged.
 
 A folder with a `job` file and up to 15 other files, each at most 1 MiB. Name them with
 letters, digits, `.`, `_` and `-`, not starting with `.`; any other name is refused. They
-are placed in the Linux tree of the image at `/usr/share/agentproof/`, packed and verified with
+are placed in the image Linux tree at `/usr/share/agentproof/`, packed and verified with
 the rest of the store.
 
 ```
@@ -69,7 +69,7 @@ Terminal, and the IOMMU line from the kernel. The output of the agent reaches th
 - the output rows of the agent;
 - `receipt`: what the Terminal said of it, the rule as the machine showed it, whether it
   verified and what the verifier printed, and whether the flipped copy was refused;
-- `job_sha256`: SHA-256 over each file name, length and bytes, in name order;
+- `job_sha256`: SHA-256 over the name of each file, length and bytes, in name order;
 - `image_commit` and `source_commit`;
 - `keys`, which reads `test keys (development copy)`.
 

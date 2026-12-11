@@ -1,6 +1,6 @@
 # capabilities
 
-`src/capabilities/` defines the kernel capability universe (44 bits) and the signed per-process token that carries the capability word of a capsule. A capsule holds a capability word; a token proves a right; the syscall boundary resolves one against the other.
+`src/capabilities/` defines the kernel capability universe (44 bits) and the signed per-process token that carries a capsule capability word. A capsule holds a capability word; a token proves a right; the syscall boundary resolves one against the other.
 
 The 44 bits are the whole vocabulary of authority in the system. Every right a capsule can hold, and every right a syscall can demand, is one of them.
 
@@ -48,5 +48,5 @@ src/capabilities/
 
 - [Capabilities](../kernel/capabilities.md) and the [capability ABI](../abi/capabilities.md): the behavior and the published bits.
 - [syscall](syscall.md): where a capability is resolved on every call.
-- [security](security.md): the manifest verification that decides the initial word of a capsule.
+- [security](security.md): the manifest verification that decides a capsule initial word.
 - [crypto](crypto.md): the MAC and signing a token rests on.

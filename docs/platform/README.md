@@ -28,7 +28,7 @@ records.
 
 ## Testing the tool
 
-The tool parsing and figures are held on the host without a boot:
+The parsing of the tool and figures are held on the host without a boot:
 
 ```
 python3 -m pytest -q tools/nonos_records

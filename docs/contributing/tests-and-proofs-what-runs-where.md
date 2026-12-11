@@ -17,7 +17,7 @@ Part of [Tests and proofs](tests-and-proofs.md).
 | fuzz targets | the `fuzz/` directory of a few crates | `.github/workflows/fuzz.yml` |
 | QEMU boot | the `qemu` profile | `.github/workflows/ci-boot-smoke.yml` |
 
-The checks of the flake are `proofChecks`, `cargoChecks`, `profileChecks`,
+The flake checks are `proofChecks`, `cargoChecks`, `profileChecks`,
 `staticChecks` and `driftChecks`, each check its own derivation, so a failure
 names itself and a pass is cached until its inputs change
 (`tools/nix/checks.nix:303`). The comment at the top of `tools/nix/checks.nix`

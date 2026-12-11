@@ -24,7 +24,7 @@ flowchart TB
     cp --> ri["userspace::run_init()"]
 ```
 
-`microkernel_init` walks the stages in a fixed order: boot entropy first, then the architecture memory and framebuffer, firmware tables, the core services (the scheduler and the boot CPU SMP state), the VM and memory protections, extended CPU state and the crypto self-test, the platform baseline, the process runtime, and finally the other CPUs. `microkernel_main` then refuses an unchecked install or loader, waits briefly, creates the `init` process and calls `userspace::run_init`, which starts the capsules and never comes back.
+`microkernel_init` walks the stages in a fixed order: boot entropy first, then the memory of the architecture and framebuffer, firmware tables, the core services (the scheduler and the boot CPU SMP state), the VM and memory protections, extended CPU state and the crypto self-test, the platform baseline, the process runtime, and finally the other CPUs. `microkernel_main` then refuses an unchecked install or loader, waits briefly, creates the `init` process and calls `userspace::run_init`, which starts the capsules and never comes back.
 
 ## The subtree
 

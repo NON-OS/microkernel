@@ -57,7 +57,7 @@ ak <attestation key>
 
 All values are hex, and `#` starts a comment. Name at least one release and one
 supervisor, and one AK. v0 pins the AK on first use and checks no EK certificate chain, so
-a receipt never says the maker of the TPM vouched for the key.
+a receipt never says the TPM maker vouched for the key.
 
 `pin` writes the trust file a receipt verifies under, taken from that receipt: its AK, its
 PCR 8 and 9 as release `first-use`, and the supervisor that sealed its record. It writes
@@ -70,7 +70,7 @@ in its comments. Pin once, keep the file, and verify later receipts against it.
 - A record is genuine if every capsule allowed to ask for an attestation document is release
   code that asks only for a challenge it computed from a record it read. A later version
   should have the kernel compute the challenge from the record itself.
-- The launcher is the measurement nonos.prove read from the registry of the kernel for the pid
+- The launcher is the measurement nonos.prove read from the kernel registry for the pid
   that asked. The verifier checks it is one of the capsules the signed registry lists, not
   that it was that pid that asked.
 - The complete flag of the registry is not under the quote, so a receipt carries it clear and

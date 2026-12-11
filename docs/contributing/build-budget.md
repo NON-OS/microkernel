@@ -37,7 +37,7 @@ tools/build-budget.py table before.json after.json
 |---|---|
 | clean | the image into an empty nix store of its own |
 | warm | the same again, every input already in that store |
-| incremental | the same after a one-line change to the source of one capsule, put back afterwards |
+| incremental | the same after a one-line change to one capsule source, put back afterwards |
 
 Each build runs on 8 CPUs only (`--cores`), and is stopped once its
 processes together hold more than 8 GiB (`--mem-gib`), as the laptop would
@@ -49,11 +49,11 @@ passes its limit in `budget.json`, failed, or was not measured.
 
 The store must be a directory no other user can write to, not under
 `/tmp`; nix refuses a store below a world-writable directory. A new
-directory is a clean store, so the store of the host is never collected.
+directory is a clean store, so the store of the host itself is never collected.
 
 On a host without Actions, run it from a fresh clone, since the incremental
 phase touches the checkout, and give each night a new store directory so the
-clean phase starts empty. The files of an old store are read-only:
+clean phase starts empty. An old store files are read-only:
 `chmod -R u+w` before `rm -r` frees it, about 30 GB per night kept.
 
 ## Where the time goes
@@ -83,6 +83,6 @@ against its own with `--sysroot` instead of compiling the library again.
 That is off (`sharedStd`) until the receipts are regenerated with it. On, a
 capsule crates no longer list `core` as a dependency, so their
 identity, and the bytes of the capsule, differ from the `-Zbuild-std` build;
-they are the same on every build of a commit. The hash of every capsule then
+they are the same on every build of a commit. Every capsule hash then
 changes once, in the same series as the receipts, and the next seal signs
 the new hashes.

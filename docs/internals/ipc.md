@@ -2,7 +2,7 @@
 
 `src/ipc/` is the kernel message passing: byte-budgeted per-name inbox queues, MAC-authenticated messages, and the router helpers the IPC syscalls call. Capsules never share memory to talk; they send messages that wait in kernel inboxes, under a fixed byte budget that bounds how much memory all the waiting messages can hold.
 
-The budget is the load-bearing invariant: all inboxes together hold at most 96 MiB and never more than half the kernel heap, a thread group at most 8 MiB across the inboxes its own threads own, one inbox at most 16 MiB, and one sender, a whole thread group, at most half of the bytes of any one inbox and half of its messages.
+The budget is the load-bearing invariant: all inboxes together hold at most 96 MiB and never more than half the kernel heap, a thread group at most 8 MiB across the inboxes its own threads own, one inbox at most 16 MiB, and one sender, a whole thread group, at most half of any the bytes of one inbox and half of its messages.
 
 ## A message through an inbox
 
@@ -53,7 +53,7 @@ src/ipc/
 
 ## Wiring
 
-- **Called by:** the [syscall](syscall.md) IPC handlers (`send`, `recv_from`, `reply`, `proc_stdin`, private write), [kernel_core](kernel-core.md) spawn (which registers the inboxes of a capsule at install), and [userspace](userspace.md) init (the boot frame).
+- **Called by:** the [syscall](syscall.md) IPC handlers (`send`, `recv_from`, `reply`, `proc_stdin`, private write), [kernel_core](kernel-core.md) spawn (which registers a capsule inboxes at install), and [userspace](userspace.md) init (the boot frame).
 - **Calls into:** [process](process.md) for pids and peer lists, and [crypto](crypto.md) for the channel MAC (`hash.rs`). Callers copy user buffers through [usercopy](syscall.md#usercopy) before enqueuing.
 
 ## See also

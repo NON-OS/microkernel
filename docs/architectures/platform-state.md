@@ -47,7 +47,7 @@ Nothing on this page is booted yet. The SMP soak runs in [the plan](#plan) are w
 - **design.** At 50 ms the CPUs still pending get an NMI. At 2000 ms the machine stops (`wait.rs:34-64`). A failed `send_ipi` is dropped and recovered only by that 50 ms NMI (`send.rs:48`).
 - **design.** PCID and INVPCID are detected but never enabled. `enable_pcid` is reached only from `process::address_space::init`, which nothing calls ([`src/process/address_space/pcid.rs:34-39`](../../src/process/address_space/pcid.rs#L34-L39 "enable_pcid")). Every CR3 write therefore flushes every non-GLOBAL entry, which is every user entry, and that is the only reason the `active_asid` filter is sound; CR4.PGE (below) keeps only kernel entries across it. A CPU that switched away from an address space holds no tagged entries for it. Turning PCID on without changing target selection would make shootdown unsound.
 - **booted.** Kernel PTEs carry GLOBAL ([`src/memory/mmu/mmu/protect/per_cpu.rs:35`](../../src/memory/mmu/mmu/protect/per_cpu.rs#L35 "matches_boot")), and no user PTE does: the only GLOBAL mappings are that, the IOAPIC and xAPIC windows and the kernel layout sections (by audit, not enforced by the encoder). The kernel now sets CR4.PGE itself on every CPU where CPUID leaf 1 offers it, in the same bring-up that sets SMEP, SMAP and UMIP (`src/memory/mmu/mmu/protect/cr4/pge.rs`), reports it as a read-back in `ProtectionFlags::pge_enabled`, and an AP whose `pge=` differs from the boot CPU fails `matches_boot` (`protect/per_cpu.rs`). Booted under OVMF at `-smp 1`, 2, 4, 16 and 64: every `[CPU-PROT]` line reads `pge=1`, every AP online, no FATAL. `nonos-smp-pge-proof`, a boot proof in no profile, sets PGE on the boot CPU alone before the kernel looks, as firmware may (`[PGE-PROOF] boot cpu pge forced before handoff, was=0 now=1`); at `-smp 4` and 64 every CPU still ends `pge=1`. `shootdown_proofs` takes PGE per CPU (off, boot CPU only, every CPU): a full flush that is a bare CR3 write leaves the stale entry wherever PGE is set (mutant, caught for both), and the toggling flush holds for all three. Not booted: a full-flush round (`pages=0`). The trace boots sent only 1- and 16-page rounds, so the toggle runs in the host model, not yet in a booted shootdown.
-- **host-tested and booted.** `userland/shootdown_proofs` searches every interleaving of one round with the CPUs it must reach and the APs that come up, park or are abandoned during it: every configuration up to 4 CPUs, 5 CPUs for the rules of the kernel, the park path up to 3. Seven mutants are each caught. With `nonos-shootdown-trace`, each AP bring-up at `-smp 64` sent 8 kernel rounds, each reaching every other online CPU but the abandoned CPU 1 (target set `…FD`), and each returned with every acknowledgement. No boot in this set made a user-address-space round, so the asid filter is not booted, and no host test covers it.
+- **host-tested and booted.** `userland/shootdown_proofs` searches every interleaving of one round with the CPUs it must reach and the APs that come up, park or are abandoned during it: every configuration up to 4 CPUs, 5 CPUs for the kernel rules, the park path up to 3. Seven mutants are each caught. With `nonos-shootdown-trace`, the bring-up of each AP at `-smp 64` sent 8 kernel rounds, each reaching every other online CPU but the abandoned CPU 1 (target set `…FD`), and each returned with every acknowledgement. No boot in this set made a user-address-space round, so the asid filter is not booted, and no host test covers it.
 
 ### Scheduler
 
@@ -82,7 +82,7 @@ full; this section gives the state of each piece in the marks above.
 
 ### What boots in QEMU virt
 
-- **booted (CI, QEMU `virt` with GICv3 and `-cpu max`).** `ci-boot-aarch64.yml` boots thirteen cells and holds each serial log to `scripts/check_aarch64_boot.py`. With the NONOS loader under edk2 or U-Boot, the kernel takes the handoff of the loader, admits the loader against a boot-root record and enters userspace; in `esp-capsules` it verifies and spawns ramfs, keyring, entropy, crypto and vfs, and proof_io runs at EL0.
+- **booted (CI, QEMU `virt` with GICv3 and `-cpu max`).** `ci-boot-aarch64.yml` boots thirteen cells and holds each serial log to `scripts/check_aarch64_boot.py`. With the NONOS loader under edk2 or U-Boot, the kernel takes the loader handoff, admits the loader against a boot-root record and enters userspace; in `esp-capsules` it verifies and spawns ramfs, keyring, entropy, crypto and vfs, and proof_io runs at EL0.
 - **booted.** A boot without the loader, as `-kernel` starts it, reaches `[NONOS] Core ready` and stops at the bootloader check, since it has no loader evidence (`src/kernel_core/init/entry/loader_refusal.rs`).
 - **booted (`-smp` 2, 4 and 8).** Every secondary checks in (`[SMP] online=8 of 8`) and takes its own tick: each enables only its own banked timer PPI (`timer::arm_on_secondary`).
 - **design.** Parking reads Aff0 only (`MPIDR & 0xFF`, [`src/arch/aarch64/timer/preemption/install.rs:52`](../../src/arch/aarch64/timer/preemption/install.rs#L52 "arm_on_secondary")), so a core in cluster 1 with Aff0 of 0 would take the boot CPU path.
@@ -98,7 +98,7 @@ full; this section gives the state of each piece in the marks above.
 | Broadcast TLBI (`vmalle1is`, `vaae1is`, `aside1is`) | booted; the `vaae1is` operand host-tested |
 | SMMUv3 (stage 1, two-level stream table, abort by default) | host-tested (`smmu_proofs`); no cell gives `iommu=smmuv3` |
 | SMMUv2 | absent; IORT parses its nodes, and no driver takes them |
-| Device tree: memory, GIC, timer, PCIe ECAM, PL011, PL031, SMMU, `iommu-map`, `msi-map`, PSCI, CPUs, reserved memory, TPM | read from the tree of QEMU at every boot; host-tested (`fdt_proofs`) |
+| Device tree: memory, GIC, timer, PCIe ECAM, PL011, PL031, SMMU, `iommu-map`, `msi-map`, PSCI, CPUs, reserved memory, TPM | read from the QEMU tree at every boot; host-tested (`fdt_proofs`) |
 | ACPI on ARM: MADT GICC, GTDT, SPCR, IORT, PPTT, SRAT, SLIT, HMAT, DBG2 | host-tested parsers; an ACPI-only boot is refused (`src/arch/aarch64/boot/dtb_adapter/parse/acpi.rs`) |
 | UEFI loader for aarch64 | booted (`esp`, `esp-userspace`, `uboot-userspace`, `esp-capsules`) |
 | Kernel stack guards | booted (`trap-stack-overflow`, `trap-thread-stack`) |
@@ -139,7 +139,7 @@ consumer was x86_64 code were answered without `allow`:
   - a device no IOMMU unit translates is refused, and on x86 a claim without interrupt remapping is refused, except on a Standard boot with no unit in service at all, which takes the no-IOMMU posture with the consent of the person from the boot menu (and stops without it): claims go ahead unconfined and the boot says so (`src/memory/iommu/no_iommu.rs`); Hardened and Air-Gapped stop instead;
   - a virtio device must offer `ACCESS_PLATFORM`.
 
-  VT-d and AMD-Vi are both on in every image and block faulting sources. AMD-Vi has booted enforcing under QEMU `amd-iommu` (`docs/hardware/evidence/2026-10-25/seeded-iommu/`), not yet on an AMD machine. A QEMU boot with no vIOMMU, not Hardened or Air-Gapped, drives virtio-gpu unconfined under the posture, with `device DMA not confined by hardware` on the splash (`docs/release-evidence/0.9.3/gpu-no-iommu-1/`).
+  VT-d and AMD-Vi are both on in every image and block faulting sources. AMD-Vi has booted enforcing under the QEMU `amd-iommu` (`docs/hardware/evidence/2026-10-25/seeded-iommu/`), not yet on an AMD machine. A QEMU boot with no vIOMMU, not Hardened or Air-Gapped, drives virtio-gpu unconfined under the posture, with `device DMA not confined by hardware` on the splash (`docs/release-evidence/0.9.3/gpu-no-iommu-1/`).
 
 ### What a real GPU path needs
 
@@ -148,10 +148,10 @@ In order, each step inside a capsule, none in the kernel:
 1. **UEFI GOP.** It works today as the fallback. It is unaccelerated, and on most real machines it is one fixed mode.
 2. **virtio-gpu 3D under QEMU (`virtio-vga-gl`, virglrenderer on the host).** The pieces, in order:
    - Turn the 3D probe into a context per client capsule.
-   - Give each context resources: `RESOURCE_CREATE_3D` and `ATTACH_BACKING`, backed by pages from the IOMMU domain of the capsule only.
+   - Give each context resources: `RESOURCE_CREATE_3D` and `ATTACH_BACKING`, backed by pages from the capsule IOMMU domain only.
    - Pass client command streams to `SUBMIT_3D` through a validated virgl command parser, which is fuzzed. The host is also hardened, but the capsule must not forward a stream it did not check.
    - Track fences by interrupt rather than by polling.
-   - Let the compositor import the render target of a client as a scanout source.
+   - Let the compositor import a client render target as a scanout source.
 
    The command parser and the per-context resource table are the new untrusted-input surface. Each gets a proof crate, a mutant, and a fuzz target.
 3. **Intel modeset in a capsule on real hardware.** `intel_display` booted on a Gen9 to Gen12 machine with VT-d enforcing. It must survive takeover from GOP without a black screen, and recover on hotplug.
@@ -165,7 +165,7 @@ In order, each step inside a capsule, none in the kernel:
    This is the larger task. Nothing exists for it.
 5. **AMD.** Display through DCN needs the AMD documents question settled first. Command submission needs PSP and SMU firmware handling, the same shape as Intel.
 
-The hard rule through all of it: the DMA of the device is confined by the IOMMU to the domain of the capsule. Where a machine has no IOMMU in front of the GPU, the capsule gets no DMA at all.
+The hard rule through all of it: the device DMA is confined by the IOMMU to the domain of the capsule itself. Where a machine has no IOMMU in front of the GPU, the capsule gets no DMA at all.
 
 ## Plan
 
