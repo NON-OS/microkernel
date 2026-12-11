@@ -25,24 +25,26 @@
 
 use super::memo::key;
 use super::moved::image;
-use super::moved_read::read;
+use super::moved_read::{read, Image};
 use super::Engine;
 use tide_abi::{errno, Mode};
 
 impl Engine {
-    /// The image of session `id`, which is closed here. A session on a
-    /// shared prefix or asleep does not move (`EINVAL`, `EBUSY`), nor one
-    /// whose image is longer than `most` bytes, which stays open (`E2BIG`).
+    /// The image of session `id`, which is closed here. A session asleep
+    /// does not move (`EBUSY`), nor one whose image is longer than `most`
+    /// bytes, which stays open (`E2BIG`).
     pub fn depart(&mut self, id: u64, most: usize) -> Result<alloc::vec::Vec<u8>, i32> {
         let model = self.base.model_sha256;
+        let prefix = self.session_mut(id)?.spec.prefix;
+        let held = match prefix == [0; 32] {
+            true => 0,
+            false => self.prefix_tokens(&prefix).ok_or(errno::ENOENT)?.len() as u32,
+        };
         let s = self.session_mut(id)?;
-        if s.spec.prefix != [0; 32] {
-            return Err(errno::EINVAL);
-        }
         if s.asleep {
             return Err(errno::EBUSY);
         }
-        let out = image(&model, s);
+        let out = image(&model, s, held);
         if out.len() > most {
             return Err(errno::E2BIG);
         }
@@ -55,7 +57,7 @@ impl Engine {
     /// refused or the cache has no room for the request.
     pub fn arrive(&mut self, image: &[u8]) -> Result<(u64, Option<u64>), i32> {
         let n_vocab = self.cfg.n_vocab as u32;
-        let (spec, context, request) = read(&self.base.model_sha256, image)?;
+        let Image { spec, context, request, .. } = read(&self.base.model_sha256, image)?;
         let sane = |r: &super::Request| {
             let before = r.start_position as usize + r.n_input as usize;
             before + r.produced.len() == context.len()

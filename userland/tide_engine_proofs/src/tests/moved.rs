@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A session that sleeps mid-request and wakes makes the tokens and receipt
 //! A session moved between two engines mid-task makes the tokens it would
 //! have made where it was, at every cache width, and has the same
 //! receipt; it runs in one place; its next request goes on from the same
@@ -105,19 +104,14 @@ fn a_changed_or_cut_image_or_one_of_another_model_opens_nothing() {
 }
 
 #[test]
-fn a_session_on_a_prefix_or_asleep_does_not_move() {
+fn a_session_asleep_or_too_long_does_not_move() {
     let m = open("qwen3");
-    let store = Whole { file: &m.file };
-    let mut run = Resident::new(ctx(&m, &store));
     let mut e = Engine::new(m.cfg, ID);
-    let prefix = e.put_prefix(&mut run, &[1, 2, 3, 4], KvBits::F16).unwrap().0;
-    let on_prefix = e.open_session(SessionSpec { prefix, ..spec(21) }).unwrap();
-    assert_eq!(e.depart(on_prefix, usize::MAX).err(), Some(errno::EINVAL));
     let asleep = e.open_session(spec(22)).unwrap();
     e.hibernate(asleep, &mut Shelf::default()).unwrap();
     assert_eq!(e.depart(asleep, usize::MAX).err(), Some(errno::EBUSY));
     assert_eq!(e.depart(99, usize::MAX).err(), Some(errno::ENOENT));
     let long = e.open_session(spec(23)).unwrap();
     assert_eq!(e.depart(long, 1).err(), Some(errno::E2BIG), "an image past the room");
-    assert_eq!(e.status(0).sessions_alive, 3, "a session that does not move stays");
+    assert_eq!(e.status(0).sessions_alive, 2, "a session that does not move stays");
 }
