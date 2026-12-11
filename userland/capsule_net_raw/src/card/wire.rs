@@ -19,7 +19,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::{Card, HDR};
 
@@ -39,14 +39,7 @@ impl Card {
         req[16..20].copy_from_slice(&u32::try_from(body.len()).ok()?.to_le_bytes());
         req[HDR..].copy_from_slice(body);
         let mut resp = vec![0u8; room];
-        let n = mk_ipc_call_timeout(
-            self.port,
-            req.as_ptr(),
-            req.len(),
-            resp.as_mut_ptr(),
-            resp.len(),
-            CALL_MS,
-        );
+        let n = ipc_call(self.port, &req, &mut resp[..], CALL_MS);
         let resp = resp.get(..usize::try_from(n).ok()?)?;
         let word = |at: usize| resp.get(at..at + 4).map(|b| [b[0], b[1], b[2], b[3]]);
         let ok = word(0).map(u32::from_le_bytes) == Some(MAGIC)
