@@ -34,6 +34,8 @@ pub(crate) mod grant_rule;
 mod protection;
 #[path = "../../../../src/process/address_space/pte_flags.rs"]
 mod pte_flags;
+#[cfg(test)]
+mod pat_tests;
 #[allow(clippy::duplicate_mod)]
 #[path = "../../../../src/kernel_core/surface_registry/share/rights_attach.rs"]
 mod rights_attach;
