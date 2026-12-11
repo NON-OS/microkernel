@@ -71,8 +71,11 @@ fn uninstall_of_the_nonos_group_leaves_the_decoy_and_the_nix_store() {
     let before = mac.vols.clone();
     mac.vols.push(("disk3s9", "NONOS - Data", &["Data"], Some(NONOS_GROUP), None));
     mac.vols.push(("disk3s10", "NONOS", &["System"], Some(NONOS_GROUP), None));
-    let r =
-        crate::record::Record { volume: Some(uuid_of("disk3s9")), group: Some(NONOS_GROUP.into()) };
+    let r = crate::record::Record {
+        volume: Some(uuid_of("disk3s9")),
+        group: Some(NONOS_GROUP.into()),
+        ..Default::default()
+    };
     mac.files.insert(REC.into(), crate::record::render(&r).into_bytes());
     assert_eq!(uninstall(&mut mac, REC), Ok(()));
     let deletes: Vec<_> = mac.ran.iter().filter(|c| c.contains("delete")).cloned().collect();
@@ -83,10 +86,12 @@ fn uninstall_of_the_nonos_group_leaves_the_decoy_and_the_nix_store() {
 #[test]
 fn a_record_naming_the_decoy_or_macos_group_removes_nothing() {
     let mut mac = Recorded::m5();
-    let decoy = crate::record::Record { volume: Some(uuid_of(DECOY)), group: None };
+    let decoy =
+        crate::record::Record { volume: Some(uuid_of(DECOY)), group: None, ..Default::default() };
     mac.files.insert(REC.into(), crate::record::render(&decoy).into_bytes());
     assert_eq!(uninstall(&mut mac, REC), Err(Stop::Refused(Refusal::NotOurs(DECOY.into()))));
-    let macos = crate::record::Record { volume: None, group: Some(M5_GROUP.into()) };
+    let macos =
+        crate::record::Record { volume: None, group: Some(M5_GROUP.into()), ..Default::default() };
     mac.files.insert(REC.into(), crate::record::render(&macos).into_bytes());
     assert_eq!(
         uninstall(&mut mac, REC),

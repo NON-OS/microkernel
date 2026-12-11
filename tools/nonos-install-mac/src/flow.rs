@@ -112,7 +112,8 @@ pub(crate) fn default_view<M: Mac>(mac: &mut M, cs: &[Container]) -> Result<Vec<
 /// Add the NONOS volume, and record it in `record_at`. `waived` is the
 /// person explicit word that they have no Time Machine backup and go on.
 pub fn prepare<M: Mac>(mac: &mut M, waived: bool, record_at: &str) -> Result<(), Stop> {
-    if mac.read(record_at).and_then(|r| parse(&r)).is_some_and(|r| r != Record::default()) {
+    let recorded = mac.read(record_at).and_then(|r| parse(&r));
+    if recorded.as_ref().is_some_and(|r| r.volume.is_some() || r.group.is_some()) {
         return Err(Stop::Refused(Refusal::AlreadyThere(record_at.to_owned())));
     }
     let sys = running(mac)?;
@@ -182,7 +183,8 @@ fn record_added<M: Mac>(
     let added =
         now.iter().flat_map(|c| &c.volumes).find(|v| v.name == VOLUME_NAME && !known(&v.uuid));
     let uuid = added.ok_or(Stop::Unreadable("the added NONOS volume"))?.uuid.clone();
-    let record = Record { volume: Some(uuid.clone()), group: None };
+    let kept = mac.read(record_at).and_then(|r| parse(&r)).unwrap_or_default();
+    let record = Record { volume: Some(uuid.clone()), group: None, ..kept };
     if !mac.write(record_at, render(&record).as_bytes(), false) {
         mac.log(&format!(
             "the added volume is {uuid}: `diskutil apfs deleteVolume {uuid}` removes it"

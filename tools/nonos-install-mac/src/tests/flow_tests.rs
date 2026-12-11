@@ -21,7 +21,11 @@ pub const NONOS: [Vol; 2] = [
 ];
 
 pub fn record(mac: &mut Recorded, volume: Option<&str>, group: Option<&str>) {
-    let r = Record { volume: volume.map(uuid_of), group: group.map(str::to_owned) };
+    let r = Record {
+        volume: volume.map(uuid_of),
+        group: group.map(str::to_owned),
+        ..Default::default()
+    };
     mac.files.insert(REC.into(), crate::record::render(&r).into_bytes());
 }
 
@@ -45,7 +49,7 @@ fn prepare_adds_and_records_the_volume_in_the_running_container() {
     assert_eq!(mac.ran.iter().filter(|c| *c == "diskutil apfs list -plist").count(), 2);
     assert!(!mac.ran.iter().any(|c| c.contains("erase") || c.contains("resize")));
     let r = parse(&mac.files[REC]).unwrap();
-    assert_eq!(r, Record { volume: Some(uuid_of("disk3s7")), group: None });
+    assert_eq!(r, Record { volume: Some(uuid_of("disk3s7")), group: None, ..Default::default() });
     never_names_default(&mac);
 }
 

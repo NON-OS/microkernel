@@ -4,6 +4,7 @@
 //! APFSVolumeGroupID, MountPoint), and a Mac that answers from it and
 //! records every command run.
 
+use crate::disks::{whole, Partition};
 use crate::mac::{Mac, Ran};
 use plist::{Dictionary, Value};
 
@@ -52,20 +53,20 @@ pub fn xml(v: Value) -> Vec<u8> {
     out
 }
 
-pub fn apfs_list(vols: &[Vol], free: u64) -> Vec<u8> {
+pub fn apfs_list(vols: &[Vol], free: u64, store: Option<&str>) -> Vec<u8> {
     let mut refs: Vec<String> = Vec::new();
     for r in vols.iter().map(|v| container_of(v.0)) {
         if !refs.contains(&r) {
             refs.push(r);
         }
     }
-    let containers = refs.iter().map(|r| container(r, vols, free));
+    let containers = refs.iter().map(|r| container(r, vols, free, store.filter(|_| r == "disk3")));
     let mut top = Dictionary::new();
     top.insert("Containers".into(), Value::Array(containers.collect()));
     xml(Value::Dictionary(top))
 }
 
-fn container(reference: &str, vols: &[Vol], free: u64) -> Value {
+fn container(reference: &str, vols: &[Vol], free: u64, store: Option<&str>) -> Value {
     let ours = vols.iter().filter(|v| container_of(v.0) == reference);
     let volumes = ours.map(|&(dev, name, roles, _, _)| {
         let mut d = Dictionary::new();
@@ -83,7 +84,37 @@ fn container(reference: &str, vols: &[Vol], free: u64) -> Value {
     c.insert("CapacityCeiling".into(), 994_662_584_320u64.into());
     c.insert("CapacityFree".into(), free.into());
     c.insert("Volumes".into(), Value::Array(volumes.collect()));
+    if let Some(s) = store {
+        c.insert("DesignatedPhysicalStore".into(), s.into());
+    }
     Value::Dictionary(c)
+}
+
+/// `diskutil list -plist` for `parts`, each under its whole disk.
+pub fn disk_list(parts: &[Partition]) -> Vec<u8> {
+    let mut wholes: Vec<&str> = Vec::new();
+    for p in parts {
+        if !wholes.contains(&whole(&p.device)) {
+            wholes.push(whole(&p.device));
+        }
+    }
+    let disks = wholes.iter().map(|w| {
+        let ps = parts.iter().filter(|p| whole(&p.device) == *w).map(|p| {
+            let mut d = Dictionary::new();
+            d.insert("DeviceIdentifier".into(), p.device.as_str().into());
+            d.insert("Size".into(), p.size.into());
+            d.insert("Content".into(), p.content.as_str().into());
+            d.insert("DiskUUID".into(), p.uuid.as_str().into());
+            Value::Dictionary(d)
+        });
+        let mut d = Dictionary::new();
+        d.insert("DeviceIdentifier".into(), (*w).into());
+        d.insert("Partitions".into(), Value::Array(ps.collect()));
+        Value::Dictionary(d)
+    });
+    let mut top = Dictionary::new();
+    top.insert("AllDisksAndPartitions".into(), Value::Array(disks.collect()));
+    xml(Value::Dictionary(top))
 }
 
 /// `diskutil apfs listVolumeGroups -plist` for `vols`: each volume with a
@@ -163,6 +194,13 @@ pub struct Recorded {
     /// `diskutil info -plist /` as recorded on a machine, in place of the
     /// built snapshot.
     pub root: Option<Vec<u8>>,
+    /// The disks' partitions, and macOS container physical store.
+    pub parts: Vec<Partition>,
+    pub store: Option<String>,
+    /// resizeContainer fails, changing nothing.
+    pub resize_fails: bool,
+    /// The size of the store before any resize, for growing it back.
+    full: u64,
     pub logged: Vec<String>,
 }
 
@@ -181,6 +219,10 @@ impl Recorded {
             add_fails: None,
             unlock_swaps: false,
             root: None,
+            parts: Vec::new(),
+            store: None,
+            resize_fails: false,
+            full: 0,
             logged: Vec::new(),
         }
     }
@@ -214,7 +256,35 @@ impl Recorded {
         let free = list.iter().find(|c| c.reference == "disk3").unwrap().free;
         let mut mac = Recorded::new(&vols, free, true);
         mac.root = Some(M5_ROOT.to_vec());
+        mac.parts = crate::disks::partitions(M5_DISKS).unwrap();
+        mac.store = list.iter().find(|c| c.reference == "disk3").unwrap().store.clone();
+        mac.full = mac.parts.iter().find(|p| Some(&p.device) == mac.store.as_ref()).unwrap().size;
         mac
+    }
+
+    fn resize(&mut self, dev: &str, size: &str) -> Option<Vec<u8>> {
+        let size: u64 = size.parse().ok()?;
+        let full = self.full;
+        let store = self.parts.iter_mut().find(|p| p.device == dev)?;
+        if self.resize_fails || size > full {
+            return None;
+        }
+        store.size = if size == 0 { full } else { size };
+        Some(Vec::new())
+    }
+
+    fn add_part(&mut self, after: &str, kind: &str, size: &str) -> Option<Vec<u8>> {
+        let at = self.parts.iter().position(|p| p.device == after)?;
+        let disk = whole(after).to_owned();
+        let n = self.parts.iter().filter(|p| whole(&p.device) == disk).count() + 1;
+        let part = Partition {
+            device: format!("{disk}s{n}"),
+            size: size.parse().ok()?,
+            content: kind.trim_matches('%').to_owned(),
+            uuid: format!("00000000-0000-4000-9000-{n:012}"),
+        };
+        self.parts.insert(at + 1, part);
+        Some(Vec::new())
     }
 }
 
@@ -238,7 +308,19 @@ impl Mac for Recorded {
             ("diskutil", ["info", "-plist", dev]) => {
                 self.vols.iter().find(|v| v.0 == *dev).map(info_of)
             }
-            ("diskutil", ["apfs", "list", "-plist"]) => Some(apfs_list(&self.vols, self.free)),
+            ("diskutil", ["apfs", "list", "-plist"]) => {
+                Some(apfs_list(&self.vols, self.free, self.store.as_deref()))
+            }
+            ("diskutil", ["list", "-plist"]) => Some(disk_list(&self.parts)),
+            ("diskutil", ["apfs", "resizeContainer", dev, size]) => self.resize(dev, size),
+            ("diskutil", ["addPartition", after, kind, "%noformat%", size]) => {
+                self.add_part(after, kind, size)
+            }
+            ("diskutil", ["eraseVolume", "free", "free", dev]) => {
+                let n = self.parts.len();
+                self.parts.retain(|p| p.device != *dev);
+                (self.parts.len() < n).then(Vec::new)
+            }
             ("diskutil", ["apfs", "listVolumeGroups", "-plist"]) => Some(volume_groups(&self.vols)),
             ("diskutil", ["apfs", "addVolume", "disk3", "APFS", "NONOS"])
                 if self.add_fails.is_some() =>

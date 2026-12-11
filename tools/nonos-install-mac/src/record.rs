@@ -11,6 +11,11 @@ pub struct Record {
     pub volume: Option<String>,
     /// The volume group of the NONOS install, from `stage`.
     pub group: Option<String>,
+    /// From `partition`: the GPT UUIDs of macOS container physical store
+    /// it shrank, and of the boot and data partitions it added.
+    pub store: Option<String>,
+    pub boot: Option<String>,
+    pub data: Option<String>,
 }
 
 /// An APFS UUID as diskutil prints it: 8-4-4-4-12 hex digits.
@@ -31,6 +36,9 @@ pub fn parse(text: &[u8]) -> Option<Record> {
         let slot = match key {
             "volume" => &mut r.volume,
             "group" => &mut r.group,
+            "store" => &mut r.store,
+            "boot" => &mut r.boot,
+            "data" => &mut r.data,
             _ => return None,
         };
         if slot.replace(uuid.to_owned()).is_some() {
@@ -42,7 +50,14 @@ pub fn parse(text: &[u8]) -> Option<Record> {
 
 pub fn render(r: &Record) -> String {
     let mut out = String::new();
-    for (key, v) in [("volume", &r.volume), ("group", &r.group)] {
+    let all = [
+        ("volume", &r.volume),
+        ("group", &r.group),
+        ("store", &r.store),
+        ("boot", &r.boot),
+        ("data", &r.data),
+    ];
+    for (key, v) in all {
         if let Some(uuid) = v {
             out.push_str(&format!("{key} {uuid}\n"));
         }
