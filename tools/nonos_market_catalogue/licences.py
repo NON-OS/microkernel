@@ -32,7 +32,7 @@ ALLOWED = frozenset((
     "Zlib", "curl", "blessing",
 ))
 # Exceptions only ever widen what a licence allows.
-EXCEPTIONS = frozenset(("OpenSSL-Exception", "GCC-exception-2.0", "Classpath-exception-2.0"))
+EXCEPTIONS = frozenset(("OpenSSL-Exception", "GCC-exception-2.0", "Classpath-exception-2.0", "LLVM-exception"))
 JOINS = frozenset(("AND", "OR", "WITH"))
 
 

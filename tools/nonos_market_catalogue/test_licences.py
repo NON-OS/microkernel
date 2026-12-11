@@ -28,7 +28,7 @@ class Licences(unittest.TestCase):
     def test_the_index_s_spellings_are_read(self):
         for expr in ("MIT", "MIT Apache-2.0", "MIT OR Unlicense", "BSD-3-Clause AND GPL-2.0-or-later",
                      "GPL-3.0-or-later WITH OpenSSL-Exception", "(MIT OR Apache-2.0) AND Zlib",
-                     "GPL-2.0-only WITH GCC-exception-2.0", "Vim", "blessing"):
+                     "GPL-2.0-only WITH GCC-exception-2.0", "Apache-2.0 WITH LLVM-exception", "Vim", "blessing"):
             self.assertTrue(redistributable(expr), expr)
 
     def test_one_unknown_name_refuses_the_whole_expression(self):

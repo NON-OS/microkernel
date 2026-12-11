@@ -6,5 +6,11 @@
   {"package": "python3", "licence": "PSF-2.0", "mask": "FILES_HOME EXEC TTY", "name": "Python",
    "text": "The Python 3 interpreter and its standard library, with pip for installing wheels you already have. Run scripts and build projects in your home. It runs in its own box, with no network, so pip installs only from files on this machine."},
   {"package": "nodejs", "licence": "MIT", "mask": "FILES_HOME EXEC TTY JIT", "name": "Node.js",
-   "text": "The Node.js JavaScript runtime with npm: run scripts and build projects in your home. Its engine compiles JavaScript as it runs, so its box allows that; it has no network, so npm installs only from packages already on this machine, and no other files."}
+   "text": "The Node.js JavaScript runtime with npm: run scripts and build projects in your home. Its engine compiles JavaScript as it runs, so its box allows that; it has no network, so npm installs only from packages already on this machine, and no other files."},
+  {"package": "go", "licence": "BSD-3-Clause", "mask": "FILES_HOME EXEC TTY", "name": "Go",
+   "text": "The Go toolchain, with gcc and binutils for cgo: build and test Go modules in your home, on this machine. It runs in its own box, with no network, so go builds only from modules already in your home or its cache, and it starts only its own tools; it has no other files."},
+  {"package": "rust", "licence": "Apache-2.0 OR MIT", "mask": "FILES_HOME EXEC TTY", "name": "Rust",
+   "text": "The Rust compiler and cargo, with gcc to link: build Rust crates in your home, on this machine. It runs in its own box, with no network, so cargo builds only from crates already vendored or in its registry cache in your home, and it starts only its own tools; it has no other files."},
+  {"package": "clang17", "licence": "Apache-2.0 WITH LLVM-exception", "mask": "FILES_HOME EXEC TTY", "name": "Clang",
+   "text": "The Clang C and C++ compilers with lld, binutils and the musl C library's headers: build C and C++ programs from source in your home, on this machine, with no network. It runs in its own box, which reaches your home and starts the compiler's own tools; it has no network and no other files."}
 ]}

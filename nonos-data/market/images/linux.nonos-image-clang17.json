@@ -1,0 +1,256 @@
+{
+  "format": "nonos.app-image-entry.v2",
+  "listing_id": "linux.nonos-image-clang17",
+  "name": "clang17",
+  "version": "17.0.6-r1",
+  "release_id": "nonos-image-clang17@17.0.6-r1",
+  "measurement": "c81d9320556e5a0b2157bf94657273c1d15b9728295cf7efce68db6afddcdf8f",
+  "package_hash": "c81d9320556e5a0b2157bf94657273c1d15b9728295cf7efce68db6afddcdf8f",
+  "package_url": "http://mirror.nonos.software:80/linux/c81d9320556e5a0b2157bf94657273c1d15b9728295cf7efce68db6afddcdf8f.chunks",
+  "image_url": "http://mirror.nonos.software:80/linux/c81d9320556e5a0b2157bf94657273c1d15b9728295cf7efce68db6afddcdf8f.image",
+  "image_size": 101711877,
+  "list_size": 832,
+  "chunk": 4194304,
+  "publisher_signature": "",
+  "packages": [
+    "clang17-17.0.6-r1",
+    "libstdc++-13.2.1_git20240309-r1",
+    "libgcc-13.2.1_git20240309-r1",
+    "musl-1.2.5-r4",
+    "clang17-libs-17.0.6-r1",
+    "llvm17-libs-17.0.6-r2",
+    "zstd-libs-1.5.6-r0",
+    "zlib-1.3.2-r0",
+    "libxml2-2.12.10-r0",
+    "xz-libs-5.8.3-r0",
+    "libffi-3.4.6-r0",
+    "clang17-headers-17.0.6-r1",
+    "musl-dev-1.2.5-r4",
+    "llvm17-linker-tools-17.0.6-r2",
+    "libstdc++-dev-13.2.1_git20240309-r1",
+    "gcc-13.2.1_git20240309-r1",
+    "mpfr4-4.2.1-r0",
+    "gmp-6.3.0-r1",
+    "mpc1-1.3.1-r1",
+    "isl25-0.25-r2",
+    "libgomp-13.2.1_git20240309-r1",
+    "libatomic-13.2.1_git20240309-r1",
+    "binutils-2.42-r1",
+    "jansson-2.14-r4",
+    "fortify-headers-1.1-r3",
+    "lld-17.0.6-r0",
+    "scudo-malloc-17.0.6-r0",
+    "lld-libs-17.0.6-r0"
+  ],
+  "members": [
+    {
+      "name": "clang17",
+      "codec": "xz",
+      "stored": 174092,
+      "raw": 1136640
+    },
+    {
+      "name": "libstdc++",
+      "codec": "xz",
+      "stored": 698576,
+      "raw": 2713600
+    },
+    {
+      "name": "libgcc",
+      "codec": "xz",
+      "stored": 53608,
+      "raw": 153600
+    },
+    {
+      "name": "musl",
+      "codec": "xz",
+      "stored": 354544,
+      "raw": 665600
+    },
+    {
+      "name": "clang17-libs",
+      "codec": "xz",
+      "stored": 17988756,
+      "raw": 66858496
+    },
+    {
+      "name": "clang17-libs.p2",
+      "codec": "xz",
+      "stored": 3227412,
+      "raw": 15599616
+    },
+    {
+      "name": "llvm17-libs",
+      "codec": "xz",
+      "stored": 21126636,
+      "raw": 66853888
+    },
+    {
+      "name": "llvm17-libs.p2",
+      "codec": "xz",
+      "stored": 11341244,
+      "raw": 66849280
+    },
+    {
+      "name": "llvm17-libs.p3",
+      "codec": "xz",
+      "stored": 3315048,
+      "raw": 16363520
+    },
+    {
+      "name": "zstd-libs",
+      "codec": "xz",
+      "stored": 307440,
+      "raw": 727040
+    },
+    {
+      "name": "zlib",
+      "codec": "xz",
+      "stored": 48108,
+      "raw": 112640
+    },
+    {
+      "name": "libxml2",
+      "codec": "xz",
+      "stored": 419068,
+      "raw": 1116160
+    },
+    {
+      "name": "xz-libs",
+      "codec": "xz",
+      "stored": 102696,
+      "raw": 235520
+    },
+    {
+      "name": "libffi",
+      "codec": "xz",
+      "stored": 14740,
+      "raw": 51200
+    },
+    {
+      "name": "clang17-headers",
+      "codec": "xz",
+      "stored": 636824,
+      "raw": 12759040
+    },
+    {
+      "name": "musl-dev",
+      "codec": "xz",
+      "stored": 2640212,
+      "raw": 10383360
+    },
+    {
+      "name": "llvm17-linker-tools",
+      "codec": "xz",
+      "stored": 58236,
+      "raw": 215040
+    },
+    {
+      "name": "libstdc++-dev",
+      "codec": "xz",
+      "stored": 2235356,
+      "raw": 22128640
+    },
+    {
+      "name": "gcc",
+      "codec": "xz",
+      "stored": 12804708,
+      "raw": 58144256
+    },
+    {
+      "name": "gcc.p2",
+      "codec": "xz",
+      "stored": 9937520,
+      "raw": 37383168
+    },
+    {
+      "name": "gcc.p3",
+      "codec": "xz",
+      "stored": 9326964,
+      "raw": 33113088
+    },
+    {
+      "name": "mpfr4",
+      "codec": "xz",
+      "stored": 255800,
+      "raw": 675840
+    },
+    {
+      "name": "gmp",
+      "codec": "xz",
+      "stored": 190568,
+      "raw": 440320
+    },
+    {
+      "name": "mpc1",
+      "codec": "xz",
+      "stored": 40764,
+      "raw": 133120
+    },
+    {
+      "name": "isl25",
+      "codec": "xz",
+      "stored": 653864,
+      "raw": 2129920
+    },
+    {
+      "name": "libgomp",
+      "codec": "xz",
+      "stored": 119928,
+      "raw": 327680
+    },
+    {
+      "name": "libatomic",
+      "codec": "xz",
+      "stored": 7356,
+      "raw": 40960
+    },
+    {
+      "name": "binutils",
+      "codec": "xz",
+      "stored": 2054244,
+      "raw": 9728000
+    },
+    {
+      "name": "jansson",
+      "codec": "xz",
+      "stored": 20420,
+      "raw": 61440
+    },
+    {
+      "name": "fortify-headers",
+      "codec": "xz",
+      "stored": 5336,
+      "raw": 61440
+    },
+    {
+      "name": "lld",
+      "codec": "xz",
+      "stored": 6712,
+      "raw": 143360
+    },
+    {
+      "name": "scudo-malloc",
+      "codec": "xz",
+      "stored": 39136,
+      "raw": 112640
+    },
+    {
+      "name": "lld-libs",
+      "codec": "xz",
+      "stored": 1503504,
+      "raw": 6318080
+    }
+  ],
+  "image_version": 2,
+  "box": {
+    "mask": [
+      "FILES_HOME",
+      "EXEC",
+      "TTY"
+    ],
+    "mask_bits": "0x148",
+    "program": "/usr/lib/llvm17/bin/clang++",
+    "program_blake3": "1e171223ed633c4936639910636e591f03e9d7423cfc43c9d7ccfbfa03560617"
+  }
+}

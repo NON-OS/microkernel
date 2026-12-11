@@ -36,10 +36,13 @@ class ImageIndex(unittest.TestCase):
         listed = entries(IMAGES, KEY, 1000, ROOT)
         ids = sorted(e["listing_id"] for e in listed)
         self.assertEqual(ids, [
+            "linux.nonos-image-clang17",
             "linux.nonos-image-gcc",
+            "linux.nonos-image-go",
             "linux.nonos-image-libreoffice",
             "linux.nonos-image-nodejs",
             "linux.nonos-image-python3",
+            "linux.nonos-image-rust",
             "linux.nonos-image-telegram-desktop",
         ])
         for e in listed:
@@ -50,7 +53,7 @@ class ImageIndex(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             cat = Path(d) / "catalogue.json"
             cat.write_text(json.dumps({"schema_version": 4, "entries": []}))
-            self.assertEqual(add(cat, IMAGES, KEY, 1000, ROOT), 5)
+            self.assertEqual(add(cat, IMAGES, KEY, 1000, ROOT), 8)
             with self.assertRaises(ValueError):
                 add(cat, IMAGES, KEY, 1000, ROOT)
 
