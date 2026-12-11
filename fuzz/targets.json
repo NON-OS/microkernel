@@ -193,6 +193,11 @@
       "target": "rtl8169_rx"
     },
     {
+      "crate": "userland/cdc_ncm_proofs",
+      "target": "cdc_ncm_ntb",
+      "seed": true
+    },
+    {
       "crate": "userland/mio_ready_proofs",
       "target": "mio_ready_parse"
     },

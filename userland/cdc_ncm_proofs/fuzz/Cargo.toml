@@ -1,0 +1,27 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Fuzz target for the CDC-NCM receive path: an NTB as the device sends it,
+# walked by the NTH of the driver and NDP readers and handed up by its recv.
+[package]
+name = "cdc_ncm_proofs-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+cdc_ncm_proofs = { path = "..", features = ["fuzzing"] }
+nonos_usbnet = { package = "usbnet_proofs", path = "../../usbnet_proofs" }
+
+[[bin]]
+name = "cdc_ncm_ntb"
+path = "fuzz_targets/cdc_ncm_ntb.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

@@ -14,8 +14,9 @@ mod align_tests;
 mod bind_tests;
 #[cfg(test)]
 mod bind_variant_tests;
-#[cfg(test)]
-mod device;
+/// The scripted NCM device, public to the fuzz targets under `fuzzing`.
+#[cfg(any(test, feature = "fuzzing"))]
+pub mod device;
 #[cfg(test)]
 mod function_tests;
 #[cfg(test)]
@@ -40,8 +41,8 @@ mod ntb_sweep;
 mod ntb_sweep_tests;
 #[cfg(test)]
 mod rx_tests;
-#[cfg(test)]
-mod spec;
+#[cfg(any(test, feature = "fuzzing"))]
+pub mod spec;
 #[cfg(test)]
 mod tx_size_tests;
 #[cfg(test)]
