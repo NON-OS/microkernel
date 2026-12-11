@@ -4,55 +4,37 @@ Date: Mon, 7 Dec 2026 14:36:13 +0000
 Subject: [PATCH] runtime: exit ends the whole process with MkExitGroup on
  nonos
 
-exit called MkKill on each thread it had started and then MkExit on
-itself. MkKill refuses a thread the caller did not start, the first one
-among them, so an exit from any other thread left the first one alive: an
-unrecovered panic on another goroutine printed its stack and then the
-program hung. exit now calls MkExitGroup (MEXG, 0x4758454D), which ends
-every other live thread of the process, the first one included, then the
-caller, with the code the parent reads. On a kernel without it the call
-answers an error and exit falls back to what it did before.
+exit ended every thread it had started with MkKill and handed its code
+to the first thread when called on another one, which then ended the
+process at its next wait. exit now first calls MkExitGroup (MEXG,
+0x4758454D), which ends every other live thread of the process, the
+first one included, then the caller, with the code the parent reads. On
+a kernel without it the call answers an error and exit falls back to
+the hand-over.
 ---
- src/runtime/os_nonos.go | 19 +++++++++++--------
- 1 file changed, 11 insertions(+), 8 deletions(-)
+ src/runtime/os_nonos.go | 8 ++++++++
+ 1 file changed, 8 insertions(+)
 
 diff --git a/src/runtime/os_nonos.go b/src/runtime/os_nonos.go
-index a29a436f..32a6c11b 100644
 --- a/src/runtime/os_nonos.go
 +++ b/src/runtime/os_nonos.go
-@@ -24,6 +24,7 @@ import (
- // System call numbers, from abi/syscalls.toml.
- const (
+@@ -26,2 +26,3 @@
  	_SYS_MEXT = 0x5458454D // MkExit(code)
 +	_SYS_MEXG = 0x4758454D // MkExitGroup(code)
  	_SYS_MYLD = 0x444C594D // MkYield()
- 	_SYS_MFTW = 0x5754464D // MkFutexWait(vaddr, expected, timeout_ms)
- 	_SYS_MFTK = 0x4B54464D // MkFutexWake(vaddr, count)
-@@ -279,17 +280,19 @@ func syscall_now() (sec int64, nsec int32) {
- 
- // exit ends the process with code.
+@@ -285,2 +286,8 @@
  //
--// MkExit ends the calling thread only, and the kernel does not yet end
--// a thread group when one of its threads exits (the fix is asked of the
--// kernel). Until it does, exit first ends every other thread this one
--// may end: MkKill succeeds on a thread whose parent is the caller and
--// refuses the rest. The main goroutine stays on the first thread for
--// the life of the program (see runtime.main), so an exit from it ends
--// every thread the program started through that thread, and the code
--// is what the parent's MkWait reads.
 +// MkExitGroup ends every other live thread of the process, the first one
 +// among them, then the caller, so an exit from any thread (a panic on
 +// another goroutine, os.Exit from anywhere) ends the program, and the
-+// parent reads the code with MkWait. A kernel without MkExitGroup answers it
-+// with an error; exit then ends every other thread this one may end, as
-+// MkKill allows on a thread whose parent is the caller, and itself. The
-+// main goroutine stays on the first thread for the life of the program
-+// (see runtime.main), so an exit from it ends every thread the program
-+// started through that thread.
- //
- //go:nosplit
++// parent reads the code with MkWait. A kernel without MkExitGroup answers
++// it with an error, and exit falls back to the hand-over below.
++//
+ // MkExit ends the calling thread only; the kernel ends the rest of a
+@@ -301,2 +308,3 @@
  func exit(code int32) {
 +	nonosSyscall6(_SYS_MEXG, uintptr(uint32(code)), 0, 0, 0, 0, 0)
  	self := getg().m
- 	for mp := (*m)(atomic.Loadp(unsafe.Pointer(&allm))); mp != nil; mp = mp.alllink {
- 		if mp == self || mp.procid == 0 {
+-- 
+2.47.0
+
