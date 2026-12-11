@@ -49,7 +49,14 @@ fn each_control_lights_and_acts_only_where_it_is_drawn() {
 
 #[test]
 fn a_control_with_nothing_to_act_on_never_lights_or_acts() {
-    let dim = [Control::ProxyOff, Control::ClearHistory, Control::ClearDownloads, Control::Smaller];
+    // The proxy Off control exists only with Direct; without it the row is absent.
+    let dim = [
+        #[cfg(feature = "direct-route")]
+        Control::ProxyOff,
+        Control::ClearHistory,
+        Control::ClearDownloads,
+        Control::Smaller,
+    ];
     for q in [4, 5, 6, 8] {
         let _g = at_scale(q);
         let g = geom();
