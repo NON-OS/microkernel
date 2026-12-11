@@ -6454,6 +6454,8 @@
    "userland/policy_client",
    "userland/policy_proto",
    "userland/route_proof",
+   "userland/tide_engine/src/adapt/night.rs",
+   "userland/tide_engine/src/engine/copy.rs",
    "userland/tide_engine/src/engine/memo.rs",
    "userland/tls_proofs/src/fixtures/openssl_tls12_alert.tls",
    "userland/toolkit",
