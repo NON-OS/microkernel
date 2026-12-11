@@ -23,21 +23,39 @@
 use spin::Mutex;
 
 use super::rule::{Consent, Digest};
+use super::throttle::{Refused, Throttle};
 
 /// Six digits: short to retype, a millionth a guess, one guess an ask.
 const MODULUS: u32 = 1_000_000;
 
-static CONSENT: Mutex<Consent> = Mutex::new(Consent::new());
+/// The ask, its approval and the throttle on asks, under one lock so a
+/// redeem outcome and the wait it sets cannot be separated.
+static STATE: Mutex<(Consent, Throttle)> = Mutex::new((Consent::new(), Throttle::new()));
 
-/// The generator would not answer; no fixed code stands in for one.
+/// Why no code was armed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct NoEntropy;
+pub enum AskRefused {
+    /// The generator would not answer; no fixed code stands in for one.
+    NoEntropy,
+    /// A recent wrong code: asks wait until the throttle allows one.
+    Wait,
+    /// This boot asks without an approval are spent.
+    Spent,
+}
 
 /// Arm a code for `digest` and show it, with the first eight bytes of the digest
 /// so the person can match it to what the asking program shows.
-pub fn ask(digest: Digest) -> Result<(), NoEntropy> {
-    let code = crate::crypto::rng::random_u32_secure().map_err(|_| NoEntropy)? % MODULUS;
-    CONSENT.lock().arm(digest, code);
+pub fn ask(digest: Digest) -> Result<(), AskRefused> {
+    let code =
+        crate::crypto::rng::random_u32_secure().map_err(|_| AskRefused::NoEntropy)? % MODULUS;
+    {
+        let mut state = STATE.lock();
+        state.1.admit(crate::time::timestamp_millis()).map_err(|r| match r {
+            Refused::Wait { .. } => AskRefused::Wait,
+            Refused::Spent => AskRefused::Spent,
+        })?;
+        state.0.arm(digest, code);
+    }
     crate::sys::serial::println(b"");
     crate::sys::serial::println(b"  == A HARDWARE RECEIPT ASKS TO LEAVE THIS MACHINE ==");
     let mut head = [0u8; 8];
@@ -50,12 +68,23 @@ pub fn ask(digest: Digest) -> Result<(), NoEntropy> {
     Ok(())
 }
 
-/// One try at the open ask; true when it approved `digest`.
+/// One try at the open ask; true when it approved `digest`. A wrong try
+/// at an open ask makes the next ask wait (throttle.rs).
 pub fn redeem(digest: Digest, answer: u32) -> bool {
-    CONSENT.lock().redeem(digest, answer)
+    let mut state = STATE.lock();
+    if !state.0.is_open() {
+        return false;
+    }
+    let ok = state.0.redeem(digest, answer);
+    if ok {
+        state.1.approved();
+    } else {
+        state.1.failed(crate::time::timestamp_millis());
+    }
+    ok
 }
 
 /// The check of the send path, once, for the digest approved.
 pub fn take(digest: Digest) -> bool {
-    CONSENT.lock().take(digest)
+    STATE.lock().0.take(digest)
 }

@@ -22,7 +22,9 @@
 use crate::syscall::{call_raw, N_MK_SEND_CONSENT_ASK, N_MK_SEND_CONSENT_REDEEM, N_MK_SEND_CONSENT_TAKE};
 
 /// 0 once the code is on the console; -11 (EAGAIN) when the kernel
-/// generator will not answer.
+/// generator will not answer; -16 (EBUSY) while the wait after a wrong code
+/// runs (1 s, doubling to an hour); -13 (EACCES) once this boot asks
+/// without an approval are spent.
 pub fn mk_send_consent_ask(digest: &[u8; 32]) -> i64 {
     call_raw(N_MK_SEND_CONSENT_ASK, [digest.as_ptr() as u64, 0, 0, 0, 0, 0])
 }

@@ -97,7 +97,19 @@ image carries it.
    `MkSendConsentAsk` arms a six-digit code for the digest of one receipt and the
    kernel writes it to the console alone, with the first eight of the digest
    bytes; `MkSendConsentRedeem` is one try at it, and a match approves that
-   digest once (`src/security/send_consent`). The approval is the send
+   digest once (`src/security/send_consent`). Asks are throttled, which
+   bounds the guesses of a capsule at the code: after a wrong code the next ask waits
+   1 s, doubling each time to an hour, until an approval clears it, and a
+   boot allows 64 asks that did not end in an approval (`throttle.rs`;
+   `kernel_proofs` `send_consent::throttle_tests` runs the loop of a
+   million tries and finds 64 guesses over about 52 hours, a chance of
+   64 in a million). Where the code
+   is shown: the kernel writes it to the serial console only
+   (`arch::console::write_byte`, the UART), not to the screen. A machine
+   with no serial port, the HP laptop among them, shows nobody the code,
+   so no receipt can be approved there; the send fails closed. Showing it
+   on the screen needs a kernel-drawn line that no capsule can read back,
+   which does not exist yet. The approval is the send
    path to take (`take`), those of never the caller. Built: the carrier takes it
    (see the sending path above). Open for the owner: where receipts are
    sent. `capsule_prove_fetch` `RELAY` is `None`, so nothing leaves.

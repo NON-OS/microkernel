@@ -45,6 +45,12 @@ pub enum SendFailed {
 impl SendFailed {
     pub fn message(&self) -> String {
         match self {
+            SendFailed::Ask(-16) => {
+                "a wrong code was typed a moment ago; wait, then send again".into()
+            }
+            SendFailed::Ask(-13) => {
+                "too many codes went unconfirmed since this machine started; restart it to send".into()
+            }
             SendFailed::Ask(e) => format!("the kernel would not ask for a confirmation code ({e})"),
             SendFailed::NoCode(e) => format!("no confirmation code was typed ({e})"),
             SendFailed::Code(code::Refused::Empty) => "no confirmation code was typed".into(),

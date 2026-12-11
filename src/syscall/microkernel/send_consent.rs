@@ -25,9 +25,12 @@
 //! only a capsule that can send has a use for it. ERRNO_INVAL for a null digest,
 //! ERRNO_FAULT for one the caller cannot be read from, ERRNO_AGAIN when the
 //! generator will not answer, ERRNO_PERM for a wrong code or no ask open.
+//! An ask after a wrong code waits, and a boot asks without an approval
+//! are capped (security/send_consent/throttle.rs): ERRNO_BUSY while the
+//! wait runs, ERRNO_ACCES once the cap is spent.
 
-use super::errnos::{ERRNO_AGAIN, ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM};
-use crate::security::send_consent::{ask, redeem, take, Digest};
+use super::errnos::{ERRNO_ACCES, ERRNO_AGAIN, ERRNO_BUSY, ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM};
+use crate::security::send_consent::{ask, redeem, take, AskRefused, Digest};
 
 fn digest(ptr: u64) -> Result<Digest, i64> {
     if ptr == 0 {
@@ -40,7 +43,12 @@ fn digest(ptr: u64) -> Result<Digest, i64> {
 
 pub fn sys_send_consent_ask(digest_ptr: u64) -> i64 {
     match digest(digest_ptr) {
-        Ok(d) => ask(d).map_or(ERRNO_AGAIN, |()| 0),
+        Ok(d) => match ask(d) {
+            Ok(()) => 0,
+            Err(AskRefused::NoEntropy) => ERRNO_AGAIN,
+            Err(AskRefused::Wait) => ERRNO_BUSY,
+            Err(AskRefused::Spent) => ERRNO_ACCES,
+        },
         Err(e) => e,
     }
 }

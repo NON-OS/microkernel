@@ -44,6 +44,11 @@ impl Consent {
         self.approved = None;
     }
 
+    /// True while an ask waits for its one guess.
+    pub(super) fn is_open(&self) -> bool {
+        self.asked.is_some()
+    }
+
     /// One try at the open ask: true, and the digest approved, when both the
     /// digest and the code match. The ask is closed either way, so a caller
     /// gets one guess a code.
