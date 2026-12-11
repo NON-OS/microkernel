@@ -26,7 +26,9 @@
 //! ARCH_REQ_XCOMP_PERM, declared) all say the unit is that of this process.
 
 use super::batch::{ActRow, BatchKind};
+use super::by_act::ByAct;
 use super::tiles::TILE_ROWS as TILE;
+use super::x86_out::Out;
 use super::{x86_amx_k, x86_amx_q6, x86_amx_rows};
 use super::{x86_avx2 as avx2, Kernels};
 use tide_abi::CpuClass;
@@ -47,8 +49,8 @@ fn rows16(
     unsafe {
         match kind {
             BatchKind::Q8_0 => x86_amx_rows::q8_0(w, row_bytes, acts, packed, out),
-            BatchKind::Q4K => x86_amx_k::q4_k(w, row_bytes, acts, packed, out),
-            BatchKind::Q6K => x86_amx_q6::q6_k(w, row_bytes, acts, packed, out),
+            BatchKind::Q4K => x86_amx_k::q4_k(w, row_bytes, acts, packed, Out::Rows(out)),
+            BatchKind::Q6K => x86_amx_q6::q6_k(w, row_bytes, acts, packed, Out::Rows(out)),
             BatchKind::Q5_0 => {}
         }
     }
@@ -69,6 +71,34 @@ fn rows(
     }
 }
 
+/// Whole tiles of Q4_K or Q6_K written activation by activation into
+/// `out` from weight row `first`, a tile at a time; the rest refused.
+/// `Kernels::rows_by_act` checked the lengths, and its caller promised
+/// those weight rows of `out` are this call alone.
+fn rows_by_act(
+    kind: BatchKind,
+    w: &[u8],
+    row_bytes: usize,
+    acts: &[ActRow],
+    packed: &[i8],
+    out: &ByAct,
+    first: usize,
+) -> bool {
+    for (t, w) in w.chunks(TILE * row_bytes).enumerate() {
+        let to = Out::Acts(out, first + TILE * t);
+        // SAFETY: reached only through this table, which `kernels` hands
+        // out only when the unit and AVX-512 are present and granted.
+        unsafe {
+            match kind {
+                BatchKind::Q4K => x86_amx_k::q4_k(w, row_bytes, acts, packed, to),
+                BatchKind::Q6K => x86_amx_q6::q6_k(w, row_bytes, acts, packed, to),
+                _ => return false,
+            }
+        }
+    }
+    true
+}
+
 /// One row at a time the tile unit has nothing to multiply against, so a
 /// single row takes VNNI Q8_0 and AVX-512BW K-quants: every AMX machine
 /// has both (`amx` checks VNNI first), and they give the same bits.
@@ -83,5 +113,5 @@ pub static AMX: Kernels = Kernels {
     gate: super::x86_gate::gate,
     batch: super::x86_avx2_batch::batch,
     tiles: Some(rows),
-    by_act: None,
+    by_act: Some(rows_by_act),
 };

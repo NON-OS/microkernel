@@ -23,9 +23,10 @@ use super::batch::ActRow;
 use super::tiles::TILE_ROWS as T;
 use super::x86_amx_kfold::fold_block;
 use super::x86_amx_pair::Pair;
-use super::x86_amx_rows::{store, Acc};
+use super::x86_amx_rows::Acc;
 use super::x86_amx_split::{split, HiLo};
 use super::x86_amx_tile::Tiles;
+use super::x86_out::Out;
 use crate::quant::q4_k;
 use alloc::vec::Vec;
 use core::arch::x86_64::*;
@@ -38,7 +39,7 @@ pub(super) unsafe fn q4_k(
     row_bytes: usize,
     acts: &[ActRow],
     packed: &[i8],
-    out: &mut [f32],
+    mut out: Out,
 ) {
     let blocks = row_bytes / q4_k::BLOCK;
     let len = 256 * blocks;
@@ -57,6 +58,7 @@ pub(super) unsafe fn q4_k(
     let (mut c2, mut c4): (HiLo, Pair) = ([[0; T * T]; 2], [[0; T * T]; 4]);
     for (k, pair) in groups.chunks(2).enumerate() {
         let mut acc: [Acc; 2] = [[_mm512_setzero_ps(); T]; 2];
+        pair.iter().enumerate().for_each(|(j, g)| out.warm((2 * k + j, g.len()), 0));
         for b in 0..blocks {
             let rows = &facts[T * b..T * (b + 1)];
             let at = 256 * b;
@@ -80,7 +82,7 @@ pub(super) unsafe fn q4_k(
             }
         }
         for (j, group) in pair.iter().enumerate() {
-            store(&acc[j], 2 * k + j, group.len(), acts.len(), out);
+            out.tile(&acc[j], (2 * k + j, group.len(), acts.len()), 0);
         }
     }
 }
