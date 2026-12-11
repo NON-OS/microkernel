@@ -14,12 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The gate side of the engine ABI: a request frame built, handed to
-//! the service as the message of a client would be, and the reply read.
+//! the service as the message of a client would be, and the reply read; and
+//! the model the gate opens.
 
 use crate::host::TideHost;
 use alloc::vec;
 use alloc::vec::Vec;
 use tide_abi::{read, write, Body, Frame, Op, Reader, WireError, Writer, MAX_FRAME_BYTES};
+use tide_abi::{ModelInfo, OpenModel};
+use tide_engine::catalogue::{Entry, MODELS};
 use tide_engine::service::Service;
 
 /// A call with no body: status.
@@ -60,4 +63,35 @@ pub fn call<B: Body>(
 /// The body of a reply as `B`.
 pub fn body<B: Body>(bytes: &[u8]) -> Result<B, i32> {
     B::get(&mut Reader::new(bytes)).map_err(WireError::errno)
+}
+
+/// The models of the gate, smallest first.
+const TIERS: [&str; 3] = ["qwen3-1.7b", "qwen3-4b", "qwen3-8b"];
+
+/// The first of the models of the gate larger than `mem` MiB that opens: one
+/// the disk does not carry answers ENOENT, and the next is tried.
+pub fn open_larger(
+    host: &mut TideHost,
+    s: &mut Service,
+    mem: u64,
+) -> Result<(&'static Entry, ModelInfo), (&'static str, i32)> {
+    let mut last = tide_abi::errno::ENOENT;
+    for tier in TIERS {
+        let Some(entry) = MODELS.iter().find(|e| e.tier == tier) else { continue };
+        if entry.bytes <= mem << 20 {
+            continue;
+        }
+        let sha = entry.digest().ok_or(("catalogue", tide_abi::errno::EINVAL))?;
+        let open = OpenModel {
+            model_sha256: sha,
+            fitted_sha256: [0; 32],
+            adapter_sha256: [0; 32],
+            flags: 0,
+        };
+        match call(s, host, Op::OpenModel, &open, &[]).and_then(|b| body(&b)) {
+            Ok(info) => return Ok((entry, info)),
+            Err(e) => last = e,
+        }
+    }
+    Err(("open", last))
 }
