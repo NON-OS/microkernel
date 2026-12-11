@@ -37,6 +37,7 @@ line-proofs = []
 # tables, pipe filters, the ShellOut sink), shared with a headless nsh session
 # so both run the same shell. The capsule keeps the GUI pieces and the builtins.
 nonos_shell = { path = "../nonos_shell" }
+nonos_dev = { path = "../nonos_dev" }
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_app_skeleton = { path = "../app_skeleton" }
 nonos_inflate = { path = "../inflate" }

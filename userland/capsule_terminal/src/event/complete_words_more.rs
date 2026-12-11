@@ -49,4 +49,5 @@ pub(super) const LATE: &[&[u8]] = &[
     b"rand",
     b"attest",
     b"pcr",
+    b"nonos",
 ];

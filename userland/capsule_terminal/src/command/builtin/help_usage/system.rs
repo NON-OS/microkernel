@@ -30,6 +30,11 @@ pub(crate) const SYSTEM: &[(&[u8], &[u8], &[u8])] = &[
         b"signal a process by pid, or by name as kill browser; signal 9 by default",
     ),
     (b"sys", b"sys", b"version and build identity together"),
+    (
+        b"nonos",
+        b"nonos dev new NAME LANGUAGE",
+        b"start an app of your own from a template in rust, c, go or python",
+    ),
     (b"battery", b"battery", b"charge percentage, or says so when the platform reports none"),
     (b"about", b"about", b"what this terminal is and how it reaches the rest of the system"),
     (b"version", b"version", b"the release this terminal was built in, and who signed it"),

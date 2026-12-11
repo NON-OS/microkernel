@@ -1,0 +1,35 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! `nonos dev SUBCOMMAND ...`: which subcommand, or the usage when there is
+//! none this knows.
+
+use super::new::new;
+use crate::command::output::Output;
+use crate::term::state::State;
+
+const USAGE: &[u8] = b"usage: nonos dev new NAME LANGUAGE   (rust, c, go or python)";
+
+/// Run `nonos ...` as typed; false when it did not do what was asked.
+pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
+    match args.get(1..3) {
+        Some([b"dev", b"new"]) => new(state, &args[3..]),
+        _ => {
+            Output::new(&mut state.scrollback).writeln(USAGE);
+            false
+        }
+    }
+}

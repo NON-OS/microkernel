@@ -52,6 +52,10 @@ pub(super) fn run(state: &mut State, cmd: Info, args: &[&[u8]]) {
             let ok = builtin::rand::run(&mut Output::new(&mut state.scrollback), &mut host, args);
             state.last_status = i32::from(!ok);
         }
+        Info::Nonos => {
+            let ok = builtin::dev::run(state, args);
+            state.last_status = i32::from(!ok);
+        }
         Info::Attest => {
             let ok = builtin::attest::run(&mut Output::new(&mut state.scrollback), args);
             state.last_status = i32::from(!ok);

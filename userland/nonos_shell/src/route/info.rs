@@ -35,6 +35,7 @@ pub enum Info {
     Rand,
     Attest,
     Pcr,
+    Nonos,
 }
 
 pub(crate) const NAMES: &[(&[u8], Info)] = &[
@@ -57,4 +58,5 @@ pub(crate) const NAMES: &[(&[u8], Info)] = &[
     (b"rand", Info::Rand),
     (b"attest", Info::Attest),
     (b"pcr", Info::Pcr),
+    (b"nonos", Info::Nonos),
 ];

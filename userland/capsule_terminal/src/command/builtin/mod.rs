@@ -23,6 +23,7 @@ pub mod bench;
 pub mod cap_names;
 pub mod capsules;
 pub mod clear;
+pub mod dev;
 pub mod direct_gate;
 pub mod display;
 pub mod exit_check;
