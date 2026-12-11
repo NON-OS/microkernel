@@ -507,10 +507,12 @@ let
 
   # The libc++ std/containers tests as one program (userland/capsule_libcxx_test):
   # the C library, libc++ on it, then build-libcxx-test.sh with ONLY.
+  # binutils gives the nm and objcopy that prepare-case-object.sh isolates
+  # each case with; stdenvNoCC has neither.
   libcxxTest = pkgs.stdenvNoCC.mkDerivation {
     name = "nonos-upstream-libcxx-test";
     src = src.paths [ "userland/nonos_musl" "userland/nonos_libcxx" "tools/nonos_libcxx_tests" ];
-    nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pins.cmake pkgs.ninja pkgs.gnumake pins.python ];
+    nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.binutils pins.cmake pkgs.ninja pkgs.gnumake pins.python ];
     dontConfigure = true;
     dontFixup = true;
     buildPhase = ''
