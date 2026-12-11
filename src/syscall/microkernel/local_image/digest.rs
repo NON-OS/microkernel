@@ -19,8 +19,9 @@
 
 use alloc::vec::Vec;
 
-/// A Linux program with its interpreter is comfortably inside this.
-pub(super) const MAX_ELF: usize = 128 << 20;
+/// A Linux program or library with its interpreter is inside this: at least
+/// the PROGRAM_MAX of capsule_linux (program_max.rs), which proves no larger.
+pub(super) const MAX_ELF: usize = 256 << 20;
 
 /// The most of an image the kernel holds at once.
 pub(super) const CHUNK: usize = 1 << 20;

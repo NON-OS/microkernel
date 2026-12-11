@@ -63,7 +63,7 @@ class PackSize(unittest.TestCase):
 
     def test_the_file_bound_is_the_stores(self):
         vfs = Path(__file__).resolve().parents[2] / "userland/capsule_vfs/src/store/fdtable/types.rs"
-        self.assertIn("const MAX_FILE_BYTES: usize = 1 << 27;", vfs.read_text())
+        self.assertIn("const MAX_FILE_BYTES: usize = 1 << 28;", vfs.read_text())
 
     def test_more_files_than_a_pack_holds_are_refused(self):
         # vim and its trailer are held beside the pack: two names are in it.

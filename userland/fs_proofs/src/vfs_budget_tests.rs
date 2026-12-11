@@ -24,7 +24,7 @@ const A: u32 = 40;
 const B: u32 = 41;
 const KERNEL: u32 = 0;
 const MIB: usize = 1 << 20;
-const FILE: usize = 128 * MIB; // types.rs MAX_FILE_BYTES
+const FILE: usize = 256 * MIB; // types.rs MAX_FILE_BYTES
 
 mod installs;
 mod trim;

@@ -28,7 +28,7 @@ from . import tarwalk
 MAX_PACK = 64 << 20
 MAX_ENTRIES = 65536
 # userland/capsule_vfs types.rs MAX_FILE_BYTES: a held program is one file.
-MAX_FILE = 1 << 27
+MAX_FILE = 1 << 28
 HEADER_LEN, ENTRY_LEN, DATA_ALIGN, FILE_ALIGN = 64, 48, 4096, 64
 # Version 2 (format.rs): one 16-byte digest for each 4 KiB page of each file,
 # after the names; a file of a page or more starts on a page.

@@ -23,7 +23,7 @@ from . import tarwalk
 
 # install/market/bind.rs reads a bound program through store_read(.., MAX_IMAGE),
 # which is the PROGRAM_MAX of capsule_linux (program_max.rs).
-MAX_IMAGE = 128 << 20
+MAX_IMAGE = 256 << 20
 
 
 def program(files: bytes, name: str, wanted: str = ""):
