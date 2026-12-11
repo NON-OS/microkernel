@@ -29,7 +29,7 @@ pub enum Role {
     Label = 0,
     /// JetBrains Mono, 15 px: hashes, counts, times.
     Value = 1,
-    /// JetBrains Mono, 12 px: the telemetry row.
+    /// The telemetry row: the value face, JetBrains Mono at 15 px.
     Telemetry = 2,
     /// Geist 500, 28 px: the VERIFIED line.
     Verified = 3,
@@ -37,9 +37,10 @@ pub enum Role {
     Time = 4,
 }
 
-/// The ledger faces follow the 28 of the type scale, five to a step.
+/// The ledger faces follow the 28 of the type scale, four to a step:
+/// label, value (which the telemetry row shares), verified and time.
 const FIRST: usize = 28;
-const ROLES: usize = 5;
+const ROLES: usize = 4;
 /// The optical steps in 1/1000 of the 1080 line size.
 const STEPS: [u32; 7] = [710, 830, 1000, 1170, 1330, 1600, 2000];
 
@@ -59,7 +60,13 @@ fn step() -> usize {
 }
 
 pub fn role_face(r: Role) -> Option<Face> {
-    face(FIRST + step() * ROLES + r as usize)
+    let i = match r {
+        Role::Label => 0,
+        Role::Value | Role::Telemetry => 1,
+        Role::Verified => 2,
+        Role::Time => 3,
+    };
+    face(FIRST + step() * ROLES + i)
 }
 
 /// The pen advance of `s` in 1/64 px, with `track64` after every glyph but

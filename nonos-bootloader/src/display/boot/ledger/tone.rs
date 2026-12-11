@@ -17,11 +17,7 @@
 //! The tones of the ledger: white at a few opacities over the black field,
 //! as opaque colours, and the fade a line arrives with.
 
-/// White at `pct` percent over black.
-const fn white(pct: u32) -> u32 {
-    let v = pct * 255 / 100;
-    0xFF00_0000 | v << 16 | v << 8 | v
-}
+use nonos_brand_spec::grid::frame::{white, HAIRLINE_PERCENT, MARK_PERCENT, TELEMETRY_PERCENT};
 
 /// The VERIFIED line.
 pub const WHITE: u32 = white(100);
@@ -30,13 +26,13 @@ pub const VALUE: u32 = white(92);
 /// Labels and times.
 pub const LABEL: u32 = white(55);
 /// The telemetry row and the hint.
-pub const FAINT: u32 = white(35);
+pub const FAINT: u32 = white(TELEMETRY_PERCENT);
 /// Registration marks.
-pub const REGISTER: u32 = white(25);
+pub const REGISTER: u32 = white(MARK_PERCENT);
 /// The zero before its fill reaches it.
 pub const GHOST: u32 = white(12);
 /// The column hairlines.
-pub const HAIRLINE: u32 = white(6);
+pub const HAIRLINE: u32 = white(HAIRLINE_PERCENT);
 
 /// `c` faded toward the black field to `k` / 1024 of its light.
 pub fn fade(c: u32, k: u32) -> u32 {

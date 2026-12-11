@@ -14,47 +14,43 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The field: black, the twelve column hairlines of the shared frame grid
-//! inside 96 px margins, a registration mark at each corner of the content,
-//! and the one telemetry row at the foot. Lengths are given at 1080 lines
-//! and scale with the screen.
+//! The field: black, the shared frame grid of nonos-brand-spec (grid.rs):
+//! twelve equal columns divided by hairlines inside the margins, a
+//! registration cross at each corner of the margin frame, and the one
+//! telemetry row, in capitals, above the bottom margin. Every length is
+//! given at 1080 lines and scales with the height.
 
 use super::model::Ledger;
 use super::tone::{FAINT, HAIRLINE, REGISTER};
 use crate::display::gop::{fill_rect, get_dimensions, vline};
-use crate::display::ink::{at, role_metrics, set, Role};
-use nonos_brand_spec::grid::frame::{COLUMNS, GUTTER_MILLI};
-
-/// The outer margin.
-pub fn margin() -> u32 {
-    at(96)
-}
-
-/// The left edge of the content, the width of one column with its gutter,
-/// and the gutter, in pixels.
-pub fn columns() -> (u32, u32, u32) {
-    let (w, _) = get_dimensions();
-    let m = margin();
-    let gutter = w * GUTTER_MILLI / 1000;
-    (m, (w - 2 * m + gutter) / COLUMNS, gutter)
-}
+use crate::display::ink::{at, role_metrics, set, track, Role};
+use nonos_brand_spec::grid::frame::{
+    edge, COLUMNS, MARGIN, MARK_ARM, TELEMETRY_RISE, TELEMETRY_TRACKING_MILLI,
+};
 
 pub fn draw(l: &Ledger) {
     let (w, h) = get_dimensions();
-    let (m, col, gutter) = columns();
+    let m = at(MARGIN);
+    let t = at(1).max(1);
     for i in 0..=COLUMNS {
-        let x = m + i * col - if i == 0 { 0 } else { gutter };
-        vline(x.min(w - 1), 0, h, HAIRLINE);
+        vline(edge(i, w, h).min(w - 1), 0, h, HAIRLINE);
     }
-    /* A registration mark, a cross 12 px wide, on each corner. */
-    let (arm, t) = (at(12), at(1).max(1));
+    let arm = at(MARK_ARM);
     for cx in [m, w - m] {
         for cy in [m, h - m] {
             fill_rect(cx - arm / 2, cy - t / 2, arm, t, REGISTER);
             fill_rect(cx - t / 2, cy - arm / 2, t, arm, REGISTER);
         }
     }
-    /* Telemetry sits on the bottom margin, clear of the mark at its corner. */
-    let line = role_metrics(Role::Telemetry).line;
-    set(m, h - m - line - arm, l.telemetry.as_bytes(), Role::Telemetry, FAINT, 0);
+    /* Telemetry: its baseline TELEMETRY_RISE above the bottom margin. */
+    let src = l.telemetry.as_bytes();
+    let mut caps = [0u8; 128];
+    let n = src.len().min(caps.len());
+    for (c, s) in caps.iter_mut().zip(&src[..n]) {
+        *c = s.to_ascii_uppercase();
+    }
+    let base = (h - m).saturating_sub(at(TELEMETRY_RISE));
+    let y = base.saturating_sub(role_metrics(Role::Telemetry).ascent);
+    let tr = track(Role::Telemetry, TELEMETRY_TRACKING_MILLI);
+    set(m, y, &caps[..n], Role::Telemetry, FAINT, tr);
 }
