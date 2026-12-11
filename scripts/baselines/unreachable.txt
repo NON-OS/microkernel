@@ -76,13 +76,6 @@ src/bus/pci/find.rs:25 find_device_by_id
 src/bus/pci/find.rs:99 rescan
 src/capabilities/token/validate.rs:24 is_token_signature_valid
 src/crypto/application/vault/key_vault.rs:63 generate_and_store_ed25519_keypair
-src/crypto/application/vault/key_vault.rs:74 delete_vault_key
-src/crypto/application/vault/key_vault.rs:84 list_vault_keys
-src/crypto/application/vault/random.rs:23 generate_random_bytes
-src/crypto/application/vault/string_vault.rs:32 init_vault
-src/crypto/application/vault/string_vault.rs:37 store_key
-src/crypto/application/vault/string_vault.rs:49 retrieve_key
-src/crypto/application/vault/string_vault.rs:57 list_keys
 src/crypto/asymmetric/p256/point/affine.rs:83 to_compressed
 src/crypto/asymmetric/rsa/keys.rs:121 extract_public_key
 src/crypto/asymmetric/rsa/pss.rs:191 verify_pss_sha384

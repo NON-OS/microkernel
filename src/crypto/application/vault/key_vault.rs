@@ -15,12 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The numbered key vault: `KEY_VAULT` maps ids to key pairs, with
-//! signing and public key lookups, Ed25519 pair generation and storage,
-//! deletion and listing.
+//! signing and public key lookups and Ed25519 pair generation and
+//! storage.
 
 extern crate alloc;
 use alloc::collections::BTreeMap;
-use alloc::vec::Vec;
 use spin::RwLock;
 
 use super::types::KeyEntry;
@@ -69,18 +68,4 @@ pub fn generate_and_store_ed25519_keypair() -> CryptoResult<u32> {
     store_keypair(key_id, &keypair.private, &keypair.public)?;
 
     Ok(key_id)
-}
-
-pub fn delete_vault_key(key_id: u32) -> CryptoResult<()> {
-    let mut vault = KEY_VAULT.write();
-    if let Some(mut entry) = vault.remove(&key_id) {
-        crate::crypto::util::constant_time::secure_zero(&mut entry.private_key[..]);
-        crate::crypto::util::constant_time::secure_zero(&mut entry.public_key[..]);
-        core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
-    }
-    Ok(())
-}
-
-pub fn list_vault_keys() -> Vec<u32> {
-    KEY_VAULT.read().keys().copied().collect()
 }
