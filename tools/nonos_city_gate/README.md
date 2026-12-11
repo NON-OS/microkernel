@@ -28,7 +28,7 @@ are kept beside `--out`. The gate is 60 shown per second.
 Every gate takes `--motion off`: once the City is open the gate presses Z,
 which holds the decoration of the City (smoke, steam, a climbing figure) still
 whatever the Motion setting of the desktop says, and waits for the City
-`[CITY-MOTION] off` line before it counts or shoots. A runner shoots each
+`[CITY-MOTION] off` line before it counts or shoots. A gate run shoots each
 look with motion on (the default) and off.
 
 ## Recorder

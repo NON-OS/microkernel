@@ -107,7 +107,7 @@ no image ships an old grant under new code; the seal rewrites the manifest.
 nix run.#seal -- [--profile P] [--release]
 ```
 
-Runs on the machine that holds the keys (`tools/nonos-key-ceremony`), outside
+Runs on the machine that holds the release keys, outside
 the sandbox, in the order the trust chain needs:
 
 1. the market index and the model catalogue, signed by the market operator
@@ -227,7 +227,7 @@ it with its reports.
 | `tools/nix/capsules.json`, `store.json` | what make Capsule.mk files declare, printed by `mk/60-nix.mk`; `python3 tools/nix/catalogues.py` regenerates them and `nix flake check` fails when they are stale |
 | `tools/nix/inputs.json` | what each cargo build reads, written by `python3 tools/nix/inputs.py` (What a build sees) |
 | `tools/nix/sources.txt`, `git-sources.json` | the C sources and git dependencies, by hash |
-| `tools/nonos_seal/`, `tools/nonos_qemu/` | the seal and the QEMU runner |
+| `tools/nonos_seal/`, `tools/nonos_qemu/` | the seal and the QEMU launcher |
 | `.devcontainer/` | the container path |
 | | what a machine that boots must still confirm |
 

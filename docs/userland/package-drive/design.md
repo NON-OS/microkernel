@@ -45,7 +45,8 @@ label, the serial, the domain and every root, so none of them can change
 without both signatures. `sig::at_least` refuses a serial below the floor
 the reader holds for the role of the drive as `Rollback`, so an older signed image
 cannot replace a newer one. `pack::sign::sign` writes both signatures on the
-host; `nonos-drive-pack` writes images unsigned.
+host; `nonos-drive-pack` calls it when given both `--sign-*` seed files,
+and writes the image unsigned otherwise.
 
 ## The digest tree
 
