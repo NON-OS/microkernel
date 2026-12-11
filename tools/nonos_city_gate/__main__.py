@@ -25,7 +25,9 @@ guest from the worktree --peer-at, both with --net nat; the second city
 pastes the address of the first and visits it over Nym. With --shots it takes
 a screendump of each art direction after --warm seconds. With --showcase
 --out is a directory: the desktop, each base app and the panels of the City,
-one judged screendump each with its mean frame time (showcase.py). It writes the result, the QEMU
+one judged screendump each with its mean frame time (showcase.py). With
+--direction NAME, one art direction: overview in two looks and a street frame
+(direction.py). It writes the result, the QEMU
 command, the serial log and the lines it read beside --out. Run it from the
 repository root."""
 
@@ -36,6 +38,7 @@ import sys
 from .agora import run_agora
 from .recorder import run_recorder
 from .shots import run_shots
+from .direction import run_direction
 from .run import run
 from .showcase import run_showcase
 
@@ -54,6 +57,7 @@ def main(argv=None):
     gate.add_argument("--recorder", action="store_true", help="the recorder gate, not the frame rate")
     gate.add_argument("--agora", action="store_true", help="the Agora gate between two guests")
     gate.add_argument("--shots", action="store_true", help="a screendump of each art direction")
+    gate.add_argument("--direction", help="one art direction booted: neon-noir, phosphor or glacier; --out is a directory")
     gate.add_argument("--showcase", action="store_true", help="every base app and City panel; --out is a directory")
     p.add_argument("--peer-at", help="with --agora: a second worktree the other guest runs from")
     p.add_argument("--live", type=int, default=90, help="seconds on the live city before rewinding")
@@ -67,6 +71,8 @@ def main(argv=None):
             out = run_recorder(args)
         elif args.shots:
             out = run_shots(args)
+        elif args.direction:
+            out = run_direction(args)
         elif args.showcase:
             out = run_showcase(args)
         else:
