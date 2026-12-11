@@ -18,7 +18,7 @@
 //! connection error the class of the refusal of the exit (tunnel/refusal.rs),
 //! never its message, which names the host.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 pub fn reply(msg: &[u8]) {
     super::trace::reply_bytes(msg.len());
@@ -32,5 +32,5 @@ pub fn reply(msg: &[u8]) {
     line[head.len()..head.len() + word.len()].copy_from_slice(word);
     let n = head.len() + word.len();
     line[n] = b'\n';
-    mk_debug(line.as_ptr(), n + 1);
+    debug_line(&line[..n + 1]);
 }

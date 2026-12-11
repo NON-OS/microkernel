@@ -23,7 +23,7 @@ use super::state::reset;
 use super::who::{who, Who, UNNAMED};
 use alloc::vec;
 use alloc::vec::Vec;
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply};
+use nonos_libc::{ipc_recv_from, ipc_reply};
 
 /// Largest SOCKS exchange worth buffering.
 /// Largest exchange worth buffering from a client. A relayed write can be a
@@ -42,7 +42,7 @@ pub fn run() -> ! {
     let mut reaped: i64 = i64::MIN;
     loop {
         let mut sender = 0u32;
-        let n = mk_ipc_recv_from(0, rx.as_mut_ptr(), rx.len(), 0, &mut sender);
+        let n = ipc_recv_from(0, &mut rx[..], 0, &mut sender, None);
         super::feed::reap_due();
         if n < 0 || sender == 0 {
             continue;
@@ -50,7 +50,7 @@ pub fn run() -> ! {
         super::grant::reap_due(&mut reaped);
         /* A sender without Network is served only on the grant of its family. */
         if let Some(out) = super::grant::gate(sender, &rx[..n as usize]) {
-            let _ = mk_ipc_reply(sender, out.as_ptr(), out.len());
+            let _ = ipc_reply(sender, &out);
             continue;
         }
         // A caller with nothing to say is asking whether the far end has
@@ -76,7 +76,7 @@ pub fn run() -> ! {
         // Every request is answered, including with nothing. A caller blocks
         // on its reply, so staying silent does not mean "no data", it means
         // the caller waits out its whole timeout for an answer already known.
-        let _ = mk_ipc_reply(sender, out.as_ptr(), out.len());
+        let _ = ipc_reply(sender, &out);
     }
 }
 

@@ -16,7 +16,7 @@
 
 //! Waiting for `net.nym`, answering whoever asks in the meantime.
 
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply};
+use nonos_libc::{ipc_recv_from, ipc_reply};
 
 use crate::{server, setup};
 
@@ -47,11 +47,11 @@ pub fn wait_for_setup() {
         }
         let mut sender = 0u32;
         let n =
-            mk_ipc_recv_from(OWN_INBOX, rx.as_mut_ptr(), rx.len(), RETRY_BACKOFF_MS, &mut sender);
+            ipc_recv_from(OWN_INBOX, &mut rx[..], RETRY_BACKOFF_MS, &mut sender, None);
         if n > 0 && sender != 0 {
             let got = (n as usize).min(rx.len());
             let out = server::parked(&rx[..got]);
-            let _ = mk_ipc_reply(sender, out.as_ptr(), out.len());
+            let _ = ipc_reply(sender, &out);
         }
     }
 }

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 /// Say which step of opening a tunnel refused. The client only learns the
 /// connect was rejected; no session, no exit and a failed send look identical
@@ -38,7 +38,7 @@ pub fn open_failed(step: &[u8], code: u16) {
         n += write_u16(&mut line[n..], code);
     }
     line[n] = b'\n';
-    mk_debug(line.as_ptr(), n + 1);
+    debug_line(&line[..n + 1]);
 }
 
 fn write_u16(out: &mut [u8], mut v: u16) -> usize {
@@ -80,7 +80,7 @@ pub fn step(what: &[u8], value: u64) {
     n += 1;
     n += write_u64(&mut line[n..], value);
     line[n] = b'\n';
-    mk_debug(line.as_ptr(), n + 1);
+    debug_line(&line[..n + 1]);
 }
 
 fn write_u64(out: &mut [u8], mut v: u64) -> usize {
@@ -138,7 +138,7 @@ pub fn reply_bytes(count: usize) {
 }
 
 fn say(line: &[u8]) {
-    mk_debug(line.as_ptr(), line.len());
+    debug_line(&line);
 }
 
 /// Report what kind of answer the exit sent, for one that did not decode.
