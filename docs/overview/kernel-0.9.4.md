@@ -157,7 +157,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  L["Cargo.lock<br/>nox_verify at 02e2f90"] --> NV["verify_slot<br/>nonos-boot-measure/src/gate/slot.rs"]
+  L["Cargo.lock<br/>nox_verify at 63d9cbd"] --> NV["verify_slot<br/>nonos-boot-measure/src/gate/slot.rs"]
   FL["flake.lock starks"] --> VN["stale-starks check<br/>tools/nix/vendor.nix"]
   VN --> L
   NV --> BL["loader kernel gate"]
