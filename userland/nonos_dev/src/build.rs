@@ -61,7 +61,7 @@ pub fn script(language: Language, name: &str) -> Option<String> {
     }
     Some(alloc::format!(
         "set -e; mkdir -p {WORK}; cd {WORK}; tar -xf -; \
-         export PATH={TOOLCHAIN_BIN}:$PATH CARGO_HOME=/tmp/cargo{env}; \
+         export PATH={TOOLCHAIN_BIN}:$PATH LD_LIBRARY_PATH=/pkg/lib CARGO_HOME=/tmp/cargo{env}; \
          {} 1>&2; cat {built}",
         recipe.argv.join(" ")
     ))

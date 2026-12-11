@@ -43,6 +43,7 @@ fn the_rust_run_unpacks_builds_and_writes_the_program() {
     let order = [
         "tar -xf -",
         "export PATH=/pkg/bin:$PATH",
+        "LD_LIBRARY_PATH=/pkg/lib",
         &format!("{recipe} 1>&2"),
         &format!("cat target/{TARGET}/release/hello-2"),
     ];
