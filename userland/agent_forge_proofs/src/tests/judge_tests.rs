@@ -110,3 +110,21 @@ fn the_coder_hears_of_the_testers_failure_only_when_the_reviewer_rejects() {
             && coder[1].contains("A tester's extra tests failed")
     );
 }
+
+#[test]
+fn how_often_testers_fail_green_code_is_counted_from_the_logs() {
+    let mut engine = Script::default()
+        .answer("planner", PLAN)
+        .answer("coder", GOOD)
+        .answer("tester", WRONG_TEST)
+        .answer("reviewer", APPROVE);
+    let (outcome, s) = run(&mut engine, &config(true));
+    outcome.unwrap_or_else(|e| panic!("{e}"));
+    let report = agent_forge::cli::testers(s.path()).unwrap_or_else(|e| panic!("{e}"));
+    assert!(
+        report.contains("run 1\n")
+            && report.contains("failed 1\n")
+            && report.ends_with("share 100.0%\n"),
+        "{report}"
+    );
+}

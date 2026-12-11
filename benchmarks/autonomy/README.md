@@ -44,4 +44,9 @@ testing (Q4_K_M, Q8_0 for Qwen3), through the server of llama.cpp.
   (`abi/task_graph.md` section 5); the failing test of a tester is now evidence for the reviewer, shown
   to the coder only when the reviewer rejects.
 
+How often the test of a tester fails on a change whose sealed tests all pass is measured from the
+logs with `forge testers <runs>`. On the seven runs of bench3 it was 6 of 7 such attempts (85.7%),
+with Qwen3 1.7B as the tester: a weakness of the tester, published as it is, and the reason its
+tests are evidence and not a gate.
+
 Neither stopped the rate of the run is that of the benchmark: the rate is the one a run to the end publishes.

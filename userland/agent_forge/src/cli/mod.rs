@@ -31,6 +31,7 @@ mod project;
 mod replay;
 mod run;
 mod spec;
+mod testers;
 
 pub use apply::apply;
 pub use args::Args;
@@ -45,3 +46,4 @@ pub use project::{read_project, seal_root_of};
 pub use replay::replay;
 pub use run::{config, engine, run};
 pub use spec::spec;
+pub use testers::testers;
