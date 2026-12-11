@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Enter does the next sensible thing for the selected listing: install it,
-//! wait while it installs, or open it once it has.
+//! wait while it installs, or open it once it has. An app built on this
+//! machine starts through the Terminal instead (local_start.rs).
 
 use super::channel_held::{queued, reads_channels, route, Route};
 use super::install::{ask, open, remove, Asked};
@@ -27,6 +28,10 @@ use super::state::State;
 
 /// What Enter means for the selected listing, as far as it has got.
 pub fn primary(state: &mut State) -> Option<Asked> {
+    // An app built here starts in the Terminal; it has nothing to install.
+    if let Some(asked) = state.enter_local() {
+        return Some(asked);
+    }
     let (progress, removing) = state.current().map(|l| (l.progress, l.removing))?;
     match on_enter(progress, removing) {
         Enter::Open => Some(open(state)),

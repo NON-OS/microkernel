@@ -34,6 +34,7 @@ impl State {
             asked: None,
             orders: Default::default(),
             proofs: Default::default(),
+            starting: None,
             search: super::super::search::Search::default(),
             port: 0,
             loaded: false,

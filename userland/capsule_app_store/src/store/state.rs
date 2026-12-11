@@ -39,30 +39,32 @@ pub struct State {
     /// one.
     pub asked: Option<super::install::Asked>,
     pub search: super::search::Search,
-    /// The market's port as the last catalogue fetch found it, zero for none.
-    /// Each listing's answers are asked of this port on a tick, never on a
+    /// The port of the market as the last catalogue fetch found it, zero for none.
+    /// The answers of each listing are asked of this port on a tick, never on a
     /// key or a click (`fill`).
     pub port: u32,
     /// The catalogue has been asked for. The window opens without asking,
     /// so its first frame never waits on the market.
     pub loaded: bool,
-    /// This machine's memory and where a tier's model is kept on this boot,
+    /// This machine memory and where the model of a tier is kept on this boot,
     /// read with the catalogue: which tier cards fit (`tier_fit`).
     pub memory: Option<u64>,
     pub room: crate::need::Room,
-    /// The network a tier's download would leave by now, read with the
+    /// The network the download of a tier would leave by now, read with the
     /// catalogue and on `r`.
     pub route: crate::net::Route,
     /// What the model fetcher last answered of the download it runs for a
-    /// tier's install, and when it may be asked again (`fetch_status`).
+    /// tier install, and when it may be asked again (`fetch_status`).
     pub fetch: Option<crate::status_wire::Status>,
     pub fetch_at_ms: i64,
     /// When every Linux listing is next asked where it stands (`app_tick`).
     pub others_at_ms: i64,
     /// The order a purchase became, as the meter reports it.
     pub orders: super::orders::Orders,
-    /// The proof of an installed app's run this store asks for (I-B9a).
+    /// The proof of an installed app run this store asks for (I-B9a).
     pub proofs: super::proof::Proofs,
+    /// An app built here the Terminal was asked to start, its answer awaited.
+    pub starting: Option<super::local_start::Pending>,
     /// The pointer over the content, fed by every move, press and release.
     pub pointer: Pointer,
     /// What is under the pointer, so a move repaints only when it changes.

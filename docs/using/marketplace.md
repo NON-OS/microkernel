@@ -31,7 +31,7 @@ Open `Marketplace` from the dock (the app list of the setup calls it `App store`
 | Up, Down, Page Up, Page Down, Home, End | Move through the list. |
 | Left and Right | Change tab. |
 | `/` | Search, descriptions included. |
-| Enter | The next sensible step: install, wait, or open. |
+| Enter | The next sensible step: install, wait, or open; an app built on this machine starts in the Terminal. |
 | `o` | Open an installed listing. |
 | `u` | Uninstall. |
 | `d` | Install a Qwen tier with its model downloaded directly. |
@@ -86,6 +86,8 @@ Each release must then pass eleven gates. The first six hold for every release, 
 A bond that fails says why: it is for another payee or publisher key, not active, too small, too small for its escrow price, not bought yet, or its listing on chain differs from the one shown. When the pane is too short for every row, the failing gates come first and a last line counts the rest.
 
 A listing published on this machine, of a developer key the person trusted, names `this machine` as its validator, so its two operator gates read in its own words: `index signature` says `Published and signed on this machine` and `operator validation` says `You trusted this developer key on this machine`. Every other row, and every failing row, reads as above.
+
+Such an app is not fetched or installed: it was built in `/home/nonos/NAME` and runs only through the Terminal. When its release is vouched for and every gate passes, Enter asks the Terminal (`app.terminal`) to start it in a tab, and the window says `asking the Terminal to start it` until the Terminal answers: `started in a Terminal tab`, `not built on this machine: build it with nonos dev build`, `every Terminal tab is busy: close one, then ask again`, or `the Terminal refused the name`. With no Terminal open it says `the Terminal is not running: open it, then press Enter`. A listing of a key not trusted, or with a gate failing, does not start.
 
 Passing the gates in the window decides nothing on its own. The Marketplace window only queues a request with the kernel install queue. The kernel asks `market.index` for its verdict again, refuses the install when setup turned `Linux and Qwen` off, and hands the release package hash to the installer, `app.linux.install`. Then:
 

@@ -30,6 +30,8 @@ nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_app_skeleton = { path = "../app_skeleton" }
 nonos_toolkit = { path = "../toolkit", default-features = false }
 nonos_market_proto = { path = "../market_proto" }
+# Starting an app built here: the frame to the Terminal and its answer.
+nonos_terminal_start = { path = "../nonos_terminal_start" }
 # A the commerce block of the listing, decoded for its price line.
 nonos_marketplace_abi = { path = "../marketplace_abi" }
 # The chain INSTALL_READY reads the bond of a sold listing on (v1.4.23).

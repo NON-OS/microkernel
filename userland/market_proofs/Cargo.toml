@@ -1,7 +1,7 @@
 # NØNOS userland: market_proofs
 #
-# Host proofs for the market capsule's install readiness gate, the wire
-# format its clients share (market_proto), and the marketplace window's
+# Host proofs for the install readiness gate of the market capsule, the wire
+# format its clients share (market_proto), and the marketplace window
 # pure logic. The shipped source is included through #[path], so a proof
 # here constrains the code that runs and not a copy of it.
 
@@ -20,7 +20,9 @@ path = "src/lib.rs"
 nonos_marketplace_abi = { path = "../marketplace_abi", features = ["canonical-encode"] }
 nonos_market_proto = { path = "../market_proto" }
 nonos_payment_proto = { path = "../payment_proto" }
-# The shared widgets the window's tab strip is, and the skeleton's
+# The Terminal start frames the window sends and reads (local_start.rs).
+nonos_terminal_start = { path = "../nonos_terminal_start" }
+# The shared widgets the tab strip of the window is, and the skeleton
 # EventOutcome its hover answers with, built for the host without the
 # capsule runtime.
 nonos_toolkit = { path = "../toolkit", default-features = false }

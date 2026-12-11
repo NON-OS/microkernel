@@ -48,6 +48,9 @@ pub mod gate_words;
 /* Whether the release shown names this machine as its validator. */
 #[path = "../../../capsule_app_store/src/store/vouched.rs"]
 pub mod vouched;
+/* Which listings Enter starts through the Terminal, and its answers. */
+#[path = "../../../capsule_app_store/src/store/local_start.rs"]
+pub mod local_start;
 
 /* What the store says after asking, and which listings the wallet buys. */
 #[path = "../../../capsule_app_store/src/store/asked.rs"]

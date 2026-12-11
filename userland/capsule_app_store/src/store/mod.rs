@@ -39,6 +39,8 @@ mod install_direct;
 mod install_primary;
 mod install_remove;
 mod listing;
+mod local_send;
+mod local_start;
 mod machine;
 mod manifest;
 pub mod market;

@@ -24,6 +24,7 @@ mod funded_seq;
 mod gate_words;
 mod gate_words_vouched;
 mod held_fixture;
+mod local_start;
 mod meter_fixture;
 mod meter_state;
 mod order;
