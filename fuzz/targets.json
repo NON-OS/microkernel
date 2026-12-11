@@ -523,6 +523,18 @@
     {
       "crate": "userland/apple_proofs",
       "target": "dart_unit"
+    },
+    {
+      "crate": "userland/nonos_pkg_drive",
+      "target": "pkg_header"
+    },
+    {
+      "crate": "userland/nonos_pkg_drive",
+      "target": "pkg_table"
+    },
+    {
+      "crate": "userland/nonos_pkg_drive",
+      "target": "pkg_chunks"
     }
   ],
   "not_in_ci": [

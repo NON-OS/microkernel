@@ -47,7 +47,7 @@ pub mod header;
 pub mod layout;
 mod le;
 pub mod table;
-mod table_check;
+pub mod table_check;
 pub mod table_find;
 
 #[cfg(feature = "pack")]

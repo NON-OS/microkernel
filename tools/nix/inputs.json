@@ -474,7 +474,9 @@
   "signed": []
  },
  "tools/nonos-drive-pack": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_pkg_drive/fuzz"
+  ],
   "include": [
    ".cargo",
    "tools/nonos-drive-pack",
@@ -9840,7 +9842,9 @@
   "signed": []
  },
  "userland/nonos_pkg_drive": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_pkg_drive/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/nonos_pkg_drive"
