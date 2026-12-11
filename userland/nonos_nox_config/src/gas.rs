@@ -22,6 +22,9 @@
 pub const APPROVE_GAS: u64 = 60_000;
 /// NoxSettlement open(payee, listingId, amount, expiry, reclaimTo).
 pub const OPEN_GAS: u64 = 200_000;
+/// NoxWorkSettlement buy(listingId, maxPrice): a paid install, its fee split
+/// into the pools and the creator credited.
+pub const BUY_GAS: u64 = 250_000;
 /// NoxSettlement topUp(channelId, amount) (v1.4.7).
 pub const TOPUP_GAS: u64 = 120_000;
 /// NoxSettlement close(channelId) (v1.4.7).
