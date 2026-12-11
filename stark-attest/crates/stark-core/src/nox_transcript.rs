@@ -54,16 +54,29 @@ fn id_of(values: [u64; 5]) -> [u8; 32] {
 
 pub struct NoxTranscript {
     state: [u8; 32],
+    log_domain: u32,
 }
 
 impl NoxTranscript {
-    /// A fresh transcript: the label, then the profile id, then the context
-    /// keccak256, before anything the prover commits.
-    pub fn new(context: &[u8]) -> NoxTranscript {
-        let mut t = NoxTranscript { state: keccak256(LABEL) };
+    /// A fresh transcript over an evaluation domain of `2^log_domain`
+    /// points: the label, then the profile id, the domain size and the
+    /// context keccak256, before anything the prover commits. Positions are
+    /// drawn by mask, unbiased only on a power-of-two domain, so the domain
+    /// is given as its log and refused outside `1..=MAX_LOG_DOMAIN`.
+    pub fn new(context: &[u8], log_domain: u32) -> Option<NoxTranscript> {
+        if log_domain == 0 || log_domain > MAX_LOG_DOMAIN {
+            return None;
+        }
+        let mut t = NoxTranscript { state: keccak256(LABEL), log_domain };
         t.mix(0x00, &profile_id());
+        t.mix(0x08, &(log_domain as u64).to_le_bytes());
         t.mix(0x09, &keccak256(context));
-        t
+        Some(t)
+    }
+
+    /// The size of the evaluation domain, `2^log_domain`.
+    pub fn domain(&self) -> usize {
+        1usize << self.log_domain
     }
 
     fn mix(&mut self, tag: u8, data: &[u8]) {
@@ -97,9 +110,9 @@ impl NoxTranscript {
         }
     }
 
-    /// Draw a query position in `[0, bound)`, `bound` a power of two.
-    pub fn challenge_index(&mut self, bound: usize) -> usize {
-        (self.squeeze_u64(0x04) as usize) & (bound - 1)
+    /// Draw a query position in `[0, 2^log_domain)`, unbiased by the mask.
+    pub fn challenge_index(&mut self) -> usize {
+        (self.squeeze_u64(0x04) as usize) & (self.domain() - 1)
     }
 
     /// Draw a challenge from `Fp4`, each coordinate under its own tag.
@@ -146,27 +159,49 @@ mod tests {
 
     #[test]
     fn same_inputs_same_challenges() {
-        let (mut a, mut b) = (NoxTranscript::new(b"ctx"), NoxTranscript::new(b"ctx"));
+        let (mut a, mut b) =
+            (NoxTranscript::new(b"ctx", 20).unwrap(), NoxTranscript::new(b"ctx", 20).unwrap());
         for t in [&mut a, &mut b] {
             t.absorb_digest(&[7u8; 32]);
         }
         assert_eq!(a.challenge_fp4(), b.challenge_fp4());
-        assert_eq!(a.challenge_index(1 << 20), b.challenge_index(1 << 20));
+        assert_eq!(a.challenge_index(), b.challenge_index());
     }
 
     #[test]
     fn context_changes_every_challenge() {
-        let (mut a, mut b) = (NoxTranscript::new(b"bounty 1"), NoxTranscript::new(b"bounty 2"));
+        let (mut a, mut b) = (
+            NoxTranscript::new(b"bounty 1", 20).unwrap(),
+            NoxTranscript::new(b"bounty 2", 20).unwrap(),
+        );
         assert_ne!(a.challenge_fp4(), b.challenge_fp4());
     }
 
     #[test]
     fn separate_from_the_kernel_transcript() {
-        let mut nox = NoxTranscript::new(b"");
+        let mut nox = NoxTranscript::new(b"", 24).unwrap();
         let mut kernel = Transcript::new(LABEL);
         nox.absorb_digest(&[1u8; 32]);
         kernel.absorb_digest(&[1u8; 32]);
-        assert_ne!(nox.challenge_index(1 << 30), kernel.challenge_index(1 << 30));
+        assert_ne!(nox.challenge_index(), kernel.challenge_index(1 << 24));
+    }
+
+    #[test]
+    fn domain_outside_the_profile_is_refused() {
+        assert!(NoxTranscript::new(b"", 0).is_none());
+        assert!(NoxTranscript::new(b"", MAX_LOG_DOMAIN + 1).is_none());
+        let mut t = NoxTranscript::new(b"", 5).unwrap();
+        assert_eq!(t.domain(), 32);
+        for _ in 0..256 {
+            assert!(t.challenge_index() < 32);
+        }
+    }
+
+    #[test]
+    fn the_domain_size_changes_every_challenge() {
+        let mut a = NoxTranscript::new(b"ctx", 16).unwrap();
+        let mut b = NoxTranscript::new(b"ctx", 17).unwrap();
+        assert_ne!(a.challenge_fp4(), b.challenge_fp4());
     }
 
     #[test]
@@ -188,12 +223,12 @@ mod tests {
 
     #[test]
     fn grinding_round_trips_and_binds() {
-        let mut p = NoxTranscript::new(b"pow");
-        let mut v = NoxTranscript::new(b"pow");
+        let mut p = NoxTranscript::new(b"pow", 24).unwrap();
+        let mut v = NoxTranscript::new(b"pow", 24).unwrap();
         let nonce = p.grind();
         assert!(v.verify_pow(nonce));
-        assert_eq!(p.challenge_index(1 << 24), v.challenge_index(1 << 24));
-        let mut w = NoxTranscript::new(b"pow");
+        assert_eq!(p.challenge_index(), v.challenge_index());
+        let mut w = NoxTranscript::new(b"pow", 24).unwrap();
         assert!(!w.verify_pow(nonce.wrapping_add(1)) || nonce == u64::MAX);
     }
 }

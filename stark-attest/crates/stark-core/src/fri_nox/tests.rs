@@ -57,9 +57,9 @@ fn codeword(degree: usize, seed: &mut u64) -> Vec<Fp4> {
 }
 
 fn prove(cw: &[Fp4], ctx: &[u8]) -> (NoxFriProof, Vec<usize>) {
-    let mut t = NoxTranscript::new(ctx);
+    let mut t = NoxTranscript::new(ctx, LOG_N).unwrap();
     let c = commit(cw, Fp::from_u64(7), LOG_BLOWUP, &mut t);
-    let positions: Vec<usize> = (0..16).map(|_| t.challenge_index(cw.len())).collect();
+    let positions: Vec<usize> = (0..16).map(|_| t.challenge_index()).collect();
     let queries = open(&c, &positions);
     (
         NoxFriProof { roots: c.roots, final_layer: c.final_layer, pow_nonce: c.pow_nonce, queries },
@@ -68,9 +68,9 @@ fn prove(cw: &[Fp4], ctx: &[u8]) -> (NoxFriProof, Vec<usize>) {
 }
 
 fn verify(p: &NoxFriProof, ctx: &[u8]) -> Option<(Vec<usize>, Vec<Fp4>)> {
-    let mut t = NoxTranscript::new(ctx);
+    let mut t = NoxTranscript::new(ctx, LOG_N).unwrap();
     let b = begin(p, LOG_N, LOG_BLOWUP, &mut t)?;
-    let positions: Vec<usize> = (0..16).map(|_| t.challenge_index(1 << LOG_N)).collect();
+    let positions: Vec<usize> = (0..16).map(|_| t.challenge_index()).collect();
     let values = check(&b, p, Fp::from_u64(7), &positions)?;
     Some((positions, values))
 }
