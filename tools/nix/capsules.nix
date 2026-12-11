@@ -87,6 +87,43 @@ let
     '';
   };
 
+  # std, alloc and core compiled for the NONOS target from the std of this tree,
+  # with nonos_rt.o and the spec of the target beside them: the sysroot that
+  # `nonos dev build` compiles against on the machine, where there is no
+  # -Zbuild-std. Only the pinned nightly that built these can read them, which
+  # is the rustc the device toolchain carries (rustNative, rust-native.nix).
+  sysroot = build {
+    name = "nonos-sysroot";
+    src = source "toolchain/nonos-sysroot";
+    lockFiles = [ (src.root + "/toolchain/nonos-sysroot/Cargo.lock") ];
+    rust = rustStd;
+    script = ''
+      cd toolchain/nonos-sysroot
+      cargo build --frozen --release --target ../../${targetJson} \
+        -Zbuild-std=std,panic_abort -Zbuild-std-features=compiler-builtins-mem \
+        --config 'target.${userTarget}.rustflags=["-Clink-arg=${rt}/nonos_rt.o"]'
+      lib=$out/lib/rustlib/${userTarget}/lib
+      mkdir -p $lib
+      # cargo leaves each of the crates of std in deps/ under two names, the same
+      # bytes; rustc would see two candidates for one crate, so one is kept.
+      for f in target/${userTarget}/release/deps/lib*.rlib; do
+        crate=$(basename $f | sed 's/-[0-9a-f]*\.rlib$//')
+        case "$crate" in libnonos_sysroot) continue ;; esac
+        # A loop over the glob, as the builder bash runs with nullglob and
+        # has no compgen: an ls of no match would list the directory instead.
+        kept=
+        for g in $lib/$crate-*.rlib; do [ -e "$g" ] && kept=1; done
+        [ -n "$kept" ] || cp $f $lib/
+      done
+      n=$(ls $lib | grep -c '^libstd-[0-9a-f]*\.rlib$' || true)
+      [ "$n" = 1 ] || { echo "nonos-sysroot: $n copies of std in $lib:"; ls $lib; exit 1; }
+      # rustc names a target from the file name of its spec, and finds its sysroot
+      # under lib/rustlib/<that name>, so the spec keeps the name of the target.
+      cp ../../${targetJson} $out/lib/rustlib/${userTarget}/${userTarget}.json
+      cp ${rt}/nonos_rt.o $out/lib/rustlib/${userTarget}/nonos_rt.o
+    '';
+  };
+
   # The market index and the model catalogue are signed by the market
   # operator, so the capsules embed the signed files a maintainer commits under
   # nonos-data/. Without them the capsules embed nothing, as make does without
@@ -447,6 +484,6 @@ let
   withDev = builtins.filter (e: devFeatures ? ${e.slug}) catalogue;
 in
 {
-  inherit catalogue rustStd mkRustStd rt upstream bySlug goNonos goStdTests;
+  inherit catalogue rustStd mkRustStd rt sysroot upstream bySlug goNonos goStdTests;
   bySlugDev = bySlug // lib.listToAttrs (map (e: lib.nameValuePair e.slug (compiled (devOf e))) withDev);
 }

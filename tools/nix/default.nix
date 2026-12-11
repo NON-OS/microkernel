@@ -127,6 +127,7 @@ in
     toolchain = pins.rust;
     rust-nonos-std = capsules.rustStd;
     nonos-rt = capsules.rt;
+    nonos-sysroot = capsules.sysroot;
     go-nonos = capsules.goNonos;
     go-std-tests = capsules.goStdTests;
   }

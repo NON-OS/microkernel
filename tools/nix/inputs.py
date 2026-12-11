@@ -60,6 +60,7 @@ EXTRA_ROOTS = [
     "security/nonos-secops",
     "tools/nonos-pack",
     "toolchain/nonos-rt",
+    "toolchain/nonos-sysroot",
     "userland/upstream-src/sd-1.0.0",
     "userland/upstream-src/tokio-smoke",
     "userland/upstream-src/grex",
