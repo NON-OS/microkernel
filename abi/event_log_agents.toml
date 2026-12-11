@@ -1,0 +1,57 @@
+# NEVL kinds the agent loop writes for the city live view of agents at
+# work: added to NEVL v1 (abi/event_log.toml) under its rule for new
+# kinds, the next numbers in the agent and test sources' ranges. A v1 reader
+# that does not know them keeps them whole and skips them. abi/event_log_agents.md
+# is the prose; the tests of agent_forge hold its encoder and decoder to this table.
+# Field types and text as in event_log.toml: little-endian, no padding,
+# text = u16 length + at most 1024 bytes of UTF-8, flag = u8 0 or 1.
+
+[kinds.agent]
+number = 0x0104
+source = 1
+body = "agent u16, role u8 (0 planner, 1 coder, 2 tester, 3 reviewer), engine u8 (0 llama, 1 tide), model u8[32], adapter u8[32], box u8[32], name text"
+
+[kinds.plan]
+number = 0x0105
+source = 1
+body = "tasks u16, planned flag, graph u8[32], seal_root u8[32], goal text"
+
+[kinds.attempt]
+number = 0x0106
+source = 1
+body = "task u32, agent u16, attempt u16, base u8[32]"
+
+[kinds.tokens]
+number = 0x0107
+source = 1
+body = "task u32, agent u16, role u8, attempt u16, first flag, last flag, text text"
+
+[kinds.writing]
+number = 0x0108
+source = 1
+body = "task u32, agent u16, attempt u16, path text"
+
+[kinds.landed]
+number = 0x0109
+source = 1
+body = "task u32, agent u16, attempt u16, files u16, diff u8[32], tree u8[32]"
+
+[kinds.review]
+number = 0x010A
+source = 1
+body = "task u32, agent u16, attempt u16, verdict u8 (0 approve, 1 reject, 2 none), reason text"
+
+[kinds.spend]
+number = 0x010B
+source = 1
+body = "task u32, agent u16, tokens u64, wall_ms u64, nox u128"
+
+[kinds.agent_refused]
+number = 0x010C
+source = 1
+body = "task u32, agent u16, attempt u16, what u8 (0 write outside the task's folders, 1 sealed test, 2 the box), path text, reason text"
+
+[kinds.test_case]
+number = 0x0203
+source = 2
+body = "task u32, attempt u16, sealed flag, result u8 (0 fail, 1 pass, 2 not run), duration_ms u32, name text"
