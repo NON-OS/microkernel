@@ -96,6 +96,7 @@ pub(super) fn boot(args_at: u64, base: u64) -> Booted {
         c.write(b", booting core MPIDR ");
         c.hex(boot_mpidr());
         c.write(b"\n");
+        super::regs::say(c);
     }
     // The symbol of the linker for the end of the image, bss included.
     let end = addr_of!(__image_end) as u64;
