@@ -19,7 +19,7 @@
 //! screen fills.
 
 use super::draw::{draw_char, fill_rect, scale, scroll_up};
-use super::state::{DISPLAY_ENABLED, LOG_Y, MIN_LOG_Y};
+use super::state::{BAND_PITCH, DISPLAY_ENABLED, LOG_Y, MIN_LOG_Y};
 use crate::kernel_core::init::framebuffer::{drawable, KernelFramebuffer};
 use core::sync::atomic::Ordering;
 
@@ -41,15 +41,19 @@ pub(super) fn write_line(tag: &str, msg: &str, color: u32) {
         // Full: the older half of the log moves up and the rest is cleared,
         // so the newest lines stay on screen and the band above is kept.
         let top = MIN_LOG_Y.load(Ordering::Relaxed).min(y);
-        let shift = ((y - top) / 2 / line_h * line_h).max(line_h).min(y - top);
+        let unit = whole_rows(line_h, BAND_PITCH.load(Ordering::Relaxed));
+        let shift = ((y - top) / 2 / unit * unit).max(unit);
+        let shift = if shift > y - top { 0 } else { shift };
         if shift == 0 {
             fill_rect(fb, 0, top, fb.width, fb.height - top, 0x0000_0000);
+            y = top;
         } else {
             scroll_up(fb, top, shift);
+            y -= shift;
         }
-        y -= shift;
     }
-    let mut x = 24 * s;
+    // Under a panel console the lines start in its column, not indented.
+    let mut x = if BAND_PITCH.load(Ordering::Relaxed) == 0 { 24 * s } else { 0 };
     draw_char(fb, x, y, b'[', color);
     x += 8 * s;
     for &b in tag.as_bytes() {
@@ -66,4 +70,18 @@ pub(super) fn write_line(tag: &str, msg: &str, color: u32) {
         x += 8 * s;
     }
     LOG_Y.store(y + line_h, Ordering::Relaxed);
+}
+
+/// The least shift that is whole rows of the log and of the console drawn
+/// above it, so no line is cut in two.
+fn whole_rows(line_h: u32, pitch: u32) -> u32 {
+    let (mut a, mut b) = (line_h, pitch);
+    while b != 0 {
+        (a, b) = (b, a % b);
+    }
+    if pitch == 0 {
+        line_h
+    } else {
+        line_h / a * pitch
+    }
 }

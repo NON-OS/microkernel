@@ -23,13 +23,13 @@ use core::sync::atomic::Ordering;
 use super::panel::{BASE, COL, ROW, TOP};
 use super::panel_draw::CELL_H;
 
-/// The first row under the loader lines and the next row free, in pixels;
-/// None when the panel never drew.
-pub(crate) fn rows() -> Option<(u32, u32)> {
+/// The first row under the loader lines, the next row free and the row
+/// pitch, in pixels; None when the panel never drew.
+pub(crate) fn rows() -> Option<(u32, u32, u32)> {
     if BASE.load(Ordering::Acquire) == 0 {
         return None;
     }
     let (row, col) = (ROW.load(Ordering::Relaxed), COL.load(Ordering::Relaxed));
     let next = if col > 0 { row.saturating_add(CELL_H) } else { row };
-    Some((TOP.load(Ordering::Relaxed), next))
+    Some((TOP.load(Ordering::Relaxed), next, CELL_H))
 }
