@@ -16,7 +16,7 @@ trap 'rm -rf -- "${t:?}"' EXIT
 fails=0
 ok() { echo "land_test: ok   $1"; }
 bad() { echo "land_test: FAIL $1"; fails=$((fails + 1)); }
-export LAND_POLL=1 LAND_CLOCK="$t/clock" GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+export LAND_MODE=lock LAND_POLL=1 LAND_CLOCK="$t/clock" GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 date +%s >"$t/clock"
 export LAND_GATE="bash $t/gate.sh" GATE_SLOW="$t/slow"
 cat >"$t/gate.sh" <<'EOF'
