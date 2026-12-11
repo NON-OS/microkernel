@@ -169,7 +169,9 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   `life::open`, extracted into the core step module) proves that an open
   keeps it when no other thread is listed in the group of the pid and
   the member and table vectors have one length. So every writer of
-  member lists and space slots keeps `SpaceListed`. Open: that thread
+  member lists and space slots keeps `SpaceListed`. Join, open and run
+  (under `Good`) keep that length premise, `SameLen`
+  (`LenRunRefinement.lean`); leave, close and `set_mask` are open. Open: that thread
   create meets the two facts with the tables staying as read from the
   allocation to the join.
 - `leave` of a thread that is not the last refines `Step.threadLeave`;
