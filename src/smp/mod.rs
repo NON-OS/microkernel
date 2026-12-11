@@ -49,7 +49,6 @@ mod spin_verdict;
 mod spin_wait;
 mod spin_watch;
 mod state;
-mod stats;
 mod ticket;
 mod ticket_guard;
 mod types;
