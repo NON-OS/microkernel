@@ -17,19 +17,26 @@
 //! TPM enrolment for nsh/1, the registrar half (docs/nsh/nsh-v1-ek.md):
 //! the EK public area of the EK Credential Profile templates, and
 //! TPM2_MakeCredential to it, so a machine proves its attestation key lives
-//! in the TPM whose EK the operator checked.
+//! in the TPM whose EK the operator checked. The same check is what a juror
+//! of a NOX TPM challenge runs against a bonded machine (juror.rs).
 
 #![no_std]
 
 extern crate alloc;
 
+pub mod ak;
 pub mod chain;
+pub mod juror;
+pub mod juror_vote;
 pub mod kdf;
 pub mod make;
 mod oaep;
 pub mod public;
 
+pub use ak::ak_name;
 pub use chain::{check_ek, EkRefusal, Root, ROOTS};
+pub use juror::{Check, ANSWER_WINDOW, COMMIT_MARGIN, FIRST_GAP, MOST_GAP};
+pub use juror_vote::{Evidence, NotGenuine, Step, Vote};
 pub use make::{make_credential, Credential, MAX_CREDENTIAL};
 pub use oaep::oaep_encrypt;
 pub use public::EkPublic;

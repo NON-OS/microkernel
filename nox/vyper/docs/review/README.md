@@ -39,7 +39,7 @@ part of J1 are in the tree there.
 
 | Finding | What | Needs |
 |---|---|---|
-| NoxTpmChallenge T2 | a genuine machine offline for the whole answer window loses its bond | the retries of the stated window in the juror side of `userland/nsh_ek` |
+| NoxTpmChallenge T2 | a genuine machine offline for the whole answer window loses its bond | the retries are in `userland/nsh_ek/src/juror.rs`; the transport between juror and machine, and an OS component that drives the check |
 | NoxTpmChallenge T7, NoxMachineBond B8 | the per-machine cap holds only against fakes that have been challenged | a stated assumption: an honest majority of bonded stake |
 | NoxV4Verifier | the composition, DEEP and FRI arithmetic not re-derived in this pass | the independent audit |
 

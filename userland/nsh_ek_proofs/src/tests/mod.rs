@@ -15,4 +15,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod chain;
+mod juror;
+mod juror_evidence;
 mod make;

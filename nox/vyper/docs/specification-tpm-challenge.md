@@ -36,8 +36,12 @@ The answer window is the commit window of the jury, 172,800 seconds from
 the draw. A juror keeps sending its credential to the machine at the
 endpoint its operator publishes, with retries, through that window, and
 votes not genuine only on a wrong answer, a certificate that does not
-chain, or no answer by the end of it. An appeal seats five more jurors
-for another full window. Staying reachable is the duty of a bonded
+chain, or no answer by the end of it. The juror side is
+`userland/nsh_ek/src/juror.rs`: the first try at the draw, the gap between
+tries doubling from 60 to 3,600 seconds, and the last 3,600 seconds of the
+window kept to get the commit of the vote on chain, so silence is voted
+169,200 seconds after the draw and never before. An appeal seats five
+more jurors for another full window. Staying reachable is the duty of a bonded
 machine: one down for more than two days when drawn loses its bond, and
 its key may register again under a fresh id.
 
