@@ -44,6 +44,8 @@ pub const EMBER: u32 = R.bad;
 pub const SEALED: u32 = R.ok;
 /// What waits on the owner: the warning role, as the amber of the city is.
 pub const GOLD: u32 = R.warn;
+/// The banner over the city while a recording plays, under dark type.
+pub const BANNER: u32 = through(WARM, 0xE0);
 /// A picked row fill, and the empty track of the slider.
 pub const SELECT: u32 = R.select;
 pub const TRACK: u32 = R.rule;

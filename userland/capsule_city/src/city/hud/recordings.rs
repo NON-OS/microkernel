@@ -71,7 +71,7 @@ pub fn list(fb: &mut PaintBuffer, names: &[alloc::string::String], picked: usize
 
 pub fn banner(fb: &mut PaintBuffer, name: &str) {
     let (x, y, w, h) = super::layout::banner(fb, name);
-    fb.fill_round(x, y, w, h, h / 2, through(WARM, 0xE0));
+    fb.fill_round(x, y, w, h, h / 2, BANNER);
     let text = super::layout::banner_text(name);
     fb.text_ttf((x + pad()) as i32, (y + px(8)) as i32, &text, ON_FILL, small());
 }
