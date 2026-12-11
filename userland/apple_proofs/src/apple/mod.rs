@@ -5,8 +5,12 @@
 
 #[path = "../../../../src/arch/aarch64/apple/aic.rs"]
 pub mod aic;
+#[path = "../../../../src/arch/aarch64/apple/aic_event.rs"]
+pub mod aic_event;
 #[path = "../../../../src/arch/aarch64/apple/aic_layout.rs"]
 pub mod aic_layout;
+#[path = "../../../../src/arch/aarch64/apple/aic_types.rs"]
+pub mod aic_types;
 #[path = "../../../../src/arch/aarch64/apple/asc_mailbox.rs"]
 pub mod asc_mailbox;
 #[path = "../../../../src/arch/aarch64/apple/coproc_memory.rs"]
@@ -31,6 +35,8 @@ mod dchid_start_cmd;
 pub mod dchid_start_types;
 #[path = "../../../../src/arch/aarch64/apple/dockchannel.rs"]
 pub mod dockchannel;
+#[path = "../../../../src/arch/aarch64/apple/fast_ipi.rs"]
+pub mod fast_ipi;
 #[path = "../../../../src/arch/aarch64/apple/fiq_sources.rs"]
 pub mod fiq_sources;
 #[path = "../../../../src/arch/aarch64/apple/firmware_hidf.rs"]

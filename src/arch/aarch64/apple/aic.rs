@@ -25,13 +25,9 @@
 //! model of the controller run the same code. Where the windows are and
 //! whether they are mapped is the business of the caller.
 
-use super::aic_layout::{self, Counts, Event, Layout, Revision};
-
-/// One window of 32-bit registers, by byte offset into it.
-pub trait Regs {
-    fn read(&self, offset: u32) -> u32;
-    fn write(&self, offset: u32, value: u32);
-}
+use super::aic_event::{self, Event};
+use super::aic_layout::{self, Counts, Layout, Revision};
+pub use super::aic_types::{Refused, Regs, Taken};
 
 /// The IPIs of AIC1, banked per CPU. The kernel sends fast IPIs instead and
 /// keeps these masked.
@@ -39,44 +35,6 @@ const AIC1_IPI_ACK: u32 = 0x200c;
 const AIC1_IPI_MASK_SET: u32 = 0x2024;
 const AIC1_IPI_OTHER: u32 = 1 << 0;
 const AIC1_IPI_SELF: u32 = 1 << 31;
-
-/// Why an AIC was not taken on.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Refused {
-    /// Its capability registers report counts no layout is built from.
-    Counts,
-    /// Its registers run past the core window the device tree gives.
-    CoreWindow,
-    /// The event register lies outside the window it is read from.
-    EventWindow,
-}
-
-impl Refused {
-    pub fn reason(self) -> &'static str {
-        match self {
-            Refused::Counts => "the Apple AIC reports interrupt counts this kernel does not accept",
-            Refused::CoreWindow => "the Apple AIC's registers run past its core window",
-            Refused::EventWindow => "the Apple AIC's event register is outside its event window",
-        }
-    }
-}
-
-/// What one read of the event register came to.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Taken {
-    /// Nothing is pending.
-    Nothing,
-    /// The interrupt behind kernel line `line`, now masked until `finish`.
-    Line(u32),
-    /// An interrupt with no kernel line. The read masked it, and it stays
-    /// masked: nothing can serve it.
-    Stranded { die: u32, irq: u32 },
-    /// One of the IPIs of AIC1, which the kernel never unmasks. It has been
-    /// acknowledged.
-    StrayIpi,
-    /// An event of a kind this driver does not know.
-    Unknown(u32),
-}
 
 pub struct Aic<R: Regs> {
     core: R,
@@ -171,9 +129,9 @@ impl<R: Regs> Aic<R> {
     /// Read one event. An interrupt comes back masked, as the read leaves
     /// it, and is unmasked again by `finish`.
     pub fn take(&self) -> Taken {
-        match aic_layout::event(self.events.read(self.layout.event)) {
+        match aic_event::event(self.events.read(self.layout.event)) {
             Event::None => Taken::Nothing,
-            Event::Irq { die, irq } => match aic_layout::line_of(&self.counts, die, irq) {
+            Event::Irq { die, irq } => match aic_event::line_of(&self.counts, die, irq) {
                 Some(line) => Taken::Line(line),
                 None => Taken::Stranded { die, irq },
             },
@@ -193,7 +151,7 @@ impl<R: Regs> Aic<R> {
     }
 
     fn write_bit(&self, table: u32, line: u32) -> bool {
-        let Some((die, irq)) = aic_layout::source_of(&self.counts, line) else {
+        let Some((die, irq)) = aic_event::source_of(&self.counts, line) else {
             return false;
         };
         let (offset, bit) = aic_layout::word_of(&self.layout, die, irq);

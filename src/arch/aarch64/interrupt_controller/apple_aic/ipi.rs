@@ -20,7 +20,7 @@
 
 use core::sync::atomic::{AtomicU32, Ordering};
 
-use crate::arch::aarch64::apple::aic_layout::fast_ipi;
+use crate::arch::aarch64::apple::fast_ipi::fast_ipi;
 use crate::arch::aarch64::apple::sysregs;
 use crate::arch::aarch64::boot::multicore::roster;
 use crate::arch::aarch64::boot::stack::MAX_CPUS;

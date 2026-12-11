@@ -26,7 +26,7 @@
 //! line the GIC would have used for it.
 //!
 //! Lines keep the numbering of the GIC, IPIs 0 to 15 and shared lines from 32
-//! (`aic_layout::line_of`); the tick is served on whatever line the timer
+//! (`aic_event::line_of`); the tick is served on whatever line the timer
 //! node gave it. Nothing here has run on Apple hardware.
 
 mod fiq;

@@ -17,13 +17,16 @@
 //! Apple silicon: the AIC, the FIQ sources each core has of its own, and
 //! the coprocessors' ASC mailbox and RTKit.
 //!
-//! `aic`, `aic_layout`, `fiq_sources`, `asc_mailbox` and the `rtkit` files
-//! only compute and are tested and fuzzed on the host
+//! `aic`, `aic_layout`, `aic_event`, `fast_ipi`, `fiq_sources`,
+//! `asc_mailbox` and the `rtkit` files only compute and are tested and
+//! fuzzed off the target
 //! (userland/apple_proofs); `window`, `asc_window` and `sysregs` are where
 //! they meet the machine.
 
 pub mod aic;
+pub mod aic_event;
 pub mod aic_layout;
+pub mod aic_types;
 pub mod asc_mailbox;
 pub mod asc_window;
 pub mod coproc_memory;
@@ -39,10 +42,11 @@ mod dchid_start_cmd;
 pub mod dchid_start_types;
 pub mod dockchannel;
 pub mod dockchannel_window;
+pub mod fast_ipi;
+pub mod fiq_sources;
 pub mod firmware_hidf;
 pub mod firmware_manifest;
 pub mod firmware_manifest_types;
-pub mod fiq_sources;
 pub mod hid_relay;
 pub mod mtp;
 pub mod mtp_bring_up;
@@ -57,9 +61,9 @@ pub mod rtkit_session_types;
 pub mod rtkit_system;
 pub mod smc;
 pub mod smc_power;
+pub mod smc_power_types;
 pub mod smc_probe;
 pub mod smc_sram;
-pub mod smc_power_types;
 pub mod smc_types;
 pub mod smc_window;
 pub mod sysregs;

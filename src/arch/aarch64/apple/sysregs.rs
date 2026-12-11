@@ -26,7 +26,7 @@
 
 use core::arch::asm;
 
-use super::aic_layout::FastIpi;
+use super::fast_ipi::FastIpi;
 use super::fiq_sources::{self, Snapshot};
 
 /// Read `$reg`, an encoding this file names.

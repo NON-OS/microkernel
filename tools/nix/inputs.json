@@ -1219,7 +1219,9 @@
   "include": [
    ".cargo",
    "src/arch/aarch64/apple/aic.rs",
+   "src/arch/aarch64/apple/aic_event.rs",
    "src/arch/aarch64/apple/aic_layout.rs",
+   "src/arch/aarch64/apple/aic_types.rs",
    "src/arch/aarch64/apple/asc_mailbox.rs",
    "src/arch/aarch64/apple/coproc_memory.rs",
    "src/arch/aarch64/apple/coproc_memory_types.rs",
@@ -1232,6 +1234,7 @@
    "src/arch/aarch64/apple/dchid_start_cmd.rs",
    "src/arch/aarch64/apple/dchid_start_types.rs",
    "src/arch/aarch64/apple/dockchannel.rs",
+   "src/arch/aarch64/apple/fast_ipi.rs",
    "src/arch/aarch64/apple/fiq_sources.rs",
    "src/arch/aarch64/apple/firmware_hidf.rs",
    "src/arch/aarch64/apple/firmware_manifest.rs",

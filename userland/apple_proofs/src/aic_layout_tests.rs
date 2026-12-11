@@ -4,7 +4,7 @@
 //! starts; every interrupt has exactly one mask bit and at most one line;
 //! events and fast IPI requests decode and encode the documented fields.
 
-use crate::apple::aic_layout::*;
+use crate::apple::{aic_event::*, aic_layout::*, fast_ipi::*};
 
 fn v2_counts(nr_irq: u32, last_die: u32, max_irq: u32, max_die: u32) -> Option<Counts> {
     counts_v2(nr_irq | (last_die << 24), max_irq | (max_die << 24))
