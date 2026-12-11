@@ -1,0 +1,87 @@
+# nonos-install-mac: operations
+
+This page is for someone building, testing or changing the installer: how
+to build each build, how the tests hold its decisions without a Mac, and
+which of its behaviours are confirmed on the reference M5 and which are
+not yet. Paths are under `tools/nonos-install-mac/`.
+
+## Building
+
+The installer builds on macOS for the Mac it runs on. A build names the
+keys `boot.bin` is checked against, and stops without them (`build.rs`):
+
+    # Release: the release keys
+    NONOS_TRUST_ANCHOR_PUBKEY=<ed25519.pub> NONOS_MLDSA65_PUBKEY=<mldsa65.pub> \
+        cargo build --release
+
+    # Development: also takes --dev-trust <dir>, and says so in red
+    NONOS_TRUST_ANCHOR_PUBKEY=<ed25519.pub> NONOS_MLDSA65_PUBKEY=<mldsa65.pub> \
+        cargo build --release --features dev-trust
+
+The partition build also needs `RUSTFLAGS="--cfg release_partition_reviewed"`,
+given only once its code is signed off; without it, debug and release
+builds with `--features partition` stop at compile time (`src/main.rs`).
+The release binary built without the feature contains no
+`resizeContainer`, `eraseVolume` or `addPartition` string.
+
+## Testing
+
+Every decision that names a disk is made in code that runs on any host,
+against a recorded Mac (`src/tests/fixture.rs`, `Recorded`), which answers
+each `diskutil` and `tmutil` command as the Mac did:
+
+    cargo test                       # the build without partition
+    cargo test --features partition  # with it; tests need no sign-off flag
+
+Both run in CI as the lanes `tools/nonos-install-mac` and
+`tools/nonos-install-mac+partition` (`tools/nix/test-lanes.json`).
+
+The recorded Mac models what matters to the decisions, each checked by the
+tests that use it:
+
+- The M5 of the owner as recorded (`src/tests/fixtures/m5/`): `diskutil apfs
+  list`, `apfs listVolumeGroups`, `list` and `info /`, with UUIDs replaced
+  by stable values and the volume names of the owner replaced by generic
+  ones. the root of macOS is the sealed snapshot of its System volume.
+- On the M5, a volume named `NONOS-DECOY` and a user volume in macOS
+  container, in no group, which no command may touch (`m5_tests.rs`); and
+  a decoy `NONOS - Data` inside the group of macOS (`uninstall_tests.rs`).
+- `diskutil` renumbering the slices of a disk on every add and erase, and a
+  store that grows back only to its original neighbour.
+the root links of - macOS (`/var`, `/tmp`, `/etc`), through which no path is
+  read or written, as the real walk refuses them. A test walks a model
+  root with `var -> private/var` through `files_at.rs` itself
+  (`files_tests.rs`).
+- Failures on request: an `addVolume` that fails having made the volume,
+  a resize or `addPartition` that fails, writes that fail after a count,
+  a partition list that fails once after an add.
+
+`recovery.sh` is run by `/bin/sh` in `recovery_tests.rs` against stand-in
+`diskutil`, `bputil`, `kmutil`, `shasum` and `openssl`, on a `PATH` holding
+nothing else, including a system volume that moves between `bputil` and
+`kmutil`.
+
+## Recording another machine
+
+On the machine, in macOS:
+
+    diskutil apfs list -plist > apfs-list.plist
+    diskutil apfs listVolumeGroups -plist > apfs-volume-groups.plist
+    diskutil list -plist > disk-list.plist
+    diskutil info -plist / > info-root.plist
+
+Replace every UUID with a stable value and every volume name the owner
+chose with a generic one before the files enter the repository, then add a
+constructor beside `Recorded::m5()`.
+
+## Confirmed on the M5, and not yet
+
+| Behaviour | State |
+|---|---|
+| The decisions above, on the M5 recorded `diskutil` output | Shown by the tests |
+| `prepare`, `stage`, `recovery.sh` and `uninstall` on the machine | Not yet shown; the A1 run ([../install-a1-dev.md](../install-a1-dev.md)) shows them |
+| The prompts recoveryOS shows on the M5 | Not yet shown; photographed at the A1 run |
+| `/private/var/db/nonos-install` made on the machine | Not yet shown; the log of the A1 run shows it |
+| The startup picker and `iSCPreboot` after `uninstall` | Not yet shown |
+| `diskutil list` giving the partitions of a disk in on-disk order | Not yet shown on the M5; `flow_unpartition.rs` depends on it |
+| `bputil -d` exact fields on the M5 | Not yet recorded; `recovery.sh` matches `: Paired` and `one true recoveryOS` |

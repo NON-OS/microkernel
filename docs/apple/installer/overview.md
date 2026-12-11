@@ -1,0 +1,65 @@
+# nonos-install-mac: overview
+
+This page is for anyone who needs to know what the Apple silicon installer
+is and where it sits, before reading how it works
+([design.md](design.md)) or using it
+([../install-a1-dev.md](../install-a1-dev.md)).
+
+## What it is
+
+`nonos-install-mac` is a command-line program run with `sudo` in the macOS
+a Mac already has. It prepares a second macOS installation, `NONOS`, in
+its own APFS volume group, places the first stage of NØNOS (`boot.bin`) on that
+installation data volume after checking it, and writes the script that
+registers the stage as the boot object of that installation from recoveryOS.
+It also removes all of it again. the installation of macOS stays the
+default and is never named by a command the installer runs
+(`src/guard.rs`).
+
+The boot policy of Apple is per installation: lowering it, and registering a
+custom boot object, are done in the recoveryOS of that installation, entered
+as one true recoveryOS (1TR), with an administrator password
+(`bputil`, `kmutil configure-boot`). The installer cannot do those steps
+from macOS. It writes them as a script, and the person runs it there.
+
+```mermaid
+flowchart LR
+    person[Person, sudo] -->|commands| inst[nonos-install-mac]
+    inst -->|diskutil, tmutil| macos[macOS container]
+    inst -->|boot.bin, recovery.sh| data[NONOS - Data]
+    inst -->|two copies| record[Install record]
+    rec[recoveryOS 1TR] -->|runs| script[recovery.sh]
+    script -->|bputil, kmutil| policy[NONOS boot policy]
+    policy -->|iBoot enters| stage[boot.bin]
+```
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `prepare` | Adds the `NONOS` APFS volume to the container of macOS and records it |
+| `verify` | Checks a release `boot.bin` against its SHA-256 and both signatures; writes nothing |
+| `stage` | Verifies, then writes `boot.bin`, `recovery.sh` and a record copy to `NONOS - Data` |
+| `uninstall` | Removes exactly what the record names |
+| `partition` | Adds raw GPT partitions beside the container of macOS; only in a build with the `partition` feature, which needs a sign-off flag to build (see [design.md](design.md)) |
+
+## Builds
+
+- **Release**: checks `boot.bin` against the release keys compiled in
+  (`build.rs`); a build without them stops.
+- **Development** (`--features dev-trust`): also accepts `--dev-trust
+  <dir>`, scratch keys from a directory, and prints a red banner on every
+  run (`src/dev_trust.rs`).
+- **Partition** (`--features partition`): adds `partition` and the
+  partition half of `uninstall`. A build of it, debug or release, stops at
+  compile time unless `RUSTFLAGS="--cfg release_partition_reviewed"` is
+  given (`src/main.rs`). A build without the feature carries no code that
+  resizes a container or erases a partition.
+
+## Where it sits
+
+The installer is step 0 of the Apple silicon boot chain in
+[the roadmap](../../roadmap/apple.md): it puts the first stage
+(`nonos-apple-stage1`) where iBoot will enter it. The stage then reads the
+machine and admits a kernel ([../rollback.md](../rollback.md) for its
+rollback floor).
