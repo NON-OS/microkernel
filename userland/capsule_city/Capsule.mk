@@ -17,7 +17,7 @@ CAPSULE_REQUIRED_CAPS    := 0x8000185D
 # Debug, granted only by a build that compiles `capsule-serial-debug`.
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_city
-# A development capsule until the owner enrols it: only dev images carry it.
+# A development capsule until the release signer enrols it: dev images only.
 CAPSULE_DEV_ONLY         := 1
 # The development image replays a 16-agent recorded log and says its frame
 # time on the serial line (src/city/frametime.rs).

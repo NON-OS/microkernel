@@ -7,7 +7,8 @@
 # declaration only: the build is userland/nonos_js/build.sh. It is not yet
 # included from mk/20-build.mk: a root-included capsule ships a committed,
 # signed cert, manifest and trailer, which its publisher keys make, and the
-# the ceremony of the owner makes those (userland/nonos_js/README.md, "Signing").
+# release the ceremony of the signer makes those (userland/nonos_js/README.md,
+# "Signing").
 
 CAPSULE_SLUG               := js
 CAPSULE_HANDLE             := js

@@ -5,8 +5,8 @@
 # wasm: the WebAssembly runtime (userland/nonos_wasm), wasm3 interpreter
 # with this tree WASI preview 1 on the NONOS C library. The build is
 # userland/nonos_wasm/build.sh. A development tool: a development seal signs
-# it with the rest of the dev set; a release ships it only once the owner
-# ceremony makes its publisher keys (userland/nonos_wasm/README.md, "Signing").
+# it with the rest of the dev set; a release ships it only once the release
+# the ceremony of the signer makes its publisher keys (userland/nonos_wasm/README.md, "Signing").
 # The spec tests drive it from the store (userland/capsule_wasm_spec).
 
 CAPSULE_SLUG               := wasm

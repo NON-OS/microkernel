@@ -66,7 +66,7 @@ The capsule builds for `x86_64-nonos-user` and `aarch64-nonos-user` as
 `nonos-mk/capsule.mk` builds capsules. The kernel mirror
 (`src/userspace/capsule_tide`), its spawn beside the services of the desktop and
 its reserved names are in the tree behind the `nonos-capsule-tide` feature.
-What remains is that of the sealing owner, since it signs: the publisher keys,
+What remains is that of the release signer, since it signs: the publisher keys,
 the certificate, manifest and trailer in the trust set, the capsule entry
 in `tools/nix/capsules.json` and `mk/20-build.mk`, the feature in a
 profile, and a boot of that image, where the gates are measured again.

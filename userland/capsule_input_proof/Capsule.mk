@@ -1,5 +1,5 @@
 # input_proof capsule. Test-only proof surface for the input-stack
-# end-to-end harness (Deliverable 2). Built on nonos_app_skeleton;
+# end-to-end harness. Built on nonos_app_skeleton;
 # subscribes to key/pointer/button events and emits [INPUT-PROOF]
 # serial markers. Debug is optional, as in production apps: a kernel
 # that compiles `capsule-serial-debug` grants it, so a profile that runs

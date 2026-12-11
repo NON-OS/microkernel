@@ -25,7 +25,7 @@ CAPSULE_REPLY_ENDPOINT   := reply:5239:endpoint.records.probe.reply
 CAPSULE_REQUIRED_CAPS    := 0x40000005C
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_records
-# A development capsule until the owner enrols it: only dev images carry it.
+# A development capsule until the release signer enrols it: dev images only.
 CAPSULE_DEV_ONLY         := 1
 
 CAPSULE_IPC_PEERS        := app.browser app.terminal net.sockets power tool.tokei
