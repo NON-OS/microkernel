@@ -69,6 +69,10 @@ name = "tide-kernels"
 path = "src/bin/tide_kernels.rs"
 
 [[bin]]
+name = "tide-roofline"
+path = "src/bin/tide_roofline.rs"
+
+[[bin]]
 name = "tide-prune"
 path = "src/bin/tide_prune.rs"
 

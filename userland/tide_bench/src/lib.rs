@@ -18,6 +18,7 @@
 
 pub mod asks;
 pub mod beside;
+mod blocks;
 mod class;
 pub mod det;
 pub mod direct;
@@ -36,6 +37,7 @@ mod threads;
 pub mod vault;
 mod workload;
 
+pub use blocks::blocks;
 pub use class::{best, class_named, table};
 pub use header::header;
 pub use load::Loaded;

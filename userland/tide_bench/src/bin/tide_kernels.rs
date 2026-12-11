@@ -24,7 +24,7 @@
 use std::time::Instant;
 use tide_bench::class_named;
 use tide_engine::kernels::{pack, Kernels, TILE_ROWS};
-use tide_engine::quant::{f32_to_f16, Act, GgmlType};
+use tide_engine::quant::{Act, GgmlType};
 
 const COLS: usize = 1024;
 const ROWS: usize = 3072;
@@ -33,23 +33,7 @@ const TRIES: usize = 5;
 
 /// Bytes that read as blocks of `ty` with small, finite scales.
 fn matrix(ty: GgmlType, seed: u64) -> Vec<u8> {
-    let (per, bytes) = ty.block();
-    let mut s = seed;
-    let mut next = || {
-        s = tide_engine::sample::splitmix64(s);
-        s as u8
-    };
-    let mut m: Vec<u8> = (0..ROWS * COLS / per * bytes).map(|_| next()).collect();
-    let scale = f32_to_f16(0.001).to_le_bytes();
-    let scale_at: &[usize] = match ty {
-        GgmlType::Q8_0 => &[0],
-        GgmlType::Q4K => &[0, 2],
-        _ => &[208],
-    };
-    for block in m.chunks_exact_mut(bytes) {
-        scale_at.iter().for_each(|at| block[*at..*at + 2].copy_from_slice(&scale));
-    }
-    m
+    tide_bench::blocks(ty, ROWS * COLS, seed)
 }
 
 fn time(k: &Kernels, ty: GgmlType) -> f64 {
