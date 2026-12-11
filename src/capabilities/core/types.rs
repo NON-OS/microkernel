@@ -20,6 +20,9 @@
 //! table, its derivation link, and the calls that move authority between
 //! slots. `Formal.Cap` in formal/ is the specification these refine.
 
+use alloc::vec;
+use alloc::vec::Vec;
+
 /// Slots per table. Handle 0 is never valid, so a table holds 4,095.
 pub const SLOTS: usize = 4096;
 
@@ -60,16 +63,28 @@ pub struct Cap {
 
 /// The table of a process. The table of a dead process is empty and refuses writes.
 /// `mask` is the class mask of the process, fixed at creation: bit `c` set admits
-/// capabilities of class `c` into the table.
-#[derive(Clone, Copy)]
+/// capabilities of class `c` into the table. `slots` is as long as the
+/// process asked for at creation, never longer than `SLOTS`, and never
+/// changes length: a handle at or past its end names no slot. A table costs
+/// 40 bytes a slot, so a process holding tens of capabilities pays for tens,
+/// and every walk over the tables (revoke, reparent) visits only real slots.
+#[derive(Clone)]
 pub struct Table {
     pub live: bool,
     pub mask: u64,
-    pub slots: [Option<Cap>; SLOTS],
+    pub slots: Vec<Option<Cap>>,
 }
 
 impl Table {
-    pub const EMPTY: Table = Table { live: false, mask: 0, slots: [None; SLOTS] };
+    /// The table of a dead process: no slots, no class.
+    pub const EMPTY: Table = Table { live: false, mask: 0, slots: Vec::new() };
+
+    /// A live table of `capacity` slots, at most `SLOTS`, under class `mask`.
+    /// Slot 0 is never used, so `capacity` 1 holds nothing.
+    pub fn new(mask: u64, capacity: usize) -> Table {
+        let n = if capacity > SLOTS { SLOTS } else { capacity };
+        Table { live: true, mask, slots: vec![None; n] }
+    }
 }
 
 /// What a caller asks of the core. Every handle names a slot in the

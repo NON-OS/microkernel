@@ -22,7 +22,7 @@
 //! "derived from it?", and then every child of the slot is cleared.
 
 use super::slot::{get, handle_ok, put};
-use super::types::{CapError, Handle, Pid, SlotRef, Table, SLOTS};
+use super::types::{CapError, Handle, Pid, SlotRef, Table};
 
 /// Whether the capability at `x` is derived from `a`, following at most
 /// `fuel` parent links. A parent is older than its child, so the clock bounds
@@ -56,7 +56,7 @@ pub(super) fn revoke(
     caller: Pid,
     slot: Handle,
 ) -> Result<(), CapError> {
-    if !handle_ok(slot) {
+    if !handle_ok(tables, caller, slot) {
         return Err(CapError::BadHandle);
     }
     let a = SlotRef { pid: caller, handle: slot };
@@ -71,7 +71,7 @@ pub(super) fn revoke(
     let mut p = 0;
     while p < tables.len() {
         let mut h = 1;
-        while h < SLOTS {
+        while h < tables[p].slots.len() {
             let x = SlotRef { pid: p as Pid, handle: h as Handle };
             if is_desc(tables, fuel, x, a) {
                 if let Some(mut k) = get(tables, x) {
@@ -86,7 +86,7 @@ pub(super) fn revoke(
     p = 0;
     while p < tables.len() {
         let mut h = 1;
-        while h < SLOTS {
+        while h < tables[p].slots.len() {
             let x = SlotRef { pid: p as Pid, handle: h as Handle };
             if let Some(k) = get(tables, x) {
                 if k.parent == Some(a) {

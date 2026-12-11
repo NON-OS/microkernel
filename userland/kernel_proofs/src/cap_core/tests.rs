@@ -18,12 +18,7 @@
 use super::core_rule::{step, Call, Cap, CapError, SlotRef, Table};
 
 fn tables(n: usize) -> Vec<Table> {
-    let mut t = vec![Table::EMPTY; n];
-    for x in t.iter_mut() {
-        x.live = true;
-        x.mask = u64::MAX;
-    }
-    t
+    (0..n).map(|_| Table::new(u64::MAX, 64)).collect()
 }
 
 fn root(t: &mut [Table], pid: usize, h: usize, rights: u16) {

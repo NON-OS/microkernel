@@ -23,3 +23,5 @@
 pub mod core_rule;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod sized_tests;

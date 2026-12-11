@@ -40,7 +40,7 @@ pub(super) fn move_cap(
     src: Handle,
     dst: Handle,
 ) -> Result<(), CapError> {
-    if !handle_ok(src) || !handle_ok(dst) || src == dst {
+    if !handle_ok(tables, caller, src) || !handle_ok(tables, caller, dst) || src == dst {
         return Err(CapError::BadHandle);
     }
     let from = SlotRef { pid: caller, handle: src };
@@ -71,7 +71,7 @@ pub(super) fn delete(
     caller: Pid,
     slot: Handle,
 ) -> Result<(), CapError> {
-    if !handle_ok(slot) {
+    if !handle_ok(tables, caller, slot) {
         return Err(CapError::BadHandle);
     }
     let at = SlotRef { pid: caller, handle: slot };

@@ -34,7 +34,7 @@ pub(super) fn derive(
     rights: u16,
     badge: Option<u64>,
 ) -> Result<(), CapError> {
-    if !handle_ok(src) || !handle_ok(dst) || src == dst {
+    if !handle_ok(tables, caller, src) || !handle_ok(tables, caller, dst) || src == dst {
         return Err(CapError::BadHandle);
     }
     let from = SlotRef { pid: caller, handle: src };
