@@ -151,15 +151,15 @@ fn a_hard_link_to_a_file_of_roots_is_never_appended_to_or_given_away() {
     let person = if ids.0 == 0 { (501, 20) } else { (ids.0 + 1, ids.1) };
     let victim = d.join("sudoers");
     std::fs::write(&victim, b"root ALL\n").unwrap();
+    let made = std::fs::metadata(&victim).map(|m| (m.uid(), m.gid())).unwrap();
     std::fs::create_dir_all(d.join("Logs")).unwrap();
     let log = d.join("Logs/nonos-install-mac.log");
     std::fs::hard_link(&victim, &log).unwrap();
     assert!(append(&log, Some(person)).is_none());
-    let v = std::fs::metadata(&victim).unwrap();
     assert_eq!(std::fs::read(&victim).unwrap(), b"root ALL\n");
-    assert_eq!((v.uid(), v.gid()), ids, "never given away");
-    // A log this run creates is that of the person; reopened, it is appended to
-    // only while it is still theirs with one name.
+    let v = std::fs::metadata(&victim).map(|m| (m.uid(), m.gid())).unwrap();
+    assert_eq!(v, made, "never given away");
+    // A log this run makes belongs to the person, appended to while theirs with one name.
     std::fs::remove_file(&log).unwrap();
     let me = Some(ids);
     assert!(append(&log, me).is_some_and(|mut f| f.write_all(b"one\n").is_ok()));
