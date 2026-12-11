@@ -28,11 +28,13 @@
 extern crate alloc;
 
 mod lang;
+mod local;
 mod manifest;
 mod refused;
 mod words;
 
 pub use lang::Language;
+pub use local::{beyond_local, local_tag, tag_bits, LOCAL_CEILING};
 pub use manifest::{parse, Manifest, MAX_MANIFEST, NAME_MAX};
 pub use refused::{Refused, Why};
 pub use words::{bits_of, word_of, WORDS};
