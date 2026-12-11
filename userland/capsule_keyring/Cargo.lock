@@ -103,6 +103,7 @@ dependencies = [
  "nonos_secp256k1",
  "nonos_userland_libc",
  "nonos_vault",
+ "spin",
 ]
 
 [[package]]

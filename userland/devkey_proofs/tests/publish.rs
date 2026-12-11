@@ -13,11 +13,11 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A publish: the proposal checked strictly, the person asked first, and
+//! A seal once the person approved: the kept proposal checked strictly, and
 //! the sealed index the market reads verified under the developer key.
 
 use devkey_proofs::derive::{key_id, keypair, CONTEXT};
-use devkey_proofs::publish::{publish, Why};
+use devkey_proofs::publish::publish;
 use nonos_dev_listing::{proposal, Built, Refusal, PROPOSAL_MAX};
 use nonos_ed25519::{verify, Signature};
 use nonos_marketplace_abi::{decode_index, release_signing_bytes};
@@ -44,31 +44,18 @@ fn sig(b: &[u8]) -> Signature {
 }
 
 #[test]
-fn a_granted_publish_is_an_index_that_verifies_under_the_developer_key() {
+fn an_approved_publish_is_an_index_that_verifies_under_the_developer_key() {
     let key = keypair(&[3; 32]);
-    let (asked, sealed) = publish(&doc(key.public), &key, 41, 1_700_000_000_000, |_| true);
-    let asked = asked.unwrap();
-    assert_eq!(asked.app, "app-name");
-    assert_eq!(asked.digest, *blake3::hash(&doc(key.public)).as_bytes());
-    let blob = sealed.unwrap();
+    let blob = publish(&doc(key.public), &key, 41, 1_700_000_000_000).unwrap();
     let d = decode_index(&blob).unwrap();
     assert_eq!((d.index.operator_pubkey, d.index.serial), (key.public, 41));
     assert!(verify(&key.public, d.signed_bytes, &sig(&d.index.index_signature)));
     let r = &d.index.entries[0].releases[0];
     assert!(verify(&key.public, &release_signing_bytes(r), &sig(&r.publisher_signature)));
-    assert_eq!(asked.release, r.release_id);
 }
 
 #[test]
-fn a_refused_question_signs_nothing() {
-    let key = keypair(&[3; 32]);
-    let (asked, sealed) = publish(&doc(key.public), &key, 1, 1, |_| false);
-    assert!(asked.is_some(), "the person was asked");
-    assert_eq!(sealed.unwrap_err(), Why::Consent);
-}
-
-#[test]
-fn a_proposal_that_is_not_one_whole_listing_of_this_key_is_refused_before_asking() {
+fn a_proposal_that_is_not_one_whole_listing_of_this_key_seals_nothing() {
     let key = keypair(&[3; 32]);
     let good = doc(key.public);
     let mut trailing = good.clone();
@@ -81,13 +68,7 @@ fn a_proposal_that_is_not_one_whole_listing_of_this_key_is_refused_before_asking
         (doc(keypair(&[4; 32]).public), Refusal::NotThisKey),
     ];
     for (bad, why) in cases {
-        let mut asked = false;
-        let (summary, sealed) = publish(&bad, &key, 1, 1, |_| {
-            asked = true;
-            true
-        });
-        assert!(!asked && summary.is_none(), "{why:?} asked the person");
-        assert_eq!(sealed.unwrap_err(), Why::Listing(why));
+        assert_eq!(publish(&bad, &key, 1, 1).unwrap_err(), why);
     }
 }
 

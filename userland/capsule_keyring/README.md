@@ -218,7 +218,7 @@ A development seal builds the keyring with the `dev-publish` feature
 (`CAPSULE_DEV_CARGO_FEATURES` in `Capsule.mk`), and only that build has the
 developer key code (`src/devkey`, compiled in by `main.rs` and routed by
 `server/dispatch.rs` under the feature). A release keyring has no signing
-path: it answers ops 60 and 61 as any op it does not know. Their frames, for
+path: it answers ops 60, 61 and 62 as any op it does not know. Their frames, for
 the keyring and the Terminal both, are `userland/nonos_devkey`.
 
 - The key is Ed25519. Its seed is BLAKE3 `derive_key` of the keyring machine
@@ -233,19 +233,28 @@ the keyring and the Terminal both, are `userland/nonos_devkey`.
 - `OP_DEV_KEY` (60) answers the 32-byte public key. It signs nothing.
 - `OP_DEV_PUBLISH` (61) takes a proposal from `nonos dev publish`, checks it
   strictly (`nonos_dev_listing::summary`: one entry document of this key,
-  under `community.`, one release, unsigned), and refuses with EACCES
-  before anything is signed. Publishing waits for the kernel to ask the
-  person on its own strip, naming the app, the release and the digest,
-  with a code typed back and the decision recorded by the kernel. Until
-  then no listing is sealed; `src/devkey/publish.rs` takes that answer as
-  one call, and seals only on a yes.
+  under `community.`, one release, unsigned), draws a 16-byte nonce from
+  seeded entropy, and has the kernel ask the person on its own strip
+  (MkWorkbenchConsent ASK_PUBLISH, `src/devkey/consent.rs`): the app, the
+  release number (the 16 hex digits of the release id) and the digest of
+  the proposal, approved only by the code typed back. It keeps the proposal
+  with the ticket and the time it asked, at most four at once
+  (`src/devkey/pending.rs`, behind a lock); a full table drops asks older
+  than 75 s, longer than a code stands on the strip, with no kernel call,
+  and else answers EBUSY. It answers EINPROGRESS with the ticket.
+- `OP_DEV_PUBLISH_DONE` (62) is polled by the Terminal that asked, and by no
+  other pid. It asks the kernel (APPLY_PUBLISH) for that ticket, digest and
+  nonce: EINPROGRESS while the code stands; on approval it seals the kept
+  proposal, never bytes from the poll, and answers the index; a decline or
+  a lapse drops the ask and signs nothing. The kernel writes the decision
+  record of every ask; the keyring line is a debug echo.
 - The index serial is the keyring own: `max(now_ms, last + 1)`. The last
   one given restarts each boot, so the Agora must refuse a listing whose
   serial is not above the last it holds for that key.
 
-Open: consent per signature on the kernel strip; the caller identity by its
-measured capsule, not the registry name alone; rotation, a new key under
-`v2` with a revocation note the Agora honours, which does not exist yet.
+Open: the caller identity by its measured capsule, not the registry name
+alone; rotation, a new key under `v2` with a revocation note the Agora
+honours, which does not exist yet.
 
 ## Privacy and persistence
 

@@ -16,6 +16,7 @@
 
 use alloc::boxed::Box;
 
+use crate::command::builtin::dev::PublishJob;
 use crate::command::builtin::git::clone::CloneJob;
 use crate::command::builtin::nox::http::HttpJob;
 use crate::command::builtin::nox::install::InstallJob;
@@ -38,7 +39,7 @@ pub use work_step::step;
 // needs that `&mut State` to run its stages (real commands, not just
 // filters), so it is stepped by `pump::step_pipeline_job` instead of this
 // function; the arm below only fires if `step` is ever called on it
-// directly, which pump's routing avoids for the non-cancelled case.
+// directly, the routing avoids of which pump for the non-cancelled case.
 pub enum JobWork {
     Noop,
     Ping(PingJob),
@@ -46,7 +47,7 @@ pub enum JobWork {
     PipelineStages(PipelineJob),
     /* A program the terminal started. `capture` holds its output when it
      * goes to a file or to /dev/null rather than the screen; `boxed`, a
-     * `linux --box` run's report until the run ends. */
+     * the report of `linux --box` run until the run ends. */
     ExternalStage {
         pid: u32,
         stdin: StdinQueue,
@@ -60,4 +61,6 @@ pub enum JobWork {
     /* An installer call waiting on a worker thread; on Ctrl+C the worker
      * finishes and its answer is dropped. */
     Pkg(Box<PkgJob>),
+    /* nonos dev publish waiting on the person at the kernel strip. */
+    Publish(Box<PublishJob>),
 }

@@ -58,6 +58,12 @@ pub(super) fn builtin_job(state: &mut State, args: &[&[u8]]) -> Verdict {
         b"nonos" if matches!(args.get(1..3), Some([b"dev", b"run"])) => {
             crate::jobs::dev_run::job(state, &args[3..])
         }
+        b"nonos" if matches!(args.get(1..3), Some([b"dev", b"publish"])) => {
+            match crate::command::builtin::dev::publish_prepare(state, &args[3..]) {
+                Some(job) => Verdict::Job(JobWork::Publish(alloc::boxed::Box::new(job))),
+                None => Verdict::Handled,
+            }
+        }
         _ => tool_job(state, args),
     }
 }

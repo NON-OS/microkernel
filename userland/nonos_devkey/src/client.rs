@@ -18,7 +18,7 @@
 
 use alloc::vec::Vec;
 
-use super::wire::{OP_DEV_KEY, OP_DEV_PUBLISH};
+use super::wire::{EINPROGRESS, OP_DEV_KEY, OP_DEV_PUBLISH, OP_DEV_PUBLISH_DONE};
 
 pub const EINVAL: i32 = -22;
 
@@ -44,6 +44,20 @@ pub fn publish_request(seq: u32, pid: u32, proposal: &[u8]) -> Option<Vec<u8>> {
     Some(out)
 }
 
+/// The DEV_PUBLISH_DONE request: is `ticket` answered yet.
+pub fn done_request(seq: u32, pid: u32, ticket: u64) -> Vec<u8> {
+    let mut out = header(seq, OP_DEV_PUBLISH_DONE, pid);
+    out.extend_from_slice(&ticket.to_le_bytes());
+    out
+}
+
+/// How a publish stands: waiting on the person, or sealed.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Answer {
+    Pending(u64),
+    Sealed(Vec<u8>),
+}
+
 /// The body of the reply to `seq`, or its status.
 fn body(reply: &[u8], seq: u32) -> Result<&[u8], i32> {
     let head = reply.get(..8).ok_or(EINVAL)?;
@@ -64,11 +78,17 @@ pub fn key(reply: &[u8], seq: u32) -> Result<[u8; 32], i32> {
     body(reply, seq)?.try_into().map_err(|_| EINVAL)
 }
 
-/// The sealed index the keyring answered a publish with.
-pub fn published(reply: &[u8], seq: u32) -> Result<Vec<u8>, i32> {
+/// The answer to a publish or to a poll of it: the ticket while the person
+/// has not answered, the sealed index once they approved, else the status.
+pub fn answer(reply: &[u8], seq: u32) -> Result<Answer, i32> {
+    let status = reply.get(4..8).map(|s| i32::from_le_bytes([s[0], s[1], s[2], s[3]]));
+    if status == Some(EINPROGRESS) && reply.get(..4) == Some(&seq.to_le_bytes()[..]) {
+        let ticket: [u8; 8] = reply[8..].try_into().map_err(|_| EINVAL)?;
+        return Ok(Answer::Pending(u64::from_le_bytes(ticket)));
+    }
     let b = body(reply, seq)?;
     let len = b.get(..4).ok_or(EINVAL)?;
     let len = u32::from_le_bytes([len[0], len[1], len[2], len[3]]) as usize;
     let index = &b[4..];
-    (index.len() == len && len > 0).then(|| index.to_vec()).ok_or(EINVAL)
+    (index.len() == len && len > 0).then(|| Answer::Sealed(index.to_vec())).ok_or(EINVAL)
 }

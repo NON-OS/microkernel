@@ -20,8 +20,9 @@
 //! jobs/dev_build.rs); `nonos dev run NAME` starts what it built (start.rs,
 //! jobs/dev_run.rs); `nonos dev grant` and `nonos dev confirm` give it a
 //! capability at the console (grant.rs, confirm.rs); `nonos dev publish`
-//! lists it in the Agora (publish.rs, devkey.rs), and the Marketplace
-//! window starts one installed here (installed.rs, term/terminal/store_start.rs).
+//! lists it in the Agora (publish.rs, devkey.rs, publish_job.rs, a job
+//! from jobs/classify_builtin.rs), and the Marketplace window starts one
+//! installed here (installed.rs, term/terminal/store_start.rs).
 
 mod app;
 mod build;
@@ -33,6 +34,7 @@ mod installed;
 mod new;
 mod out;
 mod publish;
+mod publish_job;
 mod publish_read;
 mod run;
 mod sources;
@@ -41,5 +43,7 @@ mod templates;
 
 pub use build::plan as build_plan;
 pub use installed::installed;
+pub use publish::prepare as publish_prepare;
+pub use publish_job::PublishJob;
 pub use run::run;
 pub use start::start;

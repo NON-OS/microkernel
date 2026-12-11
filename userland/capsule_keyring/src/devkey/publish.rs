@@ -13,43 +13,16 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A publish, apart from the calls around it: the proposal checked and
-//! summed, the person asked, and only on a yes the listing sealed by the
-//! developer key (nonos_dev_listing::seal).
+//! The seal of a publish the person approved on the kernel strip: the kept
+//! proposal checked strictly once more and sealed by the developer key
+//! (nonos_dev_listing::seal), or the reason it is not a listing of this key.
 
-use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_dev_listing::{seal, summary, Refusal};
 use nonos_ed25519::{sign, KeyPair};
 
-#[derive(Debug, PartialEq, Eq)]
-pub enum Why {
-    Listing(Refusal),
-    Consent,
-}
-
-/// What was asked: the app, its release and the digest of the proposal.
-pub struct Asked {
-    pub app: String,
-    pub release: String,
-    pub digest: [u8; 32],
-}
-
-pub fn publish(
-    doc: &[u8],
-    key: &KeyPair,
-    serial: u64,
-    at_ms: u64,
-    consent: impl FnOnce(&Asked) -> bool,
-) -> (Option<Asked>, Result<Vec<u8>, Why>) {
-    let asked = match summary(doc, key.public) {
-        Ok((app, release, digest)) => Asked { app, release, digest },
-        Err(r) => return (None, Err(Why::Listing(r))),
-    };
-    if !consent(&asked) {
-        return (Some(asked), Err(Why::Consent));
-    }
-    let sealed = seal(doc, key.public, serial, at_ms, |m| sign(key, m).to_bytes());
-    (Some(asked), sealed.map_err(Why::Listing))
+pub fn publish(doc: &[u8], key: &KeyPair, serial: u64, at_ms: u64) -> Result<Vec<u8>, Refusal> {
+    summary(doc, key.public)?;
+    seal(doc, key.public, serial, at_ms, |m| sign(key, m).to_bytes())
 }
