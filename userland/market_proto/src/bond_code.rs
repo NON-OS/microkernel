@@ -34,15 +34,19 @@ pub enum BondCode {
     BelowMinimum = 5,
     /// Escrow at a price above what the bond can cover.
     PriceAboveBond = 6,
+    /// A Work sale this machine has no paid order for yet.
+    NotBought = 7,
+    /// A Work sale whose listing on chain is not the one its commerce
+    /// block describes: another price, unit, payee or price model.
+    WorkDiffers = 8,
 }
 
 impl BondCode {
     /// None for a byte no market writes.
     pub fn from_byte(b: u8) -> Option<BondCode> {
         use BondCode::*;
-        [Unread, NotNeeded, Active, NotThisListing, Inactive, BelowMinimum, PriceAboveBond]
-            .get(b as usize)
-            .copied()
+        let all = [Unread, NotNeeded, Active, NotThisListing, Inactive, BelowMinimum];
+        all.into_iter().chain([PriceAboveBond, NotBought, WorkDiffers]).nth(b as usize)
     }
 
     pub fn passes(self) -> bool {
@@ -58,6 +62,8 @@ impl BondCode {
             BondCode::Inactive => b"Seller's bond is not active, or is unbonding",
             BondCode::BelowMinimum => b"Seller's bond is below the market's minimum",
             BondCode::PriceAboveBond => b"Its escrow price is more than the seller's bond covers",
+            BondCode::NotBought => b"Not bought yet: buy it in the wallet first",
+            BondCode::WorkDiffers => b"Its listing on chain differs from the price or payee shown",
         })
     }
 }

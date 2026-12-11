@@ -28,17 +28,17 @@ fn readiness_is_the_verdict_then_one_byte_a_gate() {
     assert_eq!(READINESS_LEN, 13);
     assert!(parse_readiness(&[1; 11]).is_none(), "a reply without the bond byte");
     assert!(parse_readiness(&[1; 12]).is_none(), "a reply without the bond's code");
-    assert!(parse_readiness(&[[1; 12].as_slice(), &[7]].concat()).is_none(), "no code 7");
+    assert!(parse_readiness(&[[1; 12].as_slice(), &[9]].concat()).is_none(), "no code 9");
 }
 
 #[test]
 fn a_zero_code_is_unread_and_each_failure_has_its_own_sentence() {
     let r = parse_readiness(&[0; 13]).unwrap();
     assert_eq!(r.bond, BondCode::Unread);
-    let codes: Vec<BondCode> = (0..7).map(|b| BondCode::from_byte(b).unwrap()).collect();
+    let codes: Vec<BondCode> = (0..9).map(|b| BondCode::from_byte(b).unwrap()).collect();
     assert!(codes.iter().enumerate().all(|(i, c)| *c as usize == i), "byte = code");
     let said: Vec<&[u8]> = codes.iter().filter_map(|c| c.sentence()).collect();
-    assert_eq!(said.len(), 5, "NotNeeded and Active pass: no sentence");
+    assert_eq!(said.len(), 7, "NotNeeded and Active pass: no sentence");
     for (i, a) in said.iter().enumerate() {
         assert!(said[i + 1..].iter().all(|b| a != b), "sentence {i} is its own");
     }

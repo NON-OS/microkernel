@@ -67,7 +67,7 @@ fn a_bond_read_and_failed_says_why_and_is_never_unread() {
     let said = Some(&b"Seller's bond is below the market's minimum"[..]);
     assert_eq!((reason(&r, true), reason(&r, false)), (said, said), "no checking");
     assert_eq!(mark(BOND_GATE, false, r.bond), b"fail");
-    for b in 3..7 {
+    for b in 3..9 {
         r.bond = nonos_market_proto::BondCode::from_byte(b).unwrap();
         assert!(reason(&r, false).is_some_and(|s| s != BOND_UNREAD && s != CHECKING));
     }
