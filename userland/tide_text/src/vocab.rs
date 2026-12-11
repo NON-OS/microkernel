@@ -64,13 +64,8 @@ impl Vocab {
         if g.str(b"tokenizer.ggml.model").ok() != Some(b"gpt2") {
             return Err(TextError::Unknown);
         }
-        let pre = match g.str(b"tokenizer.ggml.pre").map_err(|_| TextError::Unknown)? {
-            b"qwen2" | b"deepseek-r1-qwen" => Pre::Qwen2,
-            b"llama3" | b"llama-v3" | b"llama-bpe" => Pre::Llama3,
-            b"deepseek-llm" => Pre::DeepSeekLlm,
-            b"smollm" => Pre::SmolLm,
-            _ => return Err(TextError::Unknown),
-        };
+        let name = g.str(b"tokenizer.ggml.pre").map_err(|_| TextError::Unknown)?;
+        let pre = Pre::named(name).ok_or(TextError::Unknown)?;
         let texts: Vec<String> = g
             .strings(b"tokenizer.ggml.tokens")
             .map_err(|_| TextError::Malformed)?

@@ -17,7 +17,10 @@
 //! tokenizer counts it (Unicode White_Space).
 
 use super::letters::LETTERS;
+use super::marks::MARKS;
 use super::numbers::NUMBERS;
+use super::punctuation::PUNCTUATION;
+use super::symbols::SYMBOLS;
 
 fn within(table: &[(u32, u32)], c: char) -> bool {
     let c = c as u32;
@@ -31,6 +34,18 @@ pub fn is_letter(c: char) -> bool {
 
 pub fn is_number(c: char) -> bool {
     within(NUMBERS, c)
+}
+
+pub fn is_punctuation(c: char) -> bool {
+    within(PUNCTUATION, c)
+}
+
+pub fn is_symbol(c: char) -> bool {
+    within(SYMBOLS, c)
+}
+
+pub fn is_mark(c: char) -> bool {
+    within(MARKS, c)
 }
 
 pub fn is_space(c: char) -> bool {

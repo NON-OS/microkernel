@@ -13,10 +13,14 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The character classes the pre-tokenizers name: \p{L}, \p{N} and \s.
+//! The character classes the pre-tokenizers name: \p{L}, \p{N}, \p{P},
+//! \p{S}, \p{M} and \s.
 
 mod class;
 mod letters;
+mod marks;
 mod numbers;
+mod punctuation;
+mod symbols;
 
-pub use class::{is_letter, is_number, is_space};
+pub use class::{is_letter, is_mark, is_number, is_punctuation, is_space, is_symbol};
