@@ -20,6 +20,7 @@ so a host measurement measures the engine.
 |---|---|
 | `tide-run` | Prefill and decode tokens per second of one prompt, any class and thread count. |
 | `tide-kernels` | Each class kernels on cache-resident rows, one row and a wave. |
+| `tide-fork` | The time to fork a 32k-position KV cache and the bytes the fork copied (row TH-1). |
 | `tide-roofline` | the read of the machine bandwidth (a stream test) against the reads of decode. |
 | `tide-peak` | One core clock and the byte multiplier rate of each x86 class, the limit of the tile kernels of the prefill. |
 | `tide-wave` | Many sessions through one forward pass. |

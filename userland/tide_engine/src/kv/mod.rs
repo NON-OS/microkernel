@@ -17,6 +17,7 @@
 //! value, optionally on top of a prefix many sessions share.
 
 mod cache;
+mod fork;
 mod format;
 mod image;
 mod q4;

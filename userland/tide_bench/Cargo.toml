@@ -73,6 +73,10 @@ name = "tide-peak"
 path = "src/bin/tide_peak.rs"
 
 [[bin]]
+name = "tide-fork"
+path = "src/bin/tide_fork.rs"
+
+[[bin]]
 name = "tide-roofline"
 path = "src/bin/tide_roofline.rs"
 
