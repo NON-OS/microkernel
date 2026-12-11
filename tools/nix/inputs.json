@@ -10039,6 +10039,16 @@
   "md": [],
   "signed": []
  },
+ "userland/nsh_cvm_proofs": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/nsh_cvm",
+   "userland/nsh_cvm_proofs"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/nsh_front_proofs": {
   "exclude": [],
   "include": [

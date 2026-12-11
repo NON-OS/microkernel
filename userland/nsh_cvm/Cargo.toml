@@ -1,0 +1,35 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+#
+# The nsh/1 client check of the hardware evidence
+# (docs/nsh/nsh-v1-cvm.md): an AMD SEV-SNP attestation report, signed by a
+# VCEK or VLEK that chains to AMD root keys, pinned here as DER and checked
+# offline. Each check refuses with its own name. No network, no clock: the
+# client supplies the certificate the host sent and the policy it holds.
+
+[package]
+name = "nsh_cvm"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0"
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+p384 = { version = "0.14", default-features = false, features = ["ecdsa"] }
+rsa = { version = "0.10", default-features = false }
+sha2 = { version = "0.11", default-features = false }
