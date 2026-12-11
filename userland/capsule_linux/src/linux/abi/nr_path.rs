@@ -43,6 +43,7 @@ pub const SETUID: u64 = 105;
 pub const SETGID: u64 = 106;
 pub const READV: u64 = 19;
 pub const GETRLIMIT: u64 = 97;
+pub const SETRLIMIT: u64 = 160;
 pub const PRLIMIT64: u64 = 302;
 pub const SELECT: u64 = 23;
 pub const PSELECT6: u64 = 270;

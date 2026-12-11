@@ -44,6 +44,7 @@ pub fn proc_ops(guest: &mut Guest, nr: u64, a: [u64; 6]) -> Option<u64> {
         nr::SCHED_SETPARAM => call::sched_setparam(guest, a[0], a[1]),
         nr::SCHED_GET_PRIORITY_MAX => call::priority_bound(a[0], true),
         nr::SCHED_GET_PRIORITY_MIN => call::priority_bound(a[0], false),
+        nr::SCHED_RR_GET_INTERVAL => call::sched_rr_get_interval(guest, a[0], a[1]),
         nr::SCHED_SETAFFINITY => call::sched_setaffinity(guest, a[0], a[1], a[2]),
         nr::GETPID => errno::ok(guest.pid as u64),
         nr::GETUID | nr::GETEUID | nr::GETGID | nr::GETEGID => errno::ok(0),
