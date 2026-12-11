@@ -24,7 +24,7 @@ fn wide(lo: u32, hi: u32) -> u64 {
 }
 
 fn cursor(x: &[u8]) -> Option<Vec<u64>> {
-    pointer::cursor_update(x).map(|c| some(&[c.x, c.y, b(c.visible)]))?
+    pointer::cursor_update(x).map(|c| some(&[c.x, c.y, b(c.visible), c.posted_ms]))?
 }
 
 fn damage(x: &[u8]) -> Option<Vec<u64>> {
@@ -75,9 +75,7 @@ fn focus_window(x: &[u8]) -> Option<Vec<u64>> {
 pub fn pointer_and_scene() -> Vec<Op> {
     vec![
         ("focus_set", 8, &[7, 0], focus, |w| (w[1] == 0).then(|| some(&w[..1]))?),
-        ("cursor_update", 16, &[10, 20, 1, 0], cursor, |w| {
-            (w[3] == 0).then(|| some(&[w[0], w[1], b(w[2] != 0)]))?
-        }),
+        ("cursor_update", 16, &[10, 20, 1, 0], cursor, |w| some(&[w[0], w[1], b(w[2] != 0), w[3]])),
         ("damage_commit", 16, &[1, 2, 3, 4], damage, |w| some(&w[..4])),
         (
             "screenshot",

@@ -32,13 +32,17 @@ pub struct Cursor {
     pub x: u32,
     pub y: u32,
     pub visible: bool,
+    /// When the input that moved it was posted: the stamp of the kernel in uptime
+    /// milliseconds, kept to 32 bits; 0 for none. The frame tracer measures
+    /// from it to the frame that shows the move.
+    pub posted_ms: u32,
 }
 
-/// CURSOR_UPDATE: any non-zero third word shows the pointer; the padding
-/// word must be zero.
+/// CURSOR_UPDATE: any non-zero third word shows the pointer; the fourth is
+/// when the input that moved it was posted (0 for none).
 pub fn cursor_update(body: &[u8]) -> Option<Cursor> {
-    let [x, y, visible, pad] = words::<4, CURSOR_UPDATE_REQ_LEN>(body)?;
-    (pad == 0).then_some(Cursor { x, y, visible: visible != 0 })
+    let [x, y, visible, posted_ms] = words::<4, CURSOR_UPDATE_REQ_LEN>(body)?;
+    Some(Cursor { x, y, visible: visible != 0, posted_ms })
 }
 
 /// The code that withdraws the say of a surface in the shape: the pointer over it

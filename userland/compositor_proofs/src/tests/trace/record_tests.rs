@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::frame_pacer::trace::calib::{Calib, SETTLE_MS};
-use crate::frame_pacer::trace::line::{header, ns, row, COLUMNS};
+use crate::frame_pacer::trace::line::{header, input, ns, row, COLUMNS};
 use crate::frame_pacer::trace::record::FrameRecord;
 
 /// Ticks a millisecond in these frames.
@@ -148,4 +148,13 @@ fn the_header_names_the_clock_and_the_columns() {
     let h = header("tsc", 2_100_000);
     assert_eq!(h, format!("[FTRACE] # clock=tsc ticks_per_ms=2100000\n[FTRACE] {COLUMNS}\n"));
     assert!(h.lines().all(|l| l.len() < 256), "each line fits one debug call");
+}
+
+/// Under the row of a frame, the input it shows: a comment line, so a reader of
+/// the CSV rows passes over it, naming the frame and the milliseconds from
+/// the input posting to the end of the frame.
+#[test]
+fn a_frame_that_shows_input_says_how_long_after_it_was_posted() {
+    assert_eq!(input(7, 12), "[FTRACE] # input frame=7 posted_to_flip_ms=12\n");
+    assert!(input(0, 0).starts_with("[FTRACE] # "), "a comment, not a row");
 }

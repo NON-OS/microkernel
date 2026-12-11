@@ -32,6 +32,9 @@ pub struct Tracer {
     per_ms: Option<u64>,
     frame: u32,
     rec: FrameRecord,
+    /// When the first input this frame answers was posted (uptime ms, kept
+    /// to 32 bits), if one was said.
+    posted: Option<u32>,
 }
 
 impl Tracer {
@@ -53,6 +56,7 @@ impl Tracer {
                 pixels: 0,
                 direct: 0,
             },
+            posted: None,
         }
     }
 
@@ -95,6 +99,14 @@ impl Tracer {
         }
     }
 
+    /// The pointer moved for input posted at `posted_ms`: the frame that
+    /// shows it says how long after.
+    pub fn input(&mut self, posted_ms: u32) {
+        if self.on && self.posted.is_none() {
+            self.posted = Some(posted_ms);
+        }
+    }
+
     pub fn begin(&mut self) {
         if self.on {
             self.rec.start = clock::now(self.src);
@@ -127,7 +139,9 @@ impl Tracer {
         if !self.on {
             return;
         }
-        // A turn that drew nothing is not a frame.
+        // A turn that drew nothing is not a frame; its input, if any, was
+        // the cursor plane alone and is not carried to the next frame.
+        let posted = self.posted.take();
         if self.rec.rects == 0 && self.rec.direct == 0 {
             self.rec = FrameRecord::default();
             return;
@@ -145,6 +159,9 @@ impl Tracer {
             emit(&line::row(self.frame, &stages, self.rec.rects, self.rec.pixels, per_ms));
             if self.rec.direct != 0 {
                 emit(&line::direct(self.frame, self.rec.direct));
+            }
+            if let Some(p) = posted {
+                emit(&line::input(self.frame, (clock::millis() as u32).wrapping_sub(p)));
             }
             self.frame = self.frame.wrapping_add(1);
         }

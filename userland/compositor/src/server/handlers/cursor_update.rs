@@ -39,6 +39,9 @@ pub fn handle(
     if !c.on(ctx.width, ctx.height) {
         return Ok(());
     }
+    if c.posted_ms != 0 {
+        ctx.trace.input(c.posted_ms);
+    }
     let (x, y, visible) = (c.x, c.y, c.visible);
     let prev = ctx.cursor.update(x, y, visible);
     let now = ctx.cursor.current();

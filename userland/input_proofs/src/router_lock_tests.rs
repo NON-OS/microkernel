@@ -250,6 +250,6 @@ fn the_router_sends_the_pointers_visibility_from_the_lock() {
     let runner = include_str!("../../capsule_input_router/src/server/runner.rs");
     assert!(runner.contains("crate::route::session_lock::pointer_shown("));
     assert!(
-        runner.contains("compositor::cursor_update(&mut ctx.compositor_port, rid, x, y, shown)")
+        runner.contains("compositor::cursor_update(&mut ctx.compositor_port, rid, (x, y), shown, posted_ms)")
     );
 }

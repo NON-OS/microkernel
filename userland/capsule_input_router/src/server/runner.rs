@@ -49,6 +49,8 @@ pub fn run() -> ! {
         }
         let n = drain_batch(&mut batch);
         stamp(&mut batch[..n], mk_uptime_ms());
+        // When the first input of the batch was posted, for the frame trace.
+        let posted_ms = batch.iter().take(n).map(|e| (e.timestamp_ns / 1_000_000) as u32).find(|&ms| ms != 0).unwrap_or(0);
         for ev in batch.iter().take(n) {
             route_event(&mut ctx, ev);
         }
@@ -61,7 +63,7 @@ pub fn run() -> ! {
                 x,
                 y,
             );
-            let _ = compositor::cursor_update(&mut ctx.compositor_port, rid, x, y, shown);
+            let _ = compositor::cursor_update(&mut ctx.compositor_port, rid, (x, y), shown, posted_ms);
             ctx.cursor_dirty = false;
         }
         read_policy(&mut ctx, n > 0);
