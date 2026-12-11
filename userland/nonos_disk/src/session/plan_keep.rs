@@ -23,7 +23,8 @@ use super::ids::{Ids, ENTROPY_BYTES};
 use super::plan::Plan;
 use crate::fat32::PlanError;
 use crate::image::NonosImage;
-use crate::keep::{volume_for, Installed};
+use crate::keep::{read_installed, volume_for, Installed, Keep};
+use crate::sink::BlockSink;
 use crate::store::StoreImage;
 use crate::writer::WriteError;
 
@@ -43,5 +44,15 @@ impl<'a> Plan<'a> {
         let fresh = Ids::from_entropy(&entropy);
         let ids = Ids { disk: installed.disk, partitions: installed.partitions, ..fresh };
         Ok(Plan { layout, geometry, placed, image: *image, store, ids, keep: true })
+    }
+
+    /// Confirm the prepared disk and its data readiness before any update write.
+    pub(super) fn check_update_target(&self, sink: &mut dyn BlockSink) -> Result<(), WriteError> {
+        let expected =
+            Installed { layout: self.layout, disk: self.ids.disk, partitions: self.ids.partitions };
+        match read_installed(sink) {
+            Keep::Ready(current) if current == expected => Ok(()),
+            _ => Err(WriteError::UpdateTargetChanged),
+        }
     }
 }

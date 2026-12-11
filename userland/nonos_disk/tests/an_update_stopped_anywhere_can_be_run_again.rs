@@ -35,7 +35,11 @@ mod newer;
 
 use nonos_disk::Keep::Ready;
 use nonos_disk::MIN_DISK_SECTORS;
-use nonos_disk::{read_installed, update, verify, Plan, Progress, Session, StoreImage};
+use nonos_disk::{
+    install, read_installed, update, verify, BlockSink, Plan, Progress, Session, StoreImage,
+    WriteError,
+};
+use nonos_disk_map::KEY_LBA;
 
 #[test]
 fn an_update_stopped_anywhere_can_be_run_again() {
@@ -71,4 +75,39 @@ fn an_update_stopped_anywhere_can_be_run_again() {
     let kernel = v.files.get("/EFI/nonos/kernel.bin").map(Vec::as_slice);
     assert_eq!((kernel, v.dirs.len(), v.used > 0), (Some(image.kernel_bin), 3, true));
     assert_eq!((v.boot.total, v.boot.hidden as u64), (found.layout.esp.sectors, esp));
+}
+
+#[test]
+fn an_update_refuses_a_replaced_disk_before_writing() {
+    let (disk, found) = keep_disk::installed(MIN_DISK_SECTORS, StoreImage::empty(), 2);
+    let mut other = mem_disk::MemDisk::new(MIN_DISK_SECTORS);
+    let f = newer::newer();
+    let image = files::image(&f);
+    let entropy = [0xD4; entropy::ENTROPY.len()];
+    install(&mut other, &image, StoreImage::empty(), entropy, &mut |_| {}).unwrap();
+    other.write_at(KEY_LBA, &disk.read_sectors(KEY_LBA, 1)).unwrap();
+    assert!(matches!(read_installed(&mut other), Ready(current) if current.disk != found.disk));
+
+    let plan = Plan::keep(&found, &image, StoreImage::empty(), entropy).unwrap();
+    let mut session = Session::new(plan);
+    let before = other.written.clone();
+    assert_eq!(session.step(&mut other, 512).err(), Some(WriteError::UpdateTargetChanged));
+    assert_eq!(session.done_bytes(), 0);
+    assert_eq!(session.last_attempt(), None);
+    assert!(other.written == before);
+}
+
+#[test]
+fn an_update_refuses_when_the_volume_is_no_longer_ready() {
+    let (mut disk, found) = keep_disk::installed(MIN_DISK_SECTORS, StoreImage::empty(), 2);
+    let f = newer::newer();
+    let image = files::image(&f);
+    let plan = Plan::keep(&found, &image, StoreImage::empty(), entropy::ENTROPY).unwrap();
+    disk.write_at(KEY_LBA, &keep_disk::key_header(1, false)).unwrap();
+    let mut session = Session::new(plan);
+    let before = disk.written.clone();
+    assert_eq!(session.step(&mut disk, 512).err(), Some(WriteError::UpdateTargetChanged));
+    assert_eq!(session.done_bytes(), 0);
+    assert_eq!(session.last_attempt(), None);
+    assert!(disk.written == before);
 }

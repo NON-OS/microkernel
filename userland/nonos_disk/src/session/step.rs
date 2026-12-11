@@ -57,6 +57,9 @@ impl<'a> Session<'a> {
         sink: &mut dyn BlockSink,
         budget: usize,
     ) -> Result<Progress<'a>, WriteError> {
+        if self.plan.keep && self.done == 0 {
+            self.plan.check_update_target(sink)?;
+        }
         let Some(job) = self.jobs.get(self.next) else { return self.finish(sink) };
         let remaining = job.len() - self.offset;
         let n = remaining.min((budget / SECTOR_SIZE).max(1) * SECTOR_SIZE);
