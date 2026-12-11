@@ -170,3 +170,7 @@ The City as it was timed, from the screen of QEMU on that boot:
 
 This is a QEMU figure under software emulation, not a hardware one. A boot
 of a later change read the same: 2280 paints in 95,933 ms, 23.8 per second.
+A boot, where the City first holds Network and its Agora
+reaches net.nym (whose directory sync fails, as the boot has no network),
+read 1920 paints in 87,311 ms: 22.0 per second, on the same one vCPU the
+Nym client now shares.
