@@ -18,7 +18,7 @@
 //! `d_tag` and `value`.
 
 #[repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Default)]
 pub struct DynamicEntry {
     pub d_tag: u64,
     pub value: u64,

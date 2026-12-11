@@ -18,7 +18,7 @@
 //! file.
 
 #[repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Default)]
 pub struct SectionHeader {
     pub sh_name: u32,
     pub sh_type: u32,

@@ -18,7 +18,7 @@
 //! file.
 
 #[repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Default)]
 pub struct ProgramHeader {
     pub p_type: u32,
     pub p_flags: u32,

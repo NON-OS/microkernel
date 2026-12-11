@@ -14,11 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The ELF symbol type: declares the `alias`, `default_impl`, `info` and
-//! `state` children and re-exports `Symbol` and `SymbolEntry`.
+//! The ELF symbol type: declares the `alias`, `info` and `state`
+//! children and re-exports `Symbol` and `SymbolEntry`.
 
 mod alias;
-mod default_impl;
 mod info;
 mod state;
 

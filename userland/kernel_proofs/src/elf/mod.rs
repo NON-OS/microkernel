@@ -19,13 +19,13 @@
 #[path = "../../../../src/elf/errors/mod.rs"]
 pub mod errors;
 
-// The manual Default impls are the real code's own choice.
-#[allow(clippy::derivable_impls)]
 #[path = "../../../../src/elf/types/mod.rs"]
 pub mod types;
 
 pub mod loader;
 
+#[cfg(test)]
+mod default_tests;
 #[cfg(test)]
 mod writable_tests;
 
