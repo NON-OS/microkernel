@@ -14,8 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use ed25519_dalek::{Signature, Verifier as _, VerifyingKey};
+//! Ed25519 verification on the rule of NKA-2026-169, the kernel rule:
+//! S below L, canonical A and R, A and R of large order, and
+//! [S]B = R + [k]A without the cofactor (ed25519-dalek `verify_strict`).
 
+use ed25519_dalek::{Signature, VerifyingKey};
+
+use super::encoding::canonical;
 use crate::error::SignError;
 
 pub fn raw(pubkey: &[u8], msg: &[u8], sig: &[u8]) -> Result<bool, SignError> {
@@ -35,12 +40,20 @@ pub fn raw(pubkey: &[u8], msg: &[u8], sig: &[u8]) -> Result<bool, SignError> {
     }
     let mut pk = [0u8; 32];
     pk.copy_from_slice(pubkey);
+    if !canonical(&pk) {
+        return Err(SignError::PubkeyDecode);
+    }
     let vk = match VerifyingKey::from_bytes(&pk) {
         Ok(v) => v,
         Err(_) => return Err(SignError::PubkeyDecode),
     };
     let mut sb = [0u8; 64];
     sb.copy_from_slice(sig);
+    let mut r = [0u8; 32];
+    r.copy_from_slice(&sb[..32]);
+    if !canonical(&r) {
+        return Ok(false);
+    }
     let s = Signature::from_bytes(&sb);
-    Ok(vk.verify(msg, &s).is_ok())
+    Ok(vk.verify_strict(msg, &s).is_ok())
 }
