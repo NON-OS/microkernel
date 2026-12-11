@@ -1,6 +1,6 @@
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from, InputEvent, INPUT_KIND_KEY_DOWN};
+use nonos_libc::{ipc_recv_from, InputEvent, INPUT_KIND_KEY_DOWN};
 
 use crate::clients;
 use crate::protocol::{parse_delivery, DELIVERY_LEN};
@@ -15,13 +15,7 @@ pub fn run(mut ctx: Context) -> ! {
     let mut rx = vec![0u8; DELIVERY_LEN.max(64)];
     loop {
         let mut sender = 0u32;
-        let n = mk_ipc_recv_from(
-            SERVICE_INBOX,
-            rx.as_mut_ptr(),
-            rx.len(),
-            RECV_BLOCK_FOREVER,
-            &mut sender,
-        );
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], RECV_BLOCK_FOREVER, &mut sender, None);
         if n <= 0 {
             continue;
         }
