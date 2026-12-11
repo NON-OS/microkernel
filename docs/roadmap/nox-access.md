@@ -36,7 +36,14 @@ is open (row E-12 in `docs/release/0.9.4/privacy.md`).
 
 ## What it relies on
 
-- NOX is a plain fixed-supply ERC-20.
+- NOX is a plain fixed-supply ERC-20. The NOX token deployed today
+  (`0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA`, `abi/NOX_WORK_V1.md`
+  section 2) is not one. A 3-of-5 Safe holds a transfer fee, a blacklist,
+  and pause and emergency-stop switches, so that Safe can freeze every
+  bond, escrow and credit in these contracts. The contracts also work only
+  while the Safe keeps them fee-exempt. Until the Safe renounces those
+  powers, or the set moves to a plain token, this is a trust assumption no
+  contract here can remove.
 - The genesis releases named at deployment are trusted for their first 180
   days.
 - A party share of jury seats is its share of drawn bond, bounded by the
