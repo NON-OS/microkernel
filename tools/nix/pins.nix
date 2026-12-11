@@ -80,8 +80,16 @@ assert lib.assertMsg (lib.versions.major llvm.clang-unwrapped.version == "21") "
 {
   inherit rust rustUefi rustShell rustMusl zig cmake go llvm swtpm;
   python = pkgs.python312;
+  zoneinfo = {
+    directory = "${pkgs.tzdata}/share/zoneinfo";
+    provenance = {
+      inherit (pkgs.tzdata) version;
+      package = "nixpkgs.tzdata";
+      nixpkgs = self.inputs.nixpkgs.rev;
+    };
+  };
   # The same interpreter with the one package the key tools import
-  # (tools/nonos-seal, tools/nonos-policy-approve, tools/nonos-key-ceremony):
+  # (tools/nonos-seal, tools/nonos-policy-approve):
   # what the shell, the apps and the checks run Python scripts with.
   pythonTools = pkgs.python312.withPackages (p: [ p.cryptography ]);
   # The interpreter whose Unicode database the character widths of the shell are

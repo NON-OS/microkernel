@@ -15,6 +15,7 @@
 #                         it: linux-firmware pinned files and their licence,
 #                         for EFI/nonos/firmware/mediatek on the boot medium
 #   linux/                the Linux userland and its data files
+#   zoneinfo/             the native time zone rules and leap seconds
 #   nonos.cdx.json        the software bill of materials
 { pkgs, lib, pins, capsules, userland, image, sbom }:
 cfg:
@@ -41,6 +42,7 @@ let
     bootloader = if image.loaderReady then "built" else loaderNote;
     epoch = image.epoch;
     commit = image.rev;
+    zoneinfo = pins.zoneinfo.provenance;
   };
   # The per-host facts: each toolchain by its store path, whose hash covers
   # every input it was built from. These sit beside `config`, not inside it,
@@ -75,6 +77,9 @@ pkgs.runCommand "nonos-${cfg.name}" {
   '') (builtins.filter (e: !e.dev_only || !cfg.release) capsules.catalogue)}
   # -r: a program can carry its own data directory (Tcl script library).
   cp -rL ${userland.all}/* $out/linux/
+  mkdir -p $out/zoneinfo
+  test "$(head -n 1 ${pins.zoneinfo.directory}/tzdata.zi)" = "# version ${pins.zoneinfo.provenance.version}"
+  cp ${pins.zoneinfo.directory}/{tzdata.zi,leap-seconds.list} $out/zoneinfo/
   cp ${sbom} $out/nonos.cdx.json
   cp ${./capsules.json} $out/capsules/catalogue.json
   python3 ${./manifest.py} $out $configPath --host $hostPath > $out/nonos-build.json

@@ -11,6 +11,7 @@ let
   env = ''
     export PATH=${lib.makeBinPath tools}:$PATH
     export NONOS_IN_FLAKE=1 NONOS_PYTHON=python3 NONOS_HOST_TOOLS=${hostTools}
+    export NONOS_TIMEZONE_DATA=${lib.escapeShellArg shell.NONOS_TIMEZONE_DATA}
     export OVMF=${shell.OVMF} OVMF_VARS=${shell.OVMF_VARS}
     root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "run from inside the NONOS checkout" >&2; exit 1; }
     cd "$root"

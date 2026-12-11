@@ -23,11 +23,12 @@ import os
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
-from nonos_seal import capsules, media  # noqa: E402
+from nonos_seal import capsules, media, store as image_store  # noqa: E402
 
 CATALOGUE = [{"dir": "userland/capsule_std_tests", "target": "x86_64-nonos-user", "bin": "std_tests",
               "slug": "std-tests"}]
@@ -38,7 +39,8 @@ def paths(store, development):
     capsules.DEVELOPMENT = development
     os.chdir(ROOT)
     try:
-        words = media.store_entries(store, "/caps", "/linux", CATALOGUE, set(), "/out")
+        with mock.patch.object(image_store, "zoneinfo_entries", return_value=[]):
+            words = media.store_entries(store, "/caps", "/linux", CATALOGUE, set(), "/out")
     finally:
         capsules.DEVELOPMENT = was
         os.chdir(cwd)
