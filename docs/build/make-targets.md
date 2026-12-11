@@ -108,7 +108,7 @@ With `--headless --timeout N`, a boot passes when every `--expect` pattern appea
 
 The files in [mk/](../../mk) hold the older make build: it calls `cargo` directly instead of the flake. The Makefile includes them only inside the shell of the flake; outside it, any `make nonos-mk-<name>` or `make ci-<name>` re-runs itself inside `nix develop` (`NONOS_IN_FLAKE`, `Makefile:145-150`).
 
-These targets sign with a local development key. The first target that needs one generates an Ed25519 seed (`SIGNING_KEY`, `mk/10-qemu.mk:163-167`) and an ML-DSA-65 key (`KERNEL_MLDSA65_KEY`, `mk/10-qemu.mk:172-175`) in the key directory of the loader (`KEYS_DIR`, `mk/00-config.mk:18`). An image built this way carries those local keys and is never a release. `nonos-mk-distclean` deletes the Ed25519 and ML-DSA-65 key files at those paths, whoever made them (`SIGNING_KEY`, `mk/00-config.mk:84-87`).
+These targets sign with a local development key. The first target that needs one generates an Ed25519 seed (`SIGNING_KEY`, `mk/10-qemu.mk:163-167`) and an ML-DSA-65 key (`KERNEL_MLDSA65_KEY`, `mk/10-qemu.mk:172-175`) in the key directory of the loader (`KEYS_DIR`, `mk/00-config.mk:18`). An image built this way carries those local keys and is never a release. `nonos-mk-distclean` deletes the Ed25519 and ML-DSA-65 key files at those paths, whoever made them (`SIGNING_KEY`, `mk/00-config.mk:85-88`).
 
 | target | what it does |
 |---|---|
@@ -132,7 +132,7 @@ These targets sign with a local development key. The first target that needs one
 
 The QEMU of these targets has its own settings: 2 GiB of memory (`QEMU_MEM`, `mk/10-qemu.mk:13`), KVM when `/dev/kvm` is readable and writable, the macOS hypervisor on macOS, TCG otherwise (`QEMU_ACCEL_AUTO`, `mk/10-qemu.mk:19-31`), a 1920 by 1080 display (`QEMU_XRES`, `mk/10-qemu.mk:81-82`), and NAT networking captured to `target/qemu-net.pcap` (`QEMU_NET_CAPTURE`, `mk/10-qemu.mk:35-39`). `QEMU_NET_MODE=hostfwd` forwards host port 2222 to the guest port 22 and 8080 to its port 80 (`QEMU_HOST_SSH_PORT`, `mk/10-qemu.mk:33-35`, `mk/10-qemu.mk:134-136`).
 
-Make runs as many jobs as the smaller of the core count and the memory in GiB divided by 4, and gives each cargo the same width, so `CARGO_BUILD_JOBS=2` restores the old cap on a machine that swaps; `NONOS_JOBS=1` runs one at a time (`NONOS_JOBS`, `mk/00-config.mk:41-47`).
+Make runs as many jobs as the smaller of the core count and the memory in GiB divided by 4, and holds each cargo to 2 jobs, since a cargo started from a make recipe does not share make jobs and the same width for both would run that width squared; `NONOS_JOBS=1` runs one at a time (`NONOS_JOBS`, `mk/00-config.mk:42-48`).
 
 ```
 make nonos-mk-static

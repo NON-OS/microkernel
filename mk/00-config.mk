@@ -33,18 +33,19 @@ export CARGO_INCREMENTAL := 0
 # guest in particular, fails to allocate at all.
 #
 # So the width is the smaller of the cores and what memory can hold at
-# roughly four gigabytes a job. Cargo takes the same width by default, not a
-# fixed two: one cargo, the kernel or those of a capsule set, is most of a build
-# compile time, and two jobs left most cores idle through it. Where make runs
-# several cargo at once they can together exceed it; CARGO_BUILD_JOBS=2 is
-# the old cap for a machine that swaps.
+# roughly four gigabytes a job, and cargo is held to two jobs a call, so make
+# fanning out over capsules runs at most twice that many rustc. Cargo cannot
+# share make jobs here: a recipe line without "+" does not inherit the
+# jobserver pipe (GNU make closes it; MAKEFLAGS still names it), and "+" would
+# make the make -n checks build for real. A width of NONOS_JOBS per cargo
+# would run NONOS_JOBS squared.
 NONOS_CORES := $(shell nproc)
 NONOS_RAM_GB := $(shell python3 -c 'import os; print(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") >> 30)')
 NONOS_JOBS ?= $(shell \
 	c=$(NONOS_CORES); m=$$(expr $(NONOS_RAM_GB) / 4); \
 	[ "$$m" -lt "$$c" ] && c=$$m; [ "$$c" -lt 1 ] && c=1; echo $$c)
 MAKEFLAGS += -j$(NONOS_JOBS)
-export CARGO_BUILD_JOBS ?= $(NONOS_JOBS)
+export CARGO_BUILD_JOBS ?= 2
 
 # Every attestation proof the enroll tool makes, by what it proves: the
 # capsules', the kernel and those of the loader. A rebuild that asks for the same
