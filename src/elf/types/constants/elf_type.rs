@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ELF object types (e_type): relocatable, executable, shared and core.
+
 pub const ET_NONE: u16 = 0;
 pub const ET_REL: u16 = 1;
 pub const ET_EXEC: u16 = 2;

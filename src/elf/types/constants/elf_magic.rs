@@ -14,4 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The four bytes every ELF file opens with.
+
 pub const ELF_MAGIC: [u8; 4] = [0x7F, b'E', b'L', b'F'];

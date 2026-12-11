@@ -11,6 +11,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Where the program header table lies: its entry size must be this
+//! those of kernel, and the whole table must sit inside the file.
+
 use crate::elf::errors::ElfError;
 use crate::elf::types::{ElfHeader, ProgramHeader};
 use core::mem::size_of;

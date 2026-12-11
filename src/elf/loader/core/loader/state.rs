@@ -11,6 +11,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ElfLoader`: the state of the loader, and the base a position-independent
+//! executable is placed at when nothing else chooses one.
+
 use crate::elf::aslr::AslrManager;
 
 pub(super) const DEFAULT_STATIC_BASE: u64 = 0x400000;

@@ -34,7 +34,7 @@ The code is the authority. Three things in the kernel decide every call:
   (`src/syscall/contract/cap_table/mod.rs:29-35`). The 40 capability bits are
   listed in [Capabilities](capabilities.md).
 - `SyscallResult::error` turns a refusal into a negative errno
-  (`src/syscall/types/result.rs:35-37`). The codes are listed in
+  (`src/syscall/types/result.rs:38-40`). The codes are listed in
   [Errors](errors.md).
 
 Three files in `abi/` publish the same contract for toolchains and other

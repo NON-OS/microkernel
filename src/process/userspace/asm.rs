@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! x86_64 entry to user mode: the first entry at an address and stack, and
+//! the return from a saved interrupt frame.
+
 use super::constants::{USER_CS, USER_DS, USER_RFLAGS};
 use super::types::InterruptFrame;
 

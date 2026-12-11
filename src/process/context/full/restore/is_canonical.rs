@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Whether an address is canonical: in the user half or the kernel half,
+//! never in the hole between.
+
 use super::super::definition::Context;
 use super::consts::{KERNEL_SPACE_MIN, USER_SPACE_MAX};
 

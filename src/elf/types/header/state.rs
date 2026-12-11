@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ElfHeader`: the 64-byte ELF64 file header, as it lies in the file.
+
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct ElfHeader {

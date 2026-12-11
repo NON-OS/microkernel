@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SMP state: the CPU descriptors, the CPU count and online count, the
+//! boot CPU APIC id, and the bring-up flags.
+
 use super::constants::MAX_CPUS;
 use super::types::CpuDescriptor;
 use core::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};

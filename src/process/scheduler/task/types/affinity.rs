@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `CpuAffinity`: the CPUs a scheduler task may run on, any or a list.
+
 #[derive(Debug, Clone)]
 pub struct CpuAffinity {
     pub allowed_cpus: alloc::vec::Vec<u32>,

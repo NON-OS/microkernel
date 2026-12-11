@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The errno values the admin calls answer with.
+
 pub(super) const E_OK: i64 = 0;
 pub(super) const E_INVAL: i64 = -22;
 pub(super) const E_FAULT: i64 = -14;

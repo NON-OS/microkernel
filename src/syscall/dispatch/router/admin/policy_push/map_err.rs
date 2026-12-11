@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The result of a policy push as the answer of the admin call: 0, or EINVAL.
+
 use crate::sys::policy::PolicyPushError;
 
 use super::super::errno::{E_INVAL, E_OK};

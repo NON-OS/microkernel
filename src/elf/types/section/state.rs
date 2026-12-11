@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SectionHeader`: one 64-byte ELF64 section header, as it lies in the
+//! file.
+
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct SectionHeader {

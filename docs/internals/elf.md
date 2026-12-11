@@ -37,8 +37,8 @@ src/elf/
 |---|---|---|
 | `load_elf_entry_into` | `src/elf/loader/global.rs:47` | Load an executable into a target address space and return its entry point. |
 | `init_elf_loader` / `get_elf_loader` | `src/elf/loader/global.rs:35` / `:39` | Initialize and fetch the global loader. |
-| `struct ElfLoader` | `src/elf/loader/core/loader/state.rs:21` | the state of the loader: its ASLR source. |
-| `program_header_bounds` | `src/elf/loader/core/parse_header/bounds.rs:18` | The program-header table lies inside the image (proven, `Nonos.ElfPhdr`). |
+| `struct ElfLoader` | `src/elf/loader/core/loader/state.rs:24` | the state of the loader: its ASLR source. |
+| `program_header_bounds` | `src/elf/loader/core/parse_header/bounds.rs:21` | The program-header table lies inside the image (proven, `Nonos.ElfPhdr`). |
 | `entry_point` | `src/elf/loader/core/entry.rs:35` | `e_entry` lies inside an executable PT_LOAD; the base is added checked. |
 | `map_image` | `src/elf/loader/core/map_image.rs:43` | Refuses PT_LOADs that share a page, then maps each one. |
 | `apply_relative_relocations` | `src/elf/loader/core/relocate.rs:54` | RELATIVE only: each place eight aligned bytes inside a writable segment. |

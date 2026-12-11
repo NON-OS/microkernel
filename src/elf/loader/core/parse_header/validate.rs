@@ -11,6 +11,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The ELF header checked whole: magic, 64-bit little-endian, the current
+//! version, the header sizes of this kernel, a valid section-name index and this
+//! machine.
+
 use crate::elf::errors::ElfError;
 use crate::elf::types::{elf_machine, elf_type, ElfHeader};
 

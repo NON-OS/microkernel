@@ -4,7 +4,7 @@ What a failed NONOS syscall returns, the codes the handlers use, and every errno
 
 ## How an error comes back
 
-A call returns a signed 64-bit value in the return register. Zero or more is success. A negative value is an errno with its sign flipped: `SyscallResult::error` stores `-errno` (`src/syscall/types/result.rs:35-37`). The microkernel handlers return negative `i64` constants directly, as the header of their errno file says (`src/syscall/microkernel/errnos.rs:17-20`). So `EINVAL` arrives as -22. `abi/syscalls.toml` publishes `errno_negative` and an `errno_range` of -4095 to -1 (`abi/syscalls.toml:15-19`).
+A call returns a signed 64-bit value in the return register. Zero or more is success. A negative value is an errno with its sign flipped: `SyscallResult::error` stores `-errno` (`src/syscall/types/result.rs:38-40`). The microkernel handlers return negative `i64` constants directly, as the header of their errno file says (`src/syscall/microkernel/errnos.rs:17-20`). So `EINVAL` arrives as -22. `abi/syscalls.toml` publishes `errno_negative` and an `errno_range` of -4095 to -1 (`abi/syscalls.toml:15-19`).
 
 Two refusals come before any handler, and a third before most:
 

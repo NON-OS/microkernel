@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Memory accounting state: bytes mapped per process, the ring of recent
+//! events and the system total.
+
 use core::sync::atomic::{AtomicU64, AtomicUsize};
 use spin::Mutex;
 

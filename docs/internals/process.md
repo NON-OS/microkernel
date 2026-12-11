@@ -39,7 +39,7 @@ src/process/
 |---|---|---|
 | `struct ProcessControlBlock` | `src/process/core/pcb.rs:31` | The PCB: the whole state of one process. |
 | `create_process` | `src/process/core/table/create.rs:31` | Allocate a new process in the table. |
-| `context_switch` | `src/process/core/api.rs:54` | Switch the CPU to a given pid. |
+| `context_switch` | `src/process/core/api.rs:57` | Switch the CPU to a given pid. |
 | `update_load_averages` / `load_averages_fixed` | `src/process/scheduler/loadavg/mod.rs` | Fold the runnable count into the 1, 5 and 15 minute load averages on the timer tick; read them for `MkProcStat`. |
 | `teardown` | `src/process/exit/teardown.rs:25` | Tear a process down; releases its hardware claims at `:48-51`. |
 | `exit_and_yield` | `src/process/exit/exit_and_yield.rs:26` | Exit the current process and reschedule; never returns. |

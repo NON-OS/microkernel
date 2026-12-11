@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Offsets into e_ident, and its length.
+
 pub const EI_MAG0: usize = 0;
 pub const EI_CLASS: usize = 4;
 pub const EI_DATA: usize = 5;

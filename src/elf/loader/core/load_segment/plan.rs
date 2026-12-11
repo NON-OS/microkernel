@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The plan of a PT_LOAD segment: its file range, the offset inside its first
+//! page and the pages it spans, every sum checked, and refused above the
+//! user half.
+
 use crate::elf::errors::ElfError;
 use crate::elf::types::ProgramHeader;
 use crate::memory::addr::VirtAddr;

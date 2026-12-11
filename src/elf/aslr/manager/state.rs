@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `AslrManager`: the per-load randomisation state the ELF loader draws
+//! its slides from.
+
 #[derive(Debug)]
 pub struct AslrManager {
     pub(super) entropy_pool: u64,

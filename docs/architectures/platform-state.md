@@ -58,7 +58,7 @@ Nothing on this page is booted yet. The SMP soak runs in [the plan](#plan) are w
 ### NUMA
 
 - **design.** SRAT types 0, 1, 2, 3 and 5, SLIT and HMAT are parsed (`src/arch/x86_64/acpi/parser/other/srat.rs`, `slit_matrix.rs`, `hmat_load.rs`). The only consumer is the device-domain lookup in `src/hardware/broker/acpi/numa_store.rs`.
-- **absent.** Node-aware memory allocation and node-aware scheduling. `CpuDescriptor.numa_node` is always 0 (`src/smp/types.rs:53`).
+- **absent.** Node-aware memory allocation and node-aware scheduling. `CpuDescriptor.numa_node` is always 0 (`src/smp/types.rs:55`).
 
 ### CPU protection features
 

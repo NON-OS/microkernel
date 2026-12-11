@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The one CPU APIC id while only the boot CPU can be running, so a
+//! caller need not ask the hardware.
+
 use super::state::{BSP_APIC_ID, CPU_COUNT, SMP_INITIALIZED};
 use core::sync::atomic::Ordering;
 

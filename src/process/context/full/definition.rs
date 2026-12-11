@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Context`: the full register set a thread is saved and restored with on
+//! x86_64.
+
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Context {

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The canonical address bounds a restored context is checked against.
+
 // The RFLAGS masks live in arch::x86_64::context::rflags, which both restore
 // paths share.
 pub(super) const USER_SPACE_MAX: u64 = 0x0000_7FFF_FFFF_FFFF;

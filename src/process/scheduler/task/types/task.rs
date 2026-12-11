@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Task`: a scheduler task, a function with a priority, affinity and
+//! policy, and its deadline parameters when it has them.
+
 use super::affinity::CpuAffinity;
 use super::deadline_types::{DeadlineFlags, DeadlineParams};
 use super::priority::{Priority, SchedPolicy};

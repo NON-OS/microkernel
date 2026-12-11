@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ElfHeader` questions about itself: magic, class, encoding, version,
+//! type, and whether its sizes and indices are those of this kernel.
+
 use super::state::ElfHeader;
 use crate::elf::types::{
     constants::{class, data, elf_type, ident, ELF_MAGIC},

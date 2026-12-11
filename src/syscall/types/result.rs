@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SyscallResult`: a call value, or its errno, with whether it is
+//! audited.
+
 pub struct SyscallResult {
     pub value: i64,
     pub capability_consumed: bool,

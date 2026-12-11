@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ELF machine numbers (e_machine), and `EM_NATIVE`, the one this kernel
+//! loads for the architecture it is built for.
+
 pub const EM_NONE: u16 = 0;
 pub const EM_386: u16 = 3;
 pub const EM_X86_64: u16 = 62;

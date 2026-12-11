@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The permissions of a program header: readable, writable, executable.
+
 use super::state::ProgramHeader;
 use crate::elf::types::phdr_flags;
 

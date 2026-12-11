@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Recording an mmap: the mapped bytes of the system, the mapping process
+//! total, and an event in the ring.
+
 use core::sync::atomic::Ordering;
 
 use super::state::{Event, EVENTS, EVENT_CAP, EVENT_CURSOR, OWNERS, SYSTEM_BYTES};

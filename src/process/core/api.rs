@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Process management entry points: init, the table, the current pid and
+//! process, the process a thread belongs to, and its stdio routes.
+
 extern crate alloc;
 use super::pcb::ProcessControlBlock;
 use super::table::{ProcessTable, CURRENT_PID, PROCESS_TABLE};

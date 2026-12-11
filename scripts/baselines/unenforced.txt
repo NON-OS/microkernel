@@ -59,11 +59,11 @@ src/security/quantum/pqc/engine.rs:117 verify_trust
 src/security/quantum/pqc/types.rs:145 enforces_expiry
 src/services/caps/check.rs:25 check_service_cap
 src/services/caps/check.rs:40 verify_caller_cap
-src/syscall/caps/checks/core_exec.rs:21 can_exit
-src/syscall/caps/checks/core_exec.rs:29 can_fork
-src/syscall/caps/checks/core_exec.rs:33 can_exec
-src/syscall/caps/checks/core_exec.rs:37 can_wait
-src/syscall/caps/checks/core_exec.rs:41 can_signal
+src/syscall/caps/checks/core_exec.rs:23 can_exit
+src/syscall/caps/checks/core_exec.rs:31 can_fork
+src/syscall/caps/checks/core_exec.rs:35 can_exec
+src/syscall/caps/checks/core_exec.rs:39 can_wait
+src/syscall/caps/checks/core_exec.rs:43 can_signal
 src/syscall/caps/checks/fs.rs:21 can_read
 src/syscall/caps/checks/fs.rs:25 can_write
 src/syscall/caps/checks/fs.rs:29 can_open_files

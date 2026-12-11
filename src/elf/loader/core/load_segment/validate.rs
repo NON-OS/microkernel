@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The fields of a PT_LOAD header checked before any plan: file size within
+//! memory size, never writable and executable, alignment a power of two
+//! that offset and address share, and the bytes inside the file.
+
 use crate::elf::errors::ElfError;
 use crate::elf::types::ProgramHeader;
 

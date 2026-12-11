@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `CpuState` and `CpuDescriptor`: what the kernel keeps per CPU.
+
 extern crate alloc;
 
 use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize};

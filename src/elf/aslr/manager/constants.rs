@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The ASLR ranges: how far the executable, the stack and the heap may each
+//! be slid from their fixed bases.
+
 pub const EXEC_RANDOMIZATION_RANGE: u64 = 0x4000_0000;
 pub const STACK_RANDOMIZATION_RANGE: u64 = 0x0100_0000;
 pub const HEAP_RANDOMIZATION_RANGE: u64 = 0x0200_0000;

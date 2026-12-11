@@ -60,7 +60,7 @@ A call returns a signed 64-bit value. Zero or more is success, and its meaning
 depends on the call: a byte count, a pid, an address, a [claim
 epoch](../overview/glossary-claim-epoch.md#claim-epoch), or 0. A negative value is a negated
 errno, as `SyscallResult::error` stores it
-(`src/syscall/types/result.rs:35-37`). `abi/syscalls.toml` publishes
+(`src/syscall/types/result.rs:38-40`). `abi/syscalls.toml` publishes
 `errno_range` as -4095 to -1 (`abi/syscalls.toml:17-19`). Some calls answer with
 a flag rather than data: `sys_cap_check` returns 1 or 0
 (`src/syscall/microkernel/capability/handlers.rs:68-74`), and
