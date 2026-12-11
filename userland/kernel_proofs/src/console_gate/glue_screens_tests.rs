@@ -25,7 +25,7 @@ use super::text_items::{at, flat, flat_body, naming};
 #[test]
 fn the_screens_are_shown_only_by_a_machine_that_halts() {
     let callers = [
-        ("boot/stop.rs", "pub fn stop(", "show_notice("),
+        ("boot/stop.rs", "pub fn stop_with(", "show_notice("),
         ("kernel_core/init/entry/install_refusal.rs", "fn refuse_install", "show_notice("),
         ("kernel_core/init/entry/loader_refusal.rs", "fn refuse_unchecked_loader(", "show_notice("),
     ];
@@ -34,6 +34,8 @@ fn the_screens_are_shown_only_by_a_machine_that_halts() {
     let mut want: Vec<&str> = callers.iter().map(|c| c.0).collect();
     want.extend(["sys/boot_log/notice_screen.rs", "boot/panic/handler.rs"]);
     assert_eq!(shown.iter().filter(|f| !want.contains(&f.as_str())).count(), 0, "{shown:?}");
+    let stop = flat_body("boot/stop.rs", "pub fn stop(");
+    assert_eq!(stop, "stop_with(step,detail,b\"\")", "the plain stop is the stop with no more");
     for (rel, head, show) in callers {
         let b = flat_body(rel, head);
         let after = &b[at(&b, &flat(show))..];

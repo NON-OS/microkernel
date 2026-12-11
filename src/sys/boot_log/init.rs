@@ -39,7 +39,9 @@ pub fn init_after_fb(_cursor_y: u32) {
         b"[fbconsole] on-screen log disabled; serial only"
     });
     DISPLAY_ENABLED.store(on, Ordering::Release);
-    if crate::kernel_core::init::framebuffer::drawable().is_some() {
+    // Whether the kernel framebuffer is mapped yet, asked as a yes or no and
+    // not of the draw gate: nothing is drawn here, so no draw is counted.
+    if crate::kernel_core::init::framebuffer::is_mapped() {
         take_screen();
     }
 }

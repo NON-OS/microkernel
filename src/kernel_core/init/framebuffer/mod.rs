@@ -39,6 +39,6 @@ pub(crate) use held::{
 pub(crate) use init::init_framebuffer;
 pub(crate) use packing::Packing;
 pub(crate) use state::{
-    boot_frame_len, boot_refusal, framebuffer_phys, framebuffer_state, KernelFramebuffer,
+    boot_frame_len, boot_refusal, framebuffer_phys, framebuffer_state, is_mapped, KernelFramebuffer,
 };
 pub(crate) use window::phys_window;

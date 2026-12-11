@@ -59,6 +59,12 @@ pub(crate) fn framebuffer_state() -> Option<&'static KernelFramebuffer> {
     FRAMEBUFFER.get()
 }
 
+/// Whether the kernel has mapped the boot framebuffer: a yes or no, with
+/// neither its address nor its geometry, for a caller that draws nothing.
+pub(crate) fn is_mapped() -> bool {
+    FRAMEBUFFER.get().is_some()
+}
+
 /// Why there is no boot framebuffer, for nonos_display_refusal: the loader
 /// reason, or WHY_NOT_MAPPED when it handed one over the kernel refused.
 pub(crate) fn boot_refusal() -> u32 {
