@@ -148,10 +148,12 @@ def _excluded(p: Panel, m: bytes32) -> bool:
 
 @internal
 def _unseat(jid: bytes32):
-    p: Panel = self.panels[jid]
+    # The seated jurors and the seat, not the whole panel.
+    seated: uint256 = convert(self.panels[jid].seated, uint256)
+    seat: uint256 = self.panels[jid].seat
     for i: uint256 in range(SIZE):
-        if i < convert(p.seated, uint256):
-            extcall bond.unlock(p.jurors[i], p.seat)
+        if i < seated:
+            extcall bond.unlock(self.panels[jid].jurors[i], seat)
 
 
 @internal
