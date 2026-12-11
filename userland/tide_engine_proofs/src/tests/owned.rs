@@ -16,7 +16,8 @@
 //! A split model read part by part from a source that only reads a part at
 //! an offset: its headers join into the model, and the runners that own a
 //! model, streaming it (`Riding`) or holding it (`Held`), give the whole
-//! the logits of the file. A span past the parts is refused.
+//! the logits of the file, the kept experts of a fitted model read once. A span past the
+//! parts is refused.
 
 use super::forward::bits;
 use super::split::{laid, parts};
@@ -28,7 +29,7 @@ use tide_engine::kernels::SCALAR;
 use tide_engine::kv::KvCache;
 use tide_engine::model::{Config, ModelRefs};
 use tide_engine::pool::Serial;
-use tide_engine::tide::{IoError, PartRead, Parts, Plan, Prefetch};
+use tide_engine::tide::{ExpertCache, Fitted, IoError, PartRead, Parts, Plan, Prefetch};
 
 struct Files(Vec<Vec<u8>>);
 
@@ -76,9 +77,19 @@ fn owned_runners_on_parts() {
         let mut joined =
             Held { pool: Serial, kernels: &SCALAR, file: laid(&p), cfg, refs: refs.clone() };
         assert_eq!(run(&mut joined, &cfg), want, "{arch} held");
-        let mut riding = Riding { pool: Serial, kernels: &SCALAR, cfg, refs, plan, io };
+        let mut riding =
+            Riding { pool: Serial, kernels: &SCALAR, cfg, refs, plan, io, experts: None };
         assert_eq!(run(&mut riding, &cfg), want, "{arch} riding");
-        assert!(riding.bytes_streamed() > 0 && held.bytes_streamed() == 0);
+        let streamed = riding.bytes_streamed();
+        assert!(streamed > 0 && held.bytes_streamed() == 0);
+        let Some(x) = cfg.experts else { continue };
+        // Every expert of every layer kept: the same bits, read with less.
+        let keep = Fitted { keep: vec![(0..x.count).collect(); cfg.n_layer] };
+        riding.experts =
+            Some(ExpertCache::load(&keep, &cfg, &riding.refs, &mut riding.io).unwrap());
+        let loaded = riding.bytes_streamed();
+        assert_eq!(run(&mut riding, &cfg), want, "{arch} riding fitted");
+        assert!(riding.bytes_streamed() - loaded < streamed, "{arch}: the kept experts not read");
     }
 }
 

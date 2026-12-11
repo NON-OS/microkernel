@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Runners that own their model, for a host that opens models as it is
 //! asked and keeps each beside its engine: the weights in memory (`Held`),
-//! or the plan and reader that stream them through the tide (`Riding`).
+//! or the plan and reader that stream them through the tide (`Riding`),
+//! with the experts of a fitted model kept in memory beside them.
 
 use super::runner::{Resident, Runner};
 use crate::forward::{Ctx, Row};
@@ -23,7 +24,7 @@ use crate::kernels::Kernels;
 use crate::kv::KvCache;
 use crate::model::{Config, ModelRefs, Resident as Whole};
 use crate::pool::Pool;
-use crate::tide::{wave, Hooks, IoError, Plan, Prefetch, Tide};
+use crate::tide::{wave, ExpertCache, Hooks, IoError, Plan, Prefetch, Tide};
 use alloc::vec::Vec;
 
 pub struct Held<P> {
@@ -66,6 +67,8 @@ pub struct Riding<P, R> {
     pub refs: ModelRefs,
     pub plan: Plan,
     pub io: R,
+    /// The experts of a fitted model, kept in memory and never read again.
+    pub experts: Option<ExpertCache>,
 }
 
 impl<P: Pool, R: Prefetch> Runner for Riding<P, R> {
@@ -82,7 +85,7 @@ impl<P: Pool, R: Prefetch> Runner for Riding<P, R> {
             cfg: &self.cfg,
             refs: &self.refs,
             plan: &self.plan,
-            hooks: Hooks::default(),
+            hooks: Hooks { experts: self.experts.as_ref(), ..Hooks::default() },
         };
         wave(&t, &mut self.io, rows, tokens, kvs, logits_for)
     }

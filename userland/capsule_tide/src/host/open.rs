@@ -100,7 +100,11 @@ pub fn open(handle: u32, req: &OpenModel, room: u64) -> Result<(Opened, ModelInf
         info.layer_bytes_max = plan.max_unit;
         (info.resident_bytes, info.streamed) = (0, true);
         let mib = (plan.max_unit >> 20) as u32;
-        (Box::new(Riding { pool: Hands, kernels, cfg, refs, plan, io: parts }), 0, mib)
+        (
+            Box::new(Riding { pool: Hands, kernels, cfg, refs, plan, io: parts, experts: None }),
+            0,
+            mib,
+        )
     };
     let id = ModelId { sha256: req.model_sha256, cpu_class: kernels.class, engine_version: 1 };
     Ok((Opened { handle, tier, held, mib, vocab, runner }, info, Engine::new(cfg, id)))
