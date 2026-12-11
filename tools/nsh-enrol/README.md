@@ -13,6 +13,9 @@ nsh-enrol body --doc DOC --nonce HEX --ak HEX --host-keys FILE --host NAME \
 nsh-enrol sign --body FILE --expect HEX --key FILE --out FILE
 nsh-enrol show --cert FILE --authority FILE
 nsh-enrol inspect --doc FILE | --serial FILE [--challenge HEX]
+nsh-enrol credential --ek-public FILE --ek-cert FILE [--ek-ca FILE ...] \
+    --ak-public FILE --out DIR
+nsh-enrol activated --expect FILE --answer FILE
 nsh-enrol client-policy --key FILE --fleet HEX --serial N --authority FILE \
     [--authority FILE ...] --releases FILE [--revoked FILE ...] \
     [--host NAME=ADDR[,ADDR...]@PORT ...] --out FILE
@@ -51,6 +54,13 @@ nsh-enrol client-policy --key FILE --fleet HEX --serial N --authority FILE \
   release would take them all. The entries of the registry come with the
   the proof of the session, not the document, so their authority is not shown. `--serial` reads the one a development
   image prints after its boot.
+- **`credential`** checks the EK certificate of the machine to a pinned
+  TPM vendor root and makes a credential to that EK for its AK, which
+  must be the kernel AK template; it writes `credential.blob`,
+  `credential.secret` and the operator file `credential.expect` into a
+  new directory ([docs/nsh/nsh-v1-ek.md](../../docs/nsh/nsh-v1-ek.md)).
+- **`activated`** prints the AK for `body --ak` only when the answer of
+  the machine is that credential.
 - **`client-policy`** writes the signed `nsh-client-policy/1` file the
   clients of a fleet hold
   ([docs/nsh/nsh-v1-client-policy.md](../../docs/nsh/nsh-v1-client-policy.md)).
@@ -69,10 +79,10 @@ never over an existing one.
 
 ## What it does not do
 
-It does not show that the AK lives in the TPM of the machine. That is the
-the job of registrar: MakeCredential to the EK of the machine, answered by
-`src/security/tpm/enroll` (`activate_credential`). Pass this tool only an
-AK the registrar activated.
+`body` does not itself show that the AK lives in the machine TPM:
+`credential` and `activated` do, answered on the machine by
+`src/security/tpm/enroll` (`activate_credential`). Pass `body` only an AK
+`activated` printed.
 
 The tests are in `userland/nsh_attest_proofs` (`tests/tool`), against
 documents built there, and in `tests/` for the command line and the

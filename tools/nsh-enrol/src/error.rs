@@ -43,6 +43,11 @@ pub enum Error {
     Randomness,
     /// The certificate made does not verify; nothing is written.
     SelfCheck,
+    /// The EK certificate does not lead to a pinned TPM vendor root, or
+    /// names another key.
+    Ek(nsh_ek::EkRefusal),
+    /// The answer of the machine is not the credential it was sent.
+    Activation,
     /// The client policy made would be refused by a client; nothing is
     /// written.
     ClientPolicy(nsh_attest::policy::file::FileError),
@@ -64,6 +69,8 @@ impl fmt::Display for Error {
             Error::KeyFile => f.write_str("not an nsh-enrol key file"),
             Error::Randomness => f.write_str("no randomness, or signing failed"),
             Error::SelfCheck => f.write_str("the certificate made does not verify"),
+            Error::Ek(e) => write!(f, "the EK is refused: {e:?}"),
+            Error::Activation => f.write_str("the answer is not the credential sent"),
             Error::ClientPolicy(e) => write!(f, "a client would refuse this policy: {e:?}"),
             Error::Io(e) => write!(f, "{e}"),
             Error::Usage(e) => write!(f, "{e}"),
