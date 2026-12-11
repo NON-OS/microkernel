@@ -14,17 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 pub fn lookup_port(service: &[u8]) -> Option<u32> {
     let mut pid: u32 = 0;
     let mut port: u32 = 0;
-    let rc = mk_service_lookup(
-        service.as_ptr(),
-        service.len(),
-        &mut port as *mut u32,
-        &mut pid as *mut u32,
-    );
+    let rc = service_lookup_into(&service, Some(&mut port), Some(&mut pid));
     if rc < 0 || pid == 0 || port == 0 {
         return None;
     }
