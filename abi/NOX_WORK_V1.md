@@ -31,6 +31,15 @@ freeze, any change to them is a version bump.
 `escrow` (chunked fair delivery, `nonos_nox_chunks`) and `proof_anchor` are
 not part of version 1 and stay `None`.
 
+the kind table of settle_proto (`userland/settle_proto/src/kinds.rs`) addresses
+the `publisher_bond` slot with two sets of calls. Kinds 27 and 28 are
+NoxMachineBond. Kinds 2 to 5 (`bond(bytes32,uint256)`,
+`setDeliveryAgent(bytes32,address)`, `requestUnbond(bytes32)`,
+`withdraw(bytes32)`) are those of an earlier publisher bond, and NoxMachineBond
+has none of them: on a version 1 deployment each reverts, moving nothing.
+Every other selector the table sends to the five contracts exists on its
+contract (47 of 51, checked against `forge inspect ... methodIdentifiers`).
+
 All three are immutable: no proxy, no upgrade path, no owner that can move
 funds. Bond and Settlement learn the address of each other at construction
 (CREATE address prediction), and each refuses to deploy if the other does not
