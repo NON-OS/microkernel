@@ -49,17 +49,18 @@ pub type Shader<'a> = &'a mut dyn FnMut(Face, i64, i64) -> Texel;
 
 pub fn block(g: &mut Gbuf, view: &View, b: Block, shade: Shader) {
     let lift = |z: i64| z.clamp(0, i16::MAX as i64) as i16;
-    for u in b.u0..b.u1 {
-        for z in b.z0..b.z1 {
+    let step = view.step() as usize;
+    for u in (b.u0..b.u1).step_by(step) {
+        for z in (b.z0..b.z1).step_by(step) {
             let t = shade(Face::Left, u - b.u0, z - b.z0);
             g.put(view.at(u, b.v1, z), depth(u, b.v1), kind::LEFT, lift(z), t);
         }
     }
-    for v in b.v0..b.v1 {
-        let (x, y) = view.at(b.u1, v, 0);
-        for z in b.z0..b.z1 {
+    for v in (b.v0..b.v1).step_by(step) {
+        for z in (b.z0..b.z1).step_by(step) {
             let t = shade(Face::Right, b.v1 - 1 - v, z - b.z0);
-            g.put((x - 1, y - z), depth(b.u1, v), kind::RIGHT, lift(z), t);
+            let (x, y) = view.at(b.u1, v, z);
+            g.put((x - 1, y), depth(b.u1, v), kind::RIGHT, lift(z), t);
         }
     }
     flat(g, view, b, kind::TOP, &mut |a, c| shade(Face::Top, a, c));
@@ -67,8 +68,9 @@ pub fn block(g: &mut Gbuf, view: &View, b: Block, shade: Shader) {
 
 /// A flat of kind `k` at the top of the box, every unit of its footprint.
 pub fn flat(g: &mut Gbuf, view: &View, b: Block, k: u8, shade: &mut dyn FnMut(i64, i64) -> Texel) {
-    for u in b.u0..b.u1 {
-        for v in b.v0..b.v1 {
+    let step = view.step() as usize;
+    for u in (b.u0..b.u1).step_by(step) {
+        for v in (b.v0..b.v1).step_by(step) {
             let t = shade(u - b.u0, v - b.v0);
             g.put(view.at(u, v, b.z1), depth(u, v), k, b.z1.clamp(0, 999) as i16, t);
         }

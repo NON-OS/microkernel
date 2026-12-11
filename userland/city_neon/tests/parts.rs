@@ -42,7 +42,7 @@ fn colours_mix_add_and_light_as_the_bible_says() {
 
 #[test]
 fn the_view_is_two_to_one_and_centres_where_asked() {
-    let v = View::centred(100, 40, (320, 180));
+    let v = View::centred(100, 40, (320, 180), 0);
     assert_eq!(v.at(100, 40, 0), (320, 180));
     assert_eq!(v.at(116, 40, 0), (336, 188), "a tile along u is 16 across and 8 down");
     assert_eq!(v.at(100, 40, 6), (320, 174), "a floor is six up");
@@ -51,7 +51,7 @@ fn the_view_is_two_to_one_and_centres_where_asked() {
 #[test]
 fn a_box_shows_its_top_and_two_fronts() {
     let mut g = Gbuf::new(80, 80);
-    let v = View::centred(0, 0, (40, 50));
+    let v = View::centred(0, 0, (40, 50), 0);
     let b = Block { u0: -6, v0: -6, u1: 6, v1: 6, z0: 0, z1: 18 };
     block(&mut g, &v, b, &mut |f, _, _| {
         let c = match f {

@@ -36,6 +36,8 @@ pub struct Spot {
     pub top: i64,
     /// Whether this is the left front, where the sign hangs.
     pub front: bool,
+    /// How many halves back the view stands, for the detail it can show.
+    pub out: u32,
 }
 
 /// Light from a window lit by passing tests, and from one where an agent
@@ -46,6 +48,9 @@ pub const WORKED: u32 = LAMP;
 pub fn wall(s: &Spec, st: &Style, p: Spot) -> Texel {
     if let Some(t) = p.front.then(|| super::sign::sign(s, p)).flatten() {
         return t;
+    }
+    if p.out >= 2 {
+        return super::far::far(s, st, p);
     }
     let (floor, row) = (p.up / FLOOR, p.up % FLOOR);
     let grain = scramble(s.seed, p.across as u32, p.up as u32);

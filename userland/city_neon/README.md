@@ -10,6 +10,15 @@ Milestone pictures are in `docs/shots/`.
 
 1. Geometry goes into buffers (`gbuf`): albedo, emitted light, depth,
    the kind of surface and its height over the street.
+   - Scale (`chunks`, `iso`): every block of the city is a chunk holding
+     its buildings, so a frame visits only the chunks in sight. Ground is
+     laid only where the city stands, with the street round it.
+     - The view stands back by halves, up to `FARTHEST`, from a single
+       street out to the whole city.
+   - Detail by distance (`far`):
+     - From halfway back, signs show as strips of their colour.
+     - Farther back, a wall is its material, still lit by its record.
+     - Lamp poles drop out, leaving their light.
    - The view is isometric 2:1 (`iso`). Boxes (`prism`) draw their top and
      two fronts, each pixel shaded by where on its face it lies.
    - Ground (`ground`): paved plots with kerbs, and wet asphalt streets
@@ -48,7 +57,9 @@ Milestone pictures are in `docs/shots/`.
   - a building floors and state;
   - lamps and brownouts;
   - bloom, the wet mirror and rain;
-  - a frame drawn the same twice.
+  - a frame drawn the same twice;
+  - standing back, tiles in sight, and chunks (`tests/scale.rs`).
 - `userland/city_proofs`:
-  - `tests/frames/neon.rs` draws the busiest district of the fixture.
+  - `tests/frames/neon.rs` draws the busiest district of the fixture close up,
+    halfway back, and the whole city.
   - `examples/neon_bench.rs` times frames at 16 and 64 agents.

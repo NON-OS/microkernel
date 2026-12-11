@@ -69,8 +69,9 @@ pub fn pole(g: &mut Gbuf, view: &View, (u, v): (i64, i64), k: u32) {
 /// The pool of light round the foot of the lamp at (u, v), on the ground
 /// only, never on what stands in front of it.
 pub fn pool(g: &mut Gbuf, view: &View, (u, v): (i64, i64), k: u32) {
-    for du in -REACH..=REACH {
-        for dv in -REACH..=REACH {
+    let step = view.step() as usize;
+    for du in (-REACH..=REACH).step_by(step) {
+        for dv in (-REACH..=REACH).step_by(step) {
             let d = du * du + dv * dv;
             if d >= REACH * REACH {
                 continue;
@@ -87,4 +88,18 @@ pub fn pool(g: &mut Gbuf, view: &View, (u, v): (i64, i64), k: u32) {
             }
         }
     }
+}
+
+/// Every lamp on `tiles`: the poles, unless the view stands too far back to
+/// show them, and then the pools, once everything solid is drawn.
+pub fn street_lights(g: &mut Gbuf, view: &View, tiles: &[(i64, i64)], load: u16, now: u64) {
+    let lit: alloc::vec::Vec<((i64, i64), u32)> = tiles
+        .iter()
+        .filter_map(|&(tx, ty)| lamp_at(tx, ty))
+        .map(|at| (at, burn(at.0, at.1, load, now)))
+        .collect();
+    if view.out < 2 {
+        lit.iter().for_each(|&(at, k)| pole(g, view, at, k));
+    }
+    lit.iter().for_each(|&(at, k)| pool(g, view, at, k));
 }

@@ -67,9 +67,13 @@ pub fn sign(s: &Spec, p: Spot) -> Option<Texel> {
     {
         return None;
     }
+    let (c, k) = colour(s);
+    if p.out >= 1 {
+        // Too far to read: the light of the panel as a strip of its colour.
+        return Some(Texel { albedo: scale(c, k / 2), emit: scale(ramp(c).glow, k * 3 / 4) });
+    }
     let (glyph, gy) = ((y - 1) / (H + 1), (y - 1) % (H + 1));
     let lit = y >= 1 && gy < H && glyphs::on(s.sign.0[glyph as usize], x - 1, gy);
-    let (c, k) = colour(s);
     Some(match lit {
         true => Texel { albedo: scale(c, k), emit: scale(ramp(c).hot, k) },
         false => Texel { albedo: VOID, emit: scale(ramp(c).spill, k / 2) },

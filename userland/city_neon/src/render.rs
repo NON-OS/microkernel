@@ -25,18 +25,21 @@ use nonos_city::City;
 
 use super::bloom::bloom;
 use super::building::{spec, FLOOR, MOST};
+use super::chunks::{key, Chunks, Key};
 use super::gbuf::Gbuf;
 use super::ground::tile;
 use super::iso::{View, TILE};
-use super::lamps::{burn, lamp_at, pole, pool};
+use super::lamps::street_lights;
 use super::light::compose;
 use super::rain::rain;
 use super::style::STYLES;
 use super::tower::tower;
 use super::wet::reflect;
+use alloc::collections::BTreeSet;
 
 pub struct Neon {
     pub g: Gbuf,
+    pub chunks: Chunks,
     /// The lit picture, 0xFFRRGGBB.
     pub out: Vec<u32>,
     pub rain: bool,
@@ -51,24 +54,38 @@ pub fn plot(city: &City, id: usize) -> (i64, i64) {
 
 impl Neon {
     pub fn new() -> Neon {
-        Neon { g: Gbuf::new(1, 1), out: Vec::new(), rain: true }
+        Neon { g: Gbuf::new(1, 1), chunks: Chunks::default(), out: Vec::new(), rain: true }
     }
 
     /// Draws `city` at `now` into a `w` by `h` picture with world point
-    /// `centre` in its middle.
-    pub fn render(&mut self, city: &City, now: u64, centre: (i64, i64), w: usize, h: usize) {
+    /// `centre` in its middle, the view `out` halves back.
+    pub fn render(
+        &mut self,
+        city: &City,
+        now: u64,
+        centre: (i64, i64),
+        out: u32,
+        w: usize,
+        h: usize,
+    ) {
         if self.g.w != w || self.g.h != h {
             self.g = Gbuf::new(w, h);
             self.out = alloc::vec![0; w * h];
         }
         self.g.clear();
-        let view = View::centred(centre.0, centre.1, (w as i64 / 2, h as i64 / 2));
-        let tiles: Vec<(i64, i64)> = view.tiles(w as i64, h as i64, 0).collect();
+        let view = View::centred(centre.0, centre.1, (w as i64 / 2, h as i64 / 2), out);
+        self.chunks.update(city);
+        let chunks = &self.chunks;
+        let tiles: Vec<(i64, i64)> =
+            view.tiles(w as i64, h as i64, 0).filter(|&(x, y)| chunks.ground(x, y)).collect();
         for &t in &tiles {
             tile(&mut self.g, &view, t);
         }
-        let tall = MOST * FLOOR + 40;
-        for id in 0..city.buildings.len() {
+        let tall = (MOST * FLOOR + 40) >> view.out;
+        let near: BTreeSet<Key> =
+            view.tiles(w as i64, h as i64, MOST * FLOOR).map(|(x, y)| key(x, y)).collect();
+        let ids = near.iter().filter_map(|k| self.chunks.buildings.get(k)).flatten().copied();
+        for id in ids {
             let (u, v) = plot(city, id);
             let (x, y) = view.at(u, v, 0);
             if x < -40 || x > w as i64 + 40 || y < -20 || y > h as i64 + tall {
@@ -77,42 +94,12 @@ impl Neon {
             let s = spec(city, id, now, STYLES.len());
             tower(&mut self.g, &view, &s, (u, v), now);
         }
-        let mut lit = Vec::new();
-        for &(tx, ty) in &tiles {
-            if let Some(at) = lamp_at(tx, ty) {
-                let k = burn(at.0, at.1, city.power.load_permille, now);
-                pole(&mut self.g, &view, at, k);
-                lit.push((at, k));
-            }
-        }
-        for (at, k) in lit {
-            pool(&mut self.g, &view, at, k);
-        }
+        street_lights(&mut self.g, &view, &tiles, city.power.load_permille, now);
         let wet = reflect(&self.g);
         let b = bloom(&self.g.emit, w, h);
         compose(&self.g, &b, &wet, &mut self.out);
         if self.rain {
             rain(&mut self.out, w, h, now);
-        }
-    }
-
-    /// The picture `k` times larger into `px` (`stride` words a row, `w` by
-    /// `h`), its top left at (ox, oy).
-    pub fn present(
-        &self,
-        px: &mut [u32],
-        stride: usize,
-        (w, h): (usize, usize),
-        (ox, oy): (usize, usize),
-        k: usize,
-    ) {
-        let k = k.max(1);
-        for y in oy..(oy + self.g.h * k).min(h) {
-            let src = &self.out[(y - oy) / k * self.g.w..][..self.g.w];
-            let Some(dst) = px.get_mut(y * stride..y * stride + w) else { return };
-            for x in ox..(ox + self.g.w * k).min(w) {
-                dst[x] = src[(x - ox) / k];
-            }
         }
     }
 }

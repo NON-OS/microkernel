@@ -26,7 +26,9 @@ extern crate alloc;
 
 pub mod bloom;
 pub mod building;
+pub mod chunks;
 pub mod facade;
+pub mod far;
 pub mod gbuf;
 pub mod glyphs;
 pub mod ground;
@@ -34,6 +36,7 @@ pub mod iso;
 pub mod lamps;
 pub mod light;
 pub mod palette;
+pub mod present;
 pub mod prism;
 pub mod rain;
 pub mod render;

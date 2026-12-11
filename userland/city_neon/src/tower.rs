@@ -57,7 +57,14 @@ pub fn tower(g: &mut Gbuf, view: &View, s: &Spec, (cu, cv): (i64, i64), now: u64
                 _ => wall(
                     s,
                     st,
-                    Spot { across: a, width: w, up, top: tz, front: f == Face::Left && inset == 0 },
+                    Spot {
+                        across: a,
+                        width: w,
+                        up,
+                        top: tz,
+                        front: f == Face::Left && inset == 0,
+                        out: view.out,
+                    },
                 ),
             }
         });

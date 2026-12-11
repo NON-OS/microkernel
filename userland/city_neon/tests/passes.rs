@@ -79,10 +79,10 @@ fn a_frame_is_the_same_from_the_same_records() {
     }
     let centre = city_neon::render::plot(&c, 0);
     let (mut a, mut b) = (Neon::new(), Neon::new());
-    a.render(&c, 90_000, centre, 160, 120);
-    b.render(&c, 90_000, centre, 160, 120);
+    a.render(&c, 90_000, centre, 0, 160, 120);
+    b.render(&c, 90_000, centre, 0, 160, 120);
     assert!(a.out == b.out);
     let mut empty = Neon::new();
-    empty.render(&City::new(), 90_000, centre, 160, 120);
+    empty.render(&City::new(), 90_000, centre, 0, 160, 120);
     assert!(a.out != empty.out, "the buildings are in it");
 }
