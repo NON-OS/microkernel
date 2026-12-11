@@ -31,7 +31,11 @@ use super::strtab::StreamTable;
 
 /// Record what the tree describes. Boot calls this before paging exists;
 /// bring-up, which maps the registers, comes later.
-pub fn describe(info: SmmuInfo, map: Option<IommuMap>) {
+///
+/// # Safety
+/// `info` names the register window of the SMMU as the device tree gives it;
+/// bring_up maps and drives the registers there.
+pub unsafe fn describe(info: SmmuInfo, map: Option<IommuMap>) {
     DESCRIBED.call_once(|| (info, map));
 }
 

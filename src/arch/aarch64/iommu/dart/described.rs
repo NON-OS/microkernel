@@ -25,7 +25,10 @@ use crate::arch::fdt::FdtError;
 
 static DESCRIBED: Once<Result<Darts, FdtError>> = Once::new();
 
-pub fn describe(darts: Result<Darts, FdtError>) {
+/// # Safety
+/// The window of each DART is as the device tree gives it; bring-up maps and
+/// drives the registers there.
+pub unsafe fn describe(darts: Result<Darts, FdtError>) {
     DESCRIBED.call_once(|| darts);
 }
 

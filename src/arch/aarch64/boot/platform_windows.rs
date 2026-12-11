@@ -23,11 +23,15 @@ pub(super) fn publish(boot_info: &BootInfo) {
     // Port numbers are offsets into the bridge I/O window on this arch, so
     // the window has to be known before any driver reaches for a port. ECAM is
     // the only way to config space here, and enumeration needs it.
-    crate::arch::port_io::set_io_window(
-        boot_info.pci_io_cpu_base,
-        boot_info.pci_io_port_base,
-        boot_info.pci_io_size,
-    );
+    // SAFETY: the bridge I/O window as the device tree gives it, reachable
+    // in the boot device window until pci_windows maps it for good.
+    unsafe {
+        crate::arch::port_io::set_io_window(
+            boot_info.pci_io_cpu_base,
+            boot_info.pci_io_port_base,
+            boot_info.pci_io_size,
+        )
+    };
     super::pci_windows::publish(boot_info);
     // Bus addresses, so the I/O window is named by its port base rather than
     // where the CPU reaches it.
@@ -37,11 +41,15 @@ pub(super) fn publish(boot_info: &BootInfo) {
         boot_info.pci_io_port_base,
         boot_info.pci_io_size,
     );
-    crate::arch::aarch64::rtc::set_base(boot_info.rtc_base);
-    if let Some((info, map)) = boot_info.smmu {
-        crate::arch::aarch64::iommu::smmu::describe(info, map);
+    // SAFETY: the windows below are as the device tree gives them, which
+    // the boot path recorded in BootInfo.
+    unsafe {
+        crate::arch::aarch64::rtc::set_base(boot_info.rtc_base);
+        if let Some((info, map)) = boot_info.smmu {
+            crate::arch::aarch64::iommu::smmu::describe(info, map);
+        }
+        crate::arch::aarch64::iommu::dart::describe(boot_info.darts);
     }
-    crate::arch::aarch64::iommu::dart::describe(boot_info.darts);
     if let Some((ctrl, map)) = boot_info.msi {
         // SAFETY: the controller and its window come from the device tree
         // msi-parent, reachable in the boot device window.

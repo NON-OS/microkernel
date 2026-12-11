@@ -68,12 +68,17 @@ pub(crate) fn remap() {
     let io_size = IO_SIZE.load(Ordering::Acquire);
     if io_size > 0 {
         match map(IO_BASE.load(Ordering::Relaxed), io_size) {
-            Some(va) => crate::arch::port_io::set_io_window(
-                va,
-                IO_PORT_BASE.load(Ordering::Relaxed),
-                io_size,
-            ),
-            None => crate::arch::port_io::set_io_window(0, 0, 0),
+            // SAFETY: `va` is the mapping just made over the bridge I/O
+            // window, `io_size` long and kept for the life of the kernel.
+            Some(va) => unsafe {
+                crate::arch::port_io::set_io_window(
+                    va,
+                    IO_PORT_BASE.load(Ordering::Relaxed),
+                    io_size,
+                )
+            },
+            // SAFETY: an empty window: no port is reachable through it.
+            None => unsafe { crate::arch::port_io::set_io_window(0, 0, 0) },
         }
     }
 }

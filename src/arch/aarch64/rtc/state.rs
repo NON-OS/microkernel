@@ -19,7 +19,10 @@ use core::sync::atomic::{AtomicU64, Ordering};
 /// Where the device tree said the PL031 is, or zero for a board without one.
 static BASE: AtomicU64 = AtomicU64::new(0);
 
-pub fn set_base(base: u64) {
+/// # Safety
+/// `base` is the register window of the PL031 as the device tree gives it,
+/// reachable in the boot device window, or zero for none.
+pub unsafe fn set_base(base: u64) {
     BASE.store(base, Ordering::Release);
 }
 

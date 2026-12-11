@@ -30,7 +30,12 @@ static WARNED: AtomicBool = AtomicBool::new(false);
 /// `cpu_base` is where it lands in physical memory, `port_base` is the port
 /// number that address corresponds to, and `size` is its extent. A `size` of
 /// zero means the board has no I/O space, which is left as the default.
-pub fn set_io_window(cpu_base: u64, port_base: u64, size: u64) {
+///
+/// # Safety
+/// `[cpu_base, cpu_base + size)` is the bridge I/O window, reachable as
+/// device memory at that address for the life of the kernel; port accesses are
+/// loads and stores there.
+pub unsafe fn set_io_window(cpu_base: u64, port_base: u64, size: u64) {
     CPU_BASE.store(cpu_base, Ordering::Relaxed);
     PORT_BASE.store(port_base, Ordering::Relaxed);
     SIZE.store(size, Ordering::Release);
