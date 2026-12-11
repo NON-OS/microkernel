@@ -17,7 +17,7 @@
 //! it (station.rs). It is decided before the link first comes up and does
 //! not change while the system runs, so a page asks until it is answered.
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
 
 use super::station::{station_of, stats_request, REPLY_LEN};
 
@@ -27,7 +27,7 @@ const TIMEOUT_MS: u64 = 250;
 /// The source word, or None when there is no such driver or no answer.
 pub fn station_source(id: u32) -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    if mk_service_lookup(DRIVER.as_ptr(), DRIVER.len(), &mut port, &mut pid) < 0 || port == 0 {
+    if service_lookup_into(&DRIVER, Some(&mut port), Some(&mut pid)) < 0 || port == 0 {
         return None;
     }
     let tx = stats_request(id);

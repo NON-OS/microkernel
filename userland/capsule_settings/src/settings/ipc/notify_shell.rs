@@ -16,7 +16,7 @@
 
 use core::ptr;
 
-use nonos_libc::{mk_ipc_send, mk_service_lookup};
+use nonos_libc::{ipc_send, mk_service_lookup};
 
 const SHELL_SERVICE: &[u8] = b"desktop_shell";
 const NDSH_MAGIC: u32 = 0x4E44_5348;
@@ -48,5 +48,5 @@ pub fn notify_applied() {
     frame[20..24].copy_from_slice(&LEVEL_INFO.to_le_bytes());
     frame[24..28].copy_from_slice(&(TEXT.len() as u32).to_le_bytes());
     frame[28..28 + TEXT.len()].copy_from_slice(TEXT);
-    let _ = mk_ipc_send(port as u64, frame.as_ptr(), frame.len());
+    let _ = ipc_send(port as u64, &frame);
 }

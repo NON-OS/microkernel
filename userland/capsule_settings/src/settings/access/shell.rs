@@ -20,7 +20,7 @@
 
 use core::ptr;
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
 
 const SHELL: &[u8] = b"desktop_shell";
 const NDSH_MAGIC: u32 = 0x4E44_5348;
@@ -43,7 +43,7 @@ pub const E_IO: i32 = -5;
 /// Call `op` with `body`; the payload of the answer is copied into `out`.
 pub fn call(op: u16, body: &[u8], out: &mut [u8]) -> Result<(), i32> {
     let mut port: u32 = 0;
-    let rc = mk_service_lookup(SHELL.as_ptr(), SHELL.len(), &mut port as *mut u32, ptr::null_mut());
+    let rc = service_lookup_into(&SHELL, Some(&mut port), None);
     if rc != 0 || port == 0 {
         return Err(E_IO);
     }

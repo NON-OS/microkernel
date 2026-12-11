@@ -19,7 +19,7 @@
 use core::ptr;
 
 use nonos_bt_proto::{read_reply, request, HDR_LEN, REPLY_MAX};
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
 
 use crate::bluetooth::panel::{Panel, Reach};
 
@@ -68,6 +68,6 @@ pub fn call(
 fn lookup() -> Option<u32> {
     let mut port: u32 = 0;
     let rc =
-        mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port as *mut u32, ptr::null_mut());
+        service_lookup_into(&SERVICE, Some(&mut port), None);
     (rc == 0 && port != 0).then_some(port)
 }

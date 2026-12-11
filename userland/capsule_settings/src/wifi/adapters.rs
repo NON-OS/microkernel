@@ -21,7 +21,7 @@
 //! without one the list is simply empty. No device is claimed or driven here,
 //! so enumerating stays a read-only capability (`DeviceEnum`).
 
-use nonos_libc::{mk_device_list, DeviceRecord};
+use nonos_libc::{slice::broker::device_list, DeviceRecord};
 
 use super::interface::WifiInterface;
 use super::wifi_class::{discover, DeviceView};
@@ -34,7 +34,7 @@ const MAX_DEVICES: usize = 64;
 /// pure `discover` filter, so the class test stays host-testable.
 pub fn scan_adapters(out: &mut [WifiInterface]) -> usize {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
     if n <= 0 {
         return 0;
     }

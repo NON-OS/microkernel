@@ -19,7 +19,7 @@
 
 use core::ptr;
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
 use nonos_sent_ledger::ledger::CAP;
 use nonos_sent_ledger::wire::{HEAD, PAGE, RECORD};
 
@@ -33,7 +33,7 @@ pub fn probe_sent() -> Sent {
     let mut sent = Sent::new();
     let mut port: u32 = 0;
     let rc =
-        mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port as *mut u32, ptr::null_mut());
+        service_lookup_into(&SERVICE, Some(&mut port), None);
     if rc != 0 || port == 0 {
         sent.asked = Asked::NoService;
         return sent;
