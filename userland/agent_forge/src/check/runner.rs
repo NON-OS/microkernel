@@ -17,7 +17,7 @@
 //! How a test file is run: by what it is written in. A file the forge has no
 //! runner for fails, so a test nobody can run never counts as passing.
 
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use super::outcome::Outcome;
 use crate::jail::{run, Boxed};
@@ -47,21 +47,26 @@ pub fn run_tests(b: &Boxed, paths: &[String]) -> Vec<Outcome> {
                     path: path.clone(),
                     passed: false,
                     output: "no runner for this file".into(),
+                    ms: 0,
                 };
             };
             let argv: Vec<&str> = argv.iter().map(String::as_str).collect();
-            match run(b, &argv, TEST_TIME) {
+            let since = Instant::now();
+            let result = run(b, &argv, TEST_TIME);
+            let ms = u32::try_from(since.elapsed().as_millis()).unwrap_or(u32::MAX);
+            match result {
                 Ok(ran) => {
                     let mut output = ran.output.clone();
                     if ran.timed_out {
                         output.push_str("\n[the test ran out of time]\n");
                     }
-                    Outcome { path: path.clone(), passed: ran.passed(), output }
+                    Outcome { path: path.clone(), passed: ran.passed(), output, ms }
                 }
                 Err(e) => Outcome {
                     path: path.clone(),
                     passed: false,
                     output: format!("the box failed: {e}"),
+                    ms,
                 },
             }
         })

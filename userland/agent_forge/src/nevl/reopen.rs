@@ -42,7 +42,7 @@ impl Nevl {
         let bytes = fs::read(path)?;
         let header = bytes.get(..32).filter(|h| h.starts_with(b"NEVL\x01\x00\x20\x00"));
         let header = header.ok_or_else(|| bad("the log has no NEVL v1 header"))?;
-        let start_ms = u64::from_le_bytes(le(header, 24));
+        let (log_id, start_ms) = (le::<16>(header, 8), u64::from_le_bytes(le(header, 24)));
         let mut chain = sha256(&[CHAIN_DOMAIN, header].concat());
         let (mut at, mut next_seq, mut last_t, mut since_seal) = (32, 0u64, 0u64, 0u64);
         while let Some(head) = bytes.get(at..at + 24) {
@@ -65,6 +65,6 @@ impl Nevl {
         let now = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64);
         let ago = Duration::from_millis(now.saturating_sub(start_ms));
         let began = Instant::now().checked_sub(ago).unwrap_or_else(Instant::now);
-        Ok(Nevl { file, chain, next_seq, last_t, since_seal, began })
+        Ok(Nevl { file, chain, log_id, next_seq, last_t, since_seal, began })
     }
 }

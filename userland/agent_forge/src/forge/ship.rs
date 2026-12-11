@@ -28,6 +28,7 @@ use nonos_hash::sha256;
 use serde_json::json;
 
 use super::error::ForgeError;
+use super::links::links;
 use super::receipt::receipt;
 use super::steps::Work;
 use crate::engine::{Engine, Message};
@@ -87,6 +88,7 @@ pub fn ship<E: Engine>(w: &mut Work<E>) -> Result<[u8; 32], ForgeError> {
     fs::write(dir.join("MANIFEST.json"), &manifest)?;
     receipt(w, graph, package)?;
     w.rec.emit(PROJECT, 0, Event::Shipped { tree, package })?;
+    links(w, graph, tree)?;
     // NEVL names an artifact and a receipt by their SHA-256: the manifest,
     // which names the package, and the NTGE log, which is the receipt of the run.
     let receipt = sha256(&fs::read(w.dir.join("log.ntge"))?);

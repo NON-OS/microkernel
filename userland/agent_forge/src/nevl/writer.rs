@@ -32,6 +32,7 @@ pub(super) const SEAL: u16 = 0x0001;
 pub struct Nevl {
     pub(super) file: File,
     pub(super) chain: [u8; 32],
+    pub(super) log_id: [u8; 16],
     pub(super) next_seq: u64,
     pub(super) last_t: u64,
     pub(super) since_seal: u64,
@@ -58,7 +59,15 @@ impl Nevl {
         let mut file = File::create(path)?;
         file.write_all(&header)?;
         let chain = sha256(&[CHAIN_DOMAIN, &header].concat());
-        Ok(Nevl { file, chain, next_seq: 0, last_t: 0, since_seal: 0, began: Instant::now() })
+        Ok(Nevl {
+            file,
+            chain,
+            log_id,
+            next_seq: 0,
+            last_t: 0,
+            since_seal: 0,
+            began: Instant::now(),
+        })
     }
 
     /// Appends a record of `kind` now; seals when a stretch is full.
@@ -87,6 +96,15 @@ impl Nevl {
 
     pub fn chain(&self) -> [u8; 32] {
         self.chain
+    }
+
+    pub fn log_id(&self) -> [u8; 16] {
+        self.log_id
+    }
+
+    /// The sequence number the next record will have.
+    pub fn next_seq(&self) -> u64 {
+        self.next_seq
     }
 
     fn push(&mut self, t_ms: u64, kind: u16, body: &[u8]) -> io::Result<()> {

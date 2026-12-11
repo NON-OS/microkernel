@@ -21,9 +21,11 @@
 mod body;
 mod mirror;
 mod reopen;
+mod scan;
 mod tested;
 mod writer;
 
 pub use body::Body;
 pub use mirror::{mirror, Mirror};
+pub use scan::{approved_ms, wall_ms_of};
 pub use writer::{Nevl, SEAL_EVERY};

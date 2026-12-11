@@ -24,6 +24,7 @@ mod compose;
 mod config;
 mod error;
 mod guard;
+mod links;
 mod pay;
 mod plan;
 mod receipt;

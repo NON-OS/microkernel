@@ -22,6 +22,8 @@ pub struct Outcome {
     pub path: String,
     pub passed: bool,
     pub output: String,
+    /// How long it ran in the box; 0 for a file that was never run.
+    pub ms: u32,
 }
 
 /// The counts a `tested` event carries.
