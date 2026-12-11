@@ -34,57 +34,60 @@ def security.dev_grants.grant_rule.UNITS
   let i11 ← 1#u64 <<< 8#i32
   ok (Array.make 10#usize [ i2, i3, i4, i5, i6, i7, i8, i9, i10, i11 ])
 
-/-- [nonos_m_security_dev_grants_grant_rule::security::dev_grants::grant_rule::may_ask]:
-    Source: 'src/security/dev_grants/../../../../../../../src/security/dev_grants/grant_rule.rs', lines 42:0-54:1 -/
-def security.dev_grants.grant_rule.may_ask
-  (ceiling : Std.U64) (unit : Std.U64) : Result Bool := do
+/-- [nonos_m_security_dev_grants_grant_rule::security::dev_grants::grant_rule::listed]:
+    Source: 'src/security/dev_grants/../../../../../../../src/security/dev_grants/grant_rule.rs', lines 41:0-52:1 -/
+def security.dev_grants.grant_rule.listed (unit : Std.U64) : Result Bool := do
   let a ← security.dev_grants.grant_rule.UNITS
   let i ← Array.index_usize a 0#usize
-  let listed ←
-    if unit = i
+  if unit = i
+  then ok true
+  else
+    let i1 ← Array.index_usize a 1#usize
+    if unit = i1
     then ok true
     else
-      do
-      let i1 ← Array.index_usize a 1#usize
-      if unit = i1
+      let i2 ← Array.index_usize a 2#usize
+      if unit = i2
       then ok true
       else
-        let i2 ← Array.index_usize a 2#usize
-        if unit = i2
+        let i3 ← Array.index_usize a 3#usize
+        if unit = i3
         then ok true
         else
-          let i3 ← Array.index_usize a 3#usize
-          if unit = i3
+          let i4 ← Array.index_usize a 4#usize
+          if unit = i4
           then ok true
           else
-            let i4 ← Array.index_usize a 4#usize
-            if unit = i4
+            let i5 ← Array.index_usize a 5#usize
+            if unit = i5
             then ok true
             else
-              let i5 ← Array.index_usize a 5#usize
-              if unit = i5
+              let i6 ← Array.index_usize a 6#usize
+              if unit = i6
               then ok true
               else
-                let i6 ← Array.index_usize a 6#usize
-                if unit = i6
+                let i7 ← Array.index_usize a 7#usize
+                if unit = i7
                 then ok true
                 else
-                  let i7 ← Array.index_usize a 7#usize
-                  if unit = i7
+                  let i8 ← Array.index_usize a 8#usize
+                  if unit = i8
                   then ok true
-                  else
-                    let i8 ← Array.index_usize a 8#usize
-                    if unit = i8
-                    then ok true
-                    else let i9 ← Array.index_usize a 9#usize
-                         ok (unit = i9)
-  if listed
-  then let i1 ← lift (ceiling &&& unit)
-       ok (i1 = unit)
+                  else let i9 ← Array.index_usize a 9#usize
+                       ok (unit = i9)
+
+/-- [nonos_m_security_dev_grants_grant_rule::security::dev_grants::grant_rule::may_ask]:
+    Source: 'src/security/dev_grants/../../../../../../../src/security/dev_grants/grant_rule.rs', lines 56:0-58:1 -/
+def security.dev_grants.grant_rule.may_ask
+  (ceiling : Std.U64) (unit : Std.U64) : Result Bool := do
+  let b ← security.dev_grants.grant_rule.listed unit
+  if b
+  then let i ← lift (ceiling &&& unit)
+       ok (i = unit)
   else ok false
 
 /-- [nonos_m_security_dev_grants_grant_rule::security::dev_grants::grant_rule::after_grant]:
-    Source: 'src/security/dev_grants/../../../../../../../src/security/dev_grants/grant_rule.rs', lines 58:0-60:1 -/
+    Source: 'src/security/dev_grants/../../../../../../../src/security/dev_grants/grant_rule.rs', lines 62:0-64:1 -/
 def security.dev_grants.grant_rule.after_grant
   (ceiling : Std.U64) (granted : Std.U64) (unit : Std.U64) :
   Result Std.U64
