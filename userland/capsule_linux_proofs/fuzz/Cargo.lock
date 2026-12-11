@@ -60,6 +60,7 @@ dependencies = [
 name = "capsule_linux_proofs-fuzz"
 version = "0.0.0"
 dependencies = [
+ "capsule_linux_proofs_libc_shim",
  "libfuzzer-sys",
  "nonos_capsule_linux_proofs",
  "nonos_inflate",

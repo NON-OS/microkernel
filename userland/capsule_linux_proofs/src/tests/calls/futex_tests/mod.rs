@@ -18,8 +18,10 @@
 //! the ints they are, and a wake takes only waiters whose bitset meets its
 //! own, so it can never be used up on a waiter it was not meant for.
 //! The operation of FUTEX_WAKE_OP is read as Linux reads it, and a requeue
-//! answers both what it woke and what it moved.
+//! answers both what it woke and what it moved. The call as it ships parks,
+//! wakes and times out its waiters as Linux does.
 
+mod calls;
 mod counts;
 mod decode;
 mod requeue;

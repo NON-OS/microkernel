@@ -14,9 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The answer of the serve loop to a call, mounted as it ships.
+//! The serve loop answer to a call, and its ending of futex waits whose
+//! timeout has passed, mounted as they ship over the family double.
 
 #[path = "../../../capsule_linux/src/linux/serve/answer.rs"]
 mod answer;
+#[path = "host_family.rs"]
+mod deliver;
+#[path = "../../../capsule_linux/src/linux/serve/family_futex.rs"]
+mod family_futex;
 
 pub use answer::Answer;
+pub use deliver::Family;
+/* family_futex.rs names the family where serve/ keeps it. */
+use deliver as family;

@@ -33,6 +33,7 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 nonos_capsule_linux_proofs = { path = ".." }
+nonos_libc = { package = "capsule_linux_proofs_libc_shim", path = "../libc_shim" }
 nonos_inflate = { path = "../../inflate" }
 nonos_serve_wire = { path = "../../nonos_serve_wire" }
 
@@ -117,6 +118,13 @@ bench = false
 [[bin]]
 name = "proc_files"
 path = "fuzz_targets/proc_files.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "futex_calls"
+path = "fuzz_targets/futex_calls.rs"
 test = false
 doc = false
 bench = false

@@ -16,20 +16,19 @@
 
 //! A host double of the capsule `Guest` (guest/handle.rs), holding only
 //! the fields the mounted call files read: one span of memory, the working
-//! directory, the descriptor table, the family link
-//! table (the real one, guest/links.rs) and the futex waiters. Its reads
-//! fail outside the span, as a peer read of an address the guest does not
-//! hold fails, and it takes no writes: the mounted readers write nothing.
-//! Its `wake` is guest/threads/futex.rs `wake`, the reply each waiter is
-//! woken by left out: the waiters are picked by the real futex_pick, and
-//! every one picked counts as woken, since no thread here can be gone.
+//! directory, the descriptor table, the link table of the family (the real one,
+//! guest/links.rs), the futex waiters with their deadlines and bitsets, and
+//! the calls parked on descriptors. Its reads fail outside the span, as a
+//! peer read of an address the guest does not hold fails, and so do its
+//! writes. Waking, requeueing and forgetting a futex waiter are
+//! guest/threads/futex.rs, mounted beside it (threads.rs), each wake
+//! answered through the mk_foreign_reply of the libc shim.
 
 use alloc::vec::Vec;
 
-use super::futex_pick::{pick, MATCH_ANY};
 use super::links::Links;
 use super::memory::Memory;
-use super::Kind;
+use super::{Blocked, Kind};
 
 /// A descriptor as the *at calls and /proc read it: what it is, the path
 /// it was opened at, its offset, the handle behind a pipe or a socket, and
@@ -66,6 +65,10 @@ pub struct Guest {
     pub waits: Vec<(u32, u64)>,
     /// (thread, bitset) for each wait that named one.
     pub futex_bits: Vec<(u32, u32)>,
+    /// (monotonic deadline in ms, thread) for each wait that has one.
+    pub futex_until: Vec<(u64, u32)>,
+    /// Calls waiting on descriptors, which the end of a thread drops.
+    pub blocked: Vec<Blocked>,
 }
 
 impl Guest {
@@ -75,16 +78,24 @@ impl Guest {
         self.mem.get(from..to).map(<[u8]>::to_vec)
     }
 
-    pub fn wake(&mut self, uaddr: u64, count: u64) -> u64 {
-        let bits = |t: u32| self.futex_bits.iter().find(|w| w.0 == t).map_or(MATCH_ANY, |w| w.1);
-        let picked = pick(&self.waits, bits, uaddr, MATCH_ANY, count);
-        let taken: Vec<u32> = picked.iter().map(|at| self.waits[*at].0).collect();
-        for tid in &taken {
-            self.waits.retain(|w| w.0 != *tid);
-            self.futex_bits.retain(|w| w.0 != *tid);
+    /// `len` bytes from `bytes` at `addr`, all of them or none, as a peer
+    /// write is; the count written, or EFAULT.
+    pub fn write(&mut self, addr: u64, bytes: &[u8]) -> i64 {
+        let at = addr.checked_sub(self.base).and_then(|a| usize::try_from(a).ok());
+        let span = at.and_then(|a| self.mem.get_mut(a..a.checked_add(bytes.len())?));
+        match span {
+            Some(span) => {
+                span.copy_from_slice(bytes);
+                bytes.len() as i64
+            }
+            None => -crate::linux::abi::errno::EFAULT,
         }
-        taken.len() as u64
     }
+
+    /// guest/sigwake.rs `rearm` marks a woken thread for a tick stop when
+    /// a signal is still waiting for it. No signal is ever queued here, so
+    /// there is never one to mark.
+    pub fn rearm(&self, _tid: u32) {}
 }
 
 impl Memory for Guest {

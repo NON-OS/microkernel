@@ -20,10 +20,17 @@
 pub mod clone_flags;
 #[path = "../../../../capsule_linux/src/linux/call/spawn/exec_args.rs"]
 pub mod exec_args;
+/* The futex call as it ships: its decode, waits, wakes and WAKE_OP. */
+#[path = "../../../../capsule_linux/src/linux/call/futex/mod.rs"]
+pub mod futex;
 #[path = "../../../../capsule_linux/src/linux/call/futex_op/mod.rs"]
 pub mod futex_op;
+/* Linux answer to a futex call, and its queue, for the futex_calls target. */
+pub mod futex_drive;
 /* Linux reading of a futex call, to hold the decoders to. */
 pub mod futex_linux;
+pub mod futex_queue;
+pub mod futex_step;
 /* FUTEX_REQUEUE and the deadline of a wait, over the host guest and clock. */
 #[path = "../../../../capsule_linux/src/linux/call/futex_requeue.rs"]
 pub mod futex_requeue;

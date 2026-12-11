@@ -18,12 +18,16 @@
 //! the address space of the guest, re-exported under the names the capsule
 //! `guest` module gives them.
 
+#[path = "../../../../capsule_linux/src/linux/guest/blocked.rs"]
+mod blocked;
 #[path = "../../../../capsule_linux/src/linux/guest/fd_kind.rs"]
 pub mod fd_kind;
 #[path = "../../../../capsule_linux/src/linux/guest/futex_pick.rs"]
 pub mod futex_pick;
 /* The guest a mounted call is handed: memory, descriptors and links. */
 mod host_guest;
+/* Where threads/futex.rs looks for the guest it adds to. */
+use host_guest as handle;
 /* A span of the address space, as /proc reads it. */
 mod host_region;
 #[path = "../../../../capsule_linux/src/linux/guest/layout.rs"]
@@ -48,11 +52,14 @@ pub mod sigrestart;
 pub mod sigstate;
 #[path = "../../../../capsule_linux/src/linux/guest/slots.rs"]
 pub mod slots;
+/* The futex waiters' wake, requeue and end, as they ship. */
+mod threads;
 #[path = "../../../../capsule_linux/src/linux/guest/timer.rs"]
 pub mod timer;
 #[path = "../../../../capsule_linux/src/linux/guest/watch.rs"]
 pub mod watch;
 
+pub use blocked::Blocked;
 pub use fd_kind::Kind;
 pub use host_guest::{Fd, Guest};
 pub use host_region::Region;
