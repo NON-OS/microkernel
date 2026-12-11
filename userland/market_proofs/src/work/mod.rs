@@ -24,6 +24,8 @@ mod gate;
 mod owned;
 #[path = "../../../capsule_market/src/work/rebuilt.rs"]
 mod rebuilt;
+#[path = "../../../capsule_market/src/work/rebuilt_read.rs"]
+mod rebuilt_read;
 #[path = "../../../capsule_market/src/work/refresh.rs"]
 mod refresh;
 #[cfg(test)]
@@ -32,4 +34,5 @@ mod tests;
 pub use cache::{Read, WorkCache, NOT_OWNED_RECHECK, WORK_REFRESH_AFTER};
 pub use gate::work_gate;
 pub use rebuilt::{REBUILT_MAX, REBUILT_REFRESH_AFTER};
-pub use refresh::{VIEW_LISTING, VIEW_ORDER, VIEW_REBUILT};
+pub use rebuilt_read::{REFUTED, VIEW_CLAIM, VIEW_REBUILT};
+pub use refresh::{VIEW_LISTING, VIEW_ORDER};

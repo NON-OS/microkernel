@@ -23,7 +23,8 @@
 //! View 87 is the id an endorsement key hash registers under now, which a
 //! not-genuine TPM verdict changes; 88 is the open challenge of a machine
 //! on NoxTpmChallenge. View 90 is whether bonded machines rebuilt a digest
-//! from an anchor of NoxReleaseRegistry, or a jury upheld it.
+//! from an anchor of NoxReleaseRegistry, or a jury upheld it; 91 the claim
+//! of an anchor and digest, which says when a jury refuted it.
 
 use nonos_nox_config::Contract;
 
@@ -38,7 +39,7 @@ const fn v(id: u16, contract: Contract, sig: &'static str, sel: u32, args: &'sta
     View { id, contract, signature: sig, selector: sel.to_be_bytes(), args }
 }
 
-pub const VIEWS: [View; 47] = [
+pub const VIEWS: [View; 48] = [
     v(1, N, "balanceOf(address)", 0x70a08231, &[A]),
     v(2, N, "allowance(address,address)", 0xdd62ed3e, &[A, A]),
     v(3, N, "feeExempt(address)", 0x398daa85, &[A]),
@@ -86,4 +87,5 @@ pub const VIEWS: [View; 47] = [
     v(87, B, "machineIdOf(bytes32)", 0x895fdc90, &[W]),
     v(88, C, "challengeOf(bytes32)", 0xee9e9c4b, &[W]),
     v(90, G, "reproduced(bytes32,bytes32)", 0x001588bf, &[W, W]),
+    v(91, G, "claimOf(bytes32)", 0x903fafea, &[W]),
 ];

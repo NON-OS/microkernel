@@ -17,8 +17,9 @@ same groups of four, and the sentence that the kernel checks the start tag at ev
 (`src/store/built_here.rs`); an anchor absent or zero has no row.
 A release that names proof anchors gets one line on whether bonded machines rebuilt these exact
 bytes elsewhere, as `reproduced(anchor, package hash)` on NoxReleaseRegistry says through
-`OP_GET_REBUILT`: rebuilt, not rebuilt, or not read yet, asked again while unread
-(`src/store/rebuilt.rs`).
+`OP_GET_REBUILT`: rebuilt, not rebuilt, not read yet, or withdrawn when a jury refuted its claim,
+asked again while unread (`src/store/rebuilt.rs`). A withdrawn release is not installed: the
+market answers `INSTALL_READY` not ready for it, on the path the kernel asks.
 
 ## Role
 

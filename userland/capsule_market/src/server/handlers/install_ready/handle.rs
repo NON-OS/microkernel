@@ -20,7 +20,7 @@ use super::parse_ready::parse_ready;
 use crate::bonds::Bonds;
 use crate::chain_hosts::Host;
 use crate::clock::now_ms;
-use crate::install_ready::{bond_gate, escrow, evaluate, market_gates, ready};
+use crate::install_ready::{bond_gate, escrow, evaluate, market_gates, ready, withdrawn};
 use crate::protocol::{Request, E_INVAL, E_NODATA};
 use crate::server::error::reply_status;
 use crate::server::payload::{body_slot, reply_with_body};
@@ -48,10 +48,12 @@ pub(crate) fn handle(store: &Store, bonds: &mut Bonds, body: &[u8], req: &Reques
     let more = market_gates(&Host, entry, release, publisher_ok);
     let code = bond_gate(&mut bonds.cache, &mut bonds.work, entry, chain, now_ms() / 1000);
     let bond = code.passes();
+    // A release a jury withdrew is installed no more, on this path the kernel asks.
+    let taken_down = withdrawn(&mut bonds.work, entry, release, chain, now_ms() / 1000);
     /* The layout of the row, typed to READINESS_LEN, so the build fails if the
      * proto length and this list ever disagree. */
     let row: [u8; READINESS_LEN] = [
-        (ready(signed, entry, release, publisher_ok, here) && bond) as u8,
+        (ready(signed, entry, release, publisher_ok, here) && bond && !taken_down) as u8,
         base.index_signature_valid as u8,
         base.package_url_present as u8,
         base.publisher_signature_present as u8,
