@@ -172,8 +172,8 @@ tester=qwen3-1.7be0 reviewer=deepseek-coder-6.7b.
 | 1 and 2 | 10 of 20 | 11 of 20 |
 
 The one project that changed is 12-bank-account: its second attempt hid `history()` behind
-`self.history`, the report named it, and the third attempt passed. The same four
-tier 1 and 2 projects that bench8 lost to the models' own code were lost again (04, 08, 09 in
+`self.history`, the report named it, and the third attempt passed. The same nine
+tier 1 and 2 projects that bench8 lost were lost again (04, 08, 09 in
 tier 1; 15 to 20 in tier 2), with 08 and 19 read above. Tiers 3 to 5, where the loop changes
 were aimed (lost files on a retry, refused writes, plans split in name only), were not reached;
 20 projects are not a rate, and this is not one.
