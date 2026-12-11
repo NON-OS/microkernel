@@ -21,7 +21,7 @@
 //! the subset rule.
 
 use super::super::errnos::ERRNO_PERM;
-use super::grant_rule::{grant_decision, may_revoke, revoke_decision};
+use super::decide::{decide, CapCall, RevokeFacts};
 use super::revoke_target;
 use crate::capabilities::Capability;
 use crate::process::caps;
@@ -42,12 +42,12 @@ pub fn sys_cap_grant(target_pid: u32, caps_mask: u64) -> i64 {
      * The grant never takes a process past its own manifest: the target
      * envelope is the bound, not whatever the caller holds.
      */
-    if !grant_decision(
-        caps::bits(caller),
-        caps_envelope::envelope(target_pid),
-        admin_bit(),
-        caps_mask,
-    ) {
+    let call = CapCall::Grant {
+        caller_held: caps::bits(caller),
+        target_envelope: caps_envelope::envelope(target_pid),
+        mask: caps_mask,
+    };
+    if decide(call, admin_bit()).is_none() {
         return ERRNO_PERM;
     }
     if caps::grant(target_pid, caps_mask).is_none() {
@@ -77,13 +77,14 @@ pub fn sys_cap_revoke(target_pid: u32, caps_mask: u64) -> i64 {
      * A process may drop its own bits; reaching another needs Admin and
      * being init or its parent, and a protected service answers to init only.
      */
-    if !revoke_decision(
-        caller_group == target_group,
-        may_revoke(held, admin_bit()),
-        caller_group == revoke_target::INIT,
-        caller_group == parent,
-        revoke_target::protected(target_group),
-    ) {
+    let facts = RevokeFacts {
+        caller_held: held,
+        same_process: caller_group == target_group,
+        caller_is_init: caller_group == revoke_target::INIT,
+        caller_is_parent: caller_group == parent,
+        target_protected: revoke_target::protected(target_group),
+    };
+    if decide(CapCall::Revoke { facts, mask: caps_mask }, admin_bit()).is_none() {
         return ERRNO_PERM;
     }
     if caps::revoke(target_pid, caps_mask).is_none() {

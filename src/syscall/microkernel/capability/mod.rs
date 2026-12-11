@@ -20,6 +20,7 @@
 //! the capability mask of the process reach `process::caps` directly, not this
 //! module.
 
+mod decide;
 mod grant_rule;
 mod handlers;
 mod revoke_target;
