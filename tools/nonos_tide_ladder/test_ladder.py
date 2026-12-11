@@ -31,7 +31,7 @@ class Ladder(unittest.TestCase):
         names = [c[0] for c in classes()]
         self.assertEqual(names, ["4g", "8g", "16g", "32g", "64g"])
         self.assertEqual(set(names), set(MEMORY))
-        self.assertEqual(classes()[0][3], [("coder-1.5b", "all", "held")])
+        self.assertEqual(classes()[0][3], [("coder-1.5b", "all", "streamed")])
         set_files = files()
         for _, _, _, members in classes():
             for tier, _, _ in members:
@@ -70,7 +70,7 @@ class Ladder(unittest.TestCase):
         out = table([("8g", "8192M", 0, serial), ("4g", "4096M", 1, "")])
         self.assertIn("| 8g | 8192M | 8g (5619) | coder-7b | 4 | 8 | 4.00 | 4 of 4 | 0 |", out)
         self.assertIn("| 4g | 4096M | none | - | 0 | 0 | - | 0 of 0 | 1 |", out)
-        self.assertEqual(expect("4g", [("coder-1.5b", "all", "held")]),
+        self.assertEqual(expect("4g", [("coder-1.5b", "all", "streamed")]),
                          "class 4g coder-1.5b: determinism rate")
 
 

@@ -64,7 +64,7 @@ pub static CLASSES: [Class; 5] = [
         agents: 4,
         agents_resident: 3,
         kv_mib: 64,
-        members: &[held("coder-1.5b", "all")],
+        members: &[streamed("coder-1.5b", "all", 64)],
     },
     Class {
         name: "8g",
