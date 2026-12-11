@@ -1,0 +1,37 @@
+# NONOS userland: capsule_city
+#
+# The city: the software the agents of the owner build, drawn from the NEVL event
+# log (abi/event_log.md) as it happens. Senses the machine (process table,
+# attestation registry, kernel log tail) into its own log, folds it into the
+# city and draws it isometric in software, full screen on the compositor.
+[package]
+name = "nonos_city_capsule"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "NONOS city capsule"
+
+[[bin]]
+name = "city"
+path = "src/main.rs"
+
+[dependencies]
+nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
+nonos_app_skeleton = { path = "../app_skeleton" }
+nonos_toolkit = { path = "../toolkit", default-features = false }
+nonos_eventlog = { path = "../nonos_eventlog" }
+nonos_city = { path = "../nonos_city" }
+city_sense = { path = "../city_sense" }
+
+[profile.release]
+panic = "abort"
+opt-level = 3
+lto = false
+debug = false
+strip = true
+
+[profile.dev]
+panic = "abort"
+opt-level = 0
+debug = true
