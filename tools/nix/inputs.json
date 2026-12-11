@@ -4905,6 +4905,7 @@
    "src/userspace/init/app_choice/bits.rs",
    "tools/devnet/tls/root_spki.der",
    "tools/devnet/tls/root_subject.der",
+   "userland/capsule_city/Capsule.mk",
    "userland/capsule_crypto/src/server/handlers/rsa_scheme.rs",
    "userland/capsule_nox_settle",
    "userland/libc",
@@ -5009,6 +5010,7 @@
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/userspace/init/app_choice/bits.rs",
+   "userland/capsule_city/Capsule.mk",
    "userland/capsule_payment",
    "userland/libc",
    "userland/market_proto",
@@ -9800,6 +9802,7 @@
   ],
   "include": [
    ".cargo",
+   "userland/capsule_city/Capsule.mk",
    "userland/marketplace_abi",
    "userland/nonos_equix",
    "userland/nonos_eth_rpc",
@@ -10531,6 +10534,7 @@
   ],
   "include": [
    ".cargo",
+   "userland/capsule_city/Capsule.mk",
    "userland/capsule_payment/src/handlers/orders.rs",
    "userland/capsule_payment/src/keccak.rs",
    "userland/capsule_payment/src/server/call.rs",
