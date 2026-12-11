@@ -67,6 +67,16 @@
   "md": [],
   "signed": []
  },
+ "nonos-boot-scene": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "nonos-boot-scene",
+   "nonos-brand-spec"
+  ],
+  "md": [],
+  "signed": []
+ },
  "nonos-bootloader": {
   "exclude": [
    "nonos-attest-path/fuzz",

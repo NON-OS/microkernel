@@ -1,6 +1,7 @@
 {
  "nonos-attest-path": "",
  "nonos-boot-measure": "",
+ "nonos-boot-scene": "",
  "nonos-bootloader/boot_proofs": "",
  "nonos-bootloader/tools/sign-kernel": "",
  "nonos-brand-spec": "",
