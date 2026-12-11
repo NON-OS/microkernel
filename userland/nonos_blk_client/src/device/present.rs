@@ -21,7 +21,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_device_list, slice::broker::device_list, DeviceRecord, BUS_KIND_PCI};
+use nonos_libc::{slice::broker::device_list, DeviceRecord, BUS_KIND_PCI};
 
 use crate::driver::{classify, Controller};
 
@@ -30,7 +30,7 @@ const MAX_RECORDS: usize = 256;
 const ANY_CLASS: u32 = 0;
 
 pub fn controllers() -> Vec<Controller> {
-    let total = mk_device_list(ANY_CLASS, core::ptr::null_mut(), 0);
+    let total = device_list(ANY_CLASS, &mut []);
     if total <= 0 {
         return Vec::new();
     }
