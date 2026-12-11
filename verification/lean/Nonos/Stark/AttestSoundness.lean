@@ -7,13 +7,18 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-The attestation acceptance predicate, composing the three guarantees the gate
-enforces at once: the opening reaches the enrolled policy root, the transcript is
-bound to the expected identity, and the measured image is in the policy. The
-theorems below show acceptance implies all three, and, dually, a forged image not
-in the policy, a proof drawn under the wrong identity, or an opening to the wrong
-root is refused. This is the end-to-end soundness statement the capsule and kernel
-gates rely on: nothing outside the policy attests.
+A model of the acceptance rule of the gate: three checks taken together. The opening
+reaches the enrolled policy root, the transcript is bound to the expected
+identity, and the measured image is in the policy. The theorems below read the
+rule back: acceptance implies each check, and an image not in the policy, a
+wrong identity or a wrong root is refused.
+
+This does not prove the verifier sound. An attestation here is three numbers;
+no theorem relates a valid STARK proof to membership in the policy, and the
+rule binds to the gates' code only through the differential harnesses and the
+published-vector checks REFINEMENT.md names (NKA-2026-150). The kernel v4
+gates link nox_verify (Cargo.toml), whose proofs live in the STARKs
+repository.
 -/
 
 namespace Nonos.Stark.AttestSoundness

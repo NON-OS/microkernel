@@ -14,21 +14,22 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Kani proof harnesses for the attestation parser. A model checker proves these
-//! over ALL inputs (bounded), not sampled cases. Compiled only under Kani, so
-//! ordinary builds and `cargo test` ignore this module. The parser reads only
-//! from an untrusted trailer, so its totality (no panic, no out-of-bounds, no
-//! overflow, for any byte sequence) is what keeps the spawn gate safe.
+//! Kani proof harnesses for the nonos-stark attestation parser. A model checker
+//! proves these over every input up to each harness bound, which its name
+//! states, not sampled cases. Compiled only under Kani, so ordinary builds and
+//! `cargo test` ignore this module. The spawn gate of the kernel does not link this
+//! parser: its v4 gates link nox_verify (NKA-2026-150).
 
 use crate::crypto::stark::air::deserialize_proof_ext;
 
-// The proof-ext deserializer must never panic or execute UB for any byte
-// sequence: it is the first thing that touches an attacker-controlled trailer.
-// Twenty-four bytes exercise the header reads and the bounds arithmetic in
-// `take` (including the checked add) before the digest reads fail closed.
+// The proof-ext deserializer never panics or executes UB on any input of up
+// to 24 bytes: the bound, not every byte sequence. Twenty-four bytes reach the
+// header reads and the bounds arithmetic in `take` (including the checked
+// add) before the digest reads fail closed. This parser is the nonos-stark
+// those of crate; the v4 gates link of the kernel nox_verify instead (NKA-2026-150).
 #[kani::proof]
 #[kani::unwind(3)]
-fn proof_deserialize_proof_ext_is_total() {
+fn deserialize_proof_ext_is_total_up_to_24_bytes() {
     let data: [u8; 24] = kani::any();
     let len: usize = kani::any();
     kani::assume(len <= 24);
@@ -36,9 +37,9 @@ fn proof_deserialize_proof_ext_is_total() {
 }
 
 // The empty and one-byte trailers are the degenerate inputs a hostile capsule
-// can ship; the parser must refuse them without touching memory it does not own.
+// can ship; the parser refuses them without touching memory it does not own.
 #[kani::proof]
-fn proof_deserialize_short_trailer_is_total() {
+fn deserialize_proof_ext_is_total_up_to_1_byte() {
     let data: [u8; 1] = kani::any();
     let len: usize = kani::any();
     kani::assume(len <= 1);
