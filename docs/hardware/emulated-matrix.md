@@ -17,7 +17,7 @@ asking for more memory than the runner has runs on file-backed memory when
 the disk of the runner can hold it, and says so; past both, it is a runner limit.
 Failures are listed with their codes in [failures.md](failures.md).
 
-Records: 5 fail, 2 needs-kvm, 14 pass, 1 runner-limit.
+Records: 2 fail, 2 needs-kvm, 17 pass, 1 runner-limit.
 
 | Row | Axis | Configuration | Status | Codes | Record |
 |---|---|---|---|---|---|
@@ -30,9 +30,9 @@ Records: 5 fail, 2 needs-kvm, 14 pass, 1 runner-limit.
 | `x86-fw-secboot-ms` | firmware | x86_64, q35, launcher default, ovmf-secboot-ms, 4 GiB, 1 CPU | fail | HWM-FIRMWARE-REFUSED, HWM-SELFTEST | `57b7c69a7e232a66` |
 | `x86-dev-nvme` | device | x86_64, q35, launcher default, ovmf, 4 GiB, 1 CPU, NVMe disk | pass | - | `54697901fb9cc466` |
 | `x86-dev-ahci` | device | x86_64, q35, launcher default, ovmf, 4 GiB, 1 CPU, SATA disk | pass | - | `d6003312458f27dc` |
-| `x86-dev-e1000` | device | x86_64, q35, launcher default, ovmf, 4 GiB, 1 CPU, lane nic=e1000 | fail | HWM-DEVICE, HWM-SELFTEST | `f7bb059d1b260602` |
-| `x86-dev-e1000e` | device | x86_64, q35, launcher default, ovmf, 4 GiB, 1 CPU, lane nic=e1000e | fail | HWM-DEVICE, HWM-SELFTEST | `de2dddb6c62f76e6` |
-| `x86-dev-rtl8139` | device | x86_64, q35, launcher default, ovmf, 4 GiB, 1 CPU, lane nic=rtl8139 | fail | HWM-DEVICE, HWM-SELFTEST | `1c2d79d3f78c52e2` |
+| `x86-dev-e1000` | device | x86_64, q35, launcher default, ovmf, 4 GiB, 1 CPU, lane nic=e1000 | pass | - | `c8f101ca15c19781` |
+| `x86-dev-e1000e` | device | x86_64, q35, launcher default, ovmf, 4 GiB, 1 CPU, lane nic=e1000e | pass | - | `209d2320ad566219` |
+| `x86-dev-rtl8139` | device | x86_64, q35, launcher default, ovmf, 4 GiB, 1 CPU, lane nic=rtl8139 | pass | - | `84c9110ba7916222` |
 | `x86-dev-xhci-usb-storage` | device | x86_64, q35, launcher default, ovmf, 4 GiB, 1 CPU | pass | - | `93d1b46b680241ec` |
 | `x86-dev-tpm-crb` | device | x86_64, q35, launcher default, ovmf, 4 GiB, 1 CPU, swtpm | pass | - | `702e71ed6d480f2d` |
 | `x86-dev-tpm-tis` | device | x86_64, q35, launcher default, ovmf, 4 GiB, 1 CPU, lane tpm-tis, swtpm | pass | - | `8407004c7f3ccf93` |
