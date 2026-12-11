@@ -139,7 +139,7 @@ This proposal adds no emissions, no staking yield and no governance role for the
 ## Why the kernel work comes first
 
 Every guarantee above is that of the kernel. NKA-2026-020 shows an enrolled capsule writing across a physical
-frame boundary from the in-kernel ELF relocator. As the owner reports it, the write reaches a forged
+frame boundary from the in-kernel ELF relocator. The reported effect is that the write reaches a forged
 page-table entry. A capsule with that primitive can rewrite the seal record, the registry and the
 histogram, and every receipt it touches would still verify. A market that sells receipts sells the
 the TCB of kernel. The TCB reduction under way in this initiative is the precondition for this market. It

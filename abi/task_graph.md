@@ -151,9 +151,9 @@ proves and every one that passed on its base tree. An attempt is green when
 none of them failed: the sealed tests are the only binding gate. A tester
 failing test does not stop a green attempt being reviewed and merged; it is
 evidence the reviewer weighs, and it may still be the cause of a `red`
-rewind, which a log made before this rule shows. (Since the first
-benchmark, a fold now reviews a green attempt whatever its
-testers' tests did; every earlier log still replays.) The rule is
+rewind, which a log made before this rule shows. (Since the first benchmark
+a fold reviews a green attempt whatever its testers' tests did; every
+earlier log still replays.) The rule is
 `agent_graph::rules::may_merge`, which the forge runs and the Lean proofs in
 `verification/extraction` are about. Since every sealed test is
 some task to prove, and each merge keeps every test that passed before it,
