@@ -17,7 +17,7 @@
 //! The pages the pixels of a window are kept in (scene_pixels.rs): asked of the
 //! kernel whole and given back whole, never the heap of the family.
 
-use nonos_libc::{mk_mmap, mk_munmap};
+use nonos_libc::{slice::service::mmap_fresh, mk_munmap};
 
 const PROT_READ_WRITE: i32 = 0x3;
 const MAP_PRIVATE_ANON: i32 = 0x22;
@@ -25,7 +25,7 @@ const MAP_PRIVATE_ANON: i32 = 0x22;
 /// `len` bytes of zeroed pages: where they start, or None when the kernel
 /// gives none.
 pub fn map(len: usize) -> Option<usize> {
-    let at = mk_mmap(core::ptr::null_mut(), len, PROT_READ_WRITE, MAP_PRIVATE_ANON, -1, 0);
+    let at = mmap_fresh(len, (PROT_READ_WRITE) as u32).unwrap_or_else(|e| e as *mut u8);
     let at = at as isize;
     (at > 0).then_some(at as usize)
 }
