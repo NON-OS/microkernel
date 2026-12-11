@@ -120,6 +120,8 @@ fn stage_writes_the_verified_object_script_and_record_for_nonos_group() {
     assert_eq!(r.group.as_deref(), Some(NONOS_GROUP));
     let script_sha = sha256_hex(&mac.written[2].1);
     assert!(mac.logged.iter().any(|l| l.contains(&script_sha)), "the script's SHA-256 is said");
+    assert!(mac.ran.contains(&format!("make folder {dir}")), "the folder made through files.rs");
+    assert!(!mac.ran.iter().any(|c| c.starts_with("mkdir")), "never by mkdir, which follows links");
     never_names_default(&mac);
 }
 

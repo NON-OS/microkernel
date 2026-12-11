@@ -22,6 +22,8 @@ pub trait Mac {
     fn write(&mut self, path: &str, bytes: &[u8], exec: bool) -> bool;
     /// The bytes at `path`, if it can be read.
     fn read(&mut self, path: &str) -> Option<Vec<u8>>;
+    /// Make the folder `path` and those above it, never through a link.
+    fn make_dir(&mut self, path: &str) -> bool;
 }
 
 /// The real Mac, logging to `log` and to the terminal.
@@ -76,5 +78,14 @@ impl Mac for System {
 
     fn read(&mut self, path: &str) -> Option<Vec<u8>> {
         crate::files::read(std::path::Path::new(path))
+    }
+
+    fn make_dir(&mut self, path: &str) -> bool {
+        let ok = crate::files::make_dir(std::path::Path::new(path));
+        self.log(&format!(
+            "make folder {path}: {}",
+            if ok { "ok" } else { "failed (a link on the path?)" }
+        ));
+        ok
     }
 }

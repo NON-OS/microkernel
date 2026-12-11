@@ -347,7 +347,7 @@ impl Mac for Recorded {
             ("tmutil", ["latestbackup"]) if self.backup => {
                 Some(b"/Volumes/TM/2026-12-04-120000\n".to_vec())
             }
-            ("mkdir", _) | ("diskutil", ["mount", _]) => Some(Vec::new()),
+            ("diskutil", ["mount", _]) => Some(Vec::new()),
             _ => None,
         };
         Ran { ok: out.is_some(), out: out.unwrap_or_default() }
@@ -381,5 +381,10 @@ impl Mac for Recorded {
 
     fn read(&mut self, path: &str) -> Option<Vec<u8>> {
         self.files.get(path).cloned()
+    }
+
+    fn make_dir(&mut self, path: &str) -> bool {
+        self.ran.push(format!("make folder {path}"));
+        !self.fail_writes
     }
 }
