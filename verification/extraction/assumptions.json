@@ -44213,12 +44213,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "alloc.vec.Vec.is_empty"
+   "Quot.sound"
   ],
-  "externals": [
-   "alloc.vec.Vec.is_empty"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -44239,12 +44236,9 @@
   "area": "Uefi",
   "tier": "extracted",
   "axioms": [
-   "propext",
-   "alloc.vec.Vec.is_empty"
+   "propext"
   ],
-  "externals": [
-   "alloc.vec.Vec.is_empty"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {

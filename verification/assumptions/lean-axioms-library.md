@@ -19,7 +19,6 @@ reads this page with the register.
 | `lean-axiom:alloc.string.String.Insts.CoreFmtDisplay.fmt` | lean-axiom | the Aeneas opaque model of `alloc.string.String.Insts.CoreFmtDisplay.fmt`, an axiom of the extracted module ModHardwareBrokerConfineAcsRefusal. |
 | `lean-axiom:alloc.string.String.len` | lean-axiom | the Aeneas opaque model of `alloc.string.String.len`, an axiom of the extracted module ModProcessCoreArgvBound. |
 | `lean-axiom:alloc.vec.Vec.Insts.CoreHashHash.hash` | lean-axiom | the Aeneas opaque model of `alloc.vec.Vec.Insts.CoreHashHash.hash`, an axiom of the extracted module ModServicesLifecycleTripRows. |
-| `lean-axiom:alloc.vec.Vec.is_empty` | lean-axiom | The opaque model Aeneas gives `Vec::is_empty`, an axiom of the extracted crate X8664UefiVariableVariable only; the other modules take the definition in verification/extraction/lean/NonosExtraction/Std/VecOps.lean. |
 | `lean-axiom:alloc.vec.Vec.try_reserve` | lean-axiom | the Aeneas opaque model of `alloc.vec.Vec.try_reserve`, an axiom of the extracted modules ModHardwareBrokerAcpiCpuStore, ModHardwareBrokerAcpiThermalLimitRule. |
 | `lean-axiom:alloc.vec.Vec.try_reserve_exact` | lean-axiom | the Aeneas opaque model of `alloc.vec.Vec.try_reserve_exact`, an axiom of the extracted module ModCryptoUtilArgon2Memory. |
 | `lean-axiom:Array.Insts.CoreIterTraitsCollectIntoIteratorTIntoIter.into_iter` | lean-axiom | the Aeneas opaque model of `Array.Insts.CoreIterTraitsCollectIntoIteratorTIntoIter.into_iter`, an axiom of the extracted modules ModArchX8664CpuXstate, ModCryptoHashSha3Keccak. |

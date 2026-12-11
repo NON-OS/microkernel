@@ -2849,14 +2849,20 @@
       "crate": "nonos_x_x86_64_uefi_variable_variable",
       "dir": "verification/extraction/tree/x86_64_uefi_variable_variable",
       "lean": "X8664UefiVariableVariable",
-      "generated": "X8664UefiVariableVariable.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_x86_64_uefi_variable_variable::uefivariable_data_len",
         "nonos_x_x86_64_uefi_variable_variable::uefivariable_is_empty",
         "nonos_x_x86_64_uefi_variable_variable::uefivariable_is_non_volatile",
         "nonos_x_x86_64_uefi_variable_variable::uefivariable_is_runtime_accessible",
         "nonos_x_x86_64_uefi_variable_variable::uefivariable_as_bool"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "interrupts_handlers_irq_syscall",

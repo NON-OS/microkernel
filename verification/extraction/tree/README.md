@@ -108,7 +108,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `x86_64_uefi_types_guid` | `src/arch/x86_64/uefi/types/guid.rs` | `NonosExtraction.X8664UefiTypesGuid` | `X8664UefiTypesGuidRefinement` |
 | `x86_64_uefi_signature_types` | `src/arch/x86_64/uefi/signature/types.rs` | `X8664UefiSignatureTypes` | `X8664UefiSignatureTypesRefinement` |
 | `x86_64_uefi_variable_iterator` | `src/arch/x86_64/uefi/variable/iterator.rs` | `NonosExtraction.X8664UefiVariableIterator` | `X8664UefiVariableIteratorRefinement` |
-| `x86_64_uefi_variable_variable` | `src/arch/x86_64/uefi/variable/variable.rs` | `NonosExtraction.X8664UefiVariableVariable` | `X8664UefiVariableVariableRefinement` |
+| `x86_64_uefi_variable_variable` | `src/arch/x86_64/uefi/variable/variable.rs` | `X8664UefiVariableVariable` | `X8664UefiVariableVariableRefinement` |
 | `interrupts_handlers_irq_syscall` | `src/interrupts/handlers/irq/syscall.rs` | `InterruptsHandlersIrqSyscall` | `InterruptsHandlersIrqSyscallRefinement` |
 | `interrupts_stats_query` | `src/interrupts/stats/query.rs` | `InterruptsStatsQuery` | `InterruptsStatsQueryRefinement` |
 | `services_caps_types` | `src/services/caps/types.rs` | `NonosExtraction.ServicesCapsTypes` | `ServicesCapsTypesRefinement` |

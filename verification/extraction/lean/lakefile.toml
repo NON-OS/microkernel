@@ -204,3 +204,6 @@ name = "X8664IdtOpsStats"
 
 [[lean_lib]]
 name = "X8664UefiSignatureTypes"
+
+[[lean_lib]]
+name = "X8664UefiVariableVariable"
