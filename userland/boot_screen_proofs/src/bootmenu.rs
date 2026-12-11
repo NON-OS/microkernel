@@ -109,3 +109,7 @@ pub fn paint(
     render::render(&f, state::Dirty::All);
     layout::layout().footer_y
 }
+
+#[path = "menu_update.rs"]
+mod update;
+pub use update::{navigate, paint_updates, Nav};

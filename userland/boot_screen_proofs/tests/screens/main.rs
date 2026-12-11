@@ -26,6 +26,7 @@ mod kern;
 mod ledger;
 mod menu;
 mod menu_frame;
+mod menu_update;
 mod modes;
 mod png;
 mod quiet;

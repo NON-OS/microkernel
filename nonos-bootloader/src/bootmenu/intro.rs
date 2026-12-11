@@ -32,7 +32,7 @@ const FRAME_US: usize = 16_000;
 
 pub(super) fn intro(bs: &BootServices) {
     let l = &layout();
-    let (x, y, w, h) = l.frame;
+    let (x, y, w, h) = l.s.frame;
     let pad = w / 2 + l.u;
     let area = (x.saturating_sub(pad), y.saturating_sub(pad), w + 2 * pad, h + 2 * pad);
     let clear = || clear_region(area.0, area.1, area.2, area.3);

@@ -24,7 +24,8 @@ use crate::display::gop::{get_pixel, put_pixel};
 
 /// The outline of the box at (x, y), w by h, corner radius r, `stroke` wide,
 /// drawn up to `progress` thousandths of its length.
-pub fn draw_frame(x: u32, y: u32, w: u32, h: u32, r: u32, stroke: u32, color: u32, progress: u32) {
+pub fn draw_frame(bounds: (u32, u32, u32, u32), r: u32, stroke: u32, color: u32, progress: u32) {
+    let (x, y, w, h) = bounds;
     let glow = stroke * 6;
     let (x0, y0) = (x.saturating_sub(glow), y.saturating_sub(glow));
     let (cx, cy) = ((2 * x + w) as i64, (2 * y + h) as i64);
