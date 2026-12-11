@@ -14,11 +14,23 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! INTENT's checks: the calldata's selector belongs to the kind, and an
-//! approve's spender word is an address.
+//! INTENT's checks: the calldata's selector belongs to the kind, no ETH is
+//! sent, a claim pays only its sender, and an approve's spender word is an
+//! address.
 
 use crate::bytes::fixed;
+use crate::intent::Intent;
 use crate::kinds::{Kind, KINDS};
+
+/// The kind of an intent settle may quote, before any read of the chain:
+/// a call of its kind, a ShieldClaim to the sender only, and no ETH sent,
+/// since no call of any kind is payable. None for any other.
+pub fn admitted(i: &Intent) -> Option<&'static Kind> {
+    let kind = kind_of(i.kind, &i.calldata)?;
+    let claim =
+        kind.contract != nonos_nox_config::Contract::ShieldPool || claim_ok(&i.calldata, &i.from);
+    (i.value == 0 && claim).then_some(kind)
+}
 
 /// The kind numbered `id`, if `calldata` is one of its calls: a known
 /// selector, then whole words.
