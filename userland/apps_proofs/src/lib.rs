@@ -715,3 +715,6 @@ pub mod input_probe {
 
 #[cfg(test)]
 mod input_probe_tests;
+
+/// `Default` for the exported state types that have a `new()`.
+mod defaults;
