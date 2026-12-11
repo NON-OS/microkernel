@@ -18,7 +18,7 @@ Coding rules (my expectations)
 - Keep BootHandoffV1 exactly matching the ABI of the kernel. Do not change layout without a coordinated kernel change.
 - Minimize `unsafe`. When you must use `unsafe`, add a one-line justification above the block describing the invariant you rely on.
 - No runtime heap in the hot path. Use BootServices `allocate_pages` / `free_pages` only.
-- Use SystemTable-based logging helpers (log_info/log_error): we need serial output for CI and debugging.
+- Use SystemTable-based logging helpers (log_info/log_error): CI and debugging read the serial output.
 
 BootHandoffV1 contract
 - Always set:
@@ -44,7 +44,7 @@ Testing (local)
    - BootHandoffV1 allocation and `magic`/`entry_point` lines (early kernel should print them)
 
 CI / validation check
-We will add a GitHub Actions job that:
+The boot check:
   - Builds bootloader and kernel for the UEFI target.
   - Creates the FAT image and boots QEMU+OVMF headless.
   - Captures serial.log and greps for:

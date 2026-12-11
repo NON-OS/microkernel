@@ -4,9 +4,9 @@
 
 Report vulnerabilities to **ekisanon@proton.me**. You will get an
 acknowledgement within 72 hours and a substantive answer within two weeks.
-If the finding is confirmed, we coordinate a fix and a disclosure date with
-you; if we dispute it, we will say exactly why, in writing, and you are free
-to publish our reasoning alongside yours. Please do not open a public issue
+If the finding is confirmed, the maintainers coordinate a fix and a
+disclosure date with you; if they dispute it, they say exactly why, in
+writing, and you are free to publish their reasoning alongside yours. Please do not open a public issue
 for anything you believe is exploitable before contact.
 
 There is no bounty program. Credit is given in the changelog and the advisory

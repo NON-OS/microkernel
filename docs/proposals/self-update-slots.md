@@ -68,7 +68,7 @@ consent. In order, it:
 
 1. Fetches the release through net.sockets' mixnet kind, or through Tor. It
    never fetches directly.
-2. Checks the receipt, the owner signature and the version against the TPM
+2. Checks the receipt, the release signer signature and the version against the TPM
    floor. If any check fails, it stops and says which one.
 3. Writes the spare slot, reads it back, and only then writes the record:
    the spare slot, one try, unconfirmed.

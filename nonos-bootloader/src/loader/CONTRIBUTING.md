@@ -28,7 +28,7 @@ ABI / compatibility
 - Do not change the public KernelImage fields without coordinating kernel changes.
 - Add build-time checks if possible to assert size_of types between loader and kernel.
 
-Tests & validation checks (local) We will add the files needed.
+Tests & validation checks (local)
 1. Build:
    cargo build --release --target x86_64-unknown-uefi
 2. Create FAT uefi image following repo scripts (place BOOTX64.EFI and kernel ELF where loader expects).

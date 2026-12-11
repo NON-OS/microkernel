@@ -36,7 +36,7 @@ what is inherited, and what is not proven.
 - [poseidon-spec.md](poseidon-spec.md): the in-circuit hash, fully derivable
   from the page, with the independent regeneration check CI runs.
 - [methodology.md](methodology.md): how every published number is produced,
-  and the audit that caught our own benchmark.
+  and the audit that caught a flaw in the benchmark of the project.
 - [verifier.md](verifier.md): the gate compiled to WebAssembly and the
   browser page that runs it.
 
