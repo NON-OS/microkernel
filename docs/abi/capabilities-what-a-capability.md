@@ -33,7 +33,7 @@ checks it instead.
 
 | Bit | Mask | Name | `caps.toml` | Meaning | Syscalls it admits |
 |---|---|---|---|---|---|
-| 0 | `0x1` | `CoreExec` | `CORE_EXEC` | Run as a process; asked for by the argument call, and with IPC and Memory by capsule loading. | `MCLD`, `MKAR`, `MCVF` |
+| 0 | `0x1` | `CoreExec` | `CORE_EXEC` | Run as a process; asked for, with IPC and Memory, by capsule loading. The argument call (`MKAR`) needs only a valid token. | `MCLD`, `MCVF` |
 | 1 | `0x2` | `IO` | `IO` | Enforces nothing. | none |
 | 2 | `0x4` | `Network` | `NETWORK` | Reach the network services. Removed from every capsule on a boot profile that runs no network. | none |
 | 3 | `0x8` | `IPC` | `IPC` | Send and receive messages, and start and drive child processes. | `MISD`, `MIRC`, `MICL`, `MIRF`, `MIRY`, `MIRQ`, `MIRT`, `MISP`, `MSVL`, `MSVR`, `MCLD`, `MWAT`, `MKIL`, `MTSP`, `MOUT`, `MERR`, `MPIN`, `MSRD`, `MTRN`, `MTTY`, `MSOW`, `MSEW`, `MPVW`, `MCVF`, `MPJB` |

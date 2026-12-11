@@ -64,3 +64,17 @@ fn core_exec_adds_neither_args_nor_getpid() {
         assert!(!added.contains(&SyscallNumber::MkGetPid), "{added:?}");
     }
 }
+
+/// What abi/syscalls.toml publishes for MkArgs is what the table asks: a
+/// valid token, not CoreExec, so a libc reading the ABI expects the answer
+/// the kernel gives.
+#[test]
+fn the_published_abi_asks_what_the_table_asks() {
+    let abi = include_str!("../../../../abi/syscalls.toml");
+    let at = abi.find("[desc.MKAR]").expect("MKAR is published");
+    let entry = &abi[at..at + abi[at..].find("\n\n").expect("the entry ends")];
+    assert!(entry.contains("caps = [\"valid_token\"]"), "{entry}");
+    let driver = token(vec![Capability::Hardware]);
+    assert!(is_allowed(&driver, SyscallNumber::MkArgs), "valid alone suffices");
+    assert!(!is_allowed(&token(vec![]), SyscallNumber::MkArgs), "and is required");
+}

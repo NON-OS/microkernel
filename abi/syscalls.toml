@@ -853,7 +853,7 @@ ret  = {type="i64"}
 
 [desc.MKAR]
 nr   = 0x52414B4D
-caps = ["CoreExec"]
+caps = ["valid_token"]
 args = [{name="buf",type="u64",dir="out"},{name="len",type="usize",dir="in"}]
 ret  = {type="i64"}
 
