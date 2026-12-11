@@ -37,8 +37,10 @@ ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 
 
 def verdicts(text):
-    """{test: pass|fail|crash|timeout|skip|unfinished, or regrtest
-    env_changed|interrupted|error}, and the SUMMARY total or None."""
+    """Read each test verdict and the SUMMARY total, when present.
+
+    A RUN record opens a new attempt until a terminal verdict is read.
+    """
     out, total = {}, None
     for raw in text.splitlines():
         line = ANSI.sub("", raw).rstrip("\r")
@@ -56,7 +58,7 @@ def verdicts(text):
             continue
         m = STARTED.search(line)
         if m:
-            out.setdefault(m.group(1), "unfinished")
+            out[m.group(1)] = "unfinished"
             continue
         m = SUMMARY.search(line)
         if m:
