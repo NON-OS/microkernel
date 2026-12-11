@@ -28,10 +28,10 @@ pub const KEEPER: f32 = 664.0;
 /// network traffic that lights it (0 in, 1 out).
 pub const LAMPS_AT: [(f32, usize, usize); 3] = [(270.0, 1, 0), (560.0, 2, 1), (985.0, 3, 0)];
 
-/// The row the feet stand on, in a picture `h` pixels tall: the catwalk
-/// near the bottom, but never so low that a head would leave the top.
+/// The row the feet stand on. Leave a quarter of the picture below the
+/// catwalk, with at least one pixel and at most 24. An empty picture uses zero.
 pub fn ground(h: usize) -> i64 {
-    (h as i64 - 24).max(64)
+    h.saturating_sub((h / 4).clamp(1, 24)) as i64
 }
 
 /// The x of the city at the left edge of the picture, the figure kept in the middle
