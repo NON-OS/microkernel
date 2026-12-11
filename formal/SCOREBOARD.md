@@ -6,10 +6,10 @@ Image: x86_64, the dev profile with release codegen (`opt-level 3`, fat LTO, one
 
 ## The image
 
-- Function symbols in the ELF: **2370**
+- Function symbols in the ELF: **2375**
   - `nonos_kernel`: 1508
   - `alloc`: 369
-  - `(not a Rust path)`: 220
+  - `(not a Rust path)`: 225
   - `core`: 127
   - `spin`: 39
   - `nonos_stark`: 33
@@ -20,27 +20,27 @@ Image: x86_64, the dev profile with release codegen (`opt-level 3`, fat LTO, one
   - `nonos_boot_measure`: 6
   - `__rustc`: 4
 - Distinct NØNOS functions (file, name) with an out-of-line symbol: **1451**
-- Counting inlined copies (DWARF of the post-LTO object of the rustc, same commit, kept only where the containing function survives the link): **8397** NØNOS functions, 33278 subprograms in all. The tiers below range over the union, **8538** functions.
-- Source files compiled into it: **6064**
+- Counting inlined copies (DWARF of the post-LTO object of the rustc, same commit, kept only where the containing function survives the link): **8399** NØNOS functions, 33345 subprograms in all. The tiers below range over the union, **8540** functions.
+- Source files compiled into it: **6065**
 
 ## NØNOS functions in the image, by the strongest evidence
 
 | Tier | Functions | Share |
 |---|---:|---:|
 | Refined to a whole-kernel abstract specification | 0 | 0.0% |
-| Extracted, tied by a theorem to the formal/ model | 34 | 0.4% |
-| Extracted, with a property theorem | 717 | 8.4% |
+| Extracted, tied by a theorem to the formal/ model | 37 | 0.4% |
+| Extracted, with a property theorem | 721 | 8.4% |
 | Extracted, no property theorem yet | 408 | 4.8% |
 | Not extracted; its file is in a test or Kani crate | 1348 | 15.8% |
-| No evidence | 6031 | 70.6% |
+| No evidence | 6026 | 70.6% |
 
 A whole-kernel specification does not exist yet. `formal/Formal/Cap` specifies the capability core; a core function whose theorem states it refines a `Formal.Cap` step is in the second row.
 
 ## Extracted functions against the image
 
-- Distinct extracted kernel functions (file, name): **2984**
-- In a file compiled into this image: **2821**
-  - with code in the image (out-of-line, or inlined into a function that survives the link): **1159**
+- Distinct extracted kernel functions (file, name): **2991**
+- In a file compiled into this image: **2828**
+  - with code in the image (out-of-line, or inlined into a function that survives the link): **1166**
   - with no code in the image: **1662**. Nothing reachable calls them, or the optimiser folded every call to nothing. Either way, no instruction in this image is covered by their proofs.
 - Functions a theorem states something about but with no code in this image: **952**. They are not counted in any tier above. Each is dead code here, a derived method the compiler erased, or code of another architecture; the list is `proved_not_in_image` in scoreboard.json. 78 of them have no caller anywhere in the kernel `src/`, in any build (a test outside `src/` may still call one): kernel code with nothing to run it, to remove.
 - In a file not compiled into this image: **163**. Of these, 114 are aarch64 or riscv64 code, 49 are in files another feature set or architecture compiles instead (`*_absent.rs`, `unsupported.rs`, benches), and 0 name a module the matcher could not place in `src/`. Whether any of them runs in no image at all is decided only by building every target and profile; until then none is counted as running.
