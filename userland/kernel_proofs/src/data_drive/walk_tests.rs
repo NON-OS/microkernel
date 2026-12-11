@@ -74,3 +74,36 @@ fn only_the_packages_drive_under_its_right_or_a_loaders() {
 fn the_class_is_the_images() {
     assert!(RULE.contains("if cfg!(feature = \"nonos-dev-attest\") {\n        1\n    } else {\n        0\n    }"));
 }
+
+const TABLE: &str = include_str!("../../../../formal/Formal/Data/Syscalls.lean");
+const BITS: &str = include_str!("../../../../src/capabilities/types/defs.rs");
+
+fn bit(name: &str) -> u32 {
+    let line = BITS.lines().find(|l| l.contains(&format!("{name} = 1 << "))).expect(name);
+    line.rsplit("1 << ").next().unwrap().trim_end_matches(',').trim().parse().expect("a bit")
+}
+
+/// `(.and (.or (.has a) (.has b)) .valid)`, the generated row of a call,
+/// read back as the bits either of which lets a valid token through.
+fn either(call: &str) -> (u32, u32) {
+    let row = TABLE.lines().find(|l| l.ends_with(&format!("-- {call} (mk_device)"))).expect(call);
+    let rest = row.split("(.or (.has ").nth(1).expect("an or of two bits");
+    let (a, rest) = rest.split_once(") (.has ").expect("two bits");
+    let b = rest.split_once(')').expect("its close").0;
+    assert!(row.contains(")) .valid))"), "{call}: not and-valid");
+    (a.parse().unwrap(), b.parse().unwrap())
+}
+
+/// The table of the dispatcher, as generated from the cap table: a token holding
+/// ForeignExec alone passes the row of MkDriveProof, so capsule_linux reaches the
+/// handler, and does not pass those of MkDriveRead.
+#[test]
+fn a_foreign_exec_only_caller_reaches_the_proof_and_not_the_read() {
+    let fx = bit("ForeignExec");
+    let proof = either("MkDriveProof");
+    assert!(proof.0 == fx || proof.1 == fx, "{proof:?} has no ForeignExec ({fx})");
+    assert!(proof.0 == bit("DrivePackages") || proof.1 == bit("DrivePackages"));
+    let read = either("MkDriveRead");
+    assert_eq!(read, (bit("DrivePackages"), bit("DriveModels")));
+    assert!(read.0 != fx && read.1 != fx);
+}
