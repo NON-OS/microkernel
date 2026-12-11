@@ -22,9 +22,9 @@ use super::trig::{cos, sin, v3, ONE, V3};
 use crate::world::City;
 
 /// Where the camera rides behind the owner: back, up, and its pitch.
-pub const BACK: i64 = 1500;
-pub const UP: i64 = 700;
-pub const PITCH: i32 = 90;
+pub const BACK: i64 = 1800;
+pub const UP: i64 = 500;
+pub const PITCH: i32 = 150;
 /// The coat of the owner: pale, so they stand apart from the colour of every agent.
 pub const OWNER: u32 = 0xFFE8_E4F0;
 /// How far over the owner head the camera rides at its nearest.
