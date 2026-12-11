@@ -17,13 +17,13 @@
 //! Who is asking, by the service registry of the kernel: the pid that owns
 //! app.store, or market.index. A lookup that misses names no one.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use crate::desk::Caller;
 
 fn owner(service: &[u8]) -> Option<u32> {
     let mut pid = 0u32;
-    let rc = mk_service_lookup(service.as_ptr(), service.len(), core::ptr::null_mut(), &mut pid);
+    let rc = service_lookup_into(&service, None, Some(&mut pid));
     (rc == 0 && pid != 0).then_some(pid)
 }
 
