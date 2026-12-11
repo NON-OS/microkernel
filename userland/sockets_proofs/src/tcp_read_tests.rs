@@ -25,7 +25,7 @@ use std::sync::{Arc, Mutex};
 
 use nonos_libc::{serial, set_responder};
 
-use crate::tcp_client::tcp::{read, Read};
+use crate::clients::tcp::{read, Read};
 
 const TCP_MAGIC: u32 = 0x4E54_4350;
 const OP_RECV: u16 = 6;

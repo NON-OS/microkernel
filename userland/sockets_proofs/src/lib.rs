@@ -43,9 +43,6 @@ pub mod clients;
 #[path = "../../capsule_net_sockets/src/state.rs"]
 pub mod state;
 
-// The client for net.tcp, whose stream read tells nothing yet from the end.
-pub mod tcp_client;
-
 #[cfg(test)]
 mod envelope_tests;
 #[cfg(test)]

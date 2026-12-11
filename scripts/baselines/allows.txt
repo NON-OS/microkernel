@@ -237,9 +237,6 @@ userland/shield_core/verified/src/base32_tail.rs:9
 userland/sockets_proofs/src/lib.rs:21
 userland/sockets_proofs/src/lib.rs:26
 userland/sockets_proofs/src/table_tests.rs:31
-userland/sockets_proofs/src/tcp_client.rs:23
-userland/sockets_proofs/src/tcp_client.rs:26
-userland/sockets_proofs/src/tcp_client.rs:29
 userland/stark_proofs/src/air_tests.rs:1255
 userland/stark_proofs/src/air_tests.rs:1264
 userland/stark_proofs/src/air_tests.rs:1275
