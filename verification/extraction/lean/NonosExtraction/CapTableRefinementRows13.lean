@@ -21,6 +21,62 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkPioRelease (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkPioRelease l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPioRelease)) := by
+  have e : Formal.lookupReq (tag .MkPioRelease) = some ((.has 20) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkHvBackdoor (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkHvBackdoor l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkHvBackdoor)) := by
+  have e : Formal.lookupReq (tag .MkHvBackdoor) = some ((.has 20) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkHvPost (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkHvPost l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkHvPost)) := by
+  have e : Formal.lookupReq (tag .MkHvPost) = some ((.has 16) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkHvRecv (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkHvRecv l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkHvRecv)) := by
+  have e : Formal.lookupReq (tag .MkHvRecv) = some ((.has 16) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkHvEvents (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkHvEvents l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkHvEvents)) := by
+  have e : Formal.lookupReq (tag .MkHvEvents) = some ((.has 16) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkHvSignal (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkHvSignal l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkHvSignal)) := by
+  have e : Formal.lookupReq (tag .MkHvSignal) = some ((.has 16) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkHvChannel (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkHvChannel l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkHvChannel)) := by
+  have e : Formal.lookupReq (tag .MkHvChannel) = some ((.has 16) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkDebug (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkDebug l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDebug)) := by
+  have e : Formal.lookupReq (tag .MkDebug) = some ((.and (.has 8) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkSurfaceRegister (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkSurfaceRegister l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSurfaceRegister)) := by
@@ -32,62 +88,6 @@ theorem row_MkSurfaceShare (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkSurfaceShare l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSurfaceShare)) := by
   have e : Formal.lookupReq (tag .MkSurfaceShare) = some ((.and (.has 12) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkSurfaceAttach (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkSurfaceAttach l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSurfaceAttach)) := by
-  have e : Formal.lookupReq (tag .MkSurfaceAttach) = some ((.and (.has 13) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkSurfaceRelease (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkSurfaceRelease l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSurfaceRelease)) := by
-  have e : Formal.lookupReq (tag .MkSurfaceRelease) = some ((.and (.has 12) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkSurfacePresent (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkSurfacePresent l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSurfacePresent)) := by
-  have e : Formal.lookupReq (tag .MkSurfacePresent) = some ((.and (.has 14) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkDisplayVsyncWait (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkDisplayVsyncWait l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDisplayVsyncWait)) := by
-  have e : Formal.lookupReq (tag .MkDisplayVsyncWait) = some ((.and (.has 11) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkSurfaceFenceRelease (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkSurfaceFenceRelease l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSurfaceFenceRelease)) := by
-  have e : Formal.lookupReq (tag .MkSurfaceFenceRelease) = some ((.and (.has 13) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkSurfaceFenceWait (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkSurfaceFenceWait l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSurfaceFenceWait)) := by
-  have e : Formal.lookupReq (tag .MkSurfaceFenceWait) = some ((.and (.has 12) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkInputEventPost (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkInputEventPost l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkInputEventPost)) := by
-  have e : Formal.lookupReq (tag .MkInputEventPost) = some ((.has 21) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkInputEventDrain (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkInputEventDrain l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkInputEventDrain)) := by
-  have e : Formal.lookupReq (tag .MkInputEventDrain) = some ((.has 36) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

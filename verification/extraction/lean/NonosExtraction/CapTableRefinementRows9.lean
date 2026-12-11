@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkToolRun (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkToolRun l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkToolRun)) := by
+  have e : Formal.lookupReq (tag .MkToolRun) = some ((.and (.has 3) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkCapsOf (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkCapsOf l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkCapsOf)) := by
@@ -81,13 +88,6 @@ theorem row_MkObjMove (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkObjMove l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkObjMove)) := by
   have e : Formal.lookupReq (tag .MkObjMove) = some (.valid : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkObjDelete (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkObjDelete l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkObjDelete)) := by
-  have e : Formal.lookupReq (tag .MkObjDelete) = some (.valid : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

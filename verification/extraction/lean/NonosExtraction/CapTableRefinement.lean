@@ -41,6 +41,7 @@ import NonosExtraction.CapTableRefinementRows18
 import NonosExtraction.CapTableRefinementRows19
 import NonosExtraction.CapTableRefinementRows20
 import NonosExtraction.CapTableRefinementRows21
+import NonosExtraction.CapTableRefinementRows22
 open Aeneas Aeneas.Std Result
 
 namespace NonosExtraction.CapTable
@@ -118,6 +119,7 @@ theorem is_allowed_is_the_model (t : Token) (h : t.expires_at_ms = none) (n : Sy
   | .MkDataStat => row_MkDataStat t h l
   | .MkDataRead => row_MkDataRead t h l
   | .MkDataImportRead => row_MkDataImportRead t h l
+  | .MkDriveRead => row_MkDriveRead t h l
   | .MkDataPassphrase => row_MkDataPassphrase t h l
   | .MkDataHandover => row_MkDataHandover t h l
   | .MkDataFeedBegin => row_MkDataFeedBegin t h l
@@ -153,6 +155,13 @@ theorem is_allowed_is_the_model (t : Token) (h : t.expires_at_ms = none) (n : Sy
   | .MkObjDelete => row_MkObjDelete t h l
   | .MkObjRevoke => row_MkObjRevoke t h l
   | .MkObjIdentify => row_MkObjIdentify t h l
+  | .MkObjNew => row_MkObjNew t h l
+  | .MkEpSend => row_MkEpSend t h l
+  | .MkEpCall => row_MkEpCall t h l
+  | .MkEpReceive => row_MkEpReceive t h l
+  | .MkEpReplyReceive => row_MkEpReplyReceive t h l
+  | .MkNtfSignal => row_MkNtfSignal t h l
+  | .MkNtfWait => row_MkNtfWait t h l
   | .MkDeviceList => row_MkDeviceList t h l
   | .MkDeviceClaim => row_MkDeviceClaim t h l
   | .MkDeviceRelease => row_MkDeviceRelease t h l
