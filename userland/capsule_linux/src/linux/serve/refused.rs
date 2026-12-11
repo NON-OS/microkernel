@@ -53,6 +53,12 @@ const REFUSED: &[(u64, i64, &str)] = &[
     (445, errno::ENOSYS, "landlock_add_rule: the box confines the family"),
     (446, errno::ENOSYS, "landlock_restrict_self: the box confines the family"),
     (154, errno::ENOSYS, "modify_ldt: no guest edits the segment tables"),
+    (298, errno::ENOSYS, "perf_event_open: no guest counts what the processor does"),
+    (300, errno::ENOSYS, "fanotify_init: the store sends no change events to watch"),
+    (301, errno::ENOSYS, "fanotify_mark: the store sends no change events to watch"),
+    (303, errno::ENOSYS, "name_to_handle_at: the store hands out no file handles"),
+    (304, errno::ENOSYS, "open_by_handle_at: the store hands out no file handles"),
+    (453, errno::ENOSYS, "map_shadow_stack: no guest is given a shadow stack"),
     // Privileged on Linux too: a program without the capability gets EPERM.
     (103, PERM, "syslog: no guest reads or clears the kernel log"),
     (153, PERM, "vhangup: the personality keeps the terminals"),
@@ -78,6 +84,7 @@ const REFUSED: &[(u64, i64, &str)] = &[
     (432, PERM, "fsmount: the tree is laid out by the personality"),
     (433, PERM, "fspick: the tree is laid out by the personality"),
     (321, PERM, "bpf: no guest loads code into the kernel"),
+    (323, PERM, "userfaultfd: no guest serves the page faults of memory"),
     // Gone from Linux itself, which answers ENOSYS for each.
     (134, errno::ENOSYS, "uselib: removed from Linux"),
     (136, errno::ENOSYS, "ustat: removed from Linux"),

@@ -24,6 +24,7 @@
 mod calls;
 mod counts;
 mod decode;
+mod futex2;
 mod requeue;
 mod robust_list;
 mod wake;

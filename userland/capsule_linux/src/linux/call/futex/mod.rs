@@ -22,7 +22,9 @@
 //! in `futex_op`, which the host proofs hold.
 
 mod call;
+mod futex2;
 mod wait;
 mod wake_op;
 
 pub use call::futex;
+pub use futex2::{futex_requeue, futex_wait, futex_wake};

@@ -26,8 +26,16 @@ pub mod map_reuse_table;
 mod map_reuse_tests;
 #[path = "../../../../../capsule_linux/src/linux/call/mem/numa.rs"]
 pub mod numa;
+#[path = "../../../../../capsule_linux/src/linux/call/mem/numa_move.rs"]
+pub mod numa_move;
+#[cfg(test)]
+mod numa_move_tests;
 #[cfg(test)]
 mod numa_tests;
+#[path = "../../../../../capsule_linux/src/linux/call/mem/pkey.rs"]
+pub mod pkey;
+#[cfg(test)]
+mod pkey_tests;
 #[path = "../../../../../capsule_linux/src/linux/call/mem/prot_args.rs"]
 pub mod prot_args;
 #[path = "../../../../../capsule_linux/src/linux/call/mem/prot_unpinned.rs"]
