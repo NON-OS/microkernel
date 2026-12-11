@@ -17,6 +17,7 @@
 //! data volume at their lengths, their headers joined, then the weights
 //! held in memory when they fit what is left of the heap, or streamed.
 
+use super::keep::keep;
 use super::Opened;
 use crate::fitted::Asked;
 use crate::volume::{self, Volume};
@@ -32,6 +33,7 @@ use tide_engine::gguf::Gguf;
 use tide_engine::kernels;
 use tide_engine::model::{Config, ModelRefs};
 use tide_engine::tide::{Parts, Plan};
+use tide_engine::tiers::Class;
 
 fn vocab_digest(g: &Gguf) -> [u8; 32] {
     let mut h = Sha256::new();
@@ -55,8 +57,14 @@ fn asked<'a>(req: &'a OpenModel, cfg: &Config) -> Asked<'a> {
 }
 
 /// The model, its info and its engine; `room` is the bytes still free for
-/// models held in memory.
-pub fn open(handle: u32, req: &OpenModel, room: u64) -> Result<(Opened, ModelInfo, Engine), i32> {
+/// models held in memory, and the class of the machine, if any, says how a model
+/// it names is kept.
+pub fn open(
+    handle: u32,
+    req: &OpenModel,
+    room: u64,
+    class: Option<&Class>,
+) -> Result<(Opened, ModelInfo, Engine), i32> {
     // This host keeps no adapters. A fitted model is served for a mixture
     // streamed from the drive (`fit`); otherwise the full model.
     let mut fitted = [0u8; 32];
@@ -64,6 +72,7 @@ pub fn open(handle: u32, req: &OpenModel, room: u64) -> Result<(Opened, ModelInf
         return Err(errno::EINVAL);
     }
     let files = catalogue::files(&req.model_sha256).ok_or(errno::EACCES)?;
+    let keep = keep(class, &files[0], room);
     let names: Vec<Vec<u8>> = files.iter().map(|f| volume::name(f.file)).collect();
     let pinned = files
         .iter()
@@ -103,12 +112,18 @@ pub fn open(handle: u32, req: &OpenModel, room: u64) -> Result<(Opened, ModelInf
         streamed: false,
         cpu_class: kernels.class,
     };
-    let (runner, held, mib): (Box<dyn tide_engine::engine::Runner>, u64, u32) = if span <= room {
+    let (runner, held, mib): (Box<dyn tide_engine::engine::Runner>, u64, u32) = if keep.holds(span)
+    {
         let mut file = vec![0u8; span as usize];
         parts.read_into(0, &mut file).map_err(|_| errno::EIO)?;
         (Box::new(Held { pool: Hands, kernels, file, cfg, refs }), span, (span >> 20) as u32)
     } else {
         let plan = Plan::new(&refs, &mut parts).map_err(|_| errno::EIO)?;
+        // The window of the class for it holds two of its largest units, or the
+        // model is refused rather than paged.
+        if !keep.window_fits(plan.max_unit) {
+            return Err(errno::ENOMEM);
+        }
         info.layer_bytes_max = plan.max_unit;
         (info.resident_bytes, info.streamed) = (0, true);
         let mib = (plan.max_unit >> 20) as u32;

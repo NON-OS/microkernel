@@ -16,7 +16,7 @@
 //! the names of capsule_tide, its stats line and its heap sizes, held to what
 //! the data volume accepts, what the event log reads and what the machine
 //! has; the blocks its direct reads cover and check; and which requests
-//! it serves a fitted model.
+//! it serves a fitted model; and the heap and the keeping of each class.
 
 #![cfg(test)]
 
@@ -30,6 +30,10 @@ mod checked;
 mod crew;
 #[path = "../../capsule_tide/src/fitted/rule.rs"]
 mod fitted_rule;
+#[path = "../../capsule_tide/src/host/keep.rs"]
+mod keep;
+#[path = "../../capsule_tide/src/sizing.rs"]
+mod sizing;
 #[path = "../../capsule_tide/src/text.rs"]
 mod text;
 
@@ -38,3 +42,4 @@ mod direct_checked_tests;
 mod direct_tests;
 mod fitted_tests;
 mod tests;
+mod tier_tests;

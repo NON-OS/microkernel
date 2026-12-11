@@ -33,6 +33,7 @@ mod gate_run;
 mod host;
 mod memory;
 mod server;
+mod sizing;
 mod stats;
 mod text;
 mod vault;
@@ -49,7 +50,7 @@ use nonos_libc::mk_exit;
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
     match memory::init() {
-        Some(budget) => server::run(budget),
+        Some(sized) => server::run(sized),
         None => mk_exit(1),
     }
 }

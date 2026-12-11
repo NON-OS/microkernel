@@ -30,9 +30,9 @@ const WAVE_WIDTH: usize = 32;
 /// A receive waits for ever when nothing is running.
 const WAIT_FOREVER: u64 = 0;
 
-pub fn run(budget: usize) -> ! {
+pub fn run(sized: crate::memory::Sized) -> ! {
     crate::stats::workers(crate::workers::hire());
-    let mut host = TideHost::new(budget);
+    let mut host = TideHost::new(sized.budget, sized.class);
     let mut service = Service::default();
     #[cfg(feature = "gate")]
     crate::gate::run(&mut host, &mut service);

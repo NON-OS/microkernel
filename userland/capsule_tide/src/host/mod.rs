@@ -17,6 +17,7 @@
 //! volume and kept with their runners, the vault, the clock and the log.
 
 mod fit;
+mod keep;
 mod open;
 
 use crate::vault::VolumeVault;
@@ -25,6 +26,7 @@ use alloc::vec::Vec;
 use tide_abi::{ModelInfo, OpenModel};
 use tide_engine::engine::{Engine, Runner, Vault};
 use tide_engine::service::Host;
+use tide_engine::tiers::Class;
 
 pub struct Opened {
     pub handle: u32,
@@ -44,11 +46,13 @@ pub struct TideHost {
     vault: VolumeVault,
     /// Bytes of models the heap may hold in memory.
     pub budget: u64,
+    /// The class of the machine, which names how its models are kept.
+    pub class: Option<&'static Class>,
 }
 
 impl TideHost {
-    pub fn new(budget: usize) -> TideHost {
-        TideHost { models: Vec::new(), vault: VolumeVault, budget: budget as u64 }
+    pub fn new(budget: usize, class: Option<&'static Class>) -> TideHost {
+        TideHost { models: Vec::new(), vault: VolumeVault, budget: budget as u64, class }
     }
 
     fn held(&self) -> u64 {
@@ -59,7 +63,7 @@ impl TideHost {
 impl Host for TideHost {
     fn open_model(&mut self, handle: u32, req: &OpenModel) -> Result<(ModelInfo, Engine), i32> {
         let room = self.budget.saturating_sub(self.held());
-        let (opened, info, engine) = open::open(handle, req, room)?;
+        let (opened, info, engine) = open::open(handle, req, room, self.class)?;
         self.models.push(opened);
         Ok((info, engine))
     }

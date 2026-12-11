@@ -189,7 +189,9 @@ volume between turns.
 
 A class needs its held models whole, its streamed windows, `kv_mib` for each
 resident agent, and `reserve_mib` for the rest of the system, and its
-`free_mib` holds all of that. Below the smallest class the engine serves
-nothing; a class forced on a machine without room for it is refused rather
-than paged, and a streamed model whose largest units do not fit its window
-is refused when it is opened.
+`free_mib` holds all of that, and the heap of the engine is sized to it. Below
+the smallest class no set is chosen: a model a client opens is held only
+within a heap of a quarter of what is free, and otherwise streamed. A class
+forced on a machine without room for it is refused rather than paged, and a
+streamed member whose two largest units do not fit its window is refused
+when it is opened (`ENOMEM`).
