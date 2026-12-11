@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_surface_attach, mk_surface_release, mk_uptime_ms, SurfaceDescriptor};
+use nonos_libc::{slice::into::surface_attach_into, mk_surface_release, mk_uptime_ms, SurfaceDescriptor};
 use nonos_toolkit::image::types::ImageSize;
 
 use crate::protocol::{DECODE_REQ_LEN, DECODE_RESP_LEN, E_BAD_LEN, HDR_LEN, Request, STATUS_LEN};
@@ -30,7 +30,7 @@ pub fn handle(outputs: &mut Outputs, sender_pid: u32, req: &Request, body: &[u8]
     let in_handle = u64::from_le_bytes([body[0], body[1], body[2], body[3], body[4], body[5], body[6], body[7]]);
     let byte_len = u64::from_le_bytes([body[8], body[9], body[10], body[11], body[12], body[13], body[14], body[15]]) as usize;
     let mut desc = SurfaceDescriptor::default();
-    let va = mk_surface_attach(in_handle, &mut desc as *mut _);
+    let va = surface_attach_into(in_handle, &mut desc);
     if va <= 0 || (byte_len as u64) > desc.byte_len {
         if va > 0 { let _ = mk_surface_release(in_handle); }
         return fail(sender_pid, req, E_BAD_LEN, tx);
