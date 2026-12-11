@@ -13,16 +13,16 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The Agora listing of an app built with `nonos dev`: what the market is
-//! handed by `nonos dev publish` (fields.rs), and the release signed by the
-//! developer key with the two documents encoded (sign.rs).
+//! The Agora listing of an app built with `nonos dev`: its entry and
+//! release (fields.rs), and the proposal the Terminal hands the key holder,
+//! checked and sealed into the one-entry index the market reads (seal.rs).
 
 #![no_std]
 
 extern crate alloc;
 
 mod fields;
-mod sign;
+mod seal;
 
 pub use fields::{capabilities, entry, free, release, Built, APP_PREFIX, ARCH};
-pub use sign::{documents, signed, Documents};
+pub use seal::{proposal, seal, summary, Refusal, OPERATOR_ID, PROPOSAL_MAX};
