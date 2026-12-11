@@ -26,7 +26,7 @@ def file_state(stat):
     return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns
 
 
-def launch(cmd, serial, timeout, expect):
+def launch(cmd, serial, timeout, expect, capture=None):
     """Snapshot the old log and reap the child started for this boot."""
     previous = None
     if timeout:
@@ -36,7 +36,7 @@ def launch(cmd, serial, timeout, expect):
             pass
     proc = subprocess.Popen(cmd)
     try:
-        return watch(proc, serial, timeout, expect, previous) if timeout else proc.wait()
+        return watch(proc, serial, timeout, expect, previous, capture) if timeout else proc.wait()
     finally:
         if proc.poll() is None:
             proc.terminate()
@@ -47,11 +47,11 @@ def launch(cmd, serial, timeout, expect):
                 proc.wait()
 
 
-def watch(proc, serial, timeout, expect, previous=None):
-    """Waits for every pattern on the serial console. With none, a boot still running at the
-    timeout passes; one that stopped did not, nor one whose capsules did not all spawn."""
+def watch(proc, serial, timeout, expect, previous=None, capture=None):
+    """Wait for live boot markers and, when requested, a full capture window."""
     deadline = time.monotonic() + timeout
     pending = [re.compile(p) for p in expect]
+    waiting_to_capture = capture is not None
     while (remaining := deadline - time.monotonic()) > 0:
         time.sleep(min(2, remaining))
         try:
@@ -66,8 +66,19 @@ def watch(proc, serial, timeout, expect, previous=None):
             print(f"QEMU stopped (exit {proc.returncode}) before the boot finished")
             return 1
         if expect and not pending:
-            return 0
-    if pending:
+            if capture is None:
+                return 0
+            if waiting_to_capture:
+                if time.monotonic() > deadline:
+                    break
+                try:
+                    capture.start()
+                except (OSError, ValueError) as error:
+                    print(f"cannot start capture: {error}")
+                    return 1
+                deadline = time.monotonic() + capture.seconds
+                waiting_to_capture = False
+    if pending or waiting_to_capture:
         print("not on the serial console after %ds: %s" % (timeout, ", ".join(p.pattern for p in pending)))
         return 1
     if proc.poll() is not None:

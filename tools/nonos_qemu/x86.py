@@ -8,8 +8,10 @@ import os
 import secrets
 import shutil
 import sys
+from tempfile import TemporaryDirectory
 
 from . import dev_chain, disk, extra, iommu, lanes, machine, pkg_drive, siblings, tpm
+from .capture import Capture
 from .watch import launch
 
 
@@ -29,6 +31,14 @@ def sealed_image(profile):
 
 def run(a, target_dir, size):
     """Prepare and run an x86_64 guest, or return its boot-gate verdict."""
+    if a.capture_seconds is None:
+        return _run(a, target_dir, size, os.path.join(target_dir, "qmp.sock"))
+    with TemporaryDirectory(prefix="nc-") as path:
+        qmp = os.path.join(path, "qmp.sock")
+        return _run(a, target_dir, size, qmp, Capture(qmp, a.capture, a.capture_seconds))
+
+
+def _run(a, target_dir, size, qmp, delayed=None):
     stick = os.path.join(target_dir, "stick.img")
     boot = stick
     if not a.installed:
@@ -69,7 +79,7 @@ def run(a, target_dir, size):
     net_extra = dev_chain.netdev_option(a.dev_chain, dev_chain.chain_pem(target_dir)) if a.dev_chain else ""
     if a.capture and a.net == "off":
         sys.exit("--capture records the network, and --net off has none")
-    capture = machine.capture(a.capture) if a.capture else []
+    capture = machine.capture(a.capture) if a.capture and delayed is None else []
     if ("nic" in lane.swaps and a.net == "off") or ("tpm" in lane.swaps and not a.tpm):
         sys.exit("a nic= lane needs the network on, and tpm-tis needs --tpm: each swaps a device in")
     lanes.make_images(lane.images)
@@ -96,7 +106,7 @@ def run(a, target_dir, size):
            *machine.firmware(os.environ["OVMF"], vars_copy),
            *machine.disks(boot, target if (a.install_target or a.installed) else None, a.installed, a.usb,
                           lane.swaps.get("data", "virtio-blk-pci"), a.usb_data, a.data_cache, lane.swaps.get("target")),
-           *machine.devices(a.net, sock, os.path.join(target_dir, "qmp.sock"), lane.swaps, forwards, size, a.lab,
+           *machine.devices(a.net, sock, qmp, lane.swaps, forwards, size, a.lab,
                             net_extra), *capture, *lane.args,
            *(machine.usb_stick(stick) if a.usb else []),
            *(machine.usb_data_disk() if a.usb_data else []),
@@ -105,7 +115,7 @@ def run(a, target_dir, size):
            "-no-reboot", *extra.words()]
     print(" ".join(cmd := iommu.apply(siblings.apply(cmd, lane.swaps), lane.swaps.get("iommu"))), flush=True)
     try:
-        return launch(cmd, a.serial, a.timeout if to_file else 0, a.expect)
+        return launch(cmd, a.serial, a.timeout if to_file else 0, a.expect, delayed)
     finally:
         if swtpm:
             swtpm.terminate()

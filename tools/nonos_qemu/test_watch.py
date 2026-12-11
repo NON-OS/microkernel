@@ -61,6 +61,26 @@ class BootWatchTests(unittest.TestCase):
         self.assertEqual(proc.method_calls, [call.poll(), call.terminate(), call.wait(timeout=5),
                                              call.kill(), call.wait()])
 
+    def test_capture_time_starts_after_boot_readiness(self):
+        proc, capture = Mock(), Mock(seconds=30)
+        proc.poll.return_value = None
+        with TemporaryDirectory() as work, patch("nonos_qemu.watch.time.sleep") as sleep, \
+                patch("nonos_qemu.watch.time.monotonic", side_effect=[0, 0, 0.75, 2, 30, 32]):
+            serial = Path(work) / "serial.log"
+            serial.write_text("workspace ready\n")
+            self.assertEqual(watch(proc, serial, 1, ["workspace ready"], capture=capture), 0)
+        capture.start.assert_called_once_with()
+        self.assertEqual(sleep.call_args_list, [call(1), call(2)])
+
+    def test_capture_is_never_started_without_readiness(self):
+        proc, capture = Mock(), Mock(seconds=30)
+        proc.poll.return_value = None
+        with TemporaryDirectory() as work, patch("nonos_qemu.watch.time.sleep"), \
+                patch("nonos_qemu.watch.time.monotonic", side_effect=[0, 0, 1]):
+            self.assertEqual(watch(proc, Path(work) / "serial.log", 1,
+                                   ["workspace ready"], capture=capture), 1)
+        capture.start.assert_not_called()
+
     def test_running_guest_cannot_use_an_old_serial_marker(self):
         self.assertEqual(self.run_arm_with_serial(replace=False), 1)
 
