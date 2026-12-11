@@ -3,7 +3,8 @@
 # tools/nonos_zero_state/steps/setup.steps does (US layout, UTC, Amnesic, no
 # network, the defaults after), with a throwaway passphrase that only this
 # disposable image ever sees, typed as the name, the computer name and the
-# lock screen's passphrase twice. Then the Terminal runs `libc-test resume`
+# lock screen's passphrase twice. The Terminal opens on its WORLD intro, so
+# Esc and Ctrl+` bring its console to the front; there it runs `libc-test resume`
 # until the run reaches its summary. The runner works in batches of about
 # 240 s (runner.c says why); the Ctrl-C before each round stops a test that
 # has hung, and is nothing at a prompt. The screen locks when idle, so each
@@ -55,6 +56,11 @@ shot:desktop
 key:ctrl+alt+t
 wait:40
 shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+shot:console
 type:libctest1
 key:ret
 wait:10
