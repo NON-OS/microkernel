@@ -42,14 +42,17 @@ to be proved of `add`.
 ### E4. Revoke refines the specification
 
 - Module: a new `NonosExtraction/CapCoreRevokeRefinement.lean` over
-  `ModCapabilitiesCoreStep`, beside `CapCoreRefinesRefinement.lean`, whose
-  `abs` it uses.
+  `ModCapabilitiesCoreStep`, over the cell and index views of
+  `CapCoreViewRefinement.lean`. The fixed-array core `abs`
+  (`CapCoreRefinesRefinement.lean`) was removed with that core and is
+  rebuilt on the views in M2.
 - Caller: none in the image yet. The capability core is the target object
   model (`formal/SCOREBOARD.md`); the current `sys_cap_revoke` clears a mask of
   capability bits, and its rule is proved in
   `formal/Formal/Proofs/Revoke.lean`. This refinement holds for the core
-  that replaces it. Copy, Mint, Move and Delete are proved against
-  `Formal.Cap.Step`; Revoke is the one operation of the core that is not.
+  that replaces it. Copy, Mint, Move and Delete were proved against
+  `Formal.Cap.Step` on the fixed-array core and are open again on the Vec
+  core (M2); Revoke was never proved.
 - The proof goes in four steps, each a theorem of its own:
   1. `is_desc_spec`: `is_desc(t, fuel, x, a)` answers whether `x` reaches
      `a` within `fuel` parent links through what `get` reads.
@@ -65,7 +68,7 @@ to be proved of `add`.
   on): `hrun` names a running thread acting on `c` table, as every table
   step `Acts` does.
 - Move and Delete share this IPC half: `move_refines` and `delete_refines`
-  (`CapCoreRefinesRefinement.lean`) conclude the step to
+  (fixed-array core, to be re-proved in M2) concluded the step to
   `Formal.Cap.cancelled (abs …) (abs …)`, the specification post-state
   with the waiters of every emptied slot woken, and assume nothing about it.
   That the kernel `cancel_gone`, run by `life::run` after Delete, Move and
@@ -94,8 +97,8 @@ theorem revoke_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
 
 - Module: a new `NonosExtraction/CapCoreCreateRefinement.lean` over a new
   `ModCapabilitiesCoreCreate`, the module_crate extraction of
-  `src/capabilities/core/create.rs`, using `abs` from
-  `CapCoreRefinesRefinement.lean`.
+  `src/capabilities/core/create.rs`, using the core `abs` once M2
+  rebuilds it.
 - Caller: `core::make`, which makes endpoints and notifications for the
   running kernel (`capabilities::held`). It picks the id from
   `core::objects`: the generation sits above the index, and an index is
@@ -123,8 +126,8 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
 
 - Module: a new `NonosExtraction/CapCoreMemberRefinement.lean` over a new
   `ModCapabilitiesCoreMember`, the module_crate extraction of
-  `src/capabilities/core/member.rs` and `life.rs`, using `abs` from
-  `CapCoreRefinesRefinement.lean`.
+  `src/capabilities/core/member.rs` and `life.rs`, using the core `abs`
+  once M2 rebuilds it.
 - Caller: thread create and thread exit, through `capabilities::held`
   (`join` and `leave`), and spawn and the last exit (`open` and `close`).
 - `join` refines `Step.threadJoin` when the thread is `Fresh` and the

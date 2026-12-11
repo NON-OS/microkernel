@@ -4,7 +4,7 @@ Target design: [07-target-object-model.md](../07-target-object-model.md) (Table,
 
 ## Current state
 
-`src/capabilities/core` is the capability core of the target object model: one pure `step` over the capability table of every process, written to be extracted whole. Aeneas extracts it with no axiom (`verification/extraction/lean/NonosExtraction/ModCapabilitiesCoreStep`), and Copy, Mint, Move and Delete are proved to refine `Formal.Cap.Step` (`CapCoreRefinesRefinement.lean`). Revoke is stated as proof target E4 ([formal/proof-targets.md](../../../formal/proof-targets.md)).
+`src/capabilities/core` is the capability core of the target object model: one pure `step` over the capability table of every process, written to be extracted whole. Aeneas extracts it with no axiom (`verification/extraction/lean/NonosExtraction/ModCapabilitiesCoreStep`), and Copy, Mint, Move and Delete refined `Formal.Cap.Step` on the fixed-array core. The core now keeps `Vec` tables with a derivation index, and those refinements are open until they are re-proved against it (M2, `formal/depth/progress.md`). Revoke is stated as proof target E4 ([formal/proof-targets.md](../../../formal/proof-targets.md)).
 
 Nothing in the kernel calls it. The capabilities of a process are still a 44-bit word (`src/capabilities/types/defs.rs`), and `sys_cap_grant`, `sys_cap_revoke` and `sys_cap_check` (`src/syscall/microkernel/capability/handlers.rs`) set, clear and test bits of it. The refinement theorems therefore hold of code no image runs; [formal/SCOREBOARD.md](../../../formal/SCOREBOARD.md) says so.
 
