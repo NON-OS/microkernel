@@ -16,5 +16,6 @@
 
 //! Device DMA confinement on aarch64.
 
+pub mod dart;
 pub mod reserved;
 pub mod smmu;
