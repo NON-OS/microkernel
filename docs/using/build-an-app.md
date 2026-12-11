@@ -5,6 +5,22 @@ holding only what its manifest says it needs. This page covers what works on
 a development image today; what a release image does differently is at the
 end.
 
+## What you need
+
+A development image, booted with the Rust toolchain on a packages drive at
+`/pkg`. From the source tree:
+
+```
+tools/nonos-dev-image --rust-drive
+nix run .#qemu -- --image target/dev/tree/target/release/qemu-dev/nonos.img \
+    --package-drive target/dev/tree/target/dev/pkg-rust.img
+```
+
+The first command builds the image and packs the toolchain and the pip wheel
+as a drive signed with the throwaway anchor of that image, then prints both
+paths and the boot command (`--rust-drive` in `tools/nonos-dev-image`).
+Open the Terminal on the booted desktop and type the commands below in it.
+
 ## Start one
 
 ```
@@ -16,7 +32,7 @@ This makes a folder `hello/` below the current one, from the Rust template:
 | File | What it is |
 |---|---|
 | `app.manifest` | the app name, language and what it needs, in plain words |
-| `Cargo.toml`, [src/main.rs (deleted)](../../userland/nonos_dev/templates/rust/src/main.rs) | the program: it counts its runs in a file of its own |
+| `Cargo.toml`, [`src/main.rs`](../../userland/nonos_dev/templates/rust/src/main.rs) | the program: it counts its runs in a file of its own |
 | `.cargo/config.toml` | the NØNOS target the build compiles for |
 
 The name is 1 to 32 lower-case letters, digits and `-`. The languages are
