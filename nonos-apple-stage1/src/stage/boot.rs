@@ -68,7 +68,7 @@ pub(super) fn boot(args_at: u64, base: u64) -> Booted {
     let tree = unsafe { phys(args.devtree, args.devtree_size) };
     let Ok(adt) = Adt::new(tree) else { stop(&mut con, Stop::BadAdt) };
     crate::kernel_tree_wdt::disarm(&adt);
-    let Ok(m) = machine::read(&adt) else { stop(&mut con, Stop::BadMachine) };
+    let Ok(mut m) = machine::read(&adt) else { stop(&mut con, Stop::BadMachine) };
     status(1);
     if let Some(c) = &mut con {
         c.write(b"SoC t");
@@ -86,7 +86,7 @@ pub(super) fn boot(args_at: u64, base: u64) -> Booted {
         c.write(b" cores\n");
         crate::survey::say(c, &args, &adt);
     }
-    let (started, up) = start_cores(&m, base);
+    let (started, up) = start_cores(&mut m, base);
     status(2);
     if let Some(c) = &mut con {
         c.write(b"cores started ");

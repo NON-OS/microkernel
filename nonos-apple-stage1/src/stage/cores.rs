@@ -24,6 +24,8 @@ use crate::machine::Machine;
 use crate::start::{self, Write};
 use crate::{CORES, STACK, STAGE1_CHECKIN, STAGE1_MPIDRS, STAGE1_STACKS};
 
+/// MPIDR_EL1 Aff3, Aff2, Aff1 and Aff0.
+const AFFINITY: u64 = 0xff_00ff_ffff;
 /// Cores started, and cores that checked in.
 #[no_mangle]
 static mut STAGE1_STARTED: u64 = 0;
@@ -53,12 +55,10 @@ pub(super) fn stack_used() -> usize {
     STACK - stack.iter().position(|b| *b != 0).unwrap_or(STACK)
 }
 
-/// Fill the core table, then start every core but this one and wait up to
-/// 100 ms for each to check in, as m1n1 waits. A core that does not is
-/// left; the roster of the kernel counts what came up. A core finds itself by
-/// Aff1:Aff0 alone: the performance cores of the M5 read 0x0101xx in
-/// MPIDR_EL1 where the tree gives 0x1xx, so Aff2 is not the tree die.
-pub(super) fn start_cores(m: &Machine, base: u64) -> (u64, u64) {
+/// Fill the core table, start every other core and wait up to 100 ms for
+/// each to check in, as m1n1 waits. A core finds itself by Aff1:Aff0 alone,
+/// since the M5 performance cores read 0x0101xx where the tree gives 0x1xx.
+pub(super) fn start_cores(m: &mut Machine, base: u64) -> (u64, u64) {
     let cpus = m.cpus[..m.cpu_count].iter().flatten();
     let low = |c: &crate::machine::Cpu| c.mpidr & 0xffff;
     let twice = |c: &crate::machine::Cpu| cpus.clone().filter(|o| low(o) == low(c)).count() > 1;
@@ -101,11 +101,20 @@ pub(super) fn start_cores(m: &Machine, base: u64) -> (u64, u64) {
     }
     // SAFETY: only the booting core writes it.
     unsafe { write_volatile(addr_of_mut!(STAGE1_STARTED), started << 32 | up) };
+    // The kernel tree names each core by its own MPIDR_EL1, not the tree
+    // value (0x0101xx for 0x1xx on the M5): checked-in cores wrote theirs.
+    for (i, cpu) in m.cpus[..m.cpu_count].iter_mut().flatten().enumerate().take(CORES) {
+        // SAFETY: a secondary that checked in wrote its slot before sev.
+        let seen = unsafe { read_volatile(addr_of!(STAGE1_CHECKIN[i])) };
+        let seen = if cpu.boot { boot_mpidr() } else { seen };
+        if seen != 0 {
+            cpu.mpidr = seen & AFFINITY;
+        }
+    }
     (started, up)
 }
 
-/// The MPIDR_EL1 of the booting core, which the entry of the kernel takes as the boot
-//those of / CPU: whether its affinity is zero on the M5 is read off the panel.
+/// MPIDR_EL1 of the booting core, which the kernel entry takes as the boot CPU.
 pub fn boot_mpidr() -> u64 {
     let v: u64;
     // SAFETY: reading MPIDR_EL1 at EL2 has no effect.

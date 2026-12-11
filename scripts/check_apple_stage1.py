@@ -168,7 +168,8 @@ def adt_write(node, out):
 
 def machine_adt(seed=SEED):
     """A two-core machine in the RAM of the virt, shaped as the tree of an M5 is, with
-    `seed` as /chosen random-seed, or none."""
+    `seed` as the random-seed of /chosen, or none. The booting core is reg 0,
+    the MPIDR affinity QEMU gives it, which the kernel tree keeps."""
     cpu = lambda i, reg, running: adt_node(f"cpu{i}", [  # noqa: E731
         ("reg", u32(reg)), ("cpu-impl-reg", u64s(IMPL[i], 0x9010)),
         ("state", strs("running" if running else "waiting"))])
@@ -176,7 +177,7 @@ def machine_adt(seed=SEED):
                                     ("#address-cells", u32(2)), ("#size-cells", u32(2))], [
         adt_node("chosen", [("dram-base", u64s(RAM)), ("dram-size", u64s(RAM_SIZE))]
                  + ([("random-seed", seed)] if seed else [])),
-        adt_node("cpus", [], [cpu(0, 0x100, True), cpu(1, 0x0, False)]),
+        adt_node("cpus", [], [cpu(0, 0x0, True), cpu(1, 0x100, False)]),
         adt_node("arm-io", [("compatible", strs("arm-io,t8142")), ("#address-cells", u32(2)),
                             ("#size-cells", u32(2)), ("ranges", u64s(0, 0, 1 << 32))], [
             adt_node("aic", [("compatible", strs("aic,3")), ("reg", u64s(AIC, AIC_LEN)),
@@ -282,7 +283,7 @@ def judge(code, lines, tmp, load, elf, stop=STOP_NO_KERNEL, top=TOP, kept=None, 
     if mem is None or (pair(mem.get("reg")), pair(mem.get("reg"), 2)) != (RAM, RAM_SIZE):
         bad.append("memory not as the ADT gave it")
     spin = load + symbol(elf, "STAGE1_SPIN")
-    for i, mpidr in enumerate((0x100, 0x0)):
+    for i, mpidr in enumerate((0x0, 0x100)):
         cpu = nodes.get(f"cpu@{mpidr:x}")
         if cpu is None:
             bad.append(f"no cpu@{mpidr:x}")
