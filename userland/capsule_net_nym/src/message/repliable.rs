@@ -28,9 +28,9 @@ use crate::sphinx::constants::PAYLOAD_KEY_SEED_SIZE;
 /// Build a repliable data message.
 ///
 /// This is the shape a network requester expects from a client that wants an
-/// answer. The sender tag is what the far end quotes to reach us again, and
-/// the reply surbs are the only route it has back: it never learns where we
-/// are, so without one attached it has no way to answer at all.
+/// answer. The sender tag is what the far end quotes to reach the client
+/// again, and the reply surbs are the only route it has back: it never learns
+/// where the client is, so without one attached it has no way to answer at all.
 ///
 /// Layout is the message type, the sender tag, the content tag, the reply
 /// blocks as `blocks_header` lays them out, then the request.

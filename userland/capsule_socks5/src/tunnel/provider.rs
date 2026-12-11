@@ -44,10 +44,11 @@ pub fn open_envelope(out: &mut [u8]) -> Option<usize> {
     Some(ENVELOPE_BYTES)
 }
 
-/// Strip the envelope from a response, or `None` if it is not one we speak.
+/// Strip the envelope from a response, or `None` if it is not one this
+/// capsule speaks.
 ///
 /// An exit answers in the envelope it was addressed in, so a response without
-/// one came from somewhere other than the request we sent.
+/// one came from somewhere other than the request the capsule sent.
 pub fn inner_response(buf: &[u8]) -> Option<&[u8]> {
     if buf.len() < ENVELOPE_BYTES || buf[0] != INTERFACE_VERSION {
         return None;

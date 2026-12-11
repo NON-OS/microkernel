@@ -33,7 +33,7 @@ impl LinkHealth {
         self.state = State::Linked { since: now, proven: false, refusals: 0 };
     }
 
-    /// Something sealed under our keys came back through the link.
+    /// Something sealed under the keys of the client came back through the link.
     pub fn proven(&mut self) {
         if let State::Linked { since, .. } = self.state {
             self.state = State::Linked { since, proven: true, refusals: 0 };

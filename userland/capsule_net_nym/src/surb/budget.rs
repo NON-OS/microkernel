@@ -23,8 +23,8 @@
 //! without more blocks arriving ahead of need the answer stalls at every
 //! reserve. This keeps an estimate of what the far end holds, counting what
 //! went out and what came back, and sends more while it is still answering.
-//! The estimate only errs high (a reply lost on the way spent a block we
-//! never see), and the far end asking is the correction for that.
+//! The estimate only errs high (a reply lost on the way spent a block the
+//! client never sees), and the far end asking is the correction for that.
 
 /// Blocks the far end holds back and will not spend.
 pub const RESERVE: u32 = 10;
@@ -94,7 +94,7 @@ impl Budget {
         self.held = self.held.saturating_add(count);
     }
 
-    /// A packet came back on one of our blocks.
+    /// A packet came back on one of the blocks of the client.
     pub fn spent(&mut self) {
         self.held = self.held.saturating_sub(1);
     }

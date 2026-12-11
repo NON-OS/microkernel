@@ -21,6 +21,7 @@ pub enum Bind<N> {
     Ours(N),
     /// A device of another kind; its slot is given back.
     NotOurs,
-    /// It looked like ours and stopped at the named step with this errno.
+    /// It looked like a card this driver serves and stopped at the named step
+    /// with this errno.
     Failed(&'static str, i32),
 }

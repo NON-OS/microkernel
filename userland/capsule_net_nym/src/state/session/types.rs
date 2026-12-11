@@ -39,8 +39,9 @@ pub struct Session {
     /// hand a packet to it, so the route out has to end there.
     pub dest_gateway: [u8; 32],
     pub dest_id: [u8; 16],
-    /// What an exit quotes to reach us again. It is ours and it is random:
-    /// the exit never learns anything else about where we are, and a tag
+    /// What an exit quotes to reach the client again. The client makes it,
+    /// at random: the exit never learns anything else about where the client
+    /// is, and a tag
     /// derived from something it already knows would tell it more.
     pub sender_tag: [u8; 16],
     /// Reply blocks the far end is believed to hold under that tag.

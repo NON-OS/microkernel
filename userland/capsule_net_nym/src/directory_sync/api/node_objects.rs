@@ -33,8 +33,8 @@ const NODES_KEY: &str = "data";
 /// document that was never opened.
 ///
 /// A bare array is still read, by falling back to the whole text, because
-/// that is what the answer used to be and a reader that only understands the
-/// newer shape breaks on the older one.
+/// that is the shape an older validator answers with, and a reader that only
+/// understands the document breaks on it.
 pub fn node_objects(text: &[u8], cap: usize) -> Vec<&[u8]> {
     match array_span(text, NODES_KEY) {
         Some(list) => objects(list, cap),

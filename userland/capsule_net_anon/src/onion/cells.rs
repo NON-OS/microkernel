@@ -47,7 +47,7 @@ const ONION_KEY_NTOR: u8 = 1;
 /// INTRODUCE1 to the introduction point whose service auth key is `auth`,
 /// asking the service to meet us at the rendezvous point with `cookie`,
 /// whose ntor key is `rp_onion_key` and whose link specifiers (count
-/// first) are `rp_specs`. `client` is our X; `keys` from `intro_keys`.
+/// first) are `rp_specs`. `client` is the X of the client; `keys` from `intro_keys`.
 /// `pow` is the extension field of a solved puzzle, carried in the encrypted
 /// part where only the service reads it. `None` when the cell would not
 /// fit in one relay message.

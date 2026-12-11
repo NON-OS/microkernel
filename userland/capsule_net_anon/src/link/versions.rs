@@ -24,7 +24,7 @@ use crate::cell::{VarCell, CELL_VERSIONS};
 
 use super::constants::LINK_VERSIONS;
 
-/// Our VERSIONS cell, encoded ready to send.
+/// The VERSIONS cell of the client, encoded ready to send.
 pub fn offer() -> Vec<u8> {
     let mut body = Vec::with_capacity(LINK_VERSIONS.len() * 2);
     for version in LINK_VERSIONS {

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Opening what comes back: a reply arrives on one of the blocks we handed
+//! Opening what comes back: a reply arrives on one of the blocks the client handed
 //! out, sealed under the key of that block.
 
 mod assembly;

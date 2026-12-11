@@ -24,9 +24,11 @@ use crate::crypto::gcm_siv::seal;
 use crate::crypto::random::fill_random;
 use crate::crypto::types::CryptoError;
 
-/// Sign both ephemeral keys with our identity and seal under the derived key.
+/// Sign both ephemeral keys with the client identity and seal under the
+/// derived key.
 ///
-/// Both halves are signed because a signature over our own key alone would be
+/// Both halves are signed because a signature over the key of the client alone
+/// would be
 /// replayable into a different session.
 pub fn seal_material(
     identity_seed: &[u8; 32],

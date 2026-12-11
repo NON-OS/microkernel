@@ -55,8 +55,9 @@ pub(super) fn ended(state: &mut Manager, index: usize, id: u16, body: &[u8], now
 }
 
 /// A stream-level SENDME: the exit will take STREAM_INCREMENT more cells on
-/// this stream. It used to credit the circuit instead, so a stream
-/// window only ever went down and an upload stopped after 500 cells.
+/// this stream. It credits the stream, not the circuit: crediting the
+/// circuit would leave the window of a stream only ever going down, and an
+/// upload would stop after 500 cells.
 pub(super) fn stream_granted(state: &mut Manager, index: usize, id: u16) {
     let circuit = state.circuits[index].id;
     if let Some(stream) = find_on(&mut state.streams, circuit, id) {

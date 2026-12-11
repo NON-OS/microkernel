@@ -18,7 +18,7 @@
 
 use super::api::base58::decode32;
 
-/// The exit that opens connections on our behalf.
+/// The exit that opens connections on the behalf of the client.
 #[derive(Clone, Copy)]
 pub struct ExitAddress {
     pub identity: [u8; 32],

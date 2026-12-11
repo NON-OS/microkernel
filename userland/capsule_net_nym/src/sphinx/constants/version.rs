@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The version a hop reads out of the header to know how we built it.
+//! The version a hop reads out of the header to know how the client built it.
 
 use super::fields::VERSION_LENGTH;
 
@@ -32,7 +32,8 @@ const fn version_bytes(value: u16) -> [u8; VERSION_LENGTH] {
 /// This says how a hop derives the key that unwraps its own payload layer:
 /// from a 16-byte seed it stretches with HKDF-SHA256, where 258 had it read
 /// the 192-byte key straight from its shared secret. Every hop reads this
-/// field, so a version nobody else sends marks each of our packets as ours.
+/// field, so a version nobody else sends marks each of the client packets
+/// as its own.
 /// It also lets a reply block carry one seed per hop instead of one key, which
 /// takes a request with its blocks from eighteen packets to seven.
 pub const PACKET_VERSION: [u8; VERSION_LENGTH] = version_bytes(SEEDS_VERSION);

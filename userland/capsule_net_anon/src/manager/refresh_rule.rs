@@ -17,13 +17,13 @@
 //! Serving from the consensus in hand while the next one is fetched.
 //!
 //! A consensus stops being fresh after an hour and stays valid for some hours
-//! more. The refetch used to drop the client back to its cold bootstrap, so
-//! from the hour mark until the new consensus and its microdescriptors were
-//! in, every stream open was refused and no circuit was built, and the relay
-//! set was rebuilt from the few microdescriptors fetched so far. A refresh
-//! now serves from the relays in hand until the new set is whole, then swaps
-//! it in at once. Once the old consensus is no longer valid nothing is built
-//! from it, whatever the refresh has reached.
+//! more. A refresh serves from the relays in hand until the new set is whole,
+//! then swaps it in at once. A refetch that dropped the client back to its
+//! cold bootstrap would refuse every stream open and build no circuit from
+//! the hour mark until the new consensus and its microdescriptors were in,
+//! and would rebuild the relay set from the few microdescriptors fetched so
+//! far. Once the old consensus is no longer valid nothing is built from it,
+//! whatever the refresh has reached.
 //!
 //! Pure. Held in anon_ntor_proofs.
 

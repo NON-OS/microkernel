@@ -25,7 +25,7 @@ const OUT_OF_BANDWIDTH: &[u8] = b"out_of_bandwidth";
 pub enum Said {
     /// It priced a packet it had no credit for: ask for allowance again.
     OutOfAllowance,
-    /// An error: it refused something we sent (`error`, `typedError`).
+    /// An error: it refused something the client sent (`error`, `typedError`).
     Refused,
     /// Anything else, an answer or a notice.
     Other,

@@ -16,14 +16,15 @@
 
 //! When to dial a gateway again, and when to stop.
 //!
-//! A gateway that registers us and then refuses what we seal under the key
-//! it derived (a key mismatch) either closes the link at the first sealed
-//! send, or keeps it open and answers each frame with a clear-text error.
-//! Either way the capsule used to dial again every idle tick, about 400 ms,
-//! forever: losing a link reset the backoff, and an error frame was only
-//! logged. Now a link counts as having worked only once something sealed
-//! under our keys came back through it, or it stayed up `PROVEN_MS`; one lost
-//! sooner, or dropped for refusing us, is a failure, the wait doubles, and
+//! A gateway that registers the client and then refuses what it seals under
+//! the key the gateway derived (a key mismatch) either closes the link at the
+//! first sealed send, or keeps it open and answers each frame with a
+//! clear-text error. Redialling every idle tick, about 400 ms, with the
+//! backoff reset on each lost link and the error frame only logged, would go
+//! on forever. So a link counts as having worked only once something sealed
+//! under the keys of the client came back through it, or it stayed up
+//! `PROVEN_MS`; one lost sooner, or dropped for refusing the client, is a
+//! failure, the wait doubles, and
 //! `MAX_UNPROVEN` in a row make the mixnet unavailable for `COOLDOWN_MS`:
 //! nothing is dialled, clients get E_NO_GATEWAY, then one link is tried.
 //!

@@ -25,7 +25,7 @@ use sphinx_packet::crypto::PublicKey;
 /// Sent down the identical route, it separates two things that look alike
 /// from here: a packet the network refuses, and a route the network was never
 /// going to answer. Whatever happens to this one is the network behaviour
-/// with our code taken out of it.
+/// with the code of net.nym taken out of it.
 pub fn reference_packet(
     route: &[([u8; 32], [u8; 32])],
     destination: [u8; 32],

@@ -8,8 +8,9 @@ fn key(handle: u32) -> SocketKey {
     SocketKey { pid: 42, handle }
 }
 
-/// The regression. A frame is off the mixnet queue once read, so a caller
-/// with a smaller buffer used to lose the difference for good.
+/// A frame is off the mixnet queue once read, so the rest of it is kept for
+/// a caller with a smaller buffer, which would otherwise lose the difference
+/// for good.
 #[test]
 fn a_short_read_keeps_the_rest_of_its_frame() {
     let k = key(1);

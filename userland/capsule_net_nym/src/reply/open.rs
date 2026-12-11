@@ -25,8 +25,8 @@ use crate::surb::take_key;
 
 /// Recover the fragment inside a reply.
 ///
-/// What arrives is a tag saying which of our reply blocks the reply came back
-/// on, then the fragment sealed under the key of that block.
+/// What arrives is a tag saying which of the reply of the client blocks the
+/// reply came back on, then the fragment sealed under the key of that block.
 ///
 /// The acknowledgement a packet carries is not part of this. It sits in front
 /// of everything else on the wire, but the gateway lifts it out and forwards
@@ -36,10 +36,10 @@ use crate::surb::take_key;
 /// was dropped as though it had been meant for somebody else.
 ///
 /// The tag is a digest of the key rather than the key itself, so it names one
-/// of ours to us and nothing to anyone else. Matching on it means a reply is
-/// opened with the one key that can open it, instead of trying each in turn
-/// and treating whichever produces bytes as correct. A block is used once,
-/// so its key is taken out as it is matched.
+/// of the client blocks to the client and nothing to anyone else. Matching
+/// on it means a reply is opened with the one key that can open it, instead
+/// of trying each in turn and treating whichever produces bytes as correct. A
+/// block is used once, so its key is taken out as it is matched.
 pub fn open_reply(payload: &[u8]) -> Option<Vec<u8>> {
     if payload.len() < DIGEST_BYTES {
         return None;

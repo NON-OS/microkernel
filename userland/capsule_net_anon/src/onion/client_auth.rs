@@ -127,7 +127,7 @@ pub fn auth_layer(middle: &[u8]) -> Option<AuthLayer> {
 
 /// The descriptor cookie, given `seed` = X25519(client secret, the layer
 /// ephemeral key). Every entry is compared, in constant time, so the time
-/// taken does not say which line is ours. `None` when no entry is.
+/// taken does not say which line is that of this client. `None` when no entry is.
 pub fn cookie(
     subcredential: &[u8; 32],
     seed: &[u8; 32],

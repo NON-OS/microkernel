@@ -23,7 +23,7 @@ use spin::Mutex;
 use super::super::choose::Named;
 use super::record::RECORD;
 
-/// The Nym address of the network requester that opens TCP on our behalf.
+/// The Nym address of the network requester that opens TCP on the behalf of the capsule.
 ///
 /// Empty until `exit()` fills it: `exit()` takes the first exit
 /// `discover_exit` finds in the directory, else one of the compiled

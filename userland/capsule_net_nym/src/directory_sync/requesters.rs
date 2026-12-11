@@ -18,9 +18,9 @@
 //!
 //! A requester is the service on an exit that opens connections on the
 //! client behalf, and its address says who receives what leaves the
-//! mixnet. That address used to be asked of each exit over plain HTTP on its
-//! node port, and nothing checked the answer: anyone on the path to one exit
-//! could name a requester of their own and become the exit of the client. The
+//! mixnet. It is not asked of each exit over plain HTTP on its node port:
+//! nothing would check that answer, and anyone on the path to one exit could
+//! name a requester of their own and become the exit of the client. The
 //! validator publishes every node self-description over the same TLS
 //! connection the node list comes from, so the address is taken from there,
 //! and one is kept only when the gateway it names is an exit gateway in the

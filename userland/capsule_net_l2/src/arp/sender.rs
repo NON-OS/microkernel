@@ -27,7 +27,7 @@ pub fn is_station(mac: &MacAddress) -> bool {
 
 /// Whether `ip` can be the address of a neighbour, for a host whose own is `ours`:
 /// not unspecified (an RFC 5227 probe sender), loopback, multicast, the
-/// reserved block or broadcast, and not our own.
+/// reserved block or broadcast, and not the host.
 pub fn is_neighbour_ip(ip: &[u8; 4], ours: &[u8; 4]) -> bool {
     ip[0] != 0 && ip[0] != 127 && ip[0] < 224 && ip != ours
 }

@@ -30,12 +30,12 @@ pub struct Hop {
     pub backward: Keystream,
     pub forward_digest: RunningDigest,
     pub backward_digest: RunningDigest,
-    /// The digest of the last cell that arrived and was ours, kept because a
+    /// The digest of the last cell that arrived for this hop, kept because a
     /// SENDME has to name it.
     pub last_seen: [u8; 20],
-    /// Cells we may still send before the far end has to grant more.
+    /// Cells the client may still send before the far end has to grant more.
     pub package_window: i32,
-    /// Cells that may still arrive before we owe a SENDME.
+    /// Cells that may still arrive before the client owes a SENDME.
     pub deliver_window: i32,
 }
 
@@ -95,7 +95,12 @@ impl Hop {
         hop
     }
 
-    fn with(forward: Keystream, backward: Keystream, forward_digest: RunningDigest, backward_digest: RunningDigest) -> Self {
+    fn with(
+        forward: Keystream,
+        backward: Keystream,
+        forward_digest: RunningDigest,
+        backward_digest: RunningDigest,
+    ) -> Self {
         Self {
             forward,
             backward,

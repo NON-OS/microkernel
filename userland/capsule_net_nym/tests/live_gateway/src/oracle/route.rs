@@ -29,7 +29,8 @@ use crate::sphinx::packet::build_packet;
 
 use super::fixture::{address, random_secret};
 
-/// Build with our code, unwrap with theirs, and report where it stops.
+/// Build with the code of net.nym, unwrap with those of the reference, and report where
+/// it stops.
 pub fn run(hops: usize) -> bool {
     let secrets: Vec<StaticSecret> = (0..hops).map(|_| random_secret()).collect();
     let ours: Vec<Node> = secrets

@@ -34,7 +34,7 @@ pub struct Addressed<'a> {
     /// not will still answer every acknowledgement while dropping the
     /// message.
     pub destination_gateway: &'a [u8; 32],
-    /// Our own address, for the acknowledgements that come back.
+    /// The address of the client, for the acknowledgements that come back.
     pub our_identity: &'a [u8; DESTINATION_ADDRESS_LENGTH],
     pub ack_key: &'a [u8; 16],
     /// The route acknowledgements travel home by.

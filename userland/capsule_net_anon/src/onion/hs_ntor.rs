@@ -20,8 +20,8 @@
 //! ephemeral key it holds, so this file never sees a secret scalar.
 
 use crate::crypto::equal;
-use crate::crypto::wipe::wipe;
 use crate::crypto::keccak::{mac_sha3_256, Shake256};
+use crate::crypto::wipe::wipe;
 
 const PROTOID: &[u8] = b"tor-hs-ntor-curve25519-sha3-256-1";
 const T_HSENC: &[u8] = b"tor-hs-ntor-curve25519-sha3-256-1:hs_key_extract";
@@ -47,7 +47,7 @@ impl Drop for IntroKeys {
 }
 
 /// hs_ntor_client_get_introduce1_keys, given `dh_bx` = EXP(B, x). `auth` is
-/// the auth key of the introduction point, `client` our X, `enc` the service
+/// the auth key of the introduction point, `client` the X of the client, `enc` the service
 /// B at that point.
 pub fn intro_keys(
     dh_bx: &[u8; 32],

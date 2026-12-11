@@ -35,7 +35,7 @@ use crate::sphinx::constants::DESTINATION_ADDRESS_LENGTH;
 /// Each block gets its own route, so the far end cannot tell from two blocks
 /// that they lead to the same place. The keys are kept here because a reply
 /// arrives sealed under one of them and there is nothing in the packet that
-/// says which; matching is by trying what we hold.
+/// says which; matching is by trying the keys held here.
 pub fn build_supply(
     gateway_identity: &[u8; 32],
     our_identity: &[u8; DESTINATION_ADDRESS_LENGTH],

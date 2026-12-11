@@ -23,7 +23,7 @@ use crate::trace;
 
 /// Hand a reply to the session waiting on one.
 ///
-/// A reply names no session: it came back on a block we handed out, and the
+/// A reply names no session: it came back on a block the client handed out, and the
 /// session that handed it out is the one holding a destination.
 pub(super) fn deliver(body: &[u8]) {
     let mut owned = Vec::with_capacity(body.len());

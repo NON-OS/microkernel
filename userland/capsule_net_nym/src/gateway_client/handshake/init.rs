@@ -19,7 +19,7 @@
 
 use super::sizes::{EPHEMERAL_BYTES, IDENTITY_BYTES, INIT_BYTES, SALT_BYTES};
 
-/// First message: who we are, a throwaway key, and the salt that binds the
+/// First message: who the client is, a throwaway key, and the salt that binds the
 /// derived key to this exchange.
 pub fn init_message(
     identity: &[u8; IDENTITY_BYTES],

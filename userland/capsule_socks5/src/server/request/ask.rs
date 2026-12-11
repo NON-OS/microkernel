@@ -40,8 +40,8 @@ pub enum Ask<'a> {
     Status,
 }
 
-/// Read what the caller is asking for, or `None` if it is not a shape we
-/// speak.
+/// Read what the caller is asking for, or `None` if it is not a shape this
+/// capsule speaks.
 ///
 /// The marker exists so that a request carrying no bytes can be sent at all.
 /// A caller waiting on a mixnet reply has to ask repeatedly with nothing to

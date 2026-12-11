@@ -35,11 +35,11 @@ const E_SHORT_WRITE: u16 = 24;
 
 /// Write every byte, offering again whatever the socket did not take.
 ///
-/// A whole buffer used to go over in one request. Anything past what net.tcp
-/// can receive in one message was lost before it was parsed, which is what a
-/// TLS record or a POST body larger than a segment looks like. The count in
-/// the reply used to be discarded too, so a send buffer with partial room
-/// dropped the remainder of a stream that cannot ask for it again.
+/// A whole buffer does not go over in one request: anything past what net.tcp
+/// can receive in one message would be lost before it was parsed, which is
+/// what a TLS record or a POST body larger than a segment looks like. The
+/// count in the reply is kept, since a send buffer with partial room would
+/// otherwise drop the remainder of a stream that cannot ask for it again.
 pub fn send(port: u32, handle: u32, payload: &[u8]) -> Result<(), u16> {
     let deadline = mk_uptime_ms().saturating_add(SEND_DEADLINE_MS);
     let mut sent = 0usize;

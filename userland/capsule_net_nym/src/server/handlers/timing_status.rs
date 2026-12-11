@@ -28,7 +28,7 @@ use crate::state;
 
 const LEN: u32 = 20;
 
-/// Hops in a route home, so in a reply block: three mixes and our gateway
+/// Hops in a route home, so in a reply block: three mixes and the client gateway
 /// (`topology::route` draws four nodes).
 const BLOCK_HOPS: usize = 4;
 

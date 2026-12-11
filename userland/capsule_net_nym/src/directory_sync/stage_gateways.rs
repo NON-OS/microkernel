@@ -29,10 +29,10 @@ use crate::topology::Node;
 /// The gateway fetch loses its certificate hash to a busy crypto pool early in
 /// boot exactly as the exit fetch does, and comes back as an empty list. A
 /// directory with no gateway in it is worse than one with no exit: a route home
-/// ends at the gateway holding our session, so without a gateway the directory
-/// describes, no reply block can be built and every send is refused. The
-/// original single fetch left that state on any transient miss. Retry it the
-/// same way the exit fetch is retried.
+/// ends at the gateway holding the session of the client, so without a gateway the
+/// directory describes, no reply block can be built and every send is
+/// refused. A single fetch would leave that state on any transient miss, so
+/// the fetch is retried the same way the exit fetch is.
 const GATEWAY_ATTEMPTS: u32 = 12;
 
 /// The gateways a session is held with.

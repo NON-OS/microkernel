@@ -36,7 +36,7 @@ pub struct KeyExchange {
 }
 
 /// ServerKeyExchange for ECDHE (RFC 8422 5.4, RFC 5246 7.4.3): a named
-/// P-256 point and a signature under one of the schemes we listed.
+/// P-256 point and a signature under one of the schemes the client listed.
 pub fn key_exchange(body: &[u8]) -> Result<KeyExchange, Tls12Error> {
     let mut c = Cursor::new(body);
     if c.u8()? != CURVE_TYPE_NAMED || c.u16()? != GROUP_P256 {

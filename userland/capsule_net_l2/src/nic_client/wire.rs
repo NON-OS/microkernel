@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! virtio_net v1 envelope as the NIC capsule sees it. We talk to
-//! the existing driver capsule unchanged: 20-byte v1 header, no
+//! virtio_net v1 envelope as the NIC capsule sees it. The L2 capsule
+//! talks to the driver capsule as it is: 20-byte v1 header, no
 //! reply_port field. The reply comes back on the L2 capsule
-//! own pid inbox because we use `mk_ipc_call`, which loops the
-//! send through `kernel_route_ipc` (sender pid = us) and
+//! own pid inbox because it uses `mk_ipc_call`, which loops the
+//! send through `kernel_route_ipc` (sender pid = the L2 capsule) and
 //! receives on endpoint 0.
 
 pub const NIC_MAGIC: u32 = 0x4E4E_4554; // "NNET"

@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Which exit net.socks5 tries next. Rotation used to take the next place in
-//! the directory whatever the session had seen there; it now skips exits
+//! Which exit net.socks5 tries next. Rotation does not take the next place in
+//! the directory whatever the session had seen there; it skips exits
 //! that went silent on this session, falls back to one that delivered, and
 //! keeps what it remembers bounded.
 

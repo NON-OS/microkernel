@@ -24,12 +24,12 @@ use crate::sphinx;
 use super::live_wire::LiveWire;
 use super::send::send_and_wait;
 
-/// Send one real Sphinx packet through three real mixes and back to ourselves.
+/// Send one real Sphinx packet through three real mixes and back to the sender.
 ///
-/// The route ends at our own gateway with our identity as the destination, so
-/// if the packet is well formed the network hands it back and the gateway
-/// pushes it to us. Nothing about that can succeed unless the header is
-/// correct at every hop.
+/// The route ends at the gateway of the sender with its identity as the
+/// destination, so if the packet is well formed the network hands it back and
+/// the gateway pushes it to the sender. Nothing about that can succeed unless
+/// the header is correct at every hop.
 pub(super) fn loopback(wire: &mut LiveWire, shared: &[u8; 32], own_public: &[u8; 32], spec: &str) {
     use sphinx::node::{Destination, Node};
     use sphinx::packet::build_packet;

@@ -18,7 +18,7 @@
 //! requester, the exit that makes the real TCP connection and returns data
 //! through single-use reply blocks. This is Nym `Socks5Request` and
 //! `Socks5Response` wire format, protocol version 3, reimplemented so a live
-//! exit reads our traffic:
+//! exit reads the traffic of the capsule:
 //!
 //!   request  = [version 3][flag][body]
 //!     Connect (flag 0): conn_id(u64 be) | addr_len(u16 be) | "host:port"

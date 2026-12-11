@@ -41,9 +41,9 @@ pub struct Stream {
     pub isolation: Isolation,
     /// Bytes the far end has not yet been asked to read.
     pub inbound: Vec<u8>,
-    /// Cells we may still send before the far end grants more.
+    /// Cells the client may still send before the far end grants more.
     pub package_window: i32,
-    /// Cells that may still arrive before we owe a SENDME.
+    /// Cells that may still arrive before the client owes a SENDME.
     pub deliver_window: i32,
     /// Cells delivered since the last SENDME on this stream.
     pub delivered_since: i32,

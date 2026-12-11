@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Why a peer was not accepted as the relay we dialled.
+//! Why a peer was not accepted as the relay the client dialled.
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum BindError {

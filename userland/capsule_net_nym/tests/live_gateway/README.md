@@ -21,7 +21,7 @@ port 9000, so no TLS is needed for this path.
     cargo run --release -- <ip>:9000 <ed25519_identity_pubkey>
 
 A run that ends in `run_handshake() COMPLETED` means the gateway derived the
-same shared key, our AEAD opened its sealed signature, its Ed25519 signature
-verified over both ephemeral keys, and it accepted ours in return.
+same shared key, the AEAD of net.nym opened its sealed signature, its Ed25519 signature
+verified over both ephemeral keys, and it accepted the client in return.
 
 Needs network, so it is not part of the offline gate.

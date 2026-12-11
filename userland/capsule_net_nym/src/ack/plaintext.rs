@@ -25,8 +25,9 @@ use crate::crypto::types::CryptoError;
 /// What an acknowledgement carries: a random prefix, then the fragment it
 /// names, encrypted under it.
 ///
-/// The fragment id is what we recognise our own ack by when it returns. It is
-/// encrypted so that no hop along the way can tell two acks of ours apart,
+/// The fragment id is what the client recognises its own ack by when it
+/// returns. It is encrypted so that no hop along the way can tell two of its
+/// acks apart,
 /// which is what would otherwise link the packets they belong to.
 pub fn ack_plaintext(
     ack_key: &[u8; 16],

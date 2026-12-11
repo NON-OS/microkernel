@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Reply blocks: the routes home we hand out so an answer can reach us
-//! without the sender ever learning where we are.
+//! Reply blocks: the routes home the client hands out so an answer can reach
+//! it without the sender ever learning where it is.
 
 mod budget;
 mod build;

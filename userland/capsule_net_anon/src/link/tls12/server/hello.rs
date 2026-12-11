@@ -32,8 +32,9 @@ pub struct ServerHello {
     pub ems: bool,
 }
 
-/// ServerHello (RFC 5246 7.4.1.3). The server must pick TLS 1.2, one of our
-/// suites and no compression, and may only answer extensions we sent.
+/// ServerHello (RFC 5246 7.4.1.3). The server must pick TLS 1.2, one of the
+/// client suites and no compression, and may only answer extensions the
+/// client sent.
 pub fn server_hello(body: &[u8]) -> Result<ServerHello, Tls12Error> {
     let mut c = Cursor::new(body);
     if c.u16()? != VERSION {
@@ -90,7 +91,7 @@ pub fn server_hello(body: &[u8]) -> Result<ServerHello, Tls12Error> {
     Ok(ServerHello { random, suite, ems })
 }
 
-/// The point formats of the server must include the uncompressed one we send.
+/// The point formats of the server must include the uncompressed one the client sends.
 fn point_formats_ok(data: &[u8]) -> bool {
     match data.split_first() {
         Some((&n, list)) => usize::from(n) == list.len() && list.contains(&POINT_UNCOMPRESSED),

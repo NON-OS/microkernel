@@ -49,9 +49,9 @@ pub const SEND_FRAME_MAX: usize = 1024;
 pub const SEND_DATA_MAX: usize = SEND_FRAME_MAX - ENVELOPE_BYTES - SEND_HEADER_BYTES;
 
 /// Encode a send request carrying `data` for `conn_id` at stream position
-/// `seq`. `closed` marks our half of the stream finished, and an empty closing
-/// send is how a connection is torn down. Returns the byte count, or `None` if
-/// `out` is too small.
+/// `seq`. `closed` marks the client half of the stream finished, and an
+/// empty closing send is how a connection is torn down. Returns the byte
+/// count, or `None` if `out` is too small.
 pub fn encode_send(
     conn_id: u64,
     seq: u64,

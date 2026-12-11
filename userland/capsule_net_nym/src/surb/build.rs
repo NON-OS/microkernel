@@ -24,15 +24,15 @@ use crate::sphinx::constants::{DESTINATION_ADDRESS_LENGTH, PACKET_VERSION};
 use crate::sphinx::header::build_header;
 use crate::sphinx::node::{Destination, Node};
 
-/// Build one reply block for a route that ends at us.
+/// Build one reply block for a route that ends at the client.
 ///
-/// This is the only way an exit can answer. It never learns where we are, so
-/// it cannot address a packet to us; instead it is handed a header we built
-/// for a route home, which it puts its reply behind. The route is chosen here
-/// and the far end cannot see it or change it.
+/// This is the only way an exit can answer. It never learns where the client
+/// is, so it cannot address a packet to it; instead it is handed a header the
+/// client built for a route home, which it puts its reply behind. The route
+/// is chosen here and the far end cannot see it or change it.
 ///
 /// The encryption key travels with the block because the reply is sealed with
-/// it before the route is applied, and we are the only ones who kept a copy.
+/// it before the route is applied, and the client alone kept a copy.
 pub fn build_surb(
     route: &[Node],
     delays: &[[u8; 8]],

@@ -58,7 +58,7 @@ pub fn relay(server: &mut Server, pid: Who, data: &[u8], room: usize) -> Vec<u8>
     collect(server, conn, room)
 }
 
-/// Walk off an exit that has answered nothing since we started sending.
+/// Walk off an exit that has answered nothing since the capsule started sending.
 ///
 /// A directory lists exits whose requesters may not serve traffic, and one
 /// that answers the lookup but never a request wedges every connection bound
@@ -154,10 +154,10 @@ impl Mixnet for Live {
 /// File one delivered message against the connection it names.
 ///
 /// A message that does not decode is dropped rather than guessed at. The
-/// mixnet delivers whatever was addressed to us, and arriving is not evidence
-/// that it belongs to a connection of ours. Nor is one for a connection that
-/// has already ended: the exit keeps sending until it hears the close, and
-/// holding what it sent for a reader that is gone kept it for ever.
+/// mixnet delivers whatever was addressed to this capsule, and arriving is not
+/// evidence that it belongs to one of its connections. Nor is one for a
+/// connection that has already ended: the exit keeps sending until it hears
+/// the close, and bytes held for a reader that is gone would stay for ever.
 fn take(inbox: &mut Inbox, manager: &Manager, msg: &[u8]) {
     crate::server::trace_reply(msg);
     let Some(response) = decode_response(msg) else {

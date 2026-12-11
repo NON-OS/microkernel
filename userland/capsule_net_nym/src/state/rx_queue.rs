@@ -131,11 +131,11 @@ impl RxQueue {
     /// Move as many messages as fit into `out` as records, each a flag byte,
     /// a length and the bytes, and return how much of `out` was written.
     ///
-    /// One read used to carry one message, so an answer that had arrived as
-    /// sixty messages took sixty round trips through every capsule between
-    /// the gateway and the reader. A message that does not fit in the room
-    /// left goes as its front, flagged as continuing, unless something is
-    /// already written: then it waits whole for the next read.
+    /// One read carries many messages: at one message a read, an answer that
+    /// arrived as sixty messages would take sixty round trips through every
+    /// capsule between the gateway and the reader. A message that does not
+    /// fit in the room left goes as its front, flagged as continuing, unless
+    /// something is already written: then it waits whole for the next read.
     pub fn fill_records(&mut self, out: &mut [u8]) -> usize {
         let mut at = 0usize;
         loop {

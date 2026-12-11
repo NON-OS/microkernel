@@ -14,7 +14,7 @@ fn fixture(hops: usize) -> ReplySurb {
     }
 }
 
-/// The order nym reads a reply block in: our key, then the block itself,
+/// The order nym reads a reply block in: the key of the client, then the block itself,
 /// which is the header, the first hop, and the per hop key seeds.
 #[test]
 fn a_reply_block_matches_the_reference_layout() {

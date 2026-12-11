@@ -17,11 +17,11 @@
 //! Drawing a guard this boot has not already given up on.
 //!
 //! A guard is replaced after it fails to answer three times running. The
-//! redraw used to avoid nothing, so a heavily weighted guard that cannot be
-//! reached from here came straight back, and two such guards could take
-//! turns for the rest of the boot while no circuit was ever built. The
 //! guards given up on are kept, and the draw avoids each of them and its
-//! /16, as a path avoids two hops in one /16.
+//! /16, as a path avoids two hops in one /16. A redraw that avoided nothing
+//! would bring a heavily weighted guard that cannot be reached from here
+//! straight back, and two such guards could take turns for the rest of the
+//! boot while no circuit was ever built.
 //!
 //! Pure. Held in anon_ntor_proofs.
 

@@ -16,9 +16,9 @@
 
 //! Which exit to try next, from what this session has seen of them.
 //!
-//! Rotation used to take the next exit in the list of the directory, whatever had
+//! Rotation does not take the next exit in the directory list whatever had
 //! happened with it before: with most published exits silent for a while, a
-//! session went round the same silent ones again. Now the session keeps the
+//! session would go round the same silent ones again. The session keeps the
 //! identities of exits that went silent on it (at most SILENT_MAX, the
 //! oldest forgotten first) and of exits that delivered (at most PROVEN_MAX),
 //! and the next exit is the first of the next LOOK_MAX in the directory not

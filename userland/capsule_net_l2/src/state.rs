@@ -16,8 +16,8 @@
 
 //! Capsule-local state. The authority of the L2 capsule is purely IPC;
 //! the underlying NIC claim/grants live in the driver capsule
-//! and we never touch them directly. We just remember which NIC
-//! port we resolved, our MAC, the local IPv4 we answer ARP for,
+//! and this capsule never touches them directly. It keeps which NIC
+//! port it resolved, its MAC, the local IPv4 it answers ARP for,
 //! and the neighbour cache.
 
 use core::sync::atomic::{AtomicU32, Ordering};

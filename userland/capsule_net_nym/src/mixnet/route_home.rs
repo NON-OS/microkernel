@@ -23,16 +23,16 @@ use super::address::routing_address;
 use crate::sphinx::node::Node as SphinxNode;
 use crate::topology::{self, Node as TopoNode, Role};
 
-/// A route back to us, ending at the gateway holding our session.
+/// A route back to the client, ending at the gateway holding its session.
 ///
 /// Replies and acknowledgements both travel this way. The last hop has to be
-/// our own gateway, because that is the only node that can hand something to
-/// a client it holds a session with; anywhere else the packet arrives with
-/// nobody to give it to.
+/// the gateway of the client, because that is the only node that can hand
+/// something to a client it holds a session with; anywhere else the packet
+/// arrives with nobody to give it to.
 ///
-/// Returns nothing until the directory knows our gateway. We hold a session
-/// with it by identity, but routing to it needs the address and packet key it
-/// publishes, and those cannot be guessed.
+/// Returns nothing until the directory knows the gateway of the client. The client
+/// holds a session with it by identity, but routing to it needs the address
+/// and packet key it publishes, and those cannot be guessed.
 pub fn route_home(seed: &[u8; 32], gateway_identity: &[u8; 32]) -> Option<Vec<SphinxNode>> {
     let Some(gateway) = topology::node_by_identity(gateway_identity) else {
         crate::trace::say(b"route home: our gateway is not in the directory yet");

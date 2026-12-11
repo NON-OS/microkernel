@@ -43,8 +43,8 @@ pub struct Ready {
 /// request whose answer is lost after the exit has already acted on it.
 ///
 /// `blocks` is how many reply blocks to build for the message to carry. A
-/// top up builds its own and passes none: it used to build a request worth
-/// here as well and throw them away, keys and all.
+/// top up builds its own and passes none, so the worth of no request is built here
+/// only to be thrown away, keys and all.
 pub fn ready(session: &Session, blocks: usize) -> Result<Ready, u16> {
     // Zeros mean the tag was never drawn. Sending it would give every such
     // session the same one, which is the link the tag exists to prevent.

@@ -16,10 +16,10 @@
 
 //! What net.socks5 answers before net.nym is up.
 //!
-//! It used to answer every frame with a bare close. The browser read that as
-//! the exit hanging up ("the exit closed the connection") and the terminal as
-//! the mixnet ending the connection: both blamed something that had not
-//! been reached. Now the frames get the answers a SOCKS server with no
+//! A bare close to every frame would be read by the browser as the exit
+//! hanging up ("the exit closed the connection") and by the terminal as the
+//! mixnet ending the connection: both would blame something that had not
+//! been reached. So the frames get the answers a SOCKS server with no
 //! network gives: a greeting is accepted, a CONNECT is refused with "network
 //! unreachable" (3), which every client of this proxy reads as "not connected
 //! yet" and asks again after a pause, and a status ask says net.socks5 is

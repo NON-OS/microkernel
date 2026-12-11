@@ -38,7 +38,7 @@ pub fn encode(op: u16, request_id: u32, payload: &[u8], out: &mut [u8]) -> Optio
     Some(total)
 }
 
-/// Errno and payload from a reply, or None if it is short or not ours.
+/// Errno and payload from a reply, or None if it is short or not one of that of this wire.
 pub fn decode(buf: &[u8]) -> Option<(u16, &[u8])> {
     if buf.len() < HDR_LEN {
         return None;

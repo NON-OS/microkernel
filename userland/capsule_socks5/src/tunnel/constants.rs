@@ -19,7 +19,7 @@ pub const PROTOCOL_VERSION: u8 = 3;
 
 /// Ask the exit to open a TCP connection to the named host.
 pub const REQ_CONNECT: u8 = 0;
-/// Forward stream bytes, or with the closed flag, close our half.
+/// Forward stream bytes, or with the closed flag, close the half of the client.
 pub const REQ_SEND: u8 = 1;
 
 /// Stream bytes coming back from the exit.

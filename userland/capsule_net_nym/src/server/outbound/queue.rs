@@ -28,7 +28,7 @@ use alloc::vec::Vec;
 /// about a hundred seconds of sending.
 pub const QUEUE_MAX_FRAMES: usize = 512;
 
-/// A frame as it will be written: a Sphinx packet, sealed for the gateway
+/// A frame in the form it is written in: a Sphinx packet, sealed for the gateway
 /// session key at release, or bytes already framed for the older format.
 pub enum Frame {
     Sphinx(Vec<u8>),

@@ -21,7 +21,7 @@ use super::exit::Exit;
 /// identity, encryption key, then the gateway they sit behind.
 ///
 /// Shipping a list is a real choice with a real cost: an exit sees every host
-/// a client asks for. These are published operators rather than ours, which
+/// a client asks for. These are published operators, not NONOS, which
 /// is the point. Whoever runs the machine can replace them, and the capsule
 /// refuses to route at all rather than pick one unasked when the list is
 /// exhausted.

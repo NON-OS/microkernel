@@ -32,7 +32,7 @@ use crate::state::client_encryption;
 use crate::trace;
 
 /// Messages being rebuilt from their fragments, apart from replies: their
-/// set ids are the senders', not ours.
+/// set ids are the senders', not this client.
 static PENDING: Mutex<Reassembly> = Mutex::new(Reassembly::new());
 
 /// The padded first-hop address an acknowledgement starts with.

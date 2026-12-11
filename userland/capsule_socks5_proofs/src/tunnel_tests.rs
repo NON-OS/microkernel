@@ -7,7 +7,7 @@
 //! carries the id, close flag, sequence and data; a response decodes its id,
 //! sequence, closed flag and stream bytes; a connection error decodes as a
 //! closed, empty connection; a response sent without the envelope, or in one
-//! we do not speak, is refused; and an undersized output buffer is refused.
+//! net.socks5 does not speak, is refused, as is an undersized output buffer.
 
 use crate::conn::Dest;
 use crate::tunnel::{

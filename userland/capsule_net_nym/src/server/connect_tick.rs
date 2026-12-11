@@ -34,9 +34,9 @@ pub fn connected() -> bool {
 /// Report that the bound gateway stopped accepting bytes.
 ///
 /// A link that had proven itself is dialled again at once. One that never
-/// did (a gateway that registers us and then refuses what we seal under the
-/// key it derived) counts as a failure, and enough of them in a row make the
-/// mixnet unavailable for a cooldown (link_health).
+/// did (a gateway that registers the client and then refuses what it seals
+/// under the key the gateway derived) counts as a failure, and enough of
+/// them in a row make the mixnet unavailable for a cooldown (link_health).
 pub fn gateway_lost() {
     let was_bound = CONNECTED.swap(false, Ordering::Relaxed);
     // The key belonged to the link that went away; the next one registers anew.

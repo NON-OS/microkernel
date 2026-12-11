@@ -29,13 +29,13 @@ pub fn unavailable() -> bool {
     matches!(HEALTH.lock().state(), State::Unavailable { .. })
 }
 
-/// Something sealed under our keys came back through the bound link.
+/// Something sealed under the keys of the client came back through the bound link.
 pub fn link_proven() {
     HEALTH.lock().proven();
 }
 
-/// The gateway answered something we sent with an error: whether the link
-/// should now be dropped, as one that refused us.
+/// The gateway answered something the client sent with an error: whether the
+/// link should now be dropped, as one that refused the client.
 pub fn refused_send() -> bool {
     HEALTH.lock().refused_send()
 }

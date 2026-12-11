@@ -67,9 +67,9 @@ pub fn dump_message(dir: &str) -> bool {
 /// Write out one packet payload, with the secret of the recipient alongside it.
 ///
 /// This is the last link nothing has checked: the recipient derives the key
-/// for our fragment by repeating a Diffie-Hellman with the public half we
-/// send, then a KDF over the result. If any of that disagrees, it decrypts
-/// our fragment into noise and drops the message, and still returns the
+/// for the fragment of net.nym by repeating a Diffie-Hellman with the public half
+/// net.nym sends, then a KDF over the result. If any of that disagrees, it
+/// decrypts the fragment into noise and drops the message, and still returns the
 /// acknowledgement, because the acknowledgement is read out of the payload
 /// in the clear before any of this happens.
 pub fn dump_payload(dir: &str) -> bool {

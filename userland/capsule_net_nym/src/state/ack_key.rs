@@ -21,19 +21,19 @@ use spin::Mutex;
 
 use crate::crypto::random::fill_random;
 
-/// The key our own acknowledgements are recognised by.
+/// The key the acknowledgements of the client are recognised by.
 ///
 /// One per client rather than one per message. An ack comes back with only an
 /// encrypted fragment id in it, and this is what turns that back into a
-/// fragment we sent; a key per message would mean holding one per packet in
+/// fragment the client sent; a key per message would mean holding one per packet in
 /// flight to tell any of them apart.
 static ACK_KEY: Mutex<Option<[u8; 16]>> = Mutex::new(None);
 
 /// The ack key, drawn on first use.
 ///
 /// Returns nothing when there is no entropy to draw one from. An ack keyed
-/// with zeros would be recognisable as ours by anyone who guessed that, which
-/// is the one thing it must not be.
+/// with zeros would be recognisable as this client by anyone who guessed
+/// that, which is the one thing it must not be.
 pub fn ack_key() -> Option<[u8; 16]> {
     let mut slot = ACK_KEY.lock();
     if let Some(key) = *slot {

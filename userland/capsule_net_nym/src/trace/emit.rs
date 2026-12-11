@@ -48,7 +48,7 @@ pub fn say_two(stage: &[u8], first: u64, second: u64) {
 
 /// Report a step alongside a slice of text something else produced.
 ///
-/// The text is not ours, so it is written as bytes rather than interpreted.
+/// The text comes from elsewhere, so it is written as bytes rather than interpreted.
 /// Control characters are replaced: a gateway is free to send anything, and
 /// one that sent an escape sequence would otherwise be writing to the log.
 pub fn say_text(stage: &[u8], body: &[u8]) {

@@ -33,7 +33,7 @@ pub enum Reply<'a> {
 /// A reply names its own type and content, and both are checked rather than
 /// skipped: a message that says it is something else has either been
 /// tampered with or belongs to a protocol this does not speak, and reading
-/// past the tags would hand its body on as though it were ours.
+/// past the tags would hand its body on as though it were those of this protocol.
 pub fn reply_message(reassembled: &[u8]) -> Option<Reply<'_>> {
     let message = unpad(reassembled)?;
     if message.len() < 2 || message[0] != TYPE_REPLY {

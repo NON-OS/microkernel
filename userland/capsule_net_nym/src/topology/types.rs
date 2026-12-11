@@ -32,8 +32,9 @@ pub const NODE_CAP: usize = 512;
 /// port a packet is routed to, and the websocket port a client dials.
 pub const NODE_WIRE_LEN: usize = 76;
 /// Hops a header holds a layer for: one per mix layer, then the gateway the
-/// packet leaves by. Five nodes carry a packet, but our own entry gateway is
-/// handed it directly and only forwards it, so it is not one of these.
+/// packet leaves by. Five nodes carry a packet, but the entry of the client
+/// gateway is handed it directly and only forwards it, so it is not one of
+/// these.
 pub const ROUTE_HOPS: usize = 4;
 
 #[derive(Clone, Copy, PartialEq, Eq)]

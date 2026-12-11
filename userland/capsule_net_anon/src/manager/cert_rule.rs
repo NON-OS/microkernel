@@ -16,17 +16,17 @@
 
 //! Which authority certificates the client still has to fetch.
 //!
-//! The first sweep over the authorities used to end the moment one
-//! certificate anchored. A boot whose lease landed halfway through a sweep
-//! held three, the quorum needs four, and every consensus after that failed
-//! with "held certs and needed 3 4": the missing certificates were never
-//! asked for again. Certificates are now kept across sweeps, only the ones
-//! not held are fetched, and the sweep is done only when the worth of a quorum is
-//! in. A consensus that names a signing key the client does not hold for an
-//! authority (one never fetched, or one rotated since) sends the client back
-//! for the certificate of that authority. The one held is kept until a newer one
-//! anchors: the directory transport is not authenticated, so a consensus
-//! alone is not reason enough to give up a certificate that anchored.
+//! Certificates are kept across sweeps, only the ones not held are fetched,
+//! and the sweep is done only when the worth of a quorum is in. A sweep that
+//! ended the moment one certificate anchored would leave a boot whose lease
+//! landed halfway through it holding three, where the quorum needs four, and
+//! every consensus after that would fail with "held certs and needed 3 4",
+//! the missing certificates never asked for again. A consensus that names a
+//! signing key the client does not hold for an authority (one never fetched,
+//! or one rotated since) sends the client back for that authority
+//! certificate. The one held is kept until a newer one anchors: the
+//! directory transport is not authenticated, so a consensus alone is not
+//! reason enough to give up a certificate that anchored.
 //!
 //! Pure. Held in anon_ntor_proofs.
 

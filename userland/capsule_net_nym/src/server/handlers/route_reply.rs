@@ -30,8 +30,8 @@ use crate::trace;
 ///
 /// Many at once: an exit answers a page as dozens of messages sent back to
 /// back, and their packets arrive interleaved. A set id is only trusted this
-/// far because the fragment carrying it opened under one of our reply block
-/// keys, which nobody but the exit we handed them to can use.
+/// far because the fragment carrying it opened under one of the client reply
+/// block keys, which nobody but the exit they were handed to can use.
 static PENDING: Mutex<Reassembly> = Mutex::new(Reassembly::new());
 
 /// Take a message the gateway pushed and deliver what it turns out to be.
@@ -39,7 +39,7 @@ static PENDING: Mutex<Reassembly> = Mutex::new(Reassembly::new());
 /// Everything here is a filter, and a message that fails any of them is
 /// dropped rather than passed on. A gateway pushes whatever it is handed, so
 /// arriving is not evidence of anything: only opening under one of the reply
-/// block keys we handed out is.
+/// block keys the client handed out is.
 pub fn route_reply(tcp_port: u32, payload: &[u8]) {
     trace::say_num(b"pushed message bytes", payload.len() as u64);
     // An acknowledgement is a fragment id under its own iv and nothing else,

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Whether the authorities signed the consensus we fetched.
+//! Whether the authorities signed the consensus the client fetched.
 
 extern crate alloc;
 

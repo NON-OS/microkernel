@@ -27,8 +27,8 @@ pub struct Response<'a> {
     pub data: &'a [u8],
 }
 
-/// Decode a `Socks5Response`, or `None` when the version is not the one we
-/// speak, the flag is unknown, or the body is too short for its fields.
+/// Decode a `Socks5Response`, or `None` when the version is not the one this
+/// capsule speaks, the flag is unknown, or the body is too short for its fields.
 pub fn decode_response(buf: &[u8]) -> Option<Response<'_>> {
     let raw = inner_response(buf)?;
     if raw.len() < 2 || raw[0] != PROTOCOL_VERSION {

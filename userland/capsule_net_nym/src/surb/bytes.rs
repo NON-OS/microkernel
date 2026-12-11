@@ -26,9 +26,9 @@ use crate::sphinx::constants::PAYLOAD_KEY_SEED_SIZE;
 ///
 /// Layout is the encryption key, the header, the address of the hop a reply
 /// enters the network at, then one payload key seed per hop. The key leads
-/// because it is ours rather than part of the route, and the far end strips it
-/// before handing the rest to the packet layer. Seeds are told from full keys
-/// by width alone: five seeds are shorter than one key.
+/// because it is the client rather than part of the route, and the far end
+/// strips it before handing the rest to the packet layer. Seeds are told from
+/// full keys by width alone: five seeds are shorter than one key.
 pub fn surb_bytes(surb: &ReplySurb) -> Vec<u8> {
     let mut out = Vec::with_capacity(
         SURB_KEY_BYTES
