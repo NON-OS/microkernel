@@ -76,14 +76,16 @@ handler that warps time.
 
 ## Evidence
 
-Measured, in an x86_64 container (Intel Xeon @
-2.10GHz), with forge 1.7.1 and halmos 0.3.3. `tools/check.sh` ran the
-static checks (`named_tests.py`, `pull_only.py`, `errors_tested.py`,
-`events_tested.py`, `kinds_parity.py`, `doc_numbers.py`, `capture_sim.py
---check`), the unit, fuzz and invariant suites and halmos. The fork suite ran with `NOX_FORK_RPC=https://rpc.flashbots.net
+Measured (main merged), in an x86_64
+container (Intel Xeon @ 2.10GHz), with forge 1.7.1, halmos 0.3.3 and z3
+4.12.6. `tools/check.sh` ran the static checks (`named_tests.py`,
+`pull_only.py`, `errors_tested.py`, `events_tested.py`, `kinds_parity.py`,
+`doc_numbers.py`, `capture_sim.py --check`), the unit, fuzz and invariant
+suites, halmos (SymbolicTest, and FeeCapProof with bitwuzla) and
+`fee_cap_proof.py`. The fork suite ran with `NOX_FORK_RPC=https://rpc.flashbots.net
 forge test --match-path 'test/fork/*'`, against mainnet block 26550773.
-Results: 237 unit, fuzz and invariant tests, 4 halmos proofs and 26 fork
-tests, all passed. Fuzz tests ran 1000 runs; each invariant ran 256 runs
+Results: 239 unit, fuzz and invariant tests, 5 halmos proofs (the fee
+cap in 133 s), the z3 fee-cap proof and 26 fork tests, all passed. Fuzz tests ran 1000 runs; each invariant ran 256 runs
 of depth 64 (16,384 calls).
 
 | Invariant | Held by | Kind | Result |
