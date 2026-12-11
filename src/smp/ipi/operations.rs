@@ -16,14 +16,13 @@
 
 extern crate alloc;
 
-use alloc::vec::Vec;
 use core::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use spin::Mutex;
 
 use super::types::{IpiFn, IpiWork, IpiWorkQueue};
-use crate::arch::interrupt_controller::{broadcast_ipi, send_ipi, Ipi};
+use crate::arch::interrupt_controller::{send_ipi, Ipi};
 use crate::interrupts::disable_interrupts_guard;
-use crate::smp::{cpu_count, cpus_online, get_cpu, MAX_CPUS};
+use crate::smp::{cpu_count, get_cpu, MAX_CPUS};
 
 pub use crate::smp::cpu_id;
 
@@ -40,7 +39,6 @@ static IPI_QUEUES: [Mutex<IpiWorkQueue>; MAX_CPUS] = {
 };
 
 static BARRIER_ARRIVED: AtomicU32 = AtomicU32::new(0);
-static BARRIER_GENERATION: AtomicU32 = AtomicU32::new(0);
 static BARRIER_TARGET: AtomicU32 = AtomicU32::new(0);
 
 pub fn call_on_cpu(target_cpu: usize, func: IpiFn, arg: usize) -> Result<(), &'static str> {
@@ -121,29 +119,6 @@ pub fn handle_call_function_ipi() {
     }
 }
 
-pub fn barrier_all() {
-    let target = cpus_online() as u32;
-    let gen = BARRIER_GENERATION.fetch_add(1, Ordering::AcqRel);
-
-    if gen > u32::MAX - 1000 {
-        BARRIER_GENERATION.store(0, Ordering::Release);
-    }
-
-    BARRIER_TARGET.store(target, Ordering::Release);
-
-    let _ = broadcast_ipi(Ipi::Barrier);
-
-    let arrived = BARRIER_ARRIVED.fetch_add(1, Ordering::AcqRel) + 1;
-
-    if arrived == target {
-        BARRIER_ARRIVED.store(0, Ordering::Release);
-    } else {
-        while BARRIER_ARRIVED.load(Ordering::Acquire) != 0 {
-            core::hint::spin_loop();
-        }
-    }
-}
-
 pub fn handle_barrier_ipi() {
     let target = BARRIER_TARGET.load(Ordering::Acquire);
 
@@ -156,17 +131,4 @@ pub fn handle_barrier_ipi() {
             core::hint::spin_loop();
         }
     }
-}
-
-pub fn broadcast_collect<T: Copy + Default>(func: fn(arg: usize) -> T, arg: usize) -> Vec<T> {
-    let count = cpu_count();
-    let mut results = alloc::vec![T::default(); count];
-
-    for cpu in 0..count {
-        if cpu == cpu_id() {
-            results[cpu] = func(arg);
-        }
-    }
-
-    results
 }
