@@ -17,10 +17,12 @@
 //! the struct of openat2 open_how answered as Linux answers it, the two cases
 //! the openat2 fuzz target found answered otherwise among them: a struct
 //! past a page is E2BIG, not EINVAL, and a mode beside O_DIRECTORY alone
-//! is EINVAL, since O_DIRECTORY makes no file. The RESOLVE_ scopes are
-//! held on a small tree too.
+//! is EINVAL, since O_DIRECTORY makes no file. build_open_flags
+//! refusals of the flags follow Linux, before RESOLVE_CACHED EAGAIN. The
+//! RESOLVE_ scopes are held on a small tree too.
 
-use super::how_linux::{linux_how, BENEATH, E2BIG, EINVAL, IN_ROOT};
+use super::how_linux::{linux_how, BENEATH, CACHED, E2BIG, EAGAIN, EINVAL, IN_ROOT};
+use super::how_linux::{O_CREAT, O_PATH, O_TRUNC, TMPFILE};
 use super::openat2::check;
 use crate::linux::guest::{Fd, Guest, Kind};
 
@@ -74,4 +76,29 @@ fn beneath_keeps_a_name_inside_and_in_root_holds_its_dots() {
     assert_eq!(answer(0, 0, BENEATH, b"c/../d", 24), Ok(b"/home/a/c/../d".to_vec()));
     assert_eq!(answer(0, 0, IN_ROOT, b"../../etc", 24), Ok(b"/home/a/etc".to_vec()));
     assert_eq!(answer(0, 0, BENEATH | IN_ROOT, b"x", 24), Err(EINVAL));
+}
+
+#[test]
+fn o_creat_beside_o_directory_is_einval_even_cached() {
+    assert_eq!(answer(O_CREAT | O_DIRECTORY, 0o644, 0, b"x", 24), Err(EINVAL));
+    assert_eq!(answer(O_CREAT | O_DIRECTORY, 0, CACHED, b"x", 24), Err(EINVAL));
+    assert_eq!(answer(O_CREAT, 0, CACHED, b"x", 24), Err(EAGAIN));
+    assert_eq!(answer(O_TRUNC | 1, 0, CACHED, b"x", 24), Err(EAGAIN));
+}
+
+#[test]
+fn o_tmpfile_needs_write_access_and_o_directory() {
+    assert_eq!(answer(O_TMPFILE, 0o600, 0, b"x", 24), Err(EINVAL), "read only");
+    assert_eq!(answer(TMPFILE | 2, 0o600, 0, b"x", 24), Err(EINVAL), "no O_DIRECTORY");
+    assert!(answer(O_TMPFILE | 1, 0o600, 0, b"x", 24).is_ok());
+    assert!(answer(O_TMPFILE | 3, 0, 0, b"x", 24).is_ok(), "ACC_MODE 3 may write");
+    assert_eq!(answer(O_TMPFILE | 2, 0, CACHED, b"x", 24), Err(EAGAIN));
+}
+
+#[test]
+fn o_path_carries_only_o_path_flags() {
+    assert!(answer(O_PATH | O_DIRECTORY | 0o400000 | 0o2000000, 0, 0, b"x", 24).is_ok());
+    for extra in [1, 2, O_TRUNC, 0o4000, 0o100000, O_CREAT] {
+        assert_eq!(answer(O_PATH | extra, 0, 0, b"x", 24), Err(EINVAL), "O_PATH|{extra:o}");
+    }
 }

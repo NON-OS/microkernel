@@ -16,6 +16,7 @@
 
 /* `openat`. */
 
+pub(super) mod build_flags;
 mod mark;
 mod named;
 mod openat;

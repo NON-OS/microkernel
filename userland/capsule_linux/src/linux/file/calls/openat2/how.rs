@@ -20,6 +20,7 @@ use crate::linux::abi::errno;
 use crate::linux::guest::Guest;
 
 use super::super::super::flags::O_CREAT;
+use super::super::super::open::build_flags::refused;
 use super::rules::{
     BENEATH, CACHED, IN_ROOT, NO_MAGICLINKS, NO_SYMLINKS, NO_XDEV, OPEN_HOW, TMPFILE, VALID,
 };
@@ -55,6 +56,11 @@ pub(super) fn open_how(guest: &Guest, at: u64, size: u64) -> Result<(u64, u64, u
     if rules & BENEATH != 0 && rules & IN_ROOT != 0 {
         return Err(errno::EINVAL);
     }
+    /* O_CREAT with O_DIRECTORY, O_TMPFILE that cannot write, the extras of O_PATH. */
+    if let Some(e) = refused(flags) {
+        return Err(e);
+    }
+    /* After every EINVAL: The EAGAIN of Linux for a create, truncate or tmpfile. */
     if rules & CACHED != 0 {
         return Err(errno::EAGAIN);
     }
