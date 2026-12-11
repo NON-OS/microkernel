@@ -36,6 +36,7 @@ mod poseidon;
 mod root;
 mod trailer;
 mod v4;
+mod v5;
 mod verify;
 
 #[cfg(any(feature = "alloc", test))]
@@ -56,9 +57,12 @@ pub use poseidon::Poseidon;
 pub use root::root_of;
 pub use trailer::{digest_to_bytes, MAGIC};
 pub use v4::{parse_v4, root_words, TrailerV4, MAGIC_V4, MAX_PROOF_V4};
+pub use v5::{leaf_at, slot_of, verify_v5, DEPTH_V5, LEN_V5, MAGIC_V5};
 pub use verify::verify;
 
 #[cfg(any(feature = "alloc", test))]
 pub use tree::Tree;
 #[cfg(any(feature = "alloc", test))]
 pub use v4::encode_v4;
+#[cfg(any(feature = "alloc", test))]
+pub use v5::encode_v5;

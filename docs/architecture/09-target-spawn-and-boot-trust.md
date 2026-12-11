@@ -90,7 +90,7 @@ The digest is built from per-page digests so that the kernel can measure once an
 - **Copied pages are hashed at start.** Writable segments are copies in fresh frames; the kernel hashes those pages at `process_start`. For a capsule they are its data and GOT, a small part of the image.
 - **The final hash** is over 41 bytes per page of the span.
 
-The hash itself is slow in ring 0 today. The kernel target disables SSE and AVX and builds with soft floating point (`x86_64-nonos.json:21`), so BLAKE3 runs without SIMD. Measured on one development host, the kernel BLAKE3 runs at about 190 to 218 MB/s against about 2.6 to 2.9 GB/s for the same crate in a capsule, and the spawn gate re-hashes the 9 to 12 MB image of the personality on every role spawn because only the STARK result is cached (`src/security/capsule_attest/path.rs:41-55`). The throughput figures come from that one host and were not re-measured for this document.
+The hash itself is slow in ring 0 today. The kernel target disables SSE and AVX and builds with soft floating point (`x86_64-nonos.json:21`), so BLAKE3 runs without SIMD. Measured on one development host, the kernel BLAKE3 runs at about 190 to 218 MB/s against about 2.6 to 2.9 GB/s for the same crate in a capsule, and the spawn gate re-hashes the 9 to 12 MB personality image on every role spawn because only the STARK result is cached (`src/security/capsule_attest/path.rs:46-60`). The throughput figures come from that one host and were not re-measured for this document.
 
 Three ways to pay less were weighed:
 

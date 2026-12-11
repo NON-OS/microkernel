@@ -69,13 +69,13 @@ Unrelated to the shape of the kernel. It is the target model working: a parser b
 
 ### NKA-2026-026: `nonos-dev-attest` compiles beside `nonos-production`
 
-- **What fails.** A compile-time feature changes what ring 0 admits, and the guard is incomplete (`src/lib.rs:44-48`, `src/security/capsule_attest/path.rs:64-66`).
+- **What fails.** A compile-time feature changes what ring 0 admits, and the guard is incomplete (`src/lib.rs:44-48`, `src/security/capsule_attest/path.rs:86-109`).
 - **Target.** No admission policy is compiled into the kernel. Path-only admission is a property of a verifier build; the release kernel pins the release verifier digest and grants verdict authority to nothing else, so a development verifier in a release image fails closed.
 - **In-place fix.** Stays until the verifier leaves ring 0, then is deleted with the kernel copy of the verification code.
 
 ### NKA-2026-046: the aggregate verifier panics on a crafted depth
 
-Unrelated to the kernel today: the audit found no caller of `verify_aggregate` in the kernel, the bootloader or the shipped capsules, and the kernel links `nox_verify` and `nonos-attest-path` (`Cargo.toml:1475`, `Cargo.toml:1479`), not the aggregate verifier. The code is the kind the kernel runs in its spawn gate today (`nox_verify` and `nonos_attest_path` are called from `src/security/capsule_attest/path.rs:68-75` with `panic = "abort"`). In the target that verification runs in the userland verifier, where a panic ends the verifier handling of one request, and the supervisor restarts it. The fix (reject depth over 64) stays necessary.
+Unrelated to the kernel today: the audit found no caller of `verify_aggregate` in the kernel, the bootloader or the shipped capsules, and the kernel links `nox_verify` and `nonos-attest-path` (`Cargo.toml:1475`, `Cargo.toml:1479`), not the aggregate verifier. The code is the kind the kernel runs in its spawn gate today (`nox_verify` and `nonos_attest_path` are called from `src/security/capsule_attest/path.rs:65-109` with `panic = "abort"`). In the target that verification runs in the userland verifier, where a panic ends the handling of the verifier of one request, and the supervisor restarts it. The fix (reject depth over 64) stays necessary.
 
 ## Findings on the boot chain
 

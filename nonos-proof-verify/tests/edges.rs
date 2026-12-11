@@ -82,14 +82,14 @@ fn the_text_says_what_kind_of_pass_it_was() {
     let t = trust("capsules/about.zk_trailer.bin");
     let (c, text) = cli(&["transcript", &tr, &t]);
     assert_eq!(c, 0);
-    assert!(text.contains("verdict: VERIFIED, 1 of 1, release root, STARK proofs"), "{text}");
-    // The path of the same slot lifted out: a development trailer under the release
-    // root passes with --allow-dev, and is not a release.
+    assert!(text.contains("verdict: VERIFIED, 1 of 1, release root, release trailers"), "{text}");
+    // Under the v1 magic, a leaf with no slot: it folds to nothing, even with --allow-dev.
     let d = scratch("edges_lifted");
-    let lifted = write(&d, "about.dev", &bytes(&t)[13..13 + 266]);
+    let mut v1 = bytes(&t);
+    v1[..8].copy_from_slice(b"NZKPATH1");
+    let lifted = write(&d, "about.dev", &v1);
     let (c, text) = cli(&["transcript", &tr, "--allow-dev", &lifted]);
-    assert_eq!(c, 0, "{text}");
-    assert!(text.contains("NOT A RELEASE (development trailers, no STARK)"), "{text}");
+    assert_ne!(c, 0, "{text}");
     let (_, v) = json(&["transcript", &tr, "--allow-dev", &lifted]);
     assert_eq!(v["release"], false);
     assert_eq!(v["root"]["release"], true);
@@ -216,9 +216,9 @@ fn json_strings_escape_every_control_and_separator() {
 
 #[test]
 fn the_slot_reader_takes_only_a_path_of_the_gates_depth() {
-    let dev = bytes(&fx("b.dev"));
+    let dev = bytes(&fx("b_v1.dev"));
     assert_eq!(opens(&dev), Some(Opens { kind: None, index: 1 }));
-    let v4 = bytes(&fx("b.trailer"));
+    let v4 = bytes(&fx("b_v4.trailer"));
     assert_eq!(opens(&v4), Some(Opens { kind: Some(nonos_attest_path::Kind::Capsule), index: 1 }));
     let mut deeper = dev.clone();
     deeper[8] = 7;
@@ -381,7 +381,7 @@ fn help_and_version_never_stand_in_for_a_verification() {
 #[test]
 fn a_file_name_cannot_add_a_line_to_the_report() {
     let d = scratch("edges_forged");
-    let forged = "x\nVERIFIED      capsule slot 0  b.trailer  (path and STARK)\nverdict: VERIFIED, 1 of 1, release root, STARK proofs\n#";
+    let forged = "x\nVERIFIED      capsule slot 0  b.trailer  (path and STARK)\nverdict: VERIFIED, 1 of 1, release root, release trailers\n#";
     let p = d.join(forged);
     std::fs::copy(fx("b.trailer"), &p).unwrap();
     let (c, text) = cli(&[

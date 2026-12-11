@@ -26,6 +26,7 @@ mod context;
 mod derive;
 mod io;
 mod measure;
+mod native;
 mod policy;
 mod selftest;
 mod selftest_derive;

@@ -39,14 +39,14 @@ this commit:
   `None` (`tools/nonos_console.py:1425-1427`). The control line still reads
   `ACCEPTED`, and every case that calls the signing tool reads `NOT BLOCKED`.
   Build the signing tool first.
-- The trailer line compares the first eight bytes of a trailer with `TRAILER_MAGIC`,
-  `NZKPATH1` (`tools/nonos_console.py:1508-1511`). A release kernel takes only a
-  v4 [attestation
+- The trailer line compares the first eight bytes of a trailer with
+  `TRAILER_MAGIC`, `NZKPATH2` (`tools/nonos_console.py:1518-1520`). Every
+  kernel takes only a v5 capsule [attestation
   trailer](../overview/glossary-amnesic-boot.md#attestation-trailer), which
-  starts with `MAGIC_V4` (`parse_v4`, `nonos-attest-path/src/v4/parse.rs:33`); a
-  bare `NZKPATH1` path is taken only by a [development
+  starts with `MAGIC_V5` (`verify_v5`, `nonos-attest-path/src/v5/path.rs:73-98`);
+  a v4 trailer is taken only by a [development
   image](../overview/glossary-claim-epoch.md#development-image) kernel
-  (`dev_path`, `src/security/capsule_attest/path.rs:41-45`). Against a sealed
+  (`dev_v4`, `src/security/capsule_attest/path.rs:86-109`). Against a sealed
   trailer that line reads `NOT BLOCKED`.
 
 `tools/nonos_system_map.py` prints the authority each built capsule holds: an

@@ -22,7 +22,7 @@ use crate::poseidon::Poseidon;
 const DOMAIN: &[u8] = b"NONOS-ATTEST-PATH-LEAF-v3";
 
 /// "NONOSLV3": lane 0 of the leaf permutation, apart from those of the hybrid measurement.
-const LEAF_DOMAIN: u64 = 0x4E4F_4E4F_534C_5633;
+pub(crate) const LEAF_DOMAIN: u64 = 0x4E4F_4E4F_534C_5633;
 
 const PAD_DOMAIN: &[u8] = b"NONOS-ATTEST-PATH-PAD-v3";
 

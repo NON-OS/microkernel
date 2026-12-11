@@ -105,12 +105,12 @@ fn a_development_trailer_needs_allow_dev_and_is_never_a_release() {
     let base = [
         "capsule",
         "--root",
-        &fx("dev_root.bin"),
+        &fx("dev_root_v1.bin"),
         "--image",
         &fx("a.elf"),
         "--caps",
         "18",
-        &fx("a.dev"),
+        &fx("a_v1.dev"),
     ];
     let (c, v) = json(&base);
     assert_eq!(c, 1, "{v}");

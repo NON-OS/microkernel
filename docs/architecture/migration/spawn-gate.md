@@ -17,7 +17,7 @@ Findings: NKA-2026-023 (image ceiling), NKA-2026-026 (`nonos-dev-attest` beside 
 | Manifest | `src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:55-66` | Publisher signature, payload hash equal to `D_file`, target triple, required and optional capabilities within the ceiling of the certificate (`src/security/capsule_manifest/verify/caps.rs:25-33`), the requested set within the manifest (`src/security/capsule_manifest/verify/caps.rs:35-43`), declared endpoints |
 | Image ceiling | `src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:70-74` | Installed capabilities `& !ceiling` must be zero |
 | Tier | `src/kernel_core/process_spawn/capsule_spawn/runner/tier.rs:22-28` | Namespace `systems.nonos` or under it is Enrolled, anything else Publisher; a Publisher capsule may not take a system or reserved name (`src/kernel_core/process_spawn/capsule_spawn/runner/publisher_gate.rs:35-39`) |
-| Attestation | `src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs:27-65` | The v4 trailer Merkle path and STARK proof over `(D_file, required_caps, epoch)`, vendor root first, then enrolled roots (`src/security/capsule_attest/verify.rs:44-73`); under an enrolled root a locally built capsule carries a keyed tag in place of a STARK proof; under `nonos-dev-attest`, a path alone (`src/security/capsule_attest/path.rs:64-66`). Accepted results are cached (`src/security/capsule_attest/path.rs:47-55`) |
+| Attestation | `src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs:27-65` | The v5 path, bound to its slot and folded natively over `(D_file, required_caps, epoch)`, vendor root first, then enrolled roots (`src/security/capsule_attest/verify.rs:44-73`); under an enrolled root a locally built capsule carries a keyed tag in its place; under `nonos-dev-attest`, also a v4 trailer, path and STARK (`src/security/capsule_attest/path.rs:86-109`). Accepted results are cached (`src/security/capsule_attest/path.rs:48-63`) |
 | Record | `src/kernel_core/process_spawn/capsule_spawn/runner/preflighted.rs:50-60` | Measurement, capabilities and authority into the attestation registry; PCR 14 extended (`src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs:50`) |
 
 The attestation statement covers the required capabilities of the manifest, passed at `src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:81`. Optional capabilities the spawn site requests are bounded by the manifest and the ceiling of the certificate and are not part of the proof; `docs/kernel/processes-and-spawn-gate.md:29` says so.
@@ -28,7 +28,7 @@ The attestation statement covers the required capabilities of the manifest, pass
 
 ### The development attestation path
 
-`src/lib.rs:44-48` refuses `nonos-dev-attest` only beside `nonos-release`. `nonos-production` does not imply `nonos-release`, so the combination compiles and admits path-only trailers, while three comments say it is refused (`Cargo.toml:343`, `src/security/capsule_attest/path.rs:85-87`; NKA-2026-026).
+`src/lib.rs:44-48` refuses `nonos-dev-attest` only beside `nonos-release`. `nonos-production` does not imply `nonos-release`, so the combination compiles and admits path-only trailers, while three comments say it is refused (`Cargo.toml:343`, `src/security/capsule_attest/path.rs:86-92`; NKA-2026-026).
 
 ### The measured-boot verdict
 
