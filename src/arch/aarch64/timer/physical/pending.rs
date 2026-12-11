@@ -21,6 +21,7 @@ use super::PhysicalTimer;
 impl PhysicalTimer {
     pub fn is_pending() -> bool {
         let ctl: u64;
+        // SAFETY: an MRS of CNTP_CTL_EL0, readable at EL1; the read changes no state.
         unsafe {
             asm!("mrs {}, cntp_ctl_el0", out(reg) ctl);
         }
@@ -31,6 +32,7 @@ impl PhysicalTimer {
     /// deadline this CPU will be interrupted at.
     pub fn is_armed() -> bool {
         let ctl: u64;
+        // SAFETY: an MRS of CNTP_CTL_EL0, readable at EL1; the read changes no state.
         unsafe {
             asm!("mrs {}, cntp_ctl_el0", out(reg) ctl);
         }

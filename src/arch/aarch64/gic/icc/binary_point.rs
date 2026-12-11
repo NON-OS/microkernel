@@ -18,6 +18,7 @@ use core::arch::asm;
 
 pub fn binary_point() -> u8 {
     let bpr: u64;
+    // SAFETY: an MRS of ICC_BPR1_EL1, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {0}, icc_bpr1_el1", out(reg) bpr, options(nostack));
     }

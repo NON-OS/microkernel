@@ -27,6 +27,7 @@ impl PhysicalTimer {
 
     pub fn get_tval() -> i32 {
         let tval: u64;
+        // SAFETY: an MRS of CNTP_TVAL_EL0, readable at EL1; the read changes no state.
         unsafe {
             asm!("mrs {}, cntp_tval_el0", out(reg) tval);
         }

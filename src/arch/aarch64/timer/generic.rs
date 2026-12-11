@@ -17,7 +17,6 @@
 mod convert;
 mod count;
 mod freq;
-mod offset;
 
 pub use convert::{
     microseconds_to_ticks, milliseconds_to_ticks, nanoseconds_to_ticks, ticks_to_microseconds,
@@ -26,4 +25,3 @@ pub use convert::{
 pub use count::{current_count, virtual_count};
 pub(super) use freq::cntfrq as freq_register;
 pub use freq::frequency;
-pub use offset::{physical_to_virtual, virtual_offset, virtual_to_physical};

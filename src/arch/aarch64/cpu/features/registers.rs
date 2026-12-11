@@ -18,6 +18,7 @@ use core::arch::asm;
 
 pub(super) fn read_aa64isar0() -> u64 {
     let value: u64;
+    // SAFETY: an MRS of ID_AA64ISAR0_EL1, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, id_aa64isar0_el1", out(reg) value, options(nostack));
     }
@@ -26,6 +27,7 @@ pub(super) fn read_aa64isar0() -> u64 {
 
 pub(super) fn read_aa64isar1() -> u64 {
     let value: u64;
+    // SAFETY: an MRS of ID_AA64ISAR1_EL1, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, id_aa64isar1_el1", out(reg) value, options(nostack));
     }
@@ -34,6 +36,7 @@ pub(super) fn read_aa64isar1() -> u64 {
 
 pub(super) fn read_aa64pfr0() -> u64 {
     let value: u64;
+    // SAFETY: an MRS of ID_AA64PFR0_EL1, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, id_aa64pfr0_el1", out(reg) value, options(nostack));
     }
@@ -42,6 +45,7 @@ pub(super) fn read_aa64pfr0() -> u64 {
 
 pub(super) fn read_aa64pfr1() -> u64 {
     let value: u64;
+    // SAFETY: an MRS of ID_AA64PFR1_EL1, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, id_aa64pfr1_el1", out(reg) value, options(nostack));
     }

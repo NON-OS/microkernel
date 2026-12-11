@@ -30,6 +30,7 @@ pub fn disable_interrupts() {
 
 pub fn interrupts_enabled() -> bool {
     let daif: u64;
+    // SAFETY: an MRS of DAIF, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, daif", out(reg) daif, options(nostack));
     }

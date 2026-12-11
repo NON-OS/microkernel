@@ -18,6 +18,7 @@ use core::arch::asm;
 
 pub fn read_daif() -> u64 {
     let value: u64;
+    // SAFETY: an MRS of DAIF, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, daif", out(reg) value, options(nostack));
     }
@@ -26,6 +27,7 @@ pub fn read_daif() -> u64 {
 
 pub fn read_nzcv() -> u64 {
     let value: u64;
+    // SAFETY: an MRS of NZCV, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, nzcv", out(reg) value, options(nostack));
     }

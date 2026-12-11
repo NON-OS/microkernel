@@ -18,6 +18,7 @@ use core::arch::asm;
 
 pub fn read_spsr_el1() -> u64 {
     let value: u64;
+    // SAFETY: an MRS of SPSR_EL1, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, spsr_el1", out(reg) value, options(nostack));
     }
@@ -26,6 +27,7 @@ pub fn read_spsr_el1() -> u64 {
 
 pub fn read_elr_el1() -> u64 {
     let value: u64;
+    // SAFETY: an MRS of ELR_EL1, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, elr_el1", out(reg) value, options(nostack));
     }
@@ -34,6 +36,7 @@ pub fn read_elr_el1() -> u64 {
 
 pub fn read_esr_el1() -> u64 {
     let value: u64;
+    // SAFETY: an MRS of ESR_EL1, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, esr_el1", out(reg) value, options(nostack));
     }
@@ -42,6 +45,7 @@ pub fn read_esr_el1() -> u64 {
 
 pub fn read_far_el1() -> u64 {
     let value: u64;
+    // SAFETY: an MRS of FAR_EL1, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, far_el1", out(reg) value, options(nostack));
     }

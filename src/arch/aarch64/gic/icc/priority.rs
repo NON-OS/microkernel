@@ -24,6 +24,7 @@ pub fn set_priority_mask(priority: u8) {
 
 pub fn running_priority() -> u8 {
     let rpr: u64;
+    // SAFETY: an MRS of ICC_RPR_EL1, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {0}, icc_rpr_el1", out(reg) rpr, options(nostack));
     }
@@ -32,6 +33,7 @@ pub fn running_priority() -> u8 {
 
 pub fn highest_pending_priority() -> u8 {
     let hppir: u64;
+    // SAFETY: an MRS of ICC_HPPIR1_EL1, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {0}, icc_hppir1_el1", out(reg) hppir, options(nostack));
     }

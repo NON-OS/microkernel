@@ -18,6 +18,7 @@ use core::arch::asm;
 
 pub fn main_id() -> u64 {
     let midr: u64;
+    // SAFETY: an MRS of MIDR_EL1, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, midr_el1", out(reg) midr, options(nostack));
     }

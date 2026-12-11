@@ -21,6 +21,7 @@ use super::VirtualTimer;
 impl VirtualTimer {
     pub fn is_pending() -> bool {
         let ctl: u64;
+        // SAFETY: an MRS of CNTV_CTL_EL0, readable at EL1; the read changes no state.
         unsafe {
             asm!("mrs {}, cntv_ctl_el0", out(reg) ctl);
         }

@@ -18,6 +18,7 @@ use core::arch::asm;
 
 pub fn current_asid() -> u16 {
     let ttbr: u64;
+    // SAFETY: an MRS of TTBR0_EL1, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, ttbr0_el1", out(reg) ttbr, options(nostack));
     }
@@ -26,6 +27,7 @@ pub fn current_asid() -> u16 {
 
 pub fn set_asid(asid: u16) {
     let mut ttbr: u64;
+    // SAFETY: an MRS of TTBR0_EL1, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, ttbr0_el1", out(reg) ttbr, options(nostack));
     }

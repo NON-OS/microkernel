@@ -19,6 +19,7 @@ use core::arch::asm;
 #[inline(always)]
 pub(super) fn enabled() -> bool {
     let daif: u64;
+    // SAFETY: an MRS of DAIF, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, daif", out(reg) daif, options(nostack));
     }

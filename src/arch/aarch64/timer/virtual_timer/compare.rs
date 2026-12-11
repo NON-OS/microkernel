@@ -27,6 +27,7 @@ impl VirtualTimer {
 
     pub fn get_compare_value() -> u64 {
         let cval: u64;
+        // SAFETY: an MRS of CNTV_CVAL_EL0, readable at EL1; the read changes no state.
         unsafe {
             asm!("mrs {}, cntv_cval_el0", out(reg) cval);
         }

@@ -18,6 +18,7 @@ use core::arch::asm;
 
 pub fn current_count() -> u64 {
     let count: u64;
+    // SAFETY: an MRS of CNTPCT_EL0, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, cntpct_el0", out(reg) count);
     }
@@ -26,6 +27,7 @@ pub fn current_count() -> u64 {
 
 pub fn virtual_count() -> u64 {
     let count: u64;
+    // SAFETY: an MRS of CNTVCT_EL0, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, cntvct_el0", out(reg) count);
     }

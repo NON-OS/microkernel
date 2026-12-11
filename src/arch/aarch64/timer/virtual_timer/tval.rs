@@ -27,6 +27,7 @@ impl VirtualTimer {
 
     pub fn get_tval() -> i32 {
         let tval: u64;
+        // SAFETY: an MRS of CNTV_TVAL_EL0, readable at EL1; the read changes no state.
         unsafe {
             asm!("mrs {}, cntv_tval_el0", out(reg) tval);
         }

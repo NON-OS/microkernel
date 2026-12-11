@@ -18,6 +18,7 @@ use core::arch::asm;
 
 pub fn mpidr() -> u64 {
     let value: u64;
+    // SAFETY: an MRS of MPIDR_EL1, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, mpidr_el1", out(reg) value, options(nostack));
     }

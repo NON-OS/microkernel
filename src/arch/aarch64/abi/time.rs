@@ -19,6 +19,7 @@ use core::arch::asm;
 #[inline(always)]
 pub(super) fn counter() -> u64 {
     let count: u64;
+    // SAFETY: an MRS of CNTPCT_EL0, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, cntpct_el0", out(reg) count, options(nomem, nostack));
     }

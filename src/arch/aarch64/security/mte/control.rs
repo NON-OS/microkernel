@@ -38,6 +38,7 @@ pub fn mte_enabled() -> bool {
 
 fn read_sctlr() -> u64 {
     let sctlr: u64;
+    // SAFETY: an MRS of SCTLR_EL1, readable at EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, sctlr_el1", out(reg) sctlr);
     }
