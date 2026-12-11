@@ -95,7 +95,7 @@ theorem lookup_revokeExec (s : St) (a x : Slot) :
   rw [lookup_mapCaps]
   cases s.lookup x with
   | none => split <;> rfl
-  | some c => simp only [Option.some_bind]
+  | some c => rfl
 
 /-- **The computation meets the specification.** -/
 theorem revokeExec_spec {P : Plat} {s : St} (I : Inv P s) (a : Slot) :
