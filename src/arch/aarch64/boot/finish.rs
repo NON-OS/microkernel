@@ -31,10 +31,13 @@ pub(super) fn set_parsed(parsed: bool) {
 }
 
 pub(super) fn finish(info: &BootInfo) -> ! {
-    // Onto the boot CPU's guarded stack before anything runs deep. The
-    // BootInfo stays where it is, on the stack being left, which nothing
-    // reuses.
-    super::stack::boot_cpu_onto_window(info as *const BootInfo as *const (), finish_on_window)
+    // Onto the guarded stack of the boot CPU before anything runs deep.
+    // SAFETY: this is the boot CPU, once; the BootInfo stays where it is, on
+    // the stack being left, which nothing reuses, and finish_on_window reads
+    // it as a BootInfo.
+    unsafe {
+        super::stack::boot_cpu_onto_window(info as *const BootInfo as *const (), finish_on_window)
+    }
 }
 
 extern "C" fn finish_on_window(info: *const ()) -> ! {

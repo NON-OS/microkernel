@@ -30,18 +30,25 @@ pub fn get_kernel_stack(cpu_id: usize) -> Option<u64> {
 /// Move the boot CPU onto its own stack in the stack window and continue in
 /// `f(arg)` there. Stays where it is, and calls `f` from here, when the window
 /// has no stack for it.
-pub fn boot_cpu_onto_window(arg: *const (), f: extern "C" fn(*const ()) -> !) -> ! {
+///
+/// # Safety
+/// On the boot CPU, once; `arg` is what `f` expects and stays valid with no
+/// frame of the caller holding it, since every frame here is left behind.
+pub unsafe fn boot_cpu_onto_window(arg: *const (), f: extern "C" fn(*const ()) -> !) -> ! {
     let Some(top) = mmu::cpu_stack_top(0) else {
-        crate::sys::serial::println(b"[STACK] no stack window: the boot CPU keeps its unguarded stack");
+        crate::sys::serial::println(
+            b"[STACK] no stack window: the boot CPU keeps its unguarded stack",
+        );
         f(arg)
     };
     let mut l = crate::sys::serial::Line::new();
     l.str(b"[STACK] window ").hex(mmu::STACK_WINDOW).str(b": ").dec(mmu::CPU_SLOTS as u64);
     l.str(b" CPU stacks of ").dec(mmu::STACK_SIZE / 1024).str(b" KiB, ");
-    l.dec((mmu::STACK_SLOT - mmu::STACK_SIZE) / 1024).str(b" KiB unmapped above each; boot CPU to ");
+    l.dec((mmu::STACK_SLOT - mmu::STACK_SIZE) / 1024)
+        .str(b" KiB unmapped above each; boot CPU to ");
     l.hex(top).end();
-    // SAFETY: slot 0 is that of the boot CPU, mapped by the window and run on by
-    // nothing else; the caller keeps `arg` alive without its own frame.
+    // SAFETY: slot 0 belongs to the boot CPU, mapped by the window and run on
+    // by nothing else; `arg` outlives these frames (the contract of this function).
     unsafe { register::run_on(top, arg, f) }
 }
 

@@ -48,10 +48,13 @@ pub(crate) unsafe extern "C" fn aarch64_exc_irq_lower(frame: *mut ExceptionFrame
     if handle(frame, b"IRQ EL0", true) {
         // A guest its supervisor marked stops here, after the tick, as on
         // x86_64 (process::foreign::on_user_tick).
-        crate::process::foreign::on_user_tick(frame, ());
+        // SAFETY: aarch64 passes no FPU area, and `frame` is the one restored
+        // to EL0 when this returns.
+        unsafe { crate::process::foreign::on_user_tick(frame, ()) };
         // A native thread its process redirected (adr/0002-thread-redirect.md);
         // a guest is never marked there, so at most one of the two acts.
-        crate::process::redirect::on_user_tick(frame, ());
+        // SAFETY: as above; the guest hook has returned.
+        unsafe { crate::process::redirect::on_user_tick(frame, ()) };
     }
 }
 

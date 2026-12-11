@@ -25,7 +25,13 @@ use super::USER_VA_MAX;
 use crate::arch::guest::{enter_call, fpu_clean, fpu_keep_into};
 use crate::arch::guest::{tick_enter, tick_hold, TickFpu, TickFrame};
 
-pub fn on_user_tick(frame: &mut TickFrame, fx: TickFpu) {
+/// Called after the tick, for a tick that interrupted user mode.
+///
+/// # Safety
+/// On x86_64 `fx` is the 512-byte FXSAVE area of the timer trampoline, on
+/// this kernel stack and reloaded on the way out of this tick; `frame` is
+/// the register file that same way out restores.
+pub unsafe fn on_user_tick(frame: &mut TickFrame, fx: TickFpu) {
     if !any() || !crate::smp::preempt_enabled() {
         return;
     }
@@ -66,6 +72,6 @@ pub fn on_user_tick(frame: &mut TickFrame, fx: TickFpu) {
     }
     fpu_clean();
     // SAFETY: `frame` and `fx` are the ones the way out of this tick
-    // restores from, still on the kernel stack of this thread.
+    // restores from (the contract of this function).
     unsafe { tick_enter(frame, fx, &to, tls) };
 }

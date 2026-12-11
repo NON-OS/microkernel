@@ -40,7 +40,11 @@ fn body<'a>(src: &'a str, from: &str) -> &'a str {
 
 #[test]
 fn delivery_keeps_then_cleans_then_enters() {
-    in_order(TICK, "pub fn on_user_tick", &["fpu_keep_into(", "fpu_clean();", "tick_enter("]);
+    in_order(
+        TICK,
+        "pub unsafe fn on_user_tick",
+        &["fpu_keep_into(", "fpu_clean();", "tick_enter("],
+    );
 }
 
 #[test]
