@@ -57,10 +57,15 @@ impl Capture {
 
     pub fn finish(self) -> String {
         // A reader ends when its pipe closes, which the end of the program makes so.
-        self.readers.into_iter().for_each(|r| {
-            let _ = r.join();
-        });
-        let bytes = self.out.lock().map(|o| o.clone()).unwrap_or_default();
-        String::from_utf8_lossy(&bytes).into_owned()
+        let lost = self.readers.into_iter().map(|r| r.join()).filter(Result::is_err).count();
+        let (mut text, poisoned) = match self.out.lock() {
+            Ok(o) => (String::from_utf8_lossy(&o).into_owned(), false),
+            Err(p) => (String::from_utf8_lossy(&p.into_inner()).into_owned(), true),
+        };
+        // Whoever reads the output, a model or a person, is told it is cut.
+        if lost > 0 || poisoned {
+            text.push_str("\n(the forge could not read all of this program's output)\n");
+        }
+        text
     }
 }
