@@ -13,7 +13,7 @@ from eth_abi import encode
 from eth_keys import keys
 from eth_utils import keccak, to_checksum_address
 
-from conftest import CAP_CEILING, CAP_START, HERE
+from conftest import CAP_CEILING, CAP_START, HERE, nox_load
 
 SRC = os.path.join(HERE, "..", "src")
 LISTING_T = ["uint8", "uint8", "bytes32", "uint256", "address", "bytes32", "bytes32", "uint256", "bytes32"]
@@ -44,12 +44,12 @@ def build(token, team):
     eoa = str(boa.env.eoa)
     planned = next_address(eoa, 1)
     planned_jury = next_address(eoa, 2)
-    bond = boa.load(os.path.join(HERE, "harness", "bond.vy"), planned, SEAT)
+    bond = nox_load(os.path.join(HERE, "harness", "bond.vy"), planned, SEAT)
     bond.pair_jury(planned_jury, token.address)
-    s = boa.load(os.path.join(SRC, "NoxWorkSettlement.vy"), token.address, bond.address,
+    s = nox_load(os.path.join(SRC, "NoxWorkSettlement.vy"), token.address, bond.address,
                  planned_jury, team, CAP_START, CAP_CEILING, JURY_FEE)
     assert s.address == planned
-    jury = boa.load(os.path.join(SRC, "NoxJury.vy"), bond.address, s.address, [])
+    jury = nox_load(os.path.join(SRC, "NoxJury.vy"), bond.address, s.address, [])
     assert jury.address == planned_jury
     m = Market(token, bond, s, team)
     m.jury = jury

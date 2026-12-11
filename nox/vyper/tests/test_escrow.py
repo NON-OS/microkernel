@@ -16,7 +16,7 @@ from eth_abi import encode
 from eth_utils import keccak
 
 import escrow_kit as ek
-from conftest import CAP_START, EPOCH, SRC, load
+from conftest import CAP_START, EPOCH, SRC, load, nox_load
 
 # boa casts each deposit clone to the source of the forwarder and warns that the
 # the 45 bytes of the clone are not the code of the forwarder, which they are not meant to be.
@@ -80,14 +80,14 @@ def test_the_pinned_forwarder_code_is_the_compiled_one():
 
 def test_the_escrow_takes_only_the_forwarder_that_names_it(token, team):
     with boa.reverts("forwarder code"):
-        boa.load(os.path.join(SRC, "NoxChunkEscrow.vy"), token.address, token.address, team,
+        nox_load(os.path.join(SRC, "NoxChunkEscrow.vy"), token.address, token.address, team,
                  CAP_START, CAP_START)
-    other = boa.load(os.path.join(SRC, "NoxDepositForwarder.vy"), team)
+    other = nox_load(os.path.join(SRC, "NoxDepositForwarder.vy"), team)
     with boa.reverts("not paired"):
-        boa.load(os.path.join(SRC, "NoxChunkEscrow.vy"), token.address, other.address, team,
+        nox_load(os.path.join(SRC, "NoxChunkEscrow.vy"), token.address, other.address, team,
                  CAP_START, CAP_START)
     with boa.reverts("zero address"):
-        boa.load(os.path.join(SRC, "NoxDepositForwarder.vy"), "0x" + "00" * 20)
+        nox_load(os.path.join(SRC, "NoxDepositForwarder.vy"), "0x" + "00" * 20)
 
 
 def test_the_escrow_refuses_a_zero_team_or_a_bad_cap(token, team):

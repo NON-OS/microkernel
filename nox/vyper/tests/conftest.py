@@ -36,8 +36,22 @@ def runs(n):
     return max(n, int(os.environ.get("NOX_DEEP", "0")))
 
 
+_DEPLOYERS = {}
+
+
+def nox_load(path, *args, **kwargs):
+    """boa.load with the compile kept: each source compiles once per process
+    (boa.load_partial) and every later deployment reuses it, so a stateful
+    run that deploys per example does not compile and keep a copy per
+    example."""
+    key = os.path.realpath(path)
+    if key not in _DEPLOYERS:
+        _DEPLOYERS[key] = boa.load_partial(path)
+    return _DEPLOYERS[key].deploy(*args, **kwargs)
+
+
 def load(name, *args):
-    return boa.load(os.path.join(HERE, "harness", name), *args)
+    return nox_load(os.path.join(HERE, "harness", name), *args)
 
 
 @pytest.fixture(autouse=True)

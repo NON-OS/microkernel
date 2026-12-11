@@ -13,7 +13,7 @@ import boa
 import pytest
 from eth_utils import keccak
 
-from conftest import SRC
+from conftest import SRC, nox_load
 
 ANCHORED_TOPIC = keccak(b"Anchored(bytes32,uint8,bytes32,address)")
 A, SCOPE = keccak(b"proof container root"), keccak(b"listing id")
@@ -21,7 +21,7 @@ A, SCOPE = keccak(b"proof container root"), keccak(b"listing id")
 
 @pytest.fixture
 def p():
-    return boa.load(os.path.join(SRC, "NoxProofAnchor.vy"))
+    return nox_load(os.path.join(SRC, "NoxProofAnchor.vy"))
 
 
 def raw_logs(c):

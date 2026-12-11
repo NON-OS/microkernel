@@ -18,7 +18,7 @@ from eth_hash.auto import keccak
 from eth_keys import keys
 
 import p256
-from conftest import SRC, load
+from conftest import SRC, load, nox_load
 from test_bond_tpm import quote, selection
 
 MIN_BOND, CAP_START, CAP_CEILING = 10**18, 10**22, 10**24
@@ -112,8 +112,8 @@ class Kit:
         self.q = quote(b"\x00" * 32)
         self.image = self.image_of(DIGEST)
         self.release = release_id(self.image, RELEASE_SET)
-        self.check = boa.load(os.path.join(SRC, "NoxQuoteCheck.vy"))
-        self.b = boa.load(os.path.join(SRC, "NoxMachineBond.vy"), token.address,
+        self.check = nox_load(os.path.join(SRC, "NoxQuoteCheck.vy"))
+        self.b = nox_load(os.path.join(SRC, "NoxMachineBond.vy"), token.address,
                           self.settlement, self.jury, self.reg.address, self.check.address, [],
                           [self.levels[-1][0]], [self.release] if genesis else [], MIN_BOND,
                           CAP_START, CAP_CEILING)

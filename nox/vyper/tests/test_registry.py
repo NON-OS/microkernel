@@ -24,7 +24,7 @@ from eth_hash.auto import keccak
 from hypothesis import settings, strategies as st
 from hypothesis.stateful import invariant, rule
 
-from conftest import Fresh, SRC, load, runs
+from conftest import Fresh, SRC, load, nox_load, runs
 from market import next_address
 from reference import _deploy_artifact, gate
 
@@ -53,7 +53,7 @@ class World:
                                       self.jury.address, TREASURY, eoa, eoa, FEE, STAKE],
                                       "NoxReleaseRegistry")
         else:
-            self.r = boa.load(os.path.join(SRC, "NoxReleaseRegistry.vy"), self.bond.address,
+            self.r = nox_load(os.path.join(SRC, "NoxReleaseRegistry.vy"), self.bond.address,
                               self.jury.address, FEE, STAKE)
         assert self.r.address == planned
         for i, m in enumerate(MACHINES):

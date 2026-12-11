@@ -21,7 +21,7 @@ from eth_keys import keys
 import p256
 from bond_kit import (CAP_CEILING, CAP_START, DIGEST, MIN_BOND, POSTURE, Kit, leaf,
                       set_history, tree)
-from conftest import SRC, load
+from conftest import SRC, load, nox_load
 from jury_kit import mine_with_hashes
 from market import JURY_FEE, next_address
 from test_bond_tpm import quote
@@ -44,17 +44,17 @@ def deploy(n=N):
     k.q = quote(b"\x00" * 32)
     k.image = k.image_of(DIGEST)
     k.release = k.release_of(DIGEST)
-    check = boa.load(os.path.join(SRC, "NoxQuoteCheck.vy"))
+    check = nox_load(os.path.join(SRC, "NoxQuoteCheck.vy"))
     eoa = str(boa.env.eoa)
     bond_at, s_at, jury_at, reg_at = (next_address(eoa, i) for i in range(4))
     team = boa.env.generate_address("team")
-    k.b = boa.load(os.path.join(SRC, "NoxMachineBond.vy"), k.token.address, s_at,
+    k.b = nox_load(os.path.join(SRC, "NoxMachineBond.vy"), k.token.address, s_at,
                    jury_at, reg_at, check.address, [], [k.levels[-1][0]], [k.release], MIN_BOND, CAP_START,
                    CAP_CEILING)
-    k.s = boa.load(os.path.join(SRC, "NoxWorkSettlement.vy"), k.token.address, k.b.address,
+    k.s = nox_load(os.path.join(SRC, "NoxWorkSettlement.vy"), k.token.address, k.b.address,
                    jury_at, team, CAP_START, CAP_CEILING, JURY_FEE)
-    k.jury = boa.load(os.path.join(SRC, "NoxJury.vy"), k.b.address, k.s.address, [reg_at])
-    k.reg = boa.load(os.path.join(SRC, "NoxReleaseRegistry.vy"), k.b.address, k.jury.address,
+    k.jury = nox_load(os.path.join(SRC, "NoxJury.vy"), k.b.address, k.s.address, [reg_at])
+    k.reg = nox_load(os.path.join(SRC, "NoxReleaseRegistry.vy"), k.b.address, k.jury.address,
                      FEE, STAKE)
     assert (k.b.address, k.s.address, k.jury.address, k.reg.address) == (bond_at, s_at, jury_at, reg_at)
     return k

@@ -13,7 +13,7 @@ import pytest
 from boa.contracts.abi.abi_contract import ABIContractFactory
 from eth_abi import encode
 
-from conftest import CAP_START, HERE
+from conftest import CAP_START, HERE, nox_load
 from market import SEAT, Market, build, next_address
 
 ARTIFACT = os.path.join(HERE, "..", "..", "package", "contracts", "out",
@@ -48,7 +48,7 @@ def build_reference(token, treasury):
         art = json.load(f)
     eoa = str(boa.env.eoa)
     planned = next_address(eoa, 1)
-    bond = boa.load(os.path.join(HERE, "harness", "bond.vy"), planned, SEAT)
+    bond = nox_load(os.path.join(HERE, "harness", "bond.vy"), planned, SEAT)
     args = encode(
         ["address", "address", "address", "address", "address", "address", "uint16",
          "uint256", "uint256"],
@@ -84,7 +84,7 @@ def build_reference_court(token, team, jury_fee):
     eoa = str(boa.env.eoa)
     planned = next_address(eoa, 1)
     planned_jury = next_address(eoa, 2)
-    bond = boa.load(os.path.join(HERE, "harness", "bond.vy"), planned, SEAT)
+    bond = nox_load(os.path.join(HERE, "harness", "bond.vy"), planned, SEAT)
     bond.pair_jury(planned_jury, token.address)
     s = _deploy_artifact(ARTIFACT, ["address", "address", "address", "address", "address",
                                     "address", "uint16", "uint256", "uint256"],

@@ -15,7 +15,7 @@ import pytest
 from eth_utils import keccak
 
 import bounty_kit as bk
-from conftest import SRC, load
+from conftest import SRC, load, nox_load
 
 REWARD = 10**20 + 11
 DAY = bk.DAY
@@ -94,7 +94,7 @@ def test_construction_pairs_with_the_bond_and_the_jury(token, other):
         bond.set_client(at, client)
         bond.pair_jury(jury.address if bond_jury else other, token.address)
         jury.name_clients([other, at] if named else [other])
-        return at, lambda: boa.load(path, bond.address, jury.address, 1)
+        return at, lambda: nox_load(path, bond.address, jury.address, 1)
 
     for kw, why in ((dict(client=False), "not paired"),
                     (dict(bond_jury=False), "not paired"), (dict(named=False), "not paired")):

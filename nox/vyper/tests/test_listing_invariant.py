@@ -24,7 +24,7 @@ from eth_utils import keccak
 from hypothesis import event, settings, strategies as st
 from hypothesis.stateful import invariant, rule
 
-from conftest import Fresh, SRC, load, runs
+from conftest import Fresh, SRC, load, nox_load, runs
 from test_listing_registry import listing_id, raw_logs, read_published, release_id
 
 KEYS = [b"\x01" * 32, b"\x02" * 32]
@@ -47,7 +47,7 @@ class Registry(Fresh):
         for mid, op in zip(self.mids, self.ops):
             self.bond.enrol(mid, op, b"\x01" * 32, 10**18)
         self.stranger = boa.env.generate_address("inv-stranger")
-        self.r = boa.load(os.path.join(SRC, "NoxListingRegistry.vy"), self.bond.address)
+        self.r = nox_load(os.path.join(SRC, "NoxListingRegistry.vy"), self.bond.address)
         self.active = [True] * M
         # (lid, rid) -> [hash, machine, block of the latest publish, withdrawn, uri]
         self.rows = {}

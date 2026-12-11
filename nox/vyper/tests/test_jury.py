@@ -12,7 +12,7 @@ import boa
 import pytest
 from hypothesis import HealthCheck, given, settings, strategies as st
 
-from conftest import fund, load
+from conftest import fund, load, nox_load
 from jury_kit import DAY, SEAT, build_court, mine_with_hashes, outcome_spec, vote_all
 from market import SRC
 
@@ -36,7 +36,7 @@ def test_pairing_refused(token):
     bond = load("bond.vy", sink.address, SEAT)
     bond.pair_jury(boa.env.generate_address("other"), token.address)
     with boa.reverts("not paired"):
-        boa.load(os.path.join(SRC, "NoxJury.vy"), bond.address, sink.address, [])
+        nox_load(os.path.join(SRC, "NoxJury.vy"), bond.address, sink.address, [])
 
 
 def test_only_paired_opener(court):
