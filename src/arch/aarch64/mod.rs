@@ -30,6 +30,7 @@ pub mod acpi;
 pub mod apple;
 pub mod asm;
 pub mod boot;
+pub mod boot_cell;
 mod constants;
 pub mod context;
 pub mod cpu;

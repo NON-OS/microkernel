@@ -18,7 +18,8 @@
 //! backend to bring up (`arch::fdt::find::dart`). Set once; a second call
 //! changes nothing.
 
-use spin::Once;
+// Pre-MMU safe: no atomic swap while the boot CPU runs untranslated.
+use crate::arch::aarch64::boot_cell::BootOnce as Once;
 
 use crate::arch::fdt::find::dart::Darts;
 use crate::arch::fdt::FdtError;

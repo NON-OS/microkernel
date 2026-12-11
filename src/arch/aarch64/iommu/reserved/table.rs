@@ -17,7 +17,8 @@
 //! What boot keeps: the entries, and the tree's reserved-memory regions a
 //! reserved range's physical span must lie in.
 
-use spin::Once;
+// Pre-MMU safe: no atomic swap while the boot CPU runs untranslated.
+use crate::arch::aarch64::boot_cell::BootOnce as Once;
 
 use super::lookup::collect;
 use crate::arch::fdt::find::reserved_dma::{TreeRange, MAX_TREE_RANGES};

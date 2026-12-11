@@ -22,7 +22,8 @@
 
 use core::ptr::{read_volatile, write_volatile};
 
-use spin::Once;
+// Pre-MMU safe: no atomic swap while the boot CPU runs untranslated.
+use crate::arch::aarch64::boot_cell::BootOnce as Once;
 
 use super::wdt::{Wdt, WdtRegs, RESET_WAIT_MS, WINDOW_LEN};
 use crate::arch::aarch64::mmu::pointer::device;

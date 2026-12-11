@@ -20,7 +20,8 @@
 //! the serial port where its shared buffer and RTKit buffers lie, which is how the SMC SRAM of the M5 is found;
 //! nothing else wakes the SMC until power-off through it is proven.
 
-use spin::Once;
+// Pre-MMU safe: no atomic swap while the boot CPU runs untranslated.
+use crate::arch::aarch64::boot_cell::BootOnce as Once;
 
 use crate::arch::fdt::FdtError;
 

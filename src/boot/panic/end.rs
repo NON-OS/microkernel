@@ -28,6 +28,13 @@ static STAGE: AtomicU64 = AtomicU64::new(IDLE);
 
 /// Take the path; `paint` runs only for the CPU that takes it first.
 pub(crate) fn end(paint: impl FnOnce()) -> ! {
+    // Before translation (aarch64 boot) every access is Device memory, where
+    // an Apple core refuses the claim below: one CPU runs, so say and stop.
+    #[cfg(target_arch = "aarch64")]
+    if !crate::arch::aarch64::boot_cell::translated() {
+        paint();
+        crate::arch::aarch64::cpu::halt()
+    }
     let me = crate::arch::cpu::get_cpu_id() as u64 + 1;
     let claim =
         STAGE.compare_exchange(IDLE, word(STOPPING, me), Ordering::AcqRel, Ordering::Acquire);
