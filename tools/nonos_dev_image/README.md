@@ -1,0 +1,50 @@
+# `nonos-dev-image`: a development image with no real key
+
+A development image to boot and test, in minutes, with no real key.
+
+```
+tools/nonos-dev-image [--profile qemu]
+tools/nonos-dev-image --keys-only        the copy and its keys, no image
+tools/nonos-dev-image --nsh              with the nsh host capsules
+tools/nonos-dev-image --offline          no package mirror, no source recipes
+tools/nonos-dev-image --tide             with engine.tide, the Tide engine
+```
+
+With the package mirror on, the guest of the copy fetches it from the relay
+of the host at 10.0.2.2:8080, as it fetches the packages of Alpine. The
+kernel of the copy pairs the SimpleX window with the listing of its core
+under the throwaway market operator of the copy, which signs the catalogue
+of the copy.
+
+It builds the development twin of the profile (`<profile>-dev`: the same
+kernel features, path-only attestation, the development policy of the
+loader) and seals it with throwaway keys, the ones the boot smoke of CI
+makes. All of it happens in a copy of this checkout under `target/dev/tree`,
+so the throwaway keys are made there and only there, and the release keys
+beside a real checkout are never read. The image is
+`target/dev/tree/target/release/<profile>-dev/nonos.img`; `make dev-boot`
+boots it.
+
+A development image is never a release: its gates take a capsule on its
+Merkle path without the STARK proof, its loader carries the development
+override, and the seal refuses to seal it for release.
+
+## Layout
+
+The script keeps the command and its gates, which
+`scripts/check_copy_only_features.py` reads in its text. The helpers live
+here, one concern per module, and each reads `ROOT` and `TREE` from
+`paths` when it runs:
+
+| Module | Concern |
+|---|---|
+| `paths.py` | the checkout, the copy, build limits, running a command |
+| `place.py` | the link from the checkout to the copy outside it |
+| `tree.py` | what the copy holds, and its commits |
+| `trust.py` | the throwaway keys, and the SimpleX core key the kernel pins |
+| `features.py` | features added to the copy alone, each behind its gate |
+| `devkit.py` | the nsh host capsules and the records of the devkit |
+| `network.py` | the package mirror: the relay of the host, or offline |
+| `sources.py` | the content of the source recipes |
+| `drive.py` | the packages drive of `--rust-drive` |
+| `cli.py` | the command line |

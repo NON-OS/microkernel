@@ -49,7 +49,7 @@ class Tracked(unittest.TestCase):
         (repo / "deleted.rs").unlink()
         (repo / "untracked.rs").write_text("x\n")
         (repo / "ignored.rs").write_text("x\n")
-        self.t.ROOT = repo
+        self.t.ROOT = self.t.paths.ROOT = repo
 
     def tearDown(self):
         self.dir.cleanup()
@@ -65,7 +65,7 @@ class Tracked(unittest.TestCase):
         with tempfile.TemporaryDirectory() as copy:
             copy = Path(copy)
             (copy / "kept.rs").write_text("x\n")
-            self.t.TREE = copy
+            self.t.paths.TREE = copy
             listed = self.t.tracked()
             self.assertIn("untracked.rs", listed)
             self.assertEqual(self.t.in_copy(listed), ["kept.rs"])

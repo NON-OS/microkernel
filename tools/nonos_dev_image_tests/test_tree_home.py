@@ -54,8 +54,8 @@ class TreeHome(unittest.TestCase):
         (self.checkout / ".cargo").mkdir(parents=True)
         shutil.copy2(CONFIG, self.checkout / ".cargo/config.toml")
         shutil.copy2(TOOLCHAIN, self.checkout / "rust-toolchain.toml")
-        self.t.ROOT = self.checkout
-        self.t.TREE = self.checkout / "target/dev/tree"
+        self.t.paths.ROOT = self.checkout
+        self.t.TREE = self.t.paths.TREE = self.checkout / "target/dev/tree"
         self.cache = base / "cache"
         self.env = os.environ.get("XDG_CACHE_HOME")
         os.environ["XDG_CACHE_HOME"] = str(self.cache)

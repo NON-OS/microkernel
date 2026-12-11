@@ -23,14 +23,14 @@ import re
 NAMES = re.compile(r"devnet\W{1,6}market|\bdev_market\b")
 
 # What an image, a release seal or a release capsule build reads. The host
-# proofs (userland/*_proofs, nonos-mk/tests) and the catalogue tool's tests build no image, and the crate
+# proofs (userland/*_proofs, nonos-mk/tests) and the tests of the catalogue tool build no image, and the crate
 # input table lists their files without reading them.
 PLACES = ("Makefile", "nonos.toml", "flake.nix", "mk/", "nonos-mk/", "nonos-ci/", ".github/",
           "tools/nix/", "tools/nonos_seal/", "tools/nonos-market-", "tools/nonos_market_catalogue/",
           "tools/nonos-qwen-tier.py", "tools/nonos_qwen_tier/", "userland/", "nonos-data/")
 UNREAD = ("nonos-mk/tests/", "tools/nix/inputs.json", "tools/nonos_market_catalogue/test_")
 PROOFS = re.compile(r"^userland/[^/]+_proofs/")
-# The seal's one gate, and the module behind it.
+# The one gate of the seal, and the module behind it.
 GATE = "tools/nonos_seal/market.py"
 READER = "tools/nonos_seal/dev_market.py"
 
@@ -42,7 +42,7 @@ PINS = [
     (READER, 'if os.path.isfile(checkout) and open(checkout, "rb").read() == key:'),
     ("tools/nonos_seal/__main__.py", '    capsules.DEVELOPMENT = not cfg["release"]\n'),
     ("tools/nonos_seal/capsules.py", "\nDEVELOPMENT = False\n"),
-    ("tools/nonos-dev-image", 'TREE = ROOT / "target/dev/tree"\n'),
+    ("tools/nonos_dev_image/paths.py", 'TREE = ROOT / "target/dev/tree"\n'),
 ]
 
 
