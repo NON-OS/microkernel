@@ -37,6 +37,7 @@ mod clock;
 mod gate;
 mod image;
 mod inputs;
+mod ipc;
 mod ring;
 mod stark;
 mod stats;
@@ -61,4 +62,5 @@ fn main() {
     clock::run(gate_ns);
     ring::run();
     audit::run();
+    ipc::run();
 }

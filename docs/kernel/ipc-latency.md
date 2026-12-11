@@ -1,0 +1,46 @@
+# IPC and syscall gate: record figures
+
+Part of [IPC](ipc.md).
+
+The figures the kernel IPC and system call paths are held to, measured on
+the host by `tools/nonos-launch-bench`. Each phase runs the source of the kernel, mounted by path, so the timed code is the code that ships. A host
+figure has no trap into the kernel, no scheduler, no guest memory and no
+other load: it ranks changes against each other and is the floor a NONOS
+boot adds its trap and switch costs to. It is not a time measured on a NONOS
+boot.
+
+## Record
+
+Measured on an Intel Xeon at 2.30 GHz, 4 CPUs, release build, at
+`f81dce380d`. The median is over 31 runs; one run is the count shown.
+
+| Path | Median | p90 | Count per run | What one unit is |
+|---|---|---|---|---|
+| IPC call and reply, capability core | 53 ns | 56 ns | 100 000 | the receive of a server, the call of a client, the server poll and reply, the poll of the client for the reply |
+| IPC one-way send, capability core | 37 ns | 38 ns | 100 000 | the receive of a server, a client send that meets it, the poll of the server |
+| Syscall gate, default build | 18.9 ns | | 2 000 000 | registry lookup, capability decision, witness and audit name for one call, modelled from its timed parts |
+| Syscall gate, token MAC on every call | 723.4 ns | | 2 000 000 | as above with `nonos-syscall-token-mac-every-call` |
+| `MkTimeMonotonic`, gate and handler | 35.0 ns | | 5 000 000 | the gate and the handler body, without the trap |
+
+The IPC rows run `src/capabilities/core/rendezvous.rs` and its outcome poll
+through `tools/nonos-launch-bench/src/ipc.rs`, which checks every outcome,
+so a refused step is never timed as a fast one. The gate rows are the
+bench `gate` phase (`tools/nonos-launch-bench/src/gate.rs`) and its
+`clock` phase.
+
+## Measuring again
+
+```
+cargo run --release --manifest-path tools/nonos-launch-bench/Cargo.toml -- .
+```
+
+The `ipc` table is the last one printed. A change to the rendezvous of the core,
+the gate or the clock path records its new figures here, with the commit
+measured at and the machine.
+
+## Limits
+
+- The trap and return, the context switch and the copies to and from user
+  memory are not in these figures. On hardware they add to them.
+- One machine, one run. A change smaller than the spread between the median
+  and the p90 is not a measured change.

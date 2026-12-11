@@ -19,9 +19,13 @@ median and p90 over the repeats. Every figure is labelled `host`.
 | clock | libc clock-page read against the host parts of MkTimeMonotonic |
 | ring | a `nonos_surface` record sent and received, and bells per stream |
 | audit | the syscall audit record from four threads, shared ring against per-CPU |
+| ipc | an endpoint call and reply, and a one-way send, through the capability core (`src/capabilities/core`) |
 
 It mounts the kernel and the sources of libc for each phase (`src/crypto`,
-`src/syscall` and the rest), so the timed code is the code that ships.
+`src/syscall` and the rest), so the timed code is the code that ships. The
+capability core is mounted by the library of the crate (`src/lib.rs`), public, so
+the binary uses it with nothing left unused. The recorded figures are in
+[docs/kernel/ipc-latency.md](../../docs/kernel/ipc-latency.md).
 
 ## Build and test
 

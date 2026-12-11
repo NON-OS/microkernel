@@ -8,6 +8,7 @@ How a [capsule](../overview/glossary-boot-root-record.md#capsule) sends a messag
 - [Who may send to whom](ipc-who-may-send.md)
 - [Blocking, timeouts and errors](ipc-blocking-errors.md)
 - [Exit, unused code and tests](ipc-exit-tests.md)
+- [Record figures: IPC and the syscall gate](ipc-latency.md)
 
 ## The model
 
