@@ -26,7 +26,7 @@
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicU8, Ordering};
 
-use nonos_libc::{mk_args, slice::bytes::args_into};
+use nonos_libc::{slice::bytes::args_into};
 
 use super::launch::Launch;
 
@@ -64,7 +64,7 @@ pub(super) fn requested(max_image: u32) -> Option<Option<Launch>> {
 
 /// The arguments of this capsule, NUL-separated, in a buffer the kernel sized.
 fn args() -> Option<Vec<u8>> {
-    let n = usize::try_from(mk_args(core::ptr::null_mut(), 0)).ok()?;
+    let n = usize::try_from(args_into(&mut [])).ok()?;
     let mut buf = alloc::vec![0u8; n];
     let got = usize::try_from(args_into(&mut buf[..n])).ok()?;
     buf.truncate(got.min(n));
