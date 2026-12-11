@@ -48,6 +48,6 @@ pub fn cycle() -> Layout {
     let name = next.name();
     msg[21] = name[0];
     msg[22] = name[1];
-    let _ = nonos_libc::slice::bytes::debug_line(&msg);
+    let _ = nonos_libc::slice::debug_held::debug_line_if_held(&msg);
     next
 }

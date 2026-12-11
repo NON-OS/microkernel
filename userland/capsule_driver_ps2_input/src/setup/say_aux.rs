@@ -55,7 +55,7 @@ pub(super) fn say_dropped(n: u32) {
         end += 1;
     }
     line[end] = b'\n';
-    let _ = nonos_libc::slice::bytes::debug_line(&line[..end + 1]);
+    let _ = nonos_libc::slice::debug_held::debug_line_if_held(&line[..end + 1]);
 }
 
 /// The refusal in one write, built on the stack (the proofs build has no
@@ -68,5 +68,5 @@ fn say_off(why: &[u8]) {
     line[..HEAD.len()].copy_from_slice(HEAD);
     line[HEAD.len()..end].copy_from_slice(why);
     line[end] = b'\n';
-    let _ = nonos_libc::slice::bytes::debug_line(&line[..end + 1]);
+    let _ = nonos_libc::slice::debug_held::debug_line_if_held(&line[..end + 1]);
 }

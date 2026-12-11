@@ -25,7 +25,7 @@
 mod on {
     use core::sync::atomic::{AtomicU64, Ordering};
 
-    use nonos_libc::debug::slice::bytes::debug_line;
+    use nonos_libc::slice::debug_held::debug_line_if_held;
     use nonos_libc::time::mk_uptime_ms;
 
     static FRAMES: AtomicU64 = AtomicU64::new(0);
@@ -47,7 +47,7 @@ mod on {
         write_u64(&mut line[18..24], n);
         write_u64(&mut line[31..37], total / n);
         write_u64(&mut line[43..49], total);
-        debug_line(line.as_ref());
+        debug_line_if_held(line.as_ref());
     }
 
     fn write_u64(field: &mut [u8], mut v: u64) {

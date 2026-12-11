@@ -23,7 +23,7 @@
 
 use super::wait::{wait_input_clear, CTL_TIMEOUT_MS};
 use crate::constants::{CTL_ENABLE_KBD, STATUS_OFFSET};
-use nonos_libc::{slice::bytes::debug_line, mk_pio_write};
+use nonos_libc::{mk_pio_write, slice::debug_held::debug_line_if_held};
 
 /// Send 0xAE and say on the console whether the keyboard port is back on.
 pub fn restore_keyboard(grant_id: u64) {
@@ -34,5 +34,5 @@ pub fn restore_keyboard(grant_id: u64) {
     } else {
         b"[driver_ps2] keyboard port could not be turned back on: controller busy\n"
     };
-    let _ = debug_line(&line);
+    let _ = debug_line_if_held(&line);
 }

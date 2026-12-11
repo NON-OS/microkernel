@@ -45,6 +45,12 @@ pub fn attest_status_into(o: &mut crate::AttestStatus) -> i64 {
     crate::mk_attest_status(o)
 }
 pub mod slice {
+    /// the debug_held of libc, as a process that holds Debug answers it.
+    pub mod debug_held {
+        pub fn debug_line_if_held(l: &[u8]) -> i64 {
+            super::bytes::debug_line(l)
+        }
+    }
     pub mod bytes {
         pub fn debug_line(l: &[u8]) -> i64 {
             if l.is_empty() {
