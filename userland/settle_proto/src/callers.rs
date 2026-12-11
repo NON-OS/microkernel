@@ -20,8 +20,9 @@
 //! sender pid owns, as the meter decides; pure, the capsule supplies
 //! `owner_of`.
 
+use crate::ops::OP_SETTLE;
 use crate::ops::{OP_BROADCAST, OP_CHANNEL_STATE, OP_FETCH, OP_GAS, OP_HEALTHCHECK};
-use crate::ops::{OP_DELIVERED, OP_INTENT, OP_LISTING, OP_OPENED, OP_READ, OP_SETTLE};
+use crate::ops::{OP_DELIVERED, OP_INTENT, OP_LISTING, OP_OPENED, OP_PURCHASED, OP_READ};
 
 const W0: &[u8] = b"app.nonos_wallet";
 const W1: &[u8] = b"app.nonos_wallet.1";
@@ -43,6 +44,7 @@ pub fn callers(op: u16) -> Option<&'static [&'static [u8]]> {
         OP_HEALTHCHECK => None,
         OP_BROADCAST => Some(&BROADCASTERS),
         OP_CHANNEL_STATE | OP_GAS | OP_OPENED | OP_READ | OP_INTENT => Some(&READERS),
+        OP_PURCHASED => Some(&READERS),
         // Settle checks the list of each FETCH form (fetch_callers).
         OP_FETCH => Some(&ALL_FETCHERS),
         OP_LISTING => Some(&FETCHERS),

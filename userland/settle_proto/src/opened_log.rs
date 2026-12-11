@@ -30,12 +30,12 @@ pub const CHANNEL_OPENED_TOPIC: [u8; 32] = [
     0x07, 0xf6, 0x52, 0xa7, 0x36, 0x39, 0x8c, 0x62, 0xc8, 0x84, 0xfb, 0xc0, 0xab, 0x41, 0xc3, 0x69,
 ];
 
-fn addr(w: &[u8]) -> Option<[u8; 20]> {
+pub(crate) fn addr(w: &[u8]) -> Option<[u8; 20]> {
     w.get(..12)?.iter().all(|b| *b == 0).then(|| fixed(w, 12))?
 }
 
 /// A word holding at most `bytes` (up to 16) bytes of value: the rest zero.
-fn num(w: &[u8], bytes: usize) -> Option<u128> {
+pub(crate) fn num(w: &[u8], bytes: usize) -> Option<u128> {
     let high = 32usize.checked_sub(bytes.min(16))?;
     let low = u128::from_be_bytes(fixed(w, 16)?);
     w.get(..high)?.iter().all(|b| *b == 0).then_some(low)

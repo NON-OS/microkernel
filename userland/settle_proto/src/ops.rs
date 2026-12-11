@@ -42,6 +42,9 @@ pub const OP_SETTLE: u16 = 10;
 pub const OP_LISTING: u16 = 11;
 /// The key of an order from the Delivered log of the escrow, for payment (v1.4.46).
 pub const OP_DELIVERED: u16 = 12;
+/// The Purchased event a transaction emitted on NoxWorkSettlement: the proof
+/// of a paid install (Purchased). EAGAIN while unmined, ENOENT if none.
+pub const OP_PURCHASED: u16 = 13;
 
 /// The largest raw transaction BROADCAST takes.
 pub const MAX_RAW_TX: usize = 128 * 1024;

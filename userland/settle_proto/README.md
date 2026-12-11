@@ -18,12 +18,16 @@ shared by settle and its callers, the meter first. `no_std`, alloc only.
     never names `to` or calldata; `view_calldata` holds each argument word to
     its form (an address, a uint8, a uint64, a word);
   - 8 INTENT (`Intent`, `Quote`): `kind_of` checks the calldata selector
-    belongs to one of `KINDS` (1 Approve to 17 WithdrawCredit), and
+    belongs to one of `KINDS` (1 Approve to 29, those of the work jury), and
     `approve_spender` reads the spender of an approve. `padded` is the estimate
     times 6/5;
   - 9 FETCH (`Fetch`, `Page`): 0 RELEASE (an https url, `https_target`, and
     the releaseHash), 2 PAGE (the releaseHash and an offset), 1 ESCROW.
-    A page is at most 60 KiB, a release at most 1 MiB.
+    A page is at most 60 KiB, a release at most 1 MiB;
+  - 13 PURCHASED (`Purchased`): the Purchased event of a transaction on
+    NoxWorkSettlement, the proof of a paid install, EAGAIN while unmined
+    and ENOENT without one. `Purchased::from_log` reads it strictly: an
+    escrow flag other than 0 or 1, or an address with high bits, is none.
 - Statuses: the Linux errnos settle answers, EIO for two hosts that disagree
   and ENETDOWN for a route that is down (settle never goes Direct).
 - Every view and the selector of every kind is pinned by a test against its
