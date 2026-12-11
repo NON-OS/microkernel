@@ -11,7 +11,7 @@ under `tools/nonos-install-mac/src/`.
     sudo nonos-install-mac stage --from <https URL or directory> --sha256 <hex>
     sudo nonos-install-mac verify --from <https URL or directory> --sha256 <hex>
     sudo nonos-install-mac uninstall [--adopt-user-record]
-    sudo nonos-install-mac partition --data-gb <GiB, 0 for none>
+    sudo nonos-install-mac partition
 
 `partition` exists only in the partition build. `--dev-trust <dir>`
 exists only in the development build. `--from` names a directory, or an

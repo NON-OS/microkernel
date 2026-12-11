@@ -65,7 +65,7 @@ fn partitions_are_adopted_only_as_macos_store_and_its_nonos_areas() {
     use crate::flow_partition::partition;
     let mut mac = Recorded::m5();
     let before = mac.parts.clone();
-    partition(&mut mac, 0, REC, 1_796_472_000).unwrap();
+    partition(&mut mac, REC, 1_796_472_000).unwrap();
     let real = crate::record::parse(&mac.files[REC]).unwrap();
     let uuid = |f: &dyn Fn(&crate::disks::Partition) -> bool| {
         mac.parts.iter().find(|p| f(p)).unwrap().uuid.clone()

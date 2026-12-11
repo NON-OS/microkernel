@@ -5,7 +5,7 @@
 //!     sudo nonos-install-mac prepare [--go-on-without-backup]
 //!     sudo nonos-install-mac stage --from <release URL or directory> --sha256 <boot.bin SHA-256>
 //!     sudo nonos-install-mac verify --from <release URL or directory> --sha256 <boot.bin SHA-256>
-//!     sudo nonos-install-mac partition --data-gb <GiB>   (the partition feature)
+//!     sudo nonos-install-mac partition   (the partition feature)
 //!     sudo nonos-install-mac uninstall [--adopt-user-record]
 //!
 //! `prepare` adds the NONOS volume beside macOS; macOS is then installed
@@ -76,7 +76,7 @@ use std::path::Path;
 const USAGE: &str = "usage: sudo nonos-install-mac prepare [--go-on-without-backup]
        sudo nonos-install-mac stage --from <release URL or directory> --sha256 <hex>
        sudo nonos-install-mac verify --from <release URL or directory> --sha256 <hex>
-       sudo nonos-install-mac partition --data-gb <GiB, 0 for none> (builds with the partition feature)
+       sudo nonos-install-mac partition   (builds with the partition feature)
        sudo nonos-install-mac uninstall [--adopt-user-record]";
 
 #[cfg(not(test))]
@@ -140,16 +140,11 @@ fn main() {
         }
         #[cfg(feature = "partition")]
         Some("partition") => {
-            let gib = value(&args, "--data-gb").and_then(|g| g.parse::<u64>().ok());
-            let Some(data) = gib.and_then(|g| g.checked_mul(1 << 30)) else {
-                eprintln!("{USAGE}");
-                std::process::exit(2);
-            };
             let Some(now) = local_now() else {
                 eprintln!("cannot read the clock or the time zone");
                 std::process::exit(2);
             };
-            flow_partition::partition(&mut mac, data, &record_at, now)
+            flow_partition::partition(&mut mac, &record_at, now)
         }
         _ => {
             eprintln!("{USAGE}");

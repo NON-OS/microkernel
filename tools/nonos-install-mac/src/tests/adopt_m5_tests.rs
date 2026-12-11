@@ -52,7 +52,7 @@ fn the_decoy_or_a_user_volume_renamed_nonos_is_never_adopted() {
 fn a_copy_that_drops_roots_partition_lines_is_never_adopted() {
     use crate::flow_partition::partition;
     let mut mac = Recorded::m5();
-    partition(&mut mac, 0, REC, 1_796_472_000).unwrap();
+    partition(&mut mac, REC, 1_796_472_000).unwrap();
     let root = parse(&mac.files[ROOT_RECORD]).unwrap();
     for user in [
         Record { store: None, store_size: None, boot: None, ..root.clone() },
@@ -73,7 +73,7 @@ fn a_copy_that_drops_roots_partition_lines_is_never_adopted() {
 fn without_a_store_line_macos_must_be_back_to_its_size() {
     use crate::flow_partition::partition;
     let mut mac = Recorded::m5();
-    partition(&mut mac, 0, REC, 1_796_472_000).unwrap();
+    partition(&mut mac, REC, 1_796_472_000).unwrap();
     let root = parse(&mac.files[ROOT_RECORD]).unwrap();
     mac.parts.retain(|p| p.content != crate::disks::BOOT_TYPE);
     let store = Record { store: None, store_size: None, boot: None, ..root.clone() };
@@ -89,7 +89,7 @@ fn without_a_store_line_macos_must_be_back_to_its_size() {
 fn a_store_size_below_the_live_store_is_never_adopted() {
     use crate::flow_partition::partition;
     let mut mac = Recorded::m5();
-    partition(&mut mac, 0, REC, 1_796_472_000).unwrap();
+    partition(&mut mac, REC, 1_796_472_000).unwrap();
     let real = parse(&mac.files[REC]).unwrap();
     mac.files.remove(ROOT_RECORD);
     mac.files.insert(

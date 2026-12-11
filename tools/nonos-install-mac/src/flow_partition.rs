@@ -19,12 +19,7 @@ use crate::record::Record;
 
 /// `local_now` is the local time of the Mac (disks.rs `local_seconds`), which
 /// The backup names of Time Machine are in.
-pub fn partition<M: Mac>(
-    mac: &mut M,
-    data: u64,
-    record_at: &str,
-    local_now: u64,
-) -> Result<(), Stop> {
+pub fn partition<M: Mac>(mac: &mut M, record_at: &str, local_now: u64) -> Result<(), Stop> {
     let mut record = crate::records::load(mac, record_at)?.unwrap_or_default();
     if record.store.is_some() || record.store_size.is_some() {
         // Recorded before the shrink: a run that stopped in or after it
@@ -70,7 +65,7 @@ pub fn partition<M: Mac>(
         ));
         return Err(Stop::Refused(Refusal::AlreadyThere(p.device.clone())));
     }
-    let new_size = plan(&store, c.free, data, MIN_FREE)
+    let new_size = plan(&store, c.free, MIN_FREE)
         .ok_or(Stop::Refused(Refusal::TooLittleFree { free: c.free }))?;
     let view = default_view(mac, &cs)?;
     // The store and the size to come back to, on record before anything
@@ -95,7 +90,7 @@ pub fn partition<M: Mac>(
         }
         return Err(Stop::Command("diskutil apfs resizeContainer"));
     }
-    let added = areas(mac, &store, data, record_at, &mut record);
+    let added = areas(mac, &store, record_at, &mut record);
     // Whatever happened after the shrink, the group of macOS is read again, and
     // a stop says the container is still shrunk and how to restore it.
     let same = list(mac, "after").and_then(|after| default_view(mac, &after)).map(|v| v == view);

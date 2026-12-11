@@ -8,7 +8,7 @@
 //! uninstall, or, when the record cannot hold it, the exact commands.
 //! `disks` is the partition list both halves read afresh each time.
 
-use crate::disks::{partitions, whole, Partition, BOOT_SIZE, BOOT_TYPE, DATA_TYPE};
+use crate::disks::{partitions, whole, Partition, BOOT_SIZE, BOOT_TYPE, DATA_SIZE, DATA_TYPE};
 use crate::flow::{plist, Stop};
 use crate::mac::Mac;
 use crate::record::Record;
@@ -97,12 +97,11 @@ fn add<M: Mac>(mac: &mut M, after: &str, kind: &str, size: u64) -> Result<Partit
     }
 }
 
-/// After the shrink: record the store, then add and record the boot area
-/// and, when asked, the data area after it.
+/// After the shrink: add and record the boot area, then the data area after
+/// it, each on record as soon as it exists.
 pub fn areas<M: Mac>(
     mac: &mut M,
     store: &Partition,
-    data: u64,
     record_at: &str,
     record: &mut Record,
 ) -> Result<Partition, Stop> {
@@ -110,10 +109,8 @@ pub fn areas<M: Mac>(
     let boot = add(mac, &store.device, BOOT_TYPE, BOOT_SIZE)?;
     let next = Record { boot: Some(boot.uuid.clone()), ..record.clone() };
     save(mac, record_at, record, next)?;
-    if data > 0 {
-        let d = add(mac, &boot.device, DATA_TYPE, data)?;
-        let next = Record { data: Some(d.uuid.clone()), ..record.clone() };
-        save(mac, record_at, record, next)?;
-    }
+    let d = add(mac, &boot.device, DATA_TYPE, DATA_SIZE)?;
+    let next = Record { data: Some(d.uuid.clone()), ..record.clone() };
+    save(mac, record_at, record, next)?;
     Ok(boot)
 }

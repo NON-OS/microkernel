@@ -47,9 +47,9 @@ fn every_partition_stop_names_its_commands_with_sudo() {
             2 => mac.resize_fails = true,
             _ => mac.list_fails_after_add = true,
         }
-        assert!(partition(&mut mac, 0, REC, NOW).is_err());
+        assert!(partition(&mut mac, REC, NOW).is_err());
         // A second run, refused on the record the first left.
-        let _ = partition(&mut mac, 0, REC, NOW);
+        let _ = partition(&mut mac, REC, NOW);
         logs.extend(mac.logged);
     }
     assert!(logs.iter().any(|l| l.contains("sudo diskutil")), "{logs:?}");

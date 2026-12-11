@@ -77,8 +77,10 @@ against the disk before writing root (`adopt.rs`).
 ## The partition build
 
 `partition` (`flow_partition.rs`) shrinks the container of macOS with `diskutil
-apfs resizeContainer` and adds a raw GPT boot area, 4 GiB, and a data area
-if asked (`disks.rs`). It refuses without a backup completed today or
+apfs resizeContainer` and adds two raw GPT partitions after it: the boot
+area, 4 GiB, and the data area, 128 GiB (`BOOT_SIZE` and `DATA_SIZE` in
+`disks.rs`). Both sizes are fixed; neither is taken from the command line.
+It refuses without a backup completed today or
 yesterday by the local time of the Mac, with less than 60 GB left free, when the
 record already names a store, or beside a NONOS-type partition no record
 names. The store GPT UUID and size are recorded before the shrink, and

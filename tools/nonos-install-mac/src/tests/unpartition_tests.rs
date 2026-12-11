@@ -31,7 +31,7 @@ fn erased(mac: &Recorded) -> Vec<String> {
 #[test]
 fn a_disk_that_changes_between_erases_stops_before_the_next() {
     let mut mac = Recorded::m5();
-    partition(&mut mac, 100 * GIB, REC, NOW).unwrap();
+    partition(&mut mac, REC, NOW).unwrap();
     let boot = parse(&mac.files[REC]).unwrap().boot.unwrap();
     mac.foreign_on_erase = Some("disk0s2".into());
     let r = uninstall(&mut mac, REC);
@@ -49,7 +49,7 @@ fn a_disk_that_changes_between_erases_stops_before_the_next() {
 #[test]
 fn nothing_is_erased_unless_the_areas_follow_the_store_directly() {
     let mut mac = Recorded::m5();
-    partition(&mut mac, 0, REC, NOW).unwrap();
+    partition(&mut mac, REC, NOW).unwrap();
     mac.foreign_after("disk0s2");
     let r = uninstall(&mut mac, REC);
     assert_eq!(r, Err(Stop::Refused(Refusal::NotOurs("disk0s4".into()))));
@@ -64,7 +64,7 @@ fn nothing_is_erased_unless_the_areas_follow_the_store_directly() {
 fn the_store_is_held_to_its_size_before_the_shrink() {
     let mut mac = Recorded::m5();
     let was = mac.parts.iter().find(|p| p.device == "disk0s2").unwrap().size;
-    partition(&mut mac, 0, REC, NOW).unwrap();
+    partition(&mut mac, REC, NOW).unwrap();
     assert_eq!(parse(&mac.files[REC]).unwrap().store_size, Some(was));
     assert_eq!(uninstall(&mut mac, REC), Ok(()));
     let said = format!("macOS's container is {was} bytes ({was} before NONOS)");
@@ -72,7 +72,7 @@ fn the_store_is_held_to_its_size_before_the_shrink() {
     assert_eq!(parse(&mac.files[REC]).unwrap(), Record::default());
 
     let mut short = Recorded::m5();
-    partition(&mut short, 0, REC, NOW).unwrap();
+    partition(&mut short, REC, NOW).unwrap();
     short.grow_short = GIB;
     let r = uninstall(&mut short, REC);
     assert_eq!(r, Err(Stop::Command("growing macOS's container back to its size")));
@@ -91,7 +91,7 @@ fn the_store_is_held_to_its_size_before_the_shrink() {
 fn a_group_already_gone_still_gives_macos_its_space_back() {
     let mut mac = Recorded::m5();
     let before = mac.parts.clone();
-    partition(&mut mac, 0, REC, NOW).unwrap();
+    partition(&mut mac, REC, NOW).unwrap();
     let mut r = parse(&mac.files[REC]).unwrap();
     r.group = Some("11111111-2222-4333-8444-555555555555".into());
     mac.put_record(REC, crate::record::render(&r));
@@ -105,7 +105,7 @@ fn a_group_already_gone_still_gives_macos_its_space_back() {
 #[test]
 fn areas_on_record_with_no_store_are_cleared_and_named() {
     let mut mac = Recorded::m5();
-    partition(&mut mac, 0, REC, NOW).unwrap();
+    partition(&mut mac, REC, NOW).unwrap();
     let mut r = parse(&mac.files[REC]).unwrap();
     (r.store, r.store_size, r.volume) = (None, None, Some(uuid_of("disk3s9")));
     mac.put_record(REC, crate::record::render(&r));
