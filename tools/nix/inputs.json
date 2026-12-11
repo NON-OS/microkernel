@@ -1265,6 +1265,8 @@
    "nonos-apple-stage1/src/carry.rs",
    "nonos-apple-stage1/src/fbcon.rs",
    "nonos-apple-stage1/src/fdt_write.rs",
+   "nonos-apple-stage1/src/fdt_write_finish.rs",
+   "nonos-apple-stage1/src/fdt_write_prop.rs",
    "nonos-apple-stage1/src/handoff_fb.rs",
    "nonos-apple-stage1/src/heap.rs",
    "nonos-apple-stage1/src/heap_alloc.rs",

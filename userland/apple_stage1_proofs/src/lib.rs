@@ -27,6 +27,10 @@ pub mod constants;
 pub mod fbcon;
 #[path = "../../../nonos-apple-stage1/src/fdt_write.rs"]
 pub mod fdt_write;
+#[path = "../../../nonos-apple-stage1/src/fdt_write_finish.rs"]
+pub mod fdt_write_finish;
+#[path = "../../../nonos-apple-stage1/src/fdt_write_prop.rs"]
+pub mod fdt_write_prop;
 #[path = "../../../src/boot/handoff/types/flag_names.rs"]
 pub mod flag_names;
 #[path = "../../../src/boot/handoff/types/framebuffer.rs"]

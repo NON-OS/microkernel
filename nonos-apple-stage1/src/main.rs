@@ -43,6 +43,8 @@ mod entry;
 mod entry_calls;
 mod fbcon;
 mod fdt_write;
+mod fdt_write_finish;
+mod fdt_write_prop;
 mod handoff;
 mod handoff_write;
 mod heap;
