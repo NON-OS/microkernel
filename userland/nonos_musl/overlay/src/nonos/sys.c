@@ -426,6 +426,25 @@ static long futex_unlock_pi(volatile int *uaddr)
 	return 0;
 }
 
+/* futex_wake (futex2): only 32-bit words, a mask that fits the word and is
+ * not empty, an aligned word, as Linux checks them. Every waiter here waits
+ * with all mask bits set (do_futex refuses another WAIT_BITSET mask), so a
+ * non-empty mask wakes any of them. FUTEX2_NUMA is refused, as on a kernel
+ * before NUMA futexes. */
+#ifndef FUTEX2_SIZE_MASK
+#define FUTEX2_SIZE_MASK 3
+#define FUTEX2_SIZE_U32 2
+#define FUTEX2_NUMA 4
+#define FUTEX2_PRIVATE 128
+#endif
+static long futex2_wake(volatile int *uaddr, unsigned long mask, int nr, unsigned flags)
+{
+	if (flags & ~(FUTEX2_SIZE_MASK | FUTEX2_NUMA | FUTEX2_PRIVATE)) return -EINVAL;
+	if ((flags & FUTEX2_SIZE_MASK) != FUTEX2_SIZE_U32 || (flags & FUTEX2_NUMA)) return -EINVAL;
+	if (mask >> 32 || !mask || ((uintptr_t)uaddr & 3)) return -EINVAL;
+	return nr <= 0 ? 0 : futex_wake(uaddr, nr);
+}
+
 static long do_futex(volatile int *uaddr, int op, int val, const struct timespec *to,
                      int *uaddr2, int val3)
 {
@@ -709,6 +728,12 @@ static long dispatch(long n, long a, long b, long c, long d, long e, long f)
 	if (handled) return r;
 	r = __nonos_timer_syscall(n, a, b, c, d, e, f, &handled);
 	if (handled) return r;
+	r = __nonos_epoll_syscall(n, a, b, c, d, e, f, &handled);
+	if (handled) return r;
+	r = __nonos_hint_syscall(n, a, b, c, d, e, f, &handled);
+	if (handled) return r;
+	r = __nonos_mem_syscall(n, a, b, c, d, e, f, &handled);
+	if (handled) return r;
 
 	switch (n) {
 	case SYS_exit:        __nonos_exit_thread(a);
@@ -772,6 +797,18 @@ static long dispatch(long n, long a, long b, long c, long d, long e, long f)
 		return done;
 	}
 	case SYS_futex:       return do_futex((void *)a, b, c, (void *)d, (void *)e, f);
+#ifdef SYS_futex_wake
+	case SYS_futex_wake:  return futex2_wake((void *)a, b, c, d);
+#endif
+#ifdef SYS_futex_waitv
+	/* Waiting on several words at once: a waiter here sleeps on one. */
+	case SYS_futex_waitv: return -ENOSYS;
+#endif
+#ifdef SYS_io_uring_setup
+	/* As a kernel built without io_uring: callers fall back to plain calls. */
+	case SYS_io_uring_setup: return -ENOSYS;
+#endif
+	case SYS_sysinfo:     return __nonos_sysinfo((void *)a);
 	case SYS_rt_sigaction:   return __nonos_sigaction(a, (void *)b, (void *)c, d);
 	case SYS_rt_sigprocmask: return __nonos_sigprocmask(a, (void *)b, (void *)c, d);
 	case SYS_sigaltstack:    return __nonos_sigaltstack((const stack_t *)a, (stack_t *)b);

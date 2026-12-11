@@ -27,6 +27,12 @@ LOCKS = "src/nonos/locks.c"
 SPAWN = "src/nonos/spawn.c"
 SOCK = "src/nonos/sock.c"
 STATX = "src/nonos/statx.c"
+EPOLL = "src/nonos/epoll.c"
+EPCALLS = "src/nonos/epoll_calls.c"
+EPWAIT = "src/nonos/epoll_wait.c"
+HINTS = "src/nonos/hints.c"
+MEMLOCK = "src/nonos/memlock.c"
+SYSINFO = "src/nonos/sysinfo.c"
 CRT = "crt/crt1.c"
 CRT_ARGS = "crt/start_args.h"
 CRT_HWCAP = "crt/start_hwcap.h"
@@ -496,6 +502,99 @@ REVERTS = {
     ]),
     "statx-rdev": ("statx_dir_dev", "tests", [
         (STATX, "\tx->stx_rdev_major = major(k->st_rdev);\n", ""),
+    ]),
+    "epoll-dispatch": ("zig_calls_routed", "sys_tests", [
+        (SYS, "\tr = __nonos_epoll_syscall(n, a, b, c, d, e, f, &handled);\n\tif (handled) return r;\n", ""),
+    ]),
+    "hint-dispatch": ("zig_calls_routed", "sys_tests", [
+        (SYS, "\tr = __nonos_hint_syscall(n, a, b, c, d, e, f, &handled);\n\tif (handled) return r;\n", ""),
+    ]),
+    "mem-dispatch": ("zig_calls_routed", "sys_tests", [
+        (SYS, "\tr = __nonos_mem_syscall(n, a, b, c, d, e, f, &handled);\n\tif (handled) return r;\n", ""),
+    ]),
+    "sysinfo-dispatch": ("zig_calls_routed", "sys_tests", [
+        (SYS, "\tcase SYS_sysinfo:     return __nonos_sysinfo((void *)a);\n", ""),
+    ]),
+    "futex2-dispatch": ("zig_calls_routed", "sys_tests", [
+        (SYS, "\tcase SYS_futex_wake:  return futex2_wake((void *)a, b, c, d);\n", ""),
+    ]),
+    "futex2-flags": ("zig_calls_routed", "sys_tests", [
+        (SYS, "\tif (flags & ~(FUTEX2_SIZE_MASK | FUTEX2_NUMA | FUTEX2_PRIVATE)) return -EINVAL;\n", ""),
+    ]),
+    "futex2-size": ("zig_calls_routed", "sys_tests", [
+        (SYS, "\tif ((flags & FUTEX2_SIZE_MASK) != FUTEX2_SIZE_U32 || (flags & FUTEX2_NUMA)) return -EINVAL;\n", ""),
+    ]),
+    "futex2-mask": ("zig_calls_routed", "sys_tests", [
+        (SYS, "\tif (mask >> 32 || !mask || ((uintptr_t)uaddr & 3)) return -EINVAL;\n", ""),
+    ]),
+    "epoll-create-flags": ("epoll_refusals", "tests", [
+        (EPOLL, "\tif (flags & ~EPOLL_CLOEXEC) return -EINVAL;\n", ""),
+    ]),
+    "epoll-target-kind": ("epoll_refusals", "tests", [
+        (EPOLL, "\telse if (!watchable(t->kind) && !(t->kind == K_EPOLL && epfd == fd)) rc = -EPERM;\n", ""),
+    ]),
+    "epoll-exclusive": ("epoll_refusals", "tests", [
+        (EPOLL, "\telse if (op == EPOLL_CTL_ADD && (ev->events & EPOLLEXCLUSIVE) && (ev->events & ~EXCLUSIVE_OK))\n\t\trc = -EINVAL;\n", ""),
+    ]),
+    "epoll-max": ("epoll_refusals", "tests", [
+        (EPWAIT, "\tif (max <= 0 || max > EP_MAX_EVENTS) return -EINVAL;\n", ""),
+    ]),
+    "epoll-mask-size": ("epoll_refusals", "tests", [
+        (EPCALLS, "\treturn mask && size != 8 ? -EINVAL : 0;", "\treturn 0;"),
+    ]),
+    "epoll-read": ("epoll_refusals", "tests", [
+        (FD, "\tcase K_EPOLL: return -EINVAL;     /* as Linux: an epoll set is never read */\n", ""),
+    ]),
+    "epoll-oneshot": ("epoll_timer", "tests", [
+        (EPWAIT, "\t\tif (e->events & EPOLLONESHOT) e->events &= EP_FLAGS;\n", ""),
+    ]),
+    "epoll-turns": ("epoll_level_turns", "tests", [
+        (EPWAIT, "\t\tep->list_pos = i + 1;\n", ""),
+    ]),
+    "epoll-stale": ("epoll_closed_dropped", "tests", [
+        (EPWAIT, "\t\tgone[i] = now != c[i].of;\n", "\t\tgone[i] = 0;\n"),
+    ]),
+    "fadvise-pipe": ("fadvise_cases", "tests", [
+        (HINTS, "\tif (kind == K_PIPE_R || kind == K_PIPE_W) return -ESPIPE;\n", ""),
+    ]),
+    "fadvise-advice": ("fadvise_cases", "tests", [
+        (HINTS, "\t}\n\treturn -EINVAL;\n}\n\n#define FALLOC_KNOWN", "\t}\n\treturn 0;\n}\n\n#define FALLOC_KNOWN"),
+    ]),
+    "fallocate-keep-size": ("fallocate_cases", "tests", [
+        (HINTS, "\tif (!rc && mode) rc = -EOPNOTSUPP;\n", ""),
+    ]),
+    "fallocate-grow": ("fallocate_cases", "tests", [
+        (HINTS, "\tif (!rc && k.st_size < end)", "\tif (!rc && 0)"),
+    ]),
+    "fallocate-no-shrink": ("fallocate_cases", "tests", [
+        (HINTS, "\tif (!rc && k.st_size < end)", "\tif (!rc && k.st_size != end)"),
+    ]),
+    "fallocate-readonly": ("fallocate_cases", "tests", [
+        (HINTS, "\tif (!rc && (ofd_flags(o) & O_ACCMODE) == O_RDONLY) rc = -EBADF;\n", ""),
+    ]),
+    "fallocate-device": ("fallocate_cases", "tests", [
+        (HINTS, "\tif (!rc && o->kind != K_FILE) rc = -ENODEV;\n", ""),
+    ]),
+    "fallocate-efbig": ("fallocate_cases", "tests", [
+        (HINTS, "\tif (!rc && off > LONG_MAX - len) rc = -EFBIG;\n", ""),
+    ]),
+    "mlock-range": ("memlock_cases", "tests", [
+        (MEMLOCK, "\tif (whole < span || start + whole < start) return -EINVAL;\n", ""),
+    ]),
+    "mlock2-flags": ("memlock_cases", "tests", [
+        (MEMLOCK, "c & ~MLOCK_ONFAULT ? -EINVAL : ", ""),
+    ]),
+    "mlockall-flags": ("memlock_cases", "tests", [
+        (MEMLOCK, "\tif (!flags || (flags & ~(MCL_CURRENT | MCL_FUTURE | MCL_ONFAULT)) || flags == MCL_ONFAULT)\n\t\treturn -EINVAL;\n", ""),
+    ]),
+    "sysinfo-null": ("sysinfo_cases", "tests", [(SYSINFO, "\tif (!si) return -EFAULT;\n", "")]),
+    "sysinfo-load-shift": ("sysinfo_cases", "tests", [(SYSINFO, " << LOAD_TO_SI;", ";")]),
+    "sysinfo-bytes": ("sysinfo_cases", "tests", [
+        (SYSINFO, "\t\tsi->totalram = h[H_MEM_TOTAL_KB] * 1024;", "\t\tsi->totalram = h[H_MEM_TOTAL_KB];"),
+    ]),
+    "sysinfo-mem-unit": ("sysinfo_cases", "tests", [(SYSINFO, "\tsi->mem_unit = 1;\n", "")]),
+    "sysinfo-procs": ("sysinfo_cases", "tests", [
+        (SYSINFO, "\tif (procs > 0) si->procs = procs > 0xffff ? 0xffff : procs;\n", ""),
     ]),
 }
 

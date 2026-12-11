@@ -22,6 +22,7 @@
 #define MASKED 2   /* musl PTHREAD_CANCEL_MASKED */
 
 long __nonos_syscall(long, long, long, long, long, long, long);
+int zig_calls_routed(void);   /* route_tests.c */
 void __nonos_thread_started(uint32_t, uint32_t);
 
 /* The thread exit (svc.c), which these tests never reach. */
@@ -120,6 +121,7 @@ static const struct { const char *name; int (*fn)(void); } tests[] = {
 	{ "cancel_disabled_sleeps", cancel_disabled_sleeps },
 	{ "cancel_timed_slice", cancel_timed_slice },
 	{ "cancel_marks_thread", cancel_marks_thread },
+	{ "zig_calls_routed", zig_calls_routed },
 	{ 0, 0 },
 };
 

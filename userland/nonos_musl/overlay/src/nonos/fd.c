@@ -695,7 +695,7 @@ static long stat_fd(struct nonos_ofd *o, struct kstat *k)
 	case K_NULL:
 		fill_device_kstat(k, o->handle);
 		return 0;
-	case K_TIMER:
+	case K_TIMER: case K_EPOLL:
 		/* The anonymous inode of Linux: no file type, owner read and write. */
 		memset(k, 0, sizeof *k);
 		k->st_mode = 0600;
@@ -1340,6 +1340,7 @@ static long ofd_read(struct nonos_ofd *o, void *buf, size_t len)
 	}
 	case K_NULL: return device_read(o, buf, len);
 	case K_TIMER: return __nonos_timer_read(o, buf, len);
+	case K_EPOLL: return -EINVAL;     /* as Linux: an epoll set is never read */
 	default: return -EBADF;
 	}
 }
@@ -1361,6 +1362,7 @@ static long ofd_write(struct nonos_ofd *o, const void *buf, size_t len)
 	}
 	case K_NULL: return o->handle == DEV_FULL ? -ENOSPC : (long)len;
 	case K_TIMER: return -EINVAL;     /* as Linux: a timerfd is only read */
+	case K_EPOLL: return -EINVAL;
 	default: return -EBADF;
 	}
 }

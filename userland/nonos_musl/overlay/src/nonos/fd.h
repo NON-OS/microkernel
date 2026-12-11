@@ -25,6 +25,7 @@ enum nonos_kind {
 	K_NULL,          /* a memory device (/dev/null, /dev/zero ...), its 1:minor in handle */
 	K_UNIX,          /* a Unix-domain socket in this process (unix.c) */
 	K_TIMER,         /* a timerfd, counted in this process (timer.c) */
+	K_EPOLL,         /* an epoll set, kept in this process (epoll.c) */
 };
 
 struct nonos_pipe;
@@ -172,6 +173,11 @@ long __nonos_file_syscall(long n, long a, long b, long c, long d, long e, long f
 long __nonos_sock_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);
 long __nonos_poll_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);
 long __nonos_timer_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);
+long __nonos_epoll_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);
+long __nonos_hint_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);
+long __nonos_mem_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);
+struct sysinfo;
+long __nonos_sysinfo(struct sysinfo *si);
 
 /* timer.c: for read and poll. */
 long __nonos_timer_read(struct nonos_ofd *o, void *buf, size_t len);
