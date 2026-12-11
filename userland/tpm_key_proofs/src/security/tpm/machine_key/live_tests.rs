@@ -33,6 +33,10 @@ use super::session::{build_start, parse_start};
 use super::swtpm::Swtpm;
 
 const TPM_CC_PCR_EXTEND: u32 = 0x0000_0182;
+/// the owner of swtpm is never sealed, so the owner hierarchy is authorised by
+/// the password session, as `primary::create_primary` does for
+/// `OwnerAuth::Password`. The PCR policy session belongs to the HMAC alone.
+const TPM_RS_PW: u32 = 0x4000_0009;
 
 fn tpm() -> Option<Swtpm> {
     let t = Swtpm::start();
@@ -49,7 +53,7 @@ fn derive(t: &mut Swtpm, label: &[u8]) -> Result<([u8; DIGEST_LEN], [u8; DIGEST_
     let r = (|| {
         parse_policy_pcr(&t.run(&build_policy_pcr(session, &BOUND_PCRS)))?;
         let policy = parse_get_digest(&t.run(&build_get_digest(session)))?;
-        let key = parse_create(&t.run(&build_create(&policy, session)))?;
+        let key = parse_create(&t.run(&build_create(&policy, TPM_RS_PW)))?;
         let r = parse_hmac(&t.run(&build_hmac(key, session, label)));
         t.run(&build_flush(key));
         r.map(|k| (k, policy))
@@ -126,7 +130,7 @@ fn the_old_template_cannot_be_used_from_the_wrong_state() {
      */
     let session = parse_start(&t.run(&build_start(&[1; NONCE_LEN]))).unwrap();
     parse_policy_pcr(&t.run(&build_policy_pcr(session, &BOUND_PCRS))).unwrap();
-    let key = parse_create(&t.run(&build_create(&good_policy, session))).unwrap();
+    let key = parse_create(&t.run(&build_create(&good_policy, TPM_RS_PW))).unwrap();
     let r = parse_hmac(&t.run(&build_hmac(key, session, b"x")));
     t.run(&build_flush(key));
     t.run(&build_flush(session));
