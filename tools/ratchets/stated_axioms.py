@@ -87,7 +87,7 @@ def main():
 
     root = Path(args.root)
     log = Path(args.log).read_text(errors='replace')
-    register = (root / args.register).read_text()
+    register = stated_externals.register_text(root, args.register)
 
     if 'sorryAx' in log:
         print('a sorry is present in the extraction corpus', file=sys.stderr)

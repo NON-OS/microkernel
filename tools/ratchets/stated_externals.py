@@ -47,6 +47,13 @@ def defined(root):
     return out
 
 
+def register_text(root, register):
+    """The register: ASSUMPTIONS.md and the topic pages in assumptions/ beside it."""
+    page = root / register
+    parts = [page] + sorted((page.parent / 'assumptions').glob('*.md'))
+    return '\n'.join(p.read_text() for p in parts if p.exists())
+
+
 def unstated(root, register_text):
     spans = set(re.findall(r'`([^`]+)`', register_text))
     named = lambda fn: any(fn == s or s.endswith('::' + fn) for s in spans)
@@ -59,7 +66,7 @@ def main():
     ap.add_argument('--root', default='.')
     args = ap.parse_args()
     root = Path(args.root)
-    register = (root / 'verification/extraction/ASSUMPTIONS.md').read_text()
+    register = register_text(root, 'verification/extraction/ASSUMPTIONS.md')
     missing = unstated(root, register)
     print('hand-made definitions  %3d, unstated %d' % (len(defined(root)), len(missing)))
     for crate, f, name in missing:
