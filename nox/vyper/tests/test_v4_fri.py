@@ -12,6 +12,7 @@ import pytest
 from hypothesis import HealthCheck, given, settings, strategies as st
 
 from conftest import load
+from gas_fresh import cold
 from test_v4_header import vector
 from v4_fri import check
 from v4_transcript import replay
@@ -45,9 +46,11 @@ def test_the_proofs_fold_to_their_final_layer(h, kind):
 
 def test_gas_of_the_folds(h):
     proof, words = vector("kernel")
-    h.replay_attest(proof, words)
+    with cold():
+        h.replay_attest(proof, words)
     base = h._computation.get_gas_used()
-    h.fri_attest(proof, words)
+    with cold():
+        h.fri_attest(proof, words)
     full = h._computation.get_gas_used()
     print(f"FRI query checks of a {len(proof)}-byte proof: {full - base} gas over the "
           "transcript, calldata excluded")

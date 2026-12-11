@@ -17,6 +17,7 @@ import pytest
 
 from bond_kit import POSTURE, bound
 from conftest import load
+from gas_fresh import cold
 
 
 @pytest.fixture(scope="module")
@@ -52,7 +53,8 @@ def test_the_kernel_binding_and_its_gas(h):
     root, rset, vendor, enforcing, grants, devices = POSTURE
     data = (b"nonos.attest.bind.v4" + challenge + root + rset + bytes([vendor, int(enforcing)])
             + grants.to_bytes(4, "big") + devices.to_bytes(4, "big"))
-    assert len(data) == 126 and h.hash(data) == want
+    with cold():
+        assert len(data) == 126 and h.hash(data) == want
     print(f"BLAKE3 of the 126-byte binding: {h._computation.get_gas_used()} gas")
 
 

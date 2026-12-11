@@ -24,8 +24,8 @@ transfer moves, so a sender cannot change, redirect or take anything.
 1. No trusted setup of any kind. Every proof is hash-based and transparent.
 2. No relayer, sequencer or other operator, ever.
 3. A target of under 600,000 gas for the whole transaction of one transfer, by
-   the EIP-7623 formula. It holds only when the final proof is about 12 KB
-   or less and its verifier executes in about 250,000 gas or less
+   the EIP-7623 formula. It holds only when the final proof is about 11.5
+   KB or less and its verifier executes in about 250,000 gas or less
    ([gas](private-transfers/gas.md)); NON-OS/STARKs is building to that.
 4. No owner, pause, upgrade or setter; every parameter fixed at deployment.
    Contracts in Vyper only.

@@ -80,8 +80,8 @@ comes from the v2 prover, not from this page.
 
 On-chain verification of v1 is measured. `nox/vyper` verifies the three
 attestation proofs v4 pins: `NoxV4Verifier` with `NoxV4Openings`, 19,732 and
-10,644 bytes. It costs 14,302,344 gas for the 115,024-byte proof with
-calldata excluded. Of that, about 4.0M is the Merkle openings, 4.3M the FRI
+10,644 bytes. It costs 14,304,961 gas for the 115,024-byte proof with
+calldata excluded, measured with empty access sets (review G1). Of that, about 4.0M is the Merkle openings, 4.3M the FRI
 folds, 2.5M DEEP, 1.4M the composition and 1.8M decoding. Fp4 adds field
 arithmetic to the DEEP, fold and composition checks, measured once the v2
 prover exists. v4

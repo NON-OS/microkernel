@@ -14,6 +14,7 @@ import pytest
 from hypothesis import HealthCheck, given, settings, strategies as st
 
 from conftest import load
+from gas_fresh import cold
 from test_v4_header import VEC, vector
 from v4_deep import check
 from v4_transcript import replay
@@ -48,9 +49,11 @@ def test_each_query_is_the_deep_combination(h, kind):
 
 def test_gas_of_the_deep_check(h):
     proof, words = vector("kernel")
-    h.replay_attest(proof, words, COMP_Z["kernel"])
+    with cold():
+        h.replay_attest(proof, words, COMP_Z["kernel"])
     base = h._computation.get_gas_used()
-    h.deep_attest(proof, words, COMP_Z["kernel"])
+    with cold():
+        h.deep_attest(proof, words, COMP_Z["kernel"])
     full = h._computation.get_gas_used()
     print(f"DEEP check of a {len(proof)}-byte proof: {full - base} gas over the "
           "transcript, calldata excluded")

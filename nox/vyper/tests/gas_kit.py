@@ -7,6 +7,7 @@ machines' registration with the release registry. Each call is measured as its o
 import boa
 
 from bond_kit import MIN_BOND, POSTURE, proof
+from gas_fresh import fresh
 from test_nox_deploy import N, op
 
 DAY = 86400
@@ -19,8 +20,7 @@ class Gas:
     @staticmethod
     def fresh():
         """Starts a transaction: earlier writes committed, warm sets empty."""
-        boa.env.evm.vm.state.lock_changes()
-        boa.env._reset_access_counters()
+        fresh()
 
     def last(self, contract, fn):
         """Records the call just made on `contract`."""

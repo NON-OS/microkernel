@@ -15,6 +15,7 @@ import pytest
 from hypothesis import HealthCheck, given, settings, strategies as st
 
 from conftest import load
+from gas_fresh import cold
 from test_v4_header import VEC, vector
 from v4_compose import compose, parse
 from v4_wire import P, decode
@@ -40,9 +41,11 @@ def test_the_composition_is_v4s(h, kind):
 
 def test_gas_of_the_composition(h):
     proof, words = vector("kernel")
-    h.replay_attest(proof, words, IMAGE)
+    with cold():
+        h.replay_attest(proof, words, IMAGE)
     base = h._computation.get_gas_used()
-    h.compose_attest(proof, words, IMAGE)
+    with cold():
+        h.compose_attest(proof, words, IMAGE)
     full = h._computation.get_gas_used()
     print(f"composition at z: {full - base} gas over the transcript, calldata excluded")
 

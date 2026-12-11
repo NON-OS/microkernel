@@ -4,6 +4,10 @@
 the whole transaction, and the end to end on a local node. Every figure is
 measured on `NoxShieldPool` and pinned or printed by the test named with it;
 none is modelled except where the cost of the verifier is stated as an input.
+Each measured call starts with empty access sets (`tests/gas_fresh.py`,
+review G1), as a real transaction does; before G1 the accounts and slots a
+deploy or setup had touched counted as warm, and the figures read low by
+2,500 per cold account and 2,000 per cold slot.
 
 ## The budget
 
@@ -29,12 +33,12 @@ accepts anything, its own cost subtracted (`tests/test_shield_gas.py`,
 
 | | Gas | Cap in the test |
 |---|---:|---:|
-| E, one transfer | 79,058 | 85,000 |
-| E, a withdrawal whose payout creates an account | 113,488 | 120,000 |
+| E, one transfer | 87,158 | 90,000 |
+| E, a withdrawal whose payout creates an account | 121,588 | 125,000 |
 | nullifier writes (two fresh slots) | 40,140 | 41,000 |
 | public words (66, filled in place) | 13,976 | 15,000 |
-| verifier call | 6,559 | 7,500 |
-| ring write and count | 2,467 | 3,000 |
+| verifier call | 9,059 | 10,000 |
+| ring write and count | 8,067 | 9,000 |
 | event | 1,729 | 2,000 |
 
 The rest is decoding the packed header (unrolled: a loop over its offset
@@ -55,12 +59,12 @@ fixed execution, random proof bytes of the stated size
 
 | Proof | Verifier 250,000 | 350,000 | 450,000 |
 |---:|---:|---:|---:|
-| 8 KB | 529,552 | 629,422 | 729,451 |
-| 12 KB | 596,489 | 696,419 | 796,496 |
-| 16 KB | 735,360 | 763,599 | 863,505 |
+| 8 KB | 538,864 | 638,734 | 738,847 |
+| 12 KB | 605,789 | 705,839 | 805,988 |
+| 16 KB | 734,820 | 773,043 | 872,793 |
 
-Under 600,000 needs a proof of about 12 KB or less with a verifier of about
-250,000 or less. The test asserts that 8 KB at 250,000 is under and 16 KB at
+Under 600,000 needs a proof of about 11.5 KB or less with a verifier of
+about 250,000 or less. The test asserts that 8 KB at 250,000 is under and 16 KB at
 450,000 is over. NON-OS/STARKs' first measured final-layer verifier (format
 8, 13 queries, 4-ary trees) was 1.02M execution with a 56.8 KB proof; its
 targets are set by this table.

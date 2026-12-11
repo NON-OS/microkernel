@@ -19,6 +19,7 @@ from eth_hash.auto import keccak
 
 import shield_kit as K
 from conftest import load
+from gas_fresh import fresh
 
 ANY = """
 # pragma version 0.4.3
@@ -32,14 +33,14 @@ C0 = 100_000
 PARTS = {
     "nullifier writes": ([("shield_spend.vy", "    self.spent[nf] = True", "    pass")], 41_000),
     "root ring write and count": ([("shield_ring.vy", "    self.ring[(n + 1) % RING] = new_root\n    self.count = n + 1",
-                                    "    pass")], 3_000),
+                                    "    pass")], 9_000),
     "public words": ([("NoxShieldPool.vy", "    pub: uint256[st.PUB] = st.words(payee, r_old, r_mem, w, c)",
                        "    pub: uint256[st.PUB] = empty(uint256[st.PUB])")], 15_000),
     "verifier call": ([("NoxShieldPool.vy", '    assert staticcall Verifier(VERIFIER).verify(proof, pub), "proof"',
-                        "    pass")], 7_500),
+                        "    pass")], 10_000),
     "event": ([("NoxShieldPool.vy", "    log Transfer(index=n, record=keccak256(record))\n", "")], 2_000),
 }
-E_TRANSFER, E_WITHDRAWAL = 85_000, 120_000
+E_TRANSFER, E_WITHDRAWAL = 90_000, 125_000
 
 
 def build(patches):
@@ -63,12 +64,15 @@ def steady_execution(path, verifier, withdraw=False):
         slot = int.from_bytes(keccak((0).to_bytes(32, "big") + (k % 8192).to_bytes(32, "big")), "big")
         boa.env.set_storage(pool.address, slot, int.from_bytes(K.word(), "big"))
     kw = {"amount_out": 10**6, "to": os.urandom(20)} if withdraw else {}
+    fresh()
     K.settle(pool, K.record(pool, root_index=C0 - 5, **kw))
     return pool._computation.get_gas_used()
 
 
+@pytest.mark.ignore_isolation
 def test_pool_execution_in_total_and_by_part():
     v = boa.loads(ANY)
+    fresh()
     v.verify(b"\0" * 32, [0] * 66)
     stand_in = v._computation.get_gas_used()
     full = steady_execution(build([]), v)
@@ -90,6 +94,7 @@ def tx_gas(data, execution):
 
 @pytest.mark.parametrize("size", [8192, 12288, 16384])
 @pytest.mark.parametrize("burn", [250_000, 350_000, 450_000])
+@pytest.mark.ignore_isolation
 def test_whole_transaction(size, burn):
     """One transfer as a whole transaction, by proof size and verifier cost."""
     nox = load("token.vy", 0)
@@ -100,6 +105,7 @@ def test_whole_transaction(size, burn):
     rec = K.record(pool)
     proof = K.proof(pool, rec, boa.env.eoa) + os.urandom(size - 32)
     data = pool.settle.prepare_calldata(rec, proof, boa.env.eoa)
+    fresh()
     pool.settle(rec, proof, boa.env.eoa)
     total = tx_gas(data, pool._computation.get_gas_used())
     print(f"\nproof {size:,} B, verifier {burn:,}: {total:,}")
