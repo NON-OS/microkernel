@@ -2,7 +2,7 @@
 
 The NEVL event log (`abi/event_log.md`, `abi/event_log.toml`): an
 append-only, SHA-256-chained record of what agents, tests, the kernel, the
-model engine, builds, the wallet, the owner and peers did on one machine.
+model engine, builds, the wallet, the user and peers did on one machine.
 The city capsule draws it, the flight recorder replays and forks it, and the
 jury checks claims against it. `no_std` with `alloc`; its one dependency is
 `nonos_hash`.

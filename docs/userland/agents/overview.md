@@ -9,7 +9,7 @@ reviewer agents asking local models through Tide, and no network.
 
 Tests are the specification (`abi/task_graph.md`, section 1). A project
 acceptance tests are written before any code, hashed into the task graph,
-and approved once by the owner. From then on no coding agent can change
+and approved once by the user. From then on no coding agent can change
 them: each task runs in a box whose writable folders the graph names, and
 the graph is refused if one of those folders holds a sealed test. A change
 merges only when every sealed test it must prove passes, no sealed test
@@ -19,7 +19,7 @@ that passed before fails after it, and a reviewer approved its diff.
 
 ```mermaid
 flowchart LR
-    owner[Owner] -->|approves the seal root| forge[forge run]
+    user[User] -->|approves the seal root| forge[forge run]
     forge -->|tasks, events| graph[agent_graph]
     forge -->|questions| engine[Engine trait]
     engine -->|deterministic sessions| tide[Tide, in process]

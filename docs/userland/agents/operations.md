@@ -42,7 +42,7 @@ projects per hour of the wall time of the run, the time of every project counted
 From `docs/release/0.9.4-gates.md`, row C2: the benchmark is built, and 10
 of the 50 projects have been run, on small models. Its autonomy rate and
 finished projects per hour on each machine class are not yet measured;
-they come from runs of `forge bench` on the KVM host, one per class, with the
+they come from runs of `forge bench` on an x86-64 host with KVM, one guest per class, with the
 models the Tide of each class serves.
 
 ## Not yet shown

@@ -4,7 +4,7 @@ The agents that build a project from its sealed tests, offline, on the task grap
 `abi/task_graph.md`.
 
 - `forge/`: a run. The tasks of the planner are composed into a graph and read back by
-  `agent_graph`; the owner approval of the seal root starts it; each task gets a worktree
+  `agent_graph`; the user approval of the seal root starts it; each task gets a worktree
   from the green tree and a coder; the files of the coder are written only where the task box
   lets them be, and each refused write is a `refused` event; the sealed tests that bind it
   and the extra tests of a tester run in the box; a green change goes to a reviewer; an approved
@@ -23,7 +23,7 @@ The agents that build a project from its sealed tests, offline, on the task grap
 
 ```sh
 cargo build --release --locked
-forge seal <project>                       # the seal root, for the owner to approve
+forge seal <project>                       # the seal root, for the user to approve
 forge run <project> <run> --approve <root> --approver <key> \
       --models <name-and-file list> --server <llama-server>
 forge replay <run> [--events on]           # the log, checked and folded

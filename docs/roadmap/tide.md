@@ -58,8 +58,8 @@ until its gate has run.
 
 ## The comparison table
 
-For each machine class (4, 8, 16, 32 and 64 GB on the KVM host with memory
-caps; the HP laptop with 8 GB on bare metal; the MacBook Air M5 with
+For each machine class (4, 8, 16, 32 and 64 GB as KVM guests with memory
+caps; an HP laptop with 8 GB on bare metal; a MacBook Air M5 with
 24 GB), and for each model (Qwen3 0.6B to 32B, Qwen3-30B-A3B,
 DeepSeek-R1-Distill 7B to 70B, and through Tide the 671B and 1T
 mixture-of-experts models), Tide reports:

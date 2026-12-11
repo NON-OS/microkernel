@@ -12,7 +12,7 @@ the full use of command, with its flags, is in the person guide
 | `forge hall <goal> <project>` | `spec`, then the plan, kept in `<project>/hall/` for approval |
 | `forge check <project> <scratch>` | The sealed tests, run on the code the project starts from |
 | `forge seal <project>` | The seal root: the hash of exactly these tests |
-| `forge run <project> <run> --approve <root> ...` | A run, after the one approval of the owner |
+| `forge run <project> <run> --approve <root> ...` | A run, after the one approval of the user |
 | `forge replay <run> [--events on]` | the log of the run, checked and folded |
 | `forge verify <run>` | A shipped run and its receipt, checked from its files |
 | `forge bench <suite> <runs>` | Every project of a benchmark, graded on its own, and the summary |
