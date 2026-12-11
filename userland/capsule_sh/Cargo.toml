@@ -1,0 +1,25 @@
+[package]
+name = "nonos_capsule_sh"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "Development capsule: /bin/sh, the Terminal's command language for popen and system"
+
+[package.metadata.nonos]
+test-lane = true
+
+[[bin]]
+name = "sh"
+path = "src/main.rs"
+
+[dependencies]
+nonos_shell = { path = "../nonos_shell" }
+
+[profile.release]
+panic = "abort"
+opt-level = "z"
+lto = true
+codegen-units = 1
+debug = false
+strip = true

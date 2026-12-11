@@ -5319,6 +5319,20 @@
   "md": [],
   "signed": []
  },
+ "userland/capsule_sh": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "VERSION",
+   "userland/base64",
+   "userland/capsule_sh",
+   "userland/nonos_ed25519",
+   "userland/nonos_hash",
+   "userland/nonos_shell"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/capsule_shield": {
   "exclude": [],
   "include": [
@@ -6537,6 +6551,7 @@
    "userland/capsule_settings/src",
    "userland/capsule_settings_proofs/src",
    "userland/capsule_setup_wizard/src",
+   "userland/capsule_sh/src",
    "userland/capsule_shield/src",
    "userland/capsule_shield_vectors/src",
    "userland/capsule_shield_vectors/vectors",
@@ -8555,6 +8570,7 @@
    "userland/capsule_settings/Capsule.mk",
    "userland/capsule_setup_wizard/Capsule.mk",
    "userland/capsule_setup_wizard/src",
+   "userland/capsule_sh/Capsule.mk",
    "userland/capsule_shield/Capsule.mk",
    "userland/capsule_shield_vectors/Capsule.mk",
    "userland/capsule_simplex_ui/Capsule.mk",

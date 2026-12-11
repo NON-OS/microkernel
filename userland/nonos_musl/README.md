@@ -59,6 +59,7 @@ the code of - musl asks for Linux-numbered system calls through
 | random | CRND |
 | posix_spawn, posix_spawnp | MSPN (MkProcSpawn), with the child stdin and output by the stdio routes it sets, MPIN and MOUT for pipes (`spawn.c`) |
 | wait for a child, kill a child | MWAT, MKIL |
+| popen, system | posix_spawn of `/bin/sh -c`, on a development image (`userland/capsule_sh`): the Terminal command language, its builtins and `read`, no other program; a signal it sends with `kill` reaches no process |
 | a signal a thread raises at itself (raise, abort, kill of this process, tkill of this thread) | delivered here (`sig.c`): pending while masked, delivered before the call that unmasks it returns; the handler with its mask, SA_NODEFER, SA_RESETHAND, SA_SIGINFO and SA_ONSTACK on the sigaltstack; a default that ends the program exits 128 + the signal; no signal frame is built |
 
 ## Refused, with the errno and why
@@ -82,7 +83,7 @@ the code of - musl asks for Linux-numbered system calls through
 | SysV IPC: msgget, semget, shmget and their ctl and op calls | ENOSYS | they exist to share between processes, and NONOS shares no memory between processes; POSIX semaphores and mutexes work within one |
 | sem_open (named semaphores) | ENOSYS | a name exists to share a semaphore with other processes, and NONOS shares no memory between them; the work of sem_init within one; sem_unlink finds no name (ENOENT) |
 | a write that would grow a file past 256 MiB | EFBIG | the largest file of the store (capsule_vfs MAX_FILE_BYTES), as Linux answers past the largest file of a filesystem; a seek past it is kept, as Linux keeps one |
-| popen, system | EPERM, or ENOENT with ProcessSpawn | they run a command by `/bin/sh`, and NONOS has no shell to start one (posix_spawn of a program by its path works) |
+| popen, system without a shell | EPERM, or ENOENT with ProcessSpawn | they run a command by `/bin/sh`, which the store of only a development image carries (`userland/capsule_sh`); elsewhere there is no shell to start |
 | timerfd on CLOCK_REALTIME_ALARM or CLOCK_BOOTTIME_ALARM | EPERM | as Linux without CAP_WAKE_ALARM: NONOS does not suspend, so there is nothing to wake |
 | TFD_TIMER_CANCEL_ON_SET | EOPNOTSUPP | NONOS tells a process of no step of the wall clock, so the timer could not be cancelled by one |
 

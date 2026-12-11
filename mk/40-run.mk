@@ -93,9 +93,9 @@ NONOS_STORE_DEMO_ENTRIES := \
 		--entry /capsules/egui_proof.zk_trailer.bin=$(egui_proof_ATTESTATION)
 
 # The development tests' files (tools/nonos_seal/media.py takes this group for
-# a development image alone): the wallet vectors, the attack suite and echo
-# (which the spawn test of libc-test starts), each as the ELF, certificate,
-# manifest and trailer every capsule group ships.
+# a development image alone): the wallet vectors, the attack suite, and echo
+# and /bin/sh (which libc-test spawn and popen tests start), each as the
+# ELF, certificate, manifest and trailer every capsule group ships.
 NONOS_STORE_DEV_ENTRIES := \
 		--entry /capsules/shield_vectors.elf=$(shield-vectors_BIN) \
 		--entry /capsules/shield_vectors.nonos_id_cert.bin=$(shield-vectors_CERT) \
@@ -108,7 +108,11 @@ NONOS_STORE_DEV_ENTRIES := \
 		--entry /capsules/echo.elf=$(echo_BIN) \
 		--entry /capsules/echo.nonos_id_cert.bin=$(echo_CERT) \
 		--entry /capsules/echo.manifest.bin=$(echo_MANIFEST) \
-		--entry /capsules/echo.zk_trailer.bin=$(echo_ATTESTATION)
+		--entry /capsules/echo.zk_trailer.bin=$(echo_ATTESTATION) \
+		--entry /bin/sh.elf=$(sh_BIN) \
+		--entry /bin/sh.nonos_id_cert.bin=$(sh_CERT) \
+		--entry /bin/sh.manifest.bin=$(sh_MANIFEST) \
+		--entry /bin/sh.zk_trailer.bin=$(sh_ATTESTATION)
 
 # CPython standard library and the files getpath looks for under its /usr
 # prefix (userland/capsule_cpython), from the build beside the interpreter,

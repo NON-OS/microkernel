@@ -24,6 +24,7 @@
  "userland/capsule_net_sockets/tests/mixnet_framing": "",
  "userland/capsule_recon_probe": "",
  "userland/capsule_settings_proofs+direct-route": "--features direct-route",
+ "userland/capsule_sh": "",
  "userland/capsule_shield": "",
  "userland/capsule_socks5_proofs+direct-route": "--features direct-route",
  "userland/capsule_text_editor/layout_tests": "",

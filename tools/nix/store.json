@@ -1028,6 +1028,22 @@
   {
    "path": "/capsules/echo.zk_trailer.bin",
    "file": "nonos-data/trust/capsules/echo.zk_trailer.bin"
+  },
+  {
+   "path": "/bin/sh.elf",
+   "file": "userland/capsule_sh/target/x86_64-nonos-user/release/sh"
+  },
+  {
+   "path": "/bin/sh.nonos_id_cert.bin",
+   "file": "nonos-data/trust/capsules/sh.nonos_id_cert.bin"
+  },
+  {
+   "path": "/bin/sh.manifest.bin",
+   "file": "nonos-data/trust/capsules/sh.manifest.bin"
+  },
+  {
+   "path": "/bin/sh.zk_trailer.bin",
+   "file": "nonos-data/trust/capsules/sh.zk_trailer.bin"
   }
  ],
  "packages": {}

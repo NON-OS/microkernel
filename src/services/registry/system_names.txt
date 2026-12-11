@@ -332,6 +332,7 @@ endpoint.tool.pastel.reply
 endpoint.tool.recon-probe.reply
 endpoint.tool.ripgrep.reply
 endpoint.tool.sd.reply
+endpoint.tool.sh.reply
 endpoint.tool.tokei.reply
 endpoint.tool.wasm.reply
 endpoint.toolkit.reply
@@ -406,6 +407,7 @@ tool.pastel
 tool.recon-probe
 tool.ripgrep
 tool.sd
+tool.sh
 tool.tokei
 tool.wasm
 toolkit
