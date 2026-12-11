@@ -54,6 +54,7 @@ const EDGES: [usize; 7] = [0, 1, 4095, 4096, 4097, PIECE - 4096, PIECE];
 
 #[test]
 fn up_to_a_piece_the_span_is_the_old_map() {
+    let _guard = super::span_tests::guard_refusal();
     let above = (USERSPACE_MAX + 1) as isize;
     let answers = [None, Some((1, -12)), Some((1, -14)), Some((1, 0)), Some((1, above))];
     for base in [0x8000_0000, 0x7FFF_0000_0000] {
