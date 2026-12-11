@@ -63,7 +63,8 @@ impl Grade {
                 if dim != 256 {
                     c = scale(c, dim);
                 }
-                *p = (*p & 0xFF00_0000) | c;
+                // The alpha byte of the pixel kept, its colour graded.
+                *p = (*p >> 24 << 24) | c;
             }
         }
     }
