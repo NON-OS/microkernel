@@ -280,6 +280,7 @@ let
       "scripts/check_dark_features.py --self-test" "scripts/check_dark_features.py"
       "scripts/check_test_lanes.py --self-test" "scripts/check_test_lanes.py"
       "-m unittest discover -s tools/nonos_selftest -p 'test_*.py'"
+      "-m unittest discover -s tools/extraction -p 'test_*.py'"
       "-m unittest discover -s tools/agentproof_gauntlet -t tools -p 'test_*.py'"
       # The market catalogue tool suite but its mutants (market-catalogue-mutants);
       # its digests are BLAKE3, so b3sum.

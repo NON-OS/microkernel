@@ -37,6 +37,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import holes  # noqa: E402
 import module_crate as mc  # noqa: E402
 
 
@@ -111,6 +112,12 @@ def regen_one(root, crate, workdir, write):
         text = types_tmpl.read_text()
         outputs.append(('TypesExternal_Template.lean', text))
         outputs.append(('TypesExternal.lean', mc.strip_shared(text)[0]))
+    # Refused whole, before any file is written or compared: a translated
+    # body Aeneas gave up on would otherwise land, or pass the drift check.
+    for fname, text in outputs:
+        hole = holes.refusal(fname, text)
+        if hole:
+            return hole
     for fname, text in outputs:
         committed = (leanroot / crate['lean'] / fname) if split \
             else (leanroot / 'NonosExtraction' / ('%s.lean' % crate['lean']))

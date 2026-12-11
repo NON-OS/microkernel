@@ -42,6 +42,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import closure_crate as cc  # noqa: E402
+import holes  # noqa: E402
 
 ROOT = cc.ROOT
 OUT = ROOT / 'verification/extraction/module'
@@ -120,8 +121,11 @@ def names(source):
     return comps, name, lean
 
 
-def build(source, max_files=200, keep=False, out=None, leandir=None):
-    """Return (info, None) on success or (None, reason)."""
+def build(source, max_files=200, keep=False, out=None, leandir=None, holes_pinned=False):
+    """Return (info, None) on success or (None, reason). A module whose
+    translation holds a `sorry` (a body Aeneas could not translate) is
+    refused (holes.py), unless `holes_pinned`: the check of a module already
+    listed, whose committed text the drift comparison holds it to."""
     target = (ROOT / source).resolve()
     comps, name, lean = names(source)
     cdir = (out or OUT) / name
@@ -185,6 +189,9 @@ def build(source, max_files=200, keep=False, out=None, leandir=None):
     defs = re.findall(r"Source: '[^']*%s'" % re.escape(source), text)
     if not defs:
         return fail('nothing from the target file was translated')
+    hole = None if holes_pinned else holes.refusal('%s/Funs.lean' % lean, text)
+    if hole:
+        return fail(hole)
     lean_path.mkdir(parents=True)
     prefix = 'NonosExtraction.%s.' % lean
     def fix(t):
@@ -226,7 +233,7 @@ def check_one(source, out, leandir):
     """Rebuild one listed module next to the committed one: None when it
     matches, else why not."""
     comps, name, lean = names(source)
-    info, why = build(source, out=out, leandir=leandir)
+    info, why = build(source, out=out, leandir=leandir, holes_pinned=True)
     if not info:
         return 'no longer extracts: %s' % why
     for f in ('Types.lean', 'TypesExternal.lean', 'Funs.lean'):
