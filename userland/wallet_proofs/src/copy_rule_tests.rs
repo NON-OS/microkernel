@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The clipboard takes an address and nothing else, and the wallet, the
-//! keyring and the shield reach it only through the wallet's one gate.
+//! keyring and the shield reach it only through the one gate of the wallet.
 
 use crate::wallet::copy_rule::copyable;
 
@@ -28,11 +28,16 @@ fn private() -> String {
     format!("nox1{}", "a".repeat(2005))
 }
 
+fn pool() -> String {
+    format!("nonos1{}", "a".repeat(2005))
+}
+
 #[test]
 fn a_whole_address_is_copied() {
     assert!(copyable(PUBLIC));
     assert!(copyable(&PUBLIC.to_ascii_lowercase()));
     assert!(copyable(&private()));
+    assert!(copyable(&pool()));
 }
 
 #[test]
@@ -53,4 +58,7 @@ fn a_near_address_is_not() {
     assert!(!copyable(&PUBLIC.replacen('8', "g", 1)), "a letter past f");
     assert!(!copyable(&private()[..2008]), "a cut private address");
     assert!(!copyable(&private().replacen('a', "1", 1)), "a digit base32 lacks");
+    assert!(!copyable(&pool()[..2010]), "a cut pool address");
+    assert!(!copyable(&format!("{}a", pool())), "a long pool address");
+    assert!(!copyable(&pool().replacen('a', "8", 1)), "a pool digit base32 lacks");
 }

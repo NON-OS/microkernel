@@ -28,6 +28,8 @@ pub mod fresh_move_act;
 pub mod landed;
 #[path = "../../../capsule_wallet_nonos/src/wallet/shield/landed_held.rs"]
 pub mod landed_held;
+#[path = "../../../capsule_wallet_nonos/src/wallet/shield/pool_reply.rs"]
+pub mod pool_reply;
 #[path = "../../../capsule_wallet_nonos/src/wallet/shield/scan.rs"]
 pub mod scan;
 #[path = "../../../capsule_wallet_nonos/src/wallet/shield/scan_state.rs"]

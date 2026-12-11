@@ -28,6 +28,7 @@ mod on_event;
 mod on_key;
 mod on_pointer;
 pub(crate) mod probe;
+mod receive_key;
 mod recipient;
 pub(crate) mod stake;
 pub(crate) mod swap;

@@ -18,11 +18,13 @@
 //! so the wallet proofs run it on the host.
 
 use crate::wallet::screen::shield::typed::address_ok;
+use crate::wallet::shield::pool_reply::pool_text_ok;
 
-/// A public address, `0x` and 40 hex digits in any case, or a whole
-/// private `nox1` address. Nothing around it, not even a space.
+/// A public address, `0x` and 40 hex digits in any case, a whole private
+/// `nox1` address, or a whole shielded pool `nonos1` address. Nothing
+/// around it, not even a space.
 pub fn copyable(text: &str) -> bool {
-    public(text) || address_ok(text)
+    public(text) || address_ok(text) || pool_text_ok(text)
 }
 
 fn public(text: &str) -> bool {
