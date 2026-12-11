@@ -5,7 +5,7 @@ Generated: do not edit. `tools/extraction/module_crate.py` writes every crate he
 | | |
 |---|---|
 | Crates | 475, listed in `verification/extraction/modules.json` |
-| With a refinement theorem | 104 |
+| With a refinement theorem | 105 |
 | Add a crate | `python3 tools/extraction/module_crate.py src/PATH/FILE.rs` |
 | Drift check | `python3 tools/extraction/module_crate.py --check` |
 | This page | `python3 tools/extraction/family_readme.py` |
@@ -120,3 +120,4 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `syscall_microkernel_data_name_shape` | `src/syscall/microkernel/data/name_shape.rs` | `NonosExtraction.ModSyscallMicrokernelDataNameShape` | `DataNameShapeRefinement` |
 | `syscall_microkernel_install_source_kinds` | `src/syscall/microkernel/install_source_kinds.rs` | `NonosExtraction.ModSyscallMicrokernelInstallSourceKinds` | `InstallFirmwareKindRefinement` |
 | `syscall_microkernel_job_decide` | `src/syscall/microkernel/job_decide.rs` | `NonosExtraction.ModSyscallMicrokernelJobDecide` | `JobDecideRefinement` |
+| `userspace_capsule_linux_terminal_tier` | `src/userspace/capsule_linux/terminal/tier.rs` | `NonosExtraction.ModUserspaceCapsuleLinuxTerminalTier` | `TerminalTierRefinement` |
