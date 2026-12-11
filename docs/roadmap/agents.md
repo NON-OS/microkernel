@@ -43,6 +43,42 @@ tasks and resume where they stopped. Agents from other machines arrive
 over Nym, work boxed under the local limits, and are paid in NOX only on
 proof.
 
+## NØNOS improving itself
+
+The agents of the machine work on the source tree of NØNOS, which ships on the
+package drive, the same way they work on the project of a user:
+
+1. Find. Each night the improver reads what the machine measured: failing or
+   flaky tests, fuzz findings, slow paths from the profiler, open rows in the
+   release table, refusals the user hit. Each becomes a task with sealed
+   tests: the failure reproduced, or the benchmark with its target.
+2. Fix. Agents write the change in a worktree and build NØNOS on the
+   machine with the toolchains of [runtimes.md](runtimes.md).
+3. Prove. A change is kept only if every existing test passes, its sealed
+   tests pass, the fuzz targets it touches run clean for their budget, the
+   Lean build stays green with no new hole, and a benchmark change is faster
+   on this machine by more than its noise. The receipt chain records each.
+4. Apply. A change outside the trust path (applications, the City, the
+   engine kernels and tuning, tools) is built into the inactive boot slot
+   and taken on the next boot. A failed boot or a slower measurement rolls
+   back to the other slot. A change on the trust path (boot chain,
+   capabilities, system calls, cryptography, keyring, admission) is never
+   applied by the machine: it is offered as a patch with its receipts, for
+   review and the release signer.
+5. Share. An improvement can be published to the Agora with its receipts;
+   other machines re-run its tests before taking it.
+
+Beside the code, the engine tunes itself: the hardware planner (T15) and the
+nightly drafter (T11) in [tide.md](tide.md).
+
+| Row | Gate |
+|---|---|
+| S1 | one night on a booted machine: tasks found from its own measurements, at least one change proved and applied through the slots, recorded |
+| S2 | a change that makes a benchmark slower, or breaks a boot, is rolled back without help |
+| S3 | a change on the trust path is never applied by the machine; refused and offered as a patch, recorded |
+| S4 | 30 nights: the count of release-table rows closed by the machine itself, and the benchmark trend, published |
+| S5 | an improvement published to the Agora, re-proved and taken by a second machine |
+
 ## Release gates
 
 | Row | Gate |
