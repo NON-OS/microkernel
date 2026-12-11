@@ -65,14 +65,16 @@ fn check_against(
     if trailer.starts_with(&nonos_attest_path::MAGIC) {
         return dev_path(trailer, digest, granted_caps, policy);
     }
-    let v = parse_v4(trailer, Kind::Capsule, ATTEST.max_proof_bytes).ok_or(AttestError::Malformed)?;
+    let v =
+        parse_v4(trailer, Kind::Capsule, ATTEST.max_proof_bytes).ok_or(AttestError::Malformed)?;
     let ctx = capsule_context(digest, granted_caps, POLICY_EPOCH);
     if !verify(policy, POLICY_TREE_DEPTH, Kind::Capsule, &ctx, v.path) {
         return Err(AttestError::Rejected);
     }
     let root = root_words(policy).ok_or(AttestError::RootUnavailable)?;
     let publics = words(root, &ctx, KIND_CAPSULE).ok_or(AttestError::Rejected)?;
-    nox_verify::verify(&ATTEST, v.proof, &publics).map_err(|r| AttestError::ProofRefused(r.code()))?;
+    nox_verify::verify(&ATTEST, v.proof, &publics)
+        .map_err(|r| AttestError::ProofRefused(r.code()))?;
     Ok(*digest)
 }
 

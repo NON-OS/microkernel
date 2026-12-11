@@ -40,7 +40,8 @@ pub fn verify_kernel_self_attestation(
     trailer: &[u8],
     kernel_image: &[u8],
 ) -> Result<(), AttestError> {
-    let v = parse_v4(trailer, Kind::Kernel, ATTEST.max_proof_bytes).ok_or(AttestError::Malformed)?;
+    let v =
+        parse_v4(trailer, Kind::Kernel, ATTEST.max_proof_bytes).ok_or(AttestError::Malformed)?;
     let ctx = boot_context(blake3::hash(kernel_image).as_bytes(), BOOT_EPOCH);
     if !verify(&root, DEPTH, Kind::Kernel, &ctx, v.path) {
         return Err(AttestError::Rejected);

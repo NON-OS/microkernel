@@ -122,11 +122,7 @@ pub fn check_v4(
         if !allow_path_only {
             return Err(Refused::PathOnlyRefused);
         }
-        return if verify(root, DEPTH, kind, ctx, t) {
-            Ok(Proof::PathOnly)
-        } else {
-            Err(Refused::Path)
-        };
+        return verify(root, DEPTH, kind, ctx, t).then_some(Proof::PathOnly).ok_or(Refused::Path);
     }
     let v = parse_v4(t, kind, ATTEST.max_proof_bytes).ok_or(Refused::Malformed)?;
     if !verify(root, DEPTH, kind, ctx, v.path) {
