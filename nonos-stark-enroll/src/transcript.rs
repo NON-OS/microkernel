@@ -21,10 +21,20 @@ use crate::context::{BOOT_EPOCH, DEPTH, POLICY_EPOCH};
 use crate::io::{hex, unhex32};
 use crate::policy::{enroll, Slot};
 
-const HEADER: &str = "nonos-policy-transcript v2";
+use nonos_proof_verify::{HEADER, NATIVE_HEADER};
 
+/// Write a transcript in the existing enrolment format.
 pub fn render(slots: &[Slot], pad_seed: &[u8; 32], root: &[u8; 32]) -> String {
-    let mut s = format!("{HEADER}\n");
+    render_with(HEADER, slots, pad_seed, root)
+}
+
+/// Write a transcript whose leaves all use the native slot rule.
+pub fn render_native(slots: &[Slot], pad_seed: &[u8; 32], root: &[u8; 32]) -> String {
+    render_with(NATIVE_HEADER, slots, pad_seed, root)
+}
+
+fn render_with(header: &str, slots: &[Slot], pad_seed: &[u8; 32], root: &[u8; 32]) -> String {
+    let mut s = format!("{header}\n");
     s += &format!("tool nonos-stark-enroll {}\n", env!("CARGO_PKG_VERSION"));
     s += &format!("source {}\n", option_env!("NONOS_SOURCE_REV").unwrap_or("unrecorded"));
     s += &format!("depth {DEPTH}\npolicy_epoch {POLICY_EPOCH}\nboot_epoch {BOOT_EPOCH}\n");
@@ -42,8 +52,10 @@ pub fn render(slots: &[Slot], pad_seed: &[u8; 32], root: &[u8; 32]) -> String {
 /// Rebuild the root from a transcript and check it against the one it records.
 pub fn recompute(text: &str) -> Result<[u8; 32], String> {
     let mut lines = text.lines();
-    if lines.next() != Some(HEADER) {
-        return Err("not a policy transcript".into());
+    match lines.next() {
+        Some(NATIVE_HEADER) => return nonos_proof_verify::read_transcript(text).map(|t| t.root),
+        Some(HEADER) => {}
+        _ => return Err("not a policy transcript".into()),
     }
     let (mut slots, mut recorded, mut seed) = (Vec::new(), None, None);
     for line in lines {

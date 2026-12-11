@@ -56,3 +56,30 @@ fn a_capsule_under_a_development_root_is_native_and_never_a_release() {
     assert_eq!(c, 1, "{v}");
     assert_eq!(v["release"], false);
 }
+
+#[cfg(feature = "release-roots")]
+#[test]
+fn the_transcript_names_the_kind_of_a_native_boot_slot() {
+    use nonos_attest_path::{digest_to_bytes, encode_v5, leaf_at, pad_leaf, Kind, Poseidon, Tree};
+    use nonos_proof_verify::{hex, in_slot, read_transcript, Outcome, Proof, Slot, NATIVE_HEADER};
+
+    let slot = Slot::Kernel([9; 32]);
+    let seed = [5; 32];
+    let h = Poseidon::new();
+    let mut leaves: Vec<_> = (0..256).map(|i| pad_leaf(&h, &seed, i)).collect();
+    leaves[0] = leaf_at(&h, slot.kind(), &slot.context(), 0).expect("native leaf");
+    let tree = Tree::commit(&h, &leaves, 8).expect("native tree");
+    let root = digest_to_bytes(&tree.root().expect("root"));
+    let native = encode_v5(&tree, 0).expect("native path");
+    let old = tree.trailer(0).expect("legacy path shape");
+    let text = format!(
+        "{NATIVE_HEADER}\ndepth 8\npolicy_epoch 1\nboot_epoch 1\npad_seed {}\nslot 0 kernel {}\nroot {}\n",
+        hex(&seed), hex(slot.measurement()), hex(&root)
+    );
+    let tr = read_transcript(&text).expect("native transcript");
+    let report = in_slot(&tr, "native", &native, true);
+    assert_eq!(report.kind, Some(Kind::Kernel));
+    assert!(matches!(report.outcome, Outcome::Verified(Proof::PathOnly)));
+    assert!(matches!(in_slot(&tr, "release", &native, false).outcome, Outcome::Failed(_)));
+    assert!(matches!(in_slot(&tr, "legacy", &old, true).outcome, Outcome::Failed(_)));
+}

@@ -34,8 +34,7 @@ pub enum Proof {
     /// A development trailer: the path alone, no STARK. Only a development
     /// image gates take it; a release refuses it.
     PathOnly,
-    /// A v5 trailer: the slot-bound path alone, folded natively, which every
-    /// policy takes for a capsule.
+    /// A capsule path folds to its native enrolment root.
     Native,
 }
 
@@ -88,7 +87,12 @@ pub fn check_v4(
     allow_path_only: bool,
 ) -> Result<Proof, Refused> {
     if t.starts_with(&MAGIC_V5) {
-        return verify_v5(root, kind, ctx, t).then_some(Proof::Native).ok_or(Refused::Path);
+        let boot = matches!(kind, Kind::Kernel | Kind::Bootloader);
+        if boot && !allow_path_only {
+            return Err(Refused::PathOnlyRefused);
+        }
+        let proof = if boot { Proof::PathOnly } else { Proof::Native };
+        return verify_v5(root, kind, ctx, t).then_some(proof).ok_or(Refused::Path);
     }
     if t.starts_with(&MAGIC) {
         if !allow_path_only {

@@ -52,7 +52,7 @@ pub use run::{against, in_slot, missing_file, read_file, read_file_within, run, 
 #[cfg(feature = "release-roots")]
 pub use run::{Mode, Reader, Request, MAX_FILE};
 pub use slot::{opens, Opens};
-pub use transcript::{hex32, read as read_transcript, rebuild, Transcript, HEADER};
+pub use transcript::{hex32, read as read_transcript, rebuild, Transcript, HEADER, NATIVE_HEADER};
 
 /// Bytes as lowercase hex.
 pub fn hex(bytes: &[u8]) -> String {

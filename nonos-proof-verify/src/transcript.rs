@@ -14,17 +14,22 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A policy transcript (`nonos-policy-transcript v2`, written by the enroll
-//! tool beside every root), read strictly and its root rebuilt from the
-//! slots and the pad seed alone: leaves in slot order, the rest padded with
-//! Pad leaves from the seed, committed at the gates' depth.
+//! Rebuild an enrolment root from transcript slots and the recorded pad seed.
+
+mod fields;
+
+pub use fields::hex32;
+use fields::{number, once, set, slot};
 
 use nonos_attest_path::{digest_to_bytes, Poseidon, Tree};
 
 use crate::check::DEPTH;
 use crate::measure::{Slot, BOOT_EPOCH, POLICY_EPOCH};
 
+/// The existing transcript format, with native leaves for capsule trees.
 pub const HEADER: &str = "nonos-policy-transcript v2";
+/// The transcript format for native leaves of every admitted kind.
+pub const NATIVE_HEADER: &str = "nonos-policy-transcript v3";
 const LEAVES: usize = 1 << DEPTH;
 
 /// A transcript whose recorded root its slots reproduce.
@@ -32,6 +37,8 @@ const LEAVES: usize = 1 << DEPTH;
 pub struct Transcript {
     pub slots: Vec<Slot>,
     pub root: [u8; 32],
+    #[cfg(feature = "release-roots")]
+    pub(crate) native_only: bool,
 }
 
 /// Read `text` and rebuild its root. Refused: another header, a depth or epoch
@@ -39,9 +46,11 @@ pub struct Transcript {
 /// or missing, an unknown line, or a recorded root the slots do not give.
 pub fn read(text: &str) -> Result<Transcript, String> {
     let mut lines = text.lines();
-    if lines.next() != Some(HEADER) {
-        return Err(format!("not a policy transcript (want the header {HEADER:?})"));
-    }
+    let native_only = match lines.next() {
+        Some(HEADER) => false,
+        Some(NATIVE_HEADER) => true,
+        _ => return Err(format!("not a policy transcript (want {HEADER:?} or {NATIVE_HEADER:?})")),
+    };
     let mut slots = Vec::new();
     let (mut seed, mut recorded) = (None, None);
     let (mut depth, mut policy, mut boot) = (false, false, false);
@@ -75,7 +84,7 @@ pub fn read(text: &str) -> Result<Transcript, String> {
     }
     let seed = seed.ok_or("no pad seed recorded")?;
     let recorded = recorded.ok_or("no root recorded")?;
-    let root = rebuild(&slots, &seed)?;
+    let root = root_of(&slots, &seed, native_only)?;
     if root != recorded {
         return Err(format!(
             "the transcript records root {} but its slots give {}",
@@ -83,65 +92,25 @@ pub fn read(text: &str) -> Result<Transcript, String> {
             crate::hex(&root)
         ));
     }
-    Ok(Transcript { slots, root })
+    Ok(Transcript {
+        slots,
+        root,
+        #[cfg(feature = "release-roots")]
+        native_only,
+    })
 }
 
 /// The root of `slots` padded with `seed`, as the enroll tool commits it.
 pub fn rebuild(slots: &[Slot], seed: &[u8; 32]) -> Result<[u8; 32], String> {
+    root_of(slots, seed, false)
+}
+
+fn root_of(slots: &[Slot], seed: &[u8; 32], native_only: bool) -> Result<[u8; 32], String> {
     if slots.is_empty() || slots.len() > LEAVES {
         return Err(format!("{} slots, want 1 to {LEAVES}", slots.len()));
     }
     let h = Poseidon::new();
-    let leaves = crate::leaves::of(&h, slots, seed, LEAVES)?;
+    let leaves = crate::leaves::of(&h, slots, seed, LEAVES, native_only)?;
     let tree = Tree::commit(&h, &leaves, DEPTH).ok_or("the tree does not commit")?;
     Ok(digest_to_bytes(&tree.root().ok_or("the tree has no root")?))
-}
-
-fn slot(f: &[&str]) -> Option<Slot> {
-    match f {
-        ["kernel", h] => Some(Slot::Kernel(hex32(h).ok()?)),
-        ["bootloader", h] => Some(Slot::Bootloader(hex32(h).ok()?)),
-        ["capsule", h, "caps", c] => {
-            let c = c.strip_prefix("0x")?;
-            if c.is_empty() || c.len() > 16 || !c.bytes().all(|b| b.is_ascii_hexdigit()) {
-                return None;
-            }
-            Some(Slot::Capsule(hex32(h).ok()?, u64::from_str_radix(c, 16).ok()?))
-        }
-        _ => None,
-    }
-}
-
-fn number(s: &str) -> Option<u64> {
-    (!s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())).then(|| s.parse().ok())?
-}
-
-fn once(seen: &mut bool, at: usize, key: &str, ok: bool) -> Result<(), String> {
-    if std::mem::replace(seen, true) {
-        return Err(format!("line {at}: {key} given twice"));
-    }
-    ok.then_some(()).ok_or_else(|| format!("line {at}: a {key} the gates do not use"))
-}
-
-fn set<T>(slot: &mut Option<T>, at: usize, key: &str, v: Result<T, String>) -> Result<(), String> {
-    if slot.is_some() {
-        return Err(format!("line {at}: {key} given twice"));
-    }
-    *slot = Some(v.map_err(|e| format!("line {at}: {e}"))?);
-    Ok(())
-}
-
-/// 32 bytes as 64 hex digits, lower or upper case.
-pub fn hex32(s: &str) -> Result<[u8; 32], String> {
-    let b = s.as_bytes();
-    if b.len() != 64 {
-        return Err(format!("{s:?} is not 64 hex digits"));
-    }
-    let digit = |c: u8| (c as char).to_digit(16).map(|d| d as u8);
-    let mut out = [0u8; 32];
-    for (i, o) in out.iter_mut().enumerate() {
-        let (hi, lo) = (digit(b[2 * i]), digit(b[2 * i + 1]));
-        *o = hi.zip(lo).map(|(h, l)| h * 16 + l).ok_or_else(|| format!("{s:?} is not hex"))?;
-    }
-    Ok(out)
 }

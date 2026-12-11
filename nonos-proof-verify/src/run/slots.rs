@@ -70,7 +70,13 @@ fn slotted(read: Reader, tr: &transcript::Transcript, t: &str, allow_dev: bool) 
 /// behind `transcript`, here and in the browser build.
 pub fn in_slot(tr: &transcript::Transcript, label: &str, bytes: &[u8], allow_dev: bool) -> Subject {
     let mut s = Subject::new(label);
-    let Some(o) = opens(bytes) else {
+    let opened = if tr.native_only {
+        nonos_attest_path::slot_of(bytes)
+            .map(|index| crate::slot::Opens { kind: None, index: usize::from(index) })
+    } else {
+        opens(bytes)
+    };
+    let Some(o) = opened else {
         s.outcome = Outcome::Failed(crate::check::Refused::Malformed.into());
         return s;
     };
