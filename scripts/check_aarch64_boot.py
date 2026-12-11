@@ -477,6 +477,14 @@ CELLS = {
 CELL_FLAGS = {"trap-stack-overflow": ["-smp", "4"], "proof-timer-fiq": ["-smp", "4"]}
 
 
+def with_gic(flags, version):
+    """`flags` with the GIC of the virt set to `version` (2 or 3) wherever it is
+    named. The kernel drives either, from the device tree; the hardware
+    matrix boots the core cell on both."""
+    return [f.replace("gic-version=3", f"gic-version={version}") if f.startswith("virt,") else f
+            for f in flags]
+
+
 def kernel_args(elf, cell):
     """The -kernel of QEMU on the Image of the ELF, as virt places it at the link address."""
     img = image(elf)
@@ -810,6 +818,11 @@ def self_test():
     ]
     wrong += [("alias", i) for i, (log, addr, want) in enumerate(aliases)
               if image_address(log, addr) != want]
+    gics = [(3, QEMU_FLAGS), (2, ["-M", "virt,gic-version=2"] + QEMU_FLAGS[2:]),
+            (2, ["-M", "virt,gic-version=2,acpi=off"] + QEMU_FLAGS[2:])]
+    flags_in = [QEMU_FLAGS, QEMU_FLAGS, ["-M", "virt,gic-version=3,acpi=off"] + QEMU_FLAGS[2:]]
+    wrong += [("gic", i) for i, ((v, want), given) in enumerate(zip(gics, flags_in))
+              if with_gic(given, v) != want]
     if wrong:
         print(f"aarch64-boot: self-test failed on cases {wrong}")
         return 1
@@ -825,6 +838,8 @@ def main():
     ap.add_argument("--log", type=Path, help="where the serial log is written")
     ap.add_argument("--deadline", type=float, default=300.0, help="seconds before QEMU is stopped")
     ap.add_argument("--qemu", default="qemu-system-aarch64")
+    ap.add_argument("--gic", type=int, choices=(2, 3), default=3,
+                    help="virt's GIC version for the cells booted with -kernel (default 3)")
     ap.add_argument("--esp", type=Path, help="for the esp cell: the ESP directory edk2 boots")
     ap.add_argument("--firmware", help="for the esp cell: edk2's aarch64 code (AAVMF)")
     ap.add_argument("--vars", help="for the esp cell: edk2's aarch64 variable store (AAVMF_VARS)")
@@ -856,7 +871,7 @@ def main():
         elif a.cell == "apple-aic":
             args = aic_args(a.qemu, elf)
         else:
-            args = kernel_args(elf, a.cell)
+            args = with_gic(kernel_args(elf, a.cell), a.gic)
         log = a.log or Path(tempfile.mkdtemp()) / f"{a.cell}.log"
         lines, elapsed, satisfied = boot(a.qemu, args, a.cell, a.deadline, log)
         note = f"{len(lines)} lines in {elapsed:.0f}s, log {log}" + ("" if satisfied else ", deadline hit")
