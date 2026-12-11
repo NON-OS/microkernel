@@ -62,7 +62,9 @@ pub fn coder(b: &CoderBrief) -> Vec<Message> {
     }
     if let Some(f) = b.failure {
         u.push_str(&format!(
-            "\nYour last attempt failed.\n{f}\nFix it: answer with the corrected files in full.\n"
+            "\nYour last attempt failed.\n{f}\nThe worktree is back where that attempt started, \
+             so nothing it wrote is kept. Fix it: answer with every file the task needs, \
+             in full, the ones that were right as well.\n"
         ));
     }
     vec![Message::system(RULES), Message::user(u)]

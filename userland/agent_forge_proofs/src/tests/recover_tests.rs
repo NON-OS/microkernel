@@ -45,6 +45,9 @@ fn a_broken_task_recovers_on_its_own() {
         second.contains("$1 - $2") && second.contains("FAILED tests/sealed/test_add.sh"),
         "{second}"
     );
+    // The retry starts from the green tree, and is told so: an answer with
+    // only the file it changed would lose the rest.
+    assert!(second.contains("nothing it wrote is kept") && second.contains("every file"));
 }
 
 #[test]
