@@ -33,13 +33,6 @@ impl RuleIndex {
         if let Some(id) = node.attr("id").filter(|_| !self.ids.is_empty()) {
             take(self.ids.get(hash_name(id, false)));
         }
-        if let Some(cls) = node.attr("class").filter(|_| !self.classes.is_empty()) {
-            for (i, c) in cls.split_whitespace().enumerate() {
-                if !cls.split_whitespace().take(i).any(|p| p == c) {
-                    take(self.classes.get(hash_name(c, false)));
-                }
-            }
-        }
         take(self.tags.get(hash_name(&node.tag, true)));
         if !self.attrs.is_empty() {
             for (name, _) in &node.attrs {
@@ -47,5 +40,33 @@ impl RuleIndex {
             }
         }
         take(&self.universal);
+        if let Some(cls) = node.attr("class").filter(|_| !self.classes.is_empty()) {
+            self.class_buckets(cls, out);
+        }
+    }
+
+    /* The class buckets `cls` draws from, each once. The bucket of a token was
+     * looked for among every earlier token, n squared steps for n tokens
+     * that nothing charged: a 1 MiB class attribute was about 3e10
+     * (NKA-2026-098). The buckets are now gathered in one pass, then sorted
+     * by address and the repeats dropped; the cascade sorts its hits, so
+     * the buckets' order is free. */
+    fn class_buckets<'a>(&'a self, cls: &str, out: &mut Vec<&'a [Entry]>) {
+        let start = out.len();
+        for c in cls.split_whitespace() {
+            let s = self.classes.get(hash_name(c, false));
+            if !s.is_empty() {
+                out.push(s);
+            }
+        }
+        out[start..].sort_unstable_by_key(|s| s.as_ptr() as usize);
+        let mut kept = start;
+        for i in start..out.len() {
+            if kept == start || !core::ptr::eq(out[kept - 1], out[i]) {
+                out[kept] = out[i];
+                kept += 1;
+            }
+        }
+        out.truncate(kept);
     }
 }
