@@ -83,4 +83,5 @@ pub static AMX: Kernels = Kernels {
     gate: super::x86_gate::gate,
     batch: super::x86_avx2_batch::batch,
     tiles: Some(rows),
+    by_act: None,
 };

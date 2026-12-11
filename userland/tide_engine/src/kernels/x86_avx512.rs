@@ -33,5 +33,6 @@ super::x86_wide::wide_class!(
     "avx512f,avx512bw,avx2,f16c",
     tide_abi::CpuClass::X86Avx512,
     AVX512,
+    None,
     None
 );

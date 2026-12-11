@@ -22,7 +22,7 @@
 //! bits.
 
 macro_rules! wide_class {
-    ($features:literal, $class:expr, $name:ident, $tiles:expr) => {
+    ($features:literal, $class:expr, $name:ident, $tiles:expr, $by_act:expr) => {
         use super::fold::q8_0_term;
         use super::x86::{lanes, load256, load256_i8, load_ps};
         use super::Kernels;
@@ -83,6 +83,7 @@ macro_rules! wide_class {
             gate: super::x86_gate::gate,
             batch: super::x86_avx2_batch::batch,
             tiles: $tiles,
+            by_act: $by_act,
         };
     };
 }

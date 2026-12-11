@@ -61,6 +61,7 @@ arch_mods!("x86_64";
     x86_split_block,
     x86_vnni,
     x86_vnni_k,
+    x86_out,
     x86_vnni_k4,
     x86_vnni_k4_narrow,
     x86_vnni_k4_sums,
@@ -73,6 +74,7 @@ arch_mods!("x86_64";
 );
 pub mod attend;
 mod batch;
+mod by_act;
 mod cache;
 mod class;
 mod declared;
@@ -88,6 +90,7 @@ mod tiles;
 mod tiles_sums;
 
 pub use batch::{ActRow, BatchKind};
+pub use by_act::ByAct;
 pub use cache::{declare_l2, described, l2_bytes};
 
 /// The arithmetic every class shares: the scalar fold and the order it

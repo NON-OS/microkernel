@@ -24,7 +24,8 @@ use super::batch::ActRow;
 use super::tiles::TILE_ROWS as T;
 use super::tiles_sums::pairs;
 use super::x86_amx_q6::fold;
-use super::x86_amx_rows::{store, Acc};
+use super::x86_amx_rows::Acc;
+use super::x86_out::Out;
 use super::x86_vnni_q6_sums::sums;
 use crate::quant::q6_k;
 use alloc::vec;
@@ -35,7 +36,7 @@ use core::arch::x86_64::*;
 /// `Kernels::rows` checked) against the packed batch, each pair of
 /// activation groups meeting every tile in turn while it is in cache.
 #[target_feature(enable = "avx512f,avx512bw,avx512vl,avx512vnni,avx2,f16c")]
-pub(super) fn q6_k(w: &[u8], row_bytes: usize, acts: &[ActRow], packed: &[i8], out: &mut [f32]) {
+pub(super) fn q6_k(w: &[u8], row_bytes: usize, acts: &[ActRow], packed: &[i8], mut out: Out) {
     let blocks = row_bytes / q6_k::BLOCK;
     let (len, rows) = (256 * blocks, w.len() / row_bytes);
     let mut u = vec![0u8; rows * len];
@@ -54,8 +55,7 @@ pub(super) fn q6_k(w: &[u8], row_bytes: usize, acts: &[ActRow], packed: &[i8], o
         for t in 0..rows / T {
             let span = T * t * blocks..T * (t + 1) * blocks;
             let tile = (&u[T * t * len..T * (t + 1) * len], &sc[span.clone()], &dw[span]);
-            let out = &mut out[T * t * acts.len()..T * (t + 1) * acts.len()];
-            pair(tile, (len, blocks), acts, packed, k, out);
+            pair(tile, (len, blocks), acts, packed, k, (&mut out, t));
         }
     }
 }
@@ -68,12 +68,15 @@ fn pair(
     acts: &[ActRow],
     packed: &[i8],
     k: usize,
-    out: &mut [f32],
+    (out, t): (&mut Out, usize),
 ) {
     let zero = [0i32; T * T];
     let mut c = [[0i32; T * T]; 2];
     let groups: Vec<&[ActRow]> = acts.chunks(2 * T).nth(k).unwrap_or(&[]).chunks(T).collect();
     let mut acc: [Acc; 2] = [[_mm512_setzero_ps(); T]; 2];
+    for (j, group) in groups.iter().enumerate() {
+        out.warm((2 * k + j, group.len()), t);
+    }
     for b in 0..blocks {
         let p = |g: usize| &packed[T * ((2 * k + g) * len + 256 * b)..];
         let s = |g: usize| pairs(packed, acts.len(), len, 2 * k + g, b);
@@ -88,6 +91,6 @@ fn pair(
         }
     }
     for (j, group) in groups.iter().enumerate() {
-        store(&acc[j], 2 * k + j, group.len(), acts.len(), out);
+        out.tile(&acc[j], (2 * k + j, group.len(), acts.len()), t);
     }
 }

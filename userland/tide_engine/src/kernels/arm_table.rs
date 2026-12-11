@@ -99,6 +99,7 @@ macro_rules! arm_table {
             gate: super::gate::gate,
             batch,
             tiles: $tiles,
+            by_act: None,
         };
     };
 }

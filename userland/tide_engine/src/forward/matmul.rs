@@ -17,6 +17,7 @@
 //! each weight row read once and met by every row of the batch. This is the
 //! heart of a wave: the cost of reading a row is shared by all who ride it.
 
+use super::matmul_acts::{by_acts, serves, Inputs};
 use super::prepared::{prepare, Prepared};
 use super::Ctx;
 use crate::kernels::TILE_ROWS;
@@ -62,9 +63,15 @@ pub fn multiply(cx: Ctx, t: &TensorRef, p: &Prepared) -> Vec<f32> {
     let (w, row_bytes) = (store.bytes(t), t.row_bytes());
     // Laid out weight row by weight row, so each task owns a contiguous run.
     let tiled = p.packed(cx);
-    let mut by_row = vec![0f32; t.rows * batch];
     let spills = tiled.is_some_and(|p| p.len() > crate::kernels::l2_bytes() / 2);
     let per = if spills { TILED_ROWS_PER_TASK } else { ROWS_PER_TASK };
+    if let (Some(packed), Some((kind, rows))) = (&tiled, &quantized) {
+        if serves(k, *kind, batch) {
+            let x = Inputs { w, row_bytes, kind: *kind, acts: rows, packed };
+            return by_acts(pool, k, &x, t.rows, per);
+        }
+    }
+    let mut by_row = vec![0f32; t.rows * batch];
     pool.chunks(&mut by_row, per * batch, &|task, out| {
         if let (Some(packed), Some((kind, rows))) = (&tiled, &quantized) {
             let first = task * per * row_bytes;

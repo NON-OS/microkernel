@@ -60,4 +60,5 @@ pub static SCALAR: Kernels = Kernels {
     gate: super::gate::gate,
     batch: super::batch::one_by_one,
     tiles: None,
+    by_act: None,
 };

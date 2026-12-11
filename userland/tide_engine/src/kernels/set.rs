@@ -16,6 +16,7 @@
 //! The kernels of a class, as a table the forward pass calls through.
 
 use super::batch::{ActRow, BatchKind};
+use super::by_act::ByAct;
 use tide_abi::CpuClass;
 
 /// A K-quant row against a Q8_K activation scales, values and group sums.
@@ -28,6 +29,11 @@ type Batch = fn(&Kernels, BatchKind, &[u8], &[ActRow], &mut [f32]);
 /// `tiles::pack` laid out; `out` holds `out.len() / acts.len()` rows.
 type Rows16 = fn(BatchKind, &[u8], usize, &[ActRow], &[i8], &mut [f32]);
 
+/// Whole tiles of sixteen rows against a packed batch, written into an
+/// activation-major output from weight row `first`; false when the class
+/// does not write `kind` so, and then nothing is written.
+type RowsByAct = fn(BatchKind, &[u8], usize, &[ActRow], &[i8], &ByAct, usize) -> bool;
+
 pub struct Kernels {
     pub class: CpuClass,
     pub(super) q8_0: fn(&[u8], &[f32], &[i8]) -> f32,
@@ -39,6 +45,7 @@ pub struct Kernels {
     pub(super) gate: fn(&[f32], &[f32], &mut [f32]),
     pub(super) batch: Batch,
     pub(super) tiles: Option<Rows16>,
+    pub(super) by_act: Option<RowsByAct>,
 }
 
 impl Kernels {

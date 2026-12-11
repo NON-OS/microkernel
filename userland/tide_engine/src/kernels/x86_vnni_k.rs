@@ -18,6 +18,8 @@
 //! do, so each output has the bits of every other class; Q8_0 row by row.
 
 use super::batch::{ActRow, BatchKind};
+use super::by_act::ByAct;
+use super::x86_out::Out;
 
 /// The VNNI table whole tiles of sixteen rows: `Kernels::rows` checked
 /// the lengths. Q4_K and Q6_K take every tile against each pair of
@@ -33,9 +35,13 @@ pub(super) fn rows(
     match kind {
         // SAFETY: reached only through the VNNI table, which `kernels`
         // hands out once CPUID shows AVX-512 VNNI, BW and VL.
-        BatchKind::Q4K => unsafe { super::x86_vnni_k4::q4_k(w, row_bytes, acts, packed, out) },
+        BatchKind::Q4K => unsafe {
+            super::x86_vnni_k4::q4_k(w, row_bytes, acts, packed, Out::Rows(out))
+        },
         // SAFETY: as Q4_K: the VNNI table alone reaches this.
-        BatchKind::Q6K => unsafe { super::x86_vnni_q6::q6_k(w, row_bytes, acts, packed, out) },
+        BatchKind::Q6K => unsafe {
+            super::x86_vnni_q6::q6_k(w, row_bytes, acts, packed, Out::Rows(out))
+        },
         _ => {
             let rows = w.chunks_exact(row_bytes).zip(out.chunks_exact_mut(acts.len().max(1)));
             for (row, o) in rows {
@@ -43,4 +49,29 @@ pub(super) fn rows(
             }
         }
     }
+}
+
+/// The whole tiles of the VNNI table written activation by activation into
+/// `out` from weight row `first`: Q4_K and Q6_K, the rest refused.
+/// `Kernels::rows_by_act` checked the lengths, and its caller promised
+/// those weight rows of `out` are this call alone.
+pub(super) fn rows_by_act(
+    kind: BatchKind,
+    w: &[u8],
+    row_bytes: usize,
+    acts: &[ActRow],
+    packed: &[i8],
+    out: &ByAct,
+    first: usize,
+) -> bool {
+    let to = Out::Acts(out, first);
+    match kind {
+        // SAFETY: reached only through the VNNI table, which `kernels`
+        // hands out once CPUID shows AVX-512 VNNI, BW and VL.
+        BatchKind::Q4K => unsafe { super::x86_vnni_k4::q4_k(w, row_bytes, acts, packed, to) },
+        // SAFETY: as Q4_K: the VNNI table alone reaches this.
+        BatchKind::Q6K => unsafe { super::x86_vnni_q6::q6_k(w, row_bytes, acts, packed, to) },
+        _ => return false,
+    }
+    true
 }

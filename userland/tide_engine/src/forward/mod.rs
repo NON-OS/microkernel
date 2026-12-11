@@ -24,6 +24,7 @@ mod ctx;
 mod layer;
 mod logits;
 mod matmul;
+mod matmul_acts;
 mod mla;
 mod moe;
 mod moe_one;
