@@ -54,7 +54,7 @@ answered `STATUS_BUSY` with the name of the running job (`src/jobs.rs`).
 
 `OP_POOL_ADDRESS` (19) answers at once with the address of the shielded pool
 account at tree depth 26 that the words open: account 0 of
-`shielded-pool-core` (NON-OS/shielded-pool `5356f09`), as `address` (nox1
+`shielded-pool-core` (NON-OS/shielded-pool `f8a5194`), as `address` (nox1
 text) and `fingerprint`. The words come in the request, are held in the same
 zeroing wrapper as an open, and nothing is stored (`src/ops/pool_address.rs`).
 

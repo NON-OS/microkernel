@@ -5,7 +5,7 @@ version = 4
 [[package]]
 name = "air8"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/shielded-pool.git?rev=5356f095b7d38d3776d87e1f98e8aae7eef12965#5356f095b7d38d3776d87e1f98e8aae7eef12965"
+source = "git+https://github.com/NON-OS/shielded-pool.git?rev=f8a5194824d6c1929d3ca02a4cb6dae55ab1c21b#f8a5194824d6c1929d3ca02a4cb6dae55ab1c21b"
 dependencies = [
  "stark8",
 ]
@@ -254,12 +254,12 @@ dependencies = [
 [[package]]
 name = "nonos_hd"
 version = "0.3.0"
-source = "git+https://github.com/NON-OS/shielded-pool.git?rev=5356f095b7d38d3776d87e1f98e8aae7eef12965#5356f095b7d38d3776d87e1f98e8aae7eef12965"
+source = "git+https://github.com/NON-OS/shielded-pool.git?rev=f8a5194824d6c1929d3ca02a4cb6dae55ab1c21b#f8a5194824d6c1929d3ca02a4cb6dae55ab1c21b"
 
 [[package]]
 name = "nonos_seal"
 version = "0.3.0"
-source = "git+https://github.com/NON-OS/shielded-pool.git?rev=5356f095b7d38d3776d87e1f98e8aae7eef12965#5356f095b7d38d3776d87e1f98e8aae7eef12965"
+source = "git+https://github.com/NON-OS/shielded-pool.git?rev=f8a5194824d6c1929d3ca02a4cb6dae55ab1c21b#f8a5194824d6c1929d3ca02a4cb6dae55ab1c21b"
 
 [[package]]
 name = "num-traits"
@@ -396,7 +396,7 @@ dependencies = [
 [[package]]
 name = "shielded-pool-core"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/shielded-pool.git?rev=5356f095b7d38d3776d87e1f98e8aae7eef12965#5356f095b7d38d3776d87e1f98e8aae7eef12965"
+source = "git+https://github.com/NON-OS/shielded-pool.git?rev=f8a5194824d6c1929d3ca02a4cb6dae55ab1c21b#f8a5194824d6c1929d3ca02a4cb6dae55ab1c21b"
 dependencies = [
  "air8",
  "getrandom",
@@ -418,7 +418,7 @@ checksum = "3a0219bd7d979d58245a4f41f695e1ac9f8befdffadd7f61f1bae9e39abc6620"
 [[package]]
 name = "stark8"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/shielded-pool.git?rev=5356f095b7d38d3776d87e1f98e8aae7eef12965#5356f095b7d38d3776d87e1f98e8aae7eef12965"
+source = "git+https://github.com/NON-OS/shielded-pool.git?rev=f8a5194824d6c1929d3ca02a4cb6dae55ab1c21b#f8a5194824d6c1929d3ca02a4cb6dae55ab1c21b"
 
 [[package]]
 name = "subtle"
