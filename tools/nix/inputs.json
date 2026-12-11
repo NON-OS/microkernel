@@ -8196,6 +8196,7 @@
    "userland/capsule_input_router/Capsule.mk",
    "userland/capsule_install/Capsule.mk",
    "userland/capsule_installer/Capsule.mk",
+   "userland/capsule_js",
    "userland/capsule_jsonxf/Capsule.mk",
    "userland/capsule_keyring/Capsule.mk",
    "userland/capsule_lab_probe/Capsule.mk",
