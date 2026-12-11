@@ -30,4 +30,8 @@ pub mod config;
 pub mod constants;
 #[path = "../../../../src/drivers/pci/error.rs"]
 pub mod error;
+#[path = "../../../../src/drivers/pci/error_display.rs"]
+mod error_display;
+#[path = "../../../../src/drivers/pci/error_kinds.rs"]
+pub mod error_kinds;
 pub mod types;

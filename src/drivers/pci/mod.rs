@@ -23,6 +23,8 @@ pub mod capabilities;
 pub mod config;
 pub mod constants;
 pub mod error;
+mod error_display;
+pub mod error_kinds;
 pub mod manager;
 // Capability and MSI-X table access is the same on every architecture; the
 // message a function is given is not. The helpers that compose an x86 LAPIC
