@@ -14,10 +14,12 @@
 set -euo pipefail
 
 out="${1:-/dev/stdout}"
-profile="$(lake env lean Axioms.lean)"
+base="$(lake env lean Axioms.lean)"
+admission="$(lake env lean AxiomsAdmission.lean)"
+profile="$(printf '%s\n%s\n' "$base" "$admission")"
 printf '%s\n' "$profile" > "$out"
 
-expected=288
+expected=309
 lines=$(printf '%s\n' "$profile" | grep -c "depends on axioms\|does not depend on any axioms" || true)
 if [ "$lines" -ne "$expected" ]; then
   echo "check_axioms: expected $expected axiom lines, got $lines" >&2
@@ -32,8 +34,8 @@ if [ -n "$bad" ]; then
   exit 1
 fi
 
-hits=$(grep -rnwE 'sorry|admit' --include='*.lean' Formal Formal.lean Axioms.lean || true)
-axioms=$(grep -rnE '^\s*axiom\s' --include='*.lean' Formal Formal.lean || true)
+hits=$(grep -rnwE 'sorry|admit' --include='*.lean' Formal Formal.lean Axioms.lean AxiomsAdmission.lean || true)
+axioms=$(grep -rnE '^\s*axiom\s' --include='*.lean' Formal Formal.lean Axioms.lean AxiomsAdmission.lean || true)
 if [ -n "$hits$axioms" ]; then
   echo "check_axioms: escape hatch in formal/ sources:" >&2
   printf '%s\n%s\n' "$hits" "$axioms" >&2
