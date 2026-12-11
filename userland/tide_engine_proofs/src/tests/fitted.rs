@@ -70,6 +70,7 @@ fn a_fitted_model_is_the_full_model_read_less() {
     let mut io = Memory::new(&m.file);
     let cache = ExpertCache::load(&fitted, &m.cfg, &m.refs, &mut io).unwrap();
     assert_eq!(cache.bytes(), 3 * expert);
+    assert_eq!(ExpertCache::size(&fitted, &m.cfg, &m.refs), cache.bytes(), "known before");
     let other = [40u32, 41, 7, 8, 63];
     let (full, full_read) = run(&m, Hooks::default(), &other);
     let (fit, fit_read) = run(&m, Hooks { experts: Some(&cache), ..Hooks::default() }, &other);

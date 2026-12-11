@@ -27,6 +27,30 @@ pub struct ExpertCache {
 }
 
 impl ExpertCache {
+    /// Each kept expert (layer, expert) and the file spans holding it.
+    fn spans(
+        fitted: &Fitted,
+        cfg: &Config,
+        refs: &ModelRefs,
+    ) -> Vec<((usize, usize), Vec<(u64, u64)>)> {
+        let Some(m) = cfg.experts else { return Vec::new() };
+        let mut out = Vec::new();
+        for (l, experts) in fitted.keep.iter().enumerate() {
+            let Some(layer) = refs.layers.get(l) else { continue };
+            for e in experts {
+                let Some(tensors) = m.of(&layer.ffn, *e, cfg.n_embd) else { continue };
+                out.push(((l, *e), ranges(&tensors)));
+            }
+        }
+        out
+    }
+
+    /// The bytes `load` would hold, known before any is read.
+    pub fn size(fitted: &Fitted, cfg: &Config, refs: &ModelRefs) -> u64 {
+        let spans = ExpertCache::spans(fitted, cfg, refs);
+        spans.iter().flat_map(|k| k.1.iter()).map(|(start, end)| end - start).sum()
+    }
+
     /// Reads every expert `fitted` keeps.
     pub fn load(
         fitted: &Fitted,
@@ -35,18 +59,14 @@ impl ExpertCache {
         io: &mut dyn Prefetch,
     ) -> Result<ExpertCache, IoError> {
         let mut kept = Vec::new();
-        let Some(m) = cfg.experts else { return Ok(ExpertCache { kept }) };
-        for (l, experts) in fitted.keep.iter().enumerate() {
-            for e in experts {
-                let Some(tensors) = m.of(&refs.layers[l].ffn, *e, cfg.n_embd) else { continue };
-                let mut bufs = Vec::new();
-                for (start, end) in ranges(&tensors) {
-                    let mut bytes = vec![0u8; (end - start) as usize];
-                    io.read_at(start, &mut bytes)?;
-                    bufs.push(SpanBuf { base: start, len: bytes.len(), bytes, start: 0 });
-                }
-                kept.push(((l, *e), bufs));
+        for (at, spans) in ExpertCache::spans(fitted, cfg, refs) {
+            let mut bufs = Vec::new();
+            for (start, end) in spans {
+                let mut bytes = vec![0u8; (end - start) as usize];
+                io.read_at(start, &mut bytes)?;
+                bufs.push(SpanBuf { base: start, len: bytes.len(), bytes, start: 0 });
             }
+            kept.push((at, bufs));
         }
         Ok(ExpertCache { kept })
     }
