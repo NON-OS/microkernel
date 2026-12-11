@@ -3,7 +3,8 @@
 # starts from an honest enrollment and is changed afterwards, and the enroll
 # tool checks each one is refused before it writes it.
 
-.PHONY: nonos-mk-attest-refusal-variants nonos-mk-attest-refusal-test nonos-mk-attest-refusal-run
+.PHONY: nonos-mk-attest-refusal-variants nonos-mk-attest-refusal-test nonos-mk-attest-refusal-image \
+	nonos-mk-attest-refusal-run
 
 ATTEST_REFUSAL_DIR := $(TARGET_DIR)/attest-refusal
 ATTEST_REFUSAL_LOG := $(TARGET_DIR)/attest-refusal/serial.log
@@ -63,11 +64,21 @@ nonos-mk-attest-refusal-test: $(proof-io_ARTIFACTS) nonos-mk-attest-refusal-vari
 	$(call nonos_kernel_build,nonos-attest-refusal-smoketest,nonos-attest-refusal-smoketest)
 
 # Boot the probe kernel headless, then read the log: one admission and four
-# refusals, each from the gate itself, or the run fails.
-nonos-mk-attest-refusal-run: $(QEMU_BLK_IMG) $(QEMU_BLK_STORE_STAMP)
+# refusals, each from the gate itself, or the run fails. The probe powers the
+# machine off once its lines are written, so the run takes as long as the
+# boot; the bound only ends a boot that hangs. 240 s once ended a boot under
+# a loaded runner before init reached the probe.
+ATTEST_REFUSAL_BOUND ?= 1800
+# The probe image alone: the kernel, the enrollment its variants are cut
+# from and the ESP. The selftest builds it under its build bound before the
+# the starts of the boot (tools/nonos_selftest/boots.py); the run below builds it too,
+# a no-op then, so it still stands alone.
+nonos-mk-attest-refusal-image: $(QEMU_BLK_IMG) $(QEMU_BLK_STORE_STAMP)
 	$(call nonos_kernel_and_esp,nonos-mk-attest-refusal-test)
+
+nonos-mk-attest-refusal-run: nonos-mk-attest-refusal-image
 	@mkdir -p $(dir $(ATTEST_REFUSAL_LOG))
-	@-timeout 240 $(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp $(QEMU_SMP) -machine q35 \
+	@-timeout $(ATTEST_REFUSAL_BOUND) $(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp $(QEMU_SMP) -machine q35 \
 		-drive "format=raw,file=fat:rw:$(ESP_DIR)" \
 		-drive if=pflash,format=raw,readonly=on,file="$(OVMF)" \
 		$(QEMU_BLK) $(QEMU_RNG) -serial "file:$(ATTEST_REFUSAL_LOG)" -display none -no-reboot

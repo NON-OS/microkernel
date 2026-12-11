@@ -38,10 +38,20 @@ compile_error!("nonos-panic-proof panics the kernel on purpose; it never ships i
 ))]
 compile_error!("nonos-fault-proof faults the kernel on purpose; it never ships in a release");
 
-/// The broken capsules of the booted spawn gate (`attest_refusal`).
+/// The broken capsules of the booted spawn gate (`attest_refusal`). The image
+/// exists for those five lines alone, so once they are written it powers
+/// the machine off: the lane ends when the probe does, and its QEMU bound
+/// (mk/25-attest-refusal.mk) only catches a boot that hangs.
 pub(super) fn attest_refusal() {
     #[cfg(feature = "nonos-attest-refusal-smoketest")]
-    crate::userspace::attest_refusal::run();
+    {
+        crate::userspace::attest_refusal::run();
+        crate::sys::serial::println(b"[ATTEST-PROBE] done; powering off");
+        crate::security::zerostate::terminate::terminate_with(
+            crate::arch::power::PowerOff::Shutdown,
+            false,
+        );
+    }
 }
 
 pub(super) fn panic() {

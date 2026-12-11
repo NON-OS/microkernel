@@ -35,6 +35,8 @@ def main() -> int:
     for case in CASES:
         if f"[ATTEST-PROBE] {case} as expected" not in text:
             bad.append(f"{case}: no 'as expected' line")
+    if "[ATTEST-PROBE] done; powering off" not in text:
+        bad.append("the probe did not finish: the boot ended or hung before its last case")
     fails = re.findall(r"\[ZK-ATTEST\] FAIL proof_io: ([^\n]*)", text)
     if len(fails) != 4:
         bad.append(f"{len(fails)} gate refusals logged, want 4")

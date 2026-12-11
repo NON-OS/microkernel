@@ -157,11 +157,16 @@ TEST_IMAGE = "NONOS_TEST_IMAGE=1"
 
 
 def attest(root, out):
-    """The spawn gate against tampered trailers, make lane in the copy; it
-    stops its QEMU at 240 s."""
+    """The spawn gate against tampered trailers, make lane in the copy. Its
+    image, with the STARK enrollment the variants of the probe are cut from, is
+    built first under the build bound; the probe powers its QEMU off once
+    its lines are written, and ATTEST_REFUSAL_BOUND (1800 s) only ends a boot
+    that hangs. Gate 015 spent the old fixed 240 s before the probe of the init."""
     log = os.path.join(out, "attest.log")
-    cmd = ["make", "--no-print-directory", "nonos-mk-attest-refusal-run", f"ATTEST_REFUSAL_LOG={log}", CAPSULE_SET, TEST_IMAGE]
-    return Boot("attest", cmd, log, [], 0, *in_copy(root))
+    lane = [CAPSULE_SET, TEST_IMAGE]
+    cmd = ["make", "--no-print-directory", "nonos-mk-attest-refusal-run", f"ATTEST_REFUSAL_LOG={log}", *lane]
+    build = ["make", "--no-print-directory", "nonos-mk-attest-refusal-image", *lane]
+    return Boot("attest", cmd, log, [], 0, *in_copy(root), build=build)
 
 
 def linux(root, out):
