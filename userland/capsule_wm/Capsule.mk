@@ -19,5 +19,5 @@ CAPSULE_REPLY_ENDPOINT   := reply:4331:endpoint.wm.reply
 CAPSULE_REQUIRED_CAPS    := 0x18
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_wm
 
-CAPSULE_IPC_PEERS        := app.browser app.terminal compositor desktop_shell input_router net.dns net.sockets power tool.tokei vfs_pool
+CAPSULE_IPC_PEERS        := app.* compositor desktop_shell input_router net.dns net.sockets power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

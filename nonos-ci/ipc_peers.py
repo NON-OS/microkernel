@@ -37,6 +37,11 @@ import sys
 import tomllib
 
 NAMES_FILE = "src/services/registry/system_names.txt"
+DISPLAYS_FILE = "src/services/registry/displays.rs"
+# Sends the code makes to a pid it learns at run time, which no literal
+# names: the window manager notifies the owner of every window (notify_fanout,
+# keys_notify, popup_done), whatever app it is.
+BY_PID = {"capsule_wm": {"app.*"}}
 CATALOGUE = "tools/nix/capsules.json"
 STD_DIR = "toolchain/nonos-std"
 MAX_PEERS = 64
@@ -50,8 +55,12 @@ LINE = re.compile(r"^CAPSULE_IPC_PEERS\s*:=(.*)$", re.M)
 
 
 def names():
+    """The registered names, and the display drivers the compositor and
+    About look up by name, whether or not a capsule serves one yet."""
     with open(NAMES_FILE, encoding="utf-8") as f:
-        return {l.strip() for l in f if l.strip()}
+        out = {l.strip() for l in f if l.strip()}
+    with open(DISPLAYS_FILE, "rb") as f:
+        return out | {m.decode() for m in LITERAL.findall(f.read())}
 
 
 def literals(root):
@@ -119,6 +128,7 @@ def named(entry, known, std_names):
     # built on core and alloc alone names only what its own crates name.
     if "std" in entry["build_std"].split(",") or entry["prebuilt"]:
         found |= std_names
+    found |= BY_PID.get(os.path.basename(os.path.normpath(entry["dir"])), set())
     return found - own(entry)
 
 
