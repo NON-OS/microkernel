@@ -85,6 +85,9 @@ pub const OP_POOL_SYNC: u16 = 21;
 /// `open` (0 or 1), then `chain`, `pool`, `address`, `read_to` (the next
 /// block a sync reads, absent before the first), `transfers` and `waiting`
 /// (the records settled and the payments not yet in the tree, of anyone),
+/// `stake` (the wei locked for the pool at the ERC-4337 EntryPoint, absent
+/// when it could not be asked: at 0 no bundler carries an operation, and a
+/// withdrawal is sent by the account of the wallet),
 /// and one `held` value an asset, `0x asset|spendable|pending|notes|unit`,
 /// the sums in units of the pool and `unit` the base units of the asset in
 /// one of them, empty when the pool could not be asked. ETH first.

@@ -33,6 +33,9 @@ pub(super) fn values(session: &Session, read: bool) -> Result<Values, String> {
         v.put("read_to", &session.read_to().to_string())
             .put("transfers", &view.tree().count().to_string())
             .put("waiting", &view.waiting().len().to_string());
+        if let Some(wei) = super::pool_units::staked() {
+            v.put("stake", &wei.to_string());
+        }
         for h in session.held() {
             let unit =
                 super::pool_units::known(&h.asset).map(|u| u.to_string()).unwrap_or_default();

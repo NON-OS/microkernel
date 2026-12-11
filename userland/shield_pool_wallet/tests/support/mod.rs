@@ -47,6 +47,8 @@ pub struct Node {
     /// What the pool stores for the token, and what the token says.
     pub unit_of: u64,
     pub decimals: Option<u64>,
+    /// What the EntryPoint says of the pool: staked, the wei, the time it leaves.
+    pub stake: (u64, u64, u64),
 }
 
 pub fn hex(bytes: &[u8]) -> String {

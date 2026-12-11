@@ -20,7 +20,7 @@
 mod support;
 
 use shield_pool_chain::PAY_TOPIC;
-use shield_pool_wallet::{unit, Stop};
+use shield_pool_wallet::{stake, unit, Stop};
 use shielded_pool_core::note::ETH;
 use shielded_pool_core::transfer::Action;
 use stark8::keccak::keccak256;
@@ -90,4 +90,19 @@ fn the_unit_of_a_token_is_what_the_pool_stored_or_will_store() {
     }
     node.decimals = Some(37);
     assert_eq!(unit(&mut node, &POOL, &TOKEN), Err(Stop::Asset));
+}
+
+#[test]
+fn the_stake_of_the_pool_counts_only_while_it_is_locked_in() {
+    let mut node = Node::default();
+    assert_eq!(stake(&mut node, &POOL), Ok(0));
+    node.stake = (1, 1_000_000_000_000_000_000, 0);
+    assert_eq!(stake(&mut node, &POOL), Ok(1_000_000_000_000_000_000));
+    // A stake on its way out is no stake to a bundler.
+    node.stake = (1, 1_000_000_000_000_000_000, 1_800_000_000);
+    assert_eq!(stake(&mut node, &POOL), Ok(0));
+    node.stake = (0, 5, 0);
+    assert_eq!(stake(&mut node, &POOL), Ok(0));
+    node.fail_at = Some(node.asked.len() + 1);
+    assert!(matches!(stake(&mut node, &POOL), Err(Stop::Chain(_))));
 }

@@ -68,6 +68,11 @@ waiting payments seen, and one `held` line per asset
 (`asset|spendable|pending|notes|unit`). `OP_POOL_STATE` (22) answers at once
 with what the last open or sync left, or `open=0`.
 
+A sync also asks the EntryPoint for the stake of the pool and the state
+names it (`stake`, in wei). The pool works unstaked; only bundlers refuse
+its operations, so at 0 the wallet offers the withdrawals its own account
+sends.
+
 `OP_POOL_DEPOSIT` (23) is a job that asks the pool for the unit of the
 asset and answers the calls of a public payment into a note of the account:
 for a token the approval of exactly the cost and then `pay`, with the cost
