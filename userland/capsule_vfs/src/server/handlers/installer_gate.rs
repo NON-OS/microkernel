@@ -24,7 +24,7 @@
 //! lookup is per request because the installer registers after the vfs server
 //! starts, and a respawn moves the pid.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use crate::protocol::EACCES;
 
@@ -46,7 +46,7 @@ fn installer_pid() -> Option<u32> {
     let mut port: u32 = 0;
     let mut pid: u32 = 0;
     let rc =
-        mk_service_lookup(INSTALLER_SERVICE.as_ptr(), INSTALLER_SERVICE.len(), &mut port, &mut pid);
+        service_lookup_into(INSTALLER_SERVICE.as_ref(), Some(&mut port), Some(&mut pid));
     if rc != 0 || pid == 0 {
         return None;
     }

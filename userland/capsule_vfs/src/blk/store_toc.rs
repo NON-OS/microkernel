@@ -132,7 +132,7 @@ pub fn room_for(entries: &[TocEntry], name: &str) -> u64 {
 /// one entry refused reads as status 9, and the name says which.
 fn say_refused(what: &str, why: &str) {
     let line = alloc::format!("[VFS] store entry {what} refused: {why}");
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
 }
 
 /// One descriptor, or `None` when any field of it is out of bounds: an

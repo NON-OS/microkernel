@@ -22,7 +22,7 @@
 //! give, or cannot place at the end of the heap, ends the growth where it is,
 //! said once.
 
-use nonos_libc::{heap_grow, mk_debug};
+use nonos_libc::{heap_grow, slice::bytes::debug_line};
 
 use crate::store::budget_size::{limit, next_piece, set};
 
@@ -60,6 +60,6 @@ impl Grow {
             limit() >> 20,
             self.wanted >> 20
         );
-        let _ = mk_debug(line.as_ptr(), line.len());
+        let _ = debug_line(line.as_ref());
     }
 }

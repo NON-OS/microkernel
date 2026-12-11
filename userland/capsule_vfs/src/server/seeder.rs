@@ -27,7 +27,7 @@
 // The load is resumable now and runs on a time budget, so the receive path gets
 // control back after a few milliseconds and the longest anyone waits is a single
 // block request.
-use nonos_libc::{mk_debug, mk_uptime_ms};
+use nonos_libc::{slice::bytes::debug_line, mk_uptime_ms};
 
 use crate::blk::load::Load;
 
@@ -83,5 +83,5 @@ impl PackageSeeder {
 }
 
 pub(super) fn note(line: &[u8]) {
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
 }

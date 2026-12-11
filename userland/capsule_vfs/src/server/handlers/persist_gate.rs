@@ -24,7 +24,7 @@
 //! and waits for the reply, so a call back from here would wait on a server
 //! that is waiting on this one, and each write would fail at the deadline.
 
-use nonos_libc::{mk_debug, mk_keeping};
+use nonos_libc::{slice::bytes::debug_line, mk_keeping};
 
 use super::persist_rule::{keep, Keep};
 use crate::protocol::EACCES;
@@ -42,6 +42,6 @@ pub(super) fn require_persistent(data: &[u8]) -> Result<Keep, i32> {
         return Ok(k);
     }
     let line = b"[VFS] refused persist: amnesic boot\n";
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
     Err(EACCES)
 }

@@ -35,7 +35,7 @@ mod scope;
 
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_cap_check, mk_service_lookup};
+use nonos_libc::{mk_cap_check, slice::service::service_lookup_into};
 
 use super::handlers::path::normalize;
 use crate::protocol::{encode_response, Request, EACCES, ENOENT};
@@ -96,6 +96,6 @@ pub fn owned_refusal(req: &Request<'_>, sender_pid: u32) -> Option<Vec<u8>> {
 /// nowhere, so an owner that ended is not followed to the next holder of its pid.
 fn service_owner(name: &[u8]) -> Option<(u32, u32)> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
     (rc == 0 && pid != 0).then_some((pid, port))
 }

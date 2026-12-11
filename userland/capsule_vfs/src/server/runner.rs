@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_debug, mk_ipc_recv_from, mk_ipc_reply, mk_ipc_send};
+use nonos_libc::{slice::bytes::debug_line, ipc_recv_from, ipc_reply, ipc_send};
 
 use super::dispatch::dispatch;
 use super::seeder::PackageSeeder;
@@ -42,11 +42,11 @@ pub fn run(wanted: usize) -> ! {
     let n = line.len();
     line[n - 2] = b'0' + ((status / 10) % 10) as u8;
     line[n - 1] = b'0' + (status % 10) as u8;
-    let _ = mk_debug(line.as_ptr(), n);
+    let _ = debug_line(&line[..n]);
     loop {
         let mut sender_pid: u32 = 0;
         let poll = if grow.pending() { 1 } else { seeder.poll_ms() };
-        let n = mk_ipc_recv_from(0, buf.as_mut_ptr(), MAX_MSG, poll, &mut sender_pid);
+        let n = ipc_recv_from(0, &mut buf[..MAX_MSG], poll, &mut sender_pid, None);
         super::reap::reap_if_due(&mut store);
         if n <= 0 {
             grow.on_idle();
@@ -62,9 +62,9 @@ pub fn run(wanted: usize) -> ! {
             Err(_) => encode_response(0, 0, 0, EINVAL, &[]),
         };
         if sender_pid == 0 {
-            let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, resp.as_ptr(), resp.len());
+            let _ = ipc_send(KERNEL_REPLY_ENDPOINT, resp.as_ref());
         } else {
-            let _ = mk_ipc_reply(sender_pid, resp.as_ptr(), resp.len());
+            let _ = ipc_reply(sender_pid, resp.as_ref());
         }
         super::slow_op::report(op, nonos_libc::mk_uptime_ms().saturating_sub(started));
         seeder.on_busy(&mut store);

@@ -21,7 +21,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_disk_map::digest16;
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::error::BlkError;
 use super::store_toc::TocEntry;
@@ -76,7 +76,7 @@ fn mark(tag: &[u8], name: &str) {
     line.extend_from_slice(tag);
     line.extend_from_slice(name.as_bytes());
     line.push(b'\n');
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
 }
 
 pub(super) fn sector_span(bytes: usize) -> usize {

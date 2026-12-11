@@ -16,7 +16,7 @@
 
 //! The line a slow handler leaves on the console.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 /// A handler that outlives the timeout of its caller turns every reply into a drop
 /// and reads as a dead service. Name the op and the cost.
@@ -34,5 +34,5 @@ pub(super) fn report(op: u16, spent: i64) {
         line[i] = b'0' + (v % 10) as u8;
         v /= 10;
     }
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
 }
