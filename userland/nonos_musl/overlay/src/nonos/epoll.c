@@ -1,7 +1,7 @@
 /*
  * epoll on NONOS: the set is kept in this process and a wait is answered by
  * the library poll (epoll_wait.c), so a set watches what poll can: pipes,
- * Unix and network sockets, timerfds, the console. A regular file, a
+ * Unix and network sockets, timerfds, eventfds, the console. A regular file, a
  * directory or a memory device has no readiness to watch and is refused
  * with EPERM, as Linux refuses a file without a poll operation; so is
  * another epoll set, which this set cannot look inside. The refusals come

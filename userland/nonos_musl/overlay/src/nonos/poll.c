@@ -109,8 +109,6 @@ static void due_min(long *due, long ms)
  * remote says how, *due when a timer among them next expires. */
 static int ready(int fd, int events, int *remote, long *due)
 {
-	extern hidden int __nonos_sock_ready(struct nonos_ofd *);
-	extern hidden int __nonos_console_ready(void);
 	struct nonos_ofd *o = __nonos_fd_get(fd);
 	if (!o) return POLLNVAL;
 	int rev = 0;
@@ -162,6 +160,7 @@ static int ready(int fd, int events, int *remote, long *due)
 		else due_min(due, ms);
 		break;
 	}
+	case K_EVENT: *remote |= R_TOLD; rev = __nonos_event_ready(o); break;
 	}
 	__nonos_ofd_put(o);
 	/* POLLHUP, POLLERR and POLLNVAL are reported whatever was asked. */

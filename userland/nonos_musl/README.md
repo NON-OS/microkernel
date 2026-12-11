@@ -49,7 +49,8 @@ the code of - musl asks for Linux-numbered system calls through
 | pipes, `AF_UNIX` socketpairs | buffers in this process (`pipe.c`, `unix.c`) |
 | poll, ppoll, select, pselect | the readiness of each descriptor (`poll.c`) |
 | timerfd | counted from the clock in this process (`timer.c`); poll sleeps no later than the next expiry of a timer |
-| epoll: create, create1, ctl, wait, pwait, pwait2 | a set kept in this process and waited on by the library poll (`epoll.c`, `epoll_wait.c`): pipes, sockets, timerfds and the console; one-shot entries kept; EPOLLET answered as level-triggered, so no edge is lost and an undrained reader is told again; an entry whose descriptor was closed or reused is dropped |
+| epoll: create, create1, ctl, wait, pwait, pwait2 | a set kept in this process and waited on by the library poll (`epoll.c`, `epoll_wait.c`): pipes, sockets, timerfds, eventfds and the console; one-shot entries kept; EPOLLET answered as level-triggered, so no edge is lost and an undrained reader is told again; an entry whose descriptor was closed or reused is dropped |
+| eventfd, eventfd2 | a 64-bit counter kept in this process (`eventfd.c`): a write adds, a read takes it all or one with EFD_SEMAPHORE, each wakes the other side and a poll or epoll wait on the descriptor; exact, as a spawned program inherits no descriptor, so every user of a counter is a thread of this process |
 | futex_wake (futex2) | the futex wake above, for 32-bit words with a non-empty mask (`futex2.c`, __nonos_futex2_wake) |
 | futex_wait (futex2) | the FUTEX_WAIT_BITSET wait above, for 32-bit words with a non-empty mask, an absolute time on CLOCK_MONOTONIC or CLOCK_REALTIME; a waiter is woken by any wake of its word, whatever its mask, a spurious wake a futex wait allows (`futex2.c`, __nonos_futex2_wait) |
 | futex_requeue (futex2) | the requeue above: the value compared, every waiter on the word woken rather than moved, the count answered at most nr_wake + nr_requeue (`futex2.c`, __nonos_futex2_requeue) |
@@ -256,12 +257,11 @@ the LIST of - vfs_pool carries at most 64 KiB and leaves out what does not fit,
 
 ## Tests
 
-`test/fake/run.sh` builds fd.c, statx.c, sock.c, pipe.c, unix.c, poll.c, the epoll, hint, memory lock
-and sysinfo files and crt1.c on the host under
-AddressSanitizer and UndefinedBehaviorSanitizer against fake vfs_pool and
-net.sockets services that can be made to lie, runs every test, and then
-takes each fix back out (`test/fake/reverts.py`) to show its test fails
-without it.
+`test/fake/run.sh` builds fd.c, statx.c, sock.c, pipe.c, unix.c, poll.c, the epoll, eventfd,
+hint, memory lock and sysinfo files and crt1.c on the host under AddressSanitizer and
+UndefinedBehaviorSanitizer against fake vfs_pool and net.sockets services that can be made
+to lie, runs every test, and then takes each fix back out (`test/fake/reverts.py`) to show
+its test fails without it.
 Its last stage (`test/fake/run_tsan.sh`) runs the threaded tests under
 ThreadSanitizer, those of futex_waitv among them, and takes each race fix
 back out to show the race is reported.

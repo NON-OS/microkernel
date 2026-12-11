@@ -13,6 +13,7 @@ import shutil
 import sys
 from pathlib import Path
 
+from reverts_eventfd import EVENTFD
 from reverts_futex2 import FUTEX2
 from reverts_waitv import WAITV, WAITV_TSAN
 
@@ -507,13 +508,13 @@ REVERTS = {
         (STATX, "\tx->stx_rdev_major = major(k->st_rdev);\n", ""),
     ]),
     "epoll-dispatch": ("zig_calls_routed", "sys_tests", [
-        (SYS, "\tr = __nonos_epoll_syscall(n, a, b, c, d, e, f, &handled);\n\tif (handled) return r;\n", ""),
+        (SYS, "\t__nonos_epoll_syscall, __nonos_event_syscall,", "\t__nonos_event_syscall,"),
     ]),
     "hint-dispatch": ("zig_calls_routed", "sys_tests", [
-        (SYS, "\tr = __nonos_hint_syscall(n, a, b, c, d, e, f, &handled);\n\tif (handled) return r;\n", ""),
+        (SYS, "__nonos_event_syscall, __nonos_hint_syscall, ", "__nonos_event_syscall, "),
     ]),
     "mem-dispatch": ("zig_calls_routed", "sys_tests", [
-        (SYS, "\tr = __nonos_mem_syscall(n, a, b, c, d, e, f, &handled);\n\tif (handled) return r;\n", ""),
+        (SYS, " __nonos_mem_syscall,\n};", "\n};"),
     ]),
     "sysinfo-dispatch": ("zig_calls_routed", "sys_tests", [
         (SYS, "\tcase SYS_sysinfo:     return __nonos_sysinfo((void *)a);\n", ""),
@@ -638,8 +639,7 @@ TSAN = {
     ]),
 }
 
-REVERTS.update(FUTEX2)
-REVERTS.update(WAITV)
+REVERTS |= FUTEX2 | WAITV | EVENTFD
 TSAN.update(WAITV_TSAN)
 
 

@@ -11,8 +11,8 @@ tbuild() { # SRC-OVERLAY OUT-DIR BINARY
 		return
 	fi
 	"$CC" "${TF[@]}" "$1/src/nonos/fd.c" "$1/src/nonos/sock.c" "$1/src/nonos/pipe.c" "$1/src/nonos/unix.c" "$1/src/nonos/poll.c" "$1/src/nonos/spawn.c" "$1/src/nonos/locks.c" "$1/src/nonos/names.c" "$1/src/nonos/timer.c" "$1/src/nonos/sig.c" "$1/src/nonos/statx.c" \
-		"$1/src/nonos/epoll.c" "$1/src/nonos/epoll_calls.c" "$1/src/nonos/epoll_wait.c" "$1/src/nonos/hints.c" "$1/src/nonos/memlock.c" "$1/src/nonos/sysinfo.c" \
-		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/fake_futex.c" "$here/tests.c" "$here/statx_tests.c" "$here/epoll_tests.c" "$here/epoll_refusal_tests.c" "$here/hint_tests.c" "$here/sig_tests.c" "$here/statfs_tests.c" "$here/utime_tests.c" "$here/sock_loop_tests.c" -lpthread -o "$2/tests"
+		"$1/src/nonos/epoll.c" "$1/src/nonos/epoll_calls.c" "$1/src/nonos/epoll_wait.c" "$1/src/nonos/eventfd.c" "$1/src/nonos/hints.c" "$1/src/nonos/memlock.c" "$1/src/nonos/sysinfo.c" \
+		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/fake_futex.c" "$here/tests.c" "$here/statx_tests.c" "$here/epoll_tests.c" "$here/epoll_refusal_tests.c" "$here/eventfd_tests.c" "$here/hint_tests.c" "$here/sig_tests.c" "$here/statfs_tests.c" "$here/utime_tests.c" "$here/sock_loop_tests.c" -lpthread -o "$2/tests"
 }
 # Not here: the tests that cancel a thread from another one. The cancel flag
 # is the volatile int of the musl struct pthread, read plainly by every wait
@@ -22,7 +22,7 @@ mkdir -p "$work/tsan-now"
 tbuild "$overlay" "$work/tsan-now" tests
 tbuild "$overlay" "$work/tsan-now" sys_tests
 for test in l3_pwrite_race sock_state_race std_from_threads flags_race port_race tty_race pipe_threads poll_pipe socketpair_stream \
-		path_race poll_doorbell poll_doorbell_lost poll_doorbell_local poll_doorbell_shared lock_wait \
+		path_race poll_doorbell poll_doorbell_lost poll_doorbell_local poll_doorbell_shared lock_wait eventfd_wakes \
 		sys_tests:futex_waitv_woken sys_tests:futex_waitv_shared_count sys_tests:futex_waitv_gap_wake \
 		sys_tests:futex_waitv_exit_wake sys_tests:futex_waitv_races sys_tests:futex_waitv_count_first sys_tests:futex_waitv_other_wake \
 		sys_tests:futex_waitv_async_cancel; do

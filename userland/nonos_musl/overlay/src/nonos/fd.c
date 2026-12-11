@@ -695,7 +695,7 @@ static long stat_fd(struct nonos_ofd *o, struct kstat *k)
 	case K_NULL:
 		fill_device_kstat(k, o->handle);
 		return 0;
-	case K_TIMER: case K_EPOLL:
+	case K_TIMER: case K_EPOLL: case K_EVENT:
 		/* The anonymous inode of Linux: no file type, owner read and write. */
 		memset(k, 0, sizeof *k);
 		k->st_mode = 0600;
@@ -1329,18 +1329,13 @@ static long ofd_read(struct nonos_ofd *o, void *buf, size_t len)
 	case K_STDIN: case K_TTY: return console_read(o, buf, len);
 	case K_FILE: return file_read(o, buf, len);
 	case K_DIR: return -EISDIR;
-	case K_SOCKET: {
-		extern hidden long __nonos_sock_recv(struct nonos_ofd *, void *, size_t, int);
-		return __nonos_sock_recv(o, buf, len, 0);
-	}
+	case K_SOCKET: return __nonos_sock_recv(o, buf, len, 0);
 	case K_PIPE_R: return __nonos_pipe_get(o->pipe, ofd_flags(o) & O_NONBLOCK, buf, len);
-	case K_UNIX: {
-		extern hidden long __nonos_unix_recv(struct nonos_ofd *, void *, size_t, int, size_t *);
-		return __nonos_unix_recv(o, buf, len, 0, 0);
-	}
+	case K_UNIX: return __nonos_unix_recv(o, buf, len, 0, 0);
 	case K_NULL: return device_read(o, buf, len);
 	case K_TIMER: return __nonos_timer_read(o, buf, len);
 	case K_EPOLL: return -EINVAL;     /* as Linux: an epoll set is never read */
+	case K_EVENT: return __nonos_event_read(o, buf, len);
 	default: return -EBADF;
 	}
 }
@@ -1351,18 +1346,13 @@ static long ofd_write(struct nonos_ofd *o, const void *buf, size_t len)
 	switch (o->kind) {
 	case K_STDOUT: case K_TTY: return console_write(buf, len);
 	case K_FILE: return file_write(o, buf, len);
-	case K_SOCKET: {
-		extern hidden long __nonos_sock_send(struct nonos_ofd *, const void *, size_t, int);
-		return __nonos_sock_send(o, buf, len, 0);
-	}
+	case K_SOCKET: return __nonos_sock_send(o, buf, len, 0);
 	case K_PIPE_W: return __nonos_pipe_put(o->pipe, ofd_flags(o) & O_NONBLOCK, buf, len);
-	case K_UNIX: {
-		extern hidden long __nonos_unix_send(struct nonos_ofd *, const void *, size_t, int);
-		return __nonos_unix_send(o, buf, len, 0);
-	}
+	case K_UNIX: return __nonos_unix_send(o, buf, len, 0);
 	case K_NULL: return o->handle == DEV_FULL ? -ENOSPC : (long)len;
 	case K_TIMER: return -EINVAL;     /* as Linux: a timerfd is only read */
 	case K_EPOLL: return -EINVAL;
+	case K_EVENT: return __nonos_event_write(o, buf, len);
 	default: return -EBADF;
 	}
 }
