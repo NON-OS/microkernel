@@ -12,6 +12,8 @@ Boot and admission:
   refused.
 - [STARK attestation](stark-attestation.md): the proofs a capsule, the kernel
   and the bootloader carry, and the anonymous device proof.
+- [STARK transcripts](stark-transcripts.md): why the kernel profile separate
+  FRI transcript is sound, its error with two query sets, and the grinding bound.
 - [Measured boot and the TPM](measured-boot-and-tpm.md): which PCRs are
   extended, the kernel check of the bootloader, the machine key and the
   attestation key.
