@@ -54,14 +54,17 @@ fn every_caller_names_its_artifact() {
 fn every_caller_holds_its_bytes_before_it_copies_and_copies_the_image_last() {
     // NKA-2026-001: a reservation across the calls in flight, taken before
     // the first copy and kept to the end of the call, with the image last.
-    for (call, text) in [("MkCapsuleLoad", LOAD), ("MkProcSpawn", SPAWN), ("MkCapsuleVerify", VERIFY)] {
+    for (call, text) in
+        [("MkCapsuleLoad", LOAD), ("MkProcSpawn", SPAWN), ("MkCapsuleVerify", VERIFY)]
+    {
         let run = body(text, "fn run(");
-        let held = run.find("let _held = hold(&[").unwrap_or_else(|| panic!("{call}: no reservation"));
+        let held =
+            run.find("let _held = hold(&[").unwrap_or_else(|| panic!("{call}: no reservation"));
         let first = run.find("read_blob(Artifact::").expect("a copy");
         assert!(held < first, "{call}: copies before it holds");
         image_last(call, run);
     }
-    image_last("MkProcSpawn's local form", body(LOCAL, "pub(super) fn local("));
+    image_last("the cert-less forms of MkProcSpawn", body(LOCAL, "fn cert_less("));
 }
 
 fn body<'a>(text: &'a str, start: &str) -> &'a str {

@@ -25,14 +25,20 @@
 //! in their place, inside `LOCAL_CEILING` and inside the caps of the parent.
 //! The child reaches the file service alone (its peer list), and only below
 //! the file root its parent gave it.
+//!
+//! A release built on another machine starts the same way, held to the
+//! caps its enrolled release root pins (rules_release.rs).
 
 #[path = "rules_admit.rs"]
 mod admit;
 #[path = "rules_path.rs"]
 mod path;
+#[path = "rules_release.rs"]
+mod release;
 
 pub use admit::{local_admit, may_read_root, Refusal};
 pub use admit::{
     CORE_EXEC, DEBUG, FILE_SYSTEM, IPC, LOCAL_CEILING, LOCAL_SIGN, MEMORY, NETWORK, PROCESS_SPAWN,
 };
 pub use path::{inside_root, narrow_root, normalize};
+pub use release::release_admit;

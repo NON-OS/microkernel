@@ -49,6 +49,24 @@ pub fn fold(digest: &[u8; 32], caps: u64, trailer: &[u8]) -> (Option<u8>, Option
     (slot_of(trailer), root_of_v5(Kind::Capsule, &ctx, trailer))
 }
 
+/// The root of the release `trailer` names at the app slot, or None when
+/// it opens another slot or does not fold.
+fn release_root(digest: &[u8; 32], caps: u64, trailer: &[u8]) -> Option<[u8; 32]> {
+    match fold(digest, caps, trailer) {
+        (Some(APP_SLOT), root) => root,
+        _ => None,
+    }
+}
+
+/// The slot and pinned caps of the enrolled release root `trailer` folds
+/// to at the app slot, for the image measured as `digest` holding `caps`.
+/// None when it opens another slot, does not fold, or folds to no release
+/// root: one answer for each, so the start form tells none of them apart.
+pub fn release_for(digest: &[u8; 32], caps: u64, trailer: &[u8]) -> Option<(u8, u64)> {
+    let root = release_root(digest, caps, trailer)?;
+    TABLE.lock().pinned(&root).map(|(slot, pin)| (slot, pin.caps))
+}
+
 /// Whether the vendor or this machine owns `root`, which no release takes.
 fn reserved(root: &[u8; 32]) -> bool {
     crate::security::capsule_attest::vendor_root().as_ref() == Some(root)
