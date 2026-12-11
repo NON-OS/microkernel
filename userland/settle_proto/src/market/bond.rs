@@ -18,7 +18,7 @@
 //! registered with its bond, the bond changing, an exit requested and a
 //! slash (abi/NOX_WORK_V1.md section 6).
 
-use super::topics::*;
+use super::topics_bond::*;
 use super::{addr, bytes32, u64_of, u8_of, uint, word, words, Record};
 
 pub(super) fn read(topics: &[[u8; 32]], data: &[u8]) -> Option<Record> {

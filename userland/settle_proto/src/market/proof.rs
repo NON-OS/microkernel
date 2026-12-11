@@ -18,7 +18,7 @@
 //! a bounty posted with its statement and reward, won by the proof of a machine,
 //! or unmet (abi/NOX_WORK_V1_2.md).
 
-use super::topics::*;
+use super::topics_bond::*;
 use super::{addr, bytes32, u64_of, u8_of, uint, word, words, Record};
 
 pub(super) fn read(topics: &[[u8; 32]], data: &[u8]) -> Option<Record> {
