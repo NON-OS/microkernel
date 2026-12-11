@@ -93,7 +93,11 @@ holds; bit i of a bounty outcome marks claim i as passing.
 Unless the jury failed, the jury fee is shared equally by `winners` (the
 owners of the jurors who voted with the verdict), each also gaining one
 unit of weight in the work pool of the epoch; the remainder, or all of it with
-no winner, is credited to `team`. A machine already slashed is not
+no winner, is sent to the unspendable `DEAD` address
+0x000000000000000000000000000000000000dEaD with `SentToDead(amount,
+reason)` (1 no winner, 2 remainder; review T1b). Nobody can spend from
+that address, but the $NOX total supply is not reduced, unlike the burns
+of review T1. A machine already slashed is not
 slashed again; the verdict stands.
 
 Views: `cap`, `epoch_now`, `pool_share`, `pool_claimed`, `listingOf`,
@@ -103,8 +107,8 @@ Views: `cap`, `epoch_now`, `pool_share`, `pool_claimed`, `listingOf`,
 Events: `FeeTaken`, `CreditWithdrawn`, `PoolClaimed`, `PoolRolled`,
 `Listed`, `Delisted`, `Purchased`, `OrderClosed`, `ChannelOpened`,
 `ChannelToppedUp`, `ChannelSettled`, `ChannelClosed`, `ScoreChallenged`,
-`BountyPosted`, `BountyClaimed`, `VaultOpened`, `BountyClosed` (outcome 1
-won, 2 unmet, 3 lapsed, 4 void).
+`SentToDead`, `BountyPosted`, `BountyClaimed`, `VaultOpened`,
+`BountyClosed` (outcome 1 won, 2 unmet, 3 lapsed, 4 void).
 
 Reverts: `"not paired"`, `"zero address"`, `"bad cap"`, `"over cap"`,
 `"too few machines"` (`buyEscrowed`, `challengeScore`, `post`; review J2),

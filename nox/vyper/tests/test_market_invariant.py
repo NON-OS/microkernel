@@ -20,6 +20,8 @@ from test_gas_table import bounty_and_jury
 from test_nox_access import ESCROWED, PAID, listed, pay, world
 from test_nox_deploy import JN, N, op
 
+DEAD = "0x000000000000000000000000000000000000dEaD"
+
 DAY = 86400
 PRICE = 7 * 10**18 + 3
 
@@ -35,7 +37,8 @@ class Market(RuleBasedStateMachine):
         self.paid = listed(self.k, 2, PAID, PRICE, self.seller)
         self.esc = listed(self.k, 3, ESCROWED, PRICE, self.seller, salt=b"\x02" * 32)
         self.orders, self.exiting, self.days, self.bounties = [], set(), 0, 0
-        self.people = [self.seller, self.buyer, self.prover, self.poster] + \
+        # DEAD receives what a settlement jury fee leaves (review T1b).
+        self.people = [self.seller, self.buyer, self.prover, self.poster, DEAD] + \
             [op(self.k, i) for i in range(JN)]
 
     def _try(self, who, fn, *args):
