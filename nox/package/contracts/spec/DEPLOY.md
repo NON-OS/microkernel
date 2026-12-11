@@ -80,6 +80,31 @@ The guarded launch of GOVERNANCE.md sets the first caps small.
 5. Through the timelock: publish the first release, accept the enrolment
    root, then follow the guarded launch.
 
+## On the network of the owner
+
+The script deploys on any EVM chain the owner names with `NOX_CHAIN_ID`.
+What that chain must have, and what happens when it does not:
+
+- **The P256VERIFY precompile** (EIP-7951, address `0x100`). Without it a
+  registration fails closed: every quote reads as a bad signature, and no
+  machine can register (`test_attack_withoutThePrecompileEveryQuoteIsRefused`).
+  The script does not check for it; register one machine on the new chain
+  before raising any cap.
+- **NOX V3_1 at `NOX_TOKEN`**, answering `noxVersion()` with
+  `NONOS_NOX_MAINNET_V3_1`, or the script refuses. A chain without it needs
+  NOX deployed or bridged there first, and the Safe of that token.
+- **The Safe and a TimelockController** on that chain, set up as step 1.
+- **Room for the deployment:** 15,764,082 gas for the five contracts; the
+  settlement alone is 5,097,367, so a chain whose block gas limit is below
+  that cannot take it in one transaction.
+- **Blocks with a timestamp and a recent block hash**, as every Ethereum
+  chain gives: the seed of the jury is a block hash fixed five blocks ahead, and
+  every window is a timestamp (THREAT-MODEL X5).
+
+The OS reads the contracts at the addresses its deployment table names
+(`userland/nonos_nox_config/src/deploy/`); a new chain needs its own table
+and chain id there before any image can use it.
+
 ## Rehearsal
 
 `NOX_FORK_RPC=<mainnet archive rpc> tools/rehearse_deploy.sh` runs steps 1
