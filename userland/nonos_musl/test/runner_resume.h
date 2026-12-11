@@ -20,10 +20,10 @@ static int resume(int n, int *first)
 		} else {
 			if (at < n && state == 't') {
 				counts[C_TIMEOUT]++;
-				printf("FAIL %s (timed out after %d s)\n", t_table[at].name, TEST_SECONDS);
+				record("FAIL %s (timed out after %d s)\n", t_table[at].name, TEST_SECONDS);
 			} else if (at < n) {
 				counts[C_CRASH]++;
-				printf("CRASH %s\n", t_table[at].name);
+				record("CRASH %s\n", t_table[at].name);
 			}
 			from = at + 1;
 		}
