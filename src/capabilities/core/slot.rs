@@ -52,10 +52,11 @@ pub(super) fn reparent(tables: &mut [Table], from: SlotRef, to: Option<SlotRef>)
     while p < tables.len() {
         let mut h = 0;
         while h < SLOTS {
-            if let Some(mut k) = tables[p].slots[h] {
+            let cell = tables[p].slots[h];
+            if let Some(k) = cell {
                 if k.parent == Some(from) {
-                    k.parent = to;
-                    tables[p].slots[h] = Some(k);
+                    let moved = Cap { parent: to, ..k };
+                    tables[p].slots[h] = Some(moved);
                 }
             }
             h += 1;

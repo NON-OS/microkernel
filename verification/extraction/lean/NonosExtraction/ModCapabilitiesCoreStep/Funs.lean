@@ -221,15 +221,97 @@ def capabilities.core.types.SlotRef.Insts.CoreCmpPartialEqSlotRef :
   eq := capabilities.core.types.SlotRef.Insts.CoreCmpPartialEqSlotRef.eq
 }
 
+/-- [nonos_m_capabilities_core_step::capabilities::core::slot::reparent]: loop body 1:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 54:8-63:9 -/
+@[rust_loop_body]
+def capabilities.core.slot.reparent_loop0_loop0.body
+  (from1 : capabilities.core.types.SlotRef)
+  (to1 : Option capabilities.core.types.SlotRef) (p : Std.Usize)
+  (tables : Slice capabilities.core.types.Table) (h : Std.Usize) :
+  Result (ControlFlow ((Slice capabilities.core.types.Table) × Std.Usize)
+    (Slice capabilities.core.types.Table))
+  := do
+  if h < capabilities.core.types.SLOTS
+  then
+    let t ← Slice.index_usize tables p
+    let cell ← Array.index_usize t.slots h
+    match cell with
+    | none => let h1 ← h + 1#usize
+              ok (cont (tables, h1))
+    | some k =>
+      let b ←
+        core.option.Option.Insts.CoreCmpPartialEqOption.eq
+          capabilities.core.types.SlotRef.Insts.CoreCmpPartialEqSlotRef
+          k.parent (some from1)
+      if b
+      then
+        let (t1, index_mut_back) ← Slice.index_mut_usize tables p
+        let a ← Array.update t1.slots h (some { k with parent := to1 })
+        let h1 ← h + 1#usize
+        let s := index_mut_back { t1 with slots := a }
+        ok (cont (s, h1))
+      else let h1 ← h + 1#usize
+           ok (cont (tables, h1))
+  else ok (done tables)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::slot::reparent]: loop 1:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 54:8-63:9 -/
+@[rust_loop]
+def capabilities.core.slot.reparent_loop0_loop0
+  (tables : Slice capabilities.core.types.Table)
+  (from1 : capabilities.core.types.SlotRef)
+  (to1 : Option capabilities.core.types.SlotRef) (p : Std.Usize)
+  (h : Std.Usize) :
+  Result (Slice capabilities.core.types.Table)
+  := do
+  loop
+    (fun (tables1, h1) => capabilities.core.slot.reparent_loop0_loop0.body
+      from1 to1 p tables1 h1)
+    (tables, h)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::slot::reparent]: loop body 0:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 52:4-65:5 -/
+@[rust_loop_body]
+def capabilities.core.slot.reparent_loop0.body
+  (from1 : capabilities.core.types.SlotRef)
+  (to1 : Option capabilities.core.types.SlotRef)
+  (tables : Slice capabilities.core.types.Table) (p : Std.Usize) :
+  Result (ControlFlow ((Slice capabilities.core.types.Table) × Std.Usize)
+    (Slice capabilities.core.types.Table))
+  := do
+  let i := Slice.len tables
+  if p < i
+  then
+    let tables1 ←
+      capabilities.core.slot.reparent_loop0_loop0 tables from1 to1 p 0#usize
+    let p1 ← p + 1#usize
+    ok (cont (tables1, p1))
+  else ok (done tables)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::slot::reparent]: loop 0:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 52:4-65:5 -/
+@[rust_loop]
+def capabilities.core.slot.reparent_loop0
+  (tables : Slice capabilities.core.types.Table)
+  (from1 : capabilities.core.types.SlotRef)
+  (to1 : Option capabilities.core.types.SlotRef) (p : Std.Usize) :
+  Result (Slice capabilities.core.types.Table)
+  := do
+  loop
+    (fun (tables1, p1) => capabilities.core.slot.reparent_loop0.body from1 to1
+      tables1 p1)
+    (tables, p)
+
 /-- [nonos_m_capabilities_core_step::capabilities::core::slot::reparent]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 50:0-65:1 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 50:0-66:1 -/
+@[reducible]
 def capabilities.core.slot.reparent
   (tables : Slice capabilities.core.types.Table)
   (from1 : capabilities.core.types.SlotRef)
   (to1 : Option capabilities.core.types.SlotRef) :
   Result (Slice capabilities.core.types.Table)
   := do
-  sorry
+  capabilities.core.slot.reparent_loop0 tables from1 to1 0#usize
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::relink::move_cap]:
     Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/relink.rs', lines 36:0-62:1 -/
