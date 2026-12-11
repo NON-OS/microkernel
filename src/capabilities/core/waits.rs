@@ -54,11 +54,13 @@ pub struct Waits {
     pub note: Vec<Vec<Pid>>,
     /// The notification index each waiting thread is listed under.
     pub listed: BTreeMap<Pid, usize>,
+    /// The slot each listed thread waits through and the object it named.
+    pub via: BTreeMap<Pid, (Handle, u64)>,
 }
 
 impl Waits {
     pub fn new() -> Waits {
-        Waits { actor: Vec::new(), taken: Vec::new(), landed: Vec::new(), note: Vec::new(), listed: BTreeMap::new() }
+        Waits { actor: Vec::new(), taken: Vec::new(), landed: Vec::new(), note: Vec::new(), listed: BTreeMap::new(), via: BTreeMap::new() }
     }
 
     /// Room for process `p`.
@@ -85,9 +87,11 @@ impl Waits {
         }
     }
 
-    /// List `tid` as waiting on notification index `i`.
-    pub fn list(&mut self, i: usize, tid: Pid) {
+    /// List `tid` as waiting on notification index `i`, through the slot
+    /// and object `via`.
+    pub fn list(&mut self, i: usize, tid: Pid, via: (Handle, u64)) {
         self.unlist(tid);
+        self.via.insert(tid, via);
         if self.note.len() <= i {
             self.note.resize(i + 1, Vec::new());
         }
@@ -97,6 +101,7 @@ impl Waits {
 
     /// `tid` waits on no notification.
     pub fn unlist(&mut self, tid: Pid) {
+        self.via.remove(&tid);
         if let Some(i) = self.listed.remove(&tid) {
             self.note[i].retain(|&t| t != tid);
         }
@@ -110,6 +115,7 @@ impl Waits {
         };
         for t in &all {
             self.listed.remove(t);
+            self.via.remove(t);
         }
         all
     }

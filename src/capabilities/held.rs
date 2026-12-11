@@ -27,7 +27,7 @@ use alloc::vec::Vec;
 
 use super::core::life::{empties, open, run as run_as, Held};
 use super::core::member::{join, leave};
-use super::core::rendezvous::stirred;
+use super::core::notice::released as stir;
 use super::core::waits::Refused;
 use super::core::{Call, CapError, Handle, Pid};
 use crate::process::nonos_core::ProcessControlBlock;
@@ -63,7 +63,7 @@ pub fn open_process(pid: Pid, key: usize, classes: u64) {
 pub fn set_class_mask(group: Pid, key: usize, classes: u64) {
     let woken = with(|h| {
         let gone = super::core::mask::set_mask(h, group, key, classes);
-        if gone > 0 { stirred(h) } else { Vec::new() }
+        if gone > 0 { stir(h) } else { Vec::new() }
     });
     wake(woken.unwrap_or_default());
 }
@@ -83,7 +83,7 @@ pub fn join_thread(group: Pid, key: usize, tid: Pid) {
 pub fn leave_process(group: Pid, key: usize, pid: Pid) {
     let woken = with(|h| {
         leave(h, group, key, pid);
-        stirred(h)
+        stir(h)
     });
     wake(woken.unwrap_or_default());
 }
@@ -94,7 +94,7 @@ pub fn leave_process(group: Pid, key: usize, pid: Pid) {
 pub fn run(caller: Pid, key: usize, call: Call) -> Result<(), Refused> {
     let (done, woken) = with(|h| {
         let done = run_as(h, caller, key, call);
-        let woken = if done.is_ok() && empties(call) { stirred(h) } else { Vec::new() };
+        let woken = if done.is_ok() && empties(call) { stir(h) } else { Vec::new() };
         (done, woken)
     })
     .unwrap_or((Err(Refused::Cap(CapError::NoCaller)), Vec::new()));

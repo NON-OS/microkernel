@@ -86,10 +86,12 @@ impl Objects {
     }
 }
 
-/// Free every index in use that no capability in `tables` names and whose
-/// endpoint queue is empty, clearing its queue and notification word.
-/// Returns how many were freed; the work is one pass over every slot.
-pub fn sweep(objs: &mut Objects, tables: &[Table], ipc: &mut Ipc, notes: &mut Notes) -> usize {
+/// Free every index in use that no capability in `tables` names, whose
+/// endpoint queue is empty and on which no thread is listed as waiting
+/// (`waiting`, by index), clearing its queue and notification word: a
+/// waiter left listed on a freed index would be woken by the next object
+/// to take it. Returns how many were freed; one pass over every slot.
+pub fn sweep(objs: &mut Objects, tables: &[Table], ipc: &mut Ipc, notes: &mut Notes, waiting: &[Vec<u32>]) -> usize {
     let mut named = alloc::vec![false; objs.used.len()];
     for t in tables {
         for k in t.slots.iter().flatten() {
@@ -100,7 +102,8 @@ pub fn sweep(objs: &mut Objects, tables: &[Table], ipc: &mut Ipc, notes: &mut No
     }
     let mut freed = 0;
     for (i, &n) in named.iter().enumerate() {
-        let waited = ipc.queues.get(i).is_some_and(|q| q.head.is_some());
+        let waited = ipc.queues.get(i).is_some_and(|q| q.head.is_some())
+            || waiting.get(i).is_some_and(|w| !w.is_empty());
         if objs.used[i] && !n && !waited {
             objs.release(i);
             if let Some(q) = ipc.queues.get_mut(i) {

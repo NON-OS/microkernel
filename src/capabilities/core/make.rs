@@ -57,7 +57,7 @@ pub fn make(h: &mut Held, pid: Pid, key: usize, kind: u8, dst: Handle) -> Result
     let id = match h.objects.take(kind) {
         Some(id) => id,
         None => {
-            sweep(&mut h.objects, &h.tables, &mut h.ipc, &mut h.notes);
+            sweep(&mut h.objects, &h.tables, &mut h.ipc, &mut h.notes, &h.waits.note);
             h.objects.take(kind).ok_or(MakeError::Full)?
         }
     };

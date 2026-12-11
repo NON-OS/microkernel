@@ -144,6 +144,9 @@ fn notes(h: &Held, out: &mut Vec<String>) {
     if count != h.waits.listed.len() {
         out.push(format!("{count} listed, the map has {}", h.waits.listed.len()));
     }
+    if !h.waits.listed.keys().eq(h.waits.via.keys()) {
+        out.push(format!("listed {:?}, but the slots waited through are {:?}", h.waits.listed, h.waits.via));
+    }
 }
 
 /// Every capability names an object in use.

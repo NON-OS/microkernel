@@ -26,7 +26,12 @@ use super::rendezvous::enter;
 use super::waits::Refused;
 
 fn object(h: &Held, group: Pid, n: Handle) -> usize {
-    h.tables[group as usize].slots.get(n as usize).copied().flatten().map_or(0, |k| ix(k.object))
+    named(h, group, n).map_or(0, ix)
+}
+
+/// The object the capability at `group` slot `n` names, if any.
+fn named(h: &Held, group: Pid, n: Handle) -> Option<u64> {
+    h.tables.get(group as usize)?.slots.get(n as usize).copied().flatten().map(|k| k.object)
 }
 
 /// `signal` `bits` on the notification at `n` by thread `tid`; the threads
@@ -46,7 +51,37 @@ pub fn wait(h: &mut Held, group: Pid, key: usize, tid: Pid, n: Handle, list: boo
     let bits = ipc::wait(&h.tables, &h.ipc, &mut h.notes, &mut h.clock, tid, n).map_err(Refused::Ipc)?;
     if bits == 0 && list {
         let i = object(h, group, n);
-        h.waits.list(i, tid);
+        let via = (n, named(h, group, n).unwrap_or(0));
+        h.waits.list(i, tid, via);
     }
     Ok(bits)
+}
+
+/// The listed threads whose wait has no capability behind it any more: the
+/// slot it waited through was emptied (delete, move, revoke, a class taken
+/// away, the table closed) or names another object now. Each is unlisted
+/// and returned to be woken, so its wait runs again at once and finds the
+/// slot gone, rather than sleeping until a recheck, and a signal on an
+/// object that reuses the index wakes none of them.
+pub fn stir_notes(h: &mut Held) -> Vec<Pid> {
+    let gone: Vec<Pid> = h
+        .waits
+        .via
+        .iter()
+        .filter(|&(&t, &(n, obj))| named(h, h.ipc.space_of(t), n) != Some(obj))
+        .map(|(&t, _)| t)
+        .collect();
+    for &t in &gone {
+        h.waits.unlist(t);
+    }
+    gone
+}
+
+/// The threads a step that emptied slots released: those inside an
+/// endpoint call it cancelled, and those waiting on a notification through
+/// a slot it emptied (unlisted).
+pub fn released(h: &mut Held) -> Vec<Pid> {
+    let mut woken = super::outcome::stirred(h);
+    woken.extend(stir_notes(h));
+    woken
 }

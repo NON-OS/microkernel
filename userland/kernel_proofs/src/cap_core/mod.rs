@@ -46,6 +46,8 @@ mod rendezvous_tests;
 #[cfg(test)]
 mod notice_tests;
 #[cfg(test)]
+mod notice_stir_tests;
+#[cfg(test)]
 mod race_tests;
 #[cfg(test)]
 mod transfer_call_tests;
