@@ -22,6 +22,7 @@ use super::access::{read16, read32, write16, write32};
 use super::boot_command::boot_command;
 use super::command_rule::{after_assign, while_sizing};
 use super::half_write::COMMAND;
+use super::held::held_address;
 use super::size::size_bar;
 use super::window::{alloc_io, alloc_mmio};
 
@@ -48,8 +49,8 @@ pub(super) fn assign_device(bus: u8, device: u8, function: u8) -> bool {
         };
 
         let current = read32(bus, device, function, offset);
-        let occupied = if bar.is_io { current & !0x3 } else { current & !0xF };
-        if occupied != 0 {
+        let high = bar.is_64bit.then(|| read32(bus, device, function, offset + 4));
+        if held_address(current, high, bar.is_io) != 0 {
             io_placed |= bar.is_io;
             mem_placed |= !bar.is_io;
             index += if bar.is_64bit { 2 } else { 1 };
