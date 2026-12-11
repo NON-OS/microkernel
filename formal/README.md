@@ -148,6 +148,16 @@ that hold, settle, refund, pay a pool share and withdraw.
   votes are the verdict whatever the other two say; fewer than three
   revealed votes give none; the jury fee shared among the winners loses
   nothing, the remainder under one wei per winner going to the team.
+- `accept_records`, `no_second_accept`, `one_claim_per_context`,
+  `distinct_machines_distinct_tags`, `contexts_independent`, `tag_not_leaf`,
+  `statement_release_live` (`Anon.lean`): what an anonymous proof states. A
+  bonded machine leaf `H [LEAF, secret, release]` is under the root of the bond,
+  its release is published, and the tag of the claim is `H [TAG, secret, ctx]`.
+  The contract accepts a tag once; one machine has one tag per context; with
+  a collision-free `H` (a hypothesis of each theorem that needs it, never an
+  axiom) distinct machines and distinct contexts give distinct tags and no
+  tag is a leaf. That a tag reveals nothing of the secret is a property of
+  the hash and the proof system and is not claimed.
 - `caller_irrelevant`, `team_no_power`, `withdraw_own`, `team_only_receives`,
   `settle_pays`: parameters are fixed at deployment and no call returns new
   ones; every call but a withdrawal has the same outcome whoever makes it; a

@@ -210,3 +210,10 @@ import Formal
 #print axioms Formal.Nox.Jury.majority_decides
 #print axioms Formal.Nox.Jury.no_quorum_no_verdict
 #print axioms Formal.Nox.Jury.jury_fee_conserved
+#print axioms Formal.Nox.Anon.accept_records
+#print axioms Formal.Nox.Anon.no_second_accept
+#print axioms Formal.Nox.Anon.one_claim_per_context
+#print axioms Formal.Nox.Anon.distinct_machines_distinct_tags
+#print axioms Formal.Nox.Anon.contexts_independent
+#print axioms Formal.Nox.Anon.tag_not_leaf
+#print axioms Formal.Nox.Anon.statement_release_live
