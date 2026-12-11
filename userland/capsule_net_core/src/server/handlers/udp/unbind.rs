@@ -37,7 +37,7 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         }
     };
 
-    state::with_iface(|_iface, sockets, _dev| {
+    state::with_sockets(|sockets| {
         sockets.remove(sock_handle);
     });
     udp_ports::remove(sender_pid, local_port);

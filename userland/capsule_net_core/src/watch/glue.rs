@@ -63,7 +63,7 @@ fn level(sockets: &SocketSet<'static>, key: Watched) -> Option<u8> {
 /// WATCH from `waiter`, the caller itself. Err(None) when the caller holds
 /// no such object (or there is no interface to hold one on).
 pub fn watch(key: Watched, interest: u8, token: u64, waiter: u32) -> Result<u8, Option<Refused>> {
-    let now = state::with_iface(|_iface, sockets, _dev| level(sockets, key)).flatten();
+    let now = state::with_sockets(|sockets| level(sockets, key));
     let now = now.ok_or(None)?;
     HOP.lock().watch(key, interest, token, waiter, now).map_err(Some)
 }
@@ -90,7 +90,7 @@ pub fn sweep() {
         return;
     }
     let mut buf = [0u8; HEADER + CAP * ENTRY];
-    state::with_iface(|_iface, sockets, _dev| {
+    state::with_sockets(|sockets| {
         HOP.lock().sweep(
             |key| level(sockets, key).unwrap_or(HUP),
             PORT,

@@ -40,17 +40,7 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         let _ = reply(sender_pid, MAGIC_NUDP, OP_POLL, E_NO_SOCKET, req.request_id, &[], tx);
         return;
     };
-    let bits = state::with_iface(|_iface, sockets, _dev| {
-        udp_poll_bits(sockets.get::<udp::Socket>(sock_handle))
-    });
-    match bits {
-        Some(b) => {
-            let _ = reply(sender_pid, MAGIC_NUDP, OP_POLL, E_OK, req.request_id, &[b], tx);
-        }
-        // No interface yet: the port cannot have been bound, so it is the
-        // same answer RECV gives a port it does not know.
-        None => {
-            let _ = reply(sender_pid, MAGIC_NUDP, OP_POLL, E_NO_SOCKET, req.request_id, &[], tx);
-        }
-    }
+    let bits =
+        state::with_sockets(|sockets| udp_poll_bits(sockets.get::<udp::Socket>(sock_handle)));
+    let _ = reply(sender_pid, MAGIC_NUDP, OP_POLL, E_OK, req.request_id, &[bits], tx);
 }
