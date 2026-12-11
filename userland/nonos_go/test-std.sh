@@ -18,8 +18,8 @@
 # Run the tests of the Go standard library on NONOS: for each batch K of N, a
 # development image (tools/nonos-dev-image, throwaway keys) whose go_tests
 # capsule runs the test binaries of the batch, booted under QEMU until the
-# runner GOTEST-DONE, its serial log kept. Then the report over every
-# batch (gotests.py report).
+# GOTEST-DONE marker, its serial log kept. Report the batches run by
+# this invocation, and fail if any boot misses the marker.
 #
 #   userland/nonos_go/test-std.sh [K...]     (default: every batch)
 #
@@ -29,8 +29,8 @@
 # and the memory of the file service go to the tests) and carries the
 # nonos-capsule-go-tests feature; nonos.toml is put back as it was after.
 # BOOT_TIMEOUT (seconds, default 21600) bounds the boot of a batch, and
-# QEMU_MEM (default 6G) its memory. Output: target/go-tests/batch-K.serial,
-# report.txt and report.json, and, with GO_LINUX_JSON, against-linux.txt.
+# QEMU_MEM (default 6G) its memory. Each run keeps its logs and report in
+# a new directory under target/go-tests.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -41,15 +41,21 @@ BATCHES=("$@")
 if [ ${#BATCHES[@]} -eq 0 ]; then
 	BATCHES=($(seq 1 "$N"))
 fi
-OUT="$ROOT/target/go-tests"
-mkdir -p "$OUT"
+mkdir -p "$ROOT/target/go-tests"
+OUT="$(mktemp -d "$ROOT/target/go-tests/run.XXXXXX")"
+echo "test-std.sh: evidence directory $OUT"
 
 saved="$(mktemp)"
 cp nonos.toml "$saved"
 restore() { cp "$saved" nonos.toml; rm -f "$saved"; }
 trap restore EXIT
 
+serial_logs=()
+boot_failed=0
 for K in "${BATCHES[@]}"; do
+	cases="$(python3 -I userland/nonos_go/gotests.py batch "$tests/index.json" "$K/$N")"
+	expected="$(printf '%s\n' "$cases" | awk 'END { print NR }')"
+	batch_dir="$(mktemp -d "$OUT/batch-$K.XXXXXX")"
 	cp "$saved" nonos.toml
 	python3 - "$K/$N" <<'EOF'
 import re, sys
@@ -76,19 +82,34 @@ s = setkey("store", "go_tests", '"%s"' % spec, s)
 open("nonos.toml", "w").write(s)
 EOF
 	echo "test-std.sh: batch $K/$N: building the image"
-	python3 tools/nonos-dev-image --profile dev --offline > "$OUT/batch-$K.image.log" 2>&1 || {
-		echo "test-std.sh: batch $K/$N: the image did not build; see $OUT/batch-$K.image.log" >&2
-		tail -n 20 "$OUT/batch-$K.image.log" >&2
+	python3 tools/nonos-dev-image --profile dev --offline > "$batch_dir/image.log" 2>&1 || {
+		echo "test-std.sh: batch $K/$N: the image did not build; see $batch_dir/image.log" >&2
+		tail -n 20 "$batch_dir/image.log" >&2
 		exit 1
 	}
 	echo "test-std.sh: batch $K/$N: booting"
-	nix run .#qemu -- --image target/dev/tree/target/release/dev/nonos.img --fresh --headless --smp 4 \
-		--mem "${QEMU_MEM:-6G}" --timeout "${BOOT_TIMEOUT:-21600}" --expect GOTEST-DONE \
-		--serial "$OUT/batch-$K.serial" > "$OUT/batch-$K.qemu.log" 2>&1 ||
-		echo "test-std.sh: batch $K/$N: the boot ended without GOTEST-DONE; its packages report as unfinished" >&2
+	serial="$batch_dir/boot.serial"
+	serial_logs+=("$serial")
+	if ! nix run .#qemu -- --image target/dev/tree/target/release/dev/nonos.img --fresh --headless --smp 4 \
+		--mem "${QEMU_MEM:-6G}" --timeout "${BOOT_TIMEOUT:-21600}" --expect "(?m)GOTEST-DONE packages=$expected\r?$" \
+		--serial "$serial" > "$batch_dir/qemu.log" 2>&1 ||
+		! python3 -I - "$serial" "$expected" <<'PYTHON'
+import sys
+
+with open(sys.argv[1], encoding="utf-8", errors="replace") as log:
+    seen = any(line.partition("GOTEST")[2].strip() == f"-DONE packages={sys.argv[2]}" for line in log)
+raise SystemExit(not seen)
+PYTHON
+	then
+		boot_failed=1
+		echo "test-std.sh: batch $K/$N: the boot did not complete the expected $expected packages" >&2
+	fi
+	if [ ! -f "$serial" ]; then
+		: > "$serial"
+	fi
 done
 
-python3 -I userland/nonos_go/gotests.py report "$OUT"/batch-*.serial --json "$OUT/report.json" \
+python3 -I userland/nonos_go/gotests.py report "${serial_logs[@]}" --json "$OUT/report.json" \
 	--omitted "$tests/omitted.json" | tee "$OUT/report.txt"
 
 # Against Linux (O-R4): GO_LINUX_JSON names `go test -json std` from the same
@@ -97,3 +118,5 @@ if [ -n "${GO_LINUX_JSON:-}" ]; then
 	linux_json="$(realpath "$GO_LINUX_JSON")"
 	(cd tools && python3 -m nonos_go_compare "$OUT/report.json" "$linux_json") | tee "$OUT/against-linux.txt"
 fi
+
+exit "$boot_failed"
