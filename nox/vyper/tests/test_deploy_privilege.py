@@ -21,7 +21,9 @@ LEAN = os.path.join(os.path.dirname(__file__), "..", "..", "..", "formal", "Form
                     "Deploy.lean")
 NAMES = {"openings": "NoxV4Openings", "verifier": "NoxV4Verifier",
          "quoteCheck": "NoxQuoteCheck", "bond": "NoxMachineBond",
-         "settlement": "NoxWorkSettlement", "jury": "NoxJury", "registry": "NoxReleaseRegistry"}
+         "settlement": "NoxWorkSettlement", "jury": "NoxJury", "registry": "NoxReleaseRegistry",
+         "proofBounty": "NoxProofBounty", "forwarder": "NoxDepositForwarder",
+         "escrow": "NoxChunkEscrow", "listings": "NoxListingRegistry", "anchor": "NoxProofAnchor"}
 
 
 def lean():
@@ -78,20 +80,46 @@ def args(contract, name):
     return [fill(i) for i in f["inputs"]]
 
 
+def deployed_set():
+    """The twelve contracts as the deploy plan deploys them, by Lean name."""
+    from conftest import load
+    from test_deploy_plan import config, send
+    import deploy_plan
+    p = deploy_plan.plan(config(load("token.vy", 0)))
+    send(p)
+    at = {tx["contract"]: tx["address"] for tx in p["transactions"]}
+    return {key: deploy_plan._at(name, at[name]) for key, name in NAMES.items()}
+
+
+REASON = {"bond": "not locker", "jury": "not settlement", "settlement": "not jury",
+          "registry": "not jury", "proofBounty": "not jury", "forwarder": "not escrow"}
+
+
 def test_every_paired_function_refuses_an_ordinary_account():
-    from test_nox_deploy import deploy
-    k = deploy()
-    deployed = {"bond": k.b, "settlement": k.s, "jury": k.jury, "registry": k.reg}
+    deployed = deployed_set()
     surface, _ = lean()
     stranger = boa.env.generate_address("stranger")
     paired = [(c, n) for c, n, g in surface if g.startswith("paired")]
-    assert len(paired) == 7
-    reason = {"bond": "not locker", "jury": "not settlement", "settlement": "not jury",
-              "registry": "not jury"}
+    assert len(paired) == 9
     for c, n in paired:
-        why = "not slasher" if n == "slashFor" else reason[c]
+        why = "not slasher" if n == "slashFor" else REASON[c]
         with boa.env.prank(stranger), boa.reverts(why):
             getattr(deployed[c], n)(*args(NAMES[c], n))
+
+
+def test_each_gate_refuses_the_contracts_lean_leaves_out():
+    """On the deployed set, each paired gate refuses every contract of the
+    set that Deploy.lean does not name in it."""
+    d = deployed_set()
+    surface, _ = lean()
+    for c, n, g in surface:
+        if not g.startswith("paired"):
+            continue
+        named = set(g[len("paired ["):-1].replace(" ", "").split(","))
+        why = "not slasher" if n == "slashFor" else REASON[c]
+        for key in NAMES.keys() - named - {c}:
+            with boa.env.prank(d[key].address), boa.reverts(why):
+                getattr(d[c], n)(*args(NAMES[c], n))
 
 
 def test_the_jury_cannot_slash():

@@ -8,7 +8,7 @@ Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
 No key over the deployed NOX set. `surface` lists every state-changing
-external function of the seven contracts with who may call it: anyone
+external function of the twelve contracts with who may call it: anyone
 (`open`, which also covers a function whose effect is scoped to the machine of the caller, order or credit), or only contracts of the set
 (`paired`). `edges` lists every call one contract of the set makes into a
 paired function of another, with the external function it starts from.
@@ -37,6 +37,7 @@ namespace Formal.Nox.Deploy
 
 inductive C
   | openings | verifier | quoteCheck | bond | settlement | jury | registry
+  | proofBounty | forwarder | escrow | listings | anchor
   deriving DecidableEq, Repr
 
 inductive Gate
@@ -60,15 +61,15 @@ structure Edge where
 open C Gate in
 /-- Every state-changing external function of the set, and its gate. -/
 def surface : List Entry :=
-  [ ⟨bond, "lock", paired [settlement, jury, registry]⟩,
-    ⟨bond, "unlock", paired [settlement, jury, registry]⟩,
+  [ ⟨bond, "lock", paired [settlement, jury, registry, proofBounty]⟩,
+    ⟨bond, "unlock", paired [settlement, jury, registry, proofBounty]⟩,
     ⟨bond, "slashFor", paired [settlement, registry]⟩,
     ⟨bond, "forfeit", paired [jury]⟩,
     ⟨bond, "register", open_⟩, ⟨bond, "reattest", open_⟩, ⟨bond, "topUpBond", open_⟩,
     ⟨bond, "warm", open_⟩, ⟨bond, "requestExit", open_⟩, ⟨bond, "withdrawBond", open_⟩,
     ⟨bond, "claimRewards", open_⟩, ⟨bond, "withdrawCredit", open_⟩,
     ⟨bond, "proveEquivocation", open_⟩, ⟨bond, "proveContradiction", open_⟩,
-    ⟨jury, "open", paired [settlement, registry]⟩,
+    ⟨jury, "open", paired [settlement, registry, proofBounty]⟩,
     ⟨jury, "draw", open_⟩, ⟨jury, "commitVote", open_⟩, ⟨jury, "revealVote", open_⟩,
     ⟨jury, "resolve", open_⟩, ⟨jury, "appeal", open_⟩, ⟨jury, "finalize", open_⟩,
     ⟨jury, "withdrawCredit", open_⟩,
@@ -86,7 +87,19 @@ def surface : List Entry :=
     ⟨registry, "onVerdict", paired [jury]⟩,
     ⟨registry, "publish", open_⟩, ⟨registry, "attest", open_⟩,
     ⟨registry, "releaseLock", open_⟩, ⟨registry, "challenge", open_⟩,
-    ⟨registry, "withdrawCredit", open_⟩ ]
+    ⟨registry, "withdrawCredit", open_⟩,
+    ⟨proofBounty, "onVerdict", paired [jury]⟩,
+    ⟨proofBounty, "post", open_⟩, ⟨proofBounty, "postSealed", open_⟩,
+    ⟨proofBounty, "commit", open_⟩, ⟨proofBounty, "reveal", open_⟩,
+    ⟨proofBounty, "judge", open_⟩, ⟨proofBounty, "seal", open_⟩,
+    ⟨proofBounty, "setSealKey", open_⟩, ⟨proofBounty, "withdrawCredit", open_⟩,
+    ⟨forwarder, "allow", paired [escrow]⟩,
+    ⟨escrow, "fund", open_⟩, ⟨escrow, "fundFrom", open_⟩, ⟨escrow, "deliver", open_⟩,
+    ⟨escrow, "dispute", open_⟩, ⟨escrow, "release", open_⟩, ⟨escrow, "refund", open_⟩,
+    ⟨escrow, "claim_pool", open_⟩, ⟨escrow, "roll_pool", open_⟩,
+    ⟨escrow, "withdrawCredit", open_⟩,
+    ⟨listings, "publish", open_⟩, ⟨listings, "withdraw", open_⟩,
+    ⟨anchor, "anchor", open_⟩ ]
 
 open C in
 /-- Every call into a paired function, from the external function it
@@ -102,7 +115,11 @@ def edges : List Edge :=
     ⟨settlement, "delist", bond, "unlock"⟩, ⟨settlement, "lapseBounty", bond, "unlock"⟩,
     ⟨settlement, "onVerdict", bond, "unlock"⟩, ⟨settlement, "onVerdict", bond, "slashFor"⟩,
     ⟨settlement, "contest", jury, "open"⟩, ⟨settlement, "challengeScore", jury, "open"⟩,
-    ⟨settlement, "openVault", jury, "open"⟩ ]
+    ⟨settlement, "openVault", jury, "open"⟩,
+    ⟨jury, "finalize", proofBounty, "onVerdict"⟩, ⟨jury, "resolve", proofBounty, "onVerdict"⟩,
+    ⟨proofBounty, "commit", bond, "lock"⟩, ⟨proofBounty, "judge", jury, "open"⟩,
+    ⟨proofBounty, "judge", bond, "unlock"⟩, ⟨proofBounty, "onVerdict", bond, "unlock"⟩,
+    ⟨escrow, "fundFrom", forwarder, "allow"⟩, ⟨escrow, "refund", forwarder, "allow"⟩ ]
 
 def admits : Gate → C → Bool
   | .open_, _ => true
