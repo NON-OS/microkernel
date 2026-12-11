@@ -82,7 +82,7 @@ static checks (`named_tests.py`, `pull_only.py`, `doc_numbers.py`,
 `capture_sim.py --check`), the unit, fuzz and invariant suites and
 halmos. The fork suite ran with `NOX_FORK_RPC=https://rpc.flashbots.net
 forge test --match-path 'test/fork/*'`, against mainnet block 26550773.
-Results: 181 unit, fuzz and invariant tests, 4 halmos proofs and 26 fork
+Results: 187 unit, fuzz and invariant tests, 4 halmos proofs and 26 fork
 tests, all passed. Fuzz tests ran 1000 runs; each invariant ran 256 runs
 of depth 64 (16,384 calls).
 
