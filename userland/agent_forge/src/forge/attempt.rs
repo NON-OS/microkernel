@@ -29,6 +29,7 @@ use super::guard::{guard, rewind, Failed, Next};
 use super::pay::{pay, paying};
 use super::ship::example;
 use super::steps::{Step, Work};
+use super::trace::edits;
 use super::verify::{review, test, tested};
 use crate::agents::{coder, written, CoderBrief};
 use crate::engine::Engine;
@@ -71,6 +72,7 @@ pub fn attempt<E: Engine>(
     let after = Tree::read(&wt)?;
     let change = changes(&w.green, &after);
     let diff = diff_hash(&change);
+    edits(w, i, &change)?;
     if let Some(end) = guard(w, (i, n, base), &change, diff, &refused, failed)? {
         return Ok(end);
     }

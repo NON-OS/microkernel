@@ -39,6 +39,17 @@ pub fn unified(changes: &[Change]) -> String {
     out
 }
 
+/// How many lines a change adds and removes.
+pub fn counts(c: &Change) -> (u32, u32) {
+    let text = |b: &Option<Vec<u8>>| {
+        b.as_deref().map(String::from_utf8_lossy).unwrap_or_default().into_owned()
+    };
+    let (a, b) = (text(&c.before), text(&c.after));
+    let marks = marked(&a.lines().collect::<Vec<_>>(), &b.lines().collect::<Vec<_>>());
+    let n = |m: char| marks.iter().filter(|(k, _)| *k == m).count() as u32;
+    (n('+'), n('-'))
+}
+
 /// Each line of `a` and `b` marked kept (' '), removed ('-') or added ('+').
 fn marked<'t>(a: &[&'t str], b: &[&'t str]) -> Vec<(char, &'t str)> {
     if a.len() > DIFF_MAX || b.len() > DIFF_MAX {

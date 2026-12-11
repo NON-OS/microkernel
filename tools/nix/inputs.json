@@ -616,6 +616,7 @@
    "userland/capsule_linux/src/linux/boxed",
    "userland/capsule_linux/src/linux/install/chat_pick.rs",
    "userland/nonos_allowance",
+   "userland/nonos_hash",
    "userland/nonos_linux_policy"
   ],
   "md": [],

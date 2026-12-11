@@ -72,7 +72,7 @@ pub fn run_project<E: Engine>(
     let Plan { graph, text, tokens: planner_tokens, planned } =
         plan(engine, dir, cfg, project, prompt, seals)?;
     fs::write(dir.join("graph.txt"), &text)?;
-    let mut rec = Recorder::create(&graph, &dir.join("log.ntge"))?;
+    let mut rec = Recorder::create(&graph, dir, project)?;
     let root = rec.project().seal_root;
     rec.emit(PROJECT, 0, Event::Sealed { root })?;
     rec.emit(PROJECT, 0, Event::Approved { root, key: approver })?;
@@ -104,6 +104,7 @@ pub fn run_project<E: Engine>(
     if merged == graph.tasks.len() && w.rec.project().status() == Status::Running {
         ship(&mut w)?;
     }
+    w.rec.close()?;
     Ok(Outcome {
         shipped: w.rec.project().status() == Status::Shipped,
         tasks: graph.tasks.len(),

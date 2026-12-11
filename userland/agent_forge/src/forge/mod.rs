@@ -31,6 +31,7 @@ mod schedule;
 mod ship;
 mod steps;
 mod talk;
+mod trace;
 mod verify;
 
 pub use compose::compose;

@@ -27,5 +27,6 @@ pub mod cli;
 pub mod engine;
 pub mod forge;
 pub mod jail;
+pub mod nevl;
 pub mod purse;
 pub mod tree;

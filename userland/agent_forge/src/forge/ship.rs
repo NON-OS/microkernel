@@ -24,13 +24,16 @@ use agent_graph::encode::graph_hash;
 use agent_graph::event::Event;
 use agent_graph::hash::{digest, file, hex};
 use agent_graph::PROJECT;
+use nonos_hash::sha256;
 use serde_json::json;
 
 use super::error::ForgeError;
 use super::steps::Work;
 use crate::engine::{Engine, Message};
+use crate::nevl::Body;
 
 const PACKAGE_CONTEXT: &[u8] = b"NONOS.forge.package.v1";
+const BUILD_DONE: u16 = 0x0501;
 
 fn h(hash: &[u8; 32]) -> String {
     String::from_utf8_lossy(&hex(hash)).into_owned()
@@ -79,7 +82,16 @@ pub fn ship<E: Engine>(w: &mut Work<E>) -> Result<[u8; 32], ForgeError> {
         "log_records": records,
         "package": h(&package),
     });
-    fs::write(dir.join("MANIFEST.json"), manifest.to_string())?;
+    let manifest = manifest.to_string();
+    fs::write(dir.join("MANIFEST.json"), &manifest)?;
     w.rec.emit(PROJECT, 0, Event::Shipped { tree, package })?;
+    // NEVL names an artifact and a receipt by their SHA-256: the manifest,
+    // which names the package, and the NTGE log, which is the receipt of the run.
+    let receipt = sha256(&fs::read(w.dir.join("log.ntge"))?);
+    let took = w.rec.nevl().elapsed_ms();
+    let name = String::from_utf8_lossy(&w.graph.project).into_owned();
+    let body = Body::default().u32(u32::MAX).flag(true).u32(took);
+    let body = body.bytes(&sha256(manifest.as_bytes())).bytes(&receipt).text(&name);
+    w.rec.nevl().append(BUILD_DONE, &body.0)?;
     Ok(package)
 }

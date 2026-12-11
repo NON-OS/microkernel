@@ -15,29 +15,50 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The one way an event is written: offered to the replay first, and only
-//! if the replay takes it, appended to the log file. The log a run leaves
-//! therefore always replays, and a forge fault that would break a rule stops
-//! the run instead of being written down.
+//! if the replay takes it, appended to the NTGE log and mirrored into the
+//! NEVL log. The logs a run leaves therefore always replay, and a forge
+//! fault that would break a rule stops the run instead of being written.
 
 use std::fs::File;
 use std::io::Write;
 use std::path::Path;
 
+use agent_graph::boxed::compile;
 use agent_graph::event::Event;
 use agent_graph::replay::Project;
 use agent_graph::Graph;
 
 use super::error::ForgeError;
+use crate::nevl::{mirror, Mirror, Nevl};
 
 pub struct Recorder<'g> {
     project: Project<'g>,
     file: File,
+    nevl: Nevl,
+    mirror: Mirror,
+    name: String,
+    /// Each task box hash and word, as the box of NEVL runs name them.
+    boxes: Vec<([u8; 32], String)>,
 }
 
 impl<'g> Recorder<'g> {
-    pub fn create(graph: &'g Graph, path: &Path) -> Result<Recorder<'g>, ForgeError> {
+    /// The logs of a run of `graph`, `log.ntge` and `log.nevl` in `dir`.
+    pub fn create(graph: &'g Graph, dir: &Path, name: &str) -> Result<Recorder<'g>, ForgeError> {
         let project = Project::new(graph).map_err(|why| ForgeError::Plan(why.into()))?;
-        Ok(Recorder { project, file: File::create(path)? })
+        let boxes = graph
+            .tasks
+            .iter()
+            .map(|t| compile(t).map(|c| (c.hash, String::from_utf8_lossy(&c.word).into_owned())))
+            .collect::<Result<_, _>>()
+            .map_err(|why| ForgeError::Plan(why.into()))?;
+        Ok(Recorder {
+            project,
+            file: File::create(dir.join("log.ntge"))?,
+            nevl: Nevl::create(&dir.join("log.nevl"))?,
+            mirror: Mirror::default(),
+            name: name.into(),
+            boxes,
+        })
     }
 
     pub fn emit(&mut self, task: u16, attempt: u16, event: Event) -> Result<(), ForgeError> {
@@ -45,10 +66,28 @@ impl<'g> Recorder<'g> {
         let record = log.append(task, attempt, event);
         self.project.apply(&record).map_err(ForgeError::Refused)?;
         self.file.write_all(&record.bytes())?;
+        mirror(
+            &mut self.nevl,
+            &mut self.mirror,
+            self.project.graph,
+            &self.name,
+            &self.boxes,
+            &record,
+        )?;
         Ok(())
     }
 
     pub fn project(&self) -> &Project<'g> {
         &self.project
+    }
+
+    /// The NEVL log, for the records no NTGE event carries: edits and builds.
+    pub fn nevl(&mut self) -> &mut Nevl {
+        &mut self.nevl
+    }
+
+    /// Seals the NEVL log over everything the run recorded.
+    pub fn close(&mut self) -> Result<(), ForgeError> {
+        Ok(self.nevl.seal()?)
     }
 }

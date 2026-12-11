@@ -26,3 +26,5 @@ agent_graph = { path = "../agent_graph" }
 serde_json = "1"
 # Agent allowances: the rule of the keyring for what an agent may pay.
 nonos_allowance = { path = "../nonos_allowance" }
+# SHA-256 for the NEVL chain (abi/event_log.md), as the crate uses of the event log.
+nonos_hash = { path = "../nonos_hash" }

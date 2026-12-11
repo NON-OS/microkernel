@@ -21,5 +21,5 @@ mod lines;
 mod snapshot;
 
 pub use diff::{changes, diff_hash, Change};
-pub use lines::unified;
+pub use lines::{counts, unified};
 pub use snapshot::Tree;

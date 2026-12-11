@@ -28,7 +28,7 @@ forge replay <run> [--events on]           # the log, checked and folded
 ```
 
 A project is a folder with its prompt in `PROMPT` and its sealed tests in `tests/sealed/`.
-A run leaves `graph.txt`, `log.ntge`, every exchange with a model in `talk/`, each attempt
+A run leaves `graph.txt`, `log.ntge`, `log.nevl` (the same run in NEVL v1, `abi/event_log.md`, for the city, the flight recorder and the jury; `nevl/`), every exchange with a model in `talk/`, each attempt
 worktree in `wt/`, the verified examples in `examples/` and, when it ships, `package/`.
 
 The proofs are in `../agent_forge_proofs`.
