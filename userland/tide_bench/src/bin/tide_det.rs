@@ -25,9 +25,9 @@
 
 use nonos_hash::Sha256;
 use std::path::Path;
-use tide_abi::{KvBits, Mode, Priority, Receipt};
-use tide_bench::{class_named, prompts, Loaded, Streamed as Open, Threads};
-use tide_engine::engine::{Engine, ModelId, Resident, Runner, SessionSpec, Streamed, Submission};
+use tide_bench::det::run;
+use tide_bench::{class_named, Loaded, Streamed as Open, Threads};
+use tide_engine::engine::{Engine, ModelId, Resident, Streamed};
 use tide_engine::forward::Ctx;
 use tide_engine::kernels::Kernels;
 use tide_engine::model::Resident as Whole;
@@ -40,43 +40,6 @@ fn fail(why: String) -> ! {
 
 fn hex(d: &[u8]) -> String {
     d.iter().map(|b| format!("{b:02x}")).collect()
-}
-
-/// Each request receipt, and its inference record as the bytes of a file.
-fn run(e: &mut Engine, runner: &mut dyn Runner, n: usize, want: u32) -> Vec<(Receipt, Vec<u8>)> {
-    let (_, tokens, last) = prompts::prefill(n);
-    let mut start = 0;
-    let mut asked = Vec::new();
-    for (i, end) in last.into_iter().enumerate() {
-        let spec = SessionSpec {
-            priority: Priority::Wave,
-            mode: Mode::Deterministic,
-            seed: i as u64 + 1,
-            kv_bits: KvBits::F16,
-            prefix: [0; 32],
-            draft_k: 0,
-        };
-        let s = e.open_session(spec).unwrap_or_else(|e| fail(format!("session {e}")));
-        let ask = Submission {
-            input: &tokens[start..=end],
-            stop: &[],
-            max_new: want,
-            temperature_16: 45_875,
-            top_k: 40,
-            top_p_16: 58_982,
-        };
-        asked.push(e.submit(s, ask).unwrap_or_else(|e| fail(format!("submit {e}"))));
-        start = end + 1;
-    }
-    while e.step(runner, None, n).unwrap_or_else(|e| fail(format!("{e:?}"))) > 0 {}
-    let record = |r: u64| {
-        let (head, context, output) = e.record(r).unwrap_or_else(|e| fail(format!("record {e}")));
-        (
-            head.receipt,
-            tide_bench::records::encode(&head, &context, &output).unwrap_or_else(|e| fail(e)),
-        )
-    };
-    asked.iter().map(|r| record(*r)).collect()
 }
 
 fn main() {
@@ -108,7 +71,7 @@ fn main() {
             plan: &plan,
             hooks: Hooks::default(),
         };
-        run(&mut e, &mut Streamed { tide, io: &mut io }, n, want)
+        run(&mut e, &mut Streamed { tide, io: &mut io }, n, want).unwrap_or_else(|e| fail(e))
     } else {
         let m = Loaded::open(path).unwrap_or_else(|e| fail(e));
         let store = Whole { file: &m.file };
@@ -126,6 +89,7 @@ fn main() {
             n,
             want,
         )
+        .unwrap_or_else(|e| fail(e))
     };
     println!("model {} class {:?}", hex(&sha[..8]), k.class);
     let (mut all, mut outputs) = (Sha256::new(), Sha256::new());

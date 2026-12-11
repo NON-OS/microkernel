@@ -19,6 +19,7 @@
 pub mod asks;
 pub mod beside;
 mod class;
+pub mod det;
 pub mod direct;
 pub mod forced;
 mod header;
