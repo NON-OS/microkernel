@@ -7,7 +7,7 @@ abstract: |
   This paper presents the verification architecture of NØNOS, a capability-based,
   RAM-resident microkernel written in Rust. Rather than claim total functional
   correctness, NØNOS proves a focused set of security-critical properties and,
-  crucially, proves them over the code that actually runs. The architecture is
+  proves them over the code that actually runs. The architecture is
   layered by the strength of the proof-to-code link: a source-hygiene floor;
   runnable proofs that execute the real kernel source through Rust path
   inclusion; bounded model checking with Kani; a specification corpus of 887

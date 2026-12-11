@@ -11,16 +11,14 @@ the one enrolled under the trusted root: the bootloader builds the context
 `blake3(image) || boot_epoch`, makes it a leaf with `nonos-attest-path`, and folds
 the path of the trailer to the compiled-in root. There is no proof system in it.
 
-This design depends on that. While the gate was a public-leaf STARK, the context
-was transcript salt and building a trailer took no secret, so anyone could make a
-valid trailer for an enrolled image under any context they chose. Adding the
-verification root to the context then would have bound nothing, exactly as the
-capability word bound nothing at the capsule gate. With the context inside the
-leaf, a field added to it is a field the enrolled tree fixes. This note specifies how to extend that public
+This design depends on that. A context kept outside the leaf, as transcript
+salt, binds nothing: anyone could make a valid trailer for an enrolled image
+under any context. With the context inside the leaf, a field added to it is a
+field the enrolled tree fixes. This note specifies how to extend that public
 commitment to also carry the **proof-corpus root**, so the boot proof states not
 only "this is the enrolled image" but "this exact image is the one whose
-properties were machine-checked in Lean". It is a design spec, not a stub: the
-change is deliberately not half-wired, because a mismatch between the enrolling
+properties were machine-checked in Lean". It is a design spec: the change is
+made whole or not at all, because a mismatch between the enrolling
 side and the verifying side would brick the boot gate. It lands as one coherent
 change with a build and a boot to prove it.
 
@@ -71,8 +69,8 @@ Three sides move together, or none do.
   spawned` means the boot STARK verified a context that includes the proof-corpus
   root.
 - Negative test: perturb one Lean source (which changes the corpus root), rebuild
-  only the enrollment side, and confirm the boot gate now refuses. This shows the
-  binding is load-bearing, not decorative.
+  only the enrollment side, and confirm the boot gate refuses. This shows the
+  binding carries weight.
 
 ## What it does and does not claim
 
@@ -83,5 +81,5 @@ axioms are standard. It does **not** prove the Lean checker itself inside the
 STARK; arithmetizing a dependent type checker is not the goal and would add no
 trust over running Lean. The honest claim is a reproducible binding between the
 booting image and its machine-checked proof corpus, which is what
-[the verification page](../docs/architecture/verification.md) and the evidence
+the verification page and the evidence
 manifest already inventory.

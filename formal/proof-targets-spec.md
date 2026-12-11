@@ -13,12 +13,10 @@ Axioms: propext, Quot.sound or fewer.
 
 ### F2. M3 integrity
 
-Restated for IPC state per thread (reviewed): `slot_integrity`,
-`slot_integrity_policy`, `obj_integrity` and `maps_integrity` concluded
-`∃ c, s.ipc.th c = .running ∧ Holds s c o`, the running state of `c` first
-thread. With a state per thread that is false, not weaker: a sibling acts
-while the first thread is blocked. They now conclude
-`∃ c, Acts s c ∧ Holds s c o`: a live process holding authority over `o`, one
+With IPC state per thread, `slot_integrity`, `slot_integrity_policy`,
+`obj_integrity` and `maps_integrity` conclude `∃ c, Acts s c ∧ Holds s c o`
+(the running state of the first thread of `c` would be false, not weaker: a
+sibling acts while the first thread is blocked): a live process holding authority over `o`, one
 of whose threads runs in its table. `acts_iff_running_member` shows, in every
 reachable state, that the running thread is one of `c` (`Member`).
 

@@ -15,8 +15,8 @@ There are three levels.
            and model check    and checks it against the model over the input
                              space (sampled by cargo test, exhaustive by Kani)
   level 3  specification      the model is machine-checked in Lean and states
-                             the property the implementation must satisfy; the
-                             mechanical tie to the Rust is not yet in place
+                             the property the implementation must satisfy, with
+                             no mechanical tie to the Rust
 ```
 
 A level 3 entry is not a claim about the code. It is a checked statement of the
@@ -62,10 +62,10 @@ privately inside a module that pulls in kernel dependencies, such as
 `MAX_DEMAND_PAGES` and `MAX_TRACKED` in `demand_cap.rs`, cannot be included
 this way and are still stated in Lean alone.
 
-## Level 3: specification, binding pending
+## Level 3: specification, not bound to code
 
 These modules are machine-checked in Lean with no `sorry`, and each names the
-kernel subsystem it abstracts. The mechanical tie to that code is the backlog.
+kernel subsystem it abstracts. None is tied to that code by a check.
 
 | Module | Kernel subsystem |
 | --- | --- |
@@ -83,24 +83,22 @@ kernel subsystem it abstracts. The mechanical tie to that code is the backlog.
 | `CapTable`, `Dispatch` | capability tables and the syscall dispatch under `src/syscall` |
 | `Scheduler` | `src/process/scheduler` (the claim transition in `selection/select.rs` is modelled, not code-bound: `ProcessState` lives in `process/core/types.rs`, which pulls in `VirtAddr`, `Context` and `Vec`, so it cannot be `#[path]`-included without duplicating the state type) |
 | `Epoch` | RCU-style reclamation across the kernel |
-| `Signal` | none: the kernel delivers no signals since signal-delivery steps 1 to 3 deleted it; `src/process/signal` holds only the numbers exit codes use |
+| `Signal` | none: the kernel delivers no signals; `src/process/signal` holds only the numbers exit codes use |
 | `Reaper` | the process table |
 | `Rng` | entropy under `src/crypto` |
 | `Endpoint` | IPC endpoints |
-| `Fd`, `Vfs` | none: the kernel descriptor tables and VFS they modelled were deleted from `src/fs`, which now holds only the storage capsules' kernel side |
+| `Fd`, `Vfs` | none: the kernel has no descriptor tables or VFS; `src/fs` holds the storage capsules' kernel side |
 | `TokenBucket` | rate limiting in the network path |
-| `Quota`, `Nonce` | none: the resource token they were bound to had no caller and was deleted |
-| `Mmio` | the window check of the broker in `src/hardware/broker/mmio/window.rs`. It was bound to `validate_mmio_region` in `src/drivers/security`, which nothing called and which was deleted |
-| `Priority` | run-queue selection in `src/process/scheduler/selection`. It was bound to `SchedAttr::effective_priority` in a policy registry nothing consulted, which was deleted |
-| `Interval`, `Vma` | `Vma::overlaps` and `Vma::contains` in `src/process/address_space/types.rs`. They were bound to `src/memory/region/overlap.rs`, which no live code called and which was deleted; `types.rs` pulls in paging and the frame allocator, so the range test has to move to a file of its own before it can be `#[path]`-included |
+| `Quota`, `Nonce` | none: the kernel has no resource token they describe |
+| `Mmio` | the window check of the broker in `src/hardware/broker/mmio/window.rs` |
+| `Priority` | run-queue selection in `src/process/scheduler/selection` |
+| `Interval`, `Vma` | `Vma::overlaps` and `Vma::contains` in `src/process/address_space/types.rs`. `types.rs` pulls in paging and the frame allocator, so the range test has to move to a file of its own before it can be `#[path]`-included |
 | `Cow` | copy-on-write pages |
 
 `Futex` already has a code-bound proof: the wait-queue discipline in
 `src/syscall/microkernel/futex/queue.rs`, which `wait.rs` and `wake.rs` call, is
 checked against `Nonos/Futex.lean` by `mechanism_proofs` (first in first out
-order, exact wake count, no lost waiter). The futex module lives on a feature
-branch not yet merged to main, so that binding lands at level 2 when the branch
-does.
+order, exact wake count, no lost waiter), at level 2.
 
 The attestation, anti-rollback and STARK modules bind to code through the
 differential harnesses and published-vector checks described in the top-level

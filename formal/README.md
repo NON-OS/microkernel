@@ -244,7 +244,7 @@ arm of `cap_table/mk_trust.rs` trips both.
 
 ### Proofs on the extracted code
 
-Two parts of the gate are now proved equal to the model on the code rustc
+Two parts of the gate are proved equal to the model on the code rustc
 compiles, translated by Charon and Aeneas, in `verification/extraction/lean`:
 
 | Theorem | States | Code |
@@ -258,8 +258,8 @@ The library calls these reach (`Option::or_else`, `Option::map_or`,
 defined in the crates' `FunsExternal.lean` by their documented behaviour, not
 assumed. The kernel clock and the registry index are Lean `opaque`
 constants, which add no axiom; every theorem holds whatever they are. The
-tests above remain: they run the code on the host and check the parts not yet
-extracted, such as `derive` loop and the token MAC check.
+tests above run the code on the host and check the parts not extracted,
+such as `derive` loop and the token MAC check.
 
 ## Gaps
 

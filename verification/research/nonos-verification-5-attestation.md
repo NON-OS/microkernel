@@ -157,7 +157,7 @@ set over a larger Rust system. CompCert [@leroy2009compcert] verifies a C
 compiler, addressing the compile-time gap that that kernel C-refinement also confronts;
 NØNOS sidesteps part of this for its extracted functions by reasoning over the
 the MIR of compiler via Charon and Aeneas [@charon; @aeneas], the same toolchain
-used to verify cryptographic and systems Rust. RustBelt [@jung2018rustbelt]
+that verifies cryptographic and systems Rust. RustBelt [@jung2018rustbelt]
 establishes the soundness of the Rust type system that NØNOS relies on for its
 memory-safety baseline.
 

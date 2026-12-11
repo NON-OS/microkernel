@@ -73,7 +73,7 @@ reproducible from a clean checkout (NKA-2026-037).
      field      ─▶  commitment  ─▶  + low-degree    ─▶  low-    ─▶  Fiat-  ─▶  to
                     (BLAKE3)         extension           degree      Shamir     end
       [done]         [done]           [done]             test
-     ring laws      binding,         LDE recovers       [next]     [then]     [goal]
+     ring laws      binding,         LDE recovers       [open]     [open]     [open]
      in Lean       tamper-proof      the polynomial
     Stark.Field    Stark.Merkle
 

@@ -111,12 +111,9 @@ done
 ```
 
 The Lean job runs in CI on every push and reports success only when `lake
-build` reports zero errors. The runnable, Kani, and Verus gates were dropped
-from CI in a workflow consolidation; they are reproducible with the commands
-above, and restoring them as push gates is tracked in an open pull request. A proof that
-does not run in CI can rot silently, and two of the driver crates did exactly
-that before this document was corrected, so the distinction is stated here
-rather than papered over.
+build` reports zero errors. The runnable, Kani and Verus checks are not CI
+gates; the commands above reproduce them, and a proof that does not run in CI
+is only as current as its last run.
 
 ## What you must trust
 
@@ -173,18 +170,13 @@ here exactly as it is everywhere else in this document.
 
 ## Findings
 
-Writing the proofs surfaced two defects in the kernel ZK verifier, both fixed in
-the same change that added the proof that catches them. The PLONK verifier
-`ct_is_all_zero` returned one for an all-zero input but `0xFE` otherwise, so the
-verifier `1 - ct_is_all_zero(commitment)` underflowed for any nonzero
-commitment: a panic in debug, and in release a wrapped value that corrupts the
-validity flag. The range verifier accepted a degenerate zero-bit proof, in which
-the structure checks pass vacuously and no bit proofs are examined, so attacker
-bytes verified as valid. Both are fixed and both are now covered by the fuzz that
-found them.
+The fuzz targets beside the kernel ZK verifier hold two properties its proofs
+need. The PLONK verifier `ct_is_all_zero` returns one for an all-zero input
+and zero otherwise, so `1 - ct_is_all_zero(commitment)` never underflows. The
+range verifier refuses a zero-bit proof, in which the structure checks would
+pass vacuously and no bit proof would be examined.
 
-One hygiene issue was reported rather than changed: the NVMe identify parsers
-read fixed offsets with no length check on their byte-slice argument. This is
-safe today because the only caller passes a fixed 4096-byte DMA slice, but the
-public function does not enforce that precondition and would panic on a short
-slice. It is left to the driver owner because it is not currently reachable.
+The NVMe identify parsers read fixed offsets with no length check on their
+byte-slice argument. The only caller passes a fixed 4096-byte DMA slice; the
+public function does not enforce that precondition and panics on a short
+slice.

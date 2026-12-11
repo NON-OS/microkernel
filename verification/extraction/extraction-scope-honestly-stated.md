@@ -1,11 +1,9 @@
-# Rust to Lean extraction: Scope, honestly stated
+# Rust to Lean extraction: scope
 
 Part of [Rust to Lean extraction](README.md).
 
-## Scope, honestly stated
-
 Extraction covers the pure safe decision cores. The table below is the nine
-hand-built crates this pipeline started with. `crates.json` now lists 285 crates
+first hand-built crates. `crates.json` lists 285 crates
 with 978 entry points: 13 hand-built, 129 made by
 `tools/extraction/closure_crate.py` under `tree/` and 143 made by
 `tools/extraction/sweep.py` under `sweep/`. `tools/ratchets/proven_functions.py`
@@ -35,14 +33,12 @@ disagreed and keeps the old shape named so the regression cannot come back;
 the theorem that says so; `VectorsRefinement` proves `irq_to_vector` fails above
 line 223. A refinement file that only proved agreement would be hiding those.
 
-Two things are extracted and not fully proven, said here rather than left to be
-discovered. `ct_clz_u64` is a chain of six nested selects that does not close by
+Two things are extracted and not fully proven. `ct_clz_u64` is a chain of six nested selects that does not close by
 reduction, and `ct_select_usize` goes through a cast the kernel will not reduce
-past. Both were sampled against their references on twenty thousand random words
-with no disagreement. That is a test, not a proof, and neither is described as
-one.
+past. Both are sampled against their references on twenty thousand random words
+with no disagreement: a test, not a proof.
 
-`program_header_bounds` in `elf/` used to be a third. `ElfBoundsRefinement`
+`program_header_bounds` in `elf/` is proven. `ElfBoundsRefinement`
 proves that an accepted table ends inside the image, assuming only that
 `Option::ok_or` returns no value it was not given, and that on every header
 whose offset fits a `usize` the function returns the verdict of the
@@ -51,16 +47,14 @@ standard-library calls Aeneas leaves opaque. Those assumptions are hypotheses in
 the theorems, and the four calls are registered in `ASSUMPTIONS.md`. The host
 test
 `kernel_proofs::elf_tests::program_header_table_never_overflows_or_escapes_the_file`
-still runs.
+runs beside it.
 
 The resolver the kernel calls is `bits_to_caps`, which walks the 64 bits of a
 token word and maps each set bit through `Capability::from_bit`.
 `CapsResolveRefinement.lean` proves, on its extraction, that the list is exactly
 the capabilities the word grants, in bit order, so a capability missing from
-`from_bit` would fail `granting_resolves`. The earlier table-driven resolver,
-`select_caps`, was deleted with its theorems once nothing called it. The unsafe
-hardware glue is out of extraction scope by design and remains under Kani and
-Verus.
+`from_bit` would fail `granting_resolves`. The unsafe
+hardware glue is out of extraction scope and is checked by Kani and Verus.
 
 One external definition is provided by hand, as Aeneas prescribes for core
 functions it treats as opaque: `Option::ok_or`, four lines in

@@ -23,9 +23,9 @@ is byte-stable, and any kernel change shows up as a diff here. The theorems in
 `Refinement.lean` prove the extracted `has_capability`, `add_capability`, and
 `remove_capability` are total and compute exactly the `capsOf` denotation from
 `verification/lean/Nonos/CapabilityBits.lean`, so every lattice theorem proven
-there now holds of the extracted-from-real-Rust definitions by transitivity.
+there holds of the extracted definitions by transitivity.
 
 ## Parts
 
-- [Scope, honestly stated](extraction-scope-honestly-stated.md)
+- [Scope](extraction-scope-honestly-stated.md)
 - [Trusted base and pins; Reproduce](extraction-trusted-base-and.md)
