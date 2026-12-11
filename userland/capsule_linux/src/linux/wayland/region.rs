@@ -18,7 +18,7 @@
 //! input. The window of a guest takes input everywhere, so an input region
 //! changes nothing. An opaque region is kept (region_cover.rs): one that
 //! covers the whole surface of a pinned window lets the compositor put its
-//! pixels down unblended (present/pinned/show.rs), as wl_surface allows
+//! pixels down unblended (present/pinned/plan.rs), as wl_surface allows
 //! for the opaque region. A region stays an object either way: a client
 //! names it in later requests, destroys it, and reuses its id.
 

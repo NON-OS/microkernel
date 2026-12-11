@@ -22,7 +22,7 @@
 
 const SIG: &str = include_str!("../../../../capsule_linux/src/linux/serve/table/sig.rs");
 const NR: &str = include_str!("../../../../capsule_linux/src/linux/abi/nr_sig.rs");
-const ARM64: &str = include_str!("../../../../capsule_linux/src/linux/abi/arm64.rs");
+const ARM64: &str = include_str!("../../../../capsule_linux/src/linux/abi/arm64/from_92.rs");
 
 #[test]
 fn restart_syscall_is_served_and_answers_eintr() {

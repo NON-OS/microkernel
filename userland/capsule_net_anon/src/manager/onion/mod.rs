@@ -29,6 +29,8 @@ mod circuits;
 mod directory;
 mod hsdirs;
 mod inbound;
+mod intro_cell;
+mod introduce;
 mod job;
 mod met;
 mod met_keys;

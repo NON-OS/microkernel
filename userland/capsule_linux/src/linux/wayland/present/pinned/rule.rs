@@ -18,7 +18,7 @@
 //! window showed so is the client again. Pure, so capsule_linux_proofs
 //! holds it.
 
-/// What the window and the commit are, as show.rs reads them.
+/// What the window and the commit are, as plan.rs reads them.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Facts {
     /// The window shows this surface, on buffers of its own.

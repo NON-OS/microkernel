@@ -17,7 +17,7 @@
 //! A pinned window whose client calls its whole surface opaque is drawn by
 //! the compositor with its alpha unread, as an XRGB buffer is; any other
 //! region, or none, leaves its ARGB pixels blended over the frame ground
-//! (region.rs, region_cover.rs, present/pinned/show.rs).
+//! (region.rs, region_cover.rs, present/pinned/plan.rs).
 
 use nonos_app_skeleton::desk;
 use nonos_capsule_wayland_proofs::client::*;

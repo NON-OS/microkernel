@@ -20,8 +20,12 @@
 //! guest or laid by the bridge. The copy path (damage_part, show) stays
 //! for every commit the pin does not fit, and for every pin refused.
 
+mod ground;
 pub mod held;
+mod layer;
+mod leave;
 pub mod pins;
+mod plan;
 pub mod rule;
 pub mod show;
 pub mod span;
