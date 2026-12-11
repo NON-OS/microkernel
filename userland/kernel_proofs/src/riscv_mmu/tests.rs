@@ -27,7 +27,8 @@ fn an_unknown_mode_has_no_satp_encoding() {
             assert_ne!(a.satp_mode(), b.satp_mode());
         }
     }
-    assert_eq!(KERNEL_MMU_MODE.satp_mode(), Some(8));
+    // Sv48, so the direct map at DIRECTMAP_BASE is in reach (HW-T1-004).
+    assert_eq!(KERNEL_MMU_MODE.satp_mode(), Some(9));
 }
 
 #[test]
