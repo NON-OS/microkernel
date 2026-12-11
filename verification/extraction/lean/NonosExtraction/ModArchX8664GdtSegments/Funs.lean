@@ -32,7 +32,7 @@ def arch.x86_64.gdt.constants.SEL_KERNEL_CODE : Std.U16 := 8#u16
 def arch.x86_64.gdt.constants.SEL_KERNEL_DATA : Std.U16 := 16#u16
 
 /-- [nonos_m_arch_x86_64_gdt_segments::arch::x86_64::gdt::segments::reload_segments]:
-    Source: 'src/arch/x86_64/gdt/../../../../../../../../src/arch/x86_64/gdt/segments.rs', lines 56:0-60:1
+    Source: 'src/arch/x86_64/gdt/../../../../../../../../src/arch/x86_64/gdt/segments.rs', lines 59:0-64:1
     Visibility: public -/
 def arch.x86_64.gdt.segments.reload_segments : Result Unit := do
   arch.x86_64.gdt.segments.reload_segments_internal

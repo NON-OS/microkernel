@@ -19,6 +19,6 @@ set_option maxRecDepth 2048
 open nonos_m_arch_x86_64_gdt_segments
 
 /-- [nonos_m_arch_x86_64_gdt_segments::arch::x86_64::gdt::segments::reload_segments_internal]:
-    Source: 'src/arch/x86_64/gdt/../../../../../../../../src/arch/x86_64/gdt/segments.rs', lines 23:0-52:1 -/
+    Source: 'src/arch/x86_64/gdt/../../../../../../../../src/arch/x86_64/gdt/segments.rs', lines 23:0-55:1 -/
 axiom arch.x86_64.gdt.segments.reload_segments_internal : Result Unit
 
