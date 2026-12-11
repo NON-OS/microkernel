@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 use super::types::{RecvError, UdpInbound, MAX_PACKET};
 use crate::ip_client::header::{parse_response, write_request};
@@ -31,7 +31,7 @@ pub fn poll_segment(ip_port: u32) -> Result<UdpInbound, RecvError> {
     write_request(&mut req, OP_POLL_PACKET, rid, 1);
     req[IP_HDR_LEN] = IP_PROTO_UDP;
     let mut resp = vec![0u8; IP_HDR_LEN + BODY_OVERHEAD + MAX_PACKET];
-    let n = mk_ipc_call(ip_port as u64, req.as_ptr(), req.len(), resp.as_mut_ptr(), resp.len());
+    let n = ipc_call(ip_port as u64, &req, &mut resp[..], 0);
     if n < 0 {
         return Err(RecvError::SendFailed);
     }
