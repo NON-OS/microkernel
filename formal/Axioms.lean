@@ -222,3 +222,9 @@ import Formal
 #print axioms Formal.Nox.V4.weeks_independent
 #print axioms Formal.Nox.V4.keys_independent
 #print axioms Formal.Nox.V4.tag_not_key
+#print axioms Formal.Nox.Reward.distribute
+#print axioms Formal.Nox.Reward.harvest
+#print axioms Formal.Nox.Reward.join
+#print axioms Formal.Nox.Reward.leave
+#print axioms Formal.Nox.Reward.ceilDiv_le
+#print axioms Formal.Nox.Reward.ceilDiv_mul_ge
