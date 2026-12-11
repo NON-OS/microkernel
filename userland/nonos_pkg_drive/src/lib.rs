@@ -46,6 +46,7 @@ pub mod groups;
 pub mod header;
 mod header_geometry;
 pub mod layout;
+pub mod mount;
 mod le;
 pub mod reader;
 pub mod sig;
