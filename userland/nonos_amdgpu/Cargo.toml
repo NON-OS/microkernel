@@ -30,6 +30,9 @@ license = "AGPL-3.0"
 path = "src/lib.rs"
 
 [dependencies]
+# SHA-256 for firmware measurement; the only dependency of the crate, and it
+# carries no network path.
+nonos_hash = { path = "../nonos_hash" }
 
 [package.metadata.nonos]
 test-lane = true

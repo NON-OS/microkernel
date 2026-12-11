@@ -1,0 +1,6 @@
+# AMD GPU firmware blobs the project has chosen to load: one blob's file
+# name, as linux-firmware's amdgpu/ directory has it, a space, and the
+# blob's SHA-256 in 64 lowercase hex digits, per line. Empty until the
+# project picks the linux-firmware commit the blobs come from and hashes
+# them there; until then every blob is refused as not on the manifest, and
+# no card is brought up.

@@ -20,6 +20,7 @@
 
 #![no_std]
 
+pub mod firmware;
 pub mod pci;
 pub mod regs;
 pub mod ring;

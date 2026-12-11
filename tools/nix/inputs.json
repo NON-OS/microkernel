@@ -9103,7 +9103,8 @@
   "exclude": [],
   "include": [
    ".cargo",
-   "userland/nonos_amdgpu"
+   "userland/nonos_amdgpu",
+   "userland/nonos_hash"
   ],
   "md": [],
   "signed": []
