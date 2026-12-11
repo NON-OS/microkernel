@@ -36,6 +36,9 @@ pub enum MemoryError {
     /// The opened key table is not in its format: a length, an all-zero
     /// key, or records out of order or repeated.
     BadTable,
+    /// The sealed table is older than the TPM counter says the newest is: a
+    /// copy kept from before a forget.
+    Stale { generation: u64, floor: u64 },
     /// The vault refused to seal or open the key table.
     Vault(VaultError),
 }

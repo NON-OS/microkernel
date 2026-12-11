@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The key table as bytes, for sealing to the machine.
 //!
-//! Magic, version, three reserved zero bytes and the record count, then for
-//! each record its label, its id and its key, in label and then record
-//! order. One table has one encoding: `decode` refuses records out of
+//! Magic, version, three reserved zero bytes, the record count and the
+//! generation, then for each record its label, its id and its key, in label
+//! and then record order. One table has one encoding: `decode` refuses records out of
 //! order, repeated, or with an all-zero key.
 
 use alloc::vec::Vec;
@@ -27,15 +27,16 @@ use crate::keys::KeyTable;
 use crate::label::{Label, RecordId};
 
 const MAGIC: &[u8; 8] = b"NONOSMKT";
-const VERSION: u8 = 1;
-const HEAD: usize = 16;
+const VERSION: u8 = 2;
+const HEAD: usize = 24;
 const ENTRY: usize = 48;
 
-pub(crate) fn encode(keys: &KeyTable) -> Vec<u8> {
+pub(crate) fn encode(keys: &KeyTable, generation: u64) -> Vec<u8> {
     let mut out = Vec::with_capacity(HEAD + ENTRY * keys.len());
     out.extend_from_slice(MAGIC);
     out.extend_from_slice(&[VERSION, 0, 0, 0]);
     out.extend_from_slice(&(keys.len() as u32).to_le_bytes());
+    out.extend_from_slice(&generation.to_le_bytes());
     for (label, record, key) in keys.entries() {
         out.extend_from_slice(&label.0.to_le_bytes());
         out.extend_from_slice(&record.0.to_le_bytes());
@@ -44,11 +45,12 @@ pub(crate) fn encode(keys: &KeyTable) -> Vec<u8> {
     out
 }
 
-pub(crate) fn decode(bytes: &[u8]) -> Result<KeyTable, MemoryError> {
+pub(crate) fn decode(bytes: &[u8]) -> Result<(KeyTable, u64), MemoryError> {
     if bytes.len() < HEAD || &bytes[..8] != MAGIC || bytes[8..12] != [VERSION, 0, 0, 0] {
         return Err(MemoryError::BadTable);
     }
     let count = u32::from_le_bytes([bytes[12], bytes[13], bytes[14], bytes[15]]) as usize;
+    let generation = u64::from_le_bytes(bytes[16..24].try_into().unwrap_or([0; 8]));
     let body = &bytes[HEAD..];
     if count.checked_mul(ENTRY) != Some(body.len()) {
         return Err(MemoryError::BadTable);
@@ -65,5 +67,5 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<KeyTable, MemoryError> {
         keys.insert(at.0, at.1, key).map_err(|_| MemoryError::BadTable)?;
         last = Some(at);
     }
-    Ok(keys)
+    Ok((keys, generation))
 }

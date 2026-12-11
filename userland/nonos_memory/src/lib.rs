@@ -42,7 +42,7 @@ pub use error::MemoryError;
 pub use keys::KeyTable;
 pub use label::{Label, RecordId};
 pub use record::{open, seal, Header, HEADER_LEN, OVERHEAD};
-pub use sealed::{open_table, seal_table, TABLE_RECORD};
+pub use sealed::{open_table, seal_table, Opened, TABLE_RECORD};
 
 #[cfg(test)]
 mod tests;

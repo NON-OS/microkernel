@@ -40,37 +40,46 @@ version and the reserved bytes before any key is looked up.
 ## The sealed key table
 
 `seal_table` writes the whole table as one vault record, `memory.keys`, under
-the machine root the TPM derives (`nonos_vault`), and `open_table` reads it
-back. The plaintext is magic `NONOSMKT`, version 1, three reserved zero
-bytes and the record count, then 48 bytes per record: label, record id and
-key, in label and then record order. `open_table` refuses any other order, a
-repeated record, an all-zero key or a count that does not match the length,
-so one table has one encoding.
+the machine root the TPM derives (`nonos_vault`), at a generation the caller
+gives; `open_table` reads it back. The plaintext is magic `NONOSMKT`, version
+2, three reserved zero bytes, the record count and the generation, then 48
+bytes per record: label, record id and key, in label and then record order.
+`open_table` refuses any other order, a repeated record, an all-zero key or a
+count that does not match the length, so one table has one encoding.
 
-Forgetting is a `forget` or `forget_label` followed by a new `seal_table`
-written over the old one. The vault has no rollback guard: a copy of an
-older sealed table still opens on the same machine and still holds the
-forgotten key. A forgotten key is gone once every older copy of the table is
-overwritten.
+The vault alone has no rollback guard: an older copy of the sealed table
+would open on the same machine and hold a forgotten key. So `open_table`
+takes a floor, the value of a TPM NV counter that only counts up, and
+refuses a table sealed below it as `Stale`. Forgetting runs in this order:
+
+1. `forget` or `forget_label`, then `seal_table` at the counter plus one,
+   written over the old table.
+2. The counter advanced to that generation; every older copy is refused
+   from here.
+
+Stopped between the two, the new table still opens, being above the floor,
+and the caller advances the counter to the generation `open_table` returns.
 
 ## What it does not do yet
 
-- A TPM counter that makes every older sealed table refuse to open, so a
-  copy kept elsewhere cannot bring a forgotten key back.
+- The capsule that reads and advances the TPM counter and writes the table.
 - The disk scan of row M3, on a booted machine.
 - Recall, the index and the grant filter (rows M-2 and M-3), and the amnesic
   login (M-5).
 
 ## Tests
 
-25 host tests under `src/tests/`: each record opens to its own text and
+28 host tests under `src/tests/`: each record opens to its own text and
 header; dead entropy, a second key, a changed byte, a renamed header and a
 truncated blob are refused; a forgotten record or label opens under no key
 left in the table, tried on the AEAD directly, while every other record still
 opens. The sealed table opens under its own root alone, holds no key in the
 clear, reopens to a table that opens every record, and after a forget no
 longer holds the forgotten key; every changed byte of it, and every table out
-of order, repeated, with a zero key or a wrong count, is refused.
+of order, repeated, with a zero key or a wrong count, is refused. A table
+sealed below the counter is refused as stale, an older copy kept from before
+a forget no longer opens once the counter moves, and a new table opens while
+the counter is still one behind.
 
 ```sh
 cd userland/nonos_memory

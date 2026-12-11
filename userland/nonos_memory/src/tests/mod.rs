@@ -19,5 +19,6 @@ mod fixtures;
 mod forget;
 mod records;
 mod refusals;
+mod rollback;
 mod table;
 mod table_refusals;

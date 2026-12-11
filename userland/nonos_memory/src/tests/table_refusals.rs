@@ -23,24 +23,24 @@ use crate::encode::{decode, encode};
 use crate::{open_table, seal_table, MemoryError};
 
 fn entry(bytes: &mut [u8], i: usize) -> &mut [u8] {
-    &mut bytes[16 + 48 * i..16 + 48 * (i + 1)]
+    &mut bytes[24 + 48 * i..24 + 48 * (i + 1)]
 }
 
 #[test]
 fn every_changed_byte_of_a_sealed_table_is_refused() {
     let (keys, _) = five();
-    let sealed = seal_table(&keys, &ROOT, &NONCE).expect("seals");
+    let sealed = seal_table(&keys, 1, &ROOT, &NONCE).expect("seals");
     for at in 0..sealed.len() {
         let mut bad = sealed.clone();
         bad[at] ^= 0x01;
-        assert!(open_table(&ROOT, &bad).is_err(), "byte {at}");
+        assert!(open_table(&ROOT, &bad, 1).is_err(), "byte {at}");
     }
 }
 
 #[test]
 fn a_record_out_of_order_or_repeated_is_refused() {
     let (keys, _) = five();
-    let good = encode(&keys);
+    let good = encode(&keys, 1);
     let mut swapped = good.clone();
     let first: Vec<u8> = entry(&mut swapped, 0).to_vec();
     let second: Vec<u8> = entry(&mut swapped, 1).to_vec();
@@ -55,7 +55,7 @@ fn a_record_out_of_order_or_repeated_is_refused() {
 #[test]
 fn an_all_zero_key_is_refused() {
     let (keys, _) = five();
-    let mut bytes = encode(&keys);
+    let mut bytes = encode(&keys, 1);
     entry(&mut bytes, 2)[16..].fill(0);
     assert!(matches!(decode(&bytes), Err(MemoryError::BadTable)));
 }
@@ -63,13 +63,13 @@ fn an_all_zero_key_is_refused() {
 #[test]
 fn a_count_that_does_not_match_the_length_is_refused() {
     let (keys, _) = five();
-    let good = encode(&keys);
+    let good = encode(&keys, 1);
     for count in [0u32, 4, 6, u32::MAX] {
         let mut bad = good.clone();
         bad[12..16].copy_from_slice(&count.to_le_bytes());
         assert!(matches!(decode(&bad), Err(MemoryError::BadTable)), "count {count}");
     }
-    for len in [0, 15, 16, good.len() - 1] {
+    for len in [0, 23, 24, good.len() - 1] {
         assert!(matches!(decode(&good[..len]), Err(MemoryError::BadTable)), "length {len}");
     }
 }
@@ -78,7 +78,7 @@ fn a_count_that_does_not_match_the_length_is_refused() {
 fn another_magic_or_version_is_refused() {
     let (keys, _) = five();
     for at in 0..12 {
-        let mut bad = encode(&keys);
+        let mut bad = encode(&keys, 1);
         bad[at] ^= 0x01;
         assert!(matches!(decode(&bad), Err(MemoryError::BadTable)), "byte {at}");
     }
