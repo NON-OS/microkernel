@@ -20,7 +20,7 @@ use alloc::{vec, vec::Vec};
 
 use super::keyring::Call;
 use nonos_bt_bond::wipe;
-use nonos_libc::{mk_ipc_call_timeout, mk_uptime_ms};
+use nonos_libc::{ipc_call, mk_uptime_ms};
 
 /// Sequence, op and two spare octets out; sequence and status back.
 const HDR: usize = 8;
@@ -43,8 +43,7 @@ impl Call for Ipc {
         tx.extend_from_slice(&[0, 0]);
         tx.extend_from_slice(payload);
         let mut rx = vec![0u8; HDR + room];
-        let (t, r) = (tx.as_ptr(), rx.as_mut_ptr());
-        let n = mk_ipc_call_timeout(self.port.into(), t, tx.len(), r, rx.len(), TIMEOUT_MS);
+        let n = ipc_call(self.port.into(), &tx, &mut rx[..], TIMEOUT_MS);
         wipe(&mut tx);
         // An answer to an earlier request that timed out is not that of this one.
         let ours = rx[..4] == self.seq.to_le_bytes();
