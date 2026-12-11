@@ -63,7 +63,10 @@ to be proved of `add`.
      the clock), so fuel equal to the clock finds every descendant: the `isDesc_complete` of the spec.
 - The IPC half of Revoke, waking a thread blocked through a slot it
   cleared, is kernel state outside the tables of the core. `hipc` takes it as
-  given here; the refinement of IPC transfer owns it.
+  given here. Its code is `cancel_gone` (`src/capabilities/core/ipc`),
+  run after the revoke of the core; refining it to `Formal.Cap.cancelGone`, with
+  `send`, `receive`, `reply` and `transfer` to their steps, discharges
+  `hipc`.
 
 ```lean
 theorem revoke_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
