@@ -25,4 +25,6 @@
 mod map_loop;
 
 #[cfg(test)]
+mod race_tests;
+#[cfg(test)]
 mod tests;

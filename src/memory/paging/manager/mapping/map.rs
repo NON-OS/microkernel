@@ -34,6 +34,29 @@ impl PagingManager {
         size: PageSize,
         stats: &PagingStatistics,
     ) -> PagingResult<PendingFlush> {
+        self.map_leaf(virtual_addr, physical_addr, permissions, size, stats, false)
+    }
+
+    /// As `map_page`, refused AlreadyMapped where a leaf is present.
+    pub(in crate::memory::paging::manager) fn map_page_fresh(
+        &mut self,
+        virtual_addr: VirtAddr,
+        physical_addr: PhysAddr,
+        permissions: PagePermissions,
+        stats: &PagingStatistics,
+    ) -> PagingResult<PendingFlush> {
+        self.map_leaf(virtual_addr, physical_addr, permissions, PageSize::Size4KiB, stats, true)
+    }
+
+    fn map_leaf(
+        &mut self,
+        virtual_addr: VirtAddr,
+        physical_addr: PhysAddr,
+        permissions: PagePermissions,
+        size: PageSize,
+        stats: &PagingStatistics,
+        fresh: bool,
+    ) -> PagingResult<PendingFlush> {
         if !self.initialized {
             return Err(PagingError::NotInitialized);
         }
@@ -56,7 +79,7 @@ impl PagingManager {
         }
 
         let pte_flags = permissions.to_pte_flags();
-        let flush = self.install_mapping(virtual_addr, physical_addr, pte_flags)?;
+        let flush = self.install_mapping(virtual_addr, physical_addr, pte_flags, fresh)?;
 
         let mapping = PageMapping::new(virtual_addr, physical_addr, size, permissions);
         let page_addr = page_align_down(virtual_addr.as_u64());

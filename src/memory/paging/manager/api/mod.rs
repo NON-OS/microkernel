@@ -46,7 +46,7 @@ pub use lookup::{
     get_process_cr3, lookup_asid_for_process, switch_address_space, switch_to_process_address_space,
 };
 pub use mapping::{
-    map_device_memory, map_huge_page, map_kernel_page, map_page, map_user_dma,
+    map_device_memory, map_huge_page, map_kernel_page, map_page, map_page_fresh, map_user_dma,
     map_user_dma_coherent, map_user_mmio, map_user_page, repoint_user_mmio, unmap_image_page,
     unmap_page, unmap_range, unmap_user_dma, unmap_user_mmio,
 };

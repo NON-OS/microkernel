@@ -21,18 +21,23 @@ use super::tables::{alloc_table, table_at};
 use crate::arch::paging::descriptor;
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::paging::constants::*;
-use crate::memory::paging::error::PagingResult;
+use crate::memory::paging::error::{PagingError, PagingResult};
 
 // CR3 holds the PML4 physical address in bits [51:12]; the low 12 bits are
 // flags / PCID. Masking them off yields the active page-table frame.
 const CR3_FRAME_MASK: u64 = !0xFFF;
 
 impl PagingManager {
+    /// Write the leaf for `va`. A `fresh` leaf is refused, AlreadyMapped and
+    /// with nothing written, when one is present: two threads backing the
+    /// same fixed range each found it empty, and the leaf of the second replaced
+    /// the first and orphaned its frame for good (NKA-2026-069).
     pub(in crate::memory::paging::manager) fn install_mapping(
         &self,
         va: VirtAddr,
         pa: PhysAddr,
         flags: u64,
+        fresh: bool,
     ) -> PagingResult<PendingFlush> {
         let va_val = va.as_u64();
         let (l4_idx, l3_idx, l2_idx, l1_idx) =
@@ -56,6 +61,9 @@ impl PagingManager {
             }
             let l1 = &mut *table_at(PhysAddr::new(pte_address(l2[l2_idx])));
             let old = l1[l1_idx];
+            if fresh && pte_is_present(old) {
+                return Err(PagingError::AlreadyMapped);
+            }
             l1[l1_idx] = descriptor::leaf(pa.as_u64(), flags);
             pte_is_present(old)
         };

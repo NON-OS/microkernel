@@ -184,9 +184,9 @@ fn the_kernels_window_opens_only_a_masked_cpu_and_masks_it_again() {
 #[test]
 fn mkmmap_backs_its_range_through_the_loop_with_the_kernels_own_steps() {
     let k = kernel_side();
-    assert!(k.contains("map_loop(&mutKernel{base,perms},pagesasusize)"), "map_fresh goes through map_loop");
+    assert!(k.contains("letmutkernel=Kernel{base,perms,taken:false};ifmap_loop(&mutkernel,pagesasusize)"), "map_fresh goes through map_loop");
     assert!(k.contains("crate::memory::frame_alloc::zero_frame(frame);"), "zero is the allocator's zeroing");
-    assert!(k.contains("map_page(va,frame,self.perms).is_ok()"));
+    assert!(k.contains("matchmap_page_fresh(va,frame,self.perms){Ok(())=>true,"));
     assert!(k.contains("crate::smp::serve_shootdowns();"));
     assert!(k.contains("rollback_mapped_pages(self.base,mapped);"));
     assert!(k.contains("letlen=pages*PAGE_SIZEasu64;let_busy=crate::kernel_core::surface_registry::pin::busy::begin(base,len);"));

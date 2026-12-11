@@ -74,13 +74,13 @@ pub fn sys_mmap(addr: u64, length: usize, prot: u32, _flags: u32) -> i64 {
     if !allocator_owned && !reserve_fixed(base, pages) {
         return ERRNO_INVAL;
     }
-    if !map_fresh(base, pages, perms) {
+    if let Err(errno) = map_fresh(base, pages, perms) {
         // A fixed range outside the window of the allocator was never recorded,
         // so only an allocator-chosen one owes a release.
         if !release_va(base, pages) && allocator_owned {
             crate::sys::serial::println(b"[MMAP] release_va_failed");
         }
-        return ERRNO_NOMEM;
+        return errno;
     }
     record_mmap(pid, length, base);
     base as i64

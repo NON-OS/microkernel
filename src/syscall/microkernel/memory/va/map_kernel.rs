@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 use crate::memory::addr::PhysAddr;
-use crate::memory::paging::{map_page, PagePermissions};
+use crate::memory::paging::{map_page_fresh, PagePermissions, PagingError};
 use crate::memory::VirtAddr;
 
 use super::super::consts::PAGE_SIZE;
@@ -25,6 +25,8 @@ use super::rollback_mapped_pages;
 pub(super) struct Kernel {
     pub(super) base: u64,
     pub(super) perms: PagePermissions,
+    /// A page of the range was found mapped by another thread meanwhile.
+    pub(super) taken: bool,
 }
 
 impl MapOps for Kernel {
@@ -57,7 +59,14 @@ impl MapOps for Kernel {
 
     fn map(&mut self, i: usize, frame: PhysAddr) -> bool {
         let va = VirtAddr::new(self.base + (i * PAGE_SIZE) as u64);
-        map_page(va, frame, self.perms).is_ok()
+        match map_page_fresh(va, frame, self.perms) {
+            Ok(()) => true,
+            Err(PagingError::AlreadyMapped) => {
+                self.taken = true;
+                false
+            }
+            Err(_) => false,
+        }
     }
 
     fn free(&mut self, frame: PhysAddr) {
