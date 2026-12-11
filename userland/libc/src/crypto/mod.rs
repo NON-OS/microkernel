@@ -25,6 +25,7 @@ mod prf;
 mod random;
 mod slice;
 mod slice_aead;
+mod slice_into;
 mod x25519;
 
 pub use decrypt::crypto_decrypt;
@@ -46,4 +47,5 @@ pub use slice_aead::{
     aad_frame_body, decrypt_aad_into, decrypt_into, encrypt_aad_into, encrypt_into, AEAD_MAX_AAD,
     AEAD_TAG,
 };
+pub use slice_into::{hmac_sha256_into, keccak256_into, x25519_public_into, x25519_shared_into};
 pub use x25519::{crypto_x25519_public, crypto_x25519_shared};

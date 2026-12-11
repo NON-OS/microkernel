@@ -119,7 +119,8 @@ pub use crypto::{
 };
 pub use crypto::{
     aad_frame_body, decrypt_aad_into, decrypt_into, encrypt_aad_into, encrypt_into, hash_into,
-    hkdf_sha256_into, hmac_sha256, keccak256, random_fill, x25519_public, x25519_shared,
+    hkdf_sha256_into, hmac_sha256, hmac_sha256_into, keccak256, keccak256_into, random_fill,
+    x25519_public, x25519_public_into, x25519_shared, x25519_shared_into,
     AEAD_MAX_AAD, AEAD_TAG,
 };
 pub use data::{

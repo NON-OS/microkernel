@@ -33,8 +33,10 @@ pub extern "C" fn crypto_decrypt(
     // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
     // not yet unsafe (holes.md H-57). The kernel checks each against this
     // the mappings of the process: a wrong one fails or reaches only this process.
-    unsafe { call_raw(
-        N_CRYPTO_DECRYPT,
-        [algo, key as u64, nonce as u64, ciphertext as u64, ciphertext_len, plaintext as u64],
-    ) }
+    unsafe {
+        call_raw(
+            N_CRYPTO_DECRYPT,
+            [algo, key as u64, nonce as u64, ciphertext as u64, ciphertext_len, plaintext as u64],
+        )
+    }
 }

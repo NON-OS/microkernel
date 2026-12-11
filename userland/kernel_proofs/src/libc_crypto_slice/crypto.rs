@@ -13,9 +13,11 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The two files as libc holds them.
+//! The files as libc holds them.
 
 #[path = "../../../libc/src/crypto/slice.rs"]
 pub mod slice;
 #[path = "../../../libc/src/crypto/slice_aead.rs"]
 pub mod slice_aead;
+#[path = "../../../libc/src/crypto/slice_into.rs"]
+pub mod slice_into;
