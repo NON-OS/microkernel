@@ -23,7 +23,7 @@
 #[path = "../../../../src/services/registry/display_hints.rs"]
 mod display_hints;
 #[path = "../../../../src/services/registry/held.rs"]
-mod held;
+pub(crate) mod held;
 #[path = "../../../../src/services/registry/addressed.rs"]
 mod registry_addressed;
 // held_table.rs reaches the cards as its grandparent `nics`, as in the

@@ -16,8 +16,14 @@
 //! held_cards.rs, which reaches the cards as its grandparent `nics`, as in
 //! the kernel.
 
+// The tests read the one mount of the file, held.rs in
+// ipc_held_tests, so it is loaded once; Kani, which builds no tests,
+// mounts it here.
+#[cfg(not(test))]
 #[path = "../../../../../src/services/registry/held_cards.rs"]
 pub mod cards;
+#[cfg(test)]
+pub(crate) use crate::proofs::proofs_3::ipc_held_tests::held::cards;
 
 /// The callers of `endpoint` when it is a network card, through the kernel
 /// own lookup over nics.rs.

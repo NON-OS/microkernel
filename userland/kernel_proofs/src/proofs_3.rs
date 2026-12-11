@@ -31,7 +31,7 @@ mod inbox_name_tests;
 #[path = "iommu_attach/mod.rs"]
 pub mod iommu_attach;
 #[path = "ipc_held_tests/mod.rs"]
-mod ipc_held_tests;
+pub(crate) mod ipc_held_tests;
 #[path = "ipc_peers_tests.rs"]
 mod ipc_peers_tests;
 /// The PCI Command register a driver may write.

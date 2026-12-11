@@ -20,7 +20,7 @@ use super::super::nics::{Link, NICS};
 
 /// The stack a network card is held to, when `endpoint` is one. The cards
 /// come from nics.rs, so a card the stack binds is never left unheld.
-pub(super) fn card_callers(endpoint: &str) -> Option<&'static [&'static str]> {
+pub(crate) fn card_callers(endpoint: &str) -> Option<&'static [&'static str]> {
     let (_, link) = NICS.iter().find(|(card, _)| *card == endpoint)?;
     Some(callers(*link))
 }

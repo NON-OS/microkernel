@@ -36,7 +36,7 @@
 // The tables beside this file are mounted by path, so kernel_proofs, which
 // mounts this file alone, reads them too; the registry re-exports displays.
 #[path = "held_cards.rs"]
-mod cards;
+pub(crate) mod cards;
 #[path = "displays.rs"]
 pub(crate) mod displays;
 #[path = "held_gate.rs"]
