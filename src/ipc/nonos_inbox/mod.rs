@@ -30,25 +30,33 @@
 
 mod budget;
 mod drop_pid;
+mod enqueue;
 mod error;
 mod inbox;
 pub mod own_names;
 mod owner_of;
+mod query;
+mod register;
 mod registry;
 mod stats;
 mod take;
 mod waiter;
 
 pub use drop_pid::{unregister_all_but_output, unregister_for_pid};
+pub use enqueue::try_enqueue_strict;
 pub use error::{InboxError, StrictEnqueueError};
 pub(crate) use inbox::sender_group;
 pub use owner_of::owner_of;
+pub use query::{
+    capacity, clear, exists, get_global_stats, get_inbox_stats, inbox_count, is_empty, is_full,
+    len, list_inboxes, peek, try_dequeue_existing,
+};
+pub use register::{
+    register_inbox, register_inbox_with_capacity, register_or_get_bootstrap_inbox, unregister_inbox,
+};
 pub use registry::{
-    capacity, clear, exists, get_default_capacity, get_global_stats, get_inbox_stats, inbox_count,
-    is_empty, is_full, len, list_inboxes, peek, register_inbox, register_inbox_with_capacity,
-    register_or_get_bootstrap_inbox, set_default_capacity, try_dequeue_existing,
-    try_enqueue_strict, unregister_inbox, DEFAULT_INBOX_CAPACITY, KERNEL_OWNER, MAX_INBOX_CAPACITY,
-    MIN_INBOX_CAPACITY,
+    get_default_capacity, set_default_capacity, DEFAULT_INBOX_CAPACITY, KERNEL_OWNER,
+    MAX_INBOX_CAPACITY, MIN_INBOX_CAPACITY,
 };
 pub use stats::InboxStatsSnapshot;
 pub use take::take_front;

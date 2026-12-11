@@ -25,7 +25,10 @@
 use super::code::flat;
 use super::whole::{num, whole};
 
-const INBOX: &str = include_str!("../../../../../src/ipc/nonos_inbox/registry.rs");
+const INBOX: &str = concat!(
+    include_str!("../../../../../src/ipc/nonos_inbox/registry.rs"),
+    include_str!("../../../../../src/ipc/nonos_inbox/register.rs")
+);
 const OWN: &str = include_str!(
     "../../../../../src/kernel_core/process_spawn/capsule_spawn/runner/install/own_inboxes.rs"
 );
