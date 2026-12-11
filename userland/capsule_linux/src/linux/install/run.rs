@@ -30,7 +30,11 @@ use super::place::all::unpack;
 use super::timing;
 
 pub(super) const RELEASE: &str = "v3.20";
+/// The name of Alpine for the architecture of this build, in its index and package paths.
+#[cfg(target_arch = "x86_64")]
 pub(super) const ARCH: &str = "x86_64";
+#[cfg(target_arch = "aarch64")]
+pub(super) const ARCH: &str = "aarch64";
 pub(super) const BRANCHES: [&str; 2] = ["main", "community"];
 
 /// Alpine install, extras and all; `family::install` sends the other families elsewhere.

@@ -31,7 +31,11 @@ use crate::linux::install::pgp::signed;
 use crate::linux::install::record::floor::{may_take, took};
 use crate::linux::install::unpacked::decompressed;
 
+/// The binary directory of Debian for the architecture of this build.
+#[cfg(target_arch = "x86_64")]
 const ARCH: &str = "binary-amd64";
+#[cfg(target_arch = "aarch64")]
+const ARCH: &str = "binary-arm64";
 const LISTS: [&str; 2] = ["Packages.xz", "Packages.gz"];
 
 /// None if the Release does not verify, is undated or older than one taken
