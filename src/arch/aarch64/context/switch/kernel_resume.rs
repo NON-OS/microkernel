@@ -24,7 +24,7 @@ use alloc::sync::Arc;
 use core::sync::atomic::Ordering;
 
 use crate::arch::aarch64::fpu;
-use crate::process::core::{ProcessControlBlock, ProcessState, CURRENT_PID};
+use crate::process::core::{ProcessControlBlock, CURRENT_PID};
 use crate::process::nonos_core::INTERRUPT_SAVED_CONTEXTS;
 use crate::process::scheduler::preemption::{set_time_slice, DEFAULT_TIME_SLICE};
 
@@ -36,15 +36,20 @@ pub(super) fn try_resume_kernel(pcb: Arc<ProcessControlBlock>, pid: u32) -> Opti
         return Some(pcb);
     };
     if pcb.kernel_stack_top.load(Ordering::Acquire) == 0 {
-        *pcb.state.lock() = ProcessState::Terminated(-1);
+        pcb.mark_failed();
+        return None;
+    }
+    // Asked with the store, before anything is loaded, as every other entry
+    // path does (L77c): a plain store of Running over a zombie a kill had
+    // just made resumed the killed task (NKA-2026-080).
+    if !pcb.mark_running() {
         return None;
     }
     if swap_address_space(&pcb).is_err() {
-        *pcb.state.lock() = ProcessState::Terminated(-1);
+        pcb.mark_failed();
         return None;
     }
 
-    *pcb.state.lock() = ProcessState::Running;
     CURRENT_PID.store(pid, Ordering::SeqCst);
     set_time_slice(DEFAULT_TIME_SLICE);
 
