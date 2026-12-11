@@ -176,7 +176,14 @@ A session KV cache holds 16, 8 or 4 bits a value (`kv`). The 4-bit
 width keeps keys at 8 bits (Q8_0) and values at 4 (Q4_0): 4-bit keys
 agreed with the top of f16 token at 58% of positions, against 95.3% for this
 form (`tide-kv`, gate M5). A shared prefix is run once; sessions on it
-read its positions from its cache and hold only their own.
+read its positions from its cache and hold only their own. A session that
+ends can leave the head of its context as a prefix, its positions copied
+and none run again, and a kept prefix gives a shorter head that reads the
+positions where they are (`engine/keep.rs`, `kv/head.rs`). Positions many
+caches read are counted once in the bytes the engine reports, and freed
+when the last cache that reads them goes. A request read from a kept head
+makes the tokens the whole prompt makes, at 16, 8 and 4 bits
+(`userland/tide_engine_proofs/src/tests/prefix_keep.rs`).
 
 ## Why
 

@@ -16,6 +16,7 @@
 //! Receipts kept for finished requests, and the counters status reports.
 
 use super::{Engine, SessionSpec};
+use crate::kv::held;
 use tide_abi::{errno, Receipt, Status};
 
 /// The receipts kept for `receipt` to find; older ones fall away.
@@ -92,12 +93,7 @@ impl Engine {
             sessions_asleep: self.sessions.iter().filter(|s| s.asleep).count() as u32,
             drafted_accepted: self.accepted,
             models_open: 1 + self.draft.is_some() as u32,
-            kv_bytes: self
-                .kvs
-                .iter()
-                .chain(self.prefixes.iter().map(|p| &*p.cache))
-                .map(|k| k.bytes() as u64)
-                .sum(),
+            kv_bytes: held(self.kvs.iter().chain(self.prefixes.iter().map(|p| &*p.cache))),
             ..Status::default()
         }
     }

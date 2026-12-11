@@ -47,7 +47,10 @@ fn an_answer_repeats_for_one_seed_and_its_receipt_names_the_run() {
     let messages = [Message::system("be brief"), Message::user("add two numbers")];
     let a = t.ask(&ask(&messages, 1, 0)).unwrap_or_else(|e| panic!("{e}"));
     let b = t.ask(&ask(&messages, 1, 0)).unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!(a, b, "deterministic mode: one question, one answer");
+    assert_eq!((&a.text, a.tokens_out), (&b.text, b.tokens_out), "one question, one answer");
+    assert_ne!(a.receipt, b.receipt, "the second read the first prompt from the cache");
+    let again = tide(&s, &bytes).ask(&ask(&messages, 1, 0)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(again, a, "a fresh engine runs the whole prompt, as the first ask did");
     assert!(a.receipt.is_some());
     assert_eq!(a.session, 0, "the forge's own engine is no engine.tide session to join");
     assert!((1..=6).contains(&a.tokens_out), "{}", a.tokens_out);

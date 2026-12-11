@@ -19,9 +19,11 @@
 mod cache;
 mod fork;
 mod format;
+mod head;
 mod image;
 mod q4;
 mod rows;
 
 pub use cache::KvCache;
 pub use format::KvFormat;
+pub use head::held;
