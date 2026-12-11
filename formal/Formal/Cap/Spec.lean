@@ -109,6 +109,28 @@ theorem cancelGone_self {s' : St} {I : Ipc}
     | none => simp
     | some x => simp [h q x hs]
 
+/-- Two cancels in a row are the later one alone, when every slot the later
+    state holds the earlier one held too: a thread the first cancel woke has
+    no slot left in the second, and runs either way. -/
+theorem cancelGone_twice {A B : St} (I : Ipc)
+    (hmono : ∀ x, (B.lookup x).isSome = true → (A.lookup x).isSome = true) :
+    cancelGone B (cancelGone A I) = cancelGone B I := by
+  cases I with
+  | mk th inbox replyTo notif got space =>
+    unfold cancelGone
+    simp only [Ipc.mk.injEq, and_true, true_and]
+    funext q
+    cases hs : (th q).slot with
+    | none => simp [hs]
+    | some x =>
+      by_cases ha : (A.lookup ⟨space q, x⟩).isSome = true
+      · simp [hs, ha]
+      · have hb : (B.lookup ⟨space q, x⟩).isSome = false := by
+          cases e : (B.lookup ⟨space q, x⟩).isSome
+          · rfl
+          · exact absurd (hmono _ e) ha
+        simp [hs, ha, hb, TState.slot]
+
 def movePost (s : St) (src dst : Slot) (k : Cap) : St :=
   (cancelled s (((s.mapCaps fun _ c => some (reparent src (some dst) c)).put src none).put dst
     (some k))).tick
