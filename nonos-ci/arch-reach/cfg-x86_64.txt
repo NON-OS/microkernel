@@ -3,6 +3,9 @@
 # tree to this file: a file missing here, or naming x86_64 more or fewer times
 # than its row says, fails. A row starting "GAP:" is a feature aarch64 and
 # riscv64 do not have yet; any other row is a different backend or a fallback.
+# Security fixes touch these rows most. A change to this file is made only
+# in a commit whose message names each row it changes
+# (docs/architecture/developer-builds.md).
 
 src/boot/main/mod.rs 4
     core init + memory encryption boot steps. Elsewhere: nothing: aarch64/riscv64 boot in

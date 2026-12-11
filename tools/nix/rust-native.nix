@@ -1,5 +1,5 @@
 # The Rust toolchain `nonos dev build` runs on the machine (A2.2,
-# docs/arcology/decisions-w1.md): the pinned nightly rustc and cargo as
+# docs/architecture/developer-builds.md): the pinned nightly rustc and cargo as
 # Rust publishes them for a musl Linux host, which the Linux personality
 # runs, with the NONOS target std sysroot (capsules.sysroot) merged in.
 # rustc reads a sysroot only from the build of itself that made it, so the

@@ -2,6 +2,9 @@
 # number of lines that do and why. arch_reach_proofs holds the tree to this
 # file the same way as cfg-x86_64.txt. Generic code should reach the platform
 # through src/arch's facades; each row here is a place it does not yet.
+# Security fixes touch these rows most. A change to this file is made only
+# in a commit whose message names each row it changes
+# (docs/architecture/developer-builds.md).
 
 src/boot/main/core_init/acpi_tables.rs 4
     ACPI init, power button, PM-timer TSC cal. Elsewhere: nothing: parent boot::main x86-gated

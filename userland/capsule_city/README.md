@@ -188,5 +188,5 @@ and 22.0 paints per second at 1918x976.
 
 The City as it was drawn on a boot:
 [docs/booted_city_1920x1080.png](docs/booted_city_1920x1080.png). The
-design review set, at both sizes, is in `docs/arcology/design-shots/`.
+design review set, at both sizes, is in `docs/release-evidence/0.9.4/city-design-shots/`.
 

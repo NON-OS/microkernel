@@ -5,7 +5,7 @@
 //! proveset_one.S). capsule_install shows what the kernel checked at spawn and
 //! copies the signed programs the stick carries, but calls no MkCapsuleVerify
 //! itself. Once it does, this test fails and the older installer, its row,
-//! its spawn entry and its build line can go (docs/arcology/decisions-w1.md).
+//! its spawn entry and its build line can go (docs/architecture/developer-builds.md).
 
 use std::path::Path;
 

@@ -1,0 +1,78 @@
+# Developer builds: design decisions
+
+Decisions behind `nonos dev build`, the installers and the toolchain it
+runs. Each section says what was chosen, why, and where the code or test
+that holds it lives.
+
+## What `nonos dev build` makes
+
+`nonos dev build` makes a native NØNOS capsule. The app is tagged by this
+machine with MkLocalSign twice: a start tag over what it requires, and a
+ceiling tag over what it requires and may ask for. The tags go under the
+app `out/`, as `userland/nonos_dev/src/layout.rs` names them. The kernel
+starts the app from the start tag, adding what a person granted at the console
+(`nonos dev grant`, `src/security/dev_grants`), all within LOCAL_CEILING.
+The recipe digest the build link carries is `nonos_dev::Recipe`, laid out in
+`abi/receipt_chain.md`. The toolchain images of the market build Linux programs,
+which the Linux personality runs. A personality app holds no kernel
+capability and takes no grant, so it is not what the gate kind-3 network app
+or the editor round trip need. A native build needs a NØNOS-target compiler
+on the machine, A2 Stage 2, so `dev build` lands with that compiler. Until
+then, grant, confirm and the spawn of a tagged build are written and tested,
+and the build step is the one piece missing.
+
+## `capsule_nonos_install`
+
+It stays. The rule for retiring it is that `capsule_install` must cover every
+path it serves, and one path is not covered. Before anything is written, it
+checks each capsule of the install set with MkCapsuleVerify (its `step_prove`,
+`proveset_one.S`). `capsule_install` shows what the kernel checked when each
+capsule started, and copies the signed programs the stick carries, but calls
+no MkCapsuleVerify itself. `userland/arch_reach_proofs/src/installer_cover_tests.rs`
+holds this and fails once `capsule_install` checks each capsule. When it fails,
+the older installer goes, one commit each for its arch-reach row, its entry in
+`src/userspace/init/spawn_plan/apps.rs`, its line in `mk/20-build.mk` and the
+docs. Its aarch64 and riscv64 row stays meanwhile, as a port is a rewrite of
+its x86_64 assembly.
+
+## The kernel x86_64 ledgers
+
+`nonos-ci/arch-reach/cfg-x86_64.txt` and `arch-x86_64-uses.txt` are edited
+only in a commit whose message names each row it changes, and each file
+header says so. A row moves when the code it describes moves, so a refactor
+that takes a file out of a ledger is that the change of the file, not a ledger tidy-up.
+
+## The compiler `nonos dev build` runs (A2.2)
+
+The order of the owner is that 0.9.4 carries Stage 2, so `nonos dev build`
+compiles on the machine. The compiler is the pinned nightly: rustc
+and cargo 1.94.0-nightly of 2026-01-16, the build Rust publishes for
+`x86_64-unknown-linux-musl` and `aarch64-unknown-linux-musl`, run under the
+Linux personality. Beside them goes a sysroot for `x86_64-nonos-user` built
+ahead of time from the std of this tree (`toolchain/nonos-std`) by the same
+nightly, so rustc on the machine finds `std` for the NØNOS target without
+`-Zbuild-std`, and rust-lld links. A sysroot is usable only by the rustc
+that built it, which rules out the Rust image of the market (Alpine 1.78):
+its std would be that of another version, with no NØNOS layer. What the build
+writes is a native NØNOS program; the terminal tags it with MkLocalSign and
+starts it as `nonos dev grant` already does. Clang and lld for C and C++
+follow the same shape: LLVM musl-hosted programs under the personality,
+with the NØNOS C library (`userland/nonos_musl`) as their sysroot.
+
+## How `nonos dev build` reaches the toolchain (A4.2)
+
+The toolchain runs under the Linux personality, and a guest sees none of the
+the files of the person: its `/` is the tree of the family, its `/home`, `/tmp` and the
+rest are private to the run and wiped at its end, and a box only narrows
+those (`docs/using/linux-box.md`). That is kept. So the build is a sealed
+run, not a guest given the folder of the app: the terminal sends the app
+sources on the stdin of the run as a tar stream, and the run, in an `offline`
+box, unpacks them under `/tmp`, runs cargo there with no network, and writes
+the program to stdout. The terminal writes those bytes to `out/NAME`, tags
+them with MkLocalSign over the ceiling the manifest asks for, and records
+the recipe digest (`nonos_dev::Recipe`) beside them. Nothing the run does can
+reach a file outside its own folders, and nothing it writes lands anywhere
+but the one output the terminal reads. The toolchain sits in the image
+store under the Linux tree, and each program it runs or maps executable
+(rustc, cargo, rust-lld, librustc_driver) carries a trailer the personality
+proves before its first instruction, as every store program does.

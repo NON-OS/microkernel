@@ -4,8 +4,7 @@ Every picture here is drawn from a real NEVL log: the history of this repository
 edit for each file it touched. Nothing in them comes from a fixture or a
 hand-written record.
 
-- Commit: a later change on `arcology/w4-city`.
-- Machine: a Linux x86_64 development container, on the host. These are not
+- - Machine: a Linux x86_64 development container, on the host. These are not
   pictures from a booted NØNOS image.
 - Commands, from the repository root:
 

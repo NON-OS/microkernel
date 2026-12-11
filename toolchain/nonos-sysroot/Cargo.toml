@@ -1,7 +1,7 @@
 # The crate whose build leaves std compiled for x86_64-nonos-user: tools/nix
 # builds it with -Zbuild-std against this tree std (toolchain/nonos-std)
 # and keeps the standard library rlibs as the sysroot `nonos dev build`
-# compiles against on the machine (docs/arcology/decisions-w1.md, A2.2).
+# compiles against on the machine (docs/architecture/developer-builds.md, A2.2).
 [package]
 name = "nonos-sysroot"
 version = "0.1.0"

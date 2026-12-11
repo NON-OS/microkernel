@@ -13,5 +13,5 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""The privacy rows of the 0.9.4 release (docs/arcology/inventions.md, PV1
+"""The privacy rows of the 0.9.4 release (docs/roadmap/privacy.md, PV1
 to PV7), each measured by one subcommand of tools/nonos-privacy."""
