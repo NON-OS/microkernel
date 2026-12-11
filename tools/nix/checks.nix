@@ -328,6 +328,7 @@ let
       "-m unittest discover -s tools/nonos_dev_image_tests -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_receipt_tests -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_capsule_blobs_tests -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_check_report_tests -p 'test_*.py'"
       "scripts/check_tool_suites.py --self-test" "scripts/check_tool_suites.py"
     ]);
     # The film pipeline (tools/nonos-media): its suites cut, encode and check
