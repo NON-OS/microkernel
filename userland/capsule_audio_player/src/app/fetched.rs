@@ -21,10 +21,8 @@
 
 extern crate alloc;
 
-use alloc::format;
-use alloc::string::String;
-use nonos_app_skeleton::clients::vfs;
-use nonos_app_skeleton::clipboard_paste_line;
+use alloc::{format, string::String};
+use nonos_app_skeleton::{clients::vfs, clipboard_paste_line};
 use nonos_libc::{mk_getpid, mk_uptime_ms};
 
 use super::PlayerApp;
@@ -83,7 +81,8 @@ impl PlayerApp {
                 }
             }
             Act::Remove => {
-                let partial = self.downloads.get(id).is_some_and(|r| !matches!(r.state, State::Done(_)));
+                let partial =
+                    self.downloads.get(id).is_some_and(|r| !matches!(r.state, State::Done(_)));
                 if self.downloads.remove(id) && partial {
                     let _ = vfs::unlink(mk_getpid(), part_path(id).as_bytes());
                 }
@@ -195,8 +194,7 @@ impl PlayerApp {
     }
 }
 
-/// Where row `id` bytes go until it is whole: one file per row and window,
-/// so a resume finds what came and two windows never share one.
+/// Row `id` bytes until whole: a file per row and window, found again on a resume.
 fn part_path(id: u32) -> String {
     format!("/tmp/music-{}-{id}.part", mk_getpid())
 }
