@@ -14,16 +14,18 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The toolchain drive of the development image (nonos-dev-image --rust-drive):
-the Rust sysroot packed as a packages drive, with the wheel of pip at
-python/wheels (the offline pip of CPython reads it at /pkg/python/wheels), signed
-with the throwaway trust anchor of the copy, so a development kernel keeps it and
-the vfs mounts it at /pkg. Every key read is that of the copy, under target/dev/tree/.keys, never
-the checkout .keys."""
+the musl-hosted Rust toolchain tree (tools/nonos_rust_musl, made in the copy
+at RUST_TREE) packed as a packages drive, with the wheel of pip at python/wheels
+(The offline pip of CPython reads it at /pkg/python/wheels), signed with the
+the throwaway trust anchor of copy, so a development kernel keeps it and the vfs
+mounts it at /pkg. Every key read is that of the copy, under target/dev/tree/.keys,
+never the checkout .keys."""
 
 from pathlib import Path
 
 PACKER = "tools/nonos-drive-pack"
 IMAGE = "target/dev/pkg-rust.img"
+RUST_TREE = "target/dev/rust-musl"
 
 
 def adds(cpython: str):

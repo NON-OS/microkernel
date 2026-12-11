@@ -506,8 +506,9 @@ def main():
                     help="no package mirror and no source recipes (DarkFi, SimpleX): for a machine "
                          "that cannot reach either; the Marketplace lists no Linux tool")
     ap.add_argument("--rust-drive", action="store_true",
-                    help="pack this toolchain's Rust sysroot and pip's wheel as a packages drive, signed "
-                         "with the copy's throwaway anchor, for /pkg (target/dev/pkg-rust.img)")
+                    help="pack the musl-hosted Rust toolchain (tools/nonos_rust_musl) and pip's wheel as a "
+                         "packages drive, signed with the copy's throwaway anchor, for /pkg "
+                         "(target/dev/pkg-rust.img)")
     ap.add_argument("--tide", action="store_true",
                     help="engine.tide, the Tide engine capsule, in the kernel: a development capsule "
                          "until its release artifacts are signed")
@@ -560,10 +561,13 @@ def main():
     if a.rust_drive:
         sys.path.insert(0, str(ROOT / "tools"))
         import nonos_dev_drive
-        sysroot = sh("rustc", "--print", "sysroot", capture=True)
+        from nonos_rust_musl import pins as rust_pins
+        sysroot = str(TREE / nonos_dev_drive.RUST_TREE)
+        sh("python3", "-m", "nonos_rust_musl", sysroot, "--cache", str(ROOT / "target/src-cache"),
+           cwd=TREE / "tools")
         cpython = sh("nix", "build", ".#upstream-cpython", "--no-link", "--print-out-paths", capture=True)
         extra = nonos_dev_drive.adds(cpython)
-        for cmd in nonos_dev_drive.commands(TREE, sysroot, "rust " + Path(sysroot).name, extra):
+        for cmd in nonos_dev_drive.commands(TREE, sysroot, f"rust musl nightly-{rust_pins.NIGHTLY}", extra):
             sh(*cmd)
         drive = (TREE / nonos_dev_drive.IMAGE).relative_to(ROOT)
         print(f"\nnonos-dev-image: {drive}, the Rust toolchain and pip's wheel for /pkg")

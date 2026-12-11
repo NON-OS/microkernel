@@ -28,8 +28,16 @@ nonos-drive-pack "$(rustc --print sysroot)" target/rust.img --serial 1 \
 
 On a machine with no packages drive, `cpython -m pip` says that no drive is
 mounted at `/pkg` and exits with status 1. `tools/nonos-dev-image
---rust-drive` packs the sysroot and the wheel of pip and signs the drive with the
-the throwaway anchor of copy.
+--rust-drive` packs the musl-hosted Rust toolchain and pip wheel and signs
+the drive with the throwaway anchor of the copy.
+
+The toolchain tree comes from `tools/nonos_rust_musl` (`cd tools && python3
+-m nonos_rust_musl OUT`): rustc, cargo and rust-std for
+`x86_64-unknown-linux-musl` at the nightly `rust-toolchain.toml` pins, with
+the loader of musl at `lib/ld-musl.so` and `libgcc_s.so.1` beside it, each
+download held to its sha256 (`pins.py`). Every program that names musl
+loader is pointed at `/pkg/lib/ld-musl.so`, so the Linux personality runs it
+from the drive (`/pkg` is the drive for a Linux program too, read-only).
 
 The tool prints the entry count, data bytes, chunk count and image size.
 
