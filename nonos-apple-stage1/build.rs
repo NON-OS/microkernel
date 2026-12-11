@@ -64,7 +64,8 @@ fn generate_floor() {
         );
     }
     let floor: u32 = named.trim().parse().expect("NONOS_APPLE_ROLLBACK_FLOOR is not a u32");
-    let out = Path::new(&env::var("OUT_DIR").unwrap()).join("floor.rs");
+    let out_dir = env::var("OUT_DIR").unwrap();
+    let out = Path::new(&out_dir).join("floor.rs");
     fs::write(out, format!("pub const ROLLBACK_FLOOR: u32 = {floor};\n")).unwrap();
 }
 
