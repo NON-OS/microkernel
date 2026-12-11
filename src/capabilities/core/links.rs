@@ -50,9 +50,12 @@ pub(super) fn at(tables: &[Table], s: SlotRef) -> Link {
     }
 }
 
-fn set(tables: &mut [Table], s: SlotRef, f: impl FnOnce(&mut Link)) {
+/// Write the links of `s`, where a table holds it. Each change below reads
+/// the links of a slot with `at`, changes fields and writes them back here, so
+/// no closure reaches the extraction.
+fn put_link(tables: &mut [Table], s: SlotRef, l: Link) {
     if addressable(tables, s) {
-        f(&mut tables[s.pid as usize].links[s.handle as usize]);
+        tables[s.pid as usize].links[s.handle as usize] = l;
     }
 }
 
@@ -70,49 +73,71 @@ pub(super) fn link(tables: &mut [Table], x: SlotRef) {
         return;
     }
     let head = at(tables, p).first;
-    set(tables, x, |l| {
-        l.prev = None;
-        l.next = head;
-    });
+    let mut lx = at(tables, x);
+    lx.prev = None;
+    lx.next = head;
+    put_link(tables, x, lx);
     if let Some(h) = head {
-        set(tables, h, |l| l.prev = Some(x));
+        let mut lh = at(tables, h);
+        lh.prev = Some(x);
+        put_link(tables, h, lh);
     }
-    set(tables, p, |l| l.first = Some(x));
+    let mut lp = at(tables, p);
+    lp.first = Some(x);
+    put_link(tables, p, lp);
 }
 
 /// `x` leaves the list of its parent; the list it heads is not touched.
 pub(super) fn unlink(tables: &mut [Table], x: SlotRef) {
     let l = at(tables, x);
     if let Some(n) = l.next {
-        set(tables, n, |m| m.prev = l.prev);
+        let mut m = at(tables, n);
+        m.prev = l.prev;
+        put_link(tables, n, m);
     }
     match l.prev {
-        Some(pr) => set(tables, pr, |m| m.next = l.next),
+        Some(pr) => {
+            let mut m = at(tables, pr);
+            m.next = l.next;
+            put_link(tables, pr, m);
+        }
         None => {
             if let Some(p) = parent_of(tables, x) {
                 if at(tables, p).first == Some(x) {
-                    set(tables, p, |m| m.first = l.next);
+                    let mut m = at(tables, p);
+                    m.first = l.next;
+                    put_link(tables, p, m);
                 }
             }
         }
     }
-    set(tables, x, |m| {
-        m.next = None;
-        m.prev = None;
-    });
+    let mut m = at(tables, x);
+    m.next = None;
+    m.prev = None;
+    put_link(tables, x, m);
 }
 
 /// The index made again from the parent fields alone: for a state built
 /// slot by slot, as a test builds one.
 pub fn rebuild(tables: &mut [Table]) {
-    for t in tables.iter_mut() {
-        t.links.iter_mut().for_each(|l| *l = Link::NONE);
+    let mut p = 0;
+    while p < tables.len() {
+        let mut h = 0;
+        while h < tables[p].links.len() {
+            tables[p].links[h] = Link::NONE;
+            h += 1;
+        }
+        p += 1;
     }
-    for p in 0..tables.len() {
-        for h in 0..tables[p].slots.len() {
+    p = 0;
+    while p < tables.len() {
+        let mut h = 0;
+        while h < tables[p].slots.len() {
             if tables[p].slots[h].is_some() {
                 link(tables, SlotRef { pid: p as u32, handle: h as u32 });
             }
+            h += 1;
         }
+        p += 1;
     }
 }
