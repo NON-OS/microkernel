@@ -16,14 +16,15 @@
 
 //! The secret-holding handlers of the pool, run as it runs them: each
 //! request frame in, each reply checked against an independent answer
-//! (RFC 5869, RFC 4231 and RFC 7748, and pyca/cryptography for the AEADs).
+//! (RFC 5869, RFC 4231 and RFC 7748, and pyca/cryptography for the AEADs,
+//! sealing and opening).
 //! The buffers they wipe are freed inside them, so what is checked here is
 //! that wiping left every answer right, including HKDF output lengths that
 //! are not whole blocks, where the old code reallocated.
 
 use crate::protocol::{
-    Request, HDR_LEN, OP_AES256_GCM_OPEN, OP_CHACHA20_POLY1305_OPEN, OP_HKDF_SHA256,
-    OP_HMAC_SHA256, OP_X25519_PUBLIC, OP_X25519_SHARED,
+    Request, HDR_LEN, OP_AES256_GCM_OPEN, OP_AES256_GCM_SEAL, OP_CHACHA20_POLY1305_OPEN,
+    OP_CHACHA20_POLY1305_SEAL, OP_HKDF_SHA256, OP_HMAC_SHA256, OP_X25519_PUBLIC, OP_X25519_SHARED,
 };
 use crate::server::handlers::*;
 
@@ -120,22 +121,22 @@ fn x25519_handlers_give_rfc_7748_and_refuse_a_zero_secret() {
     assert_ne!(answer(&reply).0, 0);
 }
 
+/// "the plaintext, opened" under key 0..32, nonce 0..12 and aad "head",
+/// sealed by pyca/cryptography: the ciphertext and its tag.
+const CHACHA_SEALED: &str =
+    "fd936d20597bc429d9f75a8bec312e0cb915dc82353f5ea9be7b2ab387bc4b480822f7e61d";
+const AES_SEALED: &str =
+    "336ab33bb589a372e335f2f3c5c55802f3b3e95194640c9bcc965fa4c81566aea1d1fd5994";
+
 #[test]
 fn both_aeads_open_what_an_independent_seal_made_and_refuse_a_flipped_bit() {
     let key: Vec<u8> = (0u8..32).collect();
     let nonce: Vec<u8> = (0u8..12).collect();
     let aad = b"head";
     let plaintext = b"the plaintext, opened";
-    for (op, sealed) in [
-        (
-            OP_CHACHA20_POLY1305_OPEN,
-            "fd936d20597bc429d9f75a8bec312e0cb915dc82353f5ea9be7b2ab387bc4b480822f7e61d",
-        ),
-        (
-            OP_AES256_GCM_OPEN,
-            "336ab33bb589a372e335f2f3c5c55802f3b3e95194640c9bcc965fa4c81566aea1d1fd5994",
-        ),
-    ] {
+    for (op, sealed) in
+        [(OP_CHACHA20_POLY1305_OPEN, CHACHA_SEALED), (OP_AES256_GCM_OPEN, AES_SEALED)]
+    {
         let open = |ct: &[u8]| {
             let mut p = [&key[..], &nonce[..], &(aad.len() as u32).to_le_bytes()[..], aad].concat();
             p.extend_from_slice(ct);
@@ -151,6 +152,32 @@ fn both_aeads_open_what_an_independent_seal_made_and_refuse_a_flipped_bit() {
         let mut bad = ct.clone();
         bad[0] ^= 1;
         let reply = open(&bad);
+        assert_ne!(answer(&reply).0, 0, "op {op}");
+        assert_eq!(answer(&reply).1, &[] as &[u8]);
+    }
+}
+
+#[test]
+fn both_aeads_seal_as_an_independent_seal_does_and_refuse_an_all_zero_nonce() {
+    let key: Vec<u8> = (0u8..32).collect();
+    let aad = b"head";
+    let plaintext = b"the plaintext, opened";
+    for (op, sealed) in
+        [(OP_CHACHA20_POLY1305_SEAL, CHACHA_SEALED), (OP_AES256_GCM_SEAL, AES_SEALED)]
+    {
+        let seal = |nonce: &[u8]| {
+            let mut p = [&key[..], nonce, &(aad.len() as u32).to_le_bytes()[..], aad].concat();
+            p.extend_from_slice(plaintext);
+            let r = req(op, &p);
+            if op == OP_AES256_GCM_SEAL {
+                aes256_gcm_seal::aes256_gcm_seal(r)
+            } else {
+                chacha20_poly1305_seal::chacha20_poly1305_seal(r)
+            }
+        };
+        let nonce: Vec<u8> = (0u8..12).collect();
+        assert_eq!(answer(&seal(&nonce)), (0, &hex(sealed)[..]), "op {op}");
+        let reply = seal(&[0u8; 12]);
         assert_ne!(answer(&reply).0, 0, "op {op}");
         assert_eq!(answer(&reply).1, &[] as &[u8]);
     }
