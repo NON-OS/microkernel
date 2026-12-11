@@ -19,6 +19,8 @@
 
 #[path = "align_tests.rs"]
 mod align_tests;
+#[path = "attest_release_set.rs"]
+mod attest_release_set;
 #[path = "authorization_tests/mod.rs"]
 pub(crate) mod authorization_tests;
 #[cfg(test)]
@@ -37,6 +39,10 @@ pub mod iommu_attach;
 pub(crate) mod ipc_held_tests;
 #[path = "ipc_peers_tests.rs"]
 mod ipc_peers_tests;
+#[path = "libc_crypto_slice/mod.rs"]
+mod libc_crypto_slice;
+#[path = "libc_slice/mod.rs"]
+mod libc_slice;
 /// The PCI Command register a driver may write.
 #[path = "pci_command/mod.rs"]
 pub mod pci_command;
@@ -48,12 +54,6 @@ mod refinement_tests;
 mod registry_fold_tests;
 #[path = "registry_set_tests.rs"]
 mod registry_set_tests;
-#[path = "attest_release_set.rs"]
-mod attest_release_set;
-#[path = "libc_crypto_slice/mod.rs"]
-mod libc_crypto_slice;
-#[path = "libc_slice/mod.rs"]
-mod libc_slice;
 #[path = "service_policy_tests.rs"]
 mod service_policy_tests;
 #[path = "supervisor_tests.rs"]
