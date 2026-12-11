@@ -22,15 +22,20 @@ use super::{put, INSTALL, PACK, RUN};
 use crate::vfs_store::Store;
 
 const ABOVE: [&str; 5] = [PACK, "/linux-packs/alpine", "/linux-packs/alpine/", "/linux-packs", "/"];
-const BESIDE: [&str; 5] =
-    ["/linux-packs/alp", "/linux-packs/alpine2", "/linux-packs/debian", "/home", "/linux-packs/alpine/vim"];
+const BESIDE: [&str; 5] = [
+    "/linux-packs/alp",
+    "/linux-packs/alpine2",
+    "/linux-packs/debian",
+    "/home",
+    "/linux-packs/alpine/vim",
+];
 
 #[test]
 fn every_directory_above_a_held_pack_is_held_and_no_other() {
     let mut s = Store::new();
     put(&mut s, PACK, INSTALL, b"v1");
     put(&mut s, "/linux-packs/debian/vim.pack", INSTALL, b"v1");
-    let held = s.open(PACK, RUN, false, false, false, false, false).expect("the run opens it");
+    let held = s.open(PACK, RUN, crate::store::OpenMode::READ).expect("the run opens it");
     for dir in ABOVE {
         assert!(s.held_under_another(dir, INSTALL), "{dir}");
         assert!(!s.held_under_another(dir, RUN), "its own hold does not stop the run: {dir}");
@@ -48,7 +53,7 @@ fn every_directory_above_a_held_pack_is_held_and_no_other() {
 fn only_packs_are_held_under_a_directory() {
     let mut s = Store::new();
     put(&mut s, "/home/nonos/a.txt", INSTALL, b"a");
-    s.open("/home/nonos/a.txt", RUN, false, false, false, false, false).expect("opens");
+    s.open("/home/nonos/a.txt", RUN, crate::store::OpenMode::READ).expect("opens");
     for dir in ["/home/nonos", "/home", "/"] {
         assert!(!s.held_under_another(dir, INSTALL), "{dir}");
     }

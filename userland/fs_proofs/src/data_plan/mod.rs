@@ -14,13 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The disk plan parser of the kernel, assembled for the host. The plan is one
+//! The kernel's disk plan parser, assembled for the host. The plan is one
 //! plain sector anyone with the disk can write, so every way it can lie is
 //! tried here against the shipping source, with the key header that sits
 //! beside it and the seal on the volume key it carries.
 
 mod handover;
-#[allow(dead_code)]
 #[path = "../../../../src/fs/blockfs_volume/import_guard/name.rs"]
 pub mod import_name;
 #[path = "../../../../src/fs/blockfs_volume/key_header.rs"]

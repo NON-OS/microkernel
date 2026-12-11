@@ -30,12 +30,12 @@ mod installs;
 mod trim;
 
 fn file(s: &mut Store, path: &str, pid: u32) -> u32 {
-    s.open(path, pid, true, false, false, false, true).expect("opens")
+    s.open(path, pid, crate::store::OpenMode::CREATE).expect("opens")
 }
 
 /// Create `path` and let its handle go, so only the name stays.
 fn name(s: &mut Store, path: &str, pid: u32) -> Result<(), StoreError> {
-    let fd = s.open(path, pid, true, false, false, false, true)?;
+    let fd = s.open(path, pid, crate::store::OpenMode::CREATE)?;
     s.close(fd, pid)
 }
 
@@ -125,7 +125,7 @@ fn one_owner_creates_at_most_its_names() {
     assert_eq!(base + made, NAMES_PER_OWNER);
     assert_eq!(s.mkdir("/tmp/dir_a", A), Err(StoreError::Full));
     // Another owner still creates.
-    assert!(s.open("/tmp/other", B, true, false, false, false, true).is_ok());
+    assert!(s.open("/tmp/other", B, crate::store::OpenMode::CREATE).is_ok());
     assert!(s.mkdir("/tmp/dir_b", B).is_ok());
 }
 

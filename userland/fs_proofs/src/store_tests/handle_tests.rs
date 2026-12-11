@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! Modes and append, reads and the read cursor.
 
 use super::helpers::{get, put, PID};
@@ -25,10 +24,10 @@ fn chmod_can_re_enable_writes() {
     let mut s = Store::new();
     put(&mut s, "/f", b"a");
     s.chmod("/f", 0o444).unwrap();
-    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
+    let fd = s.open("/f", PID, crate::store::OpenMode::WRITE).unwrap();
     assert_eq!(s.write(fd, PID, b"x"), Err(StoreError::AccessDenied));
     s.chmod("/f", 0o644).unwrap();
-    let fd2 = s.open("/f", PID, false, false, false, false, true).unwrap();
+    let fd2 = s.open("/f", PID, crate::store::OpenMode::WRITE).unwrap();
     assert_eq!(s.write(fd2, PID, b"bb"), Ok(2));
 }
 
@@ -36,7 +35,7 @@ fn chmod_can_re_enable_writes() {
 fn append_mode_writes_at_end() {
     let mut s = Store::new();
     put(&mut s, "/f", b"abc");
-    let fd = s.open("/f", PID, false, false, false, true, true).unwrap();
+    let fd = s.open("/f", PID, crate::store::OpenMode::APPEND).unwrap();
     s.write(fd, PID, b"def").unwrap();
     s.close(fd, PID).unwrap();
     assert_eq!(get(&mut s, "/f"), b"abcdef");
@@ -48,11 +47,11 @@ fn append_mode_writes_at_end() {
 fn an_append_handle_reads_from_the_top_and_writes_at_the_end() {
     let mut s = Store::new();
     put(&mut s, "/log", b"one\n");
-    let fd = s.open("/log", PID, false, false, false, true, true).unwrap();
+    let fd = s.open("/log", PID, crate::store::OpenMode::APPEND).unwrap();
     assert_eq!(s.read(fd, PID, 64).unwrap(), b"one\n");
     s.write(fd, PID, b"two\n").unwrap();
     s.close(fd, PID).unwrap();
-    let fd = s.open("/log", PID, false, false, false, true, true).unwrap();
+    let fd = s.open("/log", PID, crate::store::OpenMode::APPEND).unwrap();
     assert_eq!(s.read(fd, PID, 64).unwrap(), b"one\ntwo\n", "the second run sees the first's line");
     s.close(fd, PID).unwrap();
 }
@@ -61,7 +60,7 @@ fn an_append_handle_reads_from_the_top_and_writes_at_the_end() {
 fn read_respects_max_bytes() {
     let mut s = Store::new();
     put(&mut s, "/f", b"0123456789");
-    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
+    let fd = s.open("/f", PID, crate::store::OpenMode::WRITE).unwrap();
     assert_eq!(s.read(fd, PID, 4).unwrap(), b"0123");
 }
 
@@ -70,7 +69,7 @@ fn seek_set_moves_the_read_cursor() {
     use crate::vfs_store::SeekWhence;
     let mut s = Store::new();
     put(&mut s, "/f", b"0123456789");
-    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
+    let fd = s.open("/f", PID, crate::store::OpenMode::WRITE).unwrap();
     assert_eq!(s.seek(fd, PID, SeekWhence::Set, 4), Ok(4));
     assert_eq!(s.read(fd, PID, 16).unwrap(), b"456789");
 }
@@ -83,7 +82,7 @@ fn a_read_past_the_end_returns_nothing_and_keeps_the_position() {
     use crate::vfs_store::SeekWhence;
     let mut s = Store::new();
     put(&mut s, "/f", b"01234567");
-    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
+    let fd = s.open("/f", PID, crate::store::OpenMode::WRITE).unwrap();
     assert_eq!(s.seek(fd, PID, SeekWhence::Set, 100), Ok(100));
     assert_eq!(s.read(fd, PID, 16).unwrap(), b"");
     assert_eq!(s.seek(fd, PID, SeekWhence::Cur, 0), Ok(100));
@@ -99,7 +98,7 @@ fn a_position_past_the_largest_file_is_kept_and_only_a_write_there_refused() {
     use crate::vfs_store::SeekWhence;
     let mut s = Store::new();
     put(&mut s, "/f", b"01234567");
-    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
+    let fd = s.open("/f", PID, crate::store::OpenMode::WRITE).unwrap();
     for pos in [0x7fff_ffffi64, 0x8000_0000, 0xffff_ffff, 0x1_0000_0001, 0x1_ffff_ffff] {
         assert_eq!(s.seek(fd, PID, SeekWhence::Set, pos), Ok(pos as u64));
         assert_eq!(s.seek(fd, PID, SeekWhence::Cur, 0), Ok(pos as u64));
@@ -119,7 +118,7 @@ fn a_read_after_the_file_shrank_under_the_handle_returns_nothing() {
     // position and aborted vfs (NKA-2026-130).
     let mut s = Store::new();
     put(&mut s, "/f", b"0123456789");
-    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
+    let fd = s.open("/f", PID, crate::store::OpenMode::WRITE).unwrap();
     assert_eq!(s.read(fd, PID, 8).unwrap(), b"01234567");
     s.truncate("/f", 2).unwrap();
     assert_eq!(s.read(fd, PID, 16).unwrap(), b"");
@@ -132,7 +131,7 @@ fn seek_cur_and_end_resolve_against_position_and_length() {
     use crate::vfs_store::SeekWhence;
     let mut s = Store::new();
     put(&mut s, "/f", b"0123456789");
-    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
+    let fd = s.open("/f", PID, crate::store::OpenMode::WRITE).unwrap();
     s.read(fd, PID, 3).unwrap();
     assert_eq!(s.seek(fd, PID, SeekWhence::Cur, 2), Ok(5));
     assert_eq!(s.seek(fd, PID, SeekWhence::End, -1), Ok(9));

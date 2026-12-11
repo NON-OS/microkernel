@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! The store tests' pid and their whole-file put and get.
 
 use alloc::vec::Vec;
@@ -25,14 +24,14 @@ pub(super) const PID: u32 = 1;
 
 // Create or overwrite a file with `data` through the real open/write/close path.
 pub(super) fn put(store: &mut Store, path: &str, data: &[u8]) {
-    let fd = store.open(path, PID, true, false, true, false, true).expect("open create");
+    let fd = store.open(path, PID, crate::store::OpenMode::REPLACE).expect("open create");
     store.write(fd, PID, data).expect("write");
     store.close(fd, PID).expect("close");
 }
 
 // Read the whole content of a file back.
 pub(super) fn get(store: &mut Store, path: &str) -> Vec<u8> {
-    let fd = store.open(path, PID, false, false, false, false, true).expect("open read");
+    let fd = store.open(path, PID, crate::store::OpenMode::WRITE).expect("open read");
     let data = store.read(fd, PID, 1 << 20).expect("read");
     store.close(fd, PID).expect("close");
     data

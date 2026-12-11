@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! Renames: of a file, replacing a file, keeping directories, and of a subtree.
 
 use super::helpers::{get, put, PID};
@@ -65,7 +64,7 @@ fn a_replacing_rename_keeps_directories_and_other_handles() {
     put(&mut s, "/a", b"aaa");
     put(&mut s, "/b", b"bbb");
     put(&mut s, "/z", b"zzz");
-    let fd = s.open("/z", PID, false, false, false, false, true).unwrap();
+    let fd = s.open("/z", PID, crate::store::OpenMode::WRITE).unwrap();
     s.rename_replacing("/a", "/b").unwrap();
     assert_eq!(s.read(fd, PID, 16).unwrap(), b"zzz", "the handle still names its own file");
     assert_eq!(s.rename_replacing("/missing", "/b"), Err(StoreError::NotFound));

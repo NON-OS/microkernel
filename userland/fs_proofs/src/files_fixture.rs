@@ -28,6 +28,6 @@ pub const SEARCH_CASE: u32 = 4;
 
 // Create a file with `data` through the real open/write path.
 pub fn put(store: &mut Store, path: &str, data: &[u8]) {
-    let fd = store.open(path, PID, true, false, true, false, true).expect("open create");
+    let fd = store.open(path, PID, crate::store::OpenMode::REPLACE).expect("open create");
     store.write(fd, PID, data).expect("write");
 }

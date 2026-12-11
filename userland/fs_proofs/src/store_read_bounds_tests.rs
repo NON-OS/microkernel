@@ -41,12 +41,16 @@ fn expected(len: usize, pos: usize, max: usize) -> Vec<u8> {
 fn every_position_length_and_max_after_a_seek() {
     for len in 0..=N {
         let mut s = Store::new();
-        let fd = s.open("/f", PID, true, true, false, false, true).unwrap();
+        let fd = s.open("/f", PID, crate::store::OpenMode::CREATE_NEW).unwrap();
         s.write(fd, PID, &file(len)).unwrap();
         for pos in 0..=2 * N {
             for max in 0..=N {
                 s.seek(fd, PID, SeekWhence::Set, pos as i64).unwrap();
-                assert_eq!(s.read(fd, PID, max).unwrap(), expected(len, pos, max), "len {len} pos {pos} max {max}");
+                assert_eq!(
+                    s.read(fd, PID, max).unwrap(),
+                    expected(len, pos, max),
+                    "len {len} pos {pos} max {max}"
+                );
             }
         }
     }
@@ -58,7 +62,7 @@ fn every_position_after_a_truncate_under_the_handle() {
         for pos in 0..=before {
             for after in 0..=before {
                 let mut s = Store::new();
-                let fd = s.open("/f", PID, true, true, false, false, true).unwrap();
+                let fd = s.open("/f", PID, crate::store::OpenMode::CREATE_NEW).unwrap();
                 s.write(fd, PID, &file(before)).unwrap();
                 s.seek(fd, PID, SeekWhence::Set, pos as i64).unwrap();
                 s.truncate("/f", after as u64).unwrap();

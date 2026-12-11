@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! Handles across unlink, stat, usage, writes in sequence and mtime.
 
 use alloc::vec;
@@ -29,7 +28,7 @@ fn unlink_reindexes_open_handles_to_the_right_file() {
     put(&mut s, "/z", b"zzz");
     // Hold a handle on /z, then delete an earlier file; the handle must still
     // read /z, proving the fd file-index shift is correct.
-    let fd = s.open("/z", PID, false, false, false, false, true).unwrap();
+    let fd = s.open("/z", PID, crate::store::OpenMode::WRITE).unwrap();
     s.unlink("/a").unwrap();
     assert_eq!(s.read(fd, PID, 1 << 20).unwrap(), b"zzz");
 }
@@ -62,7 +61,7 @@ fn sequential_writes_advance_position() {
     // The mechanism chunked client writes rely on: successive writes to one
     // handle append across the file rather than overwriting.
     let mut s = Store::new();
-    let fd = s.open("/big", PID, true, false, true, false, true).unwrap();
+    let fd = s.open("/big", PID, crate::store::OpenMode::REPLACE).unwrap();
     s.write(fd, PID, &[b'x'; 100]).unwrap();
     s.write(fd, PID, &[b'y'; 50]).unwrap();
     s.close(fd, PID).unwrap();

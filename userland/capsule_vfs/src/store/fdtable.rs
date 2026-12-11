@@ -28,6 +28,7 @@ mod lookup;
 mod mkdir;
 mod new;
 mod open;
+mod open_mode;
 mod packages;
 mod persist;
 mod query;
@@ -51,4 +52,5 @@ mod write;
 mod zeroize;
 
 pub use lock::Lock;
+pub use open_mode::OpenMode;
 pub use types::{SeekWhence, Store, StoreError};

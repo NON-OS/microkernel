@@ -30,7 +30,7 @@ fn alive(pid: u32) -> bool {
 }
 
 fn put(s: &mut Store, path: &str, pid: u32, bytes: &[u8]) -> u32 {
-    let fd = s.open(path, pid, true, false, false, false, true).expect("opens");
+    let fd = s.open(path, pid, crate::store::OpenMode::CREATE).expect("opens");
     s.write(fd, pid, bytes).expect("writes");
     fd
 }

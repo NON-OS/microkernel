@@ -18,24 +18,14 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::lock::Lock;
+use super::open_mode::OpenMode;
 use super::types::{
     File, OpenFd, Store, StoreError, StoreResult, MAX_FILES, MODE_WRITE, PER_OWNER_FDS,
 };
 
 impl Store {
-    // The OPEN request fields one for one, as handlers/open.rs reads them
-    // and the tests of the store name them.
-    #[allow(clippy::too_many_arguments)]
-    pub fn open(
-        &mut self,
-        path: &str,
-        owner_pid: u32,
-        create: bool,
-        exclusive: bool,
-        truncate: bool,
-        append: bool,
-        writable: bool,
-    ) -> Result<u32, StoreError> {
+    pub fn open(&mut self, path: &str, owner_pid: u32, mode: OpenMode) -> Result<u32, StoreError> {
+        let OpenMode { create, exclusive, truncate, append, writable } = mode;
         if let Some(rel) = crate::pkg::rel(path) {
             return self.pkg.open(rel, owner_pid);
         }
@@ -93,7 +83,7 @@ impl Store {
         if self.find(path).is_some() {
             return Err(StoreError::Exists);
         }
-        self.open(path, owner_pid, true, false, false, append, writable)
+        self.open(path, owner_pid, OpenMode::new(true, false, false, append, writable))
     }
 
     fn create_file(&mut self, path: &str, create: bool, owner: u32) -> StoreResult<usize> {

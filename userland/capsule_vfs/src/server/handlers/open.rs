@@ -72,12 +72,12 @@ pub fn open(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     if read_only && (create || truncate || append) {
         return encode_response(OP_OPEN, req.flags, req.request_id, EACCES, &[]);
     }
-    let writable = !read_only;
     // A full table may be full of handles whose clients have ended.
-    let opened = match store.open(&path, pid, create, exclusive, truncate, append, writable) {
+    let mode = crate::store::OpenMode::new(create, exclusive, truncate, append, !read_only);
+    let opened = match store.open(&path, pid, mode) {
         Err(StoreError::Full) => {
             crate::server::reap::reap_now(store);
-            store.open(&path, pid, create, exclusive, truncate, append, writable)
+            store.open(&path, pid, mode)
         }
         other => other,
     };

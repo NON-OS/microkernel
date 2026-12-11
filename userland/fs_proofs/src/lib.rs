@@ -89,8 +89,8 @@ mod vfs_handlers;
 // The included production functions as the API of this crate (surface.rs).
 mod surface;
 pub use surface::{
-    desktop_child, desktop_walk, encloses_read_only, fmt_time, human_size, is_read_only, map_blk_err,
-    map_store_err, normalize, normalize_to_buffer, split_caller,
+    desktop_child, desktop_walk, encloses_read_only, fmt_time, human_size, is_read_only,
+    map_blk_err, map_store_err, normalize, normalize_to_buffer, split_caller,
 };
 
 #[cfg(test)]
@@ -125,10 +125,7 @@ pub mod crypto;
 #[cfg(test)]
 mod blockfs_tree;
 // The block reclaim of the kernel, walked over volumes laid out by its own code.
-// It compiles the kernel blockfs files again, as one tree of its own, the
-// way the kernel holds them: blockfs_dir and blockfs_tree each hold a part.
 #[cfg(test)]
-#[allow(clippy::duplicate_mod)]
 mod blockfs_reclaim;
 // The disk plan parser of the kernel.
 #[cfg(test)]

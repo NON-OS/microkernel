@@ -26,7 +26,7 @@ const C: u32 = 42;
 const KERNEL: u32 = 0;
 
 fn open(s: &mut Store, path: &str, pid: u32) -> Result<u32, StoreError> {
-    s.open(path, pid, true, false, false, false, true)
+    s.open(path, pid, crate::store::OpenMode::CREATE)
 }
 
 fn fill(s: &mut Store, pid: u32) -> Vec<u32> {
@@ -50,11 +50,11 @@ fn an_owner_at_its_share_creates_and_truncates_nothing() {
     for _ in 1..PER_OWNER_FDS {
         open(&mut s, "/data/keep", A).expect("within the share");
     }
-    assert_eq!(s.open("/data/keep", A, false, false, true, false, true), Err(StoreError::Full));
+    assert_eq!(s.open("/data/keep", A, crate::store::OpenMode::TRUNCATE), Err(StoreError::Full));
     assert_eq!(open(&mut s, "/data/new", A), Err(StoreError::Full));
     let r = open(&mut s, "/data/keep", B).expect("B opens");
     assert_eq!(s.read(r, B, 16), Ok(b"kept".to_vec()), "the refused truncate changed nothing");
-    assert_eq!(s.open("/data/new", B, false, false, false, false, true), Err(StoreError::NotFound));
+    assert_eq!(s.open("/data/new", B, crate::store::OpenMode::WRITE), Err(StoreError::NotFound));
 }
 
 /*

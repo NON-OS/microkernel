@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! Directories, modes, truncation, copies and removal.
 
 use super::helpers::{get, put, PID};
@@ -59,10 +58,10 @@ fn chmod_readonly_blocks_writes_and_truncate() {
     put(&mut s, "/f", b"hello");
     s.chmod("/f", 0o444).unwrap();
     // A handle on a read-only file carries no write permission.
-    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
+    let fd = s.open("/f", PID, crate::store::OpenMode::WRITE).unwrap();
     assert_eq!(s.write(fd, PID, b"x"), Err(StoreError::AccessDenied));
     // Opening with O_TRUNC on a read-only file is refused before clearing it.
-    assert_eq!(s.open("/f", PID, false, false, true, false, true), Err(StoreError::AccessDenied));
+    assert_eq!(s.open("/f", PID, crate::store::OpenMode::TRUNCATE), Err(StoreError::AccessDenied));
     // The content is untouched.
     assert_eq!(get(&mut s, "/f"), b"hello");
 }

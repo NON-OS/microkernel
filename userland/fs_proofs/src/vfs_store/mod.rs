@@ -46,6 +46,8 @@ mod mkdir;
 mod new;
 #[path = "../../../capsule_vfs/src/store/fdtable/open.rs"]
 mod open;
+#[path = "../../../capsule_vfs/src/store/fdtable/open_mode.rs"]
+mod open_mode;
 #[path = "../../../capsule_vfs/src/store/fdtable/persist.rs"]
 mod persist;
 #[path = "../../../capsule_vfs/src/store/fdtable/query.rs"]
@@ -90,5 +92,6 @@ pub mod owned;
 
 pub use budget::{DATA_BYTES_MAX, NAMES_PER_OWNER};
 pub use lock::{conflicts, Lock};
+pub use open_mode::OpenMode;
 pub use times::{relatime_due, Times};
 pub use types::{SeekWhence, Store, StoreError, PER_OWNER_FDS};

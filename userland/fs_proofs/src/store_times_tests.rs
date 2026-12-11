@@ -24,13 +24,13 @@ const PID: u32 = 1;
 const DAY: u64 = 86_400_000;
 
 fn put(s: &mut Store, path: &str, data: &[u8]) {
-    let fd = s.open(path, PID, true, false, true, false, true).expect("open create");
+    let fd = s.open(path, PID, crate::store::OpenMode::REPLACE).expect("open create");
     s.write(fd, PID, data).expect("write");
     s.close(fd, PID).expect("close");
 }
 
 fn read_all(s: &mut Store, path: &str) {
-    let fd = s.open(path, PID, false, false, false, false, true).expect("open read");
+    let fd = s.open(path, PID, crate::store::OpenMode::WRITE).expect("open read");
     s.read(fd, PID, 64).expect("read");
     s.close(fd, PID).expect("close");
 }

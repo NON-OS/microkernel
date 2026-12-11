@@ -46,7 +46,7 @@ fn closing_a_written_file_gives_back_the_room_past_its_length() {
     assert!(open >= 45 * MIB, "doubling left {open} bytes held for 33 MiB");
     s.close(fd, A).expect("closes");
     assert_eq!(s.held_except(None), 33 * MIB);
-    let fd = s.open("/pack", A, false, false, false, false, false).expect("opens");
+    let fd = s.open("/pack", A, crate::store::OpenMode::READ).expect("opens");
     let back = s.read(fd, A, 33 * MIB).expect("reads");
     assert_eq!(back.len(), 33 * MIB);
     assert!(back.iter().all(|&b| b == 0x3C), "the bytes moved whole");
@@ -71,7 +71,7 @@ fn a_reader_closing_and_a_small_slack_change_nothing() {
     let mut s = Store::new();
     let (fd, _) = written(&mut s, "/written", 8 * MIB);
     let held = s.held_except(None);
-    let reader = s.open("/written", A, false, false, false, false, false).expect("opens");
+    let reader = s.open("/written", A, crate::store::OpenMode::READ).expect("opens");
     s.close(reader, A).expect("closes");
     assert_eq!(s.held_except(None), held, "a handle that could not write trims nothing");
     s.close(fd, A).expect("closes");
@@ -92,7 +92,7 @@ fn a_writer_that_ended_without_closing_gives_the_room_back_as_its_close_would() 
     assert!(s.held_except(None) >= 45 * MIB);
     assert_eq!(s.close_ended(|pid| pid != A), 1);
     assert_eq!(s.held_except(None), 33 * MIB, "the reap left the doubling's room held");
-    let fd = s.open("/pack", A, false, false, false, false, false).expect("opens");
+    let fd = s.open("/pack", A, crate::store::OpenMode::READ).expect("opens");
     let back = s.read(fd, A, 33 * MIB).expect("reads");
     assert!(back.len() == 33 * MIB && back.iter().all(|&b| b == 0x3C), "the bytes moved whole");
 }

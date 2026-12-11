@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! Seeking past the edges, foreign handles and opening exclusively.
 
 use alloc::vec::Vec;
@@ -27,7 +26,7 @@ fn seek_before_start_is_invalid() {
     use crate::vfs_store::SeekWhence;
     let mut s = Store::new();
     put(&mut s, "/f", b"abc");
-    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
+    let fd = s.open("/f", PID, crate::store::OpenMode::WRITE).unwrap();
     assert_eq!(s.seek(fd, PID, SeekWhence::Set, -1), Err(StoreError::Inval));
     assert_eq!(s.seek(fd, PID, SeekWhence::End, -4), Err(StoreError::Inval));
 }
@@ -37,7 +36,7 @@ fn seek_past_eof_then_write_zero_fills_the_gap() {
     use crate::vfs_store::SeekWhence;
     let mut s = Store::new();
     put(&mut s, "/f", b"ab");
-    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
+    let fd = s.open("/f", PID, crate::store::OpenMode::WRITE).unwrap();
     assert_eq!(s.seek(fd, PID, SeekWhence::Set, 4), Ok(4));
     s.write(fd, PID, b"z").unwrap();
     s.close(fd, PID).unwrap();
@@ -49,7 +48,7 @@ fn seek_on_a_foreign_fd_is_rejected() {
     use crate::vfs_store::SeekWhence;
     let mut s = Store::new();
     put(&mut s, "/f", b"abc");
-    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
+    let fd = s.open("/f", PID, crate::store::OpenMode::WRITE).unwrap();
     assert_eq!(s.seek(fd, 99, SeekWhence::Set, 0), Err(StoreError::BadFd));
 }
 
@@ -83,11 +82,11 @@ fn a_full_handle_table_creates_nothing() {
     let mut held = Vec::new();
     for owner in [10, 11] {
         for _ in 0..crate::vfs_store::PER_OWNER_FDS {
-            held.push((s.open("/f", owner, false, false, false, false, false).unwrap(), owner));
+            held.push((s.open("/f", owner, crate::store::OpenMode::READ).unwrap(), owner));
         }
     }
     assert_eq!(s.open_new("/new", PID, false, true), Err(StoreError::Full));
-    assert_eq!(s.open("/new2", PID, true, false, false, false, true), Err(StoreError::Full));
+    assert_eq!(s.open("/new2", PID, crate::store::OpenMode::CREATE), Err(StoreError::Full));
     assert_eq!(s.stat("/new").err(), Some(StoreError::NotFound));
     assert_eq!(s.stat("/new2").err(), Some(StoreError::NotFound));
     let (fd, owner) = held.pop().unwrap();

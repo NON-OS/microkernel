@@ -26,7 +26,7 @@ use nonos_pkg_drive::pack::{Item, Source};
 use nonos_pkg_drive::{testing::Anchor, Role};
 
 use crate::pkg::FD_BASE;
-use crate::store::{SeekWhence, Store, StoreError};
+use crate::store::{OpenMode, SeekWhence, Store, StoreError};
 
 fn file(b: &[u8]) -> Item {
     Item::File { source: Source::Bytes(b.to_vec()), mode: 0o755, sha256: None }
@@ -59,7 +59,7 @@ fn a_file_under_pkg_opens_reads_seeks_and_closes() {
     let mut s = Store::new();
     assert_eq!(s.stat("/pkg/bin/rustc").unwrap(), (10, false, 0, 0o555));
     assert!(s.stat("/pkg").unwrap().1, "/pkg is a directory");
-    let fd = s.open("/pkg/bin/rustc", 7, false, false, false, false, false).unwrap();
+    let fd = s.open("/pkg/bin/rustc", 7, OpenMode::READ).unwrap();
     assert!(fd >= FD_BASE);
     assert_eq!(s.read(fd, 7, 4).unwrap(), b"\x7fELF");
     assert_eq!(s.seek(fd, 7, SeekWhence::Set, 5).unwrap(), 5);
@@ -67,8 +67,8 @@ fn a_file_under_pkg_opens_reads_seeks_and_closes() {
     assert_eq!(s.read(fd, 8, 1).err(), Some(StoreError::BadFd), "another process");
     s.close(fd, 7).unwrap();
     assert_eq!(s.read(fd, 7, 1).err(), Some(StoreError::BadFd));
-    assert_eq!(s.open("/pkg/nope", 7, false, false, false, false, false).err(), Some(StoreError::NotFound));
-    assert!(crate::vfs_path::is_read_only("/pkg/bin/rustc"), "the handlers refuse writes under /pkg");
+    assert_eq!(s.open("/pkg/nope", 7, OpenMode::READ).err(), Some(StoreError::NotFound));
+    assert!(crate::vfs_path::is_read_only("/pkg/bin/rustc"), "handlers refuse writes under /pkg");
 }
 
 #[test]
@@ -102,7 +102,7 @@ fn without_the_drive_right_pkg_is_absent_and_the_store_serves() {
     let mut s = Store::new();
     assert_eq!(s.stat("/pkg/bin/rustc").err(), Some(StoreError::NotFound));
     assert_eq!(s.stat("/pkg").err(), Some(StoreError::NotFound));
-    let fd = s.open("/f", 7, true, true, false, false, true).unwrap();
+    let fd = s.open("/f", 7, OpenMode::CREATE_NEW).unwrap();
     s.write(fd, 7, b"kept").unwrap();
     s.seek(fd, 7, SeekWhence::Set, 0).unwrap();
     assert_eq!(s.read(fd, 7, 16).unwrap(), b"kept", "the rest of the store serves");
@@ -116,7 +116,7 @@ fn a_chunk_changed_on_the_drive_after_the_mount_is_refused() {
     let h = nonos_pkg_drive::Header::parse(&img[..4096]).unwrap();
     set_drive(Some(img));
     let mut s = Store::new();
-    let fd = s.open("/pkg/lib/librustc_driver.so", 2, false, false, false, false, false).unwrap();
+    let fd = s.open("/pkg/lib/librustc_driver.so", 2, OpenMode::READ).unwrap();
     flip_drive_byte((h.data_off + 100_000) as usize, 0x10);
     assert_eq!(s.seek(fd, 2, SeekWhence::Set, 99_000).unwrap(), 99_000);
     assert_eq!(s.read(fd, 2, 4096).err(), Some(StoreError::Inval));

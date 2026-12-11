@@ -19,8 +19,6 @@
 //! that names a path, and nothing else. The rule is the shipping one,
 //! included by path; the paths are normalized by the handlers' own normalize.
 
-// Whole, for the two rules these tests hold the handlers to.
-#[allow(dead_code, unused_imports)]
 #[path = "../../../src/security/local_build/rules.rs"]
 mod kernel_rules;
 

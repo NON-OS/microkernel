@@ -23,7 +23,7 @@ const MINE: u32 = 7;
 const THEIRS: u32 = 8;
 
 fn put(store: &mut Store, path: &str, pid: u32, data: &[u8]) {
-    let fd = store.open(path, pid, true, false, true, false, true).expect("open create");
+    let fd = store.open(path, pid, crate::store::OpenMode::REPLACE).expect("open create");
     store.write(fd, pid, data).expect("write");
     store.close(fd, pid).expect("close");
 }

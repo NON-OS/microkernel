@@ -97,7 +97,7 @@ const PIECE: usize = 4096;
 fn a_growing_file_leaves_none_of_its_bytes_in_the_blocks_it_moves_out_of() {
     let _alone = alone(0x5A);
     let mut s = Store::new();
-    let fd = s.open("/grows", A, true, false, false, false, true).expect("opens");
+    let fd = s.open("/grows", A, fs_proofs::store::OpenMode::CREATE).expect("opens");
     let piece = vec![0x5A; PIECE];
     let (freed, marked) = freed_during(|| {
         for _ in 0..64 {
@@ -112,7 +112,7 @@ fn a_growing_file_leaves_none_of_its_bytes_in_the_blocks_it_moves_out_of() {
 fn a_close_that_trims_and_an_unlink_leave_none_of_its_bytes() {
     let _alone = alone(0xA7);
     let mut s = Store::new();
-    let fd = s.open("/trims", A, true, false, false, false, true).expect("opens");
+    let fd = s.open("/trims", A, fs_proofs::store::OpenMode::CREATE).expect("opens");
     let piece = vec![0xA7; PIECE];
     for _ in 0..40 {
         assert_eq!(s.write(fd, A, &piece), Ok(PIECE as u32));

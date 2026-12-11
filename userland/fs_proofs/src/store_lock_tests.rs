@@ -24,7 +24,7 @@ const A: u32 = 10;
 const B: u32 = 11;
 
 fn opened(s: &mut Store, pid: u32) -> u32 {
-    s.open("/f", pid, true, false, true, false, true).expect("open")
+    s.open("/f", pid, crate::store::OpenMode::REPLACE).expect("open")
 }
 
 #[test]
@@ -75,7 +75,7 @@ fn closing_the_handle_lets_its_lock_go() {
 fn a_lock_is_on_one_file_and_by_its_owner_alone() {
     let mut s = Store::new();
     let a = opened(&mut s, A);
-    let g = s.open("/g", B, true, false, true, false, true).unwrap();
+    let g = s.open("/g", B, crate::store::OpenMode::REPLACE).unwrap();
     assert_eq!(s.lock(a, A, Lock::Exclusive), Ok(()));
     assert_eq!(s.lock(g, B, Lock::Exclusive), Ok(()), "another file is free");
     assert_eq!(s.lock(a, B, Lock::Unlocked), Err(StoreError::BadFd), "not B's handle");

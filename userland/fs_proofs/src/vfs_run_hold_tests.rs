@@ -29,7 +29,10 @@ fn one_run_holds_a_large_apps_packs_and_another_still_opens() {
     const { assert!(PER_OWNER_FDS >= 2 * LARGEST_CLOSURE, "two large apps run from one family") };
     let mut s = Store::new();
     for _ in 0..2 * LARGEST_CLOSURE {
-        s.open("/data/f", 7, true, false, false, false, true).expect("within one run's share");
+        s.open("/data/f", 7, crate::store::OpenMode::CREATE).expect("within one run's share");
     }
-    assert!(s.open("/data/f", 8, true, false, false, false, true).is_ok(), "another client still opens");
+    assert!(
+        s.open("/data/f", 8, crate::store::OpenMode::CREATE).is_ok(),
+        "another client still opens"
+    );
 }

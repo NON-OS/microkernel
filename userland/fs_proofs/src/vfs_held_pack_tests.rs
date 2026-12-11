@@ -27,7 +27,7 @@ const INSTALL: u32 = 41;
 const PACK: &str = "/linux-packs/alpine/vim.pack";
 
 fn put(s: &mut Store, path: &str, pid: u32, bytes: &[u8]) {
-    let fd = s.open(path, pid, true, false, true, false, true).expect("opens");
+    let fd = s.open(path, pid, crate::store::OpenMode::REPLACE).expect("opens");
     s.write(fd, pid, bytes).expect("writes");
     s.close(fd, pid).expect("closes");
 }
@@ -36,12 +36,12 @@ fn put(s: &mut Store, path: &str, pid: u32, bytes: &[u8]) {
 fn a_held_pack_is_neither_replaced_nor_removed_nor_written() {
     let mut s = Store::new();
     put(&mut s, PACK, INSTALL, b"v1");
-    let held = s.open(PACK, RUN, false, false, false, false, false).expect("the run opens it");
+    let held = s.open(PACK, RUN, crate::store::OpenMode::READ).expect("the run opens it");
     assert!(s.held_by_another(PACK, INSTALL));
     assert!(!s.held_by_another(PACK, RUN), "its own hold does not stop the run");
     put(&mut s, "/linux-packs/alpine/vim.pack.new", INSTALL, b"v2");
     assert!(s.held_by_another(PACK, INSTALL), "the rename the install would make is held");
-    let w = s.open(PACK, INSTALL, false, false, false, false, true).expect("opens to read");
+    let w = s.open(PACK, INSTALL, crate::store::OpenMode::WRITE).expect("opens to read");
     assert!(s.write(w, INSTALL, b"xx").is_err(), "a handle on a held pack cannot write");
     assert_eq!(s.read(held, RUN, 8).expect("reads"), b"v1");
     s.close(held, RUN).expect("the run ends");
@@ -53,7 +53,7 @@ fn a_held_pack_is_neither_replaced_nor_removed_nor_written() {
 fn a_crashed_runs_hold_goes_when_it_is_reaped() {
     let mut s = Store::new();
     put(&mut s, PACK, INSTALL, b"v1");
-    s.open(PACK, RUN, false, false, false, false, false).expect("the run opens it");
+    s.open(PACK, RUN, crate::store::OpenMode::READ).expect("the run opens it");
     assert!(s.held_by_another(PACK, INSTALL));
     s.close_ended(|pid| pid != RUN);
     assert!(!s.held_by_another(PACK, INSTALL));
@@ -63,7 +63,7 @@ fn a_crashed_runs_hold_goes_when_it_is_reaped() {
 fn the_hold_is_the_packs_alone() {
     let mut s = Store::new();
     put(&mut s, "/home/nonos/a.txt", INSTALL, b"a");
-    s.open("/home/nonos/a.txt", RUN, false, false, false, false, false).expect("opens");
+    s.open("/home/nonos/a.txt", RUN, crate::store::OpenMode::READ).expect("opens");
     assert!(!s.held_by_another("/home/nonos/a.txt", INSTALL), "any other file is as it was");
 }
 
