@@ -26,6 +26,7 @@ pub mod capsule_manifest;
 pub mod capsule_measure;
 pub mod crypto;
 pub mod crypto_capsule;
+pub mod dev_grants;
 pub mod dev_roots;
 pub mod entropy_capsule;
 pub mod hardening;

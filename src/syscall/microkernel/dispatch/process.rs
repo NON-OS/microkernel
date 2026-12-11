@@ -34,6 +34,7 @@ use crate::syscall::microkernel::battery::sys_battery_status;
 use crate::syscall::microkernel::caps_of::sys_caps_of;
 use crate::syscall::microkernel::capsule_load::sys_capsule_load;
 use crate::syscall::microkernel::capsule_verify::sys_capsule_verify;
+use crate::syscall::microkernel::dev_grant::sys_dev_grant;
 use crate::syscall::microkernel::enrol_dev_root::{sys_dev_root_confirm, sys_dev_root_request};
 use crate::syscall::microkernel::enrol_local_root::sys_dev_root_local;
 use crate::syscall::microkernel::errnos::ERRNO_INVAL;
@@ -139,6 +140,7 @@ pub(super) fn handle(nr: u64, a: Args) -> Option<i64> {
         SYS_SEAL_NOTE => sys_seal_note(a.a0, a.a1),
         SYS_PROVE_JOB => sys_prove_job(a.a0),
         SYS_LOCAL_SIGN => sys_local_sign(a.a0, a.a1, a.a2, a.a3, a.a4),
+        SYS_DEV_GRANT => sys_dev_grant(a.a0, a.a1, a.a2, a.a3, a.a4, a.a5),
         SYS_LOCAL_VERIFY => sys_local_verify(a.a0, a.a1, a.a2, a.a3, a.a4),
         SYS_APP_INSTALL => sys_app_install(a.a0, a.a1, a.a2, a.a3),
         SYS_DEV_ROOT_LOCAL => sys_dev_root_local(),

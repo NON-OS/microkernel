@@ -881,6 +881,7 @@ def syscall.contract.cap_table.admin.check
   | syscall.numbers.defs.SyscallNumber.MkSealDrop => ok none
   | syscall.numbers.defs.SyscallNumber.MkProveJob => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalSign => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDevGrant => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppInstall => ok none
   | syscall.numbers.defs.SyscallNumber.MkDevRootLocal => ok none
@@ -1119,6 +1120,7 @@ def syscall.contract.cap_table.crypto.check
   | syscall.numbers.defs.SyscallNumber.MkSealDrop => ok none
   | syscall.numbers.defs.SyscallNumber.MkProveJob => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalSign => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDevGrant => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppInstall => ok none
   | syscall.numbers.defs.SyscallNumber.MkDevRootLocal => ok none
@@ -1342,6 +1344,7 @@ def syscall.contract.cap_table.graphics.check
     | syscall.numbers.defs.SyscallNumber.MkSealDrop => ok none
     | syscall.numbers.defs.SyscallNumber.MkProveJob => ok none
     | syscall.numbers.defs.SyscallNumber.MkLocalSign => ok none
+    | syscall.numbers.defs.SyscallNumber.MkDevGrant => ok none
     | syscall.numbers.defs.SyscallNumber.MkLocalVerify => ok none
     | syscall.numbers.defs.SyscallNumber.MkAppInstall => ok none
     | syscall.numbers.defs.SyscallNumber.MkDevRootLocal => ok none
@@ -1608,6 +1611,7 @@ def syscall.contract.cap_table.mk.check
   | syscall.numbers.defs.SyscallNumber.MkSealDrop => ok none
   | syscall.numbers.defs.SyscallNumber.MkProveJob => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalSign => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDevGrant => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppInstall => ok none
   | syscall.numbers.defs.SyscallNumber.MkDevRootLocal => ok none
@@ -2004,6 +2008,7 @@ def syscall.contract.cap_table.mk_device.check
   | syscall.numbers.defs.SyscallNumber.MkSealDrop => ok none
   | syscall.numbers.defs.SyscallNumber.MkProveJob => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalSign => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDevGrant => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppInstall => ok none
   | syscall.numbers.defs.SyscallNumber.MkDevRootLocal => ok none
@@ -2272,6 +2277,7 @@ def syscall.contract.cap_table.mk_ipc.check
   | syscall.numbers.defs.SyscallNumber.MkSealDrop => ok none
   | syscall.numbers.defs.SyscallNumber.MkProveJob => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalSign => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDevGrant => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppInstall => ok none
   | syscall.numbers.defs.SyscallNumber.MkDevRootLocal => ok none
@@ -2506,6 +2512,7 @@ def syscall.contract.cap_table.mk_platform.check
   | syscall.numbers.defs.SyscallNumber.MkSealDrop => ok none
   | syscall.numbers.defs.SyscallNumber.MkProveJob => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalSign => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDevGrant => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppInstall => ok none
   | syscall.numbers.defs.SyscallNumber.MkDevRootLocal => ok none
@@ -2873,6 +2880,7 @@ def syscall.contract.cap_table.mk_proc.check
   | syscall.numbers.defs.SyscallNumber.MkSealDrop => ok none
   | syscall.numbers.defs.SyscallNumber.MkProveJob => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalSign => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDevGrant => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppInstall => ok none
   | syscall.numbers.defs.SyscallNumber.MkDevRootLocal =>
@@ -3148,6 +3156,7 @@ def syscall.contract.cap_table.mk_surface.check
   | syscall.numbers.defs.SyscallNumber.MkSealDrop => ok none
   | syscall.numbers.defs.SyscallNumber.MkProveJob => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalSign => ok none
+  | syscall.numbers.defs.SyscallNumber.MkDevGrant => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppInstall => ok none
   | syscall.numbers.defs.SyscallNumber.MkDevRootLocal => ok none
@@ -3196,7 +3205,7 @@ def syscall.contract.cap_table.mk_surface.check
   | syscall.numbers.defs.SyscallNumber.MkAcpiThermalLimit => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_trust::check]:
-    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_trust.rs', lines 24:0-70:1 -/
+    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_trust.rs', lines 24:0-76:1 -/
 def syscall.contract.cap_table.mk_trust.check
   (caps : capabilities.token.types.defs.CapabilityToken)
   (number : syscall.numbers.defs.SyscallNumber) (launcher : Bool) :
@@ -3382,6 +3391,10 @@ def syscall.contract.cap_table.mk_trust.check
   | syscall.numbers.defs.SyscallNumber.MkLocalSign =>
     let launcher1 ←
       syscall.caps.checks.system.CapabilityToken.can_local_sign caps
+    ok (some launcher1)
+  | syscall.numbers.defs.SyscallNumber.MkDevGrant =>
+    let launcher1 ←
+      capabilities.token.types.query.CapabilityToken.is_valid caps
     ok (some launcher1)
   | syscall.numbers.defs.SyscallNumber.MkLocalVerify =>
     let launcher1 ←

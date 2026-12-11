@@ -132,6 +132,7 @@ syscalls.numbers MDBG 1195525197
 syscalls.numbers MDCL 1279476813
 syscalls.numbers MDFB 1111901261
 syscalls.numbers MDFD 1145455693
+syscalls.numbers MDGR 1380402253
 syscalls.numbers MDHO 1330136141
 syscalls.numbers MDIM 1296647245
 syscalls.numbers MDIR 1380533325

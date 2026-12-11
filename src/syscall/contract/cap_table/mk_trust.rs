@@ -65,6 +65,12 @@ pub(super) fn check(
         /* Who may ask is the handler to say, by kind. */
         SyscallNumber::MkProveJob => caps.can_ipc(),
 
+        /*
+         * The consent is the code the kernel writes to the console, which no
+         * capsule can read: asking grants nothing, and confirming needs the
+         * code. A valid token is the whole requirement (dev_grants/consent.rs).
+         */
+        SyscallNumber::MkDevGrant => caps.is_valid(),
         _ => return None,
     })
 }

@@ -183,6 +183,7 @@ def abiSyscalls : List (Nat × String × String) := [
   (1145852749, "MSLD", "MkSealDrop"),
   (1112166477, "MPJB", "MkProveJob"),
   (1196641357, "MLSG", "MkLocalSign"),
+  (1380402253, "MDGR", "MkDevGrant"),
   (1180060749, "MLVF", "MkLocalVerify"),
   (1313423693, "MAIN", "MkAppInstall"),
   (1330791501, "MDRO", "MkDevRootLocal"),
@@ -396,6 +397,7 @@ def capTable : List (Nat × Req) := [
   (1145852749, (.and (.has 35) .valid)), -- MkSealDrop (mk_trust)
   (1112166477, (.and (.has 3) .valid)), -- MkProveJob (mk_trust)
   (1196641357, (.and (.has 33) .valid)), -- MkLocalSign (mk_trust)
+  (1380402253, .valid), -- MkDevGrant (mk_trust)
   (1180060749, (.and (.has 32) .valid)), -- MkLocalVerify (mk_trust)
   (1313423693, (.and (.has 30) .valid)), -- MkAppInstall (mk_trust)
   (1330791501, (.has 27)), -- MkDevRootLocal (mk_proc)
@@ -606,6 +608,7 @@ def sysMkSealPeek : Nat := 1347179341 -- MSLP
 def sysMkSealDrop : Nat := 1145852749 -- MSLD
 def sysMkProveJob : Nat := 1112166477 -- MPJB
 def sysMkLocalSign : Nat := 1196641357 -- MLSG
+def sysMkDevGrant : Nat := 1380402253 -- MDGR
 def sysMkLocalVerify : Nat := 1180060749 -- MLVF
 def sysMkAppInstall : Nat := 1313423693 -- MAIN
 def sysMkDevRootLocal : Nat := 1330791501 -- MDRO
@@ -651,8 +654,8 @@ def sysMkAcpiMeasured : Nat := 1414349133 -- MAMT
 def sysMkAcpiLoaded : Nat := 1145848141 -- MALD
 def sysMkAcpiThermalLimit : Nat := 1280590157 -- MATL
 
-/-- Syscalls in the ABI: 206; claimed by the table: 206. -/
-def abiCount : Nat := 206
-def claimedCount : Nat := 206
+/-- Syscalls in the ABI: 207; claimed by the table: 207. -/
+def abiCount : Nat := 207
+def claimedCount : Nat := 207
 
 end Formal.Data

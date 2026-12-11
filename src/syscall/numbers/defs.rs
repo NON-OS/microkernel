@@ -167,6 +167,7 @@ pub enum SyscallNumber {
     MkSealDrop = crate::syscall::abi::tag4(b"MSLD"),
     MkProveJob = crate::syscall::abi::tag4(b"MPJB"),
     MkLocalSign = crate::syscall::abi::tag4(b"MLSG"),
+    MkDevGrant = crate::syscall::abi::tag4(b"MDGR"),
     MkLocalVerify = crate::syscall::abi::tag4(b"MLVF"),
     MkAppInstall = crate::syscall::abi::tag4(b"MAIN"),
     MkDevRootLocal = crate::syscall::abi::tag4(b"MDRO"),

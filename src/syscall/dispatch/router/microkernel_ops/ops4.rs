@@ -59,6 +59,7 @@ pub(super) fn matches(nr: SyscallNumber) -> bool {
             | MkSealDrop
             | MkProveJob
             | MkLocalSign
+            | MkDevGrant
             | MkLocalVerify
             | MkAppInstall
             | MkDevRootLocal

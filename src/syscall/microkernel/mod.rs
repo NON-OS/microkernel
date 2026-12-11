@@ -66,6 +66,7 @@ pub mod workbench_consent;
 pub mod workbench_of;
 mod local_image;
 pub mod local_sign;
+pub mod dev_grant;
 pub mod local_verify;
 pub mod log_tail;
 pub mod boot_census;

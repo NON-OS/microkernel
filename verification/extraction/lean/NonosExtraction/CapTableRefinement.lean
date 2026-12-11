@@ -213,6 +213,7 @@ theorem is_allowed_is_the_model (t : Token) (h : t.expires_at_ms = none) (n : Sy
   | .MkSealDrop => row_MkSealDrop t h l
   | .MkProveJob => row_MkProveJob t h l
   | .MkLocalSign => row_MkLocalSign t h l
+  | .MkDevGrant => row_MkDevGrant t h l
   | .MkLocalVerify => row_MkLocalVerify t h l
   | .MkAppInstall => row_MkAppInstall t h l
   | .MkDevRootLocal => row_MkDevRootLocal t h l

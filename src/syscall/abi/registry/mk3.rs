@@ -51,6 +51,7 @@ pub(super) const ENTRIES: &[AbiEntry] = &[
     e(b"MSLD", SyscallNumber::MkSealDrop, "MkSealDrop"),
     e(b"MPJB", SyscallNumber::MkProveJob, "MkProveJob"),
     e(b"MLSG", SyscallNumber::MkLocalSign, "MkLocalSign"),
+    e(b"MDGR", SyscallNumber::MkDevGrant, "MkDevGrant"),
     e(b"MLVF", SyscallNumber::MkLocalVerify, "MkLocalVerify"),
     e(b"MAIN", SyscallNumber::MkAppInstall, "MkAppInstall"),
     e(b"MDRO", SyscallNumber::MkDevRootLocal, "MkDevRootLocal"),

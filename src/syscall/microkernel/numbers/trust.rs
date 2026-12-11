@@ -32,6 +32,7 @@ pub const SYS_SEAL_NOTE: u64 = tag4(b"MSNT");
 pub const SYS_PROVE_JOB: u64 = tag4(b"MPJB");
 /// Mint a trailer for something this machine is installing.
 pub const SYS_LOCAL_SIGN: u64 = tag4(b"MLSG");
+pub const SYS_DEV_GRANT: u64 = tag4(b"MDGR");
 /// Ask whether an image is proved under a root this machine trusts.
 pub const SYS_LOCAL_VERIFY: u64 = tag4(b"MLVF");
 /// Ask for a distribution package to be installed.
