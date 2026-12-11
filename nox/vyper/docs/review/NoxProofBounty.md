@@ -59,7 +59,7 @@ to fail by withheld reveals (J4), still returns all to the poster. Test:
 A sealed bounty whose poster does not seal, or seals bytes the jurors
 cannot use (only the wrap lengths are checked), defaults to the revealed
 claimants: they share the reward, and the jury fee is burned when the
-jury also failed (`710382629`). Tests:
+jury also failed (review T1). Tests:
 `test_an_unsealed_sealed_bounty_defaults_to_its_claimants`,
 `test_a_failed_jury_on_an_unsealed_bounty_defaults_and_burns_the_fee`,
 `test_a_sealed_bounty_follows_the_seal_failed_bit`.
@@ -68,7 +68,7 @@ jury also failed (`710382629`). Tests:
 
 A shared reward or fee is floored per recipient and the remainder is
 burned with `burn` on the token, or all of it when there is no
-recipient; no treasury is named since `710382629`. Nothing pays more
+recipient; no treasury is named since review T1. Nothing pays more
 than was held (`test_bounty_invariant.py`).
 
 ### P5 (Note) Claim locks are released on every close

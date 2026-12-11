@@ -94,8 +94,8 @@ what makes a slash final, and it is also what makes B10 permanent.
 `_distribute` raises the index by the floor of pot times ACC over the
 active bond and sets aside the ceiling of what that index owes, which is
 at most the pot; the rest stays undistributed for the next call. With no
-active bond the pot is burned with `burn` on the token, since
-`710382629`; no treasury is named. Debts round up, so a harvest never
+active bond the pot is burned with `burn` on the token (review T1);
+no treasury is named. Debts round up, so a harvest never
 takes more than was set aside (`Reward.lean`, `pending_le_owed`; the
 halmos slash checks are carried by these theorems,
 `tests/test_carried_checks.py`). Tests: `tests/test_bond_reward.py`,
