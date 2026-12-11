@@ -19,7 +19,9 @@
 
 pub mod args;
 pub mod boot;
+pub mod code;
 pub mod pci;
 pub mod rate;
 pub mod records;
+pub mod sent;
 pub mod smbios;

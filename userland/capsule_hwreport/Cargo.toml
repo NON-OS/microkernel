@@ -21,6 +21,8 @@ path = "src/main.rs"
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_hwreport = { path = "../nonos_hwreport" }
 hwreport_seal = { path = "../hwreport_seal" }
+# the wire of the fetch, for --send: the receipt handed to nonos.prove.fetch.
+nonos_proof_abi = { path = "../nonos_proof_abi" }
 
 [profile.release]
 panic = "abort"

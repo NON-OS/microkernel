@@ -93,11 +93,37 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos-attest-path"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+]
+
+[[package]]
+name = "nonos-device-attest"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "nonos-attest-path",
+ "nonos-stark",
+ "stark_proofs",
+]
+
+[[package]]
+name = "nonos-stark"
+version = "0.1.0"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#a47d23ae969e23b5f841e30b49a1d483a80a6b02"
+dependencies = [
+ "blake3",
+]
+
+[[package]]
 name = "nonos_capsule_hwreport"
 version = "0.1.0"
 dependencies = [
  "hwreport_seal",
  "nonos_hwreport",
+ "nonos_proof_abi",
  "nonos_userland_libc",
 ]
 
@@ -106,10 +132,28 @@ name = "nonos_hwreport"
 version = "0.1.0"
 
 [[package]]
+name = "nonos_proof_abi"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "nonos-device-attest",
+ "nonos-stark",
+ "nox_verify",
+]
+
+[[package]]
 name = "nonos_userland_libc"
 version = "0.3.0"
 dependencies = [
  "linked_list_allocator",
+]
+
+[[package]]
+name = "nox_verify"
+version = "0.1.0"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#a47d23ae969e23b5f841e30b49a1d483a80a6b02"
+dependencies = [
+ "nonos-stark",
 ]
 
 [[package]]
@@ -137,4 +181,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5b9eb1a2f4c41445a3a0ff9abc5221c5fcd28e1f13cd7c0397706f9ac938ddb0"
 dependencies = [
  "lock_api",
+]
+
+[[package]]
+name = "stark_proofs"
+version = "0.1.0"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#a47d23ae969e23b5f841e30b49a1d483a80a6b02"
+dependencies = [
+ "nonos-stark",
 ]

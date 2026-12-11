@@ -23,6 +23,7 @@ use alloc::string::String;
 
 use hwreport_seal::Refused;
 
+use crate::failed_send::SendFailed;
 use crate::pure::args;
 
 pub enum Failed {
@@ -49,6 +50,8 @@ pub enum Failed {
     QuoteLength(usize),
     Bundle(Refused),
     Output(i64),
+    /// `--send` ended without the receipt sent (failed_send.rs).
+    Send(SendFailed),
 }
 
 impl Failed {
@@ -65,6 +68,7 @@ impl Failed {
             Failed::Quote(_) | Failed::QuoteLength(_) => 5,
             Failed::Bundle(_) => 6,
             Failed::Output(_) => 7,
+            Failed::Send(_) => 8,
         }
     }
 
@@ -74,6 +78,7 @@ impl Failed {
         let words = self.words();
         match (self, self.detail()) {
             (Failed::Bundle(r), _) => format!("hwreport: {words} ({r:?})\n"),
+            (Failed::Send(f), _) => format!("hwreport: {}\n", f.message()),
             (_, Some(d)) => format!("hwreport: {words} ({d})\n"),
             (_, None) => format!("hwreport: {words}\n"),
         }
@@ -98,8 +103,12 @@ impl Failed {
     fn words(&self) -> &'static str {
         match self {
             Failed::Argv(_) => "the kernel would not give the arguments",
-            Failed::Args(args::Refused::Unknown) => "unknown argument; it takes none, or --seal",
-            Failed::Args(args::Refused::TooMany) => "too many arguments; it takes none, or --seal",
+            Failed::Args(args::Refused::Unknown) => {
+                "unknown argument; it takes none, --seal or --send"
+            }
+            Failed::Args(args::Refused::TooMany) => {
+                "too many arguments; it takes none, --seal or --send"
+            }
             Failed::SealToTerminal => "a receipt is written to a file: hwreport --seal > receipt",
             Failed::Heap => "no memory for the bandwidth buffer",
             Failed::ProcStat(_) => "the kernel would not give the boot flags",
@@ -114,6 +123,7 @@ impl Failed {
             Failed::QuoteLength(_) => "the quote came back longer than its buffer",
             Failed::Bundle(_) => "the receipt would not assemble",
             Failed::Output(_) => "the output would not take the bytes",
+            Failed::Send(_) => "the receipt was not sent",
         }
     }
 }

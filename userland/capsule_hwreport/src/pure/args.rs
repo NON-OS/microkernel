@@ -16,23 +16,27 @@
 
 //! What the command line asks for. `hwreport` writes the report to its
 //! output; `hwreport --seal` writes the receipt, the report and the TPM
-//! quote over it. Anything else is refused by name.
+//! quote over it; `hwreport --send` seals it and, once the person types the
+//! code the console shows, hands it to nonos.prove.fetch to carry over Nym
+//! or Tor. Anything else is refused by name.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Ask {
     Report,
     Seal,
+    Send,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Refused {
-    /// A word that is not `--seal`.
+    /// A word that is not `--seal` or `--send`.
     Unknown,
     /// More than one word after the name of the program.
     TooMany,
 }
 
 pub const SEAL: &[u8] = b"--seal";
+pub const SEND: &[u8] = b"--send";
 
 /// The argv as the kernel hands it over: NUL-separated, the program name
 /// first. Empty words, as a trailing NUL leaves, are not arguments.
@@ -45,6 +49,7 @@ pub fn ask(argv: &[u8]) -> Result<Ask, Refused> {
     match first {
         None => Ok(Ask::Report),
         Some(w) if w == SEAL => Ok(Ask::Seal),
+        Some(w) if w == SEND => Ok(Ask::Send),
         Some(_) => Err(Refused::Unknown),
     }
 }

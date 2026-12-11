@@ -23,7 +23,7 @@ use crate::pure::boot::{
 };
 use crate::pure::pci::{function, Record, BUS_KIND_PCI, FLAG_CLAIMED, FLAG_EXTERNAL};
 
-const WORDS: [&[u8]; 5] = [b"", b"--seal", b"--sea", b"--seal ", b"x"];
+const WORDS: [&[u8]; 7] = [b"", b"--seal", b"--sea", b"--seal ", b"x", b"--send", b"--sen"];
 
 #[test]
 fn every_argv_of_up_to_three_words() {
@@ -45,6 +45,7 @@ fn every_argv_of_up_to_three_words() {
                 let want = match args.as_slice() {
                     [] => Ok(Ask::Report),
                     [w] if **w == b"--seal" => Ok(Ask::Seal),
+                    [w] if **w == b"--send" => Ok(Ask::Send),
                     [_] => Err(Refused::Unknown),
                     _ => Err(Refused::TooMany),
                 };

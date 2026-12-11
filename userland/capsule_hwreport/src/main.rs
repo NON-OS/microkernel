@@ -19,18 +19,23 @@
 
 //! hwreport: the hardware report of the machine, and with `--seal` its receipt,
 //! the report and the quote of the TPM over it (docs/hardware/hwreport.md). It
-//! writes to its launcher and sends nothing anywhere: a receipt leaves the
-//! machine only once the person says yes on the trusted console path,
-//! which is not built yet.
+//! writes to its launcher. With `--send` it seals the receipt and hands it
+//! to nonos.prove.fetch, but a receipt leaves the machine only once the
+//! person types the code the kernel showed on the console, and the carrier
+//! takes that approval from the kernel itself.
 
 extern crate alloc;
 
+mod carrier;
 mod failed;
+mod failed_send;
 mod gather;
 mod out;
 mod pure;
 mod read;
 mod seal;
+mod send;
+mod typed;
 
 use alloc::vec;
 
@@ -71,6 +76,7 @@ fn run() -> Result<(), Failed> {
     let bytes = match wanted {
         Ask::Report => report,
         Ask::Seal => seal::receipt(&report)?,
+        Ask::Send => return send::send(&report),
     };
     out::all(&bytes).map_err(Failed::Output)
 }
