@@ -1,0 +1,96 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! An M5-shaped ADT with two DARTs, damaged by the byte edits of the input, or
+//! the input itself: the ADT, the machine and its DARTs are read without a
+//! panic; every mapper kept is on a kept DART, below its 256 streams, with
+//! a phandle no other mapper has; and the tree of the kernel written from the
+//! machine reads back, by the finder of the kernel, as exactly the windows
+//! the stage kept, none claimed coherent.
+
+#![no_main]
+
+use std::sync::OnceLock;
+
+use apple_stage1_proofs::adt::Adt;
+use apple_stage1_proofs::adt_dart::{PHANDLE_BASE, STREAMS};
+use apple_stage1_proofs::arch::fdt::find::dart as kernel_dart;
+use apple_stage1_proofs::arch::fdt::parser::Fdt;
+use apple_stage1_proofs::fixture::*;
+use apple_stage1_proofs::kernel_tree::{self, Plan};
+use apple_stage1_proofs::machine;
+use libfuzzer_sys::fuzz_target;
+
+const PLAN: Plan = Plan { reserved: (0x100_0000_0000, 0x40_0000), spin_table: 0x100_0010_0000 };
+
+fn seed() -> &'static [u8] {
+    static SEED: OnceLock<Vec<u8>> = OnceLock::new();
+    SEED.get_or_init(|| {
+        let mapper = |n: &str, p: u32, s: u32| {
+            let props = vec![
+                ("compatible", strs(&["iommu-mapper"])),
+                ("AAPL,phandle", u32v(p)),
+                ("reg", u32v(s)),
+            ];
+            node(n, props, vec![])
+        };
+        let dart = |n: &str, at: u64, m: Vec<N>| {
+            let props = vec![
+                ("compatible", strs(&["dart,t8110"])),
+                ("reg", u64s(&[at, 0x4000])),
+                ("vm-base", u32v(0)),
+            ];
+            node(n, props, m)
+        };
+        let mut t = m5_tree();
+        at(&mut t, &["arm-io"]).children.extend([
+            dart("dart-usb0", 0x8f00_0000, vec![mapper("mapper-usb0", 0x50, 1)]),
+            dart("dart-mtp", 0x7480_0000, vec![mapper("a", 0x51, 0), mapper("b", 0x52, 5)]),
+        ]);
+        bytes(&t)
+    })
+}
+
+fuzz_target!(|data: &[u8]| {
+    let Some((&mode, edits)) = data.split_first() else { return };
+    let blob = if mode & 1 == 0 {
+        let mut b = seed().to_vec();
+        for e in edits.chunks_exact(3) {
+            let at = usize::from(u16::from_le_bytes([e[0], e[1]])) % b.len();
+            b[at] = e[2];
+        }
+        b
+    } else {
+        edits.to_vec()
+    };
+    let Ok(adt) = Adt::new(&blob) else { return };
+    let Ok(m) = machine::read(&adt) else { return };
+    let Ok(darts) = &m.darts else { return };
+    for (i, mp) in darts.mappers[..darts.mapper_count].iter().flatten().enumerate() {
+        assert!(mp.dart < darts.count && u32::from(mp.stream) < STREAMS && mp.phandle != 0);
+        let earlier = darts.mappers[..i].iter().flatten();
+        assert!(earlier.clone().all(|e| e.phandle != mp.phandle), "a mapper phandle twice");
+    }
+    let (mut out, mut strings) = (vec![0u8; 65536], vec![0u8; 4096]);
+    let Ok(len) = kernel_tree::write(&m, &PLAN, &mut out, &mut strings) else { return };
+    let fdt = Fdt::from_bytes(&out[..len]).expect("the stage's own tree parses");
+    let k = kernel_dart::find(&fdt).expect("the kernel takes every DART the stage kept");
+    let kept: Vec<(u64, u64)> =
+        darts.units[..darts.count].iter().flatten().map(|d| (d.base, d.size)).collect();
+    let got: Vec<(u64, u64)> = k.iter().map(|d| (d.base, d.size)).collect();
+    assert_eq!(got, kept);
+    assert!(k.iter().enumerate().all(|(i, d)| d.phandle == PHANDLE_BASE + i as u32 && !d.coherent));
+});

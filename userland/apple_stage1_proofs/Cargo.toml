@@ -21,5 +21,9 @@ nonos-attest-path = { path = "../../nonos-attest-path" }
 nonos-mldsa65 = { path = "../../nonos-mldsa65" }
 
 # The image checks of the loader name dev-attest, which this crate never has.
+[features]
+# The synthetic M5 tree, for the seed of the fuzz crate.
+fixture = []
+
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("dev-attest"))'] }

@@ -547,6 +547,10 @@
     {
       "crate": "userland/world_record",
       "target": "world_recon"
+    },
+    {
+      "crate": "userland/apple_stage1_proofs",
+      "target": "adt_dart"
     }
   ],
   "not_in_ci": [

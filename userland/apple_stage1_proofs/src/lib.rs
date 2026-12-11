@@ -7,6 +7,10 @@
 pub mod admitted;
 #[path = "../../../nonos-apple-stage1/src/adt.rs"]
 pub mod adt;
+#[path = "../../../nonos-apple-stage1/src/adt_dart.rs"]
+pub mod adt_dart;
+#[path = "../../../nonos-apple-stage1/src/adt_dart_types.rs"]
+pub mod adt_dart_types;
 #[path = "../../../nonos-apple-stage1/src/boot_args.rs"]
 pub mod boot_args;
 #[path = "../../../nonos-apple-stage1/src/carry.rs"]
@@ -23,6 +27,8 @@ pub mod kernel_check;
 pub mod kernel_load;
 #[path = "../../../nonos-apple-stage1/src/kernel_tree.rs"]
 pub mod kernel_tree;
+#[path = "../../../nonos-apple-stage1/src/kernel_tree_dart.rs"]
+pub mod kernel_tree_dart;
 #[path = "../../../nonos-apple-stage1/src/machine.rs"]
 pub mod machine;
 #[path = "../../../nonos-apple-stage1/src/mmu.rs"]
@@ -67,7 +73,7 @@ pub mod memory {
     }
 }
 
-#[cfg(test)]
-mod fixture;
+#[cfg(any(test, feature = "fixture"))]
+pub mod fixture;
 #[cfg(test)]
 mod tests;
