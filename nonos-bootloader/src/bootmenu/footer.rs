@@ -24,7 +24,7 @@ use crate::display::ink::palette::{BORDER, CYAN, TEXT_2, TEXT_3};
 use crate::display::ink::{label, label_width, metrics, round_rect, Style};
 use crate::display::text::Text;
 
-const KEYS: &[u8] = b"\x18\x19 SELECT   1-8 JUMP   ENTER START   ESC HOLD";
+const KEYS: &[u8] = b"\x18\x19 SELECT   ENTER START   T TEXT   C CONTRAST   M MOTION";
 
 /// `remaining_s` of `total_s` left; zero once the person has pressed a key.
 pub(super) fn draw_footer(l: &Layout, remaining_s: u32, total_s: u32, default: usize) {

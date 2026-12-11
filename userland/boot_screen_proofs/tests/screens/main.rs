@@ -25,6 +25,7 @@ mod ink;
 mod kern;
 mod ledger;
 mod live;
+mod look;
 mod menu;
 mod menu_frame;
 mod menu_update;

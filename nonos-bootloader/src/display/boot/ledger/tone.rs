@@ -15,24 +15,68 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The tones of the ledger: white at a few opacities over the black field,
-//! as opaque colours, and the fade a line arrives with.
+//! as opaque colours, the high contrast set when the look asks for it, and
+//! the fade a line arrives with.
 
+use crate::display::look::contrast;
 use nonos_brand_spec::grid::frame::{white, HAIRLINE_PERCENT, MARK_PERCENT, TELEMETRY_PERCENT};
+use nonos_brand_spec::palette::{high_contrast as hc, BAD};
 
 /// The VERIFIED line.
-pub const WHITE: u32 = white(100);
+pub fn whole() -> u32 {
+    white(100)
+}
+
 /// Values: hashes, counts, the remedy.
-pub const VALUE: u32 = white(92);
+pub fn value() -> u32 {
+    if contrast() {
+        hc::TEXT
+    } else {
+        white(92)
+    }
+}
+
 /// Labels and times.
-pub const LABEL: u32 = white(55);
+pub fn label() -> u32 {
+    if contrast() {
+        hc::TEXT_2
+    } else {
+        white(55)
+    }
+}
+
 /// The telemetry row and the hint.
-pub const FAINT: u32 = white(TELEMETRY_PERCENT);
+pub fn faint() -> u32 {
+    if contrast() {
+        hc::TEXT_3
+    } else {
+        white(TELEMETRY_PERCENT)
+    }
+}
+
 /// Registration marks.
-pub const REGISTER: u32 = white(MARK_PERCENT);
+pub fn register() -> u32 {
+    white(MARK_PERCENT)
+}
+
 /// The zero before its fill reaches it.
-pub const GHOST: u32 = white(12);
+pub fn ghost() -> u32 {
+    white(if contrast() { 35 } else { 12 })
+}
+
 /// The column hairlines.
-pub const HAIRLINE: u32 = white(HAIRLINE_PERCENT);
+pub fn hairline() -> u32 {
+    white(HAIRLINE_PERCENT)
+}
+
+/// A refusal.
+pub fn bad() -> u32 {
+    if contrast() {
+        hc::BAD
+    } else {
+        BAD
+    }
+}
 
 /// `c` faded toward the black field to `k` / 1024 of its light.
 pub fn fade(c: u32, k: u32) -> u32 {

@@ -42,7 +42,8 @@ pub fn class() -> usize {
     let (w, h) = get_dimensions();
     let by_h = [900, 1000, 1700].iter().filter(|&&t| h >= t).count();
     let by_w = [1200, 1700, 2500].iter().filter(|&&t| w >= t).count();
-    by_h.min(by_w)
+    /* Large text: one class up, as far as the faces go. */
+    (by_h.min(by_w) + crate::display::look::large() as usize).min(3)
 }
 
 pub fn face_of(s: Style) -> Option<Face> {

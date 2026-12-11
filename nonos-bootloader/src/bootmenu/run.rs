@@ -23,8 +23,9 @@ use super::keys::{apply, default_index};
 use super::nav::Nav;
 use super::render::render;
 use super::state::{Dirty, Frame};
-use crate::boot_entry::{dma_consent, write_dma_consent};
+use crate::boot_entry::{dma_consent, write_dma_consent, write_look};
 use crate::display::gop::is_initialized;
+use crate::display::look::{still, toggle};
 use crate::menu::MenuAction;
 use crate::{loader::file::boot_device, security::SecurityContext};
 
@@ -48,7 +49,9 @@ pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext) -> MenuAction {
     let consent = dma_consent(st.runtime_services());
     let mut f = Frame::new(default, TIMEOUT_S, sec, boot_device(st.boot_services()), consent);
     render(&f, Dirty::All);
-    intro(st.boot_services());
+    if !still() {
+        intro(st.boot_services());
+    }
     f.intro = false;
     let (mut ticks, mut counting, mut dirty) = (0u32, true, Some(Dirty::All));
     loop {
@@ -84,6 +87,11 @@ pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext) -> MenuAction {
                 dirty = Some(Dirty::All);
             }
             None => {}
+        }
+        /* The look belongs to the person too: kept if the firmware keeps it. */
+        if let Nav::Look(bit) = nav {
+            let _ = write_look(st.runtime_services(), toggle(bit));
+            dirty = Some(Dirty::All);
         }
         if counting && !matches!(nav, Nav::None) {
             counting = false;

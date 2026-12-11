@@ -29,7 +29,7 @@ pub(super) fn apply(nav: Nav, sel: &mut usize) -> Option<Pick> {
         Nav::First => *sel = 0,
         Nav::Last => *sel = n - 1,
         Nav::Jump(i) if i < n => *sel = i,
-        Nav::Jump(_) | Nav::Stop | Nav::None => {}
+        Nav::Jump(_) | Nav::Look(_) | Nav::Stop | Nav::None => {}
     }
     None
 }
