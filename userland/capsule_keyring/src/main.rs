@@ -19,6 +19,7 @@
 
 extern crate alloc;
 
+mod allowance;
 mod entropy;
 mod gitcred;
 mod lock;

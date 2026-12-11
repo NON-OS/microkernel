@@ -21,9 +21,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_allowance"
+version = "0.1.0"
+
+[[package]]
 name = "nonos_capsule_keyring"
 version = "0.3.0"
 dependencies = [
+ "nonos_allowance",
  "nonos_gitcred",
  "nonos_hd",
  "nonos_lock",

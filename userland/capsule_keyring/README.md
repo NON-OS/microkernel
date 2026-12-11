@@ -42,7 +42,7 @@ keyring -- resolve_caller --> in-memory store, 128 keys, 16 per owner
 
 ## Interface contract
 
-35 ops, all listed in `ALL` in `src/protocol/ops.rs`, where a const assertion
+38 ops, all listed in `ALL` in `src/protocol/ops.rs`, where a const assertion
 (`all_distinct`) fails the build if two share a code. They are served by
 `src/server/dispatch.rs`:
 
@@ -60,6 +60,7 @@ keyring -- resolve_caller --> in-memory store, 128 keys, 16 per owner
 | `OP_SIGN_NOX_RECEIPT` (11), `OP_SIGN_NOX_APPROVE` (12) | retired: EINVAL. Both signed for the retired, upgradeable ReceiptSettlement proxy; the numbers stay reserved (`src/protocol/retired.rs`) |
 | `OP_SIGN_ETH_TRANSFER` (13), `OP_SIGN_NOX_TRANSFER` (18) | retired: EINVAL. Each signed a plain transfer for any caller and no part of the OS asked for either; the numbers stay reserved |
 | `OP_LOCK_SET` (32), `OP_LOCK_CHECK` (33), `OP_LOCK_LOAD` (34), `OP_LOCK_STATE` (35) | the passphrase verifier of the lock screen; see below |
+| `OP_ALLOW` (50), `OP_SPEND` (51), `OP_REFUSED` (52) | agent allowances: what an agent may pay in NOX and to whom; see below |
 
 Creating, importing and signing go only to the names that use them
 (`src/protocol/callers.rs`, asked by `src/server/key_gate.rs` before any
@@ -115,6 +116,32 @@ disk; the keyring keeps nothing. The gate is `src/protocol/lock_callers.rs`,
 apart from the creators of the key store, since these callers own no keys. The
 the heap of keyring is 16 MiB plus 68 MiB for the work area; when that much is not
 to be had it starts with 16 MiB and a set or check answers `E_NOMEM`.
+
+### Agent allowances (50 to 52)
+
+An agent the forge runs pays NOX only through the keyring, and only within
+the allowance its owner gave it (`src/allowance.rs`, handlers in
+`src/server/handlers/agent.rs`, table, log and wire in
+`userland/nonos_allowance`). An allowance names the agent (32 bytes, the
+hash its box and task go by), the owner key it pays from, a limit in NOX
+smallest unit and one to sixteen recipients; at most 32 agents hold one.
+
+| Op | Callers | Body after `pid u32` | Answer |
+|---|---|---|---|
+| `OP_ALLOW` | the windows of the wallet | `agent[32], key u32, limit u128, count u8, recipient[20] x count` | none; an agent allowed again keeps what it spent |
+| `OP_SPEND` | `app.forge` | `agent[32]`, then `OP_SIGN_TX` frame from its chain id on | the signed transaction |
+| `OP_REFUSED` | the windows of the wallet, `app.forge` | `from u32` | `count u8`, then `number u32, agent[32], recipient[20], amount u128, why u8` for each refusal numbered `from` or later |
+
+`OP_SPEND` signs only a NOX payment: a transaction to the NOX token contract
+of its chain (`nonos_nox_config`), worth no ether, whose data is exactly
+`transfer(address,uint256)`. The allowance must name its recipient and have
+the amount left under its limit; then it is signed with the key of the owner, as
+the owner, and only once signed is it counted. A payment refused for what it
+asked is answered `ENOENT` (no allowance), `EACCES` (a recipient not named),
+`EDQUOT` (past the limit) or `EINVAL` (not a NOX transfer), and kept in the
+refusal log, the newest 64, numbered so a reader that kept the last number
+knows what it missed. Allowances last the run of the keyring. The gate is
+`src/protocol/allowance_callers.rs`; the proofs are `userland/allowance_proofs`.
 
 ### `OP_SIGN_TYPED_DATA` (30)
 

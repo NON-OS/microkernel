@@ -26,6 +26,8 @@ nonos_vault = { path = "../nonos_vault" }
 # The verifier of the lock screen, its record and the wire (src/lock/).
 nonos_lock = { path = "../nonos_lock" }
 nonos_gitcred = { path = "../nonos_gitcred" }
+# Agent allowances: their table, refusal log and wire (src/allowance.rs).
+nonos_allowance = { path = "../nonos_allowance" }
 nonos_hd = { path = "../nonos_hd" }
 # The typed-data table structs, domains and verifying contracts (D12).
 nonos_nox_config = { path = "../nonos_nox_config" }

@@ -31,6 +31,7 @@ pub fn dispatch(
     store: &mut Store,
     lock: &mut crate::lock::Lock,
     creds: &mut crate::gitcred::Table,
+    agents: &mut crate::allowance::Agents,
     req: Request<'_>,
     sender_pid: u32,
 ) -> Vec<u8> {
@@ -53,6 +54,12 @@ pub fn dispatch(
             return encode_response(req.seq, EACCES, &[]);
         }
         return crate::gitcred::handle(creds, req, sender_pid);
+    }
+    if nonos_allowance::wire::OPS.contains(&req.op) {
+        if !crate::protocol::allowance_may_ask(req.op, sender_pid, super::registry::owner_of) {
+            return encode_response(req.seq, EACCES, &[]);
+        }
+        return handlers::agent(agents, store, req, sender_pid);
     }
     if !super::key_gate::allowed(req.op, sender_pid) {
         return encode_response(req.seq, EACCES, &[]);

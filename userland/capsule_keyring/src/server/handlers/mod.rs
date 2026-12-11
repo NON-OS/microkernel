@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod agent;
 mod count;
 mod delete;
 mod list;
@@ -42,6 +43,7 @@ mod wallet_generate_hd;
 mod wallet_import;
 mod wallet_recover;
 
+pub(super) use agent::agent;
 pub(super) use count::count;
 pub(super) use delete::delete;
 pub(super) use list::list;

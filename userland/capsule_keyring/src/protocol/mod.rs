@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod allowance_callers;
 mod callers;
 mod decode;
 mod distinct;
@@ -27,6 +28,7 @@ mod retired;
 mod types;
 mod types_guard;
 
+pub use allowance_callers::allowance_may_ask;
 pub use callers::{may_ask, CREATORS};
 pub use decode::decode_request;
 
