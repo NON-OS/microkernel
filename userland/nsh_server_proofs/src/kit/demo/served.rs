@@ -27,13 +27,15 @@ use nsh_server::Event as S;
 pub enum Served {
     /// `/bin/sh`, and the input not yet ended by a line end.
     Sh(Vec<u8>),
-    Nonos(Behind),
+    /// Boxed: the editor state of the shell is over a kilobyte, and a `/bin/sh`
+    /// session should not carry that much unused.
+    Nonos(Box<Behind>),
 }
 
 impl Served {
     pub fn new(nonos: bool) -> Self {
         if nonos {
-            Served::Nonos(Behind::default())
+            Served::Nonos(Box::default())
         } else {
             Served::Sh(Vec::new())
         }
