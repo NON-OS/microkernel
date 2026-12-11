@@ -8,6 +8,7 @@ or changing it.
 |---|---|
 | [overview.md](overview.md) | What Tide is, where it runs, and which crates make it |
 | [design.md](design.md) | How a wave runs a model, and why results do not depend on the batch, the thread count or the CPU class |
+| [measured.md](measured.md) | Speed changes measured against the engine before them and against llama.cpp: those kept and those set aside, with the numbers |
 | [interfaces.md](interfaces.md) | What Tide offers callers and what it needs from its host |
 | [records.md](records.md) | What a receipt and an inference record bind, and how a second machine re-runs a record |
 | [operations.md](operations.md) | How to build, test, run and measure it, with the current figures |
