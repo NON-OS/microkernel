@@ -28,5 +28,6 @@ mod tests_into;
 mod tests_kept_roots;
 mod tests_out;
 mod tests_spawn;
+mod tests_spawn_release;
 mod tests_surface;
 mod tests_wire;
