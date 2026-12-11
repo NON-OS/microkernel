@@ -21,7 +21,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_proc_stat, ProcStatHeader};
+use nonos_libc::{slice::bytes::proc_stat_into, ProcStatHeader};
 
 use super::notes;
 use super::types::{ENTRY_LEN, HEADER_LEN, MAX_PROCS};
@@ -36,7 +36,7 @@ impl State {
     pub fn refresh(&mut self) {
         self.refreshes = self.refreshes.wrapping_add(1);
         let mut buf = vec![0u8; HEADER_LEN + MAX_PROCS * ENTRY_LEN];
-        let written = mk_proc_stat(buf.as_mut_ptr(), MAX_PROCS as u32);
+        let written = proc_stat_into(&mut buf[..]);
         if written <= 0 {
             // Rows from an earlier read would sit under a strip that calls the
             // table live, and a kill could be armed on a process no longer
