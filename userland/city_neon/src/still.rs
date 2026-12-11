@@ -46,12 +46,15 @@ pub struct Still {
     owner: Vec<u32>,
     /// The flicker tick of each tower, modulo 7, as the scene shows it.
     ticks: Vec<u8>,
+    /// The sea under the sky, kept for the view (sea.rs).
+    pub sea: super::sea::Sea,
 }
 
 /// The pixel of `g` a sprite box pixel `at` lands on, its foot at `foot`.
 fn spot(s: &Sprite, g: &Gbuf, foot: (i64, i64), at: (i64, i64)) -> Option<usize> {
     let (x, y) = (foot.0 + s.d.0 + at.0, foot.1 + s.d.1 + at.1);
-    (x >= 0 && y >= 0 && (x as usize) < g.w && (y as usize) < g.h).then(|| y as usize * g.w + x as usize)
+    (x >= 0 && y >= 0 && (x as usize) < g.w && (y as usize) < g.h)
+        .then(|| y as usize * g.w + x as usize)
 }
 
 /// The frame pixels sprite `s` covers, its foot at `foot`.
@@ -74,7 +77,14 @@ fn lay_owned(s: &Sprite, g: &mut Gbuf, owner: &mut [u32], mark: u32, foot: (i64,
 
 /// Move `s` flicker from tick `from` to tick `to` where it holds `g`:
 /// first every pixel `from` changed back to the base, then `to` laid on.
-fn repatch(s: &Sprite, g: &mut Gbuf, owner: &[u32], mark: u32, foot: (i64, i64), (from, to): (u8, u8)) {
+fn repatch(
+    s: &Sprite,
+    g: &mut Gbuf,
+    owner: &[u32],
+    mark: u32,
+    foot: (i64, i64),
+    (from, to): (u8, u8),
+) {
     for pass in [from, to] {
         for f in s.flicker.iter().filter(|f| f.tick == pass) {
             let at = (f.at.0 as i64, f.at.1 as i64);

@@ -128,7 +128,7 @@ impl Neon {
         self.agents = super::marks::agents(&people, &view);
         self.names = super::marks::names(city, &view);
         street_lights(&mut self.g, &view, &tiles, city.power.load_permille, deco);
-        super::sea::sea(&mut self.g, &view);
+        self.still.sea.lay(&mut self.g, &view);
         self.lit.light(&self.g, self.focus, &mut self.out);
     }
 }

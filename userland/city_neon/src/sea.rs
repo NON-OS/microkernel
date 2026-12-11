@@ -19,6 +19,8 @@
 //! towers mirror in it. Worked per pixel back through the projection, so it
 //! costs the same at every distance.
 
+use alloc::vec::Vec;
+
 use super::gbuf::{kind, Gbuf};
 use super::harbour::water;
 use super::iso::{depth, View};
@@ -26,24 +28,51 @@ use super::palette::{mix, scale, NIGHT};
 
 /// Fills every pixel still showing sky with the sea under it.
 pub fn sea(g: &mut Gbuf, view: &View) {
+    for i in 0..g.w * g.h {
+        if g.kind[i] == kind::SKY {
+            let (depth, albedo, emit) = texel(view, i % g.w, i / g.w);
+            (g.depth[i], g.kind[i], g.albedo[i], g.emit[i]) = (depth, kind::STREET, albedo, emit);
+        }
+    }
+}
+
+/// The sea at pixel (x, y) of `view`: its depth, albedo and glow.
+fn texel(view: &View, x: usize, y: usize) -> (i32, u32, u32) {
     let k = view.step();
-    for y in 0..g.h {
-        // On the ground, a row is u + v = across and a column u - v = down.
-        let across = (y as i64 - view.oy) * k * 2;
-        for x in 0..g.w {
-            let i = y * g.w + x;
-            if g.kind[i] != kind::SKY {
-                continue;
+    // On the ground, a row is u + v = across and a column u - v = down.
+    let (across, down) = ((y as i64 - view.oy) * k * 2, (x as i64 - view.ox) * k);
+    let (u, v) = ((across + down) / 2, (across - down) / 2);
+    let t = water(u, v);
+    // Open water is calmer and darker than that of the harbour, and its crests go
+    // out with distance before they shimmer.
+    let emit = if view.out == 0 { scale(t.emit, 128) } else { 0 };
+    (depth(u, v), mix(NIGHT, t.albedo, 150), emit)
+}
+
+/// The sea of one view and size, worked once and laid into each frame
+/// sky after: it has no clock, so a frame of the same view shows the same
+/// water, and `lay` gives the frame `sea` would.
+#[derive(Default)]
+pub struct Sea {
+    key: Option<(i64, i64, u32, usize, usize)>,
+    texels: Vec<(i32, u32, u32)>,
+}
+
+impl Sea {
+    /// As `sea`, from the sea kept for `view` and `g` size, worked again
+    /// only when either changes.
+    pub fn lay(&mut self, g: &mut Gbuf, view: &View) {
+        let key = (view.ox, view.oy, view.out, g.w, g.h);
+        if self.key != Some(key) {
+            self.texels.clear();
+            self.texels.extend((0..g.w * g.h).map(|i| texel(view, i % g.w, i / g.w)));
+            self.key = Some(key);
+        }
+        for (i, &(depth, albedo, emit)) in self.texels.iter().enumerate() {
+            if g.kind[i] == kind::SKY {
+                (g.depth[i], g.kind[i], g.albedo[i], g.emit[i]) =
+                    (depth, kind::STREET, albedo, emit);
             }
-            let down = (x as i64 - view.ox) * k;
-            let (u, v) = ((across + down) / 2, (across - down) / 2);
-            let t = water(u, v);
-            g.depth[i] = depth(u, v);
-            g.kind[i] = kind::STREET;
-            // Open water is calmer and darker than that of the harbour, and its
-            // crests go out with distance before they shimmer.
-            g.albedo[i] = mix(NIGHT, t.albedo, 150);
-            g.emit[i] = if view.out == 0 { scale(t.emit, 128) } else { 0 };
         }
     }
 }

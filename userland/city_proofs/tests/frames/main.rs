@@ -46,6 +46,7 @@ mod replay;
 mod samples;
 mod samples_landmarks;
 mod scene;
+mod sea_kept;
 mod shots;
 mod spread;
 mod tower_kept;
