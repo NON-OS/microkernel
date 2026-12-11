@@ -18,7 +18,7 @@
 //! address settled (station.rs); a failure closes the channel and gives
 //! everything back.
 
-use nonos_libc::{crypto_random, slice::bytes::debug_line};
+use nonos_libc::{random_fill, slice::bytes::debug_line};
 use nonos_usbnet::station::draw;
 use nonos_vmbus::Pages;
 
@@ -36,7 +36,7 @@ const FELL_BACK: &[u8] =
 
 fn random_u32() -> Option<u32> {
     let mut b = [0u8; 4];
-    (crypto_random(b.as_mut_ptr(), 4) == 4).then(|| u32::from_le_bytes(b))
+    (random_fill(&mut b[..4]) == 4).then(|| u32::from_le_bytes(b))
 }
 
 pub fn finish(

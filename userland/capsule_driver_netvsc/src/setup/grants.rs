@@ -17,7 +17,7 @@
 //! The three coherent DMA grants on the record, for the rings, the receive
 //! buffer and the send buffer, and the page numbers the host reaches them by.
 
-use nonos_libc::{mk_device_release, mk_dma_map, DmaMapOut, MK_DMA_MAP_COHERENT};
+use nonos_libc::{mk_device_release, slice::into::dma_map_into, DmaMapOut, MK_DMA_MAP_COHERENT};
 
 use super::driver::abandon;
 use crate::constants::layout::{PAGE, RECV_BYTES, RING_BYTES, SEND_BYTES};
@@ -26,7 +26,7 @@ use crate::constants::layout::{PAGE, RECV_BYTES, RING_BYTES, SEND_BYTES};
 /// and its first page number, as the host reaches it.
 fn grant(dev: u64, epoch: u64, bytes: u64) -> Option<DmaMapOut> {
     let mut d = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
-    if mk_dma_map(dev, epoch, bytes, MK_DMA_MAP_COHERENT, &mut d) < 0 {
+    if dma_map_into(dev, epoch, bytes, MK_DMA_MAP_COHERENT, &mut d) < 0 {
         return None;
     }
     if d.length < bytes || !d.device_addr.is_multiple_of(PAGE as u64) {
