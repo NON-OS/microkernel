@@ -32,7 +32,7 @@ pub const VIEWS: [View; 43] = [
     v(1, N, "balanceOf(address)", 0x70a08231, &[A]),
     v(2, N, "allowance(address,address)", 0xdd62ed3e, &[A, A]),
     v(3, N, "feeExempt(address)", 0x398daa85, &[A]),
-    v(4, N, "isBlacklisted(address)", 0xfe575a87, &[A]),
+    v(5, N, "noxVersion()", 0x9d7b52c2, &[]),
     v(10, S, "deposited(bytes32)", 0x1f36edcd, &[W]),
     v(11, S, "settled(bytes32)", 0xd945af1d, &[W]),
     v(12, S, "expiryOf(bytes32)", 0x40711fb0, &[W]),

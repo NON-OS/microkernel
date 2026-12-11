@@ -52,6 +52,7 @@ mod request_fee;
 mod request_logs;
 mod request_nonce;
 mod request_receipt;
+mod request_state;
 
 pub use append::append_quantity;
 pub use batch_id::object_for_id;
@@ -69,6 +70,7 @@ pub use request_fee::{request_fee, request_fee_history};
 pub use request_logs::{block_pages, request_logs, LOG_PAGE_BLOCKS};
 pub use request_nonce::{request_nonce, request_nonce_latest};
 pub use request_receipt::{request_block_number, request_receipt};
+pub use request_state::{request_code, request_storage};
 pub use {http_body::http_body, http_post::http_post};
 pub use {parse_call_word::parse_call_word, parse_hash32::parse_hash32};
 pub use {parse_fee_history::parse_fee_history, parse_receipt_logs::parse_receipt_logs};

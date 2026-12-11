@@ -14,21 +14,21 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Before each intent, the NOX flags of a contract are read again; one that now
-//! fails is not deployed until the next start.
+//! Before each intent, D11 is read again for the chain of a contract; a contract
+//! the NOX of whose chain now fails it is not deployed until the next start.
 
 use nonos_nox_config::Contract;
 use nonos_settle_proto::ENOENT;
 
-use super::flags::flags;
+use super::flags::nox_final;
 use super::live::{Live, Mark};
 use crate::net::Rpc;
 
 impl Live {
-    /// The address `usable` gives, its NOX flags read again now.
+    /// The address `usable` gives, D11 read again now.
     pub fn fresh(&mut self, rpc: &mut Rpc, chain_id: u64, c: Contract) -> Result<[u8; 20], i32> {
         let at = self.usable(rpc, chain_id, c)?;
-        if c == Contract::NoxToken || flags(rpc, chain_id, &at)? {
+        if c == Contract::NoxToken || nox_final(rpc, chain_id)? {
             return Ok(at);
         }
         *self.mark(chain_id, c)? = Mark::Bad;

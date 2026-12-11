@@ -30,6 +30,7 @@ mod deploy;
 mod domain;
 mod error;
 mod escrow;
+mod final_token;
 mod gas;
 mod hex;
 mod lookup;
@@ -51,6 +52,9 @@ pub use domain::{EIP712_DOMAIN_TYPEHASH, ESCROW, LISTING, SETTLEMENT, VERSION_HA
 pub use error::ConfigError;
 pub use escrow::{forwarder_initcode_hash, DELIVER_MARGIN, DISPUTE_WINDOW, MAX_DELIVERY};
 pub use escrow::{ORDER_MIN_LEAD, UNBOND_DELAY_MIN};
+pub use final_token::{nox_final_code_matches, nox_version_matches, IMPLEMENTATION_SLOT};
+pub use final_token::{NOX_FINAL_CODE_HASH, NOX_FINAL_IMPLEMENTATION, NOX_FINAL_RUNTIME_LEN};
+pub use final_token::{NOX_FINAL_SELF_WORDS, NOX_FINAL_VERSION};
 pub use gas::{
     APPROVE_GAS, CLAIM_GAS, CLOSE_GAS, MAX_FEE_PER_GAS, MAX_PRIORITY_FEE_PER_GAS, OPEN_GAS,
 };
@@ -60,9 +64,9 @@ pub use lookup::{address, deployed};
 pub use offer::{ESCROW_POW_EFFORT, MAX_OFFERS, OFFER_TTL};
 pub use shield_events::{INTENT_UNSHIELDED, NOTE_COMMITTED, PAYOUT_CLAIMED, PAYOUT_CREDITED};
 pub use shield_events::{POLICY_PAUSED, POLICY_UNPAUSED, SHIELD_EVENTS};
+pub use tags::{ANCHOR_TAG, PROOF_BOUNTY_TAG, PROOF_COMMIT_TAG};
 pub use tags::{BOND_TAG, CHANNEL_TAG, LISTING_TAG, ORDER_TAG, REFUND_TAG, RELEASE_TAG, TAGS};
 pub use tags::{BOUNTY_TAG, ENROL_TAG, IMAGE_TAG, JURY_TAG, MACHINE_TAG, QUOTE_TAG, VAULT_TAG};
-pub use tags::{ANCHOR_TAG, PROOF_BOUNTY_TAG, PROOF_COMMIT_TAG};
 pub use typed::STATEMENT_VOTE;
 pub use typed::{TypedData, PUBLISHER_BINDING, RELEASE_ATTEST, STATEMENT, TYPED, VOUCHER};
 pub use typed::{STATEMENT_CLAIM, STATEMENT_LISTING, STATEMENT_RECEIPT, STATEMENT_SCORE};

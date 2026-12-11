@@ -14,19 +14,20 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Whether a config contract is the one the config describes: fee
-//! exempt and not blacklisted on NOX (D11), and its eip712Domain, its time
-//! constants and the pool amountPolicy() (times.rs) and the bond escrow()
-//! those of all the config. NOX and the policy, which holds no NOX, have none. The
-//! jury holds appeal deposits, and the release registry and the proof bounty
-//! hold stakes and rewards, so each must be fee exempt like the rest.
+//! Whether a config contract is the one the config describes: its chain
+//! NOX runs its final implementation (D11, flags.rs), and its eip712Domain,
+//! its time constants and the pool amountPolicy() (times.rs) and the bond
+//! escrow() are those of all the config. NOX and the policy, which holds no NOX,
+//! have none. The jury holds appeal deposits, and the release registry and
+//! the proof bounty hold stakes and rewards, so each rests on the final
+//! token like the rest.
 
 use nonos_nox_config::{address, domain_answer_matches, Contract, Domain};
 use nonos_nox_config::{BOND, ESCROW, LISTING, SETTLEMENT};
 use nonos_settle_proto::EPROTO;
 
 use super::call_one::view_call;
-use super::flags::flags;
+use super::flags::nox_final;
 use super::times::times_ok;
 use super::words::addr_word;
 use crate::net::Rpc;
@@ -53,7 +54,7 @@ pub fn check(rpc: &mut Rpc, chain_id: u64, c: Contract, at: &[u8; 20]) -> Result
     if matches!(c, Contract::NoxToken | Contract::AmountPolicy) {
         return Ok(true);
     }
-    if !flags(rpc, chain_id, at)? {
+    if !nox_final(rpc, chain_id)? {
         return Ok(false);
     }
     if let Some((d, view)) = domain(c) {

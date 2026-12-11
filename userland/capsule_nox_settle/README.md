@@ -64,14 +64,16 @@ what one device reads. No unlinkability at the RPC is claimed.
 A config contract is used only if it is deployed and passed its checks, made
 at start and again on first use when the network was not there:
 
-- it is feeExempt and not isBlacklisted on the NOX of its chain (D11);
+- the NOX of its chain runs its final implementation (D11): noxVersion() is
+  `NONOS_NOX_FINAL` and the code behind the proxy is the pinned runtime
+  (`nonos_nox_config` final_token);
 - its eip712Domain() is exactly the domain of the config;
 - the escrow MAX_DELIVERY() and DISPUTE_WINDOW() are those of the config, and
   the bond UNBOND_DELAY() is at least UNBOND_DELAY_MIN;
 - the bond escrow() is the escrow of the config.
 
 One that fails is not deployed (ENOENT) until the next start. Before each
-intent the flags of `to`, and of the spender of an approve, are read again.
+intent D11 is read again for `to`, and for the spender of an approve.
 
 ## Ops
 

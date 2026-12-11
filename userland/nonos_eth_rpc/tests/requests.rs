@@ -60,3 +60,20 @@ fn a_post_and_a_batch_are_framed() {
     assert_eq!(object_for_id(&b, 20), Some(&b"{\"id\":20}"[..]));
     assert_eq!(object_for_id(&b, 2), None);
 }
+
+#[test]
+fn code_and_storage_name_the_address_the_slot_and_latest() {
+    let code = request_code(&[0xaa; 20], 3);
+    assert_eq!(
+        code,
+        b"{\"jsonrpc\":\"2.0\",\"method\":\"eth_getCode\",\"params\":\
+          [\"0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"latest\"],\"id\":3}"
+    );
+    let mut slot = [0u8; 32];
+    slot[0] = 0x36;
+    slot[31] = 0xbc;
+    let s = request_storage(&[0xaa; 20], &slot, 4);
+    assert!(has(&s, b"\"method\":\"eth_getStorageAt\""));
+    assert!(has(&s, b"\"params\":[\"0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"0x36"));
+    assert!(has(&s, b"00bc\",\"latest\"],\"id\":4}"));
+}
