@@ -18,8 +18,12 @@
 //! the worktree, the added tests, then the toolchains, `--`, the task
 //! folders, `--`, and the program: system folders bound read-only on a
 //! tmpfs root, the worktree read-only with the folders of the task bound back
-//! writable, the loopback brought up (SIOCSIFFLAGS, through the system
-//! python3 where there is one), and the program run chrooted in /tmp/wt.
+//! writable, a /dev of its own with only the few devices a program needs,
+//! the loopback brought up (SIOCSIFFLAGS, through the python3 of the system where
+//! there is one); then the root pivoted onto the stage, the host root
+//! unmounted from under it, and the program run in /tmp/wt with no
+//! capability left and no way to gain one, so it can neither remount what
+//! the box made read-only nor chroot its way back out.
 
 pub(super) const SCRIPT: &str = r#"set -e
 root=$1; wt=$2; added=$3; shift 3
@@ -32,7 +36,19 @@ for d in bin sbin lib lib32 lib64 usr etc opt nix; do
   fi
 done
 mkdir -p "$root/dev" "$root/proc" "$root/tmp/wt" "$root/tmp/added"
-mount -n --rbind /dev "$root/dev"
+mount -n -t tmpfs -o nosuid,noexec,mode=755 tmpfs "$root/dev"
+for d in null zero full random urandom tty; do
+  touch "$root/dev/$d"
+  mount -n --bind "/dev/$d" "$root/dev/$d"
+done
+mkdir "$root/dev/pts" "$root/dev/shm"
+mount -n -t devpts -o newinstance,ptmxmode=0666,mode=0620 devpts "$root/dev/pts"
+ln -s pts/ptmx "$root/dev/ptmx"
+mount -n -t tmpfs -o nosuid,nodev tmpfs "$root/dev/shm"
+ln -s /proc/self/fd "$root/dev/fd"
+ln -s /proc/self/fd/0 "$root/dev/stdin"
+ln -s /proc/self/fd/1 "$root/dev/stdout"
+ln -s /proc/self/fd/2 "$root/dev/stderr"
 mount -n -t proc proc "$root/proc"
 while [ "$1" != "--" ]; do
   mkdir -p "$root$1"
@@ -59,5 +75,11 @@ while [ "$1" != "--" ]; do
   shift
 done
 shift
-exec chroot "$root" /bin/sh -c 'cd /tmp/wt && exec "$@"' box "$@"
+cd "$root"
+mkdir .old
+pivot_root . .old
+umount -n -l /.old
+rmdir /.old
+cd /tmp/wt
+exec setpriv --no-new-privs --inh-caps=-all --bounding-set=-all -- "$@"
 "#;
