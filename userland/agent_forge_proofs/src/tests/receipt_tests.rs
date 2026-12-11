@@ -13,8 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The receipt of a shipped run is the RECEIPT Statement, signed by the keyring
-//! for the machine the run names: its type hashes to the pinned typehash,
+//! The receipt of a shipped run is the NOX contracts' RECEIPT Statement, signed by the keyring
+//! for the machine the run names: its type hashes to the typehash the contracts pinned,
 //! its body is the package the log shipped, its subject the graph, and the
 //! signature recovers to the address of the operator. With no key to sign, the
 //! run does not claim it shipped.

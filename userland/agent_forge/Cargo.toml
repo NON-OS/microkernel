@@ -27,7 +27,7 @@ serde_json = "1"
 # Agent allowances: the rule of the keyring for what an agent may pay.
 nonos_agentfeed = { path = "../nonos_agentfeed" }
 nonos_allowance = { path = "../nonos_allowance" }
-# A the receipt of shipped run: The Statement, EIP-712 in the "NONOS Bond"
+# A the receipt of shipped run: the NOX contracts' Statement, EIP-712 in the "NONOS Bond"
 # domain, keccak-256 as the host tools hash it, signed as the keyring signs.
 nonos_nox_config = { path = "../nonos_nox_config" }
 nonos_secp256k1 = { path = "../nonos_secp256k1" }
