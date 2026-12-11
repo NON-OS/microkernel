@@ -52,10 +52,10 @@ if [ -n "$module" ]; then
 	fi
 	modules="$(cd "$modules" && pwd)"
 	module_path_flag="-ffile-prefix-map=$modules=libcxx/modules"
-	$CXX -fexperimental-library "$source_path_flag" "$module_path_flag" -std=c++23 -O1 -Wno-reserved-module-identifier \
+	"$CXX" -fexperimental-library "$source_path_flag" "$module_path_flag" -std=c++23 -O1 -Wno-reserved-module-identifier \
 		-c "$modules/std.cppm" -fmodule-output="$OBJ/std.pcm" -o "$OBJ/std.o"
 	if [ "$module" = "std.compat" ]; then
-		$CXX -fexperimental-library "$source_path_flag" "$module_path_flag" -std=c++23 -O1 -Wno-reserved-module-identifier \
+		"$CXX" -fexperimental-library "$source_path_flag" "$module_path_flag" -std=c++23 -O1 -Wno-reserved-module-identifier \
 			-c "$modules/std.compat.cppm" "-fmodule-file=std=$OBJ/std.pcm" -fmodule-output="$OBJ/std.compat.pcm" -o "$OBJ/std.compat.o"
 	fi
 fi
@@ -76,7 +76,7 @@ one() {
 			fixture=(-iquote "$HERE/print-fixture" "-ffile-prefix-map=$HERE/print-fixture=nonos/test/print-fixture") ;;
 	esac
 	# shellcheck disable=SC2086
-	if ! $CXX -fexperimental-library "$source_path_flag" -std=c++23 -O1 -w -I"$LCX/test/support" -D__assert_fail=t_assert_fail "${fixture[@]}" "${module_flags[@]}" $flags \
+	if ! "$CXX" -fexperimental-library "$source_path_flag" -std=c++23 -O1 -w -I"$LCX/test/support" -D__assert_fail=t_assert_fail "${fixture[@]}" "${module_flags[@]}" $flags \
 		-c "$LCX/test/$name.pass.cpp" -o "$o.tmp" 2> "$o.err"; then
 		echo "$name build-failed" >> "$OUT/build-failures.txt"
 		rm -f "$o.tmp"
@@ -114,9 +114,9 @@ bash "$HERE/link-inputs.sh" "$OBJ" "$OUT/built.txt"
 	echo 'const char *t_known[][2] = { { 0, 0 } };'
 } > "$OBJ/table.c"
 RUNNER_DEFS=(-DAT_FILE='"/tmp/libcxx-test.at"' -DDONE_FILE='"/tmp/libcxx-test.done"')
-$CC -O1 -w -include "$HERE/initializers.h" -c "$OBJ/table.c" -o "$OBJ/table.o"
-$CC -O1 -w "${RUNNER_DEFS[@]}" -D_GNU_SOURCE -c "$ROOT/userland/nonos_musl/test/runner.c" -o "$OBJ/runner.o"
-$CC -O1 -w -c "$HERE/assert_glue.c" -o "$OBJ/assert_glue.o"
-$CXX -fexperimental-library -o "$OUT/libcxx-test" @"$OBJ/link.rsp" "$OBJ/table.o" "$OBJ/runner.o" "$OBJ/assert_glue.o" -lpthread
+"$CC" -O1 -w -include "$HERE/initializers.h" -c "$OBJ/table.c" -o "$OBJ/table.o"
+"$CC" -O1 -w "${RUNNER_DEFS[@]}" -D_GNU_SOURCE -c "$ROOT/userland/nonos_musl/test/runner.c" -o "$OBJ/runner.o"
+"$CC" -O1 -w -c "$HERE/assert_glue.c" -o "$OBJ/assert_glue.o"
+"$CXX" -fexperimental-library -o "$OUT/libcxx-test" @"$OBJ/link.rsp" "$OBJ/table.o" "$OBJ/runner.o" "$OBJ/assert_glue.o" -lpthread
 echo "libcxx-test: $(wc -l < "$OUT/built.txt") tests linked, $(wc -l < "$OUT/skips.txt") left out," \
 	"$(wc -l < "$OUT/build-failures.txt") failed to build"
