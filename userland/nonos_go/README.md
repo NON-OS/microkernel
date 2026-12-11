@@ -1,6 +1,6 @@
 # nonos_go
 
-The Go port: Go 1.27.4 with twelve patches that add `GOOS=nonos` for
+The Go port: Go 1.27.4 with sixteen patches that add `GOOS=nonos` for
 `amd64` and `arm64`. The result is an ordinary Go installation for the build
 machine that also targets NONOS:
 
@@ -26,7 +26,7 @@ In `patches/`, applied in order to the source of the release tarball:
 | 0006 | `syscall` and `os`: processes and pipes |
 | 0007 | building the tests of the standard library for NONOS |
 | 0008, 0010, 0013, 0014 | nil checks: on closure pointers, and on the pointer of each `sync/atomic` operation, inline and in its assembly body; a nil check `sigpanic` returns to its own frame |
-| 0015 | `runtime` and `runtime/debug`: `WriteHeapDump` gathers the dump in memory and writes it to the file after the world restarts |
+| 0015, 0016 | `runtime` and `runtime/debug`: `WriteHeapDump` gathers the dump in memory, at most 16 GiB, and writes it to the file after the world restarts; a dump without memory is reported on standard error and not written |
 | 0009, 0011 | test skips: the fault-catching runtime tests, and links, which NONOS does not have |
 
 ## Build
@@ -51,6 +51,14 @@ NONOS: per batch, a development image whose `go_tests` capsule
 `target/go-tests/`. `userland/capsule_go_proof` is the smaller check: one
 native Go program that prints a `GO-PROOF PASS` or `GO-PROOF FAIL` line per
 check.
+
+## Known gaps
+
+- Signals: NONOS delivers no signal to a native program, so the runtime
+  installs no signal handler. There is no SIGPROF, so a `runtime/pprof` CPU
+  profile holds no samples, and `os/signal` delivers nothing; its tests are
+  built for `unix` alone, and none run on nonos. Both need signal delivery
+  in the kernel.
 
 ## Figures
 
