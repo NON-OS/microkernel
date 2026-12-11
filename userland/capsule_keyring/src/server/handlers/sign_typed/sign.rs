@@ -65,5 +65,5 @@ fn sign(store: &mut Store, p: &[u8], sender_pid: u32) -> Result<Vec<u8>, i32> {
 
 fn keccak(b: &[u8]) -> Option<[u8; 32]> {
     let mut out = [0u8; 32];
-    (nonos_libc::crypto_keccak256(b.as_ptr(), b.len(), out.as_mut_ptr(), 32) == 32).then_some(out)
+    (nonos_libc::keccak256_into(&b, &mut out) == 32).then_some(out)
 }

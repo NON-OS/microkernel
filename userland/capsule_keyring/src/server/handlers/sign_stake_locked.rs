@@ -51,7 +51,7 @@ pub fn sign_stake_locked(store: &mut Store, req: Request<'_>, sender_pid: u32) -
     let unsigned =
         unsigned_nox_stake_locked_payload(&nonce, &max_priority, &max_fee, &gas, &amount, &lock);
     let mut digest = [0u8; 32];
-    if nonos_libc::crypto_keccak256(unsigned.as_ptr(), unsigned.len(), digest.as_mut_ptr(), 32)
+    if nonos_libc::keccak256_into(&unsigned, &mut digest)
         != 32
     {
         zeroize32(&mut secret);

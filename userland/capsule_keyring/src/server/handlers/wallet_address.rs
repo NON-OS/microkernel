@@ -42,7 +42,7 @@ pub fn wallet_address(store: &mut Store, req: Request<'_>, sender_pid: u32) -> V
         return encode_response(req.seq, EINVAL, &[]);
     }
     let mut hash = [0u8; 32];
-    if nonos_libc::crypto_keccak256(pubkey[1..].as_ptr(), 64, hash.as_mut_ptr(), 32) != 32 {
+    if nonos_libc::keccak256_into(&pubkey[1..][..64], &mut hash) != 32 {
         return encode_response(req.seq, EINVAL, &[]);
     }
     encode_response(req.seq, 0, &hash[12..32])

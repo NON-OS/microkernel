@@ -20,7 +20,7 @@ pub fn address_of(secret: &[u8; 32]) -> Option<[u8; 20]> {
         return None;
     }
     let mut hash = [0u8; 32];
-    if nonos_libc::crypto_keccak256(pubkey[1..].as_ptr(), 64, hash.as_mut_ptr(), 32) != 32 {
+    if nonos_libc::keccak256_into(&pubkey[1..][..64], &mut hash) != 32 {
         return None;
     }
     let mut addr = [0u8; 20];

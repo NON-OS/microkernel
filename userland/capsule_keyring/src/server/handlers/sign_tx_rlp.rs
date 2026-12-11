@@ -42,7 +42,7 @@ pub(super) fn digest(t: &Tx<'_>) -> Option<[u8; 32]> {
     unsigned.extend_from_slice(&rlp_list(&fields(t)));
     let mut digest = [0u8; 32];
     let n =
-        nonos_libc::crypto_keccak256(unsigned.as_ptr(), unsigned.len(), digest.as_mut_ptr(), 32);
+        nonos_libc::keccak256_into(&unsigned, &mut digest);
     (n == 32).then_some(digest)
 }
 
