@@ -60,34 +60,24 @@ impl ArchOps for X86_64 {
         rflags & (1 << 9) != 0
     }
 
-    // A uniprocessor boot already knows the answer, and answering from
-    // memory matters: CPUID is an unconditional VM exit under hardware
-    // virtualization, and this call sits on the syscall dispatch, timer
-    // tick and context switch paths, so the exits dominate guest time.
+    // A uniprocessor boot answers from memory: CPUID is a VM exit under
+    // hardware virtualization, on the syscall, tick and switch paths.
     #[inline(always)]
     fn current_cpu_id() -> u32 {
         if let Some(id) = crate::smp::sole_cpu_apic_id() {
             return id;
         }
-        // The APIC id from CPUID, the value the descriptor table was filled
-        // from and the IPI path addresses. Leaf 1 EBX[31:24] is only the low
-        // byte of it: on a part with ids past 255, or in x2APIC mode, that
-        // byte names some other CPU, and the lookup would either halt this one
-        // as unregistered or hand it the state of another CPU. Leaf 0x0B carries
-        // the full 32-bit id; `cpuid_apic_id` picks it whenever it exists.
-        /*
-         * The shared helper restores RBX by exchange, which stays correct
-         * when the compiler picks RBX for the output; a push/pop pair would
-         * hand back the RBX of the caller, a stack address, as the APIC id.
-         */
+        // The full APIC id from leaf 0x0B where it exists: the low byte in
+        // leaf 1 names another CPU past id 255 or in x2APIC mode. The helper
+        // restores RBX by exchange, never by a push/pop that would return a
+        // stack address as the id.
         cpuid_apic_id()
     }
 
     #[inline(always)]
     fn read_time_counter() -> u64 {
-        // RDTSC reads the time-stamp counter into EDX:EAX. Modern
-        // x86_64 CPUs run an invariant TSC; calibration to wall time
-        // happens elsewhere in `sys::timer::tsc`.
+        // RDTSC reads the time-stamp counter into EDX:EAX. The TSC is invariant
+        // on x86_64; calibration to wall time is in `sys::timer::tsc`.
         let lo: u32;
         let hi: u32;
         // SAFETY: RDTSC reads the counter and touches no memory; the kernel
@@ -100,18 +90,19 @@ impl ArchOps for X86_64 {
 
     #[inline(always)]
     unsafe fn flush_tlb_one(addr: VirtAddr) {
-        asm!("invlpg [{}]", in(reg) addr.as_u64(), options(nostack, preserves_flags));
+        // SAFETY: ring 0 INVLPG drops one local TLB entry; other CPUs are the trait contract.
+        unsafe { asm!("invlpg [{}]", in(reg) addr.as_u64(), options(nostack, preserves_flags)) };
     }
 
     #[inline(always)]
     unsafe fn switch_address_space(root: PhysAddr) {
-        asm!("mov cr3, {}", in(reg) root.as_u64(), options(nostack, preserves_flags));
+        // SAFETY: `root` maps the running code and stack (the trait contract).
+        unsafe { asm!("mov cr3, {}", in(reg) root.as_u64(), options(nostack, preserves_flags)) };
     }
 }
 
-/// Whether leaf 0x0B is implemented: 0 not yet asked, 1 yes, 2 no. Settled on
-/// first use and identical on every CPU of a machine, so a race to set it
-/// writes the same answer twice.
+/// Leaf 0x0B: 0 not yet asked, 1 present, 2 absent. The same on every CPU of a
+/// machine, so two CPUs racing to settle it write the same answer.
 static LEAF_0B: core::sync::atomic::AtomicU8 = core::sync::atomic::AtomicU8::new(0);
 
 #[inline]

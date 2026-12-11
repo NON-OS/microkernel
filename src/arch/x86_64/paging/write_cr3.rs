@@ -17,14 +17,20 @@
 //! `write_cr3`: loads CR3, flushing non-global TLB entries; the caller
 //! keeps RIP and RSP mapped in the new tables.
 
-// Write CR3. Flushes the non-global TLB on retire. The next
-// instruction fetch goes through the new mapping, so the caller
-// has to make sure RIP and RSP are still reachable in `cr3`.
+/// Write CR3. Flushes the non-global TLB on retire.
+///
+/// # Safety
+/// Ring 0. The next instruction fetch goes through the new mapping, so RIP
+/// and RSP must still be reachable in the tables `cr3` names.
 #[inline]
 pub(super) unsafe fn write_cr3(cr3: u64) {
-    core::arch::asm!(
-        "mov {0}, %cr3",
-        in(reg) cr3,
-        options(att_syntax, nostack, preserves_flags)
-    );
+    // SAFETY: the new tables keep RIP and RSP mapped (the contract of this
+    // function), so execution goes on after the load.
+    unsafe {
+        core::arch::asm!(
+            "mov {0}, %cr3",
+            in(reg) cr3,
+            options(att_syntax, nostack, preserves_flags)
+        )
+    };
 }

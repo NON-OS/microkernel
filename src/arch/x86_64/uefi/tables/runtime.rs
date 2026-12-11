@@ -53,9 +53,13 @@ impl RuntimeServices {
             return Err(UefiError::NullPointer { context: "runtime_services" });
         }
 
-        let header = core::ptr::read_volatile(ptr as *const TableHeader);
+        // SAFETY: a non-null `ptr` names a RuntimeServices table (the
+        // contract of this function), which starts with its TableHeader.
+        let header = unsafe { core::ptr::read_volatile(ptr as *const TableHeader) };
         header.verify_signature(RUNTIME_SERVICES_SIGNATURE)?;
-        header.verify_crc(ptr as *const u8)?;
+        // SAFETY: the table holds at least the header size it declares,
+        // which verify_crc bounds below by the size of a header.
+        unsafe { header.verify_crc(ptr as *const u8)? };
 
         Ok(())
     }
