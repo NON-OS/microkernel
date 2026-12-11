@@ -29,10 +29,10 @@ Image: x86_64, the dev profile with release codegen (`opt-level 3`, fat LTO, one
 |---|---:|---:|
 | Refined to a whole-kernel abstract specification | 0 | 0.0% |
 | Extracted, tied by a theorem to the formal/ model | 28 | 0.4% |
-| Extracted, with a property theorem | 678 | 8.5% |
-| Extracted, no property theorem yet | 347 | 4.3% |
-| Not extracted; its file is in a test or Kani crate | 1303 | 16.3% |
-| No evidence | 5643 | 70.5% |
+| Extracted, with a property theorem | 679 | 8.5% |
+| Extracted, no property theorem yet | 346 | 4.3% |
+| Not extracted; its file is in a test or Kani crate | 1300 | 16.3% |
+| No evidence | 5646 | 70.6% |
 
 A whole-kernel specification does not exist yet. `formal/Formal/Cap` specifies the target capability core, which is not in the image.
 
