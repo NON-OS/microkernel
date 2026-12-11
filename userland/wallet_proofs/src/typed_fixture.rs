@@ -17,10 +17,10 @@
 //! the config names no marketplace contract, so without these no
 //! address could be shown reaching a domain.
 
-use nonos_nox_config::{Chain, Deployed, Deployment};
+use nonos_nox_config::{Chain, Deployment, Pin, PinnedCode};
 
-const fn at(n: u8) -> Option<Deployed> {
-    Some(Deployed { address: [n; 20], block: 0 })
+const fn at(n: u8) -> Option<Pin> {
+    Some(Pin { address: [n; 20], block: 0, code: PinnedCode::Unread })
 }
 
 /// Every contract at an address of its own, so one read from the wrong

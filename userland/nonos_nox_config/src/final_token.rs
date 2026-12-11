@@ -19,6 +19,7 @@
 //! nox/vyper/tools/final_token_pin.json, which deploy_plan.py final_ok()
 //! holds the token to.
 
+use crate::deploy::PinnedCode;
 use crate::hex::{hex20, hex32};
 
 /// The implementation slot of ERC-1967, keccak-256("eip1967.proxy.implementation")
@@ -42,6 +43,11 @@ pub const NOX_FINAL_CODE_HASH: [u8; 32] =
 
 /// The NOX of the final implementation mainnet has run since block 26,574,147.
 pub const NOX_FINAL_IMPLEMENTATION: [u8; 20] = hex20("961df76e76c4455fb7580a5e0330f03e4c07d409");
+
+/// The pin of NOX on mainnet and on the devnet fork: the proxy names
+/// NOX_FINAL_IMPLEMENTATION, whose code hashes to NOX_FINAL_CODE_HASH.
+pub const NOX_FINAL: PinnedCode =
+    PinnedCode::NoxFinal { implementation: NOX_FINAL_IMPLEMENTATION, hash: NOX_FINAL_CODE_HASH };
 
 /// Whether `ret`, the raw return of noxVersion(), is exactly
 /// NOX_FINAL_VERSION as standard ABI: offset 32, the length, the bytes,
@@ -67,6 +73,16 @@ pub fn nox_final_code_matches(
     implementation: &[u8; 20],
     keccak: impl FnOnce(&[u8]) -> [u8; 32],
 ) -> bool {
+    final_code_matches(code, implementation, &NOX_FINAL_CODE_HASH, keccak)
+}
+
+/// nox_final_code_matches against `hash`, the one a pin carries.
+pub(crate) fn final_code_matches(
+    code: &mut [u8],
+    implementation: &[u8; 20],
+    hash: &[u8; 32],
+    keccak: impl FnOnce(&[u8]) -> [u8; 32],
+) -> bool {
     if code.len() != NOX_FINAL_RUNTIME_LEN {
         return false;
     }
@@ -79,5 +95,5 @@ pub fn nox_final_code_matches(
         }
         word.fill(0);
     }
-    keccak(code) == NOX_FINAL_CODE_HASH
+    keccak(code) == *hash
 }

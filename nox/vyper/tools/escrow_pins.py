@@ -79,16 +79,20 @@ def devnet_evm():
             patch.chain_id, patch.timestamp = chain, now
 
 
-def deploy():
+def deploy(clock=None):
     """The devnet set, deployed in the current titanoboa EVM (inside
     devnet_evm) from the inputs of tools/devnet.py, the test token at the
-    $NOX address. Answers the addresses by contract name and the token."""
+    $NOX address. Answers the addresses by contract name and the token.
+    With a clock, clock(i) runs before the i-th transaction, to set the
+    block it lands in (tools/code_pins.py)."""
     cfg = dict(devnet.config(), token_final_required=False)
     token = boa.load_partial(TOKEN)
     boa.env.set_code(Address(cfg["token"]), boa.env.get_code(token.deploy(0).address))
     p = deploy_plan.plan(cfg)
     boa.env.evm.vm.state.set_nonce(bytes.fromhex(cfg["deployer"][2:]), int(cfg["nonce"]))
-    for tx in p["transactions"]:
+    for i, tx in enumerate(p["transactions"]):
+        if clock:
+            clock(i)
         with boa.env.prank(p["deployer"]):
             addr, _ = boa.env.deploy_code(bytecode=bytes.fromhex(tx["data"][2:]))
         if str(addr) != tx["address"]:
