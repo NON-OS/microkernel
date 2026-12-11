@@ -32,6 +32,13 @@ impl Tables for Model {
     fn write(&mut self, table: u64, index: usize, entry: u64) {
         self.tables.get_mut(&table).expect("a write into no table")[index] = entry;
     }
+
+    /// A freed table stays in the map, empty, so a later read of it panics
+    /// and the next table still gets a fresh address.
+    fn free(&mut self, table: u64) {
+        assert!(!self.tables[&table].is_empty(), "a table freed twice");
+        self.tables.insert(table, Vec::new());
+    }
 }
 
 pub fn geometry(ias: u32) -> Geometry {

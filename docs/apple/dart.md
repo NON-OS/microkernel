@@ -116,6 +116,25 @@ every stream the unit attached to the space of the token, then returns the
 physical address. A flush that sticks returns the token instead, and the
 page stays out of use. A stream detached since was flushed by its detach.
 
+## Domains
+
+`DartSet` (`set.rs`, `set_domains.rs`, `set_map.rs`) is what the kernel
+IOMMU contract drives. A DART is probed at boot without a write, and a
+firmware-locked one is refused. It is reset, every stream off, only when its
+first device attaches, so a DART firmware still uses keeps its streams
+until then.
+
+A domain takes the walk of the first DART a device of it attaches to and
+serves that DART alone; a device behind another DART is refused, and a
+stream another domain holds is refused. A map before that first attach has
+no tables to go in and is refused. Maps are whole 16 KiB pages, device
+address, physical address and length alike: a smaller grant would hand the
+device the rest of the page around it. A map is all or none, and one whose
+rollback cannot be flushed is `Stranded`. An unmap returns only once every
+stream on the space is flushed. Freeing a domain turns its streams off
+before its tables go; a stream that will not go off keeps both. A stream
+whose attach flush stuck is that of the domain, so it goes off with the domain.
+
 ## What is shown, and what is not
 
 | Property | Shown by |
@@ -124,11 +143,14 @@ page stays out of use. A stream detached since was flushed by its detach.
 | Geometry and entries as Linux reads and writes them; refusals | `dart_tests.rs`; fuzz target `dart_entries` |
 | The tables say exactly what was mapped, never alias, never lose a mapping | `dart_table_tests.rs`; fuzz target `dart_table` |
 | Reset, TTBR before TCR, a barrier before each TLB command, retire flushes every stream on the space | `dart_unit_tests.rs`; fuzz target `dart_unit` |
+| A domain serves one DART and a stream one domain; maps whole pages, all or none; no stream on a freed root; tables freed once, never touched after | `dart_set_tests.rs`; fuzz target `dart_set` |
 
 Fuzz runs on the build host with `cargo fuzz run <target> --
 -max_total_time=60` in `userland/apple_proofs/fuzz`, at the commit that
 last changed each target: `dart_entries` 15.2 million inputs, `dart_table`
-0.96 million and `dart_unit` 3.1 million, none failing.
+0.96 million and `dart_unit` 3.1 million, none failing. `dart_set` ran 0.28
+million inputs, none failing, after the stuck-attach case it found was
+fixed (`set_domains.rs`).
 
 Not yet shown:
 
@@ -136,9 +158,10 @@ Not yet shown:
 - PARAMS1 and PARAMS2, which the driver does not read: the page size is
   required to be 16 KiB, which the device map records, and bypass is never
   used;
-- the driver behind `memory::iommu`, so the broker can give a device
-  stream to a domain. That waits on how a DART device is named in the
-  IOMMU contract and how the stage hands the DART nodes to the kernel.
+- `DartSet` behind `memory::iommu`, so the broker can give a device
+  stream to a domain;
+- grants smaller than 16 KiB: the broker places grants on 4 KiB pages, and
+  the set refuses them.
 
 ANS has no DART: its DMA is bounded by a SART (`sart,coastguard`), whose
 layout is not sourced (release row A-SART). ANS DMA stays off until it is.

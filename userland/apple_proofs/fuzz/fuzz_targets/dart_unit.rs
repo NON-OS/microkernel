@@ -89,6 +89,9 @@ impl Tables for Model {
     fn write(&mut self, t: u64, i: usize, e: u64) {
         self.0.get_mut(&t).unwrap()[i] = e;
     }
+    fn free(&mut self, t: u64) {
+        self.0.insert(t, Vec::new());
+    }
 }
 
 fuzz_target!(|data: &[u8]| {

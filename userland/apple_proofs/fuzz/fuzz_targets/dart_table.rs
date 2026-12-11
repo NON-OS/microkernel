@@ -17,7 +17,8 @@
 //! One DART address space under any sequence of maps, unmaps and
 //! translations, against a plain map of what should be mapped: the tables
 //! always say exactly what the map says, a refused mapping changes nothing,
-//! and running out of tables never loses an earlier mapping.
+//! running out of tables never loses an earlier mapping, and taking the
+//! space apart frees every table it made, each once.
 
 #![no_main]
 
@@ -47,6 +48,11 @@ impl Tables for Model {
 
     fn write(&mut self, table: u64, index: usize, entry: u64) {
         self.tables.get_mut(&table).unwrap()[index] = entry;
+    }
+
+    fn free(&mut self, table: u64) {
+        assert!(!self.tables[&table].is_empty(), "a table freed twice");
+        self.tables.insert(table, Vec::new());
     }
 }
 
@@ -84,4 +90,6 @@ fuzz_target!(|data: &[u8]| {
     for (&iova, &(pa, a)) in &want {
         assert_eq!(s.translate(&mut m, iova), Some((pa, a)));
     }
+    s.free_tables(&mut m);
+    assert!(m.tables.values().all(Vec::is_empty), "a table no walk reaches, never freed");
 });

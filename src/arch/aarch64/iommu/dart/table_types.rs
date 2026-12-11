@@ -21,6 +21,8 @@ pub trait Tables {
     fn alloc(&mut self) -> Option<u64>;
     fn read(&self, table: u64, index: usize) -> u64;
     fn write(&mut self, table: u64, index: usize, entry: u64);
+    /// Take back a table `alloc` gave, once no walk can reach it.
+    fn free(&mut self, table: u64);
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

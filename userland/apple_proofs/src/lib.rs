@@ -11,6 +11,8 @@ mod aic_tests;
 #[cfg(test)]
 mod asc_mailbox_tests;
 #[cfg(test)]
+mod dart_set_tests;
+#[cfg(test)]
 mod dart_table_tests;
 #[cfg(test)]
 mod dart_tests;

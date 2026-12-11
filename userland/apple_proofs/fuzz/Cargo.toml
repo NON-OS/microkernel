@@ -62,6 +62,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "dart_set"
+path = "fuzz_targets/dart_set.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "dart_table"
 path = "fuzz_targets/dart_table.rs"
 test = false

@@ -7,8 +7,18 @@ pub mod geometry;
 pub mod pte;
 #[path = "../../../../src/arch/aarch64/iommu/dart/regs.rs"]
 pub mod regs;
+#[path = "../../../../src/arch/aarch64/iommu/dart/set.rs"]
+pub mod set;
+#[path = "../../../../src/arch/aarch64/iommu/dart/set_domains.rs"]
+mod set_domains;
+#[path = "../../../../src/arch/aarch64/iommu/dart/set_map.rs"]
+mod set_map;
+#[path = "../../../../src/arch/aarch64/iommu/dart/set_unit.rs"]
+pub mod set_unit;
 #[path = "../../../../src/arch/aarch64/iommu/dart/table.rs"]
 pub mod table;
+#[path = "../../../../src/arch/aarch64/iommu/dart/table_free.rs"]
+mod table_free;
 #[path = "../../../../src/arch/aarch64/iommu/dart/table_types.rs"]
 pub mod table_types;
 #[path = "../../../../src/arch/aarch64/iommu/dart/unit.rs"]
