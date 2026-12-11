@@ -86,8 +86,10 @@ them to it), so an operator must never sign ahead of a reattestation.
 
 ### B5 (Note) A slashed or closed machine id is spent
 
-A machine id that is SLASHED or CLOSED cannot register again. This is
-what makes a slash final, and it is also what makes B10 permanent.
+A machine id that is SLASHED or CLOSED cannot register again, so its
+history stays with it and a slash is final for that id. The endorsement
+key moves on to a fresh id (B10, B13): a TPM whose machine was slashed or
+closed may register again under that id, with a new bond.
 
 ### B6 (Note) Rewards never pay more than was set aside
 
@@ -160,8 +162,8 @@ Fixed: a `slashFor` from the TPM challenge counts a not-genuine verdict
 against the endorsement key hash, and the key then registers under
 `keccak256(abi_encode(MACHINE_TAG, ekHash, n))` (`bond_admit._machine_id`,
 `machineIdOf`). The fake id stays SLASHED, so nothing recorded under it
-comes back. One key still holds one live id. Every other slash keeps the
-id closed, as B5 requires. Each round costs a griefer half the minimum
+comes back. One key still holds one live id. B13 extends the move to
+every slash and every close. Each round costs a griefer half the minimum
 bond and a jury fee, and the real owner may be the challenger who takes
 the other half. Tests: `test_a_fake_found_not_genuine_frees_the_key_for_its_tpm`,
 `test_any_other_slash_keeps_the_id_closed`,
@@ -196,6 +198,35 @@ both rules. Tests: `test_a_stranger_cannot_top_up_and_the_machines_warm`,
 `test_a_top_up_after_the_warmup_warms_the_old_bond_and_waits_on_its_own`
 (`tests/test_bond_topup_warmup.py`), and
 `test_onlyTheOwnerOrTheOperatorTopsUp` (`BondExit.t.sol`).
+
+### B13 (Medium, fixed) A fake kept the key of a real TPM by leaving its own way
+
+Found by the independent review of the TPM challenge. B10 moved the key
+only when a TPM jury slashed the fake. A fake that proved its own
+equivocation, before or during a challenge, ended SLASHED with no bond,
+took half of it back as the prover, and the verdict found nothing to
+slash: the key never moved and no later challenge could be opened
+(`"no bond"`). A fake that asked to exit at registration withdrew its
+whole bond on day 21; a challenge opened late had its verdict after
+that, with the same end at no cost.
+
+Every slash and every `withdrawBond` now moves the key to a fresh id
+(`bond_state._free_key`), and `withdrawBond` is refused while the TPM
+challenge holds an open challenge of the machine (`"challenged"`), so the
+verdict finds the bond. A machine that exits honestly can register its TPM
+again under a fresh id. What remains: a fake that slashes itself keeps
+half its bond and the challenger is paid nothing; anyone who pays the
+jury fee can hold the withdrawal of a machine until the verdict; and the
+owner of a fake can take each fresh id first, at half a bond a round, as
+B10 states. Tests: `test_a_fake_that_slashes_itself_frees_the_key`,
+`test_a_fake_that_slashes_itself_under_a_challenge_frees_the_key`,
+`test_a_challenged_fake_cannot_leave_before_its_verdict`,
+`test_a_fake_that_leaves_unchallenged_frees_the_key`,
+`test_a_machine_that_left_registers_its_tpm_again`,
+`test_a_withdrawal_with_no_challenge_open_is_not_held`
+(`tests/test_tpm_key_moves.py`, on the real bond, jury and TPM challenge),
+and `test_any_slash_moves_the_key_and_keeps_the_id_closed`
+(`tests/test_bond_ek_generation.py`).
 
 ## Open
 

@@ -12,7 +12,7 @@ keeps its number and names the commit and the test that close it.
 |---|---|---:|---:|---:|---|
 | NoxV4Openings, NoxV4Verifier | [NoxV4Verifier.md](NoxV4Verifier.md) | 0 | 0 | 0 | |
 | NoxQuoteCheck | [NoxQuoteCheck.md](NoxQuoteCheck.md) | 0 | 0 | 1 | |
-| NoxMachineBond | [NoxMachineBond.md](NoxMachineBond.md) | 0 | 0 | 0 | B1, B2, B10, B11, B12 |
+| NoxMachineBond | [NoxMachineBond.md](NoxMachineBond.md) | 0 | 0 | 0 | B1, B2, B10, B11, B12, B13 |
 | NoxWorkSettlement | [NoxWorkSettlement.md](NoxWorkSettlement.md) | 0 | 0 | 2 | W4 |
 | NoxJury | [NoxJury.md](NoxJury.md) | 0 | 0 | 0 | J1, J2, J9 |
 | NoxReleaseRegistry | [NoxReleaseRegistry.md](NoxReleaseRegistry.md) | 0 | 0 | 0 | R1 |
@@ -34,6 +34,7 @@ keeps its number and names the commit and the test that close it.
 | NoxMachineBond B12 | a stranger restarted the warmup of any new machine with one wei and kept it out of the draw | `topUpBond` from the owner or operator only; due bond is warmed first | `test_a_stranger_cannot_top_up_and_the_machines_warm` |
 | NoxJury J9, NoxMachineBond B11 | one machine that lost and retook its draw weight counted as many machines gone, and could close the jury minimum and fail every draw of an epoch | the bond records a machine once an epoch (`downAt`) | `test_cycles_of_one_machine_lower_the_count_by_one` |
 | NoxTpmChallenge T12 | a split panel, two jurors on not genuine against two on genuine, slashed the machine | a slash needs three jurors who voted not genuine; a panel that reaches neither burns the fee | `test_a_split_panel_slashes_nobody_and_burns_the_fee` |
+| NoxMachineBond B13, NoxTpmChallenge T4 | a fake that slashed itself or left before its verdict kept the key of a real TPM | every slash and every withdrawal moves the key; no withdrawal while a challenge is open | `test_a_challenged_fake_cannot_leave_before_its_verdict` |
 
 `9941cd2d0` is the earliest commit in this checkout; B1 and the vyper
 part of J1 are in the tree there.
@@ -44,6 +45,7 @@ part of J1 are in the tree there.
 |---|---|---|
 | NoxTpmChallenge T2 | a genuine machine offline for the whole answer window loses its bond | the retries are in `userland/nsh_ek/src/juror.rs`; the transport between juror and machine, and an OS component that drives the check |
 | NoxTpmChallenge T7, NoxMachineBond B8 | the per-machine cap holds only against fakes that have been challenged | a stated assumption: an honest majority of bonded stake |
+| NoxMachineBond B13 | a fake that slashes itself keeps half its bond and the challenger is paid nothing; anyone who pays the jury fee can hold a withdrawal until the verdict | a stated trade: the key moves and the hold ends with the verdict |
 | NoxV4Verifier | the composition, DEEP and FRI arithmetic not re-derived in this pass | the independent audit |
 
 ## Not yet reviewed

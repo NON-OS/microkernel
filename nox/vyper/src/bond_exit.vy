@@ -16,6 +16,10 @@ import bond_state
 import bond_reward
 import nox_flow
 
+interface ITpmHold:
+    # The first word of challengeOf: the challenger, zero when none is open.
+    def challengeOf(machineId: bytes32) -> address: view
+
 # Emitted when an owner starts the exit of a machine.
 event ExitRequested:
     machineId: indexed(bytes32)
@@ -115,8 +119,10 @@ def withdrawBond(machineId: bytes32):
     @param machineId The machine closed.
     @dev Reverts if the machine is unknown, if the caller is not its owner,
          if it is not exiting, if its exit time has not come, if any of
-         its bond is still locked, or if it still owes a jury seat
-         (`settleOwing` pays it from free bond).
+         its bond is still locked, if it still owes a jury seat
+         (`settleOwing` pays it from free bond), or while a TPM challenge
+         of the machine is open, so its verdict finds the bond (review B13).
+         The endorsement key then registers under a fresh id.
     """
     m: bond_state.Machine = bond_state._machine(machineId)
     self._r_not_owner(msg.sender == m.owner)
@@ -124,9 +130,14 @@ def withdrawBond(machineId: bytes32):
     assert block.timestamp >= convert(m.exitAt, uint256), "exit pending"
     assert m.locked == 0, "still locked"
     assert bond_state.owing[machineId] == 0, "still owed"
+    tpm: address = bond_state.tpmChallenge
+    if tpm != empty(address):
+        held: address = staticcall ITpmHold(tpm).challengeOf(machineId, default_return_value=empty(address))
+        assert held == empty(address), "challenged"
     bond_state._touch(machineId)
     bond_state.machines[machineId].bond = 0
     bond_state.machines[machineId].status = bond_state.CLOSED
+    bond_state._free_key(machineId)
     bond_state.totalBonded -= m.bond
     bond_reward._credit(m.owner, m.bond)
     log BondWithdrawn(machineId=machineId, owner=m.owner, amount=m.bond)

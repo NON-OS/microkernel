@@ -4,8 +4,10 @@
 """An endorsement key hash proves nothing on chain, so a stranger can
 register the key hash of a real TPM first with a software key (review
 B10). A TPM jury then slashes the fake. Before this rule the id stayed
-SLASHED and the real TPM could never join; now a not-genuine verdict moves
-the key to a fresh id, and every other slash keeps the id closed."""
+SLASHED and the real TPM could never join. Now every slash, whoever sends
+it, and every close of an exited machine moves the key to a fresh id
+(review B13), so the fake cannot keep the key by slashing itself or by
+leaving; the id it leaves stays closed."""
 
 import boa
 import pytest
@@ -54,10 +56,11 @@ def test_a_fake_found_not_genuine_frees_the_key_for_its_tpm(k, tpm):
     assert k.b.machineOf(fake)[3] == SLASHED
 
 
-def test_any_other_slash_keeps_the_id_closed(k):
+def test_any_slash_moves_the_key_and_keeps_the_id_closed(k):
     mid = k.register(0)
     with boa.env.prank(k.settlement):
         k.b.slashFor(mid, k.outside)
-    assert k.b.machineIdOf(k.eks[0]) == mid
-    with boa.reverts("already registered"):
-        k.register(0)
+    fresh = k.b.machineIdOf(k.eks[0])
+    assert fresh != mid and k.b.machineOf(mid)[3] == SLASHED
+    assert k.register(0) == fresh and k.b.isActive(fresh)
+    assert k.b.machineOf(mid)[3] == SLASHED, "the old id is not reused"

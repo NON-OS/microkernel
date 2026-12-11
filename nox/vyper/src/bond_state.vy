@@ -169,6 +169,14 @@ def _slasher(who: address) -> bool:
 
 
 @internal
+def _free_key(mid: bytes32):
+    """The machine is SLASHED or CLOSED: its endorsement key registers
+    under a fresh id from now on (review B13). One key still holds one
+    live id, as a key only moves when its id leaves for good."""
+    self.ekGeneration[self.ekOf[mid]] += 1
+
+
+@internal
 @view
 def _tpm_verdict(who: address) -> bool:
     """A slash from `who` carries a not-genuine TPM verdict (review B10)."""

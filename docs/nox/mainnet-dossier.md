@@ -140,7 +140,7 @@ The rule in the contracts:
   still limit it to one seat of five.
 - Size: the count words live in the bond and the arithmetic in the jury,
   which reads the genesis end from the bond at construction. Deployed
-  code, immutables included: NoxMachineBond 23,362 B, 1,214 under EIP-170;
+  code, immutables included: NoxMachineBond 23,592 B, 984 under EIP-170;
   NoxWorkSettlement 23,500 B, 1,076 under; NoxJury 17,570 B; all `codesize`.
 - Gas, cold, against the code before J2 on the same 25 machines
   (`nox/vyper/docs/gas.md`): `finalize` +114k, the largest, as each of the five
@@ -209,14 +209,14 @@ token, the thirteen contracts landed at their planned addresses, and
 `deploy_plan.self_check` passed. Each creation was measured as a
 transaction of its own (review G1), under Prague rules; creation calls no
 MODEXP, so Osaka prices it the same. Its output has sha256
-`103ea607be37342f1ba8b909d977abd823f69bbe273ee4170f689448daf24aef`.
+`dcaa89e8465ec5fb08f8865e0136da771010ef4a0a773cee91e7e1acc8a0d243`.
 
 | Order | Contract | Runtime bytes | Creation gas |
 |---|---|---:|---:|
 | 0 | NoxV4Openings | 10,644 | 2,347,388 |
 | 1 | NoxV4Verifier | 19,834 | 4,327,588 |
 | 2 | NoxQuoteCheck | 7,984 | 1,775,444 |
-| 3 | NoxMachineBond | 23,362 | 5,115,500 |
+| 3 | NoxMachineBond | 23,592 | 5,164,922 |
 | 4 | NoxWorkSettlement | 23,500 | 5,140,871 |
 | 5 | NoxJury | 17,570 | 3,874,562 |
 | 6 | NoxReleaseRegistry | 9,873 | 2,193,718 |
@@ -227,10 +227,10 @@ MODEXP, so Osaka prices it the same. Its output has sha256
 | 11 | NoxProofAnchor | 587 | 180,520 |
 | 12 | NoxTpmChallenge | 6,224 | 1,406,046 |
 
-The thirteen creations take 33,361,773 gas in all; the run repeats with the mainnet
+The thirteen creations take 33,411,195 gas in all; the run repeats with the mainnet
 configuration. Each runtime is at most the EIP-170 limit of
 24,576 bytes (NoxWorkSettlement is closest, 23,500 bytes, a margin of 1,076; NoxMachineBond
-23,362, a margin of 1,214) and each creation is under the Osaka per-transaction gas cap of 2^24 =
+23,592, a margin of 984) and each creation is under the Osaka per-transaction gas cap of 2^24 =
 16,777,216 (EIP-7825; the largest, NoxWorkSettlement, takes 5,140,871);
 `nox/vyper/tests/test_mainnet_dossier.py` asserts both for every
 contract and prints each margin.

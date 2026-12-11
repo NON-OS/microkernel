@@ -97,9 +97,9 @@ def _posture(mid: bytes32, n: uint32, p: bond_state.Posture):
 @view
 def _machine_id(ek: bytes32) -> bytes32:
     """The id an endorsement key hash registers under: the hash of the key
-    hash alone until a TPM jury finds a key under it not genuine, then the
-    hash with the count of such verdicts, so a key a stranger took first is
-    free again for its TPM (review B10)."""
+    hash alone until an id of the key is slashed or closed, then the hash
+    with the count of such ids, so a key a stranger took first is free
+    again for its TPM however the stranger left (reviews B10, B13)."""
     n: uint256 = bond_state.ekGeneration[ek]
     if n == 0:
         return keccak256(abi_encode(MACHINE_TAG, ek))

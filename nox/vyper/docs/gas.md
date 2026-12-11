@@ -57,11 +57,11 @@ cost depends on state.
 | NoxJury | `resolve` | 298,671 | 0 | 320,247 |
 | NoxJury | `finalize` | 942,054 | 52,800 | 910,830 |
 | NoxReleaseRegistry | `challenge` | 467,074 | 9,600 | 479,562 |
-| NoxMachineBond | `proveEquivocation` | 357,178 | 9,600 | 376,430 |
+| NoxMachineBond | `proveEquivocation` | 381,586 | 9,600 | 400,838 |
 | NoxMachineBond | `withdrawCredit` | 48,808 | 9,600 | 60,640 |
 | NoxMachineBond | `claimRewards` | 102,964 | 0 | 124,540 |
 | NoxMachineBond | `requestExit` | 246,207 | 9,600 | 258,183 |
-| NoxMachineBond | `withdrawBond` | 60,116 | 4,800 | 76,892 |
+| NoxMachineBond | `withdrawBond` | 84,562 | 4,800 | 101,338 |
 
 The test fails when any figure moves. The table is rewritten in place by:
 
