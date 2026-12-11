@@ -187,6 +187,16 @@ import Formal
 #print axioms Formal.Crypto.MlDsaVerify.accepted_z
 #print axioms Formal.Crypto.MlDsaVerify.one_encoding
 #print axioms Formal.Crypto.MlDsaVerify.a_signature_is_accepted
+#print axioms Formal.Thought.Grant.mem_merge
+#print axioms Formal.Thought.Grant.merge_incr
+#print axioms Formal.Thought.Grant.check_narrow
+#print axioms Formal.Thought.Grant.reach_covers
+#print axioms Formal.Thought.Grant.recall_kept
+#print axioms Formal.Thought.Grant.recall_count
+#print axioms Formal.Thought.Grant.recall_incr
+#print axioms Formal.Thought.Grant.recall_narrow
+#print axioms Formal.Thought.Grant.recall_reach
+#print axioms Formal.Thought.Grant.a_record_is_kept
 #print axioms Formal.Cap.FileRoot.taken_within
 #print axioms Formal.Cap.FileRoot.not_local_refused
 #print axioms Formal.Cap.FileRoot.ceiling_excludes

@@ -21,7 +21,7 @@ with the theorem beside it. Roadmap: [formal.md](../../roadmap/formal.md),
 | F-12 | M8: the compiler assumption stated per theorem | kernel | open |
 | F-13 | M9: timing | kernel | open |
 | F-14 | the fork isolation of the thought (TH-6) | kernel | open |
-| F-15 | Memory recall filter (M-3) | kernel | open |
+| F-15 | The Memory recall filter (M-3). A bounded slice of src/thought/grant (`formal/Formal/Thought/Grant.lean`, `Recall.lean`): `recall` keeps a record exactly when its label is covered, which is exactly when `check` allows a recall of that label, in store order and each once, with kept and refused adding up to the records; the merge of `narrow` keeps exactly the labels in both sets and stays sorted, so a request the narrowed grants allow each set allows, and over any chain of forks a record kept is one the root keeps. `covers` is taken as membership (binary search on the sorted labels). Not proved of the Rust; no kernel caller of `recall` on main; the ranking, the store and its encryption are out of scope | kernel | partial |
 | F-16 | the agent box rules | kernel | open |
 | F-17 | the receipt chain | kernel | open |
 | F-18 | Mesh pairing | kernel | open |
