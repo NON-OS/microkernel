@@ -18,6 +18,9 @@ use core::arch::asm;
 
 pub fn acknowledge_interrupt() -> Option<u32> {
     let iar: u64;
+    // SAFETY: reading ICC_IAR1_EL1 acknowledges the highest-priority pending
+    // Group 1 interrupt, which is what the IRQ vector is entered for; it
+    // touches no memory.
     unsafe {
         asm!("mrs {0}, icc_iar1_el1", out(reg) iar, options(nostack));
     }

@@ -40,7 +40,7 @@ const STRIDE_VLPI: u64 = 0x4_0000;
 const MAX_FRAMES: usize = 512;
 
 /// The frame owning the calling CPU, or `None` if the region does not claim it.
-pub fn for_this_cpu(region_base: u64) -> Option<GicRedistributor> {
+pub(in crate::arch::aarch64::gic) fn for_this_cpu(region_base: u64) -> Option<GicRedistributor> {
     if region_base == 0 {
         return None;
     }

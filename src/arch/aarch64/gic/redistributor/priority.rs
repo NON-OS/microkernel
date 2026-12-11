@@ -24,6 +24,8 @@ impl GicRedistributor {
     pub fn set_priority(&self, irq: u32, priority: u8) {
         if irq < 32 {
             let addr = device::<u8>(self.base, GICR_IPRIORITYR + irq as u64);
+            // SAFETY: the SGI page of this frame (new invariant), at the byte
+            // for `irq` inside GICR_IPRIORITYR (irq < 32, checked).
             unsafe {
                 write_volatile(addr, priority);
             }

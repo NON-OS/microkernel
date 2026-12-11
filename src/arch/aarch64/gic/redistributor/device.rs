@@ -19,7 +19,10 @@ pub struct GicRedistributor {
 }
 
 impl GicRedistributor {
-    pub fn new(base: u64) -> Self {
+    /// Within the gic module every base handed to this is the window init_gic
+    /// or msi::describe was given (their callers vouch for it), or a frame
+    /// found inside that window; nothing outside the module can build one.
+    pub(in crate::arch::aarch64::gic) fn new(base: u64) -> Self {
         Self { base }
     }
 

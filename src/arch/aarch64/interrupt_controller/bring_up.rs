@@ -26,12 +26,14 @@ pub fn bring_up(boot_info: &BootInfo) -> Result<(), &'static str> {
     if let Some(aic) = &boot_info.aic {
         return apple_aic::bring_up(aic);
     }
-    gic::init_gic(
+    // SAFETY: the windows are the ones the device tree names, which the boot
+    // path recorded in BootInfo and maps in the boot device window.
+    unsafe { gic::init_gic(
         boot_info.gic_version,
         boot_info.gic_dist_base,
         boot_info.gic_cpu_base,
         boot_info.gic_redist_base,
-    )
+    ) }
     .map(|_| ())
 }
 

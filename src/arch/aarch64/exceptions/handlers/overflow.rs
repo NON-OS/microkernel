@@ -20,8 +20,12 @@ use super::fatal::stack_overflow;
 
 /// asm/vectors.S, __aarch64_stack_overflow: `frame` on this CPU overflow
 /// stack, for an exception the kernel stack could not take.
+///
+/// # Safety
+/// Called only by that vector stub, with `frame` the frame it just saved,
+/// live and unaliased until this returns.
 #[no_mangle]
-pub(crate) extern "C" fn aarch64_exc_stack_overflow(frame: *mut ExceptionFrame) -> ! {
+pub(crate) unsafe extern "C" fn aarch64_exc_stack_overflow(frame: *mut ExceptionFrame) -> ! {
     // SAFETY: the frame the entry just built, which nothing else holds.
     stack_overflow(unsafe { &*frame })
 }

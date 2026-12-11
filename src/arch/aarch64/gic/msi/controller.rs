@@ -34,7 +34,11 @@ static DESCRIBED: Once<(MsiController, IommuMap)> = Once::new();
 
 /// Record the controller the map names of the host bridge, and the map. Boot calls
 /// this before there is memory for the tables of the controller.
-pub fn describe(ctrl: MsiController, map: IommuMap) {
+///
+/// # Safety
+/// `ctrl.base` is the register window of the controller as the device tree gives
+/// it, reachable in the boot device window for the life of the kernel.
+pub unsafe fn describe(ctrl: MsiController, map: IommuMap) {
     DESCRIBED.call_once(|| (ctrl, map));
 }
 

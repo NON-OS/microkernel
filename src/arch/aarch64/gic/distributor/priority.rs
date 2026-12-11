@@ -21,15 +21,27 @@ use super::device::GicDistributor;
 use crate::arch::aarch64::mmu::pointer::device;
 
 impl GicDistributor {
+    /// GIC interrupt ids stop at 1019; GICD_IPRIORITYR and GICD_ITARGETSR
+    /// hold one byte for each, so a larger id is ignored, not written past.
     pub fn set_priority(&self, irq: u32, priority: u8) {
+        if irq >= 1020 {
+            return;
+        }
         let addr = device::<u8>(self.base, GICD_IPRIORITYR + irq as u64);
+        // SAFETY: the distributor window (new invariant), at the byte for
+        // `irq` inside GICD_IPRIORITYR (irq < 1020, checked).
         unsafe {
             write_volatile(addr, priority);
         }
     }
 
     pub fn set_target(&self, irq: u32, target: u8) {
+        if irq >= 1020 {
+            return;
+        }
         let addr = device::<u8>(self.base, GICD_ITARGETSR + irq as u64);
+        // SAFETY: the distributor window (new invariant), at the byte for
+        // `irq` inside GICD_ITARGETSR (irq < 1020, checked).
         unsafe {
             write_volatile(addr, target);
         }

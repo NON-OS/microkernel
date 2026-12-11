@@ -18,14 +18,22 @@ use crate::arch::aarch64::exceptions::frame::ExceptionFrame;
 
 use super::fatal::fatal;
 
+/// # Safety
+/// Called only by the EL1 vector stub, with `frame` the frame it just saved
+/// on the stack of this CPU, live and unaliased until this returns.
 #[no_mangle]
-pub(crate) extern "C" fn aarch64_exc_serror_current(frame: *mut ExceptionFrame) -> ! {
+pub(crate) unsafe extern "C" fn aarch64_exc_serror_current(frame: *mut ExceptionFrame) -> ! {
+    // SAFETY: the frame of the vector stub, live and unaliased (this fn contract).
     let frame = unsafe { &*frame };
     fatal(b"SError EL1", frame)
 }
 
+/// # Safety
+/// Called only by the EL1 vector stub, with `frame` the frame it just saved
+/// on the stack of this CPU, live and unaliased until this returns.
 #[no_mangle]
-pub(crate) extern "C" fn aarch64_exc_serror_lower(frame: *mut ExceptionFrame) -> ! {
+pub(crate) unsafe extern "C" fn aarch64_exc_serror_lower(frame: *mut ExceptionFrame) -> ! {
+    // SAFETY: the frame of the vector stub, live and unaliased (this fn contract).
     let frame = unsafe { &*frame };
     fatal(b"SError EL0", frame)
 }

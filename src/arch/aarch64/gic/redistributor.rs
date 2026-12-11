@@ -29,4 +29,4 @@ mod registers;
 mod wake;
 
 pub use device::GicRedistributor;
-pub use find::for_this_cpu;
+pub(in crate::arch::aarch64::gic) use find::for_this_cpu;

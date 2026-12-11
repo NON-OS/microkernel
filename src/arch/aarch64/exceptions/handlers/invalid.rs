@@ -23,8 +23,12 @@ const KIND_IRQ: u64 = 1;
 const KIND_FIQ: u64 = 2;
 const KIND_SERROR: u64 = 3;
 
+/// # Safety
+/// Called only by the EL1 vector stub, with `frame` the frame it just saved
+/// on the stack of this CPU, live and unaliased until this returns.
 #[no_mangle]
-pub(crate) extern "C" fn aarch64_exc_invalid_sp0(frame: *mut ExceptionFrame, kind: u64) -> ! {
+pub(crate) unsafe extern "C" fn aarch64_exc_invalid_sp0(frame: *mut ExceptionFrame, kind: u64) -> ! {
+    // SAFETY: the frame of the vector stub, live and unaliased (this fn contract).
     let frame = unsafe { &*frame };
     match kind {
         KIND_IRQ => fatal_interrupt(b"SP_EL0 vector IRQ", None, frame),
@@ -34,8 +38,12 @@ pub(crate) extern "C" fn aarch64_exc_invalid_sp0(frame: *mut ExceptionFrame, kin
     }
 }
 
+/// # Safety
+/// Called only by the EL1 vector stub, with `frame` the frame it just saved
+/// on the stack of this CPU, live and unaliased until this returns.
 #[no_mangle]
-pub(crate) extern "C" fn aarch64_exc_invalid_aarch32(frame: *mut ExceptionFrame, kind: u64) -> ! {
+pub(crate) unsafe extern "C" fn aarch64_exc_invalid_aarch32(frame: *mut ExceptionFrame, kind: u64) -> ! {
+    // SAFETY: the frame of the vector stub, live and unaliased (this fn contract).
     let frame = unsafe { &*frame };
     match kind {
         KIND_IRQ => fatal_interrupt(b"AArch32 vector IRQ", None, frame),

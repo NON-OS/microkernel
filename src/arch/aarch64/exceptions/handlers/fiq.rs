@@ -29,15 +29,21 @@ use crate::arch::aarch64::interrupt_controller::entry::{self, Fiq};
 use super::fatal::fatal_interrupt;
 use super::irq::serve;
 
+/// # Safety
+/// Called only by the EL1 vector stub, with `frame` the frame it just saved
+/// on the stack of this CPU, live and unaliased until this returns.
 #[no_mangle]
-pub(crate) extern "C" fn aarch64_exc_fiq_current(frame: *mut ExceptionFrame) {
+pub(crate) unsafe extern "C" fn aarch64_exc_fiq_current(frame: *mut ExceptionFrame) {
     // SAFETY: the frame the vector entry just built.
     let frame = unsafe { &*frame };
     handle(frame, b"FIQ EL1", false);
 }
 
+/// # Safety
+/// Called only by the EL1 vector stub, with `frame` the frame it just saved
+/// on the stack of this CPU, live and unaliased until this returns.
 #[no_mangle]
-pub(crate) extern "C" fn aarch64_exc_fiq_lower(frame: *mut ExceptionFrame) {
+pub(crate) unsafe extern "C" fn aarch64_exc_fiq_lower(frame: *mut ExceptionFrame) {
     // SAFETY: the frame the vector entry just built, restored to EL0 once
     // this returns; nothing else holds it.
     let frame = unsafe { &mut *frame };

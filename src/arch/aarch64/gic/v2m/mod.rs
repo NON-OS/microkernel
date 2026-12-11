@@ -23,5 +23,5 @@ mod frame;
 mod state;
 mod vectors;
 
-pub use frame::bring_up;
+pub(in crate::arch::aarch64::gic) use frame::bring_up;
 pub use vectors::{bind, enable, unbind};

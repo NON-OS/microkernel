@@ -23,7 +23,13 @@ use super::{announce, sysregs, v2};
 /// Choose the GIC (see `select`), then bring up its distributor and the boot
 /// The half of CPU. `cpu` is GICv2 CPU interface and `redist` GICv3
 /// redistributor region; each is ignored by the other version.
-pub fn init_gic(
+///
+/// # Safety
+/// `dist`, and `cpu` (GICv2) or `redist` (GICv3), are the GIC register
+/// windows as the device tree gives them, reachable in the boot device
+/// window as device memory for the life of the kernel. Every GIC register
+/// access the module makes later is inside them.
+pub unsafe fn init_gic(
     described: Option<GicVersion>,
     dist: u64,
     cpu: u64,

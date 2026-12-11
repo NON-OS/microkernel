@@ -34,6 +34,6 @@ mod state;
 mod tables;
 mod vectors;
 
-pub use bring_up::bring_up;
+pub(in crate::arch::aarch64::gic) use bring_up::bring_up;
 pub use config::enable;
 pub use vectors::{bind, unbind, MAX_VECTORS};

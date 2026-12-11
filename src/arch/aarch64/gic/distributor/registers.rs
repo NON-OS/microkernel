@@ -22,11 +22,17 @@ use crate::arch::aarch64::mmu::pointer::device;
 impl GicDistributor {
     pub(super) fn read_reg(&self, offset: u64) -> u32 {
         let addr = device::<u32>(self.base, offset);
+        // SAFETY: `base` is the distributor window (new invariant), mapped
+        // as device memory, and `offset` is one of its register offsets,
+        // which the module passes as named constants within the 64 KiB frame.
         unsafe { read_volatile(addr) }
     }
 
     pub(super) fn write_reg(&self, offset: u64, value: u32) {
         let addr = device::<u32>(self.base, offset);
+        // SAFETY: `base` is the distributor window (new invariant), mapped
+        // as device memory, and `offset` is one of its register offsets,
+        // which the module passes as named constants within the 64 KiB frame.
         unsafe {
             write_volatile(addr, value);
         }
@@ -34,6 +40,9 @@ impl GicDistributor {
 
     pub(super) fn write_reg64(&self, offset: u64, value: u64) {
         let addr = device::<u64>(self.base, offset);
+        // SAFETY: `base` is the distributor window (new invariant), mapped
+        // as device memory, and `offset` is one of its register offsets,
+        // which the module passes as named constants within the 64 KiB frame.
         unsafe {
             write_volatile(addr, value);
         }

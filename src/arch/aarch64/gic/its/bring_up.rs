@@ -35,7 +35,7 @@ const ID_BITS: u32 = 14;
 
 /// Bring up the ITS at `base` for the device ids `map` hands out, and return
 /// the physical address of the doorbell a device writes its events to.
-pub fn bring_up(base: u64, map: &IommuMap) -> Result<u64, &'static str> {
+pub(in crate::arch::aarch64::gic) fn bring_up(base: u64, map: &IommuMap) -> Result<u64, &'static str> {
     if ITS.lock().is_some() {
         return Err("an ITS is already in service");
     }

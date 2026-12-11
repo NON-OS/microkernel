@@ -21,6 +21,9 @@ use crate::arch::aarch64::asm::vectors_el1_addr;
 pub fn install_vbar_el1() {
     let vbar = vectors_el1_addr();
 
+    // SAFETY: VBAR_EL1 takes the address of the EL1 vector of the kernel
+    // table, 2 KiB aligned in its text; the ISB makes later exceptions use
+    // it. No memory is touched.
     unsafe {
         asm!(
             "msr vbar_el1, {0}",
