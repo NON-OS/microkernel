@@ -70,6 +70,7 @@ mod talk;
 mod tidy;
 mod told;
 mod trace;
+mod unraised;
 mod verify;
 
 pub use again::{again, red};
@@ -94,3 +95,4 @@ pub use review::SEALED_JUDGE;
 pub use run::{run_project, Order, Outcome};
 pub use shadow::shadows;
 pub use spec::write_spec;
+pub use unraised::unraised;

@@ -112,6 +112,10 @@ ran is in the sealed test, shown whole far above. The report of a failed
 attempt ends with those lines for up to three checks named `FAIL -
 <name>`: the line of the sealed test that holds the name between quotes
 and the lines right above it (`forge/focus.rs`; `focus_tests.rs`).
+A pytest `raises` block that saw no error is reported at its `with`
+line, not at the call inside it; the report ends with the block and the
+asserts right after it, so the input that should have raised is told
+(`forge/unraised.rs`; `unraised_tests.rs`).
 
 The proofs are `posix_tests.rs`, `posix_clean_tests.rs` and
 `syntax_tests.rs` in `userland/agent_forge_proofs/src/tests`.
