@@ -57,6 +57,12 @@ handler that warps time.
   until resolve.
 - **I16 Verdict determinism.** The outcome is a pure function of the
   revealed votes. A revealed vote equals its commit.
+- **I20 Kept seats.** When the verdict of a panel is final, or it fails for want
+  of reveals, every one of its jurors that did not reveal the final outcome
+  loses `min(seatLock, free bond)` and the rest gain it; total bond falls by
+  exactly what was taken, and every seat is released.
+- **I21 Appeal custody.** the NOX of the jury equals its held deposits plus its
+  credit. A verdict reaches its client exactly once, and only when final.
 
 ## Guard
 
@@ -97,6 +103,8 @@ invariant ran 256 runs of depth 64 (16,384 calls).
 | I16 Verdict determinism | `testFuzz_theVerdictIsTheMajorityAndRepeats` (1000 seeds and vote sets, each drawn and judged twice), `test_tooFewRevealsRedrawsOnceThenFailsAndRefunds` | fuzz, unit | pass |
 | I17 Guardian powerlessness | `test_theGuardianMovesNothing`, `test_pauseStopsInflowsButNeverExits` | unit | pass |
 | I18 Caps | `test_heldFundsNeverPassTheCap`, `test_refusesASmallBondAndOneOverTheCap` | unit | pass |
+| I20 Kept seats | `test_theMinorityForfeitsItsSeatsToTheMajority`, `test_tooFewRevealsChargesTheSilentAndRedraws`, `test_aReversalRefundsTheAppellantAndChargesTheFirstMajority`, `test_aForfeitTakesWarmingBondFirst`, `test_aSlashedJurorGivesNothing`, `testFuzz_anAppealEndsFinalSolventAndUnlocked` | unit, fuzz | pass |
+| I21 Appeal custody | `testFuzz_anAppealEndsFinalSolventAndUnlocked` (1000 vote sets on both panels), `test_theClientHearsTheVerdictOnlyAfterTheWindow`, `test_anAppealReversesAVerdictOnTheLiveToken` (fork) | fuzz, unit, fork | pass |
 | I19 Warm-up | `invariant_warmingBondIsNeverDrawn`, `invariant_bondSolvencyAndLocks`, `test_newBondWeighsInTheDrawOnlyAfterItsWarmUp`, `test_anExitTakesOutWarmAndWarmingBondAlike`, `test_registersAMachineFromItsQuote` | invariant fuzz, unit | pass |
 
 The four symbolic properties this page once listed as to build are proven

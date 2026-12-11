@@ -26,6 +26,8 @@ bounties and sit on juries: the bond is its licence.
 | GRACE | 1 day after channel expiry | constant |
 | DRAW_DELAY | 5 blocks | constant |
 | COMMIT_WINDOW, REVEAL_WINDOW | 2 days each | constant |
+| APPEAL_WINDOW | 2 days after a verdict | constant |
+| APPEAL_SEATS | an appeal deposits 5 seat locks | constant |
 | DELIVERY_WINDOW | 3 days for escrowed orders | constant |
 | minBond | set at deployment | timelock |
 | feeBps | set at deployment, ≤ 1000 | timelock |
@@ -221,7 +223,36 @@ have revealed.
 - **Majority jurors:** those whose revealed vote equals the outcome. Each
   earns one work-pool unit for the epoch and an equal share of the jury
   fee.
-- **Seat locks** are all released.
-- **Too few reveals:** with fewer than 3, round 0 reopens as round 1. In
-  round 1, the jury fails.
-- The settlement is called back with the outcome.
+- **Too few reveals:** with fewer than 3, the seats are released and every
+  juror that did not reveal forfeits its seat lock (below). Round 0 then
+  reopens as round 1; in round 1, the jury fails and its client is told at
+  once.
+- **A verdict waits.** The seats stay locked, and the client is not told
+  until the verdict is final: after `APPEAL_WINDOW` with no appeal, by
+  anyone calling `finalize`, or when the appeal panel resolves.
+
+**Forfeits.** When the verdict of a panel is final, or it fails for want of
+reveals, its seats are released and every juror of that panel that did not
+reveal, or revealed other than the final verdict, forfeits up to its seat
+lock from its free bond (`NoxMachineBond.forfeit`, jury only). The total is
+credited in equal shares to the panel jurors that kept their seats; the
+remainder, or all of it when none did, goes to every active bond. The
+machine stays registered; a slashed or exited machine gives nothing, and a
+forfeit never reverts a verdict. Forfeited bond comes off warming bond
+first, then off the draw tree.
+
+**appeal.** Anyone, within `APPEAL_WINDOW` of a verdict, once per panel.
+- Pulls `APPEAL_SEATS × seatLock` from the appellant into the jury (the jury
+  must be fee exempt).
+- Opens an appeal panel for the same subject (round 2), excluding the first
+  panel exclusions and its five jurors. It is drawn, voted and resolved as
+  any panel, but never redrawn.
+- Its verdict is final. Upheld: the deposit is credited in equal shares to
+  the majority of the appeal panel (to the appellant when there is none).
+  Reversed: the deposit is credited back to the appellant and the client is
+  told the appeal outcome and majority. If the appeal panel fails, the
+  deposit is credited back and the first verdict stands.
+- The seats of the first panel are then charged against the final verdict, so a
+  reversal charges the first majority and rewards the first minority.
+- `withdrawCredit(to)` pays out jury credit. The jury holds only deposits
+  and credit (I21).

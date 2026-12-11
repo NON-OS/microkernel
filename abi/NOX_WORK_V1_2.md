@@ -44,6 +44,47 @@ jury seat. Additions:
 `drawWeight()` is now the warmed bond only. `totalActiveBond()` is
 unchanged in meaning. No selector of 1 or 1.1 changes.
 
+## Jury forfeits and appeal
+
+A verdict no longer reaches its client at `resolve`. It waits
+`APPEAL_WINDOW` (2 days) and reaches it on `finalize`, or when an appeal
+panel resolves. `onVerdict` keeps its form. A failed panel is still
+reported at once. Additions:
+
+    NoxMachineBond:
+    forfeit(bytes32[] losers, uint256 each, address[] winners) -> uint256   jury only
+    nox() -> address
+    event Forfeited(bytes32 indexed machineId, uint256 amount)
+
+    NoxJury:
+    APPEAL_WINDOW() -> uint64                       constant, 172800
+    APPEAL_SEATS() -> uint256                       constant, 5
+    appeal(bytes32 juryId) -> bytes32 appealId      pulls APPEAL_SEATS * seatLock
+    finalize(bytes32 juryId)
+    withdrawCredit(address to)
+    decisionOf(bytes32 juryId) -> Decision
+    appealOf(bytes32 appealId) -> bytes32 juryId
+    credit(address) -> uint256
+    held() -> uint256
+    totalCredit() -> uint256
+    nox() -> address
+    event Decided(bytes32 indexed juryId, uint256 outcome, uint64 appealEnd)
+    event Appealed(bytes32 indexed juryId, bytes32 indexed appealId,
+                   address appellant, uint256 deposit)
+    event VerdictFinal(bytes32 indexed juryId, uint256 outcome, bool reversed)
+    event SeatsForfeited(bytes32 indexed juryId, bytes32[] jurors, uint256 taken)
+    error NothingToWithdraw()
+
+    struct Decision { uint8 state; uint64 appealEnd; address appellant;
+                      uint256 outcome; uint256 deposit; bytes32 appealId;
+                      address[] winners }
+    Decision state: 0 none, 1 appealable, 2 appealed, 3 final.
+
+The id of an appeal panel is `Ids.jury(jury, subjectKind, subjectId, 2)`; its
+`clientOf` is zero, and `appealOf` names the panel it re-judges. The jury
+now holds NOX, so a deployment makes it fee exempt like the other
+contracts.
+
 ## NoxReleaseRegistry
 
     publish(bytes32 sourceHash, bytes32 recipeDigest, bytes32 digest) -> anchorId
