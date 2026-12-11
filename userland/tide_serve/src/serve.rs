@@ -65,7 +65,9 @@ pub fn run<W: Write>(m: &mut Model, jobs: &Receiver<Job<W>>, parallel: usize, na
             // The sessions of the wave stay where they were; each request fails
             // rather than wait on a drive that failed.
             for (p, out) in riding.drain(..) {
-                let _closed = m.engine.close_session(p.session);
+                if let Err(n) = m.engine.close_session(p.session) {
+                    eprintln!("tide-serve: a failed wave's session would not close: errno {n}");
+                }
                 send(out, 500, &chat::error(&format!("wave: {err:?}")));
             }
             continue;
