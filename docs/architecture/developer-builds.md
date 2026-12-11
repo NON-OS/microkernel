@@ -93,5 +93,10 @@ and wrote an ELF image. It makes both tags before it writes anything, so a
 failed build leaves `out/` as it was (`command/builtin/dev/built.rs`). The
 Rust template carries `.cargo/config.toml`, naming the target and
 `-Zunstable-options`. Rust builds today; the other languages say they are
-not built on the machine yet. The tags need the Terminal to hold
-LocalSign, which it does not yet.
+not built on the machine yet. The Terminal of a development image holds
+LocalSign and ProcessSpawn, which only a development seal grants
+(`CAPSULE_DEV_OPTIONAL_CAPS`), so it tags what it built and starts it. A
+release Terminal holds neither: there the build keeps nothing and says so
+(`nonos_dev::judge`). The release shape, a small signer capsule holding
+LocalSign that tags only within the local ceiling and logs each tag, is
+open.

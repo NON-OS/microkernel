@@ -28,6 +28,7 @@
 extern crate alloc;
 
 mod build;
+mod kept;
 mod lang;
 pub mod layout;
 mod local;
@@ -38,6 +39,7 @@ mod tar;
 mod words;
 
 pub use build::{is_source, script, SOURCES_MAX, TARGET, TOOLCHAIN_BIN, WORK};
+pub use kept::{judge, NotKept, NO_LOCAL_SIGN};
 pub use lang::Language;
 pub use local::{beyond_local, local_tag, tag_bits, LOCAL_CEILING};
 pub use manifest::{parse, Manifest, MAX_MANIFEST, NAME_MAX};

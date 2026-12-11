@@ -50,6 +50,19 @@ fn terminal_caps() -> u64 {
         // A launcher: `nox install` loads and its tools run with their own caps.
         | Capability::SpawnWindow.bit()
         | crate::capabilities::serial_debug_cap()
+        | dev_build_caps()
+}
+
+/// LocalSign and ProcessSpawn, for a development kernel alone: `nonos dev
+/// build` tags what it built and `nonos dev run` starts it. Only a
+/// development seal puts them in the terminal manifest
+/// (CAPSULE_DEV_OPTIONAL_CAPS); a release terminal asks for neither.
+const fn dev_build_caps() -> u64 {
+    if cfg!(feature = "nonos-dev-attest") {
+        Capability::LocalSign.bit() | Capability::ProcessSpawn.bit()
+    } else {
+        0
+    }
 }
 
 // Extra window endpoints, each declared in the signed manifest (see the

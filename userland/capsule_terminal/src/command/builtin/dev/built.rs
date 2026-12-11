@@ -15,17 +15,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! What `nonos dev build` keeps when its run ends: the program it wrote, in
 //! out/NAME, with this machine two tags (MkLocalSign) and the recipe
-//! digest beside it (nonos_dev::layout). A run that failed, or wrote
-//! something that is not a program, leaves out/ as it was; so does a tag
-//! this machine does not make, both tags being made before anything is
-//! written.
+//! digest beside it (nonos_dev::layout). Whether anything is kept is
+//! those of nonos_dev::judge: a failed run, no program, or a tag refused (a release
+//! terminal holds no LocalSign) keeps nothing, out/ left as it was.
 
 use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::clients::vfs;
-use nonos_dev::layout;
+use nonos_dev::{judge, layout};
 use nonos_libc::{mk_local_sign, mk_local_sign_len};
 
 use crate::command::output::Output;
@@ -45,29 +44,10 @@ pub(super) struct Built {
 impl After for Built {
     fn done(self: Box<Self>, owner: u32, held: Vec<u8>, status: i32, out: &mut Output<'_>) -> bool {
         let name = &self.name;
-        if status != 0 {
-            return fail(
-                out,
-                alloc::format!(
-                    "{name} did not build (status {status}); the toolchain's messages are above"
-                ),
-            );
-        }
-        if !held.starts_with(b"\x7fELF") {
-            return fail(out, alloc::format!("the build of {name} wrote no program"));
-        }
-        let (start, ceiling) = match (tag(&held, self.required), tag(&held, self.ceiling)) {
-            (Ok(s), Ok(c)) => (s, c),
-            (Err(e), _) | (_, Err(e)) => {
-                let why = match e {
-                    -1 => String::from("the Terminal holds no LocalSign on this image"),
-                    e => alloc::format!("refused, {e}"),
-                };
-                return fail(
-                    out,
-                    alloc::format!("{name} was built but not tagged: {why}; out/ is as it was"),
-                );
-            }
+        let mut ask = |caps: u64| tag(&held, caps);
+        let (start, ceiling) = match judge(status, &held, &mut ask, self.required, self.ceiling) {
+            Ok(tags) => tags,
+            Err(why) => return fail(out, why.says(name)),
         };
         let hex: String = self.recipe.iter().map(|b| alloc::format!("{b:02x}")).collect();
         let files = [

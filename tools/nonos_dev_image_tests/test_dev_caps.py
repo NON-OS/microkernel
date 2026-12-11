@@ -18,8 +18,10 @@
 (CAPSULE_DEV_OPTIONAL_CAPS, tools/nix/capsules-dev.json): a development seal
 adds it to that capsule optional caps and ceiling, and to those of no other; a
 release seal never reads it. The vfs DrivePackages (bit 48), for /pkg, and
-the DriveModels of engine.tide (bit 49), for the models drive, are the two, until
-the release trust set is sealed again with them."""
+the DriveModels of engine.tide (bit 49), for the models drive, until the release
+trust set is sealed again with them; and the LocalSign of the Terminal (bit 33)
+and ProcessSpawn (bit 44), for `nonos dev build` and `nonos dev run`, which a
+release terminal never holds (test_terminal_dev_caps.py)."""
 
 import json
 import sys
@@ -33,8 +35,9 @@ from nonos_seal import capsules  # noqa: E402
 
 DRIVE_PACKAGES = 1 << 48
 DRIVE_MODELS = 1 << 49
+LOCAL_SIGN, PROCESS_SPAWN = 1 << 33, 1 << 44
 # Each capsule a development seal grants more, and what.
-DEV_CAPS = {"vfs": DRIVE_PACKAGES, "tide": DRIVE_MODELS}
+DEV_CAPS = {"vfs": DRIVE_PACKAGES, "tide": DRIVE_MODELS, "terminal": LOCAL_SIGN | PROCESS_SPAWN}
 
 
 def sealed(development):
@@ -71,7 +74,7 @@ class DevCaps(unittest.TestCase):
         changed = [s for s in rel if s not in DEV_CAPS and rel[s] != dev[s]]
         self.assertEqual(changed, [])
 
-    def test_the_named_rows_are_the_vfs_and_tide(self):
+    def test_the_named_rows_are_these(self):
         rows = json.loads((ROOT / "tools/nix/capsules-dev.json").read_text())
         named = {r["slug"]: r["dev_optional_caps"] for r in rows if r["dev_optional_caps"]}
         self.assertEqual(named, {s: hex(b) for s, b in DEV_CAPS.items()})

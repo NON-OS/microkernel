@@ -25,6 +25,12 @@ CAPSULE_REQUIRED_CAPS    := 0xc100187d
 # Debug, granted only by a build that compiles `capsule-serial-debug`: the
 # kernel mirror folds it in through serial_debug_cap(), for its [APP] log lines.
 CAPSULE_OPTIONAL_CAPS    := 0x100
+# LocalSign (1 << 33) and ProcessSpawn (1 << 44), for a development image
+# alone: `nonos dev build` tags what it built and `nonos dev run` starts it.
+# Only a development seal puts them in the manifest optional caps and the
+# ceiling, and only a development kernel (nonos-dev-attest) asks for them; a
+# release terminal holds neither (a signer capsule is the release shape).
+CAPSULE_DEV_OPTIONAL_CAPS := 0x100200000000
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_terminal
 
 CAPSULE_IPC_PEERS        := app.* attest clipboard compositor crypto_pool desktop_shell input_router installer keyring market.index net.anon net.dhcp.client net.dns net.ip net.nym net.sockets net.socks5 net.tcp policy power std_proof tool.model-fetch tool.tokei vfs_pool wm

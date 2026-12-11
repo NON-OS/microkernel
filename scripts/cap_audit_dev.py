@@ -27,6 +27,8 @@ DEV_DEGRADES = {
             "without_the_drive_right_pkg_is_absent_and_the_store_serves"),
     "tide": ("userland/capsule_tide_proofs/src/drive_refused_tests.rs",
              "without_drive_models_the_drive_is_not_found_and_nothing_is_read"),
+    "terminal": ("userland/nonos_dev/tests/kept.rs",
+                 "without_local_sign_nothing_is_kept_and_the_line_says_why"),
 }
 
 
