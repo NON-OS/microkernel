@@ -36,3 +36,4 @@ libm = { version = "0.2", default-features = false }
 nonos_hash = { path = "../nonos_hash" }
 tide_abi = { path = "../tide_abi" }
 tide_bench = { path = "../tide_bench" }
+tide_mesh = { path = "../tide_mesh" }
