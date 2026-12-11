@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Stores the FP and SIMD registers into an `FpSimdContext` through the
-//! `aarch64_fpu_save` stub.
+//! `aarch64_fpu_save` assembly routine.
 
 use super::context::FpSimdContext;
 

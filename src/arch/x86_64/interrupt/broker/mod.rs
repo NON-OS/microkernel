@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The vector space of the interrupt broker: the ISR stub table `ENTRIES` and
+//! The vector space of the interrupt broker: the ISR entry table `ENTRIES` and
 //! the slot and vector mapping over `BROKER_VEC_MIN` to `BROKER_VEC_MAX`.
 
 pub mod isr;

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! First entry to EL0: checks a `UserEntry` entry point, user stack and
-//! kernel stack, then hands it to the `aarch64_enter_user` stub.
+//! kernel stack, then hands it to the `aarch64_enter_user` assembly routine.
 
 use super::types::UserEntry;
 
@@ -52,6 +52,6 @@ pub unsafe fn enter_user(ctx: &UserEntry) -> Result<core::convert::Infallible, E
     }
     // SAFETY: entry and stack are user addresses and the kernel stack is set
     // (checked above), the address space and kernel stack are this fn
-    // contract; the stub reads `ctx` and does not return.
+    // contract. The entry routine reads `ctx` and does not return.
     unsafe { aarch64_enter_user(ctx as *const _) }
 }

@@ -100,7 +100,7 @@ pub unsafe fn return_to_usermode(frame: *const InterruptFrame) -> ! {
     }
 
     // SAFETY: RIP and RSP are user addresses (checked above) and the rest is
-    // the contract of this fn; the stub builds the IRETQ frame from `frame`.
+    // the function contract. The entry routine builds the IRETQ frame from `frame`.
     unsafe { return_to_usermode_asm(frame) }
 }
 

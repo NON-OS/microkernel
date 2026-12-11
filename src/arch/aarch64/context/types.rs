@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The `repr(C)` records the entry and resume stubs read: `UserEntry` for a
+//! The `repr(C)` records the entry and resume routines read: `UserEntry` for a
 //! first entry to EL0 and `SavedUser` for the registers of a trapped task.
 
 #[repr(C)]

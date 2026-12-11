@@ -30,7 +30,7 @@ use super::fatal::fatal_interrupt;
 use super::irq::serve;
 
 /// # Safety
-/// Called only by the EL1 vector stub, with `frame` the frame it just saved
+/// Called only by the EL1 vector entry, with `frame` the frame it just saved
 /// on the stack of this CPU, live and unaliased until this returns.
 #[no_mangle]
 pub(crate) unsafe extern "C" fn aarch64_exc_fiq_current(frame: *mut ExceptionFrame) {
@@ -40,7 +40,7 @@ pub(crate) unsafe extern "C" fn aarch64_exc_fiq_current(frame: *mut ExceptionFra
 }
 
 /// # Safety
-/// Called only by the EL1 vector stub, with `frame` the frame it just saved
+/// Called only by the EL1 vector entry, with `frame` the frame it just saved
 /// on the stack of this CPU, live and unaliased until this returns.
 #[no_mangle]
 pub(crate) unsafe extern "C" fn aarch64_exc_fiq_lower(frame: *mut ExceptionFrame) {

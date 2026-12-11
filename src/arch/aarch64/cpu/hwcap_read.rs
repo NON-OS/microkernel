@@ -26,7 +26,7 @@ macro_rules! id {
     ($name:literal) => {{
         let v: u64;
         // SAFETY: an EL1 read of an ID register, which has no side effect
-        // and is defined on every ARMv8 core (RAZ where unimplemented).
+        // and is defined on every ARMv8 core (reads as zero when absent).
         unsafe { asm!(concat!("mrs {}, ", $name), out(reg) v, options(nomem, nostack, preserves_flags)) };
         v
     }};

@@ -50,7 +50,7 @@ fn bits(rules: &[Rule], r: &IdRegs) -> u64 {
         .fold(0, |w, &(.., b)| w | 1 << b)
 }
 
-/// FP and AdvSIMD are signed fields: 0xF is "not implemented", 0 the base
+/// FP and AdvSIMD are signed fields: 0xF marks an absent feature, 0 the base
 /// level and 1 half precision with it.
 fn fp_simd(pfr0: u64) -> u64 {
     let (fp, simd) = (field(pfr0, 16), field(pfr0, 20));

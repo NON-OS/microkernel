@@ -37,7 +37,7 @@ pub(super) extern "C" fn syscall_handler(
     let value = handle(number, [arg1, arg2, arg3, arg4, arg5, arg6], frame);
     // The CPU buffers still hold what this call read for the kernel: cleared
     // here (VERW, where the CPU reports MD_CLEAR), the last step before the
-    // stub restores the caller registers and leaves by sysret.
+    // entry routine restores the caller registers and leaves by sysret.
     kernel_exit();
     value
 }

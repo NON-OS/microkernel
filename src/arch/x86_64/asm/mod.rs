@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The x86_64 assembly entry points: re-exports `_start` from `start.S` and
-//! `syscall_entry_asm` with `SYSCALL_FRAME_WORDS` from the syscall stub.
+//! `syscall_entry_asm` with `SYSCALL_FRAME_WORDS` from the syscall entry.
 
 mod start;
 mod syscall;

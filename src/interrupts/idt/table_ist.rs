@@ -43,7 +43,7 @@ use crate::interrupts::isr;
 /// Every address below is a naked or `x86-interrupt` function pinned in kernel
 /// text, and every IST index names a stack the per-CPU TSS already carries.
 pub(super) unsafe fn configure(idt: &mut InterruptDescriptorTable) {
-    // SAFETY: each address is an entry stub pinned in kernel text and each
+    // SAFETY: each address is an entry point pinned in kernel text and each
     // IST index a stack the TSS carries (this fn contract), so the gates
     // point at code and stacks that stay put; the table is borrowed
     // exclusively while it is filled.

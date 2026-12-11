@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Return to EL0 from a `SavedUser`: checks the kernel stack and that SPSR
-//! names EL0t, then hands it to the `aarch64_resume_user` stub.
+//! names EL0t, then hands it to the `aarch64_resume_user` assembly routine.
 
 use super::types::SavedUser;
 
@@ -42,7 +42,7 @@ pub unsafe fn resume_user(saved: &SavedUser) -> Result<core::convert::Infallible
         return Err(ResumeError::NotFromEl0);
     }
     // SAFETY: the saved state returns to EL0 with a kernel stack set (checked
-    // above); address space and stack are the contract of this fn. The stub reads
+    // above). The caller supplies the address space and stack. The entry routine reads
     // `saved` and does not return.
     unsafe { aarch64_resume_user(saved as *const _) }
 }

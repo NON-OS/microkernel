@@ -42,7 +42,7 @@ impl Context {
         safe_ctx.rflags = Self::sanitize_rflags(safe_ctx.rflags) | RFLAGS_IF;
         // SAFETY: validate_userspace put RIP and RSP in the user half and the
         // flags are sanitized, so the IRETQ lands at CPL 3 with interrupts on
-        // and no kernel privilege; `safe_ctx` is a live local the stub reads.
+        // and no kernel privilege. The entry routine reads the live local `safe_ctx`.
         unsafe { resume_user_asm(&safe_ctx as *const Context) }
     }
 }

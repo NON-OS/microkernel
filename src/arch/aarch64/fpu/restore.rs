@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Loads the FP and SIMD registers from an `FpSimdContext` through the
-//! `aarch64_fpu_restore` stub.
+//! `aarch64_fpu_restore` assembly routine.
 
 use super::context::FpSimdContext;
 

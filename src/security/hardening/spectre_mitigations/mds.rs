@@ -21,7 +21,7 @@ use core::sync::atomic::{AtomicBool, Ordering};
 
 /*
  * Set once, by `enable_mitigations` on the boot CPU, from CPUID 7.EDX[10];
- * every CPU of a machine reports the same. The exit stubs read it by name
+ * every CPU of a machine reports the same. The exit routines read it by name
  * (`verw.inc`, `verw_to_user!`) after the general registers are back, where
  * a Rust call can no longer go, and `mds_clear` reads it rather than run
  * CPUID, which traps to the hypervisor in a guest, on every syscall.
@@ -39,7 +39,7 @@ pub(super) fn set_md_clear(present: bool) {
 }
 
 /*
- * The to-user VERW for a naked stub, as asm text: after the last general
+ * The to-user VERW for a naked routine, as asm text: after the last general
  * register is restored and before iretq, so nothing the kernel touches
  * after it is left in the buffers. ZF is clobbered, and iretq reloads
  * RFLAGS from the frame. The same instructions as `VERW_TO_USER` in

@@ -26,17 +26,17 @@ use super::fatal::fatal_interrupt;
 use crate::arch::aarch64::timer::is_preemption_tick;
 
 /// # Safety
-/// Called only by the EL1 vector stub, with `frame` the frame it just saved
+/// Called only by the EL1 vector entry, with `frame` the frame it just saved
 /// on the stack of this CPU, live and unaliased until this returns.
 #[no_mangle]
 pub(crate) unsafe extern "C" fn aarch64_exc_irq_current(frame: *mut ExceptionFrame) {
-    // SAFETY: the frame of the vector stub, live and unaliased (this fn contract).
+    // SAFETY: the frame of the vector entry, live and unaliased (this fn contract).
     let frame = unsafe { &*frame };
     handle(frame, b"IRQ EL1", false);
 }
 
 /// # Safety
-/// Called only by the EL1 vector stub, with `frame` the frame it just saved
+/// Called only by the EL1 vector entry, with `frame` the frame it just saved
 /// on the stack of this CPU, live and unaliased until this returns.
 #[no_mangle]
 pub(crate) unsafe extern "C" fn aarch64_exc_irq_lower(frame: *mut ExceptionFrame) {
