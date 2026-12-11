@@ -39,6 +39,8 @@ mod wcag;
 #[cfg(test)]
 mod brand_roles_tests;
 #[cfg(test)]
+mod signal_tests;
+#[cfg(test)]
 mod category_ink_tests;
 #[cfg(test)]
 mod category_tests;

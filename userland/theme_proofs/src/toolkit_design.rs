@@ -24,6 +24,8 @@ pub mod motion;
 pub mod roles;
 #[path = "../../toolkit/src/design/roles_set.rs"]
 mod roles_set;
+#[path = "../../toolkit/src/design/signal.rs"]
+pub mod signal;
 #[path = "../../toolkit/src/design/spacing.rs"]
 pub mod spacing;
 #[path = "../../toolkit/src/design/text_role.rs"]
