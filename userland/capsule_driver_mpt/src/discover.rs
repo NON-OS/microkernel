@@ -17,7 +17,7 @@
 //! The IOC in the device table: the first 53C1030 or SAS1068 function, and
 //! the memory BAR its system interface is in.
 
-use nonos_libc::{mk_device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_PCI};
+use nonos_libc::{slice::broker::device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_PCI};
 
 use crate::constants::pci::{
     LSI_53C1030_DEVICE_ID, LSI_SAS1068_DEVICE_ID, LSI_VENDOR_ID, REG_SPACE,
@@ -34,7 +34,7 @@ pub struct Found {
 
 pub fn find() -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
     if n <= 0 {
         return None;
     }
