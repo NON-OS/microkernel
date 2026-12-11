@@ -132,7 +132,7 @@ def test_the_quote_must_bind_the_posture_the_kernel_folds(k):
     ref = boa.env.evm.patch.block_number - 1
     q, r, s = k.signed_quote(0, op, ref)
     k.token.mint(op, MIN_BOND)
-    other = (POSTURE[0], POSTURE[1], False, POSTURE[3], POSTURE[4])
+    other = (b"\xb1" * 32,) + POSTURE[1:]
     with boa.env.prank(op):
         k.token.approve(k.b.address, MIN_BOND)
         with boa.reverts("quote"):
@@ -165,3 +165,17 @@ def test_genesis_releases_count_for_180_days_only(token):
 def test_a_release_outside_genesis_needs_the_registry(k):
     with boa.reverts("release not live"):
         k.register(0, anchor=b"\x00" * 32)
+
+
+def test_a_posture_without_confined_dma_is_refused(k):
+    """No IOMMU, one not enforcing, or a grant left unconfined: refused,
+    whatever the quote."""
+    op = k.ops[0].public_key.to_checksum_address()
+    ref = boa.env.evm.patch.block_number - 1
+    k.token.mint(op, MIN_BOND)
+    for bad in ((POSTURE[0], 0, True, 0, 0), (POSTURE[0], 1, False, 0, 0), (POSTURE[0], 1, True, 1, 0)):
+        q, r, s = k.signed_quote(0, op, ref, posture=bad)
+        with boa.env.prank(op):
+            k.token.approve(k.b.address, MIN_BOND)
+            with boa.reverts("dma not confined"):
+                k.b.register(k.registration(0, op, op, ref), bad, q, r, s, proof(k.levels, 0), MIN_BOND)

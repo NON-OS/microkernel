@@ -111,13 +111,20 @@ def _bound(challenge: bytes32, p: Posture) -> bytes32:
 def _quote(mid: bytes32, ak_x: bytes32, ak_y: bytes32, operator: address, release: bytes32,
            anchor: bytes32, ref_block: uint64, p: Posture, q: Bytes[256], r: bytes32, s: bytes32):
     assert bond_state._accepted(anchor, release), "release not live"
+    # Device DMA is confined only with a remapping unit present and
+    # enforcing and no grant left unconfined (the definition of the kernel,
+    # docs/security/capsule-isolation-drivers-the-broker.md).
+    assert p.dmaVendor != 0 and p.dmaEnforcing and p.unconfinedGrants == 0, "dma not confined"
     extra: bytes32 = self._bound(self._challenge(mid, operator, ref_block), p)
     bond_tpm._check(ak_x, ak_y, release, extra, q, r, s)
 
 
 @internal
 def _posture(mid: bytes32, n: uint32, p: Posture):
-    """Recorded for buyers and juries to read; not judged."""
+    """Recorded for buyers and juries. The DMA confinement is judged before
+    this; the capsule registry root is a digest of what was running at the
+    quote, pids included, so it differs between machines on one release and
+    is checked against the attestation document of the machine, not here."""
     log PostureAttested(machineId=mid, attestation=n, registryRoot=p.registryRoot,
                         dmaVendor=p.dmaVendor, dmaEnforcing=p.dmaEnforcing,
                         unconfinedGrants=p.unconfinedGrants, identityDevices=p.identityDevices)
