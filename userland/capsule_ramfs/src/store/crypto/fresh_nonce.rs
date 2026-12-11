@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-use nonos_libc::crypto_random;
+use nonos_libc::random_fill;
 
 use crate::store::types::StoreError;
 
@@ -21,7 +21,7 @@ use super::constants::NONCE_LEN;
 
 pub(in crate::store) fn fresh_nonce() -> Result<[u8; NONCE_LEN], StoreError> {
     let mut n = [0u8; NONCE_LEN];
-    if crypto_random(n.as_mut_ptr(), NONCE_LEN) < 0 {
+    if random_fill(&mut n[..NONCE_LEN]) < 0 {
         return Err(StoreError::CryptoFailure);
     }
     Ok(n)

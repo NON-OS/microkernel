@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-use nonos_libc::crypto_random;
+use nonos_libc::random_fill;
 
 use crate::store::types::StoreError;
 
@@ -21,7 +21,7 @@ use super::constants::KEY_LEN;
 
 pub(in crate::store) fn fresh_key() -> Result<[u8; KEY_LEN], StoreError> {
     let mut k = [0u8; KEY_LEN];
-    if crypto_random(k.as_mut_ptr(), KEY_LEN) < 0 {
+    if random_fill(&mut k[..KEY_LEN]) < 0 {
         return Err(StoreError::CryptoFailure);
     }
     Ok(k)
