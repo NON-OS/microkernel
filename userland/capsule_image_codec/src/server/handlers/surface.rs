@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_libc::{
-    mk_mmap, mk_munmap, mk_surface_register, mk_surface_share, SurfaceDescriptor,
+    mk_mmap, mk_munmap, slice::surface::surface_register, mk_surface_share, SurfaceDescriptor,
     SURFACE_FORMAT_ARGB8888,
 };
 use nonos_toolkit::types::ImageSize;
@@ -57,7 +57,7 @@ pub fn register_argb_surface(
         owner_pid: 0,
         writable: 0,
     };
-    let sid = mk_surface_register(&desc);
+    let sid = surface_register(&desc);
     if sid < 0 {
         if mk_munmap(base, byte_len as usize) < 0 {
             return Err(E_NOMEM);
