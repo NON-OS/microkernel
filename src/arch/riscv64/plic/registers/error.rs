@@ -21,4 +21,6 @@ pub enum PlicError {
     Absent,
     InvalidBase,
     InvalidInterrupt,
+    /// A hart past the contexts a PLIC can have.
+    InvalidHart,
 }

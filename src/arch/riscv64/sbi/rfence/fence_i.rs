@@ -22,7 +22,8 @@ use super::ext::EID_RFENCE;
 const FID_REMOTE_FENCE_I: usize = 0;
 
 pub fn remote_fence_i(hart_mask: usize, hart_mask_base: usize) -> Result<(), SbiError> {
-    let ret = sbi_call(EID_RFENCE, FID_REMOTE_FENCE_I, hart_mask, hart_mask_base, 0);
+    // SAFETY: REMOTE_FENCE_I only syncs the named harts' instruction fetch.
+    let ret = unsafe { sbi_call(EID_RFENCE, FID_REMOTE_FENCE_I, hart_mask, hart_mask_base, 0) };
     if ret.error == 0 {
         Ok(())
     } else {

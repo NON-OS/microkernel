@@ -26,7 +26,10 @@ impl Plic {
     }
 }
 
-pub fn init_plic(base: u64) -> PlicResult<()> {
+/// # Safety
+/// `base` is the register window of the PLIC as the device tree gives it,
+/// reachable as device memory for the life of the kernel.
+pub unsafe fn init_plic(base: u64) -> PlicResult<()> {
     state::install(base)?;
     Plic::new(base).init()
 }

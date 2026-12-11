@@ -20,7 +20,9 @@ pub struct Plic {
 }
 
 impl Plic {
-    pub const fn new(base: u64) -> Self {
+    /// The PLIC at `base`. Only this module builds one, from the window
+    /// the caller of the init_plic vouched for.
+    pub(super) const fn new(base: u64) -> Self {
         Self { base }
     }
 

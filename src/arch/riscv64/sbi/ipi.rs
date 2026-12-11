@@ -21,7 +21,8 @@ const EID_IPI: usize = 0x735049;
 const FID_SEND_IPI: usize = 0;
 
 pub fn send_ipi(hart_mask: u64) -> Result<(), SbiError> {
-    let ret = sbi_call(EID_IPI, FID_SEND_IPI, hart_mask as usize, 0, 0);
+    // SAFETY: SEND_IPI only raises a software interrupt on the named harts.
+    let ret = unsafe { sbi_call(EID_IPI, FID_SEND_IPI, hart_mask as usize, 0, 0) };
 
     if ret.error != 0 {
         Err(SbiError::from(ret.error))

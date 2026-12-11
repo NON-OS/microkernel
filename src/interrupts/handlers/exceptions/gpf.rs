@@ -108,6 +108,8 @@ fn log_instruction_context(ctx: &ExceptionContext) {
         return;
     }
     let ptr = rip as *const u8;
+    // SAFETY: rip_byte_range_mapped proved [rip, rip + 8) mapped and
+    // readable kernel memory above; byte reads need no alignment.
     let bytes: [u8; 8] = unsafe {
         let mut buf = [0u8; 8];
         for i in 0..8 {

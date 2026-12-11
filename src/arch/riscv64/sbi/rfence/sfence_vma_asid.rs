@@ -28,13 +28,16 @@ pub fn remote_sfence_vma_asid(
     asid: usize,
 ) -> Result<(), SbiError> {
     let error: usize;
+    // SAFETY: REMOTE_SFENCE_VMA_ASID only drops one address space cached
+    // translations on the named harts.
+    // The firmware returns in a0 and a1, both declared as outputs.
     unsafe {
         core::arch::asm!(
             "ecall",
             in("a7") EID_RFENCE,
             in("a6") FID_REMOTE_SFENCE_VMA_ASID,
             inout("a0") hart_mask => error,
-            in("a1") hart_mask_base,
+            inout("a1") hart_mask_base => _,
             in("a2") start,
             in("a3") size,
             in("a4") asid,

@@ -20,8 +20,11 @@ use crate::arch::riscv64::sbi::SbiError;
 use super::constants::*;
 use super::status::HartStatus;
 
-fn unit(fid: usize, a0: usize, a1: usize, a2: usize) -> Result<(), SbiError> {
-    let ret = sbi_call(EID_HSM, fid, a0, a1, a2);
+/// # Safety
+/// As sbi_call, for the HSM function `fid`.
+unsafe fn unit(fid: usize, a0: usize, a1: usize, a2: usize) -> Result<(), SbiError> {
+    // SAFETY: the contract of this fn, passed on.
+    let ret = unsafe { sbi_call(EID_HSM, fid, a0, a1, a2) };
     if ret.error != 0 {
         Err(SbiError::from(ret.error))
     } else {
@@ -29,16 +32,22 @@ fn unit(fid: usize, a0: usize, a1: usize, a2: usize) -> Result<(), SbiError> {
     }
 }
 
-pub fn hart_start(hartid: u64, start_addr: u64, opaque: u64) -> Result<(), SbiError> {
-    unit(FID_HART_START, hartid as usize, start_addr as usize, opaque as usize)
+/// # Safety
+/// `start_addr` is a kernel entry that expects to run with `opaque` in a1
+/// (and the hart id in a0) on a stopped hart.
+pub unsafe fn hart_start(hartid: u64, start_addr: u64, opaque: u64) -> Result<(), SbiError> {
+    // SAFETY: the contract of this fn, passed on.
+    unsafe { unit(FID_HART_START, hartid as usize, start_addr as usize, opaque as usize) }
 }
 
 pub fn hart_stop() -> Result<(), SbiError> {
-    unit(FID_HART_STOP, 0, 0, 0)
+    // SAFETY: HART_STOP only stops the calling hart; no address is passed.
+    unsafe { unit(FID_HART_STOP, 0, 0, 0) }
 }
 
 pub fn hart_get_status(hartid: u64) -> Result<HartStatus, SbiError> {
-    let ret = sbi_call(EID_HSM, FID_HART_GET_STATUS, hartid as usize, 0, 0);
+    // SAFETY: HART_GET_STATUS only reports the state of a hart.
+    let ret = unsafe { sbi_call(EID_HSM, FID_HART_GET_STATUS, hartid as usize, 0, 0) };
     if ret.error != 0 {
         Err(SbiError::from(ret.error))
     } else {
@@ -46,6 +55,10 @@ pub fn hart_get_status(hartid: u64) -> Result<HartStatus, SbiError> {
     }
 }
 
-pub fn hart_suspend(suspend_type: u32, resume_addr: u64, opaque: u64) -> Result<(), SbiError> {
-    unit(FID_HART_SUSPEND, suspend_type as usize, resume_addr as usize, opaque as usize)
+/// # Safety
+/// For a non-retentive suspend, `resume_addr` is a kernel entry that
+/// expects `opaque` in a1, as for hart_start.
+pub unsafe fn hart_suspend(suspend_type: u32, resume_addr: u64, opaque: u64) -> Result<(), SbiError> {
+    // SAFETY: the contract of this fn, passed on.
+    unsafe { unit(FID_HART_SUSPEND, suspend_type as usize, resume_addr as usize, opaque as usize) }
 }

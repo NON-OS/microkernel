@@ -21,7 +21,8 @@ const EID_TIMER: usize = 0x54494D45;
 const FID_SET_TIMER: usize = 0;
 
 pub fn set_timer(stime_value: u64) -> Result<(), SbiError> {
-    let ret = sbi_call(EID_TIMER, FID_SET_TIMER, stime_value as usize, 0, 0);
+    // SAFETY: SET_TIMER only arms the timer of this hart.
+    let ret = unsafe { sbi_call(EID_TIMER, FID_SET_TIMER, stime_value as usize, 0, 0) };
 
     if ret.error != 0 {
         Err(SbiError::from(ret.error))

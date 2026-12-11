@@ -19,6 +19,8 @@ use super::read_mxcsr::read_mxcsr;
 pub(crate) fn clear_simd_exception() {
     let mut mxcsr = read_mxcsr();
     mxcsr &= !0x3F;
+    // SAFETY: LDMXCSR reads the local `mxcsr`, live for the instruction, and
+    // only clears the six exception flags read back a moment ago.
     unsafe {
         core::arch::asm!("ldmxcsr [{}]", in(reg) &mxcsr as *const u32, options(nostack));
     }

@@ -35,7 +35,9 @@ pub fn start_secondary_harts(boot_info: &BootInfo) {
         };
         let entry = _riscv64_secondary_start as *const () as u64;
 
-        if sbi::hart_start(hart as u64, entry, stack_top).is_err() {
+        // SAFETY: `entry` is the secondary-hart entry in start.S, which takes
+        // its stack top in a1, and `stack_top` is that the stack of hart.
+        if unsafe { sbi::hart_start(hart as u64, entry, stack_top) }.is_err() {
             crate::arch::riscv64::cpu::halt();
         }
     }

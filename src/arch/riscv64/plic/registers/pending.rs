@@ -21,6 +21,8 @@ use super::{address, Plic, PlicResult};
 impl Plic {
     pub fn is_pending(&self, irq: u32) -> PlicResult<bool> {
         address::valid_irq(irq)?;
+        // SAFETY: the PLIC window (init_plic contract), at the pending word
+        // holding `irq` (irq checked); aligned u32, and the read has no effect.
         let value = unsafe { read_volatile(address::pending(self.base(), irq) as *const u32) };
         Ok((value & (1 << (irq % 32))) != 0)
     }

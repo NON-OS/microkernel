@@ -22,4 +22,6 @@ pub(super) const CLAIM_BASE: u64 = 0x20_0004;
 pub(super) const ENABLE_STRIDE: u64 = 0x80;
 pub(super) const CONTEXT_STRIDE: u64 = 0x1000;
 pub(super) const MAX_INTERRUPTS: u32 = 1024;
+/// A PLIC has at most 15872 contexts; hart h uses S-mode context 2h + 1.
+pub(super) const MAX_HARTS: usize = 15872 / 2;
 pub(super) const DEFAULT_BASE: u64 = 0x0C00_0000;

@@ -17,15 +17,20 @@
 use core::arch::asm;
 
 pub fn console_putchar(c: u8) {
+    // SAFETY: the legacy CONSOLE_PUTCHAR call (EID 0x01) only writes a byte
+    // to the firmware console. a7 and a0 are named operands, and the firmware
+    // may change a0 (declared clobbered), so no live value sits in either.
     unsafe {
-        asm!("li a7, 0x01", "mv a0, {0}", "ecall", in(reg) c as usize, options(nostack));
+        asm!("ecall", in("a7") 0x01usize, inout("a0") c as usize => _, options(nostack));
     }
 }
 
 pub fn console_getchar() -> Option<u8> {
     let ret: isize;
+    // SAFETY: the legacy CONSOLE_GETCHAR call (EID 0x02) only reads a byte
+    // from the firmware console into a0; a7 and a0 are named operands.
     unsafe {
-        asm!("li a7, 0x02", "ecall", "mv {0}, a0", out(reg) ret, options(nostack));
+        asm!("ecall", in("a7") 0x02usize, lateout("a0") ret, options(nostack));
     }
     if ret >= 0 {
         Some(ret as u8)

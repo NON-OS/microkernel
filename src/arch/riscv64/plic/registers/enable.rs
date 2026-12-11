@@ -21,8 +21,11 @@ use super::{address, Plic, PlicResult};
 impl Plic {
     pub fn enable(&self, hart: usize, irq: u32) -> PlicResult<()> {
         address::valid_irq(irq)?;
+        address::valid_hart(hart)?;
         let addr = address::enable(self.base(), hart, irq);
         let bit = irq % 32;
+        // SAFETY: the PLIC window (init_plic contract), at the hart
+        // enable word for `irq` (both checked); aligned u32.
         unsafe {
             let value = read_volatile(addr as *const u32);
             write_volatile(addr as *mut u32, value | (1 << bit));
@@ -32,8 +35,11 @@ impl Plic {
 
     pub fn disable(&self, hart: usize, irq: u32) -> PlicResult<()> {
         address::valid_irq(irq)?;
+        address::valid_hart(hart)?;
         let addr = address::enable(self.base(), hart, irq);
         let bit = irq % 32;
+        // SAFETY: the PLIC window (init_plic contract), at the hart
+        // enable word for `irq` (both checked); aligned u32.
         unsafe {
             let value = read_volatile(addr as *const u32);
             write_volatile(addr as *mut u32, value & !(1 << bit));

@@ -17,6 +17,8 @@
 use x86_64::registers::control::{Cr0, Cr0Flags};
 
 pub(crate) fn handle_task_switch_fpu() {
+    // SAFETY: clearing CR0.TS at ring 0 only stops FP and SSE instructions
+    // raising #NM; paging, protection and caching bits stay as they are.
     unsafe {
         Cr0::update(|cr0| {
             cr0.remove(Cr0Flags::TASK_SWITCHED);

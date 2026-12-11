@@ -15,6 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub(crate) fn clear_debug_status() {
+    // SAFETY: a MOV to DR6 at ring 0 only clears the debug status bits the
+    // #DB handler has just read; no memory is touched.
     unsafe {
         core::arch::asm!("mov dr6, {}", in(reg) 0u64, options(nomem, nostack));
     }

@@ -26,6 +26,9 @@ pub fn dispatch(irq: u32) -> bool {
     if raw.is_null() {
         return false;
     }
+    // SAFETY: the slots are those of the module; register stores a `fn(u32)` cast
+    // to a pointer and unregister stores null, so a non-null slot turns back
+    // into that fn pointer.
     let handler: fn(u32) = unsafe { core::mem::transmute(raw) };
     handler(irq);
     true

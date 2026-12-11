@@ -20,7 +20,8 @@ use super::call::sbi_call;
 use super::constants::*;
 
 fn value(fid: usize, a0: usize) -> Result<usize, SbiError> {
-    let ret = sbi_call(EID_BASE, fid, a0, 0, 0);
+    // SAFETY: the base extension only reports versions and extensions present.
+    let ret = unsafe { sbi_call(EID_BASE, fid, a0, 0, 0) };
     if ret.error != 0 {
         Err(SbiError::from(ret.error))
     } else {

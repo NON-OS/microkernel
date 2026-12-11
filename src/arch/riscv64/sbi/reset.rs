@@ -17,21 +17,23 @@
 use core::arch::asm;
 
 pub fn shutdown() -> ! {
+    // SAFETY: the legacy SHUTDOWN call powers the machine off and does not
+    // return; nothing after it runs.
     unsafe {
         asm!("li a7, 0x08", "ecall", options(noreturn));
     }
 }
 
 pub fn system_reset(reset_type: u32, reason: u32) -> ! {
+    // SAFETY: SRST resets or powers off the system and does not return;
+    // nothing after it runs.
     unsafe {
         asm!(
-            "li a7, 0x53525354",
-            "li a6, 0",
-            "mv a0, {0}",
-            "mv a1, {1}",
             "ecall",
-            in(reg) reset_type,
-            in(reg) reason,
+            in("a7") 0x5352_5354usize,
+            in("a6") 0usize,
+            in("a0") reset_type as usize,
+            in("a1") reason as usize,
             options(noreturn)
         );
     }

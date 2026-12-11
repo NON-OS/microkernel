@@ -20,6 +20,9 @@ use super::{address, Plic, PlicResult};
 
 impl Plic {
     pub fn set_threshold(&self, hart: usize, threshold: u8) -> PlicResult<()> {
+        address::valid_hart(hart)?;
+        // SAFETY: the PLIC window (init_plic contract), at the hart
+        // threshold register (hart below MAX_HARTS); aligned u32.
         unsafe {
             write_volatile(address::threshold(self.base(), hart) as *mut u32, threshold as u32);
         }
@@ -27,6 +30,9 @@ impl Plic {
     }
 
     pub fn claim(&self, hart: usize) -> PlicResult<Option<u32>> {
+        address::valid_hart(hart)?;
+        // SAFETY: the PLIC window (init_plic contract), at the hart
+        // claim register (hart checked); the read claims the interrupt.
         let irq = unsafe { read_volatile(address::claim(self.base(), hart) as *const u32) };
         if irq == 0 {
             Ok(None)
@@ -38,6 +44,9 @@ impl Plic {
 
     pub fn complete(&self, hart: usize, irq: u32) -> PlicResult<()> {
         address::valid_irq(irq)?;
+        address::valid_hart(hart)?;
+        // SAFETY: the PLIC window (init_plic contract), at the hart
+        // claim register (hart checked); the write completes `irq`.
         unsafe {
             write_volatile(address::claim(self.base(), hart) as *mut u32, irq);
         }

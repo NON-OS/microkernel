@@ -18,6 +18,7 @@ use super::types::DebugInfo;
 
 pub(crate) fn read_debug_info() -> DebugInfo {
     let dr6: u64;
+    // SAFETY: a MOV from DR6 at ring 0 copies the register; no state changes.
     unsafe {
         core::arch::asm!("mov {}, dr6", out(reg) dr6, options(nomem, nostack));
     }

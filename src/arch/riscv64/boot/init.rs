@@ -23,7 +23,9 @@ pub fn init(boot_info: &BootInfo) {
     interrupts::install_stvec();
     security::init_all();
     mmu::init_mmu(boot_info);
-    if boot_info.plic_base != 0 && plic::init_plic(boot_info.plic_base).is_err() {
+    // SAFETY: the PLIC base the device tree names, reachable as device memory
+    // in the address space init_mmu just built.
+    if boot_info.plic_base != 0 && unsafe { plic::init_plic(boot_info.plic_base) }.is_err() {
         stop(b"[NONOS] riscv64: the PLIC did not start; stopping");
     }
     if timer::init_timer().is_err() {

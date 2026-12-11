@@ -18,9 +18,17 @@ use core::arch::asm;
 
 use super::ret::SbiRet;
 
-pub fn sbi_call(eid: usize, fid: usize, a0: usize, a1: usize, a2: usize) -> SbiRet {
+/// One SBI call through ECALL.
+///
+/// # Safety
+/// What the firmware does for `eid`/`fid` with these arguments keeps the
+/// kernel state sound: no hart is started or resumed at an address that
+/// is not a kernel entry, and no memory the kernel uses is changed.
+pub unsafe fn sbi_call(eid: usize, fid: usize, a0: usize, a1: usize, a2: usize) -> SbiRet {
     let error: isize;
     let value: usize;
+    // SAFETY: ECALL traps to the SBI firmware with the arguments in a0-a2,
+    // a6 and a7 and returns in a0 and a1; its effect is the contract of this fn.
     unsafe {
         asm!(
             "ecall",

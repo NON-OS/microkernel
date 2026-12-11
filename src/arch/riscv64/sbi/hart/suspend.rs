@@ -22,9 +22,13 @@ pub const SUSPEND_DEFAULT_RETENTIVE: u32 = 0x0000_0000;
 pub const SUSPEND_DEFAULT_NON_RETENTIVE: u32 = 0x8000_0000;
 
 pub fn suspend_retentive() -> Result<(), SbiError> {
-    hart_suspend(SUSPEND_DEFAULT_RETENTIVE, 0, 0)
+    // SAFETY: a retentive suspend resumes where it was called; no address.
+    unsafe { hart_suspend(SUSPEND_DEFAULT_RETENTIVE, 0, 0) }
 }
 
-pub fn suspend_non_retentive(resume_addr: u64, opaque: u64) -> Result<(), SbiError> {
-    hart_suspend(SUSPEND_DEFAULT_NON_RETENTIVE, resume_addr, opaque)
+/// # Safety
+/// As hart_suspend for `resume_addr` and `opaque`.
+pub unsafe fn suspend_non_retentive(resume_addr: u64, opaque: u64) -> Result<(), SbiError> {
+    // SAFETY: the contract of this fn, passed on.
+    unsafe { hart_suspend(SUSPEND_DEFAULT_NON_RETENTIVE, resume_addr, opaque) }
 }

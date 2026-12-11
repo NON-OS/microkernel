@@ -25,6 +25,14 @@ pub(super) fn valid_irq(irq: u32) -> PlicResult<()> {
     }
 }
 
+pub(super) fn valid_hart(hart: usize) -> PlicResult<()> {
+    if hart < MAX_HARTS {
+        Ok(())
+    } else {
+        Err(PlicError::InvalidHart)
+    }
+}
+
 pub(super) fn context(hart: usize) -> u64 {
     (hart * 2 + 1) as u64
 }

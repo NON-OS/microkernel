@@ -16,6 +16,8 @@
 
 pub(crate) fn read_mxcsr() -> u32 {
     let mut mxcsr: u32 = 0;
+    // SAFETY: STMXCSR writes four bytes to the local `mxcsr`, live and
+    // exclusively borrowed for the instruction.
     unsafe {
         core::arch::asm!("stmxcsr [{}]", in(reg) &mut mxcsr as *mut u32, options(nostack));
     }

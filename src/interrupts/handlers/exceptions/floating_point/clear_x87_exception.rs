@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub(crate) fn clear_x87_exception() {
+    // SAFETY: FNCLEX only clears the x87 exception flags; no memory touched.
     unsafe {
         core::arch::asm!("fnclex", options(nomem, nostack));
     }

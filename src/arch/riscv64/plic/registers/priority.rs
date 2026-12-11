@@ -21,6 +21,8 @@ use super::{address, Plic, PlicResult};
 impl Plic {
     pub fn set_priority(&self, irq: u32, priority: u8) -> PlicResult<()> {
         address::valid_irq(irq)?;
+        // SAFETY: the PLIC window (init_plic contract), at `irq` priority
+        // register (irq checked); aligned u32.
         unsafe {
             write_volatile(address::priority(self.base(), irq) as *mut u32, priority as u32);
         }
@@ -29,6 +31,7 @@ impl Plic {
 
     pub fn get_priority(&self, irq: u32) -> PlicResult<u8> {
         address::valid_irq(irq)?;
+        // SAFETY: as set_priority; the read has no effect.
         let value = unsafe { read_volatile(address::priority(self.base(), irq) as *const u32) };
         Ok(value as u8)
     }
