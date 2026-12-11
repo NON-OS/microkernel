@@ -36,7 +36,7 @@ The personality answers 231 of the 373 x86_64 Linux system calls, 61.9%. The cou
 python3 tools/nonos-linux-coverage --list
 ```
 
-It prints `[syscalls] 243 of 373 served (65.1%)` on this tree, then the count refused on purpose and the count unserved. The denominator is `userland/capsule_linux/abi/x86_64-syscalls.txt`. The flake check `static-abi` runs the same tool with `--baseline` and fails when fewer than 107 calls are served, the number in `scripts/baselines/linux-syscalls.txt` ([`tools/nix/checks.nix:230`](../../tools/nix/checks.nix#L230 "standIns"), `baseline`).
+It prints `[syscalls] 244 of 373 served (65.4%)` on this tree, then the count refused on purpose and the count unserved. The denominator is `userland/capsule_linux/abi/x86_64-syscalls.txt`. The flake check `static-abi` runs the same tool with `--baseline` and fails when fewer than 107 calls are served, the number in `scripts/baselines/linux-syscalls.txt` ([`tools/nix/checks.nix:230`](../../tools/nix/checks.nix#L230 "standIns"), `baseline`).
 
 The calls are routed in two stages. Process, futex, sleep and blocking calls go first, because they can leave the caller parked ([`userland/capsule_linux/src/linux/serve/dispatch.rs:40-75`](../../userland/capsule_linux/src/linux/serve/dispatch.rs#L40-L75 "route"), `route`). The rest go through the file, link, network, memory, process and signal tables and a short list of single calls ([`userland/capsule_linux/src/linux/serve/table/all.rs:30-71`](../../userland/capsule_linux/src/linux/serve/table/all.rs#L30-L71 "plain"), `plain`). Served, by family:
 
@@ -80,7 +80,7 @@ Fifty-three calls are refused on purpose. Each one logs `[LINUX] refused` with i
 | `uselib`, `ustat`, `sysfs`, `_sysctl`, `create_module`, `get_kernel_syms`, `query_module`, `nfsservctl`, `lookup_dcookie` | `ENOSYS` | removed from Linux, which answers `ENOSYS` too |
 | `getpmsg`, `putpmsg`, `afs_syscall`, `tuxcall`, `security`, `epoll_ctl_old`, `epoll_wait_old`, `vserver` | `ENOSYS` | numbers Linux reserves and never served |
 
-That is twenty-nine `EPERM` refusals and twenty-four `ENOSYS` ones. The privileged ones answer what Linux answers a program without the capability, and the removed ones what Linux itself answers. `tools/nonos-linux-coverage` counts them apart from the served calls and fails when a refusal names a call that is also served, names a number by another name, or answers anything but `EPERM` or `ENOSYS`. Of the 373 calls, 243 are served, 53 are refused on purpose and 77 get the plain `ENOSYS` above. System V shared memory and semaphores, for example, are unserved.
+That is twenty-nine `EPERM` refusals and twenty-four `ENOSYS` ones. The privileged ones answer what Linux answers a program without the capability, and the removed ones what Linux itself answers. `tools/nonos-linux-coverage` counts them apart from the served calls and fails when a refusal names a call that is also served, names a number by another name, or answers anything but `EPERM` or `ENOSYS`. Of the 373 calls, 244 are served, 53 are refused on purpose and 76 get the plain `ENOSYS` above. System V shared memory and semaphores, for example, are unserved.
 
 ## What it runs
 

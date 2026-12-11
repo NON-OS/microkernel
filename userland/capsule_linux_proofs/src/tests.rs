@@ -41,6 +41,7 @@ mod ioprio_word_tests;
 mod keep_alive_tests;
 mod perms_target_tests;
 mod policy_domain_tests;
+mod remote_advice_tests;
 mod rlimit_same_tests;
 mod routed_opening_tests;
 mod routed_quiet_tests;

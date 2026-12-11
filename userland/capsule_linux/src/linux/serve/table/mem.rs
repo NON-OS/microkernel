@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Calls that shape the guest's address space.
+//! Calls that shape the address space of the guest.
 
 use crate::linux::abi::errno;
 use crate::linux::abi::nr;
@@ -35,6 +35,7 @@ pub fn mem_ops(guest: &mut Guest, nr: u64, a: [u64; 6]) -> Option<u64> {
         nr::MLOCKALL => call::mem::mlockall(a[0]),
         nr::MUNLOCKALL => errno::ok(0),
         nr::MADVISE => call::mem::madvise(guest, a[0], a[1], a[2]),
+        nr::PROCESS_MADVISE => call::mem::process_madvise(guest, a),
         nr::GET_MEMPOLICY => call::mem::get_mempolicy(guest, a[0], a[1], a[2], a[4]),
         nr::SET_MEMPOLICY | nr::MBIND => call::mem::set_mempolicy(),
         _ => return None,
