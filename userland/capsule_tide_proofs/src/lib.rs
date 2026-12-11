@@ -43,5 +43,6 @@ mod crew_tests;
 mod direct_checked_tests;
 mod direct_tests;
 mod fitted_tests;
+mod offline_tests;
 mod tests;
 mod tier_tests;

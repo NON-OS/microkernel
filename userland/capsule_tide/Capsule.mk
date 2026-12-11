@@ -28,5 +28,5 @@ CAPSULE_DEV_ONLY         := 1
 # The development set builds it with the Tide gate (src/gate.rs).
 CAPSULE_DEV_CARGO_FEATURES := gate
 
-CAPSULE_IPC_PEERS        := app.browser app.terminal net.dns net.sockets power tool.tokei vfs_pool
+CAPSULE_IPC_PEERS        := app.browser app.terminal power tool.tokei
 include nonos-mk/capsule.mk

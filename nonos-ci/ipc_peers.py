@@ -114,7 +114,9 @@ def named(entry, known, std_names):
         path_deps(entry["dir"], crates)
         for c in crates:
             found |= literals(os.path.join(c, "src")) & known
-    if entry["build_std"] or entry["prebuilt"]:
+    # Only a capsule that links std reaches the platform layer of nonos-std; one
+    # built on core and alloc alone names only what its own crates name.
+    if "std" in entry["build_std"].split(",") or entry["prebuilt"]:
         found |= std_names
     return found - own(entry)
 
