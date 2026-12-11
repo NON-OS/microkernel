@@ -62,9 +62,9 @@ fn prefill_equals_stepping(arch: &'static str) {
     let cx = Ctx { pool: &Serial, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs };
     let tokens = [3u32, 17, 42, 5, 63, 0, 9];
     let rows: Vec<Row> = (0..tokens.len()).map(|pos| Row { slot: 0, pos }).collect();
-    let mut kv = [KvCache::new(&m.cfg)];
+    let mut kv = [KvCache::f16(&m.cfg)];
     let whole = forward(cx, &rows, &tokens, &mut kv);
-    let mut kv1 = [KvCache::new(&m.cfg)];
+    let mut kv1 = [KvCache::f16(&m.cfg)];
     let mut stepped = Vec::new();
     for (pos, t) in tokens.iter().enumerate() {
         stepped.extend(forward(cx, &[Row { slot: 0, pos }], &[*t], &mut kv1));

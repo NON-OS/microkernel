@@ -13,68 +13,98 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The KV cache of a session in f16, as ggml keeps it by default: per layer, one
-//! row of the keys of every KV head (and of its values) per position.
+//! The KV cache of a session: per layer, a row of every KV head keys and one of
+//! its values per position. A session opened on a shared prefix reads the
+//! the positions of the prefix from the cache of the prefix, never copied, and keeps
+//! only the positions after it.
 
+use super::rows::Rows;
+use super::KvFormat;
 use crate::kernels::Kernels;
 use crate::model::Config;
-use crate::quant::f32_to_f16;
+use alloc::sync::Arc;
 use alloc::vec::Vec;
+use tide_abi::KvBits;
 
 pub struct KvCache {
-    kv_dim: usize,
-    k: Vec<Vec<u16>>,
-    v: Vec<Vec<u16>>,
+    pub format: KvFormat,
+    /// The shared prefix, positions 0..base_len, read and never written.
+    base: Option<Arc<KvCache>>,
+    base_len: usize,
+    k: Vec<Rows>,
+    v: Vec<Rows>,
 }
 
 impl KvCache {
-    pub fn new(cfg: &Config) -> KvCache {
-        KvCache {
-            kv_dim: cfg.kv_dim(),
-            k: (0..cfg.n_layer).map(|_| Vec::new()).collect(),
-            v: (0..cfg.n_layer).map(|_| Vec::new()).collect(),
-        }
+    pub fn new(format: KvFormat, n_layer: usize) -> KvCache {
+        let rows = || (0..n_layer).map(|_| Rows::new(&format)).collect();
+        KvCache { format, base: None, base_len: 0, k: rows(), v: rows() }
+    }
+
+    /// An f16 cache for a model, the format ggml keeps by default.
+    pub fn f16(cfg: &Config) -> KvCache {
+        KvCache::new(KvFormat { bits: KvBits::F16, width: cfg.kv_dim() }, cfg.n_layer)
+    }
+
+    /// A cache of `bits` for a model; None when its heads are not whole
+    /// blocks of the quantized formats.
+    pub fn for_model(cfg: &Config, bits: KvBits) -> Option<KvCache> {
+        KvFormat::new(bits, cfg.kv_dim(), cfg.head_dim).map(|f| KvCache::new(f, cfg.n_layer))
+    }
+
+    /// A cache that starts where `prefix` ends and shares its positions.
+    pub fn on(prefix: Arc<KvCache>) -> KvCache {
+        let mut c = KvCache::new(prefix.format, prefix.k.len());
+        c.base_len = prefix.len();
+        c.base = Some(prefix);
+        c
     }
 
     /// Positions held: those every layer has, since a wave writes the
     /// layers in turn.
     pub fn len(&self) -> usize {
-        self.k.iter().map(|l| l.len() / self.kv_dim).min().unwrap_or(0)
+        self.base_len + self.k.iter().map(Rows::len).min().unwrap_or(0)
     }
 
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
 
-    /// Stores position `pos` of `layer`, appending or overwriting. A gap
-    /// would leave positions no one wrote, so it is the bug of a caller.
+    /// Stores position `pos` of `layer`, appending or overwriting. A gap, or
+    /// a write into the shared prefix, is the bug of a caller.
     pub fn write(&mut self, layer: usize, pos: usize, k: &[f32], v: &[f32]) {
-        for (cache, x) in [(&mut self.k[layer], k), (&mut self.v[layer], v)] {
-            let at = pos * self.kv_dim;
-            assert!(at <= cache.len(), "KV position {pos} written past the cache's end");
-            cache.truncate(at);
-            cache.extend(x.iter().map(|x| f32_to_f16(*x)));
-        }
+        assert!(pos >= self.base_len, "KV position {pos} is in the shared prefix");
+        let f = self.format;
+        self.k[layer].put(&f, pos - self.base_len, k);
+        self.v[layer].put(&f, pos - self.base_len, v);
     }
 
     /// Forgets every position from `len` on: drafted tokens the wave refused.
+    /// The shared prefix is never cut.
     pub fn truncate(&mut self, len: usize) {
-        self.k.iter_mut().chain(self.v.iter_mut()).for_each(|l| l.truncate(len * self.kv_dim));
+        assert!(len >= self.base_len, "a cache is never cut into its shared prefix");
+        self.k.iter_mut().chain(self.v.iter_mut()).for_each(|l| l.truncate(len - self.base_len));
+    }
+
+    fn row(&self, keys: bool, layer: usize, pos: usize) -> &[u8] {
+        match &self.base {
+            Some(b) if pos < self.base_len => b.row(keys, layer, pos),
+            _ => (if keys { &self.k } else { &self.v })[layer].get(pos - self.base_len),
+        }
     }
 
     /// The keys of one KV head at one position, widened.
     pub fn key(&self, k: &Kernels, layer: usize, pos: usize, head: usize, out: &mut [f32]) {
-        let at = pos * self.kv_dim + head * out.len();
-        k.widen(&self.k[layer][at..], out);
+        self.format.decode(k, self.row(true, layer, pos), head * out.len(), out);
     }
 
     pub fn value(&self, k: &Kernels, layer: usize, pos: usize, head: usize, out: &mut [f32]) {
-        let at = pos * self.kv_dim + head * out.len();
-        k.widen(&self.v[layer][at..], out);
+        self.format.decode(k, self.row(false, layer, pos), head * out.len(), out);
     }
 
-    /// Bytes the cache holds.
+    /// Bytes this cache holds of its own; a shared prefix is counted once,
+    /// by its owner.
     pub fn bytes(&self) -> usize {
-        self.k.iter().chain(self.v.iter()).map(|l| l.len() * 2).sum()
+        self.k.iter().chain(self.v.iter()).map(Rows::bytes).sum()
     }
 }

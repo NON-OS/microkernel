@@ -26,7 +26,7 @@ use tide_engine::quant::{f16_to_f32, f32_to_f16};
 fn positions_round_trip_and_truncate() {
     let file = crate::tiny::model("qwen3", 1);
     let cfg = Config::read(&Gguf::parse(&file).unwrap()).unwrap();
-    let mut kv = KvCache::new(&cfg);
+    let mut kv = KvCache::f16(&cfg);
     let width = cfg.kv_dim();
     let row = |p: usize| -> Vec<f32> { (0..width).map(|i| (p * 1000 + i) as f32 * 0.01).collect() };
     for p in 0..5 {
@@ -51,6 +51,6 @@ fn positions_round_trip_and_truncate() {
 fn a_gap_is_refused() {
     let file = crate::tiny::model("qwen3", 1);
     let cfg = Config::read(&Gguf::parse(&file).unwrap()).unwrap();
-    let mut kv = KvCache::new(&cfg);
+    let mut kv = KvCache::f16(&cfg);
     kv.write(0, 1, &vec![0.0; cfg.kv_dim()], &vec![0.0; cfg.kv_dim()]);
 }

@@ -13,8 +13,13 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Each session keys and values, a layer at a time.
+//! Each session keys and values, a layer at a time, at 16, 8 or 4 bits a
+//! value, optionally on top of a prefix many sessions share.
 
 mod cache;
+mod format;
+mod q4;
+mod rows;
 
 pub use cache::KvCache;
+pub use format::KvFormat;

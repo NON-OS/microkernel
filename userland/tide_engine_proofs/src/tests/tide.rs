@@ -41,8 +41,8 @@ fn streamed_equals_resident() {
         .collect();
     let tokens = [5u32, 9, 13, 60, 2];
     let (mut a, mut b) = (
-        [KvCache::new(&m.cfg), KvCache::new(&m.cfg)],
-        [KvCache::new(&m.cfg), KvCache::new(&m.cfg)],
+        [KvCache::f16(&m.cfg), KvCache::f16(&m.cfg)],
+        [KvCache::f16(&m.cfg), KvCache::f16(&m.cfg)],
     );
     let streamed = wave(&t, &mut io, &rows, &tokens, &mut a, &[2, 4]).unwrap();
     let h = forward(cx, &rows, &tokens, &mut b);
@@ -89,7 +89,7 @@ fn the_plan_covers_the_model_once() {
         &mut io,
         &rows,
         &[1],
-        &mut [KvCache::new(&m.cfg)],
+        &mut [KvCache::f16(&m.cfg)],
         &[0],
     )
     .unwrap();

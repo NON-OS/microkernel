@@ -58,7 +58,7 @@ fn main() {
     };
     let store = Resident { file: &m.file };
     let cx = Ctx { pool: &threads, kernels, store: &store, cfg: &m.cfg, refs: &m.refs };
-    let mut kvs = [KvCache::new(&m.cfg)];
+    let mut kvs = [KvCache::f16(&m.cfg)];
 
     let t0 = Instant::now();
     let rows: Vec<Row> = (0..prompt.len()).map(|pos| Row { slot: 0, pos }).collect();

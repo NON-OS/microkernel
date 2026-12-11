@@ -32,7 +32,7 @@ fn step(pool: &dyn Pool, kernels: &Kernels, beside: bool) -> Vec<u32> {
     let m = open("qwen3");
     let store = Resident { file: &m.file };
     let cx = Ctx { pool, kernels, store: &store, cfg: &m.cfg, refs: &m.refs };
-    let mut kvs = [KvCache::new(&m.cfg), KvCache::new(&m.cfg)];
+    let mut kvs = [KvCache::f16(&m.cfg), KvCache::f16(&m.cfg)];
     let a = [1u32, 2, 3, 4];
     let b = [60u32, 50, 40, 30, 20, 10];
     forward(cx, &(0..4).map(|pos| Row { slot: 0, pos }).collect::<Vec<_>>(), &a, &mut kvs);

@@ -58,7 +58,7 @@ fn main() {
         t.kernels.class
     );
 
-    let mut kvs: Vec<KvCache> = (0..n).map(|_| KvCache::new(&cfg)).collect();
+    let mut kvs: Vec<KvCache> = (0..n).map(|_| KvCache::f16(&cfg)).collect();
     let (mut rows, mut tokens, mut last) = prompts::prefill(n);
     let mut out: Vec<Vec<u32>> = vec![Vec::new(); n];
     let (mut generated, t0, read0) = (0usize, Instant::now(), io.bytes_read());
