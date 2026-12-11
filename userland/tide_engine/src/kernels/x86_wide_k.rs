@@ -57,14 +57,21 @@ pub(super) fn load512_i8(a: &[i8]) -> __m512i {
     unsafe { _mm512_loadu_si512(a.as_ptr().cast()) }
 }
 
-/// Asks for the blocks two and four ahead of the one at `w`, so a row
-/// weights are on their way from memory while this block computes: a
-/// decoding step reads every weight once, and one thread does not keep
-/// enough loads in flight to read at the rate of the memory on its own. A
-/// prefetch past the end of the row reads nothing it is not given.
+/// How many blocks ahead `ahead` asks for. A decoding step reads every
+/// weight once, and one thread does not keep enough loads in flight to
+/// read at the rate of the memory on its own; twelve blocks, measured, cover
+/// the latency of the memory of this host, rows running on into the next.
+pub(super) const AHEAD: usize = 12;
+
+/// Asks for every cache line of the block `AHEAD` past the one at `w`, a
+/// byte every 64 through it: the last line asked for reaches at least 63
+/// bytes short of the end of the block, which the first line of the next block
+/// covers. The weights of a row are so on their way from memory while this
+/// block computes. A prefetch past
+/// the weights' end reads nothing it is not given.
 #[target_feature(enable = "avx512f,avx512bw,avx2,f16c")]
 pub(super) fn ahead(w: &[u8]) {
-    for far in [2 * w.len(), 4 * w.len()] {
+    for far in (AHEAD * w.len()..(AHEAD + 1) * w.len()).step_by(64) {
         // SAFETY: a prefetch is a hint: it neither faults nor reads into
         // the program, whatever the address; wrapping_add makes no claim
         // the address is in the slice.
