@@ -16,7 +16,7 @@
 
 //! TSC calibration: `calibrate` takes the CPUID-reported frequency or
 //! measures against the PIT, `calibrate_with_hpet_base` uses the HPET,
-//! and `set_frequency`/`get_frequency` store and read the result.
+//! and `set_frequency` stores a known rate.
 
 use super::super::asm::rdtsc;
 use super::super::constants::{CALIBRATION_SAMPLES, MAX_FREQUENCY, MIN_FREQUENCY};
@@ -106,12 +106,4 @@ pub fn set_frequency(freq_hz: u64) -> TscResult<()> {
     CALIBRATED.store(true, Ordering::SeqCst);
 
     Ok(())
-}
-
-pub fn get_frequency() -> u64 {
-    CALIBRATION.read().frequency_hz
-}
-
-pub fn get_frequency_mhz() -> u64 {
-    CALIBRATION.read().frequency_hz / 1_000_000
 }

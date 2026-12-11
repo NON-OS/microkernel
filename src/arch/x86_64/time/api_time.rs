@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Time and delay wrappers over the timer layer: `now_ns`, nanosecond,
-//! microsecond and millisecond delays, ms, microsecond and second
-//! timestamps, uptime, sleep and `yield_now`.
+//! microsecond and millisecond delays, ms and second timestamps, and
+//! `yield_now`.
 
 use super::timer as nonos_timer;
 
@@ -51,16 +51,6 @@ pub fn timestamp_millis() -> u64 {
 }
 
 #[inline(always)]
-pub fn timestamp_micros() -> u64 {
-    now_ns() / 1_000
-}
-
-#[inline(always)]
-pub fn uptime_nanos() -> u64 {
-    now_ns()
-}
-
-#[inline(always)]
 pub fn timestamp_secs() -> u64 {
     now_ns() / 1_000_000_000
 }
@@ -73,16 +63,6 @@ pub fn current_time_ns() -> u64 {
 #[inline(always)]
 pub fn current_ticks() -> u64 {
     timestamp_millis()
-}
-
-#[inline(always)]
-pub fn sleep_ms(ms: u64) {
-    delay_ms(ms);
-}
-
-#[inline(always)]
-pub fn sleep_us(us: u64) {
-    delay_us(us);
 }
 
 #[inline(always)]

@@ -21,6 +21,4 @@ pub use super::globals::{
     CALIBRATED, CALIBRATION, FEATURES, PER_CPU_TSC, STATS_RDTSCP_CALLS, STATS_RDTSC_CALLS,
 };
 pub use super::init_state::{init, init_with_hpet, is_initialized};
-pub use super::stats_query::{
-    get_calibration_source, get_confidence, get_statistics, is_calibrated,
-};
+pub use super::stats_query::get_statistics;

@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The timer clock reads: `now_ns` converts TSC ticks since boot to
-//! nanoseconds (2.5 GHz if uncalibrated), plus `now_ns_checked`,
-//! `now_ms`, `get_timestamp_ms` and the init and deadline-mode queries.
+//! nanoseconds (2.5 GHz if uncalibrated), plus `now_ms` and the init
+//! query.
 
 use core::sync::atomic::Ordering;
 
@@ -38,22 +38,6 @@ pub fn is_initialized() -> bool {
     TIMER_INITIALIZED.load(Ordering::Relaxed)
 }
 
-pub fn now_ns_checked() -> Option<u64> {
-    if is_initialized() {
-        Some(now_ns())
-    } else {
-        None
-    }
-}
-
 pub fn now_ms() -> u64 {
     now_ns() / 1_000_000
-}
-
-pub fn is_deadline_mode() -> bool {
-    false
-}
-
-pub fn get_timestamp_ms() -> Option<u64> {
-    now_ns_checked().map(|ns| ns / 1_000_000)
 }

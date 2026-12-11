@@ -27,13 +27,11 @@ mod stats;
 mod time;
 mod tsc;
 
-pub use hpet::{get_hpet_counter, hpet_to_ns, is_valid_hpet_base};
-pub use hrtimer::{cancel_timer, get_active_timer_count, hrtimer_after_ns, tick};
-pub use init::{init, init_boot_time, init_with_freq};
-pub use sleep::{busy_sleep_ns, delay_ms, delay_precise_ns, delay_us};
+pub use hpet::is_valid_hpet_base;
+pub use hrtimer::{hrtimer_after_ns, tick};
+pub use init::{init, init_boot_time};
+pub use sleep::{delay_ms, delay_precise_ns, delay_us};
 pub use state::BOOT_TIME;
 pub use stats::{get_timer_stats, TimerStats};
-pub use time::{
-    get_timestamp_ms, is_deadline_mode, is_initialized, now_ms, now_ns, now_ns_checked,
-};
+pub use time::{is_initialized, now_ms, now_ns};
 pub use tsc::{get_tsc_frequency, ns_to_tsc, rdtscp, tsc_to_ns};

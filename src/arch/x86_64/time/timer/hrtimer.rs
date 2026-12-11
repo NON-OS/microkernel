@@ -16,7 +16,7 @@
 
 //! The one-shot callback timers: `hrtimer_after_ns` registers a closure
 //! by expiry time in `ACTIVE_TIMERS`, `check_expired_timers` and `tick`
-//! run the expired ones, `cancel_timer` removes one by id.
+//! run the expired ones.
 
 use alloc::boxed::Box;
 use core::sync::atomic::Ordering;
@@ -55,14 +55,6 @@ pub(crate) fn check_expired_timers() {
     for callback in expired_callbacks {
         callback();
     }
-}
-
-pub fn cancel_timer(timer_id: u64) -> bool {
-    ACTIVE_TIMERS.lock().remove(&timer_id).is_some()
-}
-
-pub fn get_active_timer_count() -> usize {
-    ACTIVE_TIMERS.lock().len()
 }
 
 pub fn tick() {
