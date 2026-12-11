@@ -32,6 +32,14 @@ The capsule uses brokered hardware authority:
 - `MkIpcRecv` and `MkIpcSend` serve `driver.virtio_blk0` on
   `service:4202:driver.virtio_blk0`.
 
+The kernel starts one instance per virtio-blk function, up to four, in the
+order the broker lists them (`src/hardware/virtio_blk_capsule/instances.rs`).
+Instance `n` after the first gets `--nonos-blk-instance=n` in argv, drives
+the `n`th function, serves `driver.virtio_blk<n>` and answers the kernel on
+its own reply endpoint (`src/protocol/instance.rs`), all declared in
+`Capsule.mk`. `OP_SERIAL` answers the disk serial from a GET_ID request,
+which the kernel reads to find the package drive (serial `NONOS-PACKAGES`).
+
 The kernel never embeds block-device policy. It validates capabilities,
 mediates grants, routes IPC, and tears grants down on exit.
 
@@ -155,8 +163,8 @@ cache, allocator, volume manager, or fsck policy lives in this capsule.
   import kernel memory or driver internals.
 - Proofs: `userland/virtio_blk_proofs` (parsers, the modern capacity read and
   the medium rule) and `userland/virtio_transport_proofs`.
-- Handbook: [drivers](../../docs/handbook/drivers.md),
-  [storage](../../docs/handbook/storage.md).
+- Handbook: [drivers](../../docs/drivers/README.md),
+  [storage](../../docs/drivers/storage/README.md).
 - Documentation check: this README is required for the capsule to pass CI.
 
 ## Real bring-up checklist

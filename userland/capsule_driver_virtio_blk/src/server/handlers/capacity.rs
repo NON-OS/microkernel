@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 use crate::protocol::{
-    encode_response_header, write_status, Request, CAPACITY_PAYLOAD_LEN, KERNEL_REPLY_ENDPOINT,
-    RESP_HDR_LEN, STATUS_LEN,
+    encode_response_header, instance, write_status, Request, CAPACITY_PAYLOAD_LEN, RESP_HDR_LEN,
+    STATUS_LEN,
 };
 use crate::setup::Driver;
 use nonos_libc::ipc_send;
@@ -27,5 +27,5 @@ pub fn handle(driver: &Driver, req: &Request, tx: &mut [u8]) {
     tx[RESP_HDR_LEN + STATUS_LEN..RESP_HDR_LEN + STATUS_LEN + CAPACITY_PAYLOAD_LEN]
         .copy_from_slice(&cap_le);
     let len = RESP_HDR_LEN + STATUS_LEN + CAPACITY_PAYLOAD_LEN;
-    let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &tx[..len]);
+    let _ = ipc_send(instance::reply_endpoint(), &tx[..len]);
 }

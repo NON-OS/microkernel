@@ -18,3 +18,6 @@ pub const OP_CAPACITY: u16 = 2;
 pub const OP_READ_BLOCKS: u16 = 3;
 pub const OP_WRITE_BLOCKS: u16 = 4;
 pub const OP_FLUSH: u16 = 5;
+/// The disk serial: twenty bytes, zero padded. The kernel names the
+/// package drive by it (block_device::data_drive).
+pub const OP_SERIAL: u16 = 6;

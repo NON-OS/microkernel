@@ -36,12 +36,12 @@ fn record(device: u16, pin: u8, line: u8) -> DeviceRecord {
 fn a_function_with_no_routed_line_is_found_with_no_line() {
     for (device, pin, line) in [(0x1042u16, 0u8, 0u8), (0x1001, 1, 0xFF), (0x1042, 0, 11)] {
         present(&[record(device, pin, line)]);
-        let found = find_virtio_blk().expect("an MSI-X-only virtio-blk was skipped");
+        let found = find_virtio_blk(0).expect("an MSI-X-only virtio-blk was skipped");
         assert_eq!(found.intx, None, "{device:#x} pin {pin} line {line}");
         assert_eq!((found.register_bar, found.register_size), (1, 0x1000));
     }
     present(&[record(0x1001, 1, 11)]);
-    assert_eq!(find_virtio_blk().map(|f| f.intx), Some(Some(11)));
+    assert_eq!(find_virtio_blk(0).map(|f| f.intx), Some(Some(11)));
 }
 
 #[test]
@@ -56,8 +56,8 @@ fn nothing_else_is_taken_for_a_virtio_blk() {
     other.device_id = 1;
     for r in [other, acpi, no_bar, vendor] {
         present(&[r]);
-        assert!(find_virtio_blk().is_none(), "{:#x}:{:#x} taken", r.vendor, r.device);
+        assert!(find_virtio_blk(0).is_none(), "{:#x}:{:#x} taken", r.vendor, r.device);
     }
     present(&[]);
-    assert!(find_virtio_blk().is_none());
+    assert!(find_virtio_blk(0).is_none());
 }

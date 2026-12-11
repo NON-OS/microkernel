@@ -38,7 +38,7 @@ impl Queue {
         self.desc(0, header, HEADER_LEN, VRING_DESC_F_NEXT, 1);
         let flags = match dir {
             Direction::Flush => return self.desc(1, status, 1, VRING_DESC_F_WRITE, 0),
-            Direction::Read => VRING_DESC_F_NEXT | VRING_DESC_F_WRITE,
+            Direction::Read | Direction::Id => VRING_DESC_F_NEXT | VRING_DESC_F_WRITE,
             Direction::Write => VRING_DESC_F_NEXT,
         };
         self.desc(1, self.data.phys, data_len, flags, 2);

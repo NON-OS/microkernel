@@ -16,6 +16,10 @@
 pub const VIRTIO_BLK_T_IN: u32 = 0;
 pub const VIRTIO_BLK_T_OUT: u32 = 1;
 pub const VIRTIO_BLK_T_FLUSH: u32 = 4;
+/// The disk serial, as the QEMU `serial=` property sets it (virtio 1.2, 5.2.6).
+pub const VIRTIO_BLK_T_GET_ID: u32 = 8;
+/// The bytes a GET_ID answer fills, unused ones zero.
+pub const ID_BYTES: u32 = 20;
 pub const VIRTIO_BLK_S_OK: u8 = 0;
 pub const VIRTIO_BLK_S_IOERR: u8 = 1;
 pub const VIRTIO_BLK_S_UNSUPP: u8 = 2;

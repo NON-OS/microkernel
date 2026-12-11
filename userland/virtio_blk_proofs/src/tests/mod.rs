@@ -38,6 +38,7 @@ mod clock_tests;
 mod data_tests;
 mod discover_tests;
 mod fields_tests;
+mod instance_tests;
 mod irq_tests;
 mod legacy_len_tests;
 mod legacy_tests;

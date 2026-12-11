@@ -20,6 +20,7 @@ mod clock;
 mod constants;
 mod discover;
 mod init;
+mod instance_arg;
 mod io;
 mod protocol;
 mod queue;
@@ -28,7 +29,9 @@ mod server;
 mod setup;
 mod transport;
 mod vectors;
-use nonos_libc::{bring_up, heap_init, slice::bytes::debug_line, mk_exit, EXIT_ABSENT, EXIT_GAVE_UP};
+use nonos_libc::slice::bytes::debug_line;
+use nonos_libc::{bring_up, heap_init, mk_exit, EXIT_ABSENT, EXIT_GAVE_UP};
+use protocol::instance;
 /// # Safety
 ///
 /// The entry point of the capsule: the kernel calls it once, on a fresh stack,
@@ -38,9 +41,13 @@ pub unsafe extern "C" fn _start() -> ! {
     if heap_init().is_err() {
         mk_exit(1);
     }
+    // The index the kernel passed names the function, name and reply endpoint.
+    let Some(n) = instance_arg::own_index() else {
+        mk_exit(EXIT_ABSENT);
+    };
     // The broker lists every PCI function before the first capsule starts:
     // with no usable virtio-blk there is nothing to wait for.
-    if discover::find_virtio_blk().is_none() {
+    if discover::find_virtio_blk(n).is_none() {
         mk_exit(EXIT_ABSENT);
     }
     // The old loop retried forever, yielding through each backoff rather
@@ -50,7 +57,7 @@ pub unsafe extern "C" fn _start() -> ! {
     // everything above it, vfs and the desktop listing, as its own timeout,
     // so each failed attempt still says what failed.
     let attempt = || setup::run().inspect_err(|step| say_stuck(step));
-    let Ok(mut driver) = bring_up(b"driver.virtio_blk0", attempt) else {
+    let Ok(mut driver) = bring_up(instance::name().as_bytes(), attempt) else {
         mk_exit(EXIT_GAVE_UP);
     };
     server::run(&mut driver);

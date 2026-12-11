@@ -17,3 +17,4 @@ mod handle;
 mod reply;
 mod request;
 pub use handle::handle;
+pub(super) use reply::reply_read;

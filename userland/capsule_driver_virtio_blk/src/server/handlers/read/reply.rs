@@ -15,8 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::protocol::{
-    encode_response_header, write_status, Request, E_IO, KERNEL_REPLY_ENDPOINT, RESP_HDR_LEN,
-    STATUS_LEN,
+    encode_response_header, instance, write_status, Request, E_IO, RESP_HDR_LEN, STATUS_LEN,
 };
 use crate::server::error::reply_with_status;
 use crate::setup::Driver;
@@ -27,7 +26,12 @@ const DATA_AT: usize = RESP_HDR_LEN + STATUS_LEN;
 /// The sectors of the answered read, from the data buffer. A buffer the queue
 /// will not hand over (a request still holds it) or a reply that does not
 /// fit is answered E_IO, never with whatever the buffer held.
-pub(super) fn reply_read(driver: &mut Driver, req: &Request, tx: &mut [u8], bytes_n: usize) {
+pub(in crate::server::handlers) fn reply_read(
+    driver: &mut Driver,
+    req: &Request,
+    tx: &mut [u8],
+    bytes_n: usize,
+) {
     let end = DATA_AT.saturating_add(bytes_n);
     let taken = tx.get_mut(DATA_AT..end).is_some_and(|out| driver.queue.take(out));
     if !taken {
@@ -36,5 +40,5 @@ pub(super) fn reply_read(driver: &mut Driver, req: &Request, tx: &mut [u8], byte
     }
     encode_response_header(tx, req, (STATUS_LEN + bytes_n) as u32);
     write_status(&mut tx[RESP_HDR_LEN..], 0);
-    let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &tx[..end]);
+    let _ = ipc_send(instance::reply_endpoint(), &tx[..end]);
 }

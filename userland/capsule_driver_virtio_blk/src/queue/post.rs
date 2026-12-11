@@ -43,7 +43,7 @@ impl Queue {
         }
         let fits = |n: &u32| *n as usize <= self.data.view.len();
         let data = dir.data_bytes(nsectors).filter(fits).ok_or(Fault::Oversize)?;
-        if dir == Direction::Read {
+        if matches!(dir, Direction::Read | Direction::Id) {
             wipe(self.data.view, data as usize);
         }
         let header = self.header.view;

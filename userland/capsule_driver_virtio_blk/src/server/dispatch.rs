@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::protocol::{
-    Request, E_INVAL, OP_CAPACITY, OP_FLUSH, OP_HEALTHCHECK, OP_READ_BLOCKS, OP_WRITE_BLOCKS,
+    Request, E_INVAL, OP_CAPACITY, OP_FLUSH, OP_HEALTHCHECK, OP_READ_BLOCKS, OP_SERIAL,
+    OP_WRITE_BLOCKS,
 };
 use crate::server::error::reply_with_status;
 use crate::server::handlers;
@@ -31,6 +32,7 @@ pub fn dispatch(driver: &mut Driver, req: &Request, body: &[u8], tx: &mut [u8]) 
         OP_READ_BLOCKS => handlers::read::handle(driver, req, body, tx),
         OP_WRITE_BLOCKS => handlers::write::handle(driver, req, body, tx),
         OP_FLUSH => handlers::flush::handle(driver, req, tx),
+        OP_SERIAL => handlers::serial::handle(driver, req, tx),
         _ => {
             let _ = reply_with_status(tx, req, E_INVAL);
         }

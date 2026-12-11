@@ -15,16 +15,19 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::constants::{
-    FLUSH_MS, REQUEST_MS, SECTOR_SIZE, VIRTIO_BLK_T_FLUSH, VIRTIO_BLK_T_IN, VIRTIO_BLK_T_OUT,
+    FLUSH_MS, ID_BYTES, REQUEST_MS, SECTOR_SIZE, VIRTIO_BLK_T_FLUSH, VIRTIO_BLK_T_GET_ID,
+    VIRTIO_BLK_T_IN, VIRTIO_BLK_T_OUT,
 };
 
-/// The three requests the driver makes. DISCARD, WRITE_ZEROES and the
+/// The four requests the driver makes. DISCARD, WRITE_ZEROES and the
 /// other request types are never negotiated, so the device is never sent one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Direction {
     Read,
     Write,
     Flush,
+    /// The disk serial, into the data buffer as the sectors of a read are.
+    Id,
 }
 
 impl Direction {
@@ -33,6 +36,7 @@ impl Direction {
             Direction::Read => VIRTIO_BLK_T_IN,
             Direction::Write => VIRTIO_BLK_T_OUT,
             Direction::Flush => VIRTIO_BLK_T_FLUSH,
+            Direction::Id => VIRTIO_BLK_T_GET_ID,
         }
     }
 
@@ -40,6 +44,7 @@ impl Direction {
     pub(super) fn data_bytes(self, nsectors: u32) -> Option<u32> {
         match self {
             Direction::Flush => Some(0),
+            Direction::Id => Some(ID_BYTES),
             _ => nsectors.checked_mul(SECTOR_SIZE as u32),
         }
     }
@@ -48,7 +53,7 @@ impl Direction {
     /// report: the data of a read, then the status byte.
     pub(super) fn writable(self, data: u32) -> u32 {
         match self {
-            Direction::Read => data.saturating_add(1),
+            Direction::Read | Direction::Id => data.saturating_add(1),
             Direction::Write | Direction::Flush => 1,
         }
     }
@@ -57,7 +62,7 @@ impl Direction {
     pub fn budget_ms(self) -> u64 {
         match self {
             Direction::Flush => FLUSH_MS,
-            Direction::Read | Direction::Write => REQUEST_MS,
+            Direction::Read | Direction::Write | Direction::Id => REQUEST_MS,
         }
     }
 }

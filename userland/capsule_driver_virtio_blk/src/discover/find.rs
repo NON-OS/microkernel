@@ -22,14 +22,16 @@ use super::found::Found;
 /// at 32 a machine with more stopped short of the device behind a root port.
 const MAX_DEVICES: usize = 128;
 
-/// The first virtio-blk function with a register BAR. Its interrupt is not
+/// The `n`th virtio-blk function with a register BAR, counted from 0 in the
+/// order the broker lists them, which is the order the kernel counts them in
+/// to start one instance per function. Its interrupt is not
 /// asked about here: one with no INTx pin, or a line the firmware left at
 /// 0xFF (common under UEFI), is driven by MSI-X (`setup::irq`). Filtering
 /// on the pin and line here made the MSI-X path unreachable for exactly
 /// the functions that need it.
-pub fn find_virtio_blk() -> Option<Found> {
+pub fn find_virtio_blk(n: usize) -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
-    let count = usize::try_from(n).ok()?.min(MAX_DEVICES);
-    buf.iter().take(count).find_map(Found::of)
+    let listed = device_list(0, &mut buf[..MAX_DEVICES as usize]);
+    let count = usize::try_from(listed).ok()?.min(MAX_DEVICES);
+    buf.iter().take(count).filter_map(Found::of).nth(n)
 }

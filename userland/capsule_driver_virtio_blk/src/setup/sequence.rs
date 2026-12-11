@@ -25,7 +25,7 @@ use crate::transport;
 /// One bring-up attempt. A failed one holds nothing afterwards.
 pub fn run() -> Result<Driver, &'static str> {
     step("find");
-    let dev = find_virtio_blk().ok_or("no virtio-blk device")?;
+    let dev = find_virtio_blk(crate::protocol::instance::index()).ok_or("no virtio-blk device")?;
     step("claim");
     let claim_epoch = claim::claim(dev.device_id)?;
     let attempt = claimed(dev, claim_epoch);

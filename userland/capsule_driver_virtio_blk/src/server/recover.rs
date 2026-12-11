@@ -24,16 +24,17 @@
 //! so the capsule does it, and leaves, as when it never came up, if the
 //! device does not come back, or has been reset too often (`streak`).
 
-use nonos_libc::{bring_up, slice::bytes::debug_line, mk_exit, EXIT_GAVE_UP};
+use nonos_libc::{bring_up, mk_exit, slice::bytes::debug_line, EXIT_GAVE_UP};
 
 use super::streak::{RESETS_IN_A_ROW, SERVED_SPAN_MS};
+use crate::protocol::instance;
 use crate::queue::Fault;
 use crate::setup::{self, Driver};
 
 pub fn recover(driver: &mut Driver, why: Fault) {
     say(driver, why, "resetting the device");
     let _ = driver.quiesce();
-    let Ok(fresh) = bring_up(b"driver.virtio_blk0", setup::run) else {
+    let Ok(fresh) = bring_up(instance::name().as_bytes(), setup::run) else {
         mk_exit(EXIT_GAVE_UP);
     };
     *driver = fresh;
@@ -53,6 +54,6 @@ pub fn give_up(driver: &Driver, why: Fault) -> ! {
 
 fn say(driver: &Driver, why: Fault, then: &str) {
     let asked = if driver.transport.needs_reset() { "; the device asked for it" } else { "" };
-    let line = alloc::format!("driver.virtio_blk0: {}{asked}; {then}\n", why.name());
+    let line = alloc::format!("{}: {}{asked}; {then}\n", instance::name(), why.name());
     let _ = debug_line(line.as_ref());
 }
