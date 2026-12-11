@@ -24,6 +24,10 @@ pub const WALLET: [&[u8]; 3] = [b"app.nonos_wallet", b"app.nonos_wallet.1", b"ap
 pub const BUYERS: [&[u8]; 4] =
     [b"app.store", b"app.nonos_wallet", b"app.nonos_wallet.1", b"app.nonos_wallet.2"];
 
+/// Who may ask which order the meter bought a listing with (OWNED): the
+/// market install gate and the card of the store.
+pub const GATE: [&[u8]; 2] = [b"market.index", b"app.store"];
+
 /// capsule_nox_settle, the only reader of signed vouchers.
 pub const SETTLE: [&[u8]; 1] = [b"nox_settle"];
 

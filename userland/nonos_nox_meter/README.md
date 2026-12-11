@@ -40,6 +40,10 @@ meter, the plan) links it.
   settle PURCHASED only when it is this meter purchase of the listing
   at the asked price, paid outright rather than held in escrow. BUY
   (op 22) is a wallet op; its START runs as `flow::Work::Buy`.
+  `Owned` is what BUY CONFIRM keeps per (chain, listing), the later
+  purchase replacing the earlier, in the bought file (`encode_owned`,
+  "NXBT" v1, MAX_OWNED rows, fixed length). OWNED (op 23) is the `Gate`
+  those of role: market.index and app.store.
 - `settle`: DRAIN SIGN `settle_plan`, the settle() calldata, and the
   TOPUP and CLOSE plans. Another settle() is signed only for a newer voucher
   than the last one carried, at the nonce of that one, or, once the account

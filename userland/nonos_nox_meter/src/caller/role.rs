@@ -19,7 +19,7 @@
 //! forward, name by name, as the vault gate of the keyring does. Pure: the capsule
 //! supplies `owner_of`.
 
-use super::names::{BUYERS, DELIVERERS, INSTALL, PAYERS, SETTLE, STORE, WALLET};
+use super::names::{BUYERS, DELIVERERS, GATE, INSTALL, PAYERS, SETTLE, STORE, WALLET};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Role {
@@ -32,6 +32,7 @@ pub enum Role {
     Deliverer,
     Install,
     Store,
+    Gate,
 }
 
 impl Role {
@@ -45,6 +46,7 @@ impl Role {
             Role::Deliverer => &DELIVERERS,
             Role::Install => &INSTALL,
             Role::Store => &STORE,
+            Role::Gate => &GATE,
         }
     }
 

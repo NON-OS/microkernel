@@ -21,6 +21,7 @@
 mod host;
 
 mod buy;
+mod owned;
 mod calldata;
 mod confirm;
 mod fixture;

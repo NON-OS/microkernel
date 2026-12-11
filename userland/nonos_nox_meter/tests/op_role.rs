@@ -35,7 +35,8 @@ fn each_op_has_the_role_plan_21_gives_it() {
     let roles = [(Anyone, &[1, 4][..]), (Payer, &[2, 9, 15]), (Settle, &[3]), (Wallet, wallet)];
     // 19 with the body [0] is the POST of the store; 21 is its FUNDED.
     let roles =
-        [&roles[..], &[(Deliverer, &[10][..]), (Install, &[18]), (Store, &[19, 21])]].concat();
+        [&roles[..], &[(Deliverer, &[10][..]), (Install, &[18]), (Store, &[19, 21]), (Gate, &[23])]]
+            .concat();
     for op in 0..=u16::MAX {
         let want = roles.iter().find(|(_, ops)| ops.contains(&op)).map(|(r, _)| *r);
         assert_eq!(op_role(op, &[0]), want, "op {op}");

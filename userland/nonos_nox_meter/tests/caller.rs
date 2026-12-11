@@ -26,6 +26,7 @@ fn registry(name: &[u8]) -> Option<u32> {
         b"app.store" => Some(31),
         b"app.other" => Some(40),
         b"app.linux.install" => Some(50),
+        b"market.index" => Some(60),
         _ => None,
     }
 }
@@ -55,6 +56,12 @@ fn anyone_means_any_named_sender_and_pid_zero_is_nobody() {
     }
     // A name nobody registered admits nobody.
     assert!(!Role::Wallet.admits(10, |_| None));
+}
+
+#[test]
+fn which_order_a_listing_was_bought_with_is_the_markets_and_the_stores() {
+    assert!(Role::Gate.admits(60, registry) && Role::Gate.admits(31, registry));
+    assert!([10, 20, 30, 40, 50].iter().all(|p| !Role::Gate.admits(*p, registry)));
 }
 
 #[test]

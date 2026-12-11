@@ -14,7 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 mod confirm;
+mod owned;
+mod owned_table;
 mod plan;
 
 pub use confirm::{bought, Bought};
+pub use owned::{owned_of, with_owned, Owned, OWNED_LEN};
+pub use owned_table::{decode_owned, encode_owned, MAX_OWNED, OWNED_FILE_LEN};
 pub use plan::{buy_plan, BuyPlan};
