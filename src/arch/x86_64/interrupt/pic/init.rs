@@ -16,7 +16,7 @@
 
 //! 8259 PIC setup: `init` snapshots firmware masks, remaps both PICs, masks
 //! every line and routes legacy IRQs to the APIC via the IMCR;
-//! `init_default` uses offsets 0x20/0x28, `disable_hard` masks all for good.
+//! `init_default` uses offsets 0x20/0x28.
 
 use core::sync::atomic::Ordering;
 
@@ -87,22 +87,6 @@ pub unsafe fn init(master_offset: u8, slave_offset: u8) -> PicResult<()> {
 pub unsafe fn init_default() -> PicResult<()> {
     // SAFETY: the contract of the init, with the default offsets.
     unsafe { init(0x20, 0x28) }
-}
-
-pub fn disable_hard() {
-    if DISABLED.swap(true, Ordering::SeqCst) {
-        return;
-    }
-
-    // SAFETY: masking every line and selecting the IRR for reads only stop
-    // the 8259 raising interrupts; the ports are those of this driver.
-    unsafe {
-        mask_all_internal();
-        outb(PIC1_CMD, OCW3_READ_IRR);
-        outb(PIC2_CMD, OCW3_READ_IRR);
-    }
-
-    proof::audit_phys_alloc(0x8259_0001, 0, CapTag::KERNEL);
 }
 
 /// # Safety

@@ -56,7 +56,7 @@ Note there is no x86_64 `smp/` directory: AP startup lives in `interrupt/apic/ip
 | `IA32_LSTAR` et al. | [`src/arch/x86_64/syscall/msr.rs:62`](../../src/arch/x86_64/syscall/msr.rs#L62 "IA32_LSTAR") | The syscall MSR constants; `read_msr`/`write_msr` at `:37`/`:53`. |
 | `init` (GDT) | [`src/arch/x86_64/gdt/ops_init.rs:27`](../../src/arch/x86_64/gdt/ops_init.rs#L27 "init") | Load the GDT and TSS. |
 | `init` / `load_idt` | [`src/arch/x86_64/idt/ops/init.rs:34`](../../src/arch/x86_64/idt/ops/init.rs#L34 "init") / `:51` | Build the IDT and issue `lidt`. |
-| `init_apic` | [`src/arch/x86_64/interrupt/apic/init.rs:76`](../../src/arch/x86_64/interrupt/apic/init.rs#L76 "init_apic") | Bring up the local APIC. |
+| `init` (local APIC) | [`src/arch/x86_64/interrupt/apic/init.rs:33`](../../src/arch/x86_64/interrupt/apic/init.rs#L33 "init") | Bring up the local APIC. The boot path brings it up through `sys::apic::init` instead. |
 | `init_ap_lapic` | [`src/arch/x86_64/interrupt/apic/init_ap.rs:29`](../../src/arch/x86_64/interrupt/apic/init_ap.rs#L29 "init_ap_lapic") | AP-side LAPIC bring-up. |
 | `map` / `unmap` (IOMMU) | [`src/arch/x86_64/iommu/backend/dispatch.rs:40`](../../src/arch/x86_64/iommu/backend/dispatch.rs#L40 "map") / `:54` | The vendor-neutral IOMMU op surface. |
 | `select_vendor` / `detect` | [`src/arch/x86_64/iommu/backend/select.rs:28`](../../src/arch/x86_64/iommu/backend/select.rs#L28 "select_vendor") / `:43` | Choose VT-d vs AMD-Vi. |

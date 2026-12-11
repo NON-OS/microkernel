@@ -47,7 +47,7 @@ WRITERS = {
     "src/sys/apic/local/program.rs": "masks the entry at bring-up, before the timer starts",
     "src/sys/apic/local_calibrate/calibrate_lapic_ticks_per_ms.rs": "calibration, before start",
     "src/arch/x86_64/interrupt/apic/timer_ops.rs": "timer_oneshot, timer_enable, timer_rearm",
-    "src/arch/x86_64/interrupt/apic/timer_mask.rs": "timer_mask, timer_unmask",
+    "src/arch/x86_64/interrupt/apic/timer_mask.rs": "timer_mask",
     "src/arch/x86_64/interrupt/apic/init_xapic.rs": "masks the entry at bring-up",
     "src/arch/x86_64/interrupt/apic/init_x2apic.rs": "masks the entry at bring-up",
 }

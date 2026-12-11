@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! 8259 PIC constants: command and data ports, ICW1/ICW4 and OCW2/OCW3
-//! codes, the IMCR ports used to route legacy interrupts to the APIC, and
+//! codes, the IMCR ports that route legacy interrupts to the APIC, and
 //! the cascade and spurious IRQ numbers.
 
 pub(crate) const PIC1_CMD: u16 = 0x20;
@@ -26,7 +26,6 @@ pub(crate) const PIC2_DATA: u16 = 0xA1;
 pub(crate) const ICW1_ICW4: u8 = 0x01;
 pub(crate) const ICW1_INIT: u8 = 0x10;
 pub(crate) const ICW4_8086: u8 = 0x01;
-pub(crate) const ICW4_AEOI: u8 = 0x02;
 
 pub(crate) const OCW2_EOI: u8 = 0x20;
 pub(crate) const OCW3_READ_IRR: u8 = 0x0A;

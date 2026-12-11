@@ -83,7 +83,7 @@ The numbers are the [syscall tags](../overview/glossary-stark-proof.md#syscall-t
 
 - The HPET code in `detect_hpet` maps the block the ACPI HPET table names and checks that it answers like one ([`src/arch/x86_64/time/hpet.rs:49-74`](../../src/arch/x86_64/time/hpet.rs#L49-L74 "detect_hpet")). The timer setups that would use it, such as `init_with_hpet` ([`src/arch/x86_64/time/api_init.rs:71-80`](../../src/arch/x86_64/time/api_init.rs#L71-L80 "init_with_hpet")) and the timer module `init` ([`src/arch/x86_64/time/timer/init.rs:37-44`](../../src/arch/x86_64/time/timer/init.rs#L37-L44 "detect_hpet")), are not called on the boot path.
 - `src/nonos_time` is not part of the kernel crate: the module list ending in `usercopy` and `userspace` has no entry for it ([`src/lib.rs:105`](../../src/lib.rs#L105 "userspace")).
-- The local APIC timer runs in periodic mode. The TSC-deadline mode in `timer_enable` is not what `setup_timer` uses ([`src/arch/x86_64/interrupt/apic/timer_ops.rs:28-37`](../../src/arch/x86_64/interrupt/apic/timer_ops.rs#L28-L37 "timer_enable")).
+- The local APIC timer runs in periodic mode. The TSC-deadline mode in `timer_enable` is not what `setup_timer` uses ([`src/arch/x86_64/interrupt/apic/timer_ops.rs:27-36`](../../src/arch/x86_64/interrupt/apic/timer_ops.rs#L27-L36 "timer_enable")).
 
 ## Limits
 

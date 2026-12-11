@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `timer_mask` and `timer_unmask`: set or clear the mask bit of the LAPIC
-//! timer LVT through x2APIC MSRs or xAPIC MMIO.
+//! `timer_mask`: sets the mask bit of the LAPIC timer LVT through x2APIC
+//! MSRs or xAPIC MMIO.
 
 use super::constants::*;
 use super::mmio::{mmio_r32, mmio_w32};
@@ -28,16 +28,6 @@ pub fn timer_mask() {
         x2apic_write(IA32_X2APIC_LVT_TIMER, val as u64);
     } else {
         let val = mmio_r32::<LAPIC_LVT_TIMER>() | LVT_MASKED;
-        mmio_w32::<LAPIC_LVT_TIMER>(val);
-    }
-}
-
-pub fn timer_unmask() {
-    if X2APIC_MODE.load(Ordering::Acquire) {
-        let val = rdmsr(IA32_X2APIC_LVT_TIMER) as u32 & !LVT_MASKED;
-        x2apic_write(IA32_X2APIC_LVT_TIMER, val as u64);
-    } else {
-        let val = mmio_r32::<LAPIC_LVT_TIMER>() & !LVT_MASKED;
         mmio_w32::<LAPIC_LVT_TIMER>(val);
     }
 }

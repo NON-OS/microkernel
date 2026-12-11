@@ -14,12 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Re-exports the PIC operations: auto-EOI and special mask mode toggles,
-//! IRR and ISR reads, saved mask restore, and `dump` and `status`.
+//! Re-exports the PIC operations: IRR and ISR reads, and `dump` and
+//! `status`.
 
-pub use super::ops_aeoi::{disable_aeoi, enable_aeoi};
-pub(crate) use super::ops_isr::read_isr_internal;
 pub use super::ops_isr::{read_irr, read_isr};
-pub use super::ops_reinit::restore_saved_masks;
-pub use super::ops_smm::{disable_smm, enable_smm};
 pub use super::ops_status::{dump, status, PicStatus};

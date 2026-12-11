@@ -15,11 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! LAPIC timer programming: `timer_enable` picks TSC deadline mode when
-//! available or a calibrated periodic count, plus `timer_oneshot`,
-//! `timer_deadline_tsc` and `timer_current`.
+//! available or a calibrated periodic count, plus `timer_oneshot`.
 
 use super::constants::*;
-use super::mmio::{mmio_r32, mmio_w32};
+use super::mmio::mmio_w32;
 use super::state::*;
 use super::timer_mode::{calibrate_timer, divider_to_code, TimerMode};
 use crate::memory::proof::{self, CapTag};
@@ -60,20 +59,5 @@ pub fn timer_oneshot(ticks: u32, divider: u8) {
         mmio_w32::<LAPIC_DIV>(div_code);
         mmio_w32::<LAPIC_LVT_TIMER>(VEC_TIMER as u32);
         mmio_w32::<LAPIC_INITCNT>(ticks);
-    }
-}
-
-#[inline]
-pub fn timer_deadline_tsc(tsc: u64) {
-    // SAFETY: IA32_TSC_DEADLINE only arms the local APIC timer to fire at
-    // `tsc`; it exists where the timer was put in TSC-deadline mode.
-    unsafe { wrmsr(IA32_TSC_DEADLINE, tsc) };
-}
-
-pub fn timer_current() -> u32 {
-    if X2APIC_MODE.load(Ordering::Acquire) {
-        rdmsr(IA32_X2APIC_CURRCNT) as u32
-    } else {
-        mmio_r32::<LAPIC_CURRCNT>()
     }
 }

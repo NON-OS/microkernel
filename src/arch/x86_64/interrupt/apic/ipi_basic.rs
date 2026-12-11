@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Fixed IPIs to one CPU or to every other CPU, written through the ICR
+//! in x2APIC or xAPIC mode, with the bounded wait for an idle xAPIC ICR.
+
 use super::constants::*;
 use super::mmio::{mmio_r32, mmio_w32};
 use super::plan::{x2apic_icr, xapic_icr_high};
@@ -85,16 +88,8 @@ pub(super) fn icr_write(dest: u32, low: u32) -> bool {
     })
 }
 
-pub fn ipi_self(vec: u8) -> bool {
-    icr_write(0, (ICR_SEND | ICR_SH_SELF) as u32 | vec as u32)
-}
-
 pub fn ipi_one(apic_id: u32, vec: u8) -> bool {
     icr_write(apic_id, (ICR_SEND | ICR_DST_PHYSICAL | ICR_SH_NONE) as u32 | vec as u32)
-}
-
-pub fn ipi_all(vec: u8) -> bool {
-    icr_write(0, (ICR_SEND | ICR_SH_ALL) as u32 | vec as u32)
 }
 
 pub fn ipi_others(vec: u8) -> bool {
