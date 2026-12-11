@@ -126,6 +126,10 @@ structure Ipc where
   notif : ObjRef → Nat
   /-- The bits the last `wait` took of a process. -/
   got : Pid → Option Nat
+  /-- The table a thread acts on: a thread is named by a pid, and acts on
+      the table of the process it belongs to. The first thread of a process acts
+      on its own table. -/
+  space : Pid → Pid
 
 def Ipc.empty : Ipc where
   th := fun _ => .running
@@ -133,6 +137,7 @@ def Ipc.empty : Ipc where
   replyTo := fun _ => none
   notif := fun _ => 0
   got := fun _ => none
+  space := fun p => p
 
 /-- One page mapping in an address space: page `page` of memory object `mo`,
     which is physical frame `frame`, mapped writable or not. -/

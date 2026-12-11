@@ -52,8 +52,9 @@ one landed at 8; `KWAI` writes the bits at a third argument, since a
 the kernel: any number of the threads of a process may be blocked at once, each
 acting on the table of its process, and a delete, move or revoke that empties
 the slot a thread waits through cancels that the call of the thread. `Formal.Cap`
-still keeps IPC state per process; moving it to threads is the next change
-to the specification.
+keeps it per thread as well: `Ipc.space` names the table each thread acts
+on, `Step.threadJoin` and `Step.threadLeave` add and end a thread, and a
+the caller of table step is any running thread acting on that table (`Acts`).
 
 ### Memory and address spaces (7)
 

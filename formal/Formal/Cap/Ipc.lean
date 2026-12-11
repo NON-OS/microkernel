@@ -29,17 +29,20 @@ namespace Formal.Cap
 
 open St
 
+/-- The IPC invariant, per thread: `q` ranges over threads, and a thread
+    slots are those of the table it acts on, `s.ipc.space q`. -/
 structure IpcInv (P : Plat) (s : St) : Prop where
   sendAuth : ∀ q e h b m call, s.ipc.th q = .sendBlocked e h b m call →
-    ∃ k, s.lookup ⟨q, h⟩ = some k ∧ k.obj = e ∧ k.kind = .endpoint ∧
+    ∃ k, s.lookup ⟨s.ipc.space q, h⟩ = some k ∧ k.obj = e ∧ k.kind = .endpoint ∧
       has k.rights P.sendRight = true ∧ k.badge = b
   recvAuth : ∀ q e h, s.ipc.th q = .recvBlocked e h →
-    ∃ k, s.lookup ⟨q, h⟩ = some k ∧ k.obj = e ∧ k.kind = .endpoint ∧
+    ∃ k, s.lookup ⟨s.ipc.space q, h⟩ = some k ∧ k.obj = e ∧ k.kind = .endpoint ∧
       has k.rights P.recvRight = true
   recvFree : ∀ q e h, s.ipc.th q = .recvBlocked e h → s.ipc.replyTo q = none
   replyBack : ∀ srv q, s.ipc.replyTo srv = some q → s.ipc.th q = .replyWait srv
   replyPair : ∀ q srv, s.ipc.th q = .replyWait srv → s.ipc.replyTo srv = some q
-  dead : ∀ p, s.maskOf p = none → s.ipc.th p = .running ∧ s.ipc.replyTo p = none
+  /-- A thread whose table is dead is running and owes no reply. -/
+  dead : ∀ p, s.maskOf (s.ipc.space p) = none → s.ipc.th p = .running ∧ s.ipc.replyTo p = none
 
 theorem ipcinv_init (P : Plat) : IpcInv P (init P) where
   sendAuth := by intro q e h b m call hq; cases hq
@@ -51,76 +54,58 @@ theorem ipcinv_init (P : Plat) : IpcInv P (init P) where
 
 /-! ### Steps that change no IPC state -/
 
-/-- Every slot outside the table of the caller keeps what it names. -/
-def Keeps (s s' : St) (c : Pid) : Prop :=
-  ∀ x k, x.pid ≠ c → s.lookup x = some k →
+/-- Every occupied slot keeps what it names: the step only fills empty slots
+    or rewrites links. -/
+def Keeps (s s' : St) : Prop :=
+  ∀ x k, s.lookup x = some k →
     ∃ k', s'.lookup x = some k' ∧ k'.obj = k.obj ∧ k'.kind = k.kind ∧
       k'.rights = k.rights ∧ k'.badge = k.badge
 
-theorem keeps_of_eq {s s' : St} {c : Pid} (h : ∀ x k, x.pid ≠ c → s.lookup x = some k →
-    s'.lookup x = some k) : Keeps s s' c :=
-  fun x k hx hk => ⟨k, h x k hx hk, rfl, rfl, rfl, rfl⟩
+theorem keeps_of_eq {s s' : St} (h : ∀ x k, s.lookup x = some k → s'.lookup x = some k) :
+    Keeps s s' :=
+  fun x k hk => ⟨k, h x k hk, rfl, rfl, rfl, rfl⟩
 
-theorem ipcinv_of_keeps {P : Plat} {s s' : St} {c : Pid} (J : IpcInv P s)
+theorem ipcinv_of_keeps {P : Plat} {s s' : St} (J : IpcInv P s)
     (hth : s'.ipc.th = s.ipc.th) (hre : s'.ipc.replyTo = s.ipc.replyTo)
-    (hk : Keeps s s' c) (hc : s.ipc.th c = .running)
+    (hsp : s'.ipc.space = s.ipc.space) (hk : Keeps s s')
     (hdead : ∀ p, s'.maskOf p = none → s.maskOf p = none) : IpcInv P s' := by
   constructor
   · intro q e h b m call hq
-    rw [hth] at hq
-    have hqc : q ≠ c := by intro he; subst he; rw [hc] at hq; cases hq
+    rw [hth] at hq; rw [hsp]
     obtain ⟨k, h1, h2, h3, h4, h5⟩ := J.sendAuth q e h b m call hq
-    obtain ⟨k', h1', o, kd, r, bd⟩ := hk ⟨q, h⟩ k hqc h1
+    obtain ⟨k', h1', o, kd, r, bd⟩ := hk _ k h1
     exact ⟨k', h1', o.trans h2, kd.trans h3, by rw [r]; exact h4, bd.trans h5⟩
   · intro q e h hq
-    rw [hth] at hq
-    have hqc : q ≠ c := by intro he; subst he; rw [hc] at hq; cases hq
+    rw [hth] at hq; rw [hsp]
     obtain ⟨k, h1, h2, h3, h4⟩ := J.recvAuth q e h hq
-    obtain ⟨k', h1', o, kd, r, _⟩ := hk ⟨q, h⟩ k hqc h1
+    obtain ⟨k', h1', o, kd, r, _⟩ := hk _ k h1
     exact ⟨k', h1', o.trans h2, kd.trans h3, by rw [r]; exact h4⟩
   · intro q e h hq; rw [hth] at hq; rw [hre]; exact J.recvFree q e h hq
   · intro srv q h; rw [hre] at h; rw [hth]; exact J.replyBack srv q h
   · intro q srv h; rw [hth] at h; rw [hre]; exact J.replyPair q srv h
-  · intro p hp; rw [hth, hre]; exact J.dead p (hdead p hp)
+  · intro p hp; rw [hsp] at hp; rw [hth, hre]; exact J.dead p (hdead _ hp)
 
 theorem keeps_create {P : Plat} {s : St} {c : Pid} {o : ObjRef} {kind : Kind} {r : Rights}
     {h : Handle} (hl : Lands P s ⟨c, h⟩ (P.classOf o kind)) :
-    Keeps s (createPost s c o kind r h) c := by
+    Keeps s (createPost s c o kind r h) := by
   obtain ⟨m, hm, _, _, he, _⟩ := hl
-  apply keeps_of_eq; intro x k _ hk
+  apply keeps_of_eq; intro x k hk
   rw [lookup_create (by rw [hm]; simp), if_neg (ne_of_lookup hk he)]; exact hk
 
-theorem keeps_derive {P : Plat} {s : St} {c : Pid} {src dst : Slot} {k0 : Cap} {r : Rights}
+theorem keeps_derive {P : Plat} {s : St} {src dst : Slot} {k0 : Cap} {r : Rights}
     {b : Badge} {cls : Nat} (hl : Lands P s dst cls) :
-    Keeps s (derivePost s src dst k0 r b) c := by
+    Keeps s (derivePost s src dst k0 r b) := by
   obtain ⟨m, hm, _, _, he, _⟩ := hl
-  apply keeps_of_eq; intro x k _ hk
+  apply keeps_of_eq; intro x k hk
   rw [lookup_derive (by rw [hm]; simp), if_neg (ne_of_lookup hk he)]; exact hk
 
-theorem keeps_move {s : St} {c : Pid} {hs hd : Handle} {k0 : Cap}
-    (hk0 : s.lookup ⟨c, hs⟩ = some k0) (hd' : s.maskOf c ≠ none) :
-    Keeps s (movePost s ⟨c, hs⟩ ⟨c, hd⟩ k0) c := by
-  intro x k hx hk
-  have n1 : x ≠ ⟨c, hd⟩ := by intro e; subst e; exact hx rfl
-  have n2 : x ≠ ⟨c, hs⟩ := by intro e; subst e; exact hx rfl
-  refine ⟨reparent ⟨c, hs⟩ (some ⟨c, hd⟩) k, ?_, reparent_obj _ _ _, reparent_kind _ _ _,
-    reparent_rights _ _ _, reparent_badge _ _ _⟩
-  rw [lookup_move hd' (maskOf_of_lookup hk0), if_neg n1, if_neg n2, lookup_some_eq hk]
-
-theorem keeps_delete {s : St} {c : Pid} {h : Handle} {k0 : Cap}
-    (hk0 : s.lookup ⟨c, h⟩ = some k0) : Keeps s (deletePost s ⟨c, h⟩ k0) c := by
-  intro x k hx hk
-  have n : x ≠ ⟨c, h⟩ := by intro e; subst e; exact hx rfl
-  refine ⟨reparent ⟨c, h⟩ k0.parent k, ?_, reparent_obj _ _ _, reparent_kind _ _ _,
-    reparent_rights _ _ _, reparent_badge _ _ _⟩
-  rw [lookup_delete (maskOf_of_lookup hk0), if_neg n, lookup_some_eq hk]
-
 theorem keeps_spawn {s : St} {c child : Pid} {m : Caps} {mc : Caps} {o : ObjRef} {r : Rights}
-    {h : Handle} (hm : s.maskOf c = some m) (hch : s.maskOf child = none) :
-    Keeps s (spawnPost s c child mc o r h) c := by
+    {h : Handle} (hm : s.maskOf c = some m) (hch : s.maskOf child = none)
+    (he : s.lookup ⟨c, h⟩ = none) :
+    Keeps s (spawnPost s c child mc o r h) := by
   have hne : c ≠ child := by intro e; subst e; rw [hm] at hch; cases hch
-  apply keeps_of_eq; intro x k hx hk
-  have n1 : x ≠ ⟨c, h⟩ := by intro e; subst e; exact hx rfl
+  apply keeps_of_eq; intro x k hk
+  have n1 : x ≠ ⟨c, h⟩ := ne_of_lookup hk he
   have n2 : x.pid ≠ child := by
     intro e; have := maskOf_of_lookup hk; rw [e, hch] at this; exact this rfl
   rw [lookup_spawn (by rw [hm]; simp) hne, if_neg n1, if_neg n2]; exact hk
@@ -128,29 +113,30 @@ theorem keeps_spawn {s : St} {c child : Pid} {m : Caps} {mc : Caps} {o : ObjRef}
 /-! ### Steps that change IPC state -/
 
 theorem ipcinv_of_same {P : Plat} {s s' : St} (J : IpcInv P s) (hp : s'.procs = s.procs)
-    (hth : s'.ipc.th = s.ipc.th) (hre : s'.ipc.replyTo = s.ipc.replyTo) : IpcInv P s' := by
+    (hth : s'.ipc.th = s.ipc.th) (hre : s'.ipc.replyTo = s.ipc.replyTo)
+    (hsp : s'.ipc.space = s.ipc.space) : IpcInv P s' := by
   have L : ∀ x, s'.lookup x = s.lookup x := fun x => by unfold St.lookup; rw [hp]
   have M : ∀ p, s'.maskOf p = s.maskOf p := fun p => by unfold St.maskOf; rw [hp]
   constructor
-  · intro q e h b m call hq; rw [hth] at hq; rw [L]; exact J.sendAuth q e h b m call hq
-  · intro q e h hq; rw [hth] at hq; rw [L]; exact J.recvAuth q e h hq
+  · intro q e h b m call hq; rw [hth] at hq; rw [L, hsp]; exact J.sendAuth q e h b m call hq
+  · intro q e h hq; rw [hth] at hq; rw [L, hsp]; exact J.recvAuth q e h hq
   · intro q e h hq; rw [hth] at hq; rw [hre]; exact J.recvFree q e h hq
   · intro srv q h; rw [hre] at h; rw [hth]; exact J.replyBack srv q h
   · intro q srv h; rw [hth] at h; rw [hre]; exact J.replyPair q srv h
-  · intro p hp'; rw [M] at hp'; rw [hth, hre]; exact J.dead p hp'
+  · intro p hp'; rw [M, hsp] at hp'; rw [hth, hre]; exact J.dead p hp'
 
 /-- The thread of a live process: the caller of a step. -/
 theorem live_of_lookup {s : St} {x : Slot} {k : Cap} (h : s.lookup x = some k) :
     s.maskOf x.pid ≠ none := maskOf_of_lookup h
 
 theorem ipcinv_deliver {P : Plat} {s : St} {c r : Pid} {h hr : Handle} {k : Cap} {m : List Nat}
-    {call : Bool} (J : IpcInv P s) (hc : s.ipc.th c = .running) (hk : s.lookup ⟨c, h⟩ = some k)
+    {call : Bool} (J : IpcInv P s) (hc : s.ipc.th c = .running) (hk : s.lookup ⟨s.ipc.space c, h⟩ = some k)
     (hrb : s.ipc.th r = .recvBlocked k.obj hr) :
     IpcInv P (deliverPost s c r k.badge m call) := by
   have hrc : r ≠ c := by intro e; subst e; rw [hc] at hrb; cases hrb
   have hr0 : s.ipc.replyTo r = none := J.recvFree r k.obj hr hrb
-  have hcl : s.maskOf c ≠ none := live_of_lookup hk
-  have hrl : s.maskOf r ≠ none := by
+  have hcl : s.maskOf (s.ipc.space c) ≠ none := live_of_lookup hk
+  have hrl : s.maskOf (s.ipc.space r) ≠ none := by
     intro hd; have := (J.dead r hd).1; rw [hrb] at this; cases this
   have L : ∀ x, (deliverPost s c r k.badge m call).lookup x = s.lookup x := fun _ => rfl
   have M : ∀ p, (deliverPost s c r k.badge m call).maskOf p = s.maskOf p := fun _ => rfl
@@ -222,10 +208,10 @@ theorem ipcinv_deliver {P : Plat} {s : St} {c r : Pid} {h hr : Handle} {k : Cap}
     rw [TH, if_neg hpc, if_neg hpr, RE, if_neg (fun h => hpr h.2)]; exact ⟨d1, d2⟩
 
 theorem ipcinv_sendBlock {P : Plat} {s : St} {c : Pid} {h : Handle} {k : Cap} {m : List Nat}
-    {call : Bool} (J : IpcInv P s) (hc : s.ipc.th c = .running) (hk : s.lookup ⟨c, h⟩ = some k)
+    {call : Bool} (J : IpcInv P s) (hc : s.ipc.th c = .running) (hk : s.lookup ⟨s.ipc.space c, h⟩ = some k)
     (hkind : k.kind = .endpoint) (hsend : has k.rights P.sendRight = true) :
     IpcInv P (sendBlockPost s c k.obj h k.badge m call) := by
-  have hcl : s.maskOf c ≠ none := live_of_lookup hk
+  have hcl : s.maskOf (s.ipc.space c) ≠ none := live_of_lookup hk
   have L : ∀ x, (sendBlockPost s c k.obj h k.badge m call).lookup x = s.lookup x := fun _ => rfl
   have M : ∀ p, (sendBlockPost s c k.obj h k.badge m call).maskOf p = s.maskOf p := fun _ => rfl
   have TH : ∀ q, (sendBlockPost s c k.obj h k.badge m call).ipc.th q =
@@ -264,12 +250,12 @@ theorem ipcinv_sendBlock {P : Plat} {s : St} {c : Pid} {h : Handle} {k : Cap} {m
 
 theorem ipcinv_take {P : Plat} {s : St} {c q : Pid} {h hq : Handle} {k : Cap} {b : Badge}
     {m : List Nat} {call : Bool} (J : IpcInv P s) (hc : s.ipc.th c = .running)
-    (hk : s.lookup ⟨c, h⟩ = some k) (hfree : s.ipc.replyTo c = none)
+    (hk : s.lookup ⟨s.ipc.space c, h⟩ = some k) (hfree : s.ipc.replyTo c = none)
     (hqs : s.ipc.th q = .sendBlocked k.obj hq b m call) :
     IpcInv P (takePost s c q b m call) := by
   have hqc : q ≠ c := by intro e; subst e; rw [hc] at hqs; cases hqs
-  have hcl : s.maskOf c ≠ none := live_of_lookup hk
-  have hql : s.maskOf q ≠ none := by
+  have hcl : s.maskOf (s.ipc.space c) ≠ none := live_of_lookup hk
+  have hql : s.maskOf (s.ipc.space q) ≠ none := by
     intro hd; have := (J.dead q hd).1; rw [hqs] at this; cases this
   have L : ∀ x, (takePost s c q b m call).lookup x = s.lookup x := fun _ => rfl
   have M : ∀ p, (takePost s c q b m call).maskOf p = s.maskOf p := fun _ => rfl
@@ -328,11 +314,11 @@ theorem ipcinv_take {P : Plat} {s : St} {c q : Pid} {h hq : Handle} {k : Cap} {b
     rw [TH, if_neg hpq, RE, if_neg (fun h => hpc h.2)]; exact ⟨d1, d2⟩
 
 theorem ipcinv_recvBlock {P : Plat} {s : St} {c : Pid} {h : Handle} {k : Cap}
-    (J : IpcInv P s) (hc : s.ipc.th c = .running) (hk : s.lookup ⟨c, h⟩ = some k)
+    (J : IpcInv P s) (hc : s.ipc.th c = .running) (hk : s.lookup ⟨s.ipc.space c, h⟩ = some k)
     (hkind : k.kind = .endpoint) (hrecv : has k.rights P.recvRight = true)
     (hfree : s.ipc.replyTo c = none) :
     IpcInv P (recvBlockPost s c k.obj h) := by
-  have hcl : s.maskOf c ≠ none := live_of_lookup hk
+  have hcl : s.maskOf (s.ipc.space c) ≠ none := live_of_lookup hk
   have L : ∀ x, (recvBlockPost s c k.obj h).lookup x = s.lookup x := fun _ => rfl
   have M : ∀ p, (recvBlockPost s c k.obj h).maskOf p = s.maskOf p := fun _ => rfl
   have TH : ∀ q, (recvBlockPost s c k.obj h).ipc.th q =
@@ -374,9 +360,9 @@ theorem ipcinv_reply {P : Plat} {s : St} {c q : Pid} {m : List Nat} (J : IpcInv 
     IpcInv P (replyPost s c q m) := by
   have hqw : s.ipc.th q = .replyWait c := J.replyBack c q hrq
   have hqc : q ≠ c := by intro e; subst e; rw [hc] at hqw; cases hqw
-  have hcl : s.maskOf c ≠ none := by
+  have hcl : s.maskOf (s.ipc.space c) ≠ none := by
     intro hd; have := (J.dead c hd).2; rw [hrq] at this; cases this
-  have hql : s.maskOf q ≠ none := by
+  have hql : s.maskOf (s.ipc.space q) ≠ none := by
     intro hd; have := (J.dead q hd).1; rw [hqw] at this; cases this
   have L : ∀ x, (replyPost s c q m).lookup x = s.lookup x := fun _ => rfl
   have M : ∀ p, (replyPost s c q m).maskOf p = s.maskOf p := fun _ => rfl
@@ -426,13 +412,21 @@ theorem ipcinv_reply {P : Plat} {s : St} {c q : Pid} {m : List Nat} (J : IpcInv 
     have hpc : p ≠ c := by intro e; subst e; exact hcl hp
     rw [TH, if_neg hpq, RE, if_neg hpc]; exact ⟨d1, d2⟩
 
-theorem ipcinv_revoke {P : Plat} {s s' : St} {a : Slot} (J : IpcInv P s)
-    (R : RevokePost s s' a) : IpcInv P s' := by
-  have TH : ∀ q, s'.ipc.th q = (cancelGone s' s.ipc).th q := by intro q; rw [R.ipc]
-  have RE : s'.ipc.replyTo = s.ipc.replyTo := by rw [R.ipc]; rfl
-  -- after the revoke a thread is woken, or is as it was and still holds its slot
+/-- A step that may empty slots and wakes every thread blocked through one it
+    emptied (`cancelGone`): delete, move, revoke. Every slot still occupied
+    keeps its object, kind, rights and badge; masks and the threads' tables
+    are unchanged. -/
+theorem ipcinv_cancel {P : Plat} {s s' : St} (J : IpcInv P s)
+    (hipc : s'.ipc = cancelGone s' s.ipc) (hm : ∀ p, s'.maskOf p = s.maskOf p)
+    (same : ∀ x k k', s.lookup x = some k → s'.lookup x = some k' →
+      k'.obj = k.obj ∧ k'.kind = k.kind ∧ k'.rights = k.rights ∧ k'.badge = k.badge) :
+    IpcInv P s' := by
+  have TH : ∀ q, s'.ipc.th q = (cancelGone s' s.ipc).th q := by intro q; rw [hipc]
+  have RE : s'.ipc.replyTo = s.ipc.replyTo := by rw [hipc]; rfl
+  have SP : s'.ipc.space = s.ipc.space := by rw [hipc]; rfl
+  -- after the step a thread is woken, or is as it was and still holds its slot
   have key : ∀ q, s'.ipc.th q = .running ∨ (s'.ipc.th q = s.ipc.th q ∧
-      ∀ h, (s.ipc.th q).slot = some h → (s'.lookup ⟨q, h⟩).isSome = true) := by
+      ∀ h, (s.ipc.th q).slot = some h → (s'.lookup ⟨s.ipc.space q, h⟩).isSome = true) := by
     intro q
     rw [TH]; simp only [cancelGone]
     split
@@ -444,26 +438,31 @@ theorem ipcinv_revoke {P : Plat} {s s' : St} {a : Slot} (J : IpcInv P s)
   -- a thread not blocked through a slot is untouched
   have noslot : ∀ q, (s.ipc.th q).slot = none → s'.ipc.th q = s.ipc.th q := by
     intro q hs; rw [TH]; simp only [cancelGone, hs]
-  -- what a surviving slot holds now, it held before
-  have back : ∀ q h k, s.lookup ⟨q, h⟩ = some k → (s'.lookup ⟨q, h⟩).isSome = true →
-      s'.lookup ⟨q, h⟩ = some k := by
-    intro q h k hk hsome
-    cases h' : s'.lookup ⟨q, h⟩ with
+  -- what a surviving slot holds now names what it named before
+  have back : ∀ x k, s.lookup x = some k → (s'.lookup x).isSome = true →
+      ∃ k', s'.lookup x = some k' ∧ k'.obj = k.obj ∧ k'.kind = k.kind ∧
+        k'.rights = k.rights ∧ k'.badge = k.badge := by
+    intro x k hk hsome
+    cases h' : s'.lookup x with
     | none => rw [h'] at hsome; cases hsome
-    | some k' => have := R.sub _ _ h'; rw [hk] at this; rw [this]
+    | some k' => exact ⟨k', rfl, same x k k' hk h'⟩
   constructor
   · intro q e h b m call hq
+    rw [SP]
     rcases key q with hr | ⟨heq, hsl⟩
     · rw [hr] at hq; cases hq
     · rw [heq] at hq
-      obtain ⟨k, h1, h2⟩ := J.sendAuth q e h b m call hq
-      exact ⟨k, back q h k h1 (hsl h (by rw [hq]; rfl)), h2⟩
+      obtain ⟨k, h1, h2, h3, h4, h5⟩ := J.sendAuth q e h b m call hq
+      obtain ⟨k', h1', o, kd, r, bd⟩ := back _ k h1 (hsl h (by rw [hq]; rfl))
+      exact ⟨k', h1', o.trans h2, kd.trans h3, by rw [r]; exact h4, bd.trans h5⟩
   · intro q e h hq
+    rw [SP]
     rcases key q with hr | ⟨heq, hsl⟩
     · rw [hr] at hq; cases hq
     · rw [heq] at hq
-      obtain ⟨k, h1, h2⟩ := J.recvAuth q e h hq
-      exact ⟨k, back q h k h1 (hsl h (by rw [hq]; rfl)), h2⟩
+      obtain ⟨k, h1, h2, h3, h4⟩ := J.recvAuth q e h hq
+      obtain ⟨k', h1', o, kd, r, _⟩ := back _ k h1 (hsl h (by rw [hq]; rfl))
+      exact ⟨k', h1', o.trans h2, kd.trans h3, by rw [r]; exact h4⟩
   · intro q e h hq
     rcases key q with hr | ⟨heq, _⟩
     · rw [hr] at hq; cases hq
@@ -477,12 +476,40 @@ theorem ipcinv_revoke {P : Plat} {s s' : St} {a : Slot} (J : IpcInv P s)
     · rw [hr] at hq; cases hq
     · rw [heq] at hq; rw [RE]; exact J.replyPair q srv hq
   · intro p hp
-    rw [R.mask] at hp
+    rw [SP, hm] at hp
     obtain ⟨d1, d2⟩ := J.dead p hp
     exact ⟨by rw [noslot p (by rw [d1]; rfl)]; exact d1, by rw [RE]; exact d2⟩
 
-theorem ipcinv_exit {P : Plat} {s : St} {p : Pid} (J : IpcInv P s) (hp : s.ipc.th p = .running)
+theorem ipcinv_revoke {P : Plat} {s s' : St} {a : Slot} (J : IpcInv P s)
+    (R : RevokePost s s' a) : IpcInv P s' :=
+  ipcinv_cancel J R.ipc R.mask (fun x k k' hk hk' => by
+    have := R.sub x k' hk'; rw [hk] at this; cases this; exact ⟨rfl, rfl, rfl, rfl⟩)
+
+theorem ipcinv_delete {P : Plat} {s : St} {x0 : Slot} {k0 : Cap} (J : IpcInv P s)
+    (hk0 : s.lookup x0 = some k0) : IpcInv P (deletePost s x0 k0) :=
+  ipcinv_cancel J rfl (maskOf_delete s x0 k0) (fun x k k' hk hk' => by
+    rw [lookup_delete (maskOf_of_lookup hk0)] at hk'
+    split at hk'
+    · cases hk'
+    · rw [hk] at hk'; cases hk'
+      exact ⟨reparent_obj _ _ _, reparent_kind _ _ _, reparent_rights _ _ _, reparent_badge _ _ _⟩)
+
+theorem ipcinv_move {P : Plat} {s : St} {src dst : Slot} {k0 : Cap} (J : IpcInv P s)
+    (hk0 : s.lookup src = some k0) (hd : s.maskOf dst.pid ≠ none) (he : s.lookup dst = none) :
+    IpcInv P (movePost s src dst k0) :=
+  ipcinv_cancel J rfl (maskOf_move s src dst k0) (fun x k k' hk hk' => by
+    rw [lookup_move hd (maskOf_of_lookup hk0)] at hk'
+    split at hk'
+    · rename_i e; subst e; rw [he] at hk; cases hk
+    · split at hk'
+      · cases hk'
+      · rw [hk] at hk'; cases hk'
+        exact ⟨reparent_obj _ _ _, reparent_kind _ _ _, reparent_rights _ _ _, reparent_badge _ _ _⟩)
+
+theorem ipcinv_exit {P : Plat} {s : St} {p : Pid} (J : IpcInv P s)
+    (hpj : s.ipc.th p = .running ∧ ∀ u, s.ipc.space u = p → u = p)
     (hempty : ∀ h, s.lookup ⟨p, h⟩ = none) : IpcInv P (exitPost s p) := by
+  have hp := hpj.1
   have L := lookup_exit s p
   have M := maskOf_exit s p
   have TH : ∀ q, (exitPost s p).ipc.th q =
@@ -497,13 +524,17 @@ theorem ipcinv_exit {P : Plat} {s : St} {p : Pid} (J : IpcInv P s) (hp : s.ipc.t
     split at hq
     · cases hq
     · obtain ⟨k, h1, h2⟩ := J.sendAuth q e h b m call hq
-      exact ⟨k, by rw [L, if_neg (notp q h k h1)]; exact h1, h2⟩
+      refine ⟨k, ?_, h2⟩
+      change (exitPost s p).lookup ⟨s.ipc.space q, h⟩ = some k
+      rw [L, if_neg (notp _ h k h1)]; exact h1
   · intro q e h hq
     rw [TH] at hq
     split at hq
     · cases hq
     · obtain ⟨k, h1, h2⟩ := J.recvAuth q e h hq
-      exact ⟨k, by rw [L, if_neg (notp q h k h1)]; exact h1, h2⟩
+      refine ⟨k, ?_, h2⟩
+      change (exitPost s p).lookup ⟨s.ipc.space q, h⟩ = some k
+      rw [L, if_neg (notp _ h k h1)]; exact h1
   · intro q e h hq
     rw [TH] at hq
     split at hq
@@ -530,10 +561,12 @@ theorem ipcinv_exit {P : Plat} {s : St} {p : Pid} (J : IpcInv P s) (hp : s.ipc.t
       have hsp : srv ≠ p := by intro e; subst e; exact hn (Or.inr hq)
       rw [RE, if_neg hsp]; exact h1
   · intro q hq
+    change (exitPost s p).maskOf (s.ipc.space q) = none at hq
     rw [M] at hq
     by_cases e : q = p
     · subst e; rw [TH, RE]; simp
-    · rw [if_neg e] at hq
+    · have hsq : s.ipc.space q ≠ p := fun e' => e (hpj.2 q e')
+      rw [if_neg hsq] at hq
       obtain ⟨d1, d2⟩ := J.dead q hq
       rw [TH, RE, if_neg e]
       refine ⟨?_, d2⟩
@@ -541,33 +574,147 @@ theorem ipcinv_exit {P : Plat} {s : St} {p : Pid} (J : IpcInv P s) (hp : s.ipc.t
       · rfl
       · exact d1
 
+theorem ipcinv_threadJoin {P : Plat} {s : St} {c t : Pid} (J : IpcInv P s) (hc : Acts s c)
+    (hfr : Fresh s t) : IpcInv P (threadJoinPost s c t) := by
+  have tdead : s.maskOf (s.ipc.space t) = none := by rw [hfr.1]; exact hfr.2
+  obtain ⟨trun, tfree⟩ := J.dead t tdead
+  have L : ∀ x, (threadJoinPost s c t).lookup x = s.lookup x := fun _ => rfl
+  have M : ∀ p, (threadJoinPost s c t).maskOf p = s.maskOf p := fun _ => rfl
+  have TH : ∀ q, (threadJoinPost s c t).ipc.th q = if q = t then .running else s.ipc.th q :=
+    fun q => by show setF s.ipc.th t _ q = _; rw [setF_apply]
+  have RE : ∀ q, (threadJoinPost s c t).ipc.replyTo q = if q = t then none else s.ipc.replyTo q :=
+    fun q => by show setF s.ipc.replyTo t none q = _; rw [setF_apply]
+  have SP : ∀ q, (threadJoinPost s c t).ipc.space q = if q = t then c else s.ipc.space q :=
+    fun q => by show setF s.ipc.space t c q = _; rw [setF_apply]
+  constructor
+  · intro q e h b m call hq
+    rw [TH] at hq; split at hq
+    · cases hq
+    · rename_i e1; rw [SP, if_neg e1, L]; exact J.sendAuth q e h b m call hq
+  · intro q e h hq
+    rw [TH] at hq; split at hq
+    · cases hq
+    · rename_i e1; rw [SP, if_neg e1, L]; exact J.recvAuth q e h hq
+  · intro q e h hq
+    rw [TH] at hq; split at hq
+    · cases hq
+    · rename_i e1; rw [RE, if_neg e1]; exact J.recvFree q e h hq
+  · intro srv q hs
+    rw [RE] at hs; split at hs
+    · cases hs
+    · have h1 := J.replyBack srv q hs
+      have hqt : q ≠ t := by intro e; subst e; rw [trun] at h1; cases h1
+      rw [TH, if_neg hqt]; exact h1
+  · intro q srv hq
+    rw [TH] at hq; split at hq
+    · cases hq
+    · have h1 := J.replyPair q srv hq
+      have hst : srv ≠ t := by intro e; subst e; rw [tfree] at h1; cases h1
+      rw [RE, if_neg hst]; exact h1
+  · intro p hp
+    rw [SP, M] at hp
+    split at hp
+    · exact absurd hp hc.1
+    · rename_i e1; obtain ⟨d1, d2⟩ := J.dead p hp; rw [TH, RE, if_neg e1, if_neg e1]; exact ⟨d1, d2⟩
+
+theorem ipcinv_threadLeave {P : Plat} {s : St} {t : Pid} (J : IpcInv P s) :
+    IpcInv P (threadLeavePost s t) := by
+  have L : ∀ x, (threadLeavePost s t).lookup x = s.lookup x := fun _ => rfl
+  have M : ∀ p, (threadLeavePost s t).maskOf p = s.maskOf p := fun _ => rfl
+  have TH : ∀ q, (threadLeavePost s t).ipc.th q =
+      if q = t ∨ s.ipc.th q = .replyWait t then .running else s.ipc.th q := fun _ => rfl
+  have RE : ∀ q, (threadLeavePost s t).ipc.replyTo q =
+      if q = t ∨ s.ipc.replyTo q = some t then none else s.ipc.replyTo q := fun _ => rfl
+  have SP : ∀ q, (threadLeavePost s t).ipc.space q = if q = t then t else s.ipc.space q :=
+    fun q => by show setF s.ipc.space t t q = _; rw [setF_apply]
+  constructor
+  · intro q e h b m call hq
+    rw [TH] at hq; split at hq
+    · cases hq
+    · rename_i e1
+      have hqt : q ≠ t := fun e => e1 (Or.inl e)
+      rw [SP, if_neg hqt, L]; exact J.sendAuth q e h b m call hq
+  · intro q e h hq
+    rw [TH] at hq; split at hq
+    · cases hq
+    · rename_i e1
+      have hqt : q ≠ t := fun e => e1 (Or.inl e)
+      rw [SP, if_neg hqt, L]; exact J.recvAuth q e h hq
+  · intro q e h hq
+    rw [TH] at hq; split at hq
+    · cases hq
+    · rename_i e1
+      have hqt : q ≠ t := fun e => e1 (Or.inl e)
+      have h0 := J.recvFree q e h hq
+      have hn : ¬ (q = t ∨ s.ipc.replyTo q = some t) := by
+        rintro (e | e)
+        · exact hqt e
+        · rw [h0] at e; cases e
+      rw [RE, if_neg hn, h0]
+  · intro srv q hs
+    rw [RE] at hs; split at hs
+    · cases hs
+    · rename_i e1
+      have hst : srv ≠ t := fun e => e1 (Or.inl e)
+      have hqt : q ≠ t := by intro e; subst e; exact e1 (Or.inr hs)
+      have h1 := J.replyBack srv q hs
+      have hn : ¬ (q = t ∨ s.ipc.th q = .replyWait t) := by
+        rintro (e | e)
+        · exact hqt e
+        · rw [h1] at e; cases e; exact hst rfl
+      rw [TH, if_neg hn]; exact h1
+  · intro q srv hq
+    rw [TH] at hq; split at hq
+    · cases hq
+    · rename_i e1
+      have hqt : q ≠ t := fun e => e1 (Or.inl e)
+      have hst : srv ≠ t := by intro e; subst e; exact e1 (Or.inr hq)
+      have h1 := J.replyPair q srv hq
+      have hn : ¬ (srv = t ∨ s.ipc.replyTo srv = some t) := by
+        rintro (e | e)
+        · exact hst e
+        · rw [h1] at e; cases e; exact hqt rfl
+      rw [RE, if_neg hn]; exact h1
+  · intro p hp
+    rw [SP, M] at hp
+    by_cases e1 : p = t
+    · subst e1; rw [TH, RE]; simp
+    · rw [if_neg e1] at hp
+      obtain ⟨d1, d2⟩ := J.dead p hp
+      rw [TH, RE]
+      constructor
+      · split
+        · rfl
+        · exact d1
+      · split
+        · rfl
+        · exact d2
+
 /-! ### Every reachable state -/
 
-theorem ipcinv_step {P : Plat} {s s' : St} (I : Inv P s) (J : IpcInv P s) (st : Step P s s') :
+theorem ipcinv_step {P : Plat} {s s' : St} (_I : Inv P s) (J : IpcInv P s) (st : Step P s s') :
     IpcInv P s' := by
   cases st with
-  | create c o kind r h _ _ hl hc =>
+  | create c o kind r h _ _ hl =>
     obtain ⟨m, hm, _⟩ := hl
-    exact ipcinv_of_keeps J rfl rfl (keeps_create ⟨m, hm, by assumption⟩) hc
+    exact ipcinv_of_keeps J rfl rfl rfl (keeps_create ⟨m, hm, by assumption⟩)
       (fun p hp => by rw [maskOf_create] at hp; exact hp)
-  | copy c hs k hd r _ _ hl hc =>
-    exact ipcinv_of_keeps J rfl rfl (keeps_derive hl) hc
+  | copy c hs k hd r _ _ hl =>
+    exact ipcinv_of_keeps J rfl rfl rfl (keeps_derive hl)
       (fun p hp => by rw [maskOf_derive] at hp; exact hp)
-  | mint c hs k hd r b _ _ _ _ hl hc =>
-    exact ipcinv_of_keeps J rfl rfl (keeps_derive hl) hc
+  | mint c hs k hd r b _ _ _ _ hl =>
+    exact ipcinv_of_keeps J rfl rfl rfl (keeps_derive hl)
       (fun p hp => by rw [maskOf_derive] at hp; exact hp)
-  | transfer c he ke hs k dst hr _ _ _ _ _ _ hl hc =>
-    exact ipcinv_of_keeps J rfl rfl (keeps_derive hl) hc
+  | transfer c he ke hs k dst hr _ _ _ _ _ _ hl =>
+    exact ipcinv_of_keeps J rfl rfl rfl (keeps_derive hl)
       (fun p hp => by rw [maskOf_derive] at hp; exact hp)
-  | move c hs k hd hk hl hc =>
-    exact ipcinv_of_keeps J rfl rfl (keeps_move hk (maskOf_of_lookup hk)) hc
-      (fun p hp => by rw [maskOf_move] at hp; exact hp)
-  | delete c h k hk hc =>
-    exact ipcinv_of_keeps J rfl rfl (keeps_delete hk) hc
-      (fun p hp => by rw [maskOf_delete] at hp; exact hp)
+  | move c hs k hd hk hl =>
+    obtain ⟨m, hm, _, _, he, _⟩ := hl
+    exact ipcinv_move J hk (by rw [hm]; simp) he
+  | delete c h k hk => exact ipcinv_delete J hk
   | revoke s' c h k _ R _ => exact ipcinv_revoke J R
-  | spawn c m child verified o r h hm _ hch _ _ _ _ _ hc =>
-    refine ipcinv_of_keeps J rfl rfl (keeps_spawn hm hch) hc (fun p hp => ?_)
+  | spawn c m child verified o r h hm _ hch _ _ _ he =>
+    refine ipcinv_of_keeps J rfl rfl rfl (keeps_spawn hm hch.2 he) (fun p hp => ?_)
     rw [maskOf_spawn] at hp
     split at hp
     · cases hp
@@ -578,18 +725,20 @@ theorem ipcinv_step {P : Plat} {s s' : St} (I : Inv P s) (J : IpcInv P s) (st : 
   | recv c h k q hq b m call hc hk _ _ hfree hqs => exact ipcinv_take J hc hk hfree hqs
   | recvBlock c h k hc hk hkind hrecv hfree => exact ipcinv_recvBlock J hc hk hkind hrecv hfree
   | reply c q m hc hrq => exact ipcinv_reply J hc hrq
-  | signal => exact ipcinv_of_same J rfl rfl rfl
-  | wait => exact ipcinv_of_same J rfl rfl rfl
-  | memCreate c o r h fs _ hl _ hc =>
+  | signal => exact ipcinv_of_same J rfl rfl rfl rfl
+  | wait => exact ipcinv_of_same J rfl rfl rfl rfl
+  | memCreate c o r h fs _ hl =>
     obtain ⟨m, hm, _⟩ := hl
-    exact ipcinv_of_keeps J rfl rfl (keeps_create (r := r) (kind := .memoryObject)
-      ⟨m, hm, by assumption⟩) hc
+    exact ipcinv_of_keeps J rfl rfl rfl (keeps_create (r := r) (kind := .memoryObject)
+      ⟨m, hm, by assumption⟩)
       (fun p hp => by change (createPost s c o .memoryObject r h).maskOf p = _ at hp
                       rw [maskOf_create] at hp; exact hp)
-  | asMap => exact ipcinv_of_same J rfl rfl rfl
-  | asUnmap => exact ipcinv_of_same J rfl rfl rfl
-  | memSeal => exact ipcinv_of_same J rfl rfl rfl
-  | setPrio => exact ipcinv_of_same J rfl rfl rfl
+  | asMap => exact ipcinv_of_same J rfl rfl rfl rfl
+  | asUnmap => exact ipcinv_of_same J rfl rfl rfl rfl
+  | memSeal => exact ipcinv_of_same J rfl rfl rfl rfl
+  | setPrio => exact ipcinv_of_same J rfl rfl rfl rfl
+  | threadJoin c t hc hfr => exact ipcinv_threadJoin J hc hfr
+  | threadLeave t _ => exact ipcinv_threadLeave J
 
 theorem ipcinv_reachable {P : Plat} {s : St} (h : Reachable P s) : IpcInv P s := by
   induction h with
@@ -602,7 +751,7 @@ theorem ipcinv_reachable {P : Plat} {s : St} (h : Reachable P s) : IpcInv P s :=
 theorem blocked_sender_holds_send {P : Plat} {s : St} (hr : Reachable P s) {q : Pid} {e : ObjRef}
     {h : Handle} {b : Badge} {m : List Nat} {call : Bool}
     (hq : s.ipc.th q = .sendBlocked e h b m call) :
-    ∃ k, s.lookup ⟨q, h⟩ = some k ∧ k.obj = e ∧ k.kind = .endpoint ∧
+    ∃ k, s.lookup ⟨s.ipc.space q, h⟩ = some k ∧ k.obj = e ∧ k.kind = .endpoint ∧
       has k.rights P.sendRight = true ∧ k.badge = b :=
   (ipcinv_reachable hr).sendAuth q e h b m call hq
 
@@ -623,9 +772,9 @@ theorem delivery_authorized {P : Plat} {s s' : St} (J : IpcInv P s) (st : Step P
     {r q : Pid} {b : Badge} {m : List Nat} (hnew : s'.ipc.inbox r = some (q, b, m))
     (hold : s.ipc.inbox r ≠ some (q, b, m)) :
     (b = 0 ∧ s.ipc.replyTo q = some r) ∨
-    ∃ hq kq hr kr, s.lookup ⟨q, hq⟩ = some kq ∧ kq.kind = .endpoint ∧
+    ∃ hq kq hr kr, s.lookup ⟨s.ipc.space q, hq⟩ = some kq ∧ kq.kind = .endpoint ∧
       has kq.rights P.sendRight = true ∧ kq.badge = b ∧
-      s.lookup ⟨r, hr⟩ = some kr ∧ kr.obj = kq.obj ∧ kr.kind = .endpoint ∧
+      s.lookup ⟨s.ipc.space r, hr⟩ = some kr ∧ kr.obj = kq.obj ∧ kr.kind = .endpoint ∧
       has kr.rights P.recvRight = true := by
   cases st with
   | send c h k r0 hr0 m0 call hc hk hkind hsend hrb =>
@@ -656,6 +805,16 @@ theorem delivery_authorized {P : Plat} {s s' : St} (J : IpcInv P s) (st : Step P
   | create | copy | mint | transfer | move | delete | spawn | exit | sendBlock | recvBlock
     | signal | wait | memCreate | asMap | asUnmap | memSeal | setPrio =>
     change s.ipc.inbox r = _ at hnew; exact absurd hnew hold
+  | threadJoin c t =>
+    change setF s.ipc.inbox t none r = _ at hnew
+    rw [setF_apply] at hnew; split at hnew
+    · cases hnew
+    · exact absurd hnew hold
+  | threadLeave t _ =>
+    change setF s.ipc.inbox t none r = _ at hnew
+    rw [setF_apply] at hnew; split at hnew
+    · cases hnew
+    · exact absurd hnew hold
 
 /-- **Only a Signal holder sets a notification bit.** -/
 theorem notification_authorized {P : Plat} {s s' : St} (st : Step P s s') {o : ObjRef} {i : Nat}
@@ -679,7 +838,8 @@ theorem notification_authorized {P : Plat} {s s' : St} (st : Step P s s') {o : O
     have : s'.ipc.notif = s.ipc.notif := by rw [R.ipc]; rfl
     rw [this, hold] at hnew; cases hnew
   | create | copy | mint | transfer | move | delete | spawn | exit | send | sendBlock | recv
-    | recvBlock | reply | memCreate | asMap | asUnmap | memSeal | setPrio =>
+    | recvBlock | reply | memCreate | asMap | asUnmap | memSeal | setPrio | threadJoin
+    | threadLeave =>
     change has (s.ipc.notif o) i = true at hnew; rw [hold] at hnew; cases hnew
 
 end Formal.Cap

@@ -53,17 +53,17 @@ theorem sched_of_step {P : Plat} {s s' : St} (st : Step P s s') :
     s'.sched = s.sched ∨
     (∃ c child, s.maskOf c ≠ none ∧ s.maskOf child = none ∧
       s'.sched = { s.sched with maxLvl := setF s.sched.maxLvl child (s.sched.maxLvl c) }) ∨
-    (∃ c h k l, s.ipc.th c = .running ∧ s.lookup ⟨c, h⟩ = some k ∧ k.kind = .thread ∧
+    (∃ c h k l, Acts s c ∧ s.lookup ⟨c, h⟩ = some k ∧ k.kind = .thread ∧
       has k.rights P.prioRight = true ∧ l ≤ s.sched.maxLvl c ∧
       s'.sched = { s.sched with lvl := setF s.sched.lvl k.obj l }) := by
   cases st with
   | spawn c m child verified o r h hm _ hch =>
-    exact Or.inr (Or.inl ⟨c, child, by rw [hm]; simp, hch, rfl⟩)
+    exact Or.inr (Or.inl ⟨c, child, by rw [hm]; simp, hch.2, rfl⟩)
   | setPrio c h k l hc hk hkind hr hl => exact Or.inr (Or.inr ⟨c, h, k, l, hc, hk, hkind, hr, hl, rfl⟩)
   | revoke s' c h k _ R => exact Or.inl R.sched
   | create | copy | mint | transfer | move | delete | exit | send | sendBlock | recv
-    | recvBlock | reply | signal | wait | memCreate | asMap | asUnmap | memSeal =>
-    exact Or.inl rfl
+    | recvBlock | reply | signal | wait | memCreate | asMap | asUnmap | memSeal | threadJoin
+    | threadLeave => exact Or.inl rfl
 
 theorem schedinv_step {P : Plat} {s s' : St} (J : SchedInv P s) (st : Step P s s') :
     SchedInv P s' := by
@@ -99,7 +99,7 @@ theorem level_bounded {P : Plat} {s : St} (h : Reachable P s) (t : ObjRef) (p : 
     the maximum of the process. -/
 theorem sched_priority_bound {P : Plat} {s s' : St} (st : Step P s s') {t : ObjRef}
     (hch : s'.sched.lvl t ≠ s.sched.lvl t) :
-    ∃ c h k, s.ipc.th c = .running ∧ s.lookup ⟨c, h⟩ = some k ∧ k.obj = t ∧
+    ∃ c h k, Acts s c ∧ s.lookup ⟨c, h⟩ = some k ∧ k.obj = t ∧
       k.kind = .thread ∧ has k.rights P.prioRight = true ∧
       s'.sched.lvl t ≤ s.sched.maxLvl c := by
   rcases sched_of_step st with e | ⟨c, child, _, _, e⟩ | ⟨c, h, k, l, hc, hk, hkind, hr, hl, e⟩

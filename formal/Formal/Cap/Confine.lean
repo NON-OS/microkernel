@@ -85,7 +85,9 @@ theorem holds_origin {P : Plat} {s s' : St} (J : IpcInv P s) (st : Step P s s')
     rw [lookup_derive (by rw [hm]; simp)] at hk'
     split at hk'
     · rename_i hx; subst hx; cases hk'
-      obtain ⟨kr, hkr, hro, -, -⟩ := J.recvAuth _ _ _ hrb
+      obtain ⟨rt, hrt, hrsp⟩ := hrb
+      obtain ⟨kr, hkr, hro, -, -⟩ := J.recvAuth _ _ _ hrt
+      rw [hrsp] at hkr
       exact Or.inr ⟨c, ke.obj, ⟨he, ke, hke, rfl⟩, ⟨hr, kr, hkr, hro⟩, ⟨hs, k, hk, rfl⟩⟩
     · exact same hk'
   | move c hs k hd hk hl =>
@@ -103,7 +105,7 @@ theorem holds_origin {P : Plat} {s s' : St} (J : IpcInv P s) (st : Step P s s')
     · obtain ⟨k1, h1, he⟩ := bind_some_inv hk'; exact repar _ _ k1 h1 he
   | revoke s' c h k _ R => exact same (R.sub x k' hk')
   | spawn c m child verified o r h hm _ hch ho =>
-    have hne : c ≠ child := by intro he; subst he; rw [hm] at hch; cases hch
+    have hne : c ≠ child := by intro he; subst he; have h2 := hch.2; rw [hm] at h2; cases h2
     rw [lookup_spawn (by rw [hm]; simp) hne] at hk'
     split at hk'
     · cases hk'; exact absurd ho hold
@@ -123,7 +125,7 @@ theorem holds_origin {P : Plat} {s s' : St} (J : IpcInv P s) (st : Step P s s')
     · cases hk'; exact absurd ho hold
     · exact same hk'
   | send | sendBlock | recv | recvBlock | reply | signal | wait | asMap | asUnmap | memSeal
-    | setPrio => exact same hk'
+    | setPrio | threadJoin | threadLeave => exact same hk'
 
 /-- **Authority confinement.** If every edge of the authority graph is within
     a transfer-closed policy before a step, every edge to an object that

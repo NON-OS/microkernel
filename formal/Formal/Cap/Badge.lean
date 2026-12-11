@@ -199,18 +199,18 @@ theorem badge_step {P : Plat} {s s' : St} (I : Inv P s) (B : BadgeInv s) (st : S
   | delete c h k hk => exact badge_delete I B hk (maskOf_of_lookup hk)
   | revoke _ c h k _ R => exact badge_revoke B R
   | spawn c m child verified o r h hm _ hch ho _ _ he _ =>
-    have hne : c ≠ child := by intro e; subst e; rw [hm] at hch; cases hch
+    have hne : c ≠ child := by intro e; subst e; have h2 := hch.2; rw [hm] at h2; cases h2
     refine badge_put B ⟨c, h⟩ (Cap.root o .process r s.clock) he (fun x => ?_)
       (fun y hy => by simp [Cap.root] at hy)
     rw [lookup_spawn (by rw [hm]; simp) hne]
     by_cases h1 : x = ⟨c, h⟩
     · simp [h1]
     · by_cases h2 : x.pid = child
-      · simp [h1, h2, lookup_of_mask_none (s := s) (x := x) (by rw [h2]; exact hch)]
+      · simp [h1, h2, lookup_of_mask_none (s := s) (x := x) (by rw [h2]; exact hch.2)]
       · simp [h1, h2]
   | exit p _ hempty => exact badge_exit B hempty
   | send | sendBlock | recv | recvBlock | reply | signal | wait | asMap | asUnmap | memSeal
-    | setPrio => exact badge_same B (fun x => rfl)
+    | setPrio | threadJoin | threadLeave => exact badge_same B (fun x => rfl)
 
 theorem badge_reachable {P : Plat} {s : St} (h : Reachable P s) : BadgeInv s := by
   induction h with

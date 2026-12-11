@@ -92,7 +92,7 @@ theorem class_mask_fixed {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m 
   | revoke s' c h k _ R => left; rw [R.mask]; exact hm
   | spawn c m0 child verified o r h _ _ hch =>
     left
-    have : p ≠ child := by intro he; subst he; rw [hm] at hch; cases hch
+    have : p ≠ child := by intro he; subst he; have h2 := hch.2; rw [hm] at h2; cases h2
     rw [maskOf_spawn, if_neg this]; exact hm
   | exit q =>
     rw [maskOf_exit]
@@ -112,6 +112,8 @@ theorem class_mask_fixed {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m 
   | asUnmap => left; exact hm
   | memSeal => left; exact hm
   | setPrio => left; exact hm
+  | threadJoin => left; exact hm
+  | threadLeave => left; exact hm
 
 /-- **A new process mask is bounded by its creator and the ceiling.** -/
 theorem new_mask_bounded {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m' : Caps}
@@ -147,6 +149,8 @@ theorem new_mask_bounded {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m'
   | asUnmap => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
   | memSeal => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
   | setPrio => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
+  | threadJoin => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
+  | threadLeave => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
 
 /-! ### Revocation -/
 
@@ -272,7 +276,7 @@ theorem authority_from_authority {P : Plat} {s s' : St} (st : Step P s s')
     · obtain ⟨k1, h1, he⟩ := bind_some_inv hk'; exact repar _ _ k1 h1 he
   | revoke s' c h k _ R => exact same (R.sub x k' hk')
   | spawn c m child verified o r h hm _ hch ho =>
-    have hne : c ≠ child := by intro he; subst he; rw [hm] at hch; cases hch
+    have hne : c ≠ child := by intro he; subst he; have h2 := hch.2; rw [hm] at h2; cases h2
     rw [lookup_spawn (by rw [hm]; simp) hne] at hk'
     split at hk'
     · cases hk'; exact absurd ho hold
@@ -302,6 +306,8 @@ theorem authority_from_authority {P : Plat} {s s' : St} (st : Step P s s')
   | asUnmap => change s.lookup x = _ at hk'; exact same hk'
   | memSeal => change s.lookup x = _ at hk'; exact same hk'
   | setPrio => change s.lookup x = _ at hk'; exact same hk'
+  | threadJoin => change s.lookup x = _ at hk'; exact same hk'
+  | threadLeave => change s.lookup x = _ at hk'; exact same hk'
 
 /-- **A badge appears only by minting.** Every capability after a step, to an
     object that existed before it, has the badge of a capability already held
@@ -364,7 +370,7 @@ theorem badge_origin {P : Plat} {s s' : St} (st : Step P s s')
     · obtain ⟨k1, h1, he⟩ := bind_some_inv hk'; exact repar _ _ k1 h1 he
   | revoke s' c h k _ R => exact same (R.sub x k' hk')
   | spawn c m child verified o r h hm _ hch ho =>
-    have hne : c ≠ child := by intro he; subst he; rw [hm] at hch; cases hch
+    have hne : c ≠ child := by intro he; subst he; have h2 := hch.2; rw [hm] at h2; cases h2
     rw [lookup_spawn (by rw [hm]; simp) hne] at hk'
     split at hk'
     · cases hk'; exact absurd ho hold
@@ -394,6 +400,8 @@ theorem badge_origin {P : Plat} {s s' : St} (st : Step P s s')
   | asUnmap => change s.lookup x = _ at hk'; exact same hk'
   | memSeal => change s.lookup x = _ at hk'; exact same hk'
   | setPrio => change s.lookup x = _ at hk'; exact same hk'
+  | threadJoin => change s.lookup x = _ at hk'; exact same hk'
+  | threadLeave => change s.lookup x = _ at hk'; exact same hk'
 
 /-! ### Process names -/
 

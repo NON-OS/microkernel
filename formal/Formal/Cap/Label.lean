@@ -71,14 +71,14 @@ theorem fresh_unique {P : Plat} {s s' : St} (I : Inv P s) (st : Step P s s') {o 
       (by rw [hm]; simp) x
     rw [fresh_put I L ho hx hk, fresh_put I L ho hy hk']
   | spawn c m child verified o' r h hm _ hch _ _ _ _ _ _ =>
-    have hne : c ≠ child := by intro e; subst e; rw [hm] at hch; cases hch
+    have hne : c ≠ child := by intro e; subst e; have h2 := hch.2; rw [hm] at h2; cases h2
     have L : ∀ x, (spawnPost s c child (verified &&& m &&& P.ceiling) o' r h).lookup x =
         if x = ⟨c, h⟩ then some (Cap.root o' .process r s.clock) else s.lookup x := fun x => by
       rw [lookup_spawn (by rw [hm]; simp) hne]
       by_cases h1 : x = ⟨c, h⟩
       · simp [h1]
       · by_cases h2 : x.pid = child
-        · simp [h1, h2, lookup_none_mask (s := s) (x := x) (by rw [h2]; exact hch)]
+        · simp [h1, h2, lookup_none_mask (s := s) (x := x) (by rw [h2]; exact hch.2)]
         · simp [h1, h2]
     rw [fresh_put I L ho hx hk, fresh_put I L ho hy hk']
   | copy c hs k0 hd r hk0 _ hl _ | mint c hs k0 hd r _ hk0 _ _ _ hl _ =>
@@ -121,7 +121,8 @@ theorem fresh_unique {P : Plat} {s s' : St} (I : Inv P s) (st : Step P s s') {o 
     · cases hz
     · exact ⟨z, kz, hz, rfl⟩
   | send | sendBlock | recv | recvBlock | reply | signal | wait | asMap | asUnmap | memSeal
-    | setPrio => exact (fresh_none I (fun z kz hz => ⟨z, kz, hz, rfl⟩) ho hx hk).elim
+    | setPrio | threadJoin | threadLeave =>
+    exact (fresh_none I (fun z kz hz => ⟨z, kz, hz, rfl⟩) ho hx hk).elim
 
 /-- So a new object has one holder. -/
 theorem fresh_one_holder {P : Plat} {s s' : St} (I : Inv P s) (st : Step P s s') {o : ObjRef}

@@ -129,9 +129,9 @@ theorem revokeExec_spec {P : Plat} {s : St} (I : Inv P s) (a : Slot) :
   sched := rfl
 
 /-- So the revoke step is never vacuous: from any reachable state, revoking a
-    slot the caller holds, while it is running, is a step. -/
+    slot the caller holds, while one of its threads is running, is a step. -/
 theorem revoke_enabled {P : Plat} {s : St} (I : Inv P s) {c : Pid} {h : Handle} {k : Cap}
-    (hk : s.lookup ⟨c, h⟩ = some k) (hr : s.ipc.th c = .running) :
+    (hk : s.lookup ⟨c, h⟩ = some k) (hr : Acts s c) :
     Step P s (revokeExec s ⟨c, h⟩) :=
   Step.revoke s _ c h k hk (revokeExec_spec I _) hr
 

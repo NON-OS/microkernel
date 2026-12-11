@@ -20,6 +20,7 @@ import Formal.Proofs.Handlers
 import Formal.Proofs.Lifecycle
 import Formal.Proofs.Revoke
 import Formal.Cap.Headline
+import Formal.Cap.Space
 import Formal.Cap.Ipc
 import Formal.Cap.Mem
 import Formal.Cap.Sched

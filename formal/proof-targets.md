@@ -41,11 +41,6 @@ to be proved of `add`.
 
 ### E4. Revoke refines the specification
 
-- Code ahead of spec: the kernel keeps IPC state per
-  thread (`Ipc.space`, thread ids), and `Formal.Cap` keeps it per process.
-  The IPC half of this target and its `hrun` no longer describe the code.
-  No row may claim this target until `Formal.Cap` moves IPC state to
-  threads and the statement here is reviewed again.
 - Module: a new `NonosExtraction/CapCoreRevokeRefinement.lean` over
   `ModCapabilitiesCoreStep`, beside `CapCoreRefinesRefinement.lean`, whose
   `abs` it uses.
@@ -66,6 +61,16 @@ to be proved of `add`.
   4. `revoke_refines`, below. Under `Inv`, every chain is shorter than the
      clock (`link` makes each parent older, `born` puts every stamp below
      the clock), so fuel equal to the clock finds every descendant: the `isDesc_complete` of the spec.
+- IPC state is per thread (`Formal.Cap.Ipc.space`, the table a thread acts
+  on): `hrun` names a running thread acting on `c` table, as every table
+  step `Acts` does.
+- Move and Delete share this IPC half: `move_refines` and `delete_refines`
+  (`CapCoreRefinesRefinement.lean`) conclude the step to
+  `Formal.Cap.cancelled (abs …) (abs …)`, the specification post-state
+  with the waiters of every emptied slot woken, and assume nothing about it.
+  That the kernel `cancel_gone`, run by `life::run` after Delete, Move and
+  Revoke, performs `Formal.Cap.cancelled` is the open half below. No release
+  row claims E4 complete until it is proved.
 - The IPC half of Revoke, waking a thread blocked through a slot it
   cleared, is kernel state outside the tables of the core. `hipc` takes it as
   given here. Its code is `cancel_gone` (`src/capabilities/core/ipc`),
@@ -77,7 +82,7 @@ to be proved of `add`.
 theorem revoke_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c hd : Std.U32)
     (r : core.result.Result Unit capabilities.core.types.CapError) (t' : Tables) (clock' : Std.U64)
-    (hrun : base.ipc.th c.val = .running)
+    (hrun : ∃ u, base.ipc.th u = .running ∧ base.ipc.space u = c.val)
     (hinv : Formal.Cap.Inv P (abs kd base t clock))
     (hipc : Formal.Cap.cancelGone (abs kd base t' clock') base.ipc = base.ipc)
     (hstep : capabilities.core.step.step t clock c (.Revoke hd) = ok (r, t', clock')) :
@@ -87,11 +92,6 @@ theorem revoke_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
 
 ### E5. Create refines the specification
 
-- Code ahead of spec: the kernel keeps IPC state per
-  thread (`Ipc.space`, thread ids), and `Formal.Cap` keeps it per process.
-  The IPC half of this target and its `hrun` no longer describe the code.
-  No row may claim this target until `Formal.Cap` moves IPC state to
-  threads and the statement here is reviewed again.
 - Module: a new `NonosExtraction/CapCoreCreateRefinement.lean` over a new
   `ModCapabilitiesCoreCreate`, the module_crate extraction of
   `src/capabilities/core/create.rs`, using `abs` from
@@ -109,7 +109,7 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c hd : Std.U32)
     (o : Std.U64) (kind cls : Std.U8) (rights : Std.U16)
     (r : core.result.Result Unit capabilities.core.types.CapError) (t' : Tables) (clock' : Std.U64)
-    (hrun : base.ipc.th c.val = .running)
+    (hrun : ∃ u, base.ipc.th u = .running ∧ base.ipc.space u = c.val)
     (hinv : Formal.Cap.Inv P (abs kd base t clock))
     (hfresh : (abs kd base t clock).created o.val = none)
     (hkind : kd kind ≠ .process)
@@ -129,6 +129,15 @@ same badge or none), preserved by every step (`badge_step`, `badge_reachable`).
 Axioms: propext, Quot.sound or fewer.
 
 ### F2. M3 integrity
+
+Restated for IPC state per thread (reviewed): `slot_integrity`,
+`slot_integrity_policy`, `obj_integrity` and `maps_integrity` concluded
+`∃ c, s.ipc.th c = .running ∧ Holds s c o`, the running state of `c` first
+thread. With a state per thread that is false, not weaker: a sibling acts
+while the first thread is blocked. They now conclude
+`∃ c, Acts s c ∧ Holds s c o`: a live process holding authority over `o`, one
+of whose threads runs in its table. `acts_iff_running_member` shows, in every
+reachable state, that the running thread is one of `c` (`Member`).
 
 Proved for capability slots, notification words, thread levels, memory
 objects and mappings: `formal/Formal/Cap/Integrity.lean`, `slot_integrity`,

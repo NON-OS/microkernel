@@ -533,7 +533,7 @@ theorem inv_step {P : Plat} {s s' : St} (I : Inv P s) (st : Step P s s') : Inv P
   | delete c h k hk => exact inv_delete I hk
   | revoke _ c h k _ R => exact inv_revoke I R
   | spawn c m child verified o r h hm _ hch ho h0 hsl he hcls =>
-    exact inv_spawn I hm hch ho h0 hsl he hcls
+    exact inv_spawn I hm hch.2 ho h0 hsl he hcls
   | exit p _ hempty => exact inv_exit I hempty
   | send => exact inv_of_same_caps I rfl rfl rfl rfl
   | sendBlock => exact inv_of_same_caps I rfl rfl rfl rfl
@@ -548,6 +548,8 @@ theorem inv_step {P : Plat} {s s' : St} (I : Inv P s) (st : Step P s s') : Inv P
   | asUnmap => exact inv_of_same_caps I rfl rfl rfl rfl
   | memSeal => exact inv_of_same_caps I rfl rfl rfl rfl
   | setPrio => exact inv_of_same_caps I rfl rfl rfl rfl
+  | threadJoin => exact inv_of_same_caps I rfl rfl rfl rfl
+  | threadLeave => exact inv_of_same_caps I rfl rfl rfl rfl
 
 theorem inv_reachable {P : Plat} {s : St} (h : Reachable P s) : Inv P s := by
   induction h with

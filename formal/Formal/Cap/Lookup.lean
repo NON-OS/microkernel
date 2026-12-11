@@ -85,7 +85,7 @@ theorem lookup_move {s : St} {src dst : Slot} {k : Cap}
       else if x = src then none
       else (s.lookup x).bind (fun c => some (reparent src (some dst) c)) := by
   unfold movePost
-  rw [lookup_tick]
+  rw [lookup_tick, lookup_cancelled]
   have hd' : ((s.mapCaps fun _ c => some (reparent src (some dst) c)).put src none).maskOf dst.pid
       ≠ none := by rw [maskOf_put, maskOf_mapCaps]; exact hd
   have hs' : (s.mapCaps fun _ c => some (reparent src (some dst) c)).maskOf src.pid ≠ none := by
@@ -94,7 +94,7 @@ theorem lookup_move {s : St} {src dst : Slot} {k : Cap}
 
 theorem maskOf_move (s : St) (src dst : Slot) (k : Cap) (p : Pid) :
     (movePost s src dst k).maskOf p = s.maskOf p := by
-  unfold movePost; rw [maskOf_tick, maskOf_put, maskOf_put, maskOf_mapCaps]
+  unfold movePost; rw [maskOf_tick, maskOf_cancelled, maskOf_put, maskOf_put, maskOf_mapCaps]
 
 /-! ### delete -/
 
@@ -102,14 +102,14 @@ theorem lookup_delete {s : St} {x0 : Slot} {k : Cap} (h0 : s.maskOf x0.pid ≠ n
     (deletePost s x0 k).lookup x =
       if x = x0 then none else (s.lookup x).bind (fun c => some (reparent x0 k.parent c)) := by
   unfold deletePost
-  rw [lookup_tick]
+  rw [lookup_tick, lookup_cancelled]
   have h0' : (s.mapCaps fun _ c => some (reparent x0 k.parent c)).maskOf x0.pid ≠ none := by
     rw [maskOf_mapCaps]; exact h0
   rw [lookup_put _ x0 x _ h0', lookup_mapCaps]
 
 theorem maskOf_delete (s : St) (x0 : Slot) (k : Cap) (p : Pid) :
     (deletePost s x0 k).maskOf p = s.maskOf p := by
-  unfold deletePost; rw [maskOf_tick, maskOf_put, maskOf_mapCaps]
+  unfold deletePost; rw [maskOf_tick, maskOf_cancelled, maskOf_put, maskOf_mapCaps]
 
 /-! ### spawn -/
 

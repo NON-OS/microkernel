@@ -20,7 +20,7 @@ Two behaviours the design does not state are fixed here, because the
 properties depend on them:
 
 * `cap_delete` of a slot that has derived children re-links each child to the
-  deleted the parent of the slot, as the mapping database of seL4 does. Leaving the link
+  deleted the parent of the slot. Leaving the link
   dangling would let a revoke of the grandparent miss the children, and a later
   capability written into the reused slot would become their parent.
 * `cap_move` re-points every child of the moved slot at its new slot, for the
@@ -44,6 +44,14 @@ def reparent (x : Slot) (np : Option Slot) (k : Cap) : Cap :=
 def Cap.root (o : ObjRef) (kind : Kind) (r : Rights) (born : Nat) : Cap :=
   { obj := o, kind := kind, rights := r, badge := 0, parent := none, born := born }
 
+/-- Wake every thread blocked through a slot `s'` no longer holds: a slot of
+    the table the thread acts on. -/
+def cancelGone (s' : St) (I : Ipc) : Ipc :=
+  { I with th := fun q =>
+      match (I.th q).slot with
+      | some h => if (s'.lookup ⟨I.space q, h⟩).isSome then I.th q else TState.running
+      | none => I.th q }
+
 def createPost (s : St) (c : Pid) (o : ObjRef) (kind : Kind) (r : Rights) (h : Handle) : St :=
   ({ s with created := setF s.created o (some (kind, r)) }.put ⟨c, h⟩
       (some (Cap.root o kind r s.clock))).tick
@@ -52,11 +60,51 @@ def createPost (s : St) (c : Pid) (o : ObjRef) (kind : Kind) (r : Rights) (h : H
 def derivePost (s : St) (src dst : Slot) (k : Cap) (r : Rights) (b : Badge) : St :=
   (s.put dst (some { k with rights := r, badge := b, parent := some src, born := s.clock })).tick
 
+/-- The IPC state after a step that may empty slots: a thread blocked through
+    a slot the step emptied runs again (`cancelGone`). Another thread of the
+    the process of the caller may be blocked through the very slot. -/
+def cancelled (s s' : St) : St := { s' with ipc := cancelGone s' s.ipc }
+
+@[simp] theorem lookup_cancelled (s s' : St) (x : Slot) : (cancelled s s').lookup x = s'.lookup x := rfl
+@[simp] theorem maskOf_cancelled (s s' : St) (p : Pid) : (cancelled s s').maskOf p = s'.maskOf p := rfl
+@[simp] theorem procs_cancelled (s s' : St) : (cancelled s s').procs = s'.procs := rfl
+@[simp] theorem created_cancelled (s s' : St) : (cancelled s s').created = s'.created := rfl
+@[simp] theorem procObj_cancelled (s s' : St) : (cancelled s s').procObj = s'.procObj := rfl
+@[simp] theorem clock_cancelled (s s' : St) : (cancelled s s').clock = s'.clock := rfl
+@[simp] theorem mem_cancelled (s s' : St) : (cancelled s s').mem = s'.mem := rfl
+@[simp] theorem sched_cancelled (s s' : St) : (cancelled s s').sched = s'.sched := rfl
+@[simp] theorem ipc_cancelled (s s' : St) : (cancelled s s').ipc = cancelGone s' s.ipc := rfl
+
+/-- `cancelGone` reads the state only through its slots. -/
+theorem cancelGone_congr {s1 s2 : St} (I : Ipc) (h : ∀ x, s1.lookup x = s2.lookup x) :
+    cancelGone s1 I = cancelGone s2 I := by
+  unfold cancelGone; simp only [h]
+
+/-- Cancelling after the clock ticks is cancelling before it. -/
+theorem cancelled_tick (s s' : St) : cancelled s s'.tick = (cancelled s s').tick := by
+  unfold cancelled
+  rw [cancelGone_congr s.ipc (fun x => lookup_tick s' x)]
+  rfl
+
+/-- With the slot of no blocked thread emptied, `cancelGone` changes nothing. -/
+theorem cancelGone_self {s' : St} {I : Ipc}
+    (h : ∀ q x, (I.th q).slot = some x → (s'.lookup ⟨I.space q, x⟩).isSome = true) :
+    cancelGone s' I = I := by
+  cases I with
+  | mk th inbox replyTo notif got space =>
+    unfold cancelGone
+    simp only [Ipc.mk.injEq, and_true]
+    funext q
+    cases hs : (th q).slot with
+    | none => simp
+    | some x => simp [h q x hs]
+
 def movePost (s : St) (src dst : Slot) (k : Cap) : St :=
-  (((s.mapCaps fun _ c => some (reparent src (some dst) c)).put src none).put dst (some k)).tick
+  (cancelled s (((s.mapCaps fun _ c => some (reparent src (some dst) c)).put src none).put dst
+    (some k))).tick
 
 def deletePost (s : St) (x : Slot) (k : Cap) : St :=
-  ((s.mapCaps fun _ c => some (reparent x k.parent c)).put x none).tick
+  (cancelled s ((s.mapCaps fun _ c => some (reparent x k.parent c)).put x none)).tick
 
 def spawnPost (s : St) (c child : Pid) (mask : Caps) (o : ObjRef) (r : Rights) (h : Handle) : St :=
   ({ s with
@@ -73,6 +121,27 @@ def exitPost (s : St) (p : Pid) : St :=
     ipc := { s.ipc with
       th := fun q => if q = p ∨ s.ipc.th q = TState.replyWait p then TState.running else s.ipc.th q
       replyTo := setF s.ipc.replyTo p none } }.tick
+
+/-- Thread `t` joins process `c`: it acts on `c` table, with IPC state of
+    its own, running. -/
+def threadJoinPost (s : St) (c t : Pid) : St :=
+  { s with ipc := { s.ipc with
+      space := setF s.ipc.space t c
+      th := setF s.ipc.th t TState.running
+      inbox := setF s.ipc.inbox t none
+      replyTo := setF s.ipc.replyTo t none
+      got := setF s.ipc.got t none } }.tick
+
+/-- Thread `t` ends: it acts on no table again, whatever it was blocked in is
+    over, a caller waiting on a reply it owed is released, and a server that
+    owed it a reply owes nothing. -/
+def threadLeavePost (s : St) (t : Pid) : St :=
+  { s with ipc := { s.ipc with
+      space := setF s.ipc.space t t
+      th := fun q => if q = t ∨ s.ipc.th q = TState.replyWait t then TState.running else s.ipc.th q
+      inbox := setF s.ipc.inbox t none
+      replyTo := fun q => if q = t ∨ s.ipc.replyTo q = some t then none else s.ipc.replyTo q
+      got := setF s.ipc.got t none } }.tick
 
 /-- `thread_set_priority(t, lvl)`: the level of the thread object becomes `l`. -/
 def setPrioPost (s : St) (t : ObjRef) (l : Nat) : St :=
@@ -147,13 +216,6 @@ def sealPost (s : St) (mo : ObjRef) : St :=
         | some e => if e.mo = mo ∧ e.write = true then none else some e
         | none => none } }.tick
 
-/-- Wake every thread blocked through a slot `s'` no longer holds. -/
-def cancelGone (s' : St) (I : Ipc) : Ipc :=
-  { I with th := fun q =>
-      match (I.th q).slot with
-      | some h => if (s'.lookup ⟨q, h⟩).isSome then I.th q else TState.running
-      | none => I.th q }
-
 /-- `x` is derived from `a`: following parent links from `x` reaches `a`. -/
 inductive Desc (s : St) : Slot → Slot → Prop
   | child {x a : Slot} {k : Cap} : s.lookup x = some k → k.parent = some a → Desc s x a
@@ -180,6 +242,16 @@ structure RevokePost (s s' : St) (a : Slot) : Prop where
   /-- Nor any scheduling level. -/
   sched : s'.sched = s.sched
 
+/-- `c` is a live process and some running thread acts on its table: the
+    caller of a step on `c` table. Threads are named by pids, and `s.ipc.space t` is the table thread
+    `t` acts on. -/
+def Acts (s : St) (c : Pid) : Prop :=
+  s.maskOf c ≠ none ∧ ∃ t, s.ipc.th t = .running ∧ s.ipc.space t = c
+
+/-- `t` is the thread of no process: it acts on the table of its own pid, at which no
+    process lives, so it can do nothing until it joins one. -/
+def Fresh (s : St) (t : Pid) : Prop := s.ipc.space t = t ∧ s.maskOf t = none
+
 /-- A free, valid slot of a live process whose class mask admits the class. -/
 def Lands (P : Plat) (s : St) (dst : Slot) (cls : Nat) : Prop :=
   ∃ m, s.maskOf dst.pid = some m ∧ 0 < dst.handle ∧ dst.handle < P.slots ∧
@@ -192,21 +264,21 @@ inductive Step (P : Plat) : St → St → Prop
   | create (s : St) (c : Pid) (o : ObjRef) (kind : Kind) (r : Rights) (h : Handle) :
       s.created o = none → kind ≠ .process →
       Lands P s ⟨c, h⟩ (P.classOf o kind) →
-      s.ipc.th c = .running →
+      Acts s c →
       Step P s (createPost s c o kind r h)
   /-- `cap_copy(src, rights)`: a derived copy within the table of the caller.
       Capabilities reach another process only by IPC transfer. -/
   | copy (s : St) (c : Pid) (hs : Handle) (k : Cap) (hd : Handle) (r : Rights) :
       s.lookup ⟨c, hs⟩ = some k → Within r k.rights →
       Lands P s ⟨c, hd⟩ (P.classOf k.obj k.kind) →
-      s.ipc.th c = .running →
+      Acts s c →
       Step P s (derivePost s ⟨c, hs⟩ ⟨c, hd⟩ k r k.badge)
   /-- `cap_mint(src, rights, badge)`: only an unbadged endpoint or notification. -/
   | mint (s : St) (c : Pid) (hs : Handle) (k : Cap) (hd : Handle) (r : Rights) (b : Badge) :
       s.lookup ⟨c, hs⟩ = some k → Within r k.rights →
       (k.kind = .endpoint ∨ k.kind = .notification) → k.badge = 0 →
       Lands P s ⟨c, hd⟩ (P.classOf k.obj k.kind) →
-      s.ipc.th c = .running →
+      Acts s c →
       Step P s (derivePost s ⟨c, hs⟩ ⟨c, hd⟩ k r b)
   /-- A send over an endpoint the sender holds with the Send and Grant rights
       carries a capability the sender holds into the table of a receiver
@@ -215,26 +287,27 @@ inductive Step (P : Plat) : St → St → Prop
   | transfer (s : St) (c : Pid) (he : Handle) (ke : Cap) (hs : Handle) (k : Cap) (dst : Slot)
       (hr : Handle) :
       s.lookup ⟨c, he⟩ = some ke → ke.kind = .endpoint → has ke.rights P.grantRight = true →
-      has ke.rights P.sendRight = true → s.ipc.th dst.pid = .recvBlocked ke.obj hr →
+      has ke.rights P.sendRight = true →
+      (∃ r, s.ipc.th r = .recvBlocked ke.obj hr ∧ s.ipc.space r = dst.pid) →
       s.lookup ⟨c, hs⟩ = some k →
       Lands P s dst (P.classOf k.obj k.kind) →
-      s.ipc.th c = .running →
+      Acts s c →
       Step P s (derivePost s ⟨c, hs⟩ dst k k.rights k.badge)
   /-- `cap_move(src, dst)`: to another slot of the table of the caller. -/
   | move (s : St) (c : Pid) (hs : Handle) (k : Cap) (hd : Handle) :
       s.lookup ⟨c, hs⟩ = some k →
       Lands P s ⟨c, hd⟩ (P.classOf k.obj k.kind) →
-      s.ipc.th c = .running →
+      Acts s c →
       Step P s (movePost s ⟨c, hs⟩ ⟨c, hd⟩ k)
   /-- `cap_delete(h)`. -/
   | delete (s : St) (c : Pid) (h : Handle) (k : Cap) :
       s.lookup ⟨c, h⟩ = some k →
-      s.ipc.th c = .running →
+      Acts s c →
       Step P s (deletePost s ⟨c, h⟩ k)
   /-- `cap_revoke(h)`. -/
   | revoke (s s' : St) (c : Pid) (h : Handle) (k : Cap) :
       s.lookup ⟨c, h⟩ = some k → RevokePost s s' ⟨c, h⟩ →
-      s.ipc.th c = .running →
+      Acts s c →
       Step P s s'
   /-- `process_create`: the class mask of the child is what was verified, cut by the
       creator mask and the ceiling; the creator gets the root Process
@@ -242,37 +315,48 @@ inductive Step (P : Plat) : St → St → Prop
   | spawn (s : St) (c : Pid) (m : Caps) (child : Pid) (verified : Caps) (o : ObjRef) (r : Rights)
       (h : Handle) :
       s.maskOf c = some m → has m P.spawnClass = true →
-      s.maskOf child = none → s.created o = none →
+      Fresh s child → s.created o = none →
       0 < h → h < P.slots → s.lookup ⟨c, h⟩ = none → has m (P.classOf o .process) = true →
-      s.ipc.th c = .running →
+      Acts s c →
       Step P s (spawnPost s c child (verified &&& m &&& P.ceiling) o r h)
-  /-- Process exit, once its table is empty. -/
+  /-- Process exit, once its table is empty and every thread that joined it
+      has left: its last thread, the one at its own pid, ends. -/
   | exit (s : St) (p : Pid) :
       s.maskOf p ≠ none → (∀ h, s.lookup ⟨p, h⟩ = none) →
-      s.ipc.th p = .running →
+      (s.ipc.th p = .running ∧ ∀ u, s.ipc.space u = p → u = p) →
       Step P s (exitPost s p)
+  /-- `thread_create`: a thread no process has joins `c`, at the request of a
+      running thread of `c`. One of the two steps that change `space`. -/
+  | threadJoin (s : St) (c t : Pid) :
+      Acts s c → Fresh s t →
+      Step P s (threadJoinPost s c t)
+  /-- A thread that joined a process ends. The other step that changes
+      `space`; the pid of a process ends with `exit`. -/
+  | threadLeave (s : St) (t : Pid) :
+      s.ipc.space t ≠ t →
+      Step P s (threadLeavePost s t)
   /-- `send` or `call` meeting a receiver blocked on the endpoint. -/
   | send (s : St) (c : Pid) (h : Handle) (k : Cap) (r : Pid) (hr : Handle) (m : List Nat)
       (call : Bool) :
-      s.ipc.th c = .running → s.lookup ⟨c, h⟩ = some k → k.kind = .endpoint →
+      s.ipc.th c = .running → s.lookup ⟨s.ipc.space c, h⟩ = some k → k.kind = .endpoint →
       has k.rights P.sendRight = true → s.ipc.th r = .recvBlocked k.obj hr →
       Step P s (deliverPost s c r k.badge m call)
   /-- `send` or `call` with no receiver: the sender blocks. -/
   | sendBlock (s : St) (c : Pid) (h : Handle) (k : Cap) (m : List Nat) (call : Bool) :
-      s.ipc.th c = .running → s.lookup ⟨c, h⟩ = some k → k.kind = .endpoint →
+      s.ipc.th c = .running → s.lookup ⟨s.ipc.space c, h⟩ = some k → k.kind = .endpoint →
       has k.rights P.sendRight = true →
       Step P s (sendBlockPost s c k.obj h k.badge m call)
   /-- `receive` taking a sender blocked on the endpoint. A server that owes a
       reply must give it first. -/
   | recv (s : St) (c : Pid) (h : Handle) (k : Cap) (q : Pid) (hq : Handle) (b : Badge)
       (m : List Nat) (call : Bool) :
-      s.ipc.th c = .running → s.lookup ⟨c, h⟩ = some k → k.kind = .endpoint →
+      s.ipc.th c = .running → s.lookup ⟨s.ipc.space c, h⟩ = some k → k.kind = .endpoint →
       has k.rights P.recvRight = true → s.ipc.replyTo c = none →
       s.ipc.th q = .sendBlocked k.obj hq b m call →
       Step P s (takePost s c q b m call)
   /-- `receive` with no sender: the receiver blocks. -/
   | recvBlock (s : St) (c : Pid) (h : Handle) (k : Cap) :
-      s.ipc.th c = .running → s.lookup ⟨c, h⟩ = some k → k.kind = .endpoint →
+      s.ipc.th c = .running → s.lookup ⟨s.ipc.space c, h⟩ = some k → k.kind = .endpoint →
       has k.rights P.recvRight = true → s.ipc.replyTo c = none →
       Step P s (recvBlockPost s c k.obj h)
   /-- `reply`: answer the call this server took. -/
@@ -281,25 +365,25 @@ inductive Step (P : Plat) : St → St → Prop
       Step P s (replyPost s c q m)
   /-- `notify`: OR bits into a notification. -/
   | signal (s : St) (c : Pid) (h : Handle) (k : Cap) (bits : Nat) :
-      s.ipc.th c = .running → s.lookup ⟨c, h⟩ = some k → k.kind = .notification →
+      s.ipc.th c = .running → s.lookup ⟨s.ipc.space c, h⟩ = some k → k.kind = .notification →
       has k.rights P.signalRight = true →
       Step P s (signalPost s k.obj bits)
   /-- `wait`: take and clear the pending bits of a notification. -/
   | wait (s : St) (c : Pid) (h : Handle) (k : Cap) :
-      s.ipc.th c = .running → s.lookup ⟨c, h⟩ = some k → k.kind = .notification →
+      s.ipc.th c = .running → s.lookup ⟨s.ipc.space c, h⟩ = some k → k.kind = .notification →
       has k.rights P.waitRight = true →
       Step P s (waitPost s c k.obj)
   /-- `mem_create`. -/
   | memCreate (s : St) (c : Pid) (o : ObjRef) (r : Rights) (h : Handle) (fs : List Nat) :
       s.created o = none → Lands P s ⟨c, h⟩ (P.classOf o .memoryObject) →
-      (∀ f ∈ fs, s.mem.owner f = none) → s.ipc.th c = .running →
+      (∀ f ∈ fs, s.mem.owner f = none) → Acts s c →
       Step P s (memCreatePost s c o r h fs)
   /-- `as_map(as, va, m, offset, pages, perms)`, one page at a time: the caller
       holds the address space with Map and the memory object with Map, and with
       MapWrite for a writable mapping, which a sealed object refuses. -/
   | asMap (s : St) (c : Pid) (ha : Handle) (ka : Cap) (hm : Handle) (km : Cap) (va i f : Nat)
       (w : Bool) :
-      s.ipc.th c = .running →
+      Acts s c →
       s.lookup ⟨c, ha⟩ = some ka → ka.kind = .addressSpace → has ka.rights P.asMapRight = true →
       s.lookup ⟨c, hm⟩ = some km → km.kind = .memoryObject → has km.rights P.mapRight = true →
       (w = true → has km.rights P.mapWriteRight = true ∧ s.mem.sealed km.obj = false) →
@@ -307,19 +391,19 @@ inductive Step (P : Plat) : St → St → Prop
       Step P s (asMapPost s ka.obj va km.obj i f w)
   /-- `as_unmap`. -/
   | asUnmap (s : St) (c : Pid) (ha : Handle) (ka : Cap) (va : Nat) :
-      s.ipc.th c = .running →
+      Acts s c →
       s.lookup ⟨c, ha⟩ = some ka → ka.kind = .addressSpace → has ka.rights P.asMapRight = true →
       Step P s (asUnmapPost s ka.obj va)
   /-- `mem_seal`. -/
   | memSeal (s : St) (c : Pid) (hm : Handle) (km : Cap) :
-      s.ipc.th c = .running →
+      Acts s c →
       s.lookup ⟨c, hm⟩ = some km → km.kind = .memoryObject → has km.rights P.sealRight = true →
       Step P s (sealPost s km.obj)
 
   /-- `thread_set_priority(t, lvl)`: through a Thread capability with the
       Priority right, and only up to the maximum of the caller. -/
   | setPrio (s : St) (c : Pid) (h : Handle) (k : Cap) (l : Nat) :
-      s.ipc.th c = .running →
+      Acts s c →
       s.lookup ⟨c, h⟩ = some k → k.kind = .thread → has k.rights P.prioRight = true →
       l ≤ s.sched.maxLvl c →
       Step P s (setPrioPost s k.obj l)
