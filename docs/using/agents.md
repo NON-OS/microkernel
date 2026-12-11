@@ -15,9 +15,12 @@ A project is a folder:
 ## Approve the tests
 
 ```
+forge spec <prompt file> <project> ...   the model of the planner writes the project from your prompt
 forge check <project> <scratch>          the sealed tests, run on the code the project starts from
 forge seal <project>                     the seal root: the hash of exactly these tests
 ```
+
+`forge spec` asks the model of the planner for a specification and a file of acceptance tests, and keeps them only if the tests parse and fail with no code at all, run in the box; otherwise it asks again with the reason. It writes `PROMPT` (your words, then the specification) and `tests/sealed/`, and prints the tests and their seal root. Read them before you approve: they are what will be built.
 
 `forge check` shows each test failing for the reason the prompt gives; a test that already passes asks for nothing. Your one approval is the seal root, given to `forge run` as `--approve`. Everything after it runs alone.
 

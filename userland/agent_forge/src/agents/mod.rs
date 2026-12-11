@@ -20,6 +20,7 @@ mod coder;
 mod edits;
 mod planner;
 mod reviewer;
+mod spec;
 mod tester;
 mod verdict;
 
@@ -27,5 +28,6 @@ pub use coder::{coder, written, CoderBrief};
 pub use edits::{edits, Edit};
 pub use planner::planner;
 pub use reviewer::reviewer;
+pub use spec::spec_writer;
 pub use tester::tester;
 pub use verdict::approves;

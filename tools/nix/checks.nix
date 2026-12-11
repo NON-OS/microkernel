@@ -43,7 +43,8 @@ let
   # has its own loopback and the derivation is left as it was there.
   needsLoopback = [ "userland/nsh_server_proofs" ];
   # The proof crates that run programs in the box of the forge: unshare and mount
-  # build it, as the unprivileged build user, in namespaces of its own.
+  # build it, as the unprivileged build user, in namespaces of its own; pytest
+  # runs the Python suites a spec is judged by.
   needsBox = [ "userland/agent_forge_proofs" ];
   loopback = lib.optionalAttrs pkgs.stdenv.isDarwin { __darwinAllowLocalNetworking = true; };
   # certtool is what swtpm_localca signs the EK certificate with.
@@ -115,7 +116,7 @@ let
       src = src.crate dir [ ];
       lockFiles = [ (src.root + "/${dir}/Cargo.lock") ];
       nativeBuildInputs = [ pkgs.git ] ++ lib.optionals tpm tpmTools ++ lib.optionals ssl [ pkgs.pkg-config ]
-        ++ lib.optionals box [ pkgs.util-linux ];
+        ++ lib.optionals box [ pkgs.util-linux (pkgs.python3.withPackages (p: [ p.pytest ])) ];
       extra = lib.optionalAttrs ssl { buildInputs = [ pkgs.openssl ]; }
         // lib.optionalAttrs (builtins.elem dir needsLoopback) loopback;
       # Overflow checks stay on in the release test build. Capsules ship

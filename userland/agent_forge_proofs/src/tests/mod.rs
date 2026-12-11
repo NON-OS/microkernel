@@ -23,6 +23,7 @@ mod package_tests;
 mod plan_tests;
 mod recover_tests;
 mod sealed_tests;
+mod spec_tests;
 mod spend_tests;
 mod tide_tests;
 mod tree_tests;

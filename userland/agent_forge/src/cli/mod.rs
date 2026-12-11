@@ -27,6 +27,7 @@ mod examples;
 mod project;
 mod replay;
 mod run;
+mod spec;
 
 pub use apply::apply;
 pub use args::Args;
@@ -38,3 +39,4 @@ pub use examples::examples;
 pub use project::{read_project, seal_root_of};
 pub use replay::replay;
 pub use run::{config, engine, run};
+pub use spec::spec;
