@@ -136,6 +136,10 @@ extern struct fake_rise fake_rise;
 struct fake_dest { unsigned char ip[4]; uint16_t port; };
 extern struct fake_dest fake_sk_dest[128], fake_last_send_dest;
 extern long fake_sends, fake_last_send_len;
+/* The last connect by name: its op (12 or 20, 0 for none since the reset)
+ * and the name it carried. */
+extern int fake_host_op;
+extern char fake_host_name[256];
 
 /* How many times each call reached a fake service. */
 extern long fake_calls;

@@ -213,6 +213,37 @@ static int connect_status6(void)
 	return 0;
 }
 
+/* An address the library gave a name off Direct (names.c) is connected by
+ * that name: CONNECT_HOST when the socket waits, CONNECT_HOST_NB and
+ * EINPROGRESS when it does not; any other address goes as CONNECT. */
+static int connect_by_name(void)
+{
+	unsigned char ip[4], again[4];
+	CHECK(__nonos_stand_in("Example.ORG", 11, ip) == 0, "no address for the name");
+	CHECK(ip[0] == 240, "address %u.%u.%u.%u is outside 240.0.0.0/8", ip[0], ip[1], ip[2], ip[3]);
+	CHECK(__nonos_stand_in("example.org", 11, again) == 0 && !memcmp(ip, again, 4),
+	      "the name in another case got another address");
+	struct sockaddr_in a = { .sin_family = AF_INET, .sin_port = htons(443) };
+	memcpy(&a.sin_addr, ip, 4);
+	long s = sk(SYS_socket, AF_INET, SOCK_STREAM, 0, 0, 0, 0);
+	CHECK(s >= 0, "socket: %ld", s);
+	long r = sk(SYS_connect, s, (long)&a, sizeof a, 0, 0, 0);
+	CHECK(r == 0, "connect returned %ld", r);
+	CHECK(fake_host_op == 12, "op %d, not CONNECT_HOST", fake_host_op);
+	CHECK(!strcmp(fake_host_name, "Example.ORG"), "name \"%s\"", fake_host_name);
+	long n = sk(SYS_socket, AF_INET, SOCK_STREAM | SOCK_NONBLOCK, 0, 0, 0, 0);
+	CHECK(n >= 0, "socket: %ld", n);
+	r = sk(SYS_connect, n, (long)&a, sizeof a, 0, 0, 0);
+	CHECK(r == -EINPROGRESS, "non-blocking connect returned %ld", r);
+	CHECK(fake_host_op == 20, "op %d, not CONNECT_HOST_NB", fake_host_op);
+	fake_host_op = 0;
+	long d = sk(SYS_socket, AF_INET, SOCK_STREAM, 0, 0, 0, 0);
+	a.sin_addr.s_addr = htonl(0x0a000001);
+	CHECK(sk(SYS_connect, d, (long)&a, sizeof a, 0, 0, 0) == 0, "plain connect");
+	CHECK(fake_host_op == 0, "a plain address went by name (op %d)", fake_host_op);
+	return 0;
+}
+
 /* getsockname on a socket bound to port 0 gives back its address and the
  * port the library chose (libc-test functional/socket on boot 8). */
 static int getsockname_bound(void)
@@ -2015,6 +2046,7 @@ static const struct { const char *name; int (*fn)(void); } tests[] = {
 	{ "l3_pwrite_race", l3_pwrite_race },
 	{ "l4_listing", l4_listing },
 	{ "connect_status6", connect_status6 },
+	{ "connect_by_name", connect_by_name },
 	{ "cross_thread", cross_thread },
 	{ "getsockname_bound", getsockname_bound },
 	{ "rcvtimeo", rcvtimeo },

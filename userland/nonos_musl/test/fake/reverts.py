@@ -55,6 +55,10 @@ REVERTS = {
         (SOCK, "case OP_CONNECT_HOST: case OP_CONNECT_HOST_NB: return -ENOTCONN;",
                "case OP_CONNECT_HOST: case OP_CONNECT_HOST_NB: return -ECONNREFUSED;"),
     ]),
+    "connect-by-name": ("connect_by_name", "tests", [
+        (SOCK, "size_t nl = o->sock_type == SOCK_STREAM ? __nonos_name_of(ip, (char *)hb + 8) : 0;",
+               "size_t nl = 0;"),
+    ]),
     "sock-get-err": ("getsockname_bound", "tests", [
         (SOCK, "\t*err = 0;   /* the callers' success paths return it as it stands */\n", ""),
     ]),

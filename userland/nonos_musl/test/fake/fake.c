@@ -360,6 +360,8 @@ static int32_t vfs(uint16_t op, const unsigned char *pl, size_t plen, unsigned c
 
 int fake_watch, fake_wake_refused, fake_watch_cap;
 struct fake_dest fake_sk_dest[128], fake_last_send_dest;
+int fake_host_op;
+char fake_host_name[256];
 long fake_sends, fake_last_send_len;
 struct fake_rise fake_rise;
 long fake_doorbells, fake_dropped, fake_arms, fake_watch_calls, fake_inbox_waits;
@@ -494,6 +496,8 @@ static void sk_reset(void)
 	memset(fake_sk_dest, 0, sizeof fake_sk_dest);
 	memset(&fake_last_send_dest, 0, sizeof fake_last_send_dest);
 	fake_sends = fake_last_send_len = 0;
+	fake_host_op = 0;
+	memset(fake_host_name, 0, sizeof fake_host_name);
 	memset(sk_level, 0, sizeof sk_level);
 	memset(watches, 0, sizeof watches);
 	memset(waiters, 0, sizeof waiters);
@@ -516,6 +520,15 @@ static uint16_t sockets(uint16_t op, const unsigned char *pl, size_t plen, unsig
 		return 0;
 	case 14:                                       /* CONNECT_NB: in progress, as net.sockets */
 		return 0;                                  /* answers it, loopback or not */
+	case 12: case 20: {                            /* CONNECT_HOST(_NB) handle, port, len, name */
+		uint16_t l = 0;
+		if (plen >= 8) memcpy(&l, pl + 6, 2);
+		if (l == 0 || l > 253 || 8 + (size_t)l > plen) return 4;   /* BAD_LEN */
+		fake_host_op = op;
+		memcpy(fake_host_name, pl + 8, l);
+		fake_host_name[l] = 0;
+		return 0;
+	}
 	case 6:                                        /* CONNECT handle, ip, port */
 		if (plen >= 10 && pl[4] == 127) return 14; /* net.ip refuses loopback: BAD_ADDR */
 		if (plen >= 10) {
