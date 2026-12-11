@@ -27,7 +27,7 @@ use super::ipc::cancel_gone;
 use super::life::Held;
 use super::slot::reparent;
 use super::step::step;
-use super::types::{Call, Pid, SlotRef};
+use super::types::{Call, Pid, SlotRef, Table};
 
 /// Whether a capability of `class` is outside `mask`.
 const fn shut_out(mask: u64, class: u8) -> bool {
@@ -40,30 +40,41 @@ pub fn set_mask(h: &mut Held, pid: Pid, key: usize, mask: u64) -> usize {
     if !h.owned(pid, key) {
         return 0;
     }
-    let i = pid as usize;
-    h.tables[i].mask = mask;
-    let mut gone = 0;
-    for slot in 1..h.tables[i].slots.len() {
-        let Some(k) = h.tables[i].slots[slot] else { continue };
-        if !shut_out(mask, k.class) {
-            continue;
-        }
-        let call = Call::Delete { slot: slot as u32 };
-        if step(&mut h.tables, &mut h.clock, pid, call).is_err() {
-            /*
-             * Refused only when the step clock is spent; the slot goes all
-             * the same, its children on its parent, as close does.
-             */
-            let at = SlotRef { pid, handle: slot as u32 };
-            if !reparent(&mut h.tables, at, k.parent) {
-                super::slot::adopt_all(&mut h.tables, at, k.parent);
-            }
-            super::slot::put(&mut h.tables, SlotRef { pid, handle: slot as u32 }, None);
-        }
-        gone += 1;
-    }
+    let gone = narrow(&mut h.tables, &mut h.clock, pid, mask);
     if gone > 0 {
         cancel_gone(&h.tables, &mut h.ipc);
+    }
+    gone
+}
+
+/// The table work of `set_mask`, over the tables and the step clock alone:
+/// set `pid` mask and delete through `step` each capability the mask now
+/// shuts out. Returns how many went.
+pub fn narrow(tables: &mut [Table], clock: &mut u64, pid: Pid, mask: u64) -> usize {
+    let i = pid as usize;
+    tables[i].mask = mask;
+    let mut gone = 0;
+    let mut slot = 1;
+    while slot < tables[i].slots.len() {
+        if let Some(k) = tables[i].slots[slot] {
+            if shut_out(mask, k.class) {
+                let call = Call::Delete { slot: slot as u32 };
+                if step(tables, clock, pid, call).is_err() {
+                    /*
+                     * Refused only when the step clock is spent; the slot
+                     * goes all the same, its children on its parent, as
+                     * close does, and the clock does not move.
+                     */
+                    let at = SlotRef { pid, handle: slot as u32 };
+                    if !reparent(tables, at, k.parent) {
+                        super::slot::adopt_all(tables, at, k.parent);
+                    }
+                    super::slot::put(tables, at, None);
+                }
+                gone += 1;
+            }
+        }
+        slot += 1;
     }
     gone
 }

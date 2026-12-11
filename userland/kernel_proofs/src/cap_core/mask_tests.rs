@@ -22,7 +22,7 @@
 use super::core_rule::ipc::{receive, Received, TState};
 use super::core_rule::life::{open, Held};
 use super::core_rule::make::{make, MakeError, CLASS_IPC};
-use super::core_rule::mask::set_mask;
+use super::core_rule::mask::{narrow, set_mask};
 use super::core_rule::{step, Call, CapError, SlotRef, KIND_ENDPOINT};
 
 const A: u32 = 1;
@@ -66,7 +66,11 @@ fn what_another_process_derived_stays_and_hangs_off_no_removed_slot() {
     open(&mut h, B, KEY + 1, IPC, 8);
     make(&mut h, A, KEY, KIND_ENDPOINT, 2).unwrap();
     let root = h.tables[A as usize].slots[2].unwrap();
-    h.tables[B as usize].slots[1] = Some(super::core_rule::Cap { parent: Some(SlotRef { pid: A, handle: 2 }), born: root.born + 1, ..root });
+    h.tables[B as usize].slots[1] = Some(super::core_rule::Cap {
+        parent: Some(SlotRef { pid: A, handle: 2 }),
+        born: root.born + 1,
+        ..root
+    });
     // Built by hand: the derivation index made again from the parents.
     super::core_rule::links::rebuild(&mut h.tables);
     set_mask(&mut h, A, KEY, OTHER);
@@ -80,4 +84,27 @@ fn a_stale_key_changes_nothing() {
     assert_eq!(set_mask(&mut h, A, KEY + 7, 0), 0);
     assert_eq!(h.tables[A as usize].mask, IPC | OTHER);
     assert!(h.tables[A as usize].slots[2].is_some());
+}
+
+#[test]
+fn narrow_is_set_masks_table_work_and_ticks_once_a_delete() {
+    let mut h = held();
+    make(&mut h, A, KEY, KIND_ENDPOINT, 2).unwrap();
+    step(&mut h.tables, &mut h.clock, A, Call::Copy { src: 2, dst: 3, rights: 1 }).unwrap();
+    let before = h.clock;
+    assert_eq!(narrow(&mut h.tables, &mut h.clock, A, OTHER), 2);
+    assert_eq!(h.clock, before + 2, "each capability went through a step");
+    assert_eq!(h.tables[A as usize].mask, OTHER);
+    assert!(h.tables[A as usize].slots.iter().all(|s| s.is_none()));
+    assert_eq!(narrow(&mut h.tables, &mut h.clock, A, OTHER), 0, "nothing left to shut out");
+}
+
+#[test]
+fn a_spent_clock_still_takes_the_capabilities_and_does_not_tick() {
+    let mut h = held();
+    make(&mut h, A, KEY, KIND_ENDPOINT, 2).unwrap();
+    h.clock = u64::MAX;
+    assert_eq!(narrow(&mut h.tables, &mut h.clock, A, OTHER), 1);
+    assert_eq!(h.clock, u64::MAX);
+    assert!(h.tables[A as usize].slots.iter().all(|s| s.is_none()));
 }
