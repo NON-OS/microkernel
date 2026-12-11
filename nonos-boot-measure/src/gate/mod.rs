@@ -25,4 +25,4 @@ mod verdict;
 
 pub use error::BootError;
 pub use membership::{kernel_membership, membership, BOOT_EPOCH, DEPTH};
-pub use verdict::{measured, self_reported, Admitted};
+pub use verdict::{measured, self_reported, self_reported_measurement, Admitted};

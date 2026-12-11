@@ -79,3 +79,20 @@ pub fn self_reported(
     let rec = check(record, 0, verify_sig).map_err(BootError::Record)?;
     admit(m, rec, trailer)
 }
+
+/*
+ * Without a TPM, for a loader the kernel cannot hash by Authenticode (the
+ * Apple first stage): the measurement the loader took of itself
+ * (`apple_stage::apple_stage1`), handed over as it is. The same word as
+ * `self_reported`, the loader reporting its own bytes, and held to the same
+ * signed root and the same proof of its slot.
+ */
+pub fn self_reported_measurement(
+    measurement: &[u8; 32],
+    record: &[u8],
+    trailer: &[u8],
+    verify_sig: impl FnOnce(&[u8; 32], &[u8; 32], &[u8; 32]) -> bool,
+) -> Result<Admitted, BootError> {
+    let rec = check(record, 0, verify_sig).map_err(BootError::Record)?;
+    admit(*measurement, rec, trailer)
+}

@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod apple_stage_tests;
 mod bank_code_tests;
 mod boot_log;
 mod dev_attest_tests;

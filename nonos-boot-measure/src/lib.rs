@@ -29,6 +29,7 @@
 
 #![cfg_attr(not(test), no_std)]
 
+pub mod apple_stage;
 pub mod authenticode;
 pub mod gate;
 pub mod record;
