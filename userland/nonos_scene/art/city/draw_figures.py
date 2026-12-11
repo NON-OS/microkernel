@@ -48,7 +48,7 @@ dot, limb, bend = people.dot, people.limb, people.bend
 NAVY, NAVY_SH, SLATE, SLATE_SH = (34, 40, 74), (20, 24, 48), (92, 104, 128), (60, 70, 92)
 HOOD, HOOD_LIT, EYES, SCARF, SCARF_SH = (26, 30, 56), (54, 62, 104), (70, 230, 255), (226, 48, 64), (150, 24, 40)
 WRAP, BOOT = (176, 182, 196), (18, 20, 30)
-METAL, METAL_LIT, METAL_SH, CORE = (150, 160, 178), (210, 218, 230), (84, 92, 110), (255, 190, 72)
+METAL, METAL_LIT, METAL_SH, HEART = (150, 160, 178), (210, 218, 230), (84, 92, 110), (255, 190, 72)
 
 
 def shinobi(phase, running):
@@ -96,14 +96,14 @@ def keeper(out):
     p.rect(16, 22 + y, 45, 24 + y, METAL_LIT)
     p.rect(43, 22 + y, 45, 46, METAL_SH)
     dot(p, 30, 34 + y, 4, METAL_SH)
-    dot(p, 30, 34 + y, 2, CORE)
+    dot(p, 30, 34 + y, 2, HEART)
     for x, dx in ((14, -1), (47, 1)):
         limb(p, (x, 26 + y), (x + dx * 3, 40 + y), 3, METAL_SH)
     p.rect(22, 8 + y, 39, 21 + y, METAL)
     p.rect(22, 8 + y, 39, 10 + y, METAL_LIT)
     p.rect(24, 13 + y, 37, 16 + y, EYES)
     p.rect(29, 3 + y, 31, 8 + y, METAL_SH)
-    p.set(30, 2 + y, CORE)
+    p.set(30, 2 + y, HEART)
     return p
 
 
