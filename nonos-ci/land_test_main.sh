@@ -5,8 +5,9 @@
 #
 # The default mode of the landing lane (land.sh, LAND_MODE=main) against a
 # bare repository on disk: the fast path, two landers at once, a main moved
-# while the gate ran, a main that never stops moving, a unit that does not
-# descend from main, and no ref but main ever written.
+# while the gate ran, a main that never stops moving, a failed gate and one
+# that prints ready while it fails, a unit that does not descend from main,
+# and no ref but main ever written.
 #
 #   nonos-ci/land_test_main.sh
 set -uo pipefail
@@ -21,6 +22,8 @@ export LAND_GATE="bash $t/gate.sh"
 cat >"$t/gate.sh" <<'EOF'
 echo x >>"$GATE_COUNT"
 [ -z "${GATE_FAILS:-}" ] || exit 1
+# A gate that says it is ready and fails: only its exit status may count.
+[ -z "${GATE_LIES:-}" ] || { echo "prepush: ready to push (1 commits)"; exit 1; }
 # A unit that no longer descends from main: HEAD becomes a parentless commit.
 [ -z "${GATE_ORPHAN:-}" ] || git reset -q --hard "$(git commit-tree "HEAD^{tree}" -m orphan)"
 sleep "${GATE_SLEEP:-0}"
@@ -68,6 +71,10 @@ git -C "$t/origin.git" log --format=%s main | grep -q "^other 1$" && ok "every c
 clone g
 GATE_FAILS=1 land g; rg=$?
 [ $rg = 1 ] && ! main_has g && ok "a failed gate lands nothing" || { bad "failed gate ($rg)"; cat "$t/g.out"; }
+
+clone l
+GATE_LIES=1 land l; rl=$?
+[ $rl = 1 ] && ! main_has l && ok "a gate that prints ready and fails lands nothing" || { bad "lying gate ($rl)"; cat "$t/l.out"; }
 
 clone h
 before="$(git -C "$t/origin.git" rev-parse main)"
