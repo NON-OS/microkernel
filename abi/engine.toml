@@ -306,7 +306,7 @@ free_mib = 1700
 agents = 4
 agents_resident = 3
 kv_mib = 64
-members = "coder-1.5b:all:streamed:64"
+members = "coder-1.5b:all:held"
 
 [tier_8g]
 free_mib = 5632

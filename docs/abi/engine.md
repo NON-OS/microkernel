@@ -203,7 +203,7 @@ volume between turns.
 
 | Class | Members | Agents (resident) |
 |---|---|---|
-| 4 GB | Qwen2.5-Coder-1.5B as every role, streamed | 4 (3) |
+| 4 GB | Qwen2.5-Coder-1.5B as every role, held | 4 (3) |
 | 8 GB | Qwen2.5-Coder-7B coder held, R1-Distill-Qwen-7B planner streamed | 8 (3) |
 | 16 GB | Qwen2.5-Coder-32B coder and R1-Distill-Llama-70B planner, both streamed | 32 (12) |
 | 32 GB | the 32B coder held, the 70B planner and Qwen3-30B-A3B reviewer streamed | 64 (8) |

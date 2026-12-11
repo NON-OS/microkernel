@@ -33,7 +33,7 @@ class Ladder(unittest.TestCase):
         names = [c[0] for c in classes()]
         self.assertEqual(names, ["4g", "8g", "16g", "32g", "64g"])
         self.assertEqual(set(names), set(MEMORY))
-        self.assertEqual(classes()[0][3], [("coder-1.5b", "all", "streamed")])
+        self.assertEqual(classes()[0][3], [("coder-1.5b", "all", "held")])
         set_files = files()
         for _, _, _, members in classes():
             for tier, _, _ in members:
