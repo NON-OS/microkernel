@@ -17,7 +17,7 @@
 use super::entries::{Pick, ENTRIES};
 use super::layout::Layout;
 use crate::display::gop::hline;
-use crate::display::ink::palette::{BORDER, CYAN, TEXT, TEXT_2, TEXT_3};
+use crate::display::ink::palette::{BAD, BORDER, CYAN, TEXT, TEXT_2, TEXT_3};
 use crate::display::ink::{draw, label, label_width, marker, metrics, round_rect, Style};
 
 /// The entries, numbered as the brand numbers its sections, on thin rules.
@@ -45,14 +45,24 @@ fn draw_row(l: &Layout, i: usize, selected: bool, default: bool, dma_consent: bo
     }
     label(l.col_x + 3 * u, ny, &num, if selected { CYAN } else { TEXT_3 });
     draw(text_x, ly, ENTRIES[i].label, Style::Label, if selected { TEXT } else { TEXT_2 });
+    // No DMA protection set reads ON in the red of a refused entry, selected
+    // or not, so it is never missed (NKA-2026-030).
+    let on = ENTRIES[i].action == Pick::DeviceMemory && dma_consent;
     let tag: &[u8] = match ENTRIES[i].action {
-        Pick::DeviceMemory if dma_consent => b"ALLOWED",
-        Pick::DeviceMemory => b"OFF",
+        Pick::DeviceMemory if dma_consent => b"ON",
+        Pick::DeviceMemory => b"off",
         _ if default => b"DEFAULT",
         _ => b"",
     };
     if !tag.is_empty() {
         let tx = (l.col_x + l.col_w).saturating_sub(label_width(tag));
-        label(tx, ny, tag, if selected { CYAN } else { TEXT_3 });
+        let ink = if on {
+            BAD
+        } else if selected {
+            CYAN
+        } else {
+            TEXT_3
+        };
+        label(tx, ny, tag, ink);
     }
 }

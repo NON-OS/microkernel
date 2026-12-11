@@ -53,7 +53,7 @@ pub mod flags {
     pub const FB_REFUSED: u64 = 1 << 16;
     /*
      * The person allowed devices full memory access on a machine with no
-     * IOMMU in service: the "Device memory" setting of the boot menu, kept
+     * IOMMU in service: the "No DMA protection" setting of the boot menu, kept
      * in a boot-service-only firmware variable (boot_entry/vars.rs) that
      * nothing after ExitBootServices can read or write. Additive in handoff
      * version 2; an older loader leaves it clear.

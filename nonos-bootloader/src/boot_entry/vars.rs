@@ -18,7 +18,7 @@
 //! BootOrder under the global vendor, and the record of the loader that it
 //! placed its entry, under the NØNOS vendor GUID. The record is
 //! non-volatile and boot-service only, so nothing after ExitBootServices
-//! reads or writes it. The Device memory setting of the boot menu is kept the
+//! reads or writes it. The No DMA protection setting of the boot menu is kept the
 //! same way, for the same reason: no running system can grant it to
 //! itself.
 
@@ -36,7 +36,7 @@ pub const NONOS_VENDOR: VariableVendor =
 /// The record (record.rs): the option number and the path it boots.
 const RECORD: &CStr16 = cstr16!("NonosBootEntry");
 const BOOT_ORDER: &CStr16 = cstr16!("BootOrder");
-/// The Device memory setting: one byte, 1 allowed. Anything else, an absent
+/// The No DMA protection setting: one byte, 1 allowed. Anything else, an absent
 /// variable among it, is not allowed.
 const DMA_CONSENT: &CStr16 = cstr16!("NonosDmaConsent");
 

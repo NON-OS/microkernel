@@ -19,6 +19,7 @@
 //! frame as PNG.
 
 mod deflate;
+mod dma;
 mod golden;
 mod ink;
 mod kern;

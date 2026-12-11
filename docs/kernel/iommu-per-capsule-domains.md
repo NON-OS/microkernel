@@ -66,20 +66,23 @@ AMD-Vi backend, since `microkernel-core` carries `nonos-iommu-amdvi`
 
 With no unit in service at all, a boot takes the no-IOMMU posture when its image
 carries `nonos-dma-unconfined-posture`, which the standard, qemu and dev
-profiles do, the boot is not Hardened or Air-Gapped, and the person has allowed
-it. The consent is the Device memory entry of the boot menu: Enter switches it, the
+profiles do, and the boot is not Hardened or Air-Gapped. Without consent it is
+narrowed to an allowlist: one storage controller and one display controller
+may be claimed unconfined, each of which may reach all of memory, and every
+other bus-master claim is refused with its reason (NKA-2026-030,
+`src/hardware/broker/confine/unconfined_rule.rs`). The consent widens it to
+every claim. It is the No DMA protection entry of the boot menu, which reads
+ON in red when set: Enter switches it, the
 loader keeps it in the `NonosDmaConsent` firmware variable, non-volatile and
 readable and writable only while boot services run, and hands it over as the
 `DMA_CONSENT` handoff flag (`nonos-bootloader/src/boot_entry/vars.rs`,
 `src/boot/handoff/types/constants.rs`). Nothing a running system does can set
 it. A loader built for emulation (`standard-qemu`, `dev-qemu`) gives it
-itself and says so on the splash. Claims then go ahead unconfined, and the
-boot prints `[IOMMU] posture=dma-unconfined` with the reason and `consent=1`,
-`a claimed device may reach all of memory` (`decide` in
-`src/memory/iommu/no_iommu.rs`; the rule in `src/memory/iommu/no_iommu_rule.rs`).
-Without the consent, the same boot prints `[IOMMU] posture=refused consent=0`
-and stops before any driver starts, saying to turn on VT-d or AMD-Vi in the
-firmware or to allow Device memory in the boot menu (NKA-2026-030). A Hardened
+itself and says so on the splash. With it every claim goes ahead unconfined,
+and the boot prints `[IOMMU] posture=dma-unconfined` with the reason and
+`consent=1` (`decide` in `src/memory/iommu/no_iommu.rs`; the rule in
+`src/memory/iommu/no_iommu_rule.rs`). Without it the boot prints
+`[IOMMU] posture=dma-allowlist` with `consent=0` and goes on. A Hardened
 or Air-Gapped boot prints `[IOMMU] posture=refused` and stops. A
 boot under QEMU with no IOMMU shows the posture line and `device DMA not
 confined by hardware` on the splash
