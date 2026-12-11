@@ -65,6 +65,15 @@ a bonded machine is a public, persistent identity. The anonymous
 membership statement (E-7a) is the planned alternative: a private bonded
 leaf and a per-context tag in place of the machine id.
 
+## Shielded transfers
+
+A transfer inside the shielded pool reveals far less than the calls above.
+What it does reveal depends on how it is submitted. A sender may submit its
+own transfer, or hand it to an open aggregator that batches many transfers
+into one proof. `docs/security/private-transfers.md` sets out what each
+route makes public, including the submitting address, the batch it joins
+and the gas it pays. This page does not repeat it.
+
 ## What no call reveals
 
 - **Wallet keys.** the private keys of the wallet.
