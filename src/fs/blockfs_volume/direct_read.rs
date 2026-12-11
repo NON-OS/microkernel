@@ -35,6 +35,8 @@ use crate::hardware::broker::dma::import::{give_back, lend_surface, LendRefusal,
 pub(crate) enum DirectError {
     /// The plan has no file of that length, or more than one.
     NoImport,
+    /// The driver of the disk reads only into its own buffers: none is lent.
+    NoLend,
     Volume(VolumeError),
     Device(BlockDeviceError),
     Lend(LendRefusal),
@@ -53,7 +55,8 @@ pub(crate) fn direct_read(
     let laid = read_plan().map_err(DirectError::Volume)?;
     let (lba, bytes) = one_of_length(laid.imports(), import_bytes).ok_or(DirectError::NoImport)?;
     let _io = crate::fs::cryptoblock::volume_scope().map_err(DirectError::Device)?;
-    let (lent_read, driver) = lent_reader().map_err(DirectError::Device)?;
+    let (lent_read, driver) =
+        lent_reader().map_err(DirectError::Device)?.ok_or(DirectError::NoLend)?;
     let lent = lend_surface(lender, handle, driver).map_err(DirectError::Lend)?;
     let ask = Ask { offset, len, buf: 0, buf_len: lent.length };
     let done = plan(Extent { lba, bytes }, ask, LEND_PAGES_MAX as u64)

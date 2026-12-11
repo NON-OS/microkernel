@@ -41,12 +41,12 @@ pub fn read_at(sector: u64, bytes: usize, iova: u64) -> Result<(), DriverNvmeErr
     let layout = layout()?;
     let plan = plan(sector, bytes, layout.lba_size).ok_or(DriverNvmeError::OutOfRange)?;
     let (None, Some(whole), None) = (plan.head, plan.body, plan.tail) else {
-        return Err(DriverNvmeError::Unsupported);
+        return Err(DriverNvmeError::InvalidArgument);
     };
     for (lba, n, offset) in chunks(whole, layout.per_request, layout.lba_size) {
         let at = iova.checked_add(offset as u64).ok_or(DriverNvmeError::OutOfRange)?;
         if !at.is_multiple_of(PAGE) {
-            return Err(DriverNvmeError::Unsupported);
+            return Err(DriverNvmeError::InvalidArgument);
         }
         one(lba, n, at)?;
     }

@@ -21,9 +21,12 @@ use super::disk::LentRead;
 use super::select::selected;
 use super::BlockDeviceError;
 
-/// The kept disk lent read, and the pid of the driver it lends to.
-pub fn lent_reader() -> Result<(LentRead, u32), BlockDeviceError> {
-    let lent = selected()?.disk.lent.ok_or(BlockDeviceError::Unsupported)?;
+/// The kept disk lent read, and the pid of the driver it lends to; None
+/// when the driver of the disk reads only into its own buffers.
+pub fn lent_reader() -> Result<Option<(LentRead, u32)>, BlockDeviceError> {
+    let Some(lent) = selected()?.disk.lent else {
+        return Ok(None);
+    };
     let driver = (lent.driver)().ok_or(BlockDeviceError::Dead)?;
-    Ok((lent, driver))
+    Ok(Some((lent, driver)))
 }
