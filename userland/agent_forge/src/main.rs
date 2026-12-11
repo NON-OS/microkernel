@@ -25,6 +25,7 @@
 //! `forge check <project> <scratch>`: its sealed tests, run on its starting code.
 //! `forge spec <prompt> <project>`: the spec and sealed tests, written from a prompt.
 //! `forge pack <out> --adapter <gguf> ...`: a LoRA adapter as a skill pack.
+//! `forge verify <run>`: a shipped run and its receipt, checked from its files.
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -33,6 +34,7 @@ use agent_forge::cli::{
     apply, bench, bench_check, check, config, examples, pack, read_project, replay, run,
     seal_root_of, spec, Args,
 };
+use agent_forge::forge::audit;
 use agent_graph::hash::hex;
 
 fn main() -> ExitCode {
@@ -59,6 +61,7 @@ fn main() -> ExitCode {
         ["check", project, scratch] => config(&args)
             .and_then(|c| check(Path::new(project), args.get("repo").map(Path::new), Path::new(scratch), &c.tools))
             .map(|s| print!("{s}")),
+        ["verify", dir] => audit(Path::new(dir)).map(|s| print!("{s}")),
         ["pack", out] => pack(&args, Path::new(out)).map(|s| print!("{s}")),
         ["spec", prompt, project] => spec(&args, Path::new(prompt), Path::new(project)).map(|s| print!("{s}")),
         ["replay", dir] => {

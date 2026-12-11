@@ -35,11 +35,11 @@ use crate::project::{config, log, run_paying, script, GOOD};
 /// Pinned in abi/NOX_WORK_V1.md section 4.
 const TYPEHASH: &str = "bf243e78bed2fab9e21076f3679039139c8f60480e9ef6b286d9ccb06e7154e0";
 /// A scratch operator key, for this proof alone.
-const OPERATOR: [u8; 32] = [0x42; 32];
+pub(super) const OPERATOR: [u8; 32] = [0x42; 32];
 const CHAIN: u64 = 11_155_111;
 const BOND_AT: [u8; 20] = [0xbb; 20];
 
-fn machine() -> Machine {
+pub(super) fn machine() -> Machine {
     Machine {
         id: [7; 32],
         release: [8; 32],

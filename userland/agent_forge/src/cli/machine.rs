@@ -25,7 +25,8 @@ use agent_graph::hash::unhex;
 use super::args::Args;
 use crate::purse::{HostKeyring, Machine};
 
-fn bytes<const N: usize>(text: &str, what: &str) -> Result<[u8; N], String> {
+/// `N` bytes from `2N` hex digits, or why `what` is not that.
+pub fn bytes<const N: usize>(text: &str, what: &str) -> Result<[u8; N], String> {
     let t = text.trim();
     let mut out = [0u8; N];
     if t.len() != 2 * N || !t.bytes().all(|b| b.is_ascii_hexdigit()) {

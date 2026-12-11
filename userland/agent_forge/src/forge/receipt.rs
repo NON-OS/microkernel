@@ -47,6 +47,8 @@ pub fn receipt<E: Engine>(
     let mut out = signed_json(&s, &signed, m.chain_id);
     out["format"] = "nonos.forge.receipt.v1".into();
     out["package"] = String::from_utf8_lossy(&hex(&package)).into();
+    let bond = m.bond().map_err(ForgeError::Receipt)?;
+    out["bond"] = bond.iter().map(|b| format!("{b:02x}")).collect::<String>().into();
     fs::write(w.dir.join("package/RECEIPT.json"), out.to_string())?;
     Ok(())
 }

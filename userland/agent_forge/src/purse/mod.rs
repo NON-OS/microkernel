@@ -29,5 +29,5 @@ pub use asked::{asked, Asked};
 pub use host::HostKeyring;
 pub use keyring::Keyring;
 pub use signed::signed_json;
-pub use statement::{address, digest, keccak, Machine, Signed, Statement};
+pub use statement::{address, digest, keccak, recover, Machine, Signed, Statement};
 pub use statement::{RECEIPT, SCORE, STATEMENT_TYPE};

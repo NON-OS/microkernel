@@ -19,6 +19,7 @@
 
 mod apply;
 mod attempt;
+mod audit;
 mod compose;
 mod config;
 mod error;
@@ -40,6 +41,7 @@ mod tidy;
 mod trace;
 mod verify;
 
+pub use audit::audit;
 pub use compose::compose;
 pub use config::Config;
 pub use error::ForgeError;

@@ -19,7 +19,7 @@
 //! run graph hash, and its body the package hash, the BLAKE3 of what it
 //! delivered. A Statement that does not reproduce costs the machine its bond.
 
-use nonos_nox_config::{domain_words, domain_words_at, BOND};
+use nonos_nox_config::{domain_words_at, BOND};
 use sha3::{Digest, Keccak256};
 
 pub const STATEMENT_TYPE: &str = "Statement(bytes32 machineId,uint8 kind,bytes32 subject,\
@@ -88,13 +88,18 @@ impl Statement {
 }
 
 impl Machine {
+    /// The bond contract Statements are verified by on this chain.
+    pub fn bond(&self) -> Result<[u8; 20], String> {
+        match self.contract {
+            Some(c) => Ok(c),
+            None => nonos_nox_config::address(self.chain_id, BOND.contract)
+                .map_err(|e| format!("{e:?}")),
+        }
+    }
+
     /// The domain separator, or why there is none for this chain.
     pub fn separator(&self) -> Result<[u8; 32], String> {
-        let words = match self.contract {
-            Some(c) => domain_words_at(&BOND, self.chain_id, c),
-            None => domain_words(&BOND, self.chain_id).map_err(|e| format!("{e:?}"))?,
-        };
-        Ok(keccak(&words))
+        Ok(keccak(&domain_words_at(&BOND, self.chain_id, self.bond()?)))
     }
 }
 
@@ -108,4 +113,13 @@ pub fn address(public: &[u8; 65]) -> [u8; 20] {
     let mut a = [0u8; 20];
     a.copy_from_slice(&keccak(&public[1..])[12..]);
     a
+}
+
+/// The public key a signature `r || s || v` over `digest` recovers to.
+pub fn recover(digest: &[u8; 32], sig: &[u8; 65]) -> Option<[u8; 65]> {
+    let (mut r, mut s) = ([0u8; 32], [0u8; 32]);
+    r.copy_from_slice(&sig[..32]);
+    s.copy_from_slice(&sig[32..64]);
+    let rec = nonos_secp256k1::RecoverableSignature { r, s, recovery_id: sig[64].checked_sub(27)? };
+    nonos_secp256k1::recover_public_key(digest, &rec)
 }

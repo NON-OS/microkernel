@@ -46,7 +46,10 @@ The models file names each model and its engine, one per line: `<name> <gguf>` f
 
 ```
 forge replay <run> [--events on]         the log of the run, checked and folded, event by event
+forge verify <run>                       a shipped run and its receipt, checked from its files
 ```
+
+`forge verify` takes nothing on the word of the run: the log must replay to `shipped`, the tree on disk must be the one the manifest names, the package hash is recomputed from the graph, the seal root, the tree, the approver and the log before the ship, and the receipt must be a RECEIPT of that package whose signature recovers to the signer it names.
 
 A run leaves `log.ntge` (every step, each linked to the one before, refused if any record is a move the rules do not allow), `log.nevl` (the same run in the event log the city draws, `abi/event_log.md`), every exchange with a model in `talk/` with the receipt of Tide for each answer, each attempt worktree, and the verified examples.
 

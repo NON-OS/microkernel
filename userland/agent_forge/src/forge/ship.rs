@@ -33,7 +33,7 @@ use super::steps::Work;
 use crate::engine::{Engine, Message};
 use crate::nevl::Body;
 
-const PACKAGE_CONTEXT: &[u8] = b"NONOS.forge.package.v1";
+pub const PACKAGE_CONTEXT: &[u8] = b"NONOS.forge.package.v1";
 const BUILD_DONE: u16 = 0x0501;
 
 fn h(hash: &[u8; 32]) -> String {

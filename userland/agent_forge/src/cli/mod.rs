@@ -38,7 +38,7 @@ pub use bench::bench;
 pub use bench_check::bench_check;
 pub use check::check;
 pub use examples::examples;
-pub use machine::{keyring, machine};
+pub use machine::{bytes, keyring, machine};
 pub use pack::pack;
 pub use project::{read_project, seal_root_of};
 pub use replay::replay;
