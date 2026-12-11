@@ -8,6 +8,7 @@ One page per reference machine: what to build, what to set in the firmware, what
 | AMD laptop: ThinkPad T14 Gen 4 AMD | [amd-laptop.md](amd-laptop.md) |
 | Desktop board: ASRock B650M Pro RS WiFi, or ROG STRIX B760-F | [desktop-board.md](desktop-board.md) |
 | Mini PC: ASUS NUC 15 Pro | [nuc-15-pro.md](nuc-15-pro.md) |
+| HP laptop, 8 GB, GeForce MX550 (bare-metal reference, row H1) | [hp-laptop.md](hp-laptop.md) |
 
 ## Common to every plan
 
