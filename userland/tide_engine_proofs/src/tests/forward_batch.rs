@@ -20,7 +20,7 @@
 use super::forward::{bits, open};
 use tide_bench::Threads;
 use tide_engine::forward::{forward, Ctx, Row};
-use tide_engine::kernels::{self, Kernels, SCALAR};
+use tide_engine::kernels::{Kernels, SCALAR};
 use tide_engine::kv::KvCache;
 use tide_engine::model::Resident;
 use tide_engine::pool::{Pool, Serial};
@@ -63,7 +63,7 @@ fn thread_count_changes_nothing() {
 fn cpu_class_changes_nothing() {
     let scalar = step(&Serial, &SCALAR, true);
     for class in CpuClass::ALL {
-        if let Some(k) = kernels::kernels(*class) {
+        if let Some(k) = crate::cpu::table(*class) {
             assert_eq!(step(&Serial, k, true), scalar, "{class:?}");
         }
     }

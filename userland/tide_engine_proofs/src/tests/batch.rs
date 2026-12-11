@@ -18,7 +18,7 @@
 
 use crate::quants::{k_blocks, q8_0};
 use crate::rng::Rng;
-use tide_engine::kernels::{self, SCALAR};
+use tide_engine::kernels::SCALAR;
 use tide_engine::quant::{Act, GgmlType};
 use tide_engine::CpuClass;
 
@@ -38,7 +38,7 @@ fn batched_equals_one_by_one() {
             let want: Vec<u32> = acts.iter().map(|a| a.dot(&SCALAR, row).to_bits()).collect();
             let (kind, act_rows) = Act::rows(&acts).unwrap();
             for class in CpuClass::ALL {
-                let Some(k) = kernels::kernels(*class) else { continue };
+                let Some(k) = crate::cpu::table(*class) else { continue };
                 let mut out = vec![f32::NAN; batch];
                 k.batch(kind, row, &act_rows, &mut out);
                 let got: Vec<u32> = out.iter().map(|v| v.to_bits()).collect();

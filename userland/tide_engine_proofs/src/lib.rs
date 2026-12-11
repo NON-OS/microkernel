@@ -19,6 +19,7 @@
 #![cfg(test)]
 
 mod build;
+mod cpu;
 mod host;
 mod memory;
 mod quants;

@@ -19,7 +19,7 @@
 
 use crate::rng::Rng;
 use tide_abi::KvBits;
-use tide_engine::kernels::{self, SCALAR};
+use tide_engine::kernels::SCALAR;
 use tide_engine::kv::KvFormat;
 use tide_engine::quant::{f16_to_f32, f32_to_f16};
 use tide_engine::CpuClass;
@@ -78,7 +78,7 @@ fn heads_decode_alone_and_alike_on_every_class() {
         let mut whole = vec![0f32; 256];
         f.decode(&SCALAR, &row, 0, &mut whole);
         for class in CpuClass::ALL {
-            let Some(k) = kernels::kernels(*class) else { continue };
+            let Some(k) = crate::cpu::table(*class) else { continue };
             for head in 0..4 {
                 let mut one = vec![0f32; 64];
                 f.decode(k, &row, 64 * head, &mut one);

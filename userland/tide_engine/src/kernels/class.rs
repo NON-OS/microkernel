@@ -76,6 +76,8 @@ pub fn available(class: CpuClass) -> bool {
         CpuClass::X86Avx512 => x86::avx512bw(),
         #[cfg(target_arch = "x86_64")]
         CpuClass::X86Vnni => x86::avx512vnni(),
+        #[cfg(target_arch = "aarch64")]
+        CpuClass::ArmNeon | CpuClass::ArmDot => super::class_arm::available(class),
         _ => false,
     }
 }
@@ -84,8 +86,14 @@ pub fn available(class: CpuClass) -> bool {
 /// the 512-bit classes because it measured faster for one row at a time on
 /// every machine measured so far (tide_engine/README.md); the 512-bit ones
 /// remain for any session that names them.
-const BUILT: &[CpuClass] =
-    &[CpuClass::Scalar, CpuClass::X86Avx512, CpuClass::X86Vnni, CpuClass::X86V3];
+const BUILT: &[CpuClass] = &[
+    CpuClass::Scalar,
+    CpuClass::X86Avx512,
+    CpuClass::X86Vnni,
+    CpuClass::X86V3,
+    CpuClass::ArmNeon,
+    CpuClass::ArmDot,
+];
 
 /// The kernels of `class`, or None when this CPU or build cannot run it.
 pub fn kernels(class: CpuClass) -> Option<&'static Kernels> {
@@ -100,6 +108,10 @@ pub fn kernels(class: CpuClass) -> Option<&'static Kernels> {
         CpuClass::X86Avx512 => Some(&super::x86_avx512::AVX512),
         #[cfg(target_arch = "x86_64")]
         CpuClass::X86Vnni => Some(&super::x86_vnni::VNNI),
+        #[cfg(target_arch = "aarch64")]
+        CpuClass::ArmNeon => Some(&super::arm_neon::NEON),
+        #[cfg(target_arch = "aarch64")]
+        CpuClass::ArmDot => Some(&super::arm_dot::DOT),
         _ => None,
     }
 }

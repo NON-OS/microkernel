@@ -18,14 +18,14 @@
 
 use crate::quants::{k_blocks, q8_0};
 use crate::rng::Rng;
-use tide_engine::kernels::{self, Kernels, SCALAR};
+use tide_engine::kernels::{Kernels, SCALAR};
 use tide_engine::quant::{f32_to_f16, Act, GgmlType};
 use tide_engine::CpuClass;
 
 fn each_class(check: impl Fn(&Kernels)) -> usize {
     let mut ran = 0;
     for class in CpuClass::ALL {
-        if let Some(k) = kernels::kernels(*class) {
+        if let Some(k) = crate::cpu::table(*class) {
             check(k);
             ran += 1;
         }
@@ -88,4 +88,14 @@ fn dot8_and_widen() {
         });
         assert!(ran >= 1);
     }
+}
+
+#[test]
+#[cfg(target_arch = "aarch64")]
+fn aarch64_tables_are_offered() {
+    let dot = std::arch::is_aarch64_feature_detected!("dotprod");
+    assert!(crate::cpu::table(CpuClass::ArmNeon).is_some());
+    assert_eq!(crate::cpu::table(CpuClass::ArmDot).is_some(), dot);
+    let want = if dot { CpuClass::ArmDot } else { CpuClass::ArmNeon };
+    assert_eq!(tide_engine::kernels::best().class, want);
 }
