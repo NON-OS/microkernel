@@ -62,10 +62,11 @@ theorem ipcShape_th {ipc : Ipc} (S : IpcShape ipc) (i : Std.Usize) (x : TSt) :
   space := by simpa [alloc.vec.Vec.set] using S.space
   inbox := by simpa [alloc.vec.Vec.set] using S.inbox
   reply := by simpa [alloc.vec.Vec.set] using S.reply
-  heads := fun o y h => by simpa [alloc.vec.Vec.set] using S.heads o y h
+  qheads := fun i q h => by simpa [alloc.vec.Vec.set] using S.qheads i q h
   owed := fun p q h => by simpa [alloc.vec.Vec.set] using S.owed p q h
   next := by simpa [alloc.vec.Vec.set] using S.next
-  tails := fun o y h => by simpa [alloc.vec.Vec.set] using S.tails o y h
+  qtails := fun i q h => by simpa [alloc.vec.Vec.set] using S.qtails i q h
+  links := fun p y h => by simpa [alloc.vec.Vec.set] using S.links p y h
 
 theorem send_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (ipc : Ipc) (clock : Std.U64) (c h : Std.U32) (msg : Msg)
