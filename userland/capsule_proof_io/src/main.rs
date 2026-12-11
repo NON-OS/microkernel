@@ -18,7 +18,7 @@
 #![no_main]
 
 use nonos_libc::{
-    mk_debug, mk_exit, mk_getpid, mk_job, mk_syscall_raw, mk_time_millis, JOB_CONTINUE, JOB_STOP,
+    slice::bytes::debug_line, mk_exit, mk_getpid, mk_job, mk_syscall_raw, mk_time_millis, JOB_CONTINUE, JOB_STOP,
 };
 
 const BAD_TAG: i64 = 0x2144_4142;
@@ -67,34 +67,34 @@ fn job_refused() -> bool {
 pub unsafe extern "C" fn _start() -> ! {
     for _ in 0..1024 {
         if mk_time_millis() < 0 {
-            let _ = mk_debug(FAIL_LOOP.as_ptr(), FAIL_LOOP.len());
+            let _ = debug_line(&FAIL_LOOP);
             mk_exit(1);
         }
     }
     if mk_syscall_raw(BAD_TAG, [0; 6]) != -38 {
-        let _ = mk_debug(FAIL_NUMBER.as_ptr(), FAIL_NUMBER.len());
+        let _ = debug_line(&FAIL_NUMBER);
         mk_exit(2);
     }
     if mk_syscall_raw(MDBG_TAG, [1, 8, 0, 0, 0, 0]) != -14 {
-        let _ = mk_debug(FAIL_POINTER.as_ptr(), FAIL_POINTER.len());
+        let _ = debug_line(&FAIL_POINTER);
         mk_exit(3);
     }
     if mk_syscall_raw(MDBG_TAG, [PASS.as_ptr() as u64, 257, 0, 0, 0, 0]) != -22 {
-        let _ = mk_debug(FAIL_SIZE.as_ptr(), FAIL_SIZE.len());
+        let _ = debug_line(&FAIL_SIZE);
         mk_exit(4);
     }
     let mut i = 0;
     while i < RETIRED.len() {
         if mk_syscall_raw(RETIRED[i], [0; 6]) != -38 {
-            let _ = mk_debug(FAIL_RETIRED.as_ptr(), FAIL_RETIRED.len());
+            let _ = debug_line(&FAIL_RETIRED);
             mk_exit(5);
         }
         i += 1;
     }
     if !job_refused() {
-        let _ = mk_debug(FAIL_JOB.as_ptr(), FAIL_JOB.len());
+        let _ = debug_line(&FAIL_JOB);
         mk_exit(6);
     }
-    let _ = mk_debug(PASS.as_ptr(), PASS.len());
+    let _ = debug_line(&PASS);
     mk_exit(0)
 }
