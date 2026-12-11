@@ -27,8 +27,15 @@ rm -rf "$OBJ"; mkdir -p "$OBJ"
 
 (cd "$ROOT/tools" && python3 -m nonos_libcxx_tests "$LCX" "$OUT")
 if [ -n "${ONLY:-}" ]; then
-	grep -E "^[^	]*(${ONLY})" "$OUT/tests.txt" > "$OUT/tests.only" || true
+	for manifest in tests skips; do
+		awk -F '\t' '$1 ~ ENVIRON["ONLY"]' "$OUT/$manifest.txt" > "$OUT/$manifest.only"
+	done
+	if [ ! -s "$OUT/tests.only" ]; then
+		echo "build-libcxx-test: ONLY matched no runnable test names" >&2
+		exit 1
+	fi
 	mv "$OUT/tests.only" "$OUT/tests.txt"
+	mv "$OUT/skips.only" "$OUT/skips.txt"
 fi
 
 export CXX OBJ OUT LCX

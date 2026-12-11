@@ -1,0 +1,56 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The runner applies ONLY to test names before it invokes a compiler."""
+
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+RUNNER = ROOT / "userland/nonos_libcxx/test/build-libcxx-test.sh"
+
+
+class BuildFilter(unittest.TestCase):
+    def setUp(self):
+        tree = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.source = tree / "libcxx"
+        tests = self.source / "test/std/containers"
+        tests.mkdir(parents=True)
+        for name in ("vector", "map"):
+            (tests / f"{name}.pass.cpp").write_text("int main(int, char**) {}\n")
+            (tests / f"{name}_files.pass.cpp").write_text("// FILE_DEPENDENCIES: input.txt\n")
+        self.output = tree / "output"
+
+    def run_filter(self, pattern):
+        return subprocess.run(
+            ["bash", RUNNER, self.source, self.output],
+            env=dict(os.environ, ONLY=pattern, TEST_CXX="false", TEST_CC="false", JOBS="1"),
+            capture_output=True, text=True,
+        )
+
+    def names(self, manifest):
+        return [line.split("\t", 1)[0] for line in (self.output / manifest).read_text().splitlines()]
+
+    def test_only_selects_a_name_and_limits_the_skip_report(self):
+        run = self.run_filter("^std/containers/vector(_files)?$")
+        # No toolchain is needed to exercise the selection before compilation.
+        self.assertNotEqual(run.returncode, 0)
+        self.assertEqual(self.names("tests.txt"), ["std/containers/vector"])
+        self.assertEqual(self.names("skips.txt"), ["std/containers/vector_files"])
+        self.assertEqual((self.output / "build-failures.txt").read_text(),
+                         "std/containers/vector build-failed\n")
+
+    def test_only_does_not_match_an_internal_test_identifier(self):
+        run = self.run_filter("t_std_containers_vector")
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("ONLY matched no runnable test names", run.stderr)
+        self.assertEqual((self.output / "build-failures.txt").read_text(), "")
+
+    def test_an_invalid_filter_refuses_before_compilation(self):
+        run = self.run_filter("[")
+        self.assertNotEqual(run.returncode, 0)
+        self.assertNotEqual(run.stderr, "")
+        self.assertEqual((self.output / "build-failures.txt").read_text(), "")
