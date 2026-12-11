@@ -84,6 +84,8 @@ mod residual_tests;
 #[cfg(test)]
 mod table_tests;
 #[cfg(test)]
+mod table_walk_tests;
+#[cfg(test)]
 mod tcp_read_tests;
 #[cfg(test)]
 mod tunnel_rules_tests;

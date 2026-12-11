@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Host-runnable proofs for the RTL8139 driver's RX ring primitives.
+//! Host-runnable proofs for the RTL8139 the RX ring of the driver primitives.
 //!
 //! The RTL8139 receives into a byte ring the device fills with per-packet
 //! headers: a status word and a raw length, both device-chosen, and the
@@ -8,7 +8,7 @@
 //! make must land inside the ring no matter what offsets and lengths the
 //! device induces. The proofs run the real primitives over a host ring.
 //! The gate above them (`read_frame`) rejects bad status, short raw
-//! lengths, and frames larger than Ethernet or the caller's buffer before
+//! lengths, and frames larger than Ethernet or the buffer of the caller before
 //! any copy; it reaches the part through PIO syscalls, which the shim
 //! answers from a modelled part, so it runs here too (`recv_tests`), and
 //! every access it performs goes through the primitives proven here.
@@ -21,7 +21,7 @@ extern crate alloc;
 
 #[path = "../../capsule_driver_rtl8139/src/constants/mod.rs"]
 pub mod constants;
-// The driver's src directory, so discover.rs finds its modules beside it.
+// The src directory of the driver, so discover.rs finds its modules beside it.
 #[path = "../../capsule_driver_rtl8139/src"]
 mod discover_dir {
     pub mod discover;
@@ -72,6 +72,8 @@ mod reset_clock_tests;
 mod reset_tests;
 #[cfg(test)]
 mod rtl_tests;
+#[cfg(test)]
+mod rtl_wire_tests;
 #[cfg(test)]
 mod sequence_tests;
 #[cfg(test)]

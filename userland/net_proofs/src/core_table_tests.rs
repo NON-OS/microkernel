@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! net.core connection and port tables: a client reaches only what it
-//! opened, holds at most half of either, gives back what it held when it
-//! ends, and a rebuilt stack forgets everything the old one held.
+//! The connection and port tables of net.core: a client reaches only what
+//! it opened and holds at most half of either, and a rebuilt stack forgets
+//! everything the old one held (core_table_end_tests: what an ended client
+//! gives back).
 
 use crate::core_tables::handles::Handles;
 use crate::core_tables::ports::Ports;
@@ -107,37 +108,4 @@ fn a_client_stops_at_half_the_ports_and_another_still_binds() {
     assert_eq!(t.held_by(A), Binds::PER_OWNER);
     assert!(!t.insert(A, 3000, 1), "past its half");
     assert!(t.insert(B, 3000, 1), "another client still binds");
-}
-
-/*
- * Only the client can close its connection or unbind its port, so one that
- * ended held them for good: two such clients, and no program could connect
- * through net.core again.
- */
-#[test]
-fn an_ended_client_s_connections_are_taken_out_and_a_living_one_s_kept() {
-    let mut t = Conns::new();
-    let per = Conns::PER_OWNER as u32;
-    let a: Vec<u32> = (0..per).filter_map(|h| t.alloc(A, 100 + h)).collect();
-    let b: Vec<u32> = (0..per).filter_map(|h| t.alloc(B, 200 + h)).collect();
-    assert_eq!(a.len() + b.len(), 32);
-    assert_eq!(t.alloc(C, 1), None, "the table is full");
-    let mut gone = t.take_ended(|pid| pid != A);
-    gone.sort_unstable();
-    assert_eq!(gone, (100..100 + per).collect::<Vec<_>>(), "A's sockets, for release");
-    assert!(a.iter().all(|&i| t.get(i, A).is_none()), "A's places are free");
-    assert!(b.iter().all(|&i| t.get(i, B).is_some()), "B's stay");
-    assert!(t.alloc(C, 1).is_some(), "a new client is served");
-    assert!(t.take_ended(|_| true).is_empty(), "nobody ended, nothing taken");
-}
-
-#[test]
-fn an_ended_client_s_ports_are_taken_out_and_a_living_one_s_kept() {
-    let mut t = Binds::new();
-    assert!(t.insert(A, 123, 7));
-    assert!(t.insert(B, 5353, 8));
-    assert_eq!(t.take_ended(|pid| pid != A), vec![7], "A's socket, for unbinding");
-    assert_eq!(t.get(A, 123), None);
-    assert_eq!(t.get(B, 5353), Some(8), "B's port stays bound");
-    assert!(t.take_ended(|_| true).is_empty());
 }

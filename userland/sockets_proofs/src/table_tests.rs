@@ -14,10 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One client share of the socket table, and the sockets of clients that
-//! ended without closing them.
-
-use std::collections::HashSet;
+//! The share of the socket table one client may hold, and the sockets of
+//! clients that ended without closing them (table_walk_tests: the same
+//! bounds under random clients).
 
 use crate::bounds::{PER_PID_MAX, TABLE_CAP};
 use crate::fresh_table::fresh;
@@ -76,55 +75,5 @@ fn a_living_client_keeps_every_socket() {
     assert_eq!(gone.len(), 7);
     for k in mine {
         assert!(SOCKETS.with(k, |s| s.key.pid) == Some(30), "a living client's socket stays");
-    }
-}
-
-fn xorshift(state: &mut u64) -> u64 {
-    *state ^= *state << 13;
-    *state ^= *state >> 7;
-    *state ^= *state << 17;
-    *state
-}
-
-/*
- * Random clients opening, closing and ending: no client ever holds past its
- * share, the table never past its size, a key is never handed out twice,
- * and after a sweep no ended client holds anything.
- */
-#[test]
-fn clients_opening_closing_and_ending_keep_every_bound() {
-    let _g = fresh();
-    let mut s = 0x9E37_79B9_7F4A_7C15u64;
-    let mut ended: HashSet<u32> = HashSet::new();
-    let mut open: Vec<SocketKey> = Vec::new();
-    let mut seen: HashSet<(u32, u32)> = HashSet::new();
-    for _ in 0..20_000 {
-        let r = xorshift(&mut s);
-        let pid = 100 + (r % 6) as u32;
-        match (r >> 8) % 10 {
-            0..=5 if !ended.contains(&pid) => {
-                if let Some(k) = SOCKETS.open(pid, Kind::Stream) {
-                    assert!(seen.insert((k.pid, k.handle)), "a key handed out twice");
-                    open.push(k);
-                }
-            }
-            6..=7 if !open.is_empty() => {
-                let k = open.swap_remove((r >> 16) as usize % open.len());
-                assert!(SOCKETS.close(k));
-            }
-            8 => {
-                ended.insert(pid);
-            }
-            _ => {
-                let gone = SOCKETS.take_dead(|p| !ended.contains(&p));
-                assert!(gone.iter().all(|g| ended.contains(&g.key.pid)));
-                open.retain(|k| !ended.contains(&k.pid));
-                ended.clear();
-            }
-        }
-        assert!(open.len() <= TABLE_CAP);
-        for p in 100..106 {
-            assert!(open.iter().filter(|k| k.pid == p).count() <= PER_PID_MAX);
-        }
     }
 }
