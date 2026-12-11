@@ -21,6 +21,7 @@ use alloc::vec::Vec;
 
 use nonos_scene::drive::Drive;
 use nonos_scene::{Cell, Inputs, Renderer};
+use nonos_toolkit::design::city_theme::CityTheme;
 
 pub struct World {
     /// The world is in front; the tabs of the shell are behind it.
@@ -43,4 +44,7 @@ pub struct World {
     pub(super) rooms: super::rooms::Rooms,
     pub(super) work: super::work::Work,
     pub dmg: super::damage::Damage,
+    /// The theme the street is graded in (design::city_theme), or None for
+    /// the colours of the street.
+    pub grade: Option<&'static CityTheme>,
 }

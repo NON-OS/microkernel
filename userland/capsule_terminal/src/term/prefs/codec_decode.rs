@@ -28,7 +28,7 @@ const CURSOR_COUNT: u8 = 4;
 /// keeps naming the profile that was saved.
 const SYSTEM_FIRST: u16 = 3;
 const RAILS_MASK: u8 = 0b11;
-const WORLD_MASK: u8 = 0b11;
+const WORLD_MASK: u8 = 0b111;
 
 pub fn decode(b: &[u8]) -> Prefs {
     if b.len() < HEAD {

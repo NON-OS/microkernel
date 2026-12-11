@@ -23,8 +23,9 @@ use super::{book, damage, guide, panel, rooms, shop, taps, timing, work, World};
 
 impl World {
     /// A world whose walkthrough was `walked` before, in front unless the
-    /// window was last left in the shell (`shell`).
-    pub fn new(walked: bool, shell: bool) -> World {
+    /// window was last left in the shell (`shell`), graded in glacier unless
+    /// the user chose the colours of the street (`plain`).
+    pub fn new(walked: bool, shell: bool, plain: bool) -> World {
         World {
             on: !shell,
             scene: None,
@@ -44,6 +45,7 @@ impl World {
             rooms: rooms::Rooms::default(),
             work: work::Work::default(),
             dmg: damage::Damage::default(),
+            grade: super::look::grade(plain),
         }
     }
 

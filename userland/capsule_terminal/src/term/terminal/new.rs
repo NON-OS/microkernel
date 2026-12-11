@@ -57,7 +57,7 @@ impl Terminal {
             whole_owed: false,
             started_ms: mk_time_millis(),
             handed_due_ms: 0,
-            world: crate::world::World::new(prefs.world & 1 != 0, prefs.world & 2 != 0),
+            world: crate::world::World::new(prefs.world & 1 != 0, prefs.world & 2 != 0, prefs.world & 4 != 0),
         }
     }
 }

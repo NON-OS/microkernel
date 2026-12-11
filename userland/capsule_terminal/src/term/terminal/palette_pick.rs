@@ -55,6 +55,7 @@ impl Terminal {
             }
             Some(Action::ToggleMonitor) => self.monitor_flip(),
             Some(Action::ChangeTheme) => self.theme_next(),
+            Some(Action::WorldLook) => self.world_look(),
             Some(Action::Split) => self.split_toggle(),
         }
     }

@@ -30,7 +30,8 @@ pub struct Prefs {
     pub rails: u8,
     /// The flags of the world: bit 0 is set once its walkthrough is finished or
     /// skipped, so it is shown on a first start only; bit 1 while the
-    /// window was last left in the shell, so it opens there again.
+    /// window was last left in the shell, so it opens there again; bit 2
+    /// when the user chose the colours of the street over glacier.
     pub world: u8,
     pub projects: [Project; MAX_PROJECTS],
     pub project_count: u8,

@@ -33,6 +33,7 @@ mod handoff;
 mod held;
 mod keys;
 mod log;
+mod look;
 mod new;
 mod paint;
 pub(in crate::world) mod panel;

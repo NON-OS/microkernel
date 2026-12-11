@@ -50,8 +50,7 @@ impl World {
             {
                 for (x, c) in cells() {
                     let at = (x * adv).clamp(left, right) - left;
-                    let rgb = c.px[part];
-                    let argb = 0xff00_0000 | u32::from_be_bytes([0, rgb[0], rgb[1], rgb[2]]);
+                    let argb = self.ink(c.px[part]);
                     let end = (at + adv).min(span.len());
                     span[at..end].fill(argb);
                 }
@@ -64,7 +63,7 @@ impl World {
             }
             for (x, c) in cells().filter(|(_, c)| c.ch != b' ') {
                 let (px, py) = (x as u32 * m.adv, y as u32 * m.lh);
-                let argb = 0xff00_0000 | u32::from_be_bytes([0, c.rgb[0], c.rgb[1], c.rgb[2]]);
+                let argb = self.ink(c.rgb);
                 glyph(fb, px, py, c.ch as char, argb, m.px);
                 if c.bold {
                     glyph(fb, px + 1, py, c.ch as char, argb, m.px);

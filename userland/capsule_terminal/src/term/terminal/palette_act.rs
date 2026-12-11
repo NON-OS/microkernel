@@ -47,6 +47,15 @@ impl Terminal {
         EventOutcome::Repaint
     }
 
+    /// The look of the street, glacier or its own colours. A preference, kept in
+    /// the record world flags like the side the window was left on.
+    pub(super) fn world_look(&mut self) -> EventOutcome {
+        let plain = u8::from(self.world.flip_look()) << 2;
+        self.prefs.world = self.prefs.world & !4 | plain;
+        self.prefs_dirty = true;
+        EventOutcome::Repaint
+    }
+
     /// The theme picker, open on the theme in use (`theme` with no name).
     pub(super) fn theme_next(&mut self) -> EventOutcome {
         let pick = crate::term::theme_pick::Pick::open(self.theme, choice::COUNT);

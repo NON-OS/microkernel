@@ -41,6 +41,16 @@ fn out_of_range_values_are_clamped() {
     assert!(got.rails <= 0b11, "rails {:#04b} out of range", got.rails);
 }
 
+/// The flags of the world keep the look of the street (bit 2) beside the walkthrough
+/// and the side the window was left on, and drop the bits no flag names.
+#[test]
+fn the_world_flags_keep_the_street_look_and_drop_the_rest() {
+    let got = decode(&encode(&Prefs { world: 0xFF, ..Prefs::default() }));
+    assert_eq!(got.world, 0b111);
+    assert_eq!(decode(&encode(&Prefs { world: 0b100, ..Prefs::default() })).world, 0b100);
+    assert_eq!(Prefs::default().world & 0b100, 0, "glacier is the default look");
+}
+
 /// The slot table is fixed, and the file is untrusted: a count or a length past
 /// the table must be clamped rather than indexed.
 #[test]
