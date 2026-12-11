@@ -26,7 +26,7 @@ use crate::failed::Failed;
 use crate::pure::boot::{profile, unconfined};
 use crate::pure::records::{records, Ragged};
 use crate::pure::smbios;
-use crate::read::{bench, boot, cpu, devices, kernel};
+use crate::read::{bench, boot, cpu, devices, kernel, tpm};
 
 const REPORT_ROOM: usize = 64 * 1024;
 const GIT_SHA: &[u8] = env!("HWREPORT_GIT_SHA").as_bytes();
@@ -41,6 +41,7 @@ pub fn report(bench_buf: &mut [u8]) -> Result<Vec<u8>, Failed> {
     }
     let log = kernel::log_tail().map_err(Failed::LogTail)?;
     let pci = devices::pci().map_err(Failed::Devices)?;
+    let tpm = tpm::tpm().map_err(Failed::Tpm)?;
 
     let mut out = vec![0u8; REPORT_ROOM];
     let mut r = Report::new(&mut out, GIT_SHA, profile(flags), unconfined(flags));
@@ -57,6 +58,9 @@ pub fn report(bench_buf: &mut [u8]) -> Result<Vec<u8>, Failed> {
     }
     if let Some(c) = cpu::cpu() {
         r.cpu(&c);
+    }
+    if let Some(t) = tpm {
+        r.tpm(&t);
     }
     for b in bench::memory(bench_buf).into_iter().flatten() {
         r.bench(&b);

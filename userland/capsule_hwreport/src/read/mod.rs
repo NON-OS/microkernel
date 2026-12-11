@@ -21,3 +21,4 @@ pub mod boot;
 pub mod cpu;
 pub mod devices;
 pub mod kernel;
+pub mod tpm;

@@ -26,5 +26,5 @@ pub fn line(tail: &[u8]) -> Option<&[u8]> {
         Some(end) => &tail[..end],
         None => return None,
     };
-    whole.split(|b| *b == b'\n').filter(|l| l.starts_with(PREFIX)).next_back()
+    whole.split(|b| *b == b'\n').rfind(|l| l.starts_with(PREFIX))
 }

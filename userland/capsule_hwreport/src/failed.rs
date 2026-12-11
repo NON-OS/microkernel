@@ -41,6 +41,8 @@ pub enum Failed {
     CensusNotSaid,
     LogTail(i64),
     Devices(i64),
+    /// The TPM answered MkTpmVendor with something other than its words.
+    Tpm(i64),
     /// The machine would not quote: no TPM, or the registry incomplete. The
     /// kernel gives the one answer for both on purpose.
     Quote(i64),
@@ -55,9 +57,11 @@ impl Failed {
             Failed::Argv(_) | Failed::Args(_) | Failed::SealToTerminal => 2,
             Failed::Heap => 3,
             Failed::ProcStat(_) | Failed::Acpi(_) | Failed::AcpiRagged(_) => 4,
-            Failed::Census(_) | Failed::CensusNotSaid | Failed::LogTail(_) | Failed::Devices(_) => {
-                4
-            }
+            Failed::Census(_)
+            | Failed::CensusNotSaid
+            | Failed::LogTail(_)
+            | Failed::Devices(_)
+            | Failed::Tpm(_) => 4,
             Failed::Quote(_) | Failed::QuoteLength(_) => 5,
             Failed::Bundle(_) => 6,
             Failed::Output(_) => 7,
@@ -83,6 +87,7 @@ impl Failed {
             | Failed::Census(e)
             | Failed::LogTail(e)
             | Failed::Devices(e)
+            | Failed::Tpm(e)
             | Failed::Quote(e)
             | Failed::Output(e) => Some(*e),
             Failed::AcpiRagged(n) | Failed::QuoteLength(n) => i64::try_from(*n).ok(),
@@ -104,6 +109,7 @@ impl Failed {
             Failed::CensusNotSaid => "the boot census has not been said yet",
             Failed::LogTail(_) => "the kernel would not give the boot log",
             Failed::Devices(_) => "the broker would not list the devices",
+            Failed::Tpm(_) => "the kernel would not give the TPM's maker",
             Failed::Quote(_) => "the machine would not quote the report",
             Failed::QuoteLength(_) => "the quote came back longer than its buffer",
             Failed::Bundle(_) => "the receipt would not assemble",
