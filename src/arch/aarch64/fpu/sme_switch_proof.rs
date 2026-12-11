@@ -45,8 +45,10 @@ pub(super) fn run(layout: &SmeLayout) {
 /// As `run` says of the areas.
 unsafe fn two_tasks(l: &SmeLayout, a: &mut FpSimdSlot, b: &mut FpSimdSlot) -> (bool, bool) {
     let n = l.size();
-    let (a_was, b_was) =
-        (Saved { svcr: SVCR_SM | SVCR_ZA, fpsr: FPSR }, Saved { svcr: SVCR_SM, fpsr: 0 });
+    let (a_was, b_was) = (
+        Saved { svcr: SVCR_SM | SVCR_ZA, fpsr: FPSR, fpcr: 0 },
+        Saved { svcr: SVCR_SM, fpsr: 0, fpcr: 0 },
+    );
     // SAFETY: the areas are statics only the proof touches (this fn
     // contract); `first_use` opened SME and FP/SIMD before each load, and
     // each move covers `l`, which fits an area.

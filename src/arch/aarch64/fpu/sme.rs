@@ -66,8 +66,9 @@ pub unsafe fn save(area: *mut u8, layout: &SmeLayout) -> Saved {
     // only with the SVCR bit it needs set.
     unsafe {
         let svcr = aarch64_sme_svcr_read();
-        let fpsr: u64;
+        let (fpsr, fpcr): (u64, u64);
         asm!("mrs {}, S3_3_C4_C4_1", out(reg) fpsr, options(nomem, nostack));
+        asm!("mrs {}, S3_3_C4_C4_0", out(reg) fpcr, options(nomem, nostack));
         let p = parts(svcr, layout);
         if p.z_and_p {
             aarch64_sme_store_zp(area.add(layout.z()));
@@ -79,12 +80,12 @@ pub unsafe fn save(area: *mut u8, layout: &SmeLayout) -> Saved {
             aarch64_sme_store_zt0(area.add(layout.zt0()));
         }
         aarch64_sme_svcr_write(0);
-        Saved { svcr, fpsr }
+        Saved { svcr, fpsr, fpcr }
     }
 }
 
 /// Turn on what `saved.svcr` says, load those parts from `area`, then put
-/// the FPSR back. Runs after the FP/SIMD restore, whose Q registers the Z
+/// the FPCR and FPSR back. Runs after the FP/SIMD restore, whose Q registers the Z
 /// registers overlay.
 ///
 /// # Safety
@@ -105,6 +106,7 @@ pub unsafe fn restore(area: *const u8, layout: &SmeLayout, saved: Saved) {
         if p.zt0 {
             aarch64_sme_load_zt0(area.add(layout.zt0()));
         }
+        asm!("msr S3_3_C4_C4_0, {}", in(reg) saved.fpcr, options(nomem, nostack));
         if p.z_and_p {
             asm!("msr S3_3_C4_C4_1, {}", in(reg) saved.fpsr, options(nomem, nostack));
         }

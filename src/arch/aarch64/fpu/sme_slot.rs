@@ -45,7 +45,7 @@ impl SmeSlot {
         SmeSlot {
             area: None,
             layout: None,
-            saved: Saved { svcr: 0, fpsr: 0 },
+            saved: Saved { svcr: 0, fpsr: 0, fpcr: 0 },
             open: false,
             live: false,
             tpidr2: 0,
@@ -95,6 +95,6 @@ pub struct SmeHeld {
 
 impl SmeHeld {
     pub const fn empty() -> Self {
-        SmeHeld { area: None, saved: Saved { svcr: 0, fpsr: 0 }, live: false, tpidr2: 0 }
+        SmeHeld { area: None, saved: Saved { svcr: 0, fpsr: 0, fpcr: 0 }, live: false, tpidr2: 0 }
     }
 }

@@ -23,7 +23,7 @@ use super::sme_layout::Saved;
 use super::sme_slot::{SmeHeld, SmeSlot};
 use crate::proofs::proofs_4::ipc_wipe::watch::allocs_during;
 
-const SAVED: Saved = Saved { svcr: 0b11, fpsr: 0x1F };
+const SAVED: Saved = Saved { svcr: 0b11, fpsr: 0x1F, fpcr: 0x0080_0000 };
 
 /// A thread mid-SME, as `out` leaves it: an area holding live state.
 fn mid_sme() -> (SmeSlot, *mut u8) {

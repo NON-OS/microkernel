@@ -91,9 +91,9 @@ unsafe fn round_trips(layout: &SmeLayout) -> (bool, bool, bool) {
         for (i, byte) in pat.0[..n].iter_mut().enumerate() {
             *byte = (i % 251) as u8 + 1;
         }
-        restore(pat.0.as_ptr(), layout, Saved { svcr: both, fpsr: FPSR });
+        restore(pat.0.as_ptr(), layout, Saved { svcr: both, fpsr: FPSR, fpcr: 0 });
         let first = save(a.0.as_mut_ptr(), layout);
-        let held = first == (Saved { svcr: both, fpsr: FPSR }) && a.0[..n] == pat.0[..n];
+        let held = first == (Saved { svcr: both, fpsr: FPSR, fpcr: 0 }) && a.0[..n] == pat.0[..n];
 
         b.0[..n].fill(0xa5);
         // Entering both modes again zeroes Z, P, ZA and ZT0.
