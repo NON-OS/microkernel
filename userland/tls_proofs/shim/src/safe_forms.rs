@@ -17,8 +17,6 @@
 //! libc safe forms of the calls this stand-in fakes, each on the
 //! the raw call of stand-in, under the names and paths libc gives them.
 
-#![allow(dead_code, clippy::all)]
-
 pub fn ipc_call(e: u64, q: &[u8], r: &mut [u8], t: u64) -> i64 {
     match t {
         0 => crate::mk_ipc_call(e, q.as_ptr(), q.len(), r.as_mut_ptr(), r.len()),

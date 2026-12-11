@@ -17,8 +17,6 @@
 //! libc safe forms of the calls this stand-in fakes, each on the
 //! the raw call of stand-in, under the names and paths libc gives them.
 
-#![allow(dead_code, clippy::all)]
-
 pub fn random_fill(b: &mut [u8]) -> i64 {
     crate::crypto_random(b.as_mut_ptr(), b.len())
 }

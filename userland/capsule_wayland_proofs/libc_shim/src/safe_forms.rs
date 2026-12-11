@@ -17,8 +17,6 @@
 //! libc safe forms of the calls this stand-in fakes, each on the
 //! the raw call of stand-in, under the names and paths libc gives them.
 
-#![allow(dead_code, clippy::all)]
-
 pub fn ipc_recv_from(e: u64, b: &mut [u8], t: u64, s: &mut u32, _q: Option<&mut u64>) -> i64 {
     crate::mk_ipc_recv_from(e, b.as_mut_ptr(), b.len(), t, s)
 }

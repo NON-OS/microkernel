@@ -17,8 +17,6 @@
 //! libc safe forms of the calls this stand-in fakes, each on the
 //! the raw call of stand-in, under the names and paths libc gives them.
 
-#![allow(dead_code, clippy::all)]
-
 pub mod slice {
     pub mod bytes {
         pub fn debug_line(l: &[u8]) -> i64 {
