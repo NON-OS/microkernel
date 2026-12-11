@@ -69,16 +69,17 @@ impl After for Built {
 }
 
 #[test]
-fn build_delivers_binary_stdout_and_displays_only_stderr() {
+fn build_delivers_binary_stdout_and_displays_diagnostics() {
     let binary = Rc::new(RefCell::new(Vec::new()));
     let mut capture = Capture::then(7, Box::new(Built(Rc::clone(&binary)))).split_by(b"linux");
     let mut out = Output::default();
+    capture.route(b"[LINUX] process 2 exited, status 0\n", &mut out);
     capture.route(&[TAG_STDOUT, 0x7f, b'E', b'L'], &mut out);
     capture.route(&[TAG_STDERR, b'o', b'k'], &mut out);
     capture.route(&[TAG_STDOUT, b'F', 0], &mut out);
     assert!(capture.finish(&mut out, 0));
     assert_eq!(&*binary.borrow(), b"\x7fELF\0");
-    assert_eq!(out.screen, b"ok");
+    assert_eq!(out.screen, b"[LINUX] process 2 exited, status 0\nok");
     assert!(out.errors.is_empty());
 }
 
