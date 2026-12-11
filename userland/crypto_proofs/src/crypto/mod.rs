@@ -49,6 +49,13 @@ pub use crate::hash::sha3;
 pub mod error;
 pub use error::{CryptoError, CryptoResult};
 
+// The kernel zeroing primitive, the function key material is wiped with.
+// Its volatile store is outside the value model of the extraction (Lean sees a
+// write through a raw pointer that leaves the slice as it was), so it is
+// checked here on the code itself: secure_zero_tests.rs and secure_zero_kani.rs.
+#[path = "../../../../src/crypto/core/api/memory.rs"]
+pub mod memory;
+
 // Big integers (RSA) and an entropy shim (RSA/ECDSA keygen, unused by KATs).
 pub mod entropy;
 pub mod util;

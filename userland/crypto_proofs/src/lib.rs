@@ -74,6 +74,8 @@ mod rsa_rng_tests;
 #[cfg(test)]
 mod rsa_tests;
 #[cfg(test)]
+mod secure_zero_tests;
+#[cfg(test)]
 mod sha256_tests;
 #[cfg(test)]
 mod sha3_tests;
@@ -82,3 +84,5 @@ mod sha512_tests;
 
 #[cfg(kani)]
 mod ct_kani;
+#[cfg(kani)]
+mod secure_zero_kani;
