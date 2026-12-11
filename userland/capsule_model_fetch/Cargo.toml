@@ -24,6 +24,8 @@ name = "model-fetch"
 path = "src/main.rs"
 
 [dependencies]
+# The User-Agent every NONOS tool sends (nonos_user_agent).
+nonos_user_agent = { path = "../nonos_user_agent" }
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_cap = { package = "nonos-cap", path = "../nonos_cap" }
 nonos_ed25519 = { path = "../nonos_ed25519" }

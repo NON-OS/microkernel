@@ -24,10 +24,11 @@ use alloc::format;
 use alloc::string::String;
 
 use super::fault::Fault;
+use nonos_user_agent::TOOL;
 
 pub fn request(host: &str, path: &str, from: u64) -> String {
     format!(
-        "GET {path} HTTP/1.1\r\nHost: {host}\r\nUser-Agent: nonos-model-fetch\r\n\
+        "GET {path} HTTP/1.1\r\nHost: {host}\r\nUser-Agent: {TOOL}\r\n\
          Accept: */*\r\nAccept-Encoding: identity\r\nRange: bytes={from}-\r\n\
          Connection: close\r\n\r\n"
     )

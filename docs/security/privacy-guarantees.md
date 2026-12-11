@@ -8,7 +8,7 @@ What NONOS promises about leaving no trace and leaking nothing. Each promise nam
 
 No claim is rounded up. Where a promise does not hold, this page says so and names the open work.
 
-The network and amnesic rows marked 2026-10-25 refer to the image §7 names for that day, built at a scratch merge of this branch and privacy/power-off. The other booted rows refer to the development twin of the `standard` profile built from the tree under test, sealed with throwaway keys (`tools/nonos-dev-image --profile standard`, image sha256 `e1b3cff8…5cd011288`). It carries the shipped feature set, with path-only attestation and the development loader. Like `standard`, it has no capsule serial output (see [the feature inventory](../build/feature-inventory.md)). Section 7 says how it was booted, and what the boots did and did not exercise.
+The network and amnesic rows marked 2026-10-25 refer to the image §7 names for that day, built with the privacy and power-off changes together. The other booted rows refer to the development twin of the `standard` profile built from the tree under test, sealed with throwaway keys (`tools/nonos-dev-image --profile standard`, image sha256 `e1b3cff8…5cd011288`). It carries the shipped feature set, with path-only attestation and the development loader. Like `standard`, it has no capsule serial output (see [the feature inventory](../build/feature-inventory.md)). Section 7 says how it was booted, and what the boots did and did not exercise.
 
 ## 1. Nothing persists unless the person chose it
 
@@ -80,7 +80,7 @@ The network and amnesic rows marked 2026-10-25 refer to the image §7 names for 
 
 - **TLS fingerprint.** The TLS ClientHello is NONOS: two cipher suites, five extensions in a fixed order and no ALPN (`userland/nonos_tls/src/client_hello.rs`). Its JA3/JA4 marks every NONOS client to an exit or a server.
 - **Browser headers.** The browser claims Firefox 128 (`capsule_browser/src/browser/http/request.rs`), while its Accept header, HTTP/1.1 and TLS do not match Firefox.
-- **Self-naming User-Agents.** The Linux installer, model fetch, `nox` and the directory fetch of Nym name themselves `nonos…`.
+- **One User-Agent for every tool, not yet one TLS fingerprint.** The Linux installer, model fetch, `nox`, Nym directory fetch and the recon probe each named themselves (`nonos`, `nonos-nym`, ...). They now all send `nonos_user_agent::TOOL`, a curl User-Agent, and `nonos-ci/user_agents.py` fails the static checks on a request header that names NONOS. The header alone no longer says which machine or tool asked, but the TLS ClientHello of each tool still does (TLS fingerprint, above), so a server or exit that reads both can still tell.
 - **DHCP residue.** The DISCOVER matches Windows 10 and 11 on option 55, byte for byte, but not on everything. Its options go out in the order of smoltcp, 53, 61, 57, 55, where Windows sends 53, 61, (50), 12, 60, 55. NONOS sends no hostname (12) or vendor class (60): `MSFT 5.0` would copy Windows a step further, but option 12 names the machine and option 60 the software, and the egress judge fails both (`dhcp-id`). Option 57, which Windows does not send, is smoltcp and stays. What a real Windows 11 capture on the same network would settle, and none was taken: the broadcast flag, the `secs` field, the type of the client identifier, and whether option 116 is sent.
 - **The Nym validator name is sent in the clear.** the directory fetch of the Nym client sends `validator.nymtech.net` as its TLS server name, in the clear, to 92.39.63.14:443 (52 times in the §7 capture). The host is pinned by address and never resolved, but the name shows anyone on the path that this machine uses Nym. Encrypted Client Hello would hide it, and `nonos_tls` has none (`client_hello.rs`).
 
@@ -111,7 +111,7 @@ The manifests these change are re-signed by the next release seal: keyring, logi
 
 ### 2026-10-25, with the current tools
 
-Every run boots one image: the `standard` profile development twin (`tools/nonos-dev-image --profile standard`, throwaway keys, sha256 `b1a79ab1…0e3cd4e`) built at a **scratch merge** of the privacy and power-off work, never pushed (`merge/heads.txt`). QEMU 11.1.1 with OVMF, q35 with an Intel IOMMU (`--lane iommu=intel`): a release image refuses device DMA no IOMMU confines. No KVM, so the CPU was emulated (TCG). Each run lasted 25 minutes and nobody answered first-boot setup. The evidence is in [`privacy-evidence/2026-10-25/merge/`](privacy-evidence/2026-10-25/merge/), with the command line of each run in its `-run.txt`.
+Every run boots one image: the `standard` profile development twin (`tools/nonos-dev-image --profile standard`, throwaway keys, sha256 `b1a79ab1…0e3cd4e`) built with the privacy and power-off changes together. QEMU 11.1.1 with OVMF, q35 with an Intel IOMMU (`--lane iommu=intel`): a release image refuses device DMA no IOMMU confines. No KVM, so the CPU was emulated (TCG). Each run lasted 25 minutes and nobody answered first-boot setup. The evidence is in [`privacy-evidence/2026-10-25/merge/`](privacy-evidence/2026-10-25/merge/).
 
 **Network** (`scripts/no_telemetry_qemu_capture.sh`, the current judge): PASS, exit 0.
 
@@ -127,7 +127,7 @@ Every run boots one image: the `standard` profile development twin (`tools/nonos
 
 ### 2026-10-24, with the tools at (superseded)
 
-These runs booted the image named at the top. **They were judged by the tools as they stood at**: the network judge then read a capture holding both directions (the current one judges the guest egress alone, and FAILs that run `egress.pcap`), and the amnesic check then hashed no system partition and judged no second boot. They stand as history; the runs above replace them. The evidence is in [`privacy-evidence/2026-10-24/`](privacy-evidence/2026-10-24/).
+These runs booted the image named at the top. **They were judged by the tools as they stood at**: the network judge then read a capture holding both directions (the current one judges the guest egress alone, and FAILs that run `egress.pcap`), and the amnesic check then hashed no system partition and judged no second boot. They stand as history; the runs above replace them. The evidence is in `privacy-evidence/2026-10-24/`.
 
 **Network, on other NICs** (the driver lanes, `docs/build/feature-inventory.md`): the same capture with an emulated Intel NIC in place of virtio-net. The e1000e lane passed with 2313 guest frames and the igb lane with 2307, every peer pinned. The usb-net lane is `EMPTY`, not a pass: the guest sent nothing over it. Each lane report and serial console are in the evidence folder as `lane-<A|B|C|E>-report.json` and `lane-<…>-serial.log`, with the two NIC captures as `lane-A-e1000e.pcap` and `lane-B-igb.pcap`. Lanes A to C booted the image named at the top; lane E booted `2f423b3b…`.
 

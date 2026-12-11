@@ -599,6 +599,7 @@ dependencies = [
  "nonos_socket",
  "nonos_tls",
  "nonos_toolkit",
+ "nonos_user_agent",
  "nonos_userland_libc",
  "nonos_vt",
 ]
@@ -626,6 +627,10 @@ dependencies = [
  "nonos_userland_libc",
  "spin",
 ]
+
+[[package]]
+name = "nonos_user_agent"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_userland_libc"

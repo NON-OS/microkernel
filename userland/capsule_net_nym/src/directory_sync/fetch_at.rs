@@ -21,6 +21,7 @@ use nonos_tls::{exchange, rtc_now};
 use super::http::parse;
 use super::tls_io::TcpIo;
 use crate::tcp_client;
+use nonos_user_agent::TOOL;
 
 const HTTPS_PORT: u16 = 443;
 
@@ -38,8 +39,8 @@ pub(super) fn fetch_at(
     crate::trace::say(b"fetch: handshaking");
 
     let request = format!(
-        "GET {} HTTP/1.1\r\nHost: {}\r\nUser-Agent: nonos-nym\r\nAccept: application/json\r\nConnection: close\r\n\r\n",
-        path, host
+        "GET {} HTTP/1.1\r\nHost: {}\r\nUser-Agent: {}\r\nAccept: application/json\r\nConnection: close\r\n\r\n",
+        path, host, TOOL
     );
     let mut io = TcpIo::new(tcp_port, stream);
     /*

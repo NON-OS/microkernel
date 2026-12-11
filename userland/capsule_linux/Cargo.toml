@@ -37,6 +37,8 @@ dev-mirror = []
 install-fast-route = []
 
 [dependencies]
+# The User-Agent every NONOS tool sends (nonos_user_agent).
+nonos_user_agent = { path = "../nonos_user_agent" }
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
 # The NØNOS window frame drawn around the window of a guest (src/linux/wayland/present/frame).

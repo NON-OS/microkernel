@@ -24,6 +24,8 @@ radice-di-prova = []
 traccia = []
 
 [dependencies]
+# The User-Agent every NONOS tool sends (nonos_user_agent).
+nonos_user_agent = { path = "../nonos_user_agent" }
 base64 = { version = "0.22", default-features = false, features = ["alloc"] }
 ed25519-dalek = { version = "3", default-features = false }
 serde_json = "1"

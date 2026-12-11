@@ -437,6 +437,7 @@ dependencies = [
  "nonos_serve_wire",
  "nonos_tls",
  "nonos_toolkit",
+ "nonos_user_agent",
  "nonos_user_files",
  "nonos_userland_libc",
  "nonos_xz",
@@ -538,6 +539,10 @@ dependencies = [
  "nonos_userland_libc",
  "spin",
 ]
+
+[[package]]
+name = "nonos_user_agent"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_user_files"

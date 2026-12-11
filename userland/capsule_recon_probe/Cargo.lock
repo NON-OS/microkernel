@@ -207,10 +207,15 @@ version = "0.1.0"
 dependencies = [
  "base64",
  "ed25519-dalek",
+ "nonos_user_agent",
  "serde_json",
  "sha2 0.10.9",
  "toml",
 ]
+
+[[package]]
+name = "nonos_user_agent"
+version = "0.1.0"
 
 [[package]]
 name = "proc-macro2"

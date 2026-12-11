@@ -19,6 +19,7 @@
 use alloc::vec::Vec;
 
 use crate::term::util::format_u64;
+use nonos_user_agent::TOOL;
 
 pub fn build_put_head(host: &[u8], path: &[u8], len: usize, extra: &[u8]) -> Vec<u8> {
     let mut r = Vec::new();
@@ -26,7 +27,9 @@ pub fn build_put_head(host: &[u8], path: &[u8], len: usize, extra: &[u8]) -> Vec
     r.extend_from_slice(path);
     r.extend_from_slice(b" HTTP/1.1\r\nHost: ");
     r.extend_from_slice(host);
-    r.extend_from_slice(b"\r\nConnection: close\r\nUser-Agent: nonos-nox\r\nContent-Length: ");
+    r.extend_from_slice(b"\r\nConnection: close\r\nUser-Agent: ");
+    r.extend_from_slice(TOOL.as_bytes());
+    r.extend_from_slice(b"\r\nContent-Length: ");
     let mut buf = [0u8; 24];
     let k = format_u64(len as u64, &mut buf);
     r.extend_from_slice(&buf[..k]);

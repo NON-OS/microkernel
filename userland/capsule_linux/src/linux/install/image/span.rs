@@ -8,12 +8,13 @@ use alloc::vec::Vec;
 use core::ops::Range;
 
 use super::super::http_reply::framing;
+use nonos_user_agent::TOOL;
 
 /// The GET for bytes `r` of `path`.
 pub fn request(path: &str, host: &str, r: &Range<u64>) -> String {
     let last = r.end.saturating_sub(1);
     alloc::format!(
-        "GET {path} HTTP/1.1\r\nHost: {host}\r\nUser-Agent: nonos\r\nRange: bytes={}-{last}\r\n\r\n",
+        "GET {path} HTTP/1.1\r\nHost: {host}\r\nUser-Agent: {TOOL}\r\nRange: bytes={}-{last}\r\n\r\n",
         r.start
     )
 }

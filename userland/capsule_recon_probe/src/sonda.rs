@@ -22,6 +22,7 @@ use std::time::{Duration, Instant};
 use sha2::{Digest, Sha256};
 
 use crate::bersaglio::Bersaglio;
+use nonos_user_agent::TOOL;
 
 pub const TEMPO_MASSIMO: Duration = Duration::from_secs(10);
 const RISPOSTA_MASSIMA: usize = 256 * 1024;
@@ -84,7 +85,7 @@ pub fn sonda(b: &Bersaglio) -> Result<Risposta, String> {
         format!("{}:{}", b.indirizzo, b.porta)
     };
     let richiesta = format!(
-        "GET {} HTTP/1.1\r\nHost: {host}\r\nUser-Agent: nonos-recon-probe/0.2\r\nAccept: */*\r\n\
+        "GET {} HTTP/1.1\r\nHost: {host}\r\nUser-Agent: {TOOL}\r\nAccept: */*\r\n\
          Accept-Encoding: identity\r\nConnection: close\r\n\r\n",
         b.percorso
     );

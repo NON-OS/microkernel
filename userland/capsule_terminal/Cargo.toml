@@ -33,6 +33,8 @@ agentproof-headless = []
 line-proofs = []
 
 [dependencies]
+# The User-Agent every NONOS tool sends (nonos_user_agent).
+nonos_user_agent = { path = "../nonos_user_agent" }
 # The shell command LANGUAGE (parse, expand, statement/redirect grammar, route
 # tables, pipe filters, the ShellOut sink), shared with a headless nsh session
 # so both run the same shell. The capsule keeps the GUI pieces and the builtins.

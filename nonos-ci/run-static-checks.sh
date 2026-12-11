@@ -5211,6 +5211,15 @@ else
     fail_with "third_party/minimp3 differs from the hashes PROVENANCE.md pins"
 fi
 
+# No HTTP request names NONOS or one of its tools in its User-Agent: every
+# tool sends nonos_user_agent::TOOL, the browser its own.
+if ua_out="$(python3 nonos-ci/user_agents.py 2>&1)"; then
+    note ok "no request names NONOS in its User-Agent (user_agents)"
+else
+    printf '%s\n' "${ua_out}" >&2
+    fail_with "a request names NONOS in its User-Agent"
+fi
+
 # The IPC peer list of every capsule covers the services its code names, so the
 # kernel refusal of a send outside it never meets a send the code makes
 # (INT-2026-001).

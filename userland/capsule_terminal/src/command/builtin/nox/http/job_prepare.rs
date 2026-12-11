@@ -30,7 +30,7 @@ use crate::term::state::State;
 const USAGE: &[u8] =
     b"usage: http <url>   e.g. http example.com  |  http https://host/path  |  http host:8080";
 const MAX_BODY: usize = 64 * 1024;
-const AGENT: &str = "nonos-terminal";
+use nonos_user_agent::TOOL as AGENT;
 /// What the Direct default costs, said before anything is sent.
 const DIRECT_SEES: &[u8] = b": the far end sees this machine's address";
 

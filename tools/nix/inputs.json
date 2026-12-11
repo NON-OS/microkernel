@@ -4082,6 +4082,7 @@
    "userland/nonos_surface/src/swapchain_damage.rs",
    "userland/nonos_surface/src/swapchain_turns.rs",
    "userland/nonos_tls",
+   "userland/nonos_user_agent",
    "userland/nonos_user_files",
    "userland/openpgp",
    "userland/policy_client",
@@ -4304,6 +4305,7 @@
    "userland/nonos_route_link",
    "userland/nonos_socket",
    "userland/nonos_tls",
+   "userland/nonos_user_agent",
    "userland/policy_client",
    "userland/policy_proto"
   ],
@@ -4469,6 +4471,7 @@
    "userland/nonos_ed25519",
    "userland/nonos_hash",
    "userland/nonos_tls",
+   "userland/nonos_user_agent",
    "userland/route_proof"
   ],
   "md": [],
@@ -4889,7 +4892,8 @@
   "exclude": [],
   "include": [
    ".cargo",
-   "userland/capsule_recon_probe"
+   "userland/capsule_recon_probe",
+   "userland/nonos_user_agent"
   ],
   "md": [],
   "signed": []
@@ -5274,6 +5278,7 @@
    "userland/nonos_surface/src/swapchain_damage.rs",
    "userland/nonos_surface/src/swapchain_turns.rs",
    "userland/nonos_tls",
+   "userland/nonos_user_agent",
    "userland/nonos_vt",
    "userland/policy_client",
    "userland/policy_proto",

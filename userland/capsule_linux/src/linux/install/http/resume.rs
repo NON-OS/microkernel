@@ -35,6 +35,7 @@ use super::part::part;
 use super::route::exchange;
 #[cfg(feature = "dev-mirror")]
 use crate::linux::net::route::is_local;
+use nonos_user_agent::TOOL;
 
 /// Asks after the first, each from where the last one stopped.
 pub const RESUMES: usize = 8;
@@ -79,7 +80,7 @@ fn send(at: &str, port: u16, req: &[u8]) -> Option<Vec<u8>> {
 fn ranged(path: &str, host: &str, from: usize) -> String {
     match from {
         0 => request(path, host),
-        _ => format!("GET {path} HTTP/1.1\r\nHost: {host}\r\nUser-Agent: nonos\r\nRange: bytes={from}-\r\n\r\n"),
+        _ => format!("GET {path} HTTP/1.1\r\nHost: {host}\r\nUser-Agent: {TOOL}\r\nRange: bytes={from}-\r\n\r\n"),
     }
 }
 

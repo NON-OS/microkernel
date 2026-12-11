@@ -325,6 +325,7 @@ dependencies = [
  "nonos_route_link",
  "nonos_socket",
  "nonos_tls",
+ "nonos_user_agent",
  "nonos_userland_libc",
 ]
 
@@ -383,6 +384,10 @@ dependencies = [
  "p256",
  "sha2",
 ]
+
+[[package]]
+name = "nonos_user_agent"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_userland_libc"

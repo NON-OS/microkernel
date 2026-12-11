@@ -29,6 +29,7 @@ use super::direct::direct;
 use super::route::exchange;
 #[cfg(feature = "dev-mirror")]
 use crate::linux::net::route::is_local;
+use nonos_user_agent::TOOL;
 
 /// Enough for the largest package index, or a pinned content tar holding a
 /// program up to PROGRAM_MAX with its data; a reply beyond it is refused
@@ -62,7 +63,7 @@ pub fn get_as(at: &str, port: u16, host: &str, path: &str) -> Option<Vec<u8>> {
 
 /// The GET for `path`, with `host` as the Host line, kept open (keep.rs).
 pub fn request(path: &str, host: &str) -> String {
-    format!("GET {path} HTTP/1.1\r\nHost: {host}\r\nUser-Agent: nonos\r\n\r\n")
+    format!("GET {path} HTTP/1.1\r\nHost: {host}\r\nUser-Agent: {TOOL}\r\n\r\n")
 }
 
 /// The serial line for what a GET to `at` brought.
