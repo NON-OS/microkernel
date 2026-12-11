@@ -15,6 +15,7 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """Which tests run, and why each other one does not."""
 
+from hashlib import sha256
 import re
 from pathlib import Path
 
@@ -89,10 +90,11 @@ def choose(libcxx):
     the tree `libcxx` (libcxx/), each list in path order."""
     libcxx = Path(libcxx)
     run, skip = [], []
+    used = set()
     for src in sorted((libcxx / "test/std").rglob("*.pass.cpp")):
         if src.name.endswith(".compile.pass.cpp"):
             continue
-        name = str(src.relative_to(libcxx / "test"))[: -len(".pass.cpp")]
+        name = src.relative_to(libcxx / "test").as_posix()[: -len(".pass.cpp")]
         text = src.read_text(errors="replace")
         try:
             verdict, what = decide(text, libcxx)
@@ -101,7 +103,13 @@ def choose(libcxx):
         if verdict == "skip":
             skip.append((name, what))
             continue
-        ident = "t_" + re.sub(r"[^A-Za-z0-9]", "_", name)
+        # Operator paths can share a readable prefix. The full path also
+        # names the object file, so keep the symbol bounded and distinct.
+        prefix = re.sub(r"[^A-Za-z0-9]", "_", name).lower()[:48]
+        ident = f"t_{prefix}_{sha256(name.encode()).hexdigest()}"
+        if ident in used:
+            raise Error(f"{name}: duplicate test identifier {ident}")
+        used.add(ident)
         module, flags = what
         run.append((name, ident, 1 if THREADS.search(text) else 0, module, flags))
     return run, skip
