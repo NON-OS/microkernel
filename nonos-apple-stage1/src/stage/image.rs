@@ -65,11 +65,14 @@ pub(super) fn load(
     ram_base: u64,
     ram_end: u64,
     avoid: &[(u64, u64)],
+    window: Option<(u64, u64)>,
 ) -> u64 {
     let Ok(layout) = kernel_load::read(kernel) else { stop(con, Stop::KernelUnplaceable) };
-    let Some(placed) = kernel_load::place(&layout, top, ram_base, ram_end, avoid) else {
-        stop(con, Stop::NoKernelRoom)
-    };
+    // Inside the execute window when one is named (an Apple core runs code
+    // only there once its MMU is on), else where the loader places it.
+    let inside = window.and_then(|(lo, hi)| kernel_load::place(&layout, lo, ram_base, hi, avoid));
+    let placed = inside.or_else(|| kernel_load::place(&layout, top, ram_base, ram_end, avoid));
+    let Some(placed) = placed else { stop(con, Stop::NoKernelRoom) };
     cpu::invalidate(placed.block, placed.end);
     for (to, from, file, zero) in kernel_load::writes(&layout, &placed) {
         // SAFETY: `read` held each segment file bytes inside `kernel` and
@@ -91,7 +94,7 @@ pub(super) fn load(
         c.hex(placed.load);
         c.write(b", entry ");
         c.hex(placed.entry);
-        c.write(b"\n");
+        c.write(if inside.is_some() { b", in the execute window\n" } else { b"\n" });
     }
     show(con);
     #[cfg(feature = "semihosting")]

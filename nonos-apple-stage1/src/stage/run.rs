@@ -74,6 +74,7 @@ pub fn run(args_at: u64, base: u64) -> ! {
             b.args.phys_base,
             ram_end,
             &avoid,
+            (cuts[11] > cuts[10]).then_some((cuts[10], cuts[11])),
         );
         let h = Handing {
             args: &b.args,
