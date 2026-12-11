@@ -30,6 +30,7 @@ target/nonos_musl-%/nonos-cc: userland/nonos_musl/build.sh userland/nonos_musl/n
 NONOS_NATIVE_CHECKS := userland/nonos_libcxx/test/check-native.sh:nonos_libcxx@
 NONOS_NATIVE_CHECKS += userland/nonos_js/test/check-native.sh:nonos_js@
 NONOS_NATIVE_CHECKS += userland/nonos_wasm/check-native.sh:nonos_wasm@
+NONOS_NATIVE_CHECKS += userland/nonos_cpython/test/check-native.sh:nonos_cpython@
 .PHONY: nonos-mk-native-check
 nonos-mk-native-check: | $(NONOS_MUSL_CC) target/nonos_musl-aarch64/nonos-cc
 	@for arch in x86_64 aarch64; do suffix=; [ $$arch = x86_64 ] || suffix=-$$arch; \

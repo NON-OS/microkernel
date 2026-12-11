@@ -6,8 +6,9 @@
 # libraries its modules link (zlib, OpenSSL, sqlite, libffi, xz, bzip2,
 # zstd) built for NONOS, then CPython itself.
 #
-#   userland/nonos_cpython/build.sh [out-dir [arch]]  (default target/nonos_cpython, x86_64)
-#
+#   userland/nonos_cpython/build.sh [out-dir [arch]]
+# arch is x86_64 (the default, out-dir target/nonos_cpython) or aarch64
+# (target/nonos_cpython-aarch64).
 # It needs userland/nonos_musl/build.sh to have run for the same arch
 # (target/nonos_musl, or target/nonos_musl-<arch> past x86_64), or NONOS_CC
 # naming its nonos-cc. CPYTHON_TARBALL, ZLIB_TARBALL,
@@ -25,16 +26,16 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-OUT="${1:-$ROOT/target/nonos_cpython}"
 # The machine: x86_64 (the default) or aarch64, as the C library is built.
 ARCH="${2:-x86_64}"
 case "$ARCH" in
-	x86_64) MUSL_DIR=nonos_musl ;;
-	aarch64) MUSL_DIR=nonos_musl-aarch64 ;;
+	x86_64) SUFFIX="" ;;
+	aarch64) SUFFIX="-aarch64" ;;
 	*) echo "build.sh: no port for $ARCH (x86_64, aarch64)" >&2; exit 2 ;;
 esac
+OUT="${1:-$ROOT/target/nonos_cpython$SUFFIX}"
 TRIPLE="$ARCH-unknown-linux-musl"
-CC_NONOS="${NONOS_CC:-$ROOT/target/$MUSL_DIR/nonos-cc}"
+CC_NONOS="${NONOS_CC:-$ROOT/target/nonos_musl$SUFFIX/nonos-cc}"
 # Both made absolute: the steps below run from inside the trees they build.
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
@@ -244,28 +245,17 @@ mkdir -p "$OUT/bin" "$OUT/lib"
 # Python/*.c sources compile into), and python where it does not (Linux, Nix).
 EXE="$B/python.exe"
 [ -f "$EXE" ] || EXE="$B/python"
+# Native or not built: a static PIE for $ARCH with only relative relocations,
+# every trap into the kernel (syscall, or svc on aarch64) in the C library.
+rm -f "$OUT/bin/cpython"
+bash "$ROOT/tools/nonos-native-check" program "$ARCH" "$EXE" "$(dirname "$CC_NONOS")"
 llvm-strip -o "$OUT/bin/cpython" "$EXE"
 V="$("$HOSTPY" -c 'import sys; print("%d%d" % sys.version_info[:2])')"
 "$HOSTPY" -I "$ROOT/tools/nonos-python-stdlib-zip" "$SRC" "$B" "$ROOT" "$OUT/lib/python$V.zip" "$B"
 # The test suite, as one zip the store can carry (it holds at most 512
 # entries, and Lib/test is some 1700 files), and nonos_regrtest.py, which
 # unpacks it under /tmp on its first run and runs it.
-"$HOSTPY" -I - "$SRC/Lib" "$OUT/lib/python$V-tests.zip" <<'EOF'
-import os, sys, zipfile
-lib, out = sys.argv[1], sys.argv[2]
-names = []
-for root, dirs, files in os.walk(os.path.join(lib, "test")):
-    dirs[:] = sorted(d for d in dirs if d != "__pycache__")
-    names += [os.path.join(root, f) for f in sorted(files) if not f.endswith(".pyc")]
-with zipfile.ZipFile(out + ".part", "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-    for path in names:
-        info = zipfile.ZipInfo(os.path.relpath(path, lib), (2026, 9, 30, 0, 0, 0))
-        info.compress_type = zipfile.ZIP_DEFLATED
-        info.external_attr = 0o644 << 16
-        z.writestr(info, open(path, "rb").read())
-os.replace(out + ".part", out)
-print(f"{out}: {len(names)} files")
-EOF
+"$HOSTPY" -I "$HERE/tests_zip.py" "$SRC/Lib" "$OUT/lib/python$V-tests.zip"
 cp "$HERE/nonos_regrtest.py" "$OUT/lib/nonos_regrtest.py"
 # The directory of the suite on the path of every interpreter as it starts,
 # subinterpreters included: those take their path from the start-up
@@ -284,31 +274,8 @@ printf '%s\n' /tmp/p > "$OUT/lib/nonos-regrtest.pth"
 # libpython and no interpreter file (the interpreter is the tool.cpython
 # capsule), so the entries naming them go.
 mkdir -p "$OUT/lib/python${PY%.*}"
-"$HOSTPY" -I - "$SRC/Include/patchlevel.h" "$B/$(cat "$B/pybuilddir.txt")/build-details.json" \
-	"$OUT/lib/python${PY%.*}/build-details.json" "$ARCH" <<'EOF'
-import json, re, sys
-header, src, dst, arch = sys.argv[1:]
-h = open(header, encoding="utf-8").read()
-def define(name):
-    return re.search(r"#define\s+%s\s+(\S+)" % name, h).group(1)
-major, minor, micro = (int(define("PY_%s_VERSION" % k)) for k in ("MAJOR", "MINOR", "MICRO"))
-level = define("PY_RELEASE_LEVEL").replace("PY_RELEASE_LEVEL_", "")
-serial = int(define("PY_RELEASE_SERIAL"))
-names = {"ALPHA": ("alpha", 0xA), "BETA": ("beta", 0xB), "GAMMA": ("candidate", 0xC), "FINAL": ("final", 0xF)}
-releaselevel, levelnum = names[level]
-info = {"major": major, "minor": minor, "micro": micro, "releaselevel": releaselevel, "serial": serial}
-d = json.load(open(src, encoding="utf-8"))
-d["platform"] = "nonos-" + arch
-d["language"]["version"] = "%d.%d" % (major, minor)
-d["language"]["version_info"] = info
-d["implementation"]["version"] = dict(info)
-d["implementation"]["hexversion"] = major << 24 | minor << 16 | micro << 8 | levelnum << 4 | serial
-for gone in ("base_interpreter", "c_api", "libpython"):
-    d.pop(gone, None)
-with open(dst, "w", encoding="utf-8") as f:
-    json.dump(d, f, indent=2)
-    f.write("\n")
-EOF
+"$HOSTPY" -I "$HERE/build_details.py" "$SRC/Include/patchlevel.h" "$B/$(cat "$B/pybuilddir.txt")/build-details.json" \
+	"$OUT/lib/python${PY%.*}/build-details.json" "$ARCH"
 # The two files getpath looks for under its /usr prefix: os.py says the
 # standard library is there (the zip, earlier on sys.path, is what imports),
 # and lib-dynload says exec_prefix is; without them every start warns.

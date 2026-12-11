@@ -425,7 +425,7 @@ let
     name = "nonos-upstream-cpython";
     # A NONOS executable: no strip or ELF rewriting beyond what build.sh does.
     dontFixup = true;
-    src = src.paths [ "userland/nonos_musl" "userland/nonos_cpython" "tools/nonos-python-stdlib-zip" ];
+    src = src.paths [ "userland/nonos_musl" "userland/nonos_cpython" "tools/nonos-python-stdlib-zip" "tools/nonos-native-check" "tools/nonos_native_check" ];
     nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.gnumake
       pkgs.perl pkgs.xz pkgs.gzip pkgs.gnupatch pkgs.python314 pkgs.tcl ];
     dontConfigure = true;
