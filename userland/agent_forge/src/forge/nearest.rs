@@ -27,7 +27,7 @@ use std::fs;
 use std::io;
 use std::path::Path;
 
-use super::again::TESTS_FAILED;
+use crate::agents::TESTS_FAILED;
 
 /// How many tests the report in `told` names as failed: the lines that
 /// open with the word FAIL or FAILED (a pytest summary, a shell check) or

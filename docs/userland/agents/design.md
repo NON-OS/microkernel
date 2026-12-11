@@ -107,15 +107,22 @@ The proofs are `posix_tests.rs`, `posix_clean_tests.rs` and
 ## An edit of a file that was put back
 
 A failed attempt is put back to the last green tree and the next one is
-asked for its files whole (`forge/again.rs`). A model that answers with
-an `EDIT:` of the file it last wrote, which the worktree no longer has,
-means that file with the edit. Where the hunks do not apply to the
-worktree and do apply to the file as an earlier attempt of the task left
-it, the latest such file with the edit is what is written
-(`forge/apply_last.rs`): the same bytes as if the model had sent the file
-whole, and held to the same folders. An edit that applies to no attempt
-is no edit, and the coder is told so. The proofs are
-`edit_last_tests.rs`.
+asked for its files whole (`agents/close.rs`, `WHOLE`). A model that
+answers with an `EDIT:` of the file it last wrote, which the worktree no
+longer has, means that file with the edit. Where the hunks do not apply
+to the worktree and do apply to the file as an earlier attempt of the
+task left it, that file with the edit is what is written
+(`forge/apply_last.rs`): of the attempts they apply to, the one whose
+file the coder was shown, else the latest. It is the same bytes as if the
+model had sent the file whole, and held to the same folders. An edit that
+applies to no attempt is no edit, and the coder is told so
+(`edit_last_tests.rs`).
+
+After an attempt that came close, the edit is what is asked for. Close
+is a report that names at least three checks passed and one or two
+failed (`agents/close.rs`, `close`): a small model that writes such a
+file again whole tends to lose a part that was right while it mends the
+part that was wrong (`close_tests.rs`).
 
 ## The tester speaks once
 
