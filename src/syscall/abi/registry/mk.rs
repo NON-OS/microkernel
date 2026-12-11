@@ -61,6 +61,7 @@ pub(super) const ENTRIES: &[AbiEntry] = &[
     e(b"MAEN", SyscallNumber::MkAttestEntries, "MkAttestEntries"),
     e(b"MLOG", SyscallNumber::MkLogTail, "MkLogTail"),
     e(b"MCEN", SyscallNumber::MkBootCensus, "MkBootCensus"),
+    e(b"MTPV", SyscallNumber::MkTpmVendor, "MkTpmVendor"),
     e(b"MAPY", SyscallNumber::MkAttestPolicy, "MkAttestPolicy"),
     e(b"MBTA", SyscallNumber::MkBootAttest, "MkBootAttest"),
     e(b"MDVS", SyscallNumber::MkDeviceSecret, "MkDeviceSecret"),

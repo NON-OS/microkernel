@@ -38,3 +38,8 @@ mod reach_tests;
 mod regs_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+#[path = "../../../../src/security/tpm/vendor_parse.rs"]
+mod vendor_parse;
+#[cfg(test)]
+mod vendor_tests;

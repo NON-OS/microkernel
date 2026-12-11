@@ -48,6 +48,7 @@ use crate::syscall::microkernel::tpm_owner::sys_tpm_owner;
 use crate::syscall::microkernel::workbench_consent::sys_workbench_consent;
 use crate::syscall::microkernel::workbench_of::sys_workbench_of;
 use crate::syscall::microkernel::boot_census::sys_boot_census;
+use crate::syscall::microkernel::tpm_vendor::sys_tpm_vendor;
 use crate::syscall::microkernel::log_tail::sys_log_tail;
 use crate::syscall::microkernel::memory::{sys_mmap, sys_munmap};
 use crate::syscall::microkernel::narrow::u32_arg;
@@ -113,6 +114,7 @@ pub(super) fn handle(nr: u64, a: Args) -> Option<i64> {
         SYS_ATTEST_ENTRIES => sys_attest_entries(a.a0, a.a1),
         SYS_LOG_TAIL => sys_log_tail(a.a0, a.a1),
         SYS_BOOT_CENSUS => sys_boot_census(a.a0, a.a1),
+        SYS_TPM_VENDOR => sys_tpm_vendor(a.a0, a.a1),
         SYS_ATTEST_POLICY => sys_attest_policy(a.a0, a.a1),
         SYS_INSTALL_SOURCE => sys_install_source(a.a0, a.a1, a.a2, a.a3),
         SYS_FOREIGN_SPAWN => sys_foreign_spawn(a.a0, a.a1),

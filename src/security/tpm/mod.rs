@@ -33,6 +33,8 @@ pub mod owner;
 pub mod pcr_extend;
 pub mod quote;
 pub mod random;
+pub mod vendor;
+mod vendor_parse;
 mod resend;
 mod transport;
 

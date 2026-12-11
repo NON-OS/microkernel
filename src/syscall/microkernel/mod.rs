@@ -70,6 +70,7 @@ pub mod dev_grant;
 pub mod local_verify;
 pub mod log_tail;
 pub mod boot_census;
+pub mod tpm_vendor;
 pub mod memory;
 pub mod mmio;
 pub(crate) mod narrow;

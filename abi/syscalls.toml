@@ -70,6 +70,7 @@ MADC = 0x4344414D
 MAEN = 0x4E45414D
 MLOG = 0x474F4C4D
 MCEN = 0x4E45434D
+MTPV = 0x5650544D
 MAIN = 0x4E49414D
 MAIS = 0x5349414D
 MAUN = 0x4E55414D
@@ -1211,6 +1212,11 @@ args = [{name="out_ptr",type="u64",dir="out"},{name="out_len",type="u64",dir="in
 ret  = {type="i64"}
 [desc.MCEN]
 nr   = 0x4E45434D
+caps = ["AttestRead"]
+args = [{name="out_ptr",type="u64",dir="out"},{name="out_len",type="u64",dir="in"}]
+ret  = {type="i64"}
+[desc.MTPV]
+nr   = 0x5650544D
 caps = ["AttestRead"]
 args = [{name="out_ptr",type="u64",dir="out"},{name="out_len",type="u64",dir="in"}]
 ret  = {type="i64"}

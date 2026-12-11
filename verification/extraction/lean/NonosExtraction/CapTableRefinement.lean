@@ -131,6 +131,7 @@ theorem is_allowed_is_the_model (t : Token) (h : t.expires_at_ms = none) (n : Sy
   | .MkAttestEntries => row_MkAttestEntries t h l
   | .MkLogTail => row_MkLogTail t h l
   | .MkBootCensus => row_MkBootCensus t h l
+  | .MkTpmVendor => row_MkTpmVendor t h l
   | .MkAttestPolicy => row_MkAttestPolicy t h l
   | .MkBootAttest => row_MkBootAttest t h l
   | .MkDeviceSecret => row_MkDeviceSecret t h l

@@ -56,7 +56,9 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
          * capability of its own, which the programs that render a receipt hold.
          */
         SyscallNumber::MkAttestEntries | SyscallNumber::MkAcpiMeasured => caps.can_attest_read(),
-        SyscallNumber::MkLogTail | SyscallNumber::MkBootCensus => caps.can_attest_read(),
+        SyscallNumber::MkLogTail | SyscallNumber::MkBootCensus | SyscallNumber::MkTpmVendor => {
+            caps.can_attest_read()
+        }
         /* The witness of the anonymous device proof, for nonos.prove alone. */
         SyscallNumber::MkDeviceSecret => caps.can_device_secret(),
         /* Its boot slots, which narrow down the release: for the prover alone too. */

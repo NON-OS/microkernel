@@ -227,7 +227,11 @@ def abiSyscalls : List (Nat × String × String) := [
   (1280528973, "MRSL", "MkAcpiSlot"),
   (1414349133, "MAMT", "MkAcpiMeasured"),
   (1145848141, "MALD", "MkAcpiLoaded"),
-  (1280590157, "MATL", "MkAcpiThermalLimit")
+  (1280590157, "MATL", "MkAcpiThermalLimit"),
+  (1448105037, "MTPV", "MkTpmVendor"),
+  (1094931277, "MSCA", "MkSendConsentAsk"),
+  (1380143949, "MSCR", "MkSendConsentRedeem"),
+  (1413698381, "MSCT", "MkSendConsentTake")
 ]
 
 /-- `cap_table::is_allowed` as data: (number, requirement) for every number
@@ -441,7 +445,11 @@ def capTable : List (Nat × Req) := [
   (1280528973, (.and (.has 41) .valid)), -- MkAcpiSlot (mk_platform)
   (1414349133, (.and (.has 31) .valid)), -- MkAcpiMeasured (mk)
   (1145848141, (.and (.has 41) .valid)), -- MkAcpiLoaded (mk_platform)
-  (1280590157, (.and (.has 41) .valid)) -- MkAcpiThermalLimit (mk_platform)
+  (1280590157, (.and (.has 41) .valid)), -- MkAcpiThermalLimit (mk_platform)
+  (1448105037, (.and (.has 31) .valid)), -- MkTpmVendor (mk)
+  (1094931277, (.and (.has 31) .valid)), -- MkSendConsentAsk (mk)
+  (1380143949, (.and (.has 31) .valid)), -- MkSendConsentRedeem (mk)
+  (1413698381, (.and (.has 2) .valid)) -- MkSendConsentTake (mk)
 ]
 
 -- Each ABI syscall number by name, for the handlers the model gives an effect.
@@ -653,9 +661,13 @@ def sysMkAcpiSlot : Nat := 1280528973 -- MRSL
 def sysMkAcpiMeasured : Nat := 1414349133 -- MAMT
 def sysMkAcpiLoaded : Nat := 1145848141 -- MALD
 def sysMkAcpiThermalLimit : Nat := 1280590157 -- MATL
+def sysMkTpmVendor : Nat := 1448105037 -- MTPV
+def sysMkSendConsentAsk : Nat := 1094931277 -- MSCA
+def sysMkSendConsentRedeem : Nat := 1380143949 -- MSCR
+def sysMkSendConsentTake : Nat := 1413698381 -- MSCT
 
-/-- Syscalls in the ABI: 208; claimed by the table: 208. -/
-def abiCount : Nat := 208
-def claimedCount : Nat := 208
+/-- Syscalls in the ABI: 212; claimed by the table: 212. -/
+def abiCount : Nat := 212
+def claimedCount : Nat := 212
 
 end Formal.Data
