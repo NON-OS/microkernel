@@ -19,7 +19,8 @@
 //! service, never a Hardened or Air-Gapped boot, never a build without it.
 
 use super::decide::{verdict, Verdict};
-use super::no_iommu_rule::{enters, reason, refusing_boot, wide, Reason};
+use super::no_iommu_refusal::{stops, Needs};
+use super::no_iommu_rule::{enters, reason, refusing_boot, wants_consent, Reason};
 
 const B: [bool; 2] = [false, true];
 
@@ -28,31 +29,56 @@ fn domains() -> [Result<(), bool>; 3] {
 }
 
 #[test]
-fn the_posture_is_taken_built_with_no_unit_and_an_open_boot_and_widened_only_by_consent() {
+fn the_posture_is_taken_only_built_with_no_unit_an_open_boot_and_consent() {
     for built in B {
         for unit in B {
             for refusing in B {
-                let taken = enters(built, unit, refusing);
-                assert_eq!(taken, built && !unit && !refusing);
                 for consent in B {
-                    assert_eq!(
-                        wide(taken, consent),
-                        taken && consent,
-                        "consent widens, never takes"
-                    );
+                    let taken = enters(built, unit, refusing, consent);
+                    assert_eq!(taken, built && !unit && !refusing && consent);
+                    let stops = wants_consent(built, unit, refusing, consent);
+                    assert_eq!(stops, !unit && !refusing && !taken, "taken or stopped, never both");
+                    assert!(!(taken && stops));
                 }
             }
         }
     }
-    assert!(
-        enters(true, false, false),
-        "with no consent the boot goes on, to the allowlist (NKA-2026-030)"
+    assert!(enters(true, false, false, true), "consent gives the allowlist (NKA-2026-030)");
+    assert!(!enters(true, true, false, true), "a unit in service always confines");
+    assert!(!enters(false, false, false, true), "a hardened build has no posture");
+    assert!(!enters(true, false, true, true), "a Hardened boot refuses, consent or not");
+}
+
+/// The boot of every release profile with no unit in service and no
+/// consent: Standard stops on the card that names the consent, the
+/// refusing profiles on their own line (NKA-2026-030).
+fn held(built: bool, agentproof: bool, hardened: bool, air: bool, consent: bool) -> Option<Needs> {
+    let refusing = refusing_boot(hardened, air) || agentproof;
+    let unconsented = wants_consent(built, false, refusing, consent).then_some(Needs::Consent);
+    stops(false, agentproof, hardened, air).or(unconsented)
+}
+
+#[test]
+fn no_consent_on_a_standard_release_boot_is_a_stop() {
+    assert_eq!(held(true, false, false, false, false), Some(Needs::Consent));
+    assert_eq!(held(true, false, false, false, true), None, "consent: the allowlist");
+    assert_eq!(held(false, false, false, false, true), Some(Needs::Consent), "no posture built");
+    assert_eq!(held(true, false, true, false, false), Some(Needs::Hardened));
+    assert_eq!(
+        held(true, false, true, false, true),
+        Some(Needs::Hardened),
+        "consent opens no Hardened"
     );
-    assert!(!enters(true, true, false), "a unit in service always confines");
-    assert!(!enters(false, false, false), "a hardened build has no posture");
-    assert!(!enters(true, false, true), "a Hardened boot refuses");
-    assert!(!wide(true, false), "without the no DMA protection entry, the allowlist alone");
-    assert!(!wide(false, true), "consent opens nothing on a boot that refuses the posture");
+    assert_eq!(held(false, false, false, true, true), Some(Needs::AirGapped));
+    assert_eq!(held(true, true, false, false, true), Some(Needs::AgentProof));
+    for c in [false, true] {
+        for h in B {
+            for a in B {
+                let goes_on = held(true, false, h, a, c).is_none();
+                assert_eq!(goes_on, enters(true, false, refusing_boot(h, a), c), "on means taken");
+            }
+        }
+    }
 }
 
 #[test]

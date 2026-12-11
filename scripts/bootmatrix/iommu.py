@@ -35,10 +35,10 @@ POSTURE = re.compile(r"\[IOMMU\] (\S+) present, enforcing=(\d), unconfined grant
 # The posture each IOMMU QEMU can present must produce: (vendor, enforcing).
 EXPECTED_POSTURE = {"": ("none", "0"), "intel-iommu": ("intel-vt-d", "1"), "amd-iommu": ("amd-vi", "0")}
 # The own line of the no-IOMMU posture, said once when the boot takes it:
-# dma-unconfined with the no DMA protection consent (an emulation loader
-# gives it), dma-allowlist without it (NKA-2026-030).
-TAKEN = re.compile(r"\[IOMMU\] posture=dma-(?:unconfined|allowlist) reason=(\S+) profile=")
-TAILS = (", posture=dma-unconfined", ", posture=dma-allowlist")
+# dma-allowlist, only with the No DMA protection consent (the boot menu, or a
+# dev-qemu loader); without it the boot stops (NKA-2026-030).
+TAKEN = re.compile(r"\[IOMMU\] posture=dma-allowlist reason=(\S+) profile=")
+TAILS = (", posture=dma-allowlist",)
 
 
 def judge(cell, text, reached):
@@ -65,6 +65,26 @@ def judge(cell, text, reached):
             bad.append("no IOMMU in service and no no-IOMMU posture line")
         if postures and not any(t in postures[-1][3] for t in TAILS):
             bad.append("the last posture line does not name the no-IOMMU posture")
+    if cell.iommu == "amd-iommu" and AMD_VI_NAMED not in text:
+        bad.append("kernel never named the AMD-Vi hardware it does not drive")
+    return bad
+
+
+# The stop a boot with no unit in service and no consent must make: the
+# posture refused with consent=0, then the line of the refusal card.
+REFUSED = re.compile(r"\[IOMMU\] posture=refused reason=\S+ profile=\S+ built=\d consent=0")
+STOP = "[FATAL] IOMMU: no IOMMU is confining device DMA"
+
+
+def judge_stop(cell, text):
+    """Every reason a cell that must stop on the refusal card failed to."""
+    bad = []
+    if not REFUSED.search(text):
+        bad.append("no refused posture line with consent=0")
+    if STOP not in text:
+        bad.append("the boot did not stop on the No DMA protection card")
+    if "Capsules spawned" in text or TAKEN.search(text):
+        bad.append("the boot went on with no IOMMU and no consent")
     if cell.iommu == "amd-iommu" and AMD_VI_NAMED not in text:
         bad.append("kernel never named the AMD-Vi hardware it does not drive")
     return bad

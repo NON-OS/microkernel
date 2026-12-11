@@ -25,20 +25,26 @@ from .cell import Cell
 from .device_table import DEVICE_CELLS
 
 
+# With no IOMMU in service a boot stops unless the No DMA protection consent
+# was given, and with it only one storage and one display controller go
+# unconfined (NKA-2026-030). Only the boot menu gives the consent to the
+# standard-qemu loader these cells boot, so every q35 cell runs under VT-d;
+# the two i440fx cells, which cannot carry one, and the AMD-Vi cell, whose
+# unit the kernel does not drive, are the witnesses that such a boot stops.
 CELLS = [
-    Cell("q35-up", "up", "q35", 1),
-    Cell("q35-smp2", "smp", "q35", 2),
-    Cell("q35-smp4", "smp", "q35", 4),
-    Cell("q35-smp8", "smp", "q35", 8),
-    Cell("i440fx-up", "up", "pc", 1),
-    Cell("i440fx-smp4", "smp", "pc", 4),
+    Cell("q35-up", "up", "q35", 1, iommu="intel-iommu"),
+    Cell("q35-smp2", "smp", "q35", 2, iommu="intel-iommu"),
+    Cell("q35-smp4", "smp", "q35", 4, iommu="intel-iommu"),
+    Cell("q35-smp8", "smp", "q35", 8, iommu="intel-iommu"),
+    Cell("i440fx-up", "up", "pc", 1, stops=True),
+    Cell("i440fx-smp4", "smp", "pc", 4, stops=True),
     Cell("q35-iommu-up", "up", "q35", 1, iommu="intel-iommu"),
     Cell("q35-iommu-smp4", "smp", "q35", 4, iommu="intel-iommu"),
-    Cell("q35-amdvi-up", "up", "q35", 1, iommu="amd-iommu"),
+    Cell("q35-amdvi-up", "up", "q35", 1, iommu="amd-iommu", stops=True),
     Cell("q35-iommu-legacy-virtio", "up", "q35", 1, "intel-iommu", usb_block=512, legacy_virtio=True),
-    Cell("q35-kill-reboot", "up", "q35", 1, kill=True),
-    Cell("q35-usb-stick", "smp", "q35", 4, usb_block=512),
-    Cell("q35-usb-stick-4k", "up", "q35", 1, usb_block=4096),
+    Cell("q35-kill-reboot", "up", "q35", 1, iommu="intel-iommu", kill=True),
+    Cell("q35-usb-stick", "smp", "q35", 4, iommu="intel-iommu", usb_block=512),
+    Cell("q35-usb-stick-4k", "up", "q35", 1, iommu="intel-iommu", usb_block=4096),
     *DEVICE_CELLS,
 ]
 

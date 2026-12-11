@@ -8314,6 +8314,7 @@
    "linker.ld",
    "linker_aarch64.ld",
    "linker_riscv64.ld",
+   "nonos-bootloader/Cargo.toml",
    "nonos-bootloader/src/boot_entry/vars.rs",
    "nonos-bootloader/src/bootmenu/run.rs",
    "nonos-bootloader/src/display/gop/refusal_word.rs",

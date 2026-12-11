@@ -37,6 +37,12 @@ pub(super) fn hold(needs: Needs) {
 pub fn stop_if_refused() {
     let held = HELD.load(Ordering::Acquire) as usize;
     if let Some(needs) = held.checked_sub(1).and_then(|at| ALL.get(at)) {
-        crate::boot::stop("IOMMU", needs.line());
+        let line = match needs {
+            Needs::Consent if !super::no_iommu::BUILT => {
+                "No IOMMU is confining device DMA. Enable it in firmware to boot this image."
+            }
+            _ => needs.line(),
+        };
+        crate::boot::stop("IOMMU", line);
     }
 }

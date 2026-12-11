@@ -130,7 +130,7 @@
  {
   "name": "unconsented-goes-on",
   "file": "src/memory/iommu/no_iommu_rule.rs",
-  "old": "    built && !unit_in_service && !refusing_boot && !consent\n",
+  "old": "    !unit_in_service && !refusing_boot && !(built && consent)\n",
   "new": "    false\n",
   "test": "confine_posture::",
   "crate": "userland/kernel_proofs"

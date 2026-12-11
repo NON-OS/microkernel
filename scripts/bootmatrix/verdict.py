@@ -46,6 +46,8 @@ GUARDS = re.compile(r"\[STACK-GUARD\] bsp armed (\d+)/(\d+)")
 
 def judge(cell, text, reached, ending):
     """Every reason the boot fails, in the order a reader would check them."""
+    if cell.stops:
+        return iommu.judge_stop(cell, text)
     bad = []
     if not reached:
         bad.append(f"did not reach readiness: {ending}")

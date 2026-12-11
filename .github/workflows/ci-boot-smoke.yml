@@ -100,7 +100,7 @@ jobs:
         run: nix run .#seal -- --profile qemu
       - name: Boot it
         run: |
-          nix run .#qemu -- --profile qemu --tpm --headless --net off --timeout "$BOOT_TIMEOUT" \
+          nix run .#qemu -- --profile qemu --tpm --headless --net off --lane iommu=intel --timeout "$BOOT_TIMEOUT" \
             --serial target/qemu/serial.log \
             --expect 'Handoff OK' --expect 'Capsules spawned' --expect '\[VFS\] serving, store status ' \
             --expect '\[BOOT-ATTEST\] bootloader measured and enrolled'
@@ -117,7 +117,7 @@ jobs:
       # it leaves: spawned, queued to run, or its own line.
       - name: Boot it from a USB stick
         run: |
-          nix run .#qemu -- --profile qemu --tpm --stick --usb --headless --net off --timeout "$BOOT_TIMEOUT" \
+          nix run .#qemu -- --profile qemu --tpm --stick --usb --headless --net off --lane iommu=intel --timeout "$BOOT_TIMEOUT" \
             --serial target/qemu/serial-usb.log \
             --expect 'Handoff OK' --expect 'Capsules spawned' --expect '\[VFS\] serving, store status ' \
             --expect 'name=driver\.usb_msc0|runqueue_ok:driver\.usb_msc0|\[DRIVER-USB-MSC\] capsule spawned'

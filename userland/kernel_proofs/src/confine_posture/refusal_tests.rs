@@ -27,7 +27,7 @@ fn each_promise_stops_a_boot_with_no_unit() {
     assert_eq!(stops(false, false, false, true), Some(Needs::AirGapped));
     assert_eq!(stops(false, false, true, false), Some(Needs::Hardened));
     assert_eq!(stops(false, true, false, false), Some(Needs::AgentProof));
-    assert_eq!(stops(false, false, false, false), None, "Standard goes on, marked");
+    assert_eq!(stops(false, false, false, false), None, "Standard: the consent decides");
 }
 
 #[test]
@@ -62,7 +62,11 @@ fn each_line_says_who_needs_what_and_why() {
     assert_eq!(Needs::Hardened.line(), format!("hardened{tail}"));
     assert_eq!(Needs::AgentProof.line(), format!("AgentProof{tail}"));
     let consent = Needs::Consent.line();
-    for says in ["devices would reach all memory", "VT-d or AMD-Vi", "Device memory in the boot menu"] {
+    for says in [
+        "devices would reach all memory",
+        "VT-d or AMD-Vi",
+        "red No DMA protection entry of the boot menu",
+    ] {
         assert!(consent.contains(says), "{says}");
     }
 }

@@ -32,33 +32,25 @@ const GPU2: u64 = 13;
 
 #[test]
 fn the_first_storage_controller_goes_unconfined_and_keeps_its_slot() {
-    assert!(admits(true, Some(MASS_STORAGE), None, NVME), "the first one");
-    assert!(admits(true, Some(MASS_STORAGE), Some(NVME), NVME), "its driver restarted");
-    assert!(!admits(true, Some(MASS_STORAGE), Some(NVME), AHCI), "a second one");
+    assert!(admits(Some(MASS_STORAGE), None, NVME), "the first one");
+    assert!(admits(Some(MASS_STORAGE), Some(NVME), NVME), "its driver restarted");
+    assert!(!admits(Some(MASS_STORAGE), Some(NVME), AHCI), "a second one");
 }
 
 #[test]
 fn the_first_display_controller_goes_unconfined_in_its_own_slot() {
     assert_ne!(slot_of(Some(DISPLAY)), slot_of(Some(MASS_STORAGE)), "one slot each");
-    assert!(admits(true, Some(DISPLAY), None, GPU), "the first one, a storage slot taken or not");
-    assert!(admits(true, Some(DISPLAY), Some(GPU), GPU), "its driver restarted");
-    assert!(!admits(true, Some(DISPLAY), Some(GPU), GPU2), "a second one");
+    assert!(admits(Some(DISPLAY), None, GPU), "the first one, a storage slot taken or not");
+    assert!(admits(Some(DISPLAY), Some(GPU), GPU), "its driver restarted");
+    assert!(!admits(Some(DISPLAY), Some(GPU), GPU2), "a second one");
 }
 
 #[test]
 fn no_other_bus_master_goes_unconfined() {
     for class in [NETWORK, SERIAL_BUS, MULTIMEDIA, 0x00, 0x06, 0x0D, 0xFF] {
         assert_eq!(slot_of(Some(class)), None, "class {class:#04x} has no slot");
-        assert!(!admits(true, Some(class), None, NVME), "class {class:#04x}, slot free");
-        assert!(!admits(true, Some(class), Some(NVME), NVME), "class {class:#04x}, its own id");
+        assert!(!admits(Some(class), None, NVME), "class {class:#04x}, slot free");
+        assert!(!admits(Some(class), Some(NVME), NVME), "class {class:#04x}, its own id");
     }
-    assert!(!admits(true, None, None, NVME), "a device the table does not hold");
-}
-
-#[test]
-fn the_no_dma_protection_consent_keeps_the_posture_whole() {
-    for class in [Some(MASS_STORAGE), Some(NETWORK), None] {
-        assert!(admits(false, class, None, NVME));
-        assert!(admits(false, class, Some(AHCI), NVME));
-    }
+    assert!(!admits(None, None, NVME), "a device the table does not hold");
 }

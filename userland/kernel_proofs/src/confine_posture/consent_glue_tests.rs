@@ -17,13 +17,16 @@
 //! The consent to the no-IOMMU posture is that of the person, given at the boot
 //! menu, and nothing a running system does can give it (NKA-2026-030): the
 //! loader keeps it in a firmware variable readable and writable only while
-//! boot services run, sets DMA_CONSENT from that alone, and an emulation
-//! build is the only one that gives it without the menu.
+//! boot services run, sets DMA_CONSENT from that alone, and a development
+//! emulation build (dev-qemu, never sealed for release) is the only one that
+//! gives it without the menu.
 
 const VARS: &str = include_str!("../../../../nonos-bootloader/src/boot_entry/vars.rs");
 const FLAGS: &str = include_str!("../../../../nonos-bootloader/src/handoff/prepare/flags.rs");
 const GATHER: &str = include_str!("../../../../nonos-bootloader/src/handoff/exit/gather.rs");
 const MENU: &str = include_str!("../../../../nonos-bootloader/src/bootmenu/run.rs");
+const LOADER: &str = include_str!("../../../../nonos-bootloader/Cargo.toml");
+const CONFIG: &str = include_str!("../../../../tools/nix/config.nix");
 
 fn body<'a>(text: &'a str, start: &str) -> &'a str {
     let at = text.find(start).unwrap_or_else(|| panic!("{start}"));
@@ -46,9 +49,7 @@ fn only_the_exact_value_one_or_an_emulation_build_consents() {
     assert!(read.contains(
         "EMULATION_CONSENT || read(rt, DMA_CONSENT, &NONOS_VENDOR).as_deref() == Some(&[1u8][..])"
     ));
-    assert!(VARS.contains(
-        "pub const EMULATION_CONSENT: bool = cfg!(any(feature = \"standard-qemu\", feature = \"dev-qemu\"));"
-    ));
+    assert!(VARS.contains("pub const EMULATION_CONSENT: bool = cfg!(feature = \"dev-qemu\");"));
 }
 
 #[test]
@@ -67,4 +68,15 @@ fn the_menu_switches_it_and_shows_what_the_firmware_kept() {
     let pick = &pick[..pick.find("None => {}").expect("its end")];
     assert!(pick.contains("write_dma_consent(rt, !f.dma_consent)"));
     assert!(pick.contains("f.dma_consent = dma_consent(rt);"), "read back, not assumed");
+}
+
+#[test]
+fn no_release_loader_consents_without_the_menu() {
+    // standard-qemu seals the qemu profile with nonos-release: it no longer
+    // consents by build, so only dev-qemu, which nothing seals, does.
+    assert!(!VARS.contains("feature = \"standard-qemu\""));
+    assert!(CONFIG.contains("++ lib.optional (loader != \"dev-qemu\") \"nonos-release\";"));
+    assert!(LOADER.contains("\nstandard-qemu = [\"standard\"]\n"), "no dev-qemu inside");
+    assert!(LOADER.contains("\nproduction = [\"hardened\"]\n"));
+    assert_eq!(LOADER.matches("\"dev-qemu\"").count(), 0, "no feature turns dev-qemu on");
 }

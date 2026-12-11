@@ -43,6 +43,9 @@ class Cell:
     expect: tuple = ()
     # Lines that fail the cell wherever they appear (devices.py).
     forbid: tuple = ()
+    # No IOMMU unit in service and no No DMA protection consent: the boot
+    # must stop on the refusal card before any capsule (iommu.judge_stop).
+    stops: bool = False
 
     def wants_smp_proof(self):
         return self.cpus > 1
