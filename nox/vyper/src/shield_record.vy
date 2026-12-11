@@ -4,17 +4,19 @@
 # Copyright (C) 2026 NONOS Contributors
 """
 @title Shielded transfer records and the batch digest
-@notice A transfer is a fixed 1,730-byte record: eleven 32-byte words, then
+@notice A transfer is a fixed 1,762-byte record: twelve 32-byte words, then
         1,378 bytes of note ciphertext. Its digest is keccak256 of the
         record; the digest D of a batch binds the chained record digests, the
         chain, the pool, the ERC-4337 gas words and the payee. The final
         the only public input of the proof is D (docs/security/private-transfers.md).
-        Values are in units of 10**9 base units, each below 2**62.
+        Values are in units of 10**9 base units, each below 2**62. A record
+        moves value in (a deposit from its counterparty) or out (a payout to
+        it), never both.
 """
 
-WORDS: constant(uint256) = 11
+WORDS: constant(uint256) = 12
 NOTES: constant(uint256) = 1378
-RECORD: constant(uint256) = 1730
+RECORD: constant(uint256) = 1762
 NMAX: constant(uint256) = 32
 VALUE_LIMIT: constant(uint256) = 2**62
 UNIT: constant(uint256) = 10**9
@@ -28,9 +30,10 @@ CM2: constant(uint256) = 160
 FEE: constant(uint256) = 192
 TIP: constant(uint256) = 224
 ASSET: constant(uint256) = 256
-AMOUNT: constant(uint256) = 288
-TO: constant(uint256) = 320
-CIPHER: constant(uint256) = 352
+AMOUNT_IN: constant(uint256) = 288
+AMOUNT_OUT: constant(uint256) = 320
+COUNTERPARTY: constant(uint256) = 352
+CIPHER: constant(uint256) = 384
 
 
 @internal
@@ -48,6 +51,13 @@ def value_ok(v: uint256) -> uint256:
     """A fee, tip or amount, refused at or above 2**62 units."""
     assert v < VALUE_LIMIT, "value range"
     return v
+
+
+@internal
+@pure
+def one_way(amount_in: uint256, amount_out: uint256):
+    """A record deposits or pays out, never both."""
+    assert amount_in == 0 or amount_out == 0, "both ways"
 
 
 @internal

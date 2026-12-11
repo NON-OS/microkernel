@@ -77,11 +77,15 @@ aggregator proves N = 1 alone and submits that.
 
 ### The statement
 
-A transfer is a fixed-size record of 1,730 bytes: eleven words, `root`,
-`nf0`, `nf1`, `cm0`, `cm1`, `cm2`, `fee`, `tip`, `asset`, `amount`, `to`,
-followed by 1,378 bytes of note ciphertext. Its digest is
-`d = keccak256(record)`. The transfer AIR computes `d` over the record
-canonical byte encoding and exposes nothing else.
+A transfer is a fixed-size record of 1,762 bytes: twelve words, `root`,
+`nf0`, `nf1`, `cm0`, `cm1`, `cm2`, `fee`, `tip`, `asset`, `amount_in`,
+`amount_out`, `counterparty`, followed by 1,378 bytes of note ciphertext. A
+record deposits from its counterparty or pays out to it, never both. Its
+digest is `d = keccak256(record)`. The transfer AIR computes `d` over the
+record canonical byte encoding and exposes nothing else. The layout, its
+checks and pinned vectors are `nox/vyper/src/shield_record.vy`,
+`nox/vyper/tests/shield_record.py` and
+`nox/vyper/tests/vectors/shield_record.json`.
 
 The digest of a batch is
 

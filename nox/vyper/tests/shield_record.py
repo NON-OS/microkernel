@@ -8,14 +8,14 @@ the only public input of proof is `batch_digest`."""
 
 from eth_hash.auto import keccak
 
-WORDS = ("root", "nf0", "nf1", "cm0", "cm1", "cm2", "fee", "tip", "asset", "amount", "to")
+WORDS = ("root", "nf0", "nf1", "cm0", "cm1", "cm2", "fee", "tip", "asset", "amount_in", "amount_out", "counterparty")
 NOTES = 1378
 RECORD = 32 * len(WORDS) + NOTES
 NMAX = 32
 VALUE_LIMIT = 2**62
 UNIT = 10**9
-VALUES = ("fee", "tip", "amount")
-ADDRESSES = ("asset", "to")
+VALUES = ("fee", "tip", "amount_in", "amount_out")
+ADDRESSES = ("asset", "counterparty")
 
 
 class RecordError(ValueError):
@@ -23,7 +23,9 @@ class RecordError(ValueError):
 
 
 def encode(rec):
-    """A record as the pool reads it: 11 big-endian words, then the ciphertext."""
+    """A record as the pool reads it: 12 big-endian words, then the ciphertext."""
+    if rec["amount_in"] and rec["amount_out"]:
+        raise RecordError("both ways")
     out = b""
     for name in WORDS:
         v = rec[name]
@@ -63,6 +65,8 @@ def decode(raw):
         else:
             rec[name] = w
     rec["notes"] = raw[32 * len(WORDS) :]
+    if rec["amount_in"] and rec["amount_out"]:
+        raise RecordError("both ways")
     return rec
 
 
