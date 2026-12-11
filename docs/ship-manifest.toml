@@ -1,0 +1,180 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The sections of docs/ that the image carries in the Docs app. One table
+# per section: the directory under docs/, whether it ships, and why. The
+# website reads the same docs/ tree; this file decides only what goes into
+# the image. tools/docs_pack reads it, and a directory under docs/ with no
+# entry here fails the pack, so a new section is a choice and not an
+# accident.
+
+[[section]]
+dir = "."
+title = "Start here"
+ship = true
+reason = "The README pages at the top of docs/ route a reader to every other section."
+
+[[section]]
+dir = "using"
+title = "Using NONOS"
+ship = true
+reason = "The task guides for the person at the machine: apps, Terminal, files, networks."
+
+[[section]]
+dir = "install"
+title = "Install"
+ship = true
+reason = "Install, first boot, update and recovery, read on the machine being set up."
+
+[[section]]
+dir = "overview"
+title = "Overview"
+ship = true
+reason = "What the system is, its threat model, glossary and design principles."
+
+[[section]]
+dir = "security"
+title = "Security"
+ship = true
+reason = "The claims the machine makes and how to check each one from the machine itself."
+
+[[section]]
+dir = "nsh"
+title = "nsh"
+ship = true
+reason = "The remote shell protocol and its runbooks, needed by an operator at the host."
+
+[[section]]
+dir = "agentproof"
+title = "AgentProof"
+ship = true
+reason = "The policy and receipt formats the agent tools on the image read and write."
+
+[[section]]
+dir = "userland"
+title = "Userland"
+ship = true
+reason = "Writing, signing and shipping an app, and the libraries it links."
+
+[[section]]
+dir = "abi"
+title = "ABI"
+ship = true
+reason = "The system call, IPC and broker contract an app on the image is built against."
+
+[[section]]
+dir = "kernel"
+title = "Kernel"
+ship = true
+reason = "How the running kernel behaves: capabilities, IPC, memory, spawn, IOMMU."
+
+[[section]]
+dir = "drivers"
+title = "Drivers"
+ship = true
+reason = "What each driver capsule supports, read when a device does not work."
+
+[[section]]
+dir = "architectures"
+title = "Architectures"
+ship = true
+reason = "The state of each processor architecture the image runs on."
+
+[[section]]
+dir = "build"
+title = "Build"
+ship = true
+reason = "Building and reproducing an image, which a machine can check against itself."
+
+[[section]]
+dir = "contributing"
+title = "Contributing"
+ship = true
+reason = "The rules a change meets; the build an app guide links to them."
+
+[[section]]
+dir = "nox"
+title = "NOX"
+ship = true
+reason = "The contracts and features the marketplace and wallet apps use."
+
+[[section]]
+dir = "platform"
+title = "Platform"
+ship = true
+reason = "The record formats the platform services keep on the machine."
+
+[[section]]
+dir = "desktop"
+title = "Desktop records"
+ship = true
+reason = "The figures the desktop is held to, each with the command that measures it on the machine."
+
+[[section]]
+dir = "apple"
+title = "Apple silicon"
+ship = true
+reason = "Install and support on Apple machines, read during that install."
+
+[[section]]
+dir = "hardware"
+title = "Hardware"
+ship = true
+reason = "The hardware matrix and the report procedure the Hardware report app follows."
+skip = ["evidence", "bring-up"]
+skip_reason = "Dated raw evidence and per-board bring-up logs: records for review, not reading."
+
+[[section]]
+dir = "release"
+title = "Releases"
+ship = true
+reason = "Release notes, known issues and upgrade notes for the version on the image."
+
+[[section]]
+dir = "internals"
+title = "Internals"
+ship = false
+reason = "Module notes for kernel developers; the kernel section covers behaviour for readers."
+
+[[section]]
+dir = "architecture"
+title = "Architecture review"
+ship = false
+reason = "The audit of the syscall surface and its migration plan, a working record for review."
+
+[[section]]
+dir = "design"
+title = "Design"
+ship = false
+reason = "The single system design page is a source for the brand specification, not a guide."
+
+[[section]]
+dir = "market"
+title = "Market"
+ship = false
+reason = "Catalogue build plans and licence records for the people who run the catalogue."
+
+[[section]]
+dir = "proposals"
+title = "Proposals"
+ship = false
+reason = "Proposals describe changes not in the image; shipping them would document absent features."
+
+[[section]]
+dir = "roadmap"
+title = "Roadmap"
+ship = false
+reason = "Future work is not behaviour of the image on the machine."
+
+[[section]]
+dir = "release-evidence"
+title = "Release evidence"
+ship = false
+reason = "Screenshots and logs recorded at release time: kept in the repository, too large for the image."
+
+[[section]]
+dir = "media"
+title = "Media"
+ship = false
+reason = "Images that pages embed; the pack carries the ones a shipped page uses."

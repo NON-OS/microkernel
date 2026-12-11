@@ -1,0 +1,23 @@
+[package]
+name = "docs_pack"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "Build the Docs app pack from docs/ and docs/ship-manifest.toml"
+
+[package.metadata.nonos]
+test-lane = true
+
+[lib]
+name = "docs_pack"
+path = "src/lib.rs"
+
+[[bin]]
+name = "docs_pack"
+path = "src/main.rs"
+
+[dependencies]
+nonos_docs_core = { path = "../../userland/docs_core" }
+
+[workspace]
