@@ -7227,6 +7227,7 @@
    "src/elf/loader/core/parse_header/bounds.rs",
    "src/elf/loader/core/parse_header/header.rs",
    "src/elf/loader/core/parse_header/program_entry.rs",
+   "src/elf/loader/core/rela_table.rs",
    "src/elf/loader/core/relocate.rs",
    "src/elf/loader/core/relro.rs",
    "src/elf/loader/core/writable.rs",
