@@ -21,8 +21,8 @@
 //! 20 is the Shield pool claim(assetId, to) (v1.4.17). 21 to 29 are the
 //! work contracts' calls (abi/NOX_WORK_V1.md): listings, purchases and
 //! disputes, bounties and pools on the settlement; registration (raw, or
-//! from the kernel bound quote), exit and proofs of lying on the machine
-//! bond; draws and votes on the jury.
+//! from the kernel bound quote), exit, warm-up and proofs of lying on the
+//! machine bond; draws, votes, appeals and credit on the jury (v1.2).
 
 use nonos_nox_config::Contract;
 
@@ -114,6 +114,7 @@ pub const KINDS: [Kind; 29] = [
             ("topUpBond(bytes32,uint256)", 0x0b92c1a7),
             ("requestExit(bytes32)", 0x34980aaa),
             ("withdrawBond(bytes32)", 0x7285e1ac),
+            ("warm(bytes32)", 0xaafcbb76),
             ("claimRewards(bytes32)", 0x7790ddc6),
             ("proveEquivocation(M,bytes,M,bytes)", 0xc953dce6),
             ("proveContradiction(M,bytes)", 0x6422d9d0),
@@ -127,6 +128,9 @@ pub const KINDS: [Kind; 29] = [
             ("commitVote(bytes32,bytes32,bytes32)", 0xce5470d7),
             ("revealVote(bytes32,bytes32,uint256,bytes32)", 0x8748cb63),
             ("resolve(bytes32)", 0x5c23bdf5),
+            ("appeal(bytes32)", 0xece1de44),
+            ("finalize(bytes32)", 0x92584d80),
+            ("withdrawCredit(address)", 0x6c8cc9d9),
         ],
     ),
 ];

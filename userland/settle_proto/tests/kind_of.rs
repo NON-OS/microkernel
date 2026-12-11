@@ -42,4 +42,11 @@ fn the_work_calls_belong_to_their_kinds() {
     let vote = [&0x8748cb63u32.to_be_bytes()[..], &[0; 128]].concat();
     assert_eq!(kind_of(29, &vote).map(|k| k.contract), Some(nonos_nox_config::Contract::Jury));
     assert_eq!(kind_of(30, &vote), None, "no kind 30");
+    let appeal = [&0xece1de44u32.to_be_bytes()[..], &[0; 32]].concat();
+    assert_eq!(kind_of(29, &appeal).map(|k| k.id), Some(29), "an appeal is a jury call");
+    assert_eq!(kind_of(28, &appeal), None, "an appeal is no bond call");
+    let warm = [&0xaafcbb76u32.to_be_bytes()[..], &[0; 32]].concat();
+    assert_eq!(kind_of(28, &warm).map(|k| k.id), Some(28), "warm is a bond call");
+    let credit = [&0x6c8cc9d9u32.to_be_bytes()[..], &[0; 32]].concat();
+    assert_eq!(kind_of(29, &credit).map(|k| k.contract), Some(nonos_nox_config::Contract::Jury));
 }
