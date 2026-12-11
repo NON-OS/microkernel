@@ -107,3 +107,27 @@ def test_fuzzed_quotes_read_as_the_reference_reads_them(h, ref, at, value, cut, 
     if at < len(q):
         q[at] = value
     both(h, ref, bytes(q[:len(q) - cut]))
+
+
+def test_a_chain_without_the_precompile_refuses(h):
+    """With nothing at 0x100 a call returns success and no data; the
+    32-byte check refuses it, so no quote passes on such a chain."""
+    from boa.vm.py_evm import register_raw_precompile
+
+    def absent(computation):
+        computation.output = b""
+        return computation
+
+    key, x, y = p256.keypair(7)
+    challenge = hashlib.sha256(b"challenge").digest()
+    q = quote(challenge)
+    sel = hashlib.sha256(selection(q)).digest()
+    release = keccak(encode(["bytes32", "bytes32", "bytes32"], [IMAGE_TAG, sel, b"\x11" * 32]))
+    r, s = p256.sign(key, hashlib.sha256(q).digest())
+    register_raw_precompile(p256.ADDRESS, absent, force=True)
+    try:
+        with boa.reverts("quote signature"):
+            h.check(x, y, release, challenge, q, r, s)
+    finally:
+        p256.install()
+    assert h.check(x, y, release, challenge, q, r, s)
