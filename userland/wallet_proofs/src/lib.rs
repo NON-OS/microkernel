@@ -46,6 +46,10 @@ pub mod server;
 /// The key store of the keyring, which holds the opened account key of the wallet. At
 /// the crate root, where its own `crate::store` paths look for it.
 pub mod store;
+/// The one scrub of the keyring, at the crate root where its store and server
+/// modules call it as `crate::wipe::wipe`.
+#[path = "../../capsule_keyring/src/wipe.rs"]
+mod wipe;
 pub mod wallet;
 
 // The other mounted files, grouped by meaning and named at the crate root.
