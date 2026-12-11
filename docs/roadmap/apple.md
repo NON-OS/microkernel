@@ -40,6 +40,9 @@ NØNOS is deleting its volume group in Disk Utility.
 
 ## Devices
 
+Each row nodes on the reference machine, and what is done and missing,
+are in [the M5 device map](../apple/m5-map.md).
+
 Apple documents none of these. Each is derived from the ADT, which names
 every device and its registers, and from public reverse-engineering
 documentation (the Asahi project and m1n1, MIT licensed). Upstream Linux
@@ -56,7 +59,7 @@ support ends at M2 with partial M3, so every M5 difference has to be found.
 | A-IN | keyboard and trackpad (MTP over DockChannel) | HID reports from the MTP coprocessor | input |
 | A-PWR | power domains, SMC, battery, sleep, thermals | power manager, SMC keys | battery life, the hardware planner |
 | A-USB | USB-C (Type-C controller, ATC PHY, DWC3) | then USB keyboards, drives, Ethernet | backups, debugging |
-| A-NET | Wi-Fi and Bluetooth | chip identified from the ADT first | Nym, the Mesh |
+| A-NET | Wi-Fi and Bluetooth: The N1 of Apple (PCIe 106b:1901-1903), with no public driver or documentation anywhere; the hardest row | PCIe host and DART first, then a driver written from the behaviour of the device; USB Ethernet until then | Nym, the Mesh |
 | A-DCP | display coprocessor: brightness, modes, external screens | RTKit protocol | after the framebuffer |
 | A-SME | SME2 matrix units | the documented ISA of Arm; ZA state in the FP/SIMD context switch | Tide on the M5 |
 
