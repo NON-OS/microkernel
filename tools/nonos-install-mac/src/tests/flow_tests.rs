@@ -71,11 +71,24 @@ fn prepare_refuses_without_a_backup_or_room_or_twice() {
 }
 
 #[test]
-fn prepare_stops_if_macos_group_reads_differently_after_the_add() {
+fn prepare_records_the_volume_before_it_stops_on_a_changed_macos_group() {
     let mut mac = Recorded::new(&MACOS, MIN_FREE, true);
     mac.tamper = true;
     assert_eq!(prepare(&mut mac, false, REC), Err(Stop::Refused(Refusal::DefaultChanged)));
-    assert!(!mac.files.contains_key(REC), "nothing recorded");
+    let r = parse(&mac.files[REC]).unwrap();
+    assert_eq!(r.volume, Some(uuid_of("disk3s7")), "recorded, so uninstall can remove it");
+    assert_eq!(crate::flow_stage::uninstall(&mut mac, REC), Ok(()));
+    assert!(!mac.vols.iter().any(|v| v.1 == "NONOS"));
+}
+
+#[test]
+fn a_volume_that_cannot_be_recorded_is_named_with_the_command_that_removes_it() {
+    let mut mac = Recorded::new(&MACOS, MIN_FREE, true);
+    mac.fail_writes = true;
+    assert_eq!(prepare(&mut mac, false, REC), Err(Stop::Command("writing the install record")));
+    assert!(mac.ran.iter().any(|c| c.contains("addVolume")));
+    let want = format!("diskutil apfs deleteVolume {}", uuid_of("disk3s7"));
+    assert!(mac.logged.iter().any(|l| l.contains(&want)), "{:?}", mac.logged);
 }
 
 fn staged(mac: &mut Recorded, seed: u8) -> Result<String, Stop> {

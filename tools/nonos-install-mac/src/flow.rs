@@ -103,20 +103,46 @@ pub fn prepare<M: Mac>(mac: &mut M, waived: bool, record_at: &str) -> Result<(),
     if !mac.run("diskutil", &args).ok {
         return Err(Stop::Command("diskutil apfs addVolume"));
     }
-    let after = list(mac, "after")?;
+    // From here the volume exists: it is recorded first, so uninstall can
+    // remove it whatever stops prepare after; if it cannot be recorded, the
+    // person is told exactly how to remove it.
+    let (added, after) = match record_added(mac, &before, record_at) {
+        Ok(found) => found,
+        Err(stop) => {
+            mac.log(&format!("the NONOS volume was added but not recorded ({stop:?})."));
+            mac.log("remove it by hand: in `diskutil apfs list`, the volume named NONOS with no");
+            mac.log("volume group is it; run `diskutil apfs deleteVolume <its APFS Volume UUID>`.");
+            return Err(stop);
+        }
+    };
+    mac.log(&format!("added {added}, recorded in {record_at}"));
     if default_view(mac, &after)? != view {
-        mac.log("macOS's volume group reads differently after addVolume: stopping");
+        mac.log("macOS's volume group reads differently after addVolume: stopping.");
+        mac.log("the NONOS volume is recorded: `nonos-install-mac uninstall` removes it.");
         return Err(Stop::Refused(Refusal::DefaultChanged));
     }
-    let known = |u: &str| before.iter().flat_map(|c| &c.volumes).any(|v| v.uuid == u);
-    let added =
-        after.iter().flat_map(|c| &c.volumes).find(|v| v.name == VOLUME_NAME && !known(&v.uuid));
-    let added = added.ok_or(Stop::Unreadable("the added NONOS volume"))?;
-    let record = Record { volume: Some(added.uuid.clone()), group: None };
-    if !mac.write(record_at, render(&record).as_bytes(), false) {
-        return Err(Stop::Command("writing the install record"));
-    }
-    mac.log(&format!("added {} ({}), recorded in {record_at}", added.device, added.uuid));
     mac.log("next: install macOS onto NONOS, then run `nonos-install-mac stage`");
     Ok(())
+}
+
+/// Find the volume addVolume made (named NONOS, absent from `before`) and
+/// record it; its UUID, and the volumes as they now are.
+fn record_added<M: Mac>(
+    mac: &mut M,
+    before: &[Container],
+    record_at: &str,
+) -> Result<(String, Vec<Container>), Stop> {
+    let now = list(mac, "after")?;
+    let known = |u: &str| before.iter().flat_map(|c| &c.volumes).any(|v| v.uuid == u);
+    let added =
+        now.iter().flat_map(|c| &c.volumes).find(|v| v.name == VOLUME_NAME && !known(&v.uuid));
+    let uuid = added.ok_or(Stop::Unreadable("the added NONOS volume"))?.uuid.clone();
+    let record = Record { volume: Some(uuid.clone()), group: None };
+    if !mac.write(record_at, render(&record).as_bytes(), false) {
+        mac.log(&format!(
+            "the added volume is {uuid}: `diskutil apfs deleteVolume {uuid}` removes it"
+        ));
+        return Err(Stop::Command("writing the install record"));
+    }
+    Ok((uuid, now))
 }

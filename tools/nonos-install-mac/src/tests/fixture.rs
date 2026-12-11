@@ -94,6 +94,9 @@ pub struct Recorded {
     /// addVolume also renames the data volume of macOS: a Mac that changed
     /// the group of macOS under the installer.
     pub tamper: bool,
+    /// Every write fails, as on a full or read-only disk.
+    pub fail_writes: bool,
+    pub logged: Vec<String>,
 }
 
 impl Recorded {
@@ -107,6 +110,8 @@ impl Recorded {
             unlock_mounts: None,
             files: Default::default(),
             tamper: false,
+            fail_writes: false,
+            logged: Vec::new(),
         }
     }
 }
@@ -153,9 +158,14 @@ impl Mac for Recorded {
         mount.is_some()
     }
 
-    fn log(&mut self, _line: &str) {}
+    fn log(&mut self, line: &str) {
+        self.logged.push(line.to_owned());
+    }
 
     fn write(&mut self, path: &str, bytes: &[u8], exec: bool) -> bool {
+        if self.fail_writes {
+            return false;
+        }
         self.written.push((path.to_owned(), bytes.to_vec(), exec));
         self.files.insert(path.to_owned(), bytes.to_vec());
         true
