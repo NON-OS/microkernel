@@ -105,7 +105,7 @@ read past the page cache of the host (`cache=none`, O_DIRECT):
 | C-1 | the planner writes spec and tests; the user approves once; the tests are sealed (C4) | engine | built |
 | C-2 | one box per agent with its worktree alone (C5) | engine | built |
 | C-3 | diffs, review and merge only on green | engine | built |
-| C-4 | recovery from the flight recorder (C6, I5) | engine | open |
+| C-4 | recovery from the flight recorder (C6, I5). A broken task recovers from what its failure said, a rejected change is rewound and retried, and the loop guard ends a task that repeats its failure (`userland/agent_forge_proofs/src/tests/recover_tests.rs`); a run cut off mid-log goes on from its flight recorder (`userland/agent_forge/src/forge/resume.rs`) and ships, a shipped run resumed asks nothing, and a log that does not replay is refused (`resume_tests.rs`, `resume_refusal_tests.rs`); `cargo test --release` in `userland/agent_forge_proofs`, 121 tests. Open: I5 on a booted image, the machine rebooted mid-task | engine | built |
 | C-5 | C1 recorded on a booted image | engine | open |
 | C-6 | the 50-prompt benchmark on each class, published (C2) | engine | open |
 | C-7 | five times the finished tasks per hour of the best agent stacks (C3, CMP-AGT) | engine | open |
