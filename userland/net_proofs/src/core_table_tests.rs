@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! net.core's connection and port tables: a client reaches only what it
+//! net.core connection and port tables: a client reaches only what it
 //! opened, holds at most half of either, gives back what it held when it
 //! ends, and a rebuilt stack forgets everything the old one held.
 
 use crate::core_tables::handles::Handles;
 use crate::core_tables::ports::Ports;
 
-/// net.core's MAX_SOCKETS and MAX_UDP_SOCKETS, with a number for a handle.
+/// net.core MAX_SOCKETS and MAX_UDP_SOCKETS, with a number for a handle.
 type Conns = Handles<u32, 32>;
 type Binds = Ports<u32, 16>;
 
@@ -54,7 +54,7 @@ fn a_port_answers_only_the_client_that_bound_it() {
 
 /*
  * A rebuilt stack has a new socket set. Kept, the old handles named another
- * client's socket in it, or a socket of the wrong kind, or none, and smoltcp
+ * client socket in it, or a socket of the wrong kind, or none, and smoltcp
  * panics on the last two.
  */
 #[test]
@@ -83,12 +83,9 @@ fn a_rebuilt_stack_forgets_every_port() {
     assert!(t.insert(A, 1000, 2), "the places are free again");
 }
 
-#[test]
-#[allow(clippy::assertions_on_constants)] // the relation is the point
-fn one_client_never_holds_every_connection_or_port() {
-    assert!(Conns::PER_OWNER < 32);
-    assert!(Binds::PER_OWNER < 16);
-}
+// One client never holds every connection or port, checked when the tests build.
+const _: () = assert!(Conns::PER_OWNER < 32);
+const _: () = assert!(Binds::PER_OWNER < 16);
 
 #[test]
 fn a_client_stops_at_half_the_connections_and_another_still_connects() {

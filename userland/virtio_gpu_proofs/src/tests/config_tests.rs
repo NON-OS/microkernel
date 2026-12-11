@@ -16,16 +16,16 @@
 
 //! Where struct virtio_gpu_config is read: at its field offsets (events_read
 //! 0, num_scanouts 8, num_capsets 12) inside the device configuration
-//! region. The legacy window's offsets used to be applied, so a modern
+//! region. Before, the offsets of the legacy window were applied, so a modern
 //! device was asked for its scanout count 0x1C bytes into a 16-byte
 //! structure.
 
 use super::model::{modern_window, regs, view, DEVICE_AT, QUEUE_SIZE};
 use crate::constants::GPU_CFG_EVENTS_READ;
 
-/// The device configuration's num_scanouts and num_capsets words, as the
+/// The device configuration num_scanouts and num_capsets words, as the
 /// virtio-gpu layout places them (recalled; unverified). The driver reads
-/// neither since G-77: the host's display info names the scanouts.
+/// neither since G-77: the display info of the host names the scanouts.
 const GPU_CFG_NUM_SCANOUTS: usize = 0x08;
 const GPU_CFG_NUM_CAPSETS: usize = 0x0C;
 use crate::regs::Regs;
@@ -50,10 +50,8 @@ fn a_field_past_a_short_device_region_reads_all_ones_not_what_follows() {
     assert_eq!(short.config_r32(GPU_CFG_NUM_CAPSETS), u32::MAX);
 }
 
-#[test]
-#[allow(clippy::assertions_on_constants)] // guarding constant relations is the point
-fn every_field_read_lies_inside_the_16_byte_structure() {
-    for off in [GPU_CFG_EVENTS_READ, GPU_CFG_NUM_SCANOUTS, GPU_CFG_NUM_CAPSETS] {
-        assert!(off + 4 <= 16, "field at {off:#x} past struct virtio_gpu_config");
-    }
-}
+// Every field read lies inside the 16 byte structure, checked when the
+// tests build.
+const _: () = assert!(GPU_CFG_EVENTS_READ + 4 <= 16, "events_read past virtio_gpu_config");
+const _: () = assert!(GPU_CFG_NUM_SCANOUTS + 4 <= 16, "num_scanouts past virtio_gpu_config");
+const _: () = assert!(GPU_CFG_NUM_CAPSETS + 4 <= 16, "num_capsets past virtio_gpu_config");

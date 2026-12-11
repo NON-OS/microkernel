@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One client's share of the socket table, and the sockets of clients that
+//! One client share of the socket table, and the sockets of clients that
 //! ended without closing them.
 
 use std::collections::HashSet;
@@ -27,11 +27,8 @@ fn fill(pid: u32, n: usize) -> Vec<SocketKey> {
     (0..n).map(|_| SOCKETS.open(pid, Kind::Mixnet).expect("a socket within the bounds")).collect()
 }
 
-#[test]
-#[allow(clippy::assertions_on_constants)] // the relation is the point
-fn one_client_never_holds_the_whole_table() {
-    assert!(PER_PID_MAX < TABLE_CAP);
-}
+// One client never holds the whole table, checked when the tests build.
+const _: () = assert!(PER_PID_MAX < TABLE_CAP);
 
 /*
  * One client could open every slot, and every other socket on the machine

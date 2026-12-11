@@ -15,7 +15,7 @@ use alloc::vec::Vec;
 // reads linearly. The primitives below are the only way the walk touches
 // memory, so their property is the isolation property: no read leaves the
 // allocation for any offset, the u16 assembly is little-endian across the
-// seam, and the copy fills exactly the caller's buffer and nothing beyond it.
+// seam, and the copy fills exactly the caller buffer and nothing beyond it.
 
 fn pattern(i: usize) -> u8 {
     (i % 251) as u8
@@ -76,7 +76,7 @@ fn u16_reads_assemble_little_endian_and_run_on_past_the_seam() {
     let buf = ring_buf();
     let base = buf.as_ptr() as u64;
     assert_eq!(u16_at(base, 0), u16::from_le_bytes([pattern(0), pattern(1)]));
-    // With WRAP set the byte after the ring's last one is in the slack, where
+    // With WRAP set the byte after the last one of the ring is in the slack, where
     // the device wrote it, not at the start of the ring.
     let seam = RX_BUF_DATA_BYTES - 1;
     assert_eq!(u16_at(base, seam), u16::from_le_bytes([pattern(seam), pattern(seam + 1)]));
@@ -116,14 +116,11 @@ fn an_oversized_length_never_writes_past_the_caller_buffer() {
     }
 }
 
-#[test]
-#[allow(clippy::assertions_on_constants)] // guarding constant relations is the point
-fn the_frame_gate_constants_fit_the_ring_and_the_reply() {
-    // read_frame rejects raw_len <= 4 and frame lengths above the Ethernet
-    // maximum or the caller's buffer, so a copy is at most a full frame and
-    // always shorter than the ring.
-    assert!(MAX_ETHERNET_FRAME + 4 < RX_BUF_DATA_BYTES);
-}
+// The frame gate constants fit the ring and the reply, checked when the tests build.
+// read_frame rejects raw_len <= 4 and frame lengths above the Ethernet
+// maximum or the buffer of the caller, so a copy is at most a full frame and
+// always shorter than the ring.
+const _: () = assert!(MAX_ETHERNET_FRAME + 4 < RX_BUF_DATA_BYTES);
 
 // The wire header.
 

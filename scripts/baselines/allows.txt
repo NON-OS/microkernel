@@ -29,7 +29,6 @@ userland/audio_proto_proofs/src/lib.rs:32
 userland/audio_proto_proofs/src/server/mod.rs:21
 userland/audio_proto_proofs/src/server/mod.rs:29
 userland/audio_proto_proofs/src/server/mod.rs:38
-userland/audio_proto_proofs/src/stream_owner_tests.rs:66
 userland/bench_core_proofs/src/core/mod.rs:6
 userland/bench_core_proofs/src/core/mod.rs:9
 userland/bench_core_proofs/src/core/mod.rs:12
@@ -175,14 +174,12 @@ userland/mechanism_proofs/src/spawn/mod.rs:19
 userland/model_fetch_proofs/src/lib.rs:51
 userland/mt7921_proofs/src/lib.rs:39
 userland/net_proofs/src/arp/mod.rs:5
-userland/net_proofs/src/core_table_tests.rs:87
 userland/net_proofs/src/core_tables/mod.rs:22
 userland/net_proofs/src/core_tables/mod.rs:25
 userland/net_proofs/src/dhcp/mod.rs:7
 userland/net_proofs/src/ip_client.rs:19
 userland/net_proofs/src/lib.rs:26
 userland/net_proofs/src/state/mod.rs:3
-userland/net_proofs/src/udp_bind_tests.rs:28
 userland/net_proofs/src/udp_binds/mod.rs:19
 userland/net_proofs/src/udp_binds/mod.rs:23
 userland/nonos_disk/src/session/progress.rs:22
@@ -211,7 +208,6 @@ userland/nym_reply_proofs/src/outbound/mod.rs:19
 userland/nym_reply_proofs/src/protocol.rs:24
 userland/nym_reply_proofs/src/protocol.rs:29
 userland/nym_reply_proofs/src/protocol.rs:32
-userland/nym_reply_proofs/src/session_share_tests.rs:91
 userland/nym_reply_proofs/src/state.rs:26
 userland/nym_reply_proofs/src/state.rs:36
 userland/policy_proofs/src/lib.rs:47
@@ -224,7 +220,6 @@ userland/route_proof_proofs/src/attest_protocol/mod.rs:30
 userland/rtl8139_proofs/src/ring/mod.rs:6
 userland/rtl8139_proofs/src/ring/mod.rs:9
 userland/rtl8139_proofs/src/ring/mod.rs:12
-userland/rtl8139_proofs/src/rtl_tests.rs:120
 userland/rtl8821ce_proofs/src/lib.rs:23
 userland/rtl8822ce_proofs/src/mounts.rs:31
 userland/rtl8852_proofs/src/mounts.rs:24
@@ -233,7 +228,6 @@ userland/shield_core/verified/src/base32.rs:6
 userland/shield_core/verified/src/base32_tail.rs:9
 userland/sockets_proofs/src/lib.rs:21
 userland/sockets_proofs/src/lib.rs:26
-userland/sockets_proofs/src/table_tests.rs:31
 userland/stark_proofs/src/air_tests.rs:1255
 userland/stark_proofs/src/air_tests.rs:1264
 userland/stark_proofs/src/air_tests.rs:1275
@@ -246,16 +240,13 @@ userland/sync_proofs/src/seqlock/mod.rs:26
 userland/tcp_proofs/src/lib.rs:35
 userland/tcp_proofs/src/lib.rs:38
 userland/tcp_proofs/src/lib.rs:45
-userland/tcp_proofs/src/tests/half_open.rs:78
 userland/usb_proofs/src/descriptors/mod.rs:31
 userland/usb_proofs/src/lib.rs:22
-userland/virtio_gpu_proofs/src/tests/config_tests.rs:54
 userland/virtio_transport_proofs/src/tests/space.rs:82
 userland/virtio_transport_proofs/src/tests/space.rs:125
 userland/vmbus_proofs/libc_shim/src/lib.rs:26
 userland/vmbus_proofs/libc_shim/src/lib.rs:29
 userland/vmbus_proofs/libc_shim/src/lib.rs:32
-userland/wm_proofs/src/window_share_tests.rs:40
 userland/xhci_proofs/src/lib.rs:49
 # helpers shared by 10 test binaries, each using part
 userland/nonos_amdgpu/tests/vram_model/mod.rs:20
