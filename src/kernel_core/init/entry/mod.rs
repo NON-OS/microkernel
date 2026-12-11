@@ -31,6 +31,8 @@ mod init_runtime;
 mod init_vm_and_protection;
 mod install_refusal;
 mod loader_refusal;
+#[cfg(target_arch = "aarch64")]
+mod loader_seed;
 mod microkernel_init;
 mod microkernel_main;
 mod report_sections;

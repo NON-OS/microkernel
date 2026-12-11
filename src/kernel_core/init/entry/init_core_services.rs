@@ -31,8 +31,11 @@ pub(super) fn init_core_services(handoff: &KernelHandoff) {
         fatal("security: speculation mitigations failed", e);
     }
     crate::sys::policy::hostname_init();
-    // A seed the firmware handed over goes in before the pool is judged: on a
-    // board with no RNG the kernel drives it is the only entropy there is.
+    // The aarch64 loader seed, then a seed the firmware handed over in the
+    // tree, go in before the pool is judged: on a board with no RNG the
+    // kernel drives they are the only entropy there is.
+    #[cfg(target_arch = "aarch64")]
+    super::loader_seed::loader_seed();
     if let Some(seed) = crate::arch::firmware_entropy() {
         if crate::crypto::util::rng::seed_from_bootloader(&seed).is_err() {
             fatal("crypto: the firmware's seed was refused", "entropy unavailable");
