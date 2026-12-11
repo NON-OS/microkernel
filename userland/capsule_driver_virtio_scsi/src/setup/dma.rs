@@ -18,13 +18,13 @@
 //! buffer, coherent, as the device reads and writes them while it runs.
 //! virtio addresses are 64-bit: the grant may sit anywhere.
 
-use nonos_libc::{mk_dma_map, mk_dma_unmap, DmaMapOut, MK_DMA_MAP_COHERENT};
+use nonos_libc::{slice::into::dma_map_into, mk_dma_unmap, DmaMapOut, MK_DMA_MAP_COHERENT};
 
 use crate::constants::layout::GRANT_BYTES;
 
 pub fn map(device_id: u64, epoch: u64) -> Result<DmaMapOut, &'static str> {
     let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
-    if mk_dma_map(device_id, epoch, GRANT_BYTES, MK_DMA_MAP_COHERENT, &mut out) < 0 {
+    if dma_map_into(device_id, epoch, GRANT_BYTES, MK_DMA_MAP_COHERENT, &mut out) < 0 {
         return Err("dma map failed");
     }
     if out.length < GRANT_BYTES {
