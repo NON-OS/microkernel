@@ -32,6 +32,9 @@
   nix run .#qemu -- --installed           the installed disk alone
   nix run .#qemu -- --lane nic=e1000e --lane emmc
                                           device lanes, to boot a driver (lanes.py)
+  nix run .#qemu -- --dev-chain           a development image with Local dev
+                                          chain served by the anvil node on
+                                          127.0.0.1:8545 (dev_chain.py)
   nix run .#qemu -- --headless --timeout 300 --expect '\\[BOOT-ATTEST\\].*enrolled'
                                           a boot smoke: passes when every
                                           pattern is on the serial console
@@ -48,7 +51,7 @@ import subprocess
 import sys
 import time
 
-from . import disk, extra, iommu, lanes, machine, pkg_drive, siblings, tpm
+from . import dev_chain, disk, extra, iommu, lanes, machine, pkg_drive, siblings, tpm
 
 TARGET = "target/qemu"
 
@@ -95,6 +98,11 @@ def args():
                      help="as --lab, with the lab card found first and the uplink at 00:11.0")
     ap.add_argument("--forward", action="append", default=[], metavar="HOST:GUEST",
                     help="forward a TCP port on the host's loopback to the guest (nsh: 2222:2222)")
+    ap.add_argument("--dev-chain", nargs="?", const=dev_chain.DEFAULT_PORT, type=dev_chain.port,
+                    metavar="PORT",
+                    help="the local test chain lane: the RPC a development image dials for it "
+                         f"reaches the node on 127.0.0.1:PORT (default {dev_chain.DEFAULT_PORT}), "
+                         "the anvil node nox/vyper/tools/devnet.py fills (dev_chain.py)")
     ap.add_argument("--capture", metavar="PCAP",
                     help="write every frame the guest sends to this capture, and what it is sent to "
                          "PCAP-in.pcap beside it (tools/nonos-pcap-egress reads both)")
@@ -196,6 +204,9 @@ def main():
         sys.exit("--forward takes HOST:GUEST, two ports from 1 to 65535")
     if forwards and a.net == "off":
         sys.exit("--forward needs the network: drop --net off")
+    if a.dev_chain and a.net == "off":
+        sys.exit("--dev-chain forwards over the network, and --net off has none")
+    net_extra = dev_chain.netdev_option(a.dev_chain, dev_chain.chain_pem(TARGET)) if a.dev_chain else ""
     if a.capture and a.net == "off":
         sys.exit("--capture records the network, and --net off has none")
     capture = machine.capture(a.capture) if a.capture else []
@@ -225,7 +236,8 @@ def main():
            *machine.firmware(os.environ["OVMF"], vars_copy),
            *machine.disks(boot, target if (a.install_target or a.installed) else None, a.installed, a.usb,
                           lane.swaps.get("data", "virtio-blk-pci"), a.usb_data, a.data_cache, lane.swaps.get("target")),
-           *machine.devices(a.net, sock, os.path.join(TARGET, "qmp.sock"), lane.swaps, forwards, screen(a), a.lab), *capture, *lane.args,
+           *machine.devices(a.net, sock, os.path.join(TARGET, "qmp.sock"), lane.swaps, forwards, screen(a), a.lab,
+                            net_extra), *capture, *lane.args,
            *(machine.usb_stick(stick) if a.usb else []),
            *(machine.usb_data_disk() if a.usb_data else []),
            *pkg_drive.args(a.package_drive, a.model_drive),
