@@ -30,15 +30,30 @@ TYPEHASH = keccak(b"Statement(bytes32 machineId,uint8 kind,bytes32 subject,uint6
                   b"bytes32 body,bytes32 release,uint32 attestation)")
 
 
-POSTURE = (b"\xb0" * 32, 2, True, 0, 0)
+def release_set(measurements):
+    """release_set.rs: BLAKE3 over the domain, the count of distinct
+    measurements (u32 BE), then each distinct measurement once, ascending."""
+    distinct = sorted(set(measurements))
+    return blake3.blake3(b"nonos.attest.release-set.v1" + struct.pack(">I", len(distinct))
+                         + b"".join(distinct)).digest()
+
+
+CAPSULES = [b"\x51" * 32, b"\x52" * 32]
+RELEASE_SET = release_set(CAPSULES)
+POSTURE = (b"\xb0" * 32, RELEASE_SET, 2, True, 0, 0)
+RELEASE_TAG = keccak(b"NONOS.nox.release.v1")
+
+
+def release_id(image, rset):
+    return keccak(encode(["bytes32"] * 3, [RELEASE_TAG, image, rset]))
 
 
 def bound(challenge, posture):
-    """binding.rs qualifying_data: BLAKE3 over the context, the challenge,
-    the registry root, the vendor and enforcing bytes, then the two counts
-    big endian."""
-    root, vendor, enforcing, grants, devices = posture
-    return blake3.blake3(b"nonos.attest.bind.v3" + challenge + root
+    """binding.rs qualifying_data (nonos.attest.bind.v4): BLAKE3 over the
+    context, the challenge, the registry root, the release set, the vendor
+    and enforcing bytes, then the two counts big endian."""
+    root, rset, vendor, enforcing, grants, devices = posture
+    return blake3.blake3(b"nonos.attest.bind.v4" + challenge + root + rset
                          + bytes([vendor, int(enforcing)])
                          + struct.pack(">II", grants, devices)).digest()
 
@@ -94,8 +109,8 @@ class Kit:
         self.eks = [keccak(b"ek%d" % i) for i in range(n)]
         self.levels = tree([leaf(e, x, y) for e, (_, x, y) in zip(self.eks, self.keys)])
         self.q = quote(b"\x00" * 32)
-        self.release = keccak(encode(["bytes32"] * 3, [TAG["image"],
-                              hashlib.sha256(selection(self.q)).digest(), DIGEST]))
+        self.image = self.image_of(DIGEST)
+        self.release = release_id(self.image, RELEASE_SET)
         self.check = boa.load(os.path.join(SRC, "NoxQuoteCheck.vy"))
         self.b = boa.load(os.path.join(SRC, "NoxMachineBond.vy"), token.address, self.treasury,
                           self.settlement, self.jury, self.reg.address, self.check.address, [],
@@ -107,10 +122,14 @@ class Kit:
     def mid(self, i):
         return keccak(encode(["bytes32", "bytes32"], [TAG["machine"], self.eks[i]]))
 
-    def release_of(self, digest):
+    def image_of(self, digest):
         """The image id of the test quote layout with PCR digest `digest`."""
         return keccak(encode(["bytes32"] * 3, [TAG["image"],
-                      hashlib.sha256(selection(self.q)).digest(), digest]))
+                      hashlib.sha256(selection(quote(b"\x00" * 32))).digest(), digest]))
+
+    def release_of(self, digest, rset=RELEASE_SET):
+        """The release that image runs with capsule set `rset`."""
+        return release_id(self.image_of(digest), rset)
 
     def signed_quote(self, i, operator, ref, posture=POSTURE, digest=DIGEST):
         challenge = hashlib.sha256(encode(
@@ -123,7 +142,7 @@ class Kit:
 
     def registration(self, i, operator, owner, ref, anchor=ANCHOR):
         _, x, y = self.keys[i]
-        return (self.eks[i], x, y, operator, owner, self.release, anchor, ref)
+        return (self.eks[i], x, y, operator, owner, self.image, anchor, ref)
 
     def register(self, i, amount=MIN_BOND, who=None, anchor=ANCHOR):
         op = self.ops[i].public_key.to_checksum_address()

@@ -140,7 +140,7 @@ def test_the_quote_must_bind_the_posture_the_kernel_folds(k):
         mid = k.b.register(k.registration(0, op, op, ref), POSTURE, q, r, s, proof(k.levels, 0),
                            MIN_BOND)
         q2, r2, s2 = k.signed_quote(0, op, ref)
-        k.b.reattest(mid, k.release, ANCHOR, ref, POSTURE, q2, r2, s2)
+        k.b.reattest(mid, k.image, ANCHOR, ref, POSTURE, q2, r2, s2)
     assert k.b.machineOf(mid)[2] == 2
 
 
@@ -174,8 +174,9 @@ def test_a_posture_without_confined_dma_is_refused(k):
     op = k.ops[0].public_key.to_checksum_address()
     ref = boa.env.evm.patch.block_number - 1
     k.token.mint(op, MIN_BOND)
-    for bad in ((POSTURE[0], 0, True, 0, 0), (POSTURE[0], 5, True, 0, 0), (POSTURE[0], 1, False, 0, 0),
-                (POSTURE[0], 1, True, 1, 0), (POSTURE[0], 1, True, 0, 1)):
+    p = POSTURE[:2]
+    for bad in (p + (0, True, 0, 0), p + (5, True, 0, 0), p + (1, False, 0, 0),
+                p + (1, True, 1, 0), p + (1, True, 0, 1)):
         q, r, s = k.signed_quote(0, op, ref, posture=bad)
         with boa.env.prank(op):
             k.token.approve(k.b.address, MIN_BOND)
@@ -222,3 +223,22 @@ def test_the_bond_takes_only_the_pinned_quote_check(token):
 
 def k_addr():
     return boa.env.generate_address("any")
+
+
+def test_a_quote_binding_another_capsule_set_is_refused(k):
+    """The release a machine proves is its image with the capsule set its
+    quote binds. A capsule missing, extra or changed names a release the
+    registry never accepted, and the bond refuses it."""
+    from bond_kit import CAPSULES, release_set
+    op = k.ops[0].public_key.to_checksum_address()
+    ref = boa.env.evm.patch.block_number - 1
+    k.token.mint(op, MIN_BOND)
+    for capsules in (CAPSULES[:1], CAPSULES + [b"\x53" * 32], [b"\x59" * 32, CAPSULES[1]]):
+        other = (POSTURE[0], release_set(capsules)) + POSTURE[2:]
+        q, r, s = k.signed_quote(0, op, ref, posture=other)
+        with boa.env.prank(op):
+            k.token.approve(k.b.address, MIN_BOND)
+            with boa.reverts("release not live"):
+                k.b.register(k.registration(0, op, op, ref), other, q, r, s, proof(k.levels, 0), MIN_BOND)
+    mid = k.register(0)
+    assert k.b.attestedRelease(mid, 0) == k.release

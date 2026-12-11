@@ -38,7 +38,7 @@ struct Registration:
     akY: bytes32
     operator: address
     owner: address
-    release: bytes32
+    image: bytes32
     anchorId: bytes32
     refBlock: uint64
 
@@ -81,14 +81,17 @@ def _enrolled(r: Registration, proof: DynArray[bytes32, MAX_PROOF]) -> bool:
 
 @internal
 @view
-def _quote(mid: bytes32, ak_x: bytes32, ak_y: bytes32, operator: address, release: bytes32,
+def _quote(mid: bytes32, ak_x: bytes32, ak_y: bytes32, operator: address, image: bytes32,
            anchor: bytes32, ref_block: uint64, p: bond_state.Posture, q: Bytes[256], r: bytes32,
-           s: bytes32):
-    """The release must count; NoxQuoteCheck judges the posture and checks
-    the quote against the challenge folded with it."""
-    assert bond_state._accepted(anchor, release), "release not live"
-    assert staticcall bond_state.quoteCheck.check(ak_x, ak_y, release,
+           s: bytes32) -> bytes32:
+    """The release the quote proves, the measured image with the capsule set
+    the quote binds, must count; NoxQuoteCheck judges the posture and checks
+    the quote against the challenge folded with it. Returns that release."""
+    rid: bytes32 = bond_state._release_id(image, p.releaseSet)
+    assert bond_state._accepted(anchor, rid), "release not live"
+    assert staticcall bond_state.quoteCheck.check(ak_x, ak_y, image,
                                                   self._challenge(mid, operator, ref_block), p, q, r, s)
+    return rid
 
 
 @internal
@@ -113,33 +116,33 @@ def register(r: Registration, posture: bond_state.Posture, quote: Bytes[256], si
     assert amount >= bond_state.minBond, "bond too small"
     bond_state._within_cap(amount)
     assert bond_state._solvent(nox_flow.nox.address), "insolvent"
-    self._quote(mid, r.akX, r.akY, r.operator, r.release, r.anchorId, r.refBlock, posture, quote,
-                sigR, sigS)
+    rid: bytes32 = self._quote(mid, r.akX, r.akY, r.operator, r.image, r.anchorId, r.refBlock,
+                               posture, quote, sigR, sigS)
     bond_state.slots += 1
     slot: uint32 = bond_state.slots
     bond_state.machines[mid] = bond_state.Machine(
         operator=r.operator, slot=slot, attestations=1, status=bond_state.ACTIVE, exitAt=0,
-        owner=r.owner, akX=r.akX, akY=r.akY, release=r.release, bond=amount, locked=0, rewardDebt=0)
+        owner=r.owner, akX=r.akX, akY=r.akY, release=rid, bond=amount, locked=0, rewardDebt=0)
     bond_state.machineAtSlot[slot] = mid
-    bond_state.attestedRelease[mid][0] = r.release
+    bond_state.attestedRelease[mid][0] = rid
     bond_state.anchorOf[mid][0] = r.anchorId
     bond_state.totalBonded += amount
     bond_state._weigh_in(mid, amount)
     bond_state._rebase(mid)
     nox_flow.pull(msg.sender, amount)
-    log Registered(machineId=mid, operator=r.operator, owner=r.owner, release=r.release, bond=amount)
+    log Registered(machineId=mid, operator=r.operator, owner=r.owner, release=rid, bond=amount)
     self._posture(mid, 0, posture)
     return mid
 
 
 @external
-def reattest(machineId: bytes32, release: bytes32, anchorId: bytes32, refBlock: uint64,
+def reattest(machineId: bytes32, image: bytes32, anchorId: bytes32, refBlock: uint64,
              posture: bond_state.Posture, quote: Bytes[256], sigR: bytes32, sigS: bytes32):
     m: bond_state.Machine = bond_state._machine(machineId)
     assert msg.sender == m.operator, "not operator"
     assert m.status == bond_state.ACTIVE, "not active"
-    self._quote(machineId, m.akX, m.akY, m.operator, release, anchorId, refBlock, posture, quote,
-                sigR, sigS)
+    release: bytes32 = self._quote(machineId, m.akX, m.akY, m.operator, image, anchorId, refBlock,
+                                   posture, quote, sigR, sigS)
     n: uint32 = m.attestations
     bond_state.machines[machineId].attestations = n + 1
     bond_state.machines[machineId].release = release

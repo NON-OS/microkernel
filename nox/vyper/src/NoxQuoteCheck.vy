@@ -9,8 +9,9 @@
         NØNOS kernel binds into its quote (device DMA confined: a known IOMMU
         enforcing, no grant unconfined, no device in an identity domain), folds challenge and
         posture into the qualifyingData as src/security/attest_doc/binding.rs
-        does, and checks the quote against it, the image of the release id and
-        the P-256 signature of the attestation key. Reverts on any failure. No
+        does (nonos.attest.bind.v4: the registry root, then the release set),
+        and checks the quote against it, the image of the release id and the
+        attestation the P-256 signature of the key. Reverts on any failure. No
         state, no owner; the bond takes only the contract with this code,
         by its code hash.
 """
@@ -19,10 +20,11 @@ import bond_tpm
 import bond_blake3
 
 # the domain separator of binding.rs, before the challenge, root and posture.
-BIND_CONTEXT: constant(Bytes[20]) = b"nonos.attest.bind.v3"
+BIND_CONTEXT: constant(Bytes[20]) = b"nonos.attest.bind.v4"
 
 struct Posture:
     registryRoot: bytes32
+    releaseSet: bytes32
     dmaVendor: uint8
     dmaEnforcing: bool
     unconfinedGrants: uint32
@@ -35,7 +37,7 @@ def _bound(challenge: bytes32, p: Posture) -> bytes32:
     e: uint8 = 0
     if p.dmaEnforcing:
         e = 1
-    return bond_blake3._hash(concat(BIND_CONTEXT, challenge, p.registryRoot,
+    return bond_blake3._hash(concat(BIND_CONTEXT, challenge, p.registryRoot, p.releaseSet,
                                     convert(p.dmaVendor, bytes1), convert(e, bytes1),
                                     convert(p.unconfinedGrants, bytes4),
                                     convert(p.identityDevices, bytes4)))

@@ -33,7 +33,8 @@ def config(token):
         "treasury": str(boa.env.generate_address("treasury")),
         "team": str(boa.env.generate_address("team")),
         "enrol_roots": ["ab" * 32],
-        "genesis_images": [{"pcr_select_hash": "01" * 32, "pcr_digest": "02" * 32}],
+        "genesis_images": [{"pcr_select_hash": "01" * 32, "pcr_digest": "02" * 32,
+                            "capsule_measurements": ["51" * 32, "52" * 32]}],
         "min_bond": 10**18, "bond_cap_start": 10**22, "bond_cap_ceiling": 10**24,
         "cap_start": 10**24, "cap_ceiling": 10**27, "jury_fee": 10**17,
         "registry_jury_fee": 10**17, "registry_stake": 10**18,
@@ -51,7 +52,7 @@ def test_the_plan_deploys_and_checks_itself():
     c = config(load("token.vy", 0))
     p = deploy_plan.plan(c)
     assert [t["contract"] for t in p["transactions"]] == deploy_plan.ORDER
-    assert p["genesis_releases"] == ["0x" + deploy_plan.release_id("01" * 32, "02" * 32).hex()]
+    assert p["genesis_releases"] == ["0x" + deploy_plan.genesis_release(c["genesis_images"][0]).hex()]
     send(p)
     assert len(deploy_plan.self_check(p)) == 27
 

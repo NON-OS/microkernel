@@ -27,11 +27,11 @@ def test_every_block_edge(h):
 def test_the_kernel_binding_and_its_gas(h):
     challenge = b"\x3c" * 32
     want = bound(challenge, POSTURE)
-    root, vendor, enforcing, grants, devices = POSTURE
-    data = (b"nonos.attest.bind.v3" + challenge + root + bytes([vendor, int(enforcing)])
+    root, rset, vendor, enforcing, grants, devices = POSTURE
+    data = (b"nonos.attest.bind.v4" + challenge + root + rset + bytes([vendor, int(enforcing)])
             + grants.to_bytes(4, "big") + devices.to_bytes(4, "big"))
-    assert len(data) == 94 and h.hash(data) == want
-    print(f"BLAKE3 of the 94-byte binding: {h._computation.get_gas_used()} gas")
+    assert len(data) == 126 and h.hash(data) == want
+    print(f"BLAKE3 of the 126-byte binding: {h._computation.get_gas_used()} gas")
 
 
 @settings(max_examples=200, deadline=None, suppress_health_check=[HealthCheck.function_scoped_fixture])
@@ -41,17 +41,21 @@ def test_fuzzed_inputs(h, x):
 
 
 def test_the_bond_folds_exactly_what_the_kernel_folds():
-    """The qualifyingData of NoxQuoteCheck equals the kernel, computed by
-    binding.rs compiled through userland/nsh_attest, on three postures
-    covering both enforcing values, zero and maximal counts and a count
-    whose four bytes all differ (tests/vectors/binding.json)."""
+    """NoxQuoteCheck qualifyingData (nonos.attest.bind.v4) and the kit
+    release-set rule equal the kernel, computed by binding.rs (through
+    userland/nsh_attest) and release_set.rs (compiled unchanged), on the
+    vectors in tests/vectors/binding.json: an empty set, one capsule, and a
+    repeated capsule given out of order; and two postures."""
     import json
     import os
+    from bond_kit import release_set
     hb = load("quote_bind_harness.vy")
     with open(os.path.join(os.path.dirname(__file__), "vectors", "binding.json")) as f:
-        cases = json.load(f)["cases"]
-    for c in cases:
-        posture = (bytes.fromhex(c["registry_root"]), c["vendor"], c["enforcing"],
-                   c["unconfined_grants"], c["identity_devices"])
+        v = json.load(f)
+    for c in v["release_sets"]:
+        assert release_set([bytes.fromhex(m) for m in c["measurements"]]).hex() == c["release_set"]
+    for c in v["bindings"]:
+        posture = (bytes.fromhex(c["registry_root"]), bytes.fromhex(c["release_set"]), c["vendor"],
+                   c["enforcing"], c["unconfined_grants"], c["identity_devices"])
         assert hb.bound(bytes.fromhex(c["challenge"]), posture).hex() == c["qualifying_data"]
         assert bound(bytes.fromhex(c["challenge"]), posture).hex() == c["qualifying_data"]

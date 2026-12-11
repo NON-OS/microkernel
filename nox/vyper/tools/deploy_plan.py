@@ -63,6 +63,24 @@ def release_id(pcr_select_hash, pcr_digest):
                                            bytes.fromhex(pcr_digest)]))
 
 
+def release_set(measurements):
+    """release_set.rs: BLAKE3 over the domain, the count of distinct capsule
+    measurements (u32 BE), then each distinct one once, ascending."""
+    import blake3
+    distinct = sorted({bytes.fromhex(m) for m in measurements})
+    return blake3.blake3(b"nonos.attest.release-set.v1" + len(distinct).to_bytes(4, "big")
+                         + b"".join(distinct)).digest()
+
+
+def genesis_release(image):
+    """The identity of a genesis release, as the bond computes it: keccak256 of the
+    release tag, the image id and the release set of the capsules of the image,
+    each recomputable from the published, reproducible image."""
+    img = release_id(image["pcr_select_hash"], image["pcr_digest"])
+    return keccak(encode(["bytes32"] * 3, [keccak(b"NONOS.nox.release.v1"), img,
+                                           release_set(image["capsule_measurements"])]))
+
+
 def pinned(name, const):
     with open(os.path.join(SRC, name)) as f:
         for line in f:
@@ -80,7 +98,7 @@ def plan(cfg):
             raise SystemExit(f"{target}'s code hash {got} is not the {const} pinned in {name}")
     me, n = to_checksum_address(cfg["deployer"]), int(cfg["nonce"])
     at = {name: address_at(me, n + i) for i, name in enumerate(ORDER)}
-    genesis = [release_id(g["pcr_select_hash"], g["pcr_digest"]) for g in cfg["genesis_images"]]
+    genesis = [genesis_release(g) for g in cfg["genesis_images"]]
     roots = [bytes.fromhex(r) for r in cfg["enrol_roots"]]
     v2, snap = cfg["v2"], cfg["snapshot"]
     token = at["NoxToken"]

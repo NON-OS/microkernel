@@ -43,6 +43,7 @@ def deploy():
     k.levels = tree([leaf(e, x, y) for e, (_, x, y) in zip(k.eks, k.keys)])
     k.ops = [keys.PrivateKey(keccak(b"dop%d" % i)) for i in range(N)]
     k.q = quote(b"\x00" * 32)
+    k.image = k.image_of(DIGEST)
     k.release = k.release_of(DIGEST)
     check = boa.load(os.path.join(SRC, "NoxQuoteCheck.vy"))
     eoa = str(boa.env.eoa)
@@ -90,7 +91,7 @@ def test_the_four_contracts_work_together():
     ref = boa.env.evm.patch.block_number - 1
     q, r, s = k.signed_quote(3, op(k, 3), ref, digest=b"\x22" * 32)
     with boa.env.prank(op(k, 3)):
-        k.b.reattest(mids[3], r2, a2, ref, POSTURE, q, r, s)
+        k.b.reattest(mids[3], k.image_of(b"\x22" * 32), a2, ref, POSTURE, q, r, s)
     assert k.b.attestedRelease(mids[3], 1) == r2
 
     # Another release, attested by three, challenged and refuted by the jury.

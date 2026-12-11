@@ -1,32 +1,46 @@
 {
- "source": "qualifying_data of src/security/attest_doc/binding.rs, compiled through userland/nsh_attest (steps::binding)",
- "cases": [
+ "source": "src/security/attest_registry/release_set.rs and src/security/attest_doc/binding.rs (nonos.attest.bind.v4), compiled unchanged (release_set.rs by path, binding.rs through userland/nsh_attest)",
+ "release_sets": [
+  {
+   "measurements": [],
+   "release_set": "ba5ff42cf36a85b35fd1be8a1f330e60233aab5c3f69c785792e962a263f869e"
+  },
+  {
+   "measurements": [
+    "0707070707070707070707070707070707070707070707070707070707070707"
+   ],
+   "release_set": "c231548e8851c446aa25ca3d70986fff47e001948175e866e23b1d7af5dd7dcf"
+  },
+  {
+   "measurements": [
+    "0909090909090909090909090909090909090909090909090909090909090909",
+    "0303030303030303030303030303030303030303030303030303030303030303",
+    "0909090909090909090909090909090909090909090909090909090909090909",
+    "0505050505050505050505050505050505050505050505050505050505050505"
+   ],
+   "release_set": "2ae4fcdbe8d8dcbacdc55b71002ae3199a4838265dd0a79f34072dd415459483"
+  }
+ ],
+ "bindings": [
   {
    "challenge": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c",
    "registry_root": "b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0",
+   "release_set": "2ae4fcdbe8d8dcbacdc55b71002ae3199a4838265dd0a79f34072dd415459483",
    "vendor": 2,
    "enforcing": true,
    "unconfined_grants": 0,
    "identity_devices": 0,
-   "qualifying_data": "0be5754dc1489a68783e439e987cc0e035b84221d704d29e1a417dad6dad2a61"
+   "qualifying_data": "32ec637216b2015ed3f2e62315c63dc2356fe91b07ee2e34de87634604c9dcb1"
   },
   {
    "challenge": "0101010101010101010101010101010101010101010101010101010101010101",
    "registry_root": "0202020202020202020202020202020202020202020202020202020202020202",
-   "vendor": 1,
-   "enforcing": false,
-   "unconfined_grants": 7,
-   "identity_devices": 16909060,
-   "qualifying_data": "9d6a358048c18546aad2f60fe232cc8a72777d92957686ae092fddca5a00a892"
-  },
-  {
-   "challenge": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-   "registry_root": "0000000000000000000000000000000000000000000000000000000000000000",
+   "release_set": "0303030303030303030303030303030303030303030303030303030303030303",
    "vendor": 4,
-   "enforcing": true,
-   "unconfined_grants": 4294967295,
-   "identity_devices": 3,
-   "qualifying_data": "768f975836185959067af150839f84b9a952e0c2105da492d308a83b4d9ddaa5"
+   "enforcing": false,
+   "unconfined_grants": 16909060,
+   "identity_devices": 7,
+   "qualifying_data": "ee526e80ad3c0c56f9679e776f9d83da7e96888cf124798bce2c2b2ddde48bdc"
   }
  ]
 }

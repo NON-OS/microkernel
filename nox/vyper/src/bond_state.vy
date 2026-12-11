@@ -25,6 +25,7 @@ interface Registry:
 
 struct Posture:
     registryRoot: bytes32
+    releaseSet: bytes32
     dmaVendor: uint8
     dmaEnforcing: bool
     unconfinedGrants: uint32
@@ -36,7 +37,7 @@ interface QuoteCheck:
 
 # keccak256 of the runtime code of NoxQuoteCheck under the pinned compiler
 # (compiler.lock); tests/test_bond.py recompiles it and compares.
-QUOTE_CHECK_CODEHASH: constant(bytes32) = 0xcf1f2109a358e64fb62a39be14417f3d05e17d8be2bdfe1a00f7533bbdade262
+QUOTE_CHECK_CODEHASH: constant(bytes32) = 0x07fe284302b3edd9cc65172c7fa6ea30b0ca95a87e786032bdb0425325cd4827
 
 UNREGISTERED: constant(uint8) = 0
 ACTIVE: constant(uint8) = 1
@@ -47,6 +48,7 @@ EXIT_DELAY: constant(uint64) = 21 * 86400
 # How long new bond waits before it weighs in the jury draw.
 WARMUP: constant(uint64) = 7 * 86400
 YEAR: constant(uint256) = 31536000
+RELEASE_TAG: constant(bytes32) = keccak256("NONOS.nox.release.v1")
 MAX_CLIENTS: constant(uint256) = 4
 MAX_ROOTS: constant(uint256) = 4
 MAX_GENESIS: constant(uint256) = 4
@@ -167,6 +169,16 @@ def _machine(mid: bytes32) -> Machine:
     m: Machine = self.machines[mid]
     assert m.status != UNREGISTERED, "unknown machine"
     return m
+
+
+@internal
+@pure
+def _release_id(image: bytes32, release_set: bytes32) -> bytes32:
+    """The identity of a release: the image the TPM measured and the set of
+    capsules it runs (src/security/attest_registry/release_set.rs). The
+    registry accepts, and the genesis list names, these ids; a machine
+    whose quote binds another capsule set names another release."""
+    return keccak256(abi_encode(RELEASE_TAG, image, release_set))
 
 
 @internal
