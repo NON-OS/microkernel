@@ -511,6 +511,10 @@
     {
       "crate": "userland/apple_proofs",
       "target": "asc_mailbox"
+    },
+    {
+      "crate": "userland/apple_proofs",
+      "target": "dart_entries"
     }
   ],
   "not_in_ci": [

@@ -3,7 +3,8 @@
 #
 # Host-runnable proofs for the pure parts of the kernel Apple silicon
 # support: which of the sources of a core raised a FIQ, the register values
-# that quiet one, and the RTKit messages the coprocessors exchange. The
+# that quiet one, the RTKit messages the coprocessors exchange, and the DART
+# geometry and page-table entries. The
 # the source of kernel is included via #[path].
 [package]
 name = "apple_proofs"
