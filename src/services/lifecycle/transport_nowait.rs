@@ -62,7 +62,15 @@ pub fn landed(
     state: &CapsuleState,
     gen_at_send: u64,
 ) -> Option<Result<IpcMessage, TransportError>> {
-    let reply = nonos_inbox::try_dequeue_existing(reply_inbox)?;
+    // Only the capsule asked answers (reply_from.rs); anything else that
+    // landed is dropped unread.
+    let capsule = nonos_inbox::sender_group(&format!("proc.{}", state.pid()));
+    let reply = loop {
+        let reply = nonos_inbox::try_dequeue_existing(reply_inbox)?;
+        if super::reply_from::from_capsule(nonos_inbox::sender_group(&reply.from), capsule) {
+            break reply;
+        }
+    };
     if state.generation() != gen_at_send {
         return Some(Err(TransportError::Stale));
     }

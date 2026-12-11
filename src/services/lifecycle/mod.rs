@@ -28,6 +28,7 @@
 // generation, even if the request_id happens to match.
 
 mod registry;
+mod reply_from;
 mod reply_rest;
 mod reply_wait;
 mod rest_mark;

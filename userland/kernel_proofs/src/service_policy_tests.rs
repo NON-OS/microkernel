@@ -45,6 +45,16 @@ fn the_keyring_takes_keyring_and_nothing_else_does() {
     }
 }
 
+#[test]
+fn the_crypto_capsule_takes_crypto_and_nothing_else_does() {
+    // NKA-2026-142: a capsule with IPC alone could fill the queue of the crypto_pool.
+    let (ipc, crypto) = (bit_of(Capability::IPC), bit_of(Capability::Crypto));
+    assert_eq!(required_caps("crypto_pool", ipc), ipc | crypto);
+    for name in ["crypto_pool.x", "crypto", "entropy_pool", "keyring", "vfs_pool"] {
+        assert_eq!(required_caps(name, ipc) & crypto, 0, "{name:?}");
+    }
+}
+
 /// The Linux personality: ForeignExec, IPC and the rest of its floor, and no
 /// Network (src/userspace/capsule_linux/spawn.rs LINUX_CAPS).
 fn personality() -> u64 {

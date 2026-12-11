@@ -78,6 +78,12 @@ fn charged_to(msg: &IpcMessage) -> u32 {
     group_of(budget::sender_of(&msg.from))
 }
 
+/// The thread group the kernel stamped `from` with: what a round trip asks
+/// of the sender of a reply (services/lifecycle/reply_from.rs).
+pub(crate) fn sender_group(from: &str) -> u32 {
+    group_of(budget::sender_of(from))
+}
+
 /// The thread group of `pid`, `pid` itself when it is gone, 0 for the kernel.
 fn group_of(pid: u32) -> u32 {
     match pid {

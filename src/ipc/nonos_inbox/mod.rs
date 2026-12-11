@@ -41,6 +41,7 @@ mod waiter;
 
 pub use drop_pid::{unregister_all_but_output, unregister_for_pid};
 pub use error::{InboxError, StrictEnqueueError};
+pub(crate) use inbox::sender_group;
 pub use owner_of::owner_of;
 pub use registry::{
     capacity, clear, exists, get_default_capacity, get_global_stats, get_inbox_stats, inbox_count,

@@ -27,6 +27,8 @@ mod clock_page_map;
 #[cfg(test)]
 mod syscall_frame_tests;
 #[cfg(test)]
+mod crypto_reply_tests;
+#[cfg(test)]
 mod switch_refs_tests;
 #[cfg(test)]
 mod tpm_window_tests;

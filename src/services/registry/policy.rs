@@ -47,6 +47,14 @@ const NETWORK_SERVICES: [&str; 11] = [
 const KEY_SERVICES: [&str; 1] = ["keyring"];
 
 /*
+ * The crypto capsule computes the hashes of the kernel and checks signatures for
+ * it, and reaching it takes Crypto: every capsule of the base system that
+ * asks it holds the bit, and one granted none has no business filling its
+ * queue (NKA-2026-142).
+ */
+const CRYPTO_SERVICES: [&str; 1] = ["crypto_pool"];
+
+/*
  * The two fronts that carry only anonymity streams, Tor and the Nym
  those of * mixnet. A holder of ForeignExec, the Linux personality, reaches these
  * without Network and no other network service: each front refuses such a
@@ -83,6 +91,9 @@ pub fn required_caps(name: &str, default: u64) -> u64 {
     }
     if KEY_SERVICES.contains(&name) {
         return default | Capability::Keyring.bit();
+    }
+    if CRYPTO_SERVICES.contains(&name) {
+        return default | Capability::Crypto.bit();
     }
     default
 }

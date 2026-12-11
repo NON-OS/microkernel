@@ -159,6 +159,7 @@ pub fn round_trip(
             return Err(TransportError::TransportFailure);
         }
     }
+    let capsule = nonos_inbox::sender_group(&target);
     let started_ms = crate::time::timestamp_millis();
     let _waiting = super::waiting::Waiting::on(reply_inbox);
     for round in 0..RECV_YIELDS {
@@ -177,6 +178,10 @@ pub fn round_trip(
         }
         let mark = super::reply_wait::wake_mark();
         if let Some(reply) = nonos_inbox::try_dequeue_existing(reply_inbox) {
+            // Only the capsule asked answers; anything else is dropped.
+            if !super::reply_from::from_capsule(nonos_inbox::sender_group(&reply.from), capsule) {
+                continue;
+            }
             if state.generation() != gen_at_send {
                 return Err(TransportError::Stale);
             }
