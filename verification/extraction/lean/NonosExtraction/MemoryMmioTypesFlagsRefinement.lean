@@ -44,11 +44,38 @@ theorem the_mmioflags_user_device_wrapper_is_its_method :
 theorem the_mmioflags_to_vm_flags_wrapper_is_its_method (a : memory.mmio.types.flags.MmioFlags) :
     mmioflags_to_vm_flags a = memory.mmio.types.flags.MmioFlags.to_vm_flags a := rfl
 
+/-! ### The VM flags an MMIO mapping asks for
+
+`map` hands the paging layer `to_vm_flags`. The theorem says the word is
+present and writable, plus NX exactly when the mapping is not executable,
+USER exactly when it is user accessible, cache-disable exactly when it is not
+cacheable, and write-combining exactly when asked; nothing else. So the
+`device` and `framebuffer` presets map non-executable and kernel-only. -/
+
+theorem to_vm_flags_is_the_bits (f : memory.mmio.types.flags.MmioFlags) :
+    memory.mmio.types.flags.MmioFlags.to_vm_flags f =
+      ok ⟨BitVec.ofNat 32 (1 + 2 + (if f.executable then 0 else 4) +
+        (if f.user_accessible then 8 else 0) + (if f.cacheable then 0 else 16) +
+        (if f.write_combining then 32 else 0))⟩ := by
+  obtain ⟨c, w, u, x⟩ := f
+  cases c <;> cases w <;> cases u <;> cases x <;>
+    simp only [memory.mmio.types.flags.MmioFlags.to_vm_flags, lift, bind_tc_ok,
+      memory.mmio.constants.VM_FLAG_PRESENT, memory.mmio.constants.VM_FLAG_WRITABLE,
+      memory.mmio.constants.VM_FLAG_NX, memory.mmio.constants.VM_FLAG_USER,
+      memory.mmio.constants.VM_FLAG_CACHE_DISABLE, memory.mmio.constants.VM_FLAG_WRITE_COMBINE,
+      Bool.false_eq_true, ite_false, ite_true] <;> rfl
+
+theorem device_and_framebuffer_are_nx_kernel_only :
+    memory.mmio.types.flags.MmioFlags.device = ok ⟨false, false, false, false⟩ ∧
+    memory.mmio.types.flags.MmioFlags.framebuffer = ok ⟨false, true, false, false⟩ := ⟨rfl, rfl⟩
+
 /-! ### Axiom profile -/
 
 #print axioms NonosExtraction.MemoryMmioTypesFlags.the_mmioflags_device_wrapper_is_its_method
 #print axioms NonosExtraction.MemoryMmioTypesFlags.the_mmioflags_framebuffer_wrapper_is_its_method
 #print axioms NonosExtraction.MemoryMmioTypesFlags.the_mmioflags_user_device_wrapper_is_its_method
 #print axioms NonosExtraction.MemoryMmioTypesFlags.the_mmioflags_to_vm_flags_wrapper_is_its_method
+#print axioms NonosExtraction.MemoryMmioTypesFlags.to_vm_flags_is_the_bits
+#print axioms NonosExtraction.MemoryMmioTypesFlags.device_and_framebuffer_are_nx_kernel_only
 
 end NonosExtraction.MemoryMmioTypesFlags
