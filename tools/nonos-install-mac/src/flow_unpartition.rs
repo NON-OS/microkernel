@@ -49,7 +49,20 @@ fn placed(
 /// above, then grow the container of the store back and compare its size.
 pub fn remove_partitions<M: Mac>(mac: &mut M, record: &mut Record) -> Result<(), Stop> {
     let Some(store_uuid) = record.store.clone() else {
-        record.store_size = None;
+        // No store, so nothing to grow back and no adjacency to hold an
+        // erase to: the lines are cleared, and an area still on the disk is
+        // named with the command that removes it.
+        let parts = disks(mac)?;
+        for u in [&record.boot, &record.data].into_iter().flatten() {
+            if let Some(p) = parts.iter().find(|p| p.uuid.eq_ignore_ascii_case(u)) {
+                mac.log(&format!(
+                    "{} is on record with no store: erase it with \
+                     `sudo diskutil eraseVolume free free {}` if it is NONOS's",
+                    p.device, p.device
+                ));
+            }
+        }
+        (record.boot, record.data, record.store_size) = (None, None, None);
         return Ok(());
     };
     let recorded = [(record.boot.clone(), BOOT_TYPE), (record.data.clone(), DATA_TYPE)];

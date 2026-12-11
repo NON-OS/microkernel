@@ -99,3 +99,21 @@ fn a_group_already_gone_still_gives_macos_its_space_back() {
     assert_eq!(mac.parts, before);
     assert_eq!(parse(&mac.files[REC]).unwrap(), Record::default());
 }
+
+/// Boot and data lines with no store on record are cleared, nothing is
+/// erased, and an area still on the disk is named with its erase command.
+#[test]
+fn areas_on_record_with_no_store_are_cleared_and_named() {
+    let mut mac = Recorded::m5();
+    partition(&mut mac, 0, REC, NOW).unwrap();
+    let mut r = parse(&mac.files[REC]).unwrap();
+    (r.store, r.store_size, r.volume) = (None, None, Some(uuid_of("disk3s9")));
+    mac.put_record(REC, crate::record::render(&r));
+    let before = mac.parts.clone();
+    assert_eq!(uninstall(&mut mac, REC), Ok(()));
+    assert_eq!(parse(&mac.files[REC]).unwrap(), Record::default());
+    assert_eq!(mac.parts, before);
+    assert!(erased(&mac).is_empty());
+    let said = "`sudo diskutil eraseVolume free free disk0s3`";
+    assert!(mac.logged.iter().any(|l| l.contains(said)), "{:?}", mac.logged);
+}
