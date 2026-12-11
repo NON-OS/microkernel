@@ -30,7 +30,7 @@ theorem leave_shape (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std
     (b = false ∧ h' = h) ∨ ∃ (hm : group.val < h.members.val.length) (v2 : alloc.vec.Vec Std.U32)
       (h1 : Held) (w : capabilities.core.waits.Waits) (i2 : Ipc),
       (∀ y ∈ (h.members.val[group.val]'hm).val, y ≠ tid → y ∈ v2.val) ∧
-      h1.members = h.members.set (UScalar.cast .Usize group) v2 ∧
+      h1.members = h.members.set (UScalar.cast .Usize group) v2 ∧ h1.tables = h.tables ∧
       i2.space = h.ipc.space ∧ i2.th.val.length = h.ipc.th.val.length ∧
       ((b = false ∧ h' = lvHeld h1 w i2
           (i2.space.set (UScalar.cast .Usize tid) capabilities.core.ipc.types.NO_TABLE)) ∨
@@ -91,7 +91,7 @@ theorem leave_shape (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std
     · cases erv
     · cases erv
   right
-  refine ⟨by rw [← hgv]; exact hm, v2, h1, w, i2, by simpa only [hgv] using hkeep, a3,
+  refine ⟨by rw [← hgv]; exact hm, v2, h1, w, i2, by simpa only [hgv] using hkeep, a3, a1,
     by rw [r1, a4], by rw [r2, a7]; simp [relTh]; split <;> simp, ?_⟩
   split at hstep
   · rename_i hb2
