@@ -4,7 +4,10 @@ This page maps each Apple-silicon row of [the roadmap](../roadmap/apple.md)
 to the nodes of the Apple device tree of the reference machine (ADT), and says
 what NØNOS does with them today and what is missing. The tree is
 [`docs/hardware/apple-m5-j813-adt.tsv`](../hardware/apple-m5-j813-adt.tsv):
-288 nodes, read on the machine with `ioreg -lw0 -p IODeviceTree`. Addresses
+288 nodes, read on the machine with `ioreg -lw0 -p IODeviceTree`. What
+macOS binds to them is [`apple-m5-j813-ioservice.tsv`](../hardware/apple-m5-j813-ioservice.tsv)
+(1,716 services: depth, node, class, driver bundle, compatible), with
+`apple-m5-j813-sysctl.txt` and `apple-m5-j813-firmware-names.txt` beside it. Addresses
 below are as the ADT gives them, in the child address space of arm-io. Stage 1
 translates them through arm-io `ranges`, which the dump does not include.
 
@@ -59,9 +62,17 @@ endpoints), shared by every row below that names a coprocessor.
 serves PCIe controllers. Missing: ANS brought up through RTKit, the SART
 that bounds the DMA of ANS (the `coastguard` variant is new to M5 and
 undocumented), and NVMe queues over the MMIO of ANS.
+macOS: `AppleANS3CGv2Controller` (IONVMeFamily) over `RTBuddy(ANS2)`, the
+APPLE SSD AP1024Z, with the data of the user on namespace `NS_01`
+(`IOEmbeddedNVMeBlockDevice`) and the namespaces of the Secure Enclave
+(`NS_02`, `NS_03`) beside it; an `NVMeSEPNotifier` is present. NONOS reads
+and writes `NS_01` alone and never issues a command to another namespace.
 
-**A-FB.** iBoot leaves the panel lit at 2560x1664 and passes the
-framebuffer in its boot arguments. Today: stage 1 draws its console on it
+**A-FB.** iBoot leaves the panel lit and passes the
+framebuffer in its boot arguments. The ADT map gives the panel as
+2560x1664 and the display service of macOS as 2048x1332; which one iBoot
+framebuffer is, the stage `panel` line on the A1 photograph says.
+Today: stage 1 draws its console on it
 (`fbcon.rs`) and hands it to the kernel in the loader handoff at depth 32,
 Reserved in the memory map of the handoff. Missing: a panel left at depth 30,
 10 bits a channel, which the console of the kernel does not draw.
@@ -71,7 +82,10 @@ Reserved in the memory map of the handoff. Missing: a panel left at depth 30,
 Missing: MTP started through RTKit, DockChannel FIFOs, and the HID reports
 for the keyboard and trackpad.
 
-**A-PWR.** Nodes: `pmgr@70700000`, `smc@7C600000`, `smc-gpio@7C820000`,
+**A-PWR.** macOS: `AppleSMC` with `AppleSMCChargerUtil` and
+`AppleSMCSensorDispatcher`; four `AppleSPMIController`s carry eight SPMI
+devices (the two PMUs, three port controllers, `btm`, `spmi-wifibt`,
+`stockholm-spmi`); 109 DART mappers on the 29 DARTs (A-DART). Nodes: `pmgr@70700000`, `smc@7C600000`, `smc-gpio@7C820000`,
 `smctempsensor0`, `wdt@782B0000`, `nub-spmi0@78714000`. Today: stage 1
 reads the windows of the power manager. Missing: power domains, SMC keys
 (battery, thermals, lid, power button) through RTKit, sleep, and the
@@ -92,6 +106,17 @@ watchdog.
 | `acio0@1F00000`, `acio-cpu0@1108000`, `dart-acio0@1A80000` | `acio,v2`, `iop,mxwrap-acio`, `dart,t8110` | 0x401f00000+0x100000 and five 16 KiB windows; DART 0x401a80000+0xc000 | 1519-1542, 1546 | USB4 and Thunderbolt: the router, its RTKit coprocessor and its DART |
 | `atc0-dpxbar`, `atc0-dpphy`, `atc0-dpin0`, `atc0-dpin1` | `atc-dp*,t8142` | 0x40304c000, 0x401e50000, 0x401e58000 | 1543, 1544 | DisplayPort alt mode over the port |
 
+macOS drives each controller as `AppleT8142USBXHCI`
+(`AppleSynopsysUSB40XHCI`), at locations 0x00000000 and 0x01000000, with
+`AppleT8132TypeCPhy` on the PHY, `AppleT8110DART` with an `IODARTMapper`
+on the DART, `AppleHPMARMSPMI` on each port controller and
+`AppleTypeCRetimer` on the retimers. The reference USB Ethernet adapter,
+an ASIX AX88179B (0b95:1790, 5 Gb/s), sits on `usb-drd0-port-ss`, and
+macOS binds it with its generic CDC-NCM driver, control interface 0 and
+data interface 1 (`AppleUSBNCMControl`, `AppleUSBNCMData`, `en5`): NCM
+with configuration selection drives it, and the vendor mode of ASIX is the
+fallback.
+
 Today: the kernel has xHCI and the USB class drivers below for PC
 hardware; nothing on these nodes. Missing, in order: the SPMI host and the
 SN201202x port controller (attach, orientation, role); the ATC PHY USB2
@@ -100,13 +125,18 @@ after which the existing xHCI driver runs on its first window with every
 buffer mapped through `dart-usb0` (A-DART first); then the class drivers
 unchanged. USB4 (`acio`) comes after, with A-RTK.
 
-**A-NET.** `centauri` and `bluetooth` behind `apcie@B0000000`, PCIe IDs
+**A-NET.** macOS drives it with `AppleCentauriControl`, `AppleCentauriAlpha`
+and `AppleCentauriBeta` (DriverKit, `IOUserNetworkWLAN` for Wi-Fi); the card
+reports chip id 0x11 and firmware 72.129.725 N1B1 to macOS, and no N1
+firmware is in `/usr/share/firmware/wifi`, which holds only Broadcom
+folders, so it is elsewhere or held on the chip. `centauri` and `bluetooth` behind `apcie@B0000000`, PCIe IDs
 106b:1901, 106b:1902 and 106b:1903: The N1 chip of Apple, not the Broadcom
 parts earlier Macs used. No public driver or documentation exists for it,
 in Linux or elsewhere, so this is the hardest row: it needs the PCIe host
 (`apcie,t8142`), DART, and a driver written from the behaviour of the device. Until it exists, the M5 reaches a network over USB Ethernet.
 
-**A-DCP.** Nodes: `dcp@76E00000`, `disp0@74000000`, `dart-dcp`,
+**A-DCP.** macOS: `AppleMobileDispH17G-DCP` (`IOMobileFramebufferShim`,
+`AppleDCPLinkServiceSoC`). Nodes: `dcp@76E00000`, `disp0@74000000`, `dart-dcp`,
 `dart-disp0`, and `dcpext0`, `dcpext1` for external displays. Today:
 nothing. Missing: DCP over RTKit for brightness, modes and external
 screens. The panel works without it through the framebuffer (A-FB).
