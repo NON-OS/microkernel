@@ -13,5 +13,7 @@ pub mod table;
 pub mod table_types;
 #[path = "../../../../src/arch/aarch64/iommu/dart/unit.rs"]
 pub mod unit;
+#[path = "../../../../src/arch/aarch64/iommu/dart/unit_fault.rs"]
+pub mod unit_fault;
 #[path = "../../../../src/arch/aarch64/iommu/dart/unit_types.rs"]
 pub mod unit_types;

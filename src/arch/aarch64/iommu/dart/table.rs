@@ -96,7 +96,7 @@ impl Space {
             return None;
         }
         t.write(leaf, i, 0);
-        Some(Stale { iova, pa: pte::target(e) })
+        Some(Stale { iova, pa: pte::target(e), root: self.root })
     }
 
     /// What `iova` reaches now, as the walk of the DART would read it.

@@ -19,7 +19,8 @@
 //! panics, never writes past its window, writes nothing to a DART that
 //! reads locked, turns the translation of a stream on only after writing its
 //! TTBR in the same attach, issues every TLB command after a store barrier,
-//! and reports a stuck TLB rather than waiting on it past its bound.
+//! reports a stuck TLB rather than waiting on it past its bound, and hands
+//! an unmapped page back only once every stream on its space was flushed.
 
 #![no_main]
 
@@ -27,6 +28,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
 use apple_proofs::dart::geometry::{ENTRIES, PAGE};
+use apple_proofs::dart::pte::Access;
 use apple_proofs::dart::regs::{stream_of, Reg, TCR_TRANSLATE_ENABLE, TLB_CMD, WINDOW_LEN};
 use apple_proofs::dart::table::{Space, Tables};
 use apple_proofs::dart::unit::{Dart, DartError, DartRegs};
@@ -37,6 +39,7 @@ struct Scripted<'a> {
     writes: Cell<usize>,
     ttbr_written: RefCell<Vec<u8>>,
     barrier: Cell<bool>,
+    flushed: RefCell<Vec<u8>>,
 }
 
 impl DartRegs for &Scripted<'_> {
@@ -55,6 +58,7 @@ impl DartRegs for &Scripted<'_> {
         self.writes.set(self.writes.get() + 1);
         if r == TLB_CMD {
             assert!(self.barrier.get(), "a TLB command with no store barrier before it");
+            self.flushed.borrow_mut().push((value & 0xff) as u8);
         }
         self.barrier.set(false);
         match stream_of(r) {
@@ -94,22 +98,47 @@ fuzz_target!(|data: &[u8]| {
         writes: Cell::new(0),
         ttbr_written: RefCell::default(),
         barrier: Cell::new(false),
+        flushed: RefCell::default(),
     };
-    let dart = match Dart::reset(&regs) {
+    let mut dart = match Dart::reset(&regs) {
         Ok(d) => d,
         Err(DartError::Locked) => return assert_eq!(regs.writes.get(), 0),
         Err(_) => return,
     };
     let mut m = Model(HashMap::new());
     let space = Space::new(dart.geometry, &mut m).unwrap();
-    for &op in ops {
+    let mut on_space = [false; 256];
+    let rw = Access { read: true, write: true, cached: true };
+    for (n, &op) in ops.iter().enumerate() {
         regs.ttbr_written.borrow_mut().clear();
-        let sid = op >> 2;
-        let _ = match op & 3 {
-            0 => dart.attach(sid, &space),
-            1 => dart.detach(sid),
-            2 => dart.flush(sid),
-            _ => Ok(drop(dart.fault())),
-        };
+        let sid = op >> 3;
+        match op & 7 {
+            0 | 4 => {
+                // A failed attach may leave the stream on the space: count it.
+                let ok = dart.attach(sid, &space).is_ok();
+                on_space[usize::from(sid)] |= ok || u32::from(sid) < dart.geometry.streams;
+            }
+            1 => {
+                if dart.detach(sid).is_ok() {
+                    on_space[usize::from(sid)] = false;
+                }
+            }
+            2 => drop(dart.flush(sid)),
+            3 => drop(dart.fault()),
+            _ => {
+                let iova = n as u64 * PAGE;
+                if space.map(&mut m, iova, 0x9_0000_0000, rw).is_err() {
+                    continue;
+                }
+                let stale = space.unmap(&mut m, iova).unwrap();
+                regs.flushed.borrow_mut().clear();
+                if dart.retire(stale).is_ok() {
+                    let flushed = regs.flushed.borrow();
+                    for s in (0..=255u8).filter(|&s| on_space[usize::from(s)]) {
+                        assert!(flushed.contains(&s), "page back with stream {s} unflushed");
+                    }
+                }
+            }
+        }
     }
 });

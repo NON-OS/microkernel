@@ -45,4 +45,7 @@ pub enum MapError {
 pub struct Stale {
     pub iova: u64,
     pub(super) pa: u64,
+    /// The root of the space it was unmapped from: every stream attached to
+    /// that root is flushed before the page comes back.
+    pub(super) root: u64,
 }

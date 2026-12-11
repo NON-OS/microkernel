@@ -35,8 +35,10 @@ fn same_walk(a: &Geometry, b: &Geometry) -> bool {
 }
 
 pub struct Dart<R: DartRegs> {
-    regs: R,
+    pub(super) regs: R,
     pub geometry: Geometry,
+    /// The root each stream is attached to, as this unit attached it.
+    attached: [Option<u64>; MAX_STREAMS as usize],
 }
 
 impl<R: DartRegs> Dart<R> {
@@ -47,7 +49,7 @@ impl<R: DartRegs> Dart<R> {
         if regs.read32(PROTECT) & PROTECT_TTBR_TCR != 0 {
             return Err(DartError::Locked);
         }
-        let dart = Dart { regs, geometry: g };
+        let dart = Dart { regs, geometry: g, attached: [None; MAX_STREAMS as usize] };
         for sid in 0..g.streams {
             dart.regs.write32(tcr(sid as u8), 0);
             dart.regs.write32(ttbr(sid as u8), 0);
@@ -80,7 +82,7 @@ impl<R: DartRegs> Dart<R> {
     }
 
     /// Translate stream `sid` through `space`.
-    pub fn attach(&self, sid: u8, space: &Space) -> Result<(), DartError> {
+    pub fn attach(&mut self, sid: u8, space: &Space) -> Result<(), DartError> {
         self.stream(sid)?;
         let root = space.root;
         if !same_walk(&space.geometry, &self.geometry)
@@ -94,36 +96,31 @@ impl<R: DartRegs> Dart<R> {
         self.regs.write32(ttbr(sid), ttbr_value);
         let four = if self.geometry.four_level() { TCR_FOUR_LEVEL } else { 0 };
         self.regs.write32(tcr(sid), TCR_TRANSLATE_ENABLE | four);
+        self.attached[usize::from(sid)] = Some(root);
         self.flush(sid)
     }
 
     /// Stop stream `sid` DMA: its translation off, its TTBR cleared.
-    pub fn detach(&self, sid: u8) -> Result<(), DartError> {
+    pub fn detach(&mut self, sid: u8) -> Result<(), DartError> {
         self.stream(sid)?;
         self.regs.write32(tcr(sid), 0);
         self.regs.write32(ttbr(sid), 0);
+        self.attached[usize::from(sid)] = None;
         self.flush(sid)
     }
 
-    /// The page `stale` names, once every stream in `sids` has been flushed
-    /// of it: the only way an unmapped page comes back for reuse. A flush
-    /// that sticks hands the token back, and the page stays out of use.
-    pub fn retire(&self, sids: &[u8], stale: Stale) -> Result<u64, (DartError, Stale)> {
-        for &sid in sids {
-            if let Err(e) = self.stream(sid).and_then(|()| self.flush(sid)) {
+    /// The page `stale` names, once every stream attached to the space it
+    /// was unmapped from has been flushed: the only way an unmapped page
+    /// comes back for reuse. A flush that sticks hands the token back, and
+    /// the page stays out of use. A stream detached since was flushed by
+    /// its detach.
+    pub fn retire(&self, stale: Stale) -> Result<u64, (DartError, Stale)> {
+        let on_root = (0..=u8::MAX).filter(|&s| self.attached[usize::from(s)] == Some(stale.root));
+        for sid in on_root {
+            if let Err(e) = self.flush(sid) {
                 return Err((e, stale));
             }
         }
         Ok(stale.pa)
-    }
-
-    /// The fault recorded, if any, cleared as it is read.
-    pub fn fault(&self) -> Option<Fault> {
-        let value = self.regs.read32(ERROR);
-        let (stream, code) = error(value)?;
-        let lo = u64::from(self.regs.read32(ERROR_ADDR_LO));
-        let hi = u64::from(self.regs.read32(ERROR_ADDR_HI));
-        self.regs.write32(ERROR, value);
-        Some(Fault { stream, code, iova: (hi << 32) | lo })
     }
 }
