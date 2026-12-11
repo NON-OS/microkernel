@@ -19,7 +19,7 @@
 //! as button 1 up, positions in the router 0 to 7FFFh range.
 
 use nonos_libc::{
-    mk_input_event_post, InputEvent, INPUT_KIND_BUTTON_UP, INPUT_KIND_POINTER_ABS, INPUT_KIND_TOUCH,
+    slice::surface::input_event_post, InputEvent, INPUT_KIND_BUTTON_UP, INPUT_KIND_POINTER_ABS, INPUT_KIND_TOUCH,
 };
 
 use crate::hid::ScreenEvent;
@@ -34,7 +34,7 @@ pub fn publish_screen(state: &mut State, events: &[Option<ScreenEvent>; 2]) {
         };
         let (x, y) = (x as i32, y as i32);
         let ev = InputEvent { kind, flags: 0, code, x, y, delta_x: 0, delta_y: 0, timestamp_ns: 0 };
-        if mk_input_event_post(&ev) < 0 {
+        if input_event_post(&ev) < 0 {
             state.post_failures = state.post_failures.wrapping_add(1);
         }
     }

@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use crate::i2c_client::{seq, wire};
 
@@ -36,7 +36,7 @@ pub fn write_read(port: u32, addr: u8, write: &[u8], read: &mut [u8]) -> Option<
         return None;
     }
     let timeout = call_timeout(write, read);
-    let got = mk_ipc_call_timeout(port as u64, tx.as_ptr(), n, rx.as_mut_ptr(), rx.len(), timeout);
+    let got = ipc_call(port as u64, &tx[..n], &mut rx[..], timeout);
     super::gate::record(got);
     receive(&mut rx, got, request_id, read)
 }
