@@ -37,7 +37,7 @@ Not tested in this release.
 
 The first build fetches every pinned source. Every [seal](../overview/glossary-rollback-index.md#seal), a development one included, lays the `qwen3-0.6b` Qwen tier on the stick and downloads its pinned files unless they are already in `target/models/files` and match their pins (`STICK_TIER`, [`tools/nonos_seal/media.py:36-42`](../../tools/nonos_seal/media.py#L36-L42 "STICK_TIER")). Both steps need a network the first time ([seal.md](seal.md)).
 
-A [development image](../overview/glossary-claim-epoch.md#development-image) is for testing. Its gates admit a [capsule](../overview/glossary-boot-root-record.md#capsule) on its path alone, without the [STARK proof](../overview/glossary-stark-proof.md#stark-proof), and its loader runs the development policy (`dev`, [`tools/nix/config.nix:124-128`](../../tools/nix/config.nix#L124-L128 "drop")). The seal refuses it for a release (`release`, [`tools/nonos_seal/__main__.py:119-120`](../../tools/nonos_seal/__main__.py#L119-L120 "release")). A release image needs the release keys, which the maintainers hold: see [seal.md](seal.md).
+A [development image](../overview/glossary-claim-epoch.md#development-image) is for testing. Its gates admit a [capsule](../overview/glossary-boot-root-record.md#capsule) on its path alone, without the [STARK proof](../overview/glossary-stark-proof.md#stark-proof), and its loader runs the development policy (`dev`, [`tools/nix/config.nix:124-128`](../../tools/nix/config.nix#L124-L128 "drop")). The seal refuses it for a release (`release`, [`tools/nonos_seal/__main__.py:40-41`](../../tools/nonos_seal/__main__.py#L40-L41 "release")). A release image needs the release keys, which the maintainers hold: see [seal.md](seal.md).
 
 ## Build, seal, boot
 

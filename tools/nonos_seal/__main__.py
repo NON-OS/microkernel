@@ -20,91 +20,12 @@ bootable image with the release keys. See __init__.py for the phases."""
 import argparse
 import json
 import os
-import subprocess
 import sys
 
-from . import capsules, ceiling, chain, floor_gate, go_tests, keys, market, market_inputs, media, release_set, store_fit, verify
+from . import capsules, chain, floor_gate, go_tests, market, market_inputs, media, release_set, store_fit, sums, verify
+from .enrolled import current_capsules
+from .preflight import Tools, preflight
 from .run import Step, nix_build, nix_json, say
-
-
-class Tools:
-    """The host tools the flake built, from NONOS_HOST_TOOLS (the app sets it)."""
-
-    def __init__(self, root):
-        bin_ = os.path.join(root, "bin")
-        self.sign = os.path.join(bin_, "capsule-sign")
-        self.enroll = os.path.join(bin_, "nonos-stark-enroll")
-        self.sign_kernel = os.path.join(bin_, "sign-kernel")
-        self.embed = os.path.join(bin_, "embed-trailer")
-        self.market_index = os.path.join(bin_, "marketplace-index")
-
-
-def preflight(release):
-    if not os.path.isfile("flake.nix") or not os.environ.get("NONOS_HOST_TOOLS"):
-        sys.exit("run the seal as `nix run .#seal` from the NONOS checkout")
-    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"],
-                           capture_output=True, text=True, check=True).stdout.splitlines()
-    outside = [l for l in dirty if not l[3:].startswith(("nonos-data/trust/", "nonos-data/market/", "nonos-data/models/"))]
-    if outside and release:
-        sys.exit("  a release seals a committed tree; these files differ from HEAD:\n    " + "\n    ".join(outside))
-    ceiling.require(release)
-    keys.guard(release)
-
-
-# What the capsules are built from (tools/nix/src.nix, userland): their code
-# and the data they embed. Documentation is left out: it changes no byte. The
-# Nix recipes are left out too: a recipe change usually changes no capsule
-# byte, and the trailer check below is what decides when one did.
-CAPSULE_SOURCES = [
-    "userland", "toolchain", "third_party/minimp3", "nonos-data", "nonos-bootloader/firmware",
-    "nonos-bench", "nonos-device-attest", "nonos-attest-path", "nonos-boot-measure", "nonos-sign",
-    "tools/nonos-pack", "LICENSE", "VERSION", "rust-toolchain.toml", ".cargo",
-    ":(exclude)nonos-data/trust", ":(exclude,glob)**/*.md",
-    # The host proof crates read capsule code; no capsule reads them.
-    ":(exclude,glob)userland/*_proofs/**",
-    # Phase 1 writes these two and they are committed after the seal, so they
-    # always differ from the enrolled commit. Whether the capsules that embed
-    # them kept their bytes is what the enrollment check below decides.
-    ":(exclude)nonos-data/market", ":(exclude)nonos-data/models",
-]
-
-
-def unchanged_since(commit):
-    """Whether no capsule source differs between `commit` and the tree as it
-    stands; None when git cannot say (a shallow history)."""
-    r = subprocess.run(["git", "diff", "--quiet", commit, "--", *CAPSULE_SOURCES], capture_output=True)
-    return {0: True, 1: False}.get(r.returncode)
-
-
-def current_capsules(step, tools):
-    """The capsules to seal. Every capsule build reads nonos-data/trust/COMMIT,
-    the commit the set was enrolled at, so writing a new one changes their
-    bytes and costs a whole enrollment. When git shows no capsule source has
-    changed since that commit, COMMIT stays, and the enrollment in the tree is
-    checked against what was built. When a source did change, COMMIT becomes
-    HEAD before the one build. Only a recipe change that did change their
-    bytes builds them twice."""
-    commit = f"{keys.TRUST}/COMMIT"
-    recorded = open(commit).read().strip() if os.path.isfile(commit) else ""
-    # A source that differs in text (a comment, a lint) often builds the same
-    # bytes, and the enrollment is a statement about bytes. So the recorded
-    # commit is tried either way, and the capsules are enrolled again only when
-    # the check on what was built says they must be.
-    if recorded:
-        if unchanged_since(recorded):
-            say(f"  no capsule source changed since {recorded[:12]}, their enrolled commit")
-        else:
-            say(f"  capsule sources differ from {recorded[:12]}, their enrolled commit; checking whether the built bytes do")
-        built = nix_build(step, capsules.attr())
-        if capsules.enrolled(step, tools, capsules.specs(built)):
-            say("  kept: the enrollment in the tree proves these capsules")
-            return built, True
-    head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout
-    with open(commit, "w") as f:
-        f.write(head)
-    keys.stage(commit)
-    say(f"  the capsules changed: enrolling them at {head.strip()[:12]}")
-    return nix_build(step, capsules.attr()), False
 
 
 def main():
@@ -182,6 +103,7 @@ def main():
         build_manifest = json.load(f)
     verify.record(out, cfg, build_manifest, {"esp": esp, "usb": img, "iso": iso, "kernel": kernel_bin,
                                             "bootloader": boot_efi, "kernel.approval": approval})
+    sums.write(out, img, iso)
     say(f"\nsealed {cfg['name']} in {out}")
     say(f"  boot it:   make boot PROFILE={cfg['name']}   (nix run .#qemu -- --profile {cfg['name']} --tpm)")
     say("  commit:    the staged files under nonos-data/ (git status shows them)")

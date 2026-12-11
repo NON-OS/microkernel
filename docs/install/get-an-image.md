@@ -97,7 +97,7 @@ The two values must be the same. Whether a build gives the same bytes as another
   - The receipt after every build: `build` in `Makefile:50-56`, and `receipt` in `tools/nonos-receipt:129-144`.
   - The seal needs keys a build never holds: `seal` in `Makefile:10-14`.
   - The seal names each missing key file: `require` in [`tools/nonos_seal/keys.py:49-52`](../../tools/nonos_seal/keys.py#L49-L52 "require").
-  - The output folder, named for the profile with `-dev` or `-live`: `name` in [`tools/nonos_seal/__main__.py:121`](../../tools/nonos_seal/__main__.py#L121 "tools") and [`tools/nix/config.nix:184`](../../tools/nix/config.nix#L184 "drop").
+  - The output folder, named for the profile with `-dev` or `-live`: `name` in [`tools/nonos_seal/__main__.py:42`](../../tools/nonos_seal/__main__.py#L42 "tools") and [`tools/nix/config.nix:184`](../../tools/nix/config.nix#L184 "drop").
   - The ISO holds the `EFI` directory of the ESP alone: `iso` in [`tools/nonos_seal/media.py:96-111`](../../tools/nonos_seal/media.py#L96-L111 "iso").
   - The El Torito note, above `NONOS_ISO`: [`mk/30-image.mk:20-34`](../../mk/30-image.mk#L20-L34 "NONOS_ISO").
 - Choose a profile

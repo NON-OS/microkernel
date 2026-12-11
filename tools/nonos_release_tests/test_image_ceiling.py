@@ -39,7 +39,7 @@ ROOT = os.path.dirname(TOOLS)
 sys.path.insert(0, TOOLS)
 
 from nonos_seal import ceiling  # noqa: E402
-from nonos_seal import __main__ as seal  # noqa: E402
+from nonos_seal import preflight as seal  # noqa: E402
 
 CATALOGUE = [{"slug": "input-router", "caps_ceiling": "0x1000000018"},
              {"slug": "net-raw", "caps_ceiling": "0xc00000000018"},
