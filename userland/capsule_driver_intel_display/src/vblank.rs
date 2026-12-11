@@ -20,7 +20,7 @@
 
 use nonos_intel_display::engine::park::{Park, Woke};
 use nonos_libc::MK_IRQ_WAIT_TIMED_OUT;
-use nonos_libc::{mk_irq_ack, mk_irq_bind, mk_irq_wait, IrqBindOut, MK_IRQ_BIND_MSI};
+use nonos_libc::{mk_irq_ack, slice::into::irq_bind_into, slice::into::irq_wait_into, IrqBindOut, MK_IRQ_BIND_MSI};
 
 use crate::discover::Found;
 
@@ -29,11 +29,11 @@ const NO_LINE: u8 = 0xFF;
 /// The grant, 0 when none was bound.
 pub fn bind(dev: &Found, epoch: u64) -> u64 {
     let mut out = IrqBindOut { grant_id: 0, vector: 0 };
-    if mk_irq_bind(dev.device_id, epoch, 0, MK_IRQ_BIND_MSI, 1, &mut out) >= 0 {
+    if irq_bind_into(dev.device_id, epoch, 0, MK_IRQ_BIND_MSI, 1, &mut out) >= 0 {
         return out.grant_id;
     }
     let routed = dev.irq_pin != 0 && dev.irq_line != NO_LINE;
-    if routed && mk_irq_bind(dev.device_id, epoch, dev.irq_line as u32, 0, 0, &mut out) >= 0 {
+    if routed && irq_bind_into(dev.device_id, epoch, dev.irq_line as u32, 0, 0, &mut out) >= 0 {
         return out.grant_id;
     }
     0
@@ -61,7 +61,7 @@ impl Park for Vblank {
             return Woke::Refused;
         }
         let mut seq = self.seq;
-        let rc = mk_irq_wait(self.grant, self.seq, ms, &mut seq);
+        let rc = irq_wait_into(self.grant, self.seq, ms, &mut seq);
         let moved = seq != self.seq;
         self.seq = seq;
         match rc {

@@ -21,7 +21,7 @@
 //! and relays them. Looked up by name on every request, so a restarted
 //! compositor is known by its new pid and a stale pid keeps no right.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 /// The registry names allowed to set brightness.
 const SETTERS: [&str; 1] = ["compositor"];
@@ -43,6 +43,6 @@ fn named(sender: u32, names: &[&str]) -> bool {
 
 fn pid_of(name: &str) -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
     (rc >= 0 && pid != 0).then_some(pid)
 }

@@ -26,7 +26,7 @@ use nonos_gfx_pool::Pool;
 use nonos_gfx_serve::Server;
 use nonos_gfx_wire::header::HDR_LEN;
 use nonos_gfx_wire::notice::OUTPUTS_CHANGED;
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply, mk_uptime_ms, recv_ready};
+use nonos_libc::{ipc_recv_from, ipc_reply, mk_uptime_ms, recv_ready};
 
 use crate::setup::Engine;
 use crate::turn::{turn, Turn};
@@ -45,9 +45,9 @@ pub fn run(server: &mut Server<Engine, Pool>, device_id: u64) -> ! {
             crate::gone::tell(server.owner, OUTPUTS_CHANGED);
         }
         let mut sender = 0u32;
-        let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), WAIT_MS, &mut sender);
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], WAIT_MS, &mut sender, None);
         let now = mk_uptime_ms().max(0) as u64;
-        server.watch_said(now, |l| _ = nonos_libc::mk_debug(l.as_ptr(), l.len()));
+        server.watch_said(now, |l| _ = nonos_libc::slice::bytes::debug_line(l.as_ref()));
         if !recv_ready(n) {
             continue;
         }
@@ -68,7 +68,7 @@ pub fn run(server: &mut Server<Engine, Pool>, device_id: u64) -> ! {
         };
         server.heard(sender, now);
         if len > 0 {
-            let _ = mk_ipc_reply(sender, tx.as_ptr(), len);
+            let _ = ipc_reply(sender, &tx[..len]);
         }
     }
 }

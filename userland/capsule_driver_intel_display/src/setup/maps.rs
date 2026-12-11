@@ -18,7 +18,7 @@
 //! be combined or reordered), and a window of the aperture write-combining
 //! for the one read of the picture of the firmware.
 
-use nonos_libc::{mk_mmio_map, MmioMapOut};
+use nonos_libc::{slice::into::mmio_map_into, MmioMapOut};
 
 use crate::error::{IntelError, IntelResult};
 use crate::handles::BrokerHandles;
@@ -39,7 +39,7 @@ pub fn aperture(h: &BrokerHandles, offset: u64, len: u64) -> IntelResult<MmioMap
 
 fn mmio(h: &BrokerHandles, bar: u32, flags: u32, off: u64, len: u64) -> IntelResult<MmioMapOut> {
     let mut out = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
-    let rc = mk_mmio_map(h.device_id, h.epoch, bar, flags, off, len, &mut out);
+    let rc = mmio_map_into(h.device_id, h.epoch, bar, flags, off, len, &mut out);
     if rc < 0 {
         return Err(IntelError::Broker(rc));
     }

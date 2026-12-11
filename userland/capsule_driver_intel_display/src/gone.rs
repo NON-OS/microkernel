@@ -26,7 +26,7 @@
 //! sender 0 is dropped, and sender 0 is never answered (`turn`).
 
 use nonos_gfx_wire::notice::{notice, LEAVING};
-use nonos_libc::{mk_exit, mk_ipc_send_to_pid, EXIT_ABSENT};
+use nonos_libc::{mk_exit, ipc_send_to_pid, EXIT_ABSENT};
 
 /// A DGON named the device of this driver (`turn`); `owner` is the compositor
 /// that asked for its primaries, if one has.
@@ -40,6 +40,6 @@ pub fn leave(owner: Option<u32>) -> ! {
 pub fn tell(owner: Option<u32>, why: u32) {
     if let Some(pid) = owner {
         let n = notice(why);
-        let _ = mk_ipc_send_to_pid(pid, n.as_ptr(), n.len());
+        let _ = ipc_send_to_pid(pid, n.as_ref());
     }
 }

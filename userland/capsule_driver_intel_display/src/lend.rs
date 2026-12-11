@@ -24,7 +24,7 @@ use nonos_gfx_wire::errno::{ENODEV, ENOMEM, EPERM};
 use nonos_gfx_wire::Errno;
 use nonos_intel_display::display::Lent;
 use nonos_libc::{
-    mk_dma_import_surface, mk_dma_unimport_surface, mk_surface_attach, mk_surface_release,
+    slice::into::dma_import_surface_into, mk_dma_unimport_surface, slice::into::surface_attach_into, mk_surface_release,
     DmaImportOut, SurfaceDescriptor,
 };
 
@@ -33,11 +33,11 @@ const K_ENODEV: i64 = -19;
 
 pub fn lend(device_id: u64, epoch: u64, handle: u64) -> Result<Lent, Errno> {
     let mut desc = SurfaceDescriptor::default();
-    if mk_surface_attach(handle, &mut desc) <= 0 {
+    if surface_attach_into(handle, &mut desc) <= 0 {
         return Err(EPERM);
     }
     let mut out = DmaImportOut::default();
-    let rc = mk_dma_import_surface(device_id, epoch, handle, &mut out);
+    let rc = dma_import_surface_into(device_id, epoch, handle, &mut out);
     if rc < 0 {
         let _ = mk_surface_release(handle);
         return Err(match rc {
