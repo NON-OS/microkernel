@@ -21,7 +21,7 @@ write-combining where the PAT allows, else uncached. `DMA_MAP_TO_DEVICE` gives a
 confined device read-only access to the grant and `DMA_MAP_FROM_DEVICE`
 write-only access, or read and write on a VT-d unit without CAP.ZLR; neither
 changes anything for a device no IOMMU confines
-(`src/hardware/broker/dma/flags.rs:19-38`,
+([`src/hardware/broker/dma/flags.rs:19-38`](../../src/hardware/broker/dma/flags.rs#L19-L38 "DMA_MAP_HIGH"),
 `src/hardware/broker/dma/direction.rs`).
 
 | Constant | Value | File |

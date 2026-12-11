@@ -5,12 +5,12 @@ Part of [Syscalls](syscalls.md).
 ## Graphics and input structures
 
 `MSRG` reads a `SurfaceDescriptor` from the caller, and `MSAT` writes one back
-(`src/syscall/dispatch/router/surface_handlers/register.rs:39-42`,
+([`src/syscall/dispatch/router/surface_handlers/register.rs:40-43`](../../src/syscall/dispatch/router/surface_handlers/register.rs#L40-L43 "SurfaceDescriptor"),
 `do_attach` in `src/syscall/dispatch/router/surface_handlers/share.rs`). `do_register`
 refuses a `byte_len` of 0 or over `MAX_SURFACE_BYTES`, 64 MiB, and a `base_va`
 that is not page aligned
 (`src/syscall/dispatch/router/surface_handlers/frames.rs:38-41`). `MIEP` reads one
-`InputEvent` (`src/syscall/dispatch/router/input_ops/do_post.rs:26-30`). Both
+`InputEvent` ([`src/syscall/dispatch/router/input_ops/do_post.rs:27-31`](../../src/syscall/dispatch/router/input_ops/do_post.rs#L27-L31 "InputEvent")). Both
 layouts match `abi/wire.toml`.
 
 ### `SurfaceDescriptor`, 48 bytes
@@ -42,7 +42,7 @@ layouts match `abi/wire.toml`.
 
 `FMT_ARGB8888` is defined in `src/kernel_core/surface_registry/types.rs`, and
 the kinds are the `INPUT_KIND_KEY_DOWN` to `INPUT_KIND_TOUCH` constants of
-`nonos_abi` (`userland/nonos_abi/src/input.rs:20-27`).
+`nonos_abi` ([`userland/nonos_abi/src/input.rs:27-34`](../../userland/nonos_abi/src/input.rs#L27-L34 "INPUT_KIND_TOUCH")).
 
 ## Limits
 
@@ -51,15 +51,15 @@ the kinds are the `INPUT_KIND_KEY_DOWN` to `INPUT_KIND_TOUCH` constants of
   ABI](abi-stability-in-092.md#stability-in-092). The broker and IPC arguments
   in [Broker](broker.md) and [IPC](ipc.md) are read from the handlers.
 - When no microkernel group handles a number, `route_tail` returns -1, which
-  reads as `EPERM` (`src/syscall/microkernel/dispatch/route.rs:56-72`). The
+  reads as `EPERM` ([`src/syscall/microkernel/dispatch/route.rs:59-75`](../../src/syscall/microkernel/dispatch/route.rs#L59-L75 "route_tail")). The
   the default of the router, `util::errno` with 38, is `ENOSYS`
   (`src/syscall/dispatch/router/dispatch_fn.rs:62`). Neither is reached by a
   number in `REGISTRY` at this commit; `scripts/check_syscall_abi.py` checks
   that every published call reaches a handler.
 - `AbiStatus::Unavailable` is declared and never used: every entry is routed
-  (`src/syscall/abi/status.rs:20-24`).
+  ([`src/syscall/abi/status.rs:23-24`](../../src/syscall/abi/status.rs#L23-L24 "Unavailable")).
 - `handle_syscall` in `src/syscall/entry.rs` is a second entry point that no
-  architecture calls (`src/syscall/entry.rs:29-39`).
+  architecture calls ([`src/syscall/entry.rs:29-38`](../../src/syscall/entry.rs#L29-L38 "handle_syscall")).
 
 ## See also
 

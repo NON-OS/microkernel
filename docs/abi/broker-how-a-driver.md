@@ -35,7 +35,7 @@ process may map, bind, wait or release, `MkIrqWait` wakes the thread that waits,
 and the exit of a worker thread leaves them with the process; they go back when its
 last thread ends. The libc wrappers in `userland/libc/src/broker/` carry the
 same names in snake case, such as `mk_device_list`
-(`userland/libc/src/broker/device.rs:24`).
+([`userland/libc/src/broker/device.rs:24`](../../userland/libc/src/broker/device.rs#L24 "mk_device_list")).
 
 ## The calls
 

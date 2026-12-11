@@ -34,7 +34,7 @@ The code is the authority. Three things in the kernel decide every call:
   (`src/syscall/contract/cap_table/mod.rs:29-35`). The 40 capability bits are
   listed in [Capabilities](capabilities.md).
 - `SyscallResult::error` turns a refusal into a negative errno
-  (`src/syscall/types/result.rs:38-40`). The codes are listed in
+  ([`src/syscall/types/result.rs:36-38`](../../src/syscall/types/result.rs#L36-L38 "error")). The codes are listed in
   [Errors](errors.md).
 
 Three files in `abi/` publish the same contract for toolchains and other
@@ -47,4 +47,4 @@ checked](abi-how-the-tables.md#how-the-tables-are-checked).
 On the user side, `raw_syscall` in `userland/nonos_abi` is the trap trampoline
 that `nonos_runtime`, `nonos_ipc` and the other `nonos_*` crates call through
 (`userland/nonos_abi/src/raw.rs:17-39`), and `userland/libc` wraps the calls
-under C names such as `mk_ipc_send` (`userland/libc/src/ipc/send.rs:20`).
+under C names such as `mk_ipc_send` ([`userland/libc/src/ipc/send.rs:20`](../../userland/libc/src/ipc/send.rs#L20 "mk_ipc_send")).

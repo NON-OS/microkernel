@@ -14,7 +14,7 @@ to the baseline (`scripts/check_abi_stable.py:18-29`). Its baseline,
 25 errnos and 37 capability bits. The `static-abi` entry of `staticChecks` runs
 it together with `check_syscall_abi.py`, `check_syscall_args.py`,
 `check_caps_abi.py` and other scripts, in order, and stops at the first that
-fails (`tools/nix/checks.nix:197-234`). In the flake check run on this commit,
+fails ([`tools/nix/checks.nix:197-234`](../../tools/nix/checks.nix#L197-L234 "qjs-prelude")). In the flake check run on this commit,
 `static-abi` failed on `check_prebuilt.py`, which reports two unclassified
 binaries and is not an ABI check. `check_syscall_abi.py` and
 `check_abi_stable.py` ran before it and passed; `check_syscall_args.py` and
@@ -22,7 +22,7 @@ binaries and is not an ABI check. `check_syscall_abi.py` and
 by hand, as [below](abi-how-the-tables.md#how-the-tables-are-checked).
 
 The version fields are labels, not checks: `abi/syscalls.toml` sets `version` to
-3 and `abi` to `nonos-sys-v1` (`abi/syscalls.toml:6-7`), and nothing in the
+3 and `abi` to `nonos-sys-v1` ([`abi/syscalls.toml:7-8`](../../abi/syscalls.toml#L7-L8 "abi")), and nothing in the
 kernel reads them.
 
 The published files still disagree with the code in places. Where they differ,
@@ -43,15 +43,15 @@ the code decides, and these pages follow it:
   `handle_display_dimensions` takes four arguments where the file lists two
   (`src/syscall/dispatch/router/graphics_backend.rs:50`). For `MPCW`, the file
   gives the value as a `u32`, and `u16_arg` refuses anything wider than 16 bits
-  (`src/syscall/microkernel/dispatch/debug.rs:34-39`).
+  ([`src/syscall/microkernel/dispatch/debug.rs:36-41`](../../src/syscall/microkernel/dispatch/debug.rs#L36-L41 "u16_arg")).
 - The `[limits]` section of `abi/syscalls.toml` publishes `max_mmap_bytes` as
-  268435456, 256 MiB (`abi/syscalls.toml:48-52`). `sys_mmap` refuses only a
+  268435456, 256 MiB ([`abi/syscalls.toml:51-55`](../../abi/syscalls.toml#L51-L55 "max_mmap_bytes")). `sys_mmap` refuses only a
   length above `MAX_MMAP_SIZE`, 1 GiB
-  (`src/syscall/microkernel/memory/consts.rs:19`). No script compares that
+  ([`src/syscall/microkernel/memory/consts.rs:23`](../../src/syscall/microkernel/memory/consts.rs#L23 "MAX_MMAP_SIZE")). No script compares that
   section with the code.
 - The `[token]` section of `abi/caps.toml` publishes `id_bytes` and `mac_bytes`
-  of 32 (`abi/caps.toml:58-65`). `CapabilityToken` holds a `u64` `token_id` and
-  a 64-byte `signature` (`src/capabilities/token/types/defs.rs:22-32`).
+  of 32 ([`abi/caps.toml:79-86`](../../abi/caps.toml#L79-L86 "mac_bytes")). `CapabilityToken` holds a `u64` `token_id` and
+  a 64-byte `signature` ([`src/capabilities/token/types/defs.rs:28-38`](../../src/capabilities/token/types/defs.rs#L28-L38 "signature")).
   [Capabilities](capabilities-changing-capabilities-at.md#limits) has the MAC as
   well.
 - `abi/driver_broker_abi.md` describes an older device record and lists claim

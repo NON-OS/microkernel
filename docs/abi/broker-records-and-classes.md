@@ -31,15 +31,15 @@ Part of [Broker](broker.md).
 
 `classify_pci` sorts a PCI device into a class by its class and subclass codes,
 and anything it does not know lands in `OTHER`
-(`src/hardware/broker/class.rs:57-84`). Records the kernel builds from ACPI and
+([`src/hardware/broker/class.rs:42-69`](../../src/hardware/broker/class.rs#L42-L69 "OTHER")). Records the kernel builds from ACPI and
 the legacy platform take their class directly: the PS/2 keyboard and aux ports
-are `INPUT` (`src/hardware/broker/platform.rs:54-69`), and an LPSS I2C
-controller is `SERIAL` (`src/hardware/broker/acpi_i2c/record.rs:46-47`).
+are `INPUT` ([`src/hardware/broker/platform.rs:56-71`](../../src/hardware/broker/platform.rs#L56-L71 "INPUT")), and an LPSS I2C
+controller is `SERIAL` ([`src/hardware/broker/acpi_i2c/record.rs:46-47`](../../src/hardware/broker/acpi_i2c/record.rs#L46-L47 "SERIAL")).
 `list_by_class` matches the class exactly, so asking for `INPUT` does not return
 `I2C_HID`, and asking for `USB_HOST` does not return `USB_HOST_XHCI`
 (`src/hardware/broker/table/list.rs:33-38`). The DMA page ceiling is the most
 4096-byte pages one `MkDmaMap` may ask for on a device of that class, from
-`dma_page_limit_for_class` (`src/hardware/broker/dma/limits.rs:31-46`).
+`dma_page_limit_for_class` ([`src/hardware/broker/dma/limits.rs:31-46`](../../src/hardware/broker/dma/limits.rs#L31-L46 "dma_page_limit_for_class")).
 
 | Constant | Value | DMA page ceiling | Devices |
 |---|---|---|---|
