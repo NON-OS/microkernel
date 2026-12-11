@@ -18,7 +18,7 @@
 //! line never interleaves with those of another capsule. Text past the room is cut
 //! and the line still ends in a newline.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 const ROOM: usize = 128;
 
@@ -50,7 +50,7 @@ impl Line {
 
     pub fn send(&mut self) {
         self.buf[self.len] = b'\n';
-        let _ = mk_debug(self.buf.as_ptr(), self.len + 1);
+        let _ = debug_line(&self.buf[..self.len + 1]);
     }
 }
 
