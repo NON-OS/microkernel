@@ -16,7 +16,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_kernel_core_surface_registry_pin_unmap_rule
 
 /-- [nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::{impl core::clone::Clone for nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::OnUnmap}::clone]:
-    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 41:9-41:14
+    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 39:9-39:14
     Visibility: public -/
 def
   kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCloneClone.clone
@@ -26,7 +26,7 @@ def
   ok self
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::{impl core::clone::Clone for nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::OnUnmap}]
-    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 41:9-41:14 -/
+    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 39:9-39:14 -/
 @[reducible]
 def kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCloneClone :
   core.clone.Clone kernel_core.surface_registry.pin.unmap_rule.OnUnmap := {
@@ -35,7 +35,7 @@ def kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCloneClone :
 }
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::{impl core::marker::Copy for nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::OnUnmap}]
-    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 41:16-41:20 -/
+    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 39:16-39:20 -/
 @[reducible]
 def kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreMarkerCopy :
   core.marker.Copy kernel_core.surface_registry.pin.unmap_rule.OnUnmap := {
@@ -44,7 +44,7 @@ def kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreMarkerCopy :
 }
 
 /-- [nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::{impl core::fmt::Debug for nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::OnUnmap}::fmt]:
-    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 41:22-41:27
+    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 39:22-39:27
     Visibility: public -/
 def kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreFmtDebug.fmt
   (self : kernel_core.surface_registry.pin.unmap_rule.OnUnmap)
@@ -60,7 +60,7 @@ def kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter.write_str f (toStr "Orphan")
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::{impl core::fmt::Debug for nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::OnUnmap}]
-    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 41:22-41:27 -/
+    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 39:22-39:27 -/
 @[reducible]
 def kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreFmtDebug :
   core.fmt.Debug kernel_core.surface_registry.pin.unmap_rule.OnUnmap := {
@@ -69,7 +69,7 @@ def kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreFmtDebug :
 }
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::{impl core::marker::StructuralPartialEq for nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::OnUnmap}]
-    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 41:29-41:38 -/
+    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 39:29-39:38 -/
 @[reducible]
 def
   kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreMarkerStructuralPartialEq
@@ -78,7 +78,7 @@ def
 }
 
 /-- [nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::{impl core::cmp::PartialEq<nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::OnUnmap> for nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::OnUnmap}::eq]:
-    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 41:29-41:38
+    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 39:29-39:38
     Visibility: public -/
 def
   kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCmpPartialEqOnUnmap.eq
@@ -91,7 +91,7 @@ def
   ok (self1 = other1)
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::{impl core::cmp::PartialEq<nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::OnUnmap> for nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::OnUnmap}]
-    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 41:29-41:38 -/
+    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 39:29-39:38 -/
 @[reducible]
 def
   kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCmpPartialEqOnUnmap
@@ -102,7 +102,7 @@ def
 }
 
 /-- [nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::{impl core::cmp::Eq for nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::OnUnmap}::assert_fields_are_eq]:
-    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 41:40-41:42
+    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 39:40-39:42
     Visibility: public -/
 def
   kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCmpEq.assert_fields_are_eq
@@ -112,7 +112,7 @@ def
   ok ()
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::{impl core::cmp::Eq for nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::OnUnmap}]
-    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 41:40-41:42 -/
+    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 39:40-39:42 -/
 @[reducible]
 def kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCmpEq :
   core.cmp.Eq kernel_core.surface_registry.pin.unmap_rule.OnUnmap := {
@@ -123,7 +123,7 @@ def kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCmpEq :
 }
 
 /-- [nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::on_unmap]:
-    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 56:0-62:1
+    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 54:0-60:1
     Visibility: public -/
 def kernel_core.surface_registry.pin.unmap_rule.on_unmap
   (attached : Bool) (whole : Bool) :

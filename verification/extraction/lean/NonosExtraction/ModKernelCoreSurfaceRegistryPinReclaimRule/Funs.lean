@@ -20,7 +20,7 @@ noncomputable section
 namespace nonos_m_kernel_core_surface_registry_pin_reclaim_rule
 
 /-- [nonos_m_kernel_core_surface_registry_pin_reclaim_rule::kernel_core::surface_registry::pin::reclaim_rule::reclaim_in]:
-    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/reclaim_rule.rs', lines 22:0-27:1 -/
+    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/reclaim_rule.rs', lines 22:0-31:1 -/
 def kernel_core.surface_registry.pin.reclaim_rule.reclaim_in
   {G : Type} {T1 : Type} {T2 : Type} {T3 : Type}
   (coreopsfunctionFnOnceT1TupleGInst : core.ops.function.FnOnce T1 Unit G)

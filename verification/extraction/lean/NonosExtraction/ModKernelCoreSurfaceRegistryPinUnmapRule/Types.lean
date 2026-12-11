@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_kernel_core_surface_registry_pin_unmap_rule
 
 /-- [nonos_m_kernel_core_surface_registry_pin_unmap_rule::kernel_core::surface_registry::pin::unmap_rule::OnUnmap]
-    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 42:0-52:1
+    Source: 'src/kernel_core/surface_registry/pin/../../../../../../../../src/kernel_core/surface_registry/pin/unmap_rule.rs', lines 40:0-50:1
     Visibility: public -/
 @[discriminant isize]
 inductive kernel_core.surface_registry.pin.unmap_rule.OnUnmap where
