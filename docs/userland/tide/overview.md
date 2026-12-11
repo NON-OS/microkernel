@@ -38,7 +38,7 @@ flowchart LR
 
 | Property | What Tide does |
 |---|---|
-| Weight formats | f16, Q8_0, Q4_0, Q5_0, Q5_1, Q2_K, Q3_K, Q4_K, Q5_K, Q6_K, read as llama.cpp reads them (`tide_engine_proofs/golden/`) |
+| Weight formats | f16, Q8_0, Q4_0, Q5_0, Q5_1, Q2_K, Q3_K, Q4_K, Q5_K, Q6_K, IQ4_NL, read as llama.cpp reads them (`tide_engine_proofs/golden/`) |
 | Architectures | Qwen2, Qwen3, Llama (with `rope_freqs`), Qwen3 MoE, DeepSeek-V2 (latent attention, YaRN); DeepSeek-V3 expert routing (sigmoid scores, selection bias, expert groups), low-rank query, and the latent expansion whole, or split (`attn_k_b`, `attn_v_b`) and then computed absorbed, the cache holding one latent per position |
 | Size | Held in memory when it fits; otherwise streamed a layer at a time from the drive (`tide::wave`), holding two units |
 | Split files | gguf-split parts read as one span |

@@ -74,6 +74,7 @@ mod prune;
 mod prune_top;
 mod q4k_halves;
 mod quant_golden;
+mod quant_iq4_nl;
 mod quant_k;
 mod quant_low;
 mod quant_q5;

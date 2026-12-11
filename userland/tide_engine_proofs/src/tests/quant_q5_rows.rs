@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Q4_0, Q5_1 and Q5_K rows meet a batch of activations one at a time, and
+//! Q4_0, Q5_1, Q5_K and IQ4_NL rows meet a batch of activations one at a time, and
 //! every class gives each the bits it gives alone.
 
 use crate::rng::Rng;
@@ -22,7 +22,7 @@ use tide_engine::quant::{Act, GgmlType};
 #[test]
 fn the_new_rows_meet_activations_one_at_a_time() {
     let x = Rng(33).floats(64, 1.0);
-    for ty in [GgmlType::Q4_0, GgmlType::Q5_1, GgmlType::Q5K] {
+    for ty in [GgmlType::Q4_0, GgmlType::Q5_1, GgmlType::Q5K, GgmlType::IQ4NL] {
         let acts = [Act::quantize(ty, &x[..ty.block().0.min(64)])];
         assert!(Act::rows(&acts).is_none(), "{ty:?}: no class batches it");
     }

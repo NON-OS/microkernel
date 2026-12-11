@@ -17,7 +17,8 @@
 //! does, bit for bit, on the blocks of golden/ (golden/make_quants.py made
 //! them with gguf-py reference dequantizers): the formats stock K_M and
 //! K_S files mix, Q4_0, Q5_0, Q5_1, Q8_0, Q4_K, Q5_K and Q6_K, and the
-//! low-bit Q2_K and Q3_K the largest models' mixes use.
+//! low-bit Q2_K and Q3_K the largest models' mixes use, and IQ4_NL, which
+//! those mixes keep for rows that are not whole 256-value blocks.
 
 use tide_engine::quant::{dequantize_row, GgmlType};
 
@@ -64,6 +65,7 @@ fn the_new_formats_read_as_llama_cpp_reads_them() {
     check(GgmlType::Q5K, include_str!("../../golden/q5_k.txt"));
     check(GgmlType::Q2K, include_str!("../../golden/q2_k.txt"));
     check(GgmlType::Q3K, include_str!("../../golden/q3_k.txt"));
+    check(GgmlType::IQ4NL, include_str!("../../golden/iq4_nl.txt"));
 }
 
 #[test]
@@ -82,6 +84,7 @@ fn ggml_numbers_and_sizes() {
         (13, GgmlType::Q5K, 256, 176),
         (10, GgmlType::Q2K, 256, 84),
         (11, GgmlType::Q3K, 256, 110),
+        (20, GgmlType::IQ4NL, 32, 18),
     ] {
         assert_eq!(GgmlType::from_u32(code), Some(ty));
         assert_eq!((ty.code(), ty.block()), (code, (per, bytes)));

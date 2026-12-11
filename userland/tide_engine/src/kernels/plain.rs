@@ -13,20 +13,30 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The rows every class reads with one code: Q4_0, Q5_1 and Q5_K, which
-//! llama.cpp stock K_M and K_S files keep for a few tensors. No class has
+//! The rows every class reads with one code: Q4_0, Q5_1, Q5_K and IQ4_NL,
+//! which the stock K-quant files of llama.cpp keep for a few tensors. No class has
 //! a vector kernel for them, so every class gives these bits, and each
 //! the integer sums of block are exact and added in block order as the other
 //! types' are.
 
 use super::fold::{q4_k_step, q8_0_term};
-use crate::quant::{q4_0, q5_1, q5_k};
+use crate::quant::{iq4_nl, q4_0, q5_1, q5_k};
 
 /// A Q4_0 row against a Q8_0 activation: one term per 32 values.
 pub fn q4_0_row(row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
     let mut acc = 0f32;
     for ((w, da), a) in row.chunks_exact(q4_0::BLOCK).zip(d).zip(qs.chunks_exact(q4_0::QK)) {
         acc += q8_0_term(q4_0::block_isum(w, a), q4_0::scale(w), *da);
+    }
+    acc
+}
+
+/// An IQ4_NL row against a Q8_0 activation: one term per 32 values, as
+/// ggml_vec_dot_iq4_nl_q8_0 adds them.
+pub fn iq4_nl_row(row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
+    let mut acc = 0f32;
+    for ((w, da), a) in row.chunks_exact(iq4_nl::BLOCK).zip(d).zip(qs.chunks_exact(iq4_nl::QK)) {
+        acc += q8_0_term(iq4_nl::block_isum(w, a), iq4_nl::scale(w), *da);
     }
     acc
 }
