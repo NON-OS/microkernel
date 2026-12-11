@@ -25,7 +25,7 @@ import sys
 
 TRUST = "nonos-data/trust"
 
-# The layout tools/nonos-key-ceremony makes (tools/nonos_keys/catalog.py).
+# The key layout on the release signing machine; each path can be overridden.
 SIGNING_KEY = os.environ.get("SIGNING_KEY", "nonos-bootloader/keys/signing_key_v1.bin")
 MLDSA_PREFIX = os.environ.get("KERNEL_MLDSA65_PREFIX", "nonos-bootloader/keys/kernel_mldsa65")
 TA_SEEDS = {alg: f".keys/nonos_trust_anchor_{alg}.seed" for alg in ("ed25519", "mldsa65")}
@@ -49,7 +49,7 @@ SECRET = (".seed", ".pem", ".key", ".secret")
 def require(paths, why):
     missing = [p for p in paths if not os.path.isfile(p)]
     if missing:
-        sys.exit(f"  {why} needs " + ", ".join(missing) + " (tools/nonos-key-ceremony makes them)")
+        sys.exit(f"  {why} needs " + ", ".join(missing) + " (the release signer holds them)")
 
 
 def private(path):
@@ -64,15 +64,18 @@ def enrollment(release):
     nonos-stark-enroll stops without one, so the seal stops first, naming
     where a key comes from."""
     if not release and not os.path.isfile(ENROLL_KEY):
-        sys.exit(f"  enrollment needs {ENROLL_KEY} (nonos-ci/setup-signing-key.sh makes a dev one)")
+        sys.exit(f"  enrollment needs {ENROLL_KEY} (nonos-ci/setup-signing-key.sh places a scratch one)")
     require([ENROLL_KEY], "a release's enrollment")
     os.environ["NONOS_ENROLL_KEY"] = os.path.abspath(ENROLL_KEY)
 
 
 def guard(release=None):
     """Fails if git would track a private key: the rule every commit keeps.
-    The first call of the seal, with `release`, also hands the enrollment key on."""
+    Preflight supplies `release`, checks that the profile controls
+    proof selection, and hands the enrollment key on."""
     if release is not None:
+        if os.environ.get("NONOS_ENROLL_PATHS") == "1":
+            sys.exit("  path-only enrollment must come from the selected profile. Unset NONOS_ENROLL_PATHS.")
         enrollment(release)
     out = subprocess.run(["git", "status", "--short", "--untracked-files=all"],
                          capture_output=True, text=True, check=True).stdout
