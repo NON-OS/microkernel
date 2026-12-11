@@ -25,6 +25,7 @@ pub mod layout;
 mod legend;
 mod map;
 mod numbers;
+mod proofs;
 mod receipt;
 mod recordings;
 mod slider;

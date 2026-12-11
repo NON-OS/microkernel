@@ -70,6 +70,8 @@ pub enum Action {
     Agora,
     /// Open or close the receipt panel.
     Receipt,
+    /// Open or close the proof panel.
+    Proofs,
     Greet,
     Visit,
     Compose,
@@ -111,6 +113,7 @@ pub fn on_key(mode: Mode, code: u32) -> Action {
         (_, Some('f')) => Action::Fork,
         (_, Some('a')) => Action::Agora,
         (_, Some('k')) => Action::Receipt,
+        (_, Some('i')) => Action::Proofs,
         (_, Some('g')) => Action::Greet,
         (_, Some('v')) => Action::Visit,
         (_, Some('m')) => Action::Compose,

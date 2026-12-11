@@ -84,6 +84,7 @@ fn the_agora_and_receipt_keys_are_letters_in_every_mode() {
             ('p', Action::Paste),
             ('O', Action::Gate),
             ('k', Action::Receipt),
+            ('i', Action::Proofs),
         ] {
             assert_eq!(on_key(mode, c as u32), action, "{c}");
         }

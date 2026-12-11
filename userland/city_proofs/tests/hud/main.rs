@@ -26,6 +26,7 @@ mod city;
 mod faults;
 mod keys;
 mod layout;
+mod proof_shots;
 #[path = "../../../demo_screen_proofs/tests/screens/png.rs"]
 mod png;
 mod receipt_shots;

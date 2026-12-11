@@ -36,6 +36,8 @@ pub struct Hud {
     pub recordings: Option<(Vec<String>, usize)>,
     /// The receipt picked while the receipt panel is open.
     pub receipt: Option<usize>,
+    /// Whether the proof panel is open.
+    pub proofs: bool,
     /// What a receipt checker reported, by receipt id. A receipt with no
     /// report here shows every link as not checked.
     pub checks: BTreeMap<[u8; 32], Checked>,
@@ -66,6 +68,7 @@ impl Hud {
             picked: 0,
             recordings: None,
             receipt: None,
+            proofs: false,
             checks: BTreeMap::new(),
             replaying: None,
             near: false,

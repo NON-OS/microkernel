@@ -22,7 +22,9 @@ use nonos_city::{City, Stats};
 use super::agora::{self, AgoraView};
 use super::state::{Hud, Slider};
 use super::style::{margin, px, small, MUTED};
-use super::{agents, fault, legend, numbers, receipt, recordings, slider, spectate, street, top};
+use super::{
+    agents, fault, legend, numbers, proofs, receipt, recordings, slider, spectate, street, top,
+};
 use crate::city::mode::Mode;
 
 pub fn paint(
@@ -52,6 +54,9 @@ pub fn paint(
     if let Some(picked) = hud.receipt {
         receipt::paint(fb, city, &hud.checks, picked);
     }
+    if hud.proofs {
+        proofs::paint(fb, city);
+    }
     if let Some((names, picked)) = &hud.recordings {
         recordings::list(fb, names, *picked);
     }
@@ -61,7 +66,7 @@ pub fn paint(
     if let Some(f) = hud.faults.shown(now) {
         fault::paint(fb, f, hud.faults.count);
     }
-    let keys = "W Watch   C Command   S Spectate   A Agora   K Receipt   L Legend   R Recordings   Esc Close";
+    let keys = "W Watch   C Command   S Spectate   A Agora   K Receipt   I Proofs   L Legend   R Recordings   Esc Close";
     let keys = alloc::format!("{keys}   D Look: {}", hud.look);
     let y = fb.height.saturating_sub(margin() + px(14)) as i32;
     fb.text_ttf(margin() as i32, y, &keys, MUTED, small());

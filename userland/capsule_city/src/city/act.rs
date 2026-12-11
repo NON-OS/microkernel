@@ -58,6 +58,7 @@ pub fn on_key(app: &mut CityApp, code: u32) -> EventOutcome {
         Action::Theme => app.theme = (app.theme + 1) % CITY_THEMES.len(),
         Action::Zoom(closer) => app.looks.zoom(closer),
         Action::Receipt => app.hud.receipt = app.hud.receipt.xor(Some(0)),
+        Action::Proofs => app.hud.proofs = !app.hud.proofs,
         Action::Recordings => {
             app.hud.recordings = match app.hud.recordings {
                 Some(_) => None,
@@ -90,6 +91,9 @@ pub fn on_key(app: &mut CityApp, code: u32) -> EventOutcome {
 /// street, then the window.
 fn close(app: &mut CityApp) -> EventOutcome {
     if app.hud.receipt.take().is_some() {
+        return EventOutcome::Repaint;
+    }
+    if core::mem::take(&mut app.hud.proofs) {
         return EventOutcome::Repaint;
     }
     if app.hud.recordings.take().is_some() {
