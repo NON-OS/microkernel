@@ -14,28 +14,55 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Reading what the checks need off a disk: sectors 0 to 33, the
-//! protective MBR and the primary table, then the plan and the key header,
-//! the two sectors at `PLAN_LBA`. Reads only, in parts an update leaves.
+//! Read the primary and backup partition tables, disk plan and key header
+//! from sectors preserved by an in-place update.
 
 use nonos_disk_map::PLAN_LBA;
 
-use super::classify::{classify, Keep};
+use super::classify::{classify, Installed, Keep};
 use super::volume::plan_names_volume;
 use super::why::NotKept;
 use crate::boot_media::read::sectors;
-use crate::gpt::FIRST_USABLE_LBA;
+use crate::crc32::crc32;
+use crate::gpt::header::{build, Which};
+use crate::gpt::{ARRAY_SECTORS, FIRST_USABLE_LBA};
 use crate::sink::{BlockSink, SECTOR_SIZE};
 
+/// Read whether an in-place update can keep the data volume. Refuse an
+/// unreadable or divergent backup table before offering that update.
 pub fn read_installed(disk: &mut dyn BlockSink) -> Keep {
     let Ok(total) = disk.capacity_sectors() else { return Keep::No(NotKept::Unread) };
-    let head = sectors(disk, 0, FIRST_USABLE_LBA);
-    match (head, sectors(disk, PLAN_LBA, 2)) {
-        (Some(head), Some(two)) => {
-            let (plan, key) = two.split_at(SECTOR_SIZE);
-            classify(total, &head, plan, key)
-        }
-        _ => Keep::No(NotKept::Unread),
+    let Some(head) = sectors(disk, 0, FIRST_USABLE_LBA) else {
+        return Keep::No(NotKept::Unread);
+    };
+    let Some(two) = sectors(disk, PLAN_LBA, 2) else { return Keep::No(NotKept::Unread) };
+    let (plan, key) = two.split_at(SECTOR_SIZE);
+    let keep = classify(total, &head, plan, key);
+    let installed = match keep {
+        Keep::Ready(installed) | Keep::NeedsPrepare(installed) => installed,
+        Keep::No(_) => return keep,
+    };
+    let Some(primary) = head.get(2 * SECTOR_SIZE..) else { return Keep::No(NotKept::Table) };
+    match check_backup(disk, &installed, primary) {
+        Ok(()) => keep,
+        Err(why) => Keep::No(why),
+    }
+}
+
+fn check_backup(
+    disk: &mut dyn BlockSink,
+    installed: &Installed,
+    primary: &[u8],
+) -> Result<(), NotKept> {
+    let layout = &installed.layout;
+    let backup =
+        sectors(disk, layout.backup_array_lba, ARRAY_SECTORS + 1).ok_or(NotKept::Unread)?;
+    let (array, header) = backup.split_at(ARRAY_SECTORS as usize * SECTOR_SIZE);
+    let expected = build(layout, installed.disk, crc32(primary), Which::Backup);
+    if array == primary && header == expected {
+        Ok(())
+    } else {
+        Err(NotKept::Table)
     }
 }
 

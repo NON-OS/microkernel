@@ -33,7 +33,7 @@ mod mem_disk;
 mod table_edit;
 
 use nonos_disk::Keep::{No, Ready};
-use nonos_disk::{read_installed, BlockSink, NotKept, StoreImage, MIN_DISK_SECTORS};
+use nonos_disk::{read_installed, BlockSink, NotKept, SinkError, StoreImage, MIN_DISK_SECTORS};
 use table_edit::{edit, shift};
 
 #[test]
@@ -60,4 +60,61 @@ fn a_table_this_writer_did_not_write_is_refused() {
     }
     disk.write_at(0, &head).unwrap();
     assert_eq!(read_installed(&mut disk), Ready(found));
+}
+
+#[test]
+fn an_update_refuses_a_bad_or_divergent_backup_table() {
+    let (mut disk, found) = keep_disk::installed(MIN_DISK_SECTORS, StoreImage::empty(), 2);
+    let at = found.layout.backup_header_lba;
+    let header = disk.read_sectors(at, 1);
+    let mut bad = header.clone();
+    bad[16] ^= 1;
+    disk.write_at(at, &bad).unwrap();
+    assert_eq!(read_installed(&mut disk), No(NotKept::Table));
+
+    let array_at = found.layout.backup_array_lba;
+    let array = disk.read_sectors(array_at, 32);
+    let mut other = array.clone();
+    other[16] ^= 1;
+    let mut other_header = header.clone();
+    other_header[88..92].copy_from_slice(&crc::crc32(&other).to_le_bytes());
+    other_header[16..20].fill(0);
+    let checksum = crc::crc32(&other_header[..92]);
+    other_header[16..20].copy_from_slice(&checksum.to_le_bytes());
+    disk.write_at(array_at, &other).unwrap();
+    disk.write_at(at, &other_header).unwrap();
+    assert_eq!(read_installed(&mut disk), No(NotKept::Table));
+
+    disk.write_at(array_at, &array).unwrap();
+    disk.write_at(at, &header).unwrap();
+    assert_eq!(read_installed(&mut disk), Ready(found));
+}
+
+#[test]
+fn an_update_refuses_an_unreadable_backup_table() {
+    struct ReadBeforeBackup(mem_disk::MemDisk, u64);
+    impl BlockSink for ReadBeforeBackup {
+        fn capacity_sectors(&mut self) -> Result<u64, SinkError> {
+            self.0.capacity_sectors()
+        }
+
+        fn read_at(&mut self, lba: u64, out: &mut [u8]) -> Result<(), SinkError> {
+            if lba >= self.1 {
+                return Err(SinkError(-5));
+            }
+            self.0.read_at(lba, out)
+        }
+
+        fn write_at(&mut self, _: u64, _: &[u8]) -> Result<(), SinkError> {
+            Err(SinkError(-5))
+        }
+
+        fn flush(&mut self) -> Result<(), SinkError> {
+            Err(SinkError(-5))
+        }
+    }
+
+    let (disk, found) = keep_disk::installed(MIN_DISK_SECTORS, StoreImage::empty(), 2);
+    let mut disk = ReadBeforeBackup(disk, found.layout.backup_array_lba);
+    assert_eq!(read_installed(&mut disk), No(NotKept::Unread));
 }

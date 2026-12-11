@@ -18,7 +18,7 @@
 //! at the front of the disk, a backup pair at the end, and four partitions.
 
 mod entry;
-mod header;
+pub(crate) mod header;
 mod mbr;
 mod names;
 mod probe;
