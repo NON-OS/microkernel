@@ -15,6 +15,7 @@ covers the DockChannel; MTP itself is started as every coprocessor is
 | `src/arch/aarch64/apple/dchid_event.rs`, `dchid_event_blocks.rs` | What a packet says: events about the transport, or the report of a device | no |
 | `src/arch/aarch64/apple/dchid_start.rs`, `dchid_start_cmd.rs`, `dchid_start_types.rs` | the start of the transport: interfaces enabled, commands sent and answered, GPIO commands | no |
 | `src/arch/aarch64/apple/dchid_pump.rs` | The transport run over the DockChannel: packets in and out, routed | no |
+| `src/arch/aarch64/apple/hid_relay.rs` | The bounded channel that hands each interface descriptor and reports to the HID capsule | no |
 
 ## From the ADT to the kernel
 
@@ -51,6 +52,26 @@ an event goes to the start, the report of a device to the caller. A packet
 refused, a header out of form or a wrong sum, is counted and dropped, and
 reading goes on from the next byte. A command unanswered for a second,
 Linux `COMMAND_TIMEOUT_MS`, fails.
+
+## To the HID capsule
+
+No HID decoding runs in the kernel: a report descriptor and a report are
+bytes from a device, and their parser belongs outside the kernel. MTP
+driver is a transport. It hands each interface descriptor and raw
+reports to the HID capsule, which decodes them with the same keyboard and
+touchpad decoders it uses for USB and posts key and pointer events to the
+the input ring of kernel as it does today.
+
+The hand-over is `hid_relay.rs`: one producer, one reader, 128 KiB. A
+record is the kind (1 descriptor, 2 report), the interface, the length
+le16, a sequence le32, then the bytes. A record that does not fit what is
+free is refused whole and counted, never cut short and never written over
+one unread; the sequence counts every record offered, so the reader sees
+the gap.
+
+Not yet built: the capability that gives the HID capsule the reading
+end, its manifest entry, the MTP front end of the capsule, and the decoders
+split from the USB transport if they are tied to it.
 
 ## Bringing MTP up
 
@@ -158,6 +179,7 @@ an acknowledgement says only what was done.
 | Events on interface 0 and reports on the others; init blocks to the terminator, each inside the packet; interfaces below 16 | `dchid_event_tests.rs`; fuzz target `dchid_event` |
 | STM enabled first and the rest after it is ready; one command out at a time, closed only by its own reply or a timeout; GPIO pulsed only when asked for | `dchid_start_tests.rs`; fuzz target `dchid_start` |
 | Packets taken whole a few bytes at a time; STM enabled and its reply closing the command; reports to the caller; a refused packet counted and the next read; a command failing after a second; only whole command packets written | `dchid_pump_tests.rs`; fuzz target `dchid_pump` |
+| Records out whole and in order; one that does not fit refused whole, counted, and seen as a gap; a buffer too small leaves the record | `hid_relay_tests.rs`; fuzz target `hid_relay` |
 | Bring-up keeps its buffers mapped once RTKit runs; a crash injected after buffers were given, or a timeout, leaves no device address mapped and no memory held; only the runs said kept stay mapped | `mtp_bring_up_tests.rs`; fuzz target `mtp_bring_up` |
 
 Fuzz runs with `cargo fuzz run <target> -- -max_total_time=60` in

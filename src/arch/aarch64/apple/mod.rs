@@ -42,6 +42,7 @@ pub mod firmware_hidf;
 pub mod firmware_manifest;
 pub mod firmware_manifest_types;
 pub mod fiq_sources;
+pub mod hid_relay;
 pub mod mtp;
 pub mod mtp_bring_up;
 pub mod rtkit;

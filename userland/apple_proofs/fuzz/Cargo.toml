@@ -145,4 +145,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "hid_relay"
+path = "fuzz_targets/hid_relay.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
