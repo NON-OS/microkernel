@@ -26,8 +26,8 @@
 extern crate alloc;
 
 mod check;
-mod crypto;
 pub mod consts;
+pub mod crypto;
 pub mod doc;
 mod evidence;
 mod evidence_verify;
