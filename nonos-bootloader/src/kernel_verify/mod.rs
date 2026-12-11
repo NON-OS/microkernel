@@ -24,6 +24,7 @@ mod helpers;
 mod key;
 mod policy;
 mod self_attest;
+mod self_attest_check;
 mod signature;
 mod signature_display;
 mod signature_ed25519;

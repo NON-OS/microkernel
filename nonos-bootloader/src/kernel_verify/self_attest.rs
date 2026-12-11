@@ -14,12 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_attest_path::{boot_context, parse_v4, root_words, verify, Kind};
-use nox_verify::attest::{words, KIND_KERNEL};
+use nonos_attest_path::{parse_v4, Kind};
 use nox_verify::statements::ATTEST;
 
-pub(crate) const DEPTH: usize = 8;
-pub(crate) const BOOT_EPOCH: u64 = 1;
+pub(crate) use super::self_attest_check::{BOOT_EPOCH, DEPTH};
 
 include!(concat!(env!("OUT_DIR"), "/kernel_attest_root.rs"));
 
@@ -29,19 +27,7 @@ pub(crate) fn enrolled_root() -> [u8; 32] {
 
 #[must_use = "the boot chain must halt if the kernel does not self-attest"]
 pub fn verify_kernel_self_attestation(kernel_bytes: &[u8], trailer: &[u8]) -> bool {
-    let root = enrolled_root();
-    if root == [0u8; 32] {
-        return false;
-    }
-    let Some(v) = parse_v4(trailer, Kind::Kernel, ATTEST.max_proof_bytes) else {
-        return false;
-    };
-    let ctx = boot_context(blake3::hash(kernel_bytes).as_bytes(), BOOT_EPOCH);
-    if !verify(&root, DEPTH, Kind::Kernel, &ctx, v.path) {
-        return false;
-    }
-    let publics = root_words(&root).and_then(|r| words(r, &ctx, KIND_KERNEL));
-    publics.is_some_and(|w| nox_verify::verify(&ATTEST, v.proof, &w).is_ok())
+    super::self_attest_check::attests_under(&enrolled_root(), kernel_bytes, trailer)
 }
 
 #[cfg(feature = "dev-attest")]
@@ -50,8 +36,8 @@ pub(crate) fn verify_kernel_path_only(kernel_bytes: &[u8], trailer: &[u8]) -> bo
     if root == [0u8; 32] {
         return false;
     }
-    let ctx = boot_context(blake3::hash(kernel_bytes).as_bytes(), BOOT_EPOCH);
-    verify(&root, DEPTH, Kind::Kernel, &ctx, trailer)
+    let ctx = nonos_attest_path::boot_context(blake3::hash(kernel_bytes).as_bytes(), BOOT_EPOCH);
+    nonos_attest_path::verify(&root, DEPTH, Kind::Kernel, &ctx, trailer)
 }
 
 pub(crate) fn proof_len(trailer: &[u8]) -> usize {

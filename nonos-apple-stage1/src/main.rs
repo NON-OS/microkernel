@@ -66,10 +66,13 @@ mod image_format;
 #[path = "../../nonos-bootloader/src/kernel_verify/signature_message.rs"]
 mod signature_message;
 // Its path-only check exists only under the loader dev-attest feature,
-// which the stage has not; proof_len is that of the loader, for its display.
-#[allow(dead_code)]
+// which the stage has not; proof_len is that of the loader, for its display, and
+// the depth and epoch it re-exports are for the handoff policy of the loader.
+#[allow(dead_code, unused_imports)]
 #[path = "../../nonos-bootloader/src/kernel_verify/self_attest.rs"]
 mod self_attest;
+#[path = "../../nonos-bootloader/src/kernel_verify/self_attest_check.rs"]
+mod self_attest_check;
 // The rules of the loader for which kernels it places and how many bytes they
 // take, and its reading of the arm64 Image header (kernel_load).
 #[allow(dead_code)]
