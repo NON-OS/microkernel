@@ -90,7 +90,7 @@ fn main() {
         for theme in &CITY_THEMES {
             for (view, px) in &views {
                 let mut px = px.clone();
-                grade::Grade::default().apply(theme, &mut px, w, (w, h));
+                grade::Grade::default().apply(theme, (&mut px, w), (w as u32, h as u32), true);
                 ppm(&dir.join(format!("{}-{view}-{w}x{h}.ppm", theme.key)), &px, w, h);
             }
         }
