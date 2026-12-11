@@ -23,8 +23,7 @@
 //! those of library, so the mem feature stays off.
 
 #![no_std]
-#![feature(rustc_private, core_intrinsics)]
-#![allow(internal_features)]
+#![feature(rustc_private)]
 
 extern crate compiler_builtins;
 
@@ -40,9 +39,16 @@ extern crate compiler_builtins;
 #[unsafe(no_mangle)]
 pub extern "C" fn __clear_cache(_start: *mut u8, _end: *mut u8) {}
 
+unsafe extern "C" {
+    /// The abort of the C library, which the program links beside this archive.
+    fn abort() -> !;
+}
+
 /// Nothing in the helpers panics on an input C can pass; were one to, the
-/// program ends here, as the abort of C ends it.
+/// program ends as the abort of C ends it.
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
-    core::intrinsics::abort()
+    // SAFETY: abort takes nothing and never returns; every program this
+    // archive is linked into links the C library, which defines it.
+    unsafe { abort() }
 }
