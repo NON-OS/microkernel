@@ -46,11 +46,11 @@ pub mod server;
 /// The key store of the keyring, which holds the opened account key of the wallet. At
 /// the crate root, where its own `crate::store` paths look for it.
 pub mod store;
+pub mod wallet;
 /// The one scrub of the keyring, at the crate root where its store and server
 /// modules call it as `crate::wipe::wipe`.
 #[path = "../../capsule_keyring/src/wipe.rs"]
 mod wipe;
-pub mod wallet;
 
 // The other mounted files, grouped by meaning and named at the crate root.
 mod mounts_custody;
@@ -59,6 +59,16 @@ mod mounts_market;
 pub use mounts_market::*;
 mod mounts_read;
 pub use mounts_read::*;
+/// The wallet type roles and the bands they sit in.
+#[path = "../../capsule_wallet_nonos/src/wallet/etna"]
+pub mod etna {
+    pub mod bands;
+    pub mod current;
+    pub mod face;
+    pub mod layout;
+    pub mod roles;
+    pub mod tokens;
+}
 
 pub fn source_root() -> &'static str {
     WALLET

@@ -19,12 +19,13 @@
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::Rect;
 
+use super::bands::{status_h, tall_h};
 use super::frame_spec::{FrameLayout, FrameSpec};
 use super::parts::action::action;
 use super::parts::rule::rule;
 use super::parts::status::status_line;
 use super::roles::Role;
-use super::tokens::{INK, ROOM, SIDE, STATUS_H, TALL, TEXT_2, TIGHT};
+use super::tokens::{INK, ROOM, SIDE, TEXT_2, TIGHT};
 
 #[path = "frame_foot_height.rs"]
 mod height;
@@ -41,9 +42,9 @@ pub fn foot(fb: &mut PaintBuffer, x0: u32, spec: &FrameSpec, out: &mut FrameLayo
         for (i, (title, weight, enabled)) in spec.footer.iter().enumerate() {
             let at = Rect::new(
                 x0 + SIDE,
-                top + 1 + ROOM + (TALL + TIGHT) * i as u32,
+                top + 1 + ROOM + (tall_h() + TIGHT) * i as u32,
                 column - 2 * SIDE,
-                TALL,
+                tall_h(),
             );
             action(fb, at, title, *weight, *enabled);
             out.footer[i.min(2)] = at;
@@ -51,13 +52,13 @@ pub fn foot(fb: &mut PaintBuffer, x0: u32, spec: &FrameSpec, out: &mut FrameLayo
     }
     let notice = notice_height(spec);
     if notice > 0 {
-        let ny = fb.height - STATUS_H - notice;
+        let ny = fb.height - status_h() - notice;
         let w = column.saturating_sub(2 * SIDE) as i32;
         let text = super::notice::now();
         super::wrap::wrapped(fb, (x0 + SIDE) as i32, ny as i32, w, Role::Status, text, TEXT_2);
     }
     if !spec.status.is_empty() {
-        let sy = fb.height - STATUS_H;
+        let sy = fb.height - status_h();
         rule(fb, x0, sy, column, 0);
         status_line(fb, x0, sy + 1, spec.status);
     }

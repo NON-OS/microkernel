@@ -18,16 +18,17 @@
 
 use nonos_app_skeleton::PaintBuffer;
 
+use super::super::bands::bar_h;
 use super::super::frame_bar::bar;
 use super::super::frame_foot::foot;
 use super::super::frame_spec::{FrameLayout, FrameSpec};
-use super::super::tokens::{BAR_H, INK};
+use super::super::tokens::INK;
 use super::column_x;
 
 /// Bar, footer and status line, over the content.
 pub fn end(fb: &mut PaintBuffer, spec: &FrameSpec, out: &mut FrameLayout) {
     let x0 = column_x(fb);
-    fb.fill_rect(x0, 0, super::super::current::now().column, BAR_H + 1, INK);
+    fb.fill_rect(x0, 0, super::super::current::now().column, bar_h() + 1, INK);
     out.back = bar(fb, x0, spec);
     foot(fb, x0, spec, out);
 }

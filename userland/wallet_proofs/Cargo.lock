@@ -290,4 +290,5 @@ dependencies = [
  "nonos_toolkit",
  "sha3",
  "shield_wire",
+ "spin",
 ]

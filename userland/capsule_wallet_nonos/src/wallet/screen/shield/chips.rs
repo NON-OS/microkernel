@@ -23,13 +23,13 @@
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::Rect;
 
+use crate::wallet::etna::bands::chip_h;
 use crate::wallet::etna::text::{draw_in, line, width};
 use crate::wallet::etna::tokens::{CORNER, INK, OUTLINE, TEXT, TEXT_2, TIGHT};
 use crate::wallet::etna::Role;
 use crate::wallet::screen::hits::{self, Press};
 
 const PER_ROW: u32 = 4;
-const CHIP_H: u32 = 40;
 
 fn chip(fb: &mut PaintBuffer, at: Rect, label: &str, picked: bool) {
     if picked {
@@ -56,10 +56,10 @@ pub fn chips(
     let cw = (c.w - TIGHT * (per - 1)) / per;
     for (i, label) in labels.iter().enumerate() {
         let (col, row) = (i as u32 % per, i as u32 / per);
-        let at = Rect::new(c.x + col * (cw + TIGHT), y + row * (CHIP_H + TIGHT), cw, CHIP_H);
+        let at = Rect::new(c.x + col * (cw + TIGHT), y + row * (chip_h() + TIGHT), cw, chip_h());
         chip(fb, at, label, picked == Some(i as u8));
         hits::put(press(i as u8), at);
     }
     let rows = (labels.len() as u32).div_ceil(per);
-    rows * CHIP_H + rows.saturating_sub(1) * TIGHT
+    rows * chip_h() + rows.saturating_sub(1) * TIGHT
 }

@@ -17,15 +17,16 @@
 //! How tall the foot of the frame is: the pinned actions, the notice row and the
 //! status line.
 
+use super::super::bands::{status_h, tall_h};
 use super::super::frame_spec::FrameSpec;
 use super::super::roles::Role;
-use super::super::tokens::{ROOM, SIDE, STATUS_H, TALL, TIGHT};
+use super::super::tokens::{ROOM, SIDE, TIGHT};
 
 fn buttons_height(n: u32) -> u32 {
     if n == 0 {
         0
     } else {
-        ROOM * 2 + TALL * n + TIGHT * (n - 1) + 1
+        ROOM * 2 + tall_h() * n + TIGHT * (n - 1) + 1
     }
 }
 
@@ -41,6 +42,6 @@ pub(super) fn notice_height(spec: &FrameSpec) -> u32 {
 }
 
 pub fn foot_height(spec: &FrameSpec) -> u32 {
-    let status = if spec.status.is_empty() { 0 } else { STATUS_H };
+    let status = if spec.status.is_empty() { 0 } else { status_h() };
     buttons_height(spec.footer.len() as u32) + notice_height(spec) + status
 }

@@ -19,6 +19,7 @@
 
 pub mod backdrop;
 mod band;
+pub mod bands;
 pub mod current;
 pub mod face;
 pub mod frame;

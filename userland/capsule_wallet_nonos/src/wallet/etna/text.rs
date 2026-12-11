@@ -21,9 +21,10 @@
 use alloc::string::String;
 
 use nonos_app_skeleton::PaintBuffer;
-use nonos_toolkit::ttf::{draw_text_tracked, line_height_with, measure_tracked};
+use nonos_toolkit::ttf::{draw_text_tracked, measure_tracked};
 use zeroize::Zeroizing;
 
+pub use super::bands::line;
 use super::face::font;
 use super::roles::{spec, Role, Spec};
 
@@ -51,9 +52,4 @@ pub fn draw_in(fb: &mut PaintBuffer, x: i32, top: i32, role: Role, text: &str, a
 pub fn width(role: Role, text: &str) -> i32 {
     let Spec(face, px, track, caps, _) = spec(role);
     font(face).map_or(0, |f| measure_tracked(f, &shaped(caps, text), px, track))
-}
-
-pub fn line(role: Role) -> i32 {
-    let Spec(face, px, ..) = spec(role);
-    font(face).map_or(0, |f| line_height_with(f, px))
 }

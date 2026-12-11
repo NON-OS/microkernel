@@ -24,11 +24,11 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::text::clip_tail_by;
 use nonos_toolkit::widgets::Rect;
 
+use crate::wallet::etna::bands::field_h;
 use crate::wallet::etna::text::{draw_in, line, width};
 use crate::wallet::etna::tokens::{CORNER, CYAN, FIELD, OUTLINE, TEXT, TEXT_3, TIGHT};
 use crate::wallet::etna::Role;
 
-const FIELD_H: u32 = 44;
 const PAD: i32 = 12;
 
 fn tail(text: &str, room: i32) -> &str {
@@ -47,10 +47,10 @@ pub fn field(
 ) -> (Rect, u32) {
     draw_in(fb, c.x as i32, y as i32, Role::Fact, name, TEXT_3);
     let top = y + line(Role::Fact) as u32 + TIGHT / 2;
-    let at = Rect::new(c.x, top, c.w, FIELD_H);
+    let at = Rect::new(c.x, top, c.w, field_h());
     fb.fill_round(at.x, at.y, at.w, at.h, CORNER, FIELD);
     fb.stroke_round(at.x, at.y, at.w, at.h, CORNER, 1, if focused { CYAN } else { OUTLINE });
-    let ty = at.y as i32 + (FIELD_H as i32 - line(Role::RowValue)) / 2;
+    let ty = at.y as i32 + (at.h as i32 - line(Role::RowValue)) / 2;
     let room = at.w as i32 - 3 * PAD;
     let shown = if text.is_empty() { hint } else { tail(text, room) };
     let ink = if text.is_empty() { TEXT_3 } else { TEXT };
@@ -59,5 +59,5 @@ pub fn field(
         let cx = if text.is_empty() { at.x as i32 + PAD } else { end + 1 };
         fb.fill_rect(cx as u32, ty as u32, 2, line(Role::RowValue) as u32, CYAN);
     }
-    (at, top + FIELD_H - y)
+    (at, top + at.h - y)
 }

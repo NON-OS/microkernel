@@ -25,11 +25,12 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::Rect;
 
 use super::band::band;
+use super::bands::bar_h;
 use super::frame_bar::band_height;
 use super::frame_foot::foot_height;
 use super::frame_spec::{FrameLayout, FrameSpec};
 use super::parts::failure::failure;
-use super::tokens::{BAR_H, GAP, INK, ROOM, SIDE};
+use super::tokens::{GAP, INK, ROOM, SIDE};
 
 #[path = "frame_end.rs"]
 mod close;
@@ -46,7 +47,7 @@ pub fn begin(fb: &mut PaintBuffer, spec: &FrameSpec) -> FrameLayout {
     super::current::set(fb.width);
     fb.fill_rect(0, 0, fb.width, fb.height, INK);
     let x0 = column_x(fb);
-    let top = (BAR_H + 1) as i64 - i64::from(spec.scroll);
+    let top = (bar_h() + 1) as i64 - i64::from(spec.scroll);
     let mut y = top;
     if let Some(which) = spec.backdrop {
         let h = band_height(fb, spec);

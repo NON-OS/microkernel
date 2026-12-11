@@ -21,6 +21,7 @@
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::Rect;
 
+use super::bands::bar_h;
 use super::frame_foot::foot_height;
 use super::frame_spec::FrameSpec;
 use super::parts::label::screen_label;
@@ -28,20 +29,20 @@ use super::parts::rule::rule;
 use super::roles::Role;
 use super::symbol::{symbol, Symbol};
 use super::text::line;
-use super::tokens::{BACK, BANNER_H, BAR_H, HALF, SIDE, TEXT_3};
+use super::tokens::{BACK, BANNER_H, HALF, SIDE, TEXT_3};
 
 pub fn bar(fb: &mut PaintBuffer, x0: u32, spec: &FrameSpec) -> Option<Rect> {
     let mut label_x = x0 + SIDE;
     let mut back = None;
     if spec.back {
-        let at = Rect::new(x0 + HALF, (BAR_H - BACK) / 2, BACK, BACK);
+        let at = Rect::new(x0 + HALF, (bar_h() - BACK) / 2, BACK, BACK);
         symbol(fb, (at.x + BACK / 2) as i32, (at.y + BACK / 2) as i32, Symbol::ChevronLeft, TEXT_3);
         label_x = at.x + BACK;
         back = Some(at);
     }
-    let ly = (BAR_H - line(Role::ScreenLabel) as u32) / 2;
+    let ly = (bar_h() - line(Role::ScreenLabel) as u32) / 2;
     screen_label(fb, label_x as i32, ly as i32, spec.number, spec.title);
-    rule(fb, x0, BAR_H, super::current::now().column, 0);
+    rule(fb, x0, bar_h(), super::current::now().column, 0);
     back
 }
 
@@ -49,7 +50,7 @@ pub fn bar(fb: &mut PaintBuffer, x0: u32, spec: &FrameSpec) -> Option<Rect> {
 /// width, or on a window too short for it, half of what lies between the
 /// bar and the foot.
 pub fn band_height(fb: &PaintBuffer, spec: &FrameSpec) -> u32 {
-    let open = fb.height.saturating_sub(BAR_H + 1 + foot_height(spec));
+    let open = fb.height.saturating_sub(bar_h() + 1 + foot_height(spec));
     let column = super::current::now().column;
     (BANNER_H * column / super::layout::PHOTO_W).min(open / 2)
 }

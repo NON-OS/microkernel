@@ -23,13 +23,12 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::Rect;
 
 use super::hits::{self, Press};
+use crate::wallet::etna::bands::pill_h;
 use crate::wallet::etna::groups::shortened;
 use crate::wallet::etna::text::{draw, line, width};
 use crate::wallet::etna::tokens::{CORNER, HALF, OUTLINE};
 use crate::wallet::etna::Role;
 use crate::wallet::state::State;
-
-const PILL_H: u32 = 36;
 
 fn address(state: &State) -> String {
     if !state.acct.address_ready {
@@ -48,15 +47,15 @@ fn address(state: &State) -> String {
 
 fn pill(fb: &mut PaintBuffer, x: u32, y: u32, text: &str) -> Rect {
     let w = width(Role::RowValue, text) as u32 + 2 * HALF;
-    fb.stroke_round(x, y, w, PILL_H, CORNER, 1, OUTLINE);
+    fb.stroke_round(x, y, w, pill_h(), CORNER, 1, OUTLINE);
     draw(
         fb,
         (x + HALF) as i32,
-        (y + (PILL_H - line(Role::RowValue) as u32) / 2) as i32,
+        (y + (pill_h() - line(Role::RowValue) as u32) / 2) as i32,
         Role::RowValue,
         text,
     );
-    Rect::new(x, y, w, PILL_H)
+    Rect::new(x, y, w, pill_h())
 }
 
 /// Draw both pills on the line at `y`; returns their height.
@@ -67,5 +66,5 @@ pub fn pills(state: &State, fb: &mut PaintBuffer, c: Rect, y: u32) -> u32 {
     let nw = width(Role::RowValue, net) as u32 + 2 * HALF;
     let at = pill(fb, c.x + c.w - nw, y, net);
     hits::put(Press::Network(0), at);
-    PILL_H
+    pill_h()
 }

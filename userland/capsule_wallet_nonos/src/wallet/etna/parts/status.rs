@@ -21,12 +21,13 @@ use alloc::string::String;
 
 use nonos_app_skeleton::PaintBuffer;
 
+use super::super::bands::status_h;
 use super::super::roles::Role;
 use super::super::text::{draw, line};
-use super::super::tokens::{SIDE, STATUS_H};
+use super::super::tokens::SIDE;
 
 pub fn status_line(fb: &mut PaintBuffer, x: u32, y: u32, parts: &[&str]) {
     let joined: String = parts.join("  \u{b7}  ");
-    let top = y + (STATUS_H - line(Role::Status) as u32) / 2;
+    let top = y + (status_h() - line(Role::Status) as u32) / 2;
     draw(fb, (x + SIDE) as i32, top as i32, Role::Status, &joined);
 }

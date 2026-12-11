@@ -16,6 +16,8 @@
 
 //! Which face, size, tracking, case and colour each type role takes.
 
+use nonos_toolkit::ttf::text_scale::{scale as text_scale, ONE};
+
 use super::face::Face;
 use super::tokens::{TEXT, TEXT_3};
 
@@ -35,10 +37,12 @@ pub enum Role {
 /// Face, size, tracking, capitals, colour.
 pub(super) struct Spec(pub Face, pub f32, pub f32, pub bool, pub u32);
 
-/// The spec of the role at the type size of the window being painted.
+/// The spec of the role at the type size of the window being painted, times the
+/// chosen Text size: the usual size leaves it as the window gives it.
 pub(super) fn spec(role: Role) -> Spec {
     let Spec(face, px, track, caps, ink) = base(role);
-    let k = super::current::now().scale_pct as f32 / 100.0;
+    let text = text_scale() as f32 / ONE as f32;
+    let k = super::current::now().scale_pct as f32 / 100.0 * text;
     Spec(face, px * k, track * k, caps, ink)
 }
 

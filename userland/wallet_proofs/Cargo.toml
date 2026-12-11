@@ -42,6 +42,11 @@ nonos_nox_chunks = { path = "../nonos_nox_chunks" }
 # The lock screen verifier the keyring keeps (capsule_keyring/src/lock).
 nonos_lock = { path = "../nonos_lock" }
 nonos_gitcred = { path = "../nonos_gitcred" }
+# The faces of the wallet are parsed once behind spin Once (etna/face.rs).
+spin = "0.9"
+# The cut of the toolkit, which the Shield field shows the tail of a long address by,
+# and the text size and line metrics the type of the wallet is drawn at.
+nonos_toolkit = { path = "../toolkit", default-features = false }
 
 # keccak-256 on the host, for the EIP-55 examples (the wallet asks the
 # crypto service for it on the device).
@@ -50,8 +55,6 @@ sha3 = { version = "0.10", default-features = false }
 # The encoder of the abi, for entry documents of an exact length: read_doc cap
 # is proved on a document of exactly 256 KiB (tests/publish_files_host).
 nonos_marketplace_abi = { path = "../marketplace_abi", features = ["canonical-encode"] }
-# The cut of the toolkit, which the Shield field shows the tail of a long address by.
-nonos_toolkit = { path = "../toolkit", default-features = false }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
