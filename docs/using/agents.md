@@ -1,0 +1,69 @@
+# Build software with local agents
+
+Give a prompt and the tests that decide it; approve the tests once; local models plan the work, write the code, test it, review it and ship it, offline, each step recorded so anyone can check it.
+
+Not yet on the desktop in this release: the forge runs as a host program, `forge`, with its boxes built from the namespaces of the host kernel in the shape of [a NONOS box](linux-box.md).
+
+## A project
+
+A project is a folder:
+
+- `PROMPT`: what you want, in plain words.
+- `tests/sealed/`: the acceptance tests. They are the specification: the agents ship what passes them, and no agent can change them.
+- `BASE`, optionally: paths in a repository the work starts from, one per line, when the project changes existing code rather than writing new code.
+
+## Approve the tests
+
+```
+forge check <project> <scratch>          the sealed tests, run on the code the project starts from
+forge seal <project>                     the seal root: the hash of exactly these tests
+```
+
+`forge check` shows each test failing for the reason the prompt gives; a test that already passes asks for nothing. Your one approval is the seal root, given to `forge run` as `--approve`. Everything after it runs alone.
+
+## Run it
+
+```
+forge run <project> <run> --approve <seal root> --approver <your key> \
+      --models <models file> --server <llama-server> [--tools <dirs>] [--repo <repo>]
+```
+
+- A planner (DeepSeek by default) splits the project into tasks: the task graph of `abi/task_graph.md`, which is refused if any task could write a sealed test.
+- Each task coder (Qwen2.5-Coder) works in its own worktree, in a box where only its own folders are writable, the sealed tests read-only, and nothing else of the machine, and no network, is in reach. A write outside its folders is refused and recorded.
+- The sealed tests that bind the change run in the box; a tester (Qwen3) adds its own tests; a reviewer reads the diff. A change merges only when its tests are green and the reviewer approves it.
+- A failed attempt is put back to the last green tree and the coder is shown what it wrote and what failed. Repeating a failure twice ends the task, as do its token, time and attempt limits.
+- An agent may pay only through the keyring, within the NOX limit and to the recipients its owner allowed; anything else is refused and kept in the refusal log of the keyring.
+- When every task has merged, the project ships: `package/` holds the tree and a manifest naming the graph, the seal root, the tree and the logs by their hashes.
+
+The models file names each model and its engine, one per line: `<name> <gguf>` for the server of llama.cpp, `<name> <gguf> <lora gguf>` with a fine-tuned adapter, `<name> tide <gguf>` for Tide, the NONOS engine. `--tools` binds toolchains such as Rust into every box, read-only.
+
+## Read what happened
+
+```
+forge replay <run> [--events on]         the log of the run, checked and folded, event by event
+```
+
+A run leaves `log.ntge` (every step, each linked to the one before, refused if any record is a move the rules do not allow), `log.nevl` (the same run in the event log the city draws, `abi/event_log.md`), every exchange with a model in `talk/` with the receipt of Tide for each answer, each attempt worktree, and the verified examples.
+
+## Learn and measure
+
+```
+forge examples <runs> <out.jsonl>        every example a replayed log vouches for
+python3 tools/nonos-agent-learn.py ...   a LoRA adapter trained on them, on this machine
+forge bench benchmarks/autonomy <runs> --approver <key> ...
+```
+
+The autonomy benchmark is fifty projects, from one function to a server with its client. A project counts only when its shipped package, laid out afresh, passes every sealed test in the box.
+
+## Give a fix back
+
+```
+forge apply <project> <run> --repo <repo>
+```
+
+writes the files a shipped run changed under its `BASE` paths back into the repository, and nothing else. `benchmarks/nonos-builds-nonos/` holds real defects of this tree as projects.
+
+## See also
+
+- [Run a program in a box](linux-box.md)
+- [Local model](local-ai.md)

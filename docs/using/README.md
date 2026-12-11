@@ -28,6 +28,7 @@ The guide for a person who uses NONOS every day: what each part of the desktop d
 | [Linux programs](linux-programs.md) | run `sh`, `python3`, `sqlite3` and the other Linux tools |
 | [Run a program in a box](linux-box.md) | run a program you do not trust in a sealed box, and read what it tried |
 | [Local model](local-ai.md) | chat with the Qwen model on this machine, offline, and pick its tier |
+| [Build software with local agents](agents.md) | give a prompt and its tests, approve the tests once, and let local models build, test, review and ship it |
 | [Privacy apps](privacy-apps.md) | install the privacy apps from the App Store, and learn what each protects and what it does not |
 | [Monero wallet](monero.md) | make or restore a Monero wallet, choose its node, and keep its seed |
 | [SimpleX Chat](simplex.md) | message with no user identifiers: a profile, a contact, where messages are kept, over Tor (first draft) |
