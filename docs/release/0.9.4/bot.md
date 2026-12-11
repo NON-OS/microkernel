@@ -12,7 +12,7 @@ Off by default. It works on NØNOS repository and the repositories of the user, 
 | BOT1 | off by default; enabling it is one explicit step, recorded | desktop | open |
 | BOT2 | the account is the user (a GitHub App or their machine account); NØNOS creates none | desktop | open |
 | BOT3 | fine-grained tokens with the least scopes, an expiry, revoked in one press; held only in the keyring | desktop | open |
-| BOT4 | commits under the pseudonym of the project with the noreply address of GitHub, signed with a per-pseudonym SSH key that verifies | desktop | open |
+| BOT4 | commits under the pseudonym of the project with the GitHub noreply address, signed with a per-pseudonym SSH key that verifies | desktop | open |
 | BOT5 | a scrubber refuses any commit, message or PR text naming a host, path, user, time zone or locale; tested with planted leaks | desktop | open |
 | BOT6 | finds work: labelled issues, failing CI, fuzz crashes, slow benchmarks, proof holes | engine | open |
 | BOT7 | claims work so two machines never take the same item | engine | open |
@@ -35,7 +35,7 @@ Off by default. It works on NØNOS repository and the repositories of the user, 
 | Row | Gate | Area | Status |
 |---|---|---|---|
 | T24 | the speed lab improves kernels, drafters and model packs overnight; a weekly leaderboard | engine | open |
-| S-1 | one night: tasks found from the measurements of the machine, a change proved and applied through the boot slots (S1) | engine | open |
+| S-1 | one night: tasks found from the measurements of the machine itself, a change proved and applied through the boot slots (S1) | engine | open |
 | S-2 | a slower or non-booting change rolled back without help (S2) | engine | open |
 | S-3 | a trust-path change never applied by the machine; offered as a patch (S3) | engine | open |
 | S-4 | improvements reach NØNOS only through the bot PRs and a human merge, and machines only through signed self-update | release | open |

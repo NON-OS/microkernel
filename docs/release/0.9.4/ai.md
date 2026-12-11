@@ -35,7 +35,7 @@ the AMX of llama.cpp build, the file mapped and its weights not repacked
 | B-14 | the Hardware Oracle within 10% of exhaustive search (T15) | engine | open |
 | B-15 | the GGUF header, its metadata and its tensor table fuzzed (`gguf_header`): a malformed header is refused, never a panic | engine | built |
 | B-16 | Q4_K blocks fuzzed against ggml decode and the scalar class on every class the CPU runs, tiles included (`q4k_block`) | engine | built |
-| B-17 | a models drive read by its pins fuzzed with a bit flipped anywhere: refused, or the bytes of the file (`pkg_models`) | engine | built |
+| B-17 | a models drive read by its pins fuzzed with a bit flipped anywhere: refused, or the bytes of the file itself (`pkg_models`) | engine | built |
 | B-18 | the tile kernels read only inside the packed batch: a batch whose activations are not the rows' length is not tiled | engine | built |
 | B-19 | every unsafe block and unsafe fn in the tide crates names its invariant, checked by `tide_unsafe` | engine | built |
 | B-20 | no hand-written tide source file over 125 lines; a generated Unicode table may be longer | engine | built |
@@ -73,7 +73,7 @@ before it runs.
 | B-R8 | R8: a 30B MoE on 8 GB faster than llama.cpp with 32 GB. Run as `--r8` in [0.9.4-tide-ladder.md](../0.9.4-tide-ladder.md): Qwen3-30B-A3B streamed with its pinned fit in an 8 GB KVM guest, llama.cpp on the same file in a 32 GB KVM guest (`nonos-llama-guest.py --record r8`), both reading the model with O_DIRECT. Open: the run, its numbers and receipt | engine | open |
 
 The evidence of B-R4, run 009, both sides in a 16 GB KVM guest with the model
-read past the page cache of the host (`cache=none`, O_DIRECT):
+read past the host page cache (`cache=none`, O_DIRECT):
 
 | Field | Value |
 |---|---|
