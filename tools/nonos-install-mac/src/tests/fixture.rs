@@ -211,6 +211,9 @@ pub struct Recorded {
     neighbour: Option<String>,
     /// The partition list cannot be read once, just after an addPartition.
     pub list_fails_after_add: bool,
+    /// On the next addPartition this partition of another disk appears too,
+    /// first in the list, as a disk attached meanwhile would.
+    pub arrives_on_add: Option<Partition>,
     list_fails: bool,
     pub logged: Vec<String>,
 }
@@ -240,6 +243,7 @@ impl Recorded {
             full: 0,
             neighbour: None,
             list_fails_after_add: false,
+            arrives_on_add: None,
             list_fails: false,
             logged: Vec::new(),
         }
@@ -312,6 +316,9 @@ impl Recorded {
         };
         self.parts.insert(at + 1, part);
         self.renumber(&disk);
+        if let Some(p) = self.arrives_on_add.take() {
+            self.parts.insert(0, p);
+        }
         self.list_fails = self.list_fails_after_add;
         Some(Vec::new())
     }

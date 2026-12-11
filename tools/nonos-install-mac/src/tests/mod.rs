@@ -9,6 +9,8 @@ mod flow_tests;
 mod hints_tests;
 mod m5_tests;
 #[cfg(feature = "partition")]
+mod partition_disks_tests;
+#[cfg(feature = "partition")]
 mod partition_tests;
 mod records_tests;
 mod recovery_tests;

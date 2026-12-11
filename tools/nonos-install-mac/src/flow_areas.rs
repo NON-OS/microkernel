@@ -82,9 +82,19 @@ fn add<M: Mac>(mac: &mut M, after: &str, kind: &str, size: u64) -> Result<Partit
     let ty = format!("%{kind}%");
     // Bytes, said as bytes: a bare number leaves the unit to diskutil.
     let ran = mac.run("diskutil", &["addPartition", after, &ty, "%noformat%", &format!("{size}B")]);
-    let now = disks(mac)?;
-    let new = now.into_iter().find(|p| p.content.eq_ignore_ascii_case(kind) && !before.contains(p));
-    match (new, ran.ok) {
+    // Only the disk it was added on: a disk attached meanwhile may carry a
+    // NONOS-type partition of its own, and it is never this one.
+    let disk = whole(after);
+    let mut new: Vec<Partition> = disks(mac)?
+        .into_iter()
+        .filter(|p| whole(&p.device) == disk)
+        .filter(|p| p.content.eq_ignore_ascii_case(kind) && !before.contains(p))
+        .collect();
+    if new.len() > 1 {
+        mac.log(&format!("addPartition left {} new {kind} partitions on {disk}", new.len()));
+        return Err(Stop::Command("diskutil addPartition"));
+    }
+    match (new.pop(), ran.ok) {
         (Some(p), true) => Ok(p),
         (Some(p), false) => {
             mac.log(&format!(

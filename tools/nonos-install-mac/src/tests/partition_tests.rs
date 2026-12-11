@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The NONOS partitions on the M5 of the owner: the container shrunk of macOS only by
 //! resizeContainer and only with a backup from today or yesterday and 60 GB
-//! left free; the boot area (and a data area when asked) added after it and
+//! left free; the boot area and the data area added after it and
 //! recorded by GPT UUID; every volume, the decoy and the user volume among
 //! them, as it was; a resize diskutil refuses changes nothing; uninstall
 //! erases exactly the recorded partitions, each still of the type of NONOS, and
