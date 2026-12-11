@@ -56,7 +56,7 @@ fn every_changed_byte_fails_where_it_is_read_or_at_the_chain() {
         .collect();
     let doc = Doc::parse(f.links[6].body).unwrap();
     let (log, quote_at) = (span(doc.log), span(f.links[6].body).0);
-    let count = (quote_at + 76, quote_at + 80);
+    let count = (quote_at + 108, quote_at + 112);
     let id = Chain::decode(&b).unwrap().id();
     let (mut at_step, mut at_chain, mut unbound) = (0, 0, 0);
     for i in 0..b.len() {
