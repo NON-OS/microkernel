@@ -17,7 +17,7 @@
 //! `Symbol`: the `#[repr(C)]` 24-byte ELF64 symbol table entry.
 
 #[repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Default)]
 pub struct Symbol {
     pub st_name: u32,
     pub st_info: u8,

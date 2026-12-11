@@ -14,10 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The ELF RELA entry type: declares the `default_impl`, `fields` and
-//! `state` children and re-exports `RelaEntry`.
+//! The ELF RELA entry type: declares the `fields` and `state`
+//! children and re-exports `RelaEntry`.
 
-mod default_impl;
 mod fields;
 mod state;
 

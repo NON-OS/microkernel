@@ -18,7 +18,7 @@
 //! (`r_offset`, `r_info`, `r_addend`).
 
 #[repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Default)]
 pub struct RelaEntry {
     pub r_offset: u64,
     pub r_info: u64,

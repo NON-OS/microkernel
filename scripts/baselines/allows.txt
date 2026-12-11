@@ -79,7 +79,6 @@ userland/crypto_proofs/src/hash/mod.rs:57
 userland/demo_screen_proofs/src/mount_terminal.rs:19
 userland/dns_proofs/src/lib.rs:27
 userland/dns_proofs/src/lib.rs:41
-userland/elf_loader_proofs/src/elf/mod.rs:7
 userland/elf_loader_proofs/src/lib.rs:11
 userland/fs_proofs/src/blk_pci_tests.rs:62
 userland/fs_proofs/src/blk_pci_tests.rs:89
@@ -113,7 +112,6 @@ userland/kernel_proofs/src/dma_wipe/mod.rs:23
 userland/kernel_proofs/src/dma_wipe/mod.rs:26
 userland/kernel_proofs/src/dma_wipe/mod.rs:30
 userland/kernel_proofs/src/driver_end/mod.rs:23
-userland/kernel_proofs/src/elf/mod.rs:23
 userland/kernel_proofs/src/fb_frame.rs:22
 userland/kernel_proofs/src/firmware_iommu/mod.rs:26
 userland/kernel_proofs/src/formal_model/mod.rs:27
