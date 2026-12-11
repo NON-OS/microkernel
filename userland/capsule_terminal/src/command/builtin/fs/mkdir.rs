@@ -36,21 +36,11 @@ pub fn mkdir(state: &mut State, argv: &[&[u8]]) {
     for arg in parsed.operands {
         let path = abspath(state, arg);
         let owner = pid(state);
-        if parents {
-            make_parents(owner, &path);
-            let _ = vfs::mkdir(owner, &path);
-            continue;
-        }
-        if let Err(e) = vfs::mkdir(owner, &path) {
+        // With -p the store makes the parents (vfs::mkdir); without, the
+        // parent must be there, so a mistyped one is reported.
+        let made = if parents { vfs::mkdir(owner, &path) } else { vfs::mkdir_one(owner, &path) };
+        if let Err(e) = made {
             Output::new(&mut state.scrollback).writeln(e.as_bytes());
-        }
-    }
-}
-
-fn make_parents(owner: u32, path: &[u8]) {
-    for i in 1..path.len() {
-        if path[i] == b'/' {
-            let _ = vfs::mkdir(owner, &path[..i]);
         }
     }
 }

@@ -19,9 +19,14 @@ use core::str;
 
 use super::path::{is_read_only, normalize};
 use super::util::{map_store_err, split_caller};
-use crate::protocol::{encode_response, Request, EACCES, EINVAL, MAX_PATH_BYTES, OP_MKDIR};
+use crate::protocol::{
+    encode_response, Request, EACCES, EINVAL, MAX_PATH_BYTES, MKDIR_PARENTS, OP_MKDIR,
+};
 use crate::store::Store;
 
+// Payload: u32 caller_pid, u8 path_len, path bytes, then optionally u8
+// flags. MKDIR_PARENTS makes the missing directories above the path too, as
+// mkdir -p; without it the parent must be there, as mkdir(2) has it.
 pub fn mkdir(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     let (pid, rest) = match split_caller(req.payload, sender_pid) {
         Ok(v) => v,
@@ -34,6 +39,11 @@ pub fn mkdir(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     if len == 0 || len > MAX_PATH_BYTES as usize || rest.len() < 1 + len {
         return encode_response(OP_MKDIR, req.flags, req.request_id, EINVAL, &[]);
     }
+    let parents = match rest.get(1 + len) {
+        None => false,
+        Some(&f) if f & !MKDIR_PARENTS == 0 => f & MKDIR_PARENTS != 0,
+        Some(_) => return encode_response(OP_MKDIR, req.flags, req.request_id, EINVAL, &[]),
+    };
     let path = match str::from_utf8(&rest[1..1 + len]) {
         Ok(s) => s,
         Err(_) => return encode_response(OP_MKDIR, req.flags, req.request_id, EINVAL, &[]),
@@ -44,7 +54,8 @@ pub fn mkdir(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     if is_read_only(&path) {
         return encode_response(OP_MKDIR, req.flags, req.request_id, EACCES, &[]);
     }
-    match store.mkdir(&path, pid) {
+    let made = if parents { store.mkdir_all(&path, pid) } else { store.mkdir(&path, pid) };
+    match made {
         Ok(()) => encode_response(OP_MKDIR, req.flags, req.request_id, 0, &[]),
         Err(e) => encode_response(OP_MKDIR, req.flags, req.request_id, map_store_err(e), &[]),
     }

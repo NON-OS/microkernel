@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! A file written as its bytes arrive, for a caller that never holds the
 //! whole of it: a download, written a piece at a time on one open fd whose
 //! position the server advances, and closed when the writer is dropped.
@@ -52,21 +51,10 @@ impl VfsWriter {
     }
 
     fn open(owner_pid: u32, path: &[u8], flags: u32) -> Result<VfsWriter, &'static str> {
-        if path.is_empty() || path.len() > 255 {
-            return Err("vfs path invalid");
-        }
         let port = super::resolve::vfs_port();
-        let mut open = Vec::with_capacity(9 + path.len());
-        open.extend_from_slice(&owner_pid.to_le_bytes());
-        open.push(path.len() as u8);
-        open.extend_from_slice(path);
-        open.extend_from_slice(&flags.to_le_bytes());
         let mut rx = vec![0u8; HDR_LEN + 16];
-        let (status, total) = super::call::call(port, super::types::OP_OPEN, 5, &open, &mut rx)?;
-        if status != 0 || total < HDR_LEN + 8 {
-            return Err(super::errmsg::errmsg(status));
-        }
-        let fd = read_u32(&rx, HDR_LEN + 4)?;
+        let fd = super::open_write::open_write(port, owner_pid, path, flags, &mut rx)?
+            .map_err(super::errmsg::errmsg)?;
         Ok(VfsWriter { port, owner_pid, fd, path: Vec::from(path), rx, written: 0 })
     }
 

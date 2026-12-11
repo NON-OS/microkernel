@@ -25,21 +25,11 @@ use crate::wire::{read_u32, HDR_LEN};
 const CHUNK: usize = 60 * 1024;
 
 pub fn write_file(owner_pid: u32, path: &[u8], data: &[u8]) -> Result<(), &'static str> {
-    if path.is_empty() || path.len() > 255 {
-        return Err("vfs path invalid");
-    }
     let port = super::resolve::vfs_port();
-    let mut open = Vec::with_capacity(9 + path.len());
-    open.extend_from_slice(&owner_pid.to_le_bytes());
-    open.push(path.len() as u8);
-    open.extend_from_slice(path);
-    open.extend_from_slice(&(super::types::O_CREATE | super::types::O_TRUNC).to_le_bytes());
     let mut rx = vec![0u8; HDR_LEN + 8];
-    let (status, total) = super::call::call(port, super::types::OP_OPEN, 5, &open, &mut rx)?;
-    if status != 0 || total < HDR_LEN + 8 {
-        return Err("vfs open failed");
-    }
-    let fd = read_u32(&rx, HDR_LEN + 4)?;
+    let flags = super::types::O_CREATE | super::types::O_TRUNC;
+    let fd = super::open_write::open_write(port, owner_pid, path, flags, &mut rx)?
+        .map_err(|_| "vfs open failed")?;
     let result = write_all(port, owner_pid, fd, data, &mut rx);
     let mut close = [0u8; 8];
     close[..4].copy_from_slice(&owner_pid.to_le_bytes());

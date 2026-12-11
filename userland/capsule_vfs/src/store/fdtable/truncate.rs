@@ -15,15 +15,19 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::budget::grow;
-use super::types::{Store, StoreError, StoreResult, MAX_FILE_BYTES};
+use super::types::{Store, StoreError, StoreResult, MAX_FILE_BYTES, MODE_WRITE};
 
 impl Store {
     // Set the length of a file: shrink drops the tail, grow zero-fills. Directories
-    // and oversized requests are rejected. Refreshes the modified time.
+    // and oversized requests are rejected, and so is a file without its write
+    // bit, as truncate(2) refuses one. Refreshes the modified time.
     pub fn truncate(&mut self, path: &str, size: u64) -> StoreResult<()> {
         let idx = self.find(path).ok_or(StoreError::NotFound)?;
         if self.files[idx].is_dir {
             return Err(StoreError::IsDir);
+        }
+        if self.files[idx].mode & MODE_WRITE == 0 {
+            return Err(StoreError::AccessDenied);
         }
         let new_len = size as usize;
         if new_len > MAX_FILE_BYTES {

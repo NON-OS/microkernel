@@ -45,6 +45,8 @@ pub(crate) const O_CREATE: u32 = 1;
 pub(crate) const O_TRUNC: u32 = 1 << 1;
 pub(crate) const O_APPEND: u32 = 1 << 2;
 pub(crate) const O_EXCL: u32 = 1 << 3;
+// The caller means to write: a file without its write bit is refused at the open.
+pub(crate) const O_WRITE: u32 = 1 << 4;
 pub(crate) const SEEK_SET: u8 = 0;
 pub(crate) const SEEK_CUR: u8 = 1;
 pub(crate) const SEEK_END: u8 = 2;

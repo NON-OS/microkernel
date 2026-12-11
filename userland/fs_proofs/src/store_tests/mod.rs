@@ -14,11 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 mod handle_tests;
 mod helpers;
+mod mode_ino_tests;
 mod name_tests;
 mod open_tests;
+mod parent_tests;
 mod positioned_tests;
 mod rename_tests;
+mod stat_wire_tests;
 mod tree_tests;

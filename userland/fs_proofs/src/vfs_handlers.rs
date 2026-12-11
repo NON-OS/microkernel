@@ -28,12 +28,16 @@ pub(crate) use crate::vfs_util as util;
 pub mod dirstat;
 #[path = "../../capsule_vfs/src/server/handlers/journal.rs"]
 pub mod journal;
+#[path = "../../capsule_vfs/src/server/handlers/mkdir.rs"]
+pub mod mkdir;
 #[path = "../../capsule_vfs/src/server/handlers/positioned.rs"]
 pub mod positioned;
 #[path = "../../capsule_vfs/src/server/handlers/read.rs"]
 pub mod read;
 #[path = "../../capsule_vfs/src/server/handlers/search.rs"]
 pub mod search;
+#[path = "../../capsule_vfs/src/server/handlers/stat.rs"]
+pub mod stat;
 
 // The guard the two handlers ask, and the request gate built on it.
 #[path = "../../capsule_vfs/src/server/fs_gate/guard.rs"]

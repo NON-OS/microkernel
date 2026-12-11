@@ -75,6 +75,14 @@ pub const O_APPEND: u32 = 1 << 2;
 /// taken, in the one request, so two clients creating the same name never
 /// both succeed. Without O_CREATE it is EINVAL.
 pub const O_EXCL: u32 = 1 << 3;
+/// The caller means to write: a file without its owner-write bit is refused
+/// with EACCES at the open, as open(2) refuses O_WRONLY. Without it the
+/// handle is writable only if the file is, and a write finds out.
+pub const O_WRITE: u32 = 1 << 4;
+
+/// In the optional flags byte of an OP_MKDIR payload: make every missing directory
+/// above the path too (mkdir -p). Without it the parent must be there.
+pub const MKDIR_PARENTS: u8 = 1 << 0;
 
 pub const MAX_PATH_BYTES: u32 = 256;
 

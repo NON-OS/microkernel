@@ -6,8 +6,8 @@
 every file the desktop and its apps see in its own heap, as a flat table of
 named records, and it is the one capsule that reads and writes the capsule
 store on disk. files live in RAM and vanish at power off unless they are
-written to the store. the handbook page is
-[Storage](../../docs/handbook/storage.md).
+written to the store. the page is
+[Storage](../../docs/drivers/storage/README.md).
 
 ```text
 application capsule (app_skeleton::clients::vfs, std::fs through nonos_rt)
@@ -54,6 +54,15 @@ where it was).
 
 every request carries the pid of the caller first; it is kept only when it matches
 the sender the kernel stamped, or when the sender is pid 0, the client of the kernel. ordinary writes refuse the `/capsules` tree.
+
+a file or directory is made only in a directory that is there: open with
+`O_CREATE` and mkdir answer `ENOENT` for a missing parent and `ENOTDIR` for a
+parent that is a file. A name with no entry of its own counts as a directory
+when something is stored beneath it, as a listing shows it. mkdir makes the
+missing parents only when its flags byte carries `MKDIR_PARENTS`. stat
+answers an inode number, fixed for the life of the file, and the permission bits;
+chmod keeps them, and an open with `O_WRITE` or a truncate of a file without
+its owner-write bit is refused with `EACCES`.
 
 ## Authority
 

@@ -21,6 +21,7 @@ mod close;
 mod copy;
 mod dirstat;
 mod held;
+mod ino;
 mod install;
 mod journal;
 mod lock;

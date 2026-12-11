@@ -22,11 +22,11 @@ use super::File;
 use crate::io;
 use crate::os::fd::FromRawFd;
 use crate::path::Path;
-use crate::sys::fd::{Backing, FileDesc, install};
+use crate::sys::fd::{install, Backing, FileDesc};
 use crate::sys::fs::nonos::open_options::OpenOptions;
 use crate::sys::fs::nonos::transport::{
-    BODY_OFF, O_APPEND, O_CREATE, O_EXCL, O_TRUNC, OP_CLOSE, OP_OPEN, call, getpid, path_bytes, read_u32,
-    vfs_port,
+    call, getpid, path_bytes, read_u32, vfs_port, BODY_OFF, OP_CLOSE, OP_OPEN, O_APPEND, O_CREATE,
+    O_EXCL, O_TRUNC, O_WRITE,
 };
 use crate::vec::Vec;
 
@@ -46,6 +46,11 @@ impl File {
         }
         if opts.append {
             flags |= O_APPEND;
+        }
+        // open(2) refuses a write open of a file without its write bit; the
+        // store does the same when told the handle is for writing.
+        if opts.write || opts.append {
+            flags |= O_WRITE;
         }
         let pb = path_bytes(path)?;
         let mut body = Vec::with_capacity(9 + pb.len());

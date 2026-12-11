@@ -27,6 +27,10 @@ const INSTALL: u32 = 41;
 const PACK: &str = "/linux-packs/alpine/vim.pack";
 
 fn put(s: &mut Store, path: &str, pid: u32, bytes: &[u8]) {
+    // A file is made only in a directory that is there; the kernel makes it.
+    if let Some(at) = path.rfind('/').filter(|at| *at > 0) {
+        s.mkdir_all(&path[..at], 0).expect("parent");
+    }
     let fd = s.open(path, pid, crate::store::OpenMode::REPLACE).expect("opens");
     s.write(fd, pid, bytes).expect("writes");
     s.close(fd, pid).expect("closes");

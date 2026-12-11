@@ -34,6 +34,8 @@ mod copy;
 mod dirstat;
 #[path = "../../../capsule_vfs/src/store/fdtable/held.rs"]
 mod held;
+#[path = "../../../capsule_vfs/src/store/fdtable/ino.rs"]
+mod ino;
 #[path = "../../../capsule_vfs/src/store/fdtable/install.rs"]
 mod install;
 #[path = "../../../capsule_vfs/src/store/fdtable/journal.rs"]

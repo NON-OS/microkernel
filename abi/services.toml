@@ -44,7 +44,11 @@ READ = 3           # pid u32, handle u32, want u32       -> bytes (empty = end o
 WRITE = 4          # pid u32, handle u32, bytes          -> written u32
 STAT = 5           # pid u32, path                       -> size u64, flags u32 (bit0 dir,
                    #                                        bit1 writable), mtime_ms u64,
-                   #                                        atime_ms u64, btime_ms u64
+                   #                                        atime_ms u64, btime_ms u64,
+                   #                                        ino u64, mode u32
+                   # ino is fixed for the life of the file (a rename keeps it, a
+                   # copy is a new file); every file is on one device. mode is
+                   # the permission bits, with no write bits in a read-only tree.
                    # A reader that knows fewer fields stops where it knows; a
                    # reply cut by a short rx buffer is cut the same way. Access
                    # is kept relatime; birth is set once, by nothing after.
@@ -61,7 +65,10 @@ LIST = 6           # pid u32, path                       -> repeated (len u8, na
                    # with no error, so a large directory reads short: there is
                    # no continuation.
 HEALTHCHECK = 7
-MKDIR = 8          # pid u32, path
+MKDIR = 8          # pid u32, path, [flags u8 (vfs.mkdir_flags)]
+                   # ENOENT when the parent is missing, ENOTDIR when it is a
+                   # file, unless PARENTS asks for mkdir -p. A create by OPEN
+                   # has the same rule, with no flag to lift it.
 UNLINK = 9         # pid u32, path
 RENAME = 10        # pid u32, old path, new path
 RMDIR = 11         # pid u32, path
@@ -96,10 +103,16 @@ CREATE = 0x1
 TRUNC = 0x2
 APPEND = 0x4
 EXCL = 0x8
+WRITE = 0x10
+# WRITE says the handle is for writing: a file without its owner-write bit
+# is refused with EACCES at the open, as open(2) has it.
 # EXCL with CREATE creates the file and refuses with EEXIST if the name is
 # taken, inside the store in the one request, so two programs creating the
 # same name never both succeed: O_CREAT|O_EXCL, lock files and mkstemp-style
 # names are one OPEN. EXCL without CREATE is EINVAL.
+
+[vfs.mkdir_flags]
+PARENTS = 0x1
 
 [vfs.seek]
 SET = 0
