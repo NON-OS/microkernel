@@ -72,7 +72,7 @@ const capsules = join(top, "nonos-data", "trust", "capsules");
   const ms = Math.round(performance.now() - t0);
   const r = JSON.parse(out.stdout);
   check(out.code === 0 && r.release === true && r.results.length === trailers.length
-    && r.results.every((x) => x.proof === "stark"), `release: ${trailers.length} committed capsule trailers verify under the release root (${ms} ms)`);
+    && r.results.every((x) => x.proof === "native"), `release: ${trailers.length} committed capsule trailers verify natively under the release root (${ms} ms)`);
 }
 
 const capsule = (caps, trailer) => ["capsule", "--root", "caps_root.bin", "--image", "a.elf", "--caps", caps, trailer, "--json"];
@@ -83,8 +83,10 @@ same(fx, names, capsule("0x18", "b.trailer"), 1, "another capsule's trailer");
 same(fx, names, ["capsule", "--root", "caps_root.bin", "--image", "b.elf", "--caps", "0x18", "a.trailer", "--json"], 1, "a swapped image");
 same(fx, ["kernel_root.bin", "kernel.image", "kernel.trailer"], ["kernel", "--root", "kernel_root.bin", "--image", "kernel.image", "kernel.trailer", "--json"], 0, "kernel");
 same(fx, ["caps_root.bin.transcript", "a.trailer", "b.trailer"], ["transcript", "caps_root.bin.transcript", "a.trailer", "b.trailer", "--json"], 0, "transcript");
-same(fx, ["dev_root.bin", "a.elf", "a.dev"], ["capsule", "--root", "dev_root.bin", "--image", "a.elf", "--caps", "18", "a.dev", "--json"], 1, "a development trailer, not allowed");
-const dev = same(fx, ["dev_root.bin", "a.elf", "a.dev"], ["capsule", "--root", "dev_root.bin", "--image", "a.elf", "--caps", "18", "--allow-dev", "a.dev", "--json"], 0, "a development trailer, allowed");
+// A development trailer is the v1 path alone (a.dev is a v5 trailer under a
+// development root, which verifies natively and is named as no release).
+same(fx, ["dev_root_v1.bin", "a.elf", "a_v1.dev"], ["capsule", "--root", "dev_root_v1.bin", "--image", "a.elf", "--caps", "18", "a_v1.dev", "--json"], 1, "a development trailer, not allowed");
+const dev = same(fx, ["dev_root_v1.bin", "a.elf", "a_v1.dev"], ["capsule", "--root", "dev_root_v1.bin", "--image", "a.elf", "--caps", "18", "--allow-dev", "a_v1.dev", "--json"], 0, "a development trailer, allowed");
 check(dev.release === false && dev.results[0].proof === "path-only", "a development trailer is never a release");
 const boot = join(top, "nonos-boot-measure", "src", "tests", "fixture");
 same(boot, ["root.bin", "loader.efi", "trailer.bin"], ["bootloader", "--root", "root.bin", "--image", "loader.efi", "trailer.bin", "--json"], 0, "bootloader");
@@ -99,7 +101,10 @@ check(usage.code === 2 && usage.stderr.includes("unknown command"), "a usage err
 {
   const honest = new Uint8Array(readFileSync(join(fx, "a.trailer")));
   let refused = 0;
-  const at = [0, 8, 9, 13, 100, 278, 279, 283, 300, 1000, 50000, honest.length - 1];
+  // Every position lies inside the trailer: a flip past its end changes nothing.
+  const at = [0, 8, 9, 13, 100, 150, 200, 230, 250, 260, 264, honest.length - 1];
+  check(new Set(at).size === at.length && at.every((i) => i < honest.length),
+    "all mutation positions are distinct bytes in the fixture");
   for (const i of at) {
     const t = honest.slice();
     t[i] ^= 0x01;
