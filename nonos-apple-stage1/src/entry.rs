@@ -115,16 +115,3 @@ stage1_park:
     stack = const STACK,
     cores = const CORES,
 );
-
-/// The stack of the booting core. Secondary cores need none: they only spin.
-#[no_mangle]
-pub static mut STAGE1_STACKS: [[u8; STACK]; 1] = [[0; STACK]; 1];
-/// The MPIDR affinity of each core, by its place in the list of the machine.
-#[no_mangle]
-pub(crate) static mut STAGE1_MPIDRS: [u64; CORES] = [u64::MAX; CORES];
-/// Set by each secondary as it reaches its spin slot.
-#[no_mangle]
-pub(crate) static mut STAGE1_CHECKIN: [u64; CORES] = [0; CORES];
-/// The spin table the tree names of the kernel: core `i` waits on slot `i`.
-#[no_mangle]
-pub(crate) static mut STAGE1_SPIN: [u64; CORES] = [0; CORES];

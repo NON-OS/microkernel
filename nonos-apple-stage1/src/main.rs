@@ -41,6 +41,7 @@ mod carry;
 mod cpu;
 mod entry;
 mod entry_calls;
+mod entry_memory;
 mod fbcon;
 mod fdt_write;
 mod fdt_write_finish;
@@ -53,8 +54,11 @@ mod heap_place;
 mod kernel_check;
 mod kernel_load;
 mod kernel_load_elf;
+mod kernel_load_elf_fields;
 mod kernel_load_place;
 mod kernel_tree;
+mod kernel_tree_aic;
+mod kernel_tree_cpus;
 mod kernel_tree_dart;
 mod kernel_tree_mtp;
 mod kernel_tree_name;
@@ -121,7 +125,7 @@ pub const CORES: usize = machine::MAX_CPUS;
 /// README; this leaves several times that.
 pub const STACK: usize = 256 * 1024;
 
-pub(crate) use crate::entry::{STAGE1_CHECKIN, STAGE1_MPIDRS, STAGE1_SPIN, STAGE1_STACKS};
+pub(crate) use crate::entry_memory::{STAGE1_CHECKIN, STAGE1_MPIDRS, STAGE1_SPIN, STAGE1_STACKS};
 
 #[panic_handler]
 fn panic(_: &PanicInfo) -> ! {

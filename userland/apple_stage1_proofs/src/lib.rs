@@ -54,10 +54,16 @@ pub mod kernel_check;
 pub mod kernel_load;
 #[path = "../../../nonos-apple-stage1/src/kernel_load_elf.rs"]
 pub mod kernel_load_elf;
+#[path = "../../../nonos-apple-stage1/src/kernel_load_elf_fields.rs"]
+pub mod kernel_load_elf_fields;
 #[path = "../../../nonos-apple-stage1/src/kernel_load_place.rs"]
 pub mod kernel_load_place;
 #[path = "../../../nonos-apple-stage1/src/kernel_tree.rs"]
 pub mod kernel_tree;
+#[path = "../../../nonos-apple-stage1/src/kernel_tree_aic.rs"]
+pub mod kernel_tree_aic;
+#[path = "../../../nonos-apple-stage1/src/kernel_tree_cpus.rs"]
+pub mod kernel_tree_cpus;
 #[path = "../../../nonos-apple-stage1/src/kernel_tree_dart.rs"]
 pub mod kernel_tree_dart;
 #[path = "../../../nonos-apple-stage1/src/kernel_tree_mtp.rs"]
@@ -106,13 +112,7 @@ mod kernel_ram;
 // The parser of the kernel, at the path the kernel gives it: its visibility
 // names `crate::arch::fdt` (src/arch.rs).
 pub mod arch;
-pub mod memory {
-    pub mod iommu {
-        pub mod reserved {
-            pub use crate::reserved_range::ReservedRange;
-        }
-    }
-}
+pub mod memory;
 
 #[cfg(any(test, feature = "fixture"))]
 pub mod fixture;

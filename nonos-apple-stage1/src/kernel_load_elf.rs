@@ -20,28 +20,10 @@
 use crate::image_header::image_size;
 use crate::image_rules::{footprint_rule, route, Route};
 use crate::kernel_load::{Layout, Segment, Unplaceable, MAX_KERNEL_SIZE, MAX_LOADS};
-
-/// Where the x86_64 upper half begins (loader/types/constants.rs); an image
-/// linked there is never placed by address.
-const UPPER_HALF_BASE: u64 = 0xFFFF_8000_0000_0000;
-
-const EM_AARCH64: u16 = 183;
-const ET_EXEC: u16 = 2;
-const ET_DYN: u16 = 3;
-const PT_LOAD: u32 = 1;
-const PF_X: u32 = 1;
-const PF_W: u32 = 2;
-const PHENT: usize = 56;
-
-fn u16_at(b: &[u8], at: usize) -> Option<u16> {
-    Some(u16::from_le_bytes(b.get(at..at.checked_add(2)?)?.try_into().ok()?))
-}
-fn u32_at(b: &[u8], at: usize) -> Option<u32> {
-    Some(u32::from_le_bytes(b.get(at..at.checked_add(4)?)?.try_into().ok()?))
-}
-fn u64_at(b: &[u8], at: usize) -> Option<u64> {
-    Some(u64::from_le_bytes(b.get(at..at.checked_add(8)?)?.try_into().ok()?))
-}
+use crate::kernel_load_elf_fields::{
+    u16_at, u32_at, u64_at, EM_AARCH64, ET_DYN, ET_EXEC, PF_W, PF_X, PHENT, PT_LOAD,
+    UPPER_HALF_BASE,
+};
 
 /// Read the loadable segments of the ELF and work out its footprint, by the
 /// loader rules and the stricter ones of the stage.
