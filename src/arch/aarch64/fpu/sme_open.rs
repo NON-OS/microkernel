@@ -58,9 +58,13 @@ pub unsafe fn open(len: u64) -> usize {
         asm!("mrs {t}, cpacr_el1", "orr {t}, {t}, {s}", "msr cpacr_el1, {t}", "isb",
             t = out(reg) _, s = in(reg) CPACR_SMEN, options(nostack));
         asm!("msr S3_0_C1_C2_6, {}", "isb", in(reg) (len & 0xf) | ezt0(), options(nostack));
-        aarch64_sme_svl() as usize
+        let svl = aarch64_sme_svl() as usize;
+        SAID.call_once(|| say_granted(svl));
+        svl
     }
 }
+
+static SAID: spin::Once = spin::Once::new();
 
 /// Trap SME again at EL0 and EL1. Until tasks' SME state is switched with
 /// them, SME stays shut outside the code that moves it.
@@ -86,4 +90,26 @@ pub(crate) fn live_here() -> bool {
     unsafe { asm!("mrs {}, cpacr_el1", out(reg) cpacr, options(nomem, nostack)) };
     // SAFETY: SMEN is open (checked first), so reading SVCR does not trap.
     cpacr & CPACR_SMEN == CPACR_SMEN && unsafe { super::sme::svcr() } & 0b11 != 0
+}
+
+/// The line said once, at the first open, so a runner or the M5 run can
+/// check what the core holds: "[SME] svl=<bytes> ezt0=<0|1> smever=<n>",
+/// read back from SMCR_EL1 and ID_AA64SMFR0_EL1 rather than from what was
+/// asked for.
+fn say_granted(svl: usize) {
+    let (smcr, smfr0): (u64, u64);
+    // SAFETY: the caller has just opened SME (CPACR_EL1.SMEN 0b11), so the
+    // SMCR_EL1 read does not trap; both reads change no state.
+    unsafe {
+        asm!("mrs {}, S3_0_C1_C2_6", out(reg) smcr, options(nomem, nostack, preserves_flags));
+        asm!("mrs {}, s3_0_c0_c4_5", out(reg) smfr0, options(nomem, nostack, preserves_flags));
+    }
+    crate::sys::serial::Line::new()
+        .str(b"[SME] svl=")
+        .dec(svl as u64)
+        .str(b" ezt0=")
+        .dec((smcr >> 30) & 1)
+        .str(b" smever=")
+        .dec((smfr0 >> 56) & 0xf)
+        .end();
 }

@@ -160,6 +160,9 @@ SYSCALL_PROOF = "[SYSCALL-PROOF] PASS time-loop invalid-number invalid-pointer i
 SME_TRY = "[SME-EL0] trying SME at EL0"
 SME_REFUSED = "[SME] refused: EL0 SME instruction"
 SME_PASS = "[SME-EL0] PASS za, z0, p0 and tpidr2 kept across yields"
+# The line of the kernel at its first SME open (fpu/sme_open.rs): the granted
+# vector length, EZT0 as SMCR_EL1 holds it, and SMFR0.SMEver.
+SME_GRANTED = "[SME] svl="
 # The classes of Tide at EL0 (capsule_proof_io/src/tide_class.rs): dot and SME
 # declared from the hwcap words of the kernel, the engine ranking dot first until
 # hardware measures SME; then SME tiles against those of dot, bit for bit where
@@ -167,7 +170,7 @@ SME_PASS = "[SME-EL0] PASS za, z0, p0 and tpidr2 kept across yields"
 # it is not (that of QEMU 8.2), never FAIL.
 TIDE_BEST = "[TIDE-CLASS] declared dot sme, best dot"
 TIDE_PASS = "[TIDE-CLASS] sme against dot: "
-CAPSULE_MARKERS = USER_MARKERS[:-1] + CAPSULES_SPAWNED + [USER_DONE, SYSCALL_PROOF, SME_TRY, SME_PASS,
+CAPSULE_MARKERS = USER_MARKERS[:-1] + CAPSULES_SPAWNED + [USER_DONE, SYSCALL_PROOF, SME_TRY, SME_GRANTED, SME_PASS,
                                                           TIDE_BEST, TIDE_PASS]
 CAPSULE_NEVER = USER_NEVER + ["not built into this kernel", "kernel stack overflow", "[SYSCALL-PROOF] FAIL",
                               SME_REFUSED, "[SME-EL0] FAIL", "[TIDE-CLASS] FAIL"]
