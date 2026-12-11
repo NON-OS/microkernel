@@ -37,6 +37,9 @@ pub fn on_key(state: &mut State, code: u32) -> EventOutcome {
         }
         return EventOutcome::Idle;
     }
+    if let Some(out) = super::focus_key::first(state, code) {
+        return out;
+    }
     if let Some(out) = (code == KEY_ENTER).then(|| held_back(state, None)).flatten() {
         return out;
     }
@@ -63,6 +66,9 @@ pub fn on_key(state: &mut State, code: u32) -> EventOutcome {
     }
     let swap = state.view == VIEW_SWAP;
     if let Some(out) = swap.then(|| super::swap::swap_input::swap_input(state, code)).flatten() {
+        return out;
+    }
+    if let Some(out) = super::focus_key::last(state, code) {
         return out;
     }
     if code == KEY_ESC {

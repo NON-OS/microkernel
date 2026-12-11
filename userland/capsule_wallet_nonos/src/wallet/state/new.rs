@@ -47,5 +47,6 @@ pub fn new_state() -> State {
         publisher: crate::wallet::publish::PublisherUi::default(),
         arm: crate::wallet::arm::look::Arm::default(),
         arm_lit: false,
+        focus: super::focus::Focus::default(),
     }
 }

@@ -30,6 +30,8 @@ mod amount_limits_tests;
 mod amount_tests;
 #[path = "fees_tests.rs"]
 mod fees_tests;
+#[path = "focus_step_tests.rs"]
+mod focus_step_tests;
 #[path = "mul_div_tests.rs"]
 mod mul_div_tests;
 #[path = "review_gate_fixture.rs"]

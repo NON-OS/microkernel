@@ -24,6 +24,8 @@ pub mod clock_unix;
 pub mod exact;
 #[path = "../../capsule_wallet_nonos/src/wallet/send/fees.rs"]
 pub mod fees;
+#[path = "../../capsule_wallet_nonos/src/wallet/screen/focus_step.rs"]
+pub mod focus_step;
 #[path = "../../capsule_wallet_nonos/src/wallet/shield/fund_meter.rs"]
 pub mod fund_meter;
 #[path = "../../capsule_wallet_nonos/src/wallet/hex_id.rs"]
