@@ -13,7 +13,8 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Print the path of the pinned zig, fetched into DIR (NONOS_SRC_CACHE,
+"""Print the path of the pinned zig, or with --source the library of the
+source release, fetched into DIR (NONOS_SRC_CACHE,
 default target/src-cache) and unpacked under OUT (default target/zig)."""
 
 import argparse
@@ -27,8 +28,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="nonos_zig", description=__doc__.split("\n\n")[0])
     ap.add_argument("out", nargs="?", default="target/zig")
     ap.add_argument("--cache", default=os.environ.get("NONOS_SRC_CACHE", "target/src-cache"))
+    ap.add_argument("--source", action="store_true", help="print the library of the source release instead")
     a = ap.parse_args(argv)
-    print(os.path.abspath(toolchain.toolchain(a.out, a.cache)))
+    get = toolchain.source if a.source else toolchain.toolchain
+    print(os.path.abspath(get(a.out, a.cache)))
     return 0
 
 

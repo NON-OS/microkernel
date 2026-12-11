@@ -21,3 +21,10 @@ NAME = f"zig-x86_64-linux-{VERSION}"
 TARBALL = f"{NAME}.tar.xz"
 URL = f"https://ziglang.org/download/{VERSION}/{TARBALL}"
 SHA256 = "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"
+
+# The source release of the same version: the library with the tests and
+# the test data the std suite reads, which the binary release leaves out.
+SRC_NAME = f"zig-{VERSION}"
+SRC_TARBALL = f"{SRC_NAME}.tar.xz"
+SRC_URL = f"https://ziglang.org/download/{VERSION}/{SRC_TARBALL}"
+SRC_SHA256 = "1e89bf06610b769a8c77676c6c8d54b093a0db60f4891f2f91014829012f0e24"

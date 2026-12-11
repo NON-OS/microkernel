@@ -155,6 +155,9 @@ nonos-capsule-libcxx-test       = []
 # zig-test, Zig std over the NONOS C library (userland/capsule_zig_test), as a
 # tool: a development image alone, with nonos-dev-attest.
 nonos-capsule-zig-test          = []
+# zig-std, the Zig std test suite on the NONOS C library (userland/capsule_zig_std),
+# as a tool: a development image alone, with nonos-dev-attest.
+nonos-capsule-zig-std           = []
 # lua-test, the Lua test suite on the NONOS C library (userland/capsule_lua_test),
 # as a tool: a development image alone, with nonos-dev-attest.
 nonos-capsule-lua-test          = []

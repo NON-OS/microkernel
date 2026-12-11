@@ -1,0 +1,43 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Tests the std runner is checked against (check.sh): a pass, a skip, a
+//! failure, a leak, a logged error, and a test that ends the process the
+//! first time it runs, as a crash on NONOS would.
+
+const std = @import("std");
+
+test "passes" {
+    try std.testing.expect(1 + 1 == 2);
+}
+test "skips" {
+    return error.SkipZigTest;
+}
+test "fails" {
+    try std.testing.expect(false);
+}
+test "leaks" {
+    _ = try std.testing.allocator.alloc(u8, 4);
+}
+test "logs: an error" {
+    std.log.err("logged", .{});
+}
+test "ends the process" {
+    std.c._exit(3);
+}
+test "after the end" {
+    try std.testing.expect(true);
+}

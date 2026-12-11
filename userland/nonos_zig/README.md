@@ -82,7 +82,18 @@ only for x86_64, since nothing here runs an aarch64 program):
   every function in it that traps is from the C library or its start files;
 - `test/trap.zig`, which traps by itself, is refused and nothing is linked.
 
-`tools/nonos_zig/test_zig.py` checks the pin and the unpack.
+`tools/nonos_zig/test_zig.py` checks the pin and the unpack, and
+`tools/nonos_zig/test_source.py` the pin and unpack of the source release.
 
-The program has not yet run on a booted NONOS: that needs it as a
-development tool capsule, as `userland/capsule_libc_test` is for C.
+## The std suite
+
+`std/` builds the Zig std test suite of the pinned source release (which,
+unlike the binary release, carries the tests and their data) as one
+program, run by `std/runner.zig` in resumable batches with records in the
+shape of the libc-test runner. `std/build.sh OUT nonos` patches the library
+as `build.sh` does and links the NONOS C library and its start files;
+`std/check-built.sh` keeps the program only as a static PIE with relative
+relocations alone and every trap inside the C library. `std/build.sh OUT
+linux` is the same suite on Linux, the reference. `std/check.sh` checks the
+runner on this host. `userland/capsule_zig_std` carries the NONOS program
+as a development tool, and `std/zig-std.steps` drives it on a booted image.

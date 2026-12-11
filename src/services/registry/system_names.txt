@@ -345,6 +345,7 @@ endpoint.tool.test262.reply
 endpoint.tool.tokei.reply
 endpoint.tool.wasm.reply
 endpoint.tool.zig-test.reply
+endpoint.tool.zig-std.reply
 endpoint.tool.lua-test.reply
 endpoint.toolkit.reply
 endpoint.user_files.reply
@@ -425,6 +426,7 @@ tool.test262
 tool.tokei
 tool.wasm
 tool.zig-test
+tool.zig-std
 tool.lua-test
 toolkit
 user_files

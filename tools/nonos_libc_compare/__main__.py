@@ -24,7 +24,8 @@ from pathlib import Path
 from . import compare, parse
 
 # The suites whose Linux log ends in a runner summary the counts are held to.
-REFERENCE = {"libc-test": "Linux libc-test", "libcxx-test": "Linux libc++", "lua": "Linux Lua"}
+REFERENCE = {"libc-test": "Linux libc-test", "libcxx-test": "Linux libc++",
+             "zig-std": "Linux Zig std", "lua": "Linux Lua"}
 
 
 def main(argv=None):
@@ -33,7 +34,7 @@ def main(argv=None):
     ap.add_argument("nonos_log", type=Path)
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--suite", default="libc-test",
-                    help="the name of the suite in the report: libc-test, libcxx-test, lua or regrtest")
+                    help="the name of the suite in the report: libc-test, libcxx-test, zig-std, lua or regrtest")
     a = ap.parse_args(argv)
     linux, summary = parse.report(a.linux_log.read_text(encoding="utf-8", errors="replace"))
     nonos, _ = parse.verdicts(a.nonos_log.read_text(encoding="utf-8", errors="replace"))
