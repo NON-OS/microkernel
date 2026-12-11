@@ -21,11 +21,11 @@
 extern crate alloc;
 
 #[cfg(target_arch = "aarch64")]
+mod el0_bench;
+#[cfg(target_arch = "aarch64")]
 mod sme_el0;
 #[cfg(target_arch = "aarch64")]
 mod tide_class;
-#[cfg(target_arch = "aarch64")]
-mod tpidr2_el0;
 
 use nonos_libc::{
     mk_exit, mk_getpid, mk_job, mk_time_millis, slice::bytes::debug_line, syscall_raw,
@@ -119,5 +119,7 @@ pub unsafe extern "C" fn _start() -> ! {
     sme_el0::run();
     #[cfg(target_arch = "aarch64")]
     tide_class::run();
+    #[cfg(target_arch = "aarch64")]
+    el0_bench::run();
     mk_exit(0)
 }

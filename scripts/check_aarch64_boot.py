@@ -170,8 +170,11 @@ SME_GRANTED = "[SME] svl="
 # it is not (that of QEMU 8.2), never FAIL.
 TIDE_BEST = "[TIDE-CLASS] declared dot sme, best dot"
 TIDE_PASS = "[TIDE-CLASS] sme against dot: "
+# What an EL0 task sees a system call and a yield cost (capsule_proof_io/
+# src/el0_bench.rs), the baseline the figures of the M5 are set against.
+BENCH_EL0 = "[BENCH-EL0] syscall "
 CAPSULE_MARKERS = USER_MARKERS[:-1] + CAPSULES_SPAWNED + [USER_DONE, SYSCALL_PROOF, SME_TRY, SME_GRANTED, SME_PASS,
-                                                          TIDE_BEST, TIDE_PASS]
+                                                          TIDE_BEST, TIDE_PASS, BENCH_EL0]
 CAPSULE_NEVER = USER_NEVER + ["not built into this kernel", "kernel stack overflow", "[SYSCALL-PROOF] FAIL",
                               SME_REFUSED, "[SME-EL0] FAIL", "[TIDE-CLASS] FAIL"]
 # the GIC node of the virt rewritten as an AIC3 at the same address, with the register
@@ -511,7 +514,7 @@ CELLS = {
     "proof-timer-fiq": (judge_timer_fiq, lambda lines: all(line in lines for line in FIQ_TOOK)),
     "proof-sme": (judge_sme, lambda lines: STOP in "\n".join(lines)),
     "esp-capsules": (judge_capsules,
-                     lambda lines: any(s in "\n".join(lines) for s in (TIDE_PASS, "[TIDE-CLASS] FAIL",
+                     lambda lines: any(s in "\n".join(lines) for s in (BENCH_EL0, "[TIDE-CLASS] FAIL",
                                                                        "[SME-EL0] FAIL", SME_REFUSED,
                                                                        "[SYSCALL-PROOF] FAIL", STOP, "[FATAL]", "[TRAP]"))),
     "uboot-userspace": (judge_uboot,

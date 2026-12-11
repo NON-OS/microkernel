@@ -24,6 +24,7 @@
 
 use nonos_libc::{mk_yield, slice::bytes::debug_line};
 
+mod tpidr2_el0;
 const YIELDS: usize = 200;
 /// The largest SVL a core grants (2048 bits); the capsule uses `svl` of it.
 const MAX: usize = 256;
@@ -112,7 +113,7 @@ pub fn run() {
         let _ = debug_line(b"[SME-EL0] FAIL svl\n");
         return;
     }
-    let (za, z, tp) = (za_across_yields(n), z_across_yields(n), super::tpidr2_el0::kept());
+    let (za, z, tp) = (za_across_yields(n), z_across_yields(n), tpidr2_el0::kept());
     let _ = debug_line(match (za, z, tp) {
         (true, true, true) => {
             b"[SME-EL0] PASS za, z0, p0 and tpidr2 kept across yields\n".as_slice()
