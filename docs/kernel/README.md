@@ -59,6 +59,7 @@ Read them in order for the whole story, from the jump of the bootloader to a fat
 - [PCI and ACPI](pci-and-acpi.md): the firmware tables and the PCI scans.
 - [Hardware broker](hardware-broker.md): claims, MMIO, DMA, port I/O, PCI configuration and interrupts.
 - [IOMMU](iommu.md): VT-d, AMD-Vi and what DMA is confined.
+- [Tide direct reads](tide-direct-read.md): model weights from the drive by DMA into engine.tide, through the IOMMU path of the broker (design).
 
 ### When something goes wrong
 
