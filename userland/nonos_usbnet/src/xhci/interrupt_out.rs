@@ -35,5 +35,10 @@ pub fn interrupt_out(xhci: u32, slot: u8, dci: u8, data: &[u8]) -> Result<usize,
     if call(xhci, OP_INTERRUPT_OUT, &body[..4 + data.len()], &mut resp)? < 4 {
         return Err(E_IO);
     }
-    Ok(u16::from_le_bytes([resp[DATA_AT], resp[DATA_AT + 1]]) as usize)
+    // The device cannot take more than the report: a count past it is a
+    // reply that does not hold.
+    match u16::from_le_bytes([resp[DATA_AT], resp[DATA_AT + 1]]) as usize {
+        n if n > data.len() => Err(E_IO),
+        n => Ok(n),
+    }
 }

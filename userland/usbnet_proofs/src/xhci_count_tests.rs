@@ -36,3 +36,19 @@ fn counts_and_lengths_past_what_came_are_refused() {
     play(|req| Some(reply(req, -11, &[])));
     assert_eq!(bus().bulk_in_poll(&mut [0u8; 64]), Ok(None), "nothing yet");
 }
+
+/// A bulk OUT or interrupt OUT reply that says the device took more than it
+/// was sent is refused: a driver passing that count up (cdc_acm hands it to
+/// its client as the bytes written) would report bytes that never went.
+#[test]
+fn an_out_count_past_what_was_sent_is_refused() {
+    let _one = serial();
+    with(&[61, 0, 0, 0]);
+    assert_eq!(bus().bulk_out(&[0x5A; 60]), Err(E_IO), "61 taken of 60 sent");
+    assert_eq!(bus().interrupt_out(3, &[0x5A; 60]), Err(E_IO), "61 taken of a 60-byte report");
+    with(&[60, 0, 0, 0]);
+    assert_eq!(bus().bulk_out(&[0x5A; 60]), Ok(60));
+    assert_eq!(bus().interrupt_out(3, &[0x5A; 60]), Ok(60));
+    with(&[59, 0, 0, 0]);
+    assert_eq!(bus().bulk_out(&[0x5A; 60]), Ok(59), "a short send is the caller's to judge");
+}

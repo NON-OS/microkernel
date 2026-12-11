@@ -27,7 +27,9 @@ fn moved(resp: &[u8], len: usize) -> Result<usize, i32> {
 }
 
 /// Send `data`, 1 to BULK_MAX bytes; any other length is refused before
-/// it is sent. Returns the bytes the device took.
+/// it is sent. Returns the bytes the device took, never more than `data`:
+/// a count past what was sent is a reply that does not hold, refused as
+/// E_IO as the IN side refuses one past its buffer.
 pub fn bulk_out(xhci: u32, slot: u8, data: &[u8]) -> Result<usize, i32> {
     if data.is_empty() || data.len() > BULK_MAX {
         return Err(E_INVAL);
@@ -38,7 +40,10 @@ pub fn bulk_out(xhci: u32, slot: u8, data: &[u8]) -> Result<usize, i32> {
     body[4..4 + data.len()].copy_from_slice(data);
     let mut resp = [0u8; DATA_AT + 4];
     let len = call(xhci, OP_BULK_OUT, &body[..4 + data.len()], &mut resp)?;
-    moved(&resp, len)
+    match moved(&resp, len)? {
+        n if n > data.len() => Err(E_IO),
+        n => Ok(n),
+    }
 }
 
 /// One look at the polled IN pipe with `out.len()` bytes, at most
