@@ -1776,7 +1776,7 @@ def capabilities.core.ipc.types.Ipc.reset
   ok { self1 with th := v, next := v1, inbox := v2, reply_to := v3 }
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::life::{nonos_m_capabilities_core_step::capabilities::core::life::Held}::owned]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/life.rs', lines 63:4-66:5
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/life.rs', lines 69:4-72:5
     Visibility: public -/
 def capabilities.core.life.Held.owned
   (self : capabilities.core.life.Held) (pid : Std.U32) (key : Std.Usize) :
@@ -2626,7 +2626,7 @@ def capabilities.core.quota.Quota.forget
   ok { count := v, maker := v1 }
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::life::close]: loop body 0:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/life.rs', lines 125:4-142:5
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/life.rs', lines 127:4-144:5
     Visibility: public -/
 @[rust_loop_body]
 def capabilities.core.life.close_loop.body
@@ -2691,7 +2691,7 @@ def capabilities.core.life.close_loop.body
       h.ipc, h.notes, h.clock))
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::life::close]: loop 0:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/life.rs', lines 125:4-142:5
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/life.rs', lines 127:4-144:5
     Visibility: public -/
 @[rust_loop]
 def capabilities.core.life.close_loop
@@ -2708,7 +2708,7 @@ def capabilities.core.life.close_loop
     (h, slot)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::life::close]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/life.rs', lines 119:0-159:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/life.rs', lines 121:0-159:1
     Visibility: public -/
 def capabilities.core.life.close
   (h : capabilities.core.life.Held) (pid : Std.U32) (key : Std.Usize) :

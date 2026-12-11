@@ -205,7 +205,7 @@ structure capabilities.core.objects.Objects where
   free : alloc.vec.Vec Std.U32
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::life::Held]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/life.rs', lines 36:0-51:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/life.rs', lines 33:0-48:1
     Visibility: public -/
 structure capabilities.core.life.Held where
   tables : alloc.vec.Vec capabilities.core.types.Table
