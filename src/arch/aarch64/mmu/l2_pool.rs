@@ -54,7 +54,8 @@ fn l2_addr(index: usize) -> u64 {
 /// Boot CPU or the kernel map's lock held; nothing else refers to `l1` or it.
 pub(super) unsafe fn l2_under(l1: &mut PageTable, index: usize) -> Option<&'static mut PageTable> {
     if !l1.is_valid(index) {
-        let slot = NEXT.fetch_add(1, Ordering::Relaxed);
+        // Before translation, a load and a store (boot_cell.rs).
+        let slot = crate::arch::aarch64::boot_cell::fetch_add(&NEXT, 1);
         if slot >= L2_POOL {
             NEXT.store(L2_POOL, Ordering::Relaxed);
             return None;

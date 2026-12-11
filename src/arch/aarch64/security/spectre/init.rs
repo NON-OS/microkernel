@@ -18,7 +18,8 @@
 //! registers and firmware, applies SSBD, publishes the EL0 entry word, and
 //! reports the plan when it differs from those of the boot CPU.
 
-use spin::Once;
+// Pre-MMU safe: no atomic swap while the boot CPU runs untranslated.
+use crate::arch::aarch64::boot_cell::BootOnce as Once;
 
 use super::barrier::speculative_barrier;
 use super::decide::decide;

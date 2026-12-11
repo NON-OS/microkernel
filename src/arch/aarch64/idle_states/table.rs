@@ -19,7 +19,8 @@
 
 use core::sync::atomic::AtomicU8;
 
-use spin::Once;
+// Pre-MMU safe: no atomic swap while the boot CPU runs untranslated.
+use crate::arch::aarch64::boot_cell::BootOnce as Once;
 
 use crate::arch::aarch64::boot::stack::MAX_CPUS;
 use crate::arch::fdt::find::idle::{CpuStates, IdleState, MAX_STATES};

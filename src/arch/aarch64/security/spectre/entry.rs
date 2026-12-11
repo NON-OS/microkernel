@@ -17,7 +17,7 @@
 //! The entry word itself, which `SPECTRE_FROM_EL0` in vectors.S loads by
 //! symbol on every exception from EL0.
 
-use core::sync::atomic::{AtomicU32, Ordering};
+use core::sync::atomic::AtomicU32;
 
 use super::entry_word::merge;
 
@@ -31,7 +31,9 @@ static NONOS_SPECTRE_EL0_ENTRY: AtomicU32 = AtomicU32::new(0);
 /// EPD1 trampoline keeps its own copy, which it reads before it can reach
 /// this one, and gets the same fold.
 pub(super) fn publish(word: u32) {
-    let _ = NONOS_SPECTRE_EL0_ENTRY
-        .fetch_update(Ordering::AcqRel, Ordering::Acquire, |now| Some(merge(now, word)));
+    // Before translation, a load and a store (boot_cell.rs).
+    let _ = crate::arch::aarch64::boot_cell::fetch_update_u32(&NONOS_SPECTRE_EL0_ENTRY, |now| {
+        Some(merge(now, word))
+    });
     crate::arch::aarch64::mmu::trampoline::mirror_entry_word(|now| merge(now, word));
 }

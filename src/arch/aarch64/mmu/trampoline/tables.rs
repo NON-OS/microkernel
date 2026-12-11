@@ -66,6 +66,8 @@ pub(super) fn fill(targets: u64) -> Chain {
 /// the data page's second word, by `fold`, the rule the vectors' own copy
 /// follows: the two only ever gain the same bits.
 pub(in crate::arch::aarch64) fn mirror_entry_word(fold: impl Fn(u32) -> u32) {
-    let _ = DATA.0[1]
-        .fetch_update(Ordering::AcqRel, Ordering::Acquire, |now| Some(u64::from(fold(now as u32))));
+    // Before translation, a load and a store (boot_cell.rs).
+    let _ = crate::arch::aarch64::boot_cell::fetch_update_u64(&DATA.0[1], |now| {
+        Some(u64::from(fold(now as u32)))
+    });
 }

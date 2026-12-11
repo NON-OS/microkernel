@@ -17,7 +17,8 @@
 //! The allowlisted platform devices found in the device tree at boot, their
 //! publication to the broker, and the trigger mode of the SPI of each one.
 
-use spin::Once;
+// Pre-MMU safe: no atomic swap while the boot CPU runs untranslated.
+use crate::arch::aarch64::boot_cell::BootOnce as Once;
 
 use crate::arch::fdt::find::platform::{self, PlatformDevice, MAX_PLATFORM};
 use crate::arch::fdt::{Fdt, FdtError};
