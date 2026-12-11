@@ -45,6 +45,35 @@ theorem descV_of_new {t u : Tables} {x : SlotRef}
     obtain ⟨c, hc⟩ := descV_has_child hw
     exact hno c (e ▸ hc)
 
+/-- A chain from before an empty slot is filled is a chain after. -/
+theorem descV_lift {t u : Tables} {x : SlotRef} (hxt : parV t x = none)
+    (hu : ∀ y, y ≠ x → parV u y = parV t y) {a b : SlotRef} (h : DescV t a b) : DescV u a b := by
+  have hne : ∀ y c, parV t y = some c → y ≠ x := fun y c hy e => by rw [e, hxt] at hy; cases hy
+  induction h with
+  | child hp => exact DescV.child ((hu _ (hne _ _ hp)).trans hp)
+  | up _ hp ih => exact DescV.up ih ((hu _ (hne _ _ hp)).trans hp)
+
+/-- A chain after `x` is given parent `p`: a chain before, or one through `x`
+    and then on from `p`. -/
+theorem descV_split {t u : Tables} {x p : SlotRef} (hux : parV u x = some p)
+    (hu : ∀ y, y ≠ x → parV u y = parV t y) {a b : SlotRef} (h : DescV u a b) :
+    DescV t a b ∨ ((a = x ∨ DescV t a x) ∧ (p = b ∨ DescV u p b)) := by
+  induction h with
+  | @child b' hab =>
+    by_cases ha : a = x
+    · subst ha; rw [hux] at hab; exact Or.inr ⟨Or.inl rfl, Or.inl (Option.some.inj hab)⟩
+    · exact Or.inl (DescV.child ((hu _ ha).symm.trans hab))
+  | @up w b' hw hwb ih =>
+    rcases ih with h1 | ⟨h1, h2⟩
+    · by_cases hwx : w = x
+      · subst hwx; rw [hux] at hwb
+        exact Or.inr ⟨Or.inr h1, Or.inl (Option.some.inj hwb)⟩
+      · exact Or.inl (DescV.up h1 ((hu _ hwx).symm.trans hwb))
+    · refine Or.inr ⟨h1, Or.inr ?_⟩
+      rcases h2 with e | h2
+      · subst e; exact DescV.child hwb
+      · exact DescV.up h2 hwb
+
 theorem addrB_linkV (t : Tables) (x y : SlotRef) : addrB (linkV t x) y = addrB t y := by
   unfold linkV
   split
@@ -57,10 +86,12 @@ theorem linkedAt_setSlot (t : Tables) (s : SlotRef) (v : Option Cap) (x p y : Sl
     linkedAt (setSlot t s v) x p y = linkedAt t x p y := by
   simp [linkedAt, lnk_setSlot]
 
-/-- **Filling an empty slot keeps the index well-formed.** -/
-theorem idxOk_put_new {t : Tables} (O : IdxOk t) {x p : SlotRef} {k : Cap}
+/-- **Filling an empty slot keeps the index well-formed**, when the new
+    parent is held and not derived from the slot: capabilities that still name
+    the slot as their parent stay in its list. -/
+theorem idxOk_put_fill {t : Tables} (O : IdxOk t) {x p : SlotRef} {k : Cap}
     (hx : cell t x = none) (hok : okB t x.pid x.handle = true) (hxa : addrB t x = true)
-    (hk : k.parent = some p) (hp : cell t p ≠ none) (hno : ∀ y, parV t y ≠ some x) :
+    (hk : k.parent = some p) (hp : cell t p ≠ none) (hcyc : ¬ DescV t p x) :
     IdxOk (putV t x (some k)) := by
   have hpa := O.addr p hp
   have hpx : p ≠ x := fun e => hp (e ▸ hx)
@@ -87,10 +118,6 @@ theorem idxOk_put_new {t : Tables} (O : IdxOk t) {x p : SlotRef} {k : Cap}
     · rfl
   have hxfree : parV t x = none := by unfold parV; rw [hx]; rfl
   have hxf := O.free x hxfree
-  have hxfirst : (lnk t x).first = none := by
-    cases e : (lnk t x).first with
-    | none => rfl
-    | some c => exact absurd (first_child O.inv e) (hno c)
   have haddr : ∀ y, addrB (putV t x (some k)) y = addrB t y := fun y => by
     rw [putV_new hx hok, addrB_linkV, addrB_setSlot]
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -127,40 +154,32 @@ theorem idxOk_put_new {t : Tables} (O : IdxOk t) {x p : SlotRef} {k : Cap}
         by_cases hyx : y = x
         · simp [hyx]
         · simp [hyx]
-    · by_cases hqx : q = x
-      · rw [hqx]
-        refine ⟨[], ?_, List.nodup_nil, fun y => ?_⟩
-        · have : (lnk (putV t x (some k)) x).first = none := by
-            rw [hl]; unfold linkedAt; simp [hxfirst]
-          rw [this]; exact Sibs.nil none
-        · rw [hpar]; constructor
-          · intro h; cases h
-          · intro h; split at h
-            · exact absurd (Option.some.inj h) hpx
-            · exact absurd h (hno y)
-      · obtain ⟨Lq, hsq, hdq, hmq⟩ := O.inv q
-        refine ⟨Lq, ?_, hdq, fun y => ?_⟩
-        · have hfq : (lnk (putV t x (some k)) q).first = (lnk t q).first := by
-            rw [hl]; unfold linkedAt; rw [if_neg hqx, if_neg hqp]
-            split <;> rfl
-          rw [hfq]
-          apply sibs_frame hsq
-          intro c hcq
-          have hcp : parV t c = some q := (hmq c).1 hcq
-          have hcx : c ≠ x := fun e => by rw [e, hxfree] at hcp; cases hcp
+    · obtain ⟨Lq, hsq, hdq, hmq⟩ := O.inv q
+      refine ⟨Lq, ?_, hdq, fun y => ?_⟩
+      · have hfq : (lnk (putV t x (some k)) q).first = (lnk t q).first := by
           rw [hl]; unfold linkedAt
-          rw [if_neg hcx]
           split
-          · rename_i hcp'; subst hcp'; simp
-          · split
-            · rename_i _ hh2
-              have := first_child O.inv hh2.symm
-              rw [hcp] at this; exact absurd (Option.some.inj this) hqp
-            · exact ⟨rfl, rfl⟩
-        · rw [hmq, hpar]
-          split
-          · rename_i hyx; rw [hyx, hxfree]; simp [Ne.symm hqp]
-          · rfl
+          · rename_i e; rw [e]
+          · simp only
+            split <;> rfl
+        rw [hfq]
+        apply sibs_frame hsq
+        intro c hcq
+        have hcp : parV t c = some q := (hmq c).1 hcq
+        have hcx : c ≠ x := fun e => by rw [e, hxfree] at hcp; cases hcp
+        rw [hl]; unfold linkedAt
+        rw [if_neg hcx]
+        split
+        · rename_i hcp'; subst hcp'; simp
+        · split
+          · rename_i _ hh2
+            have := first_child O.inv hh2.symm
+            rw [hcp] at this; exact absurd (Option.some.inj this) hqp
+          · exact ⟨rfl, rfl⟩
+      · rw [hmq, hpar]
+        split
+        · rename_i hyx; rw [hyx, hxfree]; simp [Ne.symm hqp]
+        · rfl
   · intro y hy
     rw [haddr]
     rw [hcell] at hy
@@ -183,15 +202,30 @@ theorem idxOk_put_new {t : Tables} (O : IdxOk t) {x p : SlotRef} {k : Cap}
           rw [hy] at this; cases this
         · exact hf
   · intro y hy
-    have hno' : ∀ c, parV (putV t x (some k)) c ≠ some x := fun c e => by
-      rw [hpar] at e
-      split at e
-      · exact hpx (Option.some.inj e)
-      · exact hno c e
-    by_cases hyx : y = x
-    · subst hyx
-      obtain ⟨c, hc⟩ := descV_has_child hy
-      exact hno' c hc
-    · exact O.acyc y (descV_of_new hno' (fun z hz => by rw [hpar, if_neg hz]) hyx hy)
+    have hu : ∀ z, z ≠ x → parV (putV t x (some k)) z = parV t z := fun z hz => by
+      rw [hpar, if_neg hz]
+    have hux : parV (putV t x (some k)) x = some p := by rw [hpar, if_pos rfl]
+    have hpxu : ¬ DescV (putV t x (some k)) p x := fun h => by
+      rcases descV_split hux hu h with h1 | ⟨h1 | h1, -⟩
+      · exact hcyc h1
+      · exact hpx h1
+      · exact hcyc h1
+    rcases descV_split hux hu hy with h1 | ⟨h1, h2⟩
+    · exact O.acyc y h1
+    · have hyx : DescV (putV t x (some k)) p x := by
+        rcases h2 with e | h2 <;> rcases h1 with e1 | h1
+        · exact absurd (e.trans e1) hpx
+        · rw [e]; exact descV_lift hxfree hu h1
+        · rw [e1] at h2; exact h2
+        · exact descV_trans h2 (descV_lift hxfree hu h1)
+      exact hpxu hyx
+
+/-- **Filling an empty slot nothing names as parent keeps the index well-formed.** -/
+theorem idxOk_put_new {t : Tables} (O : IdxOk t) {x p : SlotRef} {k : Cap}
+    (hx : cell t x = none) (hok : okB t x.pid x.handle = true) (hxa : addrB t x = true)
+    (hk : k.parent = some p) (hp : cell t p ≠ none) (hno : ∀ y, parV t y ≠ some x) :
+    IdxOk (putV t x (some k)) :=
+  idxOk_put_fill O hx hok hxa hk hp (fun h => by
+    obtain ⟨c, hc⟩ := descV_has_child h; exact hno c hc)
 
 end NonosExtraction.CapCoreView
