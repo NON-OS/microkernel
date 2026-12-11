@@ -1,0 +1,54 @@
+# city_neon
+
+The City as a neon megacity at night: the city the agents build, from the
+NEVL event log, drawn isometric in software. Everything it draws follows
+the art bible, [`docs/art-bible.md`](docs/art-bible.md). `no_std` with
+`alloc`, no `unsafe`, no floats, so a frame is the same on every machine.
+Milestone pictures are in `docs/shots/`.
+
+## A frame (`Neon::render`)
+
+1. Geometry goes into buffers (`gbuf`): albedo, emitted light, depth,
+   the kind of surface and its height over the street.
+   - The view is isometric 2:1 (`iso`). Boxes (`prism`) draw their top and
+     two fronts, each pixel shaded by where on its face it lies.
+   - Ground (`ground`): paved plots with kerbs, and wet asphalt streets
+     with lane dashes and puddles, on the block grid of the city.
+   - Buildings (`building`, `tower`, `facade`, `roof`, `style`, `sign`)
+     are worked out from the record of their file:
+     - lines give floors, size the footprint, edits the setbacks, and
+       first write the weathering;
+     - the district gives one of four styles (arcology, foundry, spire,
+       hive);
+     - windows light from the foot as tests pass, dim red where they fail,
+       and warm where an agent works;
+     - magenta trims burn while an agent works, and a magenta scaffold
+       rises with new floors;
+     - the antenna beacon is cyan when every test passes and red while
+       tests fail;
+     - a neon sign carries the name of the file in the lettering of the city
+       (`glyphs`).
+   - Street lamps (`lamps`) stand on the kerbs, powered by the plant, and
+     flicker in a brownout. Their pools light the ground, never what stands
+     in front.
+2. Light and weather:
+   - `wet` mirrors the light of each wall on the street below it.
+   - `bloom` halves and blurs the light twice, a tight halo and a wide one.
+     The wide one is also the light neon spills on nearby surfaces.
+   - `light` lights each face by the sky as it is turned and by the spill,
+     then adds the glow, the mirror, fog by distance, height haze and bloom.
+   - `rain` lays streaks that brighten where they cross light.
+
+## Tests and pictures
+
+- `cargo test` covers:
+  - the palette;
+  - the projection and box faces;
+  - the lettering and signs;
+  - a building floors and state;
+  - lamps and brownouts;
+  - bloom, the wet mirror and rain;
+  - a frame drawn the same twice.
+- `userland/city_proofs`:
+  - `tests/frames/neon.rs` draws the busiest district of the fixture.
+  - `examples/neon_bench.rs` times frames at 16 and 64 agents.

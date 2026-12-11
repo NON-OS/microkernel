@@ -1,0 +1,76 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The ground: the plots of every block paved, with a kerb at their edge, and
+//! the street between blocks, dark wet asphalt with faint lane dashes and
+//! puddles, which the wet pass makes mirror the light above it. The grid
+//! is the city (`nonos_city::world::layout`): a block is a square of
+//! plots with a street along two sides.
+
+use nonos_city::render::building::scramble;
+use nonos_city::world::layout::{BLOCK, PLOTS};
+
+use super::gbuf::{kind, Gbuf, Texel};
+use super::iso::{View, TILE};
+use super::palette::*;
+use super::prism::{flat, Block};
+
+/// Whether ground tile (tx, ty) is street rather than a plot.
+pub fn street(tx: i64, ty: i64) -> bool {
+    let b = BLOCK as i64;
+    tx.rem_euclid(b) == PLOTS as i64 || ty.rem_euclid(b) == PLOTS as i64
+}
+
+/// A street pixel at (u, v): asphalt, a dash down each lane middle, and
+/// darker puddles.
+fn asphalt(u: i64, v: i64) -> Texel {
+    let g = scramble(u as u32, v as u32, 1);
+    let (lu, lv) = (u.rem_euclid(TILE), v.rem_euclid(TILE));
+    let along_u = (u.div_euclid(TILE)).rem_euclid(BLOCK as i64) == PLOTS as i64;
+    let dash = if along_u { lu == TILE / 2 && lv % 6 < 3 } else { lv == TILE / 2 && lu % 6 < 3 };
+    let puddle = scramble((u / 5) as u32, (v / 5) as u32, 7).is_multiple_of(5);
+    let mut c = mix(NIGHT, SLATE, 70 + g % 24);
+    if puddle {
+        c = mix(c, VOID, 120);
+    }
+    if dash {
+        c = mix(c, MIST, 110);
+    }
+    Texel { albedo: c, emit: 0 }
+}
+
+/// A paving pixel at (u, v) of its tile, with a kerb round the tile.
+fn paving(lu: i64, lv: i64, g: u32) -> Texel {
+    let kerb = lu == 0 || lv == 0 || lu == TILE - 1 || lv == TILE - 1;
+    let slab = lu % 4 == 0 || lv % 4 == 0;
+    let c = match (kerb, slab) {
+        (true, _) => mix(NIGHT, STEEL, 170),
+        (false, true) => mix(NIGHT, SLATE, 90),
+        _ => mix(NIGHT, SLATE, 110 + g % 16),
+    };
+    Texel { albedo: c, emit: 0 }
+}
+
+/// The ground of tile (tx, ty).
+pub fn tile(g: &mut Gbuf, view: &View, (tx, ty): (i64, i64)) {
+    let (u0, v0) = (tx * TILE, ty * TILE);
+    let b = Block { u0, v0, u1: u0 + TILE, v1: v0 + TILE, z0: 0, z1: 0 };
+    if street(tx, ty) {
+        flat(g, view, b, kind::STREET, &mut |a, c| asphalt(u0 + a, v0 + c));
+    } else {
+        let grain = scramble(tx as u32, ty as u32, 5);
+        flat(g, view, b, kind::WALK, &mut |a, c| paving(a, c, grain ^ (a * c) as u32));
+    }
+}

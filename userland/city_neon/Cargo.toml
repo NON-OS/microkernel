@@ -1,0 +1,23 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# The City as a neon megacity at night: the city the agents build, from the
+# NEVL event log, drawn isometric in software with per-pixel light, bloom,
+# fog, rain and wet streets, to the art bible in docs/art-bible.md. no_std
+# with alloc, no unsafe, no floats, so a frame is the same on every machine.
+[package]
+name = "city_neon"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_city = { path = "../nonos_city" }
+nonos_eventlog = { path = "../nonos_eventlog" }
+
+[package.metadata.nonos]
+test-lane = true

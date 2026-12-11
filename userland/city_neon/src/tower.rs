@@ -1,0 +1,70 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! A whole building on its plot: its tiers stacked and stepping in, risen
+//! as far as the clock says with a magenta scaffold on the floors still
+//! going up, each tier walls from the facade and its top a roof, and
+//! its gear on the highest.
+
+use super::building::{Spec, FLOOR};
+use super::facade::{wall, Spot};
+use super::gbuf::{Gbuf, Texel};
+use super::iso::View;
+use super::palette::*;
+use super::prism::{block, Block, Face};
+use super::roof::{gear, roof};
+use super::style::STYLES;
+
+/// Draws `s` with the middle of its footprint at (cu, cv).
+pub fn tower(g: &mut Gbuf, view: &View, s: &Spec, (cu, cv): (i64, i64), now: u64) {
+    let st = &STYLES[s.style % STYLES.len()];
+    let (mut floor, mut top) = (0i64, None);
+    for &(n, inset) in s.tiers.iter().filter(|t| t.0 > 0) {
+        let n = n.min(s.state.risen - floor);
+        if n <= 0 {
+            break;
+        }
+        let h = s.half - inset;
+        let b = Block {
+            u0: cu - h,
+            v0: cv - h,
+            u1: cu + h,
+            v1: cv + h,
+            z0: floor * FLOOR,
+            z1: (floor + n) * FLOOR,
+        };
+        let (w, tz) = (2 * h, b.z1);
+        let rising = s.state.risen < s.floors;
+        block(g, view, b, &mut |f, a, up| {
+            let up = up + b.z0;
+            match f {
+                Face::Top => roof(s, st.roof, (a, up - b.z0), w),
+                _ if rising && up >= tz - 2 * FLOOR && (a % 3 == 0 || up % 3 == 0) => {
+                    Texel { albedo: MAGENTA, emit: ramp(MAGENTA).glow }
+                }
+                _ => wall(
+                    s,
+                    st,
+                    Spot { across: a, width: w, up, top: tz, front: f == Face::Left && inset == 0 },
+                ),
+            }
+        });
+        floor += n;
+        top = Some((b.u0, b.v0, b.z1, w));
+    }
+    if let Some((u, v, z, w)) = top.filter(|_| s.state.risen >= s.floors) {
+        gear(g, view, s, (u, v, z), w, now);
+    }
+}

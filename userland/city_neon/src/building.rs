@@ -1,0 +1,96 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! A building, worked out from the record of its file (art bible, section 7):
+//! its lines give its floors, its size its footprint, its edits the tiers
+//! it steps back in, its district its style, its identity the gear on its
+//! roof, and its task its state: floors lit from the foot as tests pass, a
+//! magenta trim while an agent works in it, a red beacon while its tests
+//! fail, scaffolding while it still rises.
+
+use nonos_city::render::building::scramble;
+use nonos_city::City;
+
+/// The height of a floor in pixels, the most floors a tower has, and how long
+/// a new building takes to rise to its height.
+pub const FLOOR: i64 = 6;
+pub const MOST: i64 = 40;
+pub const RISE_MS: u64 = 4000;
+
+/// How a building stands right now.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct State {
+    /// Floors lit from the foot by passing tests.
+    pub lit: i64,
+    pub busy: bool,
+    pub failing: bool,
+    /// Floors standing so far, while it rises.
+    pub risen: i64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Spec {
+    pub id: usize,
+    pub seed: u32,
+    pub floors: i64,
+    /// Half the side of the footprint, in units.
+    pub half: i64,
+    /// Floors in each tier and how far each steps in.
+    pub tiers: [(i64, i64); 3],
+    pub style: usize,
+    /// 0 new to 255 weathered.
+    pub age: u32,
+    pub state: State,
+    /// The name its sign carries, and how many letters of it.
+    pub sign: ([u8; super::sign::LETTERS], u8),
+}
+
+/// Floors for a file of `lines`: a square root, so a long file towers
+/// without one dwarfing the city: 7 floors for 50 lines, 24 for 1000.
+pub fn floors(lines: u64) -> i64 {
+    let mut n = 0i64;
+    while (n + 1) * (n + 1) * 2 <= lines as i64 {
+        n += 1;
+    }
+    (2 + n).min(MOST)
+}
+
+pub fn spec(city: &City, id: usize, now: u64, styles: usize) -> Spec {
+    let b = &city.buildings[id];
+    let seed = scramble(id as u32, b.district as u32, 77);
+    let floors = floors(b.lines);
+    let half = 4 + (b.size.min(20_000) as i64 * 3 / 20_000) + (seed % 2) as i64;
+    let steps = (b.edits as i64).min(9) / 3;
+    let tiers = match (floors, steps) {
+        (f, s) if f >= 14 && s >= 1 => [(f * 5 / 10, 0), (f * 3 / 10, 2), (f - f * 8 / 10, 4)],
+        (f, _) if f >= 8 => [(f * 7 / 10, 0), (f - f * 7 / 10, 2), (0, 0)],
+        (f, _) => [(f, 0), (0, 0), (0, 0)],
+    };
+    let name = &city.districts[b.district].name;
+    let style =
+        name.bytes().fold(7u32, |h, c| h.wrapping_mul(31).wrapping_add(c as u32)) as usize % styles;
+    let age = (now.saturating_sub(b.born_ms) / 4000).min(255) as u32;
+    let task = city.tasks.get(&b.task).filter(|t| t.tested_ms.is_some());
+    let lit = task.map_or(0, |t| {
+        (floors * t.passed as i64).checked_div((t.passed + t.failed) as i64).unwrap_or(0)
+    });
+    let state = State {
+        lit,
+        busy: city.agents.iter().any(|a| a.building == Some(id) && !a.halted),
+        failing: task.is_some_and(|t| t.failed > 0),
+        risen: (floors * now.saturating_sub(b.born_ms).min(RISE_MS) as i64 / RISE_MS as i64).max(1),
+    };
+    Spec { id, seed, floors, half, tiers, style, age, state, sign: super::sign::letters(&b.path) }
+}

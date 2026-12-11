@@ -1,0 +1,46 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The City as a neon megacity at night: the city the agents build, from
+//! the NEVL event log, drawn isometric in software to the art bible
+//! (docs/art-bible.md). Geometry is drawn into buffers of albedo, light,
+//! depth, kind and height; then the wet streets, bloom, light, fog, haze
+//! and rain. no_std with alloc, no unsafe, no floats.
+
+#![cfg_attr(not(test), no_std)]
+#![forbid(unsafe_code)]
+
+extern crate alloc;
+
+pub mod bloom;
+pub mod building;
+pub mod facade;
+pub mod gbuf;
+pub mod glyphs;
+pub mod ground;
+pub mod iso;
+pub mod lamps;
+pub mod light;
+pub mod palette;
+pub mod prism;
+pub mod rain;
+pub mod render;
+pub mod roof;
+pub mod sign;
+pub mod style;
+pub mod tower;
+pub mod wet;
+
+pub use render::Neon;
