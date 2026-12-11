@@ -24,10 +24,20 @@ pub fn git(repo: &str, args: &[&str], input: Option<&str>) -> Result<String, Str
         None => cmd.output(),
         Some(text) => {
             use std::io::Write;
-            cmd.stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped());
+            let piped = std::process::Stdio::piped;
+            cmd.stdin(piped()).stdout(piped()).stderr(piped());
             let mut child = cmd.spawn().map_err(|e| format!("git: {e}"))?;
-            child.stdin.take().map(|mut s| s.write_all(text.as_bytes()));
-            child.wait_with_output()
+            // Written from its own thread: git answers as it reads, and a
+            // large question would otherwise fill both pipes and stall.
+            let mut stdin = child.stdin.take().ok_or("git: no stdin")?;
+            let text = text.to_string();
+            let writer = std::thread::spawn(move || stdin.write_all(text.as_bytes()));
+            let out = child.wait_with_output();
+            writer
+                .join()
+                .map_err(|_| String::from("git: the stdin writer panicked"))?
+                .map_err(|e| format!("git stdin: {e}"))?;
+            out
         }
     }
     .map_err(|e| format!("git: {e}"))?;

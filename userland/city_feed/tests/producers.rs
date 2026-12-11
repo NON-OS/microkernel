@@ -98,3 +98,11 @@ fn libtest_result_lines_sum_into_one_run() {
     assert_eq!((t.passed, t.failed, t.ignored, t.ms, t.binaries), (8, 2, 1, 13_020, 2));
     assert_eq!(libtest::tally("no tests here").binaries, 0);
 }
+
+#[test]
+fn a_question_larger_than_a_pipe_gets_its_whole_answer() {
+    let dir = repo("pipe");
+    let ask = "HEAD\n".repeat(200_000);
+    let answer = city_feed::sh::git(&dir, &["cat-file", "--batch-check"], Some(&ask)).unwrap();
+    assert_eq!(answer.lines().count(), 200_000);
+}
