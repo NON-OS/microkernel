@@ -33,11 +33,17 @@ pub(super) fn block8x2(
     scale: f32,
 ) -> [[f32; 8]; 2] {
     let hd = q0.len();
+    // Checked once here rather than at every load below.
+    assert!(hd.is_multiple_of(8) && q1.len() == hd && ks.len() >= (first + 8) * hd);
     let (mut a0, mut a1) = ([_mm256_setzero_ps(); 8], [_mm256_setzero_ps(); 8]);
     for c in (0..hd).step_by(8) {
-        let (x0, x1) = (load_ps(&q0[c..]), load_ps(&q1[c..]));
+        // SAFETY: c + 8 <= hd, so eight f32 from c are inside each query
+        // (checked above); the loads have no alignment rule.
+        let (x0, x1) =
+            unsafe { (_mm256_loadu_ps(q0.as_ptr().add(c)), _mm256_loadu_ps(q1.as_ptr().add(c))) };
         for k in 0..8 {
-            let y = load_ps(&ks[(first + k) * hd + c..]);
+            // SAFETY: as above, inside key `first + k`, which `ks` holds.
+            let y = unsafe { _mm256_loadu_ps(ks.as_ptr().add((first + k) * hd + c)) };
             a0[k] = _mm256_add_ps(a0[k], _mm256_mul_ps(x0, y));
             a1[k] = _mm256_add_ps(a1[k], _mm256_mul_ps(x1, y));
         }
@@ -61,10 +67,14 @@ fn weigh2(
         )
     };
     let (mut a0, mut a1) = (load(o0), load(o1));
+    // Checked once here rather than at every load below.
+    assert!(d0 + 8 * w <= hv && vs.len() >= keys.end * hv && p0.len().min(p1.len()) >= keys.end);
     for k in keys {
-        let (w0, w1, v) = (_mm256_set1_ps(p0[k]), _mm256_set1_ps(p1[k]), &vs[k * hv + d0..]);
+        let (w0, w1) = (_mm256_set1_ps(p0[k]), _mm256_set1_ps(p1[k]));
         for j in 0..w {
-            let x = load_ps(&v[8 * j..]);
+            // SAFETY: d0 + 8 j + 8 <= hv, so the eight f32 are inside key
+            // k value, which `vs` holds (checked above); no alignment rule.
+            let x = unsafe { _mm256_loadu_ps(vs.as_ptr().add(k * hv + d0 + 8 * j)) };
             a0[j] = _mm256_add_ps(a0[j], _mm256_mul_ps(w0, x));
             a1[j] = _mm256_add_ps(a1[j], _mm256_mul_ps(w1, x));
         }

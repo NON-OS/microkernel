@@ -109,6 +109,15 @@ design they change is in [design.md](design.md).
   (three faster); against the AVX2 build of llama.cpp, three more, 89.4
   against 84.3 (1.06x). pp512 103.6 to 107.7 (two of three faster);
   decode unchanged.
+- **Attention bounds checked once a call.** A third of the paired
+  the samples of score kernel were outside its multiply-adds, most of them the
+  bounds checks of eight key rows at every step; one assertion up front
+  now covers the loads of the paired scores and weighing on AVX-512 and
+  AVX2. pp2048, three pairs each: the AMX class 168.7 to 182.6 tok/s,
+  AVX2 97.7 to 100.9 (two of three faster). Against llama.cpp native
+  AMX build, three more: 172.5 against 188.2 (0.92x, from 0.86x).
+  Fused multiply-adds in the same kernels, measured first, bought
+  nothing (170.5 to 174.3, within noise), so the bits stay.
 
 ## Set aside
 
@@ -198,3 +207,7 @@ it; none won, so none is in the engine.
   sixteen-activation group on each block in turn, each eight rows still
   streaming the whole batch: pp2048, six pairs, 82.6 to 82.6 tok/s. The
   win came with the group held across all of the rows of a task (above).
+- **Each packed group against all of the rows of a task in AVX2 Q6_K
+  tiles.** The Q4_K reorder above applied to Q6_K: pp2048, six pairs,
+  98.8 to 99.6 tok/s (three faster), within noise; Q6_K is about a tenth
+  of the prefill of the class.
