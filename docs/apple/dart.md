@@ -184,6 +184,11 @@ Not yet shown:
   used;
 - grants smaller than 16 KiB: the broker places grants on 4 KiB pages, and
   the set refuses them.
+- DARTs of several DART windows. A device behind one gets no DMA: the
+  stage writes no such DART, so the broker finds no IOMMU in service for
+  its `iommus` and refuses it (`stream_confine_proofs`,
+  `dart_left_out_tests.rs`). USB-C (row A-9) needs `dart-usb0` and
+  `dart-usb1`, each two DART windows, so that row waits on them.
 
 ANS has no DART: its DMA is bounded by a SART (`sart,coastguard`), whose
 layout is not sourced (release row A-SART). ANS DMA stays off until it is.
