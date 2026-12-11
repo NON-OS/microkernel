@@ -1817,8 +1817,8 @@ APPLE_STAGE1_ELF = $(APPLE_STAGE1_DIR)/target/aarch64-unknown-none-softfloat/rel
 # The trust of the check, made fresh each run and used for nothing else.
 APPLE_STAGE1_SCRATCH := $(APPLE_STAGE1_OUT)/scratch-trust
 # The lowest signed kernel rollback index the stage admits
-# (docs/apple/rollback.md); empty is 0. A release that must stop an older
-# kernel raises it and ships a new stage.
+# (docs/apple/rollback.md). Every build names it; unset, the build stops.
+# A release that must stop an older kernel raises it and ships a new stage.
 APPLE_ROLLBACK_FLOOR ?=
 
 .PHONY: nonos-mk-apple-stage1 nonos-mk-apple-stage1-check
@@ -1870,9 +1870,20 @@ nonos-mk-apple-stage1-check: $(SIGN_TOOL) $(EMBED_TOOL) $(NONOS_STARK_ENROLL) $(
 		NONOS_SIGNING_KEY=$(abspath $(APPLE_STAGE1_SCRATCH)/ed25519.seed) \
 		NONOS_MLDSA65_PUBKEY=$(abspath $(APPLE_STAGE1_SCRATCH)/mldsa65.pub) \
 		NONOS_KERNEL_ATTEST_ROOT=$(abspath $(APPLE_STAGE1_SCRATCH))/$$k-root.bin \
+		NONOS_APPLE_ROLLBACK_FLOOR=0 \
 		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) cargo build --release --locked \
 		--features semihosting --target-dir target/$$dir) || exit 1; \
 	done
+	@# A stage with no floor named is never built.
+	@out=$$(cd $(APPLE_STAGE1_DIR) && env -u NONOS_APPLE_ROLLBACK_FLOOR \
+		NONOS_SIGNING_KEY=$(abspath $(APPLE_STAGE1_SCRATCH)/ed25519.seed) \
+		NONOS_MLDSA65_PUBKEY=$(abspath $(APPLE_STAGE1_SCRATCH)/mldsa65.pub) \
+		NONOS_KERNEL_ATTEST_ROOT=$(abspath $(APPLE_STAGE1_SCRATCH))/kernel-root.bin \
+		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) cargo build --release --locked \
+		--features semihosting --target-dir target/semihosting 2>&1); \
+	if echo "$$out" | grep -q 'NONOS_APPLE_ROLLBACK_FLOOR is unset'; then \
+		echo "  a stage with no rollback floor named: refused"; \
+	else echo "a stage was built with no rollback floor named"; exit 1; fi
 	@mkdir -p $(APPLE_STAGE1_OUT)
 	@cp $(APPLE_STAGE1_SEMIHOSTED) $(APPLE_STAGE1_OUT)/stage1-semihosting.elf
 	@$(LLVM_OBJCOPY) -O binary $(APPLE_STAGE1_OUT)/stage1-semihosting.elf $(APPLE_STAGE1_OUT)/stage1-semihosting.bin

@@ -12,7 +12,8 @@ Built on the build host from a commit on main:
 
     make nonos-mk-apple-stage1 \
         SIGNING_KEY=<scratch seed> KERNEL_MLDSA65_PUB=<scratch .pub> \
-        KERNEL_MLDSA65_KEY=<scratch .seed> ARM_KERNEL_ATTEST_ROOT_BIN=<scratch 32 bytes>
+        KERNEL_MLDSA65_KEY=<scratch .seed> ARM_KERNEL_ATTEST_ROOT_BIN=<scratch 32 bytes> \
+        APPLE_ROLLBACK_FLOOR=0
 
 The result is `target/apple-stage1/boot.bin`, about 154 KiB, entered at
 0x800. The trust anchors in it are scratch values: with no kernel carried

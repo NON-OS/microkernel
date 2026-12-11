@@ -17,7 +17,11 @@ From the commit under test, in the repository:
 
     nix develop -c make nonos-mk-apple-stage1 \
         SIGNING_KEY=<scratch seed> KERNEL_MLDSA65_PUB=<scratch .pub> \
-        KERNEL_MLDSA65_KEY=<scratch .seed> ARM_KERNEL_ATTEST_ROOT_BIN=<scratch 32 bytes>
+        KERNEL_MLDSA65_KEY=<scratch .seed> ARM_KERNEL_ATTEST_ROOT_BIN=<scratch 32 bytes> \
+        APPLE_ROLLBACK_FLOOR=0
+
+`APPLE_ROLLBACK_FLOOR` must be named; the build stops without it. 0, as
+here, admits every signed kernel and is for this lab stage only.
 
 Then the keys that sign the boot object, and its signature:
 

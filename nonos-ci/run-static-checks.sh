@@ -2401,8 +2401,10 @@ elif ! grep -qF 'include!("../nonos-bootloader/build_trust.rs");' "${stage_build
 elif ! tr -d ' \n' < "${stage_build}" | grep -qF 'fnproduction_mode()->bool{true}' ||
      ! tr -d ' \n' < "${stage_build}" | grep -qF 'fndev_mode()->bool{false}'; then
     fail_with "${stage_build} must build as a production loader, with no development mode"
+elif ! grep -qF 'NONOS_APPLE_ROLLBACK_FLOOR is unset' "${stage_build}"; then
+    fail_with "${stage_build} must stop when no rollback floor is named, never take 0"
 else
-    note ok "the Apple stage makes its anchors as a production loader does"
+    note ok "the Apple stage makes its anchors as a production loader does, and names its floor"
 fi
 # The loader build scripts, and those of the stage, write only under OUT_DIR, so no
 # build puts a key in nonos-bootloader/keys/ or .keys/; --selftest shows each

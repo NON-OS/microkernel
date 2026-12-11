@@ -114,10 +114,11 @@ What it does so far, on the booting core:
 
 What the stage does not do yet:
 
-- Hold the rollback index to a floor. The index is signed, and shown, but a
-  Mac has no TPM to keep the floor in, as the UEFI loader keeps it; until
-  the stage has a place for one, an older signed kernel is admitted as
-  readily as the newest.
+- Keep a floor that rises with each boot. The stage refuses a kernel below
+  the floor it was built with (`APPLE_ROLLBACK_FLOOR`, which every build
+  must name; docs/apple/rollback.md), but a Mac has no TPM to keep a rising
+  floor in, as the UEFI loader keeps it; the recorded floor of the boot area,
+  which warns, is next.
 - Hand the kernel boot evidence. The firmware record of the handoff is left
   empty, so the kernel check of its loader finds no evidence and starts
   no userspace. That refusal is that of the kernel, and correct; the stage

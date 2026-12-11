@@ -76,8 +76,10 @@ does not offer NØNOS.
   rollback index is below the floor it was built with, before the kernel
   proof runs (`nonos-apple-stage1/src/admitted.rs`). The floor is
   `NONOS_APPLE_ROLLBACK_FLOOR` when the stage is built (`make
-  nonos-mk-apple-stage1 APPLE_ROLLBACK_FLOOR=<n>`; 0 when unset), and the
-  the console of the stage says it beside the index of the kernel.
+  nonos-mk-apple-stage1 APPLE_ROLLBACK_FLOOR=<n>`), and the stage
+  console says it beside the index of the kernel. Every build must name it: an
+  unset or empty floor stops the build rather than meaning 0, and
+  `make nonos-mk-apple-stage1-check` proves that refusal each run.
 - Option 2, next, with the read path of the stage from the boot area: the boot
   the header of the area will carry the highest rollback index the kernel has
   booted at, written by the kernel once it is up; the stage will tell the

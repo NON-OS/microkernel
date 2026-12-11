@@ -43,22 +43,27 @@ fn main() {
     ] {
         println!("cargo:rerun-if-env-changed={var}");
     }
+    // The floor first: a stage built without one stops before anything else.
+    generate_floor();
     generate_keys();
     generate_kernel_attest_root();
-    generate_floor();
 }
 
 /// The rollback floor (docs/apple/rollback.md, option 1): the lowest signed
-/// rollback index the stage admits, from NONOS_APPLE_ROLLBACK_FLOOR, 0 when
-/// unset. Raising it is building and installing a new stage, which takes
-/// the owner in recoveryOS.
+/// rollback index the stage admits, from NONOS_APPLE_ROLLBACK_FLOOR, which
+/// every build must name; 0 is named, never assumed. A stage built with a
+/// forgotten floor would admit every signed kernel, so an unset or empty
+/// floor stops the build. Raising it is building and installing a new
+/// stage, which takes the owner in recoveryOS.
 fn generate_floor() {
-    let floor: u32 = match env::var("NONOS_APPLE_ROLLBACK_FLOOR") {
-        Ok(v) if !v.trim().is_empty() => {
-            v.trim().parse().expect("NONOS_APPLE_ROLLBACK_FLOOR is not a u32")
-        }
-        _ => 0,
-    };
+    let named = env::var("NONOS_APPLE_ROLLBACK_FLOOR").unwrap_or_default();
+    if named.trim().is_empty() {
+        panic!(
+            "NONOS_APPLE_ROLLBACK_FLOOR is unset: name the stage's rollback floor \
+             (make APPLE_ROLLBACK_FLOOR=<n>; 0 only for a lab stage)"
+        );
+    }
+    let floor: u32 = named.trim().parse().expect("NONOS_APPLE_ROLLBACK_FLOOR is not a u32");
     let out = Path::new(&env::var("OUT_DIR").unwrap()).join("floor.rs");
     fs::write(out, format!("pub const ROLLBACK_FLOOR: u32 = {floor};\n")).unwrap();
 }
