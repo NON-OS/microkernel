@@ -21,5 +21,6 @@
 #![no_std]
 
 pub mod pci;
+pub mod regs;
 
 pub use pci::{identify, Family, Function, Rdna, Refusal};
