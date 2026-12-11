@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_ipc_reply, mk_ipc_send};
+use nonos_libc::{ipc_reply, ipc_send};
 
 use crate::protocol::{
     response_header, write_status, Request, HDR_LEN, KERNEL_REPLY_ENDPOINT, STATUS_LEN,
@@ -24,9 +24,9 @@ use crate::protocol::{
 /// client, which arrives as pid 0, drains its fixed reply inbox by request id.
 fn deliver(sender_pid: u32, tx: &[u8], len: usize) -> i64 {
     if sender_pid == 0 {
-        mk_ipc_send(KERNEL_REPLY_ENDPOINT, tx.as_ptr(), len)
+        ipc_send(KERNEL_REPLY_ENDPOINT, &tx[..len])
     } else {
-        mk_ipc_reply(sender_pid, tx.as_ptr(), len)
+        ipc_reply(sender_pid, &tx[..len])
     }
 }
 

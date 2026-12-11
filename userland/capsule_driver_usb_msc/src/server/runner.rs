@@ -19,7 +19,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_getpid, mk_ipc_recv_from};
+use nonos_libc::{mk_getpid, ipc_recv_from};
 
 use super::serve::Server;
 use crate::protocol::{BLK_HEADER_LEN, BLK_MAX_BYTES, HDR_LEN, STATUS_LEN};
@@ -38,7 +38,7 @@ pub fn run() -> ! {
     loop {
         let wait = server.scanner.wait_ms();
         let mut sender = 0u32;
-        let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), wait, &mut sender);
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], wait, &mut sender, None);
         if n > 0 && sender != self_pid {
             server.serve(sender, &rx[..n as usize], &mut tx);
         }
