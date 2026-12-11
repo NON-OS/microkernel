@@ -59,6 +59,17 @@ class Compare(unittest.TestCase):
         self.assertEqual(parse.verdicts(LINUX)[1], 5)
         self.assertEqual(parse.verdicts("FAIL a (timed out after 30 s)\n")[0], {"a": "timeout"})
 
+    def test_unrelated_console_producers_cannot_add_suite_results(self):
+        log = (
+            "[SYSCALL-PROOF] PASS time-loop invalid-number invalid-pointer\n"
+            "[serial] [kernel] RUN 1 self-check\n"
+            "[serial] [libc-test] RUN 0 functional/socket\n"
+            "[libc-test] FAIL functional/socket (status 5)\n"
+            "SUMMARY total 1 pass 0 fail 1 crash 0 timeout 0 skip 0\n"
+            "[kernel] SUMMARY total 2 pass 2 fail 0 crash 0 timeout 0 skip 0\n"
+        )
+        self.assertEqual(parse.verdicts(log), ({"functional/socket": "fail"}, 1))
+
     def test_regrtest_result_lines_read_as_verdicts(self):
         log = ("RUN 0 test_os\n[cpython] RESULT test_os PASS (code 0)\nRUN 1 test_socket\n"
                "RESULT test_socket HUNG (alive until the round ended)\nRESULT test_tk SKIP (NONOS: no Tk)\n"
