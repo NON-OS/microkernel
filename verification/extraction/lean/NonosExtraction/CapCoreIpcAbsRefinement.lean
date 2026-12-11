@@ -12,7 +12,7 @@ The extracted IPC state of `src/capabilities/core/ipc` as the specification
 the reply right it holds, read from the extracted vectors; a thread past
 their end keeps what `base` gives it. `absI` is the whole core, tables, IPC
 and clock, as one `Formal.Cap.St`. Under `IpcShape`, the per-thread vectors
-of one length and every queue head and owed reply naming a thread, the
+of one length and every queue head, queue tail and owed reply naming a thread, the
 the threads of the specification are the extracted ones (`ipcRel_abs`), so the
 transfer refinement `IpcRel` premise is discharged (`transfer_refines_abs`).
 -/
@@ -57,14 +57,16 @@ def absI (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St) (t : Tables) (
 theorem absI_ipc (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St) (t : Tables) (ipc : Ipc)
     (clock : Std.U64) : (absI kd base t ipc clock).ipc = ipcAbs base.ipc ipc := rfl
 
-/-- The per-thread vectors have one length, and every queue head and every
-    owed reply names a thread. `Ipc::new` and `Ipc::reach` keep them so. -/
+/-- The per-thread vectors have one length, and every queue head and tail
+    and every owed reply names a thread. `Ipc::new` and `Ipc::reach` keep them so. -/
 structure IpcShape (ipc : Ipc) : Prop where
   space : ipc.th.length = ipc.space.length
   inbox : ipc.th.length = ipc.inbox.length
   reply : ipc.th.length = ipc.reply_to.length
   heads : ∀ o x, headV ipc o = some x → x.val < ipc.th.length
   owed : ∀ (p : Nat) (q : Std.U32), ipc.reply_to.val[p]? = some (some q) → q.val < ipc.th.length
+  next : ipc.th.length = ipc.next.length
+  tails : ∀ o x, (ipc.queues.val[(ixV o).val]?).bind (·.tail) = some x → x.val < ipc.th.length
 
 /-- **Under `IpcShape` the threads of the specification are the extracted ones.** -/
 theorem ipcRel_abs (b : Formal.Cap.Ipc) {ipc : Ipc} (S : IpcShape ipc) : IpcRel ipc (ipcAbs b ipc) where
