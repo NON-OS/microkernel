@@ -37,14 +37,12 @@ src/crypto/
   core/           aead, traits, the AEAD wrappers
   util/           argon2/, bigint/, constant_time/, entropy/, hmac/, rng/
   random_api/     basic, entropy_check, hardware_mix, platform, wallet/
-  application/    nonos_signing, certification, vault/
+  application/    certification, vault/
 ```
 
-Not enforced: `nonos_signing::verify_manifest_signature` and
-`get_kernel_public_key` (`src/crypto/application/nonos_signing.rs`) have no
-caller. Capsule and kernel signatures are checked by the admission gate and
-the loader, not here; nothing a boot or a spawn decides passes through this
-module (NKA-2026-063, `scripts/baselines/unreachable.txt`).
+Capsule admission checks publisher signatures through the capsule manifest gate.
+The loader checks the kernel signature. NKA-2026-063 removes the unused
+manifest verifier and its embedded public key.
 
 ## Key items
 

@@ -13,8 +13,6 @@ src/capabilities/roles.rs:29 USER_APP
 src/capabilities/roles.rs:31 CRYPTO_SERVICE
 src/capabilities/roles.rs:35 DEBUGGER
 src/capabilities/token/types/authority_admin.rs:55 can_control_processes
-src/crypto/application/nonos_signing.rs:61 verify_manifest_signature
-src/crypto/application/nonos_signing.rs:89 verify_manifest_signature
 src/crypto/asymmetric/rsa/pss.rs:190 verify_pss_sha384
 src/crypto/asymmetric/rsa/pss.rs:77 verify_pss
 src/crypto/core/syscall.rs:55 verify_signature_syscall

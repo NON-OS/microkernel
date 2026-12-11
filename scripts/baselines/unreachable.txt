@@ -202,10 +202,6 @@ src/boot/main/mode.rs:24 get_boot_mode
 src/bus/pci/find.rs:25 find_device_by_id
 src/bus/pci/find.rs:99 rescan
 src/capabilities/token/validate.rs:24 is_token_signature_valid
-src/crypto/application/nonos_signing.rs:112 get_kernel_public_key
-src/crypto/application/nonos_signing.rs:61 verify_manifest_signature
-src/crypto/application/nonos_signing.rs:79 get_kernel_public_key
-src/crypto/application/nonos_signing.rs:89 verify_manifest_signature
 src/crypto/application/vault/key_vault.rs:63 generate_and_store_ed25519_keypair
 src/crypto/application/vault/key_vault.rs:74 delete_vault_key
 src/crypto/application/vault/key_vault.rs:84 list_vault_keys

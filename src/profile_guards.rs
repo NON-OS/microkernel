@@ -84,3 +84,10 @@ compile_error!(
      nonos-user-entry-proof, nonos-capsule-input-probe, nonos-tool-selftest) \
      is never part of a release build."
 );
+
+#[cfg(not(any(feature = "crypto-ed25519-int", feature = "crypto-ed25519-dalek")))]
+compile_error!(
+    "The production Ed25519 verifier is disabled. \
+     Enable the \"crypto-ed25519-int\" or \"crypto-ed25519-dalek\" feature \
+     to meet the kernel crypto profile."
+);
