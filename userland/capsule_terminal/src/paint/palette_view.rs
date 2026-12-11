@@ -24,6 +24,8 @@ use nonos_toolkit::widgets::{Field, Item, Menu, Pointer, Rect};
 
 use crate::palette::{filter, Entry, MAX_ROWS};
 
+const PALETTE_WIDTH: u32 = 560;
+
 /// The entries `needle` keeps, in index order. Row `i` of the menu is entry
 /// `i` here, for the painter, the pointer and the pick alike.
 pub fn matches<'a>(entries: &[Entry<'a>], needle: &[u8]) -> Vec<Entry<'a>> {
@@ -44,7 +46,7 @@ pub fn chosen(n: usize, sel: usize) -> Option<usize> {
 }
 
 /// The query field, and the menu `SPACE.xs` under it with the rect it is
-/// drawn in: three quarters of the body across, centred, `SPACE.xl` from its
+/// drawn in: capped to a readable width, centred, `SPACE.xl` from its
 /// top, and cut to its bottom. The menu holds the `rows` items that fit.
 pub struct View<'a> {
     pub field: Rect,
@@ -56,7 +58,7 @@ pub struct View<'a> {
 pub fn view<'a>(body: Rect, items: &'a [Item<'a>]) -> View<'a> {
     let (s, bottom) = (scale(), body.y.saturating_add(body.h));
     let edge = s.px(u32::from(SPACE.xl)).min(body.w / 2);
-    let w = (body.w * 3 / 4).min(body.w - edge * 2);
+    let w = s.px(PALETTE_WIDTH).min(body.w - edge * 2);
     let y = body.y.saturating_add(s.px(u32::from(SPACE.xl))).min(bottom);
     let h = Field::new("").size().1.min(bottom - y);
     let field = Rect { x: body.x + (body.w - w) / 2, y, w, h };
