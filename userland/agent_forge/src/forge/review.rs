@@ -1,0 +1,58 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The second judge of a change: the reviewer reading its diff. A review
+//! that states no verdict at all, cut short or wandering, is asked once
+//! more for the verdict alone; one that still states none is a rejection,
+//! since nothing merges without an approval.
+
+use agent_graph::event::Verdict;
+use agent_graph::Role;
+
+use super::error::ForgeError;
+use super::steps::{Step, Work};
+use crate::agents::{reviewer, verdict};
+use crate::engine::{Engine, Message};
+use crate::tree::{unified, Change};
+
+const VERDICT_ONLY: &str =
+    "Give your verdict alone now, as one line: VERDICT: APPROVE or VERDICT: REJECT.";
+
+/// The reviewer verdict on a change, and its reason when it rejects.
+pub fn review<E: Engine>(
+    w: &mut Work<E>,
+    i: u16,
+    n: u16,
+    change: &[Change],
+) -> Result<Step<(Verdict, Option<String>)>, ForgeError> {
+    let title = String::from_utf8_lossy(&w.graph.tasks[usize::from(i)].title).into_owned();
+    let mut messages = reviewer(&w.prompt, &title, &w.proves(i), &unified(change));
+    let Step::Go(answer) = w.ask(i, n, Role::Reviewer, &messages)? else { return Ok(Step::Ended) };
+    let stated = match verdict(&answer) {
+        Some(v) => Some(v),
+        None => {
+            messages.push(Message::assistant(&answer));
+            messages.push(Message::user(VERDICT_ONLY));
+            let Step::Go(again) = w.ask(i, n, Role::Reviewer, &messages)? else {
+                return Ok(Step::Ended);
+            };
+            verdict(&again)
+        }
+    };
+    Ok(Step::Go(match stated {
+        Some(true) => (Verdict::Approve, None),
+        _ => (Verdict::Reject, Some(format!("The reviewer rejected it: {}", answer.trim()))),
+    }))
+}

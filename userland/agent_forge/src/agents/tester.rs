@@ -23,11 +23,17 @@ use crate::engine::Message;
 const RULES: &str = "You are a testing agent. Write one small file of extra tests for the \
 behaviour the task describes, written like the sealed test (the same language and test style), \
 using only what the sealed test already shows the code exposes. Test only behaviour the task \
-asks for. Name the file test_extra with the sealed test's extension, and answer only with:\n\
-FILE: test_extra.<extension>\n```\n<the whole file>\n```\n/no_think";
+asks for. Answer only with the one file, under the name you are given, as:\n\
+FILE: <name>\n```\n<the whole file>\n```\n/no_think";
 
-pub fn tester(prompt: &str, task: &str, sealed: &[(String, String)], code: &str) -> Vec<Message> {
-    let mut u = format!("Project: {prompt}\n\nTask: {task}\n");
+pub fn tester(
+    prompt: &str,
+    task: &str,
+    sealed: &[(String, String)],
+    code: &str,
+    name: &str,
+) -> Vec<Message> {
+    let mut u = format!("Project: {prompt}\n\nTask: {task}\n\nName your file {name}.\n");
     for (path, text) in sealed {
         u.push_str(&format!("\nSealed test {path}:\n```\n{text}```\n"));
     }

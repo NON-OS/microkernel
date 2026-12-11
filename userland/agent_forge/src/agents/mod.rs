@@ -31,4 +31,4 @@ pub use planner::planner;
 pub use reviewer::reviewer;
 pub use spec::spec_writer;
 pub use tester::tester;
-pub use verdict::approves;
+pub use verdict::{approves, verdict};

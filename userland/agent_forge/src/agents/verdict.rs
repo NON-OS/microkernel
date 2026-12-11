@@ -18,17 +18,23 @@
 //! rejection: nothing merges without an approval.
 
 pub fn approves(answer: &str) -> bool {
+    verdict(answer).unwrap_or(false)
+}
+
+/// Whether the answer approves, rejects, or says neither.
+pub fn verdict(answer: &str) -> Option<bool> {
     let stated = answer.lines().rev().find_map(|l| {
         let l = l.trim().trim_matches(['*', '`']).to_ascii_uppercase();
         l.strip_prefix("VERDICT:").map(|v| v.trim().to_string())
     });
     if let Some(v) = stated {
-        return v.starts_with("APPROVE");
+        return Some(v.starts_with("APPROVE"));
     }
     let upper = answer.to_ascii_uppercase();
     match (upper.find("APPROVE"), upper.find("REJECT")) {
-        (Some(a), Some(r)) => a < r,
-        (Some(_), None) => true,
-        _ => false,
+        (Some(a), Some(r)) => Some(a < r),
+        (Some(_), None) => Some(true),
+        (None, Some(_)) => Some(false),
+        (None, None) => None,
     }
 }

@@ -14,24 +14,23 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The two judges of a change after the coder: the tests in the box (the
-//! sealed tests that bind it, and the tester extra tests), then the
-//! reviewer reading its diff.
+//! The first judge of a change after the coder: the tests in the box, the
+//! sealed tests that bind it and the extra tests of the tester.
 
 use std::fs;
 use std::path::Path;
 use std::time::Instant;
 
-use agent_graph::event::{Event, Verdict};
+use agent_graph::event::Event;
 use agent_graph::Role;
 
 use super::error::ForgeError;
 use super::steps::{Step, Work};
-use crate::agents::{approves, edits, reviewer, tester};
+use crate::agents::{edits, tester};
 use crate::check::{failures, run_tests, Score};
 use crate::engine::Engine;
 use crate::jail::Boxed;
-use crate::tree::{unified, Change, Tree};
+use crate::tree::Tree;
 
 /// Where the file of the tester is seen in the box.
 const ADDED: &str = "/tmp/added";
@@ -68,15 +67,16 @@ pub fn test<E: Engine>(
             .map(|(p, b)| format!("FILE: {p}\n```\n{}```\n", String::from_utf8_lossy(b)))
             .collect();
         let title = String::from_utf8_lossy(&task.title).into_owned();
-        let messages = tester(&w.prompt, &title, &w.proves(i), &code);
+        // The forge names the file: the name of a tester for it may be one its
+        // the runner of the language cannot load, which would fail a good change, or
+        // one that is not a test file at all, which would pass a bad one.
+        let ext = binding.first().and_then(|p| p.rsplit_once('.')).map_or("py", |(_, e)| e);
+        let name = format!("test_extra.{ext}");
+        let messages = tester(&w.prompt, &title, &w.proves(i), &code, &name);
         let Step::Go(answer) = w.ask(i, n, Role::Tester, &messages)? else {
             return Ok(Step::Ended);
         };
-        // The forge names the file: the name of a tester for it may be one its
-        // the runner of the language cannot load, which would fail a good change.
-        let ext = binding.first().and_then(|p| p.rsplit_once('.')).map_or("py", |(_, e)| e);
-        let name = format!("test_extra.{ext}");
-        let extra = edits(&answer).into_iter().find(|e| e.path.ends_with(&format!(".{ext}")));
+        let extra = edits(&answer).into_iter().next();
         if let Some(extra) = extra {
             let dir =
                 w.dir.join("added").join(format!("{}-{n}", String::from_utf8_lossy(&task.id)));
@@ -107,20 +107,4 @@ pub fn tested(s: Score, tree: [u8; 32]) -> Event {
         added_passed: s.added_passed,
         added_failed: s.added_failed,
     }
-}
-
-/// The reviewer verdict on a change, and its reason when it rejects.
-pub fn review<E: Engine>(
-    w: &mut Work<E>,
-    i: u16,
-    n: u16,
-    change: &[Change],
-) -> Result<Step<(Verdict, Option<String>)>, ForgeError> {
-    let title = String::from_utf8_lossy(&w.graph.tasks[usize::from(i)].title).into_owned();
-    let messages = reviewer(&w.prompt, &title, &w.proves(i), &unified(change));
-    let Step::Go(answer) = w.ask(i, n, Role::Reviewer, &messages)? else { return Ok(Step::Ended) };
-    Ok(Step::Go(match approves(&answer) {
-        true => (Verdict::Approve, None),
-        false => (Verdict::Reject, Some(format!("The reviewer rejected it: {}", answer.trim()))),
-    }))
 }

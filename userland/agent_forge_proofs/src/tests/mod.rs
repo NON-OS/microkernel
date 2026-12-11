@@ -18,6 +18,7 @@ mod base_tests;
 mod box_tests;
 mod edit_tests;
 mod example_tests;
+mod judge_tests;
 mod nevl_tests;
 mod pack_tests;
 mod package_tests;
