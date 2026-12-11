@@ -1,105 +1,129 @@
-# NOX contracts: economics
+# Economics
 
-This page lists where NOX moves in the contract set, who pays, who is
-paid, and which numbers are fixed in code or set once at deployment. No
-number on this page can change after deployment: none has a setter.
+This page lists where $NOX moves in the set, who pays, who is paid, and
+which numbers are constants or deployment parameters. No number here has a
+setter. The contracts are specified in `specification.md`.
 
-## Supply
+## Token
 
-The set holds $NOX, the existing token at
-`0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA`, and deploys no token of its
-own: holders claim nothing and keep the token they have. Since its final
-upgrade (block 26,574,147) $NOX has no mint, no upgrade, no blacklist and no
-pause, so its supply can only fall, by burns.
+The set holds $NOX and deploys no token of its own. The contracts call
+only its `transfer`, `transferFrom` and `balanceOf` (`grep -nE
+"\.(transfer|transferFrom|balanceOf)\(" src/*.vy`). Payments into the set
+are transfers between an account and a contract, which $NOX does not
+tax. In the bond, settlement, jury and registry, `src/nox_flow.vy`
+measures the balance before and after every transfer and reverts when the
+change differs from the amount, so a taxed transfer, such as a payout to
+the listed Uniswap V2 pair, reverts rather than arrive short. The shielded
+pool does not use `nox_flow.vy` (see `threat-model.md`).
 
-NOX Shield needs the supply below `2^61 · 10^9` base units: at 18
-decimals, about 2.3 billion NOX. `totalSupply()` at Ethereum mainnet block
-26,571,166 is 795,461,437,198,953,677,663,408,004 base units, about 795.46
-million NOX: in units of 10^9 base units a 60-bit number, about 2.9 times
-below the bound. `tools/deploy_plan.py` reads the decimals and the supply
-before it plans and again in its self-check, and refuses a token that
-breaks either.
+`tools/deploy_plan.py` refuses a token without 18 decimals or with a
+supply of 2^61 * 10^9 base units or more. At 18 decimals that bound is
+about 2.306 billion tokens (`python3 -c "print(2**61 * 10**9 / 10**18)"`).
+$NOX has no mint function, so its supply cannot rise past the bound once
+the check passes.
 
-Payments into the set are wallet-to-contract transfers, which $NOX never
-taxes (its tax applies only to the listed Uniswap V2 pair), so a payment
-arrives whole; `nox_flow.vy` refuses one that does not.
+## Fee on payments
 
-## Fees on work
+Every payment the settlement settles carries a fee of 10%, rounded down.
+The payee is credited the rest. The fee is split as follows
+(`src/fee_split.vy`, `formal/Formal/Nox/Fee.lean`):
 
-Every payment through the settlement carries a 10% fee:
+| Part | Share of the fee | Computed as | To |
+|---|---|---|---|
+| team | 30% | `fee * 3 // 10` | `team`, an address fixed at deployment that only receives credit |
+| creators | 20% | `fee // 5` | the creator pool of the epoch |
+| work | 50% | `fee - team - creators` | the work pool of the epoch |
 
-| Part of the fee | Share | To |
+The three parts sum to the fee for every amount (`split_sum`); each part
+is within one wei of its share (`team_bounds`, `creators_bounds`), the
+work part within 1.8 wei above 50% (`work_bounds`); none overflows below
+2^256 (`no_overflow`). The halmos check `check_split_is_lean_parts` shows
+the compiled code computes exactly the parts `Fee.lean` defines.
+
+A payment is settled, and the fee taken, by `buy`, by `confirm` or
+`collect` of an escrowed order, by an order verdict that the delivery
+holds, by `settle` of channel vouchers, and by a bounty verdict that pays
+the winning claim.
+
+## Pools
+
+Pools are kept per 7-day epoch counted from deployment. After an epoch
+ends, each weighted account claims `pot * weight // total weight`; the
+last account to claim takes what is left, so a pool pays out exactly its
+pot. A pool that ended with no weight is moved into the current epoch by
+anyone with `roll_pool`.
+
+| Pool | Weight comes from | Weight per event |
 |---|---|---|
-| work pool | 50% | bonded machines, by verified work |
-| creator pool | 20% | creators, by verified install |
-| team | 30% | one address fixed at deployment, which only receives |
+| creators | the payout address of a paid or escrowed listing, and the payee of a channel, on each settled payment | the fee of that payment |
+| work | the owner of each juror who voted with a settlement verdict (orders, score challenges, bounties) | 1 |
 
-The seller is paid the other 90%. The parts are computed by `fee_split.vy`
-and proved in `Fee.lean`: they sum to the fee, and each stays within its
-bounds for every amount. The halmos check `check_split_is_lean_parts`
-confirms the compiled code against the same model. Pools are claimed in
-weekly epochs. The held funds of the settlement are capped: the cap starts at a
-deployment value and doubles each whole year, up to a ceiling.
+The winning payment of a bounty adds weight to neither pool, so its pool parts
+reach claimants only through weight added in the same epoch by other
+events, or roll forward.
+
+## Jury fees and deposits
+
+| Item | Amount | Paid by | Goes to |
+|---|---|---|---|
+| settlement jury fee | `juryFee`, deployment parameter | the buyer who contests, the score challenger, or the bounty poster | shared equally by the owners of the jurors who voted with the verdict, remainder to `team`; refunded if the jury fails |
+| score challenge deposit | the stake of the listing | the challenger | to the payout of the listing if the score holds; back to the challenger otherwise |
+| appeal deposit | 5 seat locks | the appellant | to the owners of the appeal majority if it upholds the decision (remainder to the first); back to the appellant if it reverses or fails |
+| seat forfeit | up to 1 seat lock of free bond | each juror that did not reveal the outcome | shared equally by the owners of the jurors who did; the remainder spread over active bond |
 
 ## Machine bond
 
-| Number | Value | Set |
+| Number | Value | Kind |
 |---|---|---|
-| minimum bond | deployment parameter | once |
-| cap on all bond | `min(ceiling, start · 2^years)` | start and ceiling once; growth by time |
+| minimum bond | `min_bond` | deployment parameter |
+| seat lock | `min_bond // 10` | follows the minimum bond |
+| listing stake | at least one seat lock | set per listing |
+| bounty claim lock | one seat lock, fixed when the bounty is posted | follows the minimum bond |
+| attestation lock | one seat lock for 7 days | follows the minimum bond |
+| cap on total bond | `min(bond_cap_ceiling, bond_cap_start * 2^years)` | start and ceiling at deployment; growth by time |
 | exit delay | 21 days | constant |
 | draw warm-up | 7 days | constant |
 | genesis period | 180 days | constant |
-| jury seat lock | minimum bond / 10 | follows the minimum bond |
-| appeal deposit | 5 seat locks | constant |
 
-**Slash.** A proven equivocation or contradiction takes the whole bond.
-Half goes to the prover. The other half is shared over all active bond in
-proportion to bond: each bonded machine gains, by the same proportion, what
-a dishonest one loses. When no bond is active, the share goes to the
-treasury.
+A slash takes the whole bond. Half, rounded down, is credited to the
+prover (the caller of `proveEquivocation` or `proveContradiction`, the
+buyer or score challenger on a lost dispute, or the challenger on a
+refuted release). The other half is spread over all active bond in
+proportion to bond, or credited to the treasury when no bond is active.
 
-**Forfeit.** A juror in the minority forfeits up to its seat lock from free
-bond. The total is shared equally among the jurors who voted with the
-majority, and any remainder over active bond.
-
-**Rewards.** Slash shares accrue per unit of bond, at 10^18 precision. A
-share is set aside rounded up, never above its pot. The debt of a machine is
-rounded up, and its harvest rounded down. Rounding can leave a few wei
-carried to the next distribution, but it never pays out more than was
-set aside (`Reward.lean`).
+Shares are tracked per unit of bond at 10^18 precision (`bond_reward.vy`).
+A distribution sets its share aside rounded up and never above its pot; a
+the debt of the machine is rounded up and its harvest rounded down. Rounding can
+carry a few wei to the next distribution (`undistributed`) and never pays
+out more than was set aside (`formal/Formal/Nox/Reward.lean`, `harvest`
+and `distribute`).
 
 ## Release registry
 
-The registry jury fee and stake are deployment parameters. Anchoring a
-release is open to anyone. Attesters are bonded machines that rebuilt the
-release, at most nine per release. Once three attesters' 7-day windows
-pass unchallenged, or a jury upholds the release, it counts as reproduced.
-A challenger pays the jury fee and the stake:
+The registry jury fee and stake are deployment parameters
+(`registry_jury_fee`, `registry_stake`). Anchoring is open to anyone and
+costs only gas. A challenger pays the fee and the stake:
 
 | Outcome | Stake | Jury fee | Attesters |
 |---|---|---|---|
-| reproduces (challenge fails) | to the attesters' owners | to the winning jurors | kept |
-| does not reproduce | back to the challenger | to the winning jurors | slashed through the bond, half of each bond to the challenger |
-| jury fails to decide | back to the challenger | back to the challenger | kept |
+| reproduces | shared equally by the attesters' owners, remainder to the treasury | shared equally by the jurors' owners who voted with the verdict, remainder to the treasury | keep their bond |
+| does not reproduce | back to the challenger | as above | each with bond left is slashed, half to the challenger |
+| jury fails | back to the challenger | back to the challenger | keep their bond; the claim reopens |
 
-## Gas
+## Caps on held funds
 
-The gas of every call a user, operator, juror or challenger sends, each
-measured as its own transaction on the deployed set, is in `gas.md` and
-held there by `tests/test_gas_table.py`. The figures below are the
-those of verifier.
+| Contract | Capped total | Formula |
+|---|---|---|
+| `NoxWorkSettlement` | `held` (escrowed payments, jury fees, deposits) | `min(cap_ceiling, cap_start * 2^years)` |
+| `NoxMachineBond` | `totalBonded` | `min(bond_cap_ceiling, bond_cap_start * 2^years)` |
 
-The figures below were measured on the test EVM, with calldata excluded
-unless stated:
+`years` is the number of whole 365-day years since deployment. The cap
+never falls (`capAt_mono`), doubles each year up to the ceiling
+(`capAt_eq`) and never exceeds the ceiling (`capAt_le_ceiling`). The
+registry, the jury and the shielded pool have no cap.
 
-| Call | Gas |
-|---|---|
-| v4 proof verification, 115,024-byte proof | 14,302,344; calldata adds 1.90M at 16 per byte |
-| BLAKE3 of the kernel 126-byte v4 binding | 93,121 |
-| Merkle opening, per node | about 1,000 |
+## Shielded pool
 
-Verification is open to any caller, and nothing in the set pays on it.
-Registration and re-attestation each run one P-256 verification
-(EIP-7951) and one BLAKE3 binding. Machine operators send their own
-transactions: no relayer exists and no gas is sponsored.
+The pool takes no fee for itself. Each record names a fee and a tip, in
+units of 10^9 wei, which `settle` sends in ETH to the `payee` bound into
+the public words of the proof.

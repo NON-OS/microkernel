@@ -1,28 +1,33 @@
-# NOX contracts: gas per call
+# Gas
 
-This page gives the gas of every call a holder, buyer, creator, machine
-operator, juror or challenger sends to the NOX contracts.
-`tests/test_gas_table.py` measured each figure on the contracts as
-deployed together, in one scenario that registers ten machines, attests a
-release, sells and escrows a listing, runs a pay-per-use channel, judges a
-bounty with a jury, challenges a release, slashes a machine and exits
-another. Token transfers inside these calls are those of a plain ERC-20
-(the test token); on $NOX each costs more.
+This page gives the gas of every call a buyer, creator, machine operator,
+juror or challenger sends to the set, and of the verifier and the
+shielded pool. Every figure is measured on the EVM of titanoboa by the command
+beside it.
+
+## Calls on the deployed set
+
+`tests/test_gas_table.py` deploys the bond, settlement, jury and registry
+together and runs one scenario: ten machines register, a release is
+attested, a listing is sold and an escrowed one confirmed and collected, a
+pay-per-use channel runs, a bounty is judged by a jury, a release is
+challenged, a machine is slashed and another exits. The token is the test
+ERC-20 in `tests/harness/token.vy`; transfers of $NOX cost a different
+amount.
 
 Each call is measured as its own transaction: earlier writes are committed
 first, so a slot first write costs what it does on chain (EIP-2200), and
 every address and slot starts cold (EIP-2929).
 
-- **Execution** is the gas the call uses before its refund.
-- **Refund** is what clearing storage earns back (EIP-3529).
-- **Transaction** is what the sender is charged: 21,000, the calldata at 16
-  gas per non-zero byte and 4 per zero byte (EIP-2028), and the execution,
-  less the refund capped at a fifth of that sum. EIP-7623 calldata floor
-  and access lists are not applied.
+| Column | Meaning |
+|---|---|
+| Execution | the gas the call uses before its refund |
+| Refund | what clearing storage earns back (EIP-3529) |
+| Transaction | 21,000, plus calldata at 16 gas per non-zero and 4 per zero byte (EIP-2028), plus execution, less the refund capped at a fifth of that sum; EIP-7623 calldata floor and access lists are not applied |
 
-Where a call repeats in the scenario, the table shows its first occurrence.
-The cost of a call depends on state: a first write to a slot costs more than a
-later one. The figures are those of this scenario, not bounds.
+Where a call repeats in the scenario, the table shows its first
+occurrence. The figures are those of this scenario, not bounds: a call
+cost depends on state.
 
 | Contract | Call | Execution | Refund | Transaction |
 |---|---|---:|---:|---:|
@@ -58,13 +63,25 @@ later one. The figures are those of this scenario, not bounds.
 | NoxMachineBond | `requestExit` | 181,525 | 9,600 | 193,501 |
 | NoxMachineBond | `withdrawBond` | 49,638 | 4,800 | 66,414 |
 
-The test fails when any figure moves, until the table is regenerated:
+The test fails when any figure moves. The table is rewritten in place by:
 
 ```sh
 cd nox/vyper
 NOX_WRITE_GAS=1 python3 -m pytest -q -p no:cacheprovider tests/test_gas_table.py
 ```
 
-The gas of the STARK verifier, which no user pays for in a funds path, is in
-`README.md` (`test_v4_verifier.py`): 14,302,344 for a 115,024-byte proof,
-calldata excluded.
+## Verifier, quote binding and shielded pool
+
+| Item | Gas | Command (from `nox/vyper`) |
+|---|---:|---|
+| `NoxV4Verifier.verify`, 115,024-byte proof, calldata excluded | 14,302,461 | `python3 -m pytest -q -s -p no:cacheprovider tests/test_v4_verifier.py -k gas` |
+| calldata of that call | 118,804 bytes | the same command |
+| BLAKE3 of the 126-byte quote binding | 93,121 | `python3 -m pytest -q -s -p no:cacheprovider tests/test_bond_blake3.py` |
+| `NoxShieldPool.settle`, pool execution of one transfer, verifier excluded | 79,058 | `python3 -m pytest -q -s -p no:cacheprovider tests/test_shield_gas.py` |
+| the same, a withdrawal to a new account | 113,488 | the same command |
+
+The per-stage gas of the verifier (header, decoding, openings, transcript,
+FRI, DEEP, composition) is printed by `python3 -m pytest -q -s -p
+no:cacheprovider tests/test_v4_*.py`. `tests/test_shield_gas.py` also
+prints the execution of the pool by part and whole transactions for a range of
+proof sizes and verifier costs.

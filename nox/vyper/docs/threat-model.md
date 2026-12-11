@@ -1,108 +1,92 @@
-# NOX contracts: threat model
+# Security and threat model
 
-This page lists what the NOX contracts assume, which adversaries they
-consider, and what each defence rests on. Where a defence rests on an
-assumption rather than code, the page says so. The contracts are in
-`nox/vyper/src`; `specification.md` describes their behaviour.
+This page lists what the contracts in `nox/vyper/src` assume, what each
+party can and cannot do, and the known limits. Where a property rests on
+an assumption rather than code, the page says so. Behaviour is specified
+in `specification.md`; what a transaction makes public is in
+`submitters.md`.
 
 ## Trust assumptions
 
-These hold by design. A user relies on them, and they are stated here for
-public release.
-
-| Assumption | Why it is needed | What bounds it |
+| Assumption | Why the set needs it | What bounds it |
 |---|---|---|
-| $NOX runs its final implementation before the set is deployed | the bond and the settlement hold $NOX; while the token can be upgraded, blacklisted or paused, its Safe could freeze or drain what the set holds | `tools/deploy_plan.py` refuses mainnet $NOX unless the code behind its proxy matches the pinned runtime of the final implementation (code hash pinned in `tools/final_token_pin.json`, self-address immutables masked), its upgrade path is closed on chain (admin slot zero, an upgrade from the Safe reverts), and `noxVersion()` is `NONOS_NOX_FINAL`; the only power of the final implementation is lowering the tax; the self-check reads all three again after deployment |
-| A transfer between an account and the set moves exactly the amount asked | the ledger counts what it receives | $NOX taxes only its listed Uniswap V2 pair; `nox_flow.vy` refuses any pull or send that does not move the exact amount, so a payout to that pair address is refused rather than short |
-| The genesis releases are what their published PCR values say | the first machines need a release to bond on before any release is attested | at most four, named at deployment, accepted for 180 days only; after that only releases the registry reports reproduced count |
-| The TPM enrolment roots name genuine TPMs | the bond counts machines by TPM | up to four roots, fixed at deployment; one TPM is one machine |
-| The TPM signs only what the kernel measured | a quote is evidence of the kernel and capsules that ran | a TPM that can be made to sign arbitrary PCR values defeats attestation for that machine; its bond is what is at stake |
-| Jury seats follow drawn bond | a jury of five decides disputes and challenges | seats are weighted by warmed bond, bounded by the cap and by the enrolled TPMs; bond added within 7 days of a draw buys no seat |
-| The STARK verifier releases no funds below 100 provable bits | the v4 verifier gives 78, the round errors summed | `RELEASES_FUNDS` is derived from the constants and is False; no contract moves funds on its answer |
+| $NOX runs its final implementation | the bond, settlement, jury and registry hold $NOX | `tools/deploy_plan.py` refuses mainnet $NOX unless the code behind its proxy matches the pin in `tools/final_token_pin.json` (length and keccak256 with the two `__self` words masked, each `__self` equal to the implementation address), the EIP-1967 admin slot is zero, `upgradeToAndCall` from the Safe reverts, and `noxVersion()` is `"NONOS_NOX_FINAL"`. The final implementation has no upgrade, blacklist, pause or mint function; its Safe can only lower the buy and sell tax on the listed Uniswap V2 pair. |
+| A transfer between an account and the set moves the exact amount | the ledgers count what they receive | $NOX taxes only transfers with its listed pair; `nox_flow.vy` reverts on any other balance change |
+| The genesis releases are what their published PCR values and capsule sets say | the first machines need a release to bond on | at most four, named at deployment, counted for 180 days only; after that only releases the registry reports reproduced count |
+| The TPM enrolment roots name genuine TPMs | the bond counts one machine per TPM | at most four roots, fixed at deployment |
+| A TPM signs only what the kernel measured | a quote is the evidence of the kernel, capsules and DMA posture | a TPM that signs arbitrary PCR values defeats attestation for that machine; its bond is what is at stake |
+| A majority of seated jurors votes on the evidence | juries decide disputes, bounties and release challenges | seats are drawn by warmed bond, bounded by the cap and the enrolled TPMs; minority jurors forfeit their seat lock; an appeal re-runs the case before five other machines |
+| The chain has P256VERIFY at `0x100` (EIP-7951) | the quote signature check | on a chain without it every quote is refused, so no machine registers (`tests/test_anvil_quote.py`) |
 
-**$NOX upgrade powers.** Until its final upgrade, at block 26,574,147,
-$NOX Safe could upgrade it. This was confirmed at mainnet block
-26,571,166 by `tools/check_old_token.sh`:
+## Parties
 
-- The token (`noxVersion()` is `NONOS_NOX_MAINNET_V3_1`) is an ERC-1967
-  UUPS proxy (OpenZeppelin 5.0.0) over implementation `0x9bf9…fb3c`.
-- The Safe `0x3a52…7Ccc`, 3 of 5 owners, holds both `UPGRADER_ROLE` and
-  `DEFAULT_ADMIN_ROLE`.
-- On a local fork, `upgradeToAndCall` from any other address reverts with
-  `AccessControlUnauthorizedAccount`, and from the Safe it succeeds.
+| Party | Can | Cannot |
+|---|---|---|
+| any account | call every open function: register a machine with a valid quote, buy, open channels, post bounties, anchor and challenge releases, appeal, prove equivocation or contradiction for half the bond, settle shielded transfers, and run the timed steps (`warm`, `claimRewards`, `collect`, `close`, `lapseBounty`, `draw`, `resolve`, `finalize`, `releaseLock`, `roll_pool`) | change a parameter or pairing; take the credit of another address; move funds outside the rules below |
+| machine operator | reattest, sign listing and claim statements, delist, attest releases, commit and reveal the machine votes | withdraw or move the bond; sign two statements for one slot without losing the whole bond |
+| machine owner | request exit, withdraw the bond 21 days later with nothing locked, receive slash shares and credit | withdraw while any bond is locked or before the delay |
+| buyer | confirm an escrowed order, contest it within 3 days | take a held payment back outside a verdict |
+| channel payer | sign cumulative vouchers | reclaim the deposit before one day after expiry |
+| bounty poster | open the vault in the reveal window | recover the pot after letting the reveal window pass with claims |
+| settlement, registry | lock, unlock, and slash a machine on a verdict they received; open juries | forfeit bond |
+| jury | lock, unlock, forfeit losing jurors' free bond up to a seat lock, report verdicts | slash |
+| `team` address | receive 30% of every fee and jury fee remainders, and withdraw that credit | call anything with effect beyond its own credit (`Privilege.lean`, `team_no_power`) |
+| treasury | receive slash shares when no bond is active, and registry remainders | anything beyond its own credit |
+| deployer | choose every parameter once, in the configuration `deploy_plan.py` reads | change any of them afterwards |
+| $NOX Safe | lower the buy and sell tax on the listed pair | upgrade, pause, blacklist or mint |
 
-So the Safe could replace the code of the token until the final upgrade, which
-ended every upgrade path. Since then the code is
-`0x961df76e76c4455fb7580A5E0330F03e4C07d409`, and `deploy_plan.final_ok`
-accepts it on mainnet: the pinned code hash, both `__self` words, an empty
-admin slot, and an upgrade from the Safe that reverts.
+`tools/check_no_privilege.py` refuses any source that compares
+`msg.sender` with a contract-wide value, names a governance function or
+variable, reads `tx.origin`, or reaches `selfdestruct`, a code-deploying
+builtin, or a `raw_call` other than a static call or a gas-bounded payout
+that cannot revert its caller. Role checks against the field of one object (the buyer of one order,
+the operator of one machine) pass, since they grant nothing beyond that
+object. `Deploy.lean` proves that every gate is open or names contracts of
+the set, and `tests/test_deploy_privilege.py` holds its tables to the
+compiled ABI.
 
-**Supply bound.** `tools/deploy_plan.py` refuses a token whose supply is
-`2^61 · 10^9` base units or more; $NOX is about 2.9 times below it and,
-with the final implementation, can only fall. A shielded
-note, counted in units of 10^9 base units and range-checked below 2^61,
-therefore holds the whole supply, and six such values sum below the field
-modulus.
+## Attacks and what stops them
 
-No relayer exists. Users and machines submit their own transactions, so a
-direct submitter address and timing are public on chain, as for any
-Ethereum transaction.
+| Attack | Defence |
+|---|---|
+| a replayed or stale quote | the challenge binds chain id, bond address, machine, operator and a block hash from the last 256 blocks |
+| an unreproduced or altered release | refused at registration and reattestation; the release id covers the capsule set |
+| weak device isolation | `NoxQuoteCheck` refuses a posture with no known IOMMU, one not enforcing, an unconfined grant or an identity-mapped device |
+| a second form of a signature | s above n/2 and v other than 27 or 28 are refused in both EIP-712 domains |
+| a voucher replayed or reordered | only the excess of the cumulative total over what is settled is paid |
+| buying jury seats just before a draw | new bond weighs in the draw only after 7 days |
+| choosing the draw seed | the seed is the hash of a block fixed 5 blocks after the panel opens; past 256 blocks the draw block moves forward |
+| a false release challenge | the challenger loses the stake to the attesters' owners |
+| reentrancy | every external function reaching a non-static external call is `@nonreentrant` (`tools/check_reentrancy.py`) |
+| rounding that pays out more than set aside | shares set aside rounded up, harvests rounded down (`Reward.lean`); every token in the bond is a bond, credit, reserve or carry (`BondLedger.lean`, `bond_ledger`) |
+| a payout recipient that reverts or burns gas in the shielded pool | payouts forward 2,300 gas for ETH and 60,000 for the token, and a failed payout becomes a credit |
 
-## Adversaries and defences
+## Known limits
 
-**A caller with no role.** It can call every external function. No
-function lets any caller change a parameter, a pairing or another
-the balance of address beyond the rules. The halmos check
-`check_no_caller_changes_parameters` covers all selectors and arguments,
-and the `Deploy.lean` tables are held to the ABI.
-
-**A dishonest machine operator.** It can sign two conflicting statements
-or contradict a release. Anyone proves either from the EIP-712 signatures,
-and the whole bond is slashed. Running an unreproduced or altered release
-is refused at registration. A quote must bind the release set, so a
-capsule missing, extra or changed is another release.
-
-**An operator with weak device isolation.** A machine whose IOMMU is
-absent, not enforcing, or that leaves a device unconfined or in an
-identity domain is refused. Here the contract decides by the definition of the kernel, which `NoxQuoteCheck` applies.
-
-**A replayed or stale quote.** The challenge binds the chain id, the
-the address of the bond, the machine, its operator and a reference block from the
-last 256 blocks. A quote for another chain, bond or operator is refused.
-
-**A Sybil buying jury seats.** Seats cost warmed bond, the cap bounds total
-bond, and each machine needs its own enrolled TPM. A party holding most
-warmed bond can still decide juries; the cap and the TPM count limit how
-fast it gets there.
-
-**A juror voting against the evidence.** Votes are committed, then
-revealed. Minority jurors forfeit their seat locks, and an appeal re-runs
-the case before five new seats.
-
-**A false release challenge.** The challenger stakes, and pays the jury
-fee. If the release reproduces, the stake goes to its attesters' owners.
-
-**Reentrancy and token behaviour.** Every external call is behind
-`@nonreentrant`. A token pull must arrive whole, so a fee-on-transfer
-token is refused.
-
-**Rounding.** Slash shares are set aside rounded up and harvested rounded
-down. `Reward.lean` proves the bond never owes more than it set aside, and
-a fuzzed run reproduces the overdraw the rounding of the reference allowed.
-`BondLedger.lean` proves that over every run of register, top-up, exit,
-withdrawal, harvest, slash and forfeit, the NOX balance of the bond is exactly
-every bond plus every credit plus `reserved` plus `undistributed`, the sum
-`solvent()` checks. `BondCover.lean` carries the rounding proof into those
-calls: on every reachable state a reward claim, a slash and a forfeit go
-through, a harvest never exceeding `reserved`.
-
-**A forged STARK proof.** At 78 provable bits (78 summed: STARKs' calculator
-sums the round errors of deployed format 7 to 78.0 to 78.3), forging is not ruled out at
-the level funds require. That is why no funds depend on the verifier.
+- The STARK verifier proves 78 bits, below the 100 required of anything
+  that moves funds (`grep -n BITS src/NoxV4Verifier.vy`); `RELEASES_FUNDS`
+  is False and no contract calls it.
+- The proposer of the draw block can withhold it to bias the jury seed,
+  at the cost of the block reward.
+- A party holding most warmed bond decides juries. The cap and the
+  number of enrolled TPMs bound how fast it gets there; the code cannot
+  rule it out.
+- `solvent()` holds for a plain fixed-supply token; a token whose balances
+  moved without a transfer could break it, and then the bond takes no new
+  bond.
+- The registry root in the posture of a machine is recorded in an event and not
+  checked on chain; it differs between machines on one release.
+- The shielded pool takes token deposits with a plain `transferFrom` and
+  does not measure the balance change; it relies on $NOX moving the exact
+  amount between an account and a contract. Its proof verifier is not
+  part of this set; the pool accepts the code hash given at construction.
+- `NoxWorkSettlement` is 1,101 bytes under the EIP-170 limit
+  (`python3 -m pytest -q -s -p no:cacheprovider tests/test_size.py`).
+- An operator key is the operator to keep: a stolen key can sign
+  statements that slash the bond of its machine.
+- No relayer exists. Every call is sent by the account it concerns.
 
 ## Out of scope
 
-The correctness of the kernel, the TPM vendors, the Ethereum client and
-consensus, and front ends other than the NØNOS wallet. A machine operator
-key is the operator to keep: a stolen key can sign statements that
-slash its bond.
+The kernel, the TPM vendors and firmware, the Rust prover and verifier,
+the Ethereum client and consensus, the wallet and front ends.

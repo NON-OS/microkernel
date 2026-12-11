@@ -1,0 +1,142 @@
+# Verification
+
+This page lists every check held against the contracts: the two source
+checkers, the titanoboa test suites, the halmos checks of the compiled
+bytecode, and the Lean theorems. Commands run from `nox/vyper` unless
+stated.
+
+## Source checkers
+
+```sh
+python3 -I tools/check_no_privilege.py src/*.vy
+python3 -I tools/check_reentrancy.py src/*.vy
+```
+
+Each parses every file with the parser of the pinned compiler and exits 1 on a
+finding; on the current sources each prints `52 files, 0 findings`.
+
+`check_no_privilege.py` refuses `selfdestruct`, a code-deploying builtin,
+`tx.origin`, a `raw_call` other than a literal static call or a bounded
+payout (literal `revert_on_failure=False`, gas at most 100,000 given as a
+literal or constant, no delegate flag), a comparison of `msg.sender` with
+a contract-wide value, and an external function or contract-wide variable
+with a governance name (owner, admin, guardian, timelock, pause, upgrade,
+`set_` and others). `check_reentrancy.py` refuses an external function
+without `@nonreentrant` that reaches an `extcall`, a `send` or a non-static
+`raw_call`, directly, through an internal function or through a module.
+`tests/test_no_privilege.py` and `tests/test_reentrancy_check.py` show
+each checker refusing the patterns it names.
+
+## Test suites
+
+```sh
+pip install --require-hashes -r compiler.lock
+pip install -r tests/requirements.txt
+tools/run_tests.sh pytest.log
+```
+
+`run_tests.sh` runs each test file in its own process and appends every
+report to the log. The differential suites need the Solidity reference
+built first (`cd nox/package/contracts && python3 -I tools/fetch_deps.py
+&& forge build --no-lint`); without it they skip, and with
+`NOX_REQUIRE_REFERENCE=1` they fail instead.
+
+| Area | Files | What they show |
+|---|---|---|
+| fee and ledger | `test_fee_split.py`, `test_ledger.py`, `test_ledger_invariant.py` | the split equals `Fee.lean` on fuzzed amounts over all of `uint256` and on boundaries; the cap schedule; exact pool shares; fee tokens refused; under random sequences, balance equals credit plus held plus pooled, held stays under the cap, and the credit of the team falls only on its own withdrawal |
+| listings, orders, channels | `test_orders.py`, `test_channels.py` | signed listings and refused statements, paid and escrowed purchases with the exact split, stake freed after delisting; cumulative vouchers, a replay skipped, forged and high-s signatures refused, a settle and a close at expiry plus grace losing no wei |
+| disputes and juries | `test_disputes.py`, `test_jury.py` | contested deliveries, score challenges and bounties judged by the real jury; the draw, commit and reveal, a verdict equal to `Jury.lean` on fuzzed votes, forfeits, redraws and appeals |
+| machine bond | `test_bond.py`, `test_bond_invariant.py`, `test_bond_reward.py`, `test_bond_draw.py` | every registration refusal, genesis expiry, exit, slashes and forfeits; under fuzzed runs, every token in the bond is a bond, credit, reserve or carry to the wei, pending harvests stay within the reserve, and the draw tree matches a plain list |
+| quote check | `test_bond_tpm.py`, `test_bond_blake3.py`, `test_bond_calls.py` | quotes read and refused exactly as the reference parser does; BLAKE3 equal to the Rust crate and the binding of the kernel; the call encoders of the OS equal to the compiled ABI |
+| registry | `test_registry.py` | fuzzed runs side by side with the reference registry: the same calls accepted and refused, the same credits, locks and reproduced releases |
+| the set together | `test_nox_deploy.py`, `test_nox_access.py`, `test_market_invariant.py`, `test_gas_table.py` | the contracts deployed with their pairings: registration, attestation, challenge and slash; paid, escrowed and bounty paths ending in withdrawals; under random sequences no token is created or lost; the gas table in `gas.md` |
+| deployment and privilege | `test_deploy_plan.py`, `test_deploy_privilege.py`, `test_no_privilege.py`, `test_reentrancy_check.py`, `test_size.py` | the plan deploys and self-checks; `Deploy.lean` tables equal the compiled ABI and every paired function refuses an ordinary account; the checkers; every contract under EIP-170 |
+| differential | `test_differential.py`, `test_differential_jury.py` | the settlement and jury against the Solidity reference in `nox/package/contracts` on fuzzed sequences; every observable agrees except the fee split, which differs by design |
+| STARK verifier | `test_v4_header.py`, `test_v4_decode.py`, `test_v4_trees.py`, `test_v4_transcript.py`, `test_v4_fri.py`, `test_v4_deep.py`, `test_v4_compose.py`, `test_v4_verifier.py` | each stage against a line-by-line Python mirror of the Rust v4 verifier on the three pinned attestation proofs and fuzzed changes; the two contracts end to end, every sampled byte change refused |
+| shielded pool | `test_shield_pool.py`, `test_shield_record.py`, `test_shield_conservation.py`, `test_shield_trust.py`, `test_shield_plan.py`, `test_shield_notes.py`, `test_shield_change.py`, `test_shield_gas.py` | every refusal and the root window; the record against pinned vectors; per asset, holdings equal unspent notes plus credits under random sequences; no role or restricted entry; the deployment plan |
+| node-gated | `test_anvil_quote.py`, `test_fork_market.py`, `test_final_pin.py`, `test_shield_fork.py` | see `release-check.md`; `test_shield_fork.py` runs when `anvil` is on `PATH` or named by `NOX_ANVIL` |
+
+### Stateful fuzzing
+
+The invariant suites use Hypothesis stateful machines on titanoboa:
+`test_ledger_invariant.py`, `test_bond_invariant.py`,
+`test_bond_reward.py`, `test_bond_draw.py`, `test_market_invariant.py`,
+`test_registry.py`, `test_differential.py`, `test_shield_conservation.py`.
+`NOX_DEEP=N` raises each of the first seven to at least N sequences
+(`tests/conftest.py`, `runs`); `SHIELD_EXAMPLES=N` sets the last. A failure
+replays with the same `NOX_DEEP` and `--hypothesis-seed`. echidna and
+medusa are not used.
+
+## Halmos checks
+
+halmos runs on the bytecode in `symbolic/src/VyperBytecode.sol`, which
+`tools/gen_bytecode.py` writes from the pinned compiler (`--check`
+compares). The checks are in `symbolic/test/Ledger.t.sol` (fee split,
+cap, privilege, on `tests/harness/ledger_harness.vy`) and
+`symbolic/test/BondReward.t.sol` (slash shares, on
+`tests/harness/bond_reward_harness.vy`, bonds below 2^64).
+
+```sh
+tools/run_halmos.sh
+```
+
+runs the ten checks below on the default of the halmos solver and fails unless each
+passes.
+
+| Check | Property | Lean |
+|---|---|---|
+| `check_split_sum` | the parts sum to a tenth of the amount | `split_sum` |
+| `check_split_is_lean_parts` | the bytecode fee and parts equal `feeOf` and `parts` for every amount | `parts`, `feeOf` |
+| `check_cap_bounds` | start <= cap <= ceiling at every time | `capAt_le_ceiling` |
+| `check_cap_monotone` | the cap never falls | `capAt_mono` |
+| `check_cap_doubles` | one more year doubles the cap, up to the ceiling | `capAt_eq` |
+| `check_no_caller_changes_parameters` | no caller, through any ledger function or an unknown selector with any arguments, changes `team` or the cap schedule | `caller_irrelevant` |
+| `check_slash_two_accounted`, `check_slash_three_accounted` | after a slash with two or three stakers, every token is a bond, credit, reserve or carry | `Reward.lean` |
+| `check_harvest_two_covered` | after the survivor harvests, what it is still owed is within the reserve | `Reward.lean`, `harvest` |
+| `check_harvest_two_accounted` | the same, every token accounted | `Reward.lean` |
+
+Five checks are run by hand with bitwuzla, from `nox/vyper/symbolic`:
+
+```sh
+HALMOS_ALLOW_DOWNLOAD=1 halmos --solver bitwuzla --solver-timeout-assertion 0 --function check_split_team
+```
+
+and likewise for `check_split_creators`, `check_split_work`,
+`check_slash_two_covered` and `check_slash_three_covered`.
+`check_split_team` and `check_split_creators` pass. `check_split_work`,
+`check_slash_two_covered` and `check_slash_three_covered` have no recorded
+pass; their claims rest on `check_split_is_lean_parts` with `work_bounds`,
+and on `Reward.lean` (`distribute`, `harvest`) with the fuzzed bond suites.
+
+## Lean theorems
+
+The specification is in `formal/Formal/Nox`, built with Lean
+4.15.0 (`formal/lean-toolchain`):
+
+```sh
+cd formal
+lake build
+scripts/check_axioms.sh
+```
+
+`check_axioms.sh` fails if any headline theorem rests on an axiom other
+than `propext`, `Classical.choice` and `Quot.sound`, or if the sources
+contain `sorry`, `admit` or an axiom declaration.
+
+| Module | Theorems |
+|---|---|
+| `Fee.lean` | `split_sum`, `team_bounds`, `creators_bounds`, `work_bounds`, `split_exact`, `no_overflow`, `no_underflow` |
+| `Cap.lean`, `Solvency.lean` | `capAt_le_ceiling`, `capAt_saturates`, `capAt_mono`, `capAt_eq`, `reachable_solvent`, `reachable_held_le_cap` |
+| `Privilege.lean` | `caller_irrelevant`, `team_no_power`, `withdraw_own`, `team_only_receives`, `settle_pays` |
+| `Reward.lean` | `distribute`, `harvest`, `pending_le_owed`, `ceilDiv_le`, `join`, `leave` |
+| `BondLedger.lean`, `BondCover.lean` | `bond_ledger`, `bond_solvent`; `bond_cov`, `claim_ok`, `slash_ok`, `forfeit_ok` |
+| `BondPair.lean` | `lock_only_lockers`, `lockers_fixed`, `locked_le_bond`, `unpaired_cannot_lock` |
+| `Jury.lean` | `majority_decides`, `no_quorum_no_verdict`, `jury_fee_conserved` |
+| `Deploy.lean` | `verifiers_stateless`, `gates_name_only_the_set`, `every_call_is_admitted`, `every_call_starts_in_public` |
+| `Token.lean` | `transfer_keeps_sum`, `note_holds_supply` |
+| `Shield.lean`, `ShieldLedger.lean`, `ShieldTree.lean`, `ShieldConserve.lean` | `paid_from_notes`, `pool_ledger`, `insList_good`, `eth_conserves`, `token_conserves`, `six_lt` |
+
+The theorem names are listed by `grep -oE "^theorem [A-Za-z_0-9']+"
+formal/Formal/Nox/*.lean`. What the set assumes of the token is the
+hypothesis `Token.Assumed` (18 decimals, supply below 2^61 * 10^9),
+never an axiom.
