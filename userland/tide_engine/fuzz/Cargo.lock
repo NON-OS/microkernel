@@ -143,6 +143,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tide_bench"
+version = "0.1.0"
+dependencies = [
+ "nonos_hash",
+ "tide_abi",
+ "tide_engine",
+ "tide_text",
+]
+
+[[package]]
 name = "tide_engine"
 version = "0.1.0"
 dependencies = [
@@ -156,5 +166,13 @@ name = "tide_engine-fuzz"
 version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",
+ "tide_bench",
+ "tide_engine",
+]
+
+[[package]]
+name = "tide_text"
+version = "0.1.0"
+dependencies = [
  "tide_engine",
 ]

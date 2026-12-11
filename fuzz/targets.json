@@ -555,6 +555,10 @@
     {
       "crate": "userland/tide_engine",
       "target": "gguf_header"
+    },
+    {
+      "crate": "userland/tide_engine",
+      "target": "q4k_block"
     }
   ],
   "not_in_ci": [
