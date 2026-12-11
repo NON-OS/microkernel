@@ -33,8 +33,8 @@ fn each_handling_grants_once_with_its_own_cause() {
     assert_eq!(take(), Some(Cause::Press), "the open the press caused");
     assert_eq!(take(), None, "a second open in the same press");
     ends();
-    request_begins();
-    assert_eq!(take(), Some(Cause::Request), "an open-with or launch, held only on a pass");
+    request_begins(42);
+    assert_eq!(take(), Some(Cause::Request(42)), "an open-with or launch, bound to who asked");
     assert_eq!(take(), None);
     ends();
     press_begins();
@@ -53,12 +53,14 @@ fn the_token_is_armed_only_around_its_own_handling_and_a_request_s_grant_is_pass
     assert!(FRAME.find("crate::server::lock::filter").expect("lock") < begins);
     assert!(FRAME.find("attention::filter").expect("attention") < begins);
     assert!(begins < routed && routed < ends);
-    assert!(GRANT.contains("Some(person_input::Cause::Request) => OP_PASSED,"));
+    assert!(GRANT.contains("Some(person_input::Cause::Request(by)) => (OP_PASSED, Some(by)),"));
+    assert!(GRANT.contains("tx[20..24].copy_from_slice(&by.to_le_bytes());"), "the requester leads the body");
     assert!(GRANT.contains("const OP_PASSED: u16 = 0x0015;"));
     for op in ["handlers::open_with::handle(", "handlers::launch_by_name::launch("] {
         let at = DISPATCH.find(op).expect(op);
         let before = &DISPATCH[..at];
-        assert!(before.rfind("request_begins()") > before.rfind("ends()"), "{op} armed as a request");
+        let armed = before.rfind("request_begins(sender_pid)");
+        assert!(armed > before.rfind("ends()"), "{op} armed as its sender's request");
         assert!(DISPATCH[at..].find("person_input::ends();").is_some(), "{op} disarmed");
     }
 }

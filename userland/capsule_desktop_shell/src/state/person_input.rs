@@ -23,21 +23,23 @@
 //! as it is; a request only on the pass of the focus holder (OP_FOCUS_PASS), so
 //! a background app open-with never takes focus.
 
-use core::sync::atomic::{AtomicU8, Ordering};
+use core::sync::atomic::{AtomicU32, AtomicU8, Ordering};
 
 const NONE: u8 = 0;
 const PRESS: u8 = 1;
 const REQUEST: u8 = 2;
 
 static ARMED: AtomicU8 = AtomicU8::new(NONE);
+/// The pid whose request armed it, while REQUEST is armed.
+static REQUESTER: AtomicU32 = AtomicU32::new(0);
 
 /// What armed the token.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cause {
     /// A person press the shell itself handled.
     Press,
-    /// Another process open-with or launch.
-    Request,
+    /// The open-with or launch this pid asked for.
+    Request(u32),
 }
 
 /// The shell starts handling the press of a person.
@@ -45,8 +47,10 @@ pub fn press_begins() {
     ARMED.store(PRESS, Ordering::Relaxed);
 }
 
-/// The shell starts handling the request of another process for an open.
-pub fn request_begins() {
+/// The shell starts handling `requester` request for an open; the window
+/// manager holds its grant only when `requester` passed and holds focus.
+pub fn request_begins(requester: u32) {
+    REQUESTER.store(requester, Ordering::Relaxed);
     ARMED.store(REQUEST, Ordering::Relaxed);
 }
 
@@ -60,7 +64,7 @@ pub fn ends() {
 pub fn take() -> Option<Cause> {
     match ARMED.swap(NONE, Ordering::Relaxed) {
         PRESS => Some(Cause::Press),
-        REQUEST => Some(Cause::Request),
+        REQUEST => Some(Cause::Request(REQUESTER.load(Ordering::Relaxed))),
         _ => None,
     }
 }

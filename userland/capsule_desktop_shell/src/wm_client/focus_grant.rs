@@ -48,9 +48,11 @@ pub fn grant_starting(service: &[u8]) -> bool {
 }
 
 fn send(pid: u32, name: &[u8]) -> bool {
-    let op = match person_input::take() {
-        Some(person_input::Cause::Press) => OP_PRESS,
-        Some(person_input::Cause::Request) => OP_PASSED,
+    // The grant of a request opens its body with the pid of the requester, whose pass
+    // the window manager checks.
+    let (op, requester) = match person_input::take() {
+        Some(person_input::Cause::Press) => (OP_PRESS, None),
+        Some(person_input::Cause::Request(by)) => (OP_PASSED, Some(by)),
         None => return false,
     };
     let mut port = 0u32;
@@ -58,14 +60,19 @@ fn send(pid: u32, name: &[u8]) -> bool {
     if mk_service_lookup(wm.as_ptr(), wm.len(), &mut port, ptr::null_mut()) != 0 || port == 0 {
         return false;
     }
-    let body_len = 4 + name.len();
-    let mut tx = [0u8; HDR_LEN + 4 + NAME_MAX];
+    let lead = if requester.is_some() { 4 } else { 0 };
+    let body_len = lead + 4 + name.len();
+    let mut tx = [0u8; HDR_LEN + 8 + NAME_MAX];
     tx[0..4].copy_from_slice(&MAGIC.to_le_bytes());
     tx[4..6].copy_from_slice(&VERSION.to_le_bytes());
     tx[6..8].copy_from_slice(&op.to_le_bytes());
     tx[16..20].copy_from_slice(&(body_len as u32).to_le_bytes());
-    tx[20..24].copy_from_slice(&pid.to_le_bytes());
-    tx[24..24 + name.len()].copy_from_slice(name);
+    if let Some(by) = requester {
+        tx[20..24].copy_from_slice(&by.to_le_bytes());
+    }
+    let at = HDR_LEN + lead;
+    tx[at..at + 4].copy_from_slice(&pid.to_le_bytes());
+    tx[at + 4..at + 4 + name.len()].copy_from_slice(name);
     let mut rx = [0u8; HDR_LEN + STATUS_LEN];
     let n = HDR_LEN + body_len;
     let rc = mk_ipc_call_timeout(port as u64, tx.as_ptr(), n, rx.as_mut_ptr(), rx.len(), REPLY_TIMEOUT_MS);

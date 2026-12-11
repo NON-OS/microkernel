@@ -52,13 +52,13 @@ fn route(ctx: &mut Context, sender_pid: u32, req: Request, body: &[u8], tx: &mut
         // The request of Another process for an open: its grant is held by the
         // window manager only on the pass of the focus holder (person_input.rs).
         OP_OPEN_WITH => {
-            crate::state::person_input::request_begins();
+            crate::state::person_input::request_begins(sender_pid);
             handlers::open_with::handle(ctx, sender_pid, &req, body, tx);
             crate::state::person_input::ends();
         }
         OP_LAUNCH_LIST => handlers::launch_by_name::list(ctx, sender_pid, &req, body, tx),
         OP_LAUNCH => {
-            crate::state::person_input::request_begins();
+            crate::state::person_input::request_begins(sender_pid);
             handlers::launch_by_name::launch(ctx, sender_pid, &req, body, tx);
             crate::state::person_input::ends();
         }

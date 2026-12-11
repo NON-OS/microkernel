@@ -48,7 +48,7 @@ fn both_ops_are_routed_to_their_handlers() {
     ));
     let launch = DISPATCH.find("OP_LAUNCH => {").expect("OP_LAUNCH routed");
     assert!(DISPATCH[launch..].starts_with(
-        "OP_LAUNCH => {\n            crate::state::person_input::request_begins();\n            handlers::launch_by_name::launch(ctx, sender_pid, &req, body, tx);"
+        "OP_LAUNCH => {\n            crate::state::person_input::request_begins(sender_pid);\n            handlers::launch_by_name::launch(ctx, sender_pid, &req, body, tx);"
     ));
 }
 
