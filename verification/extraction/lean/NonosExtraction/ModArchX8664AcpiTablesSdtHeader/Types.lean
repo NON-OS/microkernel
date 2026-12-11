@@ -29,7 +29,7 @@ structure arch.x86_64.acpi.tables.sdt.header.SdtHeader where
   creator_revision : Std.U32
 
 /-- [nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::{nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::SdtHeader}::validate_checksum::closure]
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 52:35-52:64 -/
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 56:35-56:64 -/
 @[reducible]
 def arch.x86_64.acpi.tables.sdt.header.SdtHeader.validate_checksum.closure :=
 Unit

@@ -25,43 +25,23 @@ open nonos_m_arch_x86_64_acpi_parser_madt_entries
 @[rust_fun "core::mem::size_of"]
 axiom core.mem.size_of (T : Type) : Result Std.Usize
 
-/-- [core::ptr::read_volatile]:
-    Source: '/rustc/library/core/src/ptr/mod.rs', lines 2111:0-2111:50
-    Name pattern: [core::ptr::read_volatile]
+/-- [core::ptr::read_unaligned]:
+    Source: '/rustc/library/core/src/ptr/mod.rs', lines 1812:0-1812:57
+    Name pattern: [core::ptr::read_unaligned]
     Visibility: public -/
-@[rust_fun "core::ptr::read_volatile"]
-axiom core.ptr.read_volatile {T : Type} : ConstRawPtr T → Result T
+@[rust_fun "core::ptr::read_unaligned"]
+axiom core.ptr.read_unaligned {T : Type} : ConstRawPtr T → Result T
 
-/-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::parse_local_apic]:
-    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 58:0-73:1
+/-- [core::slice::{[T]}::as_ptr]:
+    Source: '/rustc/library/core/src/slice/mod.rs', lines 726:4-726:42
+    Name pattern: [core::slice::{[@T]}::as_ptr]
     Visibility: public -/
-axiom arch.x86_64.acpi.parser.madt.entries.parse_local_apic
-  :
-  arch.x86_64.acpi.parser.state.TableRegistry → Std.U64 → Std.U8 →
-    arch.x86_64.acpi.parser.madt.entries.CpuContext → Result
-    arch.x86_64.acpi.parser.state.TableRegistry
+@[rust_fun "core::slice::{[@T]}::as_ptr"]
+axiom core.slice.Slice.as_ptr {T : Type} : Slice T → Result (ConstRawPtr T)
 
-/-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::parse_ioapic]:
-    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 75:0-87:1
-    Visibility: public -/
-axiom arch.x86_64.acpi.parser.madt.entries.parse_ioapic
-  :
-  arch.x86_64.acpi.parser.state.TableRegistry → Std.U64 → Std.U8 → Result
-    arch.x86_64.acpi.parser.state.TableRegistry
-
-/-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::parse_interrupt_override]:
-    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 89:0-102:1
-    Visibility: public -/
-axiom arch.x86_64.acpi.parser.madt.entries.parse_interrupt_override
-  :
-  arch.x86_64.acpi.parser.state.TableRegistry → Std.U64 → Std.U8 → Result
-    arch.x86_64.acpi.parser.state.TableRegistry
-
-/-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::parse_local_apic_nmi]:
-    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 104:0-120:1
-    Visibility: public -/
-axiom arch.x86_64.acpi.parser.madt.entries.parse_local_apic_nmi
-  :
-  arch.x86_64.acpi.parser.state.TableRegistry → Std.U64 → Std.U8 → Result
-    arch.x86_64.acpi.parser.state.TableRegistry
+/-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::record::record]:
+    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/record.rs', lines 49:0-56:1 -/
+axiom arch.x86_64.acpi.parser.madt.record.record
+  {T : Type} (RecordInst : arch.x86_64.acpi.parser.madt.record.Record T) :
+  Slice Std.U8 → Result (Option T)
 
