@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Entries 2 and 3: what a publisher wallet signs to bond a key and to
-//! stand behind a release. The person reviews both in the wallet
-//! before it asks, as for a transaction.
+//! Entries 2, 3 and 4: what a publisher wallet signs to bond a key, to
+//! stand behind a release, and to make the Statement of a bonded machine. The
+//! person reviews each in the wallet before it asks, as for a transaction.
 
 use super::entry::Entry;
 use super::field::{Field, Kind};
@@ -39,5 +39,22 @@ pub static RELEASE_ATTEST: Entry = Entry {
     id: 3,
     typed: &nonos_nox_config::RELEASE_ATTEST,
     fields: &[B32, B32, B32, B32, Field { kind: Kind::Uint(64), is_signer: false }, B32],
+    callers: WALLET,
+};
+
+/// The Statement of a bonded machine (abi/NOX_WORK_V1.md section 4): signed by
+/// its operator key, which a later equivocation or contradiction slashes.
+pub static STATEMENT: Entry = Entry {
+    id: 4,
+    typed: &nonos_nox_config::STATEMENT,
+    fields: &[
+        B32,
+        Field { kind: Kind::Uint(8), is_signer: false },
+        B32,
+        Field { kind: Kind::Uint(64), is_signer: false },
+        B32,
+        B32,
+        Field { kind: Kind::Uint(32), is_signer: false },
+    ],
     callers: WALLET,
 };

@@ -40,6 +40,7 @@ fn the_type_hashes() {
         "6481006cfbd6bb98804dafc05500eb2c23dbdb5206a1d046cdb9b2621c2780fe",
         "f3a44af7b15b9b54ed9ce73eb2a58f9b0154713e3265acc20e98701170b1c88f",
         "2c3027b70e6539f80e45782d694163977de6df1bafcba6fa319d7a6c6283faf0",
+        "bf243e78bed2fab9e21076f3679039139c8f60480e9ef6b286d9ccb06e7154e0",
     ];
     for (e, want) in ENTRIES.iter().zip(want) {
         assert_eq!(hash_hex(e.typed.type_string), want, "entry {}", e.id);
@@ -55,7 +56,10 @@ fn the_domain_hashes() {
     );
     let names: Vec<_> =
         ENTRIES.iter().map(|e| (e.typed.domain.name, e.typed.domain.version)).collect();
-    assert_eq!(names, [("NONOS Settlement", "1"), ("NONOS Bond", "1"), ("NONOS Bond", "1")]);
+    assert_eq!(
+        names,
+        [("NONOS Settlement", "1"), ("NONOS Bond", "1"), ("NONOS Bond", "1"), ("NONOS Bond", "1")]
+    );
     assert_eq!(
         hash_hex("NONOS Settlement"),
         "9fcd4fbd152ffd7f0627344c2cd9dcf7f407d40b5aaf3e3126b3b34452daccd2"

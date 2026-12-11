@@ -46,7 +46,7 @@ fn fields_follow_the_type_string() {
 #[test]
 fn the_ids_are_the_plans() {
     let ids: Vec<u16> = ENTRIES.iter().map(|e| e.id).collect();
-    assert_eq!(ids, [1, 2, 3]);
+    assert_eq!(ids, [1, 2, 3, 4]);
     assert_eq!(ENTRIES[0].callers, [b"payment".as_slice()]);
     for e in &ENTRIES[1..] {
         assert!(e.callers.iter().all(|c| c.starts_with(b"app.nonos_wallet")));

@@ -18,11 +18,11 @@
 //! here cannot be signed through OP_SIGN_TYPED_DATA, whatever its caller
 //! says it is: no Permit, no Permit2, no order book, no approval.
 
-use super::bond::{PUBLISHER_BINDING, RELEASE_ATTEST};
+use super::bond::{PUBLISHER_BINDING, RELEASE_ATTEST, STATEMENT};
 use super::entry::Entry;
 use super::voucher::VOUCHER;
 
-pub static ENTRIES: [&Entry; 3] = [&VOUCHER, &PUBLISHER_BINDING, &RELEASE_ATTEST];
+pub static ENTRIES: [&Entry; 4] = [&VOUCHER, &PUBLISHER_BINDING, &RELEASE_ATTEST, &STATEMENT];
 
 pub fn entry(id: u16) -> Option<&'static Entry> {
     ENTRIES.iter().copied().find(|e| e.id == id)

@@ -32,7 +32,7 @@ const CHAINS: [Chain; 2] = [Chain::Mainnet, Chain::Sepolia];
 fn verifier(id: u16) -> Contract {
     match id {
         1 => Contract::Settlement,
-        2 | 3 => Contract::PublisherBond,
+        2..=4 => Contract::PublisherBond,
         _ => panic!("no entry {id}"),
     }
 }
