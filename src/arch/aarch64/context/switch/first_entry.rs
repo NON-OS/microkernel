@@ -24,32 +24,33 @@ use crate::process::scheduler::preemption::{set_time_slice, DEFAULT_TIME_SLICE};
 
 use super::address_space::swap_address_space;
 
-pub(super) fn try_first_entry(pcb: &Arc<ProcessControlBlock>, pid: u32) -> bool {
-    let mut entry = match pcb.pending_user_entry.lock().take() {
+pub(super) fn try_first_entry(pcb: Arc<ProcessControlBlock>, pid: u32) -> Option<Arc<ProcessControlBlock>> {
+    let taken = pcb.pending_user_entry.lock().take();
+    let mut entry = match taken {
         Some(e) => e,
-        None => return false,
+        None => return Some(pcb),
     };
 
     let kstack = pcb.kernel_stack_top.load(Ordering::Acquire);
     if kstack == 0 {
         pcb.mark_failed();
-        return true;
+        return None;
     }
 
     if entry.kernel_sp == 0 {
         entry.kernel_sp = kstack;
     } else if entry.kernel_sp != kstack {
         pcb.mark_failed();
-        return true;
+        return None;
     }
 
     // Asked with the store, before anything is loaded (L77c).
     if !pcb.mark_running() {
-        return true;
+        return None;
     }
-    if swap_address_space(pcb).is_err() {
+    if swap_address_space(&pcb).is_err() {
         pcb.mark_failed();
-        return true;
+        return None;
     }
 
     CURRENT_PID.store(pid, Ordering::SeqCst);
@@ -64,8 +65,18 @@ pub(super) fn try_first_entry(pcb: &Arc<ProcessControlBlock>, pid: u32) -> bool 
         pcb.cr3.load(Ordering::Relaxed),
     );
 
+    // The entry never returns: the block goes now, or never (NKA-2026-079).
+    drop(pcb);
     if unsafe { enter_user(&entry) }.is_err() {
+        mark_failed(pid);
+    }
+    None
+}
+
+/// The block of `pid`, found again, marked failed: an entry that did not
+/// happen after the reference of its caller was dropped.
+pub(super) fn mark_failed(pid: u32) {
+    if let Some(pcb) = crate::process::core::PROCESS_TABLE.find_by_pid(pid) {
         pcb.mark_failed();
     }
-    true
 }

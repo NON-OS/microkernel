@@ -31,17 +31,17 @@ use crate::process::scheduler::preemption::{set_time_slice, DEFAULT_TIME_SLICE};
 use super::address_space::swap_address_space;
 
 /// Resume `pid` on its saved kernel context; false when it has none.
-pub(super) fn try_resume_kernel(pcb: &Arc<ProcessControlBlock>, pid: u32) -> bool {
+pub(super) fn try_resume_kernel(pcb: Arc<ProcessControlBlock>, pid: u32) -> Option<Arc<ProcessControlBlock>> {
     let Some(ctx) = INTERRUPT_SAVED_CONTEXTS.write().remove(&pid) else {
-        return false;
+        return Some(pcb);
     };
     if pcb.kernel_stack_top.load(Ordering::Acquire) == 0 {
         *pcb.state.lock() = ProcessState::Terminated(-1);
-        return true;
+        return None;
     }
-    if swap_address_space(pcb).is_err() {
+    if swap_address_space(&pcb).is_err() {
         *pcb.state.lock() = ProcessState::Terminated(-1);
-        return true;
+        return None;
     }
 
     *pcb.state.lock() = ProcessState::Running;
@@ -57,5 +57,7 @@ pub(super) fn try_resume_kernel(pcb: &Arc<ProcessControlBlock>, pid: u32) -> boo
         pcb.tgid.load(Ordering::Relaxed),
         pcb.cr3.load(Ordering::Relaxed),
     );
+    // The entry never returns: the block goes now, or never (NKA-2026-079).
+    drop(pcb);
     ctx.restore()
 }

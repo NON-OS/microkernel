@@ -46,7 +46,7 @@ pub(crate) fn switch_to_user_pcb_x86_64(pid: u32) {
     // the value is either zero or a user VA validated by sys_set_tls.
     unsafe { fs_gs::set_fs_base(pcb.get_tls_base()) };
 
-    enter(&pcb, pid);
+    enter(pcb, pid);
     // Back here means nothing was entered, and this CPU resumes what it ran:
     // with the fs base of that process, those of not `pid`, and with the barrier owed to
     // whatever runs next.
@@ -55,11 +55,13 @@ pub(crate) fn switch_to_user_pcb_x86_64(pid: u32) {
     unsafe { fs_gs::set_fs_base(saved_fs) };
 }
 
-/// Returns only when nothing was entered.
-fn enter(pcb: &Arc<ProcessControlBlock>, pid: u32) {
-    if try_first_entry(pcb, pid) {
-        return;
-    }
+/// Returns only when nothing was entered. The block is taken by value: each
+/// path drops it before its jump, which never returns, so the frame holding
+/// it is never unwound. Borrowed from here, the count of the table stayed one too
+/// high after every switch and no task that had run was ever freed
+/// (NKA-2026-079). A path that enters nothing hands it back.
+fn enter(pcb: Arc<ProcessControlBlock>, pid: u32) {
+    let Some(pcb) = try_first_entry(pcb, pid) else { return };
     // A pid blocked inside a syscall can have both a stale user-mode
     // trap snapshot and a live kernel resume context. The kernel
     // context must win; resuming the stale user frame re-enters at an
@@ -68,8 +70,6 @@ fn enter(pcb: &Arc<ProcessControlBlock>, pid: u32) {
         resume_kernel_thread(pcb, pid);
         return;
     }
-    if try_resume(pcb, pid) {
-        return;
-    }
+    let Some(pcb) = try_resume(pcb, pid) else { return };
     resume_kernel_thread(pcb, pid);
 }

@@ -29,14 +29,17 @@ use super::capability::Capability;
 /// handler. There is no other path that runs `Capability::resolve`; if a
 /// future caller needs to dispatch, they go through this function.
 pub fn dispatch(number: SyscallNumber, args: SyscallArgs) -> SyscallResult {
-    let _cap = match Capability::resolve(number, &args) {
-        Some(c) => c,
-        None => {
-            log_deny(number);
-            end_if_undeclared(number);
-            return SyscallResult::error(errnos::EPERM);
-        }
-    };
+    /*
+     * The resolved capability is dropped before the call: MkExit and every
+     * other call that leaves on a jump never come back to drop it, and the
+     * token it counted stayed allocated after its process ended
+     * (NKA-2026-079).
+     */
+    if Capability::resolve(number, &args).is_none() {
+        log_deny(number);
+        end_if_undeclared(number);
+        return SyscallResult::error(errnos::EPERM);
+    }
     invoke(number, args)
 }
 

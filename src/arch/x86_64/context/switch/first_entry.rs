@@ -25,27 +25,28 @@ use crate::process::scheduler::preemption::{set_time_slice, DEFAULT_TIME_SLICE};
 use crate::process::userspace::transitions::return_to_usermode;
 use crate::smp::percpu;
 
-pub(super) fn try_first_entry(pcb: &Arc<ProcessControlBlock>, pid: u32) -> bool {
-    let frame = match pcb.pending_user_entry.lock().take() {
+pub(super) fn try_first_entry(pcb: Arc<ProcessControlBlock>, pid: u32) -> Option<Arc<ProcessControlBlock>> {
+    let taken = pcb.pending_user_entry.lock().take();
+    let frame = match taken {
         Some(f) => f,
-        None => return false,
+        None => return Some(pcb),
     };
 
     let kstack = pcb.kernel_stack_top.load(Ordering::Acquire);
     if kstack == 0 {
         pcb.mark_failed();
-        return true;
+        return None;
     }
     // Asked with the store, before anything is loaded (L77c).
     if !pcb.mark_running() {
-        return true;
+        return None;
     }
 
     let cpu = percpu::current().cpu_id;
     unsafe {
         if gdt::set_kernel_stack(cpu, kstack).is_err() {
             pcb.mark_failed();
-            return true;
+            return None;
         }
     }
     percpu::set_kernel_stack(kstack);
@@ -67,5 +68,7 @@ pub(super) fn try_first_entry(pcb: &Arc<ProcessControlBlock>, pid: u32) -> bool 
         init_fpu();
     }
 
+    // The jump never returns: the block goes now, or never.
+    drop(pcb);
     unsafe { return_to_usermode(&frame as *const _) }
 }

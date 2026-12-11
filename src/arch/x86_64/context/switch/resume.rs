@@ -27,32 +27,33 @@ use crate::smp::percpu;
 
 use super::validate_resume::sanitize_user_context;
 
-pub(super) fn try_resume(pcb: &Arc<ProcessControlBlock>, pid: u32) -> bool {
-    let mut saved = match pcb.saved_user_context.lock().take() {
+pub(super) fn try_resume(pcb: Arc<ProcessControlBlock>, pid: u32) -> Option<Arc<ProcessControlBlock>> {
+    let taken = pcb.saved_user_context.lock().take();
+    let mut saved = match taken {
         Some(s) => s,
-        None => return false,
+        None => return Some(pcb),
     };
     if !sanitize_user_context(&mut saved) {
         pcb.mark_failed();
-        return true;
+        return None;
     }
 
     let kstack = pcb.kernel_stack_top.load(Ordering::Acquire);
     if kstack == 0 {
         pcb.mark_failed();
-        return true;
+        return None;
     }
     // Asked with the store, before anything is loaded: killed after the
     // the look of the switch, it is not entered (L77c).
     if !pcb.mark_running() {
-        return true;
+        return None;
     }
 
     let cpu = percpu::current().cpu_id;
     unsafe {
         if gdt::set_kernel_stack(cpu, kstack).is_err() {
             pcb.mark_failed();
-            return true;
+            return None;
         }
     }
     percpu::set_kernel_stack(kstack);
@@ -71,5 +72,7 @@ pub(super) fn try_resume(pcb: &Arc<ProcessControlBlock>, pid: u32) -> bool {
         init_fpu();
     }
 
+    // The jump never returns: the block goes now, or never.
+    drop(pcb);
     unsafe { restore_user_context_iretq(&saved as *const _) }
 }

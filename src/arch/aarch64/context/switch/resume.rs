@@ -24,16 +24,17 @@ use crate::process::scheduler::preemption::{set_time_slice, DEFAULT_TIME_SLICE};
 
 use super::address_space::swap_address_space;
 
-pub(super) fn try_resume(pcb: &Arc<ProcessControlBlock>, pid: u32) -> bool {
-    let mut saved = match pcb.saved_user_context.lock().take() {
+pub(super) fn try_resume(pcb: Arc<ProcessControlBlock>, pid: u32) -> Option<Arc<ProcessControlBlock>> {
+    let taken = pcb.saved_user_context.lock().take();
+    let mut saved = match taken {
         Some(s) => s,
-        None => return false,
+        None => return Some(pcb),
     };
 
     let kstack = pcb.kernel_stack_top.load(Ordering::Acquire);
     if kstack == 0 {
         pcb.mark_failed();
-        return true;
+        return None;
     }
     if saved.kernel_sp == 0 {
         saved.kernel_sp = kstack;
@@ -41,11 +42,11 @@ pub(super) fn try_resume(pcb: &Arc<ProcessControlBlock>, pid: u32) -> bool {
 
     // Asked with the store, before anything is loaded (L77c).
     if !pcb.mark_running() {
-        return true;
+        return None;
     }
-    if swap_address_space(pcb).is_err() {
+    if swap_address_space(&pcb).is_err() {
         pcb.mark_failed();
-        return true;
+        return None;
     }
 
     CURRENT_PID.store(pid, Ordering::SeqCst);
@@ -60,8 +61,10 @@ pub(super) fn try_resume(pcb: &Arc<ProcessControlBlock>, pid: u32) -> bool {
         pcb.cr3.load(Ordering::Relaxed),
     );
 
+    // The entry never returns: the block goes now, or never (NKA-2026-079).
+    drop(pcb);
     if unsafe { resume_user(&saved) }.is_err() {
-        pcb.mark_failed();
+        super::first_entry::mark_failed(pid);
     }
-    true
+    None
 }

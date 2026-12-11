@@ -28,7 +28,7 @@ use crate::smp::percpu;
 
 // CPL=0 resume of a context the preempt/yield path parked in
 // INTERRUPT_SAVED_CONTEXTS: no pending user entry, no saved user context.
-pub(super) fn resume_kernel_thread(pcb: &Arc<ProcessControlBlock>, pid: u32) {
+pub(super) fn resume_kernel_thread(pcb: Arc<ProcessControlBlock>, pid: u32) {
     let ctx = match INTERRUPT_SAVED_CONTEXTS.write().remove(&pid) {
         Some(c) => c,
         None => {
@@ -70,6 +70,8 @@ pub(super) fn resume_kernel_thread(pcb: &Arc<ProcessControlBlock>, pid: u32) {
         init_fpu();
     }
 
-    super::user_rsp::restore_syscall_user_rsp(pcb);
+    super::user_rsp::restore_syscall_user_rsp(&pcb);
+    // The restore never returns: the block goes now, or never.
+    drop(pcb);
     ctx.restore()
 }

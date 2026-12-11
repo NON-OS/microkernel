@@ -25,12 +25,10 @@ pub(crate) fn switch_to_user_pcb_riscv64(pid: u32) {
         None => return,
     };
 
-    if try_first_entry(&pcb, pid) {
-        return;
-    }
-    if try_resume(&pcb, pid) {
-        return;
-    }
+    // Each path takes the block and drops it before its entry, which never
+    // returns; one that enters nothing hands it back (NKA-2026-079).
+    let Some(pcb) = try_first_entry(pcb, pid) else { return };
+    let Some(pcb) = try_resume(pcb, pid) else { return };
 
     pcb.mark_ready();
 }
