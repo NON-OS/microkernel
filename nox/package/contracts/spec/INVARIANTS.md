@@ -88,14 +88,14 @@ invariant ran 256 runs of depth 64 (16,384 calls).
 
 | Invariant | Held by | Kind | Result |
 |---|---|---|---|
-| I1 Bond solvency | `invariant_bondSolvencyAndLocks` | invariant fuzz | pass |
+| I1 Bond solvency | `invariant_bondSolvencyAndLocks`, `invariant_bondSolventUnderForfeits` (with juror forfeits and appeals), `invariant_bondSolventUnderSlashesAndForfeits` (with attester slashes) | invariant fuzz | pass |
 | I2 Settlement solvency | `invariant_settlementBalanceSheet` | invariant fuzz | pass |
 | I3 No mint | `invariant_noMint` | invariant fuzz | pass |
 | I4 Pull only | `tools/pull_only.py` (every NoxFlow.send under src/ is inside `withdrawCredit` or `claimPool`, and no other transfer, approval or value send exists; 6 sends), `test_withdrawCreditRefusesNothingAndZeroAddress`, `test_aBlacklistedPayoutBlocksOnlyItself` (fork), `test_attack_aPayeeReenteringTheSettlementIsPaidOnce` | static, unit, fork | pass |
 | I5 Fee cap | `check_feePartsSumExactlyToTheFee` (halmos, the split), `testFuzz_feePartsSumAndStayUnderTheCap`, `test_theFeeNeverExceedsTenPercent` | symbolic, fuzz, unit | pass; the cap itself is fuzzed, not proven, because halmos timed out on it |
 | I6 Fee change | `testFuzz_onlyTheTimelockChangesTheFee` (1000 random callers), `invariant_theFeeNeverMovesWithoutTheTimelock`, `invariant_bondParametersNeverMoveWithoutTheTimelock` (16,384 random calls to every settlement and bond function from any sender but the timelock; every one reverted and none moved a parameter), `test_onlyTheTimelockSetsTheSettlementsFees`, `test_theGuardianCannotChangeParametersOrTakeFunds` | fuzz, invariant fuzz, unit | pass |
 | I7 Pool exhaustion | `testFuzz_aPoolPaysAtMostItsPotInAnyClaimOrder` (1000 runs of four creators' random fees, claimed in a random order: never above the pot, under one wei per holder left, a second claim refused), `test_creatorsShareTheirPoolByFeesPaidOnceTheEpochEnds`, `test_washBuyingRecoversAtMostAFifthOfTheFee` | fuzz, unit | pass |
-| I8 Lock bound | `invariant_bondSolvencyAndLocks`, `test_locksNeedFreeBondAnActiveMachineAndALocker` | invariant fuzz, unit | pass |
+| I8 Lock bound | `invariant_bondSolvencyAndLocks`, `invariant_bondSolventUnderForfeits`, `invariant_bondSolventUnderSlashesAndForfeits`, `test_locksNeedFreeBondAnActiveMachineAndALocker` | invariant fuzz, unit | pass |
 | I9 Exit | `test_lockedBondCannotLeave`, `test_exitWaitsTwentyOneDaysThenPaysTheOwner`, `test_aBondLeavesTwentyOneDaysAfterExit` (fork) | unit, fork | pass |
 | I10 Slash once | `test_aMachineIsSlashedOnceAndItsTpmNeverReturns`, `test_slashVoidsLocksAndLaterUnlocksAreHarmless` | unit | pass |
 | I11 Draw weight | `invariant_bondSolvencyAndLocks`, `check_findReturnsTheSlotHoldingTheTarget` (halmos), `testFuzz_findAndPrefixMatchNaive` | invariant fuzz, symbolic, fuzz | pass |
