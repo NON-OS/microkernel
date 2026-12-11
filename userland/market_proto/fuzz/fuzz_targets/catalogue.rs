@@ -58,6 +58,13 @@ fn logo(body: &[u8]) {
     assert_eq!(again.as_deref(), Some(body), "a logo the writer never sends");
 }
 
+/// A reviews answer read is the one its records write again.
+fn reviews(body: &[u8]) {
+    if let Some(records) = parse_reviews(body) {
+        assert_eq!(reviews_body(&records).as_deref(), Some(body));
+    }
+}
+
 fn framed(data: &[u8]) {
     if data.len() < 6 {
         return;
@@ -75,7 +82,7 @@ fuzz_target!(|data: &[u8]| {
     let Some((&pick, body)) = data.split_first() else {
         return;
     };
-    match pick % 9 {
+    match pick % 10 {
         0 => list(body),
         1 => drop(parse_app(body)),
         2 => drop(parse_app_ids(body)),
@@ -84,6 +91,7 @@ fuzz_target!(|data: &[u8]| {
         5 => drop(parse_commerce(body)),
         6 => logo(body),
         7 => drop(parse_readiness(body)),
+        8 => reviews(body),
         _ => framed(body),
     }
 });

@@ -23,6 +23,8 @@ path = "src/main.rs"
 
 [dependencies]
 nonos_ed25519 = { path = "../nonos_ed25519" }
+# The reviews kept and served (abi/review.md).
+nonos_review = { path = "../nonos_review" }
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_marketplace_abi = { path = "../marketplace_abi" }
 nonos_market_proto = { path = "../market_proto" }

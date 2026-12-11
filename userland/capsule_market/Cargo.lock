@@ -201,6 +201,7 @@ dependencies = [
  "nonos_market_proto",
  "nonos_marketplace_abi",
  "nonos_payment_proto",
+ "nonos_review",
  "nonos_secp256k1",
  "nonos_settle_proto",
  "nonos_userland_libc",
@@ -253,6 +254,14 @@ dependencies = [
 [[package]]
 name = "nonos_policy_proto"
 version = "0.3.0"
+
+[[package]]
+name = "nonos_review"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "nonos_ed25519",
+]
 
 [[package]]
 name = "nonos_secp256k1"
