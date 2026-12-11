@@ -40,6 +40,12 @@ src/crypto/
   application/    nonos_signing, certification, vault/
 ```
 
+Not enforced: `nonos_signing::verify_manifest_signature` and
+`get_kernel_public_key` (`src/crypto/application/nonos_signing.rs`) have no
+caller. Capsule and kernel signatures are checked by the admission gate and
+the loader, not here; nothing a boot or a spawn decides passes through this
+module (NKA-2026-063, `scripts/baselines/unreachable.txt`).
+
 ## Key items
 
 | Item | Where | What it does |
