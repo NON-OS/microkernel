@@ -91,7 +91,7 @@ read past the page cache of the host (`cache=none`, O_DIRECT):
 
 | Row | Gate | Area | Status |
 |---|---|---|---|
-| TH-1 | fork under 50 µs with zero copied bytes. The page rule is on main: `src/thought/kv/fork.rs` gives the child a share of each parent page, copying none and allocating none (`userland/kernel_proofs/src/thought_kv/tests.rs`, `isolation_tests.rs`). Open: no kernel caller of `src/thought/kv` yet, so no fork of a running thought, and no timing of a 32k-token fork | kernel | open |
+| TH-1 | fork under 50 µs with zero copied bytes. The page rule is on main: `src/thought/kv/fork.rs` gives the child a share of each parent page, copying none and allocating none (`userland/kernel_proofs/src/thought_kv/tests.rs`, `isolation_tests.rs`). The engine forks a session cache the same way (`userland/tide_engine/src/kv/fork.rs`): the parent frozen and shared by both sides, each writing after the fork point alone (`userland/tide_engine_proofs/src/tests/kv_fork.rs`). `tide-fork` (`userland/tide_bench/src/bin/tide_fork.rs`) forks a 32,768-position cache in the shape of coder-1.5b, 896 MiB of f16 KV: on a 4-vCPU x86-64 cloud guest, this change on 91c0989ed (host run, not booted), best 0.25 µs and worst 23.36 µs over 200 forks, 0 bytes copied. Open: the measurement in the KVM guest and on the 8 GB laptop, and a kernel caller of `src/thought/kv` | kernel | open |
 | TH-2 | 1,000 agents sharing one project prefix | kernel | open |
 | TH-3 | sleep and wake across a reboot with the same next token | kernel | open |
 | TH-4 | a thought moved between two machines mid-task | engine | open |

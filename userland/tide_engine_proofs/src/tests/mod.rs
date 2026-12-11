@@ -54,6 +54,7 @@ mod hibernate_damage;
 mod interactive;
 mod jury;
 mod kv;
+mod kv_fork;
 mod kv_formats;
 mod kv_reserve;
 mod kv_widths;
