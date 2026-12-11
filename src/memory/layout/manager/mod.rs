@@ -18,16 +18,13 @@ mod address;
 mod align;
 mod kaslr_ops;
 mod percpu;
-mod regions;
 mod stack_slots;
 mod state;
 
 pub use address::{in_kernel_space, in_user_space, is_canonical, range, selfref_l4_va};
 pub use align::{align_down, align_up, is_aligned, is_page_aligned};
 pub use kaslr_ops::{
-    apply_kaslr_slide, get_layout, get_slide, is_initialized, kernel_vaddr_to_phys,
-    mmio_window, randomize_layout_from_kaslr, slid_address, slid_range, validate_layout, vm_window,
+    apply_kaslr_slide, get_slide, is_initialized, randomize_layout_from_kaslr, validate_layout,
 };
 pub use percpu::{get_all_stack_regions, get_percpu_region_for};
-pub use regions::{layout_summary, log_kernel_sections, managed_span, region_from_firmware};
 pub use state::{kernel_end, kernel_sections, kernel_start};

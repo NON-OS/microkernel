@@ -15,17 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The KASLR operations of the layout: `apply_kaslr_slide` shifts the heap, VM
-//! and MMIO windows; slid address and range helpers, window queries,
-//! `validate_layout`, `kernel_vaddr_to_phys` and the KASLR randomize call.
+//! and MMIO windows; the slide queries, `validate_layout` and the KASLR
+//! randomize call.
 
 use super::super::constants::*;
 use super::super::error::{LayoutError, LayoutResult};
-use super::super::types::LayoutConfig;
-use super::address::in_kernel_space;
 use super::align::is_page_aligned;
 use super::state::LAYOUT;
 use crate::memory::kaslr;
-use core::ops::Range;
 
 pub fn apply_kaslr_slide(slide: u64) -> LayoutResult<()> {
     if !is_page_aligned(slide) {
@@ -44,21 +41,9 @@ pub fn apply_kaslr_slide(slide: u64) -> LayoutResult<()> {
 pub fn get_slide() -> u64 {
     LAYOUT.read().slide
 }
-pub fn get_layout() -> LayoutConfig {
-    *LAYOUT.read()
-}
 #[inline]
 pub fn is_initialized() -> bool {
     LAYOUT.read().initialized
-}
-#[inline]
-pub fn slid_address(base: u64) -> u64 {
-    base.wrapping_add(LAYOUT.read().slide)
-}
-#[inline]
-pub fn slid_range(base: u64, size: u64) -> Range<u64> {
-    let b = slid_address(base);
-    b..b.saturating_add(size)
 }
 
 pub fn validate_layout() -> LayoutResult<()> {
@@ -93,20 +78,6 @@ pub fn validate_layout() -> LayoutResult<()> {
     Ok(())
 }
 
-pub fn kernel_vaddr_to_phys(vaddr: u64) -> Option<u64> {
-    if !in_kernel_space(vaddr) {
-        return None;
-    }
-    Some(vaddr.wrapping_sub(LAYOUT.read().slide).wrapping_sub(KERNEL_BASE))
-}
-pub fn vm_window() -> (u64, u64) {
-    let layout = LAYOUT.read();
-    (layout.vm_lo, layout.vm_sz)
-}
-pub fn mmio_window() -> (u64, u64) {
-    let layout = LAYOUT.read();
-    (layout.mmio_lo, layout.mmio_sz)
-}
 pub fn randomize_layout_from_kaslr(policy: kaslr::Policy) -> Result<kaslr::Kaslr, LayoutError> {
     match kaslr::init(policy) {
         Ok(k) => {
