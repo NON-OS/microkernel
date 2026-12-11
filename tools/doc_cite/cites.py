@@ -1,0 +1,95 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The code citations of one Markdown page.
+
+Three forms are read, outside fenced code blocks:
+
+  symbol link  [`src/x.rs:42`](../../src/x.rs#L42 "name"), or #L42-L50:
+               the line range must hold the name in the link title; a link
+               whose text is one identifier in backticks, with no title,
+               names that identifier;
+  line cite    `src/x.rs:42` or `src/x.rs:42-50`, repository-rooted, with
+               no symbol (the older form, still checked for range);
+  file ref     [text](../../src/x.rs) or `src/x.rs`: the file must exist.
+
+A path in backticks counts only when its first part is a top-level
+directory of the repository, so a placeholder such as `name.rs` is not a
+citation.
+"""
+import os
+import re
+
+FENCE = re.compile(r"^\s*(```|~~~)")
+LINK = re.compile(r"\[((?:[^\[\]]|\[[^\]]*\])*)\]\(([^)\s]+)(?:\s+\"([^\"]*)\")?\)")
+TICK = re.compile(r"`([A-Za-z0-9_][A-Za-z0-9_./+-]*\.[A-Za-z0-9]+)(?::(\d+)(?:-(\d+))?)?`")
+LINES = re.compile(r"^L(\d+)(?:-L?(\d+))?$")
+SYMBOL = re.compile(r"^`([^`]+)`$")
+CODE_EXT = {".rs", ".py", ".sh", ".toml", ".lean", ".c", ".h", ".S", ".s", ".mk", ".nix", ".json", ".ld", ".go", ".js", ".yml", ".yaml", ".txt", ".tsv", ".csv"}
+
+
+class Cite:
+    """One citation: where it is, what it names, and the form it takes."""
+
+    def __init__(self, page, line, col, form, path, first=None, last=None, symbol=None, raw=""):
+        self.page, self.line, self.col, self.form = page, line, col, form
+        self.path, self.first, self.last, self.symbol, self.raw = path, first, last, symbol, raw
+
+    def where(self):
+        return f"{self.page}:{self.line}"
+
+
+def top_dirs(root):
+    return {d for d in os.listdir(root) if os.path.isdir(os.path.join(root, d)) and not d.startswith(".")}
+
+
+def repo_path(root, page, target):
+    """A link target on `page` as a repository-relative path, or None when
+    it leaves the repository or is not a path."""
+    if re.match(r"^[a-z]+:", target) or target.startswith("#"):
+        return None
+    full = os.path.normpath(os.path.join(root, os.path.dirname(page), target))
+    rel = os.path.relpath(full, root)
+    return None if rel.startswith("..") else rel
+
+
+def page_cites(root, page, text, tops):
+    """Every citation on a page, in order."""
+    out = []
+    fenced = False
+    for n, line in enumerate(text.split("\n"), 1):
+        if FENCE.match(line):
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        spans = []
+        for m in LINK.finditer(line):
+            spans.append(m.span())
+            target = m.group(2)
+            path, _, anchor = target.partition("#")
+            rel = repo_path(root, page, path) if path else None
+            if rel is None or os.path.splitext(rel)[1] not in CODE_EXT:
+                continue
+            lm = LINES.match(anchor)
+            sym = SYMBOL.match(m.group(1).strip())
+            symbol = m.group(3) or (sym.group(1) if sym and not set("/:. ") & set(sym.group(1)) else None)
+            if lm:
+                first = int(lm.group(1))
+                last = int(lm.group(2) or first)
+                out.append(Cite(page, n, m.start(), "symbol" if symbol else "range", rel, first, last, symbol, m.group(0)))
+            else:
+                out.append(Cite(page, n, m.start(), "file", rel, raw=m.group(0)))
+        for m in TICK.finditer(line):
+            if any(a <= m.start() < b for a, b in spans):
+                continue
+            path = m.group(1)
+            if path.split("/")[0] not in tops or "/" not in path:
+                continue
+            if m.group(2):
+                first = int(m.group(2))
+                last = int(m.group(3) or first)
+                out.append(Cite(page, n, m.start(), "line", path, first, last, raw=m.group(0)))
+            else:
+                out.append(Cite(page, n, m.start(), "file", path, raw=m.group(0)))
+    return out
