@@ -25,6 +25,41 @@ SIMULATION INPUT were chosen to show the shape of a curve, nothing more.
 | Bounty reward | Held by the same contract that pays the jury, so a lapse or a failed jury refunds whole |
 | Jury fee, challenge and anchor stake, appeal deposit | Paid by the disputer and paid out to jurors whose seats are bond, so cost and reward are in the unit that can be forfeited |
 
+## Why an ERC-20, and why NOX
+
+The contracts move value only through an ERC-20 `transferFrom` and
+`transfer`, each checked for the amount that arrived (`lib/NoxFlow.sol`).
+That choice, against the alternatives:
+
+- **Against ETH.** Paying in ETH needs payable entry points and a value
+  `call` to pay out, which hands control to the recipient mid-call. An
+  ERC-20 pull moves an exact amount the payer approved, the contract never
+  sends value with a call, and `tools/pull_only.py` holds every way out to
+  `withdrawCredit` and `claimPool` (I4). NOX makes no recipient callback.
+- **Against a stablecoin.** A stablecoin would hold the value of a bond steady,
+  but its issuer can freeze any address, and it ties the work market to
+  money the project has no part in. The Safe of NOX can also freeze and
+  upgrade (THREAT-MODEL X15), so this is not a gain in safety from
+  freezes; it is one governance surface instead of two.
+- **For NOX.** Bonds, prices, fees, stakes and deposits are one unit, so a
+  slash or a forfeit pays the harmed side in what it paid, with no price
+  oracle between them (an oracle would be one more thing to attack). Every
+  NOX the work market holds (the table below) is NOX taken out of
+  circulation while it is held; that is the demand the market makes, and
+  nothing here forecasts its size.
+
+What the choice costs, stated plainly:
+
+- **Price moves the bond.** A bond is a number of NOX, so what it costs in
+  any other money moves with the price of NOX, and with it the cost of jury
+  capture in that money. `minBond` and the caps are timelock parameters for
+  this reason; the timelock 7-day delay applies to them like any other.
+- **Fee exemption is required.** V3_1 charges a fee between non-exempt
+  addresses; every pull refuses an amount that arrives short, so the token
+  Safe must exempt all five contracts before they work (DEPLOY.md step 4).
+- **The token can be paused, blacklisted or upgraded** by its Safe, and
+  nothing in these contracts can prevent it (THREAT-MODEL X15).
+
 ## Where NOX is held
 
 Each line is a formula of what the contracts hold, not an estimate of how
