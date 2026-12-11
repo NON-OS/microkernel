@@ -115,53 +115,8 @@ def capabilities.bits.fold_caps
   := do
   capabilities.bits.fold_caps_loop table bits 0#usize
 
-/-- [nonos_m_capabilities_bits::capabilities::bits::select_caps]: loop body 0:
-    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 53:4-59:5 -/
-@[rust_loop_body]
-def capabilities.bits.select_caps_loop.body
-  (table : Slice capabilities.types.defs.Capability) (bits : Std.U64)
-  (out : alloc.vec.Vec capabilities.types.defs.Capability) (i : Std.Usize) :
-  Result (ControlFlow ((alloc.vec.Vec capabilities.types.defs.Capability) ×
-    Std.Usize) (alloc.vec.Vec capabilities.types.defs.Capability))
-  := do
-  let i1 := Slice.len table
-  if i < i1
-  then
-    let cap ← Slice.index_usize table i
-    let i2 ← capabilities.types.defs.Capability.bit cap
-    let i3 ← lift (bits &&& i2)
-    let out1 ← if i3 != 0#u64
-                 then alloc.vec.Vec.push out cap
-                 else ok out
-    let i4 ← i + 1#usize
-    ok (cont (out1, i4))
-  else ok (done out)
-
-/-- [nonos_m_capabilities_bits::capabilities::bits::select_caps]: loop 0:
-    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 53:4-59:5 -/
-@[rust_loop]
-def capabilities.bits.select_caps_loop
-  (table : Slice capabilities.types.defs.Capability) (bits : Std.U64)
-  (out : alloc.vec.Vec capabilities.types.defs.Capability) (i : Std.Usize) :
-  Result (alloc.vec.Vec capabilities.types.defs.Capability)
-  := do
-  loop
-    (fun (out1, i1) => capabilities.bits.select_caps_loop.body table bits out1
-      i1)
-    (out, i)
-
-/-- [nonos_m_capabilities_bits::capabilities::bits::select_caps]:
-    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 50:0-61:1 -/
-@[reducible]
-def capabilities.bits.select_caps
-  (table : Slice capabilities.types.defs.Capability) (bits : Std.U64) :
-  Result (alloc.vec.Vec capabilities.types.defs.Capability)
-  := do
-  capabilities.bits.select_caps_loop table bits (alloc.vec.Vec.new
-    capabilities.types.defs.Capability) 0#usize
-
 /-- [nonos_m_capabilities_bits::capabilities::bits::caps_to_bits]:
-    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 64:0-66:1
+    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 43:0-45:1
     Visibility: public -/
 def capabilities.bits.caps_to_bits
   (caps : Slice capabilities.types.defs.Capability) : Result Std.U64 := do
@@ -516,7 +471,7 @@ def capabilities.types.defs.Capability.from_bit
                                                                     ok none
 
 /-- [nonos_m_capabilities_bits::capabilities::bits::bits_to_caps]: loop body 0:
-    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 72:4-77:5
+    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 51:4-56:5
     Visibility: public -/
 @[rust_loop_body]
 def capabilities.bits.bits_to_caps_loop.body
@@ -539,7 +494,7 @@ def capabilities.bits.bits_to_caps_loop.body
   else ok (done out)
 
 /-- [nonos_m_capabilities_bits::capabilities::bits::bits_to_caps]: loop 0:
-    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 72:4-77:5
+    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 51:4-56:5
     Visibility: public -/
 @[rust_loop]
 def capabilities.bits.bits_to_caps_loop
@@ -552,7 +507,7 @@ def capabilities.bits.bits_to_caps_loop
     (out, i)
 
 /-- [nonos_m_capabilities_bits::capabilities::bits::bits_to_caps]:
-    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 69:0-79:1
+    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 48:0-58:1
     Visibility: public -/
 @[reducible]
 def capabilities.bits.bits_to_caps
@@ -563,7 +518,7 @@ def capabilities.bits.bits_to_caps
     capabilities.types.defs.Capability) 0#i32
 
 /-- [nonos_m_capabilities_bits::capabilities::bits::has_capability]:
-    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 82:0-84:1
+    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 61:0-63:1
     Visibility: public -/
 def capabilities.bits.has_capability
   (bits : Std.U64) (cap : capabilities.types.defs.Capability) :
@@ -574,7 +529,7 @@ def capabilities.bits.has_capability
   ok (i1 != 0#u64)
 
 /-- [nonos_m_capabilities_bits::capabilities::bits::add_capability]:
-    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 87:0-89:1
+    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 66:0-68:1
     Visibility: public -/
 def capabilities.bits.add_capability
   (bits : Std.U64) (cap : capabilities.types.defs.Capability) :
@@ -584,7 +539,7 @@ def capabilities.bits.add_capability
   ok (bits ||| i)
 
 /-- [nonos_m_capabilities_bits::capabilities::bits::remove_capability]:
-    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 92:0-94:1
+    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 71:0-73:1
     Visibility: public -/
 def capabilities.bits.remove_capability
   (bits : Std.U64) (cap : capabilities.types.defs.Capability) :
@@ -595,7 +550,7 @@ def capabilities.bits.remove_capability
   ok (bits &&& i1)
 
 /-- [nonos_m_capabilities_bits::capabilities::bits::capability_count]:
-    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 97:0-99:1
+    Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 76:0-78:1
     Visibility: public -/
 def capabilities.bits.capability_count
   (bits : Std.U64) : Result Std.Usize := do

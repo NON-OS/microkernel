@@ -167,7 +167,7 @@ def capabilities.bits.fold_caps
   capabilities.bits.fold_caps_loop table bits 0#usize
 
 /-- [nonos_caps::capabilities::bits::has_capability]:
-    Source: 'src/capabilities/../../../../../src/capabilities/bits.rs', lines 82:0-84:1
+    Source: 'src/capabilities/../../../../../src/capabilities/bits.rs', lines 61:0-63:1
     Visibility: public -/
 def capabilities.bits.has_capability
   (bits : Std.U64) (cap : capabilities.types.defs.Capability) :
@@ -178,7 +178,7 @@ def capabilities.bits.has_capability
   ok (i1 != 0#u64)
 
 /-- [nonos_caps::capabilities::bits::add_capability]:
-    Source: 'src/capabilities/../../../../../src/capabilities/bits.rs', lines 87:0-89:1
+    Source: 'src/capabilities/../../../../../src/capabilities/bits.rs', lines 66:0-68:1
     Visibility: public -/
 def capabilities.bits.add_capability
   (bits : Std.U64) (cap : capabilities.types.defs.Capability) :
@@ -188,7 +188,7 @@ def capabilities.bits.add_capability
   ok (bits ||| i)
 
 /-- [nonos_caps::capabilities::bits::remove_capability]:
-    Source: 'src/capabilities/../../../../../src/capabilities/bits.rs', lines 92:0-94:1
+    Source: 'src/capabilities/../../../../../src/capabilities/bits.rs', lines 71:0-73:1
     Visibility: public -/
 def capabilities.bits.remove_capability
   (bits : Std.U64) (cap : capabilities.types.defs.Capability) :

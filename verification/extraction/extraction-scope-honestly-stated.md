@@ -58,8 +58,9 @@ token word and maps each set bit through `Capability::from_bit`.
 `CapsResolveRefinement.lean` proves, on its extraction, that the list is exactly
 the capabilities the word grants, in bit order, so a capability missing from
 `from_bit` would fail `granting_resolves`. The earlier table-driven resolver,
-`select_caps`, is no longer called and its theorems are retired with it. The unsafe hardware glue is out of extraction
-scope by design and remains under Kani and Verus.
+`select_caps`, was deleted with its theorems once nothing called it. The unsafe
+hardware glue is out of extraction scope by design and remains under Kani and
+Verus.
 
 One external definition is provided by hand, as Aeneas prescribes for core
 functions it treats as opaque: `Option::ok_or`, four lines in

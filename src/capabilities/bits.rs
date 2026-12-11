@@ -39,27 +39,6 @@ pub(crate) fn fold_caps(table: &[Capability], bits: u64) -> u64 {
     acc
 }
 
-/// The capabilities of `table` that `bits` grants, in table order.
-///
-/// The one place the kernel turns a token word back into capabilities. A
-/// capability missing from the table it is handed resolves to nothing here and
-/// nothing anywhere else notices, which is where `ForeignExec` spent a release.
-/// `granting_resolves` in `verification/extraction/lean/NonosExtraction` is the
-/// theorem that rules that out, and it is stated about this function.
-#[inline]
-pub(crate) fn select_caps(table: &[Capability], bits: u64) -> Vec<Capability> {
-    let mut out = Vec::new();
-    let mut i = 0;
-    while i < table.len() {
-        let cap = table[i];
-        if bits & cap.bit() != 0 {
-            out.push(cap);
-        }
-        i += 1;
-    }
-    out
-}
-
 #[inline]
 pub fn caps_to_bits(caps: &[Capability]) -> u64 {
     fold_caps(caps, 0)
