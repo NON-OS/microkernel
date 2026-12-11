@@ -12,19 +12,17 @@ import sys
 import boa
 import pytest
 
+import shield_kit as K
 from conftest import HERE, load
 
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 import shield_plan  # noqa: E402
 
-ROOT = "0x" + "00" * 31 + "07"
-
-
 def config(**kw):
     v = load("shield_verifier_stub.vy")
     nox = load("token.vy", 0)
     cfg = {"chain_id": 11155111, "deployer": "0x" + "ab" * 20, "nonce": 3, "verifier": v.address,
-           "verifier_code": "0x" + boa.env.get_code(v.address).hex(), "token": nox.address, "empty_root": ROOT}
+           "verifier_code": "0x" + boa.env.get_code(v.address).hex(), "token": nox.address}
     cfg.update(kw)
     return cfg
 
@@ -40,7 +38,7 @@ def test_plan_deploys_what_it_predicts():
     assert shield_plan.self_check(p, boa.env.get_code(addr))
     pool = load_at(addr)
     assert pool.VERIFIER() == cfg["verifier"] and pool.TOKEN() == cfg["token"]
-    assert pool.EMPTY_ROOT() == bytes.fromhex(ROOT[2:]) and pool.count() == 0
+    assert pool.EMPTY_ROOT() == K.EMPTY_ROOT and pool.count() == 0
     assert not shield_plan.self_check(p, boa.env.get_code(addr) + b"\0")
 
 
@@ -49,9 +47,7 @@ def load_at(addr):
 
 
 @pytest.mark.parametrize("bad,reason", [
-    ({"empty_root": "0x" + "00" * 32}, "zero"),
-    ({"empty_root": "0x" + "ff" * 32}, "canonical"),
-    ({"empty_root": "0x07"}, "32 bytes"),
+    ({"verifier": "0x07"}, "20 bytes"),
     ({"verifier_code": "0x"}, "empty"),
     ({"token": "0x1234"}, "20 bytes"),
     ({"nonce": -1}, "nonce"),

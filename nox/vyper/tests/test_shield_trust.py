@@ -31,7 +31,7 @@ def test_only_settle_and_claim_change_state():
     assert changing == {"settle", "claim"}
     assert not any(e["type"] in ("fallback", "receive") for e in entries), "nothing receives ETH outside settle"
     ctor = next(e for e in entries if e["type"] == "constructor")
-    assert [i["name"] for i in ctor["inputs"]] == ["verifier", "verifier_codehash", "token", "empty_root"]
+    assert [i["name"] for i in ctor["inputs"]] == ["verifier", "verifier_codehash", "token"]
 
 
 def test_no_entry_is_restricted_to_a_caller():
@@ -65,3 +65,25 @@ def test_one_user_alone():
     assert boa.env.get_balance("0x" + out.hex()) == 4 * 10**6 * U
     assert nox.balanceOf("0x" + out.hex()) == 10**6 * U
     assert pool.count() == 24
+
+
+def test_honest_roots_rebuild_from_the_records_alone():
+    """Records whose new roots are the Poseidon2 inserts of their commitments,
+    settled one by one; the tree recomputed from the records alone gives every
+    root the pool holds, the empty root first."""
+    import shield_poseidon as pos
+    nox = load("token.vy", 0)
+    pool, _ = K.deploy(nox)
+    boa.env.set_balance(boa.env.eoa, 10**24)
+    honest, sent = pos.Tree(), []
+    for _ in range(5):
+        cms = [K.word() for _ in range(3)]
+        raw = bytearray(K.record(pool))
+        raw[160:256] = b"".join(cms)
+        raw[64:96] = honest.insert(*cms)
+        K.settle(pool, bytes(raw))
+        sent.append(bytes(raw))
+    tree = pos.Tree()
+    assert pool.root(0) == tree.root()
+    for i, raw in enumerate(sent):
+        assert pool.root(i + 1) == tree.insert(raw[160:192], raw[192:224], raw[224:256])

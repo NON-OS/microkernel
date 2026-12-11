@@ -9,10 +9,10 @@ deploys, and holds no key. From a configuration:
 
   {"chain_id": 11155111, "deployer": "0x...", "nonce": 7,
    "verifier": "0x...", "verifier_code": "0x<its runtime code>",
-   "token": "0x<NOX v2>", "empty_root": "0x<Poseidon2 empty root>"}
+   "token": "0x<NOX v2>"}
 
 it compiles NoxShieldPool with the pinned vyper, checks the configuration
-(the empty root canonical and not zero, the code of the verifier given in full),
+(addresses well formed, the code of the verifier given in full),
 builds the unsigned deployment transaction and predicts the address of the pool,
 then dry-runs the constructor on a local EVM with the code of the verifier placed
 at its address, so a constructor that would refuse is caught before
@@ -32,7 +32,6 @@ from eth_utils import keccak, to_checksum_address
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SRC = os.path.join(ROOT, "src")
-P = 2**64 - 2**32 + 1
 
 
 class PlanError(ValueError):
@@ -58,12 +57,6 @@ def _bytes(hexstr, n=None, what="value"):
 
 def check(cfg):
     """The configuration, refused where it could not be what it claims."""
-    root = _bytes(cfg["empty_root"], 32, "empty_root")
-    x = int.from_bytes(root, "big")
-    if x == 0:
-        raise PlanError("empty_root is zero: use the Poseidon2 empty root NON-OS/STARKs publishes")
-    if any((x >> (64 * i)) & (2**64 - 1) >= P for i in range(4)):
-        raise PlanError("empty_root is not a canonical Goldilocks word")
     code = _bytes(cfg["verifier_code"], what="verifier_code")
     if not code:
         raise PlanError("verifier_code is empty")
@@ -71,13 +64,13 @@ def check(cfg):
         _bytes(cfg[k], 20, k)
     if not isinstance(cfg["nonce"], int) or cfg["nonce"] < 0:
         raise PlanError("nonce must be a non-negative integer")
-    return root, code
+    return code
 
 
 def plan(cfg):
-    root, code = check(cfg)
+    code = check(cfg)
     verifier, token = to_checksum_address(cfg["verifier"]), to_checksum_address(cfg["token"])
-    args = encode(["address", "bytes32", "address", "bytes32"], [verifier, keccak(code), token, root])
+    args = encode(["address", "bytes32", "address"], [verifier, keccak(code), token])
     data = compiled("bytecode") + args
     pool = address_at(to_checksum_address(cfg["deployer"]), cfg["nonce"])
     out = {
@@ -89,7 +82,6 @@ def plan(cfg):
         "verifier": verifier,
         "verifier_codehash": "0x" + keccak(code).hex(),
         "token": token,
-        "empty_root": "0x" + root.hex(),
     }
     dry_run(out, code)
     return out
@@ -113,14 +105,13 @@ def dry_run(out, verifier_code):
 
 def self_check(p, code):
     """True when the code at the address of the pool is exactly the planned
-    runtime code followed by its three immutables (verifier, token, empty
-    root), each a 32-byte word, as vyper lays them out."""
+    runtime code followed by its two immutables (verifier, token), each a
+    32-byte word, as vyper lays them out."""
     runtime = bytes.fromhex(p["runtime"][2:])
     tail = code[len(runtime):]
     words = {tail[i : i + 32] for i in range(0, len(tail), 32)}
-    want = {bytes(12) + bytes.fromhex(p["verifier"][2:]), bytes(12) + bytes.fromhex(p["token"][2:]),
-            bytes.fromhex(p["empty_root"][2:])}
-    return code[: len(runtime)] == runtime and len(tail) == 96 and words == want
+    want = {bytes(12) + bytes.fromhex(p["verifier"][2:]), bytes(12) + bytes.fromhex(p["token"][2:])}
+    return code[: len(runtime)] == runtime and len(tail) == 64 and words == want
 
 
 if __name__ == "__main__":

@@ -23,11 +23,13 @@ with its own transfers, so it never strands it
 **Everything from chain data.** A wallet holding only an Ethereum node
 rebuilds the whole history of the pool: it reads each `Transfer` event, fetches
 the calldata of that transaction, checks the record against the hash the event
-carries, and from the records rebuilds every root in the ring, the count,
-the spent nullifiers and every note ciphertext. Run on a local node from a
-fresh start (`tests/test_shield_fork.py`,
-`test_fresh_sync_from_chain_data_alone`). Recomputing the Poseidon2 tree
-itself from the commitments follows NON-OS/STARKs' published reference.
+carries, and from the records rebuilds the Poseidon2 note tree itself, with
+every root equal to those of the pool, the count, the spent nullifiers and every
+note ciphertext. Run on a local node from a fresh start
+(`tests/test_shield_fork.py`, `test_fresh_sync_from_chain_data_alone`), and
+on the local EVM (`tests/test_shield_trust.py`,
+`test_honest_roots_rebuild_from_the_records_alone`), with NON-OS/STARKs'
+Poseidon2 reference (`tests/shield_poseidon.py`).
 
 **What the network still sees** is set out in [privacy](privacy.md): the
 account that sends, and its network address unless it sends over Tor or

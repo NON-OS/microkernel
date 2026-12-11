@@ -5,7 +5,9 @@
 """
 @title The shielded pool note-tree roots
 @notice root_k is the Poseidon2 root of the note tree after k transfers;
-        root_0 is that of the empty tree, fixed at deployment. Each transfer
+        root_0 is that of the empty tree: Poseidon2 over Goldilocks, width 8, x^7,
+        node(l, r) the first four lanes of perm(l || r), the zero leaf
+        [0, 0, 0, 0], height 32 (NON-OS/STARKs spec/poseidon2, 2320fd7). Each transfer
         proof shows its own insert takes root_n to root_n+1, with n the
         the count of the pool, so the pool computes no hash: it keeps root_k for
         k >= 1 in slot k mod 8192 of a ring and accepts a membership root
@@ -15,14 +17,12 @@
 
 RING: constant(uint256) = 8192
 
+# Limbs [13801854615941097936, 15181423310588834650, 6955463522302483544,
+# 1844919903598424195], low first, written BE64(l3) .. BE64(l0).
+EMPTY_ROOT: public(constant(bytes32)) = 0x199a78e0a50830836086c538cf06dc58d2af4010fc7b735abf8a09a5d8c129d0
+
 ring: HashMap[uint256, bytes32]
 count: public(uint256)
-EMPTY_ROOT: public(immutable(bytes32))
-
-
-@deploy
-def __init__(empty_root: bytes32):
-    EMPTY_ROOT = empty_root
 
 
 @internal

@@ -14,6 +14,6 @@ numbered, with what bounds it.
 | G-2 | A fork reprices gas past the payout bounds | the bounds' margin; a refused payout is credited, not lost |
 | L-1 | Racing senders make transfers revert as stale on a busy pool | the stale check runs first and is cheap; the wallet re-proves against the new root |
 | L-2 | A root leaves the window before the proof lands | 8,191 transfers of window, visible before proving; re-prove |
-| D-1 | The deployer passes a `root_0` of a tree already holding notes | check the deployment against the published empty root; a constant once NON-OS/STARKs publishes it |
+| D-1 | The deployer points the pool at a verifier other than NON-OS/STARKs' build | the code hash is fixed at deployment and readable; compare it with the reproducible build before using the pool |
 | D-2 | A bug cannot be patched | audits; a new pool otherwise ([no admin](admin.md)) |
 | C-1 | The tree fills (2^30 transfers) | a new pool |

@@ -68,8 +68,10 @@ In this order; any failure reverts the whole transaction:
 
 ## Roots
 
-`root_0` is the root of the empty Poseidon2 tree, fixed at deployment and
-checked canonical. The proof of each transfer shows its own insertion of the
+`root_0` is the root of the empty Poseidon2 tree, a constant in
+`src/shield_ring.vy`: Poseidon2 over Goldilocks, width 8, x^7, node(l, r)
+the first four lanes of perm(l || r), the zero leaf [0, 0, 0, 0], height 32
+(NON-OS/STARKs `spec/poseidon2`; `tests/vectors/poseidon2`). The proof of each transfer shows its own insertion of the
 subtree `[cm0, cm1, cm2, 0]` at position `n` takes `R_old` to `R'`; the pool
 computes no tree hash. A root stays usable for exactly the next 8,191
 transfers; a wallet sees the window before it proves.

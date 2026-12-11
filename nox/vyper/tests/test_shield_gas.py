@@ -55,7 +55,7 @@ def build(patches):
 
 def steady_execution(path, verifier, withdraw=False):
     nox = load("token.vy", 0)
-    pool = boa.load(path, verifier.address, keccak(boa.env.get_code(verifier.address)), nox.address, K.EMPTY_ROOT)
+    pool = boa.load(path, verifier.address, keccak(boa.env.get_code(verifier.address)), nox.address)
     boa.env.set_balance(boa.env.eoa, 10**24)
     boa.env.set_balance(pool.address, 10**24)
     boa.env.set_storage(pool.address, 1, C0)

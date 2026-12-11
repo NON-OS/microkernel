@@ -27,6 +27,7 @@ from eth_hash.auto import keccak
 from eth_utils import to_checksum_address
 
 import shield_kit as K
+import shield_poseidon as pos
 import shield_record as sr
 from conftest import HERE
 
@@ -105,8 +106,8 @@ def test_lone_transfer_end_to_end(node):
     nox = node.deploy(os.path.join(K.SRC, "NoxToken.vy"), ["string", "string", "uint8", "uint256", "address"],
                       ["NOX", "NOX", 18, SUPPLY, me])
     codehash = keccak(bytes.fromhex(node.rpc("eth_getCode", v, "latest")[2:]))
-    pool = node.deploy(os.path.join(K.SRC, "NoxShieldPool.vy"), ["address", "bytes32", "address", "bytes32"],
-                       [v, codehash, nox, K.EMPTY_ROOT])
+    pool = node.deploy(os.path.join(K.SRC, "NoxShieldPool.vy"), ["address", "bytes32", "address"],
+                       [v, codehash, nox])
     assert node.call(nox, "totalSupply()", [], [], ["uint256"])[0] == SUPPLY
     roots = [K.EMPTY_ROOT]
     pool_b, me_b, tok = bytes.fromhex(pool[2:]), bytes.fromhex(me[2:]), bytes.fromhex(nox[2:])
@@ -141,23 +142,26 @@ def test_lone_transfer_end_to_end(node):
 
 
 def test_fresh_sync_from_chain_data_alone(node):
-    """A wallet with nothing but the node rebuilds every record, the ring of
-    roots and the spent set from the pool logs and the transactions'
-    calldata, each record checked against the hash its event carries. The
-    Poseidon2 recomputation of the tree follows NON-OS/STARKs' reference."""
+    """A wallet with nothing but the node rebuilds every record, the spent set
+    and the Poseidon2 note tree itself from the pool logs and the
+    transactions' calldata, each record checked against the hash its event
+    carries, and every root it computes equal to those of the pool."""
     me = node.acct.address
     v = node.deploy(os.path.join(HERE, "harness", "shield_verifier_stub.vy"), [], [])
     codehash = keccak(bytes.fromhex(node.rpc("eth_getCode", v, "latest")[2:]))
     nox = node.deploy(os.path.join(K.SRC, "NoxToken.vy"), ["string", "string", "uint8", "uint256", "address"],
                       ["NOX", "NOX", 18, SUPPLY, me])
-    pool = node.deploy(os.path.join(K.SRC, "NoxShieldPool.vy"), ["address", "bytes32", "address", "bytes32"],
-                       [v, codehash, nox, K.EMPTY_ROOT])
+    pool = node.deploy(os.path.join(K.SRC, "NoxShieldPool.vy"), ["address", "bytes32", "address"],
+                       [v, codehash, nox])
     pool_b, me_b, roots, sent = bytes.fromhex(pool[2:]), bytes.fromhex(me[2:]), [K.EMPTY_ROOT], []
+    honest = pos.Tree()
     for k in range(6):
         n = len(roots) - 1
         kw = {"amount_in": 10**9, "counterparty": me_b} if k == 0 else {}
-        rec = sr.encode({"insert_index": n, "root_index": max(0, n - 2), "new_root": K.word(), "nf0": K.word(),
-                         "nf1": K.word(), "cm0": K.word(), "cm1": K.word(), "cm2": K.word(), "fee": 0, "tip": 0,
+        cms = [K.word(), K.word(), K.word()]
+        rec = sr.encode({"insert_index": n, "root_index": max(0, n - 2), "new_root": honest.insert(*cms),
+                         "nf0": K.word(), "nf1": K.word(), "cm0": cms[0], "cm1": cms[1], "cm2": cms[2],
+                         "fee": 0, "tip": 0,
                          "amount_in": 0, "amount_out": 0, "asset": bytes(20), "counterparty": bytes(20),
                          "notes": os.urandom(sr.NOTES), **kw})
         words = sr.public_words(rec, node.chain_id, pool_b, me_b, roots[n], roots[max(0, n - 2)])
@@ -178,6 +182,10 @@ def test_fresh_sync_from_chain_data_alone(node):
         rebuilt.append(record)
         rebuilt_roots.append(record[64:96])
     assert rebuilt == sent
+    tree = pos.Tree()
+    assert tree.root() == rebuilt_roots[0]
+    for i, record in enumerate(rebuilt):
+        assert tree.insert(record[160:192], record[192:224], record[224:256]) == rebuilt_roots[i + 1]
     count = node.call(pool, "count()", [], [], ["uint256"])[0]
     assert count == len(rebuilt)
     for i in range(count + 1):

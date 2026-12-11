@@ -12,7 +12,7 @@ do, and what stops it.
 | A token holder | approve and deposit NOX | deposit another token: the asset must be ETH or the NOX fixed at deployment |
 | The submitter of a deposit | deposit its own funds | deposit those of someone else: the counterparty must be the sender, and ETH sent must equal the deposit |
 | A re-entering contract | call back during a payout | re-enter `settle` or `claim`: both hold the reentrancy lock; payouts come after every state change |
-| The deployer | choose the verifier, token and empty root | change anything afterwards: no owner, setter, pause or upgrade. The choices are checkable: the verifier by its code hash against NON-OS/STARKs' build, the empty root against the Poseidon2 reference, the token against the deployment of NOX v2 (see [no admin](admin.md)) |
+| The deployer | choose the verifier and the token | change anything afterwards: no owner, setter, pause or upgrade; the empty root is a constant. The choices are checkable: the verifier by its code hash against NON-OS/STARKs' build, the token against the deployment of NOX v2 (see [no admin](admin.md)) |
 | A broken proof system | accept a false statement | nothing the pool can catch; soundness is NON-OS/STARKs' bound, at least 100 provable bits per layer (risk S-1) |
 | A node or RPC | censor, delay, lie about state | settle a false transfer: the pool checks on chain; a lie costs the user a failed proof, not funds |
 

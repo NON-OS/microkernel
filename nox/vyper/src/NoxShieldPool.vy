@@ -8,8 +8,8 @@
         record, one transparent proof and one transaction, sent by anyone
         who holds the proof, from any account: no relayer, operator or
         trusted setup (docs/security/private-transfers.md). No owner,
-        pause, upgrade or setter; the verifier (pinned by code hash), the
-        token and the root of the empty tree are fixed at deployment.
+        pause, upgrade or setter; the verifier (pinned by code hash) and the
+        token are fixed at deployment, the root of the empty tree in the source.
 """
 
 import shield_record as sr
@@ -42,12 +42,10 @@ TOKEN: public(immutable(address))
 
 
 @deploy
-def __init__(verifier: address, verifier_codehash: bytes32, token: address, empty_root: bytes32):
+def __init__(verifier: address, verifier_codehash: bytes32, token: address):
     assert verifier.codehash == verifier_codehash, "verifier code"
-    sr.field_ok(empty_root)
     VERIFIER = verifier
     TOKEN = token
-    ring.__init__(empty_root)
 
 
 @external

@@ -43,14 +43,22 @@ def test_deployment(env):
     assert pool.root(0) == K.EMPTY_ROOT and pool.EMPTY_ROOT() == K.EMPTY_ROOT
 
 
-def test_deployment_refuses_other_verifier_code_and_a_bad_root(env):
+def test_deployment_refuses_other_verifier_code(env):
     nox, _ = env
     v = load("shield_verifier_stub.vy")
-    path = os.path.join(K.SRC, "NoxShieldPool.vy")
     with boa.reverts("verifier code"):
-        boa.load(path, v.address, b"\x01" * 32, nox.address, K.EMPTY_ROOT)
-    with boa.reverts("field word"):
-        boa.load(path, v.address, keccak(boa.env.get_code(v.address)), nox.address, b"\xff" * 32)
+        boa.load(os.path.join(K.SRC, "NoxShieldPool.vy"), v.address, b"\x01" * 32, nox.address)
+
+
+def test_the_empty_root_is_the_poseidon2_reference():
+    """root_0 is a constant: NON-OS/STARKs' Poseidon2 empty tree at height 32."""
+    import shield_poseidon as pos
+    pos.check_vectors()
+    nox = load("token.vy", 0)
+    pool, _ = K.deploy(nox)
+    assert pool.EMPTY_ROOT() == pos.to_word(pos.ZEROS[32]) == pool.root(0)
+    assert pos.from_word(pool.EMPTY_ROOT()) == [13801854615941097936, 15181423310588834650,
+                                                 6955463522302483544, 1844919903598424195]
 
 
 def test_eth_deposit_transfer_withdrawal(env):

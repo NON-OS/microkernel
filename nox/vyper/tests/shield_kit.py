@@ -9,14 +9,14 @@ import os
 import boa
 from eth_hash.auto import keccak
 
+import shield_poseidon as pos
 import shield_record as sr
 from conftest import HERE, load
 
 SRC = os.path.join(HERE, "..", "src")
 EMPTY = "0x" + "00" * 20
-# A canonical Goldilocks word standing in for the Poseidon2 empty-tree root
-# until NON-OS/STARKs publishes it.
-EMPTY_ROOT = bytes(32)
+# The root of the Poseidon2 empty tree, from the reference: the constant of the pool.
+EMPTY_ROOT = pos.to_word(pos.ZEROS[32])
 
 
 def word():
@@ -24,10 +24,10 @@ def word():
     return b"".join((int.from_bytes(os.urandom(8), "big") % sr.P).to_bytes(8, "big") for _ in range(4))
 
 
-def deploy(token, verifier=None, empty_root=EMPTY_ROOT):
+def deploy(token, verifier=None):
     v = verifier or load("shield_verifier_stub.vy")
     pool = boa.load(os.path.join(SRC, "NoxShieldPool.vy"), v.address, keccak(boa.env.get_code(v.address)),
-                    token.address, empty_root)
+                    token.address)
     return pool, v
 
 
