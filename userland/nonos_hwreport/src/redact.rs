@@ -21,10 +21,14 @@
 //! one value could leave a fragment of another. Every other line keeps its
 //! words, with each value shaped like a MAC, an IP address, a UUID or a long
 //! hex or decimal run masked, and any byte outside printable ASCII replaced.
+//! Drop a line with eight or more nonprintable bytes before writing any of it.
 
 use crate::redact_shapes::value_at;
 use crate::redact_words::names_private;
 use crate::sink::Sink;
+
+/// Bytes outside printable ASCII that make a line binary.
+const BINARY: usize = 8;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Scrubbed {
@@ -36,7 +40,8 @@ pub enum Scrubbed {
 /// written for a dropped line. A value is looked for at every byte, so one
 /// glued to a word ("ip10.0.2.15") is masked as surely as one standing alone.
 pub fn scrub(line: &[u8], max: usize, out: &mut Sink) -> Scrubbed {
-    if names_private(line) {
+    let unprintable = line.iter().filter(|b| !(0x20..0x7f).contains(*b)).take(BINARY).count();
+    if names_private(line) || unprintable >= BINARY {
         return Scrubbed::Dropped;
     }
     let start = out.len();

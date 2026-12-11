@@ -21,7 +21,8 @@ fn hex(b: u8) -> bool {
 }
 
 /// A run of hex, colons and dots with seven colons or a "::" (IPv6), or a
-/// run of twelve or more hex digits (a key, digest, serial or address).
+/// run of twelve or more hex digits (a key, digest, serial or address), or
+/// an encoded one (base64_at), whichever is longer.
 pub(crate) fn run_at(line: &[u8], i: usize) -> usize {
     let v6 = line[i..].iter().take_while(|b| hex(**b) || **b == b':' || **b == b'.').count();
     let w = &line[i..i + v6];
@@ -30,8 +31,22 @@ pub(crate) fn run_at(line: &[u8], i: usize) -> usize {
         return v6;
     }
     let digits = line[i..].iter().take_while(|b| hex(**b)).count();
-    if digits >= 12 {
-        digits
+    let digits = if digits >= 12 { digits } else { 0 };
+    digits.max(base64_at(line, i))
+}
+
+/// A long encoded run, including the URL alphabet and trailing padding.
+fn base64_at(line: &[u8], i: usize) -> usize {
+    let encoded = |b: &u8| b.is_ascii_alphanumeric() || matches!(*b, b'+' | b'/' | b'-' | b'_');
+    let bytes = &line[i..];
+    let payload = bytes.iter().take_while(|b| encoded(b)).count();
+    if payload == 0 {
+        return 0;
+    }
+    let padding = bytes[payload..].iter().take_while(|b| **b == b'=').count();
+    let size = payload + padding;
+    if size >= 20 {
+        size
     } else {
         0
     }

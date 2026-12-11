@@ -20,9 +20,13 @@ use nonos_hwreport::redact::{scrub, Scrubbed};
 use nonos_hwreport::sink::Sink;
 
 pub fn run(line: &str) -> Option<String> {
+    run_bytes(line.as_bytes())
+}
+
+pub fn run_bytes(line: &[u8]) -> Option<String> {
     let mut buf = [0u8; 512];
     let mut out = Sink::new(&mut buf);
-    match scrub(line.as_bytes(), 235, &mut out) {
+    match scrub(line, 235, &mut out) {
         Scrubbed::Dropped => None,
         Scrubbed::Kept => Some(String::from_utf8(out.written().to_vec()).unwrap()),
     }

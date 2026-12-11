@@ -37,7 +37,22 @@ fn a_line_that_names_something_personal_is_dropped_whole() {
         "PSK cached",
         "hwaddr is",
         "wwn 5000",
+        "-----BEGIN CERTIFICATE-----",
+        "[TPM] EK cert read",
+        "aik loaded",
+        "ekpub follows",
+        "certificate chain",
     ] {
         assert_eq!(run(line), None, "{line}");
+    }
+}
+
+#[test]
+fn a_line_of_binary_is_dropped_whole() {
+    let mut der = vec![0x30, 0x82, 0x01, 0x0a];
+    der.extend((0u8..=255).step_by(7));
+    let quote = [&[0xffu8, b'T', b'C', b'G', 0x80, 0x18][..], &[0x00; 6], b"abc"].concat();
+    for line in [der, quote, b"\x01\x02\x03\x04\x05\x06\x07\x08".to_vec()] {
+        assert_eq!(crate::scrub_run::run_bytes(&line), None, "{line:?}");
     }
 }

@@ -30,11 +30,17 @@ fn every_shape_of_value_is_masked_wherever_it_sits() {
         ("v6 fe80::5054:ff:fe12:3456 up", "v6 <x> up"),
         ("full 2001:0db8:0000:0000:0000:0000:0000:0001", "full <x>"),
         ("disk 123e4567-e89b-12d3-a456-426614174000", "disk <x>"),
-        ("key 0xdeadbeefcafebabe1234", "key 0x<x>"),
+        ("key 0xdeadbeefcafebabe1234", "key <x>"),
         ("va ffff800000123456 mapped", "va <x> mapped"),
         ("bare 525400123456", "bare <x>"),
         ("id 356938035643809", "id <x>"),
         ("then hex aa:bb:cc:dd:ee:ff0", "then hex <x>0"),
+        ("word:ABCDEFGHIJKLMNOPQRST", "word:<x>"),
+        ("token:abcdefghijklmnopqrst", "token:<x>"),
+        ("url:A_b-cDeF_G-hIjKl_M-n", "url:<x>"),
+        ("short:abcdefghijklmnopqrs", "short:abcdefghijklmnopqrs"),
+        ("b64 MIIBszCCAVmgAwIBAgIU+/ab== end", "b64 <x> end"),
+        ("glued:QUJDREVGR0hJSktMTU5PUFFS.", "glued:<x>."),
     ];
     for (line, want) in masked {
         assert_eq!(run(line).as_deref(), Some(want), "{line}");
