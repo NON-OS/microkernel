@@ -44,6 +44,7 @@ WILD_AT = 2
 # each one a capsule may reach is named.
 NAMED_ROOTS = {"net"}
 LITERAL = re.compile(rb'"([a-z][a-z0-9_.-]*)"')
+MOUNT = re.compile(rb'#\[path\s*=\s*"([^"]+\.rs)"\]')
 LINE = re.compile(r"^CAPSULE_IPC_PEERS\s*:=(.*)$", re.M)
 
 
@@ -54,13 +55,30 @@ def names():
 
 def literals(root):
     """Every lowercase string literal in the .rs files under `root`, tests
-    left out."""
-    out = set()
+    left out, and in every file one of them mounts by `#[path = "..."]`.
+    The compositor mounts the kernel display table that way
+    (src/services/registry/displays.rs); its names were missed, its list
+    left out driver.virtio_gpu0, the lookup was refused, and every image
+    went black after the splash."""
+    out, seen = set(), set()
     for d, _, files in os.walk(root):
         for f in files:
             if f.endswith(".rs") and "test" not in f:
-                with open(os.path.join(d, f), "rb") as fh:
-                    out |= {m.decode() for m in LITERAL.findall(fh.read())}
+                out |= file_literals(os.path.join(d, f), seen)
+    return out
+
+
+def file_literals(path, seen):
+    """The literals of one file and of each file it mounts by path."""
+    path = os.path.normpath(path)
+    if path in seen or not os.path.isfile(path):
+        return set()
+    seen.add(path)
+    with open(path, "rb") as fh:
+        text = fh.read()
+    out = {m.decode() for m in LITERAL.findall(text)}
+    for m in MOUNT.findall(text):
+        out |= file_literals(os.path.join(os.path.dirname(path), m.decode()), seen)
     return out
 
 

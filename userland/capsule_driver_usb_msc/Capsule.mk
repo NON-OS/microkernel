@@ -17,5 +17,5 @@ CAPSULE_REPLY_ENDPOINT   := reply:4225:endpoint.4294967315
 # Debug deliberately absent: bulk transfer payloads stay off the serial surface.
 CAPSULE_REQUIRED_CAPS    := 0x19
 
-CAPSULE_IPC_PEERS        := app.browser app.terminal net.dns net.sockets power tool.tokei vfs_pool
+CAPSULE_IPC_PEERS        := app.browser app.terminal driver.* net.dns net.sockets power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

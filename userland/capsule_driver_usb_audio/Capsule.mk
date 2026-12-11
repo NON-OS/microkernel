@@ -25,5 +25,5 @@ CAPSULE_REQUIRED_CAPS    := 0x18
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/usb_audio_capsule
 
-CAPSULE_IPC_PEERS        := app.browser app.terminal net.dns net.sockets power tool.tokei vfs_pool
+CAPSULE_IPC_PEERS        := app.browser app.terminal driver.* net.dns net.sockets power tool.tokei vfs_pool
 include nonos-mk/capsule.mk
