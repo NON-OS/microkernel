@@ -449,6 +449,10 @@
       "target": "igb_rx"
     },
     {
+      "crate": "userland/igb_proofs",
+      "target": "igb_rx_reply"
+    },
+    {
       "crate": "userland/igc_proofs",
       "target": "igc_rx"
     },

@@ -1,8 +1,9 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 #
-# Fuzz target for the igb receive path: the advanced RX write-back and the
-# buffers the part fills, read by the consume of the driver and take_batch.
+# Fuzz targets for the igb receive path: the advanced RX write-back and the
+# buffers the part fills, read by the consume of the driver and take_batch,
+# and handed to a caller by its OP_RX_PACKET handler.
 [package]
 name = "igb_proofs-fuzz"
 version = "0.0.0"
@@ -15,10 +16,19 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 igb_proofs = { path = "..", features = ["fuzzing"] }
+nonos_devmodel = { path = "../../nonos_devmodel" }
+nonos_libc = { package = "igb_proofs_libc_shim", path = "../libc_shim" }
 
 [[bin]]
 name = "igb_rx"
 path = "fuzz_targets/igb_rx.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "igb_rx_reply"
+path = "fuzz_targets/igb_rx_reply.rs"
 test = false
 doc = false
 bench = false

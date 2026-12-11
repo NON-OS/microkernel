@@ -57,7 +57,9 @@ name = "igb_proofs-fuzz"
 version = "0.0.0"
 dependencies = [
  "igb_proofs",
+ "igb_proofs_libc_shim",
  "libfuzzer-sys",
+ "nonos_devmodel",
 ]
 
 [[package]]
