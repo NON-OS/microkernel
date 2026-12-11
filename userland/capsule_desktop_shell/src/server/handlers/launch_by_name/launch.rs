@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! OP_LAUNCH: one label, opened or brought forward, answered with what it
-//! came to and the words of the shell. A launch that opens nothing says the same
+//! came to and the shell's words. A launch that opens nothing says the same
 //! line on the screen as in the reply.
 
 use alloc::vec::Vec;
@@ -34,9 +34,6 @@ pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, body: &[u8], tx
         let _ = respond::status(sender_pid, req, E_PERM, tx);
         return;
     }
-    // Typed by a person in a Terminal window (sender.rs checks the window):
-    // the app it opens may take focus. The grant names only that app.
-    crate::state::person_input::pressed(nonos_libc::mk_uptime_ms());
     let Ok(label) = read_launch_request(body) else {
         let _ = respond::status(sender_pid, req, E_INVAL, tx);
         return;

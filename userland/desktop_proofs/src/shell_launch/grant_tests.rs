@@ -13,42 +13,43 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The shell grants an app focus at the window manager only just after a
-//! person press (capsule_desktop_shell state/person_input.rs), and only
-//! right before it wakes or starts that app.
+//! The shell grants an app focus at the window manager only while it handles
+//! the press of a person, once per press (capsule_desktop_shell
+//! state/person_input.rs): no grant outside a press, none after it ends, a
+//! second open in the same press gets none, and no request from another
+//! process (open-with, the launch of a Terminal) can find a press armed. The
+//! token is per process, so one test alone drives it.
 
-use super::person_input::{recent_after, PERSON_MS};
+use super::person_input::{press_begins, press_ends, take};
 
 const FRAME: &str = include_str!("../../../capsule_desktop_shell/src/server/input/frame.rs");
 const GRANT: &str = include_str!("../../../capsule_desktop_shell/src/wm_client/focus_grant.rs");
-const FOCUS: &str =
-    include_str!("../../../capsule_desktop_shell/src/server/handlers/launcher_request/focus.rs");
-const OUTCOME: &str =
-    include_str!("../../../capsule_desktop_shell/src/server/handlers/launcher_request/outcome.rs");
+const LAUNCH: &str =
+    include_str!("../../../capsule_desktop_shell/src/server/handlers/launch_by_name/launch.rs");
 
 #[test]
-fn a_press_counts_for_a_second_and_never_before_it() {
-    assert!(!recent_after(i64::MIN, 0), "never pressed");
-    assert!(recent_after(5_000, 5_000));
-    assert!(recent_after(5_000, 5_000 + PERSON_MS));
-    assert!(!recent_after(5_000, 5_001 + PERSON_MS), "too long ago");
-    assert!(!recent_after(5_000, 4_999), "a press after now");
+fn a_press_grants_once_and_only_while_it_is_handled() {
+    assert!(!take(), "no press, no grant: an open-with or launch from a process");
+    press_begins();
+    assert!(take(), "the open the press caused");
+    assert!(!take(), "a second open in the same press");
+    press_ends();
+    press_begins();
+    press_ends();
+    assert!(!take(), "a press that opened nothing leaves nothing for later");
+    for _ in 0..1_000 {
+        assert!(!take(), "repeated requests between presses never find one");
+    }
 }
 
 #[test]
-fn presses_are_stamped_only_past_the_lock_and_the_attention_screen() {
-    let lock = FRAME.find("crate::server::lock::filter").expect("the lock filter");
-    let attention = FRAME.find("attention::filter").expect("the attention filter");
-    let stamp = FRAME.find("person_input::pressed").expect("the stamp");
-    assert!(lock < stamp && attention < stamp);
-    assert!(FRAME.contains("INPUT_KIND_KEY_DOWN | INPUT_KIND_BUTTON_DOWN | INPUT_KIND_TOUCH"));
-}
-
-#[test]
-fn a_grant_is_sent_only_after_a_press_and_before_the_wake_or_the_start() {
-    assert!(GRANT.contains("if !person_input::recent(mk_uptime_ms()) {\n        return false;"));
-    let grant = FOCUS.find("grant_running(pid)").expect("granted before the focus frame");
-    assert!(grant < FOCUS.find("mk_ipc_send_to_pid(pid").expect("the focus frame"));
-    let grant = OUTCOME.find("grant_starting(service)").expect("granted before the spawn");
-    assert!(grant < OUTCOME.find("mk_spawn_instance(service)").expect("the spawn"));
+fn the_press_is_armed_only_around_its_own_handling_and_spent_by_the_grant() {
+    let begins = FRAME.find("person_input::press_begins()").expect("armed in the frame");
+    let routed = FRAME.find("let done = route(ctx, by, buf, kind);").expect("handled");
+    let ends = FRAME.find("person_input::press_ends();").expect("disarmed");
+    assert!(FRAME.find("crate::server::lock::filter").expect("lock") < begins);
+    assert!(FRAME.find("attention::filter").expect("attention") < begins);
+    assert!(begins < routed && routed < ends);
+    assert!(GRANT.contains("if !person_input::take() {\n        return false;"));
+    assert!(!LAUNCH.contains("person_input"), "a Terminal's request arms nothing");
 }

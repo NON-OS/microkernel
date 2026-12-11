@@ -14,32 +14,30 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! When a person last pressed a key, a button or the screen, as the input
-//! router delivered it to the shell. The shell grants an app focus
-//! (wm_client::focus_grant) only just after one, so no open the shell makes
-//! on its own timer, or for the request of another process, moves the keys.
+//! The press of a person, as a one-time token. The shell arms it while it handles
+//! a key, button or touch the input router delivered past the lock and the
+//! attention screen, and disarms it when that handling ends. The first focus
+//! grant sent while it is armed uses it up (wm_client::focus_grant), so one
+//! press grants at most one app, the one that press opened. A request from
+//! another process (open-with, the launch of a Terminal) is handled outside any
+//! press and finds it disarmed: no window of time carries a press over.
 
-use core::sync::atomic::{AtomicI64, Ordering};
+use core::sync::atomic::{AtomicBool, Ordering};
 
-/// How long after a person press an open still counts as theirs.
-pub const PERSON_MS: i64 = 1_000;
+static ARMED: AtomicBool = AtomicBool::new(false);
 
-/// Never pressed.
-const NEVER: i64 = i64::MIN;
-
-static LAST: AtomicI64 = AtomicI64::new(NEVER);
-
-/// The press of a person, at `now_ms`.
-pub fn pressed(now_ms: i64) {
-    LAST.store(now_ms, Ordering::Relaxed);
+/// The shell starts handling the press of a person.
+pub fn press_begins() {
+    ARMED.store(true, Ordering::Relaxed);
 }
 
-/// Whether a press came within PERSON_MS before `now_ms`.
-pub fn recent(now_ms: i64) -> bool {
-    recent_after(LAST.load(Ordering::Relaxed), now_ms)
+/// The press is handled; anything it did not grant is gone.
+pub fn press_ends() {
+    ARMED.store(false, Ordering::Relaxed);
 }
 
-/// Whether a press at `last` is within PERSON_MS before `now_ms`.
-pub fn recent_after(last: i64, now_ms: i64) -> bool {
-    last != NEVER && (0..=PERSON_MS).contains(&now_ms.saturating_sub(last))
+/// Use the press for one grant: true once, inside a press, and never again
+/// until the next one.
+pub fn take() -> bool {
+    ARMED.swap(false, Ordering::Relaxed)
 }

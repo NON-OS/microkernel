@@ -16,12 +16,13 @@
 
 //! Grant one process focus at the window manager (its OP_FOCUS_GRANT, which
 //! it takes from the shell alone): a running app by pid, or an instance about
-//! to start by the name of its app. Sent only just after a person press
-//! (state/person_input.rs), right before the shell wakes or starts the app.
+//! to start by the name of its app. Sent only while the shell handles a person
+//! press, once per press (state/person_input.rs), right before it wakes or
+//! starts the app.
 
 use core::ptr;
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup, mk_uptime_ms};
+use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
 
 use crate::protocol::read_i32;
 use crate::state::person_input;
@@ -46,7 +47,7 @@ pub fn grant_starting(service: &[u8]) -> bool {
 }
 
 fn send(pid: u32, name: &[u8]) -> bool {
-    if !person_input::recent(mk_uptime_ms()) {
+    if !person_input::take() {
         return false;
     }
     let mut port = 0u32;

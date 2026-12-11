@@ -53,11 +53,20 @@ pub fn handle(ctx: &mut Context, by: Routed, buf: &[u8]) -> bool {
     if let Some(done) = super::super::handlers::attention::filter(ctx, kind, buf) {
         return done;
     }
-    // The press of a person, past the lock and the attention screen: the shell may
-    // grant focus to an app it opens for it (state/person_input.rs).
-    if matches!(kind, INPUT_KIND_KEY_DOWN | INPUT_KIND_BUTTON_DOWN | INPUT_KIND_TOUCH) {
-        crate::state::person_input::pressed(nonos_libc::mk_uptime_ms());
+    // The press of a person, past the lock and the attention screen: while the shell
+    // handles it, it may grant focus to the one app it opens for it
+    // (state/person_input.rs).
+    let press = matches!(kind, INPUT_KIND_KEY_DOWN | INPUT_KIND_BUTTON_DOWN | INPUT_KIND_TOUCH);
+    if press {
+        crate::state::person_input::press_begins();
     }
+    let done = route(ctx, by, buf, kind);
+    crate::state::person_input::press_ends();
+    done
+}
+
+/// A checked event the lock and the attention screen let through.
+fn route(ctx: &mut Context, by: Routed, buf: &[u8], kind: u16) -> bool {
     // A key press while an inline rename is active edits the name; keys carry no
     // pointer position, so this is handled before the x/y checks below.
     if kind == INPUT_KIND_KEY_DOWN {
