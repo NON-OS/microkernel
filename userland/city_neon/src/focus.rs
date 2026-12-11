@@ -26,25 +26,39 @@ use super::palette::mix;
 const SHARP: usize = 4;
 const MOST: u32 = 200;
 
-pub fn focus(out: &mut [u32], w: usize, h: usize) {
+/// The softened picture the edges blend toward: `px` halved and blurred.
+pub fn soft(out: &[u32], w: usize, h: usize) -> Layer {
     let px: Vec<[u32; 3]> =
         out.iter().map(|&c| [(c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF]).collect();
     let mut soft = Layer::half(&px, w, h);
     soft.blur(1);
     soft.blur(1);
+    soft
+}
+
+/// How far row `y` of `h` blends toward the soft picture, of 256, or None
+/// in the sharp band.
+pub fn weight(y: usize, h: usize) -> Option<u32> {
     let (mid, band) = (h / 2, h / SHARP);
+    let off = y.abs_diff(mid).saturating_sub(band);
+    (off > 0).then(|| ((off * 256 / (mid - band).max(1)) as u32).min(256) * MOST / 256)
+}
+
+/// Row `y` of `out` blended `k` toward `soft`, read as `Layer::row` reads it.
+pub fn blend_row(out: &mut [u32], soft: &Layer, (w, y): (usize, usize), k: u32, row: &mut Vec<u32>) {
+    soft.row(y, 2, w, row);
+    for x in 0..w {
+        let i = y * w + x;
+        out[i] = 0xFF00_0000 | mix(out[i] & 0x00FF_FFFF, row[x], k);
+    }
+}
+
+pub fn focus(out: &mut [u32], w: usize, h: usize) {
+    let soft = soft(out, w, h);
     let mut row = Vec::new();
     for y in 0..h {
-        let off = y.abs_diff(mid).saturating_sub(band);
-        if off == 0 {
-            continue;
-        }
-        let k = ((off * 256 / (mid - band).max(1)) as u32).min(256) * MOST / 256;
-        // The row of the soft picture at once (Layer::row), each pixel as `at` reads it.
-        soft.row(y, 2, w, &mut row);
-        for x in 0..w {
-            let i = y * w + x;
-            out[i] = 0xFF00_0000 | mix(out[i] & 0x00FF_FFFF, row[x], k);
+        if let Some(k) = weight(y, h) {
+            blend_row(out, &soft, (w, y), k, &mut row);
         }
     }
 }

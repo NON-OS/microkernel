@@ -21,15 +21,12 @@ use alloc::vec::Vec;
 use nonos_city::world::layout::block_origin;
 use nonos_city::City;
 
-use super::bloom::bloom;
 use super::chunks::Chunks;
 use super::crowd::crowd;
 use super::furniture::furniture;
 use super::gbuf::Gbuf;
 use super::iso::{View, TILE};
 use super::lamps::street_lights;
-use super::light::compose;
-use super::wet::reflect;
 
 pub struct Neon {
     pub g: Gbuf,
@@ -38,8 +35,9 @@ pub struct Neon {
     pub out: Vec<u32>,
     /// Whether the picture softens toward its top and bottom.
     pub focus: bool,
-    /// What `out` was lit from, so an unchanged G-buffer keeps it (cache.rs).
-    pub lit: super::cache::Lit,
+    /// What `out` was lit from, so only what changed is lit again
+    /// (relight.rs).
+    pub lit: super::relight::Relight,
     /// The names and the agents the last frame showed, where it put them,
     /// for the ASCII look to set over the type (marks.rs).
     pub names: Vec<super::marks::Mark>,
@@ -64,7 +62,7 @@ impl Neon {
             chunks: Chunks::default(),
             out: Vec::new(),
             focus: true,
-            lit: super::cache::Lit::default(),
+            lit: super::relight::Relight::default(),
             names: Vec::new(),
             agents: Vec::new(),
             kept: super::tower_kept::Kept::default(),
@@ -114,17 +112,7 @@ impl Neon {
         self.names = super::marks::names(city, &view);
         street_lights(&mut self.g, &view, &tiles, city.power.load_permille, now);
         super::sea::sea(&mut self.g, &view);
-        // The same G-buffer lights to the same frame: keep the last one.
-        if self.lit.holds(&self.g, self.focus) {
-            return;
-        }
-        let wet = reflect(&self.g);
-        let b = bloom(&self.g.emit, w, h);
-        compose(&self.g, &b, &wet, &mut self.out);
-        if self.focus {
-            super::focus::focus(&mut self.out, w, h);
-        }
-        self.lit.keep(&self.g, self.focus);
+        self.lit.light(&self.g, self.focus, &mut self.out);
     }
 }
 

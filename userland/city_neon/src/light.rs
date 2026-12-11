@@ -33,17 +33,27 @@ fn facing(k: u8) -> u32 {
     }
 }
 
+/// The nearest and farthest depth in `g`, which the fog is measured
+/// between: neither empty pixels nor plates, which stand over everything.
+pub fn depths(g: &Gbuf) -> (i32, i32) {
+    g.depth
+        .iter()
+        .filter(|&&d| d > i32::MIN && d < i32::MAX)
+        .fold((i32::MAX, i32::MIN), |(a, z), &d| (a.min(d), z.max(d)))
+}
+
 /// Lights `g` into `out`, with the street mirrored light `wet`.
 pub fn compose(g: &Gbuf, b: &Bloom, wet: &[u32], out: &mut [u32]) {
-    let (dmin, dmax) = g
-        .depth
-        .iter()
-        // Neither empty pixels nor plates, which stand over everything.
-        .filter(|&&d| d > i32::MIN && d < i32::MAX)
-        .fold((i32::MAX, i32::MIN), |(a, z), &d| (a.min(d), z.max(d)));
+    compose_rows(g, b, wet, out, depths(g), &alloc::vec![true; g.h]);
+}
+
+/// Lights the rows of `g` that `rows` names into `out`, the fog measured
+/// between `depths` (`depths(g)`): each row reads only its own row of `g`
+/// and `wet` and the bloom at it, so a row lit alone is the row lit whole.
+pub fn compose_rows(g: &Gbuf, b: &Bloom, wet: &[u32], out: &mut [u32], (dmin, dmax): (i32, i32), rows: &[bool]) {
     let span = (dmax - dmin).max(1) as i64;
     let (mut tight, mut wide) = (alloc::vec::Vec::new(), alloc::vec::Vec::new());
-    for y in 0..g.h {
+    for y in (0..g.h).filter(|&y| rows[y]) {
         // Both halos for the whole row at once (Layer::row), each read
         // once a pixel.
         b.tight.row(y, 2, g.w, &mut tight);

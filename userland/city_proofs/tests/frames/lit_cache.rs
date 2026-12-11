@@ -13,11 +13,12 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The neon look keeps its last lit frame while the G-buffer it was lit from
-//! is unchanged (city_neon cache.rs). Over the recorded 16-agent run, with
-//! the clock running, jumping, the camera moving, the world changing under
-//! it (agents sent to work) and focus switched, every frame the cached path
-//! gives is the frame a fresh renderer gives for the same inputs.
+//! The neon look lights again only the rows whose inputs changed, and keeps
+//! the rest of its last lit frame (city_neon relight.rs). Over the recorded
+//! 16-agent run, with the clock running, jumping, the camera moving, the
+//! world changing under it (agents sent to work) and focus switched, every
+//! frame the kept path gives is the frame a fresh renderer gives for the
+//! same inputs.
 
 use city_neon::iso::TILE;
 use city_neon::Neon;
