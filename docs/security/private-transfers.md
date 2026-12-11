@@ -359,7 +359,7 @@ NOX. A note then holds up to about 4.6 * 10^9 tokens, at a precision of one
 gwei of ETH. Deposits and withdrawals are exact multiples of the unit. A
 deposit that is not a multiple is refused, not rounded. The wallet offers
 only multiples and shows the remainder staying public before the user signs
-(The rule of NOX, `nox/vyper/docs/specification.md`). NOX
+(`nox/vyper/docs/specification.md`, "Amounts in the shielded pool"). NOX
 the supply of v2 is fixed at deployment, and its constructor refuses a supply of
 `2^61 * 10^9` base units or more (`MAX_SUPPLY` in `nox/vyper/src/NoxToken.vy`).
 So the whole supply is below 2^61 units, and one note can hold all of it.
