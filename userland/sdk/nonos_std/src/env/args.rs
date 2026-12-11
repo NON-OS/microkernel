@@ -35,7 +35,7 @@ pub fn args() -> Args {
 }
 
 fn collect() -> Vec<String> {
-    let needed = nonos_libc::mk_args(core::ptr::null_mut(), 0);
+    let needed = nonos_libc::slice::bytes::args_into(&mut []);
     if needed <= 0 {
         return Vec::new();
     }
