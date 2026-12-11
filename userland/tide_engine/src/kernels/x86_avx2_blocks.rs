@@ -45,20 +45,34 @@ pub(super) fn sum8(s: [__m256i; 8]) -> __m256i {
 #[target_feature(enable = "avx2")]
 pub(super) fn q4_k_isums(w: &[u8], a: &[i8], bsums: &[i16]) -> (i32, i32) {
     let (sc, mn) = q4_k::scales_mins(&w[4..16]);
+    // The eight scales as i16 in both 128-bit halves: one vpshufb spreads
+    // the scale of group s to every lane, in place of a broadcast from a scalar.
+    let eight = _mm_cvtepu8_epi16(_mm_cvtsi64_si128(i64::from_le_bytes(sc)));
+    let scales = _mm256_broadcastsi128_si256(eight);
     let mask = _mm256_set1_epi8(0x0f);
-    let mut acc = _mm256_setzero_si256();
+    // Two sums, the low and the high nibbles, so no step waits on the
+    // other; integer sums, so their order changes no bit.
+    let mut acc = [_mm256_setzero_si256(); 2];
     for c in 0..4 {
         let bytes = load256(&w[16 + 32 * c..]);
         let halves =
             [_mm256_and_si256(bytes, mask), _mm256_and_si256(_mm256_srli_epi16::<4>(bytes), mask)];
         for (h, q) in halves.into_iter().enumerate() {
-            let s = 2 * c + h;
-            let pairs = _mm256_maddubs_epi16(q, load256_i8(&a[32 * s..]));
-            acc = _mm256_add_epi32(acc, _mm256_madd_epi16(pairs, _mm256_set1_epi16(sc[s] as i16)));
+            let s = (2 * c + h) as i16;
+            let spread = _mm256_shuffle_epi8(scales, _mm256_set1_epi16((2 * s + 1) << 8 | 2 * s));
+            let pairs = _mm256_maddubs_epi16(q, load256_i8(&a[32 * s as usize..]));
+            acc[h] = _mm256_add_epi32(acc[h], _mm256_madd_epi16(pairs, spread));
         }
     }
-    let imin = (0..16).map(|g| bsums[g] as i32 * mn[g / 2] as i32).sum();
-    (hsum256(acc), imin)
+    // The minimums in one multiply: each widened twice over, the one of
+    // group g beside its activation sum, the pairs summed in i32 lanes.
+    let mins = _mm_cvtsi64_si128(i64::from_le_bytes(mn));
+    // SAFETY: `bsums[..16]` is sixteen readable i16, as the 256-bit load
+    // reads, and the load has no alignment rule.
+    let sums = unsafe { _mm256_loadu_si256(bsums[..16].as_ptr().cast()) };
+    let mins = _mm256_cvtepu8_epi16(_mm_unpacklo_epi8(mins, mins));
+    let imin = hsum256(_mm256_madd_epi16(sums, mins));
+    (hsum256(_mm256_add_epi32(acc[0], acc[1])), imin)
 }
 
 /// One half of the values of a Q6_K block, as 0..63, in four registers of 32:
