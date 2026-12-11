@@ -19,6 +19,8 @@ use super::draw;
 use alloc::vec::Vec;
 
 const Q16_ONE: f32 = 65536.0;
+/// 2^-24: half the last place of 1.0.
+const LIGHT: f32 = 1.0 / 16_777_216.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Sampling {
@@ -47,26 +49,58 @@ fn argmax(logits: &[f32]) -> u32 {
     best as u32
 }
 
+/// The candidates in the order the spec ranks them: higher logit first, lower
+/// id among equals.
+fn ranked(a: &(f32, u32, f32), b: &(f32, u32, f32)) -> core::cmp::Ordering {
+    b.0.total_cmp(&a.0).then(a.1.cmp(&b.1))
+}
+
+/// The candidates `sample` can weigh, ranked, with their weights. The top
+/// candidate weighs exactly 1, so every running sum is at least 1 and a
+/// weight below 2^-24, less than half its last place, leaves it unchanged;
+/// such candidates rank below every heavier one, so leaving them out before
+/// ranking changes no draw. Ranking only the `top_k` head changes none
+/// either.
+fn weighed(logits: &[f32], s: &Sampling) -> Vec<(f32, u32, f32)> {
+    let inv_t = Q16_ONE / s.temperature_16 as f32;
+    let max = logits.iter().copied().max_by(f32::total_cmp).unwrap_or(0.0);
+    let mut cand: Vec<(f32, u32, f32)> = logits
+        .iter()
+        .enumerate()
+        .filter_map(|(i, l)| {
+            let x = (l - max) * inv_t;
+            // expf(-17) is below LIGHT, so these need no exponential.
+            if x < -17.0 {
+                return None;
+            }
+            let w = libm::expf(x);
+            (w >= LIGHT || w.is_nan()).then_some((*l, i as u32, w))
+        })
+        .collect();
+    let k = s.top_k as usize;
+    if k != 0 && k < cand.len() {
+        cand.select_nth_unstable_by(k - 1, ranked);
+        cand.truncate(k);
+    }
+    cand.sort_unstable_by(ranked);
+    cand
+}
+
 /// The token at absolute position `pos`.
 pub fn sample(logits: &[f32], s: &Sampling, pos: u64) -> u32 {
     if s.temperature_16 == 0 {
         return argmax(logits);
     }
-    let mut cand: Vec<(f32, u32)> =
-        logits.iter().enumerate().map(|(i, l)| (*l, i as u32)).collect();
-    cand.sort_unstable_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
-    if s.top_k != 0 {
-        cand.truncate(s.top_k as usize);
+    let cand = weighed(logits, s);
+    if cand.is_empty() {
+        return argmax(logits);
     }
-    let inv_t = Q16_ONE / s.temperature_16 as f32;
-    let max = cand[0].0;
-    let probs: Vec<f32> = cand.iter().map(|(l, _)| libm::expf((l - max) * inv_t)).collect();
-    let total: f32 = probs.iter().sum();
+    let total: f32 = cand.iter().map(|c| c.2).sum();
     let cut = s.top_p_16 as f32 / Q16_ONE * total;
     let mut kept = 0;
     let mut running = 0f32;
-    for p in &probs {
-        running += p;
+    for c in &cand {
+        running += c.2;
         kept += 1;
         if running >= cut {
             break;
@@ -74,10 +108,10 @@ pub fn sample(logits: &[f32], s: &Sampling, pos: u64) -> u32 {
     }
     let target = draw(s.seed, pos) * running;
     let mut acc = 0f32;
-    for (p, (_, id)) in probs.iter().zip(&cand).take(kept) {
-        acc += p;
+    for c in cand.iter().take(kept) {
+        acc += c.2;
         if acc > target {
-            return *id;
+            return c.1;
         }
     }
     cand[kept - 1].1

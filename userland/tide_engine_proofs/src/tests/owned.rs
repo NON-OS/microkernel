@@ -75,8 +75,14 @@ fn owned_runners_on_parts() {
             head: None,
         };
         let want = run(&mut held, &cfg);
-        let mut joined =
-            Held { pool: Serial, kernels: &SCALAR, file: laid(&p), cfg, refs: refs.clone(), head: None };
+        let mut joined = Held {
+            pool: Serial,
+            kernels: &SCALAR,
+            file: laid(&p),
+            cfg,
+            refs: refs.clone(),
+            head: None,
+        };
         assert_eq!(run(&mut joined, &cfg), want, "{arch} held");
         let mut riding =
             Riding { pool: Serial, kernels: &SCALAR, cfg, refs, plan, io, experts: None };
