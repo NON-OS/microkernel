@@ -25,6 +25,8 @@
 //!
 //! Written with indices and loops only, which the extraction lowers.
 
+use alloc::vec::Vec;
+
 /// `path` is `folder` or lies inside it.
 pub fn under(path: &[u8], folder: &[u8]) -> bool {
     if path.len() < folder.len() {
@@ -41,10 +43,10 @@ pub fn under(path: &[u8], folder: &[u8]) -> bool {
 }
 
 /// `path` is one of `sealed` or lies inside one.
-pub fn under_any(path: &[u8], sealed: &[&[u8]]) -> bool {
+pub fn under_any(path: &[u8], sealed: &[Vec<u8>]) -> bool {
     let mut i = 0;
     while i < sealed.len() {
-        if under(path, sealed[i]) {
+        if under(path, &sealed[i]) {
             return true;
         }
         i += 1;
@@ -54,7 +56,7 @@ pub fn under_any(path: &[u8], sealed: &[&[u8]]) -> bool {
 
 /// Whether a write to `path` goes ahead: the box allows it and it touches
 /// no sealed test.
-pub fn write_allowed(box_allows: bool, path: &[u8], sealed: &[&[u8]]) -> bool {
+pub fn write_allowed(box_allows: bool, path: &[u8], sealed: &[Vec<u8>]) -> bool {
     box_allows && !under_any(path, sealed)
 }
 

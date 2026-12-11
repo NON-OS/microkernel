@@ -43,12 +43,10 @@ fn touches(path: &[u8], sealed: &[u8]) -> bool {
 #[test]
 fn no_write_touching_a_sealed_path_is_ever_allowed() {
     let all = paths(4);
-    let sealed_sets: Vec<Vec<&[u8]>> = all
+    let sealed_sets: Vec<Vec<Vec<u8>>> = all
         .iter()
         .filter(|s| !s.is_empty() && s.len() <= 3)
-        .flat_map(|a| {
-            all.iter().filter(|b| b.len() <= 2).map(move |b| vec![a.as_slice(), b.as_slice()])
-        })
+        .flat_map(|a| all.iter().filter(|b| b.len() <= 2).map(move |b| vec![a.clone(), b.clone()]))
         .collect();
     let mut checked = 0u64;
     for sealed in &sealed_sets {
