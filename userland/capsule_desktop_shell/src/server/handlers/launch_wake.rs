@@ -45,6 +45,9 @@ pub(super) fn boot(pid: u32) {
 /// A send failure means the pid is gone or no longer takes control frames, so
 /// the caller falls back to loading the app afresh.
 pub(super) fn focus(pid: u32) -> bool {
+    // A store app the person opened takes focus as it opens: the press
+    // grant, spent here, and none outside a press (state/person_input.rs).
+    let _ = crate::wm_client::grant_running(pid);
     let frame = focus_frame();
     mk_ipc_send_to_pid(pid, frame.as_ptr(), frame.len()) >= 0
 }
