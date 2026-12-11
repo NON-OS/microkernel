@@ -40,7 +40,9 @@ pub unsafe fn release_protected_regions(unit: &RemapUnit) -> Result<bool, VtdErr
     {
         return Ok(false);
     }
-    // SAFETY: eKisNonos <ekisanon@proton.me> - as the caller promised above.
+    // SAFETY: per this function contract the unit already translates with
+    // the kernel tables, which then decide what reaches the regions, or the
+    // development opt-in accepted devices reaching them directly.
     unsafe { unit.write32(offsets::PMEN, 0) };
     wait(|| unit.read32(offsets::PMEN) & offsets::PMEN_PRS == 0)?;
     Ok(true)
@@ -50,13 +52,15 @@ pub unsafe fn release_protected_regions(unit: &RemapUnit) -> Result<bool, VtdErr
 /// Turns all protection off: until the kernel programs the unit, devices
 /// behind it reach memory directly. The development opt-in only.
 pub unsafe fn release_from_firmware(unit: &RemapUnit) -> Result<Released, VtdError> {
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the promise of the caller, the same.
+    // SAFETY: the caller of this function accepted all protection going off,
+    // which covers release_protected_regions' contract.
     let protected_regions = unsafe { release_protected_regions(unit)? };
     let mut released = Released { protected_regions, translation: false };
     let status = unit.read32(offsets::GSTS);
     if status & offsets::GSTS_TES != 0 {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - as above; the tables of the firmware stop being
-        // consulted, and its drivers are gone after ExitBootServices.
+        // SAFETY: the caller accepted all protection going off; firmware
+        // tables stop being consulted, and its drivers are gone after
+        // ExitBootServices.
         unsafe { unit.write32(offsets::GCMD, offsets::gcmd_without_te(status)) };
         wait(|| unit.read32(offsets::GSTS) & offsets::GSTS_TES == 0)?;
         released.translation = true;

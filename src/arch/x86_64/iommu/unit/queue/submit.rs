@@ -61,7 +61,7 @@ pub fn submit(unit: &RemapUnit, batch: &[Descriptor]) -> Result<(), VtdError> {
     queue.tail = tail;
     // Descriptors in memory before the tail that lets the unit fetch them.
     compiler_fence(Ordering::SeqCst);
-    // SAFETY: eKisNonos <ekisanon@proton.me> - every slot below the new tail holds a
+    // SAFETY: every slot below the new tail holds a
     // descriptor written above; invalidations only narrow what devices reach.
     unsafe { unit.write64(offsets::IQT, offsets::queue_offset(queue.tail)) };
 

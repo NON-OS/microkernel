@@ -56,7 +56,7 @@ pub(super) fn bring_up() -> Result<usize, AmdViError> {
     }
 
     for (index, unit) in units.iter().enumerate() {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - `table` is allocated once and never
+        // SAFETY: `table` is allocated once and never
         // freed, and every entry in it is blocked.
         unsafe { enable_unit(index, unit, table)? };
     }

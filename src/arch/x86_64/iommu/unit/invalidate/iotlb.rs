@@ -40,7 +40,7 @@ fn invalidate_iotlb_with(unit: &RemapUnit, ecap: u64, scope: u64) -> Result<(), 
     compiler_fence(Ordering::SeqCst);
     super::write_buffer::flush_write_buffer(unit)?;
     let reg = offsets::iotlb_offset(ecap);
-    // SAFETY: eKisNonos <ekisanon@proton.me> - discarding cached translations can only
+    // SAFETY: discarding cached translations can only
     // narrow what a device reaches.
     unsafe {
         unit.write64(reg, offsets::IOTLB_IVT | scope);

@@ -43,7 +43,7 @@ pub(super) unsafe fn enable_unit(index: usize, unit: &Unit, table: u64) -> Resul
     // write untranslated memory.
     super::devtab::deny_stray_writers(table)?;
     let idle = idle(control) | COHERENT;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the unit is stopped before any base moves,
+    // SAFETY: the unit is stopped before any base moves,
     // the pages it is pointed at are the kernel for good, and the device
     // table denies every device not enumerated.
     unsafe {

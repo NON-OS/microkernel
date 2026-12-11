@@ -33,7 +33,8 @@ pub(super) unsafe fn disable(unit: &RemapUnit) -> Result<(), VtdError> {
     let stale =
         unit.read32(offsets::FSTS) & (offsets::FSTS_IQE | offsets::FSTS_ICE | offsets::FSTS_ITE);
     if stale != 0 {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - clears status bits only.
+        // SAFETY: write-one-to-clear of the queue error bits just read; it
+        // changes no translation.
         unsafe { unit.write32(offsets::FSTS, stale) };
     }
     // Cleared even with the queue off: a stale IQE would read as a refusal
@@ -53,7 +54,7 @@ pub(super) unsafe fn disable(unit: &RemapUnit) -> Result<(), VtdError> {
         line.hex(stale as u64).end();
     }
     let command = offsets::gcmd_with(unit.read32(offsets::GSTS), 0) & !offsets::GCMD_QIE;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - turning the queue off maps and unmaps
+    // SAFETY: turning the queue off maps and unmaps
     // nothing; the caller holds it, so nothing of ours is pending.
     unsafe { unit.write32(offsets::GCMD, command) };
     if wait_ms(offsets::COMMAND_MS, || unit.read32(offsets::GSTS) & offsets::GSTS_QIES == 0) {

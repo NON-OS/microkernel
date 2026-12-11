@@ -44,7 +44,7 @@ pub(super) unsafe fn attach_log(index: usize, unit: &Unit) -> Result<(), AmdViEr
         phys = allocate_table().map_err(|_| AmdViError::NoFrames)?;
         slot.store(phys, Ordering::Release);
     }
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the unit is stopped, so nothing is appended
+    // SAFETY: the unit is stopped, so nothing is appended
     // while the base and pointers change; the page lives as long as the kernel.
     unsafe {
         unit.write64(regs::EVENT_LOG_BASE, regs::ring_base(phys));
@@ -63,7 +63,7 @@ pub(super) fn restart_log(index: usize, unit: &Unit) {
     if let Ok(words) = Frame::at(slot.load(Ordering::Acquire)) {
         words.zero();
     }
-    // SAFETY: eKisNonos <ekisanon@proton.me> - logging is off while the pointers move, and
+    // SAFETY: logging is off while the pointers move, and
     // the page stays those of the kernel; nothing here maps or translates.
     unsafe {
         unit.write64(CONTROL, control & !EVENT_LOG_EN);

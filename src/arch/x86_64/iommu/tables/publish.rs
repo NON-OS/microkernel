@@ -40,14 +40,14 @@ pub fn publish(table_phys: u64) {
     };
     for offset in (0..PAGE).step_by(LINE) {
         let line = virt.as_u64() as usize + offset;
-        // SAFETY: eKisNonos <ekisanon@proton.me> - `line` lies inside the directmap view of a
+        // SAFETY: `line` lies inside the directmap view of a
         // table frame this module owns; clflush writes back and drops the line
         // and changes no memory contents.
         unsafe {
             core::arch::asm!("clflush [{}]", in(reg) line, options(nostack, preserves_flags));
         }
     }
-    // SAFETY: eKisNonos <ekisanon@proton.me> - a fence has no memory operands; it orders the
+    // SAFETY: a fence has no memory operands; it orders the
     // flushes above before whatever invalidation the caller issues next.
     unsafe {
         core::arch::asm!("mfence", options(nostack, preserves_flags));

@@ -23,7 +23,7 @@ use crate::arch::x86_64::iommu::unit::report::units;
 
 pub(super) fn release_protected_regions_all() {
     for unit in units() {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - every unit is in service with the
+        // SAFETY: every unit is in service with the
         // the tables of the kernel: bring-up loop above this call returned Ok.
         if unsafe { release_protected_regions(&unit.unit) }.is_err() {
             crate::sys::serial::println(b"[VT-D] firmware protected regions would not turn off");

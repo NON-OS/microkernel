@@ -35,7 +35,7 @@ pub(super) fn write_extended16(bus: u8, device: u8, function: u8, offset: u16, v
     let Some(seg) = segments.into_iter().find(|s| s.segment == 0) else { return false };
     let Some(phys) = seg.config_address(bus, device, function, offset) else { return false };
     let Ok(page) = map_device_memory(PhysAddr::new(phys & !0xFFF), 0x1000) else { return false };
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the page was just mapped uncached as device
+    // SAFETY: the page was just mapped uncached as device
     // memory, the offset is even and inside it, and ECAM takes an aligned
     // 16-bit write; the window answered for this function a moment ago.
     unsafe { core::ptr::write_volatile((page.as_u64() + (phys & 0xFFF)) as *mut u16, value) };

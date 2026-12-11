@@ -30,7 +30,7 @@ use crate::sys::serial::Line;
 pub(super) unsafe fn start_invalidation(unit: &RemapUnit) {
     let mut line = Line::new();
     line.str(b"[VT-D] IOMMU unit base=").hex(unit.base_pa());
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the promise of the caller; nothing else submits
+    // SAFETY: the promise of the caller; nothing else submits
     // to a unit that is not yet in service.
     line.str(match unsafe { queue::enable(unit) } {
         Ok(true) => b" invalidation=queue",

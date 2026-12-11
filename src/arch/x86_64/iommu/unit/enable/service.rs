@@ -39,7 +39,7 @@ pub unsafe fn bring_into_service(
     if unit.read32(offsets::GSTS) & offsets::GSTS_TES != 0 {
         return Err(VtdError::FirmwareOwnsUnit);
     }
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the promise of the caller about `root_phys`, and
+    // SAFETY: the promise of the caller about `root_phys`, and
     // the unit is not translating yet, so its queue is this call to start.
     unsafe {
         release_remapping(unit);
@@ -47,6 +47,7 @@ pub unsafe fn bring_into_service(
         install_root_table(unit, root_phys)?;
     }
     invalidate_all(unit, ecap)?;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - root installed and caches dropped above.
+    // SAFETY: the root table is installed and every cache dropped above,
+    // which is the contract of the enable_translation.
     unsafe { enable_translation(unit) }
 }

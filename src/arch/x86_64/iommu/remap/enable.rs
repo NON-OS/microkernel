@@ -32,7 +32,7 @@ use crate::arch::x86_64::iommu::unit::queue;
 /// unit invalidation queue must be live: the entry cache can only be
 /// invalidated through it.
 pub(super) unsafe fn enable_on(unit: &RemapUnit, irta: u64) -> Result<(), VtdError> {
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the promise of the caller about the table; until
+    // SAFETY: the promise of the caller about the table; until
     // SIRTP completes the unit keeps whatever pointer it had, and until IRE
     // is set it reads none of it.
     unsafe {
@@ -40,7 +40,7 @@ pub(super) unsafe fn enable_on(unit: &RemapUnit, irta: u64) -> Result<(), VtdErr
         command(unit, offsets::GCMD_SIRTP, offsets::GSTS_IRTPS)?;
     }
     queue::flush_interrupt_entries(unit)?;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - no entry is present yet, so every interrupt
+    // SAFETY: no entry is present yet, so every interrupt
     // through this unit is blocked until one is written for its source.
     unsafe { command(unit, offsets::GCMD_IRE, offsets::GSTS_IRES)? };
     if wait_ms(offsets::COMMAND_MS, || offsets::is_strict(unit.read32(offsets::GSTS))) {
@@ -52,7 +52,7 @@ pub(super) unsafe fn enable_on(unit: &RemapUnit, irta: u64) -> Result<(), VtdErr
 
 unsafe fn command(unit: &RemapUnit, bit: u32, done: u32) -> Result<(), VtdError> {
     let value = offsets::gcmd_strict(offsets::gcmd_with(unit.read32(offsets::GSTS), 0), bit);
-    // SAFETY: eKisNonos <ekisanon@proton.me> - every persistent control but CFI is carried
+    // SAFETY: every persistent control but CFI is carried
     // from GSTS, so this write sets `bit`, clears CFI and changes nothing else.
     unsafe { unit.write32(offsets::GCMD, value) };
     if wait_ms(offsets::COMMAND_MS, || unit.read32(offsets::GSTS) & done != 0) {

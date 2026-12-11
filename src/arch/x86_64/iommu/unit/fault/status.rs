@@ -30,7 +30,7 @@ pub(super) fn overflowed(unit: &RemapUnit) -> bool {
 /// Only after draining, or a pending record is left with nothing advertising
 /// it.
 pub(super) unsafe fn clear_status(unit: &RemapUnit) {
-    // SAFETY: eKisNonos <ekisanon@proton.me> - write-one-to-clear on reporting status; the
+    // SAFETY: write-one-to-clear on reporting status; the
     // caller promised the records are already drained.
     unsafe {
         unit.write32(offsets::FSTS, offsets::FSTS_PPF | offsets::FSTS_PFO);

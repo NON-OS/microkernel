@@ -31,7 +31,7 @@ pub(super) fn release_at_probe(units: &[UnitInfo]) {
         return;
     }
     for info in units {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - the development opt-in alone, which
+        // SAFETY: the development opt-in alone, which
         // accepts unrestricted DMA; the posture line names it.
         match unsafe { release_from_firmware(&info.unit) } {
             Ok(r) if r.protected_regions || r.translation => {

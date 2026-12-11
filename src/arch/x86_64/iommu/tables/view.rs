@@ -45,7 +45,7 @@ impl Frame {
         if index >= ENTRIES {
             return Err(OutOfFrame);
         }
-        // SAFETY: eKisNonos <ekisanon@proton.me> - `base` is the directmap view of a page
+        // SAFETY: `base` is the directmap view of a page
         // aligned frame this module owns, mapped for the life of the kernel,
         // and `index` is inside its 512 quadwords.
         Ok(unsafe { self.base.add(index).read_volatile() })
@@ -55,7 +55,8 @@ impl Frame {
         if index >= ENTRIES {
             return Err(OutOfFrame);
         }
-        // SAFETY: eKisNonos <ekisanon@proton.me> - as in `read`.
+        // SAFETY: as in `read`: the directmap view of a frame this module owns
+        // for the life of the kernel, and `index` checked inside its 512 qwords.
         unsafe { self.base.add(index).write_volatile(value) };
         Ok(())
     }
@@ -63,7 +64,8 @@ impl Frame {
     /// The state a fresh table must have before anything points at it.
     pub fn zero(self) {
         for index in 0..ENTRIES {
-            // SAFETY: eKisNonos <ekisanon@proton.me> - as in `read`; `index` < ENTRIES.
+            // SAFETY: as in `read`: the frame is this module for the kernel
+            // life, directmapped, and `index` < ENTRIES.
             unsafe { self.base.add(index).write_volatile(0) };
         }
     }

@@ -40,7 +40,7 @@ pub(super) unsafe fn release_remapping(unit: &RemapUnit) {
         return;
     }
     let command = offsets::gcmd_with(status, 0) & !offsets::GCMD_IRE;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - with IRE off the unit passes interrupts as
+    // SAFETY: with IRE off the unit passes interrupts as
     // the kernel programs them, which is how the photographed image ran.
     unsafe { unit.write32(offsets::GCMD, command) };
     let off = wait_ms(offsets::COMMAND_MS, || unit.read32(offsets::GSTS) & offsets::GSTS_IRES == 0);

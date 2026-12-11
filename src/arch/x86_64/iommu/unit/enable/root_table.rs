@@ -27,7 +27,7 @@ pub unsafe fn install_root_table(unit: &RemapUnit, root_phys: u64) -> Result<(),
     // The table must be in memory before the unit is told where it is; it may
     // read it the moment the pointer is set.
     compiler_fence(Ordering::SeqCst);
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the caller promised a live root table, and
+    // SAFETY: the caller promised a live root table, and
     // translation table mode zero is what these tables are.
     unsafe {
         unit.write64(offsets::RTADDR, root_phys);

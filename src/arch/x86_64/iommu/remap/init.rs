@@ -59,7 +59,7 @@ pub fn init() {
     // xAPIC format (EIME clear): every destination is 8 bits (device_irq_dest).
     let irta = offsets::irta_value(table.phys, false);
     for info in all {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - the table page is allocated above and
+        // SAFETY: the table page is allocated above and
         // never freed, and the queue of every unit was checked live.
         if unsafe { enable_on(&info.unit, irta) }.is_err() {
             serial::println(b"[VT-D] IOMMU interrupt remapping off: a unit did not acknowledge");

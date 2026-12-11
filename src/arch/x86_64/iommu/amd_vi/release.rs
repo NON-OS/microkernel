@@ -31,7 +31,7 @@ pub fn release_from_firmware() -> usize {
             continue;
         };
         let reg = (va.as_u64() as usize + CONTROL) as *mut u64;
-        // SAFETY: eKisNonos <ekisanon@proton.me> - `reg` is the control register inside the
+        // SAFETY: `reg` is the control register inside the
         // uncached mapping just made of the register window of the unit.
         let control = unsafe { core::ptr::read_volatile(reg) };
         if let Some(value) = stopped(control) {

@@ -55,7 +55,7 @@ pub(super) fn submit(index: usize, batch: &[Command]) -> Result<(), AmdViError> 
     }
     ring.tail = tail;
     compiler_fence(Ordering::SeqCst);
-    // SAFETY: eKisNonos <ekisanon@proton.me> - every slot below the new tail holds a command
+    // SAFETY: every slot below the new tail holds a command
     // written above; the commands only invalidate caches.
     unsafe { unit.write64(regs::CMD_TAIL, regs::ring_offset(ring.tail)) };
     let store = Frame::at(ring.store_phys).map_err(|_| AmdViError::TableUnreachable)?;

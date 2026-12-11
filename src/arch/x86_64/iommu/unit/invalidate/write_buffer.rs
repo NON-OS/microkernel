@@ -33,7 +33,7 @@ pub(super) fn flush_write_buffer(unit: &RemapUnit) -> Result<(), VtdError> {
     }
     compiler_fence(Ordering::SeqCst);
     let command = offsets::gcmd_with(unit.read32(offsets::GSTS), offsets::GCMD_WBF);
-    // SAFETY: eKisNonos <ekisanon@proton.me> - a write buffer flush moves writes already made
+    // SAFETY: a write buffer flush moves writes already made
     // to where the unit reads them; it maps and unmaps nothing.
     unsafe {
         unit.write32(offsets::GCMD, command);

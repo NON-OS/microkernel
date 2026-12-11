@@ -59,7 +59,7 @@ pub fn drain_events() {
             }
             head = regs::ring_next(head);
         }
-        // SAFETY: eKisNonos <ekisanon@proton.me> - the head only hands consumed slots back
+        // SAFETY: the head only hands consumed slots back
         // to the unit; it maps nothing.
         unsafe { unit.write64(regs::EVENT_HEAD, regs::ring_offset(head)) };
         if unit.read64(regs::STATUS).unwrap_or(0) & regs::STATUS_EVENT_OVERFLOW != 0 {

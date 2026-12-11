@@ -27,7 +27,7 @@ pub unsafe fn enable_translation(unit: &RemapUnit) -> Result<(), VtdError> {
     // just set (RTPS), and carrying that into GCMD would set the root again in
     // the same write that turns translation on; `gcmd_with` drops the one-shots.
     let command = offsets::gcmd_with(unit.read32(offsets::GSTS), offsets::GCMD_TE);
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the caller promised the ordering above, and
+    // SAFETY: the caller promised the ordering above, and
     // the tables this enables deny by default. Faults are polled, so the
     // fault event interrupt is masked first: the address and data firmware
     // left in FEADDR and FEDATA are never sent.

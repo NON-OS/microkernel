@@ -42,3 +42,24 @@ fn offsets_past_the_window_are_refused_even_when_they_would_wrap() {
         assert!(catch_unwind(AssertUnwindSafe(|| u.read64(offset))).is_err(), "{offset:#x}");
     }
 }
+
+/// A register access off its natural alignment is refused before the
+/// volatile access, which Rust requires aligned: 0x1c is a dword register
+/// but not a qword one, and 0x1e neither.
+#[test]
+fn misaligned_offsets_are_refused() {
+    let page = vec![0u64; UNIT_WINDOW / 8];
+    let u = unit(&page);
+    assert!(catch_unwind(AssertUnwindSafe(|| u.read32(0x1c))).is_ok());
+    for offset in [0x1e, 0x1d, 0x02] {
+        assert!(catch_unwind(AssertUnwindSafe(|| u.read32(offset))).is_err(), "{offset:#x}");
+    }
+    for offset in [0x1c, 0x04, 0x01] {
+        assert!(catch_unwind(AssertUnwindSafe(|| u.read64(offset))).is_err(), "{offset:#x}");
+    }
+    for offset in [0x1e, 0x04] {
+        // SAFETY: the page is the buffer of this test; a refused write never lands.
+        let w = catch_unwind(AssertUnwindSafe(|| unsafe { u.write64(offset, 1) }));
+        assert!(w.is_err(), "{offset:#x}");
+    }
+}

@@ -40,23 +40,26 @@ impl Unit {
     /// for; a wrong constant then reads as a failed register, not a stray
     /// access.
     pub fn read64(&self, offset: usize) -> Option<u64> {
-        if offset > WINDOW - 8 {
+        if offset > WINDOW - 8 || offset % 8 != 0 {
             return None;
         }
-        // SAFETY: eKisNonos <ekisanon@proton.me> - the offset is inside the uncached window
-        // `map` made over the registers of this unit, which is never unmapped.
+        // SAFETY: the check above puts the qword inside the uncached window
+        // `map` made over the registers of this unit, which is never unmapped,
+        // and aligns it.
         Some(unsafe { core::ptr::read_volatile((self.base_va as usize + offset) as *const u64) })
     }
 
     /// # Safety
     /// Writing an IOMMU register changes how devices reach memory; the caller
     /// owns the sequencing the spec requires around it.
+    /// Every caller passes a register constant; one outside the window or
+    /// misaligned is a bug in this module and stops here rather than
+    /// vanishing.
     pub unsafe fn write64(&self, offset: usize, value: u64) {
-        if offset > WINDOW - 8 {
-            return;
-        }
-        // SAFETY: eKisNonos <ekisanon@proton.me> - inside the mapped window; the caller owns
-        // what the write means.
+        assert!(offset <= WINDOW - 8 && offset % 8 == 0);
+        // SAFETY: the assert puts the qword inside the uncached window `map`
+        // made, which is never unmapped, and aligns it; what the write does
+        // to the unit is the contract of the caller above.
         unsafe { core::ptr::write_volatile((self.base_va as usize + offset) as *mut u64, value) }
     }
 }

@@ -51,7 +51,7 @@ pub(super) unsafe fn attach_ring(index: usize, unit: &Unit) -> Result<(), AmdViE
         ring.store_phys = allocate_table().map_err(|_| AmdViError::NoFrames)?;
     }
     ring.tail = 0;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the unit is stopped, so it fetches nothing
+    // SAFETY: the unit is stopped, so it fetches nothing
     // while the base and pointers change; the page lives as long as the kernel.
     unsafe {
         unit.write64(regs::CMD_BUF_BASE, regs::ring_base(ring.phys));

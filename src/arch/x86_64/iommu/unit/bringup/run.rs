@@ -57,7 +57,7 @@ pub fn bring_up() -> Result<(usize, usize), VtdError> {
     // A unit that fails after others came up leaves those translating through
     // the blocked and reserved domains; enforcement is simply not claimed.
     for unit in units() {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - `root` is a table this module allocated
+        // SAFETY: `root` is a table this module allocated
         // and never frees, so the unit may walk it by physical address for the
         // life of the kernel. Every enumerated device already has a context
         // entry in it.

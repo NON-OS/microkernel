@@ -27,7 +27,7 @@ pub fn invalidate_context_global(unit: &RemapUnit) -> Result<(), VtdError> {
     // the unit refills from what it just dropped.
     compiler_fence(Ordering::SeqCst);
     super::write_buffer::flush_write_buffer(unit)?;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - discarding cached copies of entries this
+    // SAFETY: discarding cached copies of entries this
     // module wrote cannot grant access.
     unsafe {
         unit.write64(offsets::CCMD, offsets::CCMD_ICC | offsets::CCMD_CIRG_GLOBAL);

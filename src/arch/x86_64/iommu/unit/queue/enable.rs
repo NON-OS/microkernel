@@ -38,7 +38,8 @@ pub unsafe fn enable(unit: &RemapUnit) -> Result<bool, VtdError> {
     let slot = slot_of(unit).ok_or(VtdError::NotPresent)?;
     let mut queue = slot.lock();
     queue.live = false;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the lock is held, so nothing submits.
+    // SAFETY: the lock of the queue slot is held and `live` is false, so nothing
+    // submits while the queue is turned off.
     unsafe { disable(unit)? };
     if queue.ring_phys == 0 {
         // Kept across a second enable: a page the unit was pointed at is
@@ -47,7 +48,7 @@ pub unsafe fn enable(unit: &RemapUnit) -> Result<bool, VtdError> {
         queue.status_phys = allocate_table()?;
     }
     queue.tail = 0;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the ring is a page this module owns for the
+    // SAFETY: the ring is a page this module owns for the
     // life of the kernel, and with the tail at zero the unit fetches nothing.
     unsafe {
         unit.write64(offsets::IQT, 0);

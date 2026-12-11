@@ -42,7 +42,7 @@ pub(crate) fn flush(table: u64, index: usize) -> Result<(), AmdViError> {
     }
     let base = phys_to_virt(PhysAddr::new(table)).ok_or(AmdViError::TableUnreachable)?;
     let at = (base.as_u64() + index as u64 * 8) as *const u8;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - `at` is inside the directmapped table frame
+    // SAFETY: `at` is inside the directmapped table frame
     // (index checked above), mapped for the life of the kernel; CLFLUSH only
     // writes the line back and MFENCE only orders, and both are in every
     // x86_64 CPU (SSE2).

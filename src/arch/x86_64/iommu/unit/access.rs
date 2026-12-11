@@ -43,15 +43,16 @@ impl RemapUnit {
     }
 
     pub fn read32(&self, offset: usize) -> u32 {
-        assert!(offset <= UNIT_WINDOW - 4);
-        // SAFETY: offset is inside the mapped register window this value
-        // promises, and the registers are uncached device memory.
+        assert!(offset <= UNIT_WINDOW - 4 && offset % 4 == 0);
+        // SAFETY: the assert puts the dword inside the register window this
+        // value mapped uncached (and never unmaps), naturally aligned.
         unsafe { core::ptr::read_volatile((self.base_va as usize + offset) as *const u32) }
     }
 
     pub fn read64(&self, offset: usize) -> u64 {
-        assert!(offset <= UNIT_WINDOW - 8);
-        // SAFETY: as read32.
+        assert!(offset <= UNIT_WINDOW - 8 && offset % 8 == 0);
+        // SAFETY: the assert puts the qword inside the register window this
+        // value mapped uncached (and never unmaps), naturally aligned.
         unsafe { core::ptr::read_volatile((self.base_va as usize + offset) as *const u64) }
     }
 
@@ -59,16 +60,19 @@ impl RemapUnit {
     /// Writing a remapping register changes how devices reach memory. The
     /// caller owns the sequencing the spec requires around the register.
     pub unsafe fn write32(&self, offset: usize, value: u32) {
-        assert!(offset <= UNIT_WINDOW - 4);
-        // SAFETY: offset is inside the mapped window; the caller owns meaning.
+        assert!(offset <= UNIT_WINDOW - 4 && offset % 4 == 0);
+        // SAFETY: the assert puts the dword inside the mapped window, aligned;
+        // what the write does to the unit is the contract of the caller above.
         unsafe { core::ptr::write_volatile((self.base_va as usize + offset) as *mut u32, value) }
     }
 
     /// # Safety
-    /// As `write32`.
+    /// Writing a remapping register changes how devices reach memory. The
+    /// caller owns the sequencing the spec requires around the register.
     pub unsafe fn write64(&self, offset: usize, value: u64) {
-        assert!(offset <= UNIT_WINDOW - 8);
-        // SAFETY: offset is inside the mapped window; the caller owns meaning.
+        assert!(offset <= UNIT_WINDOW - 8 && offset % 8 == 0);
+        // SAFETY: the assert puts the qword inside the mapped window, aligned;
+        // what the write does to the unit is the contract of the caller above.
         unsafe { core::ptr::write_volatile((self.base_va as usize + offset) as *mut u64, value) }
     }
 }

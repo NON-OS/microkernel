@@ -39,7 +39,7 @@ pub(super) fn take_fault(
         reason: offsets::frcd_reason(high),
         read: high & offsets::FRCD_TYPE_READ != 0,
     };
-    // SAFETY: eKisNonos <ekisanon@proton.me> - write-one-to-clear frees reporting space and
+    // SAFETY: write-one-to-clear frees reporting space and
     // changes nothing about what any device may reach.
     unsafe {
         unit.write64(base + 8, offsets::FRCD_FAULT);
