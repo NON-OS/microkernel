@@ -23,6 +23,7 @@ use crate::refused::Refused;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Header {
+    pub version: u16,
     pub count: usize,
     pub names_len: usize,
     pub total: u64,
@@ -46,14 +47,16 @@ pub fn header(b: &[u8]) -> Result<Header, Refused> {
         return Err(Refused::Magic);
     }
     let reserved = u16_at(b, 10) == 0 && u16_at(b, 14) == 0 && u32_at(b, 20) == 0;
-    if u16_at(b, 8) != crate::format::VERSION || !reserved || !zero(b, 32, HEADER_LEN) {
+    let version = u16_at(b, 8);
+    let known = version == crate::format::VERSION || version == crate::format::VERSION_PIECES;
+    if !known || !reserved || !zero(b, 32, HEADER_LEN) {
         return Err(Refused::Magic);
     }
     let (count, names_len, total) = (u16_at(b, 12) as usize, u32_at(b, 16) as usize, u64_at(b, 24));
     if count > MAX_MEMBERS || total > MAX_IMAGE || names_len > count * NAME_MAX {
         return Err(Refused::TooLarge);
     }
-    let head = Header { count, names_len, total };
+    let head = Header { version, count, names_len, total };
     if count == 0 || names_len < count || (head.data_at() as u64) > total {
         return Err(Refused::Layout);
     }

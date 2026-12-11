@@ -20,7 +20,8 @@
 
 use alloc::vec::Vec;
 
-use crate::format::{HEADER_LEN, IMAGE_MAGIC, MAX_IMAGE, MAX_MEMBERS, MAX_RAW, MEMBER_LEN, VERSION};
+use crate::format::{HEADER_LEN, IMAGE_MAGIC, MAX_IMAGE, MAX_MEMBERS, MAX_RAW, MEMBER_LEN};
+use crate::format::{VERSION, VERSION_PIECES};
 use crate::refused::Refused;
 
 /// How the tar of a member is stored.
@@ -39,7 +40,17 @@ pub struct Part<'a> {
     pub stored: &'a [u8],
 }
 
+/// An image of version 1, whose members carry no pieces.
 pub fn build(parts: &[Part]) -> Result<Vec<u8>, Refused> {
+    build_version(parts, VERSION)
+}
+
+/// An image of `version`: VERSION, or VERSION_PIECES for one whose members
+/// may carry pieces of files larger than a pack.
+pub fn build_version(parts: &[Part], version: u16) -> Result<Vec<u8>, Refused> {
+    if version != VERSION && version != VERSION_PIECES {
+        return Err(Refused::Build);
+    }
     let names_len: usize = parts.iter().map(|p| p.name.len()).sum();
     let data_at = HEADER_LEN + parts.len() * MEMBER_LEN + names_len;
     let total = parts.iter().fold(data_at as u64, |t, p| t + p.stored.len() as u64);
@@ -58,7 +69,7 @@ pub fn build(parts: &[Part]) -> Result<Vec<u8>, Refused> {
     }
     let mut out = Vec::with_capacity(total as usize);
     out.extend_from_slice(&IMAGE_MAGIC);
-    out.extend_from_slice(&VERSION.to_le_bytes());
+    out.extend_from_slice(&version.to_le_bytes());
     out.extend_from_slice(&[0, 0]);
     out.extend_from_slice(&(parts.len() as u16).to_le_bytes());
     out.extend_from_slice(&[0, 0]);

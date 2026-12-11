@@ -29,6 +29,8 @@ use crate::refused::Refused;
 #[derive(Debug)]
 pub struct Head<'a> {
     pub total: u64,
+    /// VERSION, or VERSION_PIECES when its members may carry pieces.
+    pub version: u16,
     pub members: Vec<Member<'a>>,
 }
 
@@ -65,7 +67,7 @@ impl<'a> Head<'a> {
         if name_at != h.data_at() || at != h.total {
             return Err(Refused::Layout);
         }
-        Ok(Head { total: h.total, members })
+        Ok(Head { total: h.total, version: h.version, members })
     }
 
     /// The member the listing sells.

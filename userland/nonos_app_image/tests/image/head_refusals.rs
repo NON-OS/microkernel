@@ -20,7 +20,8 @@
 use super::common;
 
 use common::{fixture, image, parts, tar};
-use nonos_app_image::{build, Codec, Head, Part, Refused, HEADER_LEN, MEMBER_LEN};
+use nonos_app_image::{build, build_version, Codec, Head, Part, Refused, HEADER_LEN, MEMBER_LEN};
+use nonos_app_image::{VERSION, VERSION_PIECES};
 
 fn with(f: impl Fn(&mut Vec<u8>)) -> Result<usize, Refused> {
     let mut b = image();
@@ -31,7 +32,8 @@ fn with(f: impl Fn(&mut Vec<u8>)) -> Result<usize, Refused> {
 #[test]
 fn magic_version_and_reserved_bytes() {
     assert_eq!(with(|b| b[0] = b'X'), Err(Refused::Magic));
-    assert_eq!(with(|b| b[8] = 2), Err(Refused::Magic));
+    assert_eq!(with(|b| b[8] = 3), Err(Refused::Magic));
+    assert_eq!(with(|b| b[8] = 0), Err(Refused::Magic));
     assert_eq!(with(|b| b[10] = 1), Err(Refused::Magic));
     assert_eq!(with(|b| b[14] = 1), Err(Refused::Magic));
     assert_eq!(with(|b| b[20] = 1), Err(Refused::Magic));
@@ -108,4 +110,18 @@ fn the_builder_refuses_what_the_parser_would() {
         assert_eq!(build(parts).map(|_| ()), Err(Refused::Build));
     }
     assert!(build(&parts(&f)).is_ok());
+}
+
+#[test]
+fn version_2_is_version_1_saying_its_members_may_carry_pieces() {
+    let f = fixture();
+    let p = parts(&f);
+    let one = build(&p).unwrap();
+    let two = build_version(&p, VERSION_PIECES).unwrap();
+    assert_eq!(Head::parse(&one).unwrap().version, VERSION);
+    assert_eq!(Head::parse(&two).unwrap().version, VERSION_PIECES);
+    assert_eq!(two[8..10], VERSION_PIECES.to_le_bytes());
+    assert_eq!(one[..8], two[..8]);
+    assert_eq!(one[10..], two[10..], "only the version differs");
+    assert_eq!(build_version(&p, 3).err(), Some(Refused::Build));
 }

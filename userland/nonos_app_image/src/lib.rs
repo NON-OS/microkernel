@@ -45,12 +45,12 @@ mod plan;
 mod refused;
 mod span;
 
-pub use build::{build, Codec, Part};
+pub use build::{build, build_version, Codec, Part};
 pub use build_list::chunk_list;
 pub use chunks::ChunkList;
 pub use format::{
     CHUNK_MAX, CHUNK_MIN, HEADER_LEN, IMAGE_MAGIC, LIST_HEAD, LIST_MAGIC, MAX_IMAGE, MAX_MEMBERS,
-    MAX_RAW, MEMBER_LEN, NAME_MAX, VERSION,
+    MAX_RAW, MEMBER_LEN, NAME_MAX, VERSION, VERSION_PIECES,
 };
 pub use head::Head;
 pub use header::head_len;

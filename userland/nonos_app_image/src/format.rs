@@ -14,12 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The version 1 layouts of the image and its chunk list. All integers are
-//! little-endian and every offset is from the start of the object.
+//! The layouts of the image and its chunk list. All integers are
+//! little-endian and every offset is from the start of the object. An image of
+//! version 2 is laid out as version 1 and says its members may carry pieces
+//! of files larger than one pack (nonos_linux_pack version 3): a device that
+//! does not place pieces refuses it whole rather than place a piece as a
+//! file, and one that does places a piece only from such an image.
 
 pub const IMAGE_MAGIC: [u8; 8] = *b"NONOSAI1";
 pub const LIST_MAGIC: [u8; 8] = *b"NONOSAC1";
 pub const VERSION: u16 = 1;
+/// The image version whose members may carry pieces.
+pub const VERSION_PIECES: u16 = 2;
 pub const HEADER_LEN: usize = 64;
 pub const MEMBER_LEN: usize = 64;
 /// The fixed part of the chunk list, before its digests.
