@@ -51,13 +51,20 @@ pub struct LpiState {
 
 pub fn states(table: &[u8]) -> Vec<LpiState> {
     let (mut out, mut at) = (Vec::new(), STATES_AT);
-    while let Some(h) = table.get(at..at + 8) {
+    // Bounds checked by hand and a flag in place of `break`: the extraction
+    // translates neither `while let` over `get` nor an exit from the middle.
+    let mut done = false;
+    while !done && at + 8 <= table.len() {
+        let h = &table[at..at + 8];
         let len = u32_at(h, 4) as usize;
-        let Some(s) = table.get(at..at.saturating_add(len)).filter(|_| len >= 8) else { break };
-        if u32_at(h, 0) == 0 && len >= NATIVE_LEN && out.len() < MAX_STATES {
-            out.push(native(s));
+        if len < 8 || at.saturating_add(len) > table.len() {
+            done = true;
+        } else {
+            if u32_at(h, 0) == 0 && len >= NATIVE_LEN && out.len() < MAX_STATES {
+                out.push(native(&table[at..at + len]));
+            }
+            at += len;
         }
-        at += len;
     }
     out
 }

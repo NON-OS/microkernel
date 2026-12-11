@@ -384,35 +384,89 @@ def arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCmpEq :
     arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCmpEq.assert_fields_are_eq
 }
 
-/-- [nonos_m_arch_x86_64_acpi_parser_other_lpit_entry::arch::x86_64::acpi::parser::other::lpit_entry::states::{impl core::ops::function::FnOnce<(&'_ &'_ [u8],), bool> for nonos_m_arch_x86_64_acpi_parser_other_lpit_entry::arch::x86_64::acpi::parser::other::lpit_entry::states::closure<'_0>}::call_once]:
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/lpit_entry.rs', lines 56:67-56:79 -/
-def
-  arch.x86_64.acpi.parser.other.lpit_entry.states.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once
-  (c : arch.x86_64.acpi.parser.other.lpit_entry.states.closure)
-  (tupled_args : Slice Std.U8) :
-  Result Bool
+/-- [nonos_m_arch_x86_64_acpi_parser_other_lpit_entry::arch::x86_64::acpi::parser::other::lpit_entry::states]: loop body 0:
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/lpit_entry.rs', lines 57:4-68:5
+    Visibility: public -/
+@[rust_loop_body]
+def arch.x86_64.acpi.parser.other.lpit_entry.states_loop.body
+  (table : Slice Std.U8)
+  (out : alloc.vec.Vec arch.x86_64.acpi.parser.other.lpit_entry.LpiState)
+  (at1 : Std.Usize) (done1 : Bool) :
+  Result (ControlFlow ((alloc.vec.Vec
+    arch.x86_64.acpi.parser.other.lpit_entry.LpiState) × Std.Usize × Bool)
+    (alloc.vec.Vec arch.x86_64.acpi.parser.other.lpit_entry.LpiState))
   := do
-  ok (c >= 8#usize)
+  if done1
+  then ok (done out)
+  else
+    let i ← at1 + 8#usize
+    let i1 := Slice.len table
+    if i <= i1
+    then
+      let h ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) table
+          { start := at1, «end» := i }
+      let i2 ← arch.x86_64.acpi.parser.other.lpit_decode.u32_at h 4#usize
+      let len ← lift (UScalar.cast .Usize i2)
+      if len < 8#usize
+      then ok (cont (out, at1, true))
+      else
+        let i3 ← lift (core.num.Usize.saturating_add at1 len)
+        let i4 := Slice.len table
+        if i3 > i4
+        then ok (cont (out, at1, true))
+        else
+          let i5 ← arch.x86_64.acpi.parser.other.lpit_decode.u32_at h 0#usize
+          let out1 ←
+            if i5 = 0#u32
+            then
+              if len >= arch.x86_64.acpi.parser.other.lpit_decode.NATIVE_LEN
+              then
+                let i6 := alloc.vec.Vec.len out
+                if i6 < arch.x86_64.acpi.parser.other.lpit_entry.MAX_STATES
+                then
+                  do
+                  let i7 ← at1 + len
+                  let s ←
+                    core.slice.index.Slice.index
+                      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) table
+                      { start := at1, «end» := i7 }
+                  let ls ← arch.x86_64.acpi.parser.other.lpit_decode.native s
+                  alloc.vec.Vec.push out ls
+                else ok out
+              else ok out
+            else ok out
+          let at2 ← at1 + len
+          ok (cont (out1, at2, false))
+    else ok (done out)
 
-/-- Trait implementation: [nonos_m_arch_x86_64_acpi_parser_other_lpit_entry::arch::x86_64::acpi::parser::other::lpit_entry::states::{impl core::ops::function::FnOnce<(&'_ &'_ [u8],), bool> for nonos_m_arch_x86_64_acpi_parser_other_lpit_entry::arch::x86_64::acpi::parser::other::lpit_entry::states::closure<'_0>}]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/lpit_entry.rs', lines 56:67-56:79 -/
-@[reducible]
-def
-  arch.x86_64.acpi.parser.other.lpit_entry.states.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool
-  : core.ops.function.FnOnce
-  arch.x86_64.acpi.parser.other.lpit_entry.states.closure (Slice Std.U8) Bool
-  := {
-  call_once :=
-    arch.x86_64.acpi.parser.other.lpit_entry.states.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once
-}
+/-- [nonos_m_arch_x86_64_acpi_parser_other_lpit_entry::arch::x86_64::acpi::parser::other::lpit_entry::states]: loop 0:
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/lpit_entry.rs', lines 57:4-68:5
+    Visibility: public -/
+@[rust_loop]
+def arch.x86_64.acpi.parser.other.lpit_entry.states_loop
+  (table : Slice Std.U8)
+  (out : alloc.vec.Vec arch.x86_64.acpi.parser.other.lpit_entry.LpiState)
+  (at1 : Std.Usize) (done1 : Bool) :
+  Result (alloc.vec.Vec arch.x86_64.acpi.parser.other.lpit_entry.LpiState)
+  := do
+  loop
+    (fun (out1, at2, done2) =>
+      arch.x86_64.acpi.parser.other.lpit_entry.states_loop.body table out1 at2
+      done2)
+    (out, at1, done1)
 
 /-- [nonos_m_arch_x86_64_acpi_parser_other_lpit_entry::arch::x86_64::acpi::parser::other::lpit_entry::states]:
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/lpit_entry.rs', lines 52:0-63:1
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/lpit_entry.rs', lines 52:0-70:1
     Visibility: public -/
+@[reducible]
 def arch.x86_64.acpi.parser.other.lpit_entry.states
   (table : Slice Std.U8) :
   Result (alloc.vec.Vec arch.x86_64.acpi.parser.other.lpit_entry.LpiState)
   := do
-  sorry
+  arch.x86_64.acpi.parser.other.lpit_entry.states_loop table (alloc.vec.Vec.new
+    arch.x86_64.acpi.parser.other.lpit_entry.LpiState)
+    arch.x86_64.acpi.parser.other.lpit_entry.STATES_AT false
 
 end nonos_m_arch_x86_64_acpi_parser_other_lpit_entry

@@ -40,9 +40,4 @@ structure arch.x86_64.acpi.parser.other.lpit_entry.LpiState where
 def arch.x86_64.acpi.parser.other.lpit_decode.native.closure :=
   Slice Std.U8 × Std.U64
 
-/-- [nonos_m_arch_x86_64_acpi_parser_other_lpit_entry::arch::x86_64::acpi::parser::other::lpit_entry::states::closure]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/lpit_entry.rs', lines 56:67-56:79 -/
-@[reducible]
-def arch.x86_64.acpi.parser.other.lpit_entry.states.closure := Std.Usize
-
 end nonos_m_arch_x86_64_acpi_parser_other_lpit_entry
