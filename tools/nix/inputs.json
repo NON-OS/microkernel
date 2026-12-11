@@ -4304,6 +4304,7 @@
    "userland/capsule_linux/policies.txt",
    "userland/capsule_linux/src",
    "userland/capsule_linux_proofs",
+   "userland/capsule_linux_proofs/fuzz/regressions",
    "userland/capsule_model_fetch/src/exit.rs",
    "userland/capsule_model_fetch/src/get/tor_wait.rs",
    "userland/capsule_net_anon/src/protocol/errno.rs",
@@ -4353,7 +4354,9 @@
    "userland/xz",
    "userland/zstd"
   ],
-  "md": [],
+  "md": [
+   "userland/capsule_linux_proofs/fuzz/regressions"
+  ],
   "signed": []
  },
  "userland/capsule_load_proofs": {

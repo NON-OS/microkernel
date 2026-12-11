@@ -22,4 +22,6 @@ pub mod how_linux;
 #[cfg(test)]
 mod openat2_bound_tests;
 #[cfg(test)]
+mod openat2_slow_tests;
+#[cfg(test)]
 mod openat2_tests;

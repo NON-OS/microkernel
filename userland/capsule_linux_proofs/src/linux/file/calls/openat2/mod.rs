@@ -31,5 +31,6 @@ mod rules;
 mod walked;
 
 mod drive;
+pub mod fuzz_one;
 
 pub use drive::check;
