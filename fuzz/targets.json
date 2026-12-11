@@ -507,6 +507,10 @@
     {
       "crate": "userland/apple_proofs",
       "target": "rtkit_boot"
+    },
+    {
+      "crate": "userland/apple_proofs",
+      "target": "asc_mailbox"
     }
   ],
   "not_in_ci": [
