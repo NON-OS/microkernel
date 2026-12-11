@@ -61,6 +61,8 @@ mod wx_install_pins;
 mod live_boot_tests;
 #[cfg(test)]
 mod caps_lock_order_tests;
+#[cfg(test)]
+mod held_lock_order_tests;
 pub mod bus;
 #[cfg(test)]
 pub mod send_consent;
