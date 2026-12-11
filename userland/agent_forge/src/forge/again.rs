@@ -39,8 +39,9 @@ pub fn red(change: &[Change], refused: &[String], report: &str, told: Option<&st
     format!("{}{refused}\nThe tests failed:\n{report}{again}{hidden}", written(change))
 }
 
-/// The lines of a test report that name its errors: pytest `E` lines and
-/// any line naming an error or a failed assertion, each with its runs of
+/// The lines of a test report that name its errors: pytest `E` lines, the
+/// `not ok` lines of a TAP report (node test runner), and any line naming
+/// an error or a failed assertion, each with its runs of
 /// spaces made one, since pytest indents an error by how deep it was raised.
 fn errors(report: &str) -> Vec<String> {
     report
@@ -51,6 +52,7 @@ fn errors(report: &str) -> Vec<String> {
                 || l.contains("Error:")
                 || l.contains("Error ")
                 || l.contains("FAIL -")
+                || l.trim_start().starts_with("not ok ")
         })
         .filter(|l| !l.trim_start_matches('E').trim().is_empty())
         .map(spaced)

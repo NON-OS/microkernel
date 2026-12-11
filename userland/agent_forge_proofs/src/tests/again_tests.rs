@@ -56,3 +56,15 @@ fn the_same_error_raised_at_another_depth_is_still_the_same() {
     let told = format!("The tests failed:\n{first}");
     assert!(again(Some(&told), second).contains("same error"));
 }
+
+#[test]
+fn a_node_test_failing_the_same_way_again_is_named() {
+    // bench9 19-event-emitter: three red reports, each the same TAP line.
+    let tap = "FAILED tests/sealed/test_event_emitter.js\nTAP version 13\n\
+        ok 1 - on and emit in order with args\n\
+        not ok 2 - unsubscribe function and off\n  ---\n  expected: 1\n  actual: 0\n";
+    let told = format!("The tests failed:\n{tap}");
+    assert!(again(Some(&told), &tap.replace("ok 1", "ok 1 ")).contains("same error"));
+    let other = tap.replace("not ok 2 - unsubscribe function and off", "not ok 3 - once");
+    assert_eq!(again(Some(&told), &other), "");
+}

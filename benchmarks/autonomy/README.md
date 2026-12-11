@@ -145,3 +145,13 @@ one group):
   the last attempts of 41, 43 and 44 (servers that reset the connection). No agent-side cause found; this is the models.
 
 No coder answer of the 146 was cut short by the answer limit (every code fence closes).
+
+bench9, causes read from its logs:
+
+- 08-reverse-lines: the model. Three attempts gave the same POSIX `while read` loop, which drops
+  a last line that has no newline; the report named the case. The loop asked the same warmth
+  each retry; a later change asks a coder hotter once it repeats a failed change.
+- 19-event-emitter: the model, with a loop gap. Its `off()` removed every registration of the
+  listener rather than one (count 0, expected 1), the same on all three retries; the note that a
+  retry failed the same way never fired, as it read pytest and shell reports but not node TAP
+  `not ok` lines. Fixed in the commit after this one.
