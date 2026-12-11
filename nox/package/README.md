@@ -17,11 +17,13 @@ the live NOX V3_1 token bytecode; the owner runs the deploy scripts.
 | ABI JSON | `abi/`, written by `contracts/tools/export.py` | EXISTS, drift-checked |
 | Storage layouts | `layout/`, written by `contracts/tools/export.py` | EXISTS, drift-checked |
 | Invariants, each with its test | `contracts/spec/INVARIANTS.md` | EXISTS |
-| Threat model | `contracts/spec/THREAT-MODEL.md` | EXISTS; to be rewritten attacker-first |
+| Threat model, attacker first, a test per attack | `contracts/spec/THREAT-MODEL.md`, `contracts/test/attack/` | EXISTS; hidden tests encrypted to jurors DESIGNED |
+| Gas of every call, code size margins | `contracts/spec/GAS.md`, written by `contracts/tools/gas_table.py` | EXISTS, measured |
 | Economics | `contracts/spec/ECONOMICS.md` | EXISTS; to be extended |
 | Governance, pause and upgrade policy | `contracts/spec/GOVERNANCE.md` | EXISTS |
 | Deploy scripts the owner runs | `contracts/script/` | devnet only; TO BUILD for a chosen network |
 
 `contracts/tools/check.sh` runs the whole check: dependency pins, format,
-build with warnings denied, the ABI and layout drift check, the unit, fuzz
+build with warnings denied, the ABI and layout drift check, a check that
+every test the spec pages cite exists, the unit, fuzz
 and invariant suites, halmos, and, with `NOX_FORK_RPC` set, the fork suite.
