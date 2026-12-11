@@ -14,27 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A person drawn (art bible, sections 6 and 7): 14 pixels tall at full
-//! size, a builder under a hard hat with a pack, a planner in a long coat,
-//! a trim on the body in the colour of what it is doing, legs that stride
-//! as it walks, arms up and a hop as it celebrates, and over its head a
-//! plate with its number. Farther back it is a small figure, then a point.
-//! Behind a wall it shows through as a silhouette of its colour.
+//! size, a builder or a planner (`figures`) with trims in the colour of
+//! what it is doing, legs that stride as it walks, arms up and a hop as it
+//! celebrates, and over its head a plate with its role and number
+//! (`plate`). Farther back it is a small figure, then a point. Behind a
+//! wall it shows through as a silhouette of its colour.
 
 use super::crowd::{Doing, Person};
+use super::figures::{paint, BUILDER, PLANNER, STRIDE};
 use super::gbuf::{kind, Gbuf, Texel};
-use super::glyphs::digit;
 use super::iso::{depth, View};
 use super::palette::*;
-
-const BUILDER: [&[u8; 7]; 14] = [
-    b".ll.ll.", b"..l.l..", b"..l.l..", b"..l.l..", b"..l.l..", b"..bbb..", b".tbbbt.", b".bbbbbp",
-    b".bbbbbp", b".tbbbt.", b"..sss..", b"..sss..", b".hhhhh.", b"..hhh..",
-];
-const PLANNER: [&[u8; 7]; 14] = [
-    b".ll.ll.", b"..l.l..", b"..l.l..", b".cl.lc.", b"ccccccc", b".tccct.", b".ccccc.", b".ccccc.",
-    b".ccccc.", b".tccct.", b"..sss..", b"..sss..", b".dsssd.", b"..ddd..",
-];
-const STRIDE: [&[u8; 7]; 4] = [b"l.....l", b".l...l.", b"..l.l..", b"..l.l.."];
+use super::plate::plate;
 
 /// The colour of what a person is doing.
 pub fn trim(d: Doing) -> u32 {
@@ -46,20 +37,6 @@ pub fn trim(d: Doing) -> u32 {
     }
 }
 
-fn paint(c: u8, t: u32) -> Option<Texel> {
-    let plain = |a| Some(Texel { albedo: a, emit: 0 });
-    match c {
-        b't' => Some(Texel { albedo: t, emit: ramp(t).core }),
-        b'h' => plain(mix(LAMP, INK, 80)),
-        b's' => plain(mix(LAMP, MIST, 70)),
-        b'b' | b'p' => plain(mix(MIST, INK, 70)),
-        b'c' => plain(mix(STEEL, MIST, 200)),
-        b'd' => plain(DUSK),
-        b'l' => plain(STEEL),
-        _ => None,
-    }
-}
-
 pub fn draw(g: &mut Gbuf, view: &View, p: &Person) {
     let (x, y) = view.at(p.at.0, p.at.1, 0);
     let (d, t) = (depth(p.at.0, p.at.1) + 1, trim(p.doing));
@@ -68,7 +45,7 @@ pub fn draw(g: &mut Gbuf, view: &View, p: &Person) {
     match view.out {
         0 => {}
         1 => {
-            for (dy, c) in [(0, b'l'), (1, b'b'), (2, b't'), (3, b's')] {
+            for (dy, c) in [(0, b'L'), (1, b'B'), (2, b't'), (3, b's')] {
                 let tx = if c == b't' { glow } else { paint(c, t).unwrap_or(glow) };
                 g.put_or_ghost((x, y - dy), d, kind::LEFT, dy as i16, tx, ghost);
             }
@@ -100,26 +77,5 @@ pub fn draw(g: &mut Gbuf, view: &View, p: &Person) {
             g.put((x + dx, y - dy - hop), d, kind::LEFT, dy as i16, glow);
         }
     }
-    plate(g, (x, y - 17 - hop), d, p.id, t, ghost);
-}
-
-/// The number plate whose bottom middle is (x, y).
-fn plate(g: &mut Gbuf, (x, y): (i64, i64), d: i32, id: u16, t: u32, ghost: u32) {
-    let digits: alloc::vec::Vec<u8> = alloc::format!("{id}").bytes().map(|b| b - b'0').collect();
-    let w = digits.len() as i64 * 4 + 1;
-    let x0 = x - w / 2;
-    for py in -1..6 {
-        for px in 0..w {
-            let k = px - 1;
-            let on = k >= 0
-                && digit(digits.get((k / 4) as usize).copied().unwrap_or(0), k % 4, 4 - py.min(4));
-            let lit = (0..5).contains(&py) && k % 4 < 3 && on;
-            let tx = if lit {
-                Texel { albedo: t, emit: ramp(t).hot }
-            } else {
-                Texel { albedo: VOID, emit: scale(ramp(t).spill, 60) }
-            };
-            g.put_or_ghost((x0 + px, y - py), d, kind::LEFT, 18, tx, if lit { ghost } else { 0 });
-        }
-    }
+    plate(g, (x, y - 17 - hop), (p.id, p.planner), t);
 }

@@ -24,6 +24,7 @@ use city_neon::gbuf::{kind, Gbuf, Texel};
 use city_neon::iso::View;
 use city_neon::palette::*;
 use city_neon::paths::route;
+use city_neon::plate;
 use nonos_city::City;
 use nonos_eventlog::*;
 
@@ -107,6 +108,7 @@ fn a_figure_shows_its_state_and_through_a_wall() {
         walled.put((x, y), i32::MAX, kind::RIGHT, 0, Texel { albedo: SLATE, emit: 0 });
     }
     draw(&mut walled, &v, &p);
-    assert!(walled.albedo.iter().all(|&a| a == SLATE), "the wall stays in front");
+    let named = walled.albedo.iter().filter(|&&a| a != SLATE).count() as i64;
+    assert_eq!(named, plate::width(p.id) * 8 + 1, "the wall stays in front but for the plate");
     assert!(walled.emit.iter().any(|&e| e != 0), "and the figure glows through it");
 }

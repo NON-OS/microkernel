@@ -44,15 +44,20 @@ Milestone pictures are in `docs/shots/`.
        tests fail;
      - a neon sign carries the name of the file in the lettering of the city
        (`glyphs`).
-   - People (`crowd`, `paths`, `avatar`): every agent where its records
+   - People (`crowd`, `paths`, `avatar`, `figures`, `plate`): every agent where its records
      put it.
      - It works at the door of the file it writes. After an edit it walks
        the street grid to the next door.
      - It stands blocked while halted, celebrates a moment when its task
        tests have just all passed, and waits by the hall with no file.
-     - A builder wears a hard hat and a pack, a planner a long coat.
-     - A trim in the colour of what it is doing, a stride as it walks, and
-       a number plate over its head.
+     - A builder wears an amber hard hat over a cyan visor and a pack; a
+       planner a long coat, with a tablet glowing at its hand. Both are lit
+       on one side and shaded on the other.
+     - Belt and shoulders are lit in the colour of what it is doing, and it
+       strides as it walks.
+     - Over its head is a plate: a bar and its role letter (B or P) in that
+       colour, its number in white, and a tick down to the head. Plates
+       stand over everything, so a person behind a wall is still named.
      - Behind a wall it shows through as a silhouette; from far back it is
        a small figure, then a point.
    - Landmarks:
