@@ -43,12 +43,10 @@ every call as a guard against kernel memory changed under a live token.
 
 That MAC is `mac64` (`src/capabilities/token/material.rs`): one keyed BLAKE3
 hash over the 128 byte token material, read to 64 bytes of extended output, on
-the portable BLAKE3 of the kernel with no SIMD: two compressions a call. It was two
-keyed hashes, the second over the material and a 4 byte suffix, five
-compressions; measured in one run of the gate phase of the bench, the MAC went from
-698.6 ns to 302.7 ns and the gate with it on every call from 717.9 ns to
-322.8 ns. Tokens live for one boot (`boot_session_nonce`), so the form changed
-without a migration.
+the portable BLAKE3 of the kernel with no SIMD: two compressions a call. Measured in
+one run of the gate phase of the bench, the MAC takes 302.7 ns and the gate with it
+on every call 322.8 ns. Tokens live for one boot (`boot_session_nonce`), so
+no token outlives the form that minted it.
 
 ## Booted figures
 
