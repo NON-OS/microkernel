@@ -95,7 +95,7 @@ keeps dot ranked above SME.
 ## How the run is filed
 
 The output of all five steps, as text, with the macOS version
-(`sw_vers`) and the repository commit the bench was built at, goes in the
-the results table as row A-11 figures: prompt and decode tokens per
+(`sw_vers`) and the repository commit the bench was built at, is filed in
+the results table of the release as row A-11 figures: prompt and decode tokens per
 second, Tide by class, then llama.cpp CPU and Metal, with Tide best over
 each of llama.cpp two. No other figure is recorded for the M5 until this run.

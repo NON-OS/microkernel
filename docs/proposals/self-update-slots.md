@@ -2,8 +2,7 @@
 
 Status: proposal. Nothing here is built. It sets out what the self-update
 gate in [release 0.9.4](../roadmap/os.md#installer-and-self-update) needs
-from each part of the system, so the owners can agree on it before code
-lands.
+from each part of the system, before any code for it exists.
 
 ## What the gate asks
 

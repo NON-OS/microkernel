@@ -69,6 +69,6 @@ app (`helix=qemu.log helix=t480.log`): the sets unite. An app that fails
 stays out of the release until its failure is fixed. It is never shipped
 with a box nobody has seen it run in.
 
-## Owner
+## Release step
 
 Re-sign market, linux and the kernel image (I-C5, the provider fix).

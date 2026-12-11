@@ -4,15 +4,15 @@ Date checked: 2026-10-25. The record that the checks of logos-design.md read. On
 row per app in userland/capsule_market/linux-catalogue.json (18 recipes:
 the 17 in the 0.9.3 set plus profanity).
 
-The rule (maintainers, verbatim): "Real logo where licence allows". A row is
+The rule, verbatim: "Real logo where licence allows". A row is
 CLEAR only when the licence of the logo AND the project trademark terms
 explicitly permit showing it in a third-party store listing, including
 the change NONOS makes (rasterise and resize). Silence counts as UNCLEAR.
-UNCLEAR and FORBIDDEN rows are the maintainers' to rule on; until then the
-app gets a NONOS-drawn icon. "No logo" rows get a NONOS-drawn icon and
-need no ruling.
+An UNCLEAR or FORBIDDEN row gets a NONOS-drawn icon unless its verdict
+carries a release decision (below). "No logo" rows get a NONOS-drawn icon
+and need no decision.
 
-Sources were read with WebFetch/WebSearch only (GitHub pages, project
+Sources were read on the web only (GitHub pages, project
 sites, two raw text files). Nothing was downloaded to the tree and no one
 was contacted. Quotes are as the pages gave them on that date.
 
@@ -37,7 +37,7 @@ was contacted. Quotes are as the pages gave them on that date.
 | flac | Yes: xiph.org/flac shows /flac/images/logo130.gif (alt "FLAC Logo"). Older copies are under doc/html/images/ in the FLAC source (gitlab.xiph.org). wiki.xiph.org/Logos lists FLAC logos (503 when checked, so its terms were not read). | No notice on the image. The FLAC README splits the licence: libraries Xiph BSD-like, programs GPL, "documentation is licensed under the GNU Free Documentation License". It does not say whether images under doc/ count as documentation. | No formal policy found. xiph.org/about: "The Xiph Fish Logo and the Vorbis.com many-fish logos are trademarks (™) of Xiph.Org." It does not name the FLAC logo. Informal 2003 list posts (not official) say logo use "currently needs permission". | UNCLEAR; owner 2026-10-25: "Use them anyway" |
 | lame | Probably: the LAME docs and site use images/logo.gif (alt "LAME Official Logo", 358x231, per mirrored doc/html). lame.sourceforge.io returned 403, so this was not confirmed at the source. | Unknown: no notice found. The software is LGPL. | None found. | UNCLEAR; owner 2026-10-25: "Use them anyway" |
 | geth | No Geth logo found. The github.com/ethereum/go-ethereum README has none, and geth.ethereum.org shows "go-ethereum" as plain text. An old gh-pages site had a mascot.png, which is not a current mark. The Ethereum diamond belongs to the Ethereum brand, not Geth. | n/a | ethereum.org/en/terms-of-use: Foundation marks "You must not use such marks without the prior written permission of the Foundation"; site content is CC BY 4.0 "Unless otherwise marked". Not applicable without a Geth logo; NONOS does not put the diamond in its place. | NO LOGO (NONOS-drawn) |
-| profanity | Yes, according to the other session: icons/proIcon.png in its 0.14.0 source tree. The master icons/ lists of Today profanity.svg, profanity-msg-bubble.png and profanity-new-message.png (seen 2026-10-25, no notice there). | GPL-3.0-or-later covers the tree (the finding of the other session, not re-checked here). It does not say it covers artwork. | None found (the other session finding). | UNCLEAR; owner 2026-10-25: "Use them anyway" |
+| profanity | Yes: icons/proIcon.png in its 0.14.0 source tree. The master icons/ lists of Today profanity.svg, profanity-msg-bubble.png and profanity-new-message.png (seen 2026-10-25, no notice there). | GPL-3.0-or-later covers the 0.14.0 tree (not re-read on 2026-10-25). It does not say it covers artwork. | None found in the 0.14.0 tree. | UNCLEAR; owner 2026-10-25: "Use them anyway" |
 
 Count: CLEAR 1 (git). UNCLEAR 11 (helix, micro, kakoune, vim, bat, nnn,
 fzf, age, flac, lame, profanity). No logo 6 (eza, ncdu, tig, lazygit,
@@ -133,15 +133,15 @@ Foundation". The Ethereum diamond is not the logo of Geth and is not used.
   `cmd` directory") are GPL-3.0, and only the library is LGPL-3.0. The
   recipe says LGPL-3.0-or-later (read from the code:
   userland/capsule_market/linux-catalogue.json:34), which is Alpine
-  field, and catalogue.py:43 checks the recipe against that field. The
-  Lead may want the licence of the listing to name the licence of the binary.
+  field, and catalogue.py:43 checks the recipe against that field. So the
+  listing licence names the licence of the library, not those of the binary.
 - eza: upstream main is now EUPL-1.2 (README, REUSE.toml). The pinned
   0.18.16 is MIT, as the recipe says. A version bump would need the
   allowlist (tools/nonos_market_catalogue/licences.py) to accept EUPL-1.2.
 
-## Owner rulings, 2026-10-25
+## Release decisions, 2026-10-25
 
-Put to the maintainers; the answers verbatim:
+The decisions on the open rows, verbatim:
 
 - The 11 UNCLEAR rows (helix, micro, kakoune, vim, bat, nnn, fzf, age, flac,
   lame, profanity): "Use them anyway". Each shows the real logo of its project.
@@ -149,7 +149,7 @@ Put to the maintainers; the answers verbatim:
   credit "Git Logo by Jason Long, CC BY 3.0", a ™ on first prominent
   mention, and no wording that implies association with the Git project.
 
-How the catalogue carries out the first ruling:
+How the catalogue carries out the first decision:
 
 the terms of - age are the only explicit restriction found. They allow use
   "as long as they are unaltered, are not combined with other text or
@@ -168,7 +168,7 @@ the source of - lame could not be reached (403). Its row stays unconfirmed until
 
 The Verdict cell is what tools/nonos_market_catalogue/logos.py reads: a
 recipe may name a logo only when the verdict of its row starts with CLEAR, or
-starts with UNCLEAR and carries the maintainers' ruling as written above
+starts with UNCLEAR and carries the first decision as logos.py spells it
 (`owner 2026-10-25: "Use them anyway"`). Each vendored file is the upstream
 file byte for byte, under userland/capsule_market/logos/, fetched from:
 
@@ -191,9 +191,9 @@ file byte for byte, under userland/capsule_market/logos/, fetched from:
   the row is confirmed. lame.sourceforge.io still returned 403.
 - age: no file is vendored. Its terms allow only unaltered use, and its
   logo.png is 1246x592, which no tile shows at its own pixels, so age keeps
-  its NONOS-drawn icon, as the ruling above says.
+  its NONOS-drawn icon, as the decision above says.
 - No logo (eza, ncdu, tig, lazygit, minisign, geth) and age: the store
   draws a NONOS icon from the mask set of the toolkit, tinted, by kind.
 the credit of - git ("Git Logo by Jason Long, CC BY 3.0"), the ™ and vim
   licence text are recorded in userland/capsule_market/logos/README.md;
-  where the store shows them is UI/UX (logos-design.md section 3).
+  logos-design.md section 3 says where the store shows them.

@@ -49,7 +49,7 @@ its test shows.
   connection for coming from it.
 - A capsule holding StoreWrite can still reach a disk raw sectors through its
   driver. Every Linux role holds StoreWrite today; narrowing that to the install
-  role is proposed to the owners of the Linux personality.
+  role is open in the Linux personality.
 
 ## See also
 
