@@ -36,4 +36,4 @@ mod who;
 
 pub use creds::{getgroups, getres, personality, setfs, setgroups, setres};
 pub use ioprio::{ioprio_get, ioprio_set};
-pub use nice::{getpriority, nice_of, setpriority};
+pub use nice::{getpriority, keep_nice, nice_by_pid, nice_of, setpriority};
