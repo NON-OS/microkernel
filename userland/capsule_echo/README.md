@@ -14,8 +14,9 @@ so the store of a development image carries it there, with the other development
 
 ## Capabilities
 
-`CAPSULE_REQUIRED_CAPS := 0x11`: CoreExec and Memory. It writes only to the stream its
-parent spawn set, and reads no file and no service.
+`CAPSULE_REQUIRED_CAPS := 0x19`: CoreExec, Memory and IPC. It writes only to the stream its
+parent spawn set, and reads no file and no service; IPC is what registering its service
+endpoint at spawn asks of the capsule that serves it (`src/services/registry/policy.rs`, `owner_caps`).
 
 Endpoints: service `service:5234:tool.echo`, reply `reply:5235:endpoint.tool.echo.reply`.
 
