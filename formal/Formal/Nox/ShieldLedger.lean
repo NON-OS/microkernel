@@ -8,12 +8,13 @@ Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
 The ledger of the shielded pool (`Shield.lean`): per asset, what the pool holds
-equals the value of unspent notes, plus payouts credited but not claimed,
-plus `burned`. A ghost flag per leaf records
-whether it is spent (`Synced` ties the flags to the nullifier list), and
-`burned` grows only when the key destroys of a note it: a dummy input naming
-the unspent note of the holder, or a note inserted at a position its key had
-already spent a nullifier for.
+equals the value of unspent notes plus payouts credited but not claimed. A
+ghost flag per leaf records whether it is spent (`Synced` ties the flags to
+the nullifier list). The ghost `burned` counts value no transfer could
+spend again; under the dummy tag (`DummyTag`: the nullifier of a dummy is never a
+real one) it stays zero, since a dummy spends no leaf and every spent real
+nullifier names a position already in the tree (`Low`), so no new leaf is
+born spent.
 -/
 
 import Formal.Nox.Shield
@@ -94,12 +95,11 @@ def Ledger (s : St) (g : G) : Prop :=
 def Match (H : Hashes) (leaves : List Note) (fl : List Bool) (i : Input) : Prop :=
   leaves[i.pos]? = some i.note ∧ H.tag i.nk = i.note.pk ∧ fl[i.pos]? = some false
 
-/-- The ghost effect of one input: its leaf is flagged spent, and when the
-    input is a dummy the value of the leaf is burned. -/
+/-- The ghost effect of one input: the leaf of a real input is flagged spent. A
+    the nullifier of dummy is that of its seed, which names no leaf. -/
 noncomputable def mark (H : Hashes) (leaves : List Note) (i : Input) (g : G) : G :=
-  if Match H leaves g.flags i then
-    { flags := g.flags.set i.pos true
-      burned := if i.dummy then upd g.burned i.note.a i.note.v else g.burned }
+  if i.dummy = false ∧ Match H leaves g.flags i then
+    { flags := g.flags.set i.pos true, burned := g.burned }
   else g
 
 /-- The flags of newly inserted leaves, from the nullifier list. -/
@@ -129,12 +129,13 @@ theorem mark_length (H : Hashes) (leaves : List Note) (i : Input) (g : G) :
 
 theorem mark_get (H : Hashes) (leaves : List Note) (i : Input) (g : G) (q : Nat) :
     (mark H leaves i g).flags[q]? =
-      if q = i.pos ∧ Match H leaves g.flags i then some true else g.flags[q]? := by
+      if q = i.pos ∧ (i.dummy = false ∧ Match H leaves g.flags i) then some true
+      else g.flags[q]? := by
   unfold mark
-  by_cases hm : Match H leaves g.flags i
+  by_cases hm : i.dummy = false ∧ Match H leaves g.flags i
   · rw [if_pos hm]
     have hlt : i.pos < g.flags.length := by
-      obtain ⟨_, _, hf⟩ := hm
+      obtain ⟨_, _, _, hf⟩ := hm
       exact (List.getElem?_eq_some_iff.mp hf).1
     by_cases hq : q = i.pos
     · subst hq
@@ -145,28 +146,19 @@ theorem mark_get (H : Hashes) (leaves : List Note) (i : Input) (g : G) (q : Nat)
 theorem mark_sum (H : Hashes) (leaves : List Note) (i : Input) (g : G) (x : Asset) :
     sumU x (leaves.zip (mark H leaves i g).flags) =
       sumU x (leaves.zip g.flags) -
-        (if Match H leaves g.flags i ∧ i.note.a = x then (i.note.v : Int) else 0) := by
+        (if (i.dummy = false ∧ Match H leaves g.flags i) ∧ i.note.a = x then (i.note.v : Int)
+          else 0) := by
   unfold mark
-  by_cases hm : Match H leaves g.flags i
+  by_cases hm : i.dummy = false ∧ Match H leaves g.flags i
   · rw [if_pos hm]
     simp only
-    rw [sumU_set x leaves g.flags i.pos i.note hm.1 hm.2.2]
+    rw [sumU_set x leaves g.flags i.pos i.note hm.2.1 hm.2.2.2]
     by_cases hx : i.note.a = x <;> simp [hx, hm]
   · rw [if_neg hm]; simp [hm]
 
-theorem mark_burned (H : Hashes) (leaves : List Note) (i : Input) (g : G) (x : Asset) :
-    (mark H leaves i g).burned x = g.burned x +
-      (if Match H leaves g.flags i ∧ i.dummy = true ∧ i.note.a = x then (i.note.v : Int) else 0) := by
-  unfold mark
-  by_cases hm : Match H leaves g.flags i
-  · rw [if_pos hm]
-    cases hd : i.dummy
-    · simp [hd]
-    · simp only [if_true, upd]
-      by_cases hx : x = i.note.a
-      · subst hx; simp [hm]
-      · simp [hx, Ne.symm hx]
-  · rw [if_neg hm]; simp [hm]
+theorem mark_burned (H : Hashes) (leaves : List Note) (i : Input) (g : G) :
+    (mark H leaves i g).burned = g.burned := by
+  unfold mark; split <;> rfl
 
 /-- Input the nullifier of `i` is that of leaf `p` holding `n` under a key owning it. -/
 def Hit (H : Hashes) (i : Input) (p : Nat) (n : Note) : Prop :=
@@ -183,11 +175,23 @@ theorem hit_iff (H : Hashes) (I : Injective H) (i : Input) (p : Nat) (n : Note) 
     subst hp; subst hn
     exact ⟨i.nk, ht, rfl⟩
 
-theorem spentAt_cons2 (H : Hashes) (I : Injective H) (sp : List Nat) (i0 i1 : Input) (p : Nat)
+/-- A real input hits leaf `p` holding `n`; a dummy hits nothing. -/
+def HitR (H : Hashes) (i : Input) (p : Nat) (n : Note) : Prop := i.dummy = false ∧ Hit H i p n
+
+theorem hitR_iff (H : Hashes) (I : Injective H) (T : DummyTag H) (i : Input) (p : Nat)
     (n : Note) :
-    SpentAt H (H.nf i0.nk (H.cm i0.note) i0.pos :: H.nf i1.nk (H.cm i1.note) i1.pos :: sp) p n ↔
-      SpentAt H sp p n ∨ Hit H i0 p n ∨ Hit H i1 p n := by
-  rw [← hit_iff H I i0, ← hit_iff H I i1]
+    (∃ nk, H.tag nk = n.pk ∧ H.nf nk (H.cm n) p = nfOf H i) ↔ HitR H i p n := by
+  cases hd : i.dummy
+  · rw [nfOf_real hd, hit_iff H I]; simp [HitR, hd]
+  · simp only [nfOf, hd, if_true, HitR, Bool.true_eq_false, false_and, iff_false]
+    rintro ⟨nk, _, he⟩
+    exact T _ _ _ _ he.symm
+
+theorem spentAt_cons2 (H : Hashes) (I : Injective H) (T : DummyTag H) (sp : List Nat)
+    (i0 i1 : Input) (p : Nat) (n : Note) :
+    SpentAt H (nfOf H i0 :: nfOf H i1 :: sp) p n ↔
+      SpentAt H sp p n ∨ HitR H i0 p n ∨ HitR H i1 p n := by
+  rw [← hitR_iff H I T i0, ← hitR_iff H I T i1]
   constructor
   · rintro ⟨nk, ht, hm⟩
     simp only [List.mem_cons] at hm
@@ -220,41 +224,41 @@ theorem flag_some (fl : List Bool) (leaves : List Note) (hl : fl.length = leaves
 theorem marks_get (H : Hashes) (leaves : List Note) (g : G) (i0 i1 : Input) (p : Nat) (n : Note)
     (hl : g.flags.length = leaves.length) (hp : leaves[p]? = some n) :
     (mark H leaves i1 (mark H leaves i0 g)).flags[p]? = some true ↔
-      g.flags[p]? = some true ∨ Hit H i0 p n ∨ Hit H i1 p n := by
+      g.flags[p]? = some true ∨ HitR H i0 p n ∨ HitR H i1 p n := by
   have hl0 : (mark H leaves i0 g).flags.length = leaves.length := by rw [mark_length]; exact hl
   rw [mark_get, mark_get]
   constructor
   · intro h
     split at h
     · rename_i hc
-      obtain ⟨rfl, hpos, ht, _⟩ := hc
+      obtain ⟨rfl, hd, hpos, ht, _⟩ := hc
       rw [hpos] at hp; cases hp
-      exact Or.inr (Or.inr ⟨rfl, rfl, ht⟩)
+      exact Or.inr (Or.inr ⟨hd, rfl, rfl, ht⟩)
     · split at h
       · rename_i _ hc
-        obtain ⟨rfl, hpos, ht, _⟩ := hc
+        obtain ⟨rfl, hd, hpos, ht, _⟩ := hc
         rw [hpos] at hp; cases hp
-        exact Or.inr (Or.inl ⟨rfl, rfl, ht⟩)
+        exact Or.inr (Or.inl ⟨hd, rfl, rfl, ht⟩)
       · exact Or.inl h
   · intro h
-    by_cases c1 : p = i1.pos ∧ Match H leaves (mark H leaves i0 g).flags i1
+    by_cases c1 : p = i1.pos ∧ (i1.dummy = false ∧ Match H leaves (mark H leaves i0 g).flags i1)
     · rw [if_pos c1]
     · rw [if_neg c1]
-      by_cases c0 : p = i0.pos ∧ Match H leaves g.flags i0
+      by_cases c0 : p = i0.pos ∧ (i0.dummy = false ∧ Match H leaves g.flags i0)
       · rw [if_pos c0]
       · rw [if_neg c0]
-        rcases h with h | ⟨hp0, hn0, ht0⟩ | ⟨hp1, hn1, ht1⟩
+        rcases h with h | ⟨hd0, hp0, hn0, ht0⟩ | ⟨hd1, hp1, hn1, ht1⟩
         · exact h
         · rcases flag_some g.flags leaves hl p n hp with hf | hf
           · exact hf
-          · exact absurd ⟨hp0, hp0 ▸ hn0 ▸ hp, hn0 ▸ ht0, hp0 ▸ hf⟩ c0
+          · exact absurd ⟨hp0, hd0, hp0 ▸ hn0 ▸ hp, hn0 ▸ ht0, hp0 ▸ hf⟩ c0
         · have := flag_some (mark H leaves i0 g).flags leaves hl0 p n hp
           rcases this with hf | hf
           · rw [mark_get] at hf
             split at hf
             · rename_i hc; exact absurd hc c0
             · exact hf
-          · exact absurd ⟨hp1, hp1 ▸ hn1 ▸ hp, hn1 ▸ ht1, hp1 ▸ hf⟩ c1
+          · exact absurd ⟨hp1, hd1, hp1 ▸ hn1 ▸ hp, hn1 ▸ ht1, hp1 ▸ hf⟩ c1
 
 /-- The ghost effect of executing a record with its witness. -/
 noncomputable def gexec (H : Hashes) (s : St) (i0 i1 : Input) (r : Record) (g : G) : G :=
@@ -285,7 +289,7 @@ theorem exec_eq {po : Bool} {s s' : St} {r : Record} (h : exec po s r = some s')
   · cases h
 
 /-- **Executing a record keeps the flags in step with the nullifier list.** -/
-theorem exec_synced (H : Hashes) (I : Injective H) (po : Bool)
+theorem exec_synced (H : Hashes) (I : Injective H) (T : DummyTag H) (po : Bool)
     (s s' : St) (g : G) (i0 i1 : Input) (r : Record) (hR : Rel H s.leaves i0 i1 r)
     (hS : Synced H s g) (h : exec po s r = some s') :
     Synced H s' (gexec H s i0 i1 r g) := by
@@ -299,7 +303,7 @@ theorem exec_synced (H : Hashes) (I : Injective H) (po : Bool)
     simp only [gexec]
     by_cases hpl : p < s.leaves.length
     · rw [List.getElem?_append_left hpl] at hp
-      rw [List.getElem?_append_left (by rw [hl1]; exact hpl), spentAt_cons2 H I,
+      rw [List.getElem?_append_left (by rw [hl1]; exact hpl), spentAt_cons2 H I T,
         marks_get H s.leaves g i0 i1 p n hS.1 hp, hS.2 p n hp]
     · have hpl' : s.leaves.length ≤ p := by omega
       rw [List.getElem?_append_right hpl'] at hp
@@ -320,17 +324,17 @@ theorem real_match (H : Hashes) (I : Injective H) (s : St) (g : G) (i : Input) (
 /-- The second input matches the same after the mark of the first one, unless
     both hit one leaf, which an admitted record rules out. -/
 theorem match_after (H : Hashes) (I : Injective H) (leaves : List Note) (g : G) (i0 i1 : Input)
-    (hne : H.nf i0.nk (H.cm i0.note) i0.pos ≠ H.nf i1.nk (H.cm i1.note) i1.pos)
+    (hne : i0.dummy = false → H.nf i0.nk (H.cm i0.note) i0.pos ≠ H.nf i1.nk (H.cm i1.note) i1.pos)
     (h : Match H leaves g.flags i1) : Match H leaves (mark H leaves i0 g).flags i1 := by
   refine ⟨h.1, h.2.1, ?_⟩
   rw [mark_get]
   split
   · rename_i hc
-    obtain ⟨hp, hl0, ht0, _⟩ := hc
+    obtain ⟨hp, hd0, hl0, ht0, _⟩ := hc
     have h1 := h.1
     rw [hp, hl0] at h1
     have hn : i0.note = i1.note := Option.some.inj h1
-    exact (hits_differ H i0 i1 i1.pos i1.note hne I ⟨hp, hn.symm, hn ▸ ht0⟩
+    exact (hits_differ H i0 i1 i1.pos i1.note (hne hd0) I ⟨hp, hn.symm, hn ▸ ht0⟩
       ⟨rfl, rfl, h.2.1⟩).elim
   · exact h.2.2
 
@@ -346,16 +350,15 @@ theorem valOf_reals_eq (x : Asset) (i0 i1 : Input) :
   unfold reals
   cases h0 : i0.dummy <;> cases h1 : i1.dummy <;> simp [valOf_cons, valOf]
 
-/-- What one input takes from unspent value, less what it burns: its value
-    when it is real, nothing when it is a dummy. -/
-theorem take_minus_burn (M : Prop) (i : Input) (x : Asset) (hreal : i.dummy = false → M) :
-    ((if M ∧ i.note.a = x then (i.note.v : Int) else 0) -
-      (if M ∧ i.dummy = true ∧ i.note.a = x then (i.note.v : Int) else 0)) =
+/-- What one input takes from unspent value: its value when it is real,
+    nothing when it is a dummy. -/
+theorem take_real (M : Prop) (i : Input) (x : Asset) (hreal : i.dummy = false → M) :
+    (if (i.dummy = false ∧ M) ∧ i.note.a = x then (i.note.v : Int) else 0) =
       (if i.dummy = false ∧ i.note.a = x then (i.note.v : Int) else 0) := by
   cases hd : i.dummy
   · have hm := hreal hd
     by_cases hx : i.note.a = x <;> simp [hm, hx]
-  · by_cases hm : M <;> by_cases hx : i.note.a = x <;> simp [hm, hx]
+  · simp
 
 theorem creditOf_cons (x : Asset) (c : Addr) (a : Asset) (v : Nat) (cs : List (Addr × Asset × Nat)) :
     creditOf x ((c, a, v) :: cs) = (if a = x then (v : Int) else 0) + creditOf x cs := rfl
@@ -365,20 +368,21 @@ theorem exec_ledger (H : Hashes) (I : Injective H) (po : Bool) (s s' : St) (g : 
     (i0 i1 : Input) (r : Record) (hR : Rel H s.leaves i0 i1 r) (hS : Synced H s g)
     (hL : Ledger s g) (h : exec po s r = some s') : Ledger s' (gexec H s i0 i1 r g) := by
   obtain ⟨ha, hlv, hsp, hheld, hcred⟩ := exec_eq h
-  have hne : H.nf i0.nk (H.cm i0.note) i0.pos ≠ H.nf i1.nk (H.cm i1.note) i1.pos := by
-    rw [← hR.nf0, ← hR.nf1]; exact ha.1
   have m0 : i0.dummy = false → Match H s.leaves g.flags i0 := fun hd =>
-    real_match H I s g i0 hS (hR.real0 hd).1 (hR.real0 hd).2 (hR.nf0 ▸ ha.2.1)
+    real_match H I s g i0 hS (hR.real0 hd).1 (hR.real0 hd).2
+      (by rw [← nfOf_real hd, ← hR.nf0]; exact ha.2.1)
   have m1 : i1.dummy = false → Match H s.leaves (mark H s.leaves i0 g).flags i1 := fun hd =>
-    match_after H I s.leaves g i0 i1 hne
-      (real_match H I s g i1 hS (hR.real1 hd).1 (hR.real1 hd).2 (hR.nf1 ▸ ha.2.2.1))
+    match_after H I s.leaves g i0 i1
+      (fun hd0 => by rw [← nfOf_real hd0, ← nfOf_real hd, ← hR.nf0, ← hR.nf1]; exact ha.1)
+      (real_match H I s g i1 hS (hR.real1 hd).1 (hR.real1 hd).2
+        (by rw [← nfOf_real hd, ← hR.nf1]; exact ha.2.2.1))
   have hl1 : (mark H s.leaves i1 (mark H s.leaves i0 g)).flags.length = s.leaves.length := by
     rw [mark_length, mark_length]; exact hS.1
   intro x
   have hv := hR.value x
   rw [valOf_reals x i0 i1 hR.zero0 hR.zero1, valOf_reals_eq] at hv
-  have k0 := take_minus_burn (Match H s.leaves g.flags i0) i0 x m0
-  have k1 := take_minus_burn (Match H s.leaves (mark H s.leaves i0 g).flags i1) i1 x m1
+  have k0 := take_real (Match H s.leaves g.flags i0) i0 x m0
+  have k1 := take_real (Match H s.leaves (mark H s.leaves i0 g).flags i1) i1 x m1
   have hN := sumU_sumS x (r.outs ++ [zeroNote])
     (newFlags H (r.nf0 :: r.nf1 :: s.spent) s.leaves.length (r.outs ++ [zeroNote]))
     (newFlags_length _ _ _ _)
@@ -455,15 +459,73 @@ noncomputable def run (H : Hashes) (sg : St × G) : List Op → Option (St × G)
 /-- The pool at deployment, holding nothing. -/
 def init : St × G := (⟨[], [], fun _ => 0, []⟩, ⟨[], fun _ => 0⟩)
 
+/-- Every real nullifier spent names a position the tree already has. -/
+def Low (H : Hashes) (s : St) : Prop := ∀ k c p, H.nf k c p ∈ s.spent → p < s.leaves.length
+
+theorem real_pos_lt {leaves : List Note} {i : Input}
+    (h : leaves[i.pos]? = some i.note) : i.pos < leaves.length :=
+  (List.getElem?_eq_some_iff.mp h).1
+
+/-- A real nullifier equal to an input names that the position of the input, which
+    a real input has in the tree; a dummy never equals a real one. -/
+theorem nf_eq_input {H : Hashes} (I : Injective H) (T : DummyTag H) {leaves : List Note}
+    {i : Input} (hreal : i.dummy = false → leaves[i.pos]? = some i.note) {k c p : Nat}
+    (h : H.nf k c p = nfOf H i) : p < leaves.length := by
+  cases hd : i.dummy
+  · rw [nfOf_real hd] at h
+    obtain ⟨-, -, hp⟩ := I.nf _ _ _ _ _ _ h
+    rw [hp]; exact real_pos_lt (hreal hd)
+  · simp only [nfOf, hd, if_true] at h
+    exact absurd h.symm (T _ _ _ _)
+
+/-- **No leaf is born spent**: every nullifier a new leaf could have names a
+    position past the tree, which no spent nullifier does. -/
+theorem new_unspent {H : Hashes} (I : Injective H) (T : DummyTag H) {s : St} {i0 i1 : Input}
+    {r : Record} (hR : Rel H s.leaves i0 i1 r) (hL : Low H s) (p : Nat) (n : Note)
+    (hp : s.leaves.length ≤ p) : ¬ SpentAt H (r.nf0 :: r.nf1 :: s.spent) p n := by
+  rintro ⟨nk, -, hm⟩
+  simp only [List.mem_cons] at hm
+  rcases hm with e | e | e
+  · have := nf_eq_input I T (fun hd => (hR.real0 hd).1) (e.trans hR.nf0); omega
+  · have := nf_eq_input I T (fun hd => (hR.real1 hd).1) (e.trans hR.nf1); omega
+  · have := hL _ _ _ e; omega
+
+theorem sumS_new (H : Hashes) (x : Asset) (sp : List Nat) : ∀ (ns : List Note) (L : Nat),
+    (∀ j n, ns[j]? = some n → ¬ SpentAt H sp (L + j) n) →
+      sumS x (ns.zip (newFlags H sp L ns)) = 0
+  | [], _, _ => by simp [sumS]
+  | n :: ns, L, h => by
+    have h0 := h 0 n (by simp)
+    have ih := sumS_new H x sp ns (L + 1) (fun j m hm => by
+      have := h (j + 1) m (by simpa using hm)
+      rwa [show L + (j + 1) = L + 1 + j by omega] at this)
+    simp only [newFlags, List.zip_cons_cons, sumS, Nat.add_zero] at h0 ⊢
+    simp only [List.zip] at ih
+    simp [h0, ih]
+
+theorem exec_low {H : Hashes} (I : Injective H) (T : DummyTag H) {po : Bool} {s s' : St}
+    {i0 i1 : Input} {r : Record} (hR : Rel H s.leaves i0 i1 r) (hL : Low H s)
+    (h : exec po s r = some s') : Low H s' := by
+  obtain ⟨-, hlv, hsp, -, -⟩ := exec_eq h
+  intro k c p hm
+  rw [hsp] at hm
+  rw [hlv, List.length_append]
+  simp only [List.mem_cons] at hm
+  rcases hm with e | e | e
+  · have := nf_eq_input I T (fun hd => (hR.real0 hd).1) (e.trans hR.nf0); omega
+  · have := nf_eq_input I T (fun hd => (hR.real1 hd).1) (e.trans hR.nf1); omega
+  · have := hL _ _ _ e; omega
+
 /-- Everything the pool keeps true. -/
 structure Good (H : Hashes) (sg : St × G) : Prop where
   synced : Synced H sg.1 sg.2
   ledger : Ledger sg.1 sg.2
   nodup : sg.1.spent.Nodup
-  burned : ∀ x, 0 ≤ sg.2.burned x
+  low : Low H sg.1
+  burned : ∀ x, sg.2.burned x = 0
 
-theorem step_good (H : Hashes) (I : Injective H) (sg sg' : St × G) (op : Op) (G0 : Good H sg)
-    (h : step H sg op = some sg') : Good H sg' := by
+theorem step_good (H : Hashes) (I : Injective H) (T : DummyTag H) (sg sg' : St × G) (op : Op)
+    (G0 : Good H sg) (h : step H sg op = some sg') : Good H sg' := by
   obtain ⟨s, g⟩ := sg
   cases op with
   | exec po r i0 i1 =>
@@ -474,20 +536,20 @@ theorem step_good (H : Hashes) (I : Injective H) (sg sg' : St × G) (op : Op) (G
       | none => rw [he] at h; cases h
       | some s' =>
         rw [he] at h; cases h
-        refine ⟨exec_synced H I po s s' g i0 i1 r hR G0.synced he,
+        refine ⟨exec_synced H I T po s s' g i0 i1 r hR G0.synced he,
           exec_ledger H I po s s' g i0 i1 r hR G0.synced G0.ledger he,
-          exec_nodup he G0.nodup, fun x => ?_⟩
-        · simp only [gexec]
-          rw [mark_burned, mark_burned]
-          have hb := G0.burned x
-          simp only at hb
-          have := sumS_nonneg x ((r.outs ++ [zeroNote]).zip
-            (newFlags H (r.nf0 :: r.nf1 :: s.spent) s.leaves.length (r.outs ++ [zeroNote])))
-          split <;> split <;> omega
+          exec_nodup he G0.nodup, exec_low I T hR G0.low he, fun x => ?_⟩
+        simp only [gexec]
+        rw [mark_burned, mark_burned]
+        have hb := G0.burned x
+        simp only at hb
+        rw [hb, sumS_new H x _ _ _ (fun j n hn =>
+          new_unspent I T hR G0.low _ n (by omega))]
+        simp
     · cases h
   | claim c =>
     simp only [step] at h; cases h
-    refine ⟨G0.synced, fun x => ?_, G0.nodup, G0.burned⟩
+    refine ⟨G0.synced, fun x => ?_, G0.nodup, G0.low, G0.burned⟩
     have := G0.ledger x
     simp only at this ⊢
     rw [creditOf_split c x s.credits] at this
@@ -496,15 +558,17 @@ theorem step_good (H : Hashes) (I : Injective H) (sg sg' : St × G) (op : Op) (G
 
 theorem init_good (H : Hashes) : Good H init :=
   ⟨⟨rfl, fun p n h => by simp [init] at h⟩, fun x => by simp [init, sumU, creditOf],
-    List.nodup_nil, fun _ => Int.le_refl _⟩
+    List.nodup_nil, fun _ _ _ h => by simp [init] at h, fun _ => rfl⟩
 
-/-- **The pool ledger over every run from deployment.** Per asset, what the
-    pool holds equals the unspent notes, plus credited payouts, plus value
-    burned by its own key; no nullifier is
-    accepted twice; and what it holds never goes below zero. -/
-theorem pool_ledger (H : Hashes) (I : Injective H) (ops : List Op) (s : St) (g : G)
-    (h : run H init ops = some (s, g)) :
-    Ledger s g ∧ Synced H s g ∧ s.spent.Nodup ∧ ∀ x, 0 ≤ s.held x := by
+/-- **The pool ledger over every run from deployment**, under the dummy
+    tag (`DummyTag H`: the nullifier of a dummy, tag 3, is never a real one, tag
+    2) and the hashes' collision-freedom. Per asset, what the pool holds
+    equals the unspent notes plus the credited payouts not yet claimed; no
+    nullifier is accepted twice; and what it holds never goes below zero. -/
+theorem pool_ledger (H : Hashes) (I : Injective H) (T : DummyTag H) (ops : List Op) (s : St)
+    (g : G) (h : run H init ops = some (s, g)) :
+    (∀ x, s.held x = sumU x (s.leaves.zip g.flags) + creditOf x s.credits) ∧
+      Synced H s g ∧ s.spent.Nodup ∧ ∀ x, 0 ≤ s.held x := by
   have key : ∀ (ops : List Op) (sg sg' : St × G), Good H sg → run H sg ops = some sg' → Good H sg' := by
     intro ops
     induction ops with
@@ -514,15 +578,14 @@ theorem pool_ledger (H : Hashes) (I : Injective H) (ops : List Op) (s : St) (g :
       simp only [run] at h
       cases hs : step H sg op with
       | none => rw [hs] at h; cases h
-      | some sg1 => rw [hs] at h; exact ih sg1 sg' (step_good H I sg sg1 op G0 hs) h
+      | some sg1 => rw [hs] at h; exact ih sg1 sg' (step_good H I T sg sg1 op G0 hs) h
   have G1 := key ops init (s, g) (init_good H) h
-  refine ⟨G1.ledger, G1.synced, G1.nodup, fun x => ?_⟩
-  have hl := G1.ledger x
+  have hl : ∀ x, s.held x = sumU x (s.leaves.zip g.flags) + creditOf x s.credits := fun x => by
+    have := G1.ledger x; have := G1.burned x; simp only at *; omega
+  refine ⟨hl, G1.synced, G1.nodup, fun x => ?_⟩
   have h1 := sumU_nonneg x (s.leaves.zip g.flags)
   have h2 := creditOf_nonneg x s.credits
-  have h4 := G1.burned x
-  simp only at hl h4
-  omega
+  rw [hl x]; omega
 
 
 end Formal.Nox.Shield

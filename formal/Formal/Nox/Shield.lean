@@ -48,6 +48,13 @@ structure Hashes where
   cm : Note → Nat
   tag : Nat → Nat
   nf : Nat → Nat → Nat → Nat
+  /-- The nullifier of a dummy input, from its seed (`H_NF_DUMMY`, tag 3). -/
+  nfD : Nat → Nat
+
+/-- **The dummy tag.** the nullifier of a dummy is never a real one: the two
+    hashes are domain-separated by their tags (2 for a real nullifier, 3 for
+    those of a dummy). A hypothesis on `H`, named where a theorem uses it. -/
+def DummyTag (H : Hashes) : Prop := ∀ s k c p, H.nfD s ≠ H.nf k c p
 
 /-- The collision-freedom the theorems assume, as hypotheses. -/
 structure Injective (H : Hashes) : Prop where
@@ -61,6 +68,16 @@ structure Input where
   pos : Nat
   nk : Nat
   note : Note
+  /-- The nullifier seed of a dummy. -/
+  seed : Nat
+
+/-- The nullifier of an input: a real its from its key, note and position, a
+    dummy from its seed. -/
+def nfOf (H : Hashes) (i : Input) : Nat :=
+  if i.dummy then H.nfD i.seed else H.nf i.nk (H.cm i.note) i.pos
+
+theorem nfOf_real {H : Hashes} {i : Input} (h : i.dummy = false) :
+    nfOf H i = H.nf i.nk (H.cm i.note) i.pos := by simp [nfOf, h]
 
 /-- One transfer record, with its output notes (the chain sees their
     commitments). -/
@@ -84,13 +101,13 @@ def valOf (x : Asset) (ns : List Note) : Int :=
   (ns.map fun n => if n.a = x then (n.v : Int) else 0).foldr (· + ·) 0
 
 /-- **The transfer relation**, as the AIR enforces it: each input
-    nullifier is its own; a real input is the note at its position in the
+    nullifier is its own (a dummy from its seed); a real input is the note at its position in the
     tree, owned by its key; a dummy carries no value; and per asset, inputs
     and the deposit equal outputs, the withdrawal, and for ETH the fee and
     the tip. -/
 structure Rel (H : Hashes) (leaves : List Note) (i0 i1 : Input) (r : Record) : Prop where
-  nf0 : r.nf0 = H.nf i0.nk (H.cm i0.note) i0.pos
-  nf1 : r.nf1 = H.nf i1.nk (H.cm i1.note) i1.pos
+  nf0 : r.nf0 = nfOf H i0
+  nf1 : r.nf1 = nfOf H i1
   real0 : i0.dummy = false → leaves[i0.pos]? = some i0.note ∧ H.tag i0.nk = i0.note.pk
   real1 : i1.dummy = false → leaves[i1.pos]? = some i1.note ∧ H.tag i1.nk = i1.note.pk
   zero0 : i0.dummy = true → i0.note.v = 0
@@ -189,15 +206,17 @@ theorem paid_from_notes (H : Hashes) (I : Injective H) (po : Bool)
     (∀ x, (if x = r.asset then (r.amountOut : Int) else 0) + (if x = ETH then (r.fee : Int) + r.tip else 0) ≤
       valOf x (reals i0 i1) + (if x = r.asset then (r.amountIn : Int) else 0)) := by
   obtain ⟨h0, h1, hne, _⟩ := exec_fresh h
-  refine ⟨fun hd => ⟨(hR.real0 hd).1, real_unspent H I _ i0 (hR.real0 hd).2 (hR.nf0 ▸ h0)⟩,
-    fun hd => ⟨(hR.real1 hd).1, real_unspent H I _ i1 (hR.real1 hd).2 (hR.nf1 ▸ h1)⟩,
+  refine ⟨fun hd => ⟨(hR.real0 hd).1, real_unspent H I _ i0 (hR.real0 hd).2
+      (by rw [← nfOf_real hd, ← hR.nf0]; exact h0)⟩,
+    fun hd => ⟨(hR.real1 hd).1, real_unspent H I _ i1 (hR.real1 hd).2
+      (by rw [← nfOf_real hd, ← hR.nf1]; exact h1)⟩,
     fun hd0 hd1 hp => ?_, fun x => ?_⟩
   · have e0 := (hR.real0 hd0).1
     have e1 := (hR.real1 hd1).1
     rw [hp, e1] at e0
     have hn : i0.note = i1.note := (Option.some.inj e0).symm
     have hk : i0.nk = i1.nk := I.tag _ _ (by rw [(hR.real0 hd0).2, (hR.real1 hd1).2, hn])
-    apply hne; rw [hR.nf0, hR.nf1, hk, hn, hp]
+    apply hne; rw [hR.nf0, hR.nf1, nfOf_real hd0, nfOf_real hd1, hk, hn, hp]
   · have hv := hR.value x
     rw [valOf_reals x i0 i1 hR.zero0 hR.zero1] at hv
     have := valOf_nonneg x r.outs

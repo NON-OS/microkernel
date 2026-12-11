@@ -38,13 +38,14 @@ and `claim`:
   tree, two different ones, and per asset pays out (withdrawal, fee, tip)
   at most their value plus its deposit.
 - `pool_ledger`: over every run, per asset, the pool holds exactly the
-  unspent notes, plus payouts credited but not claimed, plus `burned`; and
-  never less than zero.
+  unspent notes plus payouts credited but not claimed, and never less than
+  zero. Its statement names the hypothesis `DummyTag H`: a dummy input
+  nullifier (tag 3, from its seed) is never a real one (tag 2), which the
+  The domain separation of AIR gives.
 
-`burned` exists because of a design gap the model found: a dummy input
-nullifier had no path check, so a holder could name their own unspent note
-as a dummy and lose it. The domain tag of the dummy nullifier, adopted for
-the AIR, closes it; once the AIR carries it the model drops `burned`.
+Before the dummy tag, a holder could name their own unspent note as a
+dummy and lose it, so the ledger carried a `burned` term. Under the tag a
+dummy spends no leaf, and no new leaf is born spent, so that term is zero.
 Theorem 4, the root ring, is not proved yet. `ShieldTree.lean` proves the
 keccak frontier of the previous version (`close_root`, `close_full`), which
 this version replaces by a proved insert per transfer.
