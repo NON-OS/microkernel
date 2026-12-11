@@ -56,7 +56,13 @@ pub fn read_regular_file(
             FileLoadError::AllocationFailed
         })?;
 
-    let buffer = unsafe { core::slice::from_raw_parts_mut(buffer_addr as *mut u8, file_size) };
+    // SAFETY: `buffer_addr` is `pages` fresh pages allocate_pages just gave,
+    // at least `file_size` bytes, identity mapped and owned by this loader;
+    // they are zeroed before the slice is made, so none of it is uninitialized.
+    let buffer = unsafe {
+        core::ptr::write_bytes(buffer_addr as *mut u8, 0, file_size);
+        core::slice::from_raw_parts_mut(buffer_addr as *mut u8, file_size)
+    };
 
     let mut total_read = 0usize;
     while total_read < file_size {

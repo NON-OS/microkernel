@@ -35,7 +35,8 @@ pub fn clean_invalidate_to_poc(start: u64, len: u64) -> bool {
         // memory contents, only where they are held.
         unsafe { core::arch::asm!("dc civac, {}", in(reg) va, options(nostack, preserves_flags)) };
     }
-    // SAFETY: a barrier only.
+    // SAFETY: DSB SY orders the cleans above before what follows; a barrier,
+    // it reads and writes no memory itself.
     unsafe { core::arch::asm!("dsb sy", options(nostack, preserves_flags)) };
     true
 }

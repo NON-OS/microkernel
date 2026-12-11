@@ -30,7 +30,8 @@ pub fn print_u64(st: &mut SystemTable<Boot>, mut n: u64) {
     }
     for c in &buf[i + 1..20] {
         let s = [*c, 0];
-        let cs = unsafe { uefi::CStr16::from_u16_with_nul_unchecked(&s) };
-        let _ = st.stdout().output_string(cs);
+        if let Ok(cs) = uefi::CStr16::from_u16_with_nul(&s) {
+            let _ = st.stdout().output_string(cs);
+        }
     }
 }

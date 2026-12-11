@@ -34,7 +34,8 @@ pub fn cycles() -> u64 {
 #[inline(always)]
 pub fn cycles_serialized() -> u64 {
     let v: u64;
-    // SAFETY: as above.
+    // SAFETY: as above: CNTVCT_EL0 is readable at the EL of UEFI, and the ISBs
+    // only order the read; no memory is touched.
     unsafe {
         core::arch::asm!("isb", "mrs {}, cntvct_el0", "isb", out(reg) v, options(nomem, nostack))
     };

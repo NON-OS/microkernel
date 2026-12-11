@@ -21,6 +21,9 @@ pub fn verify_signature(pubkey: &[u8], msg: &[u8], sig: &[u8]) -> bool {
     if pubkey.len() != PUBLIC_KEY_BYTES || sig.len() != SIGNATURE_BYTES {
         return false;
     }
+    // SAFETY: PQClean reads `sig.len()` bytes of the signature, `msg.len()`
+    // of the message and PUBLIC_KEY_BYTES of the key, the lengths checked
+    // just above; it writes nothing the caller passes.
     let rc = unsafe {
         PQCLEAN_MLDSA65_CLEAN_crypto_sign_verify(
             sig.as_ptr(),

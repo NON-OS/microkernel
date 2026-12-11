@@ -30,6 +30,10 @@ const LOG_FORMAT_TCG_2: u32 = 0x0000_0002;
 pub fn tcg2_state(bs: &uefi::table::boot::BootServices) -> Option<Tcg2State> {
     let handles = bs.locate_handle_buffer(SearchType::ByProtocol(&Tcg2Protocol::GUID)).ok()?;
     let handle = *handles.first()?;
+    // SAFETY: GetProtocol borrows the interface of the TCG2 of the firmware
+    // handle, which stays installed while boot services run: the loader
+    // starts and disconnects no driver, and the scoped protocol is dropped
+    // in this function, before anything could remove it.
     let proto = unsafe {
         bs.open_protocol::<Tcg2Protocol>(
             OpenProtocolParams { handle, agent: bs.image_handle(), controller: None },

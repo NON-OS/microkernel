@@ -28,6 +28,10 @@ pub fn extend_pcr_via_tcg2(
         .locate_handle_buffer(SearchType::ByProtocol(&Tcg2Protocol::GUID))
         .map_err(|_| "no TCG2 handle")?;
     let handle = *handles.first().ok_or("no TCG2 protocol")?;
+    // SAFETY: GetProtocol borrows the interface of the TCG2 of the firmware
+    // handle, which stays installed while boot services run: the loader
+    // starts and disconnects no driver, and the scoped protocol is dropped
+    // in this function, before anything could remove it.
     let proto = unsafe {
         bs.open_protocol::<Tcg2Protocol>(
             OpenProtocolParams { handle, agent: bs.image_handle(), controller: None },
@@ -46,6 +50,10 @@ pub fn extend_pcr_via_tcg2(
         },
         event: *digest,
     };
+    // SAFETY: `tcg2` is the interface opened above, live until `proto` is
+    // dropped below; the data pointer and length are `digest`, and the
+    // event is a whole Tcg2Event on this stack frame whose size field says
+    // its length, as HashLogExtendEvent reads it.
     let status = unsafe {
         ((*tcg2).hash_log_extend_event)(
             tcg2,
@@ -74,6 +82,10 @@ pub fn submit_tpm_command(
     let handle = *handles.first().ok_or("no TCG2 protocol")?;
     // OVMF keeps the TCG2 protocol open BY_DRIVER, so an exclusive open is
     // denied. GetProtocol borrows the interface without disturbing that owner.
+    // SAFETY: GetProtocol borrows the interface of the TCG2 of the firmware
+    // handle, which stays installed while boot services run: the loader
+    // starts and disconnects no driver, and the scoped protocol is dropped
+    // in this function, before anything could remove it.
     let proto = unsafe {
         bs.open_protocol::<Tcg2Protocol>(
             OpenProtocolParams { handle, agent: bs.image_handle(), controller: None },
@@ -82,6 +94,9 @@ pub fn submit_tpm_command(
     }
     .map_err(|_| "open TCG2 failed")?;
     let tcg2 = &*proto as *const Tcg2Protocol as *mut Tcg2Protocol;
+    // SAFETY: `tcg2` is the interface opened above, live until `proto` is
+    // dropped below; each buffer is passed with its own length, the command
+    // read and the response written no further than that.
     let status = unsafe {
         ((*tcg2).submit_command)(
             tcg2,

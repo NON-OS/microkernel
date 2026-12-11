@@ -30,15 +30,15 @@ use crate::loader::file::{boot_device, own_volume, BootDevice};
 
 pub fn own_path(bs: &BootServices) -> Option<Vec<u8>> {
     let params = OpenProtocolParams { handle: bs.image_handle(), agent: bs.image_handle(), controller: None };
-    /* SAFETY: GetProtocol borrows the interface for the life of `path`
-     * alone, and nothing here uninstalls it while it is held. */
+    // SAFETY: GetProtocol borrows the interface for the life of `path`
+    // alone, and nothing here uninstalls it while it is held.
     let path = unsafe {
         bs.open_protocol::<LoadedImageDevicePath>(params, OpenProtocolAttributes::GetProtocol)
     }
     .ok()?;
     let len = core::mem::size_of_val::<uefi::proto::device_path::DevicePath>(&path);
-    /* SAFETY: the path of the protocol is `len` bytes, End node included, and
-     * lives while `path` is held; the bytes are copied before it is closed. */
+    // SAFETY: the path of the protocol is `len` bytes, End node included, and
+    // lives while `path` is held; the bytes are copied before it is closed.
     let bytes = unsafe { core::slice::from_raw_parts(path.as_ffi_ptr().cast::<u8>(), len) };
     Some(bytes.to_vec())
 }
@@ -51,7 +51,8 @@ pub fn fixed_disk(bs: &BootServices) -> bool {
         return false;
     };
     let params = OpenProtocolParams { handle, agent: bs.image_handle(), controller: None };
-    /* SAFETY: as above. */
+    // SAFETY: as above: a GetProtocol borrow of the BlockIO interface for
+    // the life of `blk` alone, which nothing here uninstalls while held.
     let Ok(blk) = (unsafe { bs.open_protocol::<BlockIO>(params, OpenProtocolAttributes::GetProtocol) }) else {
         return false;
     };

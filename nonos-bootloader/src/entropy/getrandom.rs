@@ -18,12 +18,17 @@ use super::sources::{collect_hw_rng_bytes, rdtsc_serialized};
 
 /// C ABI getrandom implementation for host-side libraries that need it.
 /// Uses hardware RNG (RDRAND/RDSEED) and TSC jitter for entropy.
+/// # Safety
+/// `buf` is valid for `len` bytes of writes and not otherwise borrowed, as
+/// getrandom(2) callers promise.
 #[no_mangle]
 pub unsafe extern "C" fn getrandom(buf: *mut u8, len: usize, _flags: u32) -> isize {
     if buf.is_null() || len == 0 {
         return -1;
     }
 
+    // SAFETY: the contract of this fn; `buf` is non-null and `len` non-zero
+    // (checked above).
     let slice = unsafe { core::slice::from_raw_parts_mut(buf, len) };
 
     // Collect entropy from hardware RNG and TSC

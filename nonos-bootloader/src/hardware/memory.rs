@@ -26,7 +26,13 @@ pub fn discover_memory_size(system_table: &mut SystemTable<Boot>) -> u64 {
     else {
         return 0;
     };
-    let buf = unsafe { core::slice::from_raw_parts_mut(ptr as *mut u8, buf_size) };
+    // SAFETY: `ptr` is `pages_needed` fresh pages allocate_pages just gave,
+    // at least `buf_size` bytes, identity mapped and not shared; they are
+    // zeroed before the slice is made, so no byte of it is uninitialized.
+    let buf = unsafe {
+        core::ptr::write_bytes(ptr as *mut u8, 0, buf_size);
+        core::slice::from_raw_parts_mut(ptr as *mut u8, buf_size)
+    };
     let total =
         bs.memory_map(buf).map(|m| m.entries().map(|d| d.page_count * 4096).sum()).unwrap_or(0);
     let _ = bs.free_pages(ptr, pages_needed);

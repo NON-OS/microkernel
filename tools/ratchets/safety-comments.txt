@@ -1,15 +1,6 @@
 # Rust files and how many unsafe blocks without a SAFETY comment (bare),
 # SAFETY comments under 20 characters (short) and ones naming an address
 # (email) each held. May only go down: tools/ratchets/safety_comments.py.
-bare 1 nonos-bootloader/src/boot/util/output.rs
-bare 1 nonos-bootloader/src/crypto/mldsa65/verify.rs
-bare 1 nonos-bootloader/src/display/boot/refusal/hold.rs
-bare 1 nonos-bootloader/src/entropy/getrandom.rs
-bare 1 nonos-bootloader/src/hardware/cpu/features.rs
-bare 1 nonos-bootloader/src/hardware/memory.rs
-bare 1 nonos-bootloader/src/loader/file/read.rs
-bare 1 nonos-bootloader/src/security/tpm_extend/active.rs
-bare 4 nonos-bootloader/src/security/tpm_extend/tcg2.rs
 bare 1 nonos-sign/src/algs/mldsa65/verify.rs
 bare 1 userland/ahci_link_proofs/src/bring_up_tests.rs
 bare 2 userland/anon_onion_proofs/shim/src/lib.rs
@@ -305,10 +296,6 @@ bare 1 userland/upstream-src/sd-1.0.0/src/input.rs
 bare 2 userland/upstream-src/sd-1.0.0/src/replacer/mod.rs
 bare 5 userland/virtio_transport_proofs/src/tests/mmio_tests.rs
 bare 1 userland/virtio_transport_proofs/src/tests/notify_tests.rs
-short 1 nonos-bootloader/src/arch/aarch64/caches/ops.rs
-short 1 nonos-bootloader/src/arch/aarch64/cpu/counter.rs
-short 1 nonos-bootloader/src/boot_entry/own_path.rs
-short 1 nonos-bootloader/src/display/gop/edid.rs
 short 1 userland/ahci_link_proofs/src/model/medium.rs
 short 2 userland/apple_stage1_proofs/src/tests/heap_tests/grains.rs
 short 1 userland/bga_proofs/libc_shim/src/seal.rs

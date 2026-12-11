@@ -50,7 +50,8 @@ pub(crate) fn read_edid(bs: &BootServices, h: Handle) -> Option<pick::Edid> {
         }
     }
     let params = OpenProtocolParams { handle: h, agent: bs.image_handle(), controller: None };
-    // SAFETY: as above.
+    // SAFETY: as above: a GetProtocol open of the GOP handle discovered
+    // EDID, owned by its driver while the handle exists.
     let p =
         unsafe { bs.open_protocol::<EdidDiscovered>(params, OpenProtocolAttributes::GetProtocol) }
             .ok()?;

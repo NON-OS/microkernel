@@ -21,7 +21,7 @@ use super::cpuid::{cpuid, cpuid_subleaf};
 
 pub fn detect_cpu_features() -> CpuFeatureFlags {
     #[cfg(target_arch = "x86_64")]
-    unsafe {
+    {
         let mut flags = CpuFeatureFlags::default();
 
         let (_, _, _, edx) = cpuid(0x80000001);

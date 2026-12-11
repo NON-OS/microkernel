@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(target_arch = "x86_64")]
-pub unsafe fn cpuid(leaf: u32) -> (u32, u32, u32, u32) {
+pub fn cpuid(leaf: u32) -> (u32, u32, u32, u32) {
     // The intrinsic keeps RBX, which LLVM reserves, as the asm push/pop it
     // replaces did while claiming `nostack`.
     let r = core::arch::x86_64::__cpuid(leaf);
@@ -23,7 +23,7 @@ pub unsafe fn cpuid(leaf: u32) -> (u32, u32, u32, u32) {
 }
 
 #[cfg(target_arch = "x86_64")]
-pub unsafe fn cpuid_subleaf(leaf: u32, subleaf: u32) -> (u32, u32, u32, u32) {
+pub fn cpuid_subleaf(leaf: u32, subleaf: u32) -> (u32, u32, u32, u32) {
     let r = core::arch::x86_64::__cpuid_count(leaf, subleaf);
     (r.eax, r.ebx, r.ecx, r.edx)
 }
