@@ -44,12 +44,16 @@ pub fn end_group0(intid: u32) {
 }
 
 pub fn end_interrupt(intid: u32) {
+    // SAFETY: an EOI write to the CPU interface only drops the running
+    // priority for `intid`; it touches no memory. The ISB orders it.
     unsafe {
         asm!("msr icc_eoir1_el1, {0}", "isb", in(reg) intid as u64, options(nostack));
     }
 }
 
 pub fn drop_priority(intid: u32) {
+    // SAFETY: a deactivate write to the CPU interface only ends `intid`
+    // active state; it touches no memory.
     unsafe {
         asm!("msr icc_dir_el1, {0}", in(reg) intid as u64, options(nostack));
     }

@@ -30,6 +30,6 @@ pub fn park_outside_roster(affinity: u64) -> ! {
         .end();
     loop {
         // SAFETY: masking and waiting only.
-        unsafe { core::arch::asm!("msr daifset, #0xf", "wfi", options(nomem, nostack)) };
+        unsafe { core::arch::asm!("msr daifset, #0xf", "wfi", options(nostack)) };
     }
 }

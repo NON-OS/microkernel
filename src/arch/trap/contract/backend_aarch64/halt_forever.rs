@@ -19,8 +19,10 @@ use core::arch::asm;
 // Mask DAIF on this CPU and wfi forever. SError can wake a single wfi;
 // the loop covers it.
 pub(in crate::arch::trap::contract) fn halt_forever() -> ! {
+    // SAFETY: masking D, A, I and F only stops exceptions being taken; this
+    // CPU then waits for good, so nothing depends on them.
     unsafe {
-        asm!("msr daifset, #0xf", options(nomem, nostack));
+        asm!("msr daifset, #0xf", options(nostack));
     }
     loop {
         // SAFETY: WFI only waits for an interrupt; it touches no memory and no register.

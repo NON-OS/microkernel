@@ -24,15 +24,3 @@ pub fn current_asid() -> u16 {
     }
     (ttbr >> 48) as u16
 }
-
-pub fn set_asid(asid: u16) {
-    let mut ttbr: u64;
-    // SAFETY: an MRS of TTBR0_EL1, readable at EL1; the read changes no state.
-    unsafe {
-        asm!("mrs {}, ttbr0_el1", out(reg) ttbr, options(nostack));
-    }
-    ttbr = (ttbr & 0x0000_FFFF_FFFF_FFFF) | ((asid as u64) << 48);
-    unsafe {
-        asm!("msr ttbr0_el1, {}", "isb", in(reg) ttbr, options(nostack));
-    }
-}

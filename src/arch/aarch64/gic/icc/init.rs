@@ -27,6 +27,9 @@ pub fn init() {
 
 fn enable_system_register_access() {
     let sre = ICC_SRE_SRE | ICC_SRE_DFB | ICC_SRE_DIB | ICC_SRE_ENABLE;
+    // SAFETY: ICC_SRE_EL1 selects the system-register interface to the GIC
+    // CPU interface, which the rest of icc/ uses; it touches no memory. The
+    // ISB makes the ICC_* registers usable from here on.
     unsafe {
         asm!("msr icc_sre_el1, {0}", "isb", in(reg) sre, options(nostack));
     }
@@ -43,6 +46,8 @@ pub fn enable_group0() {
 }
 
 fn enable_group1() {
+    // SAFETY: ICC_IGRPEN1_EL1 only gates this CPU Group 1 signalling; the
+    // interrupts it lets through are still masked in DAIF until enabled.
     unsafe {
         asm!("msr icc_igrpen1_el1, {0}", "isb", in(reg) 1u64, options(nostack));
     }

@@ -20,6 +20,7 @@ use super::PhysicalTimer;
 
 impl PhysicalTimer {
     pub fn set_compare_value(value: u64) {
+        // SAFETY: CNTP_CVAL_EL0 only sets the compare value of the physical timer; it touches no memory.
         unsafe {
             asm!("msr cntp_cval_el0, {}", in(reg) value);
         }

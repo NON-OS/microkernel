@@ -20,8 +20,10 @@ use crate::arch::aarch64::cpu::features::{has_feature, CpuFeature};
 
 use super::mode::MteMode;
 
+/// Sets how a tag mismatch is reported at EL1 and EL0 (SCTLR_EL1.TCF and
+/// TCF0). The fields exist with FEAT_MTE2; elsewhere nothing is written.
 pub fn set_mte_mode(mode: MteMode) {
-    if has_feature(CpuFeature::Mte) {
+    if has_feature(CpuFeature::Mte2) {
         let tcf = mode.tcf();
         let mut sctlr = read_sctlr();
         sctlr &= !(0b11 << 40);
@@ -45,7 +47,12 @@ fn read_sctlr() -> u64 {
     sctlr
 }
 
+/// Only set_mte_mode calls it, with the value read just before and only
+/// TCF and TCF0 changed.
 fn write_sctlr(sctlr: u64) {
+    // SAFETY: EL1 writes its own SCTLR_EL1 with every bit as read except
+    // TCF and TCF0, which choose how a tag check fault is reported; a fault
+    // is a synchronous exception, not undefined behaviour. The ISB orders it.
     unsafe {
         asm!("msr sctlr_el1, {}", "isb", in(reg) sctlr);
     }

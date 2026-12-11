@@ -33,7 +33,9 @@ pub fn wait() {
     let Some(chosen) = chosen() else {
         // `wfi` with IRQs and FIQs open: a no-op when a wake is already
         // pending, so none is lost between unmasking and waiting.
-        unsafe { asm!("msr daifclr, #3", "wfi", "msr daifset, #3", options(nomem, nostack)) };
+        // SAFETY: IRQ and FIQ open only across the WFI and are masked again
+        // after; any interrupt taken there runs its installed handler.
+        unsafe { asm!("msr daifclr, #3", "wfi", "msr daifset, #3", options(nostack)) };
         return;
     };
     // Entered masked, as a WFI may be: an IRQ pending at the GIC still ends
@@ -48,7 +50,9 @@ pub fn wait() {
     }
     // The ISB is a context synchronization event, at which a pending,
     // now unmasked interrupt is taken before the mask goes back.
-    unsafe { asm!("msr daifclr, #3", "isb", "msr daifset, #3", options(nomem, nostack)) };
+    // SAFETY: IRQ and FIQ open only for the ISB, where a pending interrupt
+    // is taken by its installed handler, and are masked again after.
+    unsafe { asm!("msr daifclr, #3", "isb", "msr daifset, #3", options(nostack)) };
 }
 
 /// The state this CPU may enter now, if any beats a plain WFI.

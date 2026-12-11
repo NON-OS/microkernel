@@ -18,6 +18,8 @@ use core::arch::asm;
 
 #[inline(always)]
 pub(super) fn halt() -> ! {
+    // SAFETY: masking D, A, I and F only stops exceptions being taken; this
+    // CPU then waits for good, so nothing depends on them.
     unsafe {
         asm!("msr daifset, #0xf", options(nostack));
     }

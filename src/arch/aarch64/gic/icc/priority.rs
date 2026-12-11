@@ -17,6 +17,8 @@
 use core::arch::asm;
 
 pub fn set_priority_mask(priority: u8) {
+    // SAFETY: ICC_PMR_EL1 only sets which priorities may interrupt this CPU;
+    // it touches no memory. The ISB orders it.
     unsafe {
         asm!("msr icc_pmr_el1, {0}", "isb", in(reg) priority as u64, options(nostack));
     }

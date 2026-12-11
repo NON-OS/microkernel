@@ -20,6 +20,7 @@ use super::VirtualTimer;
 
 impl VirtualTimer {
     pub fn set_compare_value(value: u64) {
+        // SAFETY: CNTV_CVAL_EL0 only sets the compare value of the virtual timer; it touches no memory.
         unsafe {
             asm!("msr cntv_cval_el0, {}", in(reg) value);
         }

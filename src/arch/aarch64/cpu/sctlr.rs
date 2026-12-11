@@ -44,6 +44,10 @@ pub(super) fn configure_sctlr() {
     }
     sctlr |= SCTLR_SA0 | SCTLR_UCT | SCTLR_UCI;
     sctlr &= !SCTLR_WXN;
+    // SAFETY: the value just read, with SA0, UCT and UCI set (EL0 stack
+    // alignment checks, EL0 access to CTR_EL0 and cache maintenance) and WXN
+    // clear; translation is still off, so none of it changes what any
+    // access maps to. The ISB orders the write.
     unsafe {
         asm!("msr sctlr_el1, {}", in(reg) sctlr, options(nostack));
         asm!("isb", options(nostack));

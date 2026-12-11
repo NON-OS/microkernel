@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! No `cli` or `sti` is a `nomem` asm. Marked `nomem`, the compiler may move
-//! a critical section loads and stores out past the instruction that was
-//! meant to bracket them. Every file that held one is read here.
+//! No `cli` or `sti`, and no aarch64 DAIF write, is a `nomem` asm. Marked
+//! `nomem`, the compiler may move a critical section loads and stores out
+//! past the instruction that was meant to bracket them. Every file that
+//! holds one is read here.
 
 macro_rules! src {
     ($p:literal) => {
@@ -24,7 +25,7 @@ macro_rules! src {
     };
 }
 
-const SITES: [(&str, &str); 16] = [
+const SITES: [(&str, &str); 26] = [
     src!("arch/x86_64/interrupt/irq_flag.rs"),
     src!("smp/ap/go_live.rs"),
     src!("smp/ap/entry.rs"),
@@ -41,14 +42,25 @@ const SITES: [(&str, &str); 16] = [
     src!("arch/x86_64/idt/ops/interrupt.rs"),
     src!("arch/x86_64/idt/ops/init.rs"),
     src!("arch/x86_64/interrupt/mod.rs"),
+    src!("arch/aarch64/boot/multicore/outside.rs"),
+    src!("arch/aarch64/idle_states/enter.rs"),
+    src!("arch/aarch64/exceptions/terminal.rs"),
+    src!("arch/aarch64/mmu/asid/switch.rs"),
+    src!("arch/aarch64/abi/irq_disable.rs"),
+    src!("arch/aarch64/abi/irq_enable.rs"),
+    src!("arch/aarch64/abi/halt.rs"),
+    src!("arch/aarch64/cpu/irq.rs"),
+    src!("arch/trap/contract/backend_aarch64/halt_forever.rs"),
+    src!("arch/aarch64/abi/irq_state.rs"),
 ];
 
 fn touches_if(line: &str) -> bool {
-    line.contains("asm!") && ["\"cli", "\"sti", "cli;", "sti;"].iter().any(|i| line.contains(i))
+    let x86 = ["\"cli", "\"sti", "cli;", "sti;"];
+    line.contains("asm!") && (x86.iter().any(|i| line.contains(i)) || line.contains("\"msr daif"))
 }
 
 #[test]
-fn no_cli_or_sti_is_nomem() {
+fn no_cli_sti_or_daif_write_is_nomem() {
     for (path, src) in SITES {
         for (n, line) in src.lines().enumerate() {
             assert!(!(touches_if(line) && line.contains("nomem")), "{path}:{}", n + 1);

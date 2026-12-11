@@ -54,12 +54,16 @@ pub fn idle_cpu() {
 #[inline(always)]
 pub fn idle_cpu() {
     // IRQ and FIQ, which on aarch64 move together.
+    // SAFETY: masking IRQ and FIQ only stops this CPU taking them; wait()
+    // opens them itself around the instruction that waits.
     unsafe {
-        asm!("msr daifset, #3", options(nomem, nostack));
+        asm!("msr daifset, #3", options(nostack));
     }
     crate::arch::aarch64::idle_states::wait();
+    // SAFETY: unmasking IRQ and FIQ, as on entry to the idle call; their
+    // handlers are installed. No `nomem`: accesses must not move across.
     unsafe {
-        asm!("msr daifclr, #3", options(nomem, nostack));
+        asm!("msr daifclr, #3", options(nostack));
     }
 }
 

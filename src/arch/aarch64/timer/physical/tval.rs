@@ -20,6 +20,7 @@ use super::PhysicalTimer;
 
 impl PhysicalTimer {
     pub fn set_tval(tval: i32) {
+        // SAFETY: CNTP_TVAL_EL0 only sets the countdown of the physical timer; it touches no memory.
         unsafe {
             asm!("msr cntp_tval_el0, {}", in(reg) tval as u64);
         }

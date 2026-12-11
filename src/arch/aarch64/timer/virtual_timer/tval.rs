@@ -20,6 +20,7 @@ use super::VirtualTimer;
 
 impl VirtualTimer {
     pub fn set_tval(tval: i32) {
+        // SAFETY: CNTV_TVAL_EL0 only sets the countdown of the virtual timer; it touches no memory.
         unsafe {
             asm!("msr cntv_tval_el0, {}", in(reg) tval as u64);
         }

@@ -26,6 +26,8 @@ pub fn binary_point() -> u8 {
 }
 
 pub fn set_binary_point(bpr: u8) {
+    // SAFETY: ICC_BPR1_EL1 only sets how Group 1 priorities split into
+    // preemption groups for this CPU; it touches no memory.
     unsafe {
         asm!("msr icc_bpr1_el1, {0}", in(reg) bpr as u64, options(nostack));
     }

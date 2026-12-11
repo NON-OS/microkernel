@@ -17,12 +17,17 @@
 use core::arch::asm;
 
 pub fn enable_interrupts() {
+    // SAFETY: unmasking DAIF lets this CPU take exceptions, whose vectors
+    // are installed before the kernel runs anything that calls this. No
+    // `nomem`: memory accesses must not move across the unmask.
     unsafe {
         asm!("msr daifclr, #0xf", options(nostack));
     }
 }
 
 pub fn disable_interrupts() {
+    // SAFETY: masking DAIF only stops this CPU taking exceptions. No
+    // `nomem`: memory accesses must not move across the mask.
     unsafe {
         asm!("msr daifset, #0xf", options(nostack));
     }
