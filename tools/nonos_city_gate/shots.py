@@ -20,6 +20,8 @@ key line on each shot names the look it shows."""
 import os
 import time
 
+from nonos_selftest import frame
+
 from .run import City
 
 LOOKS = ("model", "neon", "blueprint")
@@ -31,6 +33,16 @@ def names(out, size):
     return [f"{base}-{look}-{size}.png" for look in LOOKS]
 
 
+def judge(path):
+    """Fail the gate when the shot at `path` shows nothing: one colour over
+    nearly all of it is a black or blank City, which a frame-time reading
+    alone would have let pass."""
+    with open(path, "rb") as f:
+        why = frame.dark(f.read())
+    if why:
+        raise RuntimeError(f"{why}: {path}")
+
+
 def run_shots(args):
     with City(args) as city:
         time.sleep(args.warm)
@@ -39,5 +51,6 @@ def run_shots(args):
             if i:
                 city.qmp.key("d", 4)
             city.qmp.cmd("screendump", {"filename": path, "format": "png"})
+            judge(path)
         out = {"size": args.size, "shots": shots}
         return city.keep(out, "[CITY-FT]")

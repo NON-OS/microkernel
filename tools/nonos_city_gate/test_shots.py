@@ -17,9 +17,12 @@
 
 import os
 import re
+import tempfile
 import unittest
 
-from .shots import LOOKS, names
+from nonos_selftest.test_png import encode
+
+from .shots import LOOKS, judge, names
 
 SOURCE = os.path.join(os.path.dirname(__file__), "../../userland/capsule_city/src/city/looks.rs")
 
@@ -36,6 +39,36 @@ class Shots(unittest.TestCase):
         self.assertEqual([a.lower() for a, _ in order], list(LOOKS))
         self.assertEqual(order[-1][1].lower(), LOOKS[0], "the last steps back to the first")
 
+
+def shot(w, h, rows):
+    """A PNG, as QEMU writes the shots, whose top `rows` rows are white over black."""
+    rgb = bytes((255, 255, 255)) * (w * rows) + bytes(3) * (w * (h - rows))
+    return encode(w, h, rgb)
+
+
+class Judge(unittest.TestCase):
+    def setUp(self):
+        self.png = os.path.join(tempfile.mkdtemp(), "shots-model-1920x1080.png")
+
+    def write(self, data):
+        with open(self.png, "wb") as f:
+            f.write(data)
+
+    def test_a_black_city_fails_the_gate(self):
+        self.write(shot(64, 36, 0))
+        with self.assertRaises(RuntimeError) as e:
+            judge(self.png)
+        self.assertIn("one colour", str(e.exception))
+        self.assertIn(self.png, str(e.exception))
+
+    def test_a_drawn_city_passes(self):
+        self.write(shot(64, 36, 12))
+        judge(self.png)
+
+    def test_an_unreadable_shot_fails_the_gate(self):
+        self.write(b"\x89PNG\r\n\x1a\n")
+        with self.assertRaises(ValueError):
+            judge(self.png)
 
 if __name__ == "__main__":
     unittest.main()

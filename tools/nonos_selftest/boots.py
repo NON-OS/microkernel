@@ -24,7 +24,7 @@ import collections
 import os
 import re
 
-from . import startup
+from . import probe, startup
 
 TREE = "target/dev/tree"
 DEV_IMAGE = f"{TREE}/target/release/selftest-dev/nonos.img"
@@ -110,11 +110,13 @@ def last_line(body):
     return repr(lines[-1][:200]) if lines else "none"
 
 
-def capsule_cannot_finish(stalled):
+def capsule_cannot_finish(stalled, screen=None):
     """attack_cut_short first, for its exact reason, then a service of the
     base system that did not start (the boot runs on to its patterns with
-    the desktop dark), then the stall."""
-    return lambda body: attack_cut_short(body) or startup.refusal(body) or stalled(body)
+    the desktop dark), then a dark screen once the desktop should be up
+    (probe.py), then the stall."""
+    looked = screen or (lambda body: None)
+    return lambda body: attack_cut_short(body) or startup.refusal(body) or looked(body) or stalled(body)
 
 
 def in_copy(root):
@@ -135,7 +137,8 @@ def capsule(root, out, iommu):
     cmd = ["nix", "run", ".#qemu", "--", "--image", os.path.join(root, DEV_IMAGE), "--fresh",
            "--headless", "--smp", "1", "--net", "isolated", "--serial", log,
            *(["--lane", "iommu=intel"] if iommu else [])]
-    return Boot("capsule", cmd, log, [r"\[ATTACK-FAULT\]"], 30, root, {}, capsule_cannot_finish(Stalled()))
+    screen = probe.for_lane(root, out, "capsule")
+    return Boot("capsule", cmd, log, [r"\[ATTACK-FAULT\]"], 30, root, {}, capsule_cannot_finish(Stalled(), screen))
 
 
 # The development capsule set of the flake, the binaries the copy enrolled and the
