@@ -18,7 +18,7 @@
 //! the producer of event log reads through MkLogTail as it reads the box
 //! report line, and frames and chains as the records of the log.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 /// The bodies of the engine are at most a few kilobytes (the name of the model is
 /// cut to the log text limit), well inside a log line.
@@ -29,7 +29,7 @@ pub fn line(kind: u16, source: u16, body: &[u8]) {
 /// A fixed line on the kernel log. A log write that fails has nowhere
 /// else to go, so its result is not looked at.
 pub fn note(line: &[u8]) {
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(&line);
 }
 
 /// A line built in a fixed buffer, with no allocation, for before the heap

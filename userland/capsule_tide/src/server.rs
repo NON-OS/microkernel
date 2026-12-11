@@ -21,7 +21,7 @@
 use crate::host::TideHost;
 use alloc::vec;
 use nonos_libc::ipc::MK_IPC_NO_WAIT;
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply};
+use nonos_libc::{ipc_recv_from, ipc_reply};
 use tide_abi::MAX_FRAME_BYTES;
 use tide_engine::service::Service;
 
@@ -41,14 +41,14 @@ pub fn run(sized: crate::memory::Sized) -> ! {
         let wait = if service.busy() { MK_IPC_NO_WAIT } else { crate::night::IDLE_MS };
         let mut sender = 0u32;
         let got =
-            mk_ipc_recv_from(SERVICE_PORT, inbox.as_mut_ptr(), inbox.len(), wait, &mut sender);
+            ipc_recv_from(SERVICE_PORT, &mut inbox[..], wait, &mut sender, None);
         if let (Ok(n), true) = (usize::try_from(got), sender != 0) {
             // A message that is no frame gets no reply: there is no op to
             // answer it under, and the wait of the caller ends it. The
             // sender is the word of the kernel for who sent it: a session is
             // answered only to the process that opened it.
             if let Ok(len) = service.handle(sender, &mut host, &inbox[..n], &mut outbox) {
-                let _ = mk_ipc_reply(sender, outbox.as_ptr(), len);
+                let _ = ipc_reply(sender, &outbox[..len]);
             }
         }
         if service.busy() {
