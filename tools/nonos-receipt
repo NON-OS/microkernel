@@ -24,23 +24,28 @@ dependency, every Cargo.lock), the installer the image carries, and what the
 seal will enroll and sign. Then it holds the build to the receipt already
 committed for that profile: every artifact hash side by side, and one verdict.
 
-    tools/nonos-receipt [--result result] [--receipts receipts] [--base REV]
+    tools/nonos-receipt [--result result] [--receipts receipts] [--base REV] [--show-only]
 
 The build is held to the receipt as REV (HEAD by default) commits it, not to
-the file on disk, which the last build may have rewritten: two builds of one
-commit write the same receipt bytes.
-
-A receipt written by a clean tree is the one to commit. Two machines that
-build the same commit must write the same artifacts section; that is the
-reproducibility claim, and anyone can test it by building and diffing.
+the file on disk, which the last build may have rewritten. The receipt names
+the commit by its full sha, says dirty=false, takes SOURCE_DATE_EPOCH from
+the commit time and carries no path of the host (nonos_receipt_kit/pin.py),
+so two builds of one commit write the same receipt bytes. A tree with a
+tracked file changed outside receipts/ gets no receipt; --show-only prints
+it and writes nothing. The release key signs it at release (receipts/README.md).
 """
 
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from nonos_receipt_kit import pin  # noqa: E402
+from nonos_receipt_kit.show import show  # noqa: E402
 
 # The pieces of an image that install it, by capsule slug.
 INSTALLER = ("setup-wizard", "install", "install-cli")
@@ -52,11 +57,6 @@ def sha256(path):
         for block in iter(lambda: f.read(1 << 20), b""):
             h.update(block)
     return h.hexdigest()
-
-
-def git(*args):
-    r = subprocess.run(["git", *args], capture_output=True, text=True)
-    return r.stdout.strip() if r.returncode == 0 else ""
 
 
 def inputs(root):
@@ -130,16 +130,15 @@ def enforcement(result, cfg, arts):
     }
 
 
-def receipt(root, result):
+def receipt(root, result, dirty_ok=False):
     build = json.loads((result / "nonos-build.json").read_text())
     cfg = build["config"]
     arts = build["artifacts"]
     capsules = {k.split("/")[1]: v for k, v in arts.items() if k.startswith("capsules/") and k.count("/") == 2}
     installer = {s: capsules.get(s) for s in INSTALLER}
-    return {
-        "format": "nonos-receipt/1",
-        "commit": git("rev-parse", "HEAD"),
-        "tree_clean": git("status", "--porcelain", "--untracked-files=no") == "",
+    return pin.clean({
+        "format": "nonos-receipt/2",
+        **pin.source(root, dirty_ok),
         "profile": cfg["profile"],
         "name": cfg["name"],
         "config": {k: cfg.get(k) for k in ("about", "loader", "smp", "install", "rollback_index", "network", "installer", "features", "kernel", "bootloader")},
@@ -165,7 +164,7 @@ def receipt(root, result):
             ],
             "boundary": build["boundary"],
         },
-    }
+    })
 
 
 def compare(new, old):
@@ -185,63 +184,6 @@ def compare(new, old):
         return f"NOT REPRODUCED: {differ} of {len(rows)} artifacts differ from the same commit and inputs", rows
     return (f"CHANGED: {differ} of {len(rows)} artifacts differ from the receipt of {old['commit'][:9]}, "
             "built from other sources; commit this receipt once the change is meant"), rows
-
-
-def enforced(r, e):
-    p = print
-    p(f"\nwhat the kernel's bytes hold ({len(e['capsules_in_kernel'])} capsules embedded)")
-    p(f"  taken out by the profile: {len(e['taken_out'])} features; present anyway: "
-      f"{', '.join(e['taken_out_but_present']) or 'none'}")
-    if r["installer"]["carried"]:
-        p(f"  installer in the kernel: {'yes' if not e['installer_missing'] else 'MISSING ' + ', '.join(e['installer_missing'])}")
-    p(f"  the profile's promises {'HOLD' if e['holds'] else 'DO NOT HOLD'}")
-
-
-def show(r, verdict, rows):
-    p = print
-    p(f"\nNONOS build receipt: {r['name']} at {r['commit'][:12]}{'' if r['tree_clean'] else ' (uncommitted changes)'}")
-    p(f"  {r['config']['about']}")
-    p(f"  loader {r['config']['loader']}, rollback index {r['config']['rollback_index']}, "
-      f"network {'in' if r['config']['network'] else 'out'}, installer {'carried' if r['installer']['carried'] else 'not carried'}")
-    p("\ntoolchain")
-    for k, v in r["toolchain"]["store_paths"].items():
-        p(f"  {k:<10} {v}")
-    p("\npinned inputs")
-    for k, v in r["inputs"]["flake"].items():
-        p(f"  {k:<14} {v['rev'][:12]:<12} {v['narHash']}")
-    p(f"  {len(r['inputs']['c_sources'])} C sources by sha256, {len(r['inputs']['git_sources'])} git dependency trees, "
-      f"{r['inputs']['cargo_locks']['count']} Cargo.lock files ({r['inputs']['cargo_locks']['sha256_of_all'][:16]})")
-    arts = r["artifacts"]
-    p(f"\nartifacts ({len(arts)} files)")
-    for path in ("kernel/nonos-kernel", "bootloader/nonos_boot.efi", "nonos.cdx.json"):
-        if path in arts:
-            p(f"  {arts[path]}  {path}")
-    p(f"  ... and {len(arts) - 3} more, every one in receipts/{r['name']}.json")
-    if r["installer"]["carried"]:
-        p("\ninstaller")
-        for s, h in r["installer"]["capsules"].items():
-            p(f"  {h or 'MISSING':<64}  {s}")
-    e = r["enforced"]
-    if e["holds"] is None:
-        p(f"\nthe kernel: {r['config'].get('kernel')}")
-        p("  the profile's promises are held to the kernel's bytes once it is built")
-    else:
-        enforced(r, e)
-    p("\nwhat the seal enrolls and signs (the release keys; never this build)")
-    e = r["seal"]["enrolls"]
-    p(f"  kernel {e['kernel'] or r['config'].get('kernel')}")
-    p(f"  loader {e['bootloader'] or r['config'].get('bootloader')}")
-    p(f"  {e['capsules']} capsules")
-    for s in r["seal"]["signs"]:
-        p(f"  signs {s}")
-    changed = [row for row in rows if not row[3]]
-    if changed:
-        p("\nagainst the committed receipt")
-        for path, a, b, _ in changed[:40]:
-            p(f"  {path}\n    was {a}\n    now {b}")
-        if len(changed) > 40:
-            p(f"  ... {len(changed) - 40} more")
-    p(f"\n{verdict}\n")
 
 
 def committed(root, path, base):
@@ -281,9 +223,10 @@ def main():
     ap.add_argument("--receipts", default="receipts", type=Path)
     ap.add_argument("--root", default=".", type=Path)
     ap.add_argument("--base", default="HEAD", help="the commit whose receipt the build is held to")
+    ap.add_argument("--show-only", action="store_true", help="print the receipt, dirty tree or not; write nothing")
     a = ap.parse_args()
-    r = receipt(a.root, a.result)
-    verdict, rows = record(r, a.receipts, a.root, a.base)
+    r = receipt(a.root, a.result, a.show_only)
+    verdict, rows = ("not written: --show-only", []) if a.show_only else record(r, a.receipts, a.root, a.base)
     show(r, verdict, rows)
     if r["enforced"]["holds"] is False:
         sys.exit("the kernel does not keep the profile's promises; see above")
