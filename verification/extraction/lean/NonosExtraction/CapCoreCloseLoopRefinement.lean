@@ -35,16 +35,37 @@ inductive Steps (P : Formal.Cap.Plat) : Formal.Cap.St → Formal.Cap.St → Prop
   | refl (s : Formal.Cap.St) : Steps P s s
   | tail {a b c : Formal.Cap.St} : Steps P a b → Formal.Cap.Step P b c → Steps P a c
 
+/-- `s` is `s0` but for its tables, clock and IPC state. -/
+def SameBut (s0 s : Formal.Cap.St) : Prop :=
+  s = { s0 with procs := s.procs, clock := s.clock, ipc := s.ipc }
+
 /-- A close has reached tables `t` and clock `clock`: a chain of steps from
     `s0` ends in a state that agrees with them, and in which a running thread
     still acts on table `pid`. -/
 def Reached (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (s0 : Formal.Cap.St)
     (t : Tables) (clock : Std.U64) (pid : Nat) : Prop :=
-  ∃ s, Steps P s0 s ∧ abs kd s t clock = s ∧ Formal.Cap.Acts s pid
+  ∃ s, Steps P s0 s ∧ abs kd s t clock = s ∧ Formal.Cap.Acts s pid ∧
+    s.ipc = Formal.Cap.cancelGone s s0.ipc ∧
+    SameBut s0 s
 
 theorem abs_cancelled_self (kd : Std.U8 → Formal.Cap.Kind) (x : Formal.Cap.St) (b : Formal.Cap.St)
     (t : Tables) (c : Std.U64) :
     abs kd (Formal.Cap.cancelled x (abs kd b t c)) t c = Formal.Cap.cancelled x (abs kd b t c) := rfl
+
+theorem lookup_abs_mono (kd : Std.U8 → Formal.Cap.Kind) (b b' : Formal.Cap.St) (t t' : Tables)
+    (c c' : Std.U64) (h : ∀ y, (cell t' y).isSome = true → (cell t y).isSome = true)
+    (x : Formal.Cap.Slot) (hx : ((abs kd b' t' c').lookup x).isSome = true) :
+    ((abs kd b t c).lookup x).isSome = true := by
+  rw [lookup_abs] at hx ⊢
+  unfold cellN at hx ⊢
+  split at hx
+  · rename_i hp; rw [dif_pos hp]
+    split at hx
+    · rename_i hh; rw [dif_pos hh]
+      simp only [Option.isSome_map] at hx ⊢
+      exact h _ hx
+    · simp at hx
+  · simp at hx
 
 theorem acts_cancelled (kd : Std.U8 → Formal.Cap.Kind) (b : Formal.Cap.St) (t t' : Tables)
     (c c' : Std.U64) (p : Nat) (ha : Formal.Cap.Acts (abs kd b t c) p) (hl : liveN t' p = true) :
@@ -116,12 +137,12 @@ theorem close_loop_spec (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) 
         unfold cell; rw [hT]; simp only
         rw [if_pos ⟨hlv, by rw [hcast]; omega⟩, hcast, List.getElem?_eq_getElem hsln, o_post]
         rfl
-      obtain ⟨s, hsteps, habs, hacts⟩ := hr2
+      obtain ⟨s, hsteps, habs, hacts, hipc, hrest⟩ := hr2
       cases o with
       | none =>
         simp only [bind_tc_ok]
         step*
-        refine ⟨?_, G2, hl2, by scalar_tac, by scalar_tac, ?_, by scalar_tac, ⟨s, hsteps, habs, hacts⟩,
+        refine ⟨?_, G2, hl2, by scalar_tac, by scalar_tac, ?_, by scalar_tac, ⟨s, hsteps, habs, hacts, hipc, hrest⟩,
           by scalar_tac⟩
         · unfold Rest at e2 ⊢; exact e2
         · intro hd hlt'
@@ -167,10 +188,23 @@ theorem close_loop_spec (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) 
               (Formal.Cap.cancelled (abs kd (abs kd s h2.tables h2.clock) h2.tables h2.clock)
                 (abs kd (abs kd s h2.tables h2.clock) s1 i4)) := hst
           rw [e0] at hst'
-          refine ⟨_, Steps.tail hsteps hst', abs_cancelled_self kd _ _ _ _, ?_⟩
-          have ha := acts_cancelled kd (abs kd s h2.tables h2.clock) h2.tables s1 h2.clock i4 pid.val
-            (by rw [e0]; exact hacts) (liveN_of_liveB hl3)
-          rw [e0] at ha; exact ha
+          refine ⟨_, Steps.tail hsteps hst', abs_cancelled_self kd _ _ _ _, ?_, ?_, ?_⟩
+          · have ha := acts_cancelled kd (abs kd s h2.tables h2.clock) h2.tables s1 h2.clock i4 pid.val
+              (by rw [e0]; exact hacts) (liveN_of_liveB hl3)
+            rw [e0] at ha; exact ha
+          · have hcells : ∀ y, (cell s1 y).isSome = true → (cell h2.tables y).isSome = true := by
+              intro y hy; rw [v_post3] at hy; split at hy
+              · simp at hy
+              · simpa [Option.isSome_map] using hy
+            show Formal.Cap.cancelGone _ s.ipc = _
+            rw [hipc, Formal.Cap.cancelGone_twice]
+            · exact Formal.Cap.cancelGone_congr _ (fun x => rfl)
+            · intro x hx
+              rw [← habs]
+              exact lookup_abs_mono kd s (abs kd s h2.tables h2.clock) h2.tables s1 h2.clock i4 hcells x hx
+          · unfold SameBut at hrest ⊢
+            conv_lhs => rw [hrest]
+            rfl
     · rename_i hge
       have hil : i.val < h2.tables.val.length := by have := lt_of_liveB hl2; rw [hi]; exact this
       have hT : h2.tables.val[pid.val]? = some t := by
