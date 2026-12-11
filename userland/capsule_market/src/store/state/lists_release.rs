@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Whether the market lists a release, by the package hash a review names.
+//! Whether the market lists a release, by the package hash a review names,
+//! and the package of the release an install of a listing takes.
 
 use super::Store;
 
@@ -25,5 +26,15 @@ impl Store {
             e.listing_id.as_bytes() == listing
                 && e.releases.iter().any(|r| &r.package_hash == package)
         })
+    }
+
+    /// The package of the default release of `listing`, the first, which an
+    /// install takes (find_release.rs); None when unlisted, or when that
+    /// release is pinned by its chunk root alone and names no package.
+    pub fn default_package(&self, listing: &[u8]) -> Option<[u8; 32]> {
+        let entry = self.sources().flat_map(|a| a.index.entries.iter());
+        let first =
+            entry.filter(|e| e.listing_id.as_bytes() == listing).find_map(|e| e.releases.first());
+        first.map(|r| r.package_hash).filter(|p| *p != [0; 32])
     }
 }

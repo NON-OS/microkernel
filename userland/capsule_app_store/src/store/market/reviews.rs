@@ -17,9 +17,7 @@
 //! The reviews the market keeps for a listing (OP_GET_REVIEWS), read and
 //! checked again here before anything of them is shown.
 
-use alloc::vec::Vec;
-
-use nonos_market_proto::{listing_body, parse_reviews, OP_GET_REVIEWS};
+use nonos_market_proto::{listing_body, parse_reviews_answer, OP_GET_REVIEWS};
 
 use super::failure::Failure;
 use super::service::next_id;
@@ -29,6 +27,6 @@ use crate::store::reviews::{summed, Reviews};
 pub fn fetch(port: u32, listing: &[u8], package: Option<[u8; 32]>) -> Result<Reviews, Failure> {
     let asked = listing_body(listing).ok_or(Failure::Malformed)?;
     let body = exchange(port, OP_GET_REVIEWS, next_id(), &asked)?;
-    let records: Vec<&[u8]> = parse_reviews(&body).ok_or(Failure::Malformed)?;
-    Ok(summed(&records, listing, package))
+    let (mine, records) = parse_reviews_answer(&body).ok_or(Failure::Malformed)?;
+    Ok(summed(&records, mine, listing, package))
 }

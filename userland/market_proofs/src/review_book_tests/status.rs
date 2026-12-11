@@ -20,14 +20,14 @@ use nonos_market_proto::status::{E_EXIST, E_INVAL, E_KEYREJECTED, E_NODATA, E_PE
 use nonos_review::Refused;
 
 use crate::reviews_book::NotPut;
-use crate::reviews_status::{from_peer, status};
+use crate::reviews_status::{from_only, status};
 
 #[test]
 fn only_the_running_city_may_put() {
-    assert_eq!(from_peer(42, Some(42)), Ok(()));
-    assert_eq!(from_peer(41, Some(42)), Err(E_PERM), "another process");
-    assert_eq!(from_peer(42, None), Err(E_PERM), "the City is not running");
-    assert_eq!(from_peer(0, Some(0)), Err(E_PERM), "the kernel names no sender");
+    assert_eq!(from_only(42, Some(42)), Ok(()));
+    assert_eq!(from_only(41, Some(42)), Err(E_PERM), "another process");
+    assert_eq!(from_only(42, None), Err(E_PERM), "the City is not running");
+    assert_eq!(from_only(0, Some(0)), Err(E_PERM), "the kernel names no sender");
 }
 
 #[test]

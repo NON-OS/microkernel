@@ -63,6 +63,13 @@ fn reviews(body: &[u8]) {
     if let Some(records) = parse_reviews(body) {
         assert_eq!(reviews_body(&records).as_deref(), Some(body));
     }
+    if let Some((mine, records)) = parse_reviews_answer(body) {
+        let (here, others) = records.split_at(mine);
+        assert_eq!(reviews_answer(here, others).as_deref(), Some(body));
+    }
+    if let Some((listing, stars, text)) = parse_write_review(body) {
+        assert_eq!(write_review_body(listing, stars, text).as_deref(), Some(body));
+    }
 }
 
 fn framed(data: &[u8]) {

@@ -21,8 +21,12 @@ nonos_marketplace_abi = { path = "../marketplace_abi", features = ["canonical-en
 nonos_market_proto = { path = "../market_proto" }
 # The chain a store purchase falls back to (capsule_app_store purchase_names.rs).
 nonos_nox_config = { path = "../nonos_nox_config" }
-# The reviews the market keeps (capsule_market src/reviews).
+# The reviews the market keeps and writes (capsule_market src/reviews).
 nonos_review = { path = "../nonos_review" }
+nonos_ed25519 = { path = "../nonos_ed25519" }
+# The install receipt a review written here names (reviews/writer.rs), and
+# the host hashes of the schema 3 proofs.
+blake3 = { version = "=1.8.6", default-features = false, features = ["pure"] }
 nonos_payment_proto = { path = "../payment_proto" }
 # The Terminal start frames the window sends and reads (local_start.rs).
 nonos_terminal_start = { path = "../nonos_terminal_start" }
@@ -35,8 +39,5 @@ nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
 # Host hashes and a real secp256k1 for the schema 3 proofs: the abi takes
 # its hashes and signer recovery injected, and these are the injections.
 [dev-dependencies]
-# Reviews signed as a machine signs them, for the book tests.
-nonos_ed25519 = { path = "../nonos_ed25519" }
-blake3 = { version = "=1.8.6", default-features = false, features = ["pure"] }
 nonos_secp256k1 = { path = "../nonos_secp256k1" }
 sha3 = { version = "=0.10.9", default-features = false }

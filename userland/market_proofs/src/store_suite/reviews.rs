@@ -49,18 +49,19 @@ fn only_checked_reviews_of_this_app_are_counted() {
     let mut forged = review(5, "community.notes", 1, SHOWN_PKG, "Bent.");
     forged[30] ^= 1;
     let all: Vec<&[u8]> = vec![&a, &forged, &b, &other, &c];
-    let got = summed(&all, b"community.notes", Some(SHOWN_PKG));
+    let got = summed(&all, 0, b"community.notes", Some(SHOWN_PKG));
     assert_eq!((got.count, got.tenths), (3, 43), "13 stars from 3 is 4.3");
     let said = |stars, text: &str, other_release| Said {
         stars,
         text: text.as_bytes().to_vec(),
         other_release,
+        here: false,
     };
     assert_eq!(
         got.newest,
         vec![said(5, "Fast. Local.", false), said(4, "Older one.", true), said(4, "Fine.", false)]
     );
-    let unknown = summed(&all, b"community.notes", None).newest;
+    let unknown = summed(&all, 0, b"community.notes", None).newest;
     assert!(unknown.iter().all(|s| s.other_release), "no release known, none claimed");
 }
 
@@ -73,7 +74,7 @@ fn the_card_shows_the_newest_few_in_the_order_served() {
         .map(|(i, t)| review(i as u8 + 1, "community.notes", 3, SHOWN_PKG, t))
         .collect();
     let refs: Vec<&[u8]> = many.iter().map(|r| &r[..]).collect();
-    let got = summed(&refs, b"community.notes", Some(SHOWN_PKG));
+    let got = summed(&refs, 0, b"community.notes", Some(SHOWN_PKG));
     assert_eq!(got.count, 9);
     let shown: Vec<&[u8]> = got.newest.iter().map(|s| &s.text[..]).collect();
     assert_eq!(shown, vec![&b"nine"[..], b"eight", b"seven"], "the first served are the newest");
@@ -83,23 +84,35 @@ fn the_card_shows_the_newest_few_in_the_order_served() {
 #[test]
 fn a_release_named_by_its_chunk_root_alone_has_no_review_of_its_own() {
     let a = review(1, "community.notes", 5, SHOWN_PKG, "Fine.");
-    let got = summed(&[&a], b"community.notes", Some([0; 32]));
+    let got = summed(&[&a], 0, b"community.notes", Some([0; 32]));
     assert!(got.newest[0].other_release, "a package hash of zero is no release a review names");
 }
 
 #[test]
 fn the_words_of_the_card() {
-    let none = summed(&[], b"community.notes", None);
+    let none = summed(&[], 0, b"community.notes", None);
     assert!(headline(&none).starts_with(b"No reviews yet"));
     let one = review(1, "community.notes", 1, SHOWN_PKG, "Slow.");
-    let got = summed(&[&one], b"community.notes", Some(SHOWN_PKG));
+    let got = summed(&[&one], 0, b"community.notes", Some(SHOWN_PKG));
     assert_eq!(headline(&got), b"1.0 of 5 stars from 1 review".to_vec());
     let two = review(2, "community.notes", 2, SHOWN_PKG, "Meh.");
-    let got = summed(&[&one, &two], b"community.notes", Some([9; 32]));
+    let got = summed(&[&one, &two], 0, b"community.notes", Some([9; 32]));
     assert_eq!(headline(&got), b"1.5 of 5 stars from 2 reviews".to_vec());
     assert_eq!(said_line(&got.newest[0]), b"1 star (not the release shown): Slow.".to_vec());
-    let five = Said { stars: 5, text: b"Works.".to_vec(), other_release: false };
+    let five = Said { stars: 5, text: b"Works.".to_vec(), other_release: false, here: false };
     assert_eq!(said_line(&five), b"5 stars: Works.".to_vec());
     assert!(SIGNED.contains("not checked on this machine"));
     assert!(SIGNED.contains("not anonymous"));
+}
+
+#[test]
+fn the_review_written_here_comes_first_and_says_so() {
+    let mine = review(1, "community.notes", 5, SHOWN_PKG, "Mine.");
+    let theirs = review(2, "community.notes", 3, SHOWN_PKG, "Theirs.");
+    let got = summed(&[&mine, &theirs], 1, b"community.notes", Some(SHOWN_PKG));
+    assert_eq!((got.count, got.others, got.tenths), (2, 1, 40));
+    assert_eq!(said_line(&got.newest[0]), b"5 stars (written here): Mine.".to_vec());
+    assert_eq!(said_line(&got.newest[1]), b"3 stars: Theirs.".to_vec());
+    let alone = summed(&[&mine], 1, b"community.notes", Some(SHOWN_PKG));
+    assert_eq!(alone.others, 0, "no review from another machine: no words on them");
 }

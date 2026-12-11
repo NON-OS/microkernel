@@ -59,6 +59,9 @@ mod reviews;
 #[cfg(test)]
 mod reviews_tests;
 pub mod status;
+mod write_review;
+#[cfg(test)]
+mod write_review_tests;
 
 pub use app::{parse_app, App};
 pub use app_ids::{parse_app_ids, AppIds};
@@ -78,5 +81,6 @@ pub use release_anchors::MAX_PROOF_ANCHORS;
 pub use release_escrow::{parse_release_escrow, ReleaseEscrow};
 pub use reply::{reply_body, ReplyError};
 pub use request::request;
-pub use reviews::{parse_reviews, reviews_body};
+pub use reviews::{parse_reviews, parse_reviews_answer, reviews_answer, reviews_body};
 pub use status::{status_name, SERVICE};
+pub use write_review::{parse_write_review, write_review_body};
