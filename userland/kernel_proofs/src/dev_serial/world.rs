@@ -10,9 +10,9 @@ use super::registry::{entries, Build, Entry};
 pub const SANDBOX: u64 = 0x59;
 pub const DEBUG: u64 = 1 << 8;
 
-/// The test tools of dev_tools.rs and lang_tests.rs: all but tool.wasm, the
-/// runtime that runs whatever module it is given.
-pub const TEST_TOOLS: [&str; 14] = [
+/// The test tools of dev_tools.rs, lang_tests.rs and compiled_tests.rs: all
+/// but tool.wasm, the runtime that runs whatever module it is given.
+pub const TEST_TOOLS: [&str; 15] = [
     "tool.test262",
     "tool.libcxx-test",
     "tool.zig-test",
@@ -27,6 +27,7 @@ pub const TEST_TOOLS: [&str; 14] = [
     "tool.cc-test",
     "tool.rustc-test",
     "tool.go-std",
+    "tool.haskell-test",
 ];
 /// Release tools that asked Debug at their entries before this rule, and the
 /// one that asks it through serial_debug_cap (capsule_install CLI_CAPS).
@@ -68,7 +69,7 @@ pub fn manifest(name: &str) -> (u64, u64) {
     (get("CAPSULE_REQUIRED_CAPS"), get("CAPSULE_OPTIONAL_CAPS"))
 }
 
-/// Registered by dev_tools.rs or lang_tests.rs.
+/// Registered by dev_tools.rs, lang_tests.rs or compiled_tests.rs.
 pub fn dev_list(e: &Entry) -> bool {
-    e.file == "dev_tools.rs" || e.file == "lang_tests.rs"
+    e.file == "dev_tools.rs" || e.file == "lang_tests.rs" || e.file == "compiled_tests.rs"
 }

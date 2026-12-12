@@ -1,0 +1,354 @@
+SKIP numeric/should_run/T1603.hs: the testsuite skips it
+SKIP numeric/should_run/T3676.hs: the testsuite marks it broken or fragile
+SKIP numeric/should_run/T7014.hs: a makefile_test test, not one program
+SKIP numeric/should_run/T8726.hs: has no .stdout file to compare
+SKIP numeric/should_run/T17303.hs: has no .stdout file to compare
+SKIP numeric/should_run/T22282.hs: imports T22282A, a module of its directory
+SKIP numeric/should_run/T22671.hs: has no .stdout file to compare
+SKIP numeric/should_run/foundation.hs: asks for the flags '-O -package transformers'
+SKIP array/should_run/arr003.hs: ends with exit code 1; a case passes at 0 alone
+SKIP array/should_run/arr004.hs: ends with exit code 1; a case passes at 0 alone
+SKIP array/should_run/arr007.hs: ends with exit code 1; a case passes at 0 alone
+SKIP array/should_run/arr008.hs: ends with exit code 1; a case passes at 0 alone
+SKIP array/should_run/arr014.hs: has no .stdout file to compare
+SKIP array/should_run/arr017.hs: reads the arguments or the name of its program
+SKIP array/should_run/T21962.hs: has no .stdout file to compare
+SKIP concurrent/should_run/conc027.hs: has no .stdout file to compare
+SKIP concurrent/should_run/conc051.hs: has no .stdout file to compare
+SKIP concurrent/should_run/conc071.hs: its all.T entry is not one line
+SKIP concurrent/should_run/conc072.hs: runs with two capabilities alone; the runtime here has one (calls.md)
+SKIP concurrent/should_run/T367_letnoescape.hs: its all.T entry is not one line
+SKIP concurrent/should_run/T1980.hs: has no .stdout file to compare
+SKIP concurrent/should_run/T3429.hs: its all.T entry is not one line
+SKIP concurrent/should_run/T4030.hs: has no .stdout file to compare
+SKIP concurrent/should_run/throwto003.hs: has no .stdout file to compare
+SKIP concurrent/should_run/mask001.hs: has no .stdout file to compare
+SKIP concurrent/should_run/T4262.hs: its all.T entry is not one line
+SKIP concurrent/should_run/T4813.hs: has no .stdout file to compare
+SKIP concurrent/should_run/T4811.hs: has no .stdout file to compare
+SKIP concurrent/should_run/allowinterrupt001.hs: has no .stdout file to compare
+SKIP concurrent/should_run/T5558.hs: its all.T entry is not one line
+SKIP concurrent/should_run/T5421.hs: has no .stdout file to compare
+SKIP concurrent/should_run/T5611.hs: the testsuite marks it broken or fragile
+SKIP concurrent/should_run/T5611a.hs: the testsuite marks it broken or fragile
+SKIP concurrent/should_run/T5866.hs: ends with exit code 1; a case passes at 0 alone
+SKIP concurrent/should_run/readMVar1.hs: has no .stdout file to compare
+SKIP concurrent/should_run/readMVar2.hs: has no .stdout file to compare
+SKIP concurrent/should_run/readMVar3.hs: has no .stdout file to compare
+SKIP concurrent/should_run/tryReadMVar1.hs: has no .stdout file to compare
+SKIP concurrent/should_run/tryReadMVar2.hs: has no .stdout file to compare
+SKIP concurrent/should_run/threadstatus-9333.hs: its all.T entry is not one line
+SKIP concurrent/should_run/T9379.hs: has no .stdout file to compare
+SKIP concurrent/should_run/allocLimit1.hs: ends with exit code 1; a case passes at 0 alone
+SKIP concurrent/should_run/allocLimit2.hs: has no .stdout file to compare
+SKIP concurrent/should_run/allocLimit3.hs: its all.T entry is not one line
+SKIP concurrent/should_run/allocLimit4.hs: its all.T entry is not one line
+SKIP concurrent/should_run/conc007.hs: runs with arguments or runtime options of its own
+SKIP concurrent/should_run/conc009.hs: ends with exit code 1; a case passes at 0 alone
+SKIP concurrent/should_run/conc012.hs: its all.T entry is not one line
+SKIP concurrent/should_run/conc015.hs: its all.T entry is not one line
+SKIP concurrent/should_run/conc016.hs: its all.T entry is not one line
+SKIP concurrent/should_run/conc019.hs: runs with arguments or runtime options of its own
+SKIP concurrent/should_run/conc020.hs: has no .stdout file to compare
+SKIP concurrent/should_run/conc021.hs: its all.T entry is not one line
+SKIP concurrent/should_run/conc026.hs: has no .stdout file to compare
+SKIP concurrent/should_run/conc030.hs: runs with arguments or runtime options of its own
+SKIP concurrent/should_run/conc031.hs: ends with exit code 1; a case passes at 0 alone
+SKIP concurrent/should_run/conc034.hs: its all.T entry is not one line
+SKIP concurrent/should_run/conc036.hs: the testsuite skips it
+SKIP concurrent/should_run/foreignInterruptible.hs: its all.T entry is not one line
+SKIP concurrent/should_run/conc038.hs: exports a C symbol, which two cases could both define
+SKIP concurrent/should_run/conc039.hs: the testsuite keeps it out of the threaded way
+SKIP concurrent/should_run/conc040.hs: ends with exit code 1; a case passes at 0 alone
+SKIP concurrent/should_run/conc058.hs: has no .stdout file to compare
+SKIP concurrent/should_run/conc059.hs: its all.T entry is not one line
+SKIP concurrent/should_run/conc064.hs: its all.T entry is not one line
+SKIP concurrent/should_run/conc065.hs: its output is not compared
+SKIP concurrent/should_run/conc066.hs: its output is not compared
+SKIP concurrent/should_run/conc067.hs: its output is not compared
+SKIP concurrent/should_run/conc068.hs: the testsuite keeps it out of the threaded way
+SKIP concurrent/should_run/setnumcapabilities001.hs: its all.T entry is not one line
+SKIP concurrent/should_run/T21651.hs: its all.T entry is not one line
+SKIP concurrent/should_run/hs_try_putmvar001.hs: its all.T entry is not one line
+SKIP concurrent/should_run/hs_try_putmvar002.hs: its all.T entry is not one line
+SKIP concurrent/should_run/hs_try_putmvar003.hs: its all.T entry is not one line
+SKIP concurrent/should_run/T13330.hs: has no .stdout file to compare
+SKIP codeGen/should_run/cgrun016.hs: ends with exit code 1; a case passes at 0 alone
+SKIP codeGen/should_run/cgrun025.hs: its all.T entry is not one line
+SKIP codeGen/should_run/cgrun038.hs: has no .stdout file to compare
+SKIP codeGen/should_run/cgrun043.hs: has no .stdout file to compare
+SKIP codeGen/should_run/cgrun045.hs: ends with exit code 1; a case passes at 0 alone
+SKIP codeGen/should_run/cgrun049.hs: asks for the flags '-funbox-strict-fields'
+SKIP codeGen/should_run/cgrun051.hs: ends with exit code 1; a case passes at 0 alone
+SKIP codeGen/should_run/cgrun052.hs: asks for the flags '-funbox-strict-fields'
+SKIP codeGen/should_run/cgrun053.hs: has no .stdout file to compare
+SKIP codeGen/should_run/cgrun055.hs: reads the arguments or the name of its program
+SKIP codeGen/should_run/cgrun057.hs: its all.T entry is not one line
+SKIP codeGen/should_run/cgrun059.hs: ends with exit code 1; a case passes at 0 alone
+SKIP codeGen/should_run/cgrun060.hs: its all.T entry is not one line
+SKIP codeGen/should_run/cgrun067.hs: reads files of its test directory
+SKIP codeGen/should_run/cgrun069.hs: its all.T entry is not one line
+SKIP codeGen/should_run/cgrun071.hs: its all.T entry is not one line
+SKIP codeGen/should_run/cgrun077.hs: its setup when(have_cpu_feature('bmi2'), extra_hc_opts('-mbmi2')) is not one the runner reads
+SKIP codeGen/should_run/cgrun079.hs: has no .stdout file to compare
+SKIP codeGen/should_run/T1861.hs: runs with arguments or runtime options of its own
+SKIP codeGen/should_run/T3677.hs: runs with arguments or runtime options of its own
+SKIP codeGen/should_run/T4441.hs: reads the standard input, one handle every case shares
+SKIP codeGen/should_run/T5149.hs: its all.T entry is not one line
+SKIP codeGen/should_run/T5129.hs: its all.T entry is not one line
+SKIP codeGen/should_run/T5626.hs: ends with exit code 1; a case passes at 0 alone
+SKIP codeGen/should_run/T6146.hs: reads a .stdin file of its own
+SKIP codeGen/should_run/T5900.hs: expects output on its standard error
+SKIP codeGen/should_run/T7319.hs: ends with exit code 1; a case passes at 0 alone
+SKIP codeGen/should_run/Word2Float32.hs: for 32-bit words alone
+SKIP codeGen/should_run/T7600.hs: imports T7600_A, a module of its directory
+SKIP codeGen/should_run/T8103.hs: the testsuite keeps it out of the threaded way
+SKIP codeGen/should_run/T8256.hs: asks for the flags '-dcore-lint -O1'
+SKIP codeGen/should_run/CgStaticPointers.hs: its all.T entry is not one line
+SKIP codeGen/should_run/CgStaticPointersNoFullLazyness.hs: its all.T entry is not one line
+SKIP codeGen/should_run/StaticArraySize.hs: its all.T entry is not one line
+SKIP codeGen/should_run/T9013.hs: its all.T entry is not one line
+SKIP codeGen/should_run/CmmSwitchTest32.hs: for 32-bit words alone
+SKIP codeGen/should_run/CmmSwitchTest64.hs: carries C or Cmm sources of its own
+SKIP codeGen/should_run/T10414.hs: its all.T entry is not one line
+SKIP codeGen/should_run/PopCnt.hs: a multi_compile_and_run test, not one program
+SKIP codeGen/should_run/T12059.hs: its all.T entry is not one line
+SKIP codeGen/should_run/T12622.hs: a multimod_compile_and_run test, not one program
+SKIP codeGen/should_run/T12757.hs: imports a library build.sh does not build
+SKIP codeGen/should_run/T12855.hs: has no .stdout file to compare
+SKIP codeGen/should_run/T9577.hs: its all.T entry is not one line
+SKIP codeGen/should_run/castFloatWord.hs: asks for the flags '-dcmm-lint'
+SKIP codeGen/should_run/T13825-unit.hs: its all.T entry is not one line
+SKIP codeGen/should_run/T14754.hs: expects output on its standard error
+SKIP codeGen/should_run/T14346.hs: its setup only_ways(['threaded1','threaded2']) is not one the runner reads
+SKIP codeGen/should_run/T15892.hs: its all.T entry is not one line
+SKIP codeGen/should_run/T16449_2.hs: ends with exit code 0; a case passes at 0 alone
+SKIP codeGen/should_run/T16846.hs: its setup only_ways(['optasm']) is not one the runner reads
+SKIP codeGen/should_run/T17920.hs: its setup cmm_src is not one the runner reads
+SKIP codeGen/should_run/T18527.hs: asks for the flags 'T18527FFI.c'
+SKIP codeGen/should_run/T19149.hs: asks for the flags 'T19149_c.c'
+SKIP codeGen/should_run/CallConv.hs: its all.T entry is not one line
+SKIP codeGen/should_run/T21141.hs: has no .stdout file to compare
+SKIP codeGen/should_run/T22296.hs: its all.T entry is not one line
+SKIP codeGen/should_run/T22798.hs: asks for the flags '-fregs-graph'
+SKIP codeGen/should_run/CheckBoundsOK.hs: asks for the flags '-fcheck-prim-bounds'
+SKIP codeGen/should_run/OrigThunkInfo.hs: asks for the flags '-forig-thunk-info'
+SKIP codeGen/should_run/T24809.hs: asks for the flags '-forig-thunk-info -prof'
+SKIP codeGen/should_run/MulMayOflo_full.hs: its all.T entry is not one line
+SKIP codeGen/should_run/T24264run.hs: has no .stdout file to compare
+SKIP codeGen/should_run/T24295a.hs: asks for the flags '-O -floopification'
+SKIP codeGen/should_run/T24295b.hs: asks for the flags '-O -floopification -fpedantic-bottoms'
+SKIP codeGen/should_run/CtzClz0.hs: has no .stdout file to compare
+SKIP codeGen/should_run/T23034.hs: asks for the flags '-O2 T23034_c.c'
+SKIP codeGen/should_run/T24700.hs: reads a .stdin file of its own
+PASS numeric/should_run/arith001.hs
+PASS numeric/should_run/arith002.hs
+PASS numeric/should_run/arith003.hs
+PASS numeric/should_run/arith004.hs
+PASS numeric/should_run/arith005.hs
+PASS numeric/should_run/arith006.hs
+PASS numeric/should_run/arith007.hs
+PASS numeric/should_run/arith008.hs
+PASS numeric/should_run/arith009.hs
+PASS numeric/should_run/arith010.hs
+PASS numeric/should_run/arith011.hs
+PASS numeric/should_run/arith012.hs
+PASS numeric/should_run/arith013.hs
+PASS numeric/should_run/arith014.hs
+PASS numeric/should_run/arith015.hs
+PASS numeric/should_run/numrun009.hs
+PASS numeric/should_run/numrun010.hs
+PASS numeric/should_run/numrun011.hs
+PASS numeric/should_run/numrun012.hs
+PASS numeric/should_run/numrun013.hs
+PASS numeric/should_run/numrun014.hs
+PASS numeric/should_run/numrun015.hs
+PASS numeric/should_run/numrun016.hs
+PASS numeric/should_run/arith016.hs
+PASS numeric/should_run/arith017.hs
+PASS numeric/should_run/arith018.hs
+PASS numeric/should_run/arith019.hs
+PASS numeric/should_run/expfloat.hs
+PASS numeric/should_run/FloatFnInverses.hs
+PASS numeric/should_run/T4381.hs
+PASS numeric/should_run/T4383.hs
+PASS numeric/should_run/add2.hs
+PASS numeric/should_run/mul2.hs
+PASS numeric/should_run/mul2int.hs
+PASS numeric/should_run/quotRem2.hs
+PASS numeric/should_run/T5863.hs
+PASS numeric/should_run/T7233.hs
+PASS numeric/should_run/NumDecimals.hs
+PASS numeric/should_run/CarryOverflow.hs
+PASS numeric/should_run/T9407.hs
+PASS numeric/should_run/T9810.hs
+PASS numeric/should_run/T10011.hs
+PASS numeric/should_run/T10962.hs
+PASS numeric/should_run/T11702.hs
+PASS numeric/should_run/T12136.hs
+PASS numeric/should_run/T15301.hs
+PASS numeric/should_run/T497.hs
+PASS numeric/should_run/T18359.hs
+PASS numeric/should_run/T18499.hs
+PASS numeric/should_run/T18509.hs
+PASS numeric/should_run/T18515.hs
+PASS numeric/should_run/T18604.hs
+PASS numeric/should_run/T19931.hs
+PASS numeric/should_run/IntegerToFloat.hs
+PASS numeric/should_run/T20291.hs
+PASS numeric/should_run/T24066.hs
+PASS numeric/should_run/T26230.hs
+PASS array/should_run/arr001.hs
+PASS array/should_run/arr002.hs
+PASS array/should_run/arr005.hs
+PASS array/should_run/arr006.hs
+PASS array/should_run/arr009.hs
+PASS array/should_run/arr010.hs
+PASS array/should_run/arr011.hs
+PASS array/should_run/arr012.hs
+PASS array/should_run/arr013.hs
+PASS array/should_run/arr015.hs
+PASS array/should_run/arr018.hs
+PASS array/should_run/arr019.hs
+PASS array/should_run/arr020.hs
+PASS concurrent/should_run/conc003.hs
+PASS concurrent/should_run/conc006.hs
+PASS concurrent/should_run/conc069.hs
+PASS concurrent/should_run/conc069a.hs
+PASS concurrent/should_run/conc070.hs
+PASS concurrent/should_run/conc073.hs
+PASS concurrent/should_run/T2910.hs
+PASS concurrent/should_run/T2910a.hs
+PASS concurrent/should_run/T3279.hs
+PASS concurrent/should_run/throwto002.hs
+PASS concurrent/should_run/mask002.hs
+PASS concurrent/should_run/async001.hs
+PASS concurrent/should_run/numsparks001.hs
+PASS concurrent/should_run/T5238.hs
+PASS concurrent/should_run/T7970.hs
+PASS concurrent/should_run/AtomicPrimops.hs
+PASS concurrent/should_run/conc001.hs
+PASS concurrent/should_run/conc002.hs
+PASS concurrent/should_run/conc004.hs
+PASS concurrent/should_run/conc008.hs
+PASS concurrent/should_run/conc010.hs
+PASS concurrent/should_run/conc013.hs
+PASS concurrent/should_run/conc014.hs
+PASS concurrent/should_run/conc015a.hs
+PASS concurrent/should_run/conc017.hs
+PASS concurrent/should_run/conc017a.hs
+PASS concurrent/should_run/conc018.hs
+PASS concurrent/should_run/conc022.hs
+PASS concurrent/should_run/conc024.hs
+PASS concurrent/should_run/conc025.hs
+PASS concurrent/should_run/conc028.hs
+PASS concurrent/should_run/conc029.hs
+PASS concurrent/should_run/conc032.hs
+PASS concurrent/should_run/conc033.hs
+PASS concurrent/should_run/conc035.hs
+PASS concurrent/should_run/conc037.hs
+PASS concurrent/should_run/conc041.hs
+PASS concurrent/should_run/conc042.hs
+PASS concurrent/should_run/conc043.hs
+PASS concurrent/should_run/conc044.hs
+PASS concurrent/should_run/conc045.hs
+PASS codeGen/should_run/cgrun001.hs
+PASS codeGen/should_run/cgrun002.hs
+PASS codeGen/should_run/cgrun003.hs
+PASS codeGen/should_run/cgrun004.hs
+PASS codeGen/should_run/cgrun005.hs
+PASS codeGen/should_run/cgrun006.hs
+PASS codeGen/should_run/cgrun007.hs
+PASS codeGen/should_run/cgrun008.hs
+PASS codeGen/should_run/cgrun009.hs
+PASS codeGen/should_run/cgrun010.hs
+PASS codeGen/should_run/cgrun011.hs
+PASS codeGen/should_run/cgrun012.hs
+PASS codeGen/should_run/cgrun013.hs
+PASS codeGen/should_run/cgrun014.hs
+PASS codeGen/should_run/cgrun015.hs
+PASS codeGen/should_run/cgrun017.hs
+PASS codeGen/should_run/cgrun018.hs
+PASS codeGen/should_run/cgrun019.hs
+PASS codeGen/should_run/cgrun020.hs
+PASS codeGen/should_run/cgrun021.hs
+PASS codeGen/should_run/cgrun022.hs
+PASS codeGen/should_run/cgrun024.hs
+PASS codeGen/should_run/cgrun026.hs
+PASS codeGen/should_run/cgrun027.hs
+PASS codeGen/should_run/cgrun028.hs
+PASS codeGen/should_run/cgrun031.hs
+PASS codeGen/should_run/cgrun032.hs
+PASS codeGen/should_run/cgrun033.hs
+PASS codeGen/should_run/cgrun034.hs
+PASS codeGen/should_run/cgrun035.hs
+PASS codeGen/should_run/cgrun036.hs
+PASS codeGen/should_run/cgrun037.hs
+PASS codeGen/should_run/cgrun039.hs
+PASS codeGen/should_run/cgrun040.hs
+PASS codeGen/should_run/cgrun044.hs
+PASS codeGen/should_run/cgrun046.hs
+PASS codeGen/should_run/cgrun047.hs
+PASS codeGen/should_run/cgrun048.hs
+PASS codeGen/should_run/cgrun050.hs
+PASS codeGen/should_run/cgrun054.hs
+PASS codeGen/should_run/cgrun056.hs
+PASS codeGen/should_run/cgrun058.hs
+PASS codeGen/should_run/cgrun061.hs
+PASS codeGen/should_run/cgrun062.hs
+PASS codeGen/should_run/cgrun063.hs
+PASS codeGen/should_run/cgrun064.hs
+PASS codeGen/should_run/cgrun065.hs
+PASS codeGen/should_run/cgrun066.hs
+PASS codeGen/should_run/cgrun070.hs
+PASS codeGen/should_run/cgrun072.hs
+PASS codeGen/should_run/cgrun075.hs
+PASS codeGen/should_run/cgrun076.hs
+PASS codeGen/should_run/cgrun078.hs
+PASS codeGen/should_run/cgrun080.hs
+PASS codeGen/should_run/cas_int.hs
+PASS codeGen/should_run/T1852.hs
+PASS codeGen/should_run/T2080.hs
+PASS codeGen/should_run/T2838.hs
+PASS codeGen/should_run/T3207.hs
+PASS codeGen/should_run/T3561.hs
+PASS codeGen/should_run/T5747.hs
+PASS codeGen/should_run/T5785.hs
+PASS codeGen/should_run/setByteArray.hs
+PASS codeGen/should_run/compareByteArrays.hs
+PASS codeGen/should_run/T7163.hs
+PASS codeGen/should_run/Word2Float64.hs
+PASS codeGen/should_run/T7361.hs
+PASS codeGen/should_run/T6084.hs
+PASS codeGen/should_run/StaticByteArraySize.hs
+PASS codeGen/should_run/CopySmallArray.hs
+PASS codeGen/should_run/SizeOfSmallArray.hs
+PASS codeGen/should_run/NewSmallArray.hs
+PASS codeGen/should_run/T9001.hs
+PASS codeGen/should_run/T9340.hs
+PASS codeGen/should_run/cgrun074.hs
+PASS codeGen/should_run/T10245.hs
+PASS codeGen/should_run/T10246.hs
+PASS codeGen/should_run/T9533.hs
+PASS codeGen/should_run/T9533b.hs
+PASS codeGen/should_run/T9533c.hs
+PASS codeGen/should_run/T10521.hs
+PASS codeGen/should_run/T10521b.hs
+PASS codeGen/should_run/T10870.hs
+PASS codeGen/should_run/T12433.hs
+PASS codeGen/should_run/T13425.hs
+PASS codeGen/should_run/T14619.hs
+PASS codeGen/should_run/T14251.hs
+PASS codeGen/should_run/T15696_1.hs
+PASS codeGen/should_run/T15696_2.hs
+PASS codeGen/should_run/T15696_3.hs
+PASS codeGen/should_run/T16617.hs
+PASS codeGen/should_run/T20275.hs
+PASS codeGen/should_run/T21186.hs
+PASS codeGen/should_run/T20640a.hs
+PASS codeGen/should_run/T20640b.hs
+PASS codeGen/should_run/T24664a.hs
+PASS codeGen/should_run/T24664b.hs
+PASS codeGen/should_run/T24893.hs
+PASS codeGen/should_run/T26061.hs
+SUMMARY total 353 pass 210 fail 0 crash 0 timeout 0 skip 143

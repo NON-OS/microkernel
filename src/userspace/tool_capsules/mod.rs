@@ -24,13 +24,15 @@
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-erlang-test"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-cc-test"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-rustc-test"),
-    all(feature = "nonos-dev-attest", feature = "nonos-capsule-go-std")
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-go-std"),
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-haskell-test")
 ))]
 #[macro_use]
 mod embed_macro;
 #[cfg(feature = "nonos-tool-capsules")]
 mod apps;
 mod bound;
+mod compiled_tests;
 mod dev_tools;
 mod first_party;
 mod lang_tests;

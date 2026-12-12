@@ -1,0 +1,20 @@
+# The arguments of the configure of the cross compiler (prepare.sh), one a
+# line, after the target and the tools of the NONOS C library.
+# GHC passes the linker of the target itself; nonos-cc already links with
+# ld.lld and must not be told another.
+--disable-ld-override
+# No library of the release links C++ (hadrian builds text without simdutf):
+# the system-cxx-std-lib package configure records names the libc++ of
+# userland/nonos_libcxx and no test program links it.
+CXX_STD_LIB_LIBS=c++ c++abi
+# Unregisterised: GHC compiles Haskell and Cmm to C, which nonos-cc
+# compiles, so every instruction of a program is one clang emitted. The
+# native code generator of x86_64 puts the info table of each closure and
+# return point among the instructions (tables next to code), and a
+# disassembler reads bytes of those tables as int instructions, which
+# tools/nonos-native-check refuses: it refused containers, ghc-internal
+# and template-haskell built that way. With tables next to code off the
+# native code generator of 9.10.3 writes assembly clang refuses (a local
+# label defined twice in the Cmm of the runtime), and the LLVM back end of
+# 9.10.3 takes LLVM 13 to 15 alone.
+--enable-unregisterised

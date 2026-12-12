@@ -701,6 +701,7 @@ include userland/capsule_erlang_test/Capsule.mk
 include userland/capsule_cc_test/Capsule.mk
 include userland/capsule_rustc_test/Capsule.mk
 include userland/capsule_go_std/Capsule.mk
+include userland/capsule_haskell_test/Capsule.mk
 include userland/capsule_wasm_spec/Capsule.mk
 include userland/capsule_echo/Capsule.mk
 include userland/capsule_sh/Capsule.mk

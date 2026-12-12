@@ -50,6 +50,7 @@ pub(crate) const TOOLS: &[(&[u8], &[u8], &[u8])] = &[
     (b"php-test", b"php-test [N | resume]", b"the PHP tests, one line per file"),
     (b"ocaml-test", b"ocaml-test [N | resume]", b"the OCaml tests, one line per file"),
     (b"erlang-test", b"erlang-test [N | resume]", b"the Erlang/OTP tests, one line per case"),
+    (b"haskell-test", b"haskell-test [N | resume]", b"the GHC tests, one line per program"),
     (b"cc-test", b"cc-test [N | resume]", b"clang and ld.lld build and run C, one line per step"),
     (
         b"rustc-test",

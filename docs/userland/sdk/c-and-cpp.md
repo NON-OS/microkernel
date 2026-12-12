@@ -27,7 +27,7 @@ int main(void)
 target/nonos_musl/nonos-cc -O2 -o hello hello.c
 ```
 
-`nonos-cc` passes its arguments to clang for the NONOS triple and links them between the start files and `libc.a`, as a static PIE with no dynamic linker named ([`userland/nonos_musl/nonos-cc.in:31-34`](../../../userland/nonos_musl/nonos-cc.in#L31-L34 "-static-pie")). The loader of the kernel applies relative relocations alone, and that is all such a program holds.
+`nonos-cc` passes its arguments to clang for the NONOS triple and links them between the start files and `libc.a`, as a static PIE with no dynamic linker named ([`userland/nonos_musl/nonos-cc.in:33-36`](../../../userland/nonos_musl/nonos-cc.in#L33-L36 "-static-pie")). The loader of the kernel applies relative relocations alone, and that is all such a program holds.
 
 ```cpp
 #include <iostream>

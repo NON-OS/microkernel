@@ -1,0 +1,30 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//! The test programs of the compiled languages whose compiler runs on the
+//! build machine and makes NONOS programs over the NONOS C library, that a
+//! development image carries and a release image never names. The second
+//! list of `lang_tests.rs`, which is full.
+
+extern crate alloc;
+use super::spec::ToolCapsule;
+use alloc::vec::Vec;
+
+/// Add the test programs this build enables, each asking for Debug as a
+/// test tool of `dev_tools::push` does.
+pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
+    tools.extend([
+        // haskell-test, GHC testsuite programs on the NONOS C library (userland/capsule_haskell_test).
+        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-haskell-test"))]
+        tool_capsule!(
+            "tool.haskell-test",
+            5272,
+            "endpoint.tool.haskell-test.reply",
+            5273,
+            "../../../target/upstream-haskell-test/bin/haskell-test",
+            "haskell-test",
+            super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
+        ),
+    ]);
+}

@@ -790,6 +790,9 @@ let
     '';
     installPhase = "install -D -m 0755 $TMPDIR/erlang/bin/erlang-test $out/bin/erlang-test";
   };
+  # haskell-test, GHC programs of the NONOS C library.
+  haskellTest = import ./haskell-test.nix { inherit pkgs pins src linuxBuiltins; };
+
 
   # The SQLite amalgamation cc-test compiles, the zip tools/nonos_llvm/pins.py
   # pins and checks.
@@ -903,6 +906,7 @@ let
     perl-test = perlTest;
     php-test = phpTest;
     ocaml-test = ocamlTest;
+    haskell-test = haskellTest;
     java-test = import ./java-test.nix { inherit pkgs pins src linuxBuiltins llvmProjectTarball phpZlibTarball; };
     erlang-test = erlangTest;
     cc-test = ccTest;

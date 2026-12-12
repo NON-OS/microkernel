@@ -32,6 +32,10 @@ userland/capsule_go_std riscv64-nonos-user
 userland/capsule_go_tests riscv64-nonos-user
     Built by the same Go port as go-proof (userland/nonos_go), which has no nonos/riscv64, so it
     waits on the same runtime port.
+userland/capsule_haskell_test aarch64-nonos-user,riscv64-nonos-user
+    The GHC cross compiler of userland/nonos_haskell is built for the x86_64 NONOS C library
+    alone (prepare.sh names no other arch): the runtime of an aarch64 build is not proved on
+    NONOS here. riscv64 also waits on the riscv64 port of that overlay, as libc-test does.
 userland/capsule_java_test aarch64-nonos-user,riscv64-nonos-user
     The Java runtime is OpenJDK built against the NONOS C library (userland/nonos_java), whose
     build has an x86_64 port alone: aarch64 needs a boot JDK and configure target of its own

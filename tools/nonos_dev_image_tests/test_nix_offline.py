@@ -25,7 +25,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-RECIPES = ("tools/nix/capsules.nix", "tools/nix/java-test.nix")
+RECIPES = ("tools/nix/capsules.nix", "tools/nix/java-test.nix",
+           "tools/nix/haskell-test.nix")
 RUN = re.compile(r"\bbash (userland/\S+\.sh)")
 CALLS = re.compile(r'bash "\$ROOT/(userland/[^"]+\.sh)"')
 DIRECT = re.compile(r'^\s*"\$\{?HERE\}?/[^"]+\.sh"', re.M)
@@ -66,7 +67,8 @@ class Offline(unittest.TestCase):
         held = {s for r in RECIPES for _, s in steps(r) if reads_cache(s)}
         for script in ("userland/nonos_php/suite/build.sh",
                        "userland/nonos_ocaml/suite/build.sh",
-                       "userland/nonos_erlang/suite/build.sh"):
+                       "userland/nonos_erlang/suite/build.sh",
+                       "userland/nonos_haskell/suite/build.sh"):
             self.assertIn(script, held)
 
     def test_no_script_a_recipe_runs_starts_another_by_its_hash_bang(self):

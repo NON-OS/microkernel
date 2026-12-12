@@ -341,15 +341,15 @@ let
 
     # The language test tools (the libc++ tests, the Zig std checks and suite,
     # Lua, Ruby, Perl, PHP, OCaml, the Java runtime, Erlang/OTP, clang with
-    # ld.lld, rustc with cargo, and the Go standard library) are development
-    # tools, signed by a development seal alone.
+    # ld.lld, rustc with cargo, the Go standard library and GHC) are
+    # development tools, signed by a development seal alone.
     assert lib.all (f: lib.assertMsg (!(builtins.elem f enabled) || loader == "dev-qemu")
       "nonos.toml: ${f} is for development images only (dev = true)") [
       "nonos-capsule-libcxx-test" "nonos-capsule-zig-test" "nonos-capsule-zig-std" "nonos-capsule-lua-test"
       "nonos-capsule-ruby-test" "nonos-capsule-perl-test" "nonos-capsule-php-test" "nonos-capsule-ocaml-test"
       "nonos-capsule-java-test" "nonos-capsule-erlang-test"
       "nonos-capsule-cc-test" "nonos-capsule-rustc-test"
-      "nonos-capsule-go-std" ];
+      "nonos-capsule-go-std" "nonos-capsule-haskell-test" ];
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-go-tests" enabled && builtins.elem "nonos-capsule-attack" enabled))
       "nonos.toml: nonos-capsule-go-tests stays out of the attack suite's image (profile selftest)";
     # The sealed manifest of the meter is stale and no release profile names it:
