@@ -23,7 +23,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{ipc_call, slice::service::service_lookup_into, mk_time_millis};
+use nonos_libc::{ipc_call, mk_time_millis, slice::service::service_lookup_into};
 use nonos_payment_proto::{parse_job_id, reply_body, request, Account, ReplyError};
 use nonos_payment_proto::{ACCOUNT_ROWS_MAX, ACCOUNT_ROW_LEN, EAGAIN, EINVAL, EIO, HDR_LEN};
 use nonos_payment_proto::{OP_ACCOUNT, OP_JOB, OP_SET_BUDGET, SERVICE, STATUS_LEN};

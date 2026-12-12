@@ -23,6 +23,9 @@ use crate::wallet::state::State;
 
 pub fn show(state: &State, fb: &mut PaintBuffer) {
     if !crate::wallet::shield::open::here() {
+        if crate::wallet::shield::pool_open::there() {
+            return super::pool_home::pool_home(state, fb);
+        }
         return super::elsewhere::elsewhere(state, fb);
     }
     match state.shield_ui.screen {

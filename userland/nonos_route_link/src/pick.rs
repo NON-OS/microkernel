@@ -62,8 +62,7 @@ pub fn install_route(anon: u32) -> Route {
     }
 }
 
-pub const TOR_INSTALLS_DOWN: &str =
-    "Tor, which downloads installs, is not running yet";
+pub const TOR_INSTALLS_DOWN: &str = "Tor, which downloads installs, is not running yet";
 
 /* The name of a Tor onion service: anything ending in ".onion", in any case,
  * with any number of trailing dots. net.anon checks the rest and refuses a

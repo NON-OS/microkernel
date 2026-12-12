@@ -60,8 +60,12 @@ mod shield_amount_tests;
 mod shield_fixtures;
 #[path = "shield_paste_tests.rs"]
 mod shield_paste_tests;
+#[path = "shield_pool_amount_tests.rs"]
+mod shield_pool_amount_tests;
 #[path = "shield_pool_tests.rs"]
 mod shield_pool_tests;
+#[path = "shield_pool_view_tests.rs"]
+mod shield_pool_view_tests;
 #[path = "shield_typed_tests.rs"]
 mod shield_typed_tests;
 #[path = "stakeable_tests.rs"]

@@ -17,7 +17,7 @@
 //! The route of Shield set (shield_core net::tor): Nym, Tor or none, never a Direct kind.
 
 use crate::route_choice::choice;
-use nonos_policy_proto::route::{TOR, DIRECT, NYM};
+use nonos_policy_proto::route::{DIRECT, NYM, TOR};
 
 use crate::pick::{pick, private_only, Route, PRIVATE_DOWN};
 

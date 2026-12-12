@@ -19,6 +19,13 @@
 
 use super::chain_hex::{hex20, nox_of};
 
+/// The shielded pool at tree depth 26 on a network: its address and the
+/// block of its first deployment transaction, where a wallet starts reading.
+pub struct PoolAt {
+    pub address: [u8; 20],
+    pub from_block: u64,
+}
+
 pub struct Chain {
     pub id: u64,
     /// As the status line and the review say it.
@@ -34,6 +41,8 @@ pub struct Chain {
     pub staking: Option<[u8; 20]>,
     /// Whether the NOX Shield pool runs on this network.
     pub shield: bool,
+    /// The depth 26 pool, on the networks that have one.
+    pub pool: Option<PoolAt>,
     /// Where a sent transaction is looked up; empty for a network with none.
     pub explorer: &'static str,
     /// The status line once the node answered with the chain id of this network.
@@ -48,6 +57,7 @@ pub const MAINNET: Chain = Chain {
     usdc: hex20("a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"),
     staking: Some(hex20("a94d6009790ba13597a1e1b7cf4e1531ea513613")),
     shield: false,
+    pool: None,
     explorer: "etherscan.io",
     connected: "connected to Ethereum mainnet",
 };
@@ -64,6 +74,7 @@ pub const SEPOLIA: Chain = Chain {
     usdc: hex20("1c7d4b196cb0c7b01d743fbc6116a902379c7238"),
     staking: None,
     shield: true,
+    pool: None,
     explorer: "sepolia.etherscan.io",
     connected: "connected to Sepolia",
 };
@@ -84,6 +95,7 @@ pub const LOCAL: Chain = Chain {
     usdc: hex20("a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"),
     staking: None,
     shield: false,
+    pool: None,
     explorer: "",
     connected: "connected to Local dev chain",
 };

@@ -49,6 +49,8 @@ mod network_rows;
 pub mod parts;
 pub mod paste;
 mod pick;
+mod pool_home;
+mod pool_rows;
 pub mod proving;
 mod proving_buttons;
 mod proving_earlier;
