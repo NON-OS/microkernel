@@ -13,7 +13,7 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Compare libc, libc++, Lua, Ruby, Perl, PHP, OCaml or CPython test verdicts against completed Linux results."""
+"""Compare libc, libc++, Lua, Ruby, Perl, PHP, OCaml, Kotlin or CPython test verdicts against completed Linux results."""
 
 import argparse
 from collections import Counter
@@ -26,7 +26,8 @@ from . import compare, parse
 # The suites whose Linux log ends in a runner summary the counts are held to.
 REFERENCE = {"libc-test": "Linux libc-test", "libcxx-test": "Linux libc++",
              "zig-std": "Linux Zig std", "lua": "Linux Lua", "ruby": "Linux Ruby",
-             "perl": "Linux Perl", "php": "Linux PHP", "ocaml": "Linux OCaml"}
+             "perl": "Linux Perl", "php": "Linux PHP", "ocaml": "Linux OCaml",
+             "kotlin": "Linux Kotlin"}
 
 
 def main(argv=None):
@@ -36,7 +37,7 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--suite", default="libc-test",
                     help="the name of the suite in the report: libc-test, libcxx-test, zig-std, lua, ruby, "
-                         "perl, php, ocaml or regrtest")
+                         "perl, php, ocaml, kotlin or regrtest")
     a = ap.parse_args(argv)
     linux, summary = parse.report(a.linux_log.read_text(encoding="utf-8", errors="replace"))
     nonos, _ = parse.verdicts(a.nonos_log.read_text(encoding="utf-8", errors="replace"))
