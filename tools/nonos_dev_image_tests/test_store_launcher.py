@@ -45,17 +45,18 @@ CATALOGUE = [{"dir": f"userland/capsule_{b}", "target": "x86_64-nonos-user", "bi
              for b in ("spawn_proof", "std_tests")]
 # What run.sh sets in [store] of nonos.toml before it builds.
 RECIPE_STORE = {"linux": False, "media": False, "std_tests": True}
+SCOPE = {"attack", "echo", "sh", "shield-vectors", "spawn-proof", "std-tests"}  # what it carries (ADR 0007)
 
 
 def paths(store, development, enabled):
-    was, cwd = capsules.DEVELOPMENT, os.getcwd()
-    capsules.DEVELOPMENT = development
+    was, cwd = (capsules.DEVELOPMENT, capsules.SCOPE), os.getcwd()
+    capsules.DEVELOPMENT, capsules.SCOPE = development, SCOPE if development else None
     os.chdir(ROOT)
     try:
         with mock.patch.object(image_store, "zoneinfo_entries", return_value=[]):
             words = media.store_entries(store, "/caps", "/linux", CATALOGUE, enabled, "/out")
     finally:
-        capsules.DEVELOPMENT = was
+        capsules.DEVELOPMENT, capsules.SCOPE = was
         os.chdir(cwd)
     return dict(w.split("=", 1) for w in words if w != "--entry")
 
@@ -90,8 +91,7 @@ class LauncherInStore(unittest.TestCase):
     def test_an_image_whose_kernel_does_not_start_it_packs_none(self):
         _, reads = launcher_reads()
         for development in (True, False):
-            packed = paths({"linux": False, "media": False}, development, set())
-            self.assertEqual([p for p in reads if p in packed], [])
+            self.assertEqual([p for p in reads if p in paths({"linux": False, "media": False}, development, set())], [])
 
     def test_a_release_with_the_feature_is_refused(self):
         with self.assertRaisesRegex(SystemExit, "development images only"):

@@ -22,7 +22,7 @@ import json
 import os
 import sys
 
-from . import capsules, chain, floor_gate, go_tests, market, market_inputs, media, release_set, store_fit, sums, verify
+from . import capsules, chain, dev_scope, floor_gate, go_tests, market, market_inputs, media, release_set, store_fit, sums, verify
 from .enrolled import current_capsules
 from .preflight import Tools, preflight
 from .run import Step, nix_build, nix_json, say
@@ -66,11 +66,18 @@ def main():
                 os.path.join(out, "packages"), required=cfg["release"] and not path_only, sources=cfg.get("linux_sources", ""))
 
     say("[2/6] capsules")
+    if capsules.DEVELOPMENT:
+        capsules.ATTR, capsules.SCOPE = attr, dev_scope.slugs(step, attr)
     # The Go standard library tests a development image carries: named
     # before the capsules are checked, since they are enrolled with them.
     go_entries = go_tests.prepare(step, cfg, out, nix_build)
     capsules_out, kept = current_capsules(step, tools)
     release_set.refuse(capsules_out, cfg["release"])
+    if capsules.DEVELOPMENT:
+        dev_scope.require(capsules_out, capsules.catalogue(), cfg)
+        dev_scope.prune()
+    else:
+        dev_scope.release_clean()
     store_fit.store_fits(cfg["store"], capsules_out, linux_out, capsules.catalogue(), cfg["enabled"], out, go_entries)
     capsules.seal(step, tools, capsules_out, args.release, kept)
 

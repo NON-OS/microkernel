@@ -36,17 +36,17 @@ POLICY = f"{keys.TRUST}/policy/nonos_trust_anchor.policy.bin"
 CAPSULE_ROOT = f"{keys.TRUST}/policy/zk_capsule_policy_root.bin"
 
 
-# Whether this seal is that of a development image. The catalogue marks the
-# development tests dev_only (CAPSULE_DEV_ONLY): a development image signs and
-# enrolls them with the rest, and any other image never sees them.
+# Whether this seal is that of a development image, then its flake output and
+# the dev_only slugs (CAPSULE_DEV_ONLY) its image carries (dev_scope.slugs): it
+# signs and enrolls those with the rest, and a release never sees one.
 DEVELOPMENT = False
+ATTR = SCOPE = None
 
 
 def attr():
-    """The flake output the capsules are built from: an image that is not a
-    release takes the development set, which adds each capsule
-    CAPSULE_DEV_CARGO_FEATURES (capsules.nix, bySlugDev)."""
-    return "capsules-dev" if DEVELOPMENT else "capsules"
+    """The flake output the capsules are built from: an image that is not a release takes its
+    carried set, each with CAPSULE_DEV_CARGO_FEATURES (image.nix, devCapsules; ADR 0007)."""
+    return f"{ATTR}.devCapsules" if DEVELOPMENT else "capsules"
 
 
 # Further programs the identity signs of a development capsule (go_tests.py):
@@ -62,8 +62,10 @@ class Variant:
 
 
 def catalogue():
+    if DEVELOPMENT == (SCOPE is None):
+        sys.exit("  a development seal names the dev_only capsules it carries (dev_scope.slugs), and a release none")
     with open("tools/nix/capsules.json") as f:
-        entries = [e for e in json.load(f) if DEVELOPMENT or not e["dev_only"]]
+        entries = [e for e in json.load(f) if not e["dev_only"] or (DEVELOPMENT and e["slug"] in SCOPE)]
     return [dev_caps(e) for e in entries] if DEVELOPMENT else entries
 
 
@@ -123,15 +125,20 @@ def sign(step, tools, capsules_out, e):
              "--pub-key", f"ed25519={e['pub_ed25519']}", "--pub-key", f"mldsa65={e['pub_mldsa65']}",
              "--ta-seed", f"ed25519={keys.TA_SEEDS['ed25519']}", "--ta-seed", f"mldsa65={keys.TA_SEEDS['mldsa65']}",
              "--metadata", e["metadata"], "--out", e["cert"])
+    sign_manifest(step, tools, e, elf(capsules_out, e), e["manifest"])
+
+
+def sign_manifest(step, tools, e, elf_path, out):
+    """The manifest of capsule `e` for the ELF at `elf_path`, checked against its certificate."""
     endpoints = [e["service_endpoint"], e["reply_endpoint"]] + e["instance_endpoints"].split()
     step.run(tools.sign, "sign-manifest", "--cert", e["cert"], "--namespace", e["namespace"],
-             "--version", e["version"], "--target", e["target"], "--elf", elf(capsules_out, e),
+             "--version", e["version"], "--target", e["target"], "--elf", elf_path,
              "--required-caps", e["required_caps"], "--optional-caps", e["optional_caps"],
              *[a for ep in endpoints for a in ("--endpoint", ep)],
              *[a for p in e["ipc_peers"].split() for a in ("--ipc-peer", p)],
              "--pub-seed", f"ed25519={e['seed_ed25519']}", "--pub-seed", f"mldsa65={e['seed_mldsa65']}",
-             "--out", e["manifest"])
-    step.run(tools.sign, "verify-manifest", "--manifest", e["manifest"], "--cert", e["cert"], "--policy", POLICY)
+             "--out", out)
+    step.run(tools.sign, "verify-manifest", "--manifest", out, "--cert", e["cert"], "--policy", POLICY)
 
 
 def specs(capsules_out):
@@ -147,15 +154,7 @@ def sign_variant(step, tools, e, v):
     """The manifest of a variant: those of the capsule, for the ELF of the variant."""
     if not DEVELOPMENT or not e["dev_only"]:
         sys.exit(f"  {v.elf}: only a development seal signs variants, and only of a dev_only capsule")
-    endpoints = [e["service_endpoint"], e["reply_endpoint"]] + e["instance_endpoints"].split()
-    step.run(tools.sign, "sign-manifest", "--cert", e["cert"], "--namespace", e["namespace"],
-             "--version", e["version"], "--target", e["target"], "--elf", v.elf,
-             "--required-caps", e["required_caps"], "--optional-caps", e["optional_caps"],
-             *[a for ep in endpoints for a in ("--endpoint", ep)],
-             *[a for p in e["ipc_peers"].split() for a in ("--ipc-peer", p)],
-             "--pub-seed", f"ed25519={e['seed_ed25519']}", "--pub-seed", f"mldsa65={e['seed_mldsa65']}",
-             "--out", v.manifest)
-    step.run(tools.sign, "verify-manifest", "--manifest", v.manifest, "--cert", e["cert"], "--policy", POLICY)
+    sign_manifest(step, tools, e, v.elf, v.manifest)
 
 
 def enrolled(step, tools, specs):

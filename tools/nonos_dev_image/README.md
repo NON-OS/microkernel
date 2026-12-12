@@ -25,6 +25,15 @@ beside a real checkout are never read. The image is
 `target/dev/tree/target/release/<profile>-dev/nonos.img`; `make dev-boot`
 boots it.
 
+The seal of the copy builds, signs and enrolls the capsules that are not
+`dev_only` and only the `dev_only` capsules the image carries: those its
+features enable and those its store groups name (`carried` in
+`tools/nix/image.nix:107`, read by the seal at
+`tools/nonos_seal/__main__.py:70`). The copy keeps the enrollment of the
+last image sealed there; sealing a profile with another set enrolls that set
+anew, and removes the trust records of the `dev_only` capsules it does not
+carry ([ADR 0007](../../adr/0007-dev-set-scoped.md)).
+
 A development image is never a release: its gates take a capsule on its
 Merkle path without the STARK proof, its loader carries the development
 override, and the seal refuses to seal it for release.

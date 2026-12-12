@@ -10,7 +10,8 @@
 #                         the trust set of every capsule it embeds
 #   bootloader/           BOOTX64 before enrollment and Secure Boot signing,
 #                         once the tree holds the kernel public keys
-#   capsules/<slug>/      every capsule ELF the trust set enrolls
+#   capsules/<slug>/      every capsule ELF the trust set enrolls: the release
+#                         set, or the carried set of an image that is not one
 #   firmware/mediatek/    the firmware package, beside the image and never in
 #                         it: linux-firmware pinned files and their licence,
 #                         for EFI/nonos/firmware/mediatek on the boot medium
@@ -27,7 +28,7 @@ let
     + "has none until the first seal is committed (tools/nix/README.md, Seal)";
   kernelReady = image.kernelReady cfg;
   kernelNote = "not built: the kernel embeds the certificate, manifest and trailer of every capsule it "
-    + "ships, and the tree has none for ${lib.concatStringsSep ", " (image.unsealed cfg.enabled)} until "
+    + "ships, and the tree has none for ${lib.concatStringsSep ", " (image.unsealed cfg)} until "
     + "the next seal is committed (tools/nix/README.md, Seal)";
   config = builtins.toJSON {
     inherit (cfg) profile about smp install loader rollback_index store features name installer network release taken_out;
@@ -65,7 +66,12 @@ pkgs.runCommand "nonos-${cfg.name}" {
   inherit config host;
   passAsFile = [ "config" "host" ];
   nativeBuildInputs = [ pins.python ];
-  passthru = { inherit kernel loader cfg; };
+  # An image that is not a release passes its carried set on to the seal
+  # (image.nix, ADR 0007): the link farm and its dev_only slugs.
+  passthru = { inherit kernel loader cfg; } // lib.optionalAttrs (!cfg.release) {
+    devCapsules = image.devCapsules cfg;
+    devCapsuleSlugs = map (e: e.slug) (builtins.filter (e: e.dev_only) (image.devCarried cfg));
+  };
 } ''
   mkdir -p $out/kernel $out/bootloader $out/capsules $out/linux $out/firmware/mediatek
   cp ${firmware}/* $out/firmware/mediatek/
@@ -74,7 +80,7 @@ pkgs.runCommand "nonos-${cfg.name}" {
   ${lib.concatMapStrings (e: ''
     mkdir -p $out/capsules/${e.slug}
     cp ${(image.capsuleSet cfg).${e.slug}}/${e.bin} $out/capsules/${e.slug}/${e.bin}
-  '') (builtins.filter (e: !e.dev_only || !cfg.release) capsules.catalogue)}
+  '') (if cfg.release then builtins.filter (e: !e.dev_only) capsules.catalogue else image.devCarried cfg)}
   # -r: a program can carry its own data directory (Tcl script library).
   cp -rL ${userland.all}/* $out/linux/
   mkdir -p $out/zoneinfo

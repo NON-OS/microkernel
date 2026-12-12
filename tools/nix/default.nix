@@ -61,7 +61,7 @@ let
 
   shell = import ./shell.nix { inherit pkgs lib pins userland capsules; };
   checks = import ./checks.nix {
-    inherit pkgs lib pins cargo rustBuild src capsules config image self starks periodic;
+    inherit pkgs lib pins cargo rustBuild src capsules config image self starks periodic artifacts;
     busybox = userland.busybox;
   };
   apps = import ./apps.nix { inherit pkgs lib hostTools shell; };
@@ -87,8 +87,7 @@ in
     kernel-blobs-drop-test = image.kernelBlobsDropTest configured;
     bootloader = image.bootloader configured;
     capsules = pkgs.linkFarm "nonos-capsules" (lib.mapAttrsToList (n: v: { name = n; path = v; }) releaseCapsules);
-    # The development images' set (capsules.nix, bySlugDev): what the seal
-    # builds for an image that is not a release, and refuses for one.
+    # bySlugDev whole, for the make lanes; a seal builds devCapsules (image.nix).
     capsules-dev = pkgs.linkFarm "nonos-capsules-dev" (lib.mapAttrsToList (n: v: { name = n; path = v; }) capsules.bySlugDev);
     linux-userland = userland.all;
     # The llama.cpp side of R4: a Linux KVM guest running the pinned llama.cpp
