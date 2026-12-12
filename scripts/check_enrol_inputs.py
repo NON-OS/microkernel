@@ -41,9 +41,9 @@ def compiled_in(tool: Path) -> list:
 
 def self_test() -> int:
     bad = 0
-    for what, edge, gate, features, expect in CASES:
+    for what, edge, gate, features, expect, *module in CASES:
         with tempfile.TemporaryDirectory() as d:
-            got = bool(compiled_in(write(Path(d), edge, gate, features)))
+            got = bool(compiled_in(write(Path(d), edge, gate, features, *module)))
         if got != expect:
             print(f"enrol-inputs self-test: {what}: compiled in {got}, expected {expect}")
             bad += 1

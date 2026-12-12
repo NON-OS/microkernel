@@ -47,10 +47,10 @@ from mediatek_firmware import (BT_FILES_RS, BT_PINS_RS, ESP_DIR, KINDS_RS, LICEN
                                LOADER_RS, PACKAGE_RS, commit, pins)
 
 NIX_JSON = "tools/nix/firmware.json"
-SEAL_MEDIA = "tools/nonos_seal/media.py"
-# What media.py imports from its package, directly or through capsules.py, so
-# the self-test's copy of the tree can load it.
-SEAL_MEDIA_IMPORTS = tuple(f"tools/nonos_seal/{m}.py" for m in ("capsules", "keys", "run"))
+SEAL_MEDIA, SEAL_ESP = "tools/nonos_seal/media.py", "tools/nonos_seal/esp.py"
+# media.py imports from its package, directly or through other seal modules:
+# the self-test copies every module of it, so its copy loads that copy alone.
+SEAL_PKG = "tools/nonos_seal"
 SEAL_MAIN = "tools/nonos_seal/__main__.py"
 PLACEHOLDERS = "nonos-bootloader/firmware/mediatek/"
 SCOPE = ("src/", "userland/", "nonos-bootloader/", "kernel_proofs/")
@@ -106,7 +106,7 @@ def placed(root: Path, names):
     import types
     pkg_tools = types.ModuleType("tools"); pkg_tools.__path__ = [str(root / "tools")]
     pkg_seal = types.ModuleType("tools.nonos_seal"); pkg_seal.__path__ = [str(root / "tools" / "nonos_seal")]
-    for m in ("tools", "tools.nonos_seal", "tools.nonos_seal.media", "tools.nonos_seal.capsules"):
+    for m in [m for m in sys.modules if m == "tools" or m.startswith("tools.nonos_seal")]:
         sys.modules.pop(m, None)
     sys.modules["tools"] = pkg_tools
     sys.modules["tools.nonos_seal"] = pkg_seal
@@ -184,11 +184,11 @@ def self_test() -> int:
     if agreement(root):
         print("self-test: the tree itself disagrees", agreement(root))
         return 1
+    seal = [f"{SEAL_PKG}/{p.name}" for p in (root / SEAL_PKG).glob("*.py")]
     with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as b:
         t, blobs = Path(d), Path(b)
-        for rel in ("userland/capsule_driver_mt7921/src/fw/pins.rs", PACKAGE_RS, LOADER_RS,
-                    KINDS_RS, NIX_JSON, SEAL_MEDIA, SEAL_MAIN, "scripts/mediatek_firmware.py",
-                    BT_PINS_RS, BT_FILES_RS, *SEAL_MEDIA_IMPORTS):
+        for rel in ("userland/capsule_driver_mt7921/src/fw/pins.rs", PACKAGE_RS, LOADER_RS, KINDS_RS,
+                    NIX_JSON, SEAL_MAIN, "scripts/mediatek_firmware.py", BT_PINS_RS, BT_FILES_RS, *seal):
             (t / rel).parent.mkdir(parents=True, exist_ok=True)
             (t / rel).write_text((root / rel).read_text())
         if agreement(t) or no_blobs(t):
@@ -249,9 +249,9 @@ def self_test() -> int:
         (t / LOADER_RS).write_text((root / LOADER_RS).read_text().replace("if !file_exists(st, path)", "if false"))
         cases.append(("the loader reading without asking", agreement(t)))
         (t / LOADER_RS).write_text((root / LOADER_RS).read_text())
-        (t / SEAL_MEDIA).write_text((root / SEAL_MEDIA).read_text().replace("if firmware and", "if False and"))
+        (t / SEAL_ESP).write_text((root / SEAL_ESP).read_text().replace("if firmware and", "if False and"))
         cases.append(("the seal packing no package", agreement(t)))
-        (t / SEAL_MEDIA).write_text((root / SEAL_MEDIA).read_text())
+        (t / SEAL_ESP).write_text((root / SEAL_ESP).read_text())
         (t / SEAL_MAIN).write_text((root / SEAL_MAIN).read_text().replace(", approval, firmware,", ", approval,"))
         cases.append(("the seal handing the ESP nothing", agreement(t)))
     missed = [what for what, found in cases if not found]

@@ -20,16 +20,16 @@ from pathlib import Path
 INCLUDE = 'pub const R: [u8; 32] = *include_bytes!("../../nonos-data/trust/policy/r.bin");\n'
 
 
-def write(base: Path, edge: str, gate: str, lib_features: str = "") -> Path:
+def write(base: Path, edge: str, gate: str, lib_features: str = "", module: str = "roots") -> Path:
     """The tool crate's path, its dependency `lib` written as `edge` and the
-    module holding the include declared under `gate` (an attribute or "")."""
+    module holding the include declared as `module` under `gate` (attributes or "")."""
     tool, lib = base / "tool", base / "lib"
     for d in (tool / "src", lib / "src"):
         d.mkdir(parents=True, exist_ok=True)
     (tool / "Cargo.toml").write_text(f'[package]\nname = "tool"\n\n[dependencies]\nlib = {edge}\n')
     (tool / "src/main.rs").write_text("fn main() {}\n")
     (lib / "Cargo.toml").write_text(f'[package]\nname = "lib"\n\n[features]\n{lib_features}\n')
-    (lib / "src/lib.rs").write_text(f"{gate}\nmod roots;\nmod check;\n")
+    (lib / "src/lib.rs").write_text(f"{gate}\nmod {module};\nmod check;\n")
     (lib / "src/roots.rs").write_text(INCLUDE)
     (lib / "src/check.rs").write_text("pub fn check() {}\n")
     return tool
@@ -40,7 +40,7 @@ OFF = '{ path = "../lib", default-features = false }'
 ON = '{ path = "../lib" }'
 GATED = '#[cfg(feature = "roots")]'
 
-# (what, edge, gate, lib features, whether the tool compiles a trust file in)
+# (what, edge, gate, lib features, whether the tool compiles a trust file in[, module])
 CASES = [
     ("an ungated include", OFF, "", ROOTS, True),
     ("gated, the default left off", OFF, GATED, ROOTS, False),
@@ -50,4 +50,6 @@ CASES = [
     ("gated, a default feature turning it on", OFF.replace("false }", 'false, features = ["all"] }'),
      GATED, ROOTS + 'all = ["roots"]\n', True),
     ("a test module", ON, "#[cfg(test)]", "", False),
+    ("a test module under #[path]", ON, '#[cfg(test)]\n#[path = "roots.rs"]', "", False, "tests"),
+    ("an ungated module under #[path]", ON, '#[path = "roots.rs"]', "", True, "tests"),
 ]

@@ -95,7 +95,7 @@ class BootWatchTests(unittest.TestCase):
             serial.write_text("workspace ready\n")
             options = SimpleNamespace(tpm=False, headless=True, shown=False, vnc=None, smp=1,
                                       image="esp", mem="8G", serial=serial, timeout=1,
-                                      expect=["workspace ready"])
+                                      expect=["workspace ready"], store_disk=None)
 
             def spawn(_command):
                 if replace:
