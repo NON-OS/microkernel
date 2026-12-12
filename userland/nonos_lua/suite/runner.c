@@ -30,9 +30,9 @@
 #include "place.h"
 #include "unpack.h"
 #include "run.h"
+#include "shell_path.h"
 
-/* A batch stops at a case boundary once it has run this long. */
-#define BATCH_SECONDS 240
+#define BATCH_SECONDS 240 /* a batch stops at a case boundary after this long */
 
 static long whole(const char *text, long otherwise)
 {
@@ -65,6 +65,7 @@ int main(int argc, char **argv)
 	snprintf(done_path, sizeof done_path, "%s/lua-test.done", root);
 	setvbuf(stdout, 0, _IOLBF, 0);
 	start_records();
+	if (shell_path()) return record("lua-test: could not set PATH: %s\n", strerror(errno)), 2;
 	if (read_cases()) {
 		record("lua-test: the carried case list is not readable\n");
 		return 2;

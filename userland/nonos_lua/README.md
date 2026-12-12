@@ -58,6 +58,7 @@ errno.
 | `os.time`, `os.date` | `time`, `strftime` in the C library; with no file mapped, the zone is UTC |
 | `os.clock` | `clock` in the C library, which has no processor time: the answer is always `-1e-06` |
 | `os.tmpname` | `mkstemp` |
+| `os.getenv` | `getenv`, over the `env=` words of the start header; a tool the Terminal starts gets none, so every name reads nil |
 | `os.execute`, `io.popen` | `system` and `popen`, which spawn `/bin/sh` through `posix_spawn` |
 | `package.loadlib`, C modules | refused: no `LUA_USE_DLOPEN`, so `loadlib.c` answers `dynamic libraries not enabled` |
 | Lua modules (`require`) | `package.path`, read as files |
@@ -129,6 +130,17 @@ Lua state set up as `lua.c` sets its state up. `driver.lua` runs the file as
 `all.lua` runs it for user tests (`_U=true`): `_soft`, `_port` and `_nomsg`
 set, no internal tests, the file loaded plain or through `string.dump` as
 `all.lua` loads it, and its return value held where `all.lua` holds one.
+A tool the Terminal starts has no environment: its arguments come with no
+start header
+([`userland/capsule_terminal/src/command/builtin/tool_argv.rs:26`](../capsule_terminal/src/command/builtin/tool_argv.rs#L26 "argv")),
+and the C library takes the environment from that header alone
+([`userland/nonos_musl/overlay/crt/crt1.c:83`](../nonos_musl/overlay/crt/crt1.c#L83 "env=")).
+A program a shell starts has PATH, and `files.lua` asserts at its line 10
+that PATH is a string. With no PATH set, `lua-test` sets it to `/capsules`
+(`suite/shell_path.h`), the one directory the C library searches for a
+program named without a slash
+([`userland/nonos_musl/overlay/src/nonos/spawn.c:302`](../nonos_musl/overlay/src/nonos/spawn.c#L302 "/capsules/"));
+a PATH that is set is kept.
 `cases.txt` lists the 28 files `all.lua` runs in that mode and the two it
 names and does not run (`main.lua`, `big.lua`); `build.sh` refuses a list
 that names other files than `all.lua` does.
@@ -164,12 +176,14 @@ resume` after that mark only says the run is complete.
   return value, the global `debug` left alone, the load through
   `string.dump`, stripped or not), a file that ends the process resumed as
   a CRASH, the summary, the done mark, the batch stop, a start from a given
-  case, and a case list that is not readable;
+  case, a case list that is not readable, and PATH: `/capsules` for a run
+  started with no environment, a PATH that is given kept;
 - on x86_64, `all.lua` with `_U=true` reaches `final OK !!!` on the C
   library of the host; on the stock musl it ends as `test/all.expected`
   says, plain and under the probe;
 - on x86_64, `lua-test` gives the records of `test/lua-test.expected`, plain
-  and under the probe, and the probe leaves no call without a case;
+  with no environment as the Terminal starts it, and under the probe with
+  the environment of the host; the probe leaves no call without a case;
   `test/unanswered.c` shows the probe naming and refusing a call with no
   case, `test/refused.c` shows it giving the errno of the C library for the
   three refusals above, and `os.clock` prints `-1e-06` under it.

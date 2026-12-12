@@ -6,7 +6,8 @@
 # LUA_SRC the src directory of the pinned Lua release.
 # all.lua runs in the portable mode the suite documents (_U=true) and must
 # end as all.expected says; lua-test must give the records of
-# lua-test.expected. Each runs plain, the reference, and again under
+# lua-test.expected, lua-test started with no environment as the Terminal
+# of NONOS starts it. Each runs plain, the reference, and again under
 # probe.sh, held to the calls the NONOS C library has a case for and to
 # its refusals (rules.h), where it must end the same way and leave no call
 # without a case; the refusals it met are kept. all.lua also runs
@@ -58,11 +59,13 @@ all() { # NAME COMMAND...: all.lua in a copy of the suite of its own
 	ended "$KEPT/all-$name.log" "$KEPT/all-$name.err" > "$KEPT/all-$name.ended"
 }
 records() { grep -a '^\(SKIP\|PASS\|FAIL\|CRASH\|BATCH\|SUMMARY\) ' "$1" || true; }
-runner() { # NAME COMMAND...: lua-test with a place of its own
+runner() { # NAME bare|host COMMAND...: lua-test with a place of its own, no environment or this one
 	local name="$1"
-	shift
+	local -a start=(env)
+	[ "$2" = bare ] && start+=(-i)
+	shift 2
 	mkdir "$WORK/root-$name"
-	LUA_TEST_ROOT="$WORK/root-$name" "$@" > "$KEPT/lua-test-$name.log" 2> "$KEPT/lua-test-$name.err" || true
+	"${start[@]}" LUA_TEST_ROOT="$WORK/root-$name" "$@" > "$KEPT/lua-test-$name.log" 2> "$KEPT/lua-test-$name.err" || true
 	records "$KEPT/lua-test-$name.log" > "$KEPT/lua-test-$name.records"
 }
 
@@ -76,8 +79,10 @@ all system "$WORK/lua-system"
 mkdir "$WORK/probe-all" "$WORK/probe-runner"
 all reference "$LUA"
 all probe "$HERE/probe.sh" "$WORK/probe-all" "$LUA"
-runner reference "$LINUX/lua-test"
-runner probe "$HERE/probe.sh" "$WORK/probe-runner" "$LINUX/lua-test"
+# The reference starts lua-test with no environment, as the Terminal of NONOS
+# starts a tool; the probe runs it with the environment of this host.
+runner reference bare "$LINUX/lua-test"
+runner probe host "$HERE/probe.sh" "$WORK/probe-runner" "$LINUX/lua-test"
 cat "$WORK/probe-all/unanswered" "$WORK/probe-runner/unanswered" | sort -u > "$KEPT/unanswered"
 cat "$WORK/probe-all/refused" "$WORK/probe-runner/refused" | awk '{print $1, $2}' | sort -u > "$KEPT/refused"
 for name in reference probe; do
