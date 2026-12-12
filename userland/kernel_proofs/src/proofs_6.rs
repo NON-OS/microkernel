@@ -29,6 +29,9 @@ mod boot_fb;
 mod debug_grants;
 #[path = "described/mod.rs"]
 pub mod described;
+/// The test tools of a development image write their results to serial.
+#[path = "dev_serial/mod.rs"]
+mod dev_serial;
 /// Disk controllers before the bus drivers.
 #[path = "disks_first/mod.rs"]
 mod disks_first;

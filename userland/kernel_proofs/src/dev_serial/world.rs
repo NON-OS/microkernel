@@ -1,0 +1,69 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//! The builds the tests weigh and the signed manifests of the test tools.
+
+use super::registry::{entries, Build, Entry};
+
+/// CoreExec IPC Memory FileSystem, and Capability::Debug.
+pub const SANDBOX: u64 = 0x59;
+pub const DEBUG: u64 = 1 << 8;
+
+/// The test tools of dev_tools.rs and lang_tests.rs: all but tool.wasm, the
+/// runtime that runs whatever module it is given.
+pub const TEST_TOOLS: [&str; 9] = [
+    "tool.test262",
+    "tool.libcxx-test",
+    "tool.zig-test",
+    "tool.zig-std",
+    "tool.lua-test",
+    "tool.ruby-test",
+    "tool.perl-test",
+    "tool.php-test",
+    "tool.ocaml-test",
+];
+/// Release tools that asked Debug at their entries before this rule, and the
+/// one that asks it through serial_debug_cap (capsule_install CLI_CAPS).
+pub const BEFORE: [&str; 2] = ["tool.cpython", "tool.libc-test"];
+
+/// Every feature any registration asks, so each build carries every tool.
+fn features(dev: bool) -> Vec<String> {
+    let mut f: Vec<String> = entries().into_iter().flat_map(|e| e.features).collect();
+    f.retain(|x| dev || x != "nonos-dev-attest");
+    f
+}
+
+/// The tools a build with every capsule feature registers, with what each
+/// asks; `dev` adds nonos-dev-attest, `serial` capsule-serial-debug.
+pub fn built(dev: bool, serial: bool) -> Vec<(Entry, u64)> {
+    let owned = features(dev);
+    let b = Build { features: &owned.iter().map(String::as_str).collect::<Vec<_>>(), serial };
+    entries()
+        .into_iter()
+        .filter(|e| e.built(&b))
+        .map(|e| {
+            let ask = e.asks(&b);
+            (e, ask)
+        })
+        .collect()
+}
+
+/// The required and optional caps the Capsule.mk of tool `name` signs.
+pub fn manifest(name: &str) -> (u64, u64) {
+    let dir = name.trim_start_matches("tool.").replace('-', "_");
+    let path = format!("../../userland/capsule_{dir}/Capsule.mk");
+    let mk = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
+    let get = |k: &str| {
+        let line = mk.lines().find(|l| l.starts_with(k)).unwrap_or_else(|| panic!("{path}: {k}"));
+        let v = line.split(":=").nth(1).unwrap_or("").trim().trim_start_matches("0x");
+        u64::from_str_radix(v, 16).unwrap_or_else(|e| panic!("{path}: {k}: {e}"))
+    };
+    assert!(mk.lines().any(|l| l.replace(' ', "") == "CAPSULE_DEV_ONLY:=1"), "{path}");
+    (get("CAPSULE_REQUIRED_CAPS"), get("CAPSULE_OPTIONAL_CAPS"))
+}
+
+/// Registered by dev_tools.rs or lang_tests.rs.
+pub fn dev_list(e: &Entry) -> bool {
+    e.file == "dev_tools.rs" || e.file == "lang_tests.rs"
+}
