@@ -1,115 +1,124 @@
 # ADR 0004: who owns a staged run, and how every path gives it back
 
 Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status proposed,
-revised after security review, for a second review. A step number names a
-step of the [checks](0004-spawn-image-staged-in-frames-checks.md) page.
+revised after the second security review, for a third review. A step
+number names a step of the [checks](0004-spawn-image-staged-in-frames-checks.md) page.
 
 ## Why not `Drop`
 
-The first version of this record released the run when the call returned,
-the way `Held` gives back its reservation
-([`hold.rs:52`](../src/syscall/microkernel/capsule_load/hold.rs#L52 "Drop")).
 A thread killed while it yields never returns: the yield sends a dead pid
 to `park_dead`
 ([`perform.rs:63`](../src/process/scheduler/preemption/yield_body/perform.rs#L63 "park_dead")),
-which never comes back
-([`park.rs:34`](../src/process/exit/park.rs#L34 "park")), so nothing on its
-kernel stack is dropped. The stage yields after every unit (step 9) and
-the zeroing yields too, so the run, its counts and its entry would leak
-until the machine restarts. Release must not depend on the stack.
+which never comes back ([`park.rs:34`](../src/process/exit/park.rs#L34 "park")),
+so nothing on its kernel stack is dropped. Release must not depend on the
+stack, and nothing a call holds across a yield may live only there.
 
 ## The entry
 
-An entry of the books is keyed by a token, a 64-bit count the books raise
-by one per call and never reuse within a boot, and holds: the token; the
-pid and tgid of the calling thread while the entry is `Live`; the class;
-the record buffers of step 5; the run, its physical start and its page
-count; the frames the loader was promised and has not yet taken; how far
-the run has been zeroed; and a state, `Live` or `Dying`. The calling
-thread keeps the token for the length of the call. The counts of the class
-share and of the total are sums over all entries, that of a group a sum
-over the `Live` entries of its tgid, kept beside the table under the same
-lock.
+An entry of the books holds: the pid of the calling thread while it is
+`Live`; a clone of the `Arc` of the account it is charged to (bounds
+page); the class; the record buffers of step 5; the run, its physical
+start and its page count; the frames the loader was promised and has not
+taken; how far the run is zeroed; a state, `Live`, `Dying` or `Freed`;
+and, while `Dying`, the CPU that owns its next unit of work, if any. It
+names no tgid. A thread is in one call at a time, so the pid of a `Live`
+entry is unique, and it stays the pid of that thread until `orphan` runs
+in its finalize, before the pid is let go.
 
-**One owner.** Whoever holds the entry owns everything recorded in it:
-the calling thread while it runs, then the drain once it is dead. Only the
-owner reads or writes the run, and the entry leaves the table only after
-the run in it is zeroed and freed.
+**The records are the entry from the first byte.** Today the trailer
+copy yields once mid-copy, holding a heap buffer only its stack knows:
+`read_blob` yields between pieces of 256 KiB
+([`copy.rs:85`](../src/syscall/microkernel/capsule_load/copy.rs#L85 "yield_now"))
+and a trailer is up to 260 KiB
+([`bounds.rs:34`](../src/syscall/microkernel/capsule_load/bounds.rs#L34 "TRAILER_MAX"),
+[`bounds.rs:38`](../src/syscall/microkernel/capsule_load/bounds.rs#L38 "PIECE")).
+A staged call copies each record in one piece with no yield and moves the
+buffer into its entry before the call next yields, so every yield of a
+staged call (the search stretches, the stage units, the zeroing) comes
+with all its heap in the entry. `Held`, `IN_FLIGHT` and the heap floor
+([`hold.rs:36`](../src/syscall/microkernel/capsule_load/hold.rs#L36 "hold"))
+are not used by a staged call: the record heap of all staged calls is
+bounded by the table, `STAGE_ENTRIES` x 401 408 = 25 690 112 bytes. The
+calls left on the path of today keep `Held` as it is.
 
-**A pid used again.** A pid is free again once the process table lets it
-go ([`pid.rs:31`](../src/process/core/table/pid.rs#L31 "pid_taken")), at
-the end of finalize
-([`finalize.rs:58`](../src/process/exit/finalize.rs#L58 "terminate_process")).
-`orphan` runs before that line and clears the pid and the tgid of the
-entry as it marks it `Dying`, so a `Dying` entry names no pid: a new
-thread given the same pid or tgid finds none of it, its group share does
-not count the dying run, and it cannot free a run the drain still zeroes.
-As a second check, `purge_for_new_pid`
-([`pid.rs:42`](../src/process/core/table/pid.rs#L42 "purge_for_new_pid"))
-asks the books for a `Live` entry under the pid it hands out; none can
-exist, and one found is made `Dying` with a `[STAGE] live entry at reuse`
-line rather than handed on.
-
-## The two release paths
+## The release paths
 
 1. **Return.** Every handler that stages has one exit, `stage::finish`,
-   on every return, spawned or refused; a glue test checks that no
-   handler returns around it. `finish` drops the record buffers, zeroes
-   the whole run, all `pages` frames and not only those copied, one
-   `SERVE_UNIT` at a time with a yield after each unit, recording the
-   progress in the entry, then frees the run and removes the entry.
+   on every return; a glue test checks that none returns around it.
+   `finish` drops the records, zeroes the whole run, one `SERVE_UNIT` at a
+   time with a yield after each, recording the progress in the entry,
+   then frees the run and removes the entry.
 2. **Teardown.** Process finalize calls `stage::orphan(pid)`.
    [`finalize_teardown`](../src/process/exit/finalize.rs#L15 "finalize_teardown")
-   runs only from the drain of queued teardowns, and the drain takes a
-   pid only once no CPU is on its tables
+   runs only from the drain of queued teardowns, which takes a pid only
+   once no CPU is on its tables
    ([`pending.rs:51`](../src/process/exit/pending.rs#L51 "cpu_on_tables")).
-   Every teardown queues its pid there
+   Every teardown queues its pid
    ([`teardown.rs:93`](../src/process/exit/teardown.rs#L93 "enqueue")),
-   the members of a group the leader ends included
-   ([`teardown.rs:95`](../src/process/exit/teardown.rs#L95 "end_members")),
-   and a pid that parks in a yield was torn down before it parked. So by
-   then the dead thread can never touch the run again. `orphan` finds the
-   `Live` entries of the pid, drops the record buffers, gives back an
-   unused loader promise and marks the entry `Dying`.
+   group members included
+   ([`teardown.rs:95`](../src/process/exit/teardown.rs#L95 "end_members")).
+   So the dead thread never touches the run again. `orphan` drops the
+   records of the `Live` entry of the pid, gives back an unused promise
+   and makes it `Dying`, in one hold of the lock of the books.
+3. **A stale entry.** At step 4, a `Live` entry under the pid of the
+   caller can only be one a handler left without `finish`; it is made
+   `Dying` with a `[STAGE] stale entry pid=P` line before a new one is
+   taken.
 
-Neither `teardown` itself nor `park` releases the run. `teardown` runs
-from any CPU while the thread may still be copying into the run on its
-own, and `park` runs inside the yield with interrupts masked, where
-zeroing up to 256 MiB would be masked work. The reaper only reads an exit
-status ([`reap_log.rs:61`](../src/process/exit/reap_log.rs#L61 "reap_exit_status"))
-and holds nothing a stage took, so finalize, which every teardown reaches,
-is the one place.
+Neither `teardown` nor `park` releases the run: `teardown` runs from any
+CPU while the thread may still be copying, and `park` runs masked inside
+the yield. The reaper holds nothing a stage took
+([`reap_log.rs:61`](../src/process/exit/reap_log.rs#L61 "reap_exit_status")).
 
-**The drain of dying runs.** At each tick that holds no kernel lock,
-beside the step of device wipes
-([`reclaim.rs:59`](../src/process/exit/reclaim.rs#L59 "step_wipes")),
-`stage::step_dying` zeroes one `SERVE_UNIT` of one dying run from where
-its owner stopped, and frees the run and removes the entry once it is all
-zero. On x86_64 the tick is 100 Hz
-([`install.rs:29`](../src/arch/x86_64/interrupt/apic/preemption/install.rs#L29 "TICK_HZ")),
-so a dying run of 256 MiB takes 4 096 ticks, about 10 s on four CPUs.
-Its frames stay charged to the share of its class until then.
-When the last entry leaves the table, the books print
-`[STAGE] idle free=F low=L entries=0 broker=0 spawn=0 open=0`, the line
-the booted tests read.
+## The drain of dying runs, across CPUs
 
-## Zeroing
+`reclaim_at_tick` runs on the timer of every CPU
+([`reclaim.rs:23`](../src/process/exit/reclaim.rs#L23 "reclaim_at_tick")),
+at a tick that holds no kernel lock, beside the device wipes
+([`reclaim.rs:59`](../src/process/exit/reclaim.rs#L59 "step_wipes")).
+`stage::step_dying` works by these rules, each under the lock of the books:
 
-The whole run is zeroed before every free, on both paths: a copy that
-faults with EFAULT partway leaves the rest of the run holding whatever
-the previous owner of those frames wrote, and
+- It takes a `Dying` entry with no owner and makes this CPU its owner,
+  or does nothing. An owned entry is never touched by another CPU.
+- It lets the lock go, zeroes the next `SERVE_UNIT`, takes the lock,
+  records the progress and clears the owner.
+- When the progress reaches the end, the owner makes the entry `Freed`
+  before it clears the owner: the one change to `Freed`, made once. Only
+  the CPU that made it frees the run, outside the lock and with no yield
+  between, then removes the
+  entry and gives its charge back to the account.
+
+`Live` to `Dying` is made only by `orphan` or the stale check, `Dying`
+to `Freed` only by the owner of the last unit, and no path reads or
+writes the run of a `Freed` entry. So the run is freed once, and no zero
+is written after the free. `finish` follows the same rules for its own
+entry. One unit a tick per CPU drains 256 MiB (4 096 units) in at most
+41 s on one CPU. A call whose account has no entry left first owns and
+zeroes the dying runs of its own account, so a group that kills its own
+threads pays for their zeroing before it stages again.
+
+## A pid used again
+
+A tgid is a pid, freed at the end of finalize
+([`finalize.rs:58`](../src/process/exit/finalize.rs#L58 "terminate_process")),
+and the capability table of a group closes at teardown
+([`teardown.rs:61`](../src/process/exit/teardown.rs#L61 "release_names"),
+[`finalize.rs:94`](../src/process/exit/finalize.rs#L94 "leave_process")),
+so pid L can be handed out while a member of the group of L is still
+mid-copy. No count keys on it: the share of a new process given pid L is
+its own new account. `purge_for_new_pid`
+([`pid.rs:42`](../src/process/core/table/pid.rs#L42 "purge_for_new_pid"))
+only checks the books for a `Live` entry under the pid it hands out; none
+can exist, and one found is left as it is with a
+`[STAGE] live entry at reuse pid=P` line. It never makes an entry `Dying`
+and never frees: a broken rule leaks a run, it never frees one in use.
+
+## Zeroing and lock order
+
+The whole run is zeroed before every free: a copy that faults partway
+leaves stale bytes in the rest, and
 [`free_contiguous`](../src/memory/phys/allocator/contiguous.rs#L70 "free_contiguous")
-does not zero. The run is never `AllocFlags::ZERO` at claim, which would
-zero it under the allocator lock
+does not zero. The run is never `AllocFlags::ZERO` at claim
 ([`contiguous.rs:62`](../src/memory/phys/allocator/contiguous.rs#L62 "ZERO")).
-How the free reports a run kept by the quarantine or refused is on the
-[alloc](0004-spawn-image-staged-in-frames-alloc.md) page.
-
-## Lock order
-
 The lock of the books and the lock of the allocator are never held
-together: step 8 charges the entry, lets the lock of the books go,
-searches and claims the run, then takes the books again to record the
-run or to give the charge back. The search can yield between its
-stretches; the charge is in the entry by then, so a thread killed there
-leaves a charge that `orphan` gives back with the rest.
+together.

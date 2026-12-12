@@ -1,116 +1,114 @@
-# ADR 0006: every start a tool can make, and the tool mark
+# ADR 0006: every start a tool can make, the tool mark and the mask
 
 Part of [ADR 0006](0006-clang-lld-image-bound.md), status proposed,
-revised after security review, for a second review. It closes every
-start route of a tool, not only the tool form of the
+revised after the second security review, for a third review. It closes
+every start route of a tool, not only the tool form of the
 [start](0006-clang-lld-image-bound-start.md) page.
 
 ## The routes a holder of ProcessSpawn reaches today
 
-- The signed form of `MkProcSpawn`: [`spawn_child`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L31 "spawn_child")
-  sets no file root, so its child has the whole store.
+- The signed form: [`spawn_child`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L31 "spawn_child")
+  sets no file root.
 - The copy form ([`copy.rs:28`](../src/syscall/microkernel/proc_spawn/copy.rs#L28 "copy")):
   a copy is installed without the mark or the root of its parent
   ([`copy.rs:18`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L18 "without its mark or file root")),
-  with the installed caps of its program inside the parent
+  with the installed caps of its program
   ([`admit_copy`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/copy_rule.rs#L65 "admit_copy")).
-  cc-test is of the namespace `systems.nonos`
+  cc-test is of the namespace `systems.nonos.tool.cc-test`
   ([`Capsule.mk:22`](../userland/capsule_cc_test/Capsule.mk#L22 "CAPSULE_NAMESPACE")),
-  so it is proved ([`preflight.rs:82`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L82 "Enrolled"))
+  proved ([`preflight.rs:82`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L82 "Enrolled"))
   and its copies recorded
   ([`preflighted.rs:73`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflighted.rs#L73 "proved")).
-  A copy of cc-test would hold LocalSign and ProcessSpawn with no root.
 - The local and release forms
   ([`local.rs:33`](../src/syscall/microkernel/proc_spawn/local.rs#L33 "local"),
-  [`local.rs:39`](../src/syscall/microkernel/proc_spawn/local.rs#L39 "release")),
-  with a trailer made by someone else.
-- `MkCapsuleLoad`, open to a holder of ProcessSpawn
-  ([`handle.rs:88`](../src/syscall/microkernel/capsule_load/handle.rs#L88 "starts_children")).
-- `MkToolRun`, which refuses a local build alone
-  ([`tool_run.rs:44`](../src/syscall/microkernel/tool_run.rs#L44 "current_is_local_build"))
-  and bounds the caps alone ([`bound.rs:25`](../src/userspace/tool_capsules/bound.rs#L25 "check")),
-  so a tool with no root of its own runs with the whole store.
+  [`local.rs:39`](../src/syscall/microkernel/proc_spawn/local.rs#L39 "release")).
+- `MkCapsuleLoad` ([`handle.rs:88`](../src/syscall/microkernel/capsule_load/handle.rs#L88 "starts_children"))
+  and `MkToolRun`
+  ([`tool_run.rs:44`](../src/syscall/microkernel/tool_run.rs#L44 "current_is_local_build")).
 
 Today no rooted process holds ProcessSpawn
-([`rules_admit.rs:43`](../src/security/local_build/rules_admit.rs#L43 "assert")),
-so none of these is open to one. A tool is the first rooted process that
-does, so each route has to answer it.
+([`rules_admit.rs:43`](../src/security/local_build/rules_admit.rs#L43 "assert")).
+A tool is the first, so each route has to answer it.
 
-## The rule
+## The predicates (condition 3)
 
-A caller is rooted when its file root is not the whole store
-([`local_build.rs:43`](../src/process/core/local_build.rs#L43 "file_root")).
-One pure function, `start_rule::admits(form, rooted, tool)` in
-`src/security/local_build/`, decides every start:
+[`file_root`](../src/process/core/local_build.rs#L43 "file_root")
+answers `None` for a pid that is missing, a zombie or terminated, and
+`is_local_build` reads a missing record as held
+([`local_build.rs:30`](../src/process/core/local_build.rs#L30 "map_or(true")).
+Both new predicates fail closed, and a group exit racing a call reads as
+the stricter answer:
 
-| Start | Rooted, tool mark | Rooted, no mark | Not rooted |
-|---|---|---|---|
-| tool form of `MkProcSpawn` | admitted, under the start page | EPERM | EPERM |
-| signed, copy, local and release forms | EPERM | EPERM | as today |
-| `MkCapsuleLoad` | EPERM | EPERM | as today |
-| `MkToolRun` | EPERM | EPERM | as today |
+- `rooted(pid)` is `file_root(pid) != Some(None)`: `None` counts as rooted.
+- `tool(pid)` is the tool mark of a live record; a missing, zombie or
+  terminated record reads false.
 
-Each refusal writes `[CAP-DENY] start: rooted pid=P form=F`. The call is
-made in `sys_proc_spawn` once the form is read
-([`mod.rs:56`](../src/syscall/microkernel/proc_spawn/mod.rs#L56 "RELEASE_FORM")),
-before any hold or copy, in `starts_children` and beside the check of
-`tool_run.rs:44`, so a refusal costs no frame (ADR 0004, stage last).
-The routes are refused rather than narrowed: a tool needs only the tool
-form, and every other route would start a program with no `[TOOL-START]`
-line. So every start a tool makes prints that line, or is refused.
+`start_rule::admits(form, rooted, tool, started_by)`, one pure function
+in `src/security/local_build/`, decides every start:
 
-## The tool mark
+| Start | Rooted, tool, started by a caller | Rooted, tool, started by the kernel | Rooted, no mark | Not rooted |
+|---|---|---|---|---|
+| tool form | admitted, under the start page | EPERM | EPERM | EPERM |
+| signed, copy, local and release forms | EPERM | EPERM | EPERM | as today |
+| `MkCapsuleLoad`, `MkToolRun` | EPERM | EPERM | EPERM | as today |
 
-A flag `tool` of the process control block beside `local_build`, written
-with the root before the pid is queued, as
-[`mark_local_build`](../src/process/core/local_build.rs#L54 "mark_local_build")
-writes its own, and never cleared. It is written by install from a new
-field `tool_root` of the spec that
-[`spawn_with_args`](../src/userspace/tool_capsules/spec.rs#L86 "spawn_with_args")
-builds from the registry entry, not by the handler of `MkToolRun`. Both
-ways an embedded tool starts pass through it: `MkToolRun`
-([`run.rs:50`](../src/userspace/tool_capsules/run.rs#L50 "spawn")) and
-the boot self-test of `nonos-tool-selftest`
-([`run.rs:81`](../src/userspace/tool_capsules/run.rs#L81 "run_embedded_for_kernel")),
-whose spawner is the kernel, so the root is that of the registry.
+Each refusal writes one `[CAP-DENY] start: pid=P form=F` line. The call is
+made in `sys_proc_spawn` once the form is read, before any hold or copy
+(start page), in `starts_children` and beside the check of `tool_run.rs:44`.
 
-A program of a tool namespace that starts any other way, for example a
-signed copy of cc-test in the store started by the Terminal, gets no mark:
-preflight takes LocalSign and ProcessSpawn out of its install caps when
-the spec has no `tool_root` and the manifest namespace is one a registry
-entry names a root for, with a `[CAP-DENY]` line. The two bits reach a
-process only where the mark is written.
+## The mark and the mask (condition 2)
 
-## Threads
+The tool mark, a flag of the process control block beside `local_build`,
+and `started_by`, caller or kernel, are written by install from a field
+`tool_root` of the spec
+[`spawn_with_args`](../src/userspace/tool_capsules/spec.rs#L88 "spawn_with_args")
+builds, before the pid is queued, and never cleared.
+[`inherit`](../src/process/core/local_build.rs#L65 "inherit") copies both
+to a thread, with the root.
 
-Every thread has its own control block and pid
-([`child.rs:37`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L37 "current_pid")).
-[`inherit`](../src/process/core/local_build.rs#L65 "inherit") copies the
-local-build mark, the root and the peer list to a thread before it is
-published; it copies the tool mark too. A second thread of a tool is
-rooted and marked, so the rule and `MkLocalSign` refuse it as they refuse
-the first.
+The mask keys on the namespace the seal of the manifest carries, with no
+feature flag. Install records a flag `tool_namespace` when the namespace
+begins with `systems.nonos.tool.`; `inherit` copies it. Then, in the
+function that makes the install caps:
 
-## `MkLocalSign`
+- LocalSign is installed only for a spec with `tool_root` (a registered
+  tool) or a spec of the list built in with no feature: the install role
+  of the Linux personality, the Terminal and spawn_proof (start page).
+  Any other program loses the bit, with a `[CAP-DENY]` line.
+- ProcessSpawn is removed from a program of a namespace with a tool tree
+  ([root](0006-clang-lld-image-bound-root.md)) started with no `tool_root`.
+  Other tool namespaces keep it as their manifest grants it: `capsule_js`
+  asks it for `os.exec`
+  ([`Capsule.mk:25`](../userland/capsule_js/Capsule.mk#L25 "CAPSULE_OPTIONAL_CAPS")).
 
-It refuses a rooted caller, EPERM with a `[CAP-DENY]` line, before it
-hashes, in [`sys_local_sign`](../src/syscall/microkernel/local_sign.rs#L25 "sys_local_sign").
-The number reaches that handler by one chain: the capability check of
-every call ([`dispatch.rs:42`](../src/syscall/contract/dispatch.rs#L42 "resolve")),
-which for this number is
-[`mk_trust.rs:34`](../src/syscall/contract/cap_table/mk_trust.rs#L34 "MkLocalSign"),
-then the match of the router
-([`ops4.rs:62`](../src/syscall/dispatch/router/microkernel_ops/ops4.rs#L62 "MkLocalSign")),
-[`microkernel_handle.rs:31`](../src/syscall/dispatch/router/microkernel_handle.rs#L31 "dispatch_microkernel_syscall"),
-and the match of the dispatcher
-([`process.rs:150`](../src/syscall/microkernel/dispatch/process.rs#L150 "SYS_LOCAL_SIGN")).
-Neither match has a feature gate. A check in the handler holds on either.
+[`sys_local_sign`](../src/syscall/microkernel/local_sign.rs#L25 "sys_local_sign")
+refuses EPERM, before it hashes, a caller that is rooted, that carries
+`tool_namespace`, or that has no live record. The number reaches it by
+one chain behind the one capability check of every call
+([`dispatch.rs:42`](../src/syscall/contract/dispatch.rs#L42 "resolve"),
+[`process.rs:150`](../src/syscall/microkernel/dispatch/process.rs#L150 "SYS_LOCAL_SIGN")).
+
+## What each booted step records (condition 5)
+
+`posix_spawn` maps a kernel EACCES to ENOEXEC
+([`spawn.c:373`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L373 "ENOEXEC"))
+and resends a request with routes and no routes on EINVAL
+([`spawn.c:368`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L368 "EINVAL")),
+which would strip `TOOL_FORM`. The C library changes: it never resends a
+tool-form request, with an entry in `reverts.py` that restores the resend
+and is caught by `userland/nonos_musl/test/fake`. The EACCES to ENOEXEC
+mapping stays. So `run.root` records EINVAL; `run.line`, with the local
+root not enrolled, records ENOEXEC, and the serial log holds the EACCES
+refusal; `run.routes` makes each call raw and records EPERM; each step
+leaves exactly one `[CAP-DENY]` line.
 
 ## Tests
 
 | New test | What it proves |
 |---|---|
-| `kernel_proofs/src/process/local_build/start_rule_tests.rs` | Kani: over every form, rooted and mark, only the tool form with both is admitted |
-| `kernel_proofs/src/process/local_build/start_glue_tests.rs` | glue: `admits` before any hold in each of the five forms, in `starts_children` and in `sys_tool_run`; the mark written only by install from `tool_root`; `inherit` copies it; the preflight mask |
-| a step `run.routes` of `userland/nonos_llvm/test/cc-test.steps` | booted: cc-test tries the signed form, a copy of itself, the local form with a trailer the Terminal made, the release form, `MkCapsuleLoad` and `MkToolRun` of `tool.tokei`: each EPERM with its line; a second thread: `MkLocalSign` EPERM |
-| a step `selftest.mark` of the same file, on an image with `nonos-tool-selftest` | booted: cc-test started by the self-test carries the mark: `MkLocalSign` EPERM |
+| `kernel_proofs/src/process/local_build/start_rule_tests.rs` | Kani over `file_root` in `None`, `Some(None)`, `Some(Some)`, the mark absent, false or true, `started_by` and every form: only `Some(Some)`, mark true, a caller start and the tool form is admitted |
+| `kernel_proofs/src/process/local_build/start_glue_tests.rs` | glue: `admits` before any hold in each form, in `starts_children` and `sys_tool_run`; mark and `started_by` written only by install; `inherit` copies them and `tool_namespace` |
+| `kernel_proofs/src/process/local_build/mask_tests.rs` | Kani over the install caps: LocalSign only with `tool_root` or on the list, for every namespace, with no feature |
+| a step `run.routes` of `userland/nonos_llvm/test/cc-test.steps` | booted: the six routes, then a second thread calling `MkLocalSign`: each EPERM with one line |
+| `nonos_dev_image_tests/test_cc_test_unregistered.py` | booted, on a development image built without `nonos-capsule-cc-test`: the Terminal starts a dev-sealed cc-test by the signed form; it holds neither bit 33 nor bit 44, and `MkLocalSign` is EPERM |
+| `userland/nonos_musl/test/fake`, a tool-form case and its `reverts.py` entry | a tool-form request refused EINVAL is not resent |

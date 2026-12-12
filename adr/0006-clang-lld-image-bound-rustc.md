@@ -1,7 +1,7 @@
 # ADR 0006, extended: rustc and cargo on NONOS, and who starts what they build
 
 **Status:** proposed, 2026-12-12; revised after security review,
-2026-12-12, for a second review. A change to the trust path (spawn,
+2026-12-12, and after the second security review, for a third review. A change to the trust path (spawn,
 capabilities). It extends [ADR 0006](0006-clang-lld-image-bound.md) from
 clang and ld.lld to rustc, cargo and rust-lld. Nothing here is built. The
 recipe of [`userland/nonos_rustc`](../userland/nonos_rustc/README.md) is
@@ -70,8 +70,11 @@ below are on the [cargo](0006-clang-lld-image-bound-cargo.md) page.
   steps, through the tool form of the
   [start](0006-clang-lld-image-bound-start.md) page, under the conditions
   cc-test meets: LocalSign and ProcessSpawn on a development kernel alone,
-  the root `/tmp/rustc`, a serial line per start, cap_audit, and no other
-  start route ([routes](0006-clang-lld-image-bound-routes.md)). Each is of
+  a private root per run in the tree `/tmp/rustc`, each build script at
+  the directory of its unit below it, at most 4 live children
+  ([root](0006-clang-lld-image-bound-root.md)), a serial line per start,
+  cap_audit, and no other start route
+  ([routes](0006-clang-lld-image-bound-routes.md)). Each is of
   the spawn class: an image over 16 MiB is refused by the bound and the
   step records the errno.
 - Every child, build script or test program, is a local build held to
@@ -102,8 +105,8 @@ Proc-macros stay refused
 
 cargo and lld inside rustc-test add about 32 MiB and more to a program
 already expected near the loader span. The pack of the toolchain stays in
-the image, unpacked under `/tmp/rustc`, and rustc-test reads nothing
-outside that root. If the build runner finds the image over the span, the
+the image, unpacked under `tool/` of the run root, which no build script
+and no other program reaches. If the build runner finds the image over the span, the
 pack moves to a file inside the root of rustc-test, and the root, the
 place of that file and who writes it are set in this record and reviewed
 before it is built. Nothing here changes a release image.

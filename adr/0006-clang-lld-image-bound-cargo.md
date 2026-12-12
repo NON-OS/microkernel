@@ -1,7 +1,7 @@
 # ADR 0006: cargo and rustc in one process, and every process they start
 
 Part of [ADR 0006](0006-clang-lld-image-bound.md), status proposed,
-revised after security review, for a second review. It holds the reading
+revised after the second security review, for a third review. It holds the reading
 of cargo and rustc behind the [rustc](0006-clang-lld-image-bound-rustc.md)
 page.
 
