@@ -56,6 +56,12 @@ fn a_handler_that_keeps_data_in_its_init_is_named() {
     let note = fresh(&[file("src/counters/server.py", COUNTER)]);
     assert!(note.contains("line 3: the server makes a new CounterHandler"), "{note}");
     assert!(note.contains("(self.counters, self.counters_lock)"), "{note}");
+    let notes = "class NotesHandler(http.server.SimpleHTTPRequestHandler):\n    \
+                 def __init__(self, *args, **kwargs):\n        \
+                 self.notes: Dict[int, Dict[str, str]] = {}\n        self.next_id = 1\n        \
+                 self.seen: int\n";
+    let note = fresh(&[file("src/notes/server.py", notes)]);
+    assert!(note.contains("line 3:") && note.contains("(self.notes, self.next_id)"), "{note}");
 }
 
 #[test]
