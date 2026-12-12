@@ -390,6 +390,7 @@
   "src/security/crypto_capsule/client/aead_op/status.rs",
   "src/security/dev_grants/grant_rule.rs",
   "src/security/dev_roots/pending_rule.rs",
+  "src/security/dev_roots/seal_order.rs",
   "src/security/entropy_capsule/client/ask_rule.rs",
   "src/security/hardening/memory_sanitization/primitives.rs",
   "src/security/hardening/spectre_mitigations/cpu_apply.rs",

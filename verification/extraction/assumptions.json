@@ -37344,6 +37344,40 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SealOrder.kept_never_older",
+  "file": "NonosExtraction/SealOrderRefinement.lean",
+  "area": "Seal",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SealOrder.older_never_replaces",
+  "file": "NonosExtraction/SealOrderRefinement.lean",
+  "area": "Seal",
+  "tier": "extracted",
+  "axioms": [
+   "propext"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SealOrder.replaces_spec",
+  "file": "NonosExtraction/SealOrderRefinement.lean",
+  "area": "Seal",
+  "tier": "extracted",
+  "axioms": [
+   "propext"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SealPlanRefinement.finish_lockout_only_when",
   "file": "NonosExtraction/SealPlanRefinement.lean",
   "area": "Seal",
