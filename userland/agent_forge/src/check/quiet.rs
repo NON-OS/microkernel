@@ -20,7 +20,8 @@
 //! test; they cost a small model tokens on every retry and push the
 //! assertion out of what is kept. The times a runner prints differ from
 //! one run to the next: told to a model they make the same failure two
-//! questions, so a run asked again does not repeat its answers.
+//! questions, so a run asked again does not repeat its answers. A local of
+//! the failed test too long to keep whole is cut in its middle.
 
 /// The output with each stack frame inside the runtime of Node and each
 /// time a runner printed taken out.
@@ -30,7 +31,34 @@ pub fn quiet(output: &str) -> String {
         (frame.starts_with("at ") && frame.contains("node:internal/"))
             || frame.starts_with("duration_ms")
     };
-    output.lines().filter(|l| !inside(l)).map(|l| format!("{}\n", timeless(l))).collect()
+    output.lines().filter(|l| !inside(l)).map(|l| format!("{}\n", short(timeless(l)))).collect()
+}
+
+/// The length past which a line of the locals pytest prints (`-l`) is cut.
+const LONG: usize = 1500;
+
+/// A line `name = value` of the locals of a failed test, cut to its first
+/// 300 and last 1000 bytes when longer than LONG: the locals come after
+/// the failed assertion, and one holding a large value, as the output of a
+/// program, would push the assertion out of the end that is kept. A
+/// program the test ran writes its error last, so the end is kept longer.
+fn short(line: String) -> String {
+    let local = line.split_once(" = ").is_some_and(|(name, _)| {
+        let name = name.trim_end();
+        !name.is_empty() && name.chars().all(|c| c.is_alphanumeric() || c == '_')
+    });
+    if !local || line.len() <= LONG {
+        return line;
+    }
+    let mut head = 300;
+    while !line.is_char_boundary(head) {
+        head -= 1;
+    }
+    let mut tail = line.len() - 1000;
+    while !line.is_char_boundary(tail) {
+        tail += 1;
+    }
+    format!("{} ... {}", &line[..head], &line[tail..])
 }
 
 /// Whether `word` is a time as runners print it: `0.02s`, `12ms`, and
