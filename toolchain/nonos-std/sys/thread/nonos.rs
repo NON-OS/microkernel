@@ -21,7 +21,6 @@ const fn tag4(b: &[u8; 4]) -> i64 {
 }
 
 const N_MK_YIELD: i64 = tag4(b"MYLD");
-const N_MK_TIME_MILLIS: i64 = tag4(b"MTMS");
 const N_MK_THREAD_SPAWN: i64 = tag4(b"MTSP");
 const N_MK_PID_ALIVE: i64 = tag4(b"MPAL");
 const N_MK_EXIT: i64 = tag4(b"MEXT");
@@ -52,7 +51,8 @@ fn map_stack(size: usize) -> Option<*mut u8> {
 /// No thread may run on the stack any more.
 unsafe fn unmap_stack(base: *mut u8, size: usize) {
     // SAFETY: those of the caller; MUMP of exactly the mapped range.
-    let _ = unsafe { crate::sys::pal::trap::trap(N_MK_MUNMAP, base as u64, size as u64, 0, 0, 0, 0) };
+    let _ =
+        unsafe { crate::sys::pal::trap::trap(N_MK_MUNMAP, base as u64, size as u64, 0, 0, 0, 0) };
 }
 
 pub const DEFAULT_MIN_STACK_SIZE: usize = 1 << 20;
@@ -61,19 +61,6 @@ fn raw_yield() {
     // SAFETY: MYLD takes no arguments and touches no memory.
     unsafe {
         crate::sys::pal::trap::trap(N_MK_YIELD, 0, 0, 0, 0, 0, 0);
-    }
-}
-
-fn now_ms() -> u64 {
-    let r: i64;
-    // SAFETY: MTMS takes no arguments and returns the kernel clock.
-    unsafe {
-        r = crate::sys::pal::trap::trap(N_MK_TIME_MILLIS, 0, 0, 0, 0, 0, 0);
-    }
-    if r < 0 {
-        0
-    } else {
-        r as u64
     }
 }
 
@@ -280,10 +267,8 @@ pub fn set_name(name: &CStr) {
     }
 }
 
+// On the monotonic clock (pal/nonos/waits.rs), as nanosleep on Linux.
 pub fn sleep(dur: Duration) {
     let ms = dur.as_millis().min(u64::MAX as u128) as u64;
-    let start = now_ms();
-    while now_ms().wrapping_sub(start) < ms {
-        raw_yield();
-    }
+    crate::sys::pal::waits::pass(ms, crate::sys::pal::time::monotonic_ms, raw_yield);
 }

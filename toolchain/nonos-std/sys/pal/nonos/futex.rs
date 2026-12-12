@@ -23,7 +23,6 @@ const fn tag4(b: &[u8; 4]) -> i64 {
     (b[0] as i64) | ((b[1] as i64) << 8) | ((b[2] as i64) << 16) | ((b[3] as i64) << 24)
 }
 
-const N_MK_TIME_MILLIS: i64 = tag4(b"MTMS");
 const N_MK_FUTEX_WAIT: i64 = tag4(b"MFTW");
 const N_MK_FUTEX_WAKE: i64 = tag4(b"MFTK");
 
@@ -48,46 +47,16 @@ fn futex_wake_syscall(addr: u64, count: u64) -> i64 {
     r
 }
 
-fn now_ms() -> u64 {
-    let r: i64;
-    // SAFETY: MTMS takes no arguments and returns the kernel clock.
-    unsafe {
-        r = crate::sys::pal::trap::trap(N_MK_TIME_MILLIS, 0, 0, 0, 0, 0, 0);
-    }
-    if r < 0 {
-        0
-    } else {
-        r as u64
-    }
-}
-
 /// Block on `futex` while it holds `expected`, until a waker signals it or
 /// the timeout lapses. Returns false only on timeout, per the futex contract.
+/// The timeout is kept on the monotonic clock by waits::futex, which never
+/// rounds a nonzero timeout down to no wait at all.
 pub fn futex_wait(futex: &Atomic<u32>, expected: u32, timeout: Option<Duration>) -> bool {
     let addr = futex as *const Atomic<u32> as u64;
-    let deadline = timeout.map(|dur| {
-        // The kernel clock is millisecond-grained; round sub-millisecond
-        // waits up so a nonzero timeout never degenerates to zero.
-        let ms = dur.as_millis();
-        let ms = if ms == 0 && !dur.is_zero() { 1 } else { ms.min(u64::MAX as u128) as u64 };
-        now_ms().saturating_add(ms.max(1))
-    });
-    loop {
-        if futex.load(Acquire) != expected {
-            return true;
-        }
-        let remaining = match deadline {
-            Some(d) => {
-                let now = now_ms();
-                if now >= d {
-                    return false;
-                }
-                d - now
-            }
-            None => 0,
-        };
-        futex_wait_syscall(addr, expected, remaining);
-    }
+    let ms = timeout.map(|dur| dur.as_millis().min(u64::MAX as u128) as u64);
+    super::waits::futex(ms, (|| futex.load(Acquire), expected), super::time::monotonic_ms, |rest| {
+        futex_wait_syscall(addr, expected, rest)
+    })
 }
 
 /// Wake one waiter blocked on `futex`. Returns whether one was woken.

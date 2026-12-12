@@ -13,6 +13,7 @@ pub mod time;
 pub mod trap;
 #[cfg(all(feature = "panic-unwind", not(test)))]
 pub mod unwind;
+pub mod waits;
 
 mod common;
 pub use common::*;

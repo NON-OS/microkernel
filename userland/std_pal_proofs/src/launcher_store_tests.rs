@@ -4,7 +4,7 @@
 //! store that answers still serves the suites, which are read by their own
 //! names.
 
-use crate::launcher_store::{enter, wait, Store, DONE, PROGRAMS};
+use crate::launcher_store::{enter, wait, Store, DONE, PROGRAMS, START};
 
 const IMAGE: &str = "/capsules/spawn_proof.elf";
 
@@ -60,13 +60,24 @@ fn each_ending_has_its_own_fixed_line() {
     }
 }
 
-/// What `enter` ran after a wait that ended with `end`, in order.
+/// What `enter` said and ran around a wait that ended with `end`, in order,
+/// the wait itself named "wait" and the lines after the START line.
 fn entered(end: Store) -> Vec<String> {
     let ran = std::cell::RefCell::new(Vec::new());
     let step = |name: &'static str| || ran.borrow_mut().push(name.to_string());
     let say = |line: &str| ran.borrow_mut().push(line.to_string());
-    enter(end, say, step("prepare"), step("checks"), step("suites"));
-    ran.into_inner()
+    let wait = || {
+        ran.borrow_mut().push("wait".to_string());
+        end
+    };
+    enter(say, wait, step("prepare"), step("checks"), step("suites"));
+    let ran = ran.into_inner();
+    assert_eq!(
+        ran[..2],
+        [START, "wait"],
+        "START is said before the store wait, whatever it ends with"
+    );
+    ran[2..].to_vec()
 }
 
 #[test]
@@ -89,4 +100,10 @@ fn no_file_service_runs_nothing_and_says_why() {
     let why = "NONOS spawn proof FAIL store: the file service never answered";
     assert_eq!(entered(Store::NoService), [why, DONE]);
     assert_eq!(DONE, "NONOS SPAWN PROOF DONE");
+}
+
+#[test]
+fn the_start_line_is_one_fixed_line_of_its_own() {
+    assert_eq!(START, "NONOS spawn proof START");
+    assert!(!START.contains(" PASS ") && !START.contains(" FAIL ") && START != DONE);
 }

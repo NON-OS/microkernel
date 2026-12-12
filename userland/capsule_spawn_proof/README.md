@@ -5,6 +5,12 @@ NONOS. Init starts it holding ProcessSpawn; it runs itself as a child through
 std `Command` (MkProcSpawn) and prints one `NONOS spawn proof PASS` or
 `FAIL` line per check on the serial console, then `NONOS SPAWN PROOF DONE`.
 
+Its first line, before anything else the parent does, is
+`NONOS spawn proof START` (`src/parent/store.rs`, `START`): a boot that
+shows it and nothing after it stopped in the store wait or a check; one that
+does not show it never reached main, or its stdout never reached the serial
+console.
+
 It waits up to 120 s for its own image, `/capsules/spawn_proof.elf`, in the
 file store (`src/parent/store.rs`, `wait`), because each copy of itself it
 starts is read from the store. A wait that ends without the image prints one

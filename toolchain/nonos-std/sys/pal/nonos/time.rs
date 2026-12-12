@@ -12,22 +12,31 @@ const fn tag4(b: &[u8; 4]) -> i64 {
 const N_MK_TIME_MILLIS: i64 = tag4(b"MTMS");
 const N_MK_TIME_MONOTONIC: i64 = tag4(b"MMON");
 
-fn read_ms(tag: i64) -> u64 {
+// The reading of the clock `tag`, or None when the kernel refuses it.
+fn read_ms(tag: i64) -> Option<u64> {
     let r: i64;
+    // SAFETY: both clock calls take no arguments and touch no memory.
     unsafe {
         r = crate::sys::pal::trap::trap(tag, 0, 0, 0, 0, 0, 0);
     }
-    if r < 0 { 0 } else { r as u64 }
+    u64::try_from(r).ok()
 }
 
 // Wall clock (Unix ms, NTP-corrected) backs SystemTime.
 fn wall_ms() -> u64 {
-    read_ms(N_MK_TIME_MILLIS)
+    read_ms(N_MK_TIME_MILLIS).unwrap_or(0)
 }
 
-// Monotonic ms (TSC base, no NTP) backs Instant so it never runs backwards.
-fn mono_ms() -> u64 {
+/// Monotonic ms (TSC base, no NTP): what Instant reads, and what every timed
+/// wait of std is measured on (waits.rs), as Linux measures nanosleep and a
+/// futex timeout on CLOCK_MONOTONIC. The kernel refuses the wall clock
+/// unless it has both a TSC rate and a boot epoch, and NTP steps it.
+pub(crate) fn monotonic_ms() -> Option<u64> {
     read_ms(N_MK_TIME_MONOTONIC)
+}
+
+fn mono_ms() -> u64 {
+    monotonic_ms().unwrap_or(0)
 }
 
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Debug, Hash)]

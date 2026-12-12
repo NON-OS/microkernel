@@ -54,3 +54,10 @@ mod unistd {
 mod tls_tests;
 #[cfg(test)]
 mod trampoline_tests;
+
+// How long a sleep and a timed futex wait of std last.
+#[cfg(test)]
+#[path = "../../../toolchain/nonos-std/sys/pal/nonos/waits.rs"]
+mod waits;
+#[cfg(test)]
+mod waits_tests;

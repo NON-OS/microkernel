@@ -50,10 +50,10 @@ returns `Unsupported` loudly; nothing pretends.
 | symlink, hard link | Unsupported error | the store has none of them; each call answers `ErrorKind::Unsupported`, never a silent success |
 | `remove_dir_all` | real | walks `read_dir`, then removes each entry |
 | `File::duplicate` (`try_clone`) | real | dup(2): a second descriptor over the same vfs handle, so the copies share one offset and one lock, as an open file description does; the handle closes when the last of them drops |
-| threads: spawn/join/sleep/yield | real | `MTSP` spawn, `MPAL`+`MYLD` polling join, `MTMS` sleep |
+| threads: spawn/join/sleep/yield | real | `MTSP` spawn, `MPAL`+`MYLD` polling join, sleep measured on the monotonic clock `MMON` (`pal/nonos/waits.rs`), as nanosleep on Linux: the wall clock `MTMS` is refused unless the kernel has both a TSC rate and a boot epoch, and is stepped by NTP. Sleep is a yield loop, and on a refused `MMON` it ends after one yield |
 | thread-local (`thread_local!`) | real | per-thread key table, address carried in fs base via `MSTB`, restored by the scheduler per task |
 | TLS destructors | real | dtor list run at thread exit / runtime cleanup |
-| `Mutex`/`RwLock`/`Condvar`/`Once`/parking | real | std futex backends over the kernel wait queue (`MFTW`/`MFTK`): a waiter sleeps and a waker wakes it directly, so contention no longer spins a core. Each wait is capped so a raced wakeup self-heals |
+| `Mutex`/`RwLock`/`Condvar`/`Once`/parking | real | std futex backends over the kernel wait queue (`MFTW`/`MFTK`): a waiter sleeps and a waker wakes it directly, so contention no longer spins a core. Each wait is capped so a raced wakeup self-heals; a timed wait runs out on `MMON`, never the wall clock |
 | mpsc channels | real | thread parking above |
 | `available_parallelism` | real | the cores online from the `MPST` (MkProcStat) header; one when the kernel refuses or answers out of range |
 | thread names | real | `MkThreadName` (`MTNM`): `thread::Builder::name` and the name of the main thread label the thread of the kernel, cut to 16 bytes at a whole character, for a process list to show beside its pid. A label is readable only within its own process, by its supervisor, or by a holder of `AttestRead` or `ProcessControl`, so it carries nothing between processes. A name that is not UTF-8 or holds a control character leaves the label as it was: std `set_name` has no error to answer |
