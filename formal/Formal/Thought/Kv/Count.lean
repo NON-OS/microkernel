@@ -71,7 +71,7 @@ theorem bump_spec : ∀ (r : Nat → Nat) (t : List Nat) (p : Nat), bump r t p =
     rw [bump, bump_spec _ t p]
     by_cases h : p = x
     · subst h; simp [upd]; omega
-    · simp [upd, h, List.count_cons]
+    · simp [upd, h, List.count_cons, Ne.symm h]
 
 theorem count_set (x q : Nat) : ∀ (t : List Nat) (i p : Nat), t[i]? = some p →
     (t.set i q).count x + (if p = x then 1 else 0) = t.count x + (if q = x then 1 else 0)

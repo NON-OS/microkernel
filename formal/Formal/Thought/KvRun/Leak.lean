@@ -26,7 +26,7 @@ theorem release_all {s : St} (I : Inv s) :
     Inv (releaseAll s.ts.length s) ∧ (releaseAll s.ts.length s).ts = [] ∧ (releaseAll s.ts.length s).n = s.n := by
   generalize hk : s.ts.length = k
   induction k generalizing s with
-  | zero => simp [releaseAll]; exact ⟨I, List.length_eq_zero.mp hk⟩
+  | zero => simp [releaseAll]; exact ⟨I, List.eq_nil_of_length_eq_zero hk⟩
   | succ k ih =>
     match hts : s.ts with
     | [] => simp [hts] at hk

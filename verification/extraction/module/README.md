@@ -4,8 +4,8 @@ Generated: do not edit. `tools/extraction/module_crate.py` writes every crate he
 
 | | |
 |---|---|
-| Crates | 479, listed in `verification/extraction/modules.json` |
-| With a refinement theorem | 112 |
+| Crates | 483, listed in `verification/extraction/modules.json` |
+| With a refinement theorem | 113 |
 | Add a crate | `python3 tools/extraction/module_crate.py src/PATH/FILE.rs` |
 | Drift check | `python3 tools/extraction/module_crate.py --check` |
 | This page | `python3 tools/extraction/family_readme.py` |
@@ -127,4 +127,5 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `thought_grant_check` | `src/thought/grant/check.rs` | `NonosExtraction.ModThoughtGrantCheck` | `GrantCheckRefinement` |
 | `thought_grant_narrow` | `src/thought/grant/narrow.rs` | `NonosExtraction.ModThoughtGrantNarrow` | `GrantNarrowLoopRefinement` |
 | `thought_grant_recall` | `src/thought/grant/recall.rs` | `NonosExtraction.ModThoughtGrantRecall` | `GrantRecallRefinement` |
+| `thought_kv_write` | `src/thought/kv/write.rs` | `NonosExtraction.ModThoughtKvWrite` | `KvWriteBaseRefinement` |
 | `userspace_capsule_linux_terminal_tier` | `src/userspace/capsule_linux/terminal/tier.rs` | `NonosExtraction.ModUserspaceCapsuleLinuxTerminalTier` | `TerminalTierRefinement` |

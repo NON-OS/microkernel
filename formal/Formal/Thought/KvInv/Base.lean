@@ -47,7 +47,7 @@ theorem free_unnamed {s : St} (I : Inv s) {q : Nat} (hq : q ∈ s.free) {t : Lis
 theorem init_inv (n : Nat) : Inv (init n) where
   refs_cnt := by simp [init, cnt]
   free_iff := by simp [init]
-  free_nodup := List.nodup_range n
+  free_nodup := by simp only [init]; exact List.nodup_range ..
   t_nodup := by simp [init]
   t_lt := by simp [init]
   bound := by simp [init, MAX]

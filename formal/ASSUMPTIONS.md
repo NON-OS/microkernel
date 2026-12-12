@@ -104,7 +104,7 @@ the inputs it runs; it is a test, not a proof.
 | `Formal/Thought/KvInv/Append.lean` | 1 | model | `fork.rs`, `free.rs`, `src/thought/kv`, ... | the code computes what the model does; checked by the differential (a test) (`scripts/kv_diff.sh`) |
 | `Formal/Thought/KvInv/Base.lean` | 2 | model | `fork.rs`, `free.rs`, `src/thought/kv`, ... | the code computes what the model does; checked by the differential (a test) (`scripts/kv_diff.sh`) |
 | `Formal/Thought/KvInv/Write.lean` | 1 | model | `fork.rs`, `free.rs`, `src/thought/kv`, ... | the code computes what the model does; checked by the differential (a test) (`scripts/kv_diff.sh`) |
-| `Formal/Thought/KvRun.lean` | 4 | model | `src/thought/kv` | the code computes what the model does; checked by the differential (a test) (`scripts/kv_diff.sh`) |
+| `Formal/Thought/KvRun.lean` | 4 | model | `fork.rs`, `free.rs`, `src/thought/kv`, ... | the code computes what the model does; checked by the differential (a test) (`scripts/kv_diff.sh`) |
 | `Formal/Thought/KvRun/Leak.lean` | 2 | model | `fork.rs`, `free.rs`, `src/thought/kv`, ... | the code computes what the model does; checked by the differential (a test) (`scripts/kv_diff.sh`) |
 | `Formal/Thought/KvRun/Release.lean` | 2 | model | `fork.rs`, `free.rs`, `src/thought/kv`, ... | the code computes what the model does; checked by the differential (a test) (`scripts/kv_diff.sh`) |
 | `Formal/Thought/Recall.lean` | 6 | model | `src/thought/grant/recall.rs`, `userland/kernel_proofs` | the code computes what the model does; checked by the differential (a test) (`scripts/grant_diff.sh`) |
