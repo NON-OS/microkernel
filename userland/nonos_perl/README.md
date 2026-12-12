@@ -109,15 +109,17 @@ records, 629318 tests, and the probe refuses `fork` and `mremap` on the
 way. The probe predicts a booted run and is no evidence of one.
 
 `tools/nonos_perl/test_perl.py` and `test_unpack.py` check the pin, the
-fetch, the unpack and the command.
+fetch, the unpack and the command. `suite/` makes `perl-test`, the program
+of the development capsule `userland/capsule_perl_test`, which runs these
+files on a booted NONOS ([`suite/README.md`](suite/README.md)).
 
 ## Not done yet
 
-- No booted run: nothing above ran a NONOS program, and no capsule carries
-  `perl` or its library.
+- No booted run: nothing above ran a NONOS program.
 - `alarm` and `times` have no case in the C library.
 - Starting a program from Perl is not possible: there is no fork on NONOS,
   and Perl on Unix starts every program through one.
 - The aarch64 programs are built and checked as files; no aarch64 program
   was run, on a host or on NONOS, and `config.aarch64` was not measured.
-- The Nix build does not build this directory.
+- The Nix build builds this directory only for `perl-test`
+  (`upstream.perl-test` in `tools/nix/capsules.nix`).

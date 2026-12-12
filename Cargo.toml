@@ -164,6 +164,9 @@ nonos-capsule-lua-test          = []
 # ruby-test, the CRuby tests on the NONOS C library (userland/capsule_ruby_test),
 # as a tool: a development image alone, with nonos-dev-attest.
 nonos-capsule-ruby-test         = []
+# perl-test, the Perl tests on the NONOS C library (userland/capsule_perl_test),
+# as a tool: a development image alone, with nonos-dev-attest.
+nonos-capsule-perl-test         = []
 # nonos.shield: the NOX Shield wallet service the wallet window calls.
 nonos-capsule-shield            = []
 # Test 5, the pinned wallet vectors proved on the machine: development images

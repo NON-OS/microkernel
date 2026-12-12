@@ -640,6 +640,38 @@ let
     installPhase = "install -D -m 0755 $TMPDIR/ruby/bin/ruby-test $out/bin/ruby-test";
   };
 
+  # Perl 5.42.3, the tarball tools/nonos_perl/source.py pins and checks.
+  perlTarball = pkgs.fetchurl {
+    url = "https://www.cpan.org/src/5.0/perl-5.42.3.tar.xz";
+    sha256 = "c9387e1473a1866935cb047ece7c2e0a80767a3acdecb79d4a375f8a95970ddc";
+  };
+
+  # Perl with chosen files of its tests carried inside, on the NONOS C
+  # library (userland/capsule_perl_test): the C library, then perl
+  # (build.sh builds the perl of the build machine the cross build needs,
+  # over the stock musl of the same tarball, and the NONOS one with
+  # nonos-cc), then perl-test from that build, kept only once
+  # nonos-native-check holds it.
+  perlTest = pkgs.stdenv.mkDerivation {
+    name = "nonos-upstream-perl-test";
+    src = src.paths [ "userland/nonos_musl" "userland/nonos_perl" "userland/nonos_lua/test/host-musl.sh"
+      "userland/nonos_ruby/suite/unpack.h" "tools/nonos_perl" "tools/nonos_ruby" "tools/nonos_rust_musl"
+      "tools/nonos-native-check" "tools/nonos_native_check" ];
+    nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.gnumake pins.python ];
+    dontConfigure = true;
+    dontFixup = true;
+    buildPhase = ''
+      export HOME=$TMPDIR
+      MUSL_CC=clang MUSL_TARBALL=${pkgs.musl.src} bash userland/nonos_musl/build.sh $TMPDIR/musl
+      export NONOS_RT=${linuxBuiltins}/lib/libclang_rt.builtins-x86_64.a MUSL_TARBALL=${pkgs.musl.src}
+      mkdir -p $TMPDIR/dl && ln -s ${perlTarball} $TMPDIR/dl/perl-5.42.3.tar.xz
+      NONOS_SRC_CACHE=$TMPDIR/dl NONOS_MUSL=$TMPDIR/musl NONOS_PERL_HOST=$TMPDIR/perl-host \
+        JOBS=$NIX_BUILD_CORES bash userland/nonos_perl/build.sh $TMPDIR/perl
+      NONOS_MUSL=$TMPDIR/musl bash userland/nonos_perl/suite/build.sh $TMPDIR/perl
+    '';
+    installPhase = "install -D -m 0755 $TMPDIR/perl/bin/perl-test $out/bin/perl-test";
+  };
+
   upstream = {
     libc-test = libcTest;
     libcxx-test = libcxxTest;
@@ -647,6 +679,7 @@ let
     zig-std = zigStd;
     lua-test = luaTest;
     ruby-test = rubyTest;
+    perl-test = perlTest;
     # wasm, the WebAssembly runtime, a development tool capsule.
     wasm = pkgs.stdenv.mkDerivation {
       name = "nonos-upstream-wasm";

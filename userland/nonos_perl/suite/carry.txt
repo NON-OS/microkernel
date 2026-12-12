@@ -1,0 +1,91 @@
+# The files perl-test carries besides cases.txt and the files of t/ its run
+# lines name, by their path in the Perl build tree: those the cases open on
+# the build machine (the files strace saw opened, each case run as
+# test/host.sh runs it), but lib/unicore/TestProp.pl, which only the
+# skipped re/uniprops files read. Each is the file of the build tree, so
+# lib/Config.pm is the one of the machine perl-test is built for.
+# tools/nonos_perl/pack.py refuses a line whose file the build tree does
+# not have.
+lib/Attribute/Handlers.pm
+lib/B.pm
+lib/Carp.pm
+lib/Carp/Heavy.pm
+lib/Config.pm
+lib/Config_git.pl
+lib/Config_heavy.pl
+lib/Cwd.pm
+lib/Data/Dumper.pm
+lib/Devel/Peek.pm
+lib/Errno.pm
+lib/Exporter.pm
+lib/Exporter/Heavy.pm
+lib/Fcntl.pm
+lib/File/Basename.pm
+lib/File/Glob.pm
+lib/File/Path.pm
+lib/File/Spec.pm
+lib/File/Spec/Functions.pm
+lib/File/Spec/Unix.pm
+lib/File/Temp.pm
+lib/FileHandle.pm
+lib/Hash/Util.pm
+lib/IO.pm
+lib/IO/File.pm
+lib/IO/Handle.pm
+lib/IO/Seekable.pm
+lib/IO/Select.pm
+lib/List/Util.pm
+lib/POSIX.pm
+lib/Scalar/Util.pm
+lib/SelectSaver.pm
+lib/Socket.pm
+lib/Storable.pm
+lib/Symbol.pm
+lib/Tie/Array.pm
+lib/Tie/Hash.pm
+lib/Tie/Scalar.pm
+lib/Unicode/Normalize.pm
+lib/Unicode/UCD.pm
+lib/XSLoader.pm
+lib/_charnames.pm
+lib/attributes.pm
+lib/base.pm
+lib/builtin.pm
+lib/bytes.pm
+lib/charnames.pm
+lib/constant.pm
+lib/feature.pm
+lib/fields.pm
+lib/if.pm
+lib/integer.pm
+lib/locale.pm
+lib/open.pm
+lib/overload.pm
+lib/overloading.pm
+lib/parent.pm
+lib/re.pm
+lib/strict.pm
+lib/unicore/CaseFolding.txt
+lib/unicore/Name.pl
+lib/unicore/Name.pm
+lib/unicore/To/Cf.pl
+lib/unicore/To/Lc.pl
+lib/unicore/To/Tc.pl
+lib/unicore/UCD.pl
+lib/unicore/version
+lib/utf8.pm
+lib/vars.pm
+lib/version.pm
+lib/version/regex.pm
+lib/warnings.pm
+lib/warnings/register.pm
+regen/keywords.pl
+t/README
+t/TEST
+t/charset_tools.pl
+t/harness
+t/lib/test_use_14937.pm
+t/loc_tools.pl
+t/re/re_tests
+t/test.pl
+t/uni/case.pl

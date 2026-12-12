@@ -1,0 +1,14 @@
+# The fixture of check.sh: one case of each verdict and each way a case ends.
+skip op/left.t a file the list leaves out
+run op/passes.t
+run op/todo.t
+run op/fails.t
+run op/short.t
+run op/noplan.t
+run op/dies.t
+run op/begin.t
+run op/exits.t
+run op/skipall.t
+run op/changes.t
+run op/after.t
+run op/ends.t
