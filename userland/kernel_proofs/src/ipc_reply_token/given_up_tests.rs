@@ -50,5 +50,5 @@ fn an_answer_being_delivered_is_answered_by_nothing_else() {
     assert_eq!(s.reply("c"), None, "an MkIpcReply");
     assert_eq!(s.redirect(), None, "a redirect");
     s.finish(id);
-    assert!(s.pending.is_empty());
+    assert!(s.idle());
 }

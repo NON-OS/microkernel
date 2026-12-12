@@ -70,6 +70,6 @@ pub(super) fn race(first: usize, lands: bool) -> (i64, Option<u64>) {
     while r.step < 3 {
         r.advance();
     }
-    assert!(r.s.pending.is_empty(), "first {first}: an entry left behind");
+    assert!(r.s.idle(), "first {first}: an entry left behind");
     (r.rc.expect("the server returned"), got)
 }

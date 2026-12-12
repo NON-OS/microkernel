@@ -25,6 +25,8 @@ mod abandoned;
 mod death;
 #[path = "../../../../src/syscall/microkernel/ipc/pending_reply/entry.rs"]
 pub(crate) mod entry;
+#[path = "../../../../src/syscall/microkernel/ipc/pending_reply/queue.rs"]
+pub(crate) mod queue;
 
 #[cfg(test)]
 mod order;

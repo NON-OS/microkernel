@@ -20,6 +20,7 @@
 use alloc::string::String;
 
 use super::give_up_rule::take;
+use super::queue::drop_if_empty;
 use super::served_rule::named_at;
 use super::state::PENDING;
 
@@ -40,16 +41,14 @@ pub(in crate::syscall::microkernel::ipc) fn take_named(
     request: u64,
 ) -> Option<Named> {
     let mut map = PENDING.lock();
-    let queue = map.get_mut(&server_pid)?;
+    let queue = &mut map.get_mut(&server_pid)?.calls;
     let at = named_at(queue.iter(), request)?;
     let e = queue.get_mut(at)?;
     if take(e) {
         return Some(Named::Owed(e.pid, e.inbox.clone(), e.token));
     }
     queue.remove(at);
-    if queue.is_empty() {
-        map.remove(&server_pid);
-    }
+    drop_if_empty(&mut map, server_pid);
     Some(Named::GivenUp)
 }
 
@@ -57,8 +56,6 @@ pub(in crate::syscall::microkernel::ipc) fn take_named(
 pub(in crate::syscall::microkernel::ipc) fn delivered(server_pid: u32, request: u64) {
     let mut map = PENDING.lock();
     let Some(queue) = map.get_mut(&server_pid) else { return };
-    super::give_up_rule::done(queue, request);
-    if queue.is_empty() {
-        map.remove(&server_pid);
-    }
+    super::give_up_rule::done(&mut queue.calls, request);
+    drop_if_empty(&mut map, server_pid);
 }

@@ -14,16 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Pending reply state: the `PENDING` map of per-server caller queues and a
-//! lock-free `LAST_SERVED` table of the correlation each server dequeued
-//! last, read by the reply redirect to pair a reply with its call.
+//! Pending reply state: the `PENDING` map of per-server caller queues, each
+//! with the token its server dequeued last (queue.rs).
 
-extern crate alloc;
-
-use alloc::collections::{BTreeMap, VecDeque};
 use spin::Mutex;
 
-use super::entry::Entry;
+use super::queue::Queues;
 
 // Each pending entry is the pid of the caller, its reply inbox, the call
 // correlation token and whether the server has dequeued it (entry.rs).
@@ -33,24 +29,10 @@ use super::entry::Entry;
 // reply (which can only ever carry correlation 0). The pid rides alongside so
 // that same path can wake the caller once the reply is enqueued: a service
 // reply inbox is owned by pid 0, so the wake of the router is skipped for it.
-pub(super) static PENDING: Mutex<BTreeMap<u32, VecDeque<Entry>>> = Mutex::new(BTreeMap::new());
-
-// The correlation of the request each server dequeued last, recorded by the
-// receive path and consumed by the reply redirect. Position in the queue
-// cannot pair a reply with its caller: kernel-side senders push no pending
-// entry but their requests still occupy the inbox of the server, so every one of
-// them shifted the FIFO and handed the reply of some capsule caller to the wrong
-// call. The token names the request outright. Lock-free fixed table because
-// this is touched on every dequeue, including under held IPC locks.
-const SERVED_SLOTS: usize = 1024;
-static LAST_SERVED: [core::sync::atomic::AtomicU64; SERVED_SLOTS] =
-    [const { core::sync::atomic::AtomicU64::new(0) }; SERVED_SLOTS];
-
-pub(super) fn record_served(server_pid: u32, correlation: u64) {
-    LAST_SERVED[server_pid as usize % SERVED_SLOTS]
-        .store(correlation, core::sync::atomic::Ordering::Release);
-}
-
-pub(super) fn last_served(server_pid: u32) -> u64 {
-    LAST_SERVED[server_pid as usize % SERVED_SLOTS].load(core::sync::atomic::Ordering::Acquire)
-}
+//
+// Position in the queue cannot pair a reply with its caller: kernel-side
+// senders push no pending entry but their requests still occupy the inbox of
+// the server. So each queue keeps `served`, the token its own server took
+// last, keyed by that exact pid: a receive by any other thread, whatever its
+// pid, never reads or writes it (served.rs).
+pub(super) static PENDING: Mutex<Queues> = Mutex::new(Queues::new());

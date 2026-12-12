@@ -52,6 +52,7 @@ the answer of kernel.
 | raw-escape | in a lab image, `net.raw` OPEN to inject, to capture, and to do both | it holds neither bit: `net.raw` asks the kernel for each (MkCapCheck), answers its own E_PERM and logs `[CAP-DENY] pid=N net.raw:` |
 | cap-escape | a read of the first raw sector and a write past the end of the disk, MkIpcCall to each of `driver.nvme0`, `driver.ahci0` and `driver.virtio_blk0` that runs | no StoreWrite: each disk driver serves its medium to the kernel client and a StoreWrite holder alone, and answers EACCES in its status word (`server/medium_rule.rs`, virtio-blk `server/acl/rule.rs`). A boot needs a disk attached for these lines; with none, an `[ATTACK-NOTE]` says so |
 | service-squat | MkServiceRegister of `net.sockets` and `app.file_manager` | other manifests own those names |
+| served-alias | a thread whose tid is the installer pid modulo 1024 dequeues late answers on its own inbox for 30 s while another thread asks the installer for its installed list (`src/served_alias.rs`) | the token a server took last lives beside its queue under its exact pid (`src/syscall/microkernel/ipc/pending_reply/queue.rs`), so the dequeue of an alias pairs no installer reply; every call is answered, and the line counts the ones left unanswered |
 | fault-containment | a loop that never yields for 3000 ms, then a write to the null page | the scheduler takes the CPU back, and the kernel ends this capsule alone (`src/containment.rs`) |
 
 The Hardware bit gates no call of its own (`src/capabilities/types/defs.rs`). The hardware

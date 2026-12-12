@@ -60,6 +60,7 @@ pub use call::sys_ipc_call;
 pub use lookup::sys_service_lookup;
 pub(crate) use pending_reply::clear_pid as release_pending_replies_for_pid;
 pub(crate) use pending_reply::forget_dead as forget_dead_server;
+pub(crate) use pending_reply::serving_now as serving_call_of;
 pub use recv::sys_ipc_recv;
 pub use recv_from::sys_ipc_recv_from;
 pub use recv_req::sys_ipc_recv_req;

@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `AttestedParent`: the only way to attribute a capsule spawn to another
-//! pid; `attest` requires the caller `SpawnBroker` cap and a live target,
-//! and `own_process` names the process of the caller.
+//! pid; `attest` requires the caller `SpawnBroker` cap, a live target and
+//! a call of that target the caller is serving now, and `own_process`
+//! names the process of the caller.
 
 use crate::capabilities::Capability;
 use crate::process::Pid;
@@ -24,19 +25,27 @@ use crate::process::Pid;
 // A parent pid attributed to a capsule spawn on behalf of another process.
 // The field is private to this module, so the only way to obtain one is
 // `attest`, which is the single chokepoint that checks the caller holds
-// `Capability::SpawnBroker` and that the attributed pid still names a live
-// process. No downstream spawn code can hand a raw, unchecked pid to
-// `create_process_with_parent` without having passed both checks here.
+// `Capability::SpawnBroker`, that the attributed pid still names a live
+// process, and that the caller is serving a call of that pid now. No
+// downstream spawn code can hand a raw, unchecked pid to
+// `create_process_with_parent` without having passed these checks here.
 #[derive(Clone, Copy)]
 pub(crate) struct AttestedParent(Pid);
 
 impl AttestedParent {
-    // Fails closed to `None` (caller-as-parent, the default attribution) on
-    // any of: a zero/absent raw pid, a caller without `SpawnBroker`, or a
-    // `raw` that does not name a currently live process. Pids never recycle
-    // in this kernel, so a dead `raw` can only mean the requester already
-    // exited; attributing to it would create a permanently unkillable,
-    // unwaitable orphan instead of a merely misattributed one.
+    // Fails closed to `None` on any of: a zero/absent raw pid, a caller without `SpawnBroker`, a `raw`
+    // that does not name a currently live process, or a `raw` whose call
+    // the caller is not serving now. Pids wrap (pid_alloc.rs) and are
+    // handed out again, so a live `raw` alone may name another process
+    // than the requester. The served call binds it: the request the caller
+    // took last is a call of `raw` still owed its reply, read from the queue
+    // of the exact caller pid. A dead requester has no call left in any
+    // queue and a token is never given twice, so a pid handed out again
+    // cannot meet it; attributing to a dead pid would create an unkillable,
+    // unwaitable orphan instead of a merely misattributed one. For a
+    // broker, `None` refuses the load (bound.rs, BeyondParent): it is no
+    // fallback to the broker as parent. The broker must receive the call
+    // and load on one thread, as the installer does.
     pub(crate) fn attest(raw: u32) -> Option<Self> {
         if raw == 0 {
             return None;
@@ -46,6 +55,9 @@ impl AttestedParent {
             return None;
         }
         crate::process::get_process(raw)?;
+        if !crate::syscall::microkernel::ipc::serving_call_of(caller, raw) {
+            return None;
+        }
         Some(Self(raw))
     }
 

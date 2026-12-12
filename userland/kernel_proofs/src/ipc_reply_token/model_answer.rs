@@ -35,18 +35,23 @@ pub(super) enum Begun {
 impl Server {
     /// MkIpcReplyTo's first step; None is ENOENT.
     pub(super) fn begin(&mut self, request: u64) -> Option<Begun> {
-        let at = named_at(self.pending.iter(), request)?;
-        let e = self.pending.get_mut(at)?;
+        let calls = &mut self.queue()?.calls;
+        let at = named_at(calls.iter(), request)?;
+        let e = calls.get_mut(at)?;
         if take(e) {
             return Some(Begun::Owed(e.inbox.clone(), e.token));
         }
-        self.pending.remove(at);
+        calls.remove(at);
+        self.tidy();
         Some(Begun::GivenUp)
     }
 
     /// Its last: delivered or not, the entry goes.
     pub(super) fn finish(&mut self, request: u64) {
-        done(&mut self.pending, request);
+        if let Some(q) = self.queue() {
+            done(&mut q.calls, request);
+        }
+        self.tidy();
     }
 
     /// A whole MkIpcReplyTo that delivers: the caller's inbox and token,
@@ -59,6 +64,9 @@ impl Server {
 
     /// The caller of `token` stops waiting.
     pub(super) fn give_up(&mut self, token: u64) -> GiveUp {
-        mark_given_up(self.pending.iter_mut(), token)
+        match self.queue() {
+            Some(q) => mark_given_up(q.calls.iter_mut(), token),
+            None => GiveUp::Gone,
+        }
     }
 }
