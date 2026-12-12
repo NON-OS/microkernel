@@ -21,7 +21,15 @@
 //! the frames of the test and of the code under test were cut out of it
 //! (benchmark project 42-todo-api, attempt six). A frame of the library
 //! keeps its line `>`, its error lines `E` and the line that names its file;
-//! the frames of the test and of the code are kept whole.
+//! the frames of the test and of the code are kept whole. A test that runs
+//! past its time has the stack of each thread printed (faulthandler): each
+//! keeps the call it waits in and its frames outside the library, and each
+//! thread is written `0x?`, as its id differs from one run to the next.
+
+use std::borrow::Cow;
+
+/// How a printed stack opens the stack of each thread.
+const THREAD: [&str; 2] = ["Thread 0x", "Current thread 0x"];
 
 /// `output` with the source and locals of each pytest frame in a file of
 /// the Python library left out.
@@ -35,8 +43,33 @@ pub fn library(output: &str) -> String {
             start = end + 1;
         }
     }
+    stacks(&lines, &mut keep);
     let kept = lines.iter().zip(keep).filter(|(_, k)| *k);
-    kept.map(|(l, _)| format!("{l}\n")).collect()
+    kept.map(|(l, _)| format!("{}\n", thread(l))).collect()
+}
+
+/// Marks each line `  File "path", line N in f` of a printed stack whose
+/// file is in the library, or frozen in the interpreter, but the first of
+/// its thread: the call the thread waits in.
+fn stacks(lines: &[&str], keep: &mut [bool]) {
+    let mut first = false;
+    for (k, l) in lines.iter().enumerate() {
+        if THREAD.iter().any(|h| l.starts_with(h)) {
+            first = true;
+        } else if let Some(rest) = l.strip_prefix("  File \"") {
+            let path = rest.split('"').next().unwrap_or_default();
+            let ours = !(of_library(path) || path.starts_with("<frozen"));
+            keep[k] = std::mem::take(&mut first) || ours;
+        }
+    }
+}
+
+/// `line` with the id of the thread it opens, if it opens one, written `0x?`.
+fn thread(line: &str) -> Cow<'_, str> {
+    let opens = THREAD.into_iter().find(|h| line.starts_with(h));
+    let Some(head) = opens else { return line.into() };
+    let rest = line[head.len()..].trim_start_matches(|c: char| c.is_ascii_hexdigit());
+    format!("{head}?{rest}").into()
 }
 
 /// Marks the lines of `chunk`, the lines between two frame rules, that
