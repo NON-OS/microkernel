@@ -27,7 +27,7 @@ pub use tool_spawn::prepare;
 /// `linux`, which the kernel runs itself (`tool.linux`), the first-party
 /// tools the kernel's registry names itself (`recon-probe`), and the test
 /// tools of a development image (src/userspace/tool_capsules/dev_tools.rs,
-/// lang_tests.rs and compiled_tests.rs);
+/// lang_tests.rs, beam_tests.rs and compiled_tests.rs);
 /// terminal_line_proofs checks all four, so a name on this list always has a
 /// program behind it in an image built with that program.
 pub const TOOLS: &[(&[u8], &[u8])] = &[
@@ -43,7 +43,7 @@ pub const TOOLS: &[(&[u8], &[u8])] = &[
     /* CPython 3.14 on the NONOS C library (userland/nonos_cpython). */
     (b"cpython", b"cpython"),
     /* Development images only: the kernel registers these (dev_tools.rs,
-     * lang_tests.rs, compiled_tests.rs). */
+     * lang_tests.rs, beam_tests.rs, compiled_tests.rs). */
     (b"wasm", b"wasm"),
     (b"test262", b"test262"),
     (b"libcxx-test", b"libcxx-test"),
@@ -60,6 +60,7 @@ pub const TOOLS: &[(&[u8], &[u8])] = &[
     (b"rustc-test", b"rustc-test"),
     (b"go-std", b"go-std"),
     (b"haskell-test", b"haskell-test"),
+    (b"elixir-test", b"elixir-test"),
     /* Not a crates.io tool: the Linux personality, running a Linux program. */
     (b"linux", b"linux"),
     /* First-party: the scope-checked HTTP probe, built from this tree. */

@@ -69,7 +69,8 @@ authority.
 
 - `make target/upstream-erlang-test/bin/erlang-test`, or the Nix build of
   a development image with `nonos-capsule-erlang-test`
-  (`upstream.erlang-test` in `tools/nix/capsules.nix`).
+  (`upstream.erlang-test` in `tools/nix/capsules.nix`, its recipe in
+  `tools/nix/beam-test.nix`).
 - On the build machine: `userland/nonos_erlang/test/run.sh` checks the
   programs, the refusals and the suite, `userland/nonos_erlang/suite/check.sh`
   the runner, and `userland/nonos_erlang/suite/host.sh` writes the Linux

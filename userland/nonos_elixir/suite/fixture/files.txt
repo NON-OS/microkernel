@@ -1,0 +1,10 @@
+# The list of the fixture of check.sh.
+run pass_test.exs
+run fail_test.exs
+skip absent_test.exs: left out by the list
+run part_test.exs
+part part_test.exs 11: left out by the list
+run broken_test.exs
+run sub/halt_test.exs
+run sub/setup_test.exs
+run sub/slow_test.exs

@@ -16,7 +16,7 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """Every tool the kernel embeds is there under the prebuilt set of the flake.
 
-src/userspace/tool_capsules/apps.rs include_bytes each tool from
+The lists of src/userspace/tool_capsules include_bytes each tool from
 target/upstream-<bin>/bin/<bin>. A lane that sets NONOS_CAPSULE_BINS takes
 the binary of each capsule from the set of the flake instead, so make builds no file
 at that path. nonos-mk/capsule.mk lists each such tool in
@@ -33,10 +33,7 @@ import glob
 import re
 import sys
 
-REGISTRY = "src/userspace/tool_capsules/apps.rs"
-DEV_TOOLS = "src/userspace/tool_capsules/dev_tools.rs"
-LANG_TESTS = "src/userspace/tool_capsules/lang_tests.rs"
-COMPILED_TESTS = "src/userspace/tool_capsules/compiled_tests.rs"
+REGISTRY = "src/userspace/tool_capsules"
 TEMPLATE = "nonos-mk/capsule.mk"
 BUILD = "mk/20-build.mk"
 EMBEDDED = re.compile(r'"\.\./\.\./\.\./target/upstream-([\w-]+)/bin/([\w-]+)"')
@@ -107,8 +104,8 @@ def self_test():
 def main():
     if "--self-test" in sys.argv:
         return self_test()
-    registry = open(REGISTRY).read() + open(DEV_TOOLS).read() + open(LANG_TESTS).read()
-    registry += open(COMPILED_TESTS).read()
+    # Every list file of the registry, so a new one is read without naming it here.
+    registry = "".join(open(p).read() for p in sorted(glob.glob(f"{REGISTRY}/*.rs")))
     bad = problems(registry, capsules(), open(TEMPLATE).read(), open(BUILD).read())
     for b in bad:
         print(f"prebuilt-embeds: {b}", file=sys.stderr)

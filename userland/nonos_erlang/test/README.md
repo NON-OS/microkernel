@@ -33,7 +33,8 @@ session id, which the public text of NONOS does not carry (its 20 cases,
 node, use the network or start a port program, and four of its suites
 (`bif_SUITE`, `code_SUITE`, `multi_load_SUITE`, `zzz_SUITE`) have the names
 of suites of `erts/emulator/test`, which one code path cannot hold both
-of. No Elixir is built (`../README.md`), so no ExUnit case runs.
+of. No ExUnit case runs here; the tests of Elixir are `elixir-test`
+(`../../nonos_elixir/README.md`).
 
 A case is left out when a function it reaches by name, through the
 functions of its suite and its init and end functions, meets the first of

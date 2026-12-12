@@ -1,0 +1,141 @@
+# Made by python3 -m nonos_elixir.select (tools/nonos_elixir/select.py).
+run access_test.exs
+run agent_test.exs
+run application_test.exs
+run atom_test.exs
+run base_test.exs
+run bitwise_test.exs
+run calendar/date_range_test.exs
+run calendar/date_test.exs
+run calendar/datetime_test.exs
+run calendar/duration_test.exs
+run calendar/iso_test.exs
+run calendar/naive_datetime_test.exs
+run calendar/time_test.exs
+run calendar_test.exs
+run changelog_test.exs
+run code_formatter/calls_test.exs
+run code_formatter/comments_test.exs
+run code_formatter/containers_test.exs
+run code_formatter/general_test.exs
+run code_formatter/integration_test.exs
+run code_formatter/literals_test.exs
+run code_formatter/migration_test.exs
+run code_formatter/operators_test.exs
+run code_fragment_test.exs
+run code_identifier_test.exs
+run code_normalizer/formatted_ast_test.exs
+run code_normalizer/quoted_ast_test.exs
+run code_test.exs
+run collectable_test.exs
+run config/provider_test.exs
+run config/reader_test.exs
+run config_test.exs
+run dynamic_supervisor_test.exs
+run enum_test.exs
+run exception_test.exs
+run file/stream_test.exs
+run file_test.exs
+part file_test.exs 898: uses the network (:gen_tcp, line 908)
+run float_test.exs
+run function_test.exs
+run gen_server_test.exs
+run inspect/algebra_test.exs
+run inspect_test.exs
+part inspect_test.exs 277: starts a program or a port: NONOS starts no process from here (System.cmd, line 287)
+run integer_test.exs
+run io/ansi/docs_test.exs
+run io/ansi_test.exs
+run io_test.exs
+run json_test.exs
+run kernel/alias_test.exs
+run kernel/binary_test.exs
+run kernel/charlist_test.exs
+skip kernel/cli_test.exs: starts a program or a port: NONOS starts no process from here (elixir, line 209)
+run kernel/comprehension_test.exs
+run kernel/defaults_test.exs
+run kernel/deprecated_test.exs
+run kernel/diagnostics_test.exs
+run kernel/dialyzer_test.exs
+run kernel/docs_test.exs
+run kernel/errors_test.exs
+run kernel/expansion_test.exs
+run kernel/fn_test.exs
+run kernel/guard_test.exs
+run kernel/impl_test.exs
+run kernel/import_test.exs
+run kernel/lexical_tracker_test.exs
+run kernel/macros_test.exs
+run kernel/overridable_test.exs
+run kernel/parallel_compiler_test.exs
+run kernel/parser_test.exs
+run kernel/quote_test.exs
+run kernel/raise_test.exs
+run kernel/sigils_test.exs
+run kernel/special_forms_test.exs
+run kernel/string_tokenizer_test.exs
+run kernel/tracers_test.exs
+run kernel/warning_test.exs
+run kernel/with_test.exs
+run kernel_test.exs
+run keyword_test.exs
+run list/chars_test.exs
+run list_test.exs
+run macro/env_test.exs
+run macro_test.exs
+run map_set_test.exs
+run map_test.exs
+run module/types/descr_test.exs
+run module/types/expr_test.exs
+run module/types/helpers_test.exs
+run module/types/infer_test.exs
+run module/types/integration_test.exs
+run module/types/map_test.exs
+run module/types/pattern_test.exs
+run module_test.exs
+run option_parser_test.exs
+run partition_supervisor_test.exs
+run path_test.exs
+run port_test.exs
+part port_test.exs 10: uses the network (:gen_udp, line 11)
+run process_test.exs
+run protocol/consolidation_test.exs
+run protocol_test.exs
+run range_test.exs
+run record_test.exs
+run regex_test.exs
+run registry/duplicate_test.exs
+run registry/unique_test.exs
+run registry_test.exs
+run stream_test.exs
+run string/chars_test.exs
+run string_io_test.exs
+run string_test.exs
+run supervisor_test.exs
+run system_test.exs
+part system_test.exs 49: starts a program or a port: NONOS starts no process from here (elixir, line 50)
+part system_test.exs 91: starts a program or a port: NONOS starts no process from here (System.cmd, line 92)
+part system_test.exs 97: starts a program or a port: NONOS starts no process from here (System.cmd, line 98)
+part system_test.exs 106: starts a program or a port: NONOS starts no process from here (System.cmd, line 107)
+part system_test.exs 110: starts a program or a port: NONOS starts no process from here (System.cmd, line 121)
+part system_test.exs 126: starts a program or a port: NONOS starts no process from here (System.cmd, line 136)
+part system_test.exs 144: starts a program or a port: NONOS starts no process from here (System.shell, line 145)
+part system_test.exs 148: starts a program or a port: NONOS starts no process from here (System.shell, line 158)
+part system_test.exs 165: starts a program or a port: NONOS starts no process from here (System.cmd, line 166)
+part system_test.exs 169: starts a program or a port: NONOS starts no process from here (System.cmd, line 180)
+part system_test.exs 183: starts a program or a port: NONOS starts no process from here (System.cmd, line 196)
+part system_test.exs 200: starts a program or a port: NONOS starts no process from here (System.cmd, line 202)
+part system_test.exs 210: starts a program or a port: NONOS starts no process from here (System.cmd, line 220)
+part system_test.exs 228: starts a program or a port: NONOS starts no process from here (System.shell, line 229)
+part system_test.exs 232: starts a program or a port: NONOS starts no process from here (System.shell, line 233)
+part system_test.exs 236: starts a program or a port: NONOS starts no process from here (System.shell, line 237)
+part system_test.exs 242: starts a program or a port: NONOS starts no process from here (System.shell, line 243)
+part system_test.exs 246: starts a program or a port: NONOS starts no process from here (System.shell, line 247)
+part system_test.exs 250: starts a program or a port: NONOS starts no process from here (System.shell, line 259)
+part system_test.exs 281: starts a program or a port: NONOS starts no process from here (System.cmd, line 289)
+run task/supervisor_test.exs
+run task_test.exs
+run tuple_test.exs
+run typespec_test.exs
+run uri_test.exs
+run version_test.exs

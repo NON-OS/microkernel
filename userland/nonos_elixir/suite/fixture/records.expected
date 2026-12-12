@@ -1,0 +1,41 @@
+== first
+RUN 0 pass_test.exs
+PASS pass_test.exs (4 tests, 1 excluded, 1 skipped)
+RUN 1 fail_test.exs
+FAIL fail_test.exs (2 of 3 tests failed: test does not hold; test raises)
+SKIP absent_test.exs: left out by the list
+RUN 3 part_test.exs
+PASS part_test.exs (2 tests, 1 excluded, 0 skipped)
+RUN 4 broken_test.exs
+FAIL broken_test.exs (the file does not compile: test/elixir/broken_test.exs: cannot compile module Fixture.BrokenTest (errors have been logged))
+RUN 5 sub/halt_test.exs
+status 3
+== resume
+CRASH sub/halt_test.exs (it ended the emulator or was stopped)
+RUN 6 sub/setup_test.exs
+FAIL sub/setup_test.exs (1 of 1 tests failed: test never runs; setup_all of Fixture.SetupTest)
+RUN 7 sub/slow_test.exs
+TIMEOUT sub/slow_test.exs (still running after 10 s)
+status 1
+== timeout
+SUMMARY total 8 pass 2 fail 3 crash 1 timeout 1 skip 1
+status 1
+== again
+SUMMARY already complete in this boot
+status 0
+== from
+RUN 4 broken_test.exs
+FAIL broken_test.exs (the file does not compile: test/elixir/broken_test.exs: cannot compile module Fixture.BrokenTest (errors have been logged))
+RUN 5 sub/halt_test.exs
+status 3
+== past
+SUMMARY total 8 pass 0 fail 0 crash 0 timeout 0 skip 0
+status 0
+== batch
+RUN 0 pass_test.exs
+PASS pass_test.exs (4 tests, 1 excluded, 1 skipped)
+BATCH stops before 1 fail_test.exs: run elixir-test resume
+status 0
+== usage
+elixir-test: usage: elixir-test [resume | N], N from 0 to 8
+status 2

@@ -4,7 +4,7 @@
 
 //! The MkToolRun bound over a test tool of a development image, which asks the
 //! optional Debug its manifest offers (SANDBOX_CAPS | serial_debug_cap(), in
-//! tool_capsules/dev_tools.rs, lang_tests.rs and compiled_tests.rs). The
+//! tool_capsules/dev_tools.rs, lang_tests.rs, beam_tests.rs and compiled_tests.rs). The
 //! Terminal is a launcher and runs it; a caller holding neither Debug nor
 //! SpawnWindow is now refused it, where in a kernel without
 //! capsule-serial-debug it was run. Refused, never narrowed: the tool never
