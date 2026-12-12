@@ -14310,6 +14310,58 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.KvWrite.shares_refines",
+  "file": "NonosExtraction/KvWriteBaseRefinement.lean",
+  "area": "Kv",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.KvWrite.take_refines",
+  "file": "NonosExtraction/KvWriteBaseRefinement.lean",
+  "area": "Kv",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.KvWrite.write_isolated_rust",
+  "file": "NonosExtraction/KvIsolateRefinement.lean",
+  "area": "Kv",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.KvWrite.write_refines",
+  "file": "NonosExtraction/KvIsolateRefinement.lean",
+  "area": "Kv",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.LabNetRefinement.lab_keeps",
   "file": "NonosExtraction/LabNetRefinement.lean",
   "area": "Lab",

@@ -3051,7 +3051,11 @@
   "file": "Formal/Thought/KvRun.lean",
   "tier": "model",
   "code": [
-   "src/thought/kv"
+   "fork.rs",
+   "free.rs",
+   "src/thought/kv",
+   "types.rs",
+   "write.rs"
   ],
   "differential": "scripts/kv_diff.sh",
   "hypotheses": [],
@@ -3062,7 +3066,11 @@
   "file": "Formal/Thought/KvRun.lean",
   "tier": "model",
   "code": [
-   "src/thought/kv"
+   "fork.rs",
+   "free.rs",
+   "src/thought/kv",
+   "types.rs",
+   "write.rs"
   ],
   "differential": "scripts/kv_diff.sh",
   "hypotheses": [
@@ -3078,7 +3086,11 @@
   "file": "Formal/Thought/KvRun.lean",
   "tier": "model",
   "code": [
-   "src/thought/kv"
+   "fork.rs",
+   "free.rs",
+   "src/thought/kv",
+   "types.rs",
+   "write.rs"
   ],
   "differential": "scripts/kv_diff.sh",
   "hypotheses": [],
@@ -3131,7 +3143,11 @@
   "file": "Formal/Thought/KvRun.lean",
   "tier": "model",
   "code": [
-   "src/thought/kv"
+   "fork.rs",
+   "free.rs",
+   "src/thought/kv",
+   "types.rs",
+   "write.rs"
   ],
   "differential": "scripts/kv_diff.sh",
   "hypotheses": [],

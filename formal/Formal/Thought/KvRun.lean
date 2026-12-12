@@ -22,8 +22,9 @@ Fork isolation over every reachable state of the page rule (F-14, TH-6).
   leaves every page of the pool on the free list, each once;
 - a_copy_happens: the statements are not empty.
 
-Out of scope (the row stays partial): that the Rust is this model (no kernel
-caller of src/thought/kv on main); the page copy the caller makes; the
+The Rust write is this write (verification/extraction, KvWriteRefinement).
+Out of scope (the row stays partial): fork, append and release over the
+Rust; a kernel caller (none on main); the page copy the caller makes; the
 timings of TH-1 and TH-3.
 -/
 import Formal.Thought.KvRun.Release
@@ -81,7 +82,8 @@ theorem write_isolated {s s' : St} {j i : Nat} {w : W} (I : Inv s) (h : write s 
             simp [List.getElem?_set, jl]
           · have il : i < t.length := (List.getElem?_eq_some_iff.mp hp).1
             show q ∈ t.set i q
-            exact List.mem_of_getElem? (l := t.set i q) (n := i) (by simp [List.getElem?_set, il])
+            have g : (t.set i q)[i]? = some q := by simp [List.getElem?_set, il]
+            exact List.mem_of_getElem? g
 
 theorem reach_isolated {s s' : St} {j i : Nat} {w : W} (r : Reach s) (h : write s j i = .ok (s', w)) :
     ∀ k, k ≠ j → ∀ b, s'.ts[k]? = some b → w.dst ∉ b :=
