@@ -6,30 +6,51 @@ what is excluded. None of the contracts has been audited.
 ## In scope
 
 Every file in `nox/vyper/src`, compiled with the Vyper release pinned in
-`nox/vyper/compiler.lock` (0.4.3, by wheel hash):
+`nox/vyper/compiler.lock` (0.4.3, by wheel hash). `tools/audit_scope.py`
+writes the table below from the tree: each file is in exactly one area,
+and its lines are counted with `wc -l`. A module used by several
+contracts is counted in the area of the one it was written for
+(`nox_flow.vy` under the settlement; the bond, the jury, the registry,
+the proof bounty and the chunk escrow use it too, and the chunk escrow
+uses `settle_ledger.vy`, `settle_pools.vy` and `fee_split.vy`).
 
+<!-- audit_scope.py: begin -->
 | Area | Files | Lines |
 |---|---|---:|
-| STARK verifier | `NoxV4Verifier.vy`, `NoxV4Openings.vy`, `v4_*.vy` | 1,182 |
-| quote check | `NoxQuoteCheck.vy`, `bond_tpm.vy`, `bond_blake3.vy` | 368 |
-| machine bond | `NoxMachineBond.vy`, `bond_state.vy`, `bond_admit.vy`, `bond_exit.vy`, `bond_slash.vy`, `bond_reward.vy`, `bond_draw.vy` | 1,250 |
-| settlement | `NoxWorkSettlement.vy`, `settle_*.vy`, `fee_split.vy`, `nox_flow.vy`, `channel_vouchers.vy`, `eip712_sig.vy` | 1,627 |
-| jury | `NoxJury.vy`, `jury_*.vy` | 752 |
-| release registry | `NoxReleaseRegistry.vy`, `registry_*.vy` | 484 |
-| shielded pool | `NoxShieldPool.vy`, `shield_*.vy` | 397 |
+| STARK verifier | `NoxV4Openings.vy`, `NoxV4Verifier.vy`, `v4_compose.vy`, `v4_decode.vy`, `v4_deep.vy`, `v4_fri.vy`, `v4_header.vy`, `v4_merkle.vy`, `v4_program.vy`, `v4_transcript.vy`, `v4_trees.vy` | 1,181 |
+| quote check | `NoxQuoteCheck.vy`, `bond_blake3.vy`, `bond_tpm.vy` | 368 |
+| machine bond | `NoxMachineBond.vy`, `bond_admit.vy`, `bond_draw.vy`, `bond_exit.vy`, `bond_reward.vy`, `bond_slash.vy`, `bond_state.vy` | 1,899 |
+| settlement | `NoxWorkSettlement.vy`, `channel_vouchers.vy`, `eip712_sig.vy`, `fee_split.vy`, `nox_flow.vy`, `settle_bounties.vy`, `settle_bounty_close.vy`, `settle_channel_views.vy`, `settle_channels.vy`, `settle_disputes.vy`, `settle_ledger.vy`, `settle_listings.vy`, `settle_orders.vy`, `settle_pools.vy` | 1,817 |
+| jury | `NoxJury.vy`, `block_mix.vy`, `jury_appeal.vy`, `jury_draw.vy`, `jury_seats.vy`, `jury_state.vy`, `jury_verdict.vy`, `jury_votes.vy` | 988 |
+| TPM challenge | `NoxTpmChallenge.vy`, `tpm_audit.vy`, `tpm_challenges.vy`, `tpm_state.vy` | 347 |
+| release registry | `NoxReleaseRegistry.vy`, `registry_anchors.vy`, `registry_challenges.vy`, `registry_state.vy` | 529 |
+| listing registry | `NoxListingRegistry.vy` | 178 |
+| proof anchor | `NoxProofAnchor.vy` | 61 |
+| shielded pool | `NoxShieldPool.vy`, `shield_payout.vy`, `shield_record.vy`, `shield_ring.vy`, `shield_spend.vy`, `shield_statement.vy` | 406 |
 | chunk escrow | `NoxChunkEscrow.vy`, `NoxDepositForwarder.vy`, `escrow_chunk.vy` | 617 |
-| proof bounty | `NoxProofBounty.vy`, `proof_*.vy` | 742 |
-| interfaces | `*.vyi` | 597 |
+| proof bounty | `NoxProofBounty.vy`, `proof_claims.vy`, `proof_judging.vy`, `proof_seal.vy`, `proof_state.vy` | 756 |
+| interfaces | `INoxBountyBond.vyi`, `INoxBountyJury.vyi`, `INoxJuryBond.vyi`, `INoxJuryOpen.vyi`, `INoxMachineBond.vyi`, `INoxRegistryBond.vyi`, `INoxTpmBond.vyi`, `INoxV4Openings.vyi`, `IVerdictSink.vyi` | 806 |
+| all | 76 files | 9,953 |
 
-Each count is `cat FILES | wc -l` run in `src/` over the files of its row.
-`nox_flow.vy` is counted once, under the settlement, and is also used by
-the bond, the jury, the registry, the proof bounty and the chunk escrow;
-the chunk escrow also uses `settle_ledger.vy`, `settle_pools.vy` and
-`fee_split.vy`, counted under the settlement.
+The sha256 of `docs/audit-freeze.sha256` is `5ae4e8b7a87ca0085b4de40b1ca3e6be69c15ee9bf72843022fc31c0dd60f0dd`.
+<!-- audit_scope.py: end -->
+
+## The freeze
+
+`docs/audit-freeze.sha256` holds the sha256 of every file of the set. An
+auditor checks a tree against it from `nox/vyper`:
+
+```sh
+sha256sum -c docs/audit-freeze.sha256
+python3 -I tools/audit_scope.py --check
+```
+
+The second fails when the table or the freeze no longer match the
+sources, so a change to the audited set shows in the diff of this page.
 
 Also in scope:
 
-- `tools/deploy_plan.py`: the ten creation transactions, the token
+- `tools/deploy_plan.py`: the thirteen creation transactions, the token
   checks (decimals, supply bound, final implementation against
   `tools/final_token_pin.json`) and the read-only self-check.
 - `tools/shield_plan.py`: the creation transaction of the shielded pool and
@@ -47,7 +68,10 @@ Also in scope:
 5. Can a machine bond on, or stay active on, a release that is neither a
    genesis release within 180 days nor reproduced?
 6. Can jury seats be bought, predicted or replayed beyond what
-   `threat-model.md` states?
+   `threat-model.md` states? In particular, can anyone but the
+   proposer of the slot before a draw or audit seed block choose its
+   seed, or make a draw or audit take a header that is not that of the
+   block (`block_mix.vy`)?
 7. Does any rounding pay out more than was set aside?
 8. Does the shielded pool pay out more than was deposited for any asset,
    or accept a nullifier twice?
@@ -85,5 +109,8 @@ Also in scope:
 - The kernel, the TPM firmware, the Rust prover and verifier, and the
   wallet. The OS encoder of bond calls
   (`userland/nonos_nox_work/src/bond_calls.rs`) is held to the compiled
-  ABI by `tests/test_bond_calls.py`.
+  ABI by `tests/test_bond_calls.py`, and its jury calls and seed plan
+  (`jury_calls.rs`, `jury_plan.rs`) and header encoder
+  (`userland/nonos_eth_rpc/src/block_header.rs`) by `tests/test_jury_calls.py`
+  and `tests/test_block_mix.py`.
 - Front ends, RPC providers and the chain itself.

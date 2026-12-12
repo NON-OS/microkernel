@@ -13,7 +13,7 @@ python3 -I tools/check_reentrancy.py src/*.vy
 ```
 
 Each parses every file with the parser of the pinned compiler and exits 1 on a
-finding; on the current sources each prints `62 files, 0 findings`.
+finding; on the current sources each prints `67 files, 0 findings`.
 
 `check_no_privilege.py` refuses `selfdestruct`, a code-deploying builtin,
 `tx.origin`, a `raw_call` other than a literal static call or a bounded
@@ -31,6 +31,8 @@ without `@nonreentrant` that reaches an `extcall`, a `send` or a non-static
 `raw_call`, directly, through an internal function or through a module.
 `tests/test_no_privilege.py` and `tests/test_reentrancy_check.py` show
 each checker refusing the patterns it names.
+`tools/audit_scope.py --check` holds the scope table and the freeze of
+`audit-scope.md` to the sources (`tests/test_audit_scope.py`).
 
 ## Test suites
 
