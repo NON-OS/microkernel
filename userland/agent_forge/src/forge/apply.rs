@@ -83,14 +83,14 @@ pub fn apply<E: Engine>(
             Err(k) => done.miss(p.path, k, &p.hunks[k].0, &w.sealed),
         }
     }
-    Ok(done)
+    super::carried::carried(w, (i, n), wt, answer, done)
 }
 
 /// Makes room for a file at `at`. A task may name a file as what it writes;
 /// the worktree made an empty folder there for the box to bind, and the
 /// file takes its place. A folder with anything in it stays, and the write
 /// fails.
-fn room(at: &Path) -> std::io::Result<()> {
+pub(super) fn room(at: &Path) -> std::io::Result<()> {
     at.parent().map(fs::create_dir_all).transpose()?;
     if at.is_dir() {
         fs::remove_dir(at)?;
@@ -99,7 +99,7 @@ fn room(at: &Path) -> std::io::Result<()> {
 }
 
 /// Whether the task may write `path`; a refusal is recorded and fed.
-fn allowed<E: Engine>(
+pub(super) fn allowed<E: Engine>(
     w: &mut Work<E>,
     (i, n): (u16, u16),
     path: &str,
