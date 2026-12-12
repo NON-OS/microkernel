@@ -27,22 +27,14 @@ as `valid_token` is how twenty-five hardware gates were published as open.
 import re
 from pathlib import Path
 
+from syscall_caps_combine import combine, gate, predicate
+
 CHECK_DIRS = (Path("src/syscall/caps/checks"), Path("src/capabilities/token/types"))
 ARM_RE = re.compile(r"((?:\s*\|?\s*SyscallNumber::\w+)+)\s*=>\s*(.*?)(?=\n\s*(?:/\*|//|SyscallNumber::|\|\s*SyscallNumber::|\}\)|$))", re.S)
 VARIANT_RE = re.compile(r"SyscallNumber::(\w+)")
 PRED_RE = re.compile(r"can_(\w+)\(\)|Capability::(\w+)")
 DEF_RE = re.compile(r"pub fn (can_\w+)\(&self\) -> bool \{(.*?)\n    \}", re.S)
 CAP_RE = re.compile(r"Capability::(\w+)")
-OPEN = ("all", frozenset({"valid_token"}))
-
-
-def gate(caps, joined_by_or):
-    """A set of capabilities as the ABI would publish it."""
-    if not caps:
-        return OPEN
-    if len(caps) == 1 or not joined_by_or:
-        return ("all", frozenset(caps))
-    return ("any", frozenset(caps))
 
 
 def predicates(root):
@@ -51,11 +43,7 @@ def predicates(root):
     for d in CHECK_DIRS:
         for p in sorted((root / d).rglob("*.rs")):
             for name, body in DEF_RE.findall(p.read_text()):
-                caps = set(CAP_RE.findall(body))
-                if "||" in body and "&&" in body.replace("&& self.is_valid()", ""):
-                    out[name] = ("mixed", frozenset(caps))
-                else:
-                    out[name] = gate(caps, "||" in body)
+                out[name] = predicate(body, set(CAP_RE.findall(body)))
     return out
 
 
@@ -75,24 +63,13 @@ def demanded(root, cap_table_dir):
             else:
                 problems.append(f"{'/'.join(variants)} is gated on can_{can}, which no "
                                 f"predicate file defines")
-        found = _combine(parts, "||" in expr)
+        found, why = combine(parts, expr)
         if found is None:
-            problems.append(f"{'/'.join(variants)} combines gates the ABI cannot express")
+            problems.append(f"{'/'.join(variants)} {why}")
             continue
         for variant in variants:
             out[variant] = found
     return out, problems
-
-
-def _combine(parts, joined_by_or):
-    """One gate from an arm's parts, or None when it mixes all-of and any-of."""
-    if not parts:
-        return OPEN
-    if len(parts) == 1:
-        return None if parts[0][0] == "mixed" else parts[0]
-    if any(kind != "all" for kind, _ in parts) or joined_by_or:
-        return None
-    return ("all", frozenset().union(*(s for _, s in parts)))
 
 
 def published(sections):

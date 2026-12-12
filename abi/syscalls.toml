@@ -1348,7 +1348,7 @@ args = [{name="out_ptr",type="u64",dir="out"},{name="out_len",type="u64",dir="in
 ret  = {type="i64"}
 [desc.MENR]
 nr   = 0x524E454D
-caps = ["DeviceSecret"]
+caps_any = ["DeviceSecret", "Enrol"]
 args = [{name="op",type="u64",dir="in"},{name="kind",type="u64",dir="in"},{name="in_ptr",type="u64",dir="in"},{name="in_len",type="u64",dir="in"},{name="out_ptr",type="u64",dir="out"},{name="out_len",type="u64",dir="in"}]
 ret  = {type="i64"}
 [desc.MDRC]
