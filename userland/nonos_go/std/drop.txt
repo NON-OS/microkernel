@@ -1,0 +1,10 @@
+# Tests go-std does not list, on NONOS and in the Linux reference alike:
+# PACKAGE TEST REASON. Each holds a fact of go test that one program of
+# many packages changes, measured on the Linux reference.
+internal/reflectlite TestImportPath its external tests are the package internal/reflectlite/nonosx, not internal/reflectlite_test
+internal/reflectlite TestNames its external tests are the package internal/reflectlite/nonosx, not internal/reflectlite_test
+io/ioutil TestReadDir it lists the directory of package io, of which go-std carries only what the tests of io/ioutil name
+reflect TestFieldPkgPath its external tests are the package reflect/nonosx, not reflect_test
+reflect TestImportPath its external tests are the package reflect/nonosx, not reflect_test
+reflect TestIssue50208 its external tests are the package reflect/nonosx, not reflect_test
+reflect TestMethodPkgPath its external tests are the package reflect/nonosx, not reflect_test

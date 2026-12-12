@@ -58,6 +58,7 @@ pub const TOOLS: &[(&[u8], &[u8])] = &[
     (b"erlang-test", b"erlang-test"),
     (b"cc-test", b"cc-test"),
     (b"rustc-test", b"rustc-test"),
+    (b"go-std", b"go-std"),
     /* Not a crates.io tool: the Linux personality, running a Linux program. */
     (b"linux", b"linux"),
     /* First-party: the scope-checked HTTP probe, built from this tree. */

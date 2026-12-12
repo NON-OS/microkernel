@@ -1,0 +1,454 @@
+SKIP compress/gzip: needs the network
+SKIP context: needs the network
+SKIP crypto/tls: needs the network
+SKIP crypto/x509: needs the network
+SKIP debug/buildinfo: starts a process: go-std is one program and holds no process spawn
+SKIP debug/elf: starts a process: go-std is one program and holds no process spawn
+SKIP debug/gosym: starts a process: go-std is one program and holds no process spawn
+SKIP debug/pe: starts a process: go-std is one program and holds no process spawn
+SKIP embed: its tests embed files of another directory, which the moved test files do not reach
+SKIP embed/internal/embedtest: its tests embed files beside them other than testdata, which the moved test files do not reach
+SKIP encoding/json: needs the network
+SKIP encoding/json/v2: starts a process: go-std is one program and holds no process spawn
+SKIP expvar: needs the network
+SKIP flag: starts a process: go-std is one program and holds no process spawn
+SKIP go/build: its TestMain asks the source tree of GOROOT, which go-std does not carry
+SKIP go/importer: its TestMain asks the source tree of GOROOT, which go-std does not carry
+SKIP go/internal/gccgoimporter: starts a process: go-std is one program and holds no process spawn
+SKIP go/internal/gcimporter: starts a process: go-std is one program and holds no process spawn
+SKIP go/internal/srcimporter: its TestMain asks the source tree of GOROOT, which go-std does not carry
+SKIP go/types: its TestMain asks the source tree of GOROOT, which go-std does not carry
+SKIP internal/coverage/cfile: starts a process: go-std is one program and holds no process spawn
+SKIP internal/cpu: starts a process: go-std is one program and holds no process spawn
+SKIP internal/godebug: starts a process: go-std is one program and holds no process spawn
+SKIP internal/godebugs: starts a process: go-std is one program and holds no process spawn
+SKIP internal/nettest: needs the network
+SKIP internal/platform: starts a process: go-std is one program and holds no process spawn
+SKIP internal/runtime/wasitest: needs the network
+SKIP internal/syscall/nonos: the system-call layer of the port, built for nonos alone: Linux has no reference to compare
+SKIP internal/zstd: starts a process: go-std is one program and holds no process spawn
+SKIP log: starts a process: go-std is one program and holds no process spawn
+SKIP log/slog: starts a process: go-std is one program and holds no process spawn
+SKIP log/syslog: needs the network
+SKIP math/big: starts a process: go-std is one program and holds no process spawn
+SKIP math/big/internal/asmgen: it compares what it generates with the assembly two directories up, a path built at run time that go-std does not carry
+SKIP mime/quotedprintable: starts a process: go-std is one program and holds no process spawn
+SKIP net: needs the network
+SKIP net/http: needs the network
+SKIP net/http/cgi: needs the network
+SKIP net/http/cookiejar: needs the network
+SKIP net/http/fcgi: needs the network
+SKIP net/http/httptest: needs the network
+SKIP net/http/httptrace: needs the network
+SKIP net/http/httputil: needs the network
+SKIP net/http/internal: needs the network
+SKIP net/http/internal/ascii: needs the network
+SKIP net/http/internal/http2: needs the network
+SKIP net/http/pprof: needs the network
+SKIP net/netip: starts a process: go-std is one program and holds no process spawn
+SKIP net/rpc: needs the network
+SKIP net/rpc/jsonrpc: needs the network
+SKIP net/smtp: needs the network
+SKIP os: needs the network
+SKIP os/exec: needs the network
+SKIP runtime: needs the network
+SKIP runtime/debug: starts a process: go-std is one program and holds no process spawn
+SKIP runtime/metrics: its external tests name a function of their own package by linkname, which the moved files leave undefined
+SKIP runtime/pprof: starts a process: go-std is one program and holds no process spawn
+SKIP sync: starts a process: go-std is one program and holds no process spawn
+SKIP syscall: starts a process: go-std is one program and holds no process spawn
+SKIP testing: starts a process: go-std is one program and holds no process spawn
+SKIP text/template: starts a process: go-std is one program and holds no process spawn
+SKIP compress/bzip2: does not build into go-std: its tests read files of their directory as the program starts, before go-std enters any package directory
+SKIP go/doc: does not build into go-std: its tests read files of their directory as the program starts, before go-std enters any package directory
+SKIP go/parser: does not build into go-std: its tests read files of their directory as the program starts, before go-std enters any package directory
+SKIP internal/nonosmem: does not build into go-std: its tests import a package that imports it, which one program holds once (import cycle)
+RUN 0 archive/tar
+PASS archive/tar (45 passed, 0 skipped)
+RUN 1 archive/zip
+PASS archive/zip (49 passed, 7 skipped)
+RUN 2 bufio
+PASS bufio (88 passed, 0 skipped)
+RUN 3 bytes
+PASS bytes (163 passed, 0 skipped)
+RUN 4 cmp
+PASS cmp (8 passed, 0 skipped)
+RUN 0 compress/flate
+PASS compress/flate (44 passed, 2 skipped)
+RUN 1 compress/lzw
+PASS compress/lzw (9 passed, 0 skipped)
+RUN 2 compress/zlib
+PASS compress/zlib (8 passed, 0 skipped)
+RUN 3 container/heap
+PASS container/heap (9 passed, 0 skipped)
+RUN 4 container/list
+PASS container/list (11 passed, 0 skipped)
+RUN 5 container/ring
+PASS container/ring (15 passed, 0 skipped)
+RUN 6 crypto
+PASS crypto (8 passed, 2 skipped)
+RUN 7 crypto/aes
+PASS crypto/aes (4 passed, 0 skipped)
+RUN 8 crypto/cipher
+PASS crypto/cipher (37 passed, 2 skipped)
+RUN 9 crypto/des
+PASS crypto/des (19 passed, 0 skipped)
+RUN 10 crypto/dsa
+PASS crypto/dsa (3 passed, 2 skipped)
+RUN 11 crypto/ecdh
+PASS crypto/ecdh (8 passed, 4 skipped)
+RUN 12 crypto/ecdsa
+PASS crypto/ecdsa (20 passed, 1 skipped)
+RUN 13 crypto/ed25519
+PASS crypto/ed25519 (9 passed, 2 skipped)
+RUN 14 crypto/elliptic
+PASS crypto/elliptic (13 passed, 1 skipped)
+RUN 15 crypto/fips140
+PASS crypto/fips140 (1 passed, 1 skipped)
+RUN 16 crypto/hkdf
+PASS crypto/hkdf (4 passed, 1 skipped)
+RUN 17 crypto/hmac
+PASS crypto/hmac (7 passed, 1 skipped)
+RUN 18 crypto/hpke
+PASS crypto/hpke (4 passed, 0 skipped)
+RUN 19 crypto/internal/boring
+PASS crypto/internal/boring (3 passed, 0 skipped)
+RUN 20 crypto/internal/boring/bcache
+PASS crypto/internal/boring/bcache (1 passed, 0 skipped)
+RUN 21 crypto/internal/cryptotest
+PASS crypto/internal/cryptotest (0 passed, 1 skipped)
+RUN 22 crypto/internal/fips140
+PASS crypto/internal/fips140 (1 passed, 0 skipped)
+RUN 23 crypto/internal/fips140/aes
+PASS crypto/internal/fips140/aes (5 passed, 0 skipped)
+RUN 24 crypto/internal/fips140/aes/gcm
+PASS crypto/internal/fips140/aes/gcm (0 passed, 0 skipped)
+RUN 25 crypto/internal/fips140/bigmod
+PASS crypto/internal/fips140/bigmod (20 passed, 0 skipped)
+RUN 26 crypto/internal/fips140/drbg
+PASS crypto/internal/fips140/drbg (0 passed, 0 skipped)
+RUN 27 crypto/internal/fips140/ecdh
+PASS crypto/internal/fips140/ecdh (1 passed, 0 skipped)
+RUN 28 crypto/internal/fips140/ecdsa
+PASS crypto/internal/fips140/ecdsa (2 passed, 0 skipped)
+RUN 29 crypto/internal/fips140/edwards25519
+PASS crypto/internal/fips140/edwards25519 (28 passed, 0 skipped)
+RUN 30 crypto/internal/fips140/edwards25519/field
+PASS crypto/internal/fips140/edwards25519/field (15 passed, 0 skipped)
+RUN 31 crypto/internal/fips140/mldsa
+PASS crypto/internal/fips140/mldsa (17 passed, 1 skipped)
+RUN 32 crypto/internal/fips140/mlkem
+PASS crypto/internal/fips140/mlkem (11 passed, 0 skipped)
+RUN 33 crypto/internal/fips140/nistec
+PASS crypto/internal/fips140/nistec (2 passed, 0 skipped)
+RUN 34 crypto/internal/fips140/nistec/fiat
+PASS crypto/internal/fips140/nistec/fiat (0 passed, 0 skipped)
+RUN 35 crypto/internal/fips140/rsa
+PASS crypto/internal/fips140/rsa (4 passed, 0 skipped)
+RUN 36 crypto/internal/fips140/subtle
+PASS crypto/internal/fips140/subtle (1 passed, 0 skipped)
+RUN 37 crypto/internal/fips140cache
+PASS crypto/internal/fips140cache (1 passed, 0 skipped)
+RUN 38 crypto/internal/fips140deps
+PASS crypto/internal/fips140deps (0 passed, 1 skipped)
+RUN 39 crypto/internal/fips140only
+PASS crypto/internal/fips140only (0 passed, 1 skipped)
+RUN 40 crypto/internal/fips140test
+PASS crypto/internal/fips140test (28 passed, 7 skipped)
+RUN 41 crypto/internal/sysrand
+PASS crypto/internal/sysrand (4 passed, 2 skipped)
+RUN 42 crypto/md5
+PASS crypto/md5 (11 passed, 0 skipped)
+RUN 43 crypto/mldsa
+PASS crypto/mldsa (12 passed, 4 skipped)
+RUN 44 crypto/mlkem
+PASS crypto/mlkem (4 passed, 4 skipped)
+RUN 45 crypto/pbkdf2
+PASS crypto/pbkdf2 (5 passed, 1 skipped)
+RUN 46 crypto/rand
+PASS crypto/rand (18 passed, 1 skipped)
+RUN 47 crypto/rc4
+PASS crypto/rc4 (3 passed, 0 skipped)
+RUN 48 crypto/rsa
+PASS crypto/rsa (37 passed, 5 skipped)
+RUN 49 crypto/sha1
+PASS crypto/sha1 (11 passed, 0 skipped)
+RUN 50 crypto/sha256
+PASS crypto/sha256 (15 passed, 0 skipped)
+RUN 51 crypto/sha3
+PASS crypto/sha3 (9 passed, 1 skipped)
+RUN 52 crypto/sha512
+PASS crypto/sha512 (9 passed, 0 skipped)
+RUN 53 crypto/subtle
+PASS crypto/subtle (8 passed, 3 skipped)
+RUN 0 database/sql
+PASS database/sql (125 passed, 0 skipped)
+RUN 1 database/sql/driver
+PASS database/sql/driver (1 passed, 0 skipped)
+RUN 2 debug/dwarf
+PASS debug/dwarf (29 passed, 0 skipped)
+RUN 3 debug/macho
+PASS debug/macho (7 passed, 0 skipped)
+RUN 4 debug/plan9obj
+PASS debug/plan9obj (2 passed, 0 skipped)
+RUN 5 encoding/ascii85
+PASS encoding/ascii85 (9 passed, 0 skipped)
+RUN 6 encoding/asn1
+PASS encoding/asn1 (43 passed, 0 skipped)
+RUN 7 encoding/base32
+PASS encoding/base32 (31 passed, 0 skipped)
+RUN 8 encoding/base64
+PASS encoding/base64 (23 passed, 0 skipped)
+RUN 9 encoding/binary
+PASS encoding/binary (42 passed, 0 skipped)
+RUN 10 encoding/csv
+PASS encoding/csv (9 passed, 0 skipped)
+RUN 11 encoding/gob
+PASS encoding/gob (97 passed, 5 skipped)
+RUN 12 encoding/hex
+PASS encoding/hex (18 passed, 0 skipped)
+RUN 13 encoding/json/internal/jsonflags
+PASS encoding/json/internal/jsonflags (1 passed, 0 skipped)
+RUN 14 encoding/json/internal/jsonopts
+PASS encoding/json/internal/jsonopts (2 passed, 0 skipped)
+RUN 15 encoding/json/internal/jsonwire
+PASS encoding/json/internal/jsonwire (13 passed, 0 skipped)
+RUN 16 encoding/json/jsontext
+PASS encoding/json/jsontext (28 passed, 0 skipped)
+RUN 17 encoding/pem
+PASS encoding/pem (14 passed, 0 skipped)
+RUN 18 encoding/xml
+PASS encoding/xml (86 passed, 2 skipped)
+RUN 19 errors
+PASS errors (22 passed, 0 skipped)
+RUN 0 fmt
+PASS fmt (67 passed, 1 skipped)
+RUN 1 go/ast
+PASS go/ast (20 passed, 0 skipped)
+RUN 2 go/build/constraint
+PASS go/build/constraint (11 passed, 0 skipped)
+RUN 3 go/constant
+PASS go/constant (16 passed, 0 skipped)
+RUN 0 go/doc/comment
+PASS go/doc/comment (5 passed, 1 skipped)
+RUN 1 go/format
+PASS go/format (5 passed, 0 skipped)
+RUN 0 go/printer
+PASS go/printer (22 passed, 0 skipped)
+RUN 1 go/scanner
+PASS go/scanner (16 passed, 0 skipped)
+RUN 2 go/token
+PASS go/token (22 passed, 0 skipped)
+RUN 3 go/version
+PASS go/version (3 passed, 0 skipped)
+RUN 4 hash
+PASS hash (2 passed, 0 skipped)
+RUN 5 hash/adler32
+PASS hash/adler32 (3 passed, 0 skipped)
+RUN 6 hash/crc32
+PASS hash/crc32 (10 passed, 0 skipped)
+RUN 7 hash/crc64
+PASS hash/crc64 (4 passed, 0 skipped)
+RUN 8 hash/fnv
+PASS hash/fnv (14 passed, 0 skipped)
+RUN 9 hash/maphash
+PASS hash/maphash (22 passed, 7 skipped)
+RUN 10 html
+PASS html (6 passed, 0 skipped)
+RUN 11 html/template
+PASS html/template (113 passed, 3 skipped)
+RUN 12 image
+PASS image (10 passed, 0 skipped)
+RUN 13 image/color
+PASS image/color (10 passed, 0 skipped)
+RUN 14 image/draw
+PASS image/draw (9 passed, 0 skipped)
+RUN 15 image/gif
+PASS image/gif (25 passed, 1 skipped)
+RUN 16 image/jpeg
+PASS image/jpeg (16 passed, 1 skipped)
+RUN 0 image/png
+PASS image/png (18 passed, 2 skipped)
+RUN 1 index/suffixarray
+PASS index/suffixarray (7 passed, 0 skipped)
+RUN 2 internal/abi
+PASS internal/abi (1 passed, 1 skipped)
+RUN 3 internal/buildcfg
+PASS internal/buildcfg (4 passed, 0 skipped)
+RUN 4 internal/chacha8rand
+PASS internal/chacha8rand (4 passed, 0 skipped)
+RUN 5 internal/copyright
+PASS internal/copyright (0 passed, 1 skipped)
+RUN 6 internal/coverage/cformat
+PASS internal/coverage/cformat (2 passed, 0 skipped)
+RUN 7 internal/coverage/cmerge
+PASS internal/coverage/cmerge (2 passed, 0 skipped)
+RUN 8 internal/coverage/pods
+PASS internal/coverage/pods (1 passed, 0 skipped)
+RUN 9 internal/coverage/slicereader
+PASS internal/coverage/slicereader (1 passed, 0 skipped)
+RUN 10 internal/coverage/slicewriter
+PASS internal/coverage/slicewriter (1 passed, 0 skipped)
+RUN 11 internal/coverage/test
+PASS internal/coverage/test (6 passed, 0 skipped)
+RUN 12 internal/dag
+PASS internal/dag (4 passed, 0 skipped)
+RUN 13 internal/diff
+PASS internal/diff (1 passed, 0 skipped)
+RUN 14 internal/fmtsort
+PASS internal/fmtsort (3 passed, 0 skipped)
+RUN 15 internal/fuzz
+PASS internal/fuzz (11 passed, 0 skipped)
+RUN 16 internal/gate
+PASS internal/gate (3 passed, 0 skipped)
+RUN 17 internal/gover
+PASS internal/gover (5 passed, 0 skipped)
+RUN 0 internal/pkgbits
+PASS internal/pkgbits (2 passed, 0 skipped)
+RUN 1 internal/poll
+PASS internal/poll (11 passed, 0 skipped)
+RUN 2 internal/profile
+PASS internal/profile (1 passed, 0 skipped)
+RUN 3 internal/reflectlite
+PASS internal/reflectlite (22 passed, 2 skipped)
+RUN 4 internal/runtime/atomic
+PASS internal/runtime/atomic (15 passed, 1 skipped)
+RUN 5 internal/runtime/cgroup
+PASS internal/runtime/cgroup (11 passed, 0 skipped)
+RUN 6 internal/runtime/gc/scan
+PASS internal/runtime/gc/scan (5 passed, 0 skipped)
+RUN 7 internal/runtime/maps
+PASS internal/runtime/maps (20 passed, 0 skipped)
+RUN 8 internal/runtime/math
+PASS internal/runtime/math (1 passed, 0 skipped)
+RUN 9 internal/runtime/sys
+PASS internal/runtime/sys (4 passed, 0 skipped)
+RUN 10 internal/saferio
+PASS internal/saferio (3 passed, 0 skipped)
+RUN 11 internal/singleflight
+PASS internal/singleflight (5 passed, 0 skipped)
+RUN 12 internal/strconv
+PASS internal/strconv (42 passed, 0 skipped)
+RUN 13 internal/sync
+PASS internal/sync (4 passed, 0 skipped)
+RUN 14 internal/synctest
+PASS internal/synctest (39 passed, 3 skipped)
+RUN 15 internal/syscall/unix
+PASS internal/syscall/unix (3 passed, 0 skipped)
+RUN 16 internal/sysinfo
+PASS internal/sysinfo (1 passed, 0 skipped)
+RUN 17 internal/testenv
+PASS internal/testenv (1 passed, 3 skipped)
+RUN 18 internal/trace
+PASS internal/trace (16 passed, 14 skipped)
+RUN 19 internal/trace/internal/tracev1
+PASS internal/trace/internal/tracev1 (3 passed, 0 skipped)
+RUN 20 internal/trace/testtrace
+PASS internal/trace/testtrace (0 passed, 1 skipped)
+RUN 21 internal/trace/tracev2
+PASS internal/trace/tracev2 (1 passed, 0 skipped)
+RUN 22 internal/types/errors
+PASS internal/types/errors (1 passed, 1 skipped)
+RUN 23 internal/unsafeheader
+PASS internal/unsafeheader (2 passed, 0 skipped)
+RUN 24 internal/xcoff
+PASS internal/xcoff (3 passed, 0 skipped)
+RUN 0 io
+PASS io (72 passed, 0 skipped)
+RUN 1 io/fs
+PASS io/fs (22 passed, 0 skipped)
+RUN 2 io/ioutil
+PASS io/ioutil (10 passed, 1 skipped)
+RUN 3 iter
+PASS iter (12 passed, 0 skipped)
+RUN 4 log/slog/internal/benchmarks
+PASS log/slog/internal/benchmarks (1 passed, 0 skipped)
+RUN 5 log/slog/internal/buffer
+PASS log/slog/internal/buffer (2 passed, 0 skipped)
+RUN 6 maps
+PASS maps (24 passed, 0 skipped)
+RUN 7 math
+PASS math (111 passed, 0 skipped)
+RUN 8 math/bits
+PASS math/bits (62 passed, 0 skipped)
+RUN 9 math/cmplx
+PASS math/cmplx (27 passed, 0 skipped)
+RUN 10 math/rand
+PASS math/rand (19 passed, 1 skipped)
+RUN 11 math/rand/v2
+PASS math/rand/v2 (21 passed, 1 skipped)
+RUN 12 mime
+PASS mime (25 passed, 0 skipped)
+RUN 13 mime/multipart
+PASS mime/multipart (33 passed, 1 skipped)
+RUN 14 net/internal/cgotest
+PASS net/internal/cgotest (1 passed, 0 skipped)
+RUN 15 net/mail
+PASS net/mail (14 passed, 0 skipped)
+RUN 16 net/textproto
+PASS net/textproto (27 passed, 0 skipped)
+RUN 17 net/url
+PASS net/url (57 passed, 0 skipped)
+RUN 18 os/exec/internal/fdtest
+PASS os/exec/internal/fdtest (1 passed, 0 skipped)
+RUN 19 os/signal
+PASS os/signal (19 passed, 2 skipped)
+RUN 20 os/user
+PASS os/user (12 passed, 0 skipped)
+RUN 21 path
+PASS path (16 passed, 1 skipped)
+RUN 22 path/filepath
+PASS path/filepath (49 passed, 3 skipped)
+RUN 23 plugin
+PASS plugin (1 passed, 0 skipped)
+RUN 24 reflect
+PASS reflect (216 passed, 3 skipped)
+RUN 25 regexp
+PASS regexp (74 passed, 1 skipped)
+RUN 26 regexp/syntax
+PASS regexp/syntax (12 passed, 0 skipped)
+RUN 27 runtime/trace
+PASS runtime/trace (13 passed, 0 skipped)
+RUN 28 slices
+PASS slices (106 passed, 0 skipped)
+RUN 29 sort
+PASS sort (47 passed, 1 skipped)
+RUN 30 strconv
+PASS strconv (70 passed, 1 skipped)
+RUN 31 strings
+PASS strings (128 passed, 0 skipped)
+RUN 32 sync/atomic
+PASS sync/atomic (95 passed, 1 skipped)
+RUN 0 testing/cryptotest
+PASS testing/cryptotest (1 passed, 0 skipped)
+RUN 1 testing/fstest
+PASS testing/fstest (8 passed, 0 skipped)
+RUN 2 testing/iotest
+PASS testing/iotest (16 passed, 0 skipped)
+RUN 3 testing/quick
+PASS testing/quick (8 passed, 0 skipped)
+RUN 4 testing/slogtest
+PASS testing/slogtest (2 passed, 0 skipped)
+RUN 5 testing/synctest
+PASS testing/synctest (13 passed, 6 skipped)
+RUN 6 text/scanner
+PASS text/scanner (22 passed, 0 skipped)
+RUN 7 text/tabwriter
+PASS text/tabwriter (6 passed, 0 skipped)
+RUN 8 text/template/parse
+PASS text/template/parse (17 passed, 0 skipped)
+RUN 9 time
+PASS time (180 passed, 4 skipped)
+RUN 10 unicode
+PASS unicode (42 passed, 0 skipped)
+RUN 11 unicode/utf16
+PASS unicode/utf16 (9 passed, 0 skipped)
+RUN 12 unicode/utf8
+PASS unicode/utf8 (31 passed, 0 skipped)
+RUN 13 unique
+PASS unique (9 passed, 0 skipped)
+RUN 14 uuid
+PASS uuid (8 passed, 0 skipped)
+RUN 15 weak
+PASS weak (8 passed, 1 skipped)
+SUMMARY total 259 pass 194 fail 0 crash 0 timeout 0 skip 65

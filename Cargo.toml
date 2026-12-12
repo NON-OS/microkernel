@@ -185,6 +185,10 @@ nonos-capsule-cc-test           = []
 # rustc-test, rustc and cargo on the NONOS C library (userland/capsule_rustc_test),
 # as a tool: a development image alone, with nonos-dev-attest.
 nonos-capsule-rustc-test        = []
+# go-std, the tests of the Go standard library built into one program per
+# batch (userland/capsule_go_std), as a tool: a development image alone,
+# with nonos-dev-attest.
+nonos-capsule-go-std            = []
 # nonos.shield: the NOX Shield wallet service the wallet window calls.
 nonos-capsule-shield            = []
 # Test 5, the pinned wallet vectors proved on the machine: development images

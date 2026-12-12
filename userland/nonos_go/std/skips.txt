@@ -1,0 +1,65 @@
+compress/gzip needs the network
+context needs the network
+crypto/tls needs the network
+crypto/x509 needs the network
+debug/buildinfo starts a process: go-std is one program and holds no process spawn
+debug/elf starts a process: go-std is one program and holds no process spawn
+debug/gosym starts a process: go-std is one program and holds no process spawn
+debug/pe starts a process: go-std is one program and holds no process spawn
+embed its tests embed files of another directory, which the moved test files do not reach
+embed/internal/embedtest its tests embed files beside them other than testdata, which the moved test files do not reach
+encoding/json needs the network
+encoding/json/v2 starts a process: go-std is one program and holds no process spawn
+expvar needs the network
+flag starts a process: go-std is one program and holds no process spawn
+go/build its TestMain asks the source tree of GOROOT, which go-std does not carry
+go/importer its TestMain asks the source tree of GOROOT, which go-std does not carry
+go/internal/gccgoimporter starts a process: go-std is one program and holds no process spawn
+go/internal/gcimporter starts a process: go-std is one program and holds no process spawn
+go/internal/srcimporter its TestMain asks the source tree of GOROOT, which go-std does not carry
+go/types its TestMain asks the source tree of GOROOT, which go-std does not carry
+internal/coverage/cfile starts a process: go-std is one program and holds no process spawn
+internal/cpu starts a process: go-std is one program and holds no process spawn
+internal/godebug starts a process: go-std is one program and holds no process spawn
+internal/godebugs starts a process: go-std is one program and holds no process spawn
+internal/nettest needs the network
+internal/platform starts a process: go-std is one program and holds no process spawn
+internal/runtime/wasitest needs the network
+internal/syscall/nonos the system-call layer of the port, built for nonos alone: Linux has no reference to compare
+internal/zstd starts a process: go-std is one program and holds no process spawn
+log starts a process: go-std is one program and holds no process spawn
+log/slog starts a process: go-std is one program and holds no process spawn
+log/syslog needs the network
+math/big starts a process: go-std is one program and holds no process spawn
+math/big/internal/asmgen it compares what it generates with the assembly two directories up, a path built at run time that go-std does not carry
+mime/quotedprintable starts a process: go-std is one program and holds no process spawn
+net needs the network
+net/http needs the network
+net/http/cgi needs the network
+net/http/cookiejar needs the network
+net/http/fcgi needs the network
+net/http/httptest needs the network
+net/http/httptrace needs the network
+net/http/httputil needs the network
+net/http/internal needs the network
+net/http/internal/ascii needs the network
+net/http/internal/http2 needs the network
+net/http/pprof needs the network
+net/netip starts a process: go-std is one program and holds no process spawn
+net/rpc needs the network
+net/rpc/jsonrpc needs the network
+net/smtp needs the network
+os needs the network
+os/exec needs the network
+runtime needs the network
+runtime/debug starts a process: go-std is one program and holds no process spawn
+runtime/metrics its external tests name a function of their own package by linkname, which the moved files leave undefined
+runtime/pprof starts a process: go-std is one program and holds no process spawn
+sync starts a process: go-std is one program and holds no process spawn
+syscall starts a process: go-std is one program and holds no process spawn
+testing starts a process: go-std is one program and holds no process spawn
+text/template starts a process: go-std is one program and holds no process spawn
+compress/bzip2 does not build into go-std: its tests read files of their directory as the program starts, before go-std enters any package directory
+go/doc does not build into go-std: its tests read files of their directory as the program starts, before go-std enters any package directory
+go/parser does not build into go-std: its tests read files of their directory as the program starts, before go-std enters any package directory
+internal/nonosmem does not build into go-std: its tests import a package that imports it, which one program holds once (import cycle)

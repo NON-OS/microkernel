@@ -1,0 +1,10 @@
+# Packages go-std leaves out for a reason plan.sh cannot word, measured.
+embed its tests embed files of another directory, which the moved test files do not reach
+embed/internal/embedtest its tests embed files beside them other than testdata, which the moved test files do not reach
+go/build its TestMain asks the source tree of GOROOT, which go-std does not carry
+go/importer its TestMain asks the source tree of GOROOT, which go-std does not carry
+go/internal/srcimporter its TestMain asks the source tree of GOROOT, which go-std does not carry
+go/types its TestMain asks the source tree of GOROOT, which go-std does not carry
+internal/syscall/nonos the system-call layer of the port, built for nonos alone: Linux has no reference to compare
+math/big/internal/asmgen it compares what it generates with the assembly two directories up, a path built at run time that go-std does not carry
+runtime/metrics its external tests name a function of their own package by linkname, which the moved files leave undefined

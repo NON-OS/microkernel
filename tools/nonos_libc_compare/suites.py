@@ -27,8 +27,10 @@ ocaml-test (userland/nonos_ocaml/suite/runner.c), java, whose program is
 java-test (userland/nonos_java/suite/JavaTest.java), kotlin, whose
 program is KotlinTest (userland/nonos_kotlin/suite/KotlinTest.kt), which
 java-test starts as `java-test kotlin`, erlang, whose program is
-erlang-test (userland/nonos_erlang/suite/runner.c), cc, whose program
-is cc-test (userland/nonos_llvm/cc/runner.c), and rustc, whose program is
+erlang-test (userland/nonos_erlang/suite/runner.c), go, whose program is
+go-std (userland/nonos_go/std/runner, one batch of the Go standard library
+tests an image), cc, whose program is cc-test
+(userland/nonos_llvm/cc/runner.c), and rustc, whose program is
 rustc-test (userland/nonos_rustc/drive/runner.rs), from a step. CPython regrtest keeps its
 place in /tmp/regrtest.at (userland/nonos_cpython/nonos_regrtest.py), so a boot
 writes that place, next test and no counts, then resumes from it."""
@@ -66,6 +68,7 @@ SUITES = {
     "erlang": runner("userland/nonos_erlang/test/erlang-test.steps", "erlang-test"),
     "cc": runner("userland/nonos_llvm/test/cc-test.steps", "cc-test"),
     "rustc": runner("userland/nonos_rustc/test/rustc-test.steps", "rustc-test"),
+    "go": runner("userland/nonos_go/test/go-std.steps", "go-std"),
     "regrtest": Suite(
         ROOT / "userland/nonos_cpython/test/regrtest.steps",
         "type:cpython /usr/lib/nonos_regrtest.py resume",
