@@ -27,6 +27,7 @@ use super::nested::nested;
 use super::port::unread;
 use super::posix::bashisms;
 use super::raiser::raiser;
+use super::rebound::rebound;
 use super::shadow::shadows;
 use super::stderr::stderr;
 use super::unimported::unimported;
@@ -47,13 +48,13 @@ pub fn red(
         "" => String::new(),
         said => raiser(change, report).unwrap_or_else(|| said.to_string()),
     };
-    let (hidden, bash) = (shadows(change), bashisms(change));
+    let (hidden, bash, kept) = (shadows(change), bashisms(change), rebound(change));
     let (shut, zero, deep) = (closed(change), unread(change), nested(change, report));
     let (lone, gone, anew) = (unimported(change, report), absent(change, report), fresh(change));
     let refused = applied.outside();
     let missed = applied.told();
     format!(
-        "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{hidden}{shut}{zero}{deep}{lone}{gone}{anew}{bash}",
+        "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{hidden}{shut}{zero}{deep}{lone}{gone}{anew}{kept}{bash}",
         written(change)
     )
 }

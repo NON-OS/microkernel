@@ -81,7 +81,7 @@ fn stores(text: &str) -> Vec<(String, usize, Vec<String>)> {
 }
 
 /// The name of a class a line defines on a base that names RequestHandler.
-fn handler(line: &str) -> Option<String> {
+pub(super) fn handler(line: &str) -> Option<String> {
     let (name, bases) = line.trim().strip_prefix("class ")?.split_once('(')?;
     let handles =
         bases.split(',').any(|b| b.trim().trim_end_matches("):").ends_with("RequestHandler"));
@@ -90,7 +90,12 @@ fn handler(line: &str) -> Option<String> {
 
 /// The attribute a line sets on `self`.
 fn made(code: &str) -> Option<&str> {
-    let (name, _) = code.strip_prefix("self.")?.split_once(" = ")?;
-    let word = name.chars().all(|c| c.is_alphanumeric() || c == '_');
-    word.then_some(name)
+    assigned(code.strip_prefix("self.")?)
+}
+
+/// The name a line of code starts with when it sets that name with `=`,
+/// `+=` or `-=`.
+pub(super) fn assigned(code: &str) -> Option<&str> {
+    let (name, op) = code.split_at(code.find(|c: char| !c.is_alphanumeric() && c != '_')?);
+    [" = ", " += ", " -= "].iter().any(|o| op.starts_with(o)).then_some(name)
 }
