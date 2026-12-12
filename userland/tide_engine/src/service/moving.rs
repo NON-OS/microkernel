@@ -19,8 +19,9 @@
 //! of the same model (docs/abi/engine.md). The image goes four bytes to a
 //! u32 word, little-endian, the last word padded with zero bytes. An image
 //! too long for the reply leaves its session where it was. A session
-//! opened on a prefix arrives on it, the prefix run first if this engine
-//! does not hold it.
+//! asleep moves as it is, its cache taken out of the vault of the host. A
+//! session opened on a prefix arrives on it, the prefix run first if this
+//! engine does not hold it.
 
 use super::dispatch::{done, only, reply};
 use super::requests::global;
@@ -37,13 +38,15 @@ impl Service {
     pub(super) fn depart(
         &mut self,
         caller: u32,
+        host: &mut dyn Host,
         r: &mut Reader,
         out: &mut [u8],
     ) -> Result<usize, i32> {
         let h: Handle = only(r)?;
         done(r)?;
         let (engine, local) = self.engine_of(h.id, caller)?;
-        let image = engine.depart(local, out.len().saturating_sub(HEAD) / 4 * 4)?;
+        let most = out.len().saturating_sub(HEAD) / 4 * 4;
+        let image = engine.depart_from(local, most, host.vault())?;
         self.sessions.retain(|s| s.id != h.id);
         let words: Vec<u32> = image
             .chunks(4)

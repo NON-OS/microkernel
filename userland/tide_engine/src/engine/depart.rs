@@ -13,10 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Agents as processes: a session not riding the waves can sleep, its cache
 //! A session moved between two engines of one model, mid-task. `depart`
-//! takes the session out of this engine as an image (`moved`) and closes
-//! it here, so a moved session runs in one place; `arrive` opens it in
+//! (`leave`) takes the session out of this engine as an image (`moved`)
+//! and closes it here, so a moved session runs in one place; `arrive` opens it in
 //! another engine, where its context rides the next wave into a fresh
 //! cache and its request, if one was running, goes on from the token it
 //! had reached. In deterministic mode the tokens after the move are the
@@ -24,34 +23,11 @@
 //! drafts from are grants of its machine and do not move with it.
 
 use super::memo::key;
-use super::moved::image;
 use super::moved_read::{read, Image};
 use super::Engine;
 use tide_abi::{errno, Mode};
 
 impl Engine {
-    /// The image of session `id`, which is closed here. A session asleep
-    /// does not move (`EBUSY`), nor one whose image is longer than `most`
-    /// bytes, which stays open (`E2BIG`).
-    pub fn depart(&mut self, id: u64, most: usize) -> Result<alloc::vec::Vec<u8>, i32> {
-        let model = self.base.model_sha256;
-        let prefix = self.session_mut(id)?.spec.prefix;
-        let held = match prefix == [0; 32] {
-            true => 0,
-            false => self.prefix_tokens(&prefix).ok_or(errno::ENOENT)?.len() as u32,
-        };
-        let s = self.session_mut(id)?;
-        if s.asleep {
-            return Err(errno::EBUSY);
-        }
-        let out = image(&model, s, held);
-        if out.len() > most {
-            return Err(errno::E2BIG);
-        }
-        self.close_session(id)?;
-        Ok(out)
-    }
-
     /// Opens the session `image` holds: its id here and that of its
     /// request, if it has one. Nothing is opened when the image is
     /// refused or the cache has no room for the request.

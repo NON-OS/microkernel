@@ -29,7 +29,7 @@ use tide_engine::service::Service;
 
 /// A service with the test model open, and a session of it asked for
 /// eight tokens of three, run for `waves` waves.
-fn started(h: &mut Tiny, waves: usize) -> (Service, u32, u64) {
+pub(super) fn started(h: &mut Tiny, waves: usize) -> (Service, u32, u64) {
     let mut svc = Service::default();
     let model = open_model(&mut svc, h, h.kept[0].sha256);
     let (_, sess) = call(&mut svc, h, Op::OpenSession, &session(model, 0, 0), &[]);
@@ -44,7 +44,12 @@ fn started(h: &mut Tiny, waves: usize) -> (Service, u32, u64) {
 }
 
 /// Runs to the end; the tokens of the session and the receipt of `req`.
-fn finished(svc: &mut Service, h: &mut Tiny, sess: u64, req: u64) -> (Vec<u32>, Receipt) {
+pub(super) fn finished(
+    svc: &mut Service,
+    h: &mut Tiny,
+    sess: u64,
+    req: u64,
+) -> (Vec<u32>, Receipt) {
     while svc.busy() {
         svc.step(h, 8).unwrap();
     }

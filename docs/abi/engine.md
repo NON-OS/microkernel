@@ -89,13 +89,13 @@ session whose every token is cached is `EINVAL`
 so far and the state of the request: running, or finished by length, by a stop
 token, by `cancel`, or by reaching the context limit.
 
-`depart` closes a session of the caller and answers its image (spec,
-context and request, closed by a SHA-256); `arrive` opens an image as a
-session of the caller on a model of the same digest, its request going on
-where it stood (`userland/tide_engine/src/service/moving.rs`). The image
-goes four bytes to a word, the padding zero (`EINVAL` if not). A session
-asleep (`EBUSY`) or too long for the reply (`E2BIG`) stays; one on a prefix
-arrives on it, run again where not held (`userland/tide_engine_proofs/src/tests/service_move_prefix.rs`).
+`depart` closes a session of the caller and answers its image (spec, context
+and request, closed by a SHA-256); `arrive` opens it as a session of the caller
+on a model of the same digest, its request going on where it stood
+(`userland/tide_engine/src/service/moving.rs`), the image four bytes to a word,
+the padding zero (`EINVAL` if not). A session too long for the reply (`E2BIG`)
+stays; one asleep moves unwoken, its cache taken from the vault, and one on a
+prefix arrives on it, run again where not held (`userland/tide_engine_proofs/src/tests/service_move_asleep.rs`, `service_move_prefix.rs`).
 
 ## Waves
 
