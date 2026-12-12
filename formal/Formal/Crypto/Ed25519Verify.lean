@@ -29,7 +29,9 @@ has order L, and the encoding is one to one on points.
   malleability of S);
 - a_signature_is_accepted: the statements are not empty.
 
-Out of scope (the row stays partial): that the Rust is this model; the field
+Out of scope (the row stays partial): that the Rust `verify` is this model
+(`sc_ge` and L are, in verification/extraction ScGeRefinement.lean and
+ScalarLRefinement.lean); the field
 and curve arithmetic, the decoder (which reduces y mod p and does not refuse
 non-canonical encodings) and the hash; ML-DSA-65.
 -/
