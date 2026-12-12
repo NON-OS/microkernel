@@ -78,3 +78,10 @@ def boot_jdk(out, cache):
     os.makedirs(cache, exist_ok=True)
     tarball = fetch(cache, pins.BOOT_TARBALL, pins.BOOT_URL, pins.BOOT_SHA256)
     return unpack(tarball, out, pins.BOOT_NAME, links=True)
+
+
+def libffi(out, cache):
+    """The pinned libffi source tree, fetched and unpacked as needed."""
+    os.makedirs(cache, exist_ok=True)
+    tarball = fetch(cache, pins.LIBFFI_TARBALL, pins.LIBFFI_URL, pins.LIBFFI_SHA256)
+    return unpack(tarball, out, pins.LIBFFI_NAME)

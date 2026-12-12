@@ -1,0 +1,35 @@
+codecache: no executable mapping for the Zero VM
+
+HotSpot reserves the code cache executable and commits it with
+PROT_READ|PROT_WRITE|PROT_EXEC. NONOS maps no page both writable and
+executable (the kernel refuses the pair, src/syscall/microkernel/memory/
+consts.rs flags_refused), so the code cache never committed and the VM
+stopped at start.
+
+Zero runs no code from the code cache. Its interpreter entries, the
+adapters, the method handle entries and the libffi call interfaces of
+native methods are data that the C++ interpreter reads, and the Zero
+assembler emits no instruction (cpu/zero). For Zero the cache is reserved
+for reading and writing only; any other variant still asks for execution
+and is refused.
+
+--- a/src/hotspot/share/memory/memoryReserver.cpp
++++ b/src/hotspot/share/memory/memoryReserver.cpp
+@@ -297,11 +297,16 @@
+ ReservedSpace CodeMemoryReserver::reserve(size_t size,
+                                           size_t alignment,
+                                           size_t page_size) {
++  // NONOS: Zero runs no code from the code cache. Its interpreter entries,
++  // adapters, method handle entries and the libffi call interfaces of native
++  // methods are data that C++ code reads (cpu/zero), and its assembler
++  // emits no instruction. The cache is mapped for reading and writing only:
++  // NONOS maps no page both writable and executable.
+   return MemoryReserver::reserve(nullptr /* requested_address */,
+                                  size,
+                                  alignment,
+                                  page_size,
+-                                 ExecMem,
++                                 ZERO_ONLY(!ExecMem) NOT_ZERO(ExecMem),
+                                  mtCode);
+ }
+ 

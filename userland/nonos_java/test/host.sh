@@ -13,7 +13,15 @@
 # 4. the tier 1 list is the one the pinned source gives (nonos_java.tier1);
 # 5. ProgramSymbols of patch 0003 on this host (symbols.sh);
 # 6. check-native.sh on a made build tree (check-native-test.sh), with the
-#    NONOS C library NONOS_MUSL names, built under WORK when it names none.
+#    NONOS C library NONOS_MUSL names, built under WORK when it names none;
+# 7. libffi.sh: the pinned libffi built on that C library, every member of
+#    libffi.a free of traps;
+# 8. the commit of patch 0004 over that C library (memory.sh);
+# 9. the options of vm.options read from an image by the VM of the boot
+#    JDK (options.sh);
+# 10. the HotSpot files of patches 0010 and 0011 parsed for Zero, and the
+#    programs of hotspot/ over patch 0011, each caught with its part out
+#    (hotspot.sh).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
@@ -42,6 +50,11 @@ if [ ! -x "$MUSL/nonos-cc" ]; then
 fi
 bash "$HERE/check-native-test.sh" "$MUSL" "$WORK/check-native" > "$WORK/check-native.log" ||
 	fail "check-native.sh does not hold: $(cat "$WORK/check-native.log")"
+libffi="$(bash "$HERE/../libffi.sh" "$WORK/libffi" "$MUSL" "$CACHE")" || fail "libffi.sh: $libffi"
+memory="$(bash "$HERE/memory.sh" "$WORK/memory")" || fail "memory.sh: $memory"
+options="$(NONOS_SRC_CACHE="$CACHE" bash "$HERE/options.sh" "$WORK/options")" || fail "options.sh: $options"
+hotspot="$(NONOS_SRC_CACHE="$CACHE" bash "$HERE/hotspot.sh" "$WORK/hotspot" "$WORK/libffi" "$WORK/options/boot")" ||
+	fail "hotspot.sh: $hotspot"
 echo "nonos_java host: $unit unit tests pass; $scripts scripts parse; ${applied#nonos_java: };" \
-	"jtreg-tier1.txt current; ProgramSymbols ${symbols#symbols: }; check-native.sh takes a made" \
-	"tree and refuses a trapping member, another bin/java, no DT_HASH and no exported name"
+	"jtreg-tier1.txt current; ProgramSymbols ${symbols#symbols: }; $(cat "$WORK/check-native.log");" \
+	"${libffi#libffi.sh: }; $memory; $options; $hotspot"

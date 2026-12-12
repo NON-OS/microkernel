@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Build OpenJDK for NONOS: the pinned release (tools/nonos_java) with
-# patches/ applied, HotSpot (the server variant) and the native libraries
-# of NATIVE_MODULES as static archives, compiled by nonos-cc and nonos-c++
-# and linked with the launcher into one static position-independent
-# program, since NONOS has no shared libraries (see README.md).
+# patches/ applied, HotSpot (the Zero variant, with libffi from libffi.sh)
+# and the native libraries of NATIVE_MODULES as static archives, compiled by
+# nonos-cc and nonos-c++ and linked with the launcher into one static
+# position-independent program, since NONOS has no shared libraries (see
+# README.md).
 #   userland/nonos_java/build.sh [out-dir [arch]]
 # arch is x86_64 (the default, out-dir target/nonos_java); aarch64 has no
 # port yet. The NONOS C library and C++ runtime come first: NONOS_MUSL
@@ -58,6 +59,11 @@ if [ "$(cat "$SRC/.nonos-patches" 2>/dev/null)" != "$PATCHES" ]; then
 	echo "$PATCHES" > "$SRC/.nonos-patches"
 fi
 
+# libffi for the Zero VM, built on the NONOS C library and checked.
+room libffi
+LIBFFI="$OUT/libffi"
+bash "$HERE/libffi.sh" "$LIBFFI" "$MUSL" "$CACHE" > "$OUT/libffi.log" 2>&1 || { cat "$OUT/libffi.log"; exit 1; }
+
 # The JVM settings of the build machine are not for this build.
 unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS JDK_JAVA_OPTIONS
 B="$OUT/build"
@@ -66,7 +72,7 @@ room configure
 BUILD_CC="$(command -v clang)" BUILD_CXX="$(command -v clang++)"
 ( cd "$B" && bash "$SRC/configure" $(sed -e '/^#/d' -e "s|@BOOT@|$BOOT|g" -e "s|@SYSROOT@|$LIBCXX/sysroot|g" \
 	-e "s|@CC@|$MUSL/nonos-cc|g" -e "s|@CXX@|$LIBCXX/nonos-c++|g" -e "s|@BUILD_CC@|$BUILD_CC|g" \
-	-e "s|@BUILD_CXX@|$BUILD_CXX|g" "$HERE/configure.args") > "$OUT/configure.log" 2>&1 ) ||
+	-e "s|@BUILD_CXX@|$BUILD_CXX|g" -e "s|@LIBFFI@|$LIBFFI|g" "$HERE/configure.args") > "$OUT/configure.log" 2>&1 ) ||
 	{ tail -40 "$OUT/configure.log"; exit 1; }
 
 stage() { # NAME TARGET...: one make stage, its output in OUT/NAME.log.

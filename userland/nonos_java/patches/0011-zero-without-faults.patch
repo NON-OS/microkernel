@@ -1,0 +1,243 @@
+zero: a VM that takes no fault on purpose
+
+On NONOS no fault reaches a signal handler: a touch of a protected or
+unmapped page ends the process. HotSpot takes faults on purpose in four
+places, and the Zero VM still reached three of them.
+
+- SafeFetch: Zero reads with sigsetjmp and a jump back from the SIGSEGV
+  handler, which never comes. Nothing tells whether an address is mapped
+  without reading it, so SafeFetch reads nothing and answers the error
+  value, as for an address that faulted. Its callers look at memory the VM
+  cannot vouch for (error reports, printing, stack walks of another thread)
+  and go on without it.
+- OopStorage, the store of JNI global and weak handles, found the block of
+  an entry by SafeFetch of the owner field at each possible block start.
+  For an entry of a block those reads stay inside the block, so release
+  reads plainly. allocation_status and print_containing, which take any
+  address, find the block among the active blocks by address
+  (active_block_for). print_containing prints from error reports, so it
+  takes the allocation lock only when the lock is free and otherwise
+  answers that the address is not in the storage. active_index_safe has
+  no caller left and is removed.
+- -Xcheck:jni checked its guard bytes only when os::is_readable_range
+  said so, which is never now; it reads them directly.
+- Stack guard pages: the VM made the lowest pages of each thread stack
+  unreadable and stopped (out of memory) when it could not. The C library
+  changes the protection of no page it mapped writable, and no flag turns
+  the zones off (StackRedPages is at least 1, StackYellowPages at least 2).
+  os::uses_stack_guard_pages is false: Zero checks the room left on its
+  stacks by comparison before each frame (ZeroStack::overflow_check).
+- The safepoint polling page: reserved, committed and made unreadable at
+  start for compiled code to read. Zero polls the poll word of its thread;
+  USE_POLL_BIT_ONLY leaves the page out.
+
+Implicit null checks are the fourth place. Of the sources a Zero build
+compiles, only src/hotspot/share/opto reads ImplicitNullChecks, and that
+is C2, which Zero does not build; the Zero interpreter compares with null
+before each use. No flag needs setting for them.
+
+--- a/src/hotspot/share/runtime/safefetch.hpp
++++ b/src/hotspot/share/runtime/safefetch.hpp
+@@ -47,12 +47,27 @@
+ #endif
+ 
+ 
++// NONOS: no fault reaches a handler, so the jump back of the sigsetjmp
++// method never comes: a read of an unmapped page ends the process. Nothing
++// tells whether an address is mapped without reading it, so SafeFetch reads
++// nothing and answers errValue, the answer for an address that faulted.
++// Its callers look at memory the VM cannot vouch for: error reports,
++// printing, and stack walks of another thread. OopStorage, which needs an
++// answer, finds its blocks without it (oopStorage.cpp).
+ inline int SafeFetch32(int* adr, int errValue) {
++#ifdef ZERO
++  return errValue;
++#else
+   return SafeFetch32_impl(adr, errValue);
++#endif
+ }
+ 
+ inline intptr_t SafeFetchN(intptr_t* adr, intptr_t errValue) {
++#ifdef ZERO
++  return errValue;
++#else
+   return SafeFetchN_impl(adr, errValue);
++#endif
+ }
+ 
+ #endif // SHARE_RUNTIME_SAFEFETCH_HPP
+--- a/src/hotspot/share/gc/shared/oopStorage.inline.hpp
++++ b/src/hotspot/share/gc/shared/oopStorage.inline.hpp
+@@ -182,7 +182,6 @@
+ 
+   size_t active_index() const;
+   void set_active_index(size_t index);
+-  static size_t active_index_safe(const Block* block); // Returns 0 if access fails.
+ 
+   // Return block of owner containing ptr, if ptr is a valid entry of owner.
+   // If ptr is not a valid entry of owner then returns either null or a "false
+--- a/src/hotspot/share/gc/shared/oopStorage.hpp
++++ b/src/hotspot/share/gc/shared/oopStorage.hpp
+@@ -289,6 +289,7 @@
+   void  log_block_transition(Block* block, const char* new_state) const;
+ 
+   Block* block_for_ptr(const oop* ptr) const;
++  Block* active_block_for(const oop* ptr) const;
+   void delete_empty_block(const Block& block);
+   bool reduce_deferred_updates();
+   void record_needs_cleanup();
+--- a/src/hotspot/share/gc/shared/oopStorage.cpp
++++ b/src/hotspot/share/gc/shared/oopStorage.cpp
+@@ -37,7 +37,6 @@
+ #include "runtime/mutexLocker.hpp"
+ #include "runtime/orderAccess.hpp"
+ #include "runtime/os.hpp"
+-#include "runtime/safefetch.hpp"
+ #include "runtime/safepoint.hpp"
+ #include "utilities/align.hpp"
+ #include "utilities/count_trailing_zeros.hpp"
+@@ -297,16 +296,6 @@
+   _active_index = index;
+ }
+ 
+-size_t OopStorage::Block::active_index_safe(const Block* block) {
+-  STATIC_ASSERT(sizeof(intptr_t) == sizeof(block->_active_index));
+-  // Be careful, because block could be a false positive from block_for_ptr.
+-  assert(block != nullptr, "precondition");
+-  uintptr_t block_addr = reinterpret_cast<uintptr_t>(block);
+-  uintptr_t index_loc = block_addr + offset_of(Block, _active_index);
+-  static_assert(sizeof(size_t) == sizeof(intptr_t), "assumption");
+-  return static_cast<size_t>(SafeFetchN(reinterpret_cast<intptr_t*>(index_loc), 0));
+-}
+-
+ unsigned OopStorage::Block::get_index(const oop* ptr) const {
+   assert(contains(ptr), PTR_FORMAT " not in block " PTR_FORMAT, p2i(ptr), p2i(this));
+   return static_cast<unsigned>(ptr - get_pointer(0));
+@@ -385,7 +374,11 @@
+   for (unsigned i = 0; i < section_count; ++i, section += section_size_in_bytes) {
+     uintptr_t owner_loc = section + offset_of(Block, _owner_address);
+     static_assert(sizeof(OopStorage*) == sizeof(intptr_t), "assumption");
+-    if (SafeFetchN(reinterpret_cast<intptr_t*>(owner_loc), 0) == owner_addr) {
++    // NONOS: a plain read, as SafeFetch reads nothing (safefetch.hpp). For
++    // an entry of a block, every guess up to the block start reads inside
++    // that block: the owner field of a guess below it is an entry of _data.
++    // Its callers pass an entry (release).
++    if (*reinterpret_cast<intptr_t*>(owner_loc) == owner_addr) {
+       return reinterpret_cast<Block*>(section);
+     }
+   }
+@@ -993,22 +986,31 @@
+   return true;
+ }
+ 
++// NONOS: the block that holds ptr is found among the active blocks by
++// address, with no read near ptr, which may be any address (block_for_ptr
++// reads there). The caller holds _allocation_mutex, which keeps blocks and
++// _active_array as they are.
++OopStorage::Block* OopStorage::active_block_for(const oop* ptr) const {
++  assert_lock_strong(_allocation_mutex);
++  for (size_t i = 0; i < _active_array->block_count(); ++i) {
++    Block* block = _active_array->at(i);
++    if (block->contains(ptr)) {
++      return block;
++    }
++  }
++  return nullptr;
++}
++
+ OopStorage::EntryStatus OopStorage::allocation_status(const oop* ptr) const {
+   if (ptr == nullptr) return INVALID_ENTRY;
+-  const Block* block = block_for_ptr(ptr);
++  // Prevent block deletion and _active_array modification.
++  MutexLocker ml(_allocation_mutex, Mutex::_no_safepoint_check_flag);
++  const Block* block = active_block_for(ptr);
+   if (block != nullptr) {
+-    // Prevent block deletion and _active_array modification.
+-    MutexLocker ml(_allocation_mutex, Mutex::_no_safepoint_check_flag);
+-    // Block could be a false positive, so get index carefully.
+-    size_t index = Block::active_index_safe(block);
+-    if ((index < _active_array->block_count()) &&
+-        (block == _active_array->at(index)) &&
+-        block->contains(ptr)) {
+-      if ((block->allocated_bitmask() & block->bitmask_for_entry(ptr)) != 0) {
+-        return ALLOCATED_ENTRY;
+-      } else {
+-        return UNALLOCATED_ENTRY;
+-      }
++    if ((block->allocated_bitmask() & block->bitmask_for_entry(ptr)) != 0) {
++      return ALLOCATED_ENTRY;
++    } else {
++      return UNALLOCATED_ENTRY;
+     }
+   }
+   return INVALID_ENTRY;
+@@ -1142,9 +1144,15 @@
+ const char* OopStorage::name() const { return _name; }
+ 
+ bool OopStorage::print_containing(const oop* addr, outputStream* st) {
+-  if (addr != nullptr) {
+-    Block* block = block_for_ptr(addr);
+-    if (block != nullptr && block->print_containing(addr, st)) {
++  // NONOS: block_for_ptr reads near addr, so the block is found among the
++  // active blocks. Error reports print from here, so the lock is taken
++  // only when it is free: a thread that holds it, this one included, gets
++  // no answer rather than a second lock of the same mutex.
++  if (addr != nullptr && _allocation_mutex->try_lock_without_rank_check()) {
++    Block* block = active_block_for(addr);
++    bool found = block != nullptr && block->print_containing(addr, st);
++    _allocation_mutex->unlock();
++    if (found) {
+       st->print(" in oop storage \"%s\"", name());
+       return true;
+     }
+--- a/src/hotspot/share/memory/guardedMemory.hpp
++++ b/src/hotspot/share/memory/guardedMemory.hpp
+@@ -116,10 +116,11 @@
+     }
+ 
+     bool verify() const {
+-      // We may not be able to dereference directly.
+-      if (!os::is_readable_range((const void*) _guard, (const void*) (_guard + GUARD_SIZE))) {
+-        return false;
+-      }
++      // NONOS: read directly. os::is_readable_range answers false for every
++      // address, as SafeFetch reads nothing (safefetch.hpp), so every check
++      // of -Xcheck:jni would fail. The guard is in the block wrap_copy
++      // allocated; a pointer the VM never handed out faults here instead
++      // of being reported.
+       u_char* c = (u_char*) _guard;
+       u_char* end = c + GUARD_SIZE;
+       while (c < end) {
+--- a/src/hotspot/cpu/zero/globalDefinitions_zero.hpp
++++ b/src/hotspot/cpu/zero/globalDefinitions_zero.hpp
+@@ -38,6 +38,12 @@
+ 
+ #include <ffi.h>
+ 
++// NONOS: no fault reaches a handler, so no poll may read a protected page.
++// The interpreter polls the poll word of its thread
++// (SafepointMechanism::local_poll_armed); with this no polling page is
++// reserved or protected either (SafepointMechanism::default_initialize).
++#define USE_POLL_BIT_ONLY true
++
+ // Indicates whether the C calling conventions require that
+ // 32-bit integer argument values are extended to 64 bits.
+ const bool CCallingConventionRequiresIntsAsLongs = false;
+--- a/src/hotspot/os/linux/os_linux.inline.hpp
++++ b/src/hotspot/os/linux/os_linux.inline.hpp
+@@ -34,8 +34,14 @@
+   return true;
+ }
+ 
++// NONOS: no page of a thread stack can be made unreadable once it is mapped
++// (the C library changes the protection of no page it mapped writable,
++// do_mprotect), and no fault reaches the handler that turns a touch of a
++// guard page into StackOverflowError. Zero checks the room left on both of
++// its stacks by comparison before each frame (ZeroStack::overflow_check),
++// with the guard zones still counted in.
+ inline bool os::uses_stack_guard_pages() {
+-  return true;
++  return false;
+ }
+ 
+ inline bool os::must_commit_stack_guard_pages() {

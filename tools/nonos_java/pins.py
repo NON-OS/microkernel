@@ -23,7 +23,9 @@ it: it compiles the Java code and runs jmod and jlink on the build
 machine, and no byte of it goes into a NONOS program. zlib is the
 release userland/nonos_cpython/build.sh pins, from the zlib.net archive of
 past releases: the Debian tarball leaves out the copy OpenJDK carries
-(bundled_zlib.py)."""
+(bundled_zlib.py). libffi is the release userland/nonos_cpython/build.sh
+pins too: the Zero VM calls native methods through it, and
+userland/nonos_java/libffi.sh builds it on the NONOS C library."""
 
 FEATURE = 25
 VERSION = "25.0.5+8"
@@ -44,3 +46,9 @@ ZLIB_NAME = f"zlib-{ZLIB_VERSION}"
 ZLIB_TARBALL = f"{ZLIB_NAME}.tar.gz"
 ZLIB_URL = f"https://zlib.net/fossils/{ZLIB_TARBALL}"
 ZLIB_SHA256 = "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"
+
+LIBFFI_VERSION = "3.5.2"
+LIBFFI_NAME = f"libffi-{LIBFFI_VERSION}"
+LIBFFI_TARBALL = f"{LIBFFI_NAME}.tar.gz"
+LIBFFI_URL = f"https://github.com/libffi/libffi/releases/download/v{LIBFFI_VERSION}/{LIBFFI_TARBALL}"
+LIBFFI_SHA256 = "f3a3082a23b37c293a4fcd1053147b371f2ff91fa7ea1b2a52e335676bac82dc"
