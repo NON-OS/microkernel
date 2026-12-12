@@ -22,6 +22,7 @@ extern crate alloc;
 
 mod append;
 mod batch_id;
+mod block_header;
 mod broadcast_error;
 mod fees;
 mod find_result;
@@ -53,10 +54,12 @@ mod request_logs;
 mod request_nonce;
 mod request_receipt;
 mod request_state;
+mod rlp;
 mod rpc_error;
 
 pub use append::append_quantity;
 pub use batch_id::object_for_id;
+pub use block_header::header_rlp;
 pub use broadcast_error::{broadcast_error, NodeSaid, UNNAMED};
 pub use fees::{fees, MIN_TIP_WEI};
 pub use hex_text::{hex_bytes, quantity};
@@ -72,6 +75,7 @@ pub use request_logs::{block_pages, request_logs, LOG_PAGE_BLOCKS};
 pub use request_nonce::{request_nonce, request_nonce_latest};
 pub use request_receipt::{request_block_number, request_receipt};
 pub use request_state::{request_code, request_storage};
+pub use rlp::{rlp_list, rlp_string};
 pub use {http_body::http_body, http_post::http_post};
 pub use {parse_call_word::parse_call_word, parse_hash32::parse_hash32};
 pub use {parse_fee_history::parse_fee_history, parse_receipt_logs::parse_receipt_logs};

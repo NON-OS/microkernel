@@ -16,3 +16,8 @@ test-lane = true
 
 [lib]
 crate-type = ["rlib"]
+
+[dev-dependencies]
+# keccak-256 on the host only, so the tests hold each header to the hash
+# of its block.
+sha3 = { version = "=0.10.9", default-features = false }
