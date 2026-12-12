@@ -64,13 +64,7 @@ fn missed(line: &str) -> Option<(&str, &str, &str)> {
 /// top level; nothing when the line around it is not a class or function.
 fn indented(text: &str, name: &str) -> Option<(usize, String)> {
     let lines: Vec<&str> = text.lines().collect();
-    let defines = |l: &str| {
-        let code = l.trim_start();
-        let code = code.strip_prefix("async ").unwrap_or(code);
-        let after = code.strip_prefix("def ").or_else(|| code.strip_prefix("class "));
-        after.is_some_and(|a| a.starts_with(name) && a[name.len()..].starts_with(['(', ':']))
-            || code.starts_with(&format!("{name} ="))
-    };
+    let defines = |l: &str| defines(l, name);
     if lines.iter().any(|l| indent(l) == 0 && defines(l)) {
         return None;
     }
@@ -87,4 +81,14 @@ fn indented(text: &str, name: &str) -> Option<(usize, String)> {
     };
     let owner = rest.split(['(', ':']).next()?.trim();
     Some((at + 1, format!("{kind} {owner}")))
+}
+
+/// Whether `line`, its indent aside, defines `name`: `def name(`, `class
+/// name(` or `class name:`, or `name =`.
+pub(super) fn defines(line: &str, name: &str) -> bool {
+    let code = line.trim_start();
+    let code = code.strip_prefix("async ").unwrap_or(code);
+    let after = code.strip_prefix("def ").or_else(|| code.strip_prefix("class "));
+    after.is_some_and(|a| a.starts_with(name) && a[name.len()..].starts_with(['(', ':']))
+        || code.starts_with(&format!("{name} ="))
 }

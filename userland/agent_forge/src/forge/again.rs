@@ -27,6 +27,7 @@ use super::posix::bashisms;
 use super::raiser::raiser;
 use super::shadow::shadows;
 use super::stderr::stderr;
+use super::unimported::unimported;
 use crate::agents::{written, TESTS_FAILED};
 use crate::tree::Change;
 
@@ -46,10 +47,11 @@ pub fn red(
     };
     let (hidden, bash) = (shadows(change), bashisms(change));
     let (shut, zero, deep) = (closed(change), unread(change), nested(change, report));
+    let lone = unimported(change, report);
     let refused = applied.outside();
     let missed = applied.told();
     format!(
-        "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{hidden}{shut}{zero}{deep}{bash}",
+        "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{hidden}{shut}{zero}{deep}{lone}{bash}",
         written(change)
     )
 }
