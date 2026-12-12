@@ -84,7 +84,10 @@ A red attempt is rewound and the next one is told why (`forge/again.rs`,
   (`check/quiet.rs`; `timeless_tests.rs`): a time differs from one run to
   the next, and told to a model it makes a run asked again ask another
   question;
-- that the error is one it was already told of, when it is; when the
+- that the error is one it was already told of, when it is, an error
+  line that quotes a traceback a tested process wrote being compared by
+  the error the traceback ends with, not by the code it quotes
+  (`again_tests.rs`); when the
   report places the raise in a file the attempt wrote, that line is quoted
   as where the cause is, with the branch it is raised in and the `if` and
   `elif` lines before an `else`, or else the line before it

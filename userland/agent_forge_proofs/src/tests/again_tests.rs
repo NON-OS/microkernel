@@ -68,3 +68,24 @@ fn a_node_test_failing_the_same_way_again_is_named() {
     let other = tap.replace("not ok 2 - unsubscribe function and off", "not ok 3 - once");
     assert_eq!(again(Some(&told), &other), "");
 }
+
+/// A pytest report of a tool run as a process that failed with `error` on
+/// the line of code `code`, its stderr quoted on one line.
+fn ran(code: &str, error: &str) -> String {
+    format!(
+        "FAILED tests/sealed/test_todo.py\nE       assert (1 == 0)\n\
+         E        +  where 1 = CompletedProcess(args=['python3', '-m', 'todo'], returncode=1, \
+         stdout='', stderr='Traceback (most recent call last):\\n  File \"/tmp/wt/src/todo.py\", \
+         line 16, in add\\n    {code}\\n        ~~~~^~~\\n{error}\\n').returncode\n"
+    )
+}
+
+#[test]
+fn a_tool_failing_with_the_same_error_from_new_code_is_named() {
+    let error = "TypeError: can only concatenate str (not \"int\") to str";
+    let told = format!("The tests failed:\n{}", ran("n = max(t) + 1", error));
+    let second = ran("n = max(t, default=0) + 1 if t else 1", error);
+    assert!(again(Some(&told), &second).contains("same error"));
+    let other = ran("n = max(t) + 1", "KeyError: 1");
+    assert_eq!(again(Some(&told), &other), "", "a new error from the tool is new");
+}
