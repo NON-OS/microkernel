@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The record keys, one partition per label.
 //! Recall ranks what the caller is granted and nothing else: over a
 //! thousand queries, a store that also holds another label answers exactly
 //! as a store that never held it.

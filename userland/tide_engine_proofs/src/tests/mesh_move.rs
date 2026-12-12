@@ -13,8 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Agents as processes: a session not riding the waves can sleep, its cache
-
 //! A thought moved to the other machine of a pair mid-task. The session
 //! leaves the first engine as an image, the image crosses the sealed
 //! frames of the pair (`tide_mesh`), and the engine of the other machine

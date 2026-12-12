@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The record keys, one partition per label.
 //! Recall: the records that hold words of a query, best first, taken only
 //! from the partitions of the labels the caller is granted. The grants
 //! pick the partitions before a word is looked up, so a label that is not
