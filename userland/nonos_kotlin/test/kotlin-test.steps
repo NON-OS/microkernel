@@ -1,26 +1,26 @@
 # kotlin-test, behaviour tests of the Kotlin standard library and language
 # compiled by kotlinc on the build machine (userland/nonos_kotlin/build.sh),
 # run by the Java runtime of userland/nonos_java (the Zero VM on the NONOS C
-# library), on a development image whose capsule carries OUT/jdk of
-# userland/nonos_java/build.sh with JAVA_HOME naming it, and kotlin-stdlib.jar
-# and kotlin-test.jar of OUT/image of userland/nonos_kotlin/build.sh beside
-# it, where hello.jar of userland/nonos_java/test/java-test.steps is
-# (README.md, "The booted run": that capsule is not part of this change).
+# library), on a development image built with nonos-capsule-java-test,
+# whose pack carries kotlin-stdlib.jar and kotlin-test.jar of OUT/image of
+# userland/nonos_kotlin/build.sh beside the JDK image
+# (userland/capsule_java_test).
 # Driven with tools/nonos-drive. Setup, the unlock, the Terminal and its
 # console are the steps of userland/nonos_musl/test/libc-test.steps, with
 # the same throwaway passphrase that only this disposable image ever sees.
-# The console then runs `KotlinTest resume` on the Java runtime round after
-# round: the runner of userland/nonos_kotlin/suite, one test a case, in
-# batches of about 240 s, with its place in /tmp/kotlin-test.at. The Ctrl-C
-# before each round stops a case that has hung, which the next resume
-# records as a CRASH, and is nothing at a prompt; each round types the
-# passphrase first, which unlocks a locked screen and is a harmless "not
-# found" at the prompt otherwise. Each round waits 600 s, as the Zero VM
-# interprets every method, the start of the VM included; where the run
-# needs more than 4 rounds, the next boot starts where this one stopped
-# (python3 -m nonos_libc_compare.rounds next). The results are the
-# RUN/PASS/FAIL/CRASH/BATCH/SUMMARY lines, on the Terminal and in
-# serial.log, compared with kotlin-test.expected, the Linux reference.
+# The console then runs `java-test kotlin resume`, which starts KotlinTest
+# on the Java runtime, round after round: the runner of
+# userland/nonos_kotlin/suite, one test a case, in batches of about 240 s,
+# with its place in /tmp/kotlin-test.at. The Ctrl-C before each round stops
+# a case that has hung, which the next resume records as a CRASH, and is
+# nothing at a prompt; each round types the passphrase first, which unlocks
+# a locked screen and is a harmless "not found" at the prompt otherwise.
+# Each round waits 600 s, as the Zero VM interprets every method, the start
+# of the VM included; where the run needs more than 4 rounds, the next boot
+# starts where this one stopped (python3 -m nonos_libc_compare.rounds
+# next). The results are the RUN/PASS/FAIL/CRASH/BATCH/SUMMARY lines, on
+# the Terminal and in serial.log, compared with kotlin-test.expected, the
+# Linux reference (python3 -m nonos_libc_compare LINUX SERIAL --suite kotlin).
 until:[SETUP-WIZARD] capsule spawned:1800
 wait:360
 key:ret
@@ -78,7 +78,7 @@ key:ret
 wait:40
 key:ctrl+c
 wait:5
-type:java -cp kotlin-stdlib.jar:kotlin-test.jar KotlinTest resume
+type:java-test kotlin resume
 key:ret
 wait:600
 shot:run-01
@@ -87,7 +87,7 @@ key:ret
 wait:40
 key:ctrl+c
 wait:5
-type:java -cp kotlin-stdlib.jar:kotlin-test.jar KotlinTest resume
+type:java-test kotlin resume
 key:ret
 wait:600
 shot:run-02
@@ -96,7 +96,7 @@ key:ret
 wait:40
 key:ctrl+c
 wait:5
-type:java -cp kotlin-stdlib.jar:kotlin-test.jar KotlinTest resume
+type:java-test kotlin resume
 key:ret
 wait:600
 shot:run-03
@@ -105,8 +105,9 @@ key:ret
 wait:40
 key:ctrl+c
 wait:5
-type:java -cp kotlin-stdlib.jar:kotlin-test.jar KotlinTest resume
+type:java-test kotlin resume
 key:ret
 wait:600
 shot:run-04
+# A run that never printed its verdict fails here, not in the comparison.
 until:SUMMARY total:1800

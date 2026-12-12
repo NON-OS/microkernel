@@ -752,6 +752,7 @@ let
     perl-test = perlTest;
     php-test = phpTest;
     ocaml-test = ocamlTest;
+    java-test = import ./java-test.nix { inherit pkgs pins src linuxBuiltins llvmProjectTarball phpZlibTarball; };
     # wasm, the WebAssembly runtime, a development tool capsule.
     wasm = pkgs.stdenv.mkDerivation {
       name = "nonos-upstream-wasm";
@@ -848,9 +849,8 @@ let
         cp -r ${upstream.cpython}/lib $out/lib
         cp ${upstream.cpython}/pip.conf $out/pip.conf
       ''}
-      ${lib.optionalString (e.slug == "wasm") ''
-        install -D -m 0644 ${wasmSpecBundle} $out/share/wasm-spec/core.bundle
-      ''}
+      ${lib.optionalString (e.slug == "wasm") "install -D -m 0644 ${wasmSpecBundle} $out/share/wasm-spec/core.bundle"}
+      ${lib.optionalString (e.slug == "java-test") "install -D -m 0644 ${upstream.java-test}/share/java-test.pack $out/share/java-test.pack"}
     '';
 
   one = e: if e.prebuilt != "" then prebuilt e else compiled e;

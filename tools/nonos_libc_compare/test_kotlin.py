@@ -15,10 +15,10 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The records of the Kotlin runner (userland/nonos_kotlin/suite/KotlinTest.kt)
 read as libc-test records do: a case name, the reason of a FAIL left out of
-the name, a CRASH from a resume, BATCH lines left out, a serial label
-[java] (predicted: no capsule carries the Java runtime yet, so the label
-serial gives the program that runs it is not yet seen), the Linux summary held to the verdicts
-under --suite kotlin, and a later boot that starts KotlinTest at its case.
+the name, a CRASH from a resume, BATCH lines left out, the serial label
+[java-test] of the capsule that starts KotlinTest (a prediction until a
+booted run shows it), the Linux summary held to the verdicts under --suite
+kotlin, and a later boot that starts `java-test kotlin` at its case.
 The Linux records are the ones userland/nonos_kotlin/build.sh wrote."""
 
 import io
@@ -32,14 +32,14 @@ from nonos_libc_compare.suites import KOTLIN, ROOT, SUITES
 
 LINUX = (ROOT / "userland/nonos_kotlin/test/kotlin-test.expected").read_text()
 
-NONOS = """[serial] [java] RUN 0 collections/list-transforms
-[serial] [java] PASS collections/list-transforms
-[serial] [java] BATCH stops before 1 collections/group-and-associate: run KotlinTest resume
-[serial] [java] RUN 1 collections/group-and-associate
-[serial] [java] CRASH collections/group-and-associate (it ended the process or was stopped)
-[serial] [java] RUN 2 collections/partition-chunk-window
-[serial] [java] FAIL collections/partition-chunk-window (got <[]>, wanted <[6, 9, 12]>)
-[serial] [java] RUN 3 collections/zip-unzip-flatten
+NONOS = """[serial] [java-test] RUN 0 collections/list-transforms
+[serial] [java-test] PASS collections/list-transforms
+[serial] [java-test] BATCH stops before 1 collections/group-and-associate: run java-test kotlin resume
+[serial] [java-test] RUN 1 collections/group-and-associate
+[serial] [java-test] CRASH collections/group-and-associate (it ended the process or was stopped)
+[serial] [java-test] RUN 2 collections/partition-chunk-window
+[serial] [java-test] FAIL collections/partition-chunk-window (got <[]>, wanted <[6, 9, 12]>)
+[serial] [java-test] RUN 3 collections/zip-unzip-flatten
 """
 
 

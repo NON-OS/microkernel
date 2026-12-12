@@ -186,6 +186,12 @@
    "file": "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin"
   }
  ],
+ "java_test": [
+  {
+   "path": "/usr/lib/java-test.pack",
+   "file": "target/upstream-java-test/share/java-test.pack"
+  }
+ ],
  "wallpapers": [
   {
    "path": "/Wallpapers/collection",

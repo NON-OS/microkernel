@@ -2,7 +2,7 @@
  * Copyright (C) 2026 NONOS Contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * The place of the run, kept in a file so a later `KotlinTest resume`
+ * The place of the run, kept in a file so a later `java-test kotlin resume`
  * goes on from it: the index of a case, its state (r running, n next, d
  * done) and the counts of pass, fail and crash so far, in the format of the
  * place file of lua-test (userland/nonos_lua/suite/place.h).

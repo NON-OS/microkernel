@@ -1,0 +1,17 @@
+RUN 0 version
+PASS version
+RUN 1 hello
+PASS hello
+RUN 2 jtreg/fix/Pass.java#1
+PASS jtreg/fix/Pass.java#1
+RUN 3 jtreg/fix/Pass.java#2
+PASS jtreg/fix/Pass.java#2
+RUN 4 jtreg/fix/Resource.java
+PASS jtreg/fix/Resource.java
+RUN 5 jtreg/fix/Throws.java
+FAIL jtreg/fix/Throws.java (java.lang.IllegalStateException: main threw)
+RUN 6 jtreg/fix/Thread.java
+FAIL jtreg/fix/Thread.java (java.lang.ArithmeticException: a thread of the test threw)
+RUN 7 jtreg/fix/Exit.java
+CRASH jtreg/fix/Exit.java (it ended the process or was stopped)
+SUMMARY total 8 pass 5 fail 2 crash 1 timeout 0 skip 0

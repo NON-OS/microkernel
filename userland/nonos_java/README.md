@@ -216,33 +216,34 @@ more:
 
 These are runs on a Linux host.
 
-
 ## The booted run
 
-`test/java-test.steps` drives `java -version` and `Hello` (`test/Hello.java`,
-`test/hello.expected`) with `tools/nonos-drive`, on a development image
-whose capsule carries the image. That capsule is not part of this change.
-`java -version` is to name the OpenJDK 64-Bit Zero VM, and Hello to print
-`test/hello.expected`; neither has been seen on NONOS yet.
+`test/java-test.steps` drives `java-test` (`userland/capsule_java_test`, its
+runner in `suite/`) with `tools/nonos-drive` on a development image built
+with `nonos-capsule-java-test`: `java -version`, `Hello` (`test/Hello.java`,
+`test/hello.expected`) and the listed jtreg runs, held to
+`test/java-test.expected`, the Linux reference of `suite/host.sh` (75 of 75
+pass). `java -version` is to name the OpenJDK 64-Bit Zero VM; neither it nor
+Hello has been seen on NONOS yet.
 
 `test/jtreg-tier1.txt` lists the jtreg tier 1 tests of the pinned release
 that one VM can run: jtreg starts a VM for each test or a pool of agent VMs,
-and NONOS has no `execve`, so the runner that comes with the capsule loads
-each listed class in its one VM and calls `main`. A test that runs a class
-patched into a system module (such as `java.base/java.lang.LookupTest`) is
-left out, as that needs a VM started with `--patch-module`. A test that
-names the compilers is left out too, as the Zero VM has neither C1 nor C2:
-the rule `SERVER_VM` of `tools/nonos_java/tier1.py` refuses a test that
-reads `vm.compiler1.enabled`, `vm.compiler2.enabled`, `vm.flavor`,
-`vm.compMode`, `vm.jvmci` or `vm.graal`, or gives `-Xcomp`,
-`TieredCompilation`, `TieredStopAtLevel`, `CompileThreshold`,
-`CompileCommand` or the WhiteBox API, and `tools/nonos_java/test_tier1.py`
-checks it. The 69 tests of the tier 1 directories that name the compilers
-are named at the end of the list, with the count of them that the rule
-alone leaves out, each marked `+`: for the pinned release that count is 0,
-as another rule leaves out each of the 69 as well, so the 73 runs are the
-same with or without the rule. The rule keeps such a test out when no
-other rule does. The list is checked against the pinned source by `test/host.sh`.
+and NONOS has no `execve`, so the runner of `suite/` loads each listed class
+in its one VM and calls `main`. A test that runs a class patched into a
+system module (such as `java.base/java.lang.LookupTest`) is left out, as
+that needs a VM started with `--patch-module`. A test that names the
+compilers is left out too, as the Zero VM has neither C1 nor C2: the rule
+`SERVER_VM` of `tools/nonos_java/tier1.py` refuses a test that reads
+`vm.compiler1.enabled`, `vm.compiler2.enabled`, `vm.flavor`, `vm.compMode`,
+`vm.jvmci` or `vm.graal`, or gives `-Xcomp`, `TieredCompilation`,
+`TieredStopAtLevel`, `CompileThreshold`, `CompileCommand` or the WhiteBox
+API, and `tools/nonos_java/test_tier1.py` checks it. The 69 tests of the
+tier 1 directories that name the compilers are named at the end of the list,
+with the count of them that the rule alone leaves out, each marked `+`: for
+the pinned release that count is 0, as another rule leaves out each of the
+69 as well, so the 73 runs are the same with or without the rule. The rule
+keeps such a test out when no other rule does. The list is checked against
+the pinned source by `test/host.sh`.
 
 ## What the Zero VM does instead
 
@@ -321,8 +322,7 @@ Missing, and worked around or degraded:
 ## Stages after this one
 
 1. The build on the build runner: `build.sh`, then `check-native.sh`.
-2. A capsule that packs `jdk/`, `hello.jar` and the tier 1 runner, for
-   `test/java-test.steps` and the listed tests.
+2. The booted run of `test/java-test.steps` (`userland/capsule_java_test`).
 3. Uncommit that gives frames back: a kernel call that turns a mapped
    range back into a reservation in place.
 4. The server VM, which needs executable memory: a kernel decision and a

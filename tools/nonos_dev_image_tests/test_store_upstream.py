@@ -54,13 +54,17 @@ class UpstreamFiles(unittest.TestCase):
     def test_the_capsule_output_carries_what_the_store_names(self):
         # What each capsule copies beside its binary: the cpython capsule from
         # the upstream build, by its first component under the prefix (lib/
-        # whole, pip.conf alone); the wasm capsule the spec bundle, by its path.
+        # whole, pip.conf alone); the wasm capsule the spec bundle and the
+        # java-test capsule its pack, by their paths.
         copied = {
             "cpython": set(re.findall(r"cp (?:-r )?\$\{upstream\.cpython\}/([\w.]+)", CAPSULES)),
             "wasm": set(re.findall(r"install -D -m 0644 \$\{wasmSpecBundle\} \$out/([\w./-]+)", CAPSULES)),
+            "java-test": set(re.findall(
+                r"install -D -m 0644 \$\{upstream\.java-test\}/share/java-test\.pack \$out/([\w./-]+)", CAPSULES)),
         }
         self.assertIn("pip.conf", copied["cpython"])
         self.assertIn("share/wasm-spec/core.bundle", copied["wasm"])
+        self.assertIn("share/java-test.pack", copied["java-test"])
         for src in upstream_entries():
             slug, rest = src[len("target/upstream-"):].split("/", 1)
             self.assertIn(slug, copied, src)

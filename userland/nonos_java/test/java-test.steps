@@ -1,16 +1,27 @@
-# java -version and Hello of the Java runtime built for the NONOS C library
-# (userland/nonos_java), on a development image whose capsule carries
-# OUT/jdk of build.sh with JAVA_HOME naming it and hello.jar, Hello.java
-# compiled by the boot JDK, beside it (README.md, "Stages after this one":
-# that capsule is not part of this change). Driven with tools/nonos-drive.
+# java-test, java -version, Hello and a tier-1 subset of the jtreg tests of
+# the OpenJDK release, run by the Java runtime of userland/nonos_java (the
+# Zero VM on the NONOS C library), on a development image built with
+# nonos-capsule-java-test (tools/nonos-dev-image), driven with
+# tools/nonos-drive. The capsule unpacks the JDK image and the compiled
+# tests from /usr/lib/java-test.pack to /tmp/java-test
+# (userland/capsule_java_test).
 # Setup, the unlock, the Terminal and its console are the steps of
 # userland/nonos_musl/test/libc-test.steps, with the same throwaway
 # passphrase that only this disposable image ever sees. The console then
-# runs `java -version` and `java -cp hello.jar Hello`, each given 240 s:
-# the Zero VM interprets every method, the start included. The output is on
-# the Terminal and in serial.log: `java -version` names the OpenJDK 64-Bit
-# Zero VM, and Hello prints hello.expected. These are predictions until the
-# first run records them (README.md, "What the Zero VM does instead").
+# runs `java-test resume` round after round: the runner of
+# userland/nonos_java/suite, one case a test, in batches of about 240 s,
+# with its place in /tmp/java-test.at. The Ctrl-C before each round stops
+# a case that has hung, which the next resume records as a CRASH, and is
+# nothing at a prompt; each round types the passphrase first, which unlocks
+# a locked screen and is a harmless "not found" at the prompt otherwise.
+# Each round waits 600 s, as the Zero VM interprets every method, the start
+# of the VM included; suite/host.sh with JAVA_TEST_XINT=1 runs the 75 cases
+# on Linux with -Xint in 341 s, so 5 rounds are a guess and, where the run
+# needs more, the next boot starts where this one stopped (python3 -m
+# nonos_libc_compare.rounds next). The results are the
+# RUN/PASS/FAIL/CRASH/BATCH/SUMMARY lines, on the Terminal and in
+# serial.log, compared with java-test.expected, the Linux reference
+# (python3 -m nonos_libc_compare LINUX SERIAL --suite java).
 until:[SETUP-WIZARD] capsule spawned:1800
 wait:360
 key:ret
@@ -63,16 +74,50 @@ wait:3
 key:ctrl+grave_accent
 wait:5
 shot:console
-type:java -version
-key:ret
-wait:240
-shot:java-version
 type:libctest1
 key:ret
 wait:40
 key:ctrl+c
 wait:5
-type:java -cp hello.jar Hello
+type:java-test resume
 key:ret
-wait:240
-shot:hello
+wait:600
+shot:run-01
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:java-test resume
+key:ret
+wait:600
+shot:run-02
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:java-test resume
+key:ret
+wait:600
+shot:run-03
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:java-test resume
+key:ret
+wait:600
+shot:run-04
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:java-test resume
+key:ret
+wait:600
+shot:run-05
+# A run that never printed its verdict fails here, not in the comparison.
+until:SUMMARY total:1800

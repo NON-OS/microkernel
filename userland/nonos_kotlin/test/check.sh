@@ -40,14 +40,14 @@ kt resume > "$WORK/again" || fail "a resume after the summary failed"
 KOTLIN_TEST_BATCH=0 kt 3 > "$WORK/one" || fail "a batch from 3 failed"
 [ "$(records < "$WORK/one")" = "RUN 3 $(name 3)
 PASS $(name 3)
-BATCH stops before 4 $(name 4): run KotlinTest resume" ] || fail "a batch of 0 from 3: $(paste -sd'|' "$WORK/one")"
+BATCH stops before 4 $(name 4): run java-test kotlin resume" ] || fail "a batch of 0 from 3: $(paste -sd'|' "$WORK/one")"
 # The place case 3 left when it ended: case 4 next, one pass counted.
 [ "$(cat "$WORK/kotlin-test.at")" = "$(printf '%6d %c %6d %6d %6d' 4 n 1 0 0)" ] ||
 	fail "the place after a batch from 3: $(cat "$WORK/kotlin-test.at")"
 KOTLIN_TEST_BATCH=0 kt resume > "$WORK/next" || fail "a resume after a batch failed"
 [ "$(records < "$WORK/next")" = "RUN 4 $(name 4)
 PASS $(name 4)
-BATCH stops before 5 $(name 5): run KotlinTest resume" ] || fail "a resume after a batch: $(paste -sd'|' "$WORK/next")"
+BATCH stops before 5 $(name 5): run java-test kotlin resume" ] || fail "a resume after a batch: $(paste -sd'|' "$WORK/next")"
 
 # The place case 7 leaves while it runs, the seven before it passed, as if it
 # had ended the process.
@@ -56,7 +56,7 @@ KOTLIN_TEST_BATCH=0 kt resume > "$WORK/crash" || fail "a resume after a crash fa
 [ "$(records < "$WORK/crash")" = "CRASH $(name 7) (it ended the process or was stopped)
 RUN 8 $(name 8)
 PASS $(name 8)
-BATCH stops before 9 $(name 9): run KotlinTest resume" ] || fail "a resume after a crash: $(paste -sd'|' "$WORK/crash")"
+BATCH stops before 9 $(name 9): run java-test kotlin resume" ] || fail "a resume after a crash: $(paste -sd'|' "$WORK/crash")"
 status=0
 kt resume > "$WORK/rest" || status=$?
 [ "$status" -eq 1 ] || fail "a run with a crash exited $status"
@@ -69,7 +69,7 @@ kt "$total" > "$WORK/end" || fail "a start at the end failed"
 for bad in "$((total + 1))" x; do
 	status=0
 	kt "$bad" > "$WORK/bad" || status=$?
-	[ "$status" -eq 2 ] && grep -qx "kotlin-test: usage: KotlinTest \[resume | N\], N from 0 to $total" "$WORK/bad" ||
+	[ "$status" -eq 2 ] && grep -qx "kotlin-test: usage: java-test kotlin \[resume | N\], N from 0 to $total" "$WORK/bad" ||
 		fail "the start $bad was taken: $(paste -sd'|' "$WORK/bad")"
 done
 [ ! -e "$WORK/kotlin-test-files" ] || fail "the file cases left kotlin-test-files under the root"

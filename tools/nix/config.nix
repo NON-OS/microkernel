@@ -337,37 +337,14 @@ let
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-test262" enabled) || loader == "dev-qemu")
       "nonos.toml: nonos-capsule-test262 is for development images only (dev = true)";
 
-    # The libc++ tests are a development tool, signed by a development seal alone.
-    assert lib.assertMsg (!(builtins.elem "nonos-capsule-libcxx-test" enabled) || loader == "dev-qemu")
-      "nonos.toml: nonos-capsule-libcxx-test is for development images only (dev = true)";
-
-    # The Zig std checks are a development tool, signed by a development seal alone.
-    assert lib.assertMsg (!(builtins.elem "nonos-capsule-zig-test" enabled) || loader == "dev-qemu")
-      "nonos.toml: nonos-capsule-zig-test is for development images only (dev = true)";
-
-    # The Zig std suite is a development tool, signed by a development seal alone.
-    assert lib.assertMsg (!(builtins.elem "nonos-capsule-zig-std" enabled) || loader == "dev-qemu")
-      "nonos.toml: nonos-capsule-zig-std is for development images only (dev = true)";
-
-    # The Lua test suite is a development tool, signed by a development seal alone.
-    assert lib.assertMsg (!(builtins.elem "nonos-capsule-lua-test" enabled) || loader == "dev-qemu")
-      "nonos.toml: nonos-capsule-lua-test is for development images only (dev = true)";
-
-    # The Ruby tests are a development tool, signed by a development seal alone.
-    assert lib.assertMsg (!(builtins.elem "nonos-capsule-ruby-test" enabled) || loader == "dev-qemu")
-      "nonos.toml: nonos-capsule-ruby-test is for development images only (dev = true)";
-
-    # The Perl tests are a development tool, signed by a development seal alone.
-    assert lib.assertMsg (!(builtins.elem "nonos-capsule-perl-test" enabled) || loader == "dev-qemu")
-      "nonos.toml: nonos-capsule-perl-test is for development images only (dev = true)";
-
-    # The PHP tests are a development tool, signed by a development seal alone.
-    assert lib.assertMsg (!(builtins.elem "nonos-capsule-php-test" enabled) || loader == "dev-qemu")
-      "nonos.toml: nonos-capsule-php-test is for development images only (dev = true)";
-
-    # The OCaml tests are a development tool, signed by a development seal alone.
-    assert lib.assertMsg (!(builtins.elem "nonos-capsule-ocaml-test" enabled) || loader == "dev-qemu")
-      "nonos.toml: nonos-capsule-ocaml-test is for development images only (dev = true)";
+    # The language test tools (the libc++ tests, the Zig std checks and suite,
+    # Lua, Ruby, Perl, PHP, OCaml and the Java runtime) are development tools,
+    # signed by a development seal alone.
+    assert lib.all (f: lib.assertMsg (!(builtins.elem f enabled) || loader == "dev-qemu")
+      "nonos.toml: ${f} is for development images only (dev = true)") [
+      "nonos-capsule-libcxx-test" "nonos-capsule-zig-test" "nonos-capsule-zig-std" "nonos-capsule-lua-test"
+      "nonos-capsule-ruby-test" "nonos-capsule-perl-test" "nonos-capsule-php-test" "nonos-capsule-ocaml-test"
+      "nonos-capsule-java-test" ];
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-go-tests" enabled && builtins.elem "nonos-capsule-attack" enabled))
       "nonos.toml: nonos-capsule-go-tests stays out of the attack suite's image (profile selftest)";
     # The sealed manifest of the meter is stale and no release profile names it:
