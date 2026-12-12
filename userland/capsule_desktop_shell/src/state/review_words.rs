@@ -51,3 +51,9 @@ pub fn answered(listing: &[u8], status: Option<i32>) -> Vec<u8> {
     };
     format!("Review not posted: {why}").into_bytes()
 }
+
+/// The serial line a gate reads back after a Post or a Cancel: the words the
+/// toast shows, so a run that cannot see the toast still has the answer.
+pub fn said(toast: &[u8]) -> Vec<u8> {
+    [b"[SHELL] ".as_slice(), toast, b"\n"].concat()
+}

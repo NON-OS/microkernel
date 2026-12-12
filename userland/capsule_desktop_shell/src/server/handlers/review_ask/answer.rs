@@ -15,7 +15,7 @@ use crate::server::repaint::repaint;
 use crate::state::ctx::consent_guard::{counts, Via};
 use crate::state::dialog_keys::Choice;
 use crate::state::review_ask::{write_frame, write_status, ReviewAsk};
-use crate::state::review_words::{answered, NOT_POSTED};
+use crate::state::review_words::{answered, said, NOT_POSTED};
 use crate::state::{Context, NotifyLevel};
 
 pub(crate) fn click(ctx: &mut Context, choice: Choice) {
@@ -55,6 +55,7 @@ fn answer(ctx: &mut Context, choice: Choice) {
     } else {
         (NOT_POSTED.to_vec(), NotifyLevel::Info)
     };
+    let _ = nonos_libc::slice::debug_held::debug_line_if_held(&said(&line));
     ctx.toasts.push(&line, level, crate::server::toast_clock::now());
     sync_toast_layer(ctx);
     repaint(ctx);
