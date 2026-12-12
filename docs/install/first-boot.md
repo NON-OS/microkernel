@@ -69,7 +69,7 @@ Every answer is handed to the settings service, which applies it to this session
 |---|---|---|
 | The answers: keyboard, time zone, wallpaper and the wallpapers kept, name, Qwen tier, apps turned off, computer name, network route | `/nonos/setup/answers` | Never to the disk this boot came from. Amnesic and Install hold them in memory, and the installer writes them to the disk it installs. Gone at shutdown |
 | The marker that setup is done | `/nonos/setup/done` | Never to the disk this boot came from. The installer writes it beside the answers on the disk it installs |
-| Consent to run installed software | `/nonos/consent/local.token` | Install, with `Also software installed here` chosen: to the store of the disk this boot came from. The installer does not carry it |
+| Consent to run installed software | `/nonos/consent/local.token` | Install, with `Also software installed here` chosen: held in memory as `/nonos/setup/consent`, and the installer writes it to the disk it installs, whose first boot restores it. Also to the store of the disk this boot came from, where that store keeps it. It is worth nothing on another machine or under another kernel |
 | A remembered Wi-Fi network | `/nonos/wifi/saved` | Install, with `r` checked and a TPM present: to the store of the disk this boot came from. The installer does not carry it |
 
 - The answers and the marker reach the installed disk together, in the store the installer writes.

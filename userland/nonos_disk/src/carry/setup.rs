@@ -19,11 +19,14 @@
 //! reached the store. On a boot with no store the answers still reach the
 //! vfs and the marker does not. The answers are carried whenever they
 //! decode, with the marker beside them: on the new disk they are kept,
-//! which is what the marker says.
+//! which is what the marker says. The consent to run what the machine
+//! installs travels beside them as its token, from where setup held it in
+//! memory to where setup restores it from; a token that is not one stays.
 
 use alloc::vec::Vec;
 
-use nonos_policy_proto::setup_record::{check_record, Answers, ANSWERS_PATH, DONE, DONE_PATH};
+use nonos_policy_proto::setup_record::{check_record, consent_token, Answers, ANSWERS_PATH};
+use nonos_policy_proto::setup_record::{CONSENT_PATH, CONSENT_STAGED_PATH, DONE, DONE_PATH};
 use nonos_policy_proto::wallpapers_kept::ALL;
 
 use super::source::CarrySource;
@@ -36,7 +39,17 @@ pub(super) fn carry_answers(
     store: &mut StoreBuilder,
 ) -> (Option<Answers>, u64) {
     let Some((answers, set)) = carry(src, store) else { return (None, ALL) };
+    carry_consent(src, store);
     (Some(answers), set)
+}
+
+/// The token setup held for the installer, kept where setup restores it.
+/// Without answers it is not carried: setup would run again and ask.
+fn carry_consent(src: &mut dyn CarrySource, store: &mut StoreBuilder) -> Option<()> {
+    let staged = core::str::from_utf8(CONSENT_STAGED_PATH).ok()?;
+    let kept = core::str::from_utf8(CONSENT_PATH).ok()?;
+    let token = consent_token(&src.read(staged)?)?;
+    store.add_all(&[(kept, &token)]).ok()
 }
 
 fn carry(src: &mut dyn CarrySource, store: &mut StoreBuilder) -> Option<(Answers, u64)> {

@@ -17,7 +17,7 @@
 //! Whether this machine runs what it installs: decided in setup and nowhere
 //! else, because widening what a machine executes is not a button in an app.
 
-mod apply;
+pub mod apply;
 mod restore;
 
 pub use apply::apply;
