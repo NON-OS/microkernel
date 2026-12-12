@@ -1,11 +1,13 @@
 # ADR 0004: the proofs and tests a staged spawn changes
 
-Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status proposed,
-revised after the second security review, for a third review. A
+Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status accepted
+with conditions after the third security review. A
 condition number in the table below names a condition of the first
 [review](0004-spawn-image-staged-in-frames-review.md); the tests of the
 conditions of the second security review are on the
-[third review](0004-spawn-image-staged-in-frames-review-3.md) page. Every
+[third review](0004-spawn-image-staged-in-frames-review-3.md) page, and
+those of the conditions C0 to C4 of the third security review on the
+[fourth review](0004-spawn-image-staged-in-frames-review-4.md) page. Every
 test exists and passes before the change it proves lands; a booted test
 is a guest job of the implementation. A test of the first release stages
 through the installer; one of a later record names the call it moves.
@@ -64,6 +66,12 @@ Each crate is under `userland/`; the benchmark is a kernel file under `src/`.
 | 7 | `kernel_proofs/src/stage_books/zero_tests.rs` | an EFAULT at a unit in the middle: every page of the run zero before the free, on both release paths |
 | 7 | `kernel_proofs/src/stage_books/quarantine_tests.rs` | a free answered `Kept`, `DoubleFree` or `RangeBeyondManaged`: the books back at 0, the line of the alloc page written, `STAGE_LOST` counted |
 | all | `kernel_proofs/src/stage_books/bounds_tests.rs` | the bounds as pure functions of `usable`, each edge, no overflow |
+
+In the first release no application thread stages, so the kill of a
+staging thread is tested where the installer stages for it: the booted
+`capsule_attack/src/stage_parent_kill.rs` of C4 (fourth review page).
+`capsule_attack/src/stage_selfkill.rs` stays as the test of the later
+record that lets an application thread stage.
 
 A booted run of the Terminal starting `compile.elf` through the installer
 is the guest job that shows the broker class end to end

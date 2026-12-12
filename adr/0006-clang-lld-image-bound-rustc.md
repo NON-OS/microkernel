@@ -1,9 +1,10 @@
 # ADR 0006, extended: rustc and cargo on NONOS, and who starts what they build
 
-**Status:** proposed, 2026-12-12; revised after security review,
-2026-12-12, and after the second security review, for a third review. A change to the trust path (spawn,
-capabilities). It extends [ADR 0006](0006-clang-lld-image-bound.md) from
-clang and ld.lld to rustc, cargo and rust-lld. Nothing here is built. The
+**Status:** accepted with conditions after the third security review,
+2026-12-12; implementation lands one condition set at a time, each with
+its tests. A change to the trust path (spawn, capabilities). It extends
+[ADR 0006](0006-clang-lld-image-bound.md) from clang and ld.lld to rustc,
+cargo and rust-lld. Nothing here is built. The
 recipe of [`userland/nonos_rustc`](../userland/nonos_rustc/README.md) is
 written and its proof has run; rustc, cargo and rustc-test have not been
 linked for NONOS yet.
@@ -40,9 +41,8 @@ and a compile-time assert keeps LocalSign and ProcessSpawn out of it
 ([`rules_admit.rs:43`](../src/security/local_build/rules_admit.rs#L43 "assert")).
 A local child reaches neither `MkProcSpawn` nor `MkToolRun`
 ([`tool_run.rs:44`](../src/syscall/microkernel/tool_run.rs#L44 "current_is_local_build")).
-So cargo as a child can start nothing. The ceiling and the assert stay
-as they are; the design changes instead, so that no child ever needs
-ProcessSpawn or LocalSign.
+So cargo as a child can start nothing. The ceiling and the assert stay;
+the design changes so that no child needs ProcessSpawn or LocalSign.
 
 ## Decision
 
@@ -79,6 +79,20 @@ below are on the [cargo](0006-clang-lld-image-bound-cargo.md) page.
   step records the errno.
 - Every child, build script or test program, is a local build held to
   `LOCAL_CEILING` and to rustc-test: it starts nothing and mints nothing.
+- A build script reaches lld and rustc, which run inside rustc-test
+  with its root, only through the directives cargo reads from its
+  output. Before rustc runs, the `Executor` refuses a compile command
+  that carries: a `-C link-arg` or `-C link-args` other than those of its
+  own flags, the runtime object of its sysroot
+  ([`config.rs:58`](../userland/nonos_rustc/drive/config.rs#L58 "link-arg")),
+  so none a `cargo::rustc-link-arg*` directive adds; a `-L` other than
+  `dependency=` naming exactly a deps directory of this build, as the
+  layout cargo holds for it names them, since a script may print
+  `cargo::rustc-link-search=dependency=` too and cargo passes a link path
+  on to the commands of the units that depend on it; a `-l` whose name
+  holds `/` or `..`, or that carries `+verbatim`. So no script steers the
+  link onto another unit, the pack or the sysroot (T3 of the
+  [fourth review](0006-clang-lld-image-bound-review-4.md)).
 
 **What a build script that starts a program meets.** serde, serde_core
 and zmij run `$RUSTC --version`, and anyhow compiles a probe with
@@ -86,12 +100,10 @@ and zmij run `$RUSTC --version`, and anyhow compiles a probe with
 ([`spawn.c:327`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L327 "CAP_PROCESS_SPAWN"))
 and each script has its own answer: serde and serde_core emit no version
 cfgs, zmij takes the newest compiler, anyhow builds without its nightly
-backtrace API. The cfgs of those four can differ from the Linux
-reference; the run steps compare what `rg` prints, which they do not
-change.
+backtrace API. Their cfgs can differ from the Linux reference; the run
+steps compare what `rg` prints, which they do not change.
 
-Proc-macros stay refused
-([`procmacro.py`](../tools/nonos_rustc/procmacro.py)); ripgrep takes none.
+Proc-macros stay refused ([`procmacro.py`](../tools/nonos_rustc/procmacro.py)); ripgrep takes none.
 
 ## Tests
 
@@ -99,6 +111,7 @@ Proc-macros stay refused
 |---|---|
 | `kernel_proofs/src/process/local_build/ceiling_tests.rs` | `LOCAL_CEILING` is CoreExec, IPC, Memory and FileSystem, no more; the assert stays |
 | `userland/nonos_rustc/test/host.sh`, a new check | on Linux, rustc-test builds ripgrep with cargo, the probes and the link in its process: every build script is a child of rustc-test, and nothing else starts (cargo page) |
+| `userland/nonos_rustc/test/host.sh`, T3 | a build script that prints `cargo::rustc-link-arg=-o` with the path of another unit fails the build, and that file is not written; so does one that prints `cargo::rustc-link-search=dependency=` or `native=` with any path, and one that prints `cargo::rustc-link-lib=static:+verbatim=../x.a` or a name with `/`, each before rustc runs |
 | the steps of rustc-test, as for cc-test | booted: the `[TOOL-START]` line for each build script and run step, the probes of the build scripts recorded as refused |
 
 ## Consequences
@@ -106,7 +119,7 @@ Proc-macros stay refused
 cargo and lld inside rustc-test add about 32 MiB and more to a program
 already expected near the loader span. The pack of the toolchain stays in
 the image, unpacked under `tool/` of the run root, which no build script
-and no other program reaches. If the build runner finds the image over the span, the
-pack moves to a file inside the root of rustc-test, and the root, the
-place of that file and who writes it are set in this record and reviewed
-before it is built. Nothing here changes a release image.
+and no other program reaches. If the build runner finds the image over
+the span, the pack moves to a file inside the root of rustc-test; that
+root, the place of the file and its writer are set in this record and
+reviewed before it is built. Nothing here changes a release image.

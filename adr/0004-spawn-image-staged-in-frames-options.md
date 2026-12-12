@@ -1,7 +1,7 @@
 # ADR 0004: the options weighed for a larger spawn image
 
-Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status proposed,
-revised after the second security review, for a third review.
+Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status accepted
+with conditions after the third security review.
 
 ## Options weighed
 

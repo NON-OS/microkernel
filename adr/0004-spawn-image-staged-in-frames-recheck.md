@@ -1,7 +1,7 @@
 # ADR 0004 and ADR 0006: a check of the revision before the third review
 
-Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status proposed,
-revised after the second security review, for a third review. An
+Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status accepted
+with conditions after the third security review. An
 independent check of the revision for the
 [third review](0004-spawn-image-staged-in-frames-review-3.md) found six
 faults, four in ADR 0004 and two in

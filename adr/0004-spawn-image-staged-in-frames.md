@@ -1,9 +1,8 @@
 # ADR 0004: the spawn image staged in frames, outside the kernel heap
 
-**Status:** proposed, 2026-12-11; revised after security review,
-2026-12-12, and revised after the second security review, 2026-12-12,
-for a third review. A change to the trust path (spawn). Nothing here is
-built.
+**Status:** accepted with conditions after the third security review,
+2026-12-12; implementation lands one condition set at a time, each with
+its tests. A change to the trust path (spawn). Nothing here is built.
 
 | Page | What it holds |
 |---|---|
@@ -18,6 +17,7 @@ built.
 | [tests](0004-spawn-image-staged-in-frames-tests.md) | the proofs and tests that change, and the new ones, by file |
 | [review](0004-spawn-image-staged-in-frames-review.md) | the first security review and the review of the revision, each finding and the response |
 | [third review](0004-spawn-image-staged-in-frames-review-3.md) | each finding and condition of the second security review, the response, where it is met and its test |
+| [fourth review](0004-spawn-image-staged-in-frames-review-4.md) | the third security review: each finding, the response, the implementation conditions C0 to C4 and the test of each |
 
 ## Context
 
@@ -106,8 +106,8 @@ account of the program the installer serves, bound by the kernel
 ([installer](0004-spawn-image-staged-in-frames-installer.md)), so the
 shares, rates and entries of all three classes are built and proved in
 the first release. Moving the other calls into the books is a later
-record, after the booted SMP kill tests of conditions 1 to 4 of the
-[third review](0004-spawn-image-staged-in-frames-review-3.md) pass.
+record, after the booted SMP kill tests of the [third](0004-spawn-image-staged-in-frames-review-3.md)
+and [fourth](0004-spawn-image-staged-in-frames-review-4.md) reviews pass.
 
 ## Why this one
 
@@ -118,8 +118,8 @@ its peak to at most 401 408. A thread killed in a staged call leaves
 nothing the books do not take back. The calls left on the path of today
 keep the bound, the cost and the leak of today until the later record.
 
-**Consequences.** Large images stop using the kernel heap. The price is a contiguous run
-per staged spawn, which a fragmented machine can refuse with ENOMEM, one
-unsafe slice, changes to the frame allocator (a counter, a word scan, a
-reported free), an account per thread group, new types through the check
-sites, and the loader taking its frames under a promise.
+**Consequences.** Large images stop using the kernel heap. The price is a
+contiguous run per staged spawn, which a fragmented machine can refuse
+with ENOMEM, one unsafe slice, changes to the frame allocator (a counter,
+a word scan, a reported free), an account per thread group, new types
+through the check sites, and the loader taking its frames under a promise.

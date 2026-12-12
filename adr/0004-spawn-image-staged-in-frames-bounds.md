@@ -1,7 +1,7 @@
 # ADR 0004: the bounds of a staged spawn and the shares it draws from
 
-Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status proposed,
-revised after the second security review, for a third review. Every bound
+Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status accepted
+with conditions after the third security review. Every bound
 below is a pure function of `usable` and constants, in a new pure file
 beside [`bounds.rs`](../src/syscall/microkernel/capsule_load/bounds.rs#L27 "ELF_MAX"),
 so `kernel_proofs` holds it.

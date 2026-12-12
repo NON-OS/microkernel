@@ -1,7 +1,7 @@
 # ADR 0006: the second security review, each finding and where it is met
 
-Part of [ADR 0006](0006-clang-lld-image-bound.md), status proposed,
-revised after the second security review, for a third review.
+Part of [ADR 0006](0006-clang-lld-image-bound.md), status accepted
+with conditions after the third security review.
 
 The second security review rejected the revision: no escalation of
 capabilities was found, but two security claims did not hold, the fix of

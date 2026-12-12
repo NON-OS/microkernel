@@ -1,12 +1,12 @@
 # ADR 0006: the start a tool makes, held by the kernel
 
-Part of [ADR 0006](0006-clang-lld-image-bound.md), status proposed,
-revised after the second security review, for a third review. A
-condition named C-n is a condition of the first
-[review](0006-clang-lld-image-bound-review.md), one named n of the
-[third review](0006-clang-lld-image-bound-review-3.md). In the first
-release of [ADR 0004](0004-spawn-image-staged-in-frames.md) a start of a
-tool keeps the path of today and its bound of 16 MiB.
+Part of [ADR 0006](0006-clang-lld-image-bound.md), status accepted with
+conditions after the third security review. A condition named C-n is a
+condition of the first [review](0006-clang-lld-image-bound-review.md), one
+named n of the [third review](0006-clang-lld-image-bound-review-3.md), one
+named Tn of the [fourth review](0006-clang-lld-image-bound-review-4.md). In
+the first release of [ADR 0004](0004-spawn-image-staged-in-frames.md) a start
+of a tool keeps the path of today and its bound of 16 MiB.
 
 ## The form word (condition 4)
 
@@ -20,8 +20,10 @@ after the hold ([`mod.rs:69`](../src/syscall/microkernel/proc_spawn/mod.rs#L69 "
 Revised, in this order, before any hold or copy:
 
 1. `TOOL_FORM` is masked out of the word the routes are read from.
-2. `TOOL_FORM` with `RELEASE_FORM`, with `cert_len != 0` or with
-   `trailer_len != 0` is EINVAL, as `RELEASE_FORM` with a certificate is.
+2. `TOOL_FORM` with `RELEASE_FORM`, with `cert_len != 0`, with
+   `trailer_len != 0` or with `manifest_len == 0`, which would reach the
+   copy branch ([`mod.rs:81`](../src/syscall/microkernel/proc_spawn/mod.rs#L81 "manifest_len == 0")),
+   is EINVAL (T5).
 3. `start_rule::admits(form, rooted, tool, started_by)` (routes page)
    decides; a refusal is EPERM with one `[CAP-DENY]` line.
 
@@ -104,8 +106,8 @@ The install role of the Linux personality
 the Terminal on a development kernel
 ([`spawn.rs:62`](../src/userspace/capsule_terminal/spawn.rs#L62 "LocalSign")),
 spawn_proof ([`spawn.rs:60`](../src/userspace/capsule_spawn_proof/spawn.rs#L60 "LocalSign")),
-and cc-test and rustc-test on a development kernel when started as the
-registered tool. The comment at
+each by a holder token (routes page, T4), and cc-test and rustc-test on a
+development kernel when started as the registered tool. The comment at
 [`mk_trust.rs:52`](../src/syscall/contract/cap_table/mk_trust.rs#L52 "alone holds LocalSign")
 becomes: a holder of LocalSign may leave the failed job line of its own
 pid here and nothing else; cap_audit lists the holders.
@@ -114,7 +116,7 @@ pid here and nothing else; cap_audit lists the holders.
 
 | Cond. | New test | What it proves |
 |---|---|---|
-| 4 | `kernel_proofs/src/process/local_build/form_word_tests.rs` | each combination of `TOOL_FORM` with `RELEASE_FORM`, a certificate or a trailer is EINVAL; glue on `mod.rs`: the mask of the routes, then `admits`, before `hold` |
+| 4 | `kernel_proofs/src/process/local_build/form_word_tests.rs` | each combination of `TOOL_FORM` with `RELEASE_FORM`, a certificate or a trailer is EINVAL, and `TOOL_FORM` with `manifest_len == 0` (T5); glue on `mod.rs`: the mask of the routes, then `admits`, before `hold` |
 | C-1, 7 | `kernel_proofs/src/process/local_build/tool_form_tests.rs` | glue: the tool form calls neither `sign` nor `verify` nor a copy to user memory; `MkLocalSign` refuses a rooted caller and a tool namespace before it hashes |
 | C-1 | `capsule_spawn_proof/src/local_build/tool_sign.rs` | booted: a tool pid and its second thread calling `MkLocalSign` get EPERM |
 | C-3, 6 | `nonos_dev_image_tests/test_cc_test_dev_caps.py`; the new `check_tool_start_caps.py` with its planted entry | the bits only under `nonos-dev-attest`; the check fails on the planted entry |

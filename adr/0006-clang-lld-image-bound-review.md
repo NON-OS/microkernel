@@ -1,7 +1,7 @@
 # ADR 0006: the security review, each finding and where the design meets it
 
-Part of [ADR 0006](0006-clang-lld-image-bound.md), status proposed,
-revised after the second security review, for a third review.
+Part of [ADR 0006](0006-clang-lld-image-bound.md), status accepted
+with conditions after the third security review.
 
 The review rejected both pages: the cc-test part under five conditions,
 the rustc-test part outright. Each finding was checked again against the

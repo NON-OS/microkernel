@@ -1,7 +1,7 @@
 # ADR 0004: who owns a staged run, and how every path gives it back
 
-Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status proposed,
-revised after the second security review, for a third review. A step
+Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status accepted
+with conditions after the third security review. A step
 number names a step of the [checks](0004-spawn-image-staged-in-frames-checks.md) page.
 
 ## Why not `Drop`
