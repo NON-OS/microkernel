@@ -30,20 +30,22 @@ const MAX_SHORT: usize = 40;
 
 pub fn key(state: &mut State, code: u32) -> Option<EventOutcome> {
     let screen = state.shield_ui.screen;
-    let pool_form = screen == SHIELD_DEPOSIT && super::pool_review::typing(state);
+    let pool_form =
+        (SHIELD_DEPOSIT..=SHIELD_WITHDRAW).contains(&screen) && super::pool_review::typing(state);
     let form = screen == SHIELD_SEND || screen == SHIELD_WITHDRAW || pool_form;
     if state.view != VIEW_SHIELD || !form {
         return None;
     }
-    if pool_form {
+    if pool_form && screen == SHIELD_DEPOSIT {
         state.shield_ui.focus = FIELD_AMOUNT;
     }
-    if screen == SHIELD_WITHDRAW {
+    if screen == SHIELD_WITHDRAW && !pool_form {
         state.shield_ui.focus = FIELD_OVERRIDE;
     }
     let early = super::meter::must_wait(&state.shield_ui);
     let ui = &mut state.shield_ui;
     match code {
+        KEY_TAB if pool_form => ui.focus = (ui.focus + 1) % 2,
         KEY_TAB if screen == SHIELD_SEND => ui.focus = (ui.focus + 1) % if early { 3 } else { 2 },
         KEY_ENTER => return Some(super::footer::footer(state, 0)),
         KEY_BACKSPACE => {

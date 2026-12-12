@@ -20,7 +20,9 @@
 use alloc::format;
 use alloc::string::String;
 
-use shield_wire::{field, hex, OP_POOL_DEPOSIT, OP_POOL_OPEN, OP_POOL_SYNC, STATUS_OK};
+use shield_wire::{
+    field, hex, OP_POOL_DEPOSIT, OP_POOL_OPEN, OP_POOL_SPEND, OP_POOL_SYNC, STATUS_OK,
+};
 
 use super::client::call;
 use super::pool_view::view_from;
@@ -38,7 +40,7 @@ pub fn there() -> bool {
 /// Whether the picked network runs `op`: the shield of that network, or
 /// the reading of the depth 26 pool where that pool is.
 pub fn serves(op: u16) -> bool {
-    super::open::here() || (matches!(op, OP_POOL_SYNC | OP_POOL_DEPOSIT) && there())
+    super::open::here() || (matches!(op, OP_POOL_SYNC | OP_POOL_DEPOSIT | OP_POOL_SPEND) && there())
 }
 
 fn open(state: &mut State) -> Result<(), String> {

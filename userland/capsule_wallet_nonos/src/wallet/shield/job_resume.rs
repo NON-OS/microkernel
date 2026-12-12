@@ -41,6 +41,7 @@ fn op_of(name: &str) -> Option<u16> {
         "shield fresh" => OP_SHIELD_FROM_FRESH,
         "pool sync" => OP_POOL_SYNC,
         "pool deposit" => OP_POOL_DEPOSIT,
+        "pool prove" => OP_POOL_SPEND,
         _ => return None,
     })
 }
