@@ -50,6 +50,7 @@ mod jury_run_tests;
 mod kept_tests;
 mod lang_tests;
 mod left_tests;
+mod library_tests;
 mod links_tests;
 mod locals_tests;
 mod nearest_tests;
