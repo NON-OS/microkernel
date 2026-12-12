@@ -23,9 +23,11 @@ it reaches a record of another label.
   one the root keeps;
 - a_record_is_kept: the statements are not empty.
 
-Out of scope (the row stays partial): that the Rust is this model (no kernel
-caller of `recall` on main: userland/kernel_proofs runs it); the ranking
-after it; the store and its encryption (M-1, M-4).
+That the Rust is this model is proved in verification/extraction
+(GrantRecallRefinement, GrantCheckRefinement, GrantNarrowRefinement).
+Out of scope (the row stays partial): a kernel caller of `recall` (none on
+main: userland/kernel_proofs runs it); the ranking after it; the store and
+its encryption (M-1, M-4).
 -/
 import Formal.Thought.Grant
 

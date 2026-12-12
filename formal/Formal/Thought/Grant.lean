@@ -64,8 +64,7 @@ theorem check_narrow {p a : Grants} (hp : Incr p.labels) (ha : Incr a.labels) (r
   | tool t =>
     have key : ∀ n : Nat, (n >>> t % 2 = 1) ↔ n.testBit t = true := by
       intro n
-      rw [Nat.testBit_to_div_mod, Nat.shiftRight_eq_div_pow]
-      simp
+      rw [Nat.mod_two_eq_one_iff_testBit_zero, Nat.testBit_shiftRight, Nat.add_zero]
     simp only [check, narrow, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h ⊢
     have hb := (key _).mp h.2
     rw [Nat.testBit_and, Bool.and_eq_true] at hb

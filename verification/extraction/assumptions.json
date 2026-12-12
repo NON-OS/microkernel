@@ -12004,6 +12004,81 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.GrantCheck.check_refines",
+  "file": "NonosExtraction/GrantCheckRefinement.lean",
+  "area": "Grant",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "core.slice.Slice.binary_search"
+  ],
+  "externals": [
+   "core.slice.Slice.binary_search"
+  ],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.GrantNarrow.narrow_incr",
+  "file": "NonosExtraction/GrantNarrowRefinement.lean",
+  "area": "Grant",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.GrantNarrow.narrow_loop_refines",
+  "file": "NonosExtraction/GrantNarrowLoopRefinement.lean",
+  "area": "Grant",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.GrantNarrow.narrow_refines",
+  "file": "NonosExtraction/GrantNarrowRefinement.lean",
+  "area": "Grant",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.vec.Vec.dedup",
+   "core.slice.Slice.sort_unstable"
+  ],
+  "externals": [
+   "alloc.vec.Vec.dedup",
+   "core.slice.Slice.sort_unstable"
+  ],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.GrantRecall.recall_refines",
+  "file": "NonosExtraction/GrantRecallRefinement.lean",
+  "area": "Grant",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "core.slice.Slice.binary_search"
+  ],
+  "externals": [
+   "core.slice.Slice.binary_search"
+  ],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.HandoffMapWindow.map_window_inside",
   "file": "NonosExtraction/HandoffMapWindowRefinement.lean",
   "area": "Handoff",

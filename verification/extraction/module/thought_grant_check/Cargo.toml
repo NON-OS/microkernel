@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/thought/grant/check.rs.
+[package]
+name = "nonos_m_thought_grant_check"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
