@@ -18,7 +18,7 @@
 //! with that line, not as a cause to look for somewhere else; an error
 //! raised in a sealed test, or a first failure, is told as before.
 
-use agent_forge::forge::{raiser, red, Applied};
+use agent_forge::forge::{raiser, red, Applied, SAME};
 use agent_forge::tree::Change;
 
 const CODE: &str = "def get_path(data, path, default=None):\n\
@@ -101,7 +101,7 @@ fn an_error_raised_in_a_branch_is_told_with_the_conditions_before_it() {
                 \x20           else:\n\
                 \x20   ...\n\
                 \x20               raise ValueError(\"Malformed\")\n";
-    assert!(told.contains(said), "{told}");
+    assert!(told.contains(said) && told.contains(SAME), "{told}");
     let looped = raiser(&change, "src/rle.py:4: ValueError\n").expect("in the loop");
     assert!(looped.contains(":\n        while i < len(s):\n            count"), "{looped}");
     let looped = "for c in s:\n    pass\nelse:\n    raise ValueError\n";

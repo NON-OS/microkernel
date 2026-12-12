@@ -14,6 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use super::again::SAME;
+use super::config::Config;
+use crate::engine::Message;
+use agent_graph::Role;
+
 /// How warm the answers of an attempt are sampled: the first cold, a retry warm,
 /// and hotter once the task has made a change it already failed with, since
 /// a small model asked again at the same warmth tends to give the same code
@@ -24,5 +29,17 @@ pub fn heat(attempt: u16, repeats: u8) -> u32 {
         (1, _) => 0,
         (_, 0) => 700,
         _ => 1000,
+    }
+}
+
+/// The model `role` is asked of: the larger coder `coder_up` names, where
+/// there is one, for a coder stuck on its failure, by a change it already
+/// failed with (`repeats`) or by being told the error is the one before
+/// (`SAME` in its `messages`), else the model of the role.
+pub fn asked_of<'a>(cfg: &'a Config, role: Role, repeats: u8, messages: &[Message]) -> &'a str {
+    let stuck = repeats > 0 || messages.iter().any(|m| m.text.contains(SAME));
+    match (&cfg.coder_up, role) {
+        (Some(up), Role::Coder) if stuck => up,
+        _ => &cfg.models[role as usize],
     }
 }
