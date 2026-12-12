@@ -60,7 +60,7 @@ class Market(Fresh):
                 out = fn(*args)
             self.hit = True
             return True, out
-        except Exception:
+        except boa.BoaError:  # a refusal; any other error fails
             return False, None
 
     @rule(escrow=st.booleans())
@@ -134,7 +134,7 @@ class Market(Fresh):
                 bounty_and_jury(lambda who, c, fn, *a: getattr(c, fn)(*a, sender=who),
                                 self.k, self.mids, self.poster)
                 self.hit = True
-            except Exception:
+            except boa.BoaError:  # a refusal the random state earned; any other error fails
                 pass
             self.days += 5
             return

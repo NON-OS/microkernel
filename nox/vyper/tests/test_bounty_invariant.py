@@ -56,7 +56,7 @@ class Bounty(Fresh):
         try:
             with boa.env.prank(who):
                 return True, fn(*args)
-        except Exception:
+        except boa.BoaError:  # a refusal; any other error fails
             return False, None
 
     def _pick(self, i):
