@@ -183,6 +183,13 @@ attempt. A file that judges nothing (it does not parse, or never reaches
 the code) is not kept, and the tester is asked again. The proofs are
 `tester_tests.rs` and `tester_kept_tests.rs`.
 
+A small reviewer can still take such a test for a fault, one the project
+contradicts, and reject a change that passes every sealed test on the
+last attempt of its task. A rejection of a change whose sealed tests pass is so asked
+again of the larger model `coder_up` names, shown the first reason, and
+its verdict stands; with no larger model the first stands
+(`forge/review.rs`; `review_second_tests.rs`).
+
 ## Engines
 
 Roles ask through one trait, `engine::Engine::ask` (`engine/abi.rs`).

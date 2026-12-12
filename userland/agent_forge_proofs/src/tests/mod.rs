@@ -73,6 +73,7 @@ mod report_tests;
 mod resume_pay_tests;
 mod resume_refusal_tests;
 mod resume_tests;
+mod review_second_tests;
 mod score_tests;
 mod sealed_tests;
 mod shadow_tests;
