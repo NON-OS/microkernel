@@ -257,7 +257,8 @@
  },
  "nonos-mk": {
   "exclude": [
-   "userland/nonos_eth_rpc/fuzz"
+   "userland/nonos_eth_rpc/fuzz",
+   "userland/settle_proto/fuzz"
   ],
   "include": [
    ".cargo",
@@ -4388,6 +4389,7 @@
  "userland/capsule_installer": {
   "exclude": [
    "userland/nonos_eth_rpc/fuzz",
+   "userland/settle_proto/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -4677,6 +4679,7 @@
    "userland/market_proto/fuzz",
    "userland/nonos_eth_rpc/fuzz",
    "userland/nonos_review/fuzz",
+   "userland/settle_proto/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -5037,7 +5040,8 @@
  },
  "userland/capsule_nox_settle": {
   "exclude": [
-   "userland/nonos_eth_rpc/fuzz"
+   "userland/nonos_eth_rpc/fuzz",
+   "userland/settle_proto/fuzz"
   ],
   "include": [
    ".cargo",
@@ -5144,7 +5148,8 @@
  "userland/capsule_payment": {
   "exclude": [
    "userland/market_proto/fuzz",
-   "userland/nonos_eth_rpc/fuzz"
+   "userland/nonos_eth_rpc/fuzz",
+   "userland/settle_proto/fuzz"
   ],
   "include": [
    ".cargo",
@@ -6039,6 +6044,7 @@
   "exclude": [
    "userland/market_proto/fuzz",
    "userland/nonos_eth_rpc/fuzz",
+   "userland/settle_proto/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -10326,7 +10332,8 @@
  },
  "userland/nonos_nox_chunks": {
   "exclude": [
-   "userland/nonos_eth_rpc/fuzz"
+   "userland/nonos_eth_rpc/fuzz",
+   "userland/settle_proto/fuzz"
   ],
   "include": [
    ".cargo",
@@ -10361,7 +10368,8 @@
  },
  "userland/nonos_nox_meter": {
   "exclude": [
-   "userland/nonos_eth_rpc/fuzz"
+   "userland/nonos_eth_rpc/fuzz",
+   "userland/settle_proto/fuzz"
   ],
   "include": [
    ".cargo",
@@ -11166,7 +11174,8 @@
  },
  "userland/payment_proofs": {
   "exclude": [
-   "userland/nonos_eth_rpc/fuzz"
+   "userland/nonos_eth_rpc/fuzz",
+   "userland/settle_proto/fuzz"
   ],
   "include": [
    ".cargo",
@@ -12162,7 +12171,8 @@
  },
  "userland/settle_proto": {
   "exclude": [
-   "userland/nonos_eth_rpc/fuzz"
+   "userland/nonos_eth_rpc/fuzz",
+   "userland/settle_proto/fuzz"
   ],
   "include": [
    ".cargo",
@@ -14331,6 +14341,7 @@
   "exclude": [
    "userland/market_proto/fuzz",
    "userland/nonos_eth_rpc/fuzz",
+   "userland/settle_proto/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
