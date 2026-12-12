@@ -37,3 +37,13 @@ from the caller through marketplace_abi `Keccak`.
 
 Tests check each piece against an independent derivation: a recursive
 reference tree, hand-built ABI words, and keccak from sha3.
+
+`fuzz/` runs two targets, each corpus kept beside it. `readers` takes any
+bytes as an offer, an escrow pin, a proof of work field, a sealed answer, a
+vault wrap, a delivery or a dispute: each is read or refused, never a panic,
+a record read writes back to its own bytes, and a dispute proves its chunk
+under the roots of what it was given. `escrow` takes any content, key and
+secrets through the whole sale: the sealed offer opens to itself and never
+for another release, check_offer passes it, the key delivers the very
+content, a wrong key and one flipped cipher byte are refused as such, and a
+vault wrap opens for its own bounty and panel only.
