@@ -29,7 +29,7 @@ pub fn release(id: &str) -> CapsuleRelease {
         release_attest_sig: [0; 65],
     };
     let validation = ValidationReport {
-        status: ValidationStatus::from_u8(0),
+        status: ValidationStatus::Unknown,
         note: String::new(),
         validator_id: String::new(),
         validated_at_ms: 0,

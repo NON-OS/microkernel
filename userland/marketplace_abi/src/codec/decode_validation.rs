@@ -21,7 +21,7 @@ use crate::limits::{MAX_DESCRIPTION, MAX_PUBLISHER};
 use crate::types::{ValidationReport, ValidationStatus};
 
 pub(super) fn read(r: &mut Reader<'_>) -> Result<ValidationReport, DecodeError> {
-    let status = ValidationStatus::from_u8(r.u8()?);
+    let status = ValidationStatus::from_u8(r.u8()?).ok_or(DecodeError::UnknownKind)?;
     let note = bounded_string(r, MAX_DESCRIPTION)?;
     let validator_id = bounded_string(r, MAX_PUBLISHER)?;
     let validated_at_ms = r.u64()?;

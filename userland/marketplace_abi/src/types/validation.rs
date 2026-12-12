@@ -31,12 +31,15 @@ pub enum ValidationStatus {
 }
 
 impl ValidationStatus {
-    pub fn from_u8(b: u8) -> Self {
+    /// `None` for a status this build does not know. Every such byte used
+    /// to read as `Unknown`, so one release had 253 byte forms.
+    pub fn from_u8(b: u8) -> Option<Self> {
         match b {
-            1 => Self::Pending,
-            2 => Self::Validated,
-            3 => Self::Rejected,
-            _ => Self::Unknown,
+            0 => Some(Self::Unknown),
+            1 => Some(Self::Pending),
+            2 => Some(Self::Validated),
+            3 => Some(Self::Rejected),
+            _ => None,
         }
     }
 
