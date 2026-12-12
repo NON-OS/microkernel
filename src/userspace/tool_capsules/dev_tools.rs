@@ -5,10 +5,8 @@
 //! The tools a development image carries and a release image never names.
 
 extern crate alloc;
-
-use alloc::vec::Vec;
-
 use super::spec::ToolCapsule;
+use alloc::vec::Vec;
 
 /// Add the development tools this build enables. Each signed artifact exists
 /// only where a development seal signed the dev set, so neither a release
@@ -94,6 +92,16 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             5251,
             "../../../target/upstream-perl-test/bin/perl-test",
             "perl-test"
+        ),
+        // php-test, the PHP tests on the NONOS C library (userland/capsule_php_test).
+        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-php-test"))]
+        tool_capsule!(
+            "tool.php-test",
+            5252,
+            "endpoint.tool.php-test.reply",
+            5253,
+            "../../../target/upstream-php-test/bin/php-test",
+            "php-test"
         ),
     ]);
 }

@@ -349,6 +349,7 @@ endpoint.tool.zig-std.reply
 endpoint.tool.lua-test.reply
 endpoint.tool.ruby-test.reply
 endpoint.tool.perl-test.reply
+endpoint.tool.php-test.reply
 endpoint.toolkit.reply
 endpoint.user_files.reply
 endpoint.wallpaper.reply
@@ -432,6 +433,7 @@ tool.zig-std
 tool.lua-test
 tool.ruby-test
 tool.perl-test
+tool.php-test
 toolkit
 user_files
 vfs_pool

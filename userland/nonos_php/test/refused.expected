@@ -1,0 +1,2 @@
+mmap ENODEV
+mremap ENOSYS

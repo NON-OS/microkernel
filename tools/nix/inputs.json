@@ -8810,6 +8810,7 @@
    "userland/capsule_pastel/Capsule.mk",
    "userland/capsule_payment/Capsule.mk",
    "userland/capsule_perl_test/Capsule.mk",
+   "userland/capsule_php_test/Capsule.mk",
    "userland/capsule_policy/Capsule.mk",
    "userland/capsule_power/Capsule.mk",
    "userland/capsule_process_manager/Capsule.mk",
