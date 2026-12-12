@@ -17,7 +17,8 @@
 //! before the graph is read. A small model copies the worked example it was
 //! shown into its plan: a task proving a sealed test this project does not
 //! have, and `after` lines naming that task or nothing at all. Those are
-//! dropped; anything else wrong is left for the reader to refuse and the
+//! dropped; a task declared inside its `after` line is unfolded into its
+//! two lines; anything else wrong is left for the reader to refuse and the
 //! planner to hear about.
 
 /// The lines kept, in their order, each once: a task whose every proved
@@ -25,6 +26,7 @@
 /// line goes, and an `after` line goes unless it names two kept tasks.
 pub fn tidy(lines: Vec<String>, seals: &[(String, String)]) -> Vec<String> {
     let words = |l: &str| l.split_whitespace().map(String::from).collect::<Vec<_>>();
+    let lines = unfolded(lines);
     let ours = |p: &str| seals.iter().any(|(s, _)| s == p);
     let proves: Vec<Vec<String>> = lines
         .iter()
@@ -54,6 +56,34 @@ pub fn tidy(lines: Vec<String>, seals: &[(String, String)]) -> Vec<String> {
         };
         if keep && !out.contains(&l) {
             out.push(l);
+        }
+    }
+    out
+}
+
+/// The lines with each `after <task> <new> <title>` line, a task declared
+/// inside the line that orders it (`after server client the RPC client`
+/// of benchmark project 47-calc-rpc), made `task <new> <title>` and
+/// `after <new> <task>`. Read as one line it is no line of the grammar,
+/// and the task went with its `writes` and `proves` lines.
+fn unfolded(lines: Vec<String>) -> Vec<String> {
+    let ids: Vec<String> = lines
+        .iter()
+        .filter_map(|l| l.strip_prefix("task ")?.split_whitespace().next().map(String::from))
+        .collect();
+    let mut out = Vec::new();
+    for l in lines {
+        let w: Vec<&str> = l.split_whitespace().collect();
+        match w.as_slice() {
+            ["after", first, new, title @ ..]
+                if !title.is_empty()
+                    && ids.iter().any(|t| t == first)
+                    && !ids.iter().any(|t| t == new) =>
+            {
+                out.push(format!("task {new} {}", title.join(" ")));
+                out.push(format!("after {new} {first}"));
+            }
+            _ => out.push(l),
         }
     }
     out

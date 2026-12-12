@@ -62,6 +62,7 @@ mod patch_shift_tests;
 mod patch_tests;
 mod pins_tests;
 mod plan_tests;
+mod plan_unfold_tests;
 mod port_tests;
 mod posix_clean_tests;
 mod posix_tests;
