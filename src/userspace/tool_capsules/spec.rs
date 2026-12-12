@@ -21,7 +21,8 @@ extern crate alloc;
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-php-test"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-ocaml-test"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-java-test"),
-    all(feature = "nonos-dev-attest", feature = "nonos-capsule-erlang-test")
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-erlang-test"),
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-cc-test")
 ))]
 use crate::capabilities::Capability;
 use crate::kernel_core::process_spawn::capsule_spawn::{self, CapsuleSpecVerified, SpawnError};
@@ -65,7 +66,8 @@ pub(super) struct ToolCapsule {
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-php-test"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-ocaml-test"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-java-test"),
-    all(feature = "nonos-dev-attest", feature = "nonos-capsule-erlang-test")
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-erlang-test"),
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-cc-test")
 ))]
 pub(super) const SANDBOX_CAPS: u64 = Capability::CoreExec.bit()
     | Capability::IPC.bit()

@@ -353,6 +353,7 @@ endpoint.tool.php-test.reply
 endpoint.tool.ocaml-test.reply
 endpoint.tool.java-test.reply
 endpoint.tool.erlang-test.reply
+endpoint.tool.cc-test.reply
 endpoint.toolkit.reply
 endpoint.user_files.reply
 endpoint.wallpaper.reply
@@ -440,6 +441,7 @@ tool.php-test
 tool.ocaml-test
 tool.java-test
 tool.erlang-test
+tool.cc-test
 toolkit
 user_files
 vfs_pool

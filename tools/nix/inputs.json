@@ -8638,6 +8638,7 @@
    "userland/capsule_boot_splash/Capsule.mk",
    "userland/capsule_browser/Capsule.mk",
    "userland/capsule_calculator/Capsule.mk",
+   "userland/capsule_cc_test/Capsule.mk",
    "userland/capsule_city/Capsule.mk",
    "userland/capsule_clipboard/Capsule.mk",
    "userland/capsule_clock/Capsule.mk",

@@ -772,6 +772,41 @@ let
     installPhase = "install -D -m 0755 $TMPDIR/erlang/bin/erlang-test $out/bin/erlang-test";
   };
 
+  # The SQLite amalgamation cc-test compiles, the zip tools/nonos_llvm/pins.py
+  # pins and checks.
+  sqliteAmalgamation = pkgs.fetchurl {
+    url = "https://www.sqlite.org/2025/sqlite-amalgamation-3500400.zip";
+    sha256 = "1d3049dd0f830a025a53105fc79fd2ab9431aea99e137809d064d8ee8356b032";
+  };
+
+  # clang and ld.lld on NONOS and cc-test (userland/capsule_cc_test): the C
+  # library, libc++ on it, then userland/nonos_llvm/build.sh, which builds
+  # the table generators for the build machine (with the cc of stdenv),
+  # cross builds clang, lld and cc-test, and holds every archive and program
+  # to nonos-native-check.
+  ccTest = pkgs.stdenv.mkDerivation {
+    name = "nonos-upstream-cc-test";
+    src = src.paths [ "userland/nonos_musl" "userland/nonos_libcxx" "userland/nonos_llvm"
+      "userland/nonos_ruby/suite/unpack.h" "tools/nonos_llvm" "tools/nonos_ruby" "tools/nonos_rust_musl"
+      "tools/nonos-native-check" "tools/nonos_native_check" "src/syscall/microkernel/capsule_load/bounds.rs" ];
+    nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.binutils pins.cmake
+      pkgs.ninja pkgs.gnumake pkgs.gnupatch pins.python ];
+    dontConfigure = true;
+    dontFixup = true;
+    buildPhase = ''
+      export HOME=$TMPDIR
+      MUSL_CC=clang MUSL_TARBALL=${pkgs.musl.src} bash userland/nonos_musl/build.sh $TMPDIR/musl
+      export NONOS_RT=${linuxBuiltins}/lib/libclang_rt.builtins-x86_64.a
+      mkdir -p $TMPDIR/dl
+      ln -s ${llvmProjectTarball} $TMPDIR/dl/llvm-project-21.1.8.src.tar.xz
+      ln -s ${sqliteAmalgamation} $TMPDIR/dl/sqlite-amalgamation-3500400.zip
+      LLVM_DL=$TMPDIR/dl NONOS_SYSROOT=$TMPDIR/musl/sysroot bash userland/nonos_libcxx/build.sh $TMPDIR/cxx x86_64
+      HOST_CC=cc HOST_CXX=c++ NONOS_MUSL=$TMPDIR/musl NONOS_LIBCXX=$TMPDIR/cxx NONOS_SRC_CACHE=$TMPDIR/dl \
+        JOBS=$NIX_BUILD_CORES bash userland/nonos_llvm/build.sh $TMPDIR/llvm
+    '';
+    installPhase = "install -D -m 0755 $TMPDIR/llvm/bin/cc-test $out/bin/cc-test";
+  };
+
   upstream = {
     libc-test = libcTest;
     libcxx-test = libcxxTest;
@@ -784,6 +819,7 @@ let
     ocaml-test = ocamlTest;
     java-test = import ./java-test.nix { inherit pkgs pins src linuxBuiltins llvmProjectTarball phpZlibTarball; };
     erlang-test = erlangTest;
+    cc-test = ccTest;
     # wasm, the WebAssembly runtime, a development tool capsule.
     wasm = pkgs.stdenv.mkDerivation {
       name = "nonos-upstream-wasm";
