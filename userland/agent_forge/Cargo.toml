@@ -30,6 +30,8 @@ nonos_allowance = { path = "../nonos_allowance" }
 # A the receipt of shipped run: the NOX contracts' Statement, EIP-712 in the "NONOS Bond"
 # domain, keccak-256 as the host tools hash it, signed as the keyring signs.
 nonos_nox_config = { path = "../nonos_nox_config" }
+# The vote of a juror on a sealed-tests bounty, and the file sets it reads.
+nonos_nox_work = { path = "../nonos_nox_work" }
 nonos_secp256k1 = { path = "../nonos_secp256k1" }
 sha3 = { version = "=0.10.9", default-features = false }
 # SHA-256 for the NEVL chain (abi/event_log.md), as the crate uses of the event log.

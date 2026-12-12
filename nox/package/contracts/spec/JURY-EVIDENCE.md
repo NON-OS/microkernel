@@ -35,13 +35,19 @@ bit i when claim i passes. The earliest set bit wins.
 ## Sealed proof bounties (kind 5)
 
 The vault is the one above, its key wrapped to each juror
-([PROOF-BOUNTY.md](PROOF-BOUNTY.md), Sealed tests). A `proofHash` is the
-SHA-256 of the solution of the claimant. A juror sets bit 7 alone when its
-wrap does not open, when the vault does not match `vaultCommit`, or when
-the seal or the vault is still missing as its commit window closes; clears
-bit i for a claim not revealed, not served or not hashing to its
-`proofHash`; and commits nothing with no seal key of its own or a test run
-it cannot finish (`userland/nonos_nox_work/src/jury_judge.rs`).
+([PROOF-BOUNTY.md](PROOF-BOUNTY.md), Sealed tests). The archive and the
+solution of a claim are each a file set
+(`userland/nonos_nox_work/src/files.rs`): the archive holds test files,
+the solution the worktree they run on, and a claim passes when every test
+file passes in the box of the juror
+(`userland/agent_forge/src/forge/jury_run.rs`). A `proofHash` is the
+SHA-256 of the solution. A juror sets bit 7 alone when its wrap does not
+open, when the vault does not match `vaultCommit` or holds no test file a
+runner takes, or when the seal or the vault is still missing as its commit
+window closes; clears bit i for a claim not revealed, not served or not
+hashing to its `proofHash`; and commits nothing with no seal key of its own
+or a test run it cannot finish
+(`userland/nonos_nox_work/src/jury_judge.rs`).
 
 ## Escrowed orders (kind 2)
 

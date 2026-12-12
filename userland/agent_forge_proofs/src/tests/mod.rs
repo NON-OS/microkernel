@@ -46,6 +46,7 @@ mod hall_tests;
 mod heat_tests;
 mod hunkless_tests;
 mod judge_tests;
+mod jury_run_tests;
 mod kept_tests;
 mod lang_tests;
 mod left_tests;
