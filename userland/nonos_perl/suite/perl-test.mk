@@ -10,7 +10,9 @@
 # is, with the flags of the core (cflags); xs_init is written by
 # ExtUtils::Embed from the static extensions of the build. Nothing of the
 # Perl tree is made again. PERL_TEST_DIR holds perl-test.pack and receives
-# the objects and the program.
+# the objects and the program. interp.c is held to -Werror except for
+# -Wc++-keyword, which the C++ compatibility warnings of cflags raise on the
+# wchar_t of the proto.h Perl generates (clang 21), as they do for perl.
 
 PERL_TEST_SUITE := $(dir $(lastword $(MAKEFILE_LIST)))
 PERL_TEST_UNPACK := $(PERL_TEST_SUITE)../../nonos_ruby/suite
@@ -22,7 +24,7 @@ $(PERL_TEST_DIR)/runner$(OBJ_EXT): $(wildcard $(PERL_TEST_SUITE)*.[ch]) $(PERL_T
 		-o $@ $(PERL_TEST_SUITE)runner.c
 
 $(PERL_TEST_DIR)/interp$(OBJ_EXT): $(PERL_TEST_SUITE)interp.c $(PERL_TEST_SUITE)interp.h
-	`$(CCCMD)` -Werror -I. -o $@ $(PERL_TEST_SUITE)interp.c
+	`$(CCCMD)` -Werror -Wno-error=c++-keyword -I. -o $@ $(PERL_TEST_SUITE)interp.c
 
 $(PERL_TEST_DIR)/perlxsi.c: $(MINIPERL_EXE) $(static_ext)
 	$(MINIPERL) -MExtUtils::Embed -e xsinit -- -o $@ -std
