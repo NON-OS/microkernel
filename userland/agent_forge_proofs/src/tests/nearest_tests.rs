@@ -100,3 +100,15 @@ fn an_attempt_whose_tests_never_reached_its_code_is_never_the_nearest() {
     assert!(!told.contains(ASIDE), "{told}");
     assert!(told.contains("echo near") && !told.contains("no add"), "{told}");
 }
+
+/// Fails the sealed test as a test whose setup failed: pytest names it on
+/// an ERROR line, not a FAILED one.
+const ERRED: &str =
+    "FILE: src/add.sh\n```\necho 'ERROR test_add - AttributeError: x' >&2\nexit 1\n```\n";
+
+#[test]
+fn a_test_whose_setup_failed_counts_as_failed() {
+    let told = third(&[ERRED, NEAR, GOOD]);
+    assert!(!told.contains(ASIDE), "{told}");
+    assert!(told.contains("echo near"), "{told}");
+}
