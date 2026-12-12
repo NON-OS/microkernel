@@ -27,6 +27,8 @@ pub struct AllocatorState {
     pub(in crate::memory::phys) bitmap_bytes: usize,
     pub(in crate::memory::phys) next_hint: u64,
     pub(in crate::memory::phys) random_seed: u64,
+    /* Clear bits of the bitmap, moved by every change of a bit (bitmap/view.rs). */
+    pub(in crate::memory::phys) free: usize,
 }
 
 impl AllocatorState {
@@ -39,6 +41,7 @@ impl AllocatorState {
             bitmap_bytes: 0,
             next_hint: 0,
             random_seed: 0,
+            free: 0,
         }
     }
 
@@ -51,6 +54,11 @@ impl AllocatorState {
         self.frame_count
     }
 
+    /// Frames free, read from the count, not the map: 0 before init.
+    pub fn free_frames(&self) -> usize {
+        self.free
+    }
+
     /// The bitmap, or None before init. &mut self keeps it the only view.
     pub(in crate::memory::phys) fn bits(&mut self) -> Option<Bits<'_>> {
         if !self.is_initialized() {
@@ -60,8 +68,9 @@ impl AllocatorState {
         // set together only by init_with_bitmap, whose caller promised
         // bitmap_bytes >= frame_count.div_ceil(8) bytes at bitmap_ptr, kept
         // for the life of the kernel and used by nothing else (checked there);
-        // &mut self keeps every other view away while this one lives.
-        Some(unsafe { Bits::new(self.bitmap_ptr, self.frame_count) })
+        // &mut self keeps every other view away while this one lives. `free`
+        // is 0 until init zeroes the map through this view and sets it.
+        Some(unsafe { Bits::new(self.bitmap_ptr, self.frame_count, &mut self.free) })
     }
 }
 

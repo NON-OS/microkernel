@@ -16,7 +16,8 @@
 
 //! `PhysAllocError`, the frame allocator failure cases (init, range,
 //! bitmap, address bounds and alignment, out of memory, double free,
-//! unallocated frame), and `PhysAllocResult`.
+//! unallocated frame, flags a call does not take, a run longer than one
+//! claim), and `PhysAllocResult`.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PhysAllocError {
@@ -34,6 +35,8 @@ pub enum PhysAllocError {
     RangeBeyondManaged,
     ZeroFrameCount,
     AlreadyInitialized,
+    UnsupportedFlags,
+    RunTooLong,
 }
 
 pub type PhysAllocResult<T> = Result<T, PhysAllocError>;

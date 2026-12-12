@@ -15,9 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Contiguous run search over the frame bitmap: `find_contiguous_free`
-//! lowest first, and `find_contiguous_high` from the top.
+//! lowest first, and `find_contiguous_high` from the top, a word at a time.
 
 use super::view::Bits;
+use super::word_scan::{scan_high, Cursor, Scan};
 
 /// The first index of `count` free frames in a row, lowest first.
 pub(in super::super) fn find_contiguous_free(bits: &Bits, count: usize) -> Option<usize> {
@@ -42,21 +43,11 @@ pub(in super::super) fn find_contiguous_free(bits: &Bits, count: usize) -> Optio
     None
 }
 
-/// The first index of `count` free frames in a row, highest first.
+/// The first index of `count` free frames in a row, highest first: one
+/// stretch over the whole map, a word at a time (word_scan.rs).
 pub(in super::super) fn find_contiguous_high(bits: &Bits, count: usize) -> Option<usize> {
-    if count == 0 || count > bits.len() {
-        return None;
+    match scan_high(bits, count, Cursor::start(bits.len()), usize::MAX) {
+        Scan::Found(i) => Some(i),
+        Scan::More(_) | Scan::Done => None,
     }
-    let mut run_length = 0usize;
-    for i in (0..bits.len()).rev() {
-        if bits.test(i) {
-            run_length = 0;
-            continue;
-        }
-        run_length += 1;
-        if run_length >= count {
-            return Some(i);
-        }
-    }
-    None
 }

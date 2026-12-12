@@ -18,12 +18,12 @@ use super::super::bitmap;
 use super::super::constants::PAGE_SIZE_U64;
 use super::super::types::{AllocatorState, ZoneStats};
 
+/// The usable frames and the free count: one load each, under the lock.
 pub fn get_zone_stats(state: &mut AllocatorState) -> ZoneStats {
-    let usable = state.usable_frames;
-    match state.bits() {
-        Some(bits) => ZoneStats::new(usable, bitmap::count_free_bits(&bits)),
-        None => ZoneStats::new(0, 0),
+    if !state.is_initialized() {
+        return ZoneStats::new(0, 0);
     }
+    ZoneStats::new(state.usable_frames, state.free_frames())
 }
 
 pub fn managed_range(state: &AllocatorState) -> (u64, u64) {

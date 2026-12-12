@@ -20,6 +20,7 @@ mod core;
 mod global;
 
 pub use self::core::ElfLoader;
+pub(crate) use self::core::FRAME_RESERVE;
 #[cfg(feature = "nonos-capsule-attack")]
 pub(crate) use self::core::R_NATIVE_RELATIVE;
 pub use self::global::{get_elf_loader, init_elf_loader, is_initialized, load_elf_entry_into};

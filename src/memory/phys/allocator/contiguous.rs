@@ -17,9 +17,9 @@
 
 use super::super::bitmap;
 use super::super::constants::PAGE_SIZE_U64;
-use super::super::error::{PhysAllocError, PhysAllocResult};
-use super::super::quarantine::Swallowed;
+use super::super::error::PhysAllocResult;
 use super::super::types::{AllocFlags, AllocatorState, Frame};
+use super::free_run::{free_run, FreeReport};
 use super::zeroing::zero_frame;
 
 /// The top of the address space a 32-bit DMA descriptor can name (4GB). A DMA
@@ -67,43 +67,14 @@ pub fn allocate_contiguous(
     Some(phys_addr)
 }
 
+/// Free a run; `Ok` when it is freed or kept by the quarantine (free_run.rs).
 pub fn free_contiguous(
     state: &mut AllocatorState,
     phys_addr: u64,
     frame_count: usize,
 ) -> PhysAllocResult<()> {
-    if frame_count == 0 {
-        return Ok(());
+    match free_run(state, phys_addr, frame_count, false) {
+        FreeReport::Freed | FreeReport::Kept => Ok(()),
+        FreeReport::Refused(e) => Err(e),
     }
-    if !state.is_initialized() {
-        return Err(PhysAllocError::NotInitialized);
-    }
-    let start = state.frame_start;
-    let mut bits = state.bits().ok_or(PhysAllocError::NotInitialized)?;
-    if phys_addr < start {
-        return Err(PhysAllocError::AddressBelowRange);
-    }
-    let offset = phys_addr.checked_sub(start).ok_or(PhysAllocError::AddressBelowRange)?;
-    if offset % PAGE_SIZE_U64 != 0 {
-        return Err(PhysAllocError::AddressNotAligned);
-    }
-    let start_idx = (offset / PAGE_SIZE_U64) as usize;
-    let end_idx = start_idx.checked_add(frame_count).ok_or(PhysAllocError::RangeBeyondManaged)?;
-    if end_idx > bits.len() {
-        return Err(PhysAllocError::RangeBeyondManaged);
-    }
-    let allocated = bitmap::is_range_allocated(&bits, start_idx, frame_count);
-    if allocated != Some(true) {
-        return Err(PhysAllocError::DoubleFree);
-    }
-    // A device may still read part of it: the whole run stays allocated,
-    // its free recorded for the release of a lend to make.
-    let f = Swallowed { start: phys_addr, frames: frame_count as u64, run: true, zero: false };
-    if super::super::quarantine::swallow(f) {
-        return Ok(());
-    }
-    if !bitmap::clear_bit_range(&mut bits, start_idx, frame_count) {
-        return Err(PhysAllocError::RangeBeyondManaged);
-    }
-    Ok(())
 }

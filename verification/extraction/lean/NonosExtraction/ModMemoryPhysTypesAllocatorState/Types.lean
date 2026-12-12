@@ -14,22 +14,15 @@ set_option maxRecDepth 2048
 
 namespace nonos_m_memory_phys_types_allocator_state
 
-/-- [core::marker::PhantomData]
-    Source: '/rustc/library/core/src/marker.rs', lines 811:0-811:39
-    Name pattern: [core::marker::PhantomData]
-    Visibility: public -/
-@[reducible, rust_type "core::marker::PhantomData"]
-def core.marker.PhantomData (T : Type) := Unit
-
 /-- [nonos_m_memory_phys_types_allocator_state::memory::phys::bitmap::view::Bits]
     Source: 'src/memory/phys/bitmap/../../../../../../../../src/memory/phys/bitmap/view.rs', lines 28:0-32:1 -/
 structure memory.phys.bitmap.view.Bits where
   ptr : MutRawPtr Std.U8
   len : Std.Usize
-  _state : core.marker.PhantomData Std.U8
+  free : Std.Usize
 
 /-- [nonos_m_memory_phys_types_allocator_state::memory::phys::types::allocator_state::AllocatorState]
-    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/allocator_state.rs', lines 20:0-30:1
+    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/allocator_state.rs', lines 20:0-32:1
     Visibility: public -/
 structure memory.phys.types.allocator_state.AllocatorState where
   frame_start : Std.U64
@@ -39,5 +32,6 @@ structure memory.phys.types.allocator_state.AllocatorState where
   bitmap_bytes : Std.Usize
   next_hint : Std.U64
   random_seed : Std.U64
+  free : Std.Usize
 
 end nonos_m_memory_phys_types_allocator_state

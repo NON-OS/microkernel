@@ -8,11 +8,11 @@ number names a step of the [checks](0004-spawn-image-staged-in-frames-checks.md)
 
 Every taker of the frame allocator runs under one lock with interrupts
 off ([`api.rs:30`](../src/memory/phys/allocator/api.rs#L30 "locked")). The
-free count is a scan of every bit of the map under that lock
-([`count.rs:22`](../src/memory/phys/bitmap/count.rs#L22 "count_free_bits"),
+free count was a scan of every bit of the map under that lock, and is
+now a counter ([`view.rs:68`](../src/memory/phys/bitmap/view.rs#L68 "set"),
 read by [`phys_total_free_frames`](../src/memory/phys/allocator/api.rs#L62 "phys_total_free_frames")),
-and the run search tests one bit per frame
-([`contiguous.rs:46`](../src/memory/phys/bitmap/contiguous.rs#L46 "find_contiguous_high")).
+and the run search tested one bit per frame, and now reads a word
+([`word_scan.rs:68`](../src/memory/phys/bitmap/word_scan.rs#L68 "scan_high")).
 A count read and acted on later is a snapshot: three calls of 5 000 pages
 each pass `free >= pages + FRAME_RESERVE` with 10 000 frames free. The
 loader reads the same snapshot before it takes its frames one by one
@@ -40,7 +40,7 @@ loader reads the same snapshot before it takes its frames one by one
    by the same checked sums, in the hold of the lock that sets the bits,
    and only when no frame of the run lies in a quarantine hold or lend,
    asked in the same hold as the free path asks it today
-   ([`contiguous.rs:102`](../src/memory/phys/allocator/contiguous.rs#L102 "swallow")).
+   ([`free_run.rs:86`](../src/memory/phys/allocator/free_run.rs#L86 "swallow")).
    The stage passes `keep = FRAME_RESERVE`.
 4. **A word scan in stretches.** The search reads the map one 64-bit word
    at a time, holds the lock for at most `SCAN_WORDS` = 4 096 words
@@ -49,7 +49,7 @@ loader reads the same snapshot before it takes its frames one by one
    that claims it; if a bit was set meanwhile the search goes on below
    it, at most four times, then answers ENOMEM. Setting and clearing the
    bits of a run go a word at a time too, where
-   [`set_bit_range`](../src/memory/phys/bitmap/range.rs#L27 "set_bit_range")
+   [`set_bit_range`](../src/memory/phys/bitmap/range.rs#L28 "set_bit_range")
    goes a bit at a time today. Only the holder of the search gate of its
    class searches (bounds page).
 5. **A reported free**, below.
@@ -93,9 +93,9 @@ gate over a map with no free run; it fails past the row or past 128.
 
 `free_contiguous` can keep the run in quarantine and answer `Ok`
 ([`quarantine.rs:57`](../src/memory/phys/quarantine.rs#L57 "swallow")),
-or refuse with `DoubleFree` ([`contiguous.rs:97`](../src/memory/phys/allocator/contiguous.rs#L97 "DoubleFree"))
+or refuse with `DoubleFree` ([`free_run.rs:62`](../src/memory/phys/allocator/free_run.rs#L62 "DoubleFree"))
 or `RangeBeyondManaged`
-([`contiguous.rs:93`](../src/memory/phys/allocator/contiguous.rs#L93 "RangeBeyondManaged")).
+([`free_run.rs:59`](../src/memory/phys/allocator/free_run.rs#L59 "RangeBeyondManaged")).
 The books free through `phys_free_contiguous_reported`, which answers
 `Freed`, `Kept` or `Refused(error)`.
 

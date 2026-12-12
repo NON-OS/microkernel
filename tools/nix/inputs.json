@@ -9297,6 +9297,7 @@
    "src/memory/phys/bitmap/index.rs",
    "src/memory/phys/bitmap/range.rs",
    "src/memory/phys/bitmap/view.rs",
+   "src/memory/phys/bitmap/word_scan.rs",
    "src/memory/phys/constants/pages.rs",
    "src/security/capsule_manifest/verify/caps_bits.rs",
    "userland/compositor/src/sw_blitter/row.rs",

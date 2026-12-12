@@ -37,3 +37,6 @@ mod tests;
 #[cfg(any(test, kani))]
 #[path = "../../../../../src/memory/phys/bitmap/view.rs"]
 pub mod view;
+#[cfg(any(test, kani))]
+#[path = "../../../../../src/memory/phys/bitmap/word_scan.rs"]
+pub mod word_scan;
