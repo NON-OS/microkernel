@@ -130,6 +130,11 @@ place in a stack, so the line is quoted; a line inside a test opened by
 `test(` or `it(` up to fifteen lines above is quoted with the lines of
 that test that lead to it, numbered, since the steps before an assert
 often decide it (`forge/raised.rs`; `raised_tests.rs`).
+A test that runs a tool as a process and asserts on what it returned
+shows the stderr of the process as one quoted string with its line
+breaks written `\n`. When that string holds a Python traceback, the
+report ends with its last twelve lines unquoted, the frames nearest the
+error and the error, once (`forge/stderr.rs`; `stderr_tests.rs`).
 
 The proofs are `posix_tests.rs`, `posix_clean_tests.rs` and
 `syntax_tests.rs` in `userland/agent_forge_proofs/src/tests`.

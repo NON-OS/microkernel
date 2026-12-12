@@ -28,6 +28,7 @@ use super::extra::{extra as extra_tests, Extra};
 use super::feed_steps::cases;
 use super::focus::focus;
 use super::raised::raised;
+use super::stderr::stderr;
 use super::steps::{Step, Work};
 use super::unraised::unraised;
 use crate::check::{failures, run_tests, Score};
@@ -77,6 +78,7 @@ pub fn test<E: Engine>(
     let mut report = failures(&[sealed.as_slice(), shown].concat());
     let made =
         focus(&w.sealed, &report) + &raised(&w.sealed, &report) + &unraised(&w.sealed, &report);
+    let made = made + &stderr(&report);
     report.push_str(&made);
     let now = (w.sealed.iter())
         .map(|(path, _)| sealed.iter().any(|o| o.passed && &o.path == path))
