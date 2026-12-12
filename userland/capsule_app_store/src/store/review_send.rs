@@ -11,7 +11,7 @@ use super::draft::{Draft, Typed};
 use super::fill_order::await_post;
 use super::fill_step::now_ms;
 use super::progress::Progress;
-use super::review_said::Post;
+use super::review_said::{draft_refused, Post};
 use super::state::State;
 use super::trust_ask::OP_ASK_REVIEW;
 use super::trust_send::ask_shell;
@@ -20,8 +20,9 @@ impl State {
     /// `w`: a draft for the app selected when it is installed here.
     pub fn open_draft(&mut self) -> Option<Asked> {
         let l = self.current()?;
-        if l.progress != Progress::Installed {
-            return Some(Asked::Review(Post::NotInstalled));
+        let kept = self.room == crate::need::Room::Disk;
+        if let Some(no) = draft_refused(l.progress == Progress::Installed, kept) {
+            return Some(Asked::Review(no));
         }
         self.draft = Some(Draft::new(&l.id));
         None

@@ -107,6 +107,7 @@ fn the_prompt_and_the_toasts_say_what_happens_in_words() {
         (-61, "the app is not installed here, or names no release"),
         (-116, "the clock, the review key or the reviews of this machine are not ready"),
         (-5, "the disk of this machine did not keep it"),
+        (-30, "this boot keeps nothing, so no review key is kept here"),
         (-22, "the market refused the words or the stars"),
         (-90, "this machine keeps reviews of 128 apps already"),
         (-1, "the market takes reviews only from this desktop"),

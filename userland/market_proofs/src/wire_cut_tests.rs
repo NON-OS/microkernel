@@ -44,6 +44,7 @@ fn a_refusal_is_its_status_and_never_a_body() {
     assert_eq!(reply_body(&rx, OP_LIST_APPS, 3), Err(ReplyError::Status(-61)));
     assert_eq!(status_name(-61), Some("ENODATA"));
     assert_eq!(status_name(-1), Some("EPERM"));
+    assert_eq!(status_name(-30), Some("EROFS"));
     assert_eq!(status_name(-2), None);
 }
 

@@ -25,8 +25,8 @@ mod ops;
 pub(crate) use decode::decode_request;
 pub(crate) use encode::{encode_response_header, write_status};
 pub(crate) use endpoint::KERNEL_REPLY_ENDPOINT;
-pub(crate) use errno::E_STALE;
 pub(crate) use errno::{E_EXIST, E_INVAL, E_IO, E_KEYREJECTED, E_MSGSIZE, E_NODATA, E_PERM};
+pub(crate) use errno::{E_ROFS, E_STALE};
 pub(crate) use header::{Request, HDR_LEN, RESP_HDR_LEN};
 pub(crate) use limits::{RX_BUF_LEN, STATUS_LEN, TX_BUF_LEN};
 pub(crate) use ops::{
