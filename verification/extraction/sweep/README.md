@@ -4,8 +4,8 @@ Generated: do not edit. `tools/extraction/sweep.py` writes every crate here: one
 
 | | |
 |---|---|
-| Crates | 219, listed in `verification/extraction/crates.json` |
-| With a refinement theorem | 219 |
+| Crates | 220, listed in `verification/extraction/crates.json` |
+| With a refinement theorem | 220 |
 | Add a crate | `python3 tools/extraction/sweep.py src/PATH/FILE.rs ...` |
 | Drift check | `python3 tools/extraction/regen.py` |
 | This page | `python3 tools/extraction/family_readme.py` |
@@ -235,3 +235,4 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `workbench_rule` | `src/security/workbench/rule` | `NonosExtraction.WorkbenchRule` | `WorkbenchRuleRefinement` |
 | `agent_rules` | `userland/agent_graph/src/rules/` | `NonosExtraction.AgentRules` | `AgentRulesRefinement` |
 | `allowance_rule` | `userland/nonos_allowance/src/rule.rs` | `NonosExtraction.AllowanceRule` | `AllowanceRuleRefinement` |
+| `box_rules` | `userland/capsule_linux/src/linux/boxed/folders.rs` | `NonosExtraction.BoxRules` | `BoxRulesRefinement` |
