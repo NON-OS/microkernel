@@ -42,7 +42,8 @@ pub fn pool_home(state: &State, fb: &mut PaintBuffer) {
     hits::clear();
     let status = super::status::parts(state);
     let idle = state.shield_ui.waiting.is_none();
-    let footer = [("Read the pool again", Weight::Primary, idle)];
+    let footer =
+        [("Deposit", Weight::Primary, idle), ("Read the pool again", Weight::Secondary, idle)];
     let spec = FrameSpec {
         number: "04",
         title: "Shield",
@@ -73,15 +74,21 @@ pub fn pool_home(state: &State, fb: &mut PaintBuffer) {
     hits::reach(y, state.scroll, l.content_bottom);
     end(fb, &spec, &mut l);
     super::edges::put(&l);
-    super::edges::footer(&l, &[idle]);
+    super::edges::footer(&l, &[idle, idle]);
 }
 
-/* The one press: read the pool again. */
+/* Deposit opens its form; the other press reads the pool again. */
 pub fn footer(state: &mut State, n: u8) -> EventOutcome {
-    if n != 0 || state.shield_ui.waiting.is_some() {
+    if state.shield_ui.waiting.is_some() {
         return EventOutcome::Idle;
     }
     state.shield_ui.failure = None;
-    crate::wallet::shield::pool_open::ensure(state);
+    match n {
+        0 => {
+            state.shield_ui.screen = crate::wallet::state::shield_ui::SHIELD_DEPOSIT;
+            state.scroll = 0;
+        }
+        _ => crate::wallet::shield::pool_open::ensure(state),
+    }
     EventOutcome::Repaint
 }

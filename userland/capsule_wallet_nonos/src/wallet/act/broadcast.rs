@@ -36,6 +36,8 @@ pub enum Purpose {
     Approve,
     Stake,
     Unstake,
+    /// A call of the shielded pool: an approval for it or a payment into it.
+    Shield,
 }
 
 /// Begin sending the transaction `record_tx` last recorded. False, with the

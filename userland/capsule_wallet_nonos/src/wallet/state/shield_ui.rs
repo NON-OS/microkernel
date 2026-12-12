@@ -72,6 +72,8 @@ pub struct ShieldUi {
     /* The depth 26 pool account is open in the service, and its last reading. */
     pub pool_open: bool,
     pub pool: Option<crate::wallet::shield::pool_view::PoolView>,
+    /* The deposit under way on that pool (`shield_ui_pool`). */
+    pub flow: super::shield_ui_pool::PoolFlow,
     /* How the service has been answering (`shield_ui_parts`). */
     pub link: super::shield_ui_parts::ServiceLink,
 }
