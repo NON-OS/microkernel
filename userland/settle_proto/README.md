@@ -49,3 +49,6 @@ shared by settle and its callers, the meter first. `no_std`, alloc only.
 ```sh
 cargo test
 ```
+
+`fuzz/` runs `replies`: every reply and request settle reads, round
+tripped, with its corpus kept beside it.

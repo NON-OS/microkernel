@@ -1,0 +1,26 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Any bytes as each request and reply of settle: read or refused, never a
+# panic, and what is read writes back to exactly the bytes it came from.
+
+[package]
+name = "nonos_settle_proto-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+nonos_settle_proto = { path = ".." }
+
+[[bin]]
+name = "replies"
+path = "fuzz_targets/replies.rs"
+test = false
+doc = false
+bench = false
