@@ -26,6 +26,7 @@ mod reviewer;
 mod shift;
 mod spec;
 mod tester;
+mod unified;
 mod verdict;
 mod view;
 mod written;

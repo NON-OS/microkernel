@@ -184,6 +184,13 @@ and one with no `=======` line splits at its `>>>>>>> REPLACE` line when
 lines follow it (`agents/patch.rs`; `patch_tests.rs`): read as no edit,
 the attempt was spent on the missing line. A hunk with neither is passed
 by, and the hunks after it are still read.
+An `EDIT:` block with no such hunk is read as a unified diff, the form
+of `diff -u`: each `@@` hunk searches for its context and `-` lines and
+puts its context and `+` lines in their place, its line numbers unused,
+so it lands only where its lines occur once
+(`userland/agent_forge/src/agents/unified.rs`;
+`userland/agent_forge_proofs/src/tests/unified_tests.rs`). Read as
+hunks of the other form, such a block was no edit, and nothing told.
 A fenced block whose first line names its file in a comment
 (`# FILE: <path>`, `// FILE: <path>`) is that file whole, the line of the
 name left out (`agents/edits.rs`; `edit_tests.rs`).

@@ -31,8 +31,10 @@
 //! those of the file. A hunk whose `>>>>>>> REPLACE` line is missing ends
 //! where the next hunk opens or its fence closes; one whose `=======` line
 //! is missing splits at its `>>>>>>> REPLACE` line when lines follow it.
+//! A block with no such hunk is read as a unified diff (`unified`).
 
 use super::shift::place;
+use super::unified::unified;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Patch {
@@ -62,7 +64,8 @@ pub fn patches(answer: &str) -> Vec<Patch> {
         };
         let close =
             (open + 1..lines.len()).find(|k| lines[*k].trim() == "```").unwrap_or(lines.len());
-        let hunks = hunks(&lines[open + 1..close]);
+        let body = &lines[open + 1..close];
+        let hunks = Some(hunks(body)).filter(|h| !h.is_empty()).unwrap_or_else(|| unified(body));
         if !hunks.is_empty() {
             match out.iter_mut().find(|p| p.path == path) {
                 Some(p) => p.hunks.extend(hunks),
