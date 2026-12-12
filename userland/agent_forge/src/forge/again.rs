@@ -21,6 +21,7 @@
 
 use super::applied::Applied;
 use super::closed::closed;
+use super::port::unread;
 use super::posix::bashisms;
 use super::raiser::raiser;
 use super::shadow::shadows;
@@ -42,11 +43,12 @@ pub fn red(
         "" => String::new(),
         said => raiser(change, report).unwrap_or_else(|| said.to_string()),
     };
-    let (hidden, bash, shut) = (shadows(change), bashisms(change), closed(change));
+    let (hidden, bash) = (shadows(change), bashisms(change));
+    let (shut, zero) = (closed(change), unread(change));
     let refused = applied.outside();
     let missed = applied.told();
     format!(
-        "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{hidden}{shut}{bash}",
+        "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{hidden}{shut}{zero}{bash}",
         written(change)
     )
 }

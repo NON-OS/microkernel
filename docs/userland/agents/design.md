@@ -101,6 +101,10 @@ A red attempt is rewound and the next one is told why (`forge/again.rs`,
   thread started in the block still serves, which the block closes as the
   function returns (`userland/agent_forge/src/forge/closed.rs`;
   `userland/agent_forge_proofs/src/tests/closed_tests.rs`);
+- a Python function whose port defaults to 0, which binds a server to it
+  and returns it unread, so the caller is told port 0, not the port the
+  system chose (`userland/agent_forge/src/forge/port.rs`;
+  `userland/agent_forge_proofs/src/tests/port_tests.rs`);
 - each form of bash in a shell script, with its line and the POSIX form
   to write in its place (`forge/posix.rs`, the forms in
   `forge/posix_rules.rs`): the box runs a strict POSIX `sh`, whose error

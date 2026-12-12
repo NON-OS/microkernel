@@ -88,7 +88,7 @@ fn opened(line: &str) -> Option<String> {
 }
 
 /// Whether `code` holds `name` as a whole word.
-fn names(code: &str, name: &str) -> bool {
+pub(super) fn names(code: &str, name: &str) -> bool {
     let part = |c: char| c.is_alphanumeric() || c == '_';
     code.match_indices(name).any(|(at, _)| {
         let before = code[..at].chars().next_back().is_none_or(|c| !part(c));
@@ -97,6 +97,7 @@ fn names(code: &str, name: &str) -> bool {
     })
 }
 
-fn indent(line: &str) -> usize {
+/// How many leading spaces and tabs `line` has.
+pub(super) fn indent(line: &str) -> usize {
     line.len() - line.trim_start().len()
 }
