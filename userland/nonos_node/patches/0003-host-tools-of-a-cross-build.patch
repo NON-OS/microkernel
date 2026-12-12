@@ -1,0 +1,33 @@
+build: host tools of a cross build link for the build machine
+
+In a cross build (want_separate_host_toolset), the libraries configure
+names for the target reach the host tools too: -static-pie of
+--fully-static, and -L and -luv of --shared-libuv. A host tool links none
+of them, and node_js2c, the one host tool that calls libuv, takes the
+bundled libuv built for the build machine.
+
+--- a/node.gyp
++++ b/node.gyp
+@@ -1650,7 +1650,9 @@
+         [ 'node_shared_simdutf=="false" and node_use_bundled_v8!="false"', {
+           'dependencies': [ 'tools/v8_gypfiles/simdutf.gyp:simdutf#host' ],
+         }],
+-        [ 'node_shared_libuv=="false"', {
++        # A cross build links the libuv it names for the target only; the
++        # host tool takes the bundled one, built for the build machine.
++        [ 'node_shared_libuv=="false" or want_separate_host_toolset==1', {
+           'dependencies': [ 'deps/uv/uv.gyp:libuv#host' ],
+         }],
+         [ 'OS in "linux mac openharmony"', {
+--- a/common.gypi
++++ b/common.gypi
+@@ -621,6 +621,9 @@
+             'ldflags!': [ '-rdynamic' ],
+           }],
+           ['_toolset=="host"', {
++            # What configure links for the target (the static PIE and the
++            # shared libraries it names) is not for the build machine.
++            'libraries/': [ [ 'exclude', '^(-static-pie|-static|-L.*|-luv)$' ] ],
+             'conditions': [
+               [ 'host_arch=="ia32"', {
+                 'cflags': [ '-m32' ],

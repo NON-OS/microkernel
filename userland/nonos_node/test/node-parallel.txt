@@ -1,0 +1,3280 @@
+# test/parallel of node-v26.15.0 that one node runs in Workers: python3 -m nonos_node.parallel
+# 3278 tests. Format and rules: tools/nonos_node/parallel.py
+test/parallel/test-abortsignal-any.mjs
+test/parallel/test-abortsignal-cloneable.js
+test/parallel/test-accessor-properties.js --expose-internals --no-warnings
+test/parallel/test-arm-math-illegal-instruction.js
+test/parallel/test-assert-async.js
+test/parallel/test-assert-checktag.js
+test/parallel/test-assert-class-destructuring.js
+test/parallel/test-assert-class.js
+test/parallel/test-assert-deep-with-error.js
+test/parallel/test-assert-deep.js
+test/parallel/test-assert-fail.js
+test/parallel/test-assert-first-line.js
+test/parallel/test-assert-if-error.js
+test/parallel/test-assert-myers-diff.js --expose-internals
+test/parallel/test-assert-partial-deep-equal.js
+test/parallel/test-assert-typedarray-deepequal.js
+test/parallel/test-assert.js
+test/parallel/test-async-hooks-async-await.js
+test/parallel/test-async-hooks-asyncresource-constructor.js
+test/parallel/test-async-hooks-close-during-destroy.js
+test/parallel/test-async-hooks-constructor.js
+test/parallel/test-async-hooks-correctly-switch-promise-hook.js
+test/parallel/test-async-hooks-disable-during-promise.js
+test/parallel/test-async-hooks-enable-before-promise-resolve.js
+test/parallel/test-async-hooks-enable-disable-enable.js
+test/parallel/test-async-hooks-enable-disable.js
+test/parallel/test-async-hooks-enable-during-promise.js
+test/parallel/test-async-hooks-enable-recursive.js
+test/parallel/test-async-hooks-enabledhooksexits.js --expose-internals
+test/parallel/test-async-hooks-execution-async-resource-await.js
+test/parallel/test-async-hooks-execution-async-resource.js
+test/parallel/test-async-hooks-http-agent-destroy.js --expose-internals
+test/parallel/test-async-hooks-http-agent.js --expose-internals
+test/parallel/test-async-hooks-promise-enable-disable.js
+test/parallel/test-async-hooks-promise-triggerid.js
+test/parallel/test-async-hooks-promise.js
+test/parallel/test-async-hooks-recursive-stack-runInAsyncScope.js
+test/parallel/test-async-hooks-run-in-async-scope-caught-exception.js
+test/parallel/test-async-hooks-run-in-async-scope-this-arg.js
+test/parallel/test-async-hooks-top-level-clearimmediate.js
+test/parallel/test-async-hooks-worker-asyncfn-terminate-1.js
+test/parallel/test-async-hooks-worker-asyncfn-terminate-2.js
+test/parallel/test-async-hooks-worker-asyncfn-terminate-3.js
+test/parallel/test-async-hooks-worker-asyncfn-terminate-4.js
+test/parallel/test-async-local-storage-bind.js
+test/parallel/test-async-local-storage-contexts.js
+test/parallel/test-async-local-storage-deep-stack.js
+test/parallel/test-async-local-storage-enter-with.js
+test/parallel/test-async-local-storage-exit-does-not-leak.js
+test/parallel/test-async-local-storage-http-agent.js
+test/parallel/test-async-local-storage-http-multiclients.js
+test/parallel/test-async-local-storage-isolation.js
+test/parallel/test-async-local-storage-run-scope.js
+test/parallel/test-async-local-storage-snapshot.js
+test/parallel/test-async-wrap-constructor.js
+test/parallel/test-async-wrap-destroyid.js --expose-internals
+test/parallel/test-async-wrap-promise-after-enabled.js
+test/parallel/test-async-wrap-tlssocket-asyncreset.js
+test/parallel/test-async-wrap-trigger-id.js
+test/parallel/test-async-wrap-uncaughtexception.js
+test/parallel/test-asyncresource-bind.js
+test/parallel/test-atomics-wake.js
+test/parallel/test-bad-unicode.js
+test/parallel/test-beforeexit-event-exit.js
+test/parallel/test-benchmark-cli.js
+test/parallel/test-binding-constants.js --expose-internals
+test/parallel/test-blob-createobjecturl.js --no-warnings
+test/parallel/test-blob-file-backed.js
+test/parallel/test-blob.js --no-warnings --expose-internals
+test/parallel/test-blocklist-clone.js
+test/parallel/test-broadcastchannel-custom-inspect.js
+test/parallel/test-btoa-atob.js
+test/parallel/test-buffer-alloc-alignment.js --expose-internals
+test/parallel/test-buffer-alloc-unsafe-is-uninitialized.js --expose-internals
+test/parallel/test-buffer-arraybuffer.js
+test/parallel/test-buffer-ascii.js
+test/parallel/test-buffer-backing-arraybuffer.js --expose-internals
+test/parallel/test-buffer-badhex.js
+test/parallel/test-buffer-bigint64.js
+test/parallel/test-buffer-bytelength.js
+test/parallel/test-buffer-compare-offset.js
+test/parallel/test-buffer-compare.js
+test/parallel/test-buffer-concat.js
+test/parallel/test-buffer-constants.js
+test/parallel/test-buffer-constructor-deprecation-error.js
+test/parallel/test-buffer-constructor-outside-node-modules.js --no-warnings
+test/parallel/test-buffer-copy.js
+test/parallel/test-buffer-equals.js
+test/parallel/test-buffer-failed-alloc-typed-arrays.js
+test/parallel/test-buffer-fakes.js
+test/parallel/test-buffer-fill.js --expose-internals
+test/parallel/test-buffer-from.js
+test/parallel/test-buffer-includes.js
+test/parallel/test-buffer-indexof.js
+test/parallel/test-buffer-inheritance.js
+test/parallel/test-buffer-inspect.js
+test/parallel/test-buffer-isascii.js
+test/parallel/test-buffer-isencoding.js
+test/parallel/test-buffer-islatin1.js
+test/parallel/test-buffer-isutf8.js
+test/parallel/test-buffer-iterator.js
+test/parallel/test-buffer-new.js
+test/parallel/test-buffer-no-negative-allocation.js
+test/parallel/test-buffer-nopendingdep-map.js --no-warnings --pending-deprecation
+test/parallel/test-buffer-of-no-deprecation.js
+test/parallel/test-buffer-over-max-length.js
+test/parallel/test-buffer-parent-property.js
+test/parallel/test-buffer-pending-deprecation.js --pending-deprecation --no-warnings
+test/parallel/test-buffer-pool-untransferable.js
+test/parallel/test-buffer-prototype-inspect.js
+test/parallel/test-buffer-read.js
+test/parallel/test-buffer-readdouble.js
+test/parallel/test-buffer-readfloat.js
+test/parallel/test-buffer-readint.js
+test/parallel/test-buffer-readuint.js
+test/parallel/test-buffer-resizable.js --no-warnings
+test/parallel/test-buffer-safe-unsafe.js
+test/parallel/test-buffer-set-inspect-max-bytes.js
+test/parallel/test-buffer-sharedarraybuffer.js
+test/parallel/test-buffer-slice.js
+test/parallel/test-buffer-slow.js
+test/parallel/test-buffer-stringlength.js
+test/parallel/test-buffer-swap.js
+test/parallel/test-buffer-tojson.js
+test/parallel/test-buffer-tostring-4gb.js
+test/parallel/test-buffer-tostring-range.js
+test/parallel/test-buffer-tostring-rangeerror.js
+test/parallel/test-buffer-tostring.js
+test/parallel/test-buffer-write-utf8-two-byte.js
+test/parallel/test-buffer-write.js
+test/parallel/test-buffer-writedouble.js
+test/parallel/test-buffer-writefloat.js
+test/parallel/test-buffer-writeint.js
+test/parallel/test-buffer-writeuint.js
+test/parallel/test-buffer-zero-fill-reset.js
+test/parallel/test-buffer-zero-fill.js
+test/parallel/test-cli-node-cli-manpage-env-vars.mjs
+test/parallel/test-cli-node-cli-manpage-options.mjs
+test/parallel/test-client-request-destroy.js
+test/parallel/test-code-cache.js --expose-internals
+test/parallel/test-common-must-not-call.js
+test/parallel/test-common-must-not-mutate-object-deep.mjs
+test/parallel/test-common-wpt-allowed-rejections.js
+test/parallel/test-common-wpt-any.js
+test/parallel/test-compile-cache-api-error.js
+test/parallel/test-compression-decompression-stream.js --no-warnings --expose-internals
+test/parallel/test-console-assign-undefined.js
+test/parallel/test-console-async-write-error.js
+test/parallel/test-console-clear.js
+test/parallel/test-console-count.js
+test/parallel/test-console-diagnostics-channels.js
+test/parallel/test-console-formatTime.js --expose-internals
+test/parallel/test-console-group.js
+test/parallel/test-console-instance.js
+test/parallel/test-console-issue-43095.js
+test/parallel/test-console-log-stdio-broken-dest.js
+test/parallel/test-console-log-throw-primitive.js
+test/parallel/test-console-methods.js
+test/parallel/test-console-no-swallow-stack-overflow.js
+test/parallel/test-console-not-call-toString.js
+test/parallel/test-console-self-assign.js
+test/parallel/test-console-stdio-setters.js
+test/parallel/test-console-sync-write-error.js
+test/parallel/test-console-table.js
+test/parallel/test-console-tty-colors-per-stream.js
+test/parallel/test-console-tty-colors.js
+test/parallel/test-console-with-frozen-intrinsics.js
+test/parallel/test-console.js
+test/parallel/test-constants.js --expose-internals
+test/parallel/test-cppheap-stats.js
+test/parallel/test-crypto-aes-wrap.js
+test/parallel/test-crypto-argon2-job.js --expose-internals --no-warnings
+test/parallel/test-crypto-argon2-unsupported.js
+test/parallel/test-crypto-argon2.js
+test/parallel/test-crypto-async-sign-verify.js
+test/parallel/test-crypto-authenticated-stream.js
+test/parallel/test-crypto-authenticated.js
+test/parallel/test-crypto-boringssl-evp-list.js
+test/parallel/test-crypto-boringssl-sha3-signatures.js
+test/parallel/test-crypto-certificate.js
+test/parallel/test-crypto-cipherbase-options-fast-path.js
+test/parallel/test-crypto-cipheriv-cbc-cts.js
+test/parallel/test-crypto-cipheriv-decipheriv.js
+test/parallel/test-crypto-cipheriv-xts.js
+test/parallel/test-crypto-classes.js
+test/parallel/test-crypto-default-shake-lengths-oneshot.js
+test/parallel/test-crypto-default-shake-lengths.js
+test/parallel/test-crypto-dep0203.js
+test/parallel/test-crypto-dep0204.js
+test/parallel/test-crypto-des3-wrap.js
+test/parallel/test-crypto-dh-constructor.js
+test/parallel/test-crypto-dh-curves.js
+test/parallel/test-crypto-dh-errors.js
+test/parallel/test-crypto-dh-generate-keys.js
+test/parallel/test-crypto-dh-group-setters.js
+test/parallel/test-crypto-dh-known-groups.js
+test/parallel/test-crypto-dh-modp2-views.js
+test/parallel/test-crypto-dh-modp2.js
+test/parallel/test-crypto-dh-odd-key.js
+test/parallel/test-crypto-dh-padding.js
+test/parallel/test-crypto-dh-shared.js
+test/parallel/test-crypto-dh-stateless.js
+test/parallel/test-crypto-dh.js
+test/parallel/test-crypto-digest-cache-fips.js
+test/parallel/test-crypto-domain.js
+test/parallel/test-crypto-domains.js
+test/parallel/test-crypto-ec-jwk-coordinates.js
+test/parallel/test-crypto-ecb.js
+test/parallel/test-crypto-ecdh-convert-key.js
+test/parallel/test-crypto-ecdh-setpublickey-deprecation.js --no-warnings
+test/parallel/test-crypto-eddsa-variants.js
+test/parallel/test-crypto-encap-decap.js
+test/parallel/test-crypto-encoding-validation-error.js
+test/parallel/test-crypto-from-binary.js
+test/parallel/test-crypto-gcm-explicit-short-tag.js --pending-deprecation
+test/parallel/test-crypto-gcm-implicit-short-tag.js
+test/parallel/test-crypto-getcipherinfo.js
+test/parallel/test-crypto-hash-stream-error.js --expose-internals
+test/parallel/test-crypto-hash-stream-pipe.js
+test/parallel/test-crypto-hash.js
+test/parallel/test-crypto-hkdf.js
+test/parallel/test-crypto-hmac-independent-contexts.js
+test/parallel/test-crypto-hmac.js
+test/parallel/test-crypto-job-error-parity.js
+test/parallel/test-crypto-jwk-raw-validation.js
+test/parallel/test-crypto-kem-shared-key.js
+test/parallel/test-crypto-key-encoding-provider-cipher.js
+test/parallel/test-crypto-key-export-sec1-passphrase.js
+test/parallel/test-crypto-key-objects-ec-jwk-private.js
+test/parallel/test-crypto-key-objects-messageport.js
+test/parallel/test-crypto-key-objects-raw.js
+test/parallel/test-crypto-key-objects-to-crypto-key.js --expose-internals
+test/parallel/test-crypto-key-objects.js
+test/parallel/test-crypto-key-reuse-concurrent.js
+test/parallel/test-crypto-key-store.js
+test/parallel/test-crypto-keygen-async-dsa-key-object.js
+test/parallel/test-crypto-keygen-async-dsa.js
+test/parallel/test-crypto-keygen-async-elliptic-curve-jwk-ec.js
+test/parallel/test-crypto-keygen-async-elliptic-curve-jwk-rsa.js
+test/parallel/test-crypto-keygen-async-elliptic-curve-jwk.js
+test/parallel/test-crypto-keygen-async-encrypted-private-key-der.js
+test/parallel/test-crypto-keygen-async-encrypted-private-key.js
+test/parallel/test-crypto-keygen-async-explicit-elliptic-curve-encrypted-p256.js
+test/parallel/test-crypto-keygen-async-explicit-elliptic-curve-encrypted.js.js
+test/parallel/test-crypto-keygen-async-explicit-elliptic-curve.js
+test/parallel/test-crypto-keygen-async-named-elliptic-curve-encrypted-p256.js
+test/parallel/test-crypto-keygen-async-named-elliptic-curve-encrypted.js
+test/parallel/test-crypto-keygen-async-named-elliptic-curve.js
+test/parallel/test-crypto-keygen-async-rsa.js
+test/parallel/test-crypto-keygen-bit-length.js
+test/parallel/test-crypto-keygen-dh-classic.js
+test/parallel/test-crypto-keygen-ec-group-names.js
+test/parallel/test-crypto-keygen-eddsa.js
+test/parallel/test-crypto-keygen-empty-passphrase-no-error.js
+test/parallel/test-crypto-keygen-empty-passphrase-no-prompt.js
+test/parallel/test-crypto-keygen-invalid-parameter-encoding-dsa.js
+test/parallel/test-crypto-keygen-invalid-parameter-encoding-ec.js
+test/parallel/test-crypto-keygen-key-object-without-encoding.js
+test/parallel/test-crypto-keygen-key-objects.js
+test/parallel/test-crypto-keygen-missing-oid.js
+test/parallel/test-crypto-keygen-no-rsassa-pss-params.js
+test/parallel/test-crypto-keygen-non-standard-public-exponent.js
+test/parallel/test-crypto-keygen-promisify.js
+test/parallel/test-crypto-keygen-raw.js
+test/parallel/test-crypto-keygen-rfc8017-9-1.js
+test/parallel/test-crypto-keygen-rfc8017-a-2-3.js
+test/parallel/test-crypto-keygen-rsa-pss.js
+test/parallel/test-crypto-keygen-sync.js
+test/parallel/test-crypto-keygen.js
+test/parallel/test-crypto-keyobject-brand-check.js
+test/parallel/test-crypto-keyobject-clone-transfer.js
+test/parallel/test-crypto-keyobject-hidden-slots.js
+test/parallel/test-crypto-keyobject-no-own-symbols.js
+test/parallel/test-crypto-lazy-transform-writable.js
+test/parallel/test-crypto-mac-errors.js
+test/parallel/test-crypto-mac-unsupported.js
+test/parallel/test-crypto-mac-vectors.js --expose-internals
+test/parallel/test-crypto-mac.js --expose-internals
+test/parallel/test-crypto-negative-zero.js
+test/parallel/test-crypto-oaep-zero-length.js
+test/parallel/test-crypto-oneshot-hash-xof.js
+test/parallel/test-crypto-oneshot-hash.js
+test/parallel/test-crypto-op-during-process-exit.js
+test/parallel/test-crypto-openssl-error-queue.js
+test/parallel/test-crypto-padding-aes256.js
+test/parallel/test-crypto-padding.js
+test/parallel/test-crypto-pbkdf2.js
+test/parallel/test-crypto-pkcs12.js
+test/parallel/test-crypto-pqc-encrypted-pkcs8.js
+test/parallel/test-crypto-pqc-key-objects-ml-dsa.js
+test/parallel/test-crypto-pqc-key-objects-ml-kem.js
+test/parallel/test-crypto-pqc-key-objects-slh-dsa.js
+test/parallel/test-crypto-pqc-keygen-ml-dsa.js
+test/parallel/test-crypto-pqc-keygen-ml-kem.js
+test/parallel/test-crypto-pqc-keygen-slh-dsa.js
+test/parallel/test-crypto-pqc-sign-verify-ml-dsa.js
+test/parallel/test-crypto-prepare-asymmetric-cryptokey.js --expose-internals
+test/parallel/test-crypto-prepare-asymmetric-key.js --expose-internals
+test/parallel/test-crypto-prime.js
+test/parallel/test-crypto-private-decrypt-gh32240.js
+test/parallel/test-crypto-provider-cache-snapshot.js
+test/parallel/test-crypto-provider-cache.js --expose-internals --no-warnings
+test/parallel/test-crypto-provider-hash-options.js --expose-internals
+test/parallel/test-crypto-provider-hashes.js --expose-internals
+test/parallel/test-crypto-psychic-signatures.js
+test/parallel/test-crypto-publicDecrypt-fails-first-time.js
+test/parallel/test-crypto-random-cache-snapshot.js
+test/parallel/test-crypto-random.js --pending-deprecation
+test/parallel/test-crypto-randomfill-properties.js
+test/parallel/test-crypto-randomfillsync-regression.js
+test/parallel/test-crypto-randomint-cache.js --expose-internals
+test/parallel/test-crypto-randomuuid.js
+test/parallel/test-crypto-randomuuidv7.js
+test/parallel/test-crypto-raw-key-type-validation.js
+test/parallel/test-crypto-rsa-dsa.js
+test/parallel/test-crypto-rsa-multiprime-jwk.js
+test/parallel/test-crypto-rsa-oaep-mgf1.js
+test/parallel/test-crypto-rsa-pkcs1-public-key.js
+test/parallel/test-crypto-rsa-pss-default-salt-length.js
+test/parallel/test-crypto-rsa-pss-parameters.js
+test/parallel/test-crypto-scrypt.js
+test/parallel/test-crypto-sec-level.js --expose-internals
+test/parallel/test-crypto-secret-keygen.js
+test/parallel/test-crypto-sha3.js
+test/parallel/test-crypto-stream.js
+test/parallel/test-crypto-subtle-cross-realm.js
+test/parallel/test-crypto-subtle-zero-length.js
+test/parallel/test-crypto-update-encoding.js
+test/parallel/test-crypto-verify-failure.js
+test/parallel/test-crypto-webcrypto-aes-decrypt-tag-too-small.js
+test/parallel/test-crypto-worker-thread.js
+test/parallel/test-crypto-x509-brand-check.js --expose-internals
+test/parallel/test-crypto-x509-chain-key-usage.js --expose-internals --no-warnings
+test/parallel/test-crypto-x509-chain-snapshot.js
+test/parallel/test-crypto-x509-clone-transfer.js --expose-internals
+test/parallel/test-crypto-x509-hidden-slots.js
+test/parallel/test-crypto-x509-inspection.js
+test/parallel/test-crypto-x509-name-non-string.js
+test/parallel/test-crypto-x509-peer-chain.js
+test/parallel/test-crypto.js
+test/parallel/test-data-url.js --expose-internals
+test/parallel/test-debugger-auto-resume.mjs
+test/parallel/test-debugger-backtrace.js
+test/parallel/test-debugger-break.js
+test/parallel/test-debugger-breakpoint-exists.js
+test/parallel/test-debugger-clear-breakpoints.js
+test/parallel/test-debugger-exceptions.js
+test/parallel/test-debugger-exec-scope.mjs
+test/parallel/test-debugger-extract-function-name.mjs
+test/parallel/test-debugger-heap-profiler.js
+test/parallel/test-debugger-help.mjs
+test/parallel/test-debugger-inspect-help-forwarding.mjs
+test/parallel/test-debugger-invalid-json.mjs
+test/parallel/test-debugger-list.js
+test/parallel/test-debugger-low-level.js
+test/parallel/test-debugger-object-type-remote-object.js
+test/parallel/test-debugger-preserve-breaks.js
+test/parallel/test-debugger-probe-activation.js
+test/parallel/test-debugger-probe-cond-invalid.js
+test/parallel/test-debugger-probe-max-hit-invalid.js
+test/parallel/test-debugger-probe-startup-pause.js --expose-internals
+test/parallel/test-debugger-profile-command.js
+test/parallel/test-debugger-random-port.js
+test/parallel/test-debugger-restart-message.js
+test/parallel/test-debugger-run-after-quit-restart.js
+test/parallel/test-debugger-sb-before-load.js
+test/parallel/test-debugger-scripts.js
+test/parallel/test-debugger-set-context-line-number.mjs
+test/parallel/test-debugger-unavailable-port.js
+test/parallel/test-debugger-use-strict.js
+test/parallel/test-debugger-wait-for-debugger.js --expose-internals
+test/parallel/test-debugger-watch-validation.js
+test/parallel/test-debugger-watchers.mjs
+test/parallel/test-delayed-require.js
+test/parallel/test-destroy-socket-in-lookup.js
+test/parallel/test-dgram-abort-closed.js
+test/parallel/test-dgram-async-dispose.mjs
+test/parallel/test-dgram-bind-error-callback.js
+test/parallel/test-dgram-bind-error-repeat.js
+test/parallel/test-dgram-bind-fd-error.js --expose-internals
+test/parallel/test-dgram-bind-socket-close-before-lookup.js
+test/parallel/test-dgram-bind.js
+test/parallel/test-dgram-blocklist.js
+test/parallel/test-dgram-bytes-length.js
+test/parallel/test-dgram-close-during-bind.js --expose-internals
+test/parallel/test-dgram-close-in-listening.js
+test/parallel/test-dgram-close-is-not-callback.js
+test/parallel/test-dgram-close-signal.js
+test/parallel/test-dgram-close.js --expose-internals
+test/parallel/test-dgram-connect-send-callback-buffer-length.js
+test/parallel/test-dgram-connect-send-callback-buffer.js
+test/parallel/test-dgram-connect-send-callback-multi-buffer.js
+test/parallel/test-dgram-connect-send-default-host.js
+test/parallel/test-dgram-connect-send-empty-array.js
+test/parallel/test-dgram-connect-send-empty-buffer.js
+test/parallel/test-dgram-connect-send-empty-packet.js
+test/parallel/test-dgram-connect-send-multi-buffer-copy.js
+test/parallel/test-dgram-connect-send-multi-string-array.js
+test/parallel/test-dgram-connect.js
+test/parallel/test-dgram-create-socket-handle-fd.js --expose-internals
+test/parallel/test-dgram-create-socket-handle.js --expose-internals
+test/parallel/test-dgram-implicit-bind.js
+test/parallel/test-dgram-listen-after-bind.js
+test/parallel/test-dgram-msgsize.js
+test/parallel/test-dgram-oob-buffer.js
+test/parallel/test-dgram-recv-error.js --expose-internals
+test/parallel/test-dgram-reuseport.js
+test/parallel/test-dgram-send-address-types.js
+test/parallel/test-dgram-send-bad-arguments.js
+test/parallel/test-dgram-send-callback-buffer-empty-address.js
+test/parallel/test-dgram-send-callback-buffer-length-empty-address.js
+test/parallel/test-dgram-send-callback-buffer-length.js
+test/parallel/test-dgram-send-callback-buffer.js
+test/parallel/test-dgram-send-callback-multi-buffer-empty-address.js
+test/parallel/test-dgram-send-callback-multi-buffer.js
+test/parallel/test-dgram-send-callback-recursive.js
+test/parallel/test-dgram-send-default-host.js
+test/parallel/test-dgram-send-empty-array.js
+test/parallel/test-dgram-send-empty-buffer.js
+test/parallel/test-dgram-send-empty-packet.js
+test/parallel/test-dgram-send-error.js --expose-internals
+test/parallel/test-dgram-send-invalid-msg-type.js
+test/parallel/test-dgram-send-multi-buffer-copy.js
+test/parallel/test-dgram-send-multi-string-array.js
+test/parallel/test-dgram-sendto.js
+test/parallel/test-dgram-setTTL.js
+test/parallel/test-dgram-socket-buffer-size.js --expose-internals
+test/parallel/test-dgram-udp4.js
+test/parallel/test-dgram-unref.js
+test/parallel/test-diagnostic-channel-http-request-created.js
+test/parallel/test-diagnostic-channel-http-response-created.js
+test/parallel/test-diagnostics-channel-bind-store.js
+test/parallel/test-diagnostics-channel-bounded-channel-run-transform-error.js
+test/parallel/test-diagnostics-channel-bounded-channel-run.js
+test/parallel/test-diagnostics-channel-bounded-channel-scope-error.js
+test/parallel/test-diagnostics-channel-bounded-channel-scope-nested.js
+test/parallel/test-diagnostics-channel-bounded-channel-scope-transform-error.js
+test/parallel/test-diagnostics-channel-bounded-channel-scope.js
+test/parallel/test-diagnostics-channel-bounded-channel.js
+test/parallel/test-diagnostics-channel-has-subscribers.js
+test/parallel/test-diagnostics-channel-http-server-start.js
+test/parallel/test-diagnostics-channel-http.js
+test/parallel/test-diagnostics-channel-http2-client-stream-body-multiple-buffers-and-strings.js
+test/parallel/test-diagnostics-channel-http2-client-stream-body-multiple-buffers.js
+test/parallel/test-diagnostics-channel-http2-client-stream-body-no-chunks.js
+test/parallel/test-diagnostics-channel-http2-client-stream-body-single-buffer.js
+test/parallel/test-diagnostics-channel-http2-client-stream-body-single-string.js
+test/parallel/test-diagnostics-channel-http2-client-stream-close-error.js
+test/parallel/test-diagnostics-channel-http2-client-stream-close.js
+test/parallel/test-diagnostics-channel-http2-client-stream-created.js
+test/parallel/test-diagnostics-channel-http2-client-stream-error.js
+test/parallel/test-diagnostics-channel-http2-client-stream-finish.js
+test/parallel/test-diagnostics-channel-http2-client-stream-start.js
+test/parallel/test-diagnostics-channel-http2-server-stream-close-error.js
+test/parallel/test-diagnostics-channel-http2-server-stream-close.js
+test/parallel/test-diagnostics-channel-http2-server-stream-created-start-timing.js
+test/parallel/test-diagnostics-channel-http2-server-stream-created.js
+test/parallel/test-diagnostics-channel-http2-server-stream-error.js
+test/parallel/test-diagnostics-channel-http2-server-stream-finish.js
+test/parallel/test-diagnostics-channel-http2-server-stream-start.js
+test/parallel/test-diagnostics-channel-many-channels.js
+test/parallel/test-diagnostics-channel-module-import-error.js
+test/parallel/test-diagnostics-channel-module-import.js
+test/parallel/test-diagnostics-channel-module-require-error.js
+test/parallel/test-diagnostics-channel-module-require.js
+test/parallel/test-diagnostics-channel-net-client-socket-tls.js
+test/parallel/test-diagnostics-channel-net.js
+test/parallel/test-diagnostics-channel-object-channel-pub-sub.js
+test/parallel/test-diagnostics-channel-pub-sub.js
+test/parallel/test-diagnostics-channel-run-stores-scope-transform-error.js
+test/parallel/test-diagnostics-channel-run-stores-scope.js
+test/parallel/test-diagnostics-channel-safe-subscriber-errors.js
+test/parallel/test-diagnostics-channel-symbol-named.js
+test/parallel/test-diagnostics-channel-sync-unsubscribe.js
+test/parallel/test-diagnostics-channel-tracing-channel-args-types.js
+test/parallel/test-diagnostics-channel-tracing-channel-callback-default-context.js
+test/parallel/test-diagnostics-channel-tracing-channel-callback-early-exit.js
+test/parallel/test-diagnostics-channel-tracing-channel-callback-error.js
+test/parallel/test-diagnostics-channel-tracing-channel-callback-run-stores.js
+test/parallel/test-diagnostics-channel-tracing-channel-callback.js
+test/parallel/test-diagnostics-channel-tracing-channel-context.js
+test/parallel/test-diagnostics-channel-tracing-channel-has-subscribers.js
+test/parallel/test-diagnostics-channel-tracing-channel-promise-early-exit.js
+test/parallel/test-diagnostics-channel-tracing-channel-promise-error.js
+test/parallel/test-diagnostics-channel-tracing-channel-promise-non-thenable.js
+test/parallel/test-diagnostics-channel-tracing-channel-promise-run-stores.js
+test/parallel/test-diagnostics-channel-tracing-channel-promise-spoofed-constructor.js
+test/parallel/test-diagnostics-channel-tracing-channel-promise-thenable.js
+test/parallel/test-diagnostics-channel-tracing-channel-promise-unhandled.js
+test/parallel/test-diagnostics-channel-tracing-channel-promise.js
+test/parallel/test-diagnostics-channel-tracing-channel-sync-early-exit.js
+test/parallel/test-diagnostics-channel-tracing-channel-sync-error.js
+test/parallel/test-diagnostics-channel-tracing-channel-sync-run-stores.js
+test/parallel/test-diagnostics-channel-tracing-channel-sync.js
+test/parallel/test-diagnostics-channel-udp.js
+test/parallel/test-diagnostics-channel-web-locks.js
+test/parallel/test-diagnostics-channel-worker-threads.js
+test/parallel/test-diff.js
+test/parallel/test-directory-import.js
+test/parallel/test-dlopen-binary.js --expose-internals
+test/parallel/test-dns-lookup-promises-options-deprecated.js --expose-internals
+test/parallel/test-dns-memory-error.js --expose-internals
+test/parallel/test-domain-add-remove.js
+test/parallel/test-domain-bind-timeout.js
+test/parallel/test-domain-crypto.js
+test/parallel/test-domain-ee-error-listener.js
+test/parallel/test-domain-ee-implicit.js
+test/parallel/test-domain-ee.js
+test/parallel/test-domain-emit-error-handler-stack.js
+test/parallel/test-domain-enter-exit.js
+test/parallel/test-domain-from-timer.js
+test/parallel/test-domain-fs-enoent-stream.js
+test/parallel/test-domain-http-server.js
+test/parallel/test-domain-implicit-binding.js
+test/parallel/test-domain-implicit-fs.js
+test/parallel/test-domain-intercept.js
+test/parallel/test-domain-load-after-set-uncaught-exception-capture.js
+test/parallel/test-domain-multi.js
+test/parallel/test-domain-multiple-errors.js
+test/parallel/test-domain-nested.js
+test/parallel/test-domain-nexttick.js
+test/parallel/test-domain-no-error-handler-abort-on-uncaught-0.js
+test/parallel/test-domain-no-error-handler-abort-on-uncaught-1.js
+test/parallel/test-domain-no-error-handler-abort-on-uncaught-2.js
+test/parallel/test-domain-no-error-handler-abort-on-uncaught-3.js
+test/parallel/test-domain-no-error-handler-abort-on-uncaught-4.js
+test/parallel/test-domain-no-error-handler-abort-on-uncaught-5.js
+test/parallel/test-domain-no-error-handler-abort-on-uncaught-6.js
+test/parallel/test-domain-no-error-handler-abort-on-uncaught-7.js
+test/parallel/test-domain-no-error-handler-abort-on-uncaught-8.js
+test/parallel/test-domain-no-error-handler-abort-on-uncaught-9.js
+test/parallel/test-domain-promise.js
+test/parallel/test-domain-run.js
+test/parallel/test-domain-safe-exit.js
+test/parallel/test-domain-set-uncaught-exception-capture-after-load.js
+test/parallel/test-domain-stack-empty-in-process-uncaughtexception.js
+test/parallel/test-domain-stack.js
+test/parallel/test-domain-thrown-error-handler-stack.js
+test/parallel/test-domain-timer.js
+test/parallel/test-domain-timers-uncaught-exception.js
+test/parallel/test-domain-timers.js
+test/parallel/test-domain-top-level-error-handler-clears-stack.js
+test/parallel/test-domain-vm-promise-isolation.js
+test/parallel/test-domexception-cause.js
+test/parallel/test-domexception-subclass.js
+test/parallel/test-double-tls-client.js
+test/parallel/test-double-tls-server.js
+test/parallel/test-dsa-fips-invalid-key.js
+test/parallel/test-duplex-error.js
+test/parallel/test-emit-after-uncaught-exception.js
+test/parallel/test-env-newprotomethod-remove-unnecessary-prototypes.js --expose-internals
+test/parallel/test-err-name-deprecation.js --pending-deprecation
+test/parallel/test-error-aggregateTwoErrors.js --expose-internals
+test/parallel/test-error-value-type-detection.mjs --expose-internals
+test/parallel/test-errors-aborterror.js --expose-internals
+test/parallel/test-errors-hide-stack-frames.js --expose-internals
+test/parallel/test-errors-systemerror-stackTraceLimit-custom-setter.js --expose-internals
+test/parallel/test-errors-systemerror-stackTraceLimit-deleted-and-Error-sealed.js --expose-internals
+test/parallel/test-errors-systemerror-stackTraceLimit-deleted.js --expose-internals
+test/parallel/test-errors-systemerror-stackTraceLimit-has-only-a-getter.js --expose-internals
+test/parallel/test-errors-systemerror-stackTraceLimit-not-writable.js --expose-internals
+test/parallel/test-errors-systemerror.js --expose-internals
+test/parallel/test-eval-strict-referenceerror.js
+test/parallel/test-eval.js
+test/parallel/test-event-capture-rejections.js
+test/parallel/test-event-emitter-add-listeners.js
+test/parallel/test-event-emitter-check-listener-leaks.js
+test/parallel/test-event-emitter-emit-context.js
+test/parallel/test-event-emitter-error-monitor.js
+test/parallel/test-event-emitter-errors.js
+test/parallel/test-event-emitter-get-max-listeners.js
+test/parallel/test-event-emitter-invalid-listener.js
+test/parallel/test-event-emitter-listener-count.js
+test/parallel/test-event-emitter-listeners-side-effects.js
+test/parallel/test-event-emitter-listeners.js
+test/parallel/test-event-emitter-max-listeners-warning-for-null.js --no-warnings
+test/parallel/test-event-emitter-max-listeners-warning-for-symbol.js --no-warnings
+test/parallel/test-event-emitter-max-listeners-warning.js --no-warnings
+test/parallel/test-event-emitter-max-listeners.js
+test/parallel/test-event-emitter-method-names.js
+test/parallel/test-event-emitter-modify-in-emit.js
+test/parallel/test-event-emitter-no-error-provided-to-error-event.js
+test/parallel/test-event-emitter-num-args.js
+test/parallel/test-event-emitter-once.js
+test/parallel/test-event-emitter-prepend.js
+test/parallel/test-event-emitter-remove-all-listeners.js
+test/parallel/test-event-emitter-remove-listeners.js
+test/parallel/test-event-emitter-set-max-listeners-side-effects.js
+test/parallel/test-event-emitter-special-event-names.js
+test/parallel/test-event-emitter-subclass.js
+test/parallel/test-event-emitter-symbols.js
+test/parallel/test-event-target.js
+test/parallel/test-eventemitter-asyncresource.js
+test/parallel/test-events-add-abort-listener.mjs
+test/parallel/test-events-customevent.js --expose-internals
+test/parallel/test-events-getmaxlisteners.js
+test/parallel/test-events-list.js
+test/parallel/test-events-listener-count-with-listener.js
+test/parallel/test-events-on-async-iterator.js --expose-internals --no-warnings
+test/parallel/test-events-once.js --no-warnings
+test/parallel/test-events-static-geteventlisteners.js --expose-internals --no-warnings
+test/parallel/test-events-uncaught-exception-stack.js
+test/parallel/test-eventsource-disabled.js
+test/parallel/test-eventtarget-brandcheck.js --expose-internals
+test/parallel/test-eventtarget-custom-inspect-does-not-throw.js
+test/parallel/test-eventtarget-once-twice.js
+test/parallel/test-exception-handler.js
+test/parallel/test-exception-handler2.js
+test/parallel/test-fastutf8stream-full-write-utf8.js
+test/parallel/test-fastutf8stream-minlength.js
+test/parallel/test-fastutf8stream-write-arraybufferview.js
+test/parallel/test-fastutf8stream-write-buffer.js
+test/parallel/test-fetch-mock.js
+test/parallel/test-fetch.mjs
+test/parallel/test-file-read-noexist.js
+test/parallel/test-file-validate-mode-flag.js
+test/parallel/test-file-write-stream.js
+test/parallel/test-file-write-stream2.js
+test/parallel/test-file-write-stream3.js
+test/parallel/test-file-write-stream5.js
+test/parallel/test-file.js
+test/parallel/test-filehandle-autoclose.mjs
+test/parallel/test-filehandle-close.js --expose-internals
+test/parallel/test-filehandle-readablestream.js
+test/parallel/test-fileurltopathbuffer.js
+test/parallel/test-fixed-queue.js --expose-internals
+test/parallel/test-freelist.js --expose-internals
+test/parallel/test-fs-append-file-flush.js
+test/parallel/test-fs-append-file-sync.js
+test/parallel/test-fs-append-file.js
+test/parallel/test-fs-assert-encoding-error.js
+test/parallel/test-fs-buffer.js
+test/parallel/test-fs-buffertype-writesync.js
+test/parallel/test-fs-callback-throw.js
+test/parallel/test-fs-chmod-mask.js
+test/parallel/test-fs-chmod.js
+test/parallel/test-fs-chown-negative-one.js
+test/parallel/test-fs-chown-type-check.js
+test/parallel/test-fs-close-errors.js
+test/parallel/test-fs-close.js
+test/parallel/test-fs-constants.js
+test/parallel/test-fs-copyfile-respect-permissions.js
+test/parallel/test-fs-copyfile.js --expose-internals
+test/parallel/test-fs-cp-async-async-filter-function.mjs
+test/parallel/test-fs-cp-async-copy-non-directory-symlink.mjs
+test/parallel/test-fs-cp-async-dereference-force-false-silent-fail.mjs
+test/parallel/test-fs-cp-async-dereference-symlink.mjs
+test/parallel/test-fs-cp-async-dest-symlink-points-to-src-error.mjs
+test/parallel/test-fs-cp-async-destination-appears-late.mjs
+test/parallel/test-fs-cp-async-dir-exists-error-on-exist.mjs
+test/parallel/test-fs-cp-async-dir-to-file.mjs
+test/parallel/test-fs-cp-async-error-on-exist.mjs
+test/parallel/test-fs-cp-async-file-modes.mjs
+test/parallel/test-fs-cp-async-file-to-dir.mjs
+test/parallel/test-fs-cp-async-file-to-file.mjs
+test/parallel/test-fs-cp-async-file-url.mjs
+test/parallel/test-fs-cp-async-filter-child-folder.mjs
+test/parallel/test-fs-cp-async-filter-function.mjs
+test/parallel/test-fs-cp-async-identical-src-dest.mjs
+test/parallel/test-fs-cp-async-invalid-mode-range.mjs
+test/parallel/test-fs-cp-async-invalid-options-type.mjs
+test/parallel/test-fs-cp-async-nested-files-folders.mjs
+test/parallel/test-fs-cp-async-no-errors-force-false.mjs
+test/parallel/test-fs-cp-async-no-recursive.mjs
+test/parallel/test-fs-cp-async-overwrites-force-true.mjs
+test/parallel/test-fs-cp-async-preserve-timestamps-dir.mjs
+test/parallel/test-fs-cp-async-preserve-timestamps-readonly-file.mjs
+test/parallel/test-fs-cp-async-preserve-timestamps.mjs
+test/parallel/test-fs-cp-async-same-dir-twice.mjs
+test/parallel/test-fs-cp-async-skip-validation-when-filtered.mjs
+test/parallel/test-fs-cp-async-subdirectory-of-self.mjs
+test/parallel/test-fs-cp-async-symlink-dest-points-to-src.mjs
+test/parallel/test-fs-cp-async-symlink-over-file.mjs
+test/parallel/test-fs-cp-async-symlink-points-to-dest.mjs
+test/parallel/test-fs-cp-async-symlink-targets.mjs
+test/parallel/test-fs-cp-async-verbatim-dir-symlinks-with-filter.mjs
+test/parallel/test-fs-cp-async-with-mode-flags.mjs
+test/parallel/test-fs-cp-promises-async-error.mjs
+test/parallel/test-fs-cp-promises-file-url.mjs
+test/parallel/test-fs-cp-promises-invalid-mode.mjs
+test/parallel/test-fs-cp-promises-mode-flags.mjs
+test/parallel/test-fs-cp-promises-nested-folder-recursive.mjs
+test/parallel/test-fs-cp-promises-options-validation.mjs
+test/parallel/test-fs-cp-sync-apply-filter-function.mjs
+test/parallel/test-fs-cp-sync-async-filter-error.mjs
+test/parallel/test-fs-cp-sync-copy-directory-to-file-error.mjs
+test/parallel/test-fs-cp-sync-copy-directory-without-recursive-error.mjs
+test/parallel/test-fs-cp-sync-copy-file-to-directory-error.mjs
+test/parallel/test-fs-cp-sync-copy-file-to-file-path.mjs
+test/parallel/test-fs-cp-sync-copy-symlink-not-pointing-to-folder.mjs
+test/parallel/test-fs-cp-sync-copy-symlink-over-file-error.mjs
+test/parallel/test-fs-cp-sync-copy-symlinks-to-existing-symlinks.mjs
+test/parallel/test-fs-cp-sync-copy-to-subdirectory-error.mjs
+test/parallel/test-fs-cp-sync-dereference-directory.mjs
+test/parallel/test-fs-cp-sync-dereference-file.mjs
+test/parallel/test-fs-cp-sync-dereference-nested-symlink.mjs
+test/parallel/test-fs-cp-sync-dereference-twice.mjs
+test/parallel/test-fs-cp-sync-dereference.js
+test/parallel/test-fs-cp-sync-dest-name-prefix-match.mjs
+test/parallel/test-fs-cp-sync-dest-parent-name-prefix-match.mjs
+test/parallel/test-fs-cp-sync-dir-exists-error-on-exist.mjs
+test/parallel/test-fs-cp-sync-directory-not-exist-error.mjs
+test/parallel/test-fs-cp-sync-error-on-exist.mjs
+test/parallel/test-fs-cp-sync-file-over-dangling-symlink.mjs
+test/parallel/test-fs-cp-sync-file-url.mjs
+test/parallel/test-fs-cp-sync-filename-too-long-error.mjs
+test/parallel/test-fs-cp-sync-incompatible-options-error.mjs
+test/parallel/test-fs-cp-sync-mode-flags.mjs
+test/parallel/test-fs-cp-sync-mode-invalid.mjs
+test/parallel/test-fs-cp-sync-nested-files-folders.mjs
+test/parallel/test-fs-cp-sync-no-overwrite-force-false.mjs
+test/parallel/test-fs-cp-sync-options-invalid-type-error.mjs
+test/parallel/test-fs-cp-sync-overwrite-force-true.mjs
+test/parallel/test-fs-cp-sync-parent-symlink-dest-points-to-src-error.mjs
+test/parallel/test-fs-cp-sync-preserve-timestamps-dir.mjs
+test/parallel/test-fs-cp-sync-preserve-timestamps-force-false.mjs
+test/parallel/test-fs-cp-sync-preserve-timestamps-readonly.mjs
+test/parallel/test-fs-cp-sync-preserve-timestamps.mjs
+test/parallel/test-fs-cp-sync-resolve-relative-symlinks-default.mjs
+test/parallel/test-fs-cp-sync-resolve-relative-symlinks-false.mjs
+test/parallel/test-fs-cp-sync-src-dest-identical-error.mjs
+test/parallel/test-fs-cp-sync-src-parent-of-dest-error.mjs
+test/parallel/test-fs-cp-sync-symlink-dest-points-to-src-error.mjs
+test/parallel/test-fs-cp-sync-symlink-points-to-dest-error.mjs
+test/parallel/test-fs-cp-sync-unicode-dest.mjs
+test/parallel/test-fs-cp-sync-unicode-folder-names.mjs
+test/parallel/test-fs-cp-sync-verbatim-dir-symlinks-with-filter.mjs
+test/parallel/test-fs-cp-sync-verbatim-symlinks-invalid.mjs
+test/parallel/test-fs-cp-sync-verbatim-symlinks-true.mjs
+test/parallel/test-fs-cp-unreadable-directory.mjs
+test/parallel/test-fs-empty-readStream.js
+test/parallel/test-fs-error-messages.js --expose-internals
+test/parallel/test-fs-exists.js
+test/parallel/test-fs-existssync-false.js
+test/parallel/test-fs-fchmod.js
+test/parallel/test-fs-fchown-negative-one.js
+test/parallel/test-fs-fchown.js
+test/parallel/test-fs-fmap.js
+test/parallel/test-fs-fsync.js
+test/parallel/test-fs-glob-throw.mjs
+test/parallel/test-fs-internal-assertencoding.js
+test/parallel/test-fs-lchmod.js
+test/parallel/test-fs-lchown-negative-one.js
+test/parallel/test-fs-lchown.js
+test/parallel/test-fs-link.js
+test/parallel/test-fs-long-path.js
+test/parallel/test-fs-make-callback.js
+test/parallel/test-fs-makeStatsCallback.js
+test/parallel/test-fs-mkdir-mode-mask.js
+test/parallel/test-fs-mkdir-recursive-enoent.js
+test/parallel/test-fs-mkdir-rmdir.js
+test/parallel/test-fs-mkdtemp-prefix-check.js
+test/parallel/test-fs-mkdtemp.js
+test/parallel/test-fs-mkstemp.js
+test/parallel/test-fs-non-number-arguments-throw.js
+test/parallel/test-fs-null-bytes.js
+test/parallel/test-fs-open-flags.js --expose-internals
+test/parallel/test-fs-open-mode-mask.js
+test/parallel/test-fs-open-numeric-flags.js
+test/parallel/test-fs-open.js
+test/parallel/test-fs-openAsBlobSync.js
+test/parallel/test-fs-opendir.js
+test/parallel/test-fs-operations-with-surrogate-pairs.js
+test/parallel/test-fs-options-immutable.js
+test/parallel/test-fs-promises-appendfile.js
+test/parallel/test-fs-promises-exists.js
+test/parallel/test-fs-promises-file-handle-aggregate-errors.js --expose-internals
+test/parallel/test-fs-promises-file-handle-append-file.js
+test/parallel/test-fs-promises-file-handle-chmod.js
+test/parallel/test-fs-promises-file-handle-close-errors.js --expose-internals
+test/parallel/test-fs-promises-file-handle-dispose.js
+test/parallel/test-fs-promises-file-handle-op-errors.js --expose-internals
+test/parallel/test-fs-promises-file-handle-read-worker.js
+test/parallel/test-fs-promises-file-handle-read.js
+test/parallel/test-fs-promises-file-handle-readFile.js
+test/parallel/test-fs-promises-file-handle-readLines.mjs
+test/parallel/test-fs-promises-file-handle-stat.js
+test/parallel/test-fs-promises-file-handle-stream.js
+test/parallel/test-fs-promises-file-handle-sync.js
+test/parallel/test-fs-promises-file-handle-truncate.js
+test/parallel/test-fs-promises-file-handle-write.js
+test/parallel/test-fs-promises-file-handle-writeFile.js
+test/parallel/test-fs-promises-readfile-buffer-option.js --expose-internals
+test/parallel/test-fs-promises-readfile-empty.js
+test/parallel/test-fs-promises-readfile-with-fd.js
+test/parallel/test-fs-promises-readfile.js --expose-internals
+test/parallel/test-fs-promises-statfs-validate-path.js
+test/parallel/test-fs-promises-watch-ignore-function.mjs
+test/parallel/test-fs-promises-watch-ignore-glob.mjs
+test/parallel/test-fs-promises-watch-ignore-invalid.mjs
+test/parallel/test-fs-promises-watch-ignore-mixed.mjs
+test/parallel/test-fs-promises-watch-ignore-regexp.mjs
+test/parallel/test-fs-promises-watch-iterator.js
+test/parallel/test-fs-promises-watch.js
+test/parallel/test-fs-promises-write-optional-params.js
+test/parallel/test-fs-promises-writefile.js
+test/parallel/test-fs-promises.js
+test/parallel/test-fs-promisified.js
+test/parallel/test-fs-read-empty-buffer.js
+test/parallel/test-fs-read-file-assert-encoding.js
+test/parallel/test-fs-read-file-sync-hostname.js
+test/parallel/test-fs-read-file-sync.js
+test/parallel/test-fs-read-offset-null.js
+test/parallel/test-fs-read-optional-params.js
+test/parallel/test-fs-read-position-validation.mjs
+test/parallel/test-fs-read-promises-optional-params.js
+test/parallel/test-fs-read-promises-position-validation.mjs
+test/parallel/test-fs-read-stream-autoClose.js
+test/parallel/test-fs-read-stream-concurrent-reads.js
+test/parallel/test-fs-read-stream-double-close.js
+test/parallel/test-fs-read-stream-encoding.js
+test/parallel/test-fs-read-stream-err.js
+test/parallel/test-fs-read-stream-fd-leak.js
+test/parallel/test-fs-read-stream-fd.js
+test/parallel/test-fs-read-stream-file-handle.js
+test/parallel/test-fs-read-stream-inherit.js
+test/parallel/test-fs-read-stream-patch-open.js
+test/parallel/test-fs-read-stream-pos.js
+test/parallel/test-fs-read-stream-resume.js
+test/parallel/test-fs-read-stream-throw-type-error.js
+test/parallel/test-fs-read-type.js
+test/parallel/test-fs-read-zero-length.js
+test/parallel/test-fs-read.js
+test/parallel/test-fs-readSync-optional-params.js
+test/parallel/test-fs-readSync-position-validation.mjs
+test/parallel/test-fs-readdir-buffer.js
+test/parallel/test-fs-readdir-pipe.js
+test/parallel/test-fs-readdir-promise-recursive-with-buffer.js
+test/parallel/test-fs-readdir-recursive-tree.js
+test/parallel/test-fs-readdir-recursive-with-buffer.js
+test/parallel/test-fs-readdir-recursive.js
+test/parallel/test-fs-readdir-stack-overflow.js
+test/parallel/test-fs-readdir-sync-recursive-with-buffer.js
+test/parallel/test-fs-readdir-types-symlinks.js
+test/parallel/test-fs-readdir-types.js --expose-internals
+test/parallel/test-fs-readdir-ucs2.js
+test/parallel/test-fs-readdir.js
+test/parallel/test-fs-readfile-buffer-option.js --expose-internals
+test/parallel/test-fs-readfile-empty.js
+test/parallel/test-fs-readfile-fd.js
+test/parallel/test-fs-readfile-flags.js
+test/parallel/test-fs-readfile-one-roundtrip.js
+test/parallel/test-fs-readfile-unlink.js
+test/parallel/test-fs-readfile-utf8-fast-path.js
+test/parallel/test-fs-readfile-zero-byte-liar.js
+test/parallel/test-fs-readfile.js
+test/parallel/test-fs-readfilesync-enoent.js
+test/parallel/test-fs-readfilesync-utf8-sizes.js
+test/parallel/test-fs-readlink-type-check.js
+test/parallel/test-fs-readv-promises.js
+test/parallel/test-fs-readv-promisify.js
+test/parallel/test-fs-readv-sync.js
+test/parallel/test-fs-readv.js
+test/parallel/test-fs-ready-event-stream.js
+test/parallel/test-fs-realpath-buffer-encoding.js
+test/parallel/test-fs-realpath-namespaced-drive-win.js
+test/parallel/test-fs-realpath-native.js
+test/parallel/test-fs-rename-type-check.js
+test/parallel/test-fs-rmSync-special-char.js
+test/parallel/test-fs-rmdir-recursive-error.js
+test/parallel/test-fs-rmdir-throws-not-found.js
+test/parallel/test-fs-rmdir-throws-on-file.js
+test/parallel/test-fs-rmdir-type-check.js
+test/parallel/test-fs-sir-writes-alot.js
+test/parallel/test-fs-stat-abort-test.js
+test/parallel/test-fs-stat-bigint.js
+test/parallel/test-fs-stat-date.mjs
+test/parallel/test-fs-stat-temporal.mjs
+test/parallel/test-fs-stat.js
+test/parallel/test-fs-statfs.js
+test/parallel/test-fs-stream-construct-compat-error-read.js
+test/parallel/test-fs-stream-construct-compat-graceful-fs.js
+test/parallel/test-fs-stream-construct-compat-old-node.js
+test/parallel/test-fs-stream-destroy-emit-error.js
+test/parallel/test-fs-stream-double-close.js
+test/parallel/test-fs-stream-fs-options.js
+test/parallel/test-fs-stream-options.js
+test/parallel/test-fs-stream-windows-handle.js
+test/parallel/test-fs-symlink-buffer-path.js
+test/parallel/test-fs-symlink-dir-junction-relative.js
+test/parallel/test-fs-symlink-dir-junction.js
+test/parallel/test-fs-symlink-dir.js
+test/parallel/test-fs-symlink-longpath.js
+test/parallel/test-fs-symlink.js
+test/parallel/test-fs-sync-fd-leak.js --expose-internals
+test/parallel/test-fs-timestamp-parsing-error.js
+test/parallel/test-fs-truncate-clear-file-zero.js
+test/parallel/test-fs-truncate-sync.js
+test/parallel/test-fs-truncate.js
+test/parallel/test-fs-unlink-type-check.js
+test/parallel/test-fs-util-validateoffsetlength.js --expose-internals
+test/parallel/test-fs-utils-get-dirents.js --expose-internals
+test/parallel/test-fs-utimes.js
+test/parallel/test-fs-watch-abort-signal.js --expose-internals
+test/parallel/test-fs-watch-close-when-destroyed.js
+test/parallel/test-fs-watch-encoding.js
+test/parallel/test-fs-watch-enoent.js --expose-internals
+test/parallel/test-fs-watch-file-enoent-after-deletion.js
+test/parallel/test-fs-watch-ignore-function.js
+test/parallel/test-fs-watch-ignore-glob.js
+test/parallel/test-fs-watch-ignore-invalid.js
+test/parallel/test-fs-watch-ignore-mixed.js
+test/parallel/test-fs-watch-ignore-recursive-glob-subdirectories.js
+test/parallel/test-fs-watch-ignore-recursive-glob.js
+test/parallel/test-fs-watch-ignore-recursive-mixed.js
+test/parallel/test-fs-watch-ignore-recursive-regexp.js
+test/parallel/test-fs-watch-ignore-regexp.js
+test/parallel/test-fs-watch-recursive-add-file-to-existing-subfolder.js
+test/parallel/test-fs-watch-recursive-add-file-to-new-folder.js
+test/parallel/test-fs-watch-recursive-add-file-with-url.js
+test/parallel/test-fs-watch-recursive-add-file.js
+test/parallel/test-fs-watch-recursive-add-folder.js
+test/parallel/test-fs-watch-recursive-aix-preserve-watch-error.js --expose-internals
+test/parallel/test-fs-watch-recursive-assert-leaks.js
+test/parallel/test-fs-watch-recursive-delete-race.js --expose-internals
+test/parallel/test-fs-watch-recursive-delete.js
+test/parallel/test-fs-watch-recursive-linux-directory-watchers.js
+test/parallel/test-fs-watch-recursive-prefix-sibling.js
+test/parallel/test-fs-watch-recursive-promise.js
+test/parallel/test-fs-watch-recursive-retry-directory-disappears-before-read.js --expose-internals
+test/parallel/test-fs-watch-recursive-retry-directory-disappears-before-watch.js --expose-internals
+test/parallel/test-fs-watch-recursive-root-disappears-before-read.js --expose-internals
+test/parallel/test-fs-watch-recursive-root-disappears-before-watch-no-throw.js --expose-internals
+test/parallel/test-fs-watch-recursive-root-disappears-before-watch.js --expose-internals
+test/parallel/test-fs-watch-recursive-symlink.js
+test/parallel/test-fs-watch-recursive-sync-write.js
+test/parallel/test-fs-watch-recursive-update-file.js
+test/parallel/test-fs-watch-recursive-validate.js
+test/parallel/test-fs-watch-recursive-watch-before-read.js --expose-internals
+test/parallel/test-fs-watch-recursive-watch-file.js
+test/parallel/test-fs-watch-ref-unref.js
+test/parallel/test-fs-watch-stop-async.js
+test/parallel/test-fs-watch-stop-sync.js
+test/parallel/test-fs-watch.js
+test/parallel/test-fs-watchfile-bigint.js --expose-internals
+test/parallel/test-fs-watchfile-ref-unref.js
+test/parallel/test-fs-watchfile.js
+test/parallel/test-fs-write-buffer-large.js
+test/parallel/test-fs-write-buffer.js
+test/parallel/test-fs-write-file-buffer.js
+test/parallel/test-fs-write-file-flush.js
+test/parallel/test-fs-write-file-invalid-path.js
+test/parallel/test-fs-write-file-typedarrays.js
+test/parallel/test-fs-write-file.js
+test/parallel/test-fs-write-negativeoffset.js
+test/parallel/test-fs-write-no-fd.js
+test/parallel/test-fs-write-optional-params.js
+test/parallel/test-fs-write-stream-autoclose-option.js
+test/parallel/test-fs-write-stream-change-open.js
+test/parallel/test-fs-write-stream-close-without-callback.js
+test/parallel/test-fs-write-stream-double-close.js
+test/parallel/test-fs-write-stream-eagain.mjs
+test/parallel/test-fs-write-stream-encoding.js
+test/parallel/test-fs-write-stream-end.js
+test/parallel/test-fs-write-stream-err.js
+test/parallel/test-fs-write-stream-file-handle-2.js
+test/parallel/test-fs-write-stream-file-handle.js
+test/parallel/test-fs-write-stream-flush.js
+test/parallel/test-fs-write-stream-fs.js
+test/parallel/test-fs-write-stream-throw-type-error.js
+test/parallel/test-fs-write-stream.js
+test/parallel/test-fs-write-sync-optional-params.js
+test/parallel/test-fs-write-sync.js
+test/parallel/test-fs-writefile-with-fd.js
+test/parallel/test-fs-writestream-open-write.js
+test/parallel/test-fs-writesync-crash.js
+test/parallel/test-fs-writev-promises.js
+test/parallel/test-fs-writev-sync.js
+test/parallel/test-fs-writev.js
+test/parallel/test-global-console-exists.js
+test/parallel/test-global-customevent.js --expose-internals
+test/parallel/test-global-domexception.js
+test/parallel/test-global-encoder.js
+test/parallel/test-global-setters.js
+test/parallel/test-global-webcrypto-classes.js --expose-internals
+test/parallel/test-global-webcrypto.js
+test/parallel/test-global-webstreams.js
+test/parallel/test-global.js
+test/parallel/test-h2-large-header-cause-client-to-hangup.js
+test/parallel/test-handle-wrap-close-abort.js
+test/parallel/test-heap-embedder-graph.js --expose-internals
+test/parallel/test-heapdump-fs-mkdir-recursive.js
+test/parallel/test-http-1.0-keep-alive.js
+test/parallel/test-http-1.0.js
+test/parallel/test-http-abort-before-end.js
+test/parallel/test-http-abort-client.js
+test/parallel/test-http-abort-queued.js
+test/parallel/test-http-abort-stream-end.js
+test/parallel/test-http-aborted.js
+test/parallel/test-http-addrequest-localaddress.js
+test/parallel/test-http-after-connect.js
+test/parallel/test-http-agent-abort-controller.js
+test/parallel/test-http-agent-close.js
+test/parallel/test-http-agent-destroyed-socket.js
+test/parallel/test-http-agent-error-on-idle.js
+test/parallel/test-http-agent-false.js
+test/parallel/test-http-agent-free-socket-data-guard.js
+test/parallel/test-http-agent-free-socket-pending-read.js
+test/parallel/test-http-agent-getname.js
+test/parallel/test-http-agent-highwatermark-reuse.js
+test/parallel/test-http-agent-keep-alive-timeout-buffer.js
+test/parallel/test-http-agent-keepalive-delay.js
+test/parallel/test-http-agent-keepalive.js
+test/parallel/test-http-agent-keylog-existing-sockets.js
+test/parallel/test-http-agent-maxsockets-respected.js
+test/parallel/test-http-agent-maxsockets.js
+test/parallel/test-http-agent-maxtotalsockets.js
+test/parallel/test-http-agent-no-protocol.js
+test/parallel/test-http-agent-null.js
+test/parallel/test-http-agent-pending-read-before-flush.js --expose-internals
+test/parallel/test-http-agent-remove.js
+test/parallel/test-http-agent-reuse-drained-socket-only.js
+test/parallel/test-http-agent-scheduling.js
+test/parallel/test-http-agent-timeout-option.js
+test/parallel/test-http-agent-timeout.js
+test/parallel/test-http-agent-uninitialized-with-handle.js
+test/parallel/test-http-agent-uninitialized.js
+test/parallel/test-http-agent.js
+test/parallel/test-http-allow-content-length-304.js
+test/parallel/test-http-allow-req-after-204-res.js
+test/parallel/test-http-automatic-headers.js
+test/parallel/test-http-bind-twice.js
+test/parallel/test-http-blank-header.js
+test/parallel/test-http-buffer-sanity.js
+test/parallel/test-http-byteswritten.js
+test/parallel/test-http-catch-uncaughtexception.js
+test/parallel/test-http-chunk-extensions-limit.js
+test/parallel/test-http-chunked-304.js
+test/parallel/test-http-chunked-smuggling.js
+test/parallel/test-http-chunked.js
+test/parallel/test-http-client-abort-completed-keepalive.js
+test/parallel/test-http-client-abort-destroy.js
+test/parallel/test-http-client-abort-event.js
+test/parallel/test-http-client-abort-keep-alive-destroy-res.js
+test/parallel/test-http-client-abort-keep-alive-queued-tcp-socket.js
+test/parallel/test-http-client-abort-no-agent.js
+test/parallel/test-http-client-abort-response-event.js
+test/parallel/test-http-client-abort.js
+test/parallel/test-http-client-abort2.js
+test/parallel/test-http-client-abort3.js
+test/parallel/test-http-client-aborted-event.js
+test/parallel/test-http-client-agent-abort-close-event.js
+test/parallel/test-http-client-agent-end-close-event.js
+test/parallel/test-http-client-agent.js
+test/parallel/test-http-client-check-http-token.js
+test/parallel/test-http-client-close-event.js
+test/parallel/test-http-client-close-with-default-agent.js
+test/parallel/test-http-client-default-headers-exist.js
+test/parallel/test-http-client-defaults.js
+test/parallel/test-http-client-encoding.js
+test/parallel/test-http-client-error-rawbytes.js
+test/parallel/test-http-client-finished.js
+test/parallel/test-http-client-get-url.js
+test/parallel/test-http-client-headers-array.js
+test/parallel/test-http-client-headers-host-array.js
+test/parallel/test-http-client-highwatermark.js --expose-internals
+test/parallel/test-http-client-immediate-error.js --expose-internals
+test/parallel/test-http-client-incomingmessage-destroy.js
+test/parallel/test-http-client-input-function.js
+test/parallel/test-http-client-insecure-http-parser-error.js
+test/parallel/test-http-client-invalid-path.js
+test/parallel/test-http-client-keep-alive-hint.js
+test/parallel/test-http-client-keep-alive-release-before-finish.js
+test/parallel/test-http-client-null-prototype-options.js
+test/parallel/test-http-client-override-global-agent.js
+test/parallel/test-http-client-parse-error.js
+test/parallel/test-http-client-path-toctou.js
+test/parallel/test-http-client-race-2.js
+test/parallel/test-http-client-race.js
+test/parallel/test-http-client-read-in-error.js
+test/parallel/test-http-client-readable.js
+test/parallel/test-http-client-reject-chunked-with-content-length.js
+test/parallel/test-http-client-reject-cr-no-lf.js
+test/parallel/test-http-client-reject-unexpected-agent.js
+test/parallel/test-http-client-req-error-dont-double-fire.js
+test/parallel/test-http-client-request-listeners-leak.js
+test/parallel/test-http-client-request-options.js
+test/parallel/test-http-client-res-destroyed.js
+test/parallel/test-http-client-response-timeout.js
+test/parallel/test-http-client-set-timeout-after-end.js
+test/parallel/test-http-client-set-timeout.js
+test/parallel/test-http-client-spurious-aborted.js
+test/parallel/test-http-client-timeout-connect-listener.js
+test/parallel/test-http-client-timeout-event.js
+test/parallel/test-http-client-timeout-on-connect.js --expose-internals
+test/parallel/test-http-client-timeout-option-listeners.js
+test/parallel/test-http-client-timeout-option-with-agent.js
+test/parallel/test-http-client-timeout-option.js
+test/parallel/test-http-client-timeout-with-data.js
+test/parallel/test-http-client-timeout.js
+test/parallel/test-http-client-unescaped-path.js
+test/parallel/test-http-client-upload-buf.js
+test/parallel/test-http-client-upload.js
+test/parallel/test-http-common.js
+test/parallel/test-http-conn-reset.js
+test/parallel/test-http-connect-default-host-header.js
+test/parallel/test-http-connect-req-res.js
+test/parallel/test-http-connect.js
+test/parallel/test-http-content-length-mismatch.js
+test/parallel/test-http-content-length.js
+test/parallel/test-http-contentLength0.js
+test/parallel/test-http-correct-hostname.js --expose-internals
+test/parallel/test-http-createConnection.js
+test/parallel/test-http-date-header.js
+test/parallel/test-http-decoded-auth.js
+test/parallel/test-http-default-encoding.js
+test/parallel/test-http-default-port.js
+test/parallel/test-http-destroyed-socket-write2.js
+test/parallel/test-http-dns-error.js
+test/parallel/test-http-dont-set-default-headers-with-set-header.js
+test/parallel/test-http-dont-set-default-headers-with-setHost.js
+test/parallel/test-http-dont-set-default-headers.js
+test/parallel/test-http-double-content-length.js
+test/parallel/test-http-dummy-characters-smuggling.js
+test/parallel/test-http-dump-req-when-res-ends.js
+test/parallel/test-http-early-hints-invalid-argument.js
+test/parallel/test-http-early-hints.js
+test/parallel/test-http-end-throw-socket-handling.js
+test/parallel/test-http-eof-on-connect.js
+test/parallel/test-http-exceptions.js
+test/parallel/test-http-expect-continue-reuse-race.js
+test/parallel/test-http-expect-continue.js
+test/parallel/test-http-expect-handling.js
+test/parallel/test-http-extra-response.js
+test/parallel/test-http-flush-headers.js
+test/parallel/test-http-flush-response-headers.js
+test/parallel/test-http-generic-streams.js
+test/parallel/test-http-get-pipeline-problem.js
+test/parallel/test-http-get-raw-header-names.js
+test/parallel/test-http-head-request.js
+test/parallel/test-http-head-response-has-no-body-end-implicit-headers.js
+test/parallel/test-http-head-response-has-no-body-end.js
+test/parallel/test-http-head-response-has-no-body.js
+test/parallel/test-http-head-throw-on-response-body-write.js
+test/parallel/test-http-header-badrequest.js
+test/parallel/test-http-header-obstext.js
+test/parallel/test-http-header-overflow.js
+test/parallel/test-http-header-owstext.js
+test/parallel/test-http-header-read.js
+test/parallel/test-http-header-validators.js
+test/parallel/test-http-header-value-relaxed.js
+test/parallel/test-http-headers-distinct-proto.js
+test/parallel/test-http-hex-write.js
+test/parallel/test-http-highwatermark.js
+test/parallel/test-http-host-headers.js
+test/parallel/test-http-hostname-typechecking.js
+test/parallel/test-http-import-websocket.js
+test/parallel/test-http-incoming-matchKnownFields.js
+test/parallel/test-http-incoming-message-connection-setter.js
+test/parallel/test-http-incoming-message-destroy.js
+test/parallel/test-http-incoming-message-options.js
+test/parallel/test-http-incoming-pipelined-socket-destroy.js
+test/parallel/test-http-information-headers.js
+test/parallel/test-http-information-processing.js
+test/parallel/test-http-insecure-parser-per-stream.js
+test/parallel/test-http-invalid-path-chars.js
+test/parallel/test-http-invalid-te.js
+test/parallel/test-http-invalid-urls.js
+test/parallel/test-http-invalidheaderfield.js
+test/parallel/test-http-invalidheaderfield2.js
+test/parallel/test-http-is-valid-header.js
+test/parallel/test-http-keep-alive-close-on-header.js
+test/parallel/test-http-keep-alive-drop-requests.js
+test/parallel/test-http-keep-alive-empty-line.mjs
+test/parallel/test-http-keep-alive-max-requests.js
+test/parallel/test-http-keep-alive-pipeline-max-requests.js
+test/parallel/test-http-keep-alive-timeout-buffer.js
+test/parallel/test-http-keep-alive-timeout-custom.js
+test/parallel/test-http-keep-alive-timeout-race-condition.js
+test/parallel/test-http-keep-alive-timeout.js
+test/parallel/test-http-keep-alive.js
+test/parallel/test-http-keepalive-client.js
+test/parallel/test-http-keepalive-free.js
+test/parallel/test-http-keepalive-override.js
+test/parallel/test-http-keepalive-request.js
+test/parallel/test-http-listening.js
+test/parallel/test-http-localaddress-bind-error.js
+test/parallel/test-http-malformed-request.js
+test/parallel/test-http-many-ended-pipelines.js
+test/parallel/test-http-max-header-size-per-stream.js
+test/parallel/test-http-max-headers-count-overflow.js
+test/parallel/test-http-max-headers-count.js
+test/parallel/test-http-max-http-headers.js --expose-internals
+test/parallel/test-http-max-sockets.js
+test/parallel/test-http-methods.js
+test/parallel/test-http-missing-header-separator-cr.js
+test/parallel/test-http-missing-header-separator-lf.js
+test/parallel/test-http-multi-line-headers.js
+test/parallel/test-http-multiple-headers.js
+test/parallel/test-http-mutable-headers.js
+test/parallel/test-http-no-content-length.js
+test/parallel/test-http-no-read-no-dump.js
+test/parallel/test-http-nodelay.js
+test/parallel/test-http-odd-hex-write.js
+test/parallel/test-http-outgoing-buffer.js
+test/parallel/test-http-outgoing-chunked-drain-multibyte.js
+test/parallel/test-http-outgoing-destroy.js
+test/parallel/test-http-outgoing-destroyed.js
+test/parallel/test-http-outgoing-drain-writable-length.js
+test/parallel/test-http-outgoing-end-cork.js
+test/parallel/test-http-outgoing-end-multiple.js
+test/parallel/test-http-outgoing-end-types.js
+test/parallel/test-http-outgoing-finish-writable.js
+test/parallel/test-http-outgoing-finish.js
+test/parallel/test-http-outgoing-finished.js
+test/parallel/test-http-outgoing-first-chunk-singlebyte-encoding.js
+test/parallel/test-http-outgoing-flush-drain.js
+test/parallel/test-http-outgoing-message-capture-rejection.js
+test/parallel/test-http-outgoing-message-inheritance.js
+test/parallel/test-http-outgoing-message-write-callback.js
+test/parallel/test-http-outgoing-properties.js
+test/parallel/test-http-outgoing-proto.js
+test/parallel/test-http-outgoing-renderHeaders.js --expose-internals
+test/parallel/test-http-outgoing-settimeout.js
+test/parallel/test-http-outgoing-writableFinished.js
+test/parallel/test-http-outgoing-write-types.js
+test/parallel/test-http-parser-finish-error.js
+test/parallel/test-http-parser-free.js
+test/parallel/test-http-parser-freed-before-upgrade.js
+test/parallel/test-http-parser-freed-during-execute.js
+test/parallel/test-http-parser-max-header-pairs-cache.js
+test/parallel/test-http-parser-memory-retention.js
+test/parallel/test-http-parser-multiple-execute.js
+test/parallel/test-http-parser-timeout-reset.js --expose-internals
+test/parallel/test-http-parser.js
+test/parallel/test-http-pause-no-dump.js
+test/parallel/test-http-pause-resume-one-end.js
+test/parallel/test-http-pause.js
+test/parallel/test-http-perf_hooks.js
+test/parallel/test-http-pipe-fs.js
+test/parallel/test-http-pipeline-assertionerror-finish.js
+test/parallel/test-http-pipeline-outgoing-destroy.js
+test/parallel/test-http-pipeline-requests-connection-leak.js
+test/parallel/test-http-pipeline-socket-parser-typeerror.js
+test/parallel/test-http-proxy.js
+test/parallel/test-http-raw-headers.js
+test/parallel/test-http-readable-data-event.js
+test/parallel/test-http-remove-connection-header-persists-connection.js
+test/parallel/test-http-remove-header-stays-removed.js
+test/parallel/test-http-req-close-robust-from-tampering.js
+test/parallel/test-http-req-res-close.js
+test/parallel/test-http-request-agent.js
+test/parallel/test-http-request-arguments.js
+test/parallel/test-http-request-connect-path.js
+test/parallel/test-http-request-dont-override-options.js
+test/parallel/test-http-request-end-twice.js
+test/parallel/test-http-request-end.js
+test/parallel/test-http-request-host-header.js
+test/parallel/test-http-request-https-agent-checkserveridentity-reuse.js
+test/parallel/test-http-request-invalid-method-error.js
+test/parallel/test-http-request-join-authorization-headers.js
+test/parallel/test-http-request-large-payload.js
+test/parallel/test-http-request-lookup-error-catchable.js
+test/parallel/test-http-request-method-delete-payload.js
+test/parallel/test-http-request-methods.js
+test/parallel/test-http-request-signal.js
+test/parallel/test-http-request-smuggling-content-length.js
+test/parallel/test-http-res-write-after-end.js
+test/parallel/test-http-res-write-end-dont-take-array.js
+test/parallel/test-http-response-add-header-after-sent.js
+test/parallel/test-http-response-close.js
+test/parallel/test-http-response-cork.js
+test/parallel/test-http-response-drain-cork.js
+test/parallel/test-http-response-multi-content-length.js
+test/parallel/test-http-response-multiheaders.js
+test/parallel/test-http-response-no-headers.js
+test/parallel/test-http-response-readable.js
+test/parallel/test-http-response-remove-header-after-sent.js
+test/parallel/test-http-response-setheaders.js
+test/parallel/test-http-response-socket-error.js
+test/parallel/test-http-response-splitting.js
+test/parallel/test-http-response-status-message.js
+test/parallel/test-http-response-statuscode.js
+test/parallel/test-http-response-writehead-returns-this.js
+test/parallel/test-http-server-async-dispose.js
+test/parallel/test-http-server-capture-rejections.js
+test/parallel/test-http-server-clear-timer.js
+test/parallel/test-http-server-client-error.js
+test/parallel/test-http-server-close-all.js
+test/parallel/test-http-server-close-destroy-timeout.js
+test/parallel/test-http-server-close-idle-connections-pre-request.js
+test/parallel/test-http-server-close-idle-wait-response.js
+test/parallel/test-http-server-close-idle.js
+test/parallel/test-http-server-connection-list-when-close-deferred.js
+test/parallel/test-http-server-connection-list-when-close.js
+test/parallel/test-http-server-consumed-timeout.js
+test/parallel/test-http-server-de-chunked-trailer.js
+test/parallel/test-http-server-delete-parser.js
+test/parallel/test-http-server-destroy-pipelined-request.js
+test/parallel/test-http-server-destroy-socket-in-body.js
+test/parallel/test-http-server-destroy-socket-on-client-error.js
+test/parallel/test-http-server-headers-timeout-delayed-headers.js
+test/parallel/test-http-server-headers-timeout-interrupted-headers.js
+test/parallel/test-http-server-headers-timeout-keepalive.js
+test/parallel/test-http-server-headers-timeout-pipelining.js
+test/parallel/test-http-server-incomingmessage-destroy.js
+test/parallel/test-http-server-invalid-headers-timeout-no-abort.js
+test/parallel/test-http-server-keep-alive-defaults.js
+test/parallel/test-http-server-keep-alive-max-requests-null.js
+test/parallel/test-http-server-keep-alive-timeout.js
+test/parallel/test-http-server-keepalive-end.js
+test/parallel/test-http-server-method.query.js
+test/parallel/test-http-server-multiheaders.js
+test/parallel/test-http-server-multiheaders2.js
+test/parallel/test-http-server-multiple-client-error.js
+test/parallel/test-http-server-non-utf8-header.js
+test/parallel/test-http-server-optimize-empty-requests.js
+test/parallel/test-http-server-options-highwatermark.js --expose-internals
+test/parallel/test-http-server-options-incoming-message.js
+test/parallel/test-http-server-options-server-response.js
+test/parallel/test-http-server-parser-reuse-after-destroy.js
+test/parallel/test-http-server-raw-header-lookup.js
+test/parallel/test-http-server-reject-chunked-with-content-length.js
+test/parallel/test-http-server-reject-cr-no-lf.js
+test/parallel/test-http-server-request-timeout-delayed-body.js
+test/parallel/test-http-server-request-timeout-delayed-headers.js
+test/parallel/test-http-server-request-timeout-interrupted-body.js
+test/parallel/test-http-server-request-timeout-interrupted-headers.js
+test/parallel/test-http-server-request-timeout-keepalive.js
+test/parallel/test-http-server-request-timeout-pipelining.js
+test/parallel/test-http-server-request-timeout-upgrade.js
+test/parallel/test-http-server-response-standalone.js
+test/parallel/test-http-server-timeouts-validation.js
+test/parallel/test-http-server-unconsume-consume.js
+test/parallel/test-http-server-unconsume.js
+test/parallel/test-http-server-write-after-end.js
+test/parallel/test-http-server-write-end-after-end.js
+test/parallel/test-http-server.js
+test/parallel/test-http-set-cookies.js
+test/parallel/test-http-set-header-chain.js
+test/parallel/test-http-set-max-idle-http-parser.js
+test/parallel/test-http-set-timeout-server.js
+test/parallel/test-http-set-timeout.js
+test/parallel/test-http-set-trailers.js
+test/parallel/test-http-should-keep-alive.js
+test/parallel/test-http-socket-encoding-error.js
+test/parallel/test-http-socket-error-listeners.js
+test/parallel/test-http-status-code.js
+test/parallel/test-http-status-message.js
+test/parallel/test-http-status-reason-invalid-chars.js
+test/parallel/test-http-sync-write-error-during-continue.js
+test/parallel/test-http-timeout-client-warning.js
+test/parallel/test-http-timeout-overflow.js
+test/parallel/test-http-timeout.js
+test/parallel/test-http-transfer-encoding-repeated-chunked.js
+test/parallel/test-http-transfer-encoding-smuggling.js
+test/parallel/test-http-uncaught-from-request-callback.js
+test/parallel/test-http-upgrade-advertise.js
+test/parallel/test-http-upgrade-agent.js
+test/parallel/test-http-upgrade-binary.js
+test/parallel/test-http-upgrade-client.js
+test/parallel/test-http-upgrade-client2.js
+test/parallel/test-http-upgrade-reconsume-stream.js
+test/parallel/test-http-upgrade-server-callback.js
+test/parallel/test-http-upgrade-server-with-body-and-extras.mjs
+test/parallel/test-http-upgrade-server-with-body-error.mjs
+test/parallel/test-http-upgrade-server-with-body.mjs
+test/parallel/test-http-upgrade-server-with-large-body-unread.mjs
+test/parallel/test-http-upgrade-server-with-large-body.mjs
+test/parallel/test-http-upgrade-server.js
+test/parallel/test-http-upgrade-server2.js
+test/parallel/test-http-url.parse-auth-with-header-in-request.js
+test/parallel/test-http-url.parse-auth.js
+test/parallel/test-http-url.parse-basic.js
+test/parallel/test-http-url.parse-https.request.js
+test/parallel/test-http-url.parse-only-support-http-https-protocol.js
+test/parallel/test-http-url.parse-path.js
+test/parallel/test-http-url.parse-post.js
+test/parallel/test-http-url.parse-search.js
+test/parallel/test-http-websocket-mask.js
+test/parallel/test-http-wget.js
+test/parallel/test-http-writable-true-after-close.js
+test/parallel/test-http-write-callbacks.js
+test/parallel/test-http-write-empty-string.js
+test/parallel/test-http-write-head-2.js
+test/parallel/test-http-write-head-after-set-header.js
+test/parallel/test-http-write-head.js
+test/parallel/test-http-write-information.js
+test/parallel/test-http-zero-length-write.js
+test/parallel/test-http-zerolengthbuffer.js
+test/parallel/test-http.js
+test/parallel/test-http2-allow-http1-upgrade-ws.js --expose-internals
+test/parallel/test-http2-allow-http1.js
+test/parallel/test-http2-alpn.js
+test/parallel/test-http2-altsvc.js
+test/parallel/test-http2-async-local-storage.js
+test/parallel/test-http2-autoselect-protocol.js
+test/parallel/test-http2-backpressure.js
+test/parallel/test-http2-bidirectional-write-deadlock.js
+test/parallel/test-http2-binding.js --expose-internals
+test/parallel/test-http2-buffersize.js
+test/parallel/test-http2-byteswritten-server.js
+test/parallel/test-http2-cancel-while-client-reading.js
+test/parallel/test-http2-capture-rejection.js
+test/parallel/test-http2-client-connection-tunnelling.js
+test/parallel/test-http2-client-data-end.js
+test/parallel/test-http2-client-destroy.js --expose-internals
+test/parallel/test-http2-client-http1-server.js --expose-internals
+test/parallel/test-http2-client-jsstream-destroy.js
+test/parallel/test-http2-client-onconnect-errors.js --expose-internals
+test/parallel/test-http2-client-port-80.js
+test/parallel/test-http2-client-priority-before-connect.js
+test/parallel/test-http2-client-promisify-connect-error.js
+test/parallel/test-http2-client-promisify-connect.js
+test/parallel/test-http2-client-proxy-over-http2.js
+test/parallel/test-http2-client-request-listeners-warning.js
+test/parallel/test-http2-client-request-options-errors.js
+test/parallel/test-http2-client-rststream-before-connect.js
+test/parallel/test-http2-client-session-close-before-stream-close.js
+test/parallel/test-http2-client-session-error-on-nghttp2-goaway-after-peer-goaway.js
+test/parallel/test-http2-client-set-priority.js
+test/parallel/test-http2-client-setLocalWindowSize.js
+test/parallel/test-http2-client-setNextStreamID-errors.js
+test/parallel/test-http2-client-settings-before-connect.js
+test/parallel/test-http2-client-shutdown-before-connect.js
+test/parallel/test-http2-client-socket-destroy.js --expose-internals
+test/parallel/test-http2-client-stream-destroy-before-connect.js
+test/parallel/test-http2-client-unescaped-path.js
+test/parallel/test-http2-client-upload-reject.js
+test/parallel/test-http2-client-upload.js
+test/parallel/test-http2-client-write-before-connect.js
+test/parallel/test-http2-client-write-empty-string.js
+test/parallel/test-http2-close-destroy-queued-body.js
+test/parallel/test-http2-close-while-writing.js
+test/parallel/test-http2-compat-aborted.js
+test/parallel/test-http2-compat-client-upload-reject.js
+test/parallel/test-http2-compat-errors.js
+test/parallel/test-http2-compat-expect-continue-check.js
+test/parallel/test-http2-compat-expect-continue.js
+test/parallel/test-http2-compat-expect-handling.js
+test/parallel/test-http2-compat-get-headers.js
+test/parallel/test-http2-compat-method-connect.js
+test/parallel/test-http2-compat-serverrequest-end.js
+test/parallel/test-http2-compat-serverrequest-headers.js
+test/parallel/test-http2-compat-serverrequest-host.js
+test/parallel/test-http2-compat-serverrequest-pause.js
+test/parallel/test-http2-compat-serverrequest-pipe.js
+test/parallel/test-http2-compat-serverrequest-settimeout.js
+test/parallel/test-http2-compat-serverrequest-trailers.js
+test/parallel/test-http2-compat-serverrequest.js
+test/parallel/test-http2-compat-serverresponse-close.js
+test/parallel/test-http2-compat-serverresponse-createpushresponse.js
+test/parallel/test-http2-compat-serverresponse-destroy.js
+test/parallel/test-http2-compat-serverresponse-drain.js
+test/parallel/test-http2-compat-serverresponse-end-after-statuses-without-body.js
+test/parallel/test-http2-compat-serverresponse-end-stream-flow-control.js
+test/parallel/test-http2-compat-serverresponse-end.js
+test/parallel/test-http2-compat-serverresponse-finished.js
+test/parallel/test-http2-compat-serverresponse-flushheaders.js
+test/parallel/test-http2-compat-serverresponse-headers-after-destroy.js
+test/parallel/test-http2-compat-serverresponse-headers-send-date.js
+test/parallel/test-http2-compat-serverresponse-headers.js
+test/parallel/test-http2-compat-serverresponse-settimeout.js
+test/parallel/test-http2-compat-serverresponse-statuscode.js
+test/parallel/test-http2-compat-serverresponse-statusmessage-property-set.js
+test/parallel/test-http2-compat-serverresponse-statusmessage-property.js
+test/parallel/test-http2-compat-serverresponse-statusmessage.js
+test/parallel/test-http2-compat-serverresponse-trailers.js
+test/parallel/test-http2-compat-serverresponse-write.js
+test/parallel/test-http2-compat-serverresponse-writehead-array.js
+test/parallel/test-http2-compat-serverresponse-writehead.js
+test/parallel/test-http2-compat-serverresponse.js
+test/parallel/test-http2-compat-short-stream-client-server.js
+test/parallel/test-http2-compat-socket-destroy-delayed.js
+test/parallel/test-http2-compat-socket-set.js
+test/parallel/test-http2-compat-socket.js --expose-internals
+test/parallel/test-http2-compat-write-early-hints-invalid-argument-type.js
+test/parallel/test-http2-compat-write-early-hints-invalid-argument-value.js
+test/parallel/test-http2-compat-write-early-hints-invalid-header.js
+test/parallel/test-http2-compat-write-early-hints.js
+test/parallel/test-http2-compat-write-head-after-close.js
+test/parallel/test-http2-compat-write-head-destroyed.js
+test/parallel/test-http2-compat-write-information.js
+test/parallel/test-http2-connect-method-extended-cant-turn-off.js
+test/parallel/test-http2-connect-method-extended.js
+test/parallel/test-http2-connect-method.js
+test/parallel/test-http2-connect-tls-with-delay.js --expose-internals
+test/parallel/test-http2-connection-window-size-option.js
+test/parallel/test-http2-content-encoding.js
+test/parallel/test-http2-cookies.js
+test/parallel/test-http2-create-client-connect.js
+test/parallel/test-http2-create-client-secure-session.js --expose-internals
+test/parallel/test-http2-create-client-session.js
+test/parallel/test-http2-createsecureserver-options.js
+test/parallel/test-http2-createserver-options.js
+test/parallel/test-http2-date-header.js
+test/parallel/test-http2-destroy-after-write.js
+test/parallel/test-http2-dont-lose-data.js
+test/parallel/test-http2-dont-override.js
+test/parallel/test-http2-empty-frame-without-eof.js
+test/parallel/test-http2-endafterheaders.js
+test/parallel/test-http2-error-order.js
+test/parallel/test-http2-exceeds-server-trailer-size.js
+test/parallel/test-http2-forget-closed-streams.js
+test/parallel/test-http2-generic-streams-sendfile.js
+test/parallel/test-http2-generic-streams.js
+test/parallel/test-http2-getpackedsettings.js
+test/parallel/test-http2-goaway-delayed-request.js
+test/parallel/test-http2-goaway-opaquedata.js
+test/parallel/test-http2-graceful-close.js
+test/parallel/test-http2-head-request.js
+test/parallel/test-http2-https-fallback-http-server-options.js
+test/parallel/test-http2-https-fallback.js
+test/parallel/test-http2-info-headers-errors.js --expose-internals
+test/parallel/test-http2-info-headers.js
+test/parallel/test-http2-invalidargtypes-errors.js
+test/parallel/test-http2-invalidheaderfield.js
+test/parallel/test-http2-invalidheaderfields-client.js
+test/parallel/test-http2-large-write-close.js
+test/parallel/test-http2-large-write-destroy.js
+test/parallel/test-http2-large-write-multiple-requests.js
+test/parallel/test-http2-large-writes-session-memory-leak.js
+test/parallel/test-http2-malformed-altsvc.js
+test/parallel/test-http2-many-writes-and-destroy.js
+test/parallel/test-http2-max-concurrent-streams.js
+test/parallel/test-http2-max-invalid-frames.js
+test/parallel/test-http2-max-session-memory-cancel.js
+test/parallel/test-http2-max-session-memory-consumption.js
+test/parallel/test-http2-max-session-memory-leak.js
+test/parallel/test-http2-max-session-memory-pull-mode.js
+test/parallel/test-http2-max-session-memory-read-restart.js
+test/parallel/test-http2-max-session-memory-response-limits.js
+test/parallel/test-http2-max-session-memory-response-push.js
+test/parallel/test-http2-max-session-memory-response.js
+test/parallel/test-http2-max-session-memory-retained-responses.js
+test/parallel/test-http2-max-session-memory-stalled-data.js
+test/parallel/test-http2-max-session-memory-stalled-headers.js
+test/parallel/test-http2-max-settings.js
+test/parallel/test-http2-methods.js
+test/parallel/test-http2-misbehaving-flow-control-paused.js
+test/parallel/test-http2-misbehaving-flow-control.js
+test/parallel/test-http2-misbehaving-multiplex.js --expose-internals
+test/parallel/test-http2-misc-util.js --expose-internals
+test/parallel/test-http2-misused-pseudoheaders.js
+test/parallel/test-http2-multi-content-length.js
+test/parallel/test-http2-multiheaders-raw.js
+test/parallel/test-http2-multiheaders.js
+test/parallel/test-http2-multiplex.js
+test/parallel/test-http2-multistream-destroy-on-read-tls.js
+test/parallel/test-http2-no-more-streams.js
+test/parallel/test-http2-no-wanttrailers-listener.js
+test/parallel/test-http2-onping.js
+test/parallel/test-http2-options-max-headers-block-length.js
+test/parallel/test-http2-options-max-headers-exceeds-nghttp2.js --expose-internals
+test/parallel/test-http2-options-max-reserved-streams.js
+test/parallel/test-http2-options-server-request.js
+test/parallel/test-http2-options-server-response.js
+test/parallel/test-http2-origin-set-max-size.mjs
+test/parallel/test-http2-origin.js
+test/parallel/test-http2-pack-end-stream-flag.js
+test/parallel/test-http2-padding-aligned.js
+test/parallel/test-http2-perf_hooks.js --no-warnings
+test/parallel/test-http2-perform-server-handshake.js
+test/parallel/test-http2-ping-settings-heapdump.js
+test/parallel/test-http2-ping-unsolicited-ack.js
+test/parallel/test-http2-ping.js
+test/parallel/test-http2-pipe.js
+test/parallel/test-http2-priority-cycle-.js
+test/parallel/test-http2-priority-event.js
+test/parallel/test-http2-propagate-session-destroy-code.js
+test/parallel/test-http2-raw-headers-defaults.js
+test/parallel/test-http2-raw-headers.js
+test/parallel/test-http2-read-n-larger-than-window.js
+test/parallel/test-http2-removed-header-stays-removed.js
+test/parallel/test-http2-request-remove-connect-listener.js
+test/parallel/test-http2-request-response-proto.js
+test/parallel/test-http2-res-corked.js
+test/parallel/test-http2-res-writable-properties.js
+test/parallel/test-http2-reset-buffered-read.js
+test/parallel/test-http2-reset-flood.js
+test/parallel/test-http2-reset-pending-write.js
+test/parallel/test-http2-respond-errors.js --expose-internals
+test/parallel/test-http2-respond-file-204.js
+test/parallel/test-http2-respond-file-304.js
+test/parallel/test-http2-respond-file-404.js
+test/parallel/test-http2-respond-file-compat.js
+test/parallel/test-http2-respond-file-error-dir.js
+test/parallel/test-http2-respond-file-errors.js
+test/parallel/test-http2-respond-file-fd-errors.js
+test/parallel/test-http2-respond-file-fd-invalid.js
+test/parallel/test-http2-respond-file-fd-leak.js
+test/parallel/test-http2-respond-file-fd.js
+test/parallel/test-http2-respond-file-filehandle.js
+test/parallel/test-http2-respond-file-push.js
+test/parallel/test-http2-respond-file-range.js
+test/parallel/test-http2-respond-file.js
+test/parallel/test-http2-respond-nghttperrors.js --expose-internals
+test/parallel/test-http2-respond-no-data.js
+test/parallel/test-http2-respond-with-fd-errors.js --expose-internals
+test/parallel/test-http2-response-splitting.js
+test/parallel/test-http2-rst-stream-reentrancy.js
+test/parallel/test-http2-sensitive-headers.js
+test/parallel/test-http2-sent-headers.js
+test/parallel/test-http2-serve-file.js
+test/parallel/test-http2-server-async-dispose.js
+test/parallel/test-http2-server-close-callback.js
+test/parallel/test-http2-server-close-destroy-queued-body.js
+test/parallel/test-http2-server-close-idle-connection.js
+test/parallel/test-http2-server-destroy-js-stream.js
+test/parallel/test-http2-server-destroy-pipelined-stream.js
+test/parallel/test-http2-server-destroy-secure-connection.js
+test/parallel/test-http2-server-destroy-socket-mid-read.js
+test/parallel/test-http2-server-destroy-socket-trailers-goaway.js
+test/parallel/test-http2-server-errors.js
+test/parallel/test-http2-server-goaway-notice-peer-end.js
+test/parallel/test-http2-server-goaway-oversized-frame-peer-end.js
+test/parallel/test-http2-server-goaway-then-close-peer-goaway.js
+test/parallel/test-http2-server-http1-client.js --expose-internals
+test/parallel/test-http2-server-peer-goaway-unread-body-end.js
+test/parallel/test-http2-server-push-disabled.js
+test/parallel/test-http2-server-push-stream-errors-args.js
+test/parallel/test-http2-server-push-stream-errors.js --expose-internals
+test/parallel/test-http2-server-push-stream-head.js
+test/parallel/test-http2-server-push-stream.js
+test/parallel/test-http2-server-rfc-9113-client.js
+test/parallel/test-http2-server-rfc-9113-server.js
+test/parallel/test-http2-server-rst-before-respond.js
+test/parallel/test-http2-server-rst-stream.js
+test/parallel/test-http2-server-session-destroy.js
+test/parallel/test-http2-server-sessionerror.js --expose-internals
+test/parallel/test-http2-server-set-header.js
+test/parallel/test-http2-server-setLocalWindowSize.js
+test/parallel/test-http2-server-settimeout-no-callback.js
+test/parallel/test-http2-server-shutdown-before-respond.js
+test/parallel/test-http2-server-shutdown-options-errors.js
+test/parallel/test-http2-server-shutdown-redundant.js
+test/parallel/test-http2-server-socket-destroy.js --expose-internals
+test/parallel/test-http2-server-startup.js
+test/parallel/test-http2-server-stream-session-destroy.js
+test/parallel/test-http2-server-timeout.js
+test/parallel/test-http2-server-unknown-protocol.js
+test/parallel/test-http2-session-cleanup-on-nghttp2-goaway-after-peer-goaway.js
+test/parallel/test-http2-session-cleanup-on-nghttp2-goaway-unread-body.js
+test/parallel/test-http2-session-cleanup-on-nghttp2-goaway.js
+test/parallel/test-http2-session-destroy-stream-handler.js
+test/parallel/test-http2-session-graceful-close.js
+test/parallel/test-http2-session-memory-after-cancel.js
+test/parallel/test-http2-session-reuse-different-authority.js
+test/parallel/test-http2-session-settings.js
+test/parallel/test-http2-session-stream-state.js
+test/parallel/test-http2-session-timeout-cleared-on-close-raw-socket.js
+test/parallel/test-http2-session-timeout-cleared-on-close.js
+test/parallel/test-http2-session-timeout.js
+test/parallel/test-http2-session-unref.js
+test/parallel/test-http2-settings-unsolicited-ack.js
+test/parallel/test-http2-short-stream-client-server.js
+test/parallel/test-http2-single-headers-validation-disabled.js
+test/parallel/test-http2-single-headers-validation.js
+test/parallel/test-http2-socket-close.js
+test/parallel/test-http2-socket-proxy-destroy.js
+test/parallel/test-http2-socket-proxy-handler-for-has.js
+test/parallel/test-http2-socket-proxy.js --expose-internals
+test/parallel/test-http2-status-code-invalid.js
+test/parallel/test-http2-status-code.js
+test/parallel/test-http2-stream-backpressure-unread-peer.js
+test/parallel/test-http2-stream-client.js
+test/parallel/test-http2-stream-destroy-event-order.js
+test/parallel/test-http2-stream-removelisteners-after-close.js
+test/parallel/test-http2-timeouts.js
+test/parallel/test-http2-too-large-headers.js
+test/parallel/test-http2-too-many-headers.js
+test/parallel/test-http2-too-many-settings.js
+test/parallel/test-http2-too-many-streams.js
+test/parallel/test-http2-trailers-after-session-close.js
+test/parallel/test-http2-trailers.js
+test/parallel/test-http2-unbound-socket-proxy.js
+test/parallel/test-http2-update-settings.js
+test/parallel/test-http2-util-assert-valid-pseudoheader.js --expose-internals
+test/parallel/test-http2-util-asserts.js --expose-internals
+test/parallel/test-http2-util-headers-list.js --expose-internals
+test/parallel/test-http2-util-nghttp2error.js --expose-internals
+test/parallel/test-http2-util-update-options-buffer.js --expose-internals
+test/parallel/test-http2-window-size.js
+test/parallel/test-http2-window-update-overflow.js
+test/parallel/test-http2-write-callbacks.js
+test/parallel/test-http2-write-empty-string.js
+test/parallel/test-http2-zero-length-header.js
+test/parallel/test-http2-zero-length-write.js
+test/parallel/test-https-abortcontroller.js
+test/parallel/test-https-agent-abort-controller.js
+test/parallel/test-https-agent-additional-options.js
+test/parallel/test-https-agent-checkserveridentity-reuse.js
+test/parallel/test-https-agent-constructor.js
+test/parallel/test-https-agent-create-connection.js
+test/parallel/test-https-agent-disable-session-reuse.js
+test/parallel/test-https-agent-getname.js
+test/parallel/test-https-agent-keylog.js
+test/parallel/test-https-agent-pfx-object-array-reuse.js
+test/parallel/test-https-agent-servername.js
+test/parallel/test-https-agent-session-injection.js
+test/parallel/test-https-agent-session-reuse.js
+test/parallel/test-https-agent-sni.js
+test/parallel/test-https-agent-sockets-leak.js
+test/parallel/test-https-agent-tls-policy-reuse.js
+test/parallel/test-https-agent.js
+test/parallel/test-https-argument-of-creating.js
+test/parallel/test-https-byteswritten.js
+test/parallel/test-https-client-checkServerIdentity.js
+test/parallel/test-https-client-get-url.js
+test/parallel/test-https-client-override-global-agent.js
+test/parallel/test-https-client-reject.js
+test/parallel/test-https-client-renegotiation-limit.js
+test/parallel/test-https-client-resume.js
+test/parallel/test-https-close.js
+test/parallel/test-https-connecting-to-http.js
+test/parallel/test-https-drain.js
+test/parallel/test-https-empty-write-nested-parser-execute.js
+test/parallel/test-https-eof-for-eom.js
+test/parallel/test-https-expect-continue-reuse-race.js
+test/parallel/test-https-host-headers.js
+test/parallel/test-https-hwm.js
+test/parallel/test-https-insecure-parse-per-stream.js
+test/parallel/test-https-keep-alive-drop-requests.js
+test/parallel/test-https-localaddress-bind-error.js
+test/parallel/test-https-max-header-size-per-stream.js
+test/parallel/test-https-max-headers-count.js
+test/parallel/test-https-options-boolean-check.js
+test/parallel/test-https-pfx.js
+test/parallel/test-https-request-arguments.js
+test/parallel/test-https-response-tls-error.js
+test/parallel/test-https-resume-after-renew.js
+test/parallel/test-https-selfsigned-no-keycertsign-no-crash.js
+test/parallel/test-https-server-async-dispose.js
+test/parallel/test-https-server-close-all.js
+test/parallel/test-https-server-close-destroy-timeout.js
+test/parallel/test-https-server-close-idle.js
+test/parallel/test-https-server-destroy-pipelined-request.js
+test/parallel/test-https-server-destroy-request-body.js
+test/parallel/test-https-server-destroy-secure-connection-invalid.js
+test/parallel/test-https-server-destroy-secure-connection.js
+test/parallel/test-https-server-headers-timeout.js
+test/parallel/test-https-server-options-incoming-message.js
+test/parallel/test-https-server-options-server-response.js
+test/parallel/test-https-server-request-timeout.js
+test/parallel/test-https-session-reuse-different-servername.js
+test/parallel/test-https-set-timeout-server.js
+test/parallel/test-https-simple.js
+test/parallel/test-https-snicallback-override.js
+test/parallel/test-https-socket-options.js
+test/parallel/test-https-strict.js
+test/parallel/test-https-timeout-server-2.js
+test/parallel/test-https-timeout-server.js
+test/parallel/test-https-timeout.js
+test/parallel/test-https-truncate.js
+test/parallel/test-instanceof.js
+test/parallel/test-internal-assert.js --expose-internals
+test/parallel/test-internal-async-context-frame-enabled.js --expose-internals
+test/parallel/test-internal-error-original-names.js --expose-internals
+test/parallel/test-internal-errors.js --expose-internals
+test/parallel/test-internal-fs-syncwritestream.js --expose-internals
+test/parallel/test-internal-fs.js --expose-internals
+test/parallel/test-internal-modules.js
+test/parallel/test-internal-only-binding.js --expose-internals
+test/parallel/test-internal-process-binding.js
+test/parallel/test-internal-socket-list-receive.js --expose-internals
+test/parallel/test-internal-socket-list-send.js --expose-internals
+test/parallel/test-internal-util-assertCrypto.js --expose-internals
+test/parallel/test-internal-util-helpers.js --expose-internals
+test/parallel/test-internal-util-isinsidenodemodules.js --expose-internals
+test/parallel/test-internal-util-normalizeencoding.js --expose-internals
+test/parallel/test-internal-util-objects.js --expose-internals
+test/parallel/test-internal-validators-validateoneof.js --expose-internals
+test/parallel/test-internal-validators-validateport.js --expose-internals
+test/parallel/test-internal-webidl-converttoint.js --expose-internals
+test/parallel/test-internal-webidl-dictionary.js --expose-internals
+test/parallel/test-internal-webidl.js --expose-internals
+test/parallel/test-js-stream-call-properties.js --expose-internals
+test/parallel/test-listen-fd-ebadf.js
+test/parallel/test-mark-promise-handled.js
+test/parallel/test-memory-usage-emfile.js
+test/parallel/test-messagechannel.js
+test/parallel/test-messageevent-brandcheck.js
+test/parallel/test-messageport-hasref.js
+test/parallel/test-messaging-marktransfermode.js --expose-internals
+test/parallel/test-messaging-string-tag.js
+test/parallel/test-microtask-queue-integration.js
+test/parallel/test-microtask-queue-run-immediate.js
+test/parallel/test-microtask-queue-run.js
+test/parallel/test-mime-api.js --expose-internals
+test/parallel/test-mime-whatwg.js
+test/parallel/test-mock-timers-abortsignal-timeout.js
+test/parallel/test-module-builtin.js
+test/parallel/test-module-cache.js
+test/parallel/test-module-children.js --no-deprecation
+test/parallel/test-module-circular-dependency-warning.js
+test/parallel/test-module-circular-symlinks.js
+test/parallel/test-module-create-require-multibyte.js
+test/parallel/test-module-create-require.js
+test/parallel/test-module-globalpaths-nodepath.js
+test/parallel/test-module-isBuiltin.js
+test/parallel/test-module-loading-deprecated.js
+test/parallel/test-module-multi-extensions.js
+test/parallel/test-module-nearest-parent-package-json-cache.js --expose-internals
+test/parallel/test-module-nodemodulepaths.js
+test/parallel/test-module-parent-deprecation.js --pending-deprecation
+test/parallel/test-module-parent-setter-deprecation.js --pending-deprecation
+test/parallel/test-module-prototype-mutation.js
+test/parallel/test-module-relative-lookup.js
+test/parallel/test-module-relative-resolve-cache.js
+test/parallel/test-module-setsourcemapssupport.js
+test/parallel/test-module-stat.js
+test/parallel/test-module-strip-types.js
+test/parallel/test-module-subpath-import-long-path.js
+test/parallel/test-module-version.js
+test/parallel/test-net-access-byteswritten.js
+test/parallel/test-net-after-close.js
+test/parallel/test-net-allow-half-open-async-iter-destroy.js
+test/parallel/test-net-allow-half-open-async-iter.js
+test/parallel/test-net-allow-half-open.js
+test/parallel/test-net-autoselectfamily-attempt-timeout-default-value.js
+test/parallel/test-net-better-error-messages-listen-path.js
+test/parallel/test-net-better-error-messages-listen.js
+test/parallel/test-net-better-error-messages-path.js
+test/parallel/test-net-better-error-messages-port-hostname.js
+test/parallel/test-net-binary.js
+test/parallel/test-net-bind-twice.js
+test/parallel/test-net-blocklist.js
+test/parallel/test-net-boundsocket-transfer-worker.js
+test/parallel/test-net-buffersize.js
+test/parallel/test-net-bytes-read.js
+test/parallel/test-net-bytes-stats.js
+test/parallel/test-net-bytes-written-large.js
+test/parallel/test-net-can-reset-timeout.js
+test/parallel/test-net-client-bind-twice.js
+test/parallel/test-net-connect-abort-controller.js
+test/parallel/test-net-connect-after-destroy.js
+test/parallel/test-net-connect-buffer.js
+test/parallel/test-net-connect-buffer2.js
+test/parallel/test-net-connect-call-socket-connect.js
+test/parallel/test-net-connect-custom-lookup-non-string-address.mjs
+test/parallel/test-net-connect-destroy.js
+test/parallel/test-net-connect-immediate-destroy.js
+test/parallel/test-net-connect-immediate-finish.js
+test/parallel/test-net-connect-keepalive.js
+test/parallel/test-net-connect-no-arg.js
+test/parallel/test-net-connect-nodelay.js
+test/parallel/test-net-connect-options-allowhalfopen.js
+test/parallel/test-net-connect-options-invalid.js
+test/parallel/test-net-connect-paused-connection.js
+test/parallel/test-net-connect-reset-after-destroy.js
+test/parallel/test-net-connect-reset-before-connected.js
+test/parallel/test-net-connect-reset-until-connected.js
+test/parallel/test-net-connect-reset.js
+test/parallel/test-net-dns-error.js
+test/parallel/test-net-during-close.js
+test/parallel/test-net-eaddrinuse.js
+test/parallel/test-net-end-close.js --expose-internals
+test/parallel/test-net-end-destroyed.js
+test/parallel/test-net-end-without-connect.js
+test/parallel/test-net-error-twice.js
+test/parallel/test-net-isipv4.js
+test/parallel/test-net-keepalive-interval-count.js
+test/parallel/test-net-keepalive.js
+test/parallel/test-net-large-string.js
+test/parallel/test-net-listen-after-destroying-stdin.js
+test/parallel/test-net-listen-close-server-callback-is-not-function.js
+test/parallel/test-net-listen-close-server.js
+test/parallel/test-net-listen-error.js
+test/parallel/test-net-listen-fd0.js
+test/parallel/test-net-listen-invalid-port.js
+test/parallel/test-net-listening.js
+test/parallel/test-net-local-address-port.js
+test/parallel/test-net-localerror.js
+test/parallel/test-net-negative-zero.js
+test/parallel/test-net-normalize-args.js --expose-internals
+test/parallel/test-net-onread-static-buffer.js
+test/parallel/test-net-options-lookup.js
+test/parallel/test-net-pause-resume-connecting.js
+test/parallel/test-net-persistent-keepalive.js
+test/parallel/test-net-persistent-nodelay.js --expose-internals
+test/parallel/test-net-persistent-ref-unref.js --expose-internals
+test/parallel/test-net-pipe-with-long-path.js
+test/parallel/test-net-reconnect.js
+test/parallel/test-net-remote-address.js
+test/parallel/test-net-server-async-dispose.mjs
+test/parallel/test-net-server-blocklist-fail-closed.js
+test/parallel/test-net-server-blocklist.js
+test/parallel/test-net-server-call-listen-multiple-times.js
+test/parallel/test-net-server-capture-rejection.js
+test/parallel/test-net-server-close-before-calling-lookup-callback.js
+test/parallel/test-net-server-close.js
+test/parallel/test-net-server-drop-connections.js
+test/parallel/test-net-server-keepalive.js
+test/parallel/test-net-server-listen-options-signal.js
+test/parallel/test-net-server-listen-remove-callback.js
+test/parallel/test-net-server-max-connections-close-makes-more-available.js
+test/parallel/test-net-server-max-connections.js
+test/parallel/test-net-server-nodelay.js
+test/parallel/test-net-server-options.js
+test/parallel/test-net-server-pause-on-connect.js
+test/parallel/test-net-server-reset.js
+test/parallel/test-net-server-transfer-worker.js
+test/parallel/test-net-server-try-ports.js
+test/parallel/test-net-server-unref-persistent.js
+test/parallel/test-net-server-unref.js
+test/parallel/test-net-settimeout.js
+test/parallel/test-net-socket-byteswritten.js
+test/parallel/test-net-socket-close-after-end.js
+test/parallel/test-net-socket-connect-invalid-autoselectfamily.js
+test/parallel/test-net-socket-connect-invalid-autoselectfamilyattempttimeout.js
+test/parallel/test-net-socket-connecting.js
+test/parallel/test-net-socket-destroy-send.js
+test/parallel/test-net-socket-destroy-twice.js
+test/parallel/test-net-socket-end-before-connect.js
+test/parallel/test-net-socket-end-callback.js
+test/parallel/test-net-socket-local-address.js
+test/parallel/test-net-socket-no-halfopen-enforcer.js
+test/parallel/test-net-socket-ready-without-cb.js
+test/parallel/test-net-socket-reset-send.js
+test/parallel/test-net-socket-reset-twice.js
+test/parallel/test-net-socket-setnodelay.js
+test/parallel/test-net-socket-timeout-unref.js
+test/parallel/test-net-socket-timeout.js
+test/parallel/test-net-socket-transfer-worker-http.js
+test/parallel/test-net-socket-transfer-worker.js
+test/parallel/test-net-socket-unref-timer-parent-chain.js
+test/parallel/test-net-socket-write-after-close.js
+test/parallel/test-net-socket-write-error.js
+test/parallel/test-net-stream.js
+test/parallel/test-net-sync-cork.js
+test/parallel/test-net-throttle.js
+test/parallel/test-net-timeout-no-handle.js
+test/parallel/test-net-unref-timer-parent-undefined.js
+test/parallel/test-net-writable.js
+test/parallel/test-net-write-after-close.js
+test/parallel/test-net-write-after-end-nt.js
+test/parallel/test-net-write-arguments.js
+test/parallel/test-net-write-cb-on-destroy-before-connect.js
+test/parallel/test-net-write-connect-write.js
+test/parallel/test-net-write-slow.js
+test/parallel/test-next-tick-doesnt-hang.js
+test/parallel/test-next-tick-domain.js
+test/parallel/test-next-tick-errors.js
+test/parallel/test-next-tick-fixed-queue-regression.js
+test/parallel/test-next-tick-intentional-starvation.js
+test/parallel/test-next-tick-ordering.js
+test/parallel/test-next-tick-ordering2.js
+test/parallel/test-next-tick-when-exiting.js
+test/parallel/test-next-tick.js
+test/parallel/test-no-addons-resolution-condition.js
+test/parallel/test-nodeeventtarget.js --expose-internals --no-warnings
+test/parallel/test-npm-version.js
+test/parallel/test-options-binding.js --expose-internals
+test/parallel/test-os-checked-function.js --expose-internals
+test/parallel/test-os-constants-signals.js
+test/parallel/test-os-eol.js
+test/parallel/test-os-process-priority.js
+test/parallel/test-outgoing-message-destroy.js
+test/parallel/test-outgoing-message-pipe.js
+test/parallel/test-parse-test-only-envs.js
+test/parallel/test-path-basename.js
+test/parallel/test-path-dirname.js
+test/parallel/test-path-extname.js
+test/parallel/test-path-glob.js
+test/parallel/test-path-isabsolute.js
+test/parallel/test-path-join.js
+test/parallel/test-path-makelong.js
+test/parallel/test-path-normalize.js
+test/parallel/test-path-parse-format.js
+test/parallel/test-path-posix-exists.js
+test/parallel/test-path-posix-relative-on-windows.js
+test/parallel/test-path-relative.js
+test/parallel/test-path-win32-exists.js
+test/parallel/test-path-win32-normalize-device-names.js
+test/parallel/test-path-zero-length-strings.js
+test/parallel/test-path.js
+test/parallel/test-perf-gc-crash.js
+test/parallel/test-perf-hooks-eventlooputilization.js
+test/parallel/test-perf-hooks-histogram-diff.js
+test/parallel/test-perf-hooks-histogram-external-memory.js
+test/parallel/test-perf-hooks-histogram-import.js
+test/parallel/test-perf-hooks-histogram-qrde-oracle.js
+test/parallel/test-perf-hooks-histogram-qrde-worker.js
+test/parallel/test-perf-hooks-histogram-qrde.js
+test/parallel/test-perf-hooks-histogram-record-zero.js
+test/parallel/test-perf-hooks-histogram-snapshot.js
+test/parallel/test-perf-hooks-histogram-stats.js --expose-internals --no-warnings
+test/parallel/test-perf-hooks-histogram.js
+test/parallel/test-perf-hooks-monitor-event-loop-delay-options.js
+test/parallel/test-perf-hooks-monitor-event-loop-delay-resolution.js
+test/parallel/test-perf-hooks-resourcetiming-attributes.js
+test/parallel/test-perf-hooks-resourcetiming-fetch.mjs
+test/parallel/test-perf-hooks-resourcetiming.js
+test/parallel/test-perf-hooks-sliding-window-histogram.js
+test/parallel/test-perf-hooks-timerify-basic.js
+test/parallel/test-perf-hooks-timerify-constructor.js
+test/parallel/test-perf-hooks-timerify-error.js
+test/parallel/test-perf-hooks-timerify-histogram-async.mjs
+test/parallel/test-perf-hooks-timerify-histogram-sync.mjs
+test/parallel/test-perf-hooks-timerify-invalid-args.js
+test/parallel/test-perf-hooks-timerify-multiple-wrapping.js
+test/parallel/test-perf-hooks-timerify-return-value.js
+test/parallel/test-perf-hooks-usertiming.js
+test/parallel/test-perf-hooks-worker-timeorigin.js
+test/parallel/test-performance-function-async.js
+test/parallel/test-performance-global.js
+test/parallel/test-performance-many-marks.js
+test/parallel/test-performance-measure-detail.js
+test/parallel/test-performance-measure.js
+test/parallel/test-performance-nodetiming-uvmetricsinfo-buffer.js --expose-internals
+test/parallel/test-performance-nodetiming-uvmetricsinfo-worker.js
+test/parallel/test-performance-nodetiming.js
+test/parallel/test-performance-resourcetimingbufferfull.js
+test/parallel/test-performance-resourcetimingbuffersize.js
+test/parallel/test-performance-timeline.mjs
+test/parallel/test-performanceobserver-gc.js
+test/parallel/test-performanceobserver.js --expose-internals --no-warnings
+test/parallel/test-permission-drop-not-enabled.js
+test/parallel/test-permission-fs-supported.js
+test/parallel/test-pipe-abstract-socket-http.js
+test/parallel/test-pipe-abstract-socket.js
+test/parallel/test-pipe-file-to-http.js
+test/parallel/test-pipe-outgoing-message-data-emitted-after-ended.js
+test/parallel/test-pipe-return-val.js
+test/parallel/test-primordials-apply.js --expose-internals
+test/parallel/test-primordials-promise.js --expose-internals
+test/parallel/test-primordials-regexp.js --expose-internals
+test/parallel/test-priority-queue.js --expose-internals
+test/parallel/test-process-available-memory.js
+test/parallel/test-process-beforeexit-throw-exit.js
+test/parallel/test-process-beforeexit.js
+test/parallel/test-process-binding-util.js
+test/parallel/test-process-binding.js --expose-internals
+test/parallel/test-process-config.js
+test/parallel/test-process-constants-noatime.js
+test/parallel/test-process-constrained-memory.js
+test/parallel/test-process-cpuUsage.js
+test/parallel/test-process-default.js
+test/parallel/test-process-dlopen-error-message-crash.js
+test/parallel/test-process-dlopen-undefined-exports.js
+test/parallel/test-process-domain-segfault.js
+test/parallel/test-process-emitwarning.js --no-warnings
+test/parallel/test-process-env-delete.js
+test/parallel/test-process-env-deprecation.js --pending-deprecation
+test/parallel/test-process-env-ignore-getter-setter.js
+test/parallel/test-process-env-symbols.js
+test/parallel/test-process-env-tz.js
+test/parallel/test-process-env-windows-error-reset.js
+test/parallel/test-process-exception-capture-errors.js
+test/parallel/test-process-exception-capture-should-abort-on-uncaught-setflagsfromstring.js
+test/parallel/test-process-exit-from-before-exit.js
+test/parallel/test-process-exit-recursive.js
+test/parallel/test-process-exit.js
+test/parallel/test-process-getactivehandles.js
+test/parallel/test-process-getactiverequests.js
+test/parallel/test-process-getactiveresources-track-active-handles.js
+test/parallel/test-process-getactiveresources-track-active-requests.js
+test/parallel/test-process-getactiveresources-track-interval-lifetime.js
+test/parallel/test-process-getactiveresources-track-multiple-timers.js
+test/parallel/test-process-getactiveresources-track-timer-lifetime.js
+test/parallel/test-process-getactiveresources.js
+test/parallel/test-process-next-tick.js
+test/parallel/test-process-no-deprecation.js --no-warnings
+test/parallel/test-process-prototype.js
+test/parallel/test-process-ref-unref.js
+test/parallel/test-process-release.js
+test/parallel/test-process-setsourcemapsenabled.js
+test/parallel/test-process-threadCpuUsage-main-thread.js
+test/parallel/test-process-uptime.js
+test/parallel/test-process-warning.js
+test/parallel/test-promise-handled-rejection-no-warning.js
+test/parallel/test-promise-hook-create-hook.js
+test/parallel/test-promise-hook-exceptions.js
+test/parallel/test-promise-hook-on-after.js
+test/parallel/test-promise-hook-on-before.js
+test/parallel/test-promise-hook-on-init.js
+test/parallel/test-promise-hook-on-resolve.js
+test/parallel/test-promise-unhandled-default.js
+test/parallel/test-promise-unhandled-error-with-reading-file.js --unhandled-rejections=strict
+test/parallel/test-promise-unhandled-error.js --unhandled-rejections=strict
+test/parallel/test-promise-unhandled-issue-43655.js
+test/parallel/test-promise-unhandled-silent-no-hook.js --unhandled-rejections=none
+test/parallel/test-promise-unhandled-silent.js --unhandled-rejections=none
+test/parallel/test-promise-unhandled-throw-handler.js --unhandled-rejections=throw
+test/parallel/test-promise-unhandled-throw.js --unhandled-rejections=throw
+test/parallel/test-promise-unhandled-warn-no-hook.js --unhandled-rejections=warn
+test/parallel/test-promise-unhandled-warn.js --unhandled-rejections=warn
+test/parallel/test-promises-unhandled-proxy-rejections.js --unhandled-rejections=none
+test/parallel/test-promises-unhandled-rejections.js --unhandled-rejections=none
+test/parallel/test-promises-unhandled-symbol-rejections.js --unhandled-rejections=warn
+test/parallel/test-promises-warning-on-unhandled-rejection.js --no-warnings --unhandled-rejections=warn
+test/parallel/test-punycode.js --pending-deprecation
+test/parallel/test-querystring-escape-two-byte.js
+test/parallel/test-querystring-escape.js
+test/parallel/test-querystring-maxKeys-non-finite.js
+test/parallel/test-querystring-multichar-separator.js
+test/parallel/test-querystring.js
+test/parallel/test-queue-microtask-uncaught-asynchooks.js
+test/parallel/test-queue-microtask.js
+test/parallel/test-quotaexceedederror.js
+test/parallel/test-readable-from-iterator-closing.js
+test/parallel/test-readable-from-web-enqueue-then-close.js
+test/parallel/test-readable-from.js
+test/parallel/test-readable-large-hwm.js
+test/parallel/test-readable-single-end.js
+test/parallel/test-readline-async-iterators-backpressure.js
+test/parallel/test-readline-async-iterators-destroy.js
+test/parallel/test-readline-async-iterators.js
+test/parallel/test-readline-carriage-return-between-chunks.js
+test/parallel/test-readline-csi.js --expose-internals
+test/parallel/test-readline-emit-keypress-events.js
+test/parallel/test-readline-input-onerror.js
+test/parallel/test-readline-interface-escapecodetimeout.js
+test/parallel/test-readline-interface-no-trailing-newline.js
+test/parallel/test-readline-interface-recursive-writes.js
+test/parallel/test-readline-interface.js --expose-internals
+test/parallel/test-readline-keys.js
+test/parallel/test-readline-line-separators.js
+test/parallel/test-readline-position.js --expose-internals
+test/parallel/test-readline-promises-csi.mjs --expose-internals
+test/parallel/test-readline-promises-interface.js --expose-internals
+test/parallel/test-readline-promises-tab-complete.js --expose-internals
+test/parallel/test-readline-reopen.js
+test/parallel/test-readline-set-raw-mode.js
+test/parallel/test-readline-tab-complete.js --expose-internals
+test/parallel/test-readline-undefined-columns.js
+test/parallel/test-readline.js
+test/parallel/test-regression-object-prototype.js
+test/parallel/test-repl-async-iife.js
+test/parallel/test-repl-autocomplete.js --expose-internals
+test/parallel/test-repl-autolibs.js
+test/parallel/test-repl-colors.js
+test/parallel/test-repl-completion-on-getters-disabled.js
+test/parallel/test-repl-context.js
+test/parallel/test-repl-custom-eval-previews.js
+test/parallel/test-repl-custom-eval.js
+test/parallel/test-repl-definecommand.js
+test/parallel/test-repl-domain.js
+test/parallel/test-repl-editor.js
+test/parallel/test-repl-empty.js
+test/parallel/test-repl-end-emits-exit.js
+test/parallel/test-repl-envvars.js --expose-internals
+test/parallel/test-repl-eval-error-after-close.js
+test/parallel/test-repl-function-definition-edge-case.js
+test/parallel/test-repl-highlight.js --expose-internals
+test/parallel/test-repl-history-dedup-multiline.js
+test/parallel/test-repl-history-init-fail-leak.js --expose-internals
+test/parallel/test-repl-history-load-preserves-pending-entries.js
+test/parallel/test-repl-history-perm.js --expose-internals
+test/parallel/test-repl-let-process.js
+test/parallel/test-repl-load-multiline-from-history.js --expose-internals
+test/parallel/test-repl-load-multiline-no-trailing-newline.js
+test/parallel/test-repl-load-multiline.js
+test/parallel/test-repl-multiline-navigation-while-adding.js --expose-internals
+test/parallel/test-repl-multiline-navigation.js --expose-internals
+test/parallel/test-repl-multiline.js
+test/parallel/test-repl-multiple-instances-async-error.js
+test/parallel/test-repl-no-terminal-restore-process-listeners.js
+test/parallel/test-repl-no-terminal.js
+test/parallel/test-repl-null-thrown.js
+test/parallel/test-repl-null.js
+test/parallel/test-repl-pretty-custom-stack.js
+test/parallel/test-repl-pretty-stack-custom-writer.js
+test/parallel/test-repl-pretty-stack.js
+test/parallel/test-repl-preview-newlines.js
+test/parallel/test-repl-preview-timeout.js
+test/parallel/test-repl-preview.js
+test/parallel/test-repl-recoverable.js
+test/parallel/test-repl-require-cache.js
+test/parallel/test-repl-reset-event.js
+test/parallel/test-repl-save-load-editor-mode.js
+test/parallel/test-repl-save-load-invalid-save.js
+test/parallel/test-repl-save-load-load-dir.js
+test/parallel/test-repl-save-load-load-non-existent.js
+test/parallel/test-repl-save-load-load-without-name.js
+test/parallel/test-repl-save-load-save-without-name.js
+test/parallel/test-repl-save-load.js
+test/parallel/test-repl-stdin-push-null.js
+test/parallel/test-repl-syntax-error-stack.js
+test/parallel/test-repl-tab-complete-buffer.js
+test/parallel/test-repl-tab-complete-crash.js
+test/parallel/test-repl-tab-complete-custom-completer.js
+test/parallel/test-repl-tab-complete-new-expression.js
+test/parallel/test-repl-tab-complete-no-warn.js
+test/parallel/test-repl-tab-complete-nosideeffects.js
+test/parallel/test-repl-tab-complete-on-editor-mode.js
+test/parallel/test-repl-tab-complete-unary-expressions.js
+test/parallel/test-repl-tab.js
+test/parallel/test-repl-throw-null-or-undefined.js
+test/parallel/test-repl-top-level-await.js --expose-internals
+test/parallel/test-repl-uncaught-exception-after-input-ended.js
+test/parallel/test-repl-uncaught-exception-async.js
+test/parallel/test-repl-uncaught-exception-evalcallback.js
+test/parallel/test-repl-uncaught-exception.js
+test/parallel/test-repl-underscore.js
+test/parallel/test-repl-use-global.js --expose-internals
+test/parallel/test-require-cache.js
+test/parallel/test-require-delete-array-iterator.js
+test/parallel/test-require-dot.js
+test/parallel/test-require-empty-main.js
+test/parallel/test-require-enoent-dir.js
+test/parallel/test-require-exceptions.js
+test/parallel/test-require-extension-over-directory.js
+test/parallel/test-require-extensions-main.js
+test/parallel/test-require-extensions-same-filename-as-dir-trailing-slash.js
+test/parallel/test-require-extensions-same-filename-as-dir.js
+test/parallel/test-require-invalid-package.js
+test/parallel/test-require-json.js
+test/parallel/test-require-long-path.js
+test/parallel/test-require-node-prefix.js
+test/parallel/test-require-nul.js
+test/parallel/test-require-process.js
+test/parallel/test-require-resolve-invalid-paths.js
+test/parallel/test-require-resolve.js
+test/parallel/test-require-unicode.js
+test/parallel/test-resource-usage.js
+test/parallel/test-runner-aftereach-runtime-skip.js
+test/parallel/test-runner-aliases.js
+test/parallel/test-runner-assert.js
+test/parallel/test-runner-custom-assertions.js
+test/parallel/test-runner-enqueue-file-syntax-error.js
+test/parallel/test-runner-entry-file.mjs
+test/parallel/test-runner-expect-error-but-pass.js
+test/parallel/test-runner-expect-error.js
+test/parallel/test-runner-filetest-location.js
+test/parallel/test-runner-get-test-context.js
+test/parallel/test-runner-mock-timers-date.js
+test/parallel/test-runner-mock-timers-scheduler.js
+test/parallel/test-runner-mock-timers.js --expose-internals
+test/parallel/test-runner-mocking.js
+test/parallel/test-runner-no-async-hooks.js --expose-internals
+test/parallel/test-runner-no-isolation-different-cwd.mjs
+test/parallel/test-runner-no-isolation-load-error.js
+test/parallel/test-runner-no-isolation.mjs
+test/parallel/test-runner-option-precedence.js
+test/parallel/test-runner-option-validation.js
+test/parallel/test-runner-plan.mjs
+test/parallel/test-runner-randomize-first-draw.mjs
+test/parallel/test-runner-root-after-with-refed-handles.js
+test/parallel/test-runner-seeded-generator.js --expose-internals
+test/parallel/test-runner-string-to-regexp.js --expose-internals
+test/parallel/test-runner-subtest-after-hook.js
+test/parallel/test-runner-tag-filter-parser.mjs --expose-internals
+test/parallel/test-runner-tags-events.mjs
+test/parallel/test-runner-tags-inheritance.mjs
+test/parallel/test-runner-tags-validation.mjs
+test/parallel/test-runner-test-filepath.js
+test/parallel/test-runner-test-fullname.js
+test/parallel/test-runner-test-id.js
+test/parallel/test-runner-todo-skip-tests.js
+test/parallel/test-runner-typechecking.js
+test/parallel/test-runner-v8-deserializer.mjs --expose-internals --no-warnings
+test/parallel/test-runner-wait-for.js
+test/parallel/test-safe-get-env.js --expose-internals
+test/parallel/test-sea-assets-not-in-sea.js
+test/parallel/test-sea-get-asset-keys.js
+test/parallel/test-set-incoming-message-header.js
+test/parallel/test-set-process-debug-port.js
+test/parallel/test-signal-safety.js --expose-internals
+test/parallel/test-snapshot-dns-lookup-localhost-promise.js
+test/parallel/test-snapshot-dns-lookup-localhost.js
+test/parallel/test-snapshot-dns-resolve-localhost-promise.js
+test/parallel/test-snapshot-dns-resolve-localhost.js
+test/parallel/test-socket-address.js
+test/parallel/test-socket-options-invalid.js
+test/parallel/test-socket-write-after-fin-error.js
+test/parallel/test-socket-write-after-fin.js
+test/parallel/test-socket-writes-before-passed-to-tls-socket.js
+test/parallel/test-socketaddress.js --expose-internals
+test/parallel/test-stdin-hang.js
+test/parallel/test-stdin-pause-resume-sync.js
+test/parallel/test-stdin-pause-resume.js
+test/parallel/test-stdin-resume-pause.js
+test/parallel/test-stdout-pipeline-destroy.js
+test/parallel/test-stdout-stderr-write.js
+test/parallel/test-stream-add-abort-signal.js --expose-internals
+test/parallel/test-stream-auto-destroy.js
+test/parallel/test-stream-await-drain-writers-in-synchronously-recursion-write.js
+test/parallel/test-stream-backpressure.js
+test/parallel/test-stream-big-packet.js
+test/parallel/test-stream-big-push.js
+test/parallel/test-stream-catch-rejections.js
+test/parallel/test-stream-compose.js
+test/parallel/test-stream-construct.js
+test/parallel/test-stream-consumers.js --no-warnings
+test/parallel/test-stream-decoder-objectmode.js
+test/parallel/test-stream-destroy-event-order.js
+test/parallel/test-stream-destroy.js
+test/parallel/test-stream-drop-take.js
+test/parallel/test-stream-duplex-destroy.js
+test/parallel/test-stream-duplex-end.js
+test/parallel/test-stream-duplex-from.js
+test/parallel/test-stream-duplex-props.js
+test/parallel/test-stream-duplex-readable-end.js
+test/parallel/test-stream-duplex-readable-writable.js
+test/parallel/test-stream-duplex-writable-finished.js
+test/parallel/test-stream-duplex.js
+test/parallel/test-stream-duplexpair.js
+test/parallel/test-stream-end-of-streams.js
+test/parallel/test-stream-end-paused.js
+test/parallel/test-stream-err-multiple-callback-construction.js
+test/parallel/test-stream-error-once.js
+test/parallel/test-stream-event-names.js
+test/parallel/test-stream-events-prepend.js
+test/parallel/test-stream-filter.js
+test/parallel/test-stream-finished-async-local-storage.js --expose-internals
+test/parallel/test-stream-finished-bindAsyncResource-path.js --expose-internals
+test/parallel/test-stream-finished.js --expose-internals
+test/parallel/test-stream-flatMap.js
+test/parallel/test-stream-forEach.js
+test/parallel/test-stream-inheritance.js
+test/parallel/test-stream-ispaused.js
+test/parallel/test-stream-iterator-helpers-test262-tests.mjs
+test/parallel/test-stream-map.js
+test/parallel/test-stream-objectmode-undefined.js
+test/parallel/test-stream-once-readable-pipe.js
+test/parallel/test-stream-passthrough-drain.js
+test/parallel/test-stream-pipe-after-end.js
+test/parallel/test-stream-pipe-await-drain-manual-resume.js
+test/parallel/test-stream-pipe-await-drain-push-while-write.js
+test/parallel/test-stream-pipe-await-drain.js
+test/parallel/test-stream-pipe-cleanup-pause.js
+test/parallel/test-stream-pipe-cleanup.js
+test/parallel/test-stream-pipe-deadlock.js
+test/parallel/test-stream-pipe-error-handling.js
+test/parallel/test-stream-pipe-error-unhandled.js
+test/parallel/test-stream-pipe-event.js
+test/parallel/test-stream-pipe-flow-after-unpipe.js
+test/parallel/test-stream-pipe-flow.js
+test/parallel/test-stream-pipe-manual-resume.js
+test/parallel/test-stream-pipe-multiple-destinations-error.js
+test/parallel/test-stream-pipe-multiple-pipes.js
+test/parallel/test-stream-pipe-needDrain.js
+test/parallel/test-stream-pipe-objectmode-to-non-objectmode.js
+test/parallel/test-stream-pipe-same-destination-twice.js
+test/parallel/test-stream-pipe-unpipe-streams.js
+test/parallel/test-stream-pipe-without-listenerCount.js
+test/parallel/test-stream-pipeline-async-iterator.js
+test/parallel/test-stream-pipeline-duplex.js
+test/parallel/test-stream-pipeline-http2.js
+test/parallel/test-stream-pipeline-listeners.js
+test/parallel/test-stream-pipeline-queued-end-in-destroy.js
+test/parallel/test-stream-pipeline-uncaught.js
+test/parallel/test-stream-pipeline-with-empty-string.js
+test/parallel/test-stream-pipeline.js
+test/parallel/test-stream-preprocess.js
+test/parallel/test-stream-promises.js
+test/parallel/test-stream-push-order.js
+test/parallel/test-stream-push-strings.js
+test/parallel/test-stream-readable-aborted.js
+test/parallel/test-stream-readable-add-chunk-during-data.js
+test/parallel/test-stream-readable-async-iter-half-open-duplex.js
+test/parallel/test-stream-readable-async-iterators.js
+test/parallel/test-stream-readable-compose.js
+test/parallel/test-stream-readable-constructor-set-methods.js
+test/parallel/test-stream-readable-data.js
+test/parallel/test-stream-readable-default-encoding.js
+test/parallel/test-stream-readable-destroy.js
+test/parallel/test-stream-readable-didRead.js
+test/parallel/test-stream-readable-dispose.js
+test/parallel/test-stream-readable-emit-readable-short-stream.js
+test/parallel/test-stream-readable-emittedReadable.js
+test/parallel/test-stream-readable-end-destroyed.js
+test/parallel/test-stream-readable-ended.js
+test/parallel/test-stream-readable-error-end.js
+test/parallel/test-stream-readable-event.js
+test/parallel/test-stream-readable-flow-recursion.js
+test/parallel/test-stream-readable-from-web-termination.js
+test/parallel/test-stream-readable-hwm-0-async.js
+test/parallel/test-stream-readable-hwm-0-no-flow-data.js
+test/parallel/test-stream-readable-hwm-0.js
+test/parallel/test-stream-readable-infinite-read.js
+test/parallel/test-stream-readable-invalid-chunk.js
+test/parallel/test-stream-readable-needReadable.js
+test/parallel/test-stream-readable-next-no-null.js
+test/parallel/test-stream-readable-no-unneeded-readable.js
+test/parallel/test-stream-readable-object-multi-push-async.js
+test/parallel/test-stream-readable-pause-and-resume.js
+test/parallel/test-stream-readable-readable-one.js
+test/parallel/test-stream-readable-readable-then-resume.js
+test/parallel/test-stream-readable-readable.js
+test/parallel/test-stream-readable-reading-readingMore.js
+test/parallel/test-stream-readable-resume-hwm.js
+test/parallel/test-stream-readable-resumeScheduled.js
+test/parallel/test-stream-readable-setEncoding-existing-buffers.js
+test/parallel/test-stream-readable-setEncoding-null.js
+test/parallel/test-stream-readable-strategy-option.js
+test/parallel/test-stream-readable-to-web-byob.js
+test/parallel/test-stream-readable-to-web-termination-byob.js
+test/parallel/test-stream-readable-to-web-termination.js
+test/parallel/test-stream-readable-to-web.mjs
+test/parallel/test-stream-readable-unobserved-eof-readable.js
+test/parallel/test-stream-readable-unshift.js
+test/parallel/test-stream-readable-with-unimplemented-_read.js
+test/parallel/test-stream-readableListening-state.js
+test/parallel/test-stream-reduce.js
+test/parallel/test-stream-set-default-hwm.js
+test/parallel/test-stream-some-find-every.mjs
+test/parallel/test-stream-toArray.js
+test/parallel/test-stream-toWeb-allows-server-response.js
+test/parallel/test-stream-transform-callback-twice.js
+test/parallel/test-stream-transform-constructor-set-methods.js
+test/parallel/test-stream-transform-destroy.js
+test/parallel/test-stream-transform-final-sync.js
+test/parallel/test-stream-transform-final.js
+test/parallel/test-stream-transform-flush-data.js
+test/parallel/test-stream-transform-hwm0.js
+test/parallel/test-stream-transform-objectmode-falsey-value.js
+test/parallel/test-stream-transform-split-highwatermark.js
+test/parallel/test-stream-transform-split-objectmode.js
+test/parallel/test-stream-typedarray.js
+test/parallel/test-stream-uint8array.js
+test/parallel/test-stream-unpipe-event.js
+test/parallel/test-stream-unshift-empty-chunk.js
+test/parallel/test-stream-unshift-read-race.js
+test/parallel/test-stream-wrap-drain.js --expose-internals
+test/parallel/test-stream-wrap-encoding.js --expose-internals
+test/parallel/test-stream-wrap.js --expose-internals
+test/parallel/test-stream-writable-aborted.js
+test/parallel/test-stream-writable-change-default-encoding.js
+test/parallel/test-stream-writable-clear-buffer.js
+test/parallel/test-stream-writable-constructor-set-methods.js
+test/parallel/test-stream-writable-decoded-encoding.js
+test/parallel/test-stream-writable-destroy.js
+test/parallel/test-stream-writable-end-cb-error.js
+test/parallel/test-stream-writable-end-cb-uncaught.js
+test/parallel/test-stream-writable-end-multiple.js
+test/parallel/test-stream-writable-ended-state.js
+test/parallel/test-stream-writable-final-async.js
+test/parallel/test-stream-writable-final-destroy.js
+test/parallel/test-stream-writable-final-throw.js
+test/parallel/test-stream-writable-finish-destroyed.js
+test/parallel/test-stream-writable-finished-state.js
+test/parallel/test-stream-writable-finished.js
+test/parallel/test-stream-writable-invalid-chunk.js
+test/parallel/test-stream-writable-needdrain-state.js
+test/parallel/test-stream-writable-null.js
+test/parallel/test-stream-writable-properties.js
+test/parallel/test-stream-writable-samecb-singletick.js
+test/parallel/test-stream-writable-writable.js
+test/parallel/test-stream-writable-write-cb-error.js
+test/parallel/test-stream-writable-write-cb-twice.js
+test/parallel/test-stream-writable-write-error.js
+test/parallel/test-stream-writable-write-writev-finish.js
+test/parallel/test-stream-writableState-ending.js
+test/parallel/test-stream-writableState-uncorked-bufferedRequestCount.js
+test/parallel/test-stream-write-destroy.js
+test/parallel/test-stream-write-drain.js
+test/parallel/test-stream-write-final.js
+test/parallel/test-stream-writev.js
+test/parallel/test-stream2-base64-single-char-read-end.js
+test/parallel/test-stream2-basic.js
+test/parallel/test-stream2-compatibility.js
+test/parallel/test-stream2-decode-partial.js
+test/parallel/test-stream2-finish-pipe-error.js
+test/parallel/test-stream2-finish-pipe.js
+test/parallel/test-stream2-httpclient-response-end.js
+test/parallel/test-stream2-large-read-stall.js
+test/parallel/test-stream2-objects.js
+test/parallel/test-stream2-pipe-error-handling.js
+test/parallel/test-stream2-pipe-error-once-listener.js
+test/parallel/test-stream2-push.js
+test/parallel/test-stream2-read-correct-num-bytes-in-utf8.js
+test/parallel/test-stream2-read-sync-stack.js
+test/parallel/test-stream2-readable-empty-buffer-no-eof.js
+test/parallel/test-stream2-readable-legacy-drain.js
+test/parallel/test-stream2-readable-non-empty-end.js
+test/parallel/test-stream2-readable-wrap-destroy.js
+test/parallel/test-stream2-readable-wrap-empty.js
+test/parallel/test-stream2-readable-wrap-error.js
+test/parallel/test-stream2-readable-wrap-proxy-methods.js
+test/parallel/test-stream2-readable-wrap.js
+test/parallel/test-stream2-set-encoding.js
+test/parallel/test-stream2-transform.js
+test/parallel/test-stream2-unpipe-drain.js
+test/parallel/test-stream2-unpipe-leak.js
+test/parallel/test-stream2-writable.js
+test/parallel/test-stream3-cork-end.js
+test/parallel/test-stream3-cork-uncork.js
+test/parallel/test-stream3-pause-then-read.js
+test/parallel/test-stream3-pipeline-async-iterator.js
+test/parallel/test-streams-highwatermark.js
+test/parallel/test-string-decoder-end.js
+test/parallel/test-string-decoder-fuzz.js
+test/parallel/test-string-decoder-utf8-large.js
+test/parallel/test-string-decoder.js
+test/parallel/test-stringbytes-external.js
+test/parallel/test-structuredClone-domexception.js
+test/parallel/test-structuredClone-global.js
+test/parallel/test-sync-fileread.js
+test/parallel/test-sys.js
+test/parallel/test-tcp-wrap-connect.js --expose-internals
+test/parallel/test-tcp-wrap.js --expose-internals
+test/parallel/test-temporal.js
+test/parallel/test-tick-processor-version-check.js --expose-internals
+test/parallel/test-timers-api-refs.js
+test/parallel/test-timers-args.js
+test/parallel/test-timers-clear-null-does-not-throw-error.js
+test/parallel/test-timers-clear-object-does-not-throw-error.js
+test/parallel/test-timers-clear-timeout-interval-equivalent.js
+test/parallel/test-timers-clearImmediate-als.js
+test/parallel/test-timers-clearImmediate.js
+test/parallel/test-timers-destroyed.js
+test/parallel/test-timers-dispose.js
+test/parallel/test-timers-immediate-queue-throw.js
+test/parallel/test-timers-immediate-queue.js --expose-internals --no-warnings
+test/parallel/test-timers-immediate-unref-nested-once.js
+test/parallel/test-timers-immediate-unref-simple.js
+test/parallel/test-timers-immediate-unref.js
+test/parallel/test-timers-immediate.js
+test/parallel/test-timers-interval-throw.js
+test/parallel/test-timers-invalid-clear.js
+test/parallel/test-timers-linked-list.js --expose-internals
+test/parallel/test-timers-max-duration-warning.js
+test/parallel/test-timers-nan-duration-emit-once-per-process.js
+test/parallel/test-timers-nan-duration-warning-promises.js
+test/parallel/test-timers-negative-duration-warning-emit-once-per-process.js
+test/parallel/test-timers-nested.js --expose-internals
+test/parallel/test-timers-next-tick.js --expose-internals
+test/parallel/test-timers-non-integer-delay.js
+test/parallel/test-timers-not-emit-duration-zero.js
+test/parallel/test-timers-ordering.js --expose-internals
+test/parallel/test-timers-process-tampering.js
+test/parallel/test-timers-promises-scheduler.js
+test/parallel/test-timers-promises.js
+test/parallel/test-timers-refresh-in-callback.js
+test/parallel/test-timers-refresh.js --expose-internals
+test/parallel/test-timers-reset-process-domain-on-throw.js
+test/parallel/test-timers-same-timeout-wrong-list-deleted.js
+test/parallel/test-timers-setimmediate-infinite-loop.js
+test/parallel/test-timers-socket-timeout-removes-other-socket-unref-timer.js
+test/parallel/test-timers-this.js
+test/parallel/test-timers-throw-when-cb-not-function.js
+test/parallel/test-timers-timeout-to-interval.js
+test/parallel/test-timers-to-primitive.js
+test/parallel/test-timers-uncaught-exception.js
+test/parallel/test-timers-unenroll-unref-interval.js
+test/parallel/test-timers-unref-throw-then-ref.js
+test/parallel/test-timers-unref.js
+test/parallel/test-timers-unrefd-interval-still-fires.js
+test/parallel/test-timers-unrefed-in-beforeexit.js
+test/parallel/test-timers-unrefed-in-callback.js
+test/parallel/test-timers-user-call.js
+test/parallel/test-timers-zero-timeout.js
+test/parallel/test-timers.js
+test/parallel/test-tls-0-dns-altname.js
+test/parallel/test-tls-add-context.js
+test/parallel/test-tls-addca.js
+test/parallel/test-tls-alert-handling.js
+test/parallel/test-tls-alpn-callback-sync-end-newsession.js
+test/parallel/test-tls-alpn-callback-sync-end.js
+test/parallel/test-tls-alpn-callback-sync-write.js
+test/parallel/test-tls-alpn-protocols-validation.js
+test/parallel/test-tls-async-cb-after-socket-end.js
+test/parallel/test-tls-basic-validations.js
+test/parallel/test-tls-buffersize.js
+test/parallel/test-tls-ca-concat.js
+test/parallel/test-tls-cert-chains-concat.js
+test/parallel/test-tls-cert-chains-in-ca.js
+test/parallel/test-tls-cert-ext-encoding.js
+test/parallel/test-tls-cert-regression.js
+test/parallel/test-tls-certcb-sync-write.js
+test/parallel/test-tls-certificate-compression.js
+test/parallel/test-tls-client-abort.js
+test/parallel/test-tls-client-abort2.js
+test/parallel/test-tls-client-allow-partial-trust-chain.js
+test/parallel/test-tls-client-cert-resumption.js
+test/parallel/test-tls-client-default-ciphers.js
+test/parallel/test-tls-client-destroy-soon.js
+test/parallel/test-tls-client-getephemeralkeyinfo.js
+test/parallel/test-tls-client-hello-fragmented.js
+test/parallel/test-tls-client-mindhsize.js --expose-internals
+test/parallel/test-tls-client-reject-12.js
+test/parallel/test-tls-client-reject.js
+test/parallel/test-tls-client-renegotiation-13.js
+test/parallel/test-tls-client-renegotiation-limit.js
+test/parallel/test-tls-client-resume-12.js
+test/parallel/test-tls-client-resume.js
+test/parallel/test-tls-client-verify.js
+test/parallel/test-tls-clientcertengine-invalid-arg-type.js
+test/parallel/test-tls-clientcertengine-unsupported.js --expose-internals
+test/parallel/test-tls-clienthello-sync-write.js
+test/parallel/test-tls-close-error.js
+test/parallel/test-tls-close-event-after-write.js
+test/parallel/test-tls-close-notify.js --expose-internals
+test/parallel/test-tls-coalesce-records.js
+test/parallel/test-tls-coalesce-renegotiation.js
+test/parallel/test-tls-connect-abort-controller.js
+test/parallel/test-tls-connect-allow-half-open-option.js
+test/parallel/test-tls-connect-given-socket.js
+test/parallel/test-tls-connect-hwm-option.js
+test/parallel/test-tls-connect-keepalive-nodelay.js --expose-internals
+test/parallel/test-tls-connect-no-host.js
+test/parallel/test-tls-connect-non-canonical-ip.js
+test/parallel/test-tls-connect-secure-context.js
+test/parallel/test-tls-connect-simple.js
+test/parallel/test-tls-connect-stream-writes.js
+test/parallel/test-tls-connect-timeout-option.js
+test/parallel/test-tls-crl-bundle.js
+test/parallel/test-tls-delayed-attach-error.js
+test/parallel/test-tls-delayed-attach.js
+test/parallel/test-tls-destroy-stream-12.js
+test/parallel/test-tls-destroy-stream.js
+test/parallel/test-tls-destroy-whilst-write.js
+test/parallel/test-tls-dhparam-auto-boringssl.js
+test/parallel/test-tls-disable-renegotiation.js
+test/parallel/test-tls-econnreset.js
+test/parallel/test-tls-empty-sni-context.js
+test/parallel/test-tls-error-servername.js
+test/parallel/test-tls-error-stack.js
+test/parallel/test-tls-exportkeyingmaterial.js
+test/parallel/test-tls-external-accessor.js
+test/parallel/test-tls-fast-writing.js
+test/parallel/test-tls-finished.js
+test/parallel/test-tls-friendly-error-message.js
+test/parallel/test-tls-generic-stream.js
+test/parallel/test-tls-get-ca-certificates-bundled.js
+test/parallel/test-tls-get-ca-certificates-default.js
+test/parallel/test-tls-get-ca-certificates-error.js
+test/parallel/test-tls-getcertificate-x509.js
+test/parallel/test-tls-getcipher.js
+test/parallel/test-tls-getprotocol.js
+test/parallel/test-tls-handshake-error.js
+test/parallel/test-tls-hello-parser-failure.js
+test/parallel/test-tls-honorcipherorder.js
+test/parallel/test-tls-inception.js
+test/parallel/test-tls-interleave.js
+test/parallel/test-tls-invalid-pfx.js
+test/parallel/test-tls-invoke-queued.js
+test/parallel/test-tls-ip-servername-forbidden.js
+test/parallel/test-tls-js-stream.js
+test/parallel/test-tls-junk-closes-server.js
+test/parallel/test-tls-junk-server.js
+test/parallel/test-tls-key-mismatch.js
+test/parallel/test-tls-keyengine-invalid-arg-type.js
+test/parallel/test-tls-keyengine-unsupported.js --expose-internals
+test/parallel/test-tls-keylog-sync-write.js
+test/parallel/test-tls-keylog-tlsv13.js
+test/parallel/test-tls-legacy-pfx.js
+test/parallel/test-tls-max-send-fragment.js
+test/parallel/test-tls-min-max-version.js
+test/parallel/test-tls-multi-key.js
+test/parallel/test-tls-multi-pfx.js
+test/parallel/test-tls-multiple-cas-as-string.js
+test/parallel/test-tls-name-constraints-cn.js
+test/parallel/test-tls-net-socket-keepalive-12.js
+test/parallel/test-tls-net-socket-keepalive.js
+test/parallel/test-tls-no-cert-required.js
+test/parallel/test-tls-no-rsa-key.js
+test/parallel/test-tls-no-sslv23.js
+test/parallel/test-tls-ocsp-callback.js
+test/parallel/test-tls-on-empty-socket.js
+test/parallel/test-tls-onread-static-buffer.js
+test/parallel/test-tls-options-boolean-check.js
+test/parallel/test-tls-over-http-tunnel.js
+test/parallel/test-tls-passphrase.js
+test/parallel/test-tls-pause.js
+test/parallel/test-tls-peer-certificate-encoding.js
+test/parallel/test-tls-peer-certificate-multi-keys.js
+test/parallel/test-tls-peer-certificate-repeated-reads.js
+test/parallel/test-tls-peer-certificate.js
+test/parallel/test-tls-pfx-authorizationerror.js
+test/parallel/test-tls-psk-alpn-callback-exception-handling.js
+test/parallel/test-tls-psk-circuit.js
+test/parallel/test-tls-psk-errors.js
+test/parallel/test-tls-reduced-SECLEVEL-in-cipher.js
+test/parallel/test-tls-reinitialize-listeners.js --expose-internals
+test/parallel/test-tls-renegotiate-authorized.js
+test/parallel/test-tls-renegotiate-servername.js
+test/parallel/test-tls-request-timeout.js
+test/parallel/test-tls-resume-no-session-id-context.js
+test/parallel/test-tls-resume-psk-no-session-id-context.js
+test/parallel/test-tls-resume-servername.js
+test/parallel/test-tls-retain-handle-no-abort.js
+test/parallel/test-tls-reuse-host-from-socket.js
+test/parallel/test-tls-root-certificates.js
+test/parallel/test-tls-secure-context-usage-order.js
+test/parallel/test-tls-secure-session.js
+test/parallel/test-tls-server-capture-rejection.js
+test/parallel/test-tls-server-connection-server.js
+test/parallel/test-tls-server-destroyed-before-deferred-callbacks.js
+test/parallel/test-tls-server-failed-handshake-emits-clienterror.js
+test/parallel/test-tls-server-parent-constructor-options.js
+test/parallel/test-tls-server-setkeycert.js
+test/parallel/test-tls-session-cache-sni.js
+test/parallel/test-tls-session-reuse-different-servername.js
+test/parallel/test-tls-session-timeout-errors.js
+test/parallel/test-tls-session-unauthorized-resume.js
+test/parallel/test-tls-set-ciphers-error.js
+test/parallel/test-tls-set-ciphers.js
+test/parallel/test-tls-set-default-ca-certificates-append-https-request.js
+test/parallel/test-tls-set-default-ca-certificates-basic.js
+test/parallel/test-tls-set-default-ca-certificates-error.js
+test/parallel/test-tls-set-default-ca-certificates-mixed-types.js
+test/parallel/test-tls-set-default-ca-certificates-precedence-bundled.js
+test/parallel/test-tls-set-default-ca-certificates-precedence-empty.js
+test/parallel/test-tls-set-default-ca-certificates-recovery.js
+test/parallel/test-tls-set-default-ca-certificates-reset-https-request.js
+test/parallel/test-tls-set-encoding.js
+test/parallel/test-tls-set-secure-context.js
+test/parallel/test-tls-set-sigalgs.js
+test/parallel/test-tls-sni-case-insensitive.js
+test/parallel/test-tls-sni-context-ca-only.js
+test/parallel/test-tls-sni-context-crl-only.js
+test/parallel/test-tls-sni-context-renegotiate.js
+test/parallel/test-tls-sni-option.js
+test/parallel/test-tls-sni-server-client.js
+test/parallel/test-tls-sni-servername.js
+test/parallel/test-tls-snicallback-error.js
+test/parallel/test-tls-socket-allow-half-open-option.js
+test/parallel/test-tls-socket-close.js
+test/parallel/test-tls-socket-constructor-alpn-options-parsing.js
+test/parallel/test-tls-socket-default-options.js
+test/parallel/test-tls-socket-destroy.js
+test/parallel/test-tls-socket-failed-handshake-emits-error.js
+test/parallel/test-tls-socket-snicallback-without-server.js
+test/parallel/test-tls-socket-underlying-socket.js
+test/parallel/test-tls-spki-blocklist.js
+test/parallel/test-tls-startcom-wosign-whitelist.js
+test/parallel/test-tls-starttls-server.js
+test/parallel/test-tls-streamwrap-buffersize.js
+test/parallel/test-tls-ticket-12.js
+test/parallel/test-tls-ticket-invalid-arg.js
+test/parallel/test-tls-ticket.js
+test/parallel/test-tls-timeout-server-2.js
+test/parallel/test-tls-timeout-server.js
+test/parallel/test-tls-tlswrap-segfault-2.js
+test/parallel/test-tls-tlswrap-segfault.js
+test/parallel/test-tls-translate-peer-certificate.js --expose-internals --no-warnings
+test/parallel/test-tls-use-after-free-regression.js
+test/parallel/test-tls-wrap-econnreset-localaddress.js
+test/parallel/test-tls-wrap-econnreset-socket.js
+test/parallel/test-tls-wrap-econnreset.js
+test/parallel/test-tls-wrap-event-emmiter.js
+test/parallel/test-tls-wrap-no-abort.js --expose-internals
+test/parallel/test-tls-wrap-timeout.js --expose-internals
+test/parallel/test-tls-write-error.js
+test/parallel/test-tls-writewrap-leak.js
+test/parallel/test-tls-zero-clear-in.js
+test/parallel/test-tojson-perf_hooks.js
+test/parallel/test-trace-events-api-worker-disabled.js
+test/parallel/test-trace-events-get-category-enabled-buffer.js --expose-internals
+test/parallel/test-trace-sigint-in-worker.js
+test/parallel/test-tty-backwards-api.js --expose-internals
+test/parallel/test-tty-stdin-end.js
+test/parallel/test-tty-stdin-pipe.js
+test/parallel/test-ttywrap-invalid-fd.js --expose-internals
+test/parallel/test-ttywrap-stack.js
+test/parallel/test-url-fileurltopath.js
+test/parallel/test-url-format-invalid-input.js
+test/parallel/test-url-invalid-file-url-path-input.js
+test/parallel/test-url-is-url-internal.js --expose-internals
+test/parallel/test-url-parse-query.js
+test/parallel/test-url-pathtofileurl.js
+test/parallel/test-url-relative.js
+test/parallel/test-url-revokeobjecturl.js
+test/parallel/test-utf8-scripts.js
+test/parallel/test-util-debounce.js --expose-internals
+test/parallel/test-util-deprecate-invalid-code.js
+test/parallel/test-util-deprecate.js --expose-internals
+test/parallel/test-util-emit-experimental-warning.js --expose-internals
+test/parallel/test-util-exception-with-host-port.js
+test/parallel/test-util-format.js
+test/parallel/test-util-getcallsites-preparestacktrace.js
+test/parallel/test-util-inherits.js
+test/parallel/test-util-inspect-getters-accessing-this.js
+test/parallel/test-util-inspect-long-running.js
+test/parallel/test-util-inspect-namespace.js --experimental-vm-modules
+test/parallel/test-util-inspect-prototype-pollution.mjs
+test/parallel/test-util-inspect-proxy.js --expose-internals
+test/parallel/test-util-inspect-url.js
+test/parallel/test-util-internal.js --expose-internals
+test/parallel/test-util-isDeepStrictEqual.js
+test/parallel/test-util-isPartialDeepStrictEqual.js
+test/parallel/test-util-parse-env.js
+test/parallel/test-util-primordial-monkeypatching.js
+test/parallel/test-util-promisify.js --expose-internals
+test/parallel/test-util-sleep.js --expose-internals
+test/parallel/test-util-stripvtcontrolcharacters.js
+test/parallel/test-util-styletext-hex.js
+test/parallel/test-util-styletext.js
+test/parallel/test-util-throttle-timing.js --expose-internals
+test/parallel/test-util-throttle.js --expose-internals
+test/parallel/test-util-types-exists.js
+test/parallel/test-util.js --expose-internals
+test/parallel/test-uv-binding-constant.js --expose-internals
+test/parallel/test-uv-errmap.js --expose-internals
+test/parallel/test-uv-errno.js --expose-internals
+test/parallel/test-uv-unmapped-exception.js --expose-internals
+test/parallel/test-v8-collect-gc-profile-exit-before-stop.js
+test/parallel/test-v8-collect-gc-profile-using.js
+test/parallel/test-v8-cpu-profile.js
+test/parallel/test-v8-deserialize-buffer.js
+test/parallel/test-v8-flag-type-check.js
+test/parallel/test-v8-getheapsnapshot-twice.js
+test/parallel/test-v8-global-setter.js
+test/parallel/test-v8-heap-profile.js
+test/parallel/test-v8-query-objects.js
+test/parallel/test-v8-serdes.js --expose-internals
+test/parallel/test-v8-startup-snapshot-api.js
+test/parallel/test-v8-stats.js
+test/parallel/test-v8-string-is-one-byte-representation.js
+test/parallel/test-v8-version-tag.js
+test/parallel/test-validators.js --expose-internals
+test/parallel/test-vm-access-process-env.js
+test/parallel/test-vm-attributes-property-not-on-sandbox.js
+test/parallel/test-vm-basic.js
+test/parallel/test-vm-context-async-script.js
+test/parallel/test-vm-context-dont-contextify.js
+test/parallel/test-vm-context-property-forwarding.js
+test/parallel/test-vm-context.js
+test/parallel/test-vm-create-context-accessors.js
+test/parallel/test-vm-create-context-arg.js
+test/parallel/test-vm-create-context-circular-reference.js
+test/parallel/test-vm-createcacheddata.js
+test/parallel/test-vm-cross-context.js
+test/parallel/test-vm-data-property-writable.js
+test/parallel/test-vm-deleting-property.js
+test/parallel/test-vm-dynamic-import-callback-missing-flag.js
+test/parallel/test-vm-function-declaration.js
+test/parallel/test-vm-function-redefinition.js
+test/parallel/test-vm-getters.js
+test/parallel/test-vm-global-assignment.js
+test/parallel/test-vm-global-configurable-properties.js
+test/parallel/test-vm-global-contextual-store.js
+test/parallel/test-vm-global-define-property.js
+test/parallel/test-vm-global-get-own.js
+test/parallel/test-vm-global-identity.js
+test/parallel/test-vm-global-non-writable-properties.js
+test/parallel/test-vm-global-property-enumerator.js
+test/parallel/test-vm-global-property-interceptors.js
+test/parallel/test-vm-global-property-prototype.js
+test/parallel/test-vm-global-restricted-property.js
+test/parallel/test-vm-global-setter.js
+test/parallel/test-vm-harmony-symbols.js
+test/parallel/test-vm-indexed-properties.js
+test/parallel/test-vm-inherited_properties.js
+test/parallel/test-vm-is-context.js
+test/parallel/test-vm-low-stack-space.js
+test/parallel/test-vm-measure-memory-multi-context.js
+test/parallel/test-vm-measure-memory.js
+test/parallel/test-vm-module-after-evaluate.js --experimental-vm-modules
+test/parallel/test-vm-module-basic.js --experimental-vm-modules
+test/parallel/test-vm-module-cached-data.js --experimental-vm-modules
+test/parallel/test-vm-module-dynamic-import-promise.js --experimental-vm-modules
+test/parallel/test-vm-module-dynamic-import.js --experimental-vm-modules
+test/parallel/test-vm-module-dynamic-namespace.js --experimental-vm-modules
+test/parallel/test-vm-module-errors.js --experimental-vm-modules
+test/parallel/test-vm-module-evaluate-source-text-module.js --experimental-vm-modules
+test/parallel/test-vm-module-evaluate-synthethic-module-rejection.js --experimental-vm-modules
+test/parallel/test-vm-module-evaluate-synthethic-module.js --experimental-vm-modules
+test/parallel/test-vm-module-evaluate-while-evaluating.js --experimental-vm-modules
+test/parallel/test-vm-module-hasasyncgraph.js --experimental-vm-modules
+test/parallel/test-vm-module-hastoplevelawait.js --experimental-vm-modules
+test/parallel/test-vm-module-import-meta.js --experimental-vm-modules
+test/parallel/test-vm-module-instantiate.js --experimental-vm-modules
+test/parallel/test-vm-module-link-shared-deps.js --experimental-vm-modules
+test/parallel/test-vm-module-reevaluate.js --experimental-vm-modules
+test/parallel/test-vm-module-referrer-realm.mjs --experimental-vm-modules
+test/parallel/test-vm-module-synthetic.js --experimental-vm-modules
+test/parallel/test-vm-new-script-new-context.js
+test/parallel/test-vm-new-script-this-context.js
+test/parallel/test-vm-no-dynamic-import-callback.js
+test/parallel/test-vm-not-strict.js
+test/parallel/test-vm-options-validation.js
+test/parallel/test-vm-ownkeys.js
+test/parallel/test-vm-ownpropertynames.js
+test/parallel/test-vm-ownpropertysymbols.js
+test/parallel/test-vm-preserves-property.js
+test/parallel/test-vm-property-definer-interception.js
+test/parallel/test-vm-property-definer-partial-update.js
+test/parallel/test-vm-property-not-on-sandbox.js
+test/parallel/test-vm-proxies.js
+test/parallel/test-vm-proxy-failure-CP.js
+test/parallel/test-vm-proxy-sandbox-property-query.js
+test/parallel/test-vm-script-after-evaluate.js
+test/parallel/test-vm-script-throw-in-tostring.js
+test/parallel/test-vm-set-property-proxy.js
+test/parallel/test-vm-set-proto-null-on-globalthis.js
+test/parallel/test-vm-source-map-url.js
+test/parallel/test-vm-static-this.js
+test/parallel/test-vm-strict-assign.js
+test/parallel/test-vm-strict-mode.js
+test/parallel/test-vm-symbols.js
+test/parallel/test-vm-timeout-escape-promise-2.js
+test/parallel/test-vm-timeout-escape-promise-module.js --experimental-vm-modules
+test/parallel/test-vm-timeout-escape-promise.js
+test/parallel/test-vm-timeout.js
+test/parallel/test-vm-util-lazy-properties.js
+test/parallel/test-warn-tls-common-deprecation.js
+test/parallel/test-warn-tls-wrap-deprecation.js
+test/parallel/test-watch-file-shared-dependency.mjs --expose-internals
+test/parallel/test-watch-mode-files_watcher-clear.mjs --expose-internals
+test/parallel/test-web-locks-no-livelock.js --expose-internals
+test/parallel/test-web-locks-query.js
+test/parallel/test-webapi-sharedarraybuffer-rejection.js --expose-internals
+test/parallel/test-webcrypto-aead-decrypt-detached-buffer.js
+test/parallel/test-webcrypto-aes-gcm-iv-length.js
+test/parallel/test-webcrypto-aes-kw-short-input.js
+test/parallel/test-webcrypto-algorithm-name-ascii.js
+test/parallel/test-webcrypto-boringssl-sha3.js
+test/parallel/test-webcrypto-cipher-unrelated-errors.js
+test/parallel/test-webcrypto-constructors.js
+test/parallel/test-webcrypto-crypto-job-mode.js --expose-internals
+test/parallel/test-webcrypto-cryptokey-brand-check.js
+test/parallel/test-webcrypto-cryptokey-clone-transfer.js
+test/parallel/test-webcrypto-cryptokey-hidden-slots.js
+test/parallel/test-webcrypto-cryptokey-no-own-symbols.js
+test/parallel/test-webcrypto-cryptokey-workers.js
+test/parallel/test-webcrypto-deduplicate-usages.js
+test/parallel/test-webcrypto-derivebits-argon2.js
+test/parallel/test-webcrypto-derivebits-cfrg.js
+test/parallel/test-webcrypto-derivebits-ecdh.js
+test/parallel/test-webcrypto-derivebits-hkdf.js
+test/parallel/test-webcrypto-derivebits.js --expose-internals --no-warnings
+test/parallel/test-webcrypto-derived-bits-species.js
+test/parallel/test-webcrypto-derivekey-cfrg.js
+test/parallel/test-webcrypto-derivekey-ecdh.js
+test/parallel/test-webcrypto-derivekey.js
+test/parallel/test-webcrypto-detached-parameters.js
+test/parallel/test-webcrypto-digest-turboshake-rfc.js
+test/parallel/test-webcrypto-digest-turboshake.js
+test/parallel/test-webcrypto-digest.js
+test/parallel/test-webcrypto-ec-pkcs8-public-key.js
+test/parallel/test-webcrypto-encap-decap-ml-kem.js --expose-internals
+test/parallel/test-webcrypto-encrypt-decrypt-aes.js
+test/parallel/test-webcrypto-encrypt-decrypt-chacha20-poly1305.js
+test/parallel/test-webcrypto-encrypt-decrypt-rsa.js
+test/parallel/test-webcrypto-encrypt-decrypt.js
+test/parallel/test-webcrypto-enforce-range.js
+test/parallel/test-webcrypto-export-import-cfrg.js
+test/parallel/test-webcrypto-export-import-ec.js
+test/parallel/test-webcrypto-export-import-ml-dsa.js
+test/parallel/test-webcrypto-export-import-ml-kem.js
+test/parallel/test-webcrypto-export-import-rsa.js
+test/parallel/test-webcrypto-export-import.js
+test/parallel/test-webcrypto-fips-exceptions.mjs --expose-internals
+test/parallel/test-webcrypto-fips-refresh.js --expose-internals
+test/parallel/test-webcrypto-get-public-key.mjs --expose-internals
+test/parallel/test-webcrypto-getRandomValues.js
+test/parallel/test-webcrypto-getrandomvalues-properties.js
+test/parallel/test-webcrypto-hash-normalization.js
+test/parallel/test-webcrypto-hybrid-kem-species.js
+test/parallel/test-webcrypto-import-union.js
+test/parallel/test-webcrypto-internal-slots.mjs
+test/parallel/test-webcrypto-keccak-byte-alignment.js
+test/parallel/test-webcrypto-kem-hybrids.js
+test/parallel/test-webcrypto-key-ops-duplicates.js
+test/parallel/test-webcrypto-key-prototype.js
+test/parallel/test-webcrypto-keygen-kmac.js
+test/parallel/test-webcrypto-keygen.js --expose-internals
+test/parallel/test-webcrypto-kmac-empty-output.js
+test/parallel/test-webcrypto-methods-not-async.js
+test/parallel/test-webcrypto-normalization-boundary.js
+test/parallel/test-webcrypto-parameter-species.js
+test/parallel/test-webcrypto-pbkdf2-iteration-limits.js
+test/parallel/test-webcrypto-promise-prototype-pollution.mjs --expose-internals
+test/parallel/test-webcrypto-random-backing-buffer.js
+test/parallel/test-webcrypto-random.js
+test/parallel/test-webcrypto-raw-format-aliases.js
+test/parallel/test-webcrypto-rsa-exponent-length.js
+test/parallel/test-webcrypto-rsa-jwk-sha3-alg.js
+test/parallel/test-webcrypto-rsa-modulus-length.js
+test/parallel/test-webcrypto-rsa-shared-key.js
+test/parallel/test-webcrypto-seedless-jwk-export.js
+test/parallel/test-webcrypto-sign-verify-ecdsa.js
+test/parallel/test-webcrypto-sign-verify-eddsa.js
+test/parallel/test-webcrypto-sign-verify-hmac.js
+test/parallel/test-webcrypto-sign-verify-kmac.js
+test/parallel/test-webcrypto-sign-verify-ml-dsa.js
+test/parallel/test-webcrypto-sign-verify-rsa.js
+test/parallel/test-webcrypto-sign-verify.js
+test/parallel/test-webcrypto-supports-fips.js --expose-internals --no-warnings
+test/parallel/test-webcrypto-supports-overloads.js
+test/parallel/test-webcrypto-supports-receiver.js
+test/parallel/test-webcrypto-supports.mjs
+test/parallel/test-webcrypto-usages-species.js
+test/parallel/test-webcrypto-util.js --expose-internals
+test/parallel/test-webcrypto-webidl-brand.js --expose-internals
+test/parallel/test-webcrypto-webidl.js --expose-internals
+test/parallel/test-webcrypto-wrap-unwrap.js
+test/parallel/test-websocket.js
+test/parallel/test-webstorage-without-sqlite.js
+test/parallel/test-webstream-encoding-inspect.js
+test/parallel/test-webstream-readable-from.js
+test/parallel/test-webstream-readablestream-pipeto.js --expose-internals
+test/parallel/test-webstream-string-tag.js
+test/parallel/test-webstream-structured-clone-no-leftovers.mjs
+test/parallel/test-webstreams-abort-controller.js
+test/parallel/test-webstreams-adapters-sync-write-error.js --no-warnings --expose-internals
+test/parallel/test-webstreams-adapters-writable-buffer-sources.js
+test/parallel/test-webstreams-clone-unref.js
+test/parallel/test-webstreams-compose.js
+test/parallel/test-webstreams-compression-bad-chunks.js
+test/parallel/test-webstreams-compression-buffer-source.js
+test/parallel/test-webstreams-decompression-reject-trailing.js
+test/parallel/test-webstreams-duplex-fromweb-writev-unhandled-rejection.js
+test/parallel/test-webstreams-finished.js
+test/parallel/test-webstreams-pipeline.js
+test/parallel/test-webstreams-pipeto-write-request.js --expose-internals --no-warnings
+test/parallel/test-webstreams-pipeto-writer-released-race.js
+test/parallel/test-webstreams-queue-wraparound.js
+test/parallel/test-webstreams-writer-closed-abort-pending.js
+test/parallel/test-whatwg-encoding-custom-api-basics.js
+test/parallel/test-whatwg-encoding-custom-internals.js --expose-internals
+test/parallel/test-whatwg-encoding-custom-interop.js --expose-internals
+test/parallel/test-whatwg-encoding-custom-textdecoder-api-invalid-label.js
+test/parallel/test-whatwg-encoding-custom-textdecoder-ignorebom.js
+test/parallel/test-whatwg-encoding-custom-textdecoder-invalid-arg.js
+test/parallel/test-whatwg-encoding-custom-textdecoder-streaming.js
+test/parallel/test-whatwg-encoding-custom-textencoder-short.js
+test/parallel/test-whatwg-events-add-event-listener-options-passive.js
+test/parallel/test-whatwg-events-add-event-listener-options-signal.js
+test/parallel/test-whatwg-events-customevent.js
+test/parallel/test-whatwg-events-event-constructors.js
+test/parallel/test-whatwg-events-eventtarget-this-of-listener.js
+test/parallel/test-whatwg-headers.js
+test/parallel/test-whatwg-readablebytestream-bad-buffers-and-views.js
+test/parallel/test-whatwg-readablebytestream.js --expose-internals --no-warnings
+test/parallel/test-whatwg-readablebytestreambyob.js
+test/parallel/test-whatwg-readablestream-async-iterator-shape.js
+test/parallel/test-whatwg-readablestream-byob-read-min.js
+test/parallel/test-whatwg-readablestream-pipeto-async-context.js
+test/parallel/test-whatwg-readablestream-tee-cancel-settle.js
+test/parallel/test-whatwg-readablestream.js --expose-internals --no-warnings
+test/parallel/test-whatwg-readablestream.mjs
+test/parallel/test-whatwg-transformstream-cancel-write-race.js
+test/parallel/test-whatwg-transformstream-parked-write-async-context.js
+test/parallel/test-whatwg-transformstream-parked-write-error.js
+test/parallel/test-whatwg-transformstream.js --expose-internals --no-warnings
+test/parallel/test-whatwg-url-custom-deepequal.js
+test/parallel/test-whatwg-url-custom-global.js
+test/parallel/test-whatwg-url-custom-href-side-effect.js
+test/parallel/test-whatwg-url-custom-properties.js --expose-internals
+test/parallel/test-whatwg-url-custom-searchparams-append.js
+test/parallel/test-whatwg-url-custom-searchparams-constructor.js
+test/parallel/test-whatwg-url-custom-searchparams-delete.js
+test/parallel/test-whatwg-url-custom-searchparams-entries.js
+test/parallel/test-whatwg-url-custom-searchparams-foreach.js
+test/parallel/test-whatwg-url-custom-searchparams-get.js
+test/parallel/test-whatwg-url-custom-searchparams-getall.js
+test/parallel/test-whatwg-url-custom-searchparams-has.js
+test/parallel/test-whatwg-url-custom-searchparams-inspect.js
+test/parallel/test-whatwg-url-custom-searchparams-keys.js
+test/parallel/test-whatwg-url-custom-searchparams-set.js
+test/parallel/test-whatwg-url-custom-searchparams-sort.js
+test/parallel/test-whatwg-url-custom-searchparams-stringifier.js
+test/parallel/test-whatwg-url-custom-searchparams-values.js
+test/parallel/test-whatwg-url-custom-searchparams.js
+test/parallel/test-whatwg-url-custom-tostringtag.js
+test/parallel/test-whatwg-url-invalidthis.js
+test/parallel/test-whatwg-url-override-hostname.js
+test/parallel/test-whatwg-url-properties.js
+test/parallel/test-whatwg-url-searchparams-fast-path.js
+test/parallel/test-whatwg-url-searchparams-percent-scan.js
+test/parallel/test-whatwg-url-searchparams-sort-merge.js
+test/parallel/test-whatwg-webstreams-adapters-async-context.js
+test/parallel/test-whatwg-webstreams-adapters-streambase.js --expose-internals --no-warnings
+test/parallel/test-whatwg-webstreams-adapters-to-readablestream.js --no-warnings --expose-internals
+test/parallel/test-whatwg-webstreams-adapters-to-readablewritablepair.js --no-warnings --expose-internals
+test/parallel/test-whatwg-webstreams-adapters-to-streamduplex.js --no-warnings --expose-internals
+test/parallel/test-whatwg-webstreams-adapters-to-streamreadable.js --expose-internals --no-warnings
+test/parallel/test-whatwg-webstreams-adapters-to-streamwritable.js --no-warnings --expose-internals
+test/parallel/test-whatwg-webstreams-adapters-to-writablestream.js --no-warnings --expose-internals
+test/parallel/test-whatwg-webstreams-async-context.js
+test/parallel/test-whatwg-webstreams-compression.js --no-warnings
+test/parallel/test-whatwg-webstreams-coverage.js --no-warnings --expose-internals
+test/parallel/test-whatwg-webstreams-encoding.js --no-warnings
+test/parallel/test-whatwg-webstreams-transform-stream-members.js
+test/parallel/test-whatwg-webstreams-underlying-methods.js
+test/parallel/test-whatwg-writablestream-close.js
+test/parallel/test-whatwg-writablestream.js --expose-internals --no-warnings
+test/parallel/test-worker-arraybuffer-zerofill.js
+test/parallel/test-worker-beforeexit-throw-exit.js
+test/parallel/test-worker-broadcastchannel-wpt.js
+test/parallel/test-worker-broadcastchannel.js
+test/parallel/test-worker-cjs-workerdata.js
+test/parallel/test-worker-cleanexit-with-js.js
+test/parallel/test-worker-cleanup-handles.js
+test/parallel/test-worker-console-listeners.js
+test/parallel/test-worker-cpu-profile.js
+test/parallel/test-worker-cpu-usage.js
+test/parallel/test-worker-crypto-sign-transfer-result.js
+test/parallel/test-worker-data-url.js
+test/parallel/test-worker-dispose.mjs
+test/parallel/test-worker-environmentdata.js --expose-internals
+test/parallel/test-worker-error-primitive.js
+test/parallel/test-worker-error-stack-getter-throws.js
+test/parallel/test-worker-esm-exit.js
+test/parallel/test-worker-esm-missing-main.js
+test/parallel/test-worker-esmodule.js
+test/parallel/test-worker-eval-typescript.js
+test/parallel/test-worker-event.js
+test/parallel/test-worker-execargv-invalid.js
+test/parallel/test-worker-execargv.js
+test/parallel/test-worker-exit-code.js
+test/parallel/test-worker-exit-event-error.js
+test/parallel/test-worker-exit-from-uncaught-exception.js
+test/parallel/test-worker-exit-heapsnapshot.js
+test/parallel/test-worker-fs-mkstemp-terminate.js
+test/parallel/test-worker-fs-stat-watcher.js
+test/parallel/test-worker-hasref.js
+test/parallel/test-worker-heap-profile.js
+test/parallel/test-worker-heap-snapshot.js
+test/parallel/test-worker-heap-statistics.js
+test/parallel/test-worker-heapdump-failure.js
+test/parallel/test-worker-http2-generic-streams-terminate.js
+test/parallel/test-worker-http2-stream-terminate.js
+test/parallel/test-worker-internal-modules.mjs
+test/parallel/test-worker-invalid-workerdata.js
+test/parallel/test-worker-load-file-with-extension-other-than-js.js
+test/parallel/test-worker-memory.js
+test/parallel/test-worker-message-channel.js
+test/parallel/test-worker-message-event.js
+test/parallel/test-worker-message-mark-as-uncloneable.js
+test/parallel/test-worker-message-not-serializable.js --expose-internals
+test/parallel/test-worker-message-port-arraybuffer.js
+test/parallel/test-worker-message-port-close-while-receiving.js
+test/parallel/test-worker-message-port-close.js
+test/parallel/test-worker-message-port-constructor.js
+test/parallel/test-worker-message-port-drain.js
+test/parallel/test-worker-message-port-infinite-message-loop.js
+test/parallel/test-worker-message-port-inspect-during-init-hook.js
+test/parallel/test-worker-message-port-jstransferable-nested-untransferable.js --expose-internals --no-warnings
+test/parallel/test-worker-message-port-message-before-close.js
+test/parallel/test-worker-message-port-message-port-transferring.js
+test/parallel/test-worker-message-port-move.js
+test/parallel/test-worker-message-port-multiple-sharedarraybuffers.js
+test/parallel/test-worker-message-port-receive-message.js
+test/parallel/test-worker-message-port-transfer-closed.js
+test/parallel/test-worker-message-port-transfer-duplicate.js
+test/parallel/test-worker-message-port-transfer-fake-js-transferable-internal.js
+test/parallel/test-worker-message-port-transfer-fake-js-transferable.js
+test/parallel/test-worker-message-port-transfer-filehandle.js
+test/parallel/test-worker-message-port-transfer-native.js --expose-internals
+test/parallel/test-worker-message-port-transfer-self.js
+test/parallel/test-worker-message-port-transfer-target.js
+test/parallel/test-worker-message-port-transfer-terminate.js
+test/parallel/test-worker-message-port.js
+test/parallel/test-worker-message-transfer-port-mark-as-untransferable.js
+test/parallel/test-worker-messageerror-listener-cleanup.js
+test/parallel/test-worker-messageport-hasref.js
+test/parallel/test-worker-messaging-errors-handler.js
+test/parallel/test-worker-messaging-errors-invalid.js
+test/parallel/test-worker-messaging-errors-timeout.js
+test/parallel/test-worker-messaging.js
+test/parallel/test-worker-mjs-workerdata.js
+test/parallel/test-worker-name.js
+test/parallel/test-worker-nested-on-process-exit.js
+test/parallel/test-worker-nested-uncaught.js
+test/parallel/test-worker-nexttick-terminate.js
+test/parallel/test-worker-no-stdin-stdout-interaction.js
+test/parallel/test-worker-non-fatal-uncaught-exception.js
+test/parallel/test-worker-onmessage-not-a-function.js
+test/parallel/test-worker-onmessage.js
+test/parallel/test-worker-parent-port-ref.js
+test/parallel/test-worker-process-env-shared.js
+test/parallel/test-worker-process-exit-async-module.js
+test/parallel/test-worker-ref-onexit.js
+test/parallel/test-worker-ref.js
+test/parallel/test-worker-relative-path-double-dot.js
+test/parallel/test-worker-relative-path.js
+test/parallel/test-worker-resource-limits.js
+test/parallel/test-worker-safe-getters.js
+test/parallel/test-worker-snapshot-streams.js --expose-internals
+test/parallel/test-worker-stack-overflow.js
+test/parallel/test-worker-stdio-flush-inflight.js
+test/parallel/test-worker-stdio-flush.js
+test/parallel/test-worker-stdio-from-preload-module.js
+test/parallel/test-worker-syntax-error-file.js
+test/parallel/test-worker-syntax-error.js
+test/parallel/test-worker-terminate-microtask-loop.js
+test/parallel/test-worker-terminate-nested.js
+test/parallel/test-worker-terminate-null-handler.js
+test/parallel/test-worker-terminate-ref-public-port.js
+test/parallel/test-worker-terminate-source-map.js
+test/parallel/test-worker-terminate-timers.js
+test/parallel/test-worker-terminate-tla.mjs
+test/parallel/test-worker-terminate-unrefed.js
+test/parallel/test-worker-thread-name.js
+test/parallel/test-worker-track-unmanaged-fds.js
+test/parallel/test-worker-type-check.js
+test/parallel/test-worker-uncaught-exception-async.js
+test/parallel/test-worker-uncaught-exception.js
+test/parallel/test-worker-unref-from-message-during-exit.js
+test/parallel/test-worker-unsupported-eval-on-url.mjs
+test/parallel/test-worker-unsupported-path.js
+test/parallel/test-worker-vm-context-terminate.js
+test/parallel/test-worker-voluntarily-exit-followed-by-addition.js
+test/parallel/test-worker-voluntarily-exit-followed-by-throw.js
+test/parallel/test-worker-workerdata-messageport.js
+test/parallel/test-worker.js
+test/parallel/test-worker.mjs
+test/parallel/test-wrap-js-stream-destroy.js --expose-internals
+test/parallel/test-wrap-js-stream-duplex.js --expose-internals
+test/parallel/test-wrap-js-stream-exceptions.js --expose-internals
+test/parallel/test-wrap-js-stream-read-stop.js --expose-internals
+test/parallel/test-zlib-brotli-16GB.js
+test/parallel/test-zlib-brotli-dictionary.js
+test/parallel/test-zlib-brotli-flush-invalid-kind.js
+test/parallel/test-zlib-brotli-flush.js
+test/parallel/test-zlib-brotli-from-brotli.js
+test/parallel/test-zlib-brotli-from-string.js
+test/parallel/test-zlib-brotli-kmaxlength-rangeerror.js
+test/parallel/test-zlib-brotli-reset.js
+test/parallel/test-zlib-brotli.js
+test/parallel/test-zlib-close-after-error.js
+test/parallel/test-zlib-close-after-write.js
+test/parallel/test-zlib-close-in-ondata.js
+test/parallel/test-zlib-const.js
+test/parallel/test-zlib-convenience-async-large.js
+test/parallel/test-zlib-convenience-async-round-trip.js
+test/parallel/test-zlib-convenience-async.js
+test/parallel/test-zlib-convenience-methods.js
+test/parallel/test-zlib-crc32.js
+test/parallel/test-zlib-crc32c.js
+test/parallel/test-zlib-create-raw.js
+test/parallel/test-zlib-decode-strings.js
+test/parallel/test-zlib-deflate-constructors.js
+test/parallel/test-zlib-deflate-raw-inherits.js
+test/parallel/test-zlib-destroy-pipe.js
+test/parallel/test-zlib-destroy.js
+test/parallel/test-zlib-dictionary-fail.js
+test/parallel/test-zlib-dictionary.js
+test/parallel/test-zlib-empty-buffer.js
+test/parallel/test-zlib-failed-init.js
+test/parallel/test-zlib-flush-drain-longblock.js
+test/parallel/test-zlib-flush-drain.js
+test/parallel/test-zlib-flush-flags.js
+test/parallel/test-zlib-flush-write-sync-interleaved.js
+test/parallel/test-zlib-flush.js
+test/parallel/test-zlib-from-concatenated-gzip.js
+test/parallel/test-zlib-from-gzip-with-trailing-garbage.js
+test/parallel/test-zlib-from-gzip.js
+test/parallel/test-zlib-from-string.js
+test/parallel/test-zlib-invalid-arg-value-brotli-compress.js
+test/parallel/test-zlib-invalid-input.js
+test/parallel/test-zlib-kmaxlength-rangeerror.js
+test/parallel/test-zlib-maxOutputLength.js
+test/parallel/test-zlib-negative-zero.js
+test/parallel/test-zlib-no-stream.js
+test/parallel/test-zlib-not-string-or-buffer.js
+test/parallel/test-zlib-object-write.js
+test/parallel/test-zlib-params.js
+test/parallel/test-zlib-premature-end.js
+test/parallel/test-zlib-random-byte-pipes.js
+test/parallel/test-zlib-reject-garbage-after-end.js
+test/parallel/test-zlib-reset-before-write.js
+test/parallel/test-zlib-reset-during-write.js
+test/parallel/test-zlib-reset-incomplete-output.js
+test/parallel/test-zlib-reset-unzip.js
+test/parallel/test-zlib-sync-no-event.js
+test/parallel/test-zlib-sync-without-options.js
+test/parallel/test-zlib-truncated.js
+test/parallel/test-zlib-type-error.js
+test/parallel/test-zlib-unzip-one-byte-chunks.js
+test/parallel/test-zlib-write-after-close.js
+test/parallel/test-zlib-write-after-end.js
+test/parallel/test-zlib-write-after-flush.js
+test/parallel/test-zlib-zero-byte.js
+test/parallel/test-zlib-zero-windowBits.js
+test/parallel/test-zlib-zip-coverage.js
+test/parallel/test-zlib-zip-edgecases.js
+test/parallel/test-zlib-zip-encoding.js
+test/parallel/test-zlib-zip-file-lifecycle.js
+test/parallel/test-zlib-zip-files.js
+test/parallel/test-zlib-zip-fuzz.js
+test/parallel/test-zlib-zip-hardening.js
+test/parallel/test-zlib-zip-internals.js --expose-internals
+test/parallel/test-zlib-zip-metadata.js
+test/parallel/test-zlib-zip-property.js
+test/parallel/test-zlib-zip-raw-content.js
+test/parallel/test-zlib-zip-security.js
+test/parallel/test-zlib-zip-sync.js
+test/parallel/test-zlib-zip-writable.js
+test/parallel/test-zlib-zip-zip64.js
+test/parallel/test-zlib-zip.js
+test/parallel/test-zlib-zstd-compress-single-frame.js
+test/parallel/test-zlib-zstd-dictionary.js
+test/parallel/test-zlib-zstd-flush.js
+test/parallel/test-zlib-zstd-from-string.js
+test/parallel/test-zlib-zstd-from-zstd.js
+test/parallel/test-zlib-zstd-kmaxlength-rangeerror.js
+test/parallel/test-zlib-zstd-pledged-src-size.js
+test/parallel/test-zlib-zstd-reset-incomplete-frame.js
+test/parallel/test-zlib-zstd-reset.js
+test/parallel/test-zlib-zstd.js
+test/parallel/test-zlib.js --no-warnings

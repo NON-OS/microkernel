@@ -1,0 +1,8 @@
+node-parallel: PASS pass.js
+node-parallel: FAIL fail.js
+node-parallel: FAIL code.js
+node-parallel: SKIP skip.js
+node-parallel: TIMEOUT hang.js
+node-parallel: PASS flags.js
+node-parallel: PASS module.mjs
+node-parallel: summary 7 run, 3 pass, 2 fail, 1 skip, 1 timeout

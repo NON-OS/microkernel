@@ -1,0 +1,30 @@
+# The arguments build-node.sh gives the Node.js configure, one per line.
+# @NAME@ is filled in by build-node.sh. README.md says why each is here.
+#
+# The target: Linux as the NONOS C library presents it. A cross build, so
+# that the programs the build runs (torque, mksnapshot, node_js2c) are
+# built for the build machine and the rest for NONOS.
+--dest-os=linux
+--dest-cpu=@CPU@
+--cross-compiling
+# One static PIE, the form NONOS loads, and no start-up snapshot of node,
+# which only a node running on the build machine could write.
+--fully-static
+--without-node-snapshot
+# V8 with no compiler that runs while node runs (patch 0001): the jitless
+# flag read-only and on, no Sparkplug, Maglev, Turbofan or WebAssembly.
+--v8-lite-mode
+--v8-jitless
+--v8-disable-temporal-support
+# Left out: ICU, the inspector, npm, LIEF and libffi.
+--without-intl
+--without-inspector
+--without-npm
+--without-lief
+--without-ffi
+# The libuv of build-libuv.sh, a static library: --shared-libuv only
+# names where it is, and -static-pie links it in.
+--shared-libuv
+--shared-libuv-includes=@UV@/include
+--shared-libuv-libpath=@UV@
+--shared-libuv-libname=uv
