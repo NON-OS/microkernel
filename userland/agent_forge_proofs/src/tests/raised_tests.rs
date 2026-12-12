@@ -15,9 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A failed JavaScript test is told with the line of the sealed test that
-//! raised it, and without the frames of the runtime. Nothing is added
-//! for the place a test starts, a Python or a shell test, or a line the
-//! test does not have.
+//! raised it, and without the frames of the runtime; a line inside a test
+//! with the lines of the test that lead to it. Nothing is added for the
+//! place a test starts, a Python or a shell test, or a line the test does
+//! not have.
 
 use agent_forge::check::quiet;
 use agent_forge::forge::{new_project, raised, Built};
@@ -89,4 +90,34 @@ fn a_coder_whose_javascript_failed_is_shown_the_line_and_no_runtime_frame() {
     let told = &engine.shown("coder")[1];
     assert!(told.contains(&format!("{HEAD}{PATH} line 4: assert.equal(double(4), 8);\n")));
     assert!(told.contains("12 !== 8") && !told.contains("node:internal"), "{told}");
+}
+
+#[test]
+fn a_line_inside_a_test_is_told_with_the_lines_that_lead_to_it() {
+    let test = [
+        "const test = require('node:test');",
+        "test('first', () => {",
+        "  assert.equal(1, 1);",
+        "});",
+        "test('off', () => {",
+        "  const unsub = e.on('a', f);",
+        "  e.on('a', f);",
+        "  unsub();",
+        "  assert.equal(e.listenerCount('a'), 1);",
+        "});",
+        "assert.equal(top, 1);",
+    ];
+    let sealed = [(PATH.to_string(), test.join("\n"))];
+    let at = |n: usize| REPORT.replace(".js:4:8", &format!(".js:{n}:8"));
+    let lines: Vec<String> = (5..=9).map(|n| format!("  {n}: {}", test[n - 1])).collect();
+    let want = format!("line 9: {}\n  in its test:\n{}", test[8].trim(), lines.join("\n"));
+    assert_eq!(raised(&sealed, &at(9)), format!("{HEAD}{PATH} {want}\n"));
+    let it = test.join("\n").replace("test('off'", "it('off'");
+    let told = raised(&[(PATH.to_string(), it)], &at(9));
+    assert!(told.contains("  in its test:\n  5: it('off', () => {"), "a test opened by it( {told}");
+    let top = raised(&sealed, &at(11));
+    assert_eq!(top, format!("{HEAD}{PATH} line 11: assert.equal(top, 1);\n"), "in no test");
+    let far = format!("test('far', () => {{\n{}  assert.ok(x);\n}});\n", "  step();\n".repeat(15));
+    let told = raised(&[(PATH.to_string(), far)], &at(17));
+    assert_eq!(told, format!("{HEAD}{PATH} line 17: assert.ok(x);\n"), "opened too far above");
 }

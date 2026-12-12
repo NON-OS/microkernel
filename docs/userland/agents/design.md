@@ -125,6 +125,11 @@ A pytest `raises` block that saw no error is reported at its `with`
 line, not at the call inside it; the report ends with the block and the
 asserts right after it, so the input that should have raised is told
 (`forge/unraised.rs`; `unraised_tests.rs`).
+A JavaScript report names the failed line of the sealed test only as a
+place in a stack, so the line is quoted; a line inside a test opened by
+`test(` or `it(` up to fifteen lines above is quoted with the lines of
+that test that lead to it, numbered, since the steps before an assert
+often decide it (`forge/raised.rs`; `raised_tests.rs`).
 
 The proofs are `posix_tests.rs`, `posix_clean_tests.rs` and
 `syntax_tests.rs` in `userland/agent_forge_proofs/src/tests`.
