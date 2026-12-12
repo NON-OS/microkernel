@@ -12,7 +12,7 @@ Generic kernel code should reach the platform through the `Arch` trait
 (`src/arch/abi.rs`); a direct path import is an arch-leak. The baseline is
 shrink-only and must not grow without an entry here.
 
-## Current value: 100
+## Current value: 91
 
 The actual count had regressed to 132 while the committed baseline stayed
 at 100, which is what the gate was failing on. This pass brought the actual
@@ -70,3 +70,13 @@ These fall into:
   facade instead of naming `crate::arch::x86_64` directly. The diag facade
   alone (routing the ~17 `diag::*` uses through one shim) is the next
   planned drop. As each lands, lower this number and record it here.
+
+## 87 to 91: the CPU index from IA32_TSC_AUX
+
+The SMP code reads the index of the running CPU from IA32_TSC_AUX before it
+asks CPUID, and that MSR is x86_64 alone: `smp/init/bsp.rs` enables it on the
+boot CPU, `smp/ap/bring_up.rs` records the index of each AP, `smp/ap/entry.rs`
+forgets it on a failed start and `smp/cpu_id.rs` reads it, each through
+`crate::arch::x86_64::cpu::tsc_aux_index` (four uses). They belong with the
+SMP bring-up readers above and leave the count when the CPU index moves behind
+the `Arch` trait.
