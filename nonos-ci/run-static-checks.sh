@@ -5982,8 +5982,7 @@ fi
 
 # The other tools' suites, as static-hygiene runs them, and the guard that no
 # tools/ test file runs in no lane (check_tool_suites, its self-test first).
-for suite in nonos_city_gate nonos_data_plan nonos_go_compare nonos_go_probe nonos_linux_pack nonos_linux_sources nonos_office_roundtrip nonos_preflight nonos_qemu nonos_records nonos_libc_compare nonos_libcxx_tests nonos_lua nonos_qwen_tier nonos_ruby nonos_java nonos_rust_musl nonos_test262 nonos_zig nonos_node nonos_wasm_spec nonos_zero_state; do
-for suite in nonos_city_gate nonos_data_plan nonos_go_compare nonos_go_probe nonos_linux_pack nonos_linux_sources nonos_office_roundtrip nonos_preflight nonos_qemu nonos_records nonos_libc_compare nonos_libcxx_tests nonos_lua nonos_perl nonos_qwen_tier nonos_ruby nonos_java nonos_rust_musl nonos_test262 nonos_zig nonos_wasm_spec nonos_zero_state; do
+for suite in nonos_city_gate nonos_data_plan nonos_go_compare nonos_go_probe nonos_linux_pack nonos_linux_sources nonos_office_roundtrip nonos_preflight nonos_qemu nonos_records nonos_libc_compare nonos_libcxx_tests nonos_lua nonos_qwen_tier nonos_ruby nonos_java nonos_rust_musl nonos_test262 nonos_zig nonos_node nonos_wasm_spec nonos_zero_state nonos_perl; do
     if suite_out="$(python3 -m unittest discover -s "tools/${suite}" -t tools -p 'test_*.py' 2>&1)"; then
         note ok "tools/${suite}: its suite passes"
     else
