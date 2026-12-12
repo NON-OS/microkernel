@@ -99,12 +99,12 @@ A red attempt is rewound and the next one is told why (`forge/again.rs`,
 - a Python attribute that hides a method of its class (`forge/shadow.rs`);
 - in Python, a `return` from the `with` block of a resource a thread it
   started still serves; a port that defaults to 0 bound and returned
-  unread; and a name a test imports that the module defines only inside a
-  class or function, with its line
-  (`userland/agent_forge/src/forge/closed.rs`,
-  `userland/agent_forge/src/forge/port.rs`,
-  `userland/agent_forge/src/forge/nested.rs`, each with its tests in
-  `userland/agent_forge_proofs/src/tests/`);
+  unread; a name a test imports that the module defines only inside a
+  class or function, with its line; and a name a written file uses that
+  another written file defines and the first does not import, with the import
+  (`userland/agent_forge/src/forge/closed.rs`, `userland/agent_forge/src/forge/port.rs`,
+  `userland/agent_forge/src/forge/nested.rs`, `userland/agent_forge/src/forge/unimported.rs`,
+  each with its tests in `userland/agent_forge_proofs/src/tests/`);
 - each form of bash in a shell script, with its line and the POSIX form
   to write in its place (`forge/posix.rs`, the forms in
   `forge/posix_rules.rs`): the box runs a strict POSIX `sh`, whose error

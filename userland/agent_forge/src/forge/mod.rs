@@ -75,6 +75,7 @@ mod talk;
 mod tidy;
 mod told;
 mod trace;
+mod unimported;
 mod unraised;
 mod verify;
 
@@ -105,4 +106,5 @@ pub use shadow::shadows;
 pub use spec::write_spec;
 pub use stderr::stderr;
 pub use talk::question;
+pub use unimported::unimported;
 pub use unraised::unraised;
