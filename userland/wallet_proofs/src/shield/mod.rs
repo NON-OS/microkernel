@@ -30,8 +30,14 @@ pub mod landed;
 pub mod landed_held;
 #[path = "../../../capsule_wallet_nonos/src/wallet/shield/pool_amount.rs"]
 pub mod pool_amount;
+#[path = "../../../capsule_wallet_nonos/src/wallet/shield/pool_check.rs"]
+pub mod pool_check;
+#[path = "../../../capsule_wallet_nonos/src/wallet/shield/pool_plan.rs"]
+pub mod pool_plan;
 #[path = "../../../capsule_wallet_nonos/src/wallet/shield/pool_reply.rs"]
 pub mod pool_reply;
+#[path = "../../../capsule_wallet_nonos/src/wallet/shield/pool_units.rs"]
+pub mod pool_units;
 #[path = "../../../capsule_wallet_nonos/src/wallet/shield/pool_view.rs"]
 pub mod pool_view;
 #[path = "../../../capsule_wallet_nonos/src/wallet/shield/scan.rs"]

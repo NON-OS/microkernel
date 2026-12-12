@@ -19,7 +19,7 @@
 use super::broadcast::Purpose;
 use crate::wallet::send::outcome::Broadcast;
 use crate::wallet::send::STAGE_SENT;
-use crate::wallet::state::{State, VIEW_NOX, VIEW_SEND};
+use crate::wallet::state::{State, VIEW_NOX, VIEW_SEND, VIEW_SHIELD};
 
 /// Move the screen the transaction was sent from on.
 pub(super) fn show(state: &mut State, purpose: Purpose, result: Broadcast) {
@@ -42,6 +42,16 @@ pub(super) fn show(state: &mut State, purpose: Purpose, result: Broadcast) {
             /* The step moves on when the receipt says so (`send::follow`). */
             state.stake.draft = None;
             if state.view == VIEW_NOX {
+                state.failure = if went { None } else { core::str::from_utf8(state.status).ok() };
+            }
+        }
+        Purpose::Shield => {
+            /* The next call is reviewed when the receipt says so. */
+            state.shield_ui.flow.draft = None;
+            if !went {
+                state.shield_ui.flow.calls.clear();
+            }
+            if state.view == VIEW_SHIELD {
                 state.failure = if went { None } else { core::str::from_utf8(state.status).ok() };
             }
         }
@@ -68,5 +78,9 @@ pub(super) fn said(purpose: Purpose, result: Broadcast) -> &'static [u8] {
         (Purpose::Stake, Broadcast::Unknown(_)) => b"stake may be sent, following its receipt",
         (Purpose::Unstake, Broadcast::Sent(_)) => b"unstake sent",
         (Purpose::Unstake, Broadcast::Unknown(_)) => b"unstake may be sent, following its receipt",
+        (Purpose::Shield, Broadcast::Sent(_)) => b"sent to the pool, waiting for its receipt",
+        (Purpose::Shield, Broadcast::Unknown(_)) => {
+            b"may be sent to the pool, following its receipt"
+        }
     }
 }

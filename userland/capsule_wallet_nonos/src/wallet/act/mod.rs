@@ -38,6 +38,6 @@ mod step;
 
 pub use action::{running, working, Action};
 pub use broadcast::{broadcast, Purpose};
-pub use review::{review, review_stake};
+pub use review::{review, review_plan, review_stake};
 pub(crate) use review_finish::keccak;
 pub use step::step;

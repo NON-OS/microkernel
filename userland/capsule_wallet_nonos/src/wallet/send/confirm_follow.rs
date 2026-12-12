@@ -45,6 +45,8 @@ pub fn follow(state: &mut State, hash: &[u8; 32], ok: Option<bool>) -> bool {
         (Purpose::Stake, false) => b"stake reverted",
         (Purpose::Unstake, true) => b"position closed",
         (Purpose::Unstake, false) => b"unstake reverted",
+        (Purpose::Shield, true) => b"confirmed on chain",
+        (Purpose::Shield, false) => b"reverted, nothing moved into the pool",
     };
     /* The stake is offered only once the approval it spends is in a block. */
     match (state.broadcast.purpose, ok) {
@@ -53,6 +55,7 @@ pub fn follow(state: &mut State, hash: &[u8; 32], ok: Option<bool>) -> bool {
             state.stake.step = 0;
             crate::wallet::event::stake_clear(state);
         }
+        (Purpose::Shield, ok) => crate::wallet::shield::pool_flow::landed(state, ok),
         _ => {}
     }
     true

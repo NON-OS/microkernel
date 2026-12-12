@@ -69,6 +69,11 @@ pub(super) fn finish(state: &mut State, plan: Plan, ended: Ended) {
             state.failure = None;
             state.scroll = 0;
         }
+        Ok(d) if purpose == Purpose::Shield => {
+            state.shield_ui.flow.draft = Some(d);
+            state.failure = None;
+            state.scroll = 0;
+        }
         Ok(d) => {
             state.stake.draft = Some(d);
             state.failure = None;

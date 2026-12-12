@@ -41,6 +41,7 @@ pub mod shield_log;
 pub mod shield_ui;
 mod shield_ui_consts;
 mod shield_ui_parts;
+mod shield_ui_pool;
 mod shield_ui_spend;
 mod shield_ui_types;
 mod signed_tx;

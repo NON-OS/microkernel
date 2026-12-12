@@ -54,6 +54,14 @@ pub fn review_stake(state: &mut State) -> Result<(), &'static str> {
     begin(state, plan)
 }
 
+/// The same for a call of the shielded pool, already checked by the wallet.
+pub fn review_plan(state: &mut State, plan: Plan) -> Result<(), &'static str> {
+    if super::running(state) {
+        return Ok(());
+    }
+    begin(state, plan)
+}
+
 fn begin(state: &mut State, plan: Plan) -> Result<(), &'static str> {
     if let Some(why) = crate::wallet::send::held_back(state) {
         return Err(why);

@@ -40,6 +40,7 @@ fn op_of(name: &str) -> Option<u16> {
         "scan" => OP_FRESH_ADDRESS,
         "shield fresh" => OP_SHIELD_FROM_FRESH,
         "pool sync" => OP_POOL_SYNC,
+        "pool deposit" => OP_POOL_DEPOSIT,
         _ => return None,
     })
 }

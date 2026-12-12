@@ -74,6 +74,15 @@ and what 0.9.2 does flow by flow is in
   waiting, and whether a withdrawal can go through a bundler: only when
   the pool holds a stake at the EntryPoint (`src/wallet/shield/pool_open.rs`,
   `pool_view.rs`, `pool_amount.rs`, `src/wallet/screen/shield/pool_home.rs`).
+  **Deposit** asks the service for the calls of a payment into a note
+  (`OP_POOL_DEPOSIT`) and trusts none of the answer: the wallet works out
+  the units and the base units from the amount typed (`pool_units.rs`),
+  and signs only one call to the pool carrying exactly that amount in wei,
+  or, for a token, an approval of exactly that amount to the pool and then
+  the payment (`pool_check.rs`). Each call is reviewed on fresh readings
+  like any payment, signed by Confirm, and the next is reviewed only once
+  the receipt of the last says it held (`pool_flow.rs`,
+  `src/wallet/screen/shield/pool_deposit.rs`). The pool takes no fee.
   No network names the pool yet.
 - **Network route.** Every request opens a `Link` on
   `nonos_route_link::Route::for_wallet`, over Nym (`net.socks5`) or Tor

@@ -54,6 +54,7 @@ pub fn apply(state: &mut State, op: u16, body: &str) {
         }
         OP_TAKE_BACK => taken_back(state, body),
         OP_POOL_SYNC => super::pool_open::read_done(state, body),
+        OP_POOL_DEPOSIT => super::pool_flow::planned(state, body),
         _ => {}
     }
 }

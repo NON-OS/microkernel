@@ -62,8 +62,14 @@ mod shield_fixtures;
 mod shield_paste_tests;
 #[path = "shield_pool_amount_tests.rs"]
 mod shield_pool_amount_tests;
+#[path = "shield_pool_check_tests.rs"]
+mod shield_pool_check_tests;
+#[path = "shield_pool_plan_tests.rs"]
+mod shield_pool_plan_tests;
 #[path = "shield_pool_tests.rs"]
 mod shield_pool_tests;
+#[path = "shield_pool_units_tests.rs"]
+mod shield_pool_units_tests;
 #[path = "shield_pool_view_tests.rs"]
 mod shield_pool_view_tests;
 #[path = "shield_typed_tests.rs"]
