@@ -18,10 +18,7 @@
 
 use nonos_app_skeleton::clients::vfs;
 use nonos_libc::{mk_getpid, mk_local_restore};
-
-/// Where the token that restores the decision is kept. It opens nothing on
-/// another machine or under another kernel, so it may sit on the disk.
-pub(super) const TOKEN: &[u8] = b"/nonos/consent/local.token";
+use nonos_policy_proto::setup_record::{consent_token, CONSENT_LEN, CONSENT_PATH};
 
 /// What the disk says about an earlier decision.
 pub enum Restore {
@@ -37,16 +34,13 @@ pub fn restore() -> Restore {
     let settled = !matches!(vfs::store_settled(), Ok(false));
     // One byte past the token, so a longer file fails the 32-byte
     // conversion below rather than giving up its prefix as a token.
-    let raw = match vfs::read_file(mk_getpid(), TOKEN, 33) {
+    let raw = match vfs::read_file(mk_getpid(), CONSENT_PATH, (CONSENT_LEN + 1) as u32) {
         Ok(raw) => raw,
         Err(_) if !settled => return Restore::NotYet,
         Err(_) => return Restore::Known(false),
     };
-    let Ok(token) = <[u8; 32]>::try_from(raw.as_slice()) else {
+    let Some(token) = consent_token(&raw) else {
         return Restore::Known(false);
     };
-    if token == [0u8; 32] {
-        return Restore::Known(false);
-    }
     Restore::Known(mk_local_restore(&token) == 0)
 }

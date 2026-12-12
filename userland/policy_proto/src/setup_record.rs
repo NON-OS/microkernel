@@ -23,6 +23,7 @@
 
 mod answers;
 mod check;
+mod consent;
 mod era;
 mod kept;
 mod layout;
@@ -34,6 +35,7 @@ mod rules;
 
 pub use answers::Answers;
 pub use check::{check, check_record};
+pub use consent::{consent_token, CONSENT_LEN, CONSENT_PATH, CONSENT_STAGED_PATH};
 pub use kept::{Host, Kept, Name, Tier};
 pub use layout::{is_done, ANSWERS_LEN, ANSWERS_PATH, ANSWERS_V1_LEN, ANSWERS_V2_LEN};
 pub use layout::{ANSWERS_V3_LEN, ANSWERS_V4_LEN, ANSWERS_V5_LEN};
