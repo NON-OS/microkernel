@@ -113,9 +113,11 @@ An attempt that fails more tests than an earlier attempt of its task did
 is put aside: the next attempt is told of the earlier one, the nearest so
 far, under a line that says so (`forge/nearest.rs`; `nearest_tests.rs`).
 The count is the lines of the report that open with `FAIL` or `not ok`;
-a report that names no test changes nothing, and so does a report of a
-file that does not parse: no test ran that code, so it is told of its own
-error and never becomes the nearest. The nearest is kept in
+a report that names no test changes nothing, and so do a report of a
+file that does not parse and one whose tests never reached the code (an
+import that failed, a file the runner could not load: `check/outcome.rs`,
+`unreached`): no test ran that code, so it is told of its own error and
+never becomes the nearest. The nearest is kept in
 `told/<task>.near` in the folder of the run, so a resumed run goes on
 from the same one.
 
