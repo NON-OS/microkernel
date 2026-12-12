@@ -27,8 +27,9 @@
 //! A hunk applies only where its search lines occur exactly once in the
 //! file as the hunks before it left it, as whole lines (`shift`), so an edit never lands where the
 //! model did not mean; one that does not is no edit, and the file stays as
-//! it was. Writing a changed function this way costs its lines, not the
-//! those of file.
+//! it was. Writing a changed function this way costs its lines, not
+//! those of the file. A hunk whose `>>>>>>> REPLACE` line is missing ends
+//! where the next hunk opens or its fence closes.
 
 use super::shift::place;
 
@@ -77,10 +78,18 @@ fn hunks(body: &[&str]) -> Vec<(String, String)> {
     let mut i = 0;
     while let Some(s) = (i..body.len()).find(|k| body[*k].trim_end() == SEARCH) {
         let Some(m) = (s + 1..body.len()).find(|k| body[*k].trim_end() == SPLIT) else { break };
-        let Some(e) = (m + 1..body.len()).find(|k| body[*k].trim_end() == REPLACE) else { break };
+        // A hunk left open ends where the next opens or the fence closes,
+        // its blank lines at the end not taken as lines it writes.
+        let next = (m + 1..body.len()).find(|k| body[*k].trim_end() == SEARCH);
+        let next = next.unwrap_or(body.len());
+        let shut = (m + 1..next).find(|k| body[*k].trim_end() == REPLACE);
+        let mut e = shut.unwrap_or(next);
+        while shut.is_none() && e > m + 1 && body[e - 1].trim().is_empty() {
+            e -= 1;
+        }
         let joined = |part: &[&str]| part.iter().map(|l| format!("{l}\n")).collect::<String>();
         out.push((joined(&body[s + 1..m]), joined(&body[m + 1..e])));
-        i = e + 1;
+        i = next;
     }
     out
 }
