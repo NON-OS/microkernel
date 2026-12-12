@@ -21,7 +21,9 @@ release seal never reads it. The vfs DrivePackages (bit 48), for /pkg, and
 the DriveModels of engine.tide (bit 49), for the models drive, until the release
 trust set is sealed again with them; and the LocalSign of the Terminal (bit 33)
 and ProcessSpawn (bit 44), for `nonos dev build` and `nonos dev run`, which a
-release terminal never holds (test_terminal_dev_caps.py)."""
+release terminal never holds (test_terminal_dev_caps.py); and the
+ThreadRedirect of libc-test (bit 50, ADR 0002), which no release image grants
+(scripts/check_thread_redirect_cap.py)."""
 
 import json
 import sys
@@ -36,8 +38,10 @@ from nonos_seal import capsules  # noqa: E402
 DRIVE_PACKAGES = 1 << 48
 DRIVE_MODELS = 1 << 49
 LOCAL_SIGN, PROCESS_SPAWN = 1 << 33, 1 << 44
+THREAD_REDIRECT = 1 << 50
 # Each capsule a development seal grants more, and what.
-DEV_CAPS = {"vfs": DRIVE_PACKAGES, "tide": DRIVE_MODELS, "terminal": LOCAL_SIGN | PROCESS_SPAWN}
+DEV_CAPS = {"vfs": DRIVE_PACKAGES, "tide": DRIVE_MODELS, "terminal": LOCAL_SIGN | PROCESS_SPAWN,
+            "libc-test": THREAD_REDIRECT}
 
 
 def sealed(development):
