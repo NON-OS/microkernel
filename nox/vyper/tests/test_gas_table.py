@@ -22,6 +22,7 @@ from eth_hash.auto import keccak
 
 from gas_kit import N, Gas, bond_and_registry
 from jury_kit import mine_with_hashes
+from mix_kit import proved
 from test_channels import NONE, PAYER, RECLAIM
 from test_nox_access import ESCROWED, PAID, TAG_BOUNTY, TAG_VAULT, listed, pay
 from test_nox_deploy import FEE, STAKE, deploy, op
@@ -76,7 +77,7 @@ def bounty_and_jury(g, k, mids, poster=None):
                         [keccak(b"NONOS.nox.jury.v1"), boa.env.evm.patch.chain_id,
                          k.jury.address, 1, bid, 0]))
     mine_with_hashes(6)
-    g(poster, k.jury, "draw", jid)
+    proved(k.jury.panelOf(jid)[5], lambda hd: g(poster, k.jury, "draw", jid, hd))
     jurors = list(k.jury.panelOf(jid)[10])
     who = {m: op(k, mids.index(m)) for m in jurors}
     salt = b"\x07" * 32

@@ -16,6 +16,7 @@ from eth_hash.auto import keccak
 from bond_kit import MIN_BOND
 from jury_kit import mine_with_hashes
 from test_nox_deploy import DAY, FEE, STAKE, deploy, op
+from mix_kit import draw as mix_draw
 
 EPOCH = 7200
 ZERO = b"\x00" * 32
@@ -81,7 +82,7 @@ def open_panel(k, subject, exclude=()):
 def predicted(k, jid):
     """The seats a draw now would give, without drawing."""
     with boa.env.anchor():
-        k.jury.draw(jid)
+        mix_draw(k.jury, jid)
         return list(k.jury.panelOf(jid)[10])
 
 
@@ -96,7 +97,7 @@ def test_an_exit_after_the_seed_leaves_the_seats():
     want = predicted(k, jid)
     with boa.env.prank(k.b.ownerOf(want[0])):
         k.b.requestExit(want[0])
-    k.jury.draw(jid)
+    mix_draw(k.jury, jid)
     assert seats(k, jid) == want
 
 
@@ -106,7 +107,7 @@ def test_a_warm_after_the_seed_leaves_the_seats():
     mine_with_hashes(6)
     want = predicted(k, jid)
     k.b.warm(mids[N - 1])
-    k.jury.draw(jid)
+    mix_draw(k.jury, jid)
     assert seats(k, jid) == want
 
 
@@ -121,7 +122,7 @@ def test_a_forfeit_resolved_after_the_seed_leaves_the_seats():
     k, mids = ready(last=MIN_BOND, bond=MIN_BOND)
     first = open_panel(k, b"\x03" * 32)
     mine_with_hashes(6)
-    k.jury.draw(first)
+    mix_draw(k.jury, first)
     jurors = seats(k, first)
     salt = b"\x07" * 32
     # Two jurors vote; with fewer than three reveals the resolve settles the
@@ -148,7 +149,7 @@ def test_a_forfeit_resolved_after_the_seed_leaves_the_seats():
     moved = owner_of_point(k, mids, h, {m: seat for m in jurors[2:]})[0]
     assert moved != want[0]
     k.jury.resolve(first)
-    k.jury.draw(second)
+    mix_draw(k.jury, second)
     assert seats(k, second) == want
 
 
@@ -157,13 +158,13 @@ def test_a_draw_past_its_epoch_moves_its_draw_block():
     into_fresh_epoch(EPOCH - 20)
     jid = open_panel(k, b"\x05" * 32)
     mine_with_hashes(30)
-    k.jury.draw(jid)
+    mix_draw(k.jury, jid)
     p = k.jury.panelOf(jid)
     assert p[2] == 1 and p[3] == 0, "still open, nobody seated"
     assert p[5] // EPOCH == boa.env.evm.patch.block_number // EPOCH
     assert k.jury.queueHead() == 0
     mine_with_hashes(6)
-    k.jury.draw(jid)
+    mix_draw(k.jury, jid)
     assert k.jury.panelOf(jid)[3] == 5 and k.jury.queueHead() == 1
 
 
@@ -189,8 +190,8 @@ def test_panels_draw_in_order_and_a_failing_head_does_not_stall():
             k.b.requestExit(m)
     mine_with_hashes(6)
     with boa.reverts("not first"):
-        k.jury.draw(later)
-    k.jury.draw(short)
+        mix_draw(k.jury, later)
+    mix_draw(k.jury, short)
     assert k.jury.panelOf(short)[2] == 4, "failed: short of the drawable floor"
-    k.jury.draw(later)
+    mix_draw(k.jury, later)
     assert k.jury.panelOf(later)[3] == 5

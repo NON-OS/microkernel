@@ -51,7 +51,7 @@ cost depends on state.
 | NoxWorkSettlement | `post` | 284,080 | 9,600 | 296,620 |
 | NoxWorkSettlement | `claimBounty` | 170,444 | 0 | 195,872 |
 | NoxWorkSettlement | `openVault` | 362,390 | 0 | 384,990 |
-| NoxJury | `draw` | 880,162 | 0 | 901,738 |
+| NoxJury | `draw` | 895,878 | 0 | 924,446 |
 | NoxJury | `commitVote` | 89,296 | 0 | 111,884 |
 | NoxJury | `revealVote` | 109,839 | 0 | 132,579 |
 | NoxJury | `resolve` | 298,671 | 0 | 320,247 |

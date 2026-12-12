@@ -121,11 +121,11 @@ anvil --port 8547 --chain-id 31337 --fork-url "$RPC_URL"
 python3 -I tools/deploy_rehearsal.py http://127.0.0.1:8547 rehearsal/ [CONFIG.json]
 ```
 
-Run on 2026-12-11 on a fork of mainnet at block 26,608,901, with the
+Run on 2026-12-12 on a fork of mainnet at block 26,613,937, with the
 devnet values and a stand-in deployer and team: `plan` passed against the
 live $NOX; `before` found the deployer at nonce 0 and the thirteen
 addresses empty; the thirteen creations landed at their planned
-addresses, one a block, for 33,401,243 gas; `after` passed its 45 checks
+addresses, one a block, for 34,299,127 gas; `after` passed its 45 checks
 and returned thirteen pins, each the keccak-256 of the code the node
 returns. With the mainnet `CONFIG.json` the same run gives the mainnet
 addresses before anything is sent. `nox/vyper/tests/test_deploy_rehearsal.py`
@@ -134,7 +134,7 @@ repeats it at the devnet fork block (`nox/vyper/docs/release-check.md`).
 ## Checklist
 
 - [ ] Every NOX row of the 0.9.4 privacy page passed; E-10 decided.
-- [ ] Each row of "Open before deployment" in `nox/vyper/docs/review/README.md` decided: the seed of the jury draw (J10, High) and of the audit (T1) first.
+- [ ] Each row of "Open before deployment" in `nox/vyper/docs/review/README.md` decided or accepted as stated.
 - [ ] `CONFIG.json` holds the decided values; no treasury.
 - [ ] Fresh deployer, funded for about 34 million gas.
 - [ ] `plan` passed; `PLAN.json`, `DOSSIER.txt` and `send/` kept with the commit.

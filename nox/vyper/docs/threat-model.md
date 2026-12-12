@@ -104,14 +104,12 @@ compiled ABI.
 - The STARK verifier proves 78 bits, below the 100 required of anything
   that moves funds (`grep -n BITS src/NoxV4Verifier.vy`); `RELEASES_FUNDS`
   is False and no contract calls it.
-- The jury seed is the hash of the draw block, and whoever builds that
-  block, or buys it, can try hashes for free and seat its own machines
-  (review J10, High, open): with one share in ten of the draw weight a
-  party needs about 117 tries to hold three seats of five. Until the
-  seed changes, a party that can build or buy the draw block of a
-  panel decides it, and with three more machines its appeal; the
-  honest majority below does not hold against it.
-  `tests/test_jury_draw_grind.py`.
+- The jury seed is the RANDAO mix of the draw block, proved by its
+  header, which the builder of the block cannot choose (review J10,
+  fixed; the audit seed likewise, T1). If no one draws with a proof for
+  128 blocks the hash of the draw block seeds it instead, and a party
+  that built that block and kept every proof out that long seats its
+  own machines. `tests/test_jury_draw_grind.py`.
 - A party holding most of the machines with draw weight decides juries.
   The per-machine draw cap (review J2) makes weight follow machines rather
   than bond; a party that splits its bond across machines with no genuine

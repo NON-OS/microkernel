@@ -15,6 +15,7 @@ from eth_hash.auto import keccak
 from bond_kit import MIN_BOND, POSTURE
 from jury_kit import mine_with_hashes
 from test_nox_deploy import DAY, FEE, JN, STAKE, deploy, feed, op, starve
+from mix_kit import draw as mix_draw
 
 ZERO = b"\x00" * 32
 NEW = b"\x22" * 32
@@ -65,7 +66,7 @@ def test_repeated_challenges_keep_the_machines_active_and_each_costs_its_fee():
         assert all(k.b.isActive(m) for m in mids[:9])
         locked = starve(k, mids[9:15])
         mine_with_hashes(6)
-        k.jury.draw(jid)
+        mix_draw(k.jury, jid)
         feed(k, locked)
         cid = keccak(encode(["bytes32", "bytes32"], [anchor, release]))
         assert k.reg.claimOf(cid)[2] == 1, "the failed jury reopened the claim"

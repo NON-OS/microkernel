@@ -17,6 +17,7 @@ from eth_hash.auto import keccak
 from bond_kit import MIN_BOND
 from jury_kit import mine_with_hashes
 from test_nox_deploy import DAY, FEE, JN, STAKE, deploy, feed, op, starve
+from mix_kit import draw as mix_draw
 
 ZERO = b"\x00" * 32
 
@@ -55,7 +56,7 @@ def test_a_claim_whose_jury_failed_is_challenged_again_one_jury_at_a_time():
         juries.append(jid)
         locked = starve(k, mids[9:15])
         mine_with_hashes(6)
-        k.jury.draw(jid)
+        mix_draw(k.jury, jid)
         feed(k, locked)
         assert k.jury.panelOf(jid)[2] == 4, "the jury failed"
         assert k.reg.claimOf(cid)[2] == 1, "the claim reopened"

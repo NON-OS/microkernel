@@ -31,9 +31,9 @@ pub(super) const BOND: [u8; 32] =
 pub(super) const SETTLEMENT: [u8; 32] =
     crate::hex::hex32("42649a954c1fcada1ca12b71989e20c96f4fd26d99238ec7ec32a019b0daef26");
 
-/// NoxJury at 0x5fc8d32690cc91d4c39d9d3abcbd16989f875707: 17570 bytes.
+/// NoxJury at 0x5fc8d32690cc91d4c39d9d3abcbd16989f875707: 19660 bytes.
 pub(super) const JURY: [u8; 32] =
-    crate::hex::hex32("53cb31f64a19e542a401245da16bcfe9cd268a5c4e155aad266e6c25b2182a66");
+    crate::hex::hex32("7c4483b5649ba8fa777a21306c1d1a078b7cd101c31acf60c79cbd59e278f99b");
 
 /// NoxReleaseRegistry at 0x0165878a594ca255338adfa4d48449f69242eb8f: 9873 bytes.
 pub(super) const REGISTRY: [u8; 32] =
@@ -55,6 +55,6 @@ pub(super) const LISTINGS: [u8; 32] =
 pub(super) const ANCHOR: [u8; 32] =
     crate::hex::hex32("ae793b3f43f192958530421dcbb2989025c3fa6c9c8d5f11e8899714d112de38");
 
-/// NoxTpmChallenge at 0xa51c1fc2f0d1a1b8494ed1fe312d7c3a78ed91c0: 6224 bytes.
+/// NoxTpmChallenge at 0xa51c1fc2f0d1a1b8494ed1fe312d7c3a78ed91c0: 8305 bytes.
 pub(super) const TPM: [u8; 32] =
-    crate::hex::hex32("9e8ce3f3b6fbe734163e46a0614ec5562c8fc436c33a72de699a9c80175505b7");
+    crate::hex::hex32("c246df9ac57c02cc12b9800541eee87889a1f67bd69a10132ee89f71098bdc64");

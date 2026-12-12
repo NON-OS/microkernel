@@ -15,6 +15,7 @@ from hypothesis import HealthCheck, given, settings, strategies as st
 from conftest import fund, load, nox_load
 from jury_kit import DAY, SEAT, build_court, mine_with_hashes, outcome_spec, vote_all
 from market import SRC
+from mix_kit import draw as mix_draw
 
 SUBJECT = b"\x05" * 32
 
@@ -27,7 +28,7 @@ def court(token):
 def drawn(court):
     jid = court.sink.open_panel(1, SUBJECT, [])
     mine_with_hashes(6)
-    court.jury.draw(jid)
+    mix_draw(court.jury, jid)
     return jid
 
 
@@ -47,9 +48,9 @@ def test_only_paired_opener(court):
 def test_draw_seats_five_distinct_and_locks(court):
     jid = court.sink.open_panel(1, SUBJECT, [court.machines[0][0]])
     with boa.reverts("too early"):
-        court.jury.draw(jid)
+        mix_draw(court.jury, jid)
     mine_with_hashes(6)
-    court.jury.draw(jid)
+    mix_draw(court.jury, jid)
     p = court.jury.panelOf(jid)
     jurors = list(p[10])
     assert p[2] == 2 and len(set(jurors)) == 5 and court.machines[0][0] not in jurors
@@ -83,7 +84,7 @@ def test_no_quorum_redraws_then_fails(court):
     p = court.jury.panelOf(jid)
     assert p[2] == 1 and p[1] == 1 and p[3] == 0
     mine_with_hashes(6)
-    court.jury.draw(jid)
+    mix_draw(court.jury, jid)
     vote_all(court, jid, [1, 1, 1, 1, 1], reveal={0})
     boa.env.time_travel(seconds=2 * DAY)
     court.jury.resolve(jid)
@@ -100,7 +101,7 @@ def test_appeal(court, reverse):
     with boa.env.prank(appellant):
         aid = court.jury.appeal(jid)
     mine_with_hashes(6)
-    court.jury.draw(aid)
+    mix_draw(court.jury, aid)
     assert not set(court.jury.panelOf(aid)[10]) & set(first)
     final = 2 if reverse else 3
     vote_all(court, aid, [final] * 5)

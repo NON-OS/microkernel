@@ -13,6 +13,7 @@
 
 import jury_state
 import jury_draw
+import block_mix
 import jury_seats
 from . import IVerdictSink
 
@@ -39,18 +40,23 @@ event Decided:
 
 @external
 @nonreentrant
-def draw(jid: bytes32):
+def draw(jid: bytes32, header: Bytes[block_mix.MAX_HEADER] = b""):
     """
     @notice Draws five jurors for the oldest panel waiting, after its draw
             block and in the epoch of that block, on the draw weights of the
-            epoch start. Past that epoch, or once the block hash is gone, the
+            epoch start. The seed is the mix of the draw block, proved by its
+            header, for PROOF_BLOCKS after it, and its hash, with no header,
+            after that. Past that epoch, or once the block hash is gone, the
             draw block moves forward instead. A panel that cannot seat five
             jurors fails, and the next panel waiting may then be drawn.
     @param jid The panel id.
+    @param header The RLP header of the draw block, or empty after
+           PROOF_BLOCKS.
     @dev Reverts if the panel is not the oldest waiting, is unknown or not
-         open, or if its draw block has not passed.
+         open, if its draw block has not passed, if the header is missing or
+         wrong up to PROOF_BLOCKS, or is given after.
     """
-    if jury_draw._draw(jid) == jury_draw.SHORT:
+    if jury_draw._draw(jid, header) == jury_draw.SHORT:
         self._fail(jid)
 
 

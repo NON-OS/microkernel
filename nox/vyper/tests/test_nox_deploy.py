@@ -25,6 +25,7 @@ from conftest import SRC, load, nox_load
 from jury_kit import mine_with_hashes
 from market import JURY_FEE, next_address
 from test_bond_tpm import quote
+from mix_kit import draw as mix_draw
 
 DAY = 86400
 N = 10
@@ -134,7 +135,7 @@ def test_the_four_contracts_work_together():
         k.token.approve(k.reg.address, FEE + STAKE)
         jid = k.reg.challenge(a3, r3)
     mine_with_hashes(6)
-    k.jury.draw(jid)
+    mix_draw(k.jury, jid)
     jurors = list(k.jury.panelOf(jid)[10])
     assert len(set(jurors)) == 5 and not set(jurors) & {mids[4], mids[5], mids[6]}
     salt = b"\x07" * 32

@@ -19,7 +19,7 @@ of challenges per machine, the machine of each open jury, `held`,
 | Function | Caller | Effect |
 |---|---|---|
 | `challenge(machineId) -> bytes32` | anyone | While the bond reports enough machines for a jury (`juryReady`), for a machine with bond and no open challenge, pulls `juryFee` and opens a jury of subject kind 6 on `keccak256(abi_encode(machineId, n))` for its n-th challenge (at most 2^32), excluding the machine. |
-| `audit() -> bytes32` | anyone | Once per epoch of 7,200 blocks, in the 256 blocks after its first block, opens a challenge with no fee on the machine `NoxMachineBond.sample` draws by draw weight for `keccak256(abi_encode(keccak256("NONOS.nox.audit.v1"), blockhash(first block), epoch))`, with the caller as challenger. |
+| `audit(header) -> bytes32` | anyone | Once per epoch of 7,200 blocks, in the 256 blocks after its first block, opens a challenge with no fee on the machine `NoxMachineBond.sample` draws by draw weight for `keccak256(abi_encode(keccak256("NONOS.nox.audit.v1"), seed(first block), epoch))`, with the caller as challenger. `seed` is that of the jury draw (`block_mix.vy`): the mix of the block from `header` up to 128 blocks after it, its hash with `header` empty after that. |
 | `onVerdict(juryId, outcome, failed, winners)` | jury | Applies the verdict, below. |
 | `withdrawCredit(to)` | credit holder | Sends all the credit of the caller. |
 

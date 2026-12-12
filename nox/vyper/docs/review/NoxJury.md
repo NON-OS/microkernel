@@ -27,7 +27,7 @@ client contracts.
 | Function | Caller | Effect |
 |---|---|---|
 | `open(kind, subject, exclude)` | a paired client only | panel opened and queued; draw block fixed 5 blocks ahead, inside one bond epoch |
-| `draw(jid)` | anyone, after the draw block, for the oldest panel queued | in the epoch of the draw block: five distinct machines drawable at the epoch start seated, or the jury fails; past that epoch or 256 blocks, the draw block moves |
+| `draw(jid, header)` | anyone, after the draw block, for the oldest panel queued | seeded by the mix of the draw block, proved by `header`, or after 128 blocks by its hash; in the epoch of the draw block: five distinct machines drawable at the epoch start seated, or the jury fails; past that epoch or 256 blocks, the draw block moves |
 | `juryReady`, `drawCount` | views | whether new jury work may start: at least 25 machines with draw weight |
 | `commitVote`, `revealVote` | the operator of a seated machine | commit before `commitEnd`, reveal in [commitEnd, revealEnd) |
 | `resolve(jid)` | anyone, after `revealEnd` or once all five revealed | verdict by bit majority of 3; under 3 reveals redraws once, then fails |
@@ -144,9 +144,10 @@ Tests: `test_majority_verdict_and_forfeit`,
 When the draw block is more than 256 blocks old, or the bond epoch of
 the draw block has ended, the draw block moves forward. A party that
 dislikes the coming draw can only re-roll it if no one, including the
-other party, calls `draw` in that time. The proposer of the draw block
-can withhold it, and its builder can choose among block contents to
-pick its hash; J10 states what that lever is worth.
+other party, calls `draw` in that time. The seed is the mix of the
+draw block, which its builder cannot choose (J10); the proposer of the
+slot before it can withhold its block, one bit at the cost of that
+block.
 
 ### J6 (Note) Votes
 
@@ -172,11 +173,11 @@ Only the clients fixed at construction may open a panel
 make only a static call to the bond. The verdict callback goes to the
 client that opened the panel and to no other address.
 
-### J10 (High, open) The builder of the draw block seats the jury
+### J10 (High, fixed) The builder of the draw block seated the jury
 
 Found when the audit seed of the TPM challenge (its T1) was bounded: the
-same lever holds here, and a panel decides more than an audit. The seed
-is `blockhash(drawBlock)`, five blocks after the panel opened, and the
+same lever held here, and a panel decides more than an audit. The seed
+was `blockhash(drawBlock)`, five blocks after the panel opened, and the
 weights it lands on are fixed when the epoch began. Whoever builds the
 draw block, or wins its auction, computes the panel of every candidate
 hash off chain (any free header byte gives a new one) and publishes one
@@ -199,31 +200,48 @@ party slashes and takes half of as challenger, with the seat locks of
 the honest jurors it outvoted. An appeal excludes the jurors of the
 first panel and draws from a new draw block, which the party can buy
 again, so three more machines decide the appeal.
-`test_the_builder_of_the_draw_block_seats_three_and_slashes`
-(`tests/test_jury_draw_grind.py`, on the real bond, jury and TPM
-challenge) does it with three machines of 28 in under 1,000 tries; the
-hash the chain gives leaves the party a minority
-(`test_the_chain_hash_leaves_the_party_a_minority`).
+Fix (`block_mix.vy`): the seed is the RANDAO mix of the draw block
+(`prevrandao`, field 13 of its header), proved by the caller of
+`draw(jid, header)` with the RLP header of the block, which must hash to
+`blockhash(drawBlock)`, be one whole list and carry a zero difficulty.
+The builder of the block cannot choose the mix; the proposer of the slot
+before it can only withhold its block, one bit at the cost of that
+block. For `PROOF_BLOCKS` (128) after the draw block only a proof seeds
+the draw; after that only the hash does, with no header, so no caller
+picks between two seeds, and a fork that changes how a block hash is
+formed delays each draw by 128 blocks instead of stopping every jury.
+On the real bond, jury and TPM challenge (`tests/test_jury_draw_grind.py`):
 
-A fix needs a seed the builder cannot choose. The `prevrandao` of the
-draw block, proved by the caller of `draw` with the RLP header of that
-block checked against `blockhash`, leaves only the proposer of the block
-before it a lever, one bit at the cost of its block. Its price is a
-dependence on the header encoding: a fork that changes how a block hash
-is formed would stop every draw, and with it every jury, since the
-contract has no setter. The same choice is open for the audit seed
-([the audit seed](tpm-audit-seed.md)). Not applied: a decision before
-deployment.
+- the builder grinds a header whose hash would seat three of its
+  machines, in under 1,000 tries, and the draw seats the panel of the
+  mix; the genuine machine stands
+  (`test_the_builder_grinds_the_hash_and_the_mix_seats_the_jury`);
+- eight headers with eight hashes seat one panel
+  (`test_every_header_the_builder_can_build_seats_the_same_panel`);
+- no hash seed while a proof is due, and no proof after
+  (`test_no_hash_seed_while_a_proof_is_due_and_no_proof_after`).
+
+What is left: a party that keeps every proof out of 128 blocks, by
+censorship or because no one draws, seats its panel with the ground hash
+(`test_a_party_that_keeps_out_every_proof_seats_its_panel`). Any machine,
+the accused and every juror among them, can draw with a proof from the
+first block after the draw block. `tests/test_block_mix.py` holds the
+parse to an independent RLP decoder, and to headers anvil mines from
+Cancun to Osaka and mainnet headers read through a fork; each of seven
+mutations of `block_mix.vy` fails a test.
 
 ## Open
 
-- J10: the seed of the draw, a decision before deployment. Until it is
-  made, the honest majority that J2 rests on does not hold against a
-  party that can build or buy the draw block.
+- None of the draw. The residual above is a stated assumption: some
+  party draws with a proof within 128 blocks.
 
 ## Residual assumptions
 
 - The EVM blockhash rule (256 blocks) and keccak-256 as specified.
+- A block hash is the keccak of the RLP header, and the mix is field 13
+  of it, as from London to Osaka; if that changes, draws wait 128 blocks
+  for the hash seed.
+- Some party draws with a proof within 128 blocks of a draw block.
 - The bond implements `seat`, `forfeit` and the draw tree as its own
   review states.
 - A majority of bonded stake is genuine machines with honest jurors

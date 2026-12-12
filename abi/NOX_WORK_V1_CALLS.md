@@ -103,6 +103,7 @@ Its calls, events, structs, fees and pools are on
     open(uint8 subjectKind, bytes32 subjectId, bytes32[] exclude)
          -> bytes32 juryId                      [settlement, client] 0x15e2331c
     draw(bytes32 juryId)                                            0x629374ab
+    draw(bytes32 juryId, bytes header)                              0xa0f78c76
     commitVote(bytes32 juryId, bytes32 machineId, bytes32 commit)
                                                     [operator]      0xce5470d7
     revealVote(bytes32 juryId, bytes32 machineId, uint256 vote, bytes32 salt)
@@ -222,6 +223,7 @@ Claim state: 0 unclaimed, 1 open, 2 challenged, 3 refuted, 4 upheld.
 
     challenge(bytes32 machineId) -> bytes32 juryId                 0xcffd46dc
     audit() -> bytes32 juryId                                      0x1ddc0ef0
+    audit(bytes header) -> bytes32 juryId                          0xec01413d
     onVerdict(bytes32 juryId, uint256 outcome, bool failed,
               address[] winners)                    [jury]          0x9d96e0df
     withdrawCredit(address to)                                      0x6c8cc9d9

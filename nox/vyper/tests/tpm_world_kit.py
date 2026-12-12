@@ -17,6 +17,7 @@ from bond_kit import (ANCHOR, CAP_CEILING, CAP_START, MIN_BOND, RELEASE_SET, Kit
 from conftest import SRC, load, nox_load
 from market import next_address
 from test_bond_tpm import quote
+from mix_kit import draw as mix_draw
 
 FEE = MIN_BOND // 20
 DAY = 86400
@@ -125,11 +126,11 @@ class World(Kit):
 
     def draw(self, jid):
         self.travel(blocks=7)
-        self.j.draw(jid)
+        mix_draw(self.j, jid)
         p = self.j.panelOf(jid)
         if p[2] != 2:  # the draw block moved to the next epoch
             self.travel(blocks=7)
-            self.j.draw(jid)
+            mix_draw(self.j, jid)
             p = self.j.panelOf(jid)
         assert p[2] == 2, "not drawn"
         return [bytes(m) for m in p[10]]
