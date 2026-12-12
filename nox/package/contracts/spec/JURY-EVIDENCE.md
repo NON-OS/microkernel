@@ -32,6 +32,17 @@ juror checks the ciphertext against `vaultHash` and the commitment, decrypts
 it, runs the tests against the solution of each claim in claim order, and sets
 bit i when claim i passes. The earliest set bit wins.
 
+## Sealed proof bounties (kind 5)
+
+The vault is the one above, its key wrapped to each juror
+([PROOF-BOUNTY.md](PROOF-BOUNTY.md), Sealed tests). A `proofHash` is the
+SHA-256 of the solution of the claimant. A juror sets bit 7 alone when its
+wrap does not open, when the vault does not match `vaultCommit`, or when
+the seal or the vault is still missing as its commit window closes; clears
+bit i for a claim not revealed, not served or not hashing to its
+`proofHash`; and commits nothing with no seal key of its own or a test run
+it cannot finish (`userland/nonos_nox_work/src/jury_judge.rs`).
+
 ## Escrowed orders (kind 2)
 
 The contract does not interpret a listing `contentHash`. The seller
