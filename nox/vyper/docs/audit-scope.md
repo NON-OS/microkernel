@@ -109,8 +109,9 @@ Also in scope:
 - The kernel, the TPM firmware, the Rust prover and verifier, and the
   wallet. The OS encoder of bond calls
   (`userland/nonos_nox_work/src/bond_calls.rs`) is held to the compiled
-  ABI by `tests/test_bond_calls.py`, and its jury calls and seed plan
+  ABI by `tests/test_bond_calls.py`, its jury calls and seed plan
   (`jury_calls.rs`, `jury_plan.rs`) and header encoder
   (`userland/nonos_eth_rpc/src/block_header.rs`) by `tests/test_jury_calls.py`
-  and `tests/test_block_mix.py`.
+  and `tests/test_block_mix.py`, and its juror step and panel reader
+  (`jury_step.rs`, `jury_view.rs`) by `tests/test_jury_step.py`.
 - Front ends, RPC providers and the chain itself.
