@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A paid install on NoxWorkSettlement, bought by the meter with its own
 //! key: approve the settlement for exactly the price, then buy, at the
-//! the next two nonces of meter. Refused for a zero price (a zero NOX approve
+//! next two nonces of the meter. Refused for a zero price (a zero NOX approve
 //! reverts on V3_1), and, as NoGas, for fees outside the caps of the config or
 //! ETH short of gas for both.
 

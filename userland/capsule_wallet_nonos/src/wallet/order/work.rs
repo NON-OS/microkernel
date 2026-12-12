@@ -16,7 +16,7 @@
 /*
  * A listing sold under the Work mode (nox/package/contracts/spec/
  * INSTALL-GATE.md): bought once, outright, on NoxWorkSettlement, by the
- * the BUY of meter. The bond of the commerce block id is that of the work listing.
+ * BUY of the meter. The bond id of the commerce block is the work listing id.
  */
 
 use nonos_payment_proto::BuyStart;
