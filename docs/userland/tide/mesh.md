@@ -125,7 +125,12 @@ time one layer takes it, and how many layers it has room for
 (`userland/tide_mesh/src/split.rs`). Of the splits both have room for, the
 one with the shortest pass is taken, so the faster machine takes as many
 layers as it holds; a model the two cannot hold between them has no split
-(`userland/tide_mesh/src/tests/splits.rs`).
+(`userland/tide_mesh/src/tests/splits.rs`). A machine measures both
+itself (`userland/tide_engine/src/engine/measure.rs`): `layer_ns` times a
+pass of one token through every layer, the fewest of its tries over the
+count of the layers, and `room` counts the layers its free bytes hold, each
+at the largest layer of the model, routed experts included, with the cache
+`cache_bytes` gives it (`userland/tide_engine_proofs/src/tests/mesh_measure.rs`).
 
 ## Backups to each other
 
@@ -158,8 +163,8 @@ a row, and a shelf keeps no more than its room.
 - A transport: no capsule sends these messages over a NIC yet, and nothing
   has run on two booted machines.
 - The console side: showing the code and reading it typed.
-- For a split model: the measuring of a machine by itself, a cache kept
-  on each machine for its own layers (the proof runs both spans over one
-  cache), and a run on two machines.
+- For a split model: a caller that measures each machine as it pairs, a
+  cache kept on each machine for its own layers (the proof runs both spans
+  over one cache), and a run on two machines.
 - For backups: where the owner key is kept, what is backed up and when,
   and a shelf kept on disk; the shelf is held in memory.

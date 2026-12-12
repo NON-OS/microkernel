@@ -29,6 +29,7 @@ mod finish;
 mod hibernate;
 mod keep;
 mod leave;
+mod measure;
 mod memo;
 mod moved;
 mod moved_read;
@@ -49,6 +50,7 @@ mod verdict;
 mod wave_plan;
 
 pub use hibernate::Vault;
+pub use measure::{cache_bytes, layer_bytes, layer_ns, room};
 pub use owned::{Held, Riding};
 pub use prefix::Prefix;
 pub use record::{replay, ReplayError};
