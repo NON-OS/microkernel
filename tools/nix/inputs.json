@@ -5041,6 +5041,7 @@
  "userland/capsule_nox_settle": {
   "exclude": [
    "userland/nonos_eth_rpc/fuzz",
+   "userland/nonos_nox_meter/fuzz",
    "userland/settle_proto/fuzz"
   ],
   "include": [
@@ -5149,6 +5150,7 @@
   "exclude": [
    "userland/market_proto/fuzz",
    "userland/nonos_eth_rpc/fuzz",
+   "userland/nonos_nox_meter/fuzz",
    "userland/settle_proto/fuzz"
   ],
   "include": [
@@ -10369,6 +10371,7 @@
  "userland/nonos_nox_meter": {
   "exclude": [
    "userland/nonos_eth_rpc/fuzz",
+   "userland/nonos_nox_meter/fuzz",
    "userland/settle_proto/fuzz"
   ],
   "include": [
@@ -11175,6 +11178,7 @@
  "userland/payment_proofs": {
   "exclude": [
    "userland/nonos_eth_rpc/fuzz",
+   "userland/nonos_nox_meter/fuzz",
    "userland/settle_proto/fuzz"
   ],
   "include": [

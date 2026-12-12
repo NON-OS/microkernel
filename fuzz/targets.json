@@ -689,6 +689,10 @@
     {
       "crate": "userland/settle_proto",
       "target": "replies"
+    },
+    {
+      "crate": "userland/nonos_nox_meter",
+      "target": "state"
     }
   ],
   "not_in_ci": [
