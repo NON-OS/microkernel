@@ -23,7 +23,7 @@ use nonos_lock::roots_wire::{Handed, ROOTS_MAX};
 
 use super::disk::Disk;
 use super::say::say;
-use crate::state::roots::{carried, find, step, words, Boot, Step};
+use crate::state::roots::{carried, find, step, toast, words, Boot, Step};
 use crate::state::Context;
 
 pub(super) fn hand(ctx: &mut Context) {
@@ -33,7 +33,7 @@ pub(super) fn hand(ctx: &mut Context) {
         Step::Quiet => ctx.roots.pace().quiet(),
         Step::Withhold(why) => {
             ctx.roots.withhold();
-            say(ctx, words::withheld(why), Some(words::SHUT));
+            say(ctx, words::withheld(why), Some(toast::SHUT));
         }
         Step::Hand(handed) => {
             // A keyring not started yet costs nothing: the next round asks.
@@ -49,7 +49,7 @@ pub(super) fn hand(ctx: &mut Context) {
             ctx.roots.answered(status);
             let taken = ctx.roots.boot() == Boot::Handed;
             let line = words::answered(status, handed != Handed::NoFile, taken);
-            say(ctx, line, (!taken).then_some(words::NOT_SAVED));
+            say(ctx, line, toast::handed(status, taken));
         }
     }
 }

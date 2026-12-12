@@ -56,7 +56,8 @@
 //!   none, once a boot, or none when `list` and `len` are 0, there being
 //!   no file; how many, recorded with the generation of the list. EACCES,
 //!   recorded, for bytes that are not a list that checks. Any first call
-//!   opens ASK_ENROL for the boot.
+//!   opens ASK_ENROL for the boot, except one whose TPM fails to derive the
+//!   key: EIO, and enrolment and every seal stay shut for the boot.
 //! - READ_SEALED (15, written, out): 0 when no list was sealed since
 //!   generation `written`; otherwise the newer sealed list and its
 //!   generation (KEPT_LEN bytes) at `out`, and 1.

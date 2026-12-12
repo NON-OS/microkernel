@@ -35,9 +35,13 @@ pub(super) const NOT_PLACED: &str = "a root could not be placed, so none was kep
 /// The answer each restored root is recorded under (release_record.rs).
 pub(super) const RESTORED: &str = "restored";
 
-/// Whether `got` is the seal `want`: every byte compared, whatever differs
-/// first, so the time taken tells nothing of where.
-pub(super) fn seal_matches(want: &[u8; SEAL_LEN], got: &[u8]) -> bool {
+/// Whether `got` is the seal `want`: every byte read and compared,
+/// whatever differs first, so the time taken tells nothing of where. Taken
+/// as an iterator so the proofs count the bytes read.
+pub(super) fn seal_matches<'a>(
+    want: &[u8; SEAL_LEN],
+    got: impl ExactSizeIterator<Item = &'a u8>,
+) -> bool {
     if got.len() != SEAL_LEN {
         return false;
     }
@@ -55,7 +59,7 @@ pub(super) fn load(
     ceiling: u64,
     app_ok: fn(&[u8]) -> bool,
 ) -> Result<Kept, &'static str> {
-    if list.len() != BODY_LEN + SEAL_LEN || !seal_matches(want, &list[BODY_LEN..]) {
+    if list.len() != BODY_LEN + SEAL_LEN || !seal_matches(want, list[BODY_LEN..].iter()) {
         return Err(BAD_SEAL);
     }
     let kept = decode(&list[..BODY_LEN], ceiling, app_ok).ok_or(BAD_SEAL)?;

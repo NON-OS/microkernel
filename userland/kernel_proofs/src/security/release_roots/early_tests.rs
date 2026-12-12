@@ -15,13 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The gate of an enrol on the restore (early_rule.rs): shut until the
-//! first op 14 of the boot, open after, and the record of an enrol asked
-//! before written once a boot, however often refused.
+//! first op 14 of the boot settled it, open after unless the seal key could
+//! not be derived, sealing shut too for a list no TPM answered for, and
+//! the record of an enrol asked before written once a
+//! boot, however often refused.
 
 use core::sync::atomic::AtomicBool;
 use std::cell::RefCell;
 
-use super::early_rule::{first_restore, record_once, restored, EARLY};
+use super::early_rule::{record_once, restored, Gate, Key, EARLY};
 
 #[test]
 fn two_refused_asks_give_exactly_one_record() {
@@ -46,10 +48,40 @@ fn a_new_boot_records_again() {
 
 #[test]
 fn enrolment_is_shut_until_the_first_restore_of_the_boot_and_open_after() {
-    // The one test of the boot flag, a static as in the kernel.
-    assert!(!restored(), "enrolment open before any restore");
-    assert!(first_restore(), "the first restore of the boot refused");
-    assert!(restored(), "enrolment still shut after the restore");
-    assert!(!first_restore(), "a second restore of the boot taken");
-    assert!(restored());
+    for key in [Key::Unasked, Key::Held] {
+        let gate = Gate::boot();
+        assert!(!gate.open(), "enrolment open before any restore");
+        assert!(gate.first(), "the first restore of the boot refused");
+        assert!(!gate.open(), "enrolment open before the restore settled");
+        gate.settle(key);
+        assert!(gate.open() && gate.may_seal(), "{key:?}: still shut after the restore");
+        assert!(!gate.first(), "a second restore of the boot taken");
+    }
+    assert!(!restored(), "the gate of the boot open before any restore");
+}
+
+#[test]
+fn a_key_that_could_not_be_derived_shuts_enrolment_and_seals_for_the_boot() {
+    let gate = Gate::boot();
+    assert!(gate.first() && gate.may_seal());
+    gate.settle(Key::Failed);
+    assert!(!gate.open(), "enrolment opened on a key that failed");
+    assert!(!gate.may_seal(), "a list may be sealed over the file this boot");
+    // Nothing later in the boot opens it again.
+    gate.settle(Key::Held);
+    assert!(!gate.open() && !gate.may_seal(), "the shut gate reopened");
+    assert!(!gate.first());
+}
+
+#[test]
+fn a_list_no_tpm_answered_for_is_never_sealed_over_this_boot() {
+    // The driver answers "no TPM" for a part that is there and fails too:
+    // a key derived later in the boot must not seal over the list.
+    let gate = Gate::boot();
+    assert!(gate.first());
+    gate.settle(Key::Unchecked);
+    assert!(gate.open(), "enrolment shut on a machine with no TPM");
+    assert!(!gate.may_seal(), "a list may be sealed over the unchecked file");
+    gate.settle(Key::Held);
+    assert!(!gate.may_seal(), "the seal reopened later in the boot");
 }

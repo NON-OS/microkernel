@@ -14,16 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The words: each case has its own line, and a toast fits whole.
+//! The words: each case has its own line, and the server picks its toast
+//! from toast.rs.
 
+use nonos_lock::roots_wire::E_IO;
 use nonos_lock::wire::{E_ACCES, E_EXIST, E_INVAL, OK};
 
 use super::found::Why;
 use super::keep::Fail;
-use super::words::{answered, failed, withheld, KEPT, NOT_SAVED, NO_STATE, SHUT};
-
-/// `TOAST_TEXT_MAX` (capsule_desktop_shell/src/state/toast/item.rs).
-const TOAST_TEXT_MAX: usize = 48;
+use super::words::{answered, failed, withheld, KEPT, NO_STATE};
 
 #[test]
 fn every_case_is_said_in_its_own_line() {
@@ -34,6 +33,7 @@ fn every_case_is_said_in_its_own_line() {
         (E_ACCES, true, true),
         (E_EXIST, true, true),
         (E_EXIST, true, false),
+        (E_IO, true, false),
         (E_INVAL, true, false),
     ];
     lines.extend(answers.map(|(status, file, taken)| answered(status, file, taken)));
@@ -48,8 +48,16 @@ fn every_case_is_said_in_its_own_line() {
 }
 
 #[test]
-fn a_toast_fits_whole() {
-    let item = include_str!("../../../capsule_desktop_shell/src/state/toast/item.rs");
-    assert!(item.contains("pub const TOAST_TEXT_MAX: usize = 48;"));
-    assert!(NOT_SAVED.len() <= TOAST_TEXT_MAX && SHUT.len() <= TOAST_TEXT_MAX);
+fn the_server_says_a_waiting_removal_and_moves_the_disk_on_each_save() {
+    let keep = include_str!("../../../capsule_desktop_shell/src/server/roots/keep.rs");
+    let saved = keep.find("ctx.roots.guard().landed(bytes);").expect("a save not noted");
+    assert!(saved < keep.find("ctx.roots.kept(generation);").unwrap());
+    assert!(keep.contains("let waits = removal_waits(ctx.roots.guard().on_disk(), bytes);"));
+    assert!(keep.contains("say(ctx, words::failed(fail), Some(toast::write_failed(fail, waits)));"));
+    let hand = include_str!("../../../capsule_desktop_shell/src/server/roots/hand.rs");
+    assert!(hand.contains("say(ctx, line, toast::handed(status, taken));"));
+    for server in [keep, hand] {
+        assert!(!server.contains("::NOT_SAVED"), "a toast that hides a removal");
+        assert!(!server.contains("not_saved("), "a toast blind to the end of the writes");
+    }
 }

@@ -21,6 +21,7 @@
 
 use spin::Mutex;
 
+use super::seal_order::replaces;
 use super::sealed::SEALED_LEN;
 
 static LATEST: Mutex<Option<([u8; SEALED_LEN], u64)>> = Mutex::new(None);
@@ -33,8 +34,12 @@ pub enum Latest {
     Newer([u8; SEALED_LEN], u64),
 }
 
+/// Keep `list` unless a newer one is kept already (seal_order.rs).
 pub(super) fn keep(list: [u8; SEALED_LEN], generation: u64) {
-    *LATEST.lock() = Some((list, generation));
+    let mut latest = LATEST.lock();
+    if replaces(latest.as_ref().map(|(_, g)| *g), generation) {
+        *latest = Some((list, generation));
+    }
 }
 
 /// The list sealed last, when its generation is not `written`.

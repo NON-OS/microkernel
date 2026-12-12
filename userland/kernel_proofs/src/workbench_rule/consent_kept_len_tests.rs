@@ -20,7 +20,7 @@
 
 use super::consent_sources::{code, HANDLER};
 
-const RESTORE: &str = include_str!("../../../../src/security/dev_roots/restore.rs");
+const SAY: &str = include_str!("../../../../src/security/dev_roots/restore_say.rs");
 
 #[test]
 fn the_libc_list_is_the_kernel_list_and_asks_ops_fourteen_and_fifteen() {
@@ -49,6 +49,6 @@ fn an_oversize_length_is_refused_before_any_copy_and_the_first_early_ask_recorde
     assert!(h.contains("SEALED_LEN + (MAX_ROOTS - MAX_RELEASE) * ENTRY_LEN;"));
     let gate = "if !restored() {\n        refused_early();\n        return ERRNO_AGAIN;";
     assert!(h.contains(gate), "an early ask refused without its record");
-    let r = code(RESTORE);
+    let r = code(SAY);
     assert!(r.contains("record_once(&EARLY_NOTED, |line| {"));
 }

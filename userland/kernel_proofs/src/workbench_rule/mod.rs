@@ -36,6 +36,8 @@ mod consent_restore_record_tests;
 #[cfg(test)]
 mod consent_screen_tests;
 #[cfg(test)]
+mod consent_seal_order_tests;
+#[cfg(test)]
 mod consent_shell_keep_tests;
 #[cfg(test)]
 mod consent_sources;

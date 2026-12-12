@@ -6,10 +6,10 @@
 
 Every list the kernel seals on one machine is sealed under one label and one key ([`src/security/dev_roots/sealed.rs:50-53`](../src/security/dev_roots/sealed.rs#L50-L53 "derive_for_kernel")). The generation inside a list orders lists of one boot, and a restore lifts the counter to it ([`src/security/dev_roots/sealed_rule.rs:47-55`](../src/security/dev_roots/sealed_rule.rs#L47-L55 "after_restore")), but no generation is kept anywhere the next boot can read without the record itself. So every list ever sealed on the machine, under the same PCR values, restores. Two consequences:
 
-- A copy of the record made before a removal in Settings brings the removed root back.
+- A copy of the record made before a removal in Settings brings the removed root back. So does the record already on the disk whenever the list sealed after the removal never reaches the disk: a boot that keeps nothing, a write or persist that fails, a store the shell may not write to, a shell or keyring restarted this boot, or power lost before the new list is persisted. Open question 6 of the [first page](0005-release-roots-reset.md) lists each case with the line it rests on.
 - A reset that only wrote an empty list would be undone by copying back any older record.
 
-The first is open question 6 of the [first page](0005-release-roots-reset.md); each root a restore loads is recorded as `restored` ([`src/security/dev_roots/restore.rs:82-84`](../src/security/dev_roots/restore.rs#L82-L84 "RESTORED")), so it is seen, not refused. The second would make the reset pointless, so a final reset has to make older lists fail.
+The first is open question 6 of the [first page](0005-release-roots-reset.md); each root a restore loads is recorded as `restored` ([`src/security/dev_roots/restore.rs:96-98`](../src/security/dev_roots/restore.rs#L96-L98 "RESTORED")), so it is seen, not refused. Where the shell sees that a removal has not reached the disk it says so on screen: "A removed root returns at restart until saved" ([`userland/capsule_desktop_shell/src/state/roots/toast.rs:29`](../userland/capsule_desktop_shell/src/state/roots/toast.rs#L29 "REMOVAL_WAITS")). The second would make the reset pointless, so a final reset has to make older lists fail.
 
 ## The decision
 
@@ -26,7 +26,7 @@ A list sealed under epoch `e` is checked under the key of the current epoch only
 - Refusing it needs a counter write on every enrol and every removal. Each increment is an NV write, which a TPM may rate-limit (TPM 2.0 Part 1, NV rate limiting), and an enrol is a common action.
 - The reset itself never offers "the last good list": it offers the factory list only, because the kernel cannot tell an older good list from a replayed one.
 
-The planned fix for the removal case is to advance the epoch on `REMOVE_ROOT` as well, which the user does rarely (open question 6 of the [first page](0005-release-roots-reset.md)). Until it is built, a removal lasts until an older copy of `/nonos/lock/release-roots.sealed` is put back on the disk or the shell is compromised.
+The planned fix for the removal case is to advance the epoch on `REMOVE_ROOT` as well, which the user does rarely (open question 6 of the [first page](0005-release-roots-reset.md)). Until it is built, a removal lasts until an older copy of `/nonos/lock/release-roots.sealed` is put back on the disk, the shell is compromised, or the list sealed after it fails to reach the disk in one of the cases above.
 
 ## The counter (proposed)
 

@@ -40,7 +40,8 @@ pub enum Seen {
     List(Vec<u8>),
 }
 
-/// What was handed over, and whether the check has passed since.
+/// What was handed over, and whether the check has passed since; once
+/// it has, each list this shell wrote and persisted in its place.
 #[derive(Default)]
 pub struct Guard {
     seen: Seen,
@@ -50,6 +51,16 @@ pub struct Guard {
 impl Guard {
     pub fn new(seen: Seen) -> Guard {
         Guard { seen, clear: false }
+    }
+
+    /// The list this shell knows the disk holds.
+    pub fn on_disk(&self) -> &Seen {
+        &self.seen
+    }
+
+    /// `bytes` were written and persisted, past the check.
+    pub fn landed(&mut self, bytes: &[u8]) {
+        self.seen = Seen::List(bytes.to_vec());
     }
 
     /// Pass once the store shows what was handed over. From then on the

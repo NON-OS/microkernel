@@ -24,6 +24,7 @@ use super::consent_sources::{code, HANDLER};
 const RESTORE: &str = include_str!("../../../../src/security/dev_roots/restore.rs");
 const SEALED: &str = include_str!("../../../../src/security/dev_roots/sealed.rs");
 const LATEST: &str = include_str!("../../../../src/security/dev_roots/latest.rs");
+const SAY: &str = include_str!("../../../../src/security/dev_roots/restore_say.rs");
 const SHIM: &str = include_str!("../security/release_roots/sealed.rs");
 
 #[test]
@@ -50,46 +51,47 @@ fn the_store_may_not_ask_until_the_kept_list_was_restored() {
 }
 
 #[test]
-fn the_restore_runs_once_and_every_first_call_opens_enrolment() {
+fn the_restore_runs_once_and_every_first_call_settles_enrolment() {
     let r = code(RESTORE);
     let head = "pub fn restore_list(given: Given) -> Result<usize, ReleaseError> {";
     let body = &r[r.find(head).unwrap() + head.len()..];
-    let once = body.find("if !first_restore() {").unwrap();
-    assert!(body[once..].trim_start().contains("return Err(ReleaseError::Again);"));
-    for later in ["let list = match given {", "let Some(want) = seal(", "TABLE.lock()"] {
-        assert!(once < body.find(later).unwrap(), "{later} runs before the boot is marked");
+    let whole = "
+    if !GATE.first() {
+        return Err(ReleaseError::Again);
     }
-    // No file, and no key to check one with: nothing restored, each
-    // recorded in its own words; bytes of the wrong length refused.
-    assert!(body.contains("Given::None => return Ok(restored_none(\"no saved list\")),"));
-    assert!(body.contains(
-        "return Ok(restored_none(\"no machine key, so no saved list can be checked\"));"
-    ));
-    assert!(body.contains(
-        "Given::Misshapen => return refused(\"its length is not that of a kept list\"),"
-    ));
-    assert!(r.contains("\"kept release roots: none restored, {why}\""));
+    let (got, key) = restore(given);
+    GATE.settle(key);
+    got
+}";
+    assert!(body.starts_with(whole), "the boot is marked after work, or settled on no key");
+    assert_eq!(r.matches("GATE.").count(), 2, "a second way to open or shut enrolment");
+    // No file: nothing restored, and recorded; bytes of the wrong length
+    // refused; a list no TPM answered for, which may be a TPM that fails,
+    // seals nothing this boot; a TPM that failed to derive the key shuts
+    // the boot.
+    assert!(body
+        .contains("Given::None => return (Ok(restored_none(\"no saved list\")), Key::Unasked),"));
+    assert!(
+        body.contains("return (refused(\"its length is not that of a kept list\"), Key::Unasked)")
+    );
+    let absent =
+        "Err(KeyError::Tpm(TpmError::NotPresent)) => return (Ok(unchecked()), Key::Unchecked),
+        Err(e) => return (key_failed(e.as_str()), Key::Failed),";
+    assert!(body.contains(absent), "a list no TPM answered for may be sealed over");
+    assert_eq!(r.matches("Key::Unchecked").count(), 1);
+    assert!(body.contains("(restore_checked(&list, &want), Key::Held)"));
+    let say = code(SAY);
+    assert!(say.contains("\"kept release roots: none restored, {why}\""));
+    assert!(say.contains("Err(ReleaseError::KeyFailed)"));
+    assert!(say.contains("AuditSeverity::Warning, line, None, None, None);\n    0\n}"));
+    assert!(say.contains("no TPM answered for the seal key"));
     assert!(r.contains("\"kept release roots restored: generation {}, {} roots\","));
     assert!(r.contains("Some(after_restore(g, kept.generation))"));
     let h = code(HANDLER);
+    assert!(h.contains("ReleaseError::RegistryIncomplete | ReleaseError::KeyFailed => ERRNO_IO,"));
     assert!(h.contains("(0, 0) => Given::None,"));
     assert!(h.contains("(_, n) if n == SEALED_LEN as u64 => match read::<SEALED_LEN>(list) {"));
     assert!(h.contains("Ok(_) if list != 0 => Given::Misshapen,"));
-}
-
-#[test]
-fn every_seal_takes_the_next_generation_and_is_kept_for_the_wizard() {
-    let sealed = code(SEALED);
-    let seal = sealed.find("pub fn sealed_list()").unwrap();
-    let next = sealed.find("GENERATION.fetch_add(1, Ordering::SeqCst)").unwrap();
-    let encode = sealed.find("encode(generation, &held[..n])").unwrap();
-    let keep = sealed.find("keep(out, generation);").unwrap();
-    assert!(seal < next && next < encode && encode < keep, "a list kept without its seal");
-    // Only ops 11 and 13 seal, through `kept`.
-    let h = code(HANDLER);
-    assert_eq!(h.matches("sealed_list()").count(), 1);
-    assert_eq!(h.matches("kept(out)").count(), 2);
-    assert!(h.contains("Ok(_) => kept(out),") && h.contains("Some(_) => kept(out),"));
 }
 
 #[test]

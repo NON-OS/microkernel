@@ -49,6 +49,8 @@ pub mod release_rule;
 mod resolve;
 mod restore;
 mod restore_rule;
+mod restore_say;
+mod seal_order;
 mod sealed;
 pub mod sealed_rule;
 mod table;
@@ -63,6 +65,7 @@ pub use release::{check_release, enrol_release, fold, release_for, remove_releas
 pub use release_record::{record as record_release, root_prefix};
 pub use release_rule::{Pin, Refusal as ReleaseRefusal};
 pub use resolve::{authority_for, enrolled_roots};
-pub use restore::{refused_early, restore_list, Given};
+pub use restore::{restore_list, Given};
+pub use restore_say::refused_early;
 pub use sealed::{sealed_list, SEALED_LEN};
 pub use table::MAX_DEV_ROOTS;

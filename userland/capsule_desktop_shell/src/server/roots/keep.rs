@@ -15,7 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A sealed list newer than the one on the disk, asked of the keyring and
-//! written. A write that fails is said once and tried again each round;
+//! written. A write that fails is said once and tried again each round,
+//! the toast saying when a removed root would come back at the restart,
+//! or that every change of the boot undoes once the writes have ended;
 //! the generation counts as written only once the store persisted it. A
 //! store that shows a record this shell did not hand over ends the writes
 //! of the boot (`state/roots/seen.rs`).
@@ -25,7 +27,7 @@ use nonos_lock::wire::OK;
 
 use super::disk::Disk;
 use super::say::say;
-use crate::state::roots::{keep as write, words};
+use crate::state::roots::{keep as write, removal_waits, toast, words};
 use crate::state::Context;
 
 pub(super) fn keep(ctx: &mut Context) {
@@ -46,11 +48,13 @@ pub(super) fn keep(ctx: &mut Context) {
     }
     match write(&mut Disk, ctx.roots.guard(), bytes, ROOTS_MAX) {
         Ok(()) => {
+            ctx.roots.guard().landed(bytes);
             ctx.roots.kept(generation);
             say(ctx, words::KEPT, None);
         }
         Err(fail) if ctx.roots.failed(generation, fail) => {
-            say(ctx, words::failed(fail), Some(words::NOT_SAVED));
+            let waits = removal_waits(ctx.roots.guard().on_disk(), bytes);
+            say(ctx, words::failed(fail), Some(toast::write_failed(fail, waits)));
         }
         Err(_) => {}
     }

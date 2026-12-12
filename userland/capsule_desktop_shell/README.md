@@ -123,7 +123,16 @@ list has one length, so the store replaces the record in one sector write
 and a crash leaves the old list or the new one. A write or persist that
 fails leaves the record on the disk as it was, is said once in the debug
 record and in a toast, and is tried again each round. A boot that keeps
-nothing writes nothing and says so.
+nothing writes nothing and says so. Until a newer list is on the disk, the
+next boot restores the list that is there: a root enrolled since ends at
+the restart, and a root removed since comes back. The toast says which,
+"A removed root returns at restart until saved" when the list offered
+lacks a root of the list on the disk (`state/roots/removed.rs`). A boot
+whose hand-over was not taken, and a write that met a record not handed
+over, after which nothing more is written or told, say that release root
+changes this boot undo at restart. A hand-over the kernel answered with
+`E_IO`, a seal key it could not derive, says release apps cannot be
+enrolled this boot (`state/roots/toast.rs`).
 
 A round runs every two seconds on the thread that serves the frame loop.
 What a round asks on its own waits 300 ms at most, and a service that
