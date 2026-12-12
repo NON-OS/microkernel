@@ -80,7 +80,7 @@ pub fn apply<E: Engine>(
                 wrote(w, (i, n), &p.path, None)?;
                 fs::write(at, new)?;
             }
-            Err(k) => done.missed.push((p.path, k)),
+            Err(k) => done.miss(p.path, k, &p.hunks[k].0, &w.sealed),
         }
     }
     Ok(done)
