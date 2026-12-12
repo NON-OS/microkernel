@@ -1,0 +1,5 @@
+target/
+corpus/*
+!corpus/state/
+artifacts/
+coverage/
