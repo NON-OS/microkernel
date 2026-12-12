@@ -64,8 +64,8 @@ pub(crate) const APPS: &[(&str, &str)] = &[
 
 /// The development tools a development kernel spawns with their feature
 /// (src/userspace/tool_capsules/dev_tools.rs and, for the language test
-/// programs, lang_tests.rs and compiled_tests.rs), each under the same cfg
-/// as its entry there, so a release kernel names none of them.
+/// programs, lang_tests.rs, beam_tests.rs and compiled_tests.rs), each under
+/// the same cfg as its entry there, so a release kernel names none of them.
 pub(crate) const DEV_APPS: &[(&str, &str)] = &[
     #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm"))]
     ("tool.wasm", "systems.nonos.tool.wasm"),
@@ -99,4 +99,6 @@ pub(crate) const DEV_APPS: &[(&str, &str)] = &[
     ("tool.go-std", "systems.nonos.tool.go-std"),
     #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-haskell-test"))]
     ("tool.haskell-test", "systems.nonos.tool.haskell-test"),
+    #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-elixir-test"))]
+    ("tool.elixir-test", "systems.nonos.tool.elixir-test"),
 ];

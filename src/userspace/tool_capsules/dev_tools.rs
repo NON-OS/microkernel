@@ -85,6 +85,7 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
         ),
     ]);
     super::lang_tests::push(tools);
+    super::beam_tests::push(tools);
     super::compiled_tests::push(tools);
 }
 

@@ -35,8 +35,9 @@ NEEDED = ("bin/start_clean.boot", "cases.txt", "inetrc", "suite/erlang_test.beam
           "lib/kernel/ebin/kernel.app", "lib/stdlib/ebin/stdlib.app")
 
 
-def staged(stage):
-    """(name, path) of every regular file under `stage`, sorted by name."""
+def staged(stage, needed=NEEDED):
+    """(name, path) of every regular file under `stage`, sorted by name;
+    refused unless every name of `needed` is among them."""
     files = []
     for d, subs, names in os.walk(stage):
         for n in subs + names:
@@ -50,7 +51,7 @@ def staged(stage):
             files.append((name, path))
     files.sort()
     have = {name for name, _ in files}
-    for need in NEEDED:
+    for need in needed:
         if need not in have:
             raise Refused(f"the stage has no {need}")
     return files

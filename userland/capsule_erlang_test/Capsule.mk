@@ -42,12 +42,13 @@ CAPSULE_METADATA           := Erlang/OTP test suite, BEAM on the NONOS C library
 CAPSULE_IPC_PEERS          := vfs_pool
 include nonos-mk/capsule.mk
 
-# The make build of the program the Nix build makes in capsules.nix: the C
-# library, then the emulator (userland/nonos_erlang/build.sh fetches and
-# checks the pinned release, builds the Erlang of the build machine with
-# host.sh, then the emulator with nonos-cc, kept only once
-# nonos-native-check holds every object and the program), then erlang-test
-# linked in that build (userland/nonos_erlang/suite/build.sh).
+# The make build of the program the Nix build makes in
+# tools/nix/beam-test.nix: the C library, then the emulator
+# (userland/nonos_erlang/build.sh fetches and checks the pinned release,
+# builds the Erlang of the build machine with host.sh, then the emulator
+# with nonos-cc, kept only once nonos-native-check holds every object and
+# the program), then erlang-test linked in that build
+# (userland/nonos_erlang/suite/build.sh).
 $(ERLANG_TEST_OUT)/erlang/beam: $(ERLANG_TEST_MUSL)/nonos-cc userland/nonos_erlang/build.sh \
 		userland/nonos_erlang/host.sh userland/nonos_erlang/prepare.sh userland/nonos_erlang/forker.patch \
 		userland/nonos_erlang/configure.args userland/nonos_erlang/config.nonos userland/nonos_erlang/apps.txt \

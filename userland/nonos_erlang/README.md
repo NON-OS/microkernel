@@ -69,7 +69,7 @@ and 13065760 on aarch64, 8856544 of them the carried files.
 | loading of NIFs and drivers from a file (`erl_ddll`, `erlang:load_nif`) | NONOS has no dynamic loader; the NIFs and drivers of the release are linked in |
 | kernel poll (`--disable-kernel-poll`) | one call, `poll`, waits on the descriptors of the emulator; the epoll path is not built |
 | the terminal library (`--without-termcap`) | every run is `-noshell`; no line editing |
-| Elixir | not built: the 1.19 release publishes its source only as the generated archive of a tag, with no checksum of its own to pin, and its precompiled beam files are not built from source; erlang-test runs no ExUnit case |
+| Elixir | built apart, by `userland/nonos_elixir` from its source, and run by its own capsule, `elixir-test`; erlang-test runs no ExUnit case |
 | the applications of `lib/` other than kernel, stdlib, compiler and tools | not asked for (`apps.txt`, `lib/SKIP-APPLICATIONS`) |
 
 ## Processes and calls

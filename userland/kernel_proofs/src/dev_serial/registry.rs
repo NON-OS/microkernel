@@ -12,10 +12,11 @@ use super::read::{bare, cfg_of, split_top};
 const DIR: &str = "../../src/userspace/tool_capsules";
 
 /// The registry files, each with the feature its `mod` line is gated on.
-const FILES: [(&str, Option<&str>); 4] = [
+const FILES: [(&str, Option<&str>); 5] = [
     ("apps.rs", Some("nonos-tool-capsules")),
     ("dev_tools.rs", None),
     ("lang_tests.rs", None),
+    ("beam_tests.rs", None),
     ("compiled_tests.rs", None),
 ];
 

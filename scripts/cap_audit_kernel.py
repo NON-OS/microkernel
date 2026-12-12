@@ -49,7 +49,7 @@ GRANT_RULE = Path("src/security/capsule_manifest/verify/caps_bits.rs")
 SANDBOX = Path("src/userspace/tool_capsules/spec.rs")
 TOOL_REGISTRY = Path("src/userspace/tool_capsules/apps.rs")
 DEV_TOOLS = Path("src/userspace/tool_capsules/dev_tools.rs")
-LANG_TESTS = tuple(Path(f"src/userspace/tool_capsules/{n}.rs") for n in ("lang_tests", "compiled_tests"))
+LANG_TESTS = tuple(Path(f"src/userspace/tool_capsules/{n}.rs") for n in ("lang_tests", "beam_tests", "compiled_tests"))
 
 HARD, CONDITIONAL, SOFT, DIAGNOSTIC = "hard", "conditional", "soft", "diagnostic"
 
