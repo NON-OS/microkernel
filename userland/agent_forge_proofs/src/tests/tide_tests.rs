@@ -85,10 +85,12 @@ fn an_answer_that_repeats_the_question_is_copied_in_fewer_waves() {
     let plain = [Message::user("add two numbers")];
     let mut t = tide(&s, &bytes);
     let alone = t.ask(&long(&plain)).unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!(t.passes(), Some((24, 0)), "a question with no run of the answer, a wave a token");
+    let spent = t.spent();
+    assert_eq!((spent.waves, spent.drafted), (24, 0), "no run of the answer, a wave a token");
     let said = [Message::user(&alone.text)];
     let mut t = tide(&s, &bytes);
     let copied = t.ask(&long(&said)).unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(copied.text, alone.text, "the model makes this run whatever it is asked");
-    assert_eq!(t.passes(), Some((3, 21)), "the run is copied from the question");
+    let spent = t.spent();
+    assert_eq!((spent.waves, spent.drafted), (3, 21), "the run is copied from the question");
 }

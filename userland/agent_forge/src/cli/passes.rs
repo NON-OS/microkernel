@@ -61,12 +61,12 @@ pub fn passes(a: &Args, model: &Path, threads: &str, talks: &[&str]) -> Result<S
     let (mut out, mut sum) = (String::new(), [0u64; 3]);
     for talk in talks {
         let messages = asked(&fs::read_to_string(talk).map_err(|e| format!("{talk}: {e}"))?)?;
-        let before = tide.passes().unwrap_or_default();
+        let before = tide.spent();
         let ask =
             Ask { model: "model", messages: &messages, max_tokens, temperature_milli: 0, seed: 1 };
         let answer = tide.ask(&ask).map_err(|e| format!("{talk}: {e}"))?;
-        let after = tide.passes().unwrap_or_default();
-        let one = [answer.tokens_out, after.0 - before.0, after.1 - before.1];
+        let one = tide.spent().since(before);
+        let one = [answer.tokens_out, one.waves, one.drafted];
         sum.iter_mut().zip(one).for_each(|(s, n)| *s += n);
         out.push_str(&line(talk, one));
     }

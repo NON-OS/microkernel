@@ -33,17 +33,20 @@ use super::abi::{Answer, Ask, EngineError};
 use super::llama::ModelFile;
 use super::tide_cache::{fresh, keep, on, BITS};
 use super::tide_open::{open, Open};
+use super::tide_spent::Spent;
 
 pub struct Tide {
     pub models: Vec<ModelFile>,
     pool: Threads,
     /// The model in memory and the engine that keeps its prompt cache.
     pub(super) open: Option<(Open, Core)>,
+    /// What the engines closed so far spent, and the tokens of every question.
+    pub(super) spent: Spent,
 }
 
 impl Tide {
     pub fn new(models: Vec<ModelFile>, threads: usize) -> Result<Tide, String> {
-        Ok(Tide { models, pool: Threads::new(threads)?, open: None })
+        Ok(Tide { models, pool: Threads::new(threads)?, open: None, spent: Spent::default() })
     }
 
     pub fn serves(&self, model: &str) -> bool {
@@ -52,7 +55,7 @@ impl Tide {
 
     pub(super) fn load(&mut self, model: &str) -> Result<(), EngineError> {
         if self.open.as_ref().is_none_or(|(o, _)| o.name != model) {
-            self.open = None;
+            self.retire();
             let file = self.models.iter().find(|m| m.name == model);
             let file = file.ok_or(EngineError::UnknownModel(model.into()))?;
             let o = open(model, &file.path).map_err(EngineError::Failed)?;
@@ -74,6 +77,8 @@ impl Tide {
         let (kernels, cfg, refs) = (best(), &o.model.cfg, &o.model.refs);
         let mut run = Resident::new(Ctx { pool, kernels, store: &store, cfg, refs });
         let (prefix, held) = on(core, &input).map_err(failed)?;
+        (self.spent.input, self.spent.held) =
+            (self.spent.input + input.len() as u64, self.spent.held + held as u64);
         let spec = SessionSpec {
             priority: Priority::Wave,
             mode: Mode::Deterministic,

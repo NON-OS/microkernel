@@ -26,8 +26,10 @@ mod tide;
 mod tide_ask;
 mod tide_cache;
 mod tide_open;
+mod tide_spent;
 
 pub use abi::{Answer, Ask, Engine, EngineError, Message, Speaker};
 pub use llama::{Llama, ModelFile};
 pub use route::Engines;
 pub use tide::Tide;
+pub use tide_spent::Spent;

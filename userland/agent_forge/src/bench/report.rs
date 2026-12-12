@@ -20,6 +20,8 @@
 
 use serde_json::{json, Value};
 
+use crate::engine::Spent;
+
 #[derive(Clone, Debug)]
 pub struct Entry {
     pub name: String,
@@ -35,6 +37,8 @@ pub struct Entry {
     pub wall_s: u64,
     /// Why the run stopped short, when the forge itself failed.
     pub error: Option<String>,
+    /// What Tide spent on the project; nothing when another engine served it.
+    pub spent: Spent,
 }
 
 impl Entry {
@@ -57,6 +61,7 @@ impl Entry {
             tokens: v["tokens"].as_u64()?,
             wall_s: v["wall_s"].as_u64()?,
             error: v["error"].as_str().map(String::from),
+            spent: Spent::from_json(&v["spent"]).unwrap_or_default(),
         })
     }
 
@@ -66,6 +71,7 @@ impl Entry {
             "shipped": self.shipped, "sealed_passed": self.passed, "sealed": self.sealed,
             "tasks": self.tasks, "merged": self.merged, "planned": self.planned,
             "tokens": self.tokens, "wall_s": self.wall_s, "error": self.error,
+            "spent": self.spent.json(),
         })
     }
 }
@@ -102,7 +108,11 @@ pub fn summary(entries: &[Entry], engine: &str) -> (Value, String) {
         Some(h) => format!("  {ok} finished in {wall} s of wall time, {h:.2} per hour\n"),
         None => String::from("  no wall time recorded\n"),
     });
-    let v = json!({"engine": engine, "autonomous": ok, "projects": n, "rate": pct(ok, n), "tiers": tiers, "tokens": tokens, "tokens_per_finished": per, "wall_s": wall, "finished_per_hour": hourly});
+    let spent = entries.iter().fold(Spent::default(), |s, e| s.plus(e.spent));
+    if spent.input > 0 {
+        text.push_str(&spent.line());
+    }
+    let v = json!({"spent": spent.json(), "engine": engine, "autonomous": ok, "projects": n, "rate": pct(ok, n), "tiers": tiers, "tokens": tokens, "tokens_per_finished": per, "wall_s": wall, "finished_per_hour": hourly});
     (v, text)
 }
 
