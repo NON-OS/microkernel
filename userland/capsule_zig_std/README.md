@@ -47,7 +47,9 @@ the Terminal and, with Debug, on serial.
 
 `/tmp/zig-std.at` holds the place and counts of the run and `/tmp/zig-std.done` marks a finished
 run in this boot; both live in `/tmp` and go with the boot. The files the tests make are their
-own. It holds no device, graphics or key authority.
+own: `std.testing.tmpDir` makes each temporary directory under `.zig-cache/tmp` of the working
+directory, which is `/` for a tool the Terminal starts (no start header, so the C library keeps
+its `/`), and a test removes its own as it ends. It holds no device, graphics or key authority.
 
 ## Build and test
 

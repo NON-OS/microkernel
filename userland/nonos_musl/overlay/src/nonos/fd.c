@@ -897,7 +897,8 @@ static long do_open(int dirfd, const char *upath, int flags, mode_t mode)
 	int acc = flags & O_ACCMODE;
 	(void)mode;
 	if (rc) return rc;
-	if (flags & O_PATH) return -EINVAL;
+	/* O_PATH keeps only O_DIRECTORY, O_NOFOLLOW and O_CLOEXEC, as Linux does; served as a read-only open. */
+	if (flags & O_PATH) acc = O_RDONLY, flags = O_RDONLY | (flags & (O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC));
 	unsigned dev = device_at(path);
 	if (dev) {
 		/* The store has no devices; these the library answers itself. */
@@ -929,8 +930,7 @@ static long do_open(int dirfd, const char *upath, int flags, mode_t mode)
 		return rc;
 	}
 
-	int is_dir = !strcmp(path, "/");
-	int exists = is_dir;
+	int is_dir = !strcmp(path, "/"), exists = is_dir;
 	/* A write needs the owner-write bit of the file: looked at here, and asked of the store by VO_WRITE. */
 	if (!is_dir) {
 		rc = vfs_stat(path, &v);
