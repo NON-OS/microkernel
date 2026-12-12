@@ -34,18 +34,23 @@ fn var(name: &str) -> Result<Option<String>, String> {
 }
 
 impl Config {
-    /// The values of the environment, for the wrapper cargo starts: the
-    /// runner hands it the sysroot it chose in RUSTC_TEST_SYSROOT.
-    pub fn from_env() -> Result<Config, String> {
-        Config::with_toolchain(None)
+    /// The values of the wrapper cargo starts, from `prog`, its argv[1],
+    /// alone: the RUSTC the runner set names the sysroot (steps.rs). No
+    /// variable is read, as a build script sets any variable of the compile
+    /// of its own package with cargo::rustc-env.
+    pub fn for_wrapper(prog: &str) -> Config {
+        let sysroot = crate::confine::env::sysroot(prog);
+        let host_flags = sysroot.as_deref().map_or_else(Vec::new, host_flags);
+        let (target, cargo) = (TARGET.to_string(), PathBuf::from("cargo"));
+        Config { target, sysroot, cargo, rustflags: Vec::new(), host_flags }
     }
 
     /// The values of the environment, else those of the toolchain carried
-    /// under `work`/rust.
+    /// under `work`/rust, which alone gives the sysroot.
     pub fn with_toolchain(work: Option<&Path>) -> Result<Config, String> {
         let carried = work.map(|w| w.join("rust")).filter(|r| r.is_dir());
         let target = var("RUSTC_TEST_TARGET")?.unwrap_or_else(|| TARGET.to_string());
-        let sysroot = var("RUSTC_TEST_SYSROOT")?.map(PathBuf::from).or_else(|| carried.clone());
+        let sysroot = carried.clone();
         let cargo = match (var("RUSTC_TEST_CARGO")?, &carried) {
             (Some(c), _) => PathBuf::from(c),
             (None, Some(r)) => r.join("bin/cargo"),
@@ -54,19 +59,12 @@ impl Config {
         let rustflags = match (var("RUSTC_TEST_RUSTFLAGS")?, &sysroot) {
             (Some(f), _) => f.split_whitespace().map(str::to_string).collect(),
             (None, Some(root)) if target == TARGET => {
-                let rt = root.join("lib/rustlib").join(TARGET).join("lib/nonos_rt.o");
+                let rt = runtime_object(root);
                 vec![format!("-Clink-arg={}", rt.display())]
             }
             (None, _) => Vec::new(),
         };
-        let host_flags = match (var("RUSTC_TEST_HOST_FLAGS")?, &sysroot) {
-            (Some(f), _) => f.split_whitespace().map(str::to_string).collect(),
-            (None, Some(root)) => {
-                let lld = root.join("lib/rustlib").join(HOST).join("bin/rust-lld");
-                vec![format!("-Clinker={}", lld.display()), "-Clinker-flavor=ld.lld".to_string()]
-            }
-            (None, None) => Vec::new(),
-        };
+        let host_flags = sysroot.as_deref().map_or_else(Vec::new, host_flags);
         Ok(Config { target, sysroot, cargo, rustflags, host_flags })
     }
 
@@ -74,4 +72,17 @@ impl Config {
     pub fn encoded_rustflags(&self) -> String {
         self.rustflags.join("\u{1f}")
     }
+}
+
+/// The linker of a build script, from the sysroot at `root` alone, never
+/// from the environment.
+fn host_flags(root: &Path) -> Vec<String> {
+    let lld = root.join("lib/rustlib").join(HOST).join("bin/rust-lld");
+    vec![format!("-Clinker={}", lld.display()), "-Clinker-flavor=ld.lld".to_string()]
+}
+
+/// The runtime object a program of the NONOS user target links, in the
+/// sysroot at `root`: the one link argument rustc-test sets.
+pub fn runtime_object(root: &Path) -> PathBuf {
+    root.join("lib/rustlib").join(TARGET).join("lib/nonos_rt.o")
 }

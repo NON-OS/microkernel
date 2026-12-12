@@ -68,18 +68,21 @@ fn rg(cfg: &Config) -> String {
 
 fn rg_build(cfg: &Config, work: &Path) -> Result<String, String> {
     let me = std::env::current_exe().map_err(|e| format!("this program is not found: {e}"))?;
+    // The wrapper takes its sysroot from RUSTC alone, which cargo hands it
+    // as argv[1] and a build script cannot set (confine_env.rs).
+    let rustc = match &cfg.sysroot {
+        Some(root) => std::path::absolute(root.join("bin/rustc")).map_err(|e| e.to_string())?,
+        None => "rustc".into(),
+    };
     let mut cmd = Command::new(&cfg.cargo);
     cmd.args(["build", "--offline", "--locked", "--release", "--target", &cfg.target])
         .current_dir("work/rg")
-        .env("RUSTC", "rustc")
+        .env("RUSTC", rustc)
         .env("RUSTC_WRAPPER", me)
         .env("CARGO_TARGET_DIR", work.join("out/rg"))
         .env("CARGO_ENCODED_RUSTFLAGS", cfg.encoded_rustflags())
         .env("CARGO_BUILD_JOBS", "2")
         .env("CARGO_TERM_COLOR", "never");
-    if let Some(root) = &cfg.sysroot {
-        cmd.env("RUSTC_TEST_SYSROOT", root);
-    }
     run::status(&mut cmd)?;
     if Path::new(&rg(cfg)).is_file() {
         Ok(String::new())

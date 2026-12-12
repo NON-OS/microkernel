@@ -66,8 +66,8 @@ Response: no tag; the authority and `local_admit` directly (start page).
 Response: 4 live children, charged to the account of the tool (root page).
 
 **N9, minor: the form word.** Holds
-([`mod.rs:58`](../src/syscall/microkernel/proc_spawn/mod.rs#L58 "from_request"),
-[`mod.rs:69`](../src/syscall/microkernel/proc_spawn/mod.rs#L69 "hold")).
+([`mod.rs:60`](../src/syscall/microkernel/proc_spawn/mod.rs#L60 "from_request"),
+[`mod.rs:83`](../src/syscall/microkernel/proc_spawn/mod.rs#L83 "hold")).
 Response: the form word section of the start page.
 
 **Dropped by the merge, N4 and N10.** Met all the same: N4 by the new

@@ -6,7 +6,9 @@ rust-lld beside it. It writes the toolchain and the files it carries under
 `/tmp/rustc`, compiles, links and runs hello world, then builds ripgrep
 15.2.0 from its sources and the vendored crates its `Cargo.lock` pins with
 cargo, offline, and runs it on a fixture, one record a step and a SUMMARY
-line. It is also the rustc cargo starts (`rustc-test rustc ARGS`).
+line. It is also the rustc cargo starts: `rustc-test SYSROOT/bin/rustc
+ARGS` when it carries a toolchain, the sysroot read from that path, else
+`rustc-test rustc ARGS`.
 
 ```
 rustc-test          every step

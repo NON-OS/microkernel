@@ -25,10 +25,10 @@ over the loader span of 256 MiB
 
 Building ripgrep starts children: rust-lld for each link, the nine build
 scripts of the packages it takes
-([`README.md`](../userland/nonos_rustc/README.md)), and the programs the run
+([`wrapper.md`](../userland/nonos_rustc/wrapper.md)), and the programs the run
 steps check. Today cargo is itself a child, given rustc-test as its
 `RUSTC_WRAPPER`
-([`steps.rs:75`](../userland/nonos_rustc/drive/steps.rs#L75 "RUSTC_WRAPPER")),
+([`steps.rs:81`](../userland/nonos_rustc/drive/steps.rs#L81 "RUSTC_WRAPPER")),
 and starts the build scripts.
 
 ## Why the first version cannot work
@@ -52,7 +52,7 @@ below are on the [cargo](0006-clang-lld-image-bound-cargo.md) page.
 - rustc-test links cargo as a library and builds ripgrep through
   `compile_with_exec`. Its `Executor` runs each compile command in the
   process of rustc-test with `rustc_driver`, as compile steps run today
-  ([`compile.rs:34`](../userland/nonos_rustc/drive/compile.rs#L34 "as_wrapper")),
+  ([`wrapper.rs:23`](../userland/nonos_rustc/drive/wrapper.rs#L23 "run")),
   one at a time (jobs 1). The environment cargo sets on each command is
   passed as `--env-set` rather than set on the process, so no rustc reads
   that of another; `-Zunstable-options --env-set` was checked with the
@@ -84,7 +84,7 @@ below are on the [cargo](0006-clang-lld-image-bound-cargo.md) page.
   output. Before rustc runs, the `Executor` refuses a compile command
   that carries: a `-C link-arg` or `-C link-args` other than those of its
   own flags, the runtime object of its sysroot
-  ([`config.rs:58`](../userland/nonos_rustc/drive/config.rs#L58 "link-arg")),
+  ([`config.rs:63`](../userland/nonos_rustc/drive/config.rs#L63 "link-arg")),
   so none a `cargo::rustc-link-arg*` directive adds; a `-L` other than
   `dependency=` naming exactly a deps directory of this build, as the
   layout cargo holds for it names them, since a script may print

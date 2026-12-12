@@ -13,8 +13,9 @@
 //!   rustc-test N          from step N
 //!   rustc-test resume     after a step that ended the process: that step
 //!                         is a CRASH and the run goes on from the next one
-//!   rustc-test rustc ...  rustc itself, in this process: the form cargo
-//!                         starts it in, as its RUSTC_WRAPPER
+//!   rustc-test RUSTC ...  rustc itself, in this process: the form cargo
+//!                         starts it in, as its RUSTC_WRAPPER, with RUSTC
+//!                         `rustc` or SYSROOT/bin/rustc (wrapper.rs)
 
 #![feature(rustc_private)]
 
@@ -22,6 +23,7 @@ extern crate rustc_driver;
 
 mod compile;
 mod config;
+mod confine;
 mod elf;
 mod mode;
 mod pack;
@@ -30,13 +32,14 @@ mod run;
 mod runner;
 mod steps;
 mod vendor;
+mod wrapper;
 
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().collect();
-    match args.get(1).map(String::as_str) {
-        Some("rustc") => compile::as_wrapper(&args[1..]),
+    match args.get(1) {
+        Some(prog) if confine::env::is_wrapper(prog) => wrapper::run(&args[1..]),
         _ => runner::main(&args),
     }
 }

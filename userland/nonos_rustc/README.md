@@ -16,6 +16,7 @@ job of the build runner, and nothing has run on NONOS yet.
 | `carry.sh` | the layout carried on NONOS, each program checked native |
 | `patches/0001-rustc-driver-rlib-for-a-static-host.patch` | rustc_driver as an rlib too |
 | `drive/` | rustc-test: runner, steps, ELF check, rustc in the process, pack |
+| `wrapper.md` | what rustc-test starts and what its wrapper refuses |
 | `test/host.sh` | the Linux reference of rustc-test |
 | `test/std_proof.sh` | std of NONOS checked, the host std linked on the NONOS C library, proc-macro refused |
 | `test/` | inputs, expected outputs, `rustc-test.steps` |
@@ -83,22 +84,8 @@ network capability.
 
 ## Starting what was built
 
-Nine of the packages ripgrep takes have build scripts (anyhow, the three
-crossbeam crates, serde, serde_core, serde_json, zmij, ripgrep), which
-cargo starts; rustc starts rust-lld to link; the run steps start hello and
-rg. rustc-test runs rustc in its own process (`drive/compile.rs`) and is
-the `RUSTC_WRAPPER` of cargo, but cargo, the linker and what they build
-are children. A test tool holds neither ProcessSpawn nor LocalSign, so
-these steps record the refusal until the review of
-`adr/0006-clang-lld-image-bound-rustc.md`.
-
-The pack holds no mode. The runner gives the two programs it carries,
-`rust/bin/cargo` and `rust/lib/rustlib/x86_64-unknown-linux-musl/bin/rust-lld`,
-mode 0755 when it writes them (`drive/mode.rs`), and fails if that call
-fails. Both are named by path, and cargo takes a path as given: it checks
-neither the mode nor `access` with `X_OK`, which the NONOS C library
-answers EACCES for any file that is not a directory
-([`fd.c:1746`](../nonos_musl/overlay/src/nonos/fd.c#L1746 "do_access")).
+What rustc-test starts, what its wrapper refuses before rustc runs, and
+the mode of the carried programs: [`wrapper.md`](wrapper.md).
 
 ## Proved here
 
@@ -110,10 +97,12 @@ answers EACCES for any file that is not a directory
   panic_unwind, proc_macro and test for `x86_64-nonos-user` on the pinned
   source with std of NONOS applied; the host std linked as above;
   proc-macro refused
-- `test/host.sh`, the Linux reference: SUMMARY total 9 pass 9, in about
-  45 s, hello 2063 relocations and rg 21994, relative or IRELATIVE
+- `test/host.sh`, the Linux reference, on the runner before the wrapper
+  confinement of [`wrapper.md`](wrapper.md): SUMMARY total 9 pass 9, in
+  about 45 s, hello 2063 relocations and rg 21994, relative or IRELATIVE;
+  not run again since, as the rustc-dev of the pinned nightly is not here
 - `python3 -m unittest discover -s nonos_rustc -t . -p 'test_*.py'` in
-  `tools`: 34 tests
+  `tools`: 38 tests
 
 Not run here: the bootstrap (about 30 GB of disk), so no size of rustc on
 NONOS is measured yet; `build.sh` writes it to `sizes.txt`.

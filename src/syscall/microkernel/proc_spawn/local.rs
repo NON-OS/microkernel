@@ -21,14 +21,12 @@
 use super::super::capsule_load::{read_blob, Artifact};
 use super::super::errnos::ERRNO_INVAL;
 use super::errno::errno;
+use super::form::ROOT_MAX;
 use super::request::ProcSpawnRequest;
 use crate::kernel_core::process_spawn::capsule_spawn::{
     spawn_local_child, spawn_release_child, LoadError,
 };
 use crate::process::stdio_route::Routes;
-
-/// The longest file root a local-form request may name.
-const FILE_ROOT_MAX: usize = 4096;
 
 pub(super) fn local(req: &ProcSpawnRequest, args: &[u8], stdio: Routes) -> Result<i64, i64> {
     cert_less(req, args, stdio, spawn_local_child)
@@ -43,7 +41,7 @@ pub(super) fn release(req: &ProcSpawnRequest, args: &[u8], stdio: Routes) -> Res
 type Spawn = fn(&[u8], &[u8], u64, &str, &[u8], Routes) -> Result<u32, LoadError>;
 
 fn cert_less(req: &ProcSpawnRequest, args: &[u8], stdio: Routes, spawn: Spawn) -> Result<i64, i64> {
-    if req.manifest_len == 0 || req.manifest_len as usize > FILE_ROOT_MAX {
+    if req.manifest_len == 0 || req.manifest_len > ROOT_MAX {
         return Err(ERRNO_INVAL);
     }
     let root = read_blob(Artifact::Manifest, req.manifest_ptr, req.manifest_len)?;
