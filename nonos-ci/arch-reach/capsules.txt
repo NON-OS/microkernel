@@ -26,6 +26,9 @@ userland/capsule_go_proof riscv64-nonos-user
     The NONOS Go port (userland/nonos_go) patches the runtime for GOOS=nonos on GOARCH=amd64
     and arm64; its toolchain builds no nonos/riscv64. A port is the runtime's entry and
     system-call files, the explicit nil check and the linker's header for riscv64.
+userland/capsule_go_std riscv64-nonos-user
+    Batches of the Go standard library tests built by the same Go port as go-proof
+    (userland/nonos_go), which has no nonos/riscv64, so it waits on the same runtime port.
 userland/capsule_go_tests riscv64-nonos-user
     Built by the same Go port as go-proof (userland/nonos_go), which has no nonos/riscv64, so it
     waits on the same runtime port.

@@ -95,4 +95,6 @@ pub(crate) const DEV_APPS: &[(&str, &str)] = &[
     ("tool.cc-test", "systems.nonos.tool.cc-test"),
     #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-rustc-test"))]
     ("tool.rustc-test", "systems.nonos.tool.rustc-test"),
+    #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-go-std"))]
+    ("tool.go-std", "systems.nonos.tool.go-std"),
 ];

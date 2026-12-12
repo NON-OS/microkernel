@@ -355,6 +355,7 @@ endpoint.tool.java-test.reply
 endpoint.tool.erlang-test.reply
 endpoint.tool.cc-test.reply
 endpoint.tool.rustc-test.reply
+endpoint.tool.go-std.reply
 endpoint.toolkit.reply
 endpoint.user_files.reply
 endpoint.wallpaper.reply
@@ -444,6 +445,7 @@ tool.java-test
 tool.erlang-test
 tool.cc-test
 tool.rustc-test
+tool.go-std
 toolkit
 user_files
 vfs_pool

@@ -1,0 +1,48 @@
+> go-std
+SKIP a/net: needs the network
+SKIP b/spawn: starts a process
+RUN 0 container/list
+PASS container/list (11 passed, 0 skipped)
+RUN 1 container/ring
+PASS container/ring (15 passed, 0 skipped)
+RUN 2 unicode/utf16
+PASS unicode/utf16 (9 passed, 0 skipped)
+SUMMARY total 5 pass 3 fail 0 crash 0 timeout 0 skip 2
+> exit 0
+> go-std resume
+SUMMARY already complete in this boot
+> exit 0
+> go-std resume
+CRASH container/ring (it ended the process or was stopped)
+RUN 2 unicode/utf16
+PASS unicode/utf16 (9 passed, 0 skipped)
+SUMMARY total 5 pass 2 fail 0 crash 1 timeout 0 skip 2
+> exit 1
+> go-std 0
+SKIP a/net: needs the network
+SKIP b/spawn: starts a process
+RUN 0 container/list
+PASS container/list (11 passed, 0 skipped)
+BATCH stops before 1 container/ring: run go-std resume
+> exit 0
+> go-std resume
+RUN 1 container/ring
+PASS container/ring (15 passed, 0 skipped)
+RUN 2 unicode/utf16
+PASS unicode/utf16 (9 passed, 0 skipped)
+SUMMARY total 5 pass 3 fail 0 crash 0 timeout 0 skip 2
+> exit 0
+> go-std 3
+SKIP a/net: needs the network
+SKIP b/spawn: starts a process
+SUMMARY total 5 pass 0 fail 0 crash 0 timeout 0 skip 2
+> exit 0
+> go-std 4
+go-std: usage: go-std [resume | N], N from 0 to 3
+> exit 2
+> go-std -test.run=TestX
+go-std: a test started this program again, which go-std does not serve
+> exit 2
+> go-std
+go-std: a test started this program again, which go-std does not serve
+> exit 2

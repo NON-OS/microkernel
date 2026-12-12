@@ -253,7 +253,9 @@ let
     # to start; development images only (userland/capsule_std_tests/run.sh).
     # wasm_spec = true: the wasm spec tests, wasm and the suite, likewise
     # (userland/capsule_wasm_spec/run.sh).
-    store = { linux = true; media = true; cpython_tests = false; std_tests = false; wasm_spec = false; go_tests = ""; };
+    # go_std = K: the batch of userland/nonos_go/std/batches.txt the go-std
+    # tool of a development image is built from (capsules.nix).
+    store = { linux = true; media = true; cpython_tests = false; std_tests = false; wasm_spec = false; go_tests = ""; go_std = 1; };
   };
 
   resolve =
@@ -339,14 +341,15 @@ let
 
     # The language test tools (the libc++ tests, the Zig std checks and suite,
     # Lua, Ruby, Perl, PHP, OCaml, the Java runtime, Erlang/OTP, clang with
-    # ld.lld, and rustc with cargo) are development tools, signed by a
-    # development seal alone.
+    # ld.lld, rustc with cargo, and the Go standard library) are development
+    # tools, signed by a development seal alone.
     assert lib.all (f: lib.assertMsg (!(builtins.elem f enabled) || loader == "dev-qemu")
       "nonos.toml: ${f} is for development images only (dev = true)") [
       "nonos-capsule-libcxx-test" "nonos-capsule-zig-test" "nonos-capsule-zig-std" "nonos-capsule-lua-test"
       "nonos-capsule-ruby-test" "nonos-capsule-perl-test" "nonos-capsule-php-test" "nonos-capsule-ocaml-test"
       "nonos-capsule-java-test" "nonos-capsule-erlang-test"
-      "nonos-capsule-cc-test" "nonos-capsule-rustc-test" ];
+      "nonos-capsule-cc-test" "nonos-capsule-rustc-test"
+      "nonos-capsule-go-std" ];
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-go-tests" enabled && builtins.elem "nonos-capsule-attack" enabled))
       "nonos.toml: nonos-capsule-go-tests stays out of the attack suite's image (profile selftest)";
     # The sealed manifest of the meter is stale and no release profile names it:

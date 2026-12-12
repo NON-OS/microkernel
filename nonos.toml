@@ -66,3 +66,4 @@ media = true   # the sample films
 cpython_tests = false # CPython test suite and its runner, /usr/lib/python314-tests.zip
 std_tests = false # the upstream std suite, /capsules/std_tests.elf; development images only
 wasm_spec = false # the wasm spec tests, wasm and the suite; development images only
+go_std = 1 # the batch K of userland/nonos_go/std/batches.txt the go-std tool is built from; development images only

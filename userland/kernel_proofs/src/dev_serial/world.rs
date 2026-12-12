@@ -12,7 +12,7 @@ pub const DEBUG: u64 = 1 << 8;
 
 /// The test tools of dev_tools.rs and lang_tests.rs: all but tool.wasm, the
 /// runtime that runs whatever module it is given.
-pub const TEST_TOOLS: [&str; 13] = [
+pub const TEST_TOOLS: [&str; 14] = [
     "tool.test262",
     "tool.libcxx-test",
     "tool.zig-test",
@@ -26,6 +26,7 @@ pub const TEST_TOOLS: [&str; 13] = [
     "tool.erlang-test",
     "tool.cc-test",
     "tool.rustc-test",
+    "tool.go-std",
 ];
 /// Release tools that asked Debug at their entries before this rule, and the
 /// one that asks it through serial_debug_cap (capsule_install CLI_CAPS).

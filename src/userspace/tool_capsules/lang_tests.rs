@@ -103,5 +103,16 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             "rustc-test",
             super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
         ),
+        // go-std, a batch of the Go standard library tests (userland/capsule_go_std).
+        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-go-std"))]
+        tool_capsule!(
+            "tool.go-std",
+            5266,
+            "endpoint.tool.go-std.reply",
+            5267,
+            "../../../target/upstream-go-std/bin/go-std",
+            "go-std",
+            super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
+        ),
     ]);
 }

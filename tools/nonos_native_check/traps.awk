@@ -76,9 +76,13 @@ $2 ~ /^R_/ { if (count) text[count] = "*"; next }
 	offset[count] = hex(substr($1, 1, length($1) - 1)) - base
 	traps[count] = 0
 	line = ""
+	# The mnemonic is read up to the comment or symbol of the operands: a
+	# symbol name may hold words (a Go generic: "struct { Line int }").
+	operands = 0
 	for (i = 2; i <= NF; i++) {
+		if ($i ~ /^[#<]/) operands = 1
 		# int $0x3 is the breakpoint in two bytes, an exception as int3 is.
-		if ($i ~ "^(" trap ")$" && !($i == "int" && $(i + 1) == "$0x3")) traps[count] = trapped = 1
+		if (!operands && $i ~ "^(" trap ")$" && !($i == "int" && $(i + 1) == "$0x3")) traps[count] = trapped = 1
 		line = line " " $i
 	}
 	# A branch target prints as an address and <symbol+offset>: the address

@@ -20,6 +20,7 @@ let
     busybox = userland.busybox;
     packageMirror = config.file.linux_packages or "";
     debMirror = config.file.linux_debian or "";
+    goStdBatch = (config.file.store or { }).go_std or 1;
   };
   # The release set: every catalogue capsule except the development-only ones.
   # nsh.front takes its host identity from files that are never committed, so a
