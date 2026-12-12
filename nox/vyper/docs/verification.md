@@ -78,8 +78,10 @@ The invariant suites use Hypothesis stateful machines on titanoboa:
 `test_bounty_invariant.py`, `test_listing_invariant.py`,
 `test_shield_conservation.py`. `NOX_DEEP=N` raises each of the first ten to at least N sequences
 (`tests/conftest.py`, `runs`); `SHIELD_EXAMPLES=N` sets the last. A failure
-replays with the same `NOX_DEEP` and `--hypothesis-seed`. echidna and
-medusa are not used.
+replays with the same `NOX_DEEP` and `--hypothesis-seed`. The nightly
+depth of the seven deep suites also runs as a grid of small chunks
+(`tools/fuzz_grid.py`); its results and log hashes are in
+`docs/fuzz-results.md`. echidna and medusa are not used.
 
 ## Halmos checks
 
