@@ -1,0 +1,102 @@
+# ADR 0006, plan: the tool trees and the tool side of a run
+
+Part of the [plan](0006-clang-lld-image-bound-plan.md) of ADR 0006. Design
+only; nothing here is built. Unit 6 is trust path; unit 7 is not, save its
+self-test entry.
+
+## Unit 6: the tool trees of vfs and the names check (T1)
+
+The owner of an owned tree is whoever holds its name when vfs asks
+([`owned.rs:28`](../userland/capsule_vfs/src/server/fs_gate/owned.rs#L28 "owns"),
+[`fs_gate.rs:97`](../userland/capsule_vfs/src/server/fs_gate.rs#L97 "service_owner")),
+sender 0 is held to no root
+([`root_ask.rs:36`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L36 "sender_pid == 0")),
+and a sender with no root reaches the whole store
+([`root_ask.rs:47`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L47 "Ok(None) => true")).
+
+- `TOOL_TREES` of vfs, `/tmp/cc` and `/tmp/rustc`, a constant with no
+  feature in a new `tool_trees.rs` under `userland/capsule_vfs/src/store/owned/`,
+  beside [`OWNED`](../userland/capsule_vfs/src/store/owned/trees.rs#L36 "OWNED").
+  The kernel list is unit 1; a test holds the two equal.
+- The gate of a tool tree has no owner clause. It admits a sender whose
+  root, as `MkFileRoot` answers it, lies inside the tree, and sender 0
+  acting for a pid
+  ([`reach.rs:88`](../userland/capsule_vfs/src/server/fs_gate/reach.rs#L88 "caller_of"))
+  only for a path inside the root of that pid. Every other request under
+  the tree is ENOENT.
+- vfs makes both trees at seed, beside `/tmp`
+  ([`seed.rs:32`](../userland/capsule_vfs/src/store/fdtable/seed.rs#L32 "/tmp")).
+- The names check of the signed form
+  ([`child.rs:42`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L42 "names::check"))
+  and of a load
+  ([`spawn.rs:42`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs#L42 "names::check"))
+  refuses, EPERM, the service and reply names the kernel `TOOL_TREES`
+  holds, in
+  [`names.rs:29`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/names.rs#L29 "check"),
+  on every build. `test_cc_test_unregistered.py` (unit 5) then records
+  EPERM for its start (amendment A5).
+- Files: `tool_trees.rs` (new) and `mod.rs` under
+  `userland/capsule_vfs/src/store/owned/`, `fs_gate/owned.rs`, `fs_gate/root_ask.rs`,
+  `fs_gate/reach.rs`, `fdtable/seed.rs`, `names.rs`,
+  `test_cc_test_unregistered.py`, the proofs. Each touched file over 125
+  lines is split.
+- Tests that fail on main: `fs_proofs/src/vfs_tool_tree_tests.rs` (an
+  unrooted sender, one rooted outside, and a pid that holds
+  `tool.cc-test` on 5262 unrooted get ENOENT for every op under
+  `/tmp/cc`; a sender rooted in its run reaches it; sender 0 acting for a
+  child of run A gets ENOENT under run B and under `<A>/tool/`; the vfs
+  list equals the kernel list, both read by `include_str!`);
+  `kernel_proofs/src/process/local_build/tool_root_tests.rs` (the names
+  check refuses both names and both reply names to the signed form and
+  to a load).
+- Reverts caught: the owner clause kept for a tool tree; sender 0 left
+  unheld; the names check keyed on the namespace alone; the seed without
+  the trees; a tree in one list and not the other.
+- Review: can a request name a path through `..`, a link or a second
+  slash that the root test reads as inside; does any op of vfs skip the
+  gate (list, stat, rename across trees).
+
+## Unit 7: the tool side of a run, and the self-test entry
+
+Not trust path, save the self-test entry: the kernel and vfs hold every
+rule above whatever the tool does. Each item keeps a tool from using
+bytes it did not write.
+
+- cc-test reads its run root with `MkFileRoot` on its own pid and makes
+  it by an exclusive create; on any error, EEXIST included, it ends with
+  no read and no start. Today it writes under a fixed `/tmp/cc`
+  ([`runner.c:65`](../userland/nonos_llvm/cc/runner.c#L65 "/tmp/cc"))
+  and rustc-test under a fixed `/tmp/rustc`
+  ([`runner.rs:17`](../userland/nonos_rustc/drive/runner.rs#L17 "WORK")).
+- The pack goes under `<run>/tool/`; each child is asked a root under
+  `<run>/child/`: `child/<k>` for a test program, the directory of its
+  unit for a build script.
+- The C library never resends a tool-form request without its routes
+  ([`spawn.c:368`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L368 "EINVAL")),
+  and starts a file with no certificate, in a tool, by the tool form.
+- **The self-test entry.** The boot self-test
+  ([`entry.rs:149`](../src/userspace/init/entry.rs#L149 "TESTS"))
+  moves to a new `init/tool_selftest.rs` (`entry.rs` is 209 lines and
+  shrinks), and gains, under `nonos-capsule-cc-test`, `tool.cc-test` with
+  the argument `mark`: the runner makes one raw tool-form request and one
+  `MkLocalSign`, prints both answers, and ends. The start is the
+  `StartedBy::Kernel` of unit 3, and nothing else changes.
+- Files: `userland/nonos_llvm/cc/runner.c` and the file it splits into,
+  `userland/nonos_rustc/drive/runner.rs`,
+  `userland/nonos_musl/overlay/src/nonos/spawn.c`, a case in
+  `userland/nonos_musl/test/fake`, its entry in `reverts.py`,
+  `userland/nonos_llvm/test/host.sh`, `userland/nonos_rustc/test/host.sh`,
+  `src/userspace/init/entry.rs`, `tool_selftest.rs` (new), and
+  `userland/nonos_llvm/test/cc-test.steps` with its expected file.
+- Tests that fail on main: the fake case (a tool-form request refused
+  EINVAL is made once); a case in each `host.sh` (an existing run
+  directory ends the run before any read); the step `selftest.mark` of
+  `cc-test.steps`, booted, a guest job, on an image with
+  `nonos-tool-selftest` and `nonos-capsule-cc-test`: the tool form EPERM
+  and `MkLocalSign` EPERM, each with one `[CAP-DENY]` line.
+- Reverts caught: the resend restored (the `reverts.py` entry); the
+  create made without `O_EXCL`; a child root under `tool/`; the
+  self-test entry started as Caller (the step reads the `start:` line of
+  `admits`, which a Caller start does not write).
+- `run.sh` of the fake under ASan, UBSan and TSan with `TSAN_TRIES=40`
+  reports 0 problems before the unit lands.
