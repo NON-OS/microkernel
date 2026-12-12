@@ -29,8 +29,10 @@ import tomllib
 
 from . import pins
 
+# llvm-exegesis reads <asm/prctl.h>, a header of the Linux kernel the NONOS
+# sysroot does not carry, and rustc needs no part of it.
 ABSENT = ("LLVM_ENABLE_ZLIB", "LLVM_ENABLE_ZSTD", "LLVM_ENABLE_LIBXML2", "LLVM_ENABLE_CURL",
-          "LLVM_ENABLE_LIBPFM", "LLVM_ENABLE_BACKTRACES")
+          "LLVM_ENABLE_LIBPFM", "LLVM_ENABLE_BACKTRACES", "LLVM_TOOL_LLVM_EXEGESIS_BUILD")
 
 
 def q(s):

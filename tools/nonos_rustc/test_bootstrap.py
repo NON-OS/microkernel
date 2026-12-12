@@ -52,6 +52,7 @@ class Bootstrap(unittest.TestCase):
         self.assertIs(llvm["plugins"], False)
         self.assertEqual(set(llvm["build-config"].values()), {"OFF"})
         self.assertIn("LLVM_ENABLE_ZLIB", llvm["build-config"])
+        self.assertIn("LLVM_TOOL_LLVM_EXEGESIS_BUILD", llvm["build-config"])
 
     def test_std_gives_its_own_memcpy_and_rustix_takes_libc(self):
         rust = self.doc["rust"]
