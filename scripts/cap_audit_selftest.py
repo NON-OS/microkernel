@@ -30,6 +30,8 @@ import cap_audit_kernel as kern
 import cap_audit_userland as user
 from cap_audit_rust import Source, cargo_manifest, module_files
 from cap_audit_selftest_launch import check_launch, check_strict
+from cap_audit_selftest_or import check_or
+from cap_audit_selftest_tree import check_tree
 
 
 def _write(root, files):
@@ -307,40 +309,6 @@ def check_sandbox(tmp):
     assert [f.split(":")[0] for f in fails] == ["old", "bare"], fails
 
 
-def check_tree(root):
-    """The real tree parses, and its parsers agree with what the kernel says."""
-    gates = kern.syscall_gates(root)
-    assert gates["MMAP"].kind == "all" and gates["MMAP"].names == {"Memory"}
-    assert gates["MDLS"].kind == "all" and gates["MDLS"].names == {"DeviceEnum"}
-    # MkDriveProof answers a ForeignExec loader, but reading the drive stays
-    # the drive rights' alone: ForeignExec never reaches MkDriveRead.
-    assert gates["MDVR"].names == {"DrivePackages", "DriveModels"}, gates["MDVR"].names
-    assert "ForeignExec" not in gates["MDVR"].names
-    assert gates["MDVP"].kind == "any" and gates["MDVP"].names == {"DrivePackages", "ForeignExec"}
-    assert gates["MDBG"].strength == kern.DIAGNOSTIC
-    kern.handler_gates(root)
-    names, _ = kern.network_services(root)
-    assert "net.tcp" in names and "net.socks5" in names, names
-    reports = cap_audit.audit(root)
-    assert len(reports) >= 90, len(reports)
-    for r in reports:
-        for b in r["bits"]:
-            if b["status"] != "no evidence":
-                assert b["evidence"], f"{r['capsule']} {b['name']} credited with no site"
-    acls = kern.service_acls(root, {"vfs": "vfs_pool", "driver-virtio-blk": "driver.virtio_blk0"})
-    assert any(4104 in a.ports and a.names == {"FileSystem"} for a in acls), "vfs gate not read"
-    bits = kern.bits(root)
-    sandbox, _ = kern.tool_sandbox(root, bits)
-    assert sandbox & bits["FileSystem"], "the tool sandbox no longer holds FileSystem"
-    tools = [r for r in reports if r["sandbox"]]
-    assert len(tools) >= 7 and all(not r["sandbox"]["lacks"] and not r["sandbox"]["vfs_unheld"]
-                                   for r in tools), [r["sandbox"] for r in tools]
-    pm = next(r for r in reports if r["capsule"] == "process-manager")
-    assert not [m for m in pm["missing"] if m["needs"] == "FileSystem"], \
-        "process-manager's table of critical names was read as a call to vfs"
-    return len(reports)
-
-
 def self_test(root):
     with tempfile.TemporaryDirectory() as d:
         tmp = Path(d)
@@ -351,6 +319,7 @@ def self_test(root):
         check_mirror(tmp)
         check_vfs_reach(tmp)
         check_sandbox(tmp)
+        check_or(tmp)
     check_assess()
     check_strict()
     check_launch(root)
