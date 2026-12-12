@@ -29,6 +29,10 @@ nonos_brand = { package = "setup_screen_proofs_brand", path = "brand_shim" }
 name = "screens"
 path = "tests/screens/main.rs"
 
+[[test]]
+name = "consent"
+path = "tests/consent.rs"
+
 [features]
 direct-route = []
 
