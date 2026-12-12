@@ -14,12 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Conditions required to measure a kernel image.
-
-/// The signature and minimum kernel body must fit in the image.
 pub const MIN_KERNEL_SIZE: usize = 64 + 1024;
 
-/// Refuse an unavailable verification key store or an image below the minimum size.
 pub fn measurement_ready(keys_ready: bool, bytes: usize) -> Result<(), &'static str> {
     if !keys_ready {
         return Err("kernel measurement initialization failed");

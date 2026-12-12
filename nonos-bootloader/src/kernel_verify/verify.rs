@@ -29,8 +29,6 @@ use crate::image_format::{has_production_footer, validate_image};
 use crate::log::logger::{log_error, log_info};
 use uefi::prelude::*;
 
-/// Measure the supplied kernel bytes and report the signature and proof verdicts.
-/// Return an error if initialization or the image size check prevents measurement.
 pub fn verify_kernel_crypto(
     kernel_data: &[u8],
     st: &mut SystemTable<Boot>,

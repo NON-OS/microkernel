@@ -22,6 +22,7 @@ mod boot_evidence;
 mod dev;
 mod firmware_package;
 mod floor_approval;
+mod handoff_params;
 mod init;
 mod install_source;
 mod late;

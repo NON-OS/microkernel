@@ -15,14 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::boot_evidence::boot_evidence;
+use super::handoff_params::handoff_params;
 use super::install_source::install_source;
-use nonos_boot::boot::prepare::HandoffParams;
 use nonos_boot::boot::{
     attest_kernel, commit_rollback, run_crypto_verification, run_elf_parse, run_handoff_prepare,
-    run_kernel_load, BootAttestationResult,
+    run_kernel_load,
 };
-use nonos_boot::handoff::types::{AttestPolicy, InstallHandoff};
-use nonos_boot::kernel_verify::CryptoVerifyResult;
 use nonos_boot::menu::{BootIntent, SecurityMode};
 use nonos_boot::security::SecurityContext;
 use uefi::prelude::*;
@@ -60,22 +58,4 @@ pub fn run_verified_boot(
     super::proofs::show(&st, gop, &crypto_result, &security, &evidence);
     let params = handoff_params(&security, &crypto_result, attestation, policy, install);
     run_handoff_prepare(st, &kernel_image, params, gop);
-}
-
-fn handoff_params(
-    security: &SecurityContext,
-    crypto: &CryptoVerifyResult,
-    attestation: BootAttestationResult,
-    policy: AttestPolicy,
-    install: InstallHandoff,
-) -> HandoffParams {
-    HandoffParams {
-        signature_valid: crypto.signature_valid,
-        secure_boot: security.secure_boot_enabled,
-        kernel_hash: crypto.kernel_hash_full,
-        attestation,
-        policy,
-        tpm_measured: security.measured_boot_active,
-        install,
-    }
 }
