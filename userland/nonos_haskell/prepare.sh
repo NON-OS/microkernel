@@ -38,6 +38,9 @@ step() { # LOG COMMAND...
 	"$@" > "$log" 2>&1 || { echo "nonos_haskell: failed: $*" >&2; tail -n 40 "$log" >&2; exit 1; }
 }
 tool() { command -v "$1" || { echo "nonos_haskell: $1 is not on PATH" >&2; exit 1; }; }
+# The C compiler of the build machine, which links its programs: NONOS_HOST_CC,
+# else clang (a Nix build gives the wrapped clang, as its clang links nothing).
+HOST_CC="${NONOS_HOST_CC:-$(tool clang)}"
 TREE="$(pinned)"
 BOOTTAR="$(pinned --archive boot)"
 SOURCES="$(pinned --archive hadrian)"
@@ -51,7 +54,7 @@ if [ "$(cat "$BOOT/.nonos-ready" 2>/dev/null)" != "$STAMP" ]; then
 	mkdir -p "$BOOT"
 	tar -xJf "$BOOTTAR" -C "$BOOT" --strip-components=1 \
 		--exclude='*.p_hi' --exclude='*_p.a' --exclude='*.p_o' --exclude='*/doc/*'
-	(cd "$BOOT" && step "$OUT/boot-configure.log" ./configure --prefix="$BOOT/unused" CC="$(tool clang)" &&
+	(cd "$BOOT" && step "$OUT/boot-configure.log" ./configure --prefix="$BOOT/unused" CC="$HOST_CC" &&
 		step "$OUT/boot-settings.log" make lib/settings)
 	echo "$STAMP" > "$BOOT/.nonos-ready"
 fi
@@ -67,7 +70,7 @@ FFI="$(bash "$HERE/libffi.sh" "$TREE" "$OUT/libffi" "$MUSL" "$ARCH")"
 mapfile -t args < <(grep -v '^#' "$HERE/configure.args")
 (cd "$B" && step "$OUT/configure.log" ./configure --build=x86_64-unknown-linux \
 	--host=x86_64-unknown-linux --target="$ARCH-unknown-linux-musl" GHC="$GHC" \
-	CC_STAGE0="$(tool clang)" LD_STAGE0=ld AR_STAGE0=ar CC="$MUSL/nonos-cc" CXX="$MUSL/nonos-cc" \
+	CC_STAGE0="$HOST_CC" LD_STAGE0=ld AR_STAGE0=ar CC="$MUSL/nonos-cc" CXX="$MUSL/nonos-cc" \
 	LD="$(tool ld.lld)" AR="$(tool llvm-ar)" NM="$(tool llvm-nm)" RANLIB="$(tool llvm-ranlib)" \
 	OBJDUMP="$(tool llvm-objdump)" --with-system-libffi --with-ffi-includes="$FFI/include" \
 	--with-ffi-libraries="$FFI/lib" "${args[@]}")

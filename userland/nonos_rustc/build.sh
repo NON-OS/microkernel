@@ -31,9 +31,9 @@ fail() { echo "nonos_rustc: $*" >&2; exit 1; }
 mkdir -p "${1:-$ROOT/target/nonos_rustc}"
 OUT="$(cd "${1:-$ROOT/target/nonos_rustc}" && pwd)"
 MUSL="$(cd "${NONOS_MUSL:-$ROOT/target/nonos_musl}" && pwd)"
-CXX="$(cd "${NONOS_LIBCXX:-$ROOT/target/nonos_libcxx}" && pwd)"
+LIBCXX="$(cd "${NONOS_LIBCXX:-$ROOT/target/nonos_libcxx}" && pwd)"
 [ -x "$MUSL/nonos-cc" ] || fail "no $MUSL/nonos-cc: run userland/nonos_musl/build.sh first"
-[ -x "$CXX/nonos-c++" ] || fail "no $CXX/nonos-c++: run userland/nonos_libcxx/build.sh first"
+[ -x "$LIBCXX/nonos-c++" ] || fail "no $LIBCXX/nonos-c++: run userland/nonos_libcxx/build.sh first"
 CACHE="${NONOS_SRC_CACHE:-$ROOT/target/src-cache}"
 JOBS="${JOBS:-2}"
 CHECK="$ROOT/tools/nonos-native-check"
@@ -53,7 +53,7 @@ SPECS="$(py nonos_rustc spec "$ROOT" "$OUT/specs")"
 # Stage 0 is the pinned nightly, the commit of the source (NONOS_RUST_STAGE0
 # names its sysroot elsewhere): the bootstrap fetches nothing.
 STAGE0="${NONOS_RUST_STAGE0:-$(cd "$ROOT" && rustc --print sysroot)}"
-py nonos_rustc bootstrap "$SRC" "$MUSL" "$CXX" "$JOBS" "$STAGE0" > "$OUT/bootstrap.toml"
+py nonos_rustc bootstrap "$SRC" "$MUSL" "$LIBCXX" "$JOBS" "$STAGE0" > "$OUT/bootstrap.toml"
 
 # ripgrep with its kept lock, its crates vendored and held to their pin, and
 # no proc-macro in what the build of it takes for NONOS.
@@ -63,7 +63,7 @@ VENDORED="$CACHE/$(py nonos_rustc pin VENDOR_TARBALL)"
 py nonos_rustc procmacro "$CRATE" "$ROOT/userland/x86_64-nonos-user.json"
 
 if [ -n "${NONOS_RUSTC_PROOF:-}" ]; then
-	bash "$HERE/test/std_proof.sh" "$SRC" "$MUSL" "$CXX" "$OUT/proof"
+	bash "$HERE/test/std_proof.sh" "$SRC" "$MUSL" "$LIBCXX" "$OUT/proof"
 	echo "nonos_rustc: proof of the recipe: source, patches, bootstrap.toml, vendored crates, std"
 	exit 0
 fi
@@ -83,7 +83,7 @@ DEV="$OUT/dev"
 py nonos_rustc merge "$DEV" "$B"/dist/rust-std-*-x86_64-unknown-linux-musl.tar.* "$B"/dist/rustc-dev-*-x86_64-unknown-linux-musl.tar.* > /dev/null
 mkdir -p "$OUT/bin"
 RUSTC_TEST_PACK="$OUT/rustc-test.pack" "$B/x86_64-unknown-linux-gnu/stage1/bin/rustc" --edition 2024 -O \
-	--sysroot "$DEV" --target x86_64-unknown-linux-musl -Ctarget-feature=+crt-static -Clinker="$CXX/nonos-c++" \
+	--sysroot "$DEV" --target x86_64-unknown-linux-musl -Ctarget-feature=+crt-static -Clinker="$LIBCXX/nonos-c++" \
 	-Clink-self-contained=no "$HERE/drive/main.rs" -o "$OUT/rustc-test.full"
 bash "$CHECK" program x86_64 "$OUT/rustc-test.full" "$MUSL" > "$OUT/rustc-test.native" || fail "rustc-test is not native"
 llvm-strip -o "$OUT/bin/rustc-test" "$OUT/rustc-test.full"

@@ -44,8 +44,11 @@ hadrian() { # TARGET...
 # base is configured against the inplace package database of stage 1, and
 # hadrian installs ghc-internal into the library database without
 # registering it there first ("missing or private dependencies:
-# ghc-internal"): that registration is built on its own, before base.
-gi="$(sed -n 's/^version: *//p' "$B/libraries/ghc-internal/ghc-internal.cabal")"
+# ghc-internal"): that registration is built on its own, before base. Its
+# version is @ProjectVersionForLib@.0 (ghc-internal.cabal.in), read from the
+# configure output, as hadrian writes the .cabal file only later.
+gi="$(sed -n 's/^project-version-for-lib *= *//p' "$B/hadrian/cfg/system.config").0"
+[ "$gi" != ".0" ] || fail "no project-version-for-lib in $B/hadrian/cfg/system.config"
 hadrian "_build/stage1/inplace/package.conf.d/ghc-internal-$gi-inplace.conf"
 targets=(stage1:exe:ghc-bin)
 for l in $LIBS; do targets+=("stage1:lib:$l"); done
