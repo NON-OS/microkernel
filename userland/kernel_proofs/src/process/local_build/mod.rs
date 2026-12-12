@@ -21,6 +21,7 @@
 //! talk to asks the mark first.
 
 mod form_tests;
+mod form_word_tests;
 mod mark_tests;
 mod peer_tests;
 mod reach_tests;

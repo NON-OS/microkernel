@@ -62,7 +62,10 @@ fn the_local_form_is_chosen_by_an_empty_certificate_and_names_a_root() {
     assert!(at(run, "if req.cert_len == 0 {") < at(run, "let artifacts = CapsuleArtifacts"));
     assert!(body(LOCAL_CALL, "pub(super) fn local(").contains("spawn_local_child)"));
     let local = body(LOCAL_CALL, "fn cert_less(");
-    assert!(local.contains("req.manifest_len == 0 || req.manifest_len as usize > FILE_ROOT_MAX"));
+    assert!(local.contains("req.manifest_len == 0 || req.manifest_len > ROOT_MAX"));
+    // One bound for every form that names a root: form.rs holds it.
+    assert!(LOCAL_CALL.contains("use super::form::ROOT_MAX;"));
+    assert!(!LOCAL_CALL.contains("4096") && !LOCAL_CALL.contains("const "));
     assert!(local.contains("core::str::from_utf8(&root)"));
 }
 

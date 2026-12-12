@@ -26,14 +26,17 @@
 
 mod copy;
 mod errno;
+mod form;
 mod local;
 mod request;
+mod tool;
 
 use super::capsule_load::{hold, read_blob, Artifact};
 use super::errnos::{ERRNO_FAULT, ERRNO_INVAL};
 use crate::kernel_core::process_spawn::capsule_spawn::{spawn_child, CapsuleArtifacts};
 use copy::copy;
 use errno::errno;
+use form::{tool_form, TOOL_FORM};
 use local::local;
 use request::{ProcSpawnRequest, RELEASE_FORM};
 
@@ -54,15 +57,26 @@ fn run(req_ptr: u64) -> Result<i64, i64> {
     // The reserved word says where the stdout of the child goes and its stdin
     // comes from (process::stdio_route); every other bit must still be zero.
     let release = req.reserved & RELEASE_FORM != 0;
-    let Some(stdio) =
-        crate::process::stdio_route::Routes::from_request(req.reserved & !RELEASE_FORM)
-    else {
+    let Some(stdio) = crate::process::stdio_route::Routes::from_request(
+        req.reserved & !(RELEASE_FORM | TOOL_FORM),
+    ) else {
         return Err(ERRNO_INVAL);
     };
     // A release form carries no certificate: a request naming both is no
     // form at all.
     if release && req.cert_len != 0 {
         return Err(ERRNO_INVAL);
+    }
+    // The tool form (form.rs): beside another form, with no manifest or one
+    // past a root, or with no image, it is no form; a well-formed one is
+    // refused by tool.rs. Both before the hold, so nothing is reserved,
+    // copied or started.
+    let (cert, manifest, trailer) = (req.cert_len, req.manifest_len, req.trailer_len);
+    let tool = tool_form(req.reserved, release, cert, manifest, trailer, req.elf_len);
+    match tool {
+        None => return Err(ERRNO_INVAL),
+        Some(true) => return Err(tool::refused()),
+        Some(false) => {}
     }
     // Held until the spawn returns, on either form, with the image copied
     // last.

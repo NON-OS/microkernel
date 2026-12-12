@@ -75,7 +75,7 @@ passes none and holds no LocalSign (routes page).
 
 **T5, nit: a tool form with no manifest.** Holds: `manifest_len == 0`
 and `trailer_len == 0` fall into the copy branch
-([`mod.rs:81`](../src/syscall/microkernel/proc_spawn/mod.rs#L81 "manifest_len == 0")).
+([`mod.rs:95`](../src/syscall/microkernel/proc_spawn/mod.rs#L95 "manifest_len == 0")).
 The start rule makes it EPERM today, so it is not reached. Response:
 EINVAL in the form word (start page).
 
@@ -98,3 +98,27 @@ named otherwise.
 Consent is per machine; the pack location of rustc-test is set in this
 record and reviewed before it is built; the bounds of ADR 0004 apply in
 its first release.
+
+## T3 as built: writes and link steering, not reads
+
+A second review of condition 3 found more routes; each is closed in the
+wrapper before rustc runs
+([`wrapper.rs:23`](../userland/nonos_rustc/drive/wrapper.rs#L23 "run")).
+The sysroot comes from the `RUSTC` cargo hands the wrapper as argv[1],
+never from `RUSTC_TEST_SYSROOT`, which a build script sets with
+`cargo::rustc-env` and which is refused, EPERM
+([`confine_env.rs:34`](../userland/nonos_rustc/drive/confine_env.rs#L34 "refused")).
+So are `RUST_TARGET_PATH`, a planted target spec, and every `LLD_*`,
+`LLD_REPRODUCE` a tar of every link input; `RUSTC_ICE`, `LD_*` and
+`RUSTC_TEST_*` are removed. A linker, linker flavor or self-contained
+link other than the host flags, a feature list and a crate attribute
+are refused, and `-Zallow-features=` goes on every command, so
+`#![feature(link_arg_attribute)]` fails with E0725
+([`confine_flags.rs:24`](../userland/nonos_rustc/drive/confine_flags.rs#L24 "steer")).
+
+T3 confines what the link writes and where it is steered. It does not
+confine what a compile reads under the run directory, which no check of
+the command can see: `include_bytes!` and `include_str!`, a `#[path]`
+module, `.incbin` in `global_asm!`, and a static library a `#[link]`
+attribute names, found in a deps directory or the sysroot. The root of
+the tool (root page), a later unit, is what bounds those reads.

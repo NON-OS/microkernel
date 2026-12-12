@@ -29,7 +29,8 @@ const RELEASE: &str = include_str!("../../../../../src/security/dev_roots/releas
 #[test]
 fn the_release_form_is_one_bit_past_the_routes_and_takes_no_certificate() {
     assert!(REQUEST.contains("pub(super) const RELEASE_FORM: u32 = 1 << 8;"));
-    let routes = SPAWN.find("Routes::from_request(req.reserved & !RELEASE_FORM)").unwrap();
+    let routes =
+        SPAWN.find("from_request(\n        req.reserved & !(RELEASE_FORM | TOOL_FORM),").unwrap();
     let cert =
         SPAWN.find("if release && req.cert_len != 0 {\n        return Err(ERRNO_INVAL);").unwrap();
     let read = SPAWN.find("let args = read_blob(").unwrap();

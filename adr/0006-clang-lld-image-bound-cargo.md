@@ -49,7 +49,7 @@ paths they would add ([rustc](0006-clang-lld-image-bound-rustc.md), T3).
 is set; the hook takes the arguments of the command and answers its exit
 code, stdout and stderr. rustc-test sets it to run `rustc_driver` in its
 own process, as a compile step runs
-([`compile.rs:21`](../userland/nonos_rustc/drive/compile.rs#L21 "rustc")),
+([`compile.rs:19`](../userland/nonos_rustc/drive/compile.rs#L19 "rustc")),
 with its standard streams sent to files under its root for that call and
 an empty standard input for the `-` the probes compile. The hook refuses
 any other command, so a probe cargo adds later fails the build instead of
@@ -64,7 +64,7 @@ path. rustc-test links lld as libraries, as cc-test does
 `ld.lld`
 ([`x86_64-nonos-user.json`](../userland/x86_64-nonos-user.json)), and the
 build scripts take the same linker
-([`config.rs:65`](../userland/nonos_rustc/drive/config.rs#L65 "rust-lld")).
+([`config.rs:80`](../userland/nonos_rustc/drive/config.rs#L80 "rust-lld")).
 
 **Why the link cannot be a start.** rust-lld is lld with LLVM linked
 statically, expected over 16 MiB as ld.lld is (main page). A start made

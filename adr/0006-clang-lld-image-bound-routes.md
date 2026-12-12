@@ -19,8 +19,8 @@ route of a tool, not only the tool form of the [start](0006-clang-lld-image-boun
   and its copies recorded
   ([`preflighted.rs:73`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflighted.rs#L73 "proved")).
 - The local and release forms
-  ([`local.rs:33`](../src/syscall/microkernel/proc_spawn/local.rs#L33 "local"),
-  [`local.rs:39`](../src/syscall/microkernel/proc_spawn/local.rs#L39 "release")).
+  ([`local.rs:31`](../src/syscall/microkernel/proc_spawn/local.rs#L31 "local"),
+  [`local.rs:37`](../src/syscall/microkernel/proc_spawn/local.rs#L37 "release")).
 - `MkCapsuleLoad` ([`handle.rs:88`](../src/syscall/microkernel/capsule_load/handle.rs#L88 "starts_children"))
   and `MkToolRun`
   ([`tool_run.rs:44`](../src/syscall/microkernel/tool_run.rs#L44 "current_is_local_build")).

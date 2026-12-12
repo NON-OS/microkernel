@@ -10,22 +10,22 @@ of a tool keeps the path of today and its bound of 16 MiB.
 
 ## The form word (condition 4)
 
-A new bit of the reserved word, `TOOL_FORM`, beside `RELEASE_FORM`
-([`mod.rs:56`](../src/syscall/microkernel/proc_spawn/mod.rs#L56 "RELEASE_FORM")).
-Today the routes are read from the word less `RELEASE_FORM`
-([`mod.rs:58`](../src/syscall/microkernel/proc_spawn/mod.rs#L58 "from_request")),
-the form from the lengths
-([`mod.rs:77`](../src/syscall/microkernel/proc_spawn/mod.rs#L77 "cert_len")),
-after the hold ([`mod.rs:69`](../src/syscall/microkernel/proc_spawn/mod.rs#L69 "hold")).
-Revised, in this order, before any hold or copy:
+A bit of the reserved word, `TOOL_FORM`
+([`form.rs:30`](../src/syscall/microkernel/proc_spawn/form.rs#L30 "TOOL_FORM")),
+beside `RELEASE_FORM`. Built, in this order, before the hold
+([`mod.rs:83`](../src/syscall/microkernel/proc_spawn/mod.rs#L83 "hold")):
 
-1. `TOOL_FORM` is masked out of the word the routes are read from.
-2. `TOOL_FORM` with `RELEASE_FORM`, with `cert_len != 0`, with
-   `trailer_len != 0` or with `manifest_len == 0`, which would reach the
-   copy branch ([`mod.rs:81`](../src/syscall/microkernel/proc_spawn/mod.rs#L81 "manifest_len == 0")),
-   is EINVAL (T5).
-3. `start_rule::admits(form, rooted, tool, started_by)` (routes page)
-   decides; a refusal is EPERM with one `[CAP-DENY]` line.
+1. `TOOL_FORM` is masked out of the word the routes are read from
+   ([`mod.rs:61`](../src/syscall/microkernel/proc_spawn/mod.rs#L61 "TOOL_FORM")).
+2. `TOOL_FORM` with `RELEASE_FORM`, `cert_len != 0`, `trailer_len != 0`,
+   `manifest_len == 0` (which would reach the copy branch), `manifest_len`
+   past `ROOT_MAX`, the 4096 bytes the local form also reads, or
+   `elf_len == 0` is EINVAL, T5
+   ([`form.rs:54`](../src/syscall/microkernel/proc_spawn/form.rs#L54 "ROOT_MAX")).
+3. A well-formed tool form is EPERM with one `[CAP-DENY]` line
+   ([`tool.rs:27`](../src/syscall/microkernel/proc_spawn/tool.rs#L27 "refused")),
+   as no process carries the tool mark yet. Planned with the mark:
+   `start_rule::admits(form, rooted, tool, started_by)` (routes page).
 
 The manifest field carries the asked root, as on the local form.
 
