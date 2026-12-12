@@ -14,13 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The menu a key asked for during a quiet boot, opened once the kernel is
-//! loaded, measured, its signatures and attestation checked and its image
-//! read, and before the rollback floor is committed or anything is handed
-//! over. When the entry chosen runs under another mode than the one the
-//! checks ran under, the policy and the checks run again under it, so every
-//! check the boot passes is the one its mode asks for.
-
 use super::action::resolve_action;
 use nonos_boot::boot::enforce_policy;
 use nonos_boot::bootmenu;
@@ -29,7 +22,6 @@ use nonos_boot::menu::{BootIntent, SecurityMode};
 use nonos_boot::security::SecurityContext;
 use uefi::prelude::*;
 
-/// The entry chosen, when a key asked for the menu; None otherwise.
 pub fn late_choice(
     st: &mut SystemTable<Boot>,
     gop: bool,

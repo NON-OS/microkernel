@@ -20,9 +20,6 @@ use nonos_boot::menu::{BootIntent, SecurityMode};
 use nonos_boot::security::SecurityContext;
 use uefi::prelude::*;
 
-/// The mode and intent the checks run under. A quiet boot takes the default
-/// entry at once and leaves the menu for a key (late.rs); every other boot
-/// asks the menu first.
 pub fn select_security_mode(
     st: &mut SystemTable<Boot>,
     dev_override: bool,
