@@ -91,6 +91,11 @@ rm -rf "$B" "$OUT/install" "$OUT/bin"
 mkdir -p "$B" "$OUT/bin"
 cd "$B"
 EXTS="$(grep -v '^#' "$HERE/ext.list" | paste -sd, -)"
+# The json extension probes the CPU at run time with __builtin_cpu_supports,
+# which links __cpu_model from compiler-rt; the builtins archive of NONOS
+# leaves cpu_model out (linuxBuiltins in tools/nix/capsules.nix), so json is
+# built without its SIMD scanners, which change its speed and not its output.
+export JSON_DISABLE_SIMD=1
 step configure.log env CONFIG_SITE="$HERE/config.site" "$SRC/configure" \
 	--host="$ARCH-unknown-linux-musl" --build="$("$SRC/tool/config.guess")" \
 	--with-baseruby="$HOSTRUBY" --prefix=/usr --disable-shared --with-static-linked-ext \
