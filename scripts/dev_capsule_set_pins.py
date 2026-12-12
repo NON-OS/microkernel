@@ -37,6 +37,7 @@ ABSENT = {
     "tools/nix/artifacts.nix": ["bySlug"],
     "tools/nonos_seal/__main__.py": ['nix_build(step, "capsules'],
     "tools/nonos_seal/verify.py": ['nix_build(step, "capsules'],
+    "tools/nonos_seal/enrolled.py": ['nix_build(step, "capsules'],
 }
 MUTANTS = [
     ("tools/nix/image.nix", "then capsules.bySlug else capsules.bySlugDev", "then capsules.bySlugDev else capsules.bySlug"),
@@ -48,6 +49,7 @@ MUTANTS = [
     ("tools/nonos_seal/capsules.py", "if DEVELOPMENT", "if not DEVELOPMENT"),
     ("tools/nonos_seal/__main__.py", 'DEVELOPMENT = not cfg["release"]', 'DEVELOPMENT = cfg["release"]'),
     ("tools/nonos_seal/__main__.py", '    release_set.refuse(capsules_out, cfg["release"])\n', ""),
-    ("tools/nonos_seal/__main__.py", "nix_build(step, capsules.attr()), False", 'nix_build(step, "capsules-dev"), False'),
+    ("tools/nonos_seal/enrolled.py", "nix_build(step, capsules.attr()), False", 'nix_build(step, "capsules-dev"), False'),
+    ("tools/nonos_seal/enrolled.py", "built = nix_build(step, capsules.attr())", 'built = nix_build(step, "capsules")'),
     ("tools/nonos_seal/verify.py", "release_set.refuse(rebuilt, release)", "release_set.refuse(rebuilt, False)"),
 ]
