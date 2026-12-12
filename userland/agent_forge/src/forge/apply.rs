@@ -49,13 +49,7 @@ pub fn apply<E: Engine>(
     for e in edits(answer) {
         if allowed(w, (i, n), &e.path, &mut done)? {
             let at = wt.join(&e.path);
-            at.parent().map(fs::create_dir_all).transpose()?;
-            // A task may name a file as what it writes; the worktree made an
-            // empty folder there for the box to bind, and the file takes its
-            // place. A folder with anything in it stays, and the write fails.
-            if at.is_dir() {
-                fs::remove_dir(&at)?;
-            }
+            room(&at)?;
             wrote(w, (i, n), &e.path, None)?;
             fs::write(at, &e.content)?;
         }
@@ -74,7 +68,7 @@ pub fn apply<E: Engine>(
         let id = String::from_utf8_lossy(&w.graph.tasks[usize::from(i)].id).into_owned();
         match here.or_else(|k| on_last(&w.dir, (&id, i, n), &p.path, &p.hunks).ok_or(k)) {
             Ok(new) => {
-                at.parent().map(fs::create_dir_all).transpose()?;
+                room(&at)?;
                 wrote(w, (i, n), &p.path, None)?;
                 fs::write(at, new)?;
             }
@@ -82,6 +76,18 @@ pub fn apply<E: Engine>(
         }
     }
     Ok(done)
+}
+
+/// Makes room for a file at `at`. A task may name a file as what it writes;
+/// the worktree made an empty folder there for the box to bind, and the
+/// file takes its place. A folder with anything in it stays, and the write
+/// fails.
+fn room(at: &Path) -> std::io::Result<()> {
+    at.parent().map(fs::create_dir_all).transpose()?;
+    if at.is_dir() {
+        fs::remove_dir(at)?;
+    }
+    Ok(())
 }
 
 /// Whether the task may write `path`; a refusal is recorded and fed.

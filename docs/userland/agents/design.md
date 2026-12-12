@@ -152,8 +152,10 @@ to the worktree and do apply to the file as an earlier attempt of the
 task left it, that file with the edit is what is written
 (`forge/apply_last.rs`): of the attempts they apply to, the one whose
 file the coder was shown, else the latest. It is the same bytes as if the
-model had sent the file whole, and held to the same folders. An edit that
-applies to no attempt is no edit, and the coder is told so
+model had sent the file whole, and held to the same folders, and it takes
+the place of the empty folder the worktree holds at a file the task
+names as what it writes, as a whole file does (`forge/apply.rs`). An edit
+that applies to no attempt is no edit, and the coder is told so
 (`edit_last_tests.rs`).
 
 A hunk applies where its search lines occur once as whole lines. A model
