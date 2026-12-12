@@ -20,6 +20,7 @@
 //! without reading the code for it.
 
 use super::applied::Applied;
+use super::closed::closed;
 use super::posix::bashisms;
 use super::raiser::raiser;
 use super::shadow::shadows;
@@ -41,11 +42,11 @@ pub fn red(
         "" => String::new(),
         said => raiser(change, report).unwrap_or_else(|| said.to_string()),
     };
-    let (hidden, bash) = (shadows(change), bashisms(change));
+    let (hidden, bash, shut) = (shadows(change), bashisms(change), closed(change));
     let refused = applied.outside();
     let missed = applied.told();
     format!(
-        "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{hidden}{bash}",
+        "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{hidden}{shut}{bash}",
         written(change)
     )
 }
