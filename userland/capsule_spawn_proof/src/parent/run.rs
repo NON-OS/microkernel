@@ -68,7 +68,7 @@ fn prepare() {
 }
 
 pub fn run() {
-    enter(wait_for_store(), |line| println!("{line}"), prepare, checks, suites);
+    enter(|line| println!("{line}"), wait_for_store, prepare, checks, suites);
 }
 
 fn checks() {

@@ -80,20 +80,29 @@ pub(crate) fn wait(
     }
 }
 
+/// The first line of the parent, said before the store wait: a run that
+/// shows it and nothing after it waited or stopped in the wait; one that
+/// does not show it never reached main, or its stdout never reached the
+/// console.
+pub(crate) const START: &str = "NONOS spawn proof START";
+
 /// The line that ends the checks of this capsule, which a run waits for.
 pub(crate) const DONE: &str = "NONOS SPAWN PROOF DONE";
 
-/// Runs what the end of the wait allows, in order: `prepare` wherever the
-/// store answers, so the suites start from the same state after the checks
-/// or without them; the `checks`, or the line that says why none runs; the
-/// DONE line; then the `suites`, which need only their own files.
+/// Says START, then runs the store `wait` and what its end allows, in
+/// order: `prepare` wherever the store answers, so the suites start from the
+/// same state after the checks or without them; the `checks`, or the line
+/// that says why none runs; the DONE line; then the `suites`, which need
+/// only their own files.
 pub(crate) fn enter(
-    end: Store,
     mut say: impl FnMut(&str),
+    wait: impl FnOnce() -> Store,
     prepare: impl FnOnce(),
     checks: impl FnOnce(),
     suites: impl FnOnce(),
 ) {
+    say(START);
+    let end = wait();
     if end.serves() {
         prepare();
     }
