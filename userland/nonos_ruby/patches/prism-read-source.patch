@@ -1,7 +1,7 @@
 Source files on NONOS. Prism reads a source file by mapping it
 (mmap of the open file, MAP_PRIVATE) wherever <unistd.h> defines
 _POSIX_MAPPED_FILES, as musl does. The NONOS C library maps no file
-(userland/nonos_musl/overlay/src/nonos/sys.c do_mmap answers ENODEV), so
+(userland/nonos_musl/overlay/src/nonos/map.c __nonos_mmap answers ENODEV), so
 every script and every required file failed to load with "No such device".
 Under __NONOS__ both readers take the branch a platform without mapped
 files takes, pm_string_file_init, which reads the file into memory.

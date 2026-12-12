@@ -20,8 +20,8 @@ an answer it does not give, and none of them has anything behind it on NONOS.
   <linux/elf-em.h>, a Linux kernel header the NONOS sysroot does not have.
 - Commit and uncommit. HotSpot reserves with mmap(PROT_NONE) and commits
   with a fixed mapping over the reservation, which the NONOS C library
-  refuses with EEXIST (do_mmap): the kernel maps nothing over a mapped page.
-  Commit is mprotect inside the reservation instead, which the C library
+  refused with EEXIST when this patch was made, as the kernel maps nothing
+  over a mapped page (it serves it now, map.c replace). Commit is mprotect inside the reservation instead, which the C library
   serves as a fresh zeroed mapping in place (nonosMemory_linux.cpp). A
   range the C library does not hold as one PROT_NONE range is split until
   each part is, or is one page kept writable by an earlier uncommit, which

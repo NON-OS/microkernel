@@ -12,7 +12,7 @@
  *         -include shim.h -Iinclude -I. ../../overlay/src/nonos/fd.c \
  *         ../../overlay/src/nonos/sock.c ../../overlay/src/nonos/pipe.c \
  *         ../../overlay/src/nonos/unix.c ../../overlay/src/nonos/poll.c \
- *         ../../overlay/src/nonos/spawn.c ../../overlay/src/nonos/locks.c fake.c fuzz_console.c -lpthread -o fuzz_console
+ *         ../../overlay/src/nonos/spawn.c ../../overlay/src/nonos/locks.c fake.c fake_mem.c fuzz_console.c -lpthread -o fuzz_console
  *     ./fuzz_console -max_total_time=3600 -timeout=10 corpus/
  *
  * The library's settings are process-wide and outlive an input, so a run

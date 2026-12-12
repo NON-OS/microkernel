@@ -23,22 +23,22 @@ CF=(-DVFS_MAX_FILE=1048576UL -g -O1 -fsanitize=address,undefined -fno-sanitize-r
 # time instead of whatever the stack held (the error of sock_get, for one).
 
 sys_set() { # SRC-OVERLAY: SYS holds what sys_tests is built from, after the flags
-	SYS=(-DCANCEL_SLICE_MS=2000 -I"$here/sys_include" "$1/src/nonos/sys.c" "$1/src/nonos/futex2.c" "$1/src/nonos/futex_waitv.c" "$1/src/nonos/fd.c" "$1/src/nonos/sock.c" "$1/src/nonos/pipe.c" "$1/src/nonos/unix.c" "$1/src/nonos/poll.c" "$1/src/nonos/spawn.c" \
+	SYS=(-DCANCEL_SLICE_MS=2000 -I"$here/sys_include" "$1/src/nonos/sys.c" "$1/src/nonos/map.c" "$1/src/nonos/map_lock.c" "$1/src/nonos/map_table.c" "$1/src/nonos/futex2.c" "$1/src/nonos/futex_waitv.c" "$1/src/nonos/fd.c" "$1/src/nonos/sock.c" "$1/src/nonos/pipe.c" "$1/src/nonos/unix.c" "$1/src/nonos/poll.c" "$1/src/nonos/spawn.c" \
 		"$1/src/nonos/locks.c" "$1/src/nonos/names.c" "$1/src/nonos/timer.c" "$1/src/nonos/sig.c" "$1/src/nonos/statx.c" "$1/src/nonos/cancel_async.c" \
 		"$1/src/nonos/epoll.c" "$1/src/nonos/epoll_calls.c" "$1/src/nonos/epoll_wait.c" "$1/src/nonos/eventfd.c" "$1/src/nonos/hints.c" "$1/src/nonos/memlock.c" "$1/src/nonos/sysinfo.c" \
-		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/fake_futex.c" "$here/sys_tests.c" "$here/route_tests.c" "$here/futex2_tests.c" "$here/futex2_requeue_tests.c" "$here/futex_waitv_tests.c" "$here/futex_waitv_wake_tests.c" "$here/futex_waitv_gap_tests.c" "$here/futex_waitv_race_tests.c" \
+		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/fake_futex.c" "$here/fake_mem.c" "$here/sys_tests.c" "$here/route_tests.c" "$here/map_fixed_tests.c" "$here/map_refused_tests.c" "$here/map_stale_tests.c" "$here/map_race_tests.c" "$here/map_exit_tests.c" "$here/futex2_tests.c" "$here/futex2_requeue_tests.c" "$here/futex_waitv_tests.c" "$here/futex_waitv_wake_tests.c" "$here/futex_waitv_gap_tests.c" "$here/futex_waitv_race_tests.c" \
 		"$here/futex_waitv_order_tests.c" "$here/futex_waitv_stay_tests.c")
 }
 
 build() { # SRC-OVERLAY OUT-DIR
 	"$CC" "${CF[@]}" "$1/src/nonos/fd.c" "$1/src/nonos/sock.c" "$1/src/nonos/pipe.c" "$1/src/nonos/unix.c" "$1/src/nonos/poll.c" "$1/src/nonos/spawn.c" "$1/src/nonos/locks.c" "$1/src/nonos/names.c" "$1/src/nonos/timer.c" "$1/src/nonos/sig.c" "$1/src/nonos/statx.c" \
 		"$1/src/nonos/epoll.c" "$1/src/nonos/epoll_calls.c" "$1/src/nonos/epoll_wait.c" "$1/src/nonos/eventfd.c" "$1/src/nonos/hints.c" "$1/src/nonos/memlock.c" "$1/src/nonos/sysinfo.c" \
-		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/fake_futex.c" "$here/tests.c" "$here/statx_tests.c" "$here/epoll_tests.c" "$here/epoll_refusal_tests.c" "$here/eventfd_tests.c" "$here/hint_tests.c" "$here/sig_tests.c" "$here/statfs_tests.c" "$here/utime_tests.c" "$here/sock_loop_tests.c" -lpthread -o "$2/tests"
+		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/fake_futex.c" "$here/fake_mem.c" "$here/tests.c" "$here/statx_tests.c" "$here/epoll_tests.c" "$here/epoll_refusal_tests.c" "$here/eventfd_tests.c" "$here/hint_tests.c" "$here/sig_tests.c" "$here/statfs_tests.c" "$here/utime_tests.c" "$here/sock_loop_tests.c" -lpthread -o "$2/tests"
 	sys_set "$1"
 	"$CC" "${CF[@]}" "${SYS[@]}" -lpthread -o "$2/sys_tests"
 	"$CC" "${CF[@]}" -I"$here/sys_include" "$1/src/nonos/cancel_async.c" "$here/cancel_async_tests.c" -lpthread -o "$2/async_tests"
 	"$CC" "${CF[@]}" -D__libc_start_main=fake_libc_start_main "$1/crt/crt1.c" \
-		"$here/fake.c" "$here/fake_futex.c" "$here/crt_tests.c" "$here/crt_hwcap_tests.c" -lpthread -o "$2/crt_tests"
+		"$here/fake.c" "$here/fake_futex.c" "$here/fake_mem.c" "$here/crt_tests.c" "$here/crt_hwcap_tests.c" -lpthread -o "$2/crt_tests"
 }
 
 fails=0

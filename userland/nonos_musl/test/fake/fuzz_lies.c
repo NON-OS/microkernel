@@ -8,7 +8,7 @@
  *         -include shim.h -Iinclude -I. ../../overlay/src/nonos/fd.c \
  *         ../../overlay/src/nonos/sock.c ../../overlay/src/nonos/pipe.c \
  *         ../../overlay/src/nonos/unix.c ../../overlay/src/nonos/poll.c \
- *         ../../overlay/src/nonos/spawn.c ../../overlay/src/nonos/locks.c fake.c fuzz_lies.c -lpthread -o fuzz_lies
+ *         ../../overlay/src/nonos/spawn.c ../../overlay/src/nonos/locks.c fake.c fake_mem.c fuzz_lies.c -lpthread -o fuzz_lies
  *     ./fuzz_lies -max_total_time=3600 -timeout=10 corpus/ fuzz-seeds/
  *
  * fuzz-seeds/ holds the inputs that found a bug, each named for it: the two

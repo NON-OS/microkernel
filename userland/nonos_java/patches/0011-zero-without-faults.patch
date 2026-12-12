@@ -231,7 +231,7 @@ before each use. No flag needs setting for them.
  
 +// NONOS: no page of a thread stack can be made unreadable once it is mapped
 +// (the C library changes the protection of no page it mapped writable,
-+// do_mprotect), and no fault reaches the handler that turns a touch of a
++// __nonos_mprotect), and no fault reaches the handler that turns a touch of a
 +// guard page into StackOverflowError. Zero checks the room left on both of
 +// its stacks by comparison before each frame (ZeroStack::overflow_check),
 +// with the guard zones still counted in.

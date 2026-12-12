@@ -16,6 +16,7 @@ from pathlib import Path
 from reverts_eventfd import EVENTFD
 from reverts_futex2 import FUTEX2
 from reverts_waitv import WAITV, WAITV_TSAN
+from reverts_map_fixed import MAP_FIXED, MAP_FIXED_TSAN
 
 FD = "src/nonos/fd.c"
 FDH = "src/nonos/fd.h"
@@ -638,9 +639,8 @@ TSAN = {
         (FD, "\t\t__atomic_store_n(&done, 1, __ATOMIC_RELEASE);", "\t\tdone = 1;"),
     ]),
 }
-
-REVERTS |= FUTEX2 | WAITV | EVENTFD
-TSAN.update(WAITV_TSAN)
+REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED
+TSAN |= WAITV_TSAN | MAP_FIXED_TSAN
 
 
 def main():

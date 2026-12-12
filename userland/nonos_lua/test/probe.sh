@@ -20,9 +20,9 @@ shift
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CASES="$HERE/../../nonos_musl/overlay/src/nonos"
 if [ ! -x "$WORK/probe" ]; then
-	# The two refusals by argument that rules.h copies are still in sys.c.
+	# The two refusals by argument that rules.h copies are still in map.c and sys.c.
 	for line in 'if (!(flags & MAP_ANONYMOUS)) return -ENODEV;' '/* No per-process or per-thread CPU time is kept. */'; do
-		grep -qF "$line" "$CASES/sys.c" || { echo "probe: sys.c no longer has: $line (test/rules.h copies it)" >&2; exit 2; }
+		grep -qF "$line" "$CASES/map.c" "$CASES/sys.c" || { echo "probe: map.c and sys.c no longer have: $line (test/rules.h copies it)" >&2; exit 2; }
 	done
 	# Each case label with the first statement under it: a bare refusal or work.
 	sed 's|/\*.*\*/||; s|//.*||' "$CASES"/*.c | awk '

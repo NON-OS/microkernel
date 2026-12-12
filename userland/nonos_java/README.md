@@ -141,14 +141,14 @@ refuses one.
 
 | Where | Call | NONOS C library |
 |---|---|---|
-| `os_linux.cpp` `os::Linux::gettid` | `gettid` | answered (`sys.c:715`) |
-| `os_linux.cpp` `sched_getcpu_syscall` | `getcpu` (patch 0004) | answered, processor 0 (`sys.c:818`) |
-| `os_linux.cpp` `numa_syscall_check` | `get_mempolicy` | no case: ENOSYS (`sys.c:827`), NUMA support stays off |
-| `waitBarrier_linux.cpp` | `futex` | answered (`sys.c:772`) |
-| `systemMemoryBarrier_linux.cpp` | `membarrier` | ENOSYS (`sys.c:819`); the VM goes on without it |
+| `os_linux.cpp` `os::Linux::gettid` | `gettid` | answered (`sys.c:631`) |
+| `os_linux.cpp` `sched_getcpu_syscall` | `getcpu` (patch 0004) | answered, processor 0 (`sys.c:724`) |
+| `os_linux.cpp` `numa_syscall_check` | `get_mempolicy` | no case: ENOSYS (`sys.c:733`), NUMA support stays off |
+| `waitBarrier_linux.cpp` | `futex` | answered (`sys.c:678`) |
+| `systemMemoryBarrier_linux.cpp` | `membarrier` | ENOSYS (`sys.c:725`); the VM goes on without it |
 | `UnixNativeDispatcher.c` `fstatat_wrapper` | `newfstatat` | answered; not reached once `fstatat` is named outright (patch 0009) |
 
-The C library answers by name, among the rest: `sysinfo` (`sys.c:789`),
+The C library answers by name, among the rest: `sysinfo` (`sys.c:695`),
 from which `sysconf(_SC_PHYS_PAGES)` sizes the heap; `epoll`, `eventfd`
 (the wakeup of the epoll `Selector`), `sendfile` and `copy_file_range`.
 With no case and so ENOSYS: `inotify_init` and `inotify_add_watch` (the
@@ -196,9 +196,11 @@ more:
   members checked by `tools/nonos-native-check objects`;
 - `test/memory.sh`, the commit of patch 0004 (`nonosMemory_linux.cpp`, taken
   from the series) linked with the memory calls of the NONOS C library
-  (`do_mmap` and `do_mprotect` of `sys.c`) over a stand-in kernel that maps
-  with the host and refuses as NONOS does: a commit inside one reservation,
-  across two, over a page kept by an uncommit, and for execution;
+  (`__nonos_mmap` and `__nonos_mprotect` of `map.c`) over a stand-in kernel
+  that maps with the host and refuses as NONOS does: a commit inside one
+  reservation, across two, over a page kept by an uncommit, and for
+  execution, and the commit and uncommit of upstream, a fixed mapping over
+  the reservation;
 - `test/options.sh`, `vm.options` given to `jlink` of the boot JDK as
   `image.sh` gives it, and each option read back by the VM of that image
   with its origin `{jimage}`;
@@ -247,8 +249,10 @@ other rule does. The list is checked against the pinned source by `test/host.sh`
 NONOS maps no page both writable and executable (the kernel refuses the
 pair, `src/syscall/microkernel/memory/consts.rs`), delivers no fault to a
 signal handler (a touch of an unmapped or protected page ends the process),
-and maps nothing over a mapped page (`do_mmap`, `sys.c:109`, answers
-EEXIST). Each place the Zero sources still met one of these, and what
+and maps nothing over a mapped page. The C library serves a fixed mapping
+over a mapped range only inside ranges it mapped from one MkMmap range, by
+an unmap and a fresh zeroed map (`replace`, `map.c:46`), and answers ENOMEM
+for any other. Each place the Zero sources still met one of these, and what
 answers it (HotSpot paths under `src/hotspot`):
 
 | Place | Needed | Now |
@@ -264,7 +268,7 @@ answers it (HotSpot paths under `src/hotspot`):
 | Stack banging | a touch below the stack pointer | none: `os::map_stack_shadow_pages` is empty on Linux (`os/linux/os_linux.inline.hpp:53` with patch 0011) |
 | The safepoint polling page (`share/runtime/safepointMechanism.cpp:52`) | a page made unreadable | `USE_POLL_BIT_ONLY` (patch 0011): the thread poll word alone |
 | Implicit null checks | a fault on a null read | only C2 makes them (`share/opto`), not built; the Zero interpreter compares with null, and no flag is set |
-| Commit (`os::pd_commit_memory`) | `mmap(MAP_FIXED)` over the reservation | `mprotect` inside it, which the C library serves for a `PROT_NONE` range (`do_mprotect`, `sys.c:134`), split until each part is one (patch 0004) |
+| Commit (`os::pd_commit_memory`) | `mmap(MAP_FIXED)` over the reservation | `mprotect` inside it, which the C library serves for a `PROT_NONE` range (`__nonos_mprotect`, `map.c:111`), split until each part is one (patch 0004). The C library now serves the fixed mapping of upstream too (`test/memory/commit_test.cpp`); patch 0004 stays, and no VM has run either on NONOS |
 | Uncommit (`os::pd_uncommit_memory`) | `mmap(MAP_FIXED, PROT_NONE)` | the range is left mapped and is zeroed at the next commit (patch 0004) |
 | The guard of the primordial thread stack | `MAP_FIXED` | not reached: no guard pages are made, and the launcher starts the VM on a new thread (`ContinueInNewThread`, `java.base/unix/native/libjli/java_md.c:714`) |
 | The performance counters file | a shared mapping of a file | `-XX:+PerfDisableSharedMem` in `vm.options`: kept in memory |
@@ -295,18 +299,19 @@ Missing, and worked around or degraded:
 - `dlopen` and `dlsym`: the static C library answers nothing. Patches 0003
   and 0009 replace every use that reaches the program itself. The JDWP
   agent loads its transport with `dlopen` (`linker_md.c`): not reached.
-- `mmap` of a file: ENODEV (`sys.c:117`). The image index is read instead
+- `mmap` of a file: ENODEV (`map.c:76`). The image index is read instead
   (patch 0006), and the performance counters stay in memory (`vm.options`).
 - `AT_EXECFN` and `/proc/self/exe`: the NONOS start code passes neither
   (`userland/nonos_musl/overlay/crt/crt1.c`), so `JAVA_HOME` names the image.
 - `/proc` and `/sys`: none. HotSpot reads `/proc/meminfo`, `/proc/cpuinfo`,
   the cgroup files and the transparent huge page settings, and goes on
   without each.
-- `fork`, `vfork`, `clone` by number and `execve`: ENOSYS (`sys.c:822`).
+- `fork`, `vfork`, `clone` by number and `execve`: ENOSYS (`sys.c:728`).
   `ProcessBuilder`, jtreg and every tool that starts a second VM need them.
-- The `PROT_NONE` ranges the C library serves `mprotect` in: at most 256
-  (`NONE_MAX`, `sys.c:64`), and two side by side are not merged. Once the
-  table is full a new reservation is mapped but not recorded (`none_add`),
+- The ranges the C library keeps, and so serves `mprotect` in: at most
+  1024 of every protection (`MAP_TABLE_MAX`, `map_table.h:16`), and two
+  side by side are not merged. Once the table is full a new reservation is
+  mapped but not recorded (`__nonos_map_add`, `map_table.c:49`),
   so its commit is not served: the commit of patch 0004 splits it down to
   pages, takes each for one kept by an uncommit and writes zeros to it,
   and the write to the read-only page ends the process. A commit in the

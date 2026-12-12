@@ -38,7 +38,7 @@ done
 # The C library: the sources its fake-kernel tests build sys.c with.
 CF=(-g -O1 -include "$FAKE/shim.h" -I"$FAKE/include" -I"$FAKE" -I"$FAKE/sys_include" -DCANCEL_SLICE_MS=2000)
 libc=()
-for f in sys futex2 futex_waitv fd sock pipe unix poll spawn locks names timer sig statx cancel_async \
+for f in sys map map_lock map_table futex2 futex_waitv fd sock pipe unix poll spawn locks names timer sig statx cancel_async \
 	epoll epoll_calls epoll_wait eventfd hints memlock sysinfo; do
 	gcc "${CF[@]}" -c "$OVERLAY/src/nonos/$f.c" -o "$WORK/obj/$f.o"
 	libc+=("$WORK/obj/$f.o")
@@ -47,8 +47,9 @@ gcc -c "$OVERLAY/src/signal/x86_64/__nonos_call_on_stack.s" -o "$WORK/obj/call_o
 gcc "${CF[@]}" -c "$FAKE/fake.c" -o "$WORK/obj/fake.o"
 objcopy --redefine-sym __nonos_trap=fake_trap "$WORK/obj/fake.o"
 gcc "${CF[@]}" -c "$FAKE/fake_futex.c" -o "$WORK/obj/fake_futex.o"
+gcc "${CF[@]}" -c "$FAKE/fake_mem.c" -o "$WORK/obj/fake_mem.o"
 gcc "${CF[@]}" -c "$HERE/memory/kernel.c" -o "$WORK/obj/kernel.o"
-libc+=("$WORK/obj/call_on_stack.o" "$WORK/obj/fake.o" "$WORK/obj/fake_futex.o" "$WORK/obj/kernel.o")
+libc+=("$WORK/obj/call_on_stack.o" "$WORK/obj/fake.o" "$WORK/obj/fake_futex.o" "$WORK/obj/fake_mem.o" "$WORK/obj/kernel.o")
 
 run() { # SRC-DIR NAME: commit_test built with the commit of SRC-DIR; its status.
 	g++ -std=c++17 -O1 -Wall -Wextra -Werror -include "$HERE/memory/route.h" -I"$1" \

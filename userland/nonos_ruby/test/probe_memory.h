@@ -1,11 +1,11 @@
 /*
  * The memory calls of the probe (probe_shim.c), answered as
- * userland/nonos_musl/overlay/src/nonos/sys.c answers them: an anonymous
+ * userland/nonos_musl/overlay/src/nonos/map.c answers them: an anonymous
  * mapping reaches this host, a file mapping is ENODEV, and mprotect is
  * ENOSYS unless its range lies inside one mapped PROT_NONE.
  */
 
-/* The ranges mapped PROT_NONE, kept as sys.c keeps them (none_add, none_take). */
+/* The ranges mapped PROT_NONE, as map.c keeps them in its table (map_table.c). */
 #define NONE_MAX 256
 static struct { uintptr_t base; size_t len; } none[NONE_MAX];
 static int none_lock;

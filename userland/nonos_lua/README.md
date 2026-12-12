@@ -47,7 +47,7 @@ pins; that build is the reference the NONOS results are held against.
 Lua is ISO C over the C library, so a Lua program on NONOS makes no call of
 its own: every request goes through a C library function, and from there
 through `__nonos_syscall`
-([`userland/nonos_musl/overlay/src/nonos/sys.c:825`](../nonos_musl/overlay/src/nonos/sys.c#L825 "__nonos_syscall")),
+([`userland/nonos_musl/overlay/src/nonos/sys.c:746`](../nonos_musl/overlay/src/nonos/sys.c#L746 "__nonos_syscall")),
 which answers it from NONOS calls and services or refuses it with a fixed
 errno.
 
@@ -89,17 +89,17 @@ way (`test/rules.h`), and the records of the suite stay the same under it:
 
 - `clock`, behind `os.clock`: `clock_gettime` answers EINVAL for the
   processor time of the process, since none is kept
-  ([`userland/nonos_musl/overlay/src/nonos/sys.c:163`](../nonos_musl/overlay/src/nonos/sys.c#L163 "no processor time")).
+  ([`userland/nonos_musl/overlay/src/nonos/sys.c:81`](../nonos_musl/overlay/src/nonos/sys.c#L81 "CPU time")).
   `clock` then returns -1 and `os.clock` returns `-1e-06` each time. The
   suite only prints times with it. This is the one C library call Lua needs
   that NONOS does not serve: a Lua program that measures with `os.clock`
   reads a constant.
 - A mapping of a file: `mmap` answers ENODEV unless the mapping is anonymous
-  ([`userland/nonos_musl/overlay/src/nonos/sys.c:116`](../nonos_musl/overlay/src/nonos/sys.c#L116 "nothing maps a file")).
+  ([`userland/nonos_musl/overlay/src/nonos/map.c:76`](../nonos_musl/overlay/src/nonos/map.c#L76 "nothing maps a file")).
   The C library maps `/etc/localtime` for `os.date` and `os.time`; refused,
   it keeps UTC.
 - `mremap` answers ENOSYS
-  ([`userland/nonos_musl/overlay/src/nonos/sys.c:743`](../nonos_musl/overlay/src/nonos/sys.c#L743 "mremap")),
+  ([`userland/nonos_musl/overlay/src/nonos/sys.c:647`](../nonos_musl/overlay/src/nonos/sys.c#L647 "mremap")),
   and `realloc` copies instead.
 
 `execve` has a case that is a bare ENOSYS as well; the one `execve` of each

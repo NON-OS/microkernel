@@ -1,5 +1,5 @@
 // The commit of patch 0004 (nonosMemory_linux.cpp, as the patch adds it)
-// over the mmap and mprotect of the NONOS C library (sys.c) and the kernel
+// over the mmap and mprotect of the NONOS C library (map.c) and the kernel
 // rules of kernel.c, on this host: memory.sh builds and runs it.
 #include <errno.h>
 #include <stdio.h>
@@ -34,8 +34,13 @@ static bool all(const char* p, size_t n, char v) {
 int main() {
   char* r = map(nullptr, 64, PROT_NONE);
   expect((long)r > 0, "a reservation is mapped PROT_NONE");
-  expect((long)map(r + 8 * P, 8, PROT_READ | PROT_WRITE) == -EEXIST,
-         "a fixed mapping over the reservation, the commit of upstream, is refused EEXIST");
+  // The commit and uncommit of upstream, a fixed mapping over the
+  // reservation, which the C library serves (map.c).
+  char* u = r + 40 * P;
+  expect(map(u, 8, PROT_READ | PROT_WRITE) == u && all(u, 8 * P, 0), "a fixed mapping over the reservation reads zero");
+  memset(u, 0x22, 8 * P);
+  expect(map(u, 8, PROT_NONE) == u, "a fixed PROT_NONE mapping over the committed pages");
+  expect(map(u, 8, PROT_READ | PROT_WRITE) == u && all(u, 8 * P, 0), "a fixed mapping over those reads zero again");
   expect(nonos_commit_memory(r + 8 * P, 8 * P, P, false) == 0, "a commit inside it");
   memset(r + 8 * P, 0xAA, 8 * P);
   expect(all(r + 8 * P, 8 * P, (char)0xAA), "the committed pages are written");

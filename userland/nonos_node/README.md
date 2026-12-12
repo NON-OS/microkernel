@@ -53,14 +53,14 @@ every object and stops the build on a `syscall` (x86_64) or `svc` (aarch64)
 instruction; 39 objects (35 in the Linux build) hold none. Where libuv makes
 a numbered call, it calls `syscall(2)` of the C library, which sends it to
 `__nonos_syscall`
-([`userland/nonos_musl/overlay/src/nonos/sys.c:840`](../nonos_musl/overlay/src/nonos/sys.c#L840 "__nonos_syscall")),
+([`userland/nonos_musl/overlay/src/nonos/sys.c:746`](../nonos_musl/overlay/src/nonos/sys.c#L746 "__nonos_syscall")),
 so no source of libuv is patched:
 
 | libuv source | Call | The NONOS C library answers |
 |---|---|---|
 | `unix/core.c` | `SYS_close`, `SYS_gettid` | `fd.c`, `sys.c` |
 | `unix/linux.c` | `statx`, `copy_file_range`, `getrandom` | `statx.c`, `fd.c`, `sys.c` |
-| `unix/linux.c` | `io_uring_setup` | ENOSYS, as a kernel built without io_uring ([`sys.c:787`](../nonos_musl/overlay/src/nonos/sys.c#L787 "SYS_io_uring_setup")); libuv then uses epoll and its thread pool |
+| `unix/linux.c` | `io_uring_setup` | ENOSYS, as a kernel built without io_uring ([`sys.c:693`](../nonos_musl/overlay/src/nonos/sys.c#L693 "SYS_io_uring_setup")); libuv then uses epoll and its thread pool |
 | `unix/linux.c` | `io_uring_enter`, `io_uring_register` | never made without a ring; no case, so ENOSYS |
 | `unix/random-sysctl-linux.c` | `_sysctl` | no case, so ENOSYS, as Linux since 5.5; reached only if `getrandom` fails |
 
@@ -252,10 +252,10 @@ MkMmap refuses memory that is both writable and executable
 ([`src/syscall/microkernel/memory/consts.rs:44`](../../src/syscall/microkernel/memory/consts.rs#L44 "flags_refused")).
 The C library passes the protection of an anonymous mapping to MkMmap as
 asked and maps no file
-([`userland/nonos_musl/overlay/src/nonos/sys.c:109`](../nonos_musl/overlay/src/nonos/sys.c#L109 "do_mmap")),
+([`userland/nonos_musl/overlay/src/nonos/map.c:72`](../nonos_musl/overlay/src/nonos/map.c#L72 "__nonos_mmap")),
 and its `mprotect` only turns a range it mapped PROT_NONE into a fresh
 mapping, ENOSYS for any other
-([`userland/nonos_musl/overlay/src/nonos/sys.c:134`](../nonos_musl/overlay/src/nonos/sys.c#L134 "do_mprotect")).
+([`userland/nonos_musl/overlay/src/nonos/map.c:111`](../nonos_musl/overlay/src/nonos/map.c#L111 "__nonos_mprotect")).
 No fault reaches a handler. node is therefore built so that V8 generates
 no code at run time and nothing waits for a SIGSEGV:
 
@@ -333,14 +333,25 @@ the list does not mark which they are.
   part of it has run on a booted NONOS. The capsule that carries node and
   the packages drive with the test tree are not part of this directory.
 - **Memory.** V8 reserves address space with a PROT_NONE mapping and
-  commits parts of it with `mprotect`, which the C library serves once per
-  range. It gives memory back with a fixed PROT_NONE mapping over a live
-  range (`OS::DecommitPages` in `deps/v8/src/base/platform/platform-posix.cc`),
-  which MkMmap refuses, and protects a live range back to PROT_NONE, which
-  is ENOSYS. A PROT_NONE mapping on NONOS is backed by frames, so a
-  reservation costs its size. node is predicted to stop at the first
-  decommit until V8 has a platform layer that treats decommit as zeroing,
-  or NONOS a call that changes a mapping, which is a design of its own.
+  commits parts of it with `mprotect`, which the C library serves for a
+  range it mapped PROT_NONE. It gives memory back with a fixed PROT_NONE
+  mapping over a live range (`OS::DecommitPages` in
+  `deps/v8/src/base/platform/platform-posix.cc`). The C library now serves
+  that call when the range lies in ranges it mapped from one MkMmap range:
+  it unmaps the range and maps it again zeroed and PROT_NONE at the same
+  address, under the lock every mmap, munmap and mprotect of the process
+  takes, so no other thread is handed the range in between
+  ([`userland/nonos_musl/overlay/src/nonos/map.c:46`](../nonos_musl/overlay/src/nonos/map.c#L46 "replace")).
+  A decommitted range is PROT_NONE to the library again, so a later commit
+  by `mprotect` is served too. Still refused: a fixed mapping over a range
+  not all from one MkMmap range (ENOMEM), and `mprotect` of a writable
+  range back to PROT_NONE (ENOSYS), which keeps the contents and so needs
+  a kernel call that changes a mapping, a design of its own. A thread that
+  reads the range while it is replaced faults, where on Linux it reads the
+  old or the new pages. A PROT_NONE mapping on NONOS is backed by frames,
+  so a reservation costs its size. These are host tests of the C library
+  against a fake kernel (`userland/nonos_musl/test/fake`), a prediction
+  until a booted run.
 - **Child processes.** `child_process` goes through `uv_spawn`, which
   forks. On NONOS it needs a `posix_spawn` path in libuv, and reaches signed
   capsules only.

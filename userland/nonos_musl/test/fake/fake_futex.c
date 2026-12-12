@@ -32,3 +32,7 @@ long fake_futex(long n, long a, long b, long c)
 	syscall(SYS_futex, (int *)a, FUTEX_WAIT_PRIVATE, (int)b, c ? &ts : 0, 0, 0);
 	return 0;
 }
+
+/* The need_locks of musl, as include/lock.h reads it: 1, every LOCK takes
+ * its lock, until a test plays the last thread but one leaving. */
+volatile int fake_need_locks = 1;

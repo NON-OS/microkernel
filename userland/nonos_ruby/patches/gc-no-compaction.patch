@@ -1,7 +1,7 @@
 Compaction on NONOS. The compacting collector puts a read barrier on the
 pages it moves objects out of with mprotect(PROT_NONE) and takes it off
 again. The NONOS C library has no mprotect of a mapped page
-(userland/nonos_musl/overlay/src/nonos/sys.c do_mprotect answers ENOSYS
+(userland/nonos_musl/overlay/src/nonos/map.c __nonos_mprotect answers ENOSYS
 outside a range mapped PROT_NONE), and CRuby ends the process when the
 barrier cannot be set: GC.compact stopped with "[BUG] Couldn't protect
 page". Under __NONOS__ compaction is not compiled, as on WebAssembly:
