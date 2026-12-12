@@ -19,15 +19,16 @@
 //! over the whole list (sealed_rule.rs). A disk edit cannot add a root;
 //! restore.rs loads a list that checks, all or none.
 
-use core::sync::atomic::{AtomicU64, Ordering};
+use core::sync::atomic::AtomicU64;
 
+use super::early_rule::GATE;
 use super::latest::keep;
-use super::release_rule::{Pin, MAX_RELEASE};
+use super::seal_order::snapshot;
 use super::sealed_rule::{encode, BODY_LEN};
 use super::table::TABLE;
 use crate::crypto::hash::hmac_sha256;
 use crate::security::hardening::memory_sanitization::secure_zero_slice;
-use crate::security::tpm::machine_key::derive_for_kernel;
+use crate::security::tpm::machine_key::{derive_for_kernel, KeyError};
 
 /// The list and its seal.
 pub const SEALED_LEN: usize = BODY_LEN + 32;
@@ -46,9 +47,9 @@ impl Drop for SealKey {
     }
 }
 
-pub(super) fn seal(body: &[u8]) -> Option<[u8; 32]> {
-    let key = SealKey(derive_for_kernel(b"dev_roots/release_list").ok()?);
-    Some(hmac_sha256(&key.0, body))
+pub(super) fn seal(body: &[u8]) -> Result<[u8; 32], KeyError> {
+    let key = SealKey(derive_for_kernel(b"dev_roots/release_list")?);
+    Ok(hmac_sha256(&key.0, body))
 }
 
 pub(super) fn app_ok(raw: &[u8]) -> bool {
@@ -57,26 +58,21 @@ pub(super) fn app_ok(raw: &[u8]) -> bool {
 }
 
 /// The release roots held now, sealed under the next generation and kept
-/// in memory for the keyring to read (latest.rs); None when this
-/// machine has no key to seal with, and the roots last this boot. Called
-/// once for each enrol (op 11) and removal (op 13).
+/// in memory for the keyring to read (latest.rs); None when this machine
+/// has no key to seal with, or op 14 could not derive the key or check a
+/// list handed in (early_rule.rs), and the roots last this boot. The roots and the
+/// generation are read in one hold of the table lock (seal_order.rs).
+/// Called once for each enrol (op 11) and removal (op 13).
 pub fn sealed_list() -> Option<[u8; SEALED_LEN]> {
-    let mut held =
-        [([0u8; 32], Pin { caps: 0, release: 0, app: [0; 32], app_len: 0 }); MAX_RELEASE];
-    let mut n = 0;
-    for s in TABLE.lock().roots.iter().filter(|s| s.used) {
-        // The table holds no more than MAX_RELEASE (table::release_full).
-        if let (Some(pin), true) = (s.pin, n < MAX_RELEASE) {
-            held[n] = (s.root, pin);
-            n += 1;
-        }
+    if !GATE.may_seal() {
+        return None;
     }
-    let generation = GENERATION.fetch_add(1, Ordering::SeqCst).wrapping_add(1);
-    let body = encode(generation, &held[..n])?;
-    let mac = seal(&body)?;
+    let snap = snapshot(&TABLE.lock(), &GENERATION);
+    let body = encode(snap.generation, &snap.held[..snap.n])?;
+    let mac = seal(&body).ok()?;
     let mut out = [0u8; SEALED_LEN];
     out[..BODY_LEN].copy_from_slice(&body);
     out[BODY_LEN..].copy_from_slice(&mac);
-    keep(out, generation);
+    keep(out, snap.generation);
     Some(out)
 }

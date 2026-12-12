@@ -37,6 +37,8 @@ pub enum ReleaseError {
     Refused,
     /// A list was already restored this boot.
     Again,
+    /// The TPM could not derive the key a kept list is checked with.
+    KeyFailed,
 }
 
 /// The slot `trailer` opens and the root it folds to, for the app measured

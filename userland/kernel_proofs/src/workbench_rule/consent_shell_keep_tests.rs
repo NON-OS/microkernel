@@ -71,10 +71,10 @@ fn the_list_is_kept_under_one_name_in_the_tree_of_the_shell() {
 
 #[test]
 fn a_refused_list_still_opens_enrolment_so_the_shell_holds_back_what_it_cannot_read() {
-    // The kernel marks the boot restored before it looks at what was given.
+    // The kernel settles the boot whatever it found in what was given.
     let r = code(RESTORE);
-    let once = r.find("if !first_restore() {").unwrap();
-    assert!(once < r.find("Given::Misshapen => return refused(").unwrap());
+    let once = r.find("let (got, key) = restore(given);\n    GATE.settle(key);").unwrap();
+    assert!(once < r.find("return (refused(\"its length is not").unwrap());
     // So the arm that holds a list back makes no call of the keyring.
     let hand = code(HAND);
     let held = hand.find("Step::Withhold(why) => {").expect("the withhold arm moved");

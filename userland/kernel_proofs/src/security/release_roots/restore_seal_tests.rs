@@ -57,14 +57,14 @@ fn every_byte_of_a_sealed_list_flipped_is_refused_and_loads_nothing() {
 #[test]
 fn the_seal_is_compared_in_all_of_its_bytes() {
     let want = [0x33u8; SEAL_LEN];
-    assert!(seal_matches(&want, &want));
+    assert!(seal_matches(&want, want.iter()));
     for at in 0..SEAL_LEN {
         let mut got = want;
         got[at] ^= 0x40;
-        assert!(!seal_matches(&want, &got), "byte {at} of the seal not compared");
+        assert!(!seal_matches(&want, got.iter()), "byte {at} of the seal not compared");
     }
-    assert!(!seal_matches(&want, &want[..SEAL_LEN - 1]), "a short seal");
-    assert!(!seal_matches(&want, &[0x33u8; SEAL_LEN + 1]), "a long seal");
+    assert!(!seal_matches(&want, want[..SEAL_LEN - 1].iter()), "a short seal");
+    assert!(!seal_matches(&want, [0x33u8; SEAL_LEN + 1].iter()), "a long seal");
 }
 
 #[test]

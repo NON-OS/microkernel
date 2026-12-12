@@ -18,22 +18,25 @@
 //! sealed list lives, what the store shows of it at start, the check
 //! before the first write, the one way it is written, what each answer of
 //! the keyring does, and how often the shell asks. The server drives
-//! these (server/roots/). The bytes are carried and compared as
-//! bytes, never parsed: the shell holds no key, and the kernel seal is the
-//! only check.
+//! these (server/roots/). The bytes are carried and compared as bytes,
+//! never trusted: the shell holds no key, and the kernel seal is the only
+//! check. Only the words of a toast read the roots in a list (removed.rs).
 
 pub mod files;
 pub mod found;
 pub mod keep;
 pub mod pace;
 pub mod place;
+pub mod removed;
 pub mod seen;
 pub mod standing;
 pub mod step;
+pub mod toast;
 pub mod words;
 
 pub use files::{Files, Read, Size};
 pub use found::find;
 pub use keep::keep;
+pub use removed::removal_waits;
 pub use standing::{Boot, Roots};
 pub use step::{carried, step, Step};

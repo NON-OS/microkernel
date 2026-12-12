@@ -16,7 +16,7 @@
 
 //! The newest sealed list, as the setup wizard reads it (latest.rs):
 //! nothing until a seal, nothing again for the generation it last wrote,
-//! and each newer seal once.
+//! each newer seal once, and never an older seal over a newer one.
 
 use super::latest::{keep, latest_since, Latest};
 use super::sealed::SEALED_LEN;
@@ -37,6 +37,10 @@ fn the_kept_list_reads_unchanged_until_sealed_then_once_per_generation() {
     assert!(newer(4).is_none(), "the list written last read again");
     keep([9; SEALED_LEN], 5);
     assert_eq!(newer(4), Some(([9; SEALED_LEN], 5)), "a newer seal not read");
+    assert!(newer(5).is_none());
+    // A seal of an older table that finishes last is not kept over it.
+    keep([1; SEALED_LEN], 4);
+    assert_eq!(newer(4), Some(([9; SEALED_LEN], 5)), "an older list replaced a newer one");
     assert!(newer(5).is_none());
     // An older generation than the one kept still reads the newest.
     assert_eq!(newer(3).map(|(_, g)| g), Some(5));

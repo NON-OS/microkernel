@@ -21,8 +21,8 @@
 
 use core::cell::Cell;
 
-use nonos_lock::roots_wire::{Handed, OP_ROOTS_LOAD, OP_ROOTS_STATE};
-use nonos_lock::wire::{E_ACCES, E_EXIST, OK, OP_LOCK_STATE};
+use nonos_lock::roots_wire::{Handed, E_IO, OP_ROOTS_LOAD, OP_ROOTS_STATE};
+use nonos_lock::wire::{E_ACCES, E_EXIST, E_INVAL, OK, OP_LOCK_STATE};
 
 use crate::server::protocol::roots_callers::roots_may_ask;
 use crate::server::roots_kept::{Kept, GAVE_UP, HANDOVER_MS};
@@ -56,6 +56,9 @@ fn a_file_reaches_the_kernel_byte_for_byte_and_once() {
     assert_eq!((status, again), (E_EXIST, None), "the kernel asked a second time");
     let mut refused = Kept::new(0);
     assert_eq!(refused.load(Handed::File(&[1]), |_| Err(-13)), (E_ACCES, 0));
+    // A seal key the kernel could not derive reaches the shell as its own.
+    assert_eq!(Kept::new(0).load(Handed::File(&[1]), |_| Err(-5)), (E_IO, 0));
+    assert_eq!(Kept::new(0).load(Handed::File(&[1]), |_| Err(-22)), (E_INVAL, 0));
 }
 
 #[test]

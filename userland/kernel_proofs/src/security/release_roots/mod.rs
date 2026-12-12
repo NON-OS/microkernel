@@ -31,6 +31,9 @@ pub mod release_rule;
 #[path = "../../../../../src/security/dev_roots/restore_rule.rs"]
 mod restore_rule;
 #[cfg(test)]
+#[path = "../../../../../src/security/dev_roots/seal_order.rs"]
+mod seal_order;
+#[cfg(test)]
 mod sealed;
 #[path = "../../../../../src/security/dev_roots/sealed_rule.rs"]
 pub mod sealed_rule;
@@ -45,11 +48,15 @@ mod enrol_tests;
 #[cfg(test)]
 mod latest_tests;
 #[cfg(test)]
+mod restore_count_tests;
+#[cfg(test)]
 mod restore_fixture;
 #[cfg(test)]
 mod restore_place_tests;
 #[cfg(test)]
 mod restore_seal_tests;
+#[cfg(test)]
+mod seal_order_tests;
 #[cfg(test)]
 mod sealed_tests;
 #[cfg(test)]

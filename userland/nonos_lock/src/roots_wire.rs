@@ -22,7 +22,7 @@
 //!
 //! | op | body | answer |
 //! |---|---|---|
-//! | `OP_ROOTS_LOAD` 36 | `pid u32 | kind u8 | bytes` | 0 + `restored u32`; `E_ACCES` the kernel refused the bytes; `E_EXIST` this boot is settled; `E_INVAL` |
+//! | `OP_ROOTS_LOAD` 36 | `pid u32 | kind u8 | bytes` | 0 + `restored u32`; `E_ACCES` the kernel refused the bytes; `E_EXIST` this boot is settled; `E_IO` the kernel could not derive its seal key; `E_INVAL` |
 //! | `OP_ROOTS_STATE` 37 | `pid u32 | written u64` | 0 + `generation u64 | bytes`, the bytes empty when none is newer than `written` |
 //!
 //! `kind` is `KIND_NONE` with no bytes when there is no file, `KIND_FILE`
@@ -35,6 +35,10 @@ use crate::wire::HDR_LEN;
 pub const OP_ROOTS_LOAD: u16 = 36;
 pub const OP_ROOTS_STATE: u16 = 37;
 pub const OPS: [u16; 2] = [OP_ROOTS_LOAD, OP_ROOTS_STATE];
+
+/// The kernel could not derive its seal key (op 14 `EIO`): nothing is
+/// restored and enrolment of release apps is shut this boot.
+pub const E_IO: i32 = -5;
 
 pub const KIND_NONE: u8 = 0;
 pub const KIND_FILE: u8 = 1;

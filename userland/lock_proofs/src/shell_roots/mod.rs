@@ -28,12 +28,16 @@ pub mod found;
 pub mod keep;
 #[path = "../../../capsule_desktop_shell/src/state/roots/pace.rs"]
 pub mod pace;
+#[path = "../../../capsule_desktop_shell/src/state/roots/removed.rs"]
+pub mod removed;
 #[path = "../../../capsule_desktop_shell/src/state/roots/seen.rs"]
 pub mod seen;
 #[path = "../../../capsule_desktop_shell/src/state/roots/standing.rs"]
 pub mod standing;
 #[path = "../../../capsule_desktop_shell/src/state/roots/step.rs"]
 pub mod step;
+#[path = "../../../capsule_desktop_shell/src/state/roots/toast.rs"]
+pub mod toast;
 #[path = "../../../capsule_desktop_shell/src/state/roots/words.rs"]
 pub mod words;
 
@@ -42,6 +46,8 @@ mod tests_found;
 mod tests_handed;
 mod tests_keep;
 mod tests_pace;
+mod tests_removed;
 mod tests_seen;
 mod tests_standing;
+mod tests_toast;
 mod tests_words;

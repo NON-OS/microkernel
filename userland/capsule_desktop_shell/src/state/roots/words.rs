@@ -15,16 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What the shell says about the kept release roots: a line in the debug
-//! record for each turn of the hand-over and each write, and a toast where
-//! the person loses something. A toast holds `TOAST_TEXT_MAX` bytes.
+//! record for each turn of the hand-over and each write; the toasts are in
+//! toast.rs.
 
+use nonos_lock::roots_wire::E_IO;
 use nonos_lock::wire::{E_ACCES, E_EXIST, OK};
 
 use super::found::Why;
 use super::keep::Fail;
-
-pub const NOT_SAVED: &[u8] = b"Release roots not saved; they end at restart";
-pub const SHUT: &[u8] = b"Release apps cannot be enrolled this boot";
 
 pub const KEPT: &[u8] = b"[SHELL] release roots: the new sealed list is on the disk\n";
 
@@ -39,6 +37,10 @@ pub fn answered(status: i32, file: bool, taken: bool) -> &'static [u8] {
         }
         (E_EXIST, _, true) => {
             b"[SHELL] release roots: the keyring had taken the hand-over of the round before\n"
+        }
+        (E_IO, _, _) => {
+            b"[SHELL] release roots: the kernel could not derive its seal key; none \
+restored, enrolment of release apps is shut and nothing is written this boot\n"
         }
         (E_EXIST, _, false) => {
             b"[SHELL] release roots: the keyring was settled before this shell handed \
@@ -77,7 +79,7 @@ written, the record on the disk is the earlier one\n"
         }
         Fail::Amnesic => {
             b"[SHELL] release roots: this boot keeps nothing; the roots enrolled now \
-end at the restart\n"
+end at the restart, and the roots removed now come back\n"
         }
         Fail::Store => {
             b"[SHELL] release roots: the store has not loaded a disk whole; the new list \

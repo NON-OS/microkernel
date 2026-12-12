@@ -30,8 +30,7 @@ use crate::security::dev_roots::{
     ReleaseRefusal, SEALED_LEN,
 };
 
-/// What READ_SEALED writes: the sealed list, then its generation
-/// little-endian.
+/// What READ_SEALED writes: the sealed list, then its generation little-endian.
 pub const KEPT_LEN: usize = SEALED_LEN + 8;
 
 pub(super) fn release_errno(e: ReleaseError) -> i64 {
@@ -40,7 +39,7 @@ pub(super) fn release_errno(e: ReleaseError) -> i64 {
         ReleaseError::Rule(ReleaseRefusal::Full) => ERRNO_BUSY,
         ReleaseError::Rule(ReleaseRefusal::Taken) => ERRNO_EXIST,
         ReleaseError::Rule(ReleaseRefusal::NotAppSlot | ReleaseRefusal::EmptyRoot) => ERRNO_INVAL,
-        ReleaseError::RegistryIncomplete => ERRNO_IO,
+        ReleaseError::RegistryIncomplete | ReleaseError::KeyFailed => ERRNO_IO,
         ReleaseError::Refused => ERRNO_ACCES,
         ReleaseError::Again => ERRNO_ALREADY,
     }
@@ -59,9 +58,10 @@ pub(super) fn kept(out: u64) -> i64 {
 
 /// REMOVE_ROOT: the release root at `root` removed, and recorded; then as
 /// `kept` into `out`. ENOENT when no release holds it. Narrowing, so no
-/// code is asked: the person is in Settings, its one caller. The removal
-/// lasts until an older copy of the kept list is put back on the disk or
-/// the shell is compromised (adr/0005, open question 6).
+/// code is asked: Settings is its one caller. The next boot restores the
+/// root from any list on the disk that holds it: an older copy put back, or
+/// this list not yet persisted (a boot that keeps nothing, a failed write,
+/// a restarted shell or keyring, power lost); adr/0005, question 6.
 pub(super) fn remove_root(asker: u32, root: u64, out: u64) -> i64 {
     if out == 0 || crate::usercopy::validate_user_write(out, SEALED_LEN).is_err() {
         return ERRNO_FAULT;
@@ -77,8 +77,7 @@ pub(super) fn remove_root(asker: u32, root: u64, out: u64) -> i64 {
 }
 
 /// The most bytes op 14 looks at: a sealed list as long as one for every
-/// root the table holds. A `len` past it is refused before anything is
-/// copied or checked.
+/// root the table holds. A `len` past it is refused, nothing copied.
 const KEPT_MAX: usize = SEALED_LEN + (MAX_ROOTS - MAX_RELEASE) * ENTRY_LEN;
 
 /// RESTORE_ROOTS: the kept list at `list`, `len` bytes as the shell kept
@@ -86,8 +85,9 @@ const KEPT_MAX: usize = SEALED_LEN + (MAX_ROOTS - MAX_RELEASE) * ENTRY_LEN;
 /// is no file. How many. A `len` past KEPT_MAX is refused with nothing
 /// read; any other length than a sealed list is checked as readable and
 /// refused unread. Both are recorded as a list that fails its check:
-/// EACCES, and the call still opens enrolment. EALREADY after the first
-/// call of the boot.
+/// EACCES, and the call still opens enrolment. EIO, enrolment and seals
+/// shut for the boot, when the TPM fails to derive the key. EALREADY after
+/// the first call of the boot.
 pub(super) fn restore_roots(list: u64, len: u64) -> i64 {
     let given = match (list, len) {
         (0, 0) => Given::None,

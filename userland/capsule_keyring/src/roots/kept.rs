@@ -21,7 +21,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_lock::roots_wire::Handed;
+use nonos_lock::roots_wire::{Handed, E_IO};
 use nonos_lock::wire::{E_ACCES, E_EXIST, E_INVAL, OK};
 
 /// How long after the keyring starts the shell has to hand the file over:
@@ -31,6 +31,7 @@ pub const HANDOVER_MS: u64 = 60_000;
 
 const EACCES: i64 = -13;
 const EALREADY: i64 = -114;
+const EIO: i64 = -5;
 
 /// The record written once when no hand-over came in time.
 pub const GAVE_UP: &[u8] = b"[KEYRING] no kept release roots were handed over within 60 s: \
@@ -74,6 +75,7 @@ impl Kept {
             Ok(n) => (OK, u32::try_from(n).unwrap_or(u32::MAX)),
             Err(EACCES) => (E_ACCES, 0),
             Err(EALREADY) => (E_EXIST, 0),
+            Err(EIO) => (E_IO, 0),
             Err(_) => (E_INVAL, 0),
         }
     }

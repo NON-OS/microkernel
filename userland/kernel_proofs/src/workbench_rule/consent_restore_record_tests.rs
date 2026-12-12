@@ -28,15 +28,16 @@ const HMAC: &str = include_str!("../../../../src/crypto/hash/unified/hmac.rs");
 /// the top level of the body: a record skipped, put under a condition or
 /// given a closure that does nothing changes this text.
 const RESTORE_TAIL: &str = "
-    let loaded = load(&mut TABLE.lock(), &list, &want, LOCAL_CEILING, app_ok);
-    let kept = match loaded {
+    let mut table = TABLE.lock();
+    let kept = match load(&mut table, list, want, LOCAL_CEILING, app_ok) {
         Ok(kept) => kept,
         Err(why) => return refused(why),
     };
-    crate::security::admission_cache::forget_all();
     let _ = GENERATION.fetch_update(Ordering::SeqCst, Ordering::SeqCst, |g| {
         Some(after_restore(g, kept.generation))
     });
+    drop(table);
+    crate::security::admission_cache::forget_all();
     each_restored(&kept, |app, release, root, caps| {
         record(app, release, root, caps, RESTORED, None)
     });
@@ -45,7 +46,7 @@ const RESTORE_TAIL: &str = "
 #[test]
 fn the_restore_takes_the_rule_tested_on_the_host_and_records_every_root() {
     let r = code(RESTORE);
-    let from = r.find("\n    let loaded = load(").unwrap();
+    let from = r.find("\n    let mut table = TABLE.lock();").unwrap();
     let end = "\n    let line = alloc::format!(";
     let to = r.find(&format!("{end}\n        \"kept release roots restored")).unwrap();
     assert_eq!(&r[from..to + end.len()], RESTORE_TAIL, "a root restored without its record");
@@ -59,9 +60,9 @@ fn the_seal_key_is_held_only_in_a_type_that_wipes_it() {
     let s = code(SEALED);
     assert!(s.contains("struct SealKey([u8; 32]);"));
     assert!(s.contains("impl Drop for SealKey {\n    fn drop(&mut self) {\n        secure_zero_slice(&mut self.0);"));
-    assert!(s.contains("let key = SealKey(derive_for_kernel(b\"dev_roots/release_list\").ok()?);"));
+    assert!(s.contains("let key = SealKey(derive_for_kernel(b\"dev_roots/release_list\")?);"));
     assert_eq!(s.matches("derive_for_kernel(").count(), 1, "a key derived outside SealKey");
-    assert!(s.contains("Some(hmac_sha256(&key.0, body))"));
+    assert!(s.contains("Ok(hmac_sha256(&key.0, body))"));
     // The HMAC wipes the copies of the key it holds on the stack: the
     // padded key and both pads. The heap buffers the pads are copied into
     // are not wiped (hmac.rs is an extracted module, changed only with
