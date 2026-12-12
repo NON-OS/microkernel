@@ -49,6 +49,8 @@ fn a_class_value_set_through_self_in_a_handler_is_named_once() {
     assert!(rebound(&[file("src/a.py", &plain)]).contains("line 9: self.next_id"), "with =");
     let down = LISTED.replace("        self.next_id = self.next_id + 1\n", "").replace("+=", "-=");
     assert!(rebound(&[file("src/a.py", &down)]).contains("line 9: self.next_id"), "with -=");
+    let typed = LISTED.replace("    next_id = 1\n\n", "    next_id: int = 1\n\n");
+    assert!(rebound(&[file("src/a.py", &typed)]).contains("line 9: self.next_id"), "typed");
 }
 
 #[test]

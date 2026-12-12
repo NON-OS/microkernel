@@ -94,8 +94,9 @@ fn made(code: &str) -> Option<&str> {
 }
 
 /// The name a line of code starts with when it sets that name with `=`,
-/// `+=` or `-=`.
+/// `+=` or `-=`, a type annotation before the `=` read past.
 pub(super) fn assigned(code: &str) -> Option<&str> {
     let (name, op) = code.split_at(code.find(|c: char| !c.is_alphanumeric() && c != '_')?);
+    let op = op.strip_prefix(':').and_then(|t| t.find(" = ").map(|at| &t[at..])).unwrap_or(op);
     [" = ", " += ", " -= "].iter().any(|o| op.starts_with(o)).then_some(name)
 }
