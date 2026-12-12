@@ -22,7 +22,8 @@ pub enum DecodeError {
     BadUtf8,
     UnsupportedSchema,
     BlobTooLarge,
-    /// A price kind, settle mode or proof kind this build does not know.
+    /// A price kind, settle mode, proof kind or validation status this build
+    /// does not know.
     UnknownKind,
     /// A guest policy that is neither empty nor exactly 256 bytes.
     BadLength,

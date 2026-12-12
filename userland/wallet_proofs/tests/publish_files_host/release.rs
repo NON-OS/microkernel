@@ -28,7 +28,7 @@ pub fn release(i: usize) -> CapsuleRelease {
         proof_anchors: vec![],
         release_attest_sig: [0; 65],
     };
-    let status = ValidationStatus::from_u8(0);
+    let status = ValidationStatus::Unknown;
     let validation = ValidationReport {
         status,
         note: String::new(),

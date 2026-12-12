@@ -19,7 +19,7 @@
 //! release, is the registry's releaseHash.
 
 use nonos_marketplace_abi::{decode_release_document, encode_release_document};
-use nonos_marketplace_abi::{release_hash, release_signing_bytes, DecodeError};
+use nonos_marketplace_abi::{release_hash, release_signing_bytes, DecodeError, ValidationStatus};
 
 use super::chain_hosts::Host;
 use super::fixtures::sold;
@@ -41,4 +41,25 @@ fn a_release_document_reads_back_and_hashes_its_signing_form() {
     let mut v2 = rel.clone();
     v2.ext = None;
     assert_eq!(encode_release_document(&v2), None, "no v3 signing form");
+}
+
+#[test]
+fn a_validation_status_this_build_does_not_know_is_refused() {
+    let mut rel = sold().entries[0].releases[0].clone();
+    rel.validation.status = ValidationStatus::Unknown;
+    let zero = encode_release_document(&rel).expect("a schema 3 release");
+    rel.validation.status = ValidationStatus::Rejected;
+    let three = encode_release_document(&rel).expect("a schema 3 release");
+    let at = zero.iter().zip(&three).position(|(a, b)| a != b).expect("the status byte");
+    for known in 0..=3u8 {
+        let mut doc = zero.clone();
+        doc[at] = known;
+        let back = decode_release_document(&doc).expect("a status this build knows");
+        assert_eq!(encode_release_document(&back), Some(doc), "one byte form");
+    }
+    for unknown in [4u8, 16, 255] {
+        let mut doc = zero.clone();
+        doc[at] = unknown;
+        assert!(matches!(decode_release_document(&doc), Err(DecodeError::UnknownKind)));
+    }
 }
