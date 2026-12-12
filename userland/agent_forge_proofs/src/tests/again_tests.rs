@@ -89,3 +89,18 @@ fn a_tool_failing_with_the_same_error_from_new_code_is_named() {
     let other = ran("n = max(t) + 1", "KeyError: 1");
     assert_eq!(again(Some(&told), &other), "", "a new error from the tool is new");
 }
+
+#[test]
+fn an_error_naming_an_object_at_another_address_is_the_same() {
+    let at = |a: &str| {
+        format!(
+            "FAILED tests/sealed/test_kv.py\nE       AssertionError: assert 10 is None\n\
+             E        +    where get = <kv.Store object at {a}>.get\n"
+        )
+    };
+    let told = format!("The tests failed:\n{}", at("0x7f22a21bbed0"));
+    assert!(again(Some(&told), &at("0x7f8165587ed0")).contains("same error"));
+    let small = |n: &str| format!("FAILED t.py\nE       AssertionError: assert {n} == 0\n");
+    let told = format!("The tests failed:\n{}", small("0x10"));
+    assert_eq!(again(Some(&told), &small("0x20")), "", "a short hex number is not an address");
+}

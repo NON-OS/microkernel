@@ -86,8 +86,10 @@ A red attempt is rewound and the next one is told why (`forge/again.rs`,
   question;
 - that the error is one it was already told of, when it is, an error
   line that quotes a traceback a tested process wrote being compared by
-  the error the traceback ends with, not by the code it quotes
-  (`again_tests.rs`); when the
+  the error the traceback ends with, not by the code it quotes, and a
+  `0x` address of six hex digits or more compared without its digits,
+  since an object is at another address on each run (`again_tests.rs`);
+  when the
   report places the raise in a file the attempt wrote, that line is quoted
   as where the cause is, with the branch it is raised in and the `if` and
   `elif` lines before an `else`, or else the line before it

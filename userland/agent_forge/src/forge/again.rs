@@ -73,8 +73,23 @@ fn errors(report: &str) -> Vec<String> {
         .collect()
 }
 
+/// `text` with its runs of spaces made one, and the hex digits of each
+/// `0x` address (six digits or more) left out: an object printed by its
+/// address is at another address on each run, and the error naming it is
+/// still the same.
 fn spaced(text: &str) -> String {
-    text.split_whitespace().collect::<Vec<_>>().join(" ")
+    let words = text.split_whitespace().map(|w| match w.split_once("0x") {
+        Some((head, tail)) if tail.len() - hex(tail).len() >= 6 => {
+            format!("{head}0x{}", hex(tail))
+        }
+        _ => w.to_string(),
+    });
+    words.collect::<Vec<_>>().join(" ")
+}
+
+/// `s` past the hex digits it opens with.
+fn hex(s: &str) -> &str {
+    s.trim_start_matches(|c: char| c.is_ascii_hexdigit())
 }
 
 /// How what an attempt is told opens when its failure is the one the
