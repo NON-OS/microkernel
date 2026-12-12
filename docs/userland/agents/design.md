@@ -173,6 +173,9 @@ and one with no `=======` line splits at its `>>>>>>> REPLACE` line when
 lines follow it (`agents/patch.rs`; `patch_tests.rs`): read as no edit,
 the attempt was spent on the missing line. A hunk with neither is passed
 by, and the hunks after it are still read.
+A fenced block whose first line names its file in a comment
+(`# FILE: <path>`, `// FILE: <path>`) is that file whole, the line of the
+name left out (`agents/edits.rs`; `edit_tests.rs`).
 
 After an attempt that came close, the edit is what is asked for. Close
 is a report that names at least three checks passed and one or two

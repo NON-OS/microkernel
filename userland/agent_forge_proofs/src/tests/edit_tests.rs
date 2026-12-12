@@ -80,3 +80,18 @@ fn only_an_approval_approves() {
     assert!(!approves("Looks fine to me."));
     assert!(!approves(""));
 }
+
+#[test]
+fn a_fence_that_names_its_file_in_a_comment_is_that_file() {
+    // A coder on the 16 GB class wrote a whole package so: a heading, then
+    // each file in a fence that opens with its name as a comment.
+    let answer = "### src/g/__init__.py\nIt exports.\n\n```python\n# FILE: src/g/__init__.py\n\
+                  from .graph import Graph\n```\n\n```js\n// FILE: src/g.js\nlet g = 1;\n```\n\
+                  ```python\n# a comment, not a name\nX = 1\n```\n";
+    let got = edits(answer);
+    assert_eq!(paths(answer), ["src/g/__init__.py", "src/g.js"]);
+    assert_eq!(got[0].content, b"from .graph import Graph\n");
+    assert_eq!(got[1].content, b"let g = 1;\n");
+    let whole = "FILE: src/a.py\n```\n# FILE: src/a.py\nA = 1\n```\n";
+    assert_eq!(edits(whole)[0].content, b"# FILE: src/a.py\nA = 1\n", "a named block stays whole");
+}
