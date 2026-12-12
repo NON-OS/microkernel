@@ -22,8 +22,10 @@ mod count;
 mod index;
 mod range;
 mod view;
+mod word_scan;
 
 pub(super) use contiguous::{find_contiguous_free, find_contiguous_high};
-pub(super) use count::{count_free_bits, find_first_free, largest_free_run};
-pub(super) use range::{clear_bit_range, is_range_allocated, set_bit_range};
+pub(super) use count::{find_first_free, largest_free_run};
+pub(super) use range::{clear_bit_range, is_range_allocated, set_bit_range, top_used};
 pub(super) use view::Bits;
+pub(super) use word_scan::{scan_high, Cursor, Scan};

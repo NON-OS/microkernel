@@ -117,7 +117,7 @@ and never frees: a broken rule leaks a run, it never frees one in use.
 
 The whole run is zeroed before every free: a copy that faults partway
 leaves stale bytes in the rest, and
-[`free_contiguous`](../src/memory/phys/allocator/contiguous.rs#L70 "free_contiguous")
+[`free_contiguous`](../src/memory/phys/allocator/contiguous.rs#L71 "free_contiguous")
 does not zero. The run is never `AllocFlags::ZERO` at claim
 ([`contiguous.rs:62`](../src/memory/phys/allocator/contiguous.rs#L62 "ZERO")).
 The lock of the books and the lock of the allocator are never held

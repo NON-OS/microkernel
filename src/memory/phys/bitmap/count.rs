@@ -14,14 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Frame bitmap scans: count of free bits, first free frame at or after a
-//! start with wraparound, and the longest free run.
+//! Frame bitmap scans: the first free frame at or after a start with
+//! wraparound, and the longest free run. The count of free frames is kept by
+//! the view itself (view.rs), not counted.
 
 use super::view::Bits;
-
-pub(in super::super) fn count_free_bits(bits: &Bits) -> usize {
-    (0..bits.len()).filter(|&i| !bits.test(i)).count()
-}
 
 /// The first free frame at or after `start`, wrapping round the map.
 pub(in super::super) fn find_first_free(bits: &Bits, start: usize) -> Option<usize> {

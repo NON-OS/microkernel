@@ -34,10 +34,11 @@ so it is a snapshot in substance, as the review says. Response: a claim
 with its reserve and a promise for the loader
 ([alloc](0004-spawn-image-staged-in-frames-alloc.md)).
 
-**F3, major: masked work grew with RAM.** Holds
-([`count.rs:22`](../src/memory/phys/bitmap/count.rs#L22 "count_free_bits"),
-[`contiguous.rs:46`](../src/memory/phys/bitmap/contiguous.rs#L46 "find_contiguous_high"),
-[`api.rs:30`](../src/memory/phys/allocator/api.rs#L30 "locked")).
+**F3, major: masked work grew with RAM.** Held: the free count and the
+run search read every bit under
+[`api.rs:30`](../src/memory/phys/allocator/api.rs#L30 "locked"); a counter
+([`view.rs:68`](../src/memory/phys/bitmap/view.rs#L68 "set")) and a word scan
+([`word_scan.rs:68`](../src/memory/phys/bitmap/word_scan.rs#L68 "scan_high")) replace them.
 Response: a counter, a word scan in stretches, a table of microseconds and
 a benchmark, and a rate for open callers.
 
@@ -77,7 +78,7 @@ and on the local form too, which the review does not name
 Response: steps 6 and 11 of the checks page.
 
 **F8, minor: zeroing and quarantine.** Holds
-([`contiguous.rs:102`](../src/memory/phys/allocator/contiguous.rs#L102 "swallow"),
+([`free_run.rs:86`](../src/memory/phys/allocator/free_run.rs#L86 "swallow"),
 [`quarantine.rs:57`](../src/memory/phys/quarantine.rs#L57 "swallow")).
 Response: the whole run zeroed on every path and a reported free.
 

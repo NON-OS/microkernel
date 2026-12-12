@@ -17,9 +17,10 @@
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use super::contiguous::{find_contiguous_free, find_contiguous_high};
-use super::count::{count_free_bits, find_first_free, largest_free_run};
-use super::range::{clear_bit_range, is_range_allocated, set_bit_range};
+use super::count::{find_first_free, largest_free_run};
+use super::range::{clear_bit_range, is_range_allocated, set_bit_range, top_used};
 use super::view::Bits;
+use super::word_scan::{scan_high, Cursor, Scan};
 
 const LEN: usize = 20;
 const GUARD: u8 = 0xA5;
@@ -27,9 +28,10 @@ const GUARD: u8 = 0xA5;
 /// A 20-bit map in 3 bytes, then a guard byte no access may touch.
 fn with_map<R>(f: impl FnOnce(&mut Bits) -> R) -> (R, [u8; 4]) {
     let mut buf = [0u8, 0, 0, GUARD];
+    let mut free = LEN;
     // SAFETY: buf holds LEN.div_ceil(8) = 3 bytes for the map, live and used
-    // by nothing else while `bits` is.
-    let mut bits = unsafe { Bits::new(buf.as_mut_ptr(), LEN) };
+    // by nothing else while `bits` is; all LEN bits are clear.
+    let mut bits = unsafe { Bits::new(buf.as_mut_ptr(), LEN, &mut free) };
     let r = f(&mut bits);
     (r, buf)
 }
@@ -75,10 +77,15 @@ fn a_run_off_the_map_or_overflowing_changes_nothing() {
 fn scans_find_runs_and_count_what_is_free() {
     let ((), _) = with_map(|b| {
         assert!(set_bit_range(b, 0, 3) && set_bit_range(b, 8, 1) && set_bit_range(b, 16, 4));
-        assert_eq!(count_free_bits(b), LEN - 8);
+        assert_eq!(b.free(), LEN - 8);
         assert_eq!(largest_free_run(b), 7);
         assert_eq!(find_contiguous_free(b, 5), Some(3));
         assert_eq!(find_contiguous_high(b, 5), Some(11));
+        assert_eq!(scan_high(b, 5, Cursor::below(11), 1), Scan::Found(3));
+        assert_eq!(
+            (top_used(b, 3, 5), top_used(b, 2, 2), top_used(b, 0, 20)),
+            (None, Some(2), Some(19))
+        );
         assert_eq!(find_contiguous_free(b, 8), None);
         assert_eq!(find_first_free(b, 16), Some(3));
         assert_eq!(find_first_free(b, 40), Some(3));
@@ -88,8 +95,11 @@ fn scans_find_runs_and_count_what_is_free() {
 #[test]
 fn zero_clears_the_map_and_not_the_guard() {
     let mut buf = [0xFFu8, 0xFF, 0xFF, GUARD];
-    // SAFETY: as in with_map: three bytes of map, live and unshared.
-    let mut bits = unsafe { Bits::new(buf.as_mut_ptr(), LEN) };
+    let mut free = 0;
+    // SAFETY: as in with_map: three bytes of map, live and unshared, every
+    // bit set.
+    let mut bits = unsafe { Bits::new(buf.as_mut_ptr(), LEN, &mut free) };
     bits.zero();
+    assert_eq!(bits.free(), LEN);
     assert_eq!(buf, [0, 0, 0, GUARD]);
 }

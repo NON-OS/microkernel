@@ -26,10 +26,10 @@
 use core::sync::atomic::{AtomicBool, Ordering};
 use spin::Mutex;
 
-#[path = "quarantine_rule.rs"]
-mod rule;
 #[path = "quarantine_lent.rs"]
 mod lent;
+#[path = "quarantine_rule.rs"]
+mod rule;
 
 pub(crate) use lent::Swallowed;
 
@@ -65,6 +65,17 @@ pub(crate) fn swallow(f: Swallowed) -> bool {
     got != lent::Swallow::Free
 }
 
+/// The last byte of `[start, start + len)` a device may still reach, if
+/// any: asked under the lock of the allocator, as `swallow` is, so a run is
+/// never claimed over a hold, and the search goes on below it
+/// (allocator/keeping_claim.rs).
+pub(crate) fn held_top(start: u64, len: u64) -> Option<u64> {
+    if !ANY.load(Ordering::Acquire) {
+        return None;
+    }
+    HELD.lock().top_met(start, len)
+}
+
 /// The parked lend holding `[start, start + len)` is unmapped: its hold
 /// ends, and every free it swallowed that no other hold meets is made now,
 /// after the lock of the quarantine is let go and outside that of the allocator.
@@ -73,12 +84,21 @@ pub fn release_lent(start: u64, len: u64) {
     for f in due {
         let frame = super::Frame(f.start);
         let done = match (f.run, f.zero) {
-            (true, _) => super::allocator::phys_free_contiguous(f.start, f.frames as usize),
+            (true, false) => super::allocator::phys_free_contiguous(f.start, f.frames as usize),
+            (true, true) => reported(f.start, f.frames as usize),
             (false, true) => super::allocator::phys_free_zeroed(frame),
             (false, false) => super::allocator::phys_deallocate_frame(frame),
         };
         if done.is_err() {
             crate::sys::serial::println(b"[DMA] a frame freed under a lend's hold did not go back");
         }
+    }
+}
+
+/// A run the reported free kept: zeroed whole, then freed, now its hold ends.
+fn reported(start: u64, frames: usize) -> super::PhysAllocResult<()> {
+    match super::allocator::phys_free_contiguous_reported(start, frames) {
+        super::allocator::FreeReport::Refused(e) => Err(e),
+        _ => Ok(()),
     }
 }

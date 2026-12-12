@@ -72,7 +72,14 @@ impl Held {
     }
 
     pub(crate) fn meets(&self, start: u64, len: u64) -> bool {
-        meets(&self.kept, start, len) || meets(&self.lent, start, len)
+        self.top_met(start, len).is_some()
+    }
+
+    /// The last byte of `[start, start + len)` a hold shares, if any.
+    pub(crate) fn top_met(&self, start: u64, len: u64) -> Option<u64> {
+        let end = start.saturating_add(len);
+        let met = self.kept.iter().chain(&self.lent).filter(|&&r| meets(&[r], start, len));
+        met.map(|&(s, l)| s.saturating_add(l).min(end).saturating_sub(1)).max()
     }
 
     /// The allocator frees `f`: swallowed if any of it is held, recorded

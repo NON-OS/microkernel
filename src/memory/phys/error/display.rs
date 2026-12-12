@@ -40,6 +40,8 @@ impl From<&'static str> for PhysAllocError {
             "Out of physical memory" => Self::OutOfMemory,
             "Double free detected or frame not allocated" => Self::DoubleFree,
             "Range extends beyond managed memory" => Self::RangeBeyondManaged,
+            "Allocation flags not supported by this call" => Self::UnsupportedFlags,
+            "Run longer than one claim may be" => Self::RunTooLong,
             _ => Self::NotInitialized,
         }
     }

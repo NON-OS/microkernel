@@ -29,14 +29,14 @@ def RawPtrMutT.Insts.CoreFmtDebug (T : Type) : core.fmt.Debug (MutRawPtr T)
 }
 
 /-- [nonos_m_memory_phys_types_allocator_state::memory::phys::bitmap::view::{nonos_m_memory_phys_types_allocator_state::memory::phys::bitmap::view::Bits<'a>}::new]:
-    Source: 'src/memory/phys/bitmap/../../../../../../../../src/memory/phys/bitmap/view.rs', lines 39:4-41:5 -/
+    Source: 'src/memory/phys/bitmap/../../../../../../../../src/memory/phys/bitmap/view.rs', lines 40:4-42:5 -/
 def memory.phys.bitmap.view.Bits.new
-  (ptr : MutRawPtr Std.U8) (len : Std.Usize) :
+  (ptr : MutRawPtr Std.U8) (len : Std.Usize) (free : Std.Usize) :
   Result (memory.phys.bitmap.view.Bits × (memory.phys.bitmap.view.Bits →
-    Unit))
+    Std.Usize))
   := do
-  let back := fun b => ()
-  ok ({ ptr, len, _state := () }, back)
+  let back := fun b => b.free
+  ok ({ ptr, len, free }, back)
 
 /-- [nonos_m_memory_phys_types_allocator_state::memory::phys::types::allocator_state::{impl core::fmt::Debug for nonos_m_memory_phys_types_allocator_state::memory::phys::types::allocator_state::AllocatorState}::fmt]:
     Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/allocator_state.rs', lines 19:9-19:14
@@ -52,17 +52,17 @@ def memory.phys.types.allocator_state.AllocatorState.Insts.CoreFmtDebug.fmt
   let dyn3 := Dyn.mk _ (RawPtrMutT.Insts.CoreFmtDebug Std.U8) self.bitmap_ptr
   let dyn4 := Dyn.mk _ core.fmt.DebugUsize self.bitmap_bytes
   let dyn5 := Dyn.mk _ core.fmt.DebugU64 self.next_hint
-  let dyn6 :=
-    Dyn.mk _ (core.fmt.DebugShared core.fmt.DebugU64) self.random_seed
+  let dyn6 := Dyn.mk _ core.fmt.DebugU64 self.random_seed
+  let dyn7 := Dyn.mk _ (core.fmt.DebugShared core.fmt.DebugUsize) self.free
   let values :=
     Array.to_slice
-      (Array.make 7#usize [ dyn, dyn1, dyn2, dyn3, dyn4, dyn5, dyn6 ])
+      (Array.make 8#usize [ dyn, dyn1, dyn2, dyn3, dyn4, dyn5, dyn6, dyn7 ])
   let s ←
     lift (Array.to_slice
-      (Array.make 7#usize [
+      (Array.make 8#usize [
         toStr "frame_start", toStr "frame_count", toStr "usable_frames", toStr
         "bitmap_ptr", toStr "bitmap_bytes", toStr "next_hint", toStr
-        "random_seed"
+        "random_seed", toStr "free"
         ]))
   core.fmt.Formatter.debug_struct_fields_finish f (toStr "AllocatorState") s
     values
@@ -77,7 +77,7 @@ def memory.phys.types.allocator_state.AllocatorState.Insts.CoreFmtDebug :
 }
 
 /-- [nonos_m_memory_phys_types_allocator_state::memory::phys::types::allocator_state::{nonos_m_memory_phys_types_allocator_state::memory::phys::types::allocator_state::AllocatorState}::new]:
-    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/allocator_state.rs', lines 33:4-43:5
+    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/allocator_state.rs', lines 35:4-46:5
     Visibility: public -/
 def memory.phys.types.allocator_state.AllocatorState.new
   : Result memory.phys.types.allocator_state.AllocatorState := do
@@ -90,11 +90,12 @@ def memory.phys.types.allocator_state.AllocatorState.new
       bitmap_ptr := p,
       bitmap_bytes := 0#usize,
       next_hint := 0#u64,
-      random_seed := 0#u64
+      random_seed := 0#u64,
+      free := 0#usize
     }
 
 /-- [nonos_m_memory_phys_types_allocator_state::memory::phys::types::allocator_state::{nonos_m_memory_phys_types_allocator_state::memory::phys::types::allocator_state::AllocatorState}::is_initialized]:
-    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/allocator_state.rs', lines 45:4-47:5
+    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/allocator_state.rs', lines 48:4-50:5
     Visibility: public -/
 def memory.phys.types.allocator_state.AllocatorState.is_initialized
   (self : memory.phys.types.allocator_state.AllocatorState) : Result Bool := do
@@ -104,7 +105,7 @@ def memory.phys.types.allocator_state.AllocatorState.is_initialized
   else ok false
 
 /-- [nonos_m_memory_phys_types_allocator_state::memory::phys::types::allocator_state::{nonos_m_memory_phys_types_allocator_state::memory::phys::types::allocator_state::AllocatorState}::frame_count]:
-    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/allocator_state.rs', lines 50:4-52:5
+    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/allocator_state.rs', lines 53:4-55:5
     Visibility: public -/
 def memory.phys.types.allocator_state.AllocatorState.impl.frame_count
   (self : memory.phys.types.allocator_state.AllocatorState) :
@@ -112,8 +113,17 @@ def memory.phys.types.allocator_state.AllocatorState.impl.frame_count
   := do
   ok self.frame_count
 
+/-- [nonos_m_memory_phys_types_allocator_state::memory::phys::types::allocator_state::{nonos_m_memory_phys_types_allocator_state::memory::phys::types::allocator_state::AllocatorState}::free_frames]:
+    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/allocator_state.rs', lines 58:4-60:5
+    Visibility: public -/
+def memory.phys.types.allocator_state.AllocatorState.free_frames
+  (self : memory.phys.types.allocator_state.AllocatorState) :
+  Result Std.Usize
+  := do
+  ok self.free
+
 /-- [nonos_m_memory_phys_types_allocator_state::memory::phys::types::allocator_state::{nonos_m_memory_phys_types_allocator_state::memory::phys::types::allocator_state::AllocatorState}::bits]:
-    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/allocator_state.rs', lines 55:4-65:5 -/
+    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/allocator_state.rs', lines 63:4-74:5 -/
 def memory.phys.types.allocator_state.AllocatorState.bits
   (self : memory.phys.types.allocator_state.AllocatorState) :
   Result ((Option memory.phys.bitmap.view.Bits) × (Option
@@ -124,15 +134,23 @@ def memory.phys.types.allocator_state.AllocatorState.bits
     memory.phys.types.allocator_state.AllocatorState.is_initialized self
   if b
   then
-    let (b1, _) ←
+    let (b1, new_back) ←
       memory.phys.bitmap.view.Bits.new self.bitmap_ptr self.frame_count
-    let back := fun o => self
-    ok (some { b1 with _state := () }, back)
+        self.free
+    let back :=
+      fun o =>
+        let i :=
+          match o with
+          | some (memory.phys.bitmap.view.Bits.mk _ _ i1) => i1
+          | _ => b1.free
+        let i1 := new_back { b1 with free := i }
+        { self with free := i1 }
+    ok (some b1, back)
   else let back := fun o => self
        ok (none, back)
 
 /-- [nonos_m_memory_phys_types_allocator_state::memory::phys::types::allocator_state::{impl core::default::Default for nonos_m_memory_phys_types_allocator_state::memory::phys::types::allocator_state::AllocatorState}::default]:
-    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/allocator_state.rs', lines 69:4-71:5
+    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/allocator_state.rs', lines 78:4-80:5
     Visibility: public -/
 def
   memory.phys.types.allocator_state.AllocatorState.Insts.CoreDefaultDefault.default
@@ -140,7 +158,7 @@ def
   memory.phys.types.allocator_state.AllocatorState.new
 
 /-- Trait implementation: [nonos_m_memory_phys_types_allocator_state::memory::phys::types::allocator_state::{impl core::default::Default for nonos_m_memory_phys_types_allocator_state::memory::phys::types::allocator_state::AllocatorState}]
-    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/allocator_state.rs', lines 68:0-72:1 -/
+    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/allocator_state.rs', lines 77:0-81:1 -/
 @[reducible]
 def memory.phys.types.allocator_state.AllocatorState.Insts.CoreDefaultDefault :
   core.default.Default memory.phys.types.allocator_state.AllocatorState := {
