@@ -172,10 +172,8 @@ $(CAPSULE_SLUG)_DEV_ONLY         := $(strip $(CAPSULE_DEV_ONLY))
 # crate #[test] functions. Abort-on-panic needs panic-abort-tests, under
 # which libtest runs each test in a child process of its own.
 $(CAPSULE_SLUG)_TEST_HARNESS     := $(strip $(CAPSULE_TEST_HARNESS))
-# Cargo features for the development capsule set alone (the flake
-# capsules-dev, which only an image that is not a release takes). No make
-# lane builds with them; scripts/check_dev_capsule_set.py holds every release
-# path to the set make declares.
+# Cargo features of the development set alone (capsules-dev, devCapsules), never
+# a release; no make lane builds with them (scripts/check_dev_capsule_set.py).
 $(CAPSULE_SLUG)_DEV_CARGO_FEATURES := $(strip $(CAPSULE_DEV_CARGO_FEATURES))
 # Optional caps for the development set alone (CAPSULE_DEV_OPTIONAL_CAPS): a
 # development seal adds them to the manifest and the ceiling, no make lane

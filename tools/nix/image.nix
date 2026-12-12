@@ -68,6 +68,12 @@ let
     enabled:
     builtins.filter (e: builtins.elem e.feature enabled
       || (registryTool e && builtins.elem "nonos-tool-capsules" enabled)) capsules.catalogue;
+  # What the kernel embeds: the shipped set, with no dev_only capsule on a
+  # release (ADR 0007). Every kernel path and kernelReady read it.
+  embedded = cfg: let inherit (cfg) enabled; set = shipped enabled; dev = map (e: e.slug) (builtins.filter (e: e.dev_only) set); in
+    assert lib.assertMsg (!cfg.release || dev == [ ])
+      "profile ${cfg.profile} is a release, and a release kernel embeds no development-only capsule: ${toString dev}";
+    set;
 
   # The capability ceiling of the image: every bit a capsule this profile ships
   # declares in its own ceiling, and no other. A profile that leaves out the
@@ -81,11 +87,27 @@ let
     (builtins.filter (r: r.dev_optional_caps != "") (lib.importJSON ./capsules-dev.json)));
   ceilingOf =
     cfg: lib.foldl' (acc: e: lib.bitOr acc (lib.bitOr (lib.fromHexString e.caps_ceiling)
-      (if cfg.release then 0 else lib.fromHexString (devOptional.${e.slug} or "0x0")))) 0 (shipped cfg.enabled);
+      (if cfg.release then 0 else lib.fromHexString (devOptional.${e.slug} or "0x0")))) 0 (embedded cfg);
 
   # A release takes the capsules as make declares them; an image that is not
   # a release takes the development set, which adds CAPSULE_DEV_CARGO_FEATURES.
   capsuleSet = cfg: if cfg.release then capsules.bySlug else capsules.bySlugDev;
+
+  # The carried set of an image that is not a release (ADR 0007): what is not
+  # dev_only, and each dev_only capsule a feature enables or a store group it
+  # packs names, the groups chosen as tools/nonos_seal/store.py chooses them.
+  storeJson = lib.importJSON ./store.json;
+  groupsOf = cfg: let s = cfg.store; dev = !cfg.release; on = f: builtins.elem f cfg.enabled; in
+    builtins.filter (g: s.${g} or true) [ "demo" "media" "linux" ] ++ lib.optional dev "dev"
+    ++ lib.optional (s.cpython_tests or false) "cpython_tests" ++ lib.optional (dev && s.std_tests or false) "std_tests"
+    ++ lib.optional (dev && s.wasm_spec or false) "wasm_spec" ++ lib.optional (dev && on "nonos-capsule-spawn-proof") "spawn_proof"
+    ++ lib.optional (dev && on "nonos-capsule-java-test") "java_test" ++ lib.optional (on "nonos-capsule-wallpaper-catalog") "wallpapers";
+  storeNames = cfg: e: lib.any (f: builtins.elem f [ "${e.dir}/target/${e.target}/release/${e.bin}" e.cert e.manifest e.trailer ]
+    || lib.hasPrefix "target/upstream-${e.slug}/" f) (lib.concatMap (g: map (x: x.file) storeJson.${g}) (groupsOf cfg));
+  carried = cfg: e: !cfg.release && e.dev_only && (builtins.elem e.feature cfg.enabled || storeNames cfg e);
+  devCarried = cfg: builtins.filter (e: !e.dev_only || carried cfg e) capsules.catalogue;
+  devCapsules = cfg: assert lib.assertMsg (!cfg.release) "profile ${cfg.profile} is a release, which carries no development set";
+    pkgs.linkFarm "nonos-capsules-dev" (map (e: { name = e.slug; path = (capsuleSet cfg).${e.slug}; }) (devCarried cfg));
 
   placeCapsules =
     cfg:
@@ -96,7 +118,7 @@ let
         mkdir -p $(dirname ${e.prebuilt})
         cp ${(capsuleSet cfg).${e.slug}}/${e.bin} ${e.prebuilt}
       ''}
-    '') (shipped cfg.enabled);
+    '') (embedded cfg);
 
   # A configuration nonos.toml cannot have yet fails when it is built, saying
   # why, rather than when the flake is evaluated, so every other output and
@@ -122,10 +144,10 @@ let
   # capsule added since the last seal has none yet, so the kernel cannot be
   # built until the next seal; these are the capsules waiting for it.
   unsealed =
-    enabled:
+    cfg:
     map (e: e.slug) (builtins.filter (e: !(lib.all (f: builtins.pathExists (src.root + "/${f}")) [ e.cert e.manifest e.trailer ]))
-      (shipped enabled));
-  kernelReady = cfg: unsealed cfg.enabled == [ ];
+      (embedded cfg));
+  kernelReady = cfg: unsealed cfg == [ ];
 
   # The capsule pieces the seal rewrites. The kernel object never reads them,
   # so a capsule change or a reseal leaves it built.
@@ -147,12 +169,12 @@ let
       script = ''
         ${lib.optionalString (!object) ''
           ${lib.optionalString (!kernelReady cfg) ''
-            echo "the kernel embeds the trust set of every capsule it ships, and the tree has none for: ${toString (unsealed cfg.enabled)}; the seal writes it (tools/nix/README.md, Seal)" >&2
+            echo "the kernel embeds the trust set of every capsule it ships, and the tree has none for: ${toString (unsealed cfg)}; the seal writes it (tools/nix/README.md, Seal)" >&2
             exit 1
           ''}
           # A sealed manifest granting other caps than its Capsule.mk now says
           # would ship the old grant under the new code: the seal runs first.
-          python3 scripts/check_sealed_caps.py ${lib.optionalString (!cfg.release) "--development "}${toString (map (e: e.slug) (shipped cfg.enabled))}
+          python3 scripts/check_sealed_caps.py ${lib.optionalString (!cfg.release) "--development "}${toString (map (e: e.slug) (embedded cfg))}
           ${placeCapsules cfg}
         ''}
         ${placeholder}
@@ -192,7 +214,7 @@ let
       object = kernelFor cfg { object = true; };
       linkSource = src.paths ([ "tools/nonos-capsule-blobs" "tools/nonos-kernel-link" "tools/nix/capsules.json"
         "tools/nix/capsules-dev.json" "scripts/check_sealed_caps.py" ] ++ pieceSources);
-      slugs = toString (map (e: e.slug) (shipped cfg.enabled));
+      slugs = toString (map (e: e.slug) (embedded cfg));
       lld = "${pins.rust}/lib/rustlib/${pkgs.stdenv.hostPlatform.rust.rustcTarget}/bin/rust-lld";
       replay = "python3 tools/nonos-kernel-link replay ${object}/link ${lld} $TMPDIR/nonos-kernel $TMPDIR/capsule-blobs/*.o";
     in
@@ -201,7 +223,7 @@ let
     } ''
       cp -r ${linkSource} tree && chmod -R u+w tree && cd tree
       ${lib.optionalString (!kernelReady cfg) ''
-        echo "the kernel links the trust set of every capsule it ships, and the tree has none for: ${toString (unsealed cfg.enabled)}; the seal writes it (tools/nix/README.md, Seal)" >&2
+        echo "the kernel links the trust set of every capsule it ships, and the tree has none for: ${toString (unsealed cfg)}; the seal writes it (tools/nix/README.md, Seal)" >&2
         exit 1
       ''}
       python3 scripts/check_sealed_caps.py ${lib.optionalString (!cfg.release) "--development "}${slugs}
@@ -265,37 +287,14 @@ let
       '';
     };
 
-  # The host programs the seal and the checks run, built once for the build
-  # machine. Each is the same crate and lock the make rules build.
-  hostTool =
-    { name, dir, bins, args ? "" }:
-    rustBuild {
-      name = "nonos-host-${name}";
-      src = src.crate dir [ ];
-      lockFiles = [ (src.root + "/${dir}/Cargo.lock") ];
-      script = ''
-        cd ${dir}
-        mkdir -p $out/bin
-        cargo build --frozen --release ${args}
-        for b in ${toString bins}; do cp target/release/$b $out/bin/; done
-      '';
-    };
-
-  hostTools = {
-    capsule-sign = hostTool { name = "capsule-sign"; dir = "nonos-sign"; bins = [ "capsule-sign" ]; args = "--bin capsule-sign"; };
-    stark-enroll = hostTool { name = "stark-enroll"; dir = "nonos-stark-enroll"; bins = [ "nonos-stark-enroll" ]; };
-    embed-trailer = hostTool { name = "embed-trailer"; dir = "nonos-bootloader/tools/embed-trailer"; bins = [ "embed-trailer" ]; };
-    sign-kernel = hostTool { name = "sign-kernel"; dir = "nonos-bootloader/tools/sign-kernel"; bins = [ "sign-kernel" ]; };
-    marketplace-index = hostTool { name = "marketplace-index"; dir = "nonos-mk"; bins = [ "marketplace-index" ]; args = "--bin marketplace-index"; };
-    nonos-pack = hostTool { name = "nonos-pack"; dir = "tools/nonos-pack"; bins = [ "nonos-pack" ]; args = "--bin nonos-pack"; };
-    nonos-verify = hostTool { name = "nonos-verify"; dir = "nonos-verify"; bins = [ "nonos-verify" ]; };
-    proof-verify = hostTool { name = "proof-verify"; dir = "nonos-proof-verify"; bins = [ "nonos-proof-verify" ]; };
-  };
+  # The host programs the seal and the checks run (host-tools.nix).
+  hostTools = import ./host-tools.nix { inherit rustBuild src; };
   # The loader compiles in the kernel public keys and root, which the seal
   # writes and a maintainer commits. Until the first seal is committed the tree has none,
   # and a build without them leaves the loader out and says so.
   loaderReady = lib.all (f: builtins.pathExists (src.root + "/${f}")) (builtins.attrValues kernelKeys);
 in
 {
-  inherit kernel kernelBlobs kernelBlobsDropTest bootloader hostTools kernelKeys epoch rev loaderReady kernelReady unsealed shipped capsuleSet placeCapsules;
+  inherit kernel kernelBlobs kernelBlobsDropTest bootloader hostTools kernelKeys epoch rev loaderReady kernelReady unsealed shipped embedded capsuleSet placeCapsules
+    carried devCarried devCapsules;
 }

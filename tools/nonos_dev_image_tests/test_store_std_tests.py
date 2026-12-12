@@ -32,17 +32,19 @@ from nonos_seal import capsules, media, store as image_store  # noqa: E402
 
 CATALOGUE = [{"dir": "userland/capsule_std_tests", "target": "x86_64-nonos-user", "bin": "std_tests",
               "slug": "std-tests"}]
+# The dev_only capsules the image of the case carries (ADR 0007).
+SCOPE = {"attack", "echo", "sh", "shield-vectors", "std-tests"}
 
 
 def paths(store, development):
-    was, cwd = capsules.DEVELOPMENT, os.getcwd()
-    capsules.DEVELOPMENT = development
+    was, cwd = (capsules.DEVELOPMENT, capsules.SCOPE), os.getcwd()
+    capsules.DEVELOPMENT, capsules.SCOPE = development, SCOPE if development else None
     os.chdir(ROOT)
     try:
         with mock.patch.object(image_store, "zoneinfo_entries", return_value=[]):
             words = media.store_entries(store, "/caps", "/linux", CATALOGUE, set(), "/out")
     finally:
-        capsules.DEVELOPMENT = was
+        capsules.DEVELOPMENT, capsules.SCOPE = was
         os.chdir(cwd)
     return dict(w.split("=", 1) for w in words if w != "--entry")
 

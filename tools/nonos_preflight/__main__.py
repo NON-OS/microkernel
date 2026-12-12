@@ -100,7 +100,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="nonos-preflight", description=__doc__.split("\n\n")[0])
     ap.add_argument("--profile", action="append", default=[])
     ap.add_argument("--root", default=str(ROOT))
-    ap.add_argument("--capsules", help="a built capsule set (nix build .#capsules-dev), for the store's sizes")
+    ap.add_argument("--capsules", help="a built capsule set (nix build .#<profile>-dev.devCapsules), for the sizes of the store")
     ap.add_argument("--skip-inputs", action="store_true", help="leave out the inputs.json check")
     ap.add_argument("--write-profiles", action="store_true", help="write profiles.json from config.nix (nix eval)")
     ap.add_argument("--check-profiles", action="store_true", help="hold profiles.json to config.nix (nix eval)")

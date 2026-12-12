@@ -42,8 +42,9 @@ the mutants in `verification/host_mutants/dev-mirror.json`.
 A development image only. The `Capsule.mk` of capsule_linux lists `dev-mirror` in
 `CAPSULE_DEV_CARGO_FEATURES`. That puts it in `tools/nix/capsules-dev.json`,
 never in `capsules.json`, so only the development capsule set builds
-capsule_linux with it (`.#capsules-dev`, which every `<profile>-dev` image
-takes). Every release image takes the release set (`tools/nix/image.nix`,
+capsule_linux with it (`capsuleSet` in `tools/nix/image.nix`, which the
+carried set of every `<profile>-dev` image, `devCapsules`, takes its members
+from). Every release image takes the release set (`tools/nix/image.nix`,
 `capsuleSet`), and a release seal handed the development set refuses it
 (`tools/nonos_seal/release_set.py`). Neither the development mirror nor the
 development capsule set is in any release.

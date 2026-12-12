@@ -5,7 +5,7 @@
 # What stays in its own workflow, because it needs a network or a toolchain no
 # lock can pin yet: Kani (cargo kani setup downloads CBMC), Verus, the
 # Charon/Aeneas extraction, cargo-fuzz runs and the advisory feed of cargo-audit.
-{ pkgs, lib, pins, cargo, rustBuild, src, capsules, config, image, self, starks, busybox, periodic }:
+{ pkgs, lib, pins, cargo, rustBuild, src, capsules, config, image, self, starks, busybox, periodic, artifacts }:
 let
   # The static and drift checks read the tree as a reviewer does, docs and
   # all; every cargo check reads only its own crate (tools/nix/inputs.py).
@@ -662,7 +662,6 @@ let
       };
     };
 
-  # No release capsule carries the names of the local test chain (P5).
-  releaseChecks.release-names = import ./release_names.nix { inherit pkgs lib capsules; };
+  releaseChecks = import ./release-checks.nix { inherit pkgs lib pins src capsules config image artifacts; };
 in
 proofChecks // cargoChecks // profileChecks // staticChecks // driftChecks // reproChecks // releaseChecks

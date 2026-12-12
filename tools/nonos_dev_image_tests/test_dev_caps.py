@@ -45,12 +45,15 @@ DEV_CAPS = {"vfs": DRIVE_PACKAGES, "tide": DRIVE_MODELS, "terminal": LOCAL_SIGN 
 
 
 def sealed(development):
-    old = capsules.DEVELOPMENT
-    capsules.DEVELOPMENT = development
+    """The catalogue of a seal; a development one carries every dev_only
+    capsule, so the whole development catalogue is compared to the release one."""
+    old = capsules.DEVELOPMENT, capsules.SCOPE
+    every = {e["slug"] for e in json.loads((ROOT / "tools/nix/capsules.json").read_text()) if e["dev_only"]}
+    capsules.DEVELOPMENT, capsules.SCOPE = development, every if development else None
     try:
         return {e["slug"]: e for e in capsules.catalogue()}
     finally:
-        capsules.DEVELOPMENT = old
+        capsules.DEVELOPMENT, capsules.SCOPE = old
 
 
 class DevCaps(unittest.TestCase):

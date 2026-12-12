@@ -34,7 +34,9 @@ class TimeZoneStore(unittest.TestCase):
         self.addCleanup(os.chdir, cwd)
         os.chdir(ROOT)
         for development in (False, True):
-            with self.subTest(development=development), mock.patch.object(capsules, "DEVELOPMENT", development):
+            scope = {"attack", "echo", "sh", "shield-vectors"} if development else None
+            with self.subTest(development=development), mock.patch.object(capsules, "DEVELOPMENT", development), \
+                    mock.patch.object(capsules, "SCOPE", scope):
                 words = store.store_entries(settings, "/caps", "/linux", [], set(), "/out")
                 entries = dict(piece.split("=", 1) for piece in words if piece != "--entry")
                 self.assertEqual({key: value for key, value in entries.items()

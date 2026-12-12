@@ -21,7 +21,7 @@ import os
 import subprocess
 import sys
 
-from . import capsules
+from . import capsules, dev_scope
 
 # spawn_proof (userland/capsule_spawn_proof) waits for its own image and reads
 # each copy of itself it starts from the store, before it starts a suite: its
@@ -73,6 +73,7 @@ def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
             wanted.append(group)
     if "nonos-capsule-wallpaper-catalog" in enabled:
         wanted.append("wallpapers")
+    dev_scope.refuse_store(groups, wanted, dev_scope.dev_rows())
     for group in wanted:
         for entry in groups[group]:
             src = entry["file"]

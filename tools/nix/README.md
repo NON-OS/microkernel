@@ -113,7 +113,7 @@ the sandbox, in the order the trust chain needs:
 1. the market index and the model catalogue, signed by the market operator
  key, which two capsules embed (`nonos-data/market`, `nonos-data/models`);
 2. each capsule certificate and signed manifest, then one STARK enrollment
- of the whole set;
+ of the set, carried `dev_only` ones only ([ADR 0007](../../adr/0007-dev-set-scoped.md));
 3. the kernel, built against that set, enrolled under its own root;
 4. the loader, built against the kernel root and the public keys of the kernel,
  enrolled under its own root;

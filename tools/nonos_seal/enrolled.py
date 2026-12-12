@@ -64,7 +64,8 @@ def current_capsules(step, tools):
     # commit is tried either way, and the capsules are enrolled again only when
     # the check on what was built says they must be.
     if recorded:
-        if unchanged_since(recorded):
+        same = unchanged_since(recorded)
+        if same:
             say(f"  no capsule source changed since {recorded[:12]}, their enrolled commit")
         else:
             say(f"  capsule sources differ from {recorded[:12]}, their enrolled commit; checking whether the built bytes do")
@@ -72,6 +73,12 @@ def current_capsules(step, tools):
         if capsules.enrolled(step, tools, capsules.specs(built)):
             say("  kept: the enrollment in the tree proves these capsules")
             return built, True
+        # A development image whose carried set differs from the one enrolled
+        # (ADR 0007, Decision 6) enrolls the bytes it built under the commit
+        # they were built at; git that cannot say (None) counts as changed.
+        if capsules.DEVELOPMENT and same is True:
+            say(f"  another carried set: enrolling it anew at {recorded[:12]}, the commit it was built at")
+            return built, False
     head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout
     with open(commit, "w") as f:
         f.write(head)
