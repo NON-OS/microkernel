@@ -19,10 +19,10 @@
 //! open_vault_key), then the vault, then run the tests on the solution of
 //! each revealed claim in claim order; a proofHash is the SHA-256 of the
 //! solution. What the poster owes and does not give (a seal, a wrap that
-//! opens, a vault matching its commitment) is bit 7 alone, once the wait is
-//! over; what a claimant owes and does not give (a reveal, a solution that
-//! hashes to it) is its bit clear; what the juror cannot do (no seal key, a
-//! run that cannot finish) is no vote. Pure: hashes injected, tests a Runner.
+//! opens, a vault matching its commitment, tests) is bit 7 alone once the
+//! wait is over; what a claimant owes and does not give (a reveal, a
+//! solution hashing to it) is its bit clear; what the juror cannot do (no
+//! seal key, a run that cannot finish) is no vote. Pure; tests a Runner.
 
 use alloc::vec::Vec;
 use nonos_hash::sha256;
@@ -35,9 +35,8 @@ use crate::{jury_vote::claims_vote, vault::open_vault};
 pub const SEAL_FAILED: u128 = 1 << 7;
 pub const MAX_SEALED_CLAIMS: usize = 7;
 
-/// What the juror holds of the seal of its panel: no Sealed log yet, an
-/// empty wrap (it published no key), a wrap that did not open, or the
-/// vault key the wrap opened to.
+/// The seal of the panel: no Sealed log yet, an empty wrap (no key of its
+/// own), a wrap that did not open, or the vault key it opened to.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Seal {
     NotYet,
@@ -54,9 +53,10 @@ pub struct Claim<'a> {
     pub solution: Option<&'a [u8]>,
 }
 
-/// Runs the tests of `archive` on `solution`: Some(pass), or None when the
-/// run cannot finish here (a limit of this machine, not of the solution).
+/// Whether `archive` holds tests, each one a runner takes; and the run on
+/// `solution`: Some(pass), or None when it cannot finish on this machine.
 pub trait Runner {
+    fn tests_ok(&self, archive: &[u8]) -> bool;
     fn run(&self, archive: &[u8], solution: &[u8]) -> Option<bool>;
 }
 
@@ -96,8 +96,8 @@ pub fn judge(
         Seal::Key(key) => key,
     };
     let Some((hash, ciphertext)) = bounty.vault else { return owed(late) };
-    let Ok(archive) = open_vault(k, (&bounty.id, &bounty.vault_commit), (&hash, &key), ciphertext)
-    else {
+    let opened = open_vault(k, (&bounty.id, &bounty.vault_commit), (&hash, &key), ciphertext);
+    let Some(archive) = opened.ok().filter(|a| runner.tests_ok(a)) else {
         return Judged::Vote(SEAL_FAILED);
     };
     if !late && claims.iter().any(|c| c.proof_hash.is_some() && c.solution.is_none()) {

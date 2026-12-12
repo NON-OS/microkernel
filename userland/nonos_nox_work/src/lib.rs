@@ -29,6 +29,7 @@ pub mod abi;
 pub mod bond_calls;
 pub mod bond_reattest;
 pub mod calls;
+pub mod files;
 pub mod jury_calls;
 pub mod jury_duty;
 pub mod jury_judge;

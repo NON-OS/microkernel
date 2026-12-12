@@ -26,6 +26,10 @@ nonos_allowance = { path = "../nonos_allowance" }
 # The signer of a receipt, recovered from its signature as a chain recovers it.
 nonos_secp256k1 = { path = "../nonos_secp256k1" }
 nonos_nox_config = { path = "../nonos_nox_config" }
+# The vote of a juror on a sealed-tests bounty, held to the run in the box.
+nonos_nox_work = { path = "../nonos_nox_work" }
+nonos_marketplace_abi = { path = "../marketplace_abi" }
+sha3 = { version = "=0.10.9", default-features = false }
 serde_json = "1"
 nonos_hash = { path = "../nonos_hash" }
 agent_tokens = { path = "../agent_tokens" }

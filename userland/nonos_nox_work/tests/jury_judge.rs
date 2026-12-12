@@ -14,10 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The vote of a juror on a sealed-tests bounty: claim bits from the test
-//! run, bit 7 alone for what the poster owes and did not give, a clear bit
-//! for what a claimant owes and did not give, and no vote for what the
-//! juror cannot do.
+//! The vote of a juror on a sealed-tests bounty: claim bits from the run,
+//! bit 7 alone for what the poster owes, a clear bit for what a claimant
+//! owes, and no vote for what the juror cannot do.
 
 mod host;
 
@@ -30,10 +29,14 @@ const ID: [u8; 32] = [0xb0; 32];
 const KEY: [u8; 32] = [0x6b; 32];
 const ARCHIVE: &[u8] = b"pass: an even length; hang: no answer";
 
-/// The tests pass a solution of even length; "hang" never finishes.
+/// Passes an even length; "hang" never ends; only ARCHIVE holds tests.
 struct Even;
 
 impl Runner for Even {
+    fn tests_ok(&self, archive: &[u8]) -> bool {
+        archive == ARCHIVE
+    }
+
     fn run(&self, archive: &[u8], solution: &[u8]) -> Option<bool> {
         assert_eq!(archive, ARCHIVE, "the run gets the opened archive");
         (solution != b"hang").then_some(solution.len().is_multiple_of(2))
@@ -95,7 +98,7 @@ fn what_the_poster_owes_waits_then_is_bit_seven_alone() {
 }
 
 #[test]
-fn a_vault_not_as_committed_is_bit_seven() {
+fn a_vault_not_as_committed_or_without_tests_is_bit_seven() {
     let mut bad = ct();
     bad[0] ^= 1;
     let one = [claim(b"ab")];
@@ -105,6 +108,10 @@ fn a_vault_not_as_committed_is_bit_seven() {
     let wrong =
         Bounty { id: [0xb1; 32], vault_commit: v.commit, vault: Some((v.hash, &v.ciphertext)) };
     assert_eq!(judge(&Host, &wrong, Seal::Key(KEY), &one, &Even, false), Judged::Vote(SEAL_FAILED));
+    let junk = seal_vault(&Host, &ID, &KEY, b"no tests").unwrap();
+    let b =
+        Bounty { id: ID, vault_commit: junk.commit, vault: Some((junk.hash, &junk.ciphertext)) };
+    assert_eq!(judge(&Host, &b, Seal::Key(KEY), &one, &Even, true), Judged::Vote(SEAL_FAILED));
 }
 
 #[test]

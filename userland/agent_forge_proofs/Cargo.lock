@@ -12,6 +12,7 @@ dependencies = [
  "nonos_allowance",
  "nonos_hash",
  "nonos_nox_config",
+ "nonos_nox_work",
  "nonos_secp256k1",
  "serde_json",
  "sha3",
@@ -30,9 +31,12 @@ dependencies = [
  "nonos_agentfeed",
  "nonos_allowance",
  "nonos_hash",
+ "nonos_marketplace_abi",
  "nonos_nox_config",
+ "nonos_nox_work",
  "nonos_secp256k1",
  "serde_json",
+ "sha3",
  "tide_abi",
  "tide_bench",
  "tide_engine",
@@ -221,8 +225,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_marketplace_abi"
+version = "0.3.0"
+dependencies = [
+ "nonos_nox_config",
+]
+
+[[package]]
 name = "nonos_nox_config"
 version = "0.1.0"
+
+[[package]]
+name = "nonos_nox_work"
+version = "0.1.0"
+dependencies = [
+ "nonos_hash",
+ "nonos_marketplace_abi",
+ "nonos_nox_config",
+ "nonos_seal",
+]
+
+[[package]]
+name = "nonos_seal"
+version = "0.3.0"
 
 [[package]]
 name = "nonos_secp256k1"
