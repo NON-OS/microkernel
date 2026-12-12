@@ -81,5 +81,17 @@ class Options(unittest.TestCase):
         self.assertNotIn("-XX:+UnlockDiagnosticVMOptions", lines)
 
 
+
+class BuildTools(unittest.TestCase):
+    def test_dev_shell_has_what_configure_asks_for(self):
+        shell = read(ROOT, "tools", "nix", "shell.nix")
+        tools = shell[shell.index("tools = ["):shell.index("] ++ linuxOnly")]
+        named = set(re.findall(r"(?m)^\s+pkgs\.([\w-]+)\s*$", tools))
+        for tool in ("autoconf", "gnumake", "zip", "unzip"):
+            self.assertIn(tool, named)
+        readme = read(HERE, "README.md")
+        self.assertIn("(autoconf, make, zip, unzip)", readme)
+
+
 if __name__ == "__main__":
     unittest.main()
