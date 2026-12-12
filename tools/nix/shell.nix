@@ -64,6 +64,11 @@ let
     pkgs.unzip
     pins.go
     pkgs.ruby
+    # what the configure of OpenJDK asks for beyond the above
+    # (userland/nonos_java/README.md): autoconf makes its configure, zip packs
+    # the archives of the build.
+    pkgs.autoconf
+    pkgs.zip
   ] ++ linuxOnly;
 in
 pkgs.mkShell {
