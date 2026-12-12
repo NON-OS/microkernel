@@ -159,16 +159,21 @@ to the full ranking of the spec.
 
 `Engine::depart` takes a session out of an engine as an image and closes
 it there; `Engine::arrive` opens it in another engine of the same model
-(`engine/depart.rs`). The image holds the spec, every token of the
-context and the request as it stands (`engine/moved.rs`); the cache is
-not in it. The tokens of a session depend on its context, its seed and
-the position alone, so the engine it arrives in writes the cache again
-from the context and goes on with the tokens the first would have made.
-The image names the model by its SHA-256 and ends with the SHA-256 of
-all before it: one that was changed or cut, or made on another model,
-opens nothing (`engine/moved_read.rs`). A session on a shared prefix or
-asleep does not move, and the spans a session copies drafts from stay on
-the machine that granted them.
+(`userland/tide_engine/src/engine/leave.rs`, `depart.rs`). The image holds
+the spec, every token of the context and the request as it stands
+(`userland/tide_engine/src/engine/moved.rs`); the cache is not in it. The
+tokens of a session depend on its context, its seed and the position
+alone, so the engine it arrives in writes the cache again from the context
+and goes on with the tokens the first would have made. The image names the
+model by its SHA-256 and ends with the SHA-256 of all before it: one that
+was changed or cut, or made on another model, opens nothing
+(`userland/tide_engine/src/engine/moved_read.rs`). A session on a shared
+prefix says how many tokens of its context are the prefix, and arrives on
+it, the prefix run again first where it is not held
+(`userland/tide_engine/src/engine/arrive_on.rs`). A session asleep moves
+without waking (`Engine::depart_from`), its cache taken out of the vault.
+The spans a session copies drafts from stay on the machine that granted
+them.
 
 ## Caches
 

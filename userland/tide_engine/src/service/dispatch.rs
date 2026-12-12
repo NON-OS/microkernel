@@ -71,7 +71,7 @@ impl Service {
             Op::Record => self.record(caller, r, out),
             Op::Replay => self.replay(host, r, out),
             Op::PutSource => self.put_source(caller, r, out),
-            Op::Depart => self.depart(caller, r, out),
+            Op::Depart => self.depart(caller, host, r, out),
             Op::Arrive => self.arrive(caller, host, r, out),
         };
         match answer {
