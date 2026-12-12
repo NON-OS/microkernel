@@ -23,7 +23,8 @@ lua-test (userland/nonos_lua/suite/runner.c), ruby, whose program is
 ruby-test (userland/nonos_ruby/suite/driver.rb), perl, whose program is
 perl-test (userland/nonos_perl/suite/runner.c), php, whose program is
 php-test (userland/nonos_php/suite/runner.c), and ocaml, whose program is
-ocaml-test (userland/nonos_ocaml/suite/runner.c). CPython regrtest keeps its
+ocaml-test (userland/nonos_ocaml/suite/runner.c), and kotlin, whose program
+is KotlinTest on the Java runtime (userland/nonos_kotlin/suite/KotlinTest.kt). CPython regrtest keeps its
 place in /tmp/regrtest.at (userland/nonos_cpython/nonos_regrtest.py), so a boot
 writes that place, next test and no counts, then resumes from it."""
 
@@ -31,6 +32,7 @@ from pathlib import Path
 from typing import Callable, NamedTuple
 
 ROOT = Path(__file__).resolve().parents[2]
+KOTLIN = "java -cp kotlin-stdlib.jar:kotlin-test.jar KotlinTest"
 
 
 class Suite(NamedTuple):
@@ -88,6 +90,12 @@ SUITES = {
         "type:ocaml-test resume",
         "run",
         lambda n: [f"type:ocaml-test {n}"],
+    ),
+    "kotlin": Suite(
+        ROOT / "userland/nonos_kotlin/test/kotlin-test.steps",
+        f"type:{KOTLIN} resume",
+        "run",
+        lambda n: [f"type:{KOTLIN} {n}"],
     ),
     "regrtest": Suite(
         ROOT / "userland/nonos_cpython/test/regrtest.steps",
