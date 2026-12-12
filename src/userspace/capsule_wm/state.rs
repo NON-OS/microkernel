@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The lifecycle record of the window manager capsule: a static `CapsuleState`
+//! The lifecycle record of the `wm` capsule: a static `CapsuleState`
 //! that `set_alive` marks with the spawned pid, read through `shared_state`.
 
 use crate::services::lifecycle::CapsuleState;

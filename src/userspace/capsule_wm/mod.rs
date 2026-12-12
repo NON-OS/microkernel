@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The window manager capsule, service `wm`: its baked artifacts, the spawn
+//! The capsule of the service `wm`: its baked artifacts, the spawn
 //! entry and its lifecycle state.
 
 mod embed;

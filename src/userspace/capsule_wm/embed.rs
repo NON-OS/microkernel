@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The baked ELF of the window manager capsule, ID cert, signed manifest and
+//! The baked ELF of the `wm` capsule, its ID cert, signed manifest and
 //! attestation trailer (`WM_*`), empty without `nonos-capsule-wm`; an empty
 //! built-in image fails the build.
 

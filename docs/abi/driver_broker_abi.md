@@ -13,7 +13,16 @@ of the call. Arguments are given in register order, `a0` to `a5` (on x86_64
 `rdi, rsi, rdx, r10, r8, r9`, as `abi/syscalls.toml [wire]` publishes them). A
 call returns a non-negative value on success and a negative errno on failure.
 The `nonos_libc` wrapper of each call is named beside it
-(`userland/libc/src/broker/`).
+(`userland/libc/src/broker/`). A grant comes back in a record the caller
+passes: `MmioMapOut` from `MkMmioMap`
+([`userland/libc/src/broker/types/mmio.rs:19`](../../userland/libc/src/broker/types/mmio.rs#L19 "MmioMapOut")),
+`IrqBindOut` from `MkIrqBind`
+([`userland/libc/src/broker/types/irq.rs:19`](../../userland/libc/src/broker/types/irq.rs#L19 "IrqBindOut")), and
+`DmaMapOut` from `MkDmaMap`
+([`userland/libc/src/broker/types/dma.rs:19`](../../userland/libc/src/broker/types/dma.rs#L19 "DmaMapOut")),
+each with its `grant_id`. `MkIrqPoll` fills `IrqPollOut`
+([`userland/libc/src/broker/types/irq.rs:26`](../../userland/libc/src/broker/types/irq.rs#L26 "IrqPollOut")),
+a poll result of `seq` and `overflow` that holds no grant.
 
 ## Authority model
 
