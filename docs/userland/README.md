@@ -10,6 +10,7 @@ Every program NONOS runs outside the kernel runs in ring 3, as a [capsule](../ov
 - [Signing and publisher keys](signing-and-publisher-keys.md): `capsule-sign`, the keys, the enrollment and the publishers of the market.
 - [The marketplace catalogue](marketplace-catalogue.md): curated Linux apps listed with their own box, and how to add one; [how each is authenticated](marketplace-catalogue-authentication.md).
 - [libc and the Rust runtimes](libc.md): `nonos_libc`, `nonos_runtime`, the SDK, the toolkit and `std`.
+- [Native programs in every language](sdk/README.md): C, C++, Rust, Zig, Python, Go, JavaScript, WebAssembly, Java, Kotlin, Ruby, Perl, PHP, OCaml, Erlang and Lua: how each is built, what it is refused, and how its program goes into an image.
 - [IPC services](ipc-services.md): service names, ports and message formats.
 - [Design system](design-system/README.md): the shared theme colours, widgets and display scale every app screen is drawn with.
 - [Agents](agents/README.md): the agent forge, building a project from its sealed tests on local models: overview, design, interfaces and operations.

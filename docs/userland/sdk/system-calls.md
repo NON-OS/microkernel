@@ -1,0 +1,61 @@
+# The system call layer
+
+This page is for a developer who wants to know what a native program in any language can ask of NONOS, and what it is told when the answer is no. Three layers reach the kernel: the NONOS C library, the Rust std platform layer and the Go port. Every other runtime on these pages is a program of the C library, so it meets the kernel only through the first.
+
+```mermaid
+flowchart LR
+    c[C, C++, Zig, Python, JS, WASM, Java, Ruby, Perl, PHP, OCaml, Erlang, Lua] -->|Linux-numbered call| sys[__nonos_syscall]
+    zig[Zig std raw calls] -->|patched syscallN| sys
+    sys -->|file, socket, poll, timer routes| svc[vfs_pool, net.sockets, net.dns]
+    sys -->|__nonos_trap| k[kernel Mk calls]
+    rust[Rust std] -->|trap| k
+    go[Go runtime and syscall] -->|seven entries| k
+```
+
+## The C library: `__nonos_syscall`
+
+musl asks for Linux-numbered system calls through the inlines of `syscall_arch.h`. On NONOS each inline is a call of `__nonos_syscall`, not a trap ([`userland/nonos_musl/overlay/arch/x86_64/syscall_arch.h:12-14`](../../../userland/nonos_musl/overlay/arch/x86_64/syscall_arch.h#L12-L14 "__nonos_syscall"); the aarch64 file is the same, [`userland/nonos_musl/overlay/arch/aarch64/syscall_arch.h:14`](../../../userland/nonos_musl/overlay/arch/aarch64/syscall_arch.h#L14 "__nonos_syscall")). The numbers are an internal seam: no program sees them, and a call made with `syscall(2)` takes the same path.
+
+`__nonos_syscall` answers the two calls musl makes before the thread pointer exists, then hands every other number to `dispatch` ([`userland/nonos_musl/overlay/src/nonos/sys.c:746-758`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L746-L758 "__nonos_syscall")). `dispatch` asks eight files in order, files, sockets, poll, timers, epoll, event counters, hints and memory locks; the first that knows the number answers it ([`userland/nonos_musl/overlay/src/nonos/sys.c:613-627`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L613-L627 "routes")). The rest it answers itself, and a number nobody knows is ENOSYS ([`userland/nonos_musl/overlay/src/nonos/sys.c:733-734`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L733-L734 "default")).
+
+The one instruction that enters the kernel is `__nonos_trap`: `syscall` with the number in rax and the arguments in rdi, rsi, rdx, r10, r8 and r9 on x86_64, `svc #0` with x8 and x0 to x5 on aarch64 ([`userland/nonos_musl/overlay/src/nonos/nonos.h:55`](../../../userland/nonos_musl/overlay/src/nonos/nonos.h#L55 "__nonos_trap")). The numbers it passes are the four-letter tags of the kernel calls, such as `MMAP` and `MTSP` ([`userland/nonos_musl/overlay/src/nonos/nonos.h:24-26`](../../../userland/nonos_musl/overlay/src/nonos/nonos.h#L24-L26 "MK_THREAD_SPAWN")). The generated [system call reference](../../reference/README.md) lists every kernel call and the capability it needs.
+
+The native check of every runtime holds it to this: `tools/nonos-native-check` refuses a program in which a function other than one of the C library holds a `syscall` or `svc` instruction. [`mk/24-nonos-musl.mk:30-34`](../../../mk/24-nonos-musl.mk#L30-L34 "NONOS_NATIVE_CHECKS") names the check of each runtime that the make target runs.
+
+## Rust std and Go
+
+Rust std does not go through the C library. Its platform layer traps with the same registers as `__nonos_trap` in one function, `trap` ([`toolchain/nonos-std/sys/pal/nonos/trap.rs:34`](../../../toolchain/nonos-std/sys/pal/nonos/trap.rs#L34 "trap")), and reaches the file and network services by IPC. A call std has no meaning for answers `ErrorKind::Unsupported`; [Rust](rust.md) has the list.
+
+The Go port carries its own layer. The runtime and the `syscall` package trap in seven assembly entries on amd64, listed by name in [`userland/nonos_go/test/traps-x86_64.txt:1-7`](../../../userland/nonos_go/test/traps-x86_64.txt#L1-L7 "runtime.nonosSyscall6.abi0"), and in six on arm64. The native check refuses a trap anywhere else. [Go](go.md) has the rest.
+
+## Refused, with the errno
+
+Each row is a refusal of the C library, the errno it answers, and the code that answers it. A program in any language on the C library gets the same answer.
+
+| Call | errno | Why | Code |
+|---|---|---|---|
+| `fork`, `vfork`, `clone` without a new thread, `execve`, `execveat` | ENOSYS | a process starts from signed files, never as a copy | [`sys.c:727-732`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L727-L732 "SYS_execve") |
+| `posix_spawn` without ProcessSpawn | EPERM | the library asks the kernel for the right before the spawn | [`spawn.c:327`](../../../userland/nonos_musl/overlay/src/nonos/spawn.c#L327 "CAP_PROCESS_SPAWN") |
+| `posix_spawn` into a process group, a session or a scheduling class | ENOTSUP | none exist | [`spawn.c:326`](../../../userland/nonos_musl/overlay/src/nonos/spawn.c#L326 "ENOTSUP") |
+| a signal to a process group, or a signal other than INT, TERM or KILL to another process | ENOSYS | no signal reaches a native process from outside; INT, TERM and KILL end it through MkKill | [`sys.c:484-493`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L484-L493 "do_kill") |
+| a signal to another thread, but a cancel | ENOSYS | the same | [`sys.c:520-526`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L520-L526 "SIGCANCEL") |
+| `setuid`, `setgid` and the calls like them | EPERM | there are no users to become; `getuid` is 1000 | [`sys.c:711-714`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L711-L714 "SYS_setuid") |
+| `setpgid`, `setsid` | EPERM | no process groups or sessions | [`sys.c:717-718`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L717-L718 "SYS_setsid") |
+| `link`, `symlink` and their `at` forms | EPERM | the store has no links | [`fd.c:2128-2132`](../../../userland/nonos_musl/overlay/src/nonos/fd.c#L2128-L2132 "SYS_symlink") |
+| `chown` and its forms | EPERM | there are no owners to change to | [`fd.c:2133-2137`](../../../userland/nonos_musl/overlay/src/nonos/fd.c#L2133-L2137 "SYS_chown") |
+| a socket other than AF_INET, or of a type other than stream and datagram | EAFNOSUPPORT, ESOCKTNOSUPPORT | the socket layer is IPv4 TCP and UDP | [`sock.c:334-335`](../../../userland/nonos_musl/overlay/src/nonos/sock.c#L334-L335 "ESOCKTNOSUPPORT") |
+| `bind`, `connect`, `listen` on AF_UNIX | EOPNOTSUPP | no Unix-domain namespace: `socketpair` only | [`unix.c:206`](../../../userland/nonos_musl/overlay/src/nonos/unix.c#L206 "socketpair only") |
+| `mmap` of a file | ENODEV | nothing maps a file | [`map.c:76`](../../../userland/nonos_musl/overlay/src/nonos/map.c#L76 "ENODEV") |
+| `mmap` writable and executable | EINVAL | MkMmap maps no page both ways | [`map.c:36`](../../../userland/nonos_musl/overlay/src/nonos/map.c#L36 "WX(prot)") |
+| `mremap` | ENOSYS | realloc of musl falls back to copying | [`sys.c:647`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L647 "SYS_mremap") |
+| `io_uring_setup` | ENOSYS | as a kernel built without io_uring | [`sys.c:693`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L693 "SYS_io_uring_setup") |
+| `membarrier` | ENOSYS | not served | [`sys.c:725`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L725 "SYS_membarrier") |
+| `prctl` | EINVAL | no option is served | [`sys.c:726`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L726 "SYS_prctl") |
+| `RLIMIT_CPU` set to a limit | EINVAL | no CPU time is kept | [`sys.c:588`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L588 "RLIMIT_CPU") |
+| SysV IPC, POSIX message queues, `ptrace`, `mount`, `chroot`, `reboot` and every other number with no case | ENOSYS | no NONOS meaning | [`sys.c:7-13`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L7-L13 "ptrace") |
+
+[`userland/nonos_musl/README.md`](../../../userland/nonos_musl/README.md) holds the full table of what each call maps onto, the refusals of the file and socket layers in detail, and the limits that belong to services rather than to the library.
+
+## What a runtime does with a refusal
+
+A runtime that asks for a refused call on its own gets the errno and goes on, or is configured not to ask. CPython and CRuby are configured without `fork`, so `os.fork` and `Kernel#fork` are absent or raise rather than fail at run time ([`userland/nonos_cpython/config.site:21`](../../../userland/nonos_cpython/config.site#L21 "ac_cv_func_fork"), [`userland/nonos_ruby/config.site:9`](../../../userland/nonos_ruby/config.site#L9 "ac_cv_func_fork")). The page of each language names what its runtime leaves out.
