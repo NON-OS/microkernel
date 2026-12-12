@@ -95,6 +95,7 @@ The JIT compilers, which write machine code at run time, are not built.
 | the timer thread | wakes through a pipe: the C library has no eventfd | `config.site` |
 | openssl, psych, zlib, pty | not built: they need OpenSSL, libyaml, zlib and forkpty | `ext.list` |
 | YJIT, ZJIT | not built | `build.sh` |
+| the SIMD scanners of `json` | not built: they ask `__builtin_cpu_supports`, which needs `__cpu_model` of compiler-rt, and the builtins archive of NONOS has no `cpu_model`; JSON output is the same, only slower | `JSON_DISABLE_SIMD` in `build.sh` |
 
 Without zlib, RubyGems cannot unpack a gem, and without psych there is no
 YAML.
