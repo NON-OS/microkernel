@@ -20,11 +20,26 @@
 //! 45-message-board, attempts two and four, wrote src/board/server.py and
 //! not src/board/client.py, which its sealed test imports). Where the
 //! module is in a package the attempt wrote other files of, the file to
-//! write and the names the import takes are named.
+//! write and the names the import takes are named. A package with no
+//! __init__.py says the same as an import of a name from a package of
+//! unknown location (project 46-counter-service, attempt one, wrote
+//! src/counters/server.py and its test imports client from counters).
 
 use crate::tree::Change;
 
 const MARK: &str = "ModuleNotFoundError: No module named '";
+const NAME: &str = "ImportError: cannot import name '";
+const NOWHERE: &str = " (unknown location)";
+
+/// The dotted name of the module a line of a report says is missing.
+fn missing(line: &str) -> Option<String> {
+    if let Some((_, rest)) = line.split_once(MARK) {
+        return rest.split_once('\'').map(|(module, _)| module.to_string());
+    }
+    let (_, rest) = line.strip_suffix(NOWHERE)?.split_once(NAME)?;
+    let (name, from) = rest.split_once("' from '")?;
+    Some(format!("{}.{name}", from.strip_suffix('\'')?))
+}
 
 /// For each module of a package the attempt wrote that the report says
 /// is missing and the attempt did not write, a sentence for the next one.
@@ -32,8 +47,7 @@ pub fn absent(changes: &[Change], report: &str) -> String {
     let lines: Vec<&str> = report.lines().collect();
     let mut out = String::new();
     for (k, line) in lines.iter().enumerate() {
-        let Some((_, rest)) = line.split_once(MARK) else { continue };
-        let Some((module, _)) = rest.split_once('\'') else { continue };
+        let Some(module) = missing(line) else { continue };
         let Some((package, _)) = module.rsplit_once('.') else { continue };
         let file = format!("src/{}.py", module.replace('.', "/"));
         let folder = format!("src/{}/", package.replace('.', "/"));
