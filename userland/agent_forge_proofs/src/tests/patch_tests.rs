@@ -105,3 +105,16 @@ fn a_hunk_left_open_ends_at_the_fence_or_the_next_hunk() {
     let fixed = patched(FILE, got).unwrap();
     assert_eq!(fixed, "def a():\n    return 10\n\ndef bee():\n    return 20\n");
 }
+
+#[test]
+fn a_hunk_with_no_split_line_splits_at_its_replace_line_when_lines_follow() {
+    let body = "<<<<<<< SEARCH\n    return 2\n>>>>>>> REPLACE\n    return 20\n";
+    let got = &patches(&format!("EDIT: src/m.py\n```\n{body}```\n"))[0].hunks;
+    assert_eq!(got, &[("    return 2\n".to_string(), "    return 20\n".to_string())]);
+    let bare = "<<<<<<< SEARCH\n    return 2\n>>>>>>> REPLACE\n\n";
+    assert!(patches(&format!("EDIT: src/m.py\n```\n{bare}```\n")).is_empty(), "no delete");
+    let lost = "<<<<<<< SEARCH\n    return 1\n";
+    let both = format!("EDIT: src/m.py\n```\n{lost}{}```\n", hunk("def b():\n", "def c():\n"));
+    let only = ("def b():\n".to_string(), "def c():\n".to_string());
+    assert_eq!(patches(&both)[0].hunks, [only], "a hunk with neither line is passed by");
+}
