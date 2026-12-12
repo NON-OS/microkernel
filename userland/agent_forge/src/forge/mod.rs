@@ -17,6 +17,7 @@
 //! A project run: the plan, the attempts of each task, the merges and the ship,
 //! every step recorded as an NTGE event the replay has accepted.
 
+mod absent;
 mod again;
 mod allowances;
 mod applied;
@@ -80,6 +81,7 @@ mod unimported;
 mod unraised;
 mod verify;
 
+pub use absent::absent;
 pub use again::{again, red, SAME};
 pub use applied::Applied;
 pub use audit::audit;
