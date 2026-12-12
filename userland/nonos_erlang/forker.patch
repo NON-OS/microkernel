@@ -1,0 +1,47 @@
+--- a/erts/emulator/sys/unix/sys_drivers.c
++++ b/erts/emulator/sys/unix/sys_drivers.c
+@@ -468,6 +468,11 @@
+     return env_block;
+ }
+ 
++/* -1 when erl_child_setup could not be started, and the errno of that
++   fork: every spawn then fails with it (forker_start). */
++static int forker_fd;
++static int forker_errno;
++
+ static ErlDrvData spawn_start(ErlDrvPort port_num, char* name,
+                               SysDriverOpts* opts)
+ {
+@@ -481,6 +486,10 @@
+     char *wd, *cwd;
+     int ifd[2], ofd[2], stderrfd;
+ 
++    if (forker_fd < 0) {
++        errno = forker_errno;
++        return ERL_DRV_ERROR_ERRNO;
++    }
+     if (pipe(ifd) < 0) return ERL_DRV_ERROR_ERRNO;
+     errno = EMFILE;		/* default for next three conditions */
+     if (ifd[0] >= sys_max_files() || pipe(ofd) < 0) {
+@@ -1632,6 +1641,7 @@
+     unbind = erts_sched_bind_atfork_prepare();
+ 
+     i = fork();
++    forker_errno = i < 0 ? errno : 0;
+ 
+     if (i == 0) {
+         /* The child */
+@@ -1666,4 +1676,13 @@
+     erts_free(ERTS_ALC_T_CS_PROG_PATH, child_setup_prog);
+ 
++    if (i < 0) {
++        /* No erl_child_setup, so no port program: the emulator runs on and
++           every spawn fails with the errno of this fork (spawn_start). */
++        close(fds[0]);
++        close(fds[1]);
++        forker_fd = -1;
++        return (ErlDrvData)port_num;
++    }
++
+     close(fds[1]);
+ 

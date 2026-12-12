@@ -28,7 +28,7 @@ from typing import NamedTuple
 # [java-test], the label of the capsule that runs java-test and kotlin-test,
 # is a prediction until a booted run shows it.
 PREFIX = (r"^(?:\[serial\]\s*)?(?:\[(?:libc-test|libcxx-test|zig-std|lua-test|ruby-test|perl-test|php-test|ocaml-test"
-          r"|java-test|cpython|regrtest)\]\s*)?")
+          r"|java-test|erlang-test|cpython|regrtest)\]\s*)?")
 VERDICT = re.compile(PREFIX + r"(PASS|FAIL|CRASH|TIMEOUT|SKIP) ([^\s:]+)(.*)$")
 # The regrtest runner of CPython (userland/nonos_cpython/nonos_regrtest.py): one
 # RESULT line a module. NO_TESTS is a skip; ENV_CHANGED, INTERRUPTED and

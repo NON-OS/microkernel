@@ -1,0 +1,23 @@
+# The arguments of configure for both builds (build.sh, host.sh), one a
+# line. A line that starts with # is not passed.
+#
+# The emu flavor: the JIT writes machine code into memory and runs it,
+# which NONOS does not let a program do.
+--disable-jit
+# No terminal library outside the release: the line editing of the shell
+# is not used, every run is -noshell.
+--without-termcap
+# crypto needs OpenSSL, which nothing here pins; it is not built.
+--without-ssl
+# The socket NIF (prim_socket, the socket module) is a network interface
+# of its own; no network capability is asked for without a written reason.
+--disable-esock
+--disable-sctp
+# The zlib of the release, not one of the build machine.
+--enable-builtin-zlib
+# poll, not epoll: one call to wait on descriptors.
+--disable-kernel-poll
+# Applications that need a library or a tool outside the release.
+--without-javac
+--without-odbc
+--without-wx

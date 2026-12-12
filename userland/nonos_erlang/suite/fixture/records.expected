@@ -1,0 +1,41 @@
+== first
+RUN 0 fixture_SUITE/passes
+PASS fixture_SUITE/passes
+RUN 1 fixture_SUITE/fails
+FAIL fixture_SUITE/fails (error:{badmatch,two} at {fixture_SUITE,fails,1,30})
+RUN 2 fixture_SUITE/skips
+SKIP fixture_SUITE/skips: the case asks to be skipped
+SKIP fixture_SUITE/listed: left out by the list
+RUN 4 fixture_SUITE/g/in_group
+PASS fixture_SUITE/g/in_group
+RUN 5 fixture_SUITE/data
+PASS fixture_SUITE/data
+RUN 6 fixture_SUITE/moves
+PASS fixture_SUITE/moves
+RUN 7 fixture_SUITE/after_move
+PASS fixture_SUITE/after_move
+RUN 8 fixture_SUITE/prints
+PASS fixture_SUITE/prints
+RUN 9 fixture_SUITE/exits
+FAIL fixture_SUITE/exits (exit:gone at {fixture_SUITE,exits,1,61})
+RUN 10 fixture_SUITE/ends
+status 3
+== resume
+CRASH fixture_SUITE/ends (it ended the emulator or was stopped)
+RUN 11 fixture_SUITE/after_end
+PASS fixture_SUITE/after_end
+SUMMARY total 12 pass 7 fail 2 crash 1 timeout 0 skip 2
+status 1
+== again
+SUMMARY already complete in this boot
+== from
+RUN 9 fixture_SUITE/exits
+FAIL fixture_SUITE/exits (exit:gone at {fixture_SUITE,exits,1,61})
+RUN 10 fixture_SUITE/ends
+status 3
+== past
+SUMMARY total 12 pass 0 fail 0 crash 0 timeout 0 skip 0
+== batch
+RUN 0 fixture_SUITE/passes
+PASS fixture_SUITE/passes
+BATCH stops before 1 fixture_SUITE/fails: run erlang-test resume

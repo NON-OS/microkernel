@@ -1,0 +1,13 @@
+# The case list of check.sh, as select.py writes one.
+run fixture_SUITE/passes
+run fixture_SUITE/fails
+run fixture_SUITE/skips
+skip fixture_SUITE/listed: left out by the list
+run fixture_SUITE/g/in_group
+run fixture_SUITE/data
+run fixture_SUITE/moves
+run fixture_SUITE/after_move
+run fixture_SUITE/prints
+run fixture_SUITE/exits
+run fixture_SUITE/ends
+run fixture_SUITE/after_end

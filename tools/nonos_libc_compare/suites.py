@@ -22,11 +22,12 @@ zig-std (userland/nonos_zig/std/runner.zig), lua, whose program is
 lua-test (userland/nonos_lua/suite/runner.c), ruby, whose program is
 ruby-test (userland/nonos_ruby/suite/driver.rb), perl, whose program is
 perl-test (userland/nonos_perl/suite/runner.c), php, whose program is
-php-test (userland/nonos_php/suite/runner.c), and ocaml, whose program is
+php-test (userland/nonos_php/suite/runner.c), ocaml, whose program is
 ocaml-test (userland/nonos_ocaml/suite/runner.c), java, whose program is
-java-test (userland/nonos_java/suite/JavaTest.java), and kotlin, whose
+java-test (userland/nonos_java/suite/JavaTest.java), kotlin, whose
 program is KotlinTest (userland/nonos_kotlin/suite/KotlinTest.kt), which
-java-test starts as `java-test kotlin`. CPython regrtest keeps its
+java-test starts as `java-test kotlin`, and erlang, whose program is
+erlang-test (userland/nonos_erlang/suite/runner.c). CPython regrtest keeps its
 place in /tmp/regrtest.at (userland/nonos_cpython/nonos_regrtest.py), so a boot
 writes that place, next test and no counts, then resumes from it."""
 
@@ -104,6 +105,12 @@ SUITES = {
         f"type:{KOTLIN} resume",
         "run",
         lambda n: [f"type:{KOTLIN} {n}"],
+    ),
+    "erlang": Suite(
+        ROOT / "userland/nonos_erlang/test/erlang-test.steps",
+        "type:erlang-test resume",
+        "run",
+        lambda n: [f"type:erlang-test {n}"],
     ),
     "regrtest": Suite(
         ROOT / "userland/nonos_cpython/test/regrtest.steps",

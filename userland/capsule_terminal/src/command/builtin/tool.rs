@@ -55,6 +55,7 @@ pub const TOOLS: &[(&[u8], &[u8])] = &[
     (b"php-test", b"php-test"),
     (b"ocaml-test", b"ocaml-test"),
     (b"java-test", b"java-test"),
+    (b"erlang-test", b"erlang-test"),
     /* Not a crates.io tool: the Linux personality, running a Linux program. */
     (b"linux", b"linux"),
     /* First-party: the scope-checked HTTP probe, built from this tree. */

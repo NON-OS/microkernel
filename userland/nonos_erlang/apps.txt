@@ -1,0 +1,10 @@
+# The applications both builds make, one a line; every other application
+# of lib/ is listed in lib/SKIP-APPLICATIONS. kernel, stdlib and compiler
+# are what erlang-test carries; tools gives the xref that
+# suite/erlang_test_list.erl lists the cases with on the build machine;
+# common_test and its dependencies are not built, as only its ct.hrl is
+# read, to compile the test suites.
+kernel
+stdlib
+compiler
+tools
