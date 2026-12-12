@@ -1,0 +1,80 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! A module of a package the attempt wrote, imported and not written, is
+//! named to the next attempt with the file to write and the names its
+//! import takes; a module the attempt wrote, one of no package it wrote, a
+//! top level module and a report with no such error say nothing.
+
+use agent_forge::forge::{absent, red, Applied};
+use agent_forge::tree::Change;
+
+fn file(path: &str) -> Change {
+    Change { path: path.into(), before: None, after: Some(b"x = 1\n".to_vec()) }
+}
+
+/// The report of 45-message-board, attempt two, cut to its error.
+const REPORT: &str = "tests/sealed/test_message_board.py:7: in <module>\n    \
+    from board.client import BoardClient\nE   ModuleNotFoundError: No module named \
+    'board.client'\n";
+
+#[test]
+fn a_module_left_out_of_a_written_package_is_named_with_its_names() {
+    let change = [file("src/board/server.py")];
+    let note = absent(&change, REPORT);
+    let said = "The module board.client is imported, and the attempt wrote no \
+                src/board/client.py: write src/board/client.py, with BoardClient, in full, \
+                beside the other files of board.";
+    assert!(note.contains(said), "{note}");
+    assert_eq!(absent(&change, &format!("{REPORT}{REPORT}")), note, "said once");
+    let told = red(&change, &Applied::default(), "", REPORT, None);
+    assert!(told.contains(&note), "the next attempt is told it: {told}");
+    let gone =
+        Change { path: "src/board/client.py".into(), before: Some(b"x\n".to_vec()), after: None };
+    assert_eq!(absent(&[file("src/board/server.py"), gone], REPORT), note, "a module taken away");
+    let older = format!("    from board.client import Old\n{REPORT}");
+    assert_eq!(absent(&change, &older), note, "the names of the import that failed");
+    let bare =
+        REPORT.replace("    from board.client import BoardClient\n", "    import board.client\n");
+    assert!(absent(&change, &bare).contains("write src/board/client.py, in full,"), "no names");
+    let deep = REPORT.replace("board.client", "app.board.client");
+    let note = absent(&[file("src/app/board/server.py")], &deep);
+    assert!(note.contains("no src/app/board/client.py") && note.contains("files of app.board"));
+}
+
+#[test]
+fn a_written_module_another_package_or_no_such_error_says_nothing() {
+    for wrote in [
+        vec![file("src/board/server.py"), file("src/board/client.py")],
+        vec![file("src/board/server.py"), file("src/board/client/__init__.py")],
+        vec![file("src/other/server.py")],
+        vec![file("src/boarding/server.py")],
+    ] {
+        assert_eq!(
+            absent(&wrote, REPORT),
+            "",
+            "{:?}",
+            wrote.iter().map(|c| &c.path).collect::<Vec<_>>()
+        );
+    }
+    let removed =
+        Change { path: "src/board/server.py".into(), before: Some(b"x\n".to_vec()), after: None };
+    assert_eq!(absent(&[removed], REPORT), "", "a package only taken away");
+    let top = REPORT.replace("board.client", "exceptions");
+    assert_eq!(absent(&[file("src/board/server.py")], &top), "", "a top level module");
+    assert_eq!(absent(&[file("src/exceptions/base.py")], &top), "", "a module named as a folder");
+    let other = "E   ImportError: cannot import name 'x' from 'board'\n";
+    assert_eq!(absent(&[file("src/board/server.py")], other), "");
+}
