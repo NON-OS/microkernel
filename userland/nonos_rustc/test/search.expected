@@ -1,0 +1,2 @@
+work/fixture/a.txt:1:NONOS runs rustc natively.
+work/fixture/sub/b.txt:1:nonos: the cargo of this build, offline.

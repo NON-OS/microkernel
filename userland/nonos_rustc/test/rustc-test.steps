@@ -1,0 +1,106 @@
+# rustc-test, rustc of the pinned Rust source built for NONOS and run in
+# one program as a library, on a development image built with
+# nonos-capsule-rustc-test (tools/nonos-dev-image), driven with
+# tools/nonos-drive. Setup, the unlock, the Terminal and its console are
+# the steps of userland/nonos_musl/test/libc-test.steps, with the same
+# throwaway passphrase that only this disposable image ever sees. The
+# console then runs `rustc-test resume` round after round: the runner of
+# userland/nonos_rustc/drive, nine steps, with its place in /tmp/rustc/at.
+# The Ctrl-C before each round stops a step that has hung, which the next
+# resume records as a CRASH, and is nothing at a prompt; each round types
+# the passphrase first, which unlocks a locked screen and is a harmless
+# "not found" at the prompt otherwise. The Linux reference runs the nine
+# steps in about 45 s, most of it building ripgrep with cargo; four rounds
+# of 1800 s leave room for a slow machine and for rustc itself, which is
+# far larger than clang. The results are the RUN/PASS/FAIL/CRASH/SUMMARY
+# lines, on the Terminal and in serial.log.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:libctest1
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+shot:console
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:rustc-test resume
+key:ret
+wait:1800
+shot:run-01
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:rustc-test resume
+key:ret
+wait:1800
+shot:run-02
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:rustc-test resume
+key:ret
+wait:1800
+shot:run-03
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:rustc-test resume
+key:ret
+wait:1800
+shot:run-04
+# A run that never printed its verdict fails here, not in the comparison.
+until:SUMMARY total:1800

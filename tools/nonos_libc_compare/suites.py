@@ -27,8 +27,9 @@ ocaml-test (userland/nonos_ocaml/suite/runner.c), java, whose program is
 java-test (userland/nonos_java/suite/JavaTest.java), kotlin, whose
 program is KotlinTest (userland/nonos_kotlin/suite/KotlinTest.kt), which
 java-test starts as `java-test kotlin`, erlang, whose program is
-erlang-test (userland/nonos_erlang/suite/runner.c), and cc, whose program
-is cc-test (userland/nonos_llvm/cc/runner.c), from a step. CPython regrtest keeps its
+erlang-test (userland/nonos_erlang/suite/runner.c), cc, whose program
+is cc-test (userland/nonos_llvm/cc/runner.c), and rustc, whose program is
+rustc-test (userland/nonos_rustc/drive/runner.rs), from a step. CPython regrtest keeps its
 place in /tmp/regrtest.at (userland/nonos_cpython/nonos_regrtest.py), so a boot
 writes that place, next test and no counts, then resumes from it."""
 
@@ -46,79 +47,25 @@ class Suite(NamedTuple):
     start: Callable[[int], list]
 
 
+def runner(steps: str, program: str) -> Suite:
+    """A runner that takes its step as its argument and resumes from its place."""
+    return Suite(ROOT / steps, f"type:{program} resume", "run", lambda n: [f"type:{program} {n}"])
+
+
 SUITES = {
-    "libc-test": Suite(
-        ROOT / "userland/nonos_musl/test/libc-test.steps",
-        "type:libc-test resume",
-        "run",
-        lambda n: [f"type:libc-test {n}"],
-    ),
-    "libcxx-test": Suite(
-        ROOT / "userland/nonos_libcxx/test/libcxx-test.steps",
-        "type:libcxx-test resume",
-        "run",
-        lambda n: [f"type:libcxx-test {n}"],
-    ),
-    "zig-std": Suite(
-        ROOT / "userland/nonos_zig/std/zig-std.steps",
-        "type:zig-std resume",
-        "run",
-        lambda n: [f"type:zig-std {n}"],
-    ),
-    "lua": Suite(
-        ROOT / "userland/nonos_lua/test/lua-test.steps",
-        "type:lua-test resume",
-        "run",
-        lambda n: [f"type:lua-test {n}"],
-    ),
-    "ruby": Suite(
-        ROOT / "userland/nonos_ruby/test/ruby-test.steps",
-        "type:ruby-test resume",
-        "run",
-        lambda n: [f"type:ruby-test {n}"],
-    ),
-    "perl": Suite(
-        ROOT / "userland/nonos_perl/test/perl-test.steps",
-        "type:perl-test resume",
-        "run",
-        lambda n: [f"type:perl-test {n}"],
-    ),
-    "php": Suite(
-        ROOT / "userland/nonos_php/test/php-test.steps",
-        "type:php-test resume",
-        "run",
-        lambda n: [f"type:php-test {n}"],
-    ),
-    "ocaml": Suite(
-        ROOT / "userland/nonos_ocaml/test/ocaml-test.steps",
-        "type:ocaml-test resume",
-        "run",
-        lambda n: [f"type:ocaml-test {n}"],
-    ),
-    "java": Suite(
-        ROOT / "userland/nonos_java/test/java-test.steps",
-        "type:java-test resume",
-        "run",
-        lambda n: [f"type:java-test {n}"],
-    ),
-    "kotlin": Suite(
-        ROOT / "userland/nonos_kotlin/test/kotlin-test.steps",
-        f"type:{KOTLIN} resume",
-        "run",
-        lambda n: [f"type:{KOTLIN} {n}"],
-    ),
-    "erlang": Suite(
-        ROOT / "userland/nonos_erlang/test/erlang-test.steps",
-        "type:erlang-test resume",
-        "run",
-        lambda n: [f"type:erlang-test {n}"],
-    ),
-    "cc": Suite(
-        ROOT / "userland/nonos_llvm/test/cc-test.steps",
-        "type:cc-test resume",
-        "run",
-        lambda n: [f"type:cc-test {n}"],
-    ),
+    "libc-test": runner("userland/nonos_musl/test/libc-test.steps", "libc-test"),
+    "libcxx-test": runner("userland/nonos_libcxx/test/libcxx-test.steps", "libcxx-test"),
+    "zig-std": runner("userland/nonos_zig/std/zig-std.steps", "zig-std"),
+    "lua": runner("userland/nonos_lua/test/lua-test.steps", "lua-test"),
+    "ruby": runner("userland/nonos_ruby/test/ruby-test.steps", "ruby-test"),
+    "perl": runner("userland/nonos_perl/test/perl-test.steps", "perl-test"),
+    "php": runner("userland/nonos_php/test/php-test.steps", "php-test"),
+    "ocaml": runner("userland/nonos_ocaml/test/ocaml-test.steps", "ocaml-test"),
+    "java": runner("userland/nonos_java/test/java-test.steps", "java-test"),
+    "kotlin": runner("userland/nonos_kotlin/test/kotlin-test.steps", KOTLIN),
+    "erlang": runner("userland/nonos_erlang/test/erlang-test.steps", "erlang-test"),
+    "cc": runner("userland/nonos_llvm/test/cc-test.steps", "cc-test"),
+    "rustc": runner("userland/nonos_rustc/test/rustc-test.steps", "rustc-test"),
     "regrtest": Suite(
         ROOT / "userland/nonos_cpython/test/regrtest.steps",
         "type:cpython /usr/lib/nonos_regrtest.py resume",

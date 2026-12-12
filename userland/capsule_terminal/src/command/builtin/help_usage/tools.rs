@@ -52,6 +52,11 @@ pub(crate) const TOOLS: &[(&[u8], &[u8], &[u8])] = &[
     (b"erlang-test", b"erlang-test [N | resume]", b"the Erlang/OTP tests, one line per case"),
     (b"cc-test", b"cc-test [N | resume]", b"clang and ld.lld build and run C, one line per step"),
     (
+        b"rustc-test",
+        b"rustc-test [N | resume]",
+        b"rustc and cargo build and run Rust, one line per step",
+    ),
+    (
         b"java-test",
         b"java-test [kotlin] [N | resume]",
         b"the Java runtime tests, one line per case",

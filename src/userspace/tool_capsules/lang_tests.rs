@@ -92,5 +92,16 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             "cc-test",
             super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
         ),
+        // rustc-test, rustc and cargo on the NONOS C library (userland/capsule_rustc_test).
+        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-rustc-test"))]
+        tool_capsule!(
+            "tool.rustc-test",
+            5264,
+            "endpoint.tool.rustc-test.reply",
+            5265,
+            "../../../target/upstream-rustc-test/bin/rustc-test",
+            "rustc-test",
+            super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
+        ),
     ]);
 }

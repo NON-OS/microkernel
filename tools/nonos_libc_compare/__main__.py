@@ -13,7 +13,7 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Compare libc, libc++, Lua, Ruby, Perl, PHP, OCaml, Java, Kotlin, Erlang, cc or CPython test verdicts
+"""Compare libc, libc++, Lua, Ruby, Perl, PHP, OCaml, Java, Kotlin, Erlang, cc, rustc or CPython test verdicts
 against completed Linux results."""
 
 import argparse
@@ -29,7 +29,8 @@ REFERENCE = {"libc-test": "Linux libc-test", "libcxx-test": "Linux libc++",
              "zig-std": "Linux Zig std", "lua": "Linux Lua", "ruby": "Linux Ruby",
              "perl": "Linux Perl", "php": "Linux PHP", "ocaml": "Linux OCaml",
              "java": "Linux Java", "kotlin": "Linux Kotlin",
-             "erlang": "Linux Erlang/OTP", "cc": "Linux cc"}
+             "erlang": "Linux Erlang/OTP", "cc": "Linux cc",
+             "rustc": "Linux rustc"}
 
 
 def main(argv=None):
@@ -39,7 +40,7 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--suite", default="libc-test",
                     help="the name of the suite in the report: libc-test, libcxx-test, zig-std, lua, ruby, "
-                         "perl, php, ocaml, java, kotlin, erlang, cc or regrtest")
+                         "perl, php, ocaml, java, kotlin, erlang, cc, rustc or regrtest")
     a = ap.parse_args(argv)
     linux, summary = parse.report(a.linux_log.read_text(encoding="utf-8", errors="replace"))
     nonos, _ = parse.verdicts(a.nonos_log.read_text(encoding="utf-8", errors="replace"))

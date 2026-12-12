@@ -807,6 +807,73 @@ let
     installPhase = "install -D -m 0755 $TMPDIR/llvm/bin/cc-test $out/bin/cc-test";
   };
 
+  # The Rust source of the nightly rust-toolchain.toml pins, and the ripgrep
+  # crate of sources.txt, both pinned and checked in tools/nonos_rustc/pins.py.
+  rustcSrcTarball = pkgs.fetchurl {
+    url = "https://static.rust-lang.org/dist/2026-01-16/rustc-nightly-src.tar.xz";
+    sha256 = "f64183caba1331db5513f2134cc4707025ab25e3efe6594b246c462ec31081ca";
+  };
+  ripgrep15Crate = pkgs.fetchurl {
+    url = "https://static.crates.io/crates/ripgrep/ripgrep-15.2.0.crate";
+    sha256 = "a30750b6d0743bfdd2656ebbaf4555aa278c43144b84bc389bcbfa399485ec71";
+  };
+  # The crates of ripgrep vendored from its kept lock by the cargo of the
+  # pinned nightly: a fixed output, the tarball of tools/nonos_rustc/vendor.py,
+  # whose sha256 is VENDOR_SHA256 there; the build of rustc-test reads it and
+  # fetches nothing.
+  ripgrepVendor = pkgs.stdenvNoCC.mkDerivation {
+    name = "ripgrep-15.2.0-vendor.tar.gz";
+    src = src.paths [ "tools/nonos_rustc" "tools/nonos_llvm" "tools/nonos_rust_musl"
+      "tools/nix/locks/ripgrep-15.2.0.Cargo.lock" ];
+    nativeBuildInputs = [ pins.rust pins.python ];
+    outputHashMode = "flat";
+    outputHashAlgo = "sha256";
+    outputHash = "56e75ecd36501f284a3d782920eb3fd8d65ec01246fc54c320381169d2648b76";
+    dontConfigure = true;
+    dontFixup = true;
+    buildPhase = ''
+      export HOME=$TMPDIR SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt
+      mkdir -p $TMPDIR/dl && ln -s ${ripgrep15Crate} $TMPDIR/dl/ripgrep-15.2.0.crate
+      root=$PWD
+      crate="$(cd tools && python3 -m nonos_rustc crate $TMPDIR/dl $TMPDIR/rg $root)"
+      (cd tools && python3 -m nonos_rustc vendor "$crate" $TMPDIR/vendor.tar.gz)
+    '';
+    installPhase = "install -m 0644 $TMPDIR/vendor.tar.gz $out";
+  };
+
+  # rustc and cargo on NONOS and rustc-test (userland/capsule_rustc_test): the
+  # C library, libc++ on it, then userland/nonos_rustc/build.sh, whose Rust
+  # bootstrap takes the pinned nightly as its stage 0 (the commit of the
+  # source), builds LLVM of the source and rustc, cargo and rust-lld for the
+  # musl triple on the NONOS C library, and holds each program to
+  # nonos-native-check.
+  rustcTest = pkgs.stdenv.mkDerivation {
+    name = "nonos-upstream-rustc-test";
+    src = src.paths [ "userland/nonos_musl" "userland/nonos_libcxx" "userland/nonos_rustc"
+      "userland/x86_64-nonos-user.json" "toolchain/nonos-std" "toolchain/nonos-rt" "rust-toolchain.toml"
+      "tools/nonos_rustc" "tools/nonos_llvm" "tools/nonos_ruby" "tools/nonos_rust_musl" "tools/nonos-native-check"
+      "tools/nonos_native_check" "tools/nix/locks/ripgrep-15.2.0.Cargo.lock"
+      "src/syscall/microkernel/capsule_load/bounds.rs" ];
+    nativeBuildInputs = [ pins.rust pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.binutils
+      pins.cmake pkgs.ninja pkgs.gnumake pkgs.gnupatch pins.python ];
+    dontConfigure = true;
+    dontFixup = true;
+    buildPhase = ''
+      export HOME=$TMPDIR
+      MUSL_CC=clang MUSL_TARBALL=${pkgs.musl.src} bash userland/nonos_musl/build.sh $TMPDIR/musl
+      export NONOS_RT=${linuxBuiltins}/lib/libclang_rt.builtins-x86_64.a
+      mkdir -p $TMPDIR/dl
+      ln -s ${llvmProjectTarball} $TMPDIR/dl/llvm-project-21.1.8.src.tar.xz
+      ln -s ${rustcSrcTarball} $TMPDIR/dl/rustc-nightly-src.tar.xz
+      ln -s ${ripgrep15Crate} $TMPDIR/dl/ripgrep-15.2.0.crate
+      ln -s ${ripgrepVendor} $TMPDIR/dl/ripgrep-15.2.0-vendor.tar.gz
+      LLVM_DL=$TMPDIR/dl NONOS_SYSROOT=$TMPDIR/musl/sysroot bash userland/nonos_libcxx/build.sh $TMPDIR/cxx x86_64
+      NONOS_RUST_STAGE0=${pins.rust} NONOS_MUSL=$TMPDIR/musl NONOS_LIBCXX=$TMPDIR/cxx NONOS_SRC_CACHE=$TMPDIR/dl \
+        JOBS=$NIX_BUILD_CORES bash userland/nonos_rustc/build.sh $TMPDIR/rust
+    '';
+    installPhase = "install -D -m 0755 $TMPDIR/rust/bin/rustc-test $out/bin/rustc-test";
+  };
+
   upstream = {
     libc-test = libcTest;
     libcxx-test = libcxxTest;
@@ -820,6 +887,7 @@ let
     java-test = import ./java-test.nix { inherit pkgs pins src linuxBuiltins llvmProjectTarball phpZlibTarball; };
     erlang-test = erlangTest;
     cc-test = ccTest;
+    rustc-test = rustcTest;
     # wasm, the WebAssembly runtime, a development tool capsule.
     wasm = pkgs.stdenv.mkDerivation {
       name = "nonos-upstream-wasm";

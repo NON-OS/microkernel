@@ -1,0 +1,3 @@
+NONOS runs rustc natively.
+This line does not name the system.
+A rustc build of ripgrep searches here.
