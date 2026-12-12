@@ -16,8 +16,8 @@
 
 //! What became of the files an answer wrote, and what the next attempt is
 //! told of each that did not land: a file outside the folders of the task,
-//! a sealed test, an edit whose lines are not in the file, and an edit
-//! that asks for the lines the file already has.
+//! a sealed test, an edit whose lines are not in the file, an edit that
+//! asks for the lines the file already has, and an edit with no hunk.
 
 #[derive(Default)]
 pub struct Applied {
@@ -28,6 +28,8 @@ pub struct Applied {
     pub missed: Vec<(String, usize)>,
     /// Edits whose REPLACE lines are their SEARCH lines.
     pub same: Vec<String>,
+    /// Edits whose blocks hold no hunk of either form.
+    pub hunkless: Vec<String>,
 }
 
 impl Applied {
@@ -61,6 +63,14 @@ impl Applied {
                 "These EDIT blocks changed nothing, since their REPLACE lines are their SEARCH \
                  lines: {}. Put in REPLACE the lines as they should be after the fix.\n",
                 self.same.join(", ")
+            ));
+        }
+        if !self.hunkless.is_empty() {
+            out.push_str(&format!(
+                "These EDIT blocks held no hunk and changed nothing: {}. Write each hunk as \
+                 <<<<<<< SEARCH, the lines as they are, =======, the lines as they should be, \
+                 >>>>>>> REPLACE, or write the whole file with FILE:.\n",
+                self.hunkless.join(", ")
             ));
         }
         if !self.missed.is_empty() {

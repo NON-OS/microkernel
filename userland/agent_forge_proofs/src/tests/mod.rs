@@ -43,6 +43,7 @@ mod folder_tests;
 mod found_tests;
 mod hall_tests;
 mod heat_tests;
+mod hunkless_tests;
 mod judge_tests;
 mod kept_tests;
 mod lang_tests;

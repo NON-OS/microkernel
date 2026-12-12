@@ -33,7 +33,7 @@ use super::apply_last::on_last;
 use super::error::ForgeError;
 use super::feed_steps::wrote;
 use super::steps::Work;
-use crate::agents::{edits, patched, patches};
+use crate::agents::{edits, hunkless, patched, patches};
 use crate::engine::Engine;
 
 /// What the writes of an answer came to: the paths refused, and the edits that
@@ -45,7 +45,7 @@ pub fn apply<E: Engine>(
     wt: &Path,
     answer: &str,
 ) -> Result<Applied, ForgeError> {
-    let mut done = Applied::default();
+    let mut done = Applied { hunkless: hunkless(answer), ..Applied::default() };
     for e in edits(answer) {
         if allowed(w, (i, n), &e.path, &mut done)? {
             let at = wt.join(&e.path);
