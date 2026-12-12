@@ -20,8 +20,9 @@
 //! test; they cost a small model tokens on every retry and push the
 //! assertion out of what is kept. The times a runner prints differ from
 //! one run to the next: told to a model they make the same failure two
-//! questions, so a run asked again does not repeat its answers. A local of
-//! the failed test too long to keep whole is cut in its middle.
+//! questions, so a run asked again does not repeat its answers; so does
+//! the address of an object Python prints, as a local of a function. A
+//! local of the failed test too long to keep whole is cut in its middle.
 
 /// The output with each stack frame inside the runtime of Node and each
 /// time a runner printed taken out.
@@ -31,7 +32,27 @@ pub fn quiet(output: &str) -> String {
         (frame.starts_with("at ") && frame.contains("node:internal/"))
             || frame.starts_with("duration_ms")
     };
-    output.lines().filter(|l| !inside(l)).map(|l| format!("{}\n", short(timeless(l)))).collect()
+    output
+        .lines()
+        .filter(|l| !inside(l))
+        .map(|l| format!("{}\n", short(placeless(timeless(l)))))
+        .collect()
+}
+
+/// `line` with the address of each object Python names, as `<function f
+/// at 0x7f3a2c41e520>`, written `0x?`.
+fn placeless(line: String) -> String {
+    let mut out = String::with_capacity(line.len());
+    let mut rest = line.as_str();
+    while let Some(i) = rest.find(" at 0x") {
+        let (head, tail) = rest.split_at(i + 6);
+        let hex = tail.find(|c: char| !c.is_ascii_hexdigit()).unwrap_or(tail.len());
+        out.push_str(head);
+        out.push_str(if hex >= 4 && tail[hex..].starts_with('>') { "?" } else { &tail[..hex] });
+        rest = &tail[hex..];
+    }
+    out.push_str(rest);
+    out
 }
 
 /// The length past which a line of the locals pytest prints (`-l`) is cut.
