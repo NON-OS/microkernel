@@ -35,7 +35,8 @@ EXAMPLE = """# a comment line:
 
 class Bootstrap(unittest.TestCase):
     def setUp(self):
-        self.doc = tomllib.loads(bootstrap.text("/m", "/c", "/b/ar", "/b/ranlib", 2, "/n"))
+        tools = ("llvm-config", "lto", "remarks-shlib", "gold", "llvm-shlib", "llvm-exegesis", "llc")
+        self.doc = tomllib.loads(bootstrap.text("/m", "/c", "/b/ar", "/b/ranlib", 2, "/n", tools))
 
     def test_the_host_is_the_musl_triple_on_the_nonos_c_library(self):
         self.assertEqual(self.doc["build"]["host"], [pins.HOST])
@@ -53,6 +54,18 @@ class Bootstrap(unittest.TestCase):
         self.assertEqual(set(llvm["build-config"].values()), {"OFF"})
         self.assertIn("LLVM_ENABLE_ZLIB", llvm["build-config"])
         self.assertIn("LLVM_TOOL_LLVM_EXEGESIS_BUILD", llvm["build-config"])
+
+    def test_llvm_builds_no_shared_object_and_no_tool_but_llvm_config(self):
+        config = self.doc["llvm"]["build-config"]
+        for key in ("LLVM_INCLUDE_UTILS", "LLVM_INCLUDE_EXAMPLES", "LLVM_INCLUDE_TESTS",
+                    "LLVM_INCLUDE_BENCHMARKS", "LLVM_INCLUDE_DOCS", "LLVM_BUILD_LLVM_DYLIB",
+                    "LLVM_LINK_LLVM_DYLIB", "LLVM_BUILD_LLVM_C_DYLIB", "LLVM_ENABLE_PLUGINS",
+                    "LLVM_ENABLE_BINDINGS", "LLVM_TOOL_LTO_BUILD", "LLVM_TOOL_REMARKS_SHLIB_BUILD",
+                    "LLVM_TOOL_GOLD_BUILD", "LLVM_TOOL_LLVM_SHLIB_BUILD", "LLVM_TOOL_LLC_BUILD"):
+            self.assertEqual(config.get(key), "OFF", key)
+        for key in ("LLVM_TOOL_LLVM_CONFIG_BUILD", "LLVM_INCLUDE_TOOLS", "LLVM_BUILD_TOOLS",
+                    "LLVM_BUILD_UTILS"):
+            self.assertNotIn(key, config)
 
     def test_std_gives_its_own_memcpy_and_rustix_takes_libc(self):
         rust = self.doc["rust"]

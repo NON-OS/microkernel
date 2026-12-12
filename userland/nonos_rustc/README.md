@@ -32,7 +32,7 @@ tree has (`userland/x86_64-nonos-user.json`, unchanged), carried as
 `lib/rustlib/x86_64-nonos-user/target.json`, where rustc looks for the spec
 of a target it was not built with. The bootstrap runs on the build machine
 (`build = "x86_64-unknown-linux-gnu"`) with the `bootstrap.toml` of
-`tools/nonos_rustc/bootstrap.py`: 76 lines, 57 keys, each one the
+`tools/nonos_rustc/bootstrap.py`: 180 lines, 57 keys, each one the
 `bootstrap.example.toml` of the pinned source documents
 (`tools/nonos_rustc/test_bootstrap.py`). Its stage 0 is the pinned
 nightly, the commit of the source (`local-rebuild`), and LLVM is the one
@@ -63,6 +63,7 @@ and 68 trapping functions, each the one of that name in the NONOS C library.
 | codegen backends as plugins, `-Zcodegen-backend=path` | cannot be: NONOS has no dlopen |
 | cargo, rust-lld | static PIEs on the NONOS C library and libc++, checked by `tools/nonos-native-check` |
 | zlib, zstd, libxml2 in LLVM | left out (`tools/nonos_rustc/bootstrap.py`): the NONOS sysroot has none |
+| LLVM tools, utils, examples, tests, docs, libLTO, libRemarks, LLVMgold, libLLVM | not built (`tools/nonos_rustc/lean.py`): 111 cmake keys off in `llvm.build-config`, each tool of the source but llvm-config among them; LLVM gives only its static libraries, llvm-config and llvm-tblgen |
 | libgit2, libcurl, libssh2, OpenSSL in cargo | built in from their vendored C sources with nonos-cc (`cargo-native-static`); never used, as cargo runs `--offline --locked` |
 
 The proc-macro decision is tested: `tools/nonos_rustc/procmacro.py` walks
@@ -102,7 +103,13 @@ the mode of the carried programs: [`wrapper.md`](wrapper.md).
   about 45 s, hello 2063 relocations and rg 21994, relative or IRELATIVE;
   not run again since, as the rustc-dev of the pinned nightly is not here
 - `python3 -m unittest discover -s nonos_rustc -t . -p 'test_*.py'` in
-  `tools`: 38 tests
+  `tools`: 44 tests
+- a cmake configure only (Ninja) of the pinned LLVM with the defines of
+  the bootstrap and that build-config: for the NONOS host with nonos-cc
+  and nonos-c++, 2201 steps to install against 2647 before, no shared or
+  module library, three programs (llvm-config, llvm-tblgen,
+  llvm-min-tblgen) and the same components for llvm-config; for the
+  build machine, llvm-config and llvm-tblgen installed
 
 Not run here: the bootstrap (about 30 GB of disk), so no size of rustc on
 NONOS is measured yet; `build.sh` writes it to `sizes.txt`.

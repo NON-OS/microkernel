@@ -35,7 +35,7 @@ from pathlib import Path
 from nonos_llvm.__main__ import main as llvm_main
 from nonos_rust_musl.tree import rust_components
 
-from . import bootstrap, pins, procmacro, source, spec, vendor
+from . import bootstrap, lean, pins, procmacro, source, spec, vendor
 
 
 def tool(name):
@@ -63,7 +63,8 @@ def main(argv=None):
         print(spec.target_path(args[0], args[1]))
     elif cmd == "bootstrap" and len(args) == 5:
         src, musl, cxx, jobs, stage0 = args
-        text = bootstrap.text(musl, cxx, tool("llvm-ar"), tool("llvm-ranlib"), jobs, stage0)
+        text = bootstrap.text(musl, cxx, tool("llvm-ar"), tool("llvm-ranlib"), jobs, stage0,
+                              lean.tools(src))
         off = bootstrap.unknown(text, (Path(src) / "bootstrap.example.toml").read_text())
         if off:
             raise SystemExit("keys bootstrap.example.toml does not document: " + ", ".join(off))
