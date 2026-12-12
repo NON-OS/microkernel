@@ -16,7 +16,8 @@
 //! A module of a package the attempt wrote, imported and not written, is
 //! named to the next attempt with the file to write and the names its
 //! import takes; a module the attempt wrote, one of no package it wrote, a
-//! top level module and a report with no such error say nothing.
+//! top level module and a report with no such error say nothing. A name
+//! imported from a package of unknown location is read as a module.
 
 use agent_forge::forge::{absent, red, Applied};
 use agent_forge::tree::Change;
@@ -52,6 +53,28 @@ fn a_module_left_out_of_a_written_package_is_named_with_its_names() {
     let deep = REPORT.replace("board.client", "app.board.client");
     let note = absent(&[file("src/app/board/server.py")], &deep);
     assert!(note.contains("no src/app/board/client.py") && note.contains("files of app.board"));
+}
+
+/// The report of 46-counter-service, attempt one, cut to its error.
+const NAMED: &str = "tests/sealed/test_counter_service.py:8: in <module>\n    from counters \
+    import client\nE   ImportError: cannot import name 'client' from 'counters' (unknown \
+    location)\n";
+
+#[test]
+fn a_module_imported_by_name_from_a_package_of_no_location_is_named() {
+    let note = absent(&[file("src/counters/server.py")], NAMED);
+    assert_eq!(
+        note,
+        "\nThe module counters.client is imported, and the attempt wrote no \
+         src/counters/client.py: write src/counters/client.py, in full, beside the other \
+         files of counters.\n"
+    );
+    let placed = NAMED.replace(" (unknown location)", " (/tmp/wt/src/counters/__init__.py)");
+    assert_eq!(absent(&[file("src/counters/server.py")], &placed), "", "a name, not a module");
+    for cut in ["counters' (unknown location)", "' from 'counters"] {
+        let odd = NAMED.replace(cut, "counters (unknown location)");
+        assert_eq!(absent(&[file("src/counters/server.py")], &odd), "", "{odd}");
+    }
 }
 
 #[test]
