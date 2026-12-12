@@ -19,7 +19,8 @@
 //! box to) and no sealed test is touched (agent_graph::rules), and refused,
 //! with a `refused` event each, where not. An edit (`EDIT:`, agents::patch)
 //! applies to the file as the worktree has it, or as an earlier attempt of
-//! the task left it (apply_last), or not at all.
+//! the task left it (apply_last), or not at all; an edit with no hunk of a
+//! file the worktree does not have is that file whole.
 
 use std::fs;
 use std::path::Path;
@@ -33,7 +34,7 @@ use super::apply_last::on_last;
 use super::error::ForgeError;
 use super::feed_steps::wrote;
 use super::steps::Work;
-use crate::agents::{edits, hunkless, patched, patches};
+use crate::agents::{edits, hunkless, patched, patches, Edit};
 use crate::engine::Engine;
 
 /// What the writes of an answer came to: the paths refused, and the edits that
@@ -45,8 +46,15 @@ pub fn apply<E: Engine>(
     wt: &Path,
     answer: &str,
 ) -> Result<Applied, ForgeError> {
-    let mut done = Applied { hunkless: hunkless(answer), ..Applied::default() };
-    for e in edits(answer) {
+    let mut done = Applied::default();
+    let mut whole: Vec<Edit> = edits(answer);
+    for (path, text) in hunkless(answer) {
+        match whole.iter().any(|e| e.path == path) || wt.join(&path).exists() {
+            true => done.hunkless.push(path),
+            false => whole.push(Edit { path, content: text.into_bytes() }),
+        }
+    }
+    for e in whole {
         if allowed(w, (i, n), &e.path, &mut done)? {
             let at = wt.join(&e.path);
             room(&at)?;

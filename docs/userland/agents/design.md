@@ -190,8 +190,8 @@ puts its context and `+` lines in their place, its line numbers unused,
 so it lands only where its lines occur once
 (`userland/agent_forge/src/agents/unified.rs`;
 `userland/agent_forge_proofs/src/tests/unified_tests.rs`). A block with
-no hunk of either form changes nothing, and the next attempt is told so
-by name (`userland/agent_forge_proofs/src/tests/hunkless_tests.rs`).
+no hunk is the whole file where the worktree has none, else is named
+(`userland/agent_forge_proofs/src/tests/hunkless_tests.rs`).
 A fenced block whose first line names its file in a comment
 (`# FILE: <path>`, `// FILE: <path>`) is that file whole, the line of the
 name left out (`agents/edits.rs`; `edit_tests.rs`).

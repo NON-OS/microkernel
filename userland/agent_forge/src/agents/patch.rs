@@ -62,15 +62,17 @@ pub fn patches(answer: &str) -> Vec<Patch> {
     out
 }
 
-/// The paths of the `EDIT:` blocks that hold no hunk of either form, where
-/// no other block for the path holds one: an answer that changes nothing
-/// there, of which the next attempt is told.
-pub fn hunkless(answer: &str) -> Vec<String> {
+/// Each path of the `EDIT:` blocks that hold no hunk of either form, where
+/// no other block for the path holds one, with the lines of its last such
+/// block: an answer that changes nothing there, unless the file is new.
+pub fn hunkless(answer: &str) -> Vec<(String, String)> {
     let read = patches(answer);
-    let mut out: Vec<String> = Vec::new();
-    for (path, _) in blocks(answer) {
-        if !read.iter().any(|p| p.path == path) && !out.contains(&path) {
-            out.push(path);
+    let mut out: Vec<(String, String)> = Vec::new();
+    for (path, body) in blocks(answer) {
+        if !read.iter().any(|p| p.path == path) {
+            let text = body.iter().map(|l| format!("{l}\n")).collect();
+            out.retain(|(p, _)| *p != path);
+            out.push((path, text));
         }
     }
     out

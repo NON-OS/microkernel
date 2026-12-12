@@ -28,7 +28,7 @@ pub struct Applied {
     pub missed: Vec<(String, usize)>,
     /// Edits whose REPLACE lines are their SEARCH lines.
     pub same: Vec<String>,
-    /// Edits whose blocks hold no hunk of either form.
+    /// Edits of files there whose blocks hold no hunk of either form.
     pub hunkless: Vec<String>,
 }
 
