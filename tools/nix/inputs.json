@@ -259,6 +259,7 @@
   "exclude": [
    "userland/marketplace_abi/fuzz",
    "userland/nonos_eth_rpc/fuzz",
+   "userland/nonos_nox_chunks/fuzz",
    "userland/settle_proto/fuzz"
   ],
   "include": [
@@ -5047,6 +5048,7 @@
   "exclude": [
    "userland/marketplace_abi/fuzz",
    "userland/nonos_eth_rpc/fuzz",
+   "userland/nonos_nox_chunks/fuzz",
    "userland/nonos_nox_meter/fuzz",
    "userland/settle_proto/fuzz"
   ],
@@ -5157,6 +5159,7 @@
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
    "userland/nonos_eth_rpc/fuzz",
+   "userland/nonos_nox_chunks/fuzz",
    "userland/nonos_nox_meter/fuzz",
    "userland/settle_proto/fuzz"
   ],
@@ -6055,6 +6058,7 @@
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
    "userland/nonos_eth_rpc/fuzz",
+   "userland/nonos_nox_chunks/fuzz",
    "userland/settle_proto/fuzz",
    "userland/toolkit/image_tests"
   ],
@@ -10352,6 +10356,7 @@
   "exclude": [
    "userland/marketplace_abi/fuzz",
    "userland/nonos_eth_rpc/fuzz",
+   "userland/nonos_nox_chunks/fuzz",
    "userland/settle_proto/fuzz"
   ],
   "include": [
@@ -10389,6 +10394,7 @@
   "exclude": [
    "userland/marketplace_abi/fuzz",
    "userland/nonos_eth_rpc/fuzz",
+   "userland/nonos_nox_chunks/fuzz",
    "userland/nonos_nox_meter/fuzz",
    "userland/settle_proto/fuzz"
   ],
@@ -11199,6 +11205,7 @@
   "exclude": [
    "userland/marketplace_abi/fuzz",
    "userland/nonos_eth_rpc/fuzz",
+   "userland/nonos_nox_chunks/fuzz",
    "userland/nonos_nox_meter/fuzz",
    "userland/settle_proto/fuzz"
   ],
@@ -14367,6 +14374,7 @@
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
    "userland/nonos_eth_rpc/fuzz",
+   "userland/nonos_nox_chunks/fuzz",
    "userland/settle_proto/fuzz",
    "userland/toolkit/image_tests"
   ],

@@ -697,6 +697,14 @@
     {
       "crate": "userland/nonos_nox_meter",
       "target": "state"
+    },
+    {
+      "crate": "userland/nonos_nox_chunks",
+      "target": "readers"
+    },
+    {
+      "crate": "userland/nonos_nox_chunks",
+      "target": "escrow"
     }
   ],
   "not_in_ci": [

@@ -1,0 +1,6 @@
+target/
+corpus/*
+!corpus/readers/
+!corpus/escrow/
+artifacts/
+coverage/
