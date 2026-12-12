@@ -25,7 +25,7 @@ use super::state::PENDING;
 pub(in crate::syscall::microkernel::ipc) fn give_up(server_pid: u32, token: u64) -> GiveUp {
     let mut map = PENDING.lock();
     match map.get_mut(&server_pid) {
-        Some(queue) => super::give_up_rule::mark_given_up(queue.iter_mut(), token),
+        Some(queue) => super::give_up_rule::mark_given_up(queue.calls.iter_mut(), token),
         None => GiveUp::Gone,
     }
 }

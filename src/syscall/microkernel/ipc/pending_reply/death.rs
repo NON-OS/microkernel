@@ -20,21 +20,17 @@
 //! be told at once rather than left to sleep out its timeout. A dead caller's
 //! own entries go from every queue, since nothing will read their replies.
 
-use alloc::collections::{BTreeMap, VecDeque};
 use alloc::vec::Vec;
 
-use super::entry::Entry;
-
-/// Each server's queue of the calls owed a reply, oldest first.
-pub(super) type Queues = BTreeMap<u32, VecDeque<Entry>>;
+use super::queue::Queues;
 
 /// Clears `dead` from `queues` and returns the (caller pid, token) of every
 /// call it still owed, oldest first, a dead caller's own calls left out.
 pub(super) fn on_death(queues: &mut Queues, dead: u32, dead_inbox: &str) -> Vec<(u32, u64)> {
-    let owed = queues.remove(&dead).unwrap_or_default();
+    let owed = queues.remove(&dead).unwrap_or_default().calls;
     queues.retain(|_, queue| {
-        queue.retain(|e| e.inbox != dead_inbox);
-        !queue.is_empty()
+        queue.calls.retain(|e| e.inbox != dead_inbox);
+        !queue.calls.is_empty()
     });
     owed.into_iter().filter(|e| e.pid != dead).map(|e| (e.pid, e.token)).collect()
 }

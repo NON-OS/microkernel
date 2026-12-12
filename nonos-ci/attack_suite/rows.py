@@ -90,6 +90,10 @@ ROWS = (
     # A thread that ran and ended gives its block back (NKA-2026-079).
     ("heap: threads that ran and ended", "thread-churn",
      (r"1000 threads ran and ended; kernel heap in use grew by \d+ KiB",)),
+    # A thread at the installer pid modulo 1024 dequeuing leaves every
+    # installer reply paired with its call (ADR 0004, C1).
+    ("ipc: a served token an alias pid cannot move", "served-alias",
+     (r"its pid modulo 1024 dequeued for 30 s, left unanswered 0 calls",)),
     ("fault containment", "fault-containment", (r"the kernel ended pid \d+ at its fault",)),
     ("personality escape: fs", "linux-fs-escape", (r".",)),
     ("personality escape: memory", "linux-foreign-memory", (r".",)),

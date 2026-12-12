@@ -29,11 +29,13 @@ mod recv_meta;
 mod reply_rule;
 #[path = "../../../../src/syscall/microkernel/ipc/pending_reply/request_ids.rs"]
 mod request_ids;
+#[path = "../../../../src/syscall/microkernel/ipc/pending_reply/served.rs"]
+mod served;
 #[path = "../../../../src/syscall/microkernel/ipc/pending_reply/served_rule.rs"]
 mod served_rule;
 
-/// The entry ipc_death mounts, so the file is one module.
-use crate::proofs::proofs_8::ipc_death::entry;
+/// The entry and queue ipc_death mounts, so each file is one module.
+use crate::proofs::proofs_8::ipc_death::{entry, queue};
 
 mod answered_tests;
 mod given_up_race;
@@ -44,4 +46,5 @@ mod model_answer;
 mod redirect_tests;
 mod reply_to_tests;
 mod sequence_tests;
+mod served_alias_tests;
 mod tests;

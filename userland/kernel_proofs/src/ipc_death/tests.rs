@@ -18,13 +18,14 @@
 //! every queue, and an abandoned call is told once, a gone server refused.
 
 use super::abandoned::{forget, gone, record, take};
-use super::death::{on_death, Queues};
+use super::death::on_death;
 use super::entry::Entry;
-use alloc::collections::VecDeque;
+use super::queue::{Queue, Queues};
 use alloc::string::String;
 
-fn q(entries: &[(u32, &str, u64)]) -> VecDeque<Entry> {
-    entries.iter().map(|(p, i, t)| Entry::new(*p, String::from(*i), *t, *t)).collect()
+fn q(entries: &[(u32, &str, u64)]) -> Queue {
+    let calls = entries.iter().map(|(p, i, t)| Entry::new(*p, String::from(*i), *t, *t)).collect();
+    Queue { calls, served: 0 }
 }
 
 #[test]

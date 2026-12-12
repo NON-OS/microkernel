@@ -42,7 +42,7 @@ pub(in crate::syscall::microkernel::ipc) fn push(
     if super::abandoned::gone(server_pid) {
         return Err(Refused::Gone);
     }
-    let queue = map.entry(server_pid).or_default();
+    let queue = &mut map.entry(server_pid).or_default().calls;
     let mine = queue.iter().filter(|e| e.pid == caller_pid).count();
     if admits(queue.len(), mine) {
         let request = super::request_ids::next(server_pid);

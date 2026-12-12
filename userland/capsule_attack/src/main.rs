@@ -47,6 +47,8 @@ mod reply_escape;
 mod reply_seen;
 mod reply_take;
 mod reply_twice;
+mod served_alias;
+mod served_alias_threads;
 mod thread_churn;
 
 /// # Safety
@@ -80,6 +82,7 @@ pub unsafe extern "C" fn _start() -> ! {
     attempts::service_squat();
     copy_flood::copy_flood();
     thread_churn::thread_churn();
+    served_alias::served_alias();
     line::note(b"[ATTACK-DONE] capsule\n");
     // Last, because the second half ends the capsule.
     containment::spin();
