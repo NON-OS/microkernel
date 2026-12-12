@@ -16,6 +16,7 @@
 
 //! The four roles: what each is told, and how its answer is read.
 
+mod blocks;
 mod close;
 mod coder;
 mod edits;
@@ -35,7 +36,7 @@ pub use close::{close, AGAIN, MEND, TESTS_FAILED, WHOLE};
 pub use coder::{coder, titled, CoderBrief};
 pub use edits::{edits, Edit};
 pub use lang::Lang;
-pub use patch::{patched, patches, Patch};
+pub use patch::{hunkless, patched, patches, Patch};
 pub use planner::planner;
 pub use reviewer::{reviewer, SECOND};
 pub use spec::spec_writer;

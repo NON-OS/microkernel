@@ -189,8 +189,9 @@ of `diff -u`: each `@@` hunk searches for its context and `-` lines and
 puts its context and `+` lines in their place, its line numbers unused,
 so it lands only where its lines occur once
 (`userland/agent_forge/src/agents/unified.rs`;
-`userland/agent_forge_proofs/src/tests/unified_tests.rs`). Read as
-hunks of the other form, such a block was no edit, and nothing told.
+`userland/agent_forge_proofs/src/tests/unified_tests.rs`). A block with
+no hunk of either form changes nothing, and the next attempt is told so
+by name (`userland/agent_forge_proofs/src/tests/hunkless_tests.rs`).
 A fenced block whose first line names its file in a comment
 (`# FILE: <path>`, `// FILE: <path>`) is that file whole, the line of the
 name left out (`agents/edits.rs`; `edit_tests.rs`).

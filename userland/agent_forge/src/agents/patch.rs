@@ -33,6 +33,7 @@
 //! is missing splits at its `>>>>>>> REPLACE` line when lines follow it.
 //! A block with no such hunk is read as a unified diff (`unified`).
 
+use super::blocks::blocks;
 use super::shift::place;
 use super::unified::unified;
 
@@ -48,31 +49,29 @@ const SPLIT: &str = "=======";
 const REPLACE: &str = ">>>>>>> REPLACE";
 
 pub fn patches(answer: &str) -> Vec<Patch> {
-    let lines: Vec<&str> = answer.lines().collect();
     let mut out: Vec<Patch> = Vec::new();
-    let mut i = 0;
-    while i < lines.len() {
-        let Some(path) = super::edits::named_after(lines[i], "EDIT:") else {
-            i += 1;
-            continue;
-        };
-        let Some(open) =
-            (i + 1..lines.len().min(i + 3)).find(|k| lines[*k].trim_start().starts_with("```"))
-        else {
-            i += 1;
-            continue;
-        };
-        let close =
-            (open + 1..lines.len()).find(|k| lines[*k].trim() == "```").unwrap_or(lines.len());
-        let body = &lines[open + 1..close];
-        let hunks = Some(hunks(body)).filter(|h| !h.is_empty()).unwrap_or_else(|| unified(body));
+    for (path, body) in blocks(answer) {
+        let hunks = Some(hunks(&body)).filter(|h| !h.is_empty()).unwrap_or_else(|| unified(&body));
         if !hunks.is_empty() {
             match out.iter_mut().find(|p| p.path == path) {
                 Some(p) => p.hunks.extend(hunks),
                 None => out.push(Patch { path, hunks }),
             }
         }
-        i = close + 1;
+    }
+    out
+}
+
+/// The paths of the `EDIT:` blocks that hold no hunk of either form, where
+/// no other block for the path holds one: an answer that changes nothing
+/// there, of which the next attempt is told.
+pub fn hunkless(answer: &str) -> Vec<String> {
+    let read = patches(answer);
+    let mut out: Vec<String> = Vec::new();
+    for (path, _) in blocks(answer) {
+        if !read.iter().any(|p| p.path == path) && !out.contains(&path) {
+            out.push(path);
+        }
     }
     out
 }
