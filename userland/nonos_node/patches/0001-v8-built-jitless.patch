@@ -1,0 +1,80 @@
+v8: build V8 jitless, with no compiler that runs while a program runs
+
+configure --v8-jitless sets v8_jitless, which defines V8_JITLESS as
+v8_jitless of BUILD.gn does: the jitless flag of V8 is read-only and on,
+and a --no-jitless given to node is ignored. The same option leaves out
+Sparkplug, Maglev, Turbofan and WebAssembly, the tiers BUILD.gn refuses
+together with v8_jitless. The mksnapshot of the build machine still
+generates the builtins with Turbofan when the run-time V8 has none, as in
+BUILD.gn; the gyp port gave it the stub of turbofan-disabled.cc instead.
+The compiler set of the target toolset, the one node links, keeps that
+stub, so node holds no Turbofan.
+
+--- a/configure.py
++++ b/configure.py
+@@ -1232,6 +1232,14 @@
+          'memory footprint, but also implies no just-in-time compilation ' +
+          'support, thus much slower execution)')
+ 
++parser.add_argument('--v8-jitless',
++    action='store_true',
++    dest='v8_jitless',
++    default=False,
++    help='compile V8 with no compiler that runs while a program runs: '
++         'V8_JITLESS makes --jitless read-only and on, and Sparkplug, '
++         'Maglev, Turbofan and WebAssembly are not built')
++
+ parser.add_argument('--v8-enable-object-print',
+     action='store_true',
+     dest='v8_enable_object_print',
+@@ -2328,6 +2336,12 @@
+   o['variables']['v8_enable_maglev'] = B(not options.v8_disable_maglev and
+                                          flavor not in ('aix', 'os400', 'zos') and
+                                          o['variables']['target_arch'] in maglev_enabled_architectures)
++  if options.v8_jitless:
++    o['variables']['v8_jitless'] = 1
++    o['variables']['v8_enable_sparkplug'] = 0
++    o['variables']['v8_enable_maglev'] = 0
++    o['variables']['v8_enable_turbofan'] = 0
++    o['variables']['v8_enable_webassembly'] = 0
+   o['variables']['v8_enable_pointer_compression'] = 1 if options.enable_pointer_compression else 0
+   # Like V8's own default, the sandbox goes with the shared pointer compression
+   # cage. Multi-cage builds give every IsolateGroup its own sandbox, which the
+--- a/tools/v8_gypfiles/features.gypi
++++ b/tools/v8_gypfiles/features.gypi
+@@ -317,6 +317,11 @@
+     # Sets --DV8_LITE_MODE.
+     'v8_enable_lite_mode%': 0,
+ 
++    # Compile V8 with no compiler that runs while a program runs, as
++    # v8_jitless of BUILD.gn does: --jitless is read-only and on.
++    # Sets -DV8_JITLESS
++    'v8_jitless%': 0,
++
+     # Enable the Turbofan compiler.
+     # Sets -dV8_ENABLE_TURBOFAN
+     'v8_enable_turbofan%': 1,
+@@ -357,6 +362,9 @@
+       ['v8_enable_lite_mode==1', {
+         'defines': ['V8_LITE_MODE',],
+       }],
++      ['v8_jitless==1', {
++        'defines': ['V8_JITLESS',],
++      }],
+       ['v8_enable_gdbjit==1', {
+         'defines': ['ENABLE_GDB_JIT_INTERFACE',],
+       }],
+--- a/tools/v8_gypfiles/v8.gyp
++++ b/tools/v8_gypfiles/v8.gyp
+@@ -981,7 +981,10 @@
+         'v8_pch',
+       ],
+       'conditions': [
+-        ['v8_enable_turbofan==1', {
++        # The mksnapshot of the build machine keeps Turbofan, as in BUILD.gn,
++        # to generate the builtins. The set node links, of the target
++        # toolset, holds only turbofan-disabled.cc when Turbofan is off.
++        ['v8_enable_turbofan==1 or _toolset=="host"', {
+           'dependencies': ['v8_compiler_sources'],
+         }, {
+           'sources': ['<(V8_ROOT)/src/compiler/turbofan-disabled.cc'],

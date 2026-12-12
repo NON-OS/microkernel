@@ -1,0 +1,84 @@
+# node built for NONOS (userland/nonos_node), on a development image whose
+# capsule carries OUT/node of build-node.sh and whose packages drive holds
+# the Node.js source tree of the pin at /pkg/node with test/run-parallel.js
+# and test/node-parallel.txt of this directory beside its tests (README.md,
+# "What is not built": that capsule and drive are not part of this change).
+# Driven with tools/nonos-drive. Setup, the unlock, the Terminal and its
+# console are the steps of userland/nonos_musl/test/libc-test.steps, with
+# the same throwaway passphrase that only this disposable image ever sees.
+# The console then runs, each output on the Terminal and in serial.log:
+#   node --version                          v26.15.0
+#   node -p process.versions.v8             V8 14.6, build 202, patch 34,
+#                                           embedder string -node.58
+#   node --no-jitless -p "[process.config.variables.v8_jitless, typeof WebAssembly]"
+#                                           [ 1, 'undefined' ]: jitless is
+#                                           read-only, no WebAssembly
+# and the test subset, one Worker per test, until its summary line.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:libctest1
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+shot:console
+type:node --version
+key:ret
+wait:60
+shot:node-version
+type:node -p process.versions.v8
+key:ret
+wait:60
+shot:node-v8
+type:node --no-jitless -p "[process.config.variables.v8_jitless, typeof WebAssembly]"
+key:ret
+wait:60
+shot:node-jitless
+type:node /pkg/node/test/run-parallel.js /pkg/node/test/node-parallel.txt /pkg/node /tmp/node-test
+key:ret
+until:node-parallel: summary:21600
+shot:node-parallel

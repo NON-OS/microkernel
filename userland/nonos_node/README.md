@@ -8,9 +8,10 @@ was measured on the build machine, and what each remaining part needs.
 
 What is built: libuv, the event loop and system layer of Node.js, as a
 static library for x86_64 and aarch64, and its upstream test runner as a
-NONOS static PIE. V8 and node itself are not built by this directory; the
-last section is the plan for them. No part of the port has run on a booted
-NONOS.
+NONOS static PIE. For node itself this directory holds the build
+(`build-node.sh`: V8 jitless, one static PIE on the NONOS C library and
+that libuv), its checks and a test subset; no node has been built from it
+yet. No part of the port has run on a booted NONOS.
 
 ## Sources
 
@@ -96,7 +97,7 @@ build.
 ## Tests
 
 `python3 -m unittest discover -s tools/nonos_node -t tools -p 'test_*.py'`
-checks the pins and the unpacker (5 tests).
+checks the pins and the unpacker, and the node checks listed under "Checking node" (18 tests).
 
 `test/run.sh [out [arch]]` first runs `test/self.sh`, which holds the checks
 to what they must refuse: an object and a program that trap by themselves
@@ -197,57 +198,149 @@ refused where libuv needs an answer:
 | `fork` | `uv_spawn`, behind `child_process` | ENOSYS; needs a `posix_spawn` path in libuv, and reaches signed capsules only |
 | a socket of AF_NETLINK | `getifaddrs`, behind `os.networkInterfaces` | EAFNOSUPPORT |
 
-## The plan for V8 and node
+## Building node
 
-Nothing in this section is built by this directory. Each point is read from
-the pinned sources and from NONOS as cited, in the order the work goes.
+```
+userland/nonos_musl/build.sh target/nonos_musl
+userland/nonos_libcxx/build.sh target/nonos_libcxx
+userland/nonos_node/build-libuv.sh target/nonos_node
+userland/nonos_node/build-node.sh target/nonos_node-build
+```
 
-**1. Toolchain.** Node.js 26 needs clang 19.1 or later and C++20
-(`BUILDING.md` of the release); libc++ 21 in `userland/nonos_libcxx` needs
-clang 19 too. `CC` and `CXX` are `nonos-cc` and `nonos-c++`.
+For aarch64 each step takes the `-aarch64` directory and the machine, as
+for libuv (`build-node.sh target/nonos_node-build-aarch64 aarch64`). The
+build needs clang 19.1 or later on PATH (`BUILDING.md` of the release);
+`build-node.sh` refuses an older one. It runs two jobs, niced, and stops
+before a stage that would start under 12 GB free.
 
-**2. Configure.** `python3 configure.py --dest-os=linux --dest-cpu=x64
---fully-static --without-intl --v8-lite-mode --v8-disable-temporal-support
---without-npm`. `--fully-static` links with `-static-pie`, the form NONOS
-loads, and `test/check-elf.sh` checks the result. `--without-intl` leaves
-ICU out. Temporal is Rust code (`deps/crates`) and has no NONOS C library
-target.
+`build-node.sh` unpacks the pinned tree, applies `patches/` with no fuzz,
+writes the compiler drivers of the target (`nonos-cc` and `nonos-c++` with
+`include/linux`), runs `configure.py` with `configure.args`, runs
+`make node`, and refuses the result unless `check-native.sh` holds. The
+gyp files link `-ldl`, `-lm`, `-lrt`, `-lpthread` and `-latomic`; the NONOS
+C library holds those functions in `libc.a` and compiler-rt in the
+builtins the drivers link, so each of the five is an empty archive.
 
-**3. No JIT.** MkMmap refuses memory that is both writable and executable
+**A cross build.** `--cross-compiling` builds the programs the build runs
+(torque, mksnapshot, node_js2c) for the build machine with its clang, and
+everything else for NONOS. Patch 0003 keeps the libraries configure names
+for the target (`-static-pie`, `-L`, `-luv`) off those programs and gives
+node_js2c the bundled libuv built for the build machine. A cross build has
+no start-up snapshot of node (`--without-node-snapshot`): node_mksnapshot
+would have to run on NONOS. node then builds its start-up state from its
+JavaScript at every start; the snapshot of V8 itself is made by mksnapshot.
+
+**What configure.args leaves out, and why.**
+
+| Argument | Why |
+|---|---|
+| `--without-intl` | No ICU. small-icu would build ICU and its data with this build and run its data tools on the build machine, for `Intl`, which no part of node needs to start or to serve files and sockets; Temporal needs ICU and Rust (`--v8-disable-temporal-support`). `Intl` is undefined, and tests that need it are out of the subset. |
+| `--without-inspector` | No debugger protocol, and no port it listens on. |
+| `--without-npm` | npm is not node, and the subset spawns no npm. |
+| `--without-lief` | LIEF writes single executable applications into a program; not used. |
+| `--without-ffi` | A closure of libffi is memory both written and executed, which MkMmap refuses. |
+
+**The libuv.** `--shared-libuv` names the directory of `build-libuv.sh`:
+its headers, and `-luv`, which `-static-pie` resolves to `libuv.a`. node
+therefore links the libuv built and tested above, not a second build of
+`deps/uv` with other flags. `build-node.sh` refuses the poll build: node, V8
+and the layout of `uv_loop_t` read `__linux__`.
+
+## No JIT and no fault handler
+
+MkMmap refuses memory that is both writable and executable
 ([`src/syscall/microkernel/memory/consts.rs:44`](../../src/syscall/microkernel/memory/consts.rs#L44 "flags_refused")).
 The C library passes the protection of an anonymous mapping to MkMmap as
-asked, PROT_EXEC included, and maps no file
-([`userland/nonos_musl/overlay/src/nonos/sys.c:109`](../nonos_musl/overlay/src/nonos/sys.c#L109 "do_mmap")).
-NONOS has no call that changes the protection of a mapping: `mprotect` in
-the C library only turns a range it mapped PROT_NONE into a fresh zeroed
-mapping, and is ENOSYS for any other range
+asked and maps no file
+([`userland/nonos_musl/overlay/src/nonos/sys.c:109`](../nonos_musl/overlay/src/nonos/sys.c#L109 "do_mmap")),
+and its `mprotect` only turns a range it mapped PROT_NONE into a fresh
+mapping, ENOSYS for any other
 ([`userland/nonos_musl/overlay/src/nonos/sys.c:134`](../nonos_musl/overlay/src/nonos/sys.c#L134 "do_mprotect")).
-A program can therefore map memory it may run, and can never put code of
-its own in it. V8 has to be built with `--v8-lite-mode`: the `jitless` flag
-is on by default, the interpreter runs bytecode, the builtins are in the
-program text, WebAssembly is off, and V8 reserves no code range
-(`Isolate::RequiresCodeRange`).
+No fault reaches a handler. node is therefore built so that V8 generates
+no code at run time and nothing waits for a SIGSEGV:
 
-**4. Memory.** V8 reserves address space with a PROT_NONE mapping and
-commits parts of it with `mprotect`, which the C library serves once per
-range. It also gives memory back with a fixed PROT_NONE mapping over a live
-range (`OS::DecommitPages` in `deps/v8/src/base/platform/platform-posix.cc`),
-which MkMmap refuses, and protects a live range back to PROT_NONE, which is
-ENOSYS. A PROT_NONE mapping on NONOS is backed by frames, so a reservation
-costs its size. V8 needs either a platform layer that treats decommit as
-zeroing, or a kernel call that changes a mapping, which is a design of its
-own.
+| Setting | Where | Effect |
+|---|---|---|
+| `--v8-lite-mode` | configure | `V8_LITE_MODE`; lite mode implies jitless (`flag-definitions.h`) |
+| `--v8-jitless`, `v8_jitless=1` | patch 0001 | `V8_JITLESS`: the `jitless` flag is read-only and on, and `--no-jitless` is ignored (`flags.cc`, readonly flags never change) |
+| `v8_enable_sparkplug=0`, `v8_enable_maglev=0` | patch 0001 | no baseline or mid-tier compiler is built |
+| `v8_enable_turbofan=0` | patch 0001 | the compiler set of the target, the one node links, holds `turbofan-disabled.cc` alone; Turbofan is built into the mksnapshot of the build machine alone, which generates the builtins |
+| `v8_enable_webassembly=0` | patch 0001 | no WebAssembly, and no trap handler of V8 (`src/trap-handler` is built with WebAssembly only) or guard regions of WebAssembly memory |
+| `NODE_USE_V8_WASM_TRAP_HANDLER=0` | patch 0002 | node installs no SIGSEGV handler at start (`TrapWebAssemblyOrContinue`); its `--disable-wasm-trap-handler` has nothing left to turn off |
+| `v8_enable_sandbox=0`, `v8_enable_pointer_compression=0` | configure defaults | no pointer cage and no guard regions around one |
+| `--no-freeze-flags-after-init` | set by node at start | V8 never makes its flags read-only with `mprotect`, which NONOS would refuse |
 
-**5. Programs the build runs.** The build runs `mksnapshot` (V8) and
-`node_mksnapshot` as it goes, and nothing on the build machine runs a NONOS
-program. Linked with the probe C library the same objects run on the build
-machine and name every call NONOS would not answer; node is then linked
-again for NONOS. The probe forwards `mprotect` to the host, so it does not
-show the refusals of point 4.
+`jitless` also makes V8 interpret every regular expression
+(`regexp_interpret_all`) and reserve no code range
+(`Isolate::RequiresCodeRange`), so the embedded builtins are never copied
+into executable memory. `check-native.sh` reads `config.gypi` of the tree
+for the five V8 settings and refuses a node whose symbols name the Turbofan
+pipeline (`PipelineImpl`), `BaselineCompiler`, `MaglevCompiler`,
+`trap_handler` or `TrapWebAssemblyOrContinue`.
 
-**6. Child processes.** `child_process` goes through `uv_spawn`, which
-forks. On NONOS it needs a `posix_spawn` path in libuv, and reaches signed
-capsules only.
+## Checking node
 
-**Guest job.** The first booted run is `run-tests` of the Linux build in a
-dev-only capsule, compared test by test with the record here.
+Right after configure, before any compiling, `build-node.sh` runs
+`python3 -m nonos_node.linked` over the makefiles configure wrote
+(`tools/nonos_node/linked.py`): it reads every object of
+`node.target.mk` and of each static library of the target it links, and
+refuses the tree when node would link `compiler/pipeline.o`,
+`compiler/turbofan-enabled.o`, the baseline compiler, an object of
+`maglev`, `wasm` or `trap-handler`, or lacks `compiler/turbofan-disabled.o`.
+
+`check-native.sh [build-out [arch]]`, which `build-node.sh` runs last,
+holds three things with `tools/nonos-native-check`: no member of any static
+library of the target, nor `libuv.a`, traps by itself; `node` is a static
+PIE with relative relocations only, whose every trap is the function of
+that name in the NONOS C library; and the jitless settings above.
+
+Checked without building node:
+
+- `python3 -m unittest discover -s tools/nonos_node -t tools -p 'test_*.py'`:
+  the pins, the unpack, the patch series and `configure.args`, the check
+  of the makefiles (`linked.py`, over made makefiles) and the rule of the
+  test subset.
+- `cd tools && python3 -m nonos_node.apply`: the series applies with no
+  fuzz to the files it changes in the pinned tarball.
+- `test/check-native-test.sh NONOS_MUSL WORK`: a made tree passes
+  `check-native.sh`; a trapping member, a node linked for the build
+  machine, Turbofan configured and the fault handler of node are each
+  refused.
+- `test/run-parallel-test.sh`: the runner of the subset gives each made
+  test its verdict, with the node of the build machine.
+
+## The test subset
+
+`test/node-parallel.txt` lists the tests of `test/parallel` in the pinned
+release that one node can run with no child process, no network beyond
+loopback IPv4, no inspector, no compiler, no `Intl`, and only flags a
+Worker takes: 3278 of the 5157 files there. The rule is in
+`tools/nonos_node/parallel.py`, and `python3 -m nonos_node.parallel`
+writes the list. The upstream runner starts a node per test, and NONOS has
+no fork, so `test/run-parallel.js` runs each test in a Worker of its own,
+one after the other, and judges it as `tools/test.py` judges a process.
+`test/node-test.steps` drives a booted image through `node --version`,
+`process.versions.v8`, the jitless check and the subset.
+
+The rule keeps tests that watch files, make links or change owners. The C
+library has no case for `inotify_init1`, and `link`, `symlink`, `chown` and
+`fchown` are EPERM (see libuv above), so those tests are predicted to fail;
+the list does not mark which they are.
+
+## What is not built
+
+- No node has been built from `build-node.sh`, for either machine, and no
+  part of it has run on a booted NONOS. The capsule that carries node and
+  the packages drive with the test tree are not part of this directory.
+- **Memory.** V8 reserves address space with a PROT_NONE mapping and
+  commits parts of it with `mprotect`, which the C library serves once per
+  range. It gives memory back with a fixed PROT_NONE mapping over a live
+  range (`OS::DecommitPages` in `deps/v8/src/base/platform/platform-posix.cc`),
+  which MkMmap refuses, and protects a live range back to PROT_NONE, which
+  is ENOSYS. A PROT_NONE mapping on NONOS is backed by frames, so a
+  reservation costs its size. node is predicted to stop at the first
+  decommit until V8 has a platform layer that treats decommit as zeroing,
+  or NONOS a call that changes a mapping, which is a design of its own.
+- **Child processes.** `child_process` goes through `uv_spawn`, which
+  forks. On NONOS it needs a `posix_spawn` path in libuv, and reaches signed
+  capsules only.

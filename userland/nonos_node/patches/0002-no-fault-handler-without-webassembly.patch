@@ -1,0 +1,39 @@
+node: no SIGSEGV handler when V8 has no WebAssembly
+
+node installs a SIGSEGV handler at start (TrapWebAssemblyOrContinue) for
+the bounds checks of WebAssembly memory done by a fault. A V8 built
+without WebAssembly has no such memory, and NONOS sends no fault to a
+handler. With v8_enable_webassembly 0, node.gypi defines
+NODE_USE_V8_WASM_TRAP_HANDLER 0, so no handler is installed and none is
+compiled.
+
+--- a/node.gypi
++++ b/node.gypi
+@@ -122,6 +122,9 @@
+         'NODE_USE_V8_PLATFORM=0',
+       ],
+     }],
++    [ 'v8_enable_webassembly==0', {
++      'defines': [ 'NODE_USE_V8_WASM_TRAP_HANDLER=0' ],
++    }],
+     [ 'node_tag!=""', {
+       'defines': [ 'NODE_TAG="<(node_tag)"' ],
+     }],
+--- a/src/node.cc
++++ b/src/node.cc
+@@ -81,11 +81,15 @@
+ #include "../deps/v8/third_party/vtune/v8-vtune.h"
+ #endif
+ 
++// Without WebAssembly in V8 there is nothing for a SIGSEGV handler to catch,
++// and none is installed (node.gypi).
++#ifndef NODE_USE_V8_WASM_TRAP_HANDLER
+ #if defined(__APPLE__) || defined(__linux__) || defined(_WIN32)
+ #define NODE_USE_V8_WASM_TRAP_HANDLER 1
+ #else
+ #define NODE_USE_V8_WASM_TRAP_HANDLER 0
+ #endif
++#endif
+ 
+ #if NODE_USE_V8_WASM_TRAP_HANDLER
+ #if defined(_WIN32)

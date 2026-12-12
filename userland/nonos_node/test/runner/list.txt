@@ -1,0 +1,8 @@
+# The cases of run-parallel-test.sh, one of each verdict.
+pass.js
+fail.js
+code.js
+skip.js
+hang.js
+flags.js --expose-internals
+module.mjs
