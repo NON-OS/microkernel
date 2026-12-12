@@ -23,7 +23,9 @@ forge bench benchmarks/autonomy <runs> --approver <key> --models <list> --server
 
 `forge bench` writes the run of each project (its graph, its NTGE log, every exchange with a model)
 and `result.json` under `<runs>/<project>/`, then `results.jsonl`, `summary.json` and
-`summary.txt` beside them. A project counts only when its shipped package, laid out afresh with
+`summary.txt` beside them; on Tide each `result.json` also holds what Tide spent on the project
+(`spent`: waves, drafted tokens kept, memo asks and answers, question tokens read from the kept
+prompt), summed in the summary. A project counts only when its shipped package, laid out afresh with
 the sealed tests as they were sealed, passes every one of them in the box: the word of the forge
 that it shipped is not taken for it.
 

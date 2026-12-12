@@ -43,7 +43,7 @@ pub fn one(
     if !resume {
         clear(dir).map_err(|e| e.to_string())?;
     }
-    let since = Instant::now();
+    let (since, before) = (Instant::now(), llama.tide.spent());
     let order = Order {
         project: &p.name,
         prompt: &p.prompt,
@@ -68,6 +68,7 @@ pub fn one(
         tokens: 0,
         wall_s: since.elapsed().as_secs(),
         error: None,
+        spent: llama.tide.spent().since(before),
     };
     match outcome {
         Ok(o) => {

@@ -85,6 +85,7 @@ mod syntax_tests;
 mod tester_kept_tests;
 mod tester_tests;
 mod tide_cache_tests;
+mod tide_spent_tests;
 mod tide_tests;
 mod timeless_tests;
 mod tokens_tests;
