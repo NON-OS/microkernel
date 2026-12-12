@@ -18,6 +18,8 @@
 //! vocabulary, read, tokenized as ChatML, run in waves and decoded. Its
 //! answers repeat exactly for one seed, carry a receipt that names the seed,
 //! and stop within the token limit; a model with no vocabulary is refused.
+//! The question is the source of copy drafts: an answer that repeats a run
+//! of it is made in fewer waves, and is the answer it would be without.
 
 use std::fs;
 
@@ -73,4 +75,20 @@ fn a_model_without_a_vocabulary_or_a_name_is_refused() {
     }
     let other = Ask { model: "absent", ..ask(&messages, 1, 0) };
     assert!(matches!(bare.ask(&other), Err(EngineError::UnknownModel(_))));
+}
+
+#[test]
+fn an_answer_that_repeats_the_question_is_copied_in_fewer_waves() {
+    let s = Scratch::new("tide-copy");
+    let bytes = tiny_with_vocab(7);
+    let long = |m| Ask { max_tokens: 24, ..ask(m, 1, 0) };
+    let plain = [Message::user("add two numbers")];
+    let mut t = tide(&s, &bytes);
+    let alone = t.ask(&long(&plain)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(t.passes(), Some((24, 0)), "a question with no run of the answer, a wave a token");
+    let said = [Message::user(&alone.text)];
+    let mut t = tide(&s, &bytes);
+    let copied = t.ask(&long(&said)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(copied.text, alone.text, "the model makes this run whatever it is asked");
+    assert_eq!(t.passes(), Some((3, 21)), "the run is copied from the question");
 }
