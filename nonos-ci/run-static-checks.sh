@@ -692,7 +692,7 @@ unset gpu_dead_code
 # A driver that polls binds no interrupt, so it has none to unbind; it
 # must take the device off its legacy pin instead.
 for needle in 'mk_device_release' 'mk_mmio_unmap' 'mk_irq_unbind' ; do
-    if [ "${needle}" = 'mk_irq_unbind' ] && ! grep -rq 'mk_irq_bind' userland/capsule_driver_virtio_gpu/src ; then
+    if [ "${needle}" = 'mk_irq_unbind' ] && ! grep -rqE 'mk_irq_bind|irq_bind_into' userland/capsule_driver_virtio_gpu/src ; then
         if ! grep -rq 'MK_PCI_CMD_INTX_DISABLE' userland/capsule_driver_virtio_gpu/src/setup ; then
             fail_with "capsule_driver_virtio_gpu binds no interrupt and must set Interrupt Disable"
         fi
@@ -707,9 +707,9 @@ note ok "capsule_driver_virtio_gpu setup phases roll back prior broker grants"
 # Polled driver: the legacy pin is disabled in setup/pci.rs, no IRQ bind.
 if ! grep -q 'CAPSULE_REQUIRED_CAPS    := 0xB9018' userland/capsule_driver_virtio_gpu/Capsule.mk ||
    ! grep -q 'mk_device_claim' userland/capsule_driver_virtio_gpu/src/setup/claim.rs ||
-   ! grep -rq 'mk_mmio_map' userland/capsule_driver_virtio_gpu/src/setup/mmio ||
+   ! grep -rqE 'mk_mmio_map|mmio_map_into' userland/capsule_driver_virtio_gpu/src/setup/mmio ||
    ! grep -qE '\| *MK_PCI_CMD_INTX_DISABLE' userland/capsule_driver_virtio_gpu/src/setup/pci.rs ||
-   ! grep -q 'mk_dma_map' userland/capsule_driver_virtio_gpu/src/setup/dma.rs ||
+   ! grep -qE 'mk_dma_map|dma_map_into' userland/capsule_driver_virtio_gpu/src/setup/dma.rs ||
    ! grep -rq 'GPU_CFG_EVENTS_READ' userland/capsule_driver_virtio_gpu/src/constants ||
    ! grep -q 'impl Display for Gpu' userland/capsule_driver_virtio_gpu/src/display/wire.rs ||
    ! grep -rq 'spawn_driver_virtio_gpu_capsule' src/userspace/init/ ||
@@ -773,7 +773,7 @@ unset net_dead_code
 # A driver that polls binds no interrupt, so it has none to unbind; it
 # must take the device off its legacy pin instead.
 for needle in 'mk_device_release' 'mk_mmio_unmap' 'mk_irq_unbind' ; do
-    if [ "${needle}" = 'mk_irq_unbind' ] && ! grep -rq 'mk_irq_bind' userland/capsule_driver_virtio_net/src ; then
+    if [ "${needle}" = 'mk_irq_unbind' ] && ! grep -rqE 'mk_irq_bind|irq_bind_into' userland/capsule_driver_virtio_net/src ; then
         if ! grep -rq 'MK_PCI_CMD_INTX_DISABLE' userland/capsule_driver_virtio_net/src/setup ; then
             fail_with "capsule_driver_virtio_net binds no interrupt and must set Interrupt Disable"
         fi
@@ -980,9 +980,9 @@ note ok "capsule_driver_iwlwifi setup phases roll back prior broker grants"
 
 if ! grep -q 'CAPSULE_REQUIRED_CAPS    := 0xF8018' userland/capsule_driver_iwlwifi/Capsule.mk ||
    ! grep -q 'mk_device_claim' userland/capsule_driver_iwlwifi/src/setup/claim.rs ||
-   ! grep -q 'mk_mmio_map' userland/capsule_driver_iwlwifi/src/setup/mmio.rs ||
-   ! grep -q 'mk_irq_bind' userland/capsule_driver_iwlwifi/src/setup/irq.rs ||
-   ! grep -q 'mk_dma_map' userland/capsule_driver_iwlwifi/src/server/radio/grant.rs ||
+   ! grep -qE 'mk_mmio_map|mmio_map_into' userland/capsule_driver_iwlwifi/src/setup/mmio.rs ||
+   ! grep -qE 'mk_irq_bind|irq_bind_into' userland/capsule_driver_iwlwifi/src/setup/irq.rs ||
+   ! grep -qE 'mk_dma_map|dma_map_into' userland/capsule_driver_iwlwifi/src/server/radio/grant.rs ||
    ! cat userland/capsule_driver_iwlwifi/src/firmware/blob.rs userland/capsule_driver_iwlwifi/src/firmware/blob/files.rs 2>/dev/null | grep -q 'include_bytes!' ||
    ! grep -q 'pub fn gen3_blob' userland/capsule_driver_iwlwifi/src/firmware/blob.rs ||
    ! grep -q 'OP_STATUS' userland/capsule_driver_iwlwifi/src/server/control/kinds.rs ||
@@ -1053,7 +1053,7 @@ note ok "capsule_driver_i2c_pci setup phases roll back prior broker grants"
 
 if ! grep -q 'CAPSULE_REQUIRED_CAPS    := 0x38018' userland/capsule_driver_i2c_pci/Capsule.mk ||
    ! grep -q 'mk_device_claim' userland/capsule_driver_i2c_pci/src/setup/claim.rs ||
-   ! grep -q 'mk_mmio_map' userland/capsule_driver_i2c_pci/src/setup/mmio.rs ||
+   ! grep -qE 'mk_mmio_map|mmio_map_into' userland/capsule_driver_i2c_pci/src/setup/mmio.rs ||
    ! grep -q 'OP_REGISTER_SNAPSHOT' userland/capsule_driver_i2c_pci/src/protocol/ops.rs ||
    ! grep -q 'OP_TRANSFER' userland/capsule_driver_i2c_pci/src/protocol/ops.rs ||
    ! grep -q 'OP_PROBE' userland/capsule_driver_i2c_pci/src/protocol/ops.rs ||
@@ -1651,7 +1651,7 @@ else
 fi
 unset ahci_forbidden_hw
 
-if ! grep -rq 'mk_dma_map' userland/capsule_driver_ahci/src/engine ||
+if ! grep -rqE 'mk_dma_map|dma_map_into' userland/capsule_driver_ahci/src/engine ||
    ! grep -q 'Capability::Dma.bit' src/hardware/ahci_capsule/spawn.rs; then
     fail_with "capsule_driver_ahci block path must use broker DMA and request Capability::Dma"
 else
@@ -1752,7 +1752,7 @@ unset hda_forbidden_hw
 # in setup/dma.rs that every CORB/RIRB/BDL/ring grant routes through),
 # and the kernel mirror grants Capability::Dma. More than one map site
 # would spread the grant surface the broker audits.
-hda_dma_sites="$( { grep -rho 'mk_dma_map(' userland/capsule_driver_hda --include='*.rs' || true; } | wc -l | tr -d ' ')"
+hda_dma_sites="$( { grep -rhoE '(mk_dma_map|dma_map_into)\(' userland/capsule_driver_hda --include='*.rs' || true; } | wc -l | tr -d ' ')"
 if [ "${hda_dma_sites}" != "1" ] || ! grep -q 'Capability::Dma.bit' src/hardware/hda_capsule/spawn.rs; then
     fail_with "capsule_driver_hda audio path must map DMA at one audited broker site and request Capability::Dma"
 else
@@ -1887,7 +1887,7 @@ for phase_file in \
 done
 note ok "capsule_driver_nvme setup phases roll back prior broker grants"
 
-if ! grep -q 'mk_dma_map' userland/capsule_driver_nvme/src/dma/region.rs ||
+if ! grep -qE 'mk_dma_map|dma_map_into' userland/capsule_driver_nvme/src/dma/region.rs ||
    ! grep -q 'mk_dma_unmap' userland/capsule_driver_nvme/src/dma/region.rs; then
     fail_with "capsule_driver_nvme admin queue DMA must use broker map/unmap"
 else
@@ -2790,10 +2790,10 @@ elif ! grep -q 'OP_CURSOR_UPDATE' "${compositor_ops}"; then
     fail_with "${compositor_ops} must define OP_CURSOR_UPDATE"
 elif ! grep -rq 'mk_ipc_recv_from' "${compositor_runner}"; then
     fail_with "${compositor_runner} must receive via mk_ipc_recv_from"
-elif ! grep -rq 'mk_surface_attach' userland/compositor/src/setup; then
-    fail_with "compositor setup must map the primary surface via mk_surface_attach"
-elif ! grep -q 'mk_ipc_call' "${compositor_wire}"; then
-    fail_with "${compositor_wire} must drive gfx requests via mk_ipc_call"
+elif ! grep -rqE 'mk_surface_attach|surface_attach_into' userland/compositor/src/setup; then
+    fail_with "compositor setup must map the primary surface via surface_attach_into"
+elif ! grep -qw -e 'mk_ipc_call' -e 'ipc_call' "${compositor_wire}"; then
+    fail_with "${compositor_wire} must drive gfx requests via ipc_call"
 elif find userland/compositor/src -name '*.rs' -print0 2>/dev/null \
         | xargs -0 grep -lE 'nonos_surface_create|nonos_surface_present_full|nonos_surface_destroy' 2>/dev/null \
         | grep -q .; then
@@ -2864,12 +2864,12 @@ elif ! grep -q 'AccessDenied' "${ps2_cap_gate}"; then
     fail_with "${ps2_cap_gate} must return AccessDenied on denied capability"
 elif ! grep -q 'AccessDenied' "${ps2_error}"; then
     fail_with "${ps2_error} must carry AccessDenied err-name mapping"
-elif ! grep -q 'mk_ipc_recv(0' "${ps2_runner}"; then
-    fail_with "${ps2_runner} must receive requests through mk_ipc_recv"
+elif ! grep -qE '(mk_)?ipc_recv\(0' "${ps2_runner}"; then
+    fail_with "${ps2_runner} must receive requests through ipc_recv"
 elif ! grep -q 'OP_POLL_MOUSE' "${ps2_runner}"; then
     fail_with "${ps2_runner} must route OP_POLL_MOUSE in driver loop"
-elif ! grep -q 'mk_input_event_post' "${ps2_post}"; then
-    fail_with "${ps2_post} must post each key to the kernel input ring (mk_input_event_post)"
+elif ! grep -qw -e 'mk_input_event_post' -e 'input_event_post' "${ps2_post}"; then
+    fail_with "${ps2_post} must post each key to the kernel input ring (input_event_post)"
 elif grep -rq 'OP_POLL_EVENTS' userland/capsule_driver_ps2_input/src; then
     fail_with "capsule_driver_ps2_input must not serve OP_POLL_EVENTS: a ring of typed scan codes is retained input"
 else
@@ -2898,8 +2898,8 @@ elif ! grep -q 'OP_NOTIFY' "${desktop_shell_ops}"; then
     fail_with "${desktop_shell_ops} must define OP_NOTIFY"
 elif ! grep -q 'OP_SPOTLIGHT_OPEN' "${desktop_shell_ops}"; then
     fail_with "${desktop_shell_ops} must define OP_SPOTLIGHT_OPEN"
-elif ! grep -rq 'mk_ipc_recv_from(SERVICE_INBOX' userland/capsule_desktop_shell/src/server/runner; then
-    fail_with "${desktop_shell_runner} must receive on SERVICE_INBOX via mk_ipc_recv_from"
+elif ! grep -rq 'ipc_recv_from(SERVICE_INBOX' userland/capsule_desktop_shell/src/server/runner; then
+    fail_with "${desktop_shell_runner} must receive on SERVICE_INBOX via ipc_recv_from"
 elif ! grep -rq 'wallpaper_client::queue_policy' "${desktop_shell_prime}"; then
     fail_with "${desktop_shell_prime} must route wallpaper policy through the wallpaper capsule"
 elif ! grep -rq 'paint_chrome' "${desktop_shell_prime}"; then
@@ -2924,8 +2924,8 @@ if [ ! -d "${desktop_shell_prime}" ] || [ ! -f "${desktop_shell_compositor_wire}
     fail_with "missing desktop-shell compositor route source"
 elif ! grep -rq 'push_scene_submit' "${desktop_shell_prime}"; then
     fail_with "${desktop_shell_prime} must submit shell rendering through the compositor client"
-elif ! grep -rq 'mk_ipc_call' userland/capsule_desktop_shell/src/compositor_client; then
-    fail_with "${desktop_shell_compositor_wire} must route compositor requests through mk_ipc_call"
+elif ! grep -rqw -e 'mk_ipc_call' -e 'ipc_call' userland/capsule_desktop_shell/src/compositor_client; then
+    fail_with "${desktop_shell_compositor_wire} must route compositor requests through ipc_call"
 else
     note ok "desktop shell render path routes through compositor IPC"
 fi
@@ -2986,8 +2986,8 @@ elif ! grep -q 'OP_LIFECYCLE_SUBSCRIBE' "${wm_ops}"; then
     fail_with "${wm_ops} must define OP_LIFECYCLE_SUBSCRIBE"
 elif ! grep -q 'OP_WINDOW_RESIZE' "${wm_ops}"; then
     fail_with "${wm_ops} must define OP_WINDOW_RESIZE"
-elif ! grep -q 'mk_ipc_recv_from' "${wm_runner}"; then
-    fail_with "${wm_runner} must receive via mk_ipc_recv_from"
+elif ! grep -q 'ipc_recv_from(SERVICE_INBOX' "${wm_runner}"; then
+    fail_with "${wm_runner} must receive on SERVICE_INBOX via ipc_recv_from"
 else
     note ok "wm runtime owns focus z-order lifecycle resize policy in userland"
 fi
@@ -3023,9 +3023,8 @@ elif ! grep -q 'TOOLKIT_OP_ANIMATION_TICK' "${toolkit_ops}"; then
     fail_with "${toolkit_ops} must define TOOLKIT_OP_ANIMATION_TICK"
 elif grep -rqE --include='*.rs' --exclude-dir=target 'TOOLKIT_OP_(THEME_APPLY|COMPONENT_RENDER|THEME_GET)' userland; then
     fail_with "a retired toolkit op (theme apply, component render, theme get) is back"
-elif ! grep -q 'mk_ipc_recv_from' "${toolkit_runner}" ||
-     ! grep -q 'TOOLKIT_ENDPOINT' "${toolkit_runner}"; then
-    fail_with "toolkit runtime must receive on TOOLKIT_ENDPOINT via mk_ipc_recv_from"
+elif ! grep -q 'ipc_recv_from(TOOLKIT_ENDPOINT' "${toolkit_runner}"; then
+    fail_with "toolkit runtime must receive on TOOLKIT_ENDPOINT via ipc_recv_from"
 elif ! grep -q 'TOOLKIT_OP_HEALTHCHECK =>' "${toolkit_dispatch}"; then
     fail_with "${toolkit_dispatch} must route TOOLKIT_OP_HEALTHCHECK"
 elif ! grep -q 'TOOLKIT_OP_ANIMATION_TICK =>' "${toolkit_dispatch}"; then
@@ -4810,14 +4809,14 @@ fi
 unset raw_id_dirs raw_id_hits
 
 # Phase-2 import hygiene: wallpaper/proof/driver smoke capsules must
-# not import Linux-shape `_exit`/`write`/`read`/`mmap` symbols.
+# not import Linux-shape `_exit`/`write`/`read`/`mmap` symbols; a path (`read::x`) is none.
 forbidden_import_dirs='userland/capsule_wallpaper/src userland/capsule_proof_io/src userland/capsule_driver_virtio_rng/src userland/capsule_driver_virtio_blk/src userland/capsule_driver_virtio_net/src userland/capsule_driver_ps2_input/src userland/capsule_driver_xhci/src userland/capsule_driver_ahci/src userland/capsule_driver_hda/src userland/capsule_driver_nvme/src src/userspace/capsule_wallpaper src/userspace/capsule_proof_io'
 forbidden_import_hits=''
 for d in ${forbidden_import_dirs}; do
     if [ ! -d "${d}" ]; then
         continue
     fi
-    h="$(grep -rEn --include='*.rs' '^[[:space:]]*(pub[[:space:]]+)?use[[:space:]].*\b(_exit|write|read|mmap)\b' "${d}" || true)"
+    h="$(grep -rEn --include='*.rs' '^[[:space:]]*(pub[[:space:]]+)?use[[:space:]].*\b(_exit|write|read|mmap)\b([^:]|$)' "${d}" || true)"
     if [ -n "${h}" ]; then
         if [ -z "${forbidden_import_hits}" ]; then
             forbidden_import_hits="${h}"
