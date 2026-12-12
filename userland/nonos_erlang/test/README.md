@@ -68,16 +68,19 @@ give themselves (lock counting not built, a 32-bit machine, a file name
 encoding other than UTF-8). The 37 cases that fail there fail the same way
 on each run. Four are half precision floats in binaries
 (`bs_construct_SUITE/coerce_to_float` and `fp16`,
-`bs_match_misc_SUITE/t_float` and `fp16`), a defect of the build and not
-of Linux: on x86_64 configure finds `_Float16` convertible, so the emulator converts
-through `__extendhfsf2` and `__truncdfhf2`, and the builtins archive of
-NONOS_RT takes and gives the half float in a general register while clang
-passes it in an XMM register. A C program built with clang against that
-archive reads `0x3c00` as 0.000717 where 1.0 is right, and the same
-program linked with the libgcc of the build machine reads 1.0. `nonos-cc`
-links the same archive when NONOS_RT names it
-(`../../nonos_musl/nonos-cc.in:28`), so the NONOS emulator is expected to
-fail these four too. Then seven of `y2k_SUITE`, cases that read the debug
+`bs_match_misc_SUITE/t_float` and `fp16`), a defect of the builtins
+archive and not of Linux, now fixed: configure finds `_Float16`
+convertible on x86_64, so the emulator converts through `__extendhfsf2`
+and `__truncdfhf2`, and the archive NONOS_RT named took and gave the half
+float in a general register while clang passes it in `%xmm0`. The archive
+is now made by `tools/nonos_builtins/build.sh` with
+`-DCOMPILER_RT_HAS_FLOAT16`, as the CMakeLists of compiler-rt builds it,
+and `tools/nonos_builtins/test_half.py` probes it. The reference above
+was run against the archive of before; after the Erlang of `../host.sh`
+is built again against the new one, these four are expected to pass and
+the reference to read pass 2201 fail 33. `nonos-cc` links the same archive
+(`../../nonos_musl/nonos-cc.in:28`), so the same holds for the NONOS
+emulator once it is built again. Then seven of `y2k_SUITE`, cases that read the debug
 information or documentation the stage strips or a source file it does
 not carry (`edlin_expand_SUITE`, `module_info_SUITE`, `filelib_SUITE`,
 `erl_lint_SUITE`), five of `nif_SUITE` that reach a NIF through a call
