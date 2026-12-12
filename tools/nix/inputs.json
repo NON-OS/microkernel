@@ -257,6 +257,7 @@
  },
  "nonos-mk": {
   "exclude": [
+   "userland/marketplace_abi/fuzz",
    "userland/nonos_eth_rpc/fuzz",
    "userland/settle_proto/fuzz"
   ],
@@ -874,6 +875,7 @@
  },
  "userland/agent_forge_proofs": {
   "exclude": [
+   "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/tide_engine/fuzz"
   ],
@@ -2360,6 +2362,7 @@
    "nonos-attest-path/fuzz",
    "nonos-proof-bundle/fuzz",
    "userland/market_proto/fuzz",
+   "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_review/fuzz",
    "userland/toolkit/image_tests"
@@ -4421,6 +4424,7 @@
  },
  "userland/capsule_keyring": {
   "exclude": [
+   "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/templates/rust"
   ],
   "include": [
@@ -4677,6 +4681,7 @@
  "userland/capsule_market": {
   "exclude": [
    "userland/market_proto/fuzz",
+   "userland/marketplace_abi/fuzz",
    "userland/nonos_eth_rpc/fuzz",
    "userland/nonos_review/fuzz",
    "userland/settle_proto/fuzz",
@@ -5040,6 +5045,7 @@
  },
  "userland/capsule_nox_settle": {
   "exclude": [
+   "userland/marketplace_abi/fuzz",
    "userland/nonos_eth_rpc/fuzz",
    "userland/nonos_nox_meter/fuzz",
    "userland/settle_proto/fuzz"
@@ -5149,6 +5155,7 @@
  "userland/capsule_payment": {
   "exclude": [
    "userland/market_proto/fuzz",
+   "userland/marketplace_abi/fuzz",
    "userland/nonos_eth_rpc/fuzz",
    "userland/nonos_nox_meter/fuzz",
    "userland/settle_proto/fuzz"
@@ -5770,6 +5777,7 @@
   "exclude": [
    "nonos-attest-path/fuzz",
    "userland/market_proto/fuzz",
+   "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_git/fuzz",
    "userland/toolkit/image_tests"
@@ -6045,6 +6053,7 @@
  "userland/capsule_wallet_nonos": {
   "exclude": [
    "userland/market_proto/fuzz",
+   "userland/marketplace_abi/fuzz",
    "userland/nonos_eth_rpc/fuzz",
    "userland/settle_proto/fuzz",
    "userland/toolkit/image_tests"
@@ -6624,6 +6633,7 @@
   "exclude": [
    "nonos-attest-path/fuzz",
    "userland/market_proto/fuzz",
+   "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_git/fuzz",
    "userland/nonos_review/fuzz",
@@ -7125,6 +7135,7 @@
  },
  "userland/devkey_proofs": {
   "exclude": [
+   "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/templates/rust"
   ],
   "include": [
@@ -9139,6 +9150,7 @@
   "exclude": [
    "userland/city_agora/fuzz",
    "userland/market_proto/fuzz",
+   "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_review/fuzz",
    "userland/toolkit/image_tests"
@@ -9348,7 +9360,9 @@
   "signed": []
  },
  "userland/marketplace_abi": {
-  "exclude": [],
+  "exclude": [
+   "userland/marketplace_abi/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/marketplace_abi",
@@ -9976,6 +9990,7 @@
  },
  "userland/nonos_dev_listing": {
   "exclude": [
+   "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/templates/rust"
   ],
   "include": [
@@ -10022,6 +10037,7 @@
  "userland/nonos_dev_release_check": {
   "exclude": [
    "nonos-attest-path/fuzz",
+   "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/templates/rust"
   ],
   "include": [
@@ -10334,6 +10350,7 @@
  },
  "userland/nonos_nox_chunks": {
   "exclude": [
+   "userland/marketplace_abi/fuzz",
    "userland/nonos_eth_rpc/fuzz",
    "userland/settle_proto/fuzz"
   ],
@@ -10370,6 +10387,7 @@
  },
  "userland/nonos_nox_meter": {
   "exclude": [
+   "userland/marketplace_abi/fuzz",
    "userland/nonos_eth_rpc/fuzz",
    "userland/nonos_nox_meter/fuzz",
    "userland/settle_proto/fuzz"
@@ -10404,7 +10422,9 @@
   "signed": []
  },
  "userland/nonos_nox_work": {
-  "exclude": [],
+  "exclude": [
+   "userland/marketplace_abi/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/marketplace_abi",
@@ -11177,6 +11197,7 @@
  },
  "userland/payment_proofs": {
   "exclude": [
+   "userland/marketplace_abi/fuzz",
    "userland/nonos_eth_rpc/fuzz",
    "userland/nonos_nox_meter/fuzz",
    "userland/settle_proto/fuzz"
@@ -14344,6 +14365,7 @@
  "userland/wallet_proofs": {
   "exclude": [
    "userland/market_proto/fuzz",
+   "userland/marketplace_abi/fuzz",
    "userland/nonos_eth_rpc/fuzz",
    "userland/settle_proto/fuzz",
    "userland/toolkit/image_tests"
