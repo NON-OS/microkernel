@@ -10,7 +10,8 @@ use super::spec::ToolCapsule;
 use alloc::vec::Vec;
 
 /// Add the language test programs this build enables, as `dev_tools::push`
-/// adds the other development tools.
+/// adds the other development tools, each asking for Debug as a test tool
+/// of `dev_tools::push` does.
 pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
     tools.extend([
         // ruby-test, the CRuby tests on the NONOS C library (userland/capsule_ruby_test).
@@ -21,7 +22,8 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             "endpoint.tool.ruby-test.reply",
             5249,
             "../../../target/upstream-ruby-test/bin/ruby-test",
-            "ruby-test"
+            "ruby-test",
+            super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
         ),
         // perl-test, the Perl tests on the NONOS C library (userland/capsule_perl_test).
         #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-perl-test"))]
@@ -31,7 +33,8 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             "endpoint.tool.perl-test.reply",
             5251,
             "../../../target/upstream-perl-test/bin/perl-test",
-            "perl-test"
+            "perl-test",
+            super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
         ),
         // php-test, the PHP tests on the NONOS C library (userland/capsule_php_test).
         #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-php-test"))]
@@ -41,7 +44,8 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             "endpoint.tool.php-test.reply",
             5253,
             "../../../target/upstream-php-test/bin/php-test",
-            "php-test"
+            "php-test",
+            super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
         ),
         // ocaml-test, the OCaml tests on the NONOS C library (userland/capsule_ocaml_test).
         #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-ocaml-test"))]
@@ -51,7 +55,8 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             "endpoint.tool.ocaml-test.reply",
             5255,
             "../../../target/upstream-ocaml-test/bin/ocaml-test",
-            "ocaml-test"
+            "ocaml-test",
+            super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
         ),
     ]);
 }
