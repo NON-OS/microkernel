@@ -48,6 +48,7 @@ pub(crate) const TOOLS: &[(&[u8], &[u8], &[u8])] = &[
     (b"ruby-test", b"ruby-test [N | resume]", b"the CRuby tests, one line per case"),
     (b"perl-test", b"perl-test [N | resume]", b"the Perl tests, one line per file"),
     (b"php-test", b"php-test [N | resume]", b"the PHP tests, one line per file"),
+    (b"ocaml-test", b"ocaml-test [N | resume]", b"the OCaml tests, one line per file"),
     (
         b"recon-probe",
         b"recon-probe --scope FILE [--esegui] [--conferma] [--json] TARGET...",

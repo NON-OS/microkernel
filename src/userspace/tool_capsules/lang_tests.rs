@@ -1,0 +1,57 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//! The test programs of the language runtimes on the NONOS C library that a
+//! development image carries and a release image never names.
+
+extern crate alloc;
+use super::spec::ToolCapsule;
+use alloc::vec::Vec;
+
+/// Add the language test programs this build enables, as `dev_tools::push`
+/// adds the other development tools.
+pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
+    tools.extend([
+        // ruby-test, the CRuby tests on the NONOS C library (userland/capsule_ruby_test).
+        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-ruby-test"))]
+        tool_capsule!(
+            "tool.ruby-test",
+            5248,
+            "endpoint.tool.ruby-test.reply",
+            5249,
+            "../../../target/upstream-ruby-test/bin/ruby-test",
+            "ruby-test"
+        ),
+        // perl-test, the Perl tests on the NONOS C library (userland/capsule_perl_test).
+        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-perl-test"))]
+        tool_capsule!(
+            "tool.perl-test",
+            5250,
+            "endpoint.tool.perl-test.reply",
+            5251,
+            "../../../target/upstream-perl-test/bin/perl-test",
+            "perl-test"
+        ),
+        // php-test, the PHP tests on the NONOS C library (userland/capsule_php_test).
+        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-php-test"))]
+        tool_capsule!(
+            "tool.php-test",
+            5252,
+            "endpoint.tool.php-test.reply",
+            5253,
+            "../../../target/upstream-php-test/bin/php-test",
+            "php-test"
+        ),
+        // ocaml-test, the OCaml tests on the NONOS C library (userland/capsule_ocaml_test).
+        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-ocaml-test"))]
+        tool_capsule!(
+            "tool.ocaml-test",
+            5254,
+            "endpoint.tool.ocaml-test.reply",
+            5255,
+            "../../../target/upstream-ocaml-test/bin/ocaml-test",
+            "ocaml-test"
+        ),
+    ]);
+}

@@ -1,0 +1,16 @@
+# The arguments of configure for the cross compiler of build.sh, one a line.
+# NONOS has no shared object and no dynamic loader: no natdynlink, no
+# shared stub library, every program one static PIE.
+--disable-shared
+# Tools of the build machine NONOS does not need: the documentation tool,
+# the bytecode debugger (it starts the program it debugs as a process of
+# its own) and the test driver of the release (it starts each test as a
+# process; ocaml-test runs the tests in one program instead).
+--disable-ocamldoc
+--disable-ocamldebug
+--disable-ocamltest
+# No compressed marshalling: zstd is not built for NONOS.
+--without-zstd
+# One runtime: the debug and instrumented variants are not carried.
+--disable-debug-runtime
+--disable-instrumented-runtime

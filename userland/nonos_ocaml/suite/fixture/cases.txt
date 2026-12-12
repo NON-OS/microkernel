@@ -1,0 +1,11 @@
+# The cases of check.sh, in the format of ../cases.txt.
+skip basic/z_left.ml a skip of the list, said on the first run
+run basic/a_pass.ml
+run basic/b_differs.ml
+run basic/c_exit.ml
+run basic/d_raise.ml
+run basic/e_at_exit.ml
+run basic/f_stdin.ml
+run basic/g_state.ml
+run basic/h_after.ml
+run basic/i_ends.ml

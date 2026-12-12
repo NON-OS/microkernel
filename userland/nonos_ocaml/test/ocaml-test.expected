@@ -1,0 +1,412 @@
+SKIP basic/opt_variants.ml: its test block asks for more than a run: `unset DOES_NOT_EXIST`
+SKIP basic/patmatch_for_multiple.ml: its test block asks for more than a run: the flag -drawlambda
+SKIP basic/patmatch_incoherence.ml: its test block asks for more than a run: `expect`
+SKIP basic/patmatch_split_no_or.ml: its test block asks for more than a run: the flag -nostdlib
+SKIP basic/pr7253.ml: sets the handler of an uncaught exception of the program, which outlives a case
+SKIP basic/switch_opts.ml: prints its own file, module path or backtrace, which the wrapping changes
+SKIP basic/unit_naming.ml: its test block asks for more than a run: `modules = "camlCase.ml"`
+SKIP basic-io/wc.ml: its test block asks for more than a run: `arguments = "wc.ml"`
+SKIP basic-io-2/io.ml: its test block asks for more than a run: `arguments = "io.ml"`
+SKIP basic-manyargs/manyargs.ml: its test block asks for more than a run: `modules = "manyargsprim.c"`
+SKIP basic-modules/anonymous.ml: its test block asks for more than a run: the flag -c
+SKIP basic-modules/main.ml: its test block asks for more than a run: `modules = "offset.ml pr6726.ml pr7427.ml`
+SKIP basic-modules/recursive_module_evaluation_errors.ml: its test block asks for more than a run: `expect`
+SKIP basic-more/pr15185.ml: its test block asks for more than a run: bytecode alone
+SKIP basic-more/safer_matching.ml: its test block asks for more than a run: the flag -safer-matching
+SKIP basic-private/tlength.ml: its test block asks for more than a run: `modules = "length.ml"`
+SKIP effect-syntax/error_messages.ml: its test block asks for more than a run: `expect`
+SKIP effect-syntax/when_test.ml: its test block asks for more than a run: `toplevel`
+SKIP effects/backtrace.ml: its test block asks for more than a run: `ocamlrunparam += ",b=1"`
+SKIP effects/issue479.ml: its test block asks for more than a run: `toplevel`
+SKIP effects/reperform.ml: prints the path of its own exception, which the wrapping changes
+SKIP effects/unhandled_effects.ml: its test block asks for more than a run: `set OCAMLRUNPARAM = "s32"`
+SKIP effects/unhandled_unlinked.ml: its test block asks for more than a run: `exit_status = "2"`
+SKIP float-unboxing/float_subst_boxed_number.ml: its test block asks for more than a run: `include config`
+SKIP generalized-open/accepted_expect.ml: its test block asks for more than a run: `expect`
+SKIP generalized-open/clambda_optim.ml: its test block asks for more than a run: `compile_only = "true"`
+SKIP generalized-open/expansiveness.ml: its test block asks for more than a run: `expect`
+SKIP generalized-open/funct_body.ml: its test block asks for more than a run: `setup-ocamlc.byte-build-env`
+SKIP generalized-open/gpr1506.ml: its test block asks for more than a run: `expect`
+SKIP generalized-open/pr10048.ml: its test block asks for more than a run: `expect`
+SKIP generalized-open/shadowing.ml: its test block asks for more than a run: `setup-ocamlc.byte-build-env`
+SKIP int64-unboxing/test.ml: its test block asks for more than a run: `modules = "stubs.c"`
+SKIP lib-arg/test_rest_all.ml: its test block asks for more than a run: `expect`
+SKIP lib-arg/testarg.ml: opens files of its test directory, not carried
+SKIP lib-array/test_array.ml: its test block asks for more than a run: `expect`
+SKIP lib-array/test_iarray.ml: its test block asks for more than a run: `expect`
+SKIP lib-bigarray/bigarrays.ml: opens files of its test directory, not carried
+SKIP lib-bigarray/subarraystub.ml: its test block asks for more than a run: `modules = "subarraycstub.c"`
+SKIP lib-digest/blake2b_self_test.ml: its test block asks for more than a run: `modules = "blake2b_self_test_stubs.c"`
+SKIP lib-digest/digests.ml: opens files of its test directory, not carried
+SKIP lib-digest/md5.ml: reads its own arguments or program name
+SKIP lib-either/test.ml: its test block asks for more than a run: `expect`
+SKIP lib-filename/null.ml: opens files of its test directory, not carried
+SKIP lib-filename/quotecommand.ml: its test block asks for more than a run: `readonly_files = "myecho.ml"`
+SKIP lib-filename/temp.ml: opens files of its test directory, not carried
+SKIP lib-filename/windows.ml: its test block asks for more than a run: `target-windows`
+SKIP lib-floatarray/floatarray.ml: opens files of its test directory, not carried
+SKIP lib-format/breaks.ml: its test block asks for more than a run: `expect`
+SKIP lib-format/format_text.ml: its test block asks for more than a run: `expect`
+SKIP lib-format/unicode.ml: its test block asks for more than a run: `flags = "-I $`
+SKIP lib-hashtbl/htbl.ml: opens files of its test directory, not carried
+SKIP lib-lazy/test-mutexed.ml: its test block asks for more than a run: `shared-libraries`
+SKIP lib-lazy/test.ml: its test block asks for more than a run: `expect`
+SKIP lib-marshal/compressed.ml: its test block asks for more than a run: `include ocamlcommon`
+SKIP lib-marshal/fuzzy.ml: its test block asks for more than a run: `arguments = "-n 10000"`
+SKIP lib-marshal/intern_final.ml: opens files of its test directory, not carried
+SKIP lib-marshal/intext.ml: its test block asks for more than a run: `modules = "intextaux.c"`
+SKIP lib-marshal/intext_par.ml: its test block asks for more than a run: `modules = "intextaux_par.c"`
+SKIP lib-random/parallel.ml: its test block asks for more than a run: `include unix`
+SKIP lib-scanf/tscanf.ml: opens files of its test directory, not carried
+SKIP lib-sys/opaque.ml: counts the words its code allocates, which the functor around it changes
+SKIP lib-sys/rename.ml: opens files of its test directory, not carried
+SKIP lib-sys/signal.ml: its test block asks for more than a run: `include unix`
+SKIP lib-systhreads/eintr.ml: starts a process or calls the unix library
+SKIP lib-systhreads/multicore_lifecycle.ml: starts a process or calls the unix library
+SKIP lib-systhreads/test_c_thread_register.ml: its test block asks for more than a run: `modules = "test_c_thread_register_cstubs`
+SKIP lib-systhreads/testfork.ml: its test block asks for more than a run: `not-bsd`
+SKIP lib-systhreads/testfork2.ml: its test block asks for more than a run: `not-bsd`
+SKIP lib-systhreads/threadsigmask.ml: starts a process or calls the unix library
+SKIP memory-model/forbidden.ml: its test block asks for more than a run: `modules = "opt.ml barrier.ml hist.ml sha`
+SKIP memory-model/publish.ml: its test block asks for more than a run: `modules = "opt.ml barrier.ml hist.ml sha`
+SKIP misc/bdd.ml: reads its own arguments or program name
+SKIP misc/exotic.ml: its test block asks for more than a run: `flags = "-I $`
+SKIP misc/fib.ml: reads its own arguments or program name
+SKIP misc/pr7168.ml: its test block asks for more than a run: `ocamlrunparam += "l=100000"`
+SKIP misc/sorts.ml: reads its own arguments or program name
+SKIP misc/stable_matching_test.ml: its test block asks for more than a run: `include ocamlcommon`
+SKIP misc-kb/kbmain.ml: its test block asks for more than a run: `modules = "terms.ml equations.ml orderin`
+SKIP parallel/backup_thread.ml: its test block asks for more than a run: `include unix`
+SKIP parallel/backup_thread_pipe.ml: its test block asks for more than a run: `include unix`
+SKIP parallel/catch_break.ml: starts a process or calls the unix library
+SKIP parallel/domain_parallel_spawn_burn.ml: its test block asks for more than a run: `include unix`
+SKIP parallel/domain_parallel_spawn_burn_gc_set.ml: its test block asks for more than a run: `include unix`
+SKIP parallel/domain_serial_spawn_burn.ml: its test block asks for more than a run: `include unix`
+SKIP parallel/fib_threads.ml: reads its own arguments or program name
+SKIP parallel/fiber_migration.ml: its test block asks for more than a run: `multicore`
+SKIP parallel/major_gc_wait_backup.ml: its test block asks for more than a run: `include unix`
+SKIP parallel/max_domains1.ml: its test block asks for more than a run: `ocamlrunparam += ",d=1"`
+SKIP parallel/max_domains2.ml: its test block asks for more than a run: `ocamlrunparam += ",d=129"`
+SKIP parallel/mctest.ml: its test block asks for more than a run: `include unix`
+SKIP parallel/multicore_systhreads.ml: starts a process or calls the unix library
+SKIP parallel/pingpong.ml: its test block asks for more than a run: `multicore`
+SKIP parallel/poll.ml: its test block asks for more than a run: `include unix`
+SKIP parallel/recommended_domain_count.ml: its test block asks for more than a run: `modules = "recommended_domain_count_cstu`
+SKIP parallel/recommended_domain_count_unix.ml: its test block asks for more than a run: `include unix`
+SKIP parallel/test_c_thread_register.ml: its test block asks for more than a run: `modules = "test_c_thread_register_cstubs`
+SKIP prim-revapply/revapply.ml: its test block asks for more than a run: `expect`
+SKIP statmemprof/bigarray.ml: its test block asks for more than a run: `modules = "bigarray_stubs.c"`
+SKIP statmemprof/blocking_in_callback.ml: starts a process or calls the unix library
+SKIP statmemprof/callstacks.ml: its test block asks for more than a run: `reference = "$`
+SKIP statmemprof/comballoc.ml: its test block asks for more than a run: `reference = "$`
+SKIP statmemprof/exception_comballoc.ml: counts the words its code allocates, which the functor around it changes
+SKIP statmemprof/lists_in_minor.ml: its test block asks for more than a run: `reason = "port stat-mem-prof : https://g`
+SKIP statmemprof/minor_no_postpone.ml: its test block asks for more than a run: `modules = "minor_no_postpone_stub.c"`
+SKIP statmemprof/moved_while_blocking.ml: starts a process or calls the unix library
+SKIP statmemprof/restart.ml: prints the number of a domain, which counts the domains of the cases before it
+SKIP statmemprof/user_data_regression.ml: its test block asks for more than a run: `modules = "user_data_regression_stub.c"`
+SKIP syntactic-arity/alloc.ml: its test block asks for more than a run: `setup-ocamlopt.byte-build-env`
+SKIP syntactic-arity/max_arity.ml: its test block asks for more than a run: `setup-ocamlopt.byte-build-env`
+SKIP syntactic-arity/measure_arity.ml: its test block asks for more than a run: `expect`
+SKIP syntactic-arity/measure_runtime_arity.ml: its test block asks for more than a run: `setup-ocamlopt.byte-build-env`
+SKIP syntactic-arity/syntactic_arity.ml: prints its own file, module path or backtrace, which the wrapping changes
+SKIP syntactic-arity/warnings.ml: its test block asks for more than a run: `expect`
+SKIP tmc/ambiguities.ml: its test block asks for more than a run: `expect`
+SKIP tmc/other_features.ml: its test block asks for more than a run: `expect`
+SKIP tmc/readable_output.ml: its test block asks for more than a run: the flag -dlambda
+SKIP tmc/semantic.ml: its test block asks for more than a run: bytecode alone
+SKIP tmc/stack_space.ml: its test block asks for more than a run: `setup-ocamlc.byte-build-env`
+SKIP tmc/usage_warnings.ml: its test block asks for more than a run: `expect`
+SKIP translprim/array_spec.ml: its test block asks for more than a run: `setup-ocamlc.byte-build-env`
+SKIP translprim/comparison_table.ml: its test block asks for more than a run: `setup-ocamlc.byte-build-env`
+SKIP translprim/locs.ml: prints its own file, module path or backtrace, which the wrapping changes
+SKIP translprim/module_coercion.ml: its test block asks for more than a run: `setup-ocamlc.byte-build-env`
+SKIP translprim/ref_spec.ml: its test block asks for more than a run: `setup-ocamlc.byte-build-env`
+SKIP weak-ephe-final/finaliser_handover.ml: reads its own arguments or program name
+SKIP weak-ephe-final/weaktest.ml: reads its own arguments or program name
+PASS array-functions/test.ml
+PASS array-functions/test_iarray.ml
+PASS basic/arrays.ml
+PASS basic/bigints.ml
+PASS basic/boxedints.ml
+PASS basic/divint.ml
+PASS basic/equality.ml
+PASS basic/eval_order_1.ml
+PASS basic/eval_order_2.ml
+PASS basic/eval_order_3.ml
+PASS basic/eval_order_4.ml
+PASS basic/eval_order_6.ml
+PASS basic/eval_order_7.ml
+PASS basic/eval_order_8.ml
+PASS basic/eval_order_9.ml
+PASS basic/eval_order_pr10283.ml
+PASS basic/float.ml
+PASS basic/float_physical_equality.ml
+PASS basic/includestruct.ml
+PASS basic/localexn.ml
+PASS basic/localfunction.ml
+PASS basic/maps.ml
+PASS basic/min_int.ml
+PASS basic/objects.ml
+PASS basic/patmatch.ml
+PASS basic/pr7533.ml
+PASS basic/pr7657.ml
+PASS basic/recvalues.ml
+PASS basic/sets.ml
+PASS basic/stringmatch.ml
+PASS basic/tailcalls.ml
+PASS basic/trigraph.ml
+PASS basic/tuple_match.ml
+PASS basic/zero_divided_by_n.ml
+PASS basic-float/float_compare.ml
+PASS basic-float/float_literals.ml
+PASS basic-float/tfloat_hex.ml
+PASS basic-float/tfloat_record.ml
+PASS basic-float/zero_sized_float_arrays.ml
+PASS basic-modules/pr11186.ml
+PASS basic-modules/recursive_module_init.ml
+PASS basic-more/bounds.ml
+PASS basic-more/div_by_zero.ml
+PASS basic-more/function_in_ref.ml
+PASS basic-more/if_in_if.ml
+PASS basic-more/labels_evaluation_order.ml
+PASS basic-more/morematch.ml
+PASS basic-more/opaque_prim.ml
+PASS basic-more/pr10294.ml
+PASS basic-more/pr10338.ml
+PASS basic-more/pr1271.ml
+PASS basic-more/pr2719.ml
+PASS basic-more/pr6216.ml
+PASS basic-more/pr7683.ml
+PASS basic-more/record_evaluation_order.ml
+PASS basic-more/robustmatch.ml
+PASS basic-more/sequential_and_or.ml
+PASS basic-more/simplif_under_lambda.ml
+PASS basic-more/structural_constants.ml
+PASS basic-more/tbuffer.ml
+PASS basic-more/top_level_patterns.ml
+PASS basic-more/tprintf.ml
+PASS compaction/test_compact_full.ml
+PASS compaction/test_compact_manydomains.ml
+PASS compaction/test_freelist_free.ml
+PASS effect-syntax/coroutines.ml
+PASS effect-syntax/iterators.ml
+PASS effect-syntax/resume_exn.ml
+PASS effect-syntax/shallow2deep.ml
+PASS effect-syntax/test1.ml
+PASS effect-syntax/test10.ml
+PASS effect-syntax/test11.ml
+PASS effect-syntax/test2.ml
+PASS effect-syntax/test3.ml
+PASS effect-syntax/test4.ml
+PASS effect-syntax/test5.ml
+PASS effect-syntax/test6.ml
+PASS effect-syntax/tutorial.ml
+PASS effects/cmphash.ml
+PASS effects/evenodd.ml
+PASS effects/manylive.ml
+PASS effects/marshal.ml
+PASS effects/overflow.ml
+PASS effects/partial.ml
+PASS effects/sched.ml
+PASS effects/shallow_state.ml
+PASS effects/shallow_state_io.ml
+PASS effects/test1.ml
+PASS effects/test10.ml
+PASS effects/test11.ml
+PASS effects/test2.ml
+PASS effects/test3.ml
+PASS effects/test4.ml
+PASS effects/test5.ml
+PASS effects/test6.ml
+PASS effects/test_lazy.ml
+PASS effects/used_cont.ml
+PASS exotic-syntax/exotic.ml
+PASS extension-constructor/test.ml
+PASS float-unboxing/bug13448.ml
+PASS float-unboxing/bug13448bis.ml
+PASS float-unboxing/unbox_under_assign.ml
+PASS fma/fma.ml
+PASS generalized-open/accepted_batch.ml
+PASS lazy/lazy1.ml
+PASS lazy/lazy10.ml
+PASS lazy/lazy2.ml
+PASS lazy/lazy3.ml
+PASS lazy/lazy4.ml
+PASS lazy/lazy5.ml
+PASS lazy/lazy6.ml
+PASS lazy/lazy7.ml
+PASS lazy/lazy8.ml
+PASS lazy/lazy9.ml
+PASS lazy/minor_major_force.ml
+PASS letrec-compilation/backreferences.ml
+PASS letrec-compilation/class_1.ml
+PASS letrec-compilation/class_2.ml
+PASS letrec-compilation/evaluation_order_1.ml
+PASS letrec-compilation/evaluation_order_2.ml
+PASS letrec-compilation/evaluation_order_3.ml
+PASS letrec-compilation/float_block_1.ml
+PASS letrec-compilation/generic_array.ml
+PASS letrec-compilation/labels.ml
+PASS letrec-compilation/lazy_.ml
+PASS letrec-compilation/lists.ml
+PASS letrec-compilation/mixing_value_closures_1.ml
+PASS letrec-compilation/mixing_value_closures_2.ml
+PASS letrec-compilation/mutual_functions.ml
+PASS letrec-compilation/nested.ml
+PASS letrec-compilation/nested2.ml
+PASS letrec-compilation/pr12153_miscompilation_of_recursive_atoms.ml
+PASS letrec-compilation/pr4989.ml
+PASS letrec-compilation/pr8681.ml
+PASS letrec-compilation/record_with.ml
+PASS letrec-compilation/ref.ml
+PASS lib-arg/testerror.ml
+PASS lib-atomic/test_atomic.ml
+PASS lib-bigarray/change_layout.ml
+PASS lib-bigarray/fftba.ml
+PASS lib-bigarray/pr5115.ml
+PASS lib-bigarray/reshape_overflow.ml
+PASS lib-bigarray/specialized.ml
+PASS lib-bigarray/weak_bigarray.ml
+PASS lib-bool/test.ml
+PASS lib-buffer/test.ml
+PASS lib-bytes/binary.ml
+PASS lib-bytes/test_bytes.ml
+PASS lib-bytes-utf/test.ml
+PASS lib-char/test.ml
+PASS lib-domain/DLS_thread_safety.ml
+PASS lib-dynarray/heap_sort.ml
+PASS lib-dynarray/test.ml
+PASS lib-filename/extension.ml
+PASS lib-filename/suffix.ml
+PASS lib-float/test.ml
+PASS lib-format/domains.ml
+PASS lib-format/mc_pr586_par.ml
+PASS lib-format/mc_pr586_par2.ml
+PASS lib-format/pp_print_custom_break.ml
+PASS lib-format/pr6824.ml
+PASS lib-format/print_array.ml
+PASS lib-format/print_if_newline.ml
+PASS lib-format/print_seq.ml
+PASS lib-format/tformat.ml
+PASS lib-format/tlprintf.ml
+PASS lib-fun/test.ml
+PASS lib-hashtbl/compatibility.ml
+PASS lib-hashtbl/hfun.ml
+PASS lib-int/test.ml
+PASS lib-int32/test.ml
+PASS lib-int64/issue9460.ml
+PASS lib-int64/test.ml
+PASS lib-list/test.ml
+PASS lib-marshal/marshal_bigarray.ml
+PASS lib-nativeint/test.ml
+PASS lib-obj/new_obj.ml
+PASS lib-obj/reachable_words.ml
+PASS lib-obj/reachable_words_bug.ml
+PASS lib-obj/with_tag.ml
+PASS lib-option/test.ml
+PASS lib-pair/test.ml
+PASS lib-pqueue/test.ml
+PASS lib-printf/pr6534.ml
+PASS lib-printf/pr6938.ml
+PASS lib-printf/tlprintf.ml
+PASS lib-printf/tprintf.ml
+PASS lib-queue/test.ml
+PASS lib-random/chi2.ml
+PASS lib-random/compat_32_64.ml
+PASS lib-random/defaultinit.ml
+PASS lib-random/selfinit.ml
+PASS lib-random/testvectors.ml
+PASS lib-result/test.ml
+PASS lib-seq/test.ml
+PASS lib-set/testmap.ml
+PASS lib-set/testset.ml
+PASS lib-stack/test.ml
+PASS lib-stdlabels/test_stdlabels.ml
+PASS lib-string/binary.ml
+PASS lib-string/test_string.ml
+PASS lib-sync/prodcons.ml
+PASS lib-sync/trylock.ml
+PASS lib-sync/trylock2.ml
+PASS lib-sys/immediate64.ml
+PASS lib-systhreads/boundscheck.ml
+PASS lib-systhreads/testpreempt.ml
+PASS lib-systhreads/testyield.ml
+PASS lib-uchar/test.ml
+PASS local-functions/non_local.ml
+PASS local-functions/tupled.ml
+PASS local-functions/tupled2.ml
+PASS match-exception/allocation.ml
+PASS match-exception/exception_propagation.ml
+PASS match-exception/identifier_sharing.ml
+PASS match-exception/match_failure.ml
+PASS match-exception/nested_handlers.ml
+PASS match-exception/raise_from_success_continuation.ml
+PASS match-exception/streams.ml
+PASS match-exception/tail_calls.ml
+PASS misc/boyer.ml
+PASS misc/darkening_work.ml
+PASS misc/gc_mark_stack_overflow.ml
+PASS misc/gctweaks.ml
+PASS misc/gcwords.ml
+PASS misc/gpr1370.ml
+PASS misc/hamming.ml
+PASS misc/nucleic.ml
+PASS misc/sieve.ml
+PASS misc/sort_sub.ml
+PASS misc/takc.ml
+PASS misc/taku.ml
+PASS misc-unsafe/almabench.ml
+PASS misc-unsafe/fft.ml
+PASS misc-unsafe/quicksort.ml
+PASS misc-unsafe/soli.ml
+PASS parallel/atomics.ml
+PASS parallel/churn.ml
+PASS parallel/constpromote.ml
+PASS parallel/deadcont.ml
+PASS parallel/domain_dls.ml
+PASS parallel/domain_dls2.ml
+PASS parallel/domain_id.ml
+PASS parallel/join.ml
+PASS parallel/prodcons_domains.ml
+PASS parallel/tak.ml
+PASS parallel/test_issue_11094.ml
+PASS prim-bigstring/bigstring_access.ml
+PASS prim-bigstring/string_access.ml
+PASS prim-bswap/bswap.ml
+PASS prim-revapply/apply.ml
+PASS runtime-objects/Tests.ml
+PASS runtime-objects/toplevel_lets.ml
+PASS statmemprof/alloc_counts.ml
+PASS statmemprof/arrays_in_major.ml
+PASS statmemprof/arrays_in_minor.ml
+PASS statmemprof/custom.ml
+PASS statmemprof/discard_in_callback.ml
+PASS statmemprof/exception_callback.ml
+PASS statmemprof/exception_callback_minor.ml
+PASS statmemprof/intern.ml
+PASS statmemprof/minor_heap_edge.ml
+PASS statmemprof/start_stop.ml
+PASS statmemprof/stop_start_in_callback.ml
+PASS statmemprof/thread_exit_in_callback.ml
+PASS tmc/partial_application.ml
+PASS tmc/shortcut.ml
+PASS tmc/try_with.ml
+PASS tmc/tupled_function.ml
+PASS tmc/tupled_function_calls.ml
+PASS translprim/comparison_optim.ml
+PASS translprim/sendcache.ml
+PASS weak-ephe-final/ephe_custom.ml
+PASS weak-ephe-final/ephe_infix.ml
+PASS weak-ephe-final/ephetest.ml
+PASS weak-ephe-final/ephetest2.ml
+PASS weak-ephe-final/ephetest3.ml
+PASS weak-ephe-final/ephetest_par.ml
+PASS weak-ephe-final/finaliser.ml
+PASS weak-ephe-final/finaliser2.ml
+PASS weak-ephe-final/pr12001.ml
+PASS weak-ephe-final/weak_array_par.ml
+PASS weak-ephe-final/weaklifetime.ml
+PASS weak-ephe-final/weaklifetime2.ml
+PASS weak-ephe-final/weaktest_par_load.ml
+SUMMARY total 411 pass 285 fail 0 crash 0 timeout 0 skip 126

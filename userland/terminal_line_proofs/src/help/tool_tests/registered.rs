@@ -1,6 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! Every tool the terminal offers, and every one the nox index names, is one the image runs.
 
+use super::lists::dev_lists;
 use crate::help_rows::tool_table;
 
 /*
@@ -18,7 +19,7 @@ fn every_tool_the_terminal_offers_is_registered() {
     let kernel = include_str!("../../../../../src/userspace/tool_capsules/registry.rs");
     let first_party_list =
         include_str!("../../../../../src/userspace/tool_capsules/first_party.rs");
-    let dev = include_str!("../../../../../src/userspace/tool_capsules/dev_tools.rs");
+    let dev = dev_lists();
     let registered: Vec<&str> = apps
         .lines()
         .filter(|l| !l.trim_start().starts_with('#'))
@@ -70,7 +71,7 @@ fn every_tool_the_terminal_offers_is_registered() {
 /// booted run of it prints no verdict at all.
 #[test]
 fn every_tool_a_development_image_registers_is_offered() {
-    let dev = include_str!("../../../../../src/userspace/tool_capsules/dev_tools.rs");
+    let dev = dev_lists();
     let services: Vec<String> =
         tool_table().into_iter().map(|(_, service)| String::from_utf8(service).unwrap()).collect();
     let names: Vec<&str> = dev

@@ -21,8 +21,9 @@ argument (userland/nonos_musl/test/runner.c, the runner of both), as do
 zig-std (userland/nonos_zig/std/runner.zig), lua, whose program is
 lua-test (userland/nonos_lua/suite/runner.c), ruby, whose program is
 ruby-test (userland/nonos_ruby/suite/driver.rb), perl, whose program is
-perl-test (userland/nonos_perl/suite/runner.c), and php, whose program is
-php-test (userland/nonos_php/suite/runner.c). CPython regrtest keeps its
+perl-test (userland/nonos_perl/suite/runner.c), php, whose program is
+php-test (userland/nonos_php/suite/runner.c), and ocaml, whose program is
+ocaml-test (userland/nonos_ocaml/suite/runner.c). CPython regrtest keeps its
 place in /tmp/regrtest.at (userland/nonos_cpython/nonos_regrtest.py), so a boot
 writes that place, next test and no counts, then resumes from it."""
 
@@ -81,6 +82,12 @@ SUITES = {
         "type:php-test resume",
         "run",
         lambda n: [f"type:php-test {n}"],
+    ),
+    "ocaml": Suite(
+        ROOT / "userland/nonos_ocaml/test/ocaml-test.steps",
+        "type:ocaml-test resume",
+        "run",
+        lambda n: [f"type:ocaml-test {n}"],
     ),
     "regrtest": Suite(
         ROOT / "userland/nonos_cpython/test/regrtest.steps",

@@ -1,0 +1,107 @@
+# ocaml-test, chosen tests of the testsuite of the OCaml release, compiled
+# ahead by the cross ocamlopt for the NONOS C library, on a development
+# image built with nonos-capsule-ocaml-test (tools/nonos-dev-image), driven
+# with tools/nonos-drive. Setup, the unlock, the Terminal and its console
+# are the steps of userland/nonos_musl/test/libc-test.steps, with the same
+# throwaway passphrase that only this disposable image ever sees. The
+# console then runs `ocaml-test resume` round after round: the runner of
+# userland/nonos_ocaml/suite, one test a case, in batches of about 240 s,
+# with its place in /tmp/ocaml-test.at. The Ctrl-C before each round stops
+# a case that has hung, which the next resume records as a CRASH, and is
+# nothing at a prompt; each round types the passphrase first, which unlocks
+# a locked screen and is a harmless "not found" at the prompt otherwise.
+# The Linux reference runs the 285 cases in about 18 s, so 4 rounds leave
+# room for a slow machine; where the run needs more, the next boot starts
+# where this one stopped (python3 -m nonos_libc_compare.rounds next). The
+# results are the RUN/PASS/FAIL/CRASH/SKIP/BATCH/SUMMARY lines, on the
+# Terminal and in serial.log.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:libctest1
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+shot:console
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:ocaml-test resume
+key:ret
+wait:300
+shot:run-01
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:ocaml-test resume
+key:ret
+wait:300
+shot:run-02
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:ocaml-test resume
+key:ret
+wait:300
+shot:run-03
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:ocaml-test resume
+key:ret
+wait:300
+shot:run-04
+# A run that never printed its verdict fails here, not in the comparison.
+until:SUMMARY total:900

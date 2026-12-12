@@ -364,6 +364,10 @@ let
     # The PHP tests are a development tool, signed by a development seal alone.
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-php-test" enabled) || loader == "dev-qemu")
       "nonos.toml: nonos-capsule-php-test is for development images only (dev = true)";
+
+    # The OCaml tests are a development tool, signed by a development seal alone.
+    assert lib.assertMsg (!(builtins.elem "nonos-capsule-ocaml-test" enabled) || loader == "dev-qemu")
+      "nonos.toml: nonos-capsule-ocaml-test is for development images only (dev = true)";
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-go-tests" enabled && builtins.elem "nonos-capsule-attack" enabled))
       "nonos.toml: nonos-capsule-go-tests stays out of the attack suite's image (profile selftest)";
     # The sealed manifest of the meter is stale and no release profile names it:

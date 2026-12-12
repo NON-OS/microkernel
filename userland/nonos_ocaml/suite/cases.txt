@@ -1,0 +1,414 @@
+# The cases of ocaml-test (tools/nonos_ocaml/select.py made this list):
+#   run NAME           a test of testsuite/tests, a module of the program
+#   skip NAME REASON   a test ocaml-test leaves out, with the reason
+run array-functions/test.ml
+run array-functions/test_iarray.ml
+run basic/arrays.ml
+run basic/bigints.ml
+run basic/boxedints.ml
+run basic/divint.ml
+run basic/equality.ml
+run basic/eval_order_1.ml
+run basic/eval_order_2.ml
+run basic/eval_order_3.ml
+run basic/eval_order_4.ml
+run basic/eval_order_6.ml
+run basic/eval_order_7.ml
+run basic/eval_order_8.ml
+run basic/eval_order_9.ml
+run basic/eval_order_pr10283.ml
+run basic/float.ml
+run basic/float_physical_equality.ml
+run basic/includestruct.ml
+run basic/localexn.ml
+run basic/localfunction.ml
+run basic/maps.ml
+run basic/min_int.ml
+run basic/objects.ml
+skip basic/opt_variants.ml its test block asks for more than a run: `unset DOES_NOT_EXIST`
+run basic/patmatch.ml
+skip basic/patmatch_for_multiple.ml its test block asks for more than a run: the flag -drawlambda
+skip basic/patmatch_incoherence.ml its test block asks for more than a run: `expect`
+skip basic/patmatch_split_no_or.ml its test block asks for more than a run: the flag -nostdlib
+skip basic/pr7253.ml sets the handler of an uncaught exception of the program, which outlives a case
+run basic/pr7533.ml
+run basic/pr7657.ml
+run basic/recvalues.ml
+run basic/sets.ml
+run basic/stringmatch.ml
+skip basic/switch_opts.ml prints its own file, module path or backtrace, which the wrapping changes
+run basic/tailcalls.ml
+run basic/trigraph.ml
+run basic/tuple_match.ml
+skip basic/unit_naming.ml its test block asks for more than a run: `modules = "camlCase.ml"`
+run basic/zero_divided_by_n.ml
+run basic-float/float_compare.ml
+run basic-float/float_literals.ml
+run basic-float/tfloat_hex.ml
+run basic-float/tfloat_record.ml
+run basic-float/zero_sized_float_arrays.ml
+skip basic-io/wc.ml its test block asks for more than a run: `arguments = "wc.ml"`
+skip basic-io-2/io.ml its test block asks for more than a run: `arguments = "io.ml"`
+skip basic-manyargs/manyargs.ml its test block asks for more than a run: `modules = "manyargsprim.c"`
+skip basic-modules/anonymous.ml its test block asks for more than a run: the flag -c
+skip basic-modules/main.ml its test block asks for more than a run: `modules = "offset.ml pr6726.ml pr7427.ml`
+run basic-modules/pr11186.ml
+skip basic-modules/recursive_module_evaluation_errors.ml its test block asks for more than a run: `expect`
+run basic-modules/recursive_module_init.ml
+run basic-more/bounds.ml
+run basic-more/div_by_zero.ml
+run basic-more/function_in_ref.ml
+run basic-more/if_in_if.ml
+run basic-more/labels_evaluation_order.ml
+run basic-more/morematch.ml
+run basic-more/opaque_prim.ml
+run basic-more/pr10294.ml
+run basic-more/pr10338.ml
+run basic-more/pr1271.ml
+skip basic-more/pr15185.ml its test block asks for more than a run: bytecode alone
+run basic-more/pr2719.ml
+run basic-more/pr6216.ml
+run basic-more/pr7683.ml
+run basic-more/record_evaluation_order.ml
+run basic-more/robustmatch.ml
+skip basic-more/safer_matching.ml its test block asks for more than a run: the flag -safer-matching
+run basic-more/sequential_and_or.ml
+run basic-more/simplif_under_lambda.ml
+run basic-more/structural_constants.ml
+run basic-more/tbuffer.ml
+run basic-more/top_level_patterns.ml
+run basic-more/tprintf.ml
+skip basic-private/tlength.ml its test block asks for more than a run: `modules = "length.ml"`
+run compaction/test_compact_full.ml
+run compaction/test_compact_manydomains.ml
+run compaction/test_freelist_free.ml
+run effect-syntax/coroutines.ml
+skip effect-syntax/error_messages.ml its test block asks for more than a run: `expect`
+run effect-syntax/iterators.ml
+run effect-syntax/resume_exn.ml
+run effect-syntax/shallow2deep.ml
+run effect-syntax/test1.ml
+run effect-syntax/test10.ml
+run effect-syntax/test11.ml
+run effect-syntax/test2.ml
+run effect-syntax/test3.ml
+run effect-syntax/test4.ml
+run effect-syntax/test5.ml
+run effect-syntax/test6.ml
+run effect-syntax/tutorial.ml
+skip effect-syntax/when_test.ml its test block asks for more than a run: `toplevel`
+skip effects/backtrace.ml its test block asks for more than a run: `ocamlrunparam += ",b=1"`
+run effects/cmphash.ml
+run effects/evenodd.ml
+skip effects/issue479.ml its test block asks for more than a run: `toplevel`
+run effects/manylive.ml
+run effects/marshal.ml
+run effects/overflow.ml
+run effects/partial.ml
+skip effects/reperform.ml prints the path of its own exception, which the wrapping changes
+run effects/sched.ml
+run effects/shallow_state.ml
+run effects/shallow_state_io.ml
+run effects/test1.ml
+run effects/test10.ml
+run effects/test11.ml
+run effects/test2.ml
+run effects/test3.ml
+run effects/test4.ml
+run effects/test5.ml
+run effects/test6.ml
+run effects/test_lazy.ml
+skip effects/unhandled_effects.ml its test block asks for more than a run: `set OCAMLRUNPARAM = "s32"`
+skip effects/unhandled_unlinked.ml its test block asks for more than a run: `exit_status = "2"`
+run effects/used_cont.ml
+run exotic-syntax/exotic.ml
+run extension-constructor/test.ml
+run float-unboxing/bug13448.ml
+run float-unboxing/bug13448bis.ml
+skip float-unboxing/float_subst_boxed_number.ml its test block asks for more than a run: `include config`
+run float-unboxing/unbox_under_assign.ml
+run fma/fma.ml
+run generalized-open/accepted_batch.ml
+skip generalized-open/accepted_expect.ml its test block asks for more than a run: `expect`
+skip generalized-open/clambda_optim.ml its test block asks for more than a run: `compile_only = "true"`
+skip generalized-open/expansiveness.ml its test block asks for more than a run: `expect`
+skip generalized-open/funct_body.ml its test block asks for more than a run: `setup-ocamlc.byte-build-env`
+skip generalized-open/gpr1506.ml its test block asks for more than a run: `expect`
+skip generalized-open/pr10048.ml its test block asks for more than a run: `expect`
+skip generalized-open/shadowing.ml its test block asks for more than a run: `setup-ocamlc.byte-build-env`
+skip int64-unboxing/test.ml its test block asks for more than a run: `modules = "stubs.c"`
+run lazy/lazy1.ml
+run lazy/lazy10.ml
+run lazy/lazy2.ml
+run lazy/lazy3.ml
+run lazy/lazy4.ml
+run lazy/lazy5.ml
+run lazy/lazy6.ml
+run lazy/lazy7.ml
+run lazy/lazy8.ml
+run lazy/lazy9.ml
+run lazy/minor_major_force.ml
+run letrec-compilation/backreferences.ml
+run letrec-compilation/class_1.ml
+run letrec-compilation/class_2.ml
+run letrec-compilation/evaluation_order_1.ml
+run letrec-compilation/evaluation_order_2.ml
+run letrec-compilation/evaluation_order_3.ml
+run letrec-compilation/float_block_1.ml
+run letrec-compilation/generic_array.ml
+run letrec-compilation/labels.ml
+run letrec-compilation/lazy_.ml
+run letrec-compilation/lists.ml
+run letrec-compilation/mixing_value_closures_1.ml
+run letrec-compilation/mixing_value_closures_2.ml
+run letrec-compilation/mutual_functions.ml
+run letrec-compilation/nested.ml
+run letrec-compilation/nested2.ml
+run letrec-compilation/pr12153_miscompilation_of_recursive_atoms.ml
+run letrec-compilation/pr4989.ml
+run letrec-compilation/pr8681.ml
+run letrec-compilation/record_with.ml
+run letrec-compilation/ref.ml
+skip lib-arg/test_rest_all.ml its test block asks for more than a run: `expect`
+skip lib-arg/testarg.ml opens files of its test directory, not carried
+run lib-arg/testerror.ml
+skip lib-array/test_array.ml its test block asks for more than a run: `expect`
+skip lib-array/test_iarray.ml its test block asks for more than a run: `expect`
+run lib-atomic/test_atomic.ml
+skip lib-bigarray/bigarrays.ml opens files of its test directory, not carried
+run lib-bigarray/change_layout.ml
+run lib-bigarray/fftba.ml
+run lib-bigarray/pr5115.ml
+run lib-bigarray/reshape_overflow.ml
+run lib-bigarray/specialized.ml
+skip lib-bigarray/subarraystub.ml its test block asks for more than a run: `modules = "subarraycstub.c"`
+run lib-bigarray/weak_bigarray.ml
+run lib-bool/test.ml
+run lib-buffer/test.ml
+run lib-bytes/binary.ml
+run lib-bytes/test_bytes.ml
+run lib-bytes-utf/test.ml
+run lib-char/test.ml
+skip lib-digest/blake2b_self_test.ml its test block asks for more than a run: `modules = "blake2b_self_test_stubs.c"`
+skip lib-digest/digests.ml opens files of its test directory, not carried
+skip lib-digest/md5.ml reads its own arguments or program name
+run lib-domain/DLS_thread_safety.ml
+run lib-dynarray/heap_sort.ml
+run lib-dynarray/test.ml
+skip lib-either/test.ml its test block asks for more than a run: `expect`
+run lib-filename/extension.ml
+skip lib-filename/null.ml opens files of its test directory, not carried
+skip lib-filename/quotecommand.ml its test block asks for more than a run: `readonly_files = "myecho.ml"`
+run lib-filename/suffix.ml
+skip lib-filename/temp.ml opens files of its test directory, not carried
+skip lib-filename/windows.ml its test block asks for more than a run: `target-windows`
+run lib-float/test.ml
+skip lib-floatarray/floatarray.ml opens files of its test directory, not carried
+skip lib-format/breaks.ml its test block asks for more than a run: `expect`
+run lib-format/domains.ml
+skip lib-format/format_text.ml its test block asks for more than a run: `expect`
+run lib-format/mc_pr586_par.ml
+run lib-format/mc_pr586_par2.ml
+run lib-format/pp_print_custom_break.ml
+run lib-format/pr6824.ml
+run lib-format/print_array.ml
+run lib-format/print_if_newline.ml
+run lib-format/print_seq.ml
+run lib-format/tformat.ml
+run lib-format/tlprintf.ml
+skip lib-format/unicode.ml its test block asks for more than a run: `flags = "-I $`
+run lib-fun/test.ml
+run lib-hashtbl/compatibility.ml
+run lib-hashtbl/hfun.ml
+skip lib-hashtbl/htbl.ml opens files of its test directory, not carried
+run lib-int/test.ml
+run lib-int32/test.ml
+run lib-int64/issue9460.ml
+run lib-int64/test.ml
+skip lib-lazy/test-mutexed.ml its test block asks for more than a run: `shared-libraries`
+skip lib-lazy/test.ml its test block asks for more than a run: `expect`
+run lib-list/test.ml
+skip lib-marshal/compressed.ml its test block asks for more than a run: `include ocamlcommon`
+skip lib-marshal/fuzzy.ml its test block asks for more than a run: `arguments = "-n 10000"`
+skip lib-marshal/intern_final.ml opens files of its test directory, not carried
+skip lib-marshal/intext.ml its test block asks for more than a run: `modules = "intextaux.c"`
+skip lib-marshal/intext_par.ml its test block asks for more than a run: `modules = "intextaux_par.c"`
+run lib-marshal/marshal_bigarray.ml
+run lib-nativeint/test.ml
+run lib-obj/new_obj.ml
+run lib-obj/reachable_words.ml
+run lib-obj/reachable_words_bug.ml
+run lib-obj/with_tag.ml
+run lib-option/test.ml
+run lib-pair/test.ml
+run lib-pqueue/test.ml
+run lib-printf/pr6534.ml
+run lib-printf/pr6938.ml
+run lib-printf/tlprintf.ml
+run lib-printf/tprintf.ml
+run lib-queue/test.ml
+run lib-random/chi2.ml
+run lib-random/compat_32_64.ml
+run lib-random/defaultinit.ml
+skip lib-random/parallel.ml its test block asks for more than a run: `include unix`
+run lib-random/selfinit.ml
+run lib-random/testvectors.ml
+run lib-result/test.ml
+skip lib-scanf/tscanf.ml opens files of its test directory, not carried
+run lib-seq/test.ml
+run lib-set/testmap.ml
+run lib-set/testset.ml
+run lib-stack/test.ml
+run lib-stdlabels/test_stdlabels.ml
+run lib-string/binary.ml
+run lib-string/test_string.ml
+run lib-sync/prodcons.ml
+run lib-sync/trylock.ml
+run lib-sync/trylock2.ml
+run lib-sys/immediate64.ml
+skip lib-sys/opaque.ml counts the words its code allocates, which the functor around it changes
+skip lib-sys/rename.ml opens files of its test directory, not carried
+skip lib-sys/signal.ml its test block asks for more than a run: `include unix`
+run lib-systhreads/boundscheck.ml
+skip lib-systhreads/eintr.ml starts a process or calls the unix library
+skip lib-systhreads/multicore_lifecycle.ml starts a process or calls the unix library
+skip lib-systhreads/test_c_thread_register.ml its test block asks for more than a run: `modules = "test_c_thread_register_cstubs`
+skip lib-systhreads/testfork.ml its test block asks for more than a run: `not-bsd`
+skip lib-systhreads/testfork2.ml its test block asks for more than a run: `not-bsd`
+run lib-systhreads/testpreempt.ml
+run lib-systhreads/testyield.ml
+skip lib-systhreads/threadsigmask.ml starts a process or calls the unix library
+run lib-uchar/test.ml
+run local-functions/non_local.ml
+run local-functions/tupled.ml
+run local-functions/tupled2.ml
+run match-exception/allocation.ml
+run match-exception/exception_propagation.ml
+run match-exception/identifier_sharing.ml
+run match-exception/match_failure.ml
+run match-exception/nested_handlers.ml
+run match-exception/raise_from_success_continuation.ml
+run match-exception/streams.ml
+run match-exception/tail_calls.ml
+skip memory-model/forbidden.ml its test block asks for more than a run: `modules = "opt.ml barrier.ml hist.ml sha`
+skip memory-model/publish.ml its test block asks for more than a run: `modules = "opt.ml barrier.ml hist.ml sha`
+skip misc/bdd.ml reads its own arguments or program name
+run misc/boyer.ml
+run misc/darkening_work.ml
+skip misc/exotic.ml its test block asks for more than a run: `flags = "-I $`
+skip misc/fib.ml reads its own arguments or program name
+run misc/gc_mark_stack_overflow.ml
+run misc/gctweaks.ml
+run misc/gcwords.ml
+run misc/gpr1370.ml
+run misc/hamming.ml
+run misc/nucleic.ml
+skip misc/pr7168.ml its test block asks for more than a run: `ocamlrunparam += "l=100000"`
+run misc/sieve.ml
+run misc/sort_sub.ml
+skip misc/sorts.ml reads its own arguments or program name
+skip misc/stable_matching_test.ml its test block asks for more than a run: `include ocamlcommon`
+run misc/takc.ml
+run misc/taku.ml
+skip misc-kb/kbmain.ml its test block asks for more than a run: `modules = "terms.ml equations.ml orderin`
+run misc-unsafe/almabench.ml
+run misc-unsafe/fft.ml
+run misc-unsafe/quicksort.ml
+run misc-unsafe/soli.ml
+run parallel/atomics.ml
+skip parallel/backup_thread.ml its test block asks for more than a run: `include unix`
+skip parallel/backup_thread_pipe.ml its test block asks for more than a run: `include unix`
+skip parallel/catch_break.ml starts a process or calls the unix library
+run parallel/churn.ml
+run parallel/constpromote.ml
+run parallel/deadcont.ml
+run parallel/domain_dls.ml
+run parallel/domain_dls2.ml
+run parallel/domain_id.ml
+skip parallel/domain_parallel_spawn_burn.ml its test block asks for more than a run: `include unix`
+skip parallel/domain_parallel_spawn_burn_gc_set.ml its test block asks for more than a run: `include unix`
+skip parallel/domain_serial_spawn_burn.ml its test block asks for more than a run: `include unix`
+skip parallel/fib_threads.ml reads its own arguments or program name
+skip parallel/fiber_migration.ml its test block asks for more than a run: `multicore`
+run parallel/join.ml
+skip parallel/major_gc_wait_backup.ml its test block asks for more than a run: `include unix`
+skip parallel/max_domains1.ml its test block asks for more than a run: `ocamlrunparam += ",d=1"`
+skip parallel/max_domains2.ml its test block asks for more than a run: `ocamlrunparam += ",d=129"`
+skip parallel/mctest.ml its test block asks for more than a run: `include unix`
+skip parallel/multicore_systhreads.ml starts a process or calls the unix library
+skip parallel/pingpong.ml its test block asks for more than a run: `multicore`
+skip parallel/poll.ml its test block asks for more than a run: `include unix`
+run parallel/prodcons_domains.ml
+skip parallel/recommended_domain_count.ml its test block asks for more than a run: `modules = "recommended_domain_count_cstu`
+skip parallel/recommended_domain_count_unix.ml its test block asks for more than a run: `include unix`
+run parallel/tak.ml
+skip parallel/test_c_thread_register.ml its test block asks for more than a run: `modules = "test_c_thread_register_cstubs`
+run parallel/test_issue_11094.ml
+run prim-bigstring/bigstring_access.ml
+run prim-bigstring/string_access.ml
+run prim-bswap/bswap.ml
+run prim-revapply/apply.ml
+skip prim-revapply/revapply.ml its test block asks for more than a run: `expect`
+run runtime-objects/Tests.ml
+run runtime-objects/toplevel_lets.ml
+run statmemprof/alloc_counts.ml
+run statmemprof/arrays_in_major.ml
+run statmemprof/arrays_in_minor.ml
+skip statmemprof/bigarray.ml its test block asks for more than a run: `modules = "bigarray_stubs.c"`
+skip statmemprof/blocking_in_callback.ml starts a process or calls the unix library
+skip statmemprof/callstacks.ml its test block asks for more than a run: `reference = "$`
+skip statmemprof/comballoc.ml its test block asks for more than a run: `reference = "$`
+run statmemprof/custom.ml
+run statmemprof/discard_in_callback.ml
+run statmemprof/exception_callback.ml
+run statmemprof/exception_callback_minor.ml
+skip statmemprof/exception_comballoc.ml counts the words its code allocates, which the functor around it changes
+run statmemprof/intern.ml
+skip statmemprof/lists_in_minor.ml its test block asks for more than a run: `reason = "port stat-mem-prof : https://g`
+run statmemprof/minor_heap_edge.ml
+skip statmemprof/minor_no_postpone.ml its test block asks for more than a run: `modules = "minor_no_postpone_stub.c"`
+skip statmemprof/moved_while_blocking.ml starts a process or calls the unix library
+skip statmemprof/restart.ml prints the number of a domain, which counts the domains of the cases before it
+run statmemprof/start_stop.ml
+run statmemprof/stop_start_in_callback.ml
+run statmemprof/thread_exit_in_callback.ml
+skip statmemprof/user_data_regression.ml its test block asks for more than a run: `modules = "user_data_regression_stub.c"`
+skip syntactic-arity/alloc.ml its test block asks for more than a run: `setup-ocamlopt.byte-build-env`
+skip syntactic-arity/max_arity.ml its test block asks for more than a run: `setup-ocamlopt.byte-build-env`
+skip syntactic-arity/measure_arity.ml its test block asks for more than a run: `expect`
+skip syntactic-arity/measure_runtime_arity.ml its test block asks for more than a run: `setup-ocamlopt.byte-build-env`
+skip syntactic-arity/syntactic_arity.ml prints its own file, module path or backtrace, which the wrapping changes
+skip syntactic-arity/warnings.ml its test block asks for more than a run: `expect`
+skip tmc/ambiguities.ml its test block asks for more than a run: `expect`
+skip tmc/other_features.ml its test block asks for more than a run: `expect`
+run tmc/partial_application.ml
+skip tmc/readable_output.ml its test block asks for more than a run: the flag -dlambda
+skip tmc/semantic.ml its test block asks for more than a run: bytecode alone
+run tmc/shortcut.ml
+skip tmc/stack_space.ml its test block asks for more than a run: `setup-ocamlc.byte-build-env`
+run tmc/try_with.ml
+run tmc/tupled_function.ml
+run tmc/tupled_function_calls.ml
+skip tmc/usage_warnings.ml its test block asks for more than a run: `expect`
+skip translprim/array_spec.ml its test block asks for more than a run: `setup-ocamlc.byte-build-env`
+run translprim/comparison_optim.ml
+skip translprim/comparison_table.ml its test block asks for more than a run: `setup-ocamlc.byte-build-env`
+skip translprim/locs.ml prints its own file, module path or backtrace, which the wrapping changes
+skip translprim/module_coercion.ml its test block asks for more than a run: `setup-ocamlc.byte-build-env`
+skip translprim/ref_spec.ml its test block asks for more than a run: `setup-ocamlc.byte-build-env`
+run translprim/sendcache.ml
+run weak-ephe-final/ephe_custom.ml
+run weak-ephe-final/ephe_infix.ml
+run weak-ephe-final/ephetest.ml
+run weak-ephe-final/ephetest2.ml
+run weak-ephe-final/ephetest3.ml
+run weak-ephe-final/ephetest_par.ml
+run weak-ephe-final/finaliser.ml
+run weak-ephe-final/finaliser2.ml
+skip weak-ephe-final/finaliser_handover.ml reads its own arguments or program name
+run weak-ephe-final/pr12001.ml
+run weak-ephe-final/weak_array_par.ml
+run weak-ephe-final/weaklifetime.ml
+run weak-ephe-final/weaklifetime2.ml
+skip weak-ephe-final/weaktest.ml reads its own arguments or program name
+run weak-ephe-final/weaktest_par_load.ml
