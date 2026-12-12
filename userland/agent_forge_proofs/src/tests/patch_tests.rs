@@ -89,3 +89,19 @@ fn an_edit_of_one_line_costs_its_lines_not_the_file() {
     assert_eq!(patched(&file, &p.hunks).unwrap(), file.replace("x + 150", "x - 150"));
     assert!(edit.len() * 40 < whole.len(), "{} against {}", edit.len(), whole.len());
 }
+
+#[test]
+fn a_hunk_left_open_ends_at_the_fence_or_the_next_hunk() {
+    let open = |search: &str, replace: &str| format!("<<<<<<< SEARCH\n{search}=======\n{replace}");
+    let last = open("    return 2\n", "    return 20\n\n");
+    let answer = format!("EDIT: src/m.py\n```\n{last}```\n");
+    let want = ("    return 2\n".to_string(), "    return 20\n".to_string());
+    assert_eq!(patches(&answer)[0].hunks, [want], "the fence closes it");
+    let two = open("    return 1\n", "    return 10\n") + &hunk("def b():\n", "def bee():\n");
+    let got = &patches(&format!("EDIT: src/m.py\n```\n{two}{last}```\n"))[0].hunks;
+    let first = ("    return 1\n".to_string(), "    return 10\n".to_string());
+    assert_eq!(got[0], first, "the next hunk closes it");
+    assert_eq!(got.len(), 3);
+    let fixed = patched(FILE, got).unwrap();
+    assert_eq!(fixed, "def a():\n    return 10\n\ndef bee():\n    return 20\n");
+}
