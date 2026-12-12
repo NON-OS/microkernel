@@ -63,6 +63,7 @@ mod patch_run_tests;
 mod patch_shift_tests;
 mod patch_tests;
 mod pins_tests;
+mod placeless_tests;
 mod plan_tests;
 mod plan_unfold_tests;
 mod port_tests;
