@@ -49,6 +49,7 @@ mod kept_tests;
 mod lang_tests;
 mod left_tests;
 mod links_tests;
+mod locals_tests;
 mod nearest_tests;
 mod nested_tests;
 mod nevl_tests;
