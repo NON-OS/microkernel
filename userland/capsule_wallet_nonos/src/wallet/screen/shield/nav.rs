@@ -38,6 +38,7 @@ pub fn open(state: &mut State) -> EventOutcome {
     if crate::wallet::shield::open::here() && state.shield.available() {
         crate::wallet::shield::open::open(state);
     }
+    crate::wallet::shield::pool_open::ensure(state);
     state.view = VIEW_SHIELD;
     state.scroll = 0;
     EventOutcome::Repaint

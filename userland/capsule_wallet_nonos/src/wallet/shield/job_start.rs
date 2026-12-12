@@ -30,7 +30,7 @@ use crate::wallet::state::State;
 /* Ask the service to start `op`. True when it is running. */
 pub fn start(state: &mut State, op: u16, fields: &[&str]) -> bool {
     let ui = &mut state.shield_ui;
-    if !super::open::here() {
+    if !super::pool_open::serves(op) {
         ui.failure = Some(String::from(super::open::ELSEWHERE));
         return false;
     }

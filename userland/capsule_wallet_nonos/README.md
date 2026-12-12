@@ -65,6 +65,16 @@ and what 0.9.2 does flow by flow is in
   keyring to the shield (`OP_POOL_ADDRESS`), only a whole `nox1` address
   reaches the clipboard, and its fingerprint is shown to compare the pasted
   copy by (`src/wallet/shield/pool_address.rs`).
+- **The depth 26 pool.** On a network whose `Chain` names the pool
+  (`pool` in `src/wallet/chain_nets.rs`: its address and the block of its
+  first deployment transaction) the Shield screen opens the pool account
+  in the shield service from the recovery words (`OP_POOL_OPEN`), has it
+  read the logs of the pool (`OP_POOL_SYNC`) and shows, asset by asset,
+  what can be spent and what is pending, the block read to, the payments
+  waiting, and whether a withdrawal can go through a bundler: only when
+  the pool holds a stake at the EntryPoint (`src/wallet/shield/pool_open.rs`,
+  `pool_view.rs`, `pool_amount.rs`, `src/wallet/screen/shield/pool_home.rs`).
+  No network names the pool yet.
 - **Network route.** Every request opens a `Link` on
   `nonos_route_link::Route::for_wallet`, over Nym (`net.socks5`) or Tor
   (`net.anon`) with the host name unresolved, never Direct: a Direct choice

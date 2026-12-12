@@ -20,8 +20,8 @@
  * with both down nothing opens and the wallet says why.
  */
 
-use crate::route_choice::choice;
 use crate::pick::{pick, private_only, Route};
+use crate::route_choice::choice;
 use crate::wallet::net::private_route::{refused, WAITING};
 use crate::wallet::net::wallet_route::WalletRoute;
 use nonos_policy_proto::route::DIRECT;

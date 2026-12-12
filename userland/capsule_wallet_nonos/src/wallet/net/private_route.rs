@@ -23,8 +23,7 @@ use super::wallet_route::WalletRoute;
 
 /// What the wallet says while neither private network is running. The tick
 /// asks again on its own schedule; nothing ever falls back to Direct.
-pub const WAITING: &str =
-    "Waiting for Nym or Tor: the wallet reaches the chain over nothing else.";
+pub const WAITING: &str = "Waiting for Nym or Tor: the wallet reaches the chain over nothing else.";
 
 /// None when `route` may carry the traffic of the wallet; else why nothing opens.
 pub fn refused(route: WalletRoute) -> Option<&'static str> {

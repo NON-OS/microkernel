@@ -65,15 +65,11 @@ impl Proxy {
             (Proxy::Tor, 5) => "the host refused the connection from the Tor exit",
             (Proxy::Tor, 6) => "the Tor exit timed out reaching the host",
             (Proxy::Tor, _) => "Tor refused the connection",
-            (Proxy::OnionService, 3) => {
-                "Tor is not connected yet, no circuit is built"
-            }
+            (Proxy::OnionService, 3) => "Tor is not connected yet, no circuit is built",
             (Proxy::OnionService, 4) => {
                 "no descriptor answers for that .onion address, or it is not a valid one"
             }
-            (Proxy::OnionService, 5) => {
-                "none of the .onion service's introduction points answered"
-            }
+            (Proxy::OnionService, 5) => "none of the .onion service's introduction points answered",
             (Proxy::OnionService, 6) => "the .onion service did not answer in time",
             (Proxy::OnionService, _) => "the .onion service could not be reached",
         }

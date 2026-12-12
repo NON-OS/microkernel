@@ -21,8 +21,7 @@ use super::constants::KEYRING_SERVICE;
 pub fn lookup_keyring() -> Result<u32, i32> {
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc =
-        service_lookup_into(KEYRING_SERVICE.as_ref(), Some(&mut port), Some(&mut pid));
+    let rc = service_lookup_into(KEYRING_SERVICE.as_ref(), Some(&mut port), Some(&mut pid));
     if rc < 0 || port == 0 || pid == 0 {
         return Err(-11);
     }

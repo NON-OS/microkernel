@@ -22,7 +22,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{ipc_call, slice::service::service_lookup_into, mk_time_millis};
+use nonos_libc::{ipc_call, mk_time_millis, slice::service::service_lookup_into};
 use nonos_market_proto::{reply_body, request, SERVICE};
 
 use super::reading_step::{TOO_LONG, UNREAD};

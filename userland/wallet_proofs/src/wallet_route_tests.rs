@@ -17,7 +17,7 @@
 //! The route set of the wallet: Nym, Tor or none, and never a Direct kind.
 
 use crate::route_choice::choice;
-use nonos_policy_proto::route::{TOR, DIRECT, NYM};
+use nonos_policy_proto::route::{DIRECT, NYM, TOR};
 
 use crate::pick::{pick, private_only, Route, PRIVATE_DOWN};
 use crate::wallet::net::private_route::{refused, WAITING};

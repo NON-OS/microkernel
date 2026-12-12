@@ -18,7 +18,7 @@
 //! dispute or refund holds the call. The address of the scan goes first while
 //! one runs, those of then the due list; nothing else is ever read.
 
-use nonos_libc::{random_fill, mk_uptime_ms};
+use nonos_libc::{mk_uptime_ms, random_fill};
 use nonos_nox_config::{address, Contract};
 
 use super::landed::spacing;

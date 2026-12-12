@@ -69,6 +69,9 @@ pub struct ShieldUi {
     pub news: Option<String>,
     /* The absence banner, dismissed until Shield is next opened. */
     pub absent_hidden: bool,
+    /* The depth 26 pool account is open in the service, and its last reading. */
+    pub pool_open: bool,
+    pub pool: Option<crate::wallet::shield::pool_view::PoolView>,
     /* How the service has been answering (`shield_ui_parts`). */
     pub link: super::shield_ui_parts::ServiceLink,
 }

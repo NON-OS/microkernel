@@ -19,7 +19,7 @@
 //! early stops, and every wait bounded by time rather than by a count.
 
 use crate::route_choice::choice;
-use nonos_policy_proto::route::{TOR, DIRECT, NYM};
+use nonos_policy_proto::route::{DIRECT, NYM, TOR};
 
 use crate::pick::{pick, Route, NYM_DOWN};
 use crate::wallet::net::route_text::{route_part, route_value};

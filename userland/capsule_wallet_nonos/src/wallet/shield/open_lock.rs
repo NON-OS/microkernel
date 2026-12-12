@@ -33,6 +33,8 @@ pub fn lock(state: &mut State) {
     ui.link.tries = 0;
     ui.nox1 = None;
     ui.held = [None, None];
+    ui.pool_open = false;
+    ui.pool = None;
     ui.review = None;
     ui.quote = None;
     ui.link.live = false;

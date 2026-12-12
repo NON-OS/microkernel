@@ -39,6 +39,7 @@ fn op_of(name: &str) -> Option<u16> {
         "sign" => OP_SIGN_FROM_FRESH,
         "scan" => OP_FRESH_ADDRESS,
         "shield fresh" => OP_SHIELD_FROM_FRESH,
+        "pool sync" => OP_POOL_SYNC,
         _ => return None,
     })
 }
