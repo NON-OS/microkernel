@@ -48,8 +48,11 @@ pkgs.stdenv.mkDerivation {
     ln -s ${ghcBoot} $TMPDIR/dl/ghc-9.8.1-x86_64-alpine3_12-linux-static-int_native.tar.xz
     ln -s ${hadrianSources} $TMPDIR/dl/hadrian-bootstrap-sources-9.8.1.tar.gz
     # The boot compiler and hadrian link programs for the build machine: the
-    # wrapped clang does, the unwrapped one on PATH does not.
-    NONOS_HOST_CC=${pins.llvm.clang}/bin/clang NONOS_MUSL=$TMPDIR/musl JOBS=$NIX_BUILD_CORES \
+    # wrapped clang does, the unwrapped one on PATH does not. GHC merges
+    # objects with GNU ld named by its path (prepare.sh): ld.lld 21 -r
+    # writes section symbols on no section.
+    NONOS_HOST_CC=${pins.llvm.clang}/bin/clang NONOS_MERGE_LD=${pkgs.binutils-unwrapped}/bin/ld.bfd \
+      NONOS_MUSL=$TMPDIR/musl JOBS=$NIX_BUILD_CORES \
       bash userland/nonos_haskell/build.sh $TMPDIR/haskell
     NONOS_MUSL=$TMPDIR/musl bash userland/nonos_haskell/suite/build.sh $TMPDIR/haskell
   '';

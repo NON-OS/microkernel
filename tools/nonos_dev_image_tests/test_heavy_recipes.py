@@ -15,8 +15,8 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The recipes of the heavy development tools as a Nix build runs them: no
 assignment over a compiler variable the build environment exports, the host
-C compiler a Nix build can link with, and no read of a file a later build
-step writes."""
+C compiler a Nix build can link with, the object merge of GHC named by
+path, and no read of a file a later build step writes."""
 
 import re
 import unittest
@@ -42,6 +42,18 @@ class HeavyRecipes(unittest.TestCase):
         self.assertIn('HOST_CC="${NONOS_HOST_CC:-$(tool clang)}"', prep)
         self.assertIn('configure --prefix="$BOOT/unused" CC="$HOST_CC"', prep)
         self.assertIn('CC_STAGE0="$HOST_CC"', prep)
+
+    def test_haskell_merges_objects_with_gnu_ld_named_by_path(self):
+        # ld.lld 21 -r writes section symbols on SHN_UNDEF, and the ld first
+        # on PATH differs between a Nix build and one outside it.
+        nix = read("tools/nix/haskell-test.nix")
+        self.assertIn("NONOS_MERGE_LD=${pkgs.binutils-unwrapped}/bin/ld.bfd", nix)
+        prep = read("userland/nonos_haskell/prepare.sh")
+        self.assertIn('MERGE="${NONOS_MERGE_LD:-$(tool ld.bfd)}"', prep)
+        self.assertIn('MergeObjsCmd="$MERGE"', prep)
+        self.assertIn('"GNU ld"*) ;;', prep)
+        build = read("userland/nonos_haskell/build.sh")
+        self.assertIn('bash "$HERE/sections.sh" "${objs[@]}"', build)
 
     def test_haskell_reads_the_ghc_internal_version_from_configure(self):
         build = read("userland/nonos_haskell/build.sh")
