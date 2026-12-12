@@ -3,12 +3,12 @@
 # `-Zbuild-std=std` produces NONOS binaries from unmodified `use std::...`
 # code. Keyed on `target_vendor = "nonos"` (the capsule target sets it), so
 # capsules that build core+alloc are unaffected. Idempotent; re-run after a
-# `rustup` update. Usage: RUSTUP_TOOLCHAIN=nightly-2026-01-16 apply.sh
+# `rustup` update. Usage: RUSTUP_TOOLCHAIN=nightly-2026-01-16 apply.sh (or NONOS_RUST_SYSROOT=a sysroot layout)
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TC="${RUSTUP_TOOLCHAIN:-nightly-2026-01-16}"
-SR="$(rustup run "$TC" rustc --print sysroot)"
+SR="${NONOS_RUST_SYSROOT:-$(rustup run "$TC" rustc --print sysroot)}"
 STD="$SR/lib/rustlib/src/rust/library/std"
 SYS="$STD/src/sys"
 

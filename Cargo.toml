@@ -182,6 +182,9 @@ nonos-capsule-erlang-test       = []
 # cc-test, clang and ld.lld on the NONOS C library (userland/capsule_cc_test),
 # as a tool: a development image alone, with nonos-dev-attest.
 nonos-capsule-cc-test           = []
+# rustc-test, rustc and cargo on the NONOS C library (userland/capsule_rustc_test),
+# as a tool: a development image alone, with nonos-dev-attest.
+nonos-capsule-rustc-test        = []
 # nonos.shield: the NOX Shield wallet service the wallet window calls.
 nonos-capsule-shield            = []
 # Test 5, the pinned wallet vectors proved on the machine: development images

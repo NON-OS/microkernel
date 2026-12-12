@@ -93,4 +93,6 @@ pub(crate) const DEV_APPS: &[(&str, &str)] = &[
     ("tool.erlang-test", "systems.nonos.tool.erlang-test"),
     #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-cc-test"))]
     ("tool.cc-test", "systems.nonos.tool.cc-test"),
+    #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-rustc-test"))]
+    ("tool.rustc-test", "systems.nonos.tool.rustc-test"),
 ];

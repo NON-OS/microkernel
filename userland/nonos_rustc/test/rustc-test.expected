@@ -1,0 +1,19 @@
+RUN 0 hello.compile
+PASS hello.compile: an x86_64 relocatable object
+RUN 1 hello.link
+PASS hello.link
+RUN 2 hello.elf
+PASS hello.elf: static PIE, 2063 relocations, relative or IRELATIVE
+RUN 3 hello.run
+PASS hello.run
+RUN 4 rg.vendor
+PASS rg.vendor: 53 packages, each at the checksum of Cargo.lock
+RUN 5 rg.build
+PASS rg.build
+RUN 6 rg.elf
+PASS rg.elf: static PIE, 21994 relocations, relative or IRELATIVE
+RUN 7 rg.search
+PASS rg.search
+RUN 8 rg.count
+PASS rg.count
+SUMMARY total 9 pass 9 fail 0 crash 0 timeout 0 skip 0

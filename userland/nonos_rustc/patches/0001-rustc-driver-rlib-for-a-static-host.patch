@@ -1,0 +1,18 @@
+rustc_driver as an rlib too, for a host that links statically.
+
+A host whose programs are static (crt-static on the musl triple, the NONOS
+C library) drops the dylib crate type, and rustc would then have no
+rustc_driver to link. With rlib beside it the dylib is still built where
+the host takes one, and a static host links the rlib into rustc.
+
+--- a/compiler/rustc_driver/Cargo.toml
++++ b/compiler/rustc_driver/Cargo.toml
+@@ -4,7 +4,7 @@
+ edition = "2024"
+ 
+ [lib]
+-crate-type = ["dylib"]
++crate-type = ["dylib", "rlib"]
+ 
+ [dependencies]
+ # tidy-alphabetical-start

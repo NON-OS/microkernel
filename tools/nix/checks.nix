@@ -317,6 +317,7 @@ let
       "-m unittest discover -s tools/nonos_erlang -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_builtins -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_llvm -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_rustc -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_ruby -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_java -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_rust_sysroot -t tools -p 'test_*.py'"
