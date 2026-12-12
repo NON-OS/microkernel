@@ -114,7 +114,8 @@ a row is told to write the files of the failure whole.
 An attempt that fails more tests than an earlier attempt of its task did
 is put aside: the next attempt is told of the earlier one, the nearest so
 far, under a line that says so (`forge/nearest.rs`; `nearest_tests.rs`).
-The count is the lines of the report that open with `FAIL` or `not ok`;
+The count is the lines of the report that open with `FAIL`, `ERROR` (a
+pytest test whose setup failed) or `not ok`;
 a report that names no test changes nothing, and so do a report of a
 file that does not parse and one whose tests never reached the code (an
 import that failed, a file the runner could not load: `check/outcome.rs`,
