@@ -18,6 +18,18 @@
 
 use agent_forge::agents::{approves, edits, Edit};
 
+/// An EDIT block, then a file whole: the EDIT block is read by
+/// agents::patch, and its closing fence, with the FILE line after it, is
+/// no fence that opens a file named on its first line.
+#[test]
+fn a_file_after_an_edit_block_is_read_whole() {
+    let answer = "EDIT: src/sum.sh\n```\n<<<<<<< SEARCH\na\n=======\nb\n>>>>>>> REPLACE\n```\n\
+                  FILE: src/add.sh\n```\n. src/sum.sh\n```\n";
+    let file = Edit { path: "src/add.sh".into(), content: b". src/sum.sh\n".to_vec() };
+    assert_eq!(edits(answer), [file]);
+    assert_eq!(paths("EDIT: src/x.py\n```\nx\n"), Vec::<String>::new(), "an EDIT left open");
+}
+
 fn paths(answer: &str) -> Vec<String> {
     edits(answer).into_iter().map(|e| e.path).collect()
 }
