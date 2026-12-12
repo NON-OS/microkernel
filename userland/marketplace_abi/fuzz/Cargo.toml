@@ -1,0 +1,28 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Any bytes as a marketplace index, entry document or release document:
+# read or refused, never a panic. A document of the current schema writes
+# back to exactly the bytes it came from, so no document has two byte
+# forms; an index of any schema is signed over exactly the bytes read.
+
+[package]
+name = "nonos_marketplace_abi-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+nonos_marketplace_abi = { path = "..", features = ["canonical-encode"] }
+
+[[bin]]
+name = "documents"
+path = "fuzz_targets/documents.rs"
+test = false
+doc = false
+bench = false

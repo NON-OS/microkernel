@@ -52,3 +52,9 @@ The crate has no tests of its own. `userland/market_proofs` drives
 covers schema 3: round trips, every refusal, the shipped schema 2 catalogue,
 the signing domains, the ids against the formulas of the plan, and a real
 secp256k1 binding signature against an EIP-712 digest built by hand.
+
+`fuzz/` runs `documents`: any bytes as an index, an entry document or a
+release document are read or refused, never a panic. What is read in the
+current schema writes back to exactly the bytes it came from, and an index
+of an older schema is signed over exactly the bytes read. Its corpus is
+kept beside it.

@@ -691,6 +691,10 @@
       "target": "replies"
     },
     {
+      "crate": "userland/marketplace_abi",
+      "target": "documents"
+    },
+    {
       "crate": "userland/nonos_nox_meter",
       "target": "state"
     }
