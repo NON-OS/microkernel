@@ -685,6 +685,10 @@
     {
       "crate": "userland/city_agora",
       "target": "inbound"
+    },
+    {
+      "crate": "userland/settle_proto",
+      "target": "replies"
     }
   ],
   "not_in_ci": [
