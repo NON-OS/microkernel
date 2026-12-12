@@ -1,0 +1,28 @@
+# _build/hadrian.settings of the cross build (build.sh). Every
+# Haskell, C and Cmm object of the target position independent, so that
+# each program links as the static PIE with relative relocations alone that
+# nonos-cc makes and the loader of the kernel applies. GHC compiles Cmm as
+# it compiles Haskell, so hs.opts holds for both.
+stage1.*.ghc.hs.opts += -fPIC
+stage1.*.ghc.c.opts += -fPIC
+stage1.*.cc.c.opts += -fPIC
+# The one large address space of the runtime is a reservation of 1 TiB, and
+# NONOS maps every page of a range at once, PROT_NONE as well
+# (src/syscall/microkernel/memory/mmap.rs): the runtime takes its heap a
+# megablock at a time instead.
+stage1.rts.cabal.configure.opts += --configure-option=--disable-large-address-space
+# NONOS keeps no CPU time of a process or thread: clock_gettime of
+# CLOCK_PROCESS_CPUTIME_ID is EINVAL (userland/nonos_musl/overlay/src/nonos/
+# sys.c, do_clock_gettime), and the runtime ends at its start when that call
+# fails (rts/posix/GetTime.c, getProcessCPUTime, which hs_init reaches
+# through stat_startInit). BE_CONSERVATIVE, a switch of that file, takes the
+# CPU time from getrusage, which NONOS answers with zeros.
+stage1.rts.ghc.c.opts += -optc-DBE_CONSERVATIVE
+stage1.rts.cc.c.opts += -DBE_CONSERVATIVE
+# Each C function and datum in a section of its own: the programs link
+# with --gc-sections, which keeps what they reach, and the 16 MiB the
+# kernel loads holds them (README.md). The C of an unregisterised build is
+# compiled by the C compiler GHC calls, so -optc carries the flags there.
+stage1.*.ghc.hs.opts += -optc-ffunction-sections -optc-fdata-sections
+stage1.*.ghc.c.opts += -optc-ffunction-sections -optc-fdata-sections
+stage1.*.cc.c.opts += -ffunction-sections -fdata-sections

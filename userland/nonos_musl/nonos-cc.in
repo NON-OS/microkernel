@@ -28,7 +28,9 @@ fi
 rt="${NONOS_RT:-$(clang --target=@TRIPLE@ -print-libgcc-file-name 2>/dev/null || true)}"
 [ -f "$rt" ] || rt="$SYSROOT/lib/libnonos_c_rt.a"
 [ -f "$rt" ] || rt=""
+# -x none after the files of the caller: a -x LANG among them (GHC links a
+# test program with -x c) names no language for the C library after them.
 exec clang "${common[@]}" -nostdlib -L"$SYSROOT/lib" -static-pie -fuse-ld=lld \
 	-Wl,--no-dynamic-linker -Wl,-z,text -Wl,-z,max-page-size=0x1000 \
-	"$SYSROOT/lib/crt1.o" "$SYSROOT/lib/crti.o" "$@" \
+	"$SYSROOT/lib/crt1.o" "$SYSROOT/lib/crti.o" "$@" -x none \
 	"$SYSROOT/lib/libc.a" ${rt:+"$rt"} "$SYSROOT/lib/crtn.o"

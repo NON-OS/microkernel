@@ -7,6 +7,7 @@ pub(super) fn dev_lists() -> String {
     [
         include_str!("../../../../../src/userspace/tool_capsules/dev_tools.rs"),
         include_str!("../../../../../src/userspace/tool_capsules/lang_tests.rs"),
+        include_str!("../../../../../src/userspace/tool_capsules/compiled_tests.rs"),
     ]
     .concat()
 }

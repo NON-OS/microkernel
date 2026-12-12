@@ -85,6 +85,7 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
         ),
     ]);
     super::lang_tests::push(tools);
+    super::compiled_tests::push(tools);
 }
 
 /// The development store carries the signed child used by the libc spawn test,

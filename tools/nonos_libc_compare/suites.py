@@ -29,8 +29,9 @@ program is KotlinTest (userland/nonos_kotlin/suite/KotlinTest.kt), which
 java-test starts as `java-test kotlin`, erlang, whose program is
 erlang-test (userland/nonos_erlang/suite/runner.c), go, whose program is
 go-std (userland/nonos_go/std/runner, one batch of the Go standard library
-tests an image), cc, whose program is cc-test
-(userland/nonos_llvm/cc/runner.c), and rustc, whose program is
+tests an image), haskell, whose program is haskell-test
+(userland/nonos_haskell/suite/runner.c), cc, whose program
+is cc-test (userland/nonos_llvm/cc/runner.c), and rustc, whose program is
 rustc-test (userland/nonos_rustc/drive/runner.rs), from a step. CPython regrtest keeps its
 place in /tmp/regrtest.at (userland/nonos_cpython/nonos_regrtest.py), so a boot
 writes that place, next test and no counts, then resumes from it."""
@@ -66,6 +67,7 @@ SUITES = {
     "java": runner("userland/nonos_java/test/java-test.steps", "java-test"),
     "kotlin": runner("userland/nonos_kotlin/test/kotlin-test.steps", KOTLIN),
     "erlang": runner("userland/nonos_erlang/test/erlang-test.steps", "erlang-test"),
+    "haskell": runner("userland/nonos_haskell/test/haskell-test.steps", "haskell-test"),
     "cc": runner("userland/nonos_llvm/test/cc-test.steps", "cc-test"),
     "rustc": runner("userland/nonos_rustc/test/rustc-test.steps", "rustc-test"),
     "go": runner("userland/nonos_go/test/go-std.steps", "go-std"),

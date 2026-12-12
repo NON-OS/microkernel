@@ -53,3 +53,14 @@ printf '%s\n' "$@"
 
     def test_cpp_syntax_does_not_require_the_experimental_archive(self):
         self.check_syntax("userland/nonos_libcxx/nonos-c++.in", "-fexperimental-library", "program.cpp")
+
+    def test_a_language_the_caller_names_stops_before_the_c_library(self):
+        run = subprocess.run(
+            ["bash", self.render("userland/nonos_musl/nonos-cc.in"), "-x", "c", "conftest.c", "-o", "conftest"],
+            env=self.environment, check=True, capture_output=True, text=True,
+        )
+        args = run.stdout.splitlines()
+        libc = args.index(f"{self.sysroot}/lib/libc.a")
+        self.assertEqual(args[libc - 2:libc], ["-x", "none"])
+        self.assertLess(args.index("conftest.c"), libc - 2)
+

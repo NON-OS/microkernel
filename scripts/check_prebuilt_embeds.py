@@ -36,6 +36,7 @@ import sys
 REGISTRY = "src/userspace/tool_capsules/apps.rs"
 DEV_TOOLS = "src/userspace/tool_capsules/dev_tools.rs"
 LANG_TESTS = "src/userspace/tool_capsules/lang_tests.rs"
+COMPILED_TESTS = "src/userspace/tool_capsules/compiled_tests.rs"
 TEMPLATE = "nonos-mk/capsule.mk"
 BUILD = "mk/20-build.mk"
 EMBEDDED = re.compile(r'"\.\./\.\./\.\./target/upstream-([\w-]+)/bin/([\w-]+)"')
@@ -107,6 +108,7 @@ def main():
     if "--self-test" in sys.argv:
         return self_test()
     registry = open(REGISTRY).read() + open(DEV_TOOLS).read() + open(LANG_TESTS).read()
+    registry += open(COMPILED_TESTS).read()
     bad = problems(registry, capsules(), open(TEMPLATE).read(), open(BUILD).read())
     for b in bad:
         print(f"prebuilt-embeds: {b}", file=sys.stderr)

@@ -49,7 +49,7 @@ GRANT_RULE = Path("src/security/capsule_manifest/verify/caps_bits.rs")
 SANDBOX = Path("src/userspace/tool_capsules/spec.rs")
 TOOL_REGISTRY = Path("src/userspace/tool_capsules/apps.rs")
 DEV_TOOLS = Path("src/userspace/tool_capsules/dev_tools.rs")
-LANG_TESTS = Path("src/userspace/tool_capsules/lang_tests.rs")
+LANG_TESTS = tuple(Path(f"src/userspace/tool_capsules/{n}.rs") for n in ("lang_tests", "compiled_tests"))
 
 HARD, CONDITIONAL, SOFT, DIAGNOSTIC = "hard", "conditional", "soft", "diagnostic"
 
@@ -296,7 +296,7 @@ def sandboxed_tools(root):
     """The binary names of the tools of the registry spawned with SANDBOX_CAPS:
     every tool_capsule! entry that names no capability set of its own, in the
     registry and in the development tools and language tests it adds."""
-    text = "".join((root / p).read_text() for p in (TOOL_REGISTRY, DEV_TOOLS, LANG_TESTS))
+    text = "".join((root / p).read_text() for p in (TOOL_REGISTRY, DEV_TOOLS, *LANG_TESTS))
     out = set()
     for m in re.finditer(r"\btool_capsule!\(", text):
         depth, i = 1, m.end()
