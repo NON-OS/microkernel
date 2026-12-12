@@ -44,6 +44,7 @@ mod focus_tests;
 mod folder_tests;
 mod found_tests;
 mod hall_tests;
+mod handler_tests;
 mod hang_tests;
 mod heat_tests;
 mod hunkless_tests;
