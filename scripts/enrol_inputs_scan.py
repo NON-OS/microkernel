@@ -20,22 +20,50 @@ from pathlib import Path
 TRUST = re.compile(r'include_(?:bytes|str)!\s*\(\s*"[^"]*nonos-data/trust/[^"]*"')
 GATE = re.compile(r'#\[cfg\((test|feature\s*=\s*"([^"]+)")\)\]')
 MOD = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;", re.M)
+PATH = re.compile(r'#\[path\s*=\s*"([^"]+)"\]')
+
+
+def by_path(src: Path) -> dict:
+    """file -> (the file that declares it under #[path], the attributes of that declaration)."""
+    out = {}
+    for p in sorted(src.rglob("*.rs")):
+        text = p.read_text()
+        for d in MOD.finditer(text):
+            lines = text[: d.start()].rstrip().splitlines()
+            attrs = lines[len(lines) - next((i for i, l in enumerate(reversed(lines)) if not
+                                             l.strip().startswith("#[")), len(lines)):]
+            for m in filter(None, map(PATH.search, attrs)):
+                out[(p.parent / m.group(1)).resolve()] = (p, attrs)
+    return out
+
+
+def shut(attrs: list, on: set) -> bool:
+    """Whether one of `attrs` is a #[cfg] that leaves the module out with features `on`."""
+    for g in (GATE.search(a) for a in attrs if a.strip().startswith("#[")):
+        if g and (g.group(1) == "test" or g.group(2) not in on):
+            return True
+    return False
 
 
 def gated(file: Path, src: Path, on: set) -> bool:
     """Whether a #[cfg] on the declaration of `file`'s module, or of any
-    module above it, leaves it out with features `on`."""
+    module above it, leaves it out with features `on`; a module declared under
+    #[path] is found where that declaration is."""
+    paths = by_path(src)
     while file.name not in ("lib.rs", "main.rs") or file.parent != src:
+        if file.resolve() in paths:
+            file, attrs = paths[file.resolve()]
+            if shut(attrs, on):
+                return True
+            continue
         name = file.parent.name if file.name == "mod.rs" else file.stem
         up = file.parent.parent if file.name == "mod.rs" else file.parent
         parents = [up / "mod.rs", up.with_suffix(".rs")] if up != src else [src / "lib.rs", src / "main.rs"]
         for p in (p for p in parents if p.is_file()):
             text = p.read_text()
             for d in (d for d in MOD.finditer(text) if d.group(1) == name):
-                attrs = text[: d.start()].rstrip().splitlines()[-3:]
-                for g in (GATE.search(a) for a in attrs if a.strip().startswith("#[")):
-                    if g and (g.group(1) == "test" or g.group(2) not in on):
-                        return True
+                if shut(text[: d.start()].rstrip().splitlines()[-3:], on):
+                    return True
         file = parents[0] if parents[0].is_file() else parents[-1]
     return False
 
