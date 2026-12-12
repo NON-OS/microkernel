@@ -23,7 +23,8 @@ use std::fs;
 
 use agent_graph::event::{Event, Why};
 
-use crate::project::{config, log, run, script, BAD, GOOD};
+use crate::project::{config, log, run, script, APPROVE, BAD, GOOD};
+use crate::script::Script;
 
 /// The line BAD wrote, edited into the one GOOD writes.
 const FIX: &str = "EDIT: src/add.sh\n```\n<<<<<<< SEARCH\necho $(($1 - $2))\n=======\n\
@@ -79,4 +80,17 @@ fn an_edit_that_applies_to_no_attempt_is_still_no_edit() {
     assert_eq!(rewinds(&s), [Why::Red, Why::Stuck]);
     let told = &engine.shown("coder")[2];
     assert!(told.contains("These EDIT hunks did not apply"), "{told}");
+}
+
+#[test]
+fn an_edit_of_a_file_the_task_names_takes_the_place_of_its_folder() {
+    // The worktree holds an empty folder at a file the task names as what
+    // it writes, for the box to bind; the edit is written in its place.
+    let plan =
+        "task add the adding script\nwrites add src/add.sh\nproves add tests/sealed/test_add.sh\n";
+    let mut engine = Script::default().answer("planner", plan).answer("reviewer", APPROVE);
+    engine = engine.answer("coder", BAD).answer("coder", FIX);
+    let (outcome, s) = run(&mut engine, &config(false));
+    assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
+    assert_eq!(rewinds(&s), [Why::Red]);
 }
