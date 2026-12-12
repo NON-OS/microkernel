@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Agents as processes: a session not riding the waves can sleep, its cache
 //! The image of a session that moves between two engines: its spec, every
 //! token of its context and, if a request is running or ended, that
 //! request as it stands. The cache is not in it. The tokens of a session

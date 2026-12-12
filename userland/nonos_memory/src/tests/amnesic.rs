@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The record keys, one partition per label.
 //! An amnesic session: its table works as any other while it lives, and
 //! no sealed copy of it can be made, so nothing it remembered can be read
 //! after it.

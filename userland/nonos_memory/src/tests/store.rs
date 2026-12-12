@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The record keys, one partition per label.
 //! The store keeps what it is told sealed, one key a record, and keeps
 //! nothing of a record it refused or forgot.
 

@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Agents as processes: a session not riding the waves can sleep, its cache
 //! Reads the image of a moved session (`moved`): every count checked
 //! against the bytes that are there, every code against the ABI, and the
 //! closing digest before anything is taken from it.

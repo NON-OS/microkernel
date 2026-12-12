@@ -13,8 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Agents as processes: a session not riding the waves can sleep, its cache
-
 //! A model split by layers between the two machines of a pair. The first
 //! machine embeds the tokens and runs the first `at` layers, the hidden
 //! states cross to the second, and the second runs the rest and the
