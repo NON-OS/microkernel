@@ -60,8 +60,8 @@ instruction, with the function of that name in `libc.a` or the start files
 (`tools/nonos_native_check/traps.awk`), and before any program is taken the
 check must refuse `tools/nonos_native_check/traps.c`, whose functions trap
 under a name of their own, under a public name of the library, under the
-name of a file-local function of it, and on x86_64 through `int $0x80` and
-`sysenter`. `test/native/trap.cc`, which traps by itself, must be refused
+name of a file-local function of it, and on x86_64 through the legacy
+interrupt gate of the 32-bit system call and `sysenter`. `test/native/trap.cc`, which traps by itself, must be refused
 as an object and as a program. `test/build-libcxx-test.sh` holds the test
 program it links to the same check before it writes it. Nothing is run, so
 the check is the same for both machines; the build machine runs no aarch64
