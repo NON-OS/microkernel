@@ -32,6 +32,13 @@ pub fn edits(answer: &str) -> Vec<Edit> {
     let mut i = 0;
     while i < lines.len() {
         let fence = |k: &usize| lines[*k].trim_start().starts_with("```");
+        // An EDIT block is passed whole: its closing fence opens no file.
+        if named_after(lines[i], "EDIT:").is_some() {
+            let shut = |o: usize| (o + 1..lines.len()).find(|k| lines[*k].trim() == "```");
+            let open = (i + 1..lines.len().min(i + 3)).find(fence);
+            i = open.map_or(i, |o| shut(o).unwrap_or(lines.len())) + 1;
+            continue;
+        }
         // A fence whose first line names the file in a comment is that file,
         // the line of the name left out.
         let inside = (fence(&i) && i + 1 < lines.len()).then(|| named(uncommented(lines[i + 1])));
