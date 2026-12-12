@@ -164,9 +164,11 @@ same amount (`agents/shift.rs`; `patch_shift_tests.rs`). Pasted as it
 came, the first replace line keeps the indent of the line it replaced
 and the rest keep none, and a Python file stops parsing.
 A hunk whose `>>>>>>> REPLACE` line the model left out ends where the
-next hunk opens or its fence closes, its blank lines at the end dropped
-(`agents/patch.rs`; `patch_tests.rs`): read as no edit, the attempt was
-spent on the missing line.
+next hunk opens or its fence closes, its blank lines at the end dropped,
+and one with no `=======` line splits at its `>>>>>>> REPLACE` line when
+lines follow it (`agents/patch.rs`; `patch_tests.rs`): read as no edit,
+the attempt was spent on the missing line. A hunk with neither is passed
+by, and the hunks after it are still read.
 
 After an attempt that came close, the edit is what is asked for. Close
 is a report that names at least three checks passed and one or two

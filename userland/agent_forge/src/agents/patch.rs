@@ -29,7 +29,8 @@
 //! model did not mean; one that does not is no edit, and the file stays as
 //! it was. Writing a changed function this way costs its lines, not
 //! those of the file. A hunk whose `>>>>>>> REPLACE` line is missing ends
-//! where the next hunk opens or its fence closes.
+//! where the next hunk opens or its fence closes; one whose `=======` line
+//! is missing splits at its `>>>>>>> REPLACE` line when lines follow it.
 
 use super::shift::place;
 
@@ -76,20 +77,26 @@ pub fn patches(answer: &str) -> Vec<Patch> {
 fn hunks(body: &[&str]) -> Vec<(String, String)> {
     let mut out = Vec::new();
     let mut i = 0;
-    while let Some(s) = (i..body.len()).find(|k| body[*k].trim_end() == SEARCH) {
-        let Some(m) = (s + 1..body.len()).find(|k| body[*k].trim_end() == SPLIT) else { break };
-        // A hunk left open ends where the next opens or the fence closes,
-        // its blank lines at the end not taken as lines it writes.
-        let next = (m + 1..body.len()).find(|k| body[*k].trim_end() == SEARCH);
-        let next = next.unwrap_or(body.len());
-        let shut = (m + 1..next).find(|k| body[*k].trim_end() == REPLACE);
+    let at = |from: usize, to: usize, mark: &str| (from..to).find(|k| body[*k].trim_end() == mark);
+    while let Some(s) = at(i, body.len(), SEARCH) {
+        // A hunk ends where the next opens or the fence closes. One with no
+        // `=======` line splits at its `>>>>>>> REPLACE` line when lines
+        // follow it, and one left open loses its blank lines at the end.
+        let next = at(s + 1, body.len(), SEARCH).unwrap_or(body.len());
+        i = next;
+        let (m, shut) = match at(s + 1, next, SPLIT) {
+            Some(m) => (m, at(m + 1, next, REPLACE)),
+            None => match at(s + 1, next, REPLACE) {
+                Some(r) if body[r + 1..next].iter().any(|l| !l.trim().is_empty()) => (r, None),
+                _ => continue,
+            },
+        };
         let mut e = shut.unwrap_or(next);
         while shut.is_none() && e > m + 1 && body[e - 1].trim().is_empty() {
             e -= 1;
         }
         let joined = |part: &[&str]| part.iter().map(|l| format!("{l}\n")).collect::<String>();
         out.push((joined(&body[s + 1..m]), joined(&body[m + 1..e])));
-        i = next;
     }
     out
 }
