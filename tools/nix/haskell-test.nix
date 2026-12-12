@@ -47,7 +47,10 @@ pkgs.stdenv.mkDerivation {
     ln -s ${ghcTestsuite} $TMPDIR/dl/ghc-9.10.3-testsuite.tar.xz
     ln -s ${ghcBoot} $TMPDIR/dl/ghc-9.8.1-x86_64-alpine3_12-linux-static-int_native.tar.xz
     ln -s ${hadrianSources} $TMPDIR/dl/hadrian-bootstrap-sources-9.8.1.tar.gz
-    NONOS_MUSL=$TMPDIR/musl JOBS=$NIX_BUILD_CORES bash userland/nonos_haskell/build.sh $TMPDIR/haskell
+    # The boot compiler and hadrian link programs for the build machine: the
+    # wrapped clang does, the unwrapped one on PATH does not.
+    NONOS_HOST_CC=${pins.llvm.clang}/bin/clang NONOS_MUSL=$TMPDIR/musl JOBS=$NIX_BUILD_CORES \
+      bash userland/nonos_haskell/build.sh $TMPDIR/haskell
     NONOS_MUSL=$TMPDIR/musl bash userland/nonos_haskell/suite/build.sh $TMPDIR/haskell
   '';
   installPhase = "install -D -m 0755 $TMPDIR/haskell/bin/haskell-test $out/bin/haskell-test";

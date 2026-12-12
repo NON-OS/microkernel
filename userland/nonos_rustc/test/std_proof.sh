@@ -20,7 +20,7 @@ set -euo pipefail
 [ $# -eq 4 ] || { echo "usage: std_proof.sh SRC NONOS_MUSL NONOS_LIBCXX OUT" >&2; exit 2; }
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
-SRC="$(cd "$1" && pwd)" MUSL="$(cd "$2" && pwd)" CXX="$(cd "$3" && pwd)"
+SRC="$(cd "$1" && pwd)" MUSL="$(cd "$2" && pwd)" LIBCXX="$(cd "$3" && pwd)"
 mkdir -p "$4"
 OUT="$(cd "$4" && pwd)"
 date="$(cd "$ROOT/tools" && python3 -c 'from nonos_rustc import pins; print(pins.RUST_DATE)')"
@@ -40,9 +40,9 @@ crate "$OUT/nonos" "$HERE/hello.rs"
 echo "std_proof: 1 std, both panic runtimes, proc_macro and test checked for x86_64-nonos-user"
 
 crate "$OUT/host" "$HERE/proof/main.rs"
-"$CXX/nonos-c++" -c -O2 "$HERE/proof/cxx.cpp" -o "$OUT/host/cxx.o"
+"$LIBCXX/nonos-c++" -c -O2 "$HERE/proof/cxx.cpp" -o "$OUT/host/cxx.o"
 llvm-ar rcs "$OUT/host/libproofcxx.a" "$OUT/host/cxx.o"
-(cd "$OUT/host" && RUSTFLAGS="-Clinker=$CXX/nonos-c++ -Clink-self-contained=no -Ctarget-feature=+crt-static \
+(cd "$OUT/host" && RUSTFLAGS="-Clinker=$LIBCXX/nonos-c++ -Clink-self-contained=no -Ctarget-feature=+crt-static \
 	-L$OUT/host -lstatic=proofcxx" cargo build -q -j2 --release --target x86_64-unknown-linux-musl \
 	-Zbuild-std=std,panic_unwind)
 bin="$OUT/host/target/x86_64-unknown-linux-musl/release/proof"
