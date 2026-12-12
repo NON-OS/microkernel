@@ -22,10 +22,11 @@ Fork isolation over every reachable state of the page rule (F-14, TH-6).
   leaves every page of the pool on the free list, each once;
 - a_copy_happens: the statements are not empty.
 
-The Rust write is this write (verification/extraction, KvWriteRefinement).
-Out of scope (the row stays partial): fork, append and release over the
-Rust; a kernel caller (none on main); the page copy the caller makes; the
-timings of TH-1 and TH-3.
+The Rust fork, write, append and release are these calls
+(verification/extraction, KvForkRefinement and the Kv files beside it).
+Out of scope (the row stays partial): that `Pool::new` is `init`; a kernel
+caller (none on main); the page copy the caller makes; the timings of TH-1
+and TH-3.
 -/
 import Formal.Thought.KvRun.Release
 import Formal.Thought.KvRun.Leak

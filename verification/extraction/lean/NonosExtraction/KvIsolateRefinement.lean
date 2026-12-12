@@ -46,7 +46,19 @@ theorem write_isolated_rust {pool pool' : thought.kv.types.Pool} {kv kv' : thoug
   refine ⟨fun k hk => iso.1 k hk, fun k hk b hb => ?_⟩
   exact iso.2.1 k hk b (by rw [iso.1 k hk]; exact hb)
 
+/-- A write the Rust makes from a state the model reaches leads to a state the
+    model reaches. -/
+theorem write_reach {pool pool' : thought.kv.types.Pool} {kv kv' : thought.kv.types.Kv}
+    {i : Std.Usize} {w : thought.kv.write.Write} {ts : List (List Nat)} {j : Nat}
+    (ht : ts[j]? = some (nums kv.pages.val)) (r : Formal.Thought.Kv.Reach (absS pool ts))
+    (h : thought.kv.write.write pool kv i = ok (.Ok w, pool', kv')) :
+    Formal.Thought.Kv.Reach (absS pool' (ts.set j (nums kv'.pages.val))) := by
+  have hs := write_refines pool kv i ts j ht (free_in_pool (Formal.Thought.Kv.reach_inv r))
+  rw [h] at hs
+  exact Formal.Thought.Kv.Reach.write r (by simpa using hs)
+
 #print axioms write_refines
 #print axioms write_isolated_rust
+#print axioms write_reach
 
 end NonosExtraction.KvWrite

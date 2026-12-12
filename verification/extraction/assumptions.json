@@ -14310,6 +14310,97 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.KvFork.bump_loop_refines",
+  "file": "NonosExtraction/KvForkRefinement.lean",
+  "area": "Kv",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.KvFork.fork_reach",
+  "file": "NonosExtraction/KvForkRefinement.lean",
+  "area": "Kv",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.KvFork.fork_refines",
+  "file": "NonosExtraction/KvForkRefinement.lean",
+  "area": "Kv",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.KvFree.release_reach",
+  "file": "NonosExtraction/KvReleaseReachRefinement.lean",
+  "area": "Kv",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.KvFree.release_refines",
+  "file": "NonosExtraction/KvReleaseRefinement.lean",
+  "area": "Kv",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.KvWrite.append_reach",
+  "file": "NonosExtraction/KvAppendRefinement.lean",
+  "area": "Kv",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.KvWrite.append_refines",
+  "file": "NonosExtraction/KvAppendRefinement.lean",
+  "area": "Kv",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.KvWrite.shares_refines",
   "file": "NonosExtraction/KvWriteBaseRefinement.lean",
   "area": "Kv",
@@ -14337,6 +14428,19 @@
  },
  {
   "theorem": "NonosExtraction.KvWrite.write_isolated_rust",
+  "file": "NonosExtraction/KvIsolateRefinement.lean",
+  "area": "Kv",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.KvWrite.write_reach",
   "file": "NonosExtraction/KvIsolateRefinement.lean",
   "area": "Kv",
   "tier": "extracted",
