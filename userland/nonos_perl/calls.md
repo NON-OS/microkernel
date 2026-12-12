@@ -9,22 +9,22 @@ run.
 Perl is C over the C library, so a Perl program on NONOS makes no call of
 its own: every request goes through a C library function, and from there
 through `__nonos_syscall`
-([`userland/nonos_musl/overlay/src/nonos/sys.c:843`](../nonos_musl/overlay/src/nonos/sys.c#L843 "__nonos_syscall")),
+([`userland/nonos_musl/overlay/src/nonos/sys.c:746`](../nonos_musl/overlay/src/nonos/sys.c#L746 "__nonos_syscall")),
 which answers it from NONOS calls and services or refuses it with a fixed
 errno.
 
 | Part of Perl | On NONOS |
 |---|---|
-| memory | `malloc`, `realloc` and `free` of the C library (`usemymalloc` is off); `mremap` is ENOSYS ([`sys.c:744`](../nonos_musl/overlay/src/nonos/sys.c#L744 "SYS_mremap")), so `realloc` copies |
+| memory | `malloc`, `realloc` and `free` of the C library (`usemymalloc` is off); `mremap` is ENOSYS ([`sys.c:647`](../nonos_musl/overlay/src/nonos/sys.c#L647 "SYS_mremap")), so `realloc` copies |
 | XS extensions | linked in (`ext.list`); `XSLoader::load` of any other module dies with `dynamic loading not available in this perl` |
-| `fork`, `system`, `qx`, `exec`, `open` with `-\|` | `fork` and `execve` are ENOSYS ([`sys.c:825`](../nonos_musl/overlay/src/nonos/sys.c#L825 "SYS_fork")): `fork` returns undef, `system` -1, `qx` undef, `open` and `exec` false, each with `$!` ENOSYS (`test/host.sh` runs each under the probe) |
-| `getppid` | 0 ([`sys.c:719`](../nonos_musl/overlay/src/nonos/sys.c#L719 "SYS_getppid")) |
-| `alarm` | `alarm` of the C library is `setitimer`, which has no case and answers ENOSYS ([`sys.c:830`](../nonos_musl/overlay/src/nonos/sys.c#L830 "default")): no alarm is delivered |
+| `fork`, `system`, `qx`, `exec`, `open` with `-\|` | `fork` and `execve` are ENOSYS ([`sys.c:728`](../nonos_musl/overlay/src/nonos/sys.c#L728 "SYS_fork")): `fork` returns undef, `system` -1, `qx` undef, `open` and `exec` false, each with `$!` ENOSYS (`test/host.sh` runs each under the probe) |
+| `getppid` | 0 ([`sys.c:632`](../nonos_musl/overlay/src/nonos/sys.c#L632 "SYS_getppid")) |
+| `alarm` | `alarm` of the C library is `setitimer`, which has no case and answers ENOSYS ([`sys.c:733`](../nonos_musl/overlay/src/nonos/sys.c#L733 "default")): no alarm is delivered |
 | `times` | `times` has no case either; perl does not read the error, and the four numbers are not measured |
-| `$0 =` | `prctl` answers EINVAL ([`sys.c:823`](../nonos_musl/overlay/src/nonos/sys.c#L823 "SYS_prctl")); perl ignores it |
+| `$0 =` | `prctl` answers EINVAL ([`sys.c:726`](../nonos_musl/overlay/src/nonos/sys.c#L726 "SYS_prctl")); perl ignores it |
 | `$^X` | `readlink` of `/proc/self/exe` fails, there are no links ([`fd.c:2129`](../nonos_musl/overlay/src/nonos/fd.c#L2129 "SYS_readlink")); perl takes `argv[0]` |
-| CPU-time clocks (`Time::HiRes`) | `clock_gettime` answers EINVAL for any clock but the wall and monotonic ones ([`sys.c:165`](../nonos_musl/overlay/src/nonos/sys.c#L165 "No per-process")) |
-| files mapped | `mmap` of a file is ENODEV ([`sys.c:117`](../nonos_musl/overlay/src/nonos/sys.c#L117 "nothing maps a file")); `PerlIO::mmap` is not built |
+| CPU-time clocks (`Time::HiRes`) | `clock_gettime` answers EINVAL for any clock but the wall and monotonic ones ([`sys.c:81`](../nonos_musl/overlay/src/nonos/sys.c#L81 "No per-process")) |
+| files mapped | `mmap` of a file is ENODEV ([`map.c:76`](../nonos_musl/overlay/src/nonos/map.c#L76 "nothing maps a file")); `PerlIO::mmap` is not built |
 
 ## What the C library is asked
 

@@ -3,7 +3,8 @@
  * tests (fake.c, its trap renamed fake_trap). As src/syscall/microkernel/
  * memory/mmap.rs answers them: write and execute together are refused, a
  * fixed range with a page mapped already is refused (EINVAL, which the C
- * library reports as EEXIST), and a mapping with neither read, write nor
+ * library reports as EEXIST for MAP_FIXED_NOREPLACE and ENOMEM for a
+ * MAP_FIXED it does not serve), and a mapping with neither read, write nor
  * execute is mapped readable, since the kernel maps every user page so.
  * Built with the -include shim.h of those tests, which gives nonos.h. */
 #include <errno.h>

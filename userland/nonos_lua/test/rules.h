@@ -7,10 +7,10 @@
  * cases of userland/nonos_musl/overlay/src/nonos: `answered`, the calls
  * with a case that does some work, and `refused`, the calls whose whole
  * case is `return -ENOSYS`. Two refusals by argument are copied here from
- * sys.c, and probe.sh stops when the lines they copy are not in that file:
+ * sys.c and map.c, and probe.sh stops when the lines they copy are not there:
  *   do_clock_gettime: EINVAL for any clock but the wall and the monotonic
  *     ones (no processor time is kept);
- *   do_mmap: ENODEV for a mapping that is not anonymous (no file maps).
+ *   __nonos_mmap: ENODEV for a mapping that is not anonymous (no file maps).
  * Every other argument of a call with a case goes through to Linux.
  */
 #include <sys/mman.h>

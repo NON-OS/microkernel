@@ -45,7 +45,6 @@
 
 /* Resource limits: see do_prlimit. */
 static volatile int limits_lock[1];
-static size_t mapped_bytes;
 hidden unsigned long __nonos_limit(int);
 
 #define ARCH_SET_FS 0x1002
@@ -57,93 +56,10 @@ hidden _Noreturn void __nonos_exit_thread(int);
 
 /* ------------------------------------------------------------ memory */
 
-/* Ranges this library mapped PROT_NONE. The kernel maps those read-only and
- * nothing can have written them, so making one writable is exactly an unmap
- * and a fresh zeroed map at the same address. Nothing else can change its
- * protection: NONOS has no mprotect. */
-#define NONE_MAX 256
-static struct { uintptr_t base; size_t len; } none_ranges[NONE_MAX];
-static volatile int none_lock[1];
-
-static void none_add(uintptr_t b, size_t l)
-{
-	LOCK(none_lock);
-	for (int i = 0; i < NONE_MAX; i++)
-		if (!none_ranges[i].len) { none_ranges[i].base = b; none_ranges[i].len = l; break; }
-	UNLOCK(none_lock);
-}
-
-/* Take [b, b+l) out of the recorded ranges; 1 if it was wholly inside one. */
-static int none_take(uintptr_t b, size_t l)
-{
-	int found = 0;
-	LOCK(none_lock);
-	for (int i = 0; i < NONE_MAX; i++) {
-		uintptr_t rb = none_ranges[i].base, re = rb + none_ranges[i].len;
-		if (!none_ranges[i].len || b < rb || b + l > re) continue;
-		none_ranges[i].len = b - rb;            /* the part below stays */
-		if (!none_ranges[i].len) none_ranges[i].base = 0;
-		if (b + l < re) {
-			UNLOCK(none_lock);
-			none_add(b + l, re - (b + l));      /* the part above stays */
-			LOCK(none_lock);
-		}
-		found = 1;
-		break;
-	}
-	UNLOCK(none_lock);
-	return found;
-}
-
-static void none_forget(uintptr_t b, size_t l)
-{
-	LOCK(none_lock);
-	for (int i = 0; i < NONE_MAX; i++) {
-		uintptr_t rb = none_ranges[i].base;
-		if (none_ranges[i].len && rb >= b && rb + none_ranges[i].len <= b + l)
-			none_ranges[i].len = none_ranges[i].base = 0;
-	}
-	UNLOCK(none_lock);
-}
-
-static long do_mmap(uintptr_t addr, size_t len, int prot, int flags, int fd, long off)
-{
-	if (!len) return -EINVAL;
-	/* MkMmap takes read, write and exec, and refuses any other bit in that
-	 * argument (one it gives its own meaning, the guarded mapping, among
-	 * them): the library refuses the rest itself, the same with or without
-	 * that kernel. */
-	if (prot & ~(PROT_READ | PROT_WRITE | PROT_EXEC)) return -EINVAL;
-	if (!(flags & MAP_ANONYMOUS)) return -ENODEV;   /* nothing maps a file */
-	if (off) return -EINVAL;
-	(void)fd;
-	if (!(flags & MAP_FIXED) && !(flags & MAP_FIXED_NOREPLACE)) addr = 0;
-	len = (len + 4095) & ~(size_t)4095;
-	unsigned long as = __nonos_limit(RLIMIT_AS), data = __nonos_limit(RLIMIT_DATA);
-	unsigned long cap = as < data ? as : data;
-	if (cap != RLIM_INFINITY && mapped_bytes + len > cap) return -ENOMEM;
-	long r = __nonos_trap(MK_MMAP, addr, len, prot, flags, -1, 0);
-	if (r < 0 && r > -4096) return r == -EINVAL && addr ? -EEXIST : r;
-	LOCK(limits_lock);
-	mapped_bytes += len;
-	UNLOCK(limits_lock);
-	if (prot == PROT_NONE) none_add(r, len);
-	return r;
-}
-
-static long do_mprotect(uintptr_t addr, size_t len, int prot)
-{
-	if (addr & 4095) return -EINVAL;
-	if (prot & ~(PROT_READ | PROT_WRITE | PROT_EXEC)) return -EINVAL;
-	len = (len + 4095) & ~(size_t)4095;
-	if (!len) return 0;
-	if (prot == PROT_NONE) return none_take(addr, len) ? (none_add(addr, len), 0) : -ENOSYS;
-	if (!none_take(addr, len)) return -ENOSYS;
-	long r = __nonos_trap(MK_MUNMAP, addr, len, 0, 0, 0, 0);
-	if (r < 0) { none_add(addr, len); return r; }
-	r = __nonos_trap(MK_MMAP, addr, len, prot, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0);
-	return r < 0 && r > -4096 ? r : 0;
-}
+/* mmap, munmap and mprotect (map.c). */
+hidden long __nonos_mmap(uintptr_t, size_t, int, int, int, long);
+hidden long __nonos_munmap(uintptr_t, size_t);
+hidden long __nonos_mprotect(uintptr_t, size_t, int);
 
 /* ------------------------------------------------------------ time */
 
@@ -724,19 +640,9 @@ static long dispatch(long n, long a, long b, long c, long d, long e, long f)
 		if (a == ARCH_SET_FS) return __nonos_trap(MK_SET_TLS, b, 0, 0, 0, 0, 0);
 		return -EINVAL;
 #endif
-	case SYS_mmap:        return do_mmap(a, b, c, d, e, f);
-	case SYS_munmap:
-		if (a & 4095) return -EINVAL;
-		r = __nonos_trap(MK_MUNMAP, a, (b + 4095) & ~4095L, 0, 0, 0, 0);
-		if (!r) {
-			none_forget(a, b);
-			LOCK(limits_lock);
-			size_t l = (b + 4095) & ~4095L;
-			mapped_bytes = mapped_bytes > l ? mapped_bytes - l : 0;
-			UNLOCK(limits_lock);
-		}
-		return r;
-	case SYS_mprotect:    return do_mprotect(a, b, c);
+	case SYS_mmap:        return __nonos_mmap(a, b, c, d, e, f);
+	case SYS_munmap:      return __nonos_munmap(a, b);
+	case SYS_mprotect:    return __nonos_mprotect(a, b, c);
 	case SYS_madvise:     return 0;    /* advice; a kernel may ignore it */
 	case SYS_mremap:      return -ENOSYS;   /* the realloc of musl falls back to copying */
 	case SYS_brk:         return 0;    /* no break: malloc maps instead */

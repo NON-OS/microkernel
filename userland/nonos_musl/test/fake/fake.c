@@ -16,6 +16,7 @@
 #include <sys/resource.h>
 #include <sys/syscall.h>
 #include "fake.h"
+#include "fake_mem.h"
 
 #define VFS_MAGIC 0x4E4F5646u
 #define SK_MAGIC 0x4E534B54u
@@ -905,12 +906,7 @@ long __nonos_trap(long n, long a, long b, long c, long d, long e, long f)
 	if (n == MK_YIELD) { sched_yield(); return 0; }
 	if (n == CRYPTO_RANDOM) { memset((void *)a, 0x5a, b); return 0; }
 	if (n == MK_TIME_MONO || n == MK_TIME_MILLIS) return 0;
-	if (n == MK_MMAP) {
-		void *p = aligned_alloc(4096, b);
-		if (!p) return -ENOMEM;
-		memset(p, 0, b);
-		return (long)p;
-	}
+	if (n == MK_MMAP || n == MK_MUNMAP) return fake_mem(n, a, b, c);   /* fake_mem.c */
 	if (n == MK_ARGS) {
 		/* src/syscall/microkernel/process/args.rs: the size when the buffer
 		 * is too small, and then nothing copied. The blob may grow between

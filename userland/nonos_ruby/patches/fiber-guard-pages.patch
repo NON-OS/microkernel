@@ -1,7 +1,7 @@
 Fiber stacks on NONOS. CRuby maps a pool of fiber stacks readable and
 writable and then turns one page of each into a guard with
 mprotect(PROT_NONE). The NONOS C library has no mprotect of a mapped page
-(userland/nonos_musl/overlay/src/nonos/sys.c do_mprotect): it changes
+(userland/nonos_musl/overlay/src/nonos/map.c __nonos_mprotect): it changes
 protection only inside a range it mapped PROT_NONE, by mapping that part
 afresh. So under __NONOS__ the pool is mapped PROT_NONE and each stack is
 opened for reading and writing, which leaves the same guard page between

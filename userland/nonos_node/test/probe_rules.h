@@ -23,13 +23,13 @@ static long ruled(long n, long a, long b, long c, long d)
 {
 	switch (n) {
 	case SYS_mmap:
-		/* sys.c do_mmap: nothing maps a file. MkMmap refuses memory that
+		/* map.c __nonos_mmap: nothing maps a file. MkMmap refuses memory that
 		 * is both writable and executable (flags_refused in the kernel). */
 		if (!(d & MAP_ANONYMOUS)) return -ENODEV;
 		if ((c & PROT_WRITE) && (c & PROT_EXEC)) return -EINVAL;
 		return 0;
 	case SYS_mprotect:
-		/* sys.c do_mprotect: only a range mapped PROT_NONE changes, by a
+		/* map.c __nonos_mprotect: only a range mapped PROT_NONE changes, by a
 		 * fresh zeroed mapping, and any other range is ENOSYS. The probe
 		 * keeps no list of PROT_NONE ranges, so this rule differs from
 		 * the library both ways: a request without PROT_EXEC goes to the
