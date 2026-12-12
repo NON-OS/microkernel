@@ -394,22 +394,15 @@ let
   # host carries no Linux archive at all: nonos-cc found no NONOS_RT there
   # and the decimal module of CPython linked with __udivti3 and __umodti3
   # undefined. Built here the same way on every host, so the interpreter is
-  # the same bytes on each, as the reproducible lane compares.
+  # the same bytes on each, as the reproducible lane compares. The rule is
+  # tools/nonos_builtins/build.sh: half floats in the _Float16 ABI, as the
+  # CMakeLists of compiler-rt builds them, and test_half.py beside it probes
+  # the archive it makes.
   linuxBuiltins = pkgs.runCommand "nonos-compiler-rt-builtins-x86_64" {
     nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm ];
   } ''
     b=${pins.llvm.compiler-rt.src}/compiler-rt/lib/builtins
-    awk '/^set\((GENERIC_SOURCES|x86_80_BIT_SOURCES)$/ { on = 1; next }
-         on && /^\)/ { on = 0 }
-         on { print $1 }' $b/CMakeLists.txt | sort -u > sources
-    [ "$(wc -l < sources)" -gt 100 ] || { echo "builtins: no source list in $b/CMakeLists.txt" >&2; exit 1; }
-    while read -r f; do
-      clang --target=x86_64-unknown-linux-musl -ffreestanding -fno-builtin -fomit-frame-pointer \
-        -fvisibility=hidden -DVISIBILITY_HIDDEN -fno-stack-protector -O2 \
-        -c $b/$f -o "$(echo "$f" | sed 's|/|_|g; s|\.c$|.o|')"
-    done < sources
-    mkdir -p $out/lib
-    llvm-ar rcsD $out/lib/libclang_rt.builtins-x86_64.a $(sed 's|/|_|g; s|\.c$|.o|' sources)
+    bash ${src.paths [ "tools/nonos_builtins/build.sh" ]}/tools/nonos_builtins/build.sh $b x86_64 $out/lib/libclang_rt.builtins-x86_64.a
   '';
 
   # CPython 3.14 for NONOS (userland/nonos_cpython) on the same C library:
