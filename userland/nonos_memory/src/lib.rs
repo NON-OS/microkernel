@@ -29,7 +29,8 @@
 //!
 //! A [`Store`] keeps the sealed records and a word index in one partition
 //! per label, and [`Store::recall`] ranks only the partitions of the labels
-//! the caller is granted.
+//! the caller is granted. [`Store::image`] gives its sealed records for a
+//! disk, and [`Store::load`] opens them again under the key table.
 //!
 //! The crate draws no randomness of its own; the capsule hands in the
 //! randomness of the TPM, and an all-zero key or nonce is refused as dead.
@@ -40,6 +41,7 @@ extern crate alloc;
 
 mod encode;
 mod error;
+mod image;
 mod keys;
 mod label;
 mod part;

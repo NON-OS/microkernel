@@ -41,6 +41,11 @@ pub enum MemoryError {
     Stale { generation: u64, floor: u64 },
     /// The key table is that of an amnesic session, which is never sealed.
     Amnesic,
+    /// The store image is not in its format: a length, the order of its
+    /// records, a record id past the next one, or a key with no record.
+    BadImage,
+    /// Every record id has been handed out.
+    Exhausted,
     /// The vault refused to seal or open the key table.
     Vault(VaultError),
 }
