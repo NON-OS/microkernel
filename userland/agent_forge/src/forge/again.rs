@@ -23,6 +23,7 @@ use super::applied::Applied;
 use super::posix::bashisms;
 use super::raiser::raiser;
 use super::shadow::shadows;
+use super::stderr::stderr;
 use crate::agents::{written, TESTS_FAILED};
 use crate::tree::Change;
 
@@ -53,6 +54,9 @@ pub fn red(
 /// `not ok` lines of a TAP report (node test runner), and any line naming
 /// an error or a failed assertion, each with its runs of
 /// spaces made one, since pytest indents an error by how deep it was raised.
+/// A line that quotes the stderr of a process holding a traceback is named
+/// by the error the traceback ends with, since the quoted frames hold the
+/// line of code that raised it, which each attempt may write anew.
 fn errors(report: &str) -> Vec<String> {
     report
         .lines()
@@ -65,7 +69,7 @@ fn errors(report: &str) -> Vec<String> {
                 || l.trim_start().starts_with("not ok ")
         })
         .filter(|l| !l.trim_start_matches('E').trim().is_empty())
-        .map(spaced)
+        .map(|l| spaced(stderr(l).lines().last().unwrap_or(l)))
         .collect()
 }
 
