@@ -63,5 +63,17 @@ jobs:
           set -euo pipefail
           echo "replay: NOX_DEEP=$NOX_DEEP python3 -m pytest -p no:cacheprovider" \
             "--hypothesis-seed=${{ matrix.seed }} tests/${{ matrix.suite }}.py"
-          python3 -m pytest -q -p no:cacheprovider -rs --hypothesis-seed=${{ matrix.seed }} \
+          # One line every 5 minutes: free memory, the test process, free disk.
+          # A runner that dies leaves the last sample in the log.
+          ( while sleep 300; do
+              echo "sample: $(date -u +%H:%M)" \
+                "$(free -m | awk '/Mem:/{print "avail_MB=" $7}')" \
+                "$(ps -C python3 -o rss= | awk '{s+=$1} END{print "py_rss_MB=" int(s/1024)}')" \
+                "$(df -m . | awk 'NR==2{print "disk_free_MB=" $4}')"
+            done ) &
+          trap 'kill $!' EXIT
+          # A 6 GiB address space cap: a runaway test fails with its own
+          # traceback instead of taking the runner down (local peak 807 MB).
+          ulimit -v 6291456
+          python3 -u -m pytest -q -p no:cacheprovider -rs --hypothesis-seed=${{ matrix.seed }} \
             "tests/${{ matrix.suite }}.py"
