@@ -64,6 +64,7 @@ mod kv_reserve;
 mod kv_widths;
 mod machines;
 mod memo;
+mod mesh_measure;
 mod mesh_move;
 mod mesh_split;
 mod models;
