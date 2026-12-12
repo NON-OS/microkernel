@@ -18,7 +18,8 @@
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-lua-test"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-ruby-test"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-perl-test"),
-    all(feature = "nonos-dev-attest", feature = "nonos-capsule-php-test")
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-php-test"),
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-ocaml-test")
 ))]
 #[macro_use]
 mod embed_macro;
@@ -27,6 +28,7 @@ mod apps;
 mod bound;
 mod dev_tools;
 mod first_party;
+mod lang_tests;
 mod linux_terminal;
 mod model_fetch;
 mod registry;

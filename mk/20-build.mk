@@ -695,6 +695,7 @@ include userland/capsule_lua_test/Capsule.mk
 include userland/capsule_ruby_test/Capsule.mk
 include userland/capsule_perl_test/Capsule.mk
 include userland/capsule_php_test/Capsule.mk
+include userland/capsule_ocaml_test/Capsule.mk
 include userland/capsule_wasm_spec/Capsule.mk
 include userland/capsule_echo/Capsule.mk
 include userland/capsule_sh/Capsule.mk

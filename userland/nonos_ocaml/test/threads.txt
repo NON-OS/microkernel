@@ -1,0 +1,33 @@
+# The cases of ocaml-test that start a domain or a thread, which fail under
+# the call probe (host.sh says why), in the order of cases.txt.
+compaction/test_compact_manydomains.ml
+effects/test_lazy.ml
+lazy/lazy2.ml
+lazy/lazy3.ml
+lazy/lazy5.ml
+lazy/lazy6.ml
+lazy/lazy7.ml
+lazy/lazy8.ml
+lib-domain/DLS_thread_safety.ml
+lib-format/domains.ml
+lib-format/mc_pr586_par.ml
+lib-format/mc_pr586_par2.ml
+lib-sync/prodcons.ml
+lib-systhreads/boundscheck.ml
+lib-systhreads/testpreempt.ml
+lib-systhreads/testyield.ml
+parallel/atomics.ml
+parallel/churn.ml
+parallel/constpromote.ml
+parallel/deadcont.ml
+parallel/domain_dls.ml
+parallel/domain_dls2.ml
+parallel/domain_id.ml
+parallel/join.ml
+parallel/prodcons_domains.ml
+parallel/tak.ml
+parallel/test_issue_11094.ml
+statmemprof/thread_exit_in_callback.ml
+weak-ephe-final/finaliser2.ml
+weak-ephe-final/weak_array_par.ml
+weak-ephe-final/weaktest_par_load.ml

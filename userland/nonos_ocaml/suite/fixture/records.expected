@@ -1,0 +1,11 @@
+SKIP basic/z_left.ml: a skip of the list, said on the first run
+PASS basic/a_pass.ml
+FAIL basic/b_differs.ml (output of 6 bytes, the reference 7, first different at byte 0)
+FAIL basic/c_exit.ml (exit 3)
+FAIL basic/d_raise.ml (exit 2)
+PASS basic/e_at_exit.ml
+PASS basic/f_stdin.ml
+PASS basic/g_state.ml
+PASS basic/h_after.ml
+CRASH basic/i_ends.ml (it ended the process or was stopped)
+SUMMARY total 10 pass 5 fail 3 crash 1 timeout 0 skip 1

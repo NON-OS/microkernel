@@ -73,37 +73,8 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             "../../../target/upstream-lua-test/bin/lua-test",
             "lua-test"
         ),
-        // ruby-test, the CRuby tests on the NONOS C library (userland/capsule_ruby_test).
-        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-ruby-test"))]
-        tool_capsule!(
-            "tool.ruby-test",
-            5248,
-            "endpoint.tool.ruby-test.reply",
-            5249,
-            "../../../target/upstream-ruby-test/bin/ruby-test",
-            "ruby-test"
-        ),
-        // perl-test, the Perl tests on the NONOS C library (userland/capsule_perl_test).
-        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-perl-test"))]
-        tool_capsule!(
-            "tool.perl-test",
-            5250,
-            "endpoint.tool.perl-test.reply",
-            5251,
-            "../../../target/upstream-perl-test/bin/perl-test",
-            "perl-test"
-        ),
-        // php-test, the PHP tests on the NONOS C library (userland/capsule_php_test).
-        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-php-test"))]
-        tool_capsule!(
-            "tool.php-test",
-            5252,
-            "endpoint.tool.php-test.reply",
-            5253,
-            "../../../target/upstream-php-test/bin/php-test",
-            "php-test"
-        ),
     ]);
+    super::lang_tests::push(tools);
 }
 
 /// The development store carries the signed child used by the libc spawn test,

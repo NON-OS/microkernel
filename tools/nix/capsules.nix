@@ -709,6 +709,40 @@ let
     installPhase = "install -D -m 0755 $TMPDIR/php/bin/php-test $out/bin/php-test";
   };
 
+  # OCaml 5.5.2, the tarball tools/nonos_ocaml/pins.py pins and checks, from
+  # the places pins.py tries in turn.
+  ocamlTarball = pkgs.fetchurl {
+    urls = [ "https://github.com/ocaml/ocaml/releases/download/5.5.2/ocaml-5.5.2.tar.gz"
+      "https://caml.inria.fr/pub/distrib/ocaml-5.5/ocaml-5.5.2.tar.gz"
+      "https://deb.debian.org/debian/pool/main/o/ocaml/ocaml_5.5.2.orig.tar.gz" ];
+    sha256 = "0b2fa96469edb7dd770afba8bcab72808ebb308fe5d3b9379f42d7956523fa86";
+  };
+
+  # Chosen tests of the OCaml testsuite compiled ahead for the NONOS C
+  # library (userland/capsule_ocaml_test): the C library, then the OCaml of
+  # the build machine and the cross compiler (build.sh keeps them only once
+  # nonos-native-check holds every object of the target and the programs),
+  # then ocaml-test made with it.
+  ocamlTest = pkgs.stdenv.mkDerivation {
+    name = "nonos-upstream-ocaml-test";
+    src = src.paths [ "userland/nonos_musl" "userland/nonos_ocaml" "userland/nonos_ruby/suite/unpack.h"
+      "userland/nonos_perl/suite/place.h" "tools/nonos_ocaml" "tools/nonos_ruby" "tools/nonos_rust_musl"
+      "tools/nonos-native-check" "tools/nonos_native_check" ];
+    nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.gnumake pins.python ];
+    dontConfigure = true;
+    dontFixup = true;
+    buildPhase = ''
+      export HOME=$TMPDIR
+      MUSL_CC=clang MUSL_TARBALL=${pkgs.musl.src} bash userland/nonos_musl/build.sh $TMPDIR/musl
+      export NONOS_RT=${linuxBuiltins}/lib/libclang_rt.builtins-x86_64.a
+      mkdir -p $TMPDIR/dl && ln -s ${ocamlTarball} $TMPDIR/dl/ocaml-5.5.2.tar.gz
+      NONOS_SRC_CACHE=$TMPDIR/dl NONOS_MUSL=$TMPDIR/musl NONOS_OCAML_HOST=$TMPDIR/ocaml-host \
+        JOBS=$NIX_BUILD_CORES bash userland/nonos_ocaml/build.sh $TMPDIR/ocaml
+      NONOS_MUSL=$TMPDIR/musl bash userland/nonos_ocaml/suite/build.sh $TMPDIR/ocaml
+    '';
+    installPhase = "install -D -m 0755 $TMPDIR/ocaml/bin/ocaml-test $out/bin/ocaml-test";
+  };
+
   upstream = {
     libc-test = libcTest;
     libcxx-test = libcxxTest;
@@ -718,6 +752,7 @@ let
     ruby-test = rubyTest;
     perl-test = perlTest;
     php-test = phpTest;
+    ocaml-test = ocamlTest;
     # wasm, the WebAssembly runtime, a development tool capsule.
     wasm = pkgs.stdenv.mkDerivation {
       name = "nonos-upstream-wasm";
