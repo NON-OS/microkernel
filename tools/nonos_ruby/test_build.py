@@ -31,12 +31,14 @@ def read(*parts):
 class JsonWithoutCpuModel(unittest.TestCase):
 
     def test_builtins_have_no_cpu_model(self):
+        # The recipe linuxBuiltins (tools/nix/capsules.nix) runs.
         nix = read("tools", "nix", "capsules.nix")
         block = nix[nix.index("linuxBuiltins = "):]
-        block = block[: block.index("'';")]
-        self.assertIn("GENERIC_SOURCES|x86_80_BIT_SOURCES", block)
-        self.assertNotIn("x86_ARCH_SOURCES", block)
-        self.assertNotIn("cpu_model", block)
+        self.assertIn("tools/nonos_builtins/build.sh", block[: block.index("'';")])
+        script = read("tools", "nonos_builtins", "build.sh")
+        self.assertIn("x86_64) lists='GENERIC_SOURCES|x86_80_BIT_SOURCES' ;;", script)
+        self.assertNotIn("x86_ARCH_SOURCES", script)
+        self.assertNotIn("cpu_model", script)
 
     def test_json_is_built_without_simd(self):
         build = read("userland", "nonos_ruby", "build.sh")

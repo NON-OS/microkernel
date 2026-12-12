@@ -36,18 +36,18 @@ import re
 import sys
 import tomllib
 
+from ipc_peers_net import reachable
+
 NAMES_FILE = "src/services/registry/system_names.txt"
 DISPLAYS_FILE = "src/services/registry/displays.rs"
-# Sends the code makes to a pid it learns at run time, which no literal
-# names: the window manager notifies the owner of every window (notify_fanout,
-# keys_notify, popup_done), whatever app it is.
+# Sends to a pid learnt at run time, which no literal names: the window manager
+# notifies the owner of every window, whatever app (notify_fanout, keys_notify, popup_done).
 BY_PID = {"capsule_wm": {"app.*"}}
 CATALOGUE = "tools/nix/capsules.json"
 STD_DIR = "toolchain/nonos-std"
 MAX_PEERS = 64
 WILD_AT = 2
-# Never written as root.*: the network services and the drivers are what the
-# list is for, so each one a capsule may reach is named.
+# Never written as root.*: each network service and driver a capsule may reach is named.
 NAMED_ROOTS = {"net", "driver"}
 LITERAL = re.compile(rb'"([a-z][a-z0-9_.-]*)"')
 MOUNT = re.compile(rb'#\[path\s*=\s*"([^"]+\.rs)"\]')
@@ -129,7 +129,7 @@ def named(entry, known, std_names):
     if "std" in entry["build_std"].split(",") or entry["prebuilt"]:
         found |= std_names
     found |= BY_PID.get(os.path.basename(os.path.normpath(entry["dir"])), set())
-    return found - own(entry)
+    return reachable(entry, found) - own(entry)
 
 
 def collapse(found):
