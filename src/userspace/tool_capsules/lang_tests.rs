@@ -81,5 +81,16 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             "erlang-test",
             super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
         ),
+        // cc-test, clang and ld.lld on the NONOS C library (userland/capsule_cc_test).
+        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-cc-test"))]
+        tool_capsule!(
+            "tool.cc-test",
+            5262,
+            "endpoint.tool.cc-test.reply",
+            5263,
+            "../../../target/upstream-cc-test/bin/cc-test",
+            "cc-test",
+            super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
+        ),
     ]);
 }

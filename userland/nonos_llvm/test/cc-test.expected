@@ -1,0 +1,21 @@
+RUN 0 hello.compile
+PASS hello.compile
+RUN 1 hello.link
+PASS hello.link
+RUN 2 hello.elf
+PASS hello.elf: static PIE, 1116 relocations, relative or IRELATIVE
+RUN 3 sqlite3.compile
+PASS sqlite3.compile
+RUN 4 shell.compile
+PASS shell.compile
+RUN 5 sqlite3.link
+PASS sqlite3.link
+RUN 6 sqlite3.elf
+PASS sqlite3.elf: static PIE, 2846 relocations, relative or IRELATIVE
+RUN 7 hello.run
+PASS hello.run
+RUN 8 sqlite3.memory
+PASS sqlite3.memory
+RUN 9 sqlite3.file
+PASS sqlite3.file
+SUMMARY total 10 pass 10 fail 0 crash 0 timeout 0 skip 0

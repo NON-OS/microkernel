@@ -1,0 +1,37 @@
+The clang driver takes <arch>-nonos-user as <arch>-nonos-linux-musl, so
+`clang --target=x86_64-nonos-user` compiles and links with the Linux
+toolchain of the driver (ld.lld, no gcc) while its config file is still
+found by the name given; and ld.lld is named without the X_OK check that
+NONOS answers EACCES for every file.
+
+--- a/clang/lib/Driver/Driver.cpp
++++ b/clang/lib/Driver/Driver.cpp
+@@ -6788,6 +6788,14 @@
+ const ToolChain &Driver::getToolChain(const ArgList &Args,
+                                       const llvm::Triple &Target) const {
+ 
++  // NONOS: <arch>-nonos-user names the NONOS C library, a musl whose system
++  // calls are NONOS operations, so its programs are compiled and linked as
++  // for <arch>-nonos-linux-musl, by the Linux toolchain. The driver config
++  // is still looked up by the name given, <arch>-nonos-user.cfg.
++  if (Target.getVendorName() == "nonos" && Target.getOSName() == "user")
++    return getToolChain(
++        Args, llvm::Triple(Target.getArchName(), "nonos", "linux", "musl"));
++
+   auto &TC = ToolChains[Target.str()];
+   if (!TC) {
+     switch (Target.getOS()) {
+--- a/clang/lib/Driver/ToolChain.cpp
++++ b/clang/lib/Driver/ToolChain.cpp
+@@ -1135,7 +1135,10 @@
+     LinkerName.append(UseLinker);
+ 
+     std::string LinkerPath(GetProgramPath(LinkerName.c_str()));
+-    if (llvm::sys::fs::can_execute(LinkerPath)) {
++    // NONOS executes no file by its path (access with X_OK is EACCES): a
++    // program is started from its signed files, so the name is enough.
++    if (llvm::sys::fs::can_execute(LinkerPath) ||
++        Triple.getVendorName() == "nonos") {
+       if (LinkerIsLLD)
+         *LinkerIsLLD = UseLinker == "lld";
+       return LinkerPath;
