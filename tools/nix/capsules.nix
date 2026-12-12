@@ -697,7 +697,7 @@ let
       ln -s ${phpZlibTarball} $TMPDIR/dl/zlib-1.3.1.tar.gz
       NONOS_SRC_CACHE=$TMPDIR/dl NONOS_MUSL=$TMPDIR/musl JOBS=$NIX_BUILD_CORES \
         bash userland/nonos_php/build.sh $TMPDIR/php
-      NONOS_MUSL=$TMPDIR/musl bash userland/nonos_php/suite/build.sh $TMPDIR/php
+      NONOS_SRC_CACHE=$TMPDIR/dl NONOS_MUSL=$TMPDIR/musl bash userland/nonos_php/suite/build.sh $TMPDIR/php
     '';
     installPhase = "install -D -m 0755 $TMPDIR/php/bin/php-test $out/bin/php-test";
   };
@@ -730,7 +730,7 @@ let
       mkdir -p $TMPDIR/dl && ln -s ${ocamlTarball} $TMPDIR/dl/ocaml-5.5.2.tar.gz
       NONOS_SRC_CACHE=$TMPDIR/dl NONOS_MUSL=$TMPDIR/musl NONOS_OCAML_HOST=$TMPDIR/ocaml-host \
         JOBS=$NIX_BUILD_CORES bash userland/nonos_ocaml/build.sh $TMPDIR/ocaml
-      NONOS_MUSL=$TMPDIR/musl bash userland/nonos_ocaml/suite/build.sh $TMPDIR/ocaml
+      NONOS_SRC_CACHE=$TMPDIR/dl NONOS_MUSL=$TMPDIR/musl bash userland/nonos_ocaml/suite/build.sh $TMPDIR/ocaml
     '';
     installPhase = "install -D -m 0755 $TMPDIR/ocaml/bin/ocaml-test $out/bin/ocaml-test";
   };
@@ -767,7 +767,7 @@ let
       mkdir -p $TMPDIR/dl && ln -s ${erlangTarball} $TMPDIR/dl/${erlangName}.tar.gz
       NONOS_SRC_CACHE=$TMPDIR/dl NONOS_MUSL=$TMPDIR/musl HOST=$TMPDIR/erlang-host \
         JOBS=$NIX_BUILD_CORES bash userland/nonos_erlang/build.sh $TMPDIR/erlang
-      NONOS_MUSL=$TMPDIR/musl HOST=$TMPDIR/erlang-host bash userland/nonos_erlang/suite/build.sh $TMPDIR/erlang
+      NONOS_SRC_CACHE=$TMPDIR/dl NONOS_MUSL=$TMPDIR/musl HOST=$TMPDIR/erlang-host bash userland/nonos_erlang/suite/build.sh $TMPDIR/erlang
     '';
     installPhase = "install -D -m 0755 $TMPDIR/erlang/bin/erlang-test $out/bin/erlang-test";
   };
