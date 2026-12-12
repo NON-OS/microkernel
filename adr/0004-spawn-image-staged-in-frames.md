@@ -1,15 +1,20 @@
 # ADR 0004: the spawn image staged in frames, outside the kernel heap
 
-**Status:** proposed, 2026-12-11, for security review before any
-implementation: a change to the trust path (spawn). Nothing here is built.
-
+**Status:** proposed, 2026-12-11; revised after security review,
+2026-12-12, for a second review. A change to the trust path (spawn).
+Nothing here is built.
 
 | Page | What it holds |
 |---|---|
-| this page | the context, the spawn path today, the options weighed, the decision, why this one, the consequences |
-| [checks](0004-spawn-image-staged-in-frames-checks.md) | the bounds, the checks in the order the kernel makes them with the errno of each refusal, and where the digest comes from |
-| [cost](0004-spawn-image-staged-in-frames-cost.md) | the memory and the masked CPU a spawn commits, what a hostile or corrupt image can do, and what is left to the review |
-| [tests](0004-spawn-image-staged-in-frames-tests.md) | the proofs and tests that change, and the new ones |
+| this page | the context, the spawn path today, the decision, why this one, the consequences |
+| [options](0004-spawn-image-staged-in-frames-options.md) | the options weighed and why each other one is rejected |
+| [bounds](0004-spawn-image-staged-in-frames-bounds.md) | the bounds, the three reserved shares, the entries of the books and the rate of open callers |
+| [checks](0004-spawn-image-staged-in-frames-checks.md) | the checks in the order the kernel makes them, with the errno of each refusal, and where the digest comes from |
+| [teardown](0004-spawn-image-staged-in-frames-teardown.md) | who owns a staged run, the token of an entry and a pid used again, how a killed thread gives it back, the zeroing |
+| [alloc](0004-spawn-image-staged-in-frames-alloc.md) | the reserve taken with the allocation, the free counter, the bounded scan and its masked time, the free result and the quarantine |
+| [cost](0004-spawn-image-staged-in-frames-cost.md) | the memory and CPU a spawn commits, what a hostile image can do, what is left open |
+| [tests](0004-spawn-image-staged-in-frames-tests.md) | the proofs and tests that change, and the new ones, by file |
+| [review](0004-spawn-image-staged-in-frames-review.md) | each finding of the security review, the response and the test that proves it |
 
 ## Context
 
@@ -30,113 +35,78 @@ The Go compiler `compile.elf` is 29 815 076 bytes for nonos/amd64 and
 27 984 164 for nonos/arm64, and `go.elf` for amd64 is 17 428 772
 ([`userland/nonos_go/README.md`](../userland/nonos_go/README.md)). Rows
 O-R9 to O-R12 of [`os-apps.md`](../docs/release/0.9.4/os-apps.md) add
-rustc, clang and lld. No NONOS build of those three exists yet, so their
-sizes are not known, and this record takes no bound from the Go compiler
-alone.
+rustc, clang and lld, whose sizes are not measured yet.
 
 ## The spawn path today
 
 | Step | Code | What the kernel holds | Refusal |
 |---|---|---|---|
 | 1. request | `read_user_value` in each handler | the request | EFAULT |
-| 2. reservation | [`hold.rs:36`](../src/syscall/microkernel/capsule_load/hold.rs#L36 "hold") | the lengths of all five blobs, each at most its bound, against [`IN_FLIGHT_MAX`](../src/syscall/microkernel/capsule_load/bounds.rs#L78 "IN_FLIGHT_MAX") and the heap floor ([`bounds.rs:89`](../src/syscall/microkernel/capsule_load/bounds.rs#L89 "hold_admitted")) | ENOMEM |
-| 3. copy | [`copy.rs:82`](../src/syscall/microkernel/capsule_load/copy.rs#L82 "take_buffer") | the image in the kernel heap, read in pieces of 256 KiB, each piece through a heap buffer of its own ([`bytes.rs:42`](../src/usercopy/bytes.rs#L42 "take_buffer")), yielding between pieces | EINVAL, EFAULT, ENOMEM |
-| 4. measure | [`measure.rs:26`](../src/security/capsule_attest/measure.rs#L26 "measure") | BLAKE3 over the kernel copy, at each site of step 5, serving TLB shootdowns between units, never yielding | none |
-| 5. check | [`preflight.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L54 "measure"), [`local_proof.rs:41`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L41 "measure"), [`release_child.rs:53`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L53 "measure"), [`copy_child.rs:53`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L53 "measure"); for `MkCapsuleVerify` twice more, through [`publisher.rs:51`](../src/security/capsule_manifest/verify/publisher.rs#L51 "measure") from [`verify.rs:67`](../src/syscall/microkernel/capsule_verify/verify.rs#L67 "verify_with_publisher") and through [`capsule_attest/verify.rs:38`](../src/security/capsule_attest/verify.rs#L38 "measure") from [`gate.rs:33`](../src/syscall/microkernel/capsule_verify/gate.rs#L33 "verify_capsule_attestation") | certificate, manifest payload hash, attestation, local tag, release fold or admitted copy, each over that digest | EACCES, EPERM, EINVAL, EAGAIN |
-| 6. map | [`install.rs:112`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L112 "load_elf_into_pid") | a fresh frame per page of the PT_LOAD span ([`populate_page.rs:45`](../src/elf/loader/core/load_segment/populate_page.rs#L45 "allocate_frame")), filled from the kernel copy; relocation reads the copy and writes only writable segments ([`relocate.rs:54`](../src/elf/loader/core/relocate.rs#L54 "apply_relative_relocations")) | ENOEXEC |
+| 2. reservation | [`hold.rs:36`](../src/syscall/microkernel/capsule_load/hold.rs#L36 "hold") | the lengths of all five blobs against [`IN_FLIGHT_MAX`](../src/syscall/microkernel/capsule_load/bounds.rs#L78 "IN_FLIGHT_MAX") and the heap floor, given back by [`Drop`](../src/syscall/microkernel/capsule_load/hold.rs#L52 "Drop") | ENOMEM |
+| 3. copy | [`copy.rs:82`](../src/syscall/microkernel/capsule_load/copy.rs#L82 "take_buffer") | the image in the kernel heap, read in pieces of 256 KiB, yielding between pieces ([`copy.rs:85`](../src/syscall/microkernel/capsule_load/copy.rs#L85 "yield_now")) | EINVAL, EFAULT, ENOMEM |
+| 4. measure | [`measure.rs:26`](../src/security/capsule_attest/measure.rs#L26 "measure") | BLAKE3 over the kernel copy, at each check site | none |
+| 5. check | [`preflight.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L54 "measure"), [`local_proof.rs:41`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L41 "measure"), [`release_child.rs:53`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L53 "measure"), [`copy_child.rs:53`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L53 "measure"); for `MkCapsuleVerify` through [`publisher.rs:51`](../src/security/capsule_manifest/verify/publisher.rs#L51 "measure") and [`gate.rs:33`](../src/syscall/microkernel/capsule_verify/gate.rs#L33 "verify_capsule_attestation") | certificate, manifest, attestation, local tag, release fold or admitted copy | EACCES, EPERM, EINVAL, EAGAIN |
+| 6. map | [`install.rs:112`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L112 "load_elf_into_pid") | a fresh frame per page of the span, filled from the kernel copy | ENOEXEC |
 | 7. return | `Held` dropped | nothing of the call | none |
 
-The check runs before the process exists and the map runs after
-([`verified.rs:53`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L53 "preflight"),
-[`verified.rs:66`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L66 "install")),
-and both read the one copy the kernel made, which the caller cannot write.
+A thread killed while it yields in step 3 never comes back to the call:
+the yield parks it
+([`perform.rs:63`](../src/process/scheduler/preemption/yield_body/perform.rs#L63 "park_dead"),
+[`park.rs:34`](../src/process/exit/park.rs#L34 "park")), so no `Drop` on its
+kernel stack runs, and the heap copy and the reservation of the call stay
+taken until the machine restarts. This leak is on main today.
 
 **Cost per byte.** Each image byte costs one byte of kernel heap for the
-whole call, then the child takes one frame per page of its span. The heap
-is the 64 MiB bootstrap region
-([`constants.rs:30`](../src/memory/heap/constants.rs#L30 "BOOTSTRAP_HEAP_SIZE"))
-and an eighth of RAM held between 32 and 256 MiB
-([`sizing.rs:22`](../src/memory/heap/manager/sizing.rs#L22 "second_region_size")):
-96 to 320 MiB, shared with every allocation of the kernel itself. One call
-at its bound holds `CALL_MAX` = 17 178 624 bytes
-([`bounds.rs:74`](../src/syscall/microkernel/capsule_load/bounds.rs#L74 "CALL_MAX")),
-and all calls together at most twice that. The piece buffer of step 3
-comes on top, up to 262 144 bytes while it lives, and is not reserved.
-
-**What a hostile or corrupt image can do today.** A length of 0 or over the
-bound: EINVAL, with nothing copied. Any image up to the bound, unsigned or
-corrupt: 16 MiB of heap and one hash for the length of the call, then
-EACCES; through `MkCapsuleVerify`, which any application may call, two
-hashes. The loader takes no frame before the trust checks pass. A signed image the loader refuses: no frame past
-[`IMAGE_PAGES_MAX`](../src/elf/loader/core/image_pages.rs#L27 "IMAGE_PAGES_MAX")
-pages, none below [`FRAME_RESERVE`](../src/elf/loader/core/image_pages.rs#L29 "FRAME_RESERVE")
-free frames, then ENOEXEC.
-
-## Options weighed
-
-**A larger fixed bound.** At 32 MiB the Go compiler fits. `CALL_MAX`
-becomes 33 955 840 bytes and two calls 67 911 680: over two thirds of the
-96 MiB heap of the smallest machine, where the heap floor then admits one
-spawn at the bound at a time. The next toolchain moves it again, and a
-heap copy can never reach the span the loader already allows (256 MiB):
-one allocation is at most
-[`MAX_ALLOCATION_SIZE`](../src/memory/heap/constants.rs#L51 "MAX_ALLOCATION_SIZE"),
-256 MiB, of a heap of at most 320 MiB. Rejected.
-
-**A bound per capsule in its signed manifest.** The manifest carries no
-length ([`manifest.rs:41`](../src/security/capsule_manifest/schema/manifest.rs#L41 "payload_hash")
-is the only field about the image), so this is a new schema version. The
-local, release and copy forms carry no manifest at all, and a toolchain
-built on the machine starts through the local form. A hostile caller can
-pair any signed manifest in the store with its own image, so the declared
-length bounds nothing it cannot choose. The cost per byte stays the same.
-Rejected.
-
-**Streaming measurement, with no whole copy.** Measuring user memory and
-then mapping user memory lets the caller, another thread of it or a process
-sharing the pages rewrite the bytes between the two: the child runs bytes
-that were never measured. Measuring as each page is copied into the child
-needs the process to exist before the check, the reverse of the order
-above, and the loader reads headers, the dynamic table and relocations
-from anywhere in the file. Rejected for the image as a whole; the one part
-kept is that the digest is taken in the same pass as the copy.
-
-**Mapping file-backed segments from the store.** The store is a userland
-service (`userland/capsule_vfs`) whose pages it owns and may write, and the
-kernel has no page cache of its own. Mapping those pages into a child would
-let a service change verified text after the check. The kernel needs a
-copy it owns and nobody else writes, which is what the decision builds.
-Rejected.
+whole call. The heap is 96 to 320 MiB
+([`constants.rs:30`](../src/memory/heap/constants.rs#L30 "BOOTSTRAP_HEAP_SIZE"),
+[`sizing.rs:22`](../src/memory/heap/manager/sizing.rs#L22 "second_region_size")),
+shared with every allocation of the kernel. One call at its bound holds
+`CALL_MAX` = 17 178 624 bytes
+([`bounds.rs:74`](../src/syscall/microkernel/capsule_load/bounds.rs#L74 "CALL_MAX")).
 
 ## Decision
 
 The image is staged in one run of physical frames the kernel owns, taken
 from the frame allocator and not the kernel heap, and measured in the same
-pass that copies it. The loader reads the run through the directmap as the
-`&[u8]` it reads today. An image over 16 MiB is admitted only for a caller
-that may start children, and the frames staged at once are bounded per
-thread group and in all, relative to the RAM of the machine.
+pass that copies it. Five rules hold the design:
 
-The bounds and the twelve checks are on the [checks](0004-spawn-image-staged-in-frames-checks.md)
-page; the cost on the [cost](0004-spawn-image-staged-in-frames-cost.md) page.
+1. **Books, not `Drop`.** Every resource a call takes (the records, the
+   run, the loader promise) is recorded in an entry of the stage books,
+   keyed by a token never reused in a boot. The return path of the call gives it back, and if the
+   thread dies first, process finalize gives it back. Nothing depends on a
+   kernel stack unwinding ([teardown](0004-spawn-image-staged-in-frames-teardown.md)).
+2. **Reserve with the claim.** The run is claimed in one hold of the
+   allocator lock that also checks the free count against
+   `FRAME_RESERVE`, and the free count is a counter, not a scan
+   ([alloc](0004-spawn-image-staged-in-frames-alloc.md)).
+3. **Reserved shares.** The installer (SpawnBroker), callers that start
+   children (ProcessSpawn) and open callers each draw from a share carved
+   out of the total, with entries reserved per class
+   ([bounds](0004-spawn-image-staged-in-frames-bounds.md)).
+4. **Pairing by type.** Every check that reads a digest takes a
+   `MeasuredImage`; no public entry takes a bare digest a spawn could
+   pair with other bytes ([checks](0004-spawn-image-staged-in-frames-checks.md)).
+5. **Stage last.** The frames are claimed only after every refusal that
+   needs no digest.
+
+Until the tests of rules 1 to 3 pass on a booted SMP guest, the bound of
+256 MiB is for SpawnBroker alone, and a caller that holds ProcessSpawn
+keeps `OPEN_BYTES_MAX`, 16 MiB, as the security review recommends. Raising
+it for ProcessSpawn is a later record, written after those runs.
 
 ## Why this one
 
 The order of the trust path stays copy, measure, check, map, all from one
 copy the kernel owns, and the type that carries the copy carries its
-digest. The loader and every file `elf_loader_proofs` mounts
-([`mod.rs:13`](../userland/elf_loader_proofs/src/elf/loader/core/mod.rs#L13 "map_image"))
-stay as they are. The bound reaches the span the loader already admits for
-callers that may start children, an application that starts nothing keeps
-the bound and the cost of today, and the kernel heap a call holds falls
-from about 17 440 768 bytes at its peak to about 663 552.
+digest. The heap a call holds falls from about 17 440 768 bytes at its
+peak to about 663 552, an application that starts nothing keeps the bound
+and the cost of today, and a killed thread no longer leaks anything.
 
 ## Consequences
 
-Spawn stops using the kernel heap for images: a large image competes with
-user memory, bounded per thread group, for callers that start nothing, and
-in all at an eighth of RAM, and not with the kernel. The bound follows the
-loader span for callers that may start children. The price is a
-contiguous run per spawn, which a fragmented machine can refuse with
-ENOMEM, one unsafe slice, and a new type through the four check sites and
-`MkCapsuleVerify`.
+Spawn stops using the kernel heap for images. A large image competes with
+user memory inside a share of its class and not with the kernel. The price
+is a contiguous run per spawn, which a fragmented machine can refuse with
+ENOMEM, one unsafe slice, changes to the frame allocator (a counter, a
+word scan, a reported free), a new type through the check sites, and the
+loader taking its frames under a promise instead of a snapshot.
