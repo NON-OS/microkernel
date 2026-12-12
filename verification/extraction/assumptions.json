@@ -4069,6 +4069,58 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.BoxRulesRefinement.may_write_refines",
+  "file": "NonosExtraction/BoxRulesRefinement.lean",
+  "area": "Box",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "core.slice.Slice.starts_with",
+   "core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any"
+  ],
+  "externals": [
+   "core.slice.Slice.starts_with",
+   "core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any"
+  ],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.BoxRulesRefinement.rust_write_own",
+  "file": "NonosExtraction/BoxRulesRefinement.lean",
+  "area": "Box",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "core.slice.Slice.starts_with",
+   "core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any"
+  ],
+  "externals": [
+   "core.slice.Slice.starts_with",
+   "core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any"
+  ],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.BoxRulesRefinement.under_refines",
+  "file": "NonosExtraction/BoxRulesRefinement.lean",
+  "area": "Box",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "core.slice.Slice.starts_with"
+  ],
+  "externals": [
+   "core.slice.Slice.starts_with"
+  ],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.BridgeRouting.not_a_bridge",
   "file": "NonosExtraction/BridgeRoutingRefinement.lean",
   "area": "Bridge",

@@ -108,6 +108,16 @@ returns, so a theorem that reaches one says nothing about the result of that cal
   `DedupKeepsDistinct`: `dedup` leaves the vector as it is. Each is what the
   Rust standard library documents for that input.
 
+## Library calls of the box write check, under named hypotheses
+
+- **`core.slice.Slice.starts_with`**, used by `under_refines`, and
+  **`Iterator::any`** on a slice iterator, used by `may_write_refines`. Library
+  calls of userland/capsule_linux boxed/folders.rs that Aeneas has no model
+  of. `StartsWithIsPrefix`: `starts_with` on bytes is the prefix test.
+  `AnyIsAny`: `any` answers whether the closure says yes of some element, for
+  a closure that keeps its state. Each is what the Rust standard library
+  documents.
+
 ## Library calls, crate by crate
 
 The calls each crate makes that Aeneas has no model for, and how each is

@@ -35,8 +35,9 @@ its target. The walk is not modelled.
   strict, offline and learn name none;
 - a_box_allows: the statements are not empty.
 
-Out of scope (the row stays partial): that the Rust is this model; that
-every write asks `may_write` (open/named.rs answers dev, pty, /models, the
+Out of scope (the row stays partial): that the Rust `folder`, `parse` and
+items.rs are this model (`under` and `may_write` are, in
+verification/extraction BoxRulesRefinement.lean); that every write asks `may_write` (open/named.rs answers dev, pty, /models, the
 user broker and synth paths first, outside the rule); the walk; the rest of
 dests.rs; the spending limit of C5; sealed tests.
 -/

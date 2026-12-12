@@ -1,0 +1,17 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Extraction root for the folder rule of a Linux box, userland/capsule_linux
+# boxed/folders.rs: which folders a box may hold and which paths it lets be
+# written. The source is included with #[path], never copied, so Charon reads
+# the MIR rustc compiles.
+[package]
+name = "nonos_x_box_rules"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_linux_policy = { path = "../../../../userland/nonos_linux_policy" }
