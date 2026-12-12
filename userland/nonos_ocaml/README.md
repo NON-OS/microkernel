@@ -24,9 +24,10 @@ of its own (`target/nonos_musl-aarch64`, `target/nonos_ocaml-aarch64`, with
 
 `build.sh` takes the source from `python3 -m nonos_ocaml` (run in `tools/`),
 which fetches `ocaml-5.5.2.tar.gz` into `target/src-cache`
-(`NONOS_SRC_CACHE`) from the first place of `pins.URLS` that answers: the
-release asset of github.com/ocaml/ocaml, caml.inria.fr/pub/distrib, the
-orig tarball of deb.debian.org. Each is refused unless its sha256 is the
+(`NONOS_SRC_CACHE`) from the first place of `pins.URLS` that answers:
+caml.inria.fr/pub/distrib, then the orig tarball of deb.debian.org. The
+`ocaml-5.5.2.tar.gz` of the GitHub releases is another archive with
+another sha256, so it is not one of them. Each is refused unless its sha256 is the
 pinned one. That sha256 was taken of the caml.inria.fr file, whose sha512
 is the one the `SHA512SUM` list of the release gives (`pins.SHA512`); the
 Debian orig tarball is the same bytes. `source.py` unpacks it under
