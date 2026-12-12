@@ -20,6 +20,7 @@
 mod build;
 mod build_script;
 mod commands;
+mod library;
 mod outcome;
 mod quiet;
 mod runner;

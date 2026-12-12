@@ -14,25 +14,25 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The output of a failed test without the frames of the runtime that
-//! ran it and without the time it took. A JavaScript failure ends in a
-//! stack whose frames inside the runtime say nothing of the code under
-//! test; they cost a small model tokens on every retry and push the
-//! assertion out of what is kept. The times a runner prints differ from
-//! one run to the next: told to a model they make the same failure two
-//! questions, so a run asked again does not repeat its answers; so does
-//! the address of an object Python prints, as a local of a function. A
-//! local of the failed test too long to keep whole is cut in its middle.
+//! The output of a failed test without the frames of the runtime that ran
+//! it (of Node; the source and locals of those of Python, `library`), which
+//! say nothing of the code under test and push the assertion out of what is
+//! kept, and without the times a runner prints: they differ from one run to
+//! the next, so told to a model they make one failure two questions and a
+//! run asked again does not repeat its answers; so does the address of an
+//! object Python prints. A local too long to keep whole is cut in its middle.
 
-/// The output with each stack frame inside the runtime of Node and each
-/// time a runner printed taken out.
+use super::library::library;
+
+/// The output without the frames of Node, the bodies of the frames of the
+/// Python library, and the times a runner printed.
 pub fn quiet(output: &str) -> String {
     let inside = |l: &str| {
         let frame = l.trim_start_matches(['#', ' ']);
         (frame.starts_with("at ") && frame.contains("node:internal/"))
             || frame.starts_with("duration_ms")
     };
-    output
+    library(output)
         .lines()
         .filter(|l| !inside(l))
         .map(|l| format!("{}\n", short(placeless(timeless(l)))))
