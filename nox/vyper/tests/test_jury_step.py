@@ -43,6 +43,7 @@ def salt(m):
 
 class Walk:
     def __init__(self, token):
+        boa.env.set_random_seed(7)  # the juror operators, whatever ran before
         self.court = build_court(token)
         self.jury = self.court.jury
         self.rows = []

@@ -23,6 +23,11 @@
 //! reveal is open to anyone, so a panel moves as long as one machine runs.
 //! Pure: the views and the head come from the caller.
 
+use alloc::vec::Vec;
+
+use nonos_marketplace_abi::Keccak;
+
+use crate::jury_calls as c;
 use crate::jury_plan::{draw_seed, Seed};
 use crate::jury_view::{Decision, Panel, APPEALABLE, DRAWN, OPEN, RESOLVED};
 
@@ -92,4 +97,29 @@ fn drawn(p: &Panel, machine: &[u8; 32], at: u64) -> Step {
         return Step::Resolve;
     }
     Step::WaitTime(p.reveal_end)
+}
+
+/// The calldata of `step` on panel `jury` for `machine`: a proved draw
+/// needs the header, a commit or reveal the vote and its salt; a wait
+/// sends nothing.
+pub fn step_call(
+    k: &impl Keccak,
+    step: Step,
+    jury: &[u8; 32],
+    machine: &[u8; 32],
+    header: Option<&[u8]>,
+    vote: Option<(u128, [u8; 32])>,
+) -> Option<Vec<u8>> {
+    match step {
+        Step::Draw(Seed::Header(_)) => Some(c::draw(jury, Some(header?))),
+        Step::Draw(_) => Some(c::draw(jury, None)),
+        Step::Commit(_) => {
+            let (v, salt) = vote?;
+            Some(c::commit_vote(jury, machine, &c::vote_commit(k, jury, machine, v, &salt)))
+        }
+        Step::Reveal(_) => vote.map(|(v, salt)| c::reveal_vote(jury, machine, v, &salt)),
+        Step::Resolve => Some(c::resolve(jury)),
+        Step::Finalize => Some(c::finalize(jury)),
+        _ => None,
+    }
 }

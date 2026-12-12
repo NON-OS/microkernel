@@ -18,7 +18,7 @@
 //! NoxTpmChallenge (abi/NOX_WORK_V1_CALLS.md): the draw and the audit, with
 //! the RLP header of their seed block as proof of its RANDAO mix or with
 //! none once the proof window has passed (jury_plan.rs), the commit and
-//! reveal of a vote, and resolve. Selectors are pinned in settle_proto kinds
+//! reveal of a vote, resolve and finalize. Selectors are pinned in settle_proto kinds
 //! 29 and 32; nox/vyper/tests/test_jury_calls.py holds every encoding to
 //! the compiled ABI through tests/fixtures/jury_calls.txt.
 
@@ -35,6 +35,7 @@ pub const AUDIT_PROVED: [u8; 4] = [0xec, 0x01, 0x41, 0x3d];
 pub const COMMIT_VOTE: [u8; 4] = [0xce, 0x54, 0x70, 0xd7];
 pub const REVEAL_VOTE: [u8; 4] = [0x87, 0x48, 0xcb, 0x63];
 pub const RESOLVE: [u8; 4] = [0x5c, 0x23, 0xbd, 0xf5];
+pub const FINALIZE: [u8; 4] = [0x92, 0x58, 0x4d, 0x80];
 
 /// draw(juryId, header) with a header, draw(juryId) with none.
 pub fn draw(jury: &[u8; 32], header: Option<&[u8]>) -> Vec<u8> {
@@ -80,4 +81,8 @@ pub fn reveal_vote(jury: &[u8; 32], machine: &[u8; 32], vote: u128, salt: &[u8; 
 
 pub fn resolve(jury: &[u8; 32]) -> Vec<u8> {
     encode(RESOLVE, &[Arg::Word(*jury)])
+}
+
+pub fn finalize(jury: &[u8; 32]) -> Vec<u8> {
+    encode(FINALIZE, &[Arg::Word(*jury)])
 }

@@ -31,7 +31,8 @@ SUBJECT = b"\x05" * 32
 MID = b"\x4d" * 32
 ARGS = {"draw": ["bytes32"], "draw_proved": ["bytes32", "bytes"], "audit": [],
         "audit_proved": ["bytes"], "commit_vote": ["bytes32"] * 3,
-        "reveal_vote": ["bytes32", "bytes32", "uint256", "bytes32"], "resolve": ["bytes32"]}
+        "reveal_vote": ["bytes32", "bytes32", "uint256", "bytes32"], "resolve": ["bytes32"],
+        "finalize": ["bytes32"]}
 
 
 def lines(name):
