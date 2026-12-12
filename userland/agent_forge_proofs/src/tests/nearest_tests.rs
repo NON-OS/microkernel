@@ -87,3 +87,16 @@ fn an_attempt_that_does_not_parse_is_never_the_nearest() {
     let next = third(&[FAR, BROKEN, GOOD]);
     assert!(next.contains("does not parse") && next.contains("echo broken"), "{next}");
 }
+
+/// Fails the sealed test as a test that never reached the code: its runner
+/// says the module would not import, and names no failed check.
+const UNREACHED: &str = "FILE: src/add.sh\n```\necho 'ImportError: no add' >&2\nexit 1\n```\n";
+
+#[test]
+fn an_attempt_whose_tests_never_reached_its_code_is_never_the_nearest() {
+    // A tier-4 run on the 16 GB class went back five times to an attempt
+    // whose module would not import, putting aside one that ran its tests.
+    let told = third(&[UNREACHED, NEAR, GOOD]);
+    assert!(!told.contains(ASIDE), "{told}");
+    assert!(told.contains("echo near") && !told.contains("no add"), "{told}");
+}

@@ -28,19 +28,24 @@ use std::io;
 use std::path::Path;
 
 use crate::agents::TESTS_FAILED;
-use crate::check::UNPARSED;
+use crate::check::{unreached, UNPARSED};
 
 /// How many tests the report in `told` names as failed: the lines that
 /// open with the word FAIL or FAILED (a pytest summary, a shell check) or
 /// with `not ok` (TAP).
-/// None when `told` holds no report or its report names no test, and when
-/// a file it wrote does not parse: no test ran that code, so its count says
-/// nothing of how near it came, and the next attempt needs its own error.
+/// None when `told` holds no report or its report names no test, when a
+/// file it wrote does not parse, and when its tests never reached the code
+/// (`unreached`: an import that failed, a file the runner could not load):
+/// no test ran that code, so its count says nothing of how near it came,
+/// and the next attempt needs its own error.
 pub fn failures(told: &str) -> Option<usize> {
     if told.contains(UNPARSED) {
         return None;
     }
     let (_, report) = told.split_once(TESTS_FAILED)?;
+    if unreached(report) {
+        return None;
+    }
     let opens = ["FAIL ", "FAIL:", "FAILED ", "not ok "];
     let named = |l: &&str| opens.iter().any(|o| l.starts_with(o));
     let n = report.lines().map(str::trim_start).filter(named).count();
