@@ -25,6 +25,7 @@ use alloc::vec::Vec;
 
 use super::shield_log::Entry;
 pub use super::shield_ui_consts::*;
+pub use super::shield_ui_pool::{Kind, PoolFlow};
 pub use super::shield_ui_spend::Spend;
 pub use super::shield_ui_types::{Held, Quote, Review, Waiting};
 
@@ -73,7 +74,7 @@ pub struct ShieldUi {
     pub pool_open: bool,
     pub pool: Option<crate::wallet::shield::pool_view::PoolView>,
     /* The deposit under way on that pool (`shield_ui_pool`). */
-    pub flow: super::shield_ui_pool::PoolFlow,
+    pub flow: PoolFlow,
     /* How the service has been answering (`shield_ui_parts`). */
     pub link: super::shield_ui_parts::ServiceLink,
 }

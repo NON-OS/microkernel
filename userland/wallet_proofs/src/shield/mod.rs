@@ -36,6 +36,8 @@ pub mod pool_check;
 pub mod pool_plan;
 #[path = "../../../capsule_wallet_nonos/src/wallet/shield/pool_reply.rs"]
 pub mod pool_reply;
+#[path = "../../../capsule_wallet_nonos/src/wallet/shield/pool_spend_check.rs"]
+pub mod pool_spend_check;
 #[path = "../../../capsule_wallet_nonos/src/wallet/shield/pool_units.rs"]
 pub mod pool_units;
 #[path = "../../../capsule_wallet_nonos/src/wallet/shield/pool_view.rs"]

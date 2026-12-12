@@ -29,7 +29,8 @@ use super::pool_plan::{calls_from, cost_from, NO_PLAN};
 use super::pool_units::units_of;
 use crate::wallet::act::Purpose;
 use crate::wallet::send::decimals;
-use crate::wallet::state::shield_ui::SHIELD_HOME;
+use crate::wallet::state::shield_ui::Kind;
+use crate::wallet::state::shield_ui::{SHIELD_HOME, SHIELD_REVIEW};
 use crate::wallet::state::State;
 
 /// Ask the shield for the calls of the deposit typed on the form.
@@ -65,7 +66,8 @@ pub fn planned(state: &mut State, body: &str) {
 }
 
 /* Review the next call on fresh readings of the network. */
-fn next(state: &mut State) {
+pub(super) fn next(state: &mut State) {
+    state.shield_ui.screen = super::pool_place::screen(state.shield_ui.flow.kind);
     let reviewed =
         super::pool_call::plan(state).and_then(|p| crate::wallet::act::review_plan(state, p));
     if let Err(why) = reviewed {
@@ -73,8 +75,11 @@ fn next(state: &mut State) {
     }
 }
 
-fn fail(state: &mut State, why: &'static str) {
+pub(super) fn fail(state: &mut State, why: &'static str) {
     state.shield_ui.flow = Default::default();
+    if state.shield_ui.screen == SHIELD_REVIEW {
+        state.shield_ui.screen = SHIELD_HOME;
+    }
     state.shield_ui.failure = Some(String::from(why));
 }
 
@@ -97,23 +102,22 @@ pub fn landed(state: &mut State, ok: bool) {
         return;
     }
     if !ok {
-        return fail(state, "The transaction reverted, so nothing moved into the pool.");
+        return fail(state, "The transaction reverted, so nothing moved.");
     }
     if at + 1 < calls {
         state.shield_ui.flow.at = at + 1;
         return next(state);
     }
+    let news = match state.shield_ui.flow.kind {
+        Kind::Deposit => "Deposit confirmed. It shows as pending until it is inserted.",
+        Kind::Send => "Private payment confirmed. Only its receiver can read it.",
+        Kind::Withdraw => "Withdrawal confirmed. The amount is in the account it named.",
+        Kind::Insert => "Inserted. What was pending can be spent now.",
+    };
     state.shield_ui.flow = Default::default();
     state.shield_ui.amount.clear();
+    state.shield_ui.to.clear();
     state.shield_ui.screen = SHIELD_HOME;
-    state.shield_ui.news =
-        Some(String::from("Deposit confirmed. It shows as pending until the pool inserts it."));
+    state.shield_ui.news = Some(String::from(news));
     super::pool_open::read(state);
-}
-
-/// The form was left: a deposit not yet signed is dropped.
-pub fn left(state: &mut State) {
-    if !crate::wallet::send::awaiting(state) {
-        state.shield_ui.flow = Default::default();
-    }
 }

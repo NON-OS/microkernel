@@ -40,12 +40,13 @@ pub fn open(state: &mut State) -> EventOutcome {
     }
     crate::wallet::shield::pool_open::ensure(state);
     state.view = VIEW_SHIELD;
+    crate::wallet::shield::pool_place::resume(state);
     state.scroll = 0;
     EventOutcome::Repaint
 }
 
 pub fn back(state: &mut State) -> EventOutcome {
-    crate::wallet::shield::pool_flow::left(state);
+    crate::wallet::shield::pool_place::left(state);
     let ui = &mut state.shield_ui;
     ui.failure = None;
     // An escrow deposit is never left filled in for a later withdrawal:

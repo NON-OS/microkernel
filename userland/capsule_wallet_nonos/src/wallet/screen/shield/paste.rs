@@ -25,13 +25,14 @@
 use nonos_app_skeleton::clients::clipboard::clipboard_paste;
 use nonos_app_skeleton::EventOutcome;
 
-use crate::wallet::state::shield_ui::{FIELD_TO, SHIELD_SEND};
+use crate::wallet::state::shield_ui::{FIELD_TO, SHIELD_SEND, SHIELD_WITHDRAW};
 use crate::wallet::state::{State, VIEW_SHIELD};
 
 const MAX_PASTE: usize = 4096;
 
 pub fn paste(state: &mut State) -> Option<EventOutcome> {
-    if state.view != VIEW_SHIELD || state.shield_ui.screen != SHIELD_SEND {
+    let pool = state.shield_ui.screen == SHIELD_WITHDRAW && super::pool_review::typing(state);
+    if state.view != VIEW_SHIELD || (state.shield_ui.screen != SHIELD_SEND && !pool) {
         return None;
     }
     let mut buf = alloc::vec![0u8; MAX_PASTE];

@@ -25,12 +25,14 @@ use shield_wire::{OP_POOL_CALL, STATUS_OK};
 use super::client::call;
 use super::pool_check::{approve_ok, pay_ok, NOT_THE_DEPOSIT};
 use super::pool_plan::{piece_into, NO_PLAN};
+use super::pool_spend_check::{spend_ok, Asked, NOT_THE_SPEND};
 use crate::wallet::act::Purpose;
 use crate::wallet::send::{Plan, ASSET_ETH, ASSET_NOX};
+use crate::wallet::state::shield_ui::Kind;
 use crate::wallet::state::State;
 
 /// The contract of the asset picked on the form: zero for ETH.
-pub(super) fn contract(asset: u8) -> [u8; 20] {
+pub fn contract(asset: u8) -> [u8; 20] {
     let chain = crate::wallet::chain::current();
     match asset {
         ASSET_ETH => [0; 20],
@@ -52,23 +54,34 @@ fn data(at: usize, len: usize) -> Result<Vec<u8>, &'static str> {
     Ok(out)
 }
 
-/// The next call of the deposit as a plan to review, or why there is none.
+/* Whether `data` is the call the wallet asked for, byte for byte where
+ * the request fixes it. */
+fn asked(state: &State, pool: &[u8; 20], data: &[u8]) -> Result<(), &'static str> {
+    let flow = &state.shield_ui.flow;
+    let ok = match flow.kind {
+        Kind::Deposit if flow.calls.len() == 2 && flow.at == 0 => approve_ok(data, pool, flow.base),
+        Kind::Deposit => pay_ok(data, &flow.asset, flow.units),
+        kind => {
+            let out = if kind == Kind::Withdraw { flow.units } else { 0 };
+            let (asset, receiver, own) = (flow.asset, flow.receiver, state.acct.address);
+            return spend_ok(data, &Asked { asset, out, receiver, own })
+                .then_some(())
+                .ok_or(NOT_THE_SPEND);
+        }
+    };
+    ok.then_some(()).ok_or(NOT_THE_DEPOSIT)
+}
+
+/// The next call as a plan to review, or why there is none.
 pub(super) fn plan(state: &State) -> Result<Plan, &'static str> {
     let chain = crate::wallet::chain::current();
     let pool = chain.pool.as_ref().ok_or(NO_PLAN)?;
     let flow = &state.shield_ui.flow;
     let head = flow.calls.get(flow.at).ok_or(NO_PLAN)?;
     let data = data(flow.at, head.len)?;
-    let approval = flow.calls.len() == 2 && flow.at == 0;
-    let ok = if approval {
-        approve_ok(&data, &pool.address, flow.base)
-    } else {
-        pay_ok(&data, &flow.asset, flow.units)
-    };
-    if !ok {
-        return Err(NOT_THE_DEPOSIT);
-    }
-    let (asset, amount) = (state.shield_ui.asset, flow.base);
+    asked(state, &pool.address, &data)?;
+    let paid = matches!(flow.kind, Kind::Deposit | Kind::Withdraw);
+    let (asset, amount) = (state.shield_ui.asset, if paid { flow.base } else { 0 });
     let (purpose, to, value) = (Purpose::Shield, head.to, head.wei);
     Ok(Plan { purpose, asset, recipient: to, amount, to, value, data, chain_id: chain.id })
 }

@@ -82,8 +82,18 @@ and what 0.9.2 does flow by flow is in
   the payment (`pool_check.rs`). Each call is reviewed on fresh readings
   like any payment, signed by Confirm, and the next is reviewed only once
   the receipt of the last says it held (`pool_flow.rs`,
-  `src/wallet/screen/shield/pool_deposit.rs`). The pool takes no fee.
-  No network names the pool yet.
+  `src/wallet/screen/shield/pool_form.rs`). **Send privately** and
+  **Withdraw** have the service prove the transfer on this machine
+  (`OP_POOL_SPEND`) and answer one settle call, which this account sends
+  itself: no relayer and no bundler. Before it is shown or signed the
+  wallet reads the public record inside that call and refuses it unless it
+  is a settle on the pool with no wei, names this account as its payee,
+  takes nothing in, and pays out exactly the amount asked to the account
+  asked, or nothing at all for a private payment (`pool_spend.rs`,
+  `pool_spend_check.rs`). **Insert pending** proves queued notes of this
+  account into the tree the same way. A proof survives leaving the screen
+  and its call is reviewed when the Shield is next up (`pool_place.rs`).
+  The pool takes no fee. No network names the pool yet.
 - **Network route.** Every request opens a `Link` on
   `nonos_route_link::Route::for_wallet`, over Nym (`net.socks5`) or Tor
   (`net.anon`) with the host name unresolved, never Direct: a Direct choice

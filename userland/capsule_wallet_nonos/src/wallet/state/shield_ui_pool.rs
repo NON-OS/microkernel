@@ -22,13 +22,26 @@ use alloc::vec::Vec;
 use crate::wallet::send::Draft;
 use crate::wallet::shield::pool_plan::CallHead;
 
+/* What the calls under way do. */
+#[derive(Default, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    #[default]
+    Deposit,
+    Send,
+    Withdraw,
+    Insert,
+}
+
 #[derive(Default)]
 pub struct PoolFlow {
     /* What the wallet asked for, kept to check the answer against. */
+    pub kind: Kind,
     pub asset: [u8; 20],
     pub units: u64,
     pub base: u128,
-    /* The calls of the deposit, in the order they are sent, and the next. */
+    /* Who a withdrawal pays out of the pool. */
+    pub receiver: [u8; 20],
+    /* The calls, in the order they are sent, and the next. */
     pub calls: Vec<CallHead>,
     pub at: usize,
     /* The call under review: what Confirm signs, byte for byte. */

@@ -36,6 +36,7 @@ pub fn doing(op: u16) -> &'static str {
         OP_OPEN_WORDS | OP_OPEN_KEY => "opening the shield",
         OP_SYNC | OP_POOL_SYNC => "reading the pool",
         OP_POOL_DEPOSIT => "preparing the deposit",
+        OP_POOL_SPEND => "proving on this machine",
         OP_REVIEW_SHIELD | OP_REVIEW_SELF_SETTLE => "checking with the pool",
         OP_QUOTE => "reading the fee",
         OP_CONFIRM => "sending",

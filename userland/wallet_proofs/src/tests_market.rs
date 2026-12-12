@@ -66,6 +66,8 @@ mod shield_pool_amount_tests;
 mod shield_pool_check_tests;
 #[path = "shield_pool_plan_tests.rs"]
 mod shield_pool_plan_tests;
+#[path = "shield_pool_spend_check_tests.rs"]
+mod shield_pool_spend_check_tests;
 #[path = "shield_pool_tests.rs"]
 mod shield_pool_tests;
 #[path = "shield_pool_units_tests.rs"]

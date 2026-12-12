@@ -32,7 +32,7 @@ use crate::wallet::state::State;
 pub fn footer(state: &mut State, n: u8) -> EventOutcome {
     if !crate::wallet::shield::open::here() {
         if crate::wallet::shield::pool_open::there() {
-            return super::pool_deposit::footer(state, n);
+            return super::pool_form::footer(state, n);
         }
         return elsewhere(state, n);
     }
