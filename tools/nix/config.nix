@@ -356,6 +356,10 @@ let
     # The Ruby tests are a development tool, signed by a development seal alone.
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-ruby-test" enabled) || loader == "dev-qemu")
       "nonos.toml: nonos-capsule-ruby-test is for development images only (dev = true)";
+
+    # The Perl tests are a development tool, signed by a development seal alone.
+    assert lib.assertMsg (!(builtins.elem "nonos-capsule-perl-test" enabled) || loader == "dev-qemu")
+      "nonos.toml: nonos-capsule-perl-test is for development images only (dev = true)";
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-go-tests" enabled && builtins.elem "nonos-capsule-attack" enabled))
       "nonos.toml: nonos-capsule-go-tests stays out of the attack suite's image (profile selftest)";
     # The sealed manifest of the meter is stale and no release profile names it:

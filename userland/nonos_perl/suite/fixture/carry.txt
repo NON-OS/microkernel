@@ -1,0 +1,1 @@
+# The fixture carries no file of a library: its cases load none.

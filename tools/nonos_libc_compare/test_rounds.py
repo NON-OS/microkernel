@@ -27,11 +27,12 @@ CXX = SUITES["libcxx-test"]
 ZIG = SUITES["zig-std"]
 LUA = SUITES["lua"]
 RUBY = SUITES["ruby"]
+PERL = SUITES["perl"]
 
 
 class Rounds(unittest.TestCase):
     def test_each_whole_run_is_its_committed_steps(self):
-        for suite, rounds_in_file in ((LIBC, 31), (CXX, 12), (ZIG, 8), (LUA, 4), (RUBY, 16), (PY, 60)):
+        for suite, rounds_in_file in ((LIBC, 31), (CXX, 12), (ZIG, 8), (LUA, 4), (RUBY, 16), (PERL, 6), (PY, 60)):
             lines = rounds.lines_of(suite)
             setup, one = rounds.split(lines, suite.resume)
             self.assertEqual(lines.count(suite.resume), rounds_in_file)
@@ -43,7 +44,10 @@ class Rounds(unittest.TestCase):
         out = rounds.steps(LIBC, 147, 3)
         setup, one = rounds.split(rounds.lines_of(LIBC), LIBC.resume)
         self.assertEqual(out[:len(setup)], setup)
-        self.assertEqual(len(out), len(setup) + 3 * len(one))
+        end = rounds.tail(rounds.lines_of(LIBC))
+        self.assertEqual(end, ["until:SUMMARY total:900"])
+        self.assertEqual(len(out), len(setup) + 3 * len(one) + len(end))
+        self.assertEqual(out[-1], "until:SUMMARY total:900", "a later boot waits for the verdict")
         commands = [l for l in out if l.startswith("type:libc-test")]
         self.assertEqual(commands, ["type:libc-test 147", LIBC.resume, LIBC.resume])
         self.assertEqual([l for l in out if l.startswith("shot:run-")],
@@ -68,6 +72,11 @@ class Rounds(unittest.TestCase):
         out = rounds.steps(RUBY, 1700, 2)
         commands = [l for l in out if l.startswith("type:ruby-test")]
         self.assertEqual(commands, ["type:ruby-test 1700", RUBY.resume])
+
+    def test_a_later_boot_starts_perl_test_at_its_case(self):
+        out = rounds.steps(PERL, 120, 2)
+        commands = [l for l in out if l.startswith("type:perl-test")]
+        self.assertEqual(commands, ["type:perl-test 120", PERL.resume])
 
     def test_a_later_boot_writes_the_regrtest_place_then_resumes(self):
         out = rounds.steps(PY, 412, 2)

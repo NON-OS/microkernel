@@ -19,11 +19,13 @@ setup) does not fit one runner step, and each boot starts from a new disk,
 so the runner keeps no place from one boot to the next. A boot here runs a
 given number of rounds from a given test: its first round starts the
 runner at that index (suites.py says how for each suite), the rest resume
-within the boot. `next` reads the serial logs so far and says where the next boot
+within the boot, and the boot ends with the steps after the last round
+of the file: the wait for the summary line, so a boot that never printed
+it fails there. `next` reads the serial logs so far and says where the next boot
 starts: one past the last test begun, a test begun and not finished being
 left as it ended, or done once a summary is in.
 
-    python3 -m nonos_libc_compare.rounds steps [--suite libcxx-test|zig-std|lua|ruby|regrtest] --from N --rounds R > boot.steps
+    python3 -m nonos_libc_compare.rounds steps [--suite libcxx-test|zig-std|lua|ruby|perl|regrtest] --from N --rounds R > boot.steps
     python3 -m nonos_libc_compare.rounds next serial-1.log serial-2.log
 """
 
@@ -47,6 +49,12 @@ def split(lines, resume):
     return lines[:start], lines[start:end + 1]
 
 
+def tail(lines):
+    """The steps after the screenshot of the last round: the verdict wait."""
+    last = max(i for i, l in enumerate(lines) if l.startswith("shot:"))
+    return lines[last + 1:]
+
+
 def lines_of(suite):
     """The steps of the whole run of `suite`, comments and blanks left out."""
     raw = (l.strip() for l in suite.steps.read_text().splitlines())
@@ -67,7 +75,7 @@ def steps(suite, start, rounds):
             if line.startswith("shot:"):
                 line = f"shot:{suite.shot}-{n:02d}"
             out.append(line)
-    return out
+    return out + tail(lines_of(suite))
 
 
 def next_start(texts):

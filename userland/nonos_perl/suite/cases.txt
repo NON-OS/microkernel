@@ -1,0 +1,208 @@
+# The cases of the perl-test runner (runner.c, cases.h), in their order:
+#   run NAME           a file of t/, run as `perl -I../lib NAME` from t/
+#   skip NAME REASON   a file of t/ perl-test leaves out, with the reason
+# The run lines are the files of test/records (op/, re/ and uni/, in that
+# order) but those a skip line names; tools/nonos_perl/test_pack.py holds
+# the two lists to each other.
+run op/64bitint.t
+run op/aassign.t
+run op/anonconst.t
+run op/any_all.t
+run op/append.t
+run op/args.t
+run op/arith2.t
+run op/assignwarn.t
+run op/attrhand.t
+run op/attrproto.t
+run op/auto.t
+run op/avhv.t
+run op/bless.t
+run op/bool.t
+run op/catch.t
+run op/chars.t
+run op/chop.t
+run op/chr.t
+run op/cond.t
+run op/const-optree.t
+run op/context.t
+run op/cproto.t
+run op/crypt.t
+run op/decl-refs.t
+run op/defer.t
+run op/defined.t
+run op/defins.t
+run op/delete.t
+run op/die.t
+run op/die_except.t
+run op/die_goto.t
+run op/die_keeperr.t
+run op/do.t
+run op/dor.t
+run op/each_array.t
+run op/evalbytes.t
+run op/exists_sub.t
+run op/exp.t
+run op/fh.t
+run op/filehandle.t
+run op/filetest_stack_ok.t
+run op/filetest_t.t
+run op/flip.t
+run op/for-many.t
+run op/for.t
+run op/fresh_perl_utf8.t
+run op/gmagic.t
+run op/goto_xs.t
+run op/grep.t
+run op/hash-clear-placeholders.t
+run op/hash-rt85026.t
+run op/hash.t
+run op/hashassign.t
+run op/hashwarn.t
+run op/inc.t
+run op/index.t
+run op/infnan.t
+run op/int.t
+run op/isa.t
+run op/kvaslice.t
+run op/kvhslice.t
+run op/length.t
+run op/localref.t
+run op/lock.t
+run op/loopctl.t
+run op/lop.t
+run op/lvref.t
+run op/magic-27839.t
+run op/mkdir.t
+run op/my.t
+run op/mydef.t
+run op/negate.t
+run op/not.t
+run op/numconvert.t
+run op/numify.t
+run op/numify_chkflags.t
+run op/oct.t
+run op/or.t
+run op/ord.t
+run op/overload_integer.t
+run op/pos.t
+run op/postfixderef.t
+run op/pow.t
+run op/protowarn.t
+run op/push.t
+run op/qr.t
+run op/quotemeta.t
+run op/rand.t
+run op/read.t
+run op/readline_nb.t
+run op/require_37033.t
+run op/require_gh20577.t
+run op/require_override.t
+run op/reverse.t
+run op/rt119311.t
+run op/select.t
+run op/signatures.t
+run op/smartkve.t
+run op/split_unicode.t
+run op/sprintf.t
+run op/stat_errors.t
+run op/state.t
+run op/studytied.t
+run op/substr_left.t
+run op/svflags.t
+run op/switch.t
+run op/symbolcache.t
+run op/sysio.t
+run op/tie_fetch_count.t
+run op/tiearray.t
+run op/tiehandle.t
+run op/tiehash.t
+run op/try.t
+run op/unlink.t
+run op/unshift.t
+run op/upgrade.t
+run op/utf8decode.t
+run op/utf8magic.t
+run op/utfhash.t
+run op/vec.t
+run op/ver.t
+run op/wantarray.t
+run op/yadayada.t
+run re/alpha_assertions.t
+run re/begin-once.t
+run re/charset.t
+run re/keep_tabs.t
+run re/no_utf8_pm.t
+run re/opt.t
+run re/overload.t
+run re/pat_special_cc.t
+run re/pos.t
+run re/qr-72922.t
+run re/qr.t
+run re/qr_gc.t
+run re/qrstack.t
+run re/reg_email.t
+run re/reg_fold.t
+run re/reg_mesg.t
+run re/reg_namedcapture.t
+run re/reg_nc_tie.t
+run re/reg_nocapture.t
+run re/reg_pmod.t
+run re/reg_posixcc.t
+run re/regex_sets_compat.t
+run re/regexp.t
+run re/regexp_noamp.t
+run re/regexp_normal.t
+run re/regexp_notrie.t
+run re/regexp_qr.t
+run re/regexp_qr_embed.t
+run re/regexp_trielist.t
+run re/rt122747.t
+run re/rxcode.t
+run re/subst_amp.t
+skip re/uniprops01.t needs lib/unicore/TestProp.pl, 12 MB, past the 16 MiB program the kernel loads
+skip re/uniprops02.t needs lib/unicore/TestProp.pl, 12 MB, past the 16 MiB program the kernel loads
+skip re/uniprops03.t needs lib/unicore/TestProp.pl, 12 MB, past the 16 MiB program the kernel loads
+skip re/uniprops04.t needs lib/unicore/TestProp.pl, 12 MB, past the 16 MiB program the kernel loads
+skip re/uniprops05.t needs lib/unicore/TestProp.pl, 12 MB, past the 16 MiB program the kernel loads
+skip re/uniprops06.t needs lib/unicore/TestProp.pl, 12 MB, past the 16 MiB program the kernel loads
+skip re/uniprops07.t needs lib/unicore/TestProp.pl, 12 MB, past the 16 MiB program the kernel loads
+skip re/uniprops08.t needs lib/unicore/TestProp.pl, 12 MB, past the 16 MiB program the kernel loads
+skip re/uniprops09.t needs lib/unicore/TestProp.pl, 12 MB, past the 16 MiB program the kernel loads
+skip re/uniprops10.t needs lib/unicore/TestProp.pl, 12 MB, past the 16 MiB program the kernel loads
+run uni/bless.t
+run uni/caller.t
+run uni/chomp.t
+run uni/class.t
+run uni/eval.t
+run uni/fold.t
+run uni/goto.t
+run uni/lex_utf8.t
+run uni/lower.t
+run uni/opcroak.t
+run uni/overload.t
+run uni/package.t
+run uni/readline.t
+run uni/select.t
+run uni/sprintf.t
+run uni/stash.t
+run uni/tie.t
+run uni/title.t
+run uni/tr_utf8.t
+run uni/universal.t
+run uni/variables.t
+run uni/write.t
+skip op/fork.t forks: NONOS has no fork
+skip op/exec.t starts programs: NONOS has no fork or execve
+skip op/alarm.t calls alarm: setitimer has no case in the NONOS C library
+skip op/sleep.t measures time slept
+skip op/sselect.t measures time waited in select
+skip op/time.t measures time against the clock of the machine
+skip op/time_loop.t measures time against the clock of the machine
+skip op/waitpid.t waits for child processes: NONOS has no fork
+skip op/grent.t reads the groups of the machine
+skip op/groups.t reads the groups of the machine
+skip op/pwent.t reads the users of the machine
+skip op/stat.t reads the devices and file system of the machine
+skip op/lfs.t writes a sparse file past 2 GB in /tmp
+skip op/kill0.t signals other processes
+skip op/setpgrpstack.t changes the process group

@@ -10,9 +10,10 @@
 # userland/nonos_lua/test/probe.sh, held to the calls the NONOS C library
 # has a case for and to its refusals. A file gives one record:
 # `PASS FILE PLAN` when perl ends with 0 and every test of the plan is ok
-# (a test with the todo directive, in any case, counts as ok, as TAP
-# says), else `FAIL FILE ok N of PLAN exit CODE`. Both runs must give the
-# records of records/, leave no call without a case and meet only the
+# (a test with the todo directive, "# todo" in any case with its '#' not
+# escaped as "\#", counts as ok, as TAP says), else
+# `FAIL FILE ok N of PLAN exit CODE`. Both runs must give the records of
+# records/, leave no call without a case and meet only the
 # refusals of refused.expected. fork, system, qx, open -| and exec must
 # fail with ENOSYS under the probe, as on NONOS. The outputs and one
 # summary line go to KEPT.
@@ -26,8 +27,8 @@ fail() { echo "nonos_perl test: $*" >&2; exit 1; }
 record() { # FILE OUT CODE
 	local plan ok bad
 	plan="$(sed -n 's/^1\.\.\([0-9]*\).*/\1/p' "$2" | tail -n 1)"
-	ok="$(grep -cE '^ok [0-9]+|^not ok [0-9]+.*# [Tt][Oo][Dd][Oo]' "$2" || true)"
-	bad="$(grep -E '^not ok [0-9]+' "$2" | grep -vcE '# [Tt][Oo][Dd][Oo]' || true)"
+	ok="$(grep -cE '^ok [0-9]+|^not ok [0-9]+.*[^\\]# [Tt][Oo][Dd][Oo]' "$2" || true)"
+	bad="$(grep -E '^not ok [0-9]+' "$2" | grep -vcE '[^\\]# [Tt][Oo][Dd][Oo]' || true)"
 	if [ "$3" = 0 ] && [ -n "$plan" ] && [ "$ok" = "$plan" ] && [ "$bad" = 0 ]; then
 		echo "PASS $1 $plan"
 	else

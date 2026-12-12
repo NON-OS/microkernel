@@ -85,6 +85,16 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             "../../../target/upstream-ruby-test/bin/ruby-test",
             "ruby-test"
         ),
+        // perl-test, the Perl tests on the NONOS C library (userland/capsule_perl_test).
+        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-perl-test"))]
+        tool_capsule!(
+            "tool.perl-test",
+            5250,
+            "endpoint.tool.perl-test.reply",
+            5251,
+            "../../../target/upstream-perl-test/bin/perl-test",
+            "perl-test"
+        ),
     ]);
 }
 
