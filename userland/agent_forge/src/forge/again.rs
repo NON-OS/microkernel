@@ -73,6 +73,11 @@ fn spaced(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+/// How what an attempt is told opens when its failure is the one the
+/// attempt before failed with (`again`, `raiser`): a coder stuck on it is
+/// asked of the larger coder (`steps.rs`).
+pub const SAME: &str = "This is the same error the attempt before failed with";
+
 /// What to add to the report of a red attempt when its errors are all ones the
 /// attempt was already told of: nothing, when any is new or none is named.
 pub fn again(told: Option<&str>, report: &str) -> &'static str {

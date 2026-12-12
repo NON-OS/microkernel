@@ -16,7 +16,11 @@
 //! A task that repeats a failed change asks the larger coder `coder_up`
 //! names from then on; without one, or before a repeat, the coder is the
 //! own of the role. The larger coder sees the failure without the code that
-//! failed.
+//! failed. A coder told that its failure is the one before is stuck too, and
+//! is asked of the larger coder as well.
+
+use agent_forge::forge::SAME;
+use agent_graph::Unit;
 
 use crate::project::{config, run, script, BAD, GOOD};
 
@@ -44,4 +48,20 @@ fn without_coder_up_the_coder_stays() {
     let (outcome, _dir) = run(&mut engine, &config(false));
     assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
     assert_eq!(coders(&engine), ["coder", "coder", "coder"]);
+}
+
+#[test]
+fn a_coder_told_the_same_error_again_asks_the_larger_coder() {
+    let mut cfg = config(false);
+    cfg.coder_up = Some("coder-up".into());
+    cfg.limit.set(Unit::Attempts, 4);
+    // Two scripts, each failing with the same named error.
+    let raised = "FILE: src/add.sh\n```\necho 'ValueError: no sum' >&2\n```\n";
+    let again = "FILE: src/add.sh\n```\necho 'ValueError: no sum' >&2\nexit 1\n```\n";
+    let mut engine = script(&[raised, again]).answer("coder-up", GOOD);
+    let (outcome, _dir) = run(&mut engine, &cfg);
+    assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
+    assert_eq!(coders(&engine), ["coder", "coder", "coder-up"]);
+    assert!(engine.shown("coder-up").concat().contains(SAME));
+    assert!(!engine.shown("coder")[1].contains(SAME), "a first failure is no repeat");
 }

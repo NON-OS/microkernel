@@ -26,7 +26,7 @@ use agent_graph::{Graph, Role};
 use super::config::Config;
 use super::error::ForgeError;
 use super::feed::{said, spend};
-use super::heat::heat;
+use super::heat::{asked_of, heat};
 use super::kept::kept;
 use super::recorder::Recorder;
 use super::talk::keep;
@@ -75,10 +75,7 @@ impl<E: Engine> Work<'_, '_, E> {
     ) -> Result<Step<String>, ForgeError> {
         let since = Instant::now();
         let repeats = self.rec.project().runs[usize::from(i)].repeats;
-        let model = match (&self.cfg.coder_up, role) {
-            (Some(up), Role::Coder) if repeats > 0 => up,
-            _ => &self.cfg.models[role as usize],
-        };
+        let model = asked_of(self.cfg, role, repeats, messages);
         let ask = Ask {
             model,
             messages,
