@@ -234,6 +234,10 @@ the LIST of - vfs_pool carries at most 64 KiB and leaves out what does not fit,
 - The listing of a directory descriptor is read at open. lseek to 0 (rewinddir)
   reads it afresh, so later changes show, as on Linux; lseek to a position
   getdents gave in d_off (seekdir) goes back there; any other is EINVAL.
+- open with O_PATH keeps only O_DIRECTORY, O_NOFOLLOW and O_CLOEXEC, as Linux does, and
+  is a read-only open of what the path names (`src/nonos/fd.c`, do_open): it serves fstat,
+  fchdir and the *at calls, as the Zig std uses it for each directory it does not list;
+  unlike Linux, a read or getdents on it is not refused.
 - poll and select wait on pipes, socketpairs and files exactly, waking the
   moment another thread changes them. Where net.sockets serves WATCH and
   ARM (branch net-sockets-readiness-serve, not merged at
