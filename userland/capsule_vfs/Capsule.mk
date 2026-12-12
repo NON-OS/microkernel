@@ -48,5 +48,5 @@ CAPSULE_DEV_OPTIONAL_CAPS := 0x1000000000000
 # this feature.
 CAPSULE_DEV_CARGO_FEATURES := seed-recon-lab
 
-CAPSULE_IPC_PEERS        := app.* desktop_shell installer net.core net.dns net.sockets nonos.shield nsh.attest policy power tool.tokei
+CAPSULE_IPC_PEERS        := app.* desktop_shell installer market.index net.core net.dns net.sockets nonos.shield nsh.attest policy power tool.tokei
 include nonos-mk/capsule.mk
