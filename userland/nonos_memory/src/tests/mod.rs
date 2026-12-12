@@ -18,6 +18,8 @@
 mod amnesic;
 mod fixtures;
 mod forget;
+mod image;
+mod image_refusals;
 mod recall;
 mod records;
 mod refusals;

@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The record keys, one partition per label.
 //! One label of the store: its sealed records and its word index. A label
 //! has a partition of its own, so a recall that is not granted the label
 //! never touches its words, and forgetting the label drops both at once.

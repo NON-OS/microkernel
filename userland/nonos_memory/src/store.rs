@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The record keys, one partition per label.
 //! The record store: what is remembered, each record sealed under a key
 //! of its own and kept, with its words, in the partition of its label.
 //! The store draws no randomness; the caller hands in a key and a nonce
@@ -33,9 +32,9 @@ use crate::record::{open, seal, Header, OVERHEAD};
 
 #[derive(Default)]
 pub struct Store {
-    keys: KeyTable,
+    pub(crate) keys: KeyTable,
     pub(crate) parts: BTreeMap<Label, Part>,
-    next: u64,
+    pub(crate) next: u64,
 }
 
 impl Store {
@@ -59,6 +58,7 @@ impl Store {
         nonce: &[u8; NONCE_LEN],
     ) -> Result<RecordId, MemoryError> {
         let record = RecordId(self.next);
+        let after = self.next.checked_add(1).ok_or(MemoryError::Exhausted)?;
         self.keys.insert(label, record, key)?;
         let mut blob = vec![0u8; text.len() + OVERHEAD];
         match seal(&self.keys, Header { label, record }, nonce, text, &mut blob) {
@@ -69,7 +69,7 @@ impl Store {
             }
         }
         self.parts.entry(label).or_default().add(record, text, blob);
-        self.next += 1;
+        self.next = after;
         Ok(record)
     }
 
