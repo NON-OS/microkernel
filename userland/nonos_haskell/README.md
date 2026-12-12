@@ -35,6 +35,11 @@ someone building GHC for NONOS or checking what was built and run.
 - The C library is the one of every other native language of NONOS: the
   target is `x86_64-unknown-linux-musl`, the C compiler `nonos-cc`, the
   tools those of LLVM. The runtime is plain C over that library.
+- One tool is GNU ld, named by path (`NONOS_MERGE_LD`, else `ld.bfd`):
+  the command by which GHC merges the object of a module with its foreign
+  stubs (`prepare.sh`). ld.lld 21 `-r` puts some section symbols of the
+  merge on no section, and the link of a program then finds an undefined
+  symbol with an empty name; `sections.sh` refuses any such object.
 - The native bignum of `ghc-bignum` (no GMP), static libraries alone, no
   profiling: the flavour `quick+no_dynamic_libs+native_bignum+no_profiled_libs`.
 - Each C function and datum in a section of its own (`hadrian.settings`),

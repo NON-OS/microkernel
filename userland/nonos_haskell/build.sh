@@ -16,8 +16,9 @@
 # and threaded ways and the libraries LIBS names, for NONOS. Every object
 # and archive of the target under _build/stage1/lib and the runtime build
 # is refused if one traps into the kernel by itself (tools/nonos-native-
-# check objects); hello.hs is linked with each runtime, -fPIC -pie, and each
-# program kept only as a static PIE with relative relocations alone whose
+# check objects) or holds a section symbol on no section (sections.sh);
+# hello.hs is linked with each runtime, -fPIC -pie, and each program kept
+# only as a static PIE with relative relocations alone whose
 # every trap is a function of the NONOS C library. Output: OUT/ghc, the
 # compiler to call; OUT/hello and OUT/hello-threaded; OUT/native, what the
 # checks printed.
@@ -60,6 +61,7 @@ mapfile -t objs < <(find "$B/_build/stage1/lib" "$B/_build/stage1/rts/build" \
 	\( -name '*.a' -o -name '*.o' \) -type f ! -empty | LC_ALL=C sort)
 [ ${#objs[@]} -gt 0 ] || fail "the build holds no object of the target"
 bash "$ROOT/tools/nonos-native-check" objects "$ARCH" "${objs[@]}" > "$OUT/native"
+bash "$HERE/sections.sh" "${objs[@]}" >> "$OUT/native"
 echo "objects: ${#objs[@]} of the target, none traps by itself" >> "$OUT/native"
 mkdir -p "$OUT/hello-build"
 cp "$HERE/hello.hs" "$OUT/hello-build/hello.hs"

@@ -15,8 +15,9 @@
 # testsuite, where hadrian is built from the pinned bootstrap sources by the
 # boot compiler, and configure is run for the target ARCH-unknown-linux-musl
 # with nonos-cc of NONOS_MUSL as its C compiler, the LLVM ar, nm, ranlib,
-# objdump and ld.lld as its tools, the libffi of libffi.sh (OUT/libffi)
-# and the arguments of configure.args.
+# objdump and ld.lld as its tools, GNU ld (NONOS_MERGE_LD, else ld.bfd) as
+# the command that merges objects (ld -r), the libffi of libffi.sh
+# (OUT/libffi) and the arguments of configure.args.
 # Prints OUT/build.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -41,6 +42,15 @@ tool() { command -v "$1" || { echo "nonos_haskell: $1 is not on PATH" >&2; exit 
 # The C compiler of the build machine, which links its programs: NONOS_HOST_CC,
 # else clang (a Nix build gives the wrapped clang, as its clang links nothing).
 HOST_CC="${NONOS_HOST_CC:-$(tool clang)}"
+# GHC merges the object of a module with its foreign stubs by this command.
+# Named, never taken from LD: ld.lld 21 -r writes section symbols on no
+# section (sections.sh), and the ld first on the PATH of a Nix build is not
+# the one of a build outside it.
+MERGE="${NONOS_MERGE_LD:-$(tool ld.bfd)}"
+case "$("$MERGE" --version 2>/dev/null)" in
+	"GNU ld"*) ;;
+	*) echo "nonos_haskell: $MERGE is not GNU ld: it merges the objects of the target" >&2; exit 1 ;;
+esac
 TREE="$(pinned)"
 BOOTTAR="$(pinned --archive boot)"
 SOURCES="$(pinned --archive hadrian)"
@@ -72,7 +82,7 @@ mapfile -t args < <(grep -v '^#' "$HERE/configure.args")
 	--host=x86_64-unknown-linux --target="$ARCH-unknown-linux-musl" GHC="$GHC" \
 	CC_STAGE0="$HOST_CC" LD_STAGE0=ld AR_STAGE0=ar CC="$MUSL/nonos-cc" CXX="$MUSL/nonos-cc" \
 	LD="$(tool ld.lld)" AR="$(tool llvm-ar)" NM="$(tool llvm-nm)" RANLIB="$(tool llvm-ranlib)" \
-	OBJDUMP="$(tool llvm-objdump)" --with-system-libffi --with-ffi-includes="$FFI/include" \
+	OBJDUMP="$(tool llvm-objdump)" MergeObjsCmd="$MERGE" --with-system-libffi --with-ffi-includes="$FFI/include" \
 	--with-ffi-libraries="$FFI/lib" "${args[@]}")
 # GHC names the target x86_64-unknown-linux, without the musl of the triple,
 # in the --target it gives the C compiler after the one of nonos-cc: the
