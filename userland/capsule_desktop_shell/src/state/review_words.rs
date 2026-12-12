@@ -9,7 +9,7 @@ use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use nonos_market_proto::status::{E_INVAL, E_IO, E_MSGSIZE, E_NODATA, E_PERM, E_STALE};
+use nonos_market_proto::status::{E_INVAL, E_IO, E_MSGSIZE, E_NODATA, E_PERM, E_ROFS, E_STALE};
 
 pub const TITLE: &str = "Post this review?";
 pub const SIGNED: &str = "It is signed by the review key of this machine and shared with the City.";
@@ -29,6 +29,7 @@ pub fn why(status: i32) -> String {
         E_NODATA => "the app is not installed here, or names no release",
         E_STALE => "the clock, the review key or the reviews of this machine are not ready",
         E_IO => "the disk of this machine did not keep it",
+        E_ROFS => "this boot keeps nothing, so no review key is kept here",
         E_INVAL => "the market refused the words or the stars",
         E_MSGSIZE => "this machine keeps reviews of 128 apps already",
         E_PERM => "the market takes reviews only from this desktop",

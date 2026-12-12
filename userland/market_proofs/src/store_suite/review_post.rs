@@ -8,12 +8,12 @@
 use super::fixture::listing;
 use crate::store::asked::Asked;
 use crate::store::fill_order::{await_post, recheck, RECHECK_MS, TRUST_RECHECKS};
-use crate::store::review_said::{said, Post};
+use crate::store::review_said::{draft_refused, said, Post};
 use crate::store::reviews::{shows, Reviews, Said};
 
 #[test]
 fn each_answer_is_said_in_words() {
-    let cases: [(Post, &[u8]); 8] = [
+    let cases: [(Post, &[u8]); 9] = [
         (Post::Said(0), b"read your review on the screen and click Post to sign and share it"),
         (Post::Said(-16), b"another prompt is open: answer it, then press Enter"),
         (Post::Said(-1), b"the system did not ask: only the Marketplace may ask it"),
@@ -22,11 +22,23 @@ fn each_answer_is_said_in_words() {
         (Post::Silent, b"the system did not ask: the desktop did not answer"),
         (Post::NoStars, b"pick the stars first: left and right"),
         (Post::NotInstalled, b"install it first: a review is of an app installed here"),
+        (
+            Post::NotKept,
+            b"this boot keeps nothing: reviews are written on a NONOS installed to a disk",
+        ),
     ];
     for (post, words) in cases {
         assert_eq!(said(post), words);
         assert_eq!(Asked::Review(post).label(), words);
     }
+}
+
+#[test]
+fn a_draft_opens_only_for_an_install_on_a_boot_that_keeps_it() {
+    assert_eq!(draft_refused(false, true), Some(Post::NotInstalled));
+    assert_eq!(draft_refused(false, false), Some(Post::NotInstalled), "installed is said first");
+    assert_eq!(draft_refused(true, false), Some(Post::NotKept), "a live boot keeps no review key");
+    assert_eq!(draft_refused(true, true), None);
 }
 
 fn reviews(here: bool, stars: u8, text: &[u8]) -> Reviews {

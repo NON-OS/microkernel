@@ -17,18 +17,20 @@
 //! `OP_WRITE_REVIEW`: a review the person wrote on this machine. Taken only
 //! from the desktop shell, which shows the person the stars and the words
 //! in its own prompt and sends them once they click; from any other sender
-//! it is refused with `E_PERM`. Whether the app is installed is the
+//! it is refused with `E_PERM`, and on a boot that keeps nothing with
+//! `E_ROFS`, since the review key lives on the disk. Whether the app is installed is the
 //! kernel answer to the store, which holds `AppInstall` and opens a draft
 //! only for an app installed here; the market holds no right to ask, and a
 //! call it makes without one ends it. The market names the release an
 //! install of the app takes, signs the review with the review key of this
 //! machine and keeps it in the space of the reviews written here.
 
+use nonos_libc::mk_keeping;
 use nonos_libc::slice::service::service_lookup_into;
 use nonos_market_proto::{parse_write_review, REVIEW_WRITER};
 
 use crate::clock::now_ms;
-use crate::protocol::{Request, E_INVAL, E_IO, E_MSGSIZE, E_NODATA, E_STALE};
+use crate::protocol::{Request, E_INVAL, E_IO, E_MSGSIZE, E_NODATA, E_ROFS, E_STALE};
 use crate::reviews::MINE;
 use crate::reviews::{from_only, save, time_after, written, NotMine, NotWritten, Pool, Reviews};
 use crate::server::error::reply_status;
@@ -57,6 +59,10 @@ pub(crate) fn handle(
 
 fn write(store: &Store, reviews: &mut Reviews, body: &[u8]) -> i32 {
     let Some((listing, stars, text)) = parse_write_review(body) else { return E_INVAL };
+    // The review key lives on the disk; a boot that keeps nothing makes none.
+    if !mk_keeping() {
+        return E_ROFS;
+    }
     let Some(package) = store.default_package(listing) else { return E_NODATA };
     // Nothing is written before the reviews kept here are read back.
     if !reviews.mine.loaded() {

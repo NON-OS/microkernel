@@ -27,9 +27,10 @@ pub const E_INVAL: i32 = -22;
 pub const E_NODATA: i32 = -61;
 pub const E_MSGSIZE: i32 = -90;
 pub const E_STALE: i32 = -116;
+pub const E_ROFS: i32 = -30;
 pub const E_KEYREJECTED: i32 = -129;
 
-const NAMES: [(i32, &str); 8] = [
+const NAMES: [(i32, &str); 9] = [
     (E_PERM, "EPERM"),
     (E_IO, "EIO"),
     (E_EXIST, "EEXIST"),
@@ -37,6 +38,7 @@ const NAMES: [(i32, &str); 8] = [
     (E_NODATA, "ENODATA"),
     (E_MSGSIZE, "EMSGSIZE"),
     (E_STALE, "ESTALE"),
+    (E_ROFS, "EROFS"),
     (E_KEYREJECTED, "EKEYREJECTED"),
 ];
 
