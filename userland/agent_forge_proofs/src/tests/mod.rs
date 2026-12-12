@@ -50,6 +50,7 @@ mod lang_tests;
 mod left_tests;
 mod links_tests;
 mod nearest_tests;
+mod nested_tests;
 mod nevl_tests;
 mod new_tests;
 mod nrc_tests;
