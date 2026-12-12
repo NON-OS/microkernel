@@ -19,20 +19,19 @@ musl triple, linked with the NONOS C library (musl-root) and libc++, and
 std for that triple and for the NONOS user target.
 
 LLVM is the one of the source (src/llvm-project), linked in statically
-(link-shared = false) with the X86 and AArch64 back ends and no plugin;
-zlib, zstd and libxml2 are left out, as the NONOS sysroot has none. std is
+(link-shared = false) with the X86 and AArch64 back ends and no plugin,
+lean: no tool but llvm-config and no shared object (lean.py); zlib, zstd
+and libxml2 are left out, as the NONOS sysroot has none. std is
 built with compiler-builtins-mem, as the NONOS user target has no C library
 to give memcpy; rustix in cargo takes its libc back end, so its calls reach
 the kernel through the C library alone."""
 
 import tomllib
 
-from . import pins
+from . import lean, pins
 
-# llvm-exegesis reads <asm/prctl.h>, a header of the Linux kernel the NONOS
-# sysroot does not carry, and rustc needs no part of it.
 ABSENT = ("LLVM_ENABLE_ZLIB", "LLVM_ENABLE_ZSTD", "LLVM_ENABLE_LIBXML2", "LLVM_ENABLE_CURL",
-          "LLVM_ENABLE_LIBPFM", "LLVM_ENABLE_BACKTRACES", "LLVM_TOOL_LLVM_EXEGESIS_BUILD")
+          "LLVM_ENABLE_LIBPFM", "LLVM_ENABLE_BACKTRACES")
 
 
 def q(s):
@@ -40,13 +39,14 @@ def q(s):
     return '"' + str(s).replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-def text(musl, cxx, ar, ranlib, jobs, stage0):
+def text(musl, cxx, ar, ranlib, jobs, stage0, tools):
     """bootstrap.toml for the NONOS C library out directory `musl`, the
     libc++ out directory `cxx`, the absolute llvm-ar and llvm-ranlib, at
     most `jobs` jobs, and the sysroot `stage0` of the pinned nightly, the
     same commit as the source: the stage 0 compiler and its rustfmt, so
     nothing is fetched (local-rebuild; with no rustfmt named the bootstrap
-    downloads one, and a Nix build has no network)."""
+    downloads one, and a Nix build has no network). `tools` are the LLVM
+    tool directories of the source (lean.tools), each but llvm-config off."""
     cc, cxxc, link = f"{musl}/nonos-cc", f"{cxx}/nonos-c++", f"{cxx}/nonos-c++"
     host = [
         f"[target.{pins.HOST}]", f"cc = {q(cc)}", f"cxx = {q(cxxc)}", f"ar = {q(ar)}",
@@ -69,7 +69,7 @@ def text(musl, cxx, ar, ranlib, jobs, stage0):
         "[llvm]", "download-ci-llvm = false", "link-shared = false", "static-libstdcpp = false",
         "use-libcxx = true", 'targets = "X86;AArch64"', 'experimental-targets = ""',
         "plugins = false", "libzstd = false", "ninja = true", "",
-        "[llvm.build-config]", *(f'{k} = "OFF"' for k in ABSENT), "",
+        "[llvm.build-config]", *(f'{k} = "OFF"' for k in (*ABSENT, *lean.keys(tools))), "",
         "[rust]", 'channel = "nightly"', "lld = true", 'codegen-backends = ["llvm"]',
         "rpath = false", "jemalloc = false", "llvm-tools = false", "debuginfo-level = 0",
         "deny-warnings = false", "remap-debuginfo = true",
