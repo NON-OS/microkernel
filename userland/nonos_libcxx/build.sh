@@ -69,6 +69,9 @@ FLAGS+=" -ffile-prefix-map=$SRC=/usr/src/llvm"
 # The libunwind of LLVM, which finds each image unwind tables through
 # dl_iterate_phdr over the program headers the crt1 of the C library hands it.
 # No compiler-rt is asked for: nonos-c++ links the builtins nonos-cc does.
+# A STATIC_LIBRARY try-compile links nothing, so every library check passes:
+# the C library has no __cxa_thread_atexit_impl, so libc++abi keeps its own
+# list of thread_local destructors (cxa_thread_atexit.cpp).
 B="$OUT/build"
 rm -rf "$B"
 cmake -G Ninja -S "$SRC/runtimes" -B "$B" \
@@ -88,6 +91,7 @@ cmake -G Ninja -S "$SRC/runtimes" -B "$B" \
 	-DLIBCXX_USE_COMPILER_RT=OFF -DLIBCXXABI_USE_COMPILER_RT=OFF -DLIBUNWIND_USE_COMPILER_RT=OFF \
 	-DLIBCXX_INCLUDE_TESTS=OFF -DLIBCXX_INCLUDE_BENCHMARKS=OFF \
 	-DLIBCXXABI_INCLUDE_TESTS=OFF -DLIBUNWIND_INCLUDE_TESTS=OFF \
+	-DLIBCXXABI_HAS_CXA_THREAD_ATEXIT_IMPL=OFF \
 	> "$OUT/configure.log" 2>&1 || { tail -40 "$OUT/configure.log"; exit 1; }
 ninja -C "$B" ${JOBS:+-j"$JOBS"} install-cxx install-cxxabi install-unwind > "$OUT/build.log" 2>&1 \
 	|| { tail -40 "$OUT/build.log"; exit 1; }
@@ -96,6 +100,12 @@ ninja -C "$B" ${JOBS:+-j"$JOBS"} install-cxx install-cxxabi install-unwind > "$O
 # it. The driver of an earlier run is already gone: native or not built.
 ARCHIVES=("$SYSROOT/lib/libc++.a" "$SYSROOT/lib/libc++abi.a" "$SYSROOT/lib/libc++experimental.a" "$SYSROOT/lib/libunwind.a")
 bash "$ROOT/tools/nonos-native-check" objects "$ARCH" "${ARCHIVES[@]}" || { rm -f "${ARCHIVES[@]}"; exit 1; }
+# A strong reference the C library cannot meet stops the build here, not at
+# the link of the first program that uses thread_local.
+if llvm-nm -A "$SYSROOT/lib/libc++abi.a" | grep -E ' U __cxa_thread_atexit_impl$'; then
+	echo "build.sh: libc++abi.a needs __cxa_thread_atexit_impl, which the C library lacks" >&2
+	rm -f "${ARCHIVES[@]}"; exit 1
+fi
 
 sed -e "s|@SYSROOT@|$SYSROOT|g" -e "s|@TRIPLE@|$TRIPLE|g" -e "s|@MARCH@|$MARCH|g" \
 	-e "1s|.*|#!$(command -v bash)|" "$HERE/nonos-c++.in" > "$OUT/nonos-c++"
