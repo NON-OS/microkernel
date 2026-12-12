@@ -71,6 +71,9 @@ class Bootstrap(unittest.TestCase):
         self.assertIs(build["local-rebuild"], True)
         self.assertIs(self.doc["llvm"]["download-ci-llvm"], False)
 
+    def test_rustfmt_is_the_one_of_stage0_so_none_is_downloaded(self):
+        self.assertEqual(self.doc["build"]["rustfmt"], "/n/bin/rustfmt")
+
     def test_a_quote_in_a_path_stays_inside_the_string(self):
         self.assertEqual(tomllib.loads("k = " + bootstrap.q('a"b\\c'))["k"], 'a"b\\c')
 

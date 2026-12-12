@@ -42,8 +42,9 @@ def text(musl, cxx, ar, ranlib, jobs, stage0):
     """bootstrap.toml for the NONOS C library out directory `musl`, the
     libc++ out directory `cxx`, the absolute llvm-ar and llvm-ranlib, at
     most `jobs` jobs, and the sysroot `stage0` of the pinned nightly, the
-    same commit as the source: the stage 0 compiler, so nothing is fetched
-    (local-rebuild)."""
+    same commit as the source: the stage 0 compiler and its rustfmt, so
+    nothing is fetched (local-rebuild; with no rustfmt named the bootstrap
+    downloads one, and a Nix build has no network)."""
     cc, cxxc, link = f"{musl}/nonos-cc", f"{cxx}/nonos-c++", f"{cxx}/nonos-c++"
     host = [
         f"[target.{pins.HOST}]", f"cc = {q(cc)}", f"cxx = {q(cxxc)}", f"ar = {q(ar)}",
@@ -56,7 +57,8 @@ def text(musl, cxx, ar, ranlib, jobs, stage0):
         "# Written by python3 -m nonos_rustc bootstrap (tools/nonos_rustc/bootstrap.py).",
         f"change-id = {pins.CHANGE_ID}", "",
         "[build]", f"build = {q(pins.BUILD)}", f"rustc = {q(stage0 + '/bin/rustc')}",
-        f"cargo = {q(stage0 + '/bin/cargo')}", "local-rebuild = true", f"host = [{q(pins.HOST)}]",
+        f"cargo = {q(stage0 + '/bin/cargo')}", f"rustfmt = {q(stage0 + '/bin/rustfmt')}",
+        "local-rebuild = true", f"host = [{q(pins.HOST)}]",
         f"target = [{q(pins.HOST)}, {q(pins.TARGET)}]", 'tools = ["cargo"]', "extended = true",
         "docs = false", "compiler-docs = false", "vendor = true", "locked-deps = true",
         "submodules = false", "sanitizers = false", "profiler = false",

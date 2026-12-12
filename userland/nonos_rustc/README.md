@@ -31,7 +31,7 @@ tree has (`userland/x86_64-nonos-user.json`, unchanged), carried as
 `lib/rustlib/x86_64-nonos-user/target.json`, where rustc looks for the spec
 of a target it was not built with. The bootstrap runs on the build machine
 (`build = "x86_64-unknown-linux-gnu"`) with the `bootstrap.toml` of
-`tools/nonos_rustc/bootstrap.py`: 74 lines, 56 keys, each one the
+`tools/nonos_rustc/bootstrap.py`: 75 lines, 57 keys, each one the
 `bootstrap.example.toml` of the pinned source documents
 (`tools/nonos_rustc/test_bootstrap.py`). Its stage 0 is the pinned
 nightly, the commit of the source (`local-rebuild`), and LLVM is the one
