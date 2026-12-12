@@ -1,0 +1,19 @@
+# What configure of the NONOS php takes as found, one cache variable a line
+# (build.sh passes each as an argument). A cross build runs none of the
+# programs configure makes, and for these it would guess for glibc.
+# No dynamic loading: dlopen of the C library is never linked, so dl() and
+# the loading of extensions are not built.
+ac_cv_search_dlopen=no
+# musl declares the seeker of fopencookie with off_t; off64_t is a glibc
+# name musl 1.2.6 no longer has.
+php_cv_type_cookie_off64_t=no
+# x86_64 and aarch64 are both little endian.
+ac_cv_c_bigendian_php=no
+# The stack grows down on both, so the Zend engine checks the stack limit
+# (ZEND_CHECK_STACK_LIMIT) as the build on the build machine does.
+php_cv_have_stack_limit=yes
+# intmax_t is 64 bits on both; unanswered, the %j of the printf of PHP
+# itself is not built.
+php_cv_sizeof_intmax_t=8
+# The stdio of musl, as the build machine finds it over the stock musl.
+php_cv_have_flush_io=yes

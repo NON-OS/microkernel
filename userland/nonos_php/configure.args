@@ -1,0 +1,29 @@
+# The configure arguments of PHP for NONOS, one a line, the same for the
+# build on the build machine (host.sh) and the cross build (build.sh). The
+# extensions are those that need no network and no library but zlib;
+# README.md says what is left out and why.
+--prefix=/usr
+--disable-all
+# The command line program, and libphp.a, the embed SAPI php-test links.
+--enable-cli
+--enable-embed=static
+--disable-cgi
+--disable-phpdbg
+--without-pear
+# Static only: NONOS has no dynamic loader.
+--disable-shared
+--enable-static
+# OPcache is a zend_extension built as a shared object in 8.4, and its JIT
+# writes machine code into memory and runs it, which NONOS does not let a
+# program do. The PCRE JIT is off for the same reason.
+--disable-opcache
+--without-pcre-jit
+# The extensions beyond the core ones every build has (Core, date, hash,
+# json, pcre with the bundled PCRE2, random, Reflection, SPL, standard).
+# mbstring without mbregex, which alone needs Oniguruma.
+--enable-ctype
+--enable-filter
+--enable-mbstring
+--disable-mbregex
+--enable-tokenizer
+--with-zlib

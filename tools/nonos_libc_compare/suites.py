@@ -20,10 +20,10 @@ test on a new disk. libc-test and libcxx-test take the index as their
 argument (userland/nonos_musl/test/runner.c, the runner of both), as do
 zig-std (userland/nonos_zig/std/runner.zig), lua, whose program is
 lua-test (userland/nonos_lua/suite/runner.c), ruby, whose program is
-ruby-test (userland/nonos_ruby/suite/driver.rb), and perl, whose program
-is perl-test (userland/nonos_perl/suite/runner.c). CPython regrtest keeps
-its place in
-/tmp/regrtest.at (userland/nonos_cpython/nonos_regrtest.py), so a boot
+ruby-test (userland/nonos_ruby/suite/driver.rb), perl, whose program is
+perl-test (userland/nonos_perl/suite/runner.c), and php, whose program is
+php-test (userland/nonos_php/suite/runner.c). CPython regrtest keeps its
+place in /tmp/regrtest.at (userland/nonos_cpython/nonos_regrtest.py), so a boot
 writes that place, next test and no counts, then resumes from it."""
 
 from pathlib import Path
@@ -75,6 +75,12 @@ SUITES = {
         "type:perl-test resume",
         "run",
         lambda n: [f"type:perl-test {n}"],
+    ),
+    "php": Suite(
+        ROOT / "userland/nonos_php/test/php-test.steps",
+        "type:php-test resume",
+        "run",
+        lambda n: [f"type:php-test {n}"],
     ),
     "regrtest": Suite(
         ROOT / "userland/nonos_cpython/test/regrtest.steps",

@@ -672,6 +672,43 @@ let
     installPhase = "install -D -m 0755 $TMPDIR/perl/bin/perl-test $out/bin/perl-test";
   };
 
+  # PHP 8.4.28, the tarball tools/nonos_php/source.py pins and checks, and
+  # zlib 1.3.1, the one tools/nonos_java/pins.py pins, which source.py takes.
+  phpTarball = pkgs.fetchurl {
+    url = "https://www.php.net/distributions/php-8.4.28.tar.xz";
+    sha256 = "0c8ec360e5dd8154f270b2fd50cd44ecc824e6ee39c85f911312b80d4daecd72";
+  };
+  phpZlibTarball = pkgs.fetchurl {
+    url = "https://zlib.net/fossils/zlib-1.3.1.tar.gz";
+    sha256 = "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23";
+  };
+
+  # PHP with chosen tests of its source tree carried inside, on the NONOS C
+  # library (userland/capsule_php_test): the C library, then zlib and php
+  # cross built with nonos-cc (build.sh keeps them only once
+  # nonos-native-check holds every object and the program), then php-test
+  # from that build.
+  phpTest = pkgs.stdenv.mkDerivation {
+    name = "nonos-upstream-php-test";
+    src = src.paths [ "userland/nonos_musl" "userland/nonos_php" "userland/nonos_perl/suite"
+      "userland/nonos_ruby/suite/unpack.h" "tools/nonos_php" "tools/nonos_java" "tools/nonos_ruby"
+      "tools/nonos_rust_musl" "tools/nonos-native-check" "tools/nonos_native_check" ];
+    nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.gnumake pins.python ];
+    dontConfigure = true;
+    dontFixup = true;
+    buildPhase = ''
+      export HOME=$TMPDIR
+      MUSL_CC=clang MUSL_TARBALL=${pkgs.musl.src} bash userland/nonos_musl/build.sh $TMPDIR/musl
+      export NONOS_RT=${linuxBuiltins}/lib/libclang_rt.builtins-x86_64.a
+      mkdir -p $TMPDIR/dl && ln -s ${phpTarball} $TMPDIR/dl/php-8.4.28.tar.xz
+      ln -s ${phpZlibTarball} $TMPDIR/dl/zlib-1.3.1.tar.gz
+      NONOS_SRC_CACHE=$TMPDIR/dl NONOS_MUSL=$TMPDIR/musl JOBS=$NIX_BUILD_CORES \
+        bash userland/nonos_php/build.sh $TMPDIR/php
+      NONOS_MUSL=$TMPDIR/musl bash userland/nonos_php/suite/build.sh $TMPDIR/php
+    '';
+    installPhase = "install -D -m 0755 $TMPDIR/php/bin/php-test $out/bin/php-test";
+  };
+
   upstream = {
     libc-test = libcTest;
     libcxx-test = libcxxTest;
@@ -680,6 +717,7 @@ let
     lua-test = luaTest;
     ruby-test = rubyTest;
     perl-test = perlTest;
+    php-test = phpTest;
     # wasm, the WebAssembly runtime, a development tool capsule.
     wasm = pkgs.stdenv.mkDerivation {
       name = "nonos-upstream-wasm";

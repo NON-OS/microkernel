@@ -25,7 +25,7 @@ it fails there. `next` reads the serial logs so far and says where the next boot
 starts: one past the last test begun, a test begun and not finished being
 left as it ended, or done once a summary is in.
 
-    python3 -m nonos_libc_compare.rounds steps [--suite libcxx-test|zig-std|lua|ruby|perl|regrtest] --from N --rounds R > boot.steps
+    python3 -m nonos_libc_compare.rounds steps [--suite libcxx-test|zig-std|lua|ruby|perl|php|regrtest] --from N --rounds R > boot.steps
     python3 -m nonos_libc_compare.rounds next serial-1.log serial-2.log
 """
 

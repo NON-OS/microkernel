@@ -311,6 +311,7 @@ let
       "-m unittest discover -s tools/nonos_zig -t tools -p 'test_*.py'" "-m unittest discover -s tools/nonos_node -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_lua -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_perl -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_php -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_ruby -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_java -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_rust_sysroot -t tools -p 'test_*.py'"

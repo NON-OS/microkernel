@@ -1,0 +1,18 @@
+# Made by python3 -m nonos_php.pack --cases (tools/nonos_php/select.py).
+run Zend/tests/a_pass
+run Zend/tests/b_expectf
+run Zend/tests/c_regex
+run Zend/tests/d_fail
+run Zend/tests/e_skipif
+run Zend/tests/f_ini
+run Zend/tests/g_clean
+run Zend/tests/h_fatal
+run Zend/tests/i_exit
+run Zend/tests/j_stdout
+run Zend/tests/k_starts_clean
+run Zend/tests/l_big
+run Zend/tests/m_shebang
+run Zend/tests/o_partial
+run Zend/tests/y_crash
+run Zend/tests/z_after
+skip Zend/tests/n_exec starts another process
