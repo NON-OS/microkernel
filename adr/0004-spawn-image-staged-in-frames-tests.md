@@ -1,10 +1,14 @@
 # ADR 0004: the proofs and tests a staged spawn changes
 
-Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status proposed.
-A step number names a step of the [checks](0004-spawn-image-staged-in-frames-checks.md) page.
+Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status proposed,
+revised after security review, for a second review. A condition number
+names a condition of the [review](0004-spawn-image-staged-in-frames-review.md).
+Every test below exists and passes before the change lands; a booted test
+is a guest job of the implementation.
 
+## Tests that change
 
-- `userland/kernel_proofs/src/artifact_bounds/tests.rs`:
+- `kernel_proofs/src/artifact_bounds/tests.rs`:
   [`args_match_argv`](../userland/kernel_proofs/src/artifact_bounds/tests.rs#L86 "args_match_argv")
   pins `ELF_MAX`;
   [`pieces_cover_the_blob_once_in_order`](../userland/kernel_proofs/src/artifact_bounds/tests.rs#L94 "pieces_cover_the_blob_once_in_order")
@@ -29,31 +33,34 @@ A step number names a step of the [checks](0004-spawn-image-staged-in-frames-che
   and [`spawn.py:35`](../tools/nonos_go_probe/spawn.py#L35 "ELF_MAX").
   `copy_flood.rs` stays at 16 MiB as the open bound and gains a case past it.
 
-No errno table changes, so
+Two refusals are new: EAGAIN for the rate of open callers and ENOMEM
+where the books or a share refuse. No existing errno changes, so
 [`an_image_the_loader_refuses_is_enoexec_and_a_refused_tag_stays_eacces`](../userland/kernel_proofs/src/process/local_build/refusal_tests.rs#L33 "an_image_the_loader_refuses_is_enoexec_and_a_refused_tag_stays_eacces")
 and [`a_line_covers_every_load_error_its_errno_stands_for`](../userland/std_pal_proofs/src/refusal_arms_tests.rs#L50 "a_line_covers_every_load_error_its_errno_stands_for")
 stay as they are.
 
-New tests, all to exist before the change lands:
+## New tests, by condition
 
-- kernel_proofs: the bounds of the table as pure functions of `usable`,
-  each edge and no overflow, and the rule of step 6 over a books table,
-  with a Kani harness over its inputs: a group never past `STAGE_GROUP`,
-  all calls never past `STAGE_TOTAL`, open callers never past
-  `STAGE_OPEN`, a full table admitting nothing, and every frame given back
-  returning a slot to free.
-- kernel_proofs glue: lengths and the capability rule of step 4 before
-  either reservation, the stage after the records, `measure` called only
-  from `MeasuredImage::of`, no other constructor of `MeasuredImage`, no read
-  of `spec.elf` in the runner past that one call, the stage serving per
-  `SERVE_UNIT` and yielding per `PIECE`, and the run zeroed before every
-  free.
-- capsule_attack, as a capsule that holds ProcessSpawn: five threads of one
-  group staging at `STAGE_GROUP` side by side, the first admitted and the
-  other four refused ENOMEM; and as an application that holds neither, an
-  image of 16 MiB and one byte refused EINVAL and three threads at 16 MiB,
-  the third refused ENOMEM. In each, the free frames return to their count
-  before.
-- A booted run of `go build` starting `compile.elf` as a child, a guest
-  job of the implementation.
+Each crate is under `userland/`; the benchmark is a kernel file under `src/`.
 
+| Cond. | New file | What it proves |
+|---|---|---|
+| 1 | `kernel_proofs/src/stage_books/own_tests.rs` | Kani: every interleaving of `finish`, `orphan` and `step_dying` over one entry zeroes and frees each run once and returns every count to 0 |
+| 1 | `kernel_proofs/src/stage_books/reuse_tests.rs` | a thread killed mid-stage, its pid and tgid handed out again while its run is `Dying`: the new thread finds no entry, its group share reads 0, its own call takes a new token, and the drain alone frees the old run, once |
+| 1 | `capsule_attack/src/stage_kill.rs` | an application, two threads: A stages 16 MiB through `MkCapsuleVerify`, B ends the group while A yields; after the reap and the drain the `[STAGE] idle` line shows the free count of before, open 0, entries 0. 100 rounds on an SMP guest |
+| 1 | `capsule_spawn_proof/src/stage_kill.rs` | the same for a ProcessSpawn capsule staging at the bound of its class from a child group |
+| 2 | `kernel_proofs/src/stage_books/reserve_tests.rs` | Kani: no interleaving of keeping claims, promises, takes and frees drives `free` below `FRAME_RESERVE` |
+| 2 | `capsule_spawn_proof/src/stage_reserve.rs` | with free brought to `FRAME_RESERVE` + 8 191 by anonymous memory of its own, three child groups stage 4 096 pages each: at most one admitted, the rest ENOMEM, and the `low_water` line never under `FRAME_RESERVE` |
+| 3 | `kernel_proofs/src/phys_word_scan_tests.rs` | the word scan finds the run the bit scan finds on every map of a generated set; the counter equals `count_free_bits` after every step |
+| 3 | kernel `sys/bench/suite/stage_masked.rs` | boot benchmark: each stretch of the table of the alloc page within its row on the 64 GiB guest |
+| 3 | `capsule_attack/src/stage_rate.rs` | nine stages of one page in one second from one group: the ninth EAGAIN |
+| 4 | `kernel_proofs/src/stage_books/share_tests.rs` | Kani: a class never draws from another share or entry, for every `usable` |
+| 4 | `capsule_spawn_proof/src/stage_share.rs` | a ProcessSpawn capsule fills the spawn share with two child groups; the installer still stages at `OPEN_BYTES_MAX` and returns a pid, and an open application still stages 16 MiB |
+| 5 | `kernel_proofs/src/artifact_bounds/measured_tests.rs` | glue: `measure` called only in `image.rs`; `MeasuredImage` built only there; `answer_digest` called only from `local_verify.rs`; each caller of the checks page table changed as listed |
+| 6 | `kernel_proofs/src/artifact_bounds/order_tests.rs` | glue: in every handler of `MkProcSpawn` and `MkCapsuleLoad`, the stage call comes after `child_limits::check`, and on the signed form after the manifest decode, the slot, the names and the bound |
+| 7 | `kernel_proofs/src/stage_books/zero_tests.rs` | an EFAULT at a unit in the middle: every page of the run zero before the free, on both release paths |
+| 7 | `kernel_proofs/src/stage_books/quarantine_tests.rs` | a free answered `Kept`, `DoubleFree` or `RangeBeyondManaged`: the books back at 0, the line of the alloc page written, `STAGE_LOST` counted |
+| all | `kernel_proofs/src/stage_books/bounds_tests.rs` | the bounds as pure functions of `usable`, each edge, no overflow |
+
+A booted run of `go build` starting `compile.elf` through the installer
+is the guest job that shows the broker class end to end.

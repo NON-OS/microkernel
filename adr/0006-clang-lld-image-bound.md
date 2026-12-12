@@ -1,47 +1,51 @@
 # ADR 0006: clang and ld.lld on NONOS, the image bound and starting what they build
 
-**Status:** proposed, 2026-12-12, for security review before any
-implementation: a change to the trust path (spawn, capabilities). Nothing
-here is built. The recipe of
+**Status:** proposed, 2026-12-12; revised after security review,
+2026-12-12, for a second review. A change to the trust path (spawn,
+capabilities). Nothing here is built. The recipe of
 [`userland/nonos_llvm`](../userland/nonos_llvm/README.md) is written and
 its proof has run (configured, LLVMSupport and the driver objects
 compiled); clang, ld.lld and cc-test have not been linked yet.
+
+| Page | What it holds |
+|---|---|
+| this page | the context, the image bound, the decision for starting what cc-test builds |
+| [start](0006-clang-lld-image-bound-start.md) | the kernel start made for a tool, its file root, its registry entry, its serial line, the holders of LocalSign, and the tests |
+| [routes](0006-clang-lld-image-bound-routes.md) | every other start route refused to a rooted caller, the tool mark, its threads, and the tests |
+| [rustc](0006-clang-lld-image-bound-rustc.md) | rustc and cargo: cargo, the rustc probes and the link in the process of rustc-test, which starts every build script itself |
+| [cargo](0006-clang-lld-image-bound-cargo.md) | the options weighed for cargo, and every process cargo and rustc start, each routed or refused |
+| [review](0006-clang-lld-image-bound-review.md) | each finding of the security review, the response and the test that proves it |
+| [second review](0006-clang-lld-image-bound-review-2.md) | each finding of the review of the revision and the response |
 
 ## Context
 
 [`userland/nonos_llvm/build.sh`](../userland/nonos_llvm/build.sh) is the
 recipe that cross builds clang and ld.lld of LLVM 21.1.8 for the x86_64
 NONOS user target, each a static PIE on the NONOS C library and libc++,
-with the X86 and AArch64 back ends. Two limits of the kernel meet them.
+with the X86 and AArch64 back ends.
 
 **The image bound.** Every call that takes an image from user memory
 refuses one over `ELF_MAX`, 16 777 216 bytes
-([`bounds.rs:27`](../src/syscall/microkernel/capsule_load/bounds.rs#L27 "ELF_MAX")):
-`MkCapsuleLoad`, every form of `MkProcSpawn` and `MkCapsuleVerify`, as
-[ADR 0004](0004-spawn-image-staged-in-frames.md) lists. No full NONOS build
-of clang ran here, so its size is not measured yet (`build.sh` writes it to
-`sizes.txt`; the build runner measures it). What stands in for it is an
-estimate, not a bound: the clang front end the build machine carries, of
-LLVM 18 as a stripped shared object with its dynamic symbol table
-(`libclang-cpp.so.18.1`), is 64 796 088 bytes, and
-the LLVM beside it (`libLLVM.so.18.1`, every back end) 123 215 144. A
-static, MinSizeRel, stripped clang 21 with two back ends can come out
-smaller or larger than that, but the front end alone, which holds no back
-end, is about four times the bound, so clang is expected over it whatever
-the targets. ld.lld is not measured; it links the code generators of both
-back ends for LTO, so it is expected over the bound too.
+([`bounds.rs:27`](../src/syscall/microkernel/capsule_load/bounds.rs#L27 "ELF_MAX")),
+as [ADR 0004](0004-spawn-image-staged-in-frames.md) lists. No full NONOS
+build of clang ran here, so its size is not measured (`build.sh` writes it
+to `sizes.txt`). The estimate: the clang front end of LLVM 18 the build
+machine carries, a stripped shared object (`libclang-cpp.so.18.1`), is
+64 796 088 bytes, about four times the bound with no back end, so clang
+is expected over it. ld.lld links the code generators of both back ends
+for LTO and is expected over it too.
 
 **Starting what was built.** A program clang and ld.lld link on NONOS has
-no signature. The C library starts a program only from its four signed
-files with `MkProcSpawn`, and only for a caller holding ProcessSpawn
-([`spawn.c`](../userland/nonos_musl/overlay/src/nonos/spawn.c)); no file
-is executable by path (`access` with `X_OK` is EACCES,
-[`fd.c:1746`](../userland/nonos_musl/overlay/src/nonos/fd.c#L1746 "do_access")).
+no signature. The C library starts a program only for a caller holding
+ProcessSpawn
+([`spawn.c:327`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L327 "CAP_PROCESS_SPAWN"));
+no file is executable by path
+([`fd.c:1746`](../userland/nonos_musl/overlay/src/nonos/fd.c#L1746 "do_access")).
 A build of this machine starts only through the local form, with a tag of
 `MkLocalSign` ([`local.rs:33`](../src/syscall/microkernel/proc_spawn/local.rs#L33 "local")),
 as the Terminal starts one
 ([`start.rs:59`](../userland/capsule_terminal/src/command/builtin/dev/start.rs#L59 "proc_spawn")).
-The test tools of a development image hold `SANDBOX_CAPS`
+The test tools hold `SANDBOX_CAPS`
 ([`spec.rs:74`](../src/userspace/tool_capsules/spec.rs#L74 "SANDBOX_CAPS")):
 neither ProcessSpawn nor LocalSign.
 
@@ -55,56 +59,63 @@ the kernel starts from the pieces linked into a development kernel
 ([`spec.rs:86`](../src/userspace/tool_capsules/spec.rs#L86 "spawn_with_args")),
 which never pass through `read_blob`, so `ELF_MAX` does not bound it. What
 bounds it is the span of its segments, at most `IMAGE_PAGES_MAX` pages
-(256 MiB, [`image_pages.rs:27`](../src/elf/loader/core/image_pages.rs#L27 "IMAGE_PAGES_MAX")),
+([`image_pages.rs:27`](../src/elf/loader/core/image_pages.rs#L27 "IMAGE_PAGES_MAX")),
 and the kernel file a boot slot reads, at most 256 MiB
 ([`read.rs:37`](../src/security/boot/slots/read.rs#L37 "MAX_KERNEL_FILE")).
-The build runner measures both for cc-test before a booted run.
 
-## Options weighed for clang and ld.lld as programs of the store
+## clang and ld.lld as programs of the store
 
-**A fixed larger bound.** Rejected, for the reasons of ADR 0004: the image
-is copied into the kernel heap, of 96 to 320 MiB, and two calls at a bound
-of 128 MiB would hold most of it.
+A fixed larger bound and loading in parts are rejected, for the reasons
+of ADR 0004 and because clang has no seam below the bound; parts loaded at
+run time need pages mapped executable after writing, which NONOS refuses
+([`README.md`](../userland/nonos_musl/README.md)). Chosen: the image staged
+in frames of ADR 0004. As ADR 0004 is revised, an image over 16 MiB is
+admitted for the installer (SpawnBroker) alone until a later record raises
+the bound of ProcessSpawn, so clang and ld.lld as programs of the store
+start through the installer until then.
 
-**Loading in parts.** A clang split into processes below the bound has no
-seam that fits: the front end alone is estimated at four times the
-bound, and `-cc1` holds the front end and the code generator together. Parts loaded at run
-time need a loader in user space that maps pages executable after writing
-them, which NONOS refuses (no page writable and executable,
-[`README.md`](../userland/nonos_musl/README.md)), or a dynamic loader NONOS
-does not have. Rejected.
+## Decision for starting what cc-test builds
 
-**The image staged in frames (ADR 0004).** The image is copied into frames
-the kernel owns, measured in the same pass, and admitted up to the loader
-span for a caller that may start children. clang and ld.lld are started by
-such a caller (a shell or the Terminal with ProcessSpawn). Chosen: this
-record asks nothing more of the kernel for the size of an image, and
-depends on ADR 0004 being accepted and built.
+Of the two forms the review allows for a tag made by a tool, form (a) is
+chosen: the kernel makes the tag inside the start and never returns it.
 
-## Proposed for starting what was built
+- A new form of `MkProcSpawn`, the tool form, takes an image, a file root
+  and asked caps, and no trailer. The kernel stages and measures the
+  image, makes the local tag over that digest and the asked caps in
+  kernel memory, proves it at once by the path of the local form
+  (enrolment, ceiling, caller), starts the child, and drops the tag. No
+  trailer leaves the kernel.
+- `MkLocalSign` refuses, EPERM, any rooted caller, which a tool and each
+  of its threads is. A tool can start a program it built; it cannot mint
+  a tag, and it starts nothing by any route but the tool form
+  ([routes](0006-clang-lld-image-bound-routes.md)).
+- cc-test holds ProcessSpawn and LocalSign on a development kernel alone,
+  through a constant gated by `nonos-dev-attest`, and runs held to a file
+  root, `/tmp/cc`, set by the kernel with the tool mark on every start of
+  the tool.
+- Before every tool start the kernel prints a line naming the tool, its
+  pid, the measurement and the root.
+- The C library, in a tool, starts a file with no certificate through the
+  tool form, so `posix_spawn` and std `Command` reach it unchanged.
 
-cc-test asks, among the optional capabilities of a development image alone
-(`CAPSULE_DEV_OPTIONAL_CAPS`, never the release catalogue), for
-ProcessSpawn and LocalSign, and the C library gains a local form of
-`posix_spawn`: the program is tagged with `MkLocalSign` for no more than
-what cc-test itself holds, and started with the local form of
-`MkProcSpawn` and the work directory as its file root. Until that is
-reviewed and built, the three run steps of cc-test record the errno
-`posix_spawn` gives (EPERM, from the capability check of `spawn.c`), and
-the Linux reference records them passing, so the comparison shows them as
-lost and nothing is hidden.
-
-The review has to answer: whether a test tool may hold LocalSign at all,
-even on a development image; whether the tag may bind more than the
-caller holds (`LOCAL_CEILING`,
-[`local.rs:31`](../userland/nonos_dev/src/local.rs#L31 "LOCAL_CEILING"));
-and how a local tag made by a tool is told apart from one the person made
-with `nonos dev build`.
+**Why (a) and not (b).** Form (b), a tool tag under a domain of its own
+with a key made at random each boot and the tagging pid in what it
+covers, still hands a tag to user space, and every place a tag is
+accepted then has to be shown to refuse it: `nonos dev run`, another pid,
+a later boot. It adds a second key, a second domain and a pid check in
+`verify`. Form (a) adds none of these: there is no tool tag to replay,
+copy or keep, so the oracle the review describes has nothing to give out,
+and the admission rules are those of the local form unchanged. Its cost
+is one more form word and the refusal in `MkLocalSign`. The details and
+tests are on the [start](0006-clang-lld-image-bound-start.md) page.
 
 ## Consequences
 
 clang and ld.lld are to be built, measured and checked by the build
-runner, from the recipe whose proof ran here, and cc-test can run on a
-development image once its span is measured under the loader bound. clang and ld.lld as programs of the store wait on ADR 0004, and the
-run steps of cc-test on the review above. Nothing here changes a release
-image.
+runner, from the recipe whose proof ran here. The three run steps of
+cc-test record the errno `posix_spawn` gives (EPERM, from the capability
+check of the C library) until the start page is built, and the Linux
+reference records them passing, so the comparison shows them as lost.
+Nothing here changes a release image: the tool form needs LocalSign, which
+no release tool holds, and the release catalogue check fails on any tool
+that does.
