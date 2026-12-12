@@ -17,7 +17,8 @@
 //! What became of the files an answer wrote, and what the next attempt is
 //! told of each that did not land: a file outside the folders of the task,
 //! a sealed test, an edit whose lines are not in the file, an edit that
-//! asks for the lines the file already has, and an edit with no hunk.
+//! asks for the lines the file already has, an edit with no hunk, and a
+//! hunk that searches for the lines of a sealed test.
 
 #[derive(Default)]
 pub struct Applied {
@@ -26,6 +27,9 @@ pub struct Applied {
     /// The refused paths that are sealed tests.
     pub sealed: Vec<String>,
     pub missed: Vec<(String, usize)>,
+    /// (edit path, sealed test path) of each missed hunk whose search lines
+    /// are lines of that sealed test.
+    pub of_seal: Vec<(String, String)>,
     /// Edits whose REPLACE lines are their SEARCH lines.
     pub same: Vec<String>,
     /// Edits of files there whose blocks hold no hunk of either form.
@@ -33,6 +37,21 @@ pub struct Applied {
 }
 
 impl Applied {
+    /// Hunk `k` of the edit of `path` missed; when every line it searched
+    /// for is a line of a sealed test, that test is kept with it.
+    pub fn miss(&mut self, path: String, k: usize, search: &str, sealed: &[(String, String)]) {
+        let lines: Vec<&str> = search.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
+        let held = |text: &String| lines.iter().all(|l| text.lines().any(|t| t.trim() == *l));
+        let seal = sealed.iter().find(|(_, text)| !lines.is_empty() && held(text));
+        if let Some((seal, _)) = seal {
+            let pair = (path.clone(), seal.clone());
+            if !self.of_seal.contains(&pair) {
+                self.of_seal.push(pair);
+            }
+        }
+        self.missed.push((path, k));
+    }
+
     /// What the coder is told of the files it may not write.
     pub fn outside(&self) -> String {
         let mut out = String::new();
@@ -71,6 +90,13 @@ impl Applied {
                  <<<<<<< SEARCH, the lines as they are, =======, the lines as they should be, \
                  >>>>>>> REPLACE, or write the whole file with FILE:.\n",
                 self.hunkless.join(", ")
+            ));
+        }
+        for (path, seal) in &self.of_seal {
+            out.push_str(&format!(
+                "An EDIT hunk of {path} searches for lines of the sealed test {seal}, which are \
+                 not in {path}. The sealed test is fixed: change {path} so that the test passes \
+                 as it is written.\n"
             ));
         }
         if !self.missed.is_empty() {

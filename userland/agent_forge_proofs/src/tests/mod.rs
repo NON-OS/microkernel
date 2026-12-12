@@ -80,6 +80,7 @@ mod resume_refusal_tests;
 mod resume_tests;
 mod review_second_tests;
 mod score_tests;
+mod seal_hunk_tests;
 mod sealed_tests;
 mod shadow_tests;
 mod spec_tests;
