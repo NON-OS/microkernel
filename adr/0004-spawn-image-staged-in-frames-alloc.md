@@ -1,7 +1,7 @@
 # ADR 0004: the run claimed with its reserve, and the masked time it costs
 
-Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status proposed,
-revised after the second security review, for a third review. A step
+Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status accepted
+with conditions after the third security review. A step
 number names a step of the [checks](0004-spawn-image-staged-in-frames-checks.md) page.
 
 ## What is wrong with a snapshot
@@ -55,19 +55,18 @@ loader reads the same snapshot before it takes its frames one by one
 5. **A reported free**, below.
 
 **The scope of the reserve.** Ordinary allocations do not honour
-promises: a page fault of any process, and every frame taken outside a
-promise, take from `free` as today. So `free` can fall below `promised`,
-and below `FRAME_RESERVE`. What holds is narrower, and it is what the
-Kani harness of `reserve_tests.rs` states: no stage claim and no promise
-is admitted unless it leaves `FRAME_RESERVE` free beyond every promise
-outstanding at that moment.
+promises: a page fault, and every frame taken outside a promise, take
+from `free` as today, so `free` can fall below `promised` and below
+`FRAME_RESERVE`. What holds, as the Kani harness of `reserve_tests.rs`
+states: no stage claim and no promise is admitted unless it leaves
+`FRAME_RESERVE` free beyond every promise outstanding at that moment.
 
 ## Masked time on a guest with 64 GiB
 
-64 GiB is 16 777 216 frames, a map of 262 144 words. Every system call
-runs with interrupts masked, so the table gives the time the allocator
-lock is held, during which other CPUs wait on it, and the time between
-two yields, at 2 GB/s to read, copy or zero and 1 GB/s for BLAKE3.
+64 GiB is 16 777 216 frames, a map of 262 144 words. System calls run
+with interrupts masked; the table gives the time the allocator lock is
+held and the time between two yields, at 2 GB/s to read, copy or zero, 1 GB/s
+for BLAKE3.
 
 | Stretch | Work | Lock held, microseconds | Between yields, microseconds |
 |---|---|---|---|
@@ -79,20 +78,22 @@ two yields, at 2 GB/s to read, copy or zero and 1 GB/s for BLAKE3.
 | zero unit, call or tick | 64 KiB | none | 32 |
 | free | clear at most 1 024 words | 4 | 4 |
 
-With one search per class at a time, the lock is held by searches for at
-most 3 x 16 microseconds in any 128, and a page fault waits at most 48
-microseconds behind them. The boot benchmark `stage_masked`, beside the
-hash suite ([`hashes.rs:47`](../src/sys/bench/suite/hashes.rs#L47 "measure")),
-times each row on the 64 GiB guest, and times the wait of a page fault on
-the allocator lock while 8 threads of the spawn class search a map left
-with no free run; it fails past the row or past 48 microseconds.
+The lock, a `spin::Mutex`
+([`api.rs:24`](../src/memory/phys/allocator/api.rs#L24 "ALLOCATOR")), is
+not fair: a searcher can take it again after a stretch ahead of a page
+fault spinning on another CPU. So a page fault waits at most 8 x 16 = 128
+microseconds per searching class, the window between two yields; in the
+first release the installer alone searches (C3, [fourth review](0004-spawn-image-staged-in-frames-review-4.md)).
+The boot benchmark `stage_masked`, beside the hash suite
+([`hashes.rs:47`](../src/sys/bench/suite/hashes.rs#L47 "measure")), times
+each row on the 64 GiB guest, and that wait with one searcher holding the
+gate over a map with no free run; it fails past the row or past 128.
 
 ## The free result
 
 `free_contiguous` can keep the run in quarantine and answer `Ok`
 ([`quarantine.rs:57`](../src/memory/phys/quarantine.rs#L57 "swallow")),
-or refuse with `DoubleFree`
-([`contiguous.rs:97`](../src/memory/phys/allocator/contiguous.rs#L97 "DoubleFree"))
+or refuse with `DoubleFree` ([`contiguous.rs:97`](../src/memory/phys/allocator/contiguous.rs#L97 "DoubleFree"))
 or `RangeBeyondManaged`
 ([`contiguous.rs:93`](../src/memory/phys/allocator/contiguous.rs#L93 "RangeBeyondManaged")).
 The books free through `phys_free_contiguous_reported`, which answers
@@ -107,10 +108,9 @@ The books free through `phys_free_contiguous_reported`, which answers
 A hold means a device may have written the image after its measure
 ([`quarantine.rs:17`](../src/memory/phys/quarantine.rs#L17 "device")).
 The claim refuses held frames, and `spawn_measured` asks again after the
-map and before the child is first runnable, by a new `reaches(start,
-len)` under the lock of the quarantine
-([`quarantine.rs:37`](../src/memory/phys/quarantine.rs#L37 "HELD")): a
-held frame ends the child before its first instruction, ENOEXEC, with
+map and before the child first runs, by a new `reaches(start, len)` under
+the quarantine lock ([`quarantine.rs:37`](../src/memory/phys/quarantine.rs#L37 "HELD")):
+a held frame ends the child before its first instruction, ENOEXEC, with
 `[STAGE-INTEGRITY] run held before start pages=N measurement=M`. A later
 `Kept` is a run reached while its child ran: an integrity line too.
 

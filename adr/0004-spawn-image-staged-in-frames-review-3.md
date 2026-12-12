@@ -1,7 +1,7 @@
 # ADR 0004: the second security review, each finding and where it is met
 
-Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status proposed,
-revised after the second security review, for a third review.
+Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status accepted
+with conditions after the third security review.
 
 The second security review rejected the revision, set twelve conditions
 and found five claims false. Each finding was checked again against the

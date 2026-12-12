@@ -1,14 +1,16 @@
 # ADR 0004: the checks of a staged spawn, in order
 
-Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status proposed,
-revised after the second security review, for a third review. Bounds and
+Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status accepted
+with conditions after the third security review. Bounds and
 classes are on the [bounds](0004-spawn-image-staged-in-frames-bounds.md) page.
 
 ## The checks, in the order the kernel makes them
 
 1. The request is read: EFAULT.
 2. The form word: EINVAL. `MkCapsuleLoad` asks SpawnBroker or
-   ProcessSpawn: EPERM. A broker names its attested parent: EPERM.
+   ProcessSpawn: EPERM. A broker names its attested parent, bound by
+   rule 4 of the [installer](0004-spawn-image-staged-in-frames-installer.md)
+   page: EPERM.
 3. Every length against its bound, the image not 0 and at most the bound
    of the class of the parent: EINVAL, before anything is reserved.
 4. An entry of the books for the class and the account: ENOMEM. From here
@@ -39,7 +41,11 @@ classes are on the [bounds](0004-spawn-image-staged-in-frames-bounds.md) page.
    yielded after every unit.
 10. The stage yields a `MeasuredImage`: the staged bytes and their digest.
 11. The checks of step 6 that read state another call can change are made
-    again: step 6 spares the stage, and this step is the authority. Then
+    again: step 6 spares the stage, and this step is the authority. A
+    broker call runs `attest` again with the checks of rule 4: the parent
+    live and not torn down, started no later than the stamp, its entry
+    not given up: EPERM (C2 of the
+    [fourth review](0004-spawn-image-staged-in-frames-review-4.md)). Then
     the trust checks run on the image and return a verdict.
 12. `spawn_measured` takes the image and the verdict, refuses ENOEXEC
     unless the measurement of the verdict is `image.digest()`, and loads
@@ -57,6 +63,17 @@ Today the image is copied before the limits of the parent are read
 and before the manifest is decoded
 ([`spawn.rs:39`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs#L39 "decode_manifest")).
 Under this order a call refused anyway costs the records, never the image.
+
+The parent can still die between step 11 and the link of the child.
+Today [`create_flagged`](../src/process/core/table/create.rs#L77 "create_flagged")
+takes the pid of the override with no check that it is live
+([`create.rs:90`](../src/process/core/table/create.rs#L90 "parent_override")),
+and finalize reparents only the children that exist at that moment
+([`finalize.rs:57`](../src/process/exit/finalize.rs#L57 "reparent_orphans")).
+So `create_flagged` reads the state and the workbench of the parent and
+adds the child in one hold of the process table, and refuses a parent
+that is missing, a zombie or terminated: the load is EPERM. A child is
+then either refused or present when finalize reparents (C2).
 
 ## Verdicts bound to the image
 

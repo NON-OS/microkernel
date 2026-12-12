@@ -1,7 +1,7 @@
 # ADR 0006: cargo and rustc in one process, and every process they start
 
-Part of [ADR 0006](0006-clang-lld-image-bound.md), status proposed,
-revised after the second security review, for a third review. It holds the reading
+Part of [ADR 0006](0006-clang-lld-image-bound.md), status accepted
+with conditions after the third security review. It holds the reading
 of cargo and rustc behind the [rustc](0006-clang-lld-image-bound-rustc.md)
 page.
 
@@ -39,6 +39,10 @@ tarball of the pinned nightly of `tools/nonos_rustc/pins.py` (paths under
 | `rustc --print` of `cargo rustc` | `cargo-0.95.0/src/cargo/ops/cargo_compile/mod.rs:228` | never taken: no such command is run |
 | a build script | `cargo-0.95.0/src/cargo/core/compiler/custom_build.rs:586` | the tool form, a start of rustc-test |
 | the linker of each binary and build script | `rustc-nightly-src/compiler/rustc_codegen_ssa/src/back/link.rs:1576`, spawned at lines 1593 and 1640 | lld in the process, by patch 0003 |
+
+A build script runs by the tool form, and cargo reads its directives
+inside rustc-test; the `Executor` refuses the link arguments and the link
+paths they would add ([rustc](0006-clang-lld-image-bound-rustc.md), T3).
 
 **Patch 0002, the probes.** `Cache::cached_output` (`rustc.rs:255`) and
 `discover_crate_type` (`target_info.rs:561`) ask a hook first when one

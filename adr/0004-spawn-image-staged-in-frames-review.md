@@ -1,7 +1,7 @@
 # ADR 0004: the security review, each finding and where the design meets it
 
-Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status proposed,
-revised after the second security review, for a third review.
+Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status accepted
+with conditions after the third security review.
 
 The review rejected the first version and set seven conditions. Each
 finding was checked again against the code on main. All hold; three carry

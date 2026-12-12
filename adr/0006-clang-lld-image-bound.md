@@ -1,12 +1,11 @@
 # ADR 0006: clang and ld.lld on NONOS, the image bound and starting what they build
 
-**Status:** proposed, 2026-12-12; revised after security review,
-2026-12-12, and revised after the second security review, 2026-12-12,
-for a third review. A change to the trust path (spawn,
-capabilities). Nothing here is built. The recipe of
-[`userland/nonos_llvm`](../userland/nonos_llvm/README.md) is written and
-its proof has run (configured, LLVMSupport and the driver objects
-compiled); clang, ld.lld and cc-test have not been linked yet.
+**Status:** accepted with conditions after the third security review,
+2026-12-12; implementation lands one condition set at a time, each with
+its tests. A change to the trust path (spawn, capabilities). Nothing here
+is built. The recipe of [`userland/nonos_llvm`](../userland/nonos_llvm/README.md)
+is written and its proof has run (configured, LLVMSupport and the driver
+objects compiled); clang, ld.lld and cc-test have not been linked yet.
 
 | Page | What it holds |
 |---|---|
@@ -19,6 +18,7 @@ compiled); clang, ld.lld and cc-test have not been linked yet.
 | [review](0006-clang-lld-image-bound-review.md) | each finding of the security review, the response and the test that proves it |
 | [second review](0006-clang-lld-image-bound-review-2.md) | each finding of the review of the revision and the response |
 | [third review](0006-clang-lld-image-bound-review-3.md) | each finding and condition of the second security review, the response, where it is met and its test |
+| [fourth review](0006-clang-lld-image-bound-review-4.md) | the third security review: each finding, the response, the implementation conditions 1 to 6 and the test of each |
 
 ## Context
 
@@ -97,7 +97,7 @@ chosen, and taken further: the kernel makes no tag at all for a tool.
 - cc-test holds ProcessSpawn and LocalSign on a development kernel alone,
   through a constant gated by `nonos-dev-attest`; and with no feature
   flag at all, LocalSign is installed only in a registered tool start or
-  a holder on a built-in list.
+  a built-in holder, named by a token only the kernel spawn call makes.
 - A tool the kernel starts, for the boot self-test, is refused the tool
   form: a local build starts only from a tool the person ran.
 - Before every tool start the kernel prints a line naming the tool, its
@@ -115,11 +115,11 @@ across a yield. The details are on the [start](0006-clang-lld-image-bound-start.
 
 ## Consequences
 
-clang and ld.lld are to be built, measured and checked by the build
-runner, from the recipe whose proof ran here. The three run steps of
-cc-test record EPERM from the capability check of the C library until
-the start page is built, and the Linux reference records them passing,
-so the comparison shows them as lost. Nothing here changes a release
-image: the tool form needs LocalSign, which the mask gives no release
-program of a tool namespace, and the new `check_tool_start_caps.py`
-fails on a tool entry that reaches it outside `nonos-dev-attest`.
+clang and ld.lld are to be built, measured and checked by the build runner, from
+the recipe whose proof ran here. The three run steps of cc- test record EPERM
+from the capability check of the C library until the start page is built, and
+the Linux reference records them passing, so the comparison shows them as lost.
+Nothing here changes a release image: the tool form needs LocalSign, which the
+mask gives no release program of a tool namespace, and the new
+`check_tool_start_caps.py` fails on a tool entry that reaches it outside `nonos-
+dev-attest`.

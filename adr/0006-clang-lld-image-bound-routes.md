@@ -1,9 +1,8 @@
 # ADR 0006: every start a tool can make, the tool mark and the mask
 
-Part of [ADR 0006](0006-clang-lld-image-bound.md), status proposed,
-revised after the second security review, for a third review. It closes
-every start route of a tool, not only the tool form of the
-[start](0006-clang-lld-image-bound-start.md) page.
+Part of [ADR 0006](0006-clang-lld-image-bound.md), status accepted
+with conditions after the third security review. It closes every start
+route of a tool, not only the tool form of the [start](0006-clang-lld-image-bound-start.md) page.
 
 ## The routes a holder of ProcessSpawn reaches today
 
@@ -72,9 +71,22 @@ begins with `systems.nonos.tool.`; `inherit` copies it. Then, in the
 function that makes the install caps:
 
 - LocalSign is installed only for a spec with `tool_root` (a registered
-  tool) or a spec of the list built in with no feature: the install role
-  of the Linux personality, the Terminal and spawn_proof (start page).
-  Any other program loses the bit, with a `[CAP-DENY]` line.
+  tool) or a built-in holder, with no feature: the install role of the
+  Linux personality, the Terminal and spawn_proof (start page). A spec
+  is built per call
+  ([`role_spawn.rs:39`](../src/userspace/capsule_linux/role_spawn.rs#L39 "CapsuleSpecVerified"))
+  from a `const` role
+  ([`roles.rs:35`](../src/userspace/capsule_linux/roles.rs#L35 "INSTALL")),
+  so neither its address nor its name is an identity. The holder is a
+  `LocalSignHolder`, a kernel type with no public constructor, passed
+  beside the spec and never in it: one function per holder makes it,
+  visible only to the module of its spawn call (for Linux, the call that
+  spawns `INSTALL`, not the role), so no spec, name or manifest carries it
+  (T4 of the [fourth review](0006-clang-lld-image-bound-review-4.md)).
+  Any other program loses the bit, with a `[CAP-DENY]` line. A copy
+  installs from the caps recorded for its program
+  ([`admit_copy`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/copy_rule.rs#L65 "admit_copy"))
+  through the same masked function with no holder: no LocalSign.
 - ProcessSpawn is removed from a program of a namespace with a tool tree
   ([root](0006-clang-lld-image-bound-root.md)) started with no `tool_root`.
   Other tool namespaces keep it as their manifest grants it: `capsule_js`
@@ -94,10 +106,9 @@ one chain behind the one capability check of every call
 ([`spawn.c:373`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L373 "ENOEXEC"))
 and resends a request with routes and no routes on EINVAL
 ([`spawn.c:368`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L368 "EINVAL")),
-which would strip `TOOL_FORM`. The C library changes: it never resends a
-tool-form request, with an entry in `reverts.py` that restores the resend
-and is caught by `userland/nonos_musl/test/fake`. The EACCES to ENOEXEC
-mapping stays. So `run.root` records EINVAL; `run.line`, with the local
+which would strip `TOOL_FORM`. The C library never resends a tool-form
+request, with a `reverts.py` entry, caught by `userland/nonos_musl/test/fake`,
+that restores the resend. The EACCES to ENOEXEC mapping stays. So `run.root` records EINVAL; `run.line`, with the local
 root not enrolled, records ENOEXEC, and the serial log holds the EACCES
 refusal; `run.routes` makes each call raw and records EPERM; each step
 leaves exactly one `[CAP-DENY]` line.
@@ -107,8 +118,8 @@ leaves exactly one `[CAP-DENY]` line.
 | New test | What it proves |
 |---|---|
 | `kernel_proofs/src/process/local_build/start_rule_tests.rs` | Kani over `file_root` in `None`, `Some(None)`, `Some(Some)`, the mark absent, false or true, `started_by` and every form: only `Some(Some)`, mark true, a caller start and the tool form is admitted |
-| `kernel_proofs/src/process/local_build/start_glue_tests.rs` | glue: `admits` before any hold in each form, in `starts_children` and `sys_tool_run`; mark and `started_by` written only by install; `inherit` copies them and `tool_namespace` |
-| `kernel_proofs/src/process/local_build/mask_tests.rs` | Kani over the install caps: LocalSign only with `tool_root` or on the list, for every namespace, with no feature |
-| a step `run.routes` of `userland/nonos_llvm/test/cc-test.steps` | booted: the six routes, then a second thread calling `MkLocalSign`: each EPERM with one line |
+| `kernel_proofs/src/process/local_build/start_glue_tests.rs` | glue: `admits` before any hold in each form, in `starts_children` and `sys_tool_run`; mark and `started_by` written only by install; `inherit` copies them and `tool_namespace`; the rooted check present in `data/read.rs`, `import_read.rs` and `stat.rs` |
+| `kernel_proofs/src/process/local_build/mask_tests.rs` | Kani over the install caps: LocalSign only with `tool_root` or a `LocalSignHolder`, for every namespace, with no feature; a spec with every field of the install role, `app.linux.install` or the name of the Terminal, passed with no holder, loses LocalSign; a copy of a holder loses it; glue: `LocalSignHolder` is made only at the three spawn calls |
+| a step `run.routes` of `userland/nonos_llvm/test/cc-test.steps` | booted: the six routes, then a second thread calling `MkLocalSign`, each EPERM with one line; then `MkDataRead` from the tool, EPERM |
 | `nonos_dev_image_tests/test_cc_test_unregistered.py` | booted, on a development image built without `nonos-capsule-cc-test`: the Terminal starts a dev-sealed cc-test by the signed form; it holds neither bit 33 nor bit 44, and `MkLocalSign` is EPERM |
 | `userland/nonos_musl/test/fake`, a tool-form case and its `reverts.py` entry | a tool-form request refused EINVAL is not resent |

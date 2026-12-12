@@ -1,7 +1,7 @@
 # ADR 0006: the private root of a tool, the roots of its children, and their number
 
-Part of [ADR 0006](0006-clang-lld-image-bound.md), status proposed,
-revised after the second security review, for a third review. It meets
+Part of [ADR 0006](0006-clang-lld-image-bound.md), status accepted
+with conditions after the third security review. It meets
 conditions 1, 9 and 10 of the [third review](0006-clang-lld-image-bound-review-3.md)
 and replaces the shared root of the first revision.
 
@@ -27,24 +27,38 @@ input of the choosing of another program.
 
 ## The rule
 
-1. **An owned tree per tool.** `/tmp/cc` and `/tmp/rustc` join the owned
-   trees of the store
-   ([`trees.rs:36`](../userland/capsule_vfs/src/store/owned/trees.rs#L36 "OWNED")),
-   owned by the service name and port of the tool, `tool.cc-test` on
-   5262 and `tool.rustc-test` on 5264, as the registry entry names them
-   ([`lang_tests.rs:87`](../src/userspace/tool_capsules/lang_tests.rs#L87 "tool.cc-test")).
-   The gate ([`owned.rs:28`](../userland/capsule_vfs/src/server/fs_gate/owned.rs#L28 "owns"))
-   admits the owner and, for a tool tree alone, a sender whose root, as
-   the kernel answers it, lies inside the tree. Every other caller,
-   whatever it holds, is told the path does not exist: ENOENT. vfs makes
-   the two trees at seed, so no other program can make them first. The
-   list of tool trees is a constant built in with no feature, in vfs and
-   in the kernel alike.
+1. **A tree per tool, with no owner.** `/tmp/cc` and `/tmp/rustc` join
+   the owned trees of the store
+   ([`trees.rs:36`](../userland/capsule_vfs/src/store/owned/trees.rs#L36 "OWNED"))
+   as tool trees. The gate keeps its name-owner clause
+   ([`owned.rs:28`](../userland/capsule_vfs/src/server/fs_gate/owned.rs#L28 "owns"))
+   for the other trees alone. For a tool tree it admits only a sender
+   whose root, as the kernel answers it, lies inside the tree, and the
+   client of the kernel (0) acting for such a pid
+   ([`reach.rs:88`](../userland/capsule_vfs/src/server/fs_gate/reach.rs#L88 "caller_of"))
+   held to the root of that named pid. vfs holds sender 0 to no root
+   today ([`root_ask.rs:36`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L36 "sender_pid == 0")),
+   so for a tool tree the gate asks the root of the named pid and admits
+   a path inside it alone: a request made for a child of one run reaches
+   no other run. Holding `tool.cc-test` on 5262 reaches nothing, and only
+   the registered tool takes that name: the names check of the signed form
+   ([`child.rs:42`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L42 "names::check"))
+   refuses, EPERM, the service and reply names of a tool tree, so an
+   unrooted copy of cc-test neither owns the tree nor holds the endpoint
+   the next `MkToolRun` registers (T1 of the
+   [fourth review](0006-clang-lld-image-bound-review-4.md)). Every other
+   caller, whatever it holds, is told the path does not exist: ENOENT.
+   vfs makes the two trees at seed, so no other program makes them
+   first. The list of tool trees is a constant built in with no feature,
+   in vfs and in the kernel alike.
 2. **A root per run.** The kernel roots each start of the tool at
    `<tree>/<boot>.<n>`, where `<boot>` is drawn at random at boot and `<n>`
    counts the tool starts of the boot, and writes it with the tool mark
-   before the pid is queued. The tool makes that directory first, unpacks
-   the toolchain it carries there, and reaches no other run. The narrowing
+   before the pid is queued. The tool makes that directory first, by an
+   exclusive create, and ends before it reads or starts anything when
+   the create fails, EEXIST included, so no run uses a directory that
+   existed before it; it then unpacks the toolchain it carries there and
+   reaches no other run. The narrowing
    by the root of the caller that the first revision put at `MkToolRun`
    is dropped: a rooted caller is refused `MkToolRun`, so it narrowed
    nothing.
@@ -63,7 +77,23 @@ under `<run>/tool/`, and asks each child a root of its own under
 directory of its unit, holding a copy of its sources and its `OUT_DIR`.
 The tool form refuses EINVAL an asked root that is not strictly below
 `<run>/child/`. A child cannot reach the pack, the sysroot or another
-unit, and the asked caps stay within `LOCAL_CEILING`.
+unit, and the asked caps stay within `LOCAL_CEILING`. Nor can it reach
+them through the directives of a build script, which rustc-test filters
+([rustc](0006-clang-lld-image-bound-rustc.md), T3).
+
+## The data volume (T2)
+
+`MkDataRead`, the import read and the data stat refuse only a local build
+([`read.rs:42`](../src/syscall/microkernel/data/read.rs#L42 "current_is_local_build"),
+[`import_read.rs:38`](../src/syscall/microkernel/data/import_read.rs#L38 "current_is_local_build"),
+[`stat.rs:27`](../src/syscall/microkernel/data/stat.rs#L27 "current_is_local_build")),
+and the one setter of a root today sets `local_build` too
+([`mark_local_build`](../src/process/core/local_build.rs#L54 "mark_local_build")).
+The tool is not marked `local_build`: the three calls refuse, EPERM, a
+caller that is `rooted(pid)` as well, so a rooted tool reads nothing of
+the data volume outside its root (`rooted` as the
+[routes](0006-clang-lld-image-bound-routes.md) page defines it; T2 of the
+[fourth review](0006-clang-lld-image-bound-review-4.md)).
 
 ## The number of children (condition 10)
 
@@ -88,7 +118,8 @@ the 52, and one rate.
 
 | New test | What it proves |
 |---|---|
-| `fs_proofs/src/vfs_tool_tree_tests.rs`, beside `vfs_owned_tests.rs` | an unrooted sender, and one rooted outside the tree, get ENOENT for every op under `/tmp/cc`; a sender rooted inside its run reaches it |
-| `kernel_proofs/src/process/local_build/tool_root_tests.rs` | `narrow_root` refuses a root in a tool tree to any caller not rooted there; the tool form refuses a root not below `child/` |
+| `fs_proofs/src/vfs_tool_tree_tests.rs`, beside `vfs_owned_tests.rs` | an unrooted sender, one rooted outside the tree, and a pid that holds the registry name `tool.cc-test` on 5262 unrooted, get ENOENT for every op under `/tmp/cc`; a sender rooted inside its run reaches it; sender 0 acting for a child of run A gets ENOENT under run B and under `<A>/tool/`, and reaches the root of that child |
+| `kernel_proofs/src/process/local_build/tool_root_tests.rs` | `narrow_root` refuses a root in a tool tree to any caller not rooted there; the tool form refuses a root not below `child/`; the names check refuses `tool.cc-test` and `tool.rustc-test` and their reply names to the signed form |
 | a step `run.plant` of `userland/nonos_llvm/test/cc-test.steps` | booted: an unrelated FileSystem program writes `/tmp/cc/...` during a run and gets ENOENT; the planted ELF never starts, and no `[TOOL-START]` line names its measurement |
+| a step `run.preplant` of the same file | booted: a dev-sealed cc-test started by the signed form from the Terminal is refused EPERM, and a FileSystem program gets ENOENT on mkdir and on list of `/tmp/cc`; a run whose directory already exists ends with no `[TOOL-START]` line; the next `MkToolRun` registers its endpoint |
 | a step `run.child` of the same file | booted: a child that writes into `<run>/tool/` gets ENOENT; a fifth live child is EAGAIN, and an unrelated program still verifies a capsule |
