@@ -30,14 +30,15 @@
 //! `forge pack <out> --adapter <gguf> ...`: a LoRA adapter as a skill pack.
 //! `forge verify <run>`: a shipped run and its receipt, checked from its files.
 //! `forge testers <runs>`: how often testers' tests fail on sealed-green code.
+//! `forge passes <model> <threads> <talk>...`: the tokens each wave makes.
 
 use std::io::stdin;
 use std::path::Path;
 use std::process::ExitCode;
 
 use agent_forge::cli::{
-    apply, bench, bench_check, check, config, examples, hall, new, pack, read_project, rebuild,
-    replay, report, run, seal_root_of, spec, testers, Args,
+    apply, bench, bench_check, check, config, examples, hall, new, pack, passes, read_project,
+    rebuild, replay, report, run, seal_root_of, spec, testers, Args,
 };
 use agent_forge::forge::audit;
 use agent_graph::hash::hex;
@@ -70,6 +71,7 @@ fn main() -> ExitCode {
             .and_then(|c| check(Path::new(project), args.get("repo").map(Path::new), Path::new(scratch), &c.tools))
             .map(|s| print!("{s}")),
         ["testers", runs] => testers(Path::new(runs)).map(|s| print!("{s}")),
+        ["passes", model, threads, talks @ ..] => passes(&args, Path::new(model), threads, talks).map(|s| print!("{s}")),
         ["report", runs] => report(Path::new(runs)).map(|s| print!("{s}")),
         ["verify", dir] => audit(Path::new(dir)).map(|s| print!("{s}")),
         ["pack", out] => pack(&args, Path::new(out)).map(|s| print!("{s}")),

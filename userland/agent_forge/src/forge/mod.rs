@@ -95,4 +95,5 @@ pub use review::SEALED_JUDGE;
 pub use run::{run_project, Order, Outcome};
 pub use shadow::shadows;
 pub use spec::write_spec;
+pub use talk::question;
 pub use unraised::unraised;

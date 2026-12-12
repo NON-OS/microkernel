@@ -18,7 +18,8 @@
 //! question a session of its own in deterministic mode on the head it shares
 //! with the prompt before (`tide_cache`), its conversation turned into tokens
 //! by the vocabulary of the model, the answer generated in waves until a stop
-//! token or the token limit, and the request receipt kept by its digest. On
+//! token or the token limit, copying drafts from the question, and the
+//! request receipt kept by its digest. On
 //! NONOS the same calls go to the service by IPC.
 
 use agent_tokens::chat;
@@ -28,7 +29,7 @@ use tide_engine::engine::{Engine as Core, Resident, SessionSpec, Submission};
 use tide_engine::forward::Ctx;
 use tide_engine::model::Resident as Whole;
 
-use super::abi::{Answer, Ask, Engine, EngineError};
+use super::abi::{Answer, Ask, EngineError};
 use super::llama::ModelFile;
 use super::tide_cache::{fresh, keep, on, BITS};
 use super::tide_open::{open, Open};
@@ -37,7 +38,7 @@ pub struct Tide {
     pub models: Vec<ModelFile>,
     pool: Threads,
     /// The model in memory and the engine that keeps its prompt cache.
-    open: Option<(Open, Core)>,
+    pub(super) open: Option<(Open, Core)>,
 }
 
 impl Tide {
@@ -49,7 +50,7 @@ impl Tide {
         self.models.iter().any(|m| m.name == model)
     }
 
-    fn load(&mut self, model: &str) -> Result<(), EngineError> {
+    pub(super) fn load(&mut self, model: &str) -> Result<(), EngineError> {
         if self.open.as_ref().is_none_or(|(o, _)| o.name != model) {
             self.open = None;
             let file = self.models.iter().find(|m| m.name == model);
@@ -61,7 +62,7 @@ impl Tide {
         Ok(())
     }
 
-    fn answer(&mut self, ask: &Ask) -> Result<Answer, EngineError> {
+    pub(super) fn answer(&mut self, ask: &Ask) -> Result<Answer, EngineError> {
         let (pool, Some((o, core))) = (&self.pool, self.open.as_mut()) else {
             return Err(EngineError::UnknownModel(ask.model.into()));
         };
@@ -82,6 +83,10 @@ impl Tide {
             draft_k: 0,
         };
         let session = core.open_session(spec).map_err(failed)?;
+        // The answer of a coder is mostly code the question shows it, so the
+        // question is the source of copy drafts: runs of it are proposed
+        // and each wave keeps those it makes itself (`engine/copy.rs`).
+        core.put_source(session, &input).map_err(failed)?;
         let s = Submission {
             input: &input[held..],
             stop: &stop,
@@ -109,17 +114,5 @@ impl Tide {
         // The engine is the forge, so no engine_agent record names a session.
         let (tokens_in, tokens_out) = (input.len() as u64, out.len() as u64);
         Ok(Answer { text, tokens_in, tokens_out, receipt: Some(receipt), session: 0 })
-    }
-}
-
-impl Engine for Tide {
-    fn ask(&mut self, ask: &Ask) -> Result<Answer, EngineError> {
-        self.load(ask.model)?;
-        let answer = self.answer(ask);
-        // A request cut short leaves its session open: keep nothing of it.
-        if let (Err(_), Some((o, core))) = (&answer, self.open.as_mut()) {
-            *core = fresh(o);
-        }
-        answer
     }
 }

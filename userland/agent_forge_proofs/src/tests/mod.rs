@@ -54,6 +54,7 @@ mod nrc_tests;
 mod overnight_tests;
 mod pack_tests;
 mod package_tests;
+mod passes_tests;
 mod patch_run_tests;
 mod patch_shift_tests;
 mod patch_tests;

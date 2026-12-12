@@ -40,7 +40,11 @@ pub trait Engine {
 ```
 
 `engine/abi.rs`. `engine/tide.rs` serves it from Tide in process, one
-deterministic session per question, each answer with its engine receipt;
+deterministic session per question, each answer with its engine receipt.
+The question is the source of copy drafts of its session: an answer that
+repeats code the question shows is made in fewer waves and is the same
+answer (`userland/agent_forge/src/engine/tide.rs`,
+`userland/agent_forge_proofs/src/tests/tide_tests.rs`);
 `engine/llama.rs` from the server of llama.cpp on the loopback. The models file
 names the model of each role and its engine (`<name> tide <gguf>` for Tide);
 `models.lock` in the run pins the SHA-256 of each one.
