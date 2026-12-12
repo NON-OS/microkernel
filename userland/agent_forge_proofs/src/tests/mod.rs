@@ -26,6 +26,7 @@ mod box_tty_tests;
 mod build_nevl_tests;
 mod build_tests;
 mod close_tests;
+mod closed_tests;
 mod device_mount;
 mod edit_last_tests;
 mod edit_tests;

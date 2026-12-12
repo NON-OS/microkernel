@@ -97,6 +97,10 @@ A red attempt is rewound and the next one is told why (`forge/again.rs`,
   `userland/agent_forge_proofs/src/tests/raiser_tests.rs`), not as a cause
   to look for somewhere else;
 - a Python attribute that hides a method of its class (`forge/shadow.rs`);
+- a Python `return` from inside the `with` block of a resource that a
+  thread started in the block still serves, which the block closes as the
+  function returns (`userland/agent_forge/src/forge/closed.rs`;
+  `userland/agent_forge_proofs/src/tests/closed_tests.rs`);
 - each form of bash in a shell script, with its line and the POSIX form
   to write in its place (`forge/posix.rs`, the forms in
   `forge/posix_rules.rs`): the box runs a strict POSIX `sh`, whose error
