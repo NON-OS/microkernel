@@ -1,0 +1,6 @@
+%% The kernel configuration of names erlang-test starts with (runner.c
+%% passes it as -kernel inetrc): host names are looked up in the hosts
+%% file alone. The native resolver of OTP is inet_gethost, a port program,
+%% which NONOS does not start, and the kernel of a Linux run asks it for
+%% the name of the host at boot when no domain is set.
+{lookup, [file]}.

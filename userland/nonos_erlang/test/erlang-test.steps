@@ -1,0 +1,216 @@
+# erlang-test, chosen cases of the OTP test suites of the pinned release, in
+# the BEAM emulator built for the NONOS C library, on a development image
+# built with nonos-capsule-erlang-test (tools/nonos-dev-image), driven with
+# tools/nonos-drive. Setup, the unlock, the Terminal and its console are
+# the steps of userland/nonos_musl/test/libc-test.steps, with the same
+# throwaway passphrase that only this disposable image ever sees. The
+# console then runs `erlang-test resume` round after round: the runner of
+# userland/nonos_erlang/suite, one case at a time, in batches of about
+# 240 s, with its place in /tmp/erlang-test.at. The Ctrl-C before each
+# round ends an emulator whose case has hung (it runs with +Bd), which the
+# next resume records as a CRASH, and is nothing at a prompt; each round
+# types the passphrase first, which unlocks a locked screen and is a
+# harmless "not found" at the prompt otherwise. The Linux reference runs
+# the cases in about 28 minutes (8 batches), so 16 rounds leave room for a slow machine;
+# where the run needs more, the next boot starts where this one stopped
+# (python3 -m nonos_libc_compare.rounds next). The results are the
+# RUN/PASS/FAIL/TIMEOUT/CRASH/SKIP/BATCH/SUMMARY lines, on the Terminal and
+# in serial.log.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:libctest1
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+shot:console
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:erlang-test resume
+key:ret
+wait:300
+shot:run-01
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:erlang-test resume
+key:ret
+wait:300
+shot:run-02
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:erlang-test resume
+key:ret
+wait:300
+shot:run-03
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:erlang-test resume
+key:ret
+wait:300
+shot:run-04
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:erlang-test resume
+key:ret
+wait:300
+shot:run-05
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:erlang-test resume
+key:ret
+wait:300
+shot:run-06
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:erlang-test resume
+key:ret
+wait:300
+shot:run-07
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:erlang-test resume
+key:ret
+wait:300
+shot:run-08
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:erlang-test resume
+key:ret
+wait:300
+shot:run-09
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:erlang-test resume
+key:ret
+wait:300
+shot:run-10
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:erlang-test resume
+key:ret
+wait:300
+shot:run-11
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:erlang-test resume
+key:ret
+wait:300
+shot:run-12
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:erlang-test resume
+key:ret
+wait:300
+shot:run-13
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:erlang-test resume
+key:ret
+wait:300
+shot:run-14
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:erlang-test resume
+key:ret
+wait:300
+shot:run-15
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:erlang-test resume
+key:ret
+wait:300
+shot:run-16
+# A run that never printed its verdict fails here, not in the comparison.
+until:SUMMARY total:900

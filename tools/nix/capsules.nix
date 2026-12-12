@@ -742,6 +742,43 @@ let
     installPhase = "install -D -m 0755 $TMPDIR/ocaml/bin/ocaml-test $out/bin/ocaml-test";
   };
 
+  # Erlang/OTP 28.5, otp_src_28.5.0.10, the tarball
+  # tools/nonos_erlang/source.py pins and checks against the SHA256.txt of
+  # its release page.
+  erlangName = "otp_src_28.5.0.10";
+  erlangTarball = pkgs.fetchurl {
+    url = "https://github.com/erlang/otp/releases/download/OTP-${lib.removePrefix "otp_src_" erlangName}/${erlangName}.tar.gz";
+    sha256 = "b90f92a1be8a55b0c8ce02080ca76350214513817ee9f83e20a5a4c7f03bfe39";
+  };
+
+  # The BEAM emulator with kernel, stdlib, compiler and chosen OTP test
+  # suites carried inside, on the NONOS C library
+  # (userland/capsule_erlang_test): the C library, then the Erlang of the
+  # build machine over the stock musl (host.sh, whose erlc and escript the
+  # cross build and the suites need), then the NONOS emulator with nonos-cc
+  # (build.sh keeps it only once nonos-native-check holds every object and
+  # the program), then erlang-test linked in that build.
+  erlangTest = pkgs.stdenv.mkDerivation {
+    name = "nonos-upstream-erlang-test";
+    src = src.paths [ "userland/nonos_musl" "userland/nonos_erlang" "userland/nonos_lua/test/host-musl.sh"
+      "userland/nonos_ruby/suite/unpack.h" "tools/nonos_erlang" "tools/nonos_ruby" "tools/nonos_rust_musl"
+      "tools/nonos-native-check" "tools/nonos_native_check" ];
+    nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.gnumake pkgs.perl
+      pins.python ];
+    dontConfigure = true;
+    dontFixup = true;
+    buildPhase = ''
+      export HOME=$TMPDIR
+      MUSL_CC=clang MUSL_TARBALL=${pkgs.musl.src} bash userland/nonos_musl/build.sh $TMPDIR/musl
+      export NONOS_RT=${linuxBuiltins}/lib/libclang_rt.builtins-x86_64.a MUSL_TARBALL=${pkgs.musl.src}
+      mkdir -p $TMPDIR/dl && ln -s ${erlangTarball} $TMPDIR/dl/${erlangName}.tar.gz
+      NONOS_SRC_CACHE=$TMPDIR/dl NONOS_MUSL=$TMPDIR/musl HOST=$TMPDIR/erlang-host \
+        JOBS=$NIX_BUILD_CORES bash userland/nonos_erlang/build.sh $TMPDIR/erlang
+      NONOS_MUSL=$TMPDIR/musl HOST=$TMPDIR/erlang-host bash userland/nonos_erlang/suite/build.sh $TMPDIR/erlang
+    '';
+    installPhase = "install -D -m 0755 $TMPDIR/erlang/bin/erlang-test $out/bin/erlang-test";
+  };
+
   upstream = {
     libc-test = libcTest;
     libcxx-test = libcxxTest;
@@ -753,6 +790,7 @@ let
     php-test = phpTest;
     ocaml-test = ocamlTest;
     java-test = import ./java-test.nix { inherit pkgs pins src linuxBuiltins llvmProjectTarball phpZlibTarball; };
+    erlang-test = erlangTest;
     # wasm, the WebAssembly runtime, a development tool capsule.
     wasm = pkgs.stdenv.mkDerivation {
       name = "nonos-upstream-wasm";

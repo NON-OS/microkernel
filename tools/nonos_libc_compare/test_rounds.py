@@ -30,12 +30,13 @@ RUBY = SUITES["ruby"]
 PERL = SUITES["perl"]
 PHP = SUITES["php"]
 OCAML = SUITES["ocaml"]
+ERLANG = SUITES["erlang"]
 
 
 class Rounds(unittest.TestCase):
     def test_each_whole_run_is_its_committed_steps(self):
         for suite, rounds_in_file in ((LIBC, 31), (CXX, 12), (ZIG, 8), (LUA, 4), (RUBY, 16), (PERL, 6),
-                                      (PHP, 6), (OCAML, 4), (PY, 60)):
+                                      (PHP, 6), (OCAML, 4), (ERLANG, 16), (PY, 60)):
             lines = rounds.lines_of(suite)
             setup, one = rounds.split(lines, suite.resume)
             self.assertEqual(lines.count(suite.resume), rounds_in_file)

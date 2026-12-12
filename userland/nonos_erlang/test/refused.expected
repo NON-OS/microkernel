@@ -1,0 +1,6 @@
+open_port spawn: {error,enosys,none}
+open_port spawn_executable: {error,enosys,none}
+os:cmd: {error,badarg,{open_port,enosys}}
+erl_ddll:load_driver: {error,{open_error,-10}}
+erlang:load_nif: {error,load_failed,"'Dynamic loading not supported'"}
+a process after them: 5050

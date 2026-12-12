@@ -8751,6 +8751,7 @@
    "userland/capsule_echo/Capsule.mk",
    "userland/capsule_egui_proof/Capsule.mk",
    "userland/capsule_entropy/Capsule.mk",
+   "userland/capsule_erlang_test/Capsule.mk",
    "userland/capsule_file_manager/Capsule.mk",
    "userland/capsule_game_2048/Capsule.mk",
    "userland/capsule_go_proof/Capsule.mk",

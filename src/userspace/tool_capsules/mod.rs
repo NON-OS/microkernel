@@ -20,7 +20,8 @@
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-perl-test"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-php-test"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-ocaml-test"),
-    all(feature = "nonos-dev-attest", feature = "nonos-capsule-java-test")
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-java-test"),
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-erlang-test")
 ))]
 #[macro_use]
 mod embed_macro;

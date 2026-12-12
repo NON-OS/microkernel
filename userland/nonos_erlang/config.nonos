@@ -1,0 +1,29 @@
+# The answers configure cannot find out in a cross build, where it would
+# run a program it made: each erl_xcomp_ variable of xcomp/erl-xcomp-vars
+# of the release, with its reason. A line that starts with # is not passed.
+#
+# x86_64 and aarch64 as NONOS runs them: little endian, IEEE doubles.
+erl_xcomp_bigendian=no
+erl_xcomp_double_middle_endian=no
+# No CPU time of a process or thread is kept: clock_gettime of
+# CLOCK_PROCESS_CPUTIME_ID is EINVAL (userland/nonos_musl/overlay/src/nonos/sys.c).
+erl_xcomp_clock_gettime_cpu_time=no
+erl_xcomp_gethrvtime_procfs_ioctl=no
+# Hooks and wrappers glibc has and musl does not.
+erl_xcomp_after_morecore_hook=no
+erl_xcomp_dlsym_brk_wrappers=no
+erl_xcomp_kqueue=no
+# The threads of the C library are those of musl over MkThreadSpawn and
+# futex waits; sigaltstack and SIGUSR1 and SIGUSR2 inside the process are
+# answered by sig.c of the C library.
+erl_xcomp_linux_nptl=yes
+erl_xcomp_linux_usable_sigaltstack=yes
+erl_xcomp_linux_usable_sigusrx=yes
+# poll is a call of the C library (poll.c); getaddrinfo, posix_memalign
+# are those of musl; musl putenv keeps the string it is given.
+erl_xcomp_poll=yes
+erl_xcomp_getaddrinfo=yes
+erl_xcomp_posix_memalign=yes
+erl_xcomp_putenv_copy=no
+# A floating point exception is not a signal a handler can rely on.
+erl_xcomp_reliable_fpe=no

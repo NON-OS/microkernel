@@ -176,6 +176,9 @@ nonos-capsule-ocaml-test        = []
 # java-test, the Java runtime of NONOS and its tests (userland/capsule_java_test),
 # as a tool: a development image alone, with nonos-dev-attest.
 nonos-capsule-java-test         = []
+# erlang-test, the Erlang/OTP tests on the NONOS C library (userland/capsule_erlang_test),
+# as a tool: a development image alone, with nonos-dev-attest.
+nonos-capsule-erlang-test       = []
 # nonos.shield: the NOX Shield wallet service the wallet window calls.
 nonos-capsule-shield            = []
 # Test 5, the pinned wallet vectors proved on the machine: development images

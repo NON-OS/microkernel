@@ -1,0 +1,17 @@
+# The suites of lib/stdlib/test and erts/emulator/test that erlang-test
+# does not list, each `NAME: why` for the suite NAME_SUITE; stage.sh lists
+# every other suite of those directories. The program, with what it
+# carries, must stay under the 16 MiB the kernel loads: the four data
+# directories below would take it past that. A line that starts with # is
+# not read.
+unicode_util: its data, 6828908 bytes, is past the 16 MiB the kernel loads
+shell_docs: its data, 3862714 bytes, is past the 16 MiB the kernel loads
+big: its data, 4795642 bytes, is past the 16 MiB the kernel loads
+bs_utf: its data, 2610352 bytes, is past the 16 MiB the kernel loads
+stdlib_bench: benchmarks, which give numbers and no verdict
+estone: a benchmark, which gives numbers and no verdict
+jit: tests the JIT, which this emulator is built without
+lttng: tests lttng tracing, which this emulator is built without
+win32reg: tests the registry of Windows
+zzz: the last suite of a common_test run, which looks for core files of the run
+trace_session: the full name of the suite has the form of a session id, which the public text of NONOS does not carry

@@ -70,5 +70,16 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             "java-test",
             super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
         ),
+        // erlang-test, the Erlang/OTP tests on the NONOS C library (userland/capsule_erlang_test).
+        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-erlang-test"))]
+        tool_capsule!(
+            "tool.erlang-test",
+            5256,
+            "endpoint.tool.erlang-test.reply",
+            5257,
+            "../../../target/upstream-erlang-test/bin/erlang-test",
+            "erlang-test",
+            super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
+        ),
     ]);
 }
