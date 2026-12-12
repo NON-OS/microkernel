@@ -25,6 +25,7 @@ mod apply_last;
 mod attempt;
 mod audit;
 mod build;
+mod carried;
 mod closed;
 mod compose;
 mod config;

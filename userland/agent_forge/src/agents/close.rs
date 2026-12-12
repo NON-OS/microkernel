@@ -39,6 +39,12 @@ file as shown. The edit is applied to the file as it is shown.";
 pub const AGAIN: &str = "\nTwice now an answer changed nothing. Write each file the failure \
                          is in again with FILE:, in full, changed where the failure shows.";
 
+/// Whether the coder told `failure` is asked for an edit of what it was
+/// shown (MEND) rather than for its files whole.
+pub fn mends(failure: &str) -> bool {
+    close(failure) && !failure.contains(AGAIN)
+}
+
 /// Whether the report in `failure` names at least three checks that
 /// passed and one or two that failed: `ok ...` and `FAIL - ...` lines (a
 /// shell suite), `not ok ...` lines (TAP), or the counts a pytest run
