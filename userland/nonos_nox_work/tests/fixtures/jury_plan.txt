@@ -1,0 +1,34 @@
+draw 21700 21699 wait 21700
+draw 21700 21700 header 21700
+draw 21700 21701 header 21700
+draw 21700 21705 header 21700
+draw 21700 21810 header 21700
+draw 21700 21811 header 21700
+draw 21700 21812 wait 21828
+draw 21700 21826 wait 21828
+draw 21700 21827 wait 21828
+draw 21700 21828 bare
+draw 21700 21900 bare
+draw 21700 21954 bare
+draw 21700 21955 bare
+draw 21700 21956 bare
+draw 21700 22000 bare
+draw 28750 28750 header 28750
+draw 28750 28751 header 28750
+draw 28750 28798 header 28750
+draw 28750 28799 bare
+draw 28750 28800 bare
+draw 28750 28810 bare
+audit 28799 wait 28800
+audit 28800 header 28800
+audit 28801 header 28800
+audit 28910 header 28800
+audit 28911 header 28800
+audit 28912 wait 28928
+audit 28927 wait 28928
+audit 28928 bare
+audit 28929 bare
+audit 29038 bare
+audit 29039 bare
+audit 29040 closed
+audit 29100 closed
