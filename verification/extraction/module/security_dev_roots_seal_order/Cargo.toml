@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/security/dev_roots/seal_order.rs.
+[package]
+name = "nonos_m_security_dev_roots_seal_order"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex", "lazy", "rwlock"] }

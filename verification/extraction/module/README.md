@@ -4,8 +4,8 @@ Generated: do not edit. `tools/extraction/module_crate.py` writes every crate he
 
 | | |
 |---|---|
-| Crates | 483, listed in `verification/extraction/modules.json` |
-| With a refinement theorem | 115 |
+| Crates | 484, listed in `verification/extraction/modules.json` |
+| With a refinement theorem | 116 |
 | Add a crate | `python3 tools/extraction/module_crate.py src/PATH/FILE.rs` |
 | Drift check | `python3 tools/extraction/module_crate.py --check` |
 | This page | `python3 tools/extraction/family_readme.py` |
@@ -106,6 +106,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `security_capsule_measure_kind` | `src/security/capsule_measure/kind.rs` | `NonosExtraction.ModSecurityCapsuleMeasureKind` | `LocalBuildRefinement` |
 | `security_dev_grants_grant_rule` | `src/security/dev_grants/grant_rule.rs` | `NonosExtraction.ModSecurityDevGrantsGrantRule` | `DevGrantRefinement` |
 | `security_dev_roots_pending_rule` | `src/security/dev_roots/pending_rule.rs` | `NonosExtraction.ModSecurityDevRootsPendingRule` | `DevRootConsentRefinement` |
+| `security_dev_roots_seal_order` | `src/security/dev_roots/seal_order.rs` | `NonosExtraction.ModSecurityDevRootsSealOrder` | `SealOrderRefinement` |
 | `security_entropy_capsule_client_ask_rule` | `src/security/entropy_capsule/client/ask_rule.rs` | `NonosExtraction.ModSecurityEntropyCapsuleClientAskRule` | `EntropyAskRuleRefinement` |
 | `security_hardening_spectre_mitigations_cpu_apply` | `src/security/hardening/spectre_mitigations/cpu_apply.rs` | `NonosExtraction.ModSecurityHardeningSpectreMitigationsCpuApply` | `SpecCtrlBitsRefinement` |
 | `security_image_ceiling_rule` | `src/security/image_ceiling/rule.rs` | `NonosExtraction.ModSecurityImageCeilingRule` | `ImageCeilingGateRefinement` |
