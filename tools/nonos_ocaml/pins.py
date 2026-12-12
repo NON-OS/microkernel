@@ -13,16 +13,16 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 """The OCaml release NONOS builds: the newest 5.x release, 5.5.2, its
-.tar.gz and the sha256 of that file. The same bytes are the release asset
-of github.com/ocaml/ocaml, the file of caml.inria.fr/pub/distrib, held there
-to the SHA512SUM list of the release, and the orig tarball of
-deb.debian.org; each is tried in turn and every one is held to SHA256."""
+.tar.gz and the sha256 of that file. The same bytes are the file of
+caml.inria.fr/pub/distrib, held there to the SHA512SUM list of the release,
+and the orig tarball of deb.debian.org; each is tried in turn and every one
+is held to SHA256. The ocaml-5.5.2.tar.gz of the GitHub releases is another
+archive (5016844 bytes, not the 6617995 of these), so it is not a place."""
 
 VERSION = "5.5.2"
 NAME = f"ocaml-{VERSION}"
 TARBALL = f"{NAME}.tar.gz"
 URLS = (
-    f"https://github.com/ocaml/ocaml/releases/download/{VERSION}/{TARBALL}",
     f"https://caml.inria.fr/pub/distrib/ocaml-{VERSION.rsplit('.', 1)[0]}/{TARBALL}",
     f"https://deb.debian.org/debian/pool/main/o/ocaml/ocaml_{VERSION}.orig.tar.gz",
 )

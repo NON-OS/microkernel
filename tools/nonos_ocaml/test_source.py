@@ -27,6 +27,8 @@ from unittest import mock
 
 from nonos_ocaml import pins, source
 
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 
 def tarball(path, members):
     with tarfile.open(path, "w:gz") as t:
@@ -44,7 +46,15 @@ class Source(unittest.TestCase):
         for url in pins.URLS:
             self.assertTrue(url.startswith("https://"), url)
             self.assertIn(pins.VERSION, url)
-        self.assertTrue(re.search(r"github\.com/ocaml/ocaml/releases", pins.URLS[0]))
+        self.assertTrue(re.search(r"caml\.inria\.fr/pub/distrib", pins.URLS[0]))
+        self.assertFalse([u for u in pins.URLS if "github.com" in u])
+
+    def test_nix_fetches_from_the_same_places(self):
+        nix = open(os.path.join(ROOT, "tools", "nix", "capsules.nix")).read()
+        block = nix[nix.index("ocamlTarball = "):]
+        block = block[: block.index("};")]
+        self.assertEqual(re.findall(r'"(https://[^"]+)"', block), list(pins.URLS))
+        self.assertIn(f'sha256 = "{pins.SHA256}"', block)
 
     def test_each_place_is_tried_in_turn(self):
         tried = []

@@ -712,8 +712,7 @@ let
   # OCaml 5.5.2, the tarball tools/nonos_ocaml/pins.py pins and checks, from
   # the places pins.py tries in turn.
   ocamlTarball = pkgs.fetchurl {
-    urls = [ "https://github.com/ocaml/ocaml/releases/download/5.5.2/ocaml-5.5.2.tar.gz"
-      "https://caml.inria.fr/pub/distrib/ocaml-5.5/ocaml-5.5.2.tar.gz"
+    urls = [ "https://caml.inria.fr/pub/distrib/ocaml-5.5/ocaml-5.5.2.tar.gz"
       "https://deb.debian.org/debian/pool/main/o/ocaml/ocaml_5.5.2.orig.tar.gz" ];
     sha256 = "0b2fa96469edb7dd770afba8bcab72808ebb308fe5d3b9379f42d7956523fa86";
   };
