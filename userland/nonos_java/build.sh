@@ -89,7 +89,8 @@ stage natives $(for m in $NATIVE_MODULES; do printf '%s-static-libs ' "$m"; done
 stage launcher static-launcher-only
 stage java java copy gendata
 room image
-"$HERE/image.sh" "$B" "$BOOT" "$OUT"
+# bash, not the #! line: a Nix build sandbox has no /usr/bin/env.
+bash "$HERE/image.sh" "$B" "$BOOT" "$OUT"
 # No object may trap into the kernel by itself and the program must be one
 # NONOS loads: check-native.sh refuses the build otherwise.
 NONOS_MUSL="$MUSL" bash "$HERE/check-native.sh" "$OUT" "$ARCH"
