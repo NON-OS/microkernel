@@ -36,13 +36,13 @@ keeps its number and names the commit and the test that close it.
 | NoxTpmChallenge T12 | a split panel, two jurors on not genuine against two on genuine, slashed the machine | a slash needs three jurors who voted not genuine; a panel that reaches neither burns the fee | `test_a_split_panel_slashes_nobody_and_burns_the_fee` |
 | NoxMachineBond B13, NoxTpmChallenge T4 | a fake that slashed itself or left before its verdict kept the key of a real TPM | every slash and every withdrawal moves the key; no withdrawal while a challenge is open | `test_a_challenged_fake_cannot_leave_before_its_verdict` |
 | NoxShieldPool S1 | an ETH credit to a wallet that writes on receive could never be claimed | `claim` passes 100,000 gas | `test_a_credit_to_a_wallet_that_writes_on_receive_is_claimed` |
+| NoxJury J10, NoxTpmChallenge T1 | the builder of the draw block, or of the audit seed block, tried hashes and seated its own jurors or picked the audited machine | the seed is the RANDAO mix of the block, proved by its header (`block_mix.vy`); the hash only after 128 blocks with no proof | `test_the_builder_grinds_the_hash_and_the_mix_seats_the_jury` |
 
 ## Open before deployment
 
 | Finding | What | Needs |
 |---|---|---|
-| NoxJury J10 | the builder of the draw block, or anyone who buys it, tries hashes and seats three of its machines; with a tenth of the draw weight, about 117 tries | a seed the builder cannot choose (`prevrandao` with a header proof, at the price of a dependence on the header encoding); a decision of the owner |
-| NoxTpmChallenge T1 | the builder of the seed block picks the machine the audit challenges | the same decision as J10, for the audit seed ([the audit seed](tpm-audit-seed.md)) |
+| NoxJury J10, NoxTpmChallenge T1 | with no proof for 128 blocks the hash seeds the draw, and its builder picks it | a stated assumption: some party draws or audits with a proof in time ([the audit seed](tpm-audit-seed.md)) |
 | NoxTpmChallenge T2 | a genuine machine offline for the whole answer window loses its bond | the retries are in `userland/nsh_ek/src/juror.rs`; the transport between juror and machine, and an OS component that drives the check |
 | NoxTpmChallenge T7, NoxMachineBond B8 | the per-machine cap holds only against fakes that have been challenged | a stated assumption: an honest majority of bonded stake |
 | NoxMachineBond B13 | a fake that slashes itself keeps half its bond and the challenger is paid nothing; anyone who pays the jury fee can hold a withdrawal until the verdict | a stated trade: the key moves and the hold ends with the verdict |

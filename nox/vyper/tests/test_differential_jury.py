@@ -22,6 +22,7 @@ import reference
 from conftest import fund, load
 from jury_kit import DAY, commit, mine_with_hashes
 from market import JURY_FEE, RELEASE, SEAT, Operator, build
+from mix_kit import draw as mix_draw
 
 pytestmark = reference.gate()
 TAG_VAULT = keccak(b"NONOS.nox.vault.v1")
@@ -38,7 +39,7 @@ def judge(m, ops, jid, votes, revealed):
         if m.jury.panelOf(jid)[2] != 1:
             break
         mine_with_hashes(6)
-        m.jury.draw(jid)
+        mix_draw(m.jury, jid)
         if m.jury.panelOf(jid)[2] != 2:
             break
         jurors = list(m.jury.panelOf(jid)[10])

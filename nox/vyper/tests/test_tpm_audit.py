@@ -14,6 +14,7 @@ import pytest
 
 from conftest import SRC, load, nox_load
 from market import next_address
+from mix_kit import audit as mix_audit
 
 MID = b"\x4d" * 32
 EPOCH = 7200
@@ -40,7 +41,7 @@ def test_an_audit_challenges_the_drawn_machine_for_free(token, t):
     to_window()
     auditor = boa.env.generate_address("auditor")
     with boa.env.prank(auditor):
-        jid = tc.audit()
+        jid = mix_audit(tc)
     c = tc.challengeOf(MID)
     assert c.challenger == auditor and c.fee == 0 and token.balanceOf(tc.address) == 0
     assert tc.audited(boa.env.evm.patch.block_number // EPOCH)
@@ -52,14 +53,14 @@ def test_one_audit_per_epoch_and_only_in_its_window(t):
     _, jury, tc = t
     to_window(300)
     with pytest.raises(Exception, match="not the audit window"):
-        tc.audit()
+        mix_audit(tc)
     to_window()
-    jid = tc.audit()
+    jid = mix_audit(tc)
     jury.deliver(jid, 1, False, [])
     with pytest.raises(Exception, match="audited"):
-        tc.audit()
+        mix_audit(tc)
     to_window(256)
-    tc.audit()
+    mix_audit(tc)
 
 
 def test_no_audit_without_draw_weight(t):
@@ -67,4 +68,4 @@ def test_no_audit_without_draw_weight(t):
     bond.set_draw(0, MID)
     to_window()
     with pytest.raises(Exception, match="no draw weight"):
-        tc.audit()
+        mix_audit(tc)

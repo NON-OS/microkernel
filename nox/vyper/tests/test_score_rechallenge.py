@@ -17,6 +17,7 @@ from eth_utils import keccak
 from conftest import fund
 from jury_kit import DAY, mine_with_hashes, vote_all
 from market import JURY_FEE, SEAT, Operator, build
+from mix_kit import draw as mix_draw
 
 PAYOUT = boa.env.generate_address("spayout")
 
@@ -40,7 +41,7 @@ def fail(m, jid):
     """Two rounds with one reveal each: the jury fails."""
     for _ in range(2):
         mine_with_hashes(6)
-        m.jury.draw(jid)
+        mix_draw(m.jury, jid)
         vote_all(m.court, jid, [1] * 5, reveal={0})
         boa.env.time_travel(seconds=2 * DAY)
         m.jury.resolve(jid)

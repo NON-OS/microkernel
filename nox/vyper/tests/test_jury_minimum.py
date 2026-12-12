@@ -27,6 +27,7 @@ from market import JURY_FEE, Operator, build
 from jury_kit import mine_with_hashes
 from test_jury_epoch import DAY, ZERO, into_fresh_epoch, open_panel
 from test_nox_deploy import FEE, STAKE, deploy, op
+from mix_kit import draw as mix_draw
 
 CAP = 6 * MIN_BOND
 SHORT = "too few machines"
@@ -161,10 +162,10 @@ def challenge_panel(k, mids):
 def draw_panel(k, jid):
     """Draws `jid`, moving its draw block first if its seed is gone."""
     mine_with_hashes(6)
-    k.jury.draw(jid)
+    mix_draw(k.jury, jid)
     if k.jury.panelOf(jid)[2] == 1:
         mine_with_hashes(6)
-        k.jury.draw(jid)
+        mix_draw(k.jury, jid)
     p = k.jury.panelOf(jid)
     return p[2], p[3]
 
@@ -174,7 +175,7 @@ def draw_now(k, subject, exclude=()):
     the number seated."""
     jid = open_panel(k, subject, exclude)
     mine_with_hashes(6)
-    k.jury.draw(jid)
+    mix_draw(k.jury, jid)
     p = k.jury.panelOf(jid)
     return p[2], p[3]
 
@@ -293,7 +294,7 @@ def test_an_open_dispute_is_not_refused_and_a_failed_panel_refunds(m):
     with boa.env.prank(BUYER):
         m.s.contest(oid)
     mine_with_hashes(6)
-    m.jury.draw(dispute_jury(m, oid))
+    mix_draw(m.jury, dispute_jury(m, oid))
     assert m.jury.panelOf(dispute_jury(m, oid))[2] == FAILED, "short of the floor"
     assert m.s.orderOf(oid)[3] == 4, "refunded"
 
@@ -311,7 +312,7 @@ def test_a_draw_prunes_every_machine_it_skips_as_not_drawable(m):
         for g in gone:
             m.bond.lock(g, m.bond.freeBond(g))
     mine_with_hashes(6)
-    m.jury.draw(dispute_jury(m, oid))
+    mix_draw(m.jury, dispute_jury(m, oid))
     seated = set(m.jury.panelOf(dispute_jury(m, oid))[10])
     assert not seated & set(gone)
     assert any(m.bond.pruned(g) for g in gone), "a skipped machine is pruned"

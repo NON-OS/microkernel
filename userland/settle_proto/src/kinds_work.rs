@@ -67,6 +67,7 @@ pub(crate) const WORK: [Kind; 8] = [
         J,
         &[
             ("draw(bytes32)", 0x629374ab),
+            ("draw(bytes32,bytes)", 0xa0f78c76),
             ("commitVote(bytes32,bytes32,bytes32)", 0xce5470d7),
             ("revealVote(bytes32,bytes32,uint256,bytes32)", 0x8748cb63),
             ("resolve(bytes32)", 0x5c23bdf5),
@@ -106,6 +107,7 @@ pub(crate) const WORK: [Kind; 8] = [
         &[
             ("challenge(bytes32)", 0xcffd46dc),
             ("audit()", 0x1ddc0ef0),
+            ("audit(bytes)", 0xec01413d),
             ("withdrawCredit(address)", 0x6c8cc9d9),
         ],
     ),

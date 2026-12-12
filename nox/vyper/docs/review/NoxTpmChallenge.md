@@ -45,9 +45,9 @@ Severity: High (funds lost or taken), Medium (funds locked or a rule
 broken under a plausible condition), Low (a narrow condition or a cost),
 Note (a property to state, no change).
 
-### T1 (Low, open) The builder of the seed block picks the audited machine
+### T1 (Low, fixed) The builder of the seed block picked the audited machine
 
-The seed is the hash of the first block of the epoch, and the weights it
+The seed was the hash of the first block of the epoch, and the weights it
 lands on are fixed before that block exists. Whoever builds the block,
 not only a validator, can try hashes off chain and publish one that
 draws the machine it wants: away from its own fakes, or onto a machine
@@ -55,10 +55,12 @@ of another party (T2). The independent review drew chosen machines of 27
 in 2 to 79 hashes. The bound, what the lever is worth to a fake and to a
 victim, and the fix the review proposed (`prevrandao` of a later block,
 proved with its RLP header) are in [the audit seed](tpm-audit-seed.md).
-The fix is not applied: whether T1 stays an accepted Low is a decision
-before deployment. A paid `challenge` of any machine stays open to
-anyone whatever the seed. Test:
-`test_the_builder_of_the_seed_block_picks_the_audited_machine`.
+Fix: the seed is the mix of the seed block, proved by `audit(header)`
+(`block_mix.vy`, as for the jury, review J10); only after 128 blocks with
+no proof is it the hash. A paid `challenge` of any machine stays open to
+anyone whatever the seed. Tests:
+`test_the_builder_grinds_the_seed_header_and_the_mix_draws`,
+`test_an_epoch_with_no_proof_for_proof_blocks_falls_back_to_the_hash`.
 
 ### T2 (Low, was Medium) A genuine machine that is offline loses its whole bond
 
@@ -226,9 +228,6 @@ paid challenge reaches it.
   a credit, and no path moves it.
 
 ## Open
-
-- T1: keep the seed as it is, an accepted Low with the bound stated, or
-  apply the header-proof fix. A decision before deployment.
 
 - A split TPM panel still moves the seat locks of the jurors who voted
   genuine to the minority (T12); changing it is a change to the jury.

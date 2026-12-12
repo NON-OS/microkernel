@@ -24,6 +24,7 @@ from jury_kit import mine_with_hashes
 from market import JURY_FEE, TAG_LISTING
 from test_jury_epoch import into_fresh_epoch
 from test_nox_deploy import FEE, STAKE, op
+from mix_kit import draw as mix_draw
 
 N = 30
 DRAWN, FAILED = 2, 4
@@ -114,7 +115,7 @@ def test_a_contested_order_is_judged_whatever_the_buyer_cycles(w):
             k.s.contest(oid)
         jid = order_jury(k, oid)
         mine_with_hashes(6)
-        k.jury.draw(jid)
+        mix_draw(k.jury, jid)
         p = k.jury.panelOf(jid)
         assert p[2] == DRAWN and len(set(p[10])) == 5
         assert k.s.credit(buyer) == 0, "nothing is refunded before a verdict"
@@ -149,7 +150,7 @@ def test_a_release_challenge_seats_after_the_cycles(w):
         toggle(k, cycler, mids[cycler], N - 13)
         challenger, jid = challenge(k, a, r)
         mine_with_hashes(6)
-        k.jury.draw(jid)
+        mix_draw(k.jury, jid)
         assert k.jury.panelOf(jid)[2] == DRAWN
     with boa.env.anchor():
         a, r = false_release(k, mids, [0, 1, 2])
@@ -158,7 +159,7 @@ def test_a_release_challenge_seats_after_the_cycles(w):
         assert k.jury.drawCount() == N - 1
         challenger, jid = challenge(k, a, r, who="cc-challenger-2")
         mine_with_hashes(6)
-        k.jury.draw(jid)
+        mix_draw(k.jury, jid)
         assert k.jury.panelOf(jid)[2] == DRAWN
 
 
@@ -169,7 +170,7 @@ def test_an_appeal_seats_after_the_cycles(w):
         a, r = false_release(k, mids, [0, 1, 2])
         challenger, jid = challenge(k, a, r)
         mine_with_hashes(6)
-        k.jury.draw(jid)
+        mix_draw(k.jury, jid)
         assert k.jury.panelOf(jid)[2] == DRAWN
         vote(k, mids, jid, [1] * 5)
         k.jury.resolve(jid)
@@ -180,5 +181,5 @@ def test_an_appeal_seats_after_the_cycles(w):
             aid = k.jury.appeal(jid)
         toggle(k, cycler, mids[cycler], N - 18, tag=b"a")
         mine_with_hashes(6)
-        k.jury.draw(aid)
+        mix_draw(k.jury, aid)
         assert k.jury.panelOf(aid)[2] == DRAWN, "the appeal panel is seated"

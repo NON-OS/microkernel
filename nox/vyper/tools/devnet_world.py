@@ -24,6 +24,7 @@ from eth_keys import keys
 from eth_utils import keccak, to_checksum_address
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import block_header  # noqa: E402
 import deploy_plan  # noqa: E402
 import devnet as d  # noqa: E402
 import devnet_tpm as dt  # noqa: E402
@@ -276,7 +277,8 @@ def panel(w, jid):
 
 def drawn(w, jid):
     """The panel once five jurors are seated: mined past its draw block and
-    drawn, again if the draw block moved."""
+    drawn with the header of that block as proof of its mix, again if the
+    draw block moved."""
     keeper = person("keeper")
     for _ in range(4):
         p = panel(w, jid)
@@ -284,7 +286,8 @@ def drawn(w, jid):
             break
         if p["draw"] > w.block():
             w.mine(p["draw"] - w.block())
-        w.send(keeper, "NoxJury", calldata("draw(bytes32)", jid), "draw")
+        hd = block_header.fetch(w.node.url, p["draw"])
+        w.send(keeper, "NoxJury", calldata("draw(bytes32,bytes)", jid, hd), "draw")
     p = panel(w, jid)
     if p["state"] != 2 or ZERO in p["jurors"]:
         raise SystemExit(f"panel {jid.hex()} not drawn: {p}")

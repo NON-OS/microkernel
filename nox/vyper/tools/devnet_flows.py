@@ -68,6 +68,7 @@ from eth_abi import decode, encode
 from eth_utils import keccak
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import block_header  # noqa: E402
 import deploy_plan  # noqa: E402
 import devnet as d  # noqa: E402
 import devnet_tpm as dt  # noqa: E402
@@ -365,13 +366,15 @@ def flow_release(w, tpm, real, attesters):
 
 
 def flow_audit(w, tpm, real):
-    """Flow 8: the audit of an epoch, on the machine its seed draws."""
+    """Flow 8: the audit of an epoch, on the machine the mix of its first
+    block draws, proved by the header of that block."""
     w.next_epoch()
     auditor = person("auditor")
-    rc = w.send(auditor, "NoxTpmChallenge", calldata("audit()"), "audit")
+    hd = block_header.fetch(w.node.url, w.block())
+    rc = w.send(auditor, "NoxTpmChallenge", calldata("audit(bytes)", hd), "audit")
     log = [g for g in rc["logs"] if g["topics"][0] == "0x" + AUDITED.hex()][0]
     epoch, mid = int(log["topics"][1], 16), bytes.fromhex(log["topics"][2][2:])
-    again = w.refused(auditor, "NoxTpmChallenge", calldata("audit()"))
+    again = w.refused(auditor, "NoxTpmChallenge", calldata("audit(bytes)", hd))
     jid = jury_of(rc)
     if mid == real.mid:
         shown = {"ek_area": tpm.ek_area, "ek_pem": tpm.ek_pem, "ek_cert": tpm.ek_cert, "issuer": tpm.issuer,

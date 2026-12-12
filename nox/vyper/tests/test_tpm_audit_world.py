@@ -6,9 +6,11 @@ T11): the audit challenges the machine whose range of draw weight holds the
 seed, in the tree of the epoch start, and a machine with no weight has no
 range. The weights are checked against a model written here from the
 specification (slots in order of registration, weight the warmed bond up
-to six minimum bonds), not read from the bond. The last test shows the
-lever of review T1: the builder of the seed block, trying hashes, picks the
-machine the audit challenges."""
+to six minimum bonds), not read from the bond. A chosen mix of the seed
+block stands for the RANDAO the beacon chain gives it. The last tests hold
+review T1: the builder of the seed block grinds a header to a hash that
+would draw the machine it wants, and the audit draws by the mix instead;
+only an epoch with no proof for PROOF_BLOCKS falls back to the hash."""
 
 import boa
 from eth_abi import encode
@@ -16,6 +18,8 @@ from eth_utils import keccak
 
 from bond_kit import MIN_BOND
 from tpm_world_kit import DAY, EPOCH, World, hash_of
+from mix_kit import PROOF_BLOCKS, header, set_hash
+from mix_kit import audit as mix_audit
 
 AUDIT_TAG = keccak(b"NONOS.nox.audit.v1")
 WARM = 28
@@ -63,7 +67,7 @@ def grind(ws, mids, epoch, want):
 def audit(w):
     who = w.auditor = boa.env.generate_address("auditor")
     with boa.env.prank(who):
-        jid = w.tc.audit()
+        jid = mix_audit(w.tc)
     return bytes(w.tc.machineOfJury(jid))
 
 
@@ -125,14 +129,45 @@ def test_a_machine_with_no_weight_has_no_range(token):
     assert at == w.b.drawWeight()
 
 
-def test_the_builder_of_the_seed_block_picks_the_audited_machine(token):
-    """Review T1, a Low kept open: the seed is the hash of the first block
-    of the epoch, and its builder can try hashes off chain."""
+def ground(ws, mids, e, want, mix):
+    """A header of the seed block with mix `mix` whose hash would draw
+    `want`: the builder varies its extra data."""
+    for k in range(10_000):
+        hd = header(e * EPOCH, mix, extra=k.to_bytes(4, "big"))
+        if pick(ws, mids, keccak(hd), e) == want:
+            return hd, k + 1
+    raise AssertionError("no candidate")
+
+
+def test_the_builder_grinds_the_seed_header_and_the_mix_draws(token):
+    """Review T1: the hash of the seed block is no longer the seed."""
     w, mids, _ = build(token)
     ws = weights(BONDS)
     victim = mids[0]  # the smallest weight, one share in 109
     e = epoch_now() + 1
-    w.override[e * EPOCH], tries = grind(ws, mids, e, victim)
+    mix = keccak(b"randao" + e.to_bytes(8, "big"))
+    assert pick(ws, mids, mix, e) != victim
+    hd, tries = ground(ws, mids, e, victim, mix)
     assert tries < 1_000
     w.next_epoch()
-    assert audit(w) == victim
+    set_hash(e * EPOCH, keccak(hd))
+    with boa.env.prank(boa.env.generate_address("auditor")):
+        jid = w.tc.audit(hd)
+    assert bytes(w.tc.machineOfJury(jid)) == pick(ws, mids, mix, e) != victim
+
+
+def test_an_epoch_with_no_proof_for_proof_blocks_falls_back_to_the_hash(token):
+    """The residual case: no one audits with a proof for PROOF_BLOCKS
+    blocks, and the ground hash then picks the audited machine."""
+    w, mids, _ = build(token)
+    ws = weights(BONDS)
+    victim = mids[0]
+    e = epoch_now() + 1
+    hd, _ = ground(ws, mids, e, victim, keccak(b"randao" + e.to_bytes(8, "big")))
+    w.override[e * EPOCH] = keccak(hd)
+    w.next_epoch(offset=PROOF_BLOCKS + 1)
+    with boa.env.prank(boa.env.generate_address("auditor")):
+        with boa.reverts("proof too late"):
+            w.tc.audit(hd)
+        jid = w.tc.audit()
+    assert bytes(w.tc.machineOfJury(jid)) == victim

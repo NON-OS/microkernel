@@ -26,6 +26,7 @@ from conftest import load, runs
 from jury_kit import mine_with_hashes
 from market import next_address
 from test_jury_epoch import DAY, N, deploy, into_fresh_epoch, open_panel
+from mix_kit import draw as mix_draw
 
 pytestmark = reference.gate()
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "package", "contracts", "out",
@@ -137,7 +138,7 @@ def draw_both(k, v, r, mids, subject, after_seed):
         after_seed = after_seed(jv)
     for op in after_seed:
         apply(k, (v, r), mids, op)
-    v.jury.draw(jv)
+    mix_draw(v.jury, jv)
     r.jury.draw(jr)
     pv, pr = v.jury.panelOf(jv), r.jury.panelOf(jr)
     assert (pv[2], pv[3]) == (pr[2], pr[3]), "state and seats taken"
@@ -152,7 +153,7 @@ def test_the_first_seat_exits_after_the_seed_and_both_seat_it():
 
     def exit_first(jv):
         with boa.env.anchor():
-            v.jury.draw(jv)
+            mix_draw(v.jury, jv)
             first.append(list(v.jury.panelOf(jv)[10])[0])
         return [("exit", mids.index(first[0]))]
 

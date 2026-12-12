@@ -5,14 +5,17 @@
 """
 @title jury_draw
 @notice Opening a panel and drawing five distinct jurors by bond weight from
-        the hash of a block fixed five blocks after the panel opened. Past
-        256 blocks that hash is gone, so the draw block moves forward rather
-        than let anyone choose a later seed. The proposer of the draw block
-        can still bias its hash by withholding the block; that cost is the
-        block reward, and is accepted.
+        the seed of a block fixed five blocks after the panel opened: its
+        RANDAO mix, proved by its header, or its hash once PROOF_BLOCKS
+        pass with no proof (block_mix.vy, review J10). Past 256 blocks the
+        hash is gone, so the draw block moves forward rather than let
+        anyone choose a later seed. The proposer of the slot before the
+        draw block can still bias the mix by withholding its block; that
+        cost is the block reward, and is accepted.
 """
 
 import jury_state
+import block_mix
 
 uses: jury_state
 
@@ -63,9 +66,9 @@ MIN_DRAWABLE: constant(uint256) = 11
 
 
 @internal
-def _draw(jid: bytes32) -> uint8:
+def _draw(jid: bytes32, header: Bytes[block_mix.MAX_HEADER]) -> uint8:
     """Seats five jurors on the oldest panel waiting (review J1). The seed is
-    the hash of the draw block; the draw runs in the epoch of that block,
+    that of the draw block (block_mix._seed); the draw runs in the epoch of that block,
     on the bond draw weights and eligibility as they stood when the epoch
     began, so nothing done after the seed is public moves the seats. Past
     that epoch, or once the hash is gone, the draw block moves instead."""
@@ -77,11 +80,10 @@ def _draw(jid: bytes32) -> uint8:
     seed: bytes32 = empty(bytes32)
     same_epoch: bool = (block.number // jury_state.EPOCH_BLOCKS
                         == convert(p.drawBlock, uint256) // jury_state.EPOCH_BLOCKS)
-    if same_epoch and block.number - convert(p.drawBlock, uint256) <= 256:
-        seed = blockhash(convert(p.drawBlock, uint256))
-    if seed == empty(bytes32):
+    if not same_epoch or block.number - convert(p.drawBlock, uint256) > 256:
         jury_state.panels[jid].drawBlock = jury_state._draw_block()
         return MOVED
+    seed = block_mix._seed(convert(p.drawBlock, uint256), header)
     p.seat = staticcall jury_state.bond.seatLock()
     weight: uint256 = staticcall jury_state.bond.drawWeight()
     # Each exclusion removes at most one machine the count holds.

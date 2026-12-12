@@ -21,6 +21,7 @@ from bond_kit import MIN_BOND
 from jury_kit import mine_with_hashes
 from market import LISTING_T
 from test_nox_deploy import JN, deploy, op
+from mix_kit import draw as mix_draw
 
 ZERO = b"\x00" * 32
 DAY = 86400
@@ -124,7 +125,7 @@ def test_a_bounty_is_judged_by_the_jury_and_paid_and_jurors_are_paid():
                         [keccak(b"NONOS.nox.jury.v1"), boa.env.evm.patch.chain_id,
                          k.jury.address, 1, bid, 0]))
     mine_with_hashes(6)
-    k.jury.draw(jid)
+    mix_draw(k.jury, jid)
     jurors = list(k.jury.panelOf(jid)[10])
     assert not set(jurors) & {mids[0], mids[1]}
     who = {m: op(k, mids.index(m)) for m in jurors}
