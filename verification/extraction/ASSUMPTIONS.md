@@ -95,6 +95,19 @@ which hold by `rfl` whatever the opaque function computes.
 Each only declares that the function exists, with no equation about what it
 returns, so a theorem that reaches one says nothing about the result of that call.
 
+## Library calls of the grant check, under named hypotheses
+
+- **`core.slice.Slice.binary_search`**, used by `recall_refines` and
+  `check_refines`, **`core.slice.Slice.sort_unstable`** and
+  **`alloc.vec.Vec.dedup`**, used by `narrow_refines`. Library calls of
+  src/thought/grant that Aeneas has no model of, each declared with no
+  equation. What the theorems need of them is not an axiom: each theorem takes
+  it as a hypothesis, stated only over input sorted with no repeats.
+  `BinarySearchFinds`: `binary_search` returns `Ok` exactly for a member.
+  `SortKeepsSorted`: `sort_unstable` leaves the slice as it is.
+  `DedupKeepsDistinct`: `dedup` leaves the vector as it is. Each is what the
+  Rust standard library documents for that input.
+
 ## Library calls, crate by crate
 
 The calls each crate makes that Aeneas has no model for, and how each is

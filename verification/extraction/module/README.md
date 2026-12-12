@@ -4,8 +4,8 @@ Generated: do not edit. `tools/extraction/module_crate.py` writes every crate he
 
 | | |
 |---|---|
-| Crates | 476, listed in `verification/extraction/modules.json` |
-| With a refinement theorem | 109 |
+| Crates | 479, listed in `verification/extraction/modules.json` |
+| With a refinement theorem | 112 |
 | Add a crate | `python3 tools/extraction/module_crate.py src/PATH/FILE.rs` |
 | Drift check | `python3 tools/extraction/module_crate.py --check` |
 | This page | `python3 tools/extraction/family_readme.py` |
@@ -124,4 +124,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `syscall_microkernel_data_name_shape` | `src/syscall/microkernel/data/name_shape.rs` | `NonosExtraction.ModSyscallMicrokernelDataNameShape` | `DataNameShapeRefinement` |
 | `syscall_microkernel_install_source_kinds` | `src/syscall/microkernel/install_source_kinds.rs` | `NonosExtraction.ModSyscallMicrokernelInstallSourceKinds` | `InstallFirmwareKindRefinement` |
 | `syscall_microkernel_job_decide` | `src/syscall/microkernel/job_decide.rs` | `NonosExtraction.ModSyscallMicrokernelJobDecide` | `JobDecideRefinement` |
+| `thought_grant_check` | `src/thought/grant/check.rs` | `NonosExtraction.ModThoughtGrantCheck` | `GrantCheckRefinement` |
+| `thought_grant_narrow` | `src/thought/grant/narrow.rs` | `NonosExtraction.ModThoughtGrantNarrow` | `GrantNarrowLoopRefinement` |
+| `thought_grant_recall` | `src/thought/grant/recall.rs` | `NonosExtraction.ModThoughtGrantRecall` | `GrantRecallRefinement` |
 | `userspace_capsule_linux_terminal_tier` | `src/userspace/capsule_linux/terminal/tier.rs` | `NonosExtraction.ModUserspaceCapsuleLinuxTerminalTier` | `TerminalTierRefinement` |
