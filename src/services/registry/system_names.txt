@@ -351,6 +351,7 @@ endpoint.tool.ruby-test.reply
 endpoint.tool.perl-test.reply
 endpoint.tool.php-test.reply
 endpoint.tool.ocaml-test.reply
+endpoint.tool.java-test.reply
 endpoint.toolkit.reply
 endpoint.user_files.reply
 endpoint.wallpaper.reply
@@ -436,6 +437,7 @@ tool.ruby-test
 tool.perl-test
 tool.php-test
 tool.ocaml-test
+tool.java-test
 toolkit
 user_files
 vfs_pool

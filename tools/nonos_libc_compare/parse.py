@@ -25,9 +25,10 @@ from typing import NamedTuple
 
 # Serial can mix kernel diagnostics with the output of the suite.
 # Accept the transport and suite labels used by the conformance runners.
-# [java] is a predicted label: no capsule carries the Java runtime that runs
-# kotlin-test yet, so the label serial gives it is not yet seen.
-PREFIX = r"^(?:\[serial\]\s*)?(?:\[(?:libc-test|libcxx-test|zig-std|lua-test|ruby-test|perl-test|php-test|ocaml-test|java|cpython|regrtest)\]\s*)?"
+# [java-test], the label of the capsule that runs java-test and kotlin-test,
+# is a prediction until a booted run shows it.
+PREFIX = (r"^(?:\[serial\]\s*)?(?:\[(?:libc-test|libcxx-test|zig-std|lua-test|ruby-test|perl-test|php-test|ocaml-test"
+          r"|java-test|cpython|regrtest)\]\s*)?")
 VERDICT = re.compile(PREFIX + r"(PASS|FAIL|CRASH|TIMEOUT|SKIP) ([^\s:]+)(.*)$")
 # The regrtest runner of CPython (userland/nonos_cpython/nonos_regrtest.py): one
 # RESULT line a module. NO_TESTS is a skip; ENV_CHANGED, INTERRUPTED and

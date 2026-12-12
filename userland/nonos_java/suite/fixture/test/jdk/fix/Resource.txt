@@ -1,0 +1,1 @@
+read from the class path and from test.src

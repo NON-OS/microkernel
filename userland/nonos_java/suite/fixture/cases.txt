@@ -1,0 +1,6 @@
+run fix/Pass.java Pass
+run fix/Pass.java Pass two
+run fix/Resource.java Resource
+run fix/Throws.java Throws
+run fix/Thread.java Thread
+run fix/Exit.java Exit

@@ -69,7 +69,10 @@ unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS JDK_JAVA_OPTIONS
 B="$OUT/build"
 mkdir -p "$B"
 room configure
-BUILD_CC="$(command -v clang)" BUILD_CXX="$(command -v clang++)"
+# The compilers of the build machine: clang and clang++ on PATH, or the ones
+# NONOS_BUILD_CC and NONOS_BUILD_CXX name (a Nix build, whose clang on PATH
+# is the unwrapped one nonos-cc drives).
+BUILD_CC="${NONOS_BUILD_CC:-$(command -v clang)}" BUILD_CXX="${NONOS_BUILD_CXX:-$(command -v clang++)}"
 ( cd "$B" && bash "$SRC/configure" $(sed -e '/^#/d' -e "s|@BOOT@|$BOOT|g" -e "s|@SYSROOT@|$LIBCXX/sysroot|g" \
 	-e "s|@CC@|$MUSL/nonos-cc|g" -e "s|@CXX@|$LIBCXX/nonos-c++|g" -e "s|@BUILD_CC@|$BUILD_CC|g" \
 	-e "s|@BUILD_CXX@|$BUILD_CXX|g" -e "s|@LIBFFI@|$LIBFFI|g" "$HERE/configure.args") > "$OUT/configure.log" 2>&1 ) ||

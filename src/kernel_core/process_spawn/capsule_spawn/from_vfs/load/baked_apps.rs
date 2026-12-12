@@ -87,4 +87,6 @@ pub(crate) const DEV_APPS: &[(&str, &str)] = &[
     ("tool.php-test", "systems.nonos.tool.php-test"),
     #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-ocaml-test"))]
     ("tool.ocaml-test", "systems.nonos.tool.ocaml-test"),
+    #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-java-test"))]
+    ("tool.java-test", "systems.nonos.tool.java-test"),
 ];

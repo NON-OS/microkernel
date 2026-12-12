@@ -27,6 +27,10 @@ from . import capsules
 # each copy of itself it starts from the store, before it starts a suite: its
 # files go in the store wherever the kernel starts it, which is this feature.
 LAUNCHER_FEATURE, LAUNCHER_GROUP = "nonos-capsule-spawn-proof", "spawn_proof"
+# java-test (userland/capsule_java_test) places the runtime image and its
+# suite from one pack in the store, too large for the program to carry: the
+# pack goes in the store wherever the kernel names java-test.
+JAVA_TEST_FEATURE, JAVA_TEST_GROUP = "nonos-capsule-java-test", "java_test"
 
 
 def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
@@ -60,11 +64,13 @@ def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
             sys.exit("  nonos.toml: [store] wasm_spec is for development images only; "
                      "a release seal refuses it")
         wanted.append("wasm_spec")
-    # The files spawn_proof reads of itself, in the image whose kernel starts it.
-    if LAUNCHER_FEATURE in enabled:
-        if not capsules.DEVELOPMENT:
-            sys.exit(f"  {LAUNCHER_FEATURE} is for development images only; a release seal refuses it")
-        wanted.append(LAUNCHER_GROUP)
+    # The files spawn_proof reads of itself, in the image whose kernel starts
+    # it, and the pack of java-test, in the image whose kernel names it.
+    for feature, group in ((LAUNCHER_FEATURE, LAUNCHER_GROUP), (JAVA_TEST_FEATURE, JAVA_TEST_GROUP)):
+        if feature in enabled:
+            if not capsules.DEVELOPMENT:
+                sys.exit(f"  {feature} is for development images only; a release seal refuses it")
+            wanted.append(group)
     if "nonos-capsule-wallpaper-catalog" in enabled:
         wanted.append("wallpapers")
     for group in wanted:

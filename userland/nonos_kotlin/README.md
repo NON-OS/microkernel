@@ -80,10 +80,10 @@ The records are those of `ocaml-test`: `RUN N NAME`, then `PASS NAME` or
 `FAIL NAME (WHY)`; `CRASH NAME` on a resume, for a case that ended the
 process or was stopped; `BATCH` where a batch of about 240 s
 (`KOTLIN_TEST_BATCH`) stops; and a final `SUMMARY total T pass P fail F
-crash C timeout 0 skip 0`. `KotlinTest` starts at the first case,
-`KotlinTest N` at case N, and `KotlinTest resume` at the place the last
-run left in `/tmp/kotlin-test.at` (`suite/Place.kt`; `KOTLIN_TEST_ROOT`
-names another directory than `/tmp`). The place is written when a case
+crash C timeout 0 skip 0`. `java-test kotlin` starts at the first case,
+`java-test kotlin N` at case N, and `java-test kotlin resume` at the place
+the last run left in `/tmp/kotlin-test.at` (`suite/Place.kt`;
+`KOTLIN_TEST_ROOT` names another directory than `/tmp`). The place is written when a case
 starts (`N r`) and again when it ends (`N+1 n`, with its verdict counted)
 before the verdict is printed, so a stop after a case ended never charges
 it as a CRASH on the resume. `test/check.sh` holds the batch, the place a
@@ -92,17 +92,17 @@ start at the end of the list and the refusal of a start past it.
 
 ## The booted run
 
-There is no capsule that carries the Java runtime yet
-(`userland/nonos_java/README.md`, "Stages after this one", stage 2), so
-there is no Kotlin capsule either: a Kotlin capsule would be that capsule
-with two more jars, and a second copy of the same runtime.
-`test/kotlin-test.steps` drives the run on the development image
-of `userland/nonos_java/test/java-test.steps`, whose capsule carries
-`jdk/` and `hello.jar`, with `kotlin-stdlib.jar` and `kotlin-test.jar` of
-`OUT/image` beside `hello.jar`:
+There is no Kotlin capsule: a Kotlin capsule would be the capsule that
+carries the Java runtime with two more jars, and a second copy of the same
+runtime. That capsule is java-test (`userland/capsule_java_test`), whose
+pack carries `kotlin-stdlib.jar` and `kotlin-test.jar` of `OUT/image`
+beside the runtime image, and which starts KotlinTest on them as
+`java -cp kotlin-stdlib.jar:kotlin-test.jar KotlinTest` would.
+`test/kotlin-test.steps` drives the run on a development image built with
+`nonos-capsule-java-test`:
 
 ```
-java -cp kotlin-stdlib.jar:kotlin-test.jar KotlinTest resume
+java-test kotlin resume
 ```
 
 The records of that run are compared with the Linux reference by

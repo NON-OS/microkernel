@@ -4,10 +4,11 @@
  *
  * kotlin-test: behaviour tests of the Kotlin standard library and of the
  * Kotlin language on the Java runtime, each one case (Cases*.kt), run in
- * one VM. `KotlinTest` starts from the first case, `KotlinTest N` from
- * case N (the counts are then of the cases from N on, the total still of
- * the whole list), `KotlinTest resume` from the place the last run left
- * (Place.kt). Records, in the format of ocaml-test
+ * one VM. On NONOS `java-test kotlin` (userland/capsule_java_test) starts
+ * it, and the class KotlinTest takes the same arguments on Linux: none
+ * starts from the first case, N from case N (the counts are then of the
+ * cases from N on, the total still of the whole list), resume from the
+ * place the last run left (Place.kt). Records, in the format of ocaml-test
  * (userland/nonos_ocaml/suite/runner.c): RUN N NAME, then PASS NAME or
  * FAIL NAME (WHY); CRASH NAME on a resume, for a case that ended the
  * process or was stopped; BATCH where a batch stops; and a final SUMMARY.
@@ -39,7 +40,7 @@ fun start(args: Array<String>, size: Int, done: File): Int {
     /* N one past the last case runs none and gives the summary: a new boot
      * starts there once the last case was begun and not ended. */
     if (n < 0 || n > size) {
-        record("kotlin-test: usage: KotlinTest [resume | N], N from 0 to $size")
+        record("kotlin-test: usage: java-test kotlin [resume | N], N from 0 to $size")
         return -1
     }
     /* A new run: the done mark of an earlier one no longer holds. */
@@ -73,7 +74,7 @@ fun run(args: Array<String>): Int {
     for (i in from until cases.size) {
         /* The place already reads `i n`: the last case marked it on its end. */
         if (i > from && (System.nanoTime() - began) / 1_000_000_000L >= batchSeconds) {
-            record("BATCH stops before $i ${names[i]}: run KotlinTest resume")
+            record("BATCH stops before $i ${names[i]}: run java-test kotlin resume")
             return 0
         }
         record("RUN $i ${names[i]}")

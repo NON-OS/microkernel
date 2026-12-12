@@ -58,5 +58,17 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             "ocaml-test",
             super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
         ),
+        // java-test, the Java runtime on the NONOS C library and its tests
+        // (userland/capsule_java_test).
+        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-java-test"))]
+        tool_capsule!(
+            "tool.java-test",
+            5258,
+            "endpoint.tool.java-test.reply",
+            5259,
+            "../../../target/upstream-java-test/bin/java-test",
+            "java-test",
+            super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
+        ),
     ]);
 }
