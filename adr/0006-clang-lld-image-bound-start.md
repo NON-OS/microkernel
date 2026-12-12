@@ -1,71 +1,65 @@
 # ADR 0006: the start a tool makes, held by the kernel
 
 Part of [ADR 0006](0006-clang-lld-image-bound.md), status proposed,
-revised after security review, for a second review. A condition number
-names a condition of the [review](0006-clang-lld-image-bound-review.md).
-The image of every start below is staged as
-[ADR 0004](0004-spawn-image-staged-in-frames.md) decides.
+revised after the second security review, for a third review. A
+condition named C-n is a condition of the first
+[review](0006-clang-lld-image-bound-review.md), one named n of the
+[third review](0006-clang-lld-image-bound-review-3.md). In the first
+release of [ADR 0004](0004-spawn-image-staged-in-frames.md) a start of a
+tool keeps the path of today and its bound of 16 MiB.
 
-## The tool form of `MkProcSpawn` (condition 1)
+## The form word (condition 4)
 
 A new bit of the reserved word, `TOOL_FORM`, beside `RELEASE_FORM`
-([`mod.rs:56`](../src/syscall/microkernel/proc_spawn/mod.rs#L56 "RELEASE_FORM")),
-with no certificate and no trailer; the manifest field carries the file
-root, as on the local form. In order:
+([`mod.rs:56`](../src/syscall/microkernel/proc_spawn/mod.rs#L56 "RELEASE_FORM")).
+Today the routes are read from the word less `RELEASE_FORM`
+([`mod.rs:58`](../src/syscall/microkernel/proc_spawn/mod.rs#L58 "from_request")),
+the form from the lengths
+([`mod.rs:77`](../src/syscall/microkernel/proc_spawn/mod.rs#L77 "cert_len")),
+after the hold ([`mod.rs:69`](../src/syscall/microkernel/proc_spawn/mod.rs#L69 "hold")).
+Revised, in this order, before any hold or copy:
 
-1. The caller holds ProcessSpawn (the table) and LocalSign, and is rooted
-   and carries the tool mark (`start_rule::admits`,
-   [routes](0006-clang-lld-image-bound-routes.md)): else EPERM, `[CAP-DENY]`.
-2. The limits of the parent: EAGAIN. The asked caps within
+1. `TOOL_FORM` is masked out of the word the routes are read from.
+2. `TOOL_FORM` with `RELEASE_FORM`, with `cert_len != 0` or with
+   `trailer_len != 0` is EINVAL, as `RELEASE_FORM` with a certificate is.
+3. `start_rule::admits(form, rooted, tool, started_by)` (routes page)
+   decides; a refusal is EPERM with one `[CAP-DENY]` line.
+
+The manifest field carries the asked root, as on the local form.
+
+## The tool form of `MkProcSpawn` (C-1, conditions 7 and 8)
+
+1. The form word, as above: EINVAL, EPERM. The caller holds ProcessSpawn
+   and LocalSign, is rooted, carries the tool mark, and was started by a
+   caller through `MkToolRun`, never by the kernel: else EPERM.
+2. The limits of the parent and the live children of the tool, at most
+   `TOOL_CHILDREN` = 4 ([root](0006-clang-lld-image-bound-root.md)):
+   EAGAIN. The asked caps within
    [`LOCAL_CEILING`](../src/security/local_build/rules_admit.rs#L39 "LOCAL_CEILING")
-   and the caller: EPERM. The asked root narrowed inside the root of the
-   tool: EINVAL.
-3. The image staged and measured (ADR 0004).
-4. The tag made in kernel memory with
-   [`sign`](../src/security/local_build/sign.rs#L41 "ScarceCapability"),
-   which refuses a bit beyond the ceiling, and proved at once by the path
-   of the local form, which asks for the enrolled local root
-   ([`local_proof.rs:38`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L38 "Developer")):
-   not enrolled is `NotLocalBuild`, EACCES
+   and the caller: EPERM. The asked root strictly below the child tree
+   of the tool root: EINVAL.
+3. The image copied and measured by the kernel.
+4. The admission, with no tag: the enrolled local root must name
+   `Authority::Developer`, the test of the local form
+   ([`local_proof.rs:37`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L37 "authority_for")),
+   else `NotLocalBuild`, EACCES
    ([`errno.rs:43`](../src/syscall/microkernel/proc_spawn/errno.rs#L43 "NotLocalBuild")).
-   The tag is zeroed and dropped; nothing is copied to user memory.
-5. The serial line of condition 4, then the caps admitted by
+   The caps are those of
    [`local_admit`](../src/security/local_build/rules_admit.rs#L64 "local_admit")
-   with the console grants, and the start.
+   with the console grants. The measurement is the one the kernel took in
+   step 3. No [`sign`](../src/security/local_build/sign.rs#L31 "sign") and
+   no `verify`: a tag minted and checked at once with the same key
+   ([`local_proof.rs:42`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L42 "verify"))
+   proves nothing beyond the authority, and a tag would be a lasting
+   credential in kernel memory across a yield.
+5. The serial line, then the start, recorded `Authority::Developer` as a
+   local build.
 
-`MkLocalSign` gains one check before it hashes: a rooted caller, which a
-tool and each of its threads is, is refused EPERM, with a `[CAP-DENY]`
-line. Where the tool mark is written, how a thread carries it and how
-every other start route answers a tool are on the routes page. A tool can
-start a program it built and never holds a tag.
+`MkLocalSign` refuses a rooted caller and any caller of a tool namespace
+(routes page), EPERM, before it hashes. A tool can start a program it
+built, holds no tag, and none is made for it.
 
-## The file root of a tool (condition 2)
-
-Today a tool starts through `spawn_verified`
-([`spec.rs:108`](../src/userspace/tool_capsules/spec.rs#L108 "spawn_verified")),
-never through the local form, so its root is the whole store
-([`local_build.rs:43`](../src/process/core/local_build.rs#L43 "file_root"))
-and a child of it may ask for any root, `/` included
-([`rules_path.rs:71`](../src/security/local_build/rules_path.rs#L71 "asked")).
-
-Revised: an entry of the tool registry may name a root, `/tmp/cc` for
-cc-test and `/tmp/rustc` for rustc-test, the directories each already
-writes. At `MkToolRun`
-([`tool_run.rs:70`](../src/syscall/microkernel/tool_run.rs#L70 "run_named"))
-and at the self-test start the kernel narrows that root by the root of
-the caller with
-[`narrow_root`](../src/security/local_build/rules_path.rs#L68 "narrow_root"),
-refuses EINVAL when it falls outside, and has install write it with the
-tool mark before the pid is queued; not `mark_local_build`, which would
-put the tool on the peer list of local builds. The root is fixed per tool,
-so no typed path moves it.
-
-A child then asks for a root inside `/tmp/cc`
-([`local_child.rs:79`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L79 "narrow_root")):
-`/` and `/tmp/cc/../` (which is `/tmp`) are `LoadError::FileRoot`, EINVAL
-([`errno.rs:31`](../src/syscall/microkernel/proc_spawn/errno.rs#L31 "FileRoot")).
-
-## The registry entry (condition 3)
+## The registry entry (C-3, condition 6)
 
 The entries of cc-test and rustc-test
 ([`lang_tests.rs:93`](../src/userspace/tool_capsules/lang_tests.rs#L93 "SANDBOX_CAPS"),
@@ -75,51 +69,55 @@ become `SANDBOX_CAPS | serial_debug_cap() | tool_start_caps()`, where
 `cfg!(feature = "nonos-dev-attest")` and 0 otherwise, as
 [`dev_build_caps`](../src/userspace/capsule_terminal/spawn.rs#L60 "dev_build_caps")
 is for the Terminal. The two bits also go in `CAPSULE_DEV_OPTIONAL_CAPS`
-of each tool, as for the Terminal
-([`Capsule.mk:33`](../userland/capsule_terminal/Capsule.mk#L33 "CAPSULE_DEV_OPTIONAL_CAPS")),
-which changes only the sealed manifest and grants nothing by itself. The
-entry is already built only with `nonos-dev-attest`
-([`lang_tests.rs:85`](../src/userspace/tool_capsules/lang_tests.rs#L85 "nonos-dev-attest"));
-the constant keeps the bits out even if that cfg changes.
+of each tool, which grants nothing by itself. `scripts/check_sealed_caps.py`
+reads sealed manifests and the catalogue, not the registry, so a new
+check, `check_tool_start_caps.py` under `scripts/`, reads
+`src/userspace/tool_capsules/*.rs` and fails on any entry that reaches
+LocalSign or ProcessSpawn outside a `nonos-dev-attest` gate; it carries a
+planted entry as its self-test and runs in release CI. The release
+guarantee does not rest on these gates alone: the mask of the routes page
+holds with no feature.
 
-## The serial line (condition 4)
+## The serial line (C-4)
 
 `[TOOL-START] tool=cc-test pid=T measurement=M root=R caps=C`, where `M`
 is the first 8 bytes of the measurement, as the label of a local build
 ([`local_proof.rs:60`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L60 "label")),
-printed after the proof and before the start. A reader of the log can
-tell a tool start from `nonos dev run`, which prints no such line, and a
-tool starts nothing by any other route (routes page).
+printed after the admission and before the start.
 
 **Consent** to run what this machine builds is the enrolment of the
 local root, once per machine
 ([`local.rs:34`](../src/security/dev_roots/local.rs#L34 "grant_local_root"),
-with the line at [`local.rs:73`](../src/security/dev_roots/local.rs#L73 "installed software may run")),
-restored on later boots. There is no consent per build or per start, for
-the Terminal or a tool: starting cc-test is the act of the user, and
-without the enrolment a tool starts nothing.
+[`local.rs:73`](../src/security/dev_roots/local.rs#L73 "installed software may run")).
+There is no consent per build or per start. A tool started by the person
+through `MkToolRun` starts what it built under that consent. A tool the
+kernel starts, the boot self-test of `nonos-tool-selftest`
+([`run.rs:81`](../src/userspace/tool_capsules/run.rs#L81 "run_embedded_for_kernel")),
+which skips the caller bound
+([`run.rs:49`](../src/userspace/tool_capsules/run.rs#L49 "check")), is
+refused the tool form: no local build starts unattended.
 
-## The holders of LocalSign (condition 5)
+## The holders of LocalSign (C-5)
 
-Today: the install role of the Linux personality
+The install role of the Linux personality
 ([`roles.rs:47`](../src/userspace/capsule_linux/roles.rs#L47 "LocalSign")),
 the Terminal on a development kernel
 ([`spawn.rs:62`](../src/userspace/capsule_terminal/spawn.rs#L62 "LocalSign")),
 spawn_proof ([`spawn.rs:60`](../src/userspace/capsule_spawn_proof/spawn.rs#L60 "LocalSign")),
-and, by this record, cc-test and rustc-test on a development kernel. The
-comment at [`mk_trust.rs:52`](../src/syscall/contract/cap_table/mk_trust.rs#L52 "alone holds LocalSign"),
-false already, becomes: a holder of LocalSign may leave the failed job
-line of its own pid here and nothing else; cap_audit lists the holders.
+and cc-test and rustc-test on a development kernel when started as the
+registered tool. The comment at
+[`mk_trust.rs:52`](../src/syscall/contract/cap_table/mk_trust.rs#L52 "alone holds LocalSign")
+becomes: a holder of LocalSign may leave the failed job line of its own
+pid here and nothing else; cap_audit lists the holders.
 
 ## Tests
 
 | Cond. | New test | What it proves |
 |---|---|---|
-| 1 | `kernel_proofs/src/process/local_build/tool_form_tests.rs` | glue: the tool form copies nothing to user memory; `MkLocalSign` refuses a rooted caller before it hashes |
-| 1 | `capsule_spawn_proof/src/local_build/tool_sign.rs` | booted: a tool pid calling `MkLocalSign` gets EPERM; `/tmp/cc` holds no trailer after a cc-test run |
-| 2 | `kernel_proofs/src/process/local_build/tool_root_tests.rs` | the tool root narrowed by the caller; `/` and `/tmp/cc/../` refused `FileRoot` |
-| 2 | a step `run.root` in `userland/nonos_llvm/test/cc-test.steps` | booted: a child asked at `/` fails EINVAL; a child at `/tmp/cc` cannot open a path outside it |
-| 3 | `nonos_dev_image_tests/test_cc_test_dev_caps.py` | the entries of cc-test and rustc-test hold bits 33 and 44 only under `nonos-dev-attest` |
-| 3 | a planted entry for `scripts/check_sealed_caps.py` | the release catalogue check fails on a tool entry with bit 33 or 44 |
-| 4 | a step `run.line` in the steps file | the `[TOOL-START]` line for each start; with the local root not enrolled, EACCES recorded |
-| 5 | `cap_audit_local_sign.py`, beside `scripts/cap_audit.py` | the holders of LocalSign match the registry and the list; one more holder fails it |
+| 4 | `kernel_proofs/src/process/local_build/form_word_tests.rs` | each combination of `TOOL_FORM` with `RELEASE_FORM`, a certificate or a trailer is EINVAL; glue on `mod.rs`: the mask of the routes, then `admits`, before `hold` |
+| C-1, 7 | `kernel_proofs/src/process/local_build/tool_form_tests.rs` | glue: the tool form calls neither `sign` nor `verify` nor a copy to user memory; `MkLocalSign` refuses a rooted caller and a tool namespace before it hashes |
+| C-1 | `capsule_spawn_proof/src/local_build/tool_sign.rs` | booted: a tool pid and its second thread calling `MkLocalSign` get EPERM |
+| C-3, 6 | `nonos_dev_image_tests/test_cc_test_dev_caps.py`; the new `check_tool_start_caps.py` with its planted entry | the bits only under `nonos-dev-attest`; the check fails on the planted entry |
+| C-4, 5 | steps `run.line` and `run.root` of `userland/nonos_llvm/test/cc-test.steps` | the errno each step records, as the routes page states |
+| 8 | the step `selftest.mark` | the tool started by the self-test: the tool form EPERM, `MkLocalSign` EPERM |
+| C-5 | `cap_audit_local_sign.py`, beside `scripts/cap_audit.py` | the holders of LocalSign match the list; one more fails it |

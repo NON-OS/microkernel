@@ -1,7 +1,7 @@
 # ADR 0006: the review of the revision, each finding and the response
 
 Part of [ADR 0006](0006-clang-lld-image-bound.md), status proposed,
-revised after security review, for a second review. A review of the first
+revised after the second security review, for a third review. A review of the first
 revision returned eight findings on ADR 0006 and one on ADR 0004 (R1 of
 the [review](0004-spawn-image-staged-in-frames-review.md) of ADR 0004).
 Each was checked against the code on main. All hold; S2 holds with a

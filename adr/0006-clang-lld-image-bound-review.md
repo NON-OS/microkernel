@@ -1,7 +1,7 @@
 # ADR 0006: the security review, each finding and where the design meets it
 
 Part of [ADR 0006](0006-clang-lld-image-bound.md), status proposed,
-revised after security review, for a second review.
+revised after the second security review, for a third review.
 
 The review rejected both pages: the cc-test part under five conditions,
 the rustc-test part outright. Each finding was checked again against the
@@ -36,7 +36,7 @@ Response: form (a), no tag leaves the kernel, and `MkLocalSign` refuses a
 tool ([start](0006-clang-lld-image-bound-start.md)).
 
 **F3, major: the file root was held in the C library alone.** Holds
-([`spec.rs:108`](../src/userspace/tool_capsules/spec.rs#L108 "spawn_verified"),
+([`spec.rs:110`](../src/userspace/tool_capsules/spec.rs#L110 "spawn_verified"),
 [`local_build.rs:43`](../src/process/core/local_build.rs#L43 "file_root"),
 [`rules_path.rs:71`](../src/security/local_build/rules_path.rs#L71 "asked")).
 Response: a root per tool, narrowed and set by the kernel, with the tool
@@ -44,7 +44,7 @@ mark, on every start of the tool (routes page).
 
 **F4, major: the manifest bits alone grant nothing.** Holds
 ([`lang_tests.rs:93`](../src/userspace/tool_capsules/lang_tests.rs#L93 "SANDBOX_CAPS"),
-[`spec.rs:74`](../src/userspace/tool_capsules/spec.rs#L74 "SANDBOX_CAPS")).
+[`spec.rs:76`](../src/userspace/tool_capsules/spec.rs#L76 "SANDBOX_CAPS")).
 The dispatch of `MkLocalSign` is at
 [`process.rs:150`](../src/syscall/microkernel/dispatch/process.rs#L150 "SYS_LOCAL_SIGN"),
 as the review says, behind the router match

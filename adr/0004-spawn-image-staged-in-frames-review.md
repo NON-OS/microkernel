@@ -1,7 +1,7 @@
 # ADR 0004: the security review, each finding and where the design meets it
 
 Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status proposed,
-revised after security review, for a second review.
+revised after the second security review, for a third review.
 
 The review rejected the first version and set seven conditions. Each
 finding was checked again against the code on main. All hold; three carry
@@ -113,7 +113,10 @@ handed out again once the process table and the capability tables let it
 go ([`pid.rs:31`](../src/process/core/table/pid.rs#L31 "pid_taken")), and
 finalize ends with that release
 ([`finalize.rs:58`](../src/process/exit/finalize.rs#L58 "terminate_process")),
-while the drain may still be zeroing the run. Response: an entry is keyed
-by a token never reused in a boot, and `orphan` clears its pid and tgid
-as it marks it `Dying`, with a check at `purge_for_new_pid` (teardown
+while the drain may still be zeroing the run. The first response cleared
+the pid and tgid of a dying entry at `orphan`; the second security review
+showed the tgid can be reused while a member is still `Live` (N3 of the
+[third review](0004-spawn-image-staged-in-frames-review-3.md)). Response
+as revised: every charge goes to an account with a token never reused,
+no count keys on a pid or tgid, and `purge_for_new_pid` only logs (teardown
 page). Test: `kernel_proofs/src/stage_books/reuse_tests.rs`.

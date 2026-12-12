@@ -1,20 +1,22 @@
 # ADR 0004: the checks of a staged spawn, in order
 
 Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status proposed,
-revised after security review, for a second review. Bounds and classes
-are on the [bounds](0004-spawn-image-staged-in-frames-bounds.md) page.
+revised after the second security review, for a third review. Bounds and
+classes are on the [bounds](0004-spawn-image-staged-in-frames-bounds.md) page.
 
 ## The checks, in the order the kernel makes them
 
 1. The request is read: EFAULT.
-2. The form word and, for the release form, no certificate: EINVAL.
-   `MkCapsuleLoad` first asks SpawnBroker or ProcessSpawn: EPERM.
-3. Every length against its bound, and the image not 0 and at most the
-   bound of the class: EINVAL, before anything is reserved.
-4. An entry of the books for the class and the group: ENOMEM. From here
-   on every resource of the call is recorded in it.
+2. The form word: EINVAL. `MkCapsuleLoad` asks SpawnBroker or
+   ProcessSpawn: EPERM. A broker names its attested parent: EPERM.
+3. Every length against its bound, the image not 0 and at most the bound
+   of the class of the parent: EINVAL, before anything is reserved.
+4. An entry of the books for the class and the account: ENOMEM. From here
+   on every resource of the call is in the entry.
 5. The records (certificate, manifest or root, trailer, arguments) are
-   copied as today, into buffers the entry owns: EINVAL, EFAULT, ENOMEM.
+   copied each in one piece with no yield, at most 260 KiB, into a buffer
+   moved into the entry before the call next yields: EINVAL, EFAULT,
+   ENOMEM. The records of a call are at most 401 408 bytes of heap.
 6. Every refusal that needs no digest. On all forms the limits of the
    parent, `child_limits::check`: EAGAIN. On the signed form and
    `MkCapsuleLoad`, the manifest decode, the endpoint slot, the names,
@@ -22,79 +24,77 @@ are on the [bounds](0004-spawn-image-staged-in-frames-bounds.md) page.
    with the errnos of
    [`errno.rs:31`](../src/syscall/microkernel/proc_spawn/errno.rs#L31 "Manifest"):
    EINVAL, EBUSY, EPERM. On the local and release forms, ProcessSpawn
-   held and the asked caps within `LOCAL_CEILING` and the caller, and the
-   asked file root inside that of the caller: EPERM, EINVAL. On
-   `MkCapsuleVerify`, the manifest decode: EINVAL.
-7. For the open class, the rate: EAGAIN.
-8. The run: `pages = ceil(elf_len / 4096)`, the share of the class and the
-   group checked and charged under the lock of the books, then the run
-   claimed with the reserve in one hold of the allocator lock
-   ([alloc](0004-spawn-image-staged-in-frames-alloc.md)). Either fails:
-   ENOMEM, the charge given back, nothing copied.
+   held, the asked caps within `LOCAL_CEILING` and the caller, and the
+   asked file root inside that of the caller: EPERM, EINVAL.
+7. The rate of the class in the account, then the search gate: EAGAIN.
+8. The run: `pages = ceil(elf_len / 4096)`, the share of the class and
+   the account checked and charged under the lock of the books, then the
+   run claimed with the reserve in one hold of the allocator lock
+   ([alloc](0004-spawn-image-staged-in-frames-alloc.md)): ENOMEM, the
+   charge given back, nothing copied.
 9. The image is staged, one
    [`SERVE_UNIT`](../src/smp/serve.rs#L48 "SERVE_UNIT") (64 KiB) at a
    time: `copy_from_user` of the unit into the run, a fault giving EFAULT;
-   the unit hashed as it now lies in the run, never as it lies in user
-   memory; shootdowns served; the CPU yielded after every unit.
+   the unit hashed as it now lies in the run; shootdowns served; the CPU
+   yielded after every unit.
 10. The stage yields a `MeasuredImage`: the staged bytes and their digest.
-11. The checks of step 6 that read state another call can change (the
-    limits of the parent, the slot, the names) are made again: step 6 is
-    a filter that spares the stage, and this step is the authority. Then
-    the trust checks run on `image.digest()`, with the errnos of
-    `proc_spawn/errno.rs` and `capsule_load/errno.rs`.
-12. The loader runs on `image.bytes()`, its frames taken under a promise
-    ([alloc](0004-spawn-image-staged-in-frames-alloc.md)). Every load
-    error stays ENOEXEC
+11. The checks of step 6 that read state another call can change are made
+    again: step 6 spares the stage, and this step is the authority. Then
+    the trust checks run on the image and return a verdict.
+12. `spawn_measured` takes the image and the verdict, refuses ENOEXEC
+    unless the measurement of the verdict is `image.digest()`, and loads
+    `image.bytes()`, its frames taken under a promise. Before the child is
+    first runnable it ends it, ENOEXEC, if the quarantine holds a frame
+    of the run ([alloc](0004-spawn-image-staged-in-frames-alloc.md)).
+    Every load error stays ENOEXEC
     ([`errno.rs:40`](../src/syscall/microkernel/proc_spawn/errno.rs#L40 "ERRNO_NOEXEC")).
-13. On return, spawned or refused, the call gives its entry back
-    ([teardown](0004-spawn-image-staged-in-frames-teardown.md)): the whole
-    run zeroed, freed, the books released. The child keeps only its own
-    frames.
+13. On return, spawned or refused, `finish` gives the entry back
+    ([teardown](0004-spawn-image-staged-in-frames-teardown.md)).
 
 Today the image is copied before the limits of the parent are read
 ([`child.rs:39`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L39 "child_limits"),
-[`copy_child.rs:49`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L49 "child_limits"),
-[`release_child.rs:49`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L49 "child_limits"),
 [`local_child.rs:45`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L45 "child_limits"))
 and before the manifest is decoded
-([`child.rs:40`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L40 "decode_manifest"),
-[`spawn.rs:39`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs#L39 "decode_manifest")).
-Under this order a call that is refused anyway costs the records, never
-the image.
+([`spawn.rs:39`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs#L39 "decode_manifest")).
+Under this order a call refused anyway costs the records, never the image.
 
-## Where the digest comes from
+## Verdicts bound to the image
 
-`MeasuredImage` lives in `security::capsule_attest`, in a file of its own,
-`image.rs`. Its fields are private and it has two constructors: the stage
-of step 9, which takes the run and fills and hashes each unit of it
-itself, so the bytes hashed are the bytes of the run, and
-`MeasuredImage::of(bytes)`. `measure`
+`MeasuredImage` lives in `security::capsule_attest`, in `image.rs`. Its
+fields are private. It is made by the stage of step 9, over the run, and
+by `MeasuredImage::of(bytes)` over a copy the kernel owns: the image
+linked into the kernel for `spawn_verified`, and, in the first release,
+the heap copy of a call left on the path of today. `measure`
 ([`measure.rs:26`](../src/security/capsule_attest/measure.rs#L26 "measure"))
-becomes private to `image.rs`. A visibility of
-`pub(in crate::kernel_core::process_spawn)` on an item of
-`crate::security` does not compile, since Rust restricts a visibility
-only to an ancestor module; the pairing is held by types instead:
+becomes private to `image.rs`. Rust restricts a visibility only to an
+ancestor module, so the pairing is held by types:
 
 | Entry | Today | Revised |
 |---|---|---|
-| attestation | [`verify_capsule_digest`](../src/security/capsule_attest/verify.rs#L44 "verify_capsule_digest") and [`verify_capsule_attestation`](../src/security/capsule_attest/verify.rs#L33 "verify_capsule_attestation"), `pub`, bare digest or bytes | `verify_measured(trailer, &MeasuredImage, caps)`, the one form that returns `Proved` |
-| answer only | the same `verify_capsule_digest`, from [`local_verify.rs:51`](../src/syscall/microkernel/local_verify.rs#L51 "verify_capsule_digest") | `answer_digest(trailer, &digest, caps)`, which returns no `Proved`, so no spawn can use it |
-| publisher | [`verify_with_publisher_measured`](../src/security/capsule_manifest/verify/publisher.rs#L60 "verify_with_publisher_measured"), bare digest; [`verify_with_publisher`](../src/security/capsule_manifest/verify/publisher.rs#L32 "verify_with_publisher"), bytes | `verify_with_publisher_measured(.., &MeasuredImage, ..)` alone |
-| proof | [`Proved`](../src/security/capsule_attest/proved.rs#L26 "measurement") with `pub` fields | private fields and readers, made only in `capsule_attest` |
-| runner | `CapsuleSpecVerified` with `elf`, read at [`verified.rs:47`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L47 "spec.elf"), [`verified.rs:71`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L71 "spec.elf"), [`install.rs:30`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L30 "elf"), [`load_elf_into_pid.rs:45`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs#L45 "elf") | `spawn_measured(&MeasuredImage, &CapsuleSpecImageless)`, a spec with no `elf`; install reads `image.bytes()` |
+| attestation | [`verify_capsule_digest`](../src/security/capsule_attest/verify.rs#L44 "verify_capsule_digest"), [`verify_capsule_attestation`](../src/security/capsule_attest/verify.rs#L33 "verify_capsule_attestation"), bare digest or bytes | `verify_measured(trailer, &MeasuredImage, caps)` returns `Proved` |
+| answer only | the same, from [`local_verify.rs:51`](../src/syscall/microkernel/local_verify.rs#L51 "verify_capsule_digest") | `answer_digest(trailer, &digest, caps)`, no verdict |
+| publisher | [`verify_with_publisher_measured`](../src/security/capsule_manifest/verify/publisher.rs#L60 "verify_with_publisher_measured"), bare digest | takes `&MeasuredImage`, returns `Proved` |
+| local tag | [`local_build::verify`](../src/security/local_build/sign.rs#L53 "verify"), bare digest | takes `&MeasuredImage`, returns `Admitted` |
+| release fold | [`release_for`](../src/security/dev_roots/release.rs#L65 "release_for"), bare digest | takes `&MeasuredImage`, returns `Admitted` |
+| admitted copy | [`copies::find`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/mod.rs#L62 "find"), bare digest | takes `&MeasuredImage`, returns `Admitted` |
+| console grants | [`dev_grants::granted`](../src/security/dev_grants/table.rs#L31 "granted"), bare digest | takes `&MeasuredImage`; a count of caps, no verdict |
+| verdicts | [`Proved`](../src/security/capsule_attest/proved.rs#L26 "measurement") with `pub` fields; `Admitted` built by each handler ([`release_child.rs:63`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L63 "Admitted")) | private fields; made only by the checks above, from the image they read |
+| runner | `CapsuleSpecVerified` with `elf`, read at [`verified.rs:47`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L47 "spec.elf") and [`load_elf_into_pid.rs:45`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs#L45 "elf") | `spawn_measured(&MeasuredImage, verdict, &CapsuleSpecImageless)`, no `elf` |
 
-`spawn_verified` keeps its signature for the capsules baked into the
-kernel: it makes `MeasuredImage::of(spec.elf)` once and calls
-`spawn_measured`. Every current caller of `measure`, of the two bare
-forms and of `verify_with_publisher` changes as follows, and the glue test
-lists each:
+A handler can no longer build `Admitted { measurement }` apart from the
+bytes it passes on: the only `Admitted` it holds was made from the image
+`spawn_measured` maps, and a verdict of another image is refused there.
 
-| Caller | Becomes |
+| Caller today | Becomes |
 |---|---|
-| [`preflight.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L54 "measure"), [`local_proof.rs:41`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L41 "measure"), [`release_child.rs:53`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L53 "measure"), [`copy_child.rs:53`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L53 "measure") | `image.digest()` |
+| [`preflight.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L54 "measure"), [`local_proof.rs:41`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L41 "measure"), [`release_child.rs:53`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L53 "measure"), [`copy_child.rs:53`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L53 "measure") | the image of the call |
 | [`attest_gate.rs:39`](../src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs#L39 "verify_capsule_digest") | `verify_measured` with the image |
 | [`identity.rs:60`](../src/userspace/capsule_install/identity.rs#L60 "measure") | `MeasuredImage::of(elf).digest()` |
 | [`attack_line.rs:40`](../src/userspace/attest_refusal/attack_line.rs#L40 "verify_capsule_attestation") | `verify_measured(.., &MeasuredImage::of(elf), ..)` |
-| [`gate.rs:33`](../src/syscall/microkernel/capsule_verify/gate.rs#L33 "verify_capsule_attestation"), [`verify.rs:67`](../src/syscall/microkernel/capsule_verify/verify.rs#L67 "verify_with_publisher") | both with the staged image of `MkCapsuleVerify`, one hash where today there are two |
+| [`gate.rs:33`](../src/syscall/microkernel/capsule_verify/gate.rs#L33 "verify_capsule_attestation"), [`verify.rs:67`](../src/syscall/microkernel/capsule_verify/verify.rs#L67 "verify_with_publisher") | both with the image of `MkCapsuleVerify`, one hash |
 | [`publisher.rs:51`](../src/security/capsule_manifest/verify/publisher.rs#L51 "measure"), [`capsule_attest/verify.rs:38`](../src/security/capsule_attest/verify.rs#L38 "measure") | removed with the two forms they serve |
-| [`local_verify.rs:51`](../src/syscall/microkernel/local_verify.rs#L51 "verify_capsule_digest") | `answer_digest`; its digest is of user memory ([`local_image.rs:29`](../src/syscall/microkernel/local_image.rs#L29 "digest_in")) and starts nothing |
+| [`local_verify.rs:51`](../src/syscall/microkernel/local_verify.rs#L51 "verify_capsule_digest") | `answer_digest`, over a digest of user memory ([`local_image.rs:29`](../src/syscall/microkernel/local_image.rs#L29 "digest_in")); it starts nothing |
+
+The callers of `MeasuredImage::of` are listed by a glue test: the stage,
+`spawn_verified`, `identity.rs`, `attack_line.rs` and the handlers left on
+the path of today, each over a copy the kernel owns.
