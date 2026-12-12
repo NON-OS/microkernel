@@ -1,0 +1,27 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Any bytes as each record the meter keeps on disk: its state, its orders,
+# what it owns and an escrow offer it keeps. Read or refused, never a panic,
+# and what is read writes back to exactly the bytes it came from.
+
+[package]
+name = "nonos_nox_meter-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+nonos_nox_meter = { path = ".." }
+
+[[bin]]
+name = "state"
+path = "fuzz_targets/state.rs"
+test = false
+doc = false
+bench = false

@@ -84,3 +84,8 @@ cd userland/nonos_nox_meter
 cargo test
 cargo build --release -Zbuild-std=core,alloc --target ../x86_64-nonos-user.json
 ```
+
+`fuzz/` runs `state`: any bytes as the state file, the order table, the
+owned table, one order, one owned row or a kept escrow offer are read or
+refused, never a panic, and what is read writes back to exactly the bytes
+it came from. Its corpus is kept beside it.
