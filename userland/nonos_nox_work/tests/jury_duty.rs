@@ -107,7 +107,7 @@ fn only_the_calldata_the_os_writes_is_signed() {
         bad.push(longer);
         bad.push(data[..data.len() - 1].to_vec());
         let mut high = data.clone();
-        high.get_mut(4 + 32).map(|b| *b ^= 0x80).map(|_| bad.push(high));
+        bad.extend(high.get_mut(4 + 32).map(|b| *b ^= 0x80).map(|_| high.clone()));
     }
     let mut padded = c::draw(&JURY, Some(b"header"));
     *padded.last_mut().unwrap() = 1;
