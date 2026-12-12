@@ -11,7 +11,9 @@ post-merge header is refused. The window is held block by block. On anvil,
 for each hardfork from Cancun on, the harness deployed on the node takes
 the header tools/block_header.py builds from the node JSON for a block the
 node mined, and gives the mix the node reports; with NOX_FORK_RPC set, the
-same holds of mainnet headers read through a local fork."""
+same holds of mainnet headers read through a local fork. The node answers
+recorded in userland/nonos_eth_rpc/tests/fixtures/headers, which the OS
+encoder (header_rlp) is held to, give the same headers here."""
 
 import json
 import os
@@ -37,6 +39,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 import block_header  # noqa: E402
 
 N = 400
+HEADERS = os.path.join(os.path.dirname(__file__), "..", "..", "..", "userland", "nonos_eth_rpc",
+                       "tests", "fixtures", "headers")
 
 
 @pytest.fixture
@@ -88,6 +92,16 @@ def test_the_window_takes_the_mix_then_only_the_hash(mix):
     with boa.reverts("proof too late"):
         mix.seed(n, hd)
     assert mix.seed(n, b"") == keccak(hd)
+
+
+def test_the_recorded_node_answers_give_their_mix(mix):
+    names = sorted(os.listdir(HEADERS))
+    assert len(names) == 5 and sum(n.startswith("mainnet_") for n in names) == 2
+    for name in names:
+        with open(os.path.join(HEADERS, name)) as f:
+            block = json.load(f)
+        hd = block_header.encode(block)
+        assert mix.parse(hd) == bytes.fromhex(block["mixHash"][2:]), name
 
 
 def rpc(url, method, *params):
