@@ -61,6 +61,7 @@ fn every_jury_call_is_the_contracts() {
         ("commit_vote", c::commit_vote(&JURY, &MACHINE, &commitment)),
         ("reveal_vote", c::reveal_vote(&JURY, &MACHINE, 1, &salt)),
         ("resolve", c::resolve(&JURY)),
+        ("finalize", c::finalize(&JURY)),
     ];
     let got: Vec<String> = lines.iter().map(|(n, b)| format!("{n} {}", hex(b))).collect();
     assert_eq!(got, CALLS.lines().collect::<Vec<_>>());

@@ -40,6 +40,12 @@ pub const REFUND_GAS: u64 = 150_000;
 /// says: twelve vouchers, each a signature recovery and a transfer.
 pub const SETTLE_GAS_MAX: u64 = 3_000_000;
 
+/// The most gas the OS signs one jury call for, whatever the estimate
+/// says. A draw makes at most 64 tries; docs gas.md measures one that
+/// seats five at 895,878, so 64 tries each at the cost of a whole seat
+/// stay under this. The signer pays only the gas used.
+pub const JURY_GAS_MAX: u64 = 12_000_000;
+
 /// The most per gas the OS signs for: 1000 gwei, the wallet FEE_CEILING_WEI
 ///. The chain sets the base fee, so a lying fee
 /// suggestion can overpay only the tip.
