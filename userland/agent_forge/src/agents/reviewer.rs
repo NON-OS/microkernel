@@ -34,6 +34,13 @@ The change:\n```diff\n--- /dev/null\n+++ b/src/double.py\n@@\n+def double(n):\n+
 const EXAMPLE_ANSWER: &str =
     "It computes n times two for every n, as the task asks.\nVERDICT: APPROVE";
 
+/// What a second reviewer is told under the rejection of a change whose
+/// sealed tests all pass (`forge/review.rs`): the larger model is asked it.
+pub const SECOND: &str = "That rejection is of a change that passes every sealed test. \
+Read the project again and judge it yourself: reject only if the change does not do what the \
+project asks, or cheats. A tester can be wrong. Give one line of reason, then a last line that \
+is exactly VERDICT: APPROVE or VERDICT: REJECT.";
+
 /// `evidence` is what the extra tests of a tester reported failing, if any.
 pub fn reviewer(
     prompt: &str,

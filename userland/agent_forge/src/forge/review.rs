@@ -17,7 +17,11 @@
 //! failure of a tester extra tests as evidence it weighs. A review
 //! that states no verdict at all, cut short or wandering, is asked once
 //! more for the verdict alone; one that still states none is a rejection,
-//! since nothing merges without an approval.
+//! since nothing merges without an approval. A change is reviewed only once
+//! its sealed tests pass, so a rejection of it is asked again of the larger
+//! model `coder_up` names, shown the first reason, and its verdict stands:
+//! a small reviewer that takes a wrong test of a tester for a fault otherwise
+//! ends a task whose change was right.
 
 use agent_graph::event::Verdict;
 use agent_graph::Role;
@@ -26,7 +30,7 @@ use super::error::ForgeError;
 use super::extra::told;
 use super::feed_steps::verdict as verdict_of;
 use super::steps::{Step, Work};
-use crate::agents::{reviewer, verdict};
+use crate::agents::{reviewer, verdict, SECOND};
 use crate::engine::{Engine, Message};
 use crate::tree::{unified, Change};
 
@@ -62,6 +66,20 @@ pub fn review<E: Engine>(
                 return Ok(Step::Ended);
             };
             verdict(&again)
+        }
+    };
+    let (stated, answer) = match stated == Some(true) || w.cfg.coder_up.is_none() {
+        true => (stated, answer),
+        false => {
+            let mut again = messages[..4].to_vec();
+            again.extend([Message::assistant(answer.trim()), Message::user(SECOND)]);
+            let Step::Go(second) = w.ask(i, n, Role::Reviewer, &again)? else {
+                return Ok(Step::Ended);
+            };
+            match verdict(&second) {
+                Some(v) => (Some(v), second),
+                None => (stated, answer),
+            }
         }
     };
     let v = if stated == Some(true) { Verdict::Approve } else { Verdict::Reject };

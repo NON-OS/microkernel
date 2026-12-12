@@ -36,7 +36,7 @@ pub use edits::{edits, Edit};
 pub use lang::Lang;
 pub use patch::{patched, patches, Patch};
 pub use planner::planner;
-pub use reviewer::reviewer;
+pub use reviewer::{reviewer, SECOND};
 pub use spec::spec_writer;
 pub use tester::tester;
 pub use verdict::{approves, verdict};
