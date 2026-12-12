@@ -37307,6 +37307,84 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.ScGe.sc_ge_below_l",
+  "file": "NonosExtraction/ScGeRefinement.lean",
+  "area": "Sc",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.ScGe.sc_ge_iff",
+  "file": "NonosExtraction/ScGeRefinement.lean",
+  "area": "Sc",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.ScGe.sc_ge_loop_refines",
+  "file": "NonosExtraction/ScGeLoopRefinement.lean",
+  "area": "Sc",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.ScGe.sc_ge_refines",
+  "file": "NonosExtraction/ScGeRefinement.lean",
+  "area": "Sc",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.ScalarL.l_bytes",
+  "file": "NonosExtraction/ScalarLRefinement.lean",
+  "area": "Scalar",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.ScalarL.l_is_l",
+  "file": "NonosExtraction/ScalarLRefinement.lean",
+  "area": "Scalar",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.ScanoutAdmit.at_admit_is",
   "file": "NonosExtraction/ScanoutAdmitRefinement.lean",
   "area": "Scanout",
