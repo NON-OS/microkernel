@@ -9,8 +9,9 @@
 # global debug left alone, the way it is loaded), a file that ends the
 # process resumed as a CRASH, the counts carried over, the summary, the
 # done mark (written, cleared by a new run, and a failure to do either),
-# the batch stop at a case boundary, a start from a given case, and a case
-# list that is not readable refused.
+# the batch stop at a case boundary, a start from a given case, a case
+# list that is not readable refused, and the PATH of a run started with no
+# environment (shell_path.h).
 set -euo pipefail
 LINUX="$(cd "$1" && pwd)"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -96,4 +97,15 @@ for bad in "walk passes.lua plain -" "run missing.lua plain -" "run passes.lua f
 	has "lua-test: the carried case list is not readable" nine
 	sed -i '$d' "$WORK/suite/cases.txt"
 done
-echo "lua-test runner check: verdicts, the driver, crash resumed, summary, done mark, batch, start and a bad list held"
+# A run started with no environment, as the Terminal starts a tool, has PATH
+# /capsules; a PATH that is given is kept.
+mkdir "$WORK/path" "$WORK/path-place"
+cp "$HERE/driver.lua" "$LINUX/suite/tracegc.lua" "$WORK/path/"
+echo 'assert(os.getenv"PATH" == "/capsules", os.getenv"PATH")' > "$WORK/path/path.lua"
+echo "run path.lua plain -" > "$WORK/path/cases.txt"
+build "$WORK/path" "$WORK/path-cases"
+env -i LUA_TEST_ROOT="$WORK/path-place" "$WORK/path-cases" > "$WORK/ten" 2>/dev/null || fail "no PATH set with none given"
+has "PASS path.lua" ten
+if env -i PATH=/given LUA_TEST_ROOT="$WORK/path-place" "$WORK/path-cases" > "$WORK/ten" 2>/dev/null; then fail "a given PATH was replaced"; fi
+has "FAIL path.lua (path.lua:1: /given)" ten
+echo "lua-test runner check: verdicts, the driver, crash resumed, summary, done mark, batch, start, a bad list and PATH held"

@@ -54,7 +54,10 @@ serial.
 `/tmp/lua-test` holds the suite files, `/tmp/lua-test.at` the place and
 counts of the run, and `/tmp/lua-test.done` marks a finished run in this
 boot; all live in `/tmp` and go with the boot. The files the suite makes
-are its own. It holds no device, graphics or key authority.
+are its own. The Terminal starts it with no environment, and it sets PATH
+to `/capsules` for the suite, which asks for one
+(`userland/nonos_lua/suite/shell_path.h`). It holds no device, graphics or
+key authority.
 
 ## Build and test
 
