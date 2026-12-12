@@ -116,7 +116,8 @@ Its calls, events, structs, fees and pools are on
 Subject kinds: 1 bounty, 2 escrowed order, 3 score (the settlement),
 4 release claim (the registry). A panel is drawn five blocks after it opens,
 by bond weight among active machines with free bond for one seat lock,
-seeded by the hash of that block. `vote` is a bitmask of up to eight bits; a bit
+seeded by the RANDAO mix of that block, proved by its RLP header for 128
+blocks, and by its hash after. `vote` is a bitmask of up to eight bits; a bit
 passes when three of the five set it. Commit and reveal windows are two days
 each. A first panel with fewer than three reveals is drawn again once; any
 other such panel fails, and the opener is told `failed`. A first panel
@@ -127,7 +128,9 @@ when the appeal resolves. A juror keeps its seat by revealing the outcome,
 or, on a panel that reaches no decision, by revealing at all; each other
 juror forfeits up to one seat lock to those who kept theirs.
 
-Views: `panelOf(bytes32) -> Panel`, `decisionOf(bytes32) -> Decision`,
+Views: `panelOf(bytes32) -> Panel` 0xb478794e, `decisionOf(bytes32) ->
+Decision` 0x5c164624, `queueHead()` 0x96523644, `queued(uint256)`
+0x9f0c3101 (only the panel queued at the head may be drawn),
 `clientOf(bytes32)`, `appealOf(bytes32)`, `clients(uint256)`,
 `credit(address)`, `held()`, `totalCredit()`, `nox()`, `bond()`,
 `settlement()`.
