@@ -29,8 +29,8 @@ pub struct Bought {
     pub price: u128,
 }
 
-/// The purchase, if `ev` buyer is `meter`, its listing and price are
-//those of / the request, and it was paid outright rather than held in escrow.
+/// The purchase, if the buyer of `ev` is `meter`, its listing and price are
+/// those of the request, and it was paid outright rather than held in escrow.
 pub fn bought(s: &BuyStart, meter: &[u8; 20], ev: &Purchased) -> Result<Bought, MeterError> {
     let same = ev.buyer == *meter && ev.listing_id == s.listing_id && ev.price == s.price;
     if !same || ev.escrowed {
