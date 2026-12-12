@@ -1,0 +1,39 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Any bytes as each escrow record a seller or an agent hands the buyer: the
+# offer, the pin, the proof of work field, the sealed answer, a vault wrap,
+# the delivery and a dispute. Read or refused, never a panic; what is read
+# writes back to its own bytes, and what is sealed opens to what was sealed.
+
+[package]
+name = "nonos_nox_chunks-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+nonos_nox_chunks = { path = ".." }
+nonos_marketplace_abi = { path = "../../marketplace_abi" }
+# The same host X25519 and keccak the crate tests use.
+x25519-dalek = { version = "=2.0.1", default-features = false, features = ["static_secrets"] }
+sha3 = { version = "=0.10.9", default-features = false }
+
+[[bin]]
+name = "readers"
+path = "fuzz_targets/readers.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "escrow"
+path = "fuzz_targets/escrow.rs"
+test = false
+doc = false
+bench = false
