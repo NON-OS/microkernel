@@ -7,9 +7,10 @@
 # it (tools/nonos-native-check):
 #   userland/nonos_java/check-native.sh [nonos_java-out [arch]]
 # 1. objects: no object of the build traps into the kernel by itself:
-#    every member of libjvm.a and of the static archive of every native
-#    library, and the launcher objects. A call reaches the kernel only
-#    through the NONOS C library (__nonos_syscall).
+#    every member of libjvm.a, which must be the one of the Zero VM, of the
+#    static archive of every native library and of libffi.a (libffi.sh),
+#    and the launcher objects. A call reaches the kernel only through the
+#    NONOS C library (__nonos_syscall).
 # 2. program: the static launcher, linked with HotSpot and the native
 #    archives, is a static PIE with no loader and relative relocations
 #    alone, and every function in it that traps is, instruction for
@@ -29,14 +30,18 @@ CHECK="$ROOT/tools/nonos-native-check"
 READELF="${NONOS_READELF:-llvm-readelf}"
 B="$OUT/build"
 LAUNCHER="$B/support/static-native/launcher/java"
+LIBFFI="$OUT/libffi/lib/libffi.a"
 fail() { echo "nonos_java check: $*" >&2; exit 1; }
 [ -f "$LAUNCHER" ] || fail "no static launcher at $LAUNCHER: run build.sh first"
 
 mapfile -t archives < <(find "$B/hotspot" "$B/support/native" -type f -path '*/static/*' -name 'lib*.a' | sort)
 mapfile -t launcher < <(find "$B/support/static-native/launcher" -type f -name '*.o' | sort)
 printf '%s\n' "${archives[@]}" | grep -q '/libjvm\.a$' || fail "no libjvm.a under $B/hotspot"
+printf '%s\n' "${archives[@]}" | grep '/libjvm\.a$' | grep -qv '/variant-zero/' &&
+	fail "a libjvm.a not of the Zero VM: the others write and run machine code"
+[ -f "$LIBFFI" ] || fail "no libffi.a at $LIBFFI: run build.sh first"
 [ "${#launcher[@]}" -gt 0 ] || fail "no launcher object under $B/support/static-native/launcher"
-objects="$(bash "$CHECK" objects "$ARCH" "${archives[@]}" "${launcher[@]}")" || fail "an object traps by itself"
+objects="$(bash "$CHECK" objects "$ARCH" "${archives[@]}" "$LIBFFI" "${launcher[@]}")" || fail "an object traps by itself"
 program="$(bash "$CHECK" program "$ARCH" "$LAUNCHER" "$MUSL")" || fail "the launcher is not native"
 
 cmp -s "$LAUNCHER" "$OUT/jdk/bin/java" || fail "$OUT/jdk/bin/java is not the static launcher"
@@ -46,6 +51,6 @@ for name in JNI_CreateJavaVM JNI_OnLoad_java JIMAGE_Open ZIP_Open; do
 	awk -v n="$name" '$8 == n && $7 != "UND" {f = 1} END {exit !f}' "$OUT/dyn-syms.txt" ||
 		fail "$name is not exported"
 done
-echo "nonos_java check $ARCH: ${#archives[@]} archives and ${#launcher[@]} launcher objects, no trap;" \
+echo "nonos_java check $ARCH: the Zero VM; ${#archives[@]} archives, libffi.a and ${#launcher[@]} launcher objects, no trap;" \
 	"$(sed 's/^[^:]*: [^:]*: //' <<< "$program"); DT_HASH and the four entry names present"
 echo "$objects" > "$OUT/check-objects.log"

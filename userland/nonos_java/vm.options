@@ -1,0 +1,9 @@
+# The options every run of the image starts with: image.sh hands them to
+# jlink (--add-options), which keeps them in java.base, and the VM reads
+# them before the command line. One option a line.
+#
+# The performance counters in memory of the process. Otherwise the VM
+# creates a file under the temporary directory at every start and maps it
+# shared, which NONOS refuses (mmap of a file is ENODEV), removes it and
+# falls back to memory all the same (os/posix/perfMemory_posix.cpp).
+-XX:+PerfDisableSharedMem

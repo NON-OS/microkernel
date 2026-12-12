@@ -58,6 +58,12 @@ class Runs(unittest.TestCase):
         for body in ("new ProcessBuilder(\"x\")", "System.loadLibrary(\"x\")", "ProcessTools.run()"):
             self.assertIsNone(tier1.runs(test("main T") + body), body)
 
+    def test_what_names_the_compilers_is_refused(self):
+        for body in ("// -XX:TieredStopAtLevel=1", "// -Xcomp", "WhiteBox.getWhiteBox()",
+                     "// vm.compiler2.enabled", "// vm.flavor == \"server\""):
+            self.assertIsNotNone(tier1.runs(test("main T")))
+            self.assertIsNone(tier1.runs(test("main T") + body), body)
+
     def test_not_a_test(self):
         self.assertIsNone(tier1.runs("public class T { /* @run main T */ }"))
 
@@ -77,13 +83,23 @@ class Tests(unittest.TestCase):
         names = ("java/util/D.java", "java/lang/A.java", "java/lang/management/B.java", "java/net/C.java")
         with tempfile.TemporaryDirectory() as d:
             path = self.tarball(d, [(n, test("main " + os.path.basename(n)[:-5])) for n in names])
-            self.assertEqual(tier1.tests(path, "jdk"), ["run java/lang/A.java A", "run java/util/D.java D"])
+            self.assertEqual(tier1.scan(path, "jdk")[0], ["run java/lang/A.java A", "run java/util/D.java D"])
 
     def test_runs_keep_the_order_of_the_file(self):
         text = test("main T 100", " * @run main T 200\n")
         with tempfile.TemporaryDirectory() as d:
             path = self.tarball(d, [("java/lang/T.java", text)])
-            self.assertEqual(tier1.tests(path, "jdk"), ["run java/lang/T.java T 200", "run java/lang/T.java T 100"])
+            self.assertEqual(tier1.scan(path, "jdk")[0], ["run java/lang/T.java T 200", "run java/lang/T.java T 100"])
+
+
+    def test_tests_that_name_the_compilers_are_listed_apart(self):
+        files = [("java/lang/A.java", test("main A")), ("java/lang/B.java", test("main B") + "// -Xcomp"),
+                 ("java/lang/E.java", test("main E") + "// -Xcomp @library /lib"),
+                 ("java/net/C.java", test("main C") + "// -Xcomp")]
+        with tempfile.TemporaryDirectory() as d:
+            path = self.tarball(d, files)
+            self.assertEqual(tier1.scan(path, "jdk"),
+                             (["run java/lang/A.java A"], ["java/lang/B.java", "java/lang/E.java"], ["java/lang/B.java"]))
 
 
 class List(unittest.TestCase):
@@ -97,6 +113,11 @@ class List(unittest.TestCase):
         self.assertEqual(paths, sorted(paths))
         for line in runs:
             self.assertTrue(line.split()[1].startswith(tier1.DIRS), line)
+        server = [line for line in lines if line.startswith("#   ")]
+        alone = [line for line in server if line.endswith(" +")]
+        self.assertIn(f"# {len(server)} tests name the compilers", "\n".join(lines))
+        self.assertIn(f" {len(alone)} of them are left out by that rule alone", "\n".join(lines))
+        self.assertFalse({line.split()[1] for line in server} & set(paths))
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 os_linux: what HotSpot took from a Linux kernel or loader
 
-Three places in the Linux layer of HotSpot reach past the C library or read
+Four places in the Linux layer of HotSpot reach past the C library or read
 an answer it does not give, and none of them has anything behind it on NONOS.
 
 - getcpu: when the C library has no sched_getcpu to find by name, HotSpot
@@ -18,10 +18,126 @@ an answer it does not give, and none of them has anything behind it on NONOS.
   stops with "Failed setting boot class path".
 - The ELF machine numbers come from <elf.h> of the C library, not from
   <linux/elf-em.h>, a Linux kernel header the NONOS sysroot does not have.
+- Commit and uncommit. HotSpot reserves with mmap(PROT_NONE) and commits
+  with a fixed mapping over the reservation, which the NONOS C library
+  refuses with EEXIST (do_mmap): the kernel maps nothing over a mapped page.
+  Commit is mprotect inside the reservation instead, which the C library
+  serves as a fresh zeroed mapping in place (nonosMemory_linux.cpp). A
+  range the C library does not hold as one PROT_NONE range is split until
+  each part is, or is one page kept writable by an earlier uncommit, which
+  is zeroed. Uncommit leaves the range mapped: going back to PROT_NONE
+  takes an unmap and a new mapping, and in between the mmap of another
+  thread can be handed the range. A commit for execution is refused
+  (EINVAL) before any call: the kernel maps no page both writable and
+  executable, and the C library unmaps the range before the kernel says so.
+- The stack of the primordial thread: with no /proc/self/stat HotSpot
+  printed a warning at every start and went on with the rlimit. NONOS has
+  no /proc, so that is logged at info level.
 
+--- /dev/null
++++ b/src/hotspot/os/linux/nonosMemory_linux.hpp
+@@ -0,0 +1,37 @@
++/*
++ * Copyright (c) 2026, NONOS Contributors. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ */
++
++#ifndef OS_LINUX_NONOSMEMORY_LINUX_HPP
++#define OS_LINUX_NONOSMEMORY_LINUX_HPP
++
++#include <stddef.h>
++
++// NONOS: commit inside a reservation of the VM. The VM reserves with
++// mmap(PROT_NONE) and committed by a fixed mapping over the reservation,
++// which the NONOS C library refuses (EEXIST): the kernel maps nothing over
++// a mapped page. What the C library serves is mprotect of a range it mapped
++// PROT_NONE, which it turns into a fresh zeroed mapping at the same place.
++//
++// Makes [addr, addr + size) readable and writable and zeroed, and returns 0,
++// or returns an errno. addr and size are multiples of page. exec is refused
++// (EINVAL): the kernel maps no page both writable and executable.
++int nonos_commit_memory(char* addr, size_t size, size_t page, bool exec);
++
++#endif // OS_LINUX_NONOSMEMORY_LINUX_HPP
+--- /dev/null
++++ b/src/hotspot/os/linux/nonosMemory_linux.cpp
+@@ -0,0 +1,50 @@
++/*
++ * Copyright (c) 2026, NONOS Contributors. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ */
++
++#include "nonosMemory_linux.hpp"
++
++#include <errno.h>
++#include <string.h>
++#include <sys/mman.h>
++
++int nonos_commit_memory(char* addr, size_t size, size_t page, bool exec) {
++  if (exec) {
++    return EINVAL;
++  }
++  if (::mprotect(addr, size, PROT_READ | PROT_WRITE) == 0) {
++    return 0;
++  }
++  if (errno != ENOSYS) {
++    return errno;
++  }
++  // ENOSYS: the range is not inside one PROT_NONE range of the C library.
++  // Ranges the VM uncommitted stay writable (os::pd_uncommit_memory), and
++  // PROT_NONE ranges side by side are kept apart, so the range is split
++  // until each part is one or the other.
++  if (size <= page) {
++    // A page committed before and kept by an uncommit. A commit gives
++    // zeroed memory, as a fresh mapping would.
++    ::memset(addr, 0, size);
++    return 0;
++  }
++  size_t half = size / 2 / page * page;
++  int err = nonos_commit_memory(addr, half, page, exec);
++  return err != 0 ? err : nonos_commit_memory(addr + half, size - half, page, exec);
++}
 --- a/src/hotspot/os/linux/os_linux.cpp
 +++ b/src/hotspot/os/linux/os_linux.cpp
-@@ -115,7 +115,8 @@
+@@ -28,6 +28,7 @@
+ #include "compiler/compileBroker.hpp"
+ #include "compiler/disassembler.hpp"
+ #include "hugepages.hpp"
++#include "nonosMemory_linux.hpp"
+ #include "interpreter/interpreter.hpp"
+ #include "jvm.h"
+ #include "jvmtifiles/jvmti.h"
+@@ -115,7 +116,8 @@
  # include <stdint.h>
  # include <inttypes.h>
  # include <sys/ioctl.h>
@@ -31,7 +147,17 @@ an answer it does not give, and none of them has anything behind it on NONOS.
  # include <sys/prctl.h>
  #ifdef __GLIBC__
  # include <malloc.h>
-@@ -1751,6 +1752,11 @@
+@@ -1458,7 +1460,8 @@
+       // For some reason we can't open /proc/self/stat (for example, running on
+       // FreeBSD with a Linux emulator, or inside chroot), this should work for
+       // most cases, so don't abort:
+-      warning("Can't detect primordial thread stack location - no /proc/self/stat");
++      // NONOS has no /proc: the stack is found from the rlimit, as below.
++      log_info(os, thread)("Can't detect primordial thread stack location - no /proc/self/stat");
+       stack_start = (uintptr_t) &rlim;
+     }
+   }
+@@ -1751,6 +1754,11 @@
      char*         name;         // String representation
    } arch_t;
  
@@ -43,7 +169,7 @@ an answer it does not give, and none of them has anything behind it on NONOS.
  #ifndef EM_AARCH64
    #define EM_AARCH64    183               /* ARM AARCH64 */
  #endif
-@@ -2909,15 +2915,25 @@
+@@ -2909,15 +2917,25 @@
  
    char dli_fname[MAXPATHLEN];
    dli_fname[0] = '\0';
@@ -74,7 +200,36 @@ an answer it does not give, and none of them has anything behind it on NONOS.
      return;
    }
  
-@@ -3286,22 +3302,10 @@
+@@ -3044,22 +3062,17 @@
+ //       left at the time of mmap(). This could be a potential
+ //       problem.
+ int os::Linux::commit_memory_impl(char* addr, size_t size, bool exec) {
+-  int prot = exec ? PROT_READ|PROT_WRITE|PROT_EXEC : PROT_READ|PROT_WRITE;
+-  uintptr_t res = (uintptr_t) ::mmap(addr, size, prot,
+-                                     MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0);
+-  if (res != (uintptr_t) MAP_FAILED) {
++  // NONOS: commit by mprotect inside the PROT_NONE reservation, never by a
++  // fixed mapping over it (nonosMemory_linux.hpp).
++  int err = nonos_commit_memory(addr, size, os::vm_page_size(), exec);
++  if (err == 0) {
+     if (UseNUMAInterleaving) {
+       numa_make_global(addr, size);
+     }
+     return 0;
+-  } else {
+-    ErrnoPreserver ep;
+-    log_trace(os, map)("mmap failed: " RANGEFMT " errno=(%s)",
+-                       RANGEFMTARGS(addr, size),
+-                       os::strerror(ep.saved_errno()));
+   }
+-
+-  int err = errno;  // save errno from mmap() call above
++  log_trace(os, map)("commit failed: " RANGEFMT " errno=(%s)",
++                     RANGEFMTARGS(addr, size), os::strerror(err));
+ 
+   if (!recoverable_mmap_error(err)) {
+     ErrnoPreserver ep;
+@@ -3286,22 +3299,10 @@
    unsigned int cpu = 0;
    long retval = -1;
  
@@ -100,3 +255,25 @@ an answer it does not give, and none of them has anything behind it on NONOS.
  
    return (retval == -1) ? -1 : cpu;
  }
+@@ -3598,15 +3599,12 @@
+ struct bitmask* os::Linux::_numa_cpunodebind_bitmask;
+ 
+ bool os::pd_uncommit_memory(char* addr, size_t size, bool exec) {
+-  uintptr_t res = (uintptr_t) ::mmap(addr, size, PROT_NONE,
+-                                     MAP_PRIVATE|MAP_FIXED|MAP_NORESERVE|MAP_ANONYMOUS, -1, 0);
+-  if (res == (uintptr_t) MAP_FAILED) {
+-    ErrnoPreserver ep;
+-    log_trace(os, map)("mmap failed: " RANGEFMT " errno=(%s)",
+-                       RANGEFMTARGS(addr, size),
+-                       os::strerror(ep.saved_errno()));
+-    return false;
+-  }
++  // NONOS: the range stays mapped and writable, and the VM touches it no
++  // more until a commit, which zeroes it (nonos_commit_memory). A fixed
++  // mapping over it is refused (EEXIST), and an unmap followed by a new
++  // PROT_NONE mapping would leave the range free in between, where the mmap
++  // of another thread can be given it. Its frames go back to NONOS when the
++  // reservation is released.
+   return true;
+ }
+ 

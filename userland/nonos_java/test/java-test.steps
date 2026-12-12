@@ -7,10 +7,10 @@
 # userland/nonos_musl/test/libc-test.steps, with the same throwaway
 # passphrase that only this disposable image ever sees. The console then
 # runs `java -version` and `java -cp hello.jar Hello`, each given 240 s:
-# HotSpot generates its interpreter at start. The output is on the Terminal
-# and in serial.log; hello.expected is what Hello prints when it runs. Built
-# as it is, the VM is predicted to stop at start (README.md, "What NONOS does
-# not answer"): the first run records where.
+# the Zero VM interprets every method, the start included. The output is on
+# the Terminal and in serial.log: `java -version` names the OpenJDK 64-Bit
+# Zero VM, and Hello prints hello.expected. These are predictions until the
+# first run records them (README.md, "What the Zero VM does instead").
 until:[SETUP-WIZARD] capsule spawned:1800
 wait:360
 key:ret

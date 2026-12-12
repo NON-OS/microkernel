@@ -1,7 +1,7 @@
 # nonos_java: OpenJDK HotSpot on the NONOS C library
 
 The recipe for OpenJDK 25.0.5+8 (`tools/nonos_java/pins.py`) as a static
-JDK for NONOS on x86_64: HotSpot, the server variant, and the native
+JDK for NONOS on x86_64: HotSpot, the Zero variant, and the native
 libraries of ten modules, compiled by `nonos-cc` and `nonos-c++` against the
 NONOS C library (`userland/nonos_musl`) and C++ runtime
 (`userland/nonos_libcxx`), and linked with the launcher into one static
@@ -14,12 +14,16 @@ What this directory holds and what has been done with it:
 - Checked on a Linux host without building the JDK (`test/host.sh`): the
   pins, the unpack, the zlib placement, the patch series applied with no
   fuzz to the pinned source, the jtreg tier 1 list, the symbol lookup of
-  patch 0003 in a static PIE, and `check-native.sh` on a made build tree.
+  patch 0003 in a static PIE, `check-native.sh` on a made build tree,
+  libffi built by `nonos-cc`, the commit of patch 0004 over the NONOS C
+  library, the default options read from a runtime image, and the HotSpot
+  files of patches 0010 and 0011 parsed for Zero, with the parts of patch
+  0011 that run outside a VM checked.
 - Not built from this tree. The JDK build is long (HotSpot alone is over a
   thousand C++ files) and is made on the build runner with `build.sh`.
-- Not run on NONOS. As built, HotSpot is predicted to stop at start: it
-  writes machine code and then runs it, and NONOS maps no memory that is
-  both (see "What NONOS does not answer").
+- Not run on NONOS. The Zero VM writes no machine code and takes no fault
+  on purpose (see "What the Zero VM does instead"); that it starts is a
+  prediction until the booted run of `test/java-test.steps`.
 
 ## Building
 
@@ -37,7 +41,7 @@ its output in `target/nonos_java/<stage>.log`, two jobs at a time, niced,
 and stops before a stage when less than 12 GB of disk is free:
 
 1. `python3 -m nonos_java` (run in `tools/`) fetches the source, the boot
-   JDK and zlib into `target/src-cache` (`NONOS_SRC_CACHE`), refuses each
+   JDK, zlib and libffi into `target/src-cache` (`NONOS_SRC_CACHE`), refuses each
    unless its sha256 is the pinned one, and unpacks them. The source is the
    Debian orig tarball of openjdk-25 from deb.debian.org, held to the
    sha256 of `openjdk-25_25.0.5+8-1.dsc`; the boot JDK is the 25.0.2 build
@@ -45,39 +49,52 @@ and stops before a stage when less than 12 GB of disk is free:
    `jlink` on the build machine and is not part of the result; zlib 1.3.1
    is the release `userland/nonos_cpython/build.sh` pins, put in place
    because the Debian tarball leaves out the copy OpenJDK carries
-   (`tools/nonos_java/bundled_zlib.py`).
+   (`tools/nonos_java/bundled_zlib.py`); libffi 3.5.2 is the release
+   `userland/nonos_cpython/build.sh` pins.
 2. A copy of the source takes `patches/*.patch` with no fuzz, then zlib.
-3. OpenJDK configure with `configure.args`, one argument a line:
+3. `libffi.sh` builds libffi with `nonos-cc` as a static library into
+   `target/nonos_java/libffi` and checks every member with
+   `tools/nonos-native-check objects`. The static trampolines of libffi
+   are left out (`--disable-exec-static-tramp`): they map a page of the
+   library file found through `/proc/self/maps`.
+4. OpenJDK configure with `configure.args`, one argument a line:
    `--openjdk-target=x86_64-unknown-linux-musl`,
    `--with-toolchain-type=clang`, the libc++ sysroot of `nonos_libcxx`,
    `CC` and `CXX` set to `nonos-cc` and `nonos-c++`, the host clang as
-   `BUILD_CC` and `BUILD_CXX`, `--with-jvm-variants=server`,
+   `BUILD_CC` and `BUILD_CXX`, `--with-jvm-variants=zero`,
+   `--with-libffi` naming the libffi of stage 3, `--disable-fallback-linker`,
    `--enable-headless-only`, `--with-debug-level=release`,
    `--with-native-debug-symbols=none`, `--with-stdc++lib=static`,
    `--with-zlib=bundled`, the desktop libraries named bundled so configure
    does not ask the build machine for them, `--disable-cds-archive`,
    `--disable-generate-classlist`, `--disable-javac-server` and the version
    and vendor strings.
-4. `make hotspot-static-libs`: `libjvm.a`, the static JDK configuration
+5. `make hotspot-static-libs`: `libjvm.a`, the static JDK configuration
    of OpenJDK: HotSpot as an archive, never a shared object.
-5. `make <module>-static-libs` for each of `NATIVE_MODULES`.
-6. `make static-launcher-only`: `nonos-c++` links the launcher, `libjvm.a`
+6. `make <module>-static-libs` for each of `NATIVE_MODULES`.
+7. `make static-launcher-only`: `nonos-c++` links the launcher, `libjvm.a`
    and the native archives, all of each (`--whole-archive`), into
    `build/support/static-native/launcher/java`.
-7. `make java copy gendata`: the classes and data files of every module.
-8. `image.sh`: one jmod for each module and `jlink` of the boot JDK make
+8. `make java copy gendata`: the classes and data files of every module.
+9. `image.sh`: one jmod for each module and `jlink` of the boot JDK make
    `target/nonos_java/jdk` (`lib/modules`, `conf`, `legal`, `release`), and
-   the static launcher is installed as `jdk/bin/java`. The image targets of
+   the static launcher is installed as `jdk/bin/java`. `jlink` is given
+   the options of `vm.options` (`--add-options`), which every run of the
+   image starts with. The image targets of
    OpenJDK are not used: they link every native library as a shared object.
-9. `check-native.sh`, below. A build that fails it is refused.
+10. `check-native.sh`, below. A build that fails it is refused.
 
 ## What is built
 
-HotSpot is the server variant, with the features configure selects for it
-on x86_64: the template interpreter, C1 and C2, the Serial, Parallel, G1,
-Shenandoah, Z and Epsilon collectors, JFR, JVMTI and the management
-services. It is not Zero: HotSpot proper compiles against the NONOS C
-library, so nothing calls for the interpreter-only variant at build time.
+HotSpot is the Zero variant: the bytecode interpreter written in C++, with
+no template interpreter, no C1, no C2 and no JVMCI, and so no machine code
+made at run time. Native methods are called through `ffi_call` of libffi
+(`cpu/zero/interpreterRT_zero.cpp`), and `libffi.a` is linked into
+`bin/java`. Of the collectors, Serial, Parallel, G1, Shenandoah and Epsilon
+are built; Z is not available for Zero, and JFR is off by default for it
+(`make/autoconf/jvm-features.m4`). The fallback linker of `java.lang.foreign` is not built
+(`configure.args`): its upcalls are libffi closures, code written at run
+time.
 
 | Module | Native archives in `bin/java` |
 |---|---|
@@ -105,12 +122,14 @@ them has nothing to bind to. The image has no CDS archive and no class list.
 | `0001-configure-without-desktop-libraries` | configure does not ask for fontconfig, CUPS and ALSA headers that no headless static build reads |
 | `0002-precompiled-header-by-the-cxx-driver` | the HotSpot precompiled header is compiled by the C++ driver: `nonos-cc` has no libc++ headers |
 | `0003-symbols-of-the-static-program` | the VM, libjava and the launcher find entry points in the symbol table of the program (`ProgramSymbols`, over `dl_iterate_phdr` and `DT_HASH`) where OpenJDK used `dlopen(NULL)` and `dlsym`; libjsig is left out |
-| `0004-os-linux-without-a-linux-kernel` | `getcpu` by `syscall()` in place of a jump into the vsyscall page; `<elf.h>` for `<linux/elf-em.h>`; the path of the program from `AT_EXECFN` or `JAVA_HOME` in place of `dladdr` |
+| `0004-os-linux-without-a-linux-kernel` | `getcpu` by `syscall()` in place of a jump into the vsyscall page; `<elf.h>` for `<linux/elf-em.h>`; the path of the program from `AT_EXECFN` or `JAVA_HOME` in place of `dladdr`; commit by `mprotect` inside the reservation (`nonosMemory_linux.cpp`), uncommit in place; no warning for the missing `/proc/self/stat` |
 | `0005-block-size-ioctl-from-the-c-library` | `BLKGETSIZE64` from `<sys/mount.h>`: the sysroot has no kernel headers |
 | `0006-jimage-without-mapping-a-file` | `lib/modules` is read into anonymous memory when `mmap` of a file answers ENODEV |
 | `0007-static-libraries-without-partial-linking` | a static library is an archive of its objects: `nonos-c++` has no relocatable link |
 | `0008-upcall-thread-detach-by-a-thread-key` | a pthread key in place of a `thread_local` with a destructor, which needs `__cxa_thread_atexit_impl` |
 | `0009-natives-without-dlsym` | the launcher and libnio name VM and C library functions outright; libjimage asks the VM for `ZIP_InflateFully` |
+| `0010-code-cache-without-execute` | for Zero the code cache is reserved readable and writable, not executable |
+| `0011-zero-without-faults` | `SafeFetch` reads nothing; OopStorage and `-Xcheck:jni` read without it; no stack guard pages; no safepoint polling page |
 
 ## Linux calls HotSpot and the JDK make by number
 
@@ -122,19 +141,18 @@ refuses one.
 
 | Where | Call | NONOS C library |
 |---|---|---|
-| `os_linux.cpp` `os::Linux::gettid` | `gettid` | answered (`sys.c:718`) |
-| `os_linux.cpp` `sched_getcpu_syscall` | `getcpu` (patch 0004) | answered, processor 0 (`sys.c:821`) |
-| `os_linux.cpp` `numa_syscall_check` | `get_mempolicy` | no case: ENOSYS (`sys.c:830`), NUMA support stays off |
-| `waitBarrier_linux.cpp` | `futex` | answered (`sys.c:775`) |
-| `systemMemoryBarrier_linux.cpp` | `membarrier` | ENOSYS (`sys.c:822`); the VM goes on without it |
-| `gc/z/zSyscall_linux.cpp` | `memfd_create`, `fallocate`, `get_mempolicy` | `memfd_create` and `get_mempolicy` have no case: ENOSYS. Z backs its heap with a memory file and cannot start |
+| `os_linux.cpp` `os::Linux::gettid` | `gettid` | answered (`sys.c:715`) |
+| `os_linux.cpp` `sched_getcpu_syscall` | `getcpu` (patch 0004) | answered, processor 0 (`sys.c:818`) |
+| `os_linux.cpp` `numa_syscall_check` | `get_mempolicy` | no case: ENOSYS (`sys.c:827`), NUMA support stays off |
+| `waitBarrier_linux.cpp` | `futex` | answered (`sys.c:772`) |
+| `systemMemoryBarrier_linux.cpp` | `membarrier` | ENOSYS (`sys.c:819`); the VM goes on without it |
 | `UnixNativeDispatcher.c` `fstatat_wrapper` | `newfstatat` | answered; not reached once `fstatat` is named outright (patch 0009) |
 
-The C library answers by name, among the rest: `sysinfo` (`sys.c:792`),
-from which `sysconf(_SC_PHYS_PAGES)` sizes the heap; `epoll`, `sendfile`
-and `copy_file_range`. With no case and so ENOSYS: `inotify_init` and
-`inotify_add_watch` (the file `WatchService`), `eventfd` (the wakeup of the
-epoll `Selector`), `mincore` (HotSpot reads a failure on the primordial
+The C library answers by name, among the rest: `sysinfo` (`sys.c:789`),
+from which `sysconf(_SC_PHYS_PAGES)` sizes the heap; `epoll`, `eventfd`
+(the wakeup of the epoll `Selector`), `sendfile` and `copy_file_range`.
+With no case and so ENOSYS: `inotify_init` and `inotify_add_watch` (the
+file `WatchService`), `mincore` (HotSpot reads a failure on the primordial
 stack as a page not mapped), and `fgetxattr` and the other attribute calls,
 where a Linux kernel with a file system without attributes answers
 EOPNOTSUPP instead.
@@ -144,13 +162,15 @@ EOPNOTSUPP instead.
 `check-native.sh [out [arch]]` checks a finished build on the build
 machine with `tools/nonos-native-check`, without running it:
 
-1. `objects`: no member of `libjvm.a`, no member of the static archive of
-   any native library and no launcher object traps into the kernel itself;
-2. `program`: the static launcher is a static PIE with no loader and
+1. `libjvm.a` is the one under `variant-zero`: any other variant writes
+   machine code and runs it, and is refused;
+2. `objects`: no member of `libjvm.a`, of `libffi.a`, of the static archive
+   of any native library and no launcher object traps into the kernel itself;
+3. `program`: the static launcher is a static PIE with no loader and
    relative relocations alone, and every function in it that traps is,
    instruction for instruction, the function of that name in the NONOS C
    library; the check first proves on a trapping fixture that it sees one;
-3. `jdk/bin/java` is that launcher, with a `DT_HASH` table and
+4. `jdk/bin/java` is that launcher, with a `DT_HASH` table and
    `JNI_CreateJavaVM`, `JNI_OnLoad_java`, `JIMAGE_Open` and `ZIP_Open`
    exported, which the runtime finds its parts by (patch 0003).
 
@@ -167,44 +187,108 @@ linked as the launcher is, over the stock musl of the release
 found at its own address and no other is; and `test/check-native-test.sh`,
 `check-native.sh` on a build tree made from `test/fixture/` by `nonos-cc`
 (`NONOS_MUSL`, built under WORK when unset): the tree passes, and a
-trapping archive member, a `bin/java` that is not the launcher, a link with
-no `DT_HASH` and a link that exports no name are each refused. These are
-runs on a Linux host.
+trapping archive member, a trapping member of `libffi.a`, a `libjvm.a` of
+the server variant, a `bin/java` that is not the launcher, a link with no
+`DT_HASH` and a link that exports no name are each refused. Then four
+more:
+
+- `libffi.sh`, the pinned libffi built by `nonos-cc` under WORK and its
+  members checked by `tools/nonos-native-check objects`;
+- `test/memory.sh`, the commit of patch 0004 (`nonosMemory_linux.cpp`, taken
+  from the series) linked with the memory calls of the NONOS C library
+  (`do_mmap` and `do_mprotect` of `sys.c`) over a stand-in kernel that maps
+  with the host and refuses as NONOS does: a commit inside one reservation,
+  across two, over a page kept by an uncommit, and for execution;
+- `test/options.sh`, `vm.options` given to `jlink` of the boot JDK as
+  `image.sh` gives it, and each option read back by the VM of that image
+  with its origin `{jimage}`;
+- `test/hotspot.sh`, the pinned HotSpot sources with the series: each file
+  patches 0010 and 0011 change, and each file that includes
+  `safefetch.hpp`, `guardedMemory.hpp` or `oopStorage.inline.hpp` or reads
+  `USE_POLL_BIT_ONLY` or `os::uses_stack_guard_pages`, parsed by g++ with
+  the defines of a Zero build; and the programs of `test/hotspot/`, built
+  on the patched headers: SafeFetch reads nothing, no stack guard pages,
+  `USE_POLL_BIT_ONLY`, and the guard bytes of `-Xcheck:jni` read directly.
+  Each fails with its part of patch 0011 taken back out. OopStorage and the
+  code cache are parsed only, as they run only inside a started VM.
+
+These are runs on a Linux host.
+
 
 ## The booted run
 
 `test/java-test.steps` drives `java -version` and `Hello` (`test/Hello.java`,
 `test/hello.expected`) with `tools/nonos-drive`, on a development image
 whose capsule carries the image. That capsule is not part of this change.
+`java -version` is to name the OpenJDK 64-Bit Zero VM, and Hello to print
+`test/hello.expected`; neither has been seen on NONOS yet.
 
 `test/jtreg-tier1.txt` lists the jtreg tier 1 tests of the pinned release
 that one VM can run: jtreg starts a VM for each test or a pool of agent VMs,
 and NONOS has no `execve`, so the runner that comes with the capsule loads
 each listed class in its one VM and calls `main`. A test that runs a class
 patched into a system module (such as `java.base/java.lang.LookupTest`) is
-left out, as that needs a VM started with `--patch-module`. The rules that
-pick a test are in `tools/nonos_java/tier1.py`; the list is checked against the
-pinned source by `test/host.sh`.
+left out, as that needs a VM started with `--patch-module`. A test that
+names the compilers is left out too, as the Zero VM has neither C1 nor C2:
+the rule `SERVER_VM` of `tools/nonos_java/tier1.py` refuses a test that
+reads `vm.compiler1.enabled`, `vm.compiler2.enabled`, `vm.flavor`,
+`vm.compMode`, `vm.jvmci` or `vm.graal`, or gives `-Xcomp`,
+`TieredCompilation`, `TieredStopAtLevel`, `CompileThreshold`,
+`CompileCommand` or the WhiteBox API, and `tools/nonos_java/test_tier1.py`
+checks it. The 69 tests of the tier 1 directories that name the compilers
+are named at the end of the list, with the count of them that the rule
+alone leaves out, each marked `+`: for the pinned release that count is 0,
+as another rule leaves out each of the 69 as well, so the 73 runs are the
+same with or without the rule. The rule keeps such a test out when no
+other rule does. The list is checked against the pinned source by `test/host.sh`.
+
+## What the Zero VM does instead
+
+NONOS maps no page both writable and executable (the kernel refuses the
+pair, `src/syscall/microkernel/memory/consts.rs`), delivers no fault to a
+signal handler (a touch of an unmapped or protected page ends the process),
+and maps nothing over a mapped page (`do_mmap`, `sys.c:109`, answers
+EEXIST). Each place the Zero sources still met one of these, and what
+answers it (HotSpot paths under `src/hotspot`):
+
+| Place | Needed | Now |
+|---|---|---|
+| The code cache (`share/memory/memoryReserver.cpp`) | executable memory | reserved readable and writable for Zero (patch 0010); Zero runs no code from it |
+| The fallback linker of `java.lang.foreign` | libffi closures, written code | not built (`--disable-fallback-linker`) |
+| libffi static trampolines | a mapping of the library file | not built (`--disable-exec-static-tramp`, `libffi.sh`) |
+| `check_pax` (`os/linux/os_linux.cpp`) | an executable probe | skipped for Zero upstream (`#ifndef ZERO`) |
+| `SafeFetch32`, `SafeFetchN` (`share/runtime/safefetch.hpp`) | the SIGSEGV handler | read nothing and answer the error value (patch 0011) |
+| OopStorage, the JNI handles (`share/gc/shared/oopStorage.cpp`) | `SafeFetch` to find a block | a plain read inside the block; a search of the active blocks for any other address, which `print_containing` (error reports) makes only when the allocation lock is free (patch 0011) |
+| `-Xcheck:jni` guard bytes (`share/memory/guardedMemory.hpp`) | `os::is_readable_range` | read directly (patch 0011) |
+| Stack guard pages | `mprotect` of stack pages, a fault on touch | `os::uses_stack_guard_pages` is false (patch 0011); `ZeroStack::overflow_check` (`cpu/zero/stack_zero.inline.hpp:32`) compares. No flag turns the zones off: `StackRedPages` is at least 1 and `StackYellowPages` at least 2 |
+| Stack banging | a touch below the stack pointer | none: `os::map_stack_shadow_pages` is empty on Linux (`os/linux/os_linux.inline.hpp:53` with patch 0011) |
+| The safepoint polling page (`share/runtime/safepointMechanism.cpp:52`) | a page made unreadable | `USE_POLL_BIT_ONLY` (patch 0011): the thread poll word alone |
+| Implicit null checks | a fault on a null read | only C2 makes them (`share/opto`), not built; the Zero interpreter compares with null, and no flag is set |
+| Commit (`os::pd_commit_memory`) | `mmap(MAP_FIXED)` over the reservation | `mprotect` inside it, which the C library serves for a `PROT_NONE` range (`do_mprotect`, `sys.c:134`), split until each part is one (patch 0004) |
+| Uncommit (`os::pd_uncommit_memory`) | `mmap(MAP_FIXED, PROT_NONE)` | the range is left mapped and is zeroed at the next commit (patch 0004) |
+| The guard of the primordial thread stack | `MAP_FIXED` | not reached: no guard pages are made, and the launcher starts the VM on a new thread (`ContinueInNewThread`, `java.base/unix/native/libjli/java_md.c:714`) |
+| The performance counters file | a shared mapping of a file | `-XX:+PerfDisableSharedMem` in `vm.options`: kept in memory |
+
+`vm.options` holds one flag, `-XX:+PerfDisableSharedMem`.
+
+## What the Zero VM cannot do
+
+- Compile. There is no JIT: every method is interpreted by the C++
+  interpreter all the time, so Java code runs slower than on the server
+  VM, which compiles the methods that run often, and start is slower too.
+- Call native code through `java.lang.foreign`: the fallback linker is not
+  built, and Zero has no other, so a downcall or upcall has no linker to
+  make it.
+- Look at memory it cannot vouch for: `SafeFetch` answers the error value
+  without reading, so error reports, the printing of an address and the
+  stack walk of another thread by a profiler show less than on Linux. A bad
+  pointer given to `-Xcheck:jni` is read and ends the process instead of
+  being reported. The printing of an address that a thread makes while it
+  holds the allocation lock of an OopStorage says nothing of that storage.
+- Give memory back: an uncommit keeps the pages mapped.
+- Run the jtreg tests that need C1 or C2 (above), JFR, or ZGC.
 
 ## What NONOS does not answer
-
-Stops the VM:
-
-- Memory that is written and then executed. HotSpot generates its
-  interpreter, its stubs and all compiled code at run time. The kernel maps
-  no page writable and executable, and the C library changes the
-  protection of no mapped page (`do_mprotect`, `sys.c:134`, serves only a
-  range mapped `PROT_NONE`).
-- A fault delivered as a signal. HotSpot sets handlers for SIGSEGV, SIGBUS,
-  SIGFPE and SIGILL and takes faults on purpose: `SafeFetch`, implicit null
-  checks, the safepoint poll page, stack guard pages.
-- Reserve, then commit. HotSpot reserves the heap, the code cache and the
-  class space with `mmap(PROT_NONE)` and commits and uncommits pieces with
-  `mmap(MAP_FIXED)` over the reservation (`os::pd_commit_memory`,
-  `os::pd_uncommit_memory`). The C library refuses a fixed mapping over
-  mapped memory with EEXIST (`do_mmap`, `sys.c:109`). It does serve
-  `mprotect` on a `PROT_NONE` range, so commit by `mprotect` is a port of
-  `os_linux.cpp`, not a missing call.
 
 Missing, and worked around or degraded:
 
@@ -212,31 +296,34 @@ Missing, and worked around or degraded:
   and 0009 replace every use that reaches the program itself. The JDWP
   agent loads its transport with `dlopen` (`linker_md.c`): not reached.
 - `mmap` of a file: ENODEV (`sys.c:117`). The image index is read instead
-  (patch 0006), and the VM goes on without its shared performance counters
-  file (`hsperfdata`).
+  (patch 0006), and the performance counters stay in memory (`vm.options`).
 - `AT_EXECFN` and `/proc/self/exe`: the NONOS start code passes neither
   (`userland/nonos_musl/overlay/crt/crt1.c`), so `JAVA_HOME` names the image.
 - `/proc` and `/sys`: none. HotSpot reads `/proc/meminfo`, `/proc/cpuinfo`,
   the cgroup files and the transparent huge page settings, and goes on
   without each.
-- `fork`, `vfork`, `clone` by number and `execve`: ENOSYS (`sys.c:828`).
+- `fork`, `vfork`, `clone` by number and `execve`: ENOSYS (`sys.c:822`).
   `ProcessBuilder`, jtreg and every tool that starts a second VM need them.
+- The `PROT_NONE` ranges the C library serves `mprotect` in: at most 256
+  (`NONE_MAX`, `sys.c:64`), and two side by side are not merged. Once the
+  table is full a new reservation is mapped but not recorded (`none_add`),
+  so its commit is not served: the commit of patch 0004 splits it down to
+  pages, takes each for one kept by an uncommit and writes zeros to it,
+  and the write to the read-only page ends the process. A commit in the
+  middle of a range adds a range for the part above, so the table fills
+  faster than reservations are made.
 
 ## Stages after this one
 
 1. The build on the build runner: `build.sh`, then `check-native.sh`.
-2. Executable memory, a kernel decision and a design before any code:
-   either a call that turns a written mapping into an executable one, or a
-   pair of views of the same frames, one writable and one executable.
-   HotSpot already brackets every write to generated code for macOS on
-   aarch64 (`ThreadWXEnable`), the place a NONOS port would start. Without
-   either, only the Zero variant can run: `--with-jvm-variants=zero`, with
-   libffi built for NONOS as `userland/nonos_cpython/build.sh` builds it.
-3. Faults to a handler, or a VM that takes none: explicit null checks, a
-   safepoint poll that reads a flag, stack overflow checks by comparison.
-4. `os_linux.cpp` memory on what the C library serves: commit and uncommit
-   by `mprotect` inside the `PROT_NONE` reservation.
-5. A capsule that packs `jdk/`, `hello.jar` and the tier 1 runner, for
+2. A capsule that packs `jdk/`, `hello.jar` and the tier 1 runner, for
    `test/java-test.steps` and the listed tests.
-6. aarch64: a boot JDK and configure target for `aarch64-unknown-linux-musl`;
+3. Uncommit that gives frames back: a kernel call that turns a mapped
+   range back into a reservation in place.
+4. The server VM, which needs executable memory: a kernel decision and a
+   design before any code, either a call that turns a written mapping into
+   an executable one, or a pair of views of the same frames. HotSpot
+   already brackets every write to generated code for macOS on aarch64
+   (`ThreadWXEnable`), the place that port would start.
+5. aarch64: a boot JDK and configure target for `aarch64-unknown-linux-musl`;
    `tools/nonos-native-check` already reads `svc`.

@@ -9,7 +9,14 @@ BUILD_CC=@BUILD_CC@
 BUILD_CXX=@BUILD_CXX@
 --with-boot-jdk=@BOOT@
 --with-build-jdk=@BOOT@
---with-jvm-variants=server
+# Zero: the interpreter in C++, with no code generated at run time, so the
+# VM needs no memory both written and executed (README.md). It calls native
+# methods through libffi, built by libffi.sh into @LIBFFI@.
+--with-jvm-variants=zero
+--with-libffi=@LIBFFI@
+# The fallback linker of java.lang.foreign makes its upcalls with libffi
+# closures, which need memory both written and executed: not built.
+--disable-fallback-linker
 --enable-headless-only
 --with-debug-level=release
 --with-native-debug-symbols=none

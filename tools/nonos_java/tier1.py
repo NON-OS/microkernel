@@ -29,6 +29,11 @@ and no child process. Each kept test gives one line:
     run PATH CLASS [ARG...]
 
 once for each @run, in the order of the file. Tests come sorted by path.
+The VM on NONOS is Zero, with neither C1 nor C2: a test that names them
+(SERVER_VM: a compiler flag, a @requires on vm.compiler2.enabled,
+vm.compMode or vm.flavor, the WhiteBox API) is left out whatever else it
+says. The list ends with their paths as comments, a + on each that no
+other rule leaves out.
 
     python3 -m nonos_java.tier1 [--cache DIR] > userland/nonos_java/test/jtreg-tier1.txt
 """
@@ -49,12 +54,15 @@ DIRS = ("java/lang/", "java/util/", "java/math/", "java/nio/Buffer/")
 LEFT_OUT = ("java/lang/management/", "java/lang/instrument/")
 REFUSED = re.compile(r"@library|@requires|@modules|@enablePreview|@build|@compile|loadLibrary|ProcessBuilder|ProcessTools"
                      r"|Runtime\.getRuntime\(\)\.exec|ProcessHandle|/native\b")
+SERVER_VM = re.compile(r"vm\.compiler[12]\.enabled|vm\.flavor|vm\.compMode|vm\.jvmci|vm\.graal|-Xcomp\b"
+                       r"|TieredCompilation|TieredStopAtLevel|CompileThreshold|CompileCommand|WhiteBox")
 RUN = re.compile(r"^\s*\*?\s*@run\s+(\S+)(.*)$", re.MULTILINE)
 
 
-def runs(text):
-    """The `run` lines of one test file, or None when it is not kept."""
-    if "@test" not in text or REFUSED.search(text):
+def runs(text, server=True):
+    """The `run` lines of one test file, or None when it is not kept; with
+    `server` false, by every rule but SERVER_VM."""
+    if "@test" not in text or REFUSED.search(text) or (server and SERVER_VM.search(text)):
         return None
     found = RUN.findall(text)
     if not found or any(mode != "main" for mode, _ in found):
@@ -68,11 +76,13 @@ def runs(text):
     return out
 
 
-def tests(tarball, name):
-    """`run PATH CLASS ARG...` lines of every kept test of `tarball`: tests
-    sorted by path, the runs of one test in the order of its file."""
+def scan(tarball, name):
+    """(runs, server, alone): the `run PATH CLASS ARG...` lines of every
+    kept test of `tarball` (sorted by path, the runs of one test in the
+    order of its file), the sorted paths of the tests of DIRS that name the
+    compilers (SERVER_VM), and those that SERVER_VM alone leaves out."""
     root = f"{name}/test/jdk/"
-    kept = []
+    kept, server, alone = [], [], []
     with tarfile.open(tarball) as t:
         for m in t:
             if not (m.isfile() and m.name.startswith(root) and m.name.endswith(".java")):
@@ -81,11 +91,16 @@ def tests(tarball, name):
             if not path.startswith(DIRS) or path.startswith(LEFT_OUT):
                 continue
             with t.extractfile(m) as f:
-                found = runs(f.read().decode("utf-8", "replace"))
+                text = f.read().decode("utf-8", "replace")
+            if "@test" in text and SERVER_VM.search(text):
+                server.append(path)
+                if runs(text, server=False):
+                    alone.append(path)
+            found = runs(text)
             if found:
                 kept.append((path, found))
     kept.sort(key=lambda test: test[0])
-    return [" ".join(["run", path, *words]) for path, found in kept for words in found]
+    return [" ".join(["run", path, *words]) for path, found in kept for words in found], sorted(server), sorted(alone)
 
 
 def main(argv=None):
@@ -94,11 +109,15 @@ def main(argv=None):
     a = ap.parse_args(argv)
     os.makedirs(a.cache, exist_ok=True)
     tarball = fetch(a.cache, pins.SRC_TARBALL, pins.SRC_URL, pins.SRC_SHA256)
-    lines = tests(tarball, pins.SRC_NAME)
+    lines, server, alone = scan(tarball, pins.SRC_NAME)
     print(f"# jtreg tier 1 of {pins.SRC_NAME} that one VM can run: python3 -m nonos_java.tier1")
     print(f"# {len(lines)} runs. Format and rules: tools/nonos_java/tier1.py")
     for line in lines:
         print(line)
+    print(f"# {len(server)} tests name the compilers (SERVER_VM), and Zero has neither C1 nor C2;"
+          f" {len(alone)} of them are left out by that rule alone (+), the rest by another rule too:")
+    for path in server:
+        print(f"#   {path}{' +' if path in alone else ''}")
     return 0
 
 
