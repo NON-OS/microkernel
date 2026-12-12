@@ -8,7 +8,8 @@
 # line is the one template/Makefile.in gives $(PROGRAM), with runner.o and
 # pack.o in the place of main.o. Nothing of the CRuby tree is made again.
 # RUBY_TEST_DIR holds ruby-test.pack and receives the objects and the
-# program.
+# program. EXTOBJS, EXTLIBS and EXTLDFLAGS are the ones of exts.mk, handed
+# over by build.sh, with the encodings ($(ENCOBJS)) after the extensions.
 
 RUBY_TEST_SUITE := $(dir $(lastword $(MAKEFILE_LIST)))
 RUBY_TEST_OBJS := $(RUBY_TEST_DIR)/runner.$(OBJEXT) $(RUBY_TEST_DIR)/pack.$(OBJEXT)

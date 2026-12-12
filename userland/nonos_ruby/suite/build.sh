@@ -37,7 +37,15 @@ mkdir -p "$T" "$OUT/bin"
 (cd "$ROOT/tools" && python3 -m nonos_ruby.pack "$T/ruby-test.pack" \
 	--src "$OUT/src" --suite "$HERE" --lib "${LIBS[0]}")
 rm -f "$T/ruby-test" "$T"/*.o
-make -C "$OUT/build" -f GNUmakefile -f "$HERE/ruby-test.mk" RUBY_TEST_DIR="$T" "$T/ruby-test"
+# The extensions and encodings are linked in as they are in `ruby`: the top
+# makefiles leave EXTOBJS, EXTLIBS and EXTLDFLAGS empty, ext/extmk.rb writes
+# them into exts.mk, and common.mk hands the link the encodings as
+# EXTENCS=$(ENCOBJS). They are read from exts.mk and handed on the same way.
+ext() { make -s --no-print-directory -C "$OUT/build" -f exts.mk --eval "nonos-ext: ; @echo \$($1)" nonos-ext; }
+EXTOBJS="$(ext EXTOBJS)"
+case " $EXTOBJS " in *" ext/extinit.o "*) ;; *) fail "exts.mk of $OUT names no ext/extinit.o" ;; esac
+make -C "$OUT/build" -f GNUmakefile -f "$HERE/ruby-test.mk" RUBY_TEST_DIR="$T" \
+	EXTOBJS="$EXTOBJS \$(ENCOBJS)" EXTLIBS="$(ext EXTLIBS)" EXTLDFLAGS="$(ext EXTLDFLAGS)" "$T/ruby-test"
 
 readelf -h "$T/ruby-test" | grep -q 'DYN (Position-Independent' || fail "ruby-test is not a PIE"
 readelf -h "$T/ruby-test" | grep -q "Machine:.*$MACHINE" || fail "ruby-test is built for another machine"
