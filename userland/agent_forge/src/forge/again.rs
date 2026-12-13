@@ -19,7 +19,7 @@
 //! last change did not reach the cause of the error is all the forge can add
 //! without reading the code for it.
 
-use super::absent::absent;
+use super::absent::{absent, keyed};
 use super::applied::Applied;
 use super::closed::closed;
 use super::handler::fresh;
@@ -53,10 +53,10 @@ pub fn red(
     let (shut, zero, deep) = (closed(change), unread(change), nested(change, report));
     let (lone, gone, anew) = (unimported(change, report), absent(change, report), fresh(change));
     let (said, joined) = (printed(change, report), elsewhere(change, report));
-    let refused = applied.outside();
-    let missed = applied.told();
+    let keys = keyed(change, report);
+    let (refused, missed) = (applied.outside(), applied.told());
     format!(
-        "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{hidden}{shut}{zero}{deep}{lone}{gone}{joined}{anew}{kept}{said}{bash}",
+        "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{hidden}{shut}{zero}{deep}{lone}{gone}{joined}{keys}{anew}{kept}{said}{bash}",
         written(change)
     )
 }
