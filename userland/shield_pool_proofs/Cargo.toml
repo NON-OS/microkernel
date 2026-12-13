@@ -20,6 +20,6 @@ path = "src/lib.rs"
 shielded-pool-core = { git = "https://github.com/NON-OS/shielded-pool.git", rev = "80b986d436cfc2f007ff6f1dec1594281e900543" }
 
 [dev-dependencies]
-serde_json = "=1.0.151"
+serde_json = "=1.0.157"
 sha2 = "=0.10.9"
 
