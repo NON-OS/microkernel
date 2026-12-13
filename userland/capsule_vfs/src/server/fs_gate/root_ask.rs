@@ -13,12 +13,16 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
 //! The kernel's answer to which tree a sender is held to (MkFileRoot), and
-//! whether a request stays inside it (rooted.rs).
+//! whether a request stays inside it (rooted.rs) and inside the tool tree
+//! it names (tool_tree.rs).
+
+use alloc::string::String;
 
 use nonos_libc::mk_file_root;
 
-use super::{normalize, rooted, Request};
+use super::{normalize, rooted, tool_tree, Request};
 
 /// The longest file root the kernel hands out (MkProcSpawn's local form).
 const ROOT_MAX: usize = 4096;
@@ -31,28 +35,50 @@ const ERANGE: i64 = -34;
 /// is asked for each request, just after it is received, as it is for the
 /// sender's caps: a sender it has no live process for is refused, never read
 /// as one the whole store is open to. The kernel's own client (0) is held to
-/// no root.
+/// no root here; tool_held holds it to the root of the pid it names.
 pub(super) fn held(req: &Request<'_>, sender_pid: u32) -> bool {
     if sender_pid == 0 {
         return true;
     }
     let rest = req.payload.get(4..).unwrap_or(&[]);
-    let within = |buf: &[u8], n: usize| match buf.get(..n).map(core::str::from_utf8) {
-        Some(Ok(root)) => rooted::within(req.op, rest, root, normalize),
-        _ => false,
-    };
+    match with_root(sender_pid, |root| root.map(|r| rooted::within(req.op, rest, r, normalize))) {
+        Some(None) => true,
+        Some(Some(within)) => within,
+        None => false,
+    }
+}
+
+/// Whether `req` names no path in a tool tree its caller may not reach: the
+/// sender, or for the kernel client (0) the pid it names (reach.rs
+/// `caller_of`), each held to the root the kernel answers for that pid. A
+/// caller with no root, pid 0 itself and a pid with no live process reach
+/// no tool tree.
+pub(super) fn tool_held(req: &Request<'_>, sender_pid: u32) -> bool {
+    tool_tree::tool_served(req.op, req.payload, sender_pid, normalize, |pid| {
+        with_root(pid, |root| root.map(String::from)).flatten()
+    })
+}
+
+/// `with` applied to the file root of `pid`, None when the kernel holds it
+/// to none, or None in place of an answer when the kernel cannot say.
+fn with_root<T>(pid: u32, with: impl FnOnce(Option<&str>) -> T) -> Option<T> {
     // Most roots fit on the stack; the rare long one is asked again.
     let mut short = [0u8; ROOT_SHORT];
-    match mk_file_root(sender_pid, &mut short) {
-        Ok(None) => true,
-        Ok(Some(n)) => within(&short, n),
+    match mk_file_root(pid, &mut short) {
+        Ok(None) => Some(with(None)),
+        Ok(Some(n)) => read(&short, n).map(|root| with(Some(root))),
         Err(ERANGE) => {
             let mut long = alloc::vec![0u8; ROOT_MAX];
-            match mk_file_root(sender_pid, &mut long) {
-                Ok(Some(n)) => within(&long, n),
-                _ => false,
+            match mk_file_root(pid, &mut long) {
+                Ok(Some(n)) => read(&long, n).map(|root| with(Some(root))),
+                _ => None,
             }
         }
-        Err(_) => false,
+        Err(_) => None,
     }
+}
+
+/// The first `n` bytes of `buf` as text, None when they are not.
+fn read(buf: &[u8], n: usize) -> Option<&str> {
+    buf.get(..n).and_then(|b| core::str::from_utf8(b).ok())
 }

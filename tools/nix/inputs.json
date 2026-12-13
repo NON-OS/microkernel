@@ -7829,6 +7829,7 @@
    "userland/capsule_vfs/src/server/fs_gate.rs",
    "userland/capsule_vfs/src/server/handlers/dirstat.rs",
    "userland/capsule_vfs/src/server/handlers/journal.rs",
+   "userland/capsule_vfs/src/server/handlers/list.rs",
    "userland/capsule_vfs/src/server/handlers/mkdir.rs",
    "userland/capsule_vfs/src/server/handlers/path",
    "userland/capsule_vfs/src/server/handlers/persist_rule.rs",

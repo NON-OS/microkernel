@@ -32,6 +32,7 @@ mod root_ask;
 mod rooted;
 mod rule;
 mod scope;
+mod tool_tree;
 
 use alloc::vec::Vec;
 
@@ -87,6 +88,16 @@ pub fn owned_refusal(req: &Request<'_>, sender_pid: u32) -> Option<Vec<u8>> {
             owned::owns(tree, caller, service_owner)
         })
     {
+        return None;
+    }
+    Some(encode_response(req.op, req.flags, req.request_id, ENOENT, &[]))
+}
+
+/// The reply that refuses `req` because it names a path in a tool tree its
+/// caller is not rooted in, or outside that root (tool_tree.rs), or None.
+/// ENOENT, as for an owned tree: a run is not told to a stranger.
+pub fn tool_refusal(req: &Request<'_>, sender_pid: u32) -> Option<Vec<u8>> {
+    if root_ask::tool_held(req, sender_pid) {
         return None;
     }
     Some(encode_response(req.op, req.flags, req.request_id, ENOENT, &[]))

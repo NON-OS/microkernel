@@ -62,7 +62,10 @@ when something is stored beneath it, as a listing shows it. mkdir makes the
 missing parents only when its flags byte carries `MKDIR_PARENTS`. stat
 answers an inode number, fixed for the life of the file, and the permission bits;
 chmod keeps them, and an open with `O_WRITE` or a truncate of a file without
-its owner-write bit is refused with `EACCES`.
+its owner-write bit is refused with `EACCES`. list names a directory: its
+prefix is normalized as any other path, `EINVAL` when it climbs through
+`..`, and answers every name below that directory by whole component, so
+`/docs` lists no name of `/docs2`, nor a run named `.1` one of `.10`.
 
 ## Authority
 
@@ -84,6 +87,13 @@ ForeignExec, which only capsule_linux holds; any path a request names is
 normalized and asked about first, and a copy or removal of the root is held
 off them too. no listing outside those trees, no search and no recent-files
 journal shows a name inside them (`src/server/fs_gate/guard.rs`).
+
+the tool trees, `/tmp/cc` and `/tmp/rustc`, have no owner: a path in one is
+served only to a caller the kernel roots inside that tree, and only inside
+that root, and the client of the kernel only for a path inside the root of
+the pid it names; every other caller is told the path does not exist
+(`src/server/fs_gate/tool_tree.rs`). vfs makes both at seed, and no walk
+that starts outside one shows it.
 
 ## Privacy and persistence
 

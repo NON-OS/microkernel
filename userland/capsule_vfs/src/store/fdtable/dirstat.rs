@@ -17,12 +17,12 @@
 use super::types::Store;
 
 // A path is under `prefix` only if `prefix` is a full path segment of it, not
-// merely a string prefix: `/docs` must not match a sibling like `/docs2/x`.
-fn in_subtree(name: &str, prefix: &str) -> bool {
-    if !name.starts_with(prefix) || name.len() == prefix.len() {
-        return false;
-    }
-    prefix == "/" || name.as_bytes()[prefix.len()] == b'/'
+// merely a string prefix: `/docs` must not match a sibling like `/docs2/x`,
+// nor a run named `.1` one named `.10`. A trailing `/` names the same
+// directory, and the directory itself is not below it (query.rs `list`).
+pub(super) fn in_subtree(name: &str, prefix: &str) -> bool {
+    let dir = prefix.trim_end_matches('/');
+    name.strip_prefix(dir).is_some_and(|rest| rest.len() > 1 && rest.starts_with('/'))
 }
 
 impl Store {

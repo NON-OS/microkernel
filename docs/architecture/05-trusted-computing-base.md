@@ -68,4 +68,4 @@ Three mechanisms, all enforced by the kernel, turn "trusted" into a statement a 
 
 ## Today, for comparison
 
-Today every component in the table above is either ring 0 (init, the verifier, the loader, the device policy, the TPM driver, the volume, the name service) or relies on asking ring 0 about a pid capability word (vfs through `mk_cap_check`, [`userland/capsule_vfs/src/server/fs_gate.rs:50`](../../userland/capsule_vfs/src/server/fs_gate.rs#L50 "mk_cap_check")). The TCB for every property is therefore the whole kernel, 349,816 compiled lines, plus the service in question.
+Today every component in the table above is either ring 0 (init, the verifier, the loader, the device policy, the TPM driver, the volume, the name service) or relies on asking ring 0 about a pid capability word (vfs through `mk_cap_check`, [`userland/capsule_vfs/src/server/fs_gate.rs:51`](../../userland/capsule_vfs/src/server/fs_gate.rs#L51 "mk_cap_check")). The TCB for every property is therefore the whole kernel, 349,816 compiled lines, plus the service in question.

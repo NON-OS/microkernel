@@ -1,18 +1,26 @@
 # ADR 0006, plan: the tool trees and the tool side of a run
 
-Part of the [plan](0006-clang-lld-image-bound-plan.md) of ADR 0006. Design
-only; nothing here is built. Unit 6 is trust path; unit 7 is not, save its
-self-test entry.
+Part of the [plan](0006-clang-lld-image-bound-plan.md) of ADR 0006. Unit
+6, trust path, built in the files the
+[tree tests](0006-clang-lld-image-bound-plan-tree-tests.md) page cites by
+line, with its tests and reverts. Unit 7 is design only and not trust
+path, save its self-test entry. Built is not booted.
 
 ## Unit 6: the tool trees of vfs and the names check (T1)
 
 The owner of an owned tree is whoever holds its name when vfs asks
-([`owned.rs:28`](../userland/capsule_vfs/src/server/fs_gate/owned.rs#L28 "owns"),
-[`fs_gate.rs:97`](../userland/capsule_vfs/src/server/fs_gate.rs#L97 "service_owner")),
-sender 0 is held to no root
-([`root_ask.rs:36`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L36 "sender_pid == 0")),
-and a sender with no root reaches the whole store
-([`root_ask.rs:47`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L47 "Ok(None) => true")).
+([`owned.rs:31`](../userland/capsule_vfs/src/server/fs_gate/owned.rs#L31 "owns"),
+[`fs_gate.rs:108`](../userland/capsule_vfs/src/server/fs_gate.rs#L108 "service_owner")).
+Outside the tool trees, sender 0 is held to no root
+([`root_ask.rs:40`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L40 "sender_pid == 0")),
+and a sender with no root reaches the rest of the store
+([`root_ask.rs:45`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L45 "Some(None) => true")).
+Inside them, since this unit, sender 0 is held to the root of the pid it
+names, pid 0 to none
+([`tool_tree.rs:51`](../userland/capsule_vfs/src/server/fs_gate/tool_tree.rs#L51 "caller == 0")),
+and a sender with no root gets ENOENT
+([`tool_tree.rs:86`](../userland/capsule_vfs/src/server/fs_gate/tool_tree.rs#L86 "let Some(root) = root()")).
+The items below are the plan as accepted.
 
 - `TOOL_TREES` of vfs, `/tmp/cc` and `/tmp/rustc`, a constant with no
   feature in a new `tool_trees.rs` under `userland/capsule_vfs/src/store/owned/`,
@@ -32,7 +40,7 @@ and a sender with no root reaches the whole store
   ([`spawn.rs:42`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs#L42 "names::check"))
   refuses, EPERM, the service and reply names the kernel `TOOL_TREES`
   holds, in
-  [`names.rs:29`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/names.rs#L29 "check"),
+  [`names.rs:33`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/names.rs#L33 "check"),
   on every build. `test_cc_test_unregistered.py` (unit 5) then records
   EPERM for its start (amendment A5).
 - Files: `tool_trees.rs` (new) and `mod.rs` under

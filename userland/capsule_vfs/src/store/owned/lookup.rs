@@ -17,7 +17,7 @@
 //! Which owned tree a path is in, holds or is hidden by.
 
 use super::super::guarded::guarded;
-use super::{Tree, OWNED};
+use super::{tool_tree_of, Tree, OWNED};
 
 /// The tree the normalized `path` is in, if any.
 pub fn tree_of(path: &str) -> Option<&'static Tree> {
@@ -37,7 +37,8 @@ pub fn holds_owned(path: &str) -> bool {
 }
 
 /// Whether the normalized `path` is in a tree a walk leaves out unless it
-/// starts inside that tree: a guarded tree (guarded.rs) or an owned one.
+/// starts inside that tree: a guarded tree (guarded.rs), an owned one or a
+/// tool tree (tool_trees.rs).
 pub fn hidden(path: &str) -> bool {
-    guarded(path) || tree_of(path).is_some()
+    guarded(path) || tree_of(path).is_some() || tool_tree_of(path).is_some()
 }

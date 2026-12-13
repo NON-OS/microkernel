@@ -16,8 +16,8 @@ time, each with its tests.
 
 **T1, major: the owner of a tool tree is whoever holds its name.** Holds.
 The owner check asks the registry for the name and port afresh each time
-([`owned.rs:28`](../userland/capsule_vfs/src/server/fs_gate/owned.rs#L28 "owns"),
-[`fs_gate.rs:97`](../userland/capsule_vfs/src/server/fs_gate.rs#L97 "service_owner")).
+([`owned.rs:31`](../userland/capsule_vfs/src/server/fs_gate/owned.rs#L31 "owns"),
+[`fs_gate.rs:108`](../userland/capsule_vfs/src/server/fs_gate.rs#L108 "service_owner")).
 A signed-form child takes the first free service slot of its manifest
 ([`child.rs:41`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L41 "slot::free")),
 the name rule lets a program of the namespace take `tool.cc-test`
@@ -35,7 +35,7 @@ the next run of the person uses it. No escalation, but the claims of
 attribution and consent fail. Response: a tool tree has no owner clause;
 the kernel client (0) is held to the root of the pid it acts for, since
 vfs exempts sender 0 from the root check
-([`root_ask.rs:36`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L36 "sender_pid == 0"));
+([`root_ask.rs:40`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L40 "sender_pid == 0"));
 the names check of the signed form refuses the names of a tool tree, so
 a copy cannot hold the endpoint the registered tool needs; and the tool
 makes its run directory by an exclusive create and ends on EEXIST (root
