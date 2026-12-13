@@ -26,6 +26,7 @@ use super::handler::fresh;
 use super::nested::nested;
 use super::port::unread;
 use super::posix::bashisms;
+use super::printed::printed;
 use super::raiser::raiser;
 use super::rebound::rebound;
 use super::shadow::shadows;
@@ -51,10 +52,11 @@ pub fn red(
     let (hidden, bash, kept) = (shadows(change), bashisms(change), rebound(change));
     let (shut, zero, deep) = (closed(change), unread(change), nested(change, report));
     let (lone, gone, anew) = (unimported(change, report), absent(change, report), fresh(change));
+    let said = printed(change, report);
     let refused = applied.outside();
     let missed = applied.told();
     format!(
-        "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{hidden}{shut}{zero}{deep}{lone}{gone}{anew}{kept}{bash}",
+        "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{hidden}{shut}{zero}{deep}{lone}{gone}{anew}{kept}{said}{bash}",
         written(change)
     )
 }

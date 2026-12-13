@@ -78,6 +78,7 @@ mod plan_unfold_tests;
 mod port_tests;
 mod posix_clean_tests;
 mod posix_tests;
+mod printed_tests;
 mod progress_tests;
 mod pytest_diff_tests;
 mod raised_tests;
