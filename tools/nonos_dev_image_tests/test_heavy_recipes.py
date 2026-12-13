@@ -16,7 +16,9 @@
 """The recipes of the heavy development tools as a Nix build runs them: no
 assignment over a compiler variable the build environment exports, the host
 C compiler a Nix build can link with, the object merge of GHC named by
-path, and no read of a file a later build step writes."""
+path, no read of a file a later build step writes, and no unpacked script
+started by its own first line, which names /usr/bin/env, absent in a Nix
+build."""
 
 import re
 import unittest
@@ -59,6 +61,11 @@ class HeavyRecipes(unittest.TestCase):
         build = read("userland/nonos_haskell/build.sh")
         self.assertNotIn("ghc-internal/ghc-internal.cabal\"", build)
         self.assertIn('"$B/hadrian/cfg/system.config"', build)
+
+    def test_kotlinc_runs_under_bash_not_its_first_line(self):
+        build = read("userland/nonos_kotlin/build.sh")
+        self.assertIn('bash "$KOTLINC/bin/kotlinc"', build)
+        self.assertIsNone(re.search(r'(?m)^[^#]*[^h] "\$KOTLINC/bin/kotlinc"', build))
 
 
 if __name__ == "__main__":
