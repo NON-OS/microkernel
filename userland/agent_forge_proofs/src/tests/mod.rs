@@ -52,6 +52,7 @@ mod handler_tests;
 mod hang_tests;
 mod heat_tests;
 mod hunkless_tests;
+mod items_tests;
 mod judge_tests;
 mod jury_run_tests;
 mod kept_tests;
