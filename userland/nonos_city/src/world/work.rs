@@ -68,7 +68,28 @@ pub struct Crew {
     /// The last review it gave or got: 0 approve, 1 reject, 2 none.
     pub review: Option<(u8, String)>,
     pub refused: u32,
+    /// What its answers cost: the tokens and wall time of the spend that
+    /// followed each of them.
+    pub tokens: u64,
+    pub wall_ms: u64,
 }
+
+/// One test case as the run reported it, in the order it ran.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Case {
+    pub task: u32,
+    pub sealed: bool,
+    /// 0 fail, 1 pass, 2 not run.
+    pub result: u8,
+    pub duration_ms: u32,
+    pub name: String,
+}
+
+/// The most lines of the story the city keeps, its latest.
+pub const STORY_KEPT: usize = 48;
+
+/// The most test cases the city keeps, its latest.
+pub const CASES_KEPT: usize = 64;
 
 /// What a task has cost so far.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -87,4 +108,11 @@ pub struct Work {
     /// Lines the landed changes added and removed, all told.
     pub added: u64,
     pub removed: u64,
+    pub cases: alloc::vec::Vec<Case>,
+    /// The agent that spoke last, whom the next spend is charged to.
+    pub last_said: Option<u16>,
+    /// The agent that spoke last, kept: whose words the view follows.
+    pub speaker: Option<u16>,
+    /// What happened, a line a step, with the moment of each.
+    pub story: alloc::vec::Vec<(u64, String)>,
 }

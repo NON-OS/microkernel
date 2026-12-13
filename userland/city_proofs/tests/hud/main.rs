@@ -36,6 +36,7 @@ mod scaled;
 mod shots;
 mod street;
 mod timeline;
+mod work;
 #[path = "../../../theme_proofs/src/wcag.rs"]
 mod wcag;
 

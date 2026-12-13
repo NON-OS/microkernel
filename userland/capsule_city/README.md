@@ -21,8 +21,14 @@ A `no_std` application on `nonos_app_skeleton`. `src/main.rs` calls
 - `src/city/clock.rs`: log time is monotonic milliseconds since the log
   opened. The header holds the wall-clock moment it opened. The log id
   comes from `crypto_random`.
-- `src/city/mode.rs`: four modes.
-  - **Watch**: the city as it happens.
+- `src/city/mode.rs`: five modes.
+  - **Work**, on W, the mode the City opens on: the agents at work, in
+    plain words. The goal, the five steps (plan, write code, test, review,
+    ship) with the one happening now lit, a card per agent with its model,
+    what it is doing and what its answers cost, the code it wrote, every
+    test case with its result, the words of the reviewer, the story of the
+    run, and one sentence of what is happening now (`src/city/hud/work`).
+  - **Watch**, on Q: the city as it happens.
   - **Command**: the user picks an agent with Up and Down, and H halts it
     or sets it back to its task. Each act is a `command` record in the log.
   - **Spectate**: cities visited over Nym, read-only.
@@ -81,6 +87,7 @@ A `no_std` application on `nonos_app_skeleton`. `src/main.rs` calls
     read-only.
 - `src/city/hud`: glass panels.
   - The mode chips.
+  - The view of agents at work, over the city it hides.
   - The city in numbers (`nonos_city::Stats`).
   - The agents panel in Command.
   - In Street: the walking keys and what the hand of the user can do where

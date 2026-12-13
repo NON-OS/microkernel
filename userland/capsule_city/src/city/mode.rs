@@ -13,13 +13,11 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The four ways to play and the keys that move between them. Watch: one prompt, hands off, the
-//! city as it happens. Command: the user at the town hall, choosing an agent and halting or
-//! resuming it. Spectate: walking the city of another person, read-only. Street: the user on foot among
-//! the agents, where the walking keys are those of the feet, Tab goes to the next agent, and H, Y and N
-//! work as in Command once the user has walked up to the agent or onto the plaza of the hall. In every
-//! mode the keys rewind of the time slider, play back and fork, and R lists the recordings. Z stills the
-//! decoration, or lets Motion move it again.
+//! The ways to play and the keys between them. Work: the agents at work, their code, tests and
+//! review. Watch: the city as it happens. Command: the user at the town hall, halting or resuming an
+//! agent. Spectate: the city of another person, read-only. Street: on foot among the agents, Tab to
+//! the next one, H, Y and N as in Command once near. In every mode the time slider keys rewind, play
+//! and fork, R lists the recordings, and Z stills the decoration.
 
 use nonos_app_skeleton::{
     KEY_DOWN, KEY_END, KEY_ENTER, KEY_ESC, KEY_LEFT, KEY_RIGHT, KEY_TAB, KEY_UP,
@@ -27,6 +25,7 @@ use nonos_app_skeleton::{
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
+    Work,
     Watch,
     Command,
     Spectate,
@@ -43,8 +42,7 @@ pub enum Action {
     Theme,
     /// Bring the neon view one step closer (true) or farther.
     Zoom(bool),
-    /// Move the pick by this many places: the recording picked while the
-    /// list is open, else the agent picked in Command.
+    /// Move the pick: the recording while the list is open, else the agent.
     Pick(i32),
     /// Open or close the list of recordings, and open the one picked.
     Recordings,
@@ -79,8 +77,7 @@ pub enum Action {
     Still,
 }
 
-/// Whether the hand of the user reaches the agents and the hall: from the hall
-/// itself in Command, or on foot in Street when they stand close enough.
+/// Whether the hand of the user reaches the agents and the hall (Command, Street).
 fn hands(mode: Mode) -> bool {
     matches!(mode, Mode::Command | Mode::Street)
 }
@@ -92,7 +89,8 @@ pub fn on_key(mode: Mode, code: u32) -> Action {
     let letter = char::from_u32(code).map(|c| c.to_ascii_lowercase());
     match (code, letter) {
         (KEY_ESC, _) => Action::Close,
-        (_, Some('w')) => Action::Switch(Mode::Watch),
+        (_, Some('w')) => Action::Switch(Mode::Work),
+        (_, Some('q')) => Action::Switch(Mode::Watch),
         (_, Some('c')) => Action::Switch(Mode::Command),
         (_, Some('s')) => Action::Switch(Mode::Spectate),
         (_, Some('e')) if mode == Mode::Street => Action::Switch(Mode::Watch),

@@ -62,7 +62,7 @@ pub struct Slider<'a> {
 impl Hud {
     pub fn new() -> Hud {
         Hud {
-            mode: Mode::Watch,
+            mode: Mode::Work,
             legend: false,
             look: "",
             picked: 0,
