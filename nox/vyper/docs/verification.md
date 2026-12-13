@@ -161,9 +161,15 @@ timeout. So the second control shows the claim is not proved, and gives
 no counterexample.
 
 `check_slash_three_covered` (three stakers, one slashed, both survivors
-together within the reserve) has no recorded pass on any solver: the sum
-of two rounded shares against one rounded total is not linear. It is run
-by hand, from `nox/vyper/symbolic`:
+together within the reserve) has no recorded pass on any solver. The
+rounding is not the obstacle: the same claim, stated over 64-bit inputs
+with the pot written as `ACC * (c - c / 2)`, is unsat in under a second
+on the integer solver of z3. halmos instead normalizes the pot to
+`ACC * c + (2**256 - ACC) * (c / 2)`, a subtraction that wraps at 256
+bits, and on that form the goal alone times out on z3 (both modes),
+cvc5 (both modes) and bitwuzla. A hint stating the two forms equal does
+not help either; the integer mode of z3 4.12 fails to validate its own
+model on that hint. It is run by hand, from `nox/vyper/symbolic`:
 
 ```sh
 halmos --function check_slash_three_covered --solver-command ../tools/halmos_solver.sh --solver-timeout-assertion 0
