@@ -67,7 +67,9 @@ pub fn options(changes: &[Change], report: &str) -> String {
                     let note = format!(
                         "\n{}, line {}, reads sys.argv[{place}] as a value: `{}`. The test ran it \
                          with the arguments {}, where sys.argv[{place}] is the option {word}, not \
-                         a value. Read the options by their names, wherever they stand.\n",
+                         a value. Read the arguments with argparse, which finds {word} before, \
+                         between or after the values: parser.add_argument(\"{word}\") beside an \
+                         add_argument for each value, then parser.parse_args().\n",
                         c.path,
                         k + 1,
                         line.trim(),
