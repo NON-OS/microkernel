@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**IPC receive refines `Formal.Cap.Step.recv` or `Step.recvBlock`**, on the
+**IPC receive refines `Formal.Cap.Step.recv` or `Step.recvBlock`**, labelled (`RecvAs`), on the
 extracted code of `receive` in `src/capabilities/core/ipc/rule.rs`. A receive
 that finds a sender at the head of the queue of the endpoint takes its message
 and badge, and on a call holds the reply right (`recv`); one that finds none
@@ -17,6 +17,7 @@ among them, changes neither the IPC state nor the clock. Premises:
 -/
 
 import NonosExtraction.CapCoreSendRefinement
+import NonosExtraction.CapCoreIpcRightsRefinement
 
 open Aeneas Aeneas.Std Result ControlFlow
 open nonos_m_capabilities_core_step
@@ -31,15 +32,13 @@ def SendersNamed (t : Tables) (ipc : Ipc) : Prop :=
     headV ipc k.object = some x → ipc.th.val[x.val]? = some (.SendBlocked e h b m call) →
     e = k.object
 
-theorem right_recv : capabilities.core.ipc.types.RIGHT_RECV = ok 2#u16 := by
-  unfold capabilities.core.ipc.types.RIGHT_RECV; rfl
-
 theorem receive_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (ipc : Ipc) (clock : Std.U64) (c h land : Std.U32)
     (hrecv : P.recvRight = 1) (hkd : KindsNamed kd) (S : IpcShape ipc)
     (Q : SendersNamed t ipc) :
     capabilities.core.ipc.rule.receive t ipc clock c h land ⦃ r =>
-      (∀ x, r.1 = .Ok x → Formal.Cap.Step P (absI kd base t ipc clock) (absI kd base t r.2.1 r.2.2)) ∧
+      (∀ x, r.1 = .Ok x → RecvAs P (absI kd base t ipc clock) (absI kd base t r.2.1 r.2.2)
+        c.val h.val) ∧
       (∀ e, r.1 = .Err e → r.2 = (ipc, clock)) ⦄ := by
   unfold capabilities.core.ipc.rule.receive
   simp only [right_recv, bind_tc_ok]
@@ -104,7 +103,8 @@ theorem receive_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
       rw [absI_tick _ _ _ ipc _ clock n hn', qonly_abs _ hQ, hf, ipcAbs_th _ _ _ _ _ hc']
       simp only [cast_u32_usize]; rfl
     rw [e]
-    exact Formal.Cap.Step.recvBlock _ c.val h.val _ hthc hlook hkd' hs hnone
+    exact Or.inl ⟨_, Formal.Cap.Does.recvBlock (a1 := hthc) (a2 := hlook) (a3 := hkd') (a4 := hs)
+      (a5 := hnone)⟩
   · obtain ⟨hhead, ⟨e', h', hthq⟩, hQ⟩ := hso q b m call rfl
     have hq' : q.val < ipc.th.length := S.heads _ _ hhead
     have hqc : (UScalar.cast .Usize q).val < ipc.th.length := by rw [cast_u32_usize]; exact hq'
@@ -113,10 +113,10 @@ theorem receive_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
         .sendBlocked (absCap kd ke).obj h'.val b.val (msgAbs m) call := by
       rw [absI_ipc]; simp only [ipcAbs]; rw [hthq, he']; rfl
     have hpost : ∀ X, X = Formal.Cap.takePost (absI kd base t ipc clock) c.val q.val b.val
-        (msgAbs m) call → Formal.Cap.Step P (absI kd base t ipc clock) X := by
+        (msgAbs m) call → RecvAs P (absI kd base t ipc clock) X c.val h.val := by
       intro X hX; rw [hX]
-      exact Formal.Cap.Step.recv _ c.val h.val _ q.val h'.val b.val (msgAbs m) call hthc hlook
-        hkd' hs hnone hthq'
+      exact Or.inr ⟨q.val, _, Formal.Cap.Does.recv (a1 := hthc) (a2 := hlook) (a3 := hkd') (a4 := hs)
+        (a5 := hnone) (a6 := hthq')⟩
     have hci : c.val < ipc.inbox.length := by rw [← S.inbox]; exact hc
     have hcr' : c.val < ipc.reply_to.length := by rw [← S.reply]; exact hc
     rw [hQ.inbox, hQ.th, hQ.reply]

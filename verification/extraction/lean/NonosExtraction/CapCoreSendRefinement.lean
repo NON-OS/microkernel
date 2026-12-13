@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**IPC send refines `Formal.Cap.Step.send` or `Step.sendBlock`**, on the
+**IPC send refines `Formal.Cap.Step.send` or `Step.sendBlock`**, labelled (`SendAs`), on the
 extracted code of `send` in `src/capabilities/core/ipc/rule.rs`. A send that
 finds a receiver at the head of the queue of the endpoint delivers to it
 (`send`); one that finds none blocks the caller (`sendBlock`); one refused
@@ -15,7 +15,8 @@ changes neither the IPC state nor the clock. Premises: `IpcShape`,
 `QueuesNamed`, Send at bit 0 and the endpoint kind named.
 -/
 
-import NonosExtraction.CapCoreIpcQueueRefinement
+import NonosExtraction.CapCoreIpcWriteRefinement
+import NonosExtraction.CapCoreIpcAsRefinement
 
 open Aeneas Aeneas.Std Result ControlFlow
 open nonos_m_capabilities_core_step
@@ -24,56 +25,13 @@ set_option linter.hashCommand false
 
 namespace NonosExtraction.CapCoreView
 
-/-- The whole abstract state after IPC writes and a clock tick. -/
-theorem absI_tick (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St) (t : Tables)
-    (ipc ipc' : Ipc) (clock n : Std.U64) (hn : n.val = clock.val + 1) :
-    absI kd base t ipc' n =
-      { absI kd base t ipc clock with ipc := ipcAbs base.ipc ipc' t.length }.tick := by
-  unfold absI abs Formal.Cap.St.tick; simp only [hn]
-
-theorem ipcAbs_th (b : Formal.Cap.Ipc) (ipc : Ipc) (m : Nat) (i : Std.Usize) (x : TSt)
-    (hi : i.val < ipc.th.length) :
-    ipcAbs b { ipc with th := ipc.th.set i x } m =
-      { ipcAbs b ipc m with th := Formal.Cap.setF (ipcAbs b ipc m).th i.val (tAbs x) } := by
-  unfold ipcAbs; simp only [alloc.vec.Vec.set]; congr 1; funext p
-  unfold Formal.Cap.setF; rw [getElem?_set_nat _ _ _ _ hi]; by_cases hp : p = i.val <;> simp [hp]
-
-theorem ipcAbs_inbox (b : Formal.Cap.Ipc) (ipc : Ipc) (m : Nat) (i : Std.Usize)
-    (x : Option capabilities.core.ipc.types.Delivered) (hi : i.val < ipc.inbox.length) :
-    ipcAbs b { ipc with inbox := ipc.inbox.set i x } m =
-      { ipcAbs b ipc m with inbox := Formal.Cap.setF (ipcAbs b ipc m).inbox i.val (x.map dAbs) } := by
-  unfold ipcAbs; simp only [alloc.vec.Vec.set]; congr 1; funext p
-  unfold Formal.Cap.setF; rw [getElem?_set_nat _ _ _ _ hi]; by_cases hp : p = i.val <;> simp [hp]
-
-theorem ipcAbs_reply (b : Formal.Cap.Ipc) (ipc : Ipc) (m : Nat) (i : Std.Usize) (x : Option Std.U32)
-    (hi : i.val < ipc.reply_to.length) :
-    ipcAbs b { ipc with reply_to := ipc.reply_to.set i x } m =
-      { ipcAbs b ipc m with replyTo := Formal.Cap.setF (ipcAbs b ipc m).replyTo i.val (x.map (·.val)) } := by
-  unfold ipcAbs; simp only [alloc.vec.Vec.set]; congr 1; funext p
-  unfold Formal.Cap.setF; rw [getElem?_set_nat _ _ _ _ hi]; by_cases hp : p = i.val <;> simp [hp]
-
-theorem setF_self {α β : Type} [DecidableEq α] (f : α → β) (a : α) :
-    Formal.Cap.setF f a (f a) = f := by
-  funext x; unfold Formal.Cap.setF; by_cases hx : x = a <;> simp [hx]
-
-/-- Writing the state of one thread keeps `IpcShape`. -/
-theorem ipcShape_th {ipc : Ipc} (S : IpcShape ipc) (i : Std.Usize) (x : TSt) :
-    IpcShape { ipc with th := ipc.th.set i x } where
-  space := by simpa [alloc.vec.Vec.set] using S.space
-  inbox := by simpa [alloc.vec.Vec.set] using S.inbox
-  reply := by simpa [alloc.vec.Vec.set] using S.reply
-  qheads := fun i q h => by simpa [alloc.vec.Vec.set] using S.qheads i q h
-  owed := fun p q h => by simpa [alloc.vec.Vec.set] using S.owed p q h
-  next := by simpa [alloc.vec.Vec.set] using S.next
-  qtails := fun i q h => by simpa [alloc.vec.Vec.set] using S.qtails i q h
-  links := fun p y h => by simpa [alloc.vec.Vec.set] using S.links p y h
-
 theorem send_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (ipc : Ipc) (clock : Std.U64) (c h : Std.U32) (msg : Msg)
     (call : Bool) (hsend : P.sendRight = 0) (hkd : KindsNamed kd) (S : IpcShape ipc)
     (Q : QueuesNamed t ipc) :
     capabilities.core.ipc.rule.send t ipc clock c h msg call ⦃ r =>
-      (∀ x, r.1 = .Ok x → Formal.Cap.Step P (absI kd base t ipc clock) (absI kd base t r.2.1 r.2.2)) ∧
+      (∀ x, r.1 = .Ok x → SendAs P (absI kd base t ipc clock) (absI kd base t r.2.1 r.2.2)
+        c.val h.val (msgAbs msg) call) ∧
       (∀ e, r.1 = .Err e → r.2 = (ipc, clock)) ⦄ := by
   unfold capabilities.core.ipc.rule.send
   simp only [right_send, bind_tc_ok]
@@ -124,7 +82,7 @@ theorem send_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
       rw [absI_tick _ _ _ ipc _ clock n hn', qonly_abs _ hQ, hf, ipcAbs_th _ _ _ _ _ hc']
       simp only [cast_u32_usize]; rfl
     rw [e]
-    exact Formal.Cap.Step.sendBlock _ c.val h.val _ (msgAbs msg) call hthc hlook hkd' hs
+    exact Or.inl ⟨_, Formal.Cap.Does.sendBlock (a1 := hthc) (a2 := hlook) (a3 := hkd') (a4 := hs)⟩
   · obtain ⟨hhead, ⟨e', h', l', hthr⟩, hQ⟩ := hsome r2 rfl
     have hr : r2.val < ipc.th.length := S.heads _ _ hhead
     have hr' : (UScalar.cast .Usize r2).val < ipc.th.length := by rw [cast_u32_usize]; exact hr
@@ -136,9 +94,10 @@ theorem send_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     · rw [← S.inbox]; exact hr'
     step as ⟨x2, f2, hx2, hf2⟩
     have hsend_post : ∀ m cl X, X = Formal.Cap.deliverPost (absI kd base t ipc clock) c.val r2.val
-        (absCap kd ke).badge m cl → Formal.Cap.Step P (absI kd base t ipc clock) X := by
+        (absCap kd ke).badge m cl → SendAs P (absI kd base t ipc clock) X c.val h.val m cl := by
       intro m cl X hX; rw [hX]
-      exact Formal.Cap.Step.send _ c.val h.val _ r2.val h'.val m cl hthc hlook hkd' hs hthr'
+      exact Or.inr ⟨r2.val, _, Formal.Cap.Does.send (a1 := hthc) (a2 := hlook) (a3 := hkd') (a4 := hs)
+        (a5 := hthr')⟩
     split
     · rename_i hcall
       step as ⟨x3, f3, hx3, hf3⟩

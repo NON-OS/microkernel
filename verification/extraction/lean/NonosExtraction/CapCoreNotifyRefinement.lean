@@ -20,6 +20,7 @@ again. `wait` answers the word the specification takes.
 -/
 
 import NonosExtraction.CapCoreTransferInvRefinement
+import NonosExtraction.CapCoreIpcRightsRefinement
 
 open Aeneas Aeneas.Std Result ControlFlow
 open nonos_m_capabilities_core_step
@@ -42,12 +43,6 @@ def OneGen (t : Tables) : Prop :=
     k.kind = capabilities.core.types.KIND_NOTIFICATION →
     k'.kind = capabilities.core.types.KIND_NOTIFICATION →
     ixV k.object = ixV k'.object → k.object = k'.object
-
-theorem right_signal : capabilities.core.ipc.notify.RIGHT_SIGNAL = ok 1#u16 := by
-  unfold capabilities.core.ipc.notify.RIGHT_SIGNAL; rfl
-
-theorem right_wait : capabilities.core.ipc.notify.RIGHT_WAIT = ok 2#u16 := by
-  unfold capabilities.core.ipc.notify.RIGHT_WAIT; rfl
 
 /-- **The notification behind a handle.** -/
 theorem notification_spec (t : Tables) (ipc : Ipc) (notes : Notes) (c h : Std.U32)
@@ -103,8 +98,9 @@ theorem signal_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (S : IpcShape ipc) (R : NotesRel t notes base.ipc.notif) (G1 : OneGen t) :
     capabilities.core.ipc.notify.signal t ipc notes clock c h bits ⦃ r =>
       (r.1 = .Ok () → ∃ k : Cap, cell t ⟨spaceV ipc c, h⟩ = some k ∧
-        Formal.Cap.Step P (absI kd base t ipc clock)
-          (absI kd (sigBase base k.object.val (bits.val ||| k.badge.val)) t ipc r.2.2) ∧
+        Formal.Cap.StepAs P (absI kd base t ipc clock)
+          (absI kd (sigBase base k.object.val (bits.val ||| k.badge.val)) t ipc r.2.2)
+          (.signal c.val h.val bits.val) ∧
         NotesRel t r.2.1 (sigBase base k.object.val (bits.val ||| k.badge.val)).ipc.notif) ∧
       (∀ e, r.1 = .Err e → r.2 = (notes, clock)) ⦄ := by
   unfold capabilities.core.ipc.notify.signal
@@ -144,7 +140,7 @@ theorem signal_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
       unfold absI abs sigBase Formal.Cap.signalPost Formal.Cap.St.tick ipcAbs
       simp only [checked_add_some hn, absCap]
     rw [e]
-    exact Formal.Cap.Step.signal _ c.val h.val _ (bits.val) hthc hlook hkd' hs
+    exact ⟨_, Formal.Cap.Does.signal (a1 := hthc) (a2 := hlook) (a3 := hkd') (a4 := hs)⟩
   · intro y k' hk' hkind' hi'
     have hl : (f (x ||| (bits ||| k.badge))).val =
         notes.word.val.set (ixV k.object).val (x ||| (bits ||| k.badge)) := by
@@ -186,8 +182,8 @@ theorem wait_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     capabilities.core.ipc.notify.wait t ipc notes clock c h ⦃ r =>
       (∀ w, r.1 = .Ok w → ∃ k : Cap, cell t ⟨spaceV ipc c, h⟩ = some k ∧
         w.val = base.ipc.notif k.object.val ∧
-        Formal.Cap.Step P (absI kd base t ipc clock)
-          (absI kd (waitBase base c.val k.object.val) t ipc r.2.2) ∧
+        Formal.Cap.StepAs P (absI kd base t ipc clock)
+          (absI kd (waitBase base c.val k.object.val) t ipc r.2.2) (.wait c.val h.val) ∧
         NotesRel t r.2.1 (waitBase base c.val k.object.val).ipc.notif) ∧
       (∀ e, r.1 = .Err e → r.2 = (notes, clock)) ⦄ := by
   unfold capabilities.core.ipc.notify.wait
@@ -227,7 +223,7 @@ theorem wait_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
       unfold absI abs waitBase Formal.Cap.waitPost Formal.Cap.St.tick ipcAbs
       simp only [checked_add_some hn, absCap]
     rw [e]
-    exact Formal.Cap.Step.wait _ c.val h.val _ hthc hlook hkd' hs
+    exact ⟨_, Formal.Cap.Does.wait (a1 := hthc) (a2 := hlook) (a3 := hkd') (a4 := hs)⟩
   · intro y k' hk' hkind' hi'
     have hl : (f 0#u64).val = notes.word.val.set (ixV k.object).val 0#u64 := by rw [hf]; rfl
     have hi2 : (ixV k'.object).val < notes.word.length := by
