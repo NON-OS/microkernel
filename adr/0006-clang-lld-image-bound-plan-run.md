@@ -6,14 +6,14 @@ booted: every answer below is a host test or a prediction.
 
 ## Unit 3: the tool mark, the parent of a tool, the root of a run
 
-**The tool mark.** [`LocalHold`](../src/process/core/pcb_hold.rs#L28 "LocalHold")
-gains [`tool`](../src/process/core/pcb_hold.rs#L37 "tool") and
-[`started_by`](../src/process/core/pcb_hold.rs#L39 "started_by")
+**The tool mark.** [`LocalHold`](../src/process/core/pcb_hold.rs#L32 "LocalHold")
+gains [`tool`](../src/process/core/pcb_hold.rs#L41 "tool") and
+[`started_by`](../src/process/core/pcb_hold.rs#L43 "started_by")
 ([`StartedBy`](../src/security/local_build/start_rule.rs#L61 "StartedBy"),
 Caller or Kernel), read by [`tool(pid)`](../src/process/core/tool_mark.rs#L51 "tool")
-and [`started_by(pid)`](../src/process/core/tool_mark.rs#L56 "started_by")
+and [`started_by(pid)`](../src/process/core/tool_mark.rs#L57 "started_by")
 in `tool_mark.rs`, false and `None` for a record not live;
-[`inherit_from`](../src/process/core/pcb_hold.rs#L55 "inherit_from") copies
+[`inherit_from`](../src/process/core/pcb_hold.rs#L70 "inherit_from") copies
 both. [`admits`](../src/security/local_build/start_rule.rs#L83 "admits")
 gains its tool column (rule page), its arguments read of the pid asked
 about ([`start_check.rs:34`](../src/security/local_build/start_check.rs#L34 "tool")),
@@ -21,9 +21,9 @@ and [`tree_of_name`](../src/security/local_build/tool_trees.rs#L55 "tree_of_name
 joins `tool_trees.rs`.
 
 **How a start travels.** A new `runner/start.rs` holds
-[`Start`](../src/kernel_core/process_spawn/capsule_spawn/runner/start.rs#L27 "Start")
+[`Start`](../src/kernel_core/process_spawn/capsule_spawn/runner/start.rs#L31 "Start")
 `{ tool: Option<ToolStart> }` and
-[`ToolStart`](../src/kernel_core/process_spawn/capsule_spawn/runner/start.rs#L33 "ToolStart")
+[`ToolStart`](../src/kernel_core/process_spawn/capsule_spawn/runner/start.rs#L38 "ToolStart")
 `{ tree, started_by }`, `tree` an entry of `TOOL_TREES` (unit 1).
 [`spawn_verified_start`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L66 "spawn_verified_start")
 takes the arguments of
@@ -40,9 +40,9 @@ Neither type is `Clone` or `Copy`. The start travels beside the spec,
 which 154 files build (amendment A1).
 
 **Who makes a `ToolStart`.**
-[`spawn_with_args`](../src/userspace/tool_capsules/spec.rs#L96 "spawn_with_args")
+[`spawn_with_args`](../src/userspace/tool_capsules/spec.rs#L97 "spawn_with_args")
 takes a `StartedBy` and makes a `ToolStart` for an entry whose service
-name has a `tree_of_name`, and for no other ([`spec.rs:118`](../src/userspace/tool_capsules/spec.rs#L118 "tree_of_name")).
+name has a `tree_of_name`, and for no other ([`spec.rs:119`](../src/userspace/tool_capsules/spec.rs#L119 "tree_of_name")).
 [`run_named`](../src/userspace/tool_capsules/run.rs#L34 "run_named"), the
 route of `MkToolRun`, calls `tool_parent::holds` of
 `current_process_id` for such a name before it looks up the entry
@@ -57,7 +57,7 @@ service name, the peer rule and the mask by signed namespace. So
 in [`Preflighted`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflighted.rs#L47 "tree"),
 and `spawn_verified_start` refuses, before install, a `ToolStart` whose
 tree is not that one, by the pure
-[`agrees`](../src/kernel_core/process_spawn/capsule_spawn/runner/start.rs#L40 "agrees")
+[`agrees`](../src/kernel_core/process_spawn/capsule_spawn/runner/start.rs#L45 "agrees")
 ([`verified.rs:92`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L92 "agrees")):
 [`SpawnError::ToolNamespace`](../src/kernel_core/process_spawn/capsule_spawn/spawn_error.rs#L45 "ToolNamespace"),
 with an arm beside `NoPeerList` in each exhaustive match
@@ -79,7 +79,7 @@ a tool the kernel started, and the mask of unit 4b keeps LocalSign and
 ProcessSpawn for a Caller start alone. The self-test starts no tool of a
 tool tree until unit 7 adds one.
 
-**The parent of a tool.** [`holds`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/tool_parent.rs#L28 "holds"),
+**The parent of a tool.** [`holds`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/tool_parent.rs#L32 "holds"),
 in a new `tool_parent.rs` beside `from_vfs/load/bound.rs`, tests that the
 parent itself holds LocalSign and ProcessSpawn, bit by bit
 ([`holds_both`](../src/security/local_build/start_rule.rs#L71 "holds_both")),
@@ -91,20 +91,20 @@ so the desktop shell, with SpawnWindow and neither bit ([`spawn.rs:61`](../src/u
 would otherwise start a marked cc-test holding both. Unit 4a refuses
 every holder but the Terminal. Until then spawn_proof, started by init
 ([`dev_proofs.rs:23`](../src/userspace/init/dev_proofs.rs#L23 "spawn_spawn_proof_capsule"))
-with both bits ([`spawn.rs:60`](../src/userspace/capsule_spawn_proof/spawn.rs#L60 "LocalSign")),
+with both bits ([`spawn.rs:63`](../src/userspace/capsule_spawn_proof/spawn.rs#L63 "LocalSign")),
 passes `holds`; the tool it could start asks neither bit until unit 5 and
 starts nothing until unit 8.
 
 **What install writes.** A new
-[`tool_finish.rs`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L38 "mark")
+[`tool_finish.rs`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L43 "mark")
 writes, from `params.start`, the root `<tree>/<boot>.<n>`
 ([`run_root`](../src/security/local_build/tool_trees.rs#L67 "run_root")),
 `tool` and `started_by`, after the gate record
 ([`install.rs:132`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L132 "record"))
 and before the pid is queued ([`install.rs:138`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L138 "add_to_run_queue")).
 The boot word is drawn once a boot, at its first tool start
-([`tool_finish.rs:32`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L32 "BOOT")),
-and `n` is an atomic count ([`tool_finish.rs:34`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L34 "RUNS")).
+([`tool_finish.rs:35`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L35 "BOOT")),
+and `n` is an atomic count ([`tool_finish.rs:37`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L37 "RUNS")).
 `install.rs` was 142 lines and stays 142: the comment above the mark,
 whose text this unit changes, takes the shorter block form, one line less,
 for the one line of the mark. The tool is not marked a local

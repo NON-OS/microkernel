@@ -353,6 +353,16 @@ let
       "nonos-capsule-swift-embedded-test" ];
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-go-tests" enabled && builtins.elem "nonos-capsule-attack" enabled))
       "nonos.toml: nonos-capsule-go-tests stays out of the attack suite's image (profile selftest)";
+    # A tool a Terminal starts is started by the person at it: a Terminal of
+    # capsules.json that runs a line no person typed (the Gauntlet copy of
+    # tools/agentproof_gauntlet/image.py, agentproof-headless, or
+    # nonos-autorun-selftest) is never built beside clang or rustc
+    # (adr/0006-clang-lld-image-bound-plan-hold.md, scripts/check_tool_terminal.py).
+    assert lib.assertMsg (!(lib.any (e: e.slug == "terminal"
+        && lib.any (f: lib.hasInfix f (e.cargo_features or "")) [ "agentproof-headless" "nonos-autorun-selftest" ])
+        (builtins.fromJSON (builtins.readFile (root + "/tools/nix/capsules.json")))
+      && lib.any (f: builtins.elem f enabled) [ "nonos-capsule-cc-test" "nonos-capsule-rustc-test" ]))
+      "nonos.toml: a scripted Terminal (agentproof-headless, nonos-autorun-selftest) is never built with nonos-capsule-cc-test or nonos-capsule-rustc-test";
     # The sealed manifest of the meter is stale and no release profile names it:
     # until the project does, only the development loader carries it.
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-payment" enabled) || loader == "dev-qemu")

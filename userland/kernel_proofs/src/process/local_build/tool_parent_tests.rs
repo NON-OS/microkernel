@@ -17,9 +17,12 @@
 //! `tool_parent::holds` asks the process of the caller, never its thread,
 //! whether it holds LocalSign and ProcessSpawn itself, each by its bit, with
 //! no SpawnWindow waiver, before `run_named` looks up the entry, so a parent
-//! refused gets EPERM and no tool is started or marked.
+//! refused gets EPERM and no tool is started or marked; and whether it was
+//! installed with the Terminal holder (unit 4a), so spawn_proof, the install
+//! role and a copy, each holding both bits, start no tool.
 
 use super::{at, body};
+use crate::security::local_build::holder_kind::{starts_tools, HolderKind};
 use crate::security::local_build::start_rule::{holds_both, LOCAL_SIGN, PROCESS_SPAWN};
 
 const PARENT: &str = include_str!(
@@ -42,7 +45,7 @@ fn a_launcher_with_neither_bit_or_one_bit_is_refused() {
 fn holds_tests_the_bits_of_the_parent_itself_with_no_waiver() {
     let holds = body(PARENT, "pub(crate) fn holds(");
     assert!(holds.contains("let held = parent.and_then(crate::process::caps::bits).unwrap_or(0);"));
-    let tested = at(holds, "if holds_both(held) {\n        return true;");
+    let tested = at(holds, "if holds_both(held) && starts_tools(kind) {\n        return true;");
     assert!(tested < at(holds, "[CAP-DENY] tool start"));
     assert!(holds.trim_end().ends_with("false"), "a parent not holding both is refused");
     for waiver in ["missing(", "beyond", "SpawnWindow", "strict_missing"] {
@@ -63,4 +66,20 @@ fn run_named_asks_holds_of_the_process_before_the_entry_and_the_spawn() {
     assert!(asked < at(named, "spawn(&tool, argv, StartedBy::Caller)"));
     assert!(!named.contains("current_pid()"), "the thread is asked, not the process");
     assert_eq!(RUN.matches("tool_parent::holds(").count(), 1);
+}
+
+/// The clause `holds` asks, by the kind read off the record of the parent.
+fn admitted(held: u64, kind: Option<HolderKind>) -> bool {
+    holds_both(held) && starts_tools(kind)
+}
+
+#[test]
+fn both_bits_start_a_tool_only_with_the_terminal_holder() {
+    let both = LOCAL_SIGN | PROCESS_SPAWN;
+    for kind in [None, Some(HolderKind::LinuxInstall), Some(HolderKind::SpawnProof)] {
+        assert!(!admitted(both, kind), "{kind:?} with both bits starts a tool");
+    }
+    assert!(admitted(both, Some(HolderKind::Terminal)));
+    assert!(!admitted(LOCAL_SIGN, Some(HolderKind::Terminal)), "the bits still count");
+    assert!(!admitted(PROCESS_SPAWN | SPAWN_WINDOW, Some(HolderKind::Terminal)));
 }

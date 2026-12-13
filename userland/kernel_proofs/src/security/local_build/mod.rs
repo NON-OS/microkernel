@@ -14,13 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The start rule (src/security/local_build/start_rule.rs) and the reader of
-//! a file root it is asked with (src/process/core/pcb_hold.rs), as the kernel
+//! The start rule (src/security/local_build/start_rule.rs), the kind of a
+//! LocalSign holder (holder_kind.rs) and the reader of a file root the rule
+//! is asked with (src/process/core/pcb_hold.rs), as the kernel
 //! runs them, at the path the kernel gives the rule, so a mounted call site
 //! names it as the kernel does; the tool trees are named at their kernel
 //! path too. Mounted outside the test build so the Kani harnesses reach
 //! them; the host tests are in process/local_build.
 
+#[path = "../../../../../src/security/local_build/holder_kind.rs"]
+pub mod holder_kind;
 #[path = "../../../../../src/process/core/pcb_hold.rs"]
 pub mod pcb_hold;
 #[path = "../../../../../src/security/local_build/start_rule.rs"]

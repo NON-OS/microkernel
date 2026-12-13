@@ -105,7 +105,7 @@ The install role of the Linux personality
 ([`roles.rs:47`](../src/userspace/capsule_linux/roles.rs#L47 "LocalSign")),
 the Terminal on a development kernel
 ([`spawn.rs:62`](../src/userspace/capsule_terminal/spawn.rs#L62 "LocalSign")),
-spawn_proof ([`spawn.rs:60`](../src/userspace/capsule_spawn_proof/spawn.rs#L60 "LocalSign")),
+spawn_proof ([`spawn.rs:63`](../src/userspace/capsule_spawn_proof/spawn.rs#L63 "LocalSign")),
 each by a holder token (routes page, T4), and cc-test and rustc-test on a
 development kernel when started as the registered tool. The comment at
 [`mk_trust.rs:52`](../src/syscall/contract/cap_table/mk_trust.rs#L52 "alone holds LocalSign")

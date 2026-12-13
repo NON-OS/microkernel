@@ -17,15 +17,20 @@
 //! How a start travels to install (ADR 0006, the run page): beside the
 //! spec, by value, never in it. A `ToolStart` names the tool tree of the
 //! registered service it was chosen by and who asked for it; install writes
-//! the tool mark from it (install/tool_finish.rs). Neither type is `Clone`
-//! or `Copy`, so one start marks one process.
+//! the tool mark from it (install/tool_finish.rs). A `LocalSignHolder`
+//! names the spawn site that installs the process with LocalSign; install
+//! records its kind (the hold page). Neither type is `Clone` or `Copy`, so
+//! one start marks one process.
 
 use crate::security::local_build::start_rule::StartedBy;
 use crate::security::local_build::tool_trees::ToolTree;
+use crate::userspace::sign_holder::LocalSignHolder;
 
-/// What a spawn starts beside its spec: a tool, or nothing more.
+/// What a spawn starts beside its spec: a tool, the holder of its spawn
+/// site, or nothing more.
 pub(crate) struct Start {
     pub tool: Option<ToolStart>,
+    pub holder: Option<LocalSignHolder>,
 }
 
 /// A start of a registered tool: the tree of its service name, and who

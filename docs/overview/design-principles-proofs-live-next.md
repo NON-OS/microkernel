@@ -7,7 +7,7 @@ Part of [Design principles](design-principles.md).
 A [proof crate](glossary-peer-list.md#proof-crate) mounts the shipped source by `#[path]`
 and tests it on the host with `cargo test`. For example, `kernel_proofs` mounts
 the kernel service registry policy (`service_policy` in
-[`userland/kernel_proofs/src/lib.rs:115-117`](../../userland/kernel_proofs/src/lib.rs#L115-L117 "service_policy")). `nix flake check` runs every
+[`userland/kernel_proofs/src/lib.rs:114-116`](../../userland/kernel_proofs/src/lib.rs#L114-L116 "service_policy")). `nix flake check` runs every
 `*_proofs` crate under `userland/` that has a lock file, the bootloader
 `boot_proofs` and six more host crates (`proofDirs` in
 [`tools/nix/checks.nix:22-33`](../../tools/nix/checks.nix#L22-L33 "proofDirs")). Each runs its tests with overflow checks on in

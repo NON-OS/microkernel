@@ -117,7 +117,8 @@ impl ToolCapsule {
             .collect();
         let argv = (!vec.is_empty()).then_some(vec);
         let tool = tree_of_name(self.name).map(|tree| ToolStart { tree, started_by: by });
-        let (start, stdio) = (Start { tool }, crate::process::stdio_route::Routes::DEFAULT);
+        let start = Start { tool, holder: None };
+        let stdio = crate::process::stdio_route::Routes::DEFAULT;
         capsule_spawn::spawn_verified_start(&spec, &trust_anchor, None, None, argv, stdio, start)
     }
 }

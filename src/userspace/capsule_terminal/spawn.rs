@@ -17,17 +17,17 @@
 use super::embed::{
     TERMINAL_ATTESTATION_BYTES, TERMINAL_ELF, TERMINAL_MANIFEST_BYTES, TERMINAL_NONOS_ID_CERT_BYTES,
 };
+use super::instances::TERMINAL_INSTANCES;
 use super::state;
 use crate::capabilities::Capability;
 use crate::kernel_core::process_spawn::capsule_spawn::{
-    self, spawn_next_instance, CapsuleSpecVerified, InstanceEndpoint, InstanceSpawn,
+    spawn_next_held, spawn_verified_start, CapsuleSpecVerified, InstanceSpawn, SpawnError, Start,
 };
 use crate::security::nonos_id_cert::IdCertVerifyError;
 use crate::security::nonos_trust_anchor::{
     decode as decode_trust_anchor, BAKED_TRUST_ANCHOR_POLICY,
 };
-
-use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
+use crate::userspace::sign_holder::LocalSignHolder;
 
 const SERVICE_NAME: &str = "app.terminal";
 const SERVICE_PORT: u32 = 4722;
@@ -65,33 +65,11 @@ const fn dev_build_caps() -> u64 {
     }
 }
 
-// Extra window endpoints, each declared in the signed manifest (see the
-// terminal Capsule.mk). Ordered, so the lowest-numbered free one is taken.
-const TERMINAL_INSTANCES: &[InstanceEndpoint] = &[
-    InstanceEndpoint {
-        name: "app.terminal.1",
-        port: 4740,
-        reply_inbox: "endpoint.app.terminal.1.reply",
-        reply_port: 4741,
-    },
-    InstanceEndpoint {
-        name: "app.terminal.2",
-        port: 4742,
-        reply_inbox: "endpoint.app.terminal.2.reply",
-        reply_port: 4743,
-    },
-    InstanceEndpoint {
-        name: "app.terminal.3",
-        port: 4744,
-        reply_inbox: "endpoint.app.terminal.3.reply",
-        reply_port: 4745,
-    },
-];
-
 // Spawn the next free terminal window on demand. Same signed artifacts as boot,
-// a fresh pid, and thus its own compositor window.
+// a fresh pid, and thus its own compositor window; the Terminal holder of
+// LocalSign, as at boot (the parent a tool start admits, tool_parent.rs).
 pub fn spawn_terminal_instance() -> Result<u32, SpawnError> {
-    spawn_next_instance(&InstanceSpawn {
+    let app = InstanceSpawn {
         elf: TERMINAL_ELF,
         cert: TERMINAL_NONOS_ID_CERT_BYTES,
         manifest: TERMINAL_MANIFEST_BYTES,
@@ -100,7 +78,8 @@ pub fn spawn_terminal_instance() -> Result<u32, SpawnError> {
         requested_caps: terminal_caps(),
         instances: TERMINAL_INSTANCES,
         debug_tag: b"[TERMINAL-INSTANCE] elf error:",
-    })
+    };
+    spawn_next_held(&app, Some(LocalSignHolder::terminal()))
 }
 
 pub fn spawn_terminal_capsule() -> Result<(), SpawnError> {
@@ -119,7 +98,9 @@ pub fn spawn_terminal_capsule() -> Result<(), SpawnError> {
         requested_caps: terminal_caps(),
         debug_tag: b"",
     };
-    let pid = capsule_spawn::spawn_verified(&spec, &trust_anchor, None)?;
+    let start = Start { tool: None, holder: Some(LocalSignHolder::terminal()) };
+    let stdio = crate::process::stdio_route::Routes::DEFAULT;
+    let pid = spawn_verified_start(&spec, &trust_anchor, None, None, None, stdio, start)?;
     state::set_alive(pid);
     Ok(())
 }

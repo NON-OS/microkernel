@@ -41,4 +41,5 @@ pub(crate) use from_vfs::{
 };
 pub use from_vfs::{CapsuleArtifacts, LoadError};
 // Spawning an extra window instance of an embedded, attested app capsule.
+pub(crate) use instance::spawn_next_held;
 pub use instance::{spawn_next as spawn_next_instance, InstanceEndpoint, InstanceSpawn};

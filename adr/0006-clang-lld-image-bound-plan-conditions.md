@@ -56,3 +56,12 @@ page, lines 67 to 71: `SpawnError::ToolNamespace` is mapped to EPERM in
 `spawn_errno` of `linux_terminal.rs`, which joins the files of unit 3 on
 lines 134 and 135. The test that asserts the errno is named on lines 159
 and 160, and its revert, the error left to EACCES, on line 173.
+
+Condition 5 is met on the [hold](0006-clang-lld-image-bound-plan-hold.md)
+page, lines 72 to 102: no line handed to a Terminal names a tool of
+`TOOL_TREES`, by the `TOOL_APPS` and `RUNS_BARE` tiles, `linux_command`,
+the store start or `apps.list`, and `tool_terminal_lines.py`, run by
+`check_tool_terminal.py`, keeps it so, each writer of a handed line pinned
+to its file; its self-test plants each route. The files join unit 4a on
+lines 58 to 60 of the [pin](0006-clang-lld-image-bound-plan-hold-pin.md)
+page, and the revert of each route on its lines 109 and 110.

@@ -57,7 +57,7 @@ pub(crate) fn spawn_verified_as(
         on_behalf_of,
         argv,
         stdio,
-        Start { tool: None },
+        Start { tool: None, holder: None },
     )
 }
 

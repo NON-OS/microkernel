@@ -22,8 +22,8 @@ const QWEN_TOOL: &[u8] = b"tool.qwen";
 /// separated argument blob. Returns the pid of the tool, or why not as a negative
 /// errno: ENOENT for a name nothing answers to, EEXIST for a tool already
 /// running, EACCES for one setup turned off, EPERM for a tool of a tool tree
-/// to a caller not holding LocalSign and ProcessSpawn itself. Tools run on demand, not at
-/// boot: a command-line tool has nothing to do until invoked.
+/// to a caller not holding LocalSign and ProcessSpawn itself or not started
+/// with the Terminal holder. Tools run on demand, not at boot.
 ///
 /// Three names are not embedded tools. `tool.linux` is the personality the
 /// terminal `linux` command runs. `tool.qwen` takes the tier word, or
@@ -49,9 +49,9 @@ pub fn run_named(name: &[u8], argv: &[u8]) -> Result<u32, i64> {
     if name == QWEN_TOOL {
         return crate::userspace::capsule_linux::run_qwen_for_caller(argv);
     }
-    /* A tool of a tool tree only for a process holding both bits itself,
-     * asked before the entry is looked up, so the answer is the same
-     * whether this image carries the tool (tool_parent.rs). */
+    /* Only a process started with the Terminal holder and holding both
+     * bits itself starts a tool of a tool tree, asked before the entry is
+     * looked up so the answer is one with or without it (tool_parent.rs). */
     let tree = core::str::from_utf8(name).ok().and_then(tree_of_name);
     if tree.is_some() && !tool_parent::holds(crate::process::current_process_id()) {
         return Err(ERRNO_PERM);

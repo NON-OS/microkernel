@@ -30,7 +30,6 @@ pub mod capabilities;
 #[cfg(test)]
 mod caps_lock_order_tests;
 #[cfg(test)]
-#[cfg(test)]
 mod clock_page_map;
 #[cfg(any(test, feature = "fuzz"))]
 pub mod crypto;
@@ -138,4 +137,5 @@ pub mod sys;
 pub mod syscall;
 pub mod time;
 pub mod usercopy;
+pub mod userspace;
 pub mod workbench_rule;
