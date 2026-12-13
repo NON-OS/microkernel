@@ -1,0 +1,8 @@
+hello from Dart
+sorted: apple, fig, pear
+squares: {1: 1, 2: 4, 3: 9, 4: 16, 5: 25}
+fib(25) = 75025
+2^100 = 1267650600228229401496703205376
+error: caught
+allocated, odd: 100000
+timer fired

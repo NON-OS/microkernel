@@ -1,0 +1,29 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The gn arguments of the Dart runtime for x86_64-nonos-user (runtime.sh):
+# product mode (dart_runtime_mode "release", no service, no profiler, no
+# Perfetto), no compressed pointers (the VM would reserve 4 GiB at once),
+# no crashpad, no sysroot of DEPS. The toolchain is the one runtime.sh lays
+# in place of the prebuilt clang.
+target_os = "linux"
+target_cpu = "x64"
+host_cpu = "x64"
+dart_target_arch = "x64"
+is_debug = false
+is_release = false
+is_product = true
+dart_debug = false
+dart_runtime_mode = "release"
+is_clang = true
+dart_use_compressed_pointers = false
+dart_support_perfetto = false
+dart_include_sampling_heap_profiler = false
+dart_use_crashpad = false
+exclude_kernel_service = true
+use_rbe = false
+use_ccache = false
+dart_sysroot = ""
+verify_sdk_hash = true
+dart_version_git_info = true

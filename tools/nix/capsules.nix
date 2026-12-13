@@ -475,13 +475,6 @@ let
   // cpythonTarball "BZIP2_TARBALL" "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz" "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269"
   // cpythonTarball "ZSTD_TARBALL" "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz" "eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3");
 
-  # wasm3 0.5.0 tag (userland/nonos_wasm): build.sh takes the 31 files
-  # sources.sha256 names from it, each held to its sum.
-  wasm3Src = pkgs.fetchFromGitHub {
-    owner = "wasm3"; repo = "wasm3"; rev = "v0.5.0";
-    hash = "sha256-QkXOBJ5luml6VCYLowQKv0K4mI7S2gy7bx5Jc86s/x8=";
-  };
-
   # The WebAssembly core spec suite at the commit userland/nonos_wasm/spec/run.sh
   # pins, as the one file a development store carries for wasm_spec
   # ([store] wasm_spec): every core/*.json and each module one loads.
@@ -871,28 +864,17 @@ let
     # haskell-test, GHC programs, and r-test, R, both of the NONOS C library.
     haskell-test = import ./haskell-test.nix { inherit pkgs pins src linuxBuiltins; };
     r-test = import ./r-test.nix { inherit pkgs lib pins src linuxBuiltins llvmProjectTarball; };
-    # swift-embedded-test, Embedded Swift of the NONOS C library.
+    # swift-embedded-test, Embedded Swift, and dart-hello, Dart compiled
+    # ahead, both of the NONOS C library.
     swift-embedded-test = import ./swift-embedded-test.nix { inherit pkgs lib pins src linuxBuiltins; };
+    dart-hello = import ./dart-runtime.nix { inherit pkgs lib pins src linuxBuiltins llvmProjectTarball; };
     java-test = import ./java-test.nix { inherit pkgs pins src linuxBuiltins llvmProjectTarball phpZlibTarball; };
     inherit (beamTest) erlang-test elixir-test;
     cc-test = ccTest;
     rustc-test = rustcTest;
     go-std = goStd;
     # wasm, the WebAssembly runtime, a development tool capsule.
-    wasm = pkgs.stdenv.mkDerivation {
-      name = "nonos-upstream-wasm";
-      dontFixup = true;
-      src = src.paths [ "userland/nonos_musl" "userland/nonos_wasm" "tools/nonos-native-check" "tools/nonos_native_check" ];
-      nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.gnumake pkgs.perl pkgs.gnupatch ];
-      dontConfigure = true;
-      buildPhase = ''
-        export HOME=$TMPDIR
-        MUSL_CC=clang MUSL_TARBALL=${pkgs.musl.src} bash userland/nonos_musl/build.sh $TMPDIR/musl
-        export NONOS_RT=${linuxBuiltins}/lib/libclang_rt.builtins-x86_64.a
-        WASM3_DIR=${wasm3Src} NONOS_CC=$TMPDIR/musl/nonos-cc bash userland/nonos_wasm/build.sh $TMPDIR/wasm
-      '';
-      installPhase = "install -D -m 0755 $TMPDIR/wasm/bin/wasm $out/bin/wasm";
-    };
+    wasm = import ./wasm.nix { inherit pkgs pins src linuxBuiltins; };
     # test262, QuickJS-ng run-test262, a development tool capsule; the suite
     # rides a packages drive (userland/nonos_js/test262/drive.sh).
     test262 = pkgs.stdenv.mkDerivation {

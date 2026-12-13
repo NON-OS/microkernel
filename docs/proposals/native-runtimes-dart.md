@@ -106,7 +106,20 @@ AOT needs no ADR. A JIT Dart VM would need the ADR of
 
 ## Before 2026-12-14
 
-D1 only: `DEPS` names 78 entries, 40 of them git repositories, of which
-the runtime build reads seven, pinned with the sdk. D2 is the build of the
-runtime from them, and no runtime for NONOS is built yet. The size of the Linux reference is read
-from the tag in D4.
+D1: `DEPS` names 78 entries, 40 of them git repositories, of which the
+runtime build reads seven, pinned with the sdk.
+
+D2 and D3 are built ([`userland/nonos_dart`](../../userland/nonos_dart/README.md)):
+`dartaotruntime` (the `dart_precompiled_runtime` of the table above, under
+the name of the gn files of 3.14.3) and the engine archive of the same VM,
+by the gn files of the tag with `nonos-cc` and `nonos-c++` in place of the
+prebuilt clang, and `dart-hello`, a hello program compiled ahead and linked
+with the archive into one static program, which `tools/nonos-native-check`
+holds and whose snapshot is of the release of the runtime
+([`tools/nonos_dart/agree.py`](../../tools/nonos_dart/agree.py)). Its
+objects linked with the stock musl print what `dartaotruntime` of the SDK
+prints for the same program on Linux. The VM runs on a thread `main`
+starts: on the main thread the C library gives a stack of one page, as
+`pthread_getattr_np` of musl measures it with `mremap`, which NONOS
+refuses. No booted run is recorded. The size of the Linux reference is
+read from the tag in D4.
