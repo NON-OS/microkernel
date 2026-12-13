@@ -31,8 +31,11 @@ mod reach;
 mod root_ask;
 mod rooted;
 mod rule;
+pub(super) mod run_start;
 mod scope;
 mod tool_tree;
+
+pub(super) use root_ask::caller_root;
 
 use alloc::vec::Vec;
 

@@ -14,20 +14,31 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use alloc::string::String;
 use alloc::vec::Vec;
 use core::str;
+
+use nonos_libc::slice::bytes::debug_line;
 
 use super::path::{is_read_only, normalize};
 use super::util::{map_store_err, split_caller};
 use crate::protocol::{
     encode_response, Request, EACCES, EINVAL, MAX_PATH_BYTES, MKDIR_PARENTS, OP_MKDIR,
 };
-use crate::store::Store;
+use crate::server::fs_gate::run_start::{reclaim_line, run_start, Reclaim};
+use crate::store::{Store, StoreError};
 
 // Payload: u32 caller_pid, u8 path_len, path bytes, then optionally u8
 // flags. MKDIR_PARENTS makes the missing directories above the path too, as
-// mkdir -p; without it the parent must be there, as mkdir(2) has it.
-pub fn mkdir(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
+// mkdir -p; without it the parent must be there, as mkdir(2) has it. `root`
+// is the file root the kernel answers for the caller (fs_gate caller_root),
+// asked only for the create of a tool run (fs_gate/run_start.rs).
+pub fn mkdir(
+    store: &mut Store,
+    req: Request<'_>,
+    sender_pid: u32,
+    root: impl FnOnce() -> Option<String>,
+) -> Vec<u8> {
     let (pid, rest) = match split_caller(req.payload, sender_pid) {
         Ok(v) => v,
         Err(s) => return encode_response(OP_MKDIR, req.flags, req.request_id, s, &[]),
@@ -54,9 +65,49 @@ pub fn mkdir(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     if is_read_only(&path) {
         return encode_response(OP_MKDIR, req.flags, req.request_id, EACCES, &[]);
     }
-    let made = if parents { store.mkdir_all(&path, pid) } else { store.mkdir(&path, pid) };
+    let made =
+        if parents { store.mkdir_all(&path, pid) } else { make_run(store, &path, pid, root) };
     match made {
         Ok(()) => encode_response(OP_MKDIR, req.flags, req.request_id, 0, &[]),
         Err(e) => encode_response(OP_MKDIR, req.flags, req.request_id, map_store_err(e), &[]),
     }
+}
+
+/// The mkdir of `path` without parents: the ended runs run_start names for
+/// it go first (make_after).
+pub fn make_run(
+    store: &mut Store,
+    path: &str,
+    pid: u32,
+    root: impl FnOnce() -> Option<String>,
+) -> Result<(), StoreError> {
+    let found = run_start(path, store.exists(path), store.names(), root);
+    make_after(store, path, pid, found.as_ref())
+}
+
+/// Remove every run `found` names, then make `path`. A failed removal is the
+/// error of the mkdir, which then makes nothing; runs removed before it stay
+/// removed.
+pub fn make_after(
+    store: &mut Store,
+    path: &str,
+    pid: u32,
+    found: Option<&Reclaim>,
+) -> Result<(), StoreError> {
+    if let Some(found) = found {
+        reclaim(store, found)?;
+    }
+    store.mkdir(path, pid)
+}
+
+/// Remove every run `found` names, whole, closing their descriptors and
+/// zeroizing their bytes (rmdir.rs), and print one line when any went.
+pub fn reclaim(store: &mut Store, found: &Reclaim) -> Result<(), StoreError> {
+    for run in &found.runs {
+        store.rmdir_run(run)?;
+    }
+    if !found.runs.is_empty() {
+        let _ = debug_line(reclaim_line(found).as_ref());
+    }
+    Ok(())
 }

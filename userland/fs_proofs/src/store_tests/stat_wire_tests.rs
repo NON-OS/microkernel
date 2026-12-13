@@ -72,7 +72,7 @@ fn a_file_in_a_read_only_tree_shows_no_write_bits() {
 
 fn mkdir_status(s: &mut Store, path: &str, tail: &[u8]) -> i32 {
     let tx = frame(OP_MKDIR, path, tail);
-    let rx = mkdir(s, decode_request(&tx).unwrap(), 0);
+    let rx = mkdir(s, decode_request(&tx).unwrap(), 0, || None);
     i32::from_le_bytes(rx[HDR_LEN..HDR_LEN + 4].try_into().unwrap())
 }
 

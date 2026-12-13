@@ -67,7 +67,7 @@ the process holds IPC, ask `MkFileRoot` of the own pid
 IPC by [`syscalls.toml:806`](../abi/syscalls.toml#L806 "desc.MFRT")), and
 take a root it answers as the working directory. No root, or any error,
 leaves `/`, as today. It is the answer vfs already asks for each request
-([`root_ask.rs:67`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L67 "mk_file_root")).
+([`root_ask.rs:77`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L77 "mk_file_root")).
 Built in C as
 [`crt1.c:99`](../userland/nonos_musl/overlay/crt/crt1.c#L99 "start_root") and
 [`start_root.h:16`](../userland/nonos_musl/overlay/crt/start_root.h#L16 "start_root"),
@@ -152,8 +152,8 @@ leaves `/`, whose create fails the same way. The pack goes under
   ([`persist.rs:29`](../userland/capsule_vfs/src/store/fdtable/persist.rs#L29 "owner")),
   and `OP_STORE_PERSIST` passes the gate
   ([`scope.rs:55`](../userland/capsule_vfs/src/server/fs_gate/scope.rs#L55 "OP_STORE_PERSIST")).
-  Taken, a later code item with its test: vfs refuses it for a path inside
-  a tool tree, so a boot starts with both trees empty.
+  Built: EACCES inside a tool tree ([`store_persist.rs:49`](../userland/capsule_vfs/src/server/handlers/store_persist.rs#L49 "tool_tree_of")),
+  so no new run reaches the disk; older records still load ([reclaim](0006-clang-lld-image-bound-plan-side-reclaim-built.md), Open).
 
 ## Tests and reverts
 

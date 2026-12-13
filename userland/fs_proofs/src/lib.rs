@@ -49,8 +49,7 @@ pub mod net;
 #[cfg(kani)]
 mod kani_proofs;
 
-// /pkg, the mount of the package drive, from the capsule source, over the shim
-// drive read.
+// /pkg, the package drive mount, from the capsule source over the shim read.
 #[path = "../../capsule_vfs/src/pkg/mod.rs"]
 pub mod vfs_pkg;
 
@@ -82,9 +81,11 @@ mod tests;
 mod vfs_budget_tests;
 #[cfg(test)]
 mod vfs_pkg_tests;
-// The production reply encoders, with the module shape they resolve against.
+// The production reply encoders, in the module shape they resolve, also `crate::server`.
 #[cfg(test)]
 mod vfs_handlers;
+#[cfg(test)]
+use vfs_handlers as server;
 
 // The included production functions as the API of this crate (surface.rs).
 mod surface;
@@ -109,10 +110,9 @@ pub mod blockfs_dir;
 #[cfg(test)]
 mod blockfs_ring;
 
-// The byte helpers of the kernel both blockfs layers read and write through. Each
-// file is mounted once, here at the root, because the kernel declares its
-// function `pub(super)`: from the root that reaches the directory layout and
-// the index trees alike.
+// The byte helpers of the kernel both blockfs layers read and write through. Each file
+// is mounted once, here at the root, because the kernel declares its function
+// `pub(super)`: from the root that reaches the directory layout and the index trees alike.
 #[path = "../../../src/fs/blockfs/read_u64.rs"]
 mod read_u64;
 #[path = "../../../src/fs/blockfs/write_u32.rs"]
