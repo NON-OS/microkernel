@@ -15,23 +15,31 @@ In the mkdir handler, before
 for a mkdir without parents, a pure `run_start` in a new
 `fs_gate/run_start.rs` names what to remove, the root asked through
 [`with_root`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L64 "with_root")
-for the caller as
+for the caller
+[`caller_of`](../userland/capsule_vfs/src/server/fs_gate/reach.rs#L88 "caller_of")
+names, as
 [`tool_served`](../userland/capsule_vfs/src/server/fs_gate/tool_tree.rs#L39 "tool_served")
-reads it (the sender, or for sender 0 the pid it names). It removes only
-when all four hold:
+does (the sender, or for sender 0 the pid it names). A thread asks with
+the root of its process, which it copies
+([`pcb_hold.rs:77`](../src/process/core/pcb_hold.rs#L77 "file_root")).
+It removes only when all four hold:
 
 1. the normalized path is the root the kernel answers for the caller;
 2. its parent is in
    [`TOOL_TREES`](../userland/capsule_vfs/src/store/owned/tool_trees.rs#L26 "TOOL_TREES");
-3. its last component is `<w>.<n>`, `w` sixteen hex digits and `n`
-   decimal, as
-   [`run_root`](../src/security/local_build/tool_trees.rs#L83 "format!")
-   writes it;
+3. its last component is `<w>.<n>` and round-trips exactly through the
+   `format!("{w:016x}.{n}")` of
+   [`run_root`](../src/security/local_build/tool_trees.rs#L83 "format!"):
+   `w` sixteen lowercase hex digits, `n` decimal with no sign and no
+   leading zero, both inside `u64`;
 4. the path does not exist yet: the store answers EEXIST for one that does
    and nothing is removed.
 
-Then vfs removes every entry directly under that tree named `<w>.<m>` with
-the same `w` and `m < n`, by
+Then vfs enumerates the first component below the tree of every stored
+name, so a directory with no entry of its own counts, as
+[`parent_ready`](../userland/capsule_vfs/src/store/fdtable/mkdir.rs#L55 "parent_ready")
+reads one, and removes every such `<w>.<m>` that round-trips the same way,
+with the same `w` and `m < n`, by
 [`rmdir`](../userland/capsule_vfs/src/store/fdtable/rmdir.rs#L27 "rmdir")
 with `recursive`, which closes their descriptors and zeroizes their bytes.
 Never the tree, a name that does not parse, another word, or `m >= n`. A
@@ -50,7 +58,7 @@ until the next run or the boot.
   a name held is `EndpointCollision`
   ([`trace.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/trace.rs#L55 "collided")),
   and a start sees EEXIST
-  ([`linux_terminal.rs:43`](../src/userspace/tool_capsules/linux_terminal.rs#L43 "ERRNO_EXIST")).
+  ([`linux_terminal.rs:44`](../src/userspace/tool_capsules/linux_terminal.rs#L44 "ERRNO_EXIST")).
   The name is released when the process becomes a zombie
   ([`teardown.rs:58`](../src/process/exit/teardown.rs#L58 "Zombie"),
   [`teardown.rs:61`](../src/process/exit/teardown.rs#L61 "release_names"),
@@ -77,7 +85,10 @@ until the next run or the boot.
   ([`start_rule.rs:92`](../src/security/local_build/start_rule.rs#L92 "by_caller")),
   so a child starts nothing; and step 1 of the
   [route](0006-clang-lld-image-bound-plan-route.md) holds the root a tool
-  asks strictly below `<run>/child/`, else EINVAL. Until unit 8 the tool
+  asks strictly below `<run>/child/`, else EINVAL. Every form that roots a
+  child holds step 1 strictly, the named-image form of the
+  [Go](0006-clang-lld-image-bound-go.md) port included. Siblings below
+  `<run>/child/` are kept apart by the runner, not the kernel. Until unit 8 the tool
   form is refused to every caller
   ([`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L27 "refused")),
   so no child is rooted at all.
@@ -99,7 +110,9 @@ until the next run or the boot.
   - a sender rooted at `<run>/child/0` making its root, a mkdir of
     `<run>/out`, a mkdir with parents, a name of another word or that does
     not parse: nothing removed, no line;
-  - a failed removal makes nothing.
+  - a failed removal makes nothing;
+  - `<w>.01`, `w` in uppercase, and `m` of 2^64 are never removed; an
+    ended run held only as an implicit directory is removed.
 - Reverts caught: the rule keyed on the tree alone; the tree taken; every
   other entry taken, `m >= n` too; the exists test after the removal.
 - Unit 8, added to the reverts of the route page: step 1 written with

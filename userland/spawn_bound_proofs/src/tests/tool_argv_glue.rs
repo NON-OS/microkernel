@@ -1,0 +1,63 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//! Both tool start paths take their words from `tool_words`, so no route to
+//! a tool skips the header test, and the refusal is EINVAL: `spawn_with_args`,
+//! `pub(super)` and called only by `spawn` of run.rs, and the model fetcher,
+//! which maps the refusal through its own errno match.
+
+const SPEC: &str = include_str!("../../../../src/userspace/tool_capsules/spec.rs");
+const RUN: &str = include_str!("../../../../src/userspace/tool_capsules/run.rs");
+const TERMINAL: &str = include_str!("../../../../src/userspace/tool_capsules/linux_terminal.rs");
+const FETCH: &str = include_str!("../../../../src/userspace/tool_capsules/model_fetch/refusal.rs");
+const FETCH_SPAWN: &str =
+    include_str!("../../../../src/userspace/tool_capsules/model_fetch/spawn.rs");
+const ERRNOS: &str = include_str!("../../../../src/syscall/microkernel/errnos.rs");
+
+fn flat(src: &str) -> String {
+    let code: String = src.lines().map(|l| l.split("//").next().unwrap_or("")).collect();
+    code.split_whitespace().collect()
+}
+
+#[test]
+fn spawn_with_args_takes_its_words_from_the_header_test() {
+    let spec = flat(SPEC);
+    let fun = spec.find("fnspawn_with_args(").expect("spec.rs lost spawn_with_args");
+    let body = &spec[fun..];
+    let test = "letvec=super::tool_argv::tool_words(argv).map_err(|_|SpawnError::StartHeader)?;";
+    let at = body.find(test).expect("spawn_with_args lost the header test");
+    let spawn = body.find("spawn_verified_start(").expect("spawn_with_args lost its spawn");
+    assert!(at < spawn, "the test comes before the spawn");
+    assert_eq!(spec.matches("tool_words(").count(), 1);
+    assert!(!spec.contains(".split("), "no second split of the blob in spec.rs");
+}
+
+#[test]
+fn every_tool_start_takes_its_words_from_tool_words() {
+    let run = flat(RUN);
+    assert_eq!(run.matches(".spawn_with_args(").count(), 1, "run.rs spawn only");
+    assert!(flat(SPEC).contains("pub(super)fnspawn_with_args("), "no wider caller");
+    assert!(run.contains("fnspawn(tool:&super::spec::ToolCapsule,argv:&[u8],by:StartedBy)"));
+    let fetch = flat(FETCH_SPAWN);
+    let test = concat!(
+        "letwords=super::super::tool_argv::tool_words(argv)",
+        ".map_err(|_|super::refusal::errno(SpawnError::StartHeader))?;"
+    );
+    let at = fetch.find(test).expect("the fetcher lost the header test");
+    let spawn = fetch.find("spawn_verified_with_argv(").expect("the fetcher lost its spawn");
+    assert!(at < spawn, "the test comes before the spawn");
+    assert_eq!(fetch.matches("tool_words(").count(), 1);
+    assert!(!fetch.contains(".split("), "no second split of the blob in the fetcher");
+}
+
+#[test]
+fn the_refusal_is_einval() {
+    let errno = flat(TERMINAL);
+    let arm = errno.find("SpawnError::StartHeader=>ERRNO_INVAL,").expect("no EINVAL arm");
+    assert!(arm < errno.find("_=>ERRNO_ACCES,").unwrap_or(0));
+    let fetch = flat(FETCH);
+    let arm = fetch.find("SpawnError::StartHeader=>ERRNO_INVAL,").expect("no fetcher arm");
+    assert!(arm < fetch.find("_=>ERRNO_NOMEM,").unwrap_or(0), "not the ENOMEM wildcard");
+    assert!(ERRNOS.contains("pub const ERRNO_INVAL: i64 = -22;"));
+}

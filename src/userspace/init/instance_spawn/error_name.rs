@@ -36,5 +36,6 @@ pub(super) fn spawn_error_name(e: SpawnError) -> &'static [u8] {
         SpawnError::ToolNamespace => b"ToolNamespace",
         SpawnError::Killed => b"Killed",
         SpawnError::WorkbenchStopped => b"WorkbenchStopped",
+        SpawnError::StartHeader => b"StartHeader",
     }
 }

@@ -53,6 +53,7 @@ mod spec;
     any(feature = "nonos-capsule-cc-test", feature = "nonos-capsule-rustc-test")
 ))]
 mod start_caps;
+mod tool_argv;
 
 #[cfg(feature = "nonos-tool-selftest")]
 pub use run::run_embedded_for_kernel;
