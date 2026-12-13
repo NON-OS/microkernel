@@ -16,7 +16,7 @@
 
 //! The nodes the pool is read from, over the anonymous network NONOS has
 //! chosen: the read hosts of the chain, each asked in turn until one
-//! answers. What a host answers is held to the pool by the session, so a
+//! answers with more than an error. What a host answers is held to the pool by the session, so a
 //! host is trusted for nothing but to answer.
 
 use std::path::Path;
@@ -51,15 +51,24 @@ impl Node {
     }
 }
 
+/// A reply that is only a JSON-RPC error. A host may refuse what another
+/// serves, such as a log range wider than its plan allows, so the next host
+/// is asked; when every host refuses, the first refusal is the answer.
+pub(super) fn refused(reply: &[u8]) -> bool {
+    let has = |key: &[u8]| reply.windows(key.len()).any(|w| w == key);
+    has(b"\"error\"") && !has(b"\"result\"")
+}
+
 impl Chain for Node {
     fn ask(&mut self, body: &[u8]) -> Result<Vec<u8>, String> {
         let body =
             core::str::from_utf8(body).map_err(|_| String::from("the request is not text"))?;
-        let mut last = String::from("no host to ask");
+        let (mut last, mut refusal) = (String::from("no host to ask"), None);
         for turn in 0..self.hosts.len() {
             let at = self.at.wrapping_add(turn) % self.hosts.len().max(1);
             let Some(host) = self.hosts.get(at) else { continue };
             match ask_over_tor(&self.tor, host, body) {
+                Ok(reply) if refused(&reply) => refusal = refusal.or(Some(reply)),
                 Ok(reply) => {
                     self.at = at;
                     return Ok(reply);
@@ -67,6 +76,10 @@ impl Chain for Node {
                 Err(e) => last = format!("{host}: {e}"),
             }
         }
-        Err(last)
+        refusal.ok_or(last)
     }
 }
+
+#[cfg(test)]
+#[path = "pool_node_test.rs"]
+mod tests;
