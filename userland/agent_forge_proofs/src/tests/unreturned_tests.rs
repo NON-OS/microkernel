@@ -17,7 +17,8 @@
 //! A function of a written file that a hung test called and that was still
 //! running is named with its line; a frame not called by a test, one that
 //! reads, a file of tests and a traceback say nothing. An attribute of the
-//! server a handler reads and no written line sets is named too.
+//! server a handler reads and no written line sets is named too, and so
+//! is a send_error whose HTML page a test could not read as JSON.
 
 use agent_forge::forge::{red, Applied};
 use agent_forge::tree::Change;
@@ -98,4 +99,25 @@ fn a_server_attribute_no_written_line_sets_is_named() {
     }
     let other = LACKS.replace("line 3", "line 1");
     assert!(!told(&[file("src/notes/server.py", NOTES)], &other).contains("sets next_id"));
+}
+
+/// What 42-todo-api wrote in its third attempt, cut short, and the page
+/// its sealed test failed to read as JSON.
+const TASKS: &str =
+    "    def do_POST(self):\n        # self.send_error(500)\n        if ok:\n            \
+                    self.send_response(201)\n        else:\n            \
+                    self.send_error(400, json.dumps({'error': 'invalid title'}))\n";
+const PAGE: &str = " b'\">\\n        <title>Error response</title>\\n    </head>\\n'\n\
+                    E json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)\n";
+
+#[test]
+fn a_send_error_whose_page_a_test_read_as_json_is_named() {
+    let code = [file("src/todoapi/server.py", TASKS)];
+    let note = "In src/todoapi/server.py, line 6, `self.send_error(400, json.dumps({'error': \
+                'invalid title'}))` answers with an HTML page";
+    assert!(told(&code, PAGE).contains(note), "{}", told(&code, PAGE));
+    let plain = PAGE.replace("Error response", "Not found");
+    assert!(!told(&code, &plain).contains("an HTML page"), "no page, no note");
+    let js = [file("src/todoapi/server.js", TASKS)];
+    assert!(!told(&js, PAGE).contains("an HTML page"), "not Python");
 }
