@@ -25,6 +25,7 @@ mod outcome;
 mod quiet;
 mod runner;
 mod syntax;
+mod syntax_cut;
 
 pub use build::{target, Build};
 pub use commands::command;
@@ -32,3 +33,4 @@ pub use outcome::{evidence, failures, unreached, Outcome, Score};
 pub use quiet::quiet;
 pub use runner::{parses, run_tests, TEST_TIME, TIMED_OUT};
 pub use syntax::{complaint, unparsed, UNPARSED};
+pub use syntax_cut::cut;
