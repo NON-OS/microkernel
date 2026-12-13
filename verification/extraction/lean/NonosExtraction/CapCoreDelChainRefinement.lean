@@ -9,8 +9,7 @@ later version. See <https://www.gnu.org/licenses/>.
 
 
 **A chain of Deletes by one process, each step labelled (F-6, F-7).**
-`DelChain P p s s'`: zero or more `Step.delete`s, each the call
-`.delete p h` of process `p`. `DelChain.steps`: it is a chain of steps.
+`DelChain` (`CapCoreDelChainDefRefinement.lean`).
 `fresh_delete` and `fresh_maskSet`: neither a Delete nor a mask change of
 another process makes a fresh process stale. `Paired.left_chain`,
 `Paired.right_chain`: such a chain by a process outside `D` extends one of
@@ -18,25 +17,13 @@ two paired runs.
 -/
 
 import NonosExtraction.CapCoreMaskSpecRefinement
+import NonosExtraction.CapCoreDelChainDefRefinement
 import Formal.Cap.StepAsLife
 
 
 set_option linter.hashCommand false
 
 namespace NonosExtraction.CapCoreView
-
-inductive DelChain (P : Formal.Cap.Plat) (p : Formal.Cap.Pid) :
-    Formal.Cap.St → Formal.Cap.St → Prop
-  | refl (s : Formal.Cap.St) : DelChain P p s s
-  | tail {a b c : Formal.Cap.St} (h : Formal.Cap.Handle) : DelChain P p a b →
-      Formal.Cap.StepAs P b c (.delete p h) →
-      DelChain P p a c
-
-theorem DelChain.steps {P : Formal.Cap.Plat} {p : Formal.Cap.Pid} {a b : Formal.Cap.St}
-    (c : DelChain P p a b) : Steps P a b := by
-  induction c with
-  | refl => exact .refl _
-  | tail _ _ d ih => exact .tail ih d.step
 
 theorem fresh_delete {P : Formal.Cap.Plat} {s s' : Formal.Cap.St} {p q : Formal.Cap.Pid}
     {h : Formal.Cap.Handle} (d : Formal.Cap.StepAs P s s' (.delete p h))
@@ -71,7 +58,6 @@ theorem Paired.right_chain {s t s1 t1 t2 : Formal.Cap.St} (r : Formal.Cap.Paired
   | refl => exact r
   | tail _ _ d ih => exact Formal.Cap.Paired.right_as ih d hout (fun _ _ f => fresh_delete d f)
 
-#print axioms DelChain.steps
 #print axioms fresh_delete
 #print axioms fresh_maskSet
 #print axioms Paired.left_chain

@@ -48,7 +48,7 @@ theorem close_ready (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (bas
   simp only [if_true] at hstep
   have hlv := owned_live h pid key eo
   have hreach : Reached P kd (absI kd base h.tables h.ipc h.clock) h.tables h.clock pid.val :=
-    ⟨_, Steps.refl _, rfl, hacts, (cancelGone_self J).symm, rfl⟩
+    ⟨_, DelChain.refl _, rfl, hacts, (cancelGone_self J).symm, rfl⟩
   obtain ⟨Rl, eR, -, -, -, -, -, o6, -, G', sr, -, hcells, -⟩ := WP.spec_imp_exists
     (close_loop_spec P kd (absI kd base h.tables h.ipc h.clock) h pid (UScalar.cast .Usize pid)
       (cast_u32_usize pid) h64 h 1#usize rfl (rows_refl _) R.good hlv (by simp) (by simp) (cell_zero h.tables pid)

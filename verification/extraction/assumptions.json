@@ -5050,7 +5050,7 @@
  },
  {
   "theorem": "NonosExtraction.CapCoreView.DelChain.steps",
-  "file": "NonosExtraction/CapCoreDelChainRefinement.lean",
+  "file": "NonosExtraction/CapCoreDelChainDefRefinement.lean",
   "area": "Cap",
   "tier": "extracted",
   "axioms": [
@@ -8469,6 +8469,57 @@
   "axioms": [
    "propext",
    "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.ClosePair.close_paired_left",
+  "file": "NonosExtraction/ClosePairRefinement.lean",
+  "area": "Close",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.ClosePair.close_paired_right",
+  "file": "NonosExtraction/ClosePairRefinement.lean",
+  "area": "Close",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.ClosePair.closed_does",
+  "file": "NonosExtraction/ClosePairRefinement.lean",
+  "area": "Close",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.ClosePair.fresh_exit",
+  "file": "NonosExtraction/ClosePairRefinement.lean",
+  "area": "Close",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
    "Quot.sound"
   ],
   "externals": [],

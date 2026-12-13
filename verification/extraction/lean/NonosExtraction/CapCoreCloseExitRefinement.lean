@@ -8,7 +8,7 @@ Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
 **`close` refines `exit`.** `close_post` (`CapCoreCloseRefinesRefinement.lean`)
-takes a close by the owner to a chain of `Step.delete`s and a state whose
+takes a close by the owner to a `DelChain` of `.delete pid` and a state whose
 `exitPost` is what the kernel leaves; `exit` conditions hold there:
 `pid` acts on its table, which is now empty, and no other thread acts on it.
 The premises are `close_post`, named there.
@@ -24,8 +24,8 @@ set_option linter.hashCommand false
 namespace NonosExtraction.CapCoreView
 
 /-- **`close` refines `exit`**: a close by the owner deletes every
-    capability of table `pid` through `Step.delete`s and then takes the
-    process out through `Step.exit`, whose post-state is what the kernel
+    capability of table `pid` through `.delete pid` steps (`DelChain`) and
+    then takes the process out through the step `.exit pid`, whose post-state is what the kernel
     leaves, read with `closeBase`; a close by anyone else changes nothing. -/
 theorem close_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
     (h h' : Held) (pid : Std.U32) (key : Std.Usize) (S : IpcShape h.ipc)
@@ -41,8 +41,9 @@ theorem close_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (b
     (hown : ∀ u, (absI kd base h.tables h.ipc h.clock).ipc.space u = pid.val → u = pid.val)
     (hin : (absI kd base h.tables h.ipc h.clock).ipc.inbox pid.val = none)
     (hstep : capabilities.core.life.close h pid key = ok h') :
-    h' = h ∨ ∃ s, Steps P (absI kd base h.tables h.ipc h.clock) s ∧
-      Formal.Cap.Step P s (absI kd (closeBase base pid.val) h'.tables h'.ipc h'.clock) := by
+    h' = h ∨ ∃ s, DelChain P pid.val (absI kd base h.tables h.ipc h.clock) s ∧
+      Formal.Cap.StepAs P s (absI kd (closeBase base pid.val) h'.tables h'.ipc h'.clock)
+        (.exit pid.val) := by
   rcases close_post P kd base h h' pid key S hL hp hn hpast hblk G h64 hclk J hacts hown hin hstep with
     e | ⟨s, hsteps, hacts', hnone, hipc, hsb, heq⟩
   · exact Or.inl e
@@ -53,7 +54,7 @@ theorem close_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (b
   have hup := hown u hsu
   subst hup
   have hsb' := hsb; unfold SameBut at hsb'
-  refine Formal.Cap.Step.exit s pid.val hacts'.1 hnone ⟨?_, fun w hw => hown w ?_⟩
+  refine Formal.Cap.StepAs.exit s pid.val hacts'.1 hnone ⟨?_, fun w hw => hown w ?_⟩
   · rw [hipc]; unfold Formal.Cap.cancelGone; simp only [hu]; rfl
   · rw [hipc] at hw; exact hw
 

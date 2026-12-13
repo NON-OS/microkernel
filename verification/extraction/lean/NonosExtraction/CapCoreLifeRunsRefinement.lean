@@ -91,7 +91,7 @@ theorem runs_reachable : Ready P kd b' (tabs h') h'.ipc ∧
       (fun q hq => ⟨R1.past q hq, (R1.rest q hq).2.2⟩) R1.blk R1.good h64 hclk J hacts hown hin
       e with heq | ⟨s, hst, hstep⟩
     · exact absurd heq hne
-    · exact Formal.Cap.Reachable.step (steps_reachable hr1 hst) hstep
+    · exact Formal.Cap.Reachable.step (steps_reachable hr1 hst.steps) hstep.step
   | @leaveLast b1 h1 h2 group tid key _ ht hg hclk hsp hlive hlead hown hin e ih =>
     obtain ⟨R1, hr1⟩ := ih
     exact leave_last_runs P kd b1 h1 h2 group key tid h64 R1 hr1 ht hg hclk hsp hlive hlead hown

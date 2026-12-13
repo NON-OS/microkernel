@@ -148,7 +148,7 @@ theorem leave_last_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kin
   · left; rw [e', hme]; exact step1
   · right
     rw [hme] at hs
-    exact ⟨s, Steps.trans (Steps.tail (Steps.refl _) step1) hs, st⟩
+    exact ⟨s, Steps.trans (Steps.tail (Steps.refl _) step1) hs.steps, st.step⟩
 
 #print axioms leave_last_refines
 
