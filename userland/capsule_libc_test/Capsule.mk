@@ -54,7 +54,7 @@ target/libc-test-src/src:
 	rm -rf target/libc-test-src
 	git clone -q https://repo.or.cz/libc-test.git target/libc-test-src
 	git -C target/libc-test-src checkout -q $(LIBC_TEST_REV)
-$(LIBC_TEST_OUT)/bin/libc-test: $(LIBC_TEST_MUSL)/nonos-cc $(wildcard userland/nonos_musl/test/*) | $(LIBC_TEST_SRC)/src
+$(LIBC_TEST_OUT)/bin/libc-test: $(LIBC_TEST_MUSL)/nonos-cc $(wildcard userland/nonos_musl/test/* userland/nonos_musl/test/nonos/*) | $(LIBC_TEST_SRC)/src
 	LIBC_TEST_CC=$(LIBC_TEST_MUSL)/nonos-cc OBJCOPY=llvm-objcopy \
 		userland/nonos_musl/test/build-libc-test.sh $(LIBC_TEST_SRC) $(LIBC_TEST_OUT)/build
 	mkdir -p $(@D) && cp $(LIBC_TEST_OUT)/build/libc-test $@
