@@ -873,6 +873,7 @@
  },
  "userland/agent_forge_proofs": {
   "exclude": [
+   "userland/nonos_dev/templates/rust",
    "userland/tide_engine/fuzz"
   ],
   "include": [
@@ -887,6 +888,19 @@
    "benchmarks/held-out-sh/04-repeat-text/tests",
    "benchmarks/held-out-sh/06-join-args/tests",
    "benchmarks/held-out-sh/reference",
+   "build_cross_tools.rs",
+   "docs/using/build-an-app.md",
+   "nonos-mldsa65",
+   "src/crypto/asymmetric/p256/constants.rs",
+   "src/crypto/asymmetric/p256/field",
+   "src/crypto/asymmetric/p256/point",
+   "src/crypto/asymmetric/p256/scalar",
+   "src/crypto/util/constant_time/barriers.rs",
+   "src/security/attest_doc/binding.rs",
+   "src/security/attest_registry/format.rs",
+   "src/security/attest_registry/release_set.rs",
+   "src/security/local_build/rules_admit.rs",
+   "third_party/pqclean",
    "userland/agent_forge",
    "userland/agent_forge_proofs",
    "userland/agent_graph",
@@ -895,15 +909,27 @@
    "userland/capsule_linux/policies.txt",
    "userland/capsule_linux/src/linux/boxed",
    "userland/capsule_linux/src/linux/install/chat_pick.rs",
+   "userland/capsule_terminal/src/command/builtin/dev/publish.rs",
+   "userland/capsule_terminal/src/command/builtin/dev/publish_job.rs",
    "userland/marketplace_abi",
    "userland/nonos_agentfeed",
    "userland/nonos_allowance",
+   "userland/nonos_dev",
+   "userland/nonos_dev/templates/rust/app.manifest",
+   "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_ed25519",
    "userland/nonos_hash",
    "userland/nonos_linux_policy",
    "userland/nonos_nox_config",
    "userland/nonos_nox_work",
+   "userland/nonos_receipt",
+   "userland/nonos_receipt_check",
    "userland/nonos_seal",
    "userland/nonos_secp256k1",
+   "userland/nsh_attest",
+   "userland/nsh_attest_proofs/src/build",
+   "userland/nsh_crypto",
+   "userland/nsh_wire",
    "userland/tide_abi",
    "userland/tide_bench",
    "userland/tide_engine",
@@ -916,7 +942,10 @@
    "userland/tide_text"
   ],
   "md": [
-   "userland/agent_forge_proofs/README.md"
+   "docs/using/build-an-app.md",
+   "userland/agent_forge_proofs/README.md",
+   "userland/nonos_dev/templates/rust/app.manifest",
+   "userland/nonos_dev/templates/rust/cargo-config.toml"
   ],
   "signed": []
  },

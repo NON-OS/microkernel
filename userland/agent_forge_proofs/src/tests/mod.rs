@@ -35,6 +35,8 @@ mod edit_last_tests;
 mod edit_tests;
 mod escalate_tests;
 mod example_tests;
+mod export_refused_tests;
+mod export_tests;
 mod feed_limit_tests;
 mod feed_loop_tests;
 mod feed_refusal_tests;
