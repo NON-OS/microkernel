@@ -16,7 +16,8 @@
 //! A program a test ran that failed with a traceback is told as the lines
 //! its stderr held, not as the one quoted line pytest shows of it: the
 //! frames nearest the error and the error, once. Nothing is added for a
-//! stderr with no traceback.
+//! stderr with no traceback. A written line that reads sys.argv at a place
+//! that holds an option, for the arguments a test gave, is named.
 
 use agent_forge::forge::{new_project, stderr, Built};
 use agent_forge::purse::HostKeyring;
@@ -91,4 +92,32 @@ assert r.returncode == 0 and r.stdout == \"4\\n\"\n";
         told.contains("\nTypeError: can only concatenate str (not \"int\") to str\n"),
         "{told}"
     );
+}
+
+/// What 25-csv-sum wrote in its third attempt, cut short, and how its test ran.
+const ARGV: &str = "def main():\n    column = sys.argv[2]\n    \
+                    delimiter = sys.argv[3] if len(sys.argv) > 3 else ','\n";
+const SEMI: &str = "r = CompletedProcess(args=['/usr/local/bin/python3', '-m', 'csvsum', \
+                    '/tmp/semi.csv', 'b', '--delimiter', ';'], returncode=1, stdout='')\n";
+
+fn red_of(path: &str, text: &str, report: &str) -> String {
+    let change =
+        agent_forge::tree::Change { path: path.into(), before: None, after: Some(text.into()) };
+    agent_forge::forge::red(&[change], &agent_forge::forge::Applied::default(), "", report, None)
+}
+
+#[test]
+fn an_option_read_by_its_place_in_sys_argv_is_named() {
+    let note = "src/csvsum.py, line 3, reads sys.argv[3] as a value: `delimiter = sys.argv[3] if \
+                len(sys.argv) > 3 else ','`. The test ran it with the arguments /tmp/semi.csv b \
+                --delimiter ;, where sys.argv[3] is the option --delimiter, not a value. Read \
+                the options by their names, wherever they stand.";
+    let said = red_of("src/csvsum.py", ARGV, &format!("{SEMI}{SEMI}"));
+    assert_eq!(said.matches(note).count(), 1, "{said}");
+    let script = SEMI.replace("'-m', 'csvsum'", "'pyrun.py'");
+    assert!(red_of("pyrun.py", ARGV, &script).contains("sys.argv[3] is the option"), "a script");
+    assert!(!red_of("notes.md", ARGV, SEMI).contains("is the option"), "not Python");
+    assert!(!said.contains("line 2, reads sys.argv[2]"), "a value at its place");
+    let short = SEMI.replace("'--delimiter'", "'-5'");
+    assert!(!red_of("src/csvsum.py", ARGV, &short).contains("is the option"), "a number");
 }

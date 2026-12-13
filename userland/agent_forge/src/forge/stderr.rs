@@ -22,6 +22,10 @@
 //! lines it was, the last of them: the frames nearest the error, and the
 //! error.
 
+mod argv;
+
+pub use argv::options;
+
 pub(super) const TRACEBACK: &str = "Traceback (most recent call last)";
 const MOST: usize = 12;
 

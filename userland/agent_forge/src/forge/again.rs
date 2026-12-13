@@ -32,7 +32,7 @@ use super::printed::printed;
 use super::raiser::raiser;
 use super::rebound::rebound;
 use super::shadow::shadows;
-use super::stderr::stderr;
+use super::stderr::{options, stderr};
 use super::unimported::unimported;
 use crate::agents::{written, TESTS_FAILED};
 use crate::tree::Change;
@@ -58,10 +58,10 @@ pub fn red(
     let (said, joined) = (printed(change, report), elsewhere(change, report));
     let (keys, extra) = (keyed(change, report), items(report));
     let (hung, held) = (unended(change, report), unreturned(change, report));
-    let lacks = unset(change, report);
+    let (lacks, placed) = (unset(change, report), options(change, report));
     let (refused, missed) = (applied.outside(), applied.told());
     format!(
-        "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{hidden}{shut}{zero}{deep}{lone}{gone}{joined}{keys}{extra}{anew}{kept}{said}{hung}{held}{lacks}{bash}",
+        "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{hidden}{shut}{zero}{deep}{lone}{gone}{joined}{keys}{extra}{anew}{kept}{said}{hung}{held}{lacks}{placed}{bash}",
         written(change)
     )
 }
