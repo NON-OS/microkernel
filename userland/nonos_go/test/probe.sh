@@ -11,6 +11,8 @@
 # build cache at /cache. In order:
 #
 #   go version                    its line must be the expected one
+#   compile, link, GOARCH=riscv64 refused: built for nonos, each carries
+#                                 the amd64 and arm64 back ends alone
 #   go build, the kernel bound    refused: the image of the compiler is
 #                                 over the 16 MiB a spawn takes
 #   go build, the bound lifted    builds /work/hello/hello.elf
@@ -74,6 +76,15 @@ probe() { # NAME SECONDS PROBE-ARGS...: output in WORK/NAME.out, report in WORK/
 }
 
 probe version 300 /go/bin/go version || { cat "$WORK/version.out"; exit 1; }
+# Patch 0023: a compiler or linker built for nonos knows no other machine.
+for t in compile link; do
+	probe "$t-arch" 300 --env GOARCH=riscv64 "/go/pkg/tool/nonos_amd64/$t.elf" -V=full && rc=0 || rc=$?
+	if [ "$rc" -eq 0 ] || ! grep -qx "$t: unknown architecture \"riscv64\"" "$WORK/$t-arch.out"; then
+		echo "probe.sh: $t.elf built for nonos did not refuse GOARCH=riscv64" >&2
+		cat "$WORK/$t-arch.out" >&2
+		exit 1
+	fi
+done
 if probe bound 900 --cwd /work/hello /go/bin/go build -p 2 -o hello.elf .; then
 	echo "probe.sh: go build ran within the kernel spawn bound; the expectation is stale" >&2
 	exit 1
@@ -92,8 +103,8 @@ probe build "${PROBE_BUILD_SECONDS:-3600}" --lift-image-bound --cwd /work/hello 
 probe hello 300 --cwd /work/hello /work/hello/hello || { cat "$WORK/hello.out"; exit 1; }
 
 cat "$WORK/version.out" "$WORK/hello.out" | tee "$WORK/output"
-cat "$WORK"/{version,bound,build,hello}.report | grep '^unanswered ' | sort -u > "$WORK/unanswered" || true
-cat "$WORK"/{version,bound,build,hello}.report | sed -n 's/^note //p' | sort -u > "$WORK/notes"
+cat "$WORK"/*.report | grep '^unanswered ' | sort -u > "$WORK/unanswered" || true
+cat "$WORK"/*.report | sed -n 's/^note //p' | sort -u > "$WORK/notes"
 sed -n 's/^store //p' "$WORK/build.report" > "$WORK/held"
 cmp "$WORK/output" "$HERE/go-build.expected"
 [ ! -s "$WORK/unanswered" ] || { echo "probe.sh: unanswered:" >&2; cat "$WORK/unanswered" >&2; exit 1; }
