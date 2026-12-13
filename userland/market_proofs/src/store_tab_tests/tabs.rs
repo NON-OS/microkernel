@@ -44,6 +44,8 @@ fn a_linux_package_stays_under_linux() {
 fn an_empty_tab_says_why_and_where_to_look() {
     let linux = String::from_utf8(Tab::Linux.empty().to_vec()).unwrap();
     assert!(linux.contains("no Linux packages") && linux.contains("Models"), "{linux}");
+    let community = String::from_utf8(Tab::Community.empty().to_vec()).unwrap();
+    assert!(community.contains("nonos dev publish"), "says how to list one: {community}");
     for tab in TABS {
         let said = String::from_utf8(tab.empty().to_vec()).unwrap();
         for line in said.lines() {
