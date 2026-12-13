@@ -33,6 +33,7 @@ mod closed_tests;
 mod device_mount;
 mod edit_last_tests;
 mod edit_tests;
+mod elsewhere_tests;
 mod escalate_tests;
 mod example_tests;
 mod export_refused_tests;

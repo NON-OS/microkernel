@@ -22,8 +22,12 @@
 //! is a file the attempt wrote, the line and the class it sits in are
 //! named. The files of the coder are read as text, never run.
 
+mod elsewhere;
+
 use super::closed::indent;
 use crate::tree::Change;
+
+pub use elsewhere::elsewhere;
 
 const MARK: &str = "cannot import name '";
 
