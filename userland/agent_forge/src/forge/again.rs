@@ -19,6 +19,8 @@
 //! last change did not reach the cause of the error is all the forge can add
 //! without reading the code for it.
 
+mod spaced;
+
 use super::absent::{absent, items, keyed};
 use super::applied::Applied;
 use super::closed::closed;
@@ -34,6 +36,7 @@ use super::stderr::stderr;
 use super::unimported::unimported;
 use crate::agents::{written, TESTS_FAILED};
 use crate::tree::Change;
+use spaced::spaced;
 
 /// What the next attempt is told of a red one: what it wrote, the files it
 /// wrote outside its folders that were refused, the files that do not
@@ -82,25 +85,6 @@ fn errors(report: &str) -> Vec<String> {
         .filter(|l| !l.trim_start_matches('E').trim().is_empty())
         .map(|l| spaced(stderr(l).lines().last().unwrap_or(l)))
         .collect()
-}
-
-/// `text` with its runs of spaces made one, and the hex digits of each
-/// `0x` address (six digits or more) left out: an object printed by its
-/// address is at another address on each run, and the error naming it is
-/// still the same.
-fn spaced(text: &str) -> String {
-    let words = text.split_whitespace().map(|w| match w.split_once("0x") {
-        Some((head, tail)) if tail.len() - hex(tail).len() >= 6 => {
-            format!("{head}0x{}", hex(tail))
-        }
-        _ => w.to_string(),
-    });
-    words.collect::<Vec<_>>().join(" ")
-}
-
-/// `s` past the hex digits it opens with.
-fn hex(s: &str) -> &str {
-    s.trim_start_matches(|c: char| c.is_ascii_hexdigit())
 }
 
 /// How what an attempt is told opens when its failure is the one the
