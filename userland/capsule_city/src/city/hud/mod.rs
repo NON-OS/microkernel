@@ -35,6 +35,7 @@ mod street;
 pub(crate) mod style;
 mod tags;
 mod top;
+mod work;
 
 pub use agora::{AgoraView, PeerLine};
 pub use display::paint;

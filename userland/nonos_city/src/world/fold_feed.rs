@@ -17,24 +17,10 @@
 //! the event log itself does not know is offered to the reader of the feed, and
 //! what it reads is folded into the work, the crew and the tasks.
 
-use alloc::string::String;
-
 use nonos_agentfeed::{read_feed, Feed};
 
-use super::work::{Crew, Goal, Planned, Spend, SAID_KEPT};
-use super::{City, Task};
-
-/// Keeps `s` to its last `max` bytes, cut on a character boundary.
-fn keep_tail(s: &mut String, max: usize) {
-    if s.len() <= max {
-        return;
-    }
-    let mut cut = s.len() - max;
-    while !s.is_char_boundary(cut) {
-        cut += 1;
-    }
-    s.drain(..cut);
-}
+use super::work::{Case, Crew, Goal, Planned, Spend};
+use super::City;
 
 impl City {
     /// Folds a record of `kind` the event log does not know; false when the
@@ -49,7 +35,7 @@ impl City {
         }
     }
 
-    fn crew(&mut self, agent: u16) -> &mut Crew {
+    pub(super) fn crew(&mut self, agent: u16) -> &mut Crew {
         self.work.crew.entry(agent).or_default()
     }
 
@@ -62,6 +48,12 @@ impl City {
             }
             Feed::Plan { tasks, planned, seal_root, goal, .. } => {
                 self.work.goal = Some(Goal { text: goal, tasks, planned, seal_root });
+                let how = if planned {
+                    alloc::format!("split the goal into {tasks} tasks")
+                } else {
+                    "kept the goal as one task".into()
+                };
+                self.tell(t, alloc::format!("The planner {how}"));
             }
             Feed::PlanTask { task, parent, role, title } => {
                 let parent = (parent != u32::MAX).then_some(parent);
@@ -72,13 +64,7 @@ impl City {
                 (c.task, c.attempt) = (Some(task), attempt);
             }
             Feed::Tokens { agent, session, first, last, text, .. } => {
-                let c = self.crew(agent);
-                if first {
-                    c.said.clear();
-                }
-                c.said.push_str(&text);
-                keep_tail(&mut c.said, SAID_KEPT);
-                (c.speaking, c.session) = (!last, session);
+                self.said(t, agent, session, (first, last), &text);
             }
             Feed::Writing { agent, path, .. } => {
                 let building = self.by_path.get(&path).copied();
@@ -87,6 +73,8 @@ impl City {
                 {
                     a.go(Some(b), t);
                 }
+                let who = self.who(agent);
+                self.tell(t, alloc::format!("The {who} wrote {path}"));
                 self.crew(agent).writing = Some(path);
             }
             Feed::Landed { agent, added, removed, .. } => {
@@ -94,23 +82,22 @@ impl City {
                 (c.writing, c.landed) = (None, c.landed + 1);
                 self.work.added += added as u64;
                 self.work.removed += removed as u64;
+                self.tell(
+                    t,
+                    alloc::format!("The change was merged: {added} lines added, {removed} removed"),
+                );
             }
             Feed::Review { agent, verdict, reason, .. } => {
+                let how = if verdict == 0 { "approved" } else { "turned down" };
+                self.tell(t, alloc::format!("The reviewer {how} the change"));
                 self.crew(agent).review = Some((verdict, reason));
             }
             Feed::Spend { task, tokens, wall_ms, nox, .. } => {
-                self.work.spend.insert(task, Spend { tokens, wall_ms, nox });
+                self.spent(task, Spend { tokens, wall_ms, nox });
             }
             Feed::Refused { agent, .. } => self.crew(agent).refused += 1,
-            Feed::TestCase { task, result, .. } => {
-                let title = self.work.plan.get(&task).map_or_else(String::new, |p| p.title.clone());
-                let entry = self.tasks.entry(task).or_insert_with(|| Task::new(0, title));
-                match result {
-                    1 => entry.passed += 1,
-                    0 => entry.failed += 1,
-                    _ => return,
-                }
-                entry.tested_ms = Some(t);
+            Feed::TestCase { task, sealed, result, duration_ms, name, .. } => {
+                self.case(t, Case { task, sealed, result, duration_ms, name });
             }
         }
     }

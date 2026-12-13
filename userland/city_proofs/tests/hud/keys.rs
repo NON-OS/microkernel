@@ -25,12 +25,15 @@ use super::city::mode::{on_key, Action, Mode, SEEK_MS};
 
 #[test]
 fn letters_switch_modes_in_either_case() {
-    for (c, mode) in [('w', Mode::Watch), ('C', Mode::Command), ('s', Mode::Spectate)] {
+    let letters =
+        [('w', Mode::Work), ('Q', Mode::Watch), ('C', Mode::Command), ('s', Mode::Spectate)];
+    for (c, mode) in letters {
         assert_eq!(on_key(Mode::Watch, c as u32), Action::Switch(mode));
     }
     assert_eq!(on_key(Mode::Spectate, 'L' as u32), Action::Legend);
     assert_eq!(on_key(Mode::Command, KEY_ESC), Action::Close);
-    assert_eq!(on_key(Mode::Watch, 'q' as u32), Action::Nothing);
+    assert_eq!(on_key(Mode::Watch, 'u' as u32), Action::Nothing);
+    assert_eq!(Hud::new().mode, Mode::Work, "the city opens on the agents at work");
 }
 
 #[test]

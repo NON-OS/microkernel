@@ -24,6 +24,7 @@ use super::state::{Hud, Slider};
 use super::style::{margin, px, small, MUTED};
 use super::{
     agents, fault, legend, numbers, proofs, receipt, recordings, slider, spectate, street, top,
+    work,
 };
 use crate::city::mode::Mode;
 
@@ -36,11 +37,17 @@ pub fn paint(
     agora: Option<&AgoraView>,
     now: u64,
 ) {
+    let work = hud.mode == Mode::Work;
+    if work {
+        work::paint(fb, city, hud.replaying.is_some());
+    }
     top::paint(fb, hud.mode);
     slider::paint(fb, slider.playhead, slider.bounds, slider.label, hud.replaying.is_some());
-    numbers::paint(fb, stats);
+    if !work {
+        numbers::paint(fb, stats);
+    }
     match hud.mode {
-        Mode::Watch => {}
+        Mode::Work | Mode::Watch => {}
         Mode::Command => agents::paint(fb, city, hud.picked),
         Mode::Spectate => spectate::paint(fb, city, hud.replaying.is_some()),
         Mode::Street => street::paint(fb, city, hud),
@@ -60,13 +67,13 @@ pub fn paint(
     if let Some((names, picked)) = &hud.recordings {
         recordings::list(fb, names, *picked);
     }
-    if let Some(name) = &hud.replaying {
+    if let (Some(name), false) = (&hud.replaying, work) {
         recordings::banner(fb, name);
     }
     if let Some(f) = hud.faults.shown(now) {
         fault::paint(fb, f, hud.faults.count);
     }
-    let keys = "W Watch   C Command   S Spectate   A Agora   K Receipt   I Proofs   L Legend   R Recordings   Z Still   Esc Close";
+    let keys = "W Work   Q City   C Command   S Spectate   A Agora   K Receipt   I Proofs   L Legend   R Recordings   Z Still   Esc Close";
     let keys = alloc::format!("{keys}   D Look: {}", hud.look);
     let y = fb.height.saturating_sub(margin() + px(14)) as i32;
     fb.text_ttf(margin() as i32, y, &keys, MUTED, small());
