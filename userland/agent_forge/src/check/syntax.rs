@@ -56,5 +56,7 @@ pub const UNPARSED: &str = " does not parse, so no test could run it:";
 /// is told it.
 pub fn unparsed(b: &Boxed, path: &str) -> Option<String> {
     let said = complaint(b, path)?;
-    Some(format!("{path}{UNPARSED}\n{said}\n"))
+    let text = std::fs::read_to_string(b.worktree.join(path)).unwrap_or_default();
+    let cut = super::cut(path, &text, &said).unwrap_or_default();
+    Some(format!("{path}{UNPARSED}\n{said}\n{cut}"))
 }
