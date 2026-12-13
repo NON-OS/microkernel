@@ -72,11 +72,24 @@ pub fn red(
 /// spaces made one, since pytest indents an error by how deep it was raised.
 /// A line that quotes the stderr of a process holding a traceback is named
 /// by the error the traceback ends with, since the quoted frames hold the
-/// line of code that raised it, which each attempt may write anew.
+/// line of code that raised it, which each attempt may write anew. The
+/// full diff pytest writes under an assertion is left out: it holds the
+/// values of the assertion again, a dict in the order its keys went in, and
+/// the same error read as a new one with its keys in another order
+/// (benchmark project 32-dijkstra, attempts two to four in a later run).
 fn errors(report: &str) -> Vec<String> {
+    let mut diff = false;
     report
         .lines()
         .map(str::trim_end)
+        .filter(|l| {
+            diff = match l.strip_prefix('E').map(str::trim) {
+                Some("Full diff:") => true,
+                Some(_) => diff,
+                None => false,
+            };
+            !diff
+        })
         .filter(|l| {
             l.starts_with("E ")
                 || l.contains("Error:")

@@ -16,7 +16,8 @@
 
 //! An error that prints a dict or a set is the same error whatever order
 //! its items come out in, nested ones too; another value is a new error,
-//! and a brace that is never closed is read as text.
+//! and a brace that is never closed is read as text. The full diff pytest
+//! writes under an assertion, its keys in the order they print, is not read.
 
 use agent_forge::forge::again;
 
@@ -51,4 +52,27 @@ fn a_brace_never_closed_is_read_as_text() {
     assert!(same(&after("'b': 2, 'a': 1"), &after("'a': 1, 'b': 2")), "a dict after it is ordered");
     let before = |k: &str| format!("E   ValueError: {{{k}{{'c': 3}}\n");
     assert!(!same(&before("a, b"), &before("b, a")), "text before a nested brace keeps its order");
+}
+
+/// An assertion of 32-dijkstra with the full diff pytest wrote under it:
+/// the keys of the first dict in the order `keys` gives, and the lines of
+/// the diff, `+` for a line of the first dict and `-` for one of the second.
+fn diffed(keys: &str, lines: &[&str]) -> String {
+    let lines: String = lines.iter().map(|l| format!("E         {l}\n")).collect();
+    format!("{}E         Full diff:\nE           {{\n{lines}E           }}\n", said(keys))
+}
+
+#[test]
+fn the_full_diff_under_an_assertion_is_not_read() {
+    let told = diffed(
+        "'a': 0, 'e': inf, 'd': 4, 'b': 3, 'c': 1",
+        &["      'a': 0,", "+     'e': inf,", "+     'd': 4,", "+     'b': 3,", "      'c': 1,"],
+    );
+    let moved = diffed(
+        "'c': 1, 'e': inf, 'd': 4, 'b': 3, 'a': 0",
+        &["+     'c': 1,", "+     'e': inf,", "      'a': 0,", "-     'c': 1,", "-     'b': 3,"],
+    );
+    assert!(same(&told, &moved), "the attempts two and three of 32-dijkstra in a later run");
+    let after = format!("{moved}tests/t.py:9: AssertionError\nE   assert 2 == 3\n");
+    assert!(!same(&told, &after), "an error after the diff is read");
 }
