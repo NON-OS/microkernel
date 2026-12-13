@@ -22,7 +22,7 @@
 //! lines it was, the last of them: the frames nearest the error, and the
 //! error.
 
-const TRACEBACK: &str = "Traceback (most recent call last)";
+pub(super) const TRACEBACK: &str = "Traceback (most recent call last)";
 const MOST: usize = 12;
 
 /// The end of the first traceback a quoted `stderr=` of `report` holds,
@@ -49,7 +49,7 @@ pub fn stderr(report: &str) -> String {
 /// The text of a Python string literal that `quote` opened, up to the
 /// quote that closes it, its escapes of line breaks, tabs, quotes and
 /// backslashes read; any other escape is kept as written.
-fn unquote(s: &str, quote: char) -> String {
+pub(super) fn unquote(s: &str, quote: char) -> String {
     let (mut out, mut chars) = (String::new(), s.chars());
     while let Some(c) = chars.next() {
         match c {
