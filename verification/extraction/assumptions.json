@@ -5457,6 +5457,18 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.fresh_create",
+  "file": "NonosExtraction/RootPairRefinement.lean",
+  "area": "Root",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.fresh_delete",
   "file": "NonosExtraction/CapCoreDelChainRefinement.lean",
   "area": "Cap",
@@ -6085,6 +6097,71 @@
   "theorem": "NonosExtraction.CapCoreView.revoke_step",
   "file": "NonosExtraction/CapCoreRevokeRefinesRefinement.lean",
   "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.rightsV_kind",
+  "file": "NonosExtraction/CapCoreRootRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.rights_spec",
+  "file": "NonosExtraction/CapCoreRootRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.root_as",
+  "file": "NonosExtraction/CapCoreRootRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.root_paired_left",
+  "file": "NonosExtraction/RootPairRefinement.lean",
+  "area": "Root",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.root_paired_right",
+  "file": "NonosExtraction/RootPairRefinement.lean",
+  "area": "Root",
   "tier": "extracted",
   "axioms": [
    "propext",
