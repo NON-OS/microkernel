@@ -28,6 +28,11 @@ CAPSULE_REQUIRED_CAPS      := 0x59
 # Debug, for the serial console.
 CAPSULE_OPTIONAL_CAPS      := 0x100
 CAPSULE_CAPS_CEILING       := 0x159
+# LocalSign and ProcessSpawn, for a development seal alone (ADR 0006,
+# the entry page of the plan): the kernel asks them at the registry entry
+# under nonos-dev-attest (tool_capsules/start_caps.rs), never in a release
+# catalogue (scripts/check_tool_start_caps.py).
+CAPSULE_DEV_OPTIONAL_CAPS  := 0x100200000000
 CAPSULE_FEATURE            := nonos-capsule-rustc-test
 # x86_64 alone: rustc runs as x86_64-unknown-linux-musl on the C library.
 RUSTC_TEST_OUT             := target/upstream-rustc-test

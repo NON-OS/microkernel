@@ -40,7 +40,8 @@ impl Entry {
 
     /// The caps the entry asks in build `b`: the macro default is SANDBOX.
     pub fn asks(&self, b: &Build) -> u64 {
-        super::eval::eval(&self.caps.join("|"), b.serial)
+        let dev = b.features.contains(&"nonos-dev-attest");
+        super::eval::eval(&self.caps.join("|"), b.serial, dev)
     }
 }
 

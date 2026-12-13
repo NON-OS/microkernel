@@ -23,7 +23,9 @@ trust set is sealed again with them; and the LocalSign of the Terminal (bit 33)
 and ProcessSpawn (bit 44), for `nonos dev build` and `nonos dev run`, which a
 release terminal never holds (test_terminal_dev_caps.py); and the
 ThreadRedirect of libc-test (bit 50, ADR 0002), which no release image grants
-(scripts/check_thread_redirect_cap.py)."""
+(scripts/check_thread_redirect_cap.py); and the LocalSign and ProcessSpawn of
+cc-test and rustc-test, which their registry entries ask on a development
+kernel alone (test_cc_test_dev_caps.py, ADR 0006)."""
 
 import json
 import sys
@@ -41,7 +43,8 @@ LOCAL_SIGN, PROCESS_SPAWN = 1 << 33, 1 << 44
 THREAD_REDIRECT = 1 << 50
 # Each capsule a development seal grants more, and what.
 DEV_CAPS = {"vfs": DRIVE_PACKAGES, "tide": DRIVE_MODELS, "terminal": LOCAL_SIGN | PROCESS_SPAWN,
-            "libc-test": THREAD_REDIRECT}
+            "libc-test": THREAD_REDIRECT, "cc-test": LOCAL_SIGN | PROCESS_SPAWN,
+            "rustc-test": LOCAL_SIGN | PROCESS_SPAWN}
 
 
 def sealed(development):
@@ -68,7 +71,7 @@ class DevCaps(unittest.TestCase):
         for slug, bit in DEV_CAPS.items():
             rel, dev = rel_all.get(slug), dev_all[slug]
             if rel is None:
-                # A dev_only capsule (Tide): no release seal signs it at all.
+                # A dev_only capsule (Tide, the tools): no release seal signs it at all.
                 rel = {k: hex(int(dev[k], 16) & ~bit) for k in ("optional_caps", "caps_ceiling")}
                 rel["required_caps"] = dev["required_caps"]
             for caps in ("optional_caps", "caps_ceiling"):

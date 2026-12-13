@@ -20,6 +20,7 @@ not a claim that it does.
 | [mask](0006-clang-lld-image-bound-plan-mask.md) | unit 4b: the mask of the install words, `tool_namespace`, the `MkLocalSign` refusals |
 | [mask tests](0006-clang-lld-image-bound-plan-mask-tests.md) | unit 4b: its files, tests and reverts, and the booted case of spawn_proof |
 | [entry](0006-clang-lld-image-bound-plan-entry.md) | unit 5: the registry entry of the two tools and its checks |
+| [entry tests](0006-clang-lld-image-bound-plan-entry-tests.md) | unit 5: its files, tests and reverts |
 | [tree](0006-clang-lld-image-bound-plan-tree.md) | units 6 and 7: the tool trees of vfs and the names check (T1), the tool side of a run |
 | [route](0006-clang-lld-image-bound-plan-route.md) | unit 8: the start a tool makes |
 | [store](0006-clang-lld-image-bound-plan-store.md) | unit 9, not ready: the start route of a tool program over `ELF_MAX` |

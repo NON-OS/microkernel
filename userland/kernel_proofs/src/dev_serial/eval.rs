@@ -3,9 +3,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! The value of a caps expression of the kernel source, as a build computes
-//! it: `Capability::X.bit()` from the enum, `serial_debug_cap()` by the build,
-//! a hex literal, or a `u64` const of the tree, read and evaluated in turn.
-//! Any other term fails the test rather than being guessed.
+//! it: `Capability::X.bit()` from the enum, `serial_debug_cap()` and
+//! `tool_start_caps()` by the build, a hex literal, or a `u64` const of the
+//! tree, read and evaluated in turn. Any other term fails the test rather
+//! than being guessed.
 
 use super::read::{bare, split_top};
 
@@ -42,15 +43,36 @@ fn constant(path: &str, name: &str) -> String {
     panic!("no const {name} under {dir}")
 }
 
-/// The value of the `|` union `expr` in a build with or without
-/// capsule-serial-debug.
-pub fn eval(expr: &str, serial: bool) -> u64 {
-    split_top(expr).iter().fold(0, |acc, t| acc | term(t, serial))
+/// The body `tool_start_caps` must have for the reader to evaluate it, and
+/// the gate of its module.
+const START_CAPS: &str = "pub(super)constfntool_start_caps()->u64{Capability::LocalSign.bit()|Capability::ProcessSpawn.bit()}";
+const START_GATE: &str = "#[cfg(all(feature=\"nonos-dev-attest\",any(feature=\"nonos-capsule-cc-test\",feature=\"nonos-capsule-rustc-test\")))]modstart_caps;";
+
+/// LocalSign and ProcessSpawn, once the source of `tool_start_caps` and of
+/// its module gate is read to say so. A kernel without `dev` does not
+/// compile the module, so an entry it builds that names it fails here.
+fn start_caps(dev: bool) -> u64 {
+    let read = |f: &str| {
+        bare(&std::fs::read_to_string(format!("{SRC}/userspace/tool_capsules/{f}")).expect(f))
+    };
+    assert!(read("start_caps.rs").contains(START_CAPS), "tool_start_caps moved");
+    assert!(read("mod.rs").contains(START_GATE), "start_caps is not held to nonos-dev-attest");
+    assert!(dev, "tool_start_caps on a kernel without nonos-dev-attest");
+    bit("LocalSign") | bit("ProcessSpawn")
 }
 
-fn term(t: &str, serial: bool) -> u64 {
+/// The value of the `|` union `expr` in a build with or without
+/// capsule-serial-debug, and with or without nonos-dev-attest.
+pub fn eval(expr: &str, serial: bool, dev: bool) -> u64 {
+    split_top(expr).iter().fold(0, |acc, t| acc | term(t, serial, dev))
+}
+
+fn term(t: &str, serial: bool, dev: bool) -> u64 {
     if t == "crate::capabilities::serial_debug_cap()" {
         return if serial { bit("Debug") } else { 0 };
+    }
+    if t == "tool_start_caps()" {
+        return start_caps(dev);
     }
     if let Some(cap) = t.strip_suffix(".bit()").and_then(|c| c.rsplit("Capability::").next()) {
         return bit(cap);
@@ -60,7 +82,7 @@ fn term(t: &str, serial: bool) -> u64 {
     }
     match t.rsplit_once("::") {
         Some((path, name)) if name.chars().all(|c| c.is_ascii_uppercase() || c == '_') => {
-            eval(&constant(path, name), serial)
+            eval(&constant(path, name), serial, dev)
         }
         _ => panic!("a caps term this reader does not know: {t}"),
     }

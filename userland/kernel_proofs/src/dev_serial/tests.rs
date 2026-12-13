@@ -4,7 +4,8 @@
 
 use super::eval::eval;
 use super::registry::Entry;
-use super::world::{built, dev_list, manifest, BEFORE, DEBUG, SANDBOX, TEST_TOOLS};
+use super::world::TEST_TOOLS;
+use super::world::{built, dev_list, manifest, BEFORE, DEBUG, SANDBOX, START, START_TOOLS};
 use crate::proofs::proofs_9::formal_model::caps_bits::{grant_within_manifest, install_caps};
 
 #[test]
@@ -18,19 +19,53 @@ fn a_dev_kernel_with_serial_output_installs_debug_for_each_test_tool() {
     want.sort_unstable();
     assert_eq!(names, want);
     for (e, ask) in &dev {
-        let (required, optional) = manifest(&e.name);
+        let (required, optional, extra) = manifest(&e.name);
         assert_eq!((required, optional), (SANDBOX, DEBUG), "{}: manifest", e.name);
+        let optional = optional | extra;
         assert!(grant_within_manifest(required, optional, *ask), "{}: the spawn refuses", e.name);
         let want = if e.name == "tool.wasm" { SANDBOX } else { SANDBOX | DEBUG };
-        assert_eq!(install_caps(required, optional, *ask), want, "{}", e.name);
+        assert_eq!(install_caps(required, optional, *ask), want | start(&e.name), "{}", e.name);
     }
 }
 
 #[test]
 fn a_dev_kernel_without_capsule_serial_debug_installs_no_debug_for_a_test_tool() {
     for (e, ask) in built(true, false).iter().filter(|(e, _)| dev_list(e)) {
-        let (required, optional) = manifest(&e.name);
-        assert_eq!(install_caps(required, optional, *ask), SANDBOX, "{}", e.name);
+        let (required, optional, extra) = manifest(&e.name);
+        let got = install_caps(required, optional | extra, *ask);
+        assert_eq!(got, SANDBOX | start(&e.name), "{}", e.name);
+    }
+}
+
+/// What a development seal and kernel offer tool `name` past the sandbox and
+/// Debug, before the mask of the install words: LocalSign and ProcessSpawn
+/// for cc-test and rustc-test alone. Only a start by a caller keeps them
+/// (security/local_build/sign_mask.rs).
+fn start(name: &str) -> u64 {
+    if START_TOOLS.contains(&name) {
+        START
+    } else {
+        0
+    }
+}
+
+#[test]
+fn only_cc_test_and_rustc_test_ask_the_start_bits_and_only_on_a_dev_kernel() {
+    for serial in [false, true] {
+        let mut asked: Vec<String> = built(true, serial)
+            .into_iter()
+            .filter(|(_, a)| a & START != 0)
+            .map(|(e, a)| {
+                assert_eq!(a & START, START, "{}: one bit alone", e.name);
+                e.name
+            })
+            .collect();
+        asked.sort_unstable();
+        assert_eq!(asked, START_TOOLS, "serial {serial}");
+        assert!(built(false, serial).iter().all(|(_, a)| a & START == 0), "a release ask");
+        for name in START_TOOLS {
+            assert_eq!(manifest(name).2, START, "{name}: the development seal offers both");
+        }
     }
 }
 
@@ -66,9 +101,16 @@ fn a_dev_kernel_asks_nothing_new_for_any_other_tool() {
 
 #[test]
 fn the_reader_reads_the_bits_of_the_kernel() {
-    assert_eq!(eval("super::spec::SANDBOX_CAPS", true), SANDBOX);
-    assert_eq!(eval("crate::capabilities::Capability::Debug.bit()", false), DEBUG);
-    assert_eq!(eval("crate::capabilities::serial_debug_cap()|0x1", true), DEBUG | 1);
+    assert_eq!(eval("super::spec::SANDBOX_CAPS", true, true), SANDBOX);
+    assert_eq!(eval("crate::capabilities::Capability::Debug.bit()", false, false), DEBUG);
+    assert_eq!(eval("crate::capabilities::serial_debug_cap()|0x1", true, false), DEBUG | 1);
+    assert_eq!(eval("tool_start_caps()", false, true), START);
+}
+
+#[test]
+#[should_panic(expected = "tool_start_caps on a kernel without nonos-dev-attest")]
+fn tool_start_caps_is_not_in_a_release_kernel() {
+    eval("tool_start_caps()", true, false);
 }
 
 #[test]
