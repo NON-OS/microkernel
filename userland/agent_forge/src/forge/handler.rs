@@ -111,9 +111,9 @@ pub(super) fn handler(line: &str) -> Option<String> {
     handles.then(|| name.trim().to_string())
 }
 
-/// The attribute a line sets on `self`.
+/// The attribute a line sets on `self`, but self.server (`port/owned.rs`).
 fn made(code: &str) -> Option<&str> {
-    assigned(code.strip_prefix("self.")?)
+    assigned(code.strip_prefix("self.")?).filter(|name| *name != "server")
 }
 
 /// The name a line of code starts with when it sets that name with `=`,
