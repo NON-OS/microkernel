@@ -30,7 +30,7 @@ use super::port::{answered, owned, served, unended, unread, unreturned, unset};
 use super::posix::bashisms;
 use super::printed::printed;
 use super::raiser::raiser;
-use super::rebound::rebound;
+use super::rebound::{caught, rebound};
 use super::shadow::shadows;
 use super::stderr::{options, stderr};
 use super::unimported::unimported;
@@ -60,10 +60,10 @@ pub fn red(
     let (hung, held) = (unended(change, report), unreturned(change, report));
     let (lacks, placed) =
         (unset(change, report), options(change, report) + &answered(change, report));
-    let paged = served(change, report);
+    let (paged, got) = (served(change, report), caught(change));
     let (refused, missed) = (applied.outside(), applied.told());
     format!(
-        "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{hidden}{shut}{zero}{deep}{lone}{gone}{joined}{keys}{extra}{anew}{owned}{kept}{said}{hung}{held}{lacks}{placed}{paged}{bash}",
+        "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{hidden}{shut}{zero}{deep}{lone}{gone}{joined}{keys}{extra}{anew}{owned}{kept}{got}{said}{hung}{held}{lacks}{placed}{paged}{bash}",
         written(change)
     )
 }
