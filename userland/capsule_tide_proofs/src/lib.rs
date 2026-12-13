@@ -36,6 +36,8 @@ mod hwcap_words;
 mod hwcap_words_tests;
 #[path = "../../capsule_tide/src/host/keep.rs"]
 mod keep;
+#[path = "../../capsule_tide/src/direct/ready.rs"]
+mod ready;
 #[path = "../../capsule_tide/src/shares.rs"]
 mod shares;
 #[path = "../../capsule_tide/src/sizing.rs"]
@@ -48,6 +50,7 @@ mod text;
 mod crew_tests;
 mod direct_checked_tests;
 mod direct_checked_tick_tests;
+mod direct_ready_tests;
 mod direct_tests;
 mod drive_refused_tests;
 mod drive_tests;
