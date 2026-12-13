@@ -16,7 +16,7 @@ of the specification `has`. `admit_rest`: past the end of a row, every
 capability of it is one the loop already found admitted.
 -/
 
-import NonosExtraction.CapCoreMaskSpecRefinement
+import NonosExtraction.CapCoreDelChainRefinement
 
 open Aeneas Aeneas.Std Result NonosExtraction.CapCoreView Formal.Cap nonos_m_capabilities_core_step
 
@@ -58,7 +58,7 @@ theorem mask_delete (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (s :
       r.1 = .Ok () ∧ Good P kd r.2.1 ∧ SameRows t r.2.1 ∧ r.2.2.val = c.val + 1 ∧
       (∀ y, cell r.2.1 y = if y = ⟨pid, slot⟩ then none else (cell t y).map (repoint ⟨pid, slot⟩ k.parent)) ∧
       (∀ p hd, okB r.2.1 p hd = okB t p hd) ∧
-      Step P s (deletePost s (absSlot ⟨pid, slot⟩) (absCap kd k)) ∧
+      StepAs P s (deletePost s (absSlot ⟨pid, slot⟩) (absCap kd k)) (.delete pid.val slot.val) ∧
       CapCoreView.abs kd (deletePost s (absSlot ⟨pid, slot⟩) (absCap kd k)) r.2.1 r.2.2 =
         maskSetPost (deletePost s (absSlot ⟨pid, slot⟩) (absCap kd k)) pid.val m ⦄ := by
   have hA : Acts (CapCoreView.abs kd s t c) pid.val := by rw [hm]; exact acts_maskSetPost s _ _ m ha
@@ -66,7 +66,7 @@ theorem mask_delete (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (s :
   rintro ⟨r, u, c2⟩ ⟨⟨hr, hc2, hcells, hrows, hok⟩, _, Gu⟩
   have hl : s.lookup (absSlot ⟨pid, slot⟩) = some (absCap kd k) := by
     rw [← lookup_maskSetPost s pid.val m, ← hm, lookup_abs_slot, hk]; rfl
-  exact ⟨hr, Gu, hrows, hc2, hcells, hok, Step.delete s pid.val slot.val _ hl ha,
+  exact ⟨hr, Gu, hrows, hc2, hcells, hok, StepAs.delete s pid.val slot.val _ hl ha,
     abs_after_delete kd s t u c c2 pid ⟨pid, slot⟩ k m hm hcells hrows hc2⟩
 
 theorem shut_out_spec (mask : Std.U64) (cls : Std.U8) :
@@ -94,7 +94,7 @@ theorem shut_out_spec (mask : Std.U64) (cls : Std.U8) :
     · have : ¬ i1 = 0#u64 := fun e => h (by rw [← h1]; exact hz.mp e)
       simp [this, Nat.one_and_eq_mod_two]; omega
 
-/-- `narrow` has reached tables `t` and clock `clock`: a chain of steps from
+/-- `narrow` has reached tables `t` and clock `clock`: a chain of Deletes by `pid` from
     `s0` ends in a state `s` whose tables, with the mask of `pid` set to `m`,
     are those of the core, in which a running thread still acts on `pid`, which differs
     from `s0` only in tables, clock and IPC, which is `s0` when `g`, the count
@@ -102,7 +102,7 @@ theorem shut_out_spec (mask : Std.U64) (cls : Std.U8) :
     a slot now empty woken. -/
 def MReached (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (s0 : St) (t : Tables)
     (clock : Std.U64) (pid : Nat) (m : Formal.Caps) (g : Nat) : Prop :=
-  ∃ s, Steps P s0 s ∧ CapCoreView.abs kd s t clock = maskSetPost s pid m ∧ Acts s pid ∧
+  ∃ s, DelChain P pid s0 s ∧ CapCoreView.abs kd s t clock = maskSetPost s pid m ∧ Acts s pid ∧
     SameBut s0 s ∧ (g = 0 → s = s0) ∧ (0 < g → s.ipc = cancelGone s s0.ipc)
 
 theorem admit_rest {t2 : Tables} {pid : Std.U32} {t : capabilities.core.types.Table} {sl : Std.Usize}

@@ -58,7 +58,7 @@ theorem runs_reachable : Ready P kd b' (tabs h') h'.ipc ∧
     rcases CapCoreMask.set_mask_refines P kd b1 h1 pid key m gone h2 R1.good h64 hclk hacts
       hceil R1.shape R1.len R1.past R1.blk e with rfl | ⟨s, hst, hstep, heq⟩
     · exact hr1
-    · rw [heq]; exact Formal.Cap.Reachable.step (steps_reachable hr1 hst) hstep
+    · rw [heq]; exact Formal.Cap.Reachable.step (steps_reachable hr1 hst.steps) hstep.step
   | @join b1 h1 h2 group tid key _ hacts hfree hidle e hne ih =>
     obtain ⟨R1, hr1⟩ := ih
     refine ⟨ready_base (join_ready P kd b1 h1 h2 group key tid R1 e) rfl rfl rfl rfl, ?_⟩

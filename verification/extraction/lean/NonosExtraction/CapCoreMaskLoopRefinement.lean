@@ -86,7 +86,7 @@ theorem narrow_loop_spec (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
             have ho' : okB u pid (UScalar.cast .U32 sl) = true := by rw [hok]; exact ho
             exact liveB_of_okB ho'
           refine ⟨Gu, by rw [rows_length hrows, hn2], hlu, by scalar_tac, by scalar_tac, by scalar_tac, ?_, by scalar_tac,
-            ⟨_, Steps.tail hsteps hstep, habs', acts_deletePost _ _ _ _ hacts, sameBut_deletePost _ _ hsb,
+            ⟨_, DelChain.tail _ hsteps hstep, habs', acts_deletePost _ _ _ _ hacts, sameBut_deletePost _ _ hsb,
               fun e => by scalar_tac, fun _ => ipc_reached _ _ g2.val h0 hi0⟩, by scalar_tac⟩
           intro hd hlt' k' hk'
           rw [hcells] at hk'

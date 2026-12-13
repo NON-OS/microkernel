@@ -4816,6 +4816,32 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreMask.mask_paired_left",
+  "file": "NonosExtraction/MaskPairRefinement.lean",
+  "area": "Mask",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreMask.mask_paired_right",
+  "file": "NonosExtraction/MaskPairRefinement.lean",
+  "area": "Mask",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreMask.narrow_loop_spec",
   "file": "NonosExtraction/CapCoreMaskRefinement.lean",
   "area": "Cap",
@@ -5017,6 +5043,42 @@
   "axioms": [
    "propext",
    "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.DelChain.steps",
+  "file": "NonosExtraction/CapCoreDelChainRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.Paired.left_chain",
+  "file": "NonosExtraction/CapCoreDelChainRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.Paired.right_chain",
+  "file": "NonosExtraction/CapCoreDelChainRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
    "Quot.sound"
   ],
   "externals": [],
@@ -5334,8 +5396,32 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.fresh_delete",
+  "file": "NonosExtraction/CapCoreDelChainRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.fresh_good",
   "file": "NonosExtraction/CapCoreReachRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.fresh_maskSet",
+  "file": "NonosExtraction/CapCoreDelChainRefinement.lean",
   "area": "Cap",
   "tier": "extracted",
   "axioms": [

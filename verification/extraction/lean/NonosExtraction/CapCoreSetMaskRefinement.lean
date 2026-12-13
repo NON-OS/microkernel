@@ -50,8 +50,8 @@ theorem set_mask_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (hblk : ∀ q x y, h.ipc.th.val[q]? = some x → h.ipc.space.val[q]? = some y →
       (tAbs x).slot ≠ none → spaceAbs (tabs h).length q y = y.val)
     (e : capabilities.core.mask.set_mask h pid key m = ok (gone, h')) :
-    h' = h ∨ ∃ s, Steps P (absI kd base (tabs h) h.ipc h.clock) s ∧
-      Step P s (maskSetPost s pid.val m.val) ∧
+    h' = h ∨ ∃ s, DelChain P pid.val (absI kd base (tabs h) h.ipc h.clock) s ∧
+      StepAs P s (maskSetPost s pid.val m.val) (.maskSet pid.val m.val) ∧
       absI kd base (tabs h') h'.ipc h'.clock = maskSetPost s pid.val m.val := by
   let base' : St := { base with ipc := ipcAbs base.ipc h.ipc (tabs h).length }
   have hA : absI kd base (tabs h) h.ipc h.clock = CapCoreView.abs kd base' (tabs h) h.clock := rfl

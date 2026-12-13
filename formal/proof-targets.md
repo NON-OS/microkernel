@@ -218,8 +218,8 @@ with a reachable abstraction stay so. Axioms as for `run_refines`.
 `core::mask::narrow` that `held::set_class_mask` reaches. `narrow_spec`:
 from `Good` tables in which a running thread acts on the table, `narrow`
 writes the new mask, deletes through `step` every capability it shuts out,
-and the result is a chain of `Step.delete`s followed by `Step.maskSet`, the
-tables and clock it leaves being that step post state. The kernel writes the
+and the result is a chain of `Step.delete`s of that process, each labelled
+(`DelChain`), then `Step.maskSet` labelled, leaving that step post state. The kernel writes the
 mask before the Deletes and the specification after them; the two orders
 agree because a Delete reads no mask (`deletePost_maskSetPost`). Named
 premises: the mask stays within the ceiling, and the clock has room for one
