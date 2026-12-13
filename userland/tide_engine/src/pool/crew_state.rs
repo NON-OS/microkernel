@@ -13,7 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The shared state of the crew: the job in flight, the round, and who is in it.
+//! The shared state of the crew: the job in flight, the round, whether
+//! the job is open, and who is inside it.
 
 use core::cell::UnsafeCell;
 use core::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
@@ -63,16 +64,18 @@ pub struct Crew<P: Park> {
     pub(super) park: P,
     pub(super) hands: AtomicU32,
     pub(super) round: AtomicU32,
-    pub(super) left: AtomicU32,
+    pub(super) open: AtomicBool,
+    pub(super) inside: AtomicU32,
     pub(super) next: AtomicUsize,
     pub(super) busy: AtomicBool,
     pub(super) job: UnsafeCell<Option<Job>>,
 }
 
-// SAFETY: `job` is written only by the poster while no worker reads it (no
-// round is open: `left` is 0) and read by workers only within the round it
-// was published for, after the Acquire of `round` that the poster
-// Release store made visible; chunks are disjoint, so no two threads hold
+// SAFETY: `job` is written only by the poster while it is closed (`open`
+// false) and no worker is inside; a worker counts itself inside before it
+// looks at `open`, and reads the job only when it found it open, so the
+// poster, which closes and then waits for `inside` to reach 0, never
+// writes it under a reader. Chunks are disjoint, so no two threads hold
 // the same element.
 unsafe impl<P: Park> Sync for Crew<P> {}
 
@@ -87,7 +90,8 @@ impl<P: Park> Crew<P> {
             park,
             hands: AtomicU32::new(0),
             round: AtomicU32::new(0),
-            left: AtomicU32::new(0),
+            open: AtomicBool::new(false),
+            inside: AtomicU32::new(0),
             next: AtomicUsize::new(0),
             busy: AtomicBool::new(false),
             job: UnsafeCell::new(None),
@@ -95,12 +99,24 @@ impl<P: Park> Crew<P> {
     }
 
     /// Counts in a worker whose thread now runs, or soon will, `work`.
-    /// Workers join before the first job: a round counts out every hand.
+    /// A round ends when its chunks are taken and done, not when every
+    /// hand has run.
     pub fn joined(&self) {
         self.hands.fetch_add(1, Ordering::AcqRel);
     }
 
     pub fn hands(&self) -> u32 {
         self.hands.load(Ordering::Acquire)
+    }
+
+    /// Returns once `word` holds a value `ready` accepts, parking between polls.
+    pub(super) fn wait_for(&self, word: &AtomicU32, ready: impl Fn(u32) -> bool) {
+        loop {
+            let v = settle(word, &ready);
+            if ready(v) {
+                return;
+            }
+            self.park.wait(word, v);
+        }
     }
 }
