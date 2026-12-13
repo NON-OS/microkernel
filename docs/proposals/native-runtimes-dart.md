@@ -119,7 +119,9 @@ holds and whose snapshot is of the release of the runtime
 ([`tools/nonos_dart/agree.py`](../../tools/nonos_dart/agree.py)). Its
 objects linked with the stock musl print what `dartaotruntime` of the SDK
 prints for the same program on Linux. The VM runs on a thread `main`
-starts: on the main thread the C library gives a stack of one page, as
-`pthread_getattr_np` of musl measures it with `mremap`, which NONOS
-refuses. No booted run is recorded. The size of the Linux reference is
+starts. On the main thread the C library gave a stack of one page, as
+`pthread_getattr_np` of musl measured it with `mremap`, which NONOS
+refuses; it now gives the 2 MiB the kernel maps
+([`pthread_getattr_np.c`](../../userland/nonos_musl/overlay/src/thread/pthread_getattr_np.c)),
+and the thread stays. No booted run is recorded. The size of the Linux reference is
 read from the tag in D4.

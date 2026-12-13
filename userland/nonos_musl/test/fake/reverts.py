@@ -19,6 +19,7 @@ from reverts_waitv import WAITV, WAITV_TSAN
 from reverts_map_fixed import MAP_FIXED, MAP_FIXED_TSAN
 from reverts_opath import OPATH
 from reverts_vectored import VECTORED
+from reverts_stack import STACK
 
 FD = "src/nonos/fd.c"
 FDH = "src/nonos/fd.h"
@@ -639,23 +640,16 @@ TSAN = {
         (FD, "\t\t__atomic_store_n(&done, 1, __ATOMIC_RELEASE);", "\t\tdone = 1;"),
     ]),
 }
-REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | OPATH | VECTORED
+REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | OPATH | VECTORED | STACK
 TSAN |= WAITV_TSAN | MAP_FIXED_TSAN
 
 
 def main():
-    if sys.argv[1:] == ["--list"]:
-        for name, (test, binary, _) in REVERTS.items():
-            print(name, test, binary)
-        return
-    if sys.argv[1:] == ["--tsan"]:
-        for name, (test, binary, _) in TSAN.items():
-            print(name, test, binary)
-        return
-    if sys.argv[1:] == ["--pending"]:
-        for name, (test, binary, _) in PENDING.items():
-            print(name, test, binary)
-        return
+    for flag, listed in (("--list", REVERTS), ("--tsan", TSAN), ("--pending", PENDING)):
+        if sys.argv[1:] == [flag]:
+            for name, (test, binary, _) in listed.items():
+                print(name, test, binary)
+            return
     name, src, dst = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
     table = PENDING if name in PENDING else TSAN if name in TSAN else REVERTS
     shutil.rmtree(dst, ignore_errors=True)

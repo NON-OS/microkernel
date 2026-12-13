@@ -58,13 +58,17 @@ and D3 of [the Dart route](../../docs/proposals/native-runtimes-dart.md).
   made executable at run time.
 - The VM runs on a thread of 8 MiB that `main` starts, never on the main
   thread. The VM reads the bounds of the stack of its thread with
-  `pthread_getattr_np`; for the main thread musl tries `mremap` one page
-  further down for as long as it fails with `ENOMEM`, and stops at the
-  first other result. The C library refuses `mremap` with `ENOSYS`
+  `pthread_getattr_np`. For the main thread musl tried `mremap` one page
+  further down for as long as it failed with `ENOMEM`; the C library
+  refuses `mremap` with `ENOSYS`
   ([`sys.c:647`](../nonos_musl/overlay/src/nonos/sys.c#L647 "SYS_mremap")),
-  so the first try stops it, the main thread has a stack of one page and
-  the VM stops at `RELEASE_ASSERT(HasStackHeadroom())`
-  (`runtime/vm/os_thread.cc:74` of the release). A thread the C library starts
+  so the main thread had a stack of one page and the VM stopped at
+  `RELEASE_ASSERT(HasStackHeadroom())` (`runtime/vm/os_thread.cc:74` of the
+  release). The C library now gives the main thread the 2 MiB the kernel
+  maps for it
+  ([`pthread_getattr_np.c`](../nonos_musl/overlay/src/thread/pthread_getattr_np.c)),
+  and `main.cc` still starts the thread, whose comment names the old cause.
+  A thread the C library starts
   ([`clone.c:27`](../nonos_musl/overlay/src/thread/clone.c#L27 "__clone"))
   has the stack its attributes give.
 - [`build.sh`](build.sh) runs no binary of the SDK before

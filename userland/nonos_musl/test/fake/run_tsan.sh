@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
 # The ThreadSanitizer stage of run.sh, which reads this file in: it uses its
-# here, overlay, work, CC, LIMIT and sys_set, and counts into its fails.
+# here, overlay, work, CC, LIMIT, KSTACK and sys_set, and counts into its fails.
 echo "== under ThreadSanitizer: the threaded tests pass, each race fix taken out is reported"
 TF=(-g -O1 -fsanitize=thread -fno-omit-frame-pointer -ftrivial-auto-var-init=pattern
-    -include "$here/shim.h" -I"$here/include" -I"$here" -Werror)
+    -include "$here/shim.h" -I"$here/include" -I"$here" -Werror "${KSTACK[@]}")
 tbuild() { # SRC-OVERLAY OUT-DIR BINARY
 	if [ "$3" = sys_tests ]; then
 		sys_set "$1"
 		"$CC" "${TF[@]}" "${SYS[@]}" -lpthread -o "$2/sys_tests"
 		return
 	fi
+	"$CC" "${TF[@]}" -I"$here/stack_include" -c "$1/src/thread/pthread_getattr_np.c" -o "$2/getattr.o"
 	"$CC" "${TF[@]}" "$1/src/nonos/fd.c" "$1/src/nonos/sock.c" "$1/src/nonos/pipe.c" "$1/src/nonos/unix.c" "$1/src/nonos/poll.c" "$1/src/nonos/spawn.c" "$1/src/nonos/locks.c" "$1/src/nonos/names.c" "$1/src/nonos/timer.c" "$1/src/nonos/sig.c" "$1/src/nonos/statx.c" \
 		"$1/src/nonos/epoll.c" "$1/src/nonos/epoll_calls.c" "$1/src/nonos/epoll_wait.c" "$1/src/nonos/eventfd.c" "$1/src/nonos/hints.c" "$1/src/nonos/vectored.c" "$1/src/nonos/memlock.c" "$1/src/nonos/sysinfo.c" \
-		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/fake_futex.c" "$here/fake_mem.c" "$here/tests.c" "$here/statx_tests.c" "$here/epoll_tests.c" "$here/epoll_refusal_tests.c" "$here/eventfd_tests.c" "$here/opath_tests.c" "$here/hint_tests.c" "$here/vectored_tests.c" "$here/sig_tests.c" "$here/statfs_tests.c" "$here/utime_tests.c" "$here/sock_loop_tests.c" -lpthread -o "$2/tests"
+		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/fake_futex.c" "$here/fake_mem.c" "$here/tests.c" "$here/statx_tests.c" "$here/epoll_tests.c" "$here/epoll_refusal_tests.c" "$here/eventfd_tests.c" "$here/opath_tests.c" "$here/hint_tests.c" "$here/vectored_tests.c" "$here/sig_tests.c" "$here/statfs_tests.c" "$here/utime_tests.c" "$here/sock_loop_tests.c" \
+		"$here/main_stack_tests.c" "$2/getattr.o" -lpthread -o "$2/tests"
 }
 # Not here: the tests that cancel a thread from another one. The cancel flag
 # is the volatile int of the musl struct pthread, read plainly by every wait
