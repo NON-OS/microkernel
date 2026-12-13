@@ -34,7 +34,7 @@ mod unended;
 mod unreturned;
 mod unset;
 
-use super::closed::{indent, names};
+use super::closed::{indent, names, returned};
 use crate::tree::Change;
 
 pub use answered::answered;
@@ -96,7 +96,7 @@ fn told_zero(text: &str) -> Vec<(String, usize)> {
                 names(to, &name) && (from.contains("getsockname") || from.contains("_address"))
             });
             read |= set;
-            if ret.is_none() && code.starts_with("return ") && names(code, &name) {
+            if ret.is_none() && returned(code, &name) {
                 ret = Some(k + 1);
             }
         }

@@ -97,6 +97,23 @@ pub(super) fn names(code: &str, name: &str) -> bool {
     })
 }
 
+/// Whether a `return` line gives `name` itself, alone or as an item of a
+/// tuple, and not only as an argument of a call or a part of an expression.
+pub(super) fn returned(code: &str, name: &str) -> bool {
+    let Some(value) = code.strip_prefix("return ").map(str::trim) else { return false };
+    let value = value.strip_prefix('(').and_then(|v| v.strip_suffix(')')).unwrap_or(value);
+    let mut depth = 0;
+    let mut top = |c: char| {
+        depth += match c {
+            '(' | '[' | '{' => 1,
+            ')' | ']' | '}' => -1,
+            _ => 0,
+        };
+        c == ',' && depth == 0
+    };
+    value.split(&mut top).any(|item| item.trim() == name)
+}
+
 /// How many leading spaces and tabs `line` has.
 pub(super) fn indent(line: &str) -> usize {
     line.len() - line.trim_start().len()
