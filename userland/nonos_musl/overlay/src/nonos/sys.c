@@ -611,7 +611,7 @@ static long do_sched_getaffinity(size_t size, unsigned char *set)
 
 /* The files that answer calls of their own, asked in this order. */
 static long (*const routes[])(long, long, long, long, long, long, long, int *) = {
-	__nonos_file_syscall, __nonos_sock_syscall, __nonos_poll_syscall, __nonos_timer_syscall,
+	__nonos_file_syscall, __nonos_vec_syscall, __nonos_sock_syscall, __nonos_poll_syscall, __nonos_timer_syscall,
 	__nonos_epoll_syscall, __nonos_event_syscall, __nonos_hint_syscall, __nonos_mem_syscall,
 };
 
