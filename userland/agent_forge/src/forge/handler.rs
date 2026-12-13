@@ -34,10 +34,10 @@ pub fn fresh(changes: &[Change]) -> String {
         for (class, line, kept, early) in stores(&text) {
             if let Some((at, name)) = early {
                 out.push_str(&format!(
-                    "\nIn {}, line {at}: the __init__ of {class} sets self.server.{name} before \
+                    "\nIn {}, line {at}: the __init__ of {class} uses self.server.{name} before \
                      the __init__ of its base, which alone sets self.server and answers the \
                      request: self.server is not there yet, so every request fails. Set \
-                     server.{name} = ... once where the server is made; read it in {class}.\n",
+                     server.{name} = ... where the server is made; read it in do_GET and the like.\n",
                     c.path
                 ));
             }
@@ -63,8 +63,8 @@ pub fn fresh(changes: &[Change]) -> String {
 type Stores = (String, usize, Vec<String>, Option<(usize, String)>);
 /// (class, line, attributes, early) for each handler class whose
 /// `__init__` sets data on `self`, the line that of the first; early, the
-/// line and name of the first `self.server.name =` it runs before the
-/// `__init__` of its base.
+/// line and name of the first `self.server.name` it sets or reads before
+/// the `__init__` of its base. A read of the server is never kept data.
 fn stores(text: &str) -> Vec<Stores> {
     let lines: Vec<&str> = text.lines().collect();
     let mut found = Vec::new();
@@ -88,9 +88,9 @@ fn stores(text: &str) -> Vec<Stores> {
                 init = Some(d);
             } else if init.is_some() && code.contains("__init__(") {
                 based = true;
-            } else if let Some(name) = init.and_then(|_| code.strip_prefix("self.server.")) {
-                let name = assigned(name).filter(|_| !based);
-                early = early.or(name.map(|n| (k + 1, n.to_string())));
+            } else if let Some((_, r)) = init.and(code.split_once("self.server.")) {
+                let name = r.split(|c: char| !c.is_alphanumeric() && c != '_').next();
+                early = early.or(name.map(|n| (k + 1, n.to_string())).filter(|_| !based));
             } else if let Some(name) = init.and_then(|_| made(code)) {
                 at = if kept.is_empty() { k + 1 } else { at };
                 kept.push(format!("self.{name}"));

@@ -69,10 +69,10 @@ fn a_handler_that_keeps_data_in_its_init_is_named() {
 #[test]
 fn data_outside_a_handler_init_says_nothing() {
     let plain = "class Handler(BaseHTTPRequestHandler):\n    def do_GET(self):\n        \
-                 self.store = {}\n";
+                 self.store = {}\n        return self.server.kv\n";
     let bare = "class Handler(BaseHTTPRequestHandler):\n    def __init__(self, *a):\n        \
                 super().__init__(*a)\n        self.a.b = 1\n        self.n == 1\n        self.d[0] = 1\n        \
-                self.server.late = 1\n";
+                self.server.late = 1\n        self.kv = self.server.kv\n";
     let other = "class Handler(Base):\n    def __init__(self):\n        self.store = {}\n";
     for text in [plain, bare, other] {
         assert_eq!(fresh(&[file("src/x/server.py", text)]), "", "{text}");
@@ -85,19 +85,30 @@ fn data_outside_a_handler_init_says_nothing() {
 /// What 41-kv-store wrote in its fourth attempt, cut to the class.
 const KV: &str =
     "class KVHandler(BaseHTTPRequestHandler):\n    def __init__(self, *args, **kw):\n        \
-    self.server.seen == 1\n        self.server.kv_store = KVStore()\n        \
-    self.server.hits = 0\n        super().__init__(*args, **kw)\n";
+    self.server.kv_store = KVStore()\n        self.server.hits = 0\n        \
+    super().__init__(*args, **kw)\n";
+
+/// What 41-kv-store wrote in a third attempt of a later run, cut to the class.
+const READ: &str =
+    "class KVHandler(SimpleHTTPRequestHandler):\n    def __init__(self, *args, **kwargs):\n        \
+    self.kv_store = self.server.kv_store\n        super().__init__(*args, **kwargs)\n";
 
 #[test]
-fn a_handler_that_sets_the_server_before_its_base_is_told_it_is_not_there() {
-    let note = fresh(&[file("src/kvstore/server.py", KV)]);
-    let said = "\nIn src/kvstore/server.py, line 4: the __init__ of KVHandler sets \
-                self.server.kv_store before the __init__ of its base, which alone sets \
-                self.server and answers the request: self.server is not there yet, so every \
-                request fails. Set server.kv_store = ... once where the server is made; read it \
-                in KVHandler.\n";
-    assert_eq!(note, said);
+fn a_handler_that_uses_the_server_before_its_base_is_told_it_is_not_there() {
+    let said = |name: &str| {
+        format!(
+            "\nIn src/kvstore/server.py, line 3: the __init__ of KVHandler uses \
+             self.server.{name} before the __init__ of its base, which alone sets self.server \
+             and answers the request: self.server is not there yet, so every request fails. \
+             Set server.{name} = ... where the server is made; read it in do_GET and the like.\n"
+        )
+    };
+    assert_eq!(fresh(&[file("src/kvstore/server.py", KV)]), said("kv_store"));
+    assert_eq!(fresh(&[file("src/kvstore/server.py", READ)]), said("kv_store"), "a read alone");
+    let seen = READ.replace("self.kv_store = self.server.kv_store", "self.server.seen == 1");
+    assert_eq!(fresh(&[file("src/kvstore/server.py", &seen)]), said("seen"), "a compare");
     let both = format!("{KV}        self.store = {{}}\n");
     let note = fresh(&[file("src/kvstore/server.py", &both)]);
-    assert!(note.starts_with(said) && note.contains("line 7: the server makes a new KVHandler"));
+    assert!(note.starts_with(&said("kv_store")));
+    assert!(note.contains("line 6: the server makes a new KVHandler"), "{note}");
 }
