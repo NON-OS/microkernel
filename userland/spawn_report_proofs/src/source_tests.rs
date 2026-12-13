@@ -57,6 +57,6 @@ fn every_boot_check_fails_an_incomplete_spawn() {
         &runtime,
         &["!joined.contains(\"spawn incomplete\")", "rpt.check(\"capsules-spawned\", st(capsules)"],
     );
-    let qemu = code("../../tools/nonos_qemu/__main__.py");
+    let qemu = code("../../tools/nonos_qemu/watch.py");
     order(&qemu, &["def watch(", INCOMPLETE, "or 1", "if expect and not pending:"]);
 }

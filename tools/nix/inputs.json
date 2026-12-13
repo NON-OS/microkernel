@@ -12641,7 +12641,7 @@
    "src/userspace/init/capsule_boot/run.rs",
    "src/userspace/init/entry.rs",
    "src/userspace/init/spawn_report.rs",
-   "tools/nonos_qemu/__main__.py",
+   "tools/nonos_qemu/watch.py",
    "userland/spawn_report_proofs"
   ],
   "md": [],
