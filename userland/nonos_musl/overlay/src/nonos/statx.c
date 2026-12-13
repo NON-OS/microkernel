@@ -3,10 +3,15 @@
  * (fd.c __nonos_fstatat). Flags are checked as Linux checks them: an
  * unknown flag, both sync kinds at once or the reserved mask bit is EINVAL,
  * and a null buffer is EFAULT. A null path is EFAULT unless AT_EMPTY_PATH
- * names the descriptor itself. stx_mask names only what the store truly
- * keeps: type, mode, links, owner, inode, size and blocks for every object,
- * and access and modification times for a regular file. The store keeps no
- * change or birth time, so neither is in the mask.
+ * names the descriptor itself. stx_mask names type, mode, links, owner,
+ * inode, size and blocks for every object, and access, modification and
+ * change times for a regular file. The store keeps no change time: the one
+ * given is the modification, as fstat gives it (fd.c fill_kstat). It differs
+ * from Linux after chmod, which leaves it as it was, and after utimensat,
+ * which moves it with the modification. Linux names STATX_CTIME on every
+ * filesystem, and a reader that requires it, as Zig std does for a file it
+ * stats, takes the answer.
+ * No birth time is read from the store reply, so none is in the mask.
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -35,7 +40,7 @@
 #define KNOWN_FLAGS (AT_SYMLINK_NOFOLLOW | AT_NO_AUTOMOUNT | AT_EMPTY_PATH | SYNC_KINDS)
 #define ALWAYS (STATX_TYPE | STATX_MODE | STATX_NLINK | STATX_UID | STATX_GID \
 		| STATX_INO | STATX_SIZE | STATX_BLOCKS)
-#define FILE_TIMES (STATX_ATIME | STATX_MTIME)
+#define FILE_TIMES (STATX_ATIME | STATX_MTIME | STATX_CTIME)
 
 static void stx_time(struct statx_timestamp *t, long sec, long nsec)
 {

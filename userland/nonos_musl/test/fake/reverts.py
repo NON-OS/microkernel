@@ -21,6 +21,7 @@ from reverts_memlock import MEMLOCK
 from reverts_opath import OPATH
 from reverts_vectored import VECTORED
 from reverts_stack import STACK
+from reverts_statx import STATX_FIXES
 
 FD = "src/nonos/fd.c"
 FDH = "src/nonos/fd.h"
@@ -35,7 +36,6 @@ POLL = "src/nonos/poll.c"
 LOCKS = "src/nonos/locks.c"
 SPAWN = "src/nonos/spawn.c"
 SOCK = "src/nonos/sock.c"
-STATX = "src/nonos/statx.c"
 EPOLL = "src/nonos/epoll.c"
 EPCALLS = "src/nonos/epoll_calls.c"
 EPWAIT = "src/nonos/epoll_wait.c"
@@ -487,30 +487,6 @@ REVERTS = {
     "c5-digits": ("c5_hwcap", "crt_tests", [
         (CRT_HWCAP, "\t\tif (d < 0) return;\n", ""),
     ]),
-    "statx-dispatch": ("statx_file", "tests", [
-        (FD, "\tcase SYS_statx:\n\t\treturn __nonos_statx(a, (const char *)b, c, d, (struct statx *)e);\n", ""),
-    ]),
-    "statx-unknown-flag": ("statx_refusals", "tests", [
-        (STATX, "\tif (flags & ~KNOWN_FLAGS) return -EINVAL;\n", ""),
-    ]),
-    "statx-both-sync": ("statx_refusals", "tests", [
-        (STATX, "\tif ((flags & SYNC_KINDS) == SYNC_KINDS) return -EINVAL;\n", ""),
-    ]),
-    "statx-reserved-mask": ("statx_refusals", "tests", [
-        (STATX, "\tif (mask & STATX__RESERVED) return -EINVAL;\n", ""),
-    ]),
-    "statx-null-buffer": ("statx_refusals", "tests", [
-        (STATX, "\tif (!out) return -EFAULT;\n", ""),
-    ]),
-    "statx-null-path": ("statx_refusals", "tests", [
-        (STATX, "\t\tif (!(flags & AT_EMPTY_PATH)) return -EFAULT;\n", ""),
-    ]),
-    "statx-times-mask": ("statx_dir_dev", "tests", [
-        (STATX, "(S_ISREG(k->st_mode) ? FILE_TIMES : 0)", "FILE_TIMES"),
-    ]),
-    "statx-rdev": ("statx_dir_dev", "tests", [
-        (STATX, "\tx->stx_rdev_major = major(k->st_rdev);\n", ""),
-    ]),
     "epoll-dispatch": ("zig_calls_routed", "sys_tests", [
         (SYS, "\t__nonos_epoll_syscall, __nonos_event_syscall,", "\t__nonos_event_syscall,"),
     ]),
@@ -632,7 +608,7 @@ TSAN = {
     ]),
 }
 REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | MEMLOCK | OPATH | VECTORED
-REVERTS |= STACK
+REVERTS |= STACK | STATX_FIXES
 TSAN |= WAITV_TSAN | MAP_FIXED_TSAN
 
 

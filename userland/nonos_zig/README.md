@@ -64,9 +64,13 @@ hands it to `nonos-cc`, which links crt1, the C library and nothing else.
 | the calls std makes itself | `__nonos_syscall`, through the patched `syscallN` |
 | shared libraries | none: a static PIE, as for C |
 
-`statx` has no case in `__nonos_syscall` and is answered ENOSYS. Zig std
-asks it directly with no fallback for a file length (`fileLength`) and a
-path kind, so those fail on NONOS until the C library answers it.
+`statx` is answered by the C library
+(`userland/nonos_musl/overlay/src/nonos/statx.c`). Zig std asks it with no
+fallback for a file length (`fileLength`), a path kind and a stat, and
+refuses a stat whose mask lacks the type, mode, modification or change
+time, inode, size or link count (`statFromLinux` in `lib/std/Io/Threaded.zig`).
+The C library names all of them for a regular file, the change time being
+the modification, as fstat gives it.
 
 ## Tests
 
