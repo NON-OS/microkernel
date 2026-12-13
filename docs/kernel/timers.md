@@ -42,6 +42,8 @@ Three kernel modules keep a rate of their own. All three read the same counter, 
 
 The pickers and the TSC arithmetic are compiled into the `clock_resolve_proofs` [proof crate](../overview/glossary-peer-list.md#proof-crate), starting with the `resolve` module ([`userland/clock_resolve_proofs/src/lib.rs:7-8`](../../userland/clock_resolve_proofs/src/lib.rs#L7-L8 "resolve")). It passes its 16 tests on this commit.
 
+The `sys::timer::tsc` conversions go through `scale` ([`src/sys/timer/tsc/convert.rs:31-36`](../../src/sys/timer/tsc/convert.rs#L31-L36 "scale")). On the extracted code, `scale` never panics: it answers 0 for a zero rate, and otherwise the product divided by the rate in 128 bits, clamped to the largest 64-bit value, so a conversion neither wraps nor divides by zero. Each of `ticks_to_ns`, `ticks_to_us`, `ticks_to_ms`, `us_to_ticks` and `ms_to_ticks` is `scale` of its constant and the rate it loads (`scale_spec`, `verification/extraction/lean/NonosExtraction/TscScaleRefinement.lean`). The rate itself is an atomic the proof reads as a value: nothing here says which rate is loaded.
+
 ## The tick
 
 `install_on_bsp` registers the timer handler and programs the boot CPU local APIC timer at 100 Hz, and each other CPU calls `install_on_ap` for its own ([`src/arch/x86_64/interrupt/apic/preemption/install.rs:40-53`](../../src/arch/x86_64/interrupt/apic/preemption/install.rs#L40-L53 "install_on_ap")). A failure on the boot CPU stops the boot with `preemption timer install failed`.
