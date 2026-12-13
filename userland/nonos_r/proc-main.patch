@@ -1,0 +1,114 @@
+NONOS Operating System. SPDX-License-Identifier: AGPL-3.0-or-later
+The port of how R starts a program (proc.c): R_popen and R_system, the
+pipes of the PostScript device, the declarations and the make of the two
+port files, and R_CleanTempDir by R_unlink, starting no rm.
+
+--- a/src/include/Defn.h
++++ b/src/include/Defn.h
+@@ -2508,6 +2508,16 @@
+ FILE *R_popen_pg(const char *cmd, const char *type);
+ int R_pclose_pg(FILE *fp);
+ 
++/* unix/nonos_proc.c, unix/nonos_popen.c: how R starts a program on NONOS */
++int R_nonos_spawn(const char *cmd, int child_end, int parent_end, int to, int quiet_in, int group, int sigreset);
++FILE *R_nonos_popen(const char *cmd, const char *type);
++FILE *R_nonos_popen_refused(const char *type);
++int R_nonos_is_refused(FILE *fp);
++int R_nonos_pclose(FILE *fp);
++int R_nonos_system(const char *cmd);
++int R_nonos_wait(int pid);
++int R_nonos_refused(void);
++
+ /* From localecharset.c */
+ extern const char *locale2charset(const char *);
+ 
+--- a/src/library/grDevices/src/devPS.c
++++ b/src/library/grDevices/src/devPS.c
+@@ -3888,7 +3888,7 @@
+ 
+     PostScriptFileTrailer(pd->psfp, pd->pageno);
+     if(pd->open_type == 1)
+-	pclose(pd->psfp);
++	R_nonos_pclose(pd->psfp);
+     else {
+ 	fclose(pd->psfp);
+ 	if (pd->printit) {
+@@ -8181,7 +8181,7 @@
+ 	    if (nc < APPENDBUFSIZE) break;
+ 	}
+ 	fclose(pd->pdffp);
+-	pclose(pd->pipefp);
++	R_nonos_pclose(pd->pipefp);
+ 	unlink(pd->filename);
+     }
+ }
+--- a/src/main/platform.c
++++ b/src/main/platform.c
+@@ -2042,34 +2042,8 @@
+ 
+ void R_CleanTempDir(void)
+ {
+-    char buf[R_PATH_MAX + 20];
+-
+-    if((Sys_TempDir)) {
+-// Only __sun is neeed on Solaris >= 10 (2005).
+-#if defined(__sun) || defined(sun)
+-	/* On Solaris the working directory must be outside this one */
+-	chdir(R_HomeDir());
+-#endif
+-	char *special = "'\\`$\"\n";
+-	int hasspecial = 0;
+-	for(int i = 0; special[i] != '\0'; i++)
+-	    if (strchr(Sys_TempDir, special[i])) {
+-		hasspecial = 1;
+-		break;
+-	    }
+-	if (!hasspecial) {
+-	    /* rm -Rf may be optimized for specific file-systems.
+-	       Some file systems allow to delete directory trees without
+-	       explicit/synchronous traversal so that deletion appears to be
+-	       very fast (see e.g. zfs). */
+-
+-	    /* might contain space */
+-	    snprintf(buf, sizeof(buf), "rm -Rf '%s'", Sys_TempDir);
+-	    buf[sizeof(buf)-1] = '\0';
+-	    R_system(buf);
+-	} else
+-	    R_unlink(Sys_TempDir, 1, 1); /* recursive=TRUE, force=TRUE */
+-    }
++    if((Sys_TempDir))
++	R_unlink(Sys_TempDir, 1, 1); /* recursive=TRUE, force=TRUE */
+ }
+ #endif
+ 
+--- a/src/main/sysutils.c
++++ b/src/main/sysutils.c
+@@ -304,7 +304,7 @@
+     fp = popen(command, type);
+     sigprocmask(SIG_UNBLOCK, &ss, NULL);
+ #else
+-    fp = popen(command, type);
++    fp = R_nonos_popen(command, type);
+ #endif
+     return fp;
+ }
+@@ -333,7 +333,7 @@
+     sigprocmask(SIG_UNBLOCK, &ss, NULL);
+ # endif
+ #else // not APPLE
+-    res = system(command);
++    res = R_nonos_system(command);
+ #endif
+ #ifdef HAVE_SYS_WAIT_H
+     if (WIFEXITED(res)) res = WEXITSTATUS(res);
+--- a/src/unix/Makefile.in
++++ b/src/unix/Makefile.in
+@@ -21,7 +21,7 @@
+ ## MAIN_CFLAGS is used on some systems when profiling R.
+ ALL_CFLAGS0 = $(R_XTRA_CFLAGS) $(MAIN_CFLAGS) $(CFLAGS)
+ 
+-SOURCES_C_BASE = Rembedded.c dynload.c system.c sys-unix.c sys-std.c X11.c
++SOURCES_C_BASE = Rembedded.c dynload.c system.c sys-unix.c sys-std.c X11.c nonos_proc.c nonos_popen.c
+ SOURCES = $(SOURCES_C_BASE)
+ DEPENDS = $(SOURCES:.c=.d)
+ OBJECTS = $(SOURCES:.c=.o)

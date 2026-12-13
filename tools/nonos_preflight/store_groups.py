@@ -21,6 +21,9 @@ LAUNCHER_FEATURE, LAUNCHER_GROUP = "nonos-capsule-spawn-proof", "spawn_proof"
 # The capsule whose runtime image and suite are one pack in the store
 # (userland/capsule_java_test), as the seal names it.
 JAVA_TEST_FEATURE, JAVA_TEST_GROUP = "nonos-capsule-java-test", "java_test"
+# The capsule whose R home and test files are one pack in the store
+# (userland/capsule_r_test), as the seal names it.
+R_TEST_FEATURE, R_TEST_GROUP = "nonos-capsule-r-test", "r_test"
 
 
 def launcher(enabled):
@@ -39,5 +42,6 @@ def packed(img, enabled):
     groups += ["wasm_spec"] if store.get("wasm_spec") and dev else []
     groups += launcher(enabled) if dev else []
     groups += [JAVA_TEST_GROUP] if JAVA_TEST_FEATURE in enabled and dev else []
+    groups += [R_TEST_GROUP] if R_TEST_FEATURE in enabled and dev else []
     groups += ["wallpapers"] if "nonos-capsule-wallpaper-catalog" in enabled else []
     return groups

@@ -28,7 +28,8 @@ java-test (userland/nonos_java/suite/JavaTest.java), kotlin, whose
 program is KotlinTest (userland/nonos_kotlin/suite/KotlinTest.kt), which
 java-test starts as `java-test kotlin`, erlang, whose program is
 erlang-test (userland/nonos_erlang/suite/runner.c), elixir, whose program
-is elixir-test (userland/nonos_elixir/suite/runner.c), go, whose program is
+is elixir-test (userland/nonos_elixir/suite/runner.c), r, whose program is
+r-test (userland/nonos_r/suite/runner.c), go, whose program is
 go-std (userland/nonos_go/std/runner, one batch of the Go standard library
 tests an image), haskell, whose program is haskell-test
 (userland/nonos_haskell/suite/runner.c), cc, whose program
@@ -70,6 +71,7 @@ SUITES = {
     "erlang": runner("userland/nonos_erlang/test/erlang-test.steps", "erlang-test"),
     "haskell": runner("userland/nonos_haskell/test/haskell-test.steps", "haskell-test"),
     "elixir": runner("userland/nonos_elixir/test/elixir-test.steps", "elixir-test"),
+    "r": runner("userland/nonos_r/test/r-test.steps", "r-test"),
     "cc": runner("userland/nonos_llvm/test/cc-test.steps", "cc-test"),
     "rustc": runner("userland/nonos_rustc/test/rustc-test.steps", "rustc-test"),
     "go": runner("userland/nonos_go/test/go-std.steps", "go-std"),

@@ -1,0 +1,11 @@
+# The fixture of suite/check.sh: one line for each thing the runner holds.
+run pass.R diff c
+run differs.R diff c
+run note.R note c
+run error.R status c
+skip left.R a skip line, never run
+run quits.R diff c
+run after.R status c
+run unknown.R status c
+run ends.R status c
+run last.R status r2

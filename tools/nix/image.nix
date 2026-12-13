@@ -101,7 +101,7 @@ let
     builtins.filter (g: s.${g} or true) [ "demo" "media" "linux" ] ++ lib.optional dev "dev"
     ++ lib.optional (s.cpython_tests or false) "cpython_tests" ++ lib.optional (dev && s.std_tests or false) "std_tests"
     ++ lib.optional (dev && s.wasm_spec or false) "wasm_spec" ++ lib.optional (dev && on "nonos-capsule-spawn-proof") "spawn_proof"
-    ++ lib.optional (dev && on "nonos-capsule-java-test") "java_test" ++ lib.optional (on "nonos-capsule-wallpaper-catalog") "wallpapers";
+    ++ lib.concatMap (t: lib.optional (dev && on "nonos-capsule-${t}-test") "${t}_test") [ "java" "r" ] ++ lib.optional (on "nonos-capsule-wallpaper-catalog") "wallpapers";
   storeNames = cfg: e: lib.any (f: builtins.elem f [ "${e.dir}/target/${e.target}/release/${e.bin}" e.cert e.manifest e.trailer ]
     || lib.hasPrefix "target/upstream-${e.slug}/" f) (lib.concatMap (g: map (x: x.file) storeJson.${g}) (groupsOf cfg));
   carried = cfg: e: !cfg.release && e.dev_only && (builtins.elem e.feature cfg.enabled || storeNames cfg e);

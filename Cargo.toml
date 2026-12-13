@@ -195,6 +195,9 @@ nonos-capsule-haskell-test      = []
 # elixir-test, Elixir and its ExUnit tests on the BEAM of NONOS (userland/capsule_elixir_test),
 # as a tool: a development image alone, with nonos-dev-attest.
 nonos-capsule-elixir-test       = []
+# r-test, R and its regression tests on the NONOS C library (userland/capsule_r_test),
+# as a tool: a development image alone, with nonos-dev-attest.
+nonos-capsule-r-test            = []
 # nonos.shield: the NOX Shield wallet service the wallet window calls.
 nonos-capsule-shield            = []
 # Test 5, the pinned wallet vectors proved on the machine: development images

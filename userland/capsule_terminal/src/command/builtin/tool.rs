@@ -61,6 +61,7 @@ pub const TOOLS: &[(&[u8], &[u8])] = &[
     (b"go-std", b"go-std"),
     (b"haskell-test", b"haskell-test"),
     (b"elixir-test", b"elixir-test"),
+    (b"r-test", b"r-test"),
     /* Not a crates.io tool: the Linux personality, running a Linux program. */
     (b"linux", b"linux"),
     /* First-party: the scope-checked HTTP probe, built from this tree. */

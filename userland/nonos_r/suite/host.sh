@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The host R and the Linux reference build of r-test.
+#   bash userland/nonos_r/suite/host.sh SRC OUT [r]
+# SRC is the directory python3 -m nonos_r printed. The host R is the same
+# tarball configured for the build machine with the options of
+# configure.args, the C compiler of the shell over its glibc and
+# $NONOS_FLANG, linked with the flang-rt of the shell (NONOS_FLANG_RT_HOST);
+# it is built once in OUT/host-r, and makes tests/isas-tests.R from its
+# .Rin as the .Rin.R rule of tests/Makefile.common does. With r, that is
+# all; otherwise the runner of suite/ is then linked against its libR.a as
+# OUT/host-r-test, with its pack OUT/host-r-test.pack, for test/run.sh
+# to run.
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+R1="$(cd "$HERE/.." && pwd)"
+ROOT="$(cd "$R1/../.." && pwd)"
+[ "$#" -ge 2 ] || { echo "usage: host.sh SRC OUT [r]" >&2; exit 2; }
+SRC="$(cd "$1" && pwd)"
+mkdir -p "$2"
+OUT="$(cd "$2" && pwd)"
+JOBS="${JOBS:-2}"
+fail() { echo "nonos_r host: $*" >&2; exit 1; }
+[ -n "${NONOS_FLANG:-}" ] || fail "NONOS_FLANG is unset: the flang of the development shell"
+[ -n "${NONOS_FLANG_RT_HOST:-}" ] || fail "NONOS_FLANG_RT_HOST is unset: the flang-rt of the shell"
+. "$R1/flang.sh"
+HR="$OUT/host-r"
+LIBS="$OUT/host-libs"
+if [ ! -x "$HR/bin/exec/R" ]; then
+	CC="${HOST_CC:-cc}" bash "$R1/libs.sh" "$SRC" "$LIBS" host
+	rm -rf "$HR"
+	cp -a "$SRC/R-4.6.2" "$HR"
+	# The same port of how R starts a program as the R for NONOS (proc.c).
+	bash "$R1/port.sh" "$HR"
+	mapfile -t args < <(grep -v '^#' "$R1/configure.args" | grep -v '^cross ' | grep .)
+	# The flang of the shell is unwrapped: its link names the glibc loader
+	# of the build machine, and its runtime is named in FLIBS.
+	host_fc="$NONOS_FLANG -Wl,--dynamic-linker=/lib64/ld-linux-x86-64.so.2"
+	(cd "$HR" && PATH="$LIBS/bin:$PATH" ./configure "${args[@]}" \
+		CC="${HOST_CC:-cc}" CXX="${HOST_CXX:-c++}" FC="$host_fc" \
+		FLIBS="-L$NONOS_FLANG_RT_HOST -lflang_rt.runtime -lm" \
+		CPPFLAGS="-I$LIBS/include" LDFLAGS="-L$LIBS/lib" \
+		CURL_CONFIG="$LIBS/bin/curl-config") > "$OUT/host-configure.log" 2>&1 ||
+		{ tail -n 30 "$OUT/host-configure.log" >&2; fail "the configure of the host R failed"; }
+	(cd "$HR" && nice -n 10 make -j"$JOBS") > "$OUT/host-make.log" 2>&1 ||
+		{ tail -n 30 "$OUT/host-make.log" >&2; fail "the make of the host R failed"; }
+fi
+[ -x "$HR/bin/R" ] || fail "no $HR/bin/R"
+ISAS="$HR/tests/isas-tests.R"
+if [ ! -f "$ISAS" ]; then
+	(cd "$HR/tests" && R_DEFAULT_PACKAGES= LC_ALL=C "$HR/bin/R" --vanilla < isas-tests.Rin > /dev/null) ||
+		fail "the host R did not make isas-tests.R"
+	[ -f "$ISAS" ] || fail "isas-tests.Rin made no isas-tests.R"
+fi
+echo "nonos_r host: $HR/bin/R, $(cd "$HR" && bin/R --version | head -n 1)"
+[ "${3:-}" = r ] && exit 0
+bash "$HERE/build.sh" host "$HR" "$OUT/host-r-test"
+python3 -m nonos_r.pack "$OUT/host-r-test.pack" --tree "$HR" --cases "$HERE/cases.txt"
+echo "nonos_r host: $OUT/host-r-test and $OUT/host-r-test.pack"

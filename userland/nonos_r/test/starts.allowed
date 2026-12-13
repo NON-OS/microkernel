@@ -1,0 +1,14 @@
+# The programs a process of the Linux reference may start (test/run.sh,
+# tools/nonos_r/starts.py): one argument vector a line, @WHICH@ the which
+# program the configure of the host R found. With the port of how R starts
+# a program (proc.c), R_CleanTempDir starts no rm; these four are what is
+# left, all from the load of utils: Sys.which("uname") runs which through
+# /bin/sh, and .osVersion runs uname -a when which found uname, as R has
+# no configure path that asks the C library uname() there
+# (src/library/utils/R/sessionInfo.R, lines 21 to 27). On NONOS the start
+# of which is refused and reads as status 127: Sys.which gives "", so
+# .osVersion starts no uname and gives NULL, and utils loads.
+["sh", "-c", "@WHICH@ 'uname' 2>/dev/null"]
+["@WHICH@", "uname"]
+["sh", "-c", "uname -a"]
+["uname", "-a"]

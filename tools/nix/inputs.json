@@ -8858,6 +8858,7 @@
    "userland/capsule_prove/src/market/buckets.rs",
    "userland/capsule_prove_fetch/Capsule.mk",
    "userland/capsule_qrgen/Capsule.mk",
+   "userland/capsule_r_test/Capsule.mk",
    "userland/capsule_ramfs/Capsule.mk",
    "userland/capsule_recon_probe/Capsule.mk",
    "userland/capsule_records/Capsule.mk",

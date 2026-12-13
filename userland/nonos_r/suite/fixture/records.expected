@@ -1,0 +1,20 @@
+RUN 0 pass.R
+PASS pass.R (status 0, the same as its .Rout.save)
+RUN 1 differs.R
+FAIL differs.R (differs from its .Rout.save:  | 5c5 | < one)
+RUN 2 note.R
+PASS note.R (status 0, a note: differs from its .Rout.save:  | 5c5 | < one)
+RUN 3 error.R
+FAIL error.R (status 1)
+SKIP left.R: a skip line, never run
+RUN 5 quits.R
+PASS quits.R (status 0, the same as its .Rout.save)
+RUN 6 after.R
+PASS after.R (status 0)
+RUN 7 unknown.R
+PASS unknown.R (status 0)
+RUN 8 ends.R
+CRASH ends.R (it ended the process or was stopped)
+RUN 9 last.R
+PASS last.R (status 0)
+SUMMARY total 10 pass 6 fail 2 crash 1 timeout 0 skip 1

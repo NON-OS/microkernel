@@ -17,39 +17,46 @@ they start a program, are on [the runner page](native-runtimes-r-runner.md).
 (the C compiler of the development shell over its glibc) and runs it to
 the `SUMMARY`. A run line is one that passes there; anything else is a
 skip line with its reason, as `userland/nonos_perl/suite/cases.txt` keeps
-only files that pass on the build machine. The expected reference is
-`SUMMARY total 63 pass P fail 0 crash 0 timeout 0 skip S`, P + S = 63, at
-least 18 of the skips being the 14 left out and the four that start a
-program; the measured line and the time of each file go into
-`test/r-test.expected` and the commit, and the steps file takes its waits
-from them.
+only files that pass on the build machine. The measured reference, in
+`test/r-test.expected`, is `SUMMARY total 63 pass 43 fail 0 crash 0
+timeout 0 skip 20`: the 14 left out, the five that start a program and
+`reg-plot-latin1.R`, which ends with status 1 on Linux. The steps file
+takes the wait of each round from the seconds the reference measured for
+its file.
 
 ## Host tests
 
 | Command | What it holds |
 |---|---|
-| `python3 -m unittest discover -s tools/nonos_r` | pins (a changed sha256 is refused), the unpack (a link and a member outside the top directory are refused), `select.py` (an unknown line and a missing file are refused), `pack.py` (the format of `tools/nonos_ruby/pack.py`) |
+| `python3 -m unittest discover -s tools/nonos_r -t tools` | pins (a changed sha256 is refused), the unpack (a link and a member outside the top directory are refused), `select.py` (an unknown line and a missing file are refused), `pack.py` (the format of `tools/nonos_ruby/pack.py`), `starts.py` (a start not allowed and a fork that runs no program are found), and the reverts of these and of the seal pair (`test_reverts.py`) |
 | `python3 -m unittest tools.nonos_libc_compare.test_r` | the records of `r-test` parsed, a CRASH on resume counted, the rounds of the `r` suite |
-| `nonos_r/suite/check.sh` (userland) | the runner on `fixture/`: a pass, a FAIL with the first differing line, a difference under `RVAL_IF_DIFF=0` as a note, an R error (status 1), `q()` in the middle of a file (its own verdict, the next file run), a case that ends the process (CRASH on resume), the place, the start past the end refused |
-| `nonos_r/test/run.sh` (userland) | the native check of `R` and `r-test`, the call probe, the Linux reference and its trace of process starts |
+| `nonos_r/suite/check.sh` (userland) | the runner on `fixture/`, linked with the objects of NONOS over the stock musl with every start refused: a pass, a FAIL with the first differing line, a difference under `RVAL_IF_DIFF=0` as a note, an R error (status 1), a skip line, `q()` in the middle of a file (its own verdict, the next file run), a shared object not linked refused and a linked package found, a case that ends the process (CRASH on resume), an R2 line, the start past the end refused |
+| `nonos_r/test/run.sh` (userland) | the native check of `R` and `r-test`, the call probe (no refusal but the clone of `posix_spawn` of the stock musl), `test/port.sh`, the Linux reference and its trace of process starts |
+| `nonos_r/test/port.sh` (userland) | R linked with the stock musl and `test/refuse.c` (every start refused): `utils` and `stats` load, `system`, `system(intern = TRUE)` with and without a timeout, and `pipe()` give status 127 with no R error, the temporary directory is gone; the same link with `sysutils.c`, `platform.c` and `sys-unix.c` of the release must fail |
 | `python3 tools/nonos_libcxx_tests/test_driver_syntax.py` | `nonos-cc` with the flang objects and archives of R |
 | `python3 -m unittest tools.nonos_dev_image_tests.test_store_r_test` | the pack is in an image whose kernel names r-test, in no other, and a release seal that names it is refused |
 
 ## Reverts
 
-Each check above is held by taking its code back out. R1 lists them in
-`nonos_r/test_reverts.py` of `tools`, each run by the unit check: the sha256
-check of `source.py` removed (the pins test must fail), the member check
-of the unpack removed, the name match of `dynload.c` replaced by an
-always-found entry (`check.sh` must fail on the fixture that loads an
-unknown package), the `.Rout.save` compare replaced by status only (the
-fixture with a changed line must fail), the cleanup hook of `end.c`
-removed (the fixture that calls `q()` must then lose its verdict), the
-process-start check of `run.sh` removed (its fixture that runs `system`
-must fail), the 16 MiB check of `suite/build.sh` removed (the oversized
-fixture must pass the build and fail the test), and the r-test pair
-taken out of the seal loop (`test_store_r_test.py` must fail). No reverts entry of `userland/nonos_musl/test/fake` is
-needed, as R1 does not change the C library.
+Each check above is held by taking its code back out.
+`tools/nonos_r/test_reverts.py`, run by the static lane, changes the code
+of a module in a fresh interpreter and needs its test to fail: the sha256
+check of `source.py` removed, the member check and the link check of the
+unpack removed, the refusal of an unknown line and of a missing file in
+`select.py` removed, the two refusals of `starts.py` removed (the
+process-start check of `run.sh`), and the r-test pair taken out of the
+seal loop (`test_store_r_test.py` must fail).
+`userland/nonos_r/test/reverts.sh`, which needs the built R, does the same
+on a scratch copy of `userland/nonos_r`: the name match of `dynload.c`
+replaced by an always-found entry (`check.sh` must fail on the fixture
+that loads an unknown shared object), the `.Rout.save` compare replaced by
+status only (the fixture with a changed line), the cleanup hook of `end.c`
+removed (every case then loses its verdict), and the 16 MiB check of
+`suite/build.sh` removed (a bound of 1000 bytes must refuse the link, and
+without the check the link passes). `test/port.sh` holds the port the same
+way: R with the files of the release in place of the ported ones must
+fail it. No reverts entry of `userland/nonos_musl/test/fake` is needed, as
+R1 does not change the C library.
 
 ## The capsule
 

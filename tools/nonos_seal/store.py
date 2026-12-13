@@ -31,6 +31,10 @@ LAUNCHER_FEATURE, LAUNCHER_GROUP = "nonos-capsule-spawn-proof", "spawn_proof"
 # suite from one pack in the store, too large for the program to carry: the
 # pack goes in the store wherever the kernel names java-test.
 JAVA_TEST_FEATURE, JAVA_TEST_GROUP = "nonos-capsule-java-test", "java_test"
+# r-test (userland/capsule_r_test) places the R home and its test files from
+# one pack in the store, likewise: the pack goes in the store wherever the
+# kernel names r-test.
+R_TEST_FEATURE, R_TEST_GROUP = "nonos-capsule-r-test", "r_test"
 
 
 def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
@@ -65,8 +69,10 @@ def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
                      "a release seal refuses it")
         wanted.append("wasm_spec")
     # The files spawn_proof reads of itself, in the image whose kernel starts
-    # it, and the pack of java-test, in the image whose kernel names it.
-    for feature, group in ((LAUNCHER_FEATURE, LAUNCHER_GROUP), (JAVA_TEST_FEATURE, JAVA_TEST_GROUP)):
+    # it, and the packs of java-test and r-test, in the image whose kernel
+    # names each.
+    for feature, group in ((LAUNCHER_FEATURE, LAUNCHER_GROUP), (JAVA_TEST_FEATURE, JAVA_TEST_GROUP),
+                           (R_TEST_FEATURE, R_TEST_GROUP)):
         if feature in enabled:
             if not capsules.DEVELOPMENT:
                 sys.exit(f"  {feature} is for development images only; a release seal refuses it")

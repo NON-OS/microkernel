@@ -23,7 +23,8 @@ import json
 def sample(rows, groups, rule):
     """Data as the flake gives it on the tree, for the self-test."""
     case = lambda name, enabled: {"name": name, "release": False, "store": {}, "enabled": enabled}
-    cases = [case("dev", []), case("java", ["nonos-capsule-java-test"])]
+    cases = [case("dev", []), case("java", ["nonos-capsule-java-test"]),
+             case("r", ["nonos-capsule-r-test"])]
     for c in cases:
         c["list"] = sorted(rule.expected(c, rows, groups))
     guard = {"standard": {"embedded": True, "ready": True}, "added": [dict(feature=f, embedded=False, ready=False) for f in rule.ADDED]}

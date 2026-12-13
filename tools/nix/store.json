@@ -192,6 +192,12 @@
    "file": "target/upstream-java-test/share/java-test.pack"
   }
  ],
+ "r_test": [
+  {
+   "path": "/usr/lib/r-test.pack",
+   "file": "target/upstream-r-test/share/r-test.pack"
+  }
+ ],
  "wallpapers": [
   {
    "path": "/Wallpapers/collection",
