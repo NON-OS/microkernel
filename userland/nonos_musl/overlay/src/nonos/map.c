@@ -1,14 +1,14 @@
 /*
- * mmap, munmap and mprotect of anonymous memory over MkMmap, which maps
- * zeroed frames only where nothing is mapped, and MkMunmap (src/syscall/
+ * mmap and munmap of anonymous memory over MkMmap, which maps zeroed
+ * frames only where nothing is mapped, and MkMunmap (src/syscall/
  * microkernel/memory/mmap.rs, munmap.rs). The library keeps the ranges it
  * mapped and their protection (map_table.c), and serves MAP_FIXED over a
  * range they cover, all from one MkMmap, with what Linux leaves: zeroed
  * pages of the new protection. The same protection, writable, is zeroed in
- * place; the same, not writable, was mapped zeroed and cannot have been
- * written; another is MkMunmap then MkMmap at that address, as is mprotect
- * of a range mapped PROT_NONE; mprotect to the protection a range has is 0,
- * as on Linux. mmap, munmap and mprotect hold the map lock (map_lock.c), so
+ * place; the same, not writable and never changed by mprotect, was mapped
+ * zeroed and cannot have been written; another, or a range mprotect
+ * changed (MAP_KEPT), is MkMunmap then MkMmap at that address. mprotect is
+ * protect.c. mmap, munmap and mprotect hold the map lock (map_lock.c), so
  * no thread is handed a range between two calls through this library; one
  * touching it then faults, a MkMmap made straight is not held off. Another
  * live range is ENOMEM, NOREPLACE over one EEXIST, write with execute EINVAL
@@ -29,9 +29,8 @@ hidden unsigned long __nonos_limit(int);
 static size_t mapped_bytes;
 static void uncount(size_t len) { mapped_bytes = mapped_bytes > len ? mapped_bytes - len : 0; }
 
-/* [addr, addr + len) is kept ranges of one origin: unmap it and map it
- * again with prot. map lock held. */
-static long remap(uintptr_t addr, size_t len, int prot, uint64_t origin)
+/* map_table.h. The map lock is held. */
+hidden long __nonos_map_remap(uintptr_t addr, size_t len, int prot, uint64_t origin)
 {
 	if (WX(prot)) return -EINVAL;
 	long r = __nonos_trap(MK_MUNMAP, addr, len, 0, 0, 0, 0);
@@ -48,7 +47,7 @@ static long replace(uintptr_t addr, size_t len, int prot)
 	int old;
 	uint64_t origin;   /* of the MkMmap range the kept ranges came from */
 	if (!__nonos_map_find(addr, len, &old, &origin)) return -ENOMEM;
-	if (prot != old) return remap(addr, len, prot, origin);
+	if (prot != old) return __nonos_map_remap(addr, len, prot, origin);
 	if (prot & PROT_WRITE) memset((void *)addr, 0, len);
 	return addr;
 }
@@ -106,19 +105,4 @@ hidden void __nonos_map_forget(uintptr_t addr, size_t len)
 	__nonos_map_cut(addr, len);
 	uncount(len);
 	__nonos_map_give();
-}
-
-hidden long __nonos_mprotect(uintptr_t addr, size_t len, int prot)
-{
-	if ((addr & 4095) || (prot & ~RWX)) return -EINVAL;
-	len = (len + 4095) & ~(size_t)4095;
-	if (!len) return 0;
-	int old;
-	uint64_t origin;
-	long r = -ENOSYS;   /* NONOS has no call that changes a live mapping */
-	__nonos_map_take();
-	if (__nonos_map_find(addr, len, &old, &origin) && (old == prot || old == PROT_NONE))
-		r = old == prot ? 0 : remap(addr, len, prot, origin);
-	__nonos_map_give();
-	return r < 0 ? r : 0;
 }

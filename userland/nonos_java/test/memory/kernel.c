@@ -5,8 +5,10 @@
  * fixed range with a page mapped already is refused (EINVAL, which the C
  * library reports as EEXIST for MAP_FIXED_NOREPLACE and ENOMEM for a
  * MAP_FIXED it does not serve), and a mapping with neither read, write nor
- * execute is not reachable by the program (perms.rs). Built with the
- * -include shim.h of those tests, which gives nonos.h. */
+ * execute is not reachable by the program (perms.rs). MkMprotect changes
+ * the protection in place, its pages kept, write and execute together
+ * refused (mprotect.rs). Built with the -include shim.h of those tests,
+ * which gives nonos.h. */
 #include <errno.h>
 #include <sys/mman.h>
 
@@ -33,5 +35,9 @@ long __nonos_trap(long n, long a, long b, long c, long d, long e, long f)
 		return (long)p;
 	}
 	if (n == MK_MUNMAP) return munmap((void *)a, (size_t)b) ? -errno : 0;
+	if (n == MK_MPROTECT) {
+		if ((c & PROT_WRITE) && (c & PROT_EXEC)) return -EINVAL;
+		return mprotect((void *)a, (size_t)b, (int)c) ? -errno : 0;
+	}
 	return fake_trap(n, a, b, c, d, e, f);
 }

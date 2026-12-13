@@ -252,10 +252,10 @@ MkMmap refuses memory that is both writable and executable
 ([`src/syscall/microkernel/memory/consts.rs:44`](../../src/syscall/microkernel/memory/consts.rs#L44 "flags_refused")).
 The C library passes the protection of an anonymous mapping to MkMmap as
 asked and maps no file
-([`userland/nonos_musl/overlay/src/nonos/map.c:72`](../nonos_musl/overlay/src/nonos/map.c#L72 "__nonos_mmap")),
-and its `mprotect` only turns a range it mapped PROT_NONE into a fresh
-mapping, ENOSYS for any other
-([`userland/nonos_musl/overlay/src/nonos/map.c:111`](../nonos_musl/overlay/src/nonos/map.c#L111 "__nonos_mprotect")).
+([`userland/nonos_musl/overlay/src/nonos/map.c:71`](../nonos_musl/overlay/src/nonos/map.c#L71 "__nonos_mmap")),
+and its `mprotect` goes to MkMprotect, which refuses execute gained by a
+page that is not executable and write on one that is
+([`userland/nonos_musl/overlay/src/nonos/protect.c:30`](../nonos_musl/overlay/src/nonos/protect.c#L30 "__nonos_mprotect")).
 No fault reaches a handler. node is therefore built so that V8 generates
 no code at run time and nothing waits for a SIGSEGV:
 
@@ -268,7 +268,7 @@ no code at run time and nothing waits for a SIGSEGV:
 | `v8_enable_webassembly=0` | patch 0001 | no WebAssembly, and no trap handler of V8 (`src/trap-handler` is built with WebAssembly only) or guard regions of WebAssembly memory |
 | `NODE_USE_V8_WASM_TRAP_HANDLER=0` | patch 0002 | node installs no SIGSEGV handler at start (`TrapWebAssemblyOrContinue`); its `--disable-wasm-trap-handler` has nothing left to turn off |
 | `v8_enable_sandbox=0`, `v8_enable_pointer_compression=0` | configure defaults | no pointer cage and no guard regions around one |
-| `--no-freeze-flags-after-init` | set by node at start | V8 never makes its flags read-only with `mprotect`, which NONOS would refuse |
+| `--no-freeze-flags-after-init` | set by node at start | V8 never makes its flags read-only with `mprotect`; MkMprotect would serve that change, read-write to read-only ([`protect.c:44`](../nonos_musl/overlay/src/nonos/protect.c#L44 "__nonos_trap")), and the flag stays as it was set |
 
 `jitless` also makes V8 interpret every regular expression
 (`regexp_interpret_all`) and reserve no code range
@@ -341,12 +341,13 @@ the list does not mark which they are.
   it unmaps the range and maps it again zeroed and PROT_NONE at the same
   address, under the lock every mmap, munmap and mprotect of the process
   takes, so no other thread is handed the range in between
-  ([`userland/nonos_musl/overlay/src/nonos/map.c:46`](../nonos_musl/overlay/src/nonos/map.c#L46 "replace")).
+  ([`userland/nonos_musl/overlay/src/nonos/map.c:45`](../nonos_musl/overlay/src/nonos/map.c#L45 "replace")).
   A decommitted range is PROT_NONE to the library again, so a later commit
   by `mprotect` is served too. Still refused: a fixed mapping over a range
-  not all from one MkMmap range (ENOMEM), and `mprotect` of a writable
-  range back to PROT_NONE (ENOSYS), which keeps the contents and so needs
-  a kernel call that changes a mapping, a design of its own. A thread that
+  not all from one MkMmap range (ENOMEM). `mprotect` of a writable range
+  back to PROT_NONE is served by MkMprotect, which keeps the frames and
+  their contents
+  ([`userland/nonos_musl/overlay/src/nonos/protect.c:44`](../nonos_musl/overlay/src/nonos/protect.c#L44 "__nonos_trap")). A thread that
   reads the range while it is replaced faults, where on Linux it reads the
   old or the new pages. A PROT_NONE mapping on NONOS is backed by frames,
   so a reservation costs its size. These are host tests of the C library

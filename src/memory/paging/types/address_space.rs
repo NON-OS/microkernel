@@ -27,11 +27,15 @@ pub struct AddressSpace {
     pub cr3_value: PhysAddr,
     pub process_id: u32,
     pub creation_time: u64,
+    /// The PT_GNU_RELRO span [start, end) the loader made read only, which
+    /// MkMprotect never makes writable. It goes with the space, so a later
+    /// space under another number never inherits it.
+    pub relro: Option<(u64, u64)>,
 }
 
 impl AddressSpace {
     pub fn new(asid: u32, cr3_value: PhysAddr, process_id: u32) -> Self {
-        Self { asid, cr3_value, process_id, creation_time: get_timestamp() }
+        Self { asid, cr3_value, process_id, creation_time: get_timestamp(), relro: None }
     }
 
     pub const fn is_kernel(&self) -> bool {

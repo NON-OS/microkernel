@@ -9,7 +9,8 @@
 #   0x001  CoreExec  run at all
 #   0x008  IPC       reach a service, which is where it tries to reach one
 #                    that takes Network
-#   0x010  Memory    MkMmap, which is where it asks for a fixed kernel address
+#   0x010  Memory    MkMmap, which is where it asks for a fixed kernel address,
+#                    and MkMprotect, asked for what it refuses
 #   0x100  Debug     MkDebug, its only way to say what happened
 #
 # No Network, no Mmio, no Hardware, no Admin, no RegisterService.

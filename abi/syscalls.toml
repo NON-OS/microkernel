@@ -49,6 +49,9 @@ ENOTEMPTY    = -39
 [limits]
 max_ipc_msg     = 1048576
 max_mmap_bytes  = 268435456
+# The bound the kernel holds MkMprotect to: MAX_MMAP_SIZE, 2560 MiB
+# (src/syscall/microkernel/memory/consts.rs), not max_mmap_bytes.
+max_mprotect_bytes = 2684354560
 max_caps        = 1024
 max_devices     = 256
 max_ep_msg      = 64
@@ -183,6 +186,7 @@ MISP = 0x5053494D
 MSVL = 0x4C56534D
 MMAP = 0x50414D4D
 MUMP = 0x504D554D
+MPRT = 0x5452504D
 MEXT = 0x5458454D
 MEXG = 0x4758454D
 MPAL = 0x4C41504D
@@ -393,6 +397,12 @@ ret  = {type="i64"}
 nr   = 0x504D554D
 caps = ["Memory"]
 args = [{name="addr",type="u64",dir="in"},{name="len",type="usize",dir="in"}]
+ret  = {type="i64"}
+
+[desc.MPRT]
+nr   = 0x5452504D
+caps = ["Memory"]
+args = [{name="addr",type="u64",dir="in"},{name="len",type="usize",dir="in",max="@limits.max_mprotect_bytes"},{name="prot",type="u32",dir="in"}]
 ret  = {type="i64"}
 
 [desc.MEXT]

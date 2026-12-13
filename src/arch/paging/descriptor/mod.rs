@@ -48,6 +48,6 @@ mod backend;
 mod backend;
 
 pub use backend::{
-    address, is_block, is_executable, is_present, is_user, is_writable, leaf, table,
+    address, is_block, is_executable, is_present, is_user, is_writable, leaf, memory_type, table,
     table_grants_user, ADDR_MASK,
 };

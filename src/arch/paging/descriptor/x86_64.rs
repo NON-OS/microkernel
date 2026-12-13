@@ -84,6 +84,13 @@ pub const fn is_executable(entry: u64) -> bool {
     is_present(entry) && entry & flags::NO_EXECUTE == 0
 }
 
+/// The memory type a leaf carries, in the neutral vocabulary: the identity
+/// on the cache bits (PWT, PCD) and on bit 52, where `leaf` writes DEVICE.
+#[inline]
+pub const fn memory_type(entry: u64) -> u64 {
+    entry & (flags::WRITE_THROUGH | flags::NO_CACHE | flags::DEVICE)
+}
+
 /// True when EL0 / ring 3 may reach a leaf mapped by this entry.
 #[inline]
 pub const fn is_user(entry: u64) -> bool {

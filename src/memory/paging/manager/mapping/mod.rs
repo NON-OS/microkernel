@@ -26,6 +26,8 @@ mod map;
 mod map_in_asid;
 mod remove;
 mod remove_in_asid;
+mod reprotect_bits;
+mod reprotect_in_asid;
 mod tables;
 mod translate_in_asid;
 mod unmap;

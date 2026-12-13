@@ -14,7 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use super::super::flags;
 use super::bits::*;
+use crate::arch::aarch64::mmu::MemoryType;
 
 #[inline]
 pub const fn is_present(entry: u64) -> bool {
@@ -68,4 +70,22 @@ pub const fn is_executable(entry: u64) -> bool {
 #[inline]
 pub const fn table_grants_user(entry: u64) -> bool {
     entry & APTABLE_NO_EL0 == 0
+}
+
+/// The memory type of a leaf in the neutral vocabulary, from the MAIR slot
+/// `leaf` wrote in AttrIndx (memory_type.rs): a Device slot is DEVICE with
+/// NO_CACHE, Normal Non-cacheable NO_CACHE, Normal write-through
+/// WRITE_THROUGH, write-back none. Each reads back to the slot it came from.
+#[inline]
+pub const fn memory_type(entry: u64) -> u64 {
+    let slot = (entry >> 2) & 0b111;
+    if slot <= MemoryType::DeviceGRE.attr_index() {
+        flags::DEVICE | flags::NO_CACHE
+    } else if slot == MemoryType::NormalNC.attr_index() {
+        flags::NO_CACHE
+    } else if slot == MemoryType::NormalWT.attr_index() {
+        flags::WRITE_THROUGH
+    } else {
+        0
+    }
 }

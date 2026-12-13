@@ -31,7 +31,7 @@ errno. Nothing on this page comes from a booted run; the call probe
 | `Sys.command`, `Unix.system`, `Unix.open_process` | `/bin/sh -c`, which a development image answers with the Terminal command language of `userland/capsule_sh` and no other program (`userland/nonos_musl/README.md`, the `popen, system` row) |
 | `Unix.kill` | to itself, delivered by the C library; to another process, `SIGINT`, `SIGTERM` or `SIGKILL` by MK_KILL and any other signal ENOSYS; to a process group ENOSYS ([`sys.c:484`](../nonos_musl/overlay/src/nonos/sys.c#L484 "do_kill")) |
 | a fault in C code (a segmentation fault) | the C library delivers only a signal a thread raises at itself (`userland/nonos_musl/README.md`, the `raise` row), so a handler of `Sys.sigsegv` is not run for a fault |
-| `Unix.map_file` | `mmap` of a file is ENODEV ([`map.c:76`](../nonos_musl/overlay/src/nonos/map.c#L76 "nothing maps a file")) |
+| `Unix.map_file` | `mmap` of a file is ENODEV ([`map.c:75`](../nonos_musl/overlay/src/nonos/map.c#L75 "nothing maps a file")) |
 | `mremap` | ENOSYS ([`sys.c:647`](../nonos_musl/overlay/src/nonos/sys.c#L647 "SYS_mremap")): the `realloc` of musl copies instead; the probe meets it in `ocaml-test` |
 | `Dynlink` of native code | not built (`README.md`) |
 

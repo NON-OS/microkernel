@@ -53,3 +53,21 @@ int map_fixed_hole_held(void)
 	CHECK(!failed, "a map of the other thread failed");
 	return 0;
 }
+
+/* The same mapper while the first thread changes the protection of its
+ * range back and forth (protect.c): under ThreadSanitizer the table,
+ * changed by both, shows an mprotect made outside the map lock. */
+int map_protect_while_mapping(void)
+{
+	fake_arena_start();
+	range = mm(0, 2, RW, ANON);
+	pthread_t t;
+	pthread_create(&t, 0, mapper, 0);
+	long bad = 0;
+	for (int i = 0; i < ROUNDS * 5 && !bad; i++) bad = protect_pages(range, 2, i % 2 ? RW : PROT_READ);
+	__atomic_store_n(&stop, 1, __ATOMIC_SEQ_CST);
+	pthread_join(t, 0);
+	CHECK(!bad, "an mprotect answered %ld", bad);
+	CHECK(!inside && !failed, "the other thread was handed the range, or a map failed");
+	return 0;
+}

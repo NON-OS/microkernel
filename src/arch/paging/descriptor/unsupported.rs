@@ -66,3 +66,8 @@ pub const fn is_user(_entry: u64) -> bool {
 pub const fn table_grants_user(_entry: u64) -> bool {
     false
 }
+
+#[inline]
+pub const fn memory_type(_entry: u64) -> u64 {
+    0
+}

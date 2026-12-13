@@ -18,8 +18,9 @@
 //! extracted PagePermissions that is_wx_violation holds exactly when a
 //! mapping asks for WRITE and EXECUTE (PolicyRefinement.is_wx_violation_iff).
 //! These pins carry that to every page table entry the paging manager
-//! installs: the two installers are called from one place each, map_page
-//! and map_page_in_asid, and each refuses on is_wx_violation before it
+//! installs: install_mapping is called from map_page alone, and
+//! install_mapping_in_asid from map_page_in_asid and from reprotect_in_asid
+//! (MkMprotect), and each caller refuses on is_wx_violation before it
 //! installs. A new caller of either installer, or the refusal moved after
 //! the install, fails here. The loader's identity map of low memory, live
 //! until clear_low_half, is the one W+X mapping and is outside this
@@ -29,6 +30,8 @@ use std::path::{Path, PathBuf};
 
 const MAP: &str = include_str!("../../../src/memory/paging/manager/mapping/map.rs");
 const MAP_IN_ASID: &str = include_str!("../../../src/memory/paging/manager/mapping/map_in_asid.rs");
+const REPROTECT: &str =
+    include_str!("../../../src/memory/paging/manager/mapping/reprotect_in_asid.rs");
 const MMU_PAGE: &str = include_str!("../../../src/memory/mmu/mmu/mapping/page.rs");
 const ADDRESS_SPACE: &str = include_str!("../../../src/process/address_space/ops.rs");
 
@@ -70,14 +73,16 @@ fn each_installer_has_one_caller_and_it_is_its_map() {
     assert_eq!(plain.len(), 1, "install_mapping is called from {plain:?}");
     assert!(plain[0].starts_with("memory/paging/manager/mapping/map.rs:"), "{plain:?}");
     let asid = calls("install_mapping_in_asid");
-    assert_eq!(asid.len(), 1, "install_mapping_in_asid is called from {asid:?}");
+    assert_eq!(asid.len(), 2, "install_mapping_in_asid is called from {asid:?}");
     assert!(asid[0].starts_with("memory/paging/manager/mapping/map_in_asid.rs:"), "{asid:?}");
+    assert!(asid[1].starts_with("memory/paging/manager/mapping/reprotect_in_asid.rs:"), "{asid:?}");
 }
 
 /// In `src`, the W^X refusal comes before the call of `install`.
 fn refuses_before(src: &str, install: &str) {
     let refuse = src.find("if permissions.is_wx_violation() {").expect("the W^X check");
-    let err = refuse + src[refuse..].find("return Err(PagingError::WXViolation);").expect("refused");
+    let err =
+        refuse + src[refuse..].find("return Err(PagingError::WXViolation);").expect("refused");
     let installs = src.find(&format!("self.{install}(")).expect("the install");
     assert!(err < installs, "{install}: refused before it installs");
     assert_eq!(src.matches(&format!("self.{install}(")).count(), 1, "{install} once");
@@ -87,6 +92,7 @@ fn refuses_before(src: &str, install: &str) {
 fn each_map_refuses_write_and_execute_before_it_installs() {
     refuses_before(MAP, "install_mapping");
     refuses_before(MAP_IN_ASID, "install_mapping_in_asid");
+    refuses_before(REPROTECT, "install_mapping_in_asid");
 }
 
 /// The two other writers of page table entries check the same decision
@@ -100,5 +106,8 @@ fn the_other_two_page_writers_refuse_write_and_execute_first() {
     assert!(err < mmu.find("unsafe {").expect("the table walk"), "refused before the walk");
     let ops = &ADDRESS_SPACE[ADDRESS_SPACE.find("pub fn map_page(").expect("map_page")..];
     let check = ops.find("if prot.is_wx_violation() {").expect("its W^X check");
-    assert!(check < ops.find("let flags = prot.to_pte_flags();").expect("the entry built"), "refused first");
+    assert!(
+        check < ops.find("let flags = prot.to_pte_flags();").expect("the entry built"),
+        "refused first"
+    );
 }

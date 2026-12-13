@@ -46,7 +46,6 @@ use crate::syscall::microkernel::job::sys_job;
 use crate::syscall::microkernel::kill::sys_kill;
 use crate::syscall::microkernel::local_consent::{sys_local_consent, sys_local_restore};
 use crate::syscall::microkernel::log_tail::sys_log_tail;
-use crate::syscall::microkernel::memory::{sys_mmap, sys_munmap};
 use crate::syscall::microkernel::narrow::u32_arg;
 use crate::syscall::microkernel::numbers::*;
 use crate::syscall::microkernel::proc_output::{sys_proc_error, sys_proc_output};
@@ -77,8 +76,6 @@ use crate::syscall::microkernel::{tpm_owner::sys_tpm_owner, tpm_vendor::sys_tpm_
 
 pub(super) fn handle(nr: u64, a: Args) -> Option<i64> {
     Some(match nr {
-        SYS_MMAP => sys_mmap(a.a0, a.a1 as usize, a.a2 as u32, a.a3 as u32),
-        SYS_MUNMAP => sys_munmap(a.a0, a.a1 as usize),
         SYS_CAPSULE_LOAD => sys_capsule_load(a.a0),
         SYS_CAPSULE_VERIFY => sys_capsule_verify(a.a0, a.a1),
         SYS_PROC_SPAWN => sys_proc_spawn(a.a0),

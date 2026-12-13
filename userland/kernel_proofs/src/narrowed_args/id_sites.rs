@@ -31,15 +31,20 @@ pub(super) fn id_sites() -> Vec<(&'static str, &'static str, Vec<&'static str>)>
             "dispatch/process.rs",
             include_str!("../../../../src/syscall/microkernel/dispatch/process.rs"),
             /*
-             * Kept on purpose: mmap protection and flags are bit sets whose
-             * unknown bits are ignored high or low, an exit status is a C int,
-             * and a futex compares one 32-bit word.
+             * Kept on purpose: an exit status is a C int, and a futex
+             * compares one 32-bit word.
              */
             vec![
-                "SYS_MMAP => sys_mmap(a.a0, a.a1 as usize, a.a2 as u32, a.a3 as u32),",
                 "SYS_EXIT | SYS_EXIT_GROUP => sys_exit(a.a0 as i32, nr == SYS_EXIT_GROUP),",
                 "SYS_FUTEX_WAIT => sys_futex_wait(a.a0, a.a1 as u32, a.a2),",
             ],
+        ),
+        (
+            "dispatch/memory.rs",
+            include_str!("../../../../src/syscall/microkernel/dispatch/memory.rs"),
+            // Kept on purpose: mmap protection and flags are bit sets whose
+            // unknown bits are ignored high or low.
+            vec!["SYS_MMAP => sys_mmap(a.a0, a.a1 as usize, a.a2 as u32, a.a3 as u32),"],
         ),
         ("wait.rs", include_str!("../../../../src/syscall/microkernel/wait.rs"), vec![]),
         (

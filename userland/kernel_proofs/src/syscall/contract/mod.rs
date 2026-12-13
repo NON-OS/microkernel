@@ -35,6 +35,8 @@ mod member_handlers_a;
 #[cfg(test)]
 mod member_handlers_b;
 #[cfg(test)]
+mod member_proxy_tests;
+#[cfg(test)]
 mod member_tests;
 
 // The resolver the syscall gate runs, and its argument type.
