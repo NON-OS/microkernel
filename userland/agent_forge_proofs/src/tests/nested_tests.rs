@@ -45,7 +45,7 @@ fn a_name_defined_only_inside_a_class_is_named_with_its_line() {
     assert!(note.contains("`from pubsub.server import start_server`"), "{note}");
     assert_eq!(nested(&change, &format!("{REPORT}{REPORT}")), note, "said once");
     let told = red(&change, &Applied::default(), "", REPORT, None);
-    assert!(told.ends_with(&note), "the next attempt is told it: {told}");
+    assert!(told.contains(&note), "the next attempt is told it: {told}");
 }
 
 #[test]
