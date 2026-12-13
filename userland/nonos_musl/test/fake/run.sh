@@ -21,6 +21,14 @@ CF=(-DVFS_MAX_FILE=1048576UL -g -O1 -fsanitize=address,undefined -fno-sanitize-r
 # -ftrivial-auto-var-init=pattern fills every local that is read before it is
 # set with a non-zero pattern, so such a read shows as a wrong answer every
 # time instead of whatever the stack held (the error of sock_get, for one).
+# Where the kernel maps the main stack (src/process/userspace/constants.rs),
+# which main_stack_tests.c holds the library to.
+kconst="$here/../../../../src/process/userspace/constants.rs"
+ktop="$(sed -n 's/^pub const USER_STACK_BASE: u64 = \(0x[0-9A-Fa-f_]*\);$/\1/p' "$kconst" | tr -d _)"
+ksize="$(sed -n 's/^pub const USER_STACK_SIZE: usize = \([0-9 *]*\);$/\1/p' "$kconst")"
+[ -n "$ktop" ] && [ -n "$ksize" ] || { echo "run.sh: no USER_STACK_BASE or USER_STACK_SIZE in $kconst"; exit 1; }
+KSTACK=(-DKERNEL_STACK_TOP="${ktop}UL" -DKERNEL_STACK_SIZE="($ksize)")
+CF+=("${KSTACK[@]}")
 
 sys_set() { # SRC-OVERLAY: SYS holds what sys_tests is built from, after the flags
 	SYS=(-DCANCEL_SLICE_MS=2000 -I"$here/sys_include" "$1/src/nonos/sys.c" "$1/src/nonos/map.c" "$1/src/nonos/map_lock.c" "$1/src/nonos/map_table.c" "$1/src/nonos/futex2.c" "$1/src/nonos/futex_waitv.c" "$1/src/nonos/fd.c" "$1/src/nonos/sock.c" "$1/src/nonos/pipe.c" "$1/src/nonos/unix.c" "$1/src/nonos/poll.c" "$1/src/nonos/spawn.c" \
@@ -31,9 +39,11 @@ sys_set() { # SRC-OVERLAY: SYS holds what sys_tests is built from, after the fla
 }
 
 build() { # SRC-OVERLAY OUT-DIR
+	"$CC" "${CF[@]}" -I"$here/stack_include" -c "$1/src/thread/pthread_getattr_np.c" -o "$2/getattr.o"
 	"$CC" "${CF[@]}" "$1/src/nonos/fd.c" "$1/src/nonos/sock.c" "$1/src/nonos/pipe.c" "$1/src/nonos/unix.c" "$1/src/nonos/poll.c" "$1/src/nonos/spawn.c" "$1/src/nonos/locks.c" "$1/src/nonos/names.c" "$1/src/nonos/timer.c" "$1/src/nonos/sig.c" "$1/src/nonos/statx.c" \
 		"$1/src/nonos/epoll.c" "$1/src/nonos/epoll_calls.c" "$1/src/nonos/epoll_wait.c" "$1/src/nonos/eventfd.c" "$1/src/nonos/hints.c" "$1/src/nonos/vectored.c" "$1/src/nonos/memlock.c" "$1/src/nonos/sysinfo.c" \
-		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/fake_futex.c" "$here/fake_mem.c" "$here/tests.c" "$here/statx_tests.c" "$here/epoll_tests.c" "$here/epoll_refusal_tests.c" "$here/eventfd_tests.c" "$here/opath_tests.c" "$here/hint_tests.c" "$here/vectored_tests.c" "$here/sig_tests.c" "$here/statfs_tests.c" "$here/utime_tests.c" "$here/sock_loop_tests.c" -lpthread -o "$2/tests"
+		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/fake_futex.c" "$here/fake_mem.c" "$here/tests.c" "$here/statx_tests.c" "$here/epoll_tests.c" "$here/epoll_refusal_tests.c" "$here/eventfd_tests.c" "$here/opath_tests.c" "$here/hint_tests.c" "$here/vectored_tests.c" "$here/sig_tests.c" "$here/statfs_tests.c" "$here/utime_tests.c" "$here/sock_loop_tests.c" \
+		"$here/main_stack_tests.c" "$2/getattr.o" -lpthread -o "$2/tests"
 	sys_set "$1"
 	"$CC" "${CF[@]}" "${SYS[@]}" -lpthread -o "$2/sys_tests"
 	"$CC" "${CF[@]}" -I"$here/sys_include" "$1/src/nonos/cancel_async.c" "$here/cancel_async_tests.c" -lpthread -o "$2/async_tests"
