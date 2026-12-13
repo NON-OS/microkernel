@@ -37279,6 +37279,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.RespawnDecide.should_respawn_spec",
+  "file": "NonosExtraction/RespawnDecideRefinement.lean",
+  "area": "Respawn",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.Riscv64BootHartIdStore.the_store_wrapper_is_its_method",
   "file": "NonosExtraction/Riscv64BootHartIdStoreRefinement.lean",
   "area": "Riscv64",
@@ -42508,6 +42521,84 @@
  {
   "theorem": "NonosExtraction.TscSane.sane_is_the_band",
   "file": "NonosExtraction/TscSaneRefinement.lean",
+  "area": "Tsc",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.TscScale.ms_to_ticks_spec",
+  "file": "NonosExtraction/TscScaleRefinement.lean",
+  "area": "Tsc",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.TscScale.scale_spec",
+  "file": "NonosExtraction/TscScaleRefinement.lean",
+  "area": "Tsc",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.TscScale.ticks_to_ms_spec",
+  "file": "NonosExtraction/TscScaleRefinement.lean",
+  "area": "Tsc",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.TscScale.ticks_to_ns_spec",
+  "file": "NonosExtraction/TscScaleRefinement.lean",
+  "area": "Tsc",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.TscScale.ticks_to_us_spec",
+  "file": "NonosExtraction/TscScaleRefinement.lean",
+  "area": "Tsc",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.TscScale.us_to_ticks_spec",
+  "file": "NonosExtraction/TscScaleRefinement.lean",
   "area": "Tsc",
   "tier": "extracted",
   "axioms": [

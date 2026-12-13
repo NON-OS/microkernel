@@ -112,7 +112,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `interrupts_handlers_irq_syscall` | `src/interrupts/handlers/irq/syscall.rs` | `InterruptsHandlersIrqSyscall` | `InterruptsHandlersIrqSyscallRefinement` |
 | `interrupts_stats_query` | `src/interrupts/stats/query.rs` | `InterruptsStatsQuery` | `InterruptsStatsQueryRefinement` |
 | `services_caps_types` | `src/services/caps/types.rs` | `NonosExtraction.ServicesCapsTypes` | `ServicesCapsTypesRefinement` |
-| `services_lifecycle_state_respawn` | `src/services/lifecycle/state/respawn.rs` | `ServicesLifecycleStateRespawn` | `ServicesLifecycleStateRespawnRefinement` |
+| `services_lifecycle_state_respawn` | `src/services/lifecycle/state/respawn.rs` | `ServicesLifecycleStateRespawn` | `RespawnDecideRefinement`, `ServicesLifecycleStateRespawnRefinement` |
 | `init_spawn_plan_desktop_fleet_spawn_gui_core` | `src/userspace/init/spawn_plan/desktop_fleet/spawn_gui_core.rs` | `NonosExtraction.InitSpawnPlanDesktopFleetSpawnGuiCore` | `InitSpawnPlanDesktopFleetSpawnGuiCoreRefinement` |
 | `arch_aarch64_fpu_slot` | `src/arch/aarch64/fpu/slot.rs` | `NonosExtraction.ArchAarch64FpuSlot` | `ArchAarch64FpuSlotRefinement` |
 | `fdt_find_timer_intid` | `src/arch/fdt/irq/gic.rs` | `FdtFindTimerIntid` | `FdtFindTimerIntidRefinement` |
@@ -122,4 +122,4 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `arch_riscv64_fpu_slot` | `src/arch/riscv64/fpu/slot.rs` | `NonosExtraction.ArchRiscv64FpuSlot` | `ArchRiscv64FpuSlotRefinement` |
 | `riscv64_sbi_extensions_extension` | `src/arch/riscv64/sbi/extensions/extension.rs` | `NonosExtraction.Riscv64SbiExtensionsExtension` | `Riscv64SbiExtensionsExtensionRefinement` |
 | `boot_handoff_types_framebuffer` | `src/boot/handoff/types/framebuffer.rs` | `NonosExtraction.BootHandoffTypesFramebuffer` | `BootHandoffTypesFramebufferRefinement` |
-| `sys_timer_tsc_convert` | `src/sys/timer/tsc/convert.rs` | `SysTimerTscConvert` | `SysTimerTscConvertRefinement` |
+| `sys_timer_tsc_convert` | `src/sys/timer/tsc/convert.rs` | `SysTimerTscConvert` | `SysTimerTscConvertRefinement`, `TscScaleRefinement` |
