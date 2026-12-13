@@ -54,7 +54,7 @@ release, signed by the review key of the machine that wrote it.
 
 | Attack | Stopped by | Where | Proof |
 |---|---|---|---|
-| A forged or altered review | Ed25519 over a domain of its own; every field read strictly, nothing left over | `userland/nonos_review/src/read.rs` | `userland/nonos_review/tests/review/`; one hour of fuzz, corpus in `userland/nonos_review/fuzz/corpus/nrv1` |
+| A forged or altered review | Ed25519 over a domain of its own; every field read strictly, nothing left over; the framing accepts exactly one byte string per record read | `userland/nonos_review/src/frame.rs`, `userland/nonos_review/src/read.rs` | `userland/nonos_review/tests/review/`; one hour of fuzz, corpus in `userland/nonos_review/fuzz/corpus/nrv1`; Lean `formal/Formal/Review/Frame.lean` (`frame_spec`, `frame_of`, `frame_inj`, `frame_len`), tied to `frame.rs` by `formal/scripts/review_diff.sh` |
 | Words that hide or reorder text (bidi, zero width, tag characters, piled marks) | Refused by the reader, and by the shell before its prompt | `userland/nonos_review/src/words.rs`, `userland/nonos_review/src/hidden.rs` | `userland/nonos_review/tests/review/text.rs`, `userland/shell_trusted_proofs/src/review_ask_tests.rs` |
 | A review lost or kept twice on its way between two machines | Each review goes to each peer once an hour; the other machine keeps one per key and app | `userland/city_agora/src/carry.rs`, `userland/capsule_market/src/reviews/book.rs` | `userland/market_proofs/src/review_book_tests/two_machines.rs` |
 | A review of one release shown as a review of another | It names the package; the card marks one of another release | `userland/capsule_app_store/src/store/reviews.rs` | `userland/market_proofs/src/store_suite/reviews.rs` |

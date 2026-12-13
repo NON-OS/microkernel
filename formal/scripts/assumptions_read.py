@@ -24,6 +24,7 @@ DIFF = {
     "Formal/Thought/Kv": "scripts/kv_diff.sh",
     "Formal/Agent/Box": "scripts/box_diff.sh",
     "Formal/Receipt/Chain": "scripts/receipt_diff.sh",
+    "Formal/Review": "scripts/review_diff.sh",
 }
 
 CODE = re.compile(
