@@ -21,7 +21,7 @@ ADR 0004 ([store](0006-clang-lld-image-bound-plan-store.md)).
 | A6 | start and routes: a tool started by the person through `MkToolRun` | `holds` admits a parent installed with the Terminal holder alone, by spawn site: spawn_proof starts no tool. That a person drives the Terminal is an assumption; `check_tool_terminal.py` keeps the scripted Terminal builds apart from the tool features ([hold](0006-clang-lld-image-bound-plan-hold.md)) | 4a |
 | A7 | routes: nothing on the peers of a tool program | a manifest of a tool namespace carries a signed peer list equal to `LOCAL_PEERS`, on every kernel | 1 |
 | A8 | routes, T4: one function per holder, visible only to the module of its spawn call | the three constructors `pub(in crate::userspace)`, the common ancestor of their callers; the glue test of the hold page pins each to its call sites ([sign](0006-clang-lld-image-bound-plan-sign.md)) | 4a |
-| A9 | routes: LocalSign installed for a spec with `tool_root`, a registered tool | the mask clears LocalSign, and ProcessSpawn, for a tool the kernel starts, `StartedBy::Kernel`; a tool started by a caller keeps both ([mask](0006-clang-lld-image-bound-plan-mask.md)) | 4b |
+| A9 | routes: LocalSign installed for a spec with `tool_root`, a registered tool | the mask clears LocalSign, and ProcessSpawn, for a tool the kernel starts, `StartedBy::Kernel`; a tool started by a caller keeps both on a development kernel ([mask](0006-clang-lld-image-bound-plan-mask.md)); without nonos-dev-attest every tool namespace loses both ([release mask](0006-clang-lld-image-bound-plan-release-mask.md)) | 4b |
 
 The test of the attributed parent of a load (unit 2) is no departure: it
 is the row of `MkCapsuleLoad` in the table of the routes page, enforced

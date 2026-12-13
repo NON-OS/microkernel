@@ -38,6 +38,10 @@ pub(in super::super) const CAPS: u64 = Capability::CoreExec.bit()
     | Capability::Crypto.bit()
     | Capability::StreamImport.bit();
 
+/* What a start of the fetcher asks, CAPS through the release strip; its
+ * MkToolRun bound (run.rs) weighs this. */
+pub(in super::super) const REQUEST: u64 = super::super::release_strip::start_request(CAPS);
+
 /* The pid of the fetcher; ENOENT if not built in, ENETDOWN on a no-network boot,
  * EPERM when its signed artifacts do not verify, EBUSY while one runs. Who
  * may start it is MkToolRun bound alone (tool_capsules/bound.rs): a
@@ -61,7 +65,7 @@ pub(crate) fn run_for_caller(argv: &[u8]) -> Result<u32, i64> {
         manifest_bytes: MANIFEST,
         attestation_trailer: ATTESTATION,
         target_triple: env!("NONOS_USER_TARGET"),
-        requested_caps: CAPS,
+        requested_caps: super::super::release_strip::start_request(CAPS),
         debug_tag: b"",
     };
     let words = argv.split(|&b| b == 0).filter(|w| !w.is_empty());

@@ -89,9 +89,9 @@ pub(super) const SANDBOX_CAPS: u64 = Capability::CoreExec.bit()
     | Capability::FileSystem.bit();
 
 impl ToolCapsule {
-    /// Verify the artifacts under the baked trust anchor and spawn the tool with the capability set
-    /// its registry entry declares. The process is parented to the caller in the syscall context,
-    /// so that caller feeds its stdin and drains its stdout, and `argv` (a NUL-separated
+    /// Verify the artifacts under the baked trust anchor and spawn the tool with the caps its entry
+    /// declares, less LocalSign and ProcessSpawn on a release kernel (release_strip.rs). Parented
+    /// to the caller, which feeds its stdin and drains its stdout; `argv` (a NUL-separated
     /// `name\0arg1\0...` blob) becomes the argument vector of the tool. A tool of a tool tree
     /// carries a `ToolStart` naming `by`, and no other does. Returns the tool pid.
     pub(super) fn spawn_with_args(&self, argv: &[u8], by: StartedBy) -> Result<u32, SpawnError> {
@@ -107,7 +107,7 @@ impl ToolCapsule {
             manifest_bytes: self.manifest,
             attestation_trailer: self.attestation,
             target_triple: env!("NONOS_USER_TARGET"),
-            requested_caps: self.caps,
+            requested_caps: super::release_strip::start_request(self.caps),
             debug_tag: b"",
         };
         let vec: alloc::vec::Vec<alloc::string::String> = argv

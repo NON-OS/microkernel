@@ -23,26 +23,25 @@ import json
 import re
 from pathlib import Path
 
+from tool_code import code
+
 TOOL_LISTS = "src/userspace/tool_capsules"
 LOCAL_SIGN, PROCESS_SPAWN = 1 << 33, 1 << 44
 BITS = LOCAL_SIGN | PROCESS_SPAWN
 MK_KEYS = ("CAPSULE_REQUIRED_CAPS", "CAPSULE_OPTIONAL_CAPS", "CAPSULE_CAPS_CEILING",
            "CAPSULE_DEV_OPTIONAL_CAPS")
+MK_RULES = "nonos-mk/capsule.mk"
 
 
 def load(root: Path, extra=()) -> dict:
-    """The files both checks read: every tool list, every Capsule.mk, the
-    release and development catalogues, and `extra`."""
-    paths = [p for p in (root / TOOL_LISTS).glob("*.rs")]
+    """The files both checks read: every file of the tool tree, every Capsule.mk, the
+    release and development catalogues, the mask of the install words, and `extra`."""
+    paths = list((root / TOOL_LISTS).rglob("*.rs"))
     paths += list(root.glob("userland/*/Capsule.mk"))
     paths += [root / "tools/nix/capsules.json", root / "tools/nix/capsules-dev.json"]
+    paths += [root / "src/security/local_build/sign_mask.rs"]
     paths += [root / e for e in extra]
     return {str(p.relative_to(root)): p.read_text() for p in sorted(paths)}
-
-
-def code(text: str) -> str:
-    """`text` with every line comment gone."""
-    return "\n".join(re.sub(r"(^|\s)//.*$", "", l) for l in text.splitlines())
 
 
 def entries(tree: dict):
@@ -76,16 +75,22 @@ def split_top(expr: str) -> list:
 
 
 def mk_fields(text: str) -> dict:
-    """The caps fields a Capsule.mk sets, as numbers, each line of a key
-    joined and a trailing comment dropped, as make reads it. A value that is
-    not one number reads as every bit, so it fails closed."""
+    """The caps fields a Capsule.mk sets, as numbers, read line by line with
+    a trailing comment dropped. Only `KEY := n`, `=`, `+=` or `?=` with one
+    number is read; any other line naming a key (override, export, define,
+    ::=, !=, a backslash that continues it, a value that is no number, the
+    key on the right) reads as every bit, and so does an include of any file
+    but the capsule rules, so a form this reader does not know fails closed."""
     out = {}
-    for key in MK_KEYS:
-        for m in re.finditer(rf"^[ \t]*{key}[ \t]*[:+?]?=([^\n]*)$", text, re.M):
-            raw = m.group(1).split("#", 1)[0].strip()
+    for line in text.splitlines():
+        line = line.split("#", 1)[0]
+        if re.match(r"\s*(-|s)?include\b", line) and line.split() != ["include", MK_RULES]:
+            out.update(dict.fromkeys(MK_KEYS, -1))
+        for key in (k for k in MK_KEYS if re.search(rf"(?<!\w){k}(?!\w)", line)):
+            m = re.fullmatch(rf"[ \t]*{key}[ \t]*[:+?]?=[ \t]*(\w*)[ \t]*", line)
             try:
-                out[key] = out.get(key, 0) | (int(raw, 0) if raw else 0)
-            except ValueError:
+                out[key] = out.get(key, 0) | (int(m.group(1), 0) if m.group(1) else 0)
+            except (AttributeError, ValueError):
                 out[key] = -1
     return out
 

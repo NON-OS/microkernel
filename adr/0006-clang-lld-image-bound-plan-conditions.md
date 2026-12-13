@@ -68,7 +68,9 @@ page, and the revert of each route on its lines 111 and 112.
 
 Row A9 of condition 8 is built by unit 4b: a tool the kernel starts loses
 LocalSign and ProcessSpawn from all three install words
-([`sign_mask.rs:42`](../src/security/local_build/sign_mask.rs#L42 "cleared"),
-[`sign_mask.rs:76`](../src/security/local_build/sign_mask.rs#L76 "words")),
-and a tool a caller starts keeps both; the
-[mask](0006-clang-lld-image-bound-plan-mask.md) page says how.
+([`sign_mask.rs:46`](../src/security/local_build/sign_mask.rs#L46 "cleared"),
+[`sign_mask.rs:82`](../src/security/local_build/sign_mask.rs#L82 "words")),
+and a tool a caller starts keeps both on a development kernel; the
+[mask](0006-clang-lld-image-bound-plan-mask.md) page says how. On a kernel
+without nonos-dev-attest every process of a tool namespace loses both
+([release mask](0006-clang-lld-image-bound-plan-release-mask.md)).

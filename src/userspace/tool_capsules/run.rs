@@ -43,7 +43,7 @@ pub fn run_named(name: &[u8], argv: &[u8]) -> Result<u32, i64> {
         return super::linux_terminal::run(argv);
     }
     if name == super::model_fetch::TOOL {
-        super::bound::check(super::model_fetch::MANIFEST, super::model_fetch::CAPS, name)?;
+        super::bound::check(super::model_fetch::MANIFEST, super::model_fetch::REQUEST, name)?;
         return super::model_fetch::run_for_caller(argv);
     }
     if name == QWEN_TOOL {
@@ -57,7 +57,7 @@ pub fn run_named(name: &[u8], argv: &[u8]) -> Result<u32, i64> {
         return Err(ERRNO_PERM);
     }
     let tool = embedded(name)?;
-    super::bound::check(tool.manifest, tool.caps, name)?;
+    super::bound::check(tool.manifest, super::release_strip::start_request(tool.caps), name)?;
     let pid = spawn(&tool, argv, StartedBy::Caller).inspect_err(|&e| {
         if e == ERRNO_EXIST {
             super::runs::note_busy(name);

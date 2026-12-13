@@ -37,5 +37,10 @@ nonos-production = []
 nonos-release = []
 nonos-syscall-token-mac-every-call = []
 
+# A second lane with nonos-dev-attest on, so the tests of a development kernel
+# run in the flake check as the release ones do (scripts/check_test_lanes.py).
+[package.metadata.nonos]
+feature-lanes = ["nonos-dev-attest"]
+
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }

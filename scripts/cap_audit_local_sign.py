@@ -31,28 +31,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+from local_sign_sites import DEV_ROWS, KIND, KINDS, NAMED, READERS, START, TOOLS  # noqa: E402
 from tool_entries import LOCAL_SIGN, catalogue, dev_catalogue, entries, load, mk_fields  # noqa: E402
-
-KIND = "src/security/local_build/holder_kind.rs"
-# Holder kind: (spawn site that grants the bit, Capsule.mk, release slug or None).
-KINDS = {
-    "LinuxInstall": ("src/userspace/capsule_linux/roles.rs", "userland/capsule_linux/Capsule.mk", "linux"),
-    "Terminal": ("src/userspace/capsule_terminal/spawn.rs", "userland/capsule_terminal/Capsule.mk", None),
-    "SpawnProof": ("src/userspace/capsule_spawn_proof/spawn.rs",
-                   "userland/capsule_spawn_proof/Capsule.mk", "spawn-proof"),
-}
-# Registered tool: its Capsule.mk; the site is tool_start_caps.
-TOOLS = {"tool.cc-test": "userland/capsule_cc_test/Capsule.mk",
-         "tool.rustc-test": "userland/capsule_rustc_test/Capsule.mk"}
-START = "src/userspace/tool_capsules/start_caps.rs"
-# Development catalogue rows whose seal adds the bit: Terminal and the tools.
-DEV_ROWS = {"terminal", "cc-test", "rustc-test"}
-# Files that read the bit of a caller, define or export its const, or clear
-# it in the mask of the install words, and grant it to no one.
-LB = "src/security/local_build"
-READERS = {f"{LB}/start_check.rs", f"{LB}/start_rule.rs", f"{LB}/rules_admit.rs", f"{LB}/rules.rs",
-           f"{LB}/sign_mask.rs", "src/syscall/caps/checks/install_status.rs", "src/syscall/caps/checks/system.rs"}
-NAMED = re.compile(r"Capability::LocalSign\b|\bLocalSign\.bit\(\)|Self::LocalSign\b|\bLOCAL_SIGN\b|<<\s*33\b")
 
 
 def read(root: Path) -> dict:

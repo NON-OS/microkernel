@@ -21,6 +21,7 @@ not a claim that it does.
 | [mask tests](0006-clang-lld-image-bound-plan-mask-tests.md) | unit 4b: its files, tests and reverts, and the booted case of spawn_proof |
 | [entry](0006-clang-lld-image-bound-plan-entry.md) | unit 5: the registry entry of the two tools and its checks |
 | [entry tests](0006-clang-lld-image-bound-plan-entry-tests.md) | unit 5: its files, tests and reverts |
+| [release mask](0006-clang-lld-image-bound-plan-release-mask.md) | units 4b and 5: the release strip of the install mask, on every route; the text checks as a second line |
 | [tree](0006-clang-lld-image-bound-plan-tree.md) | units 6 and 7: the tool trees of vfs and the names check (T1), the tool side of a run |
 | [tree tests](0006-clang-lld-image-bound-plan-tree-tests.md) | unit 6: its files, tests and reverts, and the answers to the review of the tree page |
 | [tree list](0006-clang-lld-image-bound-plan-tree-list.md) | unit 6: a listing by whole component, the finding of the review it fixes, its tests and reverts |

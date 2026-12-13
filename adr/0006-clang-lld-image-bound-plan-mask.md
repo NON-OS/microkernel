@@ -21,21 +21,21 @@ A grant gives any bit inside the bound
 so a mask of the installed caps alone would let an Admin holder grant a
 masked bit back.
 
-**The mask.** [`sign_mask::cleared(kind, tool, tool_namespace, tree)`](../src/security/local_build/sign_mask.rs#L42 "cleared"),
-pure, answers the bits to clear: none for `tool` `Some(Caller)`; else
-LocalSign unless a holder kind is given outside a tool namespace, and
-ProcessSpawn for a namespace with a tool tree. A tool the kernel starts
-keeps neither. No holder site is of a tool namespace, so the namespace
-clause takes LocalSign from no process that held it before; it is the
-one use the plan left the `tool_namespace` argument. The first argument
+**The mask.** [`sign_mask::cleared(kind, tool, tool_namespace, tree)`](../src/security/local_build/sign_mask.rs#L46 "cleared"),
+pure, answers the bits to clear: without nonos-dev-attest, both for any
+tool namespace ([release mask](0006-clang-lld-image-bound-plan-release-mask.md));
+else none for `tool` `Some(Caller)`, LocalSign unless a holder kind is
+given outside a tool namespace, and ProcessSpawn for a namespace with a
+tool tree. A tool the kernel starts keeps neither. No holder site is of a
+tool namespace, so that clause takes LocalSign from no holder. The first argument
 is named `kind`: the source pin of unit 4a counts a line that begins
 `holder:` as a site. At the top of `install_caps`, before the workbench
 rule, every word is one of
-[`sign_mask::words`](../src/security/local_build/sign_mask.rs#L76 "words"),
+[`sign_mask::words`](../src/security/local_build/sign_mask.rs#L82 "words"),
 the one arithmetic of the three, which the proof crate mounts and tests
 and the Kani harness proves, so no copy of it exists: both the caps and
 the envelope lose the cleared bits
-([`sign_mask.rs:84`](../src/security/local_build/sign_mask.rs#L84 "caps & !clear")),
+([`sign_mask.rs:90`](../src/security/local_build/sign_mask.rs#L90 "caps & !clear")),
 then `spawn_word`, then the profile. `spawn_word` and the profile only
 clear bits, so no word holds a cleared bit and no grant gives one back.
 `install_caps` reads no input again after the call
@@ -69,7 +69,7 @@ alone reads the kind off it for `cleared`
 
 **The writer of `tool_namespace`, on every install path.** True when the
 signed namespace begins with
-[`systems.nonos.tool.`](../src/security/local_build/sign_mask.rs#L28 "TOOL_PREFIX");
+[`systems.nonos.tool.`](../src/security/local_build/sign_mask.rs#L29 "TOOL_PREFIX");
 `inherit` copies it to a thread
 ([`pcb_hold.rs:80`](../src/process/core/pcb_hold.rs#L80 "tool_namespace")),
 and its one writer is

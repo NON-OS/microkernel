@@ -43,6 +43,7 @@ mod lang_tests;
 mod linux_terminal;
 mod model_fetch;
 mod registry;
+pub(crate) mod release_strip;
 mod run;
 mod runs;
 pub mod runs_rule;

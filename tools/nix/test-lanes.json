@@ -43,6 +43,7 @@
  "userland/desktop_proofs+desktop-dock": "--features desktop-dock",
  "userland/docs_core": "",
  "userland/inflate": "",
+ "userland/kernel_proofs+nonos-dev-attest": "--features nonos-dev-attest",
  "userland/launch_proto": "",
  "userland/linux_net_grant": "",
  "userland/market_proto": "",

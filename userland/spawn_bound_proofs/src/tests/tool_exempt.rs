@@ -59,8 +59,9 @@ fn the_fetcher_has_no_gate_of_its_own_and_is_checked_by_name() {
     assert!(!code.contains("can_network()"), "the bound alone decides");
     assert!(!code.contains("current_caps"), "no caller read beside the bound");
     let run: String = RUN.split_whitespace().collect();
-    let check = run
-        .find("super::bound::check(super::model_fetch::MANIFEST,super::model_fetch::CAPS,name)?;");
+    let check = run.find(
+        "super::bound::check(super::model_fetch::MANIFEST,super::model_fetch::REQUEST,name)?;",
+    );
     assert!(
         check.expect("checked by name") < run.find("model_fetch::run_for_caller(argv)").unwrap()
     );

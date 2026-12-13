@@ -36,6 +36,7 @@ mod mask_tests;
 mod peer_tests;
 mod reach_tests;
 mod refusal_tests;
+mod release_mask_tests;
 mod root_tests;
 mod sign_tests;
 mod spawn_tests;
