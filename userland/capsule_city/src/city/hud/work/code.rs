@@ -42,12 +42,22 @@ fn shown(work: &Work) -> Option<&Crew> {
     speaker.or_else(|| work.crew.values().find(|c| c.role == 1))
 }
 
-/// The height the code needs inside `room`: its lines, at least two fifths
-/// of the room and at most two thirds, so the story below keeps its place.
+/// The rows of code at full size, and compact when full size pushes lines off.
+const ROW: u32 = 26;
+const ROW_SMALL: u32 = 19;
+
+fn lines_of(work: &Work) -> u32 {
+    shown(work).and_then(|c| files(&c.said).last().map(|f| f.lines.len() as u32)).unwrap_or(8)
+}
+
+/// The height the code needs inside `room`: every line, at full size when
+/// it fits, else compact, leaving at least two lines of the story below.
 pub fn height(work: &Work, room: u32) -> u32 {
-    let lines = shown(work).and_then(|c| files(&c.said).last().map(|f| f.lines.len())).unwrap_or(8);
-    let need = px(48) + 2 * pad() + px(26) * lines as u32;
-    need.clamp(room * 2 / 5, room * 2 / 3)
+    let n = lines_of(work);
+    let most = room.saturating_sub(px(110)).max(room * 2 / 5);
+    let full = px(48) + 2 * pad() + px(ROW) * n;
+    let need = if full <= most { full } else { px(48) + 2 * pad() + px(ROW_SMALL) * n };
+    need.clamp(room * 2 / 5, most)
 }
 
 pub fn paint(fb: &mut PaintBuffer, work: &Work, (x, y, w, h): (u32, u32, u32, u32)) {
@@ -63,13 +73,14 @@ pub fn paint(fb: &mut PaintBuffer, work: &Work, (x, y, w, h): (u32, u32, u32, u3
     fb.fill_rect(x + px(1), y + head_h, w.saturating_sub(px(2)), px(1), R.rule);
     let cw = chip_filled(fb, x + pad(), y + px(12), role, ACCENT);
     let tx = (x + pad() + cw + px(12)) as i32;
-    let size = body();
+    let fit_full = h >= px(48) + 2 * pad() + px(ROW) * lines_of(work);
+    let (size, row) = if fit_full { (body(), px(ROW)) } else { (small(), px(ROW_SMALL)) };
     let Some(file) = written.last() else {
         let say = if c.said.is_empty() { "Thinking" } else { "Answer" };
         fb.text_ttf(tx, (y + px(14)) as i32, say, INK, size);
         let lines = wrap(fb, &c.said, w.saturating_sub(2 * pad()) as i32, size, 24);
         for (i, l) in lines.iter().enumerate() {
-            let ly = y + head_h + pad() + i as u32 * px(24);
+            let ly = y + head_h + pad() + i as u32 * row;
             fb.text_ttf((x + pad()) as i32, ly as i32, l, INK, size);
         }
         return;
@@ -78,7 +89,6 @@ pub fn paint(fb: &mut PaintBuffer, work: &Work, (x, y, w, h): (u32, u32, u32, u3
     let title = format!("{}   {} lines, {state}", file.path, file.lines.len());
     let room = (x + w).saturating_sub(pad()) as i32 - tx;
     fb.text_ttf(tx, (y + px(14)) as i32, &fit(fb, &title, room, size), INK, size);
-    let row = px(26);
     let fits = (h.saturating_sub(head_h + 2 * pad()) / row) as usize;
     let first = file.lines.len().saturating_sub(fits.max(1));
     let gutter = px(52);
