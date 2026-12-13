@@ -29,16 +29,19 @@ mod errno;
 mod form;
 mod local;
 mod request;
+mod start_form;
 mod tool;
 
 use super::capsule_load::{hold, read_blob, Artifact};
-use super::errnos::{ERRNO_FAULT, ERRNO_INVAL};
+use super::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM};
 use crate::kernel_core::process_spawn::capsule_spawn::{spawn_child, CapsuleArtifacts};
+use crate::security::local_build::start_check::check;
 use copy::copy;
 use errno::errno;
 use form::{tool_form, TOOL_FORM};
 use local::local;
 use request::{ProcSpawnRequest, RELEASE_FORM};
+use start_form::start_form;
 
 pub fn sys_proc_spawn(req_ptr: u64) -> i64 {
     match run(req_ptr) {
@@ -68,15 +71,17 @@ fn run(req_ptr: u64) -> Result<i64, i64> {
         return Err(ERRNO_INVAL);
     }
     // The tool form (form.rs): beside another form, with no manifest or one
-    // past a root, or with no image, it is no form; a well-formed one is
-    // refused by tool.rs. Both before the hold, so nothing is reserved,
-    // copied or started.
+    // past a root, or with no image, it is no form. Then the start rule, on
+    // the process of the caller, for the form the request names, which
+    // refuses the tool form first; the arm of tool.rs waits for unit 8. All
+    // before the hold, so nothing is reserved, copied or started.
     let (cert, manifest, trailer) = (req.cert_len, req.manifest_len, req.trailer_len);
     let tool = tool_form(req.reserved, release, cert, manifest, trailer, req.elf_len);
-    match tool {
-        None => return Err(ERRNO_INVAL),
-        Some(true) => return Err(tool::refused()),
-        Some(false) => {}
+    let Some(tool) = tool else { return Err(ERRNO_INVAL) };
+    let form = start_form(tool, release, cert, manifest, trailer);
+    check(form, crate::process::current_process_id()).map_err(|_| ERRNO_PERM)?;
+    if tool {
+        return Err(tool::refused());
     }
     // Held until the spawn returns, on either form, with the image copied
     // last.

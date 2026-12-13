@@ -19,9 +19,10 @@ mod copy;
 mod errno;
 mod handle;
 mod hold;
+mod parent;
 mod request;
 
-pub use handle::sys_capsule_load;
 pub(crate) use bounds::Artifact;
 pub(crate) use copy::read_blob;
+pub use handle::sys_capsule_load;
 pub(crate) use hold::hold;

@@ -1,0 +1,68 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The start rule (ADR 0006, the routes page): one pure answer for every
+//! start a process asks for, by the form it names and whether the process
+//! it is asked about is rooted. While no process carries the tool mark, a
+//! rooted subject is refused in every form, and the tool form is refused to
+//! every subject. The kernel asks it through start_check.rs.
+
+/// The start a call names.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Form {
+    /// The tool form of `MkProcSpawn` (TOOL_FORM).
+    Tool,
+    /// The release form of `MkProcSpawn` (RELEASE_FORM).
+    Release,
+    /// A copy of a program already admitted: no certificate, manifest or trailer.
+    Copy,
+    /// A program this machine built: no certificate, a manifest or a trailer.
+    Local,
+    /// A signed program, its certificate given.
+    Signed,
+    /// `MkCapsuleLoad`, asked of the process the load is attributed to.
+    Load,
+    /// `MkToolRun`.
+    ToolRun,
+}
+
+impl Form {
+    /// The name the refusal line gives the form.
+    pub const fn name(self) -> &'static str {
+        match self {
+            Form::Tool => "tool",
+            Form::Release => "release",
+            Form::Copy => "copy",
+            Form::Local => "local",
+            Form::Signed => "signed",
+            Form::Load => "load",
+            Form::ToolRun => "tool-run",
+        }
+    }
+}
+
+/// A start the rule refuses: EPERM at every call site.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Deny;
+
+/// Whether a start of `form` is admitted for a subject that is `rooted`.
+/// The tool form is admitted to no one until the tool mark is written.
+pub fn admits(form: Form, rooted: bool) -> Result<(), Deny> {
+    if rooted || form == Form::Tool {
+        return Err(Deny);
+    }
+    Ok(())
+}

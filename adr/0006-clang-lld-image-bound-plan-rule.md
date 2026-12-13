@@ -1,7 +1,7 @@
 # ADR 0006, plan: the start rule at every call site
 
-Part of the [plan](0006-clang-lld-image-bound-plan.md) of ADR 0006. Design
-only; nothing here is built. Unit 2, trust path.
+Part of the [plan](0006-clang-lld-image-bound-plan.md) of ADR 0006. Unit
+2, trust path, built in the files this page cites by line.
 
 ## Unit 2: the start rule
 
@@ -23,77 +23,103 @@ order and `caps` depart from the routes page (amendment A3 of the
 [amend](0006-clang-lld-image-bound-plan-amend.md) page).
 
 Each refusal is EPERM with one `[CAP-DENY] start: pid=P form=F` line,
-where `P` is the pid the rule was asked about. Every call is made before
-any hold or copy.
+where `P` is the pid the rule was asked about
+([`start_check.rs:26`](../src/security/local_build/start_check.rs#L26 "check")).
+A subject with no pid or no live record reads as rooted. Every call is
+made before any hold or copy, save the second on the parent of a load
+(condition 4, below).
 
-**`sys_proc_spawn`, every form.** Once `tool_form` is read
-([`mod.rs:75`](../src/syscall/microkernel/proc_spawn/mod.rs#L75 "tool_form"))
-and its `None` arm has answered EINVAL
-([`mod.rs:77`](../src/syscall/microkernel/proc_spawn/mod.rs#L77 "ERRNO_INVAL")),
-one call of `admits` takes the form the request names: the tool form for
-`Some(true)`; for `Some(false)`, the release, copy, local or signed form,
-by the same tests of the lengths the branches use
-([`mod.rs:91`](../src/syscall/microkernel/proc_spawn/mod.rs#L91 "cert_len")).
-The call comes before the `Some(true)` refusal
-([`mod.rs:78`](../src/syscall/microkernel/proc_spawn/mod.rs#L78 "refused"))
+**`sys_proc_spawn`, every form.** Once `tool_form` is read and its `None`
+arm has answered EINVAL
+([`mod.rs:80`](../src/syscall/microkernel/proc_spawn/mod.rs#L80 "ERRNO_INVAL")),
+one call takes the form the request names
+([`mod.rs:82`](../src/syscall/microkernel/proc_spawn/mod.rs#L82 "current_process_id")):
+the tool form for `Some(true)`; for `Some(false)`, the release, copy, local
+or signed form, by
+[`start_form`](../src/syscall/microkernel/proc_spawn/start_form.rs#L25 "start_form"),
+the same tests of the lengths, in the same order, as the branches
+([`mod.rs:96`](../src/syscall/microkernel/proc_spawn/mod.rs#L96 "cert_len")).
+The call comes before the tool refusal
+([`mod.rs:84`](../src/syscall/microkernel/proc_spawn/mod.rs#L84 "refused"))
 and before the hold
-([`mod.rs:83`](../src/syscall/microkernel/proc_spawn/mod.rs#L83 "hold")),
+([`mod.rs:88`](../src/syscall/microkernel/proc_spawn/mod.rs#L88 "hold")),
 so it binds every form, not the tool form alone. An admitted tool form
-still answers through `tool::refused` until unit 8.
+answers through `tool::refused` until unit 8; this unit admits none.
 
 **`MkCapsuleLoad`, the caller and the attributed parent.** The caller is
-tested in `starts_children`
-([`handle.rs:88`](../src/syscall/microkernel/capsule_load/handle.rs#L88 "starts_children")).
+tested in `starts_children`, after its caps
+([`handle.rs:89`](../src/syscall/microkernel/capsule_load/handle.rs#L89 "Form::Load")).
 The load is attributed to the parent the installer names
 ([`load_by_name.rs:62`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L62 "capsule_load")),
-and today nothing reads the root or the mark of that parent: the bound
-checks its caps alone
+and the bound checks the caps of that parent alone
 ([`bound.rs:69`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/bound.rs#L69 "on_behalf_of")).
-So the attestation of the parent
-([`handle.rs:66`](../src/syscall/microkernel/capsule_load/handle.rs#L66 "resolve_on_behalf_of"))
-moves to just after the request is read
-([`handle.rs:46`](../src/syscall/microkernel/capsule_load/handle.rs#L46 "read_user_value")),
+So the parent is attested just after the request is read
+([`handle.rs:50`](../src/syscall/microkernel/capsule_load/handle.rs#L50 "before_copies")),
 before the hold
-([`handle.rs:49`](../src/syscall/microkernel/capsule_load/handle.rs#L49 "hold")),
+([`handle.rs:53`](../src/syscall/microkernel/capsule_load/handle.rs#L53 "hold")),
 and `admits` is asked about the parent the load is attributed to: the
-attested pid, else the caller. A rooted parent, a tool or a local build,
-gets EPERM, whoever calls. [`attest`](../src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs#L49 "attest")
-reads only the request and the queue of the caller, so moving it reads
-no image. Every load whose attributed parent is rooted is refused here;
-`holds` (unit 3) applies to every load that makes a `ToolStart`, and only
-unit 9 would make one.
+attested pid, else the process of the caller
+([`parent.rs:63`](../src/syscall/microkernel/capsule_load/parent.rs#L63 "current_process_id")).
+A rooted parent, a tool or a local build, gets EPERM, whoever calls.
+[`attest`](../src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs#L49 "attest")
+reads only the request and the queue of the caller, so attesting first
+reads no image.
+
+**Condition 4: the parent asked about is the parent passed.** Attesting
+before the copies widens the time between the check and the use of the
+pid. So after the last copy the parent is attested again
+([`handle.rs:70`](../src/syscall/microkernel/capsule_load/handle.rs#L70 "after_copies")):
+[`after_copies`](../src/syscall/microkernel/capsule_load/parent.rs#L46 "after_copies")
+attests it once more
+([`parent.rs:50`](../src/syscall/microkernel/capsule_load/parent.rs#L50 "attest")),
+refuses, EPERM with one `[CAP-DENY] load` line, a pid other than the one
+admitted before, none for one or one for none
+([`parent.rs:52`](../src/syscall/microkernel/capsule_load/parent.rs#L52 "was != now")),
+and asks `admits` again of the parent it returns
+([`parent.rs:57`](../src/syscall/microkernel/capsule_load/parent.rs#L57 "admit")).
+That parent, and no other, is passed to the spawn
+([`handle.rs:71`](../src/syscall/microkernel/capsule_load/handle.rs#L71 "on_behalf_of")).
 
 **`sys_tool_run`**, beside its local check
-([`tool_run.rs:44`](../src/syscall/microkernel/tool_run.rs#L44 "current_is_local_build")).
+([`tool_run.rs:51`](../src/syscall/microkernel/tool_run.rs#L51 "Form::ToolRun")).
 
-- Files: `start_rule.rs` (new), `src/security/local_build/mod.rs`,
-  `proc_spawn/mod.rs`, `proc_spawn/start_form.rs` (new: the form a
-  request names, so `mod.rs` stays at most 125 lines),
-  `capsule_load/handle.rs`, `tool_run.rs`, the proofs.
-- Tests that fail on main, each in `userland/kernel_proofs/src/process/local_build/`:
-  - `start_rule_tests.rs` (Kani over `file_root` in its three shapes and
-    every form: the tool form is EPERM to every subject; a rooted subject,
-    or a rooted parent of `MkCapsuleLoad`, is EPERM in every form; an
-    unrooted one in any other form is admitted);
-  - `start_glue_tests.rs` (one `admits` in `mod.rs`, after the `None`
-    arm and before both the `Some(true)` arm and `hold`; in
-    `starts_children`; in `handle.rs` on the attributed parent before the
-    first `hold`; in `sys_tool_run`; where the subject is the caller, the
-    pid passed is `current_process_id`, the process, never `current_pid`,
-    the thread (condition 1 of the
+- Files: `start_rule.rs`, `start_check.rs`, `proc_spawn/start_form.rs` and
+  `capsule_load/parent.rs` (new), their mod roots, `proc_spawn/mod.rs`,
+  `handle.rs`, `tool_run.rs`, the export of `rooted`, the proofs.
+- Tests that fail on main, in `userland/kernel_proofs/src/process/local_build/`:
+  - `start_rule_tests.rs`, and its Kani harnesses in
+    `userland/kernel_proofs/src/security/local_build/harness.rs`, over
+    `file_root` in its three shapes and every form: the tool form is EPERM
+    to every subject; a rooted subject, or a rooted parent of
+    `MkCapsuleLoad`, is EPERM in every form; an unrooted one in any other
+    form is admitted;
+  - `start_glue_call_tests.rs`, as `start_glue_tests.rs` is near its
+    bound: one call in `mod.rs`, after the `None` arm and before both the
+    tool refusal and `hold`; in `starts_children`; in `handle.rs` on the
+    attributed parent before the first `hold`; for condition 4, the second
+    attestation after the last copy, the same pid, `admits` again, and
+    that parent passed to the spawn; in `sys_tool_run`; where the subject
+    is the caller, the pid passed is `current_process_id`, the process,
+    never `current_pid`, the thread (condition 1 of the
     [conditions](0006-clang-lld-image-bound-plan-conditions.md));
-  - `form_word_tests.rs`, already on main, gains the glue the start page
-    asks of it: on `mod.rs`, the mask of the routes, then `admits`, before
-    `hold`;
+  - `form_word_tests.rs`, on main, gains the glue of the start page: on
+    `mod.rs`, the mask of the routes, then `admits`, before `hold`;
   - `start_form_tests.rs`: the form named for each shape of the lengths
-    equals the branch `mod.rs` takes for it.
+    equals the branch `mod.rs` takes for it, and is the form asked about.
 - Reverts caught: the rooted column read as not rooted for `None`; the
   tool form admitted to a rooted subject; `admits` moved after
-  `hold`; `admits` inside the `Some(true)` arm alone; the call dropped
+  `hold`; `admits` inside the tool arm alone; the call dropped
   from `starts_children`; the attributed parent left untested, so a
   rooted sender of `load_by_name` gets a load; the attestation left after
   the copies; `admits` asked about `current_pid` in place of
-  `current_process_id`.
+  `current_process_id`, at each of the four sites; for condition 4, the
+  parent attested before the copies passed to the spawn, the second
+  attestation dropped, the same pid not required, and `admits` not asked
+  again.
+- What changes: a rooted process is a local build
+  ([`local_finish.rs:48`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L48 "mark_local_build")),
+  with neither ProcessSpawn nor SpawnBroker, refused these calls already;
+  only a subject whose record has ended is refused where main went on.
 - Review: does any form reach `read_blob` before `admits`; is a thread of
   a tool held as its process is; can a load be attributed to a pid other
   than the one `admits` was asked about.

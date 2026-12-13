@@ -15,7 +15,7 @@ so `kernel_proofs` holds it.
 | open | a program that holds neither | `OPEN_BYTES_MAX`, 16 MiB, today `ELF_MAX` |
 
 The class is read from the caps of the program the call is charged to,
-as [`handle.rs:88`](../src/syscall/microkernel/capsule_load/handle.rs#L88 "starts_children")
+as [`handle.rs:84`](../src/syscall/microkernel/capsule_load/handle.rs#L84 "starts_children")
 reads caps today. In the first release only the installer stages, and a
 broker call is charged to the attested parent it names, only when the
 kernel finds that parent waiting on the request the installer took last,

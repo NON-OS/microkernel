@@ -17,8 +17,8 @@
 //! The form word of `MkProcSpawn` (ADR 0006, start page, T5 of its fourth
 //! review): the tool bit beside the release form, a certificate or a
 //! trailer, with no manifest or one past a root, or with no image, is
-//! EINVAL; a well-formed tool form is EPERM; both before the hold, so
-//! nothing is reserved or copied.
+//! EINVAL; a well-formed tool form is EPERM by the start rule; both before
+//! the hold, so nothing is reserved or copied.
 
 use super::{at, body};
 
@@ -46,7 +46,7 @@ fn a_tool_form_with_no_manifest_is_einval() {
 
 #[test]
 fn a_tool_form_past_a_root_or_with_no_image_is_einval() {
-    // The bound of the local form, before the start rule of tool.rs.
+    // The bound of the local form, before the start rule.
     assert_eq!(ROOT_MAX, 4096);
     assert_eq!(tool_form(TOOL_FORM, false, 0, ROOT_MAX, 0, 64), Some(true));
     assert_eq!(tool_form(TOOL_FORM, false, 0, ROOT_MAX + 1, 0, 64), None);
@@ -77,16 +77,22 @@ fn the_word_is_read_before_the_hold_and_every_start() {
     let masked = at(run, "req.reserved & !(RELEASE_FORM | TOOL_FORM),");
     let lens = at(run, "(req.cert_len, req.manifest_len, req.trailer_len);");
     let asked = at(run, "tool_form(req.reserved, release, cert, manifest, trailer, req.elf_len);");
-    let einval = at(run, "None => return Err(ERRNO_INVAL),");
-    let eperm = at(run, "Some(true) => return Err(tool::refused()),");
-    assert!(masked < lens && lens < asked && asked < einval && asked < eperm);
+    let einval = at(run, "let Some(tool) = tool else { return Err(ERRNO_INVAL) };");
+    let rule = at(run, "check(form, crate::process::current_process_id())");
+    let eperm = at(run, "return Err(tool::refused());");
+    assert!(masked < lens && lens < asked && asked < einval && einval < rule && rule < eperm);
     for later in ["let _held = hold(&[", "read_blob(", "copy(&req", "local(&req", "spawn_child("] {
-        assert!(einval.max(eperm) < at(run, later), "{later} comes before the form word");
+        assert!(eperm < at(run, later), "{later} comes before the form word or the rule");
     }
 }
 
 #[test]
-fn a_well_formed_tool_form_is_eperm_with_one_line() {
+fn the_tool_arm_waits_for_unit_8_behind_the_start_rule() {
+    // The start rule refuses the tool form first (start_rule_tests); the arm
+    // of tool.rs, and its line, are kept for unit 8 and reached by no request.
+    let run = body(SPAWN_CALL, "fn run(");
+    let rule = at(run, "check(form, crate::process::current_process_id())");
+    assert!(rule < at(run, "return Err(tool::refused());"));
     let refused = body(TOOL, "pub(super) fn refused(");
     assert!(refused.contains("[CAP-DENY] proc spawn: pid={caller} tool form, no tool mark"));
     assert!(refused.trim_end().ends_with("ERRNO_PERM"));

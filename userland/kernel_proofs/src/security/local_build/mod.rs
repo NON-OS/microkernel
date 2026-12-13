@@ -1,0 +1,29 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The start rule (src/security/local_build/start_rule.rs) and the reader of
+//! a file root it is asked with (src/process/core/pcb_hold.rs), as the kernel
+//! runs them, at the path the kernel gives the rule, so a mounted call site
+//! names it as the kernel does. Mounted outside the test build so the Kani
+//! harnesses reach them; the host tests are in process/local_build.
+
+#[path = "../../../../../src/process/core/pcb_hold.rs"]
+pub mod pcb_hold;
+#[path = "../../../../../src/security/local_build/start_rule.rs"]
+pub mod start_rule;
+
+#[cfg(kani)]
+mod harness;

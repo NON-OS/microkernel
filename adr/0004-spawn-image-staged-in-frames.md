@@ -25,9 +25,9 @@ The kernel refuses an image over 16 MiB on every call that takes one:
 [`bounds.rs:27`](../src/syscall/microkernel/capsule_load/bounds.rs#L27 "ELF_MAX"),
 checked by [`copy.rs:72`](../src/syscall/microkernel/capsule_load/copy.rs#L72 "read_blob")
 with EINVAL before anything is allocated. The calls are `MkCapsuleLoad`
-([`handle.rs:64`](../src/syscall/microkernel/capsule_load/handle.rs#L64 "read_blob")),
+([`handle.rs:68`](../src/syscall/microkernel/capsule_load/handle.rs#L68 "read_blob")),
 the signed form of `MkProcSpawn`
-([`mod.rs:103`](../src/syscall/microkernel/proc_spawn/mod.rs#L103 "read_blob")),
+([`mod.rs:108`](../src/syscall/microkernel/proc_spawn/mod.rs#L108 "read_blob")),
 its local and release forms
 ([`local.rs:50`](../src/syscall/microkernel/proc_spawn/local.rs#L50 "read_blob")),
 its copy form ([`copy.rs:34`](../src/syscall/microkernel/proc_spawn/copy.rs#L34 "read_blob"))

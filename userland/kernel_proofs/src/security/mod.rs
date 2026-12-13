@@ -28,6 +28,10 @@ pub mod dev_roots;
 #[path = "../../../../src/security/attest_registry/mod.rs"]
 pub mod attest_registry;
 
+/// The start rule of every start and the reader of a file root
+/// (src/security/local_build/start_rule.rs, src/process/core/pcb_hold.rs).
+pub mod local_build;
+
 /// The rules of the local-build tier (src/security/local_build/rules.rs).
 pub mod local_build_rules;
 

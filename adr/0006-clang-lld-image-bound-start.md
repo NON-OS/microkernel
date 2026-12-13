@@ -13,10 +13,10 @@ of a tool keeps the path of today and its bound of 16 MiB.
 A bit of the reserved word, `TOOL_FORM`
 ([`form.rs:30`](../src/syscall/microkernel/proc_spawn/form.rs#L30 "TOOL_FORM")),
 beside `RELEASE_FORM`. Built, in this order, before the hold
-([`mod.rs:83`](../src/syscall/microkernel/proc_spawn/mod.rs#L83 "hold")):
+([`mod.rs:88`](../src/syscall/microkernel/proc_spawn/mod.rs#L88 "hold")):
 
 1. `TOOL_FORM` is masked out of the word the routes are read from
-   ([`mod.rs:61`](../src/syscall/microkernel/proc_spawn/mod.rs#L61 "TOOL_FORM")).
+   ([`mod.rs:64`](../src/syscall/microkernel/proc_spawn/mod.rs#L64 "TOOL_FORM")).
 2. `TOOL_FORM` with `RELEASE_FORM`, `cert_len != 0`, `trailer_len != 0`,
    `manifest_len == 0` (which would reach the copy branch), `manifest_len`
    past `ROOT_MAX`, the 4096 bytes the local form also reads, or
