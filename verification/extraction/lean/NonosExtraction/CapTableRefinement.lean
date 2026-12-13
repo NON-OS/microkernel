@@ -81,6 +81,7 @@ theorem is_allowed_is_the_model (t : Token) (h : t.expires_at_ms = none) (n : Sy
   | .MkServiceRegister => row_MkServiceRegister t h l
   | .MkMmap => row_MkMmap t h l
   | .MkMunmap => row_MkMunmap t h l
+  | .MkMprotect => row_MkMprotect t h l
   | .MkCapsuleLoad => row_MkCapsuleLoad t h l
   | .MkCapsuleVerify => row_MkCapsuleVerify t h l
   | .MkProcSpawn => row_MkProcSpawn t h l

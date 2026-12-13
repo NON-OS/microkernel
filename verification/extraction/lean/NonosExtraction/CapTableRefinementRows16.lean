@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkThreadRedirect (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkThreadRedirect l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkThreadRedirect)) := by
+  have e : Formal.lookupReq (tag .MkThreadRedirect) = some ((.and (.has 50) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkPeerMap (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkPeerMap l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPeerMap)) := by
@@ -81,13 +88,6 @@ theorem row_MkForeignFork (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkForeignFork l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkForeignFork)) := by
   have e : Formal.lookupReq (tag .MkForeignFork) = some ((.and (.has 32) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkPeerUnmap (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkPeerUnmap l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPeerUnmap)) := by
-  have e : Formal.lookupReq (tag .MkPeerUnmap) = some ((.and (.has 32) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

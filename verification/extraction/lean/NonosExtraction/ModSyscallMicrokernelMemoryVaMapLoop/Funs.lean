@@ -16,12 +16,12 @@ set_option maxRecDepth 2048
 namespace nonos_m_syscall_microkernel_memory_va_map_loop
 
 /-- [nonos_m_syscall_microkernel_memory_va_map_loop::syscall::microkernel::memory::va::map_loop::WINDOW_PAGES]
-    Source: 'src/syscall/microkernel/memory/va/../../../../../../../../../src/syscall/microkernel/memory/va/map_loop.rs', lines 31:0-31:42 -/
+    Source: 'src/syscall/microkernel/memory/va/../../../../../../../../../src/syscall/microkernel/memory/va/map_loop.rs', lines 33:0-33:42 -/
 @[global_simps, irreducible]
 def syscall.microkernel.memory.va.map_loop.WINDOW_PAGES : Std.Usize := 16#usize
 
 /-- [nonos_m_syscall_microkernel_memory_va_map_loop::syscall::microkernel::memory::va::map_loop::map_loop]: loop body 0:
-    Source: 'src/syscall/microkernel/memory/va/../../../../../../../../../src/syscall/microkernel/memory/va/map_loop.rs', lines 52:4-72:1 -/
+    Source: 'src/syscall/microkernel/memory/va/../../../../../../../../../src/syscall/microkernel/memory/va/map_loop.rs', lines 54:4-74:1 -/
 @[rust_loop_body]
 def syscall.microkernel.memory.va.map_loop.map_loop_loop.body
   {O : Type} {Clause0_Frame : Type} (MapOpsInst :
@@ -64,7 +64,7 @@ def syscall.microkernel.memory.va.map_loop.map_loop_loop.body
            ok (done (false, ops5))
 
 /-- [nonos_m_syscall_microkernel_memory_va_map_loop::syscall::microkernel::memory::va::map_loop::map_loop]: loop 0:
-    Source: 'src/syscall/microkernel/memory/va/../../../../../../../../../src/syscall/microkernel/memory/va/map_loop.rs', lines 52:4-72:1 -/
+    Source: 'src/syscall/microkernel/memory/va/../../../../../../../../../src/syscall/microkernel/memory/va/map_loop.rs', lines 54:4-74:1 -/
 @[rust_loop]
 def syscall.microkernel.memory.va.map_loop.map_loop_loop
   {O : Type} {Clause0_Frame : Type} (MapOpsInst :
@@ -79,7 +79,7 @@ def syscall.microkernel.memory.va.map_loop.map_loop_loop
     (iter, ops)
 
 /-- [nonos_m_syscall_microkernel_memory_va_map_loop::syscall::microkernel::memory::va::map_loop::map_loop]:
-    Source: 'src/syscall/microkernel/memory/va/../../../../../../../../../src/syscall/microkernel/memory/va/map_loop.rs', lines 51:0-72:1 -/
+    Source: 'src/syscall/microkernel/memory/va/../../../../../../../../../src/syscall/microkernel/memory/va/map_loop.rs', lines 53:0-74:1 -/
 @[reducible]
 def syscall.microkernel.memory.va.map_loop.map_loop
   {O : Type} {Clause0_Frame : Type} (MapOpsInst :

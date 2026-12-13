@@ -185,7 +185,7 @@ def arch.paging.descriptor.x86_64.is_executable
   else ok false
 
 /-- [nonos_paging::arch::paging::descriptor::x86_64::is_user]:
-    Source: 'src/arch/paging/descriptor/../../../../../../../src/arch/paging/descriptor/x86_64.rs', lines 89:0-91:1
+    Source: 'src/arch/paging/descriptor/../../../../../../../src/arch/paging/descriptor/x86_64.rs', lines 96:0-98:1
     Visibility: public -/
 def arch.paging.descriptor.x86_64.is_user (entry : Std.U64) : Result Bool := do
   let i ← arch.paging.descriptor.flags.USER
@@ -193,7 +193,7 @@ def arch.paging.descriptor.x86_64.is_user (entry : Std.U64) : Result Bool := do
   ok (i1 != 0#u64)
 
 /-- [nonos_paging::arch::paging::descriptor::x86_64::table_grants_user]:
-    Source: 'src/arch/paging/descriptor/../../../../../../../src/arch/paging/descriptor/x86_64.rs', lines 98:0-100:1
+    Source: 'src/arch/paging/descriptor/../../../../../../../src/arch/paging/descriptor/x86_64.rs', lines 105:0-107:1
     Visibility: public -/
 def arch.paging.descriptor.x86_64.table_grants_user
   (entry : Std.U64) : Result Bool := do
@@ -397,7 +397,7 @@ def arch.paging.descriptor.aarch64.build.table
     ok (entry ||| i4)
 
 /-- [nonos_paging::arch::paging::descriptor::aarch64::read::is_present]:
-    Source: 'src/arch/paging/descriptor/aarch64/../../../../../../../../src/arch/paging/descriptor/aarch64/read.rs', lines 20:0-22:1
+    Source: 'src/arch/paging/descriptor/aarch64/../../../../../../../../src/arch/paging/descriptor/aarch64/read.rs', lines 22:0-24:1
     Visibility: public -/
 def arch.paging.descriptor.aarch64.read.is_present
   (entry : Std.U64) : Result Bool := do
@@ -406,7 +406,7 @@ def arch.paging.descriptor.aarch64.read.is_present
   ok (i1 != 0#u64)
 
 /-- [nonos_paging::arch::paging::descriptor::aarch64::read::is_block]:
-    Source: 'src/arch/paging/descriptor/aarch64/../../../../../../../../src/arch/paging/descriptor/aarch64/read.rs', lines 27:0-29:1
+    Source: 'src/arch/paging/descriptor/aarch64/../../../../../../../../src/arch/paging/descriptor/aarch64/read.rs', lines 29:0-31:1
     Visibility: public -/
 def arch.paging.descriptor.aarch64.read.is_block
   (entry : Std.U64) : Result Bool := do
@@ -420,14 +420,14 @@ def arch.paging.descriptor.aarch64.read.is_block
   else ok false
 
 /-- [nonos_paging::arch::paging::descriptor::aarch64::read::address]:
-    Source: 'src/arch/paging/descriptor/aarch64/../../../../../../../../src/arch/paging/descriptor/aarch64/read.rs', lines 32:0-34:1
+    Source: 'src/arch/paging/descriptor/aarch64/../../../../../../../../src/arch/paging/descriptor/aarch64/read.rs', lines 34:0-36:1
     Visibility: public -/
 def arch.paging.descriptor.aarch64.read.address
   (entry : Std.U64) : Result Std.U64 := do
   ok (entry &&& arch.paging.descriptor.aarch64.bits.ADDR_MASK)
 
 /-- [nonos_paging::arch::paging::descriptor::aarch64::read::is_writable]:
-    Source: 'src/arch/paging/descriptor/aarch64/../../../../../../../../src/arch/paging/descriptor/aarch64/read.rs', lines 37:0-39:1
+    Source: 'src/arch/paging/descriptor/aarch64/../../../../../../../../src/arch/paging/descriptor/aarch64/read.rs', lines 39:0-41:1
     Visibility: public -/
 def arch.paging.descriptor.aarch64.read.is_writable
   (entry : Std.U64) : Result Bool := do
@@ -436,7 +436,7 @@ def arch.paging.descriptor.aarch64.read.is_writable
   ok (i1 = 0#u64)
 
 /-- [nonos_paging::arch::paging::descriptor::aarch64::read::is_user]:
-    Source: 'src/arch/paging/descriptor/aarch64/../../../../../../../../src/arch/paging/descriptor/aarch64/read.rs', lines 42:0-44:1
+    Source: 'src/arch/paging/descriptor/aarch64/../../../../../../../../src/arch/paging/descriptor/aarch64/read.rs', lines 44:0-46:1
     Visibility: public -/
 def arch.paging.descriptor.aarch64.read.is_user
   (entry : Std.U64) : Result Bool := do
@@ -445,7 +445,7 @@ def arch.paging.descriptor.aarch64.read.is_user
   ok (i1 != 0#u64)
 
 /-- [nonos_paging::arch::paging::descriptor::aarch64::read::is_executable]:
-    Source: 'src/arch/paging/descriptor/aarch64/../../../../../../../../src/arch/paging/descriptor/aarch64/read.rs', lines 55:0-64:1
+    Source: 'src/arch/paging/descriptor/aarch64/../../../../../../../../src/arch/paging/descriptor/aarch64/read.rs', lines 57:0-66:1
     Visibility: public -/
 def arch.paging.descriptor.aarch64.read.is_executable
   (entry : Std.U64) : Result Bool := do
@@ -467,7 +467,7 @@ def arch.paging.descriptor.aarch64.read.is_executable
       ok (i5 = 0#u64)
 
 /-- [nonos_paging::arch::paging::descriptor::aarch64::read::table_grants_user]:
-    Source: 'src/arch/paging/descriptor/aarch64/../../../../../../../../src/arch/paging/descriptor/aarch64/read.rs', lines 69:0-71:1
+    Source: 'src/arch/paging/descriptor/aarch64/../../../../../../../../src/arch/paging/descriptor/aarch64/read.rs', lines 71:0-73:1
     Visibility: public -/
 def arch.paging.descriptor.aarch64.read.table_grants_user
   (entry : Std.U64) : Result Bool := do

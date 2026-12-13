@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkCapsuleLoad (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkCapsuleLoad l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkCapsuleLoad)) := by
+  have e : Formal.lookupReq (tag .MkCapsuleLoad) = some ((.and .valid (.and (.and (.has 0) (.has 3)) (.has 4))) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkCapsuleVerify (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkCapsuleVerify l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkCapsuleVerify)) := by
@@ -81,13 +88,6 @@ theorem row_MkJob (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkJob l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkJob)) := by
   have e : Formal.lookupReq (tag .MkJob) = some ((.and (.has 3) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkGetPid (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkGetPid l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkGetPid)) := by
-  have e : Formal.lookupReq (tag .MkGetPid) = some (.valid : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

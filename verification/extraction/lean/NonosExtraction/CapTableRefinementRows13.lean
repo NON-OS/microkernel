@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkPioGrant (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkPioGrant l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPioGrant)) := by
+  have e : Formal.lookupReq (tag .MkPioGrant) = some ((.has 20) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkPioRead (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkPioRead l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPioRead)) := by
@@ -81,13 +88,6 @@ theorem row_MkHvChannel (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkHvChannel l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkHvChannel)) := by
   have e : Formal.lookupReq (tag .MkHvChannel) = some ((.has 16) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkDebug (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkDebug l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDebug)) := by
-  have e : Formal.lookupReq (tag .MkDebug) = some ((.and (.has 8) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

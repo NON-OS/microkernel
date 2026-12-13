@@ -49,6 +49,7 @@ def syscall.dispatch.router.microkernel_ops.ops2.matches
   | syscall.numbers.defs.SyscallNumber.MkServiceRegister => ok false
   | syscall.numbers.defs.SyscallNumber.MkMmap => ok false
   | syscall.numbers.defs.SyscallNumber.MkMunmap => ok false
+  | syscall.numbers.defs.SyscallNumber.MkMprotect => ok false
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok false
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok false
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok false

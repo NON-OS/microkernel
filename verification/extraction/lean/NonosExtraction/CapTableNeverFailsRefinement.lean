@@ -295,6 +295,15 @@ theorem syscall_caps_checks_memory_CapabilityToken_can_deallocate_memory_never_f
   all_goals first | (simp [hb]; done) | (step*; done) | (simp [hb]; cases b <;> simp <;> step*)
 
 @[step]
+theorem syscall_caps_checks_memory_CapabilityToken_can_protect_memory_never_fails (t : Token) (clock : Clock) :
+    syscall.caps.checks.memory.CapabilityToken.can_protect_memory t ⦃ _ => True ⦄ := by
+  obtain ⟨b, hb⟩ := is_valid_ok t clock
+  unfold syscall.caps.checks.memory.CapabilityToken.can_protect_memory
+  simp only [grants_spec, bind_tc_ok]
+  repeat' split
+  all_goals first | (simp [hb]; done) | (step*; done) | (simp [hb]; cases b <;> simp <;> step*)
+
+@[step]
 theorem syscall_caps_checks_system_CapabilityToken_can_debug_never_fails (t : Token) (clock : Clock) :
     syscall.caps.checks.system.CapabilityToken.can_debug t ⦃ _ => True ⦄ := by
   obtain ⟨b, hb⟩ := is_valid_ok t clock
@@ -623,6 +632,7 @@ theorem is_allowed_never_fails (t : Token) (n : Sys) (launcher : Bool) (clock : 
 #print axioms syscall_caps_checks_ipc_CapabilityToken_can_ipc_never_fails
 #print axioms syscall_caps_checks_memory_CapabilityToken_can_allocate_memory_never_fails
 #print axioms syscall_caps_checks_memory_CapabilityToken_can_deallocate_memory_never_fails
+#print axioms syscall_caps_checks_memory_CapabilityToken_can_protect_memory_never_fails
 #print axioms syscall_caps_checks_system_CapabilityToken_can_debug_never_fails
 #print axioms syscall_caps_checks_system_CapabilityToken_can_admin_never_fails
 #print axioms syscall_caps_checks_system_CapabilityToken_can_acpi_owner_never_fails

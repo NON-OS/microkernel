@@ -103,7 +103,7 @@ def arch.paging.descriptor.backend.is_executable
   else ok false
 
 /-- [nonos_x_memory_paging_constants_pte_funcs::arch::paging::descriptor::backend::is_user]:
-    Source: 'src/arch/paging/../../../../../../../src/arch/paging/descriptor/x86_64.rs', lines 89:0-91:1
+    Source: 'src/arch/paging/../../../../../../../src/arch/paging/descriptor/x86_64.rs', lines 96:0-98:1
     Visibility: public -/
 def arch.paging.descriptor.backend.is_user
   (entry : Std.U64) : Result Bool := do
@@ -177,7 +177,7 @@ def pte_is_executable (pte : Std.U64) : Result Bool := do
   memory.paging.constants.pte_funcs.pte_is_executable pte
 
 /-- [nonos_x_memory_paging_constants_pte_funcs::memory::paging::constants::pte_funcs::pte_is_user]:
-    Source: 'src/memory/paging/constants/../../../../../../../../src/memory/paging/constants/pte_funcs.rs', lines 53:0-55:1
+    Source: 'src/memory/paging/constants/../../../../../../../../src/memory/paging/constants/pte_funcs.rs', lines 59:0-61:1
     Visibility: public -/
 def memory.paging.constants.pte_funcs.pte_is_user
   (pte : Std.U64) : Result Bool := do
