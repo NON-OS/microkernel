@@ -66,7 +66,6 @@ cannot say that a given part sets a given bit.
   instruction and has no value.
 - **`alloc.string.String.new`**, 2 uses. Allocation, which Aeneas models as
   opaque because the allocator is not in the extracted set.
-
 - **`core.num.U64.count_ones`**, 1 use. Population count.
 - **`core.num.Usize.div_ceil`**, 1 use. Division rounding up.
 - **`core.num.U64.div_ceil`**, 2 uses, and **`core.num.U64.saturating_mul`**,
@@ -80,12 +79,14 @@ cannot say that a given part sets a given bit.
   `covers`. `ElfRefinement.a_wrapping_write_is_refused` reaches it by
   unfolding `covers` and holds whatever it computes: a write whose end wraps
   returns before the call.
+- **`core.slice.Slice.partition_point`**, 2 uses, in the IOVA holes and the
+  user DMA window. `give_back_top_spec` and `give_back_skip_spec` reach it by
+  unfolding `give_back` and hold whatever it computes: neither path calls it.
 
 None of these is used by a theorem beyond the generated forwarding theorems,
 which hold by `rfl` whatever the opaque function computes.
 - **`core.option.Option.map`**, 1 use, and **`core.slice.Slice.first`**, 2
-  uses. Library combinators Aeneas has no
-  model for in these crates.
+  uses. Library combinators Aeneas has no model for in these crates.
 - **`alloc.collections.btree.map.BTreeMap`**, 3 uses, with
   **`alloc.collections.btree.map.BTreeMapKVGlobal.new`**, 1 use, and
   **`alloc.collections.btree.map.BTreeMapKVGlobal.Insts.CoreDefaultDefault.default`**,
@@ -125,7 +126,6 @@ defined or declared, are on [`assumptions/library-calls.md`](assumptions/library
 
 ## Adding one
 
-If a new axiom appears, the gate fails and the fix is to add it here with what it
-models and why it is not a proof axiom. Do not widen the gate to make it pass. If
-something ever appears that *is* a proof axiom, that is a hole and the gate
-failing is the correct outcome.
+If a new axiom appears, the gate fails and the fix is to add it here with what
+it models and why it is not a proof axiom. Do not widen the gate to make it
+pass. A proof axiom appearing is a hole, and the gate failing is correct.

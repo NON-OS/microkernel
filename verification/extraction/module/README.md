@@ -77,7 +77,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `hardware_broker_claim_wipe_method_rule` | `src/hardware/broker/claim/wipe/method_rule.rs` | `NonosExtraction.ModHardwareBrokerClaimWipeMethodRule` | `WipeMethodRefinement` |
 | `hardware_broker_confine_acs_layout` | `src/hardware/broker/confine/acs_layout.rs` | `NonosExtraction.ModHardwareBrokerConfineAcsLayout` | `AcsLayoutRefinement` |
 | `hardware_broker_confine_acs_rule` | `src/hardware/broker/confine/acs_rule.rs` | `NonosExtraction.ModHardwareBrokerConfineAcsRule` | `AcsRedirectsRefinement` |
-| `hardware_broker_confine_iova_holes` | `src/hardware/broker/confine/iova_holes.rs` | `NonosExtraction.ModHardwareBrokerConfineIovaHoles` | `IovaFirstFitRefinement` |
+| `hardware_broker_confine_iova_holes` | `src/hardware/broker/confine/iova_holes.rs` | `NonosExtraction.ModHardwareBrokerConfineIovaHoles` | `IovaFirstFitRefinement`, `IovaGiveBackLoopRefinement` |
 | `hardware_broker_confine_iova_space` | `src/hardware/broker/confine/iova_space.rs` | `NonosExtraction.ModHardwareBrokerConfineIovaSpace` | `IovaPlaceRefinement` |
 | `hardware_broker_confine_virtio_rule` | `src/hardware/broker/confine/virtio_rule.rs` | `NonosExtraction.ModHardwareBrokerConfineVirtioRule` | `VirtioAdmitRefinement` |
 | `hardware_broker_dma_acpi_stop` | `src/hardware/broker/dma/acpi_stop.rs` | `NonosExtraction.ModHardwareBrokerDmaAcpiStop` | `AcpiDmaStopRefinement` |
