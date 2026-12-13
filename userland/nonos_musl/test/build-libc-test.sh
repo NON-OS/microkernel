@@ -41,7 +41,7 @@ regression/sem_close-unmap      no inter-process shared memory; the test derefer
 KNOWN
 
 CFLAGS=(-O1 -g0 -std=c99 -D_XOPEN_SOURCE=700 -D_GNU_SOURCE -I"$LT/src/common"
-	"-ffile-prefix-map=$LT=libc-test" -w -fno-builtin)
+	"-ffile-prefix-map=$LT=libc-test" "-ffile-prefix-map=$HERE=nonos_musl/test" -w -fno-builtin)
 for c in print rand mtest path utf8 memfill vmfill fdfill setrlim; do
 	"$CC" "${CFLAGS[@]}" -Dsetrlimit=t_setrlimit -c "$LT/src/common/$c.c" -o "$OBJ/common_$c.o"
 done
@@ -52,9 +52,12 @@ done
 # exit() ended the whole run.
 TEST_DEFS=(-Dexit=t_exit -D_exit=t__exit -D_Exit=t__exit -Dabort=t_abort -Dfork=t_fork -Dsetrlimit=t_setrlimit
 	-Dexecl=t_execl -Dexecle=t_execle -Dexeclp=t_execl -Dexecv=t_execv -Dexecve=t_execve -Dexecvp=t_execv -Dfexecve=t_fexecve)
+# The tests of NONOS itself (nonos/) come first, at index 0 and on, so a boot
+# can start the runner at them (main-stack.steps).
 list="$OUT/tests.txt"; : > "$list"
-for dir in functional regression math; do
-	for src in "$LT"/src/$dir/*.c; do
+for from in "$HERE/nonos" "$LT"/src/functional "$LT"/src/regression "$LT"/src/math; do
+	dir="$(basename "$from")"
+	for src in "$from"/*.c; do
 		name="$dir/$(basename "$src" .c)"
 		case "$name" in *_dso) continue ;; esac
 		[ -f "${src%.c}.mk" ] && grep -q "dso\|dlopen" "${src%.c}.mk" 2>/dev/null && [ "$name" != functional/tls_align ] && [ "$name" != functional/tls_init ] && continue
@@ -63,7 +66,7 @@ for dir in functional regression math; do
 		o="$OBJ/$id.o"
 		# Compiled as main, so a main that ends without a return returns 0 as
 		# C says main does; renamed after, in the object.
-		if ! "$CC" "${CFLAGS[@]}" "${TEST_DEFS[@]}" -I"$LT/src/$dir" -c "$src" -o "$o.tmp" 2>"$o.err"; then
+		if ! "$CC" "${CFLAGS[@]}" "${TEST_DEFS[@]}" -I"$from" -c "$src" -o "$o.tmp" 2>"$o.err"; then
 			echo "$name build-failed" >> "$failures"
 			continue
 		fi

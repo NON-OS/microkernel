@@ -67,6 +67,16 @@ create and remove their own temporary files. It holds no device, graphics or key
   the N of the next boot, or `done`. Setup takes about 25 minutes, so 11 rounds fit 2 hours. A
   test begun and not finished when a boot ends is left without a verdict, and the next boot
   starts past it. The serial logs of all the boots, joined in order, are the NONOS log below.
+- The tests of NONOS itself come first, from `userland/nonos_musl/test/nonos`: `nonos/main_stack`
+  runs on the main thread, reads its stack with `pthread_getattr_np`, prints it, checks on NONOS
+  that it is the stack the kernel maps (`overlay/src/nonos/main_stack.h`) and writes frames down to
+  within one page of its low end; `nonos/thread_stack` does the same on a thread made with 256 KiB.
+  `tools/nonos-drive --steps userland/nonos_musl/test/main-stack.steps` runs these two alone, by
+  `libc-test 0`. `userland/nonos_musl/test/check-nonos-tests.sh LIBC_TEST_CHECKOUT` holds the build
+  to listing them first and runs both against the C library of the host, and against the answer
+  the NONOS library gave before its fix, one page in its data, which must fail.
+  The Linux baseline runs them too; there the bounds differ and only the call and the written
+  range count, so the comparison reads them as any other test.
 - Against Linux: `cd tools && python3 -m nonos_libc_compare LINUX_LOG NONOS_LOG` reads the
   host baseline and the booted serial log test by test. Its first line is the count of the row (NONOS
   passes, Linux passes, both, and the tests that pass on Linux and not on NONOS); the lines after

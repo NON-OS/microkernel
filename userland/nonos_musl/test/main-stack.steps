@@ -1,0 +1,82 @@
+# The stack pthread_getattr_np reports, on a development image
+# (tools/nonos-dev-image), driven with tools/nonos-drive. Setup, the unlock
+# and the Terminal console are those of libc-test.steps, with its throwaway
+# passphrase. There `libc-test 0` starts the runner at the tests of NONOS
+# itself (nonos/, listed first by build-libc-test.sh): nonos/main_stack reads
+# the main stack on the main thread, prints it, checks it is the stack the
+# kernel maps (overlay/src/nonos/main_stack.h) and writes frames down to
+# within one page of its low end; nonos/thread_stack does the same on a thread
+# made with a stack of 256 KiB. A range that is not mapped ends the process,
+# and no PASS line comes. The runner then goes on with the tests after them
+# until its batch of about 240 s ends; this file waits for the two alone.
+# The serial log carries, in order:
+#   nonos/main_stack: stack LOW size SIZE, LOW being NONOS_MAIN_STACK_TOP
+#     less 2 MiB and SIZE 2 MiB in bytes
+#   nonos/main_stack: N frames written, the lowest M bytes above the low end
+#   PASS nonos/main_stack
+#   the same two lines for nonos/thread_stack, its size at least 256 KiB,
+#   and one more read by the thread that made it, then PASS nonos/thread_stack
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+# The boot lock screen: the passphrase, then its slow hash, about 30 s.
+type:libctest1
+key:ret
+wait:40
+# The live-session offer (Install NONOS / Not now): Esc dismisses it.
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+shot:console
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:libc-test 0
+key:ret
+until:PASS nonos/main_stack:600
+until:PASS nonos/thread_stack:300
+shot:main-stack
