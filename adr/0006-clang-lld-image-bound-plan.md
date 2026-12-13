@@ -4,7 +4,7 @@
 2026-12-13, after the security review of the second revision. Part of
 [ADR 0006](0006-clang-lld-image-bound.md), accepted with conditions after
 the third security review. Nothing on this page or
-the pages under it is built. Every test is named as it would be written;
+the pages under it is built, save the start header refusal of unit 7. Every test is named as it would be written;
 none has run. A host test is a prediction of what a booted kernel does,
 not a claim that it does.
 
@@ -26,12 +26,13 @@ not a claim that it does.
 | [tree tests](0006-clang-lld-image-bound-plan-tree-tests.md) | unit 6: its files, tests and reverts, and the answers to the review of the tree page |
 | [tree list](0006-clang-lld-image-bound-plan-tree-list.md) | unit 6: a listing by whole component, the finding of the review it fixes, its tests and reverts |
 | [side](0006-clang-lld-image-bound-plan-side.md) | unit 7: the self-test moved to its own file, the answers the rest of the unit waits for, the two runs of the self-test entry |
-| [side run](0006-clang-lld-image-bound-plan-side-run.md) | unit 7, for review: `resume` dropped, the exclusive create of a run, a start header refused to a tool, who removes a run (conditions 2 and 3) |
+| [side run](0006-clang-lld-image-bound-plan-side-run.md) | unit 7, reviewed: `resume` dropped, the exclusive create of a run, a start header refused to a tool (built), who removes a run (conditions 2 and 3) |
 | [side reclaim](0006-clang-lld-image-bound-plan-side-reclaim.md) | unit 7, for review: vfs removes the ended runs of a tree at the create of the next, and why only ended ones |
 | [side child](0006-clang-lld-image-bound-plan-side-child.md) | unit 7, for review: the root of a child, the tool form in both libraries, what the review checks |
 | [side probe](0006-clang-lld-image-bound-plan-side-probe.md) | unit 7, for review: the dev probe of the C library, the `--dev` check of cc-test, the two runs of the self-test entry |
 | [route](0006-clang-lld-image-bound-plan-route.md) | unit 8: the start a tool makes |
 | [store](0006-clang-lld-image-bound-plan-store.md) | unit 9, not ready: the start route of a tool program over `ELF_MAX` |
+| [go run](0006-clang-lld-image-bound-go-run.md) | the go tool of the [go](0006-clang-lld-image-bound-go.md) page: the changes its review asked, before units G2 to G4 |
 | [amend](0006-clang-lld-image-bound-plan-amend.md) | the departures from the accepted pages, the release image, the tests by unit |
 | [answers](0006-clang-lld-image-bound-plan-answers.md) | each item of the review of this plan and where it is answered |
 | [conditions](0006-clang-lld-image-bound-plan-conditions.md) | the conditions of the acceptance, by the unit they come before |
@@ -72,7 +73,7 @@ each held to
 ([`load_by_name.rs:62`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L62 "capsule_load")).
 
 A tool linked into a development kernel never passes `read_blob`
-([`spec.rs:96`](../src/userspace/tool_capsules/spec.rs#L96 "spawn_with_args"));
+([`spec.rs:98`](../src/userspace/tool_capsules/spec.rs#L98 "spawn_with_args"));
 it meets the span of the loader,
 [`IMAGE_PAGES_MAX`](../src/elf/loader/core/image_pages.rs#L27 "IMAGE_PAGES_MAX"),
 256 MiB, and the kernel file a boot slot reads,

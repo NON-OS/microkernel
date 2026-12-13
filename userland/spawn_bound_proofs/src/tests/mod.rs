@@ -24,6 +24,8 @@ mod linux_no_net_role;
 mod linux_roles;
 mod source;
 mod tool;
+mod tool_argv;
+mod tool_argv_glue;
 mod tool_dev_serial;
 mod tool_exempt;
 mod tool_glue;

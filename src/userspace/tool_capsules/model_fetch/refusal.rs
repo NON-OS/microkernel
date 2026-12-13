@@ -18,7 +18,7 @@
 
 use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
 use crate::syscall::microkernel::errnos::{
-    ERRNO_BUSY, ERRNO_NETDOWN, ERRNO_NOMEM, ERRNO_PERM, ERRNO_SRCH,
+    ERRNO_BUSY, ERRNO_INVAL, ERRNO_NETDOWN, ERRNO_NOMEM, ERRNO_PERM, ERRNO_SRCH,
 };
 
 pub(super) fn errno(e: SpawnError) -> i64 {
@@ -35,6 +35,8 @@ pub(super) fn errno(e: SpawnError) -> i64 {
         | SpawnError::NoPeerList
         | SpawnError::ToolNamespace
         | SpawnError::WorkbenchStopped => ERRNO_PERM,
+        // A start header as the first argument word, as tool_words refuses it.
+        SpawnError::StartHeader => ERRNO_INVAL,
         // Killed while it was being installed: no fetcher is left to run.
         SpawnError::Killed => ERRNO_SRCH,
         _ => ERRNO_NOMEM,

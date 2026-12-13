@@ -50,6 +50,9 @@ pub enum SpawnError {
     /// The process is in a developer workbench that is revoked, paused or
     /// gone, so nothing new may run in it.
     WorkbenchStopped,
+    /// A tool start whose first argument word, empty words dropped, begins
+    /// with the start header byte 0x01 (tool_capsules/tool_argv.rs).
+    StartHeader,
 }
 
 impl From<IdCertVerifyError> for SpawnError {

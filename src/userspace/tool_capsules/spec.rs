@@ -93,7 +93,8 @@ impl ToolCapsule {
     /// declares, less LocalSign and ProcessSpawn on a release kernel (release_strip.rs). Parented
     /// to the caller, which feeds its stdin and drains its stdout; `argv` (a NUL-separated
     /// `name\0arg1\0...` blob) becomes the argument vector of the tool. A tool of a tool tree
-    /// carries a `ToolStart` naming `by`, and no other does. Returns the tool pid.
+    /// carries a `ToolStart` naming `by`, and no other does. A blob whose first word the tool
+    /// receives is in the form of a start header is refused first (tool_argv.rs). Returns the pid.
     pub(super) fn spawn_with_args(&self, argv: &[u8], by: StartedBy) -> Result<u32, SpawnError> {
         let trust_anchor = decode_trust_anchor(BAKED_TRUST_ANCHOR_POLICY)
             .map_err(|_| SpawnError::NonosIdCertRejected(IdCertVerifyError::TrustAnchorPolicy))?;
@@ -110,11 +111,7 @@ impl ToolCapsule {
             requested_caps: super::release_strip::start_request(self.caps),
             debug_tag: b"",
         };
-        let vec: alloc::vec::Vec<alloc::string::String> = argv
-            .split(|&b| b == 0)
-            .filter(|s| !s.is_empty())
-            .map(|s| alloc::string::String::from_utf8_lossy(s).into_owned())
-            .collect();
+        let vec = super::tool_argv::tool_words(argv).map_err(|_| SpawnError::StartHeader)?;
         let argv = (!vec.is_empty()).then_some(vec);
         let tool = tree_of_name(self.name).map(|tree| ToolStart { tree, started_by: by });
         let start = Start { tool, holder: None };
