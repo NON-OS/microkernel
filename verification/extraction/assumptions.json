@@ -217,6 +217,58 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.AcpiTableCheck.declared_length_spec",
+  "file": "NonosExtraction/AcpiTableCheckRefinement.lean",
+  "area": "Acpi",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.AcpiTableCheck.fold_sum",
+  "file": "NonosExtraction/AcpiTableVerifyRefinement.lean",
+  "area": "Acpi",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.AcpiTableCheck.max_table",
+  "file": "NonosExtraction/AcpiTableCheckRefinement.lean",
+  "area": "Acpi",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.AcpiTableCheck.verify_spec",
+  "file": "NonosExtraction/AcpiTableVerifyRefinement.lean",
+  "area": "Acpi",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.AcpiTablesFadtFadtAddresses.the_fadt_dsdt_address_wrapper_is_its_method",
   "file": "NonosExtraction/AcpiTablesFadtFadtAddressesRefinement.lean",
   "area": "Acpi",

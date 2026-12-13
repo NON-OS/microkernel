@@ -5,7 +5,7 @@ Generated: do not edit. `tools/extraction/module_crate.py` writes every crate he
 | | |
 |---|---|
 | Crates | 484, listed in `verification/extraction/modules.json` |
-| With a refinement theorem | 118 |
+| With a refinement theorem | 119 |
 | Add a crate | `python3 tools/extraction/module_crate.py src/PATH/FILE.rs` |
 | Drift check | `python3 tools/extraction/module_crate.py --check` |
 | This page | `python3 tools/extraction/family_readme.py` |
@@ -68,6 +68,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `hardware_broker_acpi_sleep_request` | `src/hardware/broker/acpi/sleep_request.rs` | `NonosExtraction.ModHardwareBrokerAcpiSleepRequest` | `SleepRequestCompareRefinement` |
 | `hardware_broker_acpi_slot_wire` | `src/hardware/broker/acpi/slot_wire.rs` | `NonosExtraction.ModHardwareBrokerAcpiSlotWire` | `SlotWireRegisterRefinement` |
 | `hardware_broker_acpi_table_allow` | `src/hardware/broker/acpi/table_allow.rs` | `NonosExtraction.ModHardwareBrokerAcpiTableAllow` | `AcpiTableAllowRefinement` |
+| `hardware_broker_acpi_table_check` | `src/hardware/broker/acpi/table_check.rs` | `NonosExtraction.ModHardwareBrokerAcpiTableCheck` | `AcpiTableCheckRefinement` |
 | `hardware_broker_bootfb_cover_rule` | `src/hardware/broker/bootfb/cover_rule.rs` | `NonosExtraction.ModHardwareBrokerBootfbCoverRule` | `BootfbPagesRefinement` |
 | `hardware_broker_claim_scanout_rule` | `src/hardware/broker/claim/scanout_rule.rs` | `NonosExtraction.ModHardwareBrokerClaimScanoutRule` | `ScanoutAdmitRefinement` |
 | `hardware_broker_claim_stage_rule` | `src/hardware/broker/claim/stage_rule.rs` | `NonosExtraction.ModHardwareBrokerClaimStageRule` | `ClaimGoneRefinement` |
