@@ -21,6 +21,13 @@
 //! It prints the line again when the test ends, as the forge keeps only the
 //! end of a long output. No program in the box knows the tag, so none can
 //! write a line the forge takes for it.
+//!
+//! A Python test runs with a plugin that bounds each teardown. pytest stops
+//! its own dump of hung threads when a test fails, so a test that failed
+//! and then hung in the teardown of a fixture left neither its failure nor
+//! where it hung, only the time running out (benchmark project 47-calc-rpc,
+//! attempt one: a stop that never returned). Past 20 seconds the plugin
+//! writes the failures so far and the threads, as the dump does, and ends.
 
 /// Run as `sh -c BUILD build <tag> <target> <source> <rustc>`.
 pub(super) const BUILD: &str = r#"tag=$1; target=$2; src=$3; rustc=$4
@@ -44,7 +51,35 @@ line="$tag $rc $(( (e - s) / 1000000 )) $(sum "$src") $built"
 printf '\n%s\n' "$line"
 [ "$rc" = 0 ] || exit 1
 case "$target" in
-  python) python3 -m pytest -vv -l -p no:cacheprovider -o faulthandler_timeout=20 -x "$src" ;;
+  python) cat > /tmp/build/nonos_teardown.py <<'PY'
+import faulthandler, os, threading
+import pytest
+
+out = os.fdopen(os.dup(2), "w")
+failed = []
+
+def pytest_runtest_logreport(report):
+    if report.failed:
+        failed.append(report.longreprtext)
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_teardown(item):
+    def hung():
+        out.write("".join(f"\n{text}\n" for text in failed))
+        out.write(f"\nThe teardown of {item.nodeid} ran past 20 seconds:\n")
+        out.flush()
+        faulthandler.dump_traceback(file=out)
+        os._exit(1)
+    timer = threading.Timer(20, hung)
+    timer.daemon = True
+    timer.start()
+    try:
+        return (yield)
+    finally:
+        timer.cancel()
+PY
+    PYTHONPATH="/tmp/build${PYTHONPATH:+:$PYTHONPATH}" python3 -m pytest -vv -l \
+      -p no:cacheprovider -p nonos_teardown -o faulthandler_timeout=20 -x "$src" ;;
   *) "$out" ;;
 esac
 rc=$?
