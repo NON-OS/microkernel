@@ -18,6 +18,7 @@ from reverts_futex2 import FUTEX2
 from reverts_waitv import WAITV, WAITV_TSAN
 from reverts_map_fixed import MAP_FIXED, MAP_FIXED_TSAN
 from reverts_opath import OPATH
+from reverts_vectored import VECTORED
 
 FD = "src/nonos/fd.c"
 FDH = "src/nonos/fd.h"
@@ -597,7 +598,6 @@ REVERTS = {
 # name: (test, binary, [(file, text now, text with the change)])
 PENDING = {}
 
-
 # Fixes whose test fails only under ThreadSanitizer (run.sh builds a TSan
 # pass for them): a race shows as a report, not as a wrong answer.
 TSAN = {
@@ -639,7 +639,7 @@ TSAN = {
         (FD, "\t\t__atomic_store_n(&done, 1, __ATOMIC_RELEASE);", "\t\tdone = 1;"),
     ]),
 }
-REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | OPATH
+REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | OPATH | VECTORED
 TSAN |= WAITV_TSAN | MAP_FIXED_TSAN
 
 

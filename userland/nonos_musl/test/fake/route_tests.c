@@ -1,9 +1,10 @@
 /*
  * The calls the Zig std tests reach, through __nonos_syscall as a program
- * reaches them (sys.c dispatch): epoll, fadvise64, fallocate, the memory
- * locks and sysinfo reach their files; futex_wake (futex2) wakes through
- * the futex wake with the checks Linux makes; futex_waitv reaches
- * futex_waitv.c; io_uring_setup answers ENOSYS, as a kernel without it.
+ * reaches them (sys.c dispatch): epoll, fadvise64, fallocate, preadv,
+ * pwritev and their v2 forms, the memory locks and sysinfo reach their
+ * files; futex_wake (futex2) wakes through the futex wake with the checks
+ * Linux makes; futex_waitv reaches futex_waitv.c; io_uring_setup answers
+ * ENOSYS, as a kernel without it.
  * eventfd2 reaches eventfd.c, and the descriptor it gives is read and
  * written through the same entry.
  */
@@ -33,6 +34,7 @@ int zig_calls_routed(void)
 	CHECK(e >= 0, "epoll_create1: %ld", e);
 	CHECK(sc(SYS_fadvise64, 99, 0, 0, 0) == -EBADF, "fadvise64 not reached");
 	CHECK(sc(SYS_fallocate, 99, 0, 0, 1) == -EBADF, "fallocate not reached");
+	CHECK(sc(SYS_preadv, 99, 0, 0, 0) == -EBADF && sc(SYS_pwritev2, 99, 0, 0, 0) == -EBADF, "vectored.c not reached");
 	CHECK(sc(SYS_mlockall, 0, 0, 0, 0) == -EINVAL, "mlockall not reached");
 	CHECK(sc(SYS_sysinfo, (long)&si, 0, 0, 0) == 0 && si.mem_unit == 1, "sysinfo not reached");
 	CHECK(sc(SYS_futex_wake, (long)word, 1, 1, 2) == 0, "futex_wake with no waiter");

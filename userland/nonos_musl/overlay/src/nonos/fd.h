@@ -148,8 +148,7 @@ static inline int __nonos_cond_wait(pthread_cond_t *c, pthread_mutex_t *m, const
 void __nonos_ready_changed(void);
 
 /* fd.c and statx.c: stat of a path or, with AT_EMPTY_PATH, a descriptor. */
-struct kstat;
-struct statx;
+struct kstat; struct statx;
 long __nonos_fstatat(int dirfd, const char *path, struct kstat *k, int flags);
 long __nonos_statx(int dirfd, const char *path, int flags, unsigned mask, struct statx *out);
 
@@ -160,6 +159,7 @@ long __nonos_timer_syscall(long n, long a, long b, long c, long d, long e, long 
 long __nonos_epoll_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);
 long __nonos_event_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);
 long __nonos_hint_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);
+long __nonos_vec_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);
 long __nonos_mem_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);
 struct sysinfo;
 long __nonos_sysinfo(struct sysinfo *si);
