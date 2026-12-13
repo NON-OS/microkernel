@@ -29,6 +29,10 @@ let
   # pqclean and assembly, QuickJS and minimp3 in the capsules): one clang,
   # which targets any triple, so no host compiler reaches an artifact.
   llvm = pkgs.llvmPackages_21;
+  # The Swift compiler of swift-embedded-test (userland/nonos_swift): the
+  # swift-frontend of swiftc, the embedded standard library of the dev
+  # output of stdlib and the tests of the source of swiftc, of one release.
+  swift = pkgs.swiftPackages;
   # The software TPM the live TPM proofs run against, on a released libtpms.
   # nixpkgs carries an unreleased snapshot, which no longer answers the first
   # quote after a startup with TPM_RC_RETRY as released reference code does,
@@ -77,8 +81,9 @@ assert lib.assertMsg (zig.version == "0.16.0") "zig is ${zig.version}, the pin i
 assert lib.assertMsg (cmake.version == "4.4.3") "cmake is ${cmake.version}, the pin is 4.4.3";
 assert lib.assertMsg (go.version == "1.26.8") "go is ${go.version}, the pin is 1.26.8";
 assert lib.assertMsg (lib.versions.major llvm.clang-unwrapped.version == "21") "clang is ${llvm.clang-unwrapped.version}, the pin is 21";
+assert lib.assertMsg (swift.swiftc.version == "6.2.4") "swiftc is ${swift.swiftc.version}, the pin is 6.2.4";
 {
-  inherit rust rustUefi rustShell rustMusl zig cmake go llvm swtpm;
+  inherit rust rustUefi rustShell rustMusl zig cmake go llvm swift swtpm;
   python = pkgs.python312;
   zoneinfo = {
     directory = "${pkgs.tzdata}/share/zoneinfo";

@@ -27,7 +27,8 @@ extern crate alloc;
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-go-std"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-haskell-test"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-elixir-test"),
-    all(feature = "nonos-dev-attest", feature = "nonos-capsule-r-test")
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-r-test"),
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-swift-embedded-test")
 ))]
 use crate::capabilities::Capability;
 use crate::kernel_core::process_spawn::capsule_spawn::{self, CapsuleSpecVerified, SpawnError};
@@ -56,11 +57,10 @@ pub(super) struct ToolCapsule {
     pub(super) caps: u64,
 }
 
-/// Execute, IPC, memory and the filesystem: what every crates.io tool runs
-/// with. FileSystem because a tool opens the files the person names through
-/// std::fs, which the std platform layer sends to vfs, and vfs serves only a
-/// holder of it. Every generated manifest names the same set, required and
-/// as its ceiling (tools/nonos-app), or the spawn gate refuses the grant.
+/// Execute, IPC, memory and the filesystem: what every crates.io tool runs with. FileSystem because
+/// a tool opens the files the person names through std::fs, which the std platform layer sends to
+/// vfs, and vfs serves only a holder of it. Every generated manifest names the same set, required
+/// and as its ceiling (tools/nonos-app), or the spawn gate refuses the grant.
 #[cfg(any(
     feature = "nonos-tool-capsules",
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm"),
@@ -80,7 +80,8 @@ pub(super) struct ToolCapsule {
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-go-std"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-haskell-test"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-elixir-test"),
-    all(feature = "nonos-dev-attest", feature = "nonos-capsule-r-test")
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-r-test"),
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-swift-embedded-test")
 ))]
 pub(super) const SANDBOX_CAPS: u64 = Capability::CoreExec.bit()
     | Capability::IPC.bit()
@@ -88,13 +89,11 @@ pub(super) const SANDBOX_CAPS: u64 = Capability::CoreExec.bit()
     | Capability::FileSystem.bit();
 
 impl ToolCapsule {
-    /// Verify the artifacts under the baked trust anchor and spawn the tool with
-    /// the capability set its registry entry declares.
-    /// The process is parented to the caller in the syscall context, so that
-    /// caller feeds its stdin and drains its stdout, and `argv` (a NUL-separated
-    /// `name\0arg1\0...` blob) becomes the argument vector of the tool. A
-    /// tool of a tool tree carries a `ToolStart` naming `by`, and no other
-    /// does. Returns the tool pid.
+    /// Verify the artifacts under the baked trust anchor and spawn the tool with the capability set
+    /// its registry entry declares. The process is parented to the caller in the syscall context,
+    /// so that caller feeds its stdin and drains its stdout, and `argv` (a NUL-separated
+    /// `name\0arg1\0...` blob) becomes the argument vector of the tool. A tool of a tool tree
+    /// carries a `ToolStart` naming `by`, and no other does. Returns the tool pid.
     pub(super) fn spawn_with_args(&self, argv: &[u8], by: StartedBy) -> Result<u32, SpawnError> {
         let trust_anchor = decode_trust_anchor(BAKED_TRUST_ANCHOR_POLICY)
             .map_err(|_| SpawnError::NonosIdCertRejected(IdCertVerifyError::TrustAnchorPolicy))?;
