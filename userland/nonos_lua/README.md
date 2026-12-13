@@ -138,7 +138,7 @@ A tool the Terminal starts has no environment: its arguments come with no
 start header
 ([`userland/capsule_terminal/src/command/builtin/tool_argv.rs:26`](../capsule_terminal/src/command/builtin/tool_argv.rs#L26 "argv")),
 and the C library takes the environment from that header alone
-([`userland/nonos_musl/overlay/crt/crt1.c:83`](../nonos_musl/overlay/crt/crt1.c#L83 "env=")).
+([`userland/nonos_musl/overlay/crt/crt1.c:87`](../nonos_musl/overlay/crt/crt1.c#L87 "env=")).
 A program a shell starts has PATH, and `files.lua` asserts at its line 10
 that PATH is a string. With no PATH set, `lua-test` sets it to `/capsules`
 (`suite/shell_path.h`), the one directory the C library searches for a

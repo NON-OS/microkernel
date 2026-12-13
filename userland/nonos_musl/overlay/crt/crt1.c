@@ -13,7 +13,8 @@
  * thread-local storage template in them (PT_TLS), and without it every
  * thread TLS would start zeroed, its initial values and alignment lost.
  * It carries AT_HWCAP and AT_HWCAP2 from the header hwcap= and hwcap2=
- * words (start_hwcap.h), 0 without them.
+ * words (start_hwcap.h), 0 without them. A header with no cwd= starts a
+ * process in its file root, when it has one (start_root.h).
  */
 #include <features.h>
 #include <elf.h>
@@ -43,6 +44,7 @@ hidden char __nonos_start_cwd[256];
 
 #include "start_args.h"
 #include "start_hwcap.h"
+#include "start_root.h"
 static long block[2 * MAX_SLOTS + 24];
 
 /* The ELF header of the program, which the linker names: a NONOS program is a
@@ -66,7 +68,7 @@ hidden void _start_c(long *unused)
 	char *buf = fetch_args(&len);
 	char *argv[MAX_SLOTS], *envp[MAX_SLOTS];
 	long argc = 0, envc = 0;
-	int in_header = 0;
+	int in_header = 0, named_cwd = 0;
 	unsigned long hwcap = 0, hwcap2 = 0;
 	(void)unused;
 
@@ -78,8 +80,10 @@ hidden void _start_c(long *unused)
 			in_header = 1;
 		} else if (in_header) {
 			if (l == 1 && s[0] == '\x01') in_header = 0;
-			else if (!strncmp(s, "cwd=", 4) && l - 4 < sizeof __nonos_start_cwd)
-				memcpy(__nonos_start_cwd, s + 4, l - 4 + 1);
+			else if (!strncmp(s, "cwd=", 4)) {
+				named_cwd = 1;
+				if (l - 4 < sizeof __nonos_start_cwd) memcpy(__nonos_start_cwd, s + 4, l - 4 + 1);
+			}
 			else if (!strncmp(s, "env=", 4) && envc < MAX_SLOTS - 1)
 				envp[envc++] = s + 4;
 			else if (!strncmp(s, "hwcap=", 6)) hex_word(s + 6, l - 6, &hwcap);
@@ -92,6 +96,7 @@ hidden void _start_c(long *unused)
 
 	/* The pid of the main thread is that of the process: the MGPD of a thread is its own. */
 	__nonos_pid = __nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0);
+	if (!named_cwd) start_root();
 	__nonos_trap(CRYPTO_RANDOM, (long)at_random, sizeof at_random, 0, 0, 0, 0);
 
 	long *p = block;

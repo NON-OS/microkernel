@@ -27,7 +27,7 @@ rm -rf "$SYS/fs/nonos" "$SYS/fs/nonos.rs"
 cp -R "$HERE/sys/fs/nonos"                "$SYS/fs/nonos"
 mkdir -p "$SYS/pal/nonos" "$SYS/net/connection"
 for f in mod os time common futex trap waits thread_regs cwd fatal_line \
-         local_spawn unwind; do
+         local_spawn start_dir unwind; do
   cp "$HERE/sys/pal/nonos/$f.rs" "$SYS/pal/nonos/$f.rs"
 done
 cp "$HERE/backtrace/nonos.rs"            "$STD/../backtrace/src/backtrace/nonos.rs"

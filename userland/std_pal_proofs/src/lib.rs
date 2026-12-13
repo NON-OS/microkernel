@@ -55,6 +55,13 @@ mod tls_tests;
 #[cfg(test)]
 mod trampoline_tests;
 
+// The directory a process starts in: cwd=, else the root of a rooted process.
+#[cfg(test)]
+#[path = "../../../toolchain/nonos-std/sys/pal/nonos/start_dir.rs"]
+mod start_dir;
+#[cfg(test)]
+mod start_dir_tests;
+
 // How long a sleep and a timed futex wait of std last.
 #[cfg(test)]
 #[path = "../../../toolchain/nonos-std/sys/pal/nonos/waits.rs"]

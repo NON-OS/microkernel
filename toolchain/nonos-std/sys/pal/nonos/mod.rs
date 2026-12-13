@@ -8,6 +8,7 @@ pub mod fatal_line;
 pub mod futex;
 pub mod local_spawn;
 pub mod os;
+pub mod start_dir;
 pub mod thread_regs;
 pub mod time;
 pub mod trap;
