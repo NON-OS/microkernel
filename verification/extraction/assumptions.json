@@ -14671,6 +14671,51 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.IovaHoles.give_back_loop_spec",
+  "file": "NonosExtraction/IovaGiveBackLoopRefinement.lean",
+  "area": "Iova",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.IovaHoles.give_back_skip_spec",
+  "file": "NonosExtraction/IovaGiveBackTopRefinement.lean",
+  "area": "Iova",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "core.slice.Slice.partition_point"
+  ],
+  "externals": [
+   "core.slice.Slice.partition_point"
+  ],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.IovaHoles.give_back_top_spec",
+  "file": "NonosExtraction/IovaGiveBackTopRefinement.lean",
+  "area": "Iova",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "core.slice.Slice.partition_point"
+  ],
+  "externals": [
+   "core.slice.Slice.partition_point"
+  ],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.IovaHoles.reserve_spec",
   "file": "NonosExtraction/VaWindowReserveRefinement.lean",
   "area": "Va",
