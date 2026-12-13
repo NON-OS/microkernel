@@ -110,3 +110,16 @@ fn an_error_raised_in_a_branch_is_told_with_the_conditions_before_it() {
     let plain = raiser(&change, "src/rle.py:3: ValueError\n").expect("in no branch");
     assert!(plain.contains(":\n        i = 0\n        while"), "{plain}");
 }
+
+/// What 45-message-board wrote in attempt four, cut, and what its server thread printed.
+const BOARD: &str = "def do_GET(self):\n    query = self.path.split('?')[1]\n";
+const THREAD: &str = "Traceback (most recent call last):\n  File \"/tmp/wt/src/board/server.py\", \
+    line 2, in do_GET\n  File \"/usr/lib/x.py\", line 9, in f\nIndexError: list index\n";
+#[test]
+fn an_error_a_server_thread_raised_in_written_code_is_told_with_its_line() {
+    let at = |report: &str| raiser(&wrote("src/board/server.py", BOARD), report);
+    assert!(at(THREAD).is_some_and(|t| t.contains("line 2, IndexError:\n    def do_GET(self)")));
+    for (from, to) in [("board/server", "board/client"), ("IndexError:", "Index:"), ("2,", "9,")] {
+        assert_eq!(at(&THREAD.replace(from, to)), None, "{to}");
+    }
+}
