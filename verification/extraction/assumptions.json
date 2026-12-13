@@ -5243,9 +5243,61 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.create_as",
+  "file": "NonosExtraction/CapCoreCreateAsRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.create_good",
   "file": "NonosExtraction/CapCoreCreateRefinement.lean",
   "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.create_paired_both",
+  "file": "NonosExtraction/CreatePairRefinement.lean",
+  "area": "Create",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.create_paired_left",
+  "file": "NonosExtraction/CreatePairRefinement.lean",
+  "area": "Create",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.create_paired_right",
+  "file": "NonosExtraction/CreatePairRefinement.lean",
+  "area": "Create",
   "tier": "extracted",
   "axioms": [
    "propext",
