@@ -48,6 +48,7 @@ pub fn config(a: &Args) -> Result<Config, String> {
     cfg.testers = a.get("testers") != Some("off");
     cfg.coder_up = a.get("coder-up").or(shipped.and_then(|s| s.coder_up)).map(String::from);
     cfg.machine = machine(a)?;
+    cfg.city = a.get("city").map(PathBuf::from);
     cfg.tools =
         a.get("tools").map(|t| t.split(',').map(PathBuf::from).collect()).unwrap_or_default();
     for (flag, unit) in
