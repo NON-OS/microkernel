@@ -108,7 +108,7 @@ the Terminal on a development kernel
 spawn_proof ([`spawn.rs:63`](../src/userspace/capsule_spawn_proof/spawn.rs#L63 "LocalSign")),
 each by a holder token (routes page, T4), and cc-test and rustc-test on a
 development kernel when started as the registered tool. The comment at
-[`mk_trust.rs:52`](../src/syscall/contract/cap_table/mk_trust.rs#L52 "alone holds LocalSign")
+[`mk_trust.rs:48`](../src/syscall/contract/cap_table/mk_trust.rs#L48 "A holder of LocalSign")
 becomes: a holder of LocalSign may leave the failed job line of its own
 pid here and nothing else; cap_audit lists the holders.
 
@@ -118,8 +118,8 @@ pid here and nothing else; cap_audit lists the holders.
 |---|---|---|
 | 4 | `kernel_proofs/src/process/local_build/form_word_tests.rs` | each combination of `TOOL_FORM` with `RELEASE_FORM`, a certificate or a trailer is EINVAL, and `TOOL_FORM` with `manifest_len == 0` (T5); glue on `mod.rs`: the mask of the routes, then `admits`, before `hold` |
 | C-1, 7 | `kernel_proofs/src/process/local_build/tool_form_tests.rs` | glue: the tool form calls neither `sign` nor `verify` nor a copy to user memory; `MkLocalSign` refuses a rooted caller and a tool namespace before it hashes |
-| C-1 | `capsule_spawn_proof/src/local_build/tool_sign.rs` | booted: a tool pid and its second thread calling `MkLocalSign` get EPERM |
+| C-1 | `capsule_spawn_proof/src/local_build/tool_sign.rs` | booted: its rooted child and the second thread of that child calling `MkLocalSign` get EPERM or the SIGSYS end (amendment A4) |
 | C-3, 6 | `nonos_dev_image_tests/test_cc_test_dev_caps.py`; the new `check_tool_start_caps.py` with its planted entry | the bits only under `nonos-dev-attest`; the check fails on the planted entry |
 | C-4, 5 | steps `run.line` and `run.root` of `userland/nonos_llvm/test/cc-test.steps` | the errno each step records, as the routes page states |
-| 8 | the step `selftest.mark` | the tool started by the self-test: the tool form EPERM, `MkLocalSign` EPERM |
+| 8 | the step `selftest.mark` | the tool started by the self-test, holding neither bit after the mask: its first call of the tool form or `MkLocalSign` ends it with SIGSYS, status 159 ([`dispatch.rs:61`](../src/syscall/contract/dispatch.rs#L61 "end_if_undeclared")); EPERM is only the handler refusal of a holder of the bit |
 | C-5 | `cap_audit_local_sign.py`, beside `scripts/cap_audit.py` | the holders of LocalSign match the list; one more fails it |

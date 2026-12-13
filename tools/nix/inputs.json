@@ -8877,6 +8877,7 @@
    "userland/capsule_smp_stress/Capsule.mk",
    "userland/capsule_socks5/Capsule.mk",
    "userland/capsule_spawn_proof/Capsule.mk",
+   "userland/capsule_spawn_proof/src/local_build/tool_sign.rs",
    "userland/capsule_std_proof/Capsule.mk",
    "userland/capsule_std_tests/Capsule.mk",
    "userland/capsule_swift_embedded_test/Capsule.mk",

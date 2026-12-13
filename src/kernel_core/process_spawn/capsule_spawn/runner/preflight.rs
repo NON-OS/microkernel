@@ -98,5 +98,6 @@ pub(crate) fn run(
         measured,
         required,
         tree: crate::security::local_build::tool_trees::tree_of(namespace),
+        tool_namespace: crate::security::local_build::sign_mask::is_tool_namespace(namespace),
     })
 }

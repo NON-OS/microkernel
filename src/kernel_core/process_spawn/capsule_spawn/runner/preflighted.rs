@@ -45,6 +45,8 @@ pub(crate) struct Preflighted {
     pub required: u64,
     /// The tool tree of the verified namespace, None for any other.
     pub tree: Option<&'static crate::security::local_build::tool_trees::ToolTree>,
+    /// The verified namespace is that of a tool (sign_mask.rs).
+    pub tool_namespace: bool,
 }
 
 impl Preflighted {
@@ -63,6 +65,7 @@ impl Preflighted {
         };
         record_attested(pid, measurement, super::profile_gate::caps(self.install_caps), authority);
         record_namespace(pid, self.namespace_hash);
+        crate::process::mark_tool_namespace(pid, self.tool_namespace);
         if self.system {
             crate::process::core::spawn_tier::mark_system(pid);
         }
@@ -78,6 +81,8 @@ impl Preflighted {
                 installed: crate::process::caps::bits(pid).unwrap_or(0),
                 required: self.required,
                 namespace_hash: self.namespace_hash,
+                tool_namespace: self.tool_namespace,
+                tree: self.tree.is_some(),
                 ipc_peers: self.ipc_peers.clone(),
             };
             copies::record(self.measured, admitted);

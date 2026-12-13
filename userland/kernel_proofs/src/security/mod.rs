@@ -39,6 +39,10 @@ pub mod local_build_rules;
 /// (src/security/local_build/tool_trees.rs, tool_peers.rs).
 pub mod local_build_tools;
 
+/// The workbench rule at the path the kernel names it
+/// (src/security/workbench/rule), which sign_mask.rs reads.
+pub use crate::workbench_rule as workbench;
+
 /// Release roots: who may be asked for one, their table and their kept
 /// list (src/security/dev_roots).
 pub mod release_roots;

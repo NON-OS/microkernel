@@ -6,14 +6,14 @@ booted: every answer below is a host test or a prediction.
 
 ## Unit 3: the tool mark, the parent of a tool, the root of a run
 
-**The tool mark.** [`LocalHold`](../src/process/core/pcb_hold.rs#L32 "LocalHold")
+**The tool mark.** [`LocalHold`](../src/process/core/pcb_hold.rs#L33 "LocalHold")
 gains [`tool`](../src/process/core/pcb_hold.rs#L41 "tool") and
-[`started_by`](../src/process/core/pcb_hold.rs#L43 "started_by")
+[`started_by`](../src/process/core/pcb_hold.rs#L44 "started_by")
 ([`StartedBy`](../src/security/local_build/start_rule.rs#L61 "StartedBy"),
-Caller or Kernel), read by [`tool(pid)`](../src/process/core/tool_mark.rs#L51 "tool")
+Caller or Kernel), read by [`tool(pid)`](../src/process/core/tool_mark.rs#L52 "tool")
 and [`started_by(pid)`](../src/process/core/tool_mark.rs#L57 "started_by")
 in `tool_mark.rs`, false and `None` for a record not live;
-[`inherit_from`](../src/process/core/pcb_hold.rs#L70 "inherit_from") copies
+[`inherit_from`](../src/process/core/pcb_hold.rs#L75 "inherit_from") copies
 both. [`admits`](../src/security/local_build/start_rule.rs#L83 "admits")
 gains its tool column (rule page), its arguments read of the pid asked
 about ([`start_check.rs:34`](../src/security/local_build/start_check.rs#L34 "tool")),
@@ -33,8 +33,8 @@ and a `Start`, by value; `spawn_verified_as` calls it with no tool
 so its callers do not change: of the 163 calls of the verified spawn on
 main, 161 stay as they are, and the two in `tool_capsules/spec.rs` become
 one call of `spawn_verified_start`.
-[`InstallParams`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/params.rs#L29 "InstallParams")
-gains a field [`start`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/params.rs#L56 "start"),
+[`InstallParams`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/params.rs#L30 "InstallParams")
+gains a field [`start`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/params.rs#L57 "start"),
 built in one place ([`verified.rs:101`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L101 "InstallParams")).
 Neither type is `Clone` or `Copy`. The start travels beside the spec,
 which 154 files build (amendment A1).
@@ -100,7 +100,7 @@ starts nothing until unit 8.
 writes, from `params.start`, the root `<tree>/<boot>.<n>`
 ([`run_root`](../src/security/local_build/tool_trees.rs#L67 "run_root")),
 `tool` and `started_by`, after the gate record
-([`install.rs:132`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L132 "record"))
+([`install.rs:131`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L131 "record"))
 and before the pid is queued ([`install.rs:138`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L138 "add_to_run_queue")).
 The boot word is drawn once a boot, at its first tool start
 ([`tool_finish.rs:35`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L35 "BOOT")),

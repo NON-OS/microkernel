@@ -55,6 +55,12 @@ fn main() {
     if mode.as_deref() == Some("local") {
         std::process::exit(local_build::child());
     }
+    if mode.as_deref() == Some("sign") {
+        std::process::exit(local_build::sign_child(false));
+    }
+    if mode.as_deref() == Some("sign-thread") {
+        std::process::exit(local_build::sign_child(true));
+    }
     if mode.as_deref() == Some("flood") {
         std::process::exit(flood::run());
     }

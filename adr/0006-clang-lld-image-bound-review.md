@@ -50,7 +50,7 @@ The dispatch of `MkLocalSign` is at
 as the review says, behind the router match
 [`ops4.rs:62`](../src/syscall/dispatch/router/microkernel_ops/ops4.rs#L62 "MkLocalSign"),
 with no feature gate on either, gated by
-[`mk_trust.rs:34`](../src/syscall/contract/cap_table/mk_trust.rs#L34 "MkLocalSign")
+[`mk_trust.rs:30`](../src/syscall/contract/cap_table/mk_trust.rs#L30 "MkLocalSign")
 alone (routes page). Response: the registry constant gated by
 `nonos-dev-attest`, and the release catalogue check.
 
@@ -67,7 +67,7 @@ and a serial line per tool start.
 ([`bound.rs:25`](../src/userspace/tool_capsules/bound.rs#L25 "check"),
 [`install_status.rs:25`](../src/syscall/caps/checks/install_status.rs#L25 "LocalSign"),
 [`app_install_detail.rs:49`](../src/syscall/microkernel/app_install_detail.rs#L49 "can_local_sign"),
-[`mk_trust.rs:52`](../src/syscall/contract/cap_table/mk_trust.rs#L52 "alone holds LocalSign")).
+[`mk_trust.rs:48`](../src/syscall/contract/cap_table/mk_trust.rs#L48 "A holder of LocalSign")).
 The paths the Terminal passes can no longer move the tool: its root is
 fixed. Correction to the part the review checked as correct: the caller
 check of `MkLocalSign` is

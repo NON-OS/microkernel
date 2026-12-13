@@ -18,6 +18,7 @@ not a claim that it does.
 | [hold](0006-clang-lld-image-bound-plan-hold.md) | unit 4a: the holder kind recorded, the parent rule it adds, the scripted Terminal builds |
 | [hold pin](0006-clang-lld-image-bound-plan-hold-pin.md) | unit 4a: the source pin of the holder token, its files, tests and reverts |
 | [mask](0006-clang-lld-image-bound-plan-mask.md) | unit 4b: the mask of the install words, `tool_namespace`, the `MkLocalSign` refusals |
+| [mask tests](0006-clang-lld-image-bound-plan-mask-tests.md) | unit 4b: its files, tests and reverts, and the booted case of spawn_proof |
 | [entry](0006-clang-lld-image-bound-plan-entry.md) | unit 5: the registry entry of the two tools and its checks |
 | [tree](0006-clang-lld-image-bound-plan-tree.md) | units 6 and 7: the tool trees of vfs and the names check (T1), the tool side of a run |
 | [route](0006-clang-lld-image-bound-plan-route.md) | unit 8: the start a tool makes |

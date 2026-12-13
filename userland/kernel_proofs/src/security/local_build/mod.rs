@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The start rule (src/security/local_build/start_rule.rs), the kind of a
-//! LocalSign holder (holder_kind.rs) and the reader of a file root the rule
+//! LocalSign holder (holder_kind.rs), the mask of the install words
+//! (sign_mask.rs) and the reader of a file root the rule
 //! is asked with (src/process/core/pcb_hold.rs), as the kernel
 //! runs them, at the path the kernel gives the rule, so a mounted call site
 //! names it as the kernel does; the tool trees are named at their kernel
@@ -26,9 +27,16 @@
 pub mod holder_kind;
 #[path = "../../../../../src/process/core/pcb_hold.rs"]
 pub mod pcb_hold;
+#[path = "../../../../../src/security/local_build/sign_mask.rs"]
+pub mod sign_mask;
 #[path = "../../../../../src/security/local_build/start_rule.rs"]
 pub mod start_rule;
 pub use super::local_build_tools::tool_trees;
 
 #[cfg(kani)]
+#[path = "../../../../../src/syscall/microkernel/capability/grant_rule.rs"]
+mod grant_rule;
+#[cfg(kani)]
 mod harness;
+#[cfg(kani)]
+mod mask_harness;

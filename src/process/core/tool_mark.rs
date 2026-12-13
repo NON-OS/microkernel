@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The predicates of a start (pcb_hold.rs), read from the process table. A
-//! pid with no live record answers the stricter way: rooted, no tool, and
-//! started by no one.
+//! pid with no live record answers the stricter way: rooted, no tool,
+//! started by no one, and of a tool namespace.
 
 use alloc::sync::Arc;
 use core::sync::atomic::Ordering;
@@ -63,4 +63,19 @@ pub fn started_by(pid: u32) -> Option<StartedBy> {
 /// thread: a thread holds none (pcb_hold.rs).
 pub fn sign_holder(pid: u32) -> Option<HolderKind> {
     live(pid).and_then(|p| p.hold.holder_kind())
+}
+
+/// Whether the signed namespace of `pid` is that of a tool; true for a pid
+/// with no live record.
+pub fn tool_namespace(pid: u32) -> bool {
+    live(pid).map_or(true, |p| p.hold.tool_namespace.load(Ordering::Acquire))
+}
+
+/// Write whether the signed namespace of `pid` is that of a tool, by each
+/// install path before the pid is queued (preflighted.rs, copy.rs,
+/// local_finish.rs). A pid gone has no record to write.
+pub fn mark_tool_namespace(pid: u32, on: bool) {
+    if let Some(p) = PROCESS_TABLE.find_by_pid(pid) {
+        p.hold.set_tool_namespace(on);
+    }
 }

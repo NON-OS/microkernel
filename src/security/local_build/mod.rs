@@ -30,6 +30,7 @@ pub mod holder_kind;
 mod identity;
 pub mod rules;
 mod sign;
+pub mod sign_mask;
 pub mod start_check;
 pub mod start_rule;
 pub mod tool_peers;

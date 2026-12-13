@@ -21,11 +21,7 @@ use crate::syscall::numbers::SyscallNumber;
 
 /// `launcher` says whether the caller is the desktop shell the kernel
 /// spawned, or a capsule SERVES pairs with a listing.
-pub(super) fn check(
-    caps: &CapabilityToken,
-    number: SyscallNumber,
-    launcher: bool,
-) -> Option<bool> {
+pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber, launcher: bool) -> Option<bool> {
     Some(match number {
         /*
          * Minting a trailer is a trust operation, so it sits with the
@@ -49,8 +45,8 @@ pub(super) fn check(
         /* The right to ask, which is not the right to host. */
         SyscallNumber::MkAppInstall | SyscallNumber::MkAppUninstall => caps.can_app_install(),
         /*
-         * The install role, which alone holds LocalSign, leaves its failed
-         * job line here; the handler lets it do nothing else.
+         * A holder of LocalSign may leave the failed job line of its own pid
+         * here and nothing else; cap_audit lists the holders.
          */
         SyscallNumber::MkAppInstallStatus => caps.can_app_install_status(),
         /*

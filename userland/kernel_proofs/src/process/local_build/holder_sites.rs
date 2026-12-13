@@ -20,6 +20,7 @@
 const INSTANCE: &str = "kernel_core/process_spawn/capsule_spawn/instance/spawn.rs";
 const FINISH: &str = "kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs";
 const HOLD: &str = "process/core/pcb_hold.rs";
+const CAPS: &str = "kernel_core/process_spawn/capsule_spawn/runner/install/install_caps.rs";
 const INSTALL: &str = "userspace/capsule_linux/install.rs";
 const ROLE: &str = "userspace/capsule_linux/role_spawn.rs";
 const PROOF: &str = "userspace/capsule_spawn_proof/spawn.rs";
@@ -27,8 +28,9 @@ const TERMINAL: &str = "userspace/capsule_terminal/spawn.rs";
 
 /// Each file that may name `LocalSignHolder`, and the times it names
 /// `linux_install`, `terminal` and `spawn_proof` outside a comment line.
-pub(super) const ALLOWED: [(&str, [usize; 3]); 9] = [
+pub(super) const ALLOWED: [(&str, [usize; 3]); 10] = [
     (INSTANCE, [0, 0, 0]),
+    (CAPS, [0, 0, 0]),
     ("kernel_core/process_spawn/capsule_spawn/runner/start.rs", [0, 0, 0]),
     (HOLD, [0, 0, 0]),
     ("security/local_build/holder_kind.rs", [0, 0, 0]),
@@ -40,7 +42,7 @@ pub(super) const ALLOWED: [(&str, [usize; 3]); 9] = [
 ];
 
 /// Every line of src/ that hands a holder on, or a kind of one, by file.
-pub(super) const SITES: [(&str, &str); 27] = [
+pub(super) const SITES: [(&str, &str); 30] = [
     ("kernel_core/process_spawn/capsule_spawn/instance/mod.rs", "pub(crate) use spawn::spawn_next_held;"),
     (INSTANCE, "(Start { tool: None, holder }, crate::process::stdio_route::Routes::DEFAULT);"),
     (INSTANCE, "holder: Option<LocalSignHolder>,"),
@@ -49,6 +51,9 @@ pub(super) const SITES: [(&str, &str); 27] = [
     ("kernel_core/process_spawn/capsule_spawn/mod.rs", "pub(crate) use instance::spawn_next_held;"),
     (FINISH, "if let Some(holder) = &start.holder {"),
     (FINISH, "p.hold.record_holder(holder);"),
+    (CAPS, "let kind = mask.holder.map(|h| h.kind());"),
+    ("kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs", "holder: None,"),
+    ("kernel_core/process_spawn/capsule_spawn/runner/install/params.rs", "holder: self.start.holder.as_ref(),"),
     ("kernel_core/process_spawn/capsule_spawn/runner/verified.rs", "Start { tool: None, holder: None },"),
     (HOLD, "*self.sign_holder.lock() = Some(HeldSign { kind: holder.kind() });"),
     (HOLD, "pub(crate) fn record_holder(&self, holder: &LocalSignHolder) {"),

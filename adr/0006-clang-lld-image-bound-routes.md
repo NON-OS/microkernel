@@ -93,7 +93,7 @@ function that makes the install caps:
   asks it for `os.exec`
   ([`Capsule.mk:25`](../userland/capsule_js/Capsule.mk#L25 "CAPSULE_OPTIONAL_CAPS")).
 
-[`sys_local_sign`](../src/syscall/microkernel/local_sign.rs#L25 "sys_local_sign")
+[`sys_local_sign`](../src/syscall/microkernel/local_sign.rs#L27 "sys_local_sign")
 refuses EPERM, before it hashes, a caller that is rooted, that carries
 `tool_namespace`, or that has no live record. The number reaches it by
 one chain behind the one capability check of every call
