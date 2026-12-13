@@ -93,7 +93,9 @@ and what 0.9.2 does flow by flow is in
   `pool_spend_check.rs`). **Insert pending** proves queued notes of this
   account into the tree the same way. A proof survives leaving the screen
   and its call is reviewed when the Shield is next up (`pool_place.rs`).
-  The pool takes no fee. No network names the pool yet.
+  The pool takes no fee. Ethereum mainnet names the pool:
+  `0x266F9E0225530F2069c2BeF4F217DEF6f54d154C`, read from block 26,620,440,
+  the block of its first deployment transaction.
 - **Network route.** Every request opens a `Link` on
   `nonos_route_link::Route::for_wallet`, over Nym (`net.socks5`) or Tor
   (`net.anon`) with the host name unresolved, never Direct: a Direct choice

@@ -57,7 +57,10 @@ pub const MAINNET: Chain = Chain {
     usdc: hex20("a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"),
     staking: Some(hex20("a94d6009790ba13597a1e1b7cf4e1531ea513613")),
     shield: false,
-    pool: None,
+    pool: Some(PoolAt {
+        address: hex20("266f9e0225530f2069c2bef4f217def6f54d154c"),
+        from_block: 26_620_440,
+    }),
     explorer: "etherscan.io",
     connected: "connected to Ethereum mainnet",
 };

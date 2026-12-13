@@ -18,9 +18,9 @@
 
 use super::*;
 
-/* Said by every shield step asked off the one network the pool runs on. */
-pub const ELSEWHERE: &str = "The shield pool is not deployed on Ethereum mainnet. It runs on \
-     Sepolia: switch there to use it.";
+/* Said by every step of NOX Shield asked off the one network it runs on. */
+pub const ELSEWHERE: &str = "This step belongs to NOX Shield, which runs on Sepolia. On \
+     Ethereum mainnet the Shield screen works with the shielded pool instead.";
 
 /* An open is a few file writes and under a second of key derivation, even
  * on an emulated machine. Past this it is stuck, not slow. */
