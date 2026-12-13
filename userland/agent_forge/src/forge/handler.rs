@@ -35,11 +35,13 @@ pub fn fresh(changes: &[Change]) -> String {
             out.push_str(&format!(
                 "\nIn {}, line {line}: the server makes a new {class} for each request, so \
                  what its __init__ sets ({}) starts again on every request, and what one \
-                 request stores the next does not see. Keep that data in one object made \
-                 where the server starts, such as an attribute of the server or a module \
-                 level value.\n",
+                 request stores the next does not see. Keep that data on the one server: \
+                 where the server is made, set it there once, as server.{first} = ..., and \
+                 in the methods of {class} read and change self.server.{first}, since \
+                 self.server is that same server for every request.\n",
                 c.path,
-                kept.join(", ")
+                kept.join(", "),
+                first = kept[0].trim_start_matches("self.")
             ));
         }
     }

@@ -47,8 +47,10 @@ fn a_handler_that_keeps_data_in_its_init_is_named() {
         "\nIn src/shortener/server.py, line 5: the server makes a new \
          URLShortenerRequestHandler for each request, so what its __init__ sets \
          (self.urls, self.auto_code) starts again on every request, and what one request \
-         stores the next does not see. Keep that data in one object made where the server \
-         starts, such as an attribute of the server or a module level value.\n"
+         stores the next does not see. Keep that data on the one server: where the server \
+         is made, set it there once, as server.urls = ..., and in the methods of \
+         URLShortenerRequestHandler read and change self.server.urls, since self.server is \
+         that same server for every request.\n"
     );
     let told =
         red(&[file("src/shortener/server.py", SHORTENER)], &Applied::default(), "", "", None);
