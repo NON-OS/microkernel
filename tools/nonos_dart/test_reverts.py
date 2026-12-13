@@ -13,7 +13,7 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Twelve refusals of the check, each held by a test: the code of each is
+"""Twenty-three refusals of the check, of agree.py and of sdk.py, each held by a test: the code of each is
 undone here (one change at a time), and the test that holds it must then
 fail. The other refusals are held by their tests alone."""
 
@@ -24,6 +24,7 @@ import unittest
 
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEPS, READS, CHECK = "nonos_dart.test_deps.", "nonos_dart.test_reads.Reads.", "nonos_dart.test_check.Problems."
+AGREE, SDK = "nonos_dart.test_agree.Problems.", "nonos_dart.test_sdk.Sdk."
 # (module, old text, new text, the test that must then fail)
 REVERTS = (
     ("nonos_dart.deps", "if not sep or len(rev) != 40", "if False and len(rev) != 40",
@@ -47,6 +48,23 @@ REVERTS = (
     ("nonos_dart.check", 'if got != sdk["hash"]:', "if False:", CHECK + "test_the_tree_must_be_the_pinned_one"),
     ("nonos_dart.pins", 'if paths.count(".") != 1:', "if False:",
      "nonos_dart.test_check.Form.test_each_part_is_held"),
+    ("nonos_dart.agree", "elif held != [want]:", "elif want not in held:",
+     AGREE + "test_two_versions_in_the_runtime_are_refused"),
+    ("nonos_dart.agree", "if want is None:", "if False:", AGREE + "test_no_printed_version_is_refused"),
+    ("nonos_dart.agree", '(found.encode() + b"\\0") not in runtime', "False",
+     AGREE + "test_a_snapshot_hash_the_runtime_lacks_is_refused"),
+    ("nonos_dart.agree", "if f not in features:", "if False:", AGREE + "test_compressed_pointers_are_refused"),
+    ("nonos_dart.agree", 'FEATURES = ("product", ', "FEATURES = (", AGREE + "test_a_debug_snapshot_is_refused"),
+    ("nonos_dart.agree", 'if not re.fullmatch(r"[0-9a-f]{32}", found) or ', "if ",
+     AGREE + "test_a_snapshot_hash_not_of_32_hex_digits_is_refused"),
+    ("nonos_dart.sdk", "if got != want:", "if False:", SDK + "test_a_zip_of_another_sha256_is_refused"),
+    ("nonos_dart.sdk", "if stat.S_ISLNK(mode):", "if False:", SDK + "test_a_link_is_refused"),
+    ("nonos_dart.sdk", "if not dest.startswith(root + os.sep):", "if False:",
+     SDK + "test_a_name_outside_the_sdk_is_refused"),
+    ("nonos_dart.sdk", "if os.path.lexists(home):", "if False:",
+     SDK + "test_an_sdk_not_unpacked_from_the_pin_is_refused"),
+    ("nonos_dart.sdk", "os.chmod(dest, stat.S_IMODE(mode) or 0o644)", "pass",
+     SDK + "test_the_pinned_zip_is_unpacked_with_its_modes_and_kept"),
 )
 # Runs TEST with MODULE changed: the new code is run over the module, and
 # every module holding a function of the old one by name takes the new.

@@ -65,7 +65,7 @@ The `deny.toml` policy, for the kernel crate:
 | [flake.lock](../../flake.lock) | the three flake inputs by commit and NAR hash |
 | [tools/nix/sources.txt](../../tools/nix/sources.txt) | 47 sources and toolchain releases by URL and hash |
 | [tools/nix/git-sources.json](../../tools/nix/git-sources.json) | every git dependency other than STARKs by tree hash |
-| [tools/nix/dart-sources.json](../../tools/nix/dart-sources.json) | the sources of the Dart VM AOT runtime by commit and tree hash, and the prebuilt Dart SDK zip by sha256; no build reads them yet ([the Dart page](../proposals/native-runtimes-dart.md)) |
+| [tools/nix/dart-sources.json](../../tools/nix/dart-sources.json) | the sources of the Dart VM AOT runtime by commit and tree hash, and the prebuilt Dart SDK zip by sha256; read by [tools/nix/dart-runtime.nix](../../tools/nix/dart-runtime.nix), the build of the Dart runtime and dart-hello ([the Dart page](../proposals/native-runtimes-dart.md)) |
 | [tools/nix/inputs.json](../../tools/nix/inputs.json) | the files each cargo build reads |
 | [tools/nix/capsules.json](../../tools/nix/capsules.json) and [store.json](../../tools/nix/store.json) | every capsule and every entry of the [package store](../overview/glossary-linux-personality.md#package-store), as make declares them |
 | `nonos-build.json` in `result/` | every artifact of one build by sha256, with the resolved configuration |

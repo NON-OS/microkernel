@@ -21,6 +21,14 @@
     python3 -m nonos_dart verify [--zip] fetch each pin, hold it to its hash
     python3 -m nonos_dart self-test      the check over fake_tree, as it is
                                          and with one pin left out
+    python3 -m nonos_dart agree VERSION RUNTIME SNAPSHOT
+                                         the runtime and a snapshot of one
+                                         release (agree.py): VERSION holds
+                                         what gen_snapshot --version printed
+    python3 -m nonos_dart sdk OUT [--from ZIP]
+                                         the pinned SDK zip (fetched, or ZIP)
+                                         held to its sha256 and unpacked to
+                                         OUT/dart-sdk, whose path is printed
 
 Fetches go to --work (default target/dart-src), one new directory each."""
 
@@ -30,7 +38,7 @@ import shutil
 import sys
 import tempfile
 
-from . import check, fake_tree, fetch, pins as pinlib
+from . import agree, check, fake_tree, fetch, pins as pinlib, sdk as sdkzip
 
 
 def self_test():
@@ -69,21 +77,36 @@ def verify(pins, work, zip_):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="nonos_dart", description=__doc__.split("\n\n")[0])
-    ap.add_argument("command", choices=("check", "verify", "self-test"))
-    ap.add_argument("tree", nargs="?")
+    ap.add_argument("command", choices=("check", "verify", "self-test", "agree", "sdk"))
+    ap.add_argument("paths", nargs="*", help="TREE for check; VERSION RUNTIME SNAPSHOT for agree; OUT for sdk")
     ap.add_argument("--zip", action="store_true", help="verify the prebuilt SDK zip too")
+    ap.add_argument("--from", dest="from_zip", help="sdk: the zip to hold to the pin, not fetched")
     ap.add_argument("--work", default="target/dart-src")
     a = ap.parse_args(argv)
     if a.command == "self-test":
         bad = self_test()
+    elif a.command == "agree":
+        if len(a.paths) != 3:
+            ap.error("agree takes VERSION RUNTIME SNAPSHOT")
+        texts, bad = agree.read(a.paths)
+        bad = bad or agree.problems(*texts)
+    elif a.command == "sdk":
+        if len(a.paths) != 1:
+            ap.error("sdk takes OUT")
+        home, bad = sdkzip.held(a.paths[0], a.work, a.from_zip)
+        if home:
+            print(home)
+            return 0
     elif a.command == "verify":
         bad = verify(pinlib.load(), a.work, a.zip)
     else:
+        if len(a.paths) > 1:
+            ap.error("check takes at most one TREE")
         pins = pinlib.load()
         sdk = pinlib.by_path(pins)["."]
-        tree = a.tree or fetched(a.work, sdk["url"], sdk["commit"])
+        tree = a.paths[0] if a.paths else fetched(a.work, sdk["url"], sdk["commit"])
         bad = check.check_tree(pins, tree, fetch.nar_hash)
-        if not a.tree:
+        if not a.paths:
             shutil.rmtree(os.path.dirname(tree))
     for line in bad:
         print(f"nonos_dart: {line}", file=sys.stderr)
