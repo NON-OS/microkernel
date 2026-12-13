@@ -80,3 +80,18 @@ fn a_module_that_has_the_name_or_none_that_defines_it_says_nothing() {
     let gone = Change { path: "src/calc/__init__.py".into(), before: None, after: None };
     assert!(!told(&[gone, file("src/calc/lexer.py", LEXER)], SAID).contains("neither defines"));
 }
+
+#[test]
+fn a_name_no_written_file_defines_is_asked_for_in_its_module() {
+    let server = "import http.server\n\nclass NotesServer:\n    pass\n";
+    let said = "E   ImportError: cannot import name 'start_server' from 'notes.server' \
+                (/tmp/wt/src/notes/server.py)";
+    let note = "src/notes/server.py neither defines nor imports start_server, and no file the \
+                attempt wrote defines it, so `from notes.server import start_server` finds none. \
+                Define start_server at the top level of src/notes/server.py, as the project asks.";
+    let got = told(&[file("src/notes/server.py", server)], said);
+    assert_eq!(got.matches(note).count(), 1, "{got}");
+    let inside = "class Box:\n    def start_server(port=0):\n        pass\n";
+    let changes = [file("src/notes/server.py", server), file("src/notes/box.py", inside)];
+    assert!(!told(&changes, said).contains("no file the attempt wrote"), "defined, if indented");
+}
