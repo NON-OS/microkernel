@@ -44,7 +44,7 @@ theorem close_len (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (base 
     · rw [if_neg (fun hc => hc.2 h0)]
     · rfl
   have hreach : Reached P kd (absI kd base h.tables h.ipc h.clock) h.tables h.clock pid.val :=
-    ⟨_, Steps.refl _, rfl, hacts, (cancelGone_self J).symm, rfl⟩
+    ⟨_, DelChain.refl _, rfl, hacts, (cancelGone_self J).symm, rfl⟩
   obtain ⟨R, eR, o1, o2, o3, o4, o5, o6, o7, G', sr, hl', hcells, hr⟩ := WP.spec_imp_exists
     (close_loop_spec P kd (absI kd base h.tables h.ipc h.clock) h pid (UScalar.cast .Usize pid)
       (cast_u32_usize pid) h64 h 1#usize rfl (rows_refl _) G hlv (by simp) (by simp) hem

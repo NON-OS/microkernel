@@ -13,7 +13,7 @@ extracted `close_loop` of `src/capabilities/core/life.rs`.
 `close_loop_spec`: walking the slots of table `pid` from slot 1, the loop
 empties every slot, each occupied one through a `Step.delete`
 (`step_delete`), keeps the tables `Good` and the table live, and leaves
-every other part of `Held` as it was. The chain of steps is `Steps`; the
+every other part of `Held` as it was. The chain is a `DelChain` of `.delete`; the
 state it ends in agrees with the tables and clock the loop leaves
 (`Reached`), and a running thread still acts on the table there, as the
 next Delete needs. Premise: the clock has room for one tick per slot
@@ -22,6 +22,7 @@ never runs (`delete_succeeds`).
 -/
 
 import NonosExtraction.CapCoreCloseRefinement
+import NonosExtraction.CapCoreDelChainDefRefinement
 
 open Aeneas Aeneas.Std Result ControlFlow
 open nonos_m_capabilities_core_step
@@ -29,11 +30,6 @@ open nonos_m_capabilities_core_step
 set_option linter.hashCommand false
 set_option linter.unusedSimpArgs false
 namespace NonosExtraction.CapCoreView
-
-/-- Zero or more specification steps. -/
-inductive Steps (P : Formal.Cap.Plat) : Formal.Cap.St → Formal.Cap.St → Prop
-  | refl (s : Formal.Cap.St) : Steps P s s
-  | tail {a b c : Formal.Cap.St} : Steps P a b → Formal.Cap.Step P b c → Steps P a c
 
 /-- `s` is `s0` but for its tables, clock and IPC state. -/
 def SameBut (s0 s : Formal.Cap.St) : Prop :=
@@ -44,7 +40,7 @@ def SameBut (s0 s : Formal.Cap.St) : Prop :=
     still acts on table `pid`. -/
 def Reached (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (s0 : Formal.Cap.St)
     (t : Tables) (clock : Std.U64) (pid : Nat) : Prop :=
-  ∃ s, Steps P s0 s ∧ abs kd s t clock = s ∧ Formal.Cap.Acts s pid ∧
+  ∃ s, DelChain P pid s0 s ∧ abs kd s t clock = s ∧ Formal.Cap.Acts s pid ∧
     s.ipc = Formal.Cap.cancelGone s s0.ipc ∧
     SameBut s0 s
 
@@ -165,7 +161,7 @@ theorem close_loop_spec (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) 
         simp [hres, core.result.Result.is_err]
         simp [hres', core.result.Result.is_err]
         step*
-        have hst := (v_post6 rfl).step
+        have hst := v_post6 rfl
         have hl3 : liveB s1 pid = true := by
           have ho := okB_of_cell (t := h2.tables) (x := ⟨pid, UScalar.cast .U32 sl⟩) (by rw [hcell]; simp)
           have ho' : okB s1 pid (UScalar.cast .U32 sl) = true := by rw [v_post5]; exact ho
@@ -186,11 +182,12 @@ theorem close_loop_spec (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) 
             show Option.map _ (cell h2.tables ⟨pid, hd⟩) = none
             rw [h0]; rfl
         · have e0 : abs kd (abs kd s h2.tables h2.clock) h2.tables h2.clock = s := habs
-          have hst' : Formal.Cap.Step P (abs kd (abs kd s h2.tables h2.clock) h2.tables h2.clock)
+          have hst' : Formal.Cap.StepAs P (abs kd (abs kd s h2.tables h2.clock) h2.tables h2.clock)
               (Formal.Cap.cancelled (abs kd (abs kd s h2.tables h2.clock) h2.tables h2.clock)
-                (abs kd (abs kd s h2.tables h2.clock) s1 i4)) := hst
+                (abs kd (abs kd s h2.tables h2.clock) s1 i4))
+              (.delete pid.val (UScalar.cast .U32 sl).val) := hst
           rw [e0] at hst'
-          refine ⟨_, Steps.tail hsteps hst', abs_cancelled_self kd _ _ _ _, ?_, ?_, ?_⟩
+          refine ⟨_, DelChain.tail _ hsteps hst', abs_cancelled_self kd _ _ _ _, ?_, ?_, ?_⟩
           · have ha := acts_cancelled kd (abs kd s h2.tables h2.clock) h2.tables s1 h2.clock i4 pid.val
               (by rw [e0]; exact hacts) (liveN_of_liveB hl3)
             rw [e0] at ha; exact ha

@@ -129,9 +129,9 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   The leader leaving while threads remain refines the separate step
   `Step.threadLeaveLeader` (`leave_leader_refines`), which keeps the table
   live for them. `close` refines `exit` (`CapCoreCloseExitRefinement.lean`,
-  `close_refines`): its Delete loop is a chain of `Step.delete`
-  (`close_loop_spec`), and what it writes after is `exitPost` of the state
-  the chain reached, read with `closeBase`, under `IpcInv` of the start and
+  `close_refines`): its Delete loop is a chain of `.delete p` steps
+  (`DelChain`, `close_loop_spec`), then one `.exit p` step to `exitPost`
+  of the state reached, read with `closeBase`, under `IpcInv` of the start and
   the named shape premises. `delete_succeeds` makes `close` spent-clock
   fallback (reparent and clear by hand) unreachable while
   clock + slots ≤ u64::MAX, so it is dead code in every state the theorem
