@@ -21,10 +21,19 @@
 //! to hand back). Only a test that hung is read: the dump of its threads
 //! must hold a frame of a written file, called by a frame of a test, that is
 //! not reading, as a client waiting for its reply is (`unended`). The files
-//! of the coder are read as text, never run.
+//! of the coder are read as text, never run. A function held at the head
+//! of a `with` block of an executor is told why: the end of that block
+//! waits for each task started in it (the same project, attempts two, four
+//! and six of a later run, each told only to return).
 
 use super::unended::{frame, written};
 use crate::tree::Change;
+
+/// Why a function held at the head of a `with` block of an executor never
+/// returns.
+const POOLED: &str = " The end of a with block of an executor waits for each task started \
+                      in it, so it never ends while the server runs: start the server in \
+                      threading.Thread(target=..., daemon=True), in no with block.";
 
 const READS: [&str; 4] = ["readline(", "recv(", "read(", "accept("];
 
@@ -46,8 +55,9 @@ pub fn unreturned(changes: &[Change], report: &str) -> String {
         let note = format!(
             "\nThe test hung in its call to {function} (tests/{test}, line {at}): {function} \
              never returned, and was still at {}, line {n}: `{code}`. {function} must return to \
-             the test: run what goes on in a thread it starts, and return.\n",
-            c.path
+             the test: run what goes on in a thread it starts, and return.{}\n",
+            c.path,
+            if code.contains("Executor(") { POOLED } else { "" }
         );
         if !out.contains(&note) {
             out.push_str(&note);
