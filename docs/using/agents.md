@@ -56,7 +56,7 @@ forge seal <project>                     the seal root: the hash of exactly thes
 
 ```
 forge run <project> <run> --approve <seal root> --approver <your key> \
-      --models <models file> --server <llama-server> [--tools <dirs>] [--repo <repo>]
+      --models <models file> --server <llama-server> [--tools <dirs>] [--repo <repo>] [--city <folder>]
 ```
 
 - A planner (DeepSeek by default) splits the project into tasks: the task graph of `abi/task_graph.md`, which is refused if any task could write a sealed test.
@@ -69,6 +69,7 @@ forge run <project> <run> --approve <seal root> --approver <your key> \
 - Each run keeps `models.lock` in its folder: for each role, the name of the model, its engine (llama or tide), and the SHA-256 of its file and of any LoRA adapter. A run resumed with other models than those is refused.
 - When every task has merged, the project ships: `package/` holds the tree and a manifest naming the graph, the seal root, the tree and the logs by their hashes. `package/RECEIPT_LINKS.json` holds what the run knows of its receipt chain (`abi/receipt_chain.md`): link 1, the tests you approved; link 2, the tree; and link 6, every sealed test run once more on that tree, with the event log that covers the run.
 - With `--machine <id> --release <imageId> --attestation <n> --chain <id> [--bond <address>]`, the ship is also asserted by your bonded machine: a RECEIPT Statement (`abi/NOX_WORK_V1.md` section 4) whose body is the package hash, signed by the keyring with the machine operator key (`--operator <key file>` on the host), in `package/RECEIPT.json`. If the keyring will not sign, the run does not ship.
+- With `--city <folder>` (`/home/.city` on NØNOS), a run that ships also keeps its whole `log.nevl` in that folder as `<package hash>.nevl`, for the city to replay (`userland/capsule_city/src/city/recordings.rs`). A file of that name already there is left as it was, and a log over 64 MiB, the most the city opens, is refused rather than cut; either way the run has shipped and says what became of its log (`userland/agent_forge/src/forge/city.rs`, `userland/agent_forge_proofs/src/tests/city_tests.rs`).
 
 Naming the reviewer `sealed` (`--reviewer sealed`) makes the sealed tests the only judge: no model reviews, and a change whose sealed tests pass merges. That is how a proof is built, where the Lean check is the review.
 

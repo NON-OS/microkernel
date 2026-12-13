@@ -62,6 +62,9 @@ pub struct Config {
     /// The model files of this build as `models.lock` keeps them; a run
     /// left unfinished goes on only with the files it was made with.
     pub pins: Option<String>,
+    /// The folder a shipped run keeps its log in for the city; none, and the
+    /// log stays only in the run folder.
+    pub city: Option<PathBuf>,
 }
 
 impl Config {
@@ -85,6 +88,7 @@ impl Config {
             machine: None,
             say: None,
             pins: None,
+            city: None,
         }
     }
 

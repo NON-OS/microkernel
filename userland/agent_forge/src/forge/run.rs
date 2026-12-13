@@ -26,6 +26,7 @@ use agent_graph::state::State;
 use agent_graph::PROJECT;
 
 use super::allowances::revoke_all;
+use super::city::offer;
 use super::config::Config;
 use super::error::ForgeError;
 use super::feed_run::begun;
@@ -109,10 +110,12 @@ pub(super) fn finish<E: Engine>(
     revoke_all(w.keyring, w.cfg, &w.agents)?;
     let tasks = w.graph.tasks.len();
     let merged = w.rec.project().runs.iter().filter(|r| r.state == State::Merged).count();
-    if merged == tasks && w.rec.project().status() == Status::Running {
-        ship(&mut w)?;
-    }
+    let ready = merged == tasks && w.rec.project().status() == Status::Running;
+    let package = if ready { Some(ship(&mut w)?) } else { None };
     w.rec.close()?;
     let shipped = w.rec.project().status() == Status::Shipped;
+    if let (true, Some(package)) = (shipped, package) {
+        offer(w.cfg, &w.dir, package);
+    }
     Ok(Outcome { shipped, tasks, merged, planner_tokens, planned })
 }
