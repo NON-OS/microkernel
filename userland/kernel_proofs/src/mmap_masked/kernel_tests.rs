@@ -41,7 +41,7 @@ fn the_kernels_window_opens_only_a_masked_cpu_and_masks_it_again() {
     let at = k.find("fnwindow(&mutself){").expect("the kernel's window");
     let window = &k[at..at + k[at..].find("fnallocate").unwrap()];
     assert!(window.contains("super::window::take_pending_interrupts();"));
-    let at = k.find("pub(super)fntake_pending_interrupts(){").expect("the shared window");
+    let at = k.find("pub(insuper::super)fntake_pending_interrupts(){").expect("the shared window");
     let body = &k[at..];
     assert!(
         body.contains("ifcrate::arch::cpu::interrupts_enabled(){return;}"),

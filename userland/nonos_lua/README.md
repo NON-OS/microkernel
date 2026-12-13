@@ -96,7 +96,7 @@ way (`test/rules.h`), and the records of the suite stay the same under it:
   that NONOS does not serve: a Lua program that measures with `os.clock`
   reads a constant.
 - A mapping of a file: `mmap` answers ENODEV unless the mapping is anonymous
-  ([`userland/nonos_musl/overlay/src/nonos/map.c:76`](../nonos_musl/overlay/src/nonos/map.c#L76 "nothing maps a file")).
+  ([`userland/nonos_musl/overlay/src/nonos/map.c:75`](../nonos_musl/overlay/src/nonos/map.c#L75 "nothing maps a file")).
   The C library maps `/etc/localtime` for `os.date` and `os.time`; refused,
   it keeps UTC.
 - `mremap` answers ENOSYS

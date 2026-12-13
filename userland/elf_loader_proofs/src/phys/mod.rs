@@ -11,6 +11,10 @@ mod frames;
 mod leaves;
 mod machine;
 
-pub use frames::{map_page_in_asid, map_page_fresh_in_asid, allocate_frame, deallocate_frame, orphans, in_use, with_page_in_asid, take};
-pub use leaves::{map, perms, translations, frame, frame_addr, translate_in_asid, page_in_asid};
-pub use machine::{PAGE, set_free_beyond, total_free_frames, boot};
+pub use frames::{
+    allocate_frame, deallocate_frame, in_use, map_page_fresh_in_asid, map_page_in_asid, orphans,
+    take, with_page_in_asid,
+};
+pub use leaves::{frame, frame_addr, map, page_in_asid, perms, translate_in_asid, translations};
+pub use leaves::{note_relro_in_asid, refuse_relro, relro_in_asid};
+pub use machine::{boot, set_free_beyond, total_free_frames, PAGE};

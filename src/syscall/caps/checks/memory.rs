@@ -25,4 +25,9 @@ impl CapabilityToken {
     pub fn can_deallocate_memory(&self) -> bool {
         self.grants(Capability::Memory) && self.is_valid()
     }
+    /// MkMprotect changes only pages of the caller, as MkMunmap frees them.
+    #[inline]
+    pub fn can_protect_memory(&self) -> bool {
+        self.grants(Capability::Memory) && self.is_valid()
+    }
 }

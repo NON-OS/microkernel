@@ -3,7 +3,9 @@
  * thread frees its own stack by MkMunmap straight (__unmapself.s). It
  * forgets them first (__nonos_map_forget), and a later map the kernel
  * gives at that address drops any it still kept, so a kept range never
- * speaks for memory that is no longer mapped or is mapped anew.
+ * speaks for memory that is no longer mapped or is mapped anew. Nor for
+ * pages an mprotect changed in part before the kernel answered ENOMEM
+ * (protect.c): they are marked kept, so MAP_FIXED maps them afresh.
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -37,8 +39,21 @@ int map_fixed_stale_dropped(void)
 	long q = mm(0, 2, RW, ANON);
 	CHECK(q == p, "the fake gave %ld, not the free range %ld", q, p);
 	memset((void *)q, 0x5c, 2 * PG);
-	/* q is written: mprotect may not change it to read. */
-	CHECK(protect_pages(q, 2, PROT_READ) == -ENOSYS, "mprotect took q for the PROT_NONE range it replaced");
+	/* q is written: execute is not mapped afresh over it, as over PROT_NONE. */
+	CHECK(protect_pages(q, 2, PROT_READ | PROT_EXEC) == -EACCES, "mprotect took q for the PROT_NONE range it replaced");
 	CHECK(pages_hold(q, 2, 0x5c), "the contents of q are gone");
+	return 0;
+}
+
+int map_protect_part(void)
+{
+	fake_arena_start();
+	long p = mm(0, 2, RW, ANON);
+	fake_protect_part_next(1);
+	CHECK(protect_pages(p, 2, PROT_READ) == -ENOMEM, "the kernel stopped after the first page");
+	CHECK(fake_page_at(page_of(p)).prot == PROT_READ && fake_page_at(page_of(p) + 1).prot == RW, "the part");
+	/* The first page is read only now: zeroed in place, it would fault. */
+	CHECK(mm(p, 2, RW, ANON | MAP_FIXED) == p && fake_unmaps() == 1, "MAP_FIXED did not map afresh");
+	CHECK(fake_page_at(page_of(p)).prot == RW && fake_page_at(page_of(p)).fresh == 2, "the first page");
 	return 0;
 }

@@ -31,6 +31,7 @@ mod window;
 pub(super) use any_mapped::any_mapped;
 pub(super) use map_fresh::map_fresh;
 pub(super) use release_va::{cuts_guarded, release_va};
-pub(super) use reserve_va::{reserve_fixed, reserve_va, reserve_va_guarded};
+pub(super) use reserve_va::{own_asid, reserve_fixed, reserve_va, reserve_va_guarded};
 pub(super) use rollback_mapped_pages::rollback_mapped_pages;
 pub(super) use unmap_range::unmap_range;
+pub(super) use window::{before_page, take_pending_interrupts};

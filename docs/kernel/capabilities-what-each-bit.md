@@ -19,7 +19,7 @@ holds `Admin`.
 | 1 | `IO` | Nothing. The kernel list marks it as enforcing nothing. |
 | 2 | `Network` | Reaching the network services, and `MkSendConsentTake`. Removed on offline boots. A holder is refused `MkAttestDoc`. |
 | 3 | `IPC` | The eight IPC calls, `MkThreadSpawn`, `MkWait`, `MkKill`, `MkJob`, `MkProcOutput`, `MkProcError`, `MkProcInput`, `MkStdinRead`, `MkStdoutWrite`, `MkStderrWrite`, `MkPrivateWrite`, `MkToolRun`, `MkTtySet`. |
-| 4 | `Memory` | `MkMmap`, `MkMunmap`. |
+| 4 | `Memory` | `MkMmap`, `MkMunmap`, `MkMprotect`. |
 | 5 | `Crypto` | The 12 crypto calls, `CRND` to `CMKY`. |
 | 6 | `FileSystem` | `MkDataStat`, `MkDataRead`; with `StoreWrite`, `MkDataImport`, `MkDataPassphrase` and `MkDataHandover`. |
 | 7 | `Hardware` | Nothing. The kernel list marks it as enforcing nothing. |

@@ -65,8 +65,11 @@ hello program with the pinned `ilc` and links it with `nonos-cc`:
 parts linked with the stock musl print the expected lines on Linux. The
 call probe, with the clone and mprotect rules of
 [`rules_library.h`](../../userland/nonos_lua/test/rules_library.h), and
-the cases of the C library give the gaps N4 answers. The probe predicts
-exit code 255 and no output.
+the cases of the C library give the gaps N4 answers. The probe predicted
+exit code 255 and no output before MkMprotect; with the `mprotect` of the
+program image let through it predicted the expected lines and exit 0,
+which is what the rule as it now stands answers. It has not been run
+again with that rule.
 
 No source of the VMR of 10.0.16 is pinned: `releases.json` names none,
 and the nixpkgs of `flake.lock` pins the VMR of 10.0.12 (tag `v10.0.112`),
@@ -80,74 +83,97 @@ Each call site is read from the line tables of the release objects
 
 | Gap | Call site | Answer on NONOS |
 |---|---|---|
-| the GS cookie | `InitGSCookie`, `nativeaot/Runtime/startup.cpp:202` and 219: `mprotect` of the page of `__security_cookie` (`.rodata`, the first, read-only `PT_LOAD` of the program image) to `PROT_READ \| PROT_WRITE`, then back to `PROT_READ` | `ENOSYS`: no NONOS call changes the protection of a live page ([`map.c:118`](../../userland/nonos_musl/overlay/src/nonos/map.c#L118 "NONOS has no call that changes a live mapping")); the runtime does not start (exit code 255). Answered by the kernel call below, a design for review; a runtime built in N2 can also keep the cookie in writable data |
+| the GS cookie | `InitGSCookie`, `nativeaot/Runtime/startup.cpp:202` and 219: `mprotect` of the page of `__security_cookie` (`.rodata`, the first, read-only `PT_LOAD` of the program image) to `PROT_READ \| PROT_WRITE`, then back to `PROT_READ` | MkMprotect changes it in place ([`mprotect.rs:34`](../../src/syscall/microkernel/memory/mprotect.rs#L34 "sys_mprotect")): the page does not run and no execute is asked, so both calls are 0. The probe rule follows it (`rules_library.h`), and the run recorded with this call let through printed every line of `hello.expected` and exited 0; the probe was not run again with the rule as it now stands |
 | `membarrier` | `CanFlushUsingMembarrier`, `gc/unix/gcenv.unix.cpp:161` to 166 | `ENOSYS` for every command, `QUERY` too, as a kernel built without it ([`sys.c:725`](../../userland/nonos_musl/overlay/src/nonos/sys.c#L725 "SYS_membarrier")); .NET reads it as no barrier call and takes its fallback |
-| the fallback barrier | `FlushProcessWriteBuffers`, `gc/unix/gcenv.unix.cpp:462` and 469: the helper page made read-write, then `PROT_NONE` | the first asks the protection the page has and is 0, as on Linux ([`map.c:120`](../../userland/nonos_musl/overlay/src/nonos/map.c#L120 "old == prot")); the second is `ENOSYS`, unchecked by the release build, so on more than one core the barrier is lost. Answered by the same kernel call |
+| the fallback barrier | `FlushProcessWriteBuffers`, `gc/unix/gcenv.unix.cpp:462` and 469: the helper page made read-write, then `PROT_NONE` | both are 0: MkMprotect changes the page in place and ends with one TLB round over the CPUs that run the address space ([`span_reprotect_in_asid.rs:64`](../../src/memory/paging/manager/api/span_reprotect_in_asid.rs#L64 "flush_tlb_range_smp")). Whether that round orders the writes of the interrupted threads on more than one core is the guest job of `dotnet-hello`; `membarrier` stays `ENOSYS` |
 | `get_mempolicy` | `NUMASupportInitialize`, `gc/unix/numasupport.cpp:60` | `ENOSYS`, as a kernel built without NUMA ([`memlock.c:65`](../../userland/nonos_musl/overlay/src/nonos/memlock.c#L65 "SYS_get_mempolicy")); .NET reads it as a machine without NUMA |
 | `clone` | `pthread_create` from `PalStartBackgroundWork`, `nativeaot/Runtime/unix/PalUnix.cpp:824` (the finalizer), and `CreateSignalHandlerThread`, `native/libs/System.Native/pal_signal.c:538` | not a gap: the stock musl makes the call with `CLONE_VM` and `CLONE_THREAD`; the C library starts the thread over MkThreadSpawn ([`clone.c:27`](../../userland/nonos_musl/overlay/src/thread/clone.c#L27 "CLONE_VM")) and never makes it. The runtime makes no raw `clone` |
 | the main thread stack | `pthread_getattr_np` of musl | `mremap` is refused ([`sys.c:647`](../../userland/nonos_musl/overlay/src/nonos/sys.c#L647 "SYS_mremap")): a stack of one page, which the hello program never reaches |
 | `prctl` | thread names | `EINVAL` ([`sys.c:726`](../../userland/nonos_musl/overlay/src/nonos/sys.c#L726 "SYS_prctl")), which the runtime ignores |
 
 The reads under `/proc` and `/sys` and the 256 MiB reservation of the GC
-pass through the probe; what NONOS answers is not predicted. With a rule
-that lets the `mprotect` of the program image through, the probe run
-prints every line of the expected output and exits 0, so the GS cookie
-is the one gap that stops the hello program.
+pass through the probe; what NONOS answers is not predicted. With the
+`mprotect` of the program image let through, the probe run printed every
+line of the expected output and exited 0, so the GS cookie was the one gap
+that stopped the hello program; MkMprotect now answers it.
 
-## Design for review: a call that changes the protection of a page
+## MkMprotect: a call that changes the protection of a page
 
-Kernel ops are a trust path, so this is a design, not code. Two of the
-gaps above need it: the cookie page of the program image and the
-`PROT_NONE` half of the fallback barrier. MkMmap refuses a fixed range
-over a mapped page
-([`mmap.rs:63`](../../src/syscall/microkernel/memory/mmap.rs#L63 "any_mapped")),
-and the C library serves `mprotect` only by unmapping and mapping a
-`PROT_NONE` range again, zeroed. MkMmap maps a `PROT_NONE` page with its
-frame and without the user bit
+Kernel ops are a trust path; this call was a design for review and is now
+code. Two of the gaps above needed it: the cookie page of the program image
+and the `PROT_NONE` half of the fallback barrier. MkMmap refuses a fixed
+range over a mapped page
+([`mmap.rs:68`](../../src/syscall/microkernel/memory/mmap.rs#L68 "any_mapped")).
+MkMmap maps a `PROT_NONE` page with its frame and without the user bit
 ([`perms.rs:26`](../../src/syscall/microkernel/memory/perms.rs#L26 "page_permissions")),
 so a touch from the program faults.
 
 - **The call.** MkMprotect(addr, len, prot) on the pages of the calling
-  process: page-aligned `addr`, `len` rounded up to pages, `prot` of read,
-  write and execute only.
-- **Refusals, before any page changes.** An unknown bit, an unaligned
-  address or write with execute: `EINVAL`, as `flags_refused`
-  ([`consts.rs:44`](../../src/syscall/microkernel/memory/consts.rs#L44 "flags_refused")).
-  A page outside user space or not mapped: `ENOMEM`, as Linux. A page of a
-  device window or a surface another process maps: `EACCES`; their
-  protection is set by the broker and the surface registry. Execute gained
-  by a page that is not executable now, or write asked of a page that is
-  executable now: `EACCES`, so no page holds code written at run time (a
-  JIT stays the subject of its own ADR).
-- **The change.** The frames stay; each page gets the new permissions
-  with `protect_span_in_asid`
-  ([`span_protect_in_asid.rs:35`](../../src/memory/paging/manager/api/span_protect_in_asid.rs#L35 "protect_span_in_asid"))
-  on the address space of the caller, with one TLB round. `PROT_NONE`
-  keeps the frame and clears the user bit, so a touch faults. Image pages
-  are private copies made at load
+  process, with the Memory capability: page-aligned `addr`, `len` rounded
+  up to pages and at most the bound of MkMmap, `prot` of read, write and
+  execute only.
+- **Refusals, before any page changes**, in the order of Linux
+  ([`protect_rule.rs:54`](../../src/syscall/microkernel/memory/protect_rule.rs#L54 "call_pages")):
+  an unaligned address, an unknown bit or write with execute `EINVAL`; a
+  length of 0 answers 0; a range that wraps or leaves user space or a page
+  not mapped `ENOMEM`. Then each page
+  ([`protect_rule.rs:87`](../../src/syscall/microkernel/memory/protect_rule.rs#L87 "page_refusal")):
+  execute gained by a page that is not executable now, write asked of a
+  page that is executable now, write on the RELRO span the loader sealed,
+  the clock page, a frame the surface registry holds, a device window or a
+  huge page: `EACCES`. So no page holds code written at run time (a JIT
+  stays the subject of its own ADR).
+- **The change.** The frames stay; each page gets the new permissions and
+  keeps the memory type of its leaf and of its record, and its record, on
+  the frame it was judged on, or the walk stops there and the call answers
+  `ENOMEM`
+  ([`reprotect_in_asid.rs:37`](../../src/memory/paging/manager/mapping/reprotect_in_asid.rs#L37 "reprotect_in_asid")),
+  with one TLB round at the end. `PROT_NONE` keeps the frame and clears the
+  user bit, so a touch faults. Image pages are private copies made at load
   ([`run.rs:61`](../../src/elf/loader/core/load_segment/run.rs#L61 "populate_page")),
   so a writable cookie page changes no other process.
+- **One change at a time.** The check and the change run under a lock of
+  the address space, which MkMunmap takes too, and MkMmap from the check of
+  its range to the end of the rollback of a failed map
+  ([`space_lock.rs:65`](../../src/syscall/microkernel/memory/space_lock.rs#L65 "hold_own"),
+  [`munmap.rs:64`](../../src/syscall/microkernel/memory/munmap.rs#L64 "hold_own"),
+  [`mmap.rs:64`](../../src/syscall/microkernel/memory/mmap.rs#L64 "hold_own")),
+  so no frame is unmapped and mapped again writable between the check of a
+  page and its change. The interleaving model of the kernel proofs
+  (`mprotect_rule/model.rs`) finds the race without it. The lock is the
+  slot the exact ASID of the space claims, so a call of one process never
+  waits behind the walk of another, and a waiter takes the interrupts of
+  its CPU between tries
+  ([`space_lock.rs:96`](../../src/syscall/microkernel/memory/space_lock.rs#L96 "take_pending_interrupts")).
+- **The RELRO span.** The loader records the span it sealed on the
+  address space
+  ([`relro.rs:78`](../../src/elf/loader/core/relro.rs#L78 "note_relro_in_asid")),
+  MkMunmap trims it
+  ([`munmap.rs:69`](../../src/syscall/microkernel/memory/munmap.rs#L69 "trim_relro_in_asid")),
+  and the record goes with the address space.
 - **The barrier.** The round selects the CPUs that run the address space
   and waits for each acknowledgement
   ([`round.rs:51`](../../src/memory/paging/manager/shootdown/round.rs#L51 "select(asid)"),
   [`round.rs:61`](../../src/memory/paging/manager/shootdown/round.rs#L61 "wait_for_acks")),
   which is what the fallback of `FlushProcessWriteBuffers` asks of
-  `mprotect`. Whether an acknowledged round orders the memory writes of the
-  interrupted threads as `membarrier` would, and what the call answers when
-  a round is cut short, is for the review to settle; until then
-  `membarrier` stays `ENOSYS`.
-- **The C library.** `__nonos_mprotect` asks MkMprotect for a range it does
-  not serve itself and keeps its table of ranges in step.
-- **Proof.** The refusals as a pure function, with a host proof crate; the
-  fake kernel of `userland/nonos_musl/test/fake` for the C library side; a
-  booted run of `dotnet-hello` on more than one core as the guest job.
+  `mprotect`. On x86 each acknowledgement follows the interrupt on that CPU;
+  other machines are not claimed, and `membarrier` stays `ENOSYS`.
+- **The C library.** `__nonos_mprotect`
+  ([`protect.c:33`](../../userland/nonos_musl/overlay/src/nonos/protect.c#L33 "__nonos_mprotect"))
+  asks MkMprotect and keeps its table of ranges in step, the range marked
+  kept after an `ENOMEM` that may follow a change in part; execute on a
+  range it mapped `PROT_NONE` is still a fresh mapping.
+- **Proof.** The refusals as a pure function with host proofs; the fake
+  kernel of `userland/nonos_musl/test/fake` for the C library side; the
+  attempts of `capsule_attack`; a booted run of `dotnet-hello` on more than
+  one core is the guest job.
 
 ## What NativeAOT asks of NONOS
 
 | Part | On NONOS | Answer |
 |---|---|---|
 | GC suspension of a thread running managed code | a signal to that thread; NONOS delivers none | none in the C library: with one managed thread and the finalizer waiting in native code no suspension signal is sent; a program with a second managed thread that never calls out could stop the GC. A full answer needs the kernel to move a computing thread, the subject of ADR 0002, widened |
-| `FlushProcessWriteBuffers` | `membarrier`, ENOSYS for every command, then a page made read-write (0, the protection it has) and `PROT_NONE` (ENOSYS, a written page) with `mprotect` | on a single core it is a barrier; on more it needs the kernel call of the design above |
+| `FlushProcessWriteBuffers` | `membarrier`, ENOSYS for every command, then a page made read-write and `PROT_NONE` with `mprotect`, both 0 by MkMprotect | on a single core it is a barrier; on more it rests on the TLB round of MkMprotect, which the guest job of `dotnet-hello` on more than one core is to show |
 | the GC region range | a reservation of hundreds of GiB by default | `GCRegionRange` and `GCHeapHardLimit` set small in the program |
 | `Process.Start` | `fork`, `exec` ENOSYS | tests skipped |
 | delegates passed to native code as closures | thunk pages from a template in the program | no code written; kept |
@@ -157,12 +183,14 @@ so a touch from the program faults.
 NativeAOT itself needs no JIT ADR. Three of its gaps are kernel changes:
 the signal to a computing thread, the change of protection of a live page
 (without it the runtime does not start) and a process-wide memory
-barrier. The last two share the design above. Each is a design first,
-reviewed before any kernel code lands. CoreCLR and the Mono JIT need the
-JIT ADR.
+barrier. The change of protection is MkMprotect, above; the barrier rests
+on its TLB round on x86 until the guest job shows it, with `membarrier`
+still `ENOSYS`. The signal is a design first, reviewed before any kernel
+code lands. CoreCLR and the Mono JIT need the JIT ADR.
 
 ## Before 2026-12-14
 
-No. N1 is a probe, not a port: the program it builds is predicted to stop
-at its start at the first gap above, and N2 is a build of the VMR runtime that no
+No. N1 is a probe, not a port: the program it builds stopped at its start
+at the first gap above, which MkMprotect now answers, and no booted run
+has been recorded; N2 is a build of the VMR runtime that no
 unit has tried.

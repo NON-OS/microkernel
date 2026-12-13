@@ -41,6 +41,7 @@ pub(super) const HANDLERS_A: &[(&str, &[&str])] = &[
         &[include_str!("../../../../../src/syscall/microkernel/ipc/thread_group.rs")],
     ),
     ("MkMmap", &[include_str!("../../../../../src/syscall/microkernel/memory/mmap.rs")]),
+    ("MkMprotect", &[include_str!("../../../../../src/syscall/microkernel/memory/mprotect.rs")]),
     ("MkMunmap", &[include_str!("../../../../../src/syscall/microkernel/memory/munmap.rs")]),
     (
         "MkExit",

@@ -73,6 +73,15 @@ pub(in crate::elf::loader::core) fn enforce_relro(
             }
             va += PAGE;
         }
+        // MkMprotect never makes the span writable again: noted with the
+        // space, it goes when the space does.
+        if !crate::memory::paging::manager::api::note_relro_in_asid(
+            target_asid,
+            lo & !(PAGE - 1),
+            hi,
+        ) {
+            return Err(ElfError::RelocationFailed);
+        }
     }
     Ok(())
 }

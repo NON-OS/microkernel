@@ -16,17 +16,17 @@ The CPU itself overwrites `rcx` and `r11`. The entry code saves the `rdi` of the
 
 ## How many there are
 
-The kernel registers and dispatches 229 system calls, and publishes all 229. The count is the same three ways at this commit:
+The kernel registers and dispatches 230 system calls, and publishes all 230. The count is the same three ways at this commit:
 
-- `abi/syscalls.toml` has 229 `[desc.TAG]` blocks, one per call.
-- The kernel enum `SyscallNumber` has 229 variants (`src/syscall/numbers/defs.rs`).
-- `REGISTRY` in the kernel joins four tables: 213 microkernel, 12 crypto, 3 admin and 1 graphics entry, 229 in all (`src/syscall/abi/registry/mod.rs`).
+- `abi/syscalls.toml` has 230 `[desc.TAG]` blocks, one per call.
+- The kernel enum `SyscallNumber` has 230 variants (`src/syscall/numbers/defs.rs` and the lists it includes, `defs_more.rs` and `defs_last.rs`).
+- `REGISTRY` in the kernel joins four tables: 214 microkernel, 12 crypto, 3 admin and 1 graphics entry, 230 in all (`src/syscall/abi/registry/mod.rs`).
 
 `scripts/check_syscall_abi.py` checks that every published call reaches a handler, and that no call is dispatched without being published:
 
 ```
 $ python3 scripts/check_syscall_abi.py
-syscall-abi: 229 published syscalls reach a handler
+syscall-abi: 230 published syscalls reach a handler
 ```
 
 | Family | Calls | Tags | Routed to |
@@ -79,7 +79,7 @@ Every entry in the registry is marked `Routed`. The status `Unavailable` exists 
 A call is reachable only when all of these agree, which is why `scripts/check_syscall_abi.py` checks each one, starting from `from_u64` ([`scripts/check_syscall_abi.py:27-40`](../../scripts/check_syscall_abi.py#L27-L40 "from_u64")):
 
 1. The tag in `[numbers]` and a `[desc.TAG]` block with its gate in [abi/syscalls.toml](../../abi/syscalls.toml).
-2. The variant in `src/syscall/numbers/defs.rs`.
+2. The variant in a list of `src/syscall/numbers/defs.rs`, `defs_more.rs` or `defs_last.rs`.
 3. A row in the family table under `src/syscall/abi/registry`.
 4. The gate in the cap table under `src/syscall/contract/cap_table`. A call no table claims is refused for everyone.
 5. The route in `src/syscall/dispatch/router`, and for a microkernel call its `SYS_*` constant in one of the parts under `src/syscall/microkernel/numbers/` and an arm under `src/syscall/microkernel/dispatch`.

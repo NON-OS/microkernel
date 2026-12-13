@@ -16,7 +16,7 @@ errno.
 | Part of PHP | On NONOS |
 |---|---|
 | memory | the Zend allocator takes 2 MiB chunks of anonymous memory with `mmap`; `mremap` is ENOSYS ([`sys.c:647`](../nonos_musl/overlay/src/nonos/sys.c#L647 "SYS_mremap")), so a huge block that grows is copied |
-| files mapped | `mmap` of a file is ENODEV ([`map.c:76`](../nonos_musl/overlay/src/nonos/map.c#L76 "nothing maps a file")); the streams of PHP then read the file instead |
+| files mapped | `mmap` of a file is ENODEV ([`map.c:75`](../nonos_musl/overlay/src/nonos/map.c#L75 "nothing maps a file")); the streams of PHP then read the file instead |
 | `exec`, `shell_exec`, `system`, `popen`, `proc_open` | `fork`, `clone` and `execve` are ENOSYS ([`sys.c:728`](../nonos_musl/overlay/src/nonos/sys.c#L728 "SYS_fork")): each returns false (`test/host.sh` runs each under the probe) |
 | `dl()` and shared extensions | not built: no `dlopen` is linked |
 | `set_time_limit`, `max_execution_time` | PHP arms the limit with `setitimer`, which has no case and answers ENOSYS ([`sys.c:733`](../nonos_musl/overlay/src/nonos/sys.c#L733 "default")); the CLI default of 0 arms nothing |

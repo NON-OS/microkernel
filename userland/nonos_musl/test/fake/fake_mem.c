@@ -4,7 +4,8 @@
  * did, and MK_MUNMAP is not answered. On the arena both act as
  * src/syscall/microkernel/memory/mmap.rs and munmap.rs do: write with
  * execute is EINVAL, a fixed range with any page mapped is EINVAL, one past
- * the arena EPERM, and a map gives zeroed pages. An allocator-chosen map
+ * the arena EPERM, and a map gives zeroed pages. MK_MPROTECT is
+ * fake_protect.c. An allocator-chosen map
  * takes the lowest free pages, so a hole another thread leaves open is the
  * first place it goes. An unmapped page is filled with 0xAA.
  */
@@ -22,8 +23,8 @@
 unsigned char *fake_arena;
 static int on, fail_next, sleep_us;
 static long unmaps;
-static struct fake_page pages[FAKE_PAGES];
-static pthread_mutex_t mem_m = PTHREAD_MUTEX_INITIALIZER;
+struct fake_page fake_pages[FAKE_PAGES];
+pthread_mutex_t fake_mem_m = PTHREAD_MUTEX_INITIALIZER;
 
 void fake_arena_start(void)
 {
@@ -34,9 +35,9 @@ void fake_arena_start(void)
 
 struct fake_page fake_page_at(long i)
 {
-	pthread_mutex_lock(&mem_m);
-	struct fake_page p = pages[i];
-	pthread_mutex_unlock(&mem_m);
+	pthread_mutex_lock(&fake_mem_m);
+	struct fake_page p = fake_pages[i];
+	pthread_mutex_unlock(&fake_mem_m);
 	return p;
 }
 
@@ -48,7 +49,7 @@ static long first_free(long n)
 {
 	for (long i = 0; i + n <= FAKE_PAGES; i++) {
 		long k = 0;
-		while (k < n && !pages[i + k].mapped) k++;
+		while (k < n && !fake_pages[i + k].mapped) k++;
 		if (k == n) return i;
 	}
 	return -1;
@@ -61,12 +62,12 @@ static long map(long a, long n, long prot)
 	if (at < 0) return a ? -EPERM : -ENOMEM;
 	if (at + n > FAKE_PAGES) return -EPERM;
 	for (long i = at; i < at + n; i++)
-		if (pages[i].mapped) return -EINVAL;
+		if (fake_pages[i].mapped) return -EINVAL;
 	if (a && __atomic_exchange_n(&fail_next, 0, __ATOMIC_SEQ_CST)) return -ENOMEM;
 	for (long i = at; i < at + n; i++) {
-		pages[i].mapped = 1;
-		pages[i].prot = (int)prot;
-		pages[i].fresh++;
+		fake_pages[i].mapped = 1;
+		fake_pages[i].prot = (int)prot;
+		fake_pages[i].fresh++;
 	}
 	memset(fake_arena + at * PAGE, 0, n * PAGE);
 	return (long)fake_arena + at * PAGE;
@@ -76,7 +77,7 @@ static long unmap(long a, long n)
 {
 	long at = (a - (long)fake_arena) / PAGE;
 	if (!a || a < (long)fake_arena || at + n > FAKE_PAGES) return -EINVAL;
-	for (long i = at; i < at + n; i++) pages[i].mapped = 0;
+	for (long i = at; i < at + n; i++) fake_pages[i].mapped = 0;
 	memset(fake_arena + at * PAGE, 0xAA, n * PAGE);
 	__atomic_fetch_add(&unmaps, 1, __ATOMIC_SEQ_CST);
 	return 0;
@@ -89,10 +90,11 @@ long fake_mem(long n, long a, long b, long c)
 		void *p = aligned_alloc(PAGE, b);
 		return p ? (long)memset(p, 0, b) : -ENOMEM;
 	}
+	if (n == MK_MPROTECT) return fake_protect(a, b, c);   /* fake_protect.c */
 	if (!b || (a & (PAGE - 1))) return -EINVAL;
-	pthread_mutex_lock(&mem_m);
+	pthread_mutex_lock(&fake_mem_m);
 	long r = n == MK_MMAP ? map(a, (b + PAGE - 1) / PAGE, c) : unmap(a, (b + PAGE - 1) / PAGE);
-	pthread_mutex_unlock(&mem_m);
+	pthread_mutex_unlock(&fake_mem_m);
 	int usec = __atomic_load_n(&sleep_us, __ATOMIC_SEQ_CST);
 	if (n == MK_MUNMAP && usec) usleep(usec);
 	return r;

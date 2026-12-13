@@ -31,10 +31,10 @@ if [ ! -x "$WORK/probe" ]; then
 	if [ "${NONOS_PROBE_LIBRARY:-0}" = 1 ]; then
 		LIBRARY=(-DPROBE_LIBRARY)
 		for line in 'if (!(flags & CLONE_VM) || (flags & CLONE_VFORK)) return -ENOSYS;' \
-			'if ((addr & 4095) || (prot & ~RWX)) return -EINVAL;' \
-			'if (__nonos_map_find(addr, len, &old, &origin) && (old == prot || old == PROT_NONE))'; do
-			grep -qF "$line" "$CASES/map.c" "$CASES/../thread/clone.c" ||
-				{ echo "probe: map.c and clone.c no longer have: $line (test/rules_library.h copies it)" >&2; exit 2; }
+			'if (prot & ~(RWX | PROT_SEM)) return -EINVAL;' \
+			'if ((prot & PROT_EXEC) && __nonos_map_find(addr, pages, &old, &origin) && old == PROT_NONE)'; do
+			grep -qF "$line" "$CASES/protect.c" "$CASES/../thread/clone.c" ||
+				{ echo "probe: protect.c and clone.c no longer have: $line (test/rules_library.h copies it)" >&2; exit 2; }
 		done
 	fi
 	# Each case label with the first statement under it: a bare refusal or work.

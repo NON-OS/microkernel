@@ -17,6 +17,9 @@ pub(super) struct Machine {
     pub(super) leaves: BTreeMap<(u32, u64), (usize, PagePermissions)>,
     pub(super) translations: u64,
     pub(super) allocated: Vec<bool>,
+    /// The RELRO span noted for each address space, and whether a note is refused.
+    pub(super) relro: BTreeMap<u32, (u64, u64)>,
+    pub(super) relro_refused: bool,
 }
 
 thread_local! {
@@ -47,6 +50,8 @@ pub fn boot(count: usize) {
             leaves: BTreeMap::new(),
             translations: 0,
             allocated: vec![false; count],
+            relro: BTreeMap::new(),
+            relro_refused: false,
         })
     });
 }

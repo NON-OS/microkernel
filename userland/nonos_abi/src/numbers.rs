@@ -28,6 +28,8 @@ pub const N_SERVICE_LOOKUP: i64 = tag4(b"MSVL");
 pub const N_SERVICE_REGISTER: i64 = tag4(b"MSVR");
 pub const N_MMAP: i64 = tag4(b"MMAP");
 pub const N_MUNMAP: i64 = tag4(b"MUMP");
+/// New protection for pages of the caller, their contents kept (MkMprotect).
+pub const N_MPROTECT: i64 = tag4(b"MPRT");
 pub const N_EXIT: i64 = tag4(b"MEXT");
 /// Ends the whole process of the calling thread, from any of its threads.
 pub const N_EXIT_GROUP: i64 = tag4(b"MEXG");

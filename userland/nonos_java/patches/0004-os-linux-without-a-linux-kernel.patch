@@ -21,11 +21,10 @@ an answer it does not give, and none of them has anything behind it on NONOS.
 - Commit and uncommit. HotSpot reserves with mmap(PROT_NONE) and commits
   with a fixed mapping over the reservation, which the NONOS C library
   refused with EEXIST when this patch was made, as the kernel maps nothing
-  over a mapped page (it serves it now, map.c replace). Commit is mprotect inside the reservation instead, which the C library
-  serves as a fresh zeroed mapping in place (nonosMemory_linux.cpp). A
-  range the C library does not hold as one PROT_NONE range is split until
-  each part is, or is one page kept writable by an earlier uncommit, which
-  is zeroed. Uncommit leaves the range mapped: going back to PROT_NONE
+  over a mapped page (it serves it now, map.c replace). Commit is mprotect inside the reservation instead,
+  which the kernel serves in place (MkMprotect), and then the range is
+  zeroed, since a page kept by an earlier uncommit holds what it held
+  (nonosMemory_linux.cpp). Uncommit leaves the range mapped: going back to PROT_NONE
   takes an unmap and a new mapping, and in between the mmap of another
   thread can be handed the range. A commit for execution is refused
   (EINVAL) before any call: the kernel maps no page both writable and
@@ -64,9 +63,9 @@ an answer it does not give, and none of them has anything behind it on NONOS.
 +
 +// NONOS: commit inside a reservation of the VM. The VM reserves with
 +// mmap(PROT_NONE) and committed by a fixed mapping over the reservation,
-+// which the NONOS C library refuses (EEXIST): the kernel maps nothing over
-+// a mapped page. What the C library serves is mprotect of a range it mapped
-+// PROT_NONE, which it turns into a fresh zeroed mapping at the same place.
++// which the NONOS C library refused (EEXIST) when this was written: the
++// kernel maps nothing over a mapped page. mprotect (MkMprotect) changes the
++// protection in place and keeps what the pages hold.
 +//
 +// Makes [addr, addr + size) readable and writable and zeroed, and returns 0,
 +// or returns an errno. addr and size are multiples of page. exec is refused
@@ -76,7 +75,7 @@ an answer it does not give, and none of them has anything behind it on NONOS.
 +#endif // OS_LINUX_NONOSMEMORY_LINUX_HPP
 --- /dev/null
 +++ b/src/hotspot/os/linux/nonosMemory_linux.cpp
-@@ -0,0 +1,50 @@
+@@ -0,0 +1,40 @@
 +/*
 + * Copyright (c) 2026, NONOS Contributors. All rights reserved.
 + * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
@@ -104,28 +103,18 @@ an answer it does not give, and none of them has anything behind it on NONOS.
 +#include <sys/mman.h>
 +
 +int nonos_commit_memory(char* addr, size_t size, size_t page, bool exec) {
++  (void)page;
 +  if (exec) {
 +    return EINVAL;
 +  }
-+  if (::mprotect(addr, size, PROT_READ | PROT_WRITE) == 0) {
-+    return 0;
-+  }
-+  if (errno != ENOSYS) {
++  if (::mprotect(addr, size, PROT_READ | PROT_WRITE) != 0) {
 +    return errno;
 +  }
-+  // ENOSYS: the range is not inside one PROT_NONE range of the C library.
-+  // Ranges the VM uncommitted stay writable (os::pd_uncommit_memory), and
-+  // PROT_NONE ranges side by side are kept apart, so the range is split
-+  // until each part is one or the other.
-+  if (size <= page) {
-+    // A page committed before and kept by an uncommit. A commit gives
-+    // zeroed memory, as a fresh mapping would.
-+    ::memset(addr, 0, size);
-+    return 0;
-+  }
-+  size_t half = size / 2 / page * page;
-+  int err = nonos_commit_memory(addr, half, page, exec);
-+  return err != 0 ? err : nonos_commit_memory(addr + half, size - half, page, exec);
++  // mprotect keeps what the pages hold, and a range the VM uncommitted
++  // stays mapped and written (os::pd_uncommit_memory). A commit gives
++  // zeroed memory, as a fresh mapping would.
++  ::memset(addr, 0, size);
++  return 0;
 +}
 --- a/src/hotspot/os/linux/os_linux.cpp
 +++ b/src/hotspot/os/linux/os_linux.cpp

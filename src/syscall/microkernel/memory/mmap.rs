@@ -20,6 +20,7 @@ use crate::syscall::microkernel::errnos::{ERRNO_INVAL, ERRNO_NOMEM, ERRNO_PERM};
 use super::accounting::record_mmap;
 use super::consts::{flags_refused, is_user_space, MAP_GUARDED, MAX_MMAP_SIZE, PAGE_SIZE};
 use super::perms::page_permissions;
+use super::space_lock::hold_own;
 use super::va::{any_mapped, map_fresh, release_va, reserve_fixed, reserve_va, reserve_va_guarded};
 pub fn sys_mmap(addr: u64, length: usize, prot: u32, _flags: u32) -> i64 {
     let pid = current_pid().unwrap_or(0);
@@ -57,6 +58,10 @@ pub fn sys_mmap(addr: u64, length: usize, prot: u32, _flags: u32) -> i64 {
     } else {
         addr
     };
+    // Under the lock of the space from the check of the range to the end of
+    // a rollback, as munmap: a rollback unmaps pages, so one outside the lock
+    // could take a page MkMprotect has judged before it changes it.
+    let held = hold_own();
     // Refuse to map over an already-present page in the fixed-address case:
     // overwriting the PTE would orphan the previous frame and corrupt the
     // the address space of the caller. Allocator-chosen ranges are always fresh.
@@ -69,7 +74,9 @@ pub fn sys_mmap(addr: u64, length: usize, prot: u32, _flags: u32) -> i64 {
     if !allocator_owned && !reserve_fixed(base, pages) {
         return ERRNO_INVAL;
     }
-    if let Err(errno) = map_fresh(base, pages, perms) {
+    let mapped = map_fresh(base, pages, perms);
+    drop(held);
+    if let Err(errno) = mapped {
         // A fixed range outside the window of the allocator was never recorded,
         // so only an allocator-chosen one owes a release.
         if !release_va(base, pages) && allocator_owned {

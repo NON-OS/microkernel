@@ -57,3 +57,28 @@ pub fn page_in_asid(asid: u32, va: VirtAddr) -> Option<(PhysAddr, PagePermission
     let (index, perms) = with(|m| m.leaves.get(&(asid, v & !(PAGE as u64 - 1))).copied())?;
     Some((frame_addr(index), perms))
 }
+
+/// The span noted, as the paging manager `note_relro_in_asid` keeps it: a
+/// second note widens it to hold both. False, nothing noted, once
+/// `refuse_relro` says the address space is gone.
+pub fn note_relro_in_asid(asid: u32, start: u64, end: u64) -> bool {
+    with(|m| {
+        if m.relro_refused {
+            return false;
+        }
+        let span =
+            m.relro.get(&asid).map_or((start, end), |&(lo, hi)| (lo.min(start), hi.max(end)));
+        m.relro.insert(asid, span);
+        true
+    })
+}
+
+/// The span noted for `asid`, as `relro_in_asid` answers it.
+pub fn relro_in_asid(asid: u32) -> Option<(u64, u64)> {
+    with(|m| m.relro.get(&asid).copied())
+}
+
+/// From here on a note is refused, as for an address space no longer there.
+pub fn refuse_relro() {
+    with(|m| m.relro_refused = true);
+}

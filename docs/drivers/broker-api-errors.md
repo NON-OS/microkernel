@@ -27,7 +27,7 @@ driver meets most:
   a device is taken; the claim answers -16 instead.
 - `abi/syscalls.toml` describes `MkPioGrant` with `port_base` and `port_count`
   arguments, while `sys_pio_grant` takes a BAR index
-  ([`abi/syscalls.toml:608-612`](../../abi/syscalls.toml#L608-L612 "desc.MPGT"), [`src/syscall/microkernel/pio/grant.rs:42-48`](../../src/syscall/microkernel/pio/grant.rs#L42-L48 "sys_pio_grant")).
+  ([`abi/syscalls.toml:615-619`](../../abi/syscalls.toml#L615-L619 "desc.MPGT"), [`src/syscall/microkernel/pio/grant.rs:42-48`](../../src/syscall/microkernel/pio/grant.rs#L42-L48 "sys_pio_grant")).
   The code is what runs.
 - Without a remapping unit in service a claimed device can reach all of memory.
   The broker says so in the log on each claim.

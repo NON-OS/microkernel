@@ -43,6 +43,7 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
 
         SyscallNumber::MkMmap => caps.can_allocate_memory(),
         SyscallNumber::MkMunmap => caps.can_deallocate_memory(),
+        SyscallNumber::MkMprotect => caps.can_protect_memory(),
 
         SyscallNumber::MkCapsuleLoad => {
             caps.is_valid()

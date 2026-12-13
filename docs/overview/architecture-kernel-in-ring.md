@@ -27,7 +27,7 @@ parked for the supervisor of the caller, as for a Linux program, or else answere
 with ENOSYS (`syscall_handler` in
 [`src/arch/x86_64/syscall/manager/entry.rs:24-61`](../../src/arch/x86_64/syscall/manager/entry.rs#L24-L61 "syscall_handler")). The kernel defines 179
 syscalls, 150 of them published (`SyscallNumber` in
-[`src/syscall/numbers/defs.rs:5-185`](../../src/syscall/numbers/defs.rs#L5-L185 "SyscallNumber")) and 40
+[`src/syscall/numbers/defs_last.rs:10`](../../src/syscall/numbers/defs_last.rs#L10 "SyscallNumber")) and 40
 capability bits (`capability_table` in [`src/capabilities/types/defs.rs:19-75`](../../src/capabilities/types/defs.rs#L19-L75 "capability_table")).
 Messages between capsules wait in kernel [inboxes](glossary-hardware-broker.md#inbox): all of
 them together hold at most 96 MiB, one inbox at most 16 MiB, and one sender at

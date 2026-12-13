@@ -14,7 +14,7 @@ ls -d userland/*/Cargo.toml | wc -l                            # 271
 ls userland/*/Capsule.mk | wc -l                               # 152
 ls -d userland/capsule_driver_*/ | wc -l                       # 27
 ls userland/capsule_driver_*/Capsule.mk | wc -l                # 26
-grep -c 'tag4(b"' src/syscall/numbers/defs.rs                  # 183
+cat src/syscall/numbers/defs*.rs | grep -c 'tag4(b"'          # 183
 grep -c ' = 1 << ' src/capabilities/types/defs.rs              # 40
 python3 -c "import json; print(len(json.load(open('tools/nix/capsules.json'))))"   # 116
 python3 -c "import json; print(sum(e['slug'].startswith('driver-') for e in json.load(open('tools/nix/capsules.json'))))"   # 18

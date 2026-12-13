@@ -23,6 +23,7 @@
 #define MK_ARGS          NONOS_TAG('M','K','A','R')
 #define MK_MMAP          NONOS_TAG('M','M','A','P')
 #define MK_MUNMAP        NONOS_TAG('M','U','M','P')
+#define MK_MPROTECT      NONOS_TAG('M','P','R','T')
 #define MK_THREAD_SPAWN  NONOS_TAG('M','T','S','P')
 #define MK_THREAD_REDIRECT NONOS_TAG('M','T','R','D')
 #define MK_SET_TLS       NONOS_TAG('M','S','T','B')
