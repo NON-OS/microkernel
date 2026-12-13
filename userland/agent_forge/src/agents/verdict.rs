@@ -38,3 +38,16 @@ pub fn verdict(answer: &str) -> Option<bool> {
         (None, None) => None,
     }
 }
+
+/// Whether the answer to `WHICH` (`reviewer.rs`) says the test is wrong,
+/// the change is, or neither, by its last line naming one.
+pub fn blames(answer: &str) -> Option<bool> {
+    answer.lines().rev().find_map(|l| {
+        let l = l.trim().trim_matches(['*', '`']).to_ascii_uppercase();
+        match l.strip_prefix("WRONG:")?.trim() {
+            "TEST" => Some(true),
+            "CHANGE" => Some(false),
+            _ => None,
+        }
+    })
+}

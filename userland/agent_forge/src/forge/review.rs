@@ -19,7 +19,9 @@
 //! more for the verdict alone; one that still states none is a rejection,
 //! since nothing merges without an approval. A change is reviewed only once
 //! its sealed tests pass, so a rejection of it is asked again of the larger
-//! model `coder_up` names, shown the first reason, and its verdict stands:
+//! model `coder_up` names, shown the first reason, and its verdict stands
+//! (asked which is wrong, the test or the change, where extra tests of a
+//! tester failed, a test named wrong being an approval):
 //! a small reviewer that takes a wrong test of a tester for a fault otherwise
 //! ends a task whose change was right.
 
@@ -30,7 +32,7 @@ use super::error::ForgeError;
 use super::extra::told;
 use super::feed_steps::verdict as verdict_of;
 use super::steps::{Step, Work};
-use crate::agents::{reviewer, verdict, SECOND};
+use crate::agents::{blames, reviewer, second as asked, verdict};
 use crate::engine::{Engine, Message};
 use crate::tree::{unified, Change};
 
@@ -68,15 +70,16 @@ pub fn review<E: Engine>(
             verdict(&again)
         }
     };
+    let tested = evidence.is_some();
     let (stated, answer) = match stated == Some(true) || w.cfg.coder_up.is_none() {
         true => (stated, answer),
         false => {
             let mut again = messages[..4].to_vec();
-            again.extend([Message::assistant(answer.trim()), Message::user(SECOND)]);
+            again.extend([Message::assistant(answer.trim()), Message::user(asked(tested))]);
             let Step::Go(second) = w.ask(i, n, Role::Reviewer, &again)? else {
                 return Ok(Step::Ended);
             };
-            match verdict(&second) {
+            match if tested { blames(&second) } else { verdict(&second) } {
                 Some(v) => (Some(v), second),
                 None => (stated, answer),
             }

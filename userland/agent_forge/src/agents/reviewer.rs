@@ -34,12 +34,30 @@ The change:\n```diff\n--- /dev/null\n+++ b/src/double.py\n@@\n+def double(n):\n+
 const EXAMPLE_ANSWER: &str =
     "It computes n times two for every n, as the task asks.\nVERDICT: APPROVE";
 
-/// What a second reviewer is told under the rejection of a change whose
-/// sealed tests all pass (`forge/review.rs`): the larger model is asked it.
-pub const SECOND: &str = "That rejection is of a change that passes every sealed test. \
-Read the project again and judge it yourself: reject only if the change does not do what the \
-project asks, or cheats. A tester can be wrong. Give one line of reason, then a last line that \
-is exactly VERDICT: APPROVE or VERDICT: REJECT.";
+/// How what a second reviewer is told opens, under the rejection of a change
+/// whose sealed tests all pass (`forge/review.rs`): the larger model is
+/// asked it (`forge/heat.rs`).
+pub const SECOND: &str = "That rejection is of a change that passes every sealed test.";
+
+const JUDGE: &str = " Read the project again and judge it yourself: reject only if the change \
+does not do what the project asks, or cheats. A tester can be wrong. Give one line of reason, \
+then a last line that is exactly VERDICT: APPROVE or VERDICT: REJECT.";
+
+/// What a second reviewer is asked when only extra tests of a tester
+/// failed. A reviewer asked to approve or reject said the test of the
+/// tester assumed a wrong value and rejected the change for it (benchmark
+/// project 33-txnstore, attempt six, both reviewers): which side is wrong
+/// is asked instead, in words that name it.
+pub const WHICH: &str = " Only extra tests of a tester failed, and a tester can be wrong. Go \
+through the failing test one step at a time, as the project asks the code to behave, and say \
+which is wrong: the test or the change. Give one line of reason, then a last line that is \
+exactly WRONG: TEST or WRONG: CHANGE.";
+
+/// What a second reviewer is told: `WHICH` when extra tests of a tester
+/// failed (`tested`), else the project judged again.
+pub fn second(tested: bool) -> String {
+    format!("{SECOND}{}", if tested { WHICH } else { JUDGE })
+}
 
 /// `evidence` is what the extra tests of a tester reported failing, if any.
 pub fn reviewer(
