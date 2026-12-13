@@ -36,9 +36,10 @@ mod scaled;
 mod shots;
 mod street;
 mod timeline;
-mod work;
 #[path = "../../../theme_proofs/src/wcag.rs"]
 mod wcag;
+mod work;
+mod work_lines;
 
 /// Screen pixels to a street pixel at 720 rows, as the capsule scales.
 pub const K: usize = 3;

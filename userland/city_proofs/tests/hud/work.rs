@@ -32,9 +32,9 @@ use super::shots::slider;
 
 /// The run: `forge run` of benchmarks/autonomy 06-palindrome, Qwen3-0.6B on
 /// Tide in every role, shipped on the first attempt.
-const PALINDROME: &[u8] = include_bytes!("../../vectors/forge_palindrome.nevl");
+pub const PALINDROME: &[u8] = include_bytes!("../../vectors/forge_palindrome.nevl");
 
-fn shot(city: &City, w: u32, h: u32) -> Vec<u32> {
+pub fn shot(city: &City, w: u32, h: u32) -> Vec<u32> {
     let mut px = vec![0u32; (w * h) as usize];
     let mut f = Frame::new(&mut px, w as usize, w, h).unwrap();
     render(city, city.t_ms, &mut f);
