@@ -84,3 +84,39 @@ fn an_import_an_indented_name_another_file_or_no_such_error_says_nothing() {
     let other = "E   ValueError: bad\nsrc/kvtx/store.py:52: ValueError\n";
     assert_eq!(unimported(&written(STORE, ERRORS), other), "");
 }
+
+/// What 49-health-retry wrote in attempt six, cut to the lines that matter.
+const SERVER: &str = "import http.server\nimport time\n\nclass H:\n    def do_GET(self):\n        \
+    # json.dumps is the body\n        self.wfile.write(json.dumps({\"status\": \"ok\"}).encode())\n";
+const CLIENT: &str = "import http.client\n\ndef probe(url):\n    try:\n        return 1\n    \
+    except (http.client.HTTPException, socket.error):\n        return None\n";
+
+#[test]
+fn a_module_used_and_never_imported_is_named_with_its_import() {
+    let change = [file("src/h/server.py", SERVER), file("src/h/client.py", CLIENT)];
+    let note = unimported(&change, "");
+    let json = "src/h/server.py uses json and never imports it: \
+                `self.wfile.write(json.dumps({\"status\": \"ok\"}).encode())` raises NameError \
+                when it runs. Add `import json` at the top of src/h/server.py.";
+    assert!(note.contains(json), "{note}");
+    assert!(note.contains("src/h/client.py uses socket and never imports it"), "{note}");
+    assert_eq!(note.matches("never imports").count(), 2, "time is imported: {note}");
+    let told = red(&change, &Applied::default(), "", "", None);
+    assert!(told.contains(json), "the next attempt is told it: {told}");
+    let other = [file("a.py", &format!("import jsonschema\n{SERVER}")), file("c.py", "json.x()\n")];
+    assert_eq!(
+        unimported(&other, "").matches("uses json").count(),
+        2,
+        "another module, a top line"
+    );
+    let parser = [file("src/csvsum.py", "p = argparse.ArgumentParser()\n")];
+    assert!(unimported(&parser, "").contains("uses argparse"), "25-csv-sum");
+    for import in ["import json\n", "import os, json\n", "from json import dumps\n"] {
+        let named = [file("src/h/server.py", &format!("{import}{SERVER}"))];
+        assert_eq!(unimported(&named, ""), "", "{import}");
+    }
+    let own = SERVER.replace("json.dumps({", "self.json.dumps({").replace("# json", "# x");
+    let near = SERVER.replace("json.dumps({", "myjson.dumps({").replace("# json", "# x");
+    let text = [file("src/h/server.txt", SERVER), file("src/h/a.py", &own), file("b.py", &near)];
+    assert_eq!(unimported(&text, ""), "", "no module named by its own name");
+}

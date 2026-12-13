@@ -52,7 +52,7 @@ fn a_return_from_the_block_of_a_served_resource_is_named() {
     assert_eq!(note.matches("returns from inside").count(), 1);
     let told =
         red(&[file("src/shortener/server.py", SHORTENER)], &Applied::default(), "", "", None);
-    assert!(told.ends_with(&note), "the next attempt is told it: {told}");
+    assert!(told.contains(&note), "the next attempt is told it: {told}");
 }
 
 #[test]

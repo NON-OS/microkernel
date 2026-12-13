@@ -23,6 +23,8 @@
 //! defines the name at its top level, both are named with the import
 //! that joins them. The files of the coder are read as text, never run.
 
+mod modules;
+
 use std::borrow::Cow;
 
 use super::closed::indent;
@@ -33,7 +35,8 @@ const MARK: &str = "NameError: name '";
 
 /// For each name the report says is not defined, in a written file, that
 /// another written file defines at its top level, a sentence for the
-/// next attempt.
+/// next attempt, and each module of the standard library a written file
+/// uses and never imports.
 pub fn unimported(changes: &[Change], report: &str) -> String {
     let lines: Vec<&str> = report.lines().collect();
     let mut out = String::new();
@@ -69,7 +72,7 @@ pub fn unimported(changes: &[Change], report: &str) -> String {
             out.push_str(&note);
         }
     }
-    out
+    out + &modules::modules(changes)
 }
 
 /// The text of what the attempt left at a changed path.
