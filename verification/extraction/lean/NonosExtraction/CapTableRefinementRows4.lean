@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkGetPid (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkGetPid l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkGetPid)) := by
+  have e : Formal.lookupReq (tag .MkGetPid) = some (.valid : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkArgs (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkArgs l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkArgs)) := by
@@ -81,13 +88,6 @@ theorem row_MkTimeMonotonic (t : Token) (h : t.expires_at_ms = none) (l : Bool) 
     syscall.contract.is_allowed t .MkTimeMonotonic l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkTimeMonotonic)) := by
   have e : Formal.lookupReq (tag .MkTimeMonotonic) = some (.valid : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkClockPage (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkClockPage l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkClockPage)) := by
-  have e : Formal.lookupReq (tag .MkClockPage) = some (.valid : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

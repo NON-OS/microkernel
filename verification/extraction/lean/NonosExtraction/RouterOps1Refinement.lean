@@ -42,6 +42,7 @@ def Part1 : List syscall.numbers.defs.SyscallNumber := [
     syscall.numbers.defs.SyscallNumber.MkServiceRegister,
     syscall.numbers.defs.SyscallNumber.MkMmap,
     syscall.numbers.defs.SyscallNumber.MkMunmap,
+    syscall.numbers.defs.SyscallNumber.MkMprotect,
     syscall.numbers.defs.SyscallNumber.MkCapsuleLoad,
     syscall.numbers.defs.SyscallNumber.MkCapsuleVerify,
     syscall.numbers.defs.SyscallNumber.MkProcSpawn,

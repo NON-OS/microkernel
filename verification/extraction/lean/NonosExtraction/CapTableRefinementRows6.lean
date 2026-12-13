@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkStderrWrite (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkStderrWrite l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkStderrWrite)) := by
+  have e : Formal.lookupReq (tag .MkStderrWrite) = some ((.and (.has 3) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkPrivateWrite (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkPrivateWrite l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPrivateWrite)) := by
@@ -81,13 +88,6 @@ theorem row_MkDriveRead (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkDriveRead l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDriveRead)) := by
   have e : Formal.lookupReq (tag .MkDriveRead) = some ((.and (.or (.has 48) (.has 49)) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkDriveProof (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkDriveProof l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDriveProof)) := by
-  have e : Formal.lookupReq (tag .MkDriveProof) = some ((.and (.or (.has 48) (.has 32)) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 
