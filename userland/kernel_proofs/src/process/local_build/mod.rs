@@ -47,6 +47,7 @@ mod start_glue_tool_tests;
 mod start_glue_tree_tests;
 mod start_rule_tests;
 mod tool_form_tests;
+mod tool_go_tree_tests;
 mod tool_mark_tests;
 mod tool_namespace_tests;
 mod tool_parent_tests;

@@ -82,13 +82,13 @@ fn quoted<'a>(src: &'a str, key: &str) -> Vec<&'a str> {
 fn the_vfs_list_is_the_kernel_list() {
     let kernel = quoted(KERNEL, "tree: \"");
     let vfs = quoted(VFS, "pub const TOOL_TREES");
-    assert_eq!(kernel, ["/tmp/cc", "/tmp/rustc"]);
+    assert_eq!(kernel.len(), KERNEL.matches("    ToolTree {").count(), "a tree not read");
     assert_eq!(vfs, kernel, "a tree in one list and not the other");
     assert_eq!(TOOL_TREES.to_vec(), vfs);
 }
 
 #[test]
-fn the_seed_makes_both_trees_and_every_walk_leaves_them_out() {
+fn the_seed_makes_every_tree_and_every_walk_leaves_them_out() {
     let seed = &SEED[SEED.find("pub fn seed(").expect("seed moved")..];
     let tmp = seed.find("self.mkdir_all(\"/tmp\", 0);").expect("no /tmp");
     let trees = seed.find("for tree in crate::store::owned::TOOL_TREES {").expect("no tool trees");
