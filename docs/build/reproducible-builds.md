@@ -15,7 +15,7 @@ The sealed image still traces back to the source. The last check of the seal reb
 | nixpkgs, rust-overlay and STARKs | commit and NAR hash in [flake.lock](../../flake.lock) |
 | Rust | the nightly in [rust-toolchain.toml](../../rust-toolchain.toml), read by the flake through rust-overlay |
 | every crate | the sha256 in the `Cargo.lock` of the crate itself; each crate is a fixed output derivation keyed by it (`vendor.nix`, `tools/nix/vendor.nix:1-14`) |
-| git dependencies | STARKs by the flake input, every other one by tree hash in [git-sources.json](../../tools/nix/git-sources.json), and the Dart VM sources by tree hash in [dart-sources.json](../../tools/nix/dart-sources.json) |
+| git dependencies | STARKs by the flake input, every other one by tree hash in [git-sources.json](../../tools/nix/git-sources.json), the Dart VM sources by tree hash in [dart-sources.json](../../tools/nix/dart-sources.json), and the .NET NativeAOT packages by sha256 in [dotnet-sources.json](../../tools/nix/dotnet-sources.json) |
 | C sources and the Zig, CMake and llama.cpp releases | name, URL and hash in [sources.txt](../../tools/nix/sources.txt), 47 entries: a sha256 for each tarball, a commit and Nix tree hash for llama.cpp |
 | CMake, Go and clang from nixpkgs | a version asserted when the flake evaluates (`assert`, [`tools/nix/pins.nix:75-78`](../../tools/nix/pins.nix#L75-L78 "assert")) |
 | the standard library lock for `-Zbuild-std` | a committed copy, held to the copy in the toolchain by the `rust-src-lock` check (`rustSrcLock`, [`tools/nix/checks.nix:508-513`](../../tools/nix/checks.nix#L508-L513 "rustSrcLock")) |

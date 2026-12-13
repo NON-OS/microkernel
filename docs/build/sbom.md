@@ -66,6 +66,7 @@ The `deny.toml` policy, for the kernel crate:
 | [tools/nix/sources.txt](../../tools/nix/sources.txt) | 47 sources and toolchain releases by URL and hash |
 | [tools/nix/git-sources.json](../../tools/nix/git-sources.json) | every git dependency other than STARKs by tree hash |
 | [tools/nix/dart-sources.json](../../tools/nix/dart-sources.json) | the sources of the Dart VM AOT runtime by commit and tree hash, and the prebuilt Dart SDK zip by sha256; read by [tools/nix/dart-runtime.nix](../../tools/nix/dart-runtime.nix), the build of the Dart runtime and dart-hello ([the Dart page](../proposals/native-runtimes-dart.md)) |
+| [tools/nix/dotnet-sources.json](../../tools/nix/dotnet-sources.json) | three NuGet packages of .NET 10.0.16 (ilc of linux-musl-x64, the NativeAOT pack, the reference assemblies) by size, sha256 and sha512, and the Nix store paths that run them by NAR hash; read by [tools/nonos_dotnet](../../tools/nonos_dotnet/__init__.py) for the .NET probe ([the .NET page](../proposals/native-runtimes-dotnet.md)) |
 | [tools/nix/inputs.json](../../tools/nix/inputs.json) | the files each cargo build reads |
 | [tools/nix/capsules.json](../../tools/nix/capsules.json) and [store.json](../../tools/nix/store.json) | every capsule and every entry of the [package store](../overview/glossary-linux-personality.md#package-store), as make declares them |
 | `nonos-build.json` in `result/` | every artifact of one build by sha256, with the resolved configuration |

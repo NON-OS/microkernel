@@ -1,0 +1,51 @@
+{
+  "comment": "The .NET NativeAOT probe (docs/proposals/native-runtimes-dotnet.md, unit N1): three packages of one .NET release from nuget.org, each by size, by the sha256 held before anything in it is read and by the sha512 NuGet publishes for it (packageHash of its catalog entry); and the Nix store paths of the nixpkgs of flake.lock the build machine runs them with, each by the NAR hash of its content. ilcompiler is the ilc of linux-musl-x64, the NativeAOT compiler; nativeaot holds the runtime archives, System.Private.CoreLib and the class library it compiles; ref holds the reference assemblies the C# compiler of the SDK reads. python3 -m nonos_dotnet (tools/nonos_dotnet) fetches, holds and agrees them.",
+  "release": {
+    "version": "10.0.16",
+    "date": "2026-12-08",
+    "metadata": "https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json",
+    "commit": "70751fcf866e05a69b085a8d9e233b5da81aef80"
+  },
+  "packages": {
+    "runtime.linux-musl-x64.microsoft.dotnet.ilcompiler": {
+      "url": "https://api.nuget.org/v3-flatcontainer/runtime.linux-musl-x64.microsoft.dotnet.ilcompiler/10.0.16/runtime.linux-musl-x64.microsoft.dotnet.ilcompiler.10.0.16.nupkg",
+      "size": 13860400,
+      "sha256": "3556a5d02e6ef1f4971574f2f10b8d090ffe65ae8e471d3db89caf66298c78b4",
+      "sha512": "Vla0YQ3Bv8/akEUHd6CsbghPkYOIem16R3pNcw9g8Pktffit9cYDSAzsgmaGq2E412tQ63IAqq67Lgd22F5tCA=="
+    },
+    "microsoft.netcore.app.runtime.nativeaot.linux-musl-x64": {
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.nativeaot.linux-musl-x64/10.0.16/microsoft.netcore.app.runtime.nativeaot.linux-musl-x64.10.0.16.nupkg",
+      "size": 26029350,
+      "sha256": "4f31efb0895bf7f9f3748558f34c529e2ae710a7cff6e075921d2f79c782ad08",
+      "sha512": "Kt3jQl5X9NgaUpR3KAyovReC5oFqaRCeQxQcwoXnJI0v/+anhdYFTLM1FCEj07RJU6rYjlST4z8wZvolT3usSA=="
+    },
+    "microsoft.netcore.app.ref": {
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.ref/10.0.16/microsoft.netcore.app.ref.10.0.16.nupkg",
+      "size": 7189244,
+      "sha256": "a77bf9e3cd00f9872931e4bc510edf7130a9cbb9c1975cfadcd83c66c3d95819",
+      "sha512": "gVSGLyRMhdayfRvriGy6DGbdVdc3Bq9wMxCfPglAB61BrU37o6bMCOU1W7BE2Dx+waK9oQ/GLXG9fTx/WtK1YA=="
+    }
+  },
+  "store": {
+    "sdk": {
+      "attr": "dotnet-sdk_10.unwrapped",
+      "path": "/nix/store/5i932zfim6ln3nw4nq9hvpwngy07gwcx-dotnet-sdk-10.0.401",
+      "nar_hash": "sha256-5Iwtk2hJDf0UUmy1QZSiTWWZdwxG/v0pA28o12w1lIo="
+    },
+    "musl": {
+      "attr": "pkgsMusl.musl",
+      "path": "/nix/store/3v5mm9ks6lwm1wyy1bwf8yz5cqlfzgfl-musl-1.2.6",
+      "nar_hash": "sha256-vdgd0hvNkRrLuxXxLwWONaDggQ0irROV58SAEBotCYY="
+    },
+    "gcc_lib": {
+      "attr": "pkgsMusl.stdenv.cc.cc.lib",
+      "path": "/nix/store/vyx0fq6izcfq330dh7vqdbz2b9qhm0jx-gcc-16.2.0-lib",
+      "nar_hash": "sha256-wSPlOCnBRFKBt3IUjOpjL8mtrIbEHcs/ySNeFA066TU="
+    },
+    "openssl": {
+      "attr": "pkgsMusl.openssl.out",
+      "path": "/nix/store/rf9sla3j30bx98qzyfjn558ph74s91l9-openssl-3.5.8",
+      "nar_hash": "sha256-qBawQPZTd0IbHXp/dog5zqu3RlEj1fBtEvlJAzs5DiE="
+    }
+  }
+}
