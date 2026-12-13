@@ -28,33 +28,67 @@ use crate::tree::Change;
 /// holds them (`led`). Nothing, when no frame of `report` is in such a
 /// file.
 pub fn raiser(change: &[Change], report: &str) -> Option<String> {
-    report.lines().rev().find_map(|line| {
-        let (at, name) = line.trim().rsplit_once(": ")?;
-        let named = |c: char| c.is_ascii_alphanumeric() || c == '_' || c == '.';
-        if name.is_empty() || !name.chars().all(named) {
-            return None;
-        }
-        let (path, n) = at.rsplit_once(':')?;
-        let n: usize = n.parse().ok()?;
-        let text = change.iter().find(|c| c.path == path)?.after.as_deref()?;
-        let lines: Vec<&str> = core::str::from_utf8(text).ok()?.lines().collect();
-        lines.get(n.checked_sub(1)?)?;
-        let mut shown = led(&lines, n - 1);
-        shown.push(n - 1);
-        let quoted: String = shown
-            .iter()
-            .enumerate()
-            .map(|(k, &i)| {
-                let gap = k > 0 && shown[k - 1] + 1 < i;
-                format!("{}    {}\n", if gap { "    ...\n" } else { "" }, lines[i])
-            })
-            .collect();
-        Some(format!(
-            "\nThis is the same error the attempt before failed with, and the code that was \
+    let held = |(path, n, _): &(String, usize, String)| {
+        let text = change.iter().find(|c| c.path == *path).and_then(|c| c.after.as_deref());
+        let text = text.and_then(|t| core::str::from_utf8(t).ok());
+        text.zip(n.checked_sub(1)).is_some_and(|(t, k)| t.lines().nth(k).is_some())
+    };
+    let (path, n, name) = (report.lines().rev().find_map(|l| pytest(l).filter(held)))
+        .or_else(|| traced(change, report).filter(held))?;
+    let text = change.iter().find(|c| c.path == path)?.after.as_deref()?;
+    let lines: Vec<&str> = core::str::from_utf8(text).ok()?.lines().collect();
+    let mut shown = led(&lines, n - 1);
+    shown.push(n - 1);
+    let quoted: String = shown
+        .iter()
+        .enumerate()
+        .map(|(k, &i)| {
+            let gap = k > 0 && shown[k - 1] + 1 < i;
+            format!("{}    {}\n", if gap { "    ...\n" } else { "" }, lines[i])
+        })
+        .collect();
+    Some(format!(
+        "\nThis is the same error the attempt before failed with, and the code that was \
              written raises it: {path} line {n}, {name}:\n{quoted}The cause is in that line or in \
              the code that leads to it, for the input of the test: change it there.\n"
-        ))
-    })
+    ))
+}
+
+/// The place and error of a pytest line `<path>:<line>: <Error>`.
+fn pytest(line: &str) -> Option<(String, usize, String)> {
+    let (at, name) = line.trim().rsplit_once(": ")?;
+    let named = |c: char| c.is_ascii_alphanumeric() || c == '_' || c == '.';
+    if name.is_empty() || !name.chars().all(named) {
+        return None;
+    }
+    let (path, n) = at.rsplit_once(':')?;
+    Some((path.to_string(), n.parse().ok()?, name.to_string()))
+}
+
+/// The last frame in a written file of a Python traceback the report
+/// quotes, with the error the traceback ends with: a server thread prints
+/// its own, and the test sees only a closed connection (benchmark project
+/// 45-message-board, attempts four and five of a later run).
+fn traced(change: &[Change], report: &str) -> Option<(String, usize, String)> {
+    let (mut frame, mut found) = (None, None);
+    for line in report.lines() {
+        if let Some((path, rest)) =
+            line.trim().strip_prefix("File \"").and_then(|l| l.split_once("\", line "))
+        {
+            let n = rest.split_once(", in ").and_then(|(n, _)| n.parse::<usize>().ok());
+            let c = change.iter().find(|c| path.ends_with(&format!("/{}", c.path)));
+            frame = c.zip(n).map(|(c, n)| (c.path.clone(), n)).or(frame);
+        } else if let Some((name, _)) = line.split_once(": ").filter(|(e, _)| error(e)) {
+            found = frame.take().map(|(path, n)| (path, n, name.to_string())).or(found);
+        }
+    }
+    found
+}
+
+/// Whether a word names a Python error: `IndexError`, `json.JSONDecodeError`.
+fn error(word: &str) -> bool {
+    let bare = word.rsplit('.').next().unwrap_or(word);
+    bare.ends_with("Error") || bare.ends_with("Exception")
 }
 
 /// The lines before line `at` (from 0) that lead to it: the branch it is
