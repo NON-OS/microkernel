@@ -26,7 +26,7 @@ use super::applied::Applied;
 use super::closed::closed;
 use super::handler::fresh;
 use super::nested::{elsewhere, nested};
-use super::port::{answered, bound, owned, paged, unended, unread, unreturned, unset};
+use super::port::{answered, bound, owned, paged, queried, unended, unread, unreturned, unset};
 use super::posix::bashisms;
 use super::printed::printed;
 use super::raiser::raiser;
@@ -56,11 +56,11 @@ pub fn red(
     let (shut, zero, deep) = (closed(change), unread(change), nested(change, report));
     let (lone, gone, anew) = (unimported(change, report), absent(change, report), fresh(change));
     let (said, joined) = (printed(change, report), elsewhere(change, report));
-    let (keys, extra) = (keyed(change, report), items(report));
+    let (keys, extra, owned) = (keyed(change, report), items(report), owned(change));
     let (hung, held) = (unended(change, report), unreturned(change, report));
     let (lacks, placed) =
         (unset(change, report), options(change, report) + &answered(change, report));
-    let (paged, owned) = (paged(change, report) + &bound(change, report), owned(change));
+    let paged = paged(change, report) + &bound(change, report) + &queried(change, report);
     let (refused, missed) = (applied.outside(), applied.told());
     format!(
         "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{hidden}{shut}{zero}{deep}{lone}{gone}{joined}{keys}{extra}{anew}{owned}{kept}{said}{hung}{held}{lacks}{placed}{paged}{bash}",

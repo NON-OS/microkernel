@@ -17,7 +17,8 @@
 //! A dict built by a written Python file with keys the test reads as
 //! attributes is named with its line and an object asked for; a dict
 //! without those keys, a file that is not Python and a report that names
-//! no dict say nothing.
+//! no dict say nothing. A query split by hand on a line a traceback runs
+//! through is told to parse it with the standard library.
 
 use agent_forge::forge::{red, Applied};
 use agent_forge::tree::Change;
@@ -65,4 +66,28 @@ fn a_dict_without_the_keys_or_a_report_without_a_dict_says_nothing() {
     assert!(!told(&[file("src/notes.txt", SERVER)], SAID).contains(note));
     let plain = "E   AttributeError: 'Server' object has no attribute 'port'\n";
     assert!(!told(&[file("src/todoapi/server.py", SERVER)], plain).contains(note));
+}
+
+/// What 45-message-board wrote in attempt six of a later run, cut to the parse.
+const QUERY: &str = "    def do_GET(self):\n        q = self.path.split('?', 1)[1]\n        \
+    p = dict(x.split('=', 1) for x in q.split('&'))\n        b = q.split(\"&\")\n";
+
+#[test]
+fn a_query_split_by_hand_where_a_test_failed_is_told_to_parse_it() {
+    let at = |n: u8| format!("  File \"/tmp/wt/src/board/server.py\", line {n}, in do_GET\n");
+    let note = told(&[file("src/board/server.py", QUERY)], &at(3));
+    assert!(
+        note.contains(
+            "In src/board/server.py, line 3, `p = dict(x.split('=', 1) for x in \
+        q.split('&'))` parses the query by hand"
+        ),
+        "{note}"
+    );
+    assert!(note.contains("urllib.parse.parse_qs(url.query)"), "{note}");
+    assert!(told(&[file("src/board/server.py", QUERY)], &at(4)).contains("line 4, `b = q.split"));
+    for (p, n) in
+        [("src/board/server.py", 2), ("src/board/server.py", 33), ("src/board/server.js", 3)]
+    {
+        assert!(!told(&[file(p, QUERY)], &at(n)).contains("by hand"), "{p} {n}");
+    }
 }
