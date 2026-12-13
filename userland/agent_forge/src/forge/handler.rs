@@ -31,7 +31,19 @@ pub fn fresh(changes: &[Change]) -> String {
     let mut out = String::new();
     for c in changes.iter().filter(|c| c.path.ends_with(".py")) {
         let Some(text) = c.after.as_deref().map(String::from_utf8_lossy) else { continue };
-        for (class, line, kept) in stores(&text) {
+        for (class, line, kept, early) in stores(&text) {
+            if let Some((at, name)) = early {
+                out.push_str(&format!(
+                    "\nIn {}, line {at}: the __init__ of {class} sets self.server.{name} before \
+                     the __init__ of its base, which alone sets self.server and answers the \
+                     request: self.server is not there yet, so every request fails. Set \
+                     server.{name} = ... once where the server is made; read it in {class}.\n",
+                    c.path
+                ));
+            }
+            if kept.is_empty() {
+                continue;
+            }
             out.push_str(&format!(
                 "\nIn {}, line {line}: the server makes a new {class} for each request, so \
                  what its __init__ sets ({}) starts again on every request, and what one \
@@ -48,14 +60,18 @@ pub fn fresh(changes: &[Change]) -> String {
     out
 }
 
-/// (class, line, attributes) for each handler class whose `__init__` sets
-/// data on `self`; the line is that of the first.
-fn stores(text: &str) -> Vec<(String, usize, Vec<String>)> {
+type Stores = (String, usize, Vec<String>, Option<(usize, String)>);
+/// (class, line, attributes, early) for each handler class whose
+/// `__init__` sets data on `self`, the line that of the first; early, the
+/// line and name of the first `self.server.name =` it runs before the
+/// `__init__` of its base.
+fn stores(text: &str) -> Vec<Stores> {
     let lines: Vec<&str> = text.lines().collect();
     let mut found = Vec::new();
     for (i, line) in lines.iter().enumerate() {
         let Some(class) = handler(line) else { continue };
         let (depth, mut init, mut at, mut kept) = (indent(line), None, 0, Vec::new());
+        let (mut based, mut early) = (false, None);
         for (k, l) in lines.iter().enumerate().skip(i + 1) {
             let code = l.trim();
             if code.is_empty() || code.starts_with('#') {
@@ -70,13 +86,18 @@ fn stores(text: &str) -> Vec<(String, usize, Vec<String>)> {
             }
             if code.starts_with("def __init__(") {
                 init = Some(d);
+            } else if init.is_some() && code.contains("__init__(") {
+                based = true;
+            } else if let Some(name) = init.and_then(|_| code.strip_prefix("self.server.")) {
+                let name = assigned(name).filter(|_| !based);
+                early = early.or(name.map(|n| (k + 1, n.to_string())));
             } else if let Some(name) = init.and_then(|_| made(code)) {
                 at = if kept.is_empty() { k + 1 } else { at };
                 kept.push(format!("self.{name}"));
             }
         }
-        if !kept.is_empty() {
-            found.push((class, at, kept));
+        if !kept.is_empty() || early.is_some() {
+            found.push((class, at, kept, early));
         }
     }
     found
