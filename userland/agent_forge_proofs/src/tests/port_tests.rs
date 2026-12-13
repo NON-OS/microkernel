@@ -17,7 +17,8 @@
 //! A written Python function that binds a server to a port that defaults
 //! to 0 and returns that port unread is named to the next attempt; one
 //! that reads the bound port, one that returns no port, a parameter that
-//! is not bound, and files that are not Python say nothing.
+//! is not bound, and files that are not Python say nothing. A server
+//! bound again after it was made is named when the report holds the error.
 
 use agent_forge::forge::{red, unread, Applied};
 use agent_forge::tree::Change;
@@ -69,4 +70,24 @@ fn a_port_read_back_or_not_returned_or_not_bound_is_fine() {
     let quiet = [read, address, other, unbound, ports, fixed, next].map(|t| file("src/a.py", t));
     assert_eq!(unread(&quiet), "");
     assert_eq!(unread(&[file("src/a.sh", LINESRV)]), "");
+}
+
+/// What 42-todo-api wrote in attempt six of a later run, cut to the call.
+const TWICE: &str = "def start_server(port=0):\n    # s.server_bind()\n    \
+    server = Server(0)\n    server.server_bind_at = 0\n    server.server.server_bind()\n    return server\n";
+
+#[test]
+fn a_server_bound_again_after_it_was_made_is_named() {
+    let told = |p: &str, r: &str| red(&[file(p, TWICE)], &Applied::default(), "", r, None);
+    let error = "E       OSError: [Errno 22] Invalid argument\n";
+    let note = told("src/todoapi/server.py", error);
+    assert!(
+        note.contains(
+            "In src/todoapi/server.py, line 5, `server.server.server_bind()` \
+        binds the server a second time"
+        ),
+        "{note}"
+    );
+    assert!(!told("src/todoapi/server.py", "E   OSError: [Errno 98]\n").contains("second time"));
+    assert!(!told("src/todoapi/server.js", error).contains("second time"), "not Python");
 }
