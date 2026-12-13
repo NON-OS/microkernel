@@ -101,7 +101,7 @@ fn stage(token: &[u8; 32]) -> bool {
  * directory already made, fails those first three and is no fault: the
  * write and the persist are what say whether the record is kept.
  */
-fn store(bytes: &[u8; 32]) -> bool {
+pub(super) fn store(bytes: &[u8; 32]) -> bool {
     let pid = mk_getpid();
     let _ = vfs::unlink(pid, CONSENT_PATH);
     let _ = vfs::mkdir(pid, b"/nonos");

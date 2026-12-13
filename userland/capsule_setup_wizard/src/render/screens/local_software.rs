@@ -23,13 +23,20 @@ use crate::state::Context;
 /// Short enough for the list box: the longer wording ran past its edge.
 const MODES: &[&[u8]] = &[b"Only NONOS software", b"Also software installed here"];
 
+/// Shown when a boot that kept its answers asks again (`consent::again`).
+const ASK_AGAIN: &[u8] =
+    b"The consent kept on this disk no longer holds here. Allow installed software again?";
+
 pub fn draw(ctx: &Context) {
-    render::frame(
-        ctx,
-        b"Installed software",
-        b"Programs the store installs are proved by this machine. Allow them to run?",
-        b"ENTER NEXT  ESC BACK",
-    );
+    let (sub, keys): (&[u8], &[u8]) = if ctx.asking_again.is_some() {
+        (ASK_AGAIN, b"ENTER CHOOSE  ESC ONLY NONOS SOFTWARE")
+    } else {
+        (
+            b"Programs the store installs are proved by this machine. Allow them to run?",
+            b"ENTER NEXT  ESC BACK",
+        )
+    };
+    render::frame(ctx, b"Installed software", sub, keys);
     let cv = &mut render::canvas(ctx);
     let l = render::layout_of(ctx);
     rows::list(cv, l.col_x, l.body_y, MODES, ctx.local_sel as usize);

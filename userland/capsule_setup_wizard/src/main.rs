@@ -19,7 +19,7 @@ mod setup;
 mod state;
 mod text;
 
-use nonos_libc::{heap_init, slice::bytes::debug_line, mk_exit};
+use nonos_libc::{heap_init, mk_exit, slice::bytes::debug_line};
 use nonos_policy_proto::apps::exit_status;
 
 /// # Safety
@@ -34,12 +34,18 @@ pub unsafe extern "C" fn _start() -> ! {
          * An earlier boot finished setup and kept its answers. Consent is
          * restored here because this boot shows no setup to restore it in.
          */
-        let _ = consent::restore();
+        let refused = matches!(consent::restore(), consent::Restore::Refused);
         keep::wait_for_policy();
         /* On an install boot the installer carries those kept answers. */
         if setup::machine::install_boot() {
             say(b"[SETUP] kept from an earlier boot; opening the installer\n");
             mk_exit(exit_status(render::screens::mode::EXIT_INSTALLER, apps_off));
+        }
+        if refused {
+            say(b"[SETUP] kept from an earlier boot; the consent kept no longer holds, asking\n");
+            if let Ok(ctx) = setup::run() {
+                server::runner::run(server::ask::asking(ctx, apps_off));
+            }
         }
         say(b"[SETUP] kept from an earlier boot; starting the desktop\n");
         mk_exit(exit_status(0, apps_off));
