@@ -21,7 +21,7 @@ import sys
 from nonos_qwen_tier.pins import pins
 
 from .plan import argv, missing
-from . import energy, fit, r4, r8
+from . import energy, fit, prov, r4, r8
 from .against import against_llama
 from .copies import copy_table
 from .draft import draft_table
