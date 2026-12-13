@@ -105,16 +105,20 @@ proves in 0.674 s at four threads and 1.688 s at one, 214 MiB peak.
 
 ## The pool transaction
 
-NON-OS/shielded-pool `80b986d`, from `contracts/test`, with
+NON-OS/shielded-pool `41fa982`, the T2 set, from `contracts/test`, with
 `python3 anvil_gas.py --anvil <anvil>`: the state titanoboa built for each
 call set on a fresh anvil chain (Osaka), the same calldata sent as a
 transaction, and the two figures equal.
 
 | Transaction | Gas |
 |---|---:|
-| private transfer, first writes | 2,418,976 |
-| private transfer, steady state | 2,376,876 |
-| withdrawal through handleOps | 2,628,275 |
+| private transfer, first writes | 3,421,304 |
+| private transfer, steady state | 3,379,204 |
+| withdrawal through handleOps | 3,680,544 |
+
+Measured on a 4-core Intel Xeon at 2.10 GHz. At the T1 pin `80b986d` the same
+three were 2,418,976, 2,376,876 and 2,628,275: the T2 proof is 70,116 bytes
+against 51,626, for 141.4 proven bits against 100.24.
 
 ## Not measured here
 
