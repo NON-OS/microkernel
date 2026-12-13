@@ -48,6 +48,7 @@ fn a_server_loop_the_test_waits_in_is_named() {
     assert!(told(SERVER, DUMP).contains(said), "{}", told(SERVER, DUMP));
     let forever = SERVER.replace("c, addr = s.accept()", "srv.serve_forever()");
     assert!(told(&forever, DUMP).contains("line 5: `srv.serve_forever()`."));
+    assert!(!told(SERVER, DUMP).contains("does not wake an accept()"), "no join is held");
 }
 
 #[test]
@@ -56,5 +57,35 @@ fn a_read_a_loop_no_test_called_or_no_dump_says_nothing() {
     let untested = DUMP.replace("/tmp/wt/tests/sealed/", "/tmp/wt/src/linesrv/");
     for (text, report) in [(read.as_str(), DUMP), (SERVER, &untested), (SERVER, "")] {
         assert!(!told(text, report).contains("The test hung in"), "{text}{report}");
+    }
+}
+
+/// What 46-counter-service wrote in attempt five, cut to the lines that
+/// matter, and the dump of its teardown.
+const STOP: &str = "def start_server(port=0):\n    server = Server(('', port), H)\n    \
+    thread = threading.Thread(target=server.serve_forever)\n    thread.start()\n    \
+    return server.server_address[1], lambda: thread.join()\n";
+const TEARDOWN: &str = "Thread 0x? (most recent call first):\n  \
+    File \"/usr/local/lib/python3.13/selectors.py\", line 398 in select\n\n\
+    Thread 0x? (most recent call first):\n  \
+    File \"/usr/local/lib/python3.13/threading.py\", line 1095 in join\n  \
+    File \"/tmp/wt/src/linesrv/server.py\", line 5 in <lambda>\n  \
+    File \"/tmp/wt/tests/sealed/test_line_server.py\", line 17 in srv\n";
+
+#[test]
+fn a_stop_that_joins_a_serving_thread_is_told_to_shut_down_first() {
+    let shut = "It waits for the thread that runs serve_forever, which ends only once \
+                server.shutdown() is called: call server.shutdown(), then \
+                server.server_close(), and join the thread after them.";
+    assert!(told(STOP, TEARDOWN).contains(shut), "{}", told(STOP, TEARDOWN));
+    let named =
+        TEARDOWN.replace("selectors.py\", line 398 in select", "x.py\", line 1 in serve_forever");
+    assert!(told(STOP, &named).contains(shut), "serve_forever named");
+    for (text, report) in [
+        (STOP.replace("thread.join()", "thread.wait()"), TEARDOWN.to_string()),
+        (STOP.to_string(), TEARDOWN.replace("selectors.py", "other.py")),
+        (STOP.to_string(), TEARDOWN.replace("in select", "in poll")),
+    ] {
+        assert!(!told(&text, &report).contains(shut), "{report}");
     }
 }
