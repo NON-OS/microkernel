@@ -16,4 +16,5 @@
 
 mod caught_tests;
 mod closed_tests;
+mod status_tests;
 mod unimported_tests;
