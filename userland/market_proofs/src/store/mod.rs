@@ -29,6 +29,9 @@ pub mod search;
 pub mod listing;
 #[path = "../../../capsule_app_store/src/store/source.rs"]
 pub mod source;
+/* The logos a refresh keeps. */
+#[path = "../../../capsule_app_store/src/store/logos_kept.rs"]
+pub mod logos_kept;
 /* The developer key id the card of an app built here shows. */
 #[cfg(test)]
 #[path = "../../../capsule_app_store/src/store/developer_key.rs"]
