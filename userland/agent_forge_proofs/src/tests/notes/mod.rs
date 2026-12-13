@@ -22,3 +22,4 @@ mod shaped_tests;
 mod status_tests;
 mod typed_tests;
 mod unimported_tests;
+mod wrapped_tests;

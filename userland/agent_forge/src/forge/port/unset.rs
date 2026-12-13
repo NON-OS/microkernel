@@ -19,8 +19,11 @@
 //! thread, and the test sees only a closed connection (benchmark project
 //! 48-notes-api, attempt six: the handler read self.server.next_id, and
 //! start_server never set it). The line that reads it, from the traceback,
-//! is named, and the attribute asked for where the server is made. The
-//! files of the coder are read as text, never run.
+//! is named, and the attribute asked for where the server is made. A set
+//! on `self` in a class that is no server counts for nothing: the same
+//! project, attempt six of a later run, kept next_id on a NotesServer
+//! wrapper that made the TCPServer, and was told nothing. The files of
+//! the coder are read as text, never run.
 
 use super::unended::written;
 use crate::tree::Change;
@@ -46,6 +49,17 @@ fn sets(code: &str, name: &str) -> bool {
     })
 }
 
+/// The class, when the first line of `text` that sets `name` sets it on
+/// `self` in a class with no server among its bases.
+fn wrapper(text: &str, name: &str) -> Option<String> {
+    let lines: Vec<&str> = text.lines().collect();
+    let k = lines.iter().position(|l| sets(l, name))?;
+    lines[k].trim().starts_with(&format!("self.{name}")).then_some(())?;
+    let class = lines[..k].iter().rev().find_map(|l| l.strip_prefix("class "))?;
+    let (class, bases) = class.split_once('(').unwrap_or((class.trim_end_matches(':'), ""));
+    (!bases.contains("Server")).then(|| class.trim().to_string())
+}
+
 /// For each attribute the report says a server lacks, read at a line of a
 /// written file as server.<name> and set by no written line, a sentence
 /// for the next attempt.
@@ -61,16 +75,24 @@ pub fn unset(changes: &[Change], report: &str) -> String {
         });
         let Some(((c, code), n)) = at else { continue };
         let py = changes.iter().filter(|c| c.path.ends_with(".py"));
-        let set = py
+        let texts: Vec<String> = py
             .filter_map(|c| c.after.as_deref())
-            .any(|text| String::from_utf8_lossy(text).lines().any(|l| sets(l, name)));
-        if set {
+            .map(|t| String::from_utf8_lossy(t).into())
+            .collect();
+        let wrapper = texts.iter().find_map(|t| wrapper(t, name));
+        if wrapper.is_none() && texts.iter().any(|t| t.lines().any(|l| sets(l, name))) {
             continue;
         }
+        let why = match wrapper {
+            Some(class) => format!(
+                "the attempt sets self.{name} on {class}, a class of its own, not on the \
+                 server, and self.server in a handler is the server socketserver made"
+            ),
+            None => format!("no line the attempt wrote sets {name}, so the server has none"),
+        };
         let note = format!(
-            "\n{}, line {n}, reads `{code}`, and no line the attempt wrote sets {name}, so the \
-             server has none. Set server.{name} = ... once where the server is made, before it \
-             serves.\n",
+            "\n{}, line {n}, reads `{code}`, and {why}. Set server.{name} = ... once where the \
+             server is made, before it serves.\n",
             c.path
         );
         if !out.contains(&note) {
