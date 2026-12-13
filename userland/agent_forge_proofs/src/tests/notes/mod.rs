@@ -19,6 +19,7 @@ mod blocked_tests;
 mod caught_tests;
 mod closed_tests;
 mod cut_tests;
+mod routed_tests;
 mod shaped_tests;
 mod status_tests;
 mod typed_tests;

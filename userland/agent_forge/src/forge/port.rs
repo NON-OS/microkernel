@@ -28,6 +28,7 @@ mod owned;
 mod paged;
 mod parts;
 mod queried;
+mod routed;
 mod shaped;
 mod status;
 mod stream;
@@ -45,14 +46,16 @@ pub use unreturned::unreturned;
 pub use unset::unset;
 
 /// The notes of the checks on a web server the report reaches: an error
-/// page of send_error, a second bind, a query split by hand, a path
-/// read one place off, a socket whose every recv is one message, a 404
-/// a client raises as HTTPError and a request JSON parsed into no object.
+/// page of send_error, a second bind, a query split by hand, a route
+/// compared with a path that holds a query, a path read one place off, a
+/// socket whose every recv is one message, a 404 a client raises as
+/// HTTPError and a request JSON parsed into no object.
 pub fn served(changes: &[Change], report: &str) -> String {
     let (page, bind) = (paged::paged(changes, report), bound::bound(changes, report));
     let (query, split) = (queried::queried(changes, report), parts::parts(changes, report));
     let (lines, found) = (stream::stream(changes, report), status::status(changes, report));
-    page + &bind + &query + &split + &lines + &found + &shaped::shaped(changes, report)
+    let routes = routed::routed(changes, report);
+    page + &bind + &query + &routes + &split + &lines + &found + &shaped::shaped(changes, report)
 }
 
 /// Each such return in the written Python files, as a sentence for the
