@@ -1,0 +1,62 @@
+{
+  "comment": "The sources of the Dart VM AOT runtime (docs/proposals/native-runtimes-dart.md, unit D1), fetched by no gclient: the dart-lang/sdk repository at the tag of the release (path \".\") and each git repository of its DEPS file that the build of dart_precompiled_runtime reads, by commit, the path DEPS gives it under the sdk, and the nix hash of the tree at that commit, as fetchgit and nix-prefetch-git give it. replaced names each cipd entry of DEPS the build reads and what takes its place. python3 -m nonos_dart (tools/nonos_dart) checks these against the DEPS of the tag and fetches each again to hold it to its hash.",
+  "release": {
+    "version": "3.14.3",
+    "date": "2026-12-08",
+    "tag": "3.14.3",
+    "commit": "a1c36d80a694895d4174b7229251261d7d524d2d"
+  },
+  "sdk_zip": {
+    "url": "https://storage.googleapis.com/dart-archive/channels/stable/release/3.14.3/sdk/dartsdk-linux-x64-release.zip",
+    "sha256": "648ebde962aab334099dcb5f9bbbce7c58e7b89a343ae8b28290c9723bfabe02"
+  },
+  "sources": {
+    "a1c36d80a694895d4174b7229251261d7d524d2d": {
+      "path": ".",
+      "url": "https://dart.googlesource.com/sdk.git",
+      "hash": "sha256-TmxWcRQ95HXolgI3XmsYya8Vkme87aIyZfUo6lLTq9Y="
+    },
+    "3008c4b3a06bd65392c31db8846000a21e3d03c5": {
+      "path": "third_party/zlib",
+      "url": "https://chromium.googlesource.com/chromium/src/third_party/zlib.git",
+      "hash": "sha256-xWi9QZ3ag2LngkpVmrzhLw+52rZBVLfZAuMOhpBaPjw="
+    },
+    "bd557f6f764d1e40b62528a13b124ce740624f8f": {
+      "path": "third_party/libcxx",
+      "url": "https://llvm.googlesource.com/llvm-project/libcxx",
+      "hash": "sha256-oWT5umL52/cUlieGlpO0yn0QWqM9DRTdwMNVHIVLqAU="
+    },
+    "a4dda1589d37a7e4b4f7a81ebad01b1083f2e726": {
+      "path": "third_party/libcxxabi",
+      "url": "https://llvm.googlesource.com/llvm-project/libcxxabi",
+      "hash": "sha256-wMMfj3E2AQJxovoSEIuT2uTyrcGBurS1HrHZOmP36+g="
+    },
+    "5af39a19a1ad51ce93972cdab206dcd3ff9b6afa": {
+      "path": "third_party/libc",
+      "url": "https://llvm.googlesource.com/llvm-project/libc",
+      "hash": "sha256-cZ7a6Exez8aFGnIIJsRy/YuAWSX1t4bLUrnSh/QCtcw="
+    },
+    "c7eb007fd10627f1abb41a3e368b85e24cd20af9": {
+      "path": "third_party/boringssl/src",
+      "url": "https://boringssl.googlesource.com/boringssl.git",
+      "hash": "sha256-3sC+fnMiDpexMHZN8676uU6z6uNrWCKYZcxAlnKEv8Q="
+    },
+    "13ce0c9e13b0940d2476cd0cff2301708a9a2e2b": {
+      "path": "third_party/perfetto/src",
+      "url": "https://chromium.googlesource.com/external/github.com/google/perfetto",
+      "hash": "sha256-EMNWi+FFLxmO7yCUuhjZpIJfFR4NbtwmA2E8r0guo7w="
+    },
+    "d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738": {
+      "path": "third_party/icu",
+      "url": "https://chromium.googlesource.com/chromium/deps/icu.git",
+      "hash": "sha256-DsktUjKFFbeSqlFZTBqbZgvuJLOKvssCym2M3tcOJtw="
+    }
+  },
+  "replaced": {
+    "buildtools": "the gn binary of DEPS; the build takes gn from the nixpkgs of flake.lock",
+    "buildtools/linux-x64/clang": "the prebuilt clang of DEPS; the build takes the toolchain of the tree (nonos-cc)",
+    "buildtools/ninja": "the ninja binary of DEPS; the build takes ninja from the nixpkgs of flake.lock",
+    "buildtools/sysroot/jammy": "a Debian sysroot with glibc; the build links the NONOS C library (userland/nonos_musl)",
+    "buildtools/sysroot/linux": "a Debian sysroot with glibc; the build links the NONOS C library (userland/nonos_musl)"
+  }
+}

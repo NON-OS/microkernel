@@ -24,10 +24,45 @@ time: the code is in the text of the program.
 | Release metadata | `storage.googleapis.com/dart-archive/channels/stable/release/latest/VERSION`: 3.14.3, 2026-12-08 | read, not fetched by a build |
 | Prebuilt SDK for the build machine (with `gen_snapshot` for x64 Linux) | `dartsdk-linux-x64-release.zip` of the same directory, with a `.sha256sum` beside it | sha256 of that file |
 | `dartaotruntime_linux_x64` | 5,728,016 bytes in the same directory: a runtime for Linux and glibc, not usable on NONOS | not used |
-| Source of the VM | no tarball: the release directory holds the SDK, Debian packages and API documents only. The source is the `dart-lang/sdk` repository at the release tag and every repository its `DEPS` file names, fetched by `gclient` | D1 below |
+| Source of the VM | no tarball: the release directory holds the SDK, Debian packages and API documents only. The source is the `dart-lang/sdk` repository at the release tag and the repositories its `DEPS` file names | commit and Nix tree hash in [`tools/nix/dart-sources.json`](../../tools/nix/dart-sources.json) (D1 below) |
 
 nixpkgs packages Dart from the prebuilt SDK and pins no source of it.
 Debian has no Dart SDK (its `dart` source package is another program).
+
+## The pins (D1)
+
+[`tools/nix/dart-sources.json`](../../tools/nix/dart-sources.json) holds
+the release, the SDK zip by the sha256 of its `.sha256sum`, and eight git
+sources, each by commit, the path `DEPS` gives it and the tree hash
+fetchgit gives it:
+
+| Path under the sdk | Repository | Why the runtime build reads it |
+|---|---|---|
+| `.` | `dart.googlesource.com/sdk.git` at the tag 3.14.3 | `runtime/`, `build/`, `.gn`, and `double-conversion`, which the sdk holds in `third_party/` |
+| `third_party/zlib` | `chromium/src/third_party/zlib.git` | `//third_party/zlib` of `runtime/bin/BUILD.gn` |
+| `third_party/boringssl/src` | `boringssl.googlesource.com/boringssl.git` | `//third_party/boringssl` of `runtime/bin/BUILD.gn`, for `dart:io` sockets |
+| `third_party/icu` | `chromium/deps/icu.git` | `//third_party/icu:icuuc` of `runtime/vm/BUILD.gn` |
+| `third_party/perfetto/src` | `external/github.com/google/perfetto` | `//third_party/perfetto:libprotozero` of `runtime/vm/BUILD.gn` |
+| `third_party/libcxx`, `libcxxabi`, `libc` | `llvm-project/libcxx`, `libcxxabi`, `libc` | `build/config/BUILDCONFIG.gn` and `build/secondary/third_party/libcxx` |
+
+The cipd entries the build reads are named in `replaced` with what takes
+their place: `gn` and `ninja` of nixpkgs, the toolchain of the tree for the
+prebuilt clang, the NONOS C library for the two Debian sysroots. The sdk
+has no `buildtools/` of its own: its gn files are all in `build/`.
+
+`python3 -m nonos_dart check` (in `tools/`) fetches the sdk at the pinned
+commit, holds it to its tree hash and refuses a `DEPS` entry the build
+reads and the pins leave out, a pin of another commit or repository, and a
+pin the build does not read
+([`tools/nonos_dart/check.py:25`](../../tools/nonos_dart/check.py#L25 "problems")).
+What the build reads is every path the gn files of `.gn`, `build/` and
+`runtime/` and the `#include` lines of `runtime/` name, and the entries of
+`DEPS` that hold those paths, for a Linux x64 build host
+([`tools/nonos_dart/reads.py:90`](../../tools/nonos_dart/reads.py#L90 "read_entries")).
+`python3 -m nonos_dart verify --zip` fetches every pin again and holds it
+to its hash; `self-test` runs the check over a small tree, with and without
+one pin. The tests of `tools/nonos_dart` run in the static lane, with
+`test_reverts.py`, which undoes each refusal and needs its test to fail.
 
 ## The units
 
@@ -42,7 +77,16 @@ Debian has no Dart SDK (its `dart` source package is another program).
 
 `gen_snapshot` of the prebuilt SDK and the runtime built in D2 must be of
 one release, as the snapshot format changes between releases; D3 checks
-the version string of both.
+the version string of both. On an x86-64 Linux host, the pinned SDK says
+`Dart SDK version: 3.14.3 (stable) (Tue Dec 8 00:01:08 2026 -0800) on
+"linux_x64"` for `gen_snapshot --version`, its `revision` file names the
+commit of the sdk pin, and `gen_snapshot --snapshot_kind=app-aot-assembly`
+of a hello program writes a snapshot of hash
+`6b959e9909a17b8e29b0663a6d99e646` with the features `product x64 linux
+no-compressed-pointers`. That hash is the MD5 of the fifteen files of
+`runtime/vm` that the version script of the pinned sdk names, so a
+runtime built from the pins takes the snapshot when it is built with the
+same features.
 
 ## What Dart asks of NONOS
 
@@ -62,6 +106,7 @@ AOT needs no ADR. A JIT Dart VM would need the ADR of
 
 ## Before 2026-12-14
 
-No. D1 alone is a pin of tens of repositories by commit, and no source of
-the VM is in the tree or in a tarball the build machine can fetch whole.
-The size of the Linux reference is read from the tag in D4.
+D1 only: `DEPS` names 78 entries, 40 of them git repositories, of which
+the runtime build reads seven, pinned with the sdk. D2 is the build of the
+runtime from them, and no runtime for NONOS is built yet. The size of the Linux reference is read
+from the tag in D4.
