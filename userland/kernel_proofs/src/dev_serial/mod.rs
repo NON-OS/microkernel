@@ -15,6 +15,8 @@ mod read;
 #[cfg(test)]
 mod registry;
 #[cfg(test)]
+mod strip_tests;
+#[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod world;

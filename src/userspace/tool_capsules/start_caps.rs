@@ -17,3 +17,8 @@ use crate::capabilities::Capability;
 pub(super) const fn tool_start_caps() -> u64 {
     Capability::LocalSign.bit() | Capability::ProcessSpawn.bit()
 }
+
+/// The pair is the one a release kernel takes from every tool start
+/// (release_strip.rs): a build that holds this module does not compile when
+/// the two differ.
+const _: () = assert!(tool_start_caps() == super::release_strip::RELEASE_STRIPPED);

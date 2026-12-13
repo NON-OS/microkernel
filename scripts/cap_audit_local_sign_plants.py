@@ -18,8 +18,8 @@
 more holder of LocalSign or one fewer in a copy of it, is caught: a fourth
 holder kind, a third registered tool, a Capsule.mk (with a trailing comment
 too) or a row of the release or development catalogue carrying the bit, a
-file of src/ naming it by the enum, by the const or by a shift, and a
-holder gone."""
+file of src/ naming it by the enum, by the const or by a shift, a caps
+line of a Capsule.mk in a form not read or an include, and a holder gone."""
 
 TOOLS = "src/userspace/tool_capsules"
 KIND = "src/security/local_build/holder_kind.rs"
@@ -44,6 +44,8 @@ PLANTS = [
     ("src/userspace/capsule_desktop_shell/spawn.rs", "Capability::SpawnWindow.bit()",
      "Capability::SpawnWindow.bit() | (1 << 33)"),
     ("src/userspace/capsule_terminal/spawn.rs", "Capability::LocalSign.bit() | ", ""),
+    ("userland/capsule_lua_test/Capsule.mk", "CAPSULE_OPTIONAL_CAPS", "override CAPSULE_OPTIONAL_CAPS := 0x200000000\nCAPSULE_OPTIONAL_CAPS"),
+    ("userland/capsule_lua_test/Capsule.mk", "include nonos-mk/capsule.mk", "include nonos-mk/capsule.mk\ninclude caps.mk"),
 ]
 
 

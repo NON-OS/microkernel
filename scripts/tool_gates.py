@@ -26,6 +26,11 @@ from tool_entries import BITS, split_top
 BIT_NAMES = re.compile(r"\b(LocalSign|ProcessSpawn|LOCAL_SIGN|PROCESS_SPAWN)\b")
 NUMBER = re.compile(r"\b(0[xX][0-9A-Fa-f_]+|\d[\d_]*)(?:u64|u32|usize)?(?:\s*<<\s*(\d+))?")
 GATE = 'feature = "nonos-dev-attest"'
+ATTR = r"#\[(?:[^\[\]]|\[[^\[\]]*\])*\]"
+# The text before a block a gate may hold: outer attributes, then nothing (a
+# bare block) or an item keyword with no attribute after it.
+ITEM = r"(?:pub(?:\([^)]*\))?\s+)?(?:(?:const|unsafe|async)\s+)*(?:fn|impl|mod|const|let)\b[^#]*"
+HEAD = re.compile(rf"\s*((?:{ATTR}\s*)*)(?:{ITEM})?", re.S)
 
 
 def number_bits(expr: str) -> int:
@@ -54,7 +59,10 @@ def positive_gate(cfg: str) -> bool:
 
 def gated_at(text: str, pos: int) -> bool:
     """Whether a block around `pos` in `text` opens under a nonos-dev-attest
-    attribute: the block itself, or the function or item it belongs to."""
+    attribute: the block itself, or the function or item it belongs to. Only
+    the outer attributes of a bare block or of an item read (HEAD); an
+    attribute of a sibling match arm, of a parameter or after the keyword
+    holds nothing."""
     depth = 0
     for i in range(pos - 1, -1, -1):
         if text[i] == "}":
@@ -62,7 +70,7 @@ def gated_at(text: str, pos: int) -> bool:
         elif text[i] == "{" and depth:
             depth -= 1
         elif text[i] == "{":
-            head = text[max(text.rfind(c, 0, i) for c in ";{}") + 1:i]
-            if any(positive_gate(a) for a in re.findall(r"#\[cfg\(.*?\)\]", head, re.S)):
+            head = HEAD.fullmatch(text[max(text.rfind(c, 0, i) for c in ";{}") + 1:i])
+            if head and any(positive_gate(a) for a in re.findall(ATTR, head.group(1))):
                 return True
     return False

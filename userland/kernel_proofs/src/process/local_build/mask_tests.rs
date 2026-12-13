@@ -19,7 +19,8 @@
 //! (security/local_build/mask_harness.rs), for every holder, starter,
 //! namespace and tree over caps, envelopes and member grants: no word holds
 //! a cleared bit and no grant inside the bound gives one back. The glue is
-//! in mask_glue_tests.rs.
+//! in mask_glue_tests.rs; the release strip of a tool namespace is in
+//! release_mask_tests.rs.
 
 use super::body;
 use crate::capabilities::Capability;
@@ -59,9 +60,10 @@ fn no_word_holds_a_cleared_bit_and_no_grant_gives_one_back() {
             {
                 let clear = cleared(holder, by, tool_namespace, tree);
                 let caller = by == Some(StartedBy::Caller);
-                let sign = !caller && (holder.is_none() || tool_namespace);
+                let release = tool_namespace && !cfg!(feature = "nonos-dev-attest");
+                let sign = release || (!caller && (holder.is_none() || tool_namespace));
                 assert_eq!(clear & LOCAL_SIGN != 0, sign, "{holder:?} {by:?} {tool_namespace}");
-                assert_eq!(clear & PROCESS_SPAWN != 0, !caller && tree, "{by:?} {tree}");
+                assert_eq!(clear & PROCESS_SPAWN != 0, release || (!caller && tree), "{by:?}");
                 assert_eq!(clear & !(LOCAL_SIGN | PROCESS_SPAWN), 0);
                 for (caps, envelope) in WORDS.iter().flat_map(|c| WORDS.map(|e| (*c, e))) {
                     for member in [None, Some(0), Some(u64::MAX)] {

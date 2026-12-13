@@ -24,8 +24,10 @@ names either bit only inside a block or item such a cfg opens, and no tool
 list writes either bit as a number, a literal or a shift. A tool program
 carries them only in CAPSULE_DEV_OPTIONAL_CAPS, which the development seal
 alone reads: never in the required caps, optional caps or ceiling of its
-Capsule.mk, nor in the release catalogue. --self-test plants each of those
-in a copy of the tree.
+Capsule.mk, nor in the release catalogue. Each release tool row of the
+catalogue that offers either bit is listed, and the install mask must strip
+both from every tool namespace on a release kernel (tool_release_mask.py).
+--self-test plants each of those in a copy of the tree.
 """
 
 import argparse
@@ -34,18 +36,17 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+from tool_code import flat  # noqa: E402
 from tool_entries import BITS, TOOL_LISTS, catalogue, code, entries, load, mk_fields  # noqa: E402
 from tool_gates import BIT_NAMES, gated_at, number_bits, positive_gate  # noqa: E402
+from tool_release_mask import mask_problems, named, offers  # noqa: E402
+from tool_release_strip import STRIP, strip_problems  # noqa: E402
 
 START = f"{TOOL_LISTS}/start_caps.rs"
 MOD = f"{TOOL_LISTS}/mod.rs"
 BODY = 'pub(super) const fn tool_start_caps() -> u64 { Capability::LocalSign.bit() | Capability::ProcessSpawn.bit() }'
 TOOLS = {"userland/capsule_cc_test/Capsule.mk": "cc-test",
          "userland/capsule_rustc_test/Capsule.mk": "rustc-test"}
-
-
-def flat(text: str) -> str:
-    return re.sub(r"\s+", " ", code(text)).replace("( ", "(").replace(" )", ")")
 
 
 def list_problems(tree: dict) -> list:
@@ -56,7 +57,7 @@ def list_problems(tree: dict) -> list:
             out.append(f"{path}: {name} names {named.group(1)} other than through tool_start_caps")
         if "tool_start_caps" in caps and not positive_gate(cfg):
             out.append(f"{path}: {name} reaches tool_start_caps outside a nonos-dev-attest gate")
-    for path in (p for p in tree if p.startswith(TOOL_LISTS + "/") and p != START):
+    for path in (p for p in tree if p.startswith(TOOL_LISTS + "/") and p not in (START, STRIP)):
         text = code(tree[path])
         for m in BIT_NAMES.finditer(text):
             if not gated_at(text, m.start()):
@@ -90,7 +91,7 @@ def manifest_problems(tree: dict) -> list:
 
 
 def problems(tree: dict) -> list:
-    return list_problems(tree) + manifest_problems(tree)
+    return list_problems(tree) + manifest_problems(tree) + strip_problems(tree) + mask_problems(tree)
 
 
 def main() -> int:
@@ -101,7 +102,10 @@ def main() -> int:
     if args.self_test:
         from tool_start_caps_plants import self_test  # noqa: E402
         return self_test(args.root, problems)
-    found = problems(load(args.root))
+    tree = load(args.root)
+    for slug, bits in offers(tree):
+        print(f"tool-start-caps: release tool {slug} offers {named(bits)}, taken at install")
+    found = problems(tree)
     for p in found:
         print(f"tool-start-caps: {p}", file=sys.stderr)
     print(f"tool-start-caps: {len(found)} problems")

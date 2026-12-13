@@ -23,6 +23,7 @@
 use super::holder_kind::HolderKind;
 use super::start_rule::{StartedBy, LOCAL_SIGN, PROCESS_SPAWN};
 use crate::security::workbench::rule::caps::spawn_word;
+use crate::userspace::tool_capsules::release_strip::start_request;
 
 /// The prefix of every signed namespace of a tool.
 pub const TOOL_PREFIX: &str = "systems.nonos.tool.";
@@ -36,21 +37,26 @@ pub fn is_tool_namespace(namespace: &str) -> bool {
 /// The bits to clear from the three words of a process installed by a
 /// spawn site of kind `kind`, read off the token of its start, as a tool
 /// started by `tool`, of a tool namespace or not, of a namespace with a
-/// tool tree or not. A tool a caller started keeps both bits. Any other
-/// process loses LocalSign unless a holder installs it outside a tool
-/// namespace, and ProcessSpawn in a namespace with a tool tree.
+/// tool tree or not. On a kernel without nonos-dev-attest every process
+/// of a tool namespace loses both, by any route and whoever started it:
+/// the pair no release tool start asks (release_strip.rs). Else a tool a
+/// caller started keeps both bits, and any other process loses LocalSign
+/// unless a holder installs it outside a tool namespace, and ProcessSpawn
+/// in a namespace with a tool tree.
 pub fn cleared(
     kind: Option<HolderKind>,
     tool: Option<StartedBy>,
     tool_namespace: bool,
     tree: bool,
 ) -> u64 {
+    // What a start may not ask in this build: the pair on release, none on dev.
+    let release = if tool_namespace { !start_request(u64::MAX) } else { 0 };
     if tool == Some(StartedBy::Caller) {
-        return 0;
+        return release;
     }
     let sign = if kind.is_none() || tool_namespace { LOCAL_SIGN } else { 0 };
     let spawn = if tree { PROCESS_SPAWN } else { 0 };
-    sign | spawn
+    sign | spawn | release
 }
 
 /// Each bit `cleared` may answer, with the name its `[CAP-DENY]` line gives.

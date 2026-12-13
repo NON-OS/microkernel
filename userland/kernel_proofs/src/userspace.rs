@@ -17,9 +17,11 @@
 //! The holder token of LocalSign, at the path the kernel gives it, so the
 //! start record and the start beside a spec name it as the kernel does
 //! (src/userspace/sign_holder.rs). Mounted outside the test build, as the
-//! record that names it is (security/local_build).
+//! record that names it is (security/local_build). The release strip of a
+//! tool start is mounted the same way, under tool_capsules.
 
 #[cfg(test)]
 mod holder_thread_tests;
 #[path = "../../../src/userspace/sign_holder.rs"]
 pub mod sign_holder;
+pub mod tool_capsules;

@@ -20,7 +20,8 @@
 //! member grants, boot profile, holder, tool, namespace and tree: LocalSign
 //! is in none of the three words without a holder or a Caller start,
 //! ProcessSpawn in none of them for a tree namespace without a Caller
-//! start, and no grant inside the bound gives a cleared bit back. The host
+//! start, neither bit in a tool namespace of a release kernel, and no grant
+//! inside the bound gives a cleared bit back. The host
 //! tests and the glue are in process/local_build/mask_tests.rs.
 
 use super::grant_rule::grant_decision;
@@ -86,7 +87,12 @@ fn a_caller_start_keeps_both_bits_and_the_mask_takes_no_other() {
     let (tool_namespace, tree): (bool, bool) = (kani::any(), kani::any());
     let clear = cleared(holder, by, tool_namespace, tree);
     assert!(clear & !(LOCAL_SIGN | PROCESS_SPAWN) == 0);
-    if by == Some(StartedBy::Caller) {
+    // Without nonos-dev-attest a tool namespace loses both, whoever started it.
+    let release = tool_namespace && !cfg!(feature = "nonos-dev-attest");
+    if release {
+        assert!(clear == LOCAL_SIGN | PROCESS_SPAWN);
+    }
+    if by == Some(StartedBy::Caller) && !release {
         assert!(clear == 0);
     }
     if holder.is_some() && !tool_namespace && !tree {
