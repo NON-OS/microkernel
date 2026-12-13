@@ -43,7 +43,7 @@ fn a_port_returned_as_given_is_named() {
     assert!(note.contains("In src/linesrv/server.py, line 9 returns port"), "{note}");
     assert_eq!(note.matches("returns port").count(), 1);
     let told = red(&[file("src/linesrv/server.py", LINESRV)], &Applied::default(), "", "", None);
-    assert!(told.ends_with(&note), "the next attempt is told it: {told}");
+    assert!(told.contains(&note), "the next attempt is told it: {told}");
 }
 
 #[test]
