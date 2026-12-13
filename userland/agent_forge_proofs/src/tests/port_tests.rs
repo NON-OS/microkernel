@@ -19,6 +19,7 @@
 //! that reads the bound port, one that returns no port, a parameter that
 //! is not bound, and files that are not Python say nothing. A server
 //! bound again after it was made is named when the report holds the error.
+//! A string a failed equality got is named where the code writes it.
 
 use agent_forge::forge::{red, unread, Applied};
 use agent_forge::tree::Change;
@@ -90,4 +91,33 @@ fn a_server_bound_again_after_it_was_made_is_named() {
     );
     assert!(!told("src/todoapi/server.py", "E   OSError: [Errno 98]\n").contains("second time"));
     assert!(!told("src/todoapi/server.js", error).contains("second time"), "not Python");
+}
+
+/// What 44-line-server wrote in attempt six of a later run, cut to the end.
+const SAID: &str = "    if command == 'ECHO':\n        response = text\n    elif command == 'NO':\n\
+    \x20       response = 'ERR unknown command'\n    else:\n        if not text:\n\
+    \x20           text = 'x'\n        response = 'ERR unknown command'\n\
+    \x20   # 'ERR unknown command'\n    if not response:\n        response = \"ERR unknown command\"\n";
+
+#[test]
+fn a_string_the_test_got_is_named_where_the_code_writes_it() {
+    let told = |p: &str, r: &str| red(&[file(p, SAID)], &Applied::default(), "", r, None);
+    let note = told("src/l.py", "E      AssertionError: assert 'ERR unknown command' == ''\n");
+    for (n, q, under) in
+        [(4, '\'', "elif command == 'NO':"), (8, '\'', "else:"), (11, '"', "if not response:")]
+    {
+        let said = format!(
+            "In src/l.py, line {n}, `response = {q}ERR unknown command{q}` gives 'ERR \
+            unknown command', what the test got where it wanted ''; it sits under `{under}`, so"
+        );
+        assert!(note.contains(&said), "{said} {note}");
+    }
+    assert_eq!(note.matches("what the test got").count(), 3, "{note}");
+    assert!(told("src/l.py", "E   assert 'ERR unknown command' == 'x'\n").contains("line 11"));
+    for (p, r) in
+        [("src/l.js", "E  assert 'ERR unknown command' == ''"), ("src/l.py", "E assert 'x' == ''")]
+    {
+        assert!(!told(p, r).contains("what the test got"), "{p} {r}");
+    }
+    assert!(!told("src/l.py", " E assert 'ERR unknown command' == ''").contains("what the test"));
 }
