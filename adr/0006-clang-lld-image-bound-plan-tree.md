@@ -3,8 +3,9 @@
 Part of the [plan](0006-clang-lld-image-bound-plan.md) of ADR 0006. Unit
 6, trust path, built in the files the
 [tree tests](0006-clang-lld-image-bound-plan-tree-tests.md) page cites by
-line, with its tests and reverts. Unit 7 is design only and not trust
-path, save its self-test entry. Built is not booted.
+line, with its tests and reverts. Unit 7 is not trust path, save its
+self-test entry; what it built and what waits is on the
+[side](0006-clang-lld-image-bound-plan-side.md) page. Built is not booted.
 
 ## Unit 6: the tool trees of vfs and the names check (T1)
 
@@ -82,13 +83,16 @@ bytes it did not write.
 - The C library never resends a tool-form request without its routes
   ([`spawn.c:368`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L368 "EINVAL")),
   and starts a file with no certificate, in a tool, by the tool form.
-- **The self-test entry.** The boot self-test
-  ([`entry.rs:149`](../src/userspace/init/entry.rs#L149 "TESTS"))
-  moves to a new `init/tool_selftest.rs` (`entry.rs` is 209 lines and
-  shrinks), and gains, under `nonos-capsule-cc-test`, `tool.cc-test` with
+- **The self-test entry.** The boot self-test moves to a new
+  `init/tool_selftest.rs`
+  ([`tool_selftest.rs:30`](../src/userspace/init/tool_selftest.rs#L30 "TESTS"),
+  built; `entry.rs` was 209 lines and shrinks), and gains, under
+  `nonos-capsule-cc-test`, `tool.cc-test` with
   the argument `mark`: the runner makes one raw tool-form request and one
   `MkLocalSign`, prints both answers, and ends. The start is the
   `StartedBy::Kernel` of unit 3, and nothing else changes.
+  The first call ends the tool (below), so the
+  [side](0006-clang-lld-image-bound-plan-side.md) page makes it two runs.
 - Files: `userland/nonos_llvm/cc/runner.c` and the file it splits into,
   `userland/nonos_rustc/drive/runner.rs`,
   `userland/nonos_musl/overlay/src/nonos/spawn.c`, a case in
