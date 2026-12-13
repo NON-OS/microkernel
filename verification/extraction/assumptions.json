@@ -42198,6 +42198,32 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.Tpm2Table.decode_loop_spec",
+  "file": "NonosExtraction/Tpm2TableSumRefinement.lean",
+  "area": "Tpm2",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.Tpm2Table.decode_spec",
+  "file": "NonosExtraction/Tpm2TableDecodeRefinement.lean",
+  "area": "Tpm2",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.TpmIdentRule.classify_is_the_rule",
   "file": "NonosExtraction/TpmIdentRuleRefinement.lean",
   "area": "Tpm",
