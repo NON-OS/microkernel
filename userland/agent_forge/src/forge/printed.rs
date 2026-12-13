@@ -13,13 +13,14 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The error of a program a test ran. A test of a command-line tool or a
 //! A test shows the stderr of the program it ran, and the program wrote
 //! its own error there: a line the code prints itself. A small model reads
 //! that line as the cause and mends the message or the test, where the
 //! cause is a condition of its own code that held. The line that prints it
 //! is named, with the condition it sits under and the arguments the test
 //! gave the program.
+
+mod wanted;
 
 use super::stderr::{unquote, TRACEBACK};
 use crate::tree::Change;
@@ -45,11 +46,8 @@ pub fn printed(changes: &[Change], report: &str) -> String {
             let Some((path, n, code, under)) = source(changes, said) else { continue };
             let ran = line.split_once("args=[").and_then(|(_, a)| a.split_once(']'));
             let ran = ran.map(|(a, _)| format!(" The test ran it as [{a}].")).unwrap_or_default();
-            return format!(
-                "\nThe program printed `{said}` itself: line {n} of {path}, `{code}`{under}. \
-                 That line ran, so the arguments the test gave made it run.{ran} Find why it \
-                 ran for them, rather than change what it prints.\n"
-            );
+            let at = format!("printed `{said}` itself: line {n} of {path}, `{code}`{under}");
+            return wanted::note(report, &code, said, &at, &ran);
         }
     }
     String::new()
