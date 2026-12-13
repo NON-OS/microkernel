@@ -24,12 +24,14 @@
 
 mod unended;
 mod unreturned;
+mod unset;
 
 use super::closed::{indent, names};
 use crate::tree::Change;
 
 pub use unended::unended;
 pub use unreturned::unreturned;
+pub use unset::unset;
 
 /// Each such return in the written Python files, as a sentence for the
 /// next attempt; nothing when there is none.

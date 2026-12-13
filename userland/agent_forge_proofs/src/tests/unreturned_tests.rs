@@ -16,7 +16,8 @@
 
 //! A function of a written file that a hung test called and that was still
 //! running is named with its line; a frame not called by a test, one that
-//! reads, a file of tests and a traceback say nothing.
+//! reads, a file of tests and a traceback say nothing. An attribute of the
+//! server a handler reads and no written line sets is named too.
 
 use agent_forge::forge::{red, Applied};
 use agent_forge::tree::Change;
@@ -67,4 +68,34 @@ fn a_frame_no_test_called_one_that_reads_a_test_or_a_traceback_say_nothing() {
     assert!(!told(&test, &mine).contains("The test hung"), "a file of tests");
     let traced = HUNG.replace("line 4 in start_server", "line 4, in start_server");
     assert!(!told(&wrote, &traced).contains("The test hung"), "a traceback");
+}
+
+/// What 48-notes-api wrote in its last attempt, cut short.
+const NOTES: &str = "class NotesHandler(BaseHTTPRequestHandler):\n    def do_POST(self):\n        \
+                     note_id = self.server.next_id\n        self.server.next_id += 1\n\n\
+                     def start_server(port=0):\n    server = TCPServer(('', port), NotesHandler)\n";
+
+/// The traceback of the request thread that read it.
+const LACKS: &str = "Traceback (most recent call last):\n  \
+                     File \"/tmp/wt/src/notes/server.py\", line 3, in do_POST\n    \
+                     note_id = self.server.next_id\n\
+                     AttributeError: 'TCPServer' object has no attribute 'next_id'\n";
+
+#[test]
+fn a_server_attribute_no_written_line_sets_is_named() {
+    let note = "src/notes/server.py, line 3, reads `note_id = self.server.next_id`, and no line \
+                the attempt wrote sets next_id, so the server has none. Set server.next_id = ... \
+                once where the server is made, before it serves.";
+    let said = told(&[file("src/notes/server.py", NOTES)], &format!("{LACKS}{LACKS}"));
+    assert_eq!(said.matches(note).count(), 1, "{said}");
+    for set in ["    server.next_id = 1\n", "    next_id: int = 1\n", "    httpd.next_id=1\n"] {
+        let wrote = [file("src/notes/server.py", &format!("{NOTES}{set}"))];
+        assert!(!told(&wrote, LACKS).contains("sets next_id"), "{set}");
+    }
+    for unset in ["    if x.next_id==1: pass\n", "    last_next_id = 0\n"] {
+        let wrote = [file("src/notes/server.py", &format!("{NOTES}{unset}"))];
+        assert!(told(&wrote, LACKS).contains("sets next_id"), "{unset} sets nothing");
+    }
+    let other = LACKS.replace("line 3", "line 1");
+    assert!(!told(&[file("src/notes/server.py", NOTES)], &other).contains("sets next_id"));
 }
