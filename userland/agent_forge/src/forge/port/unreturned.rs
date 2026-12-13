@@ -1,0 +1,57 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A function a test calls that never returns to it. A start_server that
+//! serves, or waits for its stop, before it returns holds the test until it
+//! runs out of time, with no error (benchmark project 46-counter-service,
+//! attempts two and four: start_server waited in a loop for the stop it was
+//! to hand back). Only a test that hung is read: the dump of its threads
+//! must hold a frame of a written file, called by a frame of a test, that is
+//! not reading, as a client waiting for its reply is (`unended`). The files
+//! of the coder are read as text, never run.
+
+use super::unended::{frame, written};
+use crate::tree::Change;
+
+const READS: [&str; 4] = ["readline(", "recv(", "read(", "accept("];
+
+/// For each function of a written file a hung test called and that was
+/// still running, a sentence for the next attempt.
+pub fn unreturned(changes: &[Change], report: &str) -> String {
+    let lines: Vec<&str> = report.lines().collect();
+    let mut out = String::new();
+    for pair in lines.windows(2) {
+        let (Some((path, n, function)), Some((caller, at, _))) = (frame(pair[0]), frame(pair[1]))
+        else {
+            continue;
+        };
+        let Some((_, test)) = caller.split_once("/tests/") else { continue };
+        let Some((c, code)) = written(changes, path, n) else { continue };
+        if c.path.starts_with("tests/") || READS.iter().any(|r| code.contains(r)) {
+            continue;
+        }
+        let note = format!(
+            "\nThe test hung in its call to {function} (tests/{test}, line {at}): {function} \
+             never returned, and was still at {}, line {n}: `{code}`. {function} must return to \
+             the test: run what goes on in a thread it starts, and return.\n",
+            c.path
+        );
+        if !out.contains(&note) {
+            out.push_str(&note);
+        }
+    }
+    out
+}

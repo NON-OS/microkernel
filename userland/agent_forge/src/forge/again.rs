@@ -26,7 +26,7 @@ use super::applied::Applied;
 use super::closed::closed;
 use super::handler::fresh;
 use super::nested::{elsewhere, nested};
-use super::port::{unended, unread};
+use super::port::{unended, unread, unreturned};
 use super::posix::bashisms;
 use super::printed::printed;
 use super::raiser::raiser;
@@ -57,10 +57,10 @@ pub fn red(
     let (lone, gone, anew) = (unimported(change, report), absent(change, report), fresh(change));
     let (said, joined) = (printed(change, report), elsewhere(change, report));
     let (keys, extra) = (keyed(change, report), items(report));
-    let hung = unended(change, report);
+    let (hung, held) = (unended(change, report), unreturned(change, report));
     let (refused, missed) = (applied.outside(), applied.told());
     format!(
-        "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{hidden}{shut}{zero}{deep}{lone}{gone}{joined}{keys}{extra}{anew}{kept}{said}{hung}{bash}",
+        "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{hidden}{shut}{zero}{deep}{lone}{gone}{joined}{keys}{extra}{anew}{kept}{said}{hung}{held}{bash}",
         written(change)
     )
 }
