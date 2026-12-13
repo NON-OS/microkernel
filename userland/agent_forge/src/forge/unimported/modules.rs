@@ -19,8 +19,10 @@
 //! connection (benchmark project 49-health-retry, attempt six: server.py
 //! called json.dumps and client.py caught socket.error, and neither file
 //! imported them; 25-csv-sum, attempt four, built
-//! argparse.ArgumentParser with no import). The files are read as text,
-//! never run.
+//! argparse.ArgumentParser with no import). So is a type of typing a hint
+//! indexes: 45-message-board, attempts five and six of a later run, wrote
+//! `-> Tuple[int, Callable[[], None]]` with no import of Tuple. The files
+//! are read as text, never run.
 
 use crate::tree::Change;
 
@@ -41,21 +43,26 @@ const MODULES: [&str; 13] = [
     "time",
 ];
 
-/// For each written Python file, the first line that calls a module
-/// above that no import line of the file names.
+/// The types of typing a small model writes in a hint most often.
+const TYPES: [&str; 6] = ["Callable", "Dict", "List", "Optional", "Tuple", "Union"];
+
+/// For each written Python file, the first line that calls a module above,
+/// or indexes a type above, that no import line of the file names.
 pub fn modules(changes: &[Change]) -> String {
     let mut out = String::new();
     for c in changes.iter().filter(|c| c.path.ends_with(".py")) {
         let Some(text) = c.after.as_deref().map(String::from_utf8_lossy) else { continue };
         let code: Vec<&str> = text.lines().filter(|l| !l.trim().starts_with('#')).collect();
-        for m in MODULES {
+        let modules = MODULES.map(|m| (m, '.', format!("import {m}")));
+        let types = TYPES.map(|t| (t, '[', format!("from typing import {t}")));
+        for (m, mark, import) in modules.into_iter().chain(types) {
             if code.iter().any(|l| imports(l, m)) {
                 continue;
             }
-            let Some(line) = code.iter().find(|l| calls(l, m)) else { continue };
+            let Some(line) = code.iter().find(|l| uses(l, m, mark)) else { continue };
             out.push_str(&format!(
                 "\n{} uses {m} and never imports it: `{}` raises NameError when it runs. \
-                 Add `import {m}` at the top of {}.\n",
+                 Add `{import}` at the top of {}.\n",
                 c.path,
                 line.trim(),
                 c.path
@@ -72,10 +79,10 @@ fn imports(line: &str, m: &str) -> bool {
     (start.starts_with("import ") || start.starts_with("from ")) && words().any(|w| w == m)
 }
 
-/// Whether a line calls the module by its own name: `m.` that no letter,
-/// digit, underscore or dot comes before.
-fn calls(line: &str, m: &str) -> bool {
-    let dot = format!("{m}.");
+/// Whether a line uses the name by itself: `m.`, or `m[` for a type, that
+/// no letter, digit, underscore or dot comes before.
+fn uses(line: &str, m: &str, mark: char) -> bool {
+    let dot = format!("{m}{mark}");
     line.match_indices(&dot).any(|(at, _)| {
         line[..at]
             .chars()
