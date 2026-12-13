@@ -22,9 +22,13 @@
 //! A container changed in place, as `self.todos[k] = v`, is shared and
 //! says nothing. The files of the coder are read as text, never run.
 
+mod caught;
+
 use super::closed::indent;
 use super::handler::{assigned, handler};
 use crate::tree::Change;
+
+pub use caught::caught;
 
 /// Each such assignment in the written Python files, the first of each
 /// class, as a sentence for the next attempt; nothing when there is none.
