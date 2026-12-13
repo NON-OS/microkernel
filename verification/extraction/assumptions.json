@@ -14658,6 +14658,32 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.IovaHoles.first_fit_spec",
+  "file": "NonosExtraction/IovaFirstFitRefinement.lean",
+  "area": "Iova",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.IovaHoles.take_hole_spec",
+  "file": "NonosExtraction/IovaTakeHoleRefinement.lean",
+  "area": "Iova",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.IovaPlace.place_is_clear",
   "file": "NonosExtraction/IovaPlaceRefinement.lean",
   "area": "Iova",
