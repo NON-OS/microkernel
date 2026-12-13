@@ -25,19 +25,22 @@
 
 use crate::tree::Change;
 
-/// The path and line of each frame of a dump of hung threads, which names
-/// a line as `line 13 in request`, with no comma, where a traceback has one.
-fn frames(report: &str) -> impl Iterator<Item = (&str, usize)> {
-    report.lines().filter_map(|l| {
-        let (path, rest) = l.trim().strip_prefix("File \"")?.split_once("\", line ")?;
-        let (n, _) = rest.split_once(" in ")?;
-        Some((path, n.parse().ok()?))
-    })
+/// The path, line and function of a frame of a dump of hung threads, which
+/// names a line as `line 13 in request`, with no comma, where a traceback
+/// has one.
+pub(super) fn frame(line: &str) -> Option<(&str, usize, &str)> {
+    let (path, rest) = line.trim().strip_prefix("File \"")?.split_once("\", line ")?;
+    let (n, function) = rest.split_once(" in ")?;
+    Some((path, n.parse().ok()?, function.trim()))
 }
 
 /// The text of `line` (counted from 1) of the written file at the end of
 /// `path`, with that file.
-fn written<'a>(changes: &'a [Change], path: &str, line: usize) -> Option<(&'a Change, String)> {
+pub(super) fn written<'a>(
+    changes: &'a [Change],
+    path: &str,
+    line: usize,
+) -> Option<(&'a Change, String)> {
     let c = changes.iter().find(|c| path.ends_with(&format!("/{}", c.path)))?;
     let text = String::from_utf8_lossy(c.after.as_deref()?).into_owned();
     Some((c, text.lines().nth(line.checked_sub(1)?)?.trim().to_string()))
@@ -47,7 +50,7 @@ fn written<'a>(changes: &'a [Change], path: &str, line: usize) -> Option<(&'a Ch
 /// written Python file that sends with no newline, as a sentence for the
 /// next attempt; nothing otherwise.
 pub fn unended(changes: &[Change], report: &str) -> String {
-    let reader = frames(report).find_map(|(path, n)| {
+    let reader = report.lines().filter_map(frame).find_map(|(path, n, _)| {
         written(changes, path, n).filter(|(_, code)| code.contains("readline(")).map(|r| (r, n))
     });
     let Some(((reader, code), at)) = reader else { return String::new() };

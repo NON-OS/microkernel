@@ -120,5 +120,6 @@ mod unended_tests;
 mod unified_tests;
 mod unimported_tests;
 mod unraised_tests;
+mod unreturned_tests;
 mod view_tests;
 mod written_tests;
