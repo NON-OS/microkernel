@@ -7,12 +7,12 @@
  * pages of the new protection. The same protection, writable, is zeroed in
  * place; the same, not writable, was mapped zeroed and cannot have been
  * written; another is MkMunmap then MkMmap at that address, as is mprotect
- * of a range mapped PROT_NONE. Every mmap, munmap and mprotect holds the
- * map lock (map_lock.c), so no thread is handed the range between those
- * two calls through this library; a thread touching it then faults, and a
- * MkMmap made straight is not held off. Any other live range is ENOMEM, MAP_FIXED_
- * NOREPLACE over one EEXIST, write with execute EINVAL before anything is
- * unmapped, a file ENODEV (userland/nonos_musl/README.md).
+ * of a range mapped PROT_NONE; mprotect to the protection a range has is 0,
+ * as on Linux. mmap, munmap and mprotect hold the map lock (map_lock.c), so
+ * no thread is handed a range between two calls through this library; one
+ * touching it then faults, a MkMmap made straight is not held off. Another
+ * live range is ENOMEM, NOREPLACE over one EEXIST, write with execute EINVAL
+ * before anything is unmapped, a file ENODEV (userland/nonos_musl/README.md).
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -117,8 +117,8 @@ hidden long __nonos_mprotect(uintptr_t addr, size_t len, int prot)
 	uint64_t origin;
 	long r = -ENOSYS;   /* NONOS has no call that changes a live mapping */
 	__nonos_map_take();
-	if (__nonos_map_find(addr, len, &old, &origin) && old == PROT_NONE)
-		r = prot == PROT_NONE ? 0 : remap(addr, len, prot, origin);
+	if (__nonos_map_find(addr, len, &old, &origin) && (old == prot || old == PROT_NONE))
+		r = old == prot ? 0 : remap(addr, len, prot, origin);
 	__nonos_map_give();
 	return r < 0 ? r : 0;
 }

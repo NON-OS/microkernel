@@ -2,7 +2,8 @@
  * (by route_tests.h):
  * what map.c serves (map_fixed_tests.c), what it refuses
  * (map_refused_tests.c), ranges unmapped without munmap
- * (map_stale_tests.c), a second thread mapping while a range is
+ * (map_stale_tests.c), mprotect to the protection a range has
+ * (map_protect_tests.c), a second thread mapping while a range is
  * replaced (map_race_tests.c), and the map lock once musl stops locking
  * (map_exit_tests.c). */
 #ifndef MAP_TESTS_H
@@ -14,6 +15,7 @@ int map_fixed_noreplace(void), map_fixed_part_free(void), map_fixed_two_maps(voi
 int map_fixed_unrecorded(void), map_fixed_wx_kept(void), map_fixed_file(void);
 int map_fixed_forgotten(void), map_fixed_stale_dropped(void), map_fixed_hole_held(void);
 int map_lock_last_thread(void), map_forget_while_mapping(void);
+int map_protect_same(void), map_protect_same_read(void);
 
 #define MAP_TESTS \
 	{ "map_fixed_new_prot", map_fixed_new_prot }, \
@@ -32,6 +34,8 @@ int map_lock_last_thread(void), map_forget_while_mapping(void);
 	{ "map_fixed_stale_dropped", map_fixed_stale_dropped }, \
 	{ "map_fixed_hole_held", map_fixed_hole_held }, \
 	{ "map_lock_last_thread", map_lock_last_thread }, \
-	{ "map_forget_while_mapping", map_forget_while_mapping },
+	{ "map_forget_while_mapping", map_forget_while_mapping }, \
+	{ "map_protect_same", map_protect_same }, \
+	{ "map_protect_same_read", map_protect_same_read },
 
 #endif

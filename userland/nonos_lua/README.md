@@ -112,6 +112,10 @@ What the probe cannot show:
   that are a bare ENOSYS. Any other argument a case refuses on NONOS goes
   through to Linux unseen. `brk` is one such difference: the case answers 0
   and `malloc` maps its memory, where Linux moves the break.
+  With `NONOS_PROBE_LIBRARY=1` the probe also follows two rules of the C
+  library past its cases (`test/rules_library.h`): a thread `clone` goes
+  through and `mprotect` goes through only where `map.c` serves it. The
+  runs on this page are made without them.
 - `os.execute` and `io.popen` are not run by the portable mode of the
   suite. Both need a `/bin/sh` to spawn.
 - `setlocale` in musl takes any locale name and keeps the C number format.

@@ -17,6 +17,7 @@ from reverts_eventfd import EVENTFD
 from reverts_futex2 import FUTEX2
 from reverts_waitv import WAITV, WAITV_TSAN
 from reverts_map_fixed import MAP_FIXED, MAP_FIXED_TSAN
+from reverts_memlock import MEMLOCK
 from reverts_opath import OPATH
 from reverts_vectored import VECTORED
 from reverts_stack import STACK
@@ -39,7 +40,6 @@ EPOLL = "src/nonos/epoll.c"
 EPCALLS = "src/nonos/epoll_calls.c"
 EPWAIT = "src/nonos/epoll_wait.c"
 HINTS = "src/nonos/hints.c"
-MEMLOCK = "src/nonos/memlock.c"
 SYSINFO = "src/nonos/sysinfo.c"
 CRT = "crt/crt1.c"
 CRT_ARGS = "crt/start_args.h"
@@ -574,15 +574,6 @@ REVERTS = {
     "fallocate-efbig": ("fallocate_cases", "tests", [
         (HINTS, "\tif (!rc && off > LONG_MAX - len) rc = -EFBIG;\n", ""),
     ]),
-    "mlock-range": ("memlock_cases", "tests", [
-        (MEMLOCK, "\tif (whole < span || start + whole < start) return -EINVAL;\n", ""),
-    ]),
-    "mlock2-flags": ("memlock_cases", "tests", [
-        (MEMLOCK, "c & ~MLOCK_ONFAULT ? -EINVAL : ", ""),
-    ]),
-    "mlockall-flags": ("memlock_cases", "tests", [
-        (MEMLOCK, "\tif (!flags || (flags & ~(MCL_CURRENT | MCL_FUTURE | MCL_ONFAULT)) || flags == MCL_ONFAULT)\n\t\treturn -EINVAL;\n", ""),
-    ]),
     "sysinfo-null": ("sysinfo_cases", "tests", [(SYSINFO, "\tif (!si) return -EFAULT;\n", "")]),
     "sysinfo-load-shift": ("sysinfo_cases", "tests", [(SYSINFO, " << LOAD_TO_SI;", ";")]),
     "sysinfo-bytes": ("sysinfo_cases", "tests", [
@@ -640,7 +631,8 @@ TSAN = {
         (FD, "\t\t__atomic_store_n(&done, 1, __ATOMIC_RELEASE);", "\t\tdone = 1;"),
     ]),
 }
-REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | OPATH | VECTORED | STACK
+REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | MEMLOCK | OPATH | VECTORED
+REVERTS |= STACK
 TSAN |= WAITV_TSAN | MAP_FIXED_TSAN
 
 

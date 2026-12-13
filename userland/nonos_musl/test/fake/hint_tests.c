@@ -1,8 +1,8 @@
 /*
- * fadvise64, fallocate (overlay/src/nonos/hints.c), the memory locks
- * (memlock.c) and sysinfo (sysinfo.c): what each answers and the refusals
- * Linux gives, in its order; sysinfo held to the numbers the kernel report
- * gives, and to the clock alone when there is none.
+ * fadvise64, fallocate (overlay/src/nonos/hints.c), the memory locks and
+ * policy calls (memlock.c) and sysinfo (sysinfo.c): what each answers and
+ * the refusals Linux gives, in its order; sysinfo held to the numbers the
+ * kernel report gives, and to the clock alone when there is none.
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -89,6 +89,19 @@ int memlock_cases(void)
 	CHECK(mem(SYS_mlockall, 0, 0, 0) == -EINVAL && mem(SYS_mlockall, MCL_ONFAULT, 0, 0) == -EINVAL
 	      && mem(SYS_mlockall, 8, 0, 0) == -EINVAL, "mlockall flags Linux refuses");
 	CHECK(mem(SYS_mlockall, MCL_CURRENT | MCL_FUTURE, 0, 0) == 0 && mem(SYS_munlockall, 0, 0, 0) == 0, "mlockall");
+	return 0;
+}
+
+/* No memory node: each policy call answered ENOSYS by memlock.c, as a
+ * kernel without NUMA, not left to the end of dispatch. */
+int mempolicy_cases(void)
+{
+	static const long calls[] = { SYS_get_mempolicy, SYS_set_mempolicy, SYS_mbind, SYS_migrate_pages, SYS_move_pages };
+	for (unsigned i = 0; i < sizeof calls / sizeof *calls; i++) {
+		int handled = 0;
+		long r = __nonos_mem_syscall(calls[i], 0, 0, 0, 0, 0, 0, &handled);
+		CHECK(handled && r == -ENOSYS, "call %ld: handled %d, %ld", calls[i], handled, r);
+	}
 	return 0;
 }
 

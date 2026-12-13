@@ -8,6 +8,12 @@
  * with EINVAL. The library keeps no map of what is mapped, so a range not
  * mapped is not refused with ENOMEM as Linux refuses it; locking it holds
  * nothing either way.
+ *
+ * The memory policy calls (get_mempolicy, set_mempolicy, mbind,
+ * migrate_pages, move_pages) are ENOSYS, as on a Linux kernel built without
+ * NUMA: NONOS knows no memory node. .NET reads any failure of get_mempolicy
+ * as a machine without NUMA (src/coreclr/gc/unix/numasupport.cpp:60 of
+ * .NET 10.0.16).
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -56,6 +62,12 @@ hidden long __nonos_mem_syscall(long n, long a, long b, long c, long d, long e, 
 #endif
 	case SYS_mlockall: return lockall(a);
 	case SYS_munlockall: return 0;
+	case SYS_get_mempolicy:
+	case SYS_set_mempolicy:
+	case SYS_mbind:
+	case SYS_migrate_pages:
+	case SYS_move_pages:
+		return -ENOSYS;
 	default:
 		*handled = 0;
 		return -ENOSYS;

@@ -98,7 +98,7 @@ int main(int argc, char **argv)
 			if (got > 0 && info.op == PTRACE_SYSCALL_INFO_ENTRY) {
 				long n = (long)info.entry.nr;
 				const char *name = 0;
-				int err = started || n != SYS_execve ? verdict(n, info.entry.args, &name) : 0;
+				int err = started || n != SYS_execve ? verdict(pid, n, info.entry.args, &name) : 0;
 				if (n == SYS_execve) started = 1;
 				if (err) {
 					if (name) fprintf(log, "refused %ld %s\n", n, name);
