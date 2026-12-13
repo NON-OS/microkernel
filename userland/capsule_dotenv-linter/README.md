@@ -61,7 +61,7 @@ network, device, graphics or key material authority.
 - Capsule ELF: `make nonos-mk-dotenv-linter` (the include sits in `mk/20-build.mk`); certificate,
   manifest and trailer: `make nonos-mk-dotenv-linter-sign`.
 - Boot self-test: the kernel feature `nonos-tool-selftest` runs `dotenv-linter --version` once at
-  boot and frames its output with `TOOL-SELFTEST` markers (`src/userspace/init/entry.rs`).
+  boot and frames its output with `TOOL-SELFTEST` markers (`src/userspace/init/tool_selftest.rs`).
 
 No proof crate covers this capsule.
 
@@ -71,7 +71,7 @@ No proof crate covers this capsule.
   self-test.
 - The kernel registry and the desktop `TOOL_APPS` table are generated from `userland/apps.list`, but
   the terminal `TOOLS` table (`userland/capsule_terminal/src/command/builtin/tool.rs`) and the
-  self-test list in `src/userspace/init/entry.rs` name `dotenv-linter` by hand.
+  self-test list in `src/userspace/init/tool_selftest.rs` name `dotenv-linter` by hand.
 
 Handbook: [libc and std](../../docs/userland/libc.md),
 [capsule catalogue](../../docs/using/apps.md).

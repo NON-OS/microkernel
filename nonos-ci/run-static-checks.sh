@@ -412,6 +412,7 @@ src/kernel_core/init/framebuffer \
 src/kernel_core/init/memory \
 src/kernel_core/init/mod.rs \
 src/userspace/init/entry.rs \
+src/userspace/init/tool_selftest.rs \
 src/userspace/init/mod.rs \
 src/userspace/init/capsule_boot \
 src/userspace/init/supervisor/mod.rs \
