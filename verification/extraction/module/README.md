@@ -41,7 +41,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `boot_panic_stage` | `src/boot/panic/stage.rs` | `NonosExtraction.ModBootPanicStage` | `PanicStageRefinement` |
 | `capabilities_bits` | `src/capabilities/bits.rs` | `NonosExtraction.ModCapabilitiesBits` | `CapsResolveRefinement` |
 | `capabilities_core_quota` | `src/capabilities/core/quota.rs` | `NonosExtraction.ModCapabilitiesCoreQuota` | `CapCoreQuotaRefinement` |
-| `capabilities_core_step` | `src/capabilities/core/step.rs` | `NonosExtraction.ModCapabilitiesCoreStep` | `CapCoreViewRefinement`, `RetainKeepsRefinement` |
+| `capabilities_core_step` | `src/capabilities/core/step.rs` | `NonosExtraction.ModCapabilitiesCoreStep` | `CapCoreViewRefinement`, `RetainKeepsRefinement`, `StepQuotaRefinement` |
 | `crypto_asymmetric_alg_id_types` | `src/crypto/asymmetric/alg_id/types.rs` | `NonosExtraction.ModCryptoAsymmetricAlgIdTypes` | `AlgIdCodeRefinement` |
 | `crypto_asymmetric_ed25519_scalar_constants` | `src/crypto/asymmetric/ed25519/scalar/constants.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519ScalarConstants` | `ScalarLRefinement` |
 | `crypto_asymmetric_ed25519_scalar_ops` | `src/crypto/asymmetric/ed25519/scalar/ops.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519ScalarOps` | `ScGeBitsRefinement` |

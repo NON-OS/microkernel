@@ -5677,6 +5677,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.ixV_idOf",
+  "file": "NonosExtraction/PickFreshRefinement.lean",
+  "area": "Pick",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.join_paired_both",
   "file": "NonosExtraction/JoinPairRefinement.lean",
   "area": "Join",
@@ -5966,6 +5979,19 @@
   "theorem": "NonosExtraction.CapCoreView.narrow_loop_pred",
   "file": "NonosExtraction/NarrowPredRefinement.lean",
   "area": "Narrow",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.pick_fresh",
+  "file": "NonosExtraction/PickFreshRefinement.lean",
+  "area": "Pick",
   "tier": "extracted",
   "axioms": [
    "propext",
@@ -39911,6 +39937,32 @@
   "theorem": "NonosExtraction.StatsState.the_pagingstatistics_new_wrapper_is_its_method",
   "file": "NonosExtraction/StatsStateRefinement.lean",
   "area": "Stats",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.StepQuota.charge_spec",
+  "file": "NonosExtraction/StepQuotaRefinement.lean",
+  "area": "Step",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.StepQuota.room_spec",
+  "file": "NonosExtraction/StepQuotaRefinement.lean",
+  "area": "Step",
   "tier": "extracted",
   "axioms": [
    "propext",
