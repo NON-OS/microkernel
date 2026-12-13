@@ -11,11 +11,12 @@ any later version. See <https://www.gnu.org/licenses/>.
 when the leaving thread acts on the live table of its group, the pid of the
 group runs on it (unless it is the thread that leaves), only those two act
 on it and the inbox of the group pid is empty, `threadLeavePost` is one
-`Formal.Cap.Step`, keeps `IpcInv`, and in it the group pid acts, is the only
+step labelled `.threadLeave tid`, keeps `IpcInv`, and in it the group pid acts, is the only
 thread on its table and holds no message: the premises of `close_refines`.
 -/
 
 import NonosExtraction.CapCoreLeaveRefinement
+import Formal.Cap.StepAsLife
 
 open Aeneas Aeneas.Std Result ControlFlow
 
@@ -27,17 +28,17 @@ theorem leave_post_facts (P : Formal.Cap.Plat) (s : Formal.Cap.St) (tid group : 
     (hlead : tid ≠ group → s.ipc.th group = .running ∧ s.ipc.space group = group)
     (hown : ∀ u, s.ipc.space u = group → u = group ∨ u = tid)
     (hin : tid ≠ group → s.ipc.inbox group = none) :
-    Formal.Cap.Step P s (Formal.Cap.threadLeavePost s tid) ∧
+    Formal.Cap.StepAs P s (Formal.Cap.threadLeavePost s tid) (.threadLeave tid) ∧
     Formal.Cap.IpcInv P (Formal.Cap.threadLeavePost s tid) ∧
     Formal.Cap.Acts (Formal.Cap.threadLeavePost s tid) group ∧
     (∀ u, (Formal.Cap.threadLeavePost s tid).ipc.space u = group → u = group) ∧
     (Formal.Cap.threadLeavePost s tid).ipc.inbox group = none := by
-  have step1 : Formal.Cap.Step P s (Formal.Cap.threadLeavePost s tid) := by
+  have step1 : Formal.Cap.StepAs P s (Formal.Cap.threadLeavePost s tid) (.threadLeave tid) := by
     by_cases hst : s.ipc.space tid = tid
     · have htg : tid = group := by rw [← hst, hsp]
-      exact Formal.Cap.Step.threadLeaveLeader _ _ hst (by rw [htg]; exact hlive)
-    · exact Formal.Cap.Step.threadLeave _ _ hst
-  refine ⟨step1, Formal.Cap.ipcinv_step hinv J step1, ⟨hlive, group, ?_, ?_⟩, ?_, ?_⟩
+      exact Formal.Cap.StepAs.threadLeaveLeader _ _ hst (by rw [htg]; exact hlive)
+    · exact Formal.Cap.StepAs.threadLeave _ _ hst
+  refine ⟨step1, Formal.Cap.ipcinv_step hinv J step1.step, ⟨hlive, group, ?_, ?_⟩, ?_, ?_⟩
   · show (if group = tid ∨ _ then Formal.Cap.TState.running else _) = _
     by_cases htg : tid = group
     · rw [if_pos (Or.inl htg.symm)]

@@ -5383,6 +5383,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.dead_mask",
+  "file": "NonosExtraction/LeaveLastAsRefinement.lean",
+  "area": "Leave",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.delete_succeeds",
   "file": "NonosExtraction/CapCoreCloseRefinement.lean",
   "area": "Cap",
@@ -5537,6 +5550,32 @@
   "theorem": "NonosExtraction.CapCoreView.kill_good",
   "file": "NonosExtraction/EmptyRowRefinement.lean",
   "area": "Empty",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.leave_kills",
+  "file": "NonosExtraction/LeaveLastAsRefinement.lean",
+  "area": "Leave",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.leave_last_as",
+  "file": "NonosExtraction/LeaveLastAsRefinement.lean",
+  "area": "Leave",
   "tier": "extracted",
   "axioms": [
    "propext",
@@ -6386,6 +6425,18 @@
   "axioms": [
    "propext",
    "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.threadLeave_mask",
+  "file": "NonosExtraction/LeaveLastAsRefinement.lean",
+  "area": "Leave",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
    "Quot.sound"
   ],
   "externals": [],
@@ -14866,6 +14917,57 @@
   "theorem": "NonosExtraction.LbaMapLimit.max_transfer_is_the_limit",
   "file": "NonosExtraction/LbaMapLimitRefinement.lean",
   "area": "Lba",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.LeaveLastPair.fresh_threadLeave",
+  "file": "NonosExtraction/LeaveLastPairRefinement.lean",
+  "area": "Leave",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.LeaveLastPair.leave_last_paired_left",
+  "file": "NonosExtraction/LeaveLastPairRefinement.lean",
+  "area": "Leave",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.LeaveLastPair.leave_last_paired_right",
+  "file": "NonosExtraction/LeaveLastPairRefinement.lean",
+  "area": "Leave",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.LeaveLastPair.left_last_does",
+  "file": "NonosExtraction/LeaveLastPairRefinement.lean",
+  "area": "Leave",
   "tier": "extracted",
   "axioms": [
    "propext",

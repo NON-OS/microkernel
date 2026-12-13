@@ -136,8 +136,8 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   fallback (reparent and clear by hand) unreachable while
   clock + slots ≤ u64::MAX, so it is dead code in every state the theorem
   covers. The whole `leave` of the last member is `leave_last_refines`
-  (`CapCoreLeaveLastRefinement.lean`): `threadLeave` or
-  `threadLeaveLeader`, then `close` Deletes and `exit`, with the kernel
+  (`CapCoreLeaveLastRefinement.lean`): the step `.threadLeave t`, then
+  the `close` chain of `.delete g` and `.exit g`, with the kernel
   premises of the state `close` starts from carried there by
   `abandon_shape`, `reset_shape` and `space_set_shape`. E6 is proved for
   every leave, under the named premises of each theorem.
