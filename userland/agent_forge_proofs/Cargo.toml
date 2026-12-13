@@ -38,3 +38,5 @@ agent_tokens = { path = "../agent_tokens" }
 tide_engine = { path = "../tide_engine" }
 tide_abi = { path = "../tide_abi" }
 tide_bench = { path = "../tide_bench" }
+# The app manifest nonos dev reads, to read the one an export writes.
+nonos_dev = { path = "../nonos_dev" }
