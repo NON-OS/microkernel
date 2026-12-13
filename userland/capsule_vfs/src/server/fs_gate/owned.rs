@@ -18,9 +18,12 @@
 //! named by the service name and port its signed manifest declares. Every
 //! other caller is told the path does not exist.
 //!
+//! A tool tree has no owner and is never asked here: its gate reads the
+//! file root of the caller alone (tool_tree.rs).
+//!
 //! Pure: the caller of these functions asks the registry who owns each name.
 
-pub use crate::store::owned::{holds_owned, tree_of, Tree};
+pub use crate::store::owned::{holds_owned, holds_tool_tree, tool_tree_of, tree_of, Tree};
 
 /// Whether `caller` may reach `tree`, given `owner_of`, the registry pid
 /// and port for a name. Pid 0 is never an owner: the client of the kernel is

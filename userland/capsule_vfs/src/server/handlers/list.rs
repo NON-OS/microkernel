@@ -17,11 +17,13 @@
 use alloc::vec::Vec;
 use core::str;
 
+use super::path::normalize;
 use super::util::split_caller;
 use crate::protocol::{encode_response, Request, EINVAL, MAX_LIST_BYTES, MAX_PATH_BYTES, OP_LIST};
 use crate::store::Store;
 
-// Payload: u32 caller_pid, u8 prefix_len, prefix bytes.
+// Payload: u32 caller_pid, u8 prefix_len, prefix bytes: a directory, whose
+// names below it are listed, never a sibling that only begins the same.
 // Reply body: concatenated `<u8 name_len><name bytes>` entries, capped
 // at MAX_LIST_BYTES.
 pub fn list(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
@@ -43,6 +45,12 @@ pub fn list(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
         Ok(s) => s,
         Err(_) => return encode_response(OP_LIST, req.flags, req.request_id, EINVAL, &[]),
     };
+    // The directory the prefix names, as every other handler reads a path,
+    // so `<run>.1` lists no name of a sibling `<run>.10` (store/fdtable/query.rs).
+    let Some(prefix) = normalize(prefix) else {
+        return encode_response(OP_LIST, req.flags, req.request_id, EINVAL, &[]);
+    };
+    let prefix = prefix.as_str();
     let body: Vec<u8> = store.list(prefix, MAX_LIST_BYTES as usize, pid);
     // A guarded or owned prefix got here only from its owner (fs_gate.rs);
     // any other listing leaves a Linux app's files and the owned trees out.

@@ -22,6 +22,8 @@ not a claim that it does.
 | [entry](0006-clang-lld-image-bound-plan-entry.md) | unit 5: the registry entry of the two tools and its checks |
 | [entry tests](0006-clang-lld-image-bound-plan-entry-tests.md) | unit 5: its files, tests and reverts |
 | [tree](0006-clang-lld-image-bound-plan-tree.md) | units 6 and 7: the tool trees of vfs and the names check (T1), the tool side of a run |
+| [tree tests](0006-clang-lld-image-bound-plan-tree-tests.md) | unit 6: its files, tests and reverts, and the answers to the review of the tree page |
+| [tree list](0006-clang-lld-image-bound-plan-tree-list.md) | unit 6: a listing by whole component, the finding of the review it fixes, its tests and reverts |
 | [route](0006-clang-lld-image-bound-plan-route.md) | unit 8: the start a tool makes |
 | [store](0006-clang-lld-image-bound-plan-store.md) | unit 9, not ready: the start route of a tool program over `ELF_MAX` |
 | [amend](0006-clang-lld-image-bound-plan-amend.md) | the departures from the accepted pages, the release image, the tests by unit |

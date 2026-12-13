@@ -16,6 +16,7 @@
 
 use alloc::vec::Vec;
 
+use super::dirstat::in_subtree;
 use super::types::{Store, StoreError};
 
 /// Where the Linux personality keeps the private directories of each family.
@@ -50,7 +51,8 @@ impl Store {
             .count() as u64
     }
 
-    /// Every path under `prefix` that `viewer` may see, from what `shown`
+    /// Every path below the directory `prefix` names, by whole component
+    /// (dirstat.rs `in_subtree`), that `viewer` may see, from what `shown`
     /// leaves, so a guarded name never spends the budget. A Linux family
     /// scratch directories are its own: listed to the process that made
     /// them, and to no file manager, editor or other capsule.
@@ -60,7 +62,7 @@ impl Store {
         }
         let mut out = self.pkg_entry(prefix, max_bytes);
         for f in self.shown(prefix) {
-            if !f.name.starts_with(prefix) || (f.name.starts_with(PRIVATE) && f.owner != viewer) {
+            if !in_subtree(&f.name, prefix) || (f.name.starts_with(PRIVATE) && f.owner != viewer) {
                 continue;
             }
             let mut nb = Vec::from(f.name.as_bytes());
@@ -80,7 +82,11 @@ impl Store {
     /// is mounted; its thousands of paths only in a listing of /pkg.
     fn pkg_entry(&self, prefix: &str, max_bytes: usize) -> Vec<u8> {
         let name = b"/pkg/";
-        let shown = "/pkg/".starts_with(prefix) && name.len() < max_bytes && self.pkg.present();
-        if shown { [&[name.len() as u8][..], name].concat() } else { Vec::new() }
+        let shown = in_subtree("/pkg", prefix) && name.len() < max_bytes && self.pkg.present();
+        if shown {
+            [&[name.len() as u8][..], name].concat()
+        } else {
+            Vec::new()
+        }
     }
 }

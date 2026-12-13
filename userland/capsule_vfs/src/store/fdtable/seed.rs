@@ -30,6 +30,10 @@ impl Store {
          * Scratch space; std env::temp_dir() on NONOS points here.
          */
         let _ = self.mkdir_all("/tmp", 0);
+        // The tool trees, made here so no other program makes one first.
+        for tree in crate::store::owned::TOOL_TREES {
+            let _ = self.mkdir_all(tree, 0);
+        }
         let _ = self.mkdir_all("/capsules", 0);
         let _ = self.mkdir_all("/home/nonos/workspace", 0);
         /*

@@ -28,6 +28,8 @@ pub(crate) use crate::vfs_util as util;
 pub mod dirstat;
 #[path = "../../capsule_vfs/src/server/handlers/journal.rs"]
 pub mod journal;
+#[path = "../../capsule_vfs/src/server/handlers/list.rs"]
+pub mod list;
 #[path = "../../capsule_vfs/src/server/handlers/mkdir.rs"]
 pub mod mkdir;
 #[path = "../../capsule_vfs/src/server/handlers/positioned.rs"]
@@ -48,6 +50,9 @@ mod guard_more_tests;
 #[cfg(test)]
 #[path = "vfs_guard_tests.rs"]
 mod guard_tests;
+#[cfg(test)]
+#[path = "vfs_list_tree_tests.rs"]
+mod list_tree_tests;
 #[cfg(test)]
 #[path = "vfs_market_tree_tests.rs"]
 mod market_tree_tests;
@@ -74,3 +79,12 @@ pub mod rooted;
 mod rooted_tests;
 #[path = "../../capsule_vfs/src/server/fs_gate/scope.rs"]
 pub mod scope;
+// Who reaches a tool tree: the root of the caller, never a name it holds.
+#[path = "../../capsule_vfs/src/server/fs_gate/tool_tree.rs"]
+pub mod tool_tree;
+#[cfg(test)]
+#[path = "vfs_tool_tree_glue_tests.rs"]
+mod tool_tree_glue_tests;
+#[cfg(test)]
+#[path = "vfs_tool_tree_tests.rs"]
+mod tool_tree_tests;

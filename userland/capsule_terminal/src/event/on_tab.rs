@@ -41,9 +41,16 @@ pub fn on_tab(state: &mut State) -> EventOutcome {
         } else if complete_command {
             (command_candidates(word).iter().map(|c| c.to_vec()).collect(), word.to_vec())
         } else {
+            // A listing names a directory: the one that holds the word is
+            // listed, and its names kept by what the word begins with.
             let resolved = resolve(state.cwd.as_bytes(), word);
-            match list_paths(state.owner_pid, &resolved) {
-                Ok(paths) => (paths.iter().map(|s| s.as_bytes().to_vec()).collect(), resolved),
+            let cut = resolved.iter().rposition(|&b| b == b'/').filter(|&i| i > 0);
+            let dir = cut.map_or(&b"/"[..], |i| &resolved[..i]);
+            match list_paths(state.owner_pid, dir) {
+                Ok(paths) => {
+                    let names = paths.iter().map(|s| s.as_bytes().to_vec());
+                    (names.filter(|n| n.starts_with(&resolved)).collect(), resolved)
+                }
                 Err(_) => return EventOutcome::Repaint,
             }
         };

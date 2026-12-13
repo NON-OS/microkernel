@@ -18,8 +18,10 @@
 
 mod lookup;
 mod owners;
+mod tool_trees;
 mod trees;
 
 pub use lookup::{hidden, holds_owned, tree_of};
 pub use owners::Tree;
+pub use tool_trees::{holds_tool_tree, tool_tree_of, TOOL_TREES};
 pub use trees::OWNED;

@@ -98,7 +98,7 @@ starts nothing until unit 8.
 **What install writes.** A new
 [`tool_finish.rs`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L43 "mark")
 writes, from `params.start`, the root `<tree>/<boot>.<n>`
-([`run_root`](../src/security/local_build/tool_trees.rs#L67 "run_root")),
+([`run_root`](../src/security/local_build/tool_trees.rs#L76 "run_root")),
 `tool` and `started_by`, after the gate record
 ([`install.rs:131`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L131 "record"))
 and before the pid is queued ([`install.rs:138`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L138 "add_to_run_queue")).

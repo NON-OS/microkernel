@@ -15,19 +15,25 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The root of a run (adr/0006-clang-lld-image-bound-plan-run.md): only a
 //! process rooted inside a tool tree roots a child there (`narrow_root`,
-//! rule 3 of the root page), and each tool start of a boot is rooted at a
-//! run of its own, `<tree>/<boot>.<n>`.
+//! rule 3 of the root page), each tool start of a boot is rooted at a run of
+//! its own, `<tree>/<boot>.<n>`, and the names check refuses the names of a
+//! tool tree to the signed form and to a load, whatever namespace signs.
 
 use alloc::collections::BTreeSet;
 use alloc::format;
 
 use super::{at, body};
-use crate::security::local_build::tool_trees::{run_root, trees, TOOL_TREES};
+use crate::security::local_build::tool_trees::{is_tool_name, run_root, trees, TOOL_TREES};
 use crate::security::local_build_rules::rules::{inside_root, narrow_root, normalize};
 
 const FINISH: &str = include_str!(
     "../../../../../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs"
 );
+/// A file of the load of the kernel: the names check, the signed form or a load.
+fn load(file: &str) -> String {
+    let dir = "../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load";
+    std::fs::read_to_string(format!("{}/{dir}/{file}", env!("CARGO_MANIFEST_DIR"))).expect("reads")
+}
 
 #[test]
 fn a_root_in_a_tool_tree_is_refused_to_a_parent_not_rooted_in_it() {
@@ -75,4 +81,44 @@ fn each_run_takes_the_word_of_its_boot_and_a_count_of_its_own() {
     assert!(boot < n && n < at(mark, "run_root(tool.tree.tree, boot, n)"));
     let no_tool = at(mark, "let Some(tool) = &start.tool else { return Ok(()) };");
     assert!(no_tool < boot, "no tool, no run");
+}
+
+#[test]
+fn the_names_of_a_tool_tree_are_the_tool_names_and_no_other_is() {
+    let cc = ["tool.cc-test", "endpoint.tool.cc-test.reply"];
+    for name in cc.into_iter().chain(["tool.rustc-test", "endpoint.tool.rustc-test.reply"]) {
+        assert!(is_tool_name(name), "{name}");
+    }
+    for name in ["tool.cc-test.1", "tool.cc", "endpoint.tool.cc-test", "tool.sd", ""] {
+        assert!(!is_tool_name(name), "{name}");
+    }
+    assert!(TOOL_TREES.iter().all(|t| is_tool_name(t.service) && is_tool_name(t.reply)));
+}
+
+#[test]
+fn the_names_check_refuses_them_first_by_name_alone() {
+    let names = load("names.rs");
+    let check = body(&names, "pub(super) fn check(");
+    let tool = at(check, "if is_tool_name(service) || is_tool_name(reply) {");
+    let refused = at(&check[tool..], "return Err(LoadError::ReservedName);");
+    assert!(tool + refused < at(check, "admit_loaded("), "a name of a tool tree is asked first");
+    let line = check[tool..].lines().next().expect("the line");
+    assert!(!line.contains("namespace") && !line.contains("tree_of"), "keyed on the name: {line}");
+}
+
+#[test]
+fn the_signed_form_and_a_load_each_ask_the_names_check_before_the_spawn() {
+    for (file, head, call) in [
+        ("child.rs", "pub(crate) fn spawn_child(", "names::check(slot.service, slot.reply,"),
+        (
+            "spawn.rs",
+            "pub(crate) fn load_capsule_from_vfs(",
+            "names::check(service_name, reply_name,",
+        ),
+    ] {
+        let src = load(file);
+        let f = body(&src, head);
+        assert!(at(f, call) < at(f, "spawn_verified_as("), "{head}");
+        assert!(at(f, call) < at(f, "let spec = CapsuleSpecVerified"), "{head}");
+    }
 }

@@ -56,6 +56,15 @@ pub fn tree_of_name(service: &str) -> Option<&'static ToolTree> {
     TOOL_TREES.iter().find(|t| t.service == service)
 }
 
+/// Whether `name` is the service or the reply name of a tool tree. Only the
+/// registered tool takes one: the names check of a signed start or a load
+/// refuses them whatever namespace signs the manifest
+/// (capsule_spawn/from_vfs/load/names.rs), so no copy holds the endpoint
+/// the next start of the tool registers.
+pub fn is_tool_name(name: &str) -> bool {
+    TOOL_TREES.iter().any(|t| t.service == name || t.reply == name)
+}
+
 /// The trees themselves, which only a process rooted inside one may root a
 /// child in (rules_path.rs).
 pub fn trees() -> impl Iterator<Item = &'static str> {
