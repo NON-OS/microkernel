@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! The spawn bounds themselves, with no kernel dependency so a host proof
 //! (kernel_proofs spawn_bounds) runs them: how many of a parent's children
 //! are alive, how deep a process sits, and when a spawn is refused.
@@ -22,6 +21,8 @@
 
 /// Children of one parent alive at once.
 pub(crate) const MAX_LIVE_CHILDREN: usize = 64;
+/// Children of a tool alive at once (ADR 0006, the root page).
+pub(crate) const TOOL_CHILDREN: usize = 4;
 /// Ancestors above a new child, counted to the root of the process tree. A
 /// terminal's program already sits a few deep, so this leaves the nesting a
 /// program's own children may reach at about a dozen.
@@ -63,7 +64,8 @@ pub(crate) fn depth(parent_of: impl Fn(u32) -> Option<u32>, pid: u32) -> usize {
 }
 
 /// Whether a parent with `live` children alive, sitting `depth` deep, is
-/// refused another.
-pub(crate) fn refused(live: usize, depth: usize) -> bool {
-    live >= MAX_LIVE_CHILDREN || depth >= MAX_DEPTH
+/// refused another; a parent that is a `tool` has TOOL_CHILDREN of them.
+pub(crate) fn refused(live: usize, depth: usize, tool: bool) -> bool {
+    let most = if tool { TOOL_CHILDREN } else { MAX_LIVE_CHILDREN };
+    live >= most || depth >= MAX_DEPTH
 }

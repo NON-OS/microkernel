@@ -15,13 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The record of a start, held in each process control block (pcb.rs): the
-//! local-build mark and the file root. Every field is set once, before the
-//! pid is queued, and never cleared. A thread copies every field from its
-//! process before it is published.
+//! local-build mark, the file root, the tool mark and who started the tool.
+//! Every field is set once, before the pid is queued, and never cleared. A
+//! thread copies every field from its process before it is published.
 
 use alloc::string::String;
 use core::sync::atomic::{AtomicBool, Ordering};
 use spin::Mutex;
+
+use crate::security::local_build::start_rule::StartedBy;
 
 pub struct LocalHold {
     /// A program this machine built, started on its LocalSign tag
@@ -30,12 +32,22 @@ pub struct LocalHold {
     /// The one directory tree the file service lets this process reach, or
     /// None for the store as a whole; only ever narrower than the parent.
     pub file_root: Mutex<Option<String>>,
+    /// A registered tool, rooted at a run of its tree; written by the
+    /// install of a tool start alone (runner/install/tool_finish.rs).
+    pub tool: AtomicBool,
+    /// Who asked for the tool start, None for any other process.
+    pub started_by: Mutex<Option<StartedBy>>,
 }
 
 impl LocalHold {
     /// The record of a process before admission: no mark and no root.
     pub const fn unmarked() -> Self {
-        Self { local_build: AtomicBool::new(false), file_root: Mutex::new(None) }
+        Self {
+            local_build: AtomicBool::new(false),
+            file_root: Mutex::new(None),
+            tool: AtomicBool::new(false),
+            started_by: Mutex::new(None),
+        }
     }
 
     /// Copy every field of the record of `parent`, for a thread of it, before
@@ -43,6 +55,8 @@ impl LocalHold {
     pub fn inherit_from(&self, parent: &LocalHold) {
         self.local_build.store(parent.local_build.load(Ordering::Acquire), Ordering::Release);
         *self.file_root.lock() = parent.file_root.lock().clone();
+        self.tool.store(parent.tool.load(Ordering::Acquire), Ordering::Release);
+        *self.started_by.lock() = *parent.started_by.lock();
     }
 }
 

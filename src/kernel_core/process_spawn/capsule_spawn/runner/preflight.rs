@@ -97,5 +97,6 @@ pub(crate) fn run(
         ipc_peers,
         measured,
         required,
+        tree: crate::security::local_build::tool_trees::tree_of(namespace),
     })
 }

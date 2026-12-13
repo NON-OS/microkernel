@@ -26,6 +26,7 @@ use core::sync::atomic::Ordering;
 
 use super::pcb_hold::LocalHold;
 use super::{at, body, HOLD, LOCAL, THREAD};
+use crate::security::local_build::start_rule::StartedBy;
 
 const DATA: &[(&str, &str, &str)] = &[
     (
@@ -100,8 +101,12 @@ fn a_thread_record_equals_that_of_its_process() {
     let process = LocalHold::unmarked();
     process.local_build.store(true, Ordering::Release);
     *process.file_root.lock() = Some(String::from("/tmp/cc/7.1"));
+    process.tool.store(true, Ordering::Release);
+    *process.started_by.lock() = Some(StartedBy::Caller);
     let thread = LocalHold::unmarked();
     thread.inherit_from(&process);
     assert!(thread.local_build.load(Ordering::Acquire));
     assert_eq!(thread.file_root.lock().as_deref(), Some("/tmp/cc/7.1"));
+    assert!(thread.tool.load(Ordering::Acquire), "a thread of a tool is a tool");
+    assert_eq!(*thread.started_by.lock(), Some(StartedBy::Caller));
 }

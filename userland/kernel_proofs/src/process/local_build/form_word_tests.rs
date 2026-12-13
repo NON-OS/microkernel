@@ -89,12 +89,13 @@ fn the_word_is_read_before_the_hold_and_every_start() {
 #[test]
 fn the_tool_arm_waits_for_unit_8_behind_the_start_rule() {
     // The start rule refuses the tool form first (start_rule_tests); the arm
-    // of tool.rs, and its line, are kept for unit 8 and reached by no request.
+    // of tool.rs, and its line, are kept for unit 8, reached only by a tool
+    // the rule admits, and refuse it too.
     let run = body(SPAWN_CALL, "fn run(");
     let rule = at(run, "check(form, crate::process::current_process_id())");
     assert!(rule < at(run, "return Err(tool::refused());"));
     let refused = body(TOOL, "pub(super) fn refused(");
-    assert!(refused.contains("[CAP-DENY] proc spawn: pid={caller} tool form, no tool mark"));
+    assert!(refused.contains("[CAP-DENY] proc spawn: pid={caller} tool form, not admitted yet"));
     assert!(refused.trim_end().ends_with("ERRNO_PERM"));
     assert!(!TOOL.contains("read_user") && !TOOL.contains("hold("));
 }

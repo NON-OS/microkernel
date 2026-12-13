@@ -40,6 +40,9 @@ pub enum SpawnError {
     /// A manifest without an IPC peer list (schema v3), refused outside a
     /// development kernel (INT-2026-001).
     NoPeerList,
+    /// A tool start whose signed namespace names no tool tree, or another
+    /// tree than the service name it was chosen by.
+    ToolNamespace,
     /// The process was killed while its spawn installed it. What the spawn
     /// had published is taken back and the capsule never runs; a caller
     /// that retries on a failed creation must not take this for one.

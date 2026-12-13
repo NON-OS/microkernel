@@ -53,7 +53,8 @@ fn only_this_machines_enrolled_local_root_proves_a_local_spawn() {
         start.contains("crate::process::file_root(parent.pid()).ok_or(LoadError::BeyondParent)?"),
         "a parent with no live record is refused, never read as the whole store"
     );
-    assert!(start.contains("rules::narrow_root(parent_root.as_deref(), asked_root)"));
+    assert!(start.contains("rules::narrow_root(parent_root.as_deref(), asked_root, trees)"));
+    assert!(start.contains("let trees = crate::security::local_build::tool_trees::trees();"));
 }
 
 #[test]

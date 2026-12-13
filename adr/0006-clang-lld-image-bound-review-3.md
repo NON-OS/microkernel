@@ -53,7 +53,7 @@ each step states its errno (routes page).
 Response: `None` is rooted, a missing record is no tool (routes page).
 
 **N6, minor: the self-test starts a tool with no act of the person.**
-Holds ([`run.rs:81`](../src/userspace/tool_capsules/run.rs#L81 "run_embedded_for_kernel")).
+Holds ([`run.rs:94`](../src/userspace/tool_capsules/run.rs#L94 "run_embedded_for_kernel")).
 Response: `started_by` in the mark; the tool form EPERM for a kernel start.
 
 **N7, minor: a machine tag minted for nothing.** Holds
@@ -62,7 +62,7 @@ Response: `started_by` in the mark; the tool form EPERM for a kernel start.
 Response: no tag; the authority and `local_admit` directly (start page).
 
 **N8, minor: 64 children of a tool.** Holds
-([`child_bounds.rs:24`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L24 "MAX_LIVE_CHILDREN")).
+([`child_bounds.rs:23`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L23 "MAX_LIVE_CHILDREN")).
 Response: 4 live children, charged to the account of the tool (root page).
 
 **N9, minor: the form word.** Holds

@@ -28,16 +28,16 @@ mod spawn_error;
 mod spec;
 
 pub(crate) use attested_parent::AttestedParent;
-pub(crate) use runner::spawn_verified_as;
 pub(crate) use runner::{classify_tier, takes_system_name, Tier};
 pub(crate) use runner::{spawn_copy_install, spawn_local_install, CopyParams, LocalParams};
 pub use runner::{spawn_verified, spawn_verified_with_argv};
+pub(crate) use runner::{spawn_verified_as, spawn_verified_start, Start, ToolStart};
 pub use spec::{CapsuleSpecVerified, SpawnError};
 // Runtime capsule loading from the VFS store, driven by the install syscall.
 pub(crate) use from_vfs::validity_now_ms;
 pub(crate) use from_vfs::{
     beyond_parent, child_caps, load_capsule_from_vfs, spawn_child, spawn_copy_child,
-    spawn_local_child, spawn_release_child,
+    spawn_local_child, spawn_release_child, tool_parent,
 };
 pub use from_vfs::{CapsuleArtifacts, LoadError};
 // Spawning an extra window instance of an embedded, attested app capsule.

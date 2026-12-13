@@ -48,3 +48,22 @@ pub const TOOL_TREES: &[ToolTree] = &[
 pub fn tree_of(namespace: &str) -> Option<&'static ToolTree> {
     TOOL_TREES.iter().find(|t| t.namespace == namespace)
 }
+
+/// The tool tree of a registered service name, None for any other name. A
+/// tool start is chosen by this name; the spawn holds it to the tree of the
+/// signed namespace (runner/start.rs).
+pub fn tree_of_name(service: &str) -> Option<&'static ToolTree> {
+    TOOL_TREES.iter().find(|t| t.service == service)
+}
+
+/// The trees themselves, which only a process rooted inside one may root a
+/// child in (rules_path.rs).
+pub fn trees() -> impl Iterator<Item = &'static str> {
+    TOOL_TREES.iter().map(|t| t.tree)
+}
+
+/// The root of run `n` of this boot, whose word is `boot`, in `tree`:
+/// `<tree>/<boot>.<n>`, the word as sixteen hex digits.
+pub fn run_root(tree: &str, boot: u64, n: u64) -> alloc::string::String {
+    alloc::format!("{tree}/{boot:016x}.{n}")
+}

@@ -51,7 +51,7 @@ signed namespace begins with `systems.nonos.tool.`; `inherit` copies it.
   registry entry and every baked capsule: `preflight` reads the namespace
   ([`preflight.rs:79`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L79 "namespace_str"))
   and sets `tool_namespace` in `Preflighted`, beside the tree of unit 3;
-  [`record`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflighted.rs#L57 "record")
+  [`record`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflighted.rs#L59 "record")
   writes it into `LocalHold` before the queue, and into the
   [`Admitted`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/mod.rs#L37 "Admitted")
   record of the program.

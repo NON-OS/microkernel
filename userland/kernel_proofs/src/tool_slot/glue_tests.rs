@@ -29,7 +29,7 @@ fn at(text: &str, needle: &str) -> usize {
 
 #[test]
 fn a_run_is_recorded_with_its_caller_and_a_refusal_names_the_holder() {
-    let spawn = at(RUN, "let pid = spawn(&tool, argv)");
+    let spawn = at(RUN, "let pid = spawn(&tool, argv, StartedBy::Caller)");
     assert!(at(RUN, "super::runs::note_busy(name)") > spawn);
     assert!(at(RUN, "super::runs::record(tool.name, pid,") > spawn);
     assert!(RUNS.contains("[TOOL-BUSY]"));
@@ -37,15 +37,23 @@ fn a_run_is_recorded_with_its_caller_and_a_refusal_names_the_holder() {
 
 #[test]
 fn a_parent_ending_ends_its_tool_runs_and_frees_the_slot() {
-    assert!(at(TEARDOWN, "tool_capsules::end_tool_runs_of(pid)") > at(TEARDOWN, "ProcessState::Zombie(exit_code)"));
+    assert!(
+        at(TEARDOWN, "tool_capsules::end_tool_runs_of(pid)")
+            > at(TEARDOWN, "ProcessState::Zombie(exit_code)")
+    );
     assert!(FINALIZE.contains("tool_capsules::tool_run_gone(pid)"));
-    assert!(at(FINALIZE, "tool_capsules::tool_run_gone(pid)") > at(FINALIZE, "unregister_endpoints_for_pid(pid)"));
+    assert!(
+        at(FINALIZE, "tool_capsules::tool_run_gone(pid)")
+            > at(FINALIZE, "unregister_endpoints_for_pid(pid)")
+    );
     assert!(RUNS.contains("crate::process::exit::teardown(pid, 128 + SIGKILL as i32, true)"));
 }
 
 #[test]
 fn a_write_marks_the_stdin_fed_and_an_empty_read_asks_the_bound() {
-    assert!(at(FEED, "tool_capsules::stdin_fed(target)") > at(FEED, "try_enqueue_strict(&name, msg)"));
+    assert!(
+        at(FEED, "tool_capsules::stdin_fed(target)") > at(FEED, "try_enqueue_strict(&name, msg)")
+    );
     let empty = at(READ, "take_front(&name, buf_len) else {");
     let asks = at(READ, "tool_capsules::stdin_ended(caller)");
     assert!(asks > empty && asks < at(READ, "        return 0;\n    };"));

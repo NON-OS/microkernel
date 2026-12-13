@@ -67,7 +67,7 @@ and the kernel at `ELF_MAX`, both EINVAL. The route as drafted:
   A direct `MkCapsuleLoad` by any ProcessSpawn holder also matches
   `store_tools.rs`, so the start is not bound to the installer; the
   route skips `runs::record`
-  ([`run.rs:57`](../src/userspace/tool_capsules/run.rs#L57 "record"))
+  ([`run.rs:68`](../src/userspace/tool_capsules/run.rs#L68 "record"))
   and the one-at-a-time EEXIST of `MkToolRun`; a registry entry and a
   store tool could both register `tool.cc-test` on one image; and no
   tool tree is defined for clang or ld.lld as store tools. The amendment

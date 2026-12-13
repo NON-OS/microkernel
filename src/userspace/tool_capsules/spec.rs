@@ -31,6 +31,9 @@ extern crate alloc;
 ))]
 use crate::capabilities::Capability;
 use crate::kernel_core::process_spawn::capsule_spawn::{self, CapsuleSpecVerified, SpawnError};
+use crate::kernel_core::process_spawn::capsule_spawn::{Start, ToolStart};
+use crate::security::local_build::start_rule::StartedBy;
+use crate::security::local_build::tool_trees::tree_of_name;
 use crate::security::nonos_id_cert::IdCertVerifyError;
 use crate::security::nonos_trust_anchor::{
     decode as decode_trust_anchor, BAKED_TRUST_ANCHOR_POLICY,
@@ -89,9 +92,10 @@ impl ToolCapsule {
     /// the capability set its registry entry declares.
     /// The process is parented to the caller in the syscall context, so that
     /// caller feeds its stdin and drains its stdout, and `argv` (a NUL-separated
-    /// `name\0arg1\0...` blob) becomes the argument vector of the tool. Returns the
-    /// tool pid.
-    pub(super) fn spawn_with_args(&self, argv: &[u8]) -> Result<u32, SpawnError> {
+    /// `name\0arg1\0...` blob) becomes the argument vector of the tool. A
+    /// tool of a tool tree carries a `ToolStart` naming `by`, and no other
+    /// does. Returns the tool pid.
+    pub(super) fn spawn_with_args(&self, argv: &[u8], by: StartedBy) -> Result<u32, SpawnError> {
         let trust_anchor = decode_trust_anchor(BAKED_TRUST_ANCHOR_POLICY)
             .map_err(|_| SpawnError::NonosIdCertRejected(IdCertVerifyError::TrustAnchorPolicy))?;
         let spec = CapsuleSpecVerified {
@@ -112,9 +116,9 @@ impl ToolCapsule {
             .filter(|s| !s.is_empty())
             .map(|s| alloc::string::String::from_utf8_lossy(s).into_owned())
             .collect();
-        match vec.is_empty() {
-            true => capsule_spawn::spawn_verified(&spec, &trust_anchor, None),
-            false => capsule_spawn::spawn_verified_with_argv(&spec, &trust_anchor, None, vec),
-        }
+        let argv = (!vec.is_empty()).then_some(vec);
+        let tool = tree_of_name(self.name).map(|tree| ToolStart { tree, started_by: by });
+        let (start, stdio) = (Start { tool }, crate::process::stdio_route::Routes::DEFAULT);
+        capsule_spawn::spawn_verified_start(&spec, &trust_anchor, None, None, argv, stdio, start)
     }
 }

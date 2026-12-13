@@ -63,7 +63,7 @@ input of the choosing of another program.
    is dropped: a rooted caller is refused `MkToolRun`, so it narrowed
    nothing.
 3. **Only a tool roots a process in a tool tree.** `narrow_root`
-   ([`rules_path.rs:68`](../src/security/local_build/rules_path.rs#L68 "narrow_root"))
+   ([`rules_path.rs:71`](../src/security/local_build/rules_path.rs#L71 "narrow_root"))
    refuses, EINVAL, an asked root inside a tool tree for any caller whose
    own root is not inside it. So a sender rooted inside a tool tree is
    the tool or a child of that run, and the development Terminal cannot
@@ -99,10 +99,10 @@ the data volume outside its root (`rooted` as the
 
 A tool holds at most `TOOL_CHILDREN` = 4 live children, against
 `MAX_LIVE_CHILDREN` = 64 for any other parent
-([`child_bounds.rs:24`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L24 "MAX_LIVE_CHILDREN")):
+([`child_bounds.rs:23`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L23 "MAX_LIVE_CHILDREN")):
 a fifth start is EAGAIN, counted afresh from the process table as
 `child_limits.rs` counts the 64 today
-([`child_limits.rs:32`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L32 "live_children")).
+([`child_limits.rs:37`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L37 "live_children")).
 In the first release this count is the whole bound: ADR 0004 stages
 only the `MkCapsuleLoad` calls of the installer, so a tool-form
 `MkProcSpawn` keeps the path of today, its image held to 16 MiB

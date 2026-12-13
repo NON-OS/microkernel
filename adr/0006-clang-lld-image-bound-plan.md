@@ -61,7 +61,7 @@ each held to
 ([`load_by_name.rs:62`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L62 "capsule_load")).
 
 A tool linked into a development kernel never passes `read_blob`
-([`spec.rs:92`](../src/userspace/tool_capsules/spec.rs#L92 "spawn_with_args"));
+([`spec.rs:96`](../src/userspace/tool_capsules/spec.rs#L96 "spawn_with_args"));
 it meets the span of the loader,
 [`IMAGE_PAGES_MAX`](../src/elf/loader/core/image_pages.rs#L27 "IMAGE_PAGES_MAX"),
 256 MiB, and the kernel file a boot slot reads,

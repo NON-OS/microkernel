@@ -15,13 +15,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The predicates of a start (pcb_hold.rs), read from the process table. A
-//! pid with no live record answers the stricter way: rooted.
+//! pid with no live record answers the stricter way: rooted, no tool, and
+//! started by no one.
 
 use alloc::sync::Arc;
+use core::sync::atomic::Ordering;
 
 use super::pcb::ProcessControlBlock;
 use super::pcb_hold::rooted_by;
 use super::{current_pid, file_root, ProcessState, PROCESS_TABLE};
+use crate::security::local_build::start_rule::StartedBy;
 
 /// The record of `pid` while it lives. A process that has ended has no
 /// record here: its pid is on its way to being that of someone else.
@@ -42,4 +45,14 @@ pub fn rooted(pid: u32) -> bool {
 /// rooted: the answer may only ever be the stricter one.
 pub fn current_is_rooted() -> bool {
     current_pid().map_or(true, rooted)
+}
+
+/// Whether `pid` carries the tool mark; false for a pid with no live record.
+pub fn tool(pid: u32) -> bool {
+    live(pid).is_some_and(|p| p.hold.tool.load(Ordering::Acquire))
+}
+
+/// Who started the tool `pid`; None for any other pid, or one not live.
+pub fn started_by(pid: u32) -> Option<StartedBy> {
+    live(pid).and_then(|p| *p.hold.started_by.lock())
 }

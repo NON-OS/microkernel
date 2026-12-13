@@ -6,8 +6,11 @@
 
 use super::linux_terminal::spawn_errno;
 use super::registry::{embedded_tools, LINUX_TOOL};
+use crate::kernel_core::process_spawn::capsule_spawn::tool_parent;
+use crate::security::local_build::start_rule::StartedBy;
+use crate::security::local_build::tool_trees::tree_of_name;
 use crate::sys::boot_log;
-use crate::syscall::microkernel::errnos::{ERRNO_ACCES, ERRNO_EXIST, ERRNO_NOENT};
+use crate::syscall::microkernel::errnos::{ERRNO_ACCES, ERRNO_EXIST, ERRNO_NOENT, ERRNO_PERM};
 use crate::userspace::capsule_linux::{LINUX_CAPS, LINUX_MANIFEST_BYTES};
 
 /// The name a terminal starts a Qwen tier by. It names no embedded tool: it
@@ -18,7 +21,8 @@ const QWEN_TOOL: &[u8] = b"tool.qwen";
 /// caller so it can drive the tool stdin and stdout. `argv` is the NUL
 /// separated argument blob. Returns the pid of the tool, or why not as a negative
 /// errno: ENOENT for a name nothing answers to, EEXIST for a tool already
-/// running, EACCES for one setup turned off. Tools run on demand, not at
+/// running, EACCES for one setup turned off, EPERM for a tool of a tool tree
+/// to a caller not holding LocalSign and ProcessSpawn itself. Tools run on demand, not at
 /// boot: a command-line tool has nothing to do until invoked.
 ///
 /// Three names are not embedded tools. `tool.linux` is the personality the
@@ -45,9 +49,16 @@ pub fn run_named(name: &[u8], argv: &[u8]) -> Result<u32, i64> {
     if name == QWEN_TOOL {
         return crate::userspace::capsule_linux::run_qwen_for_caller(argv);
     }
+    /* A tool of a tool tree only for a process holding both bits itself,
+     * asked before the entry is looked up, so the answer is the same
+     * whether this image carries the tool (tool_parent.rs). */
+    let tree = core::str::from_utf8(name).ok().and_then(tree_of_name);
+    if tree.is_some() && !tool_parent::holds(crate::process::current_process_id()) {
+        return Err(ERRNO_PERM);
+    }
     let tool = embedded(name)?;
     super::bound::check(tool.manifest, tool.caps, name)?;
-    let pid = spawn(&tool, argv).inspect_err(|&e| {
+    let pid = spawn(&tool, argv, StartedBy::Caller).inspect_err(|&e| {
         if e == ERRNO_EXIST {
             super::runs::note_busy(name);
         }
@@ -76,18 +87,20 @@ pub fn embedded_elf(name: &[u8]) -> Option<&'static [u8]> {
 
 /// The kernel run of an embedded tool, for init boot self-test: the
 /// kernel is the spawner, as for every boot spawn, so no caller mask
-/// bounds it. Never reached from `MkToolRun`, which takes `run_named`.
+/// bounds it and no parent is asked to hold anything; a tool of a tool tree
+/// it starts is started by the kernel, which the start rule refuses every
+/// start. Never reached from `MkToolRun`, which takes `run_named`.
 #[cfg(feature = "nonos-tool-selftest")]
 pub fn run_embedded_for_kernel(name: &[u8], argv: &[u8]) -> Result<u32, i64> {
-    spawn(&embedded(name)?, argv)
+    spawn(&embedded(name)?, argv, StartedBy::Kernel)
 }
 
 fn embedded(name: &[u8]) -> Result<super::spec::ToolCapsule, i64> {
     embedded_tools().into_iter().find(|t| t.name.as_bytes() == name).ok_or(ERRNO_NOENT)
 }
 
-fn spawn(tool: &super::spec::ToolCapsule, argv: &[u8]) -> Result<u32, i64> {
-    tool.spawn_with_args(argv).map_err(|e| {
+fn spawn(tool: &super::spec::ToolCapsule, argv: &[u8], by: StartedBy) -> Result<u32, i64> {
+    tool.spawn_with_args(argv, by).map_err(|e| {
         boot_log::error("tool capsule spawn failed");
         spawn_errno(&e)
     })

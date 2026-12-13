@@ -14,19 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The arm of the tool form, kept for unit 8 of the ADR 0006 plan. Until
-//! then `start_check::check` refuses the tool form to every caller first,
-//! EPERM with one `[CAP-DENY] start` line, in `run` of mod.rs, so no
-//! request reaches this arm and the line below is not printed. Unit 8
-//! admits a tool form to a tool started by a person; the arm then answers
-//! it, EPERM, before the request reserves or copies anything.
+//! The arm of the tool form, kept for unit 8 of the ADR 0006 plan.
+//! `start_check::check`, in `run` of mod.rs, refuses the tool form first,
+//! EPERM with one `[CAP-DENY] start` line, to every caller but a rooted
+//! tool a caller started, holding LocalSign and ProcessSpawn. Only such a
+//! caller reaches this arm, and until unit 8 it answers it EPERM too,
+//! before the request reserves or copies anything.
 
 use super::super::errnos::ERRNO_PERM;
 
 /// Refuse a well-formed tool form: EPERM, with the line naming the caller.
 pub(super) fn refused() -> i64 {
     let caller = crate::process::current_pid().unwrap_or(0);
-    let line = alloc::format!("[CAP-DENY] proc spawn: pid={caller} tool form, no tool mark");
+    let line = alloc::format!("[CAP-DENY] proc spawn: pid={caller} tool form, not admitted yet");
     crate::sys::serial::println(line.as_bytes());
     ERRNO_PERM
 }
