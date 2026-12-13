@@ -37,7 +37,8 @@ One address serves two networks. You switch between them in the wallet; every si
 | NOX | `0x0a26c80be4e060e688d7c23addb92cbb5d2c9eca` | `0x3e5249a65ca513d5e11260222e0d26f46b465d36` |
 | USDC | `0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48` | `0x1c7d4b196cb0c7b01d743fbc6116a902379c7238` |
 | NOX staking | `0xa94d6009790ba13597a1e1b7cf4e1531ea513613` | no |
-| NOX Shield | no: the screen says `The shield pool is not deployed on Ethereum mainnet` and offers `Switch to Sepolia` | yes |
+| NOX Shield | no | yes |
+| Shielded pool, tree depth 26 | `0x266F9E0225530F2069c2BeF4F217DEF6f54d154C`, read from block 26,620,440: the Shield screen shows what the account holds there and offers Deposit, Send privately, Withdraw and Insert pending | no: the Shield screen shows NOX Shield |
 | RPC hosts, tried in order | `ethereum-rpc.publicnode.com`, `mainnet.gateway.tenderly.co`, `rpc.mevblocker.io` | `ethereum-sepolia-rpc.publicnode.com`, `sepolia.gateway.tenderly.co`, `rpc.sepolia.ethpandaops.io` |
 
 The hosts and contracts are fixed in the code; the wallet has no field to add a network, a token or an RPC host.
