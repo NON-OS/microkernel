@@ -22,6 +22,7 @@
 //! Benchmark project 44-line-server spent three attempts this way. The files
 //! of the coder are read as text, never run.
 
+mod bound;
 mod owned;
 mod paged;
 mod unended;
@@ -31,6 +32,7 @@ mod unset;
 use super::closed::{indent, names};
 use crate::tree::Change;
 
+pub use bound::bound;
 pub use owned::owned;
 pub use paged::paged;
 pub use unended::unended;
