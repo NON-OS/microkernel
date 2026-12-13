@@ -24,6 +24,10 @@ Control register and a short list of vendor bits, and refuses every other offset
   clock-gating bit at 0x48 and the no-snoop bit at 0x78; on AMD and ATI HD
   Audio, the snoop bits at 0x42; on any network function, the PCIe completion
   timeout bits (`src/hardware/broker/pci/quirk_bits/writable.rs:25-41`).
+- On the extracted code, a write that `permits` lets through changes no bit
+  outside the mask of `writable` and sets no bit that `clear_only` lets a
+  driver only clear, and a register with no mask is refused (`permits_bits`,
+  `permits_closed`, `verification/extraction/lean/NonosExtraction/QuirkPermitsRefinement.lean`).
 
 The constants a driver passes are `MK_PCI_CFG_COMMAND` (0x04),
 `MK_PCI_CMD_MEMORY_SPACE` (bit 1), `MK_PCI_CMD_BUS_MASTER` (bit 2),
