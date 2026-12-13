@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod asked_tests;
 mod blocked_tests;
 mod caught_tests;
 mod closed_tests;
