@@ -37,6 +37,9 @@ pub struct Context {
     pub local_was: bool,
     /// The disk was still loading when setup asked, so it asks again.
     pub local_pending: bool,
+    /// Set when this boot kept its answers and shows only the step that asks
+    /// for consent again; holds the kept apps choice the desktop starts with.
+    pub asking_again: Option<u8>,
     pub net: crate::network::NetState,
     /* Row on the route screen: the default network, the mixnet first. */
     pub route_sel: u8,
@@ -90,6 +93,7 @@ impl Context {
             local_sel: 0,
             local_was: false,
             local_pending: false,
+            asking_again: None,
             net: crate::network::NetState::new(),
             route_sel: 0,
             qwen: crate::qwen::QwenState::read(),

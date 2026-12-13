@@ -50,6 +50,7 @@ pub fn context(base: u64, width: u32, height: u32, step: u8) -> Context {
         local_sel: 0,
         local_was: false,
         local_pending: false,
+        asking_again: None,
         net: NetState::new(),
         route_sel: 0,
         qwen: QwenState {

@@ -49,6 +49,7 @@ pub fn run(mut ctx: Context) -> ! {
             continue;
         }
         let outcome = screens::on_key(&mut ctx, ev.code);
+        super::ask::end_if_decided(&ctx, &outcome);
         let installing = screens::mode::keeps(&ctx);
         if ctx.step == super::order::MODE && installing && matches!(outcome, step::Outcome::Advance)
         {
