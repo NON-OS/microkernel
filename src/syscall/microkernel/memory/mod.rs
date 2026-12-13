@@ -21,6 +21,8 @@ mod accounting;
 mod consts;
 mod mmap;
 mod munmap;
+mod page_bits;
+mod perms;
 mod va;
 
 pub use accounting::dump_mmap_accounting;

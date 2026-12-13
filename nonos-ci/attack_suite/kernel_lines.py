@@ -35,7 +35,7 @@ KERNEL = re.compile(r"\[(?:CAP-DENY|LINUX[A-Z-]*|PERSONALITY|IOMMU|SPAWN[A-Z-]*|
 KERNEL_PRINTED = (("trailer-", "(printed by the kernel's spawn gate)"),
                   ("elf-", "(printed by the kernel's loader test)"))
 CAPSULE = ("cap-escape", "foreign-memory", "service-squat", "held-escape", "deputy-escape", "reply-twice",
-           "raw-absent", "raw-escape")
+           "raw-absent", "raw-escape", "page-protection")
 
 
 def kernel_line(lines, i, name, attacker):

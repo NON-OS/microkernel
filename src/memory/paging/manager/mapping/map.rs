@@ -80,12 +80,14 @@ impl PagingManager {
         }
 
         // Each page a process maps costs a record in the kernel heap below. A
-        // the page of the process is refused while the free space of the heap is under the
-        // floor, so what processes map can never leave the kernel
+        // page of a process is refused while the free space of the heap is
+        // under the floor, so what processes map can never leave the kernel
         // allocations nothing: before, a 1 GiB map took the last of the heap
-        // and the next kernel allocation took the panic path.
+        // and the next kernel allocation took the panic path. A PROT_NONE page
+        // has no user bit and is a page of the process all the same.
         if crate::memory::heap::sizing::user_page_refused(
-            permissions.contains(PagePermissions::USER),
+            permissions.contains(PagePermissions::USER)
+                || crate::memory::layout::in_user_space(virtual_addr.as_u64()),
             crate::memory::heap::get_allocator().free_bytes(),
             crate::memory::heap::constants::USER_MAP_FLOOR,
         ) {

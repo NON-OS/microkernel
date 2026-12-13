@@ -25,6 +25,11 @@
 #[allow(dead_code)]
 mod consts;
 #[cfg(test)]
+#[path = "../../../../src/syscall/microkernel/memory/page_bits.rs"]
+mod page_bits;
+#[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod size_tests;
+#[cfg(test)]
+mod bits_tests;
