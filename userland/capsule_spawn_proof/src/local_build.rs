@@ -34,8 +34,11 @@ mod child;
 mod refuse;
 #[path = "local_build/request.rs"]
 mod request;
+#[path = "local_build/tool_sign.rs"]
+mod tool_sign;
 
 pub use child::child;
+pub use tool_sign::sign_child;
 
 const WS: &str = "/tmp/spawn_proof/ws";
 const ROOT: &str = "/tmp/spawn_proof/ws/crate";
@@ -106,4 +109,5 @@ pub fn run(report: impl Fn(&str, Result<String, String>)) {
     };
     report("local build through Command", through_command());
     report("local build refusals", refuse::refusals(&elf));
+    report("no tool and no trailer", tool_sign::refusals());
 }

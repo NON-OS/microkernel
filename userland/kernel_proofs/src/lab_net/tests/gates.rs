@@ -28,8 +28,12 @@ fn every_spawn_path_goes_through_the_gate() {
     // beside it, both through the profile gate.
     let install =
         read("src/kernel_core/process_spawn/capsule_spawn/runner/install/install_caps.rs");
-    assert!(install.contains("let caps = super::super::profile_gate::caps(caps_bits);"));
-    assert!(install.contains("let bound = super::super::profile_gate::caps(envelope) | caps;"));
+    let call =
+        "let w = words(clear, caps_bits, envelope, member, super::super::profile_gate::caps);";
+    assert!(install.contains(call));
+    let words = read("src/security/local_build/sign_mask.rs");
+    assert!(words.contains("let installed = profile(caps);"));
+    assert!(words.contains("bound: profile(declared) | installed,"));
 }
 
 #[test]

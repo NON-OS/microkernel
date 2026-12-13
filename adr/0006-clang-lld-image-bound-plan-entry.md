@@ -28,7 +28,9 @@ only; nothing here is built. Unit 5, trust path.
   `test_cc_test_unregistered.py`, booted, a guest job: on a development
   image built without `nonos-capsule-cc-test`, the Terminal starts a
   dev-sealed cc-test by the signed form; it holds neither bit 33 nor bit
-  44, and `MkLocalSign` is EPERM. Unit 6 changes its start to EPERM
+  44, and `MkLocalSign`, outside its declared word, ends it with SIGSYS,
+  status 159 ([`dispatch.rs:61`](../src/syscall/contract/dispatch.rs#L61 "end_if_undeclared")).
+  Unit 6 changes its start to EPERM
   (amendment A5).
 - Reverts caught: `tool_start_caps` with no gate; a holder of LocalSign
   past the list; the bits in the required caps of a manifest.

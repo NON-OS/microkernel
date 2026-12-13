@@ -10,7 +10,7 @@ only; nothing here is built. Unit 1, trust path.
 The process control block was 268 lines and may only shrink, so the two
 fields of a local build leave it for one field
 ([`pcb.rs:124`](../src/process/core/pcb.rs#L124 "hold")), a
-[`LocalHold`](../src/process/core/pcb_hold.rs#L32 "LocalHold") in a new
+[`LocalHold`](../src/process/core/pcb_hold.rs#L33 "LocalHold") in a new
 `pcb_hold.rs`. Every later field lands with its writer and its reader in
 one commit: `tool` and `started_by` (Caller or Kernel) with unit 3,
 `sign_holder` with unit 4a, `tool_namespace` with unit 4b. Every field is
@@ -39,7 +39,7 @@ the Terminal is then held as the Terminal, a thread of a tool as the tool.
   [`import_read.rs:38`](../src/syscall/microkernel/data/import_read.rs#L38 "current_is_local_build"),
   [`stat.rs:27`](../src/syscall/microkernel/data/stat.rs#L27 "current_is_local_build")).
   Today every rooted process is a local build
-  ([`local_finish.rs:48`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L48 "mark_local_build")),
+  ([`local_finish.rs:51`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L51 "mark_local_build")),
   so one answer alone changes: a caller whose own record has ended, which
   `rooted` reads as rooted, gets EPERM.
 
@@ -78,7 +78,7 @@ only maps its answer to the return and the log line. With no feature it
 binds every verified spawn: the signed form, `MkCapsuleLoad` through the
 installer, the registry entry, the store manifests of unit 9. A copy
 takes the list recorded for its program
-([`copy_child.rs:79`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L79 "ipc_peers")),
+([`copy_child.rs:81`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L81 "ipc_peers")),
 which this check already passed. With that list a tool program cannot
 send to the installer, so it cannot ask a `MkCapsuleLoad` in its own
 name; unit 2 refuses that load to a rooted parent as well.

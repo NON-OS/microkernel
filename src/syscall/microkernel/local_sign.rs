@@ -14,7 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `MkLocalSign`: a trailer for something this machine is installing.
+//! `MkLocalSign`: a trailer for something this machine is installing. No
+//! trailer for a process held to a root, of a tool namespace, or with no
+//! live record (ADR 0006, the mask page): EPERM before any byte is read.
 
 use crate::security::local_build::sign;
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM};
@@ -23,6 +25,9 @@ use super::local_image::{digest_in, within_own_authority};
 
 /// `MkLocalSign(elf_ptr, elf_len, caps, out_ptr, out_len)`.
 pub fn sys_local_sign(elf_ptr: u64, elf_len: u64, caps: u64, out_ptr: u64, out_len: u64) -> i64 {
+    if refused(crate::process::current_process_id()) {
+        return ERRNO_PERM;
+    }
     let digest = match digest_in(elf_ptr, elf_len) {
         Ok(digest) => digest,
         Err(e) => return e,
@@ -45,4 +50,12 @@ pub fn sys_local_sign(elf_ptr: u64, elf_len: u64, caps: u64, out_ptr: u64, out_l
         Ok(()) => needed,
         Err(_) => ERRNO_FAULT,
     }
+}
+
+/// Whether the process `pid`, never one of its threads, is refused a trailer
+/// whatever it asks: no pid, rooted, or a tool namespace. A pid with no live
+/// record reads as both (tool_mark.rs).
+fn refused(pid: Option<u32>) -> bool {
+    let Some(pid) = pid else { return true };
+    crate::process::rooted(pid) || crate::process::tool_namespace(pid)
 }

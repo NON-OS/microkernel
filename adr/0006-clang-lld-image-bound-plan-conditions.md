@@ -63,5 +63,12 @@ page, lines 72 to 102: no line handed to a Terminal names a tool of
 the store start or `apps.list`, and `tool_terminal_lines.py`, run by
 `check_tool_terminal.py`, keeps it so, each writer of a handed line pinned
 to its file; its self-test plants each route. The files join unit 4a on
-lines 58 to 60 of the [pin](0006-clang-lld-image-bound-plan-hold-pin.md)
-page, and the revert of each route on its lines 109 and 110.
+lines 59 to 61 of the [pin](0006-clang-lld-image-bound-plan-hold-pin.md)
+page, and the revert of each route on its lines 111 and 112.
+
+Row A9 of condition 8 is built by unit 4b: a tool the kernel starts loses
+LocalSign and ProcessSpawn from all three install words
+([`sign_mask.rs:42`](../src/security/local_build/sign_mask.rs#L42 "cleared"),
+[`sign_mask.rs:76`](../src/security/local_build/sign_mask.rs#L76 "words")),
+and a tool a caller starts keeps both; the
+[mask](0006-clang-lld-image-bound-plan-mask.md) page says how.

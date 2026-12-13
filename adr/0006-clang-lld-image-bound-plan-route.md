@@ -51,9 +51,14 @@ of its own refused by `admits`.
   - the steps of `userland/nonos_llvm/test/cc-test.steps`, each booted,
     a guest job:
     - `run.line`, `run.root`, `run.routes`, as the routes page records:
-      `run.routes` makes the six routes raw, then a second thread of the
-      tool calls `MkLocalSign`, each EPERM with one line, then
-      `MkDataRead` from the tool, EPERM;
+      `run.routes` makes the six routes raw, each EPERM with one line,
+      then `MkDataRead` from the tool, EPERM, then a second thread of the
+      tool calls `MkLocalSign`: a tool that holds LocalSign (a Caller
+      start keeps it) gets EPERM from the handler refusal
+      ([`local_sign.rs:28`](../src/syscall/microkernel/local_sign.rs#L28 "refused")) and no line; one
+      without the bit is ended with SIGSYS, status 159
+      ([`dispatch.rs:61`](../src/syscall/contract/dispatch.rs#L61 "end_if_undeclared")),
+      after one `[CAP-DENY] pid=` line and one `[CAP-KILL]` line;
     - `run.preplant`: a dev-sealed cc-test started by the signed form from
       the Terminal is EPERM; a FileSystem program gets ENOENT on mkdir and
       on list of `/tmp/cc`; a run whose directory already exists ends with

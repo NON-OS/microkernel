@@ -32,7 +32,7 @@ fn the_mark_root_caps_and_record_are_written_before_the_child_is_queued() {
     let finish = body(FINISH, "pub(super) fn finish(");
     let queued = at(finish, "crate::sched::add_to_run_queue(pid);");
     for step in [
-        "install_caps::install_caps(pid, params.caps, params.caps)?",
+        "install_caps::install_caps(pid, params.caps, params.caps, &mask)?",
         "record_attested(pid, measurement, caps, authority)",
         "crate::process::mark_local_build(pid, params.root.clone())",
         "crate::process::set_argv(pid, params.argv.clone());",

@@ -24,7 +24,7 @@ main. All hold; one condition carries a correction.
 ([`seed.rs:32`](../userland/capsule_vfs/src/store/fdtable/seed.rs#L32 "/tmp"),
 [`root_ask.rs:47`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L47 "Ok(None) => true"),
 [`Capsule.mk:26`](../userland/capsule_cc_test/Capsule.mk#L26 "/tmp/cc"),
-[`local_finish.rs:47`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L47 "record_attested")).
+[`local_finish.rs:50`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L50 "record_attested")).
 Response: an owned tree per tool, a root per run, and only a tool roots a
 process inside it (root page).
 

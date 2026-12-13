@@ -76,6 +76,8 @@ pub(crate) fn spawn_copy_child(
         measurement: measured,
         authority: attested.authority,
         namespace_hash: admitted.namespace_hash,
+        tool_namespace: admitted.tool_namespace,
+        tree: admitted.tree,
         ipc_peers: admitted.ipc_peers,
         argv: super::child::exact_argv(args),
         stdio,

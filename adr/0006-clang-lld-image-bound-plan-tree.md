@@ -92,8 +92,14 @@ bytes it did not write.
   EINVAL is made once); a case in each `host.sh` (an existing run
   directory ends the run before any read); the step `selftest.mark` of
   `cc-test.steps`, booted, a guest job, on an image with
-  `nonos-tool-selftest` and `nonos-capsule-cc-test`: the tool form EPERM
-  and `MkLocalSign` EPERM, each with one `[CAP-DENY]` line.
+  `nonos-tool-selftest` and `nonos-capsule-cc-test`: the mask leaves the
+  tool neither ProcessSpawn nor LocalSign (row A9), so its first call of
+  either, the tool form or `MkLocalSign`, is outside its declared word and
+  ends it with SIGSYS, status 159
+  ([`dispatch.rs:61`](../src/syscall/contract/dispatch.rs#L61 "end_if_undeclared")),
+  after one `[CAP-DENY] pid=` line and one `[CAP-KILL]` line, beside one
+  `[CAP-DENY] install` line for each bit its manifest held; EPERM is only
+  the handler refusal of a process that holds the bit.
 - Reverts caught: the resend restored (the `reverts.py` entry); the
   create made without `O_EXCL`; a child root under `tool/`; the
   self-test entry started as Caller (the step reads the `start:` line of

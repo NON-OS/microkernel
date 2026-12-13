@@ -18,6 +18,7 @@
 //! cannot, all before its pid is queued (local.rs).
 
 use super::super::super::spec::SpawnError;
+use super::install_caps::MaskIn;
 use super::local::LocalParams;
 use crate::kernel_core::process_spawn::{
     allocate_kernel_stack, allocate_user_stack, setup_initial_user_context,
@@ -28,8 +29,10 @@ pub(super) fn finish(params: &LocalParams<'_>, pid: u32) -> Result<(), SpawnErro
     let tag = b"[LOCAL-BUILD] elf error:";
     let entry = super::load_elf_into_pid::load_elf_into_pid(params.elf, pid, tag)?;
     // The grant is the bound: nothing may be granted to it later, and a call
-    // outside what it holds ends it, as a signed capsule's does.
-    super::install_caps::install_caps(pid, params.caps, params.caps)?;
+    // outside what it holds ends it, as one of a signed capsule does. It
+    // holds no token, starts no tool and has no signed namespace.
+    let mask = MaskIn { holder: None, tool: None, tool_namespace: false, tree: false };
+    let taken = super::install_caps::install_caps(pid, params.caps, params.caps, &mask)?;
     let _kernel_stack = allocate_kernel_stack(pid).map_err(|_| SpawnError::AddressSpace)?;
     let user_rsp = allocate_user_stack(pid).map_err(|_| SpawnError::AddressSpace)?;
     if let Some(asid) = crate::memory::paging::manager::lookup_asid_for_process(pid) {
@@ -46,8 +49,10 @@ pub(super) fn finish(params: &LocalParams<'_>, pid: u32) -> Result<(), SpawnErro
     let (measurement, caps, authority) = (params.measurement, params.caps, params.authority);
     crate::security::attest_registry::record_attested(pid, measurement, caps, authority);
     crate::process::mark_local_build(pid, params.root.clone());
+    crate::process::mark_tool_namespace(pid, false);
     let _ = crate::process::set_argv(pid, params.argv.clone());
     crate::process::set_stdio_routes(pid, params.stdio);
+    super::install_caps::deny_lines(pid, taken);
     crate::sched::add_to_run_queue(pid);
     Ok(())
 }

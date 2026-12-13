@@ -86,16 +86,16 @@ and nothing clones the holder out of it.
 enum any module can name, so neither reader of the holder takes one.
 `MaskIn.holder` (unit 4b) is `Option<&LocalSignHolder>`, borrowed from
 `params.start`. `LocalHold.sign_holder`
-([`pcb_hold.rs:47`](../src/process/core/pcb_hold.rs#L47 "sign_holder")) is
+([`pcb_hold.rs:51`](../src/process/core/pcb_hold.rs#L51 "sign_holder")) is
 a private `Option<HeldSign>`;
-[`HeldSign`](../src/process/core/pcb_hold.rs#L52 "HeldSign"), private to
+[`HeldSign`](../src/process/core/pcb_hold.rs#L56 "HeldSign"), private to
 `pcb_hold.rs`, derives neither `Clone` nor `Copy`, and is built only by
-[`record_holder(&LocalSignHolder)`](../src/process/core/pcb_hold.rs#L79 "record_holder"),
+[`record_holder(&LocalSignHolder)`](../src/process/core/pcb_hold.rs#L91 "record_holder"),
 the one writer, and read only by
-[`holder_kind`](../src/process/core/pcb_hold.rs#L84 "holder_kind"), so no
+[`holder_kind`](../src/process/core/pcb_hold.rs#L96 "holder_kind"), so no
 code moves a held kind from one record to another.
 A thread gets no `HeldSign`:
-[`inherit_from`](../src/process/core/pcb_hold.rs#L70 "inherit_from")
+[`inherit_from`](../src/process/core/pcb_hold.rs#L75 "inherit_from")
 copies every field of `LocalHold` save `sign_holder` (condition 1,
 [mark](0006-clang-lld-image-bound-plan-mark.md)), and `holds` reads the
 record of the process, `current_process_id`, so a window thread of the

@@ -16,7 +16,7 @@ ADR 0004 ([store](0006-clang-lld-image-bound-plan-store.md)).
 | A1 | [routes](0006-clang-lld-image-bound-routes.md): the mark written from a field `tool_root` of the spec | `ToolStart` in a `Start` beside the spec, carried by `InstallParams`: 154 files build the spec | 3 |
 | A2 | routes, T4 of the fourth review: the holder made at three spawn calls | three constructors at four call sites: the boot Terminal and its windows are two spawns | 4a |
 | A3 | routes and [start](0006-clang-lld-image-bound-start.md): `admits(form, rooted, tool, started_by)` | `admits(form, rooted)` in unit 2, the tool form refused to all; unit 3, which writes the tool mark, adds `tool`, `started_by` and a fifth argument, `caps`, so the tool form tests ProcessSpawn and LocalSign by bit | 2, 3 |
-| A4 | start: `tool_sign.rs`, a tool pid and its second thread calling `MkLocalSign` get EPERM | spawn_proof can start no tool (A6), so `tool_sign.rs` checks its `MkToolRun` of a tool and its rooted child with a second thread; the tool pid case is the step `run.routes` and `selftest.mark` | 4b |
+| A4 | start: `tool_sign.rs`, a tool pid and its second thread calling `MkLocalSign` get EPERM | a call outside the declared word ends the caller with SIGSYS, status 159, by the existing rule ([`dispatch.rs:61`](../src/syscall/contract/dispatch.rs#L61 "end_if_undeclared")), so a process the mask took LocalSign from is ended, not answered EPERM; EPERM comes only from the handler refusal of a process that holds the bit ([`local_sign.rs:28`](../src/syscall/microkernel/local_sign.rs#L28 "refused")). spawn_proof can start no tool (A6), so `tool_sign.rs` checks its `MkToolRun` of a tool and its rooted child with a second thread, taking EPERM or that end; the tool pid case is the step `run.routes` and `selftest.mark` | 4b |
 | A5 | routes: `test_cc_test_unregistered.py`, the Terminal starts a dev-sealed cc-test by the signed form | it does until unit 6; from unit 6 the names check makes that start EPERM, as `run.preplant` of the [root](0006-clang-lld-image-bound-root.md) page reads, and the test records it; the bits are held by `mask_tests.rs` | 5, 6 |
 | A6 | start and routes: a tool started by the person through `MkToolRun` | `holds` admits a parent installed with the Terminal holder alone, by spawn site: spawn_proof starts no tool. That a person drives the Terminal is an assumption; `check_tool_terminal.py` keeps the scripted Terminal builds apart from the tool features ([hold](0006-clang-lld-image-bound-plan-hold.md)) | 4a |
 | A7 | routes: nothing on the peers of a tool program | a manifest of a tool namespace carries a signed peer list equal to `LOCAL_PEERS`, on every kernel | 1 |
@@ -74,7 +74,7 @@ a release path opened, stops and is redesigned.
 | `tool_parent_tests.rs` | 3 (bits), 4a (holder kind) |
 | `kernel_proofs/src/spawn_bounds/tool_tests.rs`, beside `tests.rs` | 3 |
 | `holder_tests.rs`, `holder_call_tests.rs`, `holder_record_tests.rs`, `holder_pin_tests.rs`, `holder_thread_tests.rs`, `check_tool_terminal.py`, `tool_terminal_lines.py` | 4a |
-| `mask_tests.rs` (Kani), `tool_namespace_tests.rs`, `capsule_spawn_proof/src/local_build/tool_sign.rs` | 4b |
+| `mask_tests.rs`, `mask_glue_tests.rs`, `mask_harness.rs` (Kani), `tool_namespace_tests.rs`, `capsule_spawn_proof/src/local_build/tool_sign.rs` | 4b |
 | `tool_form_tests.rs` | 4b (`MkLocalSign`), 8 (the form) |
 | `check_tool_start_caps.py`, `cap_audit_local_sign.py`, `test_cc_test_dev_caps.py`, `test_cc_test_unregistered.py` | 5 |
 | `fs_proofs/src/vfs_tool_tree_tests.rs` | 6 |

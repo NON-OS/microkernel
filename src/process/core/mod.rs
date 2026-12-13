@@ -50,5 +50,7 @@ pub use suspend::*;
 pub use table::*;
 pub use thread_group::ThreadGroup;
 pub use thread_label::ThreadLabel;
-pub use tool_mark::{current_is_rooted, rooted, sign_holder, started_by, tool};
+pub use tool_mark::{
+    current_is_rooted, mark_tool_namespace, rooted, sign_holder, started_by, tool, tool_namespace,
+};
 pub use types::*;

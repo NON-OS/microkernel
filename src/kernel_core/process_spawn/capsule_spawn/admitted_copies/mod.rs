@@ -41,6 +41,10 @@ pub(crate) struct Admitted {
     pub required: u64,
     /// The namespace of its manifest, which a copy is recorded under.
     pub namespace_hash: [u8; 32],
+    /// Its namespace is that of a tool, which a copy is recorded with too.
+    pub tool_namespace: bool,
+    /// Its namespace has a tool tree, so a copy is masked as the program.
+    pub tree: bool,
     /// The services its manifest lets it send to, which bind a copy too.
     pub ipc_peers: Option<Arc<[String]>>,
 }

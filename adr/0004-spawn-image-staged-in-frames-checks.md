@@ -93,7 +93,7 @@ ancestor module, so the pairing is held by types:
 | publisher | [`verify_with_publisher_measured`](../src/security/capsule_manifest/verify/publisher.rs#L60 "verify_with_publisher_measured"), bare digest | takes `&MeasuredImage`, returns `Proved` |
 | local tag | [`local_build::verify`](../src/security/local_build/sign.rs#L53 "verify"), bare digest | takes `&MeasuredImage`, returns `Admitted` |
 | release fold | [`release_for`](../src/security/dev_roots/release.rs#L65 "release_for"), bare digest | takes `&MeasuredImage`, returns `Admitted` |
-| admitted copy | [`copies::find`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/mod.rs#L62 "find"), bare digest | takes `&MeasuredImage`, returns `Admitted` |
+| admitted copy | [`copies::find`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/mod.rs#L66 "find"), bare digest | takes `&MeasuredImage`, returns `Admitted` |
 | console grants | [`dev_grants::granted`](../src/security/dev_grants/table.rs#L31 "granted"), bare digest | takes `&MeasuredImage`; a count of caps, no verdict |
 | verdicts | [`Proved`](../src/security/capsule_attest/proved.rs#L26 "measurement") with `pub` fields; `Admitted` built by each handler ([`release_child.rs:63`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L63 "Admitted")) | private fields; made only by the checks above, from the image they read |
 | runner | `CapsuleSpecVerified` with `elf`, read at [`verified.rs:77`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L77 "spec.elf") and [`load_elf_into_pid.rs:45`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs#L45 "elf") | `spawn_measured(&MeasuredImage, verdict, &CapsuleSpecImageless)`, no `elf` |

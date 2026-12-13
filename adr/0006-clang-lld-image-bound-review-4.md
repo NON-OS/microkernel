@@ -47,7 +47,7 @@ calls refuse only a local build
 [`import_read.rs:38`](../src/syscall/microkernel/data/import_read.rs#L38 "current_is_local_build"),
 [`stat.rs:27`](../src/syscall/microkernel/data/stat.rs#L27 "current_is_local_build")),
 and the only setter of a root sets `local_build` too
-([`local_finish.rs:48`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L48 "mark_local_build")).
+([`local_finish.rs:51`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L51 "mark_local_build")).
 Response: the tool is not marked `local_build`; the three calls refuse a
 rooted caller as well (root page, the data volume).
 

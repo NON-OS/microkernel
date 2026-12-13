@@ -25,6 +25,7 @@ use alloc::vec::Vec;
 
 use super::super::preflighted::Preflighted;
 use super::super::start::Start;
+use super::install_caps::MaskIn;
 
 pub(crate) struct InstallParams<'a> {
     pub name: &'a str,
@@ -54,4 +55,17 @@ pub(crate) struct InstallParams<'a> {
     /// The start beside the spec, the tool mark written from it
     /// (tool_finish.rs).
     pub start: Start,
+}
+
+impl InstallParams<'_> {
+    /// What the mask of the install words learns of this spawn: the holder
+    /// and the tool of its start, the namespace and the tree of its gate.
+    pub(super) fn mask(&self) -> MaskIn<'_> {
+        MaskIn {
+            holder: self.start.holder.as_ref(),
+            tool: self.start.tool.as_ref(),
+            tool_namespace: self.gate.tool_namespace,
+            tree: self.gate.tree.is_some(),
+        }
+    }
 }

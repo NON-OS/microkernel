@@ -16,7 +16,7 @@ its private `sign_holder`
 A pid gone from the table is `SpawnError::Killed`
 ([`tool_finish.rs:44`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L44 "Killed")),
 which install meets as a failed step and tears the pid down
-([`install.rs:133`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L133 "tool_finish")),
+([`install.rs:132`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L132 "tool_finish")),
 where unit 3 returned quietly and queued it unmarked; `settle` already
 answered `Killed` for a pid gone, so no start that was admitted is now
 refused. [`tool_parent::holds`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/tool_parent.rs#L32 "holds")

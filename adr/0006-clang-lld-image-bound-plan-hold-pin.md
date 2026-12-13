@@ -21,18 +21,20 @@ compiler.
 
 `holder_pin.rs` in the proof crate holds every source under `src/`:
 
-- only the nine files of `ALLOWED` (`holder_sites.rs`) may name
-  `LocalSignHolder`, in a comment or not, and each must;
-- none of those nine may hold `unsafe`, `transmute`, `cast::<`, `.cast(`,
+- only the ten files of `ALLOWED` (`holder_sites.rs`) may name
+  `LocalSignHolder`, in a comment or not, and each must (`install_caps.rs`
+  joins with unit 4b);
+- none of those ten may hold `unsafe`, `transmute`, `cast::<`, `.cast(`,
   `as *const`, `as *mut`, `ptr::` or `macro_rules!`, or invoke a macro
   but `cfg`, `env`, `format`, `matches` and `vec`;
-- each of the nine names `linux_install`, `terminal` and `spawn_proof`,
+- each of the ten names `linux_install`, `terminal` and `spawn_proof`,
   bounded by no other name, a fixed number of times outside a comment
   line: as a call, a path, a macro argument, a word split over lines or a
   word in a string alike;
-- every line of `src/` that hands a holder on is one of the 27 of
-  `SITES`: a `spawn_role` or `spawn_next_held` line, a `Start` literal
-  naming `holder`, `holder: Some(`, a field `holder` on a line of its
+- every line of `src/` that hands a holder on is one of the 30 of
+  `SITES` (three of them the `MaskIn` lines of unit 4b, `copy.rs` with
+  its `holder: None,`): a `spawn_role` or `spawn_next_held` line, a
+  `Start` literal naming `holder`, `holder: Some(`, a field `holder` on a line of its
   own, `.holder`, `record_holder`, `.sign_holder` and `HeldSign`.
 
 `holder_tests.rs` holds `sign_holder.rs` to its four functions, by head
@@ -76,11 +78,12 @@ outside its file.
     appears in no `CapsuleSpecVerified`, `InstanceSpawn`, manifest,
     `static` or `LocalHold`; a variant of `HolderKind` is built only in
     `sign_holder.rs` and read only by `starts_tools`, whose one caller is
-    `tool_parent.rs` (and `sign_mask.rs` from unit 4b); `record_holder`
+    `tool_parent.rs` (`sign_mask.rs`, unit 4b, asks only whether a kind
+    is given); `record_holder`
     is called only in `tool_finish.rs`, from `params.start`, `inherit`
     names `sign_holder` nowhere (`start_glue_tests.rs`, unit 1), and
     `HeldSign` is named nowhere but `pcb_hold.rs`; the `MaskIn` part is
-    in `mask_tests.rs` (unit 4b);
+    in `mask_glue_tests.rs` (unit 4b);
   - `holder_pin_tests.rs`: the pin above, and each forgery refused;
   - `tool_parent_tests.rs` gains: a parent with both bits and the kind
     `None`, `LinuxInstall` or `SpawnProof` is EPERM; `Terminal` with both

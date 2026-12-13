@@ -112,7 +112,7 @@ fn finish(params: &InstallParams<'_>, pid: u32) -> Result<(), SpawnError> {
     let entry = super::load_elf_into_pid::load_elf_into_pid(params.elf, pid, params.debug_tag)?;
     params.trace.mark(Phase::ImageLoaded);
     let caps = params.caps_bits;
-    super::install_caps::install_caps(pid, caps, params.caps_envelope)?;
+    let taken = super::install_caps::install_caps(pid, caps, params.caps_envelope, &params.mask())?;
     let _kernel_stack = allocate_kernel_stack(pid).map_err(|_| SpawnError::AddressSpace)?;
     let user_rsp = allocate_user_stack(pid).map_err(|_| SpawnError::AddressSpace)?;
     // Not a failure when absent: the libc of the capsule then reads by syscall.
@@ -126,15 +126,15 @@ fn finish(params: &InstallParams<'_>, pid: u32) -> Result<(), SpawnError> {
         super::trace::refused(params.name, e, asked, caps)
     })?;
     super::spawn_log::emit(params.name, pid, caps, entry);
-    /* Only the record can fail, for a pid gone. The process gets it, its
-     * arguments, a terminal run its request and its private mark, and a
-     * tool its mark and root, here, before it can first run. */
+    /* Only the record can fail, for a pid gone. The process gets it, its arguments, a
+     * terminal run its request and private mark, a tool its mark and root, before it runs. */
     params.gate.record(pid);
     super::tool_finish::mark(&params.start, pid)?;
     super::admit::admit(params, pid);
     params.trace.mark(Phase::Installed);
     // Handed over before the pid is queued, so its first syscall finds it.
     params.trace.queued(pid);
+    super::install_caps::deny_lines(pid, taken);
     crate::sched::add_to_run_queue(pid);
     crate::sys::bench::mark_named(b"capsule_runqueue_ok", params.name.as_bytes());
     super::trace::trace(params.name, b"runqueue ok");

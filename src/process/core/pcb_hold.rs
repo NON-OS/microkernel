@@ -15,11 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The record of a start, held in each process control block (pcb.rs): the
-//! local-build mark, the file root, the tool mark, who started the tool and
-//! the spawn site that holds LocalSign. Every field is set once, before the
-//! pid is queued, and never cleared. A thread copies every field from its
-//! process before it is published, save `sign_holder`, which a thread never
-//! holds: a reader asks the record of the process.
+//! local-build mark, the file root, the tool mark, who started the tool,
+//! whether its namespace is that of a tool and the spawn site that holds
+//! LocalSign. Every field is set once, before the pid is queued, and never
+//! cleared. A thread copies every field from its process before it is
+//! published, save `sign_holder`, which a thread never holds: a reader asks
+//! the record of the process.
 
 use alloc::string::String;
 use core::sync::atomic::{AtomicBool, Ordering};
@@ -41,6 +42,9 @@ pub struct LocalHold {
     pub tool: AtomicBool,
     /// Who asked for the tool start, None for any other process.
     pub started_by: Mutex<Option<StartedBy>>,
+    /// The signed namespace is that of a tool (security::local_build::
+    /// sign_mask): written by every install path before the queue.
+    pub tool_namespace: AtomicBool,
     /// The spawn site that installed this process with LocalSign. Private:
     /// `record_holder`, given the token, writes it and `holder_kind` reads
     /// it, so no code moves a held kind from one record to another.
@@ -61,6 +65,7 @@ impl LocalHold {
             file_root: Mutex::new(None),
             tool: AtomicBool::new(false),
             started_by: Mutex::new(None),
+            tool_namespace: AtomicBool::new(false),
             sign_holder: Mutex::new(None),
         }
     }
@@ -72,6 +77,13 @@ impl LocalHold {
         *self.file_root.lock() = parent.file_root.lock().clone();
         self.tool.store(parent.tool.load(Ordering::Acquire), Ordering::Release);
         *self.started_by.lock() = *parent.started_by.lock();
+        self.tool_namespace.store(parent.tool_namespace.load(Ordering::Acquire), Ordering::Release);
+    }
+
+    /// Write whether the signed namespace is that of a tool: the one writer,
+    /// which each install path reaches through `mark_tool_namespace`.
+    pub fn set_tool_namespace(&self, on: bool) {
+        self.tool_namespace.store(on, Ordering::Release);
     }
 
     /// Record the kind of `holder` for the process it installs: the one

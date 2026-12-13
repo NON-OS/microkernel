@@ -16,8 +16,9 @@
 
 //! The install of an admitted copy (from_vfs/load/copy_child.rs): local.rs
 //! install without its mark or file root. No service or reply endpoint; its
-//! caps are their own bound; it is recorded under its own measurement and
-//! its parent authority, namespace and IPC peers. Created under the same
+//! caps are their own bound, masked with no holder and no tool; it is
+//! recorded under its own measurement and its parent authority, namespace,
+//! IPC peers and tool namespace. Created under the same
 //! kill protocol as any spawn (settle.rs), and every record is written
 //! before it is queued, so its first instruction runs under all of them.
 
@@ -25,6 +26,7 @@ use alloc::{string::String, sync::Arc, vec::Vec};
 
 use super::super::super::spec::SpawnError;
 use super::super::super::AttestedParent;
+use super::install_caps::MaskIn;
 use crate::kernel_core::process_spawn::{
     allocate_kernel_stack, allocate_user_stack, setup_initial_user_context,
 };
@@ -43,6 +45,10 @@ pub(crate) struct CopyParams<'a> {
     /// The authority that proved the parent.
     pub authority: Authority,
     pub namespace_hash: [u8; 32],
+    /// The program is of a tool namespace, and of one with a tool tree, as
+    /// its admission recorded (admitted_copies).
+    pub tool_namespace: bool,
+    pub tree: bool,
     pub ipc_peers: Option<Arc<[String]>>,
     pub argv: Vec<String>,
     pub stdio: Routes,
@@ -79,8 +85,15 @@ const SPAWN_FAILED: i32 = -1;
 fn finish(params: &CopyParams<'_>, pid: u32) -> Result<(), SpawnError> {
     super::own_inboxes::register(pid, params.stdio)?;
     let entry = super::load_elf_into_pid::load_elf_into_pid(params.elf, pid, b"[COPY] elf error:")?;
-    // The grant is the bound: nothing may be granted to it later.
-    super::install_caps::install_caps(pid, params.caps, params.caps)?;
+    // The grant is the bound: nothing may be granted to it later. A copy
+    // holds no token and starts no tool; it is masked as its program was.
+    let mask = MaskIn {
+        holder: None,
+        tool: None,
+        tool_namespace: params.tool_namespace,
+        tree: params.tree,
+    };
+    let taken = super::install_caps::install_caps(pid, params.caps, params.caps, &mask)?;
     let _kernel_stack = allocate_kernel_stack(pid).map_err(|_| SpawnError::AddressSpace)?;
     let user_rsp = allocate_user_stack(pid).map_err(|_| SpawnError::AddressSpace)?;
     if let Some(asid) = crate::memory::paging::manager::lookup_asid_for_process(pid) {
@@ -91,11 +104,13 @@ fn finish(params: &CopyParams<'_>, pid: u32) -> Result<(), SpawnError> {
     let (measurement, caps, authority) = (params.measurement, params.caps, params.authority);
     crate::security::attest_registry::record_attested(pid, measurement, caps, authority);
     crate::security::attest_registry::record_namespace(pid, params.namespace_hash);
+    crate::process::mark_tool_namespace(pid, params.tool_namespace);
     if let Some(peers) = &params.ipc_peers {
         crate::process::set_ipc_peers(pid, peers.clone());
     }
     let _ = crate::process::set_argv(pid, params.argv.clone());
     crate::process::set_stdio_routes(pid, params.stdio);
+    super::install_caps::deny_lines(pid, taken);
     crate::sched::add_to_run_queue(pid);
     Ok(())
 }
