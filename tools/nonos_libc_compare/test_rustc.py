@@ -14,9 +14,10 @@
 # You should have received a copy of the GNU Affero General Public License
 """The records of rustc-test (userland/nonos_rustc/drive/runner.rs) read
 as libc-test records do: a step a name, its reason left out of the name,
-a CRASH from a resume, the serial label [rustc-test], the Linux summary
+a step the process never finished read as unfinished (no run resumes, so
+no CRASH line is written), the serial label [rustc-test], the Linux summary
 held to the verdicts under --suite rustc, and a later boot that starts
-rustc-test at its step. The Linux records are the ones
+rustc-test at its step in one fresh run. The Linux records are the ones
 userland/nonos_rustc/test/host.sh wrote. The NONOS sample is the run a
 build spawn refusal leaves: rustc compiles in the process, rust-lld and
 cargo are not started (adr/0006-clang-lld-image-bound-rustc.md)."""
@@ -39,7 +40,6 @@ NONOS = """[serial] [rustc-test] RUN 0 hello.compile
 [serial] [rustc-test] RUN 4 rg.vendor
 [serial] [rustc-test] PASS rg.vendor: 53 packages, each at the checksum of Cargo.lock
 [serial] [rustc-test] RUN 5 rg.build
-[serial] [rustc-test] CRASH rg.build (it ended the process or was stopped)
 """
 
 
@@ -56,7 +56,7 @@ class Rustc(unittest.TestCase):
             "hello.compile": "pass",
             "hello.link": "fail",
             "rg.vendor": "pass",
-            "rg.build": "crash",
+            "rg.build": "unfinished",
         })
 
     def test_the_linux_summary_holds_and_the_report_names_the_suite(self):
@@ -79,17 +79,20 @@ class Rustc(unittest.TestCase):
     def test_the_whole_run_is_its_committed_steps(self):
         rustc = SUITES["rustc"]
         lines = rounds.lines_of(rustc)
-        setup, one = rounds.split(lines, rustc.resume)
-        self.assertEqual(lines.count(rustc.resume), 4)
-        self.assertEqual(rounds.steps(rustc, 0, 4), lines)
-        self.assertEqual(one[0], "type:libctest1", "a round unlocks first")
+        setup, one = rounds.split(lines, rustc.resume, 0)
+        self.assertEqual(lines.count(rustc.resume), 1)
+        self.assertEqual(rounds.steps(rustc, 0, 1), lines)
+        self.assertEqual(one, ["type:rustc-test", "key:ret", "wait:1800", "shot:run-01"])
+        self.assertFalse(any("resume" in l for l in lines))
 
     def test_a_later_boot_starts_rustc_test_at_its_step(self):
         rustc = SUITES["rustc"]
-        out = rounds.steps(rustc, 5, 2)
+        out = rounds.steps(rustc, 5, 1)
         commands = [l for l in out if l.startswith("type:rustc-test")]
-        self.assertEqual(commands, ["type:rustc-test 5", rustc.resume])
+        self.assertEqual(commands, ["type:rustc-test 5"])
         self.assertEqual(out[-1], "until:SUMMARY total:1800")
+        with self.assertRaises(ValueError):
+            rounds.steps(rustc, 5, 2)
 
 
 if __name__ == "__main__":

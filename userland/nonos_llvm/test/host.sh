@@ -11,7 +11,9 @@
 #   userland/nonos_llvm/test/host.sh OUT
 # CC_TEST_CLANG names the clang (default clang); NONOS_SRC_CACHE the
 # directory the pinned amalgamation is fetched into. The records go to
-# OUT/cc-test.log, the run to OUT/run; the exit is that of the runner.
+# OUT/cc-test.log; the run is OUT/run, made by the runner with one
+# exclusive mkdir and removed at its end, so an OUT/run already there ends
+# the run with exit 2 and nothing written. The exit is that of the runner.
 set -euo pipefail
 [ $# -eq 1 ] || { echo "usage: host.sh OUT" >&2; exit 2; }
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -25,7 +27,6 @@ CC_DIR="$HERE/../cc"
 	-DCC_TEST_PACK="\"$OUT/cc-test.pack\"" -o "$OUT/cc-test-linux" \
 	"$CC_DIR/runner.c" "$CC_DIR/steps.c" "$CC_DIR/steps_run.c" "$CC_DIR/elf.c" "$CC_DIR/pack.c" \
 	"$HERE/drive_spawn.c"
-rm -rf "$OUT/run"
 CC_TEST_HOST=1 CC_TEST_WORK="$OUT/run" "$OUT/cc-test-linux" > "$OUT/cc-test.log" 2> "$OUT/cc-test.err" && rc=0 || rc=$?
 cat "$OUT/cc-test.log"
 exit "$rc"

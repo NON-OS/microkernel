@@ -15,10 +15,11 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The records of cc-test (userland/nonos_llvm/cc/runner.c) read as
 libc-test records do: a step a name, its reason left out of the name, a
-CRASH from a resume, the serial label [cc-test], the Linux summary held to
-the verdicts under --suite cc, and a later boot that starts cc-test at its
-step. The Linux records are the ones userland/nonos_llvm/test/host.sh
-wrote."""
+step the process never finished read as unfinished (no run resumes, so no
+CRASH line is written), the serial label [cc-test], the Linux summary held
+to the verdicts under --suite cc, and a later boot that starts cc-test at
+its step in one fresh run. The Linux records are the ones
+userland/nonos_llvm/test/host.sh wrote."""
 
 import io
 import tempfile
@@ -38,7 +39,6 @@ NONOS = """[serial] [cc-test] RUN 0 hello.compile
 [serial] [cc-test] RUN 2 hello.elf
 [serial] [cc-test] PASS hello.elf: static PIE, 17 relative relocations and no other
 [serial] [cc-test] RUN 3 sqlite3.compile
-[serial] [cc-test] CRASH sqlite3.compile (it ended the process or was stopped)
 [serial] [cc-test] RUN 7 hello.run
 [serial] [cc-test] FAIL hello.run: posix_spawn out/hello: Operation not permitted
 """
@@ -57,7 +57,7 @@ class Cc(unittest.TestCase):
             "hello.compile": "pass",
             "hello.link": "pass",
             "hello.elf": "pass",
-            "sqlite3.compile": "crash",
+            "sqlite3.compile": "unfinished",
             "hello.run": "fail",
         })
 
@@ -80,10 +80,15 @@ class Cc(unittest.TestCase):
 
     def test_a_later_boot_starts_cc_test_at_its_step(self):
         cc = SUITES["cc"]
-        out = rounds.steps(cc, 5, 2)
+        lines = rounds.lines_of(cc)
+        self.assertEqual(rounds.steps(cc, 0, 1), lines)
+        self.assertFalse(any("resume" in l for l in lines))
+        out = rounds.steps(cc, 5, 1)
         commands = [l for l in out if l.startswith("type:cc-test")]
-        self.assertEqual(commands, ["type:cc-test 5", cc.resume])
+        self.assertEqual(commands, ["type:cc-test 5"])
         self.assertEqual(out[-1], "until:SUMMARY total:1800")
+        with self.assertRaises(ValueError):
+            rounds.steps(cc, 5, 2)
 
 
 if __name__ == "__main__":

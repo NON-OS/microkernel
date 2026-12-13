@@ -40,11 +40,12 @@ from .suites import SUITES
 BEGUN = re.compile(PREFIX + r"RUN (\d+) \S+\s*$")
 
 
-def split(lines, resume):
+def split(lines, resume, lead=5):
     """The setup steps and one round: the round is the lines from the
-    unlock before the first resume up to and with its screenshot."""
+    unlock before the first resume (`lead` lines, none for a runner that
+    never resumes) up to and with its screenshot."""
     at = lines.index(resume)
-    start = at - 5
+    start = at - lead
     end = next(i for i in range(at, len(lines)) if lines[i].startswith("shot:"))
     return lines[:start], lines[start:end + 1]
 
@@ -65,7 +66,9 @@ def steps(suite, start, rounds):
     """Setup, then `rounds` rounds, the first from test `start`."""
     if start < 0 or rounds < 1:
         raise ValueError("a boot starts at a test index of 0 or more and runs one round or more")
-    setup, one = split(lines_of(suite), suite.resume)
+    if suite.fresh and rounds != 1:
+        raise ValueError("a runner that never resumes runs one round a boot")
+    setup, one = split(lines_of(suite), suite.resume, 0 if suite.fresh else 5)
     out = list(setup)
     for n in range(1, rounds + 1):
         for line in one:

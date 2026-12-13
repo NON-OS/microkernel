@@ -35,7 +35,9 @@ go-std (userland/nonos_go/std/runner, one batch of the Go standard library
 tests an image), haskell, whose program is haskell-test
 (userland/nonos_haskell/suite/runner.c), cc, whose program
 is cc-test (userland/nonos_llvm/cc/runner.c), and rustc, whose program is
-rustc-test (userland/nonos_rustc/drive/runner.rs), from a step. CPython regrtest keeps its
+rustc-test (userland/nonos_rustc/drive/runner.rs), from a step. cc and rustc
+never resume: each start is a fresh run, so their boot is one round whose
+line starts the runner. CPython regrtest keeps its
 place in /tmp/regrtest.at (userland/nonos_cpython/nonos_regrtest.py), so a boot
 writes that place, next test and no counts, then resumes from it."""
 
@@ -51,11 +53,17 @@ class Suite(NamedTuple):
     resume: str
     shot: str
     start: Callable[[int], list]
+    fresh: bool = False
 
 
 def runner(steps: str, program: str) -> Suite:
     """A runner that takes its step as its argument and resumes from its place."""
     return Suite(ROOT / steps, f"type:{program} resume", "run", lambda n: [f"type:{program} {n}"])
+
+
+def fresh(steps: str, program: str) -> Suite:
+    """A runner that takes its step as its argument and never resumes."""
+    return Suite(ROOT / steps, f"type:{program}", "run", lambda n: [f"type:{program} {n}"], True)
 
 
 SUITES = {
@@ -74,8 +82,8 @@ SUITES = {
     "elixir": runner("userland/nonos_elixir/test/elixir-test.steps", "elixir-test"),
     "r": runner("userland/nonos_r/test/r-test.steps", "r-test"),
     "swift": runner("userland/nonos_swift/test/swift-embedded-test.steps", "swift-embedded-test"),
-    "cc": runner("userland/nonos_llvm/test/cc-test.steps", "cc-test"),
-    "rustc": runner("userland/nonos_rustc/test/rustc-test.steps", "rustc-test"),
+    "cc": fresh("userland/nonos_llvm/test/cc-test.steps", "cc-test"),
+    "rustc": fresh("userland/nonos_rustc/test/rustc-test.steps", "rustc-test"),
     "go": runner("userland/nonos_go/test/go-std.steps", "go-std"),
     "regrtest": Suite(
         ROOT / "userland/nonos_cpython/test/regrtest.steps",

@@ -2,19 +2,21 @@
  * Copyright (C) 2026 NONOS Contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * cc-test: the carried files written out under the work directory
- * (/tmp/cc, or CC_TEST_WORK), then the steps of steps.c in order, one
- * record each (RUN, then PASS or FAIL with its reason) and a SUMMARY line
- * in the form tools/nonos_libc_compare reads.
+ * cc-test: one run. The run directory is made by one exclusive mkdir, the
+ * carried files are written out under <run>/tool, then the steps of
+ * steps.c run in order, one record each (RUN, then PASS or FAIL with its
+ * reason) and a SUMMARY line in the form tools/nonos_libc_compare reads,
+ * and the run directory is removed whole.
  *
  *   cc-test            every step
- *   cc-test N          from step N
- *   cc-test resume     after a step that ended the process: that step is a
- *                      CRASH and the run goes on from the next one
+ *   cc-test N          from step N, in a fresh run
  *
- * The place (next step and counts) is kept in the file `at` of the work
- * directory, written before each step.
+ * The run is CC_TEST_WORK on the build machine, else the working directory,
+ * which on NONOS is the root the kernel gave this start. A run directory
+ * that is already there is never used: the runner prints why and exits 2.
  */
+#define _XOPEN_SOURCE 700
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
@@ -28,75 +30,96 @@
 
 extern const unsigned char cc_test_pack[], cc_test_pack_end[];
 
-enum { N_PASS, N_FAIL, N_CRASH };
-static int counts[3];
 static FILE *records;
 
-static void place(int i)
+/* The tree at `path` (a buffer of `cap` bytes) removed depth first, with no
+ * recursion, one directory open at a time and no link followed, so no depth
+ * stops it as the descriptor limit of musl nftw would. 0, or -1 and errno. */
+static int rm_tree(char *path, size_t cap)
 {
-	FILE *f = fopen("at", "w");
-	if (!f || fprintf(f, "%d %d %d %d\n", i, counts[N_PASS], counts[N_FAIL], counts[N_CRASH]) < 0 || fclose(f))
-		fprintf(records, "PLACE %d not written: %s\n", i, strerror(errno));
-	fflush(records);
+	size_t root = strlen(path);
+	for (;;) {
+		struct stat st;
+		struct dirent *e = 0;
+		DIR *d = 0;
+		size_t n = strlen(path);
+		if (lstat(path, &st)) return -1;
+		if (S_ISDIR(st.st_mode)) {
+			if (!(d = opendir(path))) return -1;
+			do errno = 0, e = readdir(d);
+			while (e && (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")));
+		}
+		if (e) {
+			int len = snprintf(path + n, cap - n, "/%s", e->d_name);
+			closedir(d);
+			if (len >= (int)(cap - n)) return path[n] = 0, errno = ENAMETOOLONG, -1;
+			continue;
+		}
+		int err = d ? errno : 0;
+		if (d) closedir(d);
+		if (err) return errno = err, -1;
+		if (d ? rmdir(path) : unlink(path)) return -1;
+		if (n == root) return 0;
+		*strrchr(path, '/') = 0;
+	}
 }
 
-/* The step a resume starts from; -1 when no run left a place. */
-static int resumed(void)
+/* The run removed whole; `code` when it went, else 2 with the reason. */
+static int end_run(char *run, size_t cap, int code)
 {
-	int i = -1;
-	FILE *f = fopen("at", "r");
-	if (!f) return -1;
-	if (fscanf(f, "%d %d %d %d", &i, &counts[N_PASS], &counts[N_FAIL], &counts[N_CRASH]) != 4) i = -1;
-	fclose(f);
-	if (i < 0 || i > cc_test_steps) return -1;
-	if (i < cc_test_steps) {
-		fprintf(records, "CRASH %s (it ended the process or was stopped)\n", cc_test_step_name(i));
-		counts[N_CRASH]++;
-		i++;
-	}
-	return i;
+	if (!rm_tree(run, cap)) return code;
+	fprintf(records, "cc-test: the run directory was not removed: %s\n", strerror(errno));
+	return 2;
+}
+
+/* The absolute path of the run in `run`; 0, or -1 with errno set. */
+static int run_path(char *run, size_t len)
+{
+	const char *work = getenv("CC_TEST_WORK");
+	if (work && work[0] == '/') return snprintf(run, len, "%s", work) < (int)len ? 0 : (errno = ENAMETOOLONG, -1);
+	if (!getcwd(run, len)) return -1;
+	if (!work) return 0;
+	size_t n = strlen(run);
+	return snprintf(run + n, len - n, "/%s", work) < (int)(len - n) ? 0 : (errno = ENAMETOOLONG, -1);
 }
 
 int main(int argc, char **argv)
 {
-	const char *work = getenv("CC_TEST_WORK");
 	int fd = dup(STDOUT_FILENO);
 	if (fd < 0 || !(records = fdopen(fd, "w"))) return 2;
-	if (unpack_suite(work ? work : "/tmp/cc", cc_test_pack,
-	                 (unsigned long)(cc_test_pack_end - cc_test_pack))
-	    || (mkdir("out", 0755) && errno != EEXIST)) {
-		fprintf(records, "cc-test: the carried files were not written: %s\n", strerror(errno));
-		return 2;
-	}
 	int from = 0;
-	if (argc > 1 && !strcmp(argv[1], "resume")) {
-		if ((from = resumed()) < 0) from = 0;
-		else if (from == cc_test_steps) {
-			fprintf(records, "SUMMARY already complete in this boot\n");
-			return 0;
-		}
-	} else if (argc > 1) {
+	if (argc > 1) {
 		char *end;
 		long n = strtol(argv[1], &end, 10);
-		if (*end || n < 0 || n >= cc_test_steps) {
-			fprintf(records, "usage: cc-test [N | resume], N below %d\n", cc_test_steps);
+		if (!*argv[1] || *end || n < 0 || n >= cc_test_steps || argc > 2) {
+			fprintf(records, "usage: cc-test [N], N below %d\n", cc_test_steps);
 			return 2;
 		}
 		from = (int)n;
 	}
+	char run[4096], tool[4200];
+	if (run_path(run, sizeof run) || mkdir(run, 0700)) {
+		fprintf(records, "cc-test: the run directory was not made: %s\n", strerror(errno));
+		return 2;
+	}
+	snprintf(tool, sizeof tool, "%s/tool", run);
+	if (unpack_suite(tool, cc_test_pack, (unsigned long)(cc_test_pack_end - cc_test_pack))
+	    || mkdir("out", 0755)) {
+		fprintf(records, "cc-test: the carried files were not written: %s\n", strerror(errno));
+		return end_run(run, sizeof run, 2);
+	}
+	int pass = 0, fail = 0;
 	for (int i = from; i < cc_test_steps; i++) {
 		char why[512] = "";
-		place(i);
 		fprintf(records, "RUN %d %s\n", i, cc_test_step_name(i));
 		fflush(records);
 		int rc = cc_test_step(i, why, sizeof why);
-		counts[rc == CC_PASS ? N_PASS : N_FAIL]++;
+		if (rc == CC_PASS) pass++;
+		else fail++;
 		fprintf(records, "%s %s%s%s\n", rc == CC_PASS ? "PASS" : "FAIL", cc_test_step_name(i), *why ? ": " : "", why);
 		fflush(records);
 	}
-	place(cc_test_steps);
-	int total = counts[N_PASS] + counts[N_FAIL] + counts[N_CRASH];
-	fprintf(records, "SUMMARY total %d pass %d fail %d crash %d timeout 0 skip 0\n", total,
-	        counts[N_PASS], counts[N_FAIL], counts[N_CRASH]);
-	return counts[N_FAIL] || counts[N_CRASH];
+	fprintf(records, "SUMMARY total %d pass %d fail %d crash 0 timeout 0 skip 0\n", pass + fail, pass, fail);
+	fflush(records);
+	return end_run(run, sizeof run, fail != 0);
 }

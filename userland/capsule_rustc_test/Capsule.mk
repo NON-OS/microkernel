@@ -7,8 +7,8 @@
 # links and runs hello world, then builds ripgrep from its sources and the
 # vendored crates its Cargo.lock pins with cargo, offline, and runs it, one
 # record a step (userland/nonos_rustc/drive). Run from the Terminal:
-# `rustc-test`, `rustc-test N` from step N, or `rustc-test resume` after a
-# step that ended the process. A development tool alone: only a
+# `rustc-test`, or `rustc-test N` from step N, each start one fresh run
+# with no resume. A development tool alone: only a
 # development seal signs it, with the throwaway keys of that image, and no
 # release image carries it. It may hold Debug so its records reach the
 # serial console, where a boot lane reads them.
