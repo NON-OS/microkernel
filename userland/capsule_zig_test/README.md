@@ -61,5 +61,7 @@ graphics or key authority.
 ## Not done yet
 
 - The Nix build (`upstream.zig-test`) builds for x86_64 only; aarch64 is built with make.
-- `length` needs the statx case of the NONOS C library (`userland/nonos_musl/overlay/src/nonos`);
-  without it Zig std gets ENOSYS and the check fails.
+- `length` is a prediction until a booted run shows it: Zig std refuses a statx answer whose mask
+  lacks the change time, which the NONOS C library names for a regular file
+  (`userland/nonos_musl/overlay/src/nonos/statx.c`); the host test `statx_fresh`
+  (`userland/nonos_musl/test/fake/statx_tests.c`) asks as Zig std asks.
