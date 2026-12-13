@@ -73,7 +73,7 @@ a release path opened, stops and is redesigned.
 | `tool_root_tests.rs` | 3 (roots), 6 (names) |
 | `tool_parent_tests.rs` | 3 (bits), 4a (holder kind) |
 | `kernel_proofs/src/spawn_bounds/tool_tests.rs`, beside `tests.rs` | 3 |
-| `holder_tests.rs`, `check_tool_terminal.py` | 4a |
+| `holder_tests.rs`, `holder_call_tests.rs`, `holder_record_tests.rs`, `holder_pin_tests.rs`, `holder_thread_tests.rs`, `check_tool_terminal.py`, `tool_terminal_lines.py` | 4a |
 | `mask_tests.rs` (Kani), `tool_namespace_tests.rs`, `capsule_spawn_proof/src/local_build/tool_sign.rs` | 4b |
 | `tool_form_tests.rs` | 4b (`MkLocalSign`), 8 (the form) |
 | `check_tool_start_caps.py`, `cap_audit_local_sign.py`, `test_cc_test_dev_caps.py`, `test_cc_test_unregistered.py` | 5 |

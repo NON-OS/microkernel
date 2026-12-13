@@ -68,7 +68,9 @@ fn fields() -> Vec<String> {
     let block = &HOLD[at_struct..at_struct + HOLD[at_struct..].find("\n}\n").expect("end")];
     block
         .lines()
-        .filter_map(|l| l.trim().strip_prefix("pub "))
+        .map(|l| l.trim())
+        .filter(|l| !l.starts_with("//"))
+        .map(|l| l.trim_start_matches("pub "))
         .filter_map(|l| l.split_once(':').map(|(n, _)| String::from(n)))
         .filter(|n| !n.contains(' '))
         .collect()
@@ -87,7 +89,7 @@ fn a_thread_copies_every_field_of_the_record_save_sign_holder() {
     let from = at(HOLD, "pub fn inherit_from(");
     let copy = &HOLD[from..from + HOLD[from..].find("\n    }\n").expect("end")];
     let names = fields();
-    assert!(names.len() >= 2, "{names:?}");
+    assert!(names.len() >= 2 && names.iter().any(|f| f == NOT_COPIED), "{names:?}");
     for f in names.iter().filter(|f| f.as_str() != NOT_COPIED) {
         assert!(copy.contains(&format!("self.{f}.")), "a thread misses {f}");
         assert!(copy.contains(&format!("parent.{f}.")), "{f} is not read off the process");

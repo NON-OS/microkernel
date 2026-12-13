@@ -41,8 +41,9 @@ pub use platform::*;
 
 #[cfg(feature = "nonos-attest-refusal-smoketest")]
 pub mod attest_refusal;
+#[cfg(feature = "nonos-capsule-attack")]
+pub mod capsule_attack;
 pub mod capsule_clipboard;
-pub mod capsule_tide;
 pub mod capsule_desktop_shell;
 pub mod capsule_driver_i2c_hid;
 pub mod capsule_driver_usb_hid;
@@ -54,29 +55,29 @@ pub mod capsule_install;
 pub mod capsule_installer;
 pub mod capsule_linux;
 pub mod capsule_login;
-pub mod capsule_nox_settle;
-pub mod capsule_payment;
 #[cfg(feature = "nonos-capsule-nonos-install")]
 pub mod capsule_nonos_install;
+pub mod capsule_nox_settle;
+pub mod capsule_payment;
 pub mod capsule_process_manager;
 pub mod capsule_proof_io;
 #[cfg(feature = "nonos-capsule-recon-probe")]
 pub mod capsule_recon_probe;
 pub mod capsule_sd;
-pub mod capsule_shield;
-#[cfg(feature = "nonos-capsule-shield-vectors")]
-pub mod capsule_shield_vectors;
-#[cfg(feature = "nonos-capsule-attack")]
-pub mod capsule_attack;
 pub mod capsule_settings;
 #[cfg(feature = "nonos-capsule-setup-wizard")]
 pub mod capsule_setup_wizard;
+pub mod capsule_shield;
+#[cfg(feature = "nonos-capsule-shield-vectors")]
+pub mod capsule_shield_vectors;
 pub mod capsule_spawn_proof;
 pub mod capsule_std_proof;
+pub mod capsule_tide;
 pub mod capsule_tokio_smoke;
 pub mod capsule_toolkit;
 pub mod capsule_user_files;
 pub mod init;
+pub(crate) mod sign_holder;
 pub mod tool_capsules;
 
 pub use init::run_init;

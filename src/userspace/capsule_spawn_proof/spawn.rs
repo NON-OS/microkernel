@@ -22,11 +22,14 @@ use super::embed::{
     SPAWN_PROOF_NONOS_ID_CERT_BYTES,
 };
 use crate::capabilities::Capability;
-use crate::kernel_core::process_spawn::capsule_spawn::{self, CapsuleSpecVerified, SpawnError};
+use crate::kernel_core::process_spawn::capsule_spawn::{
+    spawn_verified_start, CapsuleSpecVerified, SpawnError, Start,
+};
 use crate::security::nonos_id_cert::IdCertVerifyError;
 use crate::security::nonos_trust_anchor::{
     decode as decode_trust_anchor, BAKED_TRUST_ANCHOR_POLICY,
 };
+use crate::userspace::sign_holder::LocalSignHolder;
 
 const SERVICE_NAME: &str = "spawn_proof";
 const SERVICE_PORT: u32 = 4506;
@@ -61,6 +64,10 @@ pub fn spawn_spawn_proof_capsule() -> Result<(), SpawnError> {
             | crate::capabilities::serial_debug_cap(),
         debug_tag: b"",
     };
-    capsule_spawn::spawn_verified(&spec, &trust_anchor, None)?;
+    // Its holder of LocalSign names this spawn site, which starts no tool
+    // (tool_parent.rs).
+    let start = Start { tool: None, holder: Some(LocalSignHolder::spawn_proof()) };
+    let stdio = crate::process::stdio_route::Routes::DEFAULT;
+    spawn_verified_start(&spec, &trust_anchor, None, None, None, stdio, start)?;
     Ok(())
 }

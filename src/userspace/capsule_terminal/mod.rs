@@ -18,6 +18,7 @@
 //! spawn entry and window instances and its lifecycle state.
 
 mod embed;
+mod instances;
 mod spawn;
 mod state;
 

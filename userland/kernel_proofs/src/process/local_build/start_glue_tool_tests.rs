@@ -20,10 +20,7 @@
 //! tool_finish.rs alone, before the pid is queued; a `ToolStart` made in
 //! spec.rs alone; the kernel named as the starter by the self-test alone.
 
-use std::fs;
-use std::path::{Path, PathBuf};
-
-use super::{at, body};
+use super::{at, body, lines_with};
 
 const INSTALL: &str = include_str!(
     "../../../../../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs"
@@ -33,30 +30,6 @@ const FINISH: &str = include_str!(
 );
 const RUN: &str = include_str!("../../../../../src/userspace/tool_capsules/run.rs");
 const SPEC: &str = include_str!("../../../../../src/userspace/tool_capsules/spec.rs");
-
-/// Every line of the kernel sources holding `what`, by file under src/.
-fn lines_with(what: &str) -> Vec<(String, String)> {
-    fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
-        for e in fs::read_dir(dir).expect("src/ reads") {
-            let p = e.expect("an entry").path();
-            if p.is_dir() {
-                walk(&p, out);
-            } else if p.extension().is_some_and(|x| x == "rs") {
-                out.push(p);
-            }
-        }
-    }
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src");
-    let mut files = Vec::new();
-    walk(&root, &mut files);
-    let mut out = Vec::new();
-    for f in files {
-        let name = f.strip_prefix(&root).expect("under src").to_string_lossy().into_owned();
-        let text = fs::read_to_string(&f).expect("a source reads");
-        out.extend(text.lines().filter(|l| l.contains(what)).map(|l| (name.clone(), l.into())));
-    }
-    out
-}
 
 #[test]
 fn the_tool_mark_is_written_in_tool_finish_alone_before_the_queue() {
@@ -74,8 +47,25 @@ fn the_tool_mark_is_written_in_tool_finish_alone_before_the_queue() {
     assert!(mark.contains("*p.hold.file_root.lock() = Some(run_root(tool.tree.tree, boot, n));"));
     let finish = body(INSTALL, "fn finish(");
     let record = at(finish, "params.gate.record(pid);");
-    let written = at(finish, "super::tool_finish::mark(&params.start, pid);");
+    let written = at(finish, "super::tool_finish::mark(&params.start, pid)?;");
     assert!(record < written && written < at(finish, "crate::sched::add_to_run_queue(pid);"));
+}
+
+/// A pid gone from the table before its record is written refuses the
+/// start, `SpawnError::Killed`, so install tears it down and never queues a
+/// tool unmarked or a holder unrecorded.
+#[test]
+fn the_record_of_a_start_fails_closed_for_a_pid_gone() {
+    let mark = body(FINISH, "pub(super) fn mark(");
+    assert!(
+        mark.starts_with("pub(super) fn mark(start: &Start, pid: u32) -> Result<(), SpawnError> {")
+    );
+    let found = at(mark, "PROCESS_TABLE.find_by_pid(pid).ok_or(SpawnError::Killed)?;");
+    for write in ["record_holder(", "file_root.lock()", "tool.store("] {
+        assert!(found < at(mark, write), "{write} before the pid is found");
+    }
+    assert!(!mark.contains("else { return }"), "a pid not found returns quietly");
+    assert!(mark.trim_end().ends_with("Ok(())"));
 }
 
 #[test]

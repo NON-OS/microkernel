@@ -26,6 +26,7 @@
 
 mod consent;
 mod error;
+pub mod holder_kind;
 mod identity;
 pub mod rules;
 mod sign;

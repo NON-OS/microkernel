@@ -73,5 +73,6 @@ fn each_run_takes_the_word_of_its_boot_and_a_count_of_its_own() {
     let boot = at(mark, "let boot = *BOOT.call_once(");
     let n = at(mark, "let n = RUNS.fetch_add(1, Ordering::Relaxed);");
     assert!(boot < n && n < at(mark, "run_root(tool.tree.tree, boot, n)"));
-    assert!(at(mark, "let Some(tool) = &start.tool else { return };") < boot, "no tool, no run");
+    let no_tool = at(mark, "let Some(tool) = &start.tool else { return Ok(()) };");
+    assert!(no_tool < boot, "no tool, no run");
 }

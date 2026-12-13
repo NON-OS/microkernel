@@ -51,8 +51,8 @@ pub use core::{
     current_is_rooted, current_pid, current_process, current_process_id, file_root,
     get_process_table, has_saved_fpu_state, init_fpu, init_process_management, ipc_peers_of,
     is_local_build, mark_local_build, restore_fpu_state, rooted, save_fpu_state,
-    save_interrupt_context, set_ipc_peers, set_stdio_routes, started_by, stderr_route, stdin_route,
-    stdout_route, tool, Pid, Priority, ProcessControlBlock, ProcessCredentials,
+    save_interrupt_context, set_ipc_peers, set_stdio_routes, sign_holder, started_by, stderr_route,
+    stdin_route, stdout_route, tool, Pid, Priority, ProcessControlBlock, ProcessCredentials,
     ProcessManagementStats, ProcessMemoryInfo, ProcessState, ProcessTable, ProcessTimeInfo,
     ThreadGroup, CURRENT_PID, INTERRUPT_SAVED_CONTEXTS, INTERRUPT_SAVED_FPU_STATES, PROCESS_TABLE,
 };

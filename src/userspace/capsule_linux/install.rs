@@ -24,6 +24,7 @@ use alloc::vec::Vec;
 use super::role_spawn::spawn_role;
 use super::roles::{Role, INSTALL, RUN, TERMINAL};
 use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
+use crate::userspace::sign_holder::LocalSignHolder;
 
 /// Spawn the installer for `package`, which must hash to `pinned`. `market`
 /// is the release's policy | listing_key | release_key and listed arguments,
@@ -42,13 +43,13 @@ pub fn spawn_install(
     if direct {
         argv.push(String::from("direct"));
     }
-    spawn(&INSTALL, argv)
+    spawn_install_role(argv)
 }
 
 /// Spawn the personality to take away what installing `package` put down.
 /// It runs as the installer does, so one install or removal runs at a time.
 pub fn spawn_uninstall(package: &str) -> Result<u32, SpawnError> {
-    spawn(&INSTALL, vec![String::from("uninstall"), String::from(package)])
+    spawn_install_role(vec![String::from("uninstall"), String::from(package)])
 }
 
 /// Spawn the personality to run the program `package` installed.
@@ -62,8 +63,15 @@ pub fn spawn_terminal(argv: Vec<String>) -> Result<u32, SpawnError> {
     spawn(&TERMINAL, argv)
 }
 
+/// The install role, the one spawn that holds LocalSign of the roles: its
+/// holder is made here alone.
+fn spawn_install_role(argv: Vec<String>) -> Result<u32, SpawnError> {
+    spawn_role(&INSTALL, Some(argv), Some(LocalSignHolder::linux_install()))
+}
+
+/// RUN and TERMINAL, which hold no LocalSign: no holder.
 fn spawn(role: &Role, argv: Vec<String>) -> Result<u32, SpawnError> {
-    spawn_role(role, Some(argv))
+    spawn_role(role, Some(argv), None)
 }
 
 fn hex(bytes: &[u8]) -> String {

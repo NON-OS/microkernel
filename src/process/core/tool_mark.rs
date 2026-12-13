@@ -24,6 +24,7 @@ use core::sync::atomic::Ordering;
 use super::pcb::ProcessControlBlock;
 use super::pcb_hold::rooted_by;
 use super::{current_pid, file_root, ProcessState, PROCESS_TABLE};
+use crate::security::local_build::holder_kind::HolderKind;
 use crate::security::local_build::start_rule::StartedBy;
 
 /// The record of `pid` while it lives. A process that has ended has no
@@ -55,4 +56,11 @@ pub fn tool(pid: u32) -> bool {
 /// Who started the tool `pid`; None for any other pid, or one not live.
 pub fn started_by(pid: u32) -> Option<StartedBy> {
     live(pid).and_then(|p| *p.hold.started_by.lock())
+}
+
+/// The spawn site that installed `pid` with LocalSign; None for a process
+/// installed with no holder, or one not live. Asked of a process, never a
+/// thread: a thread holds none (pcb_hold.rs).
+pub fn sign_holder(pid: u32) -> Option<HolderKind> {
+    live(pid).and_then(|p| p.hold.holder_kind())
 }

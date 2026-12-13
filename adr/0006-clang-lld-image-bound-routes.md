@@ -74,7 +74,7 @@ function that makes the install caps:
   tool) or a built-in holder, with no feature: the install role of the
   Linux personality, the Terminal and spawn_proof (start page). A spec
   is built per call
-  ([`role_spawn.rs:39`](../src/userspace/capsule_linux/role_spawn.rs#L39 "CapsuleSpecVerified"))
+  ([`role_spawn.rs:48`](../src/userspace/capsule_linux/role_spawn.rs#L48 "CapsuleSpecVerified"))
   from a `const` role
   ([`roles.rs:35`](../src/userspace/capsule_linux/roles.rs#L35 "INSTALL")),
   so neither its address nor its name is an identity. The holder is a

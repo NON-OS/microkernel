@@ -15,15 +15,19 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The record of a start, held in each process control block (pcb.rs): the
-//! local-build mark, the file root, the tool mark and who started the tool.
-//! Every field is set once, before the pid is queued, and never cleared. A
-//! thread copies every field from its process before it is published.
+//! local-build mark, the file root, the tool mark, who started the tool and
+//! the spawn site that holds LocalSign. Every field is set once, before the
+//! pid is queued, and never cleared. A thread copies every field from its
+//! process before it is published, save `sign_holder`, which a thread never
+//! holds: a reader asks the record of the process.
 
 use alloc::string::String;
 use core::sync::atomic::{AtomicBool, Ordering};
 use spin::Mutex;
 
+use crate::security::local_build::holder_kind::HolderKind;
 use crate::security::local_build::start_rule::StartedBy;
+use crate::userspace::sign_holder::LocalSignHolder;
 
 pub struct LocalHold {
     /// A program this machine built, started on its LocalSign tag
@@ -37,6 +41,16 @@ pub struct LocalHold {
     pub tool: AtomicBool,
     /// Who asked for the tool start, None for any other process.
     pub started_by: Mutex<Option<StartedBy>>,
+    /// The spawn site that installed this process with LocalSign. Private:
+    /// `record_holder`, given the token, writes it and `holder_kind` reads
+    /// it, so no code moves a held kind from one record to another.
+    sign_holder: Mutex<Option<HeldSign>>,
+}
+
+/// The kind of a `LocalSignHolder`, as the record keeps it. Private to this
+/// file, neither `Clone` nor `Copy`, and built by `record_holder` alone.
+struct HeldSign {
+    kind: HolderKind,
 }
 
 impl LocalHold {
@@ -47,16 +61,28 @@ impl LocalHold {
             file_root: Mutex::new(None),
             tool: AtomicBool::new(false),
             started_by: Mutex::new(None),
+            sign_holder: Mutex::new(None),
         }
     }
 
-    /// Copy every field of the record of `parent`, for a thread of it, before
-    /// the thread is published.
+    /// Copy every field of the record of `parent` save the holder, for a
+    /// thread of it, before the thread is published.
     pub fn inherit_from(&self, parent: &LocalHold) {
         self.local_build.store(parent.local_build.load(Ordering::Acquire), Ordering::Release);
         *self.file_root.lock() = parent.file_root.lock().clone();
         self.tool.store(parent.tool.load(Ordering::Acquire), Ordering::Release);
         *self.started_by.lock() = *parent.started_by.lock();
+    }
+
+    /// Record the kind of `holder` for the process it installs: the one
+    /// writer of `sign_holder`, called by install alone (tool_finish.rs).
+    pub(crate) fn record_holder(&self, holder: &LocalSignHolder) {
+        *self.sign_holder.lock() = Some(HeldSign { kind: holder.kind() });
+    }
+
+    /// The spawn site that installed this process with LocalSign, or None.
+    pub fn holder_kind(&self) -> Option<HolderKind> {
+        self.sign_holder.lock().as_ref().map(|h| h.kind)
     }
 }
 

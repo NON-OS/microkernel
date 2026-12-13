@@ -68,7 +68,7 @@ the holders are reached through spec names
 and copies install from recorded caps
 ([`admit_copy`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/copy_rule.rs#L65 "admit_copy")).
 The role is a `const` and the spec a local built per call
-([`role_spawn.rs:39`](../src/userspace/capsule_linux/role_spawn.rs#L39 "CapsuleSpecVerified")),
+([`role_spawn.rs:48`](../src/userspace/capsule_linux/role_spawn.rs#L48 "CapsuleSpecVerified")),
 so no address is an identity. Response: a `LocalSignHolder` token, made
 only by the spawn call of each holder and passed beside the spec; a copy
 passes none and holds no LocalSign (routes page).

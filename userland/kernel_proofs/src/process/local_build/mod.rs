@@ -22,6 +22,13 @@
 
 mod form_tests;
 mod form_word_tests;
+mod holder_call_tests;
+mod holder_pin;
+mod holder_pin_tests;
+mod holder_plants;
+mod holder_record_tests;
+mod holder_sites;
+mod holder_tests;
 mod mark_tests;
 mod peer_tests;
 mod reach_tests;
@@ -71,4 +78,30 @@ fn body<'a>(src: &'a str, head: &str) -> &'a str {
 
 fn at(src: &str, what: &str) -> usize {
     src.find(what).unwrap_or_else(|| panic!("no {what}"))
+}
+
+/// Every line of the kernel sources holding `what`, by file under src/.
+fn lines_with(what: &str) -> Vec<(String, String)> {
+    use std::fs;
+    use std::path::{Path, PathBuf};
+    fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
+        for e in fs::read_dir(dir).expect("src/ reads") {
+            let p = e.expect("an entry").path();
+            if p.is_dir() {
+                walk(&p, out);
+            } else if p.extension().is_some_and(|x| x == "rs") {
+                out.push(p);
+            }
+        }
+    }
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src");
+    let mut files = Vec::new();
+    walk(&root, &mut files);
+    let mut out = Vec::new();
+    for f in files {
+        let name = f.strip_prefix(&root).expect("under src").to_string_lossy().into_owned();
+        let text = fs::read_to_string(&f).expect("a source reads");
+        out.extend(text.lines().filter(|l| l.contains(what)).map(|l| (name.clone(), l.into())));
+    }
+    out
 }

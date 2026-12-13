@@ -24,16 +24,25 @@ use super::embed::{
 };
 use super::roles::Role;
 use super::spawn::LINUX_CAPS;
-use crate::kernel_core::process_spawn::capsule_spawn::{self, CapsuleSpecVerified, SpawnError};
+use crate::kernel_core::process_spawn::capsule_spawn::{
+    self, CapsuleSpecVerified, SpawnError, Start,
+};
 use crate::security::nonos_id_cert::IdCertVerifyError;
 use crate::security::nonos_trust_anchor::{
     decode as decode_trust_anchor, BAKED_TRUST_ANCHOR_POLICY,
 };
+use crate::userspace::sign_holder::LocalSignHolder;
 
 /// The personality in `role`, parented to the caller, holding `argv` from
 /// its first instruction; with None, a terminal run takes its reserved
-/// request from the spawn path instead (`terminal::admit`).
-pub(super) fn spawn_role(role: &Role, argv: Option<Vec<String>>) -> Result<u32, SpawnError> {
+/// request from the spawn path instead (`terminal::admit`). `holder` is
+/// moved into the start beside the spec: the install role alone passes one
+/// (install.rs).
+pub(super) fn spawn_role(
+    role: &Role,
+    argv: Option<Vec<String>>,
+    holder: Option<LocalSignHolder>,
+) -> Result<u32, SpawnError> {
     let trust_anchor = decode_trust_anchor(BAKED_TRUST_ANCHOR_POLICY)
         .map_err(|_| SpawnError::NonosIdCertRejected(IdCertVerifyError::TrustAnchorPolicy))?;
     let spec = CapsuleSpecVerified {
@@ -49,8 +58,7 @@ pub(super) fn spawn_role(role: &Role, argv: Option<Vec<String>>) -> Result<u32, 
         requested_caps: LINUX_CAPS | role.extra_caps,
         debug_tag: role.tag,
     };
-    match argv {
-        Some(argv) => capsule_spawn::spawn_verified_with_argv(&spec, &trust_anchor, None, argv),
-        None => capsule_spawn::spawn_verified(&spec, &trust_anchor, None),
-    }
+    let start = Start { tool: None, holder };
+    let stdio = crate::process::stdio_route::Routes::DEFAULT;
+    capsule_spawn::spawn_verified_start(&spec, &trust_anchor, None, None, argv, stdio, start)
 }

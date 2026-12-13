@@ -62,17 +62,23 @@ fn the_call_carries_a_name_and_only_queues_it() {
 #[test]
 fn an_instance_installs_its_app_s_own_caps() {
     let inst =
-        include_str!("../../../../src/kernel_core/process_spawn/capsule_spawn/instance/mod.rs");
+        include_str!("../../../../src/kernel_core/process_spawn/capsule_spawn/instance/spawn.rs");
     let code = flat(inst);
     assert!(code.contains("requested_caps:app.requested_caps,"));
     // Through the verified spawn, with no parent's caps, and the instance
     // argument held from the process's first instruction.
     assert!(code.contains("letargv=alloc::vec![alloc::string::String::from(INSTANCE_ARG)];"));
-    assert!(code.contains("spawn_verified_with_argv(&spec,&trust,None,argv)"));
-    assert!(!code.contains("set_argv("), "argv set after the spawn, not from its first instruction");
+    assert!(code.contains("spawn_verified_start(&spec,&trust,None,None,Some(argv),stdio,start)"));
+    assert!(
+        !code.contains("set_argv("),
+        "argv set after the spawn, not from its first instruction"
+    );
     reads_no_caller(inst, "spawn_next");
     for (i, src) in APPS.iter().enumerate() {
-        assert!(flat(src).contains("spawn_next_instance(&InstanceSpawn{"), "app {i}");
+        // The Terminal passes its holder of LocalSign beside the same table.
+        let held = flat(src).contains("letapp=InstanceSpawn{")
+            && flat(src).contains("spawn_next_held(&app,Some(LocalSignHolder::terminal()))");
+        assert!(flat(src).contains("spawn_next_instance(&InstanceSpawn{") || held, "app {i}");
         reads_no_caller(src, "an app's spawn");
     }
 }
