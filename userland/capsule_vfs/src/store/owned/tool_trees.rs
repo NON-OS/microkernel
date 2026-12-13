@@ -23,7 +23,7 @@
 //! (src/security/local_build/tool_trees.rs), on every build, as this one is.
 
 /// Every tool tree, as the kernel `TOOL_TREES` names them.
-pub const TOOL_TREES: [&str; 2] = ["/tmp/cc", "/tmp/rustc"];
+pub const TOOL_TREES: [&str; 3] = ["/tmp/cc", "/tmp/rustc", "/tmp/go"];
 
 /// The tool tree the normalized `path` is in, if any, by whole components:
 /// `/tmp/cc` holds `/tmp/cc/a`, not `/tmp/ccx`.

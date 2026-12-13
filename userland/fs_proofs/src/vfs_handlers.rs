@@ -79,6 +79,10 @@ pub mod rooted;
 mod rooted_tests;
 #[path = "../../capsule_vfs/src/server/fs_gate/scope.rs"]
 pub mod scope;
+// The third tool tree, /tmp/go: its runs, and /tmp/gox beside it.
+#[cfg(test)]
+#[path = "vfs_go_tree_tests.rs"]
+mod go_tree_tests;
 // Who reaches a tool tree: the root of the caller, never a name it holds.
 #[path = "../../capsule_vfs/src/server/fs_gate/tool_tree.rs"]
 pub mod tool_tree;

@@ -16,7 +16,9 @@
 
 //! The kernel tool trees (src/security/local_build/tool_trees.rs): each
 //! entry carries the namespace, service and reply name its Capsule.mk signs,
-//! and the tree that Capsule.mk writes under.
+//! and the tree that Capsule.mk writes under. go-test has a tree and no
+//! capsule yet (adr/0006-clang-lld-image-bound-go.md): its names are pinned
+//! here, and no Capsule.mk may carry them until it moves to `MK`.
 
 use crate::security::local_build_tools::tool_trees::{tree_of, TOOL_TREES};
 
@@ -24,6 +26,10 @@ const MK: &[(&str, &str)] = &[
     ("cc-test", include_str!("../../../../capsule_cc_test/Capsule.mk")),
     ("rustc-test", include_str!("../../../../capsule_rustc_test/Capsule.mk")),
 ];
+
+/// The trees whose capsule is not built: namespace, tree, service, reply.
+const UNBUILT: &[[&str; 4]] =
+    &[["systems.nonos.tool.go-test", "/tmp/go", "tool.go-test", "endpoint.tool.go-test.reply"]];
 
 fn value<'a>(mk: &'a str, key: &str) -> &'a str {
     let line = mk
@@ -40,7 +46,8 @@ fn endpoint(mk: &str, key: &str) -> String {
 
 #[test]
 fn each_entry_is_the_names_its_capsule_signs() {
-    assert_eq!(TOOL_TREES.len(), MK.len(), "a tool tree with no Capsule.mk, or the reverse");
+    let built = TOOL_TREES.len() - UNBUILT.len();
+    assert_eq!(built, MK.len(), "a tool tree with no Capsule.mk, or the reverse");
     for (handle, mk) in MK {
         let ns = value(mk, "CAPSULE_NAMESPACE");
         let tree = tree_of(ns).unwrap_or_else(|| panic!("{handle}: {ns} has no tree"));
@@ -52,9 +59,31 @@ fn each_entry_is_the_names_its_capsule_signs() {
 
 #[test]
 fn no_other_name_has_a_tree() {
-    for other in ["systems.nonos.tool", "systems.nonos.tool.cc-test.x", "", "vfs_pool", "/tmp/cc"] {
+    let go = ["systems.nonos.tool.go", "systems.nonos.tool.go-test.x", "/tmp/go", "tool.go-test"];
+    for other in ["systems.nonos.tool", "systems.nonos.tool.cc-test.x", "", "vfs_pool", "/tmp/cc"]
+        .into_iter()
+        .chain(go)
+    {
         assert_eq!(tree_of(other), None, "{other}");
     }
     let trees: Vec<&str> = TOOL_TREES.iter().map(|t| t.tree).collect();
-    assert_eq!(trees, ["/tmp/cc", "/tmp/rustc"]);
+    assert_eq!(trees, ["/tmp/cc", "/tmp/rustc", "/tmp/go"]);
+}
+
+#[test]
+fn a_tree_with_no_capsule_has_its_names_and_no_capsule_carries_them() {
+    let userland = format!("{}/..", env!("CARGO_MANIFEST_DIR"));
+    let mks: Vec<String> = std::fs::read_dir(&userland)
+        .expect("userland")
+        .filter_map(|d| std::fs::read_to_string(d.ok()?.path().join("Capsule.mk")).ok())
+        .collect();
+    assert!(mks.len() > MK.len(), "no Capsule.mk read from {userland}");
+    for [ns, tree, service, reply] in UNBUILT {
+        let t = tree_of(ns).unwrap_or_else(|| panic!("{ns} has no tree"));
+        assert_eq!([t.tree, t.service, t.reply], [*tree, *service, *reply], "{ns}");
+        for mk in &mks {
+            let carried = mk.lines().any(|l| l.split_whitespace().last() == Some(*ns));
+            assert!(!carried, "a Capsule.mk carries {ns}: move it to MK");
+        }
+    }
 }

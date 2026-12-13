@@ -28,7 +28,7 @@ there, as the plan asks of a unit that meets one.
 - **The exclusive create of the run.** Conditions 2 and 3 of the
   [conditions](0006-clang-lld-image-bound-plan-conditions.md) come before
   unit 7 and are not met. Every start of a tool gets a new root
-  ([`run_root`](../src/security/local_build/tool_trees.rs#L76 "run_root")),
+  ([`run_root`](../src/security/local_build/tool_trees.rs#L82 "run_root")),
   so a run made by an exclusive create can never reopen the place file of
   the run before it: `cc-test resume` and `rustc-test resume`, which the
   steps type round after round, would start from step 0 each time.

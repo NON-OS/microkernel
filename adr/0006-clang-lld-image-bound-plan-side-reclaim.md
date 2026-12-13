@@ -25,7 +25,7 @@ when all four hold:
    [`TOOL_TREES`](../userland/capsule_vfs/src/store/owned/tool_trees.rs#L26 "TOOL_TREES");
 3. its last component is `<w>.<n>`, `w` sixteen hex digits and `n`
    decimal, as
-   [`run_root`](../src/security/local_build/tool_trees.rs#L77 "format!")
+   [`run_root`](../src/security/local_build/tool_trees.rs#L83 "format!")
    writes it;
 4. the path does not exist yet: the store answers EEXIST for one that does
    and nothing is removed.

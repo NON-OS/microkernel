@@ -17,8 +17,8 @@
 //! The tool trees of the kernel: for each tool program, the namespace its
 //! signed manifest carries, the one tree its runs are rooted in, and the
 //! service and reply names it registers (userland/capsule_cc_test/Capsule.mk,
-//! userland/capsule_rustc_test/Capsule.mk). Pure, and compiled on every
-//! kernel, so each rule that reads a tree reads the same table.
+//! userland/capsule_rustc_test/Capsule.mk, go-test by the go page of ADR 0006).
+//! Pure and compiled on every kernel: each rule that reads a tree reads it here.
 
 /// One tool program and the names that are its alone.
 #[derive(Debug, PartialEq, Eq)]
@@ -41,6 +41,12 @@ pub const TOOL_TREES: &[ToolTree] = &[
         tree: "/tmp/rustc",
         service: "tool.rustc-test",
         reply: "endpoint.tool.rustc-test.reply",
+    },
+    ToolTree {
+        namespace: "systems.nonos.tool.go-test",
+        tree: "/tmp/go",
+        service: "tool.go-test",
+        reply: "endpoint.tool.go-test.reply",
     },
 ];
 
