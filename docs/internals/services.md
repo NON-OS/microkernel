@@ -44,7 +44,7 @@ src/services/
 | `check_service_cap` | [`src/services/caps/check.rs:25`](../../src/services/caps/check.rs#L25 "check_service_cap") | Verify a caller holds a service caps. |
 | `struct Supervised` | [`src/services/lifecycle/supervisor.rs:23`](../../src/services/lifecycle/supervisor.rs#L23 "Supervised") | A supervised capsule: name + state fn + spawn fn. |
 | `Supervised::tick` | [`src/services/lifecycle/supervisor.rs:29`](../../src/services/lifecycle/supervisor.rs#L29 "tick") | Respawn dead capsules per the restart policy. |
-| `should_respawn` | [`src/services/lifecycle/state/respawn.rs:32`](../../src/services/lifecycle/state/respawn.rs#L32 "should_respawn") | The restart gate. |
+| `should_respawn` | [`src/services/lifecycle/state/respawn.rs:32`](../../src/services/lifecycle/state/respawn.rs#L32 "should_respawn") | The restart gate. On the extracted code it never panics and says yes exactly when the restart count is below the limit and the capsule never exited or the debounce time has passed since its last exit (`should_respawn_spec`, `verification/extraction/lean/NonosExtraction/RespawnDecideRefinement.lean`). |
 | `is_alive` | [`src/services/lifecycle/state/liveness.rs:40`](../../src/services/lifecycle/state/liveness.rs#L40 "is_alive") | Whether a capsule pid+generation is still live. |
 
 ## Wiring
