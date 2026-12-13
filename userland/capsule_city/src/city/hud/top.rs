@@ -20,7 +20,7 @@ use nonos_app_skeleton::PaintBuffer;
 use super::style::*;
 use crate::city::mode::Mode;
 
-const WIDTH: u32 = 384;
+const WIDTH: u32 = 470;
 
 /// The width of the panel at the scale of the display.
 pub fn width() -> u32 {
@@ -34,7 +34,8 @@ pub fn paint(fb: &mut PaintBuffer, mode: Mode) {
     fb.text_ttf((x + pad()) as i32, (y + px(26)) as i32, "City", INK, title());
     let mut cx = x + pad();
     let modes = [
-        (Mode::Watch, "W  Watch"),
+        (Mode::Work, "W  Work"),
+        (Mode::Watch, "Q  City"),
         (Mode::Command, "C  Command"),
         (Mode::Spectate, "S  Spectate"),
         (Mode::Street, "E  Street"),

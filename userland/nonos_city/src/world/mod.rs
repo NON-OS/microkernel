@@ -15,11 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The city state and how records change it.
 
+mod caption;
 mod city;
 mod fold_engine;
 mod fold_feed;
 mod fold_machine;
 mod fold_owner;
+mod fold_said;
 mod fold_verdicts;
 mod fold_work;
 mod landmarks;
@@ -28,7 +30,10 @@ mod meet;
 mod parts;
 mod proof_rows;
 mod receipt_rows;
+pub mod steps;
+pub mod written;
 
+pub use caption::caption;
 pub use city::{City, PEERS_KEPT, SHIPS_KEPT, SPARKS_KEPT};
 pub use fold_machine::ENGINE_STALE_MS;
 pub use landmarks::*;
