@@ -4,15 +4,13 @@
 # tools/nonos-drive. Setup, the unlock, the Terminal and its console are
 # the steps of userland/nonos_musl/test/libc-test.steps, with the same
 # throwaway passphrase that only this disposable image ever sees. The
-# console then runs `cc-test resume` round after round: the runner of
-# userland/nonos_llvm/cc, ten steps, with its place in /tmp/cc/at. The
-# Ctrl-C before each round stops a step that has hung, which the next
-# resume records as a CRASH, and is nothing at a prompt; each round types
-# the passphrase first, which unlocks a locked screen and is a harmless
-# "not found" at the prompt otherwise. The Linux reference runs the ten
-# steps in about 17 s, most of it compiling sqlite3.c; three rounds of
-# 900 s leave room for a slow machine. The results are the RUN/PASS/FAIL/
-# CRASH/SUMMARY lines, on the Terminal and in serial.log.
+# console then runs `cc-test` once: the runner of userland/nonos_llvm/cc,
+# ten steps in one fresh run, which it makes at the root the kernel gives
+# the start and removes at its end. There is no resume: a step that ends
+# the process ends the run with no SUMMARY line, and the wait below fails.
+# The Linux reference runs the ten steps in about 17 s, most of it
+# compiling sqlite3.c; 900 s leave room for a slow machine. The results
+# are the RUN/PASS/FAIL/SUMMARY lines, on the Terminal and in serial.log.
 until:[SETUP-WIZARD] capsule spawned:1800
 wait:360
 key:ret
@@ -65,32 +63,9 @@ wait:3
 key:ctrl+grave_accent
 wait:5
 shot:console
-type:libctest1
-key:ret
-wait:40
-key:ctrl+c
-wait:5
-type:cc-test resume
+type:cc-test
 key:ret
 wait:900
 shot:run-01
-type:libctest1
-key:ret
-wait:40
-key:ctrl+c
-wait:5
-type:cc-test resume
-key:ret
-wait:900
-shot:run-02
-type:libctest1
-key:ret
-wait:40
-key:ctrl+c
-wait:5
-type:cc-test resume
-key:ret
-wait:900
-shot:run-03
 # A run that never printed its verdict fails here, not in the comparison.
 until:SUMMARY total:1800

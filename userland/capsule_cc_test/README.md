@@ -8,9 +8,13 @@ kernel takes it, and runs them, one record a step and a SUMMARY line.
 
 ```
 cc-test             every step
-cc-test N           from step N
-cc-test resume      after a step that ended the process
+cc-test N           from step N, in a fresh run
 ```
+
+Each start is one run: the runner makes its run directory, the root the
+kernel gives the start below `/tmp/cc`, by one exclusive mkdir, writes the
+carried files under its `tool/`, and removes the run at its end. A run
+directory already there ends the start with exit 2; there is no resume.
 
 | | |
 |---|---|

@@ -21,7 +21,7 @@ native and no route on these pages uses it.
 Kotlin/JVM runs on the Java runtime of `userland/nonos_java`. The tree
 holds its suite (`userland/nonos_kotlin/suite`), its steps file
 (`userland/nonos_kotlin/test/kotlin-test.steps`), its compare suite
-([`tools/nonos_libc_compare/suites.py:69`](../../tools/nonos_libc_compare/suites.py#L69 "kotlin"))
+([`tools/nonos_libc_compare/suites.py:79`](../../tools/nonos_libc_compare/suites.py#L79 "kotlin"))
 and its capsule, `java-test`, which starts it as `java-test kotlin`
 ([`userland/capsule_java_test/Capsule.mk:11`](../../userland/capsule_java_test/Capsule.mk#L11 "java-test kotlin")).
 Kotlin is therefore not in this plan. Kotlin/Native is a separate port with

@@ -6,8 +6,8 @@
 # userland/nonos_llvm, run in this one program as libraries: it compiles
 # and links hello world and the SQLite amalgamation it carries, checks each
 # program as the loader takes it and runs them, one record a step
-# (userland/nonos_llvm/cc). Run from the Terminal: `cc-test`, `cc-test N`
-# from step N, or `cc-test resume` after a step that ended the process. A
+# (userland/nonos_llvm/cc). Run from the Terminal: `cc-test`, or
+# `cc-test N` from step N, each start one fresh run with no resume. A
 # development tool alone: only a development seal signs it, with the
 # throwaway keys of that image, and no release image carries it. It may
 # hold Debug so its records reach the serial console, where a boot lane

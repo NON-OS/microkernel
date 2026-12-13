@@ -2,19 +2,22 @@
 // Copyright (C) 2026 NONOS Contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! The run: the carried files written out, the steps from the one asked
-//! for, a record each and the SUMMARY line, in the words of cc-test
-//! (userland/nonos_llvm/cc/runner.c), so one comparison reads both.
+//! The run: one exclusive create of the run directory, the carried files
+//! written out under <run>/tool, the steps from the one asked for, a record
+//! each and the SUMMARY line, in the words of cc-test
+//! (userland/nonos_llvm/cc/runner.c), so one comparison reads both, then
+//! the run directory removed whole. The run is RUSTC_TEST_WORK on the build
+//! machine, else the working directory, which on NONOS is the root the
+//! kernel gave this start. A run directory already there is never used.
 
 use std::io::Write;
-use std::path::PathBuf;
+use std::os::unix::fs::DirBuilderExt;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use crate::config::Config;
-use crate::place::{self, Counts};
+use crate::counts::Counts;
 use crate::{pack, steps};
-
-const WORK: &str = "/tmp/rustc";
 
 fn say(line: &str) {
     let mut out = std::io::stdout().lock();
@@ -22,61 +25,73 @@ fn say(line: &str) {
     let _ = writeln!(out, "{line}").and_then(|()| out.flush());
 }
 
-/// The first step to run, the counts it starts from, or the exit code of
-/// a run that has nothing to do.
-fn start(args: &[String], n: usize) -> Result<(usize, Counts), ExitCode> {
-    match args.get(1).map(String::as_str) {
-        None => Ok((0, Counts::default())),
-        Some("resume") => match place::read(n) {
-            None => Ok((0, Counts::default())),
-            Some((at, _)) if at == n => {
-                say("SUMMARY already complete in this boot");
-                Err(ExitCode::SUCCESS)
-            }
-            Some((at, mut c)) => {
-                say(&format!("CRASH {} (it ended the process or was stopped)", steps::name(at)));
-                c.crash += 1;
-                Ok((at + 1, c))
-            }
-        },
-        Some(word) => match word.parse::<usize>() {
-            Ok(from) if from < n => Ok((from, Counts::default())),
-            _ => {
-                say(&format!("usage: rustc-test [N | resume], N below {n}"));
-                Err(ExitCode::from(2))
-            }
-        },
+/// The first step to run, or the exit code of a usage error.
+fn start(args: &[String], n: usize) -> Result<usize, ExitCode> {
+    let from = match args {
+        [] | [_] => Some(0),
+        [_, word] => word.parse::<usize>().ok().filter(|&from| from < n),
+        _ => None,
+    };
+    from.ok_or_else(|| {
+        say(&format!("usage: rustc-test [N], N below {n}"));
+        ExitCode::from(2)
+    })
+}
+
+/// The run directory, made by one mkdir of mode 0700 with no parents.
+fn make_run() -> Result<PathBuf, String> {
+    let run = match std::env::var_os("RUSTC_TEST_WORK") {
+        Some(work) => std::path::absolute(work),
+        None => std::env::current_dir(),
+    }
+    .map_err(|e| e.to_string())?;
+    std::fs::DirBuilder::new().mode(0o700).create(&run).map_err(|e| e.to_string())?;
+    Ok(run)
+}
+
+/// The run removed whole; `code` when it went, else 2 with the reason.
+fn end_run(run: &Path, code: ExitCode) -> ExitCode {
+    match std::fs::remove_dir_all(run) {
+        Ok(()) => code,
+        Err(e) => {
+            say(&format!("rustc-test: the run directory was not removed: {e}"));
+            ExitCode::from(2)
+        }
     }
 }
 
 pub fn main(args: &[String]) -> ExitCode {
-    let work =
-        std::env::var_os("RUSTC_TEST_WORK").map_or_else(|| PathBuf::from(WORK), PathBuf::from);
-    let ready = std::fs::create_dir_all(&work)
+    let n = steps::count();
+    let from = match start(args, n) {
+        Ok(from) => from,
+        Err(code) => return code,
+    };
+    let run = match make_run() {
+        Ok(run) => run,
+        Err(why) => {
+            say(&format!("rustc-test: the run directory was not made: {why}"));
+            return ExitCode::from(2);
+        }
+    };
+    let work = run.join("tool");
+    let ready = std::fs::create_dir(&work)
         .map_err(|e| e.to_string())
         .and_then(|()| pack::unpack(&work))
         .and_then(|_| std::env::set_current_dir(&work).map_err(|e| e.to_string()))
-        .and_then(|()| std::fs::create_dir_all("out").map_err(|e| e.to_string()));
+        .and_then(|()| std::fs::create_dir("out").map_err(|e| e.to_string()));
     if let Err(why) = ready {
         say(&format!("rustc-test: the carried files were not written: {why}"));
-        return ExitCode::from(2);
+        return end_run(&run, ExitCode::from(2));
     }
     let cfg = match Config::with_toolchain(Some(&work)) {
         Ok(cfg) => cfg,
         Err(why) => {
             say(&format!("rustc-test: {why}"));
-            return ExitCode::from(2);
+            return end_run(&run, ExitCode::from(2));
         }
     };
-    let n = steps::count();
-    let (from, mut c) = match start(args, n) {
-        Ok(s) => s,
-        Err(code) => return code,
-    };
+    let mut c = Counts::default();
     for i in from..n {
-        if let Err(why) = place::write(i, &c) {
-            say(&why);
-        }
         say(&format!("RUN {i} {}", steps::name(i)));
         match steps::run(i, &cfg, &work) {
             Ok(detail) => {
@@ -90,19 +105,12 @@ pub fn main(args: &[String]) -> ExitCode {
             }
         }
     }
-    if let Err(why) = place::write(n, &c) {
-        say(&why);
-    }
     say(&format!(
-        "SUMMARY total {} pass {} fail {} crash {} timeout 0 skip 0",
+        "SUMMARY total {} pass {} fail {} crash 0 timeout 0 skip 0",
         c.total(),
         c.pass,
-        c.fail,
-        c.crash
+        c.fail
     ));
-    if c.fail == 0 && c.crash == 0 {
-        ExitCode::SUCCESS
-    } else {
-        ExitCode::FAILURE
-    }
+    let code = if c.fail == 0 { ExitCode::SUCCESS } else { ExitCode::FAILURE };
+    end_run(&run, code)
 }
