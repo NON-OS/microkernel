@@ -5197,6 +5197,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.cast_usize_u64",
+  "file": "NonosExtraction/ObjectsFreshRefinement.lean",
+  "area": "Objects",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.cellsBack_set_empty",
   "file": "NonosExtraction/CloseHoldsRefinement.lean",
   "area": "Close",
@@ -5617,6 +5630,44 @@
   "theorem": "NonosExtraction.CapCoreView.holds_back",
   "file": "NonosExtraction/CloseHoldsRefinement.lean",
   "area": "Close",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.idOf_inj",
+  "file": "NonosExtraction/ObjectsInvRefinement.lean",
+  "area": "Objects",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.inv_new",
+  "file": "NonosExtraction/ObjectsStepRefinement.lean",
+  "area": "Objects",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.inv_pop",
+  "file": "NonosExtraction/ObjectsStepRefinement.lean",
+  "area": "Objects",
   "tier": "extracted",
   "axioms": [
    "propext",
@@ -6760,6 +6811,19 @@
   "theorem": "NonosExtraction.CapCoreView.step_refines_good",
   "file": "NonosExtraction/CapCoreReachRefinement.lean",
   "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.take_fresh",
+  "file": "NonosExtraction/ObjectsFreshRefinement.lean",
+  "area": "Objects",
   "tier": "extracted",
   "axioms": [
    "propext",
