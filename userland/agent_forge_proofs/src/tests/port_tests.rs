@@ -52,7 +52,7 @@ fn a_socketserver_on_a_typed_port_is_named_too() {
         srv = socketserver.TCPServer((host, port), H)\n    return port, srv.shutdown\n";
     assert!(unread(&[file("src/s.py", typed)]).contains("line 3 returns port"));
     let other_read = "def start(port=0):\n    s.bind(('', port))\n    \
-        addr = s.getsockname()\n    return port\n";
+        addr = s.getsockname()\n    return s.fileno(), port\n";
     assert!(unread(&[file("src/t.py", other_read)]).contains("line 4 returns port"));
 }
 
@@ -68,8 +68,10 @@ fn a_port_read_back_or_not_returned_or_not_bound_is_fine() {
     let fixed = "def start(port=8080):\n    s.bind(('', port))\n    return port\n";
     let next = "def start(port=0):\n    s.bind(('', port))\n\ndef shown(port):\n    \
         return port\n";
+    let [call, args] = ["return Server().start_server(port)", "return Server(H, port, True)"]
+        .map(|r| file("src/b.py", &format!("def start_server(port=0):\n    {r}\n")));
     let quiet = [read, address, other, unbound, ports, fixed, next].map(|t| file("src/a.py", t));
-    assert_eq!(unread(&quiet), "");
+    assert_eq!(unread(&[quiet.as_slice(), &[call, args]].concat()), "");
     assert_eq!(unread(&[file("src/a.sh", LINESRV)]), "");
 }
 
