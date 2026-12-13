@@ -12,9 +12,13 @@ ARGS` when it carries a toolchain, the sysroot read from that path, else
 
 ```
 rustc-test          every step
-rustc-test N        from step N
-rustc-test resume   after a step that ended the process
+rustc-test N        from step N, in a fresh run
 ```
+
+Each start is one run: the runner makes its run directory, the root the
+kernel gives the start below `/tmp/rustc`, by one exclusive create, writes
+the carried files under its `tool/`, and removes the run at its end. A run
+directory already there ends the start with exit 2; there is no resume.
 
 | | |
 |---|---|

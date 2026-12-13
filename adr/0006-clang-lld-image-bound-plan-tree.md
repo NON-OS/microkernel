@@ -73,10 +73,11 @@ bytes it did not write.
 
 - cc-test reads its run root with `MkFileRoot` on its own pid and makes
   it by an exclusive create; on any error, EEXIST included, it ends with
-  no read and no start. Today it writes under a fixed `/tmp/cc`
-  ([`runner.c:65`](../userland/nonos_llvm/cc/runner.c#L65 "/tmp/cc"))
-  and rustc-test under a fixed `/tmp/rustc`
-  ([`runner.rs:17`](../userland/nonos_rustc/drive/runner.rs#L17 "WORK")).
+  no read and no start. Built: the root is its working directory, which
+  the C library and the Rust std PAL take from `MkFileRoot`, and the
+  create is one mkdir
+  ([`runner.c:101`](../userland/nonos_llvm/cc/runner.c#L101 "mkdir(run, 0700)"),
+  [`runner.rs:48`](../userland/nonos_rustc/drive/runner.rs#L48 "DirBuilder")).
 - The pack goes under `<run>/tool/`; each child is asked a root under
   `<run>/child/`: `child/<k>` for a test program, the directory of its
   unit for a build script.
