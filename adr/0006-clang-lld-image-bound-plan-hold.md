@@ -60,7 +60,8 @@ refuses the pair. Its self-test plants each pair.
     `InstanceSpawn`, manifest or `static`; a variant of `HolderKind` is
     built only in `LocalSignHolder::kind`, read elsewhere only in
     `tool_parent.rs` (and `sign_mask.rs` from unit 4b); `sign_holder` is
-    written only in `tool_finish.rs`, from `params.start`; `HeldSign::of`
+    written only in `tool_finish.rs`, from `params.start`, and `inherit`
+    names it nowhere (`start_glue_tests.rs`, unit 1); `HeldSign::of`
     takes `&LocalSignHolder`; `HeldSign` derives neither `Clone` nor
     `Copy`; the `MaskIn` part is in `mask_tests.rs` (unit 4b);
   - `tool_parent_tests.rs` gains: a parent with both bits and the kind
@@ -72,8 +73,9 @@ refuses the pair. Its self-test plants each pair.
   EPERM); `holds` without the kind clause, so spawn_proof starts a tool;
   `spawn_next` passing a holder; `HeldSign::of` taking a `HolderKind`; a
   `HolderKind::Terminal` built in `copy.rs`; a second writer of
-  `sign_holder`; `HeldSign` deriving `Clone`; a scripted Terminal paired
-  with a tool feature in a make target or an image.
+  `sign_holder`; `inherit` copying `sign_holder` to a thread; `HeldSign`
+  deriving `Clone`; a scripted Terminal paired with a tool feature in a
+  make target or an image.
 - Review: whether a module under `src/userspace` other than the three
   can reach a constructor unseen by the glue test (a macro, a re-export);
   whether `pub(crate)` plus the glue test would serve as well; whether

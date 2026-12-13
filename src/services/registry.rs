@@ -26,7 +26,7 @@ mod error;
 mod held;
 pub(crate) mod nics;
 mod peer_rule;
-mod peers;
+pub(crate) mod peers;
 mod peers_check;
 mod peers_inbox;
 mod peers_signed;

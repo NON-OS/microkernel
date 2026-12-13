@@ -29,6 +29,8 @@ mod error;
 mod identity;
 pub mod rules;
 mod sign;
+pub mod tool_peers;
+pub mod tool_trees;
 mod trailer;
 
 pub use consent::token as consent_token;

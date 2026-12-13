@@ -17,12 +17,16 @@
 //! The IPC peer list a capsule is held to, taken from its verified manifest
 //! (INT-2026-001). A v3 manifest carries none; only a development kernel
 //! spawns one, and outside it the capsule is refused rather than given every
-//! service its capabilities admit.
+//! service its capabilities admit. A manifest of a tool namespace is held to
+//! the local-build list on every kernel (security::local_build::tool_peers),
+//! and the whole order is decided there, before anything here.
 
 use alloc::string::String;
 use alloc::sync::Arc;
 
 use crate::security::capsule_manifest::CapsuleManifest;
+use crate::security::local_build::tool_peers::{decide, Peers};
+use crate::security::local_build::tool_trees::tree_of;
 use crate::services::registry::listless_admitted;
 
 use super::super::spec::SpawnError;
@@ -31,12 +35,21 @@ pub(super) fn peers(
     manifest: &CapsuleManifest,
     name: &str,
 ) -> Result<Option<Arc<[String]>>, SpawnError> {
-    if let Some(list) = &manifest.ipc_peers {
-        return Ok(Some(list.iter().map(|p| String::from(p.as_str())).collect()));
+    let decision = decide(
+        tree_of(manifest.namespace_str()),
+        manifest.ipc_peers.as_deref(),
+        listless_admitted(cfg!(feature = "nonos-dev-attest")),
+    );
+    match decision {
+        Peers::Signed(list) => Ok(Some(list.iter().map(|p| String::from(p.as_str())).collect())),
+        Peers::Open => Ok(None),
+        Peers::Tool => {
+            crate::log::warn!("[CAP-DENY] tool peers {}: a tool is held to vfs_pool alone", name);
+            Err(SpawnError::NoPeerList)
+        }
+        Peers::Unlisted => {
+            crate::log::warn!("[CAP-DENY] {}: manifest v3 names no IPC peers; not spawned", name);
+            Err(SpawnError::NoPeerList)
+        }
     }
-    if listless_admitted(cfg!(feature = "nonos-dev-attest")) {
-        return Ok(None);
-    }
-    crate::log::warn!("[CAP-DENY] {}: manifest v3 names no IPC peers; not spawned", name);
-    Err(SpawnError::NoPeerList)
 }

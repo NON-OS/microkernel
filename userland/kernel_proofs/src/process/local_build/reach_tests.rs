@@ -31,8 +31,14 @@ fn a_local_build_starts_no_tool_and_reads_no_data_volume() {
         ("MkDataStat", DATA_STAT, "pub fn sys_data_stat("),
     ] {
         let f = body(src, head);
-        let guard =
-            at(f, "if crate::process::current_is_local_build() {\n        return ERRNO_PERM;");
+        let guard = at(f, "if crate::process::current_is_local_build()");
+        let refusal = at(&f[guard..], " {\n        return ERRNO_PERM;");
+        let cond = &f[guard..guard + refusal];
+        assert!(
+            cond == "if crate::process::current_is_local_build()"
+                || cond == "if crate::process::current_is_local_build() || crate::process::current_is_rooted()",
+            "{name}: the guard refuses"
+        );
         assert!(guard < at(f, "\n    let "), "{name}: the guard comes first");
     }
     let api = body(LOCAL, "pub fn current_is_local_build(");

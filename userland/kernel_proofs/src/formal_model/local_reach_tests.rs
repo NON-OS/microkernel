@@ -65,8 +65,17 @@ fn every_file_call_the_ceiling_reaches_refuses_a_local_build() {
     for (n, src) in GUARDED {
         let body = &src[src.find("pub fn sys_").expect("a handler")..];
         let guard = body
-            .find("if crate::process::current_is_local_build() {\n        return ERRNO_PERM;")
+            .find("if crate::process::current_is_local_build()")
             .unwrap_or_else(|| panic!("{n} does not refuse a local build"));
+        let line = &body[guard..guard + body[guard..].find('\n').unwrap_or(0)];
+        assert!(
+            (line == "if crate::process::current_is_local_build() {"
+                || line
+                    == "if crate::process::current_is_local_build() \
+                        || crate::process::current_is_rooted() {")
+                && body[guard + line.len()..].starts_with("\n        return ERRNO_PERM;"),
+            "{n} does not refuse a local build"
+        );
         assert!(
             guard < body.find("\n    let ").unwrap_or(usize::MAX),
             "{n}: the refusal comes first"

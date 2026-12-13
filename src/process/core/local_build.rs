@@ -21,13 +21,13 @@ use alloc::string::String;
 use core::sync::atomic::Ordering;
 
 use super::pcb::ProcessControlBlock;
-use super::{current_pid, ProcessState, PROCESS_TABLE};
+use super::{current_pid, PROCESS_TABLE};
 
 /// Whether `pid` is a program this machine built, held to the local-build
 /// peer list (process::core::pcb). A pid with no record reads as held: the
 /// answer may only ever be the stricter one.
 pub fn is_local_build(pid: u32) -> bool {
-    PROCESS_TABLE.find_by_pid(pid).map_or(true, |p| p.local_build.load(Ordering::Acquire))
+    PROCESS_TABLE.find_by_pid(pid).map_or(true, |p| p.hold.local_build.load(Ordering::Acquire))
 }
 
 /// Whether the calling thread is a program this machine built. A caller with
@@ -41,11 +41,11 @@ pub fn current_is_local_build() -> bool {
 /// service refuses rather than reads as unrooted. A process that has ended
 /// has no root either: its pid is on its way to being that of someone else.
 pub fn file_root(pid: u32) -> Option<Option<String>> {
-    let p = PROCESS_TABLE.find_by_pid(pid)?;
-    if matches!(*p.state.lock(), ProcessState::Zombie(_) | ProcessState::Terminated(_)) {
-        return None;
-    }
-    let root = p.file_root.lock().clone();
+    // The live record the predicates of a start read too (tool_mark.rs): a
+    // pid ended for one is ended for all of them, so `rooted` and this root
+    // read one record.
+    let p = super::tool_mark::live(pid)?;
+    let root = p.hold.file_root.lock().clone();
     Some(root)
 }
 
@@ -53,18 +53,17 @@ pub fn file_root(pid: u32) -> Option<Option<String>> {
 /// path calls this, before the process is queued, and nothing clears it.
 pub fn mark_local_build(pid: u32, root: Option<String>) {
     if let Some(p) = PROCESS_TABLE.find_by_pid(pid) {
-        *p.file_root.lock() = root;
-        p.local_build.store(true, Ordering::Release);
+        *p.hold.file_root.lock() = root;
+        p.hold.local_build.store(true, Ordering::Release);
     }
 }
 
-/// A program this machine built stays held to its peer list and its file
-/// root on every thread: both are copied before the thread is published,
-/// and both were set before the first instruction of the process, so no thread
-/// it makes can see them unset.
+/// A program this machine built stays held to its peer list and to the whole
+/// record of its start on every thread: both are copied before the thread is
+/// published, and both were set before the first instruction of the process,
+/// so no thread it makes can see them unset.
 pub(super) fn inherit(thread: &ProcessControlBlock, parent: &ProcessControlBlock) {
-    thread.local_build.store(parent.local_build.load(Ordering::Acquire), Ordering::Release);
-    *thread.file_root.lock() = parent.file_root.lock().clone();
+    thread.hold.inherit_from(&parent.hold);
     *thread.ipc_peers.lock() = parent.ipc_peers.lock().clone();
 }
 

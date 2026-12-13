@@ -34,3 +34,13 @@ The review also carries these, each to be answered in the unit named:
 
 Nothing on these pages is built or booted. A unit that claims a condition
 met cites the page and line that meets it in its commit message.
+
+Condition 1 is met on the
+[mark](0006-clang-lld-image-bound-plan-mark.md) page (a thread gets every
+field save `sign_holder`; the process, not the thread), with its tests on
+the [rule](0006-clang-lld-image-bound-plan-rule.md),
+[run](0006-clang-lld-image-bound-plan-run.md) and
+[hold](0006-clang-lld-image-bound-plan-hold.md) pages. Condition 8 is met
+by rows A8 and A9 of the
+[amendments](0006-clang-lld-image-bound-plan-amend.md), and condition 9 by
+the order table of the [plan](0006-clang-lld-image-bound-plan.md).

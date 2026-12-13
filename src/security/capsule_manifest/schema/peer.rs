@@ -30,3 +30,11 @@ impl PeerName {
         core::str::from_utf8(&self.name[..n]).unwrap_or("")
     }
 }
+
+/// The name as text, for a rule written over any list of names
+/// (security::local_build::tool_peers).
+impl AsRef<str> for PeerName {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}

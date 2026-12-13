@@ -88,8 +88,7 @@ pub(super) fn build_pcb(
         mmap_va: mmap_va
             .unwrap_or_else(|| Arc::new(spin::Mutex::new(crate::process::mmap_va::MmapVa::new()))),
         stdio_route: core::sync::atomic::AtomicU8::new(0),
-        local_build: core::sync::atomic::AtomicBool::new(false),
-        file_root: spin::Mutex::new(None),
+        hold: super::super::pcb_hold::LocalHold::unmarked(),
         ipc_peers: spin::Mutex::new(None),
         exit_code: AtomicI32::new(0),
         zk_proofs_generated: AtomicU64::new(0),

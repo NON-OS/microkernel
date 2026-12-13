@@ -78,6 +78,10 @@ enum any module can name, so neither reader of the holder takes one.
 `params.start`. `LocalHold.sign_holder` is `Option<HeldSign>`; `HeldSign`,
 in `pcb_hold.rs`, has a private field, derives neither `Clone` nor
 `Copy`, and its one constructor is `pub(crate) fn of(&LocalSignHolder)`.
+A thread gets no `HeldSign`: `inherit` copies every field of `LocalHold`
+save `sign_holder` (condition 1, [mark](0006-clang-lld-image-bound-plan-mark.md)),
+and `holds` reads the record of the process, `current_process_id`, so a
+window thread of the Terminal is held as the Terminal.
 A kernel module may name the token
 ([`admit.rs:31`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/admit.rs#L31 "crate::userspace"))
 but cannot make one, so `copy.rs` and `local_finish.rs`, holding none,
