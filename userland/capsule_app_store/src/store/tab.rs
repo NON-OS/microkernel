@@ -47,8 +47,8 @@ impl Tab {
     /// per `\n`. The signed baseline lists only what can be installed: the
     /// NONOS apps ship in the image (tools/nonos-market-index, --no-nonos),
     /// a build may list no Linux packages at all, and no community
-    /// submission is in it yet. Said, so an empty tab does not read as a
-    /// catalogue that failed to load.
+    /// submission is in it yet, which `nonos dev publish` makes. Said, so
+    /// an empty tab does not read as a catalogue that failed to load.
     pub fn empty(self) -> &'static [u8] {
         match self {
             Tab::NonOs => {
@@ -56,7 +56,9 @@ impl Tab {
             }
             Tab::Linux => b"this build lists no Linux packages:\nQwen models are under Models",
             Tab::Models => b"this catalogue lists no Qwen models",
-            Tab::Community => b"this catalogue lists no community apps yet",
+            Tab::Community => {
+                b"this catalogue lists no community apps yet:\nnonos dev publish NAME lists an app built here"
+            }
             Tab::All => b"nothing under this tab",
         }
     }
