@@ -15,11 +15,13 @@ ADR 0004 ([store](0006-clang-lld-image-bound-plan-store.md)).
 |---|---|---|---|
 | A1 | [routes](0006-clang-lld-image-bound-routes.md): the mark written from a field `tool_root` of the spec | `ToolStart` in a `Start` beside the spec, carried by `InstallParams`: 154 files build the spec | 3 |
 | A2 | routes, T4 of the fourth review: the holder made at three spawn calls | three constructors at four call sites: the boot Terminal and its windows are two spawns | 4a |
-| A3 | routes and [start](0006-clang-lld-image-bound-start.md): `admits(form, rooted, tool, started_by)` | a fifth argument, `caps`, so the tool form tests ProcessSpawn and LocalSign by bit | 2 |
+| A3 | routes and [start](0006-clang-lld-image-bound-start.md): `admits(form, rooted, tool, started_by)` | `admits(form, rooted)` in unit 2, the tool form refused to all; unit 3, which writes the tool mark, adds `tool`, `started_by` and a fifth argument, `caps`, so the tool form tests ProcessSpawn and LocalSign by bit | 2, 3 |
 | A4 | start: `tool_sign.rs`, a tool pid and its second thread calling `MkLocalSign` get EPERM | spawn_proof can start no tool (A6), so `tool_sign.rs` checks its `MkToolRun` of a tool and its rooted child with a second thread; the tool pid case is the step `run.routes` and `selftest.mark` | 4b |
 | A5 | routes: `test_cc_test_unregistered.py`, the Terminal starts a dev-sealed cc-test by the signed form | it does until unit 6; from unit 6 the names check makes that start EPERM, as `run.preplant` of the [root](0006-clang-lld-image-bound-root.md) page reads, and the test records it; the bits are held by `mask_tests.rs` | 5, 6 |
 | A6 | start and routes: a tool started by the person through `MkToolRun` | `holds` admits a parent installed with the Terminal holder alone, by spawn site: spawn_proof starts no tool. That a person drives the Terminal is an assumption; `check_tool_terminal.py` keeps the scripted Terminal builds apart from the tool features ([hold](0006-clang-lld-image-bound-plan-hold.md)) | 4a |
 | A7 | routes: nothing on the peers of a tool program | a manifest of a tool namespace carries a signed peer list equal to `LOCAL_PEERS`, on every kernel | 1 |
+| A8 | routes, T4: one function per holder, visible only to the module of its spawn call | the three constructors `pub(in crate::userspace)`, the common ancestor of their callers; the glue test of the hold page pins each to its call sites ([sign](0006-clang-lld-image-bound-plan-sign.md)) | 4a |
+| A9 | routes: LocalSign installed for a spec with `tool_root`, a registered tool | the mask clears LocalSign, and ProcessSpawn, for a tool the kernel starts, `StartedBy::Kernel`; a tool started by a caller keeps both ([mask](0006-clang-lld-image-bound-plan-mask.md)) | 4b |
 
 The test of the attributed parent of a load (unit 2) is no departure: it
 is the row of `MkCapsuleLoad` in the table of the routes page, enforced
@@ -61,9 +63,11 @@ a release path opened, stops and is redesigned.
 
 | Test | Unit |
 |---|---|
-| `tool_mark_tests.rs`, `tool_tree_tests.rs`, `tool_peer_tests.rs` (Kani), `check_tool_peers.py` | 1 |
-| `start_glue_tests.rs` | 1 (data), 2 (call sites), 3 (writes, self-test) |
-| `start_rule_tests.rs` (Kani), `start_form_tests.rs`; `form_word_tests.rs`, on main, gains its glue | 2 |
+| `tool_mark_tests.rs` | 1 (`rooted`), 3 (`tool`, `started_by`) |
+| `tool_tree_tests.rs`, `tool_peer_tests.rs` (Kani), `check_tool_peers.py` | 1 |
+| `start_glue_tests.rs` | 1 (data, thread), 2 (call sites), 3 (writes, self-test) |
+| `start_rule_tests.rs` (Kani) | 2 (rooted), 3 (the tool column) |
+| `start_form_tests.rs`; `form_word_tests.rs`, on main, gains its glue | 2 |
 | `tool_root_tests.rs` | 3 (roots), 6 (names) |
 | `tool_parent_tests.rs` | 3 (bits), 4a (holder kind) |
 | `kernel_proofs/src/spawn_bounds/tests.rs` | 3 |

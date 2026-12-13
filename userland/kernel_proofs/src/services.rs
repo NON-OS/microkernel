@@ -17,3 +17,4 @@
 //! Stand-ins for the kernel's services, as far as mounted kernel files reach.
 
 pub mod lifecycle;
+pub mod registry;

@@ -80,13 +80,13 @@ store; it is not ready ([store](0006-clang-lld-image-bound-plan-store.md)).
 
 | Unit | What | Trust path | Needs |
 |---|---|---|---|
-| 1 | `rooted`, `tool`, the `LocalHold` record, the kernel `TOOL_TREES`, the signed peer list of a tool program, T2 in the three data calls | yes | none |
-| 2 | `start_rule::admits` with the caps of the caller, in every form of `sys_proc_spawn`, for the caller and the attributed parent of every load, in `sys_tool_run` | yes | 1 |
-| 3 | `Start` and `ToolStart`, `tool_parent::holds` with no SpawnWindow waiver, the self-test rule, the run root, `narrow_root` rule 3, `TOOL_CHILDREN` against the attributed parent | yes | 1, 2 |
+| 1 | `rooted`, the `LocalHold` record, the kernel `TOOL_TREES`, the signed peer list of a tool program, T2 in the three data calls | yes | none |
+| 2 | `start_rule::admits` on the root, in every form of `sys_proc_spawn`, for the caller and the attributed parent of every load, in `sys_tool_run` | yes | 1 |
+| 3 | `tool`, `started_by` and the tool column of `admits`, `Start` and `ToolStart`, `tool_parent::holds` with no SpawnWindow waiver, the self-test rule, the run root, `narrow_root` rule 3, `TOOL_CHILDREN` against the attributed parent | yes | 1, 2 |
 | 4a | T4: `LocalSignHolder`, its four call sites, the holder kind recorded, `holds` admitting the Terminal holder alone | yes | 3 |
 | 4b | the mask of the three install words, `tool_namespace` on every install path, the `MkLocalSign` refusals | yes | 4a |
 | 5 | `tool_start_caps` on the two entries, `check_tool_start_caps.py`, `cap_audit_local_sign.py`, `test_cc_test_unregistered.py` | yes | 4b |
-| 6 | T1: tool trees in vfs, sender 0 held to the named root, the names check | yes | 3 |
+| 6 | T1: tool trees in vfs, sender 0 held to the named root, the names check | yes | 3, 5 |
 | 7 | the tool side: exclusive create of the run, roots of the children, no resend in the C library; the self-test entry and `selftest.mark` | the self-test entry alone | 5, 6 |
 | 8 | the tool form admitted: copy, measure, local admission with no tag, `[TOOL-START]`, start; steps `run.preplant`, `run.plant`, `run.child` | yes | 1 to 7 |
 | 9 | the store route of a tool program over `ELF_MAX`; **not ready** | yes | 8, ADR 0004 C0 to C4, and an amendment of the ADR 0006 record, reviewed |

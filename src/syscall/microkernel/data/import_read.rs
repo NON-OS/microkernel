@@ -33,9 +33,9 @@ use crate::hardware::block_device::BlockDeviceError;
 use crate::hardware::broker::dma::import::LendRefusal;
 
 pub fn sys_data_import_read(handle: u64, import_bytes: u64, offset: u64, len: u64) -> i64 {
-    // A local build reaches files through the file service, below its root,
-    // and the disk plan is no tree under any root.
-    if crate::process::current_is_local_build() {
+    // A local build or any rooted process reaches files through the file
+    // service, below its root, and the disk plan is no tree under any root.
+    if crate::process::current_is_local_build() || crate::process::current_is_rooted() {
         return ERRNO_PERM;
     }
     let Some(pid) = crate::process::current_pid() else { return ERRNO_PERM };

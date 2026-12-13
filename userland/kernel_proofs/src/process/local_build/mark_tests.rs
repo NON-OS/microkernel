@@ -17,20 +17,21 @@
 //! The mark: set once, never cleared, and on every thread before it is
 //! published.
 
-use super::{at, body, BUILD, CHECK, INBOX, LOCAL, PCB, PEERS, THREAD};
+use super::{at, body, BUILD, CHECK, HOLD, INBOX, LOCAL, PCB, PEERS, THREAD};
 
 #[test]
 fn every_pcb_starts_unmarked_and_nothing_clears_the_mark() {
-    assert!(PCB.contains("pub local_build: core::sync::atomic::AtomicBool"));
-    assert!(BUILD.contains("local_build: core::sync::atomic::AtomicBool::new(false)"));
+    assert!(PCB.contains("pub hold: super::pcb_hold::LocalHold,"));
+    assert!(BUILD.contains("hold: super::super::pcb_hold::LocalHold::unmarked(),"));
+    assert!(body(HOLD, "impl LocalHold {").contains("local_build: AtomicBool::new(false),"));
     // The only store of the mark outside a thread's copy is a store of true.
-    let stores: Vec<&str> = [LOCAL, THREAD]
+    let stores: Vec<&str> = [LOCAL, THREAD, HOLD]
         .iter()
         .flat_map(|src| src.lines().filter(|l| l.contains("local_build.store(")))
         .collect();
     assert_eq!(stores.len(), 2, "{stores:?}");
     assert!(body(LOCAL, "pub fn mark_local_build").contains("local_build.store(true,"));
-    for src in [PCB, BUILD, THREAD, LOCAL, PEERS, CHECK, INBOX] {
+    for src in [PCB, BUILD, THREAD, LOCAL, HOLD, PEERS, CHECK, INBOX] {
         assert!(!src.contains("local_build.store(false"), "a store clears the mark");
     }
 }
@@ -42,8 +43,10 @@ fn a_thread_copies_the_mark_and_root_before_it_is_published() {
     let publish = at(spawn, "PROCESS_TABLE.add(pcb);");
     assert!(copy < publish, "a thread is published before it carries the mark");
     let inherit = body(LOCAL, "pub(super) fn inherit(");
-    assert!(inherit.contains("thread.local_build.store(parent.local_build.load("));
-    assert!(inherit.contains("*thread.file_root.lock() = parent.file_root.lock().clone();"));
+    assert!(inherit.contains("thread.hold.inherit_from(&parent.hold);"));
+    let copy = body(HOLD, "impl LocalHold {");
+    assert!(copy.contains("self.local_build.store(parent.local_build.load("));
+    assert!(copy.contains("*self.file_root.lock() = parent.file_root.lock().clone();"));
 }
 
 #[test]

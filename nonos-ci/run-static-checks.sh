@@ -5283,6 +5283,17 @@ else
     fail_with "check_thread_redirect_cap: ThreadRedirect is on a release path"
 fi
 unset redirect_out
+# A tool program reaches the file service alone (ADR 0006, amendment A7):
+# its signed peer list is vfs_pool, which the kernel holds it to on every
+# kernel; the self-test first, so a reader that found no list cannot pass.
+if tool_peers_out="$(python3 scripts/check_tool_peers.py --self-test 2>&1 \
+    && python3 scripts/check_tool_peers.py 2>&1)"; then
+    note ok "every tool program signs vfs_pool as its one peer (check_tool_peers)"
+else
+    tail -n 5 <<< "${tool_peers_out}" >&2
+    fail_with "check_tool_peers: a tool program signs a peer list other than vfs_pool"
+fi
+unset tool_peers_out
 # A capsule the catalogue says the kernel spawns must have its spawn mirror,
 # and its feature named in kernel source: capsule_power had neither, and the
 # shell power-off found no service on any image.

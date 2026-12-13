@@ -31,6 +31,10 @@ pub mod attest_registry;
 /// The rules of the local-build tier (src/security/local_build/rules.rs).
 pub mod local_build_rules;
 
+/// The tool trees of the kernel and the signed peer list of a tool program
+/// (src/security/local_build/tool_trees.rs, tool_peers.rs).
+pub mod local_build_tools;
+
 /// Release roots: who may be asked for one, their table and their kept
 /// list (src/security/dev_roots).
 pub mod release_roots;

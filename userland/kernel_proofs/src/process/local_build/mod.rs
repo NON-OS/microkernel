@@ -29,11 +29,21 @@ mod refusal_tests;
 mod root_tests;
 mod sign_tests;
 mod spawn_tests;
+mod start_glue_tests;
+mod tool_mark_tests;
+mod tool_peer_tests;
+mod tool_tree_tests;
+
+// The record of a start, as the kernel holds it in each process.
+#[path = "../../../../../src/process/core/pcb_hold.rs"]
+mod pcb_hold;
 
 const PCB: &str = include_str!("../../../../../src/process/core/pcb.rs");
 const BUILD: &str = include_str!("../../../../../src/process/core/table/build_pcb.rs");
 const THREAD: &str = include_str!("../../../../../src/process/core/table/thread_spawn.rs");
 const LOCAL: &str = include_str!("../../../../../src/process/core/local_build.rs");
+const HOLD: &str = include_str!("../../../../../src/process/core/pcb_hold.rs");
+const MARK: &str = include_str!("../../../../../src/process/core/tool_mark.rs");
 const PEERS: &str = include_str!("../../../../../src/services/registry/peers.rs");
 const CHECK: &str = include_str!("../../../../../src/services/registry/peers_check.rs");
 const HELD: &str = include_str!("../../../../../src/services/registry/peers_local.rs");

@@ -5,15 +5,21 @@ only; nothing here is built. Unit 2, trust path.
 
 ## Unit 2: the start rule
 
-`start_rule::admits(form, rooted, tool, started_by, caps) -> Result<(), Deny>`,
-pure, in a new `start_rule.rs` under `src/security/local_build/`, with the
-table of the [routes](0006-clang-lld-image-bound-routes.md) page. `caps`
-are those the process the rule is asked about holds: the tool form also
-needs ProcessSpawn and LocalSign, each tested by its bit, as step 1 of the
-tool form on the [start](0006-clang-lld-image-bound-start.md) page asks;
+`start_rule::admits(form, rooted) -> Result<(), Deny>`, pure, in a new
+`start_rule.rs` under `src/security/local_build/`, with the table of the
+[routes](0006-clang-lld-image-bound-routes.md) page while no process is a
+tool: a rooted subject gets EPERM in every form, and the tool form is
+EPERM to every subject.
+
+**The tool column (unit 3).** Unit 3 writes the tool mark, so it adds the
+arguments `tool`, `started_by` and `caps`, read at each call site for the
+pid the rule asks about, and the column of the tool form: only a live
+rooted tool started by a caller and holding ProcessSpawn and LocalSign,
+each tested by its bit, is admitted, as step 1 of the tool form on the
+[start](0006-clang-lld-image-bound-start.md) page asks;
 [`local_admit`](../src/security/local_build/rules_admit.rs#L64 "local_admit")
-tests ProcessSpawn alone. The `caps` argument is a departure from the
-signature of the routes page (amendment A3 of the
+tests ProcessSpawn alone. No unit carries a field nothing writes. The
+order and `caps` depart from the routes page (amendment A3 of the
 [amend](0006-clang-lld-image-bound-plan-amend.md) page).
 
 Each refusal is EPERM with one `[CAP-DENY] start: pid=P form=F` line,
@@ -65,27 +71,29 @@ unit 9 would make one.
   request names, so `mod.rs` stays at most 125 lines),
   `capsule_load/handle.rs`, `tool_run.rs`, the proofs.
 - Tests that fail on main, each in `userland/kernel_proofs/src/process/local_build/`:
-  - `start_rule_tests.rs` (Kani over `file_root` in its three shapes, the
-    mark absent, false or true, `started_by` and every form and caps:
-    only a live rooted tool started by a caller and holding ProcessSpawn
-    and LocalSign is admitted to the tool form; a marked caller with
-    ProcessSpawn and no LocalSign is EPERM; a rooted parent is EPERM to
-    `MkCapsuleLoad` in every column);
+  - `start_rule_tests.rs` (Kani over `file_root` in its three shapes and
+    every form: the tool form is EPERM to every subject; a rooted subject,
+    or a rooted parent of `MkCapsuleLoad`, is EPERM in every form; an
+    unrooted one in any other form is admitted);
   - `start_glue_tests.rs` (one `admits` in `mod.rs`, after the `None`
     arm and before both the `Some(true)` arm and `hold`; in
     `starts_children`; in `handle.rs` on the attributed parent before the
-    first `hold`; in `sys_tool_run`);
+    first `hold`; in `sys_tool_run`; where the subject is the caller, the
+    pid passed is `current_process_id`, the process, never `current_pid`,
+    the thread (condition 1 of the
+    [conditions](0006-clang-lld-image-bound-plan-conditions.md));
   - `form_word_tests.rs`, already on main, gains the glue the start page
     asks of it: on `mod.rs`, the mask of the routes, then `admits`, before
     `hold`;
   - `start_form_tests.rs`: the form named for each shape of the lengths
     equals the branch `mod.rs` takes for it.
-- Reverts caught: the rooted column read as not rooted for `None`; a
-  kernel start admitted; the LocalSign test dropped; `admits` moved after
+- Reverts caught: the rooted column read as not rooted for `None`; the
+  tool form admitted to a rooted subject; `admits` moved after
   `hold`; `admits` inside the `Some(true)` arm alone; the call dropped
   from `starts_children`; the attributed parent left untested, so a
   rooted sender of `load_by_name` gets a load; the attestation left after
-  the copies.
+  the copies; `admits` asked about `current_pid` in place of
+  `current_process_id`.
 - Review: does any form reach `read_blob` before `admits`; is a thread of
   a tool held as its process is; can a load be attributed to a pid other
   than the one `admits` was asked about.
