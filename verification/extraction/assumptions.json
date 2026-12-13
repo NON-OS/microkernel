@@ -5991,6 +5991,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.reply_paired_both",
+  "file": "NonosExtraction/IpcBothRefinement.lean",
+  "area": "Ipc",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.reply_paired_left",
   "file": "NonosExtraction/IpcPairRefinement.lean",
   "area": "Ipc",
@@ -6524,6 +6537,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.signal_paired_both",
+  "file": "NonosExtraction/IpcBothRefinement.lean",
+  "area": "Ipc",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.signal_paired_left",
   "file": "NonosExtraction/NotifyPairRefinement.lean",
   "area": "Notify",
@@ -6734,6 +6760,19 @@
   "theorem": "NonosExtraction.CapCoreView.unlink_shape",
   "file": "NonosExtraction/CapCoreUnlinkShapeRefinement.lean",
   "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.wait_paired_both",
+  "file": "NonosExtraction/IpcBothRefinement.lean",
+  "area": "Ipc",
   "tier": "extracted",
   "axioms": [
    "propext",
