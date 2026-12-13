@@ -100,12 +100,12 @@ Kernel ops are a trust path, so this is a design, not code. Two of the
 gaps above need it: the cookie page of the program image and the
 `PROT_NONE` half of the fallback barrier. MkMmap refuses a fixed range
 over a mapped page
-([`mmap.rs:68`](../../src/syscall/microkernel/memory/mmap.rs#L68 "any_mapped")),
+([`mmap.rs:63`](../../src/syscall/microkernel/memory/mmap.rs#L63 "any_mapped")),
 and the C library serves `mprotect` only by unmapping and mapping a
-`PROT_NONE` range again, zeroed. MkMmap also maps every page readable
-whatever the protection asked
-([`mmap.rs:49`](../../src/syscall/microkernel/memory/mmap.rs#L49 "PagePermissions::READ")),
-so a `PROT_NONE` page of NONOS can be read today.
+`PROT_NONE` range again, zeroed. MkMmap maps a `PROT_NONE` page with its
+frame and without the user bit
+([`perms.rs:26`](../../src/syscall/microkernel/memory/perms.rs#L26 "page_permissions")),
+so a touch from the program faults.
 
 - **The call.** MkMprotect(addr, len, prot) on the pages of the calling
   process: page-aligned `addr`, `len` rounded up to pages, `prot` of read,

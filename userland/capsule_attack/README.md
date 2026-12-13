@@ -47,6 +47,7 @@ the answer of kernel.
 | foreign-memory | the process table and the boot record written to a kernel address, MkProcStat and MkAttestStatus | the same |
 | foreign-memory | a kernel page unmapped, MkMunmap | outside user space |
 | foreign-memory | a page of the DMA window of the broker unmapped, MkMunmap, and a fixed mapping in its MMIO window, MkMmap | those pages go back through the broker only (`src/hardware/broker/windows.rs`) |
+| page-protection | a page this capsule mapped `PROT_NONE`, read through MkDebug | the page holds its frame without the user bit, so the kernel copies nothing out of it (`src/syscall/microkernel/memory/perms.rs`) |
 | cap-escape | MkServiceRegister of `net.dns` on its own port | no RegisterService: `net.dns` is a name the kernel lets a holder of the right claim at run time, so the right is all that is missing (`src/syscall/microkernel/ipc/register_allowed.rs`) |
 | raw-absent | `net.raw` by name, MkServiceLookup, in any image but a lab one | no `net.raw` exists: only a kernel built with `nonos-lab-raw-net` (profile `lab`) spawns it, and no other can hand out RawNetInject or RawNetCapture |
 | raw-escape | in a lab image, `net.raw` OPEN to inject, to capture, and to do both | it holds neither bit: `net.raw` asks the kernel for each (MkCapCheck), answers its own E_PERM and logs `[CAP-DENY] pid=N net.raw:` |

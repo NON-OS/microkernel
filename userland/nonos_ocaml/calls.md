@@ -19,7 +19,7 @@ errno. Nothing on this page comes from a booted run; the call probe
 | `Thread.create` (systhreads) | a pthread (`otherlibs/systhreads/st_pthreads.h:41`); the tick thread that asks the running thread to yield is one more, which sleeps 50 ms with `nanosleep` ([`sys.c:665`](../nonos_musl/overlay/src/nonos/sys.c#L665 "SYS_nanosleep")) and sets a flag, no signal |
 | `Mutex`, `Condition`, `Semaphore`, `Atomic` | the pthread locks of the C library over MFTW/MFTK, and the atomic instructions of the machine |
 | `Domain.recommended_domain_count` | `sysconf(_SC_NPROCESSORS_ONLN)`, which the C library answers from the CPU count of MkProcStat ([`sys.c:598`](../nonos_musl/overlay/src/nonos/sys.c#L598 "do_sched_getaffinity")) |
-| the minor heaps | one range the runtime reserves at start for the most domains it allows, 2 MiB each; NONOS maps every page of a range at once, `PROT_NONE` as well (`src/syscall/microkernel/memory/mmap.rs:49`), and the default of 128 domains would take 256 MiB. A program asks for fewer with `OCAMLRUNPARAM=d=N`; `ocaml-test` sets `d=16` (`suite/ocaml.h`) |
+| the minor heaps | one range the runtime reserves at start for the most domains it allows, 2 MiB each; NONOS maps every page of a range at once, `PROT_NONE` as well (`src/syscall/microkernel/memory/mmap.rs:48`), and the default of 128 domains would take 256 MiB. A program asks for fewer with `OCAMLRUNPARAM=d=N`; `ocaml-test` sets `d=16` (`suite/ocaml.h`) |
 | the stacks of fibers and effects | heap memory of the runtime, grown by the runtime; a stack past its limit raises `Stack_overflow` with no signal (`runtime/fiber.c:347`) |
 
 ## Processes and signals

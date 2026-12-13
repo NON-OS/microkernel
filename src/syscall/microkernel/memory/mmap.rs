@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::memory::paging::PagePermissions;
 use crate::process::current_pid;
 use crate::syscall::microkernel::errnos::{ERRNO_INVAL, ERRNO_NOMEM, ERRNO_PERM};
 
 use super::accounting::record_mmap;
-use super::consts::{flags_refused, is_user_space, MAP_GUARDED, MAX_MMAP_SIZE, PAGE_SIZE, PROT_EXEC, PROT_WRITE};
+use super::consts::{flags_refused, is_user_space, MAP_GUARDED, MAX_MMAP_SIZE, PAGE_SIZE};
+use super::perms::page_permissions;
 use super::va::{any_mapped, map_fresh, release_va, reserve_fixed, reserve_va, reserve_va_guarded};
 pub fn sys_mmap(addr: u64, length: usize, prot: u32, _flags: u32) -> i64 {
     let pid = current_pid().unwrap_or(0);
@@ -46,13 +46,8 @@ pub fn sys_mmap(addr: u64, length: usize, prot: u32, _flags: u32) -> i64 {
         return ERRNO_INVAL;
     }
     let pages = ((length + PAGE_SIZE - 1) / PAGE_SIZE) as u64;
-    let mut perms = PagePermissions::READ | PagePermissions::USER;
-    if prot & PROT_WRITE != 0 {
-        perms = perms | PagePermissions::WRITE;
-    }
-    if prot & PROT_EXEC != 0 {
-        perms = perms | PagePermissions::EXECUTE;
-    }
+    // PROT_NONE maps the page without the user bit (perms.rs).
+    let perms = page_permissions(prot & !MAP_GUARDED);
     let allocator_owned = addr == 0;
     let base = if allocator_owned {
         match if guarded { reserve_va_guarded(pages) } else { reserve_va(pages) } {

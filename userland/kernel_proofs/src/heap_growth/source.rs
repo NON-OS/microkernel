@@ -20,7 +20,9 @@ fn map_page_asks_the_floor_with_the_user_bit_before_it_installs_anything() {
     let install = MAP.find("self.install_mapping(").expect("map_page installs");
     let record = MAP.find("self.mappings.insert(").expect("map_page records");
     assert!(ask < install && install < record, "refused before the leaf and the record");
-    for needed in ["PagePermissions::USER", "USER_MAP_FLOOR", "FrameAllocationFailed"] {
+    for needed in
+        ["PagePermissions::USER", "in_user_space(", "USER_MAP_FLOOR", "FrameAllocationFailed"]
+    {
         assert!(MAP[ask..install].contains(needed), "{needed}");
     }
     assert!(CONSTANTS.contains("pub const USER_MAP_FLOOR: usize = 16 * 1024 * 1024;"));

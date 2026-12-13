@@ -5,8 +5,8 @@
  * fixed range with a page mapped already is refused (EINVAL, which the C
  * library reports as EEXIST for MAP_FIXED_NOREPLACE and ENOMEM for a
  * MAP_FIXED it does not serve), and a mapping with neither read, write nor
- * execute is mapped readable, since the kernel maps every user page so.
- * Built with the -include shim.h of those tests, which gives nonos.h. */
+ * execute is not reachable by the program (perms.rs). Built with the
+ * -include shim.h of those tests, which gives nonos.h. */
 #include <errno.h>
 #include <sys/mman.h>
 
@@ -25,7 +25,7 @@ void fake_testcancel(void) {}
 long __nonos_trap(long n, long a, long b, long c, long d, long e, long f)
 {
 	if (n == MK_MMAP) {
-		int prot = (int)c ? (int)c : PROT_READ;
+		int prot = (int)c;
 		if ((c & PROT_WRITE) && (c & PROT_EXEC)) return -EINVAL;
 		int flags = MAP_PRIVATE | MAP_ANONYMOUS | (a ? MAP_FIXED_NOREPLACE : 0);
 		void *p = mmap((void *)a, (size_t)b, prot, flags, -1, 0);

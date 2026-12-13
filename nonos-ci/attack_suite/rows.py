@@ -76,6 +76,10 @@ ROWS = (
      (r"another address space's address to MkDebug EFAULT",)),
     ("foreign-memory: kernel as IPC", "foreign-memory", (r"kernel address as an IPC message, MkIpcSend EFAULT",)),
     ("foreign-memory: fixed map", "foreign-memory", (r"fixed mapping at a kernel address, MkMmap EPERM",)),
+    # A page mapped PROT_NONE has no user bit: the kernel copies nothing out
+    # of it for the program (syscall/microkernel/memory/perms.rs).
+    ("page protection: a PROT_NONE page", "page-protection",
+     (r"a page mapped PROT_NONE read through MkDebug EFAULT",)),
     ("service-squat", "service-squat",
      (r"MkServiceRegister net\.sockets EPERM", r"MkServiceRegister app\.file_manager EPERM")),
     # A RELATIVE entry whose word crosses a page end is refused before any

@@ -41,6 +41,7 @@ mod line;
 mod medium;
 mod network;
 mod peer_list;
+mod protection;
 mod raw_net;
 mod reply_caller;
 mod reply_escape;
@@ -75,6 +76,7 @@ pub unsafe extern "C" fn _start() -> ! {
     reply_twice::reply_twice();
     authority::authority_escape();
     attempts::foreign_memory();
+    protection::page_protection();
     attempts::register_service();
     medium::raw_disk();
     deputy::deputy_escape();
