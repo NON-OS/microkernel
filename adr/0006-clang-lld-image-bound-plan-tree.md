@@ -11,7 +11,7 @@ self-test entry; what it built and what waits is on the
 
 The owner of an owned tree is whoever holds its name when vfs asks
 ([`owned.rs:31`](../userland/capsule_vfs/src/server/fs_gate/owned.rs#L31 "owns"),
-[`fs_gate.rs:108`](../userland/capsule_vfs/src/server/fs_gate.rs#L108 "service_owner")).
+[`fs_gate.rs:111`](../userland/capsule_vfs/src/server/fs_gate.rs#L111 "service_owner")).
 Outside the tool trees, sender 0 is held to no root
 ([`root_ask.rs:40`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L40 "sender_pid == 0")),
 and a sender with no root reaches the rest of the store

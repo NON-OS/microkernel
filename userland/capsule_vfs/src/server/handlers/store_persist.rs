@@ -21,7 +21,8 @@ use super::path::normalize;
 use super::persist_gate::require_persistent;
 use super::persist_rule::Keep;
 use super::util::{map_blk_err, map_store_err, split_caller};
-use crate::protocol::{encode_response, Request, EINVAL, MAX_PATH_BYTES, OP_STORE_PERSIST};
+use crate::protocol::{encode_response, Request, EACCES, EINVAL, MAX_PATH_BYTES, OP_STORE_PERSIST};
+use crate::store::owned::tool_tree_of;
 use crate::store::Store;
 
 pub fn store_persist(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
@@ -43,6 +44,11 @@ pub fn store_persist(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Ve
     let Some(path) = normalize(path) else {
         return encode_response(OP_STORE_PERSIST, req.flags, req.request_id, EINVAL, &[]);
     };
+    // A run of a tool tree lives one boot (ADR 0006, the run page): no new
+    // run reaches lasting storage. A record kept before this is still loaded.
+    if tool_tree_of(&path).is_some() {
+        return encode_response(OP_STORE_PERSIST, req.flags, req.request_id, EACCES, &[]);
+    }
     let data = match store.persistable(&path, pid) {
         Ok(d) => d,
         Err(e) => {

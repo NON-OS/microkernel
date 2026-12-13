@@ -26,12 +26,32 @@ impl Store {
     // and the survivors are reindexed to track the compacted file list.
     pub fn rmdir(&mut self, path: &str, recursive: bool) -> StoreResult<()> {
         self.find(path).ok_or(StoreError::NotFound)?;
-        let mut prefix = String::from(path);
-        prefix.push('/');
-        let has_children = self.files.iter().any(|f| f.name.starts_with(prefix.as_str()));
-        if has_children && !recursive {
+        if self.has_below(path) && !recursive {
             return Err(StoreError::NotEmpty);
         }
+        self.drop_tree(path);
+        Ok(())
+    }
+
+    /// Remove the directory `path` and all below it, as `rmdir` with
+    /// `recursive`, when it has an entry of its own or only names below it
+    /// (an implicit directory, as parent_ready reads one); NotFound when it
+    /// has neither. The reclaim of an ended tool run (mkdir.rs) asks it.
+    pub fn rmdir_run(&mut self, path: &str) -> StoreResult<()> {
+        if self.find(path).is_none() && !self.has_below(path) {
+            return Err(StoreError::NotFound);
+        }
+        self.drop_tree(path);
+        Ok(())
+    }
+
+    fn has_below(&self, path: &str) -> bool {
+        self.files.iter().any(|f| f.name.strip_prefix(path).is_some_and(|r| r.starts_with('/')))
+    }
+
+    fn drop_tree(&mut self, path: &str) {
+        let mut prefix = String::from(path);
+        prefix.push('/');
         let remove: Vec<bool> = self
             .files
             .iter()
@@ -57,6 +77,5 @@ impl Store {
             i += 1;
             keep
         });
-        Ok(())
     }
 }

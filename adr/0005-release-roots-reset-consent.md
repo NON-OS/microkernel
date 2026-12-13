@@ -63,7 +63,7 @@ sequenceDiagram
 
 | Erased | How |
 |---|---|
-| The kept list on disk | By the shell, not the kernel: it withdraws the old record and writes the empty list the kernel sealed, withdrawing first since the old length may differ ([`userland/capsule_vfs/src/server/handlers/store_persist.rs:59-60`](../userland/capsule_vfs/src/server/handlers/store_persist.rs#L59-L60 "Withdraw")) |
+| The kept list on disk | By the shell, not the kernel: it withdraws the old record and writes the empty list the kernel sealed, withdrawing first since the old length may differ ([`userland/capsule_vfs/src/server/handlers/store_persist.rs:65-66`](../userland/capsule_vfs/src/server/handlers/store_persist.rs#L65-L66 "Withdraw")) |
 | Every copy of an earlier list | Not touched; after a final reset none checks again, since the seal label carries the advanced epoch. After a reset that is not final they still check, as the strip said |
 | Release roots enrolled this boot | Removed from the table one by one with `remove_pinned`, each recorded as a removal ([`src/security/dev_roots/table.rs:106`](../src/security/dev_roots/table.rs#L106 "remove_pinned")) |
 | Cached admissions | Forgotten, as after every change of roots ([`src/security/admission_cache/mod.rs:57`](../src/security/admission_cache/mod.rs#L57 "forget_all")) |

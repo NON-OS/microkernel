@@ -92,3 +92,18 @@ pub fn caller_of(sender_pid: u32, named: u32) -> u32 {
         sender_pid
     }
 }
+
+/// The file root of the caller of a request with `payload` (caller pid
+/// first) from `sender`: `root_of` asked for the pid `caller_of` names. None
+/// for pid 0, whom no root holds, and for a caller `root_of` has none for.
+pub fn caller_root_with(
+    payload: &[u8],
+    sender: u32,
+    root_of: impl FnOnce(u32) -> Option<String>,
+) -> Option<String> {
+    let named = payload.first_chunk::<4>().map_or(sender, |pid| u32::from_le_bytes(*pid));
+    match caller_of(sender, named) {
+        0 => None,
+        caller => root_of(caller),
+    }
+}
