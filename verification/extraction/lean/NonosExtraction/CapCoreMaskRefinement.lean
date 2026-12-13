@@ -26,7 +26,8 @@ set_option linter.unusedSimpArgs false
 namespace NonosExtraction.CapCoreMask
 
 /-- **`narrow` refines the mask change.** From `Good` tables in which a running
-    thread acts on `pid`, `narrow` deletes, as a chain of `Step.delete`s, every
+    thread acts on `pid`, `narrow` deletes, as a chain of `Step.delete`s by `pid`, each
+    labelled (`DelChain`), every
     capability the new mask `m` shuts out, and then is `Step.maskSet`: the
     tables and clock it leaves are the post state of that step. Premises by name:
     `hceil`, the new mask stays within the ceiling (the callers of `set_mask`
@@ -37,7 +38,8 @@ theorem narrow_spec (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (bas
     (hacts : Acts (CapCoreView.abs kd base tb c) pid.val) (hceil : Formal.Within m.val P.ceiling) :
     capabilities.core.mask.narrow tb c pid m ⦃ R =>
       Good P kd R.2.1 ∧ R.2.1.val.length = tb.val.length ∧ liveB R.2.1 pid = true ∧
-      ∃ s, Steps P (CapCoreView.abs kd base tb c) s ∧ Step P s (maskSetPost s pid.val m.val) ∧
+      ∃ s, DelChain P pid.val (CapCoreView.abs kd base tb c) s ∧
+        StepAs P s (maskSetPost s pid.val m.val) (.maskSet pid.val m.val) ∧
         CapCoreView.abs kd s R.2.1 R.2.2 = maskSetPost s pid.val m.val ∧
         SameBut (CapCoreView.abs kd base tb c) s ∧ (R.1.val = 0 → s = CapCoreView.abs kd base tb c) ∧
         (0 < R.1.val → s.ipc = cancelGone s (CapCoreView.abs kd base tb c).ipc) ⦄ := by
@@ -68,9 +70,9 @@ theorem narrow_spec (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (bas
       · cases hk
     apply WP.spec_mono (narrow_loop_spec P kd (CapCoreView.abs kd base tb c) pid i hi m h64 tb.val.length
       _ c 0#usize 1#usize Gu (by simp [Slice.set_val_eq]) hlu (by simp) (by simp) (by simp) had0 (by simp; omega)
-      ⟨_, Steps.refl _, habs, hacts, rfl, fun _ => rfl, fun h => by simp at h⟩)
+      ⟨_, DelChain.refl _, habs, hacts, rfl, fun _ => rfl, fun h => by simp at h⟩)
     rintro ⟨g, R1, R2⟩ ⟨GR, hnR, hlR, hadR, s, hst, habsR, hactsR, hsb, h0, hi0⟩
-    refine ⟨GR, hnR, hlR, s, hst, Step.maskSet s pid.val m.val hactsR.1 hceil ?_, habsR, hsb, h0, hi0⟩
+    refine ⟨GR, hnR, hlR, s, hst, StepAs.maskSet s pid.val m.val hactsR.1 hceil ?_, habsR, hsb, h0, hi0⟩
     intro h k hk
     have hk2 : (CapCoreView.abs kd s R1 R2).lookup ⟨pid.val, h⟩ = some k := by
       rw [habsR, lookup_maskSetPost]; exact hk
