@@ -35,7 +35,7 @@ BOOT="${NONOS_BOOT_JDK:-$(cd "$ROOT/tools" && python3 -m nonos_kotlin bootjdk "$
 
 rm -rf "$OUT/image" "$OUT/run"
 mkdir -p "$OUT/image" "$OUT/run"
-JAVACMD="$BOOT/bin/java" "$KOTLINC/bin/kotlinc" -Werror -no-reflect -jvm-target 25 \
+JAVACMD="$BOOT/bin/java" bash "$KOTLINC/bin/kotlinc" -Werror -no-reflect -jvm-target 25 \
 	-d "$OUT/image/kotlin-test.jar" "$HERE"/suite/*.kt > "$OUT/kotlinc.log" 2>&1 ||
 	{ tail -20 "$OUT/kotlinc.log" >&2; fail "kotlinc refused suite/"; }
 install -m 0644 "$KOTLINC/lib/kotlin-stdlib.jar" "$OUT/image/kotlin-stdlib.jar"
