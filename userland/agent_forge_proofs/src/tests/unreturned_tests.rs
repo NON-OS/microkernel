@@ -46,7 +46,7 @@ const NOTE: &str = "The test hung in its call to start_server \
                     (tests/sealed/test_counter_service.py, line 13): start_server never \
                     returned, and was still at src/counters/server.py, line 4: \
                     `threading.Event().wait(0.1)`. start_server must return to the test: run \
-                    what goes on in a thread it starts, and return.";
+                    what goes on in a thread it starts, and return.\n";
 
 #[test]
 fn a_call_of_a_test_that_never_returned_is_named() {
@@ -54,6 +54,8 @@ fn a_call_of_a_test_that_never_returned_is_named() {
     let said = told(&wrote, &format!("{HUNG}{HUNG}"));
     assert_eq!(said.matches(NOTE).count(), 1, "{said}");
     assert!(told(&wrote, HUNG).contains(NOTE), "a test frame on the last line");
+    let pooled = SERVER.replace("threading.Event().wait(0.1)", "with ThreadPoolExecutor(1) as e:");
+    assert!(told(&[file("src/counters/server.py", &pooled)], HUNG).contains("return. The end of a"));
 }
 
 #[test]
