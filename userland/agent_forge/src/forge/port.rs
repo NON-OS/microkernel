@@ -26,6 +26,7 @@ mod answered;
 mod bound;
 mod owned;
 mod paged;
+mod parts;
 mod queried;
 mod unended;
 mod unreturned;
@@ -35,13 +36,18 @@ use super::closed::{indent, names};
 use crate::tree::Change;
 
 pub use answered::answered;
-pub use bound::bound;
 pub use owned::owned;
-pub use paged::paged;
-pub use queried::queried;
 pub use unended::unended;
 pub use unreturned::unreturned;
 pub use unset::unset;
+
+/// The notes of the checks on a web server the report reaches: an error
+/// page of send_error, a second bind, a query split by hand and a path
+/// read one place off.
+pub fn served(changes: &[Change], report: &str) -> String {
+    let (page, bind) = (paged::paged(changes, report), bound::bound(changes, report));
+    page + &bind + &queried::queried(changes, report) + &parts::parts(changes, report)
+}
 
 /// Each such return in the written Python files, as a sentence for the
 /// next attempt; nothing when there is none.

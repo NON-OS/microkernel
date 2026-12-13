@@ -18,7 +18,8 @@
 //! attributes is named with its line and an object asked for; a dict
 //! without those keys, a file that is not Python and a report that names
 //! no dict say nothing. A query split by hand on a line a traceback runs
-//! through is told to parse it with the standard library.
+//! through is told to parse it with the standard library. A path split by
+//! '/' is shown the parts of the path a test asked for when it got a 404.
 
 use agent_forge::forge::{red, Applied};
 use agent_forge::tree::Change;
@@ -89,5 +90,34 @@ fn a_query_split_by_hand_where_a_test_failed_is_told_to_parse_it() {
         [("src/board/server.py", 2), ("src/board/server.py", 33), ("src/board/server.js", 3)]
     {
         assert!(!told(&[file(p, QUERY)], &at(n)).contains("by hand"), "{p} {n}");
+    }
+}
+
+/// What 46-counter-service wrote in attempt six of a later run, cut down.
+const PARTS: &str = "    def do_POST(self):\n        # p = self.path.split('/')\n        \
+    parts = self.path.split('/')\n        if parts[2] != 'incr':\n";
+
+#[test]
+fn a_path_split_by_slash_is_shown_the_parts_of_the_path_asked_for() {
+    let failed = ">       assert raw(port, \"POST\", \"/counters/hits/incr?x=1\") == (200, {})\n\
+        E   <p>Error code: 404</p>\n";
+    let note = told(&[file("src/counters/server.py", PARTS)], failed);
+    assert!(
+        note.contains(
+            "In src/counters/server.py, line 3, `parts = self.path.split('/')`: \
+        for the /counters/hits/incr the test asked for, the split gives ['', 'counters', \
+        'hits', 'incr'], so index 0"
+        ),
+        "{note}"
+    );
+    assert_eq!(note.matches("the split gives").count(), 1, "{note}");
+    for (p, r) in [
+        ("src/counters/server.py", failed.replace("404", "500")),
+        ("src/counters/server.js", failed.to_string()),
+        ("src/counters/server.py", failed.replace(">  ", "   ")),
+        ("src/counters/server.py", failed.replace("/counters/hits/incr", "/counters")),
+        ("src/counters/server.py", failed.replace("\"POST\", \"/", "\"POST\", \"/ ")),
+    ] {
+        assert!(!told(&[file(p, PARTS)], &r).contains("the split gives"), "{p} {r}");
     }
 }
