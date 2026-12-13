@@ -25,6 +25,9 @@ use super::commands::{command, parse_command};
 use super::outcome::Outcome;
 use crate::jail::{run, Boxed};
 
+/// What the output of a test that ran out of time ends with.
+pub const TIMED_OUT: &str = "[the test ran out of time]";
+
 /// How long one test file may run, its build included.
 pub const TEST_TIME: Duration = Duration::from_secs(120);
 
@@ -73,7 +76,7 @@ fn run_one(b: &Boxed, path: &str) -> Outcome {
         None => (None, ran.output.clone()),
     };
     if ran.timed_out {
-        output.push_str("\n[the test ran out of time]\n");
+        output.push_str(&format!("\n{TIMED_OUT}\n"));
     }
     let mut passed = ran.passed();
     if let Some(Build { ok: false, .. }) = build {

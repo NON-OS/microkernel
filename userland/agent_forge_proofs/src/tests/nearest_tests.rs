@@ -29,13 +29,18 @@ const FAR: &str = "FILE: src/add.sh\n```\nfor c in a b c; do echo \"FAIL - $c\" 
                    echo far\n```\n";
 const ASIDE: &str = "so the last one is put aside";
 
-fn third(coder: &[&str]) -> String {
+/// What the coder was told in attempt `at` + 1 of a run that ships.
+fn told(coder: &[&str], at: usize) -> String {
     let mut engine = script(coder);
     let mut cfg = config(false);
     cfg.limit.set(Unit::Attempts, 4);
     let (outcome, _s) = run(&mut engine, &cfg);
     assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
-    engine.shown("coder")[2].clone()
+    engine.shown("coder")[at].clone()
+}
+
+fn third(coder: &[&str]) -> String {
+    told(coder, 2)
 }
 
 #[test]
@@ -54,12 +59,7 @@ fn an_attempt_nearer_than_any_before_is_the_one_told() {
 }
 
 fn fourth(coder: &[&str]) -> String {
-    let mut engine = script(coder);
-    let mut cfg = config(false);
-    cfg.limit.set(Unit::Attempts, 4);
-    let (outcome, _s) = run(&mut engine, &cfg);
-    assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
-    engine.shown("coder")[3].clone()
+    told(coder, 3)
 }
 
 #[test]
@@ -111,4 +111,15 @@ fn a_test_whose_setup_failed_counts_as_failed() {
     let told = third(&[ERRED, NEAR, GOOD]);
     assert!(!told.contains(ASIDE), "{told}");
     assert!(told.contains("echo near"), "{told}");
+}
+
+/// Fails the sealed test as a test that ran out of time, or one whose
+/// teardown hung: the tests after it never ran, and no check is named.
+#[test]
+fn an_attempt_that_hung_is_never_the_nearest() {
+    for said in ["[the test ran out of time]", "The teardown of t ran past 20 seconds:"] {
+        let hung = format!("FILE: src/add.sh\n```\necho '{said}' >&2\nexit 1\n```\n");
+        let told = third(&[&hung, NEAR, GOOD]);
+        assert!(!told.contains(ASIDE) && told.contains("echo near"), "{told}");
+    }
 }
