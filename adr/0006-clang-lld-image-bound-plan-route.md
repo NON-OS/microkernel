@@ -70,6 +70,8 @@ of its own refused by `admits`.
       fifth live child is EAGAIN, and an unrelated program still verifies
       a capsule.
 - Reverts caught: the root test as `starts_with` without the separator;
+  the root test as `inside_root`, which takes `<run>/child` and `<run>`
+  ([reclaim](0006-clang-lld-image-bound-plan-side-reclaim.md) rests on it);
   the root tested before the limits; the console grants left out;
   `sign` called; the line after the start; the admission without the
   authority check.

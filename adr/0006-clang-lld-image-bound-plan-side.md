@@ -91,3 +91,12 @@ Conditions 2 and 3, the hand-over of a child root to the library, and a
 library entry for a raw call: each needs a reviewed answer on these
 pages before the rest of unit 7 is built. The tool form stays EPERM
 until unit 8.
+
+The answers proposed for review are on the
+[side run](0006-clang-lld-image-bound-plan-side-run.md) and
+[side reclaim](0006-clang-lld-image-bound-plan-side-reclaim.md) pages
+(conditions 2 and 3), the
+[side child](0006-clang-lld-image-bound-plan-side-child.md) page (the child
+roots, the review list) and the
+[side probe](0006-clang-lld-image-bound-plan-side-probe.md) page (the
+library entry).

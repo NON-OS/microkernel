@@ -26,6 +26,10 @@ not a claim that it does.
 | [tree tests](0006-clang-lld-image-bound-plan-tree-tests.md) | unit 6: its files, tests and reverts, and the answers to the review of the tree page |
 | [tree list](0006-clang-lld-image-bound-plan-tree-list.md) | unit 6: a listing by whole component, the finding of the review it fixes, its tests and reverts |
 | [side](0006-clang-lld-image-bound-plan-side.md) | unit 7: the self-test moved to its own file, the answers the rest of the unit waits for, the two runs of the self-test entry |
+| [side run](0006-clang-lld-image-bound-plan-side-run.md) | unit 7, for review: `resume` dropped, the exclusive create of a run, a start header refused to a tool, who removes a run (conditions 2 and 3) |
+| [side reclaim](0006-clang-lld-image-bound-plan-side-reclaim.md) | unit 7, for review: vfs removes the ended runs of a tree at the create of the next, and why only ended ones |
+| [side child](0006-clang-lld-image-bound-plan-side-child.md) | unit 7, for review: the root of a child, the tool form in both libraries, what the review checks |
+| [side probe](0006-clang-lld-image-bound-plan-side-probe.md) | unit 7, for review: the dev probe of the C library, the `--dev` check of cc-test, the two runs of the self-test entry |
 | [route](0006-clang-lld-image-bound-plan-route.md) | unit 8: the start a tool makes |
 | [store](0006-clang-lld-image-bound-plan-store.md) | unit 9, not ready: the start route of a tool program over `ELF_MAX` |
 | [amend](0006-clang-lld-image-bound-plan-amend.md) | the departures from the accepted pages, the release image, the tests by unit |
