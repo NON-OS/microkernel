@@ -126,7 +126,7 @@ Not tested in this release.
 - Stopping a tool: `interrupt` in `userland/capsule_terminal/src/event/interrupt.rs`. A parent ends its child: `sys_kill` in `src/syscall/microkernel/kill.rs`. Exit status 130: `step` at [`userland/capsule_terminal/src/jobs/work_step.rs:28-43`](../../userland/capsule_terminal/src/jobs/work_step.rs#L28-L43 "step").
 - At most 64 words per command: `MAX_ARGS` at [`userland/nonos_shell/src/parse/types.rs:19`](../../userland/nonos_shell/src/parse/types.rs#L19 "MAX_ARGS"). Empty arguments dropped: `spawn_with_args` at [`src/userspace/tool_capsules/spec.rs:60-84`](../../src/userspace/tool_capsules/spec.rs#L60-L84 "spawn_with_args").
 - Each tool, with an example: the dotenv-linter report in `userland/upstream-src/dotenv-linter/src/output/check.rs`. Default features off: `NONOS_TOOL_FEATURES_DEFAULT` at `mk/20-build.mk:347`. The colour message of `pastel`: `userland/upstream-src/pastel/src/cli/commands/io.rs`. No YAML or CBOR in `tokei`: `tokei_CARGO_FEATURES` at `mk/20-build.mk:349`.
-- How far this is tested: the boot self-test, `run_tool_selftest` at [`src/userspace/init/entry.rs:148-158`](../../src/userspace/init/entry.rs#L148-L158 "run_tool_selftest"). No build turns it on: `scripts/baselines/dark-features.txt`.
+- How far this is tested: the boot self-test, `run` at [`src/userspace/init/tool_selftest.rs:40-53`](../../src/userspace/init/tool_selftest.rs#L40-L53 "run"). No build turns it on: `scripts/baselines/dark-features.txt`.
 
 ## See also
 

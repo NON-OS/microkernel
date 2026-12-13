@@ -81,7 +81,7 @@ The band a [capsule](../overview/glossary-boot-root-record.md#capsule) starts in
 
 `net.sockets` and `net.tcp` stay in `Normal` on purpose: they wait for a connection by yielding in a loop, and two of them in `High` could hold the band for a whole connect timeout (`src/kernel_core/process_spawn/capsule_spawn/runner/install/priority.rs:43-45`).
 
-The `init` process starts in `High` and drops to `Low` with `lower_init_priority` once it has spawned the system ([`src/userspace/init/entry.rs:186-195`](../../src/userspace/init/entry.rs#L186-L195 "lower_init_priority")).
+The `init` process starts in `High` and drops to `Low` with `lower_init_priority` once it has spawned the system ([`src/userspace/init/entry.rs:162-171`](../../src/userspace/init/entry.rs#L162-L171 "lower_init_priority")).
 
 `band_choice` is compiled into the `kernel_proofs` [proof crate](../overview/glossary-peer-list.md#proof-crate), which holds it to the band-by-band scan it replaced ([`userland/kernel_proofs/src/sched_pick/mod.rs:23-24`](../../userland/kernel_proofs/src/sched_pick/mod.rs#L23-L24 "band_choice")). That crate passes on this commit.
 

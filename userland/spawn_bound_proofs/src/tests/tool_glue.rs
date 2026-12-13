@@ -46,10 +46,13 @@ fn only_init_s_self_test_takes_the_kernel_run() {
     assert!(run.contains(gated), "the kernel run exists only in a self-test build");
     let syscall = include_str!("../../../../src/syscall/microkernel/tool_run.rs");
     assert!(syscall.contains("tool_capsules::run_named(") && !syscall.contains("for_kernel"));
+    let selftest = include_str!("../../../../src/userspace/init/tool_selftest.rs");
+    assert_eq!(selftest.matches("run_embedded_for_kernel(service, argv)").count(), 1);
+    assert_eq!(selftest.matches("run_embedded_for_kernel").count(), 1, "the self-test only");
     let init = include_str!("../../../../src/userspace/init/entry.rs");
-    let selftest =
-        init.split("#[cfg(feature = \"nonos-tool-selftest\")]\nfn run_tool_selftest()").nth(1);
-    let body = selftest.expect("init's self-test").split("\n}\n").next().unwrap();
-    assert!(body.contains("run_embedded_for_kernel(service, argv)"));
-    assert_eq!(init.matches("run_embedded_for_kernel").count(), 1, "init calls it there only");
+    assert!(!init.contains("run_embedded_for_kernel"), "init calls it in tool_selftest.rs only");
+    let gated = "#[cfg(feature = \"nonos-tool-selftest\")]\nfn run_tool_selftest() {\n    super::tool_selftest::run();\n}";
+    assert!(init.contains(gated), "the self-test runs only in a self-test build");
+    let root = include_str!("../../../../src/userspace/init/mod.rs");
+    assert!(root.contains("#[cfg(feature = \"nonos-tool-selftest\")]\nmod tool_selftest;"));
 }

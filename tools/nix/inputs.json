@@ -12617,7 +12617,7 @@
    "src/userspace/capsule_text_editor/spawn.rs",
    "src/userspace/capsule_video_player/spawn.rs",
    "src/userspace/capsule_wallet_nonos/spawn.rs",
-   "src/userspace/init/entry.rs",
+   "src/userspace/init",
    "src/userspace/tool_capsules/apps.rs",
    "src/userspace/tool_capsules/bound.rs",
    "src/userspace/tool_capsules/first_party.rs",
