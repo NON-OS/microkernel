@@ -47,13 +47,13 @@ decide no verdict.
 
 ## A2. The exclusive create of the run
 
-**The library learns the root. Not trust path.** A tool start gives an
+**The library learns the root. Not trust path. Built.** A tool start gives an
 argument vector and no start header
 ([`spec.rs:114`](../src/userspace/tool_capsules/spec.rs#L114 "tool_words")),
 so the runner has no working directory to learn its root from. The C
-library ([`crt1.c:81`](../userland/nonos_musl/overlay/crt/crt1.c#L81 "cwd="))
+library ([`crt1.c:83`](../userland/nonos_musl/overlay/crt/crt1.c#L83 "cwd="))
 and the Rust std PAL
-([`nonos.rs:59`](../toolchain/nonos-std/sys/args/nonos.rs#L59 "cwd="))
+([`nonos.rs:80`](../toolchain/nonos-std/sys/args/nonos.rs#L80 "cwd="))
 gain one start rule: when the header names no `cwd=` and `MkCapCheck` says
 the process holds IPC, ask `MkFileRoot` of the own pid
 ([`file_root.rs:37`](../src/syscall/microkernel/process/file_root.rs#L37 "sys_file_root"),
@@ -61,11 +61,17 @@ IPC by [`syscalls.toml:806`](../abi/syscalls.toml#L806 "desc.MFRT")), and
 take a root it answers as the working directory. No root, or any error,
 leaves `/`, as today. It is the answer vfs already asks for each request
 ([`root_ask.rs:67`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L67 "mk_file_root")).
+Built in C as
+[`crt1.c:99`](../userland/nonos_musl/overlay/crt/crt1.c#L99 "start_root") and
+[`start_root.h:16`](../userland/nonos_musl/overlay/crt/start_root.h#L16 "start_root"),
+and in Rust as
+[`nonos.rs:96`](../toolchain/nonos-std/sys/args/nonos.rs#L96 "start_dir") and
+[`start_dir.rs:36`](../toolchain/nonos-std/sys/pal/nonos/start_dir.rs#L36 "start_dir").
 
 **A tool start refuses a start header. TRUST PATH. Built.** Both
 libraries read a first word equal to the header as one
-([`crt1.c:77`](../userland/nonos_musl/overlay/crt/crt1.c#L77 "HEADER"),
-[`nonos.rs:56`](../toolchain/nonos-std/sys/args/nonos.rs#L56 "HEADER")),
+([`crt1.c:79`](../userland/nonos_musl/overlay/crt/crt1.c#L79 "HEADER"),
+[`nonos.rs:76`](../toolchain/nonos-std/sys/args/nonos.rs#L76 "HEADER")),
 so a caller could set the `cwd=` and `env=` of a tool. Both tool start
 paths take their words from
 [`tool_words`](../src/userspace/tool_capsules/tool_argv.rs#L30 "tool_words"):
@@ -122,8 +128,11 @@ whose create fails the same way. The pack goes under `<run>/tool/`.
 - Built: `spawn_bound_proofs` `tests/tool_argv.rs`, the header, `\0` or
   `\0\0` then the header refused, a normal vector and an empty blob as
   before; `tests/tool_argv_glue.rs`, the words taken from `tool_words`.
-- Fake `crt_tests.c` and `std_pal_proofs`: a rooted start with no `cwd=`
-  starts in its root; a `cwd=` wins; with no IPC, no `MkFileRoot`.
-- All fail on main. Reverts caught: `create_dir_all`; no removal at the
+- Built: fake `crt_root_tests.c` and `std_pal_proofs` `start_dir_tests.rs`:
+  a rooted start with no `cwd=` starts in its root; a `cwd=` wins; with no
+  IPC, no `MkFileRoot`; a failed answer changes nothing. A `cwd=` that
+  wins and no `MkFileRoot` without IPC already hold on main, which never
+  asks: those tests fail only under their reverts.
+- The rest fail on main. Reverts caught: `create_dir_all`; no removal at the
   end; `resume` back; no IPC test; `tool_words` not called and a raw
   first-byte test (both run). The guest job is on the child page.

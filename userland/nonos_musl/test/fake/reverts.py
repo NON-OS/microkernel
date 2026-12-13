@@ -22,6 +22,7 @@ from reverts_opath import OPATH
 from reverts_vectored import VECTORED
 from reverts_stack import STACK
 from reverts_statx import STATX_FIXES
+from reverts_crt import CRT_REVERTS
 
 FD = "src/nonos/fd.c"
 FDH = "src/nonos/fd.h"
@@ -41,9 +42,6 @@ EPCALLS = "src/nonos/epoll_calls.c"
 EPWAIT = "src/nonos/epoll_wait.c"
 HINTS = "src/nonos/hints.c"
 SYSINFO = "src/nonos/sysinfo.c"
-CRT = "crt/crt1.c"
-CRT_ARGS = "crt/start_args.h"
-CRT_HWCAP = "crt/start_hwcap.h"
 
 # name: (test, binary, [(file, fixed text, text before the fix)])
 REVERTS = {
@@ -466,27 +464,6 @@ REVERTS = {
     "write-largest": ("write_past_largest", "tests", [
         (FD, "\t\tif (r == -ENOSPC) {", "\t\tif (0) {"),
     ]),
-    "c1": ("c1_args_grew", "crt_tests", [
-        (CRT_ARGS, "\tif (n < 0 || n > cap - 1) n = 0;", "\tif (n < 0) n = 0;"),
-    ]),
-    "c2": ("c2_full_argv", "crt_tests", [
-        (CRT_ARGS, "\tif (need > ARGS_INLINE - 1) {", "\tif (need > ARGS_INLINE) {"),
-        (CRT_ARGS, "(long)buf, cap - 1,", "(long)buf, cap,"),
-        (CRT_ARGS, "\tif (n < 0 || n > cap - 1) n = 0;", "\tif (n < 0) n = 0;"),
-        (CRT_ARGS, "\tbuf[n] = 0;\n", ""),
-    ]),
-    "c3": ("c3_many_args", "crt_tests", [
-        (CRT, "#define MAX_SLOTS 2049", "#define MAX_SLOTS 1024"),
-    ]),
-    "c4": ("c4_program_headers", "crt_tests", [
-        (CRT, "\tif (&__ehdr_start) {", "\tif (0) {"),
-    ]),
-    "c5": ("c5_hwcap", "crt_tests", [
-        (CRT, "\t*p++ = AT_HWCAP;  *p++ = (long)hwcap;\n", ""),
-    ]),
-    "c5-digits": ("c5_hwcap", "crt_tests", [
-        (CRT_HWCAP, "\t\tif (d < 0) return;\n", ""),
-    ]),
     "epoll-dispatch": ("zig_calls_routed", "sys_tests", [
         (SYS, "\t__nonos_epoll_syscall, __nonos_event_syscall,", "\t__nonos_event_syscall,"),
     ]),
@@ -608,7 +585,7 @@ TSAN = {
     ]),
 }
 REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | MEMLOCK | OPATH | VECTORED
-REVERTS |= STACK | STATX_FIXES
+REVERTS |= STACK | STATX_FIXES | CRT_REVERTS
 TSAN |= WAITV_TSAN | MAP_FIXED_TSAN
 
 

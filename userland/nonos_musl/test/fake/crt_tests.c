@@ -94,6 +94,7 @@ static int c4_program_headers(void)
 }
 
 int c5_hwcap(void);
+int c6_rooted_start(void), c7_cwd_wins(void), c8_no_ipc_no_ask(void), c9_root_failure(void);
 
 static const struct { const char *name; int (*fn)(void); } tests[] = {
 	{ "c1_args_grew", c1_args_grew },
@@ -101,6 +102,10 @@ static const struct { const char *name; int (*fn)(void); } tests[] = {
 	{ "c3_many_args", c3_many_args },
 	{ "c4_program_headers", c4_program_headers },
 	{ "c5_hwcap", c5_hwcap },
+	{ "c6_rooted_start", c6_rooted_start },
+	{ "c7_cwd_wins", c7_cwd_wins },
+	{ "c8_no_ipc_no_ask", c8_no_ipc_no_ask },
+	{ "c9_root_failure", c9_root_failure },
 	{ 0, 0 },
 };
 

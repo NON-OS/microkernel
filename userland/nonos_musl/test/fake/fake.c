@@ -17,6 +17,7 @@
 #include <sys/syscall.h>
 #include "fake.h"
 #include "fake_mem.h"
+#include "fake_root.h"
 
 #define VFS_MAGIC 0x4E4F5646u
 #define SK_MAGIC 0x4E534B54u
@@ -100,9 +101,7 @@ void fake_reset(void)
 	fake_names = 0;
 	fake_nnames = 0;
 	fake_list_calls = 0;
-	fake_spawn_cap = 0;
-	fake_spawn_routes = 0;
-	fake_store_replaces = 0;
+	fake_spawn_cap = fake_spawn_routes = fake_store_replaces = 0;
 	fake_max_file = 0;
 	fake_renames = fake_unlinks = 0;
 	sk_reset();
@@ -847,7 +846,8 @@ static long fake_procstat(uint64_t *h, long max)
 
 long __nonos_trap(long n, long a, long b, long c, long d, long e, long f)
 {
-	(void)f;
+	long hooked;
+	if (fake_kernel_hook && fake_kernel_hook(n, a, b, c, &hooked)) return hooked;
 	if (n == MK_CAP_CHECK || n == MK_PROC_SPAWN || n == MK_PROC_INPUT || n == MK_PROC_OUTPUT
 	    || n == MK_PID_ALIVE || n == MK_WAIT) {
 		pthread_mutex_lock(&con_m);

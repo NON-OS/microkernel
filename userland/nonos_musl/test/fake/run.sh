@@ -48,7 +48,7 @@ build() { # SRC-OVERLAY OUT-DIR
 	"$CC" "${CF[@]}" "${SYS[@]}" -lpthread -o "$2/sys_tests"
 	"$CC" "${CF[@]}" -I"$here/sys_include" "$1/src/nonos/cancel_async.c" "$here/cancel_async_tests.c" -lpthread -o "$2/async_tests"
 	"$CC" "${CF[@]}" -D__libc_start_main=fake_libc_start_main "$1/crt/crt1.c" \
-		"$here/fake.c" "$here/fake_futex.c" "$here/fake_mem.c" "$here/crt_tests.c" "$here/crt_hwcap_tests.c" -lpthread -o "$2/crt_tests"
+		"$here/fake.c" "$here/fake_futex.c" "$here/fake_mem.c" "$here/crt_tests.c" "$here/crt_hwcap_tests.c" "$here/fake_root.c" "$here/crt_root_tests.c" -lpthread -o "$2/crt_tests"
 }
 
 fails=0
