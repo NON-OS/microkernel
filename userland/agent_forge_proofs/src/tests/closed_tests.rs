@@ -17,7 +17,8 @@
 //! A written Python function that returns from inside the with block of a
 //! resource a thread it started still uses is named to the next attempt;
 //! a with block that starts no thread, a return in a function defined in
-//! the block, and files that are not Python say nothing.
+//! the block, and files that are not Python say nothing. A socket server
+//! that takes each recv as one message is told the stream is read by line.
 
 use agent_forge::forge::{closed, red, Applied};
 use agent_forge::tree::Change;
@@ -70,4 +71,29 @@ fn a_block_that_starts_no_thread_or_returns_from_a_function_inside_is_fine() {
         return a\n";
     assert_eq!(closed(&[file("src/a.py", read), file("src/b.py", inner)]), "");
     assert_eq!(closed(&[file("src/c.py", other), file("src/d.sh", SHORTENER)]), "");
+}
+
+/// What 47-calc-rpc wrote in attempt six of a later run, cut down.
+const RECV: &str = "def handle(conn):\n    # data = conn.recv(9)\n    while True:\n        \
+    data = conn.recv(1024).decode().strip()\n        request = json.loads(data)\n";
+
+#[test]
+fn a_socket_read_as_one_message_a_recv_is_told_to_read_by_line() {
+    let told = |p: &str, t: &str, r: &str| red(&[file(p, t)], &Applied::default(), "", r, None);
+    let said = "In src/calcrpc/server.py, line 4, `data = conn.recv(1024).decode().strip()` \
+        takes what one recv gave as one message";
+    for r in
+        ["E   TimeoutError: timed out\n", "E   json.decoder.JSONDecodeError: Extra data: line 2\n"]
+    {
+        assert!(told("src/calcrpc/server.py", RECV, r).contains(said), "{r}");
+    }
+    let timed = "E   TimeoutError: timed out\n";
+    assert!(!told("src/calcrpc/server.py", RECV, "E   assert 1 == 2\n").contains("one recv"));
+    assert!(!told("src/calcrpc/server.js", RECV, timed).contains("one recv"), "not Python");
+    for by in ["makefile(", "readline(", "split('\\n'", "split(b'\\n'", "split(\"\\n\""] {
+        let read = format!("{RECV}    f = {by}\n");
+        assert!(!told("src/calcrpc/server.py", &read, timed).contains("one recv"), "{by}");
+    }
+    let none = RECV.replace("conn.recv(", "conn.get(");
+    assert!(!told("src/calcrpc/server.py", &none, timed).contains("one recv"), "no recv");
 }
