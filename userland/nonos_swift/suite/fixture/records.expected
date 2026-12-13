@@ -1,0 +1,22 @@
+SKIP left.swift: it requires OS=macosx, which the build does not meet
+RUN 0 both.swift
+PASS both.swift
+RUN 1 code.swift
+FAIL code.swift (exit 3)
+RUN 2 missing.swift
+FAIL missing.swift (CHECK C not met: y)
+RUN 3 not_seen.swift
+FAIL not_seen.swift (CHECK-NOT text found: bad)
+RUN 4 ends.swift
+CRASH ends.swift (it ended the process or was stopped)
+RUN 5 same.swift
+PASS same.swift
+RUN 6 next.swift
+FAIL next.swift (CHECK N not met: b)
+RUN 7 empty.swift
+FAIL empty.swift (CHECK E not met: )
+RUN 8 on_line.swift
+FAIL on_line.swift (CHECK S not met: b)
+RUN 9 not_after.swift
+FAIL not_after.swift (CHECK-NOT text found: bad)
+SUMMARY total 11 pass 2 fail 7 crash 1 timeout 0 skip 1

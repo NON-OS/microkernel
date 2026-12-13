@@ -103,4 +103,6 @@ pub(crate) const DEV_APPS: &[(&str, &str)] = &[
     ("tool.elixir-test", "systems.nonos.tool.elixir-test"),
     #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-r-test"))]
     ("tool.r-test", "systems.nonos.tool.r-test"),
+    #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-swift-embedded-test"))]
+    ("tool.swift-embedded-test", "systems.nonos.tool.swift-embedded-test"),
 ];

@@ -871,6 +871,8 @@ let
     # haskell-test, GHC programs, and r-test, R, both of the NONOS C library.
     haskell-test = import ./haskell-test.nix { inherit pkgs pins src linuxBuiltins; };
     r-test = import ./r-test.nix { inherit pkgs lib pins src linuxBuiltins llvmProjectTarball; };
+    # swift-embedded-test, Embedded Swift of the NONOS C library.
+    swift-embedded-test = import ./swift-embedded-test.nix { inherit pkgs lib pins src linuxBuiltins; };
     java-test = import ./java-test.nix { inherit pkgs pins src linuxBuiltins llvmProjectTarball phpZlibTarball; };
     inherit (beamTest) erlang-test elixir-test;
     cc-test = ccTest;

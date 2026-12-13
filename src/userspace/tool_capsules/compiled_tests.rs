@@ -37,5 +37,17 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             "r-test",
             super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
         ),
+        // swift-embedded-test, Embedded Swift tests on the NONOS C library
+        // (userland/capsule_swift_embedded_test).
+        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-swift-embedded-test"))]
+        tool_capsule!(
+            "tool.swift-embedded-test",
+            5276,
+            "endpoint.tool.swift-embedded-test.reply",
+            5277,
+            "../../../target/upstream-swift-embedded-test/bin/swift-embedded-test",
+            "swift-embedded-test",
+            super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
+        ),
     ]);
 }

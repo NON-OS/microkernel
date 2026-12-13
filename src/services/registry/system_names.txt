@@ -358,6 +358,7 @@ endpoint.tool.rustc-test.reply
 endpoint.tool.go-std.reply
 endpoint.tool.haskell-test.reply
 endpoint.tool.r-test.reply
+endpoint.tool.swift-embedded-test.reply
 endpoint.tool.elixir-test.reply
 endpoint.toolkit.reply
 endpoint.user_files.reply
@@ -451,6 +452,7 @@ tool.rustc-test
 tool.go-std
 tool.haskell-test
 tool.r-test
+tool.swift-embedded-test
 tool.elixir-test
 toolkit
 user_files

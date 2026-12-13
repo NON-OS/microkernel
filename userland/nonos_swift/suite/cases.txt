@@ -1,0 +1,144 @@
+# The cases of swift-embedded-test (tools/nonos_swift/select.py made this list):
+#   run NAME[#K]       a test of test/embedded (its build K), a module of the program
+#   skip NAME REASON   a test swift-embedded-test leaves out, with the reason
+run array-builtins-exec.swift
+run array-to-pointer.swift
+run arrays-enums.swift
+run arrays.swift
+run class-func.swift
+run classes-arrays.swift
+skip classes-multi-module.swift a RUN line the build does not take: split-file
+run classes-optional.swift
+run classes-stack-promotion.swift
+run classes.swift
+run closures-heap.swift
+skip collection-difference.swift it requires OS=macosx, which the build does not meet
+run collection.swift
+skip compeval-print.swift a frontend RUN line that does not compile the test to an object
+skip compeval-print2.swift a frontend RUN line that does not compile the test to an object
+skip concurrency-actors.swift it requires OS=macosx, which the build does not meet
+skip concurrency-async-let.swift it requires OS=macosx, which the build does not meet
+skip concurrency-continuations.swift it requires OS=macosx, which the build does not meet
+skip concurrency-currenttask.swift it requires OS=macosx, which the build does not meet
+skip concurrency-deleted-method.swift it requires OS=macosx, which the build does not meet
+skip concurrency-discardingtaskgroup.swift it requires OS=macosx, which the build does not meet
+skip concurrency-leaks.swift it requires OS=macosx, which the build does not meet
+skip concurrency-modules.swift it requires OS=macosx, which the build does not meet
+skip concurrency-simple.swift it requires OS=macosx, which the build does not meet
+skip concurrency-stream.swift it requires OS=macosx, which the build does not meet
+skip concurrency-taskgroup.swift it requires OS=macosx, which the build does not meet
+skip concurrency-typed-throws.swift it requires OS=macosx, which the build does not meet
+skip custom-executor.swift it requires OS=macosx, which the build does not meet
+run custom-print.swift
+skip darwin-bridging-header.swift it requires VENDOR=apple, which the build does not meet
+skip darwin.swift it requires VENDOR=apple, which the build does not meet
+run deinit-release.swift
+run deinit-release2.swift
+skip dependencies-concurrency-custom-executor.swift it requires OS=macosx, which the build does not meet
+skip dependencies-concurrency-custom-executor2.swift it requires swift_stdlib_no_asserts, which the build does not meet
+skip dependencies-concurrency.swift it requires OS=macosx, which the build does not meet
+skip dependencies-no-allocations.swift a RUN line the build does not take: grep
+skip dependencies-print.swift a RUN line the build does not take: grep
+skip dependencies-random.swift it requires rdar121923818, which the build does not meet
+skip dependencies.swift a RUN line the build does not take: grep
+run deserialize-vtables.swift#1
+run deserialize-vtables.swift#2
+run deserialize-vtables.swift#3
+skip dict-init.swift it requires OS=macosx, which the build does not meet
+skip dictionary-runtime.swift it requires OS=macosx, which the build does not meet
+run existential-class-bound1.swift#1
+run existential-class-bound1.swift#2
+run existential-class-bound1.swift#3
+run existential-class-bound2.swift
+run existential-class-bound3.swift
+run existential-class-bound4.swift
+run existential-class-bound6.swift#1
+run existential-class-bound6.swift#2
+run existential-class-bound6.swift#3
+run existential-class-bound9.swift#1
+run existential-class-bound9.swift#2
+run existential-class-bound9.swift#3
+skip floatingpoint.swift a flag the build does not take: -lto=llvm-full
+run generic-classes-debuginfo.swift#1
+run generic-classes-debuginfo.swift#2
+run generic-classes.swift#1
+run generic-classes.swift#2
+run generic-classes2.swift#1
+run generic-classes2.swift#2
+run hello.swift
+skip import-vtables.swift a RUN line the build does not take: %{python}
+run init-failable-generic.swift
+run init-failable.swift
+run init-throwing.swift
+run keypaths.swift#1
+run keypaths.swift#2
+run keypaths2.swift#1
+run keypaths2.swift#2
+run keypaths3.swift#1
+run keypaths3.swift#2
+run lazy-collections.swift
+skip linkage-mergeable-dead-strip.swift a flag the build does not take: -module-name
+skip linkage-mergeable.swift a RUN line the build does not take: %{python}
+skip linkage-mergeable2.swift a RUN line the build does not take: %{python}
+skip linkage-mergeable3.swift a RUN line the build does not take: %{python}
+skip linkage-mergeable4.swift a RUN line the build does not take: %{python}
+skip lto-multiple-object-files.swift it requires OS=macosx, which the build does not meet
+skip lto.swift it requires OS=macosx, which the build does not meet
+run managed-buffer2.swift#1
+run managed-buffer2.swift#2
+run managed-buffer2.swift#3
+run metatype-type-hint.swift#1
+run metatype-type-hint.swift#2
+run metatype-type-hint.swift#3
+skip metatype-type-hint2.swift a RUN line the build does not take: %{python}
+skip modules-class-bound-existential.swift a RUN line the build does not take: %{python}
+skip modules-classes.swift a RUN line the build does not take: %{python}
+skip modules-empty-object.swift a RUN line the build does not take: split-file
+skip modules-globals-exec.swift a RUN line the build does not take: %{python}
+skip modules-print-exec.swift a RUN line the build does not take: %{python}
+skip modules-subclasses.swift a RUN line the build does not take: %{python}
+skip modules-used.swift it requires OS=macosx, which the build does not meet
+skip modules-used2.swift it defines a C symbol by name, which another case may define
+run non-copyable-deinit.swift
+run once-dependent.swift
+skip once-multithreaded.swift a RUN line the build does not take: %{python}
+skip once.swift a flag the build does not take: -lto=llvm-full
+run optionset.swift#1
+run optionset.swift#2
+skip refcounting-leak.swift it requires OS=macosx, which the build does not meet
+run runtime-release.swift#1
+run runtime-release.swift#2
+run runtime-release.swift#3
+run runtime.swift#1
+run runtime.swift#2
+run runtime.swift#3
+skip sensitive.swift it requires swift_feature_Sensitive, which the build does not meet
+skip set-runtime.swift it requires OS=macosx, which the build does not meet
+run simd.swift
+skip specialize-attrs.swift it requires OS=macosx, which the build does not meet
+skip specialize-attrs2.swift it requires OS=macosx, which the build does not meet
+skip static-object.swift it requires swift_stdlib_no_asserts, which the build does not meet
+run static-string-interpolation.swift
+run stdlib-parsing.swift
+run stdlib-strings-append.swift
+skip stdlib-strings-datatables.swift it requires OS=macosx, which the build does not meet
+run stdlib-strings-interpolation.swift
+run stdlib-strings-interpolation2.swift
+run stdlib-strings-osize.swift
+run stdlib-strings-print.swift
+skip stdlib-strings-unicode.swift it requires OS=macosx, which the build does not meet
+run string-interpolation-types.swift
+skip string-switch.swift it requires OS=macosx, which the build does not meet
+skip string-switch2.swift it requires swift_stdlib_no_asserts, which the build does not meet
+run string-to-pointer.swift
+skip synchronization.swift it requires synchronization, which the build does not meet
+run throw-typed.swift#1
+run throw-typed.swift#2
+run throw-typed.swift#3
+skip traps-fatalerror-exec.swift it requires swift_test_mode_optimize_none, which the build does not meet
+skip traps-fatalerror-exec2.swift it requires swift_test_mode_optimize_none, which the build does not meet
+skip traps-precondition-exec.swift it requires swift_test_mode_optimize_none, which the build does not meet
+skip traps-preconditionfailure-exec.swift it requires swift_test_mode_optimize_none, which the build does not meet
+skip traps-unique.swift a frontend RUN line that does not compile the test to an object
+skip volatile-exec.swift it requires volatile, which the build does not meet
+skip without-actually-escaping.swift it requires swift_test_mode_optimize_none, which the build does not meet

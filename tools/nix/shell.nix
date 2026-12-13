@@ -102,6 +102,13 @@ pkgs.mkShell {
   NONOS_FLANG = "${pins.llvm.flang-unwrapped}/bin/flang";
   NONOS_FLANG_RT_SRC = "${pins.llvm.flang-rt.src}";
   NONOS_FLANG_RT_HOST = "${pins.llvm.flang-rt}/lib/clang/${lib.versions.major pins.llvm.flang-rt.version}/lib/x86_64-unknown-linux-gnu";
+  # Embedded Swift (userland/nonos_swift/swift.sh): the swift-frontend of
+  # flake.lock, never one found on PATH, the lib/swift of its embedded
+  # standard library and the Swift source of the same release, whose
+  # test/embedded swift-embedded-test carries.
+  NONOS_SWIFT_FRONTEND = "${pins.swift.swiftc}/bin/swift-frontend";
+  NONOS_SWIFT_RESOURCE = "${pins.swift.stdlib.dev}/lib/swift";
+  NONOS_SWIFT_SRC = "${pins.swift.swiftc.src}";
   # The Go guests' toolchain, as a path: Guests.mk names it as a prerequisite.
   NONOS_GO = "${pins.go}/bin/go";
   OVMF = "${firmware}/edk2-x86_64-code.fd";

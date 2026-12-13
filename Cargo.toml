@@ -198,6 +198,10 @@ nonos-capsule-elixir-test       = []
 # r-test, R and its regression tests on the NONOS C library (userland/capsule_r_test),
 # as a tool: a development image alone, with nonos-dev-attest.
 nonos-capsule-r-test            = []
+# swift-embedded-test, Embedded Swift tests on the NONOS C library
+# (userland/capsule_swift_embedded_test), as a tool: a development image alone,
+# with nonos-dev-attest.
+nonos-capsule-swift-embedded-test = []
 # nonos.shield: the NOX Shield wallet service the wallet window calls.
 nonos-capsule-shield            = []
 # Test 5, the pinned wallet vectors proved on the machine: development images

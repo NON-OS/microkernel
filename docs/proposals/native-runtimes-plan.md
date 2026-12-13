@@ -1,8 +1,9 @@
 # Plan: native runtimes for R, Swift, Dart, .NET and Julia
 
-Status: plan. Nothing on these pages is built. They are for someone
-choosing the next language port of NONOS, and for a reviewer checking why
-the ports come in this order and which of them touch the trust path.
+Status: plan. R and the first Swift unit are built, the rest is not. These
+pages are for someone choosing the next language port of NONOS, and for a
+reviewer checking why the ports come in this order and which of them touch
+the trust path.
 
 ## What counts as native
 
@@ -45,8 +46,8 @@ test capsule, its steps file, its compare suite and a Linux reference.
 R is first because it needs no JIT, no signal between threads and no
 change of the kernel: its gaps are the dynamic loader and a Fortran
 compiler, both answered on the build machine. Swift is second because its
-runtime writes no code at run time and its compiler is in the binary cache
-of a nixpkgs unstable tree (read again at the pinned revision in S1). Dart and .NET need their runtimes built from
+runtime writes no code at run time and its compiler, Swift 6.2.4, is in the
+binary cache of the nixpkgs of `flake.lock`. Dart and .NET need their runtimes built from
 sources that no tarball holds whole, and .NET also needs threads stopped
 by a signal. Julia cannot run without code written at run time.
 

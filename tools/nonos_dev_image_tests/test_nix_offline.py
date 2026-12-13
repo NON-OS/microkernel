@@ -26,7 +26,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 RECIPES = ("tools/nix/capsules.nix", "tools/nix/java-test.nix",
-           "tools/nix/haskell-test.nix", "tools/nix/beam-test.nix", "tools/nix/r-test.nix")
+           "tools/nix/haskell-test.nix", "tools/nix/beam-test.nix", "tools/nix/r-test.nix",
+           "tools/nix/swift-embedded-test.nix")
 RUN = re.compile(r"\bbash (userland/\S+\.sh)")
 CALLS = re.compile(r'bash "\$ROOT/(userland/[^"]+\.sh)"')
 DIRECT = re.compile(r'^\s*"\$\{?HERE\}?/[^"]+\.sh"', re.M)

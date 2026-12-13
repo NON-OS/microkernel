@@ -77,6 +77,10 @@ userland/capsule_php_test riscv64-nonos-user
     PHP and its tests are linked against the NONOS C library (userland/nonos_musl), whose
     system-call overlay carries x86_64 and aarch64 (userland/nonos_php/build.sh names those
     two). It waits on the same riscv64 port of that overlay as libc-test.
+userland/capsule_swift_embedded_test aarch64-nonos-user,riscv64-nonos-user
+    Embedded Swift of userland/nonos_swift is built for the x86_64 NONOS C library alone:
+    aarch64 is the second unit of its route (docs/proposals/native-runtimes-swift.md), and
+    riscv64 also waits on the riscv64 port of the C library overlay.
 userland/capsule_r_test aarch64-nonos-user,riscv64-nonos-user
     R of userland/nonos_r is built for the x86_64 NONOS C library alone: flang-rt and R for
     aarch64 are the second unit of its route (docs/proposals/native-runtimes-r.md), and
