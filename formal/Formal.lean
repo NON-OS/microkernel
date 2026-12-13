@@ -68,6 +68,7 @@ import Formal.Agent.BoxRules
 import Formal.Receipt.Chain
 import Formal.Receipt.ChainRules
 import Formal.Receipt.ChainBind
+import Formal.Review.Frame
 import Formal.Cap.FileRoot
 import Formal.Cap.RelocPlace
 import Formal.Cap.Quota

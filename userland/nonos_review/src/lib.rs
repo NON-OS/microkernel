@@ -25,6 +25,7 @@
 extern crate alloc;
 
 mod consts;
+mod frame;
 mod hidden;
 mod read;
 mod record;
@@ -35,6 +36,7 @@ mod words;
 
 pub use consts::WRITTEN_BEFORE;
 pub use consts::{HEAD_LEN, LISTING_MAX, MAGIC, MAX_LEN, SIGN_DOMAIN, SIG_LEN, TEXT_MAX, VERSION};
+pub use frame::{frame, Frame};
 pub use hidden::{COMBINING, REFUSED};
 pub use read::read;
 pub use record::Review;

@@ -95,6 +95,7 @@ the inputs it runs; it is a test, not a proof.
 | `Formal/Receipt/Chain/Prefix.lean` | 1 | model | `chain.rs`, `frame.rs`, `read.rs`, ... | the code computes what the model does; checked by the differential (a test) (`scripts/receipt_diff.sh`) |
 | `Formal/Receipt/ChainBind.lean` | 3 | model | `chain.rs`, `frame.rs`, `read.rs`, ... | the code computes what the model does; checked by the differential (a test) (`scripts/receipt_diff.sh`) |
 | `Formal/Receipt/ChainRules.lean` | 4 | model | `chain.rs`, `frame.rs`, `read.rs`, ... | the code computes what the model does; checked by the differential (a test) (`scripts/receipt_diff.sh`) |
+| `Formal/Review/Frame.lean` | 4 | model | `frame.rs`, `read.rs`, `userland/nonos_review/src/frame.rs` | the code computes what the model does; checked by the differential (a test) (`scripts/review_diff.sh`) |
 | `Formal/Stark/Hybrid.lean` | 2 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Stark/IndexBias.lean` | 4 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Stark/Soundness.lean` | 8 | model | `src/rounds.rs`, `stark8/src/stark/caps.rs` | the code computes what the model does; assumed, not checked |

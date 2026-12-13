@@ -3454,6 +3454,82 @@
   ]
  },
  {
+  "theorem": "Formal.Review.frame_spec",
+  "file": "Formal/Review/Frame.lean",
+  "tier": "model",
+  "code": [
+   "frame.rs",
+   "read.rs",
+   "userland/nonos_review/src/frame.rs"
+  ],
+  "differential": "scripts/review_diff.sh",
+  "hypotheses": [
+   "Bytes",
+   "PartsOk"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Review.frame_of",
+  "file": "Formal/Review/Frame.lean",
+  "tier": "model",
+  "code": [
+   "frame.rs",
+   "read.rs",
+   "userland/nonos_review/src/frame.rs"
+  ],
+  "differential": "scripts/review_diff.sh",
+  "hypotheses": [
+   "PartsOk"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Review.frame_inj",
+  "file": "Formal/Review/Frame.lean",
+  "tier": "model",
+  "code": [
+   "frame.rs",
+   "read.rs",
+   "userland/nonos_review/src/frame.rs"
+  ],
+  "differential": "scripts/review_diff.sh",
+  "hypotheses": [
+   "Bytes"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Review.frame_len",
+  "file": "Formal/Review/Frame.lean",
+  "tier": "model",
+  "code": [
+   "frame.rs",
+   "read.rs",
+   "userland/nonos_review/src/frame.rs"
+  ],
+  "differential": "scripts/review_diff.sh",
+  "hypotheses": [
+   "Bytes"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
   "theorem": "Formal.Receipt.step_inj",
   "file": "Formal/Receipt/ChainBind.lean",
   "tier": "model",

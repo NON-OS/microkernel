@@ -238,6 +238,10 @@ import Formal
 #print axioms Formal.Receipt.tail_free
 #print axioms Formal.Receipt.tail_chain
 #print axioms Formal.Receipt.split_cut
+#print axioms Formal.Review.frame_spec
+#print axioms Formal.Review.frame_of
+#print axioms Formal.Review.frame_inj
+#print axioms Formal.Review.frame_len
 #print axioms Formal.Receipt.step_inj
 #print axioms Formal.Receipt.chain_binds
 #print axioms Formal.Receipt.a_receipt_frames
