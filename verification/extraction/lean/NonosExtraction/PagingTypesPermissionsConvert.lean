@@ -349,7 +349,7 @@ def memory.paging.constants.permissions.PERM_READ : Result Std.U32 :=
   1#u32 <<< 0#i32
 
 /-- [nonos_x_paging_types_permissions_convert::memory::paging::types::permissions::convert::{nonos_x_paging_types_permissions_convert::memory::paging::types::permissions::flags::PagePermissions}::kernel_ro]:
-    Source: 'src/memory/paging/types/permissions/../../../../../../../../../src/memory/paging/types/permissions/convert.rs', lines 49:4-51:5
+    Source: 'src/memory/paging/types/permissions/../../../../../../../../../src/memory/paging/types/permissions/convert.rs', lines 66:4-68:5
     Visibility: public -/
 def memory.paging.types.permissions.convert.PagePermissions.kernel_ro
   : Result memory.paging.types.permissions.flags.PagePermissions := do
@@ -364,7 +364,7 @@ def pagepermissions_kernel_ro
   memory.paging.types.permissions.convert.PagePermissions.kernel_ro
 
 /-- [nonos_x_paging_types_permissions_convert::memory::paging::types::permissions::convert::{nonos_x_paging_types_permissions_convert::memory::paging::types::permissions::flags::PagePermissions}::kernel_rw]:
-    Source: 'src/memory/paging/types/permissions/../../../../../../../../../src/memory/paging/types/permissions/convert.rs', lines 52:4-54:5
+    Source: 'src/memory/paging/types/permissions/../../../../../../../../../src/memory/paging/types/permissions/convert.rs', lines 69:4-71:5
     Visibility: public -/
 def memory.paging.types.permissions.convert.PagePermissions.kernel_rw
   : Result memory.paging.types.permissions.flags.PagePermissions := do
@@ -381,7 +381,7 @@ def pagepermissions_kernel_rw
   memory.paging.types.permissions.convert.PagePermissions.kernel_rw
 
 /-- [nonos_x_paging_types_permissions_convert::memory::paging::types::permissions::convert::{nonos_x_paging_types_permissions_convert::memory::paging::types::permissions::flags::PagePermissions}::kernel_rx]:
-    Source: 'src/memory/paging/types/permissions/../../../../../../../../../src/memory/paging/types/permissions/convert.rs', lines 55:4-57:5
+    Source: 'src/memory/paging/types/permissions/../../../../../../../../../src/memory/paging/types/permissions/convert.rs', lines 72:4-74:5
     Visibility: public -/
 def memory.paging.types.permissions.convert.PagePermissions.kernel_rx
   : Result memory.paging.types.permissions.flags.PagePermissions := do
@@ -398,7 +398,7 @@ def pagepermissions_kernel_rx
   memory.paging.types.permissions.convert.PagePermissions.kernel_rx
 
 /-- [nonos_x_paging_types_permissions_convert::memory::paging::types::permissions::convert::{nonos_x_paging_types_permissions_convert::memory::paging::types::permissions::flags::PagePermissions}::user_ro]:
-    Source: 'src/memory/paging/types/permissions/../../../../../../../../../src/memory/paging/types/permissions/convert.rs', lines 58:4-60:5
+    Source: 'src/memory/paging/types/permissions/../../../../../../../../../src/memory/paging/types/permissions/convert.rs', lines 75:4-77:5
     Visibility: public -/
 def memory.paging.types.permissions.convert.PagePermissions.user_ro
   : Result memory.paging.types.permissions.flags.PagePermissions := do
@@ -415,7 +415,7 @@ def pagepermissions_user_ro
   memory.paging.types.permissions.convert.PagePermissions.user_ro
 
 /-- [nonos_x_paging_types_permissions_convert::memory::paging::types::permissions::convert::{nonos_x_paging_types_permissions_convert::memory::paging::types::permissions::flags::PagePermissions}::user_rw]:
-    Source: 'src/memory/paging/types/permissions/../../../../../../../../../src/memory/paging/types/permissions/convert.rs', lines 61:4-63:5
+    Source: 'src/memory/paging/types/permissions/../../../../../../../../../src/memory/paging/types/permissions/convert.rs', lines 78:4-80:5
     Visibility: public -/
 def memory.paging.types.permissions.convert.PagePermissions.user_rw
   : Result memory.paging.types.permissions.flags.PagePermissions := do
@@ -434,7 +434,7 @@ def pagepermissions_user_rw
   memory.paging.types.permissions.convert.PagePermissions.user_rw
 
 /-- [nonos_x_paging_types_permissions_convert::memory::paging::types::permissions::convert::{nonos_x_paging_types_permissions_convert::memory::paging::types::permissions::flags::PagePermissions}::user_rx]:
-    Source: 'src/memory/paging/types/permissions/../../../../../../../../../src/memory/paging/types/permissions/convert.rs', lines 64:4-66:5
+    Source: 'src/memory/paging/types/permissions/../../../../../../../../../src/memory/paging/types/permissions/convert.rs', lines 81:4-83:5
     Visibility: public -/
 def memory.paging.types.permissions.convert.PagePermissions.user_rx
   : Result memory.paging.types.permissions.flags.PagePermissions := do
@@ -453,7 +453,7 @@ def pagepermissions_user_rx
   memory.paging.types.permissions.convert.PagePermissions.user_rx
 
 /-- [nonos_x_paging_types_permissions_convert::memory::paging::types::permissions::convert::{nonos_x_paging_types_permissions_convert::memory::paging::types::permissions::flags::PagePermissions}::device]:
-    Source: 'src/memory/paging/types/permissions/../../../../../../../../../src/memory/paging/types/permissions/convert.rs', lines 67:4-69:5
+    Source: 'src/memory/paging/types/permissions/../../../../../../../../../src/memory/paging/types/permissions/convert.rs', lines 84:4-86:5
     Visibility: public -/
 def memory.paging.types.permissions.convert.PagePermissions.device
   : Result memory.paging.types.permissions.flags.PagePermissions := do

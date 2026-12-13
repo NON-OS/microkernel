@@ -490,6 +490,18 @@ def syscall.caps.checks.memory.CapabilityToken.can_deallocate_memory
   then capabilities.token.types.query.CapabilityToken.is_valid self
   else ok false
 
+/-- [nonos_x_cap_table::syscall::caps::checks::memory::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::can_protect_memory]:
+    Source: 'src/../../../../../src/syscall/caps/checks/memory.rs', lines 30:4-32:5
+    Visibility: public -/
+def syscall.caps.checks.memory.CapabilityToken.can_protect_memory
+  (self : capabilities.token.types.defs.CapabilityToken) : Result Bool := do
+  let b ←
+    capabilities.token.types.query.CapabilityToken.grants self
+      capabilities.types.defs.Capability.Memory
+  if b
+  then capabilities.token.types.query.CapabilityToken.is_valid self
+  else ok false
+
 /-- [nonos_x_cap_table::syscall::caps::checks::system::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::can_debug]:
     Source: 'src/../../../../../src/syscall/caps/checks/system.rs', lines 21:4-23:5
     Visibility: public -/
@@ -751,6 +763,7 @@ def syscall.contract.cap_table.admin.check
   | syscall.numbers.defs.SyscallNumber.MkServiceRegister => ok none
   | syscall.numbers.defs.SyscallNumber.MkMmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkMunmap => ok none
+  | syscall.numbers.defs.SyscallNumber.MkMprotect => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
@@ -1011,6 +1024,7 @@ def syscall.contract.cap_table.crypto.check
   | syscall.numbers.defs.SyscallNumber.MkServiceRegister => ok none
   | syscall.numbers.defs.SyscallNumber.MkMmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkMunmap => ok none
+  | syscall.numbers.defs.SyscallNumber.MkMprotect => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
@@ -1256,6 +1270,7 @@ def syscall.contract.cap_table.graphics.check
     | syscall.numbers.defs.SyscallNumber.MkServiceRegister => ok none
     | syscall.numbers.defs.SyscallNumber.MkMmap => ok none
     | syscall.numbers.defs.SyscallNumber.MkMunmap => ok none
+    | syscall.numbers.defs.SyscallNumber.MkMprotect => ok none
     | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
     | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
     | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
@@ -1495,6 +1510,7 @@ def syscall.contract.cap_table.mk.check
   | syscall.numbers.defs.SyscallNumber.MkServiceRegister => ok none
   | syscall.numbers.defs.SyscallNumber.MkMmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkMunmap => ok none
+  | syscall.numbers.defs.SyscallNumber.MkMprotect => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
@@ -1824,6 +1840,7 @@ def syscall.contract.cap_table.mk_device.check
   | syscall.numbers.defs.SyscallNumber.MkServiceRegister => ok none
   | syscall.numbers.defs.SyscallNumber.MkMmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkMunmap => ok none
+  | syscall.numbers.defs.SyscallNumber.MkMprotect => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
@@ -2270,6 +2287,7 @@ def syscall.contract.cap_table.mk_ipc.check
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkMmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkMunmap => ok none
+  | syscall.numbers.defs.SyscallNumber.MkMprotect => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
@@ -2538,6 +2556,7 @@ def syscall.contract.cap_table.mk_platform.check
   | syscall.numbers.defs.SyscallNumber.MkServiceRegister => ok none
   | syscall.numbers.defs.SyscallNumber.MkMmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkMunmap => ok none
+  | syscall.numbers.defs.SyscallNumber.MkMprotect => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
@@ -2832,7 +2851,7 @@ def syscall.contract.cap_table.mk_platform.check
   | syscall.numbers.defs.SyscallNumber.MkSendConsentTake => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_proc::check]:
-    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_proc.rs', lines 22:0-75:1 -/
+    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_proc.rs', lines 22:0-76:1 -/
 def syscall.contract.cap_table.mk_proc.check
   (caps : capabilities.token.types.defs.CapabilityToken)
   (number : syscall.numbers.defs.SyscallNumber) :
@@ -2873,6 +2892,10 @@ def syscall.contract.cap_table.mk_proc.check
   | syscall.numbers.defs.SyscallNumber.MkMunmap =>
     let b ←
       syscall.caps.checks.memory.CapabilityToken.can_deallocate_memory caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkMprotect =>
+    let b ←
+      syscall.caps.checks.memory.CapabilityToken.can_protect_memory caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad =>
     let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
@@ -3201,6 +3224,7 @@ def syscall.contract.cap_table.mk_surface.check
   | syscall.numbers.defs.SyscallNumber.MkServiceRegister => ok none
   | syscall.numbers.defs.SyscallNumber.MkMmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkMunmap => ok none
+  | syscall.numbers.defs.SyscallNumber.MkMprotect => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
@@ -3446,7 +3470,7 @@ def syscall.contract.cap_table.mk_surface.check
   | syscall.numbers.defs.SyscallNumber.MkSendConsentTake => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_trust::check]:
-    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_trust.rs', lines 24:0-76:1 -/
+    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_trust.rs', lines 24:0-72:1 -/
 def syscall.contract.cap_table.mk_trust.check
   (caps : capabilities.token.types.defs.CapabilityToken)
   (number : syscall.numbers.defs.SyscallNumber) (launcher : Bool) :
@@ -3482,6 +3506,7 @@ def syscall.contract.cap_table.mk_trust.check
   | syscall.numbers.defs.SyscallNumber.MkServiceRegister => ok none
   | syscall.numbers.defs.SyscallNumber.MkMmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkMunmap => ok none
+  | syscall.numbers.defs.SyscallNumber.MkMprotect => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none

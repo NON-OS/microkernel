@@ -104,6 +104,7 @@ macro "cap_row" h:term "," hp:term : tactic =>
       syscall.caps.checks.ipc.CapabilityToken.can_ipc,
       syscall.caps.checks.memory.CapabilityToken.can_allocate_memory,
       syscall.caps.checks.memory.CapabilityToken.can_deallocate_memory,
+      syscall.caps.checks.memory.CapabilityToken.can_protect_memory,
       syscall.caps.checks.system.CapabilityToken.can_debug,
       syscall.caps.checks.system.CapabilityToken.can_admin,
       syscall.caps.checks.system.CapabilityToken.can_acpi_owner,

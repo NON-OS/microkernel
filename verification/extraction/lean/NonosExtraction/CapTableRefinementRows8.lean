@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkAttestStatus (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkAttestStatus l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAttestStatus)) := by
+  have e : Formal.lookupReq (tag .MkAttestStatus) = some (.valid : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkAttestDoc (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkAttestDoc l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAttestDoc)) := by
@@ -81,13 +88,6 @@ theorem row_MkEnroll (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkEnroll l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkEnroll)) := by
   have e : Formal.lookupReq (tag .MkEnroll) = some ((.or (.and (.has 35) .valid) (.and (.has 51) .valid)) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkInstallSource (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkInstallSource l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkInstallSource)) := by
-  have e : Formal.lookupReq (tag .MkInstallSource) = some ((.and (.has 15) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

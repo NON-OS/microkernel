@@ -84,10 +84,10 @@ theorem row_MkMunmap (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 
-theorem row_MkCapsuleLoad (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkCapsuleLoad l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkCapsuleLoad)) := by
-  have e : Formal.lookupReq (tag .MkCapsuleLoad) = some ((.and .valid (.and (.and (.has 0) (.has 3)) (.has 4))) : Formal.Req) := rfl
+theorem row_MkMprotect (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkMprotect l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkMprotect)) := by
+  have e : Formal.lookupReq (tag .MkMprotect) = some ((.and (.has 4) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

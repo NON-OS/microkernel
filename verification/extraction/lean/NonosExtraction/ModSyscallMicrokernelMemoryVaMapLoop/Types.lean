@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_syscall_microkernel_memory_va_map_loop
 
 /-- Trait declaration: [nonos_m_syscall_microkernel_memory_va_map_loop::syscall::microkernel::memory::va::map_loop::MapOps]
-    Source: 'src/syscall/microkernel/memory/va/../../../../../../../../../src/syscall/microkernel/memory/va/map_loop.rs', lines 34:0-48:1 -/
+    Source: 'src/syscall/microkernel/memory/va/../../../../../../../../../src/syscall/microkernel/memory/va/map_loop.rs', lines 36:0-50:1 -/
 structure syscall.microkernel.memory.va.map_loop.MapOps (Self : Type)
   (Self_Frame : Type) where
   coremarkerCopyInst : core.marker.Copy Self_Frame
