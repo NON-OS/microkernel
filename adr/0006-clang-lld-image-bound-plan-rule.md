@@ -24,7 +24,7 @@ order and `caps` depart from the routes page (amendment A3 of the
 
 Each refusal is EPERM with one `[CAP-DENY] start: pid=P form=F` line,
 where `P` is the pid the rule was asked about
-([`start_check.rs:26`](../src/security/local_build/start_check.rs#L26 "check")).
+([`start_check.rs:32`](../src/security/local_build/start_check.rs#L32 "check")).
 A subject with no pid or no live record reads as rooted. Every call is
 made before any hold or copy, save the second on the parent of a load
 (condition 4, below).

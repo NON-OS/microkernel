@@ -31,6 +31,7 @@ mod priority;
 mod priority_vm;
 mod settle;
 mod spawn_log;
+mod tool_finish;
 mod trace;
 
 pub(crate) use install::run as install;

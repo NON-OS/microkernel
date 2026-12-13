@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 /*
  * How far one program may go starting others (MkProcSpawn): 64 children
- * alive at once and 16 ancestors deep. The bounds are included by path from
- * the kernel; tests.rs holds them, including a child whose parent ends
- * first, so no count is left behind.
+ * alive at once, 4 for a tool, and 16 ancestors deep. The bounds are
+ * included by path from the kernel; tests.rs holds them, including a child
+ * whose parent ends first, so no count is left behind, and tool_tests.rs
+ * the allowance of a tool and the pid it is read of.
  */
 
 #[cfg(test)]
@@ -27,3 +27,5 @@
 pub(crate) mod child_bounds;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tool_tests;

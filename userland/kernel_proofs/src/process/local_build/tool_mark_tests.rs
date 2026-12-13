@@ -15,11 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The predicates of a start (src/process/core/tool_mark.rs): a pid is
-//! rooted unless it is live and holds the whole store.
+//! rooted unless it is live and holds the whole store; it is a tool, started
+//! by someone, only while its record is live and says so.
 
 use alloc::string::String;
 
-use super::pcb_hold::rooted_by;
+use core::sync::atomic::Ordering;
+
+use super::pcb_hold::{rooted_by, LocalHold};
 use super::{body, MARK};
 
 #[test]
@@ -38,4 +41,15 @@ fn the_predicate_reads_a_live_record_or_none() {
     assert!(rooted.contains("rooted_by(&file_root(pid))"), "{rooted}");
     let current = body(MARK, "pub fn current_is_rooted(");
     assert!(current.contains("current_pid().map_or(true, rooted)"), "no pid reads as rooted");
+}
+
+#[test]
+fn a_missing_or_ended_record_is_no_tool_and_started_by_no_one() {
+    let tool = body(MARK, "pub fn tool(");
+    assert!(tool.contains("live(pid).is_some_and(|p| p.hold.tool.load(Ordering::Acquire))"));
+    let by = body(MARK, "pub fn started_by(");
+    assert!(by.contains("live(pid).and_then(|p| *p.hold.started_by.lock())"), "{by}");
+    let fresh = LocalHold::unmarked();
+    assert!(!fresh.tool.load(Ordering::Acquire), "a record starts with no tool mark");
+    assert_eq!(*fresh.started_by.lock(), None, "and started by no one");
 }

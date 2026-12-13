@@ -17,13 +17,15 @@
 //! The start rule (src/security/local_build/start_rule.rs) and the reader of
 //! a file root it is asked with (src/process/core/pcb_hold.rs), as the kernel
 //! runs them, at the path the kernel gives the rule, so a mounted call site
-//! names it as the kernel does. Mounted outside the test build so the Kani
-//! harnesses reach them; the host tests are in process/local_build.
+//! names it as the kernel does; the tool trees are named at their kernel
+//! path too. Mounted outside the test build so the Kani harnesses reach
+//! them; the host tests are in process/local_build.
 
 #[path = "../../../../../src/process/core/pcb_hold.rs"]
 pub mod pcb_hold;
 #[path = "../../../../../src/security/local_build/start_rule.rs"]
 pub mod start_rule;
+pub use super::local_build_tools::tool_trees;
 
 #[cfg(kani)]
 mod harness;

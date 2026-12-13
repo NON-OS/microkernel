@@ -48,6 +48,9 @@ pub(super) fn message(prefix: &str, err: SpawnError) -> alloc::string::String {
         SpawnError::NoPeerList => {
             alloc::format!("{}: refused, its manifest names no IPC peers (schema v3)", prefix)
         }
+        SpawnError::ToolNamespace => {
+            alloc::format!("{}: refused, a tool start of another namespace", prefix)
+        }
         SpawnError::Killed => alloc::format!("{}: killed while it was being installed", prefix),
         SpawnError::WorkbenchStopped => {
             alloc::format!("{}: the developer workbench it runs in is stopped", prefix)

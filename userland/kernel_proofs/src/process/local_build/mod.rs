@@ -32,14 +32,21 @@ mod spawn_tests;
 mod start_form_tests;
 mod start_glue_call_tests;
 mod start_glue_tests;
+mod start_glue_tool_tests;
+mod start_glue_tree_tests;
 mod start_rule_tests;
 mod tool_mark_tests;
+mod tool_parent_tests;
 mod tool_peer_tests;
+mod tool_root_tests;
 mod tool_tree_tests;
 
 // The record of a start, as the kernel holds it in each process.
 #[path = "../../../../../src/process/core/pcb_hold.rs"]
 mod pcb_hold;
+// The start a spawn carries beside its spec, as the kernel defines it.
+#[path = "../../../../../src/kernel_core/process_spawn/capsule_spawn/runner/start.rs"]
+mod start;
 
 const PCB: &str = include_str!("../../../../../src/process/core/pcb.rs");
 const BUILD: &str = include_str!("../../../../../src/process/core/table/build_pcb.rs");

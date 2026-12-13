@@ -64,9 +64,21 @@ pub fn inside_root(root: &str, path: &str) -> bool {
 
 /// The root a child gets when its parent, rooted at `parent` (None for the
 /// whole store), asks for `asked`: `asked` normalized, when it lies inside
-/// the parent's. Never wider than the parent's.
-pub fn narrow_root(parent: Option<&str>, asked: &str) -> Option<String> {
+/// the root of the parent, and never wider. An asked root inside one of
+/// `tool_trees` is refused to a parent not rooted inside that same tree, so
+/// only a tool or a child of its run is rooted there (ADR 0006, the root
+/// page, rule 3).
+pub fn narrow_root<'t>(
+    parent: Option<&str>,
+    asked: &str,
+    tool_trees: impl IntoIterator<Item = &'t str>,
+) -> Option<String> {
     let asked = normalize(asked)?;
+    for tree in tool_trees {
+        if inside_root(tree, &asked) && !parent.is_some_and(|root| inside_root(tree, root)) {
+            return None;
+        }
+    }
     match parent {
         None => Some(asked),
         Some(root) if inside_root(root, &asked) => Some(asked),

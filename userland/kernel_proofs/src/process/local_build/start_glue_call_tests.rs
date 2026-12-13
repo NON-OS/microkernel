@@ -105,7 +105,11 @@ fn tool_run_asks_beside_its_local_check() {
 fn the_rule_reads_the_root_of_the_pid_asked_about() {
     let check = body(CHECK, "pub fn check(");
     assert!(check.contains("let rooted = pid.map_or(true, crate::process::rooted);"));
-    assert!(check.contains("admits(form, rooted)"));
+    // The tool column is read of the same pid: no record, no tool and no bits.
+    assert!(check.contains("let tool = pid.is_some_and(crate::process::tool);"));
+    assert!(check.contains("let started_by = pid.and_then(crate::process::started_by);"));
+    assert!(check.contains("let caps = pid.and_then(crate::process::caps::bits).unwrap_or(0);"));
+    assert!(check.contains("admits(form, rooted, tool, started_by, caps)"));
     assert!(check.contains("\"[CAP-DENY] start: pid={pid} form={}\", form.name()"));
     for site in [SPAWN, LOAD, PARENT, RUN] {
         let asks = site.lines().filter(|l| l.contains("check(") || l.contains(".or_else("));

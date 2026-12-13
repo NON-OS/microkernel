@@ -17,23 +17,31 @@
 //! How far one program may go starting others: a bounded number of live
 //! children at once, and a bounded ancestry, so a program that spawns in a
 //! loop or recursively exhausts its own allowance and not the machine's
-//! process table.
+//! process table. A tool has a smaller allowance: its own, read of the pid
+//! counted.
 
 use super::super::error::LoadError;
 use super::child_bounds::{self, Seen};
 use crate::process::{ProcessState, PROCESS_TABLE};
 
 pub(super) fn check(parent: u32) -> Result<(), LoadError> {
-    let seen = PROCESS_TABLE.get_children_of(parent).iter().map(|c| Seen {
-        parent,
-        leader: c.tgid.load(core::sync::atomic::Ordering::Relaxed) == c.pid,
-        ended: matches!(*c.state.lock(), ProcessState::Zombie(_) | ProcessState::Terminated(_)),
-    }).collect::<alloc::vec::Vec<_>>();
+    let seen = PROCESS_TABLE
+        .get_children_of(parent)
+        .iter()
+        .map(|c| Seen {
+            parent,
+            leader: c.tgid.load(core::sync::atomic::Ordering::Relaxed) == c.pid,
+            ended: matches!(*c.state.lock(), ProcessState::Zombie(_) | ProcessState::Terminated(_)),
+        })
+        .collect::<alloc::vec::Vec<_>>();
     let live = child_bounds::live_children(seen, parent);
     let depth = child_bounds::depth(crate::process::get_parent_pid, parent);
-    if child_bounds::refused(live, depth) {
+    // The tool mark of the pid counted, the attributed parent, never the caller.
+    let tool = crate::process::tool(parent);
+    if child_bounds::refused(live, depth, tool) {
         let line = alloc::format!(
-            "[SPAWN-LIMIT] parent pid={parent} live children={live} depth={depth} refused"
+            "[SPAWN-LIMIT] parent pid={parent} tool={tool} live children={live} depth={depth} \
+             refused"
         );
         crate::sys::serial::println(line.as_bytes());
         return Err(LoadError::Limit);

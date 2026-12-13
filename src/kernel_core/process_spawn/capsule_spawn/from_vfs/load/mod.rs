@@ -37,6 +37,7 @@ mod names;
 mod release_child;
 mod slot;
 mod spawn;
+pub(crate) mod tool_parent;
 mod trust;
 
 pub(crate) use bound::{installed as child_caps, missing as beyond_parent};

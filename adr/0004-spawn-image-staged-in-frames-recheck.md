@@ -29,7 +29,7 @@ Test: `kernel_proofs/src/syscall/microkernel/caps_of/tests.rs`, kept:
 serves one request at a time
 ([`runner.rs:28`](../userland/capsule_installer/src/server/runner.rs#L28 "run")),
 a parent may hold 64 live children
-([`child_bounds.rs:24`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L24 "MAX_LIVE_CHILDREN")),
+([`child_bounds.rs:23`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L23 "MAX_LIVE_CHILDREN")),
 and a table of 64 rows keyed on a pid is a shared table they fill. The
 flood test sent only images refused before any read. Response: one budget,
 32 MiB of reads a second, for all senders that are not launchers, keyed on

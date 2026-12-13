@@ -17,7 +17,7 @@ route of a tool, not only the tool form of the [start](0006-clang-lld-image-boun
   ([`Capsule.mk:22`](../userland/capsule_cc_test/Capsule.mk#L22 "CAPSULE_NAMESPACE")),
   proved ([`preflight.rs:82`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L82 "Enrolled"))
   and its copies recorded
-  ([`preflighted.rs:73`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflighted.rs#L73 "proved")).
+  ([`preflighted.rs:75`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflighted.rs#L75 "proved")).
 - The local and release forms
   ([`local.rs:31`](../src/syscall/microkernel/proc_spawn/local.rs#L31 "local"),
   [`local.rs:37`](../src/syscall/microkernel/proc_spawn/local.rs#L37 "release")).
@@ -60,7 +60,7 @@ made in `sys_proc_spawn` once the form is read, before any hold or copy
 The tool mark, a flag of the process control block beside `local_build`,
 and `started_by`, caller or kernel, are written by install from a field
 `tool_root` of the spec
-[`spawn_with_args`](../src/userspace/tool_capsules/spec.rs#L92 "spawn_with_args")
+[`spawn_with_args`](../src/userspace/tool_capsules/spec.rs#L96 "spawn_with_args")
 builds, before the pid is queued, and never cleared.
 [`inherit`](../src/process/core/local_build.rs#L65 "inherit") copies both
 to a thread, with the root.

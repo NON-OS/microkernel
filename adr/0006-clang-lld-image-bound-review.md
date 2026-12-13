@@ -38,7 +38,7 @@ tool ([start](0006-clang-lld-image-bound-start.md)).
 **F3, major: the file root was held in the C library alone.** Holds
 ([`spec.rs:110`](../src/userspace/tool_capsules/spec.rs#L110 "spawn_verified"),
 [`local_build.rs:43`](../src/process/core/local_build.rs#L43 "file_root"),
-[`rules_path.rs:71`](../src/security/local_build/rules_path.rs#L71 "asked")).
+[`rules_path.rs:83`](../src/security/local_build/rules_path.rs#L83 "asked")).
 Response: a root per tool, narrowed and set by the kernel, with the tool
 mark, on every start of the tool (routes page).
 

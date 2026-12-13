@@ -15,18 +15,22 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The start rule (src/security/local_build/start_rule.rs) on the host, over
-//! every form and the file root in its three shapes, as its Kani harnesses
-//! prove it (security/local_build/harness.rs): the tool form is EPERM to
-//! every subject; a rooted subject, or a rooted parent of `MkCapsuleLoad`,
-//! is EPERM in every form; an unrooted one in any other form is admitted.
+//! every form, the file root in its three shapes and the tool column, as its
+//! Kani harnesses prove it (security/local_build/harness.rs): a rooted
+//! subject, or a rooted parent of `MkCapsuleLoad`, is EPERM in every form
+//! but the tool form; the tool form is admitted only to a rooted tool a
+//! caller started, holding LocalSign and ProcessSpawn, each by its bit.
 
 use alloc::string::String;
 
 use crate::security::local_build::pcb_hold::rooted_by;
-use crate::security::local_build::start_rule::{admits, Deny, Form};
+use crate::security::local_build::start_rule::{admits, holds_both, Deny, Form, StartedBy};
+use crate::security::local_build::start_rule::{LOCAL_SIGN, PROCESS_SPAWN};
 
 const FORMS: [Form; 7] =
     [Form::Tool, Form::Release, Form::Copy, Form::Local, Form::Signed, Form::Load, Form::ToolRun];
+const BOTH: u64 = LOCAL_SIGN | PROCESS_SPAWN;
+const BY: [Option<StartedBy>; 3] = [None, Some(StartedBy::Caller), Some(StartedBy::Kernel)];
 
 /// No live record, the whole store, a root of its own.
 fn roots() -> [Option<Option<String>>; 3] {
@@ -34,32 +38,63 @@ fn roots() -> [Option<Option<String>>; 3] {
 }
 
 #[test]
-fn the_tool_form_is_refused_to_every_subject() {
+fn the_tool_form_is_admitted_only_to_a_rooted_tool_a_caller_started_with_both_bits() {
+    let own = rooted_by(&Some(Some(String::from("/tmp/cc/7.1"))));
+    assert_eq!(admits(Form::Tool, own, true, Some(StartedBy::Caller), BOTH), Ok(()));
     for root in roots() {
-        assert_eq!(admits(Form::Tool, rooted_by(&root)), Err(Deny), "{root:?}");
+        for tool in [false, true] {
+            for by in BY {
+                for caps in [0, LOCAL_SIGN, PROCESS_SPAWN, BOTH, u64::MAX] {
+                    let rooted = rooted_by(&root);
+                    let want =
+                        rooted && tool && by == Some(StartedBy::Caller) && caps & BOTH == BOTH;
+                    let got = admits(Form::Tool, rooted, tool, by, caps).is_ok();
+                    assert_eq!(got, want, "{root:?} {tool} {by:?} {caps:#x}");
+                }
+            }
+        }
     }
 }
 
 #[test]
-fn a_rooted_subject_is_refused_in_every_form() {
+fn a_tool_the_kernel_started_is_refused_every_start() {
     for form in FORMS {
-        assert_eq!(admits(form, rooted_by(&None)), Err(Deny), "{form:?}, no record");
-        let own = Some(Some(String::from("/tmp/cc/7.1")));
-        assert_eq!(admits(form, rooted_by(&own)), Err(Deny), "{form:?}, a root");
+        assert_eq!(admits(form, true, true, Some(StartedBy::Kernel), u64::MAX), Err(Deny));
+    }
+}
+
+#[test]
+fn each_bit_is_tested_by_itself() {
+    assert!(holds_both(BOTH) && holds_both(u64::MAX));
+    assert!(!holds_both(LOCAL_SIGN) && !holds_both(PROCESS_SPAWN) && !holds_both(0));
+    assert!(!holds_both(!LOCAL_SIGN) && !holds_both(!PROCESS_SPAWN));
+    let defs = include_str!("../../../../../src/capabilities/types/defs.rs");
+    assert!(defs.contains("LocalSign = 1 << 33,") && LOCAL_SIGN == 1 << 33);
+    assert!(defs.contains("ProcessSpawn = 1 << 44,") && PROCESS_SPAWN == 1 << 44);
+}
+
+#[test]
+fn a_rooted_subject_is_refused_in_every_other_form() {
+    for form in FORMS.into_iter().filter(|f| *f != Form::Tool) {
+        for (tool, by) in [(false, None), (true, Some(StartedBy::Caller))] {
+            assert_eq!(admits(form, rooted_by(&None), tool, by, BOTH), Err(Deny), "{form:?}");
+            let own = Some(Some(String::from("/tmp/cc/7.1")));
+            assert_eq!(admits(form, rooted_by(&own), tool, by, BOTH), Err(Deny), "{form:?}");
+        }
     }
 }
 
 #[test]
 fn a_rooted_parent_of_a_load_is_refused() {
     let parent = Some(Some(String::from("/tmp/rs/3.2")));
-    assert_eq!(admits(Form::Load, rooted_by(&parent)), Err(Deny));
-    assert_eq!(admits(Form::Load, rooted_by(&None)), Err(Deny));
+    assert_eq!(admits(Form::Load, rooted_by(&parent), false, None, BOTH), Err(Deny));
+    assert_eq!(admits(Form::Load, rooted_by(&None), false, None, BOTH), Err(Deny));
 }
 
 #[test]
 fn an_unrooted_subject_is_admitted_in_every_other_form() {
     for form in FORMS.into_iter().filter(|f| *f != Form::Tool) {
-        assert_eq!(admits(form, rooted_by(&Some(None))), Ok(()), "{form:?}");
+        assert_eq!(admits(form, rooted_by(&Some(None)), false, None, 0), Ok(()), "{form:?}");
     }
 }
 

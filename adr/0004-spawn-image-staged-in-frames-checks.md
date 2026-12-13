@@ -96,7 +96,7 @@ ancestor module, so the pairing is held by types:
 | admitted copy | [`copies::find`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/mod.rs#L62 "find"), bare digest | takes `&MeasuredImage`, returns `Admitted` |
 | console grants | [`dev_grants::granted`](../src/security/dev_grants/table.rs#L31 "granted"), bare digest | takes `&MeasuredImage`; a count of caps, no verdict |
 | verdicts | [`Proved`](../src/security/capsule_attest/proved.rs#L26 "measurement") with `pub` fields; `Admitted` built by each handler ([`release_child.rs:63`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L63 "Admitted")) | private fields; made only by the checks above, from the image they read |
-| runner | `CapsuleSpecVerified` with `elf`, read at [`verified.rs:47`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L47 "spec.elf") and [`load_elf_into_pid.rs:45`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs#L45 "elf") | `spawn_measured(&MeasuredImage, verdict, &CapsuleSpecImageless)`, no `elf` |
+| runner | `CapsuleSpecVerified` with `elf`, read at [`verified.rs:77`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L77 "spec.elf") and [`load_elf_into_pid.rs:45`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs#L45 "elf") | `spawn_measured(&MeasuredImage, verdict, &CapsuleSpecImageless)`, no `elf` |
 
 A handler can no longer build `Admitted { measurement }` apart from the
 bytes it passes on: the only `Admitted` it holds was made from the image

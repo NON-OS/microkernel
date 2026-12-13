@@ -43,6 +43,8 @@ pub(crate) struct Preflighted {
     pub measured: [u8; 32],
     /// The required caps of the manifest.
     pub required: u64,
+    /// The tool tree of the verified namespace, None for any other.
+    pub tree: Option<&'static crate::security::local_build::tool_trees::ToolTree>,
 }
 
 impl Preflighted {

@@ -33,6 +33,7 @@ pub(super) fn spawn_error_name(e: SpawnError) -> &'static [u8] {
         SpawnError::ProfileRefused => b"ProfileRefused",
         SpawnError::ImageCeiling => b"ImageCeiling",
         SpawnError::NoPeerList => b"NoPeerList",
+        SpawnError::ToolNamespace => b"ToolNamespace",
         SpawnError::Killed => b"Killed",
         SpawnError::WorkbenchStopped => b"WorkbenchStopped",
     }

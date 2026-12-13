@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 use super::child_bounds::{depth, live_children, refused, Seen, MAX_DEPTH, MAX_LIVE_CHILDREN};
 use std::collections::BTreeMap;
 
@@ -32,19 +31,19 @@ fn the_limits_are_sixty_four_live_and_sixteen_deep() {
 fn a_parent_is_refused_its_sixty_fifth_live_child() {
     let mut all: Vec<Seen> = (100..163).map(|p| child(p, 7)).collect();
     assert_eq!(live_children(all.clone(), 7), 63);
-    assert!(!refused(63, 1));
+    assert!(!refused(63, 1, false));
     all.push(child(163, 7));
     assert_eq!(live_children(all.clone(), 7), 64);
-    assert!(refused(64, 1));
+    assert!(refused(64, 1, false));
 }
 
 #[test]
 fn an_ended_child_frees_its_place_at_once() {
     let mut all: Vec<Seen> = (100..164).map(|p| child(p, 7)).collect();
-    assert!(refused(live_children(all.clone(), 7), 1));
+    assert!(refused(live_children(all.clone(), 7), 1, false));
     all[0].ended = true;
     assert_eq!(live_children(all.clone(), 7), 63);
-    assert!(!refused(63, 1));
+    assert!(!refused(63, 1, false));
 }
 
 #[test]
@@ -61,12 +60,12 @@ fn a_child_whose_parent_ends_first_leaves_no_count_behind() {
     // (pid 1). Nothing is held for 7: a new process reusing pid 7 starts at
     // nothing, and the orphans count against the allowance of the init as they stand.
     let mut all: Vec<Seen> = (100..164).map(|p| child(p, 7)).collect();
-    assert!(refused(live_children(all.clone(), 7), 1));
+    assert!(refused(live_children(all.clone(), 7), 1, false));
     for c in &mut all {
         c.parent = 1;
     }
     assert_eq!(live_children(all.clone(), 7), 0);
-    assert!(!refused(live_children(all.clone(), 7), 1));
+    assert!(!refused(live_children(all.clone(), 7), 1, false));
     assert_eq!(live_children(all.clone(), 1), 64);
     for c in &mut all {
         c.ended = true;
@@ -92,9 +91,9 @@ fn a_process_sixteen_deep_is_refused_a_child() {
     let parents = chain(40);
     let of = |p: u32| parents.get(&p).copied();
     assert_eq!(depth(of, 16), 15);
-    assert!(!refused(0, depth(of, 16)));
+    assert!(!refused(0, depth(of, 16), false));
     assert_eq!(depth(of, 17), 16);
-    assert!(refused(0, depth(of, 17)));
+    assert!(refused(0, depth(of, 17), false));
     // The walk stops at the bound, however deep the chain goes.
     assert_eq!(depth(of, 40), MAX_DEPTH);
 }

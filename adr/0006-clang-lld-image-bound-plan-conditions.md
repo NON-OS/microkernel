@@ -50,3 +50,9 @@ Condition 4 is met on the
 parent is attested again after the copies, the same pid is required, and
 `admits` is asked again of the parent passed to the spawn. Its glue test is
 named on lines 99 to 101 and its four reverts on lines 115 to 118.
+
+Condition 6 is met on the [run](0006-clang-lld-image-bound-plan-run.md)
+page, lines 67 to 71: `SpawnError::ToolNamespace` is mapped to EPERM in
+`spawn_errno` of `linux_terminal.rs`, which joins the files of unit 3 on
+lines 134 and 135. The test that asserts the errno is named on lines 159
+and 160, and its revert, the error left to EACCES, on line 173.

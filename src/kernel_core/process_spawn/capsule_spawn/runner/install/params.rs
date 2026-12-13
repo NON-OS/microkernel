@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `InstallParams`: what an install needs: names and ports, the ELF, caps
-//! and envelope, an attested parent, the gate proof, argv, stdio routes
-//! and the launch trace.
+//! and envelope, an attested parent, the gate proof, argv, stdio routes,
+//! the launch trace and the start beside the spec.
 
 use super::super::super::attested_parent::AttestedParent;
 use super::super::super::launch_trace::Trace;
@@ -24,6 +24,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::super::preflighted::Preflighted;
+use super::super::start::Start;
 
 pub(crate) struct InstallParams<'a> {
     pub name: &'a str,
@@ -50,4 +51,7 @@ pub(crate) struct InstallParams<'a> {
     pub stdio: crate::process::stdio_route::Routes,
     /// Phase marks for this launch; empty unless `nonos-launch-trace`.
     pub trace: &'a Trace,
+    /// The start beside the spec, the tool mark written from it
+    /// (tool_finish.rs).
+    pub start: Start,
 }

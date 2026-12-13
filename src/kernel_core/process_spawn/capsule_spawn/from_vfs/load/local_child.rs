@@ -76,7 +76,9 @@ pub(super) fn start(
     // The root of the parent bounds those of the child: a parent that has ended has
     // none to give, and is refused rather than read as the whole store.
     let parent_root = crate::process::file_root(parent.pid()).ok_or(LoadError::BeyondParent)?;
-    let root = rules::narrow_root(parent_root.as_deref(), asked_root).ok_or(LoadError::FileRoot)?;
+    let trees = crate::security::local_build::tool_trees::trees();
+    let root =
+        rules::narrow_root(parent_root.as_deref(), asked_root, trees).ok_or(LoadError::FileRoot)?;
     let name = label(&a.measurement);
     let params = LocalParams {
         name: &name,

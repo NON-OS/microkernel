@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The verified spawn runner: preflight with cert, manifest, attestation,
-//! publisher, peer and profile gates, the tier rule, install, and the
-//! `spawn_verified` entry points with and without argv.
+//! publisher, peer and profile gates, the tier rule, install, the start a
+//! spawn carries beside its spec, and the `spawn_verified` entry points
+//! with and without argv.
 
 mod attest_gate;
 pub(crate) mod built_gate;
@@ -30,13 +31,15 @@ mod profile_refuse;
 mod publisher_gate;
 pub(crate) use publisher_gate::takes_system_name;
 mod secret_log;
+mod start;
 mod tier;
 mod verified;
 mod verified_argv;
 
 pub(crate) use install::copy::{run as spawn_copy_install, CopyParams};
 pub(crate) use install::local::{run as spawn_local_install, LocalParams};
+pub(crate) use start::{Start, ToolStart};
 pub(crate) use tier::{classify as classify_tier, Tier};
 pub use verified::spawn_verified;
-pub(crate) use verified::spawn_verified_as;
+pub(crate) use verified::{spawn_verified_as, spawn_verified_start};
 pub use verified_argv::spawn_verified_with_argv;

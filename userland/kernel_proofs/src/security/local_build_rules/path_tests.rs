@@ -17,6 +17,7 @@
 //! Where a program this machine built may reach (rules_path.rs).
 
 use super::rules::{inside_root, narrow_root, normalize};
+use crate::security::local_build::tool_trees::trees;
 
 #[test]
 fn normalize_resolves_dots_and_refuses_climbing_out() {
@@ -52,15 +53,15 @@ fn a_path_that_climbs_out_never_reaches_inside() {
 
 #[test]
 fn a_root_only_ever_narrows() {
-    assert_eq!(narrow_root(None, "/ws/a").as_deref(), Some("/ws/a"));
-    assert_eq!(narrow_root(Some("/ws"), "/ws/a").as_deref(), Some("/ws/a"));
-    assert_eq!(narrow_root(Some("/ws"), "/ws/../etc"), None);
-    assert_eq!(narrow_root(Some("/ws/a"), "/ws"), None);
-    assert_eq!(narrow_root(Some("/ws/a"), "/ws/ab"), None);
-    assert_eq!(narrow_root(Some("/ws/a"), "relative"), None);
+    assert_eq!(narrow_root(None, "/ws/a", trees()).as_deref(), Some("/ws/a"));
+    assert_eq!(narrow_root(Some("/ws"), "/ws/a", trees()).as_deref(), Some("/ws/a"));
+    assert_eq!(narrow_root(Some("/ws"), "/ws/../etc", trees()), None);
+    assert_eq!(narrow_root(Some("/ws/a"), "/ws", trees()), None);
+    assert_eq!(narrow_root(Some("/ws/a"), "/ws/ab", trees()), None);
+    assert_eq!(narrow_root(Some("/ws/a"), "relative", trees()), None);
     // Whatever is asked, a granted root lies inside the parent's.
     for asked in ["/ws/a/b", "/ws/a", "/ws", "/", "/ws/a/../b", "/ws/ab/c"] {
-        if let Some(r) = narrow_root(Some("/ws/a"), asked) {
+        if let Some(r) = narrow_root(Some("/ws/a"), asked, trees()) {
             assert!(inside_root("/ws/a", &r), "{asked} gave {r}");
         }
     }

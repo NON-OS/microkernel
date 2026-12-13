@@ -65,13 +65,14 @@ a release path opened, stops and is redesigned.
 |---|---|
 | `tool_mark_tests.rs` | 1 (`rooted`), 3 (`tool`, `started_by`) |
 | `tool_tree_tests.rs`, `tool_peer_tests.rs` (Kani), `check_tool_peers.py` | 1 |
-| `start_glue_tests.rs` | 1 (data, thread), 3 (writes, self-test) |
+| `start_glue_tests.rs` | 1 (data, thread), 3 (thread) |
+| `start_glue_tool_tests.rs`, `start_glue_tree_tests.rs` | 3 (writes, self-test; the namespace, condition 6) |
 | `start_glue_call_tests.rs` | 2 (call sites, condition 4) |
 | `start_rule_tests.rs` (Kani) | 2 (rooted), 3 (the tool column) |
 | `start_form_tests.rs`; `form_word_tests.rs`, on main, gains its glue | 2 |
 | `tool_root_tests.rs` | 3 (roots), 6 (names) |
 | `tool_parent_tests.rs` | 3 (bits), 4a (holder kind) |
-| `kernel_proofs/src/spawn_bounds/tests.rs` | 3 |
+| `kernel_proofs/src/spawn_bounds/tool_tests.rs`, beside `tests.rs` | 3 |
 | `holder_tests.rs`, `check_tool_terminal.py` | 4a |
 | `mask_tests.rs` (Kani), `tool_namespace_tests.rs`, `capsule_spawn_proof/src/local_build/tool_sign.rs` | 4b |
 | `tool_form_tests.rs` | 4b (`MkLocalSign`), 8 (the form) |

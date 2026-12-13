@@ -126,11 +126,11 @@ fn finish(params: &InstallParams<'_>, pid: u32) -> Result<(), SpawnError> {
         super::trace::refused(params.name, e, asked, caps)
     })?;
     super::spawn_log::emit(params.name, pid, caps, entry);
-    /*
-     * Nothing below can fail. The process gets its arguments, and a terminal
-     * run its request and its private mark, here, before it can first run.
-     */
+    /* Nothing below can fail. The process gets its arguments, a terminal run
+     * its request and its private mark, and a tool its mark and root, here,
+     * before it can first run. */
     params.gate.record(pid);
+    super::tool_finish::mark(&params.start, pid);
     super::admit::admit(params, pid);
     params.trace.mark(Phase::Installed);
     // Handed over before the pid is queued, so its first syscall finds it.
