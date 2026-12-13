@@ -28,22 +28,29 @@ use std::io;
 use std::path::Path;
 
 use crate::agents::TESTS_FAILED;
-use crate::check::{unreached, UNPARSED};
+use crate::check::{unreached, TIMED_OUT, UNPARSED};
+
+/// What the teardown guard of a Python test prints when a teardown hangs
+/// (`check/build_script.rs`).
+const HUNG: &str = "ran past 20 seconds:";
 
 /// How many tests the report in `told` names as failed: the lines that
 /// open with the word FAIL or FAILED (a pytest summary, a shell check),
 /// ERROR (a pytest test whose setup failed) or `not ok` (TAP).
 /// None when `told` holds no report or its report names no test, when a
 /// file it wrote does not parse, and when its tests never reached the code
-/// (`unreached`: an import that failed, a file the runner could not load):
-/// no test ran that code, so its count says nothing of how near it came,
-/// and the next attempt needs its own error.
+/// (`unreached`: an import that failed, a file the runner could not load),
+/// and when a test ran out of time or hung in its teardown, as the tests
+/// after it never ran: its count says nothing of how near it came, and the
+/// next attempt needs its own error (benchmark project 44-line-server, a
+/// later run: a hung first attempt was told again to five attempts that
+/// ended the hang and failed a test past it).
 pub fn failures(told: &str) -> Option<usize> {
     if told.contains(UNPARSED) {
         return None;
     }
     let (_, report) = told.split_once(TESTS_FAILED)?;
-    if unreached(report) {
+    if unreached(report) || report.contains(TIMED_OUT) || report.contains(HUNG) {
         return None;
     }
     let opens = ["FAIL ", "FAIL:", "FAILED ", "ERROR ", "not ok "];
