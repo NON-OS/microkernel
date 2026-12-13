@@ -5,7 +5,7 @@ Generated: do not edit. `tools/extraction/module_crate.py` writes every crate he
 | | |
 |---|---|
 | Crates | 484, listed in `verification/extraction/modules.json` |
-| With a refinement theorem | 121 |
+| With a refinement theorem | 122 |
 | Add a crate | `python3 tools/extraction/module_crate.py src/PATH/FILE.rs` |
 | Drift check | `python3 tools/extraction/module_crate.py --check` |
 | This page | `python3 tools/extraction/family_readme.py` |
@@ -91,6 +91,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `hardware_broker_pci_quirk_bits_writable` | `src/hardware/broker/pci/quirk_bits/writable.rs` | `NonosExtraction.ModHardwareBrokerPciQuirkBitsWritable` | `QuirkWritableRefinement`, `XhciRouteRefinement` |
 | `hardware_broker_pio_overlap` | `src/hardware/broker/pio/overlap.rs` | `NonosExtraction.ModHardwareBrokerPioOverlap` | `PioMeetsRefinement` |
 | `hardware_broker_reserved_wire` | `src/hardware/broker/reserved/wire.rs` | `NonosExtraction.ModHardwareBrokerReservedWire` | `ReservedValidRefinement` |
+| `hardware_broker_va_window` | `src/hardware/broker/va_window.rs` | `NonosExtraction.ModHardwareBrokerVaWindow` | `VaWindowFitRefinement` |
 | `hardware_inventory_classify_network` | `src/hardware/inventory/classify_network.rs` | `NonosExtraction.ModHardwareInventoryClassifyNetwork` | `ClassifyNetVendorRefinement` |
 | `hardware_inventory_classify_serial_bus` | `src/hardware/inventory/classify_serial_bus.rs` | `NonosExtraction.ModHardwareInventoryClassifySerialBus` | `ClassifySerialRefinement` |
 | `hardware_nvme_capsule_client_status_map` | `src/hardware/nvme_capsule/client/status_map.rs` | `NonosExtraction.ModHardwareNvmeCapsuleClientStatusMap` | `NvmeStatusRefinement` |

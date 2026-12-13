@@ -10,13 +10,14 @@ later version. See <https://www.gnu.org/licenses/>.
 **The IOVA hole search of the broker picks the first hole that fits**,
 on the extracted `first_fit` of
 `src/hardware/broker/confine/iova_holes.rs`. A hole is a pair of a
-start and an end; `fitsAt l len k`: hole `k` exists, `len` is not zero
-and fits between its start and end. `first_fit_spec`: for holes whose
+start and an end; `Wf`, `fitsAt` and `Seen` are in
+`HolesDefRefinement.lean`. `first_fit_spec`: for holes whose
 starts are at most their ends (`Wf`), `first_fit` never panics; it
 answers the first index that fits, or none when no hole fits.
 -/
 
 import NonosExtraction.ModHardwareBrokerConfineIovaHoles.Funs
+import NonosExtraction.HolesDefRefinement
 
 open Aeneas Aeneas.Std Result
 open nonos_m_hardware_broker_confine_iova_holes
@@ -24,18 +25,6 @@ open nonos_m_hardware_broker_confine_iova_holes
 set_option linter.hashCommand false
 
 namespace NonosExtraction.IovaHoles
-
-/-- Every hole starts at or below its end. -/
-def Wf (l : List (Std.U64 × Std.U64)) : Prop := ∀ h ∈ l, h.1.val ≤ h.2.val
-
-/-- Hole `k` exists and `len` (nonzero) fits in it. -/
-def fitsAt (l : List (Std.U64 × Std.U64)) (len : Nat) (k : Nat) : Prop :=
-  ∃ s e, l[k]? = some (s, e) ∧ 0 < len ∧ s.val + len ≤ e.val
-
-/-- What the search knows after looking at the holes below `j`. -/
-def Seen (l : List (Std.U64 × Std.U64)) (len : Nat) (j : Nat) : Option Std.Usize → Prop
-  | none => ∀ k < j, ¬ fitsAt l len k
-  | some i => i.val < j ∧ fitsAt l len i.val ∧ ∀ k < i.val, ¬ fitsAt l len k
 
 theorem first_fit_spec (holes : alloc.vec.Vec (Std.U64 × Std.U64)) (length : Std.U64)
     (hwf : Wf holes.val) :
