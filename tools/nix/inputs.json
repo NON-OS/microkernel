@@ -9199,6 +9199,7 @@
    "userland/capsule_app_store/src/store/gate_words.rs",
    "userland/capsule_app_store/src/store/listing.rs",
    "userland/capsule_app_store/src/store/local_start.rs",
+   "userland/capsule_app_store/src/store/logos_kept.rs",
    "userland/capsule_app_store/src/store/market/failure.rs",
    "userland/capsule_app_store/src/store/market/failure_text.rs",
    "userland/capsule_app_store/src/store/market/kec.rs",
