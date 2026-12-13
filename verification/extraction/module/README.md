@@ -5,7 +5,7 @@ Generated: do not edit. `tools/extraction/module_crate.py` writes every crate he
 | | |
 |---|---|
 | Crates | 484, listed in `verification/extraction/modules.json` |
-| With a refinement theorem | 119 |
+| With a refinement theorem | 120 |
 | Add a crate | `python3 tools/extraction/module_crate.py src/PATH/FILE.rs` |
 | Drift check | `python3 tools/extraction/module_crate.py --check` |
 | This page | `python3 tools/extraction/family_readme.py` |
@@ -118,6 +118,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `security_tpm_crb_reach_rule` | `src/security/tpm/crb/reach_rule.rs` | `NonosExtraction.ModSecurityTpmCrbReachRule` | `CrbReachRefinement` |
 | `security_tpm_machine_key_bound_label` | `src/security/tpm/machine_key/bound_label.rs` | `NonosExtraction.ModSecurityTpmMachineKeyBoundLabel` | `BoundLabelRefinement` |
 | `security_tpm_owner_seal_plan` | `src/security/tpm/owner/seal_plan.rs` | `NonosExtraction.ModSecurityTpmOwnerSealPlan` | `SealPlanRefinement` |
+| `security_tpm_quote_digest` | `src/security/tpm/quote/digest.rs` | `NonosExtraction.ModSecurityTpmQuoteDigest` | `QuoteDigestFoldRefinement` |
 | `security_tpm_transport_ident_rule` | `src/security/tpm/transport/ident_rule.rs` | `NonosExtraction.ModSecurityTpmTransportIdentRule` | `TpmIdentRuleRefinement` |
 | `security_zerostate_keep_rule` | `src/security/zerostate/keep_rule.rs` | `NonosExtraction.ModSecurityZerostateKeepRule` | `ZerostateErasesRefinement` |
 | `sys_apic_local_calibrate_sane` | `src/sys/apic/local_calibrate/sane.rs` | `NonosExtraction.ModSysApicLocalCalibrateSane` | `TscSaneRefinement` |

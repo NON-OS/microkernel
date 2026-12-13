@@ -36804,6 +36804,58 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.QuoteDigest.be_spec",
+  "file": "NonosExtraction/QuoteDigestBytesRefinement.lean",
+  "area": "Quote",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.QuoteDigest.covered_spec",
+  "file": "NonosExtraction/QuoteDigestCoveredRefinement.lean",
+  "area": "Quote",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.QuoteDigest.fold_be",
+  "file": "NonosExtraction/QuoteDigestFoldRefinement.lean",
+  "area": "Quote",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.QuoteDigest.tpm2b_end_spec",
+  "file": "NonosExtraction/QuoteDigestBytesRefinement.lean",
+  "area": "Quote",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.RandomApiEntropyCheck.required_entropy_bytes_at_a_byte_boundary",
   "file": "NonosExtraction/RandomApiEntropyCheckRefinement.lean",
   "area": "Random",
