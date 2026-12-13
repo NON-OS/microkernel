@@ -21,11 +21,23 @@
 //! ValueError from `dict(param.split('=', 1) for param in
 //! query.split('&'))` and were told only the line). When a test traceback
 //! runs through such a line, it is named with the parse of the standard
-//! library. The files of the coder are read as text, never run.
+//! library. So is a path split at '?' to find its query: with no query
+//! there is one part, and its [1] raised IndexError in attempt six of a
+//! later run of the same project. The files of the coder are read as
+//! text, never run.
 
 use crate::tree::Change;
 
-/// Each written line that splits a query by '&' and that a
+/// The splits that read a query by hand, at '&' and at '?'.
+const SPLITS: [&str; 4] = ["split('&')", "split(\"&\")", "split('?')", "split(\"?\")"];
+
+/// Why a split at '&' fails, and why one at '?' does.
+const AMP: &str = "with no query the string is empty, and ''.split('&') is [''], one part \
+                   with no '='.";
+const ASK: &str = "with no query the path holds no '?', so its split is one part and [1] \
+                   is out of range.";
+
+/// Each written line that splits a query by hand and that a
 /// traceback of the report runs through, as a sentence for the next
 /// attempt; nothing otherwise.
 pub fn queried(changes: &[Change], report: &str) -> String {
@@ -34,18 +46,18 @@ pub fn queried(changes: &[Change], report: &str) -> String {
         let Some(after) = c.after.as_deref() else { continue };
         let text = String::from_utf8_lossy(after);
         for (code, n) in text.lines().map(str::trim).zip(1..) {
-            let split = code.contains("split('&')") || code.contains("split(\"&\")");
-            if !split || !report.contains(&format!("{}\", line {n},", c.path)) {
+            let Some(at) = SPLITS.iter().position(|s| code.contains(s)) else { continue };
+            if !report.contains(&format!("{}\", line {n},", c.path)) {
                 continue;
             }
             out.push_str(&format!(
-                "\nIn {}, line {n}, `{code}` parses the query by hand: with no query the \
-                 string is empty, and ''.split('&') is [''], one part with no '='. Parse it \
+                "\nIn {}, line {n}, `{code}` parses the query by hand: {} Parse it \
                  with the standard library: url = urllib.parse.urlsplit(self.path), compare \
                  url.path, not self.path, with the route, since self.path holds the query \
                  too, and read params = urllib.parse.parse_qs(url.query), where each value \
                  is a list: params.get(\"since\", [\"0\"])[0].\n",
-                c.path
+                c.path,
+                if at < 2 { AMP } else { ASK }
             ));
         }
     }
