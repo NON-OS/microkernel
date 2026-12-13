@@ -30,6 +30,18 @@ settings.register_profile("pinned", database=None)
 settings.load_profile("pinned")
 
 
+def pytest_configure(config):
+    """On Python 3.14 the cached_property of py-evm warns on every call that
+    asyncio.iscoroutinefunction is deprecated. pytest keeps every warning it
+    catches until the session ends: 446,377 of them in three market
+    sequences, so a deep slice of 1,250 runs out of memory. Only that warning
+    of that module is ignored; every other warning still shows."""
+    config.addinivalue_line(
+        "filterwarnings",
+        "ignore:'asyncio.iscoroutinefunction' is deprecated:DeprecationWarning:cached_property",
+    )
+
+
 def runs(n):
     """A stateful suite number of random sequences: n, or NOX_DEEP when
     it is larger (the deep profile, nightly: NOX_DEEP=5000)."""
