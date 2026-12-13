@@ -25,7 +25,11 @@
 //! unknown location (project 46-counter-service, attempt one, wrote
 //! src/counters/server.py and its test imports client from counters).
 
+mod keyed;
+
 use crate::tree::Change;
+
+pub use keyed::keyed;
 
 const MARK: &str = "ModuleNotFoundError: No module named '";
 const NAME: &str = "ImportError: cannot import name '";

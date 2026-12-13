@@ -55,6 +55,7 @@ mod hunkless_tests;
 mod judge_tests;
 mod jury_run_tests;
 mod kept_tests;
+mod keyed_tests;
 mod lang_tests;
 mod left_tests;
 mod library_tests;
