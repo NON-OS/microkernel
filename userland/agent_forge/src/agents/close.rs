@@ -21,6 +21,8 @@
 //! while it mends the part that was wrong, so the coder of a close attempt
 //! is asked for an edit of the file it is shown, not for the file.
 
+use super::written::HEAD;
+
 /// The line that opens the test report in what a red attempt is told.
 pub const TESTS_FAILED: &str = "\nThe tests failed:\n";
 
@@ -40,9 +42,10 @@ pub const AGAIN: &str = "\nTwice now an answer changed nothing. Write each file 
                          is in again with FILE:, in full, changed where the failure shows.";
 
 /// Whether the coder told `failure` is asked for an edit of what it was
-/// shown (MEND) rather than for its files whole.
+/// shown (MEND) rather than for its files whole. A failure that shows no
+/// files, as after a repeated change, has nothing to edit.
 pub fn mends(failure: &str) -> bool {
-    close(failure) && !failure.contains(AGAIN)
+    close(failure) && !failure.contains(AGAIN) && failure.contains(HEAD)
 }
 
 /// Whether the report in `failure` names at least three checks that

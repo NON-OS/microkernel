@@ -22,7 +22,7 @@
 
 use crate::tree::Change;
 
-const HEAD: &str = "It wrote:\n";
+pub(super) const HEAD: &str = "It wrote:\n";
 
 /// What an attempt wrote, for the next attempt to read beside its failure.
 pub fn written(changes: &[Change]) -> String {
