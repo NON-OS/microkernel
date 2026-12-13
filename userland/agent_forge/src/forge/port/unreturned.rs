@@ -24,7 +24,9 @@
 //! of the coder are read as text, never run. A function held at the head
 //! of a `with` block of an executor is told why: the end of that block
 //! waits for each task started in it (the same project, attempts two, four
-//! and six of a later run, each told only to return).
+//! and six of a later run, each told only to return). So is one held at a
+//! join of a thread blocked in accept(): closing the socket does not wake
+//! it (47-calc-rpc, attempt two of the same run, its stop never returned).
 
 use super::unended::{frame, written};
 use crate::tree::Change;
@@ -35,12 +37,21 @@ const POOLED: &str = " The end of a with block of an executor waits for each tas
                       in it, so it never ends while the server runs: start the server in \
                       threading.Thread(target=..., daemon=True), in no with block.";
 
+/// Why a function held at a join of a thread blocked in accept() never
+/// returns.
+const ACCEPTING: &str = " It waits for a thread still blocked in accept(), and closing a \
+                         listening socket does not wake an accept() in another thread, so \
+                         that thread never ends. Before close(), call \
+                         shutdown(socket.SHUT_RDWR) on the socket, or give it a timeout \
+                         (settimeout(0.5)) and check the stop between accepts.";
+
 const READS: [&str; 4] = ["readline(", "recv(", "read(", "accept("];
 
 /// For each function of a written file a hung test called and that was
 /// still running, a sentence for the next attempt.
 pub fn unreturned(changes: &[Change], report: &str) -> String {
     let lines: Vec<&str> = report.lines().collect();
+    let accepting = lines.iter().filter_map(|l| frame(l)).any(|(_, _, f)| f == "accept");
     let mut out = String::new();
     for pair in lines.windows(2) {
         let (Some((path, n, function)), Some((caller, at, _))) = (frame(pair[0]), frame(pair[1]))
@@ -57,7 +68,11 @@ pub fn unreturned(changes: &[Change], report: &str) -> String {
              never returned, and was still at {}, line {n}: `{code}`. {function} must return to \
              the test: run what goes on in a thread it starts, and return.{}\n",
             c.path,
-            if code.contains("Executor(") { POOLED } else { "" }
+            match (code.contains("Executor("), accepting && code.contains(".join(")) {
+                (true, _) => POOLED,
+                (_, true) => ACCEPTING,
+                _ => "",
+            }
         );
         if !out.contains(&note) {
             out.push_str(&note);
