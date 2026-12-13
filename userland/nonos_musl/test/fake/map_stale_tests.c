@@ -37,8 +37,8 @@ int map_fixed_stale_dropped(void)
 	long q = mm(0, 2, RW, ANON);
 	CHECK(q == p, "the fake gave %ld, not the free range %ld", q, p);
 	memset((void *)q, 0x5c, 2 * PG);
-	/* q is writable: mprotect has nothing it may change there. */
-	CHECK(protect_pages(q, 2, RW) == -ENOSYS, "mprotect took q for the PROT_NONE range it replaced");
+	/* q is written: mprotect may not change it to read. */
+	CHECK(protect_pages(q, 2, PROT_READ) == -ENOSYS, "mprotect took q for the PROT_NONE range it replaced");
 	CHECK(pages_hold(q, 2, 0x5c), "the contents of q are gone");
 	return 0;
 }

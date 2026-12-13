@@ -14,6 +14,8 @@
 # COUNT` a line, and WORK/refused the refusals, one `NAME ERRNO COUNT` a
 # line. Any other argument a case refuses on NONOS is not seen: the probe
 # is a prediction of a booted run, never the evidence of one.
+# NONOS_PROBE_LIBRARY=1 builds in the clone and mprotect rules of
+# rules_library.h, which follow the C library past its cases.
 set -euo pipefail
 WORK="$1"
 shift
@@ -24,6 +26,17 @@ if [ ! -x "$WORK/probe" ]; then
 	for line in 'if (!(flags & MAP_ANONYMOUS)) return -ENODEV;' '/* No per-process or per-thread CPU time is kept. */'; do
 		grep -qF "$line" "$CASES/map.c" "$CASES/sys.c" || { echo "probe: map.c and sys.c no longer have: $line (test/rules.h copies it)" >&2; exit 2; }
 	done
+	# And the two of rules_library.h, when NONOS_PROBE_LIBRARY=1 builds them in.
+	LIBRARY=()
+	if [ "${NONOS_PROBE_LIBRARY:-0}" = 1 ]; then
+		LIBRARY=(-DPROBE_LIBRARY)
+		for line in 'if (!(flags & CLONE_VM) || (flags & CLONE_VFORK)) return -ENOSYS;' \
+			'if ((addr & 4095) || (prot & ~RWX)) return -EINVAL;' \
+			'if (__nonos_map_find(addr, len, &old, &origin) && (old == prot || old == PROT_NONE))'; do
+			grep -qF "$line" "$CASES/map.c" "$CASES/../thread/clone.c" ||
+				{ echo "probe: map.c and clone.c no longer have: $line (test/rules_library.h copies it)" >&2; exit 2; }
+		done
+	fi
 	# Each case label with the first statement under it: a bare refusal or work.
 	sed 's|/\*.*\*/||; s|//.*||' "$CASES"/*.c | awk '
 		/^[ \t]*(#|default:|$)/ { next }
@@ -45,7 +58,7 @@ if [ ! -x "$WORK/probe" ]; then
 		printf '\t-1\n};\n'
 	done > "$WORK/answered.h"
 	sed -i '1i #include <sys/syscall.h>' "$WORK/answered.h"
-	cc -O2 -Wall -Wextra -Werror -I "$WORK" -I "$HERE" -o "$WORK/probe" "$HERE/probe.c"
+	cc -O2 -Wall -Wextra -Werror ${LIBRARY[@]+"${LIBRARY[@]}"} -I "$WORK" -I "$HERE" -o "$WORK/probe" "$HERE/probe.c"
 	# The names of the host numbers, for the list of calls left unanswered.
 	printf '#include <sys/syscall.h>\n' | cc -E -dM - |
 		awk '$1 == "#define" && $2 ~ /^__NR_/ && $3 ~ /^[0-9]+$/ {sub(/^__NR_/, "", $2); print $3, $2}' |

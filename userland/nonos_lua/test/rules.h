@@ -11,10 +11,14 @@
  *   do_clock_gettime: EINVAL for any clock but the wall and the monotonic
  *     ones (no processor time is kept);
  *   __nonos_mmap: ENODEV for a mapping that is not anonymous (no file maps).
- * Every other argument of a call with a case goes through to Linux.
+ * Every other argument of a call with a case goes through to Linux, but
+ * for the two rules of rules_library.h when the probe is built with them.
  */
 #include <sys/mman.h>
 #include <time.h>
+#ifdef PROBE_LIBRARY
+#include "rules_library.h"
+#endif
 
 static int listed(const long *list, unsigned count, long n)
 {
@@ -26,8 +30,14 @@ static int listed(const long *list, unsigned count, long n)
 /* 0 for a call that goes through. Otherwise the errno the program gets in
  * place of the call, with `name` the name of that errno for a refusal of
  * the C library and 0 for a call it has no case for. */
-static int verdict(long n, const __u64 *args, const char **name)
+static int verdict(pid_t pid, long n, const __u64 *args, const char **name)
 {
+#ifdef PROBE_LIBRARY
+	int by_library = library_verdict(pid, n, args, name);
+	if (by_library >= 0) return by_library;
+#else
+	(void)pid;
+#endif
 	if (listed(refused, sizeof refused / sizeof *refused, n)) {
 		*name = "ENOSYS";
 		return ENOSYS;

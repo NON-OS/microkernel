@@ -5,7 +5,7 @@
 #define CALL_TESTS_H
 
 int epoll_timer(void), epoll_level_turns(void), epoll_closed_dropped(void), epoll_refusals(void);
-int fadvise_cases(void), fallocate_cases(void), memlock_cases(void), sysinfo_cases(void);
+int fadvise_cases(void), fallocate_cases(void), memlock_cases(void), mempolicy_cases(void), sysinfo_cases(void);
 int eventfd_counts(void), eventfd_semaphore(void), eventfd_wakes(void);
 int opath_tmpdir(void), opath_flags(void);
 int vectored_at(void), vectored_v2(void), vectored_refusals(void);
@@ -15,7 +15,8 @@ int main_stack_bounds(void), thread_stack_kept(void);
 	{ "epoll_timer", epoll_timer }, { "epoll_level_turns", epoll_level_turns }, \
 	{ "epoll_closed_dropped", epoll_closed_dropped }, { "epoll_refusals", epoll_refusals }, \
 	{ "fadvise_cases", fadvise_cases }, { "fallocate_cases", fallocate_cases }, \
-	{ "memlock_cases", memlock_cases }, { "sysinfo_cases", sysinfo_cases }, \
+	{ "memlock_cases", memlock_cases }, { "mempolicy_cases", mempolicy_cases }, \
+	{ "sysinfo_cases", sysinfo_cases }, \
 	{ "eventfd_counts", eventfd_counts }, { "eventfd_semaphore", eventfd_semaphore }, \
 	{ "eventfd_wakes", eventfd_wakes }, { "opath_tmpdir", opath_tmpdir }, { "opath_flags", opath_flags }, \
 	{ "vectored_at", vectored_at }, { "vectored_v2", vectored_v2 }, { "vectored_refusals", vectored_refusals }, \

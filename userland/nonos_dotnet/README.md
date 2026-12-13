@@ -61,40 +61,77 @@ those checks. Then:
 [`test/hello.sh`](test/hello.sh) links the same parts with the stock musl
 of the pinned tarball, runs the program on Linux and holds its output to
 [`hello.expected`](hello.expected). [`test/probe.sh`](test/probe.sh) runs
-the call probe of nonos_lua over it. What the probe finds, and what reading
-the cases of the C library adds, is the gap list of N4:
+the call probe of nonos_lua over it, with the two rules of
+[`rules_library.h`](../nonos_lua/test/rules_library.h) that follow the C
+library past its case table: a thread `clone` goes through, as the C
+library starts that thread itself, and `mprotect` goes through only where
+`__nonos_mprotect` serves it. The probe predicts exit code 255 and no
+output, with three calls refused:
 
-- The probe stops the program at its first thread, the finalizer: the case
-  of `clone` refuses it ([`sys.c:730`](../nonos_musl/overlay/src/nonos/sys.c#L730 "SYS_clone")),
-  as the C library starts a thread in
-  [`clone.c:17`](../nonos_musl/overlay/src/thread/clone.c#L17 "__clone")
-  and never makes the call. Exit code 255, no output. With a local rule
-  that lets a `clone` with `CLONE_VM` through, the program prints
-  `hello.expected` and exits 0.
-- Before any output, `InitGSCookie` (`Runtime/startup.cpp:202` of the
-  release) makes the page of `__security_cookie` in `.rodata` writable with
-  `mprotect`. NONOS changes no live mapping but a `PROT_NONE` reservation
-  ([`map.c:111`](../nonos_musl/overlay/src/nonos/map.c#L111 "__nonos_mprotect")),
-  so the call fails with `ENOSYS`, `InitializeRuntime` fails and `main`
-  returns -1: exit code 255, no output. The probe passes `mprotect`
-  through; with a local rule that refuses it on the program image, it
-  stops there.
-- `membarrier` is refused ([`sys.c:725`](../nonos_musl/overlay/src/nonos/sys.c#L725 "SYS_membarrier")),
-  so `FlushProcessWriteBuffers` of the GC (`gc/unix/gcenv.unix.cpp:469` of
-  the release) toggles its helper page between read-write and `PROT_NONE`
-  with `mprotect` at each suspension, `GC.Collect` included (lines 462 and
-  469). That page is a live read-write mapping, so on NONOS both calls fail.
-  The release build checks neither result (no branch follows either call in
-  the disassembly), so the program goes on and the barrier is lost: no
-  harm on one core, on more the GC can read stale writes of another
-  thread. N4 needs a process-wide barrier, the kernel design the proposal
-  names.
-- `mremap` is refused ([`sys.c:647`](../nonos_musl/overlay/src/nonos/sys.c#L647 "SYS_mremap")),
+```
+mprotect ENOSYS 1
+get_mempolicy ENOSYS 1
+membarrier ENOSYS 1
+```
+
+Each call, from the call site in the release objects (their line tables
+name the source line of .NET 10.0.16) and the cases of the C library:
+
+- `mprotect` stops the program. `InitGSCookie`
+  (`src/coreclr/nativeaot/Runtime/startup.cpp:202`, called from `InitDLL`
+  at line 167) asks `PalVirtualProtect(&__security_cookie, 8,
+  PAGE_READWRITE)`, which is `mprotect` of the page of
+  `__security_cookie` with `PROT_READ | PROT_WRITE`; it writes the cookie
+  and asks `PROT_READ` again at line 219. In the Linux link the cookie is at
+  `0x23c000`, in `.rodata`, in the first `PT_LOAD` of the program (read
+  only), and the probe sees `mprotect(0x23c000, 4096, PROT_READ |
+  PROT_WRITE)`. That page is the program image, which the kernel maps from
+  the flags of its segment
+  ([`pte_flags.rs:23`](../../src/elf/loader/core/load_segment/pte_flags.rs#L23 "pte_perms_from_phdr"));
+  the C library keeps no range of it and NONOS has no call that changes
+  the protection of a live page
+  ([`map.c:118`](../nonos_musl/overlay/src/nonos/map.c#L118 "NONOS has no call that changes a live mapping")),
+  so the call is `ENOSYS`, `RhInitialize` fails and the program exits 255
+  before its first line. The answer is a kernel call, a trust-path design
+  in [the proposal](../../docs/proposals/native-runtimes-dotnet.md); a
+  runtime built in N2 can also keep the cookie in writable data.
+- `membarrier` is `ENOSYS` for every command, `MEMBARRIER_CMD_QUERY` too,
+  as on a Linux kernel built without it
+  ([`sys.c:725`](../nonos_musl/overlay/src/nonos/sys.c#L725 "SYS_membarrier")):
+  NONOS has no call that makes a barrier on the other cores that run a
+  process. `CanFlushUsingMembarrier` (`src/coreclr/gc/unix/gcenv.unix.cpp:161`
+  to 166) reads any failure of `QUERY` as no barrier call and maps a
+  helper page instead, which `FlushProcessWriteBuffers` (lines 462 and
+  469) turns read-write and then `PROT_NONE` with `mprotect` at each
+  suspension of the threads, `GC.Collect` included. The first call asks the
+  protection the page has and the C library answers 0, as Linux does
+  ([`map.c:120`](../nonos_musl/overlay/src/nonos/map.c#L120 "old == prot")).
+  The second changes a written page and is `ENOSYS`; the release build
+  checks neither result, so the program goes on and the barrier is lost:
+  no harm on one core, on more the GC can read stale writes of another
+  thread. The same kernel call answers it.
+- `get_mempolicy` is `ENOSYS`, as on a Linux kernel built without NUMA
+  ([`memlock.c:65`](../nonos_musl/overlay/src/nonos/memlock.c#L65 "SYS_get_mempolicy")).
+  `NUMASupportInitialize` (`src/coreclr/gc/unix/numasupport.cpp:60`) reads
+  any failure as a machine without NUMA and goes on.
+- `clone` is not refused. Both threads of the program are made by
+  `pthread_create`: the finalizer by `PalStartBackgroundWork`
+  (`src/coreclr/nativeaot/Runtime/unix/PalUnix.cpp:824`) and the signal
+  thread by `CreateSignalHandlerThread`
+  (`src/native/libs/System.Native/pal_signal.c:538`). The stock musl
+  makes the call with `CLONE_VM`, `CLONE_FS`, `CLONE_FILES`,
+  `CLONE_SIGHAND`, `CLONE_THREAD`, `CLONE_SYSVSEM`, `CLONE_SETTLS`,
+  `CLONE_PARENT_SETTID`, `CLONE_CHILD_CLEARTID` and `CLONE_DETACHED`; the
+  C library starts the same thread over MkThreadSpawn
+  ([`clone.c:27`](../nonos_musl/overlay/src/thread/clone.c#L27 "CLONE_VM"))
+  and never makes the call. No raw `clone` is made by the runtime.
+- With a rule that lets the `mprotect` of the program image through (not
+  committed), the probe run prints every line of `hello.expected` and exits
+  0, with `mremap` and the `PROT_NONE` half of the barrier refused as well.
+  `mremap` is refused ([`sys.c:647`](../nonos_musl/overlay/src/nonos/sys.c#L647 "SYS_mremap")),
   so `pthread_getattr_np` of musl gives the main thread a stack of one
-  page, the bound the runtime takes for it. The hello program never reaches
-  that bound.
-- `get_mempolicy` has no case and answers `ENOSYS`; the probe run goes on
-  past it to the last line.
+  page, the bound the runtime takes for it; the hello program never
+  reaches that bound.
 - `prctl` answers `EINVAL` ([`sys.c:726`](../nonos_musl/overlay/src/nonos/sys.c#L726 "SYS_prctl")):
   the names of the finalizer and signal threads are not set, which the
   runtime ignores.
@@ -103,8 +140,8 @@ the cases of the C library adds, is the gap list of N4:
   `/sys/fs/cgroup` and the 256 MiB `PROT_NONE` reservation of the GC; what
   NONOS answers for each is not predicted here.
 
-No booted run of `dotnet-hello` has been recorded. With the first gap
-alone it is expected to exit 255 before its first line.
+No booted run of `dotnet-hello` has been recorded. By the probe it is
+expected to exit 255 before its first line.
 
 ## Checks
 
