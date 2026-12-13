@@ -36,8 +36,9 @@ fn a_module_left_out_of_a_written_package_is_named_with_its_names() {
     let change = [file("src/board/server.py")];
     let note = absent(&change, REPORT);
     let said = "The module board.client is imported, and the attempt wrote no \
-                src/board/client.py: write src/board/client.py, with BoardClient, in full, \
-                beside the other files of board.";
+                src/board/client.py: write src/board/client.py, with BoardClient, in full, and \
+                in the same answer src/board/server.py again, in full: a file an answer leaves \
+                out is not there in the next run.";
     assert!(note.contains(said), "{note}");
     assert_eq!(absent(&change, &format!("{REPORT}{REPORT}")), note, "said once");
     let told = red(&change, &Applied::default(), "", REPORT, None);
@@ -52,7 +53,13 @@ fn a_module_left_out_of_a_written_package_is_named_with_its_names() {
     assert!(absent(&change, &bare).contains("write src/board/client.py, in full,"), "no names");
     let deep = REPORT.replace("board.client", "app.board.client");
     let note = absent(&[file("src/app/board/server.py")], &deep);
-    assert!(note.contains("no src/app/board/client.py") && note.contains("files of app.board"));
+    assert!(
+        note.contains("no src/app/board/client.py")
+            && note.contains("src/app/board/server.py again")
+    );
+    let both = [file("src/board/server.py"), file("src/board/model.py"), file("src/other/x.py")];
+    let note = absent(&both, REPORT);
+    assert!(note.contains("answer src/board/server.py and src/board/model.py again"), "{note}");
 }
 
 /// The report of 46-counter-service, attempt one, cut to its error.
@@ -66,8 +73,9 @@ fn a_module_imported_by_name_from_a_package_of_no_location_is_named() {
     assert_eq!(
         note,
         "\nThe module counters.client is imported, and the attempt wrote no \
-         src/counters/client.py: write src/counters/client.py, in full, beside the other \
-         files of counters.\n"
+         src/counters/client.py: write src/counters/client.py, in full, and in the same answer \
+         src/counters/server.py again, in full: a file an answer leaves out is not there in the \
+         next run.\n"
     );
     let placed = NAMED.replace(" (unknown location)", " (/tmp/wt/src/counters/__init__.py)");
     assert_eq!(absent(&[file("src/counters/server.py")], &placed), "", "a name, not a module");
