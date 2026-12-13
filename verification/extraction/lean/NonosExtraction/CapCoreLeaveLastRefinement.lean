@@ -9,8 +9,9 @@ later version. See <https://www.gnu.org/licenses/>.
 
 **The last member leave refines `threadLeave`, the Deletes and `exit`.**
 `leave_last_refines`: a leave that closes the table of the group (it returns
-`true`) is `Step.threadLeave` (or `threadLeaveLeader`, when the last member
-is the leader) followed by `close` chain of `Step.delete` and `Step.exit`,
+`true`) is the step `.threadLeave tid` (`Step.threadLeave`, or
+`threadLeaveLeader` when the last member is the leader) followed by the
+`close` chain, a `DelChain` of `.delete group` and then `.exit group`,
 from the state the leave starts in. `leave_any` gives the state `hm` the
 leave reaches before it closes; the shape lemmas (`abandon_shape`,
 `reset_shape`, `space_set_shape`) give `close_refines` its kernel premises
@@ -39,12 +40,6 @@ set_option linter.hashCommand false
 
 namespace NonosExtraction.CapCoreView
 
-theorem Steps.trans {P : Formal.Cap.Plat} {a b c : Formal.Cap.St} (h1 : Steps P a b)
-    (h2 : Steps P b c) : Steps P a c := by
-  induction h2 with
-  | refl => exact h1
-  | tail _ st ih => exact Steps.tail ih st
-
 theorem set_get {α : Type} (l : List α) (t q : Nat) (v x : α) (h : (l.set t v)[q]? = some x) :
     x = v ∨ l[q]? = some x := by
   rw [List.getElem?_set] at h
@@ -64,8 +59,8 @@ theorem relTh_get (th : List TSt) (o : Option (Option Std.U32)) (t q : Nat) (x :
     · exact set_get _ _ _ _ _ e
 
 set_option maxHeartbeats 4000000 in
-/-- **The last member leave**: `threadLeave` (or `threadLeaveLeader`),
-    then, if the owner of the group closes, `close` Deletes and `exit`. -/
+/-- **The last member leave**: `.threadLeave tid`, then, if the owner of
+    the group closes, the `close` chain of `.delete group` and `.exit group`. -/
 theorem leave_last_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.U32)
     (S : IpcShape h.ipc) (hL : h.ipc.th.val.length ≤ 2 ^ 32)
@@ -87,11 +82,15 @@ theorem leave_last_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kin
       u = group.val ∨ u = tid.val)
     (hin : tid.val ≠ group.val → (absI kd base h.tables h.ipc h.clock).ipc.inbox group.val = none)
     (hstep : capabilities.core.member.leave h group key tid = ok (true, h')) :
-    Formal.Cap.Step P (absI kd base h.tables h.ipc h.clock)
-        (absI kd (leaveBase base tid.val) h'.tables h'.ipc h'.clock) ∨
-      ∃ s, Steps P (absI kd base h.tables h.ipc h.clock) s ∧
-        Formal.Cap.Step P s
-          (absI kd (closeBase (leaveBase base tid.val) group.val) h'.tables h'.ipc h'.clock) := by
+    Formal.Cap.StepAs P (absI kd base h.tables h.ipc h.clock)
+        (absI kd (leaveBase base tid.val) h'.tables h'.ipc h'.clock) (.threadLeave tid.val) ∨
+      ∃ s, Formal.Cap.StepAs P (absI kd base h.tables h.ipc h.clock)
+          (Formal.Cap.threadLeavePost (absI kd base h.tables h.ipc h.clock) tid.val)
+          (.threadLeave tid.val) ∧
+        DelChain P group.val (Formal.Cap.threadLeavePost (absI kd base h.tables h.ipc h.clock) tid.val) s ∧
+        Formal.Cap.StepAs P s
+          (absI kd (closeBase (leaveBase base tid.val) group.val) h'.tables h'.ipc h'.clock)
+          (.exit group.val) := by
   rcases leave_any kd base h h' group key tid S ht hn hpast (replyPair_of_ipcInv J tid.val) true hstep with
     ⟨hb, -⟩ | ⟨v2, h1, w, i2, ea, er, a1, a2, e, ⟨hb, -⟩ | ⟨-, hclose⟩⟩
   · cases hb
@@ -148,7 +147,7 @@ theorem leave_last_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kin
   · left; rw [e', hme]; exact step1
   · right
     rw [hme] at hs
-    exact ⟨s, Steps.trans (Steps.tail (Steps.refl _) step1) hs.steps, st.step⟩
+    exact ⟨s, step1, hs, st⟩
 
 #print axioms leave_last_refines
 

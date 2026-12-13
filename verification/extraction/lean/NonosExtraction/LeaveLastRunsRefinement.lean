@@ -88,6 +88,6 @@ theorem leave_last_runs (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   · have k := close_kills m h' group key eo' hclose
     rw [e', owned_live m group key eo'] at k; cases k
   · rw [hme] at hs
-    exact Formal.Cap.Reachable.step (steps_reachable (Formal.Cap.Reachable.step hr step1) hs.steps) st.step
+    exact Formal.Cap.Reachable.step (steps_reachable (Formal.Cap.Reachable.step hr step1.step) hs.steps) st.step
 
 end NonosExtraction.CapCoreView
