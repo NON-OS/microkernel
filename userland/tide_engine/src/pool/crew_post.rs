@@ -13,42 +13,43 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The side of the poster: publishing a job, taking chunks beside the workers,
-//! and waiting until every worker has counted out of the round.
+//! The side of the poster: publishing a job, taking chunks beside the
+//! workers until none is left to take, and waiting until no worker is
+//! still inside the job, so every chunk taken is done. A worker that has not woken for the round is not waited
+//! for: on a busy machine a sleeping or descheduled worker would otherwise
+//! hold up every round.
 
-use super::crew_state::{settle, Crew, Job, Park, Task};
+use super::crew_state::{Crew, Job, Park, Task};
 use super::Pool;
 use core::sync::atomic::Ordering;
 
 impl<P: Park> Pool for Crew<P> {
     fn chunks(&self, data: &mut [f32], chunk_len: usize, f: &Task<'_>) {
         let count = data.len().div_ceil(chunk_len.max(1));
-        let hands = self.hands();
-        if hands == 0 || count < 2 || self.busy.swap(true, Ordering::Acquire) {
+        if self.hands() == 0 || count < 2 || self.busy.swap(true, Ordering::Acquire) {
             // No workers, nothing to share, or called from inside a job.
             return data.chunks_mut(chunk_len.max(1)).enumerate().for_each(|(i, c)| f(i, c));
         }
-        // SAFETY: only the lifetime is erased; the round below ends, with
-        // every worker counted out, before this call returns.
+        // SAFETY: only the lifetime is erased; the job is closed, with no
+        // worker inside it, before this call returns.
         let task: *const Task<'static> =
             unsafe { core::mem::transmute::<&Task<'_>, &'static Task<'static>>(f) };
         let job = Job { data: data.as_mut_ptr(), len: data.len(), chunk: chunk_len, count, task };
-        // SAFETY: no round is open (`busy` was clear, and the last round
-        // ended with `left` at 0), so no worker reads the job now.
+        // SAFETY: the job is closed and no worker is inside it (the last
+        // call waited for both), so no thread reads the job now.
         unsafe { *self.job.get() = Some(job) };
         self.next.store(0, Ordering::Relaxed);
-        self.left.store(hands, Ordering::Relaxed);
+        self.open.store(true, Ordering::SeqCst);
         self.round.fetch_add(1, Ordering::Release);
         self.park.wake_all(&self.round);
         self.take_chunks(job);
-        loop {
-            let left = settle(&self.left, |v| v == 0);
-            if left == 0 {
-                break;
-            }
-            self.park.wait(&self.left, left);
+        // A worker counts itself inside before it looks at `open`; once
+        // closed, a worker that looks finds it closed and leaves the job be.
+        self.open.store(false, Ordering::SeqCst);
+        if self.inside.load(Ordering::SeqCst) != 0 {
+            self.wait_for(&self.inside, |v| v == 0);
         }
-        // SAFETY: every worker is counted out of the round.
+        // SAFETY: the job is closed and no worker is inside it.
         unsafe { *self.job.get() = None };
         self.busy.store(false, Ordering::Release);
     }

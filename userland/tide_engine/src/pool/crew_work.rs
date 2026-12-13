@@ -13,13 +13,15 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The side of a worker: waiting for a round, taking chunks, counting out.
+//! The side of a worker: waiting for a round, stepping inside the job
+//! while it is open, and taking chunks until none is left.
 
 use super::crew_state::{settle, Crew, Job, Park};
 use core::sync::atomic::Ordering;
 
 impl<P: Park> Crew<P> {
-    /// The life of a worker: every round, its share of the chunks, then a count.
+    /// The life of a worker: every round, its share of the chunks if the
+    /// job is still open when it wakes.
     pub fn work(&self) -> ! {
         let mut seen = 0;
         loop {
@@ -29,17 +31,22 @@ impl<P: Park> Crew<P> {
                 continue;
             }
             seen = round;
-            // SAFETY: the round is open, so the job is published and stays
-            // until the count of this worker below lets the poster go on.
-            if let Some(job) = unsafe { *self.job.get() } {
-                self.take_chunks(job);
+            self.inside.fetch_add(1, Ordering::SeqCst);
+            if self.open.load(Ordering::SeqCst) {
+                // SAFETY: the job is open and this worker is inside it, so
+                // the poster keeps it until this worker steps out below.
+                if let Some(job) = unsafe { *self.job.get() } {
+                    self.take_chunks(job);
+                }
             }
-            if self.left.fetch_sub(1, Ordering::AcqRel) == 1 {
-                self.park.wake_all(&self.left);
+            if self.inside.fetch_sub(1, Ordering::SeqCst) == 1 && !self.open.load(Ordering::SeqCst)
+            {
+                self.park.wake_all(&self.inside);
             }
         }
     }
 
+    /// Runs chunks until none is left.
     pub(super) fn take_chunks(&self, job: Job) {
         loop {
             let i = self.next.fetch_add(1, Ordering::Relaxed);
