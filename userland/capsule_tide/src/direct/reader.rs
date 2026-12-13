@@ -17,17 +17,40 @@
 //! (docs/kernel/tide-direct-read.md), checked block by block (`checked`).
 
 use super::checked::{Checked, Fail, Source};
+use super::ready::Ready;
 use super::surface::Surface;
-use nonos_libc::mk_data_import_read;
+use core::sync::atomic::{AtomicU64, Ordering};
+use nonos_libc::{mk_data_import_read, mk_uptime_ms, mk_yield};
 
-/// The direct reader: the read surface, checked.
-pub type Direct = Checked<Surface>;
+/// The direct reader: the read surface, asked again while the disk is not
+/// ready, checked.
+pub type Direct = Checked<Ready<Surface>>;
+
+/// How long the disk is given to be ready, from the first EAGAIN, in ms.
+const READY_MS: u64 = 120_000;
+
+/// The uptime past which an EAGAIN is a refusal; 0 before the first.
+static UNTIL: AtomicU64 = AtomicU64::new(0);
 
 /// The reader for a model files as (bytes, sha256): the read surface,
 /// each file read whole through it once and checked, `tick` as
 /// `Checked::open` calls it.
 pub fn open(files: &[(u64, [u8; 32])], tick: &mut dyn FnMut(u64, u64)) -> Result<Direct, Fail> {
-    Checked::open(Surface::new().map_err(Fail::Refused)?, files, tick)
+    let source = Ready { source: Surface::new().map_err(Fail::Refused)?, wait };
+    Checked::open(source, files, tick)
+}
+
+/// Yields once and answers whether the disk is still within READY_MS of
+/// its first EAGAIN.
+fn wait() -> bool {
+    let now = mk_uptime_ms().max(0) as u64;
+    let until = match UNTIL.compare_exchange(0, now + READY_MS, Ordering::AcqRel, Ordering::Acquire)
+    {
+        Ok(_) => now + READY_MS,
+        Err(set) => set,
+    };
+    mk_yield();
+    now < until
 }
 
 impl Source for Surface {
