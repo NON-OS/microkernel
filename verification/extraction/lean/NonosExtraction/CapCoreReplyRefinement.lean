@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**IPC reply refines `Formal.Cap.Step.reply`**, on the extracted code of
+**IPC reply refines `Formal.Cap.Step.reply`**, labelled `.reply`, on the extracted code of
 `src/capabilities/core/ipc/reply.rs`. A reply that answers `Ok q` moves the
 specification by its `reply` step: the reply of the caller right is spent, the
 waiting thread `q` runs with the message delivered (badge 0), the clock
@@ -40,7 +40,8 @@ theorem reply_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (ipc : Ipc) (clock : Std.U64) (c : Std.U32) (msg : Msg)
     (S : IpcShape ipc) :
     capabilities.core.ipc.reply.reply ipc clock c msg ⦃ r =>
-      (∀ q, r.1 = .Ok q → Formal.Cap.Step P (absI kd base t ipc clock) (absI kd base t r.2.1 r.2.2)) ∧
+      (∀ q, r.1 = .Ok q → Formal.Cap.StepAs P (absI kd base t ipc clock) (absI kd base t r.2.1 r.2.2)
+        (.reply c.val (msgAbs msg))) ∧
       (∀ e, r.1 = .Err e → r.2 = (ipc, clock)) ⦄ := by
   unfold capabilities.core.ipc.reply.reply
   rw [running_spec]; simp only [bind_tc_ok, lift]
@@ -107,7 +108,7 @@ theorem reply_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
       unfold Formal.Cap.setF
       by_cases hp : p = c.val <;> simp [hp]
   rw [e]
-  exact Formal.Cap.Step.reply _ c.val q.val (msgAbs msg) hth hto
+  exact ⟨_, Formal.Cap.Does.reply (a1 := hth) (a2 := hto)⟩
 
 #print axioms reply_refines
 
