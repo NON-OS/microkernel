@@ -44,3 +44,9 @@ the [rule](0006-clang-lld-image-bound-plan-rule.md),
 by rows A8 and A9 of the
 [amendments](0006-clang-lld-image-bound-plan-amend.md), and condition 9 by
 the order table of the [plan](0006-clang-lld-image-bound-plan.md).
+
+Condition 4 is met on the
+[rule](0006-clang-lld-image-bound-plan-rule.md) page, lines 68 to 81: the
+parent is attested again after the copies, the same pid is required, and
+`admits` is asked again of the parent passed to the spawn. Its glue test is
+named on lines 99 to 101 and its four reverts on lines 115 to 118.

@@ -19,6 +19,8 @@
 //! `tool.qwen` run the Linux personality instead.
 
 use super::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM};
+use crate::security::local_build::start_check::check;
+use crate::security::local_build::start_rule::Form;
 use crate::usercopy::{read_user_bytes, validate_user_read};
 
 const MAX_NAME: usize = 48;
@@ -40,8 +42,13 @@ const MAX_ARGV: usize = 4096;
 /// the tier word against the same allowlist and queues that tier in its own
 /// desktop window, returning 0 (init starts it, so there is no pid yet).
 pub fn sys_tool_run(name_ptr: u64, name_len: u64, argv_ptr: u64, argv_len: u64) -> i64 {
-    // A local build starts nothing: no ProcessSpawn, and no tool either.
+    // A local build starts nothing: no ProcessSpawn, and no tool either. Nor
+    // does a rooted process, by the start rule asked of the process of the
+    // caller (start_check.rs).
     if crate::process::current_is_local_build() {
+        return ERRNO_PERM;
+    }
+    if check(Form::ToolRun, crate::process::current_process_id()).is_err() {
         return ERRNO_PERM;
     }
     let nlen = name_len as usize;

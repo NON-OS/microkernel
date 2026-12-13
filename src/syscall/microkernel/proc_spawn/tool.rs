@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The start rule of the tool form (ADR 0006, the routes page) admits a
-//! caller that carries the tool mark, is rooted, holds ProcessSpawn and
-//! LocalSign, and was started through `MkToolRun` by a person. No process
-//! carries the tool mark: `MkToolRun` writes none yet. So the rule admits
-//! no caller, and every well-formed tool form is refused here, EPERM, with
-//! one `[CAP-DENY]` line, before the request reserves or copies anything.
+//! The arm of the tool form, kept for unit 8 of the ADR 0006 plan. Until
+//! then `start_check::check` refuses the tool form to every caller first,
+//! EPERM with one `[CAP-DENY] start` line, in `run` of mod.rs, so no
+//! request reaches this arm and the line below is not printed. Unit 8
+//! admits a tool form to a tool started by a person; the arm then answers
+//! it, EPERM, before the request reserves or copies anything.
 
 use super::super::errnos::ERRNO_PERM;
 

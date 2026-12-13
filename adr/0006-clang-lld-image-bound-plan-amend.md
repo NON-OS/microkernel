@@ -65,7 +65,8 @@ a release path opened, stops and is redesigned.
 |---|---|
 | `tool_mark_tests.rs` | 1 (`rooted`), 3 (`tool`, `started_by`) |
 | `tool_tree_tests.rs`, `tool_peer_tests.rs` (Kani), `check_tool_peers.py` | 1 |
-| `start_glue_tests.rs` | 1 (data, thread), 2 (call sites), 3 (writes, self-test) |
+| `start_glue_tests.rs` | 1 (data, thread), 3 (writes, self-test) |
+| `start_glue_call_tests.rs` | 2 (call sites, condition 4) |
 | `start_rule_tests.rs` (Kani) | 2 (rooted), 3 (the tool column) |
 | `start_form_tests.rs`; `form_word_tests.rs`, on main, gains its glue | 2 |
 | `tool_root_tests.rs` | 3 (roots), 6 (names) |

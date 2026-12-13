@@ -29,6 +29,8 @@ mod error;
 mod identity;
 pub mod rules;
 mod sign;
+pub mod start_check;
+pub mod start_rule;
 pub mod tool_peers;
 pub mod tool_trees;
 mod trailer;

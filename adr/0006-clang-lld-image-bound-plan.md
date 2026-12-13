@@ -30,13 +30,13 @@ not a claim that it does.
 T5 and T3 are built. `TOOL_FORM`, bit 9 of the reserved word
 ([`form.rs:30`](../src/syscall/microkernel/proc_spawn/form.rs#L30 "TOOL_FORM")),
 is masked out of the word the routes are read from
-([`mod.rs:61`](../src/syscall/microkernel/proc_spawn/mod.rs#L61 "TOOL_FORM")),
+([`mod.rs:64`](../src/syscall/microkernel/proc_spawn/mod.rs#L64 "TOOL_FORM")),
 a malformed tool form is EINVAL
 ([`form.rs:40`](../src/syscall/microkernel/proc_spawn/form.rs#L40 "tool_form")),
 and a well-formed one is EPERM with one `[CAP-DENY]` line
 ([`tool.rs:27`](../src/syscall/microkernel/proc_spawn/tool.rs#L27 "refused")),
 all before the hold
-([`mod.rs:83`](../src/syscall/microkernel/proc_spawn/mod.rs#L83 "hold")).
+([`mod.rs:88`](../src/syscall/microkernel/proc_spawn/mod.rs#L88 "hold")).
 The wrapper of rustc-test refuses the link steering of T3
 ([`wrapper.rs:23`](../userland/nonos_rustc/drive/wrapper.rs#L23 "run")).
 
@@ -47,11 +47,11 @@ Every image a call takes from user memory is copied by
 which refuses one over
 [`ELF_MAX`](../src/syscall/microkernel/capsule_load/bounds.rs#L27 "ELF_MAX"),
 16 777 216 bytes, EINVAL: the signed form
-([`mod.rs:103`](../src/syscall/microkernel/proc_spawn/mod.rs#L103 "read_blob")),
+([`mod.rs:108`](../src/syscall/microkernel/proc_spawn/mod.rs#L108 "read_blob")),
 the local and release forms
 ([`local.rs:50`](../src/syscall/microkernel/proc_spawn/local.rs#L50 "read_blob"))
 and `MkCapsuleLoad`
-([`handle.rs:64`](../src/syscall/microkernel/capsule_load/handle.rs#L64 "read_blob")).
+([`handle.rs:68`](../src/syscall/microkernel/capsule_load/handle.rs#L68 "read_blob")).
 The store read path is the installer: it reads the four files of
 `/capsules/<name>`
 ([`load_by_name.rs:56`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L56 "Artifacts::read")),
