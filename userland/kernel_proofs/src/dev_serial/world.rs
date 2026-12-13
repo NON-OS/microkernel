@@ -9,6 +9,10 @@ use super::registry::{entries, Build, Entry};
 /// CoreExec IPC Memory FileSystem, and Capability::Debug.
 pub const SANDBOX: u64 = 0x59;
 pub const DEBUG: u64 = 1 << 8;
+/// LocalSign and ProcessSpawn, which cc-test and rustc-test alone ask, on a
+/// development kernel (tool_capsules/start_caps.rs).
+pub const START: u64 = (1 << 33) | (1 << 44);
+pub const START_TOOLS: [&str; 2] = ["tool.cc-test", "tool.rustc-test"];
 
 /// The test tools of dev_tools.rs, lang_tests.rs, beam_tests.rs and
 /// compiled_tests.rs: all but tool.wasm, the runtime that runs whatever module
@@ -59,18 +63,21 @@ pub fn built(dev: bool, serial: bool) -> Vec<(Entry, u64)> {
         .collect()
 }
 
-/// The required and optional caps the Capsule.mk of tool `name` signs.
-pub fn manifest(name: &str) -> (u64, u64) {
+/// The required and optional caps the Capsule.mk of tool `name` signs, and
+/// the optional caps a development seal adds (CAPSULE_DEV_OPTIONAL_CAPS).
+pub fn manifest(name: &str) -> (u64, u64, u64) {
     let dir = name.trim_start_matches("tool.").replace('-', "_");
     let path = format!("../../userland/capsule_{dir}/Capsule.mk");
     let mk = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
     let get = |k: &str| {
-        let line = mk.lines().find(|l| l.starts_with(k)).unwrap_or_else(|| panic!("{path}: {k}"));
+        let line = mk.lines().find(|l| l.starts_with(&format!("{k} ")))?;
         let v = line.split(":=").nth(1).unwrap_or("").trim().trim_start_matches("0x");
-        u64::from_str_radix(v, 16).unwrap_or_else(|e| panic!("{path}: {k}: {e}"))
+        Some(u64::from_str_radix(v, 16).unwrap_or_else(|e| panic!("{path}: {k}: {e}")))
     };
+    let must = |k: &str| get(k).unwrap_or_else(|| panic!("{path}: {k}"));
     assert!(mk.lines().any(|l| l.replace(' ', "") == "CAPSULE_DEV_ONLY:=1"), "{path}");
-    (get("CAPSULE_REQUIRED_CAPS"), get("CAPSULE_OPTIONAL_CAPS"))
+    let dev = get("CAPSULE_DEV_OPTIONAL_CAPS").unwrap_or(0);
+    (must("CAPSULE_REQUIRED_CAPS"), must("CAPSULE_OPTIONAL_CAPS"), dev)
 }
 
 /// Registered by dev_tools.rs, lang_tests.rs, beam_tests.rs or compiled_tests.rs.

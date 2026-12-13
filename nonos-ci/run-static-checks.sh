@@ -5283,6 +5283,20 @@ else
     fail_with "check_thread_redirect_cap: ThreadRedirect is on a release path"
 fi
 unset redirect_out
+# LocalSign and ProcessSpawn of a registry entry are for a development kernel
+# alone (ADR 0006, the entry page of the plan): asked through tool_start_caps
+# under nonos-dev-attest, signed in CAPSULE_DEV_OPTIONAL_CAPS alone, and held
+# by the listed holders of LocalSign, no more; the self-tests first.
+if start_caps_out="$(python3 scripts/check_tool_start_caps.py --self-test 2>&1 \
+    && python3 scripts/check_tool_start_caps.py 2>&1 \
+    && python3 scripts/cap_audit_local_sign.py --self-test 2>&1 \
+    && python3 scripts/cap_audit_local_sign.py 2>&1)"; then
+    note ok "LocalSign and ProcessSpawn of a tool entry stay on development images (check_tool_start_caps, cap_audit_local_sign)"
+else
+    tail -n 5 <<< "${start_caps_out}" >&2
+    fail_with "check_tool_start_caps or cap_audit_local_sign: a tool entry or a holder of LocalSign is past its rule"
+fi
+unset start_caps_out
 # A tool program reaches the file service alone (ADR 0006, amendment A7):
 # its signed peer list is vfs_pool, which the kernel holds it to on every
 # kernel; the self-test first, so a reader that found no list cannot pass.

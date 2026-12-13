@@ -7,6 +7,11 @@
 
 extern crate alloc;
 use super::spec::ToolCapsule;
+#[cfg(all(
+    feature = "nonos-dev-attest",
+    any(feature = "nonos-capsule-cc-test", feature = "nonos-capsule-rustc-test")
+))]
+use super::start_caps::tool_start_caps;
 use alloc::vec::Vec;
 
 /// Add the language test programs this build enables, as `dev_tools::push`
@@ -90,7 +95,7 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             5263,
             "../../../target/upstream-cc-test/bin/cc-test",
             "cc-test",
-            super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
+            super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap() | tool_start_caps()
         ),
         // rustc-test, rustc and cargo on the NONOS C library (userland/capsule_rustc_test).
         #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-rustc-test"))]
@@ -101,7 +106,7 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             5265,
             "../../../target/upstream-rustc-test/bin/rustc-test",
             "rustc-test",
-            super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
+            super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap() | tool_start_caps()
         ),
         // go-std, a batch of the Go standard library tests (userland/capsule_go_std).
         #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-go-std"))]

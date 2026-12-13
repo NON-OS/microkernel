@@ -47,6 +47,11 @@ mod run;
 mod runs;
 pub mod runs_rule;
 mod spec;
+#[cfg(all(
+    feature = "nonos-dev-attest",
+    any(feature = "nonos-capsule-cc-test", feature = "nonos-capsule-rustc-test")
+))]
+mod start_caps;
 
 #[cfg(feature = "nonos-tool-selftest")]
 pub use run::run_embedded_for_kernel;

@@ -378,6 +378,8 @@ let
       "tools/nonos-cap-audit --self-test" "tools/nonos-cap-audit"
       "tools/nonos-pcap-egress --self-test" "tools/nonos_egress/mutants.py" "tools/nonos-efi-vars --self-test" "scripts/check_sealed_caps.py --self-test"
       "scripts/check_thread_redirect_cap.py --self-test" "scripts/check_thread_redirect_cap.py"
+      "scripts/check_tool_start_caps.py --self-test" "scripts/check_tool_start_caps.py"
+      "scripts/cap_audit_local_sign.py --self-test" "scripts/cap_audit_local_sign.py"
       "scripts/check_kernel_wait.py --self-test" "scripts/check_kernel_wait.py"
       "scripts/check_redacted_addresses.py --self-test" "scripts/check_redacted_addresses.py"
       "scripts/check_volume_io.py --self-test" "scripts/check_volume_io.py"

@@ -43,7 +43,7 @@ Response: a root per tool, narrowed and set by the kernel, with the tool
 mark, on every start of the tool (routes page).
 
 **F4, major: the manifest bits alone grant nothing.** Holds
-([`lang_tests.rs:93`](../src/userspace/tool_capsules/lang_tests.rs#L93 "SANDBOX_CAPS"),
+([`lang_tests.rs:98`](../src/userspace/tool_capsules/lang_tests.rs#L98 "SANDBOX_CAPS"),
 [`spec.rs:76`](../src/userspace/tool_capsules/spec.rs#L76 "SANDBOX_CAPS")).
 The dispatch of `MkLocalSign` is at
 [`process.rs:150`](../src/syscall/microkernel/dispatch/process.rs#L150 "SYS_LOCAL_SIGN"),
