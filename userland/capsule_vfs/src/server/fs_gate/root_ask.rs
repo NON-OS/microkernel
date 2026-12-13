@@ -59,6 +59,16 @@ pub(super) fn tool_held(req: &Request<'_>, sender_pid: u32) -> bool {
     })
 }
 
+/// The file root the kernel answers for the caller of a request with
+/// `payload` from `sender_pid`: the sender, or for the kernel client (0) the
+/// pid it names (reach.rs `caller_root_with`), as tool_held asks it. None
+/// for pid 0, a caller held to no root, or one the kernel cannot answer for.
+pub(in crate::server) fn caller_root(payload: &[u8], sender_pid: u32) -> Option<String> {
+    super::reach::caller_root_with(payload, sender_pid, |pid| {
+        with_root(pid, |root| root.map(String::from)).flatten()
+    })
+}
+
 /// `with` applied to the file root of `pid`, None when the kernel holds it
 /// to none, or None in place of an answer when the kernel cannot say.
 fn with_root<T>(pid: u32, with: impl FnOnce(Option<&str>) -> T) -> Option<T> {

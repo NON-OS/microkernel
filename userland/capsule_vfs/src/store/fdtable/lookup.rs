@@ -21,6 +21,17 @@ impl Store {
         self.files.iter().position(|f| f.name == path)
     }
 
+    /// Whether `path` has an entry of its own, as mkdir reads it (EEXIST).
+    pub fn exists(&self, path: &str) -> bool {
+        self.find(path).is_some()
+    }
+
+    /// The name of every entry, for a walk that reads directories with no
+    /// entry of their own from the names below them (parent_ready).
+    pub fn names(&self) -> impl Iterator<Item = &str> {
+        self.files.iter().map(|f| f.name.as_str())
+    }
+
     pub(super) fn entry(&self, fd: u32, owner_pid: u32) -> StoreResult<&OpenFd> {
         let idx = fd as usize;
         if idx >= self.fds.len() {

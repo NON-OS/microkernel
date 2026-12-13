@@ -31,7 +31,7 @@ not booted: every answer below is a host test or a prediction.
   and dispatch asks the gate after the owned trees and before any handler
   ([`dispatch.rs:36`](../userland/capsule_vfs/src/server/dispatch.rs#L36 "tool_refusal")).
   A refusal is ENOENT
-  ([`tool_refusal`](../userland/capsule_vfs/src/server/fs_gate.rs#L99 "tool_refusal")).
+  ([`tool_refusal`](../userland/capsule_vfs/src/server/fs_gate.rs#L102 "tool_refusal")).
 - The seed makes both trees beside `/tmp`
   ([`seed.rs:34`](../userland/capsule_vfs/src/store/fdtable/seed.rs#L34 "TOOL_TREES")),
   and every walk that starts outside a tree leaves it out

@@ -32,6 +32,11 @@ pub mod journal;
 pub mod list;
 #[path = "../../capsule_vfs/src/server/handlers/mkdir.rs"]
 pub mod mkdir;
+// The persist of a file: refused in a tool tree, and on an amnesic boot.
+#[path = "../../capsule_vfs/src/server/handlers/persist_gate.rs"]
+pub mod persist_gate;
+#[path = "../../capsule_vfs/src/server/handlers/persist_rule.rs"]
+pub mod persist_rule;
 #[path = "../../capsule_vfs/src/server/handlers/positioned.rs"]
 pub mod positioned;
 #[path = "../../capsule_vfs/src/server/handlers/read.rs"]
@@ -40,6 +45,8 @@ pub mod read;
 pub mod search;
 #[path = "../../capsule_vfs/src/server/handlers/stat.rs"]
 pub mod stat;
+#[path = "../../capsule_vfs/src/server/handlers/store_persist.rs"]
+pub mod store_persist;
 
 // The guard the two handlers ask, and the request gate built on it.
 #[path = "../../capsule_vfs/src/server/fs_gate/guard.rs"]
@@ -77,6 +84,22 @@ pub mod rooted;
 #[cfg(test)]
 #[path = "vfs_rooted_tests.rs"]
 mod rooted_tests;
+// The start of a tool run: the ended runs of its tree removed first.
+#[cfg(test)]
+#[path = "vfs_run_handler_tests.rs"]
+mod run_handler_tests;
+#[cfg(test)]
+#[path = "vfs_run_name_tests.rs"]
+mod run_name_tests;
+#[cfg(test)]
+#[path = "vfs_run_reclaim_tests.rs"]
+mod run_reclaim_tests;
+#[path = "../../capsule_vfs/src/server/fs_gate/run_start.rs"]
+pub mod run_start;
+// The capsule path mkdir.rs names it by, `crate::server::fs_gate::run_start`.
+pub(crate) mod fs_gate {
+    pub(crate) use super::run_start;
+}
 #[path = "../../capsule_vfs/src/server/fs_gate/scope.rs"]
 pub mod scope;
 // The third tool tree, /tmp/go: its runs, and /tmp/gox beside it.

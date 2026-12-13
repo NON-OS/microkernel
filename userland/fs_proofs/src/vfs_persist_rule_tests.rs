@@ -17,10 +17,7 @@
 //! The amnesic persist rule, every case: a boot that keeps nothing lets
 //! only zeros through, and only as a withdrawal.
 
-#[path = "../../capsule_vfs/src/server/handlers/persist_rule.rs"]
-mod rule;
-
-use rule::{keep, Keep};
+use crate::vfs_handlers::persist_rule::{keep, Keep};
 
 #[test]
 fn a_keeping_boot_writes_whatever_it_is_given() {
