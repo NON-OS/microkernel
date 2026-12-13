@@ -27,6 +27,9 @@
 //! and six of a later run, each told only to return). So is one held at a
 //! join of a thread blocked in accept(): closing the socket does not wake
 //! it (47-calc-rpc, attempt two of the same run, its stop never returned).
+//! A line in accept() is no such read: a client never waits there, a
+//! server loop does (44-line-server, attempt six of a later run, ran its
+//! accept loop in start_server and was told nothing).
 
 use super::unended::{frame, written};
 use crate::tree::Change;
@@ -45,7 +48,7 @@ const ACCEPTING: &str = " It waits for a thread still blocked in accept(), and c
                          shutdown(socket.SHUT_RDWR) on the socket, or give it a timeout \
                          (settimeout(0.5)) and check the stop between accepts.";
 
-const READS: [&str; 4] = ["readline(", "recv(", "read(", "accept("];
+const READS: [&str; 3] = ["readline(", "recv(", "read("];
 
 /// For each function of a written file a hung test called and that was
 /// still running, a sentence for the next attempt.
