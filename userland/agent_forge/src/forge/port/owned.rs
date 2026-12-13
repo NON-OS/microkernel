@@ -19,20 +19,24 @@
 //! request; an __init__ of its own that takes the server first and sets
 //! self.server hands the handler the socket of the request in its place
 //! (benchmark project 48-notes-api, attempt two of a later run, which was
-//! told instead that self.server starts again on every request). The files
-//! of the coder are read as text, never run.
+//! told instead that self.server starts again on every request). Data the
+//! __init__ sets on self after that of its base comes too late, as the base
+//! has answered the request by then (41-kv-store, attempts five and six of
+//! a later run, which were told nothing). The files of the coder are read
+//! as text, never run.
 
 use super::super::closed::indent;
-use super::super::handler::handler;
+use super::super::handler::{assigned, handler};
 use crate::tree::Change;
 
 /// Each line of the __init__ of a handler in a written Python file that
-/// sets self.server, as a sentence for the next attempt.
+/// sets self.server, and the first that sets data on self after the
+/// __init__ of the base, as a sentence for the next attempt.
 pub fn owned(changes: &[Change]) -> String {
     let mut out = String::new();
     for c in changes.iter().filter(|c| c.path.ends_with(".py")) {
         let Some(text) = c.after.as_deref().map(String::from_utf8_lossy) else { continue };
-        let (mut class, mut init) = (None, None);
+        let (mut class, mut init, mut based) = (None, None, false);
         for (k, line) in text.lines().enumerate() {
             let (code, d) = (line.trim(), indent(line));
             if code.is_empty() || code.starts_with('#') {
@@ -43,7 +47,22 @@ pub fn owned(changes: &[Change]) -> String {
             if let Some(name) = handler(line) {
                 class = Some((name, d));
             } else if class.is_some() && code.starts_with("def __init__(") {
-                init = Some(d);
+                (init, based) = (Some(d), false);
+            } else if code.contains("__init__(") {
+                based = true;
+            } else if let (Some((name, _)), true, Some(set)) =
+                (&class, init.is_some() && based, late(code))
+            {
+                based = false;
+                out.push_str(&format!(
+                    "\nIn {}, line {}: the __init__ of {name} sets self.{set} after the \
+                     __init__ of its base, which reads and answers the whole request before it \
+                     returns: do_GET and the like have run by then and found no self.{set}. Set \
+                     no data on self in __init__: set server.{set} = ... once where the server \
+                     is made, and read self.server.{set} in do_GET and the like.\n",
+                    c.path,
+                    k + 1
+                ));
             } else if let (Some((name, _)), Some(_), true) = (&class, init, sets(code)) {
                 out.push_str(&format!(
                     "\nIn {}, line {}: the __init__ of {name} sets self.server itself. The \
@@ -58,6 +77,11 @@ pub fn owned(changes: &[Change]) -> String {
         }
     }
     out
+}
+
+/// The attribute but server a line of code sets on self.
+fn late(code: &str) -> Option<&str> {
+    assigned(code.strip_prefix("self.")?).filter(|name| *name != "server")
 }
 
 /// Whether a line of code sets self.server, not one of its attributes.
