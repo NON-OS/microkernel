@@ -1,12 +1,20 @@
 # ADR 0006, extended: the go tool on NONOS and the compiler it starts
 
-**Status:** proposed, design only. A change to the trust path (spawn,
-capabilities, roots): nothing on this page is built, and nothing on it
-lands before a security review of this page. It extends
+**Status:** proposed. A change to the trust path (spawn, capabilities,
+roots): only the tree of decision 2 is built; the rest lands only after
+a security review of each step. It extends
 [ADR 0006](0006-clang-lld-image-bound.md) from clang, ld.lld, rustc and
 cargo to `go build`, release row O-R11. What is built and measured for
 the Go tools is in [`userland/nonos_go`](../userland/nonos_go/README.md)
 and in the [proposal](../docs/proposals/go-build-on-a-booted-image.md).
+
+**Built, step G1:** decision 2, the tree alone: `/tmp/go` and its names in
+the kernel table
+([`tool_trees.rs:46`](../src/security/local_build/tool_trees.rs#L46 "systems.nonos.tool.go-test"))
+and in vfs
+([`tool_trees.rs:26`](../userland/capsule_vfs/src/store/owned/tool_trees.rs#L26 "TOOL_TREES")),
+held by `tool_go_tree_tests.rs` and `vfs_go_tree_tests.rs`. No capsule,
+registry entry or image carries go-test yet; host tests are predictions.
 
 ## Context
 

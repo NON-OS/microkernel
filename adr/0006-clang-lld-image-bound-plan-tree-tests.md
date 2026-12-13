@@ -39,7 +39,7 @@ not booted: every answer below is a host test or a prediction.
 - The names check refuses the service and reply names of a tool tree
   first, by the name alone, to every namespace
   ([`names.rs:34`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/names.rs#L34 "is_tool_name")),
-  by [`is_tool_name`](../src/security/local_build/tool_trees.rs#L64 "is_tool_name"),
+  by [`is_tool_name`](../src/security/local_build/tool_trees.rs#L70 "is_tool_name"),
   with one `[CAP-DENY] names:` line; `ReservedName` is EPERM to the
   signed form and to a load
   ([`errno.rs:32`](../src/syscall/microkernel/proc_spawn/errno.rs#L32 "ReservedName"),

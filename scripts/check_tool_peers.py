@@ -21,7 +21,9 @@ list is vfs_pool alone (src/security/local_build/tool_peers.rs). This reads
 the namespaces of TOOL_TREES (src/security/local_build/tool_trees.rs) and
 fails when a Capsule.mk of one of them sets any CAPSULE_IPC_PEERS other than
 `vfs_pool`, sets none, or when no Capsule.mk carries a namespace the table
-names. --self-test plants a Capsule.mk with no list, and the other shapes.
+names, but one of UNBUILT, a tree whose capsule is not built yet, which no
+Capsule.mk may carry while it is listed there. --self-test plants a
+Capsule.mk with no list, and the other shapes.
 """
 
 import argparse
@@ -32,6 +34,8 @@ from pathlib import Path
 
 TREES = "src/security/local_build/tool_trees.rs"
 WANT = "vfs_pool"
+# A tree with no capsule yet (adr/0006-clang-lld-image-bound-go.md).
+UNBUILT = {"systems.nonos.tool.go-test"}
 
 
 def namespaces(text):
@@ -43,7 +47,7 @@ def mk_value(key, text):
     return m.group(1) if m else None
 
 
-def problems(root):
+def problems(root, unbuilt=UNBUILT):
     tools = namespaces((root / TREES).read_text())
     if not tools:
         return [f"{TREES}: names no tool namespace"]
@@ -57,18 +61,20 @@ def problems(root):
         peers = mk_value("CAPSULE_IPC_PEERS", text)
         if peers != WANT:
             out.append(f"{mk.parent.name}: {ns} sets CAPSULE_IPC_PEERS {peers!r}, not {WANT}")
-    out += [f"{ns}: no Capsule.mk carries it" for ns in tools if ns not in seen]
+    out += [f"{ns}: no Capsule.mk carries it" for ns in tools if ns not in seen | unbuilt]
+    out += [f"{ns}: UNBUILT, yet a Capsule.mk carries it" for ns in sorted(seen & unbuilt)]
+    out += [f"{ns}: UNBUILT, yet no tool tree" for ns in sorted(unbuilt - set(tools))]
     return out
 
 
-def planted(mk_text):
+def planted(mk_text, unbuilt=frozenset()):
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         (root / TREES).parent.mkdir(parents=True)
         (root / TREES).write_text('    ToolTree {\n        namespace: "a.tool.x",\n')
         (root / "userland/capsule_x").mkdir(parents=True)
         (root / "userland/capsule_x/Capsule.mk").write_text(mk_text)
-        return problems(root)
+        return problems(root, unbuilt)
 
 
 def self_test():
@@ -79,6 +85,10 @@ def self_test():
     assert planted(ns + "CAPSULE_IPC_PEERS := installer\n"), "another peer passed"
     assert planted("CAPSULE_NAMESPACE := a.other\n"), "a missing tool Capsule.mk passed"
     assert not planted(ns + "CAPSULE_IPC_PEERS := vfs_pool\n")
+    assert not planted("CAPSULE_NAMESPACE := a.other\n", {"a.tool.x"}), "an unbuilt tree failed"
+    assert planted(ns + "CAPSULE_IPC_PEERS := vfs_pool\n", {"a.tool.x"}), "a built UNBUILT passed"
+    assert planted(ns + "CAPSULE_IPC_PEERS :=\n", {"a.tool.x"}), "an UNBUILT capsule unchecked"
+    assert planted("CAPSULE_NAMESPACE := a.other\n", {"a.tool.x", "a.tool.y"}), "a stale UNBUILT"
     print("tool-peers: self-test passed")
     return 0
 
