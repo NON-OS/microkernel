@@ -30,7 +30,7 @@ CRuby is a C program, so every call goes through the C library and `__nonos_sysc
 | `Kernel#fork`, `Process.daemon` | `NotImplementedError`: CRuby is configured without fork | [`userland/nonos_ruby/config.site:9-10`](../../../userland/nonos_ruby/config.site#L9-L10 "ac_cv_func_fork") |
 | `require` of a shared object | no dynamic loader; every extension is linked in | [`userland/nonos_ruby/build.sh:101-102`](../../../userland/nonos_ruby/build.sh#L101-L102 "--disable-dln") |
 | YJIT, ZJIT | not built: they write machine code at run time | [`userland/nonos_ruby/build.sh:102`](../../../userland/nonos_ruby/build.sh#L102 "--disable-yjit") |
-| `GC.compact` | `NotImplementedError`: compaction needs `mprotect` of a mapped page | `patches/gc-no-compaction.patch` |
+| `GC.compact` | `NotImplementedError`: compaction needs the fault on a protected page delivered to a `SIGSEGV` handler, which NONOS does not deliver; `mprotect` of a mapped page is served | `patches/gc-no-compaction.patch` |
 | openssl, psych (YAML), zlib, pty | not built: they need libraries not built here, or `forkpty` | [`userland/nonos_ruby/ext.list:1-4`](../../../userland/nonos_ruby/ext.list#L1-L4 "openssl") |
 | `Kernel#exec` | `Errno::ENOSYS` from `execve` | [`userland/nonos_musl/overlay/src/nonos/sys.c:727-732`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L727-L732 "SYS_execve") |
 

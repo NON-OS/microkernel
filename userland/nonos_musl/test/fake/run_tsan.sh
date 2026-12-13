@@ -13,7 +13,7 @@ tbuild() { # SRC-OVERLAY OUT-DIR BINARY
 	"$CC" "${TF[@]}" -I"$here/stack_include" -c "$1/src/thread/pthread_getattr_np.c" -o "$2/getattr.o"
 	"$CC" "${TF[@]}" "$1/src/nonos/fd.c" "$1/src/nonos/sock.c" "$1/src/nonos/pipe.c" "$1/src/nonos/unix.c" "$1/src/nonos/poll.c" "$1/src/nonos/spawn.c" "$1/src/nonos/locks.c" "$1/src/nonos/names.c" "$1/src/nonos/timer.c" "$1/src/nonos/sig.c" "$1/src/nonos/statx.c" \
 		"$1/src/nonos/epoll.c" "$1/src/nonos/epoll_calls.c" "$1/src/nonos/epoll_wait.c" "$1/src/nonos/eventfd.c" "$1/src/nonos/hints.c" "$1/src/nonos/vectored.c" "$1/src/nonos/memlock.c" "$1/src/nonos/sysinfo.c" \
-		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/fake_futex.c" "$here/fake_mem.c" "$here/tests.c" "$here/statx_tests.c" "$here/epoll_tests.c" "$here/epoll_refusal_tests.c" "$here/eventfd_tests.c" "$here/opath_tests.c" "$here/hint_tests.c" "$here/vectored_tests.c" "$here/sig_tests.c" "$here/statfs_tests.c" "$here/utime_tests.c" "$here/sock_loop_tests.c" \
+		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/fake_futex.c" "$here/fake_mem.c" "$here/fake_protect.c" "$here/tests.c" "$here/statx_tests.c" "$here/epoll_tests.c" "$here/epoll_refusal_tests.c" "$here/eventfd_tests.c" "$here/opath_tests.c" "$here/hint_tests.c" "$here/vectored_tests.c" "$here/sig_tests.c" "$here/statfs_tests.c" "$here/utime_tests.c" "$here/sock_loop_tests.c" \
 		"$here/main_stack_tests.c" "$2/getattr.o" -lpthread -o "$2/tests"
 }
 # Not here: the tests that cancel a thread from another one. The cancel flag
@@ -28,7 +28,8 @@ for test in l3_pwrite_race sock_state_race std_from_threads flags_race port_race
 		sys_tests:futex_waitv_woken sys_tests:futex_waitv_shared_count sys_tests:futex_waitv_gap_wake \
 		sys_tests:futex_waitv_exit_wake sys_tests:futex_waitv_races sys_tests:futex_waitv_count_first sys_tests:futex_waitv_other_wake \
 		sys_tests:futex_waitv_async_cancel sys_tests:map_fixed_hole_held \
-		sys_tests:map_lock_last_thread sys_tests:map_forget_while_mapping; do
+		sys_tests:map_lock_last_thread sys_tests:map_forget_while_mapping \
+		sys_tests:map_protect_while_mapping; do
 	binary=tests
 	case "$test" in *:*) binary="${test%%:*}"; test="${test#*:}" ;; esac
 	if timeout "$LIMIT" "$work/tsan-now/$binary" "$test" > "$work/tsan-now/$test.log" 2>&1; then

@@ -117,3 +117,9 @@ pub const fn is_user(entry: u64) -> bool {
 pub const fn table_grants_user(entry: u64) -> bool {
     is_present(entry) && !is_block(entry)
 }
+
+/// No memory type: `leaf` writes none (the platform attributes hold it).
+#[inline]
+pub const fn memory_type(_entry: u64) -> u64 {
+    0
+}

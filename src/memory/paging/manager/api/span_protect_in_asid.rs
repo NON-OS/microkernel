@@ -23,15 +23,16 @@ use crate::arch::run_without_interrupts as without_interrupts;
 use crate::arch::x86_64::idt::without_interrupts;
 use crate::memory::addr::VirtAddr;
 use crate::memory::paging::manager::shootdown::flush_tlb_range_smp;
-use crate::memory::paging::types::{PagePermissions, PageSize};
+use crate::memory::paging::types::PagePermissions;
 use crate::smp::lock_responsive;
 
 use super::globals::{PAGING_MANAGER, PAGING_STATS};
 use super::span_in_asid::page;
 
 /// Give each of the `pages` pages from `start` in `asid` `permissions`,
-/// keeping its frame. False at the first page that is not mapped or will
-/// not take them; the pages changed before it are flushed either way.
+/// keeping its frame and memory type (mapping/reprotect_in_asid.rs). False
+/// at the first page with no present 4 KiB leaf or that will not take
+/// them; the pages changed before it are flushed either way.
 pub fn protect_span_in_asid(
     asid: u32,
     start: VirtAddr,
@@ -43,8 +44,7 @@ pub fn protect_span_in_asid(
         let va = page(start, i);
         let done = without_interrupts(|| {
             let mut m = lock_responsive(&PAGING_MANAGER);
-            let phys = m.translate_in_asid(asid, va)?;
-            m.map_page_in_asid(asid, va, phys, permissions, PageSize::Size4KiB, &PAGING_STATS).ok()
+            m.reprotect_in_asid(asid, va, permissions, None, &PAGING_STATS).ok()
         });
         changed += usize::from(done.is_some());
         done.is_some()

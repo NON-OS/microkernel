@@ -35,6 +35,10 @@ mod writable_ranges;
 mod bounds_tests;
 
 #[cfg(test)]
+#[path = "../../../relro_note_tests.rs"]
+mod relro_note_tests;
+
+#[cfg(test)]
 #[path = "../../../map_image_tests.rs"]
 mod map_image_tests;
 

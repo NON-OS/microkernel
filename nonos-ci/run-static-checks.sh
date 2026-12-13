@@ -4101,8 +4101,8 @@ unset libc_mk_debug kern_mk_debug
 # The active SyscallNumber enum is NØNOS-owned. No Linux variant
 # names may appear; the entire enum is a closed set of NØNOS
 # numbers (Crypto*, Mk*, Graphics*, IoPort*/MmioMap, Debug*, Admin*).
-defs_src='src/syscall/numbers/defs.rs'
-linux_variants_in_enum="$(grep -nE '^[[:space:]]+(Read|Write|Open|Close|Stat|Fstat|Lstat|Poll|Lseek|Mmap|Mprotect|Munmap|Brk|RtSig[A-Za-z]+|Ioctl|Pread64|Pwrite64|Readv|Writev|Access|Pipe|Pipe2|Select|Pselect6|Fork|Vfork|Clone|Execve|Execveat|Exit|ExitGroup|Wait4|Waitid|Kill|Tkill|Tgkill|Uname|Sigaltstack|Fcntl|Flock|Fsync|Fdatasync|Truncate|Ftruncate|Getdents|Getdents64|Getcwd|Chdir|Fchdir|Rename|Renameat|Renameat2|Mkdir|Mkdirat|Rmdir|Creat|Link|Linkat|Unlink|Unlinkat|Symlink|Symlinkat|Readlink|Readlinkat|Chmod|Fchmod|Fchmodat|Chown|Fchown|Lchown|Fchownat|Mknod|Mknodat|Umask|Statfs|Fstatfs|Statx|Newfstatat|Faccessat|Sysfs|Openat|Sendfile|Splice|Tee|Vmsplice|CopyFileRange|Fallocate|Sync|Syncfs|SyncFileRange|Utime|Utimes|Utimensat|Futimesat|Setxattr|Getxattr|Listxattr|Removexattr|Lsetxattr|Lgetxattr|Llistxattr|Lremovexattr|Fsetxattr|Fgetxattr|Flistxattr|Fremovexattr|Mremap|Madvise|Mincore|Mlock|Munlock|Mlockall|Munlockall|Mlock2|Mbind|GetMempolicy|SetMempolicy|MovePages|MigratePages|MemfdCreate|RemapFilePages|Shmget|Shmat|Shmdt|Shmctl|Semget|Semop|Semctl|Semtimedop|Msgget|Msgsnd|Msgrcv|Msgctl|MqOpen|MqUnlink|MqNotify|MqGetsetattr|MqTimedsend|MqTimedreceive|Socket|Socketpair|Bind|Listen|Accept|Accept4|Connect|Sendto|Recvfrom|Sendmsg|Recvmsg|Sendmmsg|Recvmmsg|Shutdown|Setsockopt|Getsockopt|Getsockname|Getpeername|EpollCreate|EpollCreate1|EpollCtl|EpollCtlOld|EpollWait|EpollWaitOld|EpollPwait|Eventfd|Eventfd2|InotifyInit|InotifyInit1|InotifyAddWatch|InotifyRmWatch|FanotifyInit|FanotifyMark|Signalfd|Signalfd4|TimerfdCreate|TimerfdSettime|TimerfdGettime|TimerCreate|TimerSettime|TimerGettime|TimerGetoverrun|TimerDelete|ClockGettime|ClockSettime|ClockGetres|ClockNanosleep|ClockAdjtime|Adjtimex|Settimeofday|Gettimeofday|Time|Times|Alarm|Getitimer|Setitimer|Nanosleep|Pause|Yield|SchedSet[A-Za-z]+|SchedGet[A-Za-z]+|SchedRrGetInterval|Sched[A-Za-z]+attr|Futex|Getuid|Getgid|Geteuid|Getegid|Setuid|Setgid|Setreuid|Setregid|Setresuid|Getresuid|Setresgid|Getresgid|Getgroups|Setgroups|Setfsuid|Setfsgid|Setpgid|Getppid|Getpgrp|Getpgid|Setsid|Getsid|Getpid|Gettid|Capget|Capset|Getrlimit|Setrlimit|Prlimit64|Getrusage|Sysinfo|Ptrace|Syslog|Personality|Reboot|Sethostname|Setdomainname|Iopl|Ioperm|InitModule|DeleteModule|FinitModule|CreateModule|QueryModule|GetKernelSyms|Quotactl|KexecLoad|KexecFileLoad|Acct|Swapon|Swapoff|Bpf|Chroot|Mount|Umount2|PivotRoot|Sysctl|LookupDcookie|Nfsservctl|Vhangup|Putpmsg|Getpmsg|Tuxcall|Vserver|Security|Ustat|Uselib|AfsSyscall|Kcmp|IoSetup|IoDestroy|IoSubmit|IoCancel|IoGetevents|IoPgetevents|ProcessVmReadv|ProcessVmWritev|RestartSyscall|Dup|Dup2|Dup3|Sendmsg|Recvmsg|Brk|Mremap|Madvise|Mprotect|Mincore|Mlock|Munlock|Mlockall|Munlockall|Mlock2|Membarrier|PerfEventOpen|Seccomp|Getrandom|Userfaultfd|Preadv|Pwritev|Preadv2|Pwritev2|PkeyMprotect|PkeyAlloc|PkeyFree|Rseq|RtTgsigqueueinfo|GetThreadArea|SetThreadArea|SetTidAddress|SetRobustList|GetRobustList|Sigaltstack|RtSigqueueinfo|NameToHandleAt|OpenByHandleAt|Setns|Getcpu|ModifyLdt|ArchPrctl|Prctl|AddKey|RequestKey|Keyctl|IoprioSet|IoprioGet|Tee|Splice|Vmsplice)[[:space:]]*=' "${defs_src}" || true)"
+defs_src='src/syscall/numbers/defs.rs src/syscall/numbers/defs_more.rs src/syscall/numbers/defs_last.rs'
+linux_variants_in_enum="$(grep -nE '^[[:space:]]+(Read|Write|Open|Close|Stat|Fstat|Lstat|Poll|Lseek|Mmap|Mprotect|Munmap|Brk|RtSig[A-Za-z]+|Ioctl|Pread64|Pwrite64|Readv|Writev|Access|Pipe|Pipe2|Select|Pselect6|Fork|Vfork|Clone|Execve|Execveat|Exit|ExitGroup|Wait4|Waitid|Kill|Tkill|Tgkill|Uname|Sigaltstack|Fcntl|Flock|Fsync|Fdatasync|Truncate|Ftruncate|Getdents|Getdents64|Getcwd|Chdir|Fchdir|Rename|Renameat|Renameat2|Mkdir|Mkdirat|Rmdir|Creat|Link|Linkat|Unlink|Unlinkat|Symlink|Symlinkat|Readlink|Readlinkat|Chmod|Fchmod|Fchmodat|Chown|Fchown|Lchown|Fchownat|Mknod|Mknodat|Umask|Statfs|Fstatfs|Statx|Newfstatat|Faccessat|Sysfs|Openat|Sendfile|Splice|Tee|Vmsplice|CopyFileRange|Fallocate|Sync|Syncfs|SyncFileRange|Utime|Utimes|Utimensat|Futimesat|Setxattr|Getxattr|Listxattr|Removexattr|Lsetxattr|Lgetxattr|Llistxattr|Lremovexattr|Fsetxattr|Fgetxattr|Flistxattr|Fremovexattr|Mremap|Madvise|Mincore|Mlock|Munlock|Mlockall|Munlockall|Mlock2|Mbind|GetMempolicy|SetMempolicy|MovePages|MigratePages|MemfdCreate|RemapFilePages|Shmget|Shmat|Shmdt|Shmctl|Semget|Semop|Semctl|Semtimedop|Msgget|Msgsnd|Msgrcv|Msgctl|MqOpen|MqUnlink|MqNotify|MqGetsetattr|MqTimedsend|MqTimedreceive|Socket|Socketpair|Bind|Listen|Accept|Accept4|Connect|Sendto|Recvfrom|Sendmsg|Recvmsg|Sendmmsg|Recvmmsg|Shutdown|Setsockopt|Getsockopt|Getsockname|Getpeername|EpollCreate|EpollCreate1|EpollCtl|EpollCtlOld|EpollWait|EpollWaitOld|EpollPwait|Eventfd|Eventfd2|InotifyInit|InotifyInit1|InotifyAddWatch|InotifyRmWatch|FanotifyInit|FanotifyMark|Signalfd|Signalfd4|TimerfdCreate|TimerfdSettime|TimerfdGettime|TimerCreate|TimerSettime|TimerGettime|TimerGetoverrun|TimerDelete|ClockGettime|ClockSettime|ClockGetres|ClockNanosleep|ClockAdjtime|Adjtimex|Settimeofday|Gettimeofday|Time|Times|Alarm|Getitimer|Setitimer|Nanosleep|Pause|Yield|SchedSet[A-Za-z]+|SchedGet[A-Za-z]+|SchedRrGetInterval|Sched[A-Za-z]+attr|Futex|Getuid|Getgid|Geteuid|Getegid|Setuid|Setgid|Setreuid|Setregid|Setresuid|Getresuid|Setresgid|Getresgid|Getgroups|Setgroups|Setfsuid|Setfsgid|Setpgid|Getppid|Getpgrp|Getpgid|Setsid|Getsid|Getpid|Gettid|Capget|Capset|Getrlimit|Setrlimit|Prlimit64|Getrusage|Sysinfo|Ptrace|Syslog|Personality|Reboot|Sethostname|Setdomainname|Iopl|Ioperm|InitModule|DeleteModule|FinitModule|CreateModule|QueryModule|GetKernelSyms|Quotactl|KexecLoad|KexecFileLoad|Acct|Swapon|Swapoff|Bpf|Chroot|Mount|Umount2|PivotRoot|Sysctl|LookupDcookie|Nfsservctl|Vhangup|Putpmsg|Getpmsg|Tuxcall|Vserver|Security|Ustat|Uselib|AfsSyscall|Kcmp|IoSetup|IoDestroy|IoSubmit|IoCancel|IoGetevents|IoPgetevents|ProcessVmReadv|ProcessVmWritev|RestartSyscall|Dup|Dup2|Dup3|Sendmsg|Recvmsg|Brk|Mremap|Madvise|Mprotect|Mincore|Mlock|Munlock|Mlockall|Munlockall|Mlock2|Membarrier|PerfEventOpen|Seccomp|Getrandom|Userfaultfd|Preadv|Pwritev|Preadv2|Pwritev2|PkeyMprotect|PkeyAlloc|PkeyFree|Rseq|RtTgsigqueueinfo|GetThreadArea|SetThreadArea|SetTidAddress|SetRobustList|GetRobustList|Sigaltstack|RtSigqueueinfo|NameToHandleAt|OpenByHandleAt|Setns|Getcpu|ModifyLdt|ArchPrctl|Prctl|AddKey|RequestKey|Keyctl|IoprioSet|IoprioGet|Tee|Splice|Vmsplice)[[:space:]]*=' ${defs_src} || true)"
 if [ -n "${linux_variants_in_enum}" ]; then
     fail_with "${defs_src} contains Linux-shape variant names; the active enum must be NØNOS-only"
     printf '%s\n' "${linux_variants_in_enum}" >&2
@@ -4171,13 +4171,13 @@ unset cap_dir forbidden_cap_files
 # `SyscallNumber` discriminants, `microkernel::SYS_*` constants,
 # and userland `N_*` constants must all be `tag4(b"....")`. No
 # raw old-format Mk numeric IDs may remain as syscall constants.
-defs_src='src/syscall/numbers/defs.rs'
+defs_src='src/syscall/numbers/defs.rs src/syscall/numbers/defs_more.rs src/syscall/numbers/defs_last.rs'
 sys_src='src/syscall/microkernel/numbers.rs'
 # numbers.rs keeps its constants in parts, in numbers/.
 sys_dir='src/syscall/microkernel/numbers'
 libc_numbers='userland/libc/src/syscall/numbers'
 
-defs_non_tag="$(awk '/^pub enum SyscallNumber/{f=1; next} f && /^}/{exit} f && /=/' "${defs_src}" \
+defs_non_tag="$(grep -hE '^[[:space:]]+[A-Z][A-Za-z0-9]*[[:space:]]*=' ${defs_src} \
     | grep -vE '=[[:space:]]*(crate::syscall::abi::)?tag4\(b"[A-Z0-9]{4}"\)' || true)"
 if [ -n "${defs_non_tag}" ]; then
     fail_with "${defs_src} has SyscallNumber discriminants that are not tag4(b\"....\")"
@@ -4208,8 +4208,8 @@ unset libc_non_tag
 # No old-format numeric syscall IDs may remain as syscall
 # constants in the active syscall surfaces. Old Mk range was
 # 0x1000..0x1050; old parked range was 900..1309.
-old_mk_lits="$( { grep -nE '=[[:space:]]*0x10[0-5][0-9a-fA-F]\b' "${defs_src}" "${sys_src}" "${sys_dir}"/*.rs || true; grep -R -n -E '=[[:space:]]*0x10[0-5][0-9a-fA-F]\b' "${libc_numbers}" --include='*.rs' 2>/dev/null || true; } )"
-old_parked_lits="$( { grep -nE '=[[:space:]]*(9[0-9]{2}|10[0-9]{2}|11[0-9]{2}|12[0-9]{2}|13[0-9]{2})[[:space:]]*;' "${defs_src}" "${sys_src}" "${sys_dir}"/*.rs || true; grep -R -n -E '=[[:space:]]*(9[0-9]{2}|10[0-9]{2}|11[0-9]{2}|12[0-9]{2}|13[0-9]{2})[[:space:]]*;' "${libc_numbers}" --include='*.rs' 2>/dev/null || true; } )"
+old_mk_lits="$( { grep -nE '=[[:space:]]*0x10[0-5][0-9a-fA-F]\b' ${defs_src} "${sys_src}" "${sys_dir}"/*.rs || true; grep -R -n -E '=[[:space:]]*0x10[0-5][0-9a-fA-F]\b' "${libc_numbers}" --include='*.rs' 2>/dev/null || true; } )"
+old_parked_lits="$( { grep -nE '=[[:space:]]*(9[0-9]{2}|10[0-9]{2}|11[0-9]{2}|12[0-9]{2}|13[0-9]{2})[[:space:]]*;' ${defs_src} "${sys_src}" "${sys_dir}"/*.rs || true; grep -R -n -E '=[[:space:]]*(9[0-9]{2}|10[0-9]{2}|11[0-9]{2}|12[0-9]{2}|13[0-9]{2})[[:space:]]*;' "${libc_numbers}" --include='*.rs' 2>/dev/null || true; } )"
 if [ -n "${old_mk_lits}" ]; then
     fail_with "old Mk numeric IDs (0x10xx) remain in syscall constants"
     printf '%s\n' "${old_mk_lits}" >&2
@@ -4229,7 +4229,7 @@ unset old_mk_lits old_parked_lits defs_src sys_src sys_dir libc_numbers
 # `abi::lookup_id` and not carry a parallel match table.
 abi_registry_dir='src/syscall/abi/registry'
 abi_registry_files="$(find "${abi_registry_dir}" -maxdepth 1 -name '*.rs' ! -name 'mod.rs' 2>/dev/null | sort)"
-syscall_defs='src/syscall/numbers/defs.rs'
+syscall_defs='src/syscall/numbers/defs.rs src/syscall/numbers/defs_more.rs src/syscall/numbers/defs_last.rs'
 convert_src='src/syscall/numbers/convert.rs'
 graphics_park='src/syscall/dispatch/router/graphics_backend.rs'
 router_src='src/syscall/dispatch/router'
@@ -4241,7 +4241,7 @@ elif ! grep -qE '^[[:space:]]+abi::lookup_id\(' "${convert_src}"; then
 elif grep -qE '^[[:space:]]+[0-9]+[[:space:]]*=>[[:space:]]*Some\(Self::' "${convert_src}"; then
     fail_with "${convert_src} carries a parallel numeric match table; route through the registry"
 else
-    enum_variants="$(sed -n '/^pub enum SyscallNumber/,/^}/p' "${syscall_defs}" | grep -oE '[A-Z][A-Za-z0-9]+ *= *(crate::syscall::abi::)?tag4' | awk '{print $1}' | sort -u)"
+    enum_variants="$(cat ${syscall_defs} | grep -oE '[A-Z][A-Za-z0-9]+ *= *(crate::syscall::abi::)?tag4' | awk '{print $1}' | sort -u)"
     registry_variants="$(cat ${abi_registry_files} | grep -oE 'SyscallNumber::[A-Za-z0-9]+' | sed 's/.*:://' | sort)"
     registry_unique="$(printf '%s\n' "${registry_variants}" | sort -u)"
     if [ "${registry_variants}" != "${registry_unique}" ]; then
@@ -4323,7 +4323,7 @@ unset abi_registry_dir abi_registry_files syscall_defs convert_src graphics_park
 # capsule-to-capsule transport story.
 ipc_primitives='src/syscall/microkernel/ipc/recv_from.rs src/syscall/microkernel/ipc/send_to_pid.rs src/syscall/microkernel/ipc/lookup.rs'
 ipc_dispatch='src/syscall/microkernel/dispatch/ipc.rs'
-ipc_defs='src/syscall/numbers/defs.rs'
+ipc_defs='src/syscall/numbers/defs.rs src/syscall/numbers/defs_more.rs src/syscall/numbers/defs_last.rs'
 ipc_cap='src/syscall/contract/cap_table/mk_ipc.rs'
 ipc_libc='userland/libc/src/ipc/recv_from.rs userland/libc/src/ipc/send_to_pid.rs userland/libc/src/ipc/lookup.rs'
 ipc_missing=
@@ -4332,11 +4332,11 @@ for f in ${ipc_primitives} ${ipc_libc}; do
 done
 if [ -n "${ipc_missing}" ]; then
     fail_with "missing IPC primitives:${ipc_missing}"
-elif ! grep -qE 'MkIpcRecvFrom = (crate::syscall::abi::)?tag4' "${ipc_defs}"; then
+elif ! grep -qE 'MkIpcRecvFrom = (crate::syscall::abi::)?tag4' ${ipc_defs}; then
     fail_with "${ipc_defs} must declare MkIpcRecvFrom"
-elif ! grep -qE 'MkIpcSendToPid = (crate::syscall::abi::)?tag4' "${ipc_defs}"; then
+elif ! grep -qE 'MkIpcSendToPid = (crate::syscall::abi::)?tag4' ${ipc_defs}; then
     fail_with "${ipc_defs} must declare MkIpcSendToPid"
-elif ! grep -qE 'MkServiceLookup = (crate::syscall::abi::)?tag4' "${ipc_defs}"; then
+elif ! grep -qE 'MkServiceLookup = (crate::syscall::abi::)?tag4' ${ipc_defs}; then
     fail_with "${ipc_defs} must declare MkServiceLookup"
 elif ! grep -qE 'SYS_IPC_RECV_FROM => sys_ipc_recv_from' "${ipc_dispatch}"; then
     fail_with "${ipc_dispatch} must dispatch SYS_IPC_RECV_FROM"

@@ -26,7 +26,7 @@ call silently, at a different place each time:
   registry     `abi/registry/*.rs` turns the raw number into a `SyscallNumber`.
                Missing, and `from_u64` returns None and the entry point
                answers ENOSYS before any of the rest of this exists.
-  enum         `numbers/defs.rs` is where the variant and its tag are declared.
+  enum         `numbers/defs*.rs` is where the variant and its tag are declared.
   cap table    `contract/cap_table/*.rs` decides who may call it. The table is
                total by a trailing `unwrap_or(false)`, so a variant no family
                claims is refused for everyone, permanently and quietly.
@@ -62,7 +62,7 @@ import check_syscall_caps as caps  # noqa: E402
 from syscall_mk_arms import mk_arms, mk_retired  # noqa: E402
 
 ABI = Path("abi/syscalls.toml")
-ENUM = Path("src/syscall/numbers/defs.rs")
+ENUM = tuple(Path("src/syscall/numbers") / f for f in ("defs.rs", "defs_more.rs", "defs_last.rs"))
 REGISTRY = Path("src/syscall/abi/registry")
 CAP_TABLE = Path("src/syscall/contract/cap_table")
 ROUTER = Path("src/syscall/dispatch/router")
@@ -110,7 +110,7 @@ def variants_in(text, known):
 
 
 def read_kernel(root):
-    enum = {tag: name for name, tag in ENUM_RE.findall(read_text(root, ENUM))}
+    enum = {tag: name for name, tag in ENUM_RE.findall("".join(read_text(root, p) for p in ENUM))}
     registry = dict(REGISTRY_RE.findall(read_tree(root, REGISTRY)))
     mk_consts = {tag: name for name, tag in MK_CONST_RE.findall(read_split(root, MK_NUMBERS))}
     names = set(enum.values())

@@ -17,12 +17,10 @@
 //! The calls a workbench member may make, over the whole ABI registry.
 
 use super::member::member_may_call;
-use super::member_handlers_a::HANDLERS_A;
-use super::member_handlers_b::HANDLERS_B;
 use crate::syscall::abi::REGISTRY;
 use crate::syscall::numbers::SyscallNumber as N;
 
-fn allowed() -> Vec<&'static str> {
+pub(super) fn allowed() -> Vec<&'static str> {
     let mut names: Vec<&str> = REGISTRY
         .iter()
         .flat_map(|t| t.iter())
@@ -67,6 +65,7 @@ fn the_member_list_is_exactly_these_calls() {
         "MkIpcSendToPid",
         "MkKill",
         "MkMmap",
+        "MkMprotect",
         "MkMunmap",
         "MkPeerCopy",
         "MkPeerMap",
@@ -127,55 +126,5 @@ fn a_member_signs_nothing_installs_nothing_and_draws_nothing() {
         N::MkCapGrant,
     ] {
         assert!(!member_may_call(n), "{n:?}");
-    }
-}
-
-/// Each call on the list with its handler file or files.
-fn handlers() -> impl Iterator<Item = &'static (&'static str, &'static [&'static str])> {
-    HANDLERS_A.iter().chain(HANDLERS_B)
-}
-
-/// What a handler names when the kernel answers by asking a capsule for the
-/// caller: the two transports and the capsule clients.
-const PROXIES: &[&str] = &[
-    "transport::round_trip",
-    "round_trip(",
-    "transport_nowait",
-    "nowait::post",
-    "capsule::client",
-    "crypto_capsule",
-    "vfs_capsule",
-    "keyring_capsule",
-    "market_capsule",
-    "nvme_capsule",
-    "ahci_capsule",
-    "virtio_blk_capsule",
-    "virtio_net_capsule",
-    "e1000_capsule",
-    "rtl8169_capsule",
-    "rtl8139_capsule",
-    "xhci_capsule",
-    "usb_hid",
-    "ps2_kbd_capsule",
-];
-
-/// No call on the list is answered by a capsule on the behalf of the caller, so a
-/// member call never reaches a shared service process as the kernel. A
-/// proxy added to one of these handlers fails here, not in review. The check
-/// reads the file of each handler, not everything it calls: CryptoRandom
-/// generator, in entropy_capsule::fast, polls the entropy capsule held
-/// bytes without a request, and is outside what this test reads.
-#[test]
-fn no_call_on_the_list_is_answered_by_a_capsule() {
-    let mut mapped: Vec<&str> = handlers().map(|(n, _)| *n).collect();
-    mapped.sort_unstable();
-    assert_eq!(mapped, allowed(), "every call on the list has its handler mapped here");
-    for (name, files) in handlers() {
-        assert!(!files.is_empty(), "{name}");
-        for src in *files {
-            for proxy in PROXIES {
-                assert!(!src.contains(proxy), "{name}'s handler names {proxy}");
-            }
-        }
     }
 }

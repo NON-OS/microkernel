@@ -6,18 +6,16 @@
 
   tools/extraction/check_changed.py [BASE]
 
-Lists the kernel and userland .rs files changed since BASE (default
-origin/main), finds every module in modules.json and every crate in
-crates.json that includes one of them by #[path] (directly, through a
-mod.rs of a mounted directory, or under a directory mounted by path) or
-whose generated Lean the change edits, and rebuilds each next to the
-committed one: modules with module_crate.check_one, crates with
-regen.regen_one. It fails when a translation differs from what is
-committed, so a source change that alters extracted code lands with its
-regeneration. Without Charon or Aeneas it fails when anything is reached
-and passes otherwise; module_crate.py --check and regen.py in CI are the
-full gate.
-"""
+Lists the kernel and userland .rs files changed since BASE (default origin/main),
+finds every module in modules.json and every crate in crates.json that includes
+one of them by #[path] (directly, through a mod.rs of a mounted directory, under
+a directory mounted by path, or by an include! of a mounted file) or whose
+generated Lean the change edits, and rebuilds each next to the committed one:
+modules with module_crate.check_one, crates with regen.regen_one. It fails when a
+translation differs from what is committed, so a source change that alters
+extracted code lands with its regeneration. Without Charon or Aeneas it fails when
+anything is reached and passes otherwise; module_crate.py --check and regen.py in
+CI are the full gate."""
 
 import os
 import re
@@ -44,18 +42,20 @@ def changed(base):
 def lean_of(path):
     """The extraction a generated Lean path belongs to: its directory or file name."""
     parts = path.split("/")[3:]
-    if parts[0] == "NonosExtraction":
-        parts = parts[1:]
+    parts = parts[1:] if parts[0] == "NonosExtraction" else parts
     return parts[0][:-5] if len(parts) == 1 else parts[0]
 
 
 def mounts(crate_dir):
-    """What a crate mounts by #[path], from the root; a directory ends in /."""
+    """What a crate mounts by #[path] or a mounted file include!s; a directory ends in /."""
     out = set()
     for p in crate_dir.rglob("*.rs"):
         for m in re.finditer(r'#\[path = "([^"]+)"\]', p.read_text(errors="replace")):
             t = os.path.relpath(os.path.normpath(os.path.join(p.parent, m.group(1))), ROOT)
             out.add(t if t.endswith(".rs") else t + "/")
+    for t in [t for t in out if t.endswith(".rs") and (ROOT / t).is_file()]:
+        text = (ROOT / t).read_text(errors="replace")
+        out |= {os.path.normpath(os.path.join(os.path.dirname(t), m)) for m in re.findall(r'\binclude!\("([^"]+\.rs)"\)', text)}
     return out
 
 

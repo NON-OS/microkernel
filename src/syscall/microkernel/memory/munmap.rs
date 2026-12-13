@@ -18,11 +18,13 @@
 //! the shared clock page or part of a guarded range, then unmaps the pages
 //! and frees their frames.
 
+use crate::memory::paging::manager::api::trim_relro_in_asid;
 use crate::process::current_pid;
 use crate::syscall::microkernel::errnos::ERRNO_INVAL;
 
 use super::accounting::record_munmap;
 use super::consts::{is_user_space, MAX_MMAP_SIZE, PAGE_SIZE};
+use super::space_lock::hold_own;
 use super::va::{cuts_guarded, release_va, unmap_range};
 
 pub fn sys_munmap(addr: u64, length: usize) -> i64 {
@@ -57,7 +59,16 @@ pub fn sys_munmap(addr: u64, length: usize) -> i64 {
         return ERRNO_INVAL;
     }
     let pid = current_pid().unwrap_or(0);
+    // Under the lock of the space, so no MkMprotect is between its check of
+    // these pages and the end of its round (space_lock.rs).
+    let held = hold_own();
     let gone = unmap_range(pid, addr, pages);
+    // A RELRO span unmapped is RELRO no more: what is mapped there next is
+    // judged as any page (relro_trim.rs).
+    if let Some((asid, _)) = &held {
+        trim_relro_in_asid(*asid, addr, addr + pages * PAGE_SIZE as u64);
+    }
+    drop(held);
     if !release_va(addr, pages) {
         crate::sys::serial::println(b"[MUNMAP] release_va_failed");
     }

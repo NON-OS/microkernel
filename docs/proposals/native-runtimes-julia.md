@@ -22,7 +22,7 @@ Julia after 11.
 |---|---|---|
 | the compiler | every method instance not in the system image is compiled by LLVM ORC at run time into memory written and then executed | refused: no memory is both writable and executable, and no live page changes protection |
 | the loader | `libjulia` opens `libjulia-internal` and `libjulia-codegen` with `dlopen`, and the system image is a shared object | the C library is static and has no dynamic loader |
-| GC safepoints | a page turned `PROT_NONE` by `mprotect` so that every thread faults into the runtime; the fault is caught by a `SIGSEGV` handler | a live page does not change protection, and a fault is not delivered to a handler |
+| GC safepoints | a page turned `PROT_NONE` by `mprotect` so that every thread faults into the runtime; the fault is caught by a `SIGSEGV` handler | MkMprotect turns a live page `PROT_NONE`, but a fault is not delivered to a handler |
 | GC and the profiler | signals to other threads | not delivered |
 | `run` of a command | `fork`, `exec` | ENOSYS |
 | the program size | the system image alone is far over 16 MiB | the kernel loads no larger program |

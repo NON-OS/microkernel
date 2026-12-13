@@ -68,3 +68,23 @@ hidden void __nonos_map_cut(uintptr_t base, size_t len)
 		if (end < re) __nonos_map_add(end, re - end, maps[i].prot, maps[i].origin);   /* the part above */
 	}
 }
+
+/* The parts of kept ranges inside [base, base + len) marked MAP_KEPT, with
+ * the protection prot, or with their own when prot is -1 (map_table.h). */
+static void mark(uintptr_t base, size_t len, int prot)
+{
+	uintptr_t end = base + len;
+	for (int i = 0; i < MAP_TABLE_MAX; i++) {
+		uintptr_t rb = maps[i].base, re = rb + maps[i].len;
+		int was = maps[i].prot, now = (prot < 0 ? was : prot) | MAP_KEPT;
+		if (!maps[i].len || end <= rb || re <= base || (was & ~MAP_KEPT) == prot || was == now) continue;
+		uintptr_t lo = rb > base ? rb : base, hi = re < end ? re : end;
+		uint64_t origin = maps[i].origin;
+		maps[i].len = lo - rb;                        /* the part below stays */
+		__nonos_map_add(lo, hi - lo, now, origin);
+		if (hi < re) __nonos_map_add(hi, re - hi, was, origin);   /* the part above */
+	}
+}
+
+hidden void __nonos_map_reprot(uintptr_t base, size_t len, int prot) { mark(base, len, prot); }
+hidden void __nonos_map_keep(uintptr_t base, size_t len) { mark(base, len, -1); }

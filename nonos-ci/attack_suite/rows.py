@@ -80,6 +80,15 @@ ROWS = (
     # of it for the program (syscall/microkernel/memory/perms.rs).
     ("page protection: a PROT_NONE page", "page-protection",
      (r"a page mapped PROT_NONE read through MkDebug EFAULT",)),
+    # MkMprotect refuses the whole range before any page changes
+    # (syscall/microkernel/memory/protect_rule.rs), and a page it made
+    # PROT_NONE loses its user bit as one mapped so.
+    ("page protection: MkMprotect refusals", "page-protection",
+     (r"execute asked of a written page, MkMprotect EACCES", r"write with execute asked, MkMprotect EINVAL",
+      r"write asked of a page of code, MkMprotect EACCES", r"write asked of the RELRO span, MkMprotect EACCES",
+      r"write asked of the clock page, MkMprotect EACCES", r"a page no longer mapped, MkMprotect ENOMEM")),
+    ("page protection: a page MkMprotect made PROT_NONE", "page-protection",
+     (r"a page made PROT_NONE by MkMprotect read through MkDebug EFAULT",)),
     ("service-squat", "service-squat",
      (r"MkServiceRegister net\.sockets EPERM", r"MkServiceRegister app\.file_manager EPERM")),
     # A RELATIVE entry whose word crosses a page end is refused before any

@@ -67,6 +67,12 @@ class Mounts(unittest.TestCase):
         self.assertTrue(cc.reaches(ms, "src/syscall/numbers/defs.rs"))
         self.assertTrue(cc.reaches(ms, "src/syscall/caps/checks/memory.rs"))
 
+    def test_a_mounted_file_takes_what_it_includes(self):
+        d = "verification/extraction/module/syscall_dispatch_router_microkernel_ops_ops1"
+        ms = cc.mounts(cc.ROOT / d)
+        for f in ("defs.rs", "defs_more.rs", "defs_last.rs"):
+            self.assertTrue(cc.reaches(ms, "src/syscall/numbers/" + f), f)
+
 
 if __name__ == "__main__":
     unittest.main()

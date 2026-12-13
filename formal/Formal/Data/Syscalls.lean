@@ -49,6 +49,7 @@ def abiSyscalls : List (Nat × String × String) := [
   (1381389133, "MSVR", "MkServiceRegister"),
   (1346456909, "MMAP", "MkMmap"),
   (1347245389, "MUMP", "MkMunmap"),
+  (1414680653, "MPRT", "MkMprotect"),
   (1145848653, "MCLD", "MkCapsuleLoad"),
   (1180058445, "MCVF", "MkCapsuleVerify"),
   (1313887053, "MSPN", "MkProcSpawn"),
@@ -284,6 +285,7 @@ def capTable : List (Nat × Req) := [
   (1381389133, (.and (.has 3) .valid)), -- MkServiceRegister (mk_ipc)
   (1346456909, (.and (.has 4) .valid)), -- MkMmap (mk_proc)
   (1347245389, (.and (.has 4) .valid)), -- MkMunmap (mk_proc)
+  (1414680653, (.and (.has 4) .valid)), -- MkMprotect (mk_proc)
   (1145848653, (.and .valid (.and (.and (.has 0) (.has 3)) (.has 4)))), -- MkCapsuleLoad (mk_proc)
   (1180058445, (.and .valid (.and (.and (.has 0) (.has 3)) (.has 4)))), -- MkCapsuleVerify (mk_proc)
   (1313887053, (.and .valid (.and (.and (.and (.has 0) (.has 3)) (.has 4)) (.has 44)))), -- MkProcSpawn (mk_proc)
@@ -516,6 +518,7 @@ def sysMkThreadGroup : Nat := 1380406349 -- MTGR
 def sysMkServiceRegister : Nat := 1381389133 -- MSVR
 def sysMkMmap : Nat := 1346456909 -- MMAP
 def sysMkMunmap : Nat := 1347245389 -- MUMP
+def sysMkMprotect : Nat := 1414680653 -- MPRT
 def sysMkCapsuleLoad : Nat := 1145848653 -- MCLD
 def sysMkCapsuleVerify : Nat := 1180058445 -- MCVF
 def sysMkProcSpawn : Nat := 1313887053 -- MSPN
@@ -717,8 +720,8 @@ def sysMkSendConsentAsk : Nat := 1094931277 -- MSCA
 def sysMkSendConsentRedeem : Nat := 1380143949 -- MSCR
 def sysMkSendConsentTake : Nat := 1413698381 -- MSCT
 
-/-- Syscalls in the ABI: 229; claimed by the table: 229. -/
-def abiCount : Nat := 229
-def claimedCount : Nat := 229
+/-- Syscalls in the ABI: 230; claimed by the table: 230. -/
+def abiCount : Nat := 230
+def claimedCount : Nat := 230
 
 end Formal.Data

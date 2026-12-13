@@ -26,6 +26,7 @@ mod device;
 mod dma;
 mod ipc;
 mod irq;
+mod memory;
 mod mmio;
 mod pio;
 mod process;

@@ -20,11 +20,13 @@
 //! shootdowns served before every page; and, every WINDOW_PAGES pages, a
 //! window in which interrupts pending on this CPU are taken. The syscall
 //! runs with interrupts masked, and a gigabyte mapped in one masked span
-//! held device interrupts off this CPU for 1.5 s (cpu-6). Nothing is held
-//! across a window: the busy mark is a ticket, not a lock, and the frame
-//! allocator and the page tables take and drop their own locks per page. A
-//! tick taken in the window never switches threads, as only a tick from
-//! user mode may (interrupts/timer/tick.rs).
+//! held device interrupts off this CPU for 1.5 s (cpu-6). The one lock held
+//! across a window is that of the address space (space_lock.rs): only a
+//! call of the same space waits on it, and that waiter takes its own
+//! interrupts between tries. The busy mark is a ticket, not a lock, and the
+//! frame allocator and the page tables take and drop their own locks per
+//! page. A tick taken in the window never switches threads, as only a tick
+//! from user mode may (interrupts/timer/tick.rs).
 
 /// Pages between two interrupt windows: 64 KiB, the serve unit of a masked
 /// loop (smp::SERVE_UNIT).

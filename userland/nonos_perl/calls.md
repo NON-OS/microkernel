@@ -24,7 +24,7 @@ errno.
 | `$0 =` | `prctl` answers EINVAL ([`sys.c:726`](../nonos_musl/overlay/src/nonos/sys.c#L726 "SYS_prctl")); perl ignores it |
 | `$^X` | `readlink` of `/proc/self/exe` fails, there are no links ([`fd.c:2129`](../nonos_musl/overlay/src/nonos/fd.c#L2129 "SYS_readlink")); perl takes `argv[0]` |
 | CPU-time clocks (`Time::HiRes`) | `clock_gettime` answers EINVAL for any clock but the wall and monotonic ones ([`sys.c:81`](../nonos_musl/overlay/src/nonos/sys.c#L81 "No per-process")) |
-| files mapped | `mmap` of a file is ENODEV ([`map.c:76`](../nonos_musl/overlay/src/nonos/map.c#L76 "nothing maps a file")); `PerlIO::mmap` is not built |
+| files mapped | `mmap` of a file is ENODEV ([`map.c:75`](../nonos_musl/overlay/src/nonos/map.c#L75 "nothing maps a file")); `PerlIO::mmap` is not built |
 
 ## What the C library is asked
 

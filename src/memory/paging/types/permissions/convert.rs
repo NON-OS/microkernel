@@ -46,6 +46,23 @@ impl PagePermissions {
         flags
     }
 
+    /// The memory type of `flags`, the neutral flags of a leaf
+    /// (`pte_memory_type`), as permissions: the inverse of `to_pte_flags`
+    /// on NO_CACHE, WRITE_THROUGH and DEVICE, and nothing else.
+    pub const fn memory_type_of_pte(flags: u64) -> Self {
+        let mut bits = 0;
+        if flags & PTE_WRITE_THROUGH != 0 {
+            bits |= PERM_WRITE_THROUGH;
+        }
+        if flags & PTE_CACHE_DISABLE != 0 {
+            bits |= PERM_NO_CACHE;
+        }
+        if flags & PTE_DEVICE != 0 {
+            bits |= PERM_DEVICE;
+        }
+        Self { bits }
+    }
+
     pub const fn kernel_ro() -> Self {
         Self { bits: PERM_READ }
     }

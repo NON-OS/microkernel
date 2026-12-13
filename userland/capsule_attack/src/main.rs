@@ -48,6 +48,7 @@ mod reply_escape;
 mod reply_seen;
 mod reply_take;
 mod reply_twice;
+mod reprotect;
 mod served_alias;
 mod served_alias_threads;
 mod thread_churn;
@@ -77,6 +78,7 @@ pub unsafe extern "C" fn _start() -> ! {
     authority::authority_escape();
     attempts::foreign_memory();
     protection::page_protection();
+    reprotect::reprotect();
     attempts::register_service();
     medium::raw_disk();
     deputy::deputy_escape();

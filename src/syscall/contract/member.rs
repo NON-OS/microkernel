@@ -59,6 +59,7 @@ pub(crate) const fn member_may_call(n: N) -> bool {
             // Its own process, memory, threads, children and time.
             | N::MkMmap
             | N::MkMunmap
+            | N::MkMprotect
             | N::MkExit
             | N::MkExitGroup
             | N::MkPidAlive

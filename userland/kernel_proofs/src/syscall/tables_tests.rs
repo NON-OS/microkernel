@@ -23,7 +23,11 @@ use std::collections::BTreeSet;
 
 use super::abi::{lookup_id, REGISTRY};
 
-const DEFS: &str = include_str!("../../../../src/syscall/numbers/defs.rs");
+const DEFS: &str = concat!(
+    include_str!("../../../../src/syscall/numbers/defs.rs"),
+    include_str!("../../../../src/syscall/numbers/defs_more.rs"),
+    include_str!("../../../../src/syscall/numbers/defs_last.rs"),
+);
 const NUMBERS: &str = concat!(
     include_str!("../../../../src/syscall/microkernel/numbers/acpi.rs"),
     include_str!("../../../../src/syscall/microkernel/numbers/data.rs"),
@@ -34,7 +38,7 @@ const NUMBERS: &str = concat!(
     include_str!("../../../../src/syscall/microkernel/numbers/trust.rs"),
 );
 
-/// Every variant and its tag, as defs.rs declares them.
+/// Every variant and its tag, as defs.rs and its lists declare them.
 fn variants() -> Vec<(&'static str, [u8; 4])> {
     DEFS.lines()
         .filter_map(|l| {

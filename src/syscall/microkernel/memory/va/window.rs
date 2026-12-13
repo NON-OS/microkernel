@@ -21,7 +21,7 @@
 //! window, waited behind a capsule looping MkMunmap (NKA-2026-077).
 
 /// Take the interrupts pending on this CPU, if it has them masked.
-pub(super) fn take_pending_interrupts() {
+pub(in super::super) fn take_pending_interrupts() {
     if crate::arch::cpu::interrupts_enabled() {
         return;
     }
@@ -32,4 +32,14 @@ pub(super) fn take_pending_interrupts() {
     // nothing in.
     core::hint::spin_loop();
     crate::arch::disable_interrupts();
+}
+
+/// Before page `i` of a long walk with interrupts masked: TLB shootdowns
+/// answered, and interrupts let in every WINDOW_PAGES pages, as the
+/// unmapping walk does (unmap_range.rs).
+pub(in super::super) fn before_page(i: usize) {
+    if i % super::map_loop::WINDOW_PAGES == 0 && i > 0 {
+        take_pending_interrupts();
+    }
+    crate::smp::serve_shootdowns();
 }

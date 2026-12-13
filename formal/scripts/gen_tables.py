@@ -84,7 +84,7 @@ def capability_bits(root):
 
 # Syscall numbers: `Name = crate::syscall::abi::tag4(b"ABCD"),`.
 def syscall_numbers(root):
-    body = strip_comments(read(root, SYSCALL_DEFS))
+    body = strip_comments("".join(read(root, SYSCALL_DEFS[:-3] + d) for d in (".rs", "_more.rs", "_last.rs")))
     entries = re.findall(r"\b([A-Z][A-Za-z0-9]*)\s*=\s*crate::syscall::abi::tag4\(b\"(.{4})\"\)", body)
     if not entries:
         raise GenError("no syscall numbers found in " + SYSCALL_DEFS)

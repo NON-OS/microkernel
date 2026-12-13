@@ -54,7 +54,7 @@ sysroot that holds an aarch64 C library.
 | Left out | Why |
 |---|---|
 | plugins (`LLVM_ENABLE_PLUGINS`, `CLANG_PLUGIN_SUPPORT`) | NONOS has no dynamic loader and no dlopen |
-| every JIT and ORC user: lli, clang-repl, llvm-jitlink, llvm-rtdyld | NONOS maps no page writable and executable, and mprotect serves only PROT_NONE ranges (`userland/nonos_musl/README.md`) |
+| every JIT and ORC user: lli, clang-repl, llvm-jitlink, llvm-rtdyld | NONOS maps no page writable and executable, and mprotect never gains execute on a page that held data: MkMprotect answers EACCES (`userland/nonos_musl/README.md`) |
 | zlib, zstd, libxml2, libedit, curl, libpfm | none is built for NONOS |
 | backtraces | the C library has no execinfo |
 | the static analyzer, the Objective-C rewriter | not needed to compile C and C++, and they add to clang |

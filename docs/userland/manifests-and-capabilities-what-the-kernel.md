@@ -49,7 +49,7 @@ capsule meets most:
 | 0 | `0x1` | CoreExec | process basics such as `MkGetPid` and arguments |
 | 2 | `0x4` | Network | the eleven network services |
 | 3 | `0x8` | IPC | sending to a service at all |
-| 4 | `0x10` | Memory | `MkMmap` and `MkMunmap` |
+| 4 | `0x10` | Memory | `MkMmap`, `MkMunmap` and `MkMprotect` |
 | 5 | `0x20` | Crypto | the kernel hash, cipher and random calls |
 | 6 | `0x40` | FileSystem | being served by `vfs_pool` |
 | 8 | `0x100` | Debug | lines on the kernel log |

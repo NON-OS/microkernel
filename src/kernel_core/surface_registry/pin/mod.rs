@@ -33,6 +33,7 @@ pub mod gate;
 mod grant_detach;
 pub mod grant_run;
 pub mod held;
+pub mod held_frames;
 pub mod import_view;
 pub mod kept;
 mod orphan_settle;

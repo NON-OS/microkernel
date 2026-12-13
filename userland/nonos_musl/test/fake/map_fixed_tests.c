@@ -77,8 +77,8 @@ int map_fixed_mprotect(void)
 	CHECK(mm(p + PG, 1, RW, ANON | MAP_FIXED) == p + PG, "commit by MAP_FIXED");
 	/* Pages 0, 2 and 3 are still PROT_NONE; page 1 is not. */
 	CHECK(protect_pages(p + 2 * PG, 2, PROT_READ) == 0, "mprotect of the PROT_NONE rest");
-	CHECK(protect_pages(p + PG, 1, PROT_READ) == -ENOSYS, "mprotect of a writable page");
-	CHECK(protect_pages(p, 2, PROT_READ) == -ENOSYS, "mprotect across two ranges");
+	CHECK(protect_pages(p + PG, 1, PROT_READ) == 0, "mprotect of a writable page");
+	CHECK(protect_pages(p, 2, PROT_READ) == 0, "mprotect across two ranges");
 	return 0;
 }
 
@@ -89,8 +89,9 @@ int map_fixed_remap_fails(void)
 	fake_map_fail_next();
 	CHECK(mm(p, 2, RW, ANON | MAP_FIXED) == -ENOMEM, "no frames for the map: not ENOMEM");
 	CHECK(!fake_page_at(page_of(p)).mapped, "the range is still mapped");
-	/* The library forgot the range: it is not PROT_NONE to mprotect. */
-	CHECK(protect_pages(p, 2, RW) == -ENOSYS, "mprotect of a range no longer mapped");
+	/* The library forgot the range: execute is asked of the kernel, which
+	 * finds nothing there, and not served by a fresh map over PROT_NONE. */
+	CHECK(protect_pages(p, 2, PROT_READ | PROT_EXEC) == -ENOMEM, "mprotect of a range no longer mapped");
 	CHECK(mm(p, 2, RW, ANON | MAP_FIXED) == p, "a fresh MAP_FIXED where it was");
 	return 0;
 }

@@ -121,7 +121,7 @@ pub use ipc::{sys_ipc_call, sys_ipc_recv, sys_ipc_reply, sys_ipc_send};
 pub use irq::{sys_irq_ack, sys_irq_bind, sys_irq_poll, sys_irq_unbind};
 pub use job::sys_job;
 pub use kill::sys_kill;
-pub use memory::{sys_mmap, sys_munmap};
+pub use memory::{sys_mmap, sys_mprotect, sys_munmap};
 pub use mmio::{sys_mmio_map, sys_mmio_unmap};
 pub use numbers::*;
 pub use pci::sys_pci_config_write;

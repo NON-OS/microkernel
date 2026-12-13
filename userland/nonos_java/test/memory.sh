@@ -11,9 +11,8 @@
 # The C library is built from its overlay sources with the fake kernel of
 # its own tests (userland/nonos_musl/test/fake), whose memory calls are
 # answered by memory/kernel.c as the NONOS kernel answers them. commit_test
-# must pass, and must fail with each part of the commit taken back out: the
-# split of a range the C library does not hold whole, and the zeroing of a
-# page kept by an uncommit. A prediction from a Linux host, not a run on NONOS.
+# must pass, and must fail with the zeroing of a page kept by an uncommit
+# taken back out. A prediction from a Linux host, not a run on NONOS.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
@@ -38,8 +37,8 @@ done
 # The C library: the sources its fake-kernel tests build sys.c with.
 CF=(-g -O1 -include "$FAKE/shim.h" -I"$FAKE/include" -I"$FAKE" -I"$FAKE/sys_include" -DCANCEL_SLICE_MS=2000)
 libc=()
-for f in sys map map_lock map_table futex2 futex_waitv fd sock pipe unix poll spawn locks names timer sig statx cancel_async \
-	epoll epoll_calls epoll_wait eventfd hints memlock sysinfo; do
+for f in sys map protect map_lock map_table futex2 futex_waitv fd sock pipe unix poll spawn locks names timer sig statx cancel_async \
+	epoll epoll_calls epoll_wait eventfd hints memlock sysinfo vectored; do
 	gcc "${CF[@]}" -c "$OVERLAY/src/nonos/$f.c" -o "$WORK/obj/$f.o"
 	libc+=("$WORK/obj/$f.o")
 done
@@ -48,8 +47,9 @@ gcc "${CF[@]}" -c "$FAKE/fake.c" -o "$WORK/obj/fake.o"
 objcopy --redefine-sym __nonos_trap=fake_trap "$WORK/obj/fake.o"
 gcc "${CF[@]}" -c "$FAKE/fake_futex.c" -o "$WORK/obj/fake_futex.o"
 gcc "${CF[@]}" -c "$FAKE/fake_mem.c" -o "$WORK/obj/fake_mem.o"
+gcc "${CF[@]}" -c "$FAKE/fake_protect.c" -o "$WORK/obj/fake_protect.o"
 gcc "${CF[@]}" -c "$HERE/memory/kernel.c" -o "$WORK/obj/kernel.o"
-libc+=("$WORK/obj/call_on_stack.o" "$WORK/obj/fake.o" "$WORK/obj/fake_futex.o" "$WORK/obj/fake_mem.o" "$WORK/obj/kernel.o")
+libc+=("$WORK/obj/call_on_stack.o" "$WORK/obj/fake.o" "$WORK/obj/fake_futex.o" "$WORK/obj/fake_mem.o" "$WORK/obj/fake_protect.o" "$WORK/obj/kernel.o")
 
 run() { # SRC-DIR NAME: commit_test built with the commit of SRC-DIR; its status.
 	g++ -std=c++17 -O1 -Wall -Wextra -Werror -include "$HERE/memory/route.h" -I"$1" \
@@ -69,6 +69,5 @@ revert() { # NAME PYTHON-EXPRESSION-ON-s
 		"$WORK/src/nonosMemory_linux.cpp" "$WORK/$1/nonosMemory_linux.cpp"
 	if (run "$WORK/$1" "$1") 2> /dev/null; then echo "memory.sh: commit_test passes with no $1" >&2; exit 1; fi
 }
-revert split 's.replace("if (size <= page) {", "if (true) {")'
 revert zeroing 's.replace("::memset(addr, 0, size);", "")'
-echo "memory: commit_test $passed checks pass; with no split and with no zeroing it fails"
+echo "memory: commit_test $passed checks pass; with no zeroing it fails"

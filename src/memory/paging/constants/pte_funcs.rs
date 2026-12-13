@@ -49,6 +49,12 @@ pub const fn pte_is_executable(pte: u64) -> bool {
     descriptor::is_executable(pte)
 }
 
+/// The memory-type flags (WRITE_THROUGH, NO_CACHE, DEVICE) a leaf carries.
+#[inline]
+pub const fn pte_memory_type(pte: u64) -> u64 {
+    descriptor::memory_type(pte)
+}
+
 #[inline]
 pub const fn pte_is_user(pte: u64) -> bool {
     descriptor::is_user(pte)

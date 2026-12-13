@@ -15,9 +15,9 @@ take a narrower field read it with `u32_arg` or one of its siblings, and the
 dispatch then refuses a value that does not fit with `EINVAL` rather than
 cutting it down (`src/syscall/microkernel/narrow.rs:17-35`). Three calls do not:
 `sys_mmap` gets its protection and flags words cast to 32 bits
-([`src/syscall/microkernel/dispatch/process.rs:78`](../../src/syscall/microkernel/dispatch/process.rs#L78 "handle")), `sys_exit` its exit code
-([`src/syscall/microkernel/dispatch/process.rs:82`](../../src/syscall/microkernel/dispatch/process.rs#L82 "SYS_CAPSULE_LOAD")), and `sys_futex_wait` its
-expected value ([`src/syscall/microkernel/dispatch/process.rs:78`](../../src/syscall/microkernel/dispatch/process.rs#L78 "handle")).
+([`src/syscall/microkernel/dispatch/memory.rs:26`](../../src/syscall/microkernel/dispatch/memory.rs#L26 "SYS_MMAP")), `sys_exit` its exit code
+([`src/syscall/microkernel/dispatch/process.rs:83`](../../src/syscall/microkernel/dispatch/process.rs#L83 "SYS_EXIT")), and `sys_futex_wait` its
+expected value ([`src/syscall/microkernel/dispatch/process.rs:94`](../../src/syscall/microkernel/dispatch/process.rs#L94 "SYS_FUTEX_WAIT")).
 
 On x86_64 the header of the entry stub itself gives the convention: `rax` holds the
 number and `r10` the fourth argument, because the CPU overwrites `rcx`

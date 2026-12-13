@@ -10,9 +10,16 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/* Or'd into the protection of a range MkMprotect changed or may have
+ * changed (protect.c): it holds what it held before, so it is not known
+ * zero, and MAP_FIXED of the same protection over it maps it afresh
+ * instead of keeping it. */
+#define MAP_KEPT 0x1000
+
 /* Room for this many ranges. A range the table has no room for is not
- * kept, so MAP_FIXED over it is refused and mprotect of it is ENOSYS:
- * never served on a guess. */
+ * kept, so MAP_FIXED over it is refused, never served on a guess, and
+ * mprotect of it goes to MkMprotect as is (protect.c), which refuses
+ * execute gained where the table would have mapped it afresh. */
 #define MAP_TABLE_MAX 1024
 
 /* The map lock (map_lock.c): always taken, whether or not musl still
@@ -30,5 +37,17 @@ hidden int __nonos_map_touches(uintptr_t base, size_t len);
 hidden void __nonos_map_add(uintptr_t base, size_t len, int prot, uint64_t origin);
 /* Forget [base, base + len): a kept range keeps what lies outside it. */
 hidden void __nonos_map_cut(uintptr_t base, size_t len);
+/* Give the parts of kept ranges inside [base, base + len) the protection
+ * prot | MAP_KEPT, each keeping its origin; a part that has prot already
+ * stays as it is. */
+hidden void __nonos_map_reprot(uintptr_t base, size_t len, int prot);
+/* Mark the parts of kept ranges inside [base, base + len) MAP_KEPT, their
+ * protection as it was: after ENOMEM of MkMprotect, which may have changed
+ * the pages before the one it stopped at, what they hold and their
+ * protection are not known, so MAP_FIXED over them maps afresh. */
+hidden void __nonos_map_keep(uintptr_t base, size_t len);
+/* [addr, addr + len), kept ranges of one origin, unmapped and mapped again
+ * zeroed with prot (map.c). */
+hidden long __nonos_map_remap(uintptr_t addr, size_t len, int prot, uint64_t origin);
 
 #endif

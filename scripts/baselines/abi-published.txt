@@ -246,6 +246,7 @@ syscalls.numbers MPPT 1414549581
 syscalls.numbers MPRD 1146245197
 syscalls.numbers MPRL 1280462925
 syscalls.numbers MPRR 1381126221
+syscalls.numbers MPRT 1414680653
 syscalls.numbers MPST 1414746189
 syscalls.numbers MPTL 1280593997
 syscalls.numbers MPUN 1314213965

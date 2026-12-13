@@ -16,7 +16,11 @@ const EXIT: &str = include_str!("../../../../../src/syscall/microkernel/process.
 const GROUP: &str = include_str!("../../../../../src/process/exit/group_exit.rs");
 const FAULT: &str = include_str!("../../../../../src/process/exit/fault_group.rs");
 const NUMBERS: &str = include_str!("../../../../../src/syscall/microkernel/numbers/ipc_process.rs");
-const DEFS: &str = include_str!("../../../../../src/syscall/numbers/defs.rs");
+const DEFS: &str = concat!(
+    include_str!("../../../../../src/syscall/numbers/defs.rs"),
+    include_str!("../../../../../src/syscall/numbers/defs_more.rs"),
+    include_str!("../../../../../src/syscall/numbers/defs_last.rs"),
+);
 const REGISTRY: &str = include_str!("../../../../../src/syscall/abi/registry/mk.rs");
 const CAPS: &str = include_str!("../../../../../src/syscall/contract/cap_table/mk.rs");
 

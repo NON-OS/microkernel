@@ -27,9 +27,12 @@ mod mapping_in_asid;
 mod page_in_asid;
 mod protection;
 mod query;
+mod relro_in_asid;
+mod relro_trim;
 mod scrub;
 mod span_in_asid;
 mod span_protect_in_asid;
+mod span_reprotect_in_asid;
 mod stats;
 mod tables_asid;
 mod tlb_ops;
@@ -61,13 +64,15 @@ pub use query::{
     active_asid, active_page_table, address_spaces_count, get_mapping_info, get_page_permissions,
     is_mapped, translate_address,
 };
+pub use relro_in_asid::{note_relro_in_asid, relro_in_asid, trim_relro_in_asid};
 pub use scrub::scrub_every_user_space;
 pub use span_in_asid::unmap_span_in_asid;
 pub use span_protect_in_asid::protect_span_in_asid;
+pub use span_reprotect_in_asid::reprotect_span_in_asid;
 pub use stats::{get_memory_usage, get_paging_stats};
 pub use tables_asid::lookup_asid_for_tables;
-pub use with_page_in_asid::with_page_in_asid;
 pub use tlb_ops::{
     disable_write_protection, enable_write_protection, flush_tlb, get_current_cr3,
     invalidate_all_pages, invalidate_page, set_cr3,
 };
+pub use with_page_in_asid::with_page_in_asid;

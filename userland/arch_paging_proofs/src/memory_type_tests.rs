@@ -45,3 +45,20 @@ fn device_does_not_reach_the_x86_entry_as_anything_but_an_ignored_bit() {
     assert_eq!(x & DEVICE, DEVICE);
     assert_eq!(DEVICE, 1 << 52);
 }
+
+/// What a reprotect reads back from a leaf (descriptor `memory_type`), on
+/// both architectures: a leaf rebuilt from it has the type it had.
+#[test]
+fn the_memory_type_of_a_leaf_reads_back_to_the_same_type() {
+    use crate::descriptor::aarch64::read::memory_type;
+    let base = PRESENT | WRITABLE | USER;
+    for asked in [0, NO_CACHE, WRITE_THROUGH, NO_CACHE | WRITE_THROUGH, DEVICE, NO_CACHE | DEVICE] {
+        let entry = leaf(PA, base | asked);
+        let again = leaf(PA, base | memory_type(entry));
+        assert_eq!(attr(again), attr(entry), "{asked:#x}");
+        let x = crate::descriptor::x86_64::leaf(PA, base | asked);
+        assert_eq!(crate::descriptor::x86_64::memory_type(x), asked, "{asked:#x}");
+    }
+    assert_eq!(memory_type(leaf(PA, base | DEVICE)), DEVICE | NO_CACHE);
+    assert_eq!(memory_type(leaf(PA, base)), 0);
+}

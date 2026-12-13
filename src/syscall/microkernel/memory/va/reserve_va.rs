@@ -17,8 +17,8 @@
 use core::sync::atomic::Ordering;
 
 use crate::memory::paging::manager::api::{lookup_asid_for_cr3, lookup_asid_for_process};
-use crate::process::ProcessControlBlock;
 use crate::process::current_process;
+use crate::process::ProcessControlBlock;
 
 /*
  * VA for an `addr == 0` mmap: a range from the per-process allocator that
@@ -35,6 +35,11 @@ use crate::process::current_process;
 pub(crate) fn reserve_va(pages: u64) -> Option<u64> {
     let pcb = current_process()?;
     pcb.reserve_unmapped(pages, asid_of(&pcb)?)
+}
+
+/// The address space of the calling thread, by the tables it runs on.
+pub(crate) fn own_asid() -> Option<u32> {
+    asid_of(&*current_process()?)
 }
 
 /// The address space `pcb` runs in: its own, or a thread's process's, found
