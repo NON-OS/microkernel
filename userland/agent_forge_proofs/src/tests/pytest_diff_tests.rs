@@ -18,12 +18,17 @@
 //! run again with -v; one that fails and then hangs in a teardown is
 //! reported with its failure and the threads where it hung. A stop held at
 //! the join of a thread blocked in accept() is told that closing the socket
-//! does not wake it.
+//! does not wake it. A handler that sets data on self after the __init__
+//! of its base is told the request was answered before it.
 
 use agent_forge::forge::{red, Applied};
 use agent_forge::tree::Change;
 
 use super::build_tests::tested;
+
+fn file(path: &str, text: &str) -> Change {
+    Change { path: path.into(), before: None, after: Some(text.as_bytes().to_vec()) }
+}
 
 #[test]
 fn a_python_failure_shows_the_whole_diff() {
@@ -82,4 +87,28 @@ fn a_stop_held_at_the_join_of_a_thread_in_accept_is_told_why() {
     assert!(plain.contains("and return.\n") && !plain.contains("blocked in accept"), "{plain}");
     let slept = told(&STOP.replace(".join()", ".sleep()"), JOINED);
     assert!(slept.contains("and return.\n") && !slept.contains("blocked in accept"), "{slept}");
+}
+
+/// What 41-kv-store wrote in attempt six of a later run, cut to the class,
+/// with a method and a class after it that set data and say nothing.
+const LATE: &str = "class KVHandler(SimpleHTTPRequestHandler):\n    def __init__(self, *a, **k):\n\
+    \x20       super().__init__(*a, **k)\n        self.n == 1\n        self.kv = self.server.kv\n\
+    \x20       self.hits = 0\n    def do_PUT(self):\n        self.sent = 1\nclass S:\n\
+    \x20   def __init__(self):\n        super().__init__()\n        self.kv = 2\n";
+
+#[test]
+fn a_handler_that_sets_data_after_its_base_is_told_the_request_was_answered() {
+    let told = |p: &str, t: &str| red(&[file(p, t)], &Applied::default(), "", "", None);
+    let note = told("src/kvstore/server.py", LATE);
+    let said = "\nIn src/kvstore/server.py, line 5: the __init__ of KVHandler sets self.kv after \
+                the __init__ of its base, which reads and answers the whole request before it \
+                returns: do_GET and the like have run by then and found no self.kv. Set no \
+                data on self in __init__: set server.kv = ... once where the server is made, \
+                and read self.server.kv in do_GET and the like.\n";
+    assert!(note.contains(said), "{note}");
+    assert_eq!(note.matches("after the __init__ of its base").count(), 1, "{note}");
+    let base = "class A(BaseHTTPRequestHandler):\n    def __init__(self, *a):\n        super().__init__(*a)\n";
+    let before = base.to_string() + &LATE.replacen("        super().__init__(*a, **k)\n", "", 1);
+    assert!(!told("src/kvstore/server.py", &before).contains("after the __init__"), "no base");
+    assert!(!told("src/kvstore/server.js", LATE).contains("after the __init__"), "not Python");
 }
