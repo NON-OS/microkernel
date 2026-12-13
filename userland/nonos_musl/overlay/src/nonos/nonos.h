@@ -44,6 +44,7 @@
 #define MK_PROC_SPAWN    NONOS_TAG('M','S','P','N')
 #define MK_PROC_INPUT    NONOS_TAG('M','P','I','N')
 #define MK_PROC_OUTPUT   NONOS_TAG('M','O','U','T')
+#define MK_FILE_ROOT     NONOS_TAG('M','F','R','T')
 #define CRYPTO_RANDOM    NONOS_TAG('C','R','N','D')
 
 /* The one way into the kernel, as the trap of the std layer makes it

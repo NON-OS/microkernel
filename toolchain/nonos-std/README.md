@@ -27,7 +27,7 @@ returns `Unsupported` loudly; nothing pretends.
 | `IsTerminal` | real | `MTTQ`: true for a standard stream the launcher said reaches its screen (`MTTY`); a stage feeding a pipe or a file, or a process no terminal started, gets false |
 | `args` | real | `MKAR` |
 | env vars | real | in-process map, seeded before `main` from the start header a launcher or parent sends; `Command` passes the environment of the parent with its changes |
-| `current_dir`, `set_current_dir` | real | held by std (`pal/nonos/cwd.rs`), set from the start header, changed by `chdir`; every relative path resolves against it |
+| `current_dir`, `set_current_dir` | real | held by std (`pal/nonos/cwd.rs`), set from the `cwd=` of the start header, else, for a process that holds IPC, from the root `MkFileRoot` answers for it, of at most 255 bytes as in the C library (`pal/nonos/start_dir.rs`), changed by `chdir`; every relative path resolves against it |
 | `current_exe` | real | `/capsules/<argv[0]>.elf`, or the `.elf` beside a path argv[0]; NotFound when no such image is in the store; `Command::new(current_exe()?)` starts the same program |
 | `split_paths`, `join_paths` | real | `:` separated |
 | `temp_dir` | real | `/tmp` seeded in the VFS store |
