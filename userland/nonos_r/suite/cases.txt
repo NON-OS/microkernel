@@ -1,0 +1,68 @@
+# The cases of r-test, held to the sets of tests/Makefile.common of R 4.6.2
+# by tools/nonos_r/select.py:
+#   run FILE RULE ENV   RULE diff (RVAL_IF_DIFF=1), note (RVAL_IF_DIFF=0) or
+#                       status (test-Regexp); ENV c (LC_ALL=C) or r2
+#   skip FILE REASON    a file r-test leaves out, with the reason
+run eval-etc.R diff c
+run simple-true.R diff c
+run arith-true.R diff c
+run arith.R diff c
+run lm-tests.R diff c
+run ok-errors.R diff c
+run method-dispatch.R diff c
+run any-all.R diff c
+run structure.R diff c
+run d-p-q-r-tests.R diff c
+run complex.R note c
+run print-tests.R note c
+run lapack.R note c
+run datasets.R note c
+run datetime.R note c
+run iec60559.R note c
+run datetime2.R note c
+run datetime3.R note c
+run datetime4.R note c
+run datetime5.R note c
+run array-subset.R diff c
+run classes-methods.R diff c
+skip reg-tests-1a.R starts cat by system: NONOS refuses the start (status 127), Linux runs it
+run reg-tests-1b.R diff c
+skip reg-tests-1c.R starts programs by system and pipe: NONOS refuses each start (status 127), Linux runs them
+run reg-tests-1d.R diff c
+skip reg-tests-1e.R starts chown by system: NONOS refuses the start (status 127), Linux runs it
+run reg-tests-2.R diff c
+skip reg-examples1.R starts lsof and the pager by system: NONOS refuses each start (status 127), Linux runs them
+run reg-examples2.R diff c
+skip reg-packages.R starts R CMD build and cp by system: NONOS refuses each start (status 127), Linux runs them
+run p-qbeta-strict-tst.R diff c
+run d-p-q-r-tst-2.R diff c
+run r-strict-tst.R diff c
+run reg-IO.R diff c
+run reg-IO2.R diff c
+run reg-plot.R diff c
+run reg-S4.R diff c
+run reg-S4-examples.R diff c
+run reg-BLAS.R diff c
+run reg-encodings.R note r2
+skip reg-plot-latin1.R ends with status 1 on the Linux reference: the C locale refuses its latin1 input
+run isas-tests.R diff c
+run primitives.R note c
+run p-r-random-tests.R diff c
+run timezone.R note c
+run conditions.R note c
+run utf8-regex.R status r2
+run PCRE.R status r2
+skip internet.R the network: r-test holds no network capability
+skip internet2.R the network: r-test holds no network capability
+skip libcurl.R the network: r-test holds no network capability
+skip download.file.R the network: r-test holds no network capability
+skip sockets.R the network: r-test holds no network capability
+skip CRANtools.R the network: r-test holds no network capability
+skip reg-large.R memory past what the capsule is given
+skip no-segfault.R hours on the build machine
+skip misc-devel.R graphics devices the build leaves out
+skip demos.R graphics devices the build leaves out
+skip demos2.R graphics devices the build leaves out
+skip reg-tests-3.R the recommended packages
+skip reg-examples3.R the recommended packages
+skip eval-etc-2.R the recommended packages

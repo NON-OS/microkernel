@@ -69,6 +69,8 @@ let
     # the archives of the build.
     pkgs.autoconf
     pkgs.zip
+    # the Fortran compiler of R (userland/nonos_r), named by NONOS_FLANG below
+    pins.llvm.flang-unwrapped
   ] ++ linuxOnly;
 in
 pkgs.mkShell {
@@ -94,6 +96,12 @@ pkgs.mkShell {
   NONOS_LINUX_MUSL_LIBC = "${x86Musl}/lib/libc.so";
   # The same for the guests of an aarch64 image (Guests.mk, NONOS_USER_TARGET).
   NONOS_LINUX_MUSL_LIBC_AARCH64 = "${pkgs.pkgsCross.aarch64-multiplatform-musl.musl}/lib/libc.so";
+  # R (userland/nonos_r/flang.sh): the flang of flake.lock, unwrapped, and
+  # the source of its flang-rt, never a flang found on PATH; the flang-rt of
+  # the build machine links the host R of the Linux reference (suite/host.sh).
+  NONOS_FLANG = "${pins.llvm.flang-unwrapped}/bin/flang";
+  NONOS_FLANG_RT_SRC = "${pins.llvm.flang-rt.src}";
+  NONOS_FLANG_RT_HOST = "${pins.llvm.flang-rt}/lib/clang/${lib.versions.major pins.llvm.flang-rt.version}/lib/x86_64-unknown-linux-gnu";
   # The Go guests' toolchain, as a path: Guests.mk names it as a prerequisite.
   NONOS_GO = "${pins.go}/bin/go";
   OVMF = "${firmware}/edk2-x86_64-code.fd";

@@ -1,0 +1,118 @@
+NONOS Operating System. SPDX-License-Identifier: AGPL-3.0-or-later
+The port of how R starts a program (proc.c): the timeout variants of
+src/unix/sys-unix.c start by posix_spawn, never fork, and a refused start
+is status 127 with an empty stream and no R error.
+
+--- a/src/unix/sys-unix.c
++++ b/src/unix/sys-unix.c
+@@ -501,16 +501,16 @@
+     timeout_cleanup();
+ }
+ 
+-/* Fork with blocked SIGCHLD to make sure that tost.child_pid is set
+-   in the parent before the signal is received. Also makes sure
+-   SIGCHLD is unblocked in the parent after the call. */
+-static void timeout_fork(void)
++/* Start cmd (R_nonos_spawn, no fork) with blocked SIGCHLD to make sure
++   that tost.child_pid is set in the parent before the signal is received.
++   Also makes sure SIGCHLD is unblocked in the parent after the call. */
++static void timeout_fork(const char *cmd, int child_end, int parent_end, int to)
+ {
+     sigset_t css; 
+     sigemptyset(&css);
+     sigaddset(&css, SIGCHLD);
+     sigprocmask(SIG_BLOCK, &css, NULL);
+-    tost.child_pid = fork();
++    tost.child_pid = R_nonos_spawn(cmd, child_end, parent_end, to, 1, 1, 1);
+     sigprocmask(SIG_UNBLOCK, &css, NULL);
+ }
+ 
+@@ -563,27 +563,10 @@
+ 
+     signal(SIGTTIN, SIG_IGN);
+     signal(SIGTTOU, SIG_IGN);
+-    timeout_fork();
++    timeout_fork(cmd, child_end, parent_end, doread ? 1 : 0);
++    close(child_end);
+ 
+-    if (tost.child_pid == 0) {
+-	/* child */
+-	setpgid(0, 0); /* NOTE: don't create new group in interactive jobs */
+-	signal(SIGTTIN, SIG_DFL);
+-	signal(SIGTTOU, SIG_DFL);
+-	dup2(child_end, doread ? 1 : 0);
+-	close(child_end);
+-	close(parent_end);
+-	close(doread ? 0 : 1);
+-	/* ensure there is no read from terminal to avoid SIGTTIN */
+-	if (open("/dev/null", O_RDONLY) < 0) {
+-	    perror("Cannot open /dev/null for reading:");
+-	    _exit(127);
+-	}
+-	execl("/bin/sh", "sh", "-c", cmd, (char *)NULL);
+-	_exit(127); /* execl failed */
+-    } else if (tost.child_pid > 0) {
+-	/* parent */
+-	close(child_end);
++    if (tost.child_pid > 0) {
+         tost.fp = fdopen(parent_end, type);
+ 	if (!tost.fp) {
+ 	    close(parent_end);
+@@ -599,12 +582,16 @@
+ 	return tost.fp;
+     } else {
+ 	close(parent_end);
+-	return NULL;
++	endcontext(&tost.cntxt);
++	timeout_cleanup();
++	return R_nonos_popen_refused(type);
+     }
+ }
+ 
+ static int R_pclose_timeout(FILE *fp)
+ {
++    if (R_nonos_is_refused(fp))
++	return R_nonos_pclose(fp);
+     if (fp != tost.fp)
+ 	/* should not happen */
+ 	error("Invalid file pointer in pclose");
+@@ -651,24 +638,9 @@
+     timeout_init(timeout > 0);
+     signal(SIGTTIN, SIG_IGN);
+     signal(SIGTTOU, SIG_IGN);
+-    timeout_fork();
++    timeout_fork(cmd, -1, -1, 0);
+ 
+-    if (tost.child_pid == 0) {
+-	/* child */
+-	close(0);
+-	/* ensure there is no read from terminal to avoid SIGTTIN */
+-	if (open("/dev/null", O_RDONLY) < 0) {
+-	    perror("Cannot open /dev/null for reading:");
+-	    _exit(127);
+-	}
+-	setpgid(0, 0);
+-	signal(SIGTTIN, SIG_DFL);
+-	signal(SIGTTOU, SIG_DFL);
+-
+-	execl("/bin/sh", "sh", "-c", cmd, (char *)NULL);
+-	_exit(127); /* execl failed */
+-    } else if (tost.child_pid > 0) {
+-	/* parent */
++    if (tost.child_pid > 0) {
+ 	if (tost.have_alarm) {
+ 	    sigset_t ss;
+ 	    sigemptyset(&ss);
+@@ -696,8 +668,10 @@
+ 	    wstatus = 127;
+ 	}
+ 	return wstatus;
+-    } else
+-	return -1;
++    } else {
++	timeout_cleanup();
++	return 127;
++    }
+ }
+ 
+ /* R_popen_pg, R_pclose_pg are implementations of popen/pclose which run the

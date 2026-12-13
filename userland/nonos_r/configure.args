@@ -1,0 +1,78 @@
+# The options of the configure of R, for the R of NONOS and the host R of
+# the Linux reference alike (build.sh, suite/host.sh): one a line, each
+# after the comment that gives its reason. Lines that start with # and
+# blank lines are left out.
+#
+# One program, no shared object: NONOS has no dynamic loader, and r-test
+# links libR.a with its runner.
+--enable-R-static-lib
+--disable-R-shlib
+# The test sets of a release without them (tests/Makefile.in).
+--without-recommended-packages
+# R runs one thread; no OpenMP runtime is built for NONOS.
+--disable-openmp
+# No X11, Tcl/Tk, readline, ICU, Java, cairo or image library on NONOS.
+--with-x=no
+--with-tcltk=no
+--with-readline=no
+--with-ICU=no
+--disable-java
+--with-cairo=no
+--with-libpng=no
+--with-jpeglib=no
+--with-libtiff=no
+# R reads the zoneinfo it installs under R_HOME/share with its own code,
+# so a time zone reads the same on NONOS and on Linux.
+--with-internal-tzcode
+# No translations are carried in the pack.
+--disable-nls
+# No run path into the build tree inside a static program.
+--disable-rpath
+# The bytecode compiler stays on: an interpreter of bytecode, no machine
+# code written at run time.
+--enable-byte-compiled-packages
+# The BLAS and LAPACK of the release (src/extra/blas, src/modules/lapack),
+# never one found on the machine.
+--without-blas
+--without-lapack
+# libdeflate is not one of the pinned libraries; zlib serves.
+--without-libdeflate-compression
+#
+# For the cross build alone (build.sh), the word cross taken off. BLAS
+# stays the libRblas of R: nonos-shlib makes it an archive, which
+# static-pkgs.sh links into the program.
+# A cross build runs no program it makes. These answers are the ones the
+# configure of the host R measures with the same flang: flang and nonos-cc
+# follow the one x86_64 calling convention of System V, as flang and the C
+# compiler of the build machine do.
+cross r_cv_prog_fc_can_run=yes
+cross r_cv_prog_fc_cc_compat=yes
+cross r_cv_prog_fc_cc_compat_complex=yes
+cross r_cv_prog_fc_char_len_t=size_t
+# nonos-shlib (static-pkgs.sh) reads no flag; configure knows none for a
+# compiler it cannot run.
+cross SHLIB_LDFLAGS=-shared
+cross DYLIB_LDFLAGS=-shared
+# The six libraries are the same pinned releases for both builds (libs.sh):
+# the version checks configure runs as programs give what the host R
+# configure measured.
+cross r_cv_header_zlib_h=yes
+cross r_cv_have_bzlib=yes
+cross r_cv_have_lzma=yes
+cross r_cv_have_pcre2utf=yes
+cross r_cv_have_curl728=yes
+cross r_cv_have_curl_https=yes
+# What configure runs a program to learn of the C library: musl 1.2.6
+# under NONOS gives SIZE_MAX, a calloc that checks its product, the C99
+# ctanh, isfinite and log1p, sigaction, putenv of a bare name as unsetenv
+# and a working ftell, as the musl these answers come from. An answer that
+# NONOS does not hold shows in the cases of r-test.
+cross r_cv_size_max=yes
+cross r_cv_enum_type=yes
+cross r_cv_func_calloc_works=yes
+cross r_cv_func_ctanh_works=yes
+cross r_cv_func_isfinite_works=yes
+cross r_cv_func_log1p_works=yes
+cross r_cv_func_sigaction_works=yes
+cross r_cv_putenv_unset=yes
+cross r_cv_working_ftell=yes

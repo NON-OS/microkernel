@@ -64,8 +64,11 @@ Every call of the C library goes through `__nonos_syscall`, and only the C libra
 
 A C program becomes a capsule as in [Putting a program into an image](capsules.md), with the built program as `CAPSULE_PREBUILT_BIN`. The capsules built on this toolchain today are `libc-test`, the libc-test suite as one program ([`userland/capsule_libc_test/Capsule.mk:13`](../../../userland/capsule_libc_test/Capsule.mk#L13 "libc-test")), and the development tool `libcxx-test`, the libc++ container tests ([`userland/capsule_libcxx_test/Capsule.mk:14-15`](../../../userland/capsule_libcxx_test/Capsule.mk#L14-L15 "CAPSULE_DEV_ONLY")). Each Capsule.mk builds the C library through its one rule in [`mk/24-nonos-musl.mk:9`](../../../mk/24-nonos-musl.mk#L9 "NONOS_MUSL_CC"), so two capsules never build it twice.
 
+The development tool `r-test` is R 4.6.2, C and Fortran on this C library and flang-rt, linked whole with its runner ([`userland/capsule_r_test/Capsule.mk`](../../../userland/capsule_r_test/Capsule.mk "CAPSULE_DEV_ONLY"), [`userland/nonos_r/build.sh`](../../../userland/nonos_r/build.sh)). R starts every program with `posix_spawn`, never `fork`, through its port file [`userland/nonos_r/proc.c:64`](../../../userland/nonos_r/proc.c#L64 "posix_spawn"); a refused start reads as status 127, as [`userland/nonos_r/calls.md`](../../../userland/nonos_r/calls.md) shows.
+
 ## Checks
 
 - `userland/nonos_musl/test/fake/run.sh` runs the file, socket, poll, epoll and memory layers on the host against fake services, under AddressSanitizer, UndefinedBehaviorSanitizer and ThreadSanitizer, and takes each fix back out to show its test fails without it.
 - `userland/nonos_libcxx/test/check-native.sh` holds the C++ runtime to the native check: no object traps by itself.
 - `userland/nonos_musl/test/libc-test.steps` and `userland/nonos_libcxx/test/libcxx-test.steps` drive the two capsules on a development image with `tools/nonos-drive`.
+- `userland/nonos_r/test/run.sh` builds the Linux reference of `r-test` and shows on the host that R loads `utils` with every start refused; `userland/nonos_r/test/r-test.steps` drives the capsule on a development image.

@@ -1,0 +1,64 @@
+PASS eval-etc.R (status 0, the same as its .Rout.save)
+PASS simple-true.R (status 0, the same as its .Rout.save)
+PASS arith-true.R (status 0, the same as its .Rout.save)
+PASS arith.R (status 0, the same as its .Rout.save)
+PASS lm-tests.R (status 0, the same as its .Rout.save)
+PASS ok-errors.R (status 0, the same as its .Rout.save)
+PASS method-dispatch.R (status 0, the same as its .Rout.save)
+PASS any-all.R (status 0, the same as its .Rout.save)
+PASS structure.R (status 0, the same as its .Rout.save)
+PASS d-p-q-r-tests.R (status 0, the same as its .Rout.save)
+PASS complex.R (status 0, the same as its .Rout.save)
+PASS print-tests.R (status 0, the same as its .Rout.save)
+PASS lapack.R (status 0, the same as its .Rout.save)
+PASS datasets.R (status 0, the same as its .Rout.save)
+PASS datetime.R (status 0, the same as its .Rout.save)
+PASS iec60559.R (status 0, the same as its .Rout.save)
+PASS datetime2.R (status 0, the same as its .Rout.save)
+PASS datetime3.R (status 0)
+PASS datetime4.R (status 0, a note: differs from its .Rout.save:  | 126c126 | <  - attr(*, "tzone")= chr [1:3] "Pacific/Kiritimati" "+14" "   ")
+PASS datetime5.R (status 0, the same as its .Rout.save)
+PASS array-subset.R (status 0)
+PASS classes-methods.R (status 0)
+SKIP reg-tests-1a.R: starts cat by system: NONOS refuses the start (status 127), Linux runs it
+PASS reg-tests-1b.R (status 0)
+SKIP reg-tests-1c.R: starts programs by system and pipe: NONOS refuses each start (status 127), Linux runs them
+PASS reg-tests-1d.R (status 0)
+SKIP reg-tests-1e.R: starts chown by system: NONOS refuses the start (status 127), Linux runs it
+PASS reg-tests-2.R (status 0, the same as its .Rout.save)
+SKIP reg-examples1.R: starts lsof and the pager by system: NONOS refuses each start (status 127), Linux runs them
+PASS reg-examples2.R (status 0)
+SKIP reg-packages.R: starts R CMD build and cp by system: NONOS refuses each start (status 127), Linux runs them
+PASS p-qbeta-strict-tst.R (status 0)
+PASS d-p-q-r-tst-2.R (status 0)
+PASS r-strict-tst.R (status 0)
+PASS reg-IO.R (status 0, the same as its .Rout.save)
+PASS reg-IO2.R (status 0, the same as its .Rout.save)
+PASS reg-plot.R (status 0)
+PASS reg-S4.R (status 0, the same as its .Rout.save)
+PASS reg-S4-examples.R (status 0)
+PASS reg-BLAS.R (status 0)
+PASS reg-encodings.R (status 0)
+SKIP reg-plot-latin1.R: ends with status 1 on the Linux reference: the C locale refuses its latin1 input
+PASS isas-tests.R (status 0, the same as its .Rout.save)
+PASS primitives.R (status 0)
+PASS p-r-random-tests.R (status 0, the same as its .Rout.save)
+PASS timezone.R (status 0)
+PASS conditions.R (status 0)
+PASS utf8-regex.R (status 0)
+PASS PCRE.R (status 0)
+SKIP internet.R: the network: r-test holds no network capability
+SKIP internet2.R: the network: r-test holds no network capability
+SKIP libcurl.R: the network: r-test holds no network capability
+SKIP download.file.R: the network: r-test holds no network capability
+SKIP sockets.R: the network: r-test holds no network capability
+SKIP CRANtools.R: the network: r-test holds no network capability
+SKIP reg-large.R: memory past what the capsule is given
+SKIP no-segfault.R: hours on the build machine
+SKIP misc-devel.R: graphics devices the build leaves out
+SKIP demos.R: graphics devices the build leaves out
+SKIP demos2.R: graphics devices the build leaves out
+SKIP reg-tests-3.R: the recommended packages
+SKIP reg-examples3.R: the recommended packages
+SKIP eval-etc-2.R: the recommended packages
+SUMMARY total 63 pass 43 fail 0 crash 0 timeout 0 skip 20

@@ -29,7 +29,7 @@ REFERENCE = {"libc-test": "Linux libc-test", "libcxx-test": "Linux libc++",
              "zig-std": "Linux Zig std", "lua": "Linux Lua", "ruby": "Linux Ruby",
              "perl": "Linux Perl", "php": "Linux PHP", "ocaml": "Linux OCaml",
              "java": "Linux Java", "kotlin": "Linux Kotlin",
-             "erlang": "Linux Erlang/OTP", "elixir": "Linux Elixir", "cc": "Linux cc",
+             "erlang": "Linux Erlang/OTP", "elixir": "Linux Elixir", "r": "Linux R", "cc": "Linux cc",
              "rustc": "Linux rustc", "go": "Linux Go std",
              "haskell": "Linux Haskell"}
 
@@ -41,7 +41,7 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--suite", default="libc-test",
                     help="the name of the suite in the report: libc-test, libcxx-test, zig-std, lua, ruby, "
-                         "perl, php, ocaml, java, kotlin, erlang, elixir, haskell, cc, rustc, go or regrtest")
+                         "perl, php, ocaml, java, kotlin, erlang, elixir, haskell, r, cc, rustc, go or regrtest")
     a = ap.parse_args(argv)
     linux, summary = parse.report(a.linux_log.read_text(encoding="utf-8", errors="replace"))
     nonos, _ = parse.verdicts(a.nonos_log.read_text(encoding="utf-8", errors="replace"))

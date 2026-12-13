@@ -1,0 +1,75 @@
+NONOS Operating System. SPDX-License-Identifier: AGPL-3.0-or-later
+The port of how R starts a program (proc.c): the process group variant of
+src/unix/sys-unix.c, the pipe() of R, starts by posix_spawn, never fork,
+and do_system closes the stream of system(intern = TRUE) with
+R_nonos_pclose, a refused start read as status 127 with no R error.
+
+--- a/src/unix/sys-unix.c
++++ b/src/unix/sys-unix.c
+@@ -730,35 +730,7 @@
+        R_system). */
+ 
+-    nfo->pid = fork();
+-    if (nfo->pid == 0) {
+-	/* child */
+-	setpgid(0, 0);
+-	/* close the parent ends of other pipes in the child, as required
+-	   by POSIX */
+-	for(ppg_t *p = ppg; p != NULL; p = p->next) {
+-	    int fd = fileno(p->fp);
+-	    if (fd >= 0)
+-		/* do not use fclose to prevent sending FILE buffer content
+-		   multiple times */
+-		close(fd);
+-	}
+-	dup2(child_end, doread ? 1 : 0);
+-	close(child_end);
+-	close(parent_end);
+-	if (doread) {
+-	    /* ensure there is no read from terminal to avoid SIGTTIN */
+-	    close(0);
+-	    if (open("/dev/null", O_RDONLY) < 0) {
+-		perror("Cannot open /dev/null for reading:");
+-		_exit(127);
+-	    }
+-	}
+-	/* allow standard output with !doread, because originally R's pipe()
+-	   allowed it via C popen(), but it would cause SIGTTOU with tostop */
+-        execl("/bin/sh", "sh", "-c", cmd, (char *)NULL);
+-        _exit(127); /* execl failed */
+-    } else if (nfo->pid > 0) {
+-	/* parent */
+-	close(child_end);
++    nfo->pid = R_nonos_spawn(cmd, child_end, parent_end, doread ? 1 : 0, doread, 1, 0);
++    close(child_end);
++    if (nfo->pid > 0) {
+ 	nfo->fp = fdopen(parent_end, type);
+ 	if (!nfo->fp) {
+@@ -773,5 +745,5 @@
+ 	free(nfo);
+ 	close(parent_end);
+-	return NULL;
++	return R_nonos_popen_refused(type);
+     }
+ }
+@@ -779,4 +751,6 @@
+ attribute_hidden int R_pclose_pg(FILE *fp)
+ {
++    if (R_nonos_is_refused(fp))
++	return R_nonos_pclose(fp);
+     ppg_t *prev = NULL;
+     for (ppg_t *p = ppg; p != NULL; p = p->next) {
+@@ -968,5 +942,5 @@
+ #endif
+ 	if (timeout == 0)
+-	    res = pclose(fp);
++	    res = R_nonos_pclose(fp);
+ 	else 
+ 	    res = R_pclose_timeout(fp);
+@@ -984,5 +958,5 @@
+ 	if ((res % 256) == 0) res = res/256;
+ #endif
+-	if ((res & 0xff)  == 127) {/* 127, aka -1 */
++	if ((res & 0xff)  == 127 && !R_nonos_refused()) {/* 127, aka -1 */
+ 	    if (errno)
+ 		cmdError(cmd, _("error in running command: '%s'"),

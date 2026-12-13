@@ -26,5 +26,16 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             "haskell-test",
             super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
         ),
+        // r-test, R and its regression tests on the NONOS C library (userland/capsule_r_test).
+        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-r-test"))]
+        tool_capsule!(
+            "tool.r-test",
+            5274,
+            "endpoint.tool.r-test.reply",
+            5275,
+            "../../../target/upstream-r-test/bin/r-test",
+            "r-test",
+            super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
+        ),
     ]);
 }

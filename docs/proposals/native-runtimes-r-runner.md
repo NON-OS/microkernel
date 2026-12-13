@@ -46,22 +46,35 @@ Fourteen more files are skip lines, each with its reason: `internet.R`,
 
 ## Files that start a program
 
-Four of the 49 start a program: `reg-tests-1a.R` (`system("cat ...")`,
-line 1862 of the file), `reg-tests-1c.R` (`system`, `pipe("ls /")`),
-`reg-tests-1e.R` (`system("chown ...")`) and `reg-packages.R` (`R CMD
-build` and `cp -R` by `system`, lines 77 and 156). On NONOS `system` and `popen`
-reach `/bin/sh` of a development image, which runs Terminal builtins and
-no other program; on Linux they reach a real `cat`. No reference can stand
-for that, so the four are skip lines with that reason. To find any other
-file that starts a program, also through R code it calls (such as
-`Sys.timezone`, which runs `timedatectl` where systemd runs), `test/run.sh` runs the Linux reference under `strace -f
--e trace=clone,clone3,fork,vfork`: R is built `--disable-openmp` and
-starts no thread, and the glibc of the host R makes a process by one of
-these four calls (`posix_spawn` and `system` by `clone3` or `clone`,
-`fork` by `clone`). A run line during which strace sees one fails
-`run.sh`; the file becomes a skip with that reason. So no run line is a
-FAIL on NONOS for a call the C library refuses on purpose, as far as the
-Linux run shows; the NONOS run alone confirms it.
+Five of the 49 start a program by their own code: `reg-tests-1a.R`
+(`system("cat ...")`, line 1862 of the file), `reg-tests-1c.R` (`system`,
+`pipe("ls /")`), `reg-tests-1e.R` (`system("chown ...")`),
+`reg-examples1.R` (`lsof` by `system` in the example of `Sys.getpid`, and
+the pager of R) and
+`reg-packages.R` (`R CMD build` and `cp -R` by `system`, lines 77 and
+156). r-test holds no ProcessSpawn, so on NONOS the port of how R starts a
+program ([the R1 page](native-runtimes-r-unit.md)) answers each start as
+status 127; on Linux a real `cat` runs. No reference can stand for that,
+so the five are skip lines with that reason.
+
+On Linux R itself starts two programs in every process that loads
+`utils`: `Sys.which("uname")` runs `which`, and `.osVersion` runs
+`uname -a` when that finds `uname`, both through `/bin/sh`
+(`utils/R/sessionInfo.R` of the release, lines 21 to 27). With the port, the end of R starts no `rm`. To find any
+other start, also through R code a file calls (such as `Sys.timezone`,
+which runs `timedatectl` where systemd runs), `test/run.sh` runs the Linux
+reference under `strace -f -s 256 -e
+trace=clone,clone3,fork,vfork,execve,execveat`: R is built
+`--disable-openmp` and starts no thread, and the host R carries the same
+port. `nonos_r.starts` of `tools` reads each trace: every successful exec
+but the first must be one of the four argument vectors of
+`test/starts.allowed` (`sh -c` of `which 'uname'`, `which uname`, `sh -c`
+of `uname -a`, `uname -a`), and every process made must run a program. A
+run line during which any other start is seen fails `run.sh`; the file
+becomes a skip with that reason. On NONOS the start of `which` is refused
+and reads as status 127, and no `uname` follows, as `test/port.sh` shows
+on the build machine with every start refused; the NONOS run alone
+confirms it.
 
 ## One case, one process
 

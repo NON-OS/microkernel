@@ -318,6 +318,7 @@ let
       "-m unittest discover -s tools/nonos_go_std -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_haskell -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_elixir -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_r -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_builtins -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_llvm -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_rustc -t tools -p 'test_*.py'"
