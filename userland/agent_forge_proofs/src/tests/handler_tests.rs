@@ -88,6 +88,11 @@ const KV: &str =
     self.server.kv_store = KVStore()\n        self.server.hits = 0\n        \
     super().__init__(*args, **kw)\n";
 
+/// What 48-notes-api wrote in its second attempt, cut to the class.
+const OWN: &str = "class H(BaseHTTPRequestHandler):\n    def __init__(self, server, *a):\n\
+                   \x20       self.server = server\n        self.server == server\n    def do_GET(self):\n\
+                   \x20       self.server = 1\nclass S:\n    def __init__(self):\n        self.server = 2\n";
+
 /// What 41-kv-store wrote in a third attempt of a later run, cut to the class.
 const READ: &str =
     "class KVHandler(SimpleHTTPRequestHandler):\n    def __init__(self, *args, **kwargs):\n        \
@@ -111,4 +116,9 @@ fn a_handler_that_uses_the_server_before_its_base_is_told_it_is_not_there() {
     let note = fresh(&[file("src/kvstore/server.py", &both)]);
     assert!(note.starts_with(&said("kv_store")));
     assert!(note.contains("line 6: the server makes a new KVHandler"), "{note}");
+    let own = |p: &str| red(&[file(p, OWN)], &Applied::default(), "", "", None);
+    let told = own("src/notes/server.py");
+    assert!(told.contains("line 3: the __init__ of H sets") && !told.contains("(self.server)"));
+    assert_eq!(told.matches("itself").count(), 1, "{told}");
+    assert!(!own("src/notes/server.js").contains("itself"), "not Python");
 }
