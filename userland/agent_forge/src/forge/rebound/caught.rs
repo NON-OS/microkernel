@@ -43,17 +43,35 @@ pub fn caught(changes: &[Change]) -> String {
         if code.iter().any(|l| indexes(l)) {
             continue;
         }
+        let given = if defaulted(get) { "its default" } else { "None" };
         out.push_str(&format!(
             "\n{} catches KeyError (`{}`), but no line of it reads a key in a way that \
-             raises one: `{}` reads by .get, which gives None for a key that is not there. \
-             So that except never runs, and the code goes on with None. Check for the key \
-             where it is read, as `if name not in row:`, and fail there.\n",
+             raises one: `{}` reads by .get, which gives {given} for a key that is not \
+             there. So that except never runs, and the code goes on with {given}. Check for \
+             the key where it is read, as `if name not in row:`, and fail there.\n",
             c.path,
             except.trim(),
             get.trim()
         ));
     }
     out
+}
+
+/// Whether the first `.get(` of a line passes a default, a second argument
+/// at the top level of its parentheses.
+fn defaulted(line: &str) -> bool {
+    let Some((_, args)) = line.split_once(".get(") else { return false };
+    let mut depth = 0;
+    for c in args.chars() {
+        match c {
+            '(' | '[' | '{' => depth += 1,
+            ')' | ']' | '}' if depth == 0 => return false,
+            ')' | ']' | '}' => depth -= 1,
+            ',' if depth == 0 => return true,
+            _ => {}
+        }
+    }
+    false
 }
 
 /// Whether a line indexes something by a key: a `[` right after a name,

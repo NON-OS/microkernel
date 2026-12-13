@@ -65,3 +65,21 @@ fn a_key_read_by_index_no_key_error_or_no_get_says_nothing() {
     }
     assert!(!told(SUM, "src/csvsum.txt").contains("catches KeyError"), "no Python");
 }
+
+#[test]
+fn a_get_with_a_default_is_told_it_gives_that_default() {
+    let default = SUM.replace("row.get(name)", "row.get(name, '').strip()");
+    let note = told(&default, "src/csvsum.py");
+    assert!(note.contains("which gives its default for a key that is not there"), "{note}");
+    assert!(note.contains("goes on with its default."), "{note}");
+    for (get, why) in [
+        ("row.get(key(a, b))", "a comma in a call"),
+        ("row.get([a, b])", "a comma in a list"),
+        ("row.get({a: b, c: d})", "a comma in a dict"),
+        ("row.get(\n            name)", "arguments on the next line"),
+        ("row.get(name) or f(a, b)", "a comma after the call"),
+    ] {
+        let note = told(&SUM.replace("row.get(name)", get), "src/csvsum.py");
+        assert!(note.contains("which gives None for a key"), "{why}: {note}");
+    }
+}
