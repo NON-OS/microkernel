@@ -20,7 +20,12 @@
 //! and a small model given it alone wrote the package again with the class
 //! still only in its lexer (benchmark project 31-calc, attempts two to
 //! six). The module, the file that defines the name and the import that
-//! joins them are named. The files of the coder are read as text, never run.
+//! joins them are named. A name no written file defines is named as such,
+//! with the module to define it in, unless that is the __init__.py of a
+//! package, where the name may be a module left out: told only that it
+//! cannot be imported, a small model wrote the server again with no
+//! start_server (benchmark project 48-notes-api, attempt three). The files
+//! of the coder are read as text, never run.
 
 use super::super::closed::indent;
 use super::{defines, missed};
@@ -28,7 +33,8 @@ use crate::tree::Change;
 
 /// For each name the report says cannot be imported from a written file
 /// that neither defines nor imports it, where another written file
-/// defines it at its top level, a sentence for the next attempt.
+/// defines it at its top level or none defines it, a sentence for the next
+/// attempt.
 pub fn elsewhere(changes: &[Change], report: &str) -> String {
     let mut out = String::new();
     for line in report.lines() {
@@ -46,14 +52,26 @@ pub fn elsewhere(changes: &[Change], report: &str) -> String {
             let at = text.lines().position(|l| indent(l) == 0 && defines(l, name))?;
             Some((d.path.as_str(), at + 1))
         });
-        let Some((other, at)) = found else { continue };
-        let note = format!(
-            "\n{} neither defines nor imports {name}, so `from {module} import {name}` finds \
-             none; {other} defines it at line {at}. Add `from {} import {name}` to {}.\n",
-            c.path,
-            joined(&c.path, other),
-            c.path
-        );
+        let anywhere = changes.iter().filter(top).any(|d| {
+            let text = d.after.as_deref().map(String::from_utf8_lossy).unwrap_or_default();
+            text.lines().any(|l| defines(l, name))
+        });
+        let note = match found {
+            Some((other, at)) => format!(
+                "\n{} neither defines nor imports {name}, so `from {module} import {name}` finds \
+                 none; {other} defines it at line {at}. Add `from {} import {name}` to {}.\n",
+                c.path,
+                joined(&c.path, other),
+                c.path
+            ),
+            None if !anywhere && !c.path.ends_with("__init__.py") => format!(
+                "\n{} neither defines nor imports {name}, and no file the attempt wrote defines \
+                 it, so `from {module} import {name}` finds none. Define {name} at the top level \
+                 of {}, as the project asks.\n",
+                c.path, c.path
+            ),
+            None => continue,
+        };
         if !out.contains(&note) {
             out.push_str(&note);
         }
