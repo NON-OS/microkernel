@@ -16,7 +16,12 @@
 //! A failing pytest test is reported with its whole assertion diff, so the
 //! next coder reads every value that differed, not the first and a note to
 //! run again with -v; one that fails and then hangs in a teardown is
-//! reported with its failure and the threads where it hung.
+//! reported with its failure and the threads where it hung. A stop held at
+//! the join of a thread blocked in accept() is told that closing the socket
+//! does not wake it.
+
+use agent_forge::forge::{red, Applied};
+use agent_forge::tree::Change;
 
 use super::build_tests::tested;
 
@@ -47,4 +52,34 @@ fn a_teardown_that_ends_in_time_bounds_nothing_after_it() {
                 def test_first(port):\n    pass\n\ndef test_long():\n    time.sleep(22)\n";
     let (o, _) = tested("test_long.py", text);
     assert!(o.passed && !o.output.contains("ran past"), "{}", o.output);
+}
+
+/// What 47-calc-rpc wrote in its first attempt, cut short, and the threads
+/// its sealed test left when the teardown hung.
+const STOP: &str = "    def serve():\n        while not stop_event.is_set():\n            \
+                    conn, addr = server_socket.accept()\n    def stop():\n        \
+                    server_socket.close()\n        server_thread.join()\n";
+const JOINED: &str = "Thread 0x? (most recent call first):\n  File \"/usr/lib/socket.py\", line \
+    295 in accept\n  File \"/tmp/wt/src/calcrpc/server.py\", line 3 in serve\n\
+    Thread 0x? (most recent call first):\n  File \"/usr/lib/threading.py\", line 1095 in \
+    join\n  File \"/tmp/wt/src/calcrpc/server.py\", line 6 in stop\n  File \
+    \"/tmp/wt/tests/sealed/test_calc_rpc.py\", line 16 in port\n";
+
+#[test]
+fn a_stop_held_at_the_join_of_a_thread_in_accept_is_told_why() {
+    let told = |text: &str, report: &str| {
+        let wrote = [Change {
+            path: "src/calcrpc/server.py".into(),
+            before: None,
+            after: Some(text.into()),
+        }];
+        red(&wrote, &Applied::default(), "", report, None)
+    };
+    let why = "`server_thread.join()`. stop must return to the test: run what goes on in a \
+               thread it starts, and return. It waits for a thread still blocked in accept()";
+    assert!(told(STOP, JOINED).contains(why), "{}", told(STOP, JOINED));
+    let plain = told(STOP, &JOINED.replace(" in accept", " in wait"));
+    assert!(plain.contains("and return.\n") && !plain.contains("blocked in accept"), "{plain}");
+    let slept = told(&STOP.replace(".join()", ".sleep()"), JOINED);
+    assert!(slept.contains("and return.\n") && !slept.contains("blocked in accept"), "{slept}");
 }
