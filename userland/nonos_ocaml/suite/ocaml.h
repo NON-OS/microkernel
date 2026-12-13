@@ -8,7 +8,7 @@
  * of OCaml 5 has a minor heap of its own in one range the runtime reserves
  * at start for the most domains it allows (domain.c), 128 by default, 2
  * MiB each; NONOS maps every page of a range at once, PROT_NONE as well
- * (src/syscall/microkernel/memory/mmap.rs:49), so the runner asks for at most
+ * (src/syscall/microkernel/memory/mmap.rs:48), so the runner asks for at most
  * DOMAINS domains unless OCAMLRUNPARAM says otherwise. Included by
  * runner.c.
  */
