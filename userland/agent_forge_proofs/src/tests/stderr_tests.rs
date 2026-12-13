@@ -111,7 +111,9 @@ fn an_option_read_by_its_place_in_sys_argv_is_named() {
     let note = "src/csvsum.py, line 3, reads sys.argv[3] as a value: `delimiter = sys.argv[3] if \
                 len(sys.argv) > 3 else ','`. The test ran it with the arguments /tmp/semi.csv b \
                 --delimiter ;, where sys.argv[3] is the option --delimiter, not a value. Read \
-                the options by their names, wherever they stand.";
+                the arguments with argparse, which finds --delimiter before, between or after \
+                the values: parser.add_argument(\"--delimiter\") beside an add_argument for each \
+                value, then parser.parse_args().";
     let said = red_of("src/csvsum.py", ARGV, &format!("{SEMI}{SEMI}"));
     assert_eq!(said.matches(note).count(), 1, "{said}");
     let script = SEMI.replace("'-m', 'csvsum'", "'pyrun.py'");
