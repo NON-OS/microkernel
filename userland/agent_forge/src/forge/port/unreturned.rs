@@ -29,7 +29,10 @@
 //! it (47-calc-rpc, attempt two of the same run, its stop never returned).
 //! A line in accept() is no such read: a client never waits there, a
 //! server loop does (44-line-server, attempt six of a later run, ran its
-//! accept loop in start_server and was told nothing).
+//! accept loop in start_server and was told nothing). One held at a join
+//! while another thread serves is told to shut the server down first
+//! (46-counter-service, attempt five of the same run: its stop was
+//! `lambda: thread.join()`, told only to return).
 
 use super::unended::{frame, written};
 use crate::tree::Change;
@@ -48,6 +51,11 @@ const ACCEPTING: &str = " It waits for a thread still blocked in accept(), and c
                          shutdown(socket.SHUT_RDWR) on the socket, or give it a timeout \
                          (settimeout(0.5)) and check the stop between accepts.";
 
+/// Why a function held at a join while a thread serves never returns.
+const SERVING: &str = " It waits for the thread that runs serve_forever, which ends only once \
+                       server.shutdown() is called: call server.shutdown(), then \
+                       server.server_close(), and join the thread after them.";
+
 const READS: [&str; 3] = ["readline(", "recv(", "read("];
 
 /// For each function of a written file a hung test called and that was
@@ -55,6 +63,10 @@ const READS: [&str; 3] = ["readline(", "recv(", "read("];
 pub fn unreturned(changes: &[Change], report: &str) -> String {
     let lines: Vec<&str> = report.lines().collect();
     let accepting = lines.iter().filter_map(|l| frame(l)).any(|(_, _, f)| f == "accept");
+    let serving = lines
+        .iter()
+        .filter_map(|l| frame(l))
+        .any(|(p, _, f)| f == "serve_forever" || (f == "select" && p.ends_with("/selectors.py")));
     let mut out = String::new();
     for pair in lines.windows(2) {
         let (Some((path, n, function)), Some((caller, at, _))) = (frame(pair[0]), frame(pair[1]))
@@ -71,9 +83,10 @@ pub fn unreturned(changes: &[Change], report: &str) -> String {
              never returned, and was still at {}, line {n}: `{code}`. {function} must return to \
              the test: run what goes on in a thread it starts, and return.{}\n",
             c.path,
-            match (code.contains("Executor("), accepting && code.contains(".join(")) {
+            match (code.contains("Executor("), code.contains(".join(")) {
                 (true, _) => POOLED,
-                (_, true) => ACCEPTING,
+                (_, true) if accepting => ACCEPTING,
+                (_, true) if serving => SERVING,
                 _ => "",
             }
         );
