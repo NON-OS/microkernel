@@ -82,7 +82,7 @@ every route ([release mask](0006-clang-lld-image-bound-plan-release-mask.md)).
   ([`start_caps.rs:24`](../src/userspace/tool_capsules/start_caps.rs#L24 "RELEASE_STRIPPED")).
 - Both spawn requests of the tool tree ask through it: the spawn of a
   registry entry, which `run_named` and the boot run both take
-  ([`spec.rs:110`](../src/userspace/tool_capsules/spec.rs#L110 "start_request")),
+  ([`spec.rs:111`](../src/userspace/tool_capsules/spec.rs#L111 "start_request")),
   and the model fetcher
   ([`spawn.rs:68`](../src/userspace/tool_capsules/model_fetch/spawn.rs#L68 "start_request")).
   Each MkToolRun bound weighs the same request

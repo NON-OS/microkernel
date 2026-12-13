@@ -44,6 +44,10 @@ Not trust path: the library chooses the form, the kernel decides
   The choice is pure, in a new `nonos/form.rs`;
   [`spawn.rs:57`](../toolchain/nonos-std/sys/process/nonos/spawn.rs#L57 "route")
   adds `TOOL_FORM` to the word.
+- **The Go port.** Its start of a child takes the same rooted test, the
+  root `cmd.Dir`, and makes no resend; go-test itself takes the start rule
+  of the [run](0006-clang-lld-image-bound-plan-side-run.md) page, A2
+  ([Go](0006-clang-lld-image-bound-go.md)).
 - **What the runners pass.** cc-test makes `<run>/child/<k>` for run step k,
   copies in the files the step names, and adds
   `posix_spawn_file_actions_addchdir_np` with that absolute path before
@@ -57,6 +61,9 @@ Not trust path: the library chooses the form, the kernel decides
   with `NONOS_FILE_ROOT` at its unit directory, `<run>/child/<unit>`. The
   variable only names the root to ask: the kernel refuses EINVAL one not
   strictly below `<run>/child/` ([route](0006-clang-lld-image-bound-plan-route.md), step 1).
+  Every form that roots a child holds step 1 strictly, the Go named-image
+  form included. Siblings below `<run>/child/` are kept apart by the
+  runner, not the kernel.
 - **No resend.** A refused request with `TOOL_FORM` is not made again: the
   resend without routes
   ([`spawn.c:368`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L368 "EINVAL"))
@@ -73,6 +80,20 @@ Not trust path: the library chooses the form, the kernel decides
   `reverts.py`, each caught: the resend, the rooted test dropped, the
   parent directory as root, EACCES as ENOEXEC.
 
+## The guest job of the run
+
+GUEST JOB of unit 8 for the
+[run](0006-clang-lld-image-bound-plan-side-run.md) page, a development
+image with `nonos-capsule-cc-test` and `nonos-capsule-rustc-test` after
+units 1 to 8, both steps files as rewritten: the Terminal runs `cc-test` twice and `rustc-test` twice;
+expected each run one `SUMMARY` line, crash count 0, the same counts in
+both runs of a tool, no `the run directory was not made` line. Then
+`cc-test`, stopped by Ctrl-C after its first `RUN` line (SIGINT,
+[`interrupt.rs:42`](../userland/capsule_terminal/src/event/interrupt.rs#L42 "SIGINT")), and `cc-test`
+again: one `[VFS] run reclaim /tmp/cc 1` line before the first `RUN`
+line of that run, and none after a run that ended by `SUMMARY`. Then
+`cc-test resume` and `rustc-test resume` each print the usage line.
+
 ## What the security review must check
 
 1. The vfs reclaim ([reclaim](0006-clang-lld-image-bound-plan-side-reclaim.md)):
@@ -83,7 +104,8 @@ Not trust path: the library chooses the form, the kernel decides
    more, held instruction for instruction.
 3. The tool form (B): no path clears `TOOL_FORM` after a refusal.
 4. The start ([run](0006-clang-lld-image-bound-plan-side-run.md), A2): no
-   `MkFileRoot` without IPC; a start header refused to every tool start.
+   `MkFileRoot` without IPC; a start header refused to every tool start,
+   after empty words are dropped (built, see the run page).
 
 ## Open
 

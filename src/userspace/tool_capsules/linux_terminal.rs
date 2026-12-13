@@ -8,7 +8,7 @@
 extern crate alloc;
 
 use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
-use crate::syscall::microkernel::errnos::{ERRNO_ACCES, ERRNO_EXIST, ERRNO_PERM};
+use crate::syscall::microkernel::errnos::{ERRNO_ACCES, ERRNO_EXIST, ERRNO_INVAL, ERRNO_PERM};
 
 /// The Linux personality, for the terminal's `linux` command. The program it
 /// runs is read from the store and must carry its own proof, so naming one
@@ -37,11 +37,13 @@ pub(super) fn run(_argv: &[u8]) -> Result<u32, i64> {
 /// reports it: a live instance holding the endpoints of the role is EEXIST,
 /// which the terminal says is one already running; a tool start whose
 /// signed namespace names another tree is EPERM, as every refusal of a tool
-/// start is (ADR 0006, the run page); any other refusal is EACCES.
+/// start is (ADR 0006, the run page); arguments that open with a start
+/// header are EINVAL (tool_argv.rs); any other refusal is EACCES.
 pub(super) fn spawn_errno(e: &SpawnError) -> i64 {
     match e {
         SpawnError::EndpointCollision => ERRNO_EXIST,
         SpawnError::ToolNamespace => ERRNO_PERM,
+        SpawnError::StartHeader => ERRNO_INVAL,
         _ => ERRNO_ACCES,
     }
 }

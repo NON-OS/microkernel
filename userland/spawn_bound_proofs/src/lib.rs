@@ -17,7 +17,8 @@
 //! The kernel `from_vfs/load/bound.rs` and `from_vfs/error.rs`, mounted at
 //! their module paths over the capability table of the kernel, beside the
 //! the capability arithmetic of verified spawn. What they reach beyond that
-//! stands in (`stand_in`).
+//! stands in (`stand_in`). The argument words of a tool start
+//! (`tool_capsules/tool_argv.rs`) are mounted beside them.
 
 #![cfg(test)]
 
@@ -64,5 +65,7 @@ pub mod kernel_core {
     }
 }
 
+#[path = "../../../src/userspace/tool_capsules/tool_argv.rs"]
+mod tool_argv;
 #[path = "../../../src/userspace/tool_capsules/bound.rs"]
 mod tool_bound;

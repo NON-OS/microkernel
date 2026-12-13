@@ -14,8 +14,10 @@ in this order:
 1. in the order of step 2 of the tool form on the start page: the live
    children of the tool, a fifth EAGAIN (unit 3); the asked caps within
    [`LOCAL_CEILING`](../src/security/local_build/rules_admit.rs#L39 "LOCAL_CEILING")
-   and the caller, else EPERM; the asked root strictly below
-   `<run>/child/` of the caller, else EINVAL. `admits` (unit 2) has
+   and the caller, else EPERM; the asked root, normalized before the
+   test, strictly below `<run>/child/` of the caller, else EINVAL. The
+   same step holds every form that roots a child, the named-image form of
+   the [Go](0006-clang-lld-image-bound-go.md) port included. `admits` (unit 2) has
    already held the caller to ProcessSpawn and LocalSign;
 2. the hold and the copy, as the local form makes them
    ([`local.rs:50`](../src/syscall/microkernel/proc_spawn/local.rs#L50 "read_blob")),
@@ -48,6 +50,8 @@ of its own refused by `admits`.
     cap past the ceiling and a bad root gets EAGAIN, then with four
     children EPERM, then with good caps EINVAL; the console grants in the
     admitted caps;
+  - step 1 with a root of `<run>`, `<run>/child`, `<run>/child/.` and
+    `<run>/child/k/..`: each EINVAL, the root normalized before the test;
   - the steps of `userland/nonos_llvm/test/cc-test.steps`, each booted,
     a guest job:
     - `run.line`, `run.root`, `run.routes`, as the routes page records:

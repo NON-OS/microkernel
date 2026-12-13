@@ -55,5 +55,8 @@ pub(super) fn message(prefix: &str, err: SpawnError) -> alloc::string::String {
         SpawnError::WorkbenchStopped => {
             alloc::format!("{}: the developer workbench it runs in is stopped", prefix)
         }
+        SpawnError::StartHeader => {
+            alloc::format!("{}: refused, its first argument is a start header", prefix)
+        }
     }
 }

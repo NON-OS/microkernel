@@ -28,17 +28,27 @@ check.
 
 - `userland/nonos_musl/overlay/dev/probe.c` and `nonos_dev_probe.h`:
   `nonos_dev_probe_tool_form` and `nonos_dev_probe_local_sign`, each one
-  `__nonos_trap` with fixed arguments, its answer returned. The build of
-  the library makes `<out>/dev/nonos_dev_probe.o` with the flags of
-  `libc.a`, outside the sysroot and never in `libc.a`, and fails when
-  `libc.a` defines either name or the object any other global symbol. The
-  `CMakeLists.txt` of cc-test links it; nothing else does.
+  `__nonos_trap` with fixed arguments, its answer returned. The arguments
+  are built on the stack from immediates, never read from data. The build
+  of the library makes the object at the fixed path
+  `$NONOS_MUSL/dev/nonos_dev_probe.o` with the flags of `libc.a` and
+  `-fno-stack-protector -ffunction-sections`, outside the sysroot and never
+  in `libc.a`, and fails when `libc.a` defines either name or the object
+  any other symbol. The `CMakeLists.txt` of cc-test links it; nothing else
+  does.
 - `nonos-native-check program ARCH FILE NONOS_MUSL --dev` disassembles
   that object with the library, after `llvm-nm` shows it defines exactly
-  the two names. So FILE may trap in those two functions more, each held
-  instruction for instruction to the object. Only `build.sh:84` passes
-  `--dev`; clang and lld are checked as before, and `refuses` runs once
-  more with `--dev`, every function of `traps.c` still refused.
+  the two names: every defined symbol counts, a local `t` included. It
+  refuses unless `llvm-objdump -dr` shows no relocation in either function,
+  since a relocated instruction becomes a wildcard
+  ([`traps.awk:73`](../tools/nonos_native_check/traps.awk#L73 "R_")), and
+  the trap scan of the object reports exactly the two names. So FILE may
+  trap in those two functions more, each held instruction for instruction
+  to the object. A repository test finds exactly one `--dev` call, on the
+  cc-test line of `build.sh`
+  ([`build.sh:84`](../userland/nonos_llvm/build.sh#L84 "cc-test is not native")).
+  clang and lld are checked as before, and `refuses` runs once more with
+  `--dev`, every function of `traps.c` still refused.
 
 Not taken: a raw trap in cc-test, an `own` verdict
 ([`nonos-native-check:102`](../tools/nonos-native-check#L102 "traps into the kernel itself"));
@@ -84,7 +94,10 @@ answer line catches that revert.
 
 - `tools/nonos-native-check refuses` with `--dev`: each function of
   `traps.c` refused; a copy of the probe built with another argument
-  refused as `own`; cc-test checked without `--dev` refused.
+  refused as `own`; a probe that reads its arguments from rodata refused;
+  a static trapping helper in the object refused; cc-test checked without
+  `--dev` refused.
+- The repository test: one `--dev` call in the tree, on the cc-test line.
 - The build of the library: a probe name planted in `libc.a`, and a third
   global in the object, each fail it.
 - `spawn_bound_proofs`: `TESTS` holds both mark runs as

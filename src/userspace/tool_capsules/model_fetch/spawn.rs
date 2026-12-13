@@ -19,12 +19,9 @@
 //! output and can stop it, with `argv` (NUL-separated words) as its argv.
 //! Its caps are those of its Capsule.mk; no FileSystem, so it reads nothing on disk.
 
-use alloc::string::String;
-use alloc::vec::Vec;
-
 use super::embed::{ATTESTATION, CERT, ELF, MANIFEST};
 use crate::capabilities::Capability;
-use crate::kernel_core::process_spawn::capsule_spawn::{self, CapsuleSpecVerified};
+use crate::kernel_core::process_spawn::capsule_spawn::{self, CapsuleSpecVerified, SpawnError};
 use crate::security::nonos_trust_anchor::{decode, BAKED_TRUST_ANCHOR_POLICY};
 use crate::syscall::microkernel::errnos::{ERRNO_NETDOWN, ERRNO_NOENT, ERRNO_PERM};
 
@@ -68,8 +65,9 @@ pub(crate) fn run_for_caller(argv: &[u8]) -> Result<u32, i64> {
         requested_caps: super::super::release_strip::start_request(CAPS),
         debug_tag: b"",
     };
-    let words = argv.split(|&b| b == 0).filter(|w| !w.is_empty());
-    let words: Vec<String> = words.map(|w| String::from_utf8_lossy(w).into_owned()).collect();
+    /* The words as every tool start takes them: a start header first is EINVAL. */
+    let words = super::super::tool_argv::tool_words(argv)
+        .map_err(|_| super::refusal::errno(SpawnError::StartHeader))?;
     capsule_spawn::spawn_verified_with_argv(&spec, &anchor, None, words)
         .map_err(super::refusal::errno)
 }

@@ -40,9 +40,9 @@ Neither type is `Clone` or `Copy`. The start travels beside the spec,
 which 154 files build (amendment A1).
 
 **Who makes a `ToolStart`.**
-[`spawn_with_args`](../src/userspace/tool_capsules/spec.rs#L97 "spawn_with_args")
+[`spawn_with_args`](../src/userspace/tool_capsules/spec.rs#L98 "spawn_with_args")
 takes a `StartedBy` and makes a `ToolStart` for an entry whose service
-name has a `tree_of_name`, and for no other ([`spec.rs:119`](../src/userspace/tool_capsules/spec.rs#L119 "tree_of_name")).
+name has a `tree_of_name`, and for no other ([`spec.rs:116`](../src/userspace/tool_capsules/spec.rs#L116 "tree_of_name")).
 [`run_named`](../src/userspace/tool_capsules/run.rs#L34 "run_named"), the
 route of `MkToolRun`, calls `tool_parent::holds` of
 `current_process_id` for such a name before it looks up the entry
@@ -66,7 +66,7 @@ with an arm beside `NoPeerList` in each exhaustive match
 [`refusal.rs:36`](../src/userspace/tool_capsules/model_fetch/refusal.rs#L36 "ToolNamespace")).
 To `MkToolRun` it is EPERM: the errno of a refused tool spawn falls to
 EACCES for any error it does not name, so
-[`spawn_errno`](../src/userspace/tool_capsules/linux_terminal.rs#L44 "ToolNamespace")
+[`spawn_errno`](../src/userspace/tool_capsules/linux_terminal.rs#L45 "ToolNamespace")
 names it (condition 6 of the
 [conditions](0006-clang-lld-image-bound-plan-conditions.md)).
 

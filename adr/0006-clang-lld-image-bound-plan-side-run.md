@@ -1,7 +1,7 @@
 # ADR 0006, plan: unit 7, the run of a tool and its end
 
-Part of the [plan](0006-clang-lld-image-bound-plan.md) of ADR 0006. Design
-only, nothing built: conditions 2 and 3 of the
+Part of the [plan](0006-clang-lld-image-bound-plan.md) of ADR 0006. Design,
+the start header refusal of A2 alone built: conditions 2 and 3 of the
 [conditions](0006-clang-lld-image-bound-plan-conditions.md), left open on
 the [side](0006-clang-lld-image-bound-plan-side.md) page. The vfs removal
 is on the [reclaim](0006-clang-lld-image-bound-plan-side-reclaim.md) page,
@@ -49,7 +49,7 @@ decide no verdict.
 
 **The library learns the root. Not trust path.** A tool start gives an
 argument vector and no start header
-([`spec.rs:114`](../src/userspace/tool_capsules/spec.rs#L114 "split")),
+([`spec.rs:114`](../src/userspace/tool_capsules/spec.rs#L114 "tool_words")),
 so the runner has no working directory to learn its root from. The C
 library ([`crt1.c:81`](../userland/nonos_musl/overlay/crt/crt1.c#L81 "cwd="))
 and the Rust std PAL
@@ -62,19 +62,26 @@ take a root it answers as the working directory. No root, or any error,
 leaves `/`, as today. It is the answer vfs already asks for each request
 ([`root_ask.rs:67`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L67 "mk_file_root")).
 
-**A tool start refuses a start header. TRUST PATH.** The blob of the
-caller is the whole argument vector, and both libraries read a first word
-equal to the header as one
+**A tool start refuses a start header. TRUST PATH. Built.** Both
+libraries read a first word equal to the header as one
 ([`crt1.c:77`](../userland/nonos_musl/overlay/crt/crt1.c#L77 "HEADER"),
 [`nonos.rs:56`](../toolchain/nonos-std/sys/args/nonos.rs#L56 "HEADER")),
-so a caller could set the `cwd=` and `env=` of a tool. In
-[`spawn`](../src/userspace/tool_capsules/run.rs#L102 "fn spawn") of
-`run.rs`, the one path of both the Caller and the Kernel start, a blob
-whose first byte is 1 is EINVAL before any spawn, by a pure
-`header_free(argv)` in a new `tool_capsules/tool_argv.rs`. A tool so
-starts with no `cwd=`, takes its root by the rule above, and has an empty
-environment: `CC_TEST_WORK` and `RUSTC_TEST_WORK` name the run on the host
-alone.
+so a caller could set the `cwd=` and `env=` of a tool. Both tool start
+paths take their words from
+[`tool_words`](../src/userspace/tool_capsules/tool_argv.rs#L30 "tool_words"):
+`spawn_with_args`, Caller and Kernel
+([`spec.rs:114`](../src/userspace/tool_capsules/spec.rs#L114 "tool_words")),
+and the model fetcher
+([`model_fetch/spawn.rs:69`](../src/userspace/tool_capsules/model_fetch/spawn.rs#L69 "tool_words")),
+which drops empty words as before and refuses the blob when the first word
+left begins with byte 1 ([`tool_argv.rs:37`](../src/userspace/tool_capsules/tool_argv.rs#L37 "START_MARK")),
+`SpawnError::StartHeader` ([`spawn_error.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/spawn_error.rs#L55 "StartHeader")),
+EINVAL
+([`linux_terminal.rs:46`](../src/userspace/tool_capsules/linux_terminal.rs#L46 "ERRNO_INVAL"),
+[`refusal.rs:39`](../src/userspace/tool_capsules/model_fetch/refusal.rs#L39 "ERRNO_INVAL")).
+A raw first-byte test would pass `\0\x01...`. A tool so starts with no `cwd=`, takes its root by
+the rule above, and has an empty environment: `CC_TEST_WORK` and
+`RUSTC_TEST_WORK` name the run on the host alone.
 
 **The runner makes the run. Not trust path.** One `mkdir` of its working
 directory, mode 0700, no parents; the store answers EEXIST for a path
@@ -98,28 +105,25 @@ whose create fails the same way. The pack goes under `<run>/tool/`.
   ([`tool_tree.rs:78`](../userland/capsule_vfs/src/server/fs_gate/tool_tree.rs#L78 "holds_tool_tree")).
 - **vfs, at the create of the next run. TRUST PATH.** It takes what a run
   ended by a signal left ([reclaim](0006-clang-lld-image-bound-plan-side-reclaim.md)).
-- **The boot.** The store is in memory: a boot starts with both trees
-  empty ([`seed.rs:32`](../userland/capsule_vfs/src/store/fdtable/seed.rs#L32 "/tmp")).
+- **The boot.** The store is in memory
+  ([`seed.rs:32`](../userland/capsule_vfs/src/store/fdtable/seed.rs#L32 "/tmp")),
+  but a tool owns its files
+  ([`persist.rs:29`](../userland/capsule_vfs/src/store/fdtable/persist.rs#L29 "owner")),
+  and `OP_STORE_PERSIST` passes the gate
+  ([`scope.rs:55`](../userland/capsule_vfs/src/server/fs_gate/scope.rs#L55 "OP_STORE_PERSIST")).
+  Taken, a later code item with its test: vfs refuses it for a path inside
+  a tool tree, so a boot starts with both trees empty.
 
-## Tests, reverts and the guest job
+## Tests and reverts
 
 - Each `host.sh` of `nonos_llvm` and `nonos_rustc`: a work directory that
   exists ends the run, exit 2, nothing unpacked; a finished run leaves no
   file; `resume` prints the usage line, exit 2, and writes no `at`.
-- `tool_argv_tests.rs` in `spawn_bound_proofs`: a blob with the header, or
-  a first byte 1 alone, is refused; `cc-test\0mark\0form` is taken; a glue
-  test that `spawn` calls `header_free` before `spawn_with_args`.
+- Built: `spawn_bound_proofs` `tests/tool_argv.rs`, the header, `\0` or
+  `\0\0` then the header refused, a normal vector and an empty blob as
+  before; `tests/tool_argv_glue.rs`, the words taken from `tool_words`.
 - Fake `crt_tests.c` and `std_pal_proofs`: a rooted start with no `cwd=`
   starts in its root; a `cwd=` wins; with no IPC, no `MkFileRoot`.
 - All fail on main. Reverts caught: `create_dir_all`; no removal at the
-  end; `resume` back; no IPC test; `header_free` not called.
-- GUEST JOB of unit 8, a development image with `nonos-capsule-cc-test`
-  and `nonos-capsule-rustc-test` after units 1 to 8, both steps files as
-  rewritten: the Terminal runs `cc-test` twice and `rustc-test` twice;
-  expected each run one `SUMMARY` line, crash count 0, the same counts in
-  both runs of a tool, no `the run directory was not made` line. Then
-  `cc-test`, stopped by Ctrl-C after its first `RUN` line (SIGINT,
-  [`interrupt.rs:42`](../userland/capsule_terminal/src/event/interrupt.rs#L42 "SIGINT")), and `cc-test`
-  again: one `[VFS] run reclaim /tmp/cc 1` line before the first `RUN`
-  line of that run, and none after a run that ended by `SUMMARY`. Then
-  `cc-test resume` and `rustc-test resume` each print the usage line.
+  end; `resume` back; no IPC test; `tool_words` not called and a raw
+  first-byte test (both run). The guest job is on the child page.

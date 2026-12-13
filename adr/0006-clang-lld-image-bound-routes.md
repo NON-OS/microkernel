@@ -60,7 +60,7 @@ made in `sys_proc_spawn` once the form is read, before any hold or copy
 The tool mark, a flag of the process control block beside `local_build`,
 and `started_by`, caller or kernel, are written by install from a field
 `tool_root` of the spec
-[`spawn_with_args`](../src/userspace/tool_capsules/spec.rs#L96 "spawn_with_args")
+[`spawn_with_args`](../src/userspace/tool_capsules/spec.rs#L98 "spawn_with_args")
 builds, before the pid is queued, and never cleared.
 [`inherit`](../src/process/core/local_build.rs#L65 "inherit") copies both
 to a thread, with the root.

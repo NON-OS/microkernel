@@ -1,20 +1,16 @@
 # ADR 0006, extended: the go tool on NONOS and the compiler it starts
 
-**Status:** proposed. A change to the trust path (spawn, capabilities,
-roots): only the tree of decision 2 is built; the rest lands only after
-a security review of each step. It extends
-[ADR 0006](0006-clang-lld-image-bound.md) from clang, ld.lld, rustc and
-cargo to `go build`, release row O-R11. What is built and measured for
-the Go tools is in [`userland/nonos_go`](../userland/nonos_go/README.md)
-and in the [proposal](../docs/proposals/go-build-on-a-booted-image.md).
+**Status:** proposed, trust path (spawn, capabilities, roots): only the
+tree of decision 2 is built, the rest lands after a security review of
+each step. It extends [ADR 0006](0006-clang-lld-image-bound.md) to `go build`,
+row O-R11; built and measured so far: [`userland/nonos_go`](../userland/nonos_go/README.md),
+[proposal](../docs/proposals/go-build-on-a-booted-image.md).
 
-**Built, step G1:** decision 2, the tree alone: `/tmp/go` and its names in
-the kernel table
-([`tool_trees.rs:46`](../src/security/local_build/tool_trees.rs#L46 "systems.nonos.tool.go-test"))
-and in vfs
-([`tool_trees.rs:26`](../userland/capsule_vfs/src/store/owned/tool_trees.rs#L26 "TOOL_TREES")),
-held by `tool_go_tree_tests.rs` and `vfs_go_tree_tests.rs`. No capsule,
-registry entry or image carries go-test yet; host tests are predictions.
+**Built, step G1:** the tree of decision 2, `/tmp/go` and its names, in
+the kernel ([`tool_trees.rs:46`](../src/security/local_build/tool_trees.rs#L46 "systems.nonos.tool.go-test"))
+and vfs ([`tool_trees.rs:26`](../userland/capsule_vfs/src/store/owned/tool_trees.rs#L26 "TOOL_TREES")).
+No capsule or image carries go-test yet. The review of this page asked
+for changes, applied here and on the [go run](0006-clang-lld-image-bound-go-run.md) page.
 
 ## Context
 
@@ -45,7 +41,7 @@ same kind brings it under the bound.
 
 1. **go-test, a tool of a development kernel.** The go tool is linked
    into a development kernel as cc-test is and started by `MkToolRun`
-   ([`spec.rs:97`](../src/userspace/tool_capsules/spec.rs#L97 "spawn_with_args")),
+   ([`spec.rs:98`](../src/userspace/tool_capsules/spec.rs#L98 "spawn_with_args")),
    so `ELF_MAX` does not bound it. Dev-only, under `nonos-dev-attest`;
    no release image carries it.
 2. **A tree of its own.** `/tmp/go` joins `TOOL_TREES` in the kernel
@@ -61,17 +57,21 @@ same kind brings it under the bound.
    tool writes for them, so they share one root strictly below the child
    tree of the run, as step 2 of the tool form on the
    [start](0006-clang-lld-image-bound-start.md) page asks. go-test unpacks
-   there `GOROOT/src`, `pkg/include`, `go.env` and `VERSION` from the pack
-   it carries, and sets `GOCACHE` and `GOTMPDIR` below it. A child that
-   writes that root changes the inputs of the same run only; the next run
-   is unpacked afresh.
+   there a pruned `GOROOT/src`, `pkg/include`, `go.env` and `VERSION` from
+   the pack it carries, and sets `GOCACHE` and `GOTMPDIR` below it. A child
+   that writes that root changes the inputs of the same run only; the next
+   run is unpacked afresh. One shared writable root departs from condition
+   9 of the [root](0006-clang-lld-image-bound-root.md) page, justified only
+   because every child in it is a kernel-carried tool image; `hello.elf`,
+   user code, gets the disjoint root `child/run.0`.
 4. **The tool images never come from the store.** The go tool finds a
    tool by its path, `GOROOT/pkg/tool/nonos_ARCH/<name>.elf`. In a tool
    run the Go port starts a path under that directory from the image of
    that name the development kernel carries, by a tool child form of
    `MkProcSpawn` that names the image and sends no bytes; any other name is
-   ENOENT. The kernel copies the image from its own memory, as `MkToolRun`
-   does, so `ELF_MAX` and the bytes in flight
+   ENOENT. The pack is keyed by the `ToolTree` of the caller, so cc-test
+   asking `compile` is refused. The kernel copies the image from its own
+   memory, as `MkToolRun` does, so `ELF_MAX` and the bytes in flight
    ([`bounds.rs:78`](../src/syscall/microkernel/capsule_load/bounds.rs#L78 "IN_FLIGHT_MAX"))
    do not apply, and a child that writes the tree cannot change what the
    next start of the compiler runs. This form is new and is the decision
@@ -80,19 +80,20 @@ same kind brings it under the bound.
 5. **Each child is a local build.** compile, asm and link are held to
    `LOCAL_CEILING`
    ([`rules_admit.rs:39`](../src/security/local_build/rules_admit.rs#L39 "LOCAL_CEILING")),
-   start nothing and mint nothing; they need Memory and FileSystem alone.
+   start nothing and mint nothing; they hold CoreExec, IPC, Memory and
+   FileSystem, the whole of `LOCAL_CEILING`.
    At most `TOOL_CHILDREN` live children
    ([`child_bounds.rs:25`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L25 "TOOL_CHILDREN")):
    the run uses `go build -p 2`.
 6. **What the build writes is started like cc-test starts its tests.**
    `hello.elf` goes through the tool form of the start page, a local
    build in a root below the child tree.
-7. **No network and no other files.** `GOPROXY=off`,
-   `GOTOOLCHAIN=local`, telemetry off (patch 0020), and `GOFLAGS=-mod=mod`
-   for a module that requires nothing, as `probe.sh` runs it, or
-   `-mod=vendor` for one that carries its vendor directory. The build
-   reads nothing outside the run root and opens no socket; go-test asks
-   for no network capability.
+7. **No network and no other files.** The runner fixes the environment
+   and refuses the subcommands that run other code (go run page);
+   `CAPSULE_IPC_PEERS := vfs_pool`, and `GOPROXY=off`, `GOTOOLCHAIN=local`
+   and telemetry off (patch 0020) as defence in depth. The build reads
+   nothing outside the run root and opens no socket; go-test asks for no
+   network capability.
 
 ## Options weighed for the compiler image
 
@@ -105,18 +106,20 @@ same kind brings it under the bound.
 
 ## Booted check, once built
 
-A development image with go-test, driven with `tools/nonos-drive`: unlock,
-open the Terminal, `go version`, then `go build -p 2 -o hello.elf .` in the
-module, then `hello`. Expected: `userland/nonos_go/test/go-build.expected`,
-with `nonos/arm64` in the first line on an arm64 image, and one
-`[TOOL-START]` line per child. No steps file is written before the image
-exists.
+One run, `go-test build`, as the [go run](0006-clang-lld-image-bound-go-run.md)
+page sets it: unpack, `go version`, `go build -p 2 -o hello.elf .`, start
+`hello.elf`, print its lines. The Terminal itself, unrooted, would get
+ENOENT under `/tmp/go`, so no step runs `go` from the Terminal. Expected:
+`userland/nonos_go/test/go-build.expected`, with `nonos/arm64` on an arm64
+image, and one `[TOOL-START]` line per child, each with `image=<name>`.
 
 ## Tests the implementation brings
 
 | Test | What it proves |
 |---|---|
-| `kernel_proofs`, the tool child form | a name outside the pack is ENOENT; a caller that is no registered tool start, a local build or an unrooted caller is EPERM; the image comes from kernel memory, with no copy from user memory |
+| `kernel_proofs`, the tool child form | a name outside the pack is ENOENT; cc-test asking `compile` is refused; a caller that is no registered tool start, a local build or an unrooted caller is EPERM; EPERM before EINVAL before ENOENT; the image comes from kernel memory, with no copy from user memory |
+| `form_word_tests` | the named form bit is distinct from the `elf_len == 0` EINVAL of step 2 of the start page |
+| `hello.elf` in `child/run.0` | its open of `GOCACHE` is ENOENT |
 | vfs, the tree `/tmp/go` | the tree tests of cc-test, for the third tree |
 | `userland/nonos_go/test/probe.sh` | the bounded build ends with the compiler started by name and `hello.elf` written; a path under `pkg/tool` with no image in the pack is refused |
 | the steps of go-test | booted: the lines of `go-build.expected` and the `[TOOL-START]` lines |
