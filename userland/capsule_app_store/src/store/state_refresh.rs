@@ -34,7 +34,8 @@ impl State {
             return;
         }
         match market::list_apps(port, market::next_id()) {
-            Ok(found) => {
+            Ok(mut found) => {
+                super::logos_kept::carry(&mut self.listings, &mut found);
                 self.listings = found;
                 self.trouble = None;
                 // One installed earlier in this session reads as installed.

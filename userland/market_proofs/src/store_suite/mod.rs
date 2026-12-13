@@ -25,6 +25,7 @@ mod gate_words;
 mod gate_words_vouched;
 mod held_fixture;
 mod local_start;
+mod logos_kept;
 mod meter_fixture;
 mod meter_state;
 mod order;

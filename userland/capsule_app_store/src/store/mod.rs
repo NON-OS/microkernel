@@ -44,6 +44,7 @@ mod install_remove;
 mod listing;
 mod local_send;
 mod local_start;
+pub(crate) mod logos_kept;
 mod machine;
 mod manifest;
 pub mod market;
