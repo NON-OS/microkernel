@@ -16,9 +16,9 @@ every call answered, and it finds the four things below, each of which stops a b
 | Image | nonos/amd64, bytes | nonos/arm64, bytes |
 |---|---|---|
 | `go.elf` | 17 428 772 | 15 991 076 |
-| `compile.elf` | 29 815 076 | 27 984 164 |
+| `compile.elf` | 26 534 180 | 24 903 972 |
 | `asm.elf` | 5 759 268 | 5 570 852 |
-| `link.elf` | 7 549 220 | 7 012 644 |
+| `link.elf` | 6 234 404 | 5 898 532 |
 
 ## 1. The compiler is over the spawn bound
 
@@ -36,9 +36,17 @@ Three ways, none measured on a booted kernel:
   heap and not 32; the heap floor check and the proofs that mount `bounds.rs` move with it.
 - **Raise it for development kernels alone,** under the feature that carries the tools. A release
   kernel keeps 16 MiB, and the Go tools then start on development images only.
-- **Make the compiler smaller.** `cmd/compile` links the code generators of every machine Go
-  targets; a build for nonos needs two. The patch and the size it reaches are not known. `go.elf`
-  on amd64 is 4 percent over and would need its own cut.
+- **Make the compiler smaller.** Patch 0023 leaves out of a compiler and a linker built for nonos
+  the back ends of every machine but amd64 and arm64. The compiler went from 29 815 076 to
+  26 534 180 bytes on amd64 and from 27 984 164 to 24 903 972 on arm64, still 9.3 MiB and 7.8 MiB
+  over. What is left is the compiler itself and the tables the Go runtime reads, so no further
+  cut of this kind brings it under 16 MiB. `go.elf` on amd64 is 4 percent over; started as a
+  tool of a development kernel, as [ADR 0006](../../adr/0006-clang-lld-image-bound-go.md)
+  proposes, it is not held to this bound.
+
+The bound stays a decision of the trust path:
+[ADR 0006, Go](../../adr/0006-clang-lld-image-bound-go.md) writes how the go tool would start the
+compiler under the tool form, and what that asks of the bound.
 
 ## 2. No seal puts the tools in a store
 
@@ -59,7 +67,7 @@ The file service loads at most 96 MiB of store
 ([`nonos-store-pack:59`](../../tools/nonos-store-pack#L59 "MAX_PAYLOAD")), and the rest of a
 development store takes about 16 MiB of it
 ([`gotests.py:145`](../../userland/nonos_go/gotests.py#L145 "BATCH_BYTES")). The GOROOT that
-`build-tools.sh` lays out is 106 MiB for amd64 and 102 MiB for arm64: 58 MiB of tools on amd64
+`build-tools.sh` lays out is 102 MiB for amd64 and 98 MiB for arm64: 53 MiB of tools on amd64
 and 48 MiB of standard library sources in 3966 files. The go tool reads the sources of every package a build imports, to name its cache
 entries, so they cannot be left out whole. A store for this run carries the tools and the sources
 of the packages the test module imports (59 for the module of `probe.sh`), not all of `src`.
@@ -97,8 +105,8 @@ port has no local form, so `go run` and `go test` build and then fail to start. 
 - The store lets one process make 2048 names and all clients together keep 160 MiB
   ([`budget.rs:38`](../../userland/capsule_vfs/src/store/fdtable/budget.rs#L38 "DATA_BYTES_MAX")). The
   go tool makes every cache entry itself. The probe keeps the same counts: the build with an empty
-  cache made 452 names from the go tool and reached 63.5 MB in client files, by the length of each
-  file, where the service counts what it allocated.
+  cache, with patch 0023, had one process make at most 572 names and reached 63.8 MB in client
+  files, by the length of each file, where the service counts what it allocated.
 
 ## The booted check, once 1 to 3 are decided
 

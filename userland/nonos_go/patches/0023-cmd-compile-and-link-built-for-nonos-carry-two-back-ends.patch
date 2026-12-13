@@ -1,0 +1,665 @@
+Subject: [PATCH] cmd/compile, cmd/link: built for nonos, carry two back ends
+
+A compiler or linker built for nonos runs on NONOS, whose machines are
+amd64 and arm64, and builds for nonos/amd64 and nonos/arm64 alone. Built
+as every other Go tool is, each carried the back end of every machine Go
+targets, and the compiler the rewrite rules and registers of each.
+
+NONOS bounds the image of a child to 16 MiB, and the go tool starts the
+compiler and the linker as children. Built for nonos, the compiler now
+links the amd64 and arm64 back ends alone: the architecture table of
+cmd/compile, the SSA configuration of the other machines and the
+architecture switch of cmd/link move to files built for every GOOS but
+nonos, and the nonos files name the two. Any other GOARCH is an unknown
+architecture, as it is today for one no back end serves. A tool built
+for any other GOOS is unchanged.
+
+diff --git a/src/cmd/compile/archinit.go b/src/cmd/compile/archinit.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/compile/archinit.go
+@@ -0,0 +1,39 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build !nonos
++
++package main
++
++import (
++	"cmd/compile/internal/amd64"
++	"cmd/compile/internal/arm"
++	"cmd/compile/internal/arm64"
++	"cmd/compile/internal/loong64"
++	"cmd/compile/internal/mips"
++	"cmd/compile/internal/mips64"
++	"cmd/compile/internal/ppc64"
++	"cmd/compile/internal/riscv64"
++	"cmd/compile/internal/s390x"
++	"cmd/compile/internal/ssagen"
++	"cmd/compile/internal/wasm"
++	"cmd/compile/internal/x86"
++)
++
++var archInits = map[string]func(*ssagen.ArchInfo){
++	"386":      x86.Init,
++	"amd64":    amd64.Init,
++	"arm":      arm.Init,
++	"arm64":    arm64.Init,
++	"loong64":  loong64.Init,
++	"mips":     mips.Init,
++	"mipsle":   mips.Init,
++	"mips64":   mips64.Init,
++	"mips64le": mips64.Init,
++	"ppc64":    ppc64.Init,
++	"ppc64le":  ppc64.Init,
++	"riscv64":  riscv64.Init,
++	"s390x":    s390x.Init,
++	"wasm":     wasm.Init,
++}
+diff --git a/src/cmd/compile/archinit_nonos.go b/src/cmd/compile/archinit_nonos.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/compile/archinit_nonos.go
+@@ -0,0 +1,22 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build nonos
++
++package main
++
++import (
++	"cmd/compile/internal/amd64"
++	"cmd/compile/internal/arm64"
++	"cmd/compile/internal/ssagen"
++)
++
++// A compiler built for nonos compiles for nonos/amd64 and nonos/arm64
++// alone: the back ends of the other machines are left out of it, and
++// with them most of what put its image over the bound NONOS puts on the
++// image of a child. Any other GOARCH is an unknown architecture.
++var archInits = map[string]func(*ssagen.ArchInfo){
++	"amd64": amd64.Init,
++	"arm64": arm64.Init,
++}
+diff --git a/src/cmd/compile/internal/ssa/config.go b/src/cmd/compile/internal/ssa/config.go
+--- a/src/cmd/compile/internal/ssa/config.go
++++ b/src/cmd/compile/internal/ssa/config.go
+@@ -199,32 +199,6 @@ func NewConfig(arch string, types Types, ctxt *obj.Link, optimize, softfloat boo
+ 		c.haveBswap32 = true
+ 		c.haveBswap16 = true
+ 		c.haveCondSelect = true
+-	case "386":
+-		c.PtrSize = 4
+-		c.RegSize = 4
+-		c.lowerBlock = rewriteBlock386
+-		c.lowerValue = rewriteValue386
+-		c.splitLoad = rewriteValue386splitload
+-		c.registers = registers386[:]
+-		c.gpRegMask = gpRegMask386
+-		c.fpRegMask = fpRegMask386
+-		c.FPReg = framepointerReg386
+-		c.LinkReg = linkReg386
+-		c.hasGReg = false
+-		c.unalignedOK = true
+-		c.haveBswap32 = true
+-		c.haveBswap16 = true
+-	case "arm":
+-		c.PtrSize = 4
+-		c.RegSize = 4
+-		c.lowerBlock = rewriteBlockARM
+-		c.lowerValue = rewriteValueARM
+-		c.registers = registersARM[:]
+-		c.gpRegMask = gpRegMaskARM
+-		c.fpRegMask = fpRegMaskARM
+-		c.FPReg = framepointerRegARM
+-		c.LinkReg = linkRegARM
+-		c.hasGReg = true
+ 	case "arm64":
+ 		c.PtrSize = 8
+ 		c.RegSize = 8
+@@ -246,136 +220,10 @@ func NewConfig(arch string, types Types, ctxt *obj.Link, optimize, softfloat boo
+ 		c.haveBswap32 = true
+ 		c.haveBswap16 = true
+ 		c.haveCondSelect = true
+-	case "ppc64":
+-		c.BigEndian = true
+-		fallthrough
+-	case "ppc64le":
+-		c.PtrSize = 8
+-		c.RegSize = 8
+-		c.lowerBlock = rewriteBlockPPC64
+-		c.lowerValue = rewriteValuePPC64
+-		c.lateLowerBlock = rewriteBlockPPC64latelower
+-		c.lateLowerValue = rewriteValuePPC64latelower
+-		c.registers = registersPPC64[:]
+-		c.gpRegMask = gpRegMaskPPC64
+-		c.fpRegMask = fpRegMaskPPC64
+-		c.specialRegMask = specialRegMaskPPC64
+-		c.intParamRegs = paramIntRegPPC64
+-		c.floatParamRegs = paramFloatRegPPC64
+-		c.FPReg = framepointerRegPPC64
+-		c.LinkReg = linkRegPPC64
+-		c.hasGReg = true
+-		c.unalignedOK = true
+-		// Note: ppc64 has register bswap ops only when GOPPC64>=10.
+-		// But it has bswap+load and bswap+store ops for all ppc64 variants.
+-		// That is the sense we're using them here - they are only used
+-		// in contexts where they can be merged with a load or store.
+-		c.haveBswap64 = true
+-		c.haveBswap32 = true
+-		c.haveBswap16 = true
+-		c.haveCondSelect = true
+-	case "mips64":
+-		c.BigEndian = true
+-		fallthrough
+-	case "mips64le":
+-		c.PtrSize = 8
+-		c.RegSize = 8
+-		c.lowerBlock = rewriteBlockMIPS64
+-		c.lowerValue = rewriteValueMIPS64
+-		c.lateLowerBlock = rewriteBlockMIPS64latelower
+-		c.lateLowerValue = rewriteValueMIPS64latelower
+-		c.registers = registersMIPS64[:]
+-		c.gpRegMask = gpRegMaskMIPS64
+-		c.fpRegMask = fpRegMaskMIPS64
+-		c.specialRegMask = specialRegMaskMIPS64
+-		c.FPReg = framepointerRegMIPS64
+-		c.LinkReg = linkRegMIPS64
+-		c.hasGReg = true
+-	case "loong64":
+-		c.PtrSize = 8
+-		c.RegSize = 8
+-		c.lowerBlock = rewriteBlockLOONG64
+-		c.lowerValue = rewriteValueLOONG64
+-		c.lateLowerBlock = rewriteBlockLOONG64latelower
+-		c.lateLowerValue = rewriteValueLOONG64latelower
+-		c.registers = registersLOONG64[:]
+-		c.gpRegMask = gpRegMaskLOONG64
+-		c.fpRegMask = fpRegMaskLOONG64
+-		c.intParamRegs = paramIntRegLOONG64
+-		c.floatParamRegs = paramFloatRegLOONG64
+-		c.FPReg = framepointerRegLOONG64
+-		c.LinkReg = linkRegLOONG64
+-		c.hasGReg = true
+-		c.unalignedOK = true
+-		c.haveBswap64 = true
+-		c.haveBswap32 = true
+-		c.haveBswap16 = true
+-		c.haveCondSelect = true
+-	case "s390x":
+-		c.PtrSize = 8
+-		c.RegSize = 8
+-		c.lowerBlock = rewriteBlockS390X
+-		c.lowerValue = rewriteValueS390X
+-		c.registers = registersS390X[:]
+-		c.gpRegMask = gpRegMaskS390X
+-		c.fpRegMask = fpRegMaskS390X
+-		c.intParamRegs = paramIntRegS390X
+-		c.floatParamRegs = paramFloatRegS390X
+-		c.FPReg = framepointerRegS390X
+-		c.LinkReg = linkRegS390X
+-		c.hasGReg = true
+-		c.BigEndian = true
+-		c.unalignedOK = true
+-		c.haveBswap64 = true
+-		c.haveBswap32 = true
+-		c.haveBswap16 = true // only for loads&stores, see ppc64 comment
+-	case "mips":
+-		c.BigEndian = true
+-		fallthrough
+-	case "mipsle":
+-		c.PtrSize = 4
+-		c.RegSize = 4
+-		c.lowerBlock = rewriteBlockMIPS
+-		c.lowerValue = rewriteValueMIPS
+-		c.registers = registersMIPS[:]
+-		c.gpRegMask = gpRegMaskMIPS
+-		c.fpRegMask = fpRegMaskMIPS
+-		c.specialRegMask = specialRegMaskMIPS
+-		c.FPReg = framepointerRegMIPS
+-		c.LinkReg = linkRegMIPS
+-		c.hasGReg = true
+-	case "riscv64":
+-		c.PtrSize = 8
+-		c.RegSize = 8
+-		c.lowerBlock = rewriteBlockRISCV64
+-		c.lowerValue = rewriteValueRISCV64
+-		c.lateLowerBlock = rewriteBlockRISCV64latelower
+-		c.lateLowerValue = rewriteValueRISCV64latelower
+-		c.registers = registersRISCV64[:]
+-		c.gpRegMask = gpRegMaskRISCV64
+-		c.fpRegMask = fpRegMaskRISCV64
+-		c.intParamRegs = paramIntRegRISCV64
+-		c.floatParamRegs = paramFloatRegRISCV64
+-		c.FPReg = framepointerRegRISCV64
+-		c.hasGReg = true
+-	case "wasm":
+-		c.PtrSize = 8
+-		c.RegSize = 8
+-		c.lowerBlock = rewriteBlockWasm
+-		c.lowerValue = rewriteValueWasm
+-		c.registers = registersWasm[:]
+-		c.gpRegMask = gpRegMaskWasm
+-		c.fpRegMask = fpRegMaskWasm
+-		c.fp32RegMask = fp32RegMaskWasm
+-		c.fp64RegMask = fp64RegMaskWasm
+-		c.simdRegMask = simdRegMaskWasm
+-		c.FPReg = framepointerRegWasm
+-		c.LinkReg = linkRegWasm
+-		c.hasGReg = true
+-		c.unalignedOK = true
+-		c.haveCondSelect = true
+ 	default:
+-		ctxt.Diag("arch %s not implemented", arch)
++		if !configPort(c, arch) {
++			ctxt.Diag("arch %s not implemented", arch)
++		}
+ 	}
+ 	c.ctxt = ctxt
+ 	c.optimize = optimize
+diff --git a/src/cmd/compile/internal/ssa/config_ports.go b/src/cmd/compile/internal/ssa/config_ports.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/compile/internal/ssa/config_ports.go
+@@ -0,0 +1,172 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build !nonos
++
++package ssa
++
++// configPort sets c up for a machine other than amd64 and arm64, which
++// NewConfig sets up itself, and reports whether arch is one it knows.
++// A compiler built for nonos carries no code for these machines.
++func configPort(c *Config, arch string) bool {
++	switch arch {
++	case "386":
++		c.PtrSize = 4
++		c.RegSize = 4
++		c.lowerBlock = rewriteBlock386
++		c.lowerValue = rewriteValue386
++		c.splitLoad = rewriteValue386splitload
++		c.registers = registers386[:]
++		c.gpRegMask = gpRegMask386
++		c.fpRegMask = fpRegMask386
++		c.FPReg = framepointerReg386
++		c.LinkReg = linkReg386
++		c.hasGReg = false
++		c.unalignedOK = true
++		c.haveBswap32 = true
++		c.haveBswap16 = true
++	case "arm":
++		c.PtrSize = 4
++		c.RegSize = 4
++		c.lowerBlock = rewriteBlockARM
++		c.lowerValue = rewriteValueARM
++		c.registers = registersARM[:]
++		c.gpRegMask = gpRegMaskARM
++		c.fpRegMask = fpRegMaskARM
++		c.FPReg = framepointerRegARM
++		c.LinkReg = linkRegARM
++		c.hasGReg = true
++	case "ppc64":
++		c.BigEndian = true
++		fallthrough
++	case "ppc64le":
++		c.PtrSize = 8
++		c.RegSize = 8
++		c.lowerBlock = rewriteBlockPPC64
++		c.lowerValue = rewriteValuePPC64
++		c.lateLowerBlock = rewriteBlockPPC64latelower
++		c.lateLowerValue = rewriteValuePPC64latelower
++		c.registers = registersPPC64[:]
++		c.gpRegMask = gpRegMaskPPC64
++		c.fpRegMask = fpRegMaskPPC64
++		c.specialRegMask = specialRegMaskPPC64
++		c.intParamRegs = paramIntRegPPC64
++		c.floatParamRegs = paramFloatRegPPC64
++		c.FPReg = framepointerRegPPC64
++		c.LinkReg = linkRegPPC64
++		c.hasGReg = true
++		c.unalignedOK = true
++		// Note: ppc64 has register bswap ops only when GOPPC64>=10.
++		// But it has bswap+load and bswap+store ops for all ppc64 variants.
++		// They are used in that sense here, and only
++		// in contexts where they can be merged with a load or store.
++		c.haveBswap64 = true
++		c.haveBswap32 = true
++		c.haveBswap16 = true
++		c.haveCondSelect = true
++	case "mips64":
++		c.BigEndian = true
++		fallthrough
++	case "mips64le":
++		c.PtrSize = 8
++		c.RegSize = 8
++		c.lowerBlock = rewriteBlockMIPS64
++		c.lowerValue = rewriteValueMIPS64
++		c.lateLowerBlock = rewriteBlockMIPS64latelower
++		c.lateLowerValue = rewriteValueMIPS64latelower
++		c.registers = registersMIPS64[:]
++		c.gpRegMask = gpRegMaskMIPS64
++		c.fpRegMask = fpRegMaskMIPS64
++		c.specialRegMask = specialRegMaskMIPS64
++		c.FPReg = framepointerRegMIPS64
++		c.LinkReg = linkRegMIPS64
++		c.hasGReg = true
++	case "loong64":
++		c.PtrSize = 8
++		c.RegSize = 8
++		c.lowerBlock = rewriteBlockLOONG64
++		c.lowerValue = rewriteValueLOONG64
++		c.lateLowerBlock = rewriteBlockLOONG64latelower
++		c.lateLowerValue = rewriteValueLOONG64latelower
++		c.registers = registersLOONG64[:]
++		c.gpRegMask = gpRegMaskLOONG64
++		c.fpRegMask = fpRegMaskLOONG64
++		c.intParamRegs = paramIntRegLOONG64
++		c.floatParamRegs = paramFloatRegLOONG64
++		c.FPReg = framepointerRegLOONG64
++		c.LinkReg = linkRegLOONG64
++		c.hasGReg = true
++		c.unalignedOK = true
++		c.haveBswap64 = true
++		c.haveBswap32 = true
++		c.haveBswap16 = true
++		c.haveCondSelect = true
++	case "s390x":
++		c.PtrSize = 8
++		c.RegSize = 8
++		c.lowerBlock = rewriteBlockS390X
++		c.lowerValue = rewriteValueS390X
++		c.registers = registersS390X[:]
++		c.gpRegMask = gpRegMaskS390X
++		c.fpRegMask = fpRegMaskS390X
++		c.intParamRegs = paramIntRegS390X
++		c.floatParamRegs = paramFloatRegS390X
++		c.FPReg = framepointerRegS390X
++		c.LinkReg = linkRegS390X
++		c.hasGReg = true
++		c.BigEndian = true
++		c.unalignedOK = true
++		c.haveBswap64 = true
++		c.haveBswap32 = true
++		c.haveBswap16 = true // only for loads&stores, see ppc64 comment
++	case "mips":
++		c.BigEndian = true
++		fallthrough
++	case "mipsle":
++		c.PtrSize = 4
++		c.RegSize = 4
++		c.lowerBlock = rewriteBlockMIPS
++		c.lowerValue = rewriteValueMIPS
++		c.registers = registersMIPS[:]
++		c.gpRegMask = gpRegMaskMIPS
++		c.fpRegMask = fpRegMaskMIPS
++		c.specialRegMask = specialRegMaskMIPS
++		c.FPReg = framepointerRegMIPS
++		c.LinkReg = linkRegMIPS
++		c.hasGReg = true
++	case "riscv64":
++		c.PtrSize = 8
++		c.RegSize = 8
++		c.lowerBlock = rewriteBlockRISCV64
++		c.lowerValue = rewriteValueRISCV64
++		c.lateLowerBlock = rewriteBlockRISCV64latelower
++		c.lateLowerValue = rewriteValueRISCV64latelower
++		c.registers = registersRISCV64[:]
++		c.gpRegMask = gpRegMaskRISCV64
++		c.fpRegMask = fpRegMaskRISCV64
++		c.intParamRegs = paramIntRegRISCV64
++		c.floatParamRegs = paramFloatRegRISCV64
++		c.FPReg = framepointerRegRISCV64
++		c.hasGReg = true
++	case "wasm":
++		c.PtrSize = 8
++		c.RegSize = 8
++		c.lowerBlock = rewriteBlockWasm
++		c.lowerValue = rewriteValueWasm
++		c.registers = registersWasm[:]
++		c.gpRegMask = gpRegMaskWasm
++		c.fpRegMask = fpRegMaskWasm
++		c.fp32RegMask = fp32RegMaskWasm
++		c.fp64RegMask = fp64RegMaskWasm
++		c.simdRegMask = simdRegMaskWasm
++		c.FPReg = framepointerRegWasm
++		c.LinkReg = linkRegWasm
++		c.hasGReg = true
++		c.unalignedOK = true
++		c.haveCondSelect = true
++	default:
++		return false
++	}
++	return true
++}
+diff --git a/src/cmd/compile/internal/ssa/config_ports_nonos.go b/src/cmd/compile/internal/ssa/config_ports_nonos.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/compile/internal/ssa/config_ports_nonos.go
+@@ -0,0 +1,15 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build nonos
++
++package ssa
++
++// configPort knows no machine: a compiler built for nonos compiles for
++// nonos/amd64 and nonos/arm64 alone, which NewConfig sets up itself, so
++// the rewrite rules and registers of the other machines are left out of
++// it and the image fits the bound NONOS puts on the image of a child.
++func configPort(c *Config, arch string) bool {
++	return false
++}
+diff --git a/src/cmd/compile/main.go b/src/cmd/compile/main.go
+--- a/src/cmd/compile/main.go
++++ b/src/cmd/compile/main.go
+@@ -5,43 +5,14 @@
+ package main
+ 
+ import (
+-	"cmd/compile/internal/amd64"
+-	"cmd/compile/internal/arm"
+-	"cmd/compile/internal/arm64"
+ 	"cmd/compile/internal/base"
+ 	"cmd/compile/internal/gc"
+-	"cmd/compile/internal/loong64"
+-	"cmd/compile/internal/mips"
+-	"cmd/compile/internal/mips64"
+-	"cmd/compile/internal/ppc64"
+-	"cmd/compile/internal/riscv64"
+-	"cmd/compile/internal/s390x"
+-	"cmd/compile/internal/ssagen"
+-	"cmd/compile/internal/wasm"
+-	"cmd/compile/internal/x86"
+ 	"fmt"
+ 	"internal/buildcfg"
+ 	"log"
+ 	"os"
+ )
+ 
+-var archInits = map[string]func(*ssagen.ArchInfo){
+-	"386":      x86.Init,
+-	"amd64":    amd64.Init,
+-	"arm":      arm.Init,
+-	"arm64":    arm64.Init,
+-	"loong64":  loong64.Init,
+-	"mips":     mips.Init,
+-	"mipsle":   mips.Init,
+-	"mips64":   mips64.Init,
+-	"mips64le": mips64.Init,
+-	"ppc64":    ppc64.Init,
+-	"ppc64le":  ppc64.Init,
+-	"riscv64":  riscv64.Init,
+-	"s390x":    s390x.Init,
+-	"wasm":     wasm.Init,
+-}
+-
+ func main() {
+ 	// disable timestamps for reproducible output
+ 	log.SetFlags(0)
+diff --git a/src/cmd/link/archinit.go b/src/cmd/link/archinit.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/link/archinit.go
+@@ -0,0 +1,57 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build !nonos
++
++package main
++
++import (
++	"cmd/internal/sys"
++	"cmd/link/internal/amd64"
++	"cmd/link/internal/arm"
++	"cmd/link/internal/arm64"
++	"cmd/link/internal/ld"
++	"cmd/link/internal/loong64"
++	"cmd/link/internal/mips"
++	"cmd/link/internal/mips64"
++	"cmd/link/internal/ppc64"
++	"cmd/link/internal/riscv64"
++	"cmd/link/internal/s390x"
++	"cmd/link/internal/wasm"
++	"cmd/link/internal/x86"
++)
++
++// archInit runs the Init of the architecture package for goarch and
++// reports whether there is one.
++func archInit(goarch string) (*sys.Arch, ld.Arch, bool) {
++	var arch *sys.Arch
++	var theArch ld.Arch
++	switch goarch {
++	default:
++		return nil, theArch, false
++	case "386":
++		arch, theArch = x86.Init()
++	case "amd64":
++		arch, theArch = amd64.Init()
++	case "arm":
++		arch, theArch = arm.Init()
++	case "arm64":
++		arch, theArch = arm64.Init()
++	case "loong64":
++		arch, theArch = loong64.Init()
++	case "mips", "mipsle":
++		arch, theArch = mips.Init()
++	case "mips64", "mips64le":
++		arch, theArch = mips64.Init()
++	case "ppc64", "ppc64le":
++		arch, theArch = ppc64.Init()
++	case "riscv64":
++		arch, theArch = riscv64.Init()
++	case "s390x":
++		arch, theArch = s390x.Init()
++	case "wasm":
++		arch, theArch = wasm.Init()
++	}
++	return arch, theArch, true
++}
+diff --git a/src/cmd/link/archinit_nonos.go b/src/cmd/link/archinit_nonos.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/link/archinit_nonos.go
+@@ -0,0 +1,29 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build nonos
++
++package main
++
++import (
++	"cmd/internal/sys"
++	"cmd/link/internal/amd64"
++	"cmd/link/internal/arm64"
++	"cmd/link/internal/ld"
++)
++
++// archInit of a linker built for nonos knows amd64 and arm64 alone, the
++// two machines of NONOS; the other back ends are left out of its image.
++func archInit(goarch string) (*sys.Arch, ld.Arch, bool) {
++	switch goarch {
++	case "amd64":
++		arch, theArch := amd64.Init()
++		return arch, theArch, true
++	case "arm64":
++		arch, theArch := arm64.Init()
++		return arch, theArch, true
++	}
++	var theArch ld.Arch
++	return nil, theArch, false
++}
+diff --git a/src/cmd/link/main.go b/src/cmd/link/main.go
+--- a/src/cmd/link/main.go
++++ b/src/cmd/link/main.go
+@@ -5,19 +5,7 @@
+ package main
+ 
+ import (
+-	"cmd/internal/sys"
+-	"cmd/link/internal/amd64"
+-	"cmd/link/internal/arm"
+-	"cmd/link/internal/arm64"
+ 	"cmd/link/internal/ld"
+-	"cmd/link/internal/loong64"
+-	"cmd/link/internal/mips"
+-	"cmd/link/internal/mips64"
+-	"cmd/link/internal/ppc64"
+-	"cmd/link/internal/riscv64"
+-	"cmd/link/internal/s390x"
+-	"cmd/link/internal/wasm"
+-	"cmd/link/internal/x86"
+ 	"fmt"
+ 	"internal/buildcfg"
+ 	"os"
+@@ -38,36 +26,11 @@ import (
+ // via the ld.Arch.Archinit function.
+ 
+ func main() {
+-	var arch *sys.Arch
+-	var theArch ld.Arch
+-
+ 	buildcfg.Check()
+-	switch buildcfg.GOARCH {
+-	default:
++	arch, theArch, ok := archInit(buildcfg.GOARCH)
++	if !ok {
+ 		fmt.Fprintf(os.Stderr, "link: unknown architecture %q\n", buildcfg.GOARCH)
+ 		os.Exit(2)
+-	case "386":
+-		arch, theArch = x86.Init()
+-	case "amd64":
+-		arch, theArch = amd64.Init()
+-	case "arm":
+-		arch, theArch = arm.Init()
+-	case "arm64":
+-		arch, theArch = arm64.Init()
+-	case "loong64":
+-		arch, theArch = loong64.Init()
+-	case "mips", "mipsle":
+-		arch, theArch = mips.Init()
+-	case "mips64", "mips64le":
+-		arch, theArch = mips64.Init()
+-	case "ppc64", "ppc64le":
+-		arch, theArch = ppc64.Init()
+-	case "riscv64":
+-		arch, theArch = riscv64.Init()
+-	case "s390x":
+-		arch, theArch = s390x.Init()
+-	case "wasm":
+-		arch, theArch = wasm.Init()
+ 	}
+ 	ld.Main(arch, theArch)
+ }

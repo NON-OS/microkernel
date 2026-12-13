@@ -32,6 +32,7 @@ In `patches/`, applied in order to the source of the release tarball:
 | 0020 | `cmd`: the go tool, compiler, assembler and linker build for nonos; a tool is `<name>.elf`, long arguments go in a response file, telemetry is off |
 | 0021 | `syscall.Flock` over the file service, and `cmd/go` file locks built on it |
 | 0022 | `syscall`: a rename replaces an existing file, `UtimesNano` sets file times and refuses a time the store cannot keep, a stat carries the access time, and `os.Root.Chtimes` makes the same call |
+| 0023 | `cmd/compile`, `cmd/link`: built for nonos, each carries the amd64 and arm64 back ends alone; any other `GOARCH` is an unknown architecture |
 
 ## Build
 
@@ -100,18 +101,24 @@ does not read the instructions of an amd64 image.
 | Image | nonos/amd64, bytes | nonos/arm64, bytes |
 |---|---|---|
 | `go.elf` | 17 428 772 | 15 991 076 |
-| `compile.elf` | 29 815 076 | 27 984 164 |
+| `compile.elf` | 26 534 180 | 24 903 972 |
 | `asm.elf` | 5 759 268 | 5 570 852 |
-| `link.elf` | 7 549 220 | 7 012 644 |
+| `link.elf` | 6 234 404 | 5 898 532 |
 
-With the standard library sources the layout is 106 MiB for amd64 and
-102 MiB for arm64. On arm64 each image holds 7 SVC words, the 7 the two
+Patch 0023 takes the back ends of the other machines out of the compiler
+and the linker: before it `compile.elf` was 29 815 076 and 27 984 164
+bytes, `link.elf` 7 549 220 and 7 012 644. What is left of the amd64
+compiler is mostly its own code and the tables the Go runtime reads: 11.9
+MB of text, 7.7 MB of function tables and 2.8 MB of relative relocations,
+24 bytes each, where before the patch they were 13.8, 8.8 and 3.0 MB. With the standard library sources the
+layout is 102 MiB for amd64 and 98 MiB for arm64. On arm64 each image holds 7 SVC words, the 7 the two
 files of the port hold.
 
 `MkProcSpawn` takes no image over 16 MiB
 ([`bounds.rs:27`](../../src/syscall/microkernel/capsule_load/bounds.rs#L27 "ELF_MAX")).
-`compile.elf` is over it on both machines and `go.elf` on amd64, with no
-symbol table and no DWARF left to drop. No kernel at this commit starts the
+`compile.elf` is over it on both machines, by 9.3 MiB on amd64 with two
+back ends left, and `go.elf` on amd64, with no symbol table and no DWARF
+left to drop. No kernel at this commit starts the
 Go compiler, so `go build` has not run on a booted NONOS;
 [the proposal](../../docs/proposals/go-build-on-a-booted-image.md) lists
 what a booted run needs.
@@ -160,7 +167,9 @@ check.
 under ptrace and is answered from `abi/syscalls.toml`, by the host for
 memory, futexes and threads and by the probe for the clocks, the arguments,
 child processes and the file service, over a directory that stands for the
-store. It runs `go version`, then `go build` of `test/hello` (a module of
+store. It runs `go version`, then `compile.elf` and `link.elf` with
+`GOARCH=riscv64`, which each must refuse as an unknown architecture (patch
+0023), then `go build` of `test/hello` (a module of
 two packages, `GOFLAGS=-mod=mod`, `GOPROXY=off`) once under the kernel
 spawn bound and once with it lifted, then the program that build wrote. The
 standard library comes from a cache the build machine fills first. The
@@ -212,13 +221,13 @@ The standard library test totals come from `test-std.sh`, which boots one
 image per batch, and are not taken on that container.
 
 On a container of the same class, host Go 1.24.7, with patches 0001 to
-0022, under the probe and on no booted kernel:
+0023, under the probe and on no booted kernel:
 
 | What | Command | Result |
 |---|---|---|
 | the Go tools | `userland/nonos_go/build-tools.sh $OUT` | eight images, each passes the check; sizes in the table above |
 | `go version`, `go build`, the program | `userland/nonos_go/test/probe.sh $OUT $OUT/tools $WORK` | the seven expected lines, nothing unanswered; under the spawn bound the build ends at `compile.elf` with EINVAL; with the bound lifted it starts 6 tools, takes 4 file locks and writes a `hello.elf` of 2 515 367 bytes. The store reached 4654 names of 8192, 19 of them made by one process in this build, and 2.6 MB in client files |
-| the same build with an empty cache | `PROBE_COLD=1 userland/nonos_go/test/probe.sh $OUT $OUT/tools $WORK` | the probed tools build the 59 standard library packages too: 115 tools started, nothing unanswered, and a `hello.elf` equal byte for byte to the one above. The go tool made 452 names of the 2048 one process may, the store reached 4677 names of 8192, 63.5 MB of the 160 MiB in client files, and 15 open handles |
+| the same build with an empty cache | `PROBE_COLD=1 userland/nonos_go/test/probe.sh $OUT $OUT/tools $WORK` | the probed tools build the 59 standard library packages too: nothing unanswered, and a `hello.elf` equal byte for byte to the one above. One process made at most 572 names of the 2048 it may, the store reached 4677 names of 8192, 63.8 MB of the 160 MiB in client files. The open handles stay far under the 1024 bound, between 15 and 20 in the runs so far: with `-p 2` that count follows the order of the parallel build and changes from run to run |
 | `syscall` Flock and UtimesNano tests, `os` rename and file time tests with TestRootChtimes | each test binary under `tools/nonos_go_probe` | 6 of 6 and 11 of 11 pass |
 
 ## License
