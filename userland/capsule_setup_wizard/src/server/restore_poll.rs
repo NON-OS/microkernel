@@ -26,17 +26,20 @@ pub fn poll(ctx: &mut Context) -> bool {
             ctx.local_pending = true;
             false
         }
-        Restore::Known(was) => {
-            ctx.local_pending = false;
-            ctx.local_was = was;
-            if was {
-                super::say::say(b"[SETUP] consent restored from an earlier boot\n");
-            }
-            /* Past the step that asks, what the person chose stands. */
-            if was && ctx.navigation.may_restore_software() {
-                ctx.local_sel = 1;
-            }
-            was
-        }
+        Restore::Refused => poll_known(ctx, false),
+        Restore::Known(was) => poll_known(ctx, was),
     }
+}
+
+fn poll_known(ctx: &mut Context, was: bool) -> bool {
+    ctx.local_pending = false;
+    ctx.local_was = was;
+    if was {
+        super::say::say(b"[SETUP] consent restored from an earlier boot\n");
+    }
+    /* Past the step that asks, what the person chose stands. */
+    if was && ctx.navigation.may_restore_software() {
+        ctx.local_sel = 1;
+    }
+    was
 }

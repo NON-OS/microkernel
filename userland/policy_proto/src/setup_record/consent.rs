@@ -29,3 +29,11 @@ pub fn consent_token(raw: &[u8]) -> Option<[u8; CONSENT_LEN]> {
     let token = <[u8; CONSENT_LEN]>::try_from(raw).ok()?;
     (token != [0u8; CONSENT_LEN]).then_some(token)
 }
+
+/// Whether setup asks again on a boot that kept its answers: a token is on
+/// disk and the kernel refused it. A changed machine does that (firmware, the
+/// boot media, a new TPM), and so does a token planted by a hand on the disk.
+/// Either way a person decides again; the token itself grants nothing here.
+pub fn asks_again(raw: &[u8], restored: bool) -> bool {
+    consent_token(raw).is_some() && !restored
+}

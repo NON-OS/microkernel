@@ -13,13 +13,16 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The consent to run what a machine installs, given in setup on the boot
 //! What the review screen does with the consent to run what the machine
 //! installs. Install holds the token for the installer, a consent given on
 //! an earlier boot as well, so the installed disk runs what setup said it
-//! would. Amnesic grants for this boot alone and writes nothing.
+//! would. Amnesic grants for this boot alone and writes nothing. A boot
+//! that kept its answers, and a token the kernel refuses, asks again.
 
+use nonos_policy_proto::setup_record::asks_again;
+use setup_screen_proofs::consent::again::decide;
 use setup_screen_proofs::consent::apply::{act, Act};
+use setup_screen_proofs::server::step::Outcome;
 
 #[test]
 fn install_holds_the_token_for_the_installer() {
@@ -43,4 +46,21 @@ fn a_withdrawal_is_kept_whatever_the_mode() {
 fn no_consent_given_does_nothing() {
     assert_eq!(act(false, false, true), Act::Nothing);
     assert_eq!(act(false, false, false), Act::Nothing);
+}
+
+#[test]
+fn a_refused_token_asks_again_and_nothing_else_does() {
+    let token = [7u8; 32];
+    assert!(asks_again(&token, false), "kept, and refused here");
+    assert!(!asks_again(&token, true), "restored: nothing to ask");
+    assert!(!asks_again(&[0u8; 32], false), "a withdrawal asks nothing");
+    assert!(!asks_again(&token[..31], false), "not a token");
+}
+
+#[test]
+fn only_enter_on_also_grants_again() {
+    assert_eq!(decide(&Outcome::Advance, 1), Some(true));
+    assert_eq!(decide(&Outcome::Advance, 0), Some(false), "the row it opens on");
+    assert_eq!(decide(&Outcome::Back, 1), Some(false), "Esc grants nothing");
+    assert_eq!(decide(&Outcome::Stay, 1), None, "arrows keep the screen");
 }

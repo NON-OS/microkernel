@@ -18,7 +18,7 @@
 
 use nonos_app_skeleton::clients::vfs;
 use nonos_libc::{mk_getpid, mk_local_restore};
-use nonos_policy_proto::setup_record::{consent_token, CONSENT_LEN, CONSENT_PATH};
+use nonos_policy_proto::setup_record::{asks_again, consent_token, CONSENT_LEN, CONSENT_PATH};
 
 /// What the disk says about an earlier decision.
 pub enum Restore {
@@ -26,6 +26,9 @@ pub enum Restore {
     Known(bool),
     /// vfs has not finished loading the disk, so no token yet proves nothing.
     NotYet,
+    /// A token was kept and the kernel refused it: the machine changed since,
+    /// or the token was not made here. Setup asks again rather than grant.
+    Refused,
 }
 
 /// Settled is read before the file: if staging ends between the two, the
@@ -42,5 +45,9 @@ pub fn restore() -> Restore {
     let Some(token) = consent_token(&raw) else {
         return Restore::Known(false);
     };
-    Restore::Known(mk_local_restore(&token) == 0)
+    let restored = mk_local_restore(&token) == 0;
+    if asks_again(&raw, restored) {
+        return Restore::Refused;
+    }
+    Restore::Known(restored)
 }
