@@ -55,6 +55,11 @@ mod spawn_kill_tests;
 #[cfg(test)]
 mod local_build;
 
+// The start a tool makes: the root of its child, the two steps around the
+// copies, the line, and where the kernel asks them.
+#[cfg(test)]
+mod tool_route;
+
 // The authority cells, epoch, mint and reissue of `process::caps`: what a
 // grant, revoke or thread join writes and what the syscall gate reads.
 #[cfg(test)]

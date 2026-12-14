@@ -19,7 +19,7 @@
 //! carries is ENOENT, as a name no pack carries, never found elsewhere.
 //! Each refusal is its Linux errno.
 
-use super::named_fixture::{admitted, packs, tree, word};
+use super::named_fixture::{admitted, ask, packs, tree, word};
 use crate::security::local_build::named_pack::image_in;
 use crate::security::local_build::named_rule::{decide, Refusal, GRANTED_ROUTE};
 use crate::syscall::microkernel::errnos::{ERRNO_INVAL, ERRNO_NOENT, ERRNO_PERM};
@@ -28,25 +28,15 @@ use crate::syscall::microkernel::errnos::{ERRNO_INVAL, ERRNO_NOENT, ERRNO_PERM};
 fn cc_test_and_rustc_test_asking_compile_are_not_found() {
     let packs = packs();
     for name in ["compile", "asm", "link"] {
-        let cc = decide(
-            GRANTED_ROUTE,
-            &admitted("cc-test"),
-            word(name.as_bytes()),
-            name.as_bytes(),
-            &packs,
-        );
-        assert_eq!(cc, Err(Refusal::NoEnt), "cc-test asking {name}");
-        let rustc = decide(
-            GRANTED_ROUTE,
-            &admitted("rustc-test"),
-            word(name.as_bytes()),
-            name.as_bytes(),
-            &packs,
-        );
-        assert_eq!(rustc, Err(Refusal::NoEnt), "rustc-test asking {name}");
+        for tool in ["cc-test", "rustc-test"] {
+            let (w, a) = (word(name.as_bytes()), ask(tool, name.as_bytes()));
+            let got = decide(GRANTED_ROUTE, &admitted(tool), w, a, &packs);
+            assert_eq!(got, Err(Refusal::NoEnt), "{tool} asking {name}");
+        }
     }
+    let go = ask("go-test", b"lld");
     assert_eq!(
-        decide(GRANTED_ROUTE, &admitted("go-test"), word(b"lld"), b"lld", &packs),
+        decide(GRANTED_ROUTE, &admitted("go-test"), word(b"lld"), go, &packs),
         Err(Refusal::NoEnt)
     );
 }
@@ -66,8 +56,9 @@ fn a_name_is_matched_whole() {
     let packs = packs();
     let go = admitted("go-test");
     for name in [&b"compile\0"[..], b"compile.elf", b"pkg/tool/compile", b"Compile", b"comp"] {
+        let a = ask("go-test", name);
         assert_eq!(
-            decide(GRANTED_ROUTE, &go, word(name), name, &packs),
+            decide(GRANTED_ROUTE, &go, word(name), a, &packs),
             Err(Refusal::NoEnt),
             "{name:?}"
         );

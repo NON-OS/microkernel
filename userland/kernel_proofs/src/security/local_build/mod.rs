@@ -16,7 +16,9 @@
 
 //! The start rule (src/security/local_build/start_rule.rs), the named start
 //! of a tool image after it (named_rule.rs), its form word (named_word.rs)
-//! and its packs (named_pack.rs), the kind of a
+//! and its packs (named_pack.rs), the root of a child a tool starts
+//! (child_root.rs) and the two steps of the tool form around the copies
+//! (tool_admit.rs, tool_again.rs), the kind of a
 //! LocalSign holder (holder_kind.rs), the mask of the install words
 //! (sign_mask.rs) and the reader of a file root the rule
 //! is asked with (src/process/core/pcb_hold.rs), as the kernel
@@ -25,6 +27,8 @@
 //! path too. Mounted outside the test build so the Kani harnesses reach
 //! them; the host tests are in process/local_build.
 
+#[path = "../../../../../src/security/local_build/child_root.rs"]
+pub mod child_root;
 #[path = "../../../../../src/security/local_build/holder_kind.rs"]
 pub mod holder_kind;
 #[path = "../../../../../src/security/local_build/named_pack.rs"]
@@ -39,6 +43,11 @@ pub mod pcb_hold;
 pub mod sign_mask;
 #[path = "../../../../../src/security/local_build/start_rule.rs"]
 pub mod start_rule;
+#[path = "../../../../../src/security/local_build/tool_admit.rs"]
+pub mod tool_admit;
+#[path = "../../../../../src/security/local_build/tool_again.rs"]
+pub mod tool_again;
+pub use super::local_build_rules::rules;
 pub use super::local_build_tools::tool_trees;
 
 #[cfg(kani)]

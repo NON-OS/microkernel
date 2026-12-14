@@ -107,13 +107,13 @@ with `CAPSULE_DEV_ONLY := 1`.
 
 ## Next units
 
-- G2, built: [`named_rule.rs`](../src/security/local_build/named_rule.rs#L93 "pub fn decide"),
+- G2, built: [`named_rule.rs`](../src/security/local_build/named_rule.rs#L117 "pub fn decide"),
   the pure rule of C1, keyed by the `ToolTree` of the caller, one pack to a tree
   ([`image_in`](../src/security/local_build/named_pack.rs#L60 "pub fn image_in")), its own bit
-  ([`NAMED_FORM`](../src/security/local_build/named_word.rs#L24 "pub const NAMED_FORM"));
-  EPERM to every caller on the one route a kernel build can name
-  ([`ROUTE`](../src/security/local_build/named_rule.rs#L42 "pub const ROUTE")), until unit 8
-  ([`GRANTED`](../src/security/local_build/named_rule.rs#L31 "pub const GRANTED")), as `TOOL_FORM` is.
+  ([`NAMED_FORM`](../src/security/local_build/named_word.rs#L24 "pub const NAMED_FORM")); the root of the child
+  held by the rule of the tool form between the word and the name ([`named_rule.rs:122`](../src/security/local_build/named_rule.rs#L122 "child_root"));
+  EPERM to every caller on the one route a kernel build can name ([`ROUTE`](../src/security/local_build/named_rule.rs#L49 "pub const ROUTE")),
+  until G4 grants it ([`GRANTED`](../src/security/local_build/named_rule.rs#L38 "pub const GRANTED")).
   No call site reads it, only a kernel built with go-test carries a pack, and `MkProcSpawn` answers
   the named bit EPERM before its routes
   ([`form.rs:67`](../src/syscall/microkernel/proc_spawn/form.rs#L67 "routes_word")).

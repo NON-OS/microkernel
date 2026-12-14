@@ -26,6 +26,7 @@
 
 #[cfg(feature = "nonos-dev-attest")]
 pub mod admitted;
+pub mod child_root;
 mod consent;
 mod error;
 pub mod holder_kind;
@@ -42,6 +43,8 @@ mod sign;
 pub mod sign_mask;
 pub mod start_check;
 pub mod start_rule;
+pub mod tool_admit;
+pub mod tool_again;
 pub mod tool_peers;
 pub mod tool_trees;
 mod trailer;
