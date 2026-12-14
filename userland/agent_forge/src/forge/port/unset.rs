@@ -22,11 +22,16 @@
 //! is named, and the attribute asked for where the server is made. A set
 //! on `self` in a class that is no server counts for nothing: the same
 //! project, attempt six of a later run, kept next_id on a NotesServer
-//! wrapper that made the TCPServer, and was told nothing. The files of
+//! wrapper that made the TCPServer, and was told nothing. Nor does a set
+//! on a name bound to the handler class: 45-message-board, attempt four,
+//! wrote `server = MessageHandler` and `server.messages = []`. The files of
 //! the coder are read as text, never run.
+
+mod kept;
 
 use super::unended::written;
 use crate::tree::Change;
+use kept::{aliased, sets, wrapper};
 
 const MARK: &str = " object has no attribute '";
 
@@ -35,29 +40,6 @@ fn traced(line: &str) -> Option<(&str, usize)> {
     let (path, rest) = line.trim().strip_prefix("File \"")?.split_once("\", line ")?;
     let (n, _) = rest.split_once(", in ")?;
     Some((path, n.parse().ok()?))
-}
-
-/// Whether a line of code sets `name`, on an object or as a name of its own.
-fn sets(code: &str, name: &str) -> bool {
-    let code = code.trim();
-    let set =
-        |rest: &str| rest.starts_with(" = ") || rest.starts_with(": ") || rest.starts_with("=");
-    code.match_indices(name).any(|(at, _)| {
-        let before = &code[..at];
-        let rest = &code[at + name.len()..];
-        (before.is_empty() || before.ends_with('.')) && set(rest) && !rest.starts_with("==")
-    })
-}
-
-/// The class, when the first line of `text` that sets `name` sets it on
-/// `self` in a class with no server among its bases.
-fn wrapper(text: &str, name: &str) -> Option<String> {
-    let lines: Vec<&str> = text.lines().collect();
-    let k = lines.iter().position(|l| sets(l, name))?;
-    lines[k].trim().starts_with(&format!("self.{name}")).then_some(())?;
-    let class = lines[..k].iter().rev().find_map(|l| l.strip_prefix("class "))?;
-    let (class, bases) = class.split_once('(').unwrap_or((class.trim_end_matches(':'), ""));
-    (!bases.contains("Server")).then(|| class.trim().to_string())
 }
 
 /// For each attribute the report says a server lacks, read at a line of a
@@ -80,19 +62,31 @@ pub fn unset(changes: &[Change], report: &str) -> String {
             .map(|t| String::from_utf8_lossy(t).into())
             .collect();
         let wrapper = texts.iter().find_map(|t| wrapper(t, name));
-        if wrapper.is_none() && texts.iter().any(|t| t.lines().any(|l| sets(l, name))) {
-            continue;
-        }
-        let why = match wrapper {
-            Some(class) => format!(
-                "the attempt sets self.{name} on {class}, a class of its own, not on the \
-                 server, and self.server in a handler is the server socketserver made"
+        let alias = texts.iter().find_map(|t| aliased(t, name));
+        let set = texts.iter().any(|t| t.lines().any(|l| sets(l, name)));
+        let made = format!("Set server.{name} = ... once where the server is made");
+        let (why, how) = match (wrapper, alias) {
+            (Some(class), _) => (
+                format!(
+                    "the attempt sets self.{name} on {class}, a class of its own, not on \
+                     the server, and self.server in a handler is the server socketserver made"
+                ),
+                made,
             ),
-            None => format!("no line the attempt wrote sets {name}, so the server has none"),
+            (None, Some((var, class))) => (
+                format!(
+                    "the attempt sets {var}.{name}, and {var} is {class}, the class of the \
+                     handler, not the server socketserver made, which self.server is"
+                ),
+                format!("Set httpd.{name} = ... on what the server call returns, once it is made"),
+            ),
+            (None, None) if set => continue,
+            (None, None) => {
+                (format!("no line the attempt wrote sets {name}, so the server has none"), made)
+            }
         };
         let note = format!(
-            "\n{}, line {n}, reads `{code}`, and {why}. Set server.{name} = ... once where the \
-             server is made, before it serves.\n",
+            "\n{}, line {n}, reads `{code}`, and {why}. {how}, before it serves.\n",
             c.path
         );
         if !out.contains(&note) {
