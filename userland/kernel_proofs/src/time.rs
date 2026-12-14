@@ -15,8 +15,22 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // Clock shim: token expiry consults `crate::time::timestamp_millis`. The
-// authorization proofs use non-expiring tokens, so the value is fixed; the
-// expiry branch is proven separately with explicit timestamps.
+// authorization proofs use non-expiring tokens, so the value is 0; the
+// expiry branch is proven separately with explicit timestamps. A test that
+// runs a kernel clock reader sets its own thread clock with `set_millis`.
+#[cfg(test)]
+thread_local! {
+    static NOW_MS: core::cell::Cell<u64> = const { core::cell::Cell::new(0) };
+}
+
+#[cfg(test)]
+pub fn set_millis(ms: u64) {
+    NOW_MS.with(|n| n.set(ms));
+}
+
 pub fn timestamp_millis() -> u64 {
+    #[cfg(test)]
+    return NOW_MS.with(core::cell::Cell::get);
+    #[cfg(not(test))]
     0
 }
