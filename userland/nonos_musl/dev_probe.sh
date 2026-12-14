@@ -3,7 +3,8 @@
 # probe page), made by build.sh after libc.a: the object
 # OUT/dev/nonos_dev_probe.o and its header beside it, outside the sysroot
 # and never in libc.a, for cc-test alone. Compiled with the flags of libc.a
-# and -fno-stack-protector -ffunction-sections. It fails when libc.a
+# and -fno-stack-protector -ffunction-sections -ffreestanding, which leaves
+# no unwind table, so no relocation of one. It fails when libc.a
 # defines either probe name, or the object any symbol but the two.
 #
 #   userland/nonos_musl/dev_probe.sh OUT CC CFLAGS
