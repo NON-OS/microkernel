@@ -34,9 +34,9 @@ pub(crate) fn publisher_gate(
         return Err(SpawnError::EndpointCollision);
     }
     /*
-     * A publisher capsule runs only with a v4 trailer that verifies, path and
-     * STARK, under the vendor root or a root the person enrolled: the same gate,
-     * which refuses a capsule that carries none.
+     * A publisher capsule runs only with a trailer that verifies under the
+     * vendor root or a root the person enrolled: a v5 path bound to its slot in
+     * a release (path.rs). The same gate refuses a capsule that carries none.
      */
     super::attest_gate::attest_gate(spec, attest_caps, measured)
 }
