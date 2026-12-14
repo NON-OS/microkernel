@@ -17,7 +17,7 @@
 //! saying nothing when its fault is not there.
 
 use super::{
-    blank, bodiless, bound, paged, parts, queried, routed, shaped, shared, status, stream,
+    blank, bodiless, bound, handed, paged, parts, queried, routed, shaped, shared, status, stream,
 };
 use crate::tree::Change;
 
@@ -27,13 +27,24 @@ use crate::tree::Change;
 /// socket whose every recv is one message, a 404 a client raises as
 /// HTTPError, a request JSON parsed into no object, a request sent with
 /// no body, data kept in the class of a handler, which every server
-/// shares, and an empty line read as the end of the stream.
+/// shares, an empty line read as the end of the stream, and a handler
+/// handed its server a second time.
 pub fn served(changes: &[Change], report: &str) -> String {
     let (page, bind) = (paged::paged(changes, report), bound::bound(changes, report));
     let (query, split) = (queried::queried(changes, report), parts::parts(changes, report));
     let (lines, found) = (stream::stream(changes, report), status::status(changes, report));
     let (shape, empty) = (shaped::shaped(changes, report), bodiless::bodiless(changes, report));
     let (routes, kept) = (routed::routed(changes, report), shared::shared(changes, report));
-    let ended = blank::blank(changes, report);
-    page + &bind + &query + &routes + &split + &lines + &found + &shape + &empty + &kept + &ended
+    let (ended, twice) = (blank::blank(changes, report), handed::handed(changes, report));
+    page + &bind
+        + &query
+        + &routes
+        + &split
+        + &lines
+        + &found
+        + &shape
+        + &empty
+        + &kept
+        + &ended
+        + &twice
 }
