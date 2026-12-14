@@ -22,6 +22,7 @@ mod bodiless_tests;
 mod boolean_tests;
 mod caught_tests;
 mod closed_tests;
+mod coded_tests;
 mod cut_tests;
 mod handed_tests;
 mod joined_tests;
