@@ -34,8 +34,8 @@ refused: <name>`), and 2 when a file cannot be used. It checks, in order:
 11. `launcher`: a launcher the receipt names is one of the capsules the entries list.
 
 Then the release verdict, apart from verification, as nsh_attest gives it: `kind release`
-when PCR 14 records at least one capsule and every one was admitted on its STARK proof
-under the root of the vendor; otherwise `kind not a release: 28 path-only capsules` (each kind a
+when PCR 14 records at least one capsule and every one was admitted under the root of the vendor
+(kind 1, in a release a v5 path bound to its slot); otherwise `kind not a release: 28 path-only capsules` (each kind a
 release does not admit, with how many), or `PCR 14 records no capsule`. A development
 image admits every capsule by its path alone, so its receipts verify and are not from a
 release. With `--release` such a receipt exits 1; without it, 0.
