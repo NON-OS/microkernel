@@ -27,7 +27,10 @@ fn an_honest_receipt_for_this_elf_is_admitted() {
     let b = common::bundle(4);
     let elf = common::blake3(common::attachments().elf.as_ref().unwrap());
     let id = Chain::decode(&b).unwrap().id();
-    assert_eq!(admit(&b, &elf), Ok(Admitted { receipt_id: id, kind: 4, extra_axioms: 0 }));
+    let trailer_digest = nonos_hash::sha256(common::attachments().trailer.as_ref().unwrap());
+    let want =
+        Admitted { receipt_id: id, kind: 4, extra_axioms: 0, trailer_digest, publisher: None };
+    assert_eq!(admit(&b, &elf), Ok(want), "a machine document binds no developer key");
 }
 
 #[test]

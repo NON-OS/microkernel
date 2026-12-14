@@ -110,7 +110,7 @@ outcome = [
 [links.quote]
 kind = 7
 fields = [
-  {name = "document", type = "u8[len]", format = "NONOSATT v5, challenge = L6"},
+  {name = "document", type = "u8[len]", format = "NONOSATT v6, challenge = L6; or NONOSPUB v1, head = L6 (adr/0003-publish-time-quote.md)"},
 ]
 
 # Link 3 recipe_digest = BLAKE3(chain.recipe | argv | env): the program

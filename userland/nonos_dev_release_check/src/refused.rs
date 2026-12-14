@@ -33,6 +33,11 @@ pub enum Refused {
     ReceiptStep { link: Link, field: &'static str, why: Why },
     /// Check 4: Every step passed, for another program than the package.
     ReceiptOtherElf,
+    /// Check 4: SHA-256 of the trailer is not the trailer digest of link 5.
+    ReceiptOtherTrailer,
+    /// Check 4: Link 7 is no publish document of the publisher key of the
+    /// listing: another key, or a machine document, which names none.
+    ReceiptOtherPublisher,
     /// Check 5: The capabilities are not phrases of the table in its order.
     Capabilities,
     /// Check 5: Anchor 2 is absent or zero: the release names no root.
@@ -51,7 +56,10 @@ impl Refused {
             Refused::Package => 1,
             Refused::Trailer => 2,
             Refused::NoReceiptNamed | Refused::ReceiptHash => 3,
-            Refused::ReceiptStep { .. } | Refused::ReceiptOtherElf => 4,
+            Refused::ReceiptStep { .. }
+            | Refused::ReceiptOtherElf
+            | Refused::ReceiptOtherTrailer
+            | Refused::ReceiptOtherPublisher => 4,
             Refused::Capabilities
             | Refused::NoRootNamed
             | Refused::NotAppSlot

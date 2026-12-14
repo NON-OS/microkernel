@@ -21,17 +21,25 @@
 
 use alloc::vec::Vec;
 
-use nonos_receipt::{Admission, Quote};
+use nonos_receipt::Receipt;
 use nsh_attest::consts::REPLAYED_PCRS;
 use nsh_attest::log::{replay, Admitted};
+use nsh_attest::publish::PUB_MAGIC;
 use nsh_attest::{steps, Doc, Refusal};
 
+use super::quote_publish::quote_publish;
 use crate::report::{Note, Status};
 use crate::why::Why;
 
 const PCR_CAPSULES: u8 = 14;
 
-pub fn quote(q: &Quote, adm: &Admission, head: &[u8; 32]) -> (Status, Vec<Note>) {
+/// Link 7 is read by its first eight bytes: a publish document (ADR 0003)
+/// on its own path, anything else as a machine document.
+pub fn quote(r: &Receipt, head: &[u8; 32]) -> (Status, Vec<Note>) {
+    if r.quote.document.starts_with(PUB_MAGIC) {
+        return quote_publish(r, head);
+    }
+    let (q, adm) = (&r.quote, &r.admission);
     let fail = |field, why| (Status::Fail { field, why }, Vec::new());
     let doc = match Doc::parse(&q.document) {
         Ok(d) => d,

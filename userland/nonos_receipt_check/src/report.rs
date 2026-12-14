@@ -51,6 +51,13 @@ pub enum Note {
     TrailerNotGiven,
     /// A program no longer running has no registry entry to compare.
     RegistryNotCompared,
+    /// Link 7 is a publish document that checks: the values of PCR 8 and
+    /// 9 it quotes. Every reader shows it as "quoted at publish, key not
+    /// certified": no certificate says a TPM holds the key.
+    QuotedAtPublish {
+        pcr8: [u8; 32],
+        pcr9: [u8; 32],
+    },
 }
 
 #[derive(Clone, PartialEq, Eq, Debug)]

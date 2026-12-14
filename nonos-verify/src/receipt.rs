@@ -22,9 +22,11 @@
 use std::fmt::Write;
 
 use nonos_receipt::split;
-use nonos_receipt_check::{check, Mode, Note, Report, Status, Why};
+use nonos_receipt_check::{check, Mode, Report, Status, Why};
 
-fn hex(b: &[u8]) -> String {
+use crate::receipt_note::note;
+
+pub(crate) fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
@@ -37,39 +39,6 @@ fn why(w: &Why) -> String {
         Why::NotPassed(i) => format!("sealed test {i} did not pass"),
         Why::Attest(r) => format!("refused by the attestation check: {r:?}"),
         Why::Unbound => "attached, but no link field binds it".into(),
-    }
-}
-
-fn kind(k: u8) -> &'static str {
-    match k {
-        1 => "kind 1, vendor",
-        2 => "kind 2, path only",
-        3 => "kind 3, developer root",
-        // Never "vendor": a local build is shown as what it is.
-        4 => "kind 4, local build",
-        _ => "an unknown kind",
-    }
-}
-
-fn note(n: &Note) -> String {
-    match n {
-        Note::NoTests => "no tests".into(),
-        Note::TestFilesNotGiven => "test files not given: the seal root is not recomputed".into(),
-        Note::SourceNotGiven => "source not given: the tree hash is not recomputed".into(),
-        Note::ElfNotGiven => "ELF not given: its digest is not recomputed".into(),
-        Note::InferencesNotGiven(n) => format!("{n} inference records not given"),
-        Note::ProofSourcesNotGiven => {
-            "Lean sources not given: lean_tree_hash not recomputed".into()
-        }
-        Note::ProofsNotRechecked => {
-            "proofs not re-checked: only their digests were compared".into()
-        }
-        Note::ExtraAxioms(n) => format!("{n} axioms beyond propext, Classical.choice, Quot.sound"),
-        Note::AdmissionKind(k) => format!("admitted as {}", kind(*k)),
-        Note::TrailerNotGiven => "trailer not given: its digest is not recomputed".into(),
-        Note::RegistryNotCompared => {
-            "registry entry not compared: the program may have ended".into()
-        }
     }
 }
 

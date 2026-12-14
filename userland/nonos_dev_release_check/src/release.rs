@@ -38,6 +38,9 @@ pub struct Release<'a> {
     pub proof_anchors: &'a [[u8; 32]],
     /// The required capabilities, in the phrases of the manifest table.
     pub capabilities: &'a [String],
+    /// The publisher key of the listing: the key the index names for the
+    /// entry and the publisher signature is verified under.
+    pub publisher: [u8; 32],
 }
 
 impl Release<'_> {

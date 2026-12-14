@@ -33,7 +33,11 @@ first `Refused`:
 4. The install gate of `nonos_receipt_check` admits the receipt for the
    package: every step of the receipt check passes, or the refusal carries
    the failed link, field and reason (`ReceiptStep`); a receipt of another
-   program is `ReceiptOtherElf`.
+   program is `ReceiptOtherElf`; SHA-256 of the trailer must be the trailer
+   digest of link 5 (`ReceiptOtherTrailer`); and link 7 must be a publish
+   document (ADR 0003) for the publisher key of the listing
+   (`ReceiptOtherPublisher`, also for a machine document, which names no
+   developer key).
 5. The trailer folds to the developer root, as the build made it and as
    the kernel folds a release at start: the phrases read as a build writes
    them, in table order and none twice (`Capabilities`); anchor 2 names
@@ -62,16 +66,17 @@ cargo test
 The release in every test is built through the code a build uses: the
 Rust template manifest, `nonos_dev_root::app_proof_of` for the trailer and
 root, and `nonos_dev_listing` for the release, with anchor 3 added. The
-receipt is encoded with `nonos_receipt`; its quote is a real NONOSATT v5
-document over its own L6, signed by the builders of `nsh_attest_proofs`
-(mounted by path) with their scratch test keys.
+receipt is the one `nonos dev build` writes (`build_shape` of
+`nonos_receipt`), quoted at publish by the `NONOSPUB` builder of
+`nsh_attest_proofs` (mounted by path) with its scratch test keys.
 
 - `tests/passes.rs`: the release passes and hands back exactly what the
   build made; the phrases read strictly; the slot, epoch and measurement
   are pinned to the kernel source.
 - `tests/refused.rs`: one byte of each artifact, a wrong or missing
-  receipt anchor, a receipt of another ELF, and a receipt with a failed
-  step, each at its check.
+  receipt anchor, a receipt of another ELF, a receipt with a failed step,
+  a machine document, a quote for another developer key and a quoted
+  receipt of another trailer, each at its check.
 - `tests/fold.rs`: a wrong or missing root anchor, a trailer for another
   root, other caps or a trailer for other caps, and a trailer at another
   slot.
@@ -79,6 +84,7 @@ document over its own L6, signed by the builders of `nsh_attest_proofs`
 
 ## Open
 
-`nonos dev build` writes no receipt yet, and `nonos_dev_listing` lists
-three anchors and refuses a fourth, so no published release names a
-receipt today: until both do, every release is refused at check 3.
+No caller yet: the store calls this check in unit 6 of ADR 0003. The
+receipt `nonos dev build` writes has an empty link 7 until the keyring
+quotes it at publish (unit 5), so until then a release is refused at check
+4, link 7, `document`.

@@ -20,9 +20,12 @@
 pub mod support;
 
 use nonos_dev_release_check::Refused;
+use nonos_hash::sha256;
 use nonos_receipt::Link;
 use nonos_receipt_check::Why;
-use support::{anchors, app, app_with, hash, receipt, refused, run, OTHER, PROGRAM, RECIPE};
+use support::{
+    anchors, app, app_with, hash, quoted, receipt, refused, run, OTHER, PROGRAM, RECIPE,
+};
 
 #[test]
 fn one_byte_of_each_artifact_is_refused_at_its_hash() {
@@ -73,4 +76,25 @@ fn a_receipt_with_a_failed_step_names_its_link_and_field() {
     });
     let step = run(&a).unwrap_err();
     assert!(matches!(step, Refused::ReceiptStep { link: Link::Quote, .. }), "{step:?}");
+}
+
+#[test]
+fn a_machine_document_names_no_publisher() {
+    let a = app_with(PROGRAM, |t| receipt::receipt(PROGRAM, RECIPE, t).encode().unwrap());
+    refused(&a, Refused::ReceiptOtherPublisher, 4);
+}
+
+#[test]
+fn a_quote_for_another_developer_key_is_refused() {
+    let a = app_with(PROGRAM, |t| quoted::quoted_build(PROGRAM, RECIPE, sha256(t), [0xB8; 32]));
+    refused(&a, Refused::ReceiptOtherPublisher, 4);
+}
+
+#[test]
+fn a_quoted_receipt_of_another_trailer_is_refused() {
+    // Signed with the software keys of the builders: a quote made anywhere
+    // over a receipt of another trailer never passes the release.
+    let a =
+        app_with(PROGRAM, |_| quoted::quoted_build(PROGRAM, RECIPE, [0x77; 32], quoted::PUBLISHER));
+    refused(&a, Refused::ReceiptOtherTrailer, 4);
 }

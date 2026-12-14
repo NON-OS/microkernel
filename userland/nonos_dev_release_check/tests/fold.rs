@@ -15,12 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The fold of check 5, each way it refuses: a wrong or missing root
 //! anchor, a trailer for another root, other caps or a trailer for other
-//! caps, and a trailer at another slot.
+//! caps, and a trailer at another slot, each listed again by the publisher
+//! with a receipt quoted for that trailer.
 
 pub mod support;
 
 use nonos_dev_release_check::Refused;
-use support::{anchors, app, hash, refused, OTHER, PROGRAM};
+use support::{anchors, app, refused, with_trailer, OTHER, PROGRAM};
 
 #[test]
 fn a_wrong_or_missing_root_anchor_is_refused() {
@@ -34,8 +35,7 @@ fn a_wrong_or_missing_root_anchor_is_refused() {
 #[test]
 fn a_trailer_for_another_root_is_refused() {
     let mut a = app(PROGRAM);
-    a.trailer = app(OTHER).trailer;
-    a.release.zk_trailer_hash = hash(&a.trailer);
+    with_trailer(&mut a, app(OTHER).trailer);
     refused(&a, Refused::NoFold, 5);
 }
 
@@ -52,15 +52,16 @@ fn other_caps_or_a_trailer_for_other_caps_are_refused() {
     refused(&a, Refused::Capabilities, 5);
     let mut a = app(PROGRAM);
     let network = nonos_dev::bits_of("use the network").unwrap();
-    a.trailer = nonos_dev_root::app_proof_of(PROGRAM, a.required | network).unwrap().trailer;
-    a.release.zk_trailer_hash = hash(&a.trailer);
+    let t = nonos_dev_root::app_proof_of(PROGRAM, a.required | network).unwrap().trailer;
+    with_trailer(&mut a, t);
     refused(&a, Refused::NoFold, 5);
 }
 
 #[test]
 fn a_trailer_at_another_slot_is_refused() {
     let mut a = app(PROGRAM);
-    *a.trailer.last_mut().unwrap() = 1;
-    a.release.zk_trailer_hash = hash(&a.trailer);
+    let mut t = a.trailer.clone();
+    *t.last_mut().unwrap() = 1;
+    with_trailer(&mut a, t);
     refused(&a, Refused::NotAppSlot, 5);
 }

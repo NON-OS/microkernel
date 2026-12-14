@@ -50,3 +50,30 @@ fn one_changed_byte_of_the_source_link_fails_it() {
     let _ = std::fs::remove_file(&at);
     assert!(!passed);
 }
+
+#[test]
+fn a_receipt_quoted_at_publish_prints_its_note_and_both_values() {
+    let v = nonos_receipt::BuildValues {
+        elf_digest: [1; 32],
+        tree_hash: [2; 32],
+        recipe_digest: [3; 32],
+        trailer_digest: [4; 32],
+    };
+    let built = nonos_receipt::build_shape(&v).encode().unwrap();
+    let head = nonos_receipt::Chain::decode(&built).unwrap().head();
+    let doc = common::build::publish::Pub::honest(head, [0xA7; 32]).bytes();
+    let b = nonos_receipt::quoted(&built, &doc).unwrap();
+    let shown =
+        crate::receipt::render(&nonos_receipt_check::check(&b, nonos_receipt_check::Mode::Receipt));
+    let line = format!(
+        "quoted at publish, key not certified: pcr8 {} pcr9 {}",
+        "08".repeat(32),
+        "09".repeat(32)
+    );
+    assert!(shown.contains(&line), "{shown}");
+    let steps = shown.lines().filter(|l| l.starts_with(|c: char| c.is_ascii_digit()));
+    assert!(
+        steps.clone().count() == 7 && steps.into_iter().all(|l| l.ends_with("pass")),
+        "{shown}"
+    );
+}
