@@ -72,7 +72,7 @@ fn ended(lines: &[&str], k: usize) -> bool {
 
 /// The name of the method line `k` is in, when it is a do_ method of a
 /// request handler.
-fn handler<'a>(lines: &[&'a str], k: usize) -> Option<&'a str> {
+pub(super) fn handler<'a>(lines: &[&'a str], k: usize) -> Option<&'a str> {
     let depth = indent(lines[k]);
     let def = (lines[..k].iter().rev())
         .find(|l| indent(l) < depth && l.trim_start().starts_with("def "))?;
