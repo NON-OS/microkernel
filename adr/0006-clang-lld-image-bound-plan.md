@@ -30,7 +30,8 @@ not a claim that it does.
 | [side reclaim](0006-clang-lld-image-bound-plan-side-reclaim.md) | unit 7, built in vfs: vfs removes the ended runs of a tree at the create of the next, and why only ended ones |
 | [side reclaim, built](0006-clang-lld-image-bound-plan-side-reclaim-built.md) | unit 7: the tests, reverts, built lines and open items of the vfs reclaim |
 | [side child](0006-clang-lld-image-bound-plan-side-child.md) | unit 7, for review: the root of a child, the tool form in both libraries, what the review checks |
-| [side probe](0006-clang-lld-image-bound-plan-side-probe.md) | unit 7, for review: the dev probe of the C library, the `--dev` check of cc-test, the two runs of the self-test entry |
+| [side probe](0006-clang-lld-image-bound-plan-side-probe.md) | unit 7, built, for review: the dev probe of the C library, the `--dev` check of cc-test, the two runs of the self-test entry |
+| [side probe, built](0006-clang-lld-image-bound-plan-side-probe-built.md) | unit 7: the files, tests, reverts and open items of the probe |
 | [route](0006-clang-lld-image-bound-plan-route.md) | unit 8: the start a tool makes |
 | [route, built](0006-clang-lld-image-bound-plan-route-built.md) | unit 8: the root of a child held strictly, the two steps, the line, the tests, reverts and open items |
 | [route, place](0006-clang-lld-image-bound-plan-route-place.md) | unit 8: the place and the bytes of a spawn given back by the teardown of a killed thread; a full place table |

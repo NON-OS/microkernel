@@ -6,7 +6,7 @@
 # What makes a program native, checked on the build machine without running
 # it, for x86_64 or aarch64:
 #
-#   tools/nonos-native-check program ARCH FILE NONOS_MUSL
+#   tools/nonos-native-check program ARCH FILE NONOS_MUSL [--dev]
 #   tools/nonos-native-check program ARCH FILE --traps LIST
 #   tools/nonos-native-check objects ARCH FILE...
 #   tools/nonos-native-check refuses ARCH NONOS_MUSL
@@ -25,11 +25,15 @@
 # on nonos_native_check/traps.c that it sees every such trap. With --traps,
 # LIST names the functions that may trap, one a line, for a runtime that
 # carries its own system-call layer; there the names are what is held.
+# With --dev, for cc-test alone, FILE may trap in the two functions of the
+# development probe of the C library more, each held instruction for
+# instruction to NONOS_MUSL/dev/nonos_dev_probe.o (nonos_native_check/dev.sh).
 # It prints the count of trapping functions.
 # objects: no object or archive member among FILE... traps at all, for the
 # libraries a runtime adds on top of the C library.
 # refuses: nonos_native_check/traps.c, built by the driver of NONOS_MUSL, is
-# refused as an object and as a program, each of its functions by name.
+# refused as an object and as a program, each of its functions by name, and
+# so is every shape of probe_cases.c --dev must refuse (refuses.sh).
 # Only disassembled instructions are read, never bytes made at run time.
 # The checks parse LLVM output (binutils on x86_64 reads only x86): NONOS_OBJDUMP
 # and NONOS_READELF name the tools, never OBJDUMP, which builds set to binutils.
@@ -44,8 +48,9 @@ case "$arch" in
 	aarch64) rel=R_AARCH64_ trap=svc machine=AArch64 ;;
 	*) fail "no port for $arch (x86_64, aarch64)" ;;
 esac
-READELF="${NONOS_READELF:-llvm-readelf}" OBJDUMP="${NONOS_OBJDUMP:-llvm-objdump}"
+READELF="${NONOS_READELF:-llvm-readelf}" OBJDUMP="${NONOS_OBJDUMP:-llvm-objdump}" NM="${NONOS_NM:-llvm-nm}"
 PARTS="$(cd "$(dirname "$0")" && pwd)/nonos_native_check"
+source "$PARTS/dev.sh"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 # `same NAME` or `own NAME` for each function of the files that traps; with
@@ -88,38 +93,25 @@ program)
 		sort -u "$3" | comm -23 "$work/trapping" - > "$work/outside"
 		where="all among the functions $3 names" allowed="the functions $3 names"
 	else
-		lib="$2/sysroot/lib"
+		lib="$2/sysroot/lib" dev="${3:-}"
+		case "$#:$dev" in 2:|3:--dev) ;; *) usage ;; esac
 		[ -f "$lib/libc.a" ] || fail "no $lib/libc.a: build userland/nonos_musl first"
 		[ "${NONOS_NATIVE_PROVED:-}" = 1 ] || bash "$0" refuses "$arch" "$2" > /dev/null
+		[ -z "$dev" ] || dev_probe "$2"
 		"$OBJDUMP" -d -r --no-show-raw-insn "$lib/libc.a" "$lib"/*crt*.o > "$work/library" ||
 			fail "cannot disassemble the C library in $lib"
+		[ -z "$dev" ] || cat "$work/probe.dis" >> "$work/library"
 		trapping "$file" > "$work/verdicts"
 		cut -d' ' -f2 "$work/verdicts" | sort -u > "$work/trapping"
 		sed -n 's/^own //p' "$work/verdicts" > "$work/outside"
 		where="each one the function of that name in the NONOS C library" allowed="the NONOS C library as $lib holds it"
+		[ -z "$dev" ] || where+=" or its development probe" allowed+=" and its development probe"
 	fi
 	[ -s "$work/trapping" ] || fail "$file holds no trap at all: stripped, or the system-call layer is not linked"
 	[ ! -s "$work/outside" ] || fail "$file traps into the kernel itself, outside $allowed, in:" $(cat "$work/outside")
 	echo "nonos-native-check: $file: static PIE for $arch, $relative relative relocations and no other," \
 		"$(wc -l < "$work/trapping") functions trap, $where"
 	;;
-refuses)
-	cc="$1/nonos-cc"; [ -x "$cc" ] || cc="$1/nonos-c++"
-	[ -x "$cc" ] || fail "no nonos-cc or nonos-c++ in $1"
-	names="own_trap getpid do_open"
-	[ "$arch" != x86_64 ] || names+=" own_gate own_enter"
-	"$cc" -O2 -Wno-unused-command-line-argument -x c -c "$PARTS/traps.c" -o "$work/traps.o"
-	"$cc" "$work/traps.o" -o "$work/traps.elf"
-	for taken in "objects $arch $work/traps.o" "program $arch $work/traps.elf $1"; do
-		# shellcheck disable=SC2086
-		if NONOS_NATIVE_PROVED=1 bash "$0" $taken > /dev/null 2> "$work/refusal"; then fail "a trapping file was taken ($taken)"; fi
-		for name in $names; do
-			grep -Eq "traps into the kernel itself.* $name( |\$)" "$work/refusal" ||
-				{ cat "$work/refusal" >&2; fail "$name, which traps by itself, was not refused ($taken)"; }
-		done
-	done
-	echo "nonos-native-check: $(echo $names | wc -w) functions that trap by themselves are each refused for $arch," \
-		"as an object and as a program"
-	;;
+refuses) source "$PARTS/refuses.sh" ;;
 *) usage ;;
 esac

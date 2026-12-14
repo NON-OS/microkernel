@@ -9,7 +9,15 @@ kernel takes it, and runs them, one record a step and a SUMMARY line.
 ```
 cc-test             every step
 cc-test N           from step N, in a fresh run
+cc-test mark W      one probe call, W form or sign, for the boot self-test
 ```
+
+`cc-test mark` makes no run: it prints `MARK W`, makes one call of the
+development probe of the C library, `nonos_dev_probe.o`, which
+`userland/nonos_musl/dev_probe.sh` makes outside the sysroot and only
+cc-test links, then `MARK answer` and the value. cc-test is held native
+with `--dev`, the one such call in the tree: it may trap in the two probe
+functions more, each held instruction for instruction to that object.
 
 Each start is one run: the runner makes its run directory, the root the
 kernel gives the start below `/tmp/cc`, by one exclusive mkdir, writes the

@@ -12,6 +12,7 @@
 #define CC_TEST_H
 
 #include <stddef.h>
+#include <stdio.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -34,6 +35,10 @@ int cc_test_elf(const char *path, int ifunc, long *relocs, char *why, size_t len
 extern const int cc_test_steps;
 const char *cc_test_step_name(int i);
 int cc_test_step(int i, char *why, size_t len);
+
+/* cc-test mark form|sign, argv as main has it, records on `records`: 0, or
+ * 2 for a usage error (mark.c). */
+int cc_test_mark(FILE *records, int argc, char **argv);
 
 #ifdef __cplusplus
 }

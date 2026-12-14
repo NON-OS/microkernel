@@ -21,7 +21,7 @@ set(LLVM_LINK_COMPONENTS ${LLVM_TARGETS_TO_BUILD} Analysis CodeGen Core IPO
   Support TargetParser TransformUtils Vectorize)
 
 add_llvm_executable(cc-test
-  runner.c steps.c steps_run.c elf.c pack.c drive.cpp
+  runner.c mark.c steps.c steps_run.c elf.c pack.c drive.cpp
   ${CLANG_SRC}/tools/driver/cc1_main.cpp
   DEPENDS clang-tablegen-targets)
 target_include_directories(cc-test PRIVATE
@@ -32,6 +32,16 @@ target_include_directories(cc-test PRIVATE
 target_link_libraries(cc-test PRIVATE
   clangBasic clangCodeGen clangDriver clangFrontend clangFrontendTool
   clangSerialization lldCommon lldELF)
+# The development probe of the C library (cc-test mark), made by
+# userland/nonos_musl/build.sh beside the driver this build compiles with;
+# only cc-test links it, and nonos-native-check --dev holds it.
+get_filename_component(NONOS_MUSL ${CMAKE_C_COMPILER} DIRECTORY)
+set(NONOS_DEV_PROBE ${NONOS_MUSL}/dev/nonos_dev_probe.o)
+if(NOT EXISTS ${NONOS_DEV_PROBE})
+  message(FATAL_ERROR "cc-test: no ${NONOS_DEV_PROBE}: build userland/nonos_musl first")
+endif()
+target_sources(cc-test PRIVATE ${NONOS_DEV_PROBE})
+target_include_directories(cc-test PRIVATE ${NONOS_MUSL}/dev)
 set_source_files_properties(pack.c PROPERTIES
   COMPILE_DEFINITIONS "CC_TEST_PACK=\"${CC_TEST_PACK}\""
   OBJECT_DEPENDS ${CC_TEST_PACK})

@@ -20,6 +20,7 @@ syscall or int instruction still is."""
 
 import shutil
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -52,6 +53,19 @@ class Traps(unittest.TestCase):
         r = subprocess.run(["awk", "-v", "trap=syscall|sysenter|int", "-f", str(AWK), "side=program", "-"],
                            input=DIS, capture_output=True, text=True, check=True)
         self.assertEqual(sorted(r.stdout.split("\n")[:-1]), ["own own.gate", "own own.trap"])
+
+
+    def test_the_last_function_of_the_library_is_held_as_the_library(self):
+        """It ends on the first line of the program, after side=program."""
+        lib = "lib.a: file format elf64-x86-64\n\n0000000000000000 <probe>:\n       0:      \tsyscall\n"
+        prog = "a.out: file format elf64-x86-64\n\n0000000000004000 <probe>:\n    4000:      \tsyscall\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "lib.dis").write_text(lib)
+            (Path(tmp) / "prog.dis").write_text(prog)
+            r = subprocess.run(["awk", "-v", "trap=syscall|sysenter|int", "-f", str(AWK), "side=library",
+                                str(Path(tmp) / "lib.dis"), "side=program", str(Path(tmp) / "prog.dis")],
+                               capture_output=True, text=True, check=True)
+        self.assertEqual(r.stdout, "same probe\n")
 
 
 if __name__ == "__main__":

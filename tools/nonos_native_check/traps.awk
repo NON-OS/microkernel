@@ -43,7 +43,7 @@ function matches(v,    i, at) {
 
 function finish(    i, v, verdict) {
 	if (name == "" || !trapped) { name = ""; return }
-	if (side == "library") {
+	if (owner == "library") {
 		variants[name]++
 		v = name SUBSEP variants[name]
 		length_of[v] = count
@@ -64,6 +64,9 @@ function finish(    i, v, verdict) {
 	finish()
 	name = $2
 	sub(/^</, "", name); sub(/>:$/, "", name)
+	# The side of the function, not of the line that ends it: the last
+	# function of the library ends on the first line of the program.
+	owner = side
 	base = hex($1); count = 0; trapped = 0
 	next
 }

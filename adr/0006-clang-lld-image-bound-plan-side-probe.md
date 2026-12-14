@@ -1,7 +1,9 @@
 # ADR 0006, plan: unit 7, the probe of `cc-test mark`
 
-Part of the [plan](0006-clang-lld-image-bound-plan.md) of ADR 0006. Design
-only, nothing built: the library entry the
+Part of the [plan](0006-clang-lld-image-bound-plan.md) of ADR 0006. Built
+and host tested, no booted run
+([built](0006-clang-lld-image-bound-plan-side-probe-built.md)), but for
+the step `selftest.mark`: the library entry the
 [side](0006-clang-lld-image-bound-plan-side.md) page waits for, and the
 two runs of the self-test entry. The run is on the
 [run](0006-clang-lld-image-bound-plan-side-run.md) page, the review list on
