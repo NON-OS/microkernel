@@ -2,122 +2,38 @@
 
 This section maps the kernel source tree itself: one page for each top-level module under `src/`, what it is responsible for, the shape of its subtree, its most important types and entry points with the file and line where each lives, and how it wires to the rest of the kernel. It is the companion of the developer to the behavior pages under [Kernel](../kernel/README.md): those say what the kernel does, these say where in the tree it is done.
 
+## The pages
+
+| page | what it covers |
+|---|---|
+| [module-layers.md](module-layers.md) | the modules grouped into layers, in one diagram |
+| [module-dependencies.md](module-dependencies.md) | the main call paths between modules |
+| [boot.md](boot.md) | `boot` and `entry` |
+| [kernel-core.md](kernel-core.md) | `kernel_core` |
+| [process.md](process.md) | `process`, `sched` and `smp` |
+| [interrupts.md](interrupts.md) | `interrupts` |
+| [syscall.md](syscall.md) | `syscall` and `usercopy` |
+| [capabilities.md](capabilities.md) | `capabilities` |
+| [ipc.md](ipc.md) | `ipc` |
+| [memory.md](memory.md) | `memory` |
+| [arch.md](arch.md) | `arch` |
+| [hardware.md](hardware.md) | `hardware`, `bus` and `drivers` |
+| [hardware-broker-gate.md](hardware-broker-gate.md) | the broker gate in `hardware` |
+| [hardware-wiring.md](hardware-wiring.md) | how `hardware` is wired to the rest of the kernel |
+| [security.md](security.md) | `security` |
+| [crypto.md](crypto.md) | `crypto` |
+| [fs.md](fs.md) | `fs` |
+| [elf.md](elf.md) | `elf` |
+| [services.md](services.md) | `services` |
+| [userspace.md](userspace.md) | `userspace` |
+| [support.md](support.md) | `sys`, `time` and `log` |
+| [roadmap: thought](../roadmap/thought.md) | `thought`: a running model as a kernel object, its KV page rule and its grant filter (`src/thought/mod.rs`); no internals page yet |
+
+## The modules
+
 Every file and line this section names is read from the current source. When a page and the code disagree, the code is what runs; line numbers drift as the tree changes, so each anchor names the function or type as well, which is what to search for if the line has moved.
 
 NONOS is a `no_std` Rust microkernel. The crate root is `src/lib.rs`, which is where the 26 top-level modules below are declared ([`src/lib.rs:80-105`](../../src/lib.rs#L80-L105 "arch")). x86_64 is the only release target: any other architecture is refused at compile time unless the `nonos-arch-preview` feature is set (`src/lib.rs:30-34`).
-
-## The tree in one diagram
-
-The modules group into layers. Boot runs once and hands off; the core layer owns the running system; the mechanism layer is what a system call reaches; the platform layer is the one architecture under all of it; and the hardware, data and support layers sit to the side, used from several places.
-
-```mermaid
-flowchart TB
-    subgraph boot["Boot: runs once, then hands off"]
-        B_boot["boot"]
-        B_entry["entry"]
-    end
-    subgraph core["Core: owns the running system"]
-        C_kcore["kernel_core"]
-        C_proc["process"]
-        C_sched["sched"]
-        C_smp["smp"]
-        C_ctx["context"]
-        C_user["userspace"]
-        C_svc["services"]
-    end
-    subgraph mech["Mechanisms: what a syscall reaches"]
-        M_sys["syscall"]
-        M_cap["capabilities"]
-        M_ipc["ipc"]
-        M_mem["memory"]
-        M_ucopy["usercopy"]
-        M_int["interrupts"]
-    end
-    subgraph hw["Hardware"]
-        H_hw["hardware"]
-        H_bus["bus"]
-        H_drv["drivers"]
-    end
-    subgraph data["Security and data"]
-        D_sec["security"]
-        D_crypto["crypto"]
-        D_fs["fs"]
-        D_elf["elf"]
-    end
-    subgraph plat["Platform: the one release architecture"]
-        P_arch["arch (x86_64)"]
-    end
-    subgraph sup["Support"]
-        S_sys["sys"]
-        S_time["time"]
-        S_log["log"]
-    end
-
-    boot --> core
-    core --> mech
-    mech --> plat
-    hw --> plat
-    core --> hw
-    core --> data
-    mech --> data
-```
-
-Read it as "rests on": boot rests on the core to start it, the core rests on the mechanisms, and the mechanisms rest on the one architecture.
-
-## The main dependencies
-
-The layers say which modules sit where; this says who calls whom. Every edge below is a real call path confirmed in the source while this section was written: the direction is "calls into". It is the trunk, not every edge: the full set for one module is on that module page.
-
-```mermaid
-flowchart LR
-    nonos_main["nonos_main (_start)"] --> boot
-    nonos_main --> entry
-    nonos_main --> kernel_core
-    boot --> kernel_core
-    kernel_core --> process
-    kernel_core --> memory
-    kernel_core --> security
-    kernel_core --> userspace
-    kernel_core --> smp
-    arch -->|syscall_handler| syscall
-    arch -->|unknown number| process
-    syscall --> capabilities
-    syscall --> ipc
-    syscall --> usercopy
-    syscall --> hardware
-    syscall --> process
-    usercopy --> memory
-    memory --> arch
-    process -->|teardown| hardware
-    process --> memory
-    interrupts -->|timer: preempt / exit| process
-    smp -->|IPI gates| interrupts
-    smp --> interrupts
-    hardware --> memory
-    hardware --> bus
-    hardware --> capabilities
-    hardware --> security
-    bus --> arch
-    crypto --> drivers
-    drivers --> bus
-    capabilities --> crypto
-    security --> crypto
-    security --> elf
-    fs --> crypto
-    fs --> security
-    elf --> memory
-    ipc --> crypto
-    userspace --> services
-    userspace --> elf
-    services --> capabilities
-    log --> sys
-    sys --> arch
-    time --> arch
-```
-
-Three things to read out of it. [crypto](crypto.md) is a sink ([security](security.md), [capabilities](capabilities.md), [fs](fs.md) and [ipc](ipc.md) all call into it and it calls almost nothing back. [arch](arch.md) is the other sink) the mechanisms and the hardware layer bottom out there. And the broker in [hardware](hardware.md) is the one place a device is reached, with the IOMMU in [memory](memory.md) confining it.
-
-## The modules
 
 Sizes are Rust files and lines under each module directory, on the current tree.
 
