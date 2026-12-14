@@ -88,7 +88,7 @@ The tree has a route to a hardware root that names no machine: the anonymous dev
 3. **PCR 8 and PCR 9 on machine B.** They are shown, not compared. Holding them to a list of releases needs a signed list on machine B, which the store does not have.
 4. **A machine without a TPM.** Proposed: it lists for itself only, as today, and says so.
 5. **The exit status of the run.** Proposed: admission and a start are enough; a status is not part of the statement, since an app that serves does not exit.
-6. **`tests/frozen.rs` of `nonos_receipt`** pins a hash of `receipt_chain.toml` and fails on this tree today (`cargo test --test frozen` in `userland/nonos_receipt`, 0 passed and 1 failed); the format line of link 7 changes that file again.
+6. **`tests/frozen.rs` of `nonos_receipt`** pins a hash of `receipt_chain.toml`; the pin now covers the `[recipe]` table, which landed after it and moves no byte of a link; the format line of link 7 changes that file again.
 
 ## Consequences
 
