@@ -31,6 +31,7 @@ const REFUSED: &[(u64, i64, &str)] = &[
     (101, PERM, "ptrace: a guest does not inspect or steer another"),
     (310, PERM, "process_vm_readv: no guest reads the memory of another"),
     (311, PERM, "process_vm_writev: no guest writes the memory of another"),
+    (448, PERM, "process_mrelease: no guest reaps the memory of another"),
     (125, PERM, "capget: capabilities belong to the kernel, not to Linux"),
     (126, PERM, "capset: capabilities belong to the kernel, not to Linux"),
     (165, PERM, "mount: the tree is laid out by the personality"),
@@ -64,6 +65,10 @@ const REFUSED: &[(u64, i64, &str)] = &[
     (303, errno::ENOSYS, "name_to_handle_at: the store hands out no file handles"),
     (304, errno::ENOSYS, "open_by_handle_at: the store hands out no file handles"),
     (453, errno::ENOSYS, "map_shadow_stack: no guest is given a shadow stack"),
+    (275, errno::ENOSYS, "splice: a pipe copies and lends no pages; a guest reads and writes"),
+    (276, errno::ENOSYS, "tee: a pipe copies and lends no pages; a guest reads and writes"),
+    (278, errno::ENOSYS, "vmsplice: a pipe copies and lends no pages; a guest reads and writes"),
+    (216, errno::ENOSYS, "remap_file_pages: deprecated by Linux; a guest maps the file again"),
     // Privileged on Linux too: a program without the capability gets EPERM.
     (103, PERM, "syslog: no guest reads or clears the kernel log"),
     (153, PERM, "vhangup: the personality keeps the terminals"),

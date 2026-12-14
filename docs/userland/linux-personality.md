@@ -53,12 +53,13 @@ A number that nothing serves returns `ENOSYS`, 38, and puts `[LINUX] unserved` o
 
 ## What is refused, and why
 
-One hundred and twelve calls are refused on purpose. Each one logs `[LINUX] refused` with its reason ([`userland/capsule_linux/src/linux/serve/refused.rs:22-30`](../../userland/capsule_linux/src/linux/serve/refused.rs#L22-L30 "refused"), `refused`). The calls and their reasons are in three tables: the ones the isolation model of NONOS decides and the ones Linux keeps for a privileged caller ([`userland/capsule_linux/src/linux/serve/refused_own.rs:30-101`](../../userland/capsule_linux/src/linux/serve/refused_own.rs#L30-L101 "REFUSED"), `REFUSED`), the ones Linux itself answers `ENOSYS` on x86_64 ([`userland/capsule_linux/src/linux/serve/refused_gone.rs:23-43`](../../userland/capsule_linux/src/linux/serve/refused_gone.rs#L23-L43 "GONE"), `GONE`), and the ones of a feature this kernel is built without or that Linux added after 6.1, the release `uname` names ([`userland/capsule_linux/src/linux/serve/refused_absent.rs:24-56`](../../userland/capsule_linux/src/linux/serve/refused_absent.rs#L24-L56 "ABSENT"), `ABSENT`).
+One hundred and seventeen calls are refused on purpose. Each one logs `[LINUX] refused` with its reason ([`userland/capsule_linux/src/linux/serve/refused.rs:22-30`](../../userland/capsule_linux/src/linux/serve/refused.rs#L22-L30 "refused"), `refused`). The calls and their reasons are in three tables: the ones the isolation model of NONOS decides and the ones Linux keeps for a privileged caller ([`userland/capsule_linux/src/linux/serve/refused_own.rs:30-106`](../../userland/capsule_linux/src/linux/serve/refused_own.rs#L30-L106 "REFUSED"), `REFUSED`), the ones Linux itself answers `ENOSYS` on x86_64 ([`userland/capsule_linux/src/linux/serve/refused_gone.rs:23-43`](../../userland/capsule_linux/src/linux/serve/refused_gone.rs#L23-L43 "GONE"), `GONE`), and the ones of a feature this kernel is built without or that Linux added after 6.1, the release `uname` names ([`userland/capsule_linux/src/linux/serve/refused_absent.rs:24-56`](../../userland/capsule_linux/src/linux/serve/refused_absent.rs#L24-L56 "ABSENT"), `ABSENT`).
 
 | Calls | Errno | Reason |
 |---|---|---|
 | `ptrace` | `EPERM` | a guest does not inspect or steer another |
 | `process_vm_readv`, `process_vm_writev` | `EPERM` | no guest reads or writes the memory of another |
+| `process_mrelease` | `EPERM` | no guest reaps the memory of another |
 | `capget`, `capset` | `EPERM` | capabilities are the kernel, not Linux |
 | `mount`, `umount2` | `EPERM` | the tree is laid out by the personality |
 | `chroot` | `EPERM` | the family is already rooted |
@@ -73,6 +74,8 @@ One hundred and twelve calls are refused on purpose. Each one logs `[LINUX] refu
 | `fanotify_init`, `fanotify_mark` | `ENOSYS` | the store sends no change events to watch |
 | `name_to_handle_at`, `open_by_handle_at` | `ENOSYS` | the store hands out no file handles |
 | `map_shadow_stack` | `ENOSYS` | no guest is given a shadow stack |
+| `splice`, `tee`, `vmsplice` | `ENOSYS` | a pipe copies and lends no pages; a guest reads and writes, as Go and Rust std do when `splice` answers `ENOSYS` |
+| `remap_file_pages` | `ENOSYS` | deprecated by Linux, which only emulates it; a guest maps the file again with `mmap` |
 | `syslog` | `EPERM` | no guest reads or clears the kernel log |
 | `vhangup` | `EPERM` | the personality keeps the terminals |
 | `pivot_root` | `EPERM` | the tree is laid out by the personality |
@@ -104,7 +107,7 @@ One hundred and twelve calls are refused on purpose. Each one logs `[LINUX] refu
 | `cachestat` | `ENOSYS` | added in Linux 6.5, after the 6.1 `uname` names |
 | `statmount`, `listmount`, `lsm_get_self_attr`, `lsm_set_self_attr`, `lsm_list_modules` | `ENOSYS` | added in Linux 6.8, after the 6.1 `uname` names |
 
-That is forty `EPERM` refusals and seventy-two `ENOSYS` ones. The privileged ones answer what Linux answers a program without the capability, and the removed ones what Linux itself answers. Four of the privileged ones are refused whole where Linux reads the arguments first: `open_tree`, `fsconfig`, `quotactl_fd` and `pidfd_getfd` answer `EPERM` to every call, while Linux answers `EBADF` for a descriptor that is not open, serves an `open_tree` that copies no tree as a plain open, and lets a program read its own quota. No guest holds a mount context, a quota or the right to the descriptors of another process, so these stay closed. The ones of a feature left out, System V IPC, POSIX message queues, `kcmp`, `seccomp` and `memfd_secret`, answer what a Linux built without that feature answers, and the ones Linux added after 6.1 what that release answers. `tools/nonos-linux-coverage` counts them apart from the served calls and fails when a refusal names a call that is also served, names a number by another name, or answers anything but `EPERM` or `ENOSYS`. Of the 373 calls, 256 are served, 112 are refused on purpose and 5 get the plain `ENOSYS` above: `splice`, `tee`, `vmsplice`, `remap_file_pages` and `process_mrelease`.
+That is forty-one `EPERM` refusals and seventy-six `ENOSYS` ones. The privileged ones answer what Linux answers a program without the capability, and the removed ones what Linux itself answers. Four of the privileged ones are refused whole where Linux reads the arguments first: `open_tree`, `fsconfig`, `quotactl_fd` and `pidfd_getfd` answer `EPERM` to every call, while Linux answers `EBADF` for a descriptor that is not open, serves an `open_tree` that copies no tree as a plain open, and lets a program read its own quota. No guest holds a mount context, a quota or the right to the descriptors of another process, so these stay closed. The ones of a feature left out, System V IPC, POSIX message queues, `kcmp`, `seccomp` and `memfd_secret`, answer what a Linux built without that feature answers, and the ones Linux added after 6.1 what that release answers. `tools/nonos-linux-coverage` counts them apart from the served calls and fails when a refusal names a call that is also served, names a number by another name, or answers anything but `EPERM` or `ENOSYS`. Of the 373 calls, 256 are served and 117 are refused on purpose; none is left unserved.
 
 ## What it runs
 
