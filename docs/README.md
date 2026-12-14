@@ -58,6 +58,7 @@ flowchart LR
 | Tide: GGUF models on the CPU, waves, receipts, figures against llama.cpp | [Tide](userland/tide/README.md) |
 | Agents: goals, sealed tests, the flight recorder | [Agents](userland/agents/README.md) |
 | The City: the desktop folded from the event log | [The City](userland/city/README.md) |
+| Memory and the Vault: records sealed to this machine, recall by word, amnesic sessions | [Memory](userland/memory/README.md) |
 | A local model in the Terminal | [Local model](using/local-ai.md) |
 
 ## The economy

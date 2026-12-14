@@ -24,7 +24,7 @@ releases, the minimum bond, the start of the cap and ceiling.
 | | |
 |---|---|
 | Purpose | A bonded machine lists an application, skill pack or model pack; a buyer pays once and the OS installs it while the chain shows a paid order. |
-| Called by | Kind 21 (`work_flow.rs`); the BUY and OWNED of the meter, kind 22 (`userland/capsule_payment`, `userland/nonos_nox_meter`); settle PURCHASED, op 13; the work gate of the market, views 80 and 82 (`capsule_market/src/work`); `verify_purchase` (`userland/nonos_nox_receipt`). The flow is `nox/package/contracts/spec/INSTALL-GATE.md`. |
+| Called by | Kind 21 (`work_flow.rs`); the BUY and OWNED of the meter, kind 22 (`userland/capsule_payment`, `userland/nonos_nox_meter`); settle PURCHASED, op 13; the work gate of the market, views 80 and 82 (`capsule_market/src/work`); `verify_purchase` (`userland/nonos_nox_receipt`), which no crate outside its own calls yet. The flow is `nox/package/contracts/spec/INSTALL-GATE.md`. |
 | Contract | `NoxWorkSettlement.vy`: `settle_listings.vy`, `settle_orders.vy`, `settle_pools.vy`. |
 | NOX flows | On `list`, a stake of at least one seat lock is locked in the machine bond until delisting and every open order closes. On `buy`, the price moves from the buyer to the settlement and settles at once: the payout address is credited the price less the fee, and the fee is split into the team credit, the creator pool (weighted to the payout address) and the work pool. Pools are claimed per epoch. A free listing moves nothing. |
 | Trust | The machine of the seller was active at listing and at purchase. The package is the same bytes for every buyer, so payment is the install gate, not encryption. A paid order has no refund call. |
