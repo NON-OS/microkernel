@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A decoding step hands attention to the pool one task to each cache
 //! head of a row, so the keys and values of a cache head are decoded once
-//! for all the query heads that read them.
+//! for all the query heads that read them; a prompt attended in blocks of
+//! rows decodes its cache once for the wave, not once for each block.
 
 use super::forward::open;
 use crate::tiny::LAYERS;
@@ -71,4 +72,23 @@ fn two_rows_attend_in_a_task_to_each_cache_head_of_each() {
     let attended = rounds.iter().filter(|r| **r == (heads, grouped)).count();
     assert_eq!(attended, LAYERS, "{rounds:?}");
     assert_eq!(heads / grouped, 4);
+}
+
+#[test]
+fn a_prompt_in_blocks_decodes_its_cache_once_for_the_wave() {
+    let m = open("qwen3");
+    let store = Resident { file: &m.file };
+    let mut kv = [KvCache::f16(&m.cfg)];
+    let tally = Tally(Mutex::new(Vec::new()));
+    let cx = Ctx { pool: &tally, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs };
+    let rows: Vec<Row> = (0..20).map(|pos| Row { slot: 0, pos }).collect();
+    let tokens: Vec<u32> = (0..20).map(|t| 1 + t % 7).collect();
+    forward(cx, &rows, &tokens, &mut kv);
+    let (kv_heads, hd, hv) = m.cfg.cache();
+    let rounds = tally.0.into_inner().unwrap();
+    // Keys then values, each position of each cache head a chunk, once in
+    // each layer for all three blocks of rows.
+    let (keys, values) = ((kv_heads * 20 * hd, hd), (kv_heads * 20 * hv, hv));
+    let decoded = rounds.iter().filter(|r| **r == keys || **r == values).count();
+    assert_eq!(decoded, 2 * LAYERS, "{rounds:?}");
 }

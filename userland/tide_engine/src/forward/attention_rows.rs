@@ -13,11 +13,15 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The attention of a wave in blocks of rows: each block decodes a session
-//! keys and values once per cache head, up to the block furthest
-//! position, and every row and query head of the block that reads that
-//! head meets them there, all together (`kernels::attend::heads`): a block
-//! of keys is met by every query that reaches it while it is in cache.
+//! The attention of a wave in blocks of rows. The keys and values of each
+//! session are decoded once for the wave, every cache head up to the
+//! furthest position a row of it reaches, the positions spread over the
+//! pool: a block decoding them again for itself did the same work once for
+//! each block, which on a prompt of 2048 tokens is 256 times over. In a
+//! block every row and query head that reads a cache head meets its keys
+//! up to the block furthest position, all together
+//! (`kernels::attend::heads`): a block of keys is met by every query that
+//! reaches it while it is in cache.
 //! The head of each row is the same arithmetic in the same order as one taken
 //! alone (attention::one), so the bits are the same; what goes is decoding
 //! every key again for every query head, and reading every key again for
@@ -45,6 +49,10 @@ pub(super) fn attend_rows(
     let ((kv_heads, hd, hv), heads) = (c.cache(), c.n_head);
     let group = heads / kv_heads;
     let per_row = heads * hv;
+    let decoded: Vec<Decoded> = sessions(rows)
+        .into_iter()
+        .map(|(slot, n)| decode(cx, layer, &kvs[slot], slot, n))
+        .collect();
     let mut out = vec![0f32; rows.len() * per_row];
     cx.pool.chunks(&mut out, ROWS * per_row, &|task, o| {
         let first = task * ROWS;
@@ -53,14 +61,11 @@ pub(super) fn attend_rows(
         slots.sort_unstable();
         slots.dedup();
         for slot in slots {
-            let kv = &kvs[slot];
+            let d = decoded.iter().find(|d| d.slot == slot).expect("every slot decoded");
             let n = mine.iter().filter(|r| r.slot == slot).map(|r| r.pos + 1).max().unwrap_or(0);
-            let (mut ks, mut vs) = (vec![0f32; n * hd], vec![0f32; n * hv]);
             for g in 0..kv_heads {
-                for t in 0..n {
-                    kv.key(cx.kernels, layer, t, g, &mut ks[t * hd..(t + 1) * hd]);
-                    kv.value(cx.kernels, layer, t, g, &mut vs[t * hv..(t + 1) * hv]);
-                }
+                let ks = &d.keys[g * d.n * hd..][..n * hd];
+                let vs = &d.values[g * d.n * hv..][..n * hv];
                 // Every query of the block that reads this head, rounded
                 // through f16 as ggml rounds it, meets the keys together.
                 let mut at = Vec::new();
@@ -76,7 +81,7 @@ pub(super) fn attend_rows(
                     }
                 }
                 let mut got = vec![0f32; at.len() * hv];
-                heads_of(cx.kernels, &qs, &ks, &vs, &upto, c.attn_scale, &mut got);
+                heads_of(cx.kernels, &qs, ks, vs, &upto, c.attn_scale, &mut got);
                 for (j, a) in at.iter().enumerate() {
                     o[a * hv..(a + 1) * hv].copy_from_slice(&got[j * hv..(j + 1) * hv]);
                 }
@@ -84,4 +89,37 @@ pub(super) fn attend_rows(
         }
     });
     out
+}
+
+/// The keys and values of one session, each cache head in turn, `n`
+/// positions of each.
+struct Decoded {
+    slot: usize,
+    n: usize,
+    keys: Vec<f32>,
+    values: Vec<f32>,
+}
+
+/// Each session of `rows` with the positions its last row reaches: rows
+/// come in the order their cache is written.
+fn sessions(rows: &[Row]) -> Vec<(usize, usize)> {
+    let mut out: Vec<(usize, usize)> = Vec::new();
+    for r in rows {
+        match out.iter_mut().find(|(slot, _)| *slot == r.slot) {
+            Some((_, n)) => *n = r.pos + 1,
+            None => out.push((r.slot, r.pos + 1)),
+        }
+    }
+    out
+}
+
+/// The first `n` keys and values of every cache head of `kv`, a position
+/// of a head to each chunk of the pool.
+fn decode(cx: Ctx, layer: usize, kv: &KvCache, slot: usize, n: usize) -> Decoded {
+    let (kv_heads, hd, hv) = cx.cfg.cache();
+    let mut keys = vec![0f32; kv_heads * n * hd];
+    cx.pool.chunks(&mut keys, hd, &|i, o| kv.key(cx.kernels, layer, i % n, i / n, o));
+    let mut values = vec![0f32; kv_heads * n * hv];
+    cx.pool.chunks(&mut values, hv, &|i, o| kv.value(cx.kernels, layer, i % n, i / n, o));
+    Decoded { slot, n, keys, values }
 }
