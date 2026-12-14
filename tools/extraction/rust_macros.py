@@ -31,12 +31,13 @@ ATTRS = frozenset("""inline doc repr cfg allow warn deny forbid expect must_use 
 track_caller non_exhaustive deprecated test ignore should_panic no_mangle
 export_name link_section used rustfmt clippy derive""".split())
 DERIVES = frozenset("Clone Copy Debug PartialEq Eq PartialOrd Ord Hash Default".split())
-# Standard macros that expand to an expression or a statement, never an item.
+# Standard macros that expand to an expression, a statement or assembly, never a module.
 STD = frozenset("""assert assert_eq assert_ne debug_assert debug_assert_eq
 debug_assert_ne write writeln format format_args print println eprint eprintln
 panic unreachable unimplemented todo concat stringify line column file
 module_path cfg env option_env matches vec compile_error include_str
-include_bytes""".split())
+include_bytes asm naked_asm global_asm offset_of addr_of addr_of_mut dbg
+is_x86_feature_detected""".split())
 BINDS = re.compile(r"\bmacro_rules\s*!\s*\$|\bas\s+\$|decl_macro|proc_macro|concat_idents"
                    r"|\binclude\s*!\s*\(\s*+(?!\")")
 

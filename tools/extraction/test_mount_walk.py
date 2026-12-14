@@ -2,7 +2,8 @@
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """What the walk reaches past a #[path] file: the modules it declares, a
-spaced or cfg_attr path, a spaced include!. Run with
+spaced or cfg_attr path, a spaced include!, a module or a path a macro
+declares, and a #[path] inside an inline module. Run with
 python3 -m unittest discover -s tools/extraction -p 'test_*.py'."""
 
 import os
@@ -45,6 +46,37 @@ class Reach(unittest.TestCase):
         ms = self.walk(lib, {"src/a.rs": "", "src/d/e.rs": "", "src/d/f.rs": "", "src/i.rs": ""})
         for f in ("src/a.rs", "src/d/e.rs", "src/d/f.rs", "src/i.rs"):
             self.assertTrue(cc.reaches(ms, f), f)
+
+    def test_a_module_a_macro_declares_is_reached(self):
+        lib = ('macro_rules! decl { ($n:ident) => { #[macro_use] mod $n; } }\n'
+               '#[macro_use] #[path = "../../src/m.rs"] mod m;\n#[path = "../../src/k"] mod k { mod a; }\n')
+        ms = self.walk(lib, {"src/m.rs": "decl!(sub);\n", "src/k/a.rs": "helper!(q);\n", "src/k/a/q.rs": "",
+                             "src/sub.rs": "macro_rules! helper { ($n:ident) => { mod $n; } }\n"})
+        for f in ("src/sub.rs", "src/k/a/q.rs"):
+            self.assertTrue(cc.reaches(ms, f), f)
+
+    def test_a_path_a_macro_is_handed_is_reached(self):
+        lib = ('macro_rules! at { ($m:ident = $p:literal) => { #[path = $p] mod $m; } }\n'
+               '#[path = "../../src/m.rs"] mod m;\n')
+        ms = self.walk(lib, {"src/m.rs": 'at!(x = "../far/x.rs");\n', "far/x.rs": ""})
+        self.assertTrue(cc.reaches(ms, "far/x.rs"))
+
+    def test_a_path_inside_an_inline_module_resolves_below_it(self):
+        ms = self.walk('mod inner { #[path = "../../../src/x.rs"] pub mod m; }\n',
+                       {"c/src/inner/keep.rs": "", "src/x.rs": ""})
+        self.assertTrue(cc.reaches(ms, "src/x.rs"))
+        ms = self.walk('#[path = "../../src/m.rs"] mod m;\n',
+                       {"src/m.rs": 'mod i { #[path = "../../far/y.rs"] mod y; }\n', "far/y.rs": ""})
+        self.assertTrue(cc.reaches(ms, "far/y.rs"))
+        ms = self.walk("mod a;\n", {"c/src/a.rs": 'mod i { #[path = "../../../../far/z.rs"] mod z; }\n',
+                                    "far/z.rs": ""})
+        self.assertTrue(cc.reaches(ms, "far/z.rs"))
+
+    def test_a_negation_or_inline_asm_widens_nothing(self):
+        ms = self.walk('#[path = "../../src/m.rs"] mod m;\n',
+                       {"src/m.rs": "fn f(a: bool) -> bool { if !(a) { return !a } a }\n"
+                                   'fn g() { unsafe { core::arch::asm!("nop") } }\n', "src/other.rs": ""})
+        self.assertFalse(cc.reaches(ms, "src/other.rs"))
 
 
 if __name__ == "__main__":
