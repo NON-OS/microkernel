@@ -5,8 +5,8 @@
 //! The bits a tool of a tool tree asks at its registry entry (ADR 0006, the
 //! entry page of the plan): LocalSign and ProcessSpawn, on a development
 //! kernel alone. Only a development seal offers them in the manifest of
-//! cc-test and rustc-test (CAPSULE_DEV_OPTIONAL_CAPS), and the mask of the
-//! install words takes both from a tool the kernel starts
+//! cc-test, rustc-test and go-test (CAPSULE_DEV_OPTIONAL_CAPS), and the mask
+//! of the install words takes both from a tool the kernel starts
 //! (security/local_build/sign_mask.rs).
 
 use crate::capabilities::Capability;
