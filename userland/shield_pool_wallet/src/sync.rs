@@ -62,9 +62,10 @@ impl Session {
                 self.next = to.saturating_add(1);
                 seen(to, top);
             }
-            // The counts are of a block at or after `top`, and `now` of one
-            // at or after theirs: with `now == top` they are of `top`.
-            let pool = counts(chain, &self.pool.address)?;
+            // The counts are of `top`, the block the logs were read to: a
+            // difference is a history that is not the pool, unless the
+            // chain moved on and changed `top` under the read.
+            let pool = counts(chain, &self.pool.address, top)?;
             let now = head(chain)?;
             if pool == (self.view.tree().count(), self.paid) {
                 return Ok(Synced { head: top, events });
