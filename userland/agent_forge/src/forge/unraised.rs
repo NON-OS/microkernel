@@ -21,6 +21,10 @@
 //! The block is quoted from the sealed test, with the asserts right after
 //! it, which say what the error must hold.
 
+mod boolean;
+
+pub use boolean::boolean;
+
 const NOT_RAISED: &str = "DID NOT RAISE";
 const MOST: usize = 3;
 const AFTER: usize = 2;

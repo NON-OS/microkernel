@@ -17,6 +17,7 @@
 mod asked_tests;
 mod blocked_tests;
 mod bodiless_tests;
+mod boolean_tests;
 mod caught_tests;
 mod closed_tests;
 mod cut_tests;
