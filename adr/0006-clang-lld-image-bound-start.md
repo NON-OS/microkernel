@@ -22,10 +22,10 @@ beside `RELEASE_FORM`. Built, in this order, before the hold
    past `ROOT_MAX`, the 4096 bytes the local form also reads, or
    `elf_len == 0` is EINVAL, T5
    ([`form.rs:54`](../src/syscall/microkernel/proc_spawn/form.rs#L54 "ROOT_MAX")).
-3. A well-formed tool form is EPERM with one `[CAP-DENY]` line
-   ([`tool.rs:27`](../src/syscall/microkernel/proc_spawn/tool.rs#L27 "refused")),
-   as no process carries the tool mark yet. Planned with the mark:
-   `start_rule::admits(form, rooted, tool, started_by)` (routes page).
+3. A well-formed tool form goes to the start rule, then to step 1 of the
+   route ([`tool.rs:44`](../src/syscall/microkernel/proc_spawn/tool.rs#L44 "start")) on a
+   development kernel; a release kernel answers EPERM with one line
+   ([`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L72 "refused")).
 
 The manifest field carries the asked root, as on the local form.
 
@@ -43,7 +43,7 @@ The manifest field carries the asked root, as on the local form.
 3. The image copied and measured by the kernel.
 4. The admission, with no tag: the enrolled local root must name
    `Authority::Developer`, the test of the local form
-   ([`local_proof.rs:37`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L37 "authority_for")),
+   ([`local_proof.rs:47`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L47 "authority_for")),
    else `NotLocalBuild`, EACCES
    ([`errno.rs:43`](../src/syscall/microkernel/proc_spawn/errno.rs#L43 "NotLocalBuild")).
    The caps are those of
@@ -51,7 +51,7 @@ The manifest field carries the asked root, as on the local form.
    with the console grants. The measurement is the one the kernel took in
    step 3. No [`sign`](../src/security/local_build/sign.rs#L31 "sign") and
    no `verify`: a tag minted and checked at once with the same key
-   ([`local_proof.rs:42`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L42 "verify"))
+   ([`local_proof.rs:37`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L37 "verify"))
    proves nothing beyond the authority, and a tag would be a lasting
    credential in kernel memory across a yield.
 5. The serial line, then the start, recorded `Authority::Developer` as a
@@ -82,9 +82,9 @@ holds with no feature.
 
 ## The serial line (C-4)
 
-`[TOOL-START] tool=cc-test pid=T measurement=M root=R caps=C`, where `M`
+`[TOOL-START] tool=cc-test pid=T measurement=M caps=C root=R`, the root last, where `M`
 is the first 8 bytes of the measurement, as the label of a local build
-([`local_proof.rs:60`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L60 "label")),
+([`local_proof.rs:66`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L66 "label")),
 printed after the admission and before the start.
 
 **Consent** to run what this machine builds is the enrolment of the

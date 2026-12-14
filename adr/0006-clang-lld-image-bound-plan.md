@@ -4,7 +4,7 @@
 2026-12-13, after the security review of the second revision. Part of
 [ADR 0006](0006-clang-lld-image-bound.md), accepted with conditions after
 the third security review. Nothing on this page or
-the pages under it is built, save the start header refusal of unit 7. Every test is named as it would be written;
+the pages under it is built, save the start header refusal of unit 7 and unit 8. Every test is named as it would be written;
 none has run. A host test is a prediction of what a booted kernel does,
 not a claim that it does.
 
@@ -32,6 +32,7 @@ not a claim that it does.
 | [side child](0006-clang-lld-image-bound-plan-side-child.md) | unit 7, for review: the root of a child, the tool form in both libraries, what the review checks |
 | [side probe](0006-clang-lld-image-bound-plan-side-probe.md) | unit 7, for review: the dev probe of the C library, the `--dev` check of cc-test, the two runs of the self-test entry |
 | [route](0006-clang-lld-image-bound-plan-route.md) | unit 8: the start a tool makes |
+| [route, built](0006-clang-lld-image-bound-plan-route-built.md) | unit 8: the root of a child held strictly, the two steps, the line, the tests, reverts and open items |
 | [store](0006-clang-lld-image-bound-plan-store.md) | unit 9, not ready: the start route of a tool program over `ELF_MAX` |
 | [go run](0006-clang-lld-image-bound-go-run.md) | the go tool of the [go](0006-clang-lld-image-bound-go.md) page: the changes its review asked, before units G2 to G4 |
 | [amend](0006-clang-lld-image-bound-plan-amend.md) | the departures from the accepted pages, the release image, the tests by unit |
@@ -46,8 +47,8 @@ is masked out of the word the routes are read from
 ([`form.rs:67`](../src/syscall/microkernel/proc_spawn/form.rs#L67 "routes_word")),
 a malformed tool form is EINVAL
 ([`form.rs:40`](../src/syscall/microkernel/proc_spawn/form.rs#L40 "tool_form")),
-and a well-formed one is EPERM with one `[CAP-DENY]` line
-([`tool.rs:27`](../src/syscall/microkernel/proc_spawn/tool.rs#L27 "refused")),
+and a well-formed one goes to the arm of unit 8
+([`tool.rs:44`](../src/syscall/microkernel/proc_spawn/tool.rs#L44 "start")), admitted on a development kernel, EPERM with one line on a release kernel,
 all before the hold
 ([`mod.rs:88`](../src/syscall/microkernel/proc_spawn/mod.rs#L88 "hold")).
 The wrapper of rustc-test refuses the link steering of T3
@@ -104,9 +105,9 @@ store; it is not ready ([store](0006-clang-lld-image-bound-plan-store.md)).
 | 8 | the tool form admitted: copy, measure, local admission with no tag, `[TOOL-START]`, start; steps `run.preplant`, `run.plant`, `run.child` | yes | 1 to 7 |
 | 9 | the store route of a tool program over `ELF_MAX`; **not ready** | yes | 8, ADR 0004 C0 to C4, and an amendment of the ADR 0006 record, reviewed |
 
-The tool form stays EPERM on every build until unit 8: units 1 to 7 each
-keep [`tool.rs:27`](../src/syscall/microkernel/proc_spawn/tool.rs#L27 "refused")
-as the answer to an admitted form. Each unit is one commit of at most
+Units 1 to 7 each kept the tool form EPERM on every build. From unit 8 a
+release kernel still answers [`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L72 "refused");
+a development kernel admits it (route built page). Each unit is one commit of at most
 about 400 lines of change, lands with its tests, and names in its body
 each revert its tests catch. A unit that rests on a departure from an
 accepted page ([amend](0006-clang-lld-image-bound-plan-amend.md)) does

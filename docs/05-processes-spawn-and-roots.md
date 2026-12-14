@@ -69,7 +69,7 @@ process whose call it is serving now
 A local build reaches the file service alone
 ([`peers.rs:36`](../src/services/registry/peers.rs#L36 "LOCAL_PEERS")),
 and its label `local.<prefix>.<n>` grants nothing
-([`local_proof.rs:60`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L60 "label")).
+([`local_proof.rs:66`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L66 "label")).
 
 ## 5.3 Bounds
 

@@ -1,0 +1,113 @@
+# ADR 0006, plan: unit 8, the tool form admitted, built
+
+Part of the [route](0006-clang-lld-image-bound-plan-route.md) page: what
+is built, the order of the answers, the tests, the reverts and what is
+open. A host test is a prediction of what a booted kernel does, not a
+claim that it does.
+
+## Built
+
+- The root of a child:
+  [`child_root.rs:41`](../src/security/local_build/child_root.rs#L41 "child_root")
+  normalizes the run of the caller and the asked root, then takes the
+  root only one whole component or more below `<run>/child`. `<run>`,
+  `<run>/child`, `<run>/child/.` and `<run>/child/k/..` are EINVAL. A
+  caller with no root, or with the whole store, roots no child; a root
+  that is not UTF-8 or holds a control byte is EINVAL, as the root is
+  printed in the line. The caller takes the normalized root, never the
+  asked bytes.
+- Step 1, before the hold:
+  [`step_one`](../src/security/local_build/tool_admit.rs#L53 "step_one")
+  answers the live children (EAGAIN), the caps (EPERM), the bound of the
+  root (EINVAL), the read of the root (its errno), then the root
+  (EINVAL), and reads the root only past the caps.
+- The arm: on a development kernel
+  [`tool.rs:44`](../src/syscall/microkernel/proc_spawn/tool.rs#L44 "start")
+  runs step 1, the hold, one copy of the arguments and of the image, then
+  [`spawn_tool_child`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/tool_child.rs#L84 "spawn_tool_child").
+  A release kernel keeps
+  [`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L72 "refused"),
+  EPERM, and compiles nothing of the admission.
+- The second step, after the copies, which yield:
+  [`step_two`](../src/security/local_build/tool_again.rs#L64 "step_two")
+  asks again whether the caller is the attested parent, the start rule,
+  the live children, and whether the run it holds now is the run of step
+  1 (a pid ended and handed out again meanwhile holds another, EPERM);
+  then the developer authority (EACCES), and the caps with the console
+  grants inside `LOCAL_CEILING` and the caller (EPERM).
+- The line, before the start:
+  [`tool_line`](../src/security/local_build/tool_again.rs#L87 "tool_line")
+  prints `[TOOL-START] tool=T pid=P measurement=M caps=C root=R`, the
+  root last, so a space or `=` in it forges no field.
+- The named rule holds the root by the same rule, between the form word
+  and the name
+  ([`named_rule.rs:122`](../src/security/local_build/named_rule.rs#L122 "child_root")),
+  so a bad root is EINVAL before a name is looked up (C1 of the
+  [go run](0006-clang-lld-image-bound-go-run.md) page). The named route
+  itself stays ungranted.
+
+One departure from the route page: step 1 must read the root to test it,
+so that one copy is made before the hold and is not counted by
+`IN_FLIGHT`. It is bounded by
+[`UNHELD_MAX`](../src/security/local_build/tool_admit.rs#L38 "UNHELD_MAX"),
+4096 bytes per call in flight, at run time by `step_one` and at build
+time by the asserts of
+[`tool.rs:37`](../src/syscall/microkernel/proc_spawn/tool.rs#L37 "ROOT_MAX")
+against both `ROOT_MAX`. The hold counts the root from step 2 on.
+
+## Order of the answers
+
+| # | Where | Answer |
+|---|---|---|
+| 1 | the request read | EFAULT |
+| 2 | the named bit of the routes word | EPERM |
+| 3 | the stdio routes; a release form with a certificate | EINVAL |
+| 4 | the tool form word | EINVAL |
+| 5 | the start rule | EPERM, one `[CAP-DENY] start` line |
+| 6 | step 1: live children or depth | EAGAIN, one `[SPAWN-LIMIT]` line |
+| 7 | step 1: caps past the ceiling or the caller | EPERM, one line |
+| 8 | step 1: the bound and the read of the root | EINVAL, EFAULT |
+| 9 | step 1: the root | EINVAL |
+| 10 | the hold, the copies | as `hold` and `read_blob` answer |
+| 11 | second step: parent, start rule, limits, run | EPERM, EPERM, EAGAIN, EPERM |
+| 12 | second step: authority, caps | EACCES, EPERM |
+| 13 | the line, then the start | as the local form maps a load error |
+
+## Tests and reverts
+
+- `kernel_proofs/src/process/tool_route/`, plain and with
+  `--features nonos-dev-attest`: the root rule over one table of cases
+  (`child_root_tests.rs`, `root_cases.rs`), step 1 in its order
+  (`tool_admit_tests.rs`), the second step over a fake process table that
+  logs each read (`tool_again_tests.rs`), the line (`tool_line_tests.rs`),
+  the named rule on the same table (`named_root_tests.rs`), and the call
+  sites (`tool_grant_glue_tests.rs`, `tool_child_glue_tests.rs`).
+- Reverts caught, each planted alone: the root test as `inside_root` of
+  `<run>/child` or of `<run>`; no separator after `child`; no
+  normalization; a sibling run taken; a caller with no root read as the
+  whole store; no control byte test, or NUL alone; the asked bytes
+  returned; the root before the limits or the caps; the root read first;
+  a read error made EINVAL; the bound of the root dropped, off by one, or
+  raised; the tree of a run by prefix; in the named rule the root step
+  dropped, after the name, without its length, or as `inside_root`; in
+  the second step the run compare dropped, made on the raw run, or after
+  the authority, the whole store taken as the run, limits before the
+  start rule, the parent test dropped, EPERM for no authority, no caps
+  read as all, the grants left out, the tree of the run read again; the
+  root printed before the caps or the measurement; and in the glue the arm
+  before the start rule, step 1 after the hold, a second copy of the
+  image, the line after the start, the grants left out, the release body
+  admitting, the asserts dropped.
+
+## Open
+
+- The booted guest jobs of the route page (`run.line`, `run.root`,
+  `run.routes`, `run.preplant`, `run.plant`, `run.child` of
+  `cc-test.steps`) and the probe answers of the side probe page: run time.
+- The grant of the named route, its pack, its image and its line: G3, G4.
+- Two threads of one tool can both pass the count of live children; the
+  second count after the copies narrows that, as on every form.
+- `local_child::start` reads the root of the parent once more and holds
+  the child root by the non-strict `narrow_root`; it agrees with step 1
+  on every admitted root (tested), and no copy lies between the run
+  compare and the start.

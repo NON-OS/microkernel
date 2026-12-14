@@ -73,15 +73,15 @@ fn run(req_ptr: u64) -> Result<i64, i64> {
     // The tool form (form.rs): beside another form, with no manifest or one
     // past a root, or with no image, it is no form. Then the start rule, on
     // the process of the caller, for the form the request names, which
-    // refuses the tool form first; the arm of tool.rs waits for unit 8. All
-    // before the hold, so nothing is reserved, copied or started.
+    // refuses the tool form first; the arm of tool.rs admits it on a
+    // development kernel, and holds and copies only past its step 1.
     let (cert, manifest, trailer) = (req.cert_len, req.manifest_len, req.trailer_len);
     let tool = tool_form(req.reserved, release, cert, manifest, trailer, req.elf_len);
     let Some(tool) = tool else { return Err(ERRNO_INVAL) };
     let form = start_form(tool, release, cert, manifest, trailer);
     check(form, crate::process::current_process_id()).map_err(|_| ERRNO_PERM)?;
     if tool {
-        return Err(tool::refused());
+        return tool::start(&req, stdio);
     }
     // Held until the spawn returns, on either form, with the image copied
     // last.

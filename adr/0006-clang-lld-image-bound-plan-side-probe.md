@@ -65,7 +65,7 @@ process can trap, and the kernel answers by the declared word
 and the start rule. `MkLocalSign` is made today by Rust std
 ([`local_spawn.rs:63`](../toolchain/nonos-std/sys/pal/nonos/local_spawn.rs#L63 "tag")),
 the tool form by any trap, refused to every caller until unit 8
-([`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L27 "refused")).
+([`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L72 "refused"), now the release answer).
 The probe holds no bit; its arguments start and mint nothing: a four-byte
 image that is no ELF and the root `/`; 64 zero bytes, caps 0 and no
 output buffer, so `MkLocalSign` writes no tag. cc-test is dev-only.
@@ -88,7 +88,7 @@ reads, per run, the name, one `[CAP-DENY] pid=` line, one `[CAP-KILL]`
 line, no answer line and no `did not end`. A Caller start keeps both bits
 and prints an answer: EPERM before unit 8, from `refused` or
 [`local_sign.rs:28`](../src/syscall/microkernel/local_sign.rs#L28 "refused");
-from unit 8 the tool form with root `/` is EINVAL (route step 1). Either
+from unit 8 the tool form with root `/` is EINVAL ([`child_root`](../src/security/local_build/child_root.rs#L41 "child_root")). Either
 answer line catches that revert.
 
 ## Tests and reverts

@@ -28,4 +28,6 @@ pub(crate) use load::{
     beyond_parent, child_caps, load_capsule_from_vfs, spawn_child, spawn_copy_child,
     spawn_local_child, spawn_release_child, tool_parent,
 };
+#[cfg(feature = "nonos-dev-attest")]
+pub(crate) use load::{spawn_tool_child, tool_step_one};
 pub(crate) use validity_clock::validity_now_ms;

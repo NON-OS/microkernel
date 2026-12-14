@@ -38,7 +38,7 @@ fn proc_spawn_asks_once_after_the_form_word_and_before_the_hold() {
     let einval = at(run, "let Some(tool) = tool else { return Err(ERRNO_INVAL) };");
     let form = at(run, "let form = start_form(tool, release, cert, manifest, trailer);");
     let asked = at(run, &format!("check(form, {CALLER}).map_err(|_| ERRNO_PERM)?;"));
-    let tool = at(run, "if tool {\n        return Err(tool::refused());");
+    let tool = at(run, "if tool {\n        return tool::start(&req, stdio);");
     assert!(einval < form && form < asked && asked < tool, "the rule is out of order");
     for later in ["let _held = hold(&[", "read_blob(", "copy(&req", "local(&req", "spawn_child("] {
         assert!(tool < at(run, later), "{later} comes before the rule");

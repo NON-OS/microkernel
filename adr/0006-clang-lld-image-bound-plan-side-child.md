@@ -61,7 +61,7 @@ Not trust path: the library chooses the form, the kernel decides
   with `NONOS_FILE_ROOT` at its unit directory, `<run>/child/<unit>`. The
   variable only names the root to ask: the kernel refuses EINVAL one not
   strictly below `<run>/child/` ([route](0006-clang-lld-image-bound-plan-route.md), step 1).
-  Every form that roots a child holds step 1 strictly, the Go named-image
+  Every form that roots a child holds step 1 strictly ([`child_root`](../src/security/local_build/child_root.rs#L41 "child_root")), the Go named-image
   form included. Siblings below `<run>/child/` are kept apart by the
   runner, not the kernel.
 - **No resend.** A refused request with `TOOL_FORM` is not made again: the

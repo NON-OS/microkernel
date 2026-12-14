@@ -104,7 +104,7 @@ bytes it passes on: the only `Admitted` it holds was made from the image
 
 | Caller today | Becomes |
 |---|---|
-| [`preflight.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L54 "measure"), [`local_proof.rs:41`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L41 "measure"), [`release_child.rs:53`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L53 "measure"), [`copy_child.rs:53`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L53 "measure") | the image of the call |
+| [`preflight.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L54 "measure"), [`local_proof.rs:36`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L36 "measure"), [`release_child.rs:53`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L53 "measure"), [`copy_child.rs:53`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L53 "measure") | the image of the call |
 | [`attest_gate.rs:39`](../src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs#L39 "verify_capsule_digest") | `verify_measured` with the image |
 | [`identity.rs:60`](../src/userspace/capsule_install/identity.rs#L60 "measure") | `MeasuredImage::of(elf).digest()` |
 | [`attack_line.rs:40`](../src/userspace/attest_refusal/attack_line.rs#L40 "verify_capsule_attestation") | `verify_measured(.., &MeasuredImage::of(elf), ..)` |

@@ -97,10 +97,10 @@ persisted before this unit (the built page, Open).
   asks strictly below `<run>/child/`, else EINVAL. Every form that roots a
   child holds step 1 strictly, the named-image form of the
   [Go](0006-clang-lld-image-bound-go.md) port included. Siblings below
-  `<run>/child/` are kept apart by the runner, not the kernel. Until unit 8 the tool
-  form is refused to every caller
-  ([`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L27 "refused")),
-  so no child is rooted at all.
+  `<run>/child/` are kept apart by the runner, not the kernel. Step 1 holds
+  the root strictly
+  ([`child_root.rs:41`](../src/security/local_build/child_root.rs#L41 "child_root")),
+  so no child is rooted at a run or a tree.
 - **Unit 7 rests on unit 8.** The reclaim may land in unit 7 only because
   no child is rooted before unit 8. Unit 8 keeps step 1 strict and adds the
   revert listed on the built page. Were step 1 relaxed, a child rooted at an older run would

@@ -1,14 +1,14 @@
 # ADR 0006, plan: the start a tool makes
 
-Part of the [plan](0006-clang-lld-image-bound-plan.md) of ADR 0006. Design
-only; nothing here is built. Unit 8, trust path. Unit 9, the store route,
+Part of the [plan](0006-clang-lld-image-bound-plan.md) of ADR 0006. Unit 8
+is built ([route, built](0006-clang-lld-image-bound-plan-route-built.md)). Unit 8, trust path. Unit 9, the store route,
 is on its own [page](0006-clang-lld-image-bound-plan-store.md).
 
 ## Unit 8: the tool form admitted
 
 Once `admits` passes (unit 2), the tool form of the
 [start](0006-clang-lld-image-bound-start.md) page runs in place of
-[`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L27 "refused"),
+[`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L72 "refused"), now [`start`](../src/syscall/microkernel/proc_spawn/tool.rs#L44 "start"),
 in this order:
 
 1. in the order of step 2 of the tool form on the start page: the live
@@ -24,14 +24,14 @@ in this order:
    so a child image stays held to `ELF_MAX`;
 3. one measurement of the kernel copy;
 4. the enrolled local root names `Authority::Developer`, the test of
-   [`local_proof.rs:37`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L37 "authority_for"),
+   [`local_proof.rs:47`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L47 "authority_for"),
    else EACCES; the caps of
    [`local_admit`](../src/security/local_build/rules_admit.rs#L64 "local_admit")
    over the asked caps with the console grants added, as
    [`local_child.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L54 "dev_grants")
    adds them; no `sign` and no `verify`;
-5. `[TOOL-START] tool=T pid=P measurement=M root=R caps=C`, `M` as
-   [`label`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L60 "label")
+5. `[TOOL-START] tool=T pid=P measurement=M caps=C root=R`, the root last so a space or `=` in it forges no field, `M` as
+   [`label`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L66 "label")
    gives it, then the start, marked a local build with its root.
 
 The child is a local build: rooted, held to
@@ -73,7 +73,7 @@ of its own refused by `admits`.
     - `run.child`: a child that writes into `<run>/tool/` gets ENOENT; a
       fifth live child is EAGAIN, and an unrelated program still verifies
       a capsule.
-- Reverts caught: the root test as `starts_with` without the separator;
+- Reverts caught, each built (route built page): the root test as `starts_with` without the separator;
   the root test as `inside_root`, which takes `<run>/child` and `<run>`
   ([reclaim](0006-clang-lld-image-bound-plan-side-reclaim.md) rests on it);
   the root tested before the limits; the console grants left out;

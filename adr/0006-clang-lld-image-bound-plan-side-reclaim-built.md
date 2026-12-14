@@ -34,9 +34,9 @@ its tests, its reverts, what is built and what is open.
   tree; the exists test dropped; the caller pid read from the sender alone;
   the line never printed; a failed removal ignored; a mkdir with parents
   sent through the reclaim; the persist refusal dropped.
-- Unit 8, added to the reverts of the route page: step 1 written with
-  `inside_root`, caught by its test of a root equal to `<run>/child` and to
-  `<run>`.
+- Unit 8, built: step 1 written with `inside_root`, caught by its test of
+  a root equal to `<run>/child` and to `<run>` (`tool_route/child_root_tests.rs`,
+  route built page).
 
 ## Built
 

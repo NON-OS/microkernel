@@ -32,10 +32,12 @@ const RESERVED: &str = include_str!("../../../../../src/services/registry/reserv
 #[test]
 fn only_this_machines_enrolled_local_root_proves_a_local_spawn() {
     let proved = body(PROOF, "pub(super) fn proved(");
-    assert!(proved.contains("crate::security::local_build::root()"));
+    let developer = body(PROOF, "pub(super) fn developer(");
+    assert!(proved.contains("let (root, authority) = developer()?;"));
+    assert!(developer.contains("crate::security::local_build::root()"));
     assert!(
-        proved.contains("Some(a @ Authority::Developer(_)) => a,")
-            && proved.contains("_ => return Err(LoadError::NotLocalBuild),"),
+        developer.contains("Some(a @ Authority::Developer(_)) => Ok((root, a)),")
+            && developer.contains("_ => Err(LoadError::NotLocalBuild),"),
         "a root not enrolled this session, or the vendor's, proves nothing"
     );
     assert!(
