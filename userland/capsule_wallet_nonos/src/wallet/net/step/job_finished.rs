@@ -33,6 +33,8 @@ pub struct Followed {
     pub head: u64,
     pub latest: u64,
     pub pending: u64,
+    /// The host that answered it, of the network asked.
+    pub host: &'static str,
 }
 
 /// A job's result, once it has one.

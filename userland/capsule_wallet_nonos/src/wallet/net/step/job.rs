@@ -66,7 +66,7 @@ impl Job {
             }
             Job::Follow { exchange, hashes, address, chain } => {
                 let followed = match exchange.step()? {
-                    Ended::Answer(resp) => followed(&resp, hashes),
+                    Ended::Answer(resp) => followed(&resp, hashes, exchange.host, *chain),
                     Ended::Failed(_) | Ended::Unknown(_) => None,
                 };
                 Some(Finished::Follow { followed, address: *address, chain: *chain })

@@ -25,9 +25,11 @@ pub enum Fate {
     InBlock { block: u64, ok: bool },
     /// Under `CONFIRMATIONS` blocks.
     Confirmed { ok: bool },
-    /// Its nonce was used by another transaction that landed: this one never will.
+    /// Its nonce was used by another transaction that landed: this one never
+    /// will. Two hosts said so (Ledger::judge).
     Replaced,
-    /// No block has it and no node holds it: nothing of it was paid.
+    /// No block has it and no node holds it: nothing of it was paid. Two
+    /// hosts said so (Ledger::judge).
     Dropped,
 }
 
@@ -50,6 +52,8 @@ pub struct Reading {
     pub latest: u64,
     /// The account's nonce counting what the node holds waiting.
     pub pending: u64,
+    /// The host that answered it.
+    pub host: &'static str,
 }
 
 /// What one reading says became of `s`.

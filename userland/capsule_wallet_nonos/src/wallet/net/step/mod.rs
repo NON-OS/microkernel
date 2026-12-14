@@ -38,4 +38,5 @@ mod slice;
 
 pub use exchange::{Ended, Exchange};
 pub use job::{Finished, Followed, Job};
+pub use job_follow::follow_host;
 pub use slice::SLICE_MS;

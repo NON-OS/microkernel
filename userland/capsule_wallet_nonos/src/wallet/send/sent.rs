@@ -71,4 +71,8 @@ pub struct Ledger {
     pub list: Vec<Sent>,
     /// The hashes the publisher screen sent; every other one is a payment's.
     pub publisher: Vec<[u8; 32]>,
+    /// The payments the reading of one host said never land, dropped or
+    /// replaced, and the host that said it: held waiting until another host
+    /// says the same, so one node cannot free a nonce or call a payment gone.
+    pub doubts: Vec<([u8; 32], &'static str)>,
 }

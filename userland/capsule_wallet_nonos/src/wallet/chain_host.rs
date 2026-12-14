@@ -33,6 +33,17 @@ pub fn rpc_host() -> &'static str {
     hosts.get(slot().load(Ordering::Relaxed) % hosts.len().max(1)).copied().unwrap_or("")
 }
 
+/// Another host of the picked network than `host`, the next after it in
+/// `rpcs`; None when the network has no other.
+pub fn rpc_other(host: &str) -> Option<&'static str> {
+    let hosts = current().rpcs;
+    let at = hosts.iter().position(|h| *h == host).unwrap_or(0);
+    (1..=hosts.len())
+        .filter_map(|k| hosts.get((at + k) % hosts.len()))
+        .copied()
+        .find(|h| *h != host)
+}
+
 /// `host` failed a request: the next one is asked from now on. Only when it
 /// is still the one asked, so two requests that failed on it move one place.
 /// True when the host changed.

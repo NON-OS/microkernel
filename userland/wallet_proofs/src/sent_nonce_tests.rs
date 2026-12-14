@@ -36,7 +36,9 @@ fn a_dropped_payment_frees_its_nonce() {
     let mut l = Ledger::default();
     l.record(sent(MAINNET, 4, 1));
     let late = 1_000 + DROP_MS;
-    assert_eq!(l.judge(&[1; 32], reading(None, 100, 4, 4), late), Some(Fate::Dropped));
+    assert_eq!(l.judge(&[1; 32], reading(None, 100, 4, 4), late), None, "the word of one host");
+    let r = second(reading(None, 100, 4, 4));
+    assert_eq!(l.judge(&[1; 32], r, late), Some(Fate::Dropped));
     assert_eq!(l.next_nonce(MAINNET, &ME, 4), Some(4));
     assert!(l.open(MAINNET, &ME).is_empty());
 }

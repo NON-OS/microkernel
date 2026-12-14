@@ -32,7 +32,7 @@ mod chain_hex;
 mod chain_host;
 #[path = "chain_nets.rs"]
 mod chain_nets;
-pub use chain_host::{rpc_failed, rpc_host};
+pub use chain_host::{rpc_failed, rpc_host, rpc_other};
 #[cfg(feature = "dev-chain")]
 pub use chain_nets::LOCAL;
 pub use chain_nets::{Chain, MAINNET, SEPOLIA};

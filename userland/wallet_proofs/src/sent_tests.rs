@@ -44,14 +44,22 @@ fn sent(chain: u64, nonce: u64, tag: u8) -> Sent {
     }
 }
 
+/// A reading from the host asked first.
 fn reading(receipt: Option<(u64, bool)>, head: u64, latest: u64, pending: u64) -> Reading {
-    Reading { receipt, head, latest, pending }
+    Reading { receipt, head, latest, pending, host: "first" }
+}
+
+/// The same reading from another host.
+fn second(r: Reading) -> Reading {
+    Reading { host: "second", ..r }
 }
 
 #[path = "sent_fate_tests.rs"]
 mod sent_fate_tests;
 #[path = "sent_held_tests.rs"]
 mod sent_held_tests;
+#[path = "sent_hosts_tests.rs"]
+mod sent_hosts_tests;
 #[path = "sent_nonce_tests.rs"]
 mod sent_nonce_tests;
 #[path = "sent_other_tests.rs"]
