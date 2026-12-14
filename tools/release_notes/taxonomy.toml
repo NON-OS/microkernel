@@ -31,13 +31,15 @@ patterns = ["nox", "nox*", "nonos_nox*", "capsule_nox*", "wallet", "capsule_wall
 name = "apple"
 title = "Apple M5"
 patterns = ["apple*", "aarch64*", "nonos-install-mac", "nonos-apple-*", "smmu", "iommu/dart",
-  "fdt", "proof-sme"]
+  "fdt", "proof-sme",
+  "install-mac", "dart", "check_mediatek_firmware"]
 
 [[area]]
 name = "engine"
 title = "Tide and agents"
 patterns = ["tide*", "capsule_tide", "engine.tide", "agent_*", "agent-*", "forge", "qwenchat",
-  "nonos_agentfeed", "thought", "neon", "Tide"]
+  "nonos_agentfeed", "thought", "neon", "Tide",
+  "nonos_memory", "mesh", "vault", "nonos_vault", "nonos_tide_ladder", "world"]
 
 [[area]]
 name = "desktop"
@@ -50,7 +52,10 @@ patterns = ["city*", "capsule_city*", "nonos_city*", "nonos-city-gate", "composi
   "capsule_simplex_ui", "pastel", "editor", "calculator", "browser_*", "file_manager",
   "video_player", "clock_page", "street_art", "manager", "player", "capsule_prove*", "prove_fetch", "nonos_scene",
   "nonos-boot-scene", "capsule_app_store", "app_store", "capsule_boot_splash", "nonos_js",
-  "nonos_qjs", "js", "test262", "catalogue", "surface_registry", "capsule_image_viewer"]
+  "nonos_qjs", "js", "test262", "catalogue", "surface_registry", "capsule_image_viewer",
+  "remove/capsule-snake", "snake", "store", "setup", "review", "launch_proto", "clipboard",
+  "workbench", "street-art", "process_manager", "process-manager", "text_editor", "image_viewer",
+  "qrgen", "login", "game_*", "clock", "image", "UI", "dark-features", "nonos_pixel_rows", "switch"]
 
 [[area]]
 name = "kernel"
@@ -67,7 +72,11 @@ patterns = ["kernel", "kernel_core", "capabilit*", "caps", "cap_*", "syscall", "
   "services", "manifest", "src", "sys", "kernel_*", "hv", "hypervisor", "encryption", "headers",
   "Mk*", "bootmenu", "address_space", "cpu_random", "argon2", "ML-*", "ACPI", "attest_*", "enroll",
   "framebuffer", "allows", "Quarantine", "x86*", "riscv64*", "Kernel", "Boot", "Arch", "Page", "PCI",
-  "DMA", "image_ceiling", "trust_store", "admitted", "user-entry", "nonos_dev_run", "SMM"]
+  "DMA", "image_ceiling", "trust_store", "admitted", "user-entry", "nonos_dev_run", "SMM",
+  "boot_log", "boot-measure", "spectre", "nonos_seal", "sealed-caps", "trust", "verify",
+  "process_spawn", "proc_spawn", "signal", "faults", "frame_alloc", "apic", "entropy", "boot_*",
+  "device-attest", "attest-lane", "anon-fail-closed", "image-ceiling", "hardware_broker", "dev_grants",
+  "input_ring", "nonos_selftest", "nonos_hash", "refinement", "Formal.Cap", "nonos_linux_policy"]
 
 [[area]]
 name = "platform"
@@ -84,7 +93,12 @@ patterns = ["capsule_*", "net", "net.*", "net_*", "linux*", "libc*", "nonos_musl
   "nonos_gfx_pool", "linux-pack", "minimp3", "mio", "socket2-shim", "upstream-src",
   "regrtest", "toolchain", "image.nix", "nonos-launch-bench", "nonos-mk", "gpt", "policy_*",
   "nonos-harden", "power", "userland", "virtio_*", "audio_*", "data_drive*", "drives", "installer*",
-  "igb", "e1000", "hda", "atty", "rtl*", "App", "PQClean", "pqclean*", "sdk", "tide_abi", "tool_capsules", "nonos_proofs"]
+  "igb", "e1000", "hda", "atty", "rtl*", "App", "PQClean", "pqclean*", "sdk", "tide_abi", "tool_capsules", "nonos_proofs",
+  "vendor/*", "nonos_disk*", "nonos_hd", "nonos_drive", "usb-net", "route*", "nonos_zig", "rustc",
+  "ruby", "perl", "java", "ocaml", "haskell", "kotlin", "swift", "php", "lua", "nonos_lua", "erlang",
+  "elixir", "dotnet", "node", "r", "llvm", "tokio-smoke", "nonos_gitcred", "nonos_raw_*", "nonos_egress",
+  "nonos_musl", "nic", "driver_*", "drivers", "nvme", "pci-vmd", "intel_display", "blockfs", "data-drives",
+  "recon_probe", "tool_install", "module_crate", "Tor*"]
 
 [[area]]
 name = "release"
@@ -95,4 +109,9 @@ patterns = ["release*", "supply-chain", "nonos-ci", "ci", "prepush", "checks", "
   "tools", "tools/*", "merge", "tree", "top-level", "inputs", "unit-check", "nonos-preflight",
   "benchmarks", "bench*", "scripts", "tests", "fuzz", "steps", "spec", "adr", "architecture",
   "cap_audit", "nonos-*", "arch-reach", "fuzz-*", "CHANGELOG-*", "agentproof*", "SAFETY*",
-  "Every", "Revert*", "R[0-9]*", "data_plan", "catalogue_*", "upstream", "attack", "capsules", "design-*", "mk/*"]
+  "Every", "Revert*", "R[0-9]*", "data_plan", "catalogue_*", "upstream", "attack", "capsules", "design-*", "mk/*",
+  "nonos_dev_listing", "local_build", "dev_roots", "dev_root*", "dev", "dev roots", "nonos_dev_*",
+  "receipt_check", "attack_suite", "static", "ratchet", "capsule.mk", "build(nix)", "ci*", "ci(*)",
+  "chore(*)", "check_*", "test-lanes", "stubs", "scans", "scratch", "release_notes", "prebuilt",
+  "net-fuzz", "e1000-fuzz", "egress-audit", "cap-audit-kill", "debug", "data-plan", "flake", "make",
+  "baselines", "baked-names", "nonos_build_budget"]
