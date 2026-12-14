@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod asked_tests;
+mod bare_tests;
 mod blocked_tests;
 mod bodiless_tests;
 mod boolean_tests;
