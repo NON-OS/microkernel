@@ -20,8 +20,6 @@
  * reserved regions and the hole-list sources are included by path.
  */
 
-#[path = "../../../../src/hardware/broker/confine/iova_align.rs"]
-pub mod iova_align;
 #[cfg(test)]
 mod align_tests;
 #[path = "../../../../src/hardware/broker/confine/avoid.rs"]
@@ -30,17 +28,23 @@ pub mod avoid;
 pub mod holes;
 mod holes_model_tests;
 mod holes_tests;
+#[path = "../../../../src/hardware/broker/confine/iova_align.rs"]
+pub mod iova_align;
 #[cfg(test)]
 mod lend_drain_tests;
 mod place_clear;
 #[path = "../../../../src/hardware/broker/confine/reserved_rule.rs"]
 pub mod reserved_rule;
 mod reserved_tests;
+#[path = "../../../../src/hardware/broker/confine/run_insert.rs"]
+mod run_insert;
+#[cfg(test)]
+mod run_insert_tests;
 #[path = "../../../../src/hardware/broker/confine/iova_space.rs"]
 pub mod space;
 mod tests;
 
-/// The name the hole list reaches the placement rules by in the kernel.
-use space as iova_space;
 /// The name the aligned carve reaches the hole list by in the kernel.
 use holes as iova_holes;
+/// The name the hole list reaches the placement rules by in the kernel.
+use space as iova_space;

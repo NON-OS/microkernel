@@ -77,7 +77,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `hardware_broker_claim_wipe_method_rule` | `src/hardware/broker/claim/wipe/method_rule.rs` | `NonosExtraction.ModHardwareBrokerClaimWipeMethodRule` | `WipeMethodRefinement` |
 | `hardware_broker_confine_acs_layout` | `src/hardware/broker/confine/acs_layout.rs` | `NonosExtraction.ModHardwareBrokerConfineAcsLayout` | `AcsLayoutRefinement` |
 | `hardware_broker_confine_acs_rule` | `src/hardware/broker/confine/acs_rule.rs` | `NonosExtraction.ModHardwareBrokerConfineAcsRule` | `AcsRedirectsRefinement` |
-| `hardware_broker_confine_iova_holes` | `src/hardware/broker/confine/iova_holes.rs` | `NonosExtraction.ModHardwareBrokerConfineIovaHoles` | `IovaFirstFitRefinement`, `IovaGiveBackLoopRefinement` |
+| `hardware_broker_confine_iova_holes` | `src/hardware/broker/confine/iova_holes.rs` | `NonosExtraction.ModHardwareBrokerConfineIovaHoles` | `IovaFirstFitRefinement`, `IovaGiveBackLoopRefinement`, `IovaInsertAtRefinement` |
 | `hardware_broker_confine_iova_space` | `src/hardware/broker/confine/iova_space.rs` | `NonosExtraction.ModHardwareBrokerConfineIovaSpace` | `IovaPlaceRefinement` |
 | `hardware_broker_confine_virtio_rule` | `src/hardware/broker/confine/virtio_rule.rs` | `NonosExtraction.ModHardwareBrokerConfineVirtioRule` | `VirtioAdmitRefinement` |
 | `hardware_broker_dma_acpi_stop` | `src/hardware/broker/dma/acpi_stop.rs` | `NonosExtraction.ModHardwareBrokerDmaAcpiStop` | `AcpiDmaStopRefinement` |
@@ -91,7 +91,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `hardware_broker_pci_quirk_bits_writable` | `src/hardware/broker/pci/quirk_bits/writable.rs` | `NonosExtraction.ModHardwareBrokerPciQuirkBitsWritable` | `QuirkWritableRefinement`, `XhciRouteRefinement` |
 | `hardware_broker_pio_overlap` | `src/hardware/broker/pio/overlap.rs` | `NonosExtraction.ModHardwareBrokerPioOverlap` | `PioMeetsRefinement` |
 | `hardware_broker_reserved_wire` | `src/hardware/broker/reserved/wire.rs` | `NonosExtraction.ModHardwareBrokerReservedWire` | `ReservedValidRefinement` |
-| `hardware_broker_va_window` | `src/hardware/broker/va_window.rs` | `NonosExtraction.ModHardwareBrokerVaWindow` | `VaWindowFitRefinement` |
+| `hardware_broker_va_window` | `src/hardware/broker/va_window.rs` | `NonosExtraction.ModHardwareBrokerVaWindow` | `VaWindowFitRefinement`, `VaWindowInsertAtRefinement` |
 | `hardware_inventory_classify_network` | `src/hardware/inventory/classify_network.rs` | `NonosExtraction.ModHardwareInventoryClassifyNetwork` | `ClassifyNetVendorRefinement` |
 | `hardware_inventory_classify_serial_bus` | `src/hardware/inventory/classify_serial_bus.rs` | `NonosExtraction.ModHardwareInventoryClassifySerialBus` | `ClassifySerialRefinement` |
 | `hardware_nvme_capsule_client_status_map` | `src/hardware/nvme_capsule/client/status_map.rs` | `NonosExtraction.ModHardwareNvmeCapsuleClientStatusMap` | `NvmeStatusRefinement` |
