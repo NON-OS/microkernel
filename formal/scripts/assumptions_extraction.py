@@ -18,7 +18,7 @@
 #   python3 scripts/assumptions_extraction.py BUILD_LOG [--check]
 # BUILD_LOG is the output of `lake build` in verification/extraction/lean.
 # --names checks only that the theorems listed equal the #print axioms
-# lines of the sources (cheap; run by check_axioms in prepush), and
+# lines of the sources (cheap; run by scripts/check_axioms.sh), and
 # needs no build log.
 # The reading is scripts/assumptions_extraction_read.py.
 import json
