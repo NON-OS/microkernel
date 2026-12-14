@@ -1,6 +1,26 @@
 # Build NONOS
 
-Follow these steps to go from a clean machine to a NONOS image booting under QEMU; the table at the end maps the other build pages.
+Follow these steps to go from a clean machine to a NONOS image booting under QEMU; the table below maps the build pages.
+
+## The build pages
+
+| page | what it answers |
+|---|---|
+| [build-output.md](build-output.md) | what `make` leaves in `result/`, and why none of it is an image |
+| [check-times.md](check-times.md) | how long the kernel and flake checks take, first run and again |
+| [toolchain.md](toolchain.md) | the pinned Rust nightly, the target files, Nix and the host |
+| [nix-flake.md](nix-flake.md) | the flake inputs, packages, apps, dev shell and checks |
+| [make-targets.md](make-targets.md) | every `make` target, and the options a QEMU boot takes |
+| [profiles.md](profiles.md) | the thirteen build profiles, the keys of `nonos.toml`, and how profiles differ from boot modes |
+| [seal.md](seal.md) | what the seal reads, signs and writes, and what to do without the release keys |
+| [reproducible-builds.md](reproducible-builds.md) | what is pinned, how to compare two builds, and what is not reproducible yet |
+| [reproduce-the-proofs.md](reproduce-the-proofs.md) | the Lean, extraction, Verus and Kani checks: tools, pins, commands, and what a pass means |
+| [sbom.md](sbom.md) | the CycloneDX bill of materials and the other supply chain records |
+| [ci.md](ci.md) | the GitHub workflows, what runs on a pull request, and the state of the checks at this commit |
+| [host-tools.md](host-tools.md) | every program under `tools/`: what it does, what runs it, and how to call it by hand |
+| [dev-mirror.md](dev-mirror.md) | the development mirror: how a development image installs Linux apps from this machine, and why no release image can |
+| [feature-inventory.md](feature-inventory.md) | every kernel feature the default image leaves out, and why |
+| [host-tools-market.md](host-tools-market.md) | the second part of the host tools page: keys, coverage, test vectors, assets, benchmarks, security checks and boot tests |
 
 ## From clone to boot
 
@@ -66,23 +86,6 @@ The seal adds what only signing keys can add. It [enrolls](../overview/glossary-
 | output | `result/` | one folder per profile under `target/release/` |
 | same bytes on two machines | yes, by design | yes, with the same keys and inputs |
 
-## What `make` leaves in `result/`
-
-The flake `artifacts` function writes one tree per build ([`tools/nix/artifacts.nix:1-15`](../../tools/nix/artifacts.nix#L1-L15 "artifacts")):
-
-| path in `result/` | what it is |
-|---|---|
-| `nonos-build.json` | the resolved configuration and the sha256 of every file below |
-| `kernel/nonos-kernel` | the kernel ELF, unsigned |
-| `bootloader/nonos_boot.efi` | the UEFI loader, before enrollment and Secure Boot signing |
-| `capsules/` | one folder per capsule with its ELF, and `catalogue.json` |
-| `linux/` | the Linux userland and its data files |
-| `nonos.cdx.json` | the bill of materials ([sbom.md](sbom.md)) |
-
-The kernel embeds the certificate, manifest and STARK trailer of every capsule it ships, read from the [trust set](../overview/glossary-stark-proof.md#trust-set) committed under `nonos-data/trust`. When the tree lacks them for a capsule, the flake writes `kernel/README` naming the capsules instead of building the kernel (`kernelNote`, [`tools/nix/artifacts.nix:28-30`](../../tools/nix/artifacts.nix#L28-L30 "kernelNote")). The loader compiles in the kernel public keys; without them the flake writes `bootloader/README` (`loaderNote`, [`tools/nix/artifacts.nix:27-28`](../../tools/nix/artifacts.nix#L27-L28 "loaderNote")).
-
-Nothing in `result/` is an image. It holds no [ESP](../overview/glossary-dma-pool.md#esp), no signature and no trailer of the kernel or the loader. Of the flake steps, only the seal writes an image; the older make build in `mk/` writes its own, signed with local development keys ([make-targets.md](make-targets.md)).
-
 ## Another profile
 
 `nonos.toml` picks the [build profile](../overview/glossary-boot-root-record.md#build-profile), and `standard` is the default (`profile`, `nonos.toml:17`). Name another one for a single build without editing the file:
@@ -94,37 +97,7 @@ nix build .#hardened
 
 Not tested in this release.
 
-Both build the `hardened` profile with the rest of `nonos.toml` unchanged (`ATTR`, `Makefile:43`). [profiles.md](profiles.md) lists the seven profiles and what each takes out.
-
-## Figures
-
-The checks a change runs before an image, on a 4-core cloud container,
-with `CARGO_TARGET_DIR` empty for the first run:
-
-| What | Command | First run | Again, unchanged |
-|---|---|---:|---:|
-| kernel, x86_64 | `cargo check --release --target x86_64-nonos.json -Zbuild-std=core,alloc -Zbuild-std-features=compiler-builtins-mem` | 104 s | 1 s |
-| kernel, aarch64 | the same with `--target aarch64-nonos.json --features nonos-arch-preview` | 42 s | 0 s |
-| the flake input list | `python3 tools/nix/inputs.py --check` | 89 s | |
-
-Both kernel checks together left 424 MB in the target directory. The aarch64
-run came second, in the same target directory as the x86_64 one.
-
-## The build pages
-
-| page | what it answers |
-|---|---|
-| [toolchain.md](toolchain.md) | the pinned Rust nightly, the target files, Nix and the host |
-| [nix-flake.md](nix-flake.md) | the flake inputs, packages, apps, dev shell and checks |
-| [make-targets.md](make-targets.md) | every `make` target, and the options a QEMU boot takes |
-| [profiles.md](profiles.md) | the six build profiles, the keys of `nonos.toml`, and how profiles differ from boot modes |
-| [seal.md](seal.md) | what the seal reads, signs and writes, and what to do without the release keys |
-| [reproducible-builds.md](reproducible-builds.md) | what is pinned, how to compare two builds, and what is not reproducible yet |
-| [reproduce-the-proofs.md](reproduce-the-proofs.md) | the Lean, extraction, Verus and Kani checks: tools, pins, commands, and what a pass means |
-| [sbom.md](sbom.md) | the CycloneDX bill of materials and the other supply chain records |
-| [ci.md](ci.md) | the GitHub workflows, what runs on a pull request, and the state of the checks at this commit |
-| [host-tools.md](host-tools.md) | every program under `tools/`: what it does, what runs it, and how to call it by hand |
-| [dev-mirror.md](dev-mirror.md) | the development mirror: how a development image installs Linux apps from this machine, and why no release image can |
+Both build the `hardened` profile with the rest of `nonos.toml` unchanged (`ATTR`, `Makefile:43`). [profiles.md](profiles.md) lists the thirteen profiles and what each takes out.
 
 ## See also
 
