@@ -87,6 +87,22 @@ SPAWN_REVERTS = {
     "tool-form-cert-alone": ("tool_form_cert_alone", "tests", [
         (FORM, "rc == ENOENT && !f[1] && ", "rc == ENOENT && "),
     ]),
+    # The wrong form: the tool form bit sent without the routes beside it.
+    "tool-form-routes": ("tool_form_rooted", "tests", [
+        (FORM, "\t\treq.reserved |= TOOL_FORM;\n", "\t\treq.reserved = TOOL_FORM;\n"),
+    ]),
+    # A changed errno: a certificate that cannot be read sent as a tool.
+    "tool-form-cert-unread": ("tool_form_cert_unread", "tests", [
+        (FORM, "if (rc == ENOENT && !f[1] && ", "if (rc && !f[1] && "),
+    ]),
+    # The ceiling asked of a process whose MkFileRoot failed.
+    "tool-form-caps-unrooted": ("tool_form_root_error", "tests", [
+        (FORM, "b = 0; r > 0 && b < 64;", "b = 0; b < 64;"),
+    ]),
+    # An error answer of MkCapCheck for a ceiling bit read as held.
+    "tool-form-caps-answer": ("tool_form_rooted", "tests", [
+        (FORM, "1L << b, 0, 0, 0, 0) == 1)", "1L << b, 0, 0, 0, 0))"),
+    ]),
     # A signed form refused EINVAL with no routes asked again unchanged.
     "spawn-resend-no-routes": ("spawn_form_signed_resend", "tests", [
         (FORM, "== -EINVAL && *routes && !tool) {", "== -EINVAL && !tool) {"),

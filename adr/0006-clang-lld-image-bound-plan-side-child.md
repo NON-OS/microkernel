@@ -48,7 +48,7 @@ Rust in [`run.rs:71`](../userland/nonos_rustc/drive/run.rs#L71 "in_child").
   caps by [`caps`](../toolchain/nonos-std/sys/pal/nonos/local_spawn.rs#L68 "caps"),
   no `MkLocalSign`; else LocalSign is the local form; else the copy form.
   The choice is pure, in a new `nonos/form.rs`;
-  [`send`](../toolchain/nonos-std/sys/process/nonos/form.rs#L93 "send")
+  [`send`](../toolchain/nonos-std/sys/process/nonos/form.rs#L97 "send")
   adds `TOOL_FORM` to the word.
 - **The Go port.** Its start of a child takes the same rooted test, the
   root `cmd.Dir`, and makes no resend; go-test itself takes the start rule
@@ -81,7 +81,7 @@ Rust in [`run.rs:71`](../userland/nonos_rustc/drive/run.rs#L71 "in_child").
   enrolled local root, is not turned into the ENOEXEC of a signed file
   ([`spawn_form.c:119`](../userland/nonos_musl/overlay/src/nonos/spawn_form.c#L119 "ENOEXEC")).
   Rust std resends nothing
-  ([`form.rs:82`](../toolchain/nonos-std/sys/process/nonos/form.rs#L82 "ask")).
+  ([`form.rs:86`](../toolchain/nonos-std/sys/process/nonos/form.rs#L86 "ask")).
 - **Tests that fail on main.** On the
   [side child, built](0006-clang-lld-image-bound-plan-side-child-built.md)
   page, with the reverts each test catches.

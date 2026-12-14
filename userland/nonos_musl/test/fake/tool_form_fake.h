@@ -23,8 +23,9 @@ struct tool_kernel {
 	int on;
 	unsigned long held;              /* the caps MkCapCheck answers held */
 	long ipc;                        /* not 0: the answer to MkCapCheck of IPC */
+	unsigned long odd;               /* caps whose MkCapCheck answers EPERM */
 	long root, answer, again;        /* MkFileRoot, the first MkProcSpawn, any later one */
-	long asks, spawns;               /* how often MkFileRoot and MkProcSpawn were asked */
+	long asks, spawns, checks;       /* MkFileRoot, MkProcSpawn, MkCapCheck past IPC asked */
 	uint64_t caps;
 	uint32_t elf_len, cert_len, manifest_len, trailer_len, reserved, words[2];
 	char manifest[300];
@@ -37,8 +38,8 @@ int tool_put(const char *path);
 
 /* A tool under /run/tool started into child/0, relative to /run, with the
  * caps held, the MkFileRoot answer root and the MkProcSpawn answer answer;
- * the errno posix_spawn gives. A k.ipc set before it holds for this start
- * alone. */
+ * the errno posix_spawn gives. A k.ipc or k.odd set before it holds for
+ * this start alone. */
 int tool_run(const char *path, unsigned long held, long root, long answer);
 
 #endif
