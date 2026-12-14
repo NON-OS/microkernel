@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The --dev call rule of dev_probe_rules.py on the parts test_dev_probe.py
 leaves: the call is the cc-test line exactly, not any line that names
-cc-test; a line of C that starts with # is code, not a comment; and a new
+cc-test, and in the build of the toolchain, not in any other file; a line of C that starts with # is code, not a comment; and a new
 file the tree does not track yet is read."""
 
 import tempfile
@@ -31,6 +31,15 @@ class DevCalls(unittest.TestCase):
             files = {**self.files, rules.BUILD: build.replace(CC_TEST, new)}
             self.assertEqual(len(rules.dev_calls(files)), 1, new)
             self.assertTrue(rules.call_problems(files), new)
+
+    def test_the_exact_line_moved_to_another_file_is_refused(self):
+        build = self.files[rules.BUILD]
+        line = next(l for l in build.splitlines(keepends=True) if CC_TEST in l)
+        for other in ("userland/nonos_wasm/build.sh", "tools/nonos_llvm/moved.sh"):
+            files = {**self.files, rules.BUILD: build.replace(line, ""),
+                     other: self.files.get(other, "") + line}
+            self.assertEqual(rules.dev_calls(files), [(other, line.strip())], other)
+            self.assertTrue(rules.call_problems(files), other)
 
     def test_a_hash_line_of_c_is_code(self):
         path = "userland/nonos_llvm/cc/mark.c"
