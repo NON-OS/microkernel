@@ -16,18 +16,16 @@ answers none, `ObjInv` holds. With `idOf_inj`, an id once handed out is
 never handed out again, through any number of takes.
 -/
 
-import NonosExtraction.ObjectsStepRefinement
+import NonosExtraction.ObjectsInvRefinement
+import NonosExtraction.ObjInvTakeListRefinement
 
 open Aeneas Aeneas.Std Result ControlFlow
 open nonos_m_capabilities_core_step
+open NonosExtraction.ObjList (idOf ObjInvL inv_pop inv_new cast_usize_u64)
 
 set_option linter.hashCommand false
 
 namespace NonosExtraction.CapCoreView
-
-theorem cast_usize_u64 (x : Std.Usize) : (UScalar.cast .U64 x).val = x.val :=
-  UScalar.cast_val_mod_pow_greater_numBits_eq _ _ (by
-    simp only [UScalarTy.numBits]; cases System.Platform.numBits_eq <;> simp [*])
 
 theorem take_fresh (o : capabilities.core.objects.Objects) (S : Nat → Nat → Prop) (kind : Std.U8)
     (I : ObjInv o S) :
@@ -36,6 +34,7 @@ theorem take_fresh (o : capabilities.core.objects.Objects) (S : Nat → Nat → 
       | none => ObjInv r.2 S
       | some id => ∃ g i, id.val = idOf g i ∧ i < 65536 ∧ g < 2 ^ 48 ∧ ¬ S g i ∧
           ObjInv r.2 (fun g' i' => S g' i' ∨ (g' = g ∧ i' = i)) ⦄ := by
+  have IL := (objInv_list o S).mp I
   have hg : o.gen.val.length = o.used.val.length := I.glen
   have hk : o.kind.val.length = o.used.val.length := I.klen
   have hr : o.used.val.length ≤ 65536 := I.room
@@ -63,12 +62,12 @@ theorem take_fresh (o : capabilities.core.objects.Objects) (S : Nat → Nat → 
       have hi5 : i5.val = 0 := by rw [i5_post1, hi4]; simp
       have hi7 : i7.val = o.used.val.length := by
         rw [i7_post1, UScalar.val_or, hi5, i6_post, cast_usize_u64, hn]; simp
-      refine ⟨0, o.used.val.length, by rw [hi7]; simp [idOf], hlt, by norm_num,
-        inv_new I hlt ?_ ?_ ?_ ?_⟩
-      · simpa using v1_post
-      · simp [hK, alloc.vec.Vec.set_val_eq, v2_post, hk]
-      · simp [hU, alloc.vec.Vec.set_val_eq, v3_post]
-      · exact hf
+      obtain ⟨hS, I'⟩ := inv_new (kind' := (v2.set i3 kind).val) (used' := (v3.set i3 true).val)
+        IL hlt (by simp [alloc.vec.Vec.set_val_eq, v2_post, hk])
+        (by simp [alloc.vec.Vec.set_val_eq, v3_post])
+      refine ⟨0, o.used.val.length, by rw [hi7]; simp [idOf], hlt, by norm_num, hS, ?_⟩
+      refine (objInv_list _ _).mpr ?_
+      rw [hU, hK, v1_post, hf]; exact I'
     · exact I
   · obtain ⟨ys, hys⟩ := List.getLast?_eq_some_iff.mp hl
     have hj : j.val < o.used.val.length :=
@@ -88,15 +87,14 @@ theorem take_fresh (o : capabilities.core.objects.Objects) (S : Nat → Nat → 
       rw [i5_post1, UScalar.val_or, hi3, i4_post, cast_usize_u64, hi1]
       have := Nat.shiftLeft_add_eq_or_of_lt (i := 16) (b := j.val) (by omega) i2.val
       rw [Nat.shiftLeft_eq] at this; simpa using this.symm
-    refine ⟨i2.val, j.val, by rw [hi5]; rfl, by omega, hb, inv_pop I hys hgj ?_ ?_ ?_ ?_ ?_⟩
-    · rfl
-    · simp [hK, alloc.vec.Vec.set_val_eq]
-    · simp [hU, alloc.vec.Vec.set_val_eq]
-    · intro q hq; simp only [hU, alloc.vec.Vec.set_val_eq]
-      rw [List.getElem?_set_ne (by omega)]
-    · simp [hys]
+    obtain ⟨hS, I'⟩ := inv_pop (kind' := (o.kind.set i1 kind).val)
+      (used' := (o.used.set i1 true).val) IL hys hgj
+      (by simp [alloc.vec.Vec.set_val_eq]) (by simp [alloc.vec.Vec.set_val_eq])
+      (fun q hq => by simp only [alloc.vec.Vec.set_val_eq]; rw [List.getElem?_set_ne (by omega)])
+    refine ⟨i2.val, j.val, by rw [hi5]; rfl, by omega, hb, hS, ?_⟩
+    refine (objInv_list _ _).mpr ?_
+    rw [hU, hK]; simpa [hys] using I'
 
-#print axioms cast_usize_u64
 #print axioms take_fresh
 
 end NonosExtraction.CapCoreView
