@@ -26,8 +26,20 @@ from tool_entry_gates_scan import BAKED_APPS
 LANG = "src/userspace/tool_capsules/lang_tests.rs"
 NIX = "tools/nix/config.nix"
 GATE = 'all(feature = "nonos-dev-attest", feature = "nonos-capsule-{}")'
-# (what is planted, file, text, replacement)
-PLANTS = [
+GO_STD = "userland/capsule_go_std/Capsule.mk"
+TESTS = "src/userspace/tool_capsules/compiled_tests.rs"
+DEV = "CAPSULE_DEV_ONLY           := 1"
+# The go-std entry under its feature alone, with go-std made development-only
+# by another form than `:=`: the gate is still demanded.
+GO_STD_ALONE = (TESTS, GATE.format("go-std"), 'feature = "nonos-capsule-go-std"')
+FORMS = [(f"go-std set by {form!r}, its entry under its feature alone",
+          [(GO_STD, DEV, f"CAPSULE_DEV_ONLY {form} {value}".rstrip()), GO_STD_ALONE])
+         for form, value in (("=", "1"), ("?=", "1"), ("+=", "1"), ("::=", "1"),
+                             (":=", "0"), ("!=", "echo 1"))]
+FORMS.append(("go-std set by export, its entry under its feature alone",
+              [(GO_STD, DEV, "export " + DEV), GO_STD_ALONE]))
+# (what is planted, [(file, text, replacement), ...])
+PLANTS = [(what, [(rel, old, new)]) for what, rel, old, new in [
     ("go-test baked row under its feature alone", BAKED_APPS,
      GATE.format("go-test"), 'feature = "nonos-capsule-go-test"'),
     ("rustc-test baked row under its feature alone", BAKED_APPS,
@@ -45,8 +57,27 @@ PLANTS = [
     ("go-test entry naming the binary of go-std", LANG, '"go-test",\n            super',
      '"go-std",\n            super'),
     ("go-test with no baked row", BAKED_APPS, '("tool.go-test", "systems.nonos.tool.go-test"),', ""),
-]
+]] + FORMS
 
+
+def plant(tmp: Path, edits) -> dict:
+    """Make each edit in the copy at tmp; the texts as they were, to put back,
+    or None when a text to replace is not there."""
+    was = {}
+    for rel, old, new in edits:
+        text = (tmp / rel).read_text()
+        if old not in text:
+            for back, orig in was.items():
+                (tmp / back).write_text(orig)
+            return None
+        was.setdefault(rel, text)
+        (tmp / rel).write_text(text.replace(old, new, 1))
+    return was
+
+
+def restore(tmp: Path, was: dict) -> None:
+    for rel, text in was.items():
+        (tmp / rel).write_text(text)
 
 def copy(src: Path, dst: Path) -> None:
     for rel in [BAKED_APPS, NIX, *(p.relative_to(src).as_posix() for p in
@@ -65,15 +96,14 @@ def self_test(check, root: Path) -> int:
         copy(root, tmp)
         if check(tmp) != 0:
             bad.append("the copy as it is fails")
-        for what, rel, old, new in PLANTS:
-            text = (tmp / rel).read_text()
-            if text.count(old) < 1:
-                bad.append(f"{what}: {old!r} not found in {rel}")
+        for what, edits in PLANTS:
+            was = plant(tmp, edits)
+            if was is None:
+                bad.append(f"{what}: a text to replace is not found")
                 continue
-            (tmp / rel).write_text(text.replace(old, new, 1))
             if check(tmp) == 0:
                 bad.append(f"{what}: not caught")
-            (tmp / rel).write_text(text)
+            restore(tmp, was)
     for b in bad:
         print(f"tool-entry-gates: self-test: {b}")
     print(f"tool-entry-gates: self-test {'failed' if bad else 'passed'}: {len(PLANTS)} plants")
