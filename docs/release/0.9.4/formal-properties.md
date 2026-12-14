@@ -25,7 +25,7 @@ for the kernel as a whole.
 | Assumption | Where it stands | Row |
 |---|---|---|
 | inline assembly, model-specific registers, raw pointers and linker symbols | 18 extraction holes, each trusted and stated (`verification/extraction/holes.md`) | F-1 open |
-| the hardware works as documented | platform facts are named hypotheses, never axioms; library and platform models are stated externals (`verification/extraction/ASSUMPTIONS.md`) | F-2 open |
+| the hardware works as documented | platform facts are named hypotheses, never axioms; library and platform models are stated externals (`verification/extraction/ASSUMPTIONS.md`) | F-2 built |
 | cache and TLB management | not modelled | none |
 | the boot chain | a bounded slice of the boot chain and capsule admission, as a model, not of the Rust | F-9 partial |
 | devices reach memory only through their grants | a model of the broker DMA grants over every reachable state, not of the Rust | F-10 partial |
