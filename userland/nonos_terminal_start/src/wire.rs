@@ -25,7 +25,7 @@ use super::name::{valid, NAME_MAX};
 
 pub const OP_START: u16 = 1;
 pub const OP_STARTED: u16 = 2;
-const HEAD: usize = 8;
+pub(crate) const HEAD: usize = 8;
 
 /// What the Terminal answers the store. A frame from any other sender is
 /// dropped unanswered. It answers once the run is handed to a tab; a
@@ -42,7 +42,7 @@ pub enum Status {
     Invalid = -22,
 }
 
-fn head(seq: u32, op: u16) -> Vec<u8> {
+pub(crate) fn head(seq: u32, op: u16) -> Vec<u8> {
     let mut out = Vec::with_capacity(HEAD + 4 + NAME_MAX);
     out.extend_from_slice(&seq.to_le_bytes());
     out.extend_from_slice(&op.to_le_bytes());
@@ -50,26 +50,35 @@ fn head(seq: u32, op: u16) -> Vec<u8> {
     out
 }
 
-fn u32_at(b: &[u8], at: usize) -> Option<u32> {
+pub(crate) fn u32_at(b: &[u8], at: usize) -> Option<u32> {
     Some(u32::from_le_bytes(b.get(at..at + 4)?.try_into().ok()?))
 }
 
 /// The request for `name`, or None for a name no app can have.
 pub fn request(seq: u32, name: &[u8]) -> Option<Vec<u8>> {
+    named(seq, OP_START, name)
+}
+
+/// The sequence and the name of a request, or None.
+pub fn parse_request(frame: &[u8]) -> Option<(u32, &[u8])> {
+    parse_named(frame, OP_START)
+}
+
+/// A frame of op `op` that names one app.
+pub(crate) fn named(seq: u32, op: u16, name: &[u8]) -> Option<Vec<u8>> {
     valid(name).then_some(())?;
-    let mut out = head(seq, OP_START);
+    let mut out = head(seq, op);
     out.extend_from_slice(&(name.len() as u32).to_le_bytes());
     out.extend_from_slice(name);
     Some(out)
 }
 
-/// The sequence and the name of a request, or None.
-pub fn parse_request(frame: &[u8]) -> Option<(u32, &[u8])> {
+pub(crate) fn parse_named(frame: &[u8], want: u16) -> Option<(u32, &[u8])> {
     let seq = u32_at(frame, 0)?;
     let op = u16::from_le_bytes(frame.get(4..6)?.try_into().ok()?);
     let len = u32_at(frame, HEAD)? as usize;
     let name = frame.get(HEAD + 4..)?;
-    let whole = op == OP_START && frame[6..8] == [0, 0] && name.len() == len;
+    let whole = op == want && frame[6..8] == [0, 0] && name.len() == len;
     (whole && valid(name)).then_some((seq, name))
 }
 
