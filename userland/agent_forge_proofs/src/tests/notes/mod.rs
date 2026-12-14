@@ -33,5 +33,6 @@ mod shared_tests;
 mod status_tests;
 mod typed_tests;
 mod unimported_tests;
+mod unsent_tests;
 mod wanted_tests;
 mod wrapped_tests;

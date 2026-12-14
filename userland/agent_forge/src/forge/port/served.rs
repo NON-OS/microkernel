@@ -18,6 +18,7 @@
 
 use super::{
     blank, bodiless, bound, handed, paged, parts, queried, routed, shaped, shared, status, stream,
+    unsent,
 };
 use crate::tree::Change;
 
@@ -27,8 +28,9 @@ use crate::tree::Change;
 /// socket whose every recv is one message, a 404 a client raises as
 /// HTTPError, a request JSON parsed into no object, a request sent with
 /// no body, data kept in the class of a handler, which every server
-/// shares, an empty line read as the end of the stream, and a handler
-/// handed its server a second time.
+/// shares, an empty line read as the end of the stream, a handler
+/// handed its server a second time, and a status sent with no end to its
+/// headers.
 pub fn served(changes: &[Change], report: &str) -> String {
     let (page, bind) = (paged::paged(changes, report), bound::bound(changes, report));
     let (query, split) = (queried::queried(changes, report), parts::parts(changes, report));
@@ -36,6 +38,7 @@ pub fn served(changes: &[Change], report: &str) -> String {
     let (shape, empty) = (shaped::shaped(changes, report), bodiless::bodiless(changes, report));
     let (routes, kept) = (routed::routed(changes, report), shared::shared(changes, report));
     let (ended, twice) = (blank::blank(changes, report), handed::handed(changes, report));
+    let open = unsent::unsent(changes, report);
     page + &bind
         + &query
         + &routes
@@ -47,4 +50,5 @@ pub fn served(changes: &[Change], report: &str) -> String {
         + &kept
         + &ended
         + &twice
+        + &open
 }
