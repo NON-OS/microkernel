@@ -16,7 +16,7 @@
 
 //! The choice read from the policy store, asked afresh on each call, so a
 //! change in Settings holds from the next connection. The only code in the
-//! system that reads the stored byte (nonos-ci/check-route-choice.sh).
+//! system that reads the stored byte (nonos-ci/check-route-choice.py).
 
 use nonos_policy_proto::Field;
 
