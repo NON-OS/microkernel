@@ -10,16 +10,21 @@ Every file reached is read again for its own #[path] and include!
 until nothing new is found, so an include! inside an included file, or a
 #[path] inside a file under a mounted directory, is followed too. A directory
 mounted by an inline module takes only the files its body builds (mod_tree.py),
-or the whole directory when that body cannot be read."""
+or the whole directory when that body cannot be read. A #[path] inside an
+inline module resolves below it, and a file that calls a macro not known
+safe takes its whole directory and the paths its literals name
+(mount_scope.py)."""
 
 import os
 import re
 
 import cargo_deps
 import mod_tree
+import mount_scope
 import rust_macros
+from rust_mask import masked
 
-PATH = re.compile(r'#\s*!?\s*\[([^\]]*?)\bpath\s*=\s*"([^"]+)"')
+PATH = mount_scope.PATH
 MOD = re.compile(r"\bmod\s+(?:r#)?(\w+)\s*;")
 INCLUDE = re.compile(r'\binclude\s*!\s*\(\s*"([^"]+)"\s*\)')
 
@@ -30,13 +35,15 @@ def _targets(root, rel, rules):
     if not p.is_file():
         return set()
     text = p.read_text(errors="replace")
-    here = os.path.dirname(rel)
-    out = set()
+    here, mk = os.path.dirname(rel), masked(text)
+    out = mount_scope.generated(root, rel, text, mk, rules[0] if rules else rust_macros.STD)
     for m in PATH.finditer(text):
-        t = os.path.normpath(os.path.join(here, m.group(2)))
-        if t.endswith(".rs"):
-            out.add(t)
+        ts = [os.path.normpath(os.path.join(b, m.group(2))) for b in mount_scope.bases(text, mk, m.start(), rel)]
+        if m.group(2).endswith(".rs"):
+            out.update(ts)
             continue
+        t = ts[0]
+        out.update(x + "/" for x in ts[1:])
         # A directory mount takes the files its inline body builds, or all.
         # Only a bare #[path] is read narrowly; one under cfg_attr is taken whole.
         shut = text.find("]", m.end())
