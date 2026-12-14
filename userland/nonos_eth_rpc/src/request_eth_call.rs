@@ -19,12 +19,26 @@ use alloc::vec::Vec;
 // A read-only eth_call against `to` with raw ABI calldata, pinned to the latest
 // block. Used for ERC-20 and staking view functions.
 pub fn request_eth_call(to: &[u8; 20], data: &[u8], id: u64) -> Vec<u8> {
+    call_at(to, data, None, id)
+}
+
+// The same eth_call at block `block`, so its answer is of that block and no other.
+pub fn request_eth_call_at(to: &[u8; 20], data: &[u8], block: u64, id: u64) -> Vec<u8> {
+    call_at(to, data, Some(block), id)
+}
+
+fn call_at(to: &[u8; 20], data: &[u8], block: Option<u64>, id: u64) -> Vec<u8> {
     let mut out = Vec::with_capacity(160 + data.len() * 2);
     out.extend_from_slice(b"{\"jsonrpc\":\"2.0\",\"method\":\"eth_call\",\"params\":[{\"to\":\"");
     super::append::append_hex20(&mut out, to);
     out.extend_from_slice(b"\",\"data\":\"");
     super::append::append_hex_bytes(&mut out, data);
-    out.extend_from_slice(b"\"},\"latest\"],\"id\":");
+    out.extend_from_slice(b"\"},\"");
+    match block {
+        Some(n) => super::append::append_quantity(&mut out, n),
+        None => out.extend_from_slice(b"latest"),
+    }
+    out.extend_from_slice(b"\"],\"id\":");
     super::append::append_dec_u64(&mut out, id);
     out.extend_from_slice(b"}");
     out

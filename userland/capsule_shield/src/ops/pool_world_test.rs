@@ -114,7 +114,7 @@ impl World {
 
     /// The answer to one request, as a node gives it.
     pub(super) fn answer(&mut self, body: &[u8]) -> Vec<u8> {
-        let head = self.logs.iter().map(|e| e.block).max().unwrap_or(5);
+        let head = self.logs.iter().map(|e| e.block).max().unwrap_or(5) + 3; // a sync reads 3 under it
         let result = match string_field(body, b"method").unwrap_or_default() {
             b"eth_blockNumber" => format!("\"0x{head:x}\""),
             b"eth_getLogs" => self.page(body),

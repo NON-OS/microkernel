@@ -18,32 +18,38 @@
 //! the events the core reads.
 
 use nonos_eth_rpc::{
-    parse_call_word, parse_logs, parse_u64, request_block_number, request_eth_call, request_logs,
+    parse_call_word, parse_logs, parse_u64, request_block_number, request_eth_call_at, request_logs,
 };
 use shield_pool_chain::{paid, settled, Event, Log, PAY_TOPIC, TRANSFER_TOPIC};
 use stark8::keccak::keccak256;
 
 use crate::{Chain, Stop};
 
-/// The newest block the node knows.
+/// How far behind the head a sync reads: a public node is a pool of nodes,
+/// and the one that answers a read may be a block or two behind the one
+/// that named the head.
+const BEHIND: u64 = 3;
+
+/// The block a sync reads to: `BEHIND` under the newest block the node knows.
 pub(crate) fn head(chain: &mut dyn Chain) -> Result<u64, Stop> {
     let reply = chain.ask(&request_block_number(1)).map_err(Stop::Chain)?;
-    parse_u64(&reply).ok_or(Stop::Reply)
+    parse_u64(&reply).map(|n| n.saturating_sub(BEHIND)).ok_or(Stop::Reply)
 }
 
-/// One getter of the pool that answers a count below 2^64.
-fn count_of(chain: &mut dyn Chain, pool: &[u8; 20], getter: &str) -> Result<u64, Stop> {
+/// One getter of the pool that answers a count below 2^64, at block `at`.
+fn count_of(chain: &mut dyn Chain, pool: &[u8; 20], getter: &str, at: u64) -> Result<u64, Stop> {
     let selector = keccak256(getter.as_bytes());
-    let call = request_eth_call(pool, selector.get(..4).ok_or(Stop::Reply)?, 1);
+    let call = request_eth_call_at(pool, selector.get(..4).ok_or(Stop::Reply)?, at, 1);
     let word = parse_call_word(&chain.ask(&call).map_err(Stop::Chain)?, 0).ok_or(Stop::Reply)?;
     let (high, low) = word.split_at(24);
     let low: [u8; 8] = low.try_into().map_err(|_| Stop::Reply)?;
     high.iter().all(|b| *b == 0).then(|| u64::from_be_bytes(low)).ok_or(Stop::Reply)
 }
 
-/// The transfers the pool has settled and the payments it has queued.
-pub(crate) fn counts(chain: &mut dyn Chain, pool: &[u8; 20]) -> Result<(u64, u64), Stop> {
-    Ok((count_of(chain, pool, "count()")?, count_of(chain, pool, "tail()")?))
+/// The transfers the pool had settled and the payments it had queued at
+/// block `at`, the block the logs were read to.
+pub(crate) fn counts(chain: &mut dyn Chain, pool: &[u8; 20], at: u64) -> Result<(u64, u64), Stop> {
+    Ok((count_of(chain, pool, "count()", at)?, count_of(chain, pool, "tail()", at)?))
 }
 
 /// The logs of `pool` with the topic of `signature` in the blocks

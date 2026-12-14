@@ -96,7 +96,8 @@ impl Chain for Node {
             return Err(String::from("the circuit closed"));
         }
         let result = match req["method"].as_str().unwrap() {
-            "eth_blockNumber" => json!(format!("0x{:x}", self.head)),
+            // Three blocks past the last log: the wallet reads 3 under the head.
+            "eth_blockNumber" => json!(format!("0x{:x}", self.head + 3)),
             "eth_getLogs" => self.logs(&req["params"][0]),
             "eth_call" => self.call(&req["params"][0]),
             other => return Err(format!("no method {other}")),
