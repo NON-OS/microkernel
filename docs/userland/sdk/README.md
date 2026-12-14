@@ -19,7 +19,7 @@ A program is **native** when it is built for the NONOS user target against the N
 
 ## What "built" means here
 
-Every runtime below but Node.js has the status **built**: its build script, its native check and its host tests are in the tree. Of Node.js only libuv is built so far, and no `node` program. Built is not a booted pass. No row of [the 0.9.4 runtime table](../../release/0.9.4/os-apps.md#runtimes-and-compilers) records a booted pass for any of these languages. Three rows record a booted run with failures, and the column below links them. Every other NONOS outcome on these pages is a prediction until a booted run of its steps file.
+Every runtime below but Node.js has the status **built**: its build script, its native check and its host tests are in the tree. The JDK itself is made on the build runner, not in this tree, and `ruby-test` is not built yet. Of Node.js only libuv is built so far, and no `node` program. Built is not a booted pass. No row of [the 0.9.4 runtime table](../../release/0.9.4/os-apps.md#runtimes-and-compilers) records a booted pass for any of these languages. Three rows record a booted run with failures, and the column below links them. Every other NONOS outcome on these pages is a prediction until a booted run of its steps file.
 
 ## The languages
 

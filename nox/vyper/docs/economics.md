@@ -109,7 +109,7 @@ the bounty is posted. A failed proof is not slashed.
 
 | Item | Amount | Paid by | Goes to |
 |---|---|---|---|
-| settlement jury fee | `juryFee`, deployment parameter | the buyer who contests, the score challenger, or the bounty poster | shared equally by the owners of the jurors who voted with the verdict, remainder to `team`; refunded if the jury fails |
+| settlement jury fee | `juryFee`, deployment parameter | the buyer who contests, the score challenger, or the bounty poster | shared equally by the owners of the jurors who voted with the verdict, remainder to `DEAD`, an address no key controls (review T1b); refunded if the jury fails |
 | score challenge deposit | the stake of the listing | the challenger | to the payout of the listing if the score holds; back to the challenger otherwise |
 | appeal deposit | 5 seat locks | the appellant | to the owners of the appeal majority if it upholds the decision (remainder to the first); back to the appellant if it reverses or fails |
 | seat forfeit | up to 1 seat lock of free bond | each juror that did not reveal the outcome | shared equally by the owners of the jurors who did; the remainder spread over active bond |

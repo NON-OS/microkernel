@@ -64,12 +64,14 @@ and the caller advances the counter to the generation `open_table` returns.
 
 - The capsule that reads and advances the TPM counter and writes the table.
 - The disk scan of row M3, on a booted machine.
-- Recall, the index and the grant filter (rows M-2 and M-3), and the amnesic
-  login (M-5).
+- Joining `Store::recall` to the kernel grant filter: recall trusts the
+  `granted` labels its caller passes (`src/recall.rs`). The word index and
+  `KeyTable::amnesic` are in the tree; the rows M-2 and M-3 stay as the
+  release tables give them.
 
 ## Tests
 
-28 host tests under `src/tests/`: each record opens to its own text and
+48 host tests under `src/tests/`: each record opens to its own text and
 header; dead entropy, a second key, a changed byte, a renamed header and a
 truncated blob are refused; a forgotten record or label opens under no key
 left in the table, tried on the AEAD directly, while every other record still

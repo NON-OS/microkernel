@@ -10,11 +10,13 @@ Every program NONOS runs outside the kernel runs in ring 3, as a [capsule](../ov
 - [Signing and publisher keys](signing-and-publisher-keys.md): `capsule-sign`, the keys, the enrollment and the publishers of the market.
 - [The marketplace catalogue](marketplace-catalogue.md): curated Linux apps listed with their own box, and how to add one; [how each is authenticated](marketplace-catalogue-authentication.md).
 - [libc and the Rust runtimes](libc.md): `nonos_libc`, `nonos_runtime`, the SDK, the toolkit and `std`.
-- [Native programs in every language](sdk/README.md): C, C++, Rust, Zig, Python, Go, JavaScript, WebAssembly, Java, Kotlin, Ruby, Perl, PHP, OCaml, Erlang and Lua: how each is built, what it is refused, and how its program goes into an image.
+- [Native programs in every language](sdk/README.md): C, C++, Rust, Zig, Python, Go, JavaScript, WebAssembly, Java, Kotlin, Ruby, Perl, PHP, OCaml, Erlang and Lua: how each is built, what it is refused, and how its program goes into an image. [Runtimes and compilers](runtimes/README.md) gives the booted rows and a walk from source to a running capsule.
 - [IPC services](ipc-services.md): service names, ports and message formats.
 - [Design system](design-system/README.md): the shared theme colours, widgets and display scale every app screen is drawn with.
 - [Agents](agents/README.md): the agent forge, building a project from its sealed tests on local models: overview, design, interfaces and operations.
 - [Tide](tide/README.md): the local inference engine, `engine.tide`: overview, design, interfaces and operations.
+- [The City](city/README.md): the machine drawn live from its own records, a development capsule: overview, design and operations. [The Agora](agora/README.md): building and listing an app, earning NOX for it, and the juries that keep it honest.
+- [Memory and the Vault](memory/README.md): what the machine remembers, sealed to its own TPM and boot state: overview, design and operations.
 - [Package drive](package-drive/README.md): a read-only toolchain or model image on a drive of its own, every 64 KiB checked: overview, design, interfaces and operations.
 - [The Linux personality](linux-personality.md): which Linux calls are served, which are refused, and why.
 

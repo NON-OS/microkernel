@@ -12,6 +12,14 @@ Part of [NONOS documentation](README.md).
   hybrid key pairs, enrollment, and what the kernel refuses.
 - [libc and the Rust runtimes](userland/libc.md): the three layers a capsule
   reaches the kernel through.
+- [Runtimes and compilers](userland/runtimes/README.md): every language port,
+  its booted rows, and a walk from source to a running capsule.
+- [The City](userland/city/README.md): the machine drawn live from its own
+  records, a development capsule.
+- [The Agora](userland/agora/README.md): build and list an app, earn NOX for
+  it, and the juries that keep listings honest.
+- [Memory and the Vault](userland/memory/README.md): records sealed to this
+  machine and boot state, recall by word, and amnesic sessions.
 - [IPC services](userland/ipc-services.md): finding a service by name, who may
   send there, and the message layouts.
 - [The prover job](userland/prove-job.md): one PROVE or DELIVER, its stages,
