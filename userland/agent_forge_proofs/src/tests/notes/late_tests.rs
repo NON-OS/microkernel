@@ -70,3 +70,24 @@ fn work_before_the_base_and_other_classes_say_nothing() {
         assert!(!told(text, path).contains("comes after the __init__"), "{path} {text}");
     }
 }
+
+/// What 41-kv-store wrote in attempt five of a run, cut down.
+const STORE: &str = "class KVHandler(http.server.SimpleHTTPRequestHandler):\n    \
+    def __init__(self, *args, **kwargs):\n        super().__init__(*args, **kwargs)\n        \
+    self.server.kv_store = KVStore()\n";
+
+#[test]
+fn a_value_bound_after_the_base_is_to_be_made_with_the_server() {
+    let said = told(STORE, "src/kvstore/server.py");
+    let want = "Make it once where the server is made, as server.kv_store = KVStore(), and \
+                read self.server.kv_store in do_GET and do_POST.";
+    assert!(said.contains(want), "{said}");
+    assert!(!said.contains("Do that work in do_GET"), "{said}");
+    let own = told(&STORE.replace("self.server.kv_store", "self.cache"), "s.py");
+    assert!(own.contains("as server.cache = KVStore(), and read self.server.cache"), "{own}");
+    let changed = told(HANDLER, "s.py");
+    assert!(changed.contains("Do that work in do_GET or do_POST, where the request is answered."));
+    assert!(!changed.contains("Make it once"), "{changed}");
+    let deep = told(&STORE.replace("self.server.kv_store", "self.server.a.b"), "s.py");
+    assert!(deep.contains("Do that work in do_GET") && !deep.contains("Make it once"), "{deep}");
+}
