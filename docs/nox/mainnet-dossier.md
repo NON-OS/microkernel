@@ -158,7 +158,7 @@ The rule in the contracts:
 ## The token the set holds
 
 Every burn calls `burn` on the final $NOX, so a burn that reverted would
-stop the flow it is in (verdicts, juror pay, slashing, unlock). Read on a
+stop the flow it is in (verdicts, juror pay, slashing, `unlock`). Read on a
 fork of mainnet at block 26,578,595, nothing sent: the proxy
 `0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA` runs implementation
 `0x961df76e76c4455fb7580a5e0330f03e4c07d409`, which matches the pinned

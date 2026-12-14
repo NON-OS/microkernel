@@ -57,7 +57,7 @@ code provided by the Git Project, possibly with minor modifications
 including but not limited to: ... changes required for compatibility with
 a particular operating system distribution, or the inclusion of bug-fix
 patches. 2. To identify the Git software as a distinct component of a
-software offering." Conditions that bind us:
+software offering." Conditions that bind the project:
 - Credit "Git Logo by Jason Long, CC BY 3.0" somewhere the listing reaches,
   such as the detail pane or an About/credits page.
 - s2.1: "The first prominent mention of a Mark should be immediately
@@ -101,7 +101,7 @@ must include this license text." Using runtime/vim48x48.png pixel for pixel
 would be an unmodified part. Any resize is a modified part, under II:
 "1) This license text must be included unmodified. 2) The modified Vim
 must be distributed in one of the following five ways" (a: say how to
-contact us, and give the maintainer the changes on request; c: ship the
+reach the distributor, and give the maintainer the changes on request; c: ship the
 changes). There is no trademark or brand statement anywhere. Whether a
 store tile is "distributing a part of Vim" at all is a project decision.
 

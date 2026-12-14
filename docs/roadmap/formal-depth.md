@@ -102,7 +102,7 @@ dma_confined : Reachable s → enforcing s → acsIsolated s f →
   dmaReach s f ⊆ ⋃ { frames g | g ∈ dmaGrants s (domainOf s f) }
 ```
 
-- It quantifies over every PCI function with Bus Master set, not only claimed ones. Boot leaves Bus Master on for display functions (`bus/pci/assign/boot_command.rs`).
+- It quantifies over every PCI function with Bus Master set, claimed or not. Boot leaves Bus Master on for display functions (`bus/pci/assign/boot_command.rs`).
 - `enforcing s` (an IOMMU unit is translating) is a hypothesis. The standard image builds `nonos-dma-unconfined-posture`, and under it `MkDmaMap` returns host-physical addresses, so the theorem is false there by design.
 - `acsIsolated` covers peer-to-peer reach behind a port without ACS (`nonos-shared-group-posture`). The alternative is to put peer BARs into `dmaReach`.
 

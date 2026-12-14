@@ -110,7 +110,7 @@ port has no local form, so `go run` and `go test` build and then fail to start. 
 
 ## The booted check, once 1 to 3 are decided
 
-A development image with the tools sealed in, driven with `tools/nonos-drive`: unlock, open the
+A development image with the tools sealed in, driven with `tools/nonos-drive`: enter the passphrase, open the
 Terminal console, run `go version`, then `go build -o hello.elf .` in the module directory with
 `GOFLAGS=-mod=mod GOPROXY=off GOTOOLCHAIN=local`, then start `hello`. The expected output is
 `userland/nonos_go/test/go-build.expected`, with `nonos/arm64` in the first line on an arm64 image.

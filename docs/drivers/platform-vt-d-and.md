@@ -1,4 +1,4 @@
-# Platform: VT-d and AMD-Vi
+# VT-d and AMD-Vi
 
 Part of [Platform](platform.md).
 
