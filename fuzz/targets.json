@@ -705,6 +705,10 @@
     {
       "crate": "userland/nonos_nox_chunks",
       "target": "escrow"
+    },
+    {
+      "crate": "userland/nonos_dev_release_check",
+      "target": "listed"
     }
   ],
   "not_in_ci": [
