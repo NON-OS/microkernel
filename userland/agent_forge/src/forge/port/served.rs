@@ -1,0 +1,35 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The checks on a web server a report reaches, one after another, each
+//! saying nothing when its fault is not there.
+
+use super::{bodiless, bound, paged, parts, queried, routed, shaped, status, stream};
+use crate::tree::Change;
+
+/// The notes of the checks on a web server the report reaches: an error
+/// page of send_error, a second bind, a query split by hand, a route
+/// compared with a path that holds a query, a path read one place off, a
+/// socket whose every recv is one message, a 404 a client raises as
+/// HTTPError, a request JSON parsed into no object and a request sent
+/// with no body.
+pub fn served(changes: &[Change], report: &str) -> String {
+    let (page, bind) = (paged::paged(changes, report), bound::bound(changes, report));
+    let (query, split) = (queried::queried(changes, report), parts::parts(changes, report));
+    let (lines, found) = (stream::stream(changes, report), status::status(changes, report));
+    let (shape, empty) = (shaped::shaped(changes, report), bodiless::bodiless(changes, report));
+    let routes = routed::routed(changes, report);
+    page + &bind + &query + &routes + &split + &lines + &found + &shape + &empty
+}
