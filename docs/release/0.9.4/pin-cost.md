@@ -105,24 +105,7 @@ proves in 0.674 s at four threads and 1.688 s at one, 214 MiB peak.
 
 ## The pool transaction
 
-NON-OS/shielded-pool `cbbec04`, the pool on mainnet: the T2 set, its DEEP
-step drawing a coefficient for each column at z and another at gz. From
-`contracts/test`, `python3 anvil_gas.py --anvil <anvil>` sends the state
-titanoboa built for each call set to a fresh anvil chain (Osaka), the same
-calldata as a transaction, and holds the two figures equal; the figures are
-the gas record NON-OS/shielded-pool keeps at that commit.
-
-| Transaction | Gas |
-|---|---:|
-| private transfer, first writes | 3,529,811 |
-| private transfer, steady state | 3,512,711 |
-| withdrawal through handleOps | 3,826,636 |
-
-At `41fa982`, the pool before it, the same three were 3,421,304, 3,379,204
-and 3,680,544, measured on a 4-core Intel Xeon at 2.10 GHz. At the T1 pin
-`80b986d` they were 2,418,976, 2,376,876 and 2,628,275: the T2 proof of
-`41fa982` was 70,116 bytes against 51,626, for 141.4 proven bits against
-100.24. The pinned T2 proof of `cbbec04` is 70,536 bytes.
+The gas and the proof of the pool on mainnet are on [pin-cost-pool.md](pin-cost-pool.md).
 
 ## Not measured here
 
