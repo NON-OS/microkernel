@@ -18,18 +18,21 @@
 //! 0, and a handler that counts from the first name reads every part one
 //! place off and answers 404 to the routes it serves (benchmark project
 //! 46-counter-service, attempt six of a later run: path_parts[2] != 'incr'
-//! for /counters/hits/incr). When a report with a 404 quotes the path a
-//! test asked for, each written line that splits a path by '/' is named
-//! with the list that path gives. The files of the coder are read as
-//! text, never run.
+//! for /counters/hits/incr). When an error line of a report holds a 404
+//! and the report quotes the path a test asked for, each written line that
+//! splits a path by '/' is named with the list that path gives. A 404 only
+//! in the name of a test that passed says nothing (42-todo-api, attempts
+//! three to five of a later run, whose failure was a title from an earlier
+//! test). The files of the coder are read as text, never run.
 
 use crate::tree::Change;
 
 /// Each written Python line that splits a path by '/', with the parts of
-/// the first path a failed test line asked for, when the report holds a
-/// 404; nothing otherwise.
+/// the first path a failed test line asked for, when an error line of the
+/// report holds a 404; nothing otherwise.
 pub fn parts(changes: &[Change], report: &str) -> String {
-    let Some(asked) = report.contains("404").then(|| asked(report)).flatten() else {
+    let error = |l: &str| l.trim_start().starts_with("E ") && l.contains("404");
+    let Some(asked) = report.lines().any(error).then(|| asked(report)).flatten() else {
         return String::new();
     };
     let list: Vec<String> = asked.split('/').map(|p| format!("'{p}'")).collect();
