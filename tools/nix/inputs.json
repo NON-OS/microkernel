@@ -7195,14 +7195,15 @@
    "userland/capsule_keyring/Capsule.mk",
    "userland/capsule_keyring/Cargo.toml",
    "userland/capsule_keyring/src",
-   "userland/capsule_terminal/src/command/builtin/dev/publish.rs",
-   "userland/capsule_terminal/src/command/builtin/dev/publish_job.rs",
+   "userland/capsule_terminal/src/command/builtin/dev",
    "userland/devkey_proofs",
    "userland/libc/src/syscall/numbers/foreign.rs",
    "userland/marketplace_abi",
    "userland/nonos_dev",
+   "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
    "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev/templates/rust/src",
    "userland/nonos_dev_listing",
    "userland/nonos_devkey",
    "userland/nonos_ed25519",
@@ -7218,8 +7219,10 @@
   ],
   "md": [
    "docs/using/build-an-app.md",
+   "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
-   "userland/nonos_dev/templates/rust/cargo-config.toml"
+   "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev/templates/rust/src"
   ],
   "signed": []
  },
@@ -8884,6 +8887,7 @@
    "userland/capsule_js/Capsule.mk",
    "userland/capsule_jsonxf/Capsule.mk",
    "userland/capsule_keyring/Capsule.mk",
+   "userland/capsule_keyring/src/devkey/consent.rs",
    "userland/capsule_lab_probe/Capsule.mk",
    "userland/capsule_libc_test/Capsule.mk",
    "userland/capsule_libcxx_test/Capsule.mk",

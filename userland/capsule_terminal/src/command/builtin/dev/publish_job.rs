@@ -27,6 +27,7 @@ use nonos_libc::mk_time_millis;
 use nonos_market_proto::OP_PUBLISH_LOCAL;
 
 use super::super::market::call as market;
+use super::publish_quote::{list, Kept};
 use crate::command::output::Output;
 use crate::jobs::JobProgress;
 
@@ -37,14 +38,16 @@ pub struct PublishJob {
     name: String,
     key: [u8; 32],
     ticket: u64,
+    kept: Option<Kept>,
     since: i64,
     next: i64,
 }
 
 impl PublishJob {
-    pub(super) fn new(name: &str, key: [u8; 32], ticket: u64) -> Self {
+    pub(super) fn new(name: &str, key: [u8; 32], ticket: u64, kept: Option<Kept>) -> Self {
         let now = mk_time_millis();
-        Self { name: String::from(name), key, ticket, since: now, next: now + POLL_MS }
+        let name = String::from(name);
+        Self { name, key, ticket, kept, since: now, next: now + POLL_MS }
     }
 
     pub fn step_once(&mut self, out: &mut Output<'_>) -> JobProgress {
@@ -64,7 +67,9 @@ impl PublishJob {
                 JobProgress::Done(1)
             }
             Ok(Answer::Pending(_)) => JobProgress::Running,
-            Ok(Answer::Sealed(index)) => JobProgress::Done(listed(out, name, &self.key, &index)),
+            Ok(Answer::Sealed(index)) => {
+                JobProgress::Done(list(out, name, &self.key, &index, self.kept.as_ref()))
+            }
             Err(rc) => {
                 let why = match rc {
                     -13 => "declined on the strip",

@@ -17,16 +17,19 @@
 //! in the Agora, under Community, as built on this machine: the Terminal
 //! makes the proposal (nonos_dev_listing) and the keyring asks the person on
 //! the kernel strip (devkey.rs); the wait for that answer is a job
-//! (publish_job.rs), which hands the sealed index to the market. The listing
-//! waits in the Marketplace window until the person approves the key there.
+//! (publish_job.rs), which hands the sealed index to the market, with the
+//! receipt quoted for this machine written first (publish_quote.rs). The
+//! listing waits in the Marketplace window until the person approves the key
+//! there.
 
 use alloc::format;
 use alloc::string::String;
 
-use nonos_dev_listing::{proposal, Built};
+use nonos_dev_listing::{proposal, proposal_quoted, Built};
 use nonos_devkey::Answer;
 
-use super::publish_job::{listed, PublishJob};
+use super::publish_job::PublishJob;
+use super::publish_quote::list;
 use crate::command::output::Output;
 use crate::term::state::State;
 
@@ -75,10 +78,20 @@ pub fn prepare(state: &mut State, args: &[&[u8]]) -> Option<PublishJob> {
             )
         }
     };
-    let ticket = match super::devkey::ask(&proposal(&built, key)) {
+    let quote = match super::publish_quote::ask(state, &r, name) {
+        Ok(q) => q,
+        Err(why) => return say(state, &why),
+    };
+    let doc = match &quote {
+        Some((hash, _)) => proposal_quoted(&built, key, *hash),
+        None => proposal(&built, key),
+    };
+    let kept = quote.map(|(_, k)| k);
+    let ticket = match super::devkey::ask(&doc) {
         Ok(Answer::Pending(ticket)) => ticket,
         Ok(Answer::Sealed(index)) => {
-            state.last_status = listed(&mut Output::new(&mut state.scrollback), name, &key, &index);
+            let mut out = Output::new(&mut state.scrollback);
+            state.last_status = list(&mut out, name, &key, &index, kept.as_ref());
             return None;
         }
         Err(-16) => {
@@ -93,5 +106,5 @@ pub fn prepare(state: &mut State, args: &[&[u8]]) -> Option<PublishJob> {
         "nonos dev publish: approve on the screen strip: Publish {name} to the Agora (Ctrl+C stops)"
     );
     Output::new(&mut state.scrollback).writeln(line.as_bytes());
-    Some(PublishJob::new(name, key, ticket))
+    Some(PublishJob::new(name, key, ticket, kept))
 }
