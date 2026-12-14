@@ -1,0 +1,122 @@
+{
+  "puffery": [
+    "r[o]bust",
+    "s[e]amless",
+    "s[e]amlessly",
+    "c[u]tting-edge",
+    "p[o]werful",
+    "w[o]rld-class",
+    "p[l]ays a c[r]ucial r[o]le",
+    "p[l]ays a k[e]y r[o]le",
+    "p[l]ays a v[i]tal r[o]le",
+    "s[t]ands a[s] a t[e]stament",
+    "p[i]votal",
+    "v[i]brant",
+    "g[r]oundbreaking",
+    "s[t]ate o[f] t[h]e a[r]t",
+    "s[t]ate-of-the-art"
+  ],
+  "stock": [
+    "d[e]lve",
+    "d[e]lves",
+    "d[e]lving",
+    "t[a]pestry",
+    "l[a]ndscape",
+    "r[e]alm",
+    "l[e]verage",
+    "l[e]verages",
+    "l[e]veraging",
+    "h[a]rness",
+    "f[o]ster",
+    "f[o]sters",
+    "u[n]derscore",
+    "u[n]derscores",
+    "s[h]owcase",
+    "s[h]owcases",
+    "n[a]vigate",
+    "n[a]vigates",
+    "i[n]tricate",
+    "m[u]ltifaceted",
+    "e[l]evate",
+    "e[l]evates",
+    "s[t]reamline",
+    "s[t]reamlines",
+    "e[m]power",
+    "e[m]powers",
+    "u[n]lock",
+    "u[n]locks",
+    "e[m]bark",
+    "e[m]barks"
+  ],
+  "hedge": [
+    "i[t] i[s] i[m]portant t[o] n[o]te",
+    "i[t] i[s] w[o]rth n[o]ting",
+    "e[s]sentially",
+    "i[n] e[s]sence",
+    "u[l]timately",
+    "in today[']s",
+    "w[h]en i[t] c[o]mes t[o]"
+  ],
+  "contrast": [
+    "n[o]t o[n]ly",
+    "n[o]t j[u]st"
+  ],
+  "summary": [
+    "i[n] s[u]mmary",
+    "i[n] c[o]nclusion",
+    "o[v]erall,",
+    "b[y] d[o]ing s[o]"
+  ],
+  "vague": [
+    "e[x]perts s[a]y",
+    "w[i]dely r[e]garded",
+    "i[s] k[n]own f[o]r"
+  ],
+  "preface": [
+    "t[h]is s[e]ction d[e]scribes",
+    "t[h]is p[a]ge d[e]scribes",
+    "t[h]is d[o]cument d[e]scribes",
+    "g[r]eat q[u]estion",
+    "l[e]t u[s] d[i]ve i[n]",
+    "let[']s dive in"
+  ],
+  "trace": [
+    "generat[e]d with",
+    "generat[e]d by",
+    "(?-i:T[O]DO)"
+  ],
+  "heading_small_words": [
+    "a",
+    "an",
+    "and",
+    "as",
+    "at",
+    "by",
+    "for",
+    "from",
+    "in",
+    "into",
+    "of",
+    "on",
+    "or",
+    "over",
+    "per",
+    "the",
+    "to",
+    "vs",
+    "via",
+    "with"
+  ],
+  "allow": [
+    "test harness",
+    "fuzz harness",
+    "proof harness",
+    "kani harness",
+    "harnesses",
+    "unlock the",
+    "unlocks the",
+    "mutex unlock",
+    "screen unlock",
+    "landscape orientation"
+  ]
+}
