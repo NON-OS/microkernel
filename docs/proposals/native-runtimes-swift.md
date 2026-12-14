@@ -30,7 +30,7 @@ neither needs a JIT.
   [`userland/nonos_swift/swift.sh`](../../userland/nonos_swift/swift.sh)
   holds to the version of the compiler.
 
-## Route 1: Embedded Swift (S1, S2)
+## Route 1: embedded Swift (S1, S2)
 
 Embedded Swift compiles a whole program with no runtime metadata, no
 reflection and no `any` of a class-bound existential; the generic code of

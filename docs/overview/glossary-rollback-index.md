@@ -47,7 +47,7 @@ only with the Debug capability, which a spawn grants only in an image built with
 
 ## SMP
 
-Symmetric multiprocessing: the kernel runs on every core, not only the boot CPU.
+Symmetric multiprocessing: the kernel runs on every core, the boot CPU among them.
 It starts every CPU the firmware enables in the ACPI MADT, up to 256, and every
 one of them takes processes from one run queue shared by the whole machine. On
 an Intel hybrid part an idle performance core is offered new work before an

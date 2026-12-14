@@ -104,7 +104,7 @@ What each step tells you:
 2. `cap_table_rows.py --check` fails if the generated per-syscall rows of the capability-table refinement no longer match the extracted code, which happens when a syscall or a capability is added without rerunning it.
 3. `lake build` is the proof check. A theorem that does not hold is an error here, and the build stops.
 4. `stated_axioms.py` reads the axiom profile out of the build log and fails if a theorem uses an axiom that `verification/extraction/ASSUMPTIONS.md` does not state, or any `sorryAx`. The Aeneas standard library carries `sorry` in modules these proofs do not import; the check is what confirms none reaches a theorem here.
-5. `proven_functions.py` prints the extracted-function count against a floor that may only rise: at this release 1174 extracted, 1174 named by a theorem, 0 without, 533 named in the statement of a theorem and not only its proof. The count matches names (`tools/ratchets/proven_classify.py`), not what a statement says (NKA-2026-034).
+5. `proven_functions.py` prints the extracted-function count against a floor that may only rise: at this release 1174 extracted, 1174 named by a theorem, 0 without, 533 named in the statement of a theorem as well as its proof. The count matches names (`tools/ratchets/proven_classify.py`), not what a statement says (NKA-2026-034).
 
 The pins, the scope and what extraction does not cover are in `verification/extraction/README.md`, `extraction-trusted-base-and.md` and `extraction-scope-honestly-stated.md` in that directory.
 

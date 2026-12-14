@@ -1,4 +1,4 @@
-# Installing NØNOS on the MacBook Air M5
+# Install NØNOS on the MacBook Air M5
 
 The route from a Mac running macOS to the first stage of NØNOS on the panel,
 and back. Each step names the page that holds its commands, prompts and

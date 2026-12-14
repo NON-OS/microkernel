@@ -167,7 +167,7 @@ choose Options, then Continue. It asks for a user and the password of that
 user: the NONOS account from step 4. Open Utilities, Terminal. `sw_vers` must
 print the macOS version installed on NONOS in step 4; if it prints the
 version of `Macintosh HD`, this is the wrong recoveryOS: stop. If `ls
-/Volumes` has no `NONOS - Data` (FileVault), unlock it with the same password:
+/Volumes` has no `NONOS - Data` (FileVault), open it with the same password:
 
     diskutil apfs unlockVolume <the NONOS group UUID that stage printed>
 
