@@ -47,12 +47,28 @@ pub fn proposal(b: &Built<'_>, publisher: [u8; 32]) -> Vec<u8> {
     encode_entry_document(&entry(&parts(b), publisher))
 }
 
+/// The proposal whose anchor 3 is `receipt_hash`, the hash of the receipt
+/// quoted at publish that the keyring keeps until the person answers
+/// (ADR 0003), in place of the receipt of the build.
+pub fn proposal_quoted(b: &Built<'_>, publisher: [u8; 32], receipt_hash: [u8; 32]) -> Vec<u8> {
+    let mut p = parts(b);
+    p.receipt_hash = receipt_hash;
+    encode_entry_document(&entry(&p, publisher))
+}
+
 /// The app name, release id and BLAKE3-256 of the proposal, for the
 /// question put to the person before anything is signed.
 pub fn summary(doc: &[u8], key: [u8; 32]) -> Result<(String, String, [u8; 32]), Refusal> {
     let e = checked(doc, key)?;
     let release = e.releases[0].release_id.clone();
     Ok((e.name, release, *blake3::hash(doc).as_bytes()))
+}
+
+/// Anchor 3 of the proposal: BLAKE3 of the receipt it names (ADR 0003).
+pub fn receipt_anchor(doc: &[u8], key: [u8; 32]) -> Result<[u8; 32], Refusal> {
+    let e = checked(doc, key)?;
+    let anchors = e.releases[0].ext.as_ref().map(|x| x.proof_anchors.as_slice());
+    anchors.and_then(|a| a.get(3).copied()).ok_or(Refusal::Shape)
 }
 
 /// The sealed one-entry index. `sign` is handed each message to sign, the
