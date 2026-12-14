@@ -10,8 +10,7 @@ the command, the machine and the log, and for a screen, booted screenshots at
 Where a row already exists in [0.9.4-gates.md](../0.9.4-gates.md) or in a
 roadmap page, the row here names it and does not repeat it. A few rows carry
 a status outside the four of that page: partial, in progress, contracts
-built, on chain, written and reviewed, and moved to 0.9.5. None of them is
-passed.
+built, and written and reviewed. None of them is passed.
 
 | Page | Part | Rows |
 |---|---|---|
