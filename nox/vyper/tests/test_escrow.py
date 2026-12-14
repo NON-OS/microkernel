@@ -498,3 +498,47 @@ def test_the_abi_has_no_setter_owner_or_pause(w):
 def test_terms_encode_as_the_os_tuple(w):
     t = terms(w)
     assert len(encode([ek.TERMS], [t])) == 14 * 32
+
+
+def _bad_one_chunk_order(token, team, depth, content=b"z" * 10, i=0):
+    """A delivered order of a package whose chunk i is bad, with both roots
+    folded from `depth` sibling hashes, so its proofs are `depth` long."""
+    e, _ = ek.deploy(token, team)
+    pkg = ek.Package(content, keccak(content + bytes([depth])))
+    bad = bytearray(pkg.plain[i])
+    bad[-1] ^= 1
+    pkg.cipher[i] = ek.xor_chunk(pkg.key, i, bytes(bad))
+    sibs = [keccak(b"sibling" + bytes([k])) for k in range(depth)]
+    cipher_leaf = ek.leaf(1, i, keccak(pkg.cipher[i]))
+    plain_leaf = ek.leaf(0, i, pkg.hashes[i])
+    for s in sibs:
+        cipher_leaf, plain_leaf = ek.pair(cipher_leaf, s), ek.pair(plain_leaf, s)
+    pkg.cipher_root, pkg.chunk_root = cipher_leaf, plain_leaf
+    payee, buyer = boa.env.generate_address("p"), boa.env.generate_address("b")
+    t = ek.terms(pkg, payee, token.address, PRICE, ek.now() + ek.DAY, buyer)
+    token.mint(buyer, PRICE)
+    with boa.env.prank(buyer):
+        token.approve(e.address, PRICE)
+        oid = e.fund(t)
+    with boa.env.prank(payee):
+        e.deliver(t, pkg.key)
+    return e, t, oid, (i, pkg.cipher[i], pkg.hashes[i], sibs, sibs)
+
+
+def test_a_proof_of_forty_levels_is_taken_and_of_forty_one_refused(token, team):
+    e, t, oid, args = _bad_one_chunk_order(token, team, 40)
+    e.dispute(t, *args)
+    assert e.orderOf(oid)[0] == 3
+    e, t, oid, args = _bad_one_chunk_order(token, team, 41)
+    with boa.reverts():
+        e.dispute(t, *args)
+    assert e.orderOf(oid)[0] != 3
+
+
+def test_the_chunk_index_ends_at_a_whole_chunk(token, team):
+    # 2048 bytes are chunks 0 and 1 exactly: index 2 is past the end.
+    e, t, _, args = _bad_one_chunk_order(token, team, 0, content=b"q" * 2048, i=1)
+    i, c, h, cp, lp = args
+    with boa.reverts("no such chunk"):
+        e.dispute(t, 2, c, h, cp, lp)
+    e.dispute(t, *args)
