@@ -14,13 +14,13 @@ extracted `VaWindow::release` of `src/hardware/broker/va_window.rs`.
 `top`, keeps the free ranges well formed, and an address is free
 afterwards, in a free range or at or above `top`, exactly when it was free
 before or lies in the range. The range is inserted where
-`partition_point` places it, merged with its neighbours when they touch,
+`split_by_start` places it, merged with its neighbours when they touch,
 and when the last free range then ends at `top`, `top` drops to its start.
-Hypotheses: `partition_point` returns an index at most the length, and the
-list is shorter than `Usize.max`.
+Hypothesis: the list is shorter than `Usize.max`.
 -/
 
 import NonosExtraction.VaWindowInsertAtRefinement
+import NonosExtraction.VaWindowSplitRefinement
 import NonosExtraction.VaWindowMergeNextRefinement
 import NonosExtraction.VaWindowMergePrevRefinement
 open Aeneas Aeneas.Std Result
@@ -28,18 +28,16 @@ open nonos_m_hardware_broker_va_window
 namespace NonosExtraction.IovaHoles
 
 theorem release_spec (w : hardware.broker.va_window.VaWindow) (start bytes : Std.U64)
-    (at1 : Std.Usize) (hwf : Wf w.free.val) (hfit : start.val + bytes.val ≤ U64.max)
-    (hpp : core.slice.Slice.partition_point
-      hardware.broker.va_window.VaWindow.release.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool
-      (alloc.vec.Vec.deref w.free) start = ok at1)
-    (hat : at1.val ≤ w.free.val.length) (hroom : w.free.val.length < Usize.max) :
+    (hwf : Wf w.free.val) (hfit : start.val + bytes.val ≤ U64.max)
+    (hroom : w.free.val.length < Usize.max) :
     w.release start bytes ⦃ r =>
       r.end = w.end ∧ r.top.val ≤ w.top.val ∧ Wf r.free.val ∧
         ∀ a, (Cov r.free.val a ∨ r.top.val ≤ a) ↔
           (Cov w.free.val a ∨ w.top.val ≤ a) ∨ (start.val ≤ a ∧ a < start.val + bytes.val) ⦄ := by
   unfold hardware.broker.va_window.VaWindow.release
   step
-  simp only [hpp, bind_tc_ok]
+  step with VaWindowSplit.split_by_start_spec
+  have hat : at1.val ≤ w.free.val.length := by simpa [alloc.vec.Vec.deref] using at1_post1
   step with VaWindowInsertAt.insert_at_spec
   step
   have hlen : v.val.length = w.free.val.length + 1 := by
@@ -68,14 +66,14 @@ theorem release_spec (w : hardware.broker.va_window.VaWindow) (start bytes : Std
       have hse : s.val ≤ w.top.val := hW2 (s, w.top) (List.mem_of_getLast? hg)
       simp [core.slice.Slice.last, alloc.vec.Vec.deref, hg, core.option.Option.is_some_and,
         alloc.vec.Vec.pop, core.option.Option.map_or,
-        hardware.broker.va_window.VaWindow.release.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once,
-        hardware.broker.va_window.VaWindow.release.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairU64U64U64.call_once]
+        hardware.broker.va_window.VaWindow.release.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once,
+        hardware.broker.va_window.VaWindow.release.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairU64U64U64.call_once]
       refine ⟨hse, fun h hm => hW2 h (List.dropLast_subset _ hm), fun a => ?_⟩
       rw [or_comm, cov_pop _ s w.top hg hse a, or_comm]
       exact hkeep a
     · have hv : e.val ≠ w.top.val := fun hv => het (UScalar.eq_of_val_eq hv)
       simp [core.slice.Slice.last, alloc.vec.Vec.deref, hg, core.option.Option.is_some_and,
-        hardware.broker.va_window.VaWindow.release.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once, hv]
+        hardware.broker.va_window.VaWindow.release.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once, hv]
       exact ⟨hW2, hkeep⟩
 
 #print axioms release_spec

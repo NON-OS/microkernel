@@ -12,11 +12,12 @@ and merge path of `give_back` in `src/hardware/broker/confine/iova_holes.rs`.
 `give_back_insert_spec`: for a well formed hole list, a non-empty range
 that fits in 64 bits and does not end at `next`, the call returns `next`
 unchanged with a well formed list whose free addresses are the old ones
-plus exactly `[iova, iova + length)`. Hypotheses: `partition_point` returns
-an index at most the length, and the list is shorter than `Usize.max`.
+plus exactly `[iova, iova + length)`. Hypothesis: the list is shorter
+than `Usize.max`.
 -/
 
 import NonosExtraction.IovaInsertAtRefinement
+import NonosExtraction.IovaSplitRefinement
 import NonosExtraction.IovaGiveBackTopRefinement
 import NonosExtraction.IovaMergePrevRefinement
 open Aeneas Aeneas.Std Result
@@ -24,12 +25,9 @@ open nonos_m_hardware_broker_confine_iova_holes
 namespace NonosExtraction.IovaHoles
 
 theorem give_back_insert_spec (next : Std.U64) (holes : alloc.vec.Vec (Std.U64 × Std.U64))
-    (iova length : Std.U64) (i : Std.Usize) (hwf : Wf holes.val) (hpos : 0 < length.val)
+    (iova length : Std.U64) (hwf : Wf holes.val) (hpos : 0 < length.val)
     (hfit : iova.val + length.val ≤ U64.max) (hnot : iova.val + length.val ≠ next.val)
-    (hpp : core.slice.Slice.partition_point
-      hardware.broker.confine.iova_holes.give_back.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool
-      (alloc.vec.Vec.deref holes) iova = ok i)
-    (hi : i.val ≤ holes.val.length) (hroom : holes.val.length < Usize.max) :
+    (hroom : holes.val.length < Usize.max) :
     hardware.broker.confine.iova_holes.give_back next holes iova length ⦃ r =>
       r.1 = next ∧ Wf r.2.val ∧
         ∀ a, Cov r.2.val a ↔ Cov holes.val a ∨ (iova.val ≤ a ∧ a < iova.val + length.val) ⦄ := by
@@ -42,9 +40,11 @@ theorem give_back_insert_spec (next : Std.U64) (holes : alloc.vec.Vec (Std.U64 �
   have hne : ¬ e = next := by intro h; apply hnot; rw [← he, h]
   unfold hardware.broker.confine.iova_holes.give_back hardware.broker.confine.iova_space.after_give_back
   have hgt : length > 0#u64 := by scalar_tac
-  simp only [lift, hca, core.option.Option.filter, hne, hpp, bind_tc_ok, hgt, decide_true, if_true,
+  simp only [lift, hca, core.option.Option.filter, hne, bind_tc_ok, hgt, decide_true, if_true,
     if_false, bne_self_eq_false, Bool.false_eq_true,
     hardware.broker.confine.iova_holes.give_back.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64Bool.call_once]
+  step with IovaSplit.split_by_start_spec
+  have hi : i.val ≤ holes.val.length := by simpa [alloc.vec.Vec.deref] using i_post1
   step with IovaInsertAt.insert_at_spec
   step
   simp only [core.slice.Slice.get, alloc.vec.Vec.deref,
@@ -64,7 +64,7 @@ theorem give_back_insert_spec (next : Std.U64) (holes : alloc.vec.Vec (Std.U64 �
   rcases hopt : holes1.val[i.val + 1]? with _ | ⟨s', e'⟩
   · simp only [bind_tc_ok, Bool.false_eq_true, if_false]
     exact WP.spec_mono (fin holes1 _ hW1 hC1 hi1 hs1) fun _ h => ⟨h.1, h.2.1, h.2.2.1⟩
-  · simp only [hardware.broker.confine.iova_holes.give_back.closure_2.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once]
+  · simp only [hardware.broker.confine.iova_holes.give_back.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once]
     change (do let b ← ok (decide (s' = e)); _) ⦃ _ ⦄
     simp only [bind_tc_ok]
     by_cases hse : s' = e
