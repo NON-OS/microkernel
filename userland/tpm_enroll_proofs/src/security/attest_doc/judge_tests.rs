@@ -43,14 +43,16 @@ fn a_quote_is_judged_against_the_values_read_before_it() {
     };
     let (ak, _) = load_test_ak();
     let before = read_pcrs(&QUOTED).expect("read");
-    let honest = judge(&[0x71; 32], before, &quote(ak, &[0x71; 32], &QUOTED)).expect("judged");
+    let honest =
+        judge(&[0x71; 32], &QUOTED, before, &quote(ak, &[0x71; 32], &QUOTED)).expect("judged");
     assert_eq!(honest.expect("signed what was read").pcrs, before);
-    let other_nonce = judge(&[0x72; 32], before, &quote(ak, &[0x71; 32], &QUOTED));
+    let other_nonce = judge(&[0x72; 32], &QUOTED, before, &quote(ak, &[0x71; 32], &QUOTED));
     assert_eq!(other_nonce.map(|_| ()), Err(AttestDocError::Quote(QuoteError::NonceMismatch)));
-    let other_pcrs = judge(&[0x71; 32], before, &quote(ak, &[0x71; 32], &[0, 1, 2, 7]));
+    let other_pcrs = judge(&[0x71; 32], &QUOTED, before, &quote(ak, &[0x71; 32], &[0, 1, 2, 7]));
     assert_eq!(other_pcrs.map(|_| ()), Err(AttestDocError::Quote(QuoteError::Selection)));
     let event: String = "a5".repeat(32);
     tool(Some(&t), "tpm2_pcrextend", &[&format!("4:sha256={event}")]);
-    let moved = judge(&[0x71; 32], before, &quote(ak, &[0x71; 32], &QUOTED)).expect("judged");
+    let moved =
+        judge(&[0x71; 32], &QUOTED, before, &quote(ak, &[0x71; 32], &QUOTED)).expect("judged");
     assert!(moved.is_none(), "PCR 4 moved after it was read");
 }

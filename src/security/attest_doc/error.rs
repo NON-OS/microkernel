@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::security::tpm::error::TpmError;
+use crate::security::tpm::machine_key::KeyError;
 use crate::security::tpm::quote::QuoteError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -23,6 +24,8 @@ pub enum AttestDocError {
     /// longer describe itself completely and refuses to try.
     RegistryIncomplete,
     Tpm(TpmError),
+    /// The publish key could not be made or flushed (ADR 0003).
+    Key(KeyError),
     Quote(QuoteError),
     /// The quoted PCRs could not be read.
     PcrRead,
@@ -39,6 +42,7 @@ impl AttestDocError {
         match self {
             Self::RegistryIncomplete => "attestation registry incomplete",
             Self::Tpm(e) => e.as_str(),
+            Self::Key(e) => e.as_str(),
             Self::Quote(e) => e.as_str(),
             Self::PcrRead => "the quoted pcrs could not be read",
             Self::PcrsMoved => "a pcr moved between its read and the quote, twice",

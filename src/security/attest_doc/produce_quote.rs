@@ -22,7 +22,6 @@
 
 use alloc::vec::Vec;
 
-use super::document::QUOTED_PCRS;
 use super::error::AttestDocError;
 use super::produce_judge::judge;
 use super::quote_shape::RESPONSE_MAX;
@@ -33,33 +32,40 @@ use crate::security::tpm::transact_resending;
 
 const TRIES: usize = 2;
 
-pub(super) struct Quoted {
-    pub pcrs: [[u8; 32]; QUOTED_PCRS.len()],
+pub(super) struct Quoted<const N: usize> {
+    pub pcrs: [[u8; 32]; N],
     pub attest: Vec<u8>,
     pub signature: Vec<u8>,
 }
 
-pub(super) fn quote_pcrs(ak: u32, qualifying: &[u8]) -> Result<Quoted, AttestDocError> {
-    let read = || read_pcrs(&QUOTED_PCRS).map_err(|_| AttestDocError::PcrRead);
-    let cmd = build_quote(ak, qualifying, &QUOTED_PCRS);
+/// The PCRs of `list` read and quoted by the key `ak`.
+pub(super) fn quote_pcrs<const N: usize>(
+    ak: u32,
+    qualifying: &[u8],
+    list: &[u8; N],
+) -> Result<Quoted<N>, AttestDocError> {
+    let read = || read_pcrs(list).map_err(|_| AttestDocError::PcrRead);
+    let cmd = build_quote(ak, qualifying, list);
     // SAFETY: a quote reads PCR state and signs it. It
     // creates no objects and changes no key material.
     let quote = |buf: &mut [u8]| unsafe { transact_resending(&cmd, buf) };
-    quote_with(qualifying, read, |buf| quote(buf).map_err(AttestDocError::Tpm))
+    quote_with(qualifying, list, read, |buf| quote(buf).map_err(AttestDocError::Tpm))
 }
 
 /// The same over any read and quote: those of the TPM, or those of a test.
-pub(super) fn quote_with(
+pub(super) fn quote_with<const N: usize>(
     qualifying: &[u8],
-    mut read: impl FnMut() -> Result<[[u8; 32]; QUOTED_PCRS.len()], AttestDocError>,
+    list: &[u8; N],
+    mut read: impl FnMut() -> Result<[[u8; 32]; N], AttestDocError>,
     mut quote: impl FnMut(&mut [u8]) -> Result<usize, AttestDocError>,
-) -> Result<Quoted, AttestDocError> {
+) -> Result<Quoted<N>, AttestDocError> {
     let mut buf = [0u8; RESPONSE_MAX];
     for _ in 0..TRIES {
         let pcrs = read()?;
         let len = quote(&mut buf)?;
         if let Some(q) = judge(
             qualifying,
+            list,
             pcrs,
             buf.get(..len).ok_or(AttestDocError::Tpm(TpmError::InvalidResponse))?,
         )? {

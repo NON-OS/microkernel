@@ -42,7 +42,7 @@ fn the_document_s_values_are_the_ones_the_quote_signed() {
         tool(Some(&t), "tpm2_pcrextend", &[&format!("{pcr}:sha256={event}")]);
     }
     let (ak, _) = load_test_ak();
-    let q = quote_pcrs(ak, &[0x6A; 32]).expect("read and quoted");
+    let q = quote_pcrs(ak, &[0x6A; 32], &QUOTED).expect("read and quoted");
     assert_eq!(q.pcrs, read_pcrs(&QUOTED).expect("read"));
     assert!(q.pcrs[1] == [0; 32] && q.pcrs[3] != [0; 32], "PCR 1 untouched, PCR 4 extended");
     check_attest(&q.attest, &[0x6A; 32]).expect("over the qualifying data");
@@ -66,10 +66,10 @@ fn a_pcr_moved_once_is_read_again_and_one_that_keeps_moving_is_refused() {
         unsafe { transact_resending(&build_quote(ak, &[0x6B; 32], &QUOTED), buf) }
             .map_err(AttestDocError::Tpm)
     };
-    let once = quote_with(&[0x6B; 32], read, |b| quote(quotes.get() == 0, b));
+    let once = quote_with(&[0x6B; 32], &QUOTED, read, |b| quote(quotes.get() == 0, b));
     assert!(once.is_ok() && quotes.get() == 2, "read again, then signed");
     quotes.set(0);
-    let always = quote_with(&[0x6B; 32], read, |b| quote(true, b));
+    let always = quote_with(&[0x6B; 32], &QUOTED, read, |b| quote(true, b));
     assert_eq!(always.map(|_| ()), Err(AttestDocError::PcrsMoved));
     assert_eq!(quotes.get(), 2, "twice, then refused");
 }
