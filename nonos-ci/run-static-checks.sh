@@ -5643,8 +5643,8 @@ else
 fi
 unset copy_only_out
 # A tool a Terminal starts is started by the person at it (ADR 0006, the hold
-# page): no scripted Terminal is built beside cc-test or rustc-test, and no
-# line handed to a Terminal names a tool of a tool tree; the self-test first.
+# page): no scripted Terminal is built beside cc-test, rustc-test or go-test,
+# and no line handed to a Terminal names a tool of a tool tree; self-test first.
 if tool_terminal_out="$(python3 scripts/check_tool_terminal.py --self-test 2>&1 \
     && python3 scripts/check_tool_terminal.py 2>&1)"; then
     note ok "no scripted Terminal meets a tool, no handed line names one (check_tool_terminal)"

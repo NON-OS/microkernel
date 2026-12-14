@@ -47,6 +47,13 @@ def load(root: Path, extra=()) -> dict:
 def entries(tree: dict):
     """(file, name, cfg, caps) of each tool_capsule! entry: the cfg attribute
     just before it, or "", and its caps expression, or "" for the default."""
+    for path, cfg, args in entry_args(tree):
+        yield path, args[0].strip('"'), cfg, " | ".join(args[6:])
+
+
+def entry_args(tree: dict):
+    """(file, cfg, args) of each tool_capsule! entry, its arguments split at
+    the top level with white space folded."""
     for path in sorted(p for p in tree if p.startswith(TOOL_LISTS + "/")):
         text = code(tree[path])
         for m in re.finditer(r"\btool_capsule!\(", text):
@@ -54,11 +61,10 @@ def entries(tree: dict):
             while i < len(text) and depth:
                 depth += {"(": 1, ")": -1}.get(text[i], 0)
                 i += 1
-            args = split_top(text[m.end():i - 1])
             before = text[:m.start()].rstrip()
             at = before.rfind("#[cfg(")
-            cfg = before[at:] if before.endswith(")]") and at >= 0 else ""
-            yield path, args[0].strip('"'), cfg, " | ".join(args[6:])
+            yield path, before[at:] if before.endswith(")]") and at >= 0 else "", \
+                split_top(text[m.end():i - 1])
 
 
 def split_top(expr: str) -> list:
