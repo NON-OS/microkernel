@@ -106,7 +106,7 @@ already holds, and a name the disk does not hold stays off it
 (`src/server/handlers/persist_rule.rs`, `src/blk/store_withdraw.rs`). Any
 replacement writes the new bytes to a free extent, repoints the table entry
 in one sector, then zeroes the extent the record left
-(`src/blk/store_replace.rs`), so the old bytes leave the disk, not only the
+(`src/blk/store_replace.rs`), so the old bytes leave the disk as well as the
 table. `OP_STORE_REMOVE` is refused and `OP_STORE_UNINSTALL`
 drops only the RAM half on such a boot, so the disk is left as it was found. app installs reach it through `OP_STORE_INSTALL`, from the registered
 `installer` only. unlinked files are wiped before their memory is freed

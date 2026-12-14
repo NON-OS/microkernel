@@ -1,4 +1,4 @@
-# nonos_swift: Embedded Swift for NONOS
+# nonos_swift: embedded Swift for NONOS
 
 Swift programs compiled as Embedded Swift by the pinned Swift compiler and
 linked with the NONOS C library, and `swift-embedded-test`, the program of

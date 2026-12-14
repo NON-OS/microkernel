@@ -75,7 +75,7 @@ one of them would be advocacy.
 
 `lean/` holds a Lean 4 development, core library only, no `sorry`, with CI
 printing the axiom dependencies of every advertised theorem and failing on
-anything beyond the two core axioms. It covers the security seams, not just
+anything beyond the two core axioms. It covers the security seams as well as the
 algorithms: the trailer parse is total (no input reads out of bounds), no
 admissible artifact can occupy a reserved padding slot even against a broken
 hash, the soundness parameters of the verifier are its own whatever a proof

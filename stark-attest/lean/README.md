@@ -52,7 +52,7 @@ verbatim from the proof corpus they were written in; renaming modules would
 re-open proofs that are closed, for cosmetics. Provenance over polish.
 
 Three further modules prove the security-critical seams of the crate itself,
-not just its algorithms:
+beyond its algorithms:
 
 - **`Zkolang/Trailer.lean`**: the trailer parse is total. The first code a
   verifier runs on attacker-controlled bytes slices a magic, a depth, a
