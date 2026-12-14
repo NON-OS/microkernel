@@ -40,7 +40,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `boot_handoff_types_map_window` | `src/boot/handoff/types/map_window.rs` | `NonosExtraction.ModBootHandoffTypesMapWindow` | `HandoffMapWindowRefinement` |
 | `boot_panic_stage` | `src/boot/panic/stage.rs` | `NonosExtraction.ModBootPanicStage` | `PanicStageRefinement` |
 | `capabilities_bits` | `src/capabilities/bits.rs` | `NonosExtraction.ModCapabilitiesBits` | `CapsResolveRefinement` |
-| `capabilities_core_objects` | `src/capabilities/core/objects.rs` | `NonosExtraction.ModCapabilitiesCoreObjects` | `ObjectsReleaseRefinement` |
+| `capabilities_core_objects` | `src/capabilities/core/objects.rs` | `NonosExtraction.ModCapabilitiesCoreObjects` | `ObjectsNamedRefinement`, `ObjectsReleaseRefinement` |
 | `capabilities_core_quota` | `src/capabilities/core/quota.rs` | `NonosExtraction.ModCapabilitiesCoreQuota` | `CapCoreQuotaRefinement` |
 | `capabilities_core_step` | `src/capabilities/core/step.rs` | `NonosExtraction.ModCapabilitiesCoreStep` | `CapCoreViewRefinement`, `RetainKeepsRefinement`, `StepQuotaRefinement` |
 | `crypto_asymmetric_alg_id_types` | `src/crypto/asymmetric/alg_id/types.rs` | `NonosExtraction.ModCryptoAsymmetricAlgIdTypes` | `AlgIdCodeRefinement` |
