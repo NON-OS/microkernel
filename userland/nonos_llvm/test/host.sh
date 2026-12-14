@@ -25,7 +25,7 @@ CC_DIR="$HERE/../cc"
 	python3 -m nonos_llvm.pack "$OUT/cc-test.pack" --sources "$OUT/src" --test "$HERE" > /dev/null)
 "${CC_TEST_CLANG:-clang}" -O2 -Wall -Wextra -I "$CC_DIR" -I "$ROOT/userland/nonos_ruby/suite" \
 	-DCC_TEST_PACK="\"$OUT/cc-test.pack\"" -o "$OUT/cc-test-linux" \
-	"$CC_DIR/runner.c" "$CC_DIR/steps.c" "$CC_DIR/steps_run.c" "$CC_DIR/elf.c" "$CC_DIR/pack.c" \
+	"$CC_DIR/runner.c" "$CC_DIR/steps.c" "$CC_DIR/steps_run.c" "$CC_DIR/child.c" "$CC_DIR/elf.c" "$CC_DIR/pack.c" \
 	"$HERE/drive_spawn.c"
 CC_TEST_HOST=1 CC_TEST_WORK="$OUT/run" "$OUT/cc-test-linux" > "$OUT/cc-test.log" 2> "$OUT/cc-test.err" && rc=0 || rc=$?
 cat "$OUT/cc-test.log"

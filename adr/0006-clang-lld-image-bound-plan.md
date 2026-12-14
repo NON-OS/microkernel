@@ -29,7 +29,8 @@ not a claim that it does.
 | [side run](0006-clang-lld-image-bound-plan-side-run.md) | unit 7, reviewed: `resume` dropped, the exclusive create of a run, a start header refused to a tool (built), who removes a run (conditions 2 and 3) |
 | [side reclaim](0006-clang-lld-image-bound-plan-side-reclaim.md) | unit 7, built in vfs: vfs removes the ended runs of a tree at the create of the next, and why only ended ones |
 | [side reclaim, built](0006-clang-lld-image-bound-plan-side-reclaim-built.md) | unit 7: the tests, reverts, built lines and open items of the vfs reclaim |
-| [side child](0006-clang-lld-image-bound-plan-side-child.md) | unit 7, for review: the root of a child, the tool form in both libraries (built), what the review checks |
+| [side child](0006-clang-lld-image-bound-plan-side-child.md) | unit 7, for review: the root of a child, the tool form in both libraries and the child directories of both runners (built), what the review checks |
+| [side child, built](0006-clang-lld-image-bound-plan-side-child-built.md) | unit 7: the tests and reverts of the tool form and of the child directories |
 | [side probe](0006-clang-lld-image-bound-plan-side-probe.md) | unit 7, built, for review: the dev probe of the C library, the `--dev` check of cc-test, the two runs of the self-test entry |
 | [side probe, built](0006-clang-lld-image-bound-plan-side-probe-built.md) | unit 7: the files, tests, reverts and open items of the probe |
 | [route](0006-clang-lld-image-bound-plan-route.md) | unit 8: the start a tool makes |

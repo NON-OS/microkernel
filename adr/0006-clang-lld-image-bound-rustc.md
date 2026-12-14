@@ -28,7 +28,7 @@ scripts of the packages it takes
 ([`wrapper.md`](../userland/nonos_rustc/wrapper.md)), and the programs the run
 steps check. Today cargo is itself a child, given rustc-test as its
 `RUSTC_WRAPPER`
-([`steps.rs:81`](../userland/nonos_rustc/drive/steps.rs#L81 "RUSTC_WRAPPER")),
+([`steps.rs:94`](../userland/nonos_rustc/drive/steps.rs#L94 "RUSTC_WRAPPER")),
 and starts the build scripts.
 
 ## Why the first version cannot work

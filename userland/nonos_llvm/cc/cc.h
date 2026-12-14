@@ -31,6 +31,14 @@ int cc_test_drive(const char *clang, int argc, const char *const *args, char *wh
  * ifunc set, the IRELATIVE of a glibc reference); its count in *relocs. */
 int cc_test_elf(const char *path, int ifunc, long *relocs, char *why, size_t len);
 
+/* The size of a path buffer of cc-test. */
+#define CC_PATH_MAX 4096
+
+/* <run>/child/<k> made in dir (CC_PATH_MAX bytes) for run step k, with an
+ * empty out/ and a copy of each file of in (ended by a null) at the same
+ * relative path (child.c); 0, or 1 with the reason in why. */
+int cc_test_child(int k, const char *const *in, char *dir, char *why, size_t len);
+
 /* The steps: their count, the name of step i, and running step i. */
 extern const int cc_test_steps;
 const char *cc_test_step_name(int i);

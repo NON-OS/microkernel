@@ -2,8 +2,8 @@
 //! A line of std says no more than its errno does. The errno table of
 //! MkProcSpawn is read here arm by arm: the line of an errno must cover
 //! every load error the kernel answers it for, so EACCES, which also stands
-//! for every failed install, is not told as a refused proof alone. And the
-//! spawn of std returns that line.
+//! for every failed install, is not told as a refused proof alone. The
+//! spawn of std returns that line (start_tests.rs runs it).
 
 use crate::refusal::reason;
 use crate::refusal_tests::value;
@@ -55,12 +55,4 @@ fn a_line_covers_every_load_error_its_errno_stands_for() {
         let line = reason(value(name, &[ERRNOS, TABLE]));
         assert!(line.contains(says), "{pattern} answers {name}: {line}");
     }
-}
-
-#[test]
-fn a_refused_spawn_returns_the_line_of_its_errno() {
-    let spawn = include_str!("../../../toolchain/nonos-std/sys/process/nonos/spawn.rs");
-    let asked = spawn.split("let pid = form::ask(").nth(1).and_then(|rest| rest.split(".map_err(").nth(1));
-    let refused = asked.and_then(|rest| rest.split(")?;").next());
-    assert_eq!(refused, Some("|rc| errno(rc, refusal::reason(rc))"));
 }

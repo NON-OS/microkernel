@@ -1,7 +1,7 @@
 /* The tests of the calls answered in files of their own (epoll_tests.c,
  * epoll_refusal_tests.c, hint_tests.c, eventfd_tests.c, opath_tests.c,
- * vectored_tests.c, main_stack_tests.c, tool_form_tests.c), for the table
- * of tests.c. */
+ * vectored_tests.c, main_stack_tests.c, tool_form_tests.c,
+ * spawn_form_tests.c), for the table of tests.c. */
 #ifndef CALL_TESTS_H
 #define CALL_TESTS_H
 
@@ -12,6 +12,7 @@ int opath_tmpdir(void), opath_flags(void);
 int vectored_at(void), vectored_v2(void), vectored_refusals(void);
 int main_stack_bounds(void), thread_stack_kept(void);
 int tool_form_rooted(void), tool_form_refusals(void), tool_form_unrooted(void), tool_form_root_error(void);
+int tool_form_odd_answers(void), tool_form_cert_alone(void), spawn_form_signed_resend(void);
 
 #define CALL_TESTS \
 	{ "epoll_timer", epoll_timer }, { "epoll_level_turns", epoll_level_turns }, \
@@ -24,6 +25,8 @@ int tool_form_rooted(void), tool_form_refusals(void), tool_form_unrooted(void), 
 	{ "vectored_at", vectored_at }, { "vectored_v2", vectored_v2 }, { "vectored_refusals", vectored_refusals }, \
 	{ "main_stack_bounds", main_stack_bounds }, { "thread_stack_kept", thread_stack_kept }, \
 	{ "tool_form_rooted", tool_form_rooted }, { "tool_form_refusals", tool_form_refusals }, \
-	{ "tool_form_unrooted", tool_form_unrooted }, { "tool_form_root_error", tool_form_root_error },
+	{ "tool_form_unrooted", tool_form_unrooted }, { "tool_form_root_error", tool_form_root_error }, \
+	{ "tool_form_odd_answers", tool_form_odd_answers }, { "tool_form_cert_alone", tool_form_cert_alone }, \
+	{ "spawn_form_signed_resend", spawn_form_signed_resend },
 
 #endif

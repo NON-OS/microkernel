@@ -9,7 +9,6 @@
  * carried clang); the Linux reference (CC_TEST_HOST set, test/host.sh)
  * the host target, a static PIE of glibc and its libm.
  */
-#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,8 +16,10 @@
 
 #include "cc.h"
 
-/* steps_run.c: run a program built here, its output against a file. */
-int cc_test_run(const char *const *argv, const char *again, const char *expected, char *why, size_t len);
+/* steps_run.c: run a program built here as run step k, in <run>/child/<k>
+ * with the files of in, its output against a file. */
+int cc_test_run(int k, const char *const *in, const char *const *argv, const char *again, const char *expected,
+                char *why, size_t len);
 
 #define SQLITE_DEFS "-DSQLITE_OMIT_LOAD_EXTENSION", "-DSQLITE_THREADSAFE=1", "-Iwork"
 #define END ((const char *)0)
@@ -76,12 +77,14 @@ int cc_test_step(int i, char *why, size_t len)
 		                        : "static PIE, %ld relative relocations and no other", relocs);
 		return CC_PASS;
 	default: {
-		/* A database file starts empty, and is opened again after the
-		 * script to read what it left. */
+		/* The files a step names, each `.read FILE`, are copied into the
+		 * child made for it. A database file starts empty there, and is
+		 * opened again after the script to read what it left. */
+		const char *in[12] = { 0 };
+		for (int k = 2, n = 0; s->words[k]; k++)
+			if (!strncmp(s->words[k], ".read ", 6)) in[n++] = s->words[k] + 6;
 		const char *db = s->words[2] && !strncmp(s->words[2], "out/", 4) ? s->words[2] : 0;
-		if (db && unlink(db) && errno != ENOENT)
-			return snprintf(why, len, "%s: %s", db, strerror(errno)), CC_FAIL;
-		return cc_test_run(s->words + 1, db ? "SELECT count(*), max(name) FROM t;" : 0, s->words[0], why, len);
+		return cc_test_run(i, in, s->words + 1, db ? "SELECT count(*), max(name) FROM t;" : 0, s->words[0], why, len);
 	}
 	}
 }
