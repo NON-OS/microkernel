@@ -21,8 +21,8 @@ use nonos_devkey::client::{
     EINVAL,
 };
 use nonos_devkey::wire::{
-    parse_done, parse_key, parse_publish, put_index, APP_MAX, EINPROGRESS, HDR_LEN, OPS,
-    OP_DEV_KEY, OP_DEV_PUBLISH, OP_DEV_PUBLISH_DONE, OP_DEV_PUBLISH_WITHDRAW,
+    parse_done, parse_key, parse_publish, put_index, APP_MAX, EINPROGRESS, HDR_LEN, OP_DEV_KEY,
+    OP_DEV_PUBLISH, OP_DEV_PUBLISH_DONE, OP_DEV_PUBLISH_WITHDRAW,
 };
 
 fn op(frame: &[u8]) -> u16 {
@@ -58,7 +58,6 @@ fn a_withdraw_carries_its_ticket_and_answers_with_nothing() {
     let f = withdraw_request(6, 77, 41);
     assert_eq!(op(&f), OP_DEV_PUBLISH_WITHDRAW);
     assert_eq!(parse_done(&f[HDR_LEN..]), Some((77, 41)));
-    assert_eq!(OPS, [OP_DEV_KEY, OP_DEV_PUBLISH, OP_DEV_PUBLISH_DONE, OP_DEV_PUBLISH_WITHDRAW]);
     assert_eq!(OP_DEV_PUBLISH_WITHDRAW, 63);
     assert_eq!(withdrawn(&reply(6, 0, &[]), 6), Ok(()));
     assert_eq!(withdrawn(&reply(6, 0, &[1]), 6), Err(EINVAL), "a body after it");

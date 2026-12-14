@@ -24,7 +24,7 @@ use super::wire::{
 
 pub const EINVAL: i32 = -22;
 
-fn header(seq: u32, op: u16, pid: u32) -> Vec<u8> {
+pub(crate) fn header(seq: u32, op: u16, pid: u32) -> Vec<u8> {
     let mut out = Vec::new();
     out.extend_from_slice(&seq.to_le_bytes());
     out.extend_from_slice(&op.to_le_bytes());
@@ -33,7 +33,7 @@ fn header(seq: u32, op: u16, pid: u32) -> Vec<u8> {
     out
 }
 
-fn sized(seq: u32, op: u16, pid: u32, body: &[u8]) -> Option<Vec<u8>> {
+pub(crate) fn sized(seq: u32, op: u16, pid: u32, body: &[u8]) -> Option<Vec<u8>> {
     let len = u32::try_from(body.len()).ok()?;
     let mut out = header(seq, op, pid);
     out.extend_from_slice(&len.to_le_bytes());
@@ -76,7 +76,7 @@ pub enum Answer {
 }
 
 /// The body of the reply to `seq`, or its status.
-fn body(reply: &[u8], seq: u32) -> Result<&[u8], i32> {
+pub(crate) fn body(reply: &[u8], seq: u32) -> Result<&[u8], i32> {
     let head = reply.get(..8).ok_or(EINVAL)?;
     let got = u32::from_le_bytes([head[0], head[1], head[2], head[3]]);
     let status = i32::from_le_bytes([head[4], head[5], head[6], head[7]]);
