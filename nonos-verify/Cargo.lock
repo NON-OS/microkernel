@@ -489,9 +489,15 @@ name = "nonos-verify"
 version = "0.2.0"
 dependencies = [
  "blake3",
+ "nonos-mldsa65",
  "nonos-sign",
+ "nonos_ed25519",
+ "nonos_hash",
  "nonos_receipt",
  "nonos_receipt_check",
+ "nsh_attest",
+ "nsh_crypto",
+ "nsh_wire",
  "proptest",
  "serde",
  "serde_json",
