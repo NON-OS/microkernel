@@ -163,10 +163,11 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   `life::open`, extracted into the core step module) proves that an open
   keeps it when no other thread is listed in the group of the pid and
   the member and table vectors have one length; run and `set_mask` keep
-  it too (`SpaceRunRefinement.lean`). Every writer of `Held` keeps that
-  length premise, `SameLen`, under the premises of its refinement
-  (`LenRunRefinement.lean`, `LenCloseRefinement.lean`,
-  `LenMaskRefinement.lean`, `LenLeaveRefinement.lean`). Thread create:
+  it too (`SpaceRunRefinement.lean`). Every writer of `Held`, `make`
+  included, keeps that premise and one owner per table, `SameLen`, under
+  the premises of its refinement (`LenRunRefinement.lean`, `LenCloseRefinement.lean`,
+  `LenMaskRefinement.lean`, `LenLeaveRefinement.lean`, `LenMakeRefinement.lean`);
+  under it `Held::owned` returns (`owned_ok`). Thread create:
   `chosen_join_refines` (`ThreadJoinRefinement.lean`) refines the join of
   a pid `choose_pid` returned, under the named premises that `pid_taken`
   is true on a live table and on a listed thread. Open: those two as

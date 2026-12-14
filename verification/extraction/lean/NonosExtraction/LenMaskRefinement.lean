@@ -7,11 +7,11 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**A class mask change keeps one member list per table.** `set_mask_len`:
-after `mask::set_mask` (src/capabilities/core/mask.rs), as Aeneas
-extracted it, `SameLen` still holds. `narrow` keeps the number of tables
-(`narrow_spec`) and the member lists are not touched. The premises are
-the ones `set_mask_refines` takes for `narrow`: `Good` tables, a clock
+**A class mask change keeps one member list and one owner per table.**
+`set_mask_len`: after `mask::set_mask` (src/capabilities/core/mask.rs),
+as Aeneas extracted it, `SameLen` still holds. `narrow` keeps the number
+of tables (`narrow_spec`) and the member lists and owners are not
+touched. The premises are the ones `set_mask_refines` takes for `narrow`: `Good` tables, a clock
 with room, `pid` acting and the new mask within the ceiling.
 -/
 import NonosExtraction.LenRunRefinement
@@ -45,10 +45,10 @@ theorem set_mask_len (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (ba
     · rw [if_pos hg] at e
       obtain ⟨_, -, e⟩ := bind_ok_inv e
       obtain ⟨-, rfl⟩ := e
-      exact hl.trans hlen.symm
+      exact ⟨hl.1.trans hlen.symm, hl.2.trans hlen.symm⟩
     · rw [if_neg hg] at e
       obtain ⟨-, rfl⟩ := e
-      exact hl.trans hlen.symm
+      exact ⟨hl.1.trans hlen.symm, hl.2.trans hlen.symm⟩
   · simp only [Result.ok.injEq, Prod.mk.injEq] at e; obtain ⟨-, rfl⟩ := e; exact hl
 
 end NonosExtraction.SpaceMember

@@ -5185,6 +5185,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.abandon_owners",
+  "file": "NonosExtraction/AbandonOwnersRefinement.lean",
+  "area": "Abandon",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.abandon_shape",
   "file": "NonosExtraction/CapCoreUnlinkShapeRefinement.lean",
   "area": "Cap",
@@ -40107,6 +40120,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SpaceMember.create_len",
+  "file": "NonosExtraction/LenMakeRefinement.lean",
+  "area": "Len",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SpaceMember.create_slot_integrity",
   "file": "NonosExtraction/EntriesIntegrityRefinement.lean",
   "area": "Entries",
@@ -40276,6 +40302,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SpaceMember.make_len",
+  "file": "NonosExtraction/LenMakeRefinement.lean",
+  "area": "Len",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SpaceMember.open_len",
   "file": "NonosExtraction/LenRunRefinement.lean",
   "area": "Len",
@@ -40292,6 +40331,32 @@
   "theorem": "NonosExtraction.SpaceMember.open_member",
   "file": "NonosExtraction/SpaceOpenRefinement.lean",
   "area": "Space",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.owned_ok",
+  "file": "NonosExtraction/LenMakeRefinement.lean",
+  "area": "Len",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.place_len",
+  "file": "NonosExtraction/LenMakeRefinement.lean",
+  "area": "Len",
   "tier": "extracted",
   "axioms": [
    "propext",
@@ -40334,6 +40399,19 @@
   "tier": "extracted",
   "axioms": [
    "propext"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.root_len",
+  "file": "NonosExtraction/LenMakeRefinement.lean",
+  "area": "Len",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
   ],
   "externals": [],
   "bv_decide": []
