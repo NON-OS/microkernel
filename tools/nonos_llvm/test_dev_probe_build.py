@@ -4,10 +4,10 @@
 """The development probe built and checked, over a built C library (adr/0006,
 the probe page): NONOS_MUSL, else target/nonos_musl, holding
 dev/nonos_dev_probe.o. userland/nonos_musl/dev_probe.sh fails when libc.a
-defines a probe name or the object a third symbol. tools/nonos-native-check
-takes a program on the probe with --dev and refuses it without; its
-`refuses` passes, and fails under each planted revert of the --dev check:
-a relocation accepted, a local symbol skipped, the llvm-nm test dropped."""
+defines a probe name or the object a third symbol. The sysroot holds no
+probe, by name or by symbol. tools/nonos-native-check takes a program on
+the probe with --dev and refuses it without. The flags of the probe,
+`refuses` and its planted reverts: test_dev_probe_refuses.py."""
 
 import os
 import shutil
@@ -20,11 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MUSL = Path(os.environ.get("NONOS_MUSL", ROOT / "target/nonos_musl"))
 OBJ = MUSL / "dev/nonos_dev_probe.o"
 TOOLS = all(shutil.which(t) for t in ("clang", "llvm-nm", "llvm-objdump", "llvm-readelf", "llvm-ar"))
-PLANTS = {
-    "a relocation accepted": ('[ -z "$found" ] || fail "$obj holds relocations', 'true || fail "$obj holds relocations'),
-    "a local symbol skipped": ('"$NM" --defined-only "$obj"', '"$NM" --defined-only --extern-only "$obj"'),
-    "the llvm-nm test dropped": ('[ "$found" = "$PROBE_NAMES " ] || fail', 'true || fail'),
-}
+BUILT = TOOLS and OBJ.is_file()
 MAIN = "long nonos_dev_probe_tool_form(void), nonos_dev_probe_local_sign(void);\n" \
        "int main(void) { return (int)(nonos_dev_probe_tool_form() + nonos_dev_probe_local_sign()); }\n"
 
@@ -33,8 +29,22 @@ def run(*args, **kw):
     return subprocess.run([str(a) for a in args], capture_output=True, text=True, **kw)
 
 
-@unittest.skipUnless(TOOLS and OBJ.is_file(), "a built C library with its probe, and the LLVM tools")
-class Built(unittest.TestCase):
+def sysroot_problems(sysroot):
+    """Each file of `sysroot` that is the probe by name, or an object or
+    archive that defines a probe name."""
+    out = []
+    for path in sorted(p for p in Path(sysroot).rglob("*") if p.is_file()):
+        if "nonos_dev_probe" in path.name:
+            out.append(f"{path} is the probe")
+        elif path.suffix in (".a", ".o") and "nonos_dev_probe_" in run("llvm-nm", "--defined-only", path).stdout:
+            out.append(f"{path} defines a probe name")
+    return out
+
+
+class Probe:
+    """A scratch directory, a copy of the library for dev_probe.sh and a
+    program on a probe object."""
+
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
@@ -54,10 +64,25 @@ class Built(unittest.TestCase):
         shutil.copy(MUSL / "sysroot/lib/libc.a", out / "sysroot/lib")
         return out
 
-    def dev_probe(self, out):
+    def dev_probe(self, out, plant=None):
         flags = "--target=x86_64-unknown-linux-musl -fPIC -O2 -fstack-protector-strong -fstack-clash-protection -march=x86-64"
-        return run("bash", ROOT / "userland/nonos_musl/dev_probe.sh", out, "clang", flags)
+        script = ROOT / "userland/nonos_musl/dev_probe.sh"
+        if plant:
+            text = script.read_text()
+            self.assertEqual(text.count(plant[0]), 1, plant[0])
+            script = self.tmp / "dev_probe.sh"
+            script.write_text(text.replace(*plant))
+        return run("bash", script, out, "clang", flags)
 
+    def program(self, obj=OBJ):
+        (self.tmp / "main.c").write_text(MAIN)
+        exe = self.tmp / "probe.elf"
+        run(MUSL / "nonos-cc", self.tmp / "main.c", obj, "-o", exe, check=True)
+        return exe
+
+
+@unittest.skipUnless(BUILT, "a built C library with its probe, and the LLVM tools")
+class Built(Probe, unittest.TestCase):
     def test_the_probe_is_made_outside_the_sysroot(self):
         out = self.library()
         r = self.dev_probe(out)
@@ -78,11 +103,14 @@ class Built(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("it defines: nonos_dev_probe_local_sign nonos_dev_probe_third", r.stderr)
 
-    def program(self):
-        (self.tmp / "main.c").write_text(MAIN)
-        exe = self.tmp / "probe.elf"
-        run(MUSL / "nonos-cc", self.tmp / "main.c", OBJ, "-o", exe, check=True)
-        return exe
+    def test_the_sysroot_holds_no_probe(self):
+        self.assertEqual(sysroot_problems(MUSL / "sysroot"), [])
+        copy = self.tmp / "sysroot"
+        shutil.copytree(MUSL / "sysroot", copy, symlinks=True)
+        shutil.copy(OBJ, copy / "lib/dev.o")
+        self.assertEqual(sysroot_problems(copy), [f"{copy}/lib/dev.o defines a probe name"])
+        shutil.copy(MUSL / "dev/nonos_dev_probe.h", copy / "include")
+        self.assertIn(f"{copy}/include/nonos_dev_probe.h is the probe", sysroot_problems(copy))
 
     def test_the_probe_is_taken_with_dev_and_refused_without(self):
         exe, check = self.program(), ROOT / "tools/nonos-native-check"
@@ -91,24 +119,6 @@ class Built(unittest.TestCase):
         r = run("bash", check, "program", "x86_64", exe, MUSL)
         self.assertNotEqual(r.returncode, 0)
         self.assertRegex(r.stderr, "itself.* nonos_dev_probe_local_sign nonos_dev_probe_tool_form")
-
-    def refuses(self, plant=None):
-        tools = self.tmp / "tools"
-        shutil.copytree(ROOT / "tools/nonos_native_check", tools / "nonos_native_check")
-        shutil.copy(ROOT / "tools/nonos-native-check", tools)
-        if plant:
-            dev = tools / "nonos_native_check/dev.sh"
-            text = dev.read_text()
-            self.assertEqual(text.count(plant[0]), 1, plant[0])
-            dev.write_text(text.replace(*plant))
-        return run("bash", tools / "nonos-native-check", "refuses", "x86_64", MUSL)
-
-    def test_refuses_holds_and_each_planted_revert_is_caught(self):
-        r = self.refuses()
-        self.assertEqual(r.returncode, 0, r.stderr)
-        for what, plant in PLANTS.items():
-            shutil.rmtree(self.tmp / "tools")
-            self.assertNotEqual(self.refuses(plant).returncode, 0, f"{what} was not caught")
 
 
 if __name__ == "__main__":

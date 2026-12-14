@@ -12,7 +12,7 @@ the [child](0006-clang-lld-image-bound-plan-side-child.md) page.
 ## The probe. TRUST PATH
 
 cc-test is held native
-([`build.sh:84`](../userland/nonos_llvm/build.sh#L84 "cc-test is not native")),
+([`build.sh:85`](../userland/nonos_llvm/build.sh#L85 "cc-test is not native")),
 the library shows no NONOS call to a program
 ([`nonos.h:8`](../userland/nonos_musl/overlay/src/nonos/nonos.h#L8 "Nothing here is visible")),
 `posix_spawn` makes no request without ProcessSpawn
@@ -22,7 +22,7 @@ and the library makes no `MkLocalSign` at all. The trap is inline
 so a function that uses it traps itself, and the check takes such a
 function only when it is, instruction for instruction, the function of
 that name in `libc.a` or the start files
-([`nonos-native-check:94`](../tools/nonos-native-check#L94 "libc.a"),
+([`nonos-native-check:101`](../tools/nonos-native-check#L101 "libc.a"),
 [`traps.awk:55`](../tools/nonos_native_check/traps.awk#L55 "own")).
 
 Taken: a dev object of the C library build, and one named widening of the
@@ -44,17 +44,17 @@ check.
   the two names: every defined symbol counts, a local `t` included. It
   refuses unless `llvm-objdump -dr` shows no relocation in either function,
   since a relocated instruction becomes a wildcard
-  ([`traps.awk:73`](../tools/nonos_native_check/traps.awk#L73 "R_")), and
+  ([`traps.awk:76`](../tools/nonos_native_check/traps.awk#L76 "R_")), and
   the trap scan of the object reports exactly the two names. So FILE may
   trap in those two functions more, each held instruction for instruction
   to the object. A repository test finds exactly one `--dev` call, on the
   cc-test line of `build.sh`
-  ([`build.sh:84`](../userland/nonos_llvm/build.sh#L84 "cc-test is not native")).
+  ([`build.sh:85`](../userland/nonos_llvm/build.sh#L85 "cc-test is not native")).
   clang and lld are checked as before, and `refuses` runs once more with
   `--dev`, every function of `traps.c` still refused.
 
 Not taken: a raw trap in cc-test, an `own` verdict
-([`nonos-native-check:102`](../tools/nonos-native-check#L102 "traps into the kernel itself"));
+([`nonos-native-check:111`](../tools/nonos-native-check#L111 "traps into the kernel itself"));
 the two functions in `libc.a`, where every program built on the machine
 could link them; `__nonos_syscall`, which answers ENOSYS to every number
 that is not Linux
@@ -74,10 +74,10 @@ output buffer, so `MkLocalSign` writes no tag. cc-test is dev-only.
 
 **Two runs.** A tool the kernel starts holds neither bit (row A9): its first
 such call ends it, SIGSYS, status 159. Under `nonos-capsule-cc-test`,
-[`TESTS`](../src/userspace/init/tool_selftest.rs#L30 "TESTS") gains
+[`TESTS`](../src/userspace/init/tool_selftest.rs#L33 "TESTS") gains
 `cc-test mark form` and `cc-test mark sign`, each `StartedBy::Kernel`.
-The fixed yields
-([`tool_selftest.rs:48`](../src/userspace/init/tool_selftest.rs#L48 "4000"))
+Fixed yields
+([`tool_wait.rs:18`](../src/userspace/init/tool_wait.rs#L18 "Fixed yields prove nothing"))
 do not prove a run ended, and a start while it lives is EEXIST; so after
 each run the loop yields until
 [`sys_pid_alive`](../src/syscall/microkernel/process/alive.rs#L20 "sys_pid_alive")
@@ -103,7 +103,11 @@ answer line catches that revert.
 - The repository test: one `--dev` call in the tree, on the cc-test line.
 - The build of the library: a probe name planted in `libc.a`, and a third
   global in the object, each fail it.
+- The fake kernel of the C library runs both probe calls and reads each
+  argument: the tool form bit, the image, the root, caps 0 and no output
+  buffer.
 - `spawn_bound_proofs`: `TESTS` holds both mark runs as
   `StartedBy::Kernel`, and the loop waits on the pid of each run.
 - Reverts caught: `--dev` read for clang; the `llvm-nm` test dropped; the
-  probe archived into `libc.a`; the fixed yields back in place of the wait.
+  probe archived into `libc.a`; the fixed yields back in place of the wait;
+  each argument of the probe changed.

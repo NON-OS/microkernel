@@ -12,6 +12,7 @@
  *           a relocated instruction, which traps.awk reads as anything.
  *   HELPER  both trap through a static helper, a local `t` of its own.
  *   LOCAL   the two functions of PROBE and a local symbol beside them.
+ *   NOTRAP  the local sign returns without a trap: the trap scan names one.
  *   MAIN    a program that calls both.
  */
 #define PROBE 1
@@ -19,6 +20,7 @@
 #define HELPER 3
 #define LOCAL 4
 #define MAIN 5
+#define NOTRAP 6
 #ifndef ARG
 #define ARG 0x45504f4eL
 #endif
@@ -68,7 +70,11 @@ long nonos_dev_probe_tool_form(void)
 long nonos_dev_probe_local_sign(void)
 {
 	volatile long word = 0;
+#if CASE == NOTRAP
+	return word;
+#else
 	return trap(2, (long)&word);
+#endif
 }
 #endif
 #if CASE == LOCAL
