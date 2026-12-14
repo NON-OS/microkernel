@@ -54,16 +54,15 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 KERNEL_CRATE = "nonos_kernel"
 STATUS_FILE = os.path.join(ROOT, "formal", "scoreboard-status.json")
 
-# the open assumptions of seL4 (docs.sel4.systems verified-configurations.md,
-# 2026-10-24; sel4.systems/Verification/assumptions.html, 2026-08-28) and the
-# theorem, if any, by which NONOS closes each. A row moves to "closed" only by
-# naming a theorem that exists, is bound to running code and has a standard
-# axiom closure; scoreboard-status.json carries that name.
-SEL4_OPEN = [
-    ("multicore", "seL4's verified configurations pin KernelMaxNumNodes 1"),
-    ("dma-without-iommu", "seL4 assumes the CPU and MMU are the only memory masters"),
-    ("boot-code", "about 1,200 lines of seL4 boot code are unverified"),
-    ("hand-written-assembly", "about 340 lines of ARM assembly are assumed"),
+# the open assumptions of published kernel verification, and the theorem, if
+# any, by which NONOS closes each. A row moves to "closed" only by naming a
+# theorem that exists, is bound to running code and has a standard axiom
+# closure; scoreboard-status.json carries that name.
+KERNEL_OPEN = [
+    ("multicore", "every verified configuration runs on one core"),
+    ("dma-without-iommu", "the CPU and MMU are assumed the only memory masters"),
+    ("boot-code", "the boot code is assumed, not verified"),
+    ("hand-written-assembly", "the hand-written assembly is assumed"),
     ("tlb-and-cache", "cache and TLB management are machine-interface axioms"),
     ("timing-channels", "confidentiality excludes timing; time protection unproved"),
     ("compiler-trust-x86", "binary validation covers 32-bit ARM only; x86 trusts the compiler"),
@@ -584,10 +583,10 @@ def main():
     assum = assumptions()
     assum_kinds = Counter(r["kind"] for r in assum)
 
-    sel4 = []
-    for key, what in SEL4_OPEN:
-        thm = status.get("sel4", {}).get(key)
-        sel4.append({"assumption": key, "seL4": what,
+    kernel_open = []
+    for key, what in KERNEL_OPEN:
+        thm = status.get("kernel", {}).get(key)
+        kernel_open.append({"assumption": key, "verified_kernels": what,
                      "nonos": f"closed by {thm}" if thm else "open"})
 
     own_total = len(own)
@@ -607,7 +606,7 @@ def main():
         "unsafe_and_asm": {"by_kind": dict(site_kinds), "by_status": dict(site_status),
                            "assembly_files": asm_files, "sites": sites},
         "assumptions": {"by_kind": dict(assum_kinds), "rows": assum},
-        "sel4_open_assumptions": sel4,
+        "kernel_open_assumptions": kernel_open,
         "functions": rows,
     }
     with open(a.json, "w") as f:
@@ -740,12 +739,12 @@ def main():
     L.append(f"`lean-axiom` rows are declarations Aeneas left opaque, so they are Lean axioms "
              f"beyond the standard three: each is a hole by the standard-axioms-only rule.")
     L.append("")
-    L.append("## seL4's open assumptions, and whether NØNOS closes them")
+    L.append("## Open assumptions of verified kernels, and whether NØNOS closes them")
     L.append("")
-    L.append("| Assumption | seL4 | NØNOS |")
+    L.append("| Assumption | Verified kernels | NØNOS |")
     L.append("|---|---|---|")
-    for r in sel4:
-        L.append(f"| {r['assumption']} | {r['seL4']} | {r['nonos']} |")
+    for r in kernel_open:
+        L.append(f"| {r['assumption']} | {r['verified_kernels']} | {r['nonos']} |")
     L.append("")
     with open(a.out, "w") as f:
         f.write("\n".join(L))

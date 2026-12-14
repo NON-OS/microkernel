@@ -36,7 +36,7 @@ moves between machines, confines and signs.
 | [vault.md](vault.md) | continuous history, encrypted backup, pseudonymous publishing |
 | [nox-agora.md](nox-agora.md) | bonds, settlement, juries, bounties |
 | [proofs.md](proofs.md) | receipts any third party can check |
-| [formal.md](formal.md) | formal verification against seL4 |
+| [formal.md](formal.md) | formal verification, property by property |
 | [privacy.md](privacy.md) | Tor and Nym, privacy measured |
 | [apple.md](apple.md) | native boot on the MacBook Air M5 |
 | [mesh.md](mesh.md) | the machines of a person pooled |
@@ -61,9 +61,9 @@ The release rows and their status are in
   - the engine against llama.cpp and MLX: tokens per second, time to first
     token, joules per token, on every machine class;
   - agents against the best agent stacks on the 50-prompt benchmark;
-  - the kernel against Linux and seL4: system call and IPC latency, boot
-    time, memory footprint; the formal scoreboard against the proved
-    properties of seL4;
+  - the kernel against Linux and a formally verified microkernel: system call and IPC latency, boot
+    time, memory footprint; the formal scoreboard against the
+    properties verified kernels prove;
   - the browser against Firefox and Chromium, the terminal against the
     fastest terminals, every application against what macOS, Windows and
     GNOME ship;

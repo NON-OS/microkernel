@@ -26,8 +26,8 @@ pub struct Cap {
 pub type CapHandle = u32;   // index into the table of the caller; 0 is never valid
 ```
 
-- **Table.** Each process has one flat capability table of up to 4,096 slots, allocated with the process. Handles are table indices. A flat table is chosen over seL4-style guarded CNodes because NØNOS processes hold tens of capabilities, not millions, and a flat table is easier to specify and prove.
-- **Derivation and revocation.** `Copy`, `Mint` and `Move` record the source slot as `parent`. `Revoke(h)` deletes every capability derived from `h`, transitively, in every process. The derivation links form a tree threaded through the slots, as in the mapping database of seL4; the proof obligation is that the links stay a forest and that `Revoke` terminates.
+- **Table.** Each process has one flat capability table of up to 4,096 slots, allocated with the process. Handles are table indices. A flat table is chosen over guarded multi-level tables because NØNOS processes hold tens of capabilities, not millions, and a flat table is easier to specify and prove.
+- **Derivation and revocation.** `Copy`, `Mint` and `Move` record the source slot as `parent`. `Revoke(h)` deletes every capability derived from `h`, transitively, in every process. The derivation links form a tree threaded through the slots, as in a mapping database; the proof obligation is that the links stay a forest and that `Revoke` terminates.
 - **Rights only shrink.** `Copy(h, rights)` and `Mint(h, rights, badge)` require `rights ⊆ h.rights`. `Mint` sets a badge only on a capability whose badge is 0.
 
 ## Capability classes and the ceiling

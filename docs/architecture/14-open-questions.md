@@ -20,7 +20,7 @@ Questions this review cannot settle from the code alone. Each states the options
 
 ## The kernel object model
 
-8. **Kernel memory for objects: quota-charged heap, or untyped memory retyped by userland?** The target charges kernel allocations to a per-process quota and keeps the kernel heap ([07-target-object-model.md](07-target-object-model.md)). seL4 untyped-retype model removes the kernel heap from the proof and makes memory exhaustion attacks impossible by construction, at the cost of a larger change to `memory/` and to every service bring-up. *Recommendation*: quota first; reconsider once the capability core is proved. *Decides*: the project maintainers, with whoever owns the proofs. *Decision*: [15-decisions.md](15-decisions.md), question 8.
+8. **Kernel memory for objects: quota-charged heap, or untyped memory retyped by userland?** The target charges kernel allocations to a per-process quota and keeps the kernel heap ([07-target-object-model.md](07-target-object-model.md)). An untyped-retype model removes the kernel heap from the proof and makes memory exhaustion attacks impossible by construction, at the cost of a larger change to `memory/` and to every service bring-up. *Recommendation*: quota first; reconsider once the capability core is proved. *Decides*: the project maintainers, with whoever owns the proofs. *Decision*: [15-decisions.md](15-decisions.md), question 8.
 
 9. **Flat capability table or guarded CNode tree?** A flat table of 4,096 slots per process is simpler to specify and is enough for every capsule in the catalogue; a tree scales and allows sharing a subtree between processes. *Recommendation*: flat. *Decides*: the kernel maintainers. *Decision*: [15-decisions.md](15-decisions.md), question 9.
 

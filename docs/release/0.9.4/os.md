@@ -10,8 +10,8 @@ Kernel, boot, drivers, storage and network. Roadmap:
 |---|---|---|---|
 | O-K1 | first boot to the City in under 2 minutes, recorded on the HP laptop and under KVM | kernel | open |
 | O-K2 | every later boot to the City in under 15 seconds, same machines | kernel | open |
-| O-K3 | system call latency against Linux and seL4 on the same machine, published (median and p99, 10^6 calls) | kernel | open |
-| O-K4 | IPC round trip against seL4 and Linux pipes, published | kernel | open |
+| O-K3 | system call latency against Linux and a formally verified microkernel on the same machine, published (median and p99, 10^6 calls) | kernel | open |
+| O-K4 | IPC round trip against a formally verified microkernel and Linux pipes, published | kernel | open |
 | O-K5 | context switch time against Linux, published | kernel | open |
 | O-K6 | boot time and resident memory at the desktop against Linux, published | kernel | open |
 | O-K7 | the trusted core reduced to the target object model (docs/architecture/08-target-syscall-surface.md): every remaining call in the table, none outside it | kernel | open |
