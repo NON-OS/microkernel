@@ -26,7 +26,7 @@ const SPEC: &str = include_str!("../../../abi/receipt_chain.toml");
 /// BLAKE3 of the table of version 1 without its comment lines, each line ended
 /// by a newline. It covers the [recipe] table too, which says what the
 /// 32 bytes of recipe_digest are a hash of and changes no byte of a link.
-const V1: &str = "d3b4ce6ad06ab24f391a54c2ef334e615f01bee7228ea9148a69f1b386797c2e";
+const V1: &str = "b681f0f1de073c77b7db5407d9f5b407b221235e7d4b20a300429f09d74d7c35";
 
 fn layout() -> String {
     SPEC.lines().filter(|l| !l.trim_start().starts_with('#')).fold(String::new(), |mut s, l| {

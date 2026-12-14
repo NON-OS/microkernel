@@ -18,10 +18,12 @@
 //! its v5 trailer and developer root from nonos_dev_root, the release from
 //! nonos_dev_listing, and the receipt of the build named as anchor 3.
 
+pub mod quoted;
 pub mod receipt;
 
 use nonos_dev_listing::{parts, release, Built};
 use nonos_dev_release_check::{Checked, Refused, Release};
+use nonos_hash::sha256;
 use nonos_marketplace_abi::CapsuleRelease;
 
 pub const MANIFEST: &[u8] = include_bytes!("../../../nonos_dev/templates/rust/app.manifest");
@@ -65,9 +67,10 @@ pub fn app_with(program: &[u8], receipt: impl FnOnce(&[u8]) -> Vec<u8>) -> App {
     App { required: m.required, program: program.to_vec(), trailer, root, receipt, release }
 }
 
-/// The app built from `program` with the honest receipt of its build.
+/// The app built from `program` with the receipt its build wrote, quoted
+/// at publish for the key of the listing.
 pub fn app(program: &[u8]) -> App {
-    app_with(program, |t| receipt::receipt(program, RECIPE, t).encode().unwrap())
+    app_with(program, |t| quoted::quoted_build(program, RECIPE, sha256(t), quoted::PUBLISHER))
 }
 
 /// The fields the check reads, as the market serves them.
@@ -77,6 +80,7 @@ pub fn fields(r: &CapsuleRelease) -> Release<'_> {
         zk_trailer_hash: r.zk_trailer_hash,
         proof_anchors: r.ext.as_ref().map_or(&[][..], |x| x.proof_anchors.as_slice()),
         capabilities: &r.required_capabilities,
+        publisher: quoted::PUBLISHER,
     }
 }
 
@@ -94,4 +98,14 @@ pub fn anchors(a: &mut App) -> &mut Vec<[u8; 32]> {
 pub fn refused(a: &App, want: Refused, step: u8) {
     assert_eq!(run(a), Err(want.clone()));
     assert_eq!(want.step(), step);
+}
+
+/// `a` with `trailer`, listed again by its publisher: the trailer hash,
+/// the receipt of the build for that trailer, quoted, and anchor 3.
+pub fn with_trailer(a: &mut App, trailer: Vec<u8>) {
+    a.release.zk_trailer_hash = hash(&trailer);
+    a.receipt = quoted::quoted_build(&a.program, RECIPE, sha256(&trailer), quoted::PUBLISHER);
+    a.trailer = trailer;
+    let named = hash(&a.receipt);
+    anchors(a)[3] = named;
 }

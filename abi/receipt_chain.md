@@ -25,7 +25,7 @@ graph (`task_graph.md`), the event log (`event_log.md`) and the payment ABI
 | 4 | `proofs` | the Lean proof sources' tree hash, the axiom profile digest, theorem, extra-axiom and sorry counts | the same source tree as link 2; sorry count 0 |
 | 5 | `admission` | the 65-byte PCR 14 event body, the identity certificate | link 3 ELF, as the kernel measured it at spawn |
 | 6 | `results` | one outcome per sealed test, run against link 3 ELF | link the seal root of 1, every test, each once |
-| 7 | `quote` | the NONOSATT v5 attestation document | its challenge is the chain head after link 6 |
+| 7 | `quote` | the NONOSATT v6 attestation document, or the NONOSPUB v1 publish document | the chain head after link 6: the challenge of the first, the head of the second |
 
 A program a person wrote has no task graph. Its link 1 has origin 1. The
 graph and prompt hashes are zero, and the seal root covers the tests that
@@ -115,6 +115,15 @@ marked as not reached. It runs offline.
    link the body of 5. If the program is still running, the document registry
    holds an entry whose measurement is `elf_digest`, and its capabilities are
    the ones shown.
+   A document that begins `NONOSPUB` is a publish document
+   ([ADR 0003](../adr/0003-publish-time-quote.md)), read on its own path
+   (`userland/nonos_receipt_check/src/steps/quote_publish.rs`): link 5 is of
+   kind 4 with no certificate, links 1 to 6 are the receipt `nonos dev
+   build` writes for the four values they carry (`build_shape` of
+   `nonos_receipt`), its head is `L6`, and its quote over PCR 8 and 9 binds
+   that head and the developer key and is signed by the publish key it
+   names. The step passes with the note "quoted at publish, key not
+   certified" and both PCR values.
 
 Being proven at kind 4 does not make a program vendor software. Every reader
 prints the kind as kind 4.

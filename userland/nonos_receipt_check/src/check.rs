@@ -82,7 +82,7 @@ pub fn check(bytes: &[u8], mode: Mode) -> Report {
         &|| steps::proofs(&r.proofs, a),
         &|| steps::admission(&r.admission, a),
         &|| steps::results(&r.results, &r.tests, &r.build, a),
-        &|| steps::quote(&r.quote, &r.admission, &head),
+        &|| steps::quote(r, &head),
     ];
     let mut failed = false;
     let mut out = Vec::with_capacity(LINKS.len());

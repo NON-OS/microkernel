@@ -32,7 +32,12 @@ reported after the link that holds its byte.
 7. **quote**: the document parses and its quote verifies (`nsh_attest`);
    the registry is complete; its challenge is L6; its log replays to every
    PCR it extends, 14 among them; and the log admitted link the capsule of 5 with
-   the same certificate, verifier and kind.
+   the same certificate, verifier and kind. A document that begins
+   `NONOSPUB` is a publish document (ADR 0003) and takes its own path
+   (`src/steps/quote_publish.rs`): link 5 is kind 4 with no certificate,
+   links 1 to 6 are the build shape, its head is L6, and its quote over
+   PCR 8 and 9 checks with its signer name. It passes with the note
+   `QuotedAtPublish`, shown as "quoted at publish, key not certified".
 
 `Mode::Receipt` checks a receipt on its own: an artifact it does not carry
 is a note. `Mode::Bundle` checks a proof bundle, which must carry every
@@ -78,6 +83,11 @@ keys) over the L6 of the receipt.
 - `tests/steps.rs` and `tests/quote.rs`: the failures of each step, by field.
 - `tests/gate.rs`: the gate admits an honest receipt for its ELF and
   refuses the receipt of another program, a failed step and a cut receipt.
+- `tests/publish.rs`: a build receipt quoted at publish passes with its
+  note and is admitted with the developer key; kinds 1 to 3, a receipt
+  that claims more than a build, another head, another signing key, a
+  changed PCR and a trailing byte are refused by field; every byte of the
+  published receipt changed once is refused.
 - `tests/one_byte.rs`: every byte of a bundle changed once. Measured on the
   test bundle (3,209 bytes; `cargo test --test one_byte -- --nocapture`,
   an x86_64 container): 2,284 fail at the step that reads them or earlier,

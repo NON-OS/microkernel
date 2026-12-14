@@ -33,6 +33,11 @@ pub struct Admitted {
     pub kind: u8,
     /// Axioms beyond the standard three, shown beside the seal.
     pub extra_axioms: u32,
+    /// The trailer digest of link 5: SHA-256 of the v5 trailer admitted.
+    pub trailer_digest: [u8; 32],
+    /// The developer key a publish document in link 7 binds; None for a
+    /// machine document, which binds none.
+    pub publisher: Option<[u8; 32]>,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug)]
@@ -62,5 +67,8 @@ pub fn admit(receipt: &[u8], elf_digest: &[u8; 32]) -> Result<Admitted, Refused>
     }
     let r = &bundle.receipt;
     let (kind, extra_axioms) = (r.admission.kind(), r.proofs.extra_axioms);
-    Ok(Admitted { receipt_id: chain.id(), kind, extra_axioms })
+    let mut trailer_digest = [0u8; 32];
+    trailer_digest.copy_from_slice(r.admission.trailer_digest());
+    let publisher = crate::steps::publisher(r);
+    Ok(Admitted { receipt_id: chain.id(), kind, extra_axioms, trailer_digest, publisher })
 }

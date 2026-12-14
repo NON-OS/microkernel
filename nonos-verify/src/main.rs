@@ -15,6 +15,7 @@ mod hygiene;
 #[cfg(test)]
 mod location_detail;
 mod receipt;
+mod receipt_note;
 mod release;
 mod report;
 mod reproducible;

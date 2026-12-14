@@ -21,6 +21,7 @@
 
 use alloc::vec::Vec;
 
+use nonos_hash::sha256;
 use nonos_receipt_check::admit;
 
 use crate::fold::folds;
@@ -70,6 +71,12 @@ pub fn check(
         }
         nonos_receipt_check::Refused::OtherElf => Refused::ReceiptOtherElf,
     })?;
+    if admitted.trailer_digest != sha256(trailer) {
+        return Err(Refused::ReceiptOtherTrailer);
+    }
+    if admitted.publisher != Some(release.publisher) {
+        return Err(Refused::ReceiptOtherPublisher);
+    }
     let caps = caps_of(release.capabilities).ok_or(Refused::Capabilities)?;
     let root = release.anchor(ANCHOR_ROOT).ok_or(Refused::NoRootNamed)?;
     folds(&measurement, caps, &root, trailer)?;
