@@ -14768,6 +14768,45 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.IovaInsertAt.insert_at_loop_spec",
+  "file": "NonosExtraction/IovaInsertAtRefinement.lean",
+  "area": "Iova",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.IovaInsertAt.insert_at_past_end",
+  "file": "NonosExtraction/IovaInsertAtRefinement.lean",
+  "area": "Iova",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.IovaInsertAt.insert_at_spec",
+  "file": "NonosExtraction/IovaInsertAtRefinement.lean",
+  "area": "Iova",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.IovaPlace.place_is_clear",
   "file": "NonosExtraction/IovaPlaceRefinement.lean",
   "area": "Iova",
@@ -44779,6 +44818,45 @@
   "area": "Usercopy",
   "tier": "extracted",
   "axioms": [],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.VaWindowInsertAt.insert_at_loop_spec",
+  "file": "NonosExtraction/VaWindowInsertAtRefinement.lean",
+  "area": "Va",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.VaWindowInsertAt.insert_at_past_end",
+  "file": "NonosExtraction/VaWindowInsertAtRefinement.lean",
+  "area": "Va",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.VaWindowInsertAt.insert_at_spec",
+  "file": "NonosExtraction/VaWindowInsertAtRefinement.lean",
+  "area": "Va",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
   "externals": [],
   "bv_decide": []
  },

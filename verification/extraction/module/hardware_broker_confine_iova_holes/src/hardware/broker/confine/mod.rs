@@ -6,3 +6,6 @@ pub mod iova_holes;
 
 #[path = "../../../../../../../../src/hardware/broker/confine/iova_space.rs"]
 pub mod iova_space;
+
+#[path = "../../../../../../../../src/hardware/broker/confine/run_insert.rs"]
+pub mod run_insert;

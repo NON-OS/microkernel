@@ -19,7 +19,13 @@
 
 #[cfg(test)]
 mod quota_tests;
+#[path = "../../../../src/hardware/broker/confine/run_insert.rs"]
+pub(crate) mod run_insert;
 #[cfg(test)]
 mod tests;
+/// The path the run insert is reached by from va_window.rs in the kernel.
+mod confine {
+    pub(crate) use super::run_insert;
+}
 #[path = "../../../../src/hardware/broker/va_window.rs"]
 pub mod va_window;
