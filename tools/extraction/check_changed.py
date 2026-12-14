@@ -9,8 +9,9 @@
 Lists the kernel and userland .rs files changed since BASE (default origin/main),
 finds every module in modules.json and every crate in crates.json that includes
 one of them by #[path] (directly, through a mod.rs of a mounted directory, under
-a directory mounted by path, or by an include!, all followed to a fixed point
-through the files reached, mount_walk.py) or whose
+a directory mounted by path, as far as an inline body declares it, or by an
+include!, all followed to a fixed point through the files reached, mount_walk.py),
+builds it in a path dependency, or whose
 generated Lean the change edits, and rebuilds each next to the committed one:
 modules with module_crate.check_one, crates with regen.regen_one. It fails when a
 translation differs from what is committed, so a source change that alters

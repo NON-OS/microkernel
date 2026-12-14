@@ -5,18 +5,26 @@
 
 A crate reaches a file it mounts by #[path], a file under a directory it
 mounts by #[path] or through a mounted mod.rs, and a file any of those
-include!s. Every file reached is read again for its own #[path] and include!
+include!s, and every file of a crate it builds as a path dependency.
+Every file reached is read again for its own #[path] and include!
 until nothing new is found, so an include! inside an included file, or a
-#[path] inside a file under a mounted directory, is followed too."""
+#[path] inside a file under a mounted directory, is followed too. A directory
+mounted by an inline module takes only the files its body builds (mod_tree.py),
+or the whole directory when that body cannot be read."""
 
 import os
 import re
 
-PATH = re.compile(r'#\[path\s*=\s*"([^"]+)"\]')
-INCLUDE = re.compile(r'\binclude!\(\s*"([^"]+\.rs)"\s*\)')
+import cargo_deps
+import mod_tree
+import rust_macros
+
+PATH = re.compile(r'#\s*!?\s*\[([^\]]*?)\bpath\s*=\s*"([^"]+)"')
+MOD = re.compile(r"\bmod\s+(?:r#)?(\w+)\s*;")
+INCLUDE = re.compile(r'\binclude\s*!\s*\(\s*"([^"]+)"\s*\)')
 
 
-def _targets(root, rel):
+def _targets(root, rel, rules):
     """The #[path] and include! targets of one file, relative to ROOT."""
     p = root / rel
     if not p.is_file():
@@ -24,11 +32,32 @@ def _targets(root, rel):
     text = p.read_text(errors="replace")
     here = os.path.dirname(rel)
     out = set()
-    for m in PATH.findall(text):
-        t = os.path.normpath(os.path.join(here, m))
-        out.add(t if t.endswith(".rs") else t + "/")
+    for m in PATH.finditer(text):
+        t = os.path.normpath(os.path.join(here, m.group(2)))
+        if t.endswith(".rs"):
+            out.add(t)
+            continue
+        # A directory mount takes the files its inline body builds, or all.
+        # Only a bare #[path] is read narrowly; one under cfg_attr is taken whole.
+        shut = text.find("]", m.end())
+        built = (mod_tree.body(root, text, shut + 1, t + "/", rules)
+                 if rules and shut > 0 and not m.group(1).strip() else None)
+        out |= {t + "/"} if built is None else built
     out |= {os.path.normpath(os.path.join(here, m)) for m in INCLUDE.findall(text)}
-    return out
+    return out | _children(root, rel, text)
+
+
+def _children(root, rel, text):
+    """The files a `mod name;` of REL may load, as rustc finds them for a file
+    reached by its own name or by #[path]: name.rs or name/mod.rs anywhere
+    under the directory of REL, which holds the one its stem names and every
+    depth an inline module may add. More than rustc takes, never less."""
+    names = set(MOD.findall(text))
+    d = root / os.path.dirname(rel)
+    if not names or not d.is_dir():
+        return set()
+    return {os.path.relpath(p, root) for p in d.rglob("*.rs")
+            if p.stem in names or (p.name == "mod.rs" and p.parent.name in names)}
 
 
 def _files_of(root, mount):
@@ -42,20 +71,35 @@ def _files_of(root, mount):
     return sorted(os.path.relpath(p, root) for p in base.rglob("*.rs"))
 
 
-def mounts(crate_dir, root):
-    """What a crate mounts, to a fixed point; a directory ends in /."""
-    out = set()
-    seen = set()
+def _walk(crate_dir, root, deps, rules):
+    """What the crate mounts and the files read on the way, with directory
+    mounts read with RULES (rust_macros.crate_rules), or whole when None."""
+    out, seen = set(), set()
     todo = [os.path.relpath(p, root) for p in crate_dir.rglob("*.rs")]
+    for dep in deps:
+        rel = os.path.relpath(dep, root.resolve()) + "/"
+        out.add(rel)
+        todo.extend(_files_of(root, rel))
     while todo:
         rel = todo.pop()
         if rel in seen:
             continue
         seen.add(rel)
-        for t in _targets(root, rel) - out:
+        for t in _targets(root, rel, rules) - out:
             out.add(t)
             todo.extend(f for f in _files_of(root, t) if f not in seen)
-    return out
+    return out, seen
+
+
+def mounts(crate_dir, root):
+    """What a crate mounts, to a fixed point; a directory ends in /. A path
+    dependency is mounted whole, as its directory. Directory mounts are read
+    narrowly only in a crate of path dependencies alone, with the macros of
+    the files it may build, found with every directory taken whole."""
+    deps, sealed = cargo_deps.path_deps(crate_dir, root)
+    wide, read = _walk(crate_dir, root, deps, None)
+    rules = rust_macros.crate_rules(root, frozenset(read)) if sealed else None
+    return wide if rules is None else _walk(crate_dir, root, deps, rules)[0]
 
 
 def reaches(ms, f):
