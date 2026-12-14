@@ -29,4 +29,4 @@ mod seal;
 pub use check::{Refusal, PROPOSAL_MAX};
 pub use fields::{entry, free, release, Built, APP_PREFIX, ARCH};
 pub use parts::{capabilities, parts, plausible, Parts, TEXT_MAX};
-pub use seal::{key_id, proposal, seal, summary, OPERATOR_ID};
+pub use seal::{key_id, proposal, proposal_quoted, receipt_anchor, seal, summary, OPERATOR_ID};
