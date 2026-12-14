@@ -18,7 +18,28 @@
 //! ASID, shared only by callers of that one space and freed when the last
 //! lets go. Two spaces never share a slot, so a call of one process never
 //! waits behind a long walk of another. Pure, so kernel_proofs runs this
-//! file as the kernel does (mprotect_rule/space_model.rs).
+//! file as the kernel does (mprotect_rule/space_model.rs, claim_tests.rs).
+
+/// Tries a caller makes for a slot before it gives up. A slot per CPU is
+/// free whenever every caller holds its CPU (space_lock.rs); a caller that
+/// finds none this many times answers EAGAIN rather than spin for ever.
+pub(crate) const CLAIM_TRIES: u32 = 1 << 20;
+
+/// The slot `try_claim` finds within CLAIM_TRIES tries, `between` run after
+/// each try that found none. None when no try found one: the caller then
+/// has claimed nothing and changes nothing.
+pub(crate) fn claim_within(
+    mut try_claim: impl FnMut() -> Option<usize>,
+    mut between: impl FnMut(),
+) -> Option<usize> {
+    for _ in 0..CLAIM_TRIES {
+        if let Some(slot) = try_claim() {
+            return Some(slot);
+        }
+        between();
+    }
+    None
+}
 
 /// The slots and who has each: the ASID, and how many callers hold or wait
 /// for its lock. A slot with no caller is free, whatever ASID it names.

@@ -40,21 +40,23 @@ fn at(src: &str, what: &str) -> usize {
 fn mprotect_judges_every_page_under_the_lock_before_it_changes_any() {
     let order = [
         "call_pages(addr, length, prot)",
-        "let Some((asid, _space)) = hold_own()",
+        "let (asid, _space) = match hold_own() {",
         "busy::begin(start,",
-        "View::read(asid, start, pages, before_page)",
-        "first_refusal((0..pages as usize).map(|i| view.page(i)), prot)",
+        "View::read(asid, at(first), count, between)",
+        "let pages = (0..count as usize).map(|i| view.page(i));",
+        "first_refusal(pages, prot)",
         "reprotect_span_in_asid(",
+        "judge_then_change(pages, read, judge, change)",
     ];
     let places: Vec<usize> = order.iter().map(|w| at(MPROTECT, w)).collect();
     assert!(places.windows(2).all(|w| w[0] < w[1]), "{order:?}");
     // Named, so the lock is held to the end of the call, after the round.
-    assert!(!MPROTECT.contains("let Some((asid, _)) = hold_own()"));
+    assert!(!MPROTECT.contains("let (asid, _) = match hold_own()"));
 }
 
 #[test]
 fn munmap_unmaps_under_the_same_lock() {
-    let held = at(MUNMAP, "let held = hold_own();");
+    let held = at(MUNMAP, "let held = match hold_own() {");
     let gone = at(MUNMAP, "let gone = unmap_range(pid, addr, pages);");
     let free = at(MUNMAP, "drop(held);");
     assert!(held < gone && gone < free);

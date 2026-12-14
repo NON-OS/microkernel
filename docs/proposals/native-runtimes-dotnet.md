@@ -83,7 +83,7 @@ Each call site is read from the line tables of the release objects
 
 | Gap | Call site | Answer on NONOS |
 |---|---|---|
-| the GS cookie | `InitGSCookie`, `nativeaot/Runtime/startup.cpp:202` and 219: `mprotect` of the page of `__security_cookie` (`.rodata`, the first, read-only `PT_LOAD` of the program image) to `PROT_READ \| PROT_WRITE`, then back to `PROT_READ` | MkMprotect changes it in place ([`mprotect.rs:34`](../../src/syscall/microkernel/memory/mprotect.rs#L34 "sys_mprotect")): the page does not run and no execute is asked, so both calls are 0. The probe rule follows it (`rules_library.h`), and the run recorded with this call let through printed every line of `hello.expected` and exited 0; the probe was not run again with the rule as it now stands |
+| the GS cookie | `InitGSCookie`, `nativeaot/Runtime/startup.cpp:202` and 219: `mprotect` of the page of `__security_cookie` (`.rodata`, the first, read-only `PT_LOAD` of the program image) to `PROT_READ \| PROT_WRITE`, then back to `PROT_READ` | MkMprotect changes it in place ([`mprotect.rs:36`](../../src/syscall/microkernel/memory/mprotect.rs#L36 "sys_mprotect")): the page does not run and no execute is asked, so both calls are 0. The probe rule follows it (`rules_library.h`), and the run recorded with this call let through printed every line of `hello.expected` and exited 0; the probe was not run again with the rule as it now stands |
 | `membarrier` | `CanFlushUsingMembarrier`, `gc/unix/gcenv.unix.cpp:161` to 166 | `ENOSYS` for every command, `QUERY` too, as a kernel built without it ([`sys.c:725`](../../userland/nonos_musl/overlay/src/nonos/sys.c#L725 "SYS_membarrier")); .NET reads it as no barrier call and takes its fallback |
 | the fallback barrier | `FlushProcessWriteBuffers`, `gc/unix/gcenv.unix.cpp:462` and 469: the helper page made read-write, then `PROT_NONE` | both are 0: MkMprotect changes the page in place and ends with one TLB round over the CPUs that run the address space ([`span_reprotect_in_asid.rs:64`](../../src/memory/paging/manager/api/span_reprotect_in_asid.rs#L64 "flush_tlb_range_smp")). Whether that round orders the writes of the interrupted threads on more than one core is the guest job of `dotnet-hello`; `membarrier` stays `ENOSYS` |
 | `get_mempolicy` | `NUMASupportInitialize`, `gc/unix/numasupport.cpp:60` | `ENOSYS`, as a kernel built without NUMA ([`memlock.c:65`](../../userland/nonos_musl/overlay/src/nonos/memlock.c#L65 "SYS_get_mempolicy")); .NET reads it as a machine without NUMA |
@@ -103,7 +103,7 @@ Kernel ops are a trust path; this call was a design for review and is now
 code. Two of the gaps above needed it: the cookie page of the program image
 and the `PROT_NONE` half of the fallback barrier. MkMmap refuses a fixed
 range over a mapped page
-([`mmap.rs:68`](../../src/syscall/microkernel/memory/mmap.rs#L68 "any_mapped")).
+([`mmap.rs:78`](../../src/syscall/microkernel/memory/mmap.rs#L78 "any_mapped")).
 MkMmap maps a `PROT_NONE` page with its frame and without the user bit
 ([`perms.rs:26`](../../src/syscall/microkernel/memory/perms.rs#L26 "page_permissions")),
 so a touch from the program faults.
@@ -135,21 +135,21 @@ so a touch from the program faults.
 - **One change at a time.** The check and the change run under a lock of
   the address space, which MkMunmap takes too, and MkMmap from the check of
   its range to the end of the rollback of a failed map
-  ([`space_lock.rs:65`](../../src/syscall/microkernel/memory/space_lock.rs#L65 "hold_own"),
-  [`munmap.rs:64`](../../src/syscall/microkernel/memory/munmap.rs#L64 "hold_own"),
-  [`mmap.rs:64`](../../src/syscall/microkernel/memory/mmap.rs#L64 "hold_own")),
+  ([`space_lock.rs:69`](../../src/syscall/microkernel/memory/space_lock.rs#L69 "hold_own"),
+  [`munmap.rs:65`](../../src/syscall/microkernel/memory/munmap.rs#L65 "hold_own"),
+  [`mmap.rs:66`](../../src/syscall/microkernel/memory/mmap.rs#L66 "hold_own")),
   so no frame is unmapped and mapped again writable between the check of a
   page and its change. The interleaving model of the kernel proofs
   (`mprotect_rule/model.rs`) finds the race without it. The lock is the
   slot the exact ASID of the space claims, so a call of one process never
   waits behind the walk of another, and a waiter takes the interrupts of
   its CPU between tries
-  ([`space_lock.rs:96`](../../src/syscall/microkernel/memory/space_lock.rs#L96 "take_pending_interrupts")).
+  ([`space_lock.rs:104`](../../src/syscall/microkernel/memory/space_lock.rs#L104 "take_pending_interrupts")).
 - **The RELRO span.** The loader records the span it sealed on the
   address space
   ([`relro.rs:78`](../../src/elf/loader/core/relro.rs#L78 "note_relro_in_asid")),
   MkMunmap trims it
-  ([`munmap.rs:69`](../../src/syscall/microkernel/memory/munmap.rs#L69 "trim_relro_in_asid")),
+  ([`munmap.rs:73`](../../src/syscall/microkernel/memory/munmap.rs#L73 "trim_relro_in_asid")),
   and the record goes with the address space.
 - **The barrier.** The round selects the CPUs that run the address space
   and waits for each acknowledgement

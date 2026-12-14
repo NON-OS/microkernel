@@ -76,7 +76,7 @@ src/process/
 | `ap_entry` | [`src/smp/ap/entry.rs:29`](../../src/smp/ap/entry.rs#L29 "ap_entry") | The AP trampoline entry point. |
 | `current_cpu` / `is_bsp` | [`src/smp/cpu.rs:33`](../../src/smp/cpu.rs#L33 "current_cpu") / `:43` | The current CPU descriptor; whether it is the boot CPU. |
 | `call_on_cpu` / `call_on_all` | [`src/smp/ipi/operations/call.rs:28`](../../src/smp/ipi/operations/call.rs#L28 "call_on_cpu") / `:75` | Targeted and broadcast IPIs. |
-| `install_ipi_gates` | [`src/smp/mod.rs:56`](../../src/smp/mod.rs#L56 "ipi") | Install the IPI vectors into the IDT. |
+| `install_ipi_gates` | [`src/smp/mod.rs:57`](../../src/smp/mod.rs#L57 "ipi") | Install the IPI vectors into the IDT. |
 
 `init_bsp` is called from the core-services init stage and `start_aps` from `start_secondary.rs`. `smp` injects its IPI vectors **into** [interrupts](interrupts.md) ([`src/smp/preempt.rs:24`](../../src/smp/preempt.rs#L24 "preempt_enabled")), and the scheduler asks `preempt_enabled` ([`src/smp/preempt.rs:24`](../../src/smp/preempt.rs#L24 "preempt_enabled")) whether this CPU may switch.
 

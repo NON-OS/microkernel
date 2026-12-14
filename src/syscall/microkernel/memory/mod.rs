@@ -25,6 +25,7 @@ mod mprotect;
 mod munmap;
 mod page_bits;
 mod perms;
+mod protect_chunks;
 mod protect_leaves;
 mod protect_rule;
 mod protect_view;
