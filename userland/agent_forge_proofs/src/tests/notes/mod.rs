@@ -23,6 +23,7 @@ mod boolean_tests;
 mod caught_tests;
 mod closed_tests;
 mod cut_tests;
+mod handed_tests;
 mod joined_tests;
 mod late_tests;
 mod parts_tests;
