@@ -46,13 +46,15 @@ impl<P: Park> Crew<P> {
         }
     }
 
-    /// Runs chunks until none is left.
-    pub(super) fn take_chunks(&self, job: Job) {
+    /// Runs chunks until none is left; how many it ran.
+    pub(super) fn take_chunks(&self, job: Job) -> usize {
+        let mut ran = 0;
         loop {
             let i = self.next.fetch_add(1, Ordering::Relaxed);
             if i >= job.count {
-                return;
+                return ran;
             }
+            ran += 1;
             let start = i * job.chunk;
             let n = job.chunk.min(job.len - start);
             // SAFETY: chunk i is handed to one thread only (`next`), lies

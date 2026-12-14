@@ -20,6 +20,7 @@
 //! hold up every round.
 
 use super::crew_state::{Crew, Job, Park, Task};
+use super::crew_tally::Tally;
 use super::Pool;
 use core::sync::atomic::Ordering;
 
@@ -42,11 +43,16 @@ impl<P: Park> Pool for Crew<P> {
         self.open.store(true, Ordering::SeqCst);
         self.round.fetch_add(1, Ordering::Release);
         self.rouse(&self.round);
-        self.take_chunks(job);
+        let own = self.take_chunks(job);
+        let t = &self.tally;
+        Tally::add(&t.rounds, 1);
+        Tally::add(&t.chunks, count as u64);
+        Tally::add(&t.own, own as u64);
         // A worker counts itself inside before it looks at `open`; once
         // closed, a worker that looks finds it closed and leaves the job be.
         self.open.store(false, Ordering::SeqCst);
         if self.inside.load(Ordering::SeqCst) != 0 {
+            Tally::add(&t.waited, 1);
             self.wait_for(&self.inside, |v| v == 0);
         }
         // SAFETY: the job is closed and no worker is inside it.

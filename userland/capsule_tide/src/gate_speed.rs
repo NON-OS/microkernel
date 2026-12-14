@@ -37,7 +37,9 @@ pub fn speed(
     label: &str,
     info: &ModelInfo,
 ) -> Result<Timed, (&'static str, i32)> {
+    let before = crate::workers::counts();
     let t = timed(host, s, info.handle, Priority::Interactive, (0, 0))?;
+    let pool = crate::workers::counts().since(before);
     note(
         format!(
             "[TIDE-SPEED] {label}: prompt {PROMPT} tokens, first token {} ms, {} tokens/s prompt; {} tokens in {} ms, {} tokens/s decode\n",
@@ -49,6 +51,9 @@ pub fn speed(
         )
         .as_bytes(),
     );
+    // What the crew did over the session: whether the workers took a
+    // share of its chunks, or the poster waited for them and woke them.
+    note(format!("[TIDE-POOL] {label}: {pool}\n").as_bytes());
     Ok(t)
 }
 
