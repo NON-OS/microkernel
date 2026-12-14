@@ -1,92 +1,113 @@
 ![NØNOS · Privacy. Proofs. Software.](assets/banner.png)
 
-NØNOS is an operating system for x86_64 computers, built on a capability
-microkernel in Rust. The kernel runs in ring 0. Drivers, services and
-programs run in ring 3 as capsules. A capsule spawned from a signed manifest
-holds at most what that manifest declares; a local build or a copy of a
-running program holds what its admission granted.
+**NØNOS is an operating system in which every program runs inside a box it
+cannot open, and every claim about that box points at the line of code that
+keeps it.**
+
+A capability microkernel in Rust runs alone in ring 0. Drivers, services and
+applications run in ring 3 as *capsules*: signed programs that hold the
+rights their manifest declares and nothing more. Linux programs run too, in
+the same kind of box.
+
+[Documentation](docs/README.md) · [Install](docs/README-user.md) ·
+[Security model](docs/README-security-reviewer.md) ·
+[0.9.4 status](docs/release/0.9.4/README.md) · [Report a flaw](SECURITY.md)
 
 ![The NØNOS desktop after first-boot setup](docs/media/desktop.jpg)
 
-## What it guarantees, and where
+## How a program reaches the machine
 
-| Property | Where the code holds it |
-|---|---|
-| A system call is refused with EPERM when the caller does not hold its capability; a native capsule that calls outside its signed manifest is ended with SIGSYS | [`src/syscall/contract/dispatch.rs:35`](src/syscall/contract/dispatch.rs#L35 "dispatch"); [`src/syscall/contract/deny/verdict.rs:44`](src/syscall/contract/deny/verdict.rs#L44 "verdict") |
-| A capsule spawned from a manifest starts with at most its required capabilities plus the optional ones its grant names; the sign mask, the workbench rule and the boot profile can remove bits, and a request over the image ceiling refuses the spawn | [`src/security/capsule_manifest/verify/caps_bits.rs:45`](src/security/capsule_manifest/verify/caps_bits.rs#L45 "install_caps"); [`src/kernel_core/process_spawn/capsule_spawn/runner/install/install_caps.rs:58`](src/kernel_core/process_spawn/capsule_spawn/runner/install/install_caps.rs#L58 "words"); [`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:71`](src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L71 "image_ceiling::gate") |
-| A later grant stays inside the envelope the manifest declares | [`src/syscall/microkernel/capability/grant_rule.rs:48`](src/syscall/microkernel/capability/grant_rule.rs#L48 "within_envelope") |
-| The loader resets the machine rather than start a kernel whose measurement is not enrolled under the boot root; a release build checks its STARK proof, a development build (`dev-attest`) the path alone | [`nonos-bootloader/src/boot/attestation/kernel_gate.rs:62`](nonos-bootloader/src/boot/attestation/kernel_gate.rs#L62 "fatal_reset"); [`nonos-bootloader/src/kernel_verify/trailer.rs:31`](nonos-bootloader/src/kernel_verify/trailer.rs#L31 "dev-attest") |
-| A capsule spawned from a manifest runs only when its trailer verifies for its own measurement, its required capabilities and the policy epoch; a copy of an admitted program runs under that admission, with no trailer of its own | [`src/security/capsule_attest/verify.rs:44`](src/security/capsule_attest/verify.rs#L44 "verify_capsule_digest"); [`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs:18`](src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L18 "no certificate, manifest or trailer") |
-| A Linux program that opens an internet socket or calls `execve` without the grant gets EACCES and a logged line from the Linux personality, a ring 3 capsule | [`userland/capsule_linux/src/linux/net/socket.rs:38`](userland/capsule_linux/src/linux/net/socket.rs#L38 "refuse"); [`userland/capsule_linux/src/linux/call/spawn/exec.rs:41`](userland/capsule_linux/src/linux/call/spawn/exec.rs#L41 "refuse") |
+```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
+flowchart LR
+    fw["UEFI firmware"]:::trusted --> ld["NØNOS loader<br/>measures the kernel"]:::trusted
+    ld -->|"enrolled measurement"| k["microkernel<br/>ring 0"]:::ring0
+    ld -.->|"unknown kernel"| rst["machine reset"]:::refused
+    m["signed manifest<br/>+ proof trailer"]:::trusted --> k
+    k -->|"spawn: rights from the manifest"| c["capsule<br/>ring 3"]:::ring3
+    c -->|"system call"| chk{"holds the<br/>capability?"}:::ring0
+    chk -->|"yes"| svc["kernel service"]:::ring0
+    chk -.->|"no"| eperm["EPERM, or SIGSYS<br/>outside the manifest"]:::refused
+    classDef ring0 fill:#e8eef8,stroke:#4a6fa5,color:#1f2328
+    classDef ring3 fill:#eef5ea,stroke:#4f7f3a,color:#1f2328
+    classDef trusted fill:#f1ecf8,stroke:#6a4fa5,color:#1f2328
+    classDef refused fill:#f8ecec,stroke:#a54f4f,color:#1f2328,stroke-dasharray:4 3
+```
 
-The capability set has 52 bits, defined once in
-[`abi/caps.toml`](abi/caps.toml). What the design does not cover is listed
-in [the threat model](docs/overview/threat-model.md) and
+## What it guarantees
+
+Each line is enforced in code, linked on the right. Where the guarantees
+stop is written down too: [threat model](docs/overview/threat-model.md),
 [protections and limits](docs/security/protections-and-limits.md).
 
-![Ring 0 holds the kernel; drivers, services and programs run in ring 3 and reach it through one checked system call](docs/media/diagram-layers.svg)
+| Guarantee | Code |
+|---|---|
+| A system call without its capability is refused with EPERM; a native capsule that calls outside its manifest is ended with SIGSYS | [dispatch](src/syscall/contract/dispatch.rs#L35 "dispatch") · [verdict](src/syscall/contract/deny/verdict.rs#L44 "verdict") |
+| A capsule starts with at most the rights its manifest requires, plus the optional ones its grant names; a request over the image ceiling refuses the spawn | [install_caps](src/security/capsule_manifest/verify/caps_bits.rs#L45 "install_caps") · [ceiling](src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L71 "image_ceiling::gate") |
+| A later grant never leaves the envelope the manifest declares | [within_envelope](src/syscall/microkernel/capability/grant_rule.rs#L48 "within_envelope") |
+| The loader resets the machine before it starts a kernel whose measurement is not enrolled; a release build also checks the kernel STARK proof | [kernel gate](nonos-bootloader/src/boot/attestation/kernel_gate.rs#L62 "fatal_reset") · [trailer](nonos-bootloader/src/kernel_verify/trailer.rs#L31 "dev-attest") |
+| A capsule spawned from a manifest runs only when its proof trailer verifies for its own measurement, its rights and the policy epoch | [verify](src/security/capsule_attest/verify.rs#L44 "verify_capsule_digest") |
+| A Linux program that opens an internet socket or calls `execve` without the grant gets EACCES, and the refusal is logged | [socket](userland/capsule_linux/src/linux/net/socket.rs#L38 "refuse") · [exec](userland/capsule_linux/src/linux/call/spawn/exec.rs#L41 "refuse") |
 
-*The kernel in ring 0 and everything else in ring 3. Source:
-[the architecture](docs/overview/architecture.md).*
+The 52 capability bits are defined once, in [`abi/caps.toml`](abi/caps.toml).
 
-## Results for 0.9.4
+<table>
+<tr>
+<td width="50%"><img src="docs/media/keepassxc-in-its-box.jpg" alt="KeePassXC running in its capsule box, with the rights it holds listed"><br><sub>A Linux program in its box, with the rights it holds.</sub></td>
+<td width="50%"><img src="docs/media/refusals.jpg" alt="Refused calls and the errno each program receives"><br><sub>Refused calls, and the errno each program sees.</sub></td>
+</tr>
+</table>
 
-Copied from [the runtime rows](docs/release/0.9.4/os-apps.md), the single
-source for these numbers. A row is passed only when its gate ran on a booted
-image from main, with the commit, the image sha256 and the log
-([the gate rules](docs/release/0.9.4-gates.md)).
+## Release 0.9.4
 
-| Row | Suite | NØNOS | Linux, same machine | Status |
-|---|---|---|---|---|
-| O-R1 | Rust std test suite | 498 of 504 booted | 511 of 512 | built |
-| O-R2 | C, libc-test 63e36e9, under KVM | 305 pass of 343 | 316 pass of 343 (musl 1.2.6) | open |
-| O-R3 | C++, libc++ std/containers | a runner of 1521 tests built, not yet run on a booted image | | open |
-| O-R4 | Go, `go test std` | batches 1 to 3 of 22, the third cut short: 4,795 tests pass, 13 fail, 216 skip | 258 pass, 2 fail, 121 skip | open |
-| O-R5 to O-R16 | Python, JavaScript, WASM, Zig, Java, Ruby, toolchains that build on NØNOS, Linux call coverage, aarch64, `nonos dev`, the SDK | | | open |
+0.9.4 ships when every row of [the release gates](docs/release/0.9.4-gates.md)
+has passed on one booted image, with the commit, the image hash and the log.
+The runtime numbers below are copied from
+[their single source](docs/release/0.9.4/os-apps.md).
 
-On libc-test, 301 tests pass on both systems, 4 pass only on NØNOS and 15
-pass only on Linux (`tools/nonos_libc_compare`). Every other 0.9.4 row, by
-part, is in [the release table](docs/release/0.9.4/README.md).
+| Suite | NØNOS, booted | Linux, same machine | Status |
+|---|---|---|---|
+| Rust std test suite | 498 of 504 | 511 of 512 | built |
+| C, libc-test 63e36e9 (KVM) | 305 pass of 343 | 316 of 343 (musl 1.2.6) | open |
+| C++, libc++ containers | a runner of 1521 tests built, not yet booted | | open |
+| Go, `go test std` | batches 1 to 3 of 22: 4,795 pass, 13 fail | 258 pass, 2 fail | open |
 
-## Read on
+Python, JavaScript, WASM, Zig, Java, Ruby, self-hosting toolchains, aarch64
+and the SDK are open. Every row, by part, is in
+[the release table](docs/release/0.9.4/README.md).
+
+## Build and boot
+
+Nix with flakes is the only requirement: Linux, a Mac with Apple silicon, or
+WSL2 and the devcontainer in `.devcontainer/` on Windows.
+
+```
+make              # kernel, every capsule, the Linux userland and the loader
+make check        # every proof crate and every static check
+make dev-image    # a development image with throwaway keys
+make dev-boot     # boot it under QEMU
+```
+
+The build is offline, from inputs pinned by hash, and ends with a receipt of
+every artifact by sha256; it prints `REPRODUCED` when the bytes match a
+committed receipt. No build holds a key: `make seal` signs a release and
+needs the release keys. From a fresh machine to an installed disk:
+[Build NØNOS](docs/build/README.md).
+
+## Find your way
 
 | You want to | Start at |
 |---|---|
-| boot NØNOS from a stick, install it and use it | [A user](docs/README-user.md) |
-| write a program that runs as a capsule | [A capsule developer](docs/README-capsule-developer.md) |
-| make a device work | [A driver developer](docs/README-driver-developer.md) |
-| change the kernel | [A kernel developer](docs/README-kernel-developer.md) |
-| check what NØNOS claims and where the claims stop | [A security reviewer](docs/README-security-reviewer.md) |
-| put a Linux program in the Marketplace | [A packager](docs/README-packager.md) |
+| boot NØNOS from a stick, install it and use it | [User guide](docs/README-user.md) |
+| write a program that runs as a capsule | [Capsule developer](docs/README-capsule-developer.md) |
+| make a device work | [Driver developer](docs/README-driver-developer.md) |
+| change the kernel | [Kernel developer](docs/README-kernel-developer.md) |
+| check what NØNOS claims, and where the claims stop | [Security reviewer](docs/README-security-reviewer.md) |
+| put a Linux program in the Marketplace | [Packager](docs/README-packager.md) |
 
-Every page is listed in [the documentation index](docs/README.md).
+## Contribute, report, licence
 
-## Build it
-
-Nix with flakes is the only requirement, on Linux or on a Mac with Apple
-silicon; on Windows, inside WSL2 or the devcontainer in `.devcontainer/`.
-
-```
-make                 # the kernel, every capsule, the Linux userland, the loader
-make check           # every proof crate and every static check
-make dev-image       # a development image with throwaway keys
-make dev-boot        # boot it under QEMU
-```
-
-`make` builds offline in the Nix sandbox from inputs pinned by hash and
-ends with a receipt of every artifact by sha256; it prints `REPRODUCED`
-when a receipt `receipts/<profile>.json` is committed and the bytes match it. No build holds
-a key. `make seal` enrolls, signs and packs an image and needs the release
-keys. The targets are listed in the `Makefile` header and in
-[make targets](docs/build/make-targets.md); the whole flow, from a fresh
-machine to an installed disk, is in [Build NØNOS](docs/build/README.md).
-
-## Report and contribute
-
-A vulnerability goes through [SECURITY.md](SECURITY.md). A change starts at
-[CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Licence
-
-AGPL-3.0-or-later. Redistributable device firmware is not part of the source
-and carries its own terms.
+Changes start at [CONTRIBUTING.md](CONTRIBUTING.md); vulnerabilities go
+through [SECURITY.md](SECURITY.md). NØNOS is AGPL-3.0-or-later.
+Redistributable device firmware is not part of the source and carries its
+own terms.
