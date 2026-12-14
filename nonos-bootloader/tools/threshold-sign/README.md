@@ -1,4 +1,4 @@
-# NØNOS Threshold Signing
+# NØNOS threshold signing
 
 FROST threshold signatures on the Edwards25519 curve. Multiple parties collaborate to produce a single 64-byte Schnorr signature under one group public key.
 

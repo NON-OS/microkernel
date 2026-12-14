@@ -33,7 +33,7 @@ The footer names the byte ranges of the kernel, signature, and proof regions and
 is attacker-controlled. Over roughly 125,000 crafted footers with adversarial
 region offsets and sizes, and a range of degenerate inputs, the parser never
 panics and never returns a region slice that escapes the input buffer. A Kani
-harness proves the parse is total for every input of the checked size.
+proof shows the parse is total for every input of the checked size.
 
 ## Run
 

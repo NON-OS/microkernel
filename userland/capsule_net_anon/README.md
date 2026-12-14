@@ -207,7 +207,7 @@ As recorded in `PROTOCOL.md`, "What this capsule implements":
 - Link protocol 4 or 5, with the CERTS cell and Ed25519 certificate chain checked
  (`src/link/`).
 - Three-hop circuits over guard, middle and exit, drawn by consensus bandwidth weights, with a
- whole /16 and a whole family (`family-ids`) excluded per path, not only a relay identity
+ whole /16 and a whole family (`family-ids`) excluded per path, beyond a single relay identity
  (`src/path/`). The exit is drawn by
  the port of the stream from the microdescriptor policy summary of each relay, kept to 64 ranges
  (`src/directory/microdesc/summary.rs`, `src/path/ports.rs`); ports 80 and 443 keep the rule

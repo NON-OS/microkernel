@@ -18,7 +18,7 @@ Each rule was also broken on purpose, one at a time, in `nsh_wire` source:
 Run the tests with `cargo test` from this directory.
 
 The fuzz targets, one per parser, are in `fuzz/`. Each target checks what a
-successful parse must mean, not only that it does not panic. To fuzz:
+successful parse must mean, beyond not panicking. To fuzz:
 
 1. Seed the corpus with `python3 -I fuzz/seed.py --out <dir>`.
 2. Run `cargo +nightly-2026-01-16 fuzz run <target> <dir>/<target>`.

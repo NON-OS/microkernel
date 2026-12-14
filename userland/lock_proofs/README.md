@@ -12,7 +12,7 @@ Host-runnable proofs for the passphrase of the lock screen, on the real
 - The backoff: three free wrong entries, then 2 s doubling to 15 min; a count
   read back after a restart waits its whole wait again from boot; a right
   entry clears it.
-- The rules: at least 8 characters, at most 256 bytes, text, not only spaces,
+- The rules: at least 8 characters, at most 256 bytes, text, not all spaces,
   typed the same twice.
 - The keyring wire and the on-disk blob: every request reads back as built,
   a body of the wrong length is refused, and each status maps to its answer.

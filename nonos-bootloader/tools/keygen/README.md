@@ -23,7 +23,7 @@ Ed25519 signing key generator for the NØNOS boot attestation chain.
 
 ---
 
-## What This Tool Does
+## What this tool does
 
 Every kernel that boots on NØNOS must carry an Ed25519 and an ML-DSA-65 signature. This tool generates Ed25519 keypairs only. The release keys, Ed25519 and ML-DSA-65 both, come from the release signer instead; see [the keys page](../../../docs/security/device-secrets-and-keys.md).
 
@@ -84,7 +84,7 @@ The `--operator` flag hashes your identity into the generation log for audit pur
 
 ---
 
-## Command Line Reference
+## Command line reference
 
 `--count` or `-c` sets how many keypairs to generate. Defaults to 4.
 

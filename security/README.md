@@ -70,5 +70,5 @@ for machine-readable findings in CI.
 security/tests/run.sh
 ```
 
-The harness builds the crate, runs the battery, checks the JSON report, and runs
+The test rig builds the crate, runs the battery, checks the JSON report, and runs
 a fuzz pass. It is the same sequence CI runs against a release image.

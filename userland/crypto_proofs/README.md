@@ -53,8 +53,8 @@ Python `cryptography` (the fixture in `nonos-boot-measure/src/tests/fixture`).
 ## Interoperability
 
 The RSA vector is produced by OpenSSL rather than by the kernel itself, so the
-verifier is shown to agree with a reference implementation, not only with its own
-output.
+verifier is shown to agree with a reference implementation as well as with its
+own output.
 
 ## Run
 

@@ -41,7 +41,7 @@ derivation `periodic.top.sha256`), run the capsule `shipped_cache`
 
 Without it each such test writes
 `<test>: NONOS_PERIODIC_CACHE not set, real cache test skipped` to stderr,
-past the capture of the harness, as the TPM suites do; the lane exports the
+past the capture of the test rig, as the TPM suites do; the lane exports the
 variable and fails on that line.
 
 ## The full proving run: the binary, not the tests
