@@ -69,3 +69,7 @@ fn a_mount_inside_a_read_only_folder_is_read_only_too() {
     assert!(text.contains("written false"), "{text}{}", String::from_utf8_lossy(&out.stderr));
     assert!(text.contains("Read-only file system"), "{text}");
 }
+
+/// The cap on the tasks of a box, in a file of its own.
+#[path = "box_tasks_tests.rs"]
+mod tasks;

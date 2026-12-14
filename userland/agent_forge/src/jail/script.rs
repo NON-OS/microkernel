@@ -24,10 +24,13 @@
 //! there is one); then the root pivoted onto the stage, the host root
 //! unmounted from under it, and the program run in /tmp/wt with no
 //! capability left and no way to gain one, so it can neither remount what
-//! the box made read-only nor chroot its way back out.
+//! the box made read-only nor chroot its way back out, nor raise the cap
+//! on its tasks that prlimit set inside its user namespace.
 
 pub(super) const SCRIPT: &str = r#"set -e
 root=$1; wt=$2; added=$3; shift 3
+tasks=$NONOS_BOX_TASKS
+unset NONOS_BOX_TASKS
 # Binds $1 at $2 read-only, with every mount inside it read-only too.
 ro_tree() {
   mount -n --rbind "$1" "$2"
@@ -88,5 +91,5 @@ pivot_root . .old
 umount -n -l /.old
 rmdir /.old
 cd /tmp/wt
-exec setpriv --no-new-privs --inh-caps=-all --bounding-set=-all -- "$@"
+exec prlimit --nproc="$tasks" setpriv --no-new-privs --inh-caps=-all --bounding-set=-all -- "$@"
 "#;
