@@ -80,3 +80,14 @@ fn a_path_longer_than_a_u16_has_no_tree_hash() {
     let long = "a".repeat(usize::from(u16::MAX) + 1);
     assert!(nonos_dev::over(TREE_DOMAIN, &[(long.as_str(), b"x".as_slice())]).is_none());
 }
+
+/// BLAKE3 of the receipt of `made()` as `nonos dev build` wrote it before
+/// the writer moved to nonos_receipt (ADR 0003, unit 1): the move changes
+/// no byte.
+const WRITTEN: &str = "a06cc735f7d79cd8b93557f1eb30e8a4b81bcf17dd10d20c15c5e9703b5a4215";
+
+#[test]
+fn the_receipt_is_the_bytes_it_was() {
+    let bytes = receipt(&made()).expect("a receipt");
+    assert_eq!(blake3::hash(&bytes).to_hex().as_str(), WRITTEN);
+}
