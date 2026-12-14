@@ -52,3 +52,47 @@ fn a_404_in_an_error_line_still_names_the_split() {
     let quoted = REPORT.replace("E       AssertionError", "        AssertionError 404");
     assert!(!told(SERVER, &quoted).contains("the split gives"), "a 404 off an error line");
 }
+
+/// What 46-counter-service wrote in attempt five of a run, cut down: the
+/// index it read one place off, and a later method that reads no split.
+const COUNTER: &str = "class CounterHandler(BaseHTTPRequestHandler):\n    \
+    def do_POST(self):\n        path_parts = self.path.split('/')\n        \
+    if len(path_parts) != 4 or path_parts[2] != 'incr':\n            return\n        \
+    name = path_parts[3]\n        last = path_parts[-1] + path_parts[7] + path_parts[3]\n    \
+    def do_GET(self):\n        other = path_parts[5]\n";
+
+/// Its report, cut down: the route answered 404.
+const COUNTED: &str = "tests/sealed/test_counter_service.py::test_incr_default_and_by_raw FAILED\n\
+    >       assert raw(port, \"POST\", \"/counters/hits/incr\") == (200, {\"value\": 1})\n\
+    E       b'<p>Error code: 404</p>'\n";
+
+#[test]
+fn each_index_the_function_reads_is_named_with_what_it_holds() {
+    let note = told(COUNTER, COUNTED);
+    let want = "There path_parts[2] is 'hits', path_parts[3] is 'incr', \
+        path_parts[-1] is 'incr', path_parts[7] is past its end. Read each index";
+    assert!(note.contains(want), "{note}");
+    assert!(!note.contains("path_parts[5] is"), "an index of another method: {note}");
+}
+
+#[test]
+fn an_index_of_another_name_is_not_read_as_one_of_the_list() {
+    let text = COUNTER.replace("path_parts = self", "parts = self");
+    let note = told(&text, COUNTED);
+    assert!(note.contains("names start at index 1. Read each index"), "{note}");
+    assert!(!note.contains("There path"), "{note}");
+    assert!(!note.contains("There parts"), "{note}");
+    let unnamed = COUNTER.replace("path_parts = self.path", "if self.path");
+    assert!(!told(&unnamed, COUNTED).contains("There path"));
+}
+
+#[test]
+fn only_the_bound_name_itself_is_read_by_index() {
+    let text = "class H(BaseHTTPRequestHandler):\n    def do_POST(self):\n        \
+        parts = self.path.split('/')\n        a = xparts[2] + self.parts[3] + _parts[0] + parts[1]\n";
+    let note = told(text, COUNTED);
+    assert!(note.contains("There parts[1] is 'counters'. Read"), "{note}");
+    let dotted = "class H(BaseHTTPRequestHandler):\n    def do_POST(self):\n        \
+        self.parts = self.path.split('/')\n        a = self.parts[2]\n";
+    assert!(!told(dotted, COUNTED).contains("There self"), "{}", told(dotted, COUNTED));
+}
