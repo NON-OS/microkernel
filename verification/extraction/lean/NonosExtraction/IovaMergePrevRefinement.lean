@@ -16,6 +16,7 @@ frees exactly the same addresses, whether or not the range below ends at
 -/
 
 import NonosExtraction.IovaMergeListRefinement
+import NonosExtraction.ModHardwareBrokerConfineIovaHoles.Funs
 open Aeneas Aeneas.Std Result
 open nonos_m_hardware_broker_confine_iova_holes
 namespace NonosExtraction.IovaHoles

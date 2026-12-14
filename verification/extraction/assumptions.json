@@ -14783,6 +14783,22 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.IovaHoles.release_spec",
+  "file": "NonosExtraction/VaWindowReleaseRefinement.lean",
+  "area": "Va",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "core.slice.Slice.partition_point"
+  ],
+  "externals": [
+   "core.slice.Slice.partition_point"
+  ],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.IovaHoles.reserve_spec",
   "file": "NonosExtraction/VaWindowReserveRefinement.lean",
   "area": "Va",
@@ -14811,6 +14827,32 @@
  {
   "theorem": "NonosExtraction.IovaHoles.va_first_fit_spec",
   "file": "NonosExtraction/VaWindowFitRefinement.lean",
+  "area": "Va",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.IovaHoles.va_merge_next_spec",
+  "file": "NonosExtraction/VaWindowMergeNextRefinement.lean",
+  "area": "Va",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.IovaHoles.va_merge_prev_spec",
+  "file": "NonosExtraction/VaWindowMergePrevRefinement.lean",
   "area": "Va",
   "tier": "extracted",
   "axioms": [

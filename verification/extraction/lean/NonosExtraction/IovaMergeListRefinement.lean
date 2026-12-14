@@ -16,7 +16,7 @@ the first ending where the second starts, made one range, free the same
 addresses, and every range still starts at or below its end.
 -/
 
-import NonosExtraction.IovaGiveBackLoopRefinement
+import NonosExtraction.HolesDefRefinement
 open Aeneas Aeneas.Std
 namespace NonosExtraction.IovaHoles
 

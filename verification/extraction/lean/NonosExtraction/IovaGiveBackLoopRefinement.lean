@@ -9,10 +9,10 @@ later version. See <https://www.gnu.org/licenses/>.
 
 **Lowering the bump pointer swallows exactly the holes it reaches**, on
 the extracted `give_back` loop of
-`src/hardware/broker/confine/iova_holes.rs`. `Cov l a`: address `a` lies
-in a hole of `l`. `give_back_loop_spec`: for well-formed holes the loop
-never panics, keeps a prefix of the holes, and the addresses at or above
-the bump pointer or in a hole are the same before and after.
+`src/hardware/broker/confine/iova_holes.rs`. `give_back_loop_spec`: for
+well-formed holes the loop never panics, keeps a prefix of the holes, and
+the addresses at or above the bump pointer or in a hole are the same
+before and after.
 -/
 
 import NonosExtraction.HolesDefRefinement
@@ -24,38 +24,6 @@ open nonos_m_hardware_broker_confine_iova_holes
 set_option linter.hashCommand false
 
 namespace NonosExtraction.IovaHoles
-
-/-- Address `a` lies in one of the holes. -/
-def Cov (l : List (Std.U64 × Std.U64)) (a : Nat) : Prop := ∃ h ∈ l, h.1.val ≤ a ∧ a < h.2.val
-
-theorem cov_concat (l : List (Std.U64 × Std.U64)) (x : Std.U64 × Std.U64) (a : Nat) :
-    Cov (l ++ [x]) a ↔ Cov l a ∨ (x.1.val ≤ a ∧ a < x.2.val) := by
-  simp only [Cov, List.mem_append, List.mem_singleton]
-  constructor
-  · rintro ⟨h, hm | rfl, hh⟩
-    · exact Or.inl ⟨h, hm, hh⟩
-    · exact Or.inr hh
-  · rintro (⟨h, hm, hh⟩ | hh)
-    · exact ⟨h, Or.inl hm, hh⟩
-    · exact ⟨x, Or.inr rfl, hh⟩
-
-theorem cov_pop (l : List (Std.U64 × Std.U64)) (s n : Std.U64) (hl : l.getLast? = some (s, n))
-    (hsn : s.val ≤ n.val) (a : Nat) :
-    (s.val ≤ a ∨ Cov l.dropLast a) ↔ (n.val ≤ a ∨ Cov l a) := by
-  have he : l = l.dropLast ++ [(s, n)] := (List.dropLast_append_getLast? _ hl).symm
-  conv => rhs; rw [he]
-  rw [cov_concat]
-  dsimp only
-  constructor
-  · rintro (h | h)
-    · by_cases hn : n.val ≤ a
-      · exact Or.inl hn
-      · exact Or.inr (Or.inr ⟨h, by omega⟩)
-    · exact Or.inr (Or.inl h)
-  · rintro (h | h | h)
-    · exact Or.inl (by omega)
-    · exact Or.inr h
-    · exact Or.inl h.1
 
 theorem give_back_loop_spec (next : Std.U64) (holes : alloc.vec.Vec (Std.U64 × Std.U64))
     (hwf : Wf holes.val) :
