@@ -27,7 +27,7 @@ const ROOTS: &[&str] = &[
     "nonos-data/trust/policy/kernel_attest_root.bin",
 ];
 
-/// The whole committed enrollment: every capsule's STARK trailer, manifest
+/// The whole committed enrollment: every capsule v5 path trailer, manifest
 /// and certificate, and every policy root with its transcript and the
 /// boot-root record, so the bundle carries the proofs verifier.wasm checks,
 /// not only the roots they check against.
