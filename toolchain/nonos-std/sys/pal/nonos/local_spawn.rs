@@ -27,6 +27,9 @@ const fn tag4(b: &[u8; 4]) -> i64 {
 const N_MK_LOCAL_SIGN: i64 = tag4(b"MLSG");
 const N_MK_GETPID: i64 = tag4(b"MGPD");
 const N_MK_CAP_CHECK: i64 = tag4(b"MCCK");
+const N_MK_FILE_ROOT: i64 = tag4(b"MFRT");
+/// Capability::IPC, which MkFileRoot needs (abi/syscalls.toml desc.MFRT).
+pub const IPC: u64 = 1 << 3;
 /// Capability::LocalSign: this process may vouch for what this machine built.
 pub const LOCAL_SIGN: u64 = 1 << 33;
 /// The most a program this machine built may hold (the kernel's
@@ -38,8 +41,9 @@ const LOCAL_CEILING: u64 = (1 << 0) | (1 << 3) | (1 << 4) | (1 << 6);
 pub const FILE_ROOT_VAR: &str = "NONOS_FILE_ROOT";
 
 fn trap(n: i64, a: u64, b: u64, c: u64, d: u64, e: u64) -> i64 {
-    // SAFETY: MGPD and MCCK take only integers; MLSG reads (a, b) and writes
-    // at most e bytes at d, both buffers its caller owns for the call.
+    // SAFETY: MGPD and MCCK take only integers; MFRT is asked with an empty
+    // buffer, so writes nothing; MLSG reads (a, b) and writes at most e
+    // bytes at d, both buffers its caller owns for the call.
     unsafe { super::trap::trap(n, a, b, c, d, e, 0) }
 }
 
@@ -47,6 +51,16 @@ fn trap(n: i64, a: u64, b: u64, c: u64, d: u64, e: u64) -> i64 {
 pub fn holds(mask: u64) -> bool {
     let pid = trap(N_MK_GETPID, 0, 0, 0, 0, 0);
     pid > 0 && trap(N_MK_CAP_CHECK, pid as u64, mask, 0, 0, 0) == 1
+}
+
+/// MkFileRoot of this process with an empty buffer: 0 not rooted, ERANGE
+/// rooted, else the errno of the call (nonos/form.rs reads it).
+pub fn file_root_asked() -> i64 {
+    let pid = trap(N_MK_GETPID, 0, 0, 0, 0, 0);
+    if pid <= 0 {
+        return -3;
+    }
+    trap(N_MK_FILE_ROOT, pid as u64, 0, 0, 0, 0)
 }
 
 /// The caps a program this machine built is started with: the local ceiling,

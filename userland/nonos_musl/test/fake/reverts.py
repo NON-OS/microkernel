@@ -24,6 +24,7 @@ from reverts_vectored import VECTORED
 from reverts_stack import STACK
 from reverts_statx import STATX_FIXES
 from reverts_crt import CRT_REVERTS
+from reverts_spawn import SPAWN_REVERTS
 
 FD = "src/nonos/fd.c"
 FDH = "src/nonos/fd.h"
@@ -256,15 +257,6 @@ REVERTS = {
     "timer-read-waits": ("timer_fd", "tests", [
         (TIMER, "\t\t__nonos_cond_wait(&timer_c, &timer_m, &until);", "\t\t(void)until; break;"),
     ]),
-    "spawn-routes": ("spawn_routes", "tests", [
-        (SPAWN, ".args_len = blen, .reserved = routes,", ".args_len = blen,"),
-    ]),
-    "spawn-stdin-shared": ("spawn_routes", "tests", [
-        (SPAWN, "\t\t\telse if (!(routes & IN_PARENT))\n", "\t\t\telse\n"),
-    ]),
-    "spawn-routes-no-copy": ("spawn_routes", "tests", [
-        (SPAWN, "kid_add(pid, routes ? DRAIN_NONE : drain);", "kid_add(pid, drain);"),
-    ]),
     "rename-one-step": ("rename_one_step", "tests", [
         (FD, "\t\t\tif (held && (rc = take_name(b))) goto out;", "\t\t\tif ((rc = take_name(b))) goto out;"),
     ]),
@@ -354,25 +346,6 @@ REVERTS = {
     "sockopt-recorded": ("sockopt_recorded", "tests", [
         (SOCK, "\tint at = recorded(level, opt);\n\tif (at < 0) { err = -ENOPROTOOPT; goto out; }",
                "\tint at = -1;\n\tif (at < 0) { err = -ENOPROTOOPT; goto out; }"),
-    ]),
-    "spawn-cap-check": ("spawn_refused", "tests", [
-        (SPAWN, "\tif (__nonos_trap(MK_CAP_CHECK, __nonos_pid, CAP_PROCESS_SPAWN, 0, 0, 0, 0) != 1) return EPERM;\n", ""),
-    ]),
-    "spawn-stdin-pipe": ("spawn_pipes", "tests", [
-        (SPAWN, "\t\t\tif (in && in->kind == K_PIPE_R) __nonos_pipe_to_child(in->pipe, pid);\n\t\t\telse ",
-                "\t\t\t"),
-    ]),
-    "spawn-stdout-pipe": ("spawn_pipes", "tests", [
-        (SPAWN, "\t\t\tif (out && out->kind == K_PIPE_W) __nonos_pipe_from_child(out->pipe, pid);\n", ""),
-    ]),
-    "spawn-blob-end": ("spawn_pipes", "tests", [
-        (SPAWN, "\t*len = at - 1;", "\t*len = at;"),
-    ]),
-    "spawn-file-stream": ("spawn_refused", "tests", [
-        (SPAWN, "\tif (in && in->kind != K_STDIN && in->kind != K_TTY && !__nonos_is_dev_null(in) && in->kind != K_PIPE_R) rc = ENOTSUP;\n", ""),
-    ]),
-    "spawn-copy-out": ("spawn_inherit", "tests", [
-        (SPAWN, "{ drain = DRAIN_COPY; routes |= OUT_PARENT; }", "{ drain = DRAIN_NONE; routes |= OUT_PARENT; }"),
     ]),
     "sendfile-offset": ("sendfile_copy", "tests", [
         (FD, "\t\tif (in_off) *in_off += w;\n\t\telse if (w < n) do_lseek_back(in, n - w);",
@@ -585,7 +558,7 @@ TSAN = {
     ]),
 }
 REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | MEMLOCK | OPATH | VECTORED
-REVERTS |= STACK | STATX_FIXES | CRT_REVERTS | PROBE_ARGS
+REVERTS |= STACK | STATX_FIXES | CRT_REVERTS | PROBE_ARGS | SPAWN_REVERTS
 TSAN |= WAITV_TSAN | MAP_FIXED_TSAN
 
 

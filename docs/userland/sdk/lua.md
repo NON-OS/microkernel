@@ -28,7 +28,7 @@ Lua is ISO C over the C library, so a Lua program makes no call of its own: ever
 | What | Why | Code |
 |---|---|---|
 | `package.loadlib`, `require` of a C module | built without `LUA_USE_DLOPEN`, so `loadlib.c` answers "dynamic libraries not enabled" | [`userland/nonos_lua/build.sh:60-63`](../../../userland/nonos_lua/build.sh#L60-L63 "LUA_USE_DLOPEN") |
-| `os.execute`, `io.popen` | they reach `system` and `popen`, which start `/bin/sh` through `posix_spawn`: only a development image carries it, and only with ProcessSpawn | [`userland/nonos_musl/overlay/src/nonos/spawn.c:327`](../../../userland/nonos_musl/overlay/src/nonos/spawn.c#L327 "CAP_PROCESS_SPAWN") |
+| `os.execute`, `io.popen` | they reach `system` and `popen`, which start `/bin/sh` through `posix_spawn`: only a development image carries it, and only with ProcessSpawn | [`userland/nonos_musl/overlay/src/nonos/spawn.c:296`](../../../userland/nonos_musl/overlay/src/nonos/spawn.c#L296 "CAP_PROCESS_SPAWN") |
 | `os.clock` | the C library keeps no processor time: the CPU-time clocks answer EINVAL, and `os.clock` reads `-1e-06` | [`userland/nonos_musl/overlay/src/nonos/sys.c:80-82`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L80-L82 "No per-process") |
 
 ## Into an image

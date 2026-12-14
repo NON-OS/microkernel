@@ -17,6 +17,7 @@
 //! Which program a Command names, and the form MkProcSpawn is asked in.
 
 use super::calls::errno;
+use super::form::{self, Form};
 use super::search::search;
 use crate::ffi::OsStr;
 use crate::io;
@@ -30,6 +31,7 @@ pub(super) struct Program {
     pub manifest: Vec<u8>,
     pub trailer: Vec<u8>,
     pub requested: u64,
+    pub tool: bool,
 }
 
 /// The store path the files of the program share, without `.elf`. A name with a
@@ -59,9 +61,9 @@ pub(super) fn base(program: &OsStr, path: Option<&OsStr>) -> PathBuf {
     crate::sys::pal::cwd::absolute(&p)
 }
 
-/// The file root of a local build, sent in place of a manifest: NONOS_FILE_ROOT
-/// as the child will see it (`named`), or else its working directory. The
-/// kernel holds it inside the root of this process, and refuses one outside.
+/// The file root of a local build or a tool child, sent in place of a
+/// manifest: NONOS_FILE_ROOT as the child will see it (`named`), or else its
+/// working directory. The kernel refuses one outside the root it allows.
 pub(super) fn file_root(named: Option<&OsStr>, cwd: Option<&Path>) -> Vec<u8> {
     let dir = match (named, cwd) {
         (Some(v), _) => crate::sys::pal::cwd::absolute(Path::new(v)),
@@ -71,13 +73,12 @@ pub(super) fn file_root(named: Option<&OsStr>, cwd: Option<&Path>) -> Vec<u8> {
     dir.into_os_string().into_encoded_bytes()
 }
 
-/// The program at `base` in the form it is started in. A signed program
-/// carries its certificate, manifest and trailer beside it. One with no
-/// certificate is either a program this machine built, started in the local
-/// form when this process holds LocalSign, with `file_root` in place of a
-/// manifest, or else asked for in the copy form: the kernel starts it only
-/// when it is the program of this process byte for byte (A1.1), and refuses
-/// any other.
+/// The program at `base` in its form. A signed program carries its
+/// certificate, manifest and trailer beside it. One with no certificate
+/// takes the form of nonos/form.rs: the tool form, `file_root` as the root
+/// and the local ceiling held as caps; the local form, `file_root` in place
+/// of a manifest and the tag of MkLocalSign; or the copy form, which the
+/// kernel starts only as the program of this process byte for byte (A1.1).
 pub(super) fn read(base: &Path, file_root: impl FnOnce() -> Vec<u8>) -> io::Result<Program> {
     let read = |ext: &str| -> io::Result<Vec<u8>> {
         let mut p = base.as_os_str().to_owned();
@@ -93,22 +94,31 @@ pub(super) fn read(base: &Path, file_root: impl FnOnce() -> Vec<u8>) -> io::Resu
                 manifest,
                 trailer: read(".zk_trailer.bin")?,
                 requested: 0,
+                tool: false,
             });
         }
         Err(e) if e.kind() == io::ErrorKind::NotFound => {}
         Err(e) => return Err(e),
     }
+    let form = form::unsigned(
+        || local_spawn::holds(local_spawn::IPC),
+        local_spawn::file_root_asked,
+        || local_spawn::holds(local_spawn::LOCAL_SIGN),
+    )
+    .map_err(|rc| errno(rc, "MkFileRoot refused this process"))?;
     let elf = match read(".elf") {
         Ok(elf) => elf,
         Err(e) if e.kind() == io::ErrorKind::NotFound => crate::fs::read(base)?,
         Err(e) => return Err(e),
     };
-    let none = Vec::new;
-    if !local_spawn::holds(local_spawn::LOCAL_SIGN) {
-        return Ok(Program { elf, cert: none(), manifest: none(), trailer: none(), requested: 0 });
-    }
-    let caps = local_spawn::caps();
-    let refused = |rc| errno(rc, "MkLocalSign refused the program");
-    let trailer = local_spawn::tag(&elf, caps).map_err(refused)?;
-    Ok(Program { elf, cert: none(), manifest: file_root(), trailer, requested: caps })
+    let (none, caps) = (Vec::new, local_spawn::caps);
+    let (manifest, trailer, requested) = match form {
+        Form::Tool => (file_root(), none(), caps()),
+        Form::Copy => (none(), none(), 0),
+        Form::Local => {
+            let (caps, refused) = (caps(), |rc| errno(rc, "MkLocalSign refused the program"));
+            (file_root(), local_spawn::tag(&elf, caps).map_err(refused)?, caps)
+        }
+    };
+    Ok(Program { elf, cert: none(), manifest, trailer, requested, tool: form == Form::Tool })
 }

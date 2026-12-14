@@ -36,8 +36,8 @@ Each row is a refusal of the C library, the errno it answers, and the code that 
 | Call | errno | Why | Code |
 |---|---|---|---|
 | `fork`, `vfork`, `clone` without a new thread, `execve`, `execveat` | ENOSYS | a process starts from signed files, never as a copy | [`sys.c:727-732`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L727-L732 "SYS_execve") |
-| `posix_spawn` without ProcessSpawn | EPERM | the library asks the kernel for the right before the spawn | [`spawn.c:327`](../../../userland/nonos_musl/overlay/src/nonos/spawn.c#L327 "CAP_PROCESS_SPAWN") |
-| `posix_spawn` into a process group, a session or a scheduling class | ENOTSUP | none exist | [`spawn.c:326`](../../../userland/nonos_musl/overlay/src/nonos/spawn.c#L326 "ENOTSUP") |
+| `posix_spawn` without ProcessSpawn | EPERM | the library asks the kernel for the right before the spawn | [`spawn.c:296`](../../../userland/nonos_musl/overlay/src/nonos/spawn.c#L296 "CAP_PROCESS_SPAWN") |
+| `posix_spawn` into a process group, a session or a scheduling class | ENOTSUP | none exist | [`spawn.c:295`](../../../userland/nonos_musl/overlay/src/nonos/spawn.c#L295 "ENOTSUP") |
 | a signal to a process group, or a signal other than INT, TERM or KILL to another process | ENOSYS | no signal reaches a native process from outside; INT, TERM and KILL end it through MkKill | [`sys.c:484-493`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L484-L493 "do_kill") |
 | a signal to another thread, but a cancel | ENOSYS | the same | [`sys.c:520-526`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L520-L526 "SIGCANCEL") |
 | `setuid`, `setgid` and the calls like them | EPERM | there are no users to become; `getuid` is 1000 | [`sys.c:711-714`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L711-L714 "SYS_setuid") |

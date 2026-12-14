@@ -24,6 +24,7 @@ use crate::sys::pal::local_spawn;
 
 use super::calls::{errno, holds_spawn, trap, SpawnRequest, N_MK_PROC_SPAWN};
 use super::command::Command;
+use super::form;
 use super::limits::STDERR_SHIFT;
 use super::process::Process;
 use super::program;
@@ -52,10 +53,10 @@ impl Command {
         let var = |name: &str| env.get(OsStr::new(name)).map(OsString::as_os_str);
         let base = program::base(&self.program, var("PATH"));
         let root = || program::file_root(var(local_spawn::FILE_ROOT_VAR), self.get_current_dir());
-        let program::Program { elf, cert, manifest, trailer, requested } =
+        let program::Program { elf, cert, manifest, trailer, requested, tool } =
             program::read(&base, root)?;
         let route = routes.out | (routes.err << STDERR_SHIFT) | routes.input;
-        let req = SpawnRequest {
+        let mut req = SpawnRequest {
             elf_ptr: elf.as_ptr() as u64,
             cert_ptr: cert.as_ptr() as u64,
             manifest_ptr: manifest.as_ptr() as u64,
@@ -67,13 +68,14 @@ impl Command {
             manifest_len: manifest.len() as u32,
             trailer_len: trailer.len() as u32,
             args_len: args.len() as u32,
-            reserved: route,
+            reserved: 0,
         };
-        let rc = trap(N_MK_PROC_SPAWN, &req as *const SpawnRequest as u64, 0, 0);
-        if rc < 0 {
-            return Err(errno(rc, refusal::reason(rc)));
-        }
-        let pid = rc as u32;
+        // Asked once, the refusal as the kernel answered it (nonos/form.rs).
+        let pid = form::ask(form::word(route, tool), |word| {
+            req.reserved = word;
+            trap(N_MK_PROC_SPAWN, &req as *const SpawnRequest as u64, 0, 0)
+        })
+        .map_err(|rc| errno(rc, refusal::reason(rc)))?;
         attach(pid, routes)
     }
 }

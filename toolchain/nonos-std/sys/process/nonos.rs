@@ -47,6 +47,7 @@ pub use crate::ffi::OsString as EnvKey;
 mod calls;
 mod command;
 mod exit;
+mod form;
 mod limits;
 mod output;
 mod pipe;

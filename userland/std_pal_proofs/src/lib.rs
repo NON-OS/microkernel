@@ -22,6 +22,13 @@ mod search;
 mod refusal;
 #[cfg(test)]
 mod refusal_arms_tests;
+
+// The form MkProcSpawn is asked in for a program with no certificate.
+#[cfg(test)]
+#[path = "../../../toolchain/nonos-std/sys/process/nonos/form.rs"]
+mod form;
+#[cfg(test)]
+mod form_tests;
 #[cfg(test)]
 mod refusal_tests;
 
