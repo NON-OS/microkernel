@@ -17,7 +17,8 @@ passed.
 |---|---|---|
 | [os.md](os.md) | The operating system: kernel and boot, drivers, storage, network | 48 |
 | [os-apps.md](os-apps.md) | Desktop applications, Linux applications, runtimes, installer and updates, localisation, power | 61 |
-| [ai.md](ai.md) | The AI computer: engine, records, the thought, agents, Memory, the Mesh | 57 |
+| [ai.md](ai.md) | The AI computer: engine, the thought, agents, Memory, the Mesh | 52 |
+| [ai-records.md](ai-records.md) | The AI records against llama.cpp, and their evidence format | 5 |
 | [bot.md](bot.md) | The NØNOS bot and self-improvement | 26 |
 | [m5.md](m5.md) | NØNOS native on the Apple M5 | 17 |
 | [formal.md](formal.md) | Formal verification | 22 |
