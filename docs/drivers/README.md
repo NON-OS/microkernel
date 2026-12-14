@@ -10,6 +10,8 @@ To check one machine devices, look them up in the [support matrix](../hardware/M
 |---|---|
 | [Broker API](broker-api.md) | every call a driver makes to the kernel, and what the kernel checks |
 | [Writing a driver](writing-a-driver.md) | the virtio-rng driver built step by step, from manifest to proof crate |
+| [Starting a driver](starting-a-driver.md) | the spawn order, the gates that refuse a driver, and who may send to its endpoint |
+| [Driver capsules and images](driver-capsules.md) | which driver capsules each image carries, and every driver capsule in the tree |
 | [Platform](platform.md) | processor cores, VT-d and AMD-Vi, the TPM, the power button and volume keys, GPIO |
 | [Display](display.md) | the firmware framebuffer, virtio-gpu, and the GPUs NONOS cannot drive |
 | [Audio: Intel HD Audio](audio.md) | the HD Audio driver, the audio server, and the machines that cannot play |
@@ -41,18 +43,23 @@ A device driver in NONOS is a [driver capsule](../overview/glossary-dma-pool.md#
 A driver life has five steps. It lists the devices the broker knows, claims one, takes MMIO, DMA, IRQ and PIO grants for its registers, buffers, interrupts and ports, serves the device to its clients over IPC on a named service [endpoint](../overview/glossary-dma-pool.md#endpoint), and releases everything when it stops or exits.
 
 ```mermaid
-flowchart TD
-    A[seed_hardware_broker] --> B[broker table]
-    B --> C[present]
-    C --> D[spawn_verified]
-    D --> E[driver capsule]
-    E --> F[MkDeviceList]
-    F --> G[MkDeviceClaim]
-    G --> H[MMIO, DMA, IRQ and PIO grants]
-    H --> I[service endpoint]
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
+flowchart LR
+    seed[seed_hardware_broker]:::ring0 -->|PCI and ACPI records| table[broker table]:::ring0
+    table -->|family found| present[present]:::ring0
+    present -->|spawn plan| spawn[spawn_verified]:::ring0
+    spawn -->|signed ELF| cap[driver capsule]:::ring3
+    cap -->|MkDeviceList| table
+    cap -->|MkDeviceClaim| claim[claim]:::ring0
+    claim -->|MMIO, DMA, IRQ and PIO grants| cap
+    cap -->|serves IPC| ep[service endpoint]:::ring0
+    classDef ring0 fill:#e8eef8,stroke:#4a6fa5,color:#1f2328
+    classDef ring3 fill:#eef5ea,stroke:#4f7f3a,color:#1f2328
+    classDef trusted fill:#f1ecf8,stroke:#6a4fa5,color:#1f2328
+    classDef refused fill:#f8ecec,stroke:#a54f4f,color:#1f2328,stroke-dasharray:4 3
 ```
 
-The kernel fills the broker table at boot, the spawn plan asks `present` whether the machine has the device, `spawn_verified` starts the capsule, and the capsule makes the calls in [Broker API](broker-api.md), from `MkDeviceList` and `MkDeviceClaim` onward. [Writing a driver](writing-a-driver.md) walks through one real driver end to end.
+The kernel fills the broker table at boot, the spawn plan asks `present` whether the machine has the device, `spawn_verified` starts the capsule, and the capsule makes the calls in [Broker API](broker-api.md), from `MkDeviceList` and `MkDeviceClaim` onward. [Writing a driver](writing-a-driver.md) walks through one real driver end to end. [Starting a driver](starting-a-driver.md) gives the spawn order and the gates that refuse a driver, and [Driver capsules and images](driver-capsules.md) which image carries which driver.
 
 ## How a device is found
 
@@ -72,81 +79,6 @@ Each entry is a 176-byte `DeviceRecord` ([`src/hardware/broker/device/record.rs:
 - `family_driver` names the driver binary for a family ([`src/hardware/inventory/driver.rs:22-48`](../../src/hardware/inventory/driver.rs#L22-L48 "family_driver")). `DisplayBga` has none on purpose: the Bochs capsule re-modes the adapter and would destroy the firmware scanout.
 - `support_state` rates each family from `EnumerateOnly` to `DataPath` ([`src/hardware/inventory/support.rs:26-39`](../../src/hardware/inventory/support.rs#L26-L39 "DataPath")), and `missing_path` names what a family still lacks ([`src/hardware/inventory/missing.rs:22-33`](../../src/hardware/inventory/missing.rs#L22-L33 "missing_path")).
 
-## How a driver starts
-
-`spawn_drivers` runs the driver spawns in this order: the virtio drivers, the bus drivers (Wi-Fi, the I2C controller, I2C-HID), PS/2 input, the wired NICs, USB, storage and HD Audio, then the audio server ([`src/userspace/init/spawn_plan/orchestrator.rs:34-42`](../../src/userspace/init/spawn_plan/orchestrator.rs#L34-L42 "spawn_drivers")).
-
-Some spawns are gated on hardware. `present` in the spawn plan refuses a driver whose device family the boot scan did not find and logs `no controller present, not spawned` ([`src/userspace/init/spawn_plan/device_present.rs:29-35`](../../src/userspace/init/spawn_plan/device_present.rs#L29-L35 "capsule")). The gated drivers are virtio-blk, virtio-net, iwlwifi, RTL8821CE, NVMe, AHCI, SDHCI and USB mass storage; the SDHCI capsule starts for an Intel eMMC host, which the AHCI capsule no longer serves, and `spawn_usb_msc` needs only an xHCI controller (`src/userspace/init/spawn_plan/drivers_storage.rs`, [`src/userspace/init/spawn_plan/drivers_sdhci.rs:23-35`](../../src/userspace/init/spawn_plan/drivers_sdhci.rs#L23-L35 "present"), [`src/userspace/init/spawn_plan/drivers_usb.rs:59-72`](../../src/userspace/init/spawn_plan/drivers_usb.rs#L59-L72 "spawn_usb_msc")). The others always start and leave on their own when the device is missing. Every spawn passes through `capsule`, which skips a program the person turned off in first-boot setup ([`src/userspace/init/spawn_plan/boot.rs:28-40`](../../src/userspace/init/spawn_plan/boot.rs#L28-L40 "capsule")), but `capsule_off` names only apps, so no driver is skipped that way ([`src/userspace/init/app_choice/names.rs:24-36`](../../src/userspace/init/app_choice/names.rs#L24-L36 "capsule_off")).
-
-The [boot mode](../install/boot-modes.md), which the kernel reads as the [boot profile](../overview/glossary-amnesic-boot.md#boot-profile), can refuse a driver at spawn. On an Air-Gapped, Safe Mode or Recovery boot, `refused` turns away the six drivers in `NETWORK_DRIVERS`: e1000, RTL8139, RTL8169, virtio-net, iwlwifi and RTL8821CE. Safe Mode also refuses `driver.hda0` and `audio.server` through `NOT_SAFE` ([`src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs:24-43`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs#L24-L43 "NOT_SAFE")). The `network` and `minimal` entries of the boot profile say which modes those are ([`src/boot/handoff/api/profile.rs:50-58`](../../src/boot/handoff/api/profile.rs#L50-L58 "minimal")). `check` logs each refusal as `[PROFILE] <mode>: not started: <name>` ([`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:31-44`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L31-L44 "check")).
-
-The kernel side of a driver is a small [kernel mirror](../overview/glossary-hardware-broker.md#kernel-mirror) under `src/hardware/<name>_capsule`, or under `src/userspace/capsule_driver_<name>` for I2C-HID, USB HID and USB mass storage. It embeds the capsule ELF, `DRIVER_VIRTIO_RNG_ELF` in the virtio-rng mirror, with its certificate, [manifest](../overview/glossary-linux-personality.md#manifest) and [attestation trailer](../overview/glossary-amnesic-boot.md#attestation-trailer) when the Cargo feature is on, and empty slices when it is off ([`src/hardware/virtio_rng_capsule/embed.rs:24-53`](../../src/hardware/virtio_rng_capsule/embed.rs#L24-L53 "DRIVER_VIRTIO_RNG_ELF")). Its spawn function fills a `CapsuleSpecVerified` and calls `spawn_verified` ([`src/hardware/virtio_rng_capsule/spawn.rs:63-66`](../../src/hardware/virtio_rng_capsule/spawn.rs#L63-L66 "spawn_verified")).
-
-Thirteen of the 27 driver capsules that predate `capsule_driver_sdhci` start through `start_driver` in `nonos_libc`, which returns `EXIT_ABSENT` (2) at once when discovery found nothing, and the capsule exits with that code. Otherwise `bring_up` tries the device up to `BRINGUP_ATTEMPTS` (7) times, sleeping from `BRINGUP_FIRST_DELAY_MS` (100 ms) and doubling up to `BRINGUP_MAX_DELAY_MS` (3200 ms), and the capsule exits with `EXIT_GAVE_UP` (6) after the last failure ([`userland/libc/src/bringup/policy.rs:34-44`](../../userland/libc/src/bringup/policy.rs#L34-L44 "EXIT_GAVE_UP"), [`userland/libc/src/bringup/policy.rs:34-60`](../../userland/libc/src/bringup/policy.rs#L34-L60 "EXIT_GAVE_UP")).
-
-## Who may talk to a driver
-
-A driver serves its device raw, so the kernel makes most driver endpoints [held endpoints](../overview/glossary-hardware-broker.md#held-endpoint), open only to the services that drive them. `HELD` lists them ([`src/services/registry/held_table.rs:30-46`](../../src/services/registry/held_table.rs#L30-L46 "HELD")):
-
-| Endpoint | Who may send |
-|---|---|
-| `driver.virtio_net0`, `driver.e1000_0`, `driver.rtl8169_0`, `driver.rtl8139_0` | `net.core`, `net.l2` |
-| `driver.iwlwifi0`, `driver.rtl8821ce0` | `net.core`, `app.settings` and its two later windows, `app.setup_wizard` |
-| `driver.ps2_kbd0`, `driver.usb_hid0`, `driver.i2c_hid0`, `driver.usb_msc0`, `driver.virtio_rng` | no capsule; only the kernel itself sends |
-| `driver.xhci0` | `driver.usb_hid0`, `driver.usb_msc0` |
-| `driver.i2c_pci0` | `driver.i2c_hid0` |
-| `driver.virtio_gpu0` | `compositor` |
-| `driver.hda0` | `audio.server` |
-
-The three PCI storage drivers are not in the table. They check each sender themselves with `mk_cap_check` for `StoreWrite` ([`userland/capsule_driver_nvme/src/server/medium.rs:30-31`](../../userland/capsule_driver_nvme/src/server/medium.rs#L30-L31 "mk_cap_check"), [`userland/capsule_driver_virtio_blk/src/server/acl.rs:29-35`](../../userland/capsule_driver_virtio_blk/src/server/acl.rs#L29-L35 "mk_cap_check")). The host test `every_driver_the_kernel_spawns_is_classified` fails when a spawned `driver.` endpoint is neither in `HELD` nor one of the three its `GATED_IN_DRIVER` list names ([`userland/kernel_proofs/src/ipc_held_tests/classified.rs:27-58`](../../userland/kernel_proofs/src/ipc_held_tests/classified.rs#L27-L58 "GATED_IN_DRIVER")).
-
-## Which drivers an image carries
-
-Eighteen driver capsules have a Cargo feature (`Cargo.toml:150-168`) and a `Capsule.mk` that the build includes (`mk/20-build.mk:528-547`). The feature profiles decide which of them a kernel embeds:
-
-- `microkernel-desktop-offline` (`Cargo.toml:538`) carries virtio-rng, virtio-blk, NVMe, AHCI, SDHCI, virtio-gpu, PS/2, xHCI, USB HID, USB mass storage and HD Audio.
-- `microkernel-desktop-base` (`Cargo.toml:591`) adds virtio-net.
-- `microkernel-full-gui` (`Cargo.toml:632`) adds e1000, RTL8139, RTL8169, iwlwifi, RTL8821CE, the I2C controller and I2C-HID.
-
-The `profiles` table picks the set for each image ([`tools/nix/config.nix:109-157`](../../tools/nix/config.nix#L109-L157 "profiles")). The Standard and Hardened images build `microkernel-full-gui`. The Air-Gapped image builds it too and drops every feature in `networkFeatures`, which holds all six network drivers ([`tools/nix/config.nix:50-58`](../../tools/nix/config.nix#L50-L58 "networkFeatures")). The qemu and dev images build `microkernel-desktop-gui`, without the seven drivers `microkernel-full-gui` adds. The core image builds `microkernel-capsules`, which carries no driver capsule. [Profiles](../build/profiles.md) covers each image.
-
-## Every driver capsule
-
-Nine of the 28 directories are in the tree with their proofs but are not built into any image: they have no Cargo feature and no kernel spawn, and their `Capsule.mk`, where there is one, is not included by `mk/20-build.mk`.
-
-| Capsule | Device class | Service | Built in | What it does |
-|---|---|---|---|---|
-| `capsule_driver_ahci` | SATA AHCI, Intel RST | `driver.ahci0` | desktop-offline | SATA disks behind an AHCI controller or Intel RST in RAID mode |
-| `capsule_driver_ax88179` | USB Ethernet | `driver.ax88179_0` | its own profile, held | ASIX AX88179 and AX88178A Gigabit adapters on the USB hosts; host-proven, not booted |
-| `capsule_driver_bga` | Display | none | no | Bochs Graphics Adapter mode set; parked, see [Display](display.md#bochs-bga) |
-| `capsule_driver_cdc_ecm` | USB Ethernet | `driver.cdc_ecm0` | no | USB CDC Ethernet Control Model functions |
-| `capsule_driver_cdc_ncm` | USB Ethernet | `driver.cdc_ncm0` | no | USB CDC Network Control Model functions |
-| `capsule_driver_e1000` | Ethernet | `driver.e1000_0` | full-gui | Intel 8254x, polled |
-| `capsule_driver_e1000e` | Ethernet | `driver.e1000e_0` | no | Intel 82574, 82583 and the I217, I218 and I219 PHYs |
-| `capsule_driver_hda` | Audio | `driver.hda0` | desktop-offline | HD Audio controllers of any vendor, one output stream for `audio.server`, see [Audio](audio.md) |
-| `capsule_driver_i2c_hid` | Input | `driver.i2c_hid0` | full-gui | HID over I2C touchpads, through `driver.i2c_pci0`, see [I2C-HID touchpads](input/i2c-hid.md) |
-| `capsule_driver_i2c_pci` | I2C bus | `driver.i2c_pci0` | full-gui | DesignWare I2C controllers, Intel LPSS on PCI and the Intel and AMD ones ACPI declares, and the GPIO line of the touchpad |
-| `capsule_driver_igc` | Ethernet | `driver.igc_0` | no | Intel I225 and I226 2.5 GbE |
-| `capsule_driver_iwlwifi` | Wi-Fi | `driver.iwlwifi0` | full-gui | Intel Wi-Fi cards, see [Intel Wi-Fi](wifi/iwlwifi.md) |
-| `capsule_driver_nvme` | Storage | `driver.nvme0` | desktop-offline | NVMe, the admin queue and one I/O queue pair |
-| `capsule_driver_ps2_input` | Input | `driver.ps2_kbd0` | desktop-offline | i8042 keyboard and mouse, with keyboard layouts, see [PS/2 keyboard and mouse](input/ps2.md) |
-| `capsule_driver_rndis` | USB Ethernet | `driver.rndis0` | no | USB RNDIS functions, as phones use for tethering |
-| `capsule_driver_rtl8139` | Ethernet | `driver.rtl8139_0` | full-gui | Realtek RTL8139 Fast Ethernet over port I/O |
-| `capsule_driver_rtl8153` | USB Ethernet | `driver.rtl8153_0` | no | Realtek RTL8153 and RTL8153B USB 3.0 Gigabit |
-| `capsule_driver_rtl8169` | Ethernet | `driver.rtl8169_0` | full-gui | Realtek RTL8169, RTL8168, RTL8111, RTL810x and RTL8125, polled |
-| `capsule_driver_rtl8821ce` | Wi-Fi | `driver.rtl8821ce0` | full-gui | Realtek RTL8821CE, see [Realtek RTL8821CE](wifi/rtl8821ce.md) |
-| `capsule_driver_rtsx` | SD card reader | `driver.rtsx0` | no | Realtek RTS5227 and RTS522A PCIe card readers |
-| `capsule_driver_sdhci` | SD host controller, Intel eMMC host | `driver.sdhci0` | desktop-offline | Intel eMMC on the block wire (moved unchanged from the AHCI capsule); SD cards are next. Not yet booted, and the installer cannot list its disk until `nonos_blk_client` speaks the block wire |
-| `capsule_driver_usb_hid` | Input | `driver.usb_hid0` | desktop-offline | USB boot keyboards and mice, other HID interfaces as a tablet, and hubs, whose devices it does not reach yet |
-| `capsule_driver_usb_msc` | Storage | `driver.usb_msc0` | desktop-offline | USB mass storage, bulk-only SCSI, through `driver.xhci0` |
-| `capsule_driver_virtio_blk` | Storage | `driver.virtio_blk0` | desktop-offline | virtio block devices |
-| `capsule_driver_virtio_gpu` | Display | `driver.virtio_gpu0` | desktop-offline | virtio GPU 2D scanout, see [Display](display.md#virtio-gpu) |
-| `capsule_driver_virtio_net` | Ethernet | `driver.virtio_net0` | desktop-base | virtio network devices |
-| `capsule_driver_virtio_rng` | Entropy | `driver.virtio_rng` | desktop-offline | virtio entropy device; the worked example in [Writing a driver](writing-a-driver.md) |
-| `capsule_driver_xhci` | USB host | `driver.xhci0` | desktop-offline | USB 3 xHCI host controller for the USB class drivers |
-
-"desktop-offline" and the others name the `microkernel-` feature profile that first carries the driver; each later profile keeps it.
-
 ## Drivers inside the kernel
 
 One driver module stays in the kernel: PCI enumeration, through `init_pci` and `get_pci_manager` ([`src/drivers/mod.rs:27-29`](../../src/drivers/mod.rs#L27-L29 "pci")). The kernel drives no RNG device: `init_entropy` seeds the generator from the CPU random instruction, else the EFI_RNG_PROTOCOL seed of the firmware, else the TPM, and stops the boot when none of them answers ([`src/kernel_core/init/platform/entropy.rs:27-39`](../../src/kernel_core/init/platform/entropy.rs#L27-L39 "init_entropy")). The virtio-rng PCI function belongs to `capsule_driver_virtio_rng`, which claims it through the broker. The static checks fail if anything other than `pci`, `security`, `virtio_rng` or `mod.rs` appears under `src/drivers/`, through the `unexpected_drivers` test ([`nonos-ci/run-static-checks.sh:207-218`](../../nonos-ci/run-static-checks.sh#L207-L218 "unexpected_drivers")).
@@ -158,11 +90,12 @@ The other hardware code the [support matrix](../hardware/MATRIX.md) marks as ker
 - No native AMD or NVIDIA display driver. `classify_display` sorts display functions by vendor (`src/hardware/inventory/classify_display.rs`); those two families are enumerate-only, and for them `missing_path` says `native modeset and scanout driver` (`src/hardware/inventory/missing.rs`). The desktop draws through the firmware framebuffer instead. Intel graphics is dispatched to `driver_intel_display` (`src/hardware/inventory/driver.rs`), written and tested on the host and not yet signed.
 - No EHCI, OHCI or UHCI USB host driver and no SPI controller driver: for `UsbEhci` the inventory lists an `EHCI host controller driver` as missing, and the same for the other three ([`src/hardware/inventory/missing.rs:31-33`](../../src/hardware/inventory/missing.rs#L31-L33 "_")).
 - An Intel VMD function, `StorageVmd`, is listed and never spawned for ([`src/hardware/inventory/family.rs:20-22`](../../src/hardware/inventory/family.rs#L20-L22 "StorageVmd")). The PCI layer of the kernel brings up the drives behind it instead, untested on a machine with a VMD; [Intel VMD](storage/vmd.md) has the details.
-- The nine capsules marked "no" above run on no machine in this release.
+- The nine capsules marked "no" in [Driver capsules and images](driver-capsules.md#every-driver-capsule) run on no machine in this release.
 - No wired network on real hardware. Read from the code, `net.core` drops every frame received through the e1000, RTL8139 and RTL8169 drivers, so DHCP gets no lease through them; only virtio-net receives ([`userland/capsule_net_core/src/device/rx_batch.rs:65-67`](../../userland/capsule_net_core/src/device/rx_batch.rs#L65-L67 "batch_frames"), `batch_frames`). [Ethernet drivers](ethernet/README.md#the-receive-fault) has the cause.
 
 ## See also
 
+- [Hardware](../hardware/README.md)
 - [Support matrix](../hardware/MATRIX.md)
 - [Reporting a machine](../hardware/report.md)
 - [The hardware broker](../kernel/hardware-broker.md)
