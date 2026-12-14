@@ -24,6 +24,7 @@ mod closed_tests;
 mod cut_tests;
 mod joined_tests;
 mod late_tests;
+mod parts_tests;
 mod routed_tests;
 mod shaped_tests;
 mod status_tests;
