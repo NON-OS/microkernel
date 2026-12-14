@@ -51,6 +51,7 @@ pub(crate) const CORE: &[(&str, &str)] = &[
     ("market.index", "systems.nonos.market"),
     ("nonos.prove.fetch", "systems.nonos.prove.fetch"),
     ("nonos.shield", "systems.nonos.shield"),
+    ("nox_probe", "systems.nonos.nox_probe"),
     ("nox_settle", "systems.nonos.nox_settle"),
     ("nsh.attest", "systems.nonos.nsh.attest"),
     ("nsh.front", "systems.nonos.nsh.front"),

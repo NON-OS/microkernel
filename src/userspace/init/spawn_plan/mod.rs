@@ -16,15 +16,14 @@
 
 mod app_orchestrator;
 mod apps;
-mod apps_work;
 mod apps_tools;
+mod apps_work;
 mod boot;
 mod core;
 #[cfg(not(feature = "microkernel-input-probe"))]
 mod desktop_fleet;
 #[cfg(not(feature = "microkernel-input-probe"))]
 mod desktop_services;
-mod engine;
 mod device_present; // only beside a driver whose spawn asks it first (its own cfg)
 mod drivers_bus;
 mod drivers_ccid;
@@ -49,14 +48,16 @@ mod drivers_virtio;
 mod drivers_virtio_display;
 mod drivers_virtio_io;
 mod drivers_wifi;
+mod engine;
 #[cfg(feature = "microkernel-input-probe")]
 mod input_probe_fleet;
 #[cfg(feature = "microkernel-setup-wizard")]
 mod install_first;
+mod late;
 mod network;
 #[cfg(not(feature = "microkernel-input-probe"))]
+mod nox_probe;
 mod nox_settle;
-mod late;
 mod once;
 mod orchestrator;
 mod order;
@@ -73,9 +74,9 @@ pub(super) use app_orchestrator::spawn_apps;
 pub(super) use install_first::spawn_installer_first;
 #[cfg(any(feature = "microkernel-input-probe", not(feature = "microkernel-setup-wizard")))]
 pub(super) use orchestrator::spawn_desktop;
+pub(super) use orchestrator::spawn_late;
 #[cfg(not(feature = "microkernel-setup-wizard"))]
 pub(super) use orchestrator::spawn_market;
-pub(super) use orchestrator::spawn_late;
 pub(super) use orchestrator::{
     spawn_core_after_ramfs, spawn_display_core, spawn_drivers, spawn_network, spawn_ramfs,
     spawn_vfs,
