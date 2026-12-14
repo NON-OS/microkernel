@@ -37,7 +37,7 @@ pub fn head(fb: &mut PaintBuffer, state: &State) {
     let right = state.fb_w.saturating_sub(m.pad_x);
     let field = search(fb, &state.search, right);
     let meta_top = text::centre_top(m.pad_top, m.head_h, m.body_px);
-    let count = state.visible().len();
+    let count = state.listed();
     let at = right.saturating_sub(field + if field == 0 { 0 } else { m.pad_x });
     text::right(fb, at, meta_top, as_str(&listed(count)), r.muted, m.body_px);
 }
