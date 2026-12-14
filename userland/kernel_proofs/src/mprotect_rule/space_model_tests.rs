@@ -64,7 +64,7 @@ fn a_slot_is_free_while_the_slots_are_as_many_as_the_callers() {
 #[test]
 fn a_waiter_takes_its_interrupts_between_tries() {
     let hold = &LOCK[at(LOCK, "fn hold(asid: u32)")..at(LOCK, "fn between_tries()")];
-    assert_eq!(hold.matches("between_tries();").count(), 2, "the claim and the lock");
+    assert_eq!(hold.matches("between_tries").count(), 2, "the claim and the lock");
     assert!(!LOCK.contains("lock_responsive(&SPACES") && !LOCK.contains("SPACES[asid"));
     let between = &LOCK[at(LOCK, "fn between_tries()")..];
     let window = at(between, "take_pending_interrupts();");

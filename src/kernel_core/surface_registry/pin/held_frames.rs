@@ -33,11 +33,14 @@ use super::orphans::ORPHANS;
 /// meanwhile; only the frames found are copied, never every frame held. A
 /// caller holding `busy::begin` over its range keeps any of its own pages
 /// from being registered after this. None when there is no memory for the
-/// answer, which is then not known.
+/// answer, which is then not known. Each lock is taken the responsive
+/// way, so a wait answers shootdowns and a long one is reported, in the
+/// lock order: the space lock, BUSY, the paging manager, then GATE, SLOTS
+/// and ORPHANS, the last two only under GATE.
 pub fn held_among(range: &[u64]) -> Option<Vec<u64>> {
     let _gate = lock_responsive(&GATE);
-    let slots = SLOTS.lock();
-    let orphans = ORPHANS.lock();
+    let slots = lock_responsive(&SLOTS);
+    let orphans = lock_responsive(&ORPHANS);
     let live = slots.iter().flatten().flat_map(|s| s.frames.iter());
     let orphaned = orphans.iter().flat_map(|o| o.frames.iter());
     let mut held = Vec::new();

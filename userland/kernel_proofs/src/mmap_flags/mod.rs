@@ -39,6 +39,9 @@ mod mprotect_rule;
 // The rules of MkMprotect, mounted next to the constants and page bits
 // they read (super::consts, super::page_bits), as in the kernel.
 #[cfg(test)]
+#[path = "../../../../src/syscall/microkernel/memory/protect_chunks.rs"]
+mod protect_chunks;
+#[cfg(test)]
 #[path = "../../../../src/syscall/microkernel/memory/protect_leaves.rs"]
 mod protect_leaves;
 #[cfg(test)]

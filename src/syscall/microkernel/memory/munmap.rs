@@ -60,8 +60,12 @@ pub fn sys_munmap(addr: u64, length: usize) -> i64 {
     }
     let pid = current_pid().unwrap_or(0);
     // Under the lock of the space, so no MkMprotect is between its check of
-    // these pages and the end of its round (space_lock.rs).
-    let held = hold_own();
+    // these pages and the end of its round (space_lock.rs). With no slot
+    // for the lock nothing is unmapped.
+    let held = match hold_own() {
+        Ok(held) => held,
+        Err(errno) => return errno,
+    };
     let gone = unmap_range(pid, addr, pages);
     // A RELRO span unmapped is RELRO no more: what is mapped there next is
     // judged as any page (relro_trim.rs).
