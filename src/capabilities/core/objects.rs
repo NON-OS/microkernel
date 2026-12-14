@@ -17,15 +17,13 @@
 //! kind at each, and the generation that keeps every id fresh. An id is the
 //! generation above the index (`ipc::ix` reads the index back), so an
 //! index used again names a new object, as `Formal.Cap` asks of creation
-//! (`created o = none`). When every index is in use, a sweep frees each
-//! one that no capability in any table names and no thread waits on.
+//! (`created o = none`). When every index is in use, `core::sweep` frees
+//! each one that no capability in any table names and no thread waits on.
 //! Endpoint queues and notification words are indexed the same way.
 
 use alloc::vec::Vec;
 
-use super::ipc::{ix, Ipc, Notes, Queue, OBJ_INDEX_BITS};
-use super::quota::Quota;
-use super::types::Table;
+use super::ipc::{ix, OBJ_INDEX_BITS};
 
 /// Objects in use at once: 65,536.
 pub const OBJECTS: usize = 1 << OBJ_INDEX_BITS;
@@ -45,7 +43,12 @@ impl Objects {
     /// holder set up itself, freed by a sweep like any other.
     pub fn new(preset: usize) -> Objects {
         let n = if preset > OBJECTS { OBJECTS } else { preset };
-        Objects { gen: alloc::vec![0; n], kind: alloc::vec![0; n], used: alloc::vec![true; n], free: Vec::new() }
+        Objects {
+            gen: alloc::vec![0; n],
+            kind: alloc::vec![0; n],
+            used: alloc::vec![true; n],
+            free: Vec::new(),
+        }
     }
 
     /// The id of a new object of `kind`, or None when every index is in use.
@@ -70,7 +73,9 @@ impl Objects {
         self.release(ix(id));
     }
 
-    fn release(&mut self, i: usize) {
+    /// Free index `i` when it is in use: a new generation, back on the
+    /// free list unless the generation is the last.
+    pub(super) fn release(&mut self, i: usize) {
         if i >= self.used.len() || !self.used[i] {
             return;
         }
@@ -85,37 +90,4 @@ impl Objects {
     pub fn in_use(&self, i: usize) -> bool {
         i < self.used.len() && self.used[i]
     }
-}
-
-/// Free every index in use that no capability in `tables` names, whose
-/// endpoint queue is empty and on which no thread is listed as waiting
-/// (`waiting`, by index), clearing its queue and notification word: a
-/// waiter left listed on a freed index would be woken by the next object
-/// to take it. Returns how many were freed; one pass over every slot.
-pub fn sweep(objs: &mut Objects, tables: &[Table], ipc: &mut Ipc, notes: &mut Notes, waiting: &[Vec<u32>], quota: &mut Quota) -> usize {
-    let mut named = alloc::vec![false; objs.used.len()];
-    for t in tables {
-        for k in t.slots.iter().flatten() {
-            if let Some(n) = named.get_mut(ix(k.object)) {
-                *n = true;
-            }
-        }
-    }
-    let mut freed = 0;
-    for (i, &n) in named.iter().enumerate() {
-        let waited = ipc.queues.get(i).is_some_and(|q| q.head.is_some())
-            || waiting.get(i).is_some_and(|w| !w.is_empty());
-        if objs.used[i] && !n && !waited {
-            objs.release(i);
-            quota.release(i);
-            if let Some(q) = ipc.queues.get_mut(i) {
-                *q = Queue { head: None, tail: None };
-            }
-            if let Some(w) = notes.word.get_mut(i) {
-                *w = 0;
-            }
-            freed += 1;
-        }
-    }
-    freed
 }

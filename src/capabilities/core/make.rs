@@ -21,8 +21,8 @@ use super::create::lands;
 use super::ipc::{ix, Queue};
 use super::life::Held;
 pub use super::make_steps::{pick, rights_of, root};
-use super::objects::sweep;
 use super::quota::limit_for;
+use super::sweep::sweep;
 use super::types::{CapError, Handle, Pid};
 
 /// The capability class endpoints and notifications are made under: IPC

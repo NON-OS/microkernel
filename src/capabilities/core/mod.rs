@@ -37,6 +37,7 @@ pub mod rendezvous;
 mod revoke;
 mod slot;
 mod step;
+pub mod sweep;
 mod types;
 pub mod waits;
 
