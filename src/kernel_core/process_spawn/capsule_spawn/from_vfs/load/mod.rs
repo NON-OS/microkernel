@@ -16,7 +16,8 @@
 
 //! Runtime capsule loading: argument, name, cap and child limit rules,
 //! trust, slots and the baked app lists, exporting the store load and the
-//! child, local child, release child and copy child spawns.
+//! child, local child, release child and copy child spawns, and on a
+//! development kernel the child of the tool form.
 
 mod args;
 mod asked;
@@ -37,6 +38,8 @@ mod names;
 mod release_child;
 mod slot;
 mod spawn;
+#[cfg(feature = "nonos-dev-attest")]
+mod tool_child;
 pub(crate) mod tool_parent;
 mod trust;
 
@@ -46,3 +49,5 @@ pub(crate) use copy_child::spawn_copy_child;
 pub(crate) use local_child::spawn_local_child;
 pub(crate) use release_child::spawn_release_child;
 pub(crate) use spawn::load_capsule_from_vfs;
+#[cfg(feature = "nonos-dev-attest")]
+pub(crate) use tool_child::{spawn_tool_child, tool_step_one};

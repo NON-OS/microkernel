@@ -25,4 +25,6 @@ mod root_cases;
 mod tool_admit_tests;
 mod tool_again_fake;
 mod tool_again_tests;
+mod tool_child_glue_tests;
+mod tool_grant_glue_tests;
 mod tool_line_tests;

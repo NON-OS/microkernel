@@ -17,8 +17,8 @@
 //! The form word of `MkProcSpawn` (ADR 0006, start page, T5 of its fourth
 //! review): the tool bit beside the release form, a certificate or a
 //! trailer, with no manifest or one past a root, or with no image, is
-//! EINVAL; a well-formed tool form is EPERM by the start rule; both before
-//! the hold, so nothing is reserved or copied. The named bit of the go page
+//! EINVAL; a well-formed tool form is then asked of the start rule (EPERM)
+//! and of the arm of tool.rs; all before the hold of mod.rs. The named bit of the go page
 //! (named_word.rs) is apart from the tool form with no image.
 
 use super::named_fixture::GOOD;
@@ -90,7 +90,7 @@ fn the_word_is_read_before_the_hold_and_every_start() {
     let asked = at(run, "tool_form(req.reserved, release, cert, manifest, trailer, req.elf_len);");
     let einval = at(run, "let Some(tool) = tool else { return Err(ERRNO_INVAL) };");
     let rule = at(run, "check(form, crate::process::current_process_id())");
-    let eperm = at(run, "return Err(tool::refused());");
+    let eperm = at(run, "return tool::start(&req, stdio);");
     assert!(masked < lens && lens < asked && asked < einval && einval < rule && rule < eperm);
     for later in ["let _held = hold(&[", "read_blob(", "copy(&req", "local(&req", "spawn_child("] {
         assert!(eperm < at(run, later), "{later} comes before the form word or the rule");
@@ -98,15 +98,15 @@ fn the_word_is_read_before_the_hold_and_every_start() {
 }
 
 #[test]
-fn the_tool_arm_waits_for_unit_8_behind_the_start_rule() {
+fn the_tool_arm_follows_the_start_rule() {
     // The start rule refuses the tool form first (start_rule_tests); the arm
-    // of tool.rs, and its line, are kept for unit 8, reached only by a tool
-    // the rule admits, and refuse it too.
+    // of tool.rs is reached only by a tool the rule admits. A release kernel
+    // refuses it there, with its line (tool_route/tool_grant_glue_tests.rs).
     let run = body(SPAWN_CALL, "fn run(");
     let rule = at(run, "check(form, crate::process::current_process_id())");
-    assert!(rule < at(run, "return Err(tool::refused());"));
+    assert!(rule < at(run, "return tool::start(&req, stdio);"));
     let refused = body(TOOL, "pub(super) fn refused(");
     assert!(refused.contains("[CAP-DENY] proc spawn: pid={caller} tool form, not admitted yet"));
     assert!(refused.trim_end().ends_with("ERRNO_PERM"));
-    assert!(!TOOL.contains("read_user") && !TOOL.contains("hold("));
+    assert!(!TOOL.contains("read_user") && !TOOL.contains("copy_to_user"));
 }

@@ -58,7 +58,7 @@ Response: `started_by` in the mark; the tool form EPERM for a kernel start.
 
 **N7, minor: a machine tag minted for nothing.** Holds
 ([`sign.rs:31`](../src/security/local_build/sign.rs#L31 "sign"),
-[`local_proof.rs:42`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L42 "verify")).
+[`local_proof.rs:37`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L37 "verify")).
 Response: no tag; the authority and `local_admit` directly (start page).
 
 **N8, minor: 64 children of a tool.** Holds

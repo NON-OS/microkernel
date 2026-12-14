@@ -17,7 +17,7 @@
 //! The tool form glue (the start and mask pages of the ADR 0006 plan), the
 //! `MkLocalSign` part of unit 4b: a caller held to a root, of a tool
 //! namespace, or with no live record is EPERM, asked of its process, before
-//! `digest_in` reads a byte. Unit 8 adds the tool form itself.
+//! `digest_in` reads a byte. The tool form itself: tool_route.
 
 use super::pcb_hold::rooted_by;
 use super::{at, body, LOCAL, MARK};

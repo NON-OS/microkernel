@@ -39,6 +39,8 @@ pub(crate) use from_vfs::{
     beyond_parent, child_caps, load_capsule_from_vfs, spawn_child, spawn_copy_child,
     spawn_local_child, spawn_release_child, tool_parent,
 };
+#[cfg(feature = "nonos-dev-attest")]
+pub(crate) use from_vfs::{spawn_tool_child, tool_step_one};
 pub use from_vfs::{CapsuleArtifacts, LoadError};
 // Spawning an extra window instance of an embedded, attested app capsule.
 pub(crate) use instance::spawn_next_held;

@@ -122,4 +122,4 @@ EBUSY or ENOTEMPTY there.
 
 The booted run of `test_cc_test_unregistered.py` and the step
 `run.preplant` are guest jobs, not run here. The tool form stays EPERM
-until unit 8.
+until unit 8, which admits it on a development kernel.

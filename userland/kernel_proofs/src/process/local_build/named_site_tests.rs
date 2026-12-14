@@ -28,6 +28,10 @@ use super::form::{routes_word, NamedForm, RELEASE_FORM, TOOL_FORM};
 
 const SPAWN_CALL: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/mod.rs");
 const TOOL: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/tool.rs");
+const TOOL_BOUND: [&str; 2] = [
+    "use crate::security::local_build::{named_word, tool_admit as admit, tool_again};",
+    "const _: () = assert!(named_word::ROOT_MAX <= admit::UNHELD_MAX);",
+];
 const RULE: &str = include_str!("../../../../../src/security/local_build/named_rule.rs");
 
 #[test]
@@ -66,7 +70,10 @@ fn no_kernel_path_reads_the_rule_yet() {
         let own = file.starts_with("security/local_build/named_");
         let root = ["named_pack", "named_rule", "named_word"].map(|m| format!("pub mod {m};"));
         let form = file == "syscall/microkernel/proc_spawn/form.rs" && line == bit;
-        assert!(own || root.contains(line) || form, "{file}: {line}");
+        // The arm of the tool form asserts the root bound of the named word.
+        let tool =
+            file == "syscall/microkernel/proc_spawn/tool.rs" && TOOL_BOUND.contains(&&**line);
+        assert!(own || root.contains(line) || form || tool, "{file}: {line}");
     }
 }
 

@@ -39,12 +39,12 @@ or signed form, by
 [`start_form`](../src/syscall/microkernel/proc_spawn/start_form.rs#L25 "start_form"),
 the same tests of the lengths, in the same order, as the branches
 ([`mod.rs:96`](../src/syscall/microkernel/proc_spawn/mod.rs#L96 "cert_len")).
-The call comes before the tool refusal
-([`mod.rs:84`](../src/syscall/microkernel/proc_spawn/mod.rs#L84 "refused"))
+The call comes before the tool arm
+([`mod.rs:84`](../src/syscall/microkernel/proc_spawn/mod.rs#L84 "tool::start"))
 and before the hold
 ([`mod.rs:88`](../src/syscall/microkernel/proc_spawn/mod.rs#L88 "hold")),
 so it binds every form, not the tool form alone. An admitted tool form
-answers through `tool::refused` until unit 8; this unit admits none.
+answered through `tool::refused` until unit 8; this unit admits none.
 
 **`MkCapsuleLoad`, the caller and the attributed parent.** The caller is
 tested in `starts_children`, after its caps

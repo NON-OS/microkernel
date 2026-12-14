@@ -32,16 +32,22 @@ pub(super) fn proved(
     trailer: &[u8],
     requested_caps: u64,
 ) -> Result<([u8; 32], Authority), LoadError> {
-    let root = crate::security::local_build::root().ok_or(LoadError::NotLocalBuild)?;
-    // Enrolment is the person's consent; a tag minted without it starts nothing.
-    let authority = match authority_for(&root) {
-        Some(a @ Authority::Developer(_)) => a,
-        _ => return Err(LoadError::NotLocalBuild),
-    };
+    let (root, authority) = developer()?;
     let digest = crate::security::capsule_attest::measure::measure(elf);
     let measurement = crate::security::local_build::verify(trailer, &digest, requested_caps, &root)
         .ok_or(LoadError::NotLocalBuild)?;
     Ok((measurement, authority))
+}
+
+/// The local-build root enrolled now and its authority, when it names a
+/// developer. Enrolment is the consent of the person; a tag minted without
+/// it starts nothing, and the tool form starts nothing either.
+pub(super) fn developer() -> Result<([u8; 32], Authority), LoadError> {
+    let root = crate::security::local_build::root().ok_or(LoadError::NotLocalBuild)?;
+    match authority_for(&root) {
+        Some(a @ Authority::Developer(_)) => Ok((root, a)),
+        _ => Err(LoadError::NotLocalBuild),
+    }
 }
 
 pub(super) fn refused(caller: u32, why: Refusal) -> LoadError {
@@ -61,11 +67,19 @@ pub(super) fn label(measurement: &[u8; 32]) -> String {
     static NEXT: AtomicU64 = AtomicU64::new(1);
     let n = NEXT.fetch_add(1, Ordering::Relaxed);
     let mut name = String::from(LOCAL_PREFIX);
-    for b in &measurement[..8] {
-        let _ = core::fmt::Write::write_fmt(&mut name, format_args!("{b:02x}"));
-    }
+    name.push_str(&short(measurement));
     let _ = core::fmt::Write::write_fmt(&mut name, format_args!(".{n}"));
     name
+}
+
+/// The first 8 bytes of a measurement as 16 hex digits: the label of a
+/// local build and the `measurement=` of the `[TOOL-START]` line.
+pub(super) fn short(measurement: &[u8; 32]) -> String {
+    let mut out = String::with_capacity(16);
+    for b in &measurement[..8] {
+        let _ = core::fmt::Write::write_fmt(&mut out, format_args!("{b:02x}"));
+    }
+    out
 }
 
 /// The prefix every local build's label starts with, and which no signed

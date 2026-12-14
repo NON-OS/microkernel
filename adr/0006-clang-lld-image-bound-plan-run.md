@@ -93,7 +93,7 @@ every holder but the Terminal. Until then spawn_proof, started by init
 ([`dev_proofs.rs:23`](../src/userspace/init/dev_proofs.rs#L23 "spawn_spawn_proof_capsule"))
 with both bits ([`spawn.rs:63`](../src/userspace/capsule_spawn_proof/spawn.rs#L63 "LocalSign")),
 passes `holds`; the tool it could start asks neither bit until unit 5 and
-starts nothing until unit 8.
+starts nothing before unit 8.
 
 **What install writes.** A new
 [`tool_finish.rs`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L43 "mark")
@@ -114,7 +114,7 @@ build: its peers are its signed `vfs_pool` (unit 1).
   refuses, EINVAL, a root in a tool tree to a caller not rooted in it
   ([`rules_path.rs:77`](../src/security/local_build/rules_path.rs#L77 "tool_trees")),
   the trees passed by the local and release forms
-  ([`local_child.rs:79`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L79 "trees")).
+  ([`local_child.rs:84`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L84 "trees")).
 - [`TOOL_CHILDREN`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L25 "TOOL_CHILDREN") = 4 beside
   [`MAX_LIVE_CHILDREN`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L23 "MAX_LIVE_CHILDREN");
   [`refused`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L68 "refused")
