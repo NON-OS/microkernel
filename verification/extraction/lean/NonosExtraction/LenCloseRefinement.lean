@@ -7,11 +7,11 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**A close keeps one member list per table.** `close_len`: after
+**A close keeps one member list and one owner per table.** `close_len`: after
 `life::close` (src/capabilities/core/life.rs), as Aeneas extracted it,
 `SameLen` still holds. Its Delete loop keeps the liveness and mask of
 every table (`close_loop_spec`), so the number of tables, and the close
-then writes one table and one member list in place. The premises are the
+then writes one table, one owner and one member list in place. The premises are the
 ones `close_post` takes for that loop: `Good` tables, a clock with room
 for every Delete, `Formal.Cap.IpcInv` of the start and `pid` acting.
 -/
@@ -52,8 +52,8 @@ theorem close_len (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (base 
   rw [eR] at hstep
   obtain ⟨v, v1, v2, o, q, w, i1, n, i2⟩ := R
   simp only [bind_tc_ok] at hstep
-  simp only at o2 sr
-  subst o2
+  simp only at o1 o2 sr
+  subst o1 o2
   have hvl : v.val.length = h.tables.val.length := NonosExtraction.CapCoreMask.rows_length sr
   obtain ⟨_, -, hstep⟩ := bind_ok_inv hstep
   obtain ⟨_, -, hstep⟩ := bind_ok_inv hstep
@@ -63,11 +63,12 @@ theorem close_len (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (base 
   obtain ⟨⟨_, sb⟩, -, hstep⟩ := bind_ok_inv hstep
   obtain ⟨_, -, hstep⟩ := bind_ok_inv hstep
   obtain ⟨⟨_, tb⟩, et, hstep⟩ := bind_ok_inv hstep
-  obtain ⟨⟨_, ob⟩, -, hstep⟩ := bind_ok_inv hstep
+  obtain ⟨⟨_, ob⟩, eob, hstep⟩ := bind_ok_inv hstep
   obtain ⟨⟨_, mb⟩, emb, hstep⟩ := bind_ok_inv hstep
   obtain ⟨_, -, hstep⟩ := bind_ok_inv hstep
-  simp only [alloc.vec.Vec.index_mut_slice_index] at et emb
+  simp only [alloc.vec.Vec.index_mut_slice_index] at et eob emb
   obtain ⟨-, rfl⟩ := imu_ok_inv et
+  obtain ⟨-, rfl⟩ := imu_ok_inv eob
   obtain ⟨-, rfl⟩ := imu_ok_inv emb
   injection hstep with hh'
   subst hh'

@@ -10,14 +10,16 @@ later version. See <https://www.gnu.org/licenses/>.
 **The shape of a leave.** `leave_shape`: `member::leave`
 (src/capabilities/core/member.rs), as Aeneas extracted it, either returns
 `Held` unchanged or keeps every other thread in the member list of the
-group (`retain_keeps`, `RetainKeepsRefinement.lean`), leaves the space
-slots to its `reset` and the `NO_TABLE` it writes for the thread, and,
-when the list is left empty, closes the group, as `Vec::is_empty`
-(`Std/VecOps.lean`) decides (`is_empty_nil`).
+group (`retain_keeps`, `RetainKeepsRefinement.lean`), keeps the tables
+and their owners (`abandon_owners`), leaves the space slots to its
+`reset` and the `NO_TABLE` it writes for the thread, and, when the list
+is left empty, closes the group, as `Vec::is_empty` (`Std/VecOps.lean`)
+decides (`is_empty_nil`).
 -/
 import NonosExtraction.SpaceCloseRefinement
 import NonosExtraction.CapCoreLeaveRefinement
 import NonosExtraction.RetainKeepsRefinement
+import NonosExtraction.AbandonOwnersRefinement
 open Aeneas Aeneas.Std Result
 open nonos_m_capabilities_core_step
 namespace NonosExtraction.SpaceMember
@@ -36,7 +38,7 @@ theorem leave_shape (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std
       (h1 : Held) (w : capabilities.core.waits.Waits) (i2 : Ipc),
       (∀ y ∈ (h.members.val[group.val]'hm).val, y ≠ tid → y ∈ v2.val) ∧
       h1.members = h.members.set (UScalar.cast .Usize group) v2 ∧ h1.tables = h.tables ∧
-      i2.space = h.ipc.space ∧ i2.th.val.length = h.ipc.th.val.length ∧
+      h1.owners = h.owners ∧ i2.space = h.ipc.space ∧ i2.th.val.length = h.ipc.th.val.length ∧
       ((b = false ∧ h' = lvHeld h1 w i2
           (i2.space.set (UScalar.cast .Usize tid) capabilities.core.ipc.types.NO_TABLE)) ∨
         (b = true ∧ v2.val = [] ∧ capabilities.core.life.close (lvHeld h1 w i2
@@ -97,6 +99,7 @@ theorem leave_shape (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std
     · cases erv
   right
   refine ⟨by rw [← hgv]; exact hm, v2, h1, w, i2, by simpa only [hgv] using hkeep, a3, a1,
+    by rw [abandon_owners _ _ tid ea]; rfl,
     by rw [r1, a4], by rw [r2, a7]; simp [relTh]; split <;> simp, ?_⟩
   split at hstep
   · rename_i hb2
