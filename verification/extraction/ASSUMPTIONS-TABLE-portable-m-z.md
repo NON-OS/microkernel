@@ -66,7 +66,7 @@ ASSUMPTIONS-TABLE.md, one row per kernel area.
 | Router | 1 | 1 | 0 | 0 |
 | Rsdp | 4 | 1 | 0 | 0 |
 | Rtc | 13 | 2 | 0 | 0 |
-| Run | 11 | 4 | 0 | 0 |
+| Run | 13 | 4 | 0 | 0 |
 | Runner | 1 | 1 | 0 | 0 |
 | Same | 2 | 1 | 0 | 0 |
 | Sc | 4 | 2 | 0 | 0 |
@@ -114,7 +114,7 @@ ASSUMPTIONS-TABLE.md, one row per kernel area.
 | Usable | 5 | 3 | 0 | 0 |
 | Usercopy | 1 | 1 | 0 | 0 |
 | Userspace | 20 | 6 | 0 | 0 |
-| Va | 12 | 8 | 2 | 0 |
+| Va | 10 | 8 | 2 | 0 |
 | Validation | 4 | 1 | 0 | 0 |
 | Variable | 10 | 1 | 0 | 0 |
 | Vectors | 18 | 1 | 0 | 0 |

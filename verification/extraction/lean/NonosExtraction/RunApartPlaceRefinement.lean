@@ -41,16 +41,16 @@ theorem apart_place (L : List Run) (k : Nat) (s e : Std.U64) (hL : Apart L) (hse
       ⟨y, List.mem_of_mem_drop hy, le_refl _, hB.1 y hy⟩) hright
   exact apart_mid A0 B0 (lo, hi) hA0 hB0 (by dsimp only; omega) hl hr
 
-theorem place_below (L : List Run) (k : Nat) (e top : Std.U64) (hb : ∀ h ∈ L, h.2.val ≤ top.val)
-    (he : e.val ≤ top.val) (A0 B0 : List Run) (lo hi : Std.U64)
+theorem place_below (L : List Run) (k : Nat) (e : Std.U64) (t : Nat) (hb : ∀ h ∈ L, h.2.val ≤ t)
+    (he : e.val ≤ t) (A0 B0 : List Run) (lo hi : Std.U64)
     (hleft : A0 = L.take k ∨ ∃ p, L.take k = A0 ++ [p])
     (hright : (B0 = L.drop k ∧ hi = e) ∨ (∃ n, L.drop k = n :: B0 ∧ hi = n.2)) :
-    ∀ h ∈ A0 ++ (lo, hi) :: B0, h.2.val ≤ top.val := by
+    ∀ h ∈ A0 ++ (lo, hi) :: B0, h.2.val ≤ t := by
   have hA : ∀ x ∈ A0, x ∈ L := by
     rcases hleft with rfl | ⟨p, hp⟩
     · exact fun x hx => List.mem_of_mem_take hx
     · exact fun x hx => List.mem_of_mem_take (hp ▸ List.mem_append_left _ hx)
-  have hB : (∀ y ∈ B0, y ∈ L) ∧ hi.val ≤ top.val := by
+  have hB : (∀ y ∈ B0, y ∈ L) ∧ hi.val ≤ t := by
     rcases hright with ⟨rfl, rfl⟩ | ⟨n, hn, rfl⟩
     · exact ⟨fun y hy => List.mem_of_mem_drop hy, he⟩
     · exact ⟨fun y hy => List.mem_of_mem_drop (hn ▸ List.mem_cons_of_mem _ hy),

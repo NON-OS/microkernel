@@ -16,6 +16,8 @@ insert at an index is the prefix, the run, then the suffix.
 `merge_shape`: erasing the run after `x` and widening `x` to its end
 leaves the prefix and the suffix in place. `apart_append` and `apart_mid`:
 when a list made of two parts, or of two parts around one range, is apart.
+`apart_eraseIdx` and `apart_set_start`: removing a range, or moving its
+start up and still below its end, keeps runs apart.
 -/
 
 import NonosExtraction.HolesDefRefinement
@@ -65,6 +67,24 @@ theorem apart_mid (A B : List Run) (m : Run) (hA : Apart A) (hB : Apart B) (hm :
     · exact hl x hx
     · have := hl x hx; have := hr y hy; omega
 
+theorem apart_eraseIdx (l : List Run) (i : Nat) (h : Apart l) : Apart (l.eraseIdx i) :=
+  ⟨fun x hx => h.1 x (List.mem_of_mem_eraseIdx hx), h.2.sublist (List.eraseIdx_sublist l i)⟩
+
+theorem apart_set_start (l : List Run) (i : Nat) (a s e : Std.U64) (h : Apart l)
+    (hi : l[i]? = some (a, e)) (has : a.val ≤ s.val) (hse : s.val < e.val) :
+    Apart (l.set i (s, e)) := by
+  obtain ⟨hil, hg⟩ := List.getElem?_eq_some_iff.1 hi
+  have hl : l = l.take i ++ (a, e) :: l.drop (i + 1) := by
+    rw [← hg, ← List.drop_eq_getElem_cons hil, List.take_append_drop]
+  rw [List.set_eq_take_append_cons_drop, if_pos hil]
+  rw [hl] at h
+  obtain ⟨hA, hB, hX⟩ := (apart_append _ _).1 h
+  have hB' := (apart_append [(a, e)] _).1 hB
+  refine apart_mid _ _ (s, e) hA hB'.2.1 hse (fun x hx => ?_) (fun y hy => hB'.2.2 (a, e) (by simp) y hy)
+  have := hX x hx (a, e) (by simp); dsimp only at this ⊢; omega
+
+#print axioms apart_eraseIdx
+#print axioms apart_set_start
 #print axioms insertIdx_split
 #print axioms merge_shape
 #print axioms apart_append
