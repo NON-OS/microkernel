@@ -82,7 +82,10 @@ fn said(fb: &mut PaintBuffer, state: &State, lane: Rect, keys: &[u8]) {
 fn answer(fb: &mut PaintBuffer, state: &State, lane: Rect) -> u32 {
     let right = |w: u32| Rect { x: lane.x + lane.w.saturating_sub(w), w: w.min(lane.w), ..lane };
     if let Some(asked) = state.asked {
-        let said = opening(asked, state.current()).unwrap_or_else(|| asked.label().to_vec());
+        let said = match (asked, &state.refusal) {
+            (Asked::Checked, Some(sentence)) => sentence.clone(),
+            _ => opening(asked, state.current()).unwrap_or_else(|| asked.label().to_vec()),
+        };
         let pill = Pill::new(as_str(&said)).tone(Tone::Accent);
         let at = right(pill.size().0);
         pill.draw(fb, at);

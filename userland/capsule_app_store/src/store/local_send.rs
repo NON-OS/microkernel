@@ -18,8 +18,10 @@
 //! service, sent without waiting. The answer comes back to the store
 //! service and reaches the window through peer_frame.
 
+use alloc::vec::Vec;
+
 use nonos_libc::{ipc_send, slice::service::service_lookup_into};
-use nonos_terminal_start::{request, Status};
+use nonos_terminal_start::{request, Reply, Status};
 
 use super::asked::Asked;
 use super::local_start::{heard, local, Local, Pending};
@@ -35,14 +37,21 @@ impl State {
         match local(self.current()?) {
             Local::Start(name) => {
                 let name = name.to_vec();
-                Some(self.start_local(&name))
+                self.withdraw_enrol();
+                Some(self.send_terminal(&name, request))
             }
             Local::NotReady => Some(Asked::NotReady),
             Local::Other => self.ask_trust(),
         }
     }
 
-    fn start_local(&mut self, name: &[u8]) -> Asked {
+    /// One frame for `name` to the Terminal, made by `frame`, its answer
+    /// then awaited.
+    pub(super) fn send_terminal(
+        &mut self,
+        name: &[u8],
+        frame: fn(u32, &[u8]) -> Option<Vec<u8>>,
+    ) -> Asked {
         self.starting = None;
         let (mut port, mut pid) = (0u32, 0u32);
         let rc = service_lookup_into(TERMINAL, Some(&mut port), Some(&mut pid));
@@ -50,7 +59,7 @@ impl State {
             return Asked::NoTerminal;
         }
         let seq = next_id();
-        let Some(frame) = request(seq, name) else {
+        let Some(frame) = frame(seq, name) else {
             return Asked::Terminal(Status::Invalid as i32);
         };
         if ipc_send(port as u64, &frame) < 0 {
@@ -64,9 +73,16 @@ impl State {
     /// A frame from another process: the Terminal answer to the request
     /// awaited, or dropped unread. True when the status line changed.
     pub fn heard_start(&mut self, sender: u32, frame: &[u8]) -> bool {
-        let Some(status) = heard(self.starting, sender, frame) else { return false };
+        let Some(reply) = heard(self.starting, sender, frame) else { return false };
         self.starting = None;
-        self.asked = Some(Asked::Terminal(status));
+        match reply {
+            Reply::Started(status) => self.asked = Some(Asked::Terminal(status)),
+            Reply::Refused(sentence) => {
+                self.refusal = Some(sentence.to_vec());
+                self.asked = Some(Asked::Checked);
+            }
+            Reply::Enrol(e) => self.ask_enrol(&e),
+        }
         true
     }
 }

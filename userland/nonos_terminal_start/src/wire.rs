@@ -87,10 +87,3 @@ pub fn answer(seq: u32, status: Status) -> Vec<u8> {
     out.extend_from_slice(&(status as i32).to_le_bytes());
     out
 }
-
-/// The status the Terminal answered request `seq` with, or None.
-pub fn parse_answer(frame: &[u8], seq: u32) -> Option<i32> {
-    let op = u16::from_le_bytes(frame.get(4..6)?.try_into().ok()?);
-    let fits = frame.len() == HEAD + 4 && op == OP_STARTED && u32_at(frame, 0)? == seq;
-    fits.then(|| i32::from_le_bytes(frame[HEAD..].try_into().unwrap_or([0xff; 4])))
-}

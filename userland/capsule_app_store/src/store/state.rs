@@ -65,6 +65,12 @@ pub struct State {
     pub proofs: super::proof::Proofs,
     /// An app built here the Terminal was asked to start, its answer awaited.
     pub starting: Option<super::local_start::Pending>,
+    /// An enrol of an app from another machine on the strip, its answer
+    /// collected on each tick (release_send.rs).
+    pub enrolling: Option<super::release_start::Enrolling>,
+    /// The sentence of the last check the Terminal refused, shown with
+    /// `Asked::Checked`.
+    pub refusal: Option<Vec<u8>>,
     /// The review being written for the app selected, which takes the
     /// keyboard while open (draft.rs).
     pub draft: Option<super::draft::Draft>,

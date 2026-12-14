@@ -18,11 +18,13 @@
 //! shown release this machine vouched for, with every gate passed, starts
 //! through the Terminal by its name (nonos_terminal_start) and is never
 //! fetched or installed. The window holds no ProcessSpawn; the Terminal
-//! does, and answers the store service once the run is in a tab.
+//! does, and answers the store service once the run is in a tab. An app
+//! imported from another machine is answered first with the record of its
+//! checked release, or the refusal of the check (release_start.rs).
 //!
 //! Pure; market_proofs holds it.
 
-use nonos_terminal_start::{parse_answer, valid, Status};
+use nonos_terminal_start::{parse_reply, valid, Reply, Status};
 
 use super::listing::Listing;
 
@@ -71,11 +73,13 @@ pub fn local(l: &Listing) -> Local<'_> {
     }
 }
 
-/// The status the Terminal answered the request awaited with, or None for
-/// a frame from any other sender, for another request, or no frame at all.
-pub fn heard(pending: Option<Pending>, sender: u32, frame: &[u8]) -> Option<i32> {
+/// What the Terminal answered the request awaited with: a status, the
+/// record of a release from another machine, or the refusal of its check.
+/// None for a frame from any other sender, for another request, or no
+/// frame at all.
+pub fn heard(pending: Option<Pending>, sender: u32, frame: &[u8]) -> Option<Reply<'_>> {
     let p = pending.filter(|p| p.terminal == sender)?;
-    parse_answer(frame, p.seq)
+    parse_reply(frame, p.seq)
 }
 
 /// The Terminal answer in words.

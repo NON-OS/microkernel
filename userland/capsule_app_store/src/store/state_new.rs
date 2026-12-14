@@ -35,6 +35,8 @@ impl State {
             orders: Default::default(),
             proofs: Default::default(),
             starting: None,
+            enrolling: None,
+            refusal: None,
             draft: None,
             search: super::super::search::Search::default(),
             port: 0,

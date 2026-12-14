@@ -34,4 +34,4 @@ pub use release::{
     enrol, parse_reply, parse_start_release, refused, start_release, Enrol, Reply, OP_ENROL,
     OP_REFUSED, OP_START_RELEASE, SENTENCE_MAX,
 };
-pub use wire::{answer, parse_answer, parse_request, request, Status, OP_START, OP_STARTED};
+pub use wire::{answer, parse_request, request, Status, OP_START, OP_STARTED};
