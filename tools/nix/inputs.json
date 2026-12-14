@@ -9200,6 +9200,7 @@
  },
  "userland/market_proofs": {
   "exclude": [
+   "nonos-attest-path/fuzz",
    "userland/city_agora/fuzz",
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
@@ -9214,6 +9215,7 @@
    "abi/receipt_chain.toml",
    "build_cross_tools.rs",
    "docs/using/build-an-app.md",
+   "nonos-attest-path",
    "nonos-data/market/catalogue/linux.kali.nonos-simplex-core.json",
    "nonos-data/market/catalogue/linux.monero.json",
    "nonos-data/market/catalogue/linux.telegram-desktop.json",
@@ -10686,6 +10688,7 @@
  },
  "userland/nonos_terminal_start": {
   "exclude": [
+   "nonos-attest-path/fuzz",
    "userland/nonos_dev/templates/rust"
   ],
   "include": [
@@ -10693,6 +10696,7 @@
    "abi/receipt_chain.toml",
    "build_cross_tools.rs",
    "docs/using/build-an-app.md",
+   "nonos-attest-path",
    "nonos-mldsa65",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
