@@ -34,7 +34,8 @@ pub enum Stop {
     Keys,
     /// The amount is zero, not whole units, or more than the pool takes.
     Amount,
-    /// The pool does not take this token: its decimals are past 36.
+    /// The pool does not take this token: it has no readable `decimals()`,
+    /// or they are past 36.
     Asset,
     /// The notes in the tree do not cover the amount and what it costs.
     Funds,

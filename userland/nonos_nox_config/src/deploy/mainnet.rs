@@ -20,16 +20,20 @@ use crate::final_token::NOX_FINAL;
 use crate::hex::{hex20, hex32};
 
 /// The shielded pool at tree depth 26, deployed from NON-OS/shielded-pool
-/// commit 41fa982 (the T2 proof set): its address, the block of its first
-/// deployment transaction, where a read starts, and keccak-256 of its whole
-/// runtime, read at a finalized block once the deployment was checked
-/// against its source. A redeploy changes this constant and nothing else:
-/// the wallet opens the pool it names and the shield reads only it.
+/// commit 714ac3c, its contracts the same at cbbec04, the core the wallet
+/// proves with (the T2 proof set, DEEP drawing a coefficient for each
+/// column at z and another at gz; the gas of an operation bound by its
+/// payee; relay and tip paid only to the caller): its address, the block
+/// of its first deployment transaction, where a read starts, and keccak-256
+/// of its whole runtime, 17,808 bytes, read at finalized block 26,627,896
+/// once the deployment was checked against its source. A redeploy changes
+/// this constant and nothing else: the wallet opens the pool it names and
+/// the shield reads only it.
 pub const MAINNET_SHIELD_POOL: Pin = Pin {
-    address: hex20("5a9f8258047e7a328a11b324f7b8f990fc6249df"),
-    block: 26_623_074,
+    address: hex20("afd32f7b0e40844257853473602f8cb6570e21e2"),
+    block: 26_627_829,
     code: PinnedCode::Runtime(hex32(
-        "98dec5f49dbffff52139d9c22261f17bfa91c7b69c701896e317bb61d6098ead",
+        "c02f623fcf36bf36df1e2dc010e27ac8605bbe9242e35564816f2f90d49a4480",
     )),
 };
 

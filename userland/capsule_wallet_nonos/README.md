@@ -94,7 +94,7 @@ and what 0.9.2 does flow by flow is in
   account into the tree the same way. A proof survives leaving the screen
   and its call is reviewed when the Shield is next up (`pool_place.rs`).
   The pool takes no fee. Ethereum mainnet names the pool:
-  `0x5a9f8258047e7A328A11B324f7B8f990FC6249DF`, read from block 26,623,074,
+  `0xaFd32F7b0E40844257853473602F8Cb6570E21E2`, read from block 26,627,829,
   the block of its first deployment transaction.
 - **Network route.** Every request opens a `Link` on
   `nonos_route_link::Route::for_wallet`, over Nym (`net.socks5`) or Tor

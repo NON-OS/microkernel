@@ -26,16 +26,6 @@ use super::pool_node::Node;
 use super::pool_session::with;
 use super::{refuse, Answer};
 
-/// Whether a withdrawal may go as an operation of the EntryPoint, the
-/// gasless path. Off: the pool this shield reads does not bind the gas
-/// fields of the operation to its proof, so the proof does not hold what
-/// the operation pays for gas. The next pool version binds them,
-/// and this is the one change that turns the path back on.
-const OPERATIONS: bool = false;
-
-pub(super) const NO_OPERATIONS: &str = "Withdrawing without gas is off until the pool binds \
-                                        the gas of the operation to its proof. Withdraw from \
-                                        an account that holds ETH for the gas.";
 pub(super) const NOTHING_HELD: &str = "The pool account holds nothing to spend. Read the pool \
                                        first.";
 
@@ -72,9 +62,6 @@ fn planned(session: &Session, f: &[&str]) -> Result<(Built, Option<Gas>), String
 /// planned and while its call is written: a lock during the proof ends the
 /// job with no call.
 pub fn pool_spend(f: &[&str]) -> Answer {
-    if f.first() == Some(&"operation") && !OPERATIONS {
-        return refuse(NO_OPERATIONS);
-    }
     let (built, gas) = with(|session| {
         if session.held().is_empty() {
             return refuse(NOTHING_HELD);
@@ -85,16 +72,23 @@ pub fn pool_spend(f: &[&str]) -> Answer {
         super::pool_anchor::held(&mut node, session)?;
         planned(session, f)
     })?;
-    let (relay, sender) = (gas.and_then(|g| g.relay()).unwrap_or(0), f.get(4).copied());
+    let relay = gas.and_then(|g| g.relay()).unwrap_or(0);
+    // The account that sends the call: the sender of a settle, the
+    // beneficiary of an operation.
+    let sender = match f {
+        ["insert", _, sender] => *sender,
+        _ => f.get(4).copied().unwrap_or(""),
+    };
     crate::steps::serial("pool: prove");
     let proved = prove(built, &|stage| crate::steps::serial(&format!("pool: {stage:?}")))
         .map_err(|_| String::from("The proof could not be made."))?;
-    let call = with(|session| match gas {
-        Some(gas) => {
-            let sender = account(sender.unwrap_or(""), "The sender")?;
-            session.operation(&proved, gas, sender).map_err(|stop| stop.to_string())
-        }
-        None => Ok(session.settle(&proved)),
+    let call = with(|session| {
+        let sender = account(sender, "The sender")?;
+        let call = match gas {
+            Some(gas) => session.operation(&proved, gas, sender),
+            None => session.settle(&proved, sender),
+        };
+        call.map_err(|stop| stop.to_string())
     })?;
     let mut v = Values::new();
     v.put("kind", f.first().copied().unwrap_or(""))
