@@ -16,13 +16,22 @@
 //! The Marketplace window asks the Terminal to start an app built and
 //! installed on this machine, by name alone (wire.rs); the Terminal checks
 //! the name is one nonos dev may hold (name.rs) before it looks for it.
+//! An app published on another machine is checked by the Terminal, its
+//! root enrolled by the store and then started (release.rs, record.rs).
 
 #![no_std]
 
 extern crate alloc;
 
 mod name;
+mod record;
+mod release;
 mod wire;
 
 pub use name::{valid, NAME_MAX};
+pub use record::{record, release_number, RECORD_LEN, TRAILER_LEN};
+pub use release::{
+    enrol, parse_reply, parse_start_release, refused, start_release, Enrol, Reply, OP_ENROL,
+    OP_REFUSED, OP_START_RELEASE, SENTENCE_MAX,
+};
 pub use wire::{answer, parse_answer, parse_request, request, Status, OP_START, OP_STARTED};

@@ -17,6 +17,8 @@ crate-type = ["rlib"]
 
 [dev-dependencies]
 nonos_dev = { path = "../nonos_dev" }
+# The trailer length the record carries is the one the kernel reads.
+nonos-attest-path = { path = "../../nonos-attest-path" }
 
 [package.metadata.nonos]
 test-lane = true
