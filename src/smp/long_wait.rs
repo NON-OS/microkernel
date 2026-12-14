@@ -18,46 +18,61 @@
 //! address space (syscall/microkernel/memory/space_lock.rs), fed to the same
 //! report: once it has lasted REPORT_MS it says so in one set of lines,
 //! naming where it waits and where the lock was taken (spin_report.rs).
+//! Pure over Watch, so kernel_proofs runs this file as the kernel does
+//! (spin_watch/long_wait_tests.rs); the kernel watch is long_wait_kernel.rs.
 
+use core::marker::PhantomData;
 use core::panic::Location;
 
-use super::spin_holders::{note, stack_mark};
-use super::spin_report::report;
 use super::spin_watch::due;
 
+/// What a wait reads and says.
+pub trait Watch {
+    /// The time now, in milliseconds.
+    fn now() -> u64;
+    /// A mark of the stack of the caller.
+    fn mark() -> usize;
+    /// The wait on `lock` at `site` has lasted `ms`.
+    fn report(lock: usize, site: &'static Location<'static>, sp: usize, ms: u64);
+    /// `lock` was taken at `site`.
+    fn note(lock: usize, site: &'static Location<'static>, sp: usize);
+}
+
 /// One wait, from its first try to the take.
-pub struct LongWait {
+pub struct LongWait<W: Watch> {
     lock: usize,
     site: &'static Location<'static>,
     sp: usize,
     start: u64,
     reported: bool,
+    watch: PhantomData<W>,
 }
 
-impl LongWait {
+impl<W: Watch> LongWait<W> {
     /// A wait on `lock` begins at the caller.
     #[track_caller]
     pub fn begin<T>(lock: &T) -> Self {
         Self {
             lock: lock as *const T as usize,
             site: Location::caller(),
-            sp: stack_mark(),
-            start: crate::time::timestamp_millis(),
+            sp: W::mark(),
+            start: W::now(),
             reported: false,
+            watch: PhantomData,
         }
     }
 
     /// After a try that failed: the report, once, when it is due.
     pub fn again(&mut self) {
-        let now = crate::time::timestamp_millis();
+        let now = W::now();
         if due(self.start, now, self.reported) {
             self.reported = true;
-            report(self.lock, self.site, self.sp, now - self.start);
+            W::report(self.lock, self.site, self.sp, now - self.start);
         }
     }
 
     /// The lock was taken: noted, so a later waiter can name its holder.
     pub fn taken(self) {
-        note(self.lock, self.site, self.sp, false);
+        W::note(self.lock, self.site, self.sp);
     }
 }

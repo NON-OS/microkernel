@@ -63,7 +63,7 @@ fn the_change_asks_for_the_frame_judged_and_stops_at_another() {
 #[test]
 fn surface_frames_are_looked_up_for_the_range_under_the_gate() {
     let busy = at(MPROTECT, "busy::begin(start,");
-    let view = at(MPROTECT, "View::read(asid, at(first), count, between)");
+    let view = at(MPROTECT, "protect(&own, start, pages, prot)");
     assert!(busy < view, "busy before the gate, as before");
     let gate = at(HELD, "let _gate = lock_responsive(&GATE);");
     let slots = at(HELD, "let slots = lock_responsive(&SLOTS);");

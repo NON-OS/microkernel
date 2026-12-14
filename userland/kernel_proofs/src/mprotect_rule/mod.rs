@@ -19,13 +19,14 @@
 //! mmap_flags next to the constants they read), every protection against
 //! every state of a page; the call bounds; the order the kernel takes its
 //! steps in; the read of a range, in chunks; models of the lock of the
-//! address space and its bounded claim; and the tick that switches only
-//! from user mode.
+//! address space and its bounded claim; the call itself on a model
+//! address space; and the tick that switches only from user mode.
 
 #[path = "../../../../src/memory/paging/manager/api/relro_trim.rs"]
 mod relro_trim;
 
 mod bits_tests;
+mod bound_tests;
 mod chunk_tests;
 mod claim_tests;
 mod leaves_tests;
@@ -33,6 +34,8 @@ mod model;
 mod model_rollback_tests;
 mod model_step;
 mod model_tests;
+mod range_model;
+mod range_tests;
 mod relro_trim_tests;
 mod rule_tests;
 mod source_lock_tests;

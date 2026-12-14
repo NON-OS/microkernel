@@ -77,13 +77,18 @@ fn no_slot_answers_eagain_before_any_change() {
     let none = at(hold, "claim_within(|| lock_responsive(&CLAIMS).claim(asid), between_tries)");
     assert!(none < at(hold, "println(b\"[SPACE] no lock slot free, EAGAIN\");"));
     assert!(LOCK.contains("let held = hold(asid).ok_or(ERRNO_AGAIN)?;"));
-    let mmap = at(MMAP, "Err(errno) => {");
+    // The whole arm, so one that goes on to map without the lock is caught.
+    let mmap = at(
+        MMAP,
+        "let held = match hold_own() {\n        Ok(held) => held,\n        Err(errno) => {\n            \
+         if allocator_owned && !release_va(base, pages) {\n                \
+         crate::sys::serial::println(b\"[MMAP] release_va_failed\");\n            }\n            \
+         return errno;\n        }\n    };",
+    );
     assert!(mmap < at(MMAP, "any_mapped(") && mmap < at(MMAP, "map_fresh("));
     assert!(at(MUNMAP, "Err(errno) => return errno,") < at(MUNMAP, "unmap_range("));
     let mprotect = at(MPROTECT, "Err(errno) => return errno,");
-    assert!(
-        mprotect < at(MPROTECT, "busy::begin(") && mprotect < at(MPROTECT, "judge_then_change(")
-    );
+    assert!(mprotect < at(MPROTECT, "busy::begin(") && mprotect < at(MPROTECT, "protect(&own,"));
 }
 
 #[test]
