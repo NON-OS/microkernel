@@ -70,6 +70,8 @@ pub use parse_quantity32::parse_quantity32;
 pub use parse_receipt_ok::{parse_receipt_block, parse_receipt_for, parse_receipt_ok};
 pub use parse_u64::parse_u64;
 pub use request_block::{parse_block, request_block};
+pub use request_estimate_gas::request_estimate_gas;
+pub use request_eth_call::{request_eth_call, request_eth_call_at};
 pub use request_fee::{request_fee, request_fee_history};
 pub use request_logs::{block_pages, request_logs, LOG_PAGE_BLOCKS};
 pub use request_nonce::{request_nonce, request_nonce_latest};
@@ -81,6 +83,5 @@ pub use {parse_call_word::parse_call_word, parse_hash32::parse_hash32};
 pub use {parse_fee_history::parse_fee_history, parse_receipt_logs::parse_receipt_logs};
 pub use {request_balance::request_balance, request_batch::request_batch};
 pub use {request_broadcast::request_broadcast, request_chain_id::request_chain_id};
-pub use {request_estimate_gas::request_estimate_gas, request_eth_call::request_eth_call};
 
 pub use rpc_error::{rpc_error, RpcError};
