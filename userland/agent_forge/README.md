@@ -14,6 +14,9 @@ The agents that build a project from its sealed tests, offline, on the task grap
 - `jail/`: the box of the host. New user, mount, network and pid namespaces and a root holding
   the program folders of only the system, read-only, and the worktree at `/tmp/wt`, read-only
   but for the folders of the task: the same shape as `linux --box allow:/tmp/wt/...` on NØNOS.
+  A box holds at most 4096 tasks (`jail/cap.rs`): RLIMIT_NPROC set inside its user namespace
+  for a forge run as an ordinary user, a pids cgroup of its own for a forge run as root, which
+  the kernel exempts from RLIMIT_NPROC; as root with no pids cgroup to make, no box runs.
 - `engine/`: the engine trait the roles are asked through, and two engines behind it: Tide,
   the NONOS engine (`abi/engine.toml`), in process, each question a deterministic session whose
   receipt digest the run keeps in `talk/`, its text turned into tokens by `agent_tokens`; and

@@ -24,13 +24,14 @@
 //! loopback, so a server and its client can meet in the box. It has no
 //! terminal: it runs in a session of its own, with no /dev/tty. When the
 //! program ends or runs out of time, the pid namespace ends and every
-//! process it started ends with it.
+//! process it started ends with it. It holds at most MAX_TASKS tasks (cap.rs).
 
 use std::io;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::time::{Duration, Instant};
 
+use super::cap::{self, MAX_TASKS};
 use super::output::Capture;
 use super::script::SCRIPT;
 
@@ -71,7 +72,8 @@ pub fn run(b: &Boxed, argv: &[&str], limit: Duration) -> io::Result<Ran> {
     // A session of its own first, with no controlling terminal: run from a
     // shell, the terminal of the forge would otherwise follow the program into
     // the box, and a program with a terminal can type into the shell.
-    let mut child = Command::new("setsid")
+    let group = cap::take()?;
+    let mut child = cap::command(group.as_ref())
         .args([
             "--wait",
             "unshare",
@@ -95,6 +97,7 @@ pub fn run(b: &Boxed, argv: &[&str], limit: Duration) -> io::Result<Ran> {
         .arg("--")
         .args(argv)
         .env("HOME", "/tmp")
+        .env("NONOS_BOX_TASKS", MAX_TASKS.to_string())
         .env("PYTHONDONTWRITEBYTECODE", "1")
         .env("PYTHONPATH", "/tmp/wt:/tmp/wt/src")
         .stdin(Stdio::null())
