@@ -2,11 +2,10 @@
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Where the development probe of the C library may be named (adr/0006,
-the probe page), read over the text of the tree: the one --dev call of
-tools/nonos-native-check, on the cc-test line of userland/nonos_llvm/build.sh,
-and the dev list, the only files that may name the probe or the directory
-it is built in. Every other file, a release image, capsule, seal or signing
-list among them, names neither."""
+the probe page), read over the text of the tree: the dev list, the only
+files that may name the probe or the directory it is built in. Every other
+file, a release image, capsule, seal or signing list among them, names
+neither. The one --dev call of the check: dev_probe_calls.py."""
 
 import re
 import subprocess
@@ -37,21 +36,9 @@ DEV = {
     "tools/nonos_llvm/test_dev_probe_refuses.py",
 }
 # The rule and its tests, which spell calls in order to refuse them.
-OWN = ("tools/nonos_llvm/dev_probe_rules.py", "tools/nonos_llvm/test_dev_probe.py",
-       "tools/nonos_llvm/test_dev_probe_build.py", "tools/nonos_llvm/test_dev_probe_refuses.py",
-       "tools/nonos_llvm/test_dev_probe_calls.py")
-# The one call: the check named once in BUILD, then run on cc-test.
-CHECK_SET = 'CHECK="$ROOT/tools/nonos-native-check"'
-CC_TEST = re.compile(r'bash "\$CHECK" program x86_64 "\$B/bin/cc-test" "\$MUSL" --dev(?:\s|$)')
-# --dev of other tools, each as its exact line: any other --dev word in
-# code is a call of the check, however it is spelled.
-OTHER = {
-    ("tools/nonos-dev-floor-approve",
-     'cmd = ["python3", str(ROOT / "tools/nonos-policy-approve"), "floor", "--dev",'),
-    ("tools/nonos_policy/cli.py", 'p.add_argument("--dev", action="store_true",'),
-    ("tools/nonos_policy/floor.py", "(--dev, which only `make dev-floor-approve` passes), and the loader logs it."),
-}
-WORD = re.compile(r"(?<![\w-])--dev(?![\w-])")
+OWN = ("tools/nonos_llvm/dev_probe_rules.py", "tools/nonos_llvm/dev_probe_calls.py",
+       "tools/nonos_llvm/test_dev_probe.py", "tools/nonos_llvm/test_dev_probe_build.py",
+       "tools/nonos_llvm/test_dev_probe_refuses.py", "tools/nonos_llvm/test_dev_probe_calls.py")
 C_LIKE = (".c", ".h", ".cc", ".cpp", ".rs", ".go", ".java", ".js", ".ts")
 # The directory the probe is built in: by the names of the library output
 # anywhere, and by those of its own build in userland/nonos_musl.
@@ -81,25 +68,6 @@ def code_lines(path, text):
     comment = ("//", "/*", "*") if path.endswith(C_LIKE) else ("#",)
     return [line.strip() for line in text.splitlines()
             if line.strip() and not line.strip().startswith(comment)]
-
-
-def dev_calls(files):
-    """(path, line), once per --dev word, of every call of the check: each
-    --dev in code but those of OTHER. The check, its parts, the design pages
-    and the rule with its tests make no call."""
-    return [(path, line) for path, text in sorted(files.items())
-            if path != "tools/nonos-native-check" and path not in OWN
-            and not path.startswith(("tools/nonos_native_check/", "adr/"))
-            for line in code_lines(path, text) if (path, line) not in OTHER
-            for _ in WORD.findall(line)]
-
-
-def call_problems(files):
-    calls, build = dev_calls(files), files.get(BUILD, "")
-    sets = [line for line in code_lines(BUILD, build) if re.match(r"(?:export\s+|readonly\s+)?CHECK=", line)]
-    if len(calls) == 1 and calls[0][0] == BUILD and CC_TEST.match(calls[0][1]) and sets == [CHECK_SET]:
-        return []
-    return [f"--dev must be passed once, on the cc-test line of {BUILD}, to {CHECK_SET}; found: {calls}"]
 
 
 def list_problems(files):
