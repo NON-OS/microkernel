@@ -7429,8 +7429,112 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapObjects.mark_loop_spec",
+  "file": "NonosExtraction/ObjectsNamedRefinement.lean",
+  "area": "Objects",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapObjects.named_loop_spec",
+  "file": "NonosExtraction/ObjectsNamedRefinement.lean",
+  "area": "Objects",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapObjects.named_spec",
+  "file": "NonosExtraction/ObjectsNamedRefinement.lean",
+  "area": "Objects",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapObjects.quota_release_ok",
+  "file": "NonosExtraction/ObjectsNamedRefinement.lean",
+  "area": "Objects",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapObjects.quota_step",
+  "file": "NonosExtraction/ObjectsSweepRefinement.lean",
+  "area": "Objects",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapObjects.release_inv",
   "file": "NonosExtraction/ObjectsReleaseRefinement.lean",
+  "area": "Objects",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapObjects.release_step",
+  "file": "NonosExtraction/ObjectsSweepRefinement.lean",
+  "area": "Objects",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapObjects.sweep_inv",
+  "file": "NonosExtraction/ObjectsSweepRefinement.lean",
+  "area": "Objects",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapObjects.sweep_loop_inv",
+  "file": "NonosExtraction/ObjectsSweepRefinement.lean",
   "area": "Objects",
   "tier": "extracted",
   "axioms": [
