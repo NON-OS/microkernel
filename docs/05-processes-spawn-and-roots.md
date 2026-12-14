@@ -93,10 +93,6 @@ The first four bounds hold on every form of `MkProcSpawn`; the last holds on
   ([`src/profile_guards.rs:47`](../src/profile_guards.rs#L47 "nonos-dev-attest")).
 - The trailer binds the required caps only. Optional caps the caller grants
   are not attested.
-- Comments in `against_root.rs` say the vendor root takes only a v4 trailer,
-  and one in `publisher_gate.rs` says a publisher capsule does; the code
-  takes v5
-  ([`against_root.rs:32`](../src/security/capsule_attest/against_root.rs#L32 "verify_against")).
 - A local build or release app is attested under the slot of its root, never
   the vendor. Console grants widen it beyond what its tag or path names.
 - A guest runs whatever its supervisor maps. No gate measures it; the

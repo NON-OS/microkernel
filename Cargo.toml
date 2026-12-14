@@ -406,8 +406,9 @@ dbg-ring = []
 # checks in `dealloc_impl` are unaffected either way.
 heap-track = []
 
-# Production posture. Capsule attestation is enforced: a missing or failed
-# STARK proof is fatal at spawn, unless nonos-dev-attest is on beside it, which
+# Production posture. Capsule attestation is enforced: a missing trailer, or a
+# v5 path that does not fold to the root, is fatal at spawn. nonos-dev-attest,
+# which also takes v4 path-and-STARK trailers, may be on beside it, and it
 # compiles only with nonos-dev-twin, the development twin
 # (mk/56-nsh-release.mk, src/lib.rs).
 nonos-production = []
@@ -1594,8 +1595,8 @@ nonos-boot-measure = { path = "nonos-boot-measure" }
 # The tree checks of the package drive, without its signature code: the kernel
 # walks a file of the drive it kept at boot, every chunk checked (MkDriveProof).
 nonos_pkg_drive = { path = "userland/nonos_pkg_drive", default-features = false }
-# The gate verifier of the STARK project, no_std. Every capsule is admitted only when
-# its path and its STARK proof over the same slot both check. Pinned by rev.
+# The gate verifier of the STARK project, no_std: the proof of the kernel slot,
+# and the v4 capsule trailers a development image still takes. Cargo.lock pins it.
 nox_verify = { version = "0.1", git = "https://github.com/NON-OS/STARKs.git", branch = "main" }
 # Synchronization. spin is the kernel-wide lock primitive (no_std,
 # interrupt-safe).
