@@ -3,7 +3,7 @@
 Built on the open world of the City ([city.md](city.md), rows W3) and on the
 listings of the marketplace ([nox-agora.md](nox-agora.md)).
 
-Status: design. No part of it is built.
+Status: the record crate is built ([`userland/world_record`](../../userland/world_record/README.md): records, verification, store rules and reconciliation, with host tests and fuzz targets); no capsule uses it yet, and the capsule `net.world` is not built.
 
 A program published on one NØNOS machine appears on the public map of every
 other machine that reaches the mesh, with no server run by NØNOS or by any
@@ -108,7 +108,7 @@ publisher did not sign.
 |---|---|
 | records, decode, verify | `userland/world_record` (`no_std`) |
 | store, peer book, exchange | a capsule `net.world`, over `net.nym` |
-| proofs | `userland/world_record_proofs`: fuzz targets for decode, verify and reconciliation, and a property test that two stores which exchange end with the same set |
+| proofs | `userland/world_record/fuzz`: fuzz targets for decode, verify and reconciliation; `userland/world_record/tests/converge.rs`: a property test that two stores which exchange end with the same set |
 | map | the City reads districts from `net.world` |
 
 ## Release gates
