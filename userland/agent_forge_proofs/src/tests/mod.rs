@@ -29,6 +29,7 @@ mod build_nevl_tests;
 mod build_tests;
 mod carried_tests;
 mod city_tests;
+mod close_repeat_tests;
 mod close_tests;
 mod device_mount;
 mod edit_last_tests;

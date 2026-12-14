@@ -23,7 +23,7 @@ use agent_graph::rules::{loop_ended, repeats};
 use super::applied::Applied;
 use super::error::ForgeError;
 use super::steps::Work;
-use crate::agents::AGAIN;
+use crate::agents::{repeated, AGAIN};
 use crate::engine::Engine;
 use crate::tree::Change;
 
@@ -85,13 +85,7 @@ pub fn guard<E: Engine>(
         w.rec.emit(i, n, Event::Exhausted { spent: Spent::Loop })?;
         return Ok(Some(Next::Ended));
     }
-    let mut told = applied.told()
-        + "You made the same change as an attempt that failed. Try another way: \
-           write the files again from the start, not from the code that failed.";
-    if let Some(before) = before {
-        let failure = crate::agents::without_written(before);
-        told.push_str(&format!("\n\nThat attempt failed so:\n{failure}"));
-    }
+    let told = applied.told() + &repeated(before);
     rewind(w, (i, n, base), Why::Stuck, told).map(Some)
 }
 
