@@ -95,3 +95,53 @@ def test_the_reference_rounding_owes_more_than_it_set_aside():
     bonds, pots = [2202, 9326, 1034, 4180, 1932], [32, 49, 29, 31, 42, 25, 14, 7]
     assert overdraw(False, bonds, pots, 1) == 1
     assert overdraw(True, bonds, pots, 1) <= 0
+
+
+def _harness():
+    token = load("token.vy", 0)
+    h = load("bond_reward_harness.vy", token.address)
+    token.mint(h.address, 10**30)
+    return h
+
+
+def test_a_harvest_pays_each_share_to_the_wei():
+    """A slash of 10 pays the prover 5 and spreads 5 over bonds of 30 and 10:
+    3.75 and 1.25 round down to 3 and 1, and the wei left stays set aside."""
+    h, a, b, c = _harness(), WHO[0], WHO[1], WHO[2]
+    h.join(a, 30)
+    h.join(b, 10)
+    h.join(c, 10)
+    h.slash(c, PROVER)
+    assert (h.credit(PROVER), h.reserved(), h.undistributed()) == (5, 5, 0)
+    assert (h.pending(a), h.pending(b)) == (3, 1)
+    h.harvest(a)
+    h.harvest(b)
+    assert (h.credit(a), h.credit(b), h.reserved()) == (3, 1, 1)
+    assert (h.pending(a), h.pending(b)) == (0, 0)
+
+
+def test_the_set_aside_rounds_up_from_a_remainder_of_one():
+    """Over a bond of 10**18 + 1, a pot of 2 gives 1 per bond, a product of
+    10**18 + 1: the set-aside is 2, not 1, and nothing is carried."""
+    h = _harness()
+    h.join(WHO[0], ACC + 1)
+    h.join(WHO[1], 4)
+    h.slash(WHO[1], PROVER)
+    assert (h.reserved(), h.undistributed()) == (2, 0)
+
+
+def test_a_wei_over_a_bond_past_the_scale_is_carried():
+    """The accumulator scale is 10**18: a pot of one wei over a bond of
+    10**18 + 1 gives nothing per bond and is carried whole."""
+    h = _harness()
+    h.join(WHO[0], ACC + 1)
+    h.join(WHO[1], 2)
+    h.slash(WHO[1], PROVER)
+    assert (h.reserved(), h.undistributed()) == (0, 1)
+
+
+def test_a_pot_of_one_wei_with_no_active_bond_is_burned():
+    h = _harness()
+    h.join(WHO[0], 2)
+    h.slash(WHO[0], PROVER)
+    assert (h.burned(), h.undistributed(), h.reserved()) == (1, 0, 0)
