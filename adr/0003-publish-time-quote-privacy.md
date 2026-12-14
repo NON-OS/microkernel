@@ -1,6 +1,6 @@
 # ADR 0003, privacy: what the publish quote shows of machine A
 
-**Status:** proposed, 2026-12-11. Part of [ADR 0003](0003-publish-time-quote.md). Statements about the publish document are proposed; statements about the tree cite a line; statements about the TPM name the specification and the test that holds them.
+**Status:** accepted, 2026-12-14 (proposed 2026-12-11). Part of [ADR 0003](0003-publish-time-quote.md). Statements about the publish document are proposed; statements about the tree cite a line; statements about the TPM name the specification and the test that holds them.
 
 ## The rule the design starts from
 

@@ -1,6 +1,6 @@
 # ADR 0003, document: what the publish quote signs, the key that signs it, and the kernel operation
 
-**Status:** proposed, 2026-12-11. Part of [ADR 0003](0003-publish-time-quote.md). Every section on this page is proposed unless a sentence cites a line; a cited line is the tree as it stands.
+**Status:** accepted, 2026-12-14 (proposed 2026-12-11). Part of [ADR 0003](0003-publish-time-quote.md). Every section on this page is proposed unless a sentence cites a line; a cited line is the tree as it stands.
 
 ## The publish document, `NONOSPUB` version 1 (proposed)
 
