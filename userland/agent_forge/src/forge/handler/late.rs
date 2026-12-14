@@ -20,6 +20,11 @@
 //! `super().__init__(...)` took one off for each request, the POST that
 //! set the count included, so the health check after it answered 200
 //! where the test wanted 503, and two attempts were told only the assert).
+//! A value bound there, as `self.server.kv_store = KVStore()`, is made
+//! again for every request, so what one request stores the next does not
+//! see: it is to be made once where the server is made, not in do_GET
+//! (41-kv-store, attempts five and six of a later run, told to move it to
+//! do_GET and do_POST).
 //! The files of the coder are read as text, never run.
 
 use super::super::closed::indent;
@@ -39,13 +44,30 @@ pub fn late(changes: &[Change]) -> String {
             out.push_str(&format!(
                 "\nIn {}, line {n}: `{code}` comes after the __init__ of the base of {class}, \
                  which handles the whole request before it returns, so this line runs after \
-                 the answer was sent, once for every request. Do that work in do_GET or \
-                 do_POST, where the request is answered.\n",
-                c.path
+                 the answer was sent, once for every request. {}\n",
+                c.path,
+                advice(code)
             ));
         }
     }
     out
+}
+
+/// What to do with `code`: a value it binds is made once with the server,
+/// other work is done where the request is answered.
+fn advice(code: &str) -> String {
+    let bound = code.split_once(" = ").and_then(|(left, value)| {
+        let name = left.strip_prefix("self.server.").or(left.strip_prefix("self."))?;
+        name.chars().all(|ch| ch.is_alphanumeric() || ch == '_').then_some((name, value))
+    });
+    match bound {
+        Some((name, value)) => format!(
+            "So {name} is made again for every request, and what one request stores the next \
+             does not see. Make it once where the server is made, as server.{name} = {value}, \
+             and read self.server.{name} in do_GET and do_POST."
+        ),
+        None => "Do that work in do_GET or do_POST, where the request is answered.".into(),
+    }
 }
 
 /// The line number and code of the first statement after the call of the
