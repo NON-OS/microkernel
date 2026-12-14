@@ -1,60 +1,86 @@
-# services
+# Services
 
-`src/services/` is the kernel-side plumbing for system services, and only that: the capability bits a service needs, the named-endpoint registry that kernel-side IPC clients look services up in, and the liveness/restart lifecycle primitives. The service *implementations* are userland capsules: no protocol or engine logic lives here (`src/services/mod.rs` says so in its header).
-
-The registry is where the "reaching a network service costs the Network bit" rule lives: eleven named services carry traffic off the machine, and the registry ORs the Network bit onto the capabilities any caller needs to reach them.
-
-## Registry, caps and lifecycle
+`src/services/` is the kernel side of system services: the endpoint registry that names them, the capability rules for reaching them, and the lifecycle state that tells a client whether the capsule it asked is still the one that answers. The implementations are userland capsules. The guarantees: one name and one port per endpoint, a network service is reached only with the `Network` bit, and a reply that crosses a respawn is refused `Stale` ([`src/services/lifecycle/transport/round_trip.rs:80-81`](../../src/services/lifecycle/transport/round_trip.rs#L80-L81 "Stale")).
 
 ```mermaid
-flowchart TB
-    reg["register_endpoint<br/>registry.rs:42"] --> ep[("named endpoints")]
-    lookup["lookup_service / lookup_port<br/>registry.rs:66 / :70"] --> ep
-    policy["NETWORK_SERVICES (11)<br/>registry/policy.rs:26"] --> req["required_caps (OR Network)<br/>registry/policy.rs:40"]
-    reach["caller_may_reach<br/>registry/peers_check.rs:54"] --> ep
-    sup["Supervised::tick<br/>lifecycle/supervisor.rs:29"] --> resp["should_respawn<br/>lifecycle/state/respawn.rs:32"]
-    resp --> alive["is_alive (pid + generation)<br/>lifecycle/state/liveness.rs:40"]
-    alive --> ptable["process table"]
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
+flowchart LR
+    spawn["capsule install"]:::ring0
+    sysreg["MkIpc register"]:::ring0
+    reg["register_endpoint<br/>ENDPOINTS, 256 max"]:::ring0
+    policy["required_caps<br/>Network, Keyring, Crypto"]:::ring0
+    send["send by name"]:::ring3
+    reach["caller_may_reach"]:::ring0
+    deny["IPC-DENY"]:::refused
+    state["CapsuleState<br/>pid, generation"]:::ring0
+    rt["round_trip"]:::ring0
+    spawn -->|service port| reg
+    sysreg -->|caps from| policy
+    policy -->|endpoint caps| reg
+    send -->|target name| reach
+    reach -->|held to, signed list| deny
+    reach -->|lookup_service| reg
+    rt -->|generation at send| state
+    classDef ring0 fill:#e8eef8,stroke:#4a6fa5,color:#1f2328
+    classDef ring3 fill:#eef5ea,stroke:#4f7f3a,color:#1f2328
+    classDef trusted fill:#f1ecf8,stroke:#6a4fa5,color:#1f2328
+    classDef refused fill:#f8ecec,stroke:#a54f4f,color:#1f2328,stroke-dasharray:4 3
 ```
 
-A service registers a named (or ported) endpoint tied to its pid. Kernel-side clients look it up by name or port, and reachability is checked against a peer policy: with the network-services list forcing the Network bit. The lifecycle side tracks whether a capsule is still alive (by pid and generation) and decides, per the restart policy, whether to respawn it.
+## The registry
 
-## The subtree
+`ENDPOINTS` is one `spin::Mutex<Vec<ServiceEndpoint>>`, at most `MAX_SERVICES` (256) entries ([`src/services/registry.rs:64-65`](../../src/services/registry.rs#L64-L65 "ENDPOINTS")). Registration refuses an owner that does not hold the caps the name needs, refuses a name or a port already taken by another, and accepts the same triple again as a no-op:
 
+[`src/services/registry.rs:68-79`](../../src/services/registry.rs#L68-L79 "register_endpoint")
+```rust
+pub fn register_endpoint(name: &str, port: u32, pid: u32, caps: u64) -> Result<(), RegError> {
+    if !auth::owner_has_required(pid, owner_caps(name, caps)) {
+        return Err(RegError::PermissionDenied);
+    }
+    let mut eps = ENDPOINTS.lock();
+    if eps.iter().any(|e| e.name == name && e.port == port && e.pid == pid) {
+        return Ok(());
+    }
+    if eps.iter().any(|e| e.name == name || e.port == port) {
+        return Err(RegError::Exists);
+    }
+    if eps.len() >= MAX_SERVICES {
 ```
-src/services/
-  mod.rs            re-exports caps + registry
-  registry.rs       register_endpoint, lookup_service, lookup_port
-  registry/         policy (NETWORK_SERVICES, required_caps), endpoint, peers_check, held
-  caps/             ServiceCap, check_service_cap, CapError
-  lifecycle/        supervisor (Supervised, tick), registry (liveness), transport, reply_wait
-    state/          CapsuleState, liveness, respawn, constants
-```
 
-## Key items
+Callers: the spawn install path registers the service port of a capsule, and `MkIpc` register goes through `required_caps` ([`src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs:124`](../../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L124 "register_endpoint"), [`src/syscall/microkernel/ipc/register.rs:62`](../../src/syscall/microkernel/ipc/register.rs#L62 "required_caps")). Finalize drops every endpoint of an exited pid ([`src/process/exit/finalize.rs:83`](../../src/process/exit/finalize.rs#L83 "unregister_endpoints_for_pid")).
+
+## Who may reach a service
+
+`required_caps` adds `Network` to the 11 names in `NETWORK_SERVICES` (`net.core` to `net.socks5`, `net.dhcp.client` among them), `Keyring` to `keyring` and `Crypto` to `crypto_pool` ([`src/services/registry/policy.rs:88-99`](../../src/services/registry/policy.rs#L88-L99 "required_caps")). `owner_caps` drops `Crypto` from what the owner of `crypto_pool` must hold, since that bit only says who may ask ([`src/services/registry/policy.rs:108-113`](../../src/services/registry/policy.rs#L108-L113 "owner_caps")). A `ForeignExec` holder without `Network` reaches only the two anonymity fronts, `net.anon` and `net.socks5` ([`src/services/registry/policy.rs:72-86`](../../src/services/registry/policy.rs#L72-L86 "admits_foreign")).
+
+`caller_may_reach` refuses a target held from the caller, one the signed peer list does not admit, and one the workbench gate refuses, then applies the held-to rule and logs `[IPC-DENY]` on refusal ([`src/services/registry/peers_check.rs:58-81`](../../src/services/registry/peers_check.rs#L58-L81 "caller_may_reach")).
+
+## Lifecycle
+
+`CapsuleState` holds the pid, a generation bumped on every `set_alive`, the restart count and the restart policy, all atomics ([`src/services/lifecycle/state/types.rs:21-28`](../../src/services/lifecycle/state/types.rs#L21-L28 "CapsuleState")). `is_alive` reads the process state with interrupts off, since a tick landing while init holds the state lock would spin on it, and clears the pid once the process has ended ([`src/services/lifecycle/state/liveness.rs:40-71`](../../src/services/lifecycle/state/liveness.rs#L40-L71 "is_alive")). `round_trip` takes the generation before it sends and refuses any reply seen under another, and drops whatever waited in the reply inbox before the request ([`src/services/lifecycle/transport/round_trip.rs:36-44`](../../src/services/lifecycle/transport/round_trip.rs#L36-L44 "gen_at_send")).
+
+`should_respawn` says yes while the restart count is below the limit and either the capsule never exited or the debounce has passed since its last exit; the defaults are 8 restarts and 2,000 ms ([`src/services/lifecycle/state/respawn.rs:32-38`](../../src/services/lifecycle/state/respawn.rs#L32-L38 "should_respawn"), [`src/services/lifecycle/state/constants.rs:20-21`](../../src/services/lifecycle/state/constants.rs#L20-L21 "DEFAULT_MAX_RESTARTS")). The decision is proved in Lean on the extracted code (`should_respawn_spec`, `verification/extraction/lean/NonosExtraction/RespawnDecideRefinement.lean`).
+
+## Interfaces
 
 | Item | Where | What it does |
 |---|---|---|
-| `register_endpoint` | [`src/services/registry.rs:68`](../../src/services/registry.rs#L68 "register_endpoint") | Add a named/ported endpoint for a pid. |
-| `lookup_service` / `lookup_port` | [`src/services/registry.rs:86`](../../src/services/registry.rs#L86 "lookup_service") / `:70` | Find an endpoint by name or port. |
-| `NETWORK_SERVICES` | [`src/services/registry/policy.rs:26`](../../src/services/registry/policy.rs#L26 "NETWORK_SERVICES") | The 11 services that need the Network bit (`net.core`..`net.socks5`). |
-| `required_caps` | [`src/services/registry/policy.rs:88`](../../src/services/registry/policy.rs#L88 "required_caps") | OR the Network bit onto a network service caps. |
-| `struct ServiceEndpoint` | [`src/services/registry/endpoint.rs:22`](../../src/services/registry/endpoint.rs#L22 "ServiceEndpoint") | A name/port/pid/caps record. |
-| `caller_may_reach` | [`src/services/registry/peers_check.rs:58`](../../src/services/registry/peers_check.rs#L58 "caller_may_reach") | The reachability policy check. |
-| `check_service_cap` | [`src/services/caps/check.rs:25`](../../src/services/caps/check.rs#L25 "check_service_cap") | Verify a caller holds a service caps. |
-| `struct Supervised` | [`src/services/lifecycle/supervisor.rs:23`](../../src/services/lifecycle/supervisor.rs#L23 "Supervised") | A supervised capsule: name + state fn + spawn fn. |
-| `Supervised::tick` | [`src/services/lifecycle/supervisor.rs:29`](../../src/services/lifecycle/supervisor.rs#L29 "tick") | Respawn dead capsules per the restart policy. |
-| `should_respawn` | [`src/services/lifecycle/state/respawn.rs:32`](../../src/services/lifecycle/state/respawn.rs#L32 "should_respawn") | The restart gate. On the extracted code it never panics and says yes exactly when the restart count is below the limit and the capsule never exited or the debounce time has passed since its last exit (`should_respawn_spec`, `verification/extraction/lean/NonosExtraction/RespawnDecideRefinement.lean`). |
-| `is_alive` | [`src/services/lifecycle/state/liveness.rs:40`](../../src/services/lifecycle/state/liveness.rs#L40 "is_alive") | Whether a capsule pid+generation is still live. |
+| `lookup_service` / `lookup_port` | [`src/services/registry.rs:86`](../../src/services/registry.rs#L86 "lookup_service") / [`:90`](../../src/services/registry.rs#L90 "lookup_port") | Find an endpoint by name or port; a clone, the lock dropped. |
+| `struct ServiceEndpoint` | [`src/services/registry/endpoint.rs:22`](../../src/services/registry/endpoint.rs#L22 "ServiceEndpoint") | Name, port, pid, required caps, and `held_to`. |
+| `check_service_cap` | [`src/services/caps/check.rs:25`](../../src/services/caps/check.rs#L25 "check_service_cap") | A `ServiceCap` against the endpoint caps and its expiry. |
+| `lifecycle::register` / `tick` | [`src/services/lifecycle/registry.rs:41`](../../src/services/lifecycle/registry.rs#L41 "register") / [`:50`](../../src/services/lifecycle/registry.rs#L50 "tick") | Name a `CapsuleState`; poll liveness, called once a second from init ([`src/userspace/init/supervisor/loop_impl.rs:35`](../../src/userspace/init/supervisor/loop_impl.rs#L35 "tick")). |
+| `supervisor::tick` / `Supervised` | [`src/services/lifecycle/supervisor.rs:29`](../../src/services/lifecycle/supervisor.rs#L29 "tick") | A respawn loop over a list; re-exported as `supervisor_tick` with no caller in `src/`. Restarts are driven by the init watch ([userspace](userspace.md)). |
 
-## Wiring
+## Limits
 
-- **Calls into:** [capabilities](capabilities.md) (the caps and the policy pull from `crate::capabilities`), and the [process](process.md) table (the lifecycle checks `is_alive`).
-- **Called by:** [userspace](userspace.md) (the capsule kernel-mirrors register endpoints and `CapsuleState`; the supervisor of init drives the restarts) and the [ipc](ipc.md)/[syscall](syscall.md) clients doing endpoint lookups.
+- The registry is one global lock and a linear scan; it holds 256 endpoints ([`src/services/registry.rs:64`](../../src/services/registry.rs#L64 "MAX_SERVICES")).
+- O-K4 (an IPC round trip published against a verified microkernel and Linux pipes) is open ([OS rows](../release/0.9.4/os.md)).
 
-## See also
+## Check it yourself
 
-- [IPC services](../userland/ipc-services.md): the services themselves, with their endpoints.
-- [userspace](userspace.md): init, which starts and supervises them.
-- [capabilities](capabilities.md): the Network bit the registry enforces.
-- [ipc](ipc.md): the message layer endpoints are reached over.
+```
+cargo test --manifest-path userland/kernel_proofs/Cargo.toml service_policy
+cargo test --manifest-path userland/kernel_proofs/Cargo.toml supervisor_tests
+```
+
+See also [IPC services](../userland/ipc-services.md), [ipc](ipc.md) and [capabilities](capabilities.md).

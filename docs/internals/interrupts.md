@@ -1,64 +1,85 @@
 # interrupts
 
-`src/interrupts/` is the x86_64 interrupt and exception infrastructure that sits above the raw arch vectors: it builds and loads the IDT, provides the ISR entry stubs and the exception/IRQ handlers, allocates interrupt vectors, drives the timer tick and liveness, guards interrupt context, and keeps the interrupt stats. It is where a hardware event becomes a kernel action: the timer preempts, an exception kills the faulting process.
+`src/interrupts/` turns a hardware event into a kernel action on x86_64: it builds the one IDT every CPU loads, holds the ISR trampolines and exception handlers, hands out device vectors, and runs the timer tick that drives the scheduler and the liveness heartbeat. It guarantees that every CPU, an application processor included, finds the IPI and APIC LVT gates present from the moment it loads the table, that a timer interrupt switches tasks only when it came from user mode, and that a user fault ends the faulting process while a kernel fault ends the machine ([`src/interrupts/mod.rs:17`](../../src/interrupts/mod.rs#L17 "allocation")).
 
-## From a vector to a scheduler decision
+The vector allocator, the stats, the guards and the timer counters build on every architecture; the IDT, ISR, handler, APIC and PIC modules are x86_64 only ([`src/interrupts/mod.rs:18-27`](../../src/interrupts/mod.rs#L18-L27 "x86_64")).
+
+## A vector to an action
 
 ```mermaid
-flowchart TB
-    idt["init() builds + loads IDT<br/>idt/init.rs:21"]
-    idt --> gates["install_ipi_gates (from smp)<br/>idt/table.rs:44"]
-    timervec["timer vector"] --> ot["on_timer_interrupt<br/>timer/tick.rs:21"]
-    ot -->|sched::tick| sch["scheduler preemption"]
-    ot -->|check_sleeping_processes| wake["wake sleepers"]
-    ot -->|need_reschedule| resched["reschedule"]
-    exc["CPU exception<br/>(page fault, #GP, ...)"] --> eh["exception handler"]
-    eh -->|kill faulting process| eay["process::exit::exit_and_yield"]
-    alloc["allocate_vector<br/>allocation/allocator.rs:24"] --> drv["driver / service IRQ binding"]
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
+flowchart LR
+    hw["timer or device line"] -->|vector| idt["IDT"]
+    cpu["CPU exception"] -->|vector| idt
+    idt -->|timer| tick["on_timer_fire"]
+    tick -->|sched::tick, wake sleepers| sched["scheduler"]
+    tick -->|from user and due| switch["contract::switch Preempt"]
+    idt -->|page fault| pf["page_fault::handle"]
+    pf -->|resolved| paging["paging::handle_page_fault"]
+    pf -->|user fault| endg["end_group_on_exception"]
+    pf -->|kernel fault| fatal["panic path"]
+    classDef ring0 fill:#e8eef8,stroke:#4a6fa5,color:#1f2328
+    classDef ring3 fill:#eef5ea,stroke:#4f7f3a,color:#1f2328
+    classDef trusted fill:#f1ecf8,stroke:#6a4fa5,color:#1f2328
+    classDef refused fill:#f8ecec,stroke:#a54f4f,color:#1f2328,stroke-dasharray:4 3
+    class hw,cpu,idt,tick,sched,switch,pf,paging ring0
+    class endg,fatal refused
 ```
 
-The IDT is built and loaded during early init, and the SMP module installs its IPI gates into the same table. The timer vector drives the scheduler: each tick advances preemption, wakes sleepers and decides whether to reschedule. A CPU exception runs its handler, which for a fault in a process calls `exit_and_yield` to kill it. Vectors for devices are handed out by the allocator.
+## The table
 
-## The subtree
+`IDT` is a `lazy_static` built once from three groups: vectors that need only a swapgs trampoline, those that also need a stack of their own, and the device and syscall lines ([`src/interrupts/idt/table.rs:26`](../../src/interrupts/idt/table.rs#L26 "IDT")). The IPI gates and the APIC spurious and error gates are installed while the table is built, because an AP loads it before the boot CPU finishes starting the others ([`src/interrupts/idt/table.rs:44`](../../src/interrupts/idt/table.rs#L44 "install_ipi_gates"), [`src/interrupts/idt/table.rs:47`](../../src/interrupts/idt/table.rs#L47 "install_lvt_gates")). `init` only loads it; the boot path calls it from the CPU-table stage ([`src/boot/main/core_init/cpu_tables.rs:48`](../../src/boot/main/core_init/cpu_tables.rs#L48 "init_idt")).
 
+#DB, NMI, #DF, #GP, #PF and #MC run on IST stacks, since each can arrive when the current stack cannot be trusted ([`src/interrupts/idt/table_ist.rs:17`](../../src/interrupts/idt/table_ist.rs#L17 "stack")).
+
+## The tick
+
+`on_timer_fire` is the entry. Each CPU timer is one-shot and re-armed here; a firing that is only the deadline of a sleeper sweeps the sleepers and counts no tick ([`src/interrupts/timer/tick.rs:85`](../../src/interrupts/timer/tick.rs#L85 "on_timer_fire")). A full tick stamps the per-CPU `last_tick_tsc`, advances the clock on CPU 0 alone, calls `sched::tick`, wakes due sleepers and drains deferred wakes ([`src/interrupts/timer/tick.rs:21`](../../src/interrupts/timer/tick.rs#L21 "on_timer_interrupt")).
+
+The no-switch-in-kernel invariant is enforced in `switch_if_due`: kernel code holds plain spin locks with interrupts open, and a switch inside one could hand the CPU to a task that spins on the same lock forever ([`src/interrupts/timer/tick.rs:63-74`](../../src/interrupts/timer/tick.rs#L63-L74 "switch_if_due")):
+
+```rust
+fn switch_if_due() {
+    let from_user =
+        crate::smp::percpu::current().tick_from_user.load(core::sync::atomic::Ordering::Relaxed);
+    if from_user
+        && crate::smp::preempt_enabled()
+        && crate::sched::scheduler::preemption::need_reschedule()
+    {
+        crate::sched::scheduler::preemption::clear_reschedule();
+        let _ = crate::process::scheduler::contract::switch(
+            crate::process::scheduler::contract::SwitchIntent::Preempt,
+        );
+    }
 ```
-src/interrupts/
-  idt/            table, entry, init/load, vectors, IST stacks, trampolines (x86_64)
-  isr/            the ISR entry wrappers (x86_64)
-  handlers/       exception and IRQ handler bodies (x86_64)
-  apic/           local APIC: init, eoi, query (x86_64)
-  pic/            legacy PIC: init, mask, eoi (x86_64)
-  allocation/     the vector allocator and handler registry
-  timer/          the timer tick, clock, hooks, state
-  safety/         interrupt-context guards
-  stats/          interrupt counters and queries
-```
 
-## Key items
+## Faults
 
-| Item | Where | What it does |
+The page fault handler first refuses a kernel guard page and a process guard page, then asks the paging manager to resolve the fault ([`src/interrupts/handlers/exceptions/page_fault.rs:55`](../../src/interrupts/handlers/exceptions/page_fault.rs#L55 "try_handle_fault")). An unresolved user fault drops the interrupt-context guard (it would never drop, NKA-2026-152) and ends the whole thread group with SIGSEGV; a kernel fault names a kernel stack overflow if the address is in the guard page, then takes the fatal path ([`src/interrupts/handlers/exceptions/page_fault.rs:49`](../../src/interrupts/handlers/exceptions/page_fault.rs#L49 "terminate_user_process")). Divide, overflow, bound, opcode, segment, stack, alignment, breakpoint and #GP end a user process the same way, through `end_group_on_exception` with their signal ([`src/process/exit/group_exit.rs:32`](../../src/process/exit/group_exit.rs#L32 "end_group_on_exception")).
+
+## Vectors and locks
+
+`allocate_vector` takes the first free vector from `RESERVED_VECTORS_END` (32) to 255 under the `REGISTRY` write lock; `free_vector` refuses a reserved vector or one never allocated ([`src/interrupts/allocation/allocator.rs:24`](../../src/interrupts/allocation/allocator.rs#L24 "allocate_vector"), [`src/interrupts/allocation/registry.rs:35`](../../src/interrupts/allocation/registry.rs#L35 "REGISTRY")). `InterruptGuard` masks interrupts if they were on and restores them on drop, through the arch backend ([`src/interrupts/safety/guard.rs:32`](../../src/interrupts/safety/guard.rs#L32 "InterruptGuard")).
+
+| Constant | Value | Where |
 |---|---|---|
-| `init` (IDT) | [`src/interrupts/idt/init.rs:21`](../../src/interrupts/idt/init.rs#L21 "init") | Build and load the IDT (re-exported as `init_idt`). |
-| `install_ipi_gates` call | [`src/interrupts/idt/table.rs:44`](../../src/interrupts/idt/table.rs#L44 "install_ipi_gates") | Pulls the SMP IPI gates into the table. |
-| `allocate_vector` | [`src/interrupts/allocation/allocator.rs:24`](../../src/interrupts/allocation/allocator.rs#L24 "allocate_vector") | Allocate an interrupt vector. |
-| `free_vector` | [`src/interrupts/allocation/allocator.rs:38`](../../src/interrupts/allocation/allocator.rs#L38 "free_vector") | Release a vector. |
-| `on_timer_interrupt` | [`src/interrupts/timer/tick.rs:21`](../../src/interrupts/timer/tick.rs#L21 "on_timer_interrupt") | The timer ISR body; drives the scheduler. |
-| `tick` | [`src/interrupts/timer/tick.rs:21`](../../src/interrupts/timer/tick.rs#L21 "on_timer_interrupt") | Bump the tick counter. |
-| `set_tick_hook` | [`src/interrupts/timer/hooks.rs:27`](../../src/interrupts/timer/hooks.rs#L27 "set_tick_hook") | Register a periodic tick hook. |
-| `get_interrupt_stats` | [`src/interrupts/timer/hooks.rs:27`](../../src/interrupts/timer/hooks.rs#L27 "set_tick_hook") | Read the interrupt stats. |
-| exception handlers | [`src/interrupts/mod.rs:49-55`](../../src/interrupts/mod.rs#L49-L55 "page_fault") | `page_fault`, `double_fault`, `general_protection_fault`, timer, syscall. |
-| interrupt-context guards | [`src/interrupts/mod.rs:90-93`](../../src/interrupts/mod.rs#L90-L93 "in_interrupt_context") | `in_interrupt_context`, `InterruptGuard`, `disable_interrupts_guard`. |
+| `VECTOR_COUNT` | 256 | [`allocation/types.rs:34`](../../src/interrupts/allocation/types.rs#L34 "VECTOR_COUNT") |
+| `TIMER_VECTOR` | 32 | [`allocation/types.rs:36`](../../src/interrupts/allocation/types.rs#L36 "TIMER_VECTOR") |
+| `KEYBOARD_VECTOR` | 33 | [`allocation/types.rs:37`](../../src/interrupts/allocation/types.rs#L37 "KEYBOARD_VECTOR") |
+| `SYSCALL_VECTOR` | `0x80` | [`allocation/types.rs:38`](../../src/interrupts/allocation/types.rs#L38 "SYSCALL_VECTOR") |
 
-## Wiring
+Paths in the table are under `src/interrupts/`. The heartbeat under `timer/heartbeat/` is a bring-up diagnostic, compiled only under `NONOS_FBCONSOLE`: a square painted from the timer ISR that stops when ticks stop ([`src/interrupts/timer/heartbeat/mod.rs:17`](../../src/interrupts/timer/heartbeat/mod.rs#L17 "heartbeat")).
 
-- **Reached from:** early kernel init (the IDT is built and loaded there) and every hardware interrupt or CPU exception thereafter.
-- **Receives from [smp](process.md#smp):** [`src/interrupts/idt/table.rs:44`](../../src/interrupts/idt/table.rs#L44 "install_ipi_gates") installs `crate::smp::install_ipi_gates` into the IDT: so smp injects its vectors here.
-- **Drives [process](process.md):** the timer path calls `crate::sched::tick()` (`timer/tick.rs:40`), `check_sleeping_processes` (`:43`) and `need_reschedule`/`clear_reschedule` (`:61-63`); exception handlers call `crate::process::exit::exit_and_yield(...)` to kill a faulting process (for example `handlers/exceptions/segment.rs:85`, `stack.rs:52`, `divide.rs:41`). It also feeds `kernel_core::surface_registry` on each tick.
-- **Calls into [arch](arch.md):** the APIC and PIC drivers here sit on the arch interrupt hardware.
+## Limits
 
-## See also
+- The syscall fast path does not come through here; it enters through `syscall`/`sysret` in [arch](arch.md).
+- `set_tick_hook` holds one hook ([`src/interrupts/timer/hooks.rs:27`](../../src/interrupts/timer/hooks.rs#L27 "set_tick_hook")).
 
-- [Scheduler and SMP](../kernel/scheduler-and-smp.md) and [Timers](../kernel/timers.md): the behavior the timer path drives.
-- [process](process.md): the scheduler this preempts and the exits it triggers.
-- [smp](process.md#smp): the IPI gates installed into the IDT here.
-- [arch](arch.md): the APIC/IDT hardware underneath.
+## Check it yourself
+
+```sh
+cargo test --manifest-path userland/kernel_proofs/Cargo.toml idt_vectors
+grep -n 'end_group_on_exception' -r src/interrupts/handlers/exceptions
+```
+
+See also: [Scheduler and SMP](../kernel/scheduler-and-smp.md), [Timers](../kernel/timers.md), [process](process.md), [arch](arch.md).

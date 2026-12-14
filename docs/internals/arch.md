@@ -1,81 +1,84 @@
 # arch
 
-`src/arch/` is the architecture layer: one CPU- and platform-independent interface, and behind `cfg(target_arch)` gates the concrete per-architecture backends: CPU setup, interrupts, paging, the syscall fast path, DMA/IOMMU, firmware (ACPI) and boot bring-up. x86_64 is the production backend; aarch64 and riscv64 are preview backends that build only with `nonos-arch-preview`. At 1,584 files it is the largest module, and almost all of that is x86_64.
+`src/arch/` is everything specific to a CPU: an arch-neutral surface at the top of the directory, and behind `cfg(target_arch)` one backend for x86_64, aarch64 or riscv64. x86_64 is the release target; any other architecture is refused at compile time unless the `nonos-arch-preview` feature is set ([`src/lib.rs:30`](../../src/lib.rs#L30 "compile_error")). The rest of the kernel names `crate::arch::...` and never a backend, and `src/arch/mod.rs` resolves that to the one backend compiled for the target ([`src/arch/mod.rs:106`](../../src/arch/mod.rs#L106 "Arch")).
 
-The rest of the kernel does not name an architecture. It uses the arch-neutral surface (`crate::arch::…`), and `src/arch/mod.rs` resolves that to the one backend compiled for the target.
+The directory holds 2,278 Rust files: 1,042 under `x86_64/`, 722 under `aarch64/`, 210 under `riscv64/`, and the rest in the neutral surface (counted with the command under Check it yourself, 2026-12-14).
 
-## One neutral surface, one compiled backend
+## One surface, one backend
 
 ```mermaid
-flowchart TB
-    neutral["crate::arch neutral surface<br/>paging, interrupt_controller, cpu, port_io, trap, console"]
-    neutral --> sel{"cfg(target_arch)"}
-    sel -->|"x86_64 (release)"| x86["arch::x86_64 -> Arch"]
-    sel -->|"aarch64 (preview)"| arm["arch::aarch64"]
-    sel -->|"riscv64 (preview)"| rv["arch::riscv64"]
-    subgraph x86sub["x86_64 backend"]
-        gdtidt["gdt / idt"]
-        apic["interrupt/apic, ioapic, pic"]
-        sc["syscall (syscall/sysret + MSRs)"]
-        pg["paging (CR3, tagged TLB)"]
-        io["iommu (VT-d / AMD-Vi)"]
-        acpi["acpi (MADT, FADT, DMAR, AML)"]
-        pci["pci (config, scan, DMA)"]
-        cpu["cpu (CPUID, MSR, TSC, topology)"]
-    end
-    x86 --> x86sub
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
+flowchart LR
+    kernel["kernel modules"] -->|crate::arch| neutral["neutral surface"]
+    neutral -->|cfg x86_64| x86["x86_64 release"]
+    neutral -->|cfg aarch64 and preview| arm["aarch64 preview"]
+    neutral -->|cfg riscv64 and preview| rv["riscv64 preview"]
+    capsule["capsule syscall"] -->|syscall instruction| entry["syscall_handler"]
+    entry -->|known number| dispatch["syscall contract dispatch"]
+    entry -->|unknown number| foreign["process::foreign::redirect"]
+    foreign -->|no supervisor| enosys["ENOSYS"]
+    classDef ring0 fill:#e8eef8,stroke:#4a6fa5,color:#1f2328
+    classDef ring3 fill:#eef5ea,stroke:#4f7f3a,color:#1f2328
+    classDef trusted fill:#f1ecf8,stroke:#6a4fa5,color:#1f2328
+    classDef refused fill:#f8ecec,stroke:#a54f4f,color:#1f2328,stroke-dasharray:4 3
+    class kernel,neutral,x86,arm,rv,entry,dispatch,foreign ring0
+    class capsule ring3
+    class enosys refused
 ```
 
-[`src/arch/mod.rs:74-80`](../../src/arch/mod.rs#L74-L80 "ArchOps") gates the three backends by target, and `:62-70` aliases the selected one to the crate-wide `Arch` type and re-exports it. The arch-neutral modules (`abi` with the `ArchOps` trait, `cpu`, `paging`, `interrupt_controller`, `trap`, `port_io`, `console`, `wall_clock`, `firmware_table`) are the shape; the per-arch directories are the implementation.
+## The neutral surface
+
+`ArchOps` is the trait each backend implements: halt, interrupt enable and disable, and the enabled check among others ([`src/arch/abi.rs:36`](../../src/arch/abi.rs#L36 "ArchOps")). `Arch` is aliased to `x86_64::abi::X86_64`, `aarch64::abi::Aarch64` or `riscv64::abi::Riscv64` by target ([`src/arch/mod.rs:106-110`](../../src/arch/mod.rs#L106-L110 "Arch")). Beside the trait, the top of the directory holds the neutral modules (`cpu`, `paging`, `interrupt_controller`, `trap`, `port_io`, `console`, `wall_clock`, `firmware_table`, `user_access`, `wake_timer`) and single-purpose bridges the kernel calls by name, such as `run_without_interrupts`, `read_time_counter`, `remap_pci_windows` and `active_page_table_root` ([`src/arch/mod.rs:96`](../../src/arch/mod.rs#L96 "remap_pci_windows")).
+
+`park_stack` owns where an idle CPU waits: a CPU parks on the kernel stack of the process it last ran, so that stack is freed only once the CPU has a process again; `run_on_task_stack` is how `microkernel_main` moves `init` off the boot stack ([`src/arch/park_stack.rs:62`](../../src/arch/park_stack.rs#L62 "run_on_task_stack")).
+
+## The x86_64 syscall entry
+
+`syscall_handler` is the `#[no_mangle]` C entry the assembly calls. It runs the speculation barrier on entry and the CPU buffer clear on exit around the dispatch ([`src/arch/x86_64/syscall/manager/entry.rs:24`](../../src/arch/x86_64/syscall/manager/entry.rs#L24 "syscall_handler")). An unknown number goes to the foreign-process supervisor, else `ENOSYS`; a foreign guest that names a native number is refused with `EPERM` before the capability table ([`src/arch/x86_64/syscall/manager/entry.rs:57`](../../src/arch/x86_64/syscall/manager/entry.rs#L57 "redirect"), [`src/arch/x86_64/syscall/manager/entry.rs:68`](../../src/arch/x86_64/syscall/manager/entry.rs#L68 "native")).
+
+The MSRs are per CPU. `init` programs LSTAR, STAR and SFMASK and sets `EFER.SCE` once on the boot CPU; `init_ap` refuses until the boot CPU has done so, since an AP without them takes the first user `syscall` as an invalid opcode ([`src/arch/x86_64/syscall/manager/init.rs:44-49`](../../src/arch/x86_64/syscall/manager/init.rs#L44-L49 "init_ap")):
+
+```rust
+pub fn init_ap() -> Result<(), &'static str> {
+    if !BOOT_CPU_PROGRAMMED.load(Ordering::SeqCst) {
+        return Err("syscall not initialized on the boot cpu");
+    }
+    program_this_cpu()
+}
+```
 
 ## The x86_64 backend
 
-```
-src/arch/x86_64/
-  gdt/            GDT, TSS, per-CPU segments, FS/GS base, guard stacks
-  idt/            the IDT table, entries, exception/IRQ gates, handlers
-  interrupt/      apic/ (local APIC: xAPIC/x2APIC, timer, IPIs, AP bring-up), ioapic/, pic/
-  interrupt_controller/  the neutral-shaped wrapper over the APIC
-  syscall/        the syscall/sysret fast path: manager/ (entry, init, MSR program), msr.rs
-  paging/         CR3 read/write, boot identity map, tagged-TLB/PCID invalidation
-  iommu/          DMA remapping: backend/ (VT-d vs AMD-Vi), unit/, mapping/, remap/, tables/
-  acpi/           firmware tables: parser/ (madt, dmar), tables/ (madt, fadt, hpet), aml/, devices/
-  cpu/            CPUID, features, MSRs, topology, frequency, cache, TSC, xstate
-  boot/           the boot stage machine; multiboot/ and uefi/ entry environments
-  pat/, smm/, asm/, console.rs, time/, watchdog/, port/
-```
+| Directory | Holds |
+|---|---|
+| `gdt/`, `idt/` | GDT, TSS, per-CPU segments and guard stacks; the IDT gates ([`gdt/ops_init.rs:27`](../../src/arch/x86_64/gdt/ops_init.rs#L27 "init"), [`idt/ops/init.rs:34`](../../src/arch/x86_64/idt/ops/init.rs#L34 "init")) |
+| `interrupt/` | `apic/` (xAPIC and x2APIC, timer, IPIs, AP bring-up), `ioapic/`, `pic/`, `broker/` ([`interrupt/apic/init.rs:33`](../../src/arch/x86_64/interrupt/apic/init.rs#L33 "init"), [`interrupt/apic/init_ap.rs:29`](../../src/arch/x86_64/interrupt/apic/init_ap.rs#L29 "init_ap_lapic")) |
+| `syscall/` | the entry, MSR programming ([`syscall/msr.rs:62`](../../src/arch/x86_64/syscall/msr.rs#L62 "IA32_LSTAR")) |
+| `paging/` | CR3, the boot identity map, PCID invalidation |
+| `iommu/` | VT-d and AMD-Vi: `backend/`, `unit/`, `mapping/`, `remap/`, `tables/`, `acs/` ([`iommu/backend/select.rs:28`](../../src/arch/x86_64/iommu/backend/select.rs#L28 "select_vendor"), [`iommu/backend/dispatch.rs:40`](../../src/arch/x86_64/iommu/backend/dispatch.rs#L40 "map")) |
+| `acpi/` | MADT, FADT, HPET, DMAR parsing, AML ([`acpi/parser/madt/parse.rs:30`](../../src/arch/x86_64/acpi/parser/madt/parse.rs#L30 "parse_madt")) |
+| `cpu/`, `time/`, `pat/`, `smm/`, `watchdog/` | CPUID, MSRs, topology, TSC, xstate; clocks; PAT; SMM; the watchdog |
+| `boot/`, `multiboot/`, `uefi/`, `asm/` | the boot stage machine, its entry environments, `start.S` and `syscall.S` |
+| `guest/`, `hypervisor/` | foreign-guest frames; hypervisor detection |
 
-Note there is no x86_64 `smp/` directory: AP startup lives in `interrupt/apic/ipi_ap.rs` + `init_ap.rs` and `syscall/manager/init.rs::init_ap`, driven from the top-level [smp](process.md#smp) module.
-
-## Key items (x86_64)
-
-| Item | Where | What it does |
-|---|---|---|
-| `syscall_handler` | [`src/arch/x86_64/syscall/manager/entry.rs:24`](../../src/arch/x86_64/syscall/manager/entry.rs#L24 "syscall_handler") | The `#[no_mangle]` syscall C entry; redirects unknown numbers to `process::foreign`. |
-| `init` / `init_ap` (syscall MSRs) | [`src/arch/x86_64/syscall/manager/init.rs:31`](../../src/arch/x86_64/syscall/manager/init.rs#L31 "init") / `:44` | Program LSTAR/STAR/SFMASK and enable `EFER.SCE`, on the BSP and APs. |
-| `IA32_LSTAR` et al. | [`src/arch/x86_64/syscall/msr.rs:62`](../../src/arch/x86_64/syscall/msr.rs#L62 "IA32_LSTAR") | The syscall MSR constants; `read_msr`/`write_msr` at `:37`/`:53`. |
-| `init` (GDT) | [`src/arch/x86_64/gdt/ops_init.rs:27`](../../src/arch/x86_64/gdt/ops_init.rs#L27 "init") | Load the GDT and TSS. |
-| `init` / `load_idt` | [`src/arch/x86_64/idt/ops/init.rs:34`](../../src/arch/x86_64/idt/ops/init.rs#L34 "init") / `:51` | Build the IDT and issue `lidt`. |
-| `init` (local APIC) | [`src/arch/x86_64/interrupt/apic/init.rs:33`](../../src/arch/x86_64/interrupt/apic/init.rs#L33 "init") | Bring up the local APIC. The boot path brings it up through `sys::apic::init` instead. |
-| `init_ap_lapic` | [`src/arch/x86_64/interrupt/apic/init_ap.rs:29`](../../src/arch/x86_64/interrupt/apic/init_ap.rs#L29 "init_ap_lapic") | AP-side LAPIC bring-up. |
-| `map` / `unmap` (IOMMU) | [`src/arch/x86_64/iommu/backend/dispatch.rs:40`](../../src/arch/x86_64/iommu/backend/dispatch.rs#L40 "map") / `:54` | The vendor-neutral IOMMU op surface. |
-| `select_vendor` / `detect` | [`src/arch/x86_64/iommu/backend/select.rs:28`](../../src/arch/x86_64/iommu/backend/select.rs#L28 "select_vendor") / `:43` | Choose VT-d vs AMD-Vi. |
-| `init` (IOMMU unit) | [`src/arch/x86_64/iommu/unit/bringup/init.rs:27`](../../src/arch/x86_64/iommu/unit/bringup/init.rs#L27 "init") | Bring up the hardware IOMMU unit. |
-| `map_range` / `unmap_range` | [`src/arch/x86_64/iommu/mapping/map_range.rs:31`](../../src/arch/x86_64/iommu/mapping/map_range.rs#L31 "map_range") / `unmap_range.rs:33` | Map/unmap an IOMMU range. |
-| `parse_madt` | [`src/arch/x86_64/acpi/parser/madt/parse.rs:30`](../../src/arch/x86_64/acpi/parser/madt/parse.rs#L30 "parse_madt") | Parse the MADT (CPUs, APICs, IOAPICs). |
-| `local_id` / `end_of_interrupt` / `send_ipi` | [`src/arch/x86_64/interrupt_controller/ops.rs:26`](../../src/arch/x86_64/interrupt_controller/ops.rs#L26 "local_id") / `:28` / `:39` | The neutral interrupt-controller surface. |
+Paths in the table are under `src/arch/x86_64/`. There is no x86_64 `smp/` directory: AP startup is `interrupt/apic/ipi_ap.rs` and `init_ap.rs` with `syscall::init_ap`, driven from the top-level [smp](process.md#smp) module.
 
 ## Wiring
 
-- **memory/paging:** the IOMMU backend uses `crate::memory::iommu::IommuVendor` (`iommu/backend/select.rs:23`); `paging/` operates CR3 and is driven by [memory](memory.md); `arch::active_page_table_root` and `arch::remap_pci_windows` bridge the two.
-- **syscall:** `syscall_handler` calls `crate::syscall`, and redirects unknown numbers to `crate::process::foreign::redirect`: arch is the trampoline into the generic [syscall](syscall.md) and [process](process.md) layers.
-- **interrupts:** `interrupt/apic` and `idt` are consumed through the neutral `interrupt_controller` surface by [interrupts](interrupts.md) and the IPI path of the scheduler.
-- **hardware/iommu:** `src/drivers/pci` and `acpi/` feed the `iommu/` backend; ACPI MADT feeds the APIC/IOAPIC and the [smp](process.md#smp) topology.
-- **boot:** `boot/` is the stage machine, and `multiboot/` and `uefi/` are the entry environments it reads.
+- [memory](memory.md) drives `paging/` and uses `run_without_interrupts`; the IOMMU backend implements `memory::iommu` vendor types.
+- [interrupts](interrupts.md) builds its IDT with the IPI and LVT gates from `interrupt_controller` and `interrupt/apic`.
+- [syscall](syscall.md) and [process](process.md) are reached from `syscall_handler`.
 
-## See also
+## Limits
 
-- [x86_64](../architectures/x86_64.md), [aarch64](../architectures/aarch64.md), [riscv64](../architectures/riscv64.md): the architectures from the behavior side.
-- [memory](memory.md): the paging and IOMMU types this backend drives.
-- [interrupts](interrupts.md) and [syscall](syscall.md): the neutral layers arch trampolines into.
-- [PCI and ACPI](../kernel/pci-and-acpi.md) and [IOMMU](../kernel/iommu.md): the firmware and DMA behavior.
+- aarch64 and riscv64 are preview backends for QEMU bring-up, not release targets ([`src/lib.rs:30`](../../src/lib.rs#L30 "compile_error")); see [aarch64](../architectures/aarch64.md) and [riscv64](../architectures/riscv64.md).
+- `iommu_window` is built only off x86_64 ([`src/arch/mod.rs:47`](../../src/arch/mod.rs#L47 "iommu_window")).
+
+## Check it yourself
+
+```sh
+for d in src/arch src/arch/x86_64 src/arch/aarch64 src/arch/riscv64; do echo "$d $(find $d -name '*.rs' | wc -l)"; done
+grep -n 'pub type Arch' src/arch/mod.rs
+```
+
+See also: [x86_64](../architectures/x86_64.md), [PCI and ACPI](../kernel/pci-and-acpi.md), [IOMMU](../kernel/iommu.md).

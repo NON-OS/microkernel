@@ -67,7 +67,7 @@ pub fn verify_capsule_digest(
     }
     /*
      * No enrolled root admits it either. The vendor root's own refusal is the
-     * one that says why, a STARK refusal with nox_verify's code included.
+     * one that says why, the path or root refusal with its own code.
      */
     Err(first)
 }
