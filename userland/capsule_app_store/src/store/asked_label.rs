@@ -50,6 +50,8 @@ impl Asked {
             Asked::NoTerminal => super::local_start::NO_TERMINAL,
             Asked::TerminalSilent => super::local_start::SILENT,
             Asked::Terminal(status) => super::local_start::said(status),
+            Asked::Checked => b"its files do not pass the check: nothing was enrolled",
+            Asked::Enrol(said) => said.label(),
             Asked::Trust(trust) => super::trust_said::said(trust),
             Asked::Untrust(trust) => super::trust_said::said_untrust(trust),
             Asked::NoTrustedKey => super::trust_said::NO_TRUSTED_KEY,

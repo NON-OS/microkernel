@@ -61,6 +61,11 @@ pub enum Asked {
     Terminal(i32),
     /// The Terminal was asked and did not answer in time.
     TerminalSilent,
+    /// An app from another machine whose files the Terminal refused; the
+    /// sentence of the check is `State::refusal`.
+    Checked,
+    /// The enrol of an app from another machine (release_start.rs).
+    Enrol(super::release_start::EnrolSaid),
     /// The shell was asked to raise the prompt that trusts a developer key.
     Trust(super::trust_said::Trust),
     /// The shell was asked to raise the prompt that stops trusting a key.

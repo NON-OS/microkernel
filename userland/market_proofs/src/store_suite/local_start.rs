@@ -20,7 +20,7 @@
 //! the request awaited is read.
 
 use nonos_market_proto::{BondCode, Readiness};
-use nonos_terminal_start::{answer, Status};
+use nonos_terminal_start::{answer, refused, Reply, Status};
 
 use super::fixture::listing;
 use crate::store::listing::Listing;
@@ -65,13 +65,18 @@ fn every_other_listing_keeps_what_enter_did() {
 fn only_the_answer_to_the_request_awaited_is_read() {
     let p = Pending { seq: 7, terminal: 40, sent_ms: 0 };
     let started = answer(7, Status::Started);
-    assert_eq!(heard(Some(p), 40, &started), Some(0));
+    assert_eq!(heard(Some(p), 40, &started), Some(Reply::Started(0)));
     assert_eq!(heard(Some(p), 41, &started), None, "a stray sender");
     assert_eq!(heard(Some(p), 40, &answer(8, Status::Started)), None, "another seq");
     assert_eq!(heard(None, 40, &started), None, "nothing awaited");
     assert_eq!(heard(Some(p), 40, &started[..11]), None, "cut short");
     assert_eq!(heard(Some(p), 40, b"stray frame"), None);
-    assert_eq!(heard(Some(p), 40, &answer(7, Status::Busy)), Some(Status::Busy as i32));
+    let busy = Some(Reply::Started(Status::Busy as i32));
+    assert_eq!(heard(Some(p), 40, &answer(7, Status::Busy)), busy);
+    let no = refused(7, "The package is not the one the release names.");
+    let said = &b"The package is not the one the release names."[..];
+    assert_eq!(heard(Some(p), 40, &no), Some(Reply::Refused(said)));
+    assert_eq!(heard(Some(p), 41, &no), None, "a refusal from a stray sender");
 }
 
 #[test]

@@ -17,7 +17,7 @@
 //! ask for.
 
 use nonos_terminal_start::{
-    answer, parse_answer, parse_request, request, valid, Status, NAME_MAX, OP_START,
+    answer, parse_reply, parse_request, request, valid, Reply, Status, NAME_MAX, OP_START,
 };
 
 #[test]
@@ -59,11 +59,11 @@ fn only_a_folder_name_is_asked_for() {
 #[test]
 fn an_answer_reads_back_for_its_request_only() {
     for s in [Status::Started, Status::NotInstalled, Status::Busy, Status::Invalid] {
-        assert_eq!(parse_answer(&answer(3, s), 3), Some(s as i32));
-        assert_eq!(parse_answer(&answer(3, s), 4), None);
+        assert_eq!(parse_reply(&answer(3, s), 3), Some(Reply::Started(s as i32)));
+        assert_eq!(parse_reply(&answer(3, s), 4), None);
     }
-    assert_eq!(parse_answer(&answer(3, Status::Started)[..11], 3), None);
-    assert_eq!(parse_answer(&request(3, b"a").unwrap(), 3), None);
+    assert_eq!(parse_reply(&answer(3, Status::Started)[..11], 3), None);
+    assert_eq!(parse_reply(&request(3, b"a").unwrap(), 3), None);
 }
 
 #[test]

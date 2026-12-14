@@ -66,6 +66,8 @@ pub mod vouched;
 /* Which listings Enter starts through the Terminal, and its answers. */
 #[path = "../../../capsule_app_store/src/store/local_start.rs"]
 pub mod local_start;
+#[path = "../../../capsule_app_store/src/store/release_start.rs"]
+pub mod release_start;
 /* Which listings Enter asks the shell to trust, the body, and its answers. */
 #[path = "../../../capsule_app_store/src/store/trust_ask.rs"]
 pub mod trust_ask;
