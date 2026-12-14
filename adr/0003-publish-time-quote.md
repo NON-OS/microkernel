@@ -1,6 +1,6 @@
 # ADR 0003: a quote made at publish time, so a second machine can check the receipt of an app
 
-**Status:** proposed, 2026-12-11, for review as a change to the trust path (attestation, the TPM, the local start form and the consent call). None of it is built: this record and its four pages change no code.
+**Status:** accepted, 2026-12-14, with the answers to its open questions under [Answers](#answers). Proposed 2026-12-11 as a change to the trust path (attestation, the TPM, the local start form and the consent call). A unit is built when its commit lands; until then every sentence marked "proposed" still describes code that does not exist.
 
 How to read it. A sentence about the tree as it stands cites the file and line it rests on. A sentence marked "proposed", or under a heading that says so, describes code that does not exist. A statement about TPM behaviour that comes from the TPM 2.0 library specification says so, and the plan names the test that holds it on a software TPM.
 
@@ -89,6 +89,17 @@ The tree has a route to a hardware root that names no machine: the anonymous dev
 4. **A machine without a TPM.** Proposed: it lists for itself only, as today, and says so.
 5. **The exit status of the run.** Proposed: admission and a start are enough; a status is not part of the statement, since an app that serves does not exit.
 6. **`tests/frozen.rs` of `nonos_receipt`** pins a hash of `receipt_chain.toml`; the pin now covers the `[recipe]` table, which landed after it and moves no byte of a link; the format line of link 7 changes that file again.
+
+## Answers
+
+The six open questions, answered when the record was accepted:
+
+1. **The NRC version stays 1.** Link 7 holds a machine document of version 6 or a publish document of version 1, told apart by the first eight bytes. No byte of links 1 to 6 changes, and a reader that knows only the machine document refuses a publish document at `document`, as it refuses an empty link today.
+2. **The quote stays, and the strip says what the clock shows.** The quote is what signs PCR 8 and 9 in a TPM structure and what a later certificate of the publish key would rest on; the alternative without it gives machine B no PCR values at all. The line on the strip that approves a publish with a quote also says that apps published from this machine while it stays powered on can be linked by the TPM clock, so the person decides with the limit in front of them ([privacy](0003-publish-time-quote-privacy.md), limit 3).
+3. **PCR 8 and PCR 9 are shown, not compared,** until machine B holds a signed list of releases to compare them with.
+4. **A machine without a TPM lists for itself only,** as today, and the Terminal says so.
+5. **The exit status is not part of the statement.** Admission and a start are what is quoted.
+6. **`tests/frozen.rs`** pins the table with its `[recipe]` table; the format line of link 7 moves it again, in unit 4.
 
 ## Consequences
 
