@@ -9,6 +9,7 @@
 #ifndef NONOS_SPAWN_H
 #define NONOS_SPAWN_H
 
+#include <stdint.h>
 #include <sys/types.h>
 
 enum { NONOS_SPAWN_CLOSE = 1, NONOS_SPAWN_DUP2, NONOS_SPAWN_OPEN,
@@ -25,6 +26,12 @@ struct nonos_spawn_action {
 int __nonos_spawn(pid_t *res, const char *path, int search,
                   const struct nonos_spawn_action *acts, int nacts, int attr_flags,
                   char *const argv[], char *const envp[]);
+
+/* spawn_form.c: the program at base (no ".elf") asked of MkProcSpawn in its
+ * form, with root the working directory of the child and the start blob;
+ * the pid, or the negative errno posix_spawn returns. *routes reads 0 when
+ * a kernel without the stdio routes took the signed form without them. */
+long __nonos_spawn_send(const char *base, const char *root, uint32_t *routes, const char *blob, size_t blen);
 
 /* wait4's part: copy or drop a child's output (1 if this child's is drained
  * here), and forget a reaped child. */

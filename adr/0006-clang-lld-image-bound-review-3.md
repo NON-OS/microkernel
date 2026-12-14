@@ -42,8 +42,8 @@ namespace, since `capsule_js` and `capsule_libc_test` ask for it
 it is taken only from a namespace with a tool tree.
 
 **N3, minor: the booted steps cannot see their errnos.** Holds
-([`spawn.c:368`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L368 "EINVAL"),
-[`spawn.c:373`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L373 "ENOEXEC")).
+([`spawn_form.c:114`](../userland/nonos_musl/overlay/src/nonos/spawn_form.c#L114 "EINVAL"),
+[`spawn_form.c:119`](../userland/nonos_musl/overlay/src/nonos/spawn_form.c#L119 "ENOEXEC")).
 Response: no resend of a tool-form request, with a `reverts.py` entry;
 each step states its errno (routes page).
 

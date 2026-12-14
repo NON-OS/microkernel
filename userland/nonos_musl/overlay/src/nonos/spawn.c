@@ -10,7 +10,9 @@
  * posix_spawnp by a bare name looked up under /capsules. Its four signed
  * files (.elf, .nonos_id_cert.bin, .manifest.bin, .zk_trailer.bin) are read
  * and handed to the kernel, which verifies them as any capsule load and
- * bounds the child inside the capabilities of this process. Spawning needs
+ * bounds the child inside the capabilities of this process; a program with
+ * no certificate goes in the tool form from a rooted process alone
+ * (spawn_form.c). Spawning needs
  * ProcessSpawn; a process without it gets EPERM and never makes the call,
  * since the kernel ends a capsule that calls outside its manifest.
  *
@@ -131,31 +133,6 @@ static long sys(long n, long a, long b, long c, long d)
 {
 	int handled;
 	return __nonos_file_syscall(n, a, b, c, d, 0, 0, &handled);
-}
-
-/* A whole store file into memory; 0 or an errno. */
-static int read_all(const char *path, unsigned char **out, uint32_t *len)
-{
-	long fd = sys(SYS_openat, AT_FDCWD, (long)path, O_RDONLY | O_CLOEXEC, 0);
-	if (fd < 0) return -fd;
-	struct stat st;
-	long rc = sys(SYS_fstat, fd, (long)&st, 0, 0);
-	if (rc < 0 || st.st_size > UINT32_MAX || st.st_size <= 0) {
-		sys(SYS_close, fd, 0, 0, 0);
-		return rc < 0 ? -rc : st.st_size <= 0 ? ENOEXEC : E2BIG;
-	}
-	unsigned char *buf = malloc(st.st_size);
-	if (!buf) { sys(SYS_close, fd, 0, 0, 0); return ENOMEM; }
-	size_t got = 0;
-	while (got < (size_t)st.st_size) {
-		long r = sys(SYS_read, fd, (long)(buf + got), st.st_size - got, 0);
-		if (r <= 0) { free(buf); sys(SYS_close, fd, 0, 0, 0); return r < 0 ? -r : EIO; }
-		got += r;
-	}
-	sys(SYS_close, fd, 0, 0, 0);
-	*out = buf;
-	*len = got;
-	return 0;
 }
 
 /* ------------------------------------------------- the child streams */
@@ -289,11 +266,6 @@ static int start_blob(char *blob, size_t *len, const char *cwd, char *const argv
 
 /* ------------------------------------------------------------- spawning */
 
-struct spawn_request {
-	uint64_t elf_ptr, cert_ptr, manifest_ptr, trailer_ptr, requested_caps, args_ptr;
-	uint32_t elf_len, cert_len, manifest_len, trailer_len, args_len, reserved;
-};
-
 static int program_base(const char *path, int search, char base[NONOS_PATH_MAX + 1])
 {
 	char named[NONOS_PATH_MAX + 1];
@@ -313,11 +285,8 @@ hidden int __nonos_spawn(pid_t *res, const char *path, int search,
                          const struct nonos_spawn_action *acts, int nacts, int attr_flags,
                          char *const argv[], char *const envp[])
 {
-	static const char *const ext[4] = { ".elf", ".nonos_id_cert.bin", ".manifest.bin", ".zk_trailer.bin" };
-	unsigned char *file[4] = { 0 };
-	uint32_t flen[4] = { 0 };
 	struct model m = { 0 };
-	char base[NONOS_PATH_MAX + 1], name[NONOS_PATH_MAX + 32];
+	char base[NONOS_PATH_MAX + 1];
 	int rc;
 
 	/* No process groups, sessions or scheduling classes to put a child in;
@@ -352,36 +321,18 @@ hidden int __nonos_spawn(pid_t *res, const char *path, int search,
 	char blob[START_MAX];
 	size_t blen;
 	if ((rc = start_blob(blob, &blen, m.cwd, argv, envp ? envp : __environ))) { model_free(&m); return rc; }
-	for (int i = 0; i < 4 && !rc; i++) {
-		snprintf(name, sizeof name, "%s%s", base, ext[i]);
-		rc = read_all(name, &file[i], &flen[i]);
+	long pid = __nonos_spawn_send(base, m.cwd, &routes, blob, blen);
+	if (pid < 0) {
+		rc = -pid;
+	} else {
+		if (in && in->kind == K_PIPE_R) __nonos_pipe_to_child(in->pipe, pid);
+		else if (!(routes & IN_PARENT))
+			__nonos_trap(MK_PROC_INPUT, pid, 0, 0, 0, 0, 0);    /* end of input at once */
+		if (out && out->kind == K_PIPE_W) __nonos_pipe_from_child(out->pipe, pid);
+		/* With a route, the kernel takes the output where it goes. */
+		kid_add(pid, routes ? DRAIN_NONE : drain);
+		if (res) *res = pid;
 	}
-	if (!rc) {
-		struct spawn_request req = {
-			.elf_ptr = (uintptr_t)file[0], .cert_ptr = (uintptr_t)file[1],
-			.manifest_ptr = (uintptr_t)file[2], .trailer_ptr = (uintptr_t)file[3],
-			.requested_caps = 0, .args_ptr = (uintptr_t)blob,
-			.elf_len = flen[0], .cert_len = flen[1], .manifest_len = flen[2],
-			.trailer_len = flen[3], .args_len = blen, .reserved = routes,
-		};
-		long pid = __nonos_trap(MK_PROC_SPAWN, (long)&req, 0, 0, 0, 0, 0);
-		if (pid == -EINVAL && routes) {
-			/* A kernel without the routes: spawn without them. */
-			req.reserved = routes = 0;
-			pid = __nonos_trap(MK_PROC_SPAWN, (long)&req, 0, 0, 0, 0, 0);
-		}
-		if (pid < 0) rc = pid == -EACCES ? ENOEXEC : -pid;   /* EACCES: the files did not verify */
-		else {
-			if (in && in->kind == K_PIPE_R) __nonos_pipe_to_child(in->pipe, pid);
-			else if (!(routes & IN_PARENT))
-				__nonos_trap(MK_PROC_INPUT, pid, 0, 0, 0, 0, 0);    /* end of input at once */
-			if (out && out->kind == K_PIPE_W) __nonos_pipe_from_child(out->pipe, pid);
-			/* With a route, the kernel takes the output where it goes. */
-			kid_add(pid, routes ? DRAIN_NONE : drain);
-			if (res) *res = pid;
-		}
-	}
-	for (int i = 0; i < 4; i++) free(file[i]);
 	model_free(&m);
 	return rc;
 }

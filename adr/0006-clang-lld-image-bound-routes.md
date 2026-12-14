@@ -103,9 +103,9 @@ one chain behind the one capability check of every call
 ## What each booted step records (condition 5)
 
 `posix_spawn` maps a kernel EACCES to ENOEXEC
-([`spawn.c:373`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L373 "ENOEXEC"))
+([`spawn_form.c:119`](../userland/nonos_musl/overlay/src/nonos/spawn_form.c#L119 "ENOEXEC"))
 and resends a request with routes and no routes on EINVAL
-([`spawn.c:368`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L368 "EINVAL")),
+([`spawn_form.c:114`](../userland/nonos_musl/overlay/src/nonos/spawn_form.c#L114 "EINVAL")),
 which would strip `TOOL_FORM`. The C library never resends a tool-form
 request, with a `reverts.py` entry, caught by `userland/nonos_musl/test/fake`,
 that restores the resend. The EACCES to ENOEXEC mapping stays. So `run.root` records EINVAL; `run.line`, with the local

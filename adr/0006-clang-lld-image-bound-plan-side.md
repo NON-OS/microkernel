@@ -47,7 +47,7 @@ there, as the plan asks of a unit that meets one.
   `posix_spawn` or to the `Command` of Rust std, nor how the library
   learns that its process is a tool. Until it does, the library makes no
   tool-form request, so the resend it must never make
-  ([`spawn.c:368`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L368 "EINVAL"))
+  ([`spawn_form.c:114`](../userland/nonos_musl/overlay/src/nonos/spawn_form.c#L114 "EINVAL"))
   cannot occur, and the fake case and its `reverts.py` entry wait with it.
 - **The entry `cc-test mark`.** cc-test is held native: no object of it
   traps by itself

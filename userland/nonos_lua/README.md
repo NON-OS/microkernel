@@ -143,7 +143,7 @@ A program a shell starts has PATH, and `files.lua` asserts at its line 10
 that PATH is a string. With no PATH set, `lua-test` sets it to `/capsules`
 (`suite/shell_path.h`), the one directory the C library searches for a
 program named without a slash
-([`userland/nonos_musl/overlay/src/nonos/spawn.c:302`](../nonos_musl/overlay/src/nonos/spawn.c#L302 "/capsules/"));
+([`userland/nonos_musl/overlay/src/nonos/spawn.c:274`](../nonos_musl/overlay/src/nonos/spawn.c#L274 "/capsules/"));
 a PATH that is set is kept.
 `cases.txt` lists the 28 files `all.lua` runs in that mode and the two it
 names and does not run (`main.lua`, `big.lua`); `build.sh` refuses a list

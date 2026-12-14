@@ -54,7 +54,7 @@ Every call of the C library goes through `__nonos_syscall`, and only the C libra
 |---|---|---|
 | `-shared`, `dlopen` | NONOS has no dynamic loader; both drivers refuse a shared object | [`userland/nonos_musl/nonos-cc.in:11-13`](../../../userland/nonos_musl/nonos-cc.in#L11-L13 "-shared"), [`userland/nonos_libcxx/nonos-c++.in:15-17`](../../../userland/nonos_libcxx/nonos-c++.in#L15-L17 "-shared") |
 | `fork`, `vfork`, `exec` in place | a process starts from signed files; `posix_spawn` with ProcessSpawn starts one | [`userland/nonos_musl/overlay/src/nonos/sys.c:727-732`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L727-L732 "SYS_execve") |
-| `popen`, `system` | they start `/bin/sh`, which only a development image carries, and need ProcessSpawn | [`userland/nonos_musl/overlay/src/nonos/spawn.c:327`](../../../userland/nonos_musl/overlay/src/nonos/spawn.c#L327 "CAP_PROCESS_SPAWN") |
+| `popen`, `system` | they start `/bin/sh`, which only a development image carries, and need ProcessSpawn | [`userland/nonos_musl/overlay/src/nonos/spawn.c:296`](../../../userland/nonos_musl/overlay/src/nonos/spawn.c#L296 "CAP_PROCESS_SPAWN") |
 | IPv6, raw and Unix-domain named sockets | IPv4 TCP and UDP, and `socketpair`, only | [`userland/nonos_musl/overlay/src/nonos/sock.c:334-335`](../../../userland/nonos_musl/overlay/src/nonos/sock.c#L334-L335 "EAFNOSUPPORT") |
 | memory both writable and executable | the kernel refuses it, so no JIT | [`userland/nonos_musl/overlay/src/nonos/map.c:35`](../../../userland/nonos_musl/overlay/src/nonos/map.c#L35 "WX(prot)") |
 

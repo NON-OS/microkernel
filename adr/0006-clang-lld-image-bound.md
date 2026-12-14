@@ -41,7 +41,7 @@ for LTO and is expected over it too.
 **Starting what was built.** A program clang and ld.lld link on NONOS has
 no signature. The C library starts a program only for a caller holding
 ProcessSpawn
-([`spawn.c:327`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L327 "CAP_PROCESS_SPAWN"));
+([`spawn.c:296`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L296 "CAP_PROCESS_SPAWN"));
 no file is executable by path
 ([`fd.c:1746`](../userland/nonos_musl/overlay/src/nonos/fd.c#L1746 "do_access")).
 A build of this machine starts only through the local form, with a tag of

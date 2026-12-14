@@ -16,7 +16,7 @@ cc-test is held native
 the library shows no NONOS call to a program
 ([`nonos.h:8`](../userland/nonos_musl/overlay/src/nonos/nonos.h#L8 "Nothing here is visible")),
 `posix_spawn` makes no request without ProcessSpawn
-([`spawn.c:327`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L327 "MK_CAP_CHECK")),
+([`spawn.c:296`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L296 "MK_CAP_CHECK")),
 and the library makes no `MkLocalSign` at all. The trap is inline
 ([`userland/nonos_musl/overlay/src/nonos/nonos.h:57`](../userland/nonos_musl/overlay/src/nonos/nonos.h#L57 "static inline")),
 so a function that uses it traps itself, and the check takes such a
@@ -69,7 +69,7 @@ No new capability: the kernel is the boundary, not the native rule. Any
 process can trap, and the kernel answers by the declared word
 ([`dispatch.rs:61`](../src/syscall/contract/dispatch.rs#L61 "end_if_undeclared"))
 and the start rule. `MkLocalSign` is made today by Rust std
-([`local_spawn.rs:63`](../toolchain/nonos-std/sys/pal/nonos/local_spawn.rs#L63 "tag")),
+([`local_spawn.rs:77`](../toolchain/nonos-std/sys/pal/nonos/local_spawn.rs#L77 "tag")),
 the tool form by any trap, refused to every caller until unit 8
 ([`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L73 "refused"), now the release answer).
 The probe holds no bit; its arguments start and mint nothing: a four-byte

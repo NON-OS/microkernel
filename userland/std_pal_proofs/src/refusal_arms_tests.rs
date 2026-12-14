@@ -60,6 +60,7 @@ fn a_line_covers_every_load_error_its_errno_stands_for() {
 #[test]
 fn a_refused_spawn_returns_the_line_of_its_errno() {
     let spawn = include_str!("../../../toolchain/nonos-std/sys/process/nonos/spawn.rs");
-    let refused = spawn.split("if rc < 0 {").nth(1).and_then(|rest| rest.split('}').next());
-    assert_eq!(refused.map(str::trim), Some("return Err(errno(rc, refusal::reason(rc)));"));
+    let asked = spawn.split("let pid = form::ask(").nth(1).and_then(|rest| rest.split(".map_err(").nth(1));
+    let refused = asked.and_then(|rest| rest.split(")?;").next());
+    assert_eq!(refused, Some("|rc| errno(rc, refusal::reason(rc))"));
 }
