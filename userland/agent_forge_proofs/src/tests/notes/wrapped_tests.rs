@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A server attribute a handler reads that the attempt sets on `self` in
-//! a wrapper class of its own is told that the set never reaches the
-//! server; a set on a server class, or on the server itself, says
-//! nothing.
+//! a wrapper class of its own, or on a name bound to the class of the
+//! handler, is told that the set never reaches the server; a set on a
+//! server class, or on the server itself, says nothing.
 
 use agent_forge::forge::{red, Applied};
 use agent_forge::tree::Change;
@@ -57,4 +57,35 @@ fn a_set_on_a_server_class_or_on_the_server_says_nothing() {
         assert!(!told(&text).contains("reads `note"), "{text}");
     }
     assert!(told(&other).contains("no line the attempt wrote sets next_id"), "{other}");
+}
+
+/// What 45-message-board wrote in attempt four, cut down: the handler class
+/// bound to the name server, and the store set on it.
+const ALIAS: &str = "class MessageHandler(http.server.BaseHTTPRequestHandler):\n    \
+    def do_GET(self):\n        rows = [m for m in self.server.messages]\n\n\
+    def start_server(port=0):\n    server = MessageHandler\n    server.messages = []\n    \
+    httpd = socketserver.TCPServer((\"\", port), server)\n";
+
+#[test]
+fn a_set_on_a_name_bound_to_the_handler_class_is_told_it_never_reaches_the_server() {
+    let report = "  File \"/tmp/wt/src/board/server.py\", line 3, in do_GET\n    \
+        rows = [m for m in self.server.messages]\n\
+        AttributeError: 'TCPServer' object has no attribute 'messages'\n";
+    let file = |t: &str| Change {
+        path: "src/board/server.py".into(),
+        before: None,
+        after: Some(t.as_bytes().to_vec()),
+    };
+    let told = |c: Change| red(&[c], &Applied::default(), "", report, None);
+    let change = file(ALIAS);
+    let said = "src/board/server.py, line 3, reads `rows = [m for m in self.server.messages]`, \
+        and the attempt sets server.messages, and server is MessageHandler, the class of the \
+        handler, not the server socketserver made, which self.server is. Set httpd.messages \
+        = ... on what the server call returns, once it is made, before it serves.";
+    assert!(told(change.clone()).contains(said), "{}", told(change));
+    let served = ALIAS.replace("(http.server.BaseHTTPRequestHandler)", "(HTTPServer)");
+    let made = ALIAS.replace("server = MessageHandler", "server = made()");
+    for text in [served, made] {
+        assert!(!told(file(&text)).contains("reads `rows"), "{text}");
+    }
 }
