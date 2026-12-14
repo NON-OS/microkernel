@@ -28,6 +28,8 @@ fn all() -> Vec<Refused> {
         Refused::ReceiptHash,
         Refused::ReceiptStep { link: Link::Proofs, field: "sorry_count", why: Why::OutOfRange(1) },
         Refused::ReceiptOtherElf,
+        Refused::ReceiptOtherTrailer,
+        Refused::ReceiptOtherPublisher,
         Refused::Capabilities,
         Refused::NoRootNamed,
         Refused::NotAppSlot,
@@ -54,5 +56,5 @@ fn each_refusal_has_its_own_plain_sentence() {
 #[test]
 fn the_steps_run_in_order() {
     let steps: Vec<u8> = all().iter().map(Refused::step).collect();
-    assert_eq!(steps, [1, 2, 3, 3, 4, 4, 5, 5, 5, 5]);
+    assert_eq!(steps, [1, 2, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5]);
 }

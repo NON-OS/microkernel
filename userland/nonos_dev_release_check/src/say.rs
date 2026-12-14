@@ -37,6 +37,10 @@ pub fn sentence(r: &Refused) -> String {
             )
         }
         Refused::ReceiptOtherElf => "The build receipt is for another program.",
+        Refused::ReceiptOtherTrailer => "The build receipt was admitted with another proof trailer.",
+        Refused::ReceiptOtherPublisher => {
+            "The build receipt was not quoted at publish for this publisher."
+        }
         Refused::Capabilities => "The release asks for capabilities no app manifest names.",
         Refused::NoRootNamed => "The release names no developer root.",
         Refused::NotAppSlot => "The proof trailer is not the one an app build writes.",
