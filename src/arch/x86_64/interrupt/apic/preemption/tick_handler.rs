@@ -35,5 +35,9 @@ pub(super) fn timer_tick(_irq: u8) {
     // busy CPL=3 capsule owns the core forever. Acking before the reschedule
     // also keeps the timer ticking while a switch runs another task.
     crate::arch::x86_64::interrupt::apic::send_eoi();
+    // No frame reaches this handler, so where the tick landed is not known:
+    // taken as the kernel, so the tick never switches away (switch_if_due)
+    // on an origin a tick before left behind.
+    crate::process::accounting::set_tick_origin(false);
     crate::interrupts::timer::on_timer_fire();
 }

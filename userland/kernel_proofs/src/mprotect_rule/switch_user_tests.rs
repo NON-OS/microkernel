@@ -24,6 +24,9 @@ use std::path::Path;
 
 const TICK: &str = include_str!("../../../../src/interrupts/timer/tick.rs");
 const TRAMPOLINE: &str = include_str!("../../../../src/interrupts/isr/timer_trampoline/handler.rs");
+const IDT: &str = include_str!("../../../../src/interrupts/idt/table_irqs.rs");
+const LAPIC: &str =
+    include_str!("../../../../src/arch/x86_64/interrupt/apic/preemption/tick_handler.rs");
 const EL0: &str = include_str!("../../../../src/arch/aarch64/exceptions/handlers/el0_return.rs");
 const IRQ: &str = include_str!("../../../../src/arch/aarch64/exceptions/handlers/irq.rs");
 const ARM_TICK: &str = include_str!("../../../../src/arch/aarch64/timer/preemption/handler.rs");
@@ -49,6 +52,14 @@ fn x86_64_switches_at_a_tick_only_from_user_mode() {
     assert_eq!(TICK.matches("contract::switch(").count(), 1, "one switch, in switch_if_due");
     let set = at(TRAMPOLINE, "crate::process::accounting::set_tick_origin(from_user);");
     assert!(set < at(TRAMPOLINE, "timer::on_timer_fire();"), "the origin is set before the tick");
+    // The timer vector goes to that trampoline; the LAPIC handler of the
+    // IRQ table, which sees no frame, takes every tick as the kernel.
+    assert!(IDT.contains(
+        "idt[vectors::VECTOR_TIMER as usize]\n            \
+         .set_handler_addr(addr(isr::timer_trampoline as *const ()));"
+    ));
+    let kernel = at(LAPIC, "crate::process::accounting::set_tick_origin(false);");
+    assert!(kernel < at(LAPIC, "crate::interrupts::timer::on_timer_fire();"));
 }
 
 #[test]
