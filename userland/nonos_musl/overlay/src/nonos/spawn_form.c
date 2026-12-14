@@ -15,12 +15,12 @@
  * an empty buffer answers 0 for not rooted and ERANGE for rooted; any other
  * answer is the errno of the start, with no request made. MkFileRoot needs
  * IPC, so without it nothing is asked. Not rooted, the ENOENT of the
- * certificate stays the answer. The tool form carries <base>.elf, else the
- * file at the path, the working directory of the child as the root in the
- * manifest field, the bits of the local ceiling held as the caps, and
- * TOOL_FORM beside the routes. It is asked once: its refusal is returned as
- * the kernel gives it, and a request without the routes would clear the
- * form bit too and ask the copy form.
+ * certificate stays the answer, as any other read error of it does always.
+ * The tool form carries <base>.elf, else the file at the path, the working
+ * directory of the child as the root in the manifest field, the bits of the
+ * local ceiling held as the caps, and TOOL_FORM beside the routes. Asked
+ * once, its refusal is returned as the kernel gives it: a request without
+ * the routes would clear the form bit too and ask the copy form.
  */
 #include <errno.h>
 #include <fcntl.h>
@@ -99,7 +99,7 @@ hidden long __nonos_spawn_send(const char *base, const char *root, uint32_t *rou
 		tool = 1;
 		if (r < 0) rc = -r;
 		else if ((rc = read_all(base, ".elf", &f[0], &n[0])) == ENOENT) rc = read_all(base, "", &f[0], &n[0]);
-		for (int b = 0; b < 64; b++)
+		for (int b = 0; r > 0 && b < 64; b++)
 			if ((LOCAL_CEILING >> b & 1) && __nonos_trap(MK_CAP_CHECK, __nonos_pid, 1L << b, 0, 0, 0, 0) == 1)
 				req.requested_caps |= 1ULL << b;
 		req.reserved |= TOOL_FORM;

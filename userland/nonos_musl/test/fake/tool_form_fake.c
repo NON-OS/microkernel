@@ -20,6 +20,8 @@ struct tool_kernel k;
 static long cap_check(long a, long b)
 {
 	if (b == IPC_BIT && k.ipc) return k.ipc;
+	if (b != IPC_BIT) k.checks++;
+	if (k.odd & b) return -EPERM;
 	return a == (long)__nonos_pid && (k.held & b) == (unsigned long)b;
 }
 
@@ -48,8 +50,9 @@ int tool_put(const char *path)
 int tool_run(const char *path, unsigned long held, long root, long answer)
 {
 	long ipc = k.ipc;
+	unsigned long odd = k.odd;
 	memset(&k, 0, sizeof k);
-	k.on = 1, k.held = held, k.ipc = ipc, k.root = root, k.answer = answer;
+	k.on = 1, k.held = held, k.ipc = ipc, k.odd = odd, k.root = root, k.answer = answer;
 	fake_spawn_cap = 1;
 	if (tool_put("/run/tool/cc.elf") || tool_put("/run/tool/bare") || tool_put("/run/child/0/in.c")
 	    || fs(SYS_chdir, (long)"/run", 0, 0, 0)) return -1;
@@ -57,6 +60,6 @@ int tool_run(const char *path, unsigned long held, long root, long answer)
 	char *argv[] = { "cc", 0 }, *envp[] = { 0 };
 	struct nonos_spawn_action into[] = { { NONOS_SPAWN_CHDIR, 0, 0, 0, 0, "child/0" } };
 	int rc = __nonos_spawn(&pid, path, 0, into, 1, 0, argv, envp);
-	k.on = 0, k.ipc = 0;
+	k.on = 0, k.ipc = 0, k.odd = 0;
 	return rc;
 }
