@@ -16,6 +16,7 @@
 //! The shared state of the crew: the job in flight, the round, whether
 //! the job is open, who is inside it, and how many threads sleep.
 
+use super::crew_tally::Tally;
 use core::cell::UnsafeCell;
 use core::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 
@@ -70,6 +71,7 @@ pub struct Crew<P: Park> {
     pub(super) busy: AtomicBool,
     pub(super) asleep: AtomicU32,
     pub(super) job: UnsafeCell<Option<Job>>,
+    pub(super) tally: Tally,
 }
 
 // SAFETY: `job` is written only by the poster while it is closed (`open`
@@ -97,6 +99,7 @@ impl<P: Park> Crew<P> {
             busy: AtomicBool::new(false),
             asleep: AtomicU32::new(0),
             job: UnsafeCell::new(None),
+            tally: Tally::new(),
         }
     }
 

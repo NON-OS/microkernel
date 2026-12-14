@@ -71,6 +71,12 @@ pub fn hire() -> u32 {
     CREW.hands()
 }
 
+/// What the crew has done since it was hired.
+#[cfg(feature = "gate")]
+pub fn counts() -> tide_engine::pool::Counts {
+    CREW.counts()
+}
+
 /// The pool of the engine: the crew, with this thread taking chunks too.
 pub struct Hands;
 

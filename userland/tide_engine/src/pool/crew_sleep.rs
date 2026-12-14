@@ -20,12 +20,14 @@
 //! worker awake and polling.
 
 use super::crew_state::{settle, Crew, Park};
+use super::crew_tally::Tally;
 use core::sync::atomic::{fence, AtomicU32, Ordering};
 
 impl<P: Park> Crew<P> {
     /// Parks on `word` while it holds `seen`, counted asleep meanwhile.
     pub(super) fn nap(&self, word: &AtomicU32, seen: u32) {
         self.asleep.fetch_add(1, Ordering::SeqCst);
+        Tally::add(&self.tally.naps, 1);
         // Paired with the fence of `rouse`: either the waker sees this
         // sleeper, or the host reads the word after it moved and returns.
         fence(Ordering::SeqCst);
@@ -38,6 +40,7 @@ impl<P: Park> Crew<P> {
     pub(super) fn rouse(&self, word: &AtomicU32) {
         fence(Ordering::SeqCst);
         if self.asleep.load(Ordering::SeqCst) != 0 {
+            Tally::add(&self.tally.wakes, 1);
             self.park.wake_all(word);
         }
     }
