@@ -58,6 +58,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "attest_publish"
+path = "fuzz_targets/attest_publish.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "attest_client_policy"
 path = "fuzz_targets/attest_client_policy.rs"
 test = false

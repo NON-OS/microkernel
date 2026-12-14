@@ -28,7 +28,7 @@ pub enum FormatFault {
     Trailing,
     /// A length is over its cap.
     Oversize,
-    /// The magic is not `NONOSATT`.
+    /// The magic is not that of the document read: `NONOSATT` or `NONOSPUB`.
     Magic,
     /// A field holds a value outside its range.
     Value,

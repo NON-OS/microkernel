@@ -58,10 +58,19 @@ def doc(version=5):
     sig = pack(">HH", 0x18, 0x0B) + tpm2b(b"\x33" * 32) + tpm2b(b"\x44" * 32)
     return out + b32(attest()) + b32(sig) + b32(b"\x55" * 64)
 
+def publish(version=1):
+    out = b"NONOSPUB" + pack(">I", version) + b"\x66" * 32 + b"\xa7" * 32 + b"\x08" * 32 + b"\x09" * 32
+    quote = pack(">IH", 0xFF544347, 0x8018) + tpm2b(b"\0\x0b" + b"\x3d" * 32) + tpm2b(b"\x42" * 32)
+    quote += pack(">QIIB", 0x0102030405060708, 7, 2, 1) + pack(">Q", 0x20240101)
+    quote += pack(">IHB", 1, 11, 3) + bytes([0, 3, 0]) + tpm2b(sha(b"pcrs"))
+    sig = pack(">HH", 0x18, 0x0B) + tpm2b(b"\x33" * 32) + tpm2b(b"\x44" * 32)
+    return out + b32(quote) + b32(sig) + b32(b"\x55" * 64)
+
 SEEDS = {
     "attest_doc": [doc(), doc(4), doc(3)],
     "attest_tcg_log": [log(), spec_id(), spec_id(((11, 32),)) + event(4, 1, sha(b"x"))[:-1]],
     "attest_quote": [attest(), attest(b"")],
+    "attest_publish": [publish(), publish(2)],
 }
 
 def main():
