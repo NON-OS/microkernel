@@ -9,15 +9,15 @@ is not booted: every answer below is a host test or a prediction.
 ## Unit 5: the registry entry and its checks
 
 - The entries of cc-test and rustc-test
-  ([`lang_tests.rs:98`](../src/userspace/tool_capsules/lang_tests.rs#L98 "SANDBOX_CAPS"),
-  [`lang_tests.rs:109`](../src/userspace/tool_capsules/lang_tests.rs#L109 "SANDBOX_CAPS"))
+  ([`lang_tests.rs:91`](../src/userspace/tool_capsules/lang_tests.rs#L91 "SANDBOX_CAPS"),
+  [`lang_tests.rs:102`](../src/userspace/tool_capsules/lang_tests.rs#L102 "SANDBOX_CAPS"))
   are `SANDBOX_CAPS | serial_debug_cap() | tool_start_caps()`, with
   [`tool_start_caps`](../src/userspace/tool_capsules/start_caps.rs#L17 "tool_start_caps")
   LocalSign and ProcessSpawn under `cfg!(feature = "nonos-dev-attest")` and
   0 otherwise. It lives in `start_caps.rs`, not `spec.rs` as first
   planned: `spec.rs` is at 124 lines. Its module is held to
   `nonos-dev-attest` with one of the two tool features
-  ([`mod.rs:55`](../src/userspace/tool_capsules/mod.rs#L55 "start_caps")),
+  ([`mod.rs:60`](../src/userspace/tool_capsules/mod.rs#L60 "start_caps")),
   so no build compiles it unused. The two bits join
   `CAPSULE_DEV_OPTIONAL_CAPS` of both `Capsule.mk` files
   ([`Capsule.mk:35`](../userland/capsule_cc_test/Capsule.mk#L35 "CAPSULE_DEV_OPTIONAL_CAPS"),
@@ -77,12 +77,12 @@ every route ([release mask](0006-clang-lld-image-bound-plan-release-mask.md)).
   is the pair; `strip(caps, dev)` (line 25) clears it unless `dev`;
   `start_request` (line 34) is `strip` with
   `cfg!(feature = "nonos-dev-attest")`, built in every kernel
-  ([`mod.rs:46`](../src/userspace/tool_capsules/mod.rs#L46 "release_strip")).
+  ([`mod.rs:47`](../src/userspace/tool_capsules/mod.rs#L47 "release_strip")).
   Where `start_caps.rs` is built, a const assert holds its pair equal
   ([`start_caps.rs:24`](../src/userspace/tool_capsules/start_caps.rs#L24 "RELEASE_STRIPPED")).
 - Both spawn requests of the tool tree ask through it: the spawn of a
   registry entry, which `run_named` and the boot run both take
-  ([`spec.rs:111`](../src/userspace/tool_capsules/spec.rs#L111 "start_request")),
+  ([`spec.rs:113`](../src/userspace/tool_capsules/spec.rs#L113 "start_request")),
   and the model fetcher
   ([`src/userspace/tool_capsules/model_fetch/spawn.rs:65`](../src/userspace/tool_capsules/model_fetch/spawn.rs#L65 "start_request")).
   Each MkToolRun bound weighs the same request

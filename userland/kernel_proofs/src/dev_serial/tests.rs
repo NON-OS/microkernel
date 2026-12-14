@@ -39,7 +39,7 @@ fn a_dev_kernel_without_capsule_serial_debug_installs_no_debug_for_a_test_tool()
 
 /// What a development seal and kernel offer tool `name` past the sandbox and
 /// Debug, before the mask of the install words: LocalSign and ProcessSpawn
-/// for cc-test and rustc-test alone. Only a start by a caller keeps them
+/// for the tools of START_TOOLS alone. Only a start by a caller keeps them
 /// (security/local_build/sign_mask.rs).
 fn start(name: &str) -> u64 {
     if START_TOOLS.contains(&name) {
@@ -50,7 +50,7 @@ fn start(name: &str) -> u64 {
 }
 
 #[test]
-fn only_cc_test_and_rustc_test_ask_the_start_bits_and_only_on_a_dev_kernel() {
+fn only_the_start_tools_ask_the_start_bits_and_only_on_a_dev_kernel() {
     for serial in [false, true] {
         let mut asked: Vec<String> = built(true, serial)
             .into_iter()

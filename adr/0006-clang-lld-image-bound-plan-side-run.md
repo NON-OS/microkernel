@@ -56,7 +56,7 @@ decide no verdict.
 
 **The library learns the root. Not trust path. Built.** A tool start gives an
 argument vector and no start header
-([`spec.rs:114`](../src/userspace/tool_capsules/spec.rs#L114 "tool_words")),
+([`spec.rs:116`](../src/userspace/tool_capsules/spec.rs#L116 "tool_words")),
 so the runner has no working directory to learn its root from. The C
 library ([`crt1.c:83`](../userland/nonos_musl/overlay/crt/crt1.c#L83 "cwd="))
 and the Rust std PAL
@@ -83,7 +83,7 @@ so a caller could set the `cwd=` and `env=` of a tool. Both tool start
 paths take their words from
 [`tool_words`](../src/userspace/tool_capsules/tool_argv.rs#L30 "tool_words"):
 `spawn_with_args`, Caller and Kernel
-([`spec.rs:114`](../src/userspace/tool_capsules/spec.rs#L114 "tool_words")),
+([`spec.rs:116`](../src/userspace/tool_capsules/spec.rs#L116 "tool_words")),
 and the model fetcher
 ([`model_fetch/spawn.rs:69`](../src/userspace/tool_capsules/model_fetch/spawn.rs#L69 "tool_words")),
 which drops empty words as before and refuses the blob when the first word

@@ -42,7 +42,7 @@ fn the_request_of_this_build_follows_its_feature() {
 /// libc-test with ProcessSpawn added after its entry, as the development arm
 /// of configure_embedded does (dev_tools.rs), and every other entry with the
 /// pair added: a release start keeps neither; a development start keeps the
-/// pair of cc-test and rustc-test, whose entries ask it.
+/// pair of the tools of START_TOOLS, whose entries ask it.
 #[test]
 fn every_registry_entry_starts_without_the_pair_on_a_release_kernel() {
     for serial in [false, true] {

@@ -24,8 +24,9 @@ and ProcessSpawn (bit 44), for `nonos dev build` and `nonos dev run`, which a
 release terminal never holds (test_terminal_dev_caps.py); and the
 ThreadRedirect of libc-test (bit 50, ADR 0002), which no release image grants
 (scripts/check_thread_redirect_cap.py); and the LocalSign and ProcessSpawn of
-cc-test and rustc-test, which their registry entries ask on a development
-kernel alone (test_cc_test_dev_caps.py, ADR 0006)."""
+cc-test, rustc-test and go-test, which their registry entries ask on a
+development kernel alone (test_cc_test_dev_caps.py, test_go_test_dev_caps.py,
+ADR 0006)."""
 
 import json
 import sys
@@ -44,7 +45,7 @@ THREAD_REDIRECT = 1 << 50
 # Each capsule a development seal grants more, and what.
 DEV_CAPS = {"vfs": DRIVE_PACKAGES, "tide": DRIVE_MODELS, "terminal": LOCAL_SIGN | PROCESS_SPAWN,
             "libc-test": THREAD_REDIRECT, "cc-test": LOCAL_SIGN | PROCESS_SPAWN,
-            "rustc-test": LOCAL_SIGN | PROCESS_SPAWN}
+            "rustc-test": LOCAL_SIGN | PROCESS_SPAWN, "go-test": LOCAL_SIGN | PROCESS_SPAWN}
 
 
 def sealed(development):

@@ -17,9 +17,9 @@
 """List every holder of LocalSign (bit 33) and fail on one more or one fewer
 (ADR 0006, the entry page of the plan). The holders are the three kinds of
 the holder token, each with its spawn site and its Capsule.mk (the install
-role of the Linux personality, the Terminal, spawn_proof), and the two
-registered tools, cc-test and rustc-test, whose entries ask it through
-tool_start_caps. A Capsule.mk, a row of the release or development
+role of the Linux personality, the Terminal, spawn_proof), and the three
+registered tools, cc-test, rustc-test and go-test, whose entries ask it
+through tool_start_caps. A Capsule.mk, a row of the release or development
 catalogue, a file of src/ that names the bit (the enum variant, the const
 LOCAL_SIGN or a shift by 33) or a registry entry past this list fails, as
 does a fourth holder kind. --self-test plants one more of each in a copy.

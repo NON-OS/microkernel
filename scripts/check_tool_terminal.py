@@ -19,8 +19,9 @@ hold page of the plan): tool_parent admits a parent installed with the
 Terminal holder, by spawn site, on the assumption that only a person drives
 the input of a Terminal. This keeps the builds that break the assumption
 apart from the tool features: no make target builds a scripted Terminal
-(agentproof-headless, nonos-autorun-selftest) beside a kernel with
-nonos-capsule-cc-test or nonos-capsule-rustc-test, no committed catalogue
+(agentproof-headless, nonos-autorun-selftest) beside a kernel with the
+feature of a registered tool (cc-test, rustc-test, go-test of
+local_sign_sites.py), no committed catalogue
 builds a scripted Terminal, and tools/nix/config.nix refuses the pair for
 the copy a Gauntlet job writes. The lines handed to a Terminal to run are
 held apart from the tool trees too (tool_terminal_lines.py).
@@ -34,17 +35,18 @@ import tomllib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+from local_sign_sites import TOOLS as REGISTERED  # noqa: E402
 from tool_terminal_lines import handed  # noqa: E402
 
 SCRIPTED = ("agentproof-headless", "nonos-autorun-selftest")
-TOOLS = ("nonos-capsule-cc-test", "nonos-capsule-rustc-test")
+TOOLS = tuple(f"nonos-capsule-{name.removeprefix('tool.')}" for name in REGISTERED)
 SETS = re.compile(r"terminal_CARGO_FEATURES=(\S+)")
 BUILDS = re.compile(r"nonos_kernel_build,[^,]*,([^)\s]+)|--features\s+(\S+)")
 # The config.nix assert, as the Gauntlet copy meets it.
 NIX = ('assert lib.assertMsg (!(lib.any (e: e.slug == "terminal"',
        '[ "agentproof-headless" "nonos-autorun-selftest" ])',
        '(builtins.fromJSON (builtins.readFile (root + "/tools/nix/capsules.json")))',
-       '&& lib.any (f: builtins.elem f enabled) [ "nonos-capsule-cc-test" "nonos-capsule-rustc-test" ]))')
+       '&& lib.any (f: builtins.elem f enabled) [ ' + " ".join(f'"{t}"' for t in TOOLS) + ' ]))')
 
 
 def closure(features: dict, names) -> set:

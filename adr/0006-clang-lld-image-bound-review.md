@@ -36,15 +36,15 @@ Response: form (a), no tag leaves the kernel, and `MkLocalSign` refuses a
 tool ([start](0006-clang-lld-image-bound-start.md)).
 
 **F3, major: the file root was held in the C library alone.** Holds
-([`src/userspace/tool_capsules/spec.rs:119`](../src/userspace/tool_capsules/spec.rs#L119 "spawn_verified"),
+([`src/userspace/tool_capsules/spec.rs:121`](../src/userspace/tool_capsules/spec.rs#L121 "spawn_verified"),
 [`local_build.rs:43`](../src/process/core/local_build.rs#L43 "file_root"),
 [`rules_path.rs:83`](../src/security/local_build/rules_path.rs#L83 "asked")).
 Response: a root per tool, narrowed and set by the kernel, with the tool
 mark, on every start of the tool (routes page).
 
 **F4, major: the manifest bits alone grant nothing.** Holds
-([`lang_tests.rs:98`](../src/userspace/tool_capsules/lang_tests.rs#L98 "SANDBOX_CAPS"),
-[`src/userspace/tool_capsules/spec.rs:86`](../src/userspace/tool_capsules/spec.rs#L86 "SANDBOX_CAPS")).
+([`lang_tests.rs:91`](../src/userspace/tool_capsules/lang_tests.rs#L91 "SANDBOX_CAPS"),
+[`src/userspace/tool_capsules/spec.rs:88`](../src/userspace/tool_capsules/spec.rs#L88 "SANDBOX_CAPS")).
 The dispatch of `MkLocalSign` is at
 [`src/syscall/microkernel/dispatch/process.rs:147`](../src/syscall/microkernel/dispatch/process.rs#L147 "SYS_LOCAL_SIGN"),
 as the review says, behind the router match

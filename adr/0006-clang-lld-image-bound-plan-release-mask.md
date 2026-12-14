@@ -61,7 +61,7 @@ release kernel:
   ProcessSpawn`.
 - With nonos-dev-attest the mask is that of unit 4b, unchanged. Its
   module is `pub(crate)` for it
-  ([`mod.rs:46`](../src/userspace/tool_capsules/mod.rs#L46 "release_strip")).
+  ([`mod.rs:47`](../src/userspace/tool_capsules/mod.rs#L47 "release_strip")).
   kernel_proofs mounts the file once, at its kernel path, under
   `userspace/tool_capsules.rs`, for the mask and the strip tests.
 

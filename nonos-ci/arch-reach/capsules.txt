@@ -14,6 +14,10 @@ userland/capsule_rustc_test aarch64-nonos-user,riscv64-nonos-user
     rustc runs as x86_64-unknown-linux-musl on the x86_64 NONOS C library and libc++ alone
     (userland/nonos_rustc); no aarch64 build of the toolchain, of libc++ or of the C library under
     it is made here.
+userland/capsule_go_test aarch64-nonos-user,riscv64-nonos-user
+    the kernel carries the compile, asm and link images of nonos/amd64 alone by name
+    (src/security/local_build/named_go.rs); build-tools.sh builds the arm64 images too, but no
+    arm64 pack is named here, and the port has no riscv64.
 userland/capsule_cpython riscv64-nonos-user
     CPython is linked against the NONOS C library, musl with its system-call layer replaced
     (userland/nonos_musl), whose overlay carries x86_64 and aarch64. A riscv64 port is that
