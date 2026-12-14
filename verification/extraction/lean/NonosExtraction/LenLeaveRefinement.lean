@@ -7,13 +7,15 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**A leave keeps one member list per table.** After `member::leave`
+**A leave keeps one member list and one owner per table.** After `member::leave`
 (src/capabilities/core/member.rs), as Aeneas extracted it, `SameLen`
 still holds. `leave_len`: a leave that does not close writes one member
-list in place and leaves the tables (`abandon_ok`). `leave_last_len`: the
+list in place and leaves the tables (`abandon_ok`) and the owners
+(`abandon_owners`). `leave_last_len`: the
 last leave closes the group, from the state `leave_last_refines` builds,
 and `close_len` applies there under the premises of `leave_last_refines`.
-With the other `Len` theorems, every writer of `Held` keeps `SameLen`.
+With the other `Len` theorems, every writer of `Held`, `make` included
+(`make_len`), keeps `SameLen`.
 -/
 import NonosExtraction.LenCloseRefinement
 import NonosExtraction.CapCoreLeaveLastRefinement
@@ -27,10 +29,10 @@ theorem leave_len (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.U
     (hl : SameLen h) (hstep : capabilities.core.member.leave h group key tid = ok (false, h')) :
     SameLen h' := by
   rcases leave_shape h h' group key tid S ht false hstep with
-    ⟨-, rfl⟩ | ⟨hg, v2, h1, w, i2, -, hmem, htab, -, -, ⟨-, rfl⟩ | ⟨hb, -⟩⟩
+    ⟨-, rfl⟩ | ⟨hg, v2, h1, w, i2, -, hmem, htab, hown, -, -, ⟨-, rfl⟩ | ⟨hb, -⟩⟩
   · exact hl
   · unfold SameLen lvHeld at *
-    simp only [hmem, htab, alloc.vec.Vec.set, List.length_set]
+    simp only [hmem, htab, hown, alloc.vec.Vec.set, List.length_set]
     exact hl
   · cases hb
 
@@ -82,10 +84,11 @@ theorem leave_last_len (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
       · rw [if_neg (Ne.symm htg)]; exact (hlead htg).2
   obtain ⟨-, -, a3, -, -, -, -, -⟩ :=
     abandon_ok (memHeld h (h.members.set (UScalar.cast .Usize group) v2)) h1 tid S ht ea
-  simp only [memHeld] at a3
+  have a4 := abandon_owners _ _ _ ea
+  simp only [memHeld] at a3 a4
   have hl1 : SameLen (lvHeld h1 w i2 sp) := by
     unfold SameLen lvHeld at *
-    simp only [a3, a1, alloc.vec.Vec.set, List.length_set]
+    simp only [a3, a4, a1, alloc.vec.Vec.set, List.length_set]
     exact hl
   exact close_len P kd (leaveBase base tid.val) (lvHeld h1 w i2 sp) h' group key
     (by show Good P kd h1.tables; rw [a1]; exact G) h64

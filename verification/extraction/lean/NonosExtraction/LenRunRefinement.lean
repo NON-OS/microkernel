@@ -7,9 +7,10 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**The member and table vectors keep one length.** `SameLen`: `Held` has
-one member list per table, the premise `open_member` takes. `Held::new`
-starts both empty (src/capabilities/core/life.rs) and only `open` grows
+**The member, owner and table vectors keep one length.** `SameLen`:
+`Held` has one member list per table, the premise `open_member` takes,
+and one owner per table, which `Held::owned` reads. `Held::new` starts
+all three empty (src/capabilities/core/life.rs) and only `open` grows
 them, together. `join_len`, `open_len` and `run_len` prove that
 `member::join`, `life::open` and `life::run`, as Aeneas extracted them,
 keep it; `run_len` under `Good`, the invariant of the tables every
@@ -24,7 +25,8 @@ open nonos_m_capabilities_core_step
 namespace NonosExtraction.SpaceMember
 open NonosExtraction.CapCoreView
 
-def SameLen (h : Held) : Prop := h.members.val.length = h.tables.val.length
+def SameLen (h : Held) : Prop :=
+  h.members.val.length = h.tables.val.length ∧ h.owners.val.length = h.tables.val.length
 
 theorem join_len (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.U32)
     (S : IpcShape h.ipc) (hl : SameLen h)
@@ -54,12 +56,12 @@ theorem run_len (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (h h' : 
       split at e
       · obtain ⟨⟨_, i1⟩, -, e⟩ := bind_ok_inv e
         obtain ⟨-, rfl⟩ := e
-        exact hl.trans hlen.symm
+        exact ⟨hl.1.trans hlen.symm, hl.2.trans hlen.symm⟩
       · simp only [Result.ok.injEq, Prod.mk.injEq] at e; obtain ⟨-, rfl⟩ := e
-        exact hl.trans hlen.symm
+        exact ⟨hl.1.trans hlen.symm, hl.2.trans hlen.symm⟩
     | Err x =>
       simp only at e; obtain ⟨-, rfl⟩ := e
-      exact hl.trans hlen.symm
+      exact ⟨hl.1.trans hlen.symm, hl.2.trans hlen.symm⟩
   · simp only [Result.ok.injEq, Prod.mk.injEq] at e; obtain ⟨-, rfl⟩ := e; exact hl
 
 theorem vresize_length {α : Type} (c : core.clone.Clone α) (v r : alloc.vec.Vec α) (n : Std.Usize)
@@ -75,25 +77,27 @@ theorem open_len (h h' : Held) (pid : Std.U32) (key : Std.Usize) (mask : Std.U64
   unfold capabilities.core.life.open at hstep
   simp only [lift, bind_tc_ok] at hstep
   obtain ⟨⟨v, v1, v2⟩, ev, hstep⟩ := bind_ok_inv hstep
-  have hv : v2.val.length = v.val.length := by
+  have hv : v2.val.length = v.val.length ∧ v1.val.length = v.val.length := by
     split at ev
     · obtain ⟨n, -, ev⟩ := bind_ok_inv ev
       obtain ⟨v3, e3, ev⟩ := bind_ok_inv ev
-      obtain ⟨_, -, ev⟩ := bind_ok_inv ev
+      obtain ⟨v4, e4, ev⟩ := bind_ok_inv ev
       obtain ⟨v5, e5, ev⟩ := bind_ok_inv ev
-      simp only [Result.ok.injEq, Prod.mk.injEq] at ev; obtain ⟨rfl, -, rfl⟩ := ev
-      rw [vresize_length _ _ _ _ _ e5, vresize_length _ _ _ _ _ e3]
-    · simp only [Result.ok.injEq, Prod.mk.injEq] at ev; obtain ⟨rfl, -, rfl⟩ := ev; exact hl
+      simp only [Result.ok.injEq, Prod.mk.injEq] at ev; obtain ⟨rfl, rfl, rfl⟩ := ev
+      rw [vresize_length _ _ _ _ _ e5, vresize_length _ _ _ _ _ e4, vresize_length _ _ _ _ _ e3]
+      exact ⟨rfl, rfl⟩
+    · simp only [Result.ok.injEq, Prod.mk.injEq] at ev; obtain ⟨rfl, rfl, rfl⟩ := ev; exact hl
   obtain ⟨t0, -, hstep⟩ := bind_ok_inv hstep
   obtain ⟨⟨_, b1⟩, e1, hstep⟩ := bind_ok_inv hstep
-  obtain ⟨⟨_, b2⟩, -, hstep⟩ := bind_ok_inv hstep
+  obtain ⟨⟨_, b2⟩, e2, hstep⟩ := bind_ok_inv hstep
   obtain ⟨⟨_, b3⟩, e3, hstep⟩ := bind_ok_inv hstep
   obtain ⟨i2, -, hstep⟩ := bind_ok_inv hstep
   obtain ⟨⟨_, b4⟩, -, hstep⟩ := bind_ok_inv hstep
   obtain ⟨w, -, hstep⟩ := bind_ok_inv hstep
   obtain ⟨q, -, hstep⟩ := bind_ok_inv hstep
-  simp only [alloc.vec.Vec.index_mut_slice_index] at e1 e3
+  simp only [alloc.vec.Vec.index_mut_slice_index] at e1 e2 e3
   obtain ⟨-, rfl⟩ := imu_ok_inv e1
+  obtain ⟨-, rfl⟩ := imu_ok_inv e2
   obtain ⟨-, rfl⟩ := imu_ok_inv e3
   injection hstep with hstep; subst hstep
   unfold SameLen
