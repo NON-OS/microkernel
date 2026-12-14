@@ -25,6 +25,12 @@
 //! | 61 DEV_PUBLISH | proposal length u32, proposal | status EINPROGRESS: ticket u64 |
 //! | 62 DEV_PUBLISH_DONE | ticket u64 | EINPROGRESS: ticket; 0: index length u32, sealed index |
 //! | 63 DEV_PUBLISH_WITHDRAW | ticket u64 | none |
+//! | 64 DEV_QUOTE | app name length u32, app name, caps u64, receipt length u32, receipt, trailer length u32, trailer | BLAKE3 of the receipt quoted at publish, 32 bytes |
+//! | 65 DEV_QUOTED | none | receipt length u32, the quoted receipt |
+//!
+//! DEV_QUOTE (ADR 0003) has the kernel quote the receipt of a build with
+//! the publish key of this app and keeps it; DEV_QUOTED hands it out once,
+//! after the person approved a publish that names its hash as anchor 3.
 //!
 //! The keyring asks the person on the kernel strip when a publish comes,
 //! and seals only once that ask is approved; the caller polls DONE, and
@@ -37,8 +43,16 @@ pub const OP_DEV_KEY: u16 = 60;
 pub const OP_DEV_PUBLISH: u16 = 61;
 pub const OP_DEV_PUBLISH_DONE: u16 = 62;
 pub const OP_DEV_PUBLISH_WITHDRAW: u16 = 63;
-pub const OPS: [u16; 4] =
-    [OP_DEV_KEY, OP_DEV_PUBLISH, OP_DEV_PUBLISH_DONE, OP_DEV_PUBLISH_WITHDRAW];
+pub const OP_DEV_QUOTE: u16 = 64;
+pub const OP_DEV_QUOTED: u16 = 65;
+pub const OPS: [u16; 6] = [
+    OP_DEV_KEY,
+    OP_DEV_PUBLISH,
+    OP_DEV_PUBLISH_DONE,
+    OP_DEV_PUBLISH_WITHDRAW,
+    OP_DEV_QUOTE,
+    OP_DEV_QUOTED,
+];
 /// The longest app name a key is asked for: the kernel strip limit.
 pub const APP_MAX: usize = 32;
 
@@ -54,7 +68,7 @@ pub const EINPROGRESS: i32 = -115;
 
 pub const HDR_LEN: usize = 8;
 
-fn pid_and_rest(payload: &[u8]) -> Option<(u32, &[u8])> {
+pub(crate) fn pid_and_rest(payload: &[u8]) -> Option<(u32, &[u8])> {
     let pid = payload.get(..4)?;
     Some((u32::from_le_bytes([pid[0], pid[1], pid[2], pid[3]]), &payload[4..]))
 }

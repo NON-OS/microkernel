@@ -21,12 +21,16 @@
 extern crate alloc;
 
 pub mod client;
+pub mod quote_client;
+pub mod quote_wire;
 pub mod wire;
 
 pub use client::{
     answer, done_request, key, key_request, publish_request, withdraw_request, withdrawn, Answer,
 };
+pub use quote_client::{quote_hash, quote_request, quoted, quoted_request};
+pub use quote_wire::{parse_quote, parse_quoted, Quote, RECEIPT_MAX, TRAILER_MAX};
 pub use wire::{
     app_named, parse_done, parse_key, parse_publish, APP_MAX, EINPROGRESS, OPS, OP_DEV_KEY,
-    OP_DEV_PUBLISH, OP_DEV_PUBLISH_DONE, OP_DEV_PUBLISH_WITHDRAW,
+    OP_DEV_PUBLISH, OP_DEV_PUBLISH_DONE, OP_DEV_PUBLISH_WITHDRAW, OP_DEV_QUOTE, OP_DEV_QUOTED,
 };
