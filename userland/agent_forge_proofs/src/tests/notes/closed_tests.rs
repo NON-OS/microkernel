@@ -18,7 +18,8 @@
 //! resource a thread it started still uses is named to the next attempt;
 //! a with block that starts no thread, a return in a function defined in
 //! the block, and files that are not Python say nothing. A socket server
-//! that takes each recv as one message is told the stream is read by line.
+//! that takes each recv as one message is told the stream is read by line,
+//! when a test timed out or ran out of time.
 
 use agent_forge::forge::{closed, red, Applied};
 use agent_forge::tree::Change;
@@ -96,4 +97,18 @@ fn a_socket_read_as_one_message_a_recv_is_told_to_read_by_line() {
     }
     let none = RECV.replace("conn.recv(", "conn.get(");
     assert!(!told("src/calcrpc/server.py", &none, timed).contains("one recv"), "no recv");
+}
+
+/// What 44-line-server wrote in attempt four, cut down: the three lines of
+/// one packet came back as one echo, and the test then ran out of time.
+const LINE: &str = "def handle_client(conn, addr):\n    while True:\n        \
+    data = conn.recv(1024)\n        data = data.decode('utf-8').strip()\n";
+
+#[test]
+fn a_test_that_ran_out_of_time_names_a_recv_read_as_one_message() {
+    let report = "E  AssertionError: assert ['a\\n', 'REV xyz\\r\\n'] == ['a\\n', 'zyx\\n']\n\
+        \n[the test ran out of time]\n";
+    let told = red(&[file("src/linesrv/server.py", LINE)], &Applied::default(), "", report, None);
+    let said = "In src/linesrv/server.py, line 3, `data = conn.recv(1024)` takes what one recv";
+    assert!(told.contains(said), "{told}");
 }
