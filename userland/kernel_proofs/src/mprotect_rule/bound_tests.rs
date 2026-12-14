@@ -22,14 +22,13 @@ use super::super::consts::{MAX_MMAP_SIZE, PAGE_SIZE};
 use super::super::protect_chunks::CHUNK_PAGES;
 use super::super::space_claims::CLAIM_TRIES;
 
-/// Bytes of view per page read (protect_view.rs): the leaf word, the
-/// present frame and at most one held frame, a u64 each, in vectors that
-/// grow by doubling, so to the power of two at or above the count.
-const VIEW_BYTES_PER_PAGE: u64 = 3 * 8;
+/// Bytes of view per page (protect_leaves.rs Room): the leaf word and the
+/// present frame, marked when a surface holds it, a u64 each, taken once
+/// for a chunk, before the call reads anything.
+const VIEW_BYTES_PER_PAGE: u64 = 2 * 8;
 
 #[test]
 fn a_view_is_bounded_well_under_a_whole_mapping() {
-    assert!(CHUNK_PAGES.is_power_of_two(), "a full chunk grows no vector past it");
     assert!(CHUNK_PAGES * VIEW_BYTES_PER_PAGE <= 128 * 1024, "{CHUNK_PAGES} pages");
     let whole = (MAX_MMAP_SIZE / PAGE_SIZE) as u64;
     assert!(CHUNK_PAGES * 64 <= whole, "a MAX_MMAP_SIZE range takes many chunks");

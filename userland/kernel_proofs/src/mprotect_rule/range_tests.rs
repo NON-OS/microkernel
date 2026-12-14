@@ -19,8 +19,8 @@
 //! to be written among them, changes nothing; each chunk changes at its own
 //! address, on the frames its read found, with the call told before each
 //! page of the range; a frame found changed at the change answers ENOMEM;
-//! and a read with no memory answers ENOMEM, before any change in the
-//! first pass, after the chunks before it in the second.
+//! the memory of the call is taken once, before anything is read, and no
+//! read takes more, so a lack of it answers ENOMEM with nothing changed.
 
 use super::super::consts::{PROT_READ, PROT_WRITE};
 use super::super::protect_chunks::CHUNK_PAGES;
@@ -41,7 +41,7 @@ fn every_chunk_changes_at_its_address_told_before_each_page() {
         want.extend(chunk.clone().chain(chunk));
     }
     assert!(*m.told.borrow() == want, "told before each page, by its place in the range");
-    assert_eq!((m.reads.get(), m.unchanged.get()), (6, 0));
+    assert_eq!((m.views.get(), m.reads.get(), m.unchanged.get()), (1, 6, 0));
 }
 
 #[test]
@@ -70,16 +70,15 @@ fn a_frame_changed_before_its_change_answers_enomem() {
 }
 
 #[test]
-fn no_memory_for_a_read_answers_enomem() {
-    let n = 2 * C + 3;
-    let m = Model { no_memory_at: Some(2), ..model(n, PROT_READ) };
-    assert_eq!(protect(&m, BASE, n, PROT_READ), Err(-12));
-    assert!(changed(&m).is_empty(), "the first pass changes nothing");
-    // In the second pass the chunks before it have changed, each judged,
-    // as Linux leaves the part of a range it changed before it ran short.
-    let m = Model { no_memory_at: Some(4), ..model(n, PROT_READ) };
-    assert_eq!(protect(&m, BASE, n, PROT_READ), Err(-12));
-    assert_eq!(changed(&m), (0..C as usize).collect::<Vec<_>>());
+fn the_memory_is_taken_once_before_any_read_and_its_lack_changes_nothing() {
+    for n in [1, C, 3 * C + 7] {
+        let m = model(n, PROT_READ);
+        assert_eq!(protect(&m, BASE, n, PROT_READ), Ok(()));
+        assert_eq!(m.views.get(), 1, "{n} pages: one view for every read of both passes");
+        let m = Model { no_memory: true, ..model(n, PROT_READ) };
+        assert_eq!(protect(&m, BASE, n, PROT_READ), Err(-12));
+        assert!(m.reads.get() == 0 && changed(&m).is_empty(), "{n} pages: nothing read");
+    }
 }
 
 const MPROTECT: &str = include_str!("../../../../src/syscall/microkernel/memory/mprotect.rs");
@@ -90,7 +89,8 @@ const MPROTECT: &str = include_str!("../../../../src/syscall/microkernel/memory/
 #[test]
 fn the_kernel_space_hands_each_step_on_as_given() {
     for body in [
-        "Option<View> {\n        View::read(self.asid, at, count, between)\n    }",
+        "Option<View> {\n        View::new(pages)\n    }",
+        "between: &dyn Fn(usize)) {\n        view.read(self.asid, at, count, between);\n    }",
         "Option<PageNow> {\n        view.page(i)\n    }",
         "-> usize {\n        let (span, n) = (VirtAddr::new(at), count as usize);\n        \
          reprotect_span_in_asid(self.asid, span, n, self.perms, |i| view.frame(i), between)\n    }",

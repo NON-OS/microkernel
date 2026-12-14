@@ -19,36 +19,39 @@
 //! frame each was judged on, which the change then asks for again
 //! (reprotect_span_in_asid), so a page whose frame changed is not changed.
 
-use alloc::vec::Vec;
-
 use crate::kernel_core::surface_registry::pin::held_frames::held_among;
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::paging::manager::api::{page_in_asid, relro_in_asid, translate_in_asid};
 use crate::memory::paging::PagePermissions;
 
 use super::consts::PAGE_SIZE;
-use super::protect_leaves::{present_frames, read_leaves, EXEC, FRAME, HELD, PRESENT};
+use super::protect_leaves::{Room, EXEC, FRAME, HELD, PRESENT};
 use super::protect_rule::PageNow;
 
-/// The pages of one call as read once, with what they are judged against.
+/// The pages of one chunk as read last, with what they are judged against,
+/// in memory taken once for the whole call.
 pub(super) struct View {
     start: u64,
     /// One word per page read (protect_leaves.rs), up to the first page
-    /// absent or held.
-    leaves: Vec<u64>,
-    /// The frames of the range a surface holds, sorted (pin::held_frames).
-    surfaces: Vec<u64>,
+    /// absent or held, and the frames among them a surface holds.
+    room: Room,
     relro: Option<(u64, u64)>,
 }
 
 impl View {
+    /// A view with room for reads of up to `pages` pages. None when there
+    /// is no memory for it.
+    pub(super) fn new(pages: u64) -> Option<Self> {
+        Some(Self { start: 0, room: Room::new(pages)?, relro: None })
+    }
+
     /// Read the pages up to the first absent or held, `between(i)` before
-    /// page `i`, then the frames a surface holds among them, under the pin
-    /// gate. None when there is no memory for the view.
-    pub(super) fn read(asid: u32, start: u64, pages: u64, between: impl Fn(usize)) -> Option<Self> {
+    /// page `i`, then mark the frames a surface holds among them, under
+    /// the pin gate. Takes no memory.
+    pub(super) fn read(&mut self, asid: u32, start: u64, pages: u64, between: impl Fn(usize)) {
         let device =
             crate::hardware::broker::touches_device_window(start, pages * PAGE_SIZE as u64);
-        let leaves = read_leaves(pages, |i| {
+        self.room.read(pages, |i| {
             between(i);
             let va = VirtAddr::new(start + (i * PAGE_SIZE) as u64);
             match page_in_asid(asid, va) {
@@ -66,9 +69,9 @@ impl View {
                 None if translate_in_asid(asid, va).is_some() => HELD,
                 None => 0,
             }
-        })?;
-        let surfaces = held_among(&present_frames(&leaves)?)?;
-        Some(Self { start, leaves, surfaces, relro: relro_in_asid(asid) })
+        });
+        held_among(|frame| self.room.mark(frame));
+        (self.start, self.relro) = (start, relro_in_asid(asid));
     }
 
     /// Page `i`; None when nothing maps it, or when it lies past the page
@@ -78,19 +81,19 @@ impl View {
     pub(super) fn page(&self, i: usize) -> Option<PageNow> {
         let va = self.start + (i * PAGE_SIZE) as u64;
         let relro = self.relro.is_some_and(|(lo, hi)| va >= lo && va < hi);
-        let leaf = self.leaves.get(i).copied().unwrap_or(0);
+        let leaf = self.room.leaves().get(i).copied().unwrap_or(0);
         if leaf & HELD != 0 {
             return Some(PageNow { exec: leaf & EXEC != 0, held: true, relro });
         }
         if leaf & PRESENT == 0 {
             return None;
         }
-        let held = self.surfaces.binary_search(&(leaf & FRAME)).is_ok();
+        let held = self.room.held(leaf & FRAME);
         Some(PageNow { exec: leaf & EXEC != 0, held, relro })
     }
 
     /// The frame page `i` was judged on.
     pub(super) fn frame(&self, i: usize) -> PhysAddr {
-        PhysAddr::new(self.leaves.get(i).map_or(0, |l| l & FRAME))
+        PhysAddr::new(self.room.leaves().get(i).map_or(0, |l| l & FRAME))
     }
 }
