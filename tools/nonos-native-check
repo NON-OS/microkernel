@@ -25,9 +25,9 @@
 # on nonos_native_check/traps.c that it sees every such trap. With --traps,
 # LIST names the functions that may trap, one a line, for a runtime that
 # carries its own system-call layer; there the names are what is held.
-# With --dev, for cc-test alone, FILE may trap in the two functions of the
-# development probe of the C library more, each held instruction for
-# instruction to NONOS_MUSL/dev/nonos_dev_probe.o (nonos_native_check/dev.sh).
+# With --dev, for cc-test alone (FILE a bin/cc-test), FILE may trap in the
+# two functions of the development probe of the C library more, each held
+# instruction for instruction to NONOS_MUSL/dev/nonos_dev_probe.o (dev.sh).
 # It prints the count of trapping functions.
 # objects: no object or archive member among FILE... traps at all, for the
 # libraries a runtime adds on top of the C library.

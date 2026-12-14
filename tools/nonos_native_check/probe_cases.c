@@ -5,7 +5,8 @@
  *
  * The shapes of a development probe object that `refuses` holds the --dev
  * check to (refuses_dev.sh), one per CASE, each compiled as build.sh of the
- * C library compiles the probe: -O2 -fno-stack-protector -ffunction-sections.
+ * C library compiles the probe: -O2 -fno-stack-protector -ffunction-sections
+ * -ffreestanding.
  *   PROBE   the two functions, each argument built on the stack from an
  *           immediate; ARG is the one of the tool form.
  *   RODATA  the tool form reads its argument from data the program defines:
@@ -13,6 +14,9 @@
  *   HELPER  both trap through a static helper, a local `t` of its own.
  *   LOCAL   the two functions of PROBE and a local symbol beside them.
  *   NOTRAP  the local sign returns without a trap: the trap scan names one.
+ *   CTOR    the local sign a constructor: no relocation in either function,
+ *           one in .rela.init_array, that runs it at every start.
+ *   EXTRA   a section of its own beside the two, with no symbol in it.
  *   MAIN    a program that calls both.
  */
 #define PROBE 1
@@ -21,6 +25,8 @@
 #define LOCAL 4
 #define MAIN 5
 #define NOTRAP 6
+#define CTOR 7
+#define EXTRA 8
 #ifndef ARG
 #define ARG 0x45504f4eL
 #endif
@@ -67,6 +73,9 @@ long nonos_dev_probe_tool_form(void)
 	return trap(1, (long)&word);
 }
 #endif
+#if CASE == CTOR
+__attribute__((constructor))
+#endif
 long nonos_dev_probe_local_sign(void)
 {
 	volatile long word = 0;
@@ -79,5 +88,8 @@ long nonos_dev_probe_local_sign(void)
 #endif
 #if CASE == LOCAL
 __attribute__((used)) static const char probe_mark[] = "dev";
+#endif
+#if CASE == EXTRA
+__asm__(".section .probe_extra,\"a\"\n.byte 1\n.previous");
 #endif
 #endif

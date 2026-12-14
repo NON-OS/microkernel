@@ -18,8 +18,14 @@ DEV = "nonos_native_check/dev.sh"
 REFUSES = "nonos_native_check/refuses_dev.sh"
 # name: (file, text as it is, text of the revert)
 PLANTS = {
-    "a relocation accepted": (DEV, '[ -z "$found" ] || fail "$obj holds relocations',
-                              'true || fail "$obj holds relocations'),
+    "a relocation accepted": (DEV, '[ -z "$found" ] && grep -qx "There are no relocations in this file." "$work',
+                              'true || grep -qx "There are no relocations in this file." "$work'),
+    "relocations read in the code alone": (DEV, '[ -z "$found" ] && grep -qx "There are no relocations in this file."'
+                                           ' "$work/probe.relocations" ||',
+                                           '! grep -q "rela[.]text" "$work/probe.relocations" ||'),
+    "a section outside the list taken": (DEV, '[ -z "$found" ] || fail "$obj holds sections',
+                                         'true || fail "$obj holds sections'),
+    "--dev on any program": (DEV, 'case "$file" in */bin/cc-test) ;;', 'case "$file" in *) ;;'),
     "a local symbol skipped": (DEV, '"$NM" --defined-only "$obj"', '"$NM" --defined-only --extern-only "$obj"'),
     "the llvm-nm test dropped": (DEV, '[ "$found" = "$PROBE_NAMES " ] || fail', 'true || fail'),
     "the trap scan dropped": (DEV, '[ "$found" = "own nonos_dev_probe_local_sign own nonos_dev_probe_tool_form " ] ||',
@@ -27,10 +33,10 @@ PLANTS = {
     "the machine not read": (DEV, 'grep -q "Machine:.*$machine" "$work/probe.header" ||', 'true ||'),
     "a section shared": (DEV, 'grep -q " \\.text\\.$found " "$work/probe.sections" ||', 'true ||'),
     "any third word taken as --dev": ("nonos-native-check", "2:|3:--dev) ;;", "2:|3:*) ;;"),
-    "the cases built without sections": (REFUSES, "-fno-stack-protector -ffunction-sections -Wno",
-                                         "-fno-stack-protector -Wno"),
-    "the cases built with the guard": (REFUSES, "-fno-stack-protector -ffunction-sections -Wno",
-                                       "-ffunction-sections -Wno"),
+    "the cases built without sections": (REFUSES, "-fno-stack-protector -ffunction-sections -ffreestanding -Wno",
+                                         "-fno-stack-protector -ffreestanding -Wno"),
+    "the cases built with the guard": (REFUSES, "-fno-stack-protector -ffunction-sections -ffreestanding -Wno",
+                                       "-ffunction-sections -ffreestanding -Wno"),
 }
 
 
@@ -38,11 +44,14 @@ PLANTS = {
 class Refuses(Probe, unittest.TestCase):
     def test_each_flag_of_the_probe_is_held_by_dev(self):
         """dev_probe.sh as it is, then with each flag dropped: the object
-        is taken, then refused for the relocation of the stack guard or
-        for its one section. `refuses` is the other test."""
+        is taken, then refused for the relocation of the stack guard, for
+        its one section or for the relocations of its unwind tables
+        (-ffreestanding leaves none). `refuses` is the other test."""
         flags = "$CFLAGS -fno-stack-protector -ffunction-sections "
         for plant, refusal in ((None, None), ((flags, "$CFLAGS -ffunction-sections "), "holds relocations"),
-                               ((flags, "$CFLAGS -fno-stack-protector "), "no section of its own")):
+                               ((flags, "$CFLAGS -fno-stack-protector "), "no section of its own"),
+                               (("-std=c99 -ffreestanding ", "-std=c99 "), "holds relocations, each one an"
+                                " instruction or a word the check cannot hold: '.rela.eh_frame'")):
             shutil.rmtree(self.tmp / "musl", ignore_errors=True)
             out = self.library()
             self.assertEqual(self.dev_probe(out, plant).returncode, 0)

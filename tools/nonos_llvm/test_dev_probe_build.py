@@ -2,12 +2,11 @@
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The development probe built and checked, over a built C library (adr/0006,
-the probe page): NONOS_MUSL, else target/nonos_musl, holding
-dev/nonos_dev_probe.o. userland/nonos_musl/dev_probe.sh fails when libc.a
-defines a probe name or the object a third symbol. The sysroot holds no
-probe, by name or by symbol. tools/nonos-native-check takes a program on
-the probe with --dev and refuses it without. The flags of the probe,
-`refuses` and its planted reverts: test_dev_probe_refuses.py."""
+the probe page): NONOS_MUSL, else target/nonos_musl, holding the probe.
+userland/nonos_musl/dev_probe.sh fails when libc.a defines a probe name or
+the object a third symbol. The sysroot holds no probe, by name or by symbol.
+nonos-native-check takes a program on the probe with --dev, refuses it
+without. Flags, `refuses`, planted reverts: test_dev_probe_refuses.py."""
 
 import os
 import shutil
@@ -43,7 +42,7 @@ def sysroot_problems(sysroot):
 
 class Probe:
     """A scratch directory, a copy of the library for dev_probe.sh and a
-    program on a probe object."""
+    program on a probe object, named bin/cc-test as --dev asks."""
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
@@ -76,7 +75,8 @@ class Probe:
 
     def program(self, obj=OBJ):
         (self.tmp / "main.c").write_text(MAIN)
-        exe = self.tmp / "probe.elf"
+        exe = self.tmp / "bin/cc-test"
+        exe.parent.mkdir(exist_ok=True)
         run(MUSL / "nonos-cc", self.tmp / "main.c", obj, "-o", exe, check=True)
         return exe
 
