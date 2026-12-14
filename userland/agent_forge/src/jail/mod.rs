@@ -19,8 +19,10 @@
 //! but for the folders of the task; nothing else of the run, and no network, is
 //! in reach.
 
+mod cap;
 mod host;
 mod output;
 mod script;
 
+pub use cap::{make, Group, MAX_TASKS};
 pub use host::{run, Boxed, Ran};
