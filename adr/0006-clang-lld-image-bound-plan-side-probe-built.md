@@ -18,17 +18,20 @@ page, host tested; no booted run, no build of LLVM.
   ([`traps.awk:69`](../tools/nonos_native_check/traps.awk#L69 "owner = side")).
 - The runs: [`tool_selftest.rs:55`](../src/userspace/init/tool_selftest.rs#L55 "tool_wait::ended").
 - Tests: `refuses` (`refuses_dev.sh`), `test_dev_probe.py`,
-  `test_dev_probe_build.py`, `test_dev_probe_refuses.py`,
-  `test_runner_mark.py`, `tool_mark.rs`, and `probe_tests` of the fake
-  kernel of the C library, which runs both probe calls and reads every
-  argument. Planted and caught: a relocation accepted, a local symbol
-  skipped, the `llvm-nm` test, the trap scan, the machine or the section
-  check dropped; the probe built without `-fno-stack-protector` or
-  `-ffunction-sections`; a second `--dev` call in each shell form, or the
-  one moved off the cc-test line; the probe or its directory in a release
-  list, or in the sysroot; the probe in `libc.a`; each argument of the
-  probe changed (`reverts_probe.py`); the fixed yields. Not run: LLVM, so
-  not cc-test itself, and aarch64 `refuses` (no builtins here).
+  `test_dev_probe_calls.py`, `test_dev_probe_build.py`,
+  `test_dev_probe_refuses.py`, `test_runner_mark.py`, `tool_mark.rs`, and
+  `probe_tests` of the fake kernel of the C library, which runs both probe
+  calls and reads every argument. Planted and caught: a relocation accepted,
+  a local symbol skipped, at the build or by `--dev`, the `llvm-nm` test,
+  the trap scan, the machine or the section check dropped; a third word
+  other than `--dev` taken as it; the probe built without
+  `-fno-stack-protector` or `-ffunction-sections`; a second `--dev` call in
+  each shell form, or the one moved off the cc-test line or onto a line that
+  only names cc-test, a `#` line of C read as a comment, a new untracked
+  file left unread; the probe or its directory in a release list, or in the
+  sysroot; the probe in `libc.a`; each argument of the probe changed
+  (`reverts_probe.py`); the fixed yields. Not run: LLVM, so not cc-test
+  itself, and aarch64 `refuses` (no builtins here).
 
 ## Open
 
