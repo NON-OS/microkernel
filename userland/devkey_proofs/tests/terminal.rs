@@ -17,12 +17,15 @@
 //! shipping Terminal source: the quote is asked before the proposal and
 //! named as its anchor 3; the quoted receipt is written before the sealed
 //! index goes to the market, and a failed write lists nothing; with no TPM
-//! the line says the listing is for this machine only.
+//! the line says the listing is for this machine only. The sealed index is
+//! kept beside the quoted receipt, and an import hands that file alone to
+//! the market as a listing of this machine.
 
 const DIR: &str = "../../capsule_terminal/src/command/builtin/dev/";
 const PUBLISH: &str = include_str!("../../capsule_terminal/src/command/builtin/dev/publish.rs");
 const QUOTE: &str = include_str!("../../capsule_terminal/src/command/builtin/dev/publish_quote.rs");
 const JOB: &str = include_str!("../../capsule_terminal/src/command/builtin/dev/publish_job.rs");
+const IMPORT: &str = include_str!("../../capsule_terminal/src/command/builtin/dev/import.rs");
 
 fn at(src: &str, needle: &str) -> usize {
     src.find(needle).unwrap_or_else(|| panic!("no {needle} in {DIR}"))
@@ -40,6 +43,7 @@ fn the_quote_is_asked_first_and_names_anchor_3() {
 #[test]
 fn the_quoted_receipt_is_written_before_the_listing_and_a_failure_lists_nothing() {
     let written = at(QUOTE, "vfs::write_file(k.owner, &k.at, &receipt)");
+    assert!(written < at(QUOTE, ".and_then(|()| vfs::write_file(k.owner, &k.listing, index));"));
     let refused = at(QUOTE, "was not listed\").as_bytes());\n            return 1;");
     assert!(written < refused && refused < at(QUOTE, "listed(out, name, key, index)"));
     assert!(
@@ -56,4 +60,15 @@ fn no_tpm_lists_for_this_machine_only_and_every_other_refusal_signs_nothing() {
     let no_tpm = &QUOTE[at(QUOTE, "Err(ENODEV) => {")..];
     assert!(no_tpm[..at(no_tpm, "Ok(None)")].contains("is listed for this machine only"));
     assert!(QUOTE.contains("Err(_) => Err(format!(\"nonos dev publish: no quote of {name} was made; nothing signed\")),"));
+}
+
+#[test]
+fn the_index_is_kept_only_when_quoted_and_an_import_hands_it_over_unchanged() {
+    assert!(QUOTE.contains("format!(\"{name}/{}\", layout::listing(name))"));
+    let no_tpm = &QUOTE[at(QUOTE, "Err(ENODEV) => {")..];
+    assert!(!no_tpm[..at(no_tpm, "Ok(None)")].contains("listing"));
+    let read = at(IMPORT, "&layout::listing(name), LISTING_MAX)");
+    assert!(read < at(IMPORT, "market(OP_PUBLISH_LOCAL, &index)"));
+    assert!(IMPORT.contains("[name] if valid(name) =>"));
+    assert!(!IMPORT.contains("write_file"), "an import writes nothing here");
 }

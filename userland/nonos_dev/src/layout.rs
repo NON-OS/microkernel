@@ -58,3 +58,9 @@ pub fn root(name: &str) -> String {
 pub fn receipt(name: &str) -> String {
     alloc::format!("{OUT}/{name}.receipt")
 }
+
+/// The one-entry index a publish sealed, kept beside the receipt it names
+/// so that another machine can be handed the listing and its three files.
+pub fn listing(name: &str) -> String {
+    alloc::format!("{OUT}/{name}.listing")
+}
