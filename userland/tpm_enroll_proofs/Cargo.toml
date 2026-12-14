@@ -18,10 +18,14 @@ path = "src/lib.rs"
 
 [dependencies]
 spin = "0.9"
+# The binding and the unique field of a publish key hash with BLAKE3, as the kernel does.
+blake3 = { version = "1.5", default-features = false, features = ["pure"] }
 
 [dev-dependencies]
 # The nsh/1 registrar, whose credential the kernel activates (nsh_ek_tests).
 nsh_ek = { path = "../nsh_ek" }
+# The reader of the publish document, which must read what the kernel writes.
+nsh_attest = { path = "../nsh_attest" }
 # The SHA-256 of the kernel is replaced by this one, and the signature of the AK is
 # checked with p256, independently of the TPM that made it.
 sha2 = "0.10"

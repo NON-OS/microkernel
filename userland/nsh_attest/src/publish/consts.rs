@@ -22,12 +22,6 @@ use crate::consts::{AK_LEN, MAX_ATTEST, MAX_SIG};
 pub const PUB_MAGIC: &[u8; 8] = b"NONOSPUB";
 /// The only version this checker reads.
 pub const PUB_VERSION: u32 = 1;
-/// The context of the qualifying data: no other binding hashes under it.
-pub const PUB_CONTEXT: &[u8] = b"nonos.attest.publish.v1";
-/// The context the kernel derives the unique field of the publish template
-/// under, from the developer key. The point it gives is not derived from
-/// it here: a verifier holds only the point.
-pub const KEY_CONTEXT: &str = "NONOS publish attestation key v1";
 /// The PCRs a publish quote selects, in the order its digest covers them:
 /// the two the loader extends outside the firmware log.
 pub const PUB_PCRS: [u8; 2] = [8, 9];
