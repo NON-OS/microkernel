@@ -10,9 +10,9 @@ is not booted: every answer below is a host test or a prediction.
 
 - The boot self-test of the tools leaves `entry.rs`, 209 lines, now 185,
   for its own file:
-  [`TESTS`](../src/userspace/init/tool_selftest.rs#L30 "TESTS") and the
+  [`TESTS`](../src/userspace/init/tool_selftest.rs#L33 "TESTS") and the
   loop that runs them through
-  [`run_embedded_for_kernel`](../src/userspace/init/tool_selftest.rs#L43 "run_embedded_for_kernel"),
+  [`run_embedded_for_kernel`](../src/userspace/init/tool_selftest.rs#L52 "run_embedded_for_kernel"),
   in `init/tool_selftest.rs`, compiled only under `nonos-tool-selftest`
   ([`mod.rs:30`](../src/userspace/init/mod.rs#L30 "nonos-tool-selftest")).
   `entry.rs` keeps the one call in boot order
@@ -50,7 +50,7 @@ there, as the plan asks of a unit that meets one.
   cannot occur, and the fake case and its `reverts.py` entry wait with it.
 - **The entry `cc-test mark`.** cc-test is held native: no object of it
   traps by itself
-  ([`build.sh:84`](../userland/nonos_llvm/build.sh#L84 "cc-test is not native")),
+  ([`build.sh:85`](../userland/nonos_llvm/build.sh#L85 "cc-test is not native")),
   and the C library shows no NONOS call to a program
   ([`nonos.h:8`](../userland/nonos_musl/overlay/src/nonos/nonos.h#L8 "Nothing here is visible")).
   A raw tool-form request and a raw `MkLocalSign` from the runner need an

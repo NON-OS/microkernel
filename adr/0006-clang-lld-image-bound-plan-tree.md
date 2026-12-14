@@ -86,7 +86,7 @@ bytes it did not write.
   and starts a file with no certificate, in a tool, by the tool form.
 - **The self-test entry.** The boot self-test moves to a new
   `init/tool_selftest.rs`
-  ([`tool_selftest.rs:30`](../src/userspace/init/tool_selftest.rs#L30 "TESTS"),
+  ([`tool_selftest.rs:33`](../src/userspace/init/tool_selftest.rs#L33 "TESTS"),
   built; `entry.rs` was 209 lines and shrinks), and gains, under
   `nonos-capsule-cc-test`, `tool.cc-test` with
   the argument `mark`: the runner makes one raw tool-form request and one

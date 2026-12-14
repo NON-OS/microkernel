@@ -102,9 +102,9 @@ path already there
 ([`mkdir.rs:28`](../userland/capsule_vfs/src/store/fdtable/mkdir.rs#L28 "Exists")).
 In C, [`runner.c:101`](../userland/nonos_llvm/cc/runner.c#L101 "mkdir(run, 0700)")
 on the path of
-[`run_path`](../userland/nonos_llvm/cc/runner.c#L76 "run_path"): the
+[`run_path`](../userland/nonos_llvm/cc/runner.c#L75 "run_path"): the
 working directory, or `CC_TEST_WORK` on the build machine
-([`runner.c:78`](../userland/nonos_llvm/cc/runner.c#L78 "CC_TEST_WORK")).
+([`runner.c:77`](../userland/nonos_llvm/cc/runner.c#L77 "CC_TEST_WORK")).
 In Rust, [`runner.rs:48`](../userland/nonos_rustc/drive/runner.rs#L48 "DirBuilder")
 on the working directory
 ([`runner.rs:45`](../userland/nonos_rustc/drive/runner.rs#L45 "current_dir"))
@@ -134,10 +134,10 @@ leaves `/`, whose create fails the same way. The pack goes under
   [`runner.rs:84`](../userland/nonos_rustc/drive/runner.rs#L84 "end_run"),
   [`runner.rs:90`](../userland/nonos_rustc/drive/runner.rs#L90 "end_run")),
   by `rm_tree` in C
-  ([`runner.c:38`](../userland/nonos_llvm/cc/runner.c#L38 "rm_tree")),
+  ([`runner.c:37`](../userland/nonos_llvm/cc/runner.c#L37 "rm_tree")),
   depth first with no recursion, one directory open at a time and no link
   followed
-  ([`runner.c:46`](../userland/nonos_llvm/cc/runner.c#L46 "lstat")), not
+  ([`runner.c:45`](../userland/nonos_llvm/cc/runner.c#L45 "lstat")), not
   `nftw`, which in musl descends no more levels than its descriptor limit
   and so leaves a deeper tree; by `remove_dir_all` in Rust
   ([`runner.rs:54`](../userland/nonos_rustc/drive/runner.rs#L54 "remove_dir_all"));
@@ -159,7 +159,7 @@ leaves `/`, whose create fails the same way. The pack goes under
 
 - Built, on the build machine: the runner of each tool with two steps of
   its own and a pack of one file
-  ([`nonos_llvm/runner_build.py`](../tools/nonos_llvm/runner_build.py#L66 "Harness"),
+  ([`nonos_llvm/runner_build.py`](../tools/nonos_llvm/runner_build.py#L77 "Harness"),
   [`nonos_rustc/runner_build.py`](../tools/nonos_rustc/runner_build.py#L62 "Harness"),
   `runner.rs` and `counts.rs` mounted by path).
   [`nonos_llvm/test_runner.py`](../tools/nonos_llvm/test_runner.py#L19 "Runner")
