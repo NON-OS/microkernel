@@ -108,3 +108,7 @@ fn attachments_after_link_7_make_a_proof_bundle() {
     b.push(0x7f);
     assert_eq!(mode(&b), Mode::Bundle);
 }
+
+/// A receipt that passes, read from a file, in a file of its own.
+#[path = "receipt_pass_tests.rs"]
+mod pass;

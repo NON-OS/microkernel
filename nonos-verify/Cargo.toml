@@ -24,3 +24,11 @@ nonos_receipt_check = { path = "../userland/nonos_receipt_check" }
 # The receipt tests build a certificate digest independently of the checker.
 sha2 = "0.10"
 proptest = "1"
+# The passing bundle of the checker tests, mounted by path, signs its
+# document with these.
+nsh_crypto = { path = "../userland/nsh_crypto" }
+nsh_wire = { path = "../userland/nsh_wire" }
+nonos_ed25519 = { path = "../userland/nonos_ed25519" }
+nonos-mldsa65 = { path = "../nonos-mldsa65" }
+nonos_hash = { path = "../userland/nonos_hash" }
+nsh_attest = { path = "../userland/nsh_attest" }
