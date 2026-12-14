@@ -109,7 +109,7 @@ Agora](docs/release/0.9.4-what-is-new/nox-and-the-agora.md)).
 
 ## Platforms
 
-x86-64 is the release target. The aarch64 kernel, 292 files of its own, boots under QEMU to
+x86-64 is the release target. The aarch64 kernel, 739 files of its own, boots under QEMU to
 userspace and its capsules, and through the NØNOS first stage for Apple silicon under QEMU. The runs
 on the MacBook Air M5 itself are in [m5-runs.md](docs/apple/m5-runs.md), and the status of every
 Apple row in [m5.md](docs/release/0.9.4/m5.md).

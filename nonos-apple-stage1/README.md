@@ -103,7 +103,7 @@ What it does so far, on the booting core:
   entry. It stops at the first refusal (0x51 a bad header, 0x52 the image,
   0x53 a signer, 0x54 a signature, 0x55 no proof, 0x56 the proof, 0x57 an
   admitted kernel it cannot place, 0x59 no room for it, 0x5A no seed,
-  0x5B no memory map). Otherwise it
+  0x5B no memory map, 0x5C a kernel below the floor). Otherwise it
   writes the segments of the kernel, zeroes what follows their file bytes,
   cleans the kernel and its own data to the point of coherency, turns the
   MMU and caches off, says 0x58 and enters the kernel as the loader does:
@@ -119,10 +119,10 @@ What the stage does not do yet:
   must name; docs/apple/rollback.md), but a Mac has no TPM to keep a rising
   floor in, as the UEFI loader keeps it; the recorded floor of the boot area,
   which warns, is next.
-- Hand the kernel boot evidence. The firmware record of the handoff is left
-  empty, so the kernel check of its loader finds no evidence and starts
-  no userspace. That refusal is that of the kernel, and correct; the stage
-  report is a design waiting for review.
+- Reach the kernel check of the stage under QEMU. The stage hands the kernel
+  its trailer, its record and its own measurement (`src/stage/hand_over.rs`),
+  but QEMU stops the kernel at its first Apple IPI, before that check, so the
+  check is held by the host tests of `nonos-boot-measure` alone.
 
 The pure modules are unit-tested in `userland/apple_stage1_proofs`.
 `make nonos-mk-apple-stage1-check` boots the stage under QEMU as iBoot would
