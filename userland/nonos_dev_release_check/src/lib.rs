@@ -17,7 +17,8 @@
 //! `nonos dev` before it enrols the developer root the release names: the
 //! release fields (release.rs), the five checks in order (check.rs), what
 //! each refusal is (refused.rs), and the sentence the window shows for it
-//! (say.rs).
+//! (say.rs). The release of a listing published elsewhere is read from the
+//! sealed index that machine wrote (listed.rs).
 
 #![no_std]
 
@@ -25,12 +26,14 @@ extern crate alloc;
 
 mod check;
 mod fold;
+mod listed;
 mod refused;
 mod release;
 mod say;
 
 pub use check::{check, Checked};
 pub use fold::{APP_SLOT, EPOCH};
+pub use listed::{listed, Listed};
 pub use refused::Refused;
 pub use release::{caps_of, Release, ANCHOR_RECEIPT, ANCHOR_ROOT};
 pub use say::sentence;
