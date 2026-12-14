@@ -30,6 +30,7 @@ mod make_doc;
 pub mod parts;
 pub mod policy_file;
 pub mod proof;
+pub mod publish;
 pub mod sig;
 pub mod spec;
 mod spec_default;

@@ -786,6 +786,10 @@
     },
     {
       "crate": "userland/nsh_attest_proofs",
+      "target": "attest_publish"
+    },
+    {
+      "crate": "userland/nsh_attest_proofs",
       "target": "attest_tcg_log"
     },
     {
