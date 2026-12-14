@@ -45,11 +45,11 @@ every refusal of the installer, the costly path.
 
 **R3, major: doc_cite failed on six citations.** Holds. `spec.rs` moved
 on main: `SANDBOX_CAPS` is at
-[`spec.rs:76`](../src/userspace/tool_capsules/spec.rs#L76 "SANDBOX_CAPS"),
+[`src/userspace/tool_capsules/spec.rs:86`](../src/userspace/tool_capsules/spec.rs#L86 "SANDBOX_CAPS"),
 `spawn_with_args` at
-[`spec.rs:88`](../src/userspace/tool_capsules/spec.rs#L88 "spawn_with_args"),
+[`src/userspace/tool_capsules/spec.rs:98`](../src/userspace/tool_capsules/spec.rs#L98 "spawn_with_args"),
 `spawn_verified` at
-[`spec.rs:110`](../src/userspace/tool_capsules/spec.rs#L110 "spawn_verified").
+[`src/userspace/tool_capsules/spec.rs:119`](../src/userspace/tool_capsules/spec.rs#L119 "spawn_verified").
 Response: the six citations of the ADR 0006 pages are moved, and doc_cite
 on every page of both records holds.
 
@@ -69,7 +69,7 @@ ENOEXEC, on a hold (alloc page, checks page step 12). Test:
 
 **R6, minor: the attested parent was a bare pid.** Holds: `attest` takes
 any live pid from a broker
-([`attested_parent.rs:40`](../src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs#L40 "attest")),
+([`src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs:49`](../src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs#L49 "attest")),
 its comment says pids never recycle while
 [`pid_alloc.rs:28`](../src/process/core/table/pid_alloc.rs#L28 "choose_pid")
 wraps, and a SpawnWindow parent is waived

@@ -55,8 +55,8 @@ for rustc-test the same four of its own
 
 **The signed peer list of a tool program.** cc-test and rustc-test reach
 only `vfs_pool` today because their signed manifests say so
-([`Capsule.mk:38`](../userland/capsule_cc_test/Capsule.mk#L38 "CAPSULE_IPC_PEERS"),
-[`Capsule.mk:38`](../userland/capsule_rustc_test/Capsule.mk#L38 "CAPSULE_IPC_PEERS")),
+([`userland/capsule_cc_test/Capsule.mk:43`](../userland/capsule_cc_test/Capsule.mk#L43 "CAPSULE_IPC_PEERS"),
+[`userland/capsule_rustc_test/Capsule.mk:43`](../userland/capsule_rustc_test/Capsule.mk#L43 "CAPSULE_IPC_PEERS")),
 and the verified spawn installs that list
 ([`preflight.rs:75`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L75 "peers_gate")).
 On a `nonos-dev-attest` kernel a manifest with no list passes

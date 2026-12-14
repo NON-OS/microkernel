@@ -33,7 +33,7 @@ A release image starts no tool and grants no process a new capability.
 The tool mark is written only for a registry entry of a tool tree, and
 those compile only with `nonos-capsule-cc-test` or
 `nonos-capsule-rustc-test`, which the build holds to development images
-([`config.nix:351`](../tools/nix/config.nix#L351 "nonos-capsule-cc-test"));
+([`tools/nix/config.nix:360`](../tools/nix/config.nix#L360 "nonos-capsule-cc-test"));
 the store table of unit 9 compiles to nothing without `nonos-dev-attest`;
 the seal of [ADR 0007](0007-dev-set-scoped.md) packs no dev-only capsule.
 These checks run on a release build, with no feature, each failing

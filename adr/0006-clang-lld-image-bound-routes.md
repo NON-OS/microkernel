@@ -2,7 +2,7 @@
 
 Part of [ADR 0006](0006-clang-lld-image-bound.md), status accepted
 with conditions after the third security review. It closes every start
-route of a tool, not only the tool form of the [start](0006-clang-lld-image-bound-start.md) page.
+route of a tool, beyond the tool form of the [start](0006-clang-lld-image-bound-start.md) page.
 
 ## The routes a holder of ProcessSpawn reaches today
 
@@ -98,7 +98,7 @@ refuses EPERM, before it hashes, a caller that is rooted, that carries
 `tool_namespace`, or that has no live record. The number reaches it by
 one chain behind the one capability check of every call
 ([`dispatch.rs:42`](../src/syscall/contract/dispatch.rs#L42 "resolve"),
-[`process.rs:150`](../src/syscall/microkernel/dispatch/process.rs#L150 "SYS_LOCAL_SIGN")).
+[`src/syscall/microkernel/dispatch/process.rs:147`](../src/syscall/microkernel/dispatch/process.rs#L147 "SYS_LOCAL_SIGN")).
 
 ## What each booted step records (condition 5)
 

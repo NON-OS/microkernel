@@ -3,6 +3,12 @@
 Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status accepted
 with conditions after the third security review.
 
+Since this review, the pending-reply code it read was rewritten around
+the `served` token of each queue ([`served.rs:30`](../src/syscall/microkernel/ipc/pending_reply/served.rs#L30 "dequeued")):
+`last_served`, `record_served`, `SERVED_SLOTS` and `resolve_on_behalf_of`
+are gone, and a cite to them names the file and line as reviewed, with no
+link. The comment of `attest` now says pids wrap.
+
 The third security review accepted the revision with conditions. It found
 no critical or major fault and three minor ones, and recorded one defect
 of wording. Every condition of the first two reviews is met in design
@@ -15,12 +21,12 @@ Implementation lands one condition set at a time, each with its tests.
 
 **M1, minor: the binding of rule 4 can be overwritten.** Holds.
 `LAST_SERVED` has 1 024 slots indexed by pid modulo 1 024
-([`state.rs:45`](../src/syscall/microkernel/ipc/pending_reply/state.rs#L45 "SERVED_SLOTS"),
-[`state.rs:49`](../src/syscall/microkernel/ipc/pending_reply/state.rs#L49 "record_served")),
+(`state.rs:45` as reviewed,
+`state.rs:49` as reviewed),
 every receive of every thread writes it under its own pid before any check
 ([`recv_take.rs:30`](../src/syscall/microkernel/ipc/recv_take.rs#L30 "mark_served"),
 [`recv_from_drain.rs:38`](../src/syscall/microkernel/ipc/recv_from_drain.rs#L38 "mark_served"),
-[`mark.rs:31`](../src/syscall/microkernel/ipc/pending_reply/mark.rs#L31 "record_served")),
+`mark.rs:31` as reviewed),
 and thread pids come from one counter
 ([`pid_alloc.rs:28`](../src/process/core/table/pid_alloc.rs#L28 "choose_pid")).
 A thread whose pid is that of the installer modulo 1 024, receiving
@@ -30,7 +36,7 @@ one counter
 ([`token.rs:31`](../src/syscall/microkernel/ipc/call/token.rs#L31 "next_call_token")),
 so the binding cannot be made to pass wrongly. Today the same write drops
 installer replies: the redirect reads the slot
-([`pop.rs:33`](../src/syscall/microkernel/ipc/pending_reply/pop.rs#L33 "last_served"))
+(`pop.rs:33` as reviewed)
 and the installer answers every request by it
 ([`runner.rs:46`](../userland/capsule_installer/src/server/runner.rs#L46 "KERNEL_REPLY_ENDPOINT")).
 Response: a field `served` beside the queue of the exact pid of each
@@ -40,7 +46,7 @@ read it, and `pop` sets it to 0 (installer page, C1).
 
 **M2, minor: the parent can die between the attestation and the link.**
 Holds. Today `attest` runs after the copies, just before the load
-([`handle.rs:66`](../src/syscall/microkernel/capsule_load/handle.rs#L66 "resolve_on_behalf_of"));
+(`handle.rs:66` as reviewed);
 the revision moves it ahead of up to 4 096 yielding stage units. The
 bound reads `caps::bits`, which answers for any record still in the table
 ([`calls.rs:29`](../src/process/caps/calls.rs#L29 "bits")).
@@ -77,7 +83,7 @@ page says so. Not a condition.
 
 **A stale comment: pids never recycle.** Holds. The comment of `attest`
 says pids never recycle
-([`attested_parent.rs:36`](../src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs#L36 "never recycle")),
+(`attested_parent.rs:36` as reviewed),
 while `choose_pid` wraps past `u32::MAX - 1` to 1
 ([`pid_alloc.rs:30`](../src/process/core/table/pid_alloc.rs#L30 "next")).
 So a live `raw` can be a pid given again to another process. Response:
