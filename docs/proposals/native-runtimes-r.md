@@ -52,7 +52,7 @@ uses the modules of the first two.
 
 The tree takes `llvmPackages_21` and holds it to major version 21 alone
 ([`tools/nix/pins.nix:31`](../../tools/nix/pins.nix#L31 "llvmPackages_21"),
-[`tools/nix/pins.nix:79`](../../tools/nix/pins.nix#L79 "the pin is 21")),
+[`tools/nix/pins.nix:83`](../../tools/nix/pins.nix#L83 "the pin is 21")),
 so no code ties its flang to the 21.1.8 of `tools/nonos_llvm/pins.py`
 ([`tools/nonos_llvm/pins.py:25`](../../tools/nonos_llvm/pins.py#L25 "LLVM_VERSION")).
 The nixpkgs of `flake.lock` could not be read here (it is not in the local
@@ -62,7 +62,7 @@ and that tree also has `flang-rt` with a source of its own. So R1 builds
 flang-rt for NONOS from the source of the flang it compiles with, the
 `src` of `pins.llvm.flang-rt` (as `tools/nix/shell.nix` already exports
 the source of compiler-rt,
-[`tools/nix/shell.nix:88`](../../tools/nix/shell.nix#L88 "NONOS_COMPILER_RT_BUILTINS")),
+[`tools/nix/shell.nix:90`](../../tools/nix/shell.nix#L90 "NONOS_COMPILER_RT_BUILTINS")),
 not from the tarball of `tools/nonos_llvm`: compiler, module files and
 runtime are then one version whatever the pinned revision gives. R1
 records `flang --version` in its commit. The compiler is a cross compiler,

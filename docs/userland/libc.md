@@ -50,7 +50,7 @@ With the default `panic-handler` feature, a panic writes one `[PANIC]` line with
 
 ### What it does not do
 
-- No C header. The build does produce a static archive, `libnonos_libc.a` ([`mk/20-build.mk:340`](../../mk/20-build.mk#L340 "USERLAND_LIBC"), `USERLAND_LIBC`), but no header file ships beside it and no capsule in this release is written in C.
+- No C header. The build does produce a static archive, `libnonos_libc.a` ([`mk/20-build.mk:342`](../../mk/20-build.mk#L342 "USERLAND_LIBC"), `USERLAND_LIBC`), but no header file ships beside it and no capsule in this release is written in C.
 - No file API. Files are reached through the `vfs_pool` service over IPC; see [IPC services](ipc-services.md).
 - No signals, `fork` or `exec` for the calling capsule. The `mk_foreign_*` calls act on Linux guests, not on the caller, and a capsule that wants another program started asks the kernel through a launcher call such as `mk_app_launch` or `mk_tool_run`.
 - On riscv64 every call returns ENOSYS, through the stub above.

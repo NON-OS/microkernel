@@ -7,7 +7,7 @@ Part of [Broker](broker.md).
 - `MkDeviceList` with class 0 lists every device; `list_by_class` filters on any
   other value ([`src/hardware/broker/table/list.rs:35-40`](../../src/hardware/broker/table/list.rs#L35-L40 "list_by_class")). With `count` 0,
   `sys_device_list` returns how many devices match and writes nothing
-  (`src/syscall/microkernel/device.rs:40-45`).
+  ([`src/syscall/microkernel/device_list.rs:28-33`](../../src/syscall/microkernel/device_list.rs#L28-L33 "sys_device_list")).
 - `claim` asks `attach` to move the device into the claiming capsule [IOMMU
   domain](../overview/glossary-hardware-broker.md#iommu-domain) before it powers the device, and
   refuses the claim with `Unconfined` when an IOMMU unit in service will not

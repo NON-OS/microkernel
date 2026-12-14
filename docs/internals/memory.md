@@ -57,7 +57,7 @@ src/memory/
 | `unmap_memory` | [`src/memory/unified/mapping.rs:68`](../../src/memory/unified/mapping.rs#L68 "unmap_memory") | The unified unmap. |
 | `virt_to_phys` | [`src/memory/unified/translate.rs:29`](../../src/memory/unified/translate.rs#L29 "virt_to_phys") | Translate a virtual address to physical. |
 | `init_all_memory_subsystems` | [`src/memory/unified/system.rs:23`](../../src/memory/unified/system.rs#L23 "init_all_memory_subsystems") | Bring-up of every memory subsystem; the boot path does not call it. |
-| `struct SecureHeapAllocator` | `src/memory/heap/types/allocator.rs:32` | The kernel heap allocator. |
+| `struct SecureHeapAllocator` | [`src/memory/unified/system.rs:23`](../../src/memory/unified/system.rs#L23 "init_all_memory_subsystems") | The kernel heap allocator. |
 | `#[global_allocator]` | `src/memory/heap/manager/globals.rs:24` | The live global heap static. |
 | `allocate_frame` (global) | [`src/memory/frame_alloc/manager/alloc.rs:26`](../../src/memory/frame_alloc/manager/alloc.rs#L26 "allocate_frame") | Allocate one physical frame. |
 | `allocate_frame` (phys) | [`src/memory/phys/allocator/alloc.rs:20`](../../src/memory/phys/allocator/alloc.rs#L20 "allocate_frame") | The physical-layer frame allocation with flags. |

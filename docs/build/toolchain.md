@@ -72,7 +72,7 @@ The flake builds the kernel for `x86_64-nonos.json` with `-Zbuild-std=core,alloc
 
 ## Other compilers and tools
 
-CMake, Go and clang come from nixpkgs, and each version below is asserted when the flake evaluates, so a nixpkgs update that moves one fails at once (`assert`, [`tools/nix/pins.nix:75-78`](../../tools/nix/pins.nix#L75-L78 "assert")). Zig does not come from nixpkgs: the build uses the 0.16.0 release tarball from ziglang.org for the host, held to the sha256 in `tools/nix/sources.txt` (`zigPlatform`, [`tools/nix/userland.nix:27-37`](../../tools/nix/userland.nix#L27-L37 "zigPlatform")).
+CMake, Go and clang come from nixpkgs, and each version below is asserted when the flake evaluates, so a nixpkgs update that moves one fails at once (`assert`, [`tools/nix/pins.nix:79-82`](../../tools/nix/pins.nix#L79-L82 "assert")). Zig does not come from nixpkgs: the build uses the 0.16.0 release tarball from ziglang.org for the host, held to the sha256 in `tools/nix/sources.txt` (`zigPlatform`, [`tools/nix/userland.nix:27-37`](../../tools/nix/userland.nix#L27-L37 "zigPlatform")).
 
 | tool | version | builds |
 |---|---|---|
@@ -93,7 +93,7 @@ Not tested in this release.
 
 `make shell` runs `nix develop` (`shell`, `Makefile:104-105`). The shell carries the pinned Rust with its standard library layer, Zig, CMake, Python, clang and LLVM, QEMU, swtpm, the image tools (`xorriso`, `mtools`, `gptfdisk`, `dosfstools`), the signing and hashing tools (`osslsigncode`, `openssl`, `b3sum`), Node.js, `cargo-audit`, `cargo-deny`, `cargo-cyclonedx`, GNU make, git, jq and perl (`tools`, [`tools/nix/shell.nix:14-49`](../../tools/nix/shell.nix#L14-L49 "tools")). On Linux it adds `sbsigntool` and `tpm2-tools` (`linuxOnly`, [`tools/nix/shell.nix:8`](../../tools/nix/shell.nix#L8 "linuxOnly")).
 
-It sets `NONOS_IN_FLAKE`, the paths of the pinned Zig and CMake, and `OVMF` and `OVMF_VARS` for the firmware, so the make targets in `mk/` take these from the flake instead of searching the host (`NONOS_IN_FLAKE`, [`tools/nix/shell.nix:72-78`](../../tools/nix/shell.nix#L72-L78 "NONOS_IN_FLAKE")).
+It sets `NONOS_IN_FLAKE`, the paths of the pinned Zig and CMake, and `OVMF` and `OVMF_VARS` for the firmware, so the make targets in `mk/` take these from the flake instead of searching the host (`NONOS_IN_FLAKE`, [`tools/nix/shell.nix:83-89`](../../tools/nix/shell.nix#L83-L89 "NONOS_IN_FLAKE")).
 
 ## Hardware virtualization
 

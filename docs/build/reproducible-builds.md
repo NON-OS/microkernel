@@ -17,13 +17,13 @@ The sealed image still traces back to the source. The last check of the seal reb
 | every crate | the sha256 in the `Cargo.lock` of the crate itself; each crate is a fixed output derivation keyed by it (`vendor.nix`, `tools/nix/vendor.nix:1-14`) |
 | git dependencies | STARKs by the flake input, every other one by tree hash in [git-sources.json](../../tools/nix/git-sources.json), the Dart VM sources by tree hash in [dart-sources.json](../../tools/nix/dart-sources.json), and the .NET NativeAOT packages by sha256 in [dotnet-sources.json](../../tools/nix/dotnet-sources.json) |
 | C sources and the Zig, CMake and llama.cpp releases | name, URL and hash in [sources.txt](../../tools/nix/sources.txt), 47 entries: a sha256 for each tarball, a commit and Nix tree hash for llama.cpp |
-| CMake, Go and clang from nixpkgs | a version asserted when the flake evaluates (`assert`, [`tools/nix/pins.nix:75-78`](../../tools/nix/pins.nix#L75-L78 "assert")) |
-| the standard library lock for `-Zbuild-std` | a committed copy, held to the copy in the toolchain by the `rust-src-lock` check (`rustSrcLock`, [`tools/nix/checks.nix:508-513`](../../tools/nix/checks.nix#L508-L513 "rustSrcLock")) |
-| the committed BusyBox binary | held to a BusyBox built from source by the `busybox-source` check (`busybox`, [`tools/nix/checks.nix:501-506`](../../tools/nix/checks.nix#L501-L506 "busybox")) |
+| CMake, Go and clang from nixpkgs | a version asserted when the flake evaluates (`assert`, [`tools/nix/pins.nix:79-82`](../../tools/nix/pins.nix#L79-L82 "assert")) |
+| the standard library lock for `-Zbuild-std` | a committed copy, held to the copy in the toolchain by the `rust-src-lock` check (`rustSrcLock`, [`tools/nix/checks.nix:532-537`](../../tools/nix/checks.nix#L532-L537 "rustSrcLock")) |
+| the committed BusyBox binary | held to a BusyBox built from source by the `busybox-source` check (`busybox`, [`tools/nix/checks.nix:525-530`](../../tools/nix/checks.nix#L525-L530 "busybox")) |
 | GitHub Actions | each action by commit hash, such as `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` |
 | the devcontainer | the Debian base image by digest, and Nix 2.34.6 by the sha256 of its installer (`NIX_INSTALLER_SHA256`, `.devcontainer/Dockerfile:6-27`) |
 
-Every `Cargo.lock` that uses STARKs must name the commit `flake.lock` pins, or the `starks-pin` check fails (`starks`, [`tools/nix/checks.nix:463-465`](../../tools/nix/checks.nix#L463-L465 "starks")).
+Every `Cargo.lock` that uses STARKs must name the commit `flake.lock` pins, or the `starks-pin` check fails (`starks`, [`tools/nix/checks.nix:484-486`](../../tools/nix/checks.nix#L484-L486 "starks")).
 
 ## How the build keeps the host out
 
@@ -87,7 +87,7 @@ Not tested in this release.
 ## What is not reproducible yet
 
 - The sealed image, by design: its signatures, [trailers](../overview/glossary-amnesic-boot.md#trailer) and roots differ from one seal to the next.
-- A commit that adds a capsule before its seal is committed: the kernel embeds every shipped capsule certificate, manifest and trailer, so `result/` holds `kernel/README` instead of a kernel (`kernelNote`, [`tools/nix/artifacts.nix:28-30`](../../tools/nix/artifacts.nix#L28-L30 "kernelNote")). The loader likewise needs the kernel public keys committed (`loaderNote`, [`tools/nix/artifacts.nix:25-26`](../../tools/nix/artifacts.nix#L25-L26 "loaderNote")).
+- A commit that adds a capsule before its seal is committed: the kernel embeds every shipped capsule certificate, manifest and trailer, so `result/` holds `kernel/README` instead of a kernel (`kernelNote`, [`tools/nix/artifacts.nix:28-30`](../../tools/nix/artifacts.nix#L28-L30 "kernelNote")). The loader likewise needs the kernel public keys committed (`loaderNote`, [`tools/nix/artifacts.nix:27-28`](../../tools/nix/artifacts.nix#L27-L28 "loaderNote")).
 - The cross-system comparison in CI as written: `nonos-verify reproducible` also requires the `config` sections to match (`same_config`, [`nonos-verify/src/reproducible/manifests.rs:42-43`](../../nonos-verify/src/reproducible/manifests.rs#L42-L43 "same_config")), and they carry the toolchain store paths of each host, so builds on two host systems are not expected to pass it. No run of it is checked in this release.
 - On the check run recorded for this commit, the `inputs` check failed for three crates and one proof check did not evaluate. [ci.md](ci.md) lists the state of every check and what the two results have in common.
 - The `busybox-source` check did not run on that check run, because the machine could not download the pinned Zig compiler. The committed BusyBox binary is not compared with a build from source in this release.

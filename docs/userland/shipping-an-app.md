@@ -58,9 +58,9 @@ Start from the five bits of hello and add one only for a call your app makes. 0x
 
 - Keep Debug, 0x100, optional, as hello does. `serial_debug_cap` adds it to what the spawn site offers only in a kernel built with `capsule-serial-debug` ([`src/capabilities/serial_debug.rs:41-50`](../../src/capabilities/serial_debug.rs#L41-L50 "serial_debug_cap"), `serial_debug_cap`), which the hardened and airgapped [build profiles](../overview/glossary-boot-root-record.md#build-profile) leave out.
 - The kernel installs the required bits plus the optional bits the spawn site grants ([`src/security/capsule_manifest/verify/caps_bits.rs:45-47`](../../src/security/capsule_manifest/verify/caps_bits.rs#L45-L47 "install_caps"), `install_caps`), and refuses an offer wider than the [manifest](../overview/glossary-linux-personality.md#manifest) with `GrantOutsideManifest` ([`src/security/capsule_manifest/verify/caps.rs:40-43`](../../src/security/capsule_manifest/verify/caps.rs#L40-L43 "GrantOutsideManifest"), `check_grant`).
-- Signing refuses DeviceSecret in any capsule but `prove`, in make (`nonos-mk/capsule.mk:255-256`, `check_device_secret_cap`) and in the seal ([`tools/nonos_seal/capsules.py:115`](../../tools/nonos_seal/capsules.py#L115 "check_device_secret_cap"), `check_device_secret_cap`).
+- Signing refuses DeviceSecret in any capsule but `prove`, in make (`nonos-mk/capsule.mk:255-256`, `check_device_secret_cap`) and in the seal ([`tools/nonos_seal/capsules.py:117`](../../tools/nonos_seal/capsules.py#L117 "check_device_secret_cap"), `check_device_secret_cap`).
 
-The capability audit holds each bit to a call the code makes ([`scripts/cap_audit.py:20-26`](../../scripts/cap_audit.py#L20-L26 "CAPSULE_REQUIRED_CAPS"), `CAPSULE_REQUIRED_CAPS`), and the static checks run it with `--strict` (`nonos-ci/run-static-checks.sh:4825-4830`, `cap_audit_out`). Run it on your capsule alone:
+The capability audit holds each bit to a call the code makes ([`scripts/cap_audit.py:20-26`](../../scripts/cap_audit.py#L20-L26 "CAPSULE_REQUIRED_CAPS"), `CAPSULE_REQUIRED_CAPS`), and the static checks run it with `--strict` ([`nonos-ci/run-static-checks.sh:4825-4830`](../../nonos-ci/run-static-checks.sh#L4825-L4830 "forbidden_import_hits"), `cap_audit_out`). Run it on your capsule alone:
 
 ```sh
 python3 scripts/cap_audit.py --capsule hello --markdown
@@ -70,7 +70,7 @@ For hello it finds a use of each of the five required bits, marks Debug as diagn
 
 ## 2. The include line and the catalogues
 
-hello is built because `mk/20-build.mk` includes its declaration, between `capsule_linux` and `capsule_gui_demo` ([`mk/20-build.mk:734`](../../mk/20-build.mk#L734 "capsule_hello"), `capsule_hello`). Without the line nothing builds, signs or enrolls the capsule. With it the template gives the capsule its make targets, among them `nonos-mk-<slug>`, which builds the ELF, and `nonos-mk-<slug>-sign` ([`nonos-mk/capsule.mk:223-225`](../../nonos-mk/capsule.mk#L223-L225 "NONOS_CAPSULE_RULES"), `NONOS_CAPSULE_RULES`).
+hello is built because `mk/20-build.mk` includes its declaration, between `capsule_linux` and `capsule_gui_demo` ([`mk/20-build.mk:750`](../../mk/20-build.mk#L750 "capsule_hello"), `capsule_hello`). Without the line nothing builds, signs or enrolls the capsule. With it the template gives the capsule its make targets, among them `nonos-mk-<slug>`, which builds the ELF, and `nonos-mk-<slug>-sign` ([`nonos-mk/capsule.mk:221-223`](../../nonos-mk/capsule.mk#L221-L223 "NONOS_CAPSULE_RULES"), `NONOS_CAPSULE_RULES`).
 
 Then regenerate two committed files:
 
@@ -81,7 +81,7 @@ python3 tools/nix/inputs.py
 
 Not tested in this release.
 
-- `catalogues.py` asks make what the declarations say and rewrites `tools/nix/capsules.json` and `tools/nix/store.json` from it, and the flake `catalogues` check fails while either is stale ([`tools/nix/checks.nix:402-410`](../../tools/nix/checks.nix#L402-L410 "catalogues"), `catalogues`). The flake builds and the seal signs only what `capsules.json` lists ([`tools/nonos_seal/capsules.py:64-66`](../../tools/nonos_seal/capsules.py#L64-L66 "catalogue"), `catalogue`).
+- `catalogues.py` asks make what the declarations say and rewrites `tools/nix/capsules.json` and `tools/nix/store.json` from it, and the flake `catalogues` check fails while either is stale ([`tools/nix/checks.nix:428-436`](../../tools/nix/checks.nix#L428-L436 "catalogues"), `catalogues`). The flake builds and the seal signs only what `capsules.json` lists ([`tools/nonos_seal/capsules.py:64-66`](../../tools/nonos_seal/capsules.py#L64-L66 "catalogue"), `catalogue`).
 - `inputs.py` rewrites `tools/nix/inputs.json`, which changes with every new crate root, path dependency, `#[path]` or `include_bytes!`; the new crate and the four `include_bytes!` of the kernel mirror below are such changes ([`tools/nix/checks.nix:273-276`](../../tools/nix/checks.nix#L273-L276 "inputs"), `inputs`). At this commit the `inputs` check already fails for `userland/capsule_market`, `userland/capsule_model_fetch` and `userland/model_fetch_proofs`.
 
 ## 3. The Cargo feature and the profile
@@ -149,7 +149,7 @@ python3 tools/nonos-capsule-key-prefixes
 
 On this tree it prints 97 names on one line, `hello` the 38th. For a release, the release signer makes one pair per name (`tools/nonos-capsule-key-prefixes:17-19`, `CAPSULE_BIN_NAME`).
 
-A [development image](../overview/glossary-claim-epoch.md#development-image) needs no real key. On every run, `tools/nonos-dev-image` runs the CI bootstrap in its keys-only mode, inside its copy of the tree (`tools/nonos-dev-image:117-126`, `keys`). That makes throwaway keys there, among them a pair for every capsule an include line names and a pair for each other entry of `tools/nix/capsules.json` that has none (`nonos-ci/scratch-trust-bootstrap.sh:86-109`, `NONOS_SCRATCH_KEYS_ONLY`). The seal stops at a catalogue entry without keys ([`tools/nonos_seal/capsules.py:97-98`](../../tools/nonos_seal/capsules.py#L97-L98 "require"), `require`), and signs nothing the catalogue does not list.
+A [development image](../overview/glossary-claim-epoch.md#development-image) needs no real key. On every run, `tools/nonos-dev-image` runs the CI bootstrap in its keys-only mode, inside its copy of the tree (`tools/nonos-dev-image:117-126`, `keys`). That makes throwaway keys there, among them a pair for every capsule an include line names and a pair for each other entry of `tools/nix/capsules.json` that has none (`nonos-ci/scratch-trust-bootstrap.sh:86-109`, `NONOS_SCRATCH_KEYS_ONLY`). The seal stops at a catalogue entry without keys ([`tools/nonos_seal/capsules.py:99-100`](../../tools/nonos_seal/capsules.py#L99-L100 "require"), `require`), and signs nothing the catalogue does not list.
 
 ## 8. Build a development image and see it run
 

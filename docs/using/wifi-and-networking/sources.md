@@ -33,7 +33,7 @@ The code behind each section, at the commit in the footer.
 - Join errors
   - The `Last join` texts: `join_text` in [`userland/nonos_wifi_client/src/driver/join_text.rs:18-39`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L18-L39 "join_text").
 - Ethernet
-  - The check about once a second: `REEVAL_INTERVAL_MS` in `userland/capsule_net_core/src/server/runner/run.rs:29`.
+  - The check about once a second: `REEVAL_INTERVAL_MS` in [`userland/capsule_net_core/src/server/runner/run.rs:29`](../../../userland/capsule_net_core/src/server/runner/run.rs#L29 "run").
   - Wi-Fi drivers first, then wired: `WIFI_NICS` and `WIRED_NICS` in `userland/capsule_net_core/src/setup/candidates.rs:24-38`.
   - No kernel profile embeds `e1000e` or `igc`: `src/hardware/` and `Cargo.toml`.
 - USB tethering and USB Ethernet
