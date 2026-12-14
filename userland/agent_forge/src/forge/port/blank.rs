@@ -12,6 +12,7 @@
 // GNU Affero General Public License for more details.
 //
 // You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A line stripped as it is read and then tested for the end of the
 //! stream: `data = conn.recv(1024).decode().strip()` and then `if not
 //! data: break`. An empty line a client sends ("\n") strips to '' and is

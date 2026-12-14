@@ -12,6 +12,7 @@
 // GNU Affero General Public License for more details.
 //
 // You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A request handler that keeps its data in its class body is told that
 //! every server shares it when the failed assertion holds a value the
 //! failed test never wrote; data in a method, in a class that handles no

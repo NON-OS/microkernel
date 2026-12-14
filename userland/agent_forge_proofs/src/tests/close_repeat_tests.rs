@@ -12,6 +12,7 @@
 // GNU Affero General Public License for more details.
 //
 // You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A coder that repeats a change that came close is shown that code again
 //! and asked for an edit of it, not to write it again from the start; a
 //! change far from passing, repeated, is still left out.

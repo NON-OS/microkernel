@@ -12,6 +12,7 @@
 // GNU Affero General Public License for more details.
 //
 // You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A path split by '/' is shown the parts of the path a test asked for
 //! only when an error line of the report holds a 404, not when a test
 //! that passed has 404 in its name.
