@@ -51,9 +51,9 @@ theorem release_spec (w : hardware.broker.va_window.VaWindow) (start bytes : Std
   have hC : ∀ a, Cov v.val a ↔ Cov w.free.val a ∨ (start.val ≤ a ∧ a < start.val + bytes.val) := by
     intro a; rw [v_post, cov_insertIdx _ _ _ hat, end1_post]
   refine WP.spec_bind (va_merge_next_spec v at1 i start end1 _ hW hC hat1 hx i_post) ?_
-  rintro v1 ⟨h1, hW1, hC1, hs1⟩
+  rintro v1 ⟨h1, hW1, hC1, hs1, -⟩
   refine WP.spec_bind (va_merge_prev_spec v1 at1 start _ hW1 hC1 h1 hs1) ?_
-  rintro v2 ⟨hW2, hC2⟩
+  rintro v2 ⟨hW2, hC2, -⟩
   have hkeep : ∀ a, (Cov v2.val a ∨ w.top.val ≤ a) ↔
       (Cov w.free.val a ∨ w.top.val ≤ a) ∨ (start.val ≤ a ∧ a < start.val + bytes.val) := by
     intro a; rw [hC2]; tauto

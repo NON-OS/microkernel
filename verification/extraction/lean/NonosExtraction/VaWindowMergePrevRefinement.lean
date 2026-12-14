@@ -12,7 +12,9 @@ second merge block of `VaWindow::release` in
 `src/hardware/broker/va_window.rs`. `va_merge_prev_spec`: when the range
 at index `at` starts at `start` and the list is well formed, the block
 returns a well formed list that frees exactly the same addresses, whether
-or not the range below ends at `start`.
+or not the range below ends at `start`; it is the list with the range at
+`at` merged into the one below when it does, and the list unchanged when
+it does not.
 -/
 
 import NonosExtraction.IovaMergeListRefinement
@@ -35,7 +37,11 @@ theorem va_merge_prev_spec (v : alloc.vec.Vec (Std.U64 × Std.U64)) (at1 : Std.U
                 (Std.U64 × Std.U64)) v3 i2
             ok (index_mut_back (i5, i4))
           else ok v
-      else ok v) ⦃ v2 => Wf v2.val ∧ ∀ a, Cov v2.val a ↔ P a ⦄ := by
+      else ok v) ⦃ v2 => Wf v2.val ∧ (∀ a, Cov v2.val a ↔ P a) ∧
+        ((∃ j, ∃ hj : j + 1 < v.val.length, at1.val = j + 1 ∧ (v.val[j]'(by omega)).2 = start ∧
+            v2.val = (v.val.eraseIdx (j + 1)).set j ((v.val[j]'(by omega)).1, (v.val[j + 1]'hj).2)) ∨
+          ((∀ j (hj : j + 1 < v.val.length), at1.val = j + 1 → (v.val[j]'(by omega)).2 ≠ start) ∧
+            v2 = v)) ⦄ := by
   split_ifs with hp
   · have hi0 : 0 < at1.val := by scalar_tac
     obtain ⟨j, hj1⟩ : ∃ j, at1.val = j + 1 := ⟨at1.val - 1, by omega⟩
@@ -68,9 +74,15 @@ theorem va_merge_prev_spec (v : alloc.vec.Vec (Std.U64 × Std.U64)) (at1 : Std.U
           rw [this]; simp [List.getElem_eraseIdx, hij, hj1]
         rw [i5_post2, alloc.vec.Vec.set_val_eq, h5]
         simp only [hij, hj1]
-      exact ⟨by rw [hres]; exact hm.2, fun a => by rw [hres]; exact (hm.1 a).trans (hc a)⟩
-    · rw [if_neg h3]; exact (WP.spec_ok _).mpr ⟨hwf, hc⟩
-  · exact (WP.spec_ok _).mpr ⟨hwf, hc⟩
+      exact ⟨by rw [hres]; exact hm.2, fun a => by rw [hres]; exact (hm.1 a).trans (hc a),
+        Or.inl ⟨j, hj, hj1, by rw [hq]; exact h3, hres⟩⟩
+    · rw [if_neg h3]
+      refine (WP.spec_ok _).mpr ⟨hwf, hc, Or.inr ⟨fun j' hj' hj1' => ?_, rfl⟩⟩
+      obtain rfl : j' = j := by omega
+      rw [hq]; exact h3
+  · refine (WP.spec_ok _).mpr ⟨hwf, hc, Or.inr ⟨fun j hj h => ?_, rfl⟩⟩
+    have : at1.val = 0 := by scalar_tac
+    omega
 
 #print axioms va_merge_prev_spec
 

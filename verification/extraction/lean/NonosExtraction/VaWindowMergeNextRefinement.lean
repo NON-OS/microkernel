@@ -13,7 +13,8 @@ first merge block of `VaWindow::release` in
 at index `at` is `(start, end)` and the list is well formed, the block
 returns a well formed list that frees exactly the same addresses, whose
 range at `at` still starts at `start`, whether or not the range above
-starts at `end`.
+starts at `end`; it is the list with that range merged into the one at
+`at` when it does, and the list unchanged when it does not.
 -/
 
 import NonosExtraction.IovaMergeListRefinement
@@ -37,7 +38,11 @@ theorem va_merge_next_spec (v : alloc.vec.Vec (Std.U64 × Std.U64)) (at1 i : Std
             ok (index_mut_back (i4, i3))
           else ok v
       else ok v) ⦃ v1 => ∃ h : at1.val < v1.val.length, Wf v1.val ∧ (∀ a, Cov v1.val a ↔ P a) ∧
-        (v1.val[at1.val]'h).1 = start ⦄ := by
+        (v1.val[at1.val]'h).1 = start ∧
+        ((∃ hj : at1.val + 1 < v.val.length, (v.val[at1.val + 1]'hj).1 = end1 ∧
+            v1.val = (v.val.eraseIdx (at1.val + 1)).set at1.val
+              ((v.val[at1.val]'hat).1, (v.val[at1.val + 1]'hj).2)) ∨
+          ((∀ hj : at1.val + 1 < v.val.length, (v.val[at1.val + 1]'hj).1 ≠ end1) ∧ v1 = v)) ⦄ := by
   have hs1 : (v.val[at1.val]'hat).1 = start := by rw [hs]
   split_ifs with hlt
   · have hj : at1.val + 1 < v.val.length := by simp [alloc.vec.Vec.len] at hlt; omega
@@ -72,12 +77,14 @@ theorem va_merge_next_spec (v : alloc.vec.Vec (Std.U64 × Std.U64)) (at1 i : Std
       have hl : at1.val < ((v.val.eraseIdx (at1.val + 1)).set at1.val
           ((v.val[at1.val]'hat).1, (v.val[at1.val + 1]'hj).2)).length := by
         simp [List.length_eraseIdx, hj]; omega
-      refine ⟨by rw [hres]; exact hl, ?_, ?_, ?_⟩
+      refine ⟨by rw [hres]; exact hl, ?_, ?_, ?_, Or.inl ⟨hj, by rw [hq]; exact h3, hres⟩⟩
       · rw [hres]; exact hm.2
       · intro a; rw [hres]; exact (hm.1 a).trans (hc a)
       · simp only [hres, List.getElem_set_self]; exact hs1
-    · rw [if_neg h3]; exact (WP.spec_ok _).mpr ⟨hat, hwf, hc, hs1⟩
-  · exact (WP.spec_ok _).mpr ⟨hat, hwf, hc, hs1⟩
+    · rw [if_neg h3]
+      exact (WP.spec_ok _).mpr ⟨hat, hwf, hc, hs1, Or.inr ⟨fun _ => by rw [hq]; exact h3, rfl⟩⟩
+  · refine (WP.spec_ok _).mpr ⟨hat, hwf, hc, hs1, Or.inr ⟨fun hj => ?_, rfl⟩⟩
+    simp [alloc.vec.Vec.len] at hlt; omega
 
 #print axioms va_merge_next_spec
 
