@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! The key that signs attestations, and where this machine's identity comes
 //! from.
 //!
@@ -29,6 +28,10 @@ pub(in crate::security::tpm) mod cursor;
 mod identity;
 mod load;
 mod public;
+#[cfg(feature = "nonos-dev-attest")]
+pub(crate) mod publish_key;
+#[cfg(feature = "nonos-dev-attest")]
+mod publish_template;
 pub(in crate::security::tpm) mod template;
 
 pub use identity::ak_public;

@@ -41,15 +41,19 @@ pub const WITHDRAW_ENROL: u64 = 12;
 pub const REMOVE_ROOT: u64 = 13;
 pub const RESTORE_ROOTS: u64 = 14;
 pub const READ_SEALED: u64 = 15;
+/// A publish quote of a receipt (ADR 0003), on a development kernel alone.
+pub const QUOTE_PUBLISH: u64 = 16;
 
 /// The one endpoint whose owner may make `op`: the keyring for a release
-/// and for the kept list of release roots, the store for a release root
+/// for the kept list of release roots and for a publish quote, the store for a release root
 /// from another machine, Settings for removing one, the desktop shell for
 /// the rest.
 pub const fn caller_for(op: u64) -> &'static str {
     match op {
         ASK_PUBLISH | APPLY_PUBLISH | WITHDRAW_PUBLISH => "keyring",
         RESTORE_ROOTS | READ_SEALED => "keyring",
+        #[cfg(feature = "nonos-dev-attest")]
+        QUOTE_PUBLISH => "keyring",
         ASK_ENROL | APPLY_ENROL | WITHDRAW_ENROL => "app.store",
         REMOVE_ROOT => "app.settings",
         _ => "desktop_shell",
@@ -90,6 +94,8 @@ pub fn sys_workbench_consent(op: u64, a: u64, b: u64, c: u64) -> i64 {
         REMOVE_ROOT => remove_root(asker, a, b),
         RESTORE_ROOTS => restore_roots(a, b),
         READ_SEALED => read_sealed(a, b),
+        #[cfg(feature = "nonos-dev-attest")]
+        QUOTE_PUBLISH => super::quote::quote_publish(asker, a, b, c),
         WITHDRAW | WITHDRAW_PUBLISH | WITHDRAW_ENROL => match ask::withdraw(asker, a) {
             Ok(()) => 0,
             Err(e) => errno(e),
