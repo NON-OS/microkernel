@@ -17,8 +17,8 @@
 //! saying nothing when its fault is not there.
 
 use super::{
-    blank, bodiless, bound, handed, paged, parts, queried, routed, shaped, shared, status, stream,
-    unsent,
+    blank, bodiless, bound, coded, handed, paged, parts, queried, routed, shaped, shared, status,
+    stream, unsent,
 };
 use crate::tree::Change;
 
@@ -29,8 +29,8 @@ use crate::tree::Change;
 /// HTTPError, a request JSON parsed into no object, a request sent with
 /// no body, data kept in the class of a handler, which every server
 /// shares, an empty line read as the end of the stream, a handler
-/// handed its server a second time, and a status sent with no end to its
-/// headers.
+/// handed its server a second time, a status sent with no end to its
+/// headers, and a status the test did not want.
 pub fn served(changes: &[Change], report: &str) -> String {
     let (page, bind) = (paged::paged(changes, report), bound::bound(changes, report));
     let (query, split) = (queried::queried(changes, report), parts::parts(changes, report));
@@ -38,7 +38,7 @@ pub fn served(changes: &[Change], report: &str) -> String {
     let (shape, empty) = (shaped::shaped(changes, report), bodiless::bodiless(changes, report));
     let (routes, kept) = (routed::routed(changes, report), shared::shared(changes, report));
     let (ended, twice) = (blank::blank(changes, report), handed::handed(changes, report));
-    let open = unsent::unsent(changes, report);
+    let (open, wrong) = (unsent::unsent(changes, report), coded::coded(changes, report));
     page + &bind
         + &query
         + &routes
@@ -51,4 +51,5 @@ pub fn served(changes: &[Change], report: &str) -> String {
         + &ended
         + &twice
         + &open
+        + &wrong
 }

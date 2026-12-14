@@ -26,6 +26,7 @@ mod answered;
 mod blank;
 mod bodiless;
 mod bound;
+mod coded;
 mod handed;
 mod owned;
 mod paged;
