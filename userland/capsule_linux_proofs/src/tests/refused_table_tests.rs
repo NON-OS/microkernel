@@ -54,6 +54,6 @@ fn the_page_and_the_code_refuse_the_same_calls_the_same_way() {
     let mut page = on_page();
     code.sort();
     page.sort();
-    assert_eq!(code.len(), 112, "the refusals counted on the page");
+    assert_eq!(code.len(), 117, "the refusals counted on the page");
     assert_eq!(code, page);
 }
