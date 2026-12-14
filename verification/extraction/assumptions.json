@@ -14684,8 +14684,8 @@
  },
  {
   "theorem": "NonosExtraction.IovaHoles.apart_eraseIdx",
-  "file": "NonosExtraction/VaWindowReserveApartRefinement.lean",
-  "area": "Va",
+  "file": "NonosExtraction/RunApartListRefinement.lean",
+  "area": "Run",
   "tier": "extracted",
   "axioms": [
    "propext"
@@ -14720,8 +14720,8 @@
  },
  {
   "theorem": "NonosExtraction.IovaHoles.apart_set_start",
-  "file": "NonosExtraction/VaWindowReserveApartRefinement.lean",
-  "area": "Va",
+  "file": "NonosExtraction/RunApartListRefinement.lean",
+  "area": "Run",
   "tier": "extracted",
   "axioms": [
    "propext",
@@ -14768,6 +14768,38 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.IovaHoles.give_back_apart_spec",
+  "file": "NonosExtraction/IovaGiveBackApartRefinement.lean",
+  "area": "Iova",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "core.slice.Slice.partition_point"
+  ],
+  "externals": [
+   "core.slice.Slice.partition_point"
+  ],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.IovaHoles.give_back_insert_apart_spec",
+  "file": "NonosExtraction/IovaGiveBackInsertApartRefinement.lean",
+  "area": "Iova",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "core.slice.Slice.partition_point"
+  ],
+  "externals": [
+   "core.slice.Slice.partition_point"
+  ],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.IovaHoles.give_back_insert_spec",
   "file": "NonosExtraction/IovaGiveBackInsertRefinement.lean",
   "area": "Iova",
@@ -14781,6 +14813,19 @@
   "externals": [
    "core.slice.Slice.partition_point"
   ],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.IovaHoles.give_back_loop_apart_spec",
+  "file": "NonosExtraction/IovaGiveBackApartRefinement.lean",
+  "area": "Iova",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -14916,6 +14961,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.IovaHoles.prev_apart",
+  "file": "NonosExtraction/IovaPrevApartRefinement.lean",
+  "area": "Iova",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.IovaHoles.prev_shape",
   "file": "NonosExtraction/RunApartShapeRefinement.lean",
   "area": "Run",
@@ -14990,6 +15048,19 @@
   "theorem": "NonosExtraction.IovaHoles.right_side",
   "file": "NonosExtraction/RunApartSidesRefinement.lean",
   "area": "Run",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.IovaHoles.take_hole_apart_spec",
+  "file": "NonosExtraction/IovaTakeHoleApartRefinement.lean",
+  "area": "Iova",
   "tier": "extracted",
   "axioms": [
    "propext",
