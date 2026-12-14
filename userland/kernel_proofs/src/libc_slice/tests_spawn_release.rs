@@ -56,6 +56,6 @@ fn a_caller_naming_the_form_bit_itself_is_refused_unsent() {
 
 #[test]
 fn the_form_bit_is_the_kernel_one() {
-    let kernel = include_str!("../../../../src/syscall/microkernel/proc_spawn/request.rs");
+    let kernel = include_str!("../../../../src/syscall/microkernel/proc_spawn/form.rs");
     assert!(kernel.contains("pub(super) const RELEASE_FORM: u32 = 1 << 8;"));
 }

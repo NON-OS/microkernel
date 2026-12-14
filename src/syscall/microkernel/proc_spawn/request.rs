@@ -19,8 +19,8 @@
 //! caller, so there is no pid to attribute it to. `reserved` carries
 //! the child stdout route in bits 0-1 and its stdin route in bits 4-5
 //! (process::stdio_route), `RELEASE_FORM` in bit 8 and `TOOL_FORM` in bit
-//! 9 (form.rs); the rest must be zero, so a later field can be given a
-//! meaning without a new call.
+//! 9 (both form.rs); the rest must be zero, so a later field can be given
+//! a meaning without a new call.
 //!
 //! `cert_len == 0` selects the local form: a program this machine built
 //! (security::local_build). It has no certificate and no manifest; the
@@ -37,10 +37,6 @@
 //! carries the file root as for the local form, the trailer is its v5 path
 //! at slot 0, and `requested_caps` must be exactly the caps of the release
 //! root the person enrolled for it.
-
-/// The bit of `reserved` that selects the release form; the stdio routes
-/// keep bits 0 to 5 and `TOOL_FORM` (form.rs) bit 9.
-pub(super) const RELEASE_FORM: u32 = 1 << 8;
 
 crate::plain_struct! {
     #[repr(C)]

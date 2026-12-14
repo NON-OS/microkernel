@@ -29,7 +29,7 @@ use super::spawn::{request, send, Signed};
 const EINVAL: i64 = -22;
 
 /// The bit of the reserved word that selects the release form; the stdio
-/// routes keep bits 0 to 5 (kernel proc_spawn/request.rs).
+/// routes keep bits 0 to 5 (kernel proc_spawn/form.rs).
 pub const RELEASE_FORM: u32 = 1 << 8;
 
 /// A program from another machine, as the store fetched it.

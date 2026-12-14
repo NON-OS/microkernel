@@ -6,7 +6,7 @@
 
 Machine B holds the signed index, one release of it, and three files fetched by content hash: the package, the v5 trailer and the receipt. It holds nothing from machine A directly and asks machine A nothing. The publish document is inside the receipt.
 
-One gap comes first. The release check has no caller: no manifest or source outside `userland/nonos_dev_release_check` names the crate, and the release start form of the kernel ([`src/syscall/microkernel/proc_spawn/request.rs:43`](../src/syscall/microkernel/proc_spawn/request.rs#L43 "RELEASE_FORM")) has no wrapper in `userland/libc` and no caller in userland; a wrapper is proposed with the store wiring. The order below is the order the checks have once the store calls them; that wiring is its own unit, listed in the [plan](0003-publish-time-quote-plan.md), and may not land before checks 7, 9 and 10 below.
+One gap comes first. The release check has no caller: no manifest or source outside `userland/nonos_dev_release_check` names the crate, and the release start form of the kernel ([`src/syscall/microkernel/proc_spawn/form.rs:61`](../src/syscall/microkernel/proc_spawn/form.rs#L61 "RELEASE_FORM")) has no wrapper in `userland/libc` and no caller in userland; a wrapper is proposed with the store wiring. The order below is the order the checks have once the store calls them; that wiring is its own unit, listed in the [plan](0003-publish-time-quote-plan.md), and may not land before checks 7, 9 and 10 below.
 
 ## The order of the checks
 

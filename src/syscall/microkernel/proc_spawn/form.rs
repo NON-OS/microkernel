@@ -56,3 +56,23 @@ pub(super) fn tool_form(
     }
     Some(true)
 }
+
+/// The bit of `reserved` that selects the release form (its fields: request.rs).
+pub(super) const RELEASE_FORM: u32 = 1 << 8;
+
+/// The word the stdio routes are read from (process::stdio_route): the
+/// request word without the release and the tool form bits, every other
+/// bit kept, so one no form claims is EINVAL. The named bit of ADR 0006
+/// (C1, go run page) is `NamedForm`: its start rule answers first.
+pub(super) fn routes_word(reserved: u32) -> Result<u32, NamedForm> {
+    if reserved & crate::security::local_build::named_word::NAMED_FORM != 0 {
+        return Err(NamedForm);
+    }
+    Ok(reserved & !(RELEASE_FORM | TOOL_FORM))
+}
+
+/// A request that sets the named bit, with any word beside it: answered
+/// EPERM (tool.rs) before its routes, as the start rule answers it first
+/// on every word; unit 8 asks the named rule in its place.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(super) struct NamedForm;

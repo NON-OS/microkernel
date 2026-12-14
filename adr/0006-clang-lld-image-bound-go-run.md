@@ -1,7 +1,8 @@
 # ADR 0006, extended: the go tool, the changes its review asked
 
 Part of the [go](0006-clang-lld-image-bound-go.md) page. Design only,
-nothing on this page is built beyond the tree of G1. The security review of
+nothing on this page is built beyond the tree of G1 and the rule of G2,
+which no call site reads yet. The security review of
 the go page approved it with the changes below; each is a condition on the
 code unit named with it. The run of a tool and the root of a child are on
 the unit 7 pages ([side run](0006-clang-lld-image-bound-plan-side-run.md),
@@ -18,7 +19,10 @@ the unit 7 pages ([side run](0006-clang-lld-image-bound-plan-side-run.md),
 - **A form of its own.** A distinct form bit or field, never the
   `elf_len == 0` of step 2 of the tool form on the
   [start](0006-clang-lld-image-bound-start.md) page, which stays EINVAL; a
-  `form_word_tests` case holds the two apart.
+  `form_word_tests` case holds the two apart. Beside the bit, only the
+  stdio routes the routes word reads; the elf field carries the name, 1 to
+  [`NAME_MAX`](../src/security/local_build/named_word.rs#L38 "pub const NAME_MAX")
+  bytes, checked EINVAL before the name is read from user memory.
 - **Rooted as every child.** Step 1 of the
   [route](0006-clang-lld-image-bound-plan-route.md) holds the named form
   strictly below `<run>/child/`, as it holds the tool form; siblings there
@@ -103,8 +107,16 @@ with `CAPSULE_DEV_ONLY := 1`.
 
 ## Next units
 
-- G2: `named_rule.rs`, the pure rule, with `kernel_proofs` tests; EPERM to
-  every caller until unit 8, as `TOOL_FORM` is.
+- G2, built: [`named_rule.rs`](../src/security/local_build/named_rule.rs#L93 "pub fn decide"),
+  the pure rule of C1, keyed by the `ToolTree` of the caller, one pack to a tree
+  ([`image_in`](../src/security/local_build/named_pack.rs#L56 "pub fn image_in")), its own bit
+  ([`NAMED_FORM`](../src/security/local_build/named_word.rs#L24 "pub const NAMED_FORM"));
+  EPERM to every caller on the one route a kernel build can name
+  ([`ROUTE`](../src/security/local_build/named_rule.rs#L42 "pub const ROUTE")), until unit 8
+  ([`GRANTED`](../src/security/local_build/named_rule.rs#L31 "pub const GRANTED")), as `TOOL_FORM` is.
+  No call site reads it, the kernel carries no pack, and `MkProcSpawn` answers
+  the named bit EPERM before its routes
+  ([`form.rs:67`](../src/syscall/microkernel/proc_spawn/form.rs#L67 "routes_word")).
 - G3: `userland/capsule_go_test` (Capsule.mk, ports 5270 and 5271), its
   `lang_tests.rs` entry, the script lists of C3, `test_go_test_dev_caps.py`.
 - G4: the tool form and the runner in the Go port, `probe.sh` starting by

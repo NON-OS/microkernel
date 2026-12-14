@@ -16,7 +16,7 @@ beside `RELEASE_FORM`. Built, in this order, before the hold
 ([`mod.rs:88`](../src/syscall/microkernel/proc_spawn/mod.rs#L88 "hold")):
 
 1. `TOOL_FORM` is masked out of the word the routes are read from
-   ([`mod.rs:64`](../src/syscall/microkernel/proc_spawn/mod.rs#L64 "TOOL_FORM")).
+   ([`form.rs:67`](../src/syscall/microkernel/proc_spawn/form.rs#L67 "routes_word")).
 2. `TOOL_FORM` with `RELEASE_FORM`, `cert_len != 0`, `trailer_len != 0`,
    `manifest_len == 0` (which would reach the copy branch), `manifest_len`
    past `ROOT_MAX`, the 4096 bytes the local form also reads, or

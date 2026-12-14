@@ -43,7 +43,7 @@ not a claim that it does.
 T5 and T3 are built. `TOOL_FORM`, bit 9 of the reserved word
 ([`form.rs:30`](../src/syscall/microkernel/proc_spawn/form.rs#L30 "TOOL_FORM")),
 is masked out of the word the routes are read from
-([`mod.rs:64`](../src/syscall/microkernel/proc_spawn/mod.rs#L64 "TOOL_FORM")),
+([`form.rs:67`](../src/syscall/microkernel/proc_spawn/form.rs#L67 "routes_word")),
 a malformed tool form is EINVAL
 ([`form.rs:40`](../src/syscall/microkernel/proc_spawn/form.rs#L40 "tool_form")),
 and a well-formed one is EPERM with one `[CAP-DENY]` line

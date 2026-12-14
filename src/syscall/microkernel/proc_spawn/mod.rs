@@ -38,9 +38,9 @@ use crate::kernel_core::process_spawn::capsule_spawn::{spawn_child, CapsuleArtif
 use crate::security::local_build::start_check::check;
 use copy::copy;
 use errno::errno;
-use form::{tool_form, TOOL_FORM};
+use form::{routes_word, tool_form, RELEASE_FORM};
 use local::local;
-use request::{ProcSpawnRequest, RELEASE_FORM};
+use request::ProcSpawnRequest;
 use start_form::start_form;
 
 pub fn sys_proc_spawn(req_ptr: u64) -> i64 {
@@ -58,10 +58,10 @@ fn run(req_ptr: u64) -> Result<i64, i64> {
     let req: ProcSpawnRequest =
         crate::usercopy::read_user_value(req_ptr).map_err(|_| ERRNO_FAULT)?;
     // The reserved word says where the stdout of the child goes and its stdin
-    // comes from (process::stdio_route); every other bit must still be zero.
+    // comes from (process::stdio_route); the named bit is EPERM first.
     let release = req.reserved & RELEASE_FORM != 0;
     let Some(stdio) = crate::process::stdio_route::Routes::from_request(
-        req.reserved & !(RELEASE_FORM | TOOL_FORM),
+        routes_word(req.reserved).map_err(tool::named)?,
     ) else {
         return Err(ERRNO_INVAL);
     };

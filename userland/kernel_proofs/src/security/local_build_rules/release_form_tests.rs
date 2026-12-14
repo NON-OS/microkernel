@@ -20,7 +20,7 @@
 //! enrolled root and when it does not fold.
 
 const SPAWN: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/mod.rs");
-const REQUEST: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/request.rs");
+const FORM: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/form.rs");
 const CHILD: &str = include_str!(
     "../../../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs"
 );
@@ -28,9 +28,8 @@ const RELEASE: &str = include_str!("../../../../../src/security/dev_roots/releas
 
 #[test]
 fn the_release_form_is_one_bit_past_the_routes_and_takes_no_certificate() {
-    assert!(REQUEST.contains("pub(super) const RELEASE_FORM: u32 = 1 << 8;"));
-    let routes =
-        SPAWN.find("from_request(\n        req.reserved & !(RELEASE_FORM | TOOL_FORM),").unwrap();
+    assert!(FORM.contains("pub(super) const RELEASE_FORM: u32 = 1 << 8;"));
+    let routes = SPAWN.find("from_request(\n        routes_word(req.reserved).map_err(").unwrap();
     let cert =
         SPAWN.find("if release && req.cert_len != 0 {\n        return Err(ERRNO_INVAL);").unwrap();
     let read = SPAWN.find("let args = read_blob(").unwrap();
