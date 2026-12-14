@@ -70,8 +70,10 @@ fn surface_frames_are_looked_up_for_the_range_under_the_gate() {
     let orphans = at(HELD, "let orphans = lock_responsive(&ORPHANS);");
     assert!(gate < slots && slots < orphans, "GATE, then SLOTS, then ORPHANS");
     assert!(!HELD.contains(".lock()"), "every lock taken the responsive way");
-    let found = at(HELD, "range.binary_search(&frame).is_ok()");
-    assert!(gate < found && !HELD.contains(".collect()"), "no copy of every frame held");
+    let found = at(HELD, "held(frame.as_u64() & !0xFFF);");
+    let freed = at(HELD, "drop(orphans);");
+    assert!(orphans < found && found < freed, "each frame told under every lock");
+    assert!(!HELD.contains("Vec") && !HELD.contains(".collect()"), "no copy of any frame held");
 }
 
 #[test]

@@ -15,9 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A model address space for MkMprotect (protect_range.rs Space): each
-//! page as it stands, the frame it maps and its protection; every read
-//! counted, one read that finds no memory and one after which a frame
-//! moves, as a test asks; and the pages of the call it was told before.
+//! page as it stands, the frame it maps and its protection; every view
+//! taken and every read counted, a view that finds no memory and a read
+//! after which a frame moves, as a test asks; and the pages of the call it
+//! was told before.
 
 use std::cell::{Cell, RefCell};
 
@@ -35,13 +36,16 @@ pub(super) const EXEC: Option<PageNow> = Some(PageNow { exec: true, held: false,
 pub(super) struct Model {
     pub(super) pages: RefCell<Vec<(Option<PageNow>, u64, u32)>>,
     pub(super) told: RefCell<Vec<usize>>,
+    pub(super) views: Cell<u64>,
     pub(super) reads: Cell<u64>,
-    pub(super) no_memory_at: Option<u64>,
+    pub(super) no_memory: bool,
     pub(super) frame_moved_after: Option<(u64, usize)>,
     pub(super) unchanged: Cell<u32>,
     pub(super) to: u32,
 }
 
+/// Where the read was, and each page read with its frame, in a buffer
+/// whose capacity is the room taken for the call.
 type View = (u64, Vec<(Option<PageNow>, u64)>);
 
 fn index(at: u64) -> usize {
@@ -51,22 +55,27 @@ fn index(at: u64) -> usize {
 impl Space for Model {
     type View = View;
 
-    fn read(&self, at: u64, count: u64, between: &dyn Fn(usize)) -> Option<View> {
+    fn view(&self, pages: u64) -> Option<View> {
+        self.views.set(self.views.get() + 1);
+        (!self.no_memory).then(|| (0, Vec::with_capacity(pages as usize)))
+    }
+
+    fn read(&self, view: &mut View, at: u64, count: u64, between: &dyn Fn(usize)) {
         let k = self.reads.replace(self.reads.get() + 1);
-        if self.no_memory_at == Some(k) {
-            return None;
-        }
+        let room = view.1.capacity();
+        assert!(count as usize <= room, "a read fits the room taken for the call");
         let first = index(at);
-        let mut view = Vec::new();
+        view.1.clear();
         for i in 0..count as usize {
             between(i);
             let (now, frame, _) = self.pages.borrow()[first + i];
-            view.push((now, frame));
+            view.1.push((now, frame));
         }
+        assert_eq!(view.1.capacity(), room, "a read takes no memory");
         if let Some((_, page)) = self.frame_moved_after.filter(|m| m.0 == k) {
             self.pages.borrow_mut()[page].1 += PAGE;
         }
-        Some((at, view))
+        view.0 = at;
     }
 
     fn page(view: &View, i: usize) -> Option<PageNow> {

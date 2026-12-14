@@ -65,7 +65,7 @@ flowchart TB
   ([`src/syscall/microkernel/memory/protect_rule.rs:54`](../src/syscall/microkernel/memory/protect_rule.rs#L54 "call_pages")).
 - Then every page is checked before any of them changes, under the lock of
   the address space
-  ([`src/syscall/microkernel/memory/mprotect.rs:34`](../src/syscall/microkernel/memory/mprotect.rs#L34 "sys_mprotect")).
+  ([`src/syscall/microkernel/memory/mprotect.rs:38`](../src/syscall/microkernel/memory/mprotect.rs#L38 "sys_mprotect")).
   A page refuses with EACCES when it would gain execute, when it can run and
   would gain write, when it lies in the RELRO span, or when the caller does
   not own it: the shared clock frame, a surface, a device window, or a page
@@ -73,7 +73,7 @@ flowchart TB
   ([`src/syscall/microkernel/memory/protect_rule.rs:87`](../src/syscall/microkernel/memory/protect_rule.rs#L87 "page_refusal")).
 - A page whose frame changed between the check and the change stays as it
   was, with every page after it, and the call answers ENOMEM, as Linux does
-  for a page gone from the range ([`mprotect.rs:62`](../src/syscall/microkernel/memory/mprotect.rs#L62 "changed")).
+  for a page gone from the range ([`protect_range.rs:80`](../src/syscall/microkernel/memory/protect_range.rs#L80 "space.change")).
 
 ## 3.3 What the loader and the CPU add
 

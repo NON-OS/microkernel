@@ -18,7 +18,7 @@
 //! memory one call takes is bounded by the chunk, never by the length: a
 //! range of MAX_MMAP_SIZE read whole took about 10 MiB of heap. The whole
 //! range is still judged before any page changes, and each chunk is read
-//! and judged again just before it changes, on the frames that read found,
+//! again, into the same memory, and judged again just before it changes, on the frames that read found,
 //! which the change asks each leaf for (reprotect_span_in_asid). Pure, so
 //! kernel_proofs runs this file as the kernel does (mprotect_rule).
 
@@ -35,24 +35,28 @@ pub(crate) fn chunks(pages: u64) -> impl Iterator<Item = (u64, u64)> {
     })
 }
 
-/// Every chunk read (`read(first, count)`) and judged (`judge`) before any
-/// changes; then each read and judged again and changed (`change`) on what
-/// that read found. The first Err, an errno, ends the call: from the first
-/// pass nothing has changed; from the second, the chunks before it have,
-/// each on the frames it was judged on.
+/// Every chunk read into `view` (`read(view, first, count)`) and judged
+/// (`judge`) before any changes; then each read and judged again and
+/// changed (`change`) on what that read found. The view is the memory of
+/// the call, taken before: a read takes none, so it cannot fail. The first
+/// Err, an errno, ends the call: from the first pass nothing has changed;
+/// from the second, which refuses only a page that changed under the call,
+/// the chunks before it have, each on the frames it was judged on.
 pub(crate) fn judge_then_change<V>(
     pages: u64,
-    mut read: impl FnMut(u64, u64) -> Result<V, i64>,
+    view: &mut V,
+    mut read: impl FnMut(&mut V, u64, u64),
     mut judge: impl FnMut(&V, u64) -> Result<(), i64>,
     mut change: impl FnMut(u64, u64, &V) -> Result<(), i64>,
 ) -> Result<(), i64> {
     for (first, count) in chunks(pages) {
-        judge(&read(first, count)?, count)?;
+        read(view, first, count);
+        judge(view, count)?;
     }
     for (first, count) in chunks(pages) {
-        let view = read(first, count)?;
-        judge(&view, count)?;
-        change(first, count, &view)?;
+        read(view, first, count);
+        judge(view, count)?;
+        change(first, count, view)?;
     }
     Ok(())
 }

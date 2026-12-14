@@ -19,8 +19,9 @@
 //! first page that is absent or held: that page refuses the call whatever
 //! the pages after it hold (protect_rule.rs page_refusal), and the pages
 //! before it are judged first, so the answer is the one a read of the whole
-//! range gives. The memory taken grows with the pages read, never with the
-//! length asked for.
+//! range gives. The memory is taken once, for one chunk, before the call
+//! judges anything (Room::new); every read after that takes none, so no
+//! read can run short once a page has changed.
 
 use alloc::vec::Vec;
 
@@ -33,30 +34,64 @@ pub(crate) const EXEC: u64 = 1 << 1;
 pub(crate) const HELD: u64 = 1 << 2;
 /// The frame bits of a word.
 pub(crate) const FRAME: u64 = !0xFFF;
+/// In `frames`: a surface holds this frame.
+const SURFACE: u64 = 1 << 0;
 
-/// The words of up to `pages` pages, `leaf(i)` for page `i` in address
-/// order, the last one the first page absent or held. None when there is
-/// no memory for them.
-pub(crate) fn read_leaves(pages: u64, mut leaf: impl FnMut(usize) -> u64) -> Option<Vec<u64>> {
-    let mut leaves = Vec::new();
-    for i in 0..pages as usize {
-        let word = leaf(i);
-        leaves.try_reserve(1).ok()?;
-        leaves.push(word);
-        if word & PRESENT == 0 || word & HELD != 0 {
-            break;
-        }
-    }
-    Some(leaves)
+/// The memory of the reads of one call: the word of each page read, and
+/// the frames of the present ones, sorted, each marked when a surface
+/// holds it.
+pub(crate) struct Room {
+    leaves: Vec<u64>,
+    frames: Vec<u64>,
 }
 
-/// The frames of the present pages a surface may hold, sorted, in a buffer
-/// the size of their count. None when there is no memory for it.
-pub(crate) fn present_frames(leaves: &[u64]) -> Option<Vec<u64>> {
-    let mine = |l: &&u64| **l & PRESENT != 0 && **l & HELD == 0;
-    let mut frames = Vec::new();
-    frames.try_reserve_exact(leaves.iter().filter(mine).count()).ok()?;
-    frames.extend(leaves.iter().filter(mine).map(|l| l & FRAME));
-    frames.sort_unstable();
-    Some(frames)
+impl Room {
+    /// Room for reads of up to `pages` pages. None when there is no memory.
+    pub(crate) fn new(pages: u64) -> Option<Self> {
+        let (mut leaves, mut frames) = (Vec::new(), Vec::new());
+        leaves.try_reserve_exact(pages as usize).ok()?;
+        frames.try_reserve_exact(pages as usize).ok()?;
+        Some(Self { leaves, frames })
+    }
+
+    /// The words of up to `pages` pages, `leaf(i)` for page `i` in address
+    /// order, the last one the first page absent or held, and the frames of
+    /// the present pages a surface may hold, none marked yet. A page past
+    /// the room is not read, so it is judged absent and refuses the call:
+    /// a read never takes memory.
+    pub(crate) fn read(&mut self, pages: u64, mut leaf: impl FnMut(usize) -> u64) {
+        self.leaves.clear();
+        self.frames.clear();
+        let room = self.leaves.capacity().min(self.frames.capacity());
+        for i in 0..(pages as usize).min(room) {
+            let word = leaf(i);
+            self.leaves.push(word);
+            if word & PRESENT == 0 || word & HELD != 0 {
+                break;
+            }
+            self.frames.push(word & FRAME);
+        }
+        self.frames.sort_unstable();
+    }
+
+    /// The words read.
+    pub(crate) fn leaves(&self) -> &[u64] {
+        &self.leaves
+    }
+
+    /// A surface holds `frame`: every entry of it is marked.
+    pub(crate) fn mark(&mut self, frame: u64) {
+        let frame = frame & FRAME;
+        let first = self.frames.partition_point(|f| f & FRAME < frame);
+        for f in self.frames[first..].iter_mut().take_while(|f| **f & FRAME == frame) {
+            *f |= SURFACE;
+        }
+    }
+
+    /// Whether a surface holds `frame`, as marked since the read.
+    pub(crate) fn held(&self, frame: u64) -> bool {
+        let frame = frame & FRAME;
+        let first = self.frames.partition_point(|f| f & FRAME < frame);
+        self.frames.get(first).is_some_and(|f| f & FRAME == frame && f & SURFACE != 0)
+    }
 }

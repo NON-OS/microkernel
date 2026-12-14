@@ -69,8 +69,12 @@ struct Own {
 impl Space for Own {
     type View = View;
 
-    fn read(&self, at: u64, count: u64, between: &dyn Fn(usize)) -> Option<View> {
-        View::read(self.asid, at, count, between)
+    fn view(&self, pages: u64) -> Option<View> {
+        View::new(pages)
+    }
+
+    fn read(&self, view: &mut View, at: u64, count: u64, between: &dyn Fn(usize)) {
+        view.read(self.asid, at, count, between);
     }
 
     fn page(view: &View, i: usize) -> Option<PageNow> {

@@ -88,7 +88,7 @@ fn a_reprotect_keeps_the_memory_type_and_the_record() {
 fn the_view_holds_clock_surface_device_and_block_pages() {
     for held in [
         "clock::page::is_frame(frame)",
-        "self.surfaces.binary_search(&(leaf & FRAME))",
+        "let held = self.room.held(leaf & FRAME);",
         "touches_device_window(\n                            va.as_u64(),\n                            PAGE_SIZE as u64,",
         "held: true",
     ] {

@@ -44,16 +44,20 @@ fn call(
 ) -> (Result<(), i64>, Vec<u64>, u64) {
     let n = pages.len() as u64;
     let state = std::cell::RefCell::new((std::mem::take(pages), Vec::new(), 0u64, 0u64));
+    let mut view = (0, Vec::with_capacity(C as usize));
     let out = judge_then_change(
         n,
-        |first, count| {
+        &mut view,
+        |(at, view), first, count| {
             let mut s = state.borrow_mut();
             if s.3 == n.div_ceil(C) {
                 after_first(&mut s.0);
             }
             s.3 += 1;
             s.2 = s.2.max(count);
-            Ok((first, s.0[first as usize..(first + count) as usize].to_vec()))
+            view.clear();
+            view.extend_from_slice(&s.0[first as usize..(first + count) as usize]);
+            *at = first;
         },
         |(_, view), count| {
             assert_eq!(view.len() as u64, count);
@@ -65,6 +69,7 @@ fn call(
             Ok(())
         },
     );
+    assert_eq!(view.1.capacity(), C as usize, "every read in the room of one chunk");
     let (back, changed, longest, _) = state.into_inner();
     *pages = back;
     (out, changed, longest)
