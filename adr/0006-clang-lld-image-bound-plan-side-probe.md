@@ -35,17 +35,20 @@ check.
   are built on the stack from immediates, never read from data. The build
   of the library makes the object at the fixed path
   `$NONOS_MUSL/dev/nonos_dev_probe.o` with the flags of `libc.a` and
-  `-fno-stack-protector -ffunction-sections`, outside the sysroot and never
-  in `libc.a`, and fails when `libc.a` defines either name or the object
-  any other symbol. The `CMakeLists.txt` of cc-test links it; nothing else
+  `-fno-stack-protector -ffunction-sections -ffreestanding` (no unwind
+  table), outside the sysroot and never in `libc.a`, and fails when
+  `libc.a` defines either name or the object any other symbol. The `CMakeLists.txt` of cc-test links it; nothing else
   does.
 - `nonos-native-check program ARCH FILE NONOS_MUSL --dev` disassembles
   that object with the library, after `llvm-nm` shows it defines exactly
   the two names: every defined symbol counts, a local `t` included. It
-  refuses unless `llvm-objdump -dr` shows no relocation in either function,
-  since a relocated instruction becomes a wildcard
-  ([`traps.awk:76`](../tools/nonos_native_check/traps.awk#L76 "R_")), and
-  the trap scan of the object reports exactly the two names. So FILE may
+  refuses unless FILE is a `bin/cc-test`, `llvm-readelf -r` shows no
+  relocation in any section, since a relocated instruction becomes a
+  wildcard
+  ([`traps.awk:76`](../tools/nonos_native_check/traps.awk#L76 "R_")) and one
+  in `.init_array` runs a probe at every start, no section is there past
+  the code, symbol and note ones, and the trap scan of the object reports
+  exactly the two names. So FILE may
   trap in those two functions more, each held instruction for instruction
   to the object. A repository test finds exactly one `--dev` call, on the
   cc-test line of `build.sh`
@@ -71,6 +74,10 @@ the tool form by any trap, refused to every caller until unit 8
 The probe holds no bit; its arguments start and mint nothing: a four-byte
 image that is no ELF and the root `/`; 64 zero bytes, caps 0 and no
 output buffer, so `MkLocalSign` writes no tag. cc-test is dev-only.
+These are facts of the code of the probe, not of what reaches the kernel:
+the request and the 64 bytes sit below the stack pointer and go by
+pointer, so another thread of cc-test can rewrite them before the trap.
+Only the kernel, refusing both calls to a tool without the bits, holds it.
 
 **Two runs.** A tool the kernel starts holds neither bit (row A9): its first
 such call ends it, SIGSYS, status 159. Under `nonos-capsule-cc-test`,

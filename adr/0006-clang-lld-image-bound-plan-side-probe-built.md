@@ -9,11 +9,12 @@ page, host tested; no booted run, no build of LLVM.
 - The probe: [`probe.c:28`](../userland/nonos_musl/overlay/dev/probe.c#L28 "nonos_dev_probe_tool_form")
   fills its request field by field, as an initializer was folded into a
   constant read from data; made by
-  [`dev_probe.sh:21`](../userland/nonos_musl/dev_probe.sh#L21 "in_libc"),
+  [`dev_probe.sh:22`](../userland/nonos_musl/dev_probe.sh#L22 "in_libc"),
   linked by [`CMakeLists.txt:43`](../userland/nonos_llvm/cc/CMakeLists.txt#L43 "NONOS_DEV_PROBE"),
   called by [`mark.c:23`](../userland/nonos_llvm/cc/mark.c#L23 "cc_test_mark").
-- `--dev`: [`dev.sh:21`](../tools/nonos_native_check/dev.sh#L21 "dev_probe"),
-  on [`build.sh:85`](../userland/nonos_llvm/build.sh#L85 "--dev"). The last
+- `--dev`: [`dev.sh:30`](../tools/nonos_native_check/dev.sh#L30 "dev_probe"),
+  on [`build.sh:85`](../userland/nonos_llvm/build.sh#L85 "--dev"), its one
+  call held by `dev_probe_calls.py`. The last
   function of the library was read as one of the program
   ([`traps.awk:69`](../tools/nonos_native_check/traps.awk#L69 "owner = side")).
 - The runs: [`tool_runs.rs:70`](../src/userspace/init/tool_runs.rs#L70 "ended("),
@@ -24,12 +25,16 @@ page, host tested; no booted run, no build of LLVM.
   `tool_runs.rs` (every run on a stand-in host), and
   `probe_tests` of the fake kernel of the C library, which runs both probe
   calls and reads every argument. Planted and caught: a relocation accepted,
-  a local symbol skipped, at the build or by `--dev`, the `llvm-nm` test,
+  in any section or outside the code alone (`.init_array`), a section past
+  the list, `--dev` on a program not named cc-test, a local symbol skipped, at the build or by `--dev`, the `llvm-nm` test,
   the trap scan, the machine or the section check dropped; a third word
   other than `--dev` taken as it; the probe built without
-  `-fno-stack-protector` or `-ffunction-sections`; a second `--dev` call in
-  each shell form, or the one moved off the cc-test line or onto a line that
-  only names cc-test, or the exact line moved to another file, a `#` line of C read as a comment, a new untracked
+  `-fno-stack-protector`, `-ffunction-sections` or `-ffreestanding`; a
+  second `--dev` call in each shell form, `${D:---dev}` and quoted pieces
+  among them, a word after NONOS_MUSL the shell makes at run time, CHECK set
+  in another form, or the one moved off the cc-test line or onto a line that
+  only names cc-test, or the exact line moved to another file, a `#` line
+  of C read as a comment, a new untracked
   file left unread; the probe or its directory in a release list, or in the
   sysroot; the probe in `libc.a`; each argument of the probe changed
   (`reverts_probe.py`); the fixed yields; a mark run dropped or in an
