@@ -52,8 +52,10 @@ pub fn speed(
         .as_bytes(),
     );
     // What the crew did over the session: whether the workers took a
-    // share of its chunks, or the poster waited for them and woke them.
-    note(format!("[TIDE-POOL] {label}: {pool}\n").as_bytes());
+    // share of its chunks, or the poster waited for them and woke them,
+    // and how many of them the rounds now take.
+    let (width, hands) = crate::workers::width();
+    note(format!("[TIDE-POOL] {label}: {pool}; width {width} of {hands}\n").as_bytes());
     Ok(t)
 }
 

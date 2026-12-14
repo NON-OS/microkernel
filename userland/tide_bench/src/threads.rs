@@ -19,7 +19,8 @@
 //! the bench times the pool the capsule has.
 
 use std::sync::atomic::{AtomicU32, Ordering};
-use std::sync::{Arc, Condvar, Mutex};
+use std::sync::{Arc, Condvar, Mutex, OnceLock};
+use std::time::Instant;
 use tide_engine::pool::{Crew, Park, Pool};
 
 /// A sleep on a word, for every word the crew has: a waiter checks the
@@ -43,6 +44,12 @@ impl Park for Sleep {
         let held = self.lock.lock().unwrap_or_else(|p| p.into_inner());
         self.bell.notify_all();
         drop(held);
+    }
+
+    /// Nanoseconds since the first reading, plus one: never 0.
+    fn now(&self) -> u64 {
+        static START: OnceLock<Instant> = OnceLock::new();
+        START.get_or_init(Instant::now).elapsed().as_nanos() as u64 + 1
     }
 }
 

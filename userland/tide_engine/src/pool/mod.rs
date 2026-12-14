@@ -24,9 +24,12 @@ mod crew_post;
 mod crew_sleep;
 mod crew_state;
 mod crew_tally;
+mod crew_tune;
 mod crew_work;
+mod tune;
 
 pub use chunks::{each, Pool, Serial};
 pub(crate) use crew_state::settle;
 pub use crew_state::{Crew, Park};
 pub use crew_tally::Counts;
+pub use tune::{Tune, HOLD, SEARCH};

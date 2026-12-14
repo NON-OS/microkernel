@@ -31,6 +31,15 @@ impl<P: Park> Pool for Crew<P> {
             // No workers, nothing to share, or called from inside a job.
             return data.chunks_mut(chunk_len.max(1)).enumerate().for_each(|(i, c)| f(i, c));
         }
+        let (width, began) = self.shape();
+        if width == 0 {
+            data.chunks_mut(chunk_len.max(1)).enumerate().for_each(|(i, c)| f(i, c));
+            Tally::add(&self.tally.rounds, 1);
+            Tally::add(&self.tally.chunks, count as u64);
+            Tally::add(&self.tally.own, count as u64);
+            self.shaped(began);
+            return self.busy.store(false, Ordering::Release);
+        }
         // SAFETY: only the lifetime is erased; the job is closed, with no
         // worker inside it, before this call returns.
         let task: *const Task<'static> =
@@ -57,6 +66,7 @@ impl<P: Park> Pool for Crew<P> {
         }
         // SAFETY: the job is closed and no worker is inside it.
         unsafe { *self.job.get() = None };
+        self.shaped(began);
         self.busy.store(false, Ordering::Release);
     }
 }

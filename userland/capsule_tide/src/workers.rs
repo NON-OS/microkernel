@@ -50,6 +50,13 @@ impl Park for Futex {
         // writes the u32.
         unsafe { syscall_raw(FUTEX_WAKE, [word.as_ptr() as u64, u64::from(u32::MAX), 0, 0, 0, 0]) };
     }
+
+    #[cfg(target_arch = "x86_64")]
+    fn now(&self) -> u64 {
+        // SAFETY: RDTSC only reads the time-stamp counter, and the kernel
+        // never sets CR4.TSD, so it does not fault in user mode.
+        unsafe { core::arch::x86_64::_rdtsc() }
+    }
 }
 
 static CREW: Crew<Futex> = Crew::new(Futex);
@@ -75,6 +82,12 @@ pub fn hire() -> u32 {
 #[cfg(feature = "gate")]
 pub fn counts() -> tide_engine::pool::Counts {
     CREW.counts()
+}
+
+/// The workers the rounds now take, and all the crew has.
+#[cfg(feature = "gate")]
+pub fn width() -> (u32, u32) {
+    (CREW.width(), CREW.hands())
 }
 
 /// The pool of the engine: the crew, with this thread taking chunks too.

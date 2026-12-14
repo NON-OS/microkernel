@@ -27,7 +27,12 @@ flowchart LR
 - **`userland/capsule_tide`** is the engine as a NØNOS capsule. It answers
   frames on `engine.tide` (port 4620, replies on 4621), runs a wave while
   any session has work, and starts one worker thread per processor beyond
-  the first, at most 15.
+  the first, at most 15. The crew times its rounds by the time-stamp
+  counter and holds the width that runs fastest on the machine, searched
+  for again now and then; on a guest whose processors are threads of the
+  host, fewer workers can finish a round sooner
+  (`userland/tide_engine/src/pool/tune.rs`). The width never changes a
+  result.
 - **`userland/tide_bench`** runs the same engine on a Linux host with
   `std` threads, for measurement against llama.cpp.
 - **`userland/tide_engine_proofs`** holds the tests of the engine: every

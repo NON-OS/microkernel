@@ -17,6 +17,7 @@
 //! the job is open, who is inside it, and how many threads sleep.
 
 use super::crew_tally::Tally;
+use super::crew_tune::Shape;
 use core::cell::UnsafeCell;
 use core::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 
@@ -25,6 +26,12 @@ use core::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 pub trait Park: Sync {
     fn wait(&self, word: &AtomicU32, expected: u32);
     fn wake_all(&self, word: &AtomicU32);
+
+    /// A count that only grows, in any unit, to time rounds by; 0 where
+    /// the host has none, and then every worker takes every round.
+    fn now(&self) -> u64 {
+        0
+    }
 }
 
 /// Polls before a thread parks. A decoding step posts a job every few
@@ -72,14 +79,15 @@ pub struct Crew<P: Park> {
     pub(super) asleep: AtomicU32,
     pub(super) job: UnsafeCell<Option<Job>>,
     pub(super) tally: Tally,
+    pub(super) shape: Shape,
 }
 
 // SAFETY: `job` is written only by the poster while it is closed (`open`
 // false) and no worker is inside; a worker counts itself inside before it
 // looks at `open`, and reads the job only when it found it open, so the
-// poster, which closes and then waits for `inside` to reach 0, never
-// writes it under a reader. Chunks are disjoint, so no two threads hold
-// the same element.
+// poster, which closes and waits for `inside` to reach 0, never writes it
+// under a reader. Chunks are disjoint. The search of `shape` is reached
+// only by the poster, which holds `busy`.
 unsafe impl<P: Park> Sync for Crew<P> {}
 
 // SAFETY: the pointers of the job are the only fields not Send, and they are
@@ -100,6 +108,7 @@ impl<P: Park> Crew<P> {
             asleep: AtomicU32::new(0),
             job: UnsafeCell::new(None),
             tally: Tally::new(),
+            shape: Shape::new(),
         }
     }
 

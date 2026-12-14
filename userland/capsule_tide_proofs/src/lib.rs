@@ -47,10 +47,13 @@ mod source;
 #[path = "../../capsule_tide/src/text.rs"]
 mod text;
 
+mod crew_bed;
 mod crew_gate;
 mod crew_late_tests;
 mod crew_tally_tests;
 mod crew_tests;
+mod crew_tune_rest_tests;
+mod crew_tune_tests;
 mod crew_wake_tests;
 mod direct_checked_tests;
 mod direct_checked_tick_tests;
@@ -62,3 +65,4 @@ mod fitted_tests;
 mod offline_tests;
 mod tests;
 mod tier_tests;
+mod tune_tests;
