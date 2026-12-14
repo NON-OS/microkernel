@@ -39,15 +39,15 @@ class Market:
 JURY_FEE = 10**17
 
 
-def build(token, team):
+def build(token, team, jury_fee=JURY_FEE, seat=SEAT):
     """Bond, settlement and jury, each paired with the others at deployment."""
     eoa = str(boa.env.eoa)
     planned = next_address(eoa, 1)
     planned_jury = next_address(eoa, 2)
-    bond = nox_load(os.path.join(HERE, "harness", "bond.vy"), planned, SEAT)
+    bond = nox_load(os.path.join(HERE, "harness", "bond.vy"), planned, seat)
     bond.pair_jury(planned_jury, token.address)
     s = nox_load(os.path.join(SRC, "NoxWorkSettlement.vy"), token.address, bond.address,
-                 planned_jury, team, CAP_START, CAP_CEILING, JURY_FEE)
+                 planned_jury, team, CAP_START, CAP_CEILING, jury_fee)
     assert s.address == planned
     jury = nox_load(os.path.join(SRC, "NoxJury.vy"), bond.address, s.address, [])
     assert jury.address == planned_jury

@@ -20,6 +20,15 @@ Run on 2026-12-14 with Vyper 0.4.3 and titanoboa 0.2.8, from `nox/vyper`:
 | `src/bond_reward.vy` | NoxMachineBond, bond reward harness | `test_bond_reward.py`, `test_bond.py`, `test_bond_invariant.py` | 31 | 0 | 0 | 29 of 31 |
 | `src/bond_exit.vy` | NoxMachineBond | `test_bond.py`, `test_bond_calls.py`, `test_bond_topup_warmup.py`, `test_bond_seat.py`, `test_bond_invariant.py`, `test_bond_exit_edges.py` | 29 | 0 | 0 | 29 of 29 |
 | `src/bond_slash.vy` | NoxMachineBond | `test_bond.py`, `test_bond_calls.py`, `test_bond_seat.py`, `test_tpm_challenge.py`, `test_bond_invariant.py`, `test_jury.py`, `test_jury_calls.py`, `test_jury_epoch.py`, `test_jury_minimum.py`, `test_jury_step.py`, `test_bond_signature_edges.py`, `test_bond_slash_edges.py`, `test_bond_seat_edges.py` | 105 | 6 | 0 | 96 of 99 |
+| `src/nox_flow.vy` | NoxWorkSettlement, NoxMachineBond, NoxChunkEscrow | `test_ledger.py`, `test_escrow.py`, `test_bounty.py`, `test_bond.py`, `test_orders.py`, `test_pool_edges.py` | 13 | 0 | 0 | 13 of 13 |
+| `src/settle_pools.vy` | NoxWorkSettlement, NoxChunkEscrow | `test_ledger.py`, `test_escrow.py`, `test_bounty.py`, `test_ledger_invariant.py`, `test_market_invariant.py`, `test_orders.py`, `test_pool_edges.py` | 28 | 0 | 0 | 28 of 28 |
+| `src/settle_channels.vy` | NoxWorkSettlement | `test_channels.py`, `test_domain_views.py`, `test_market_invariant.py`, `test_channel_edges.py` | 46 | 2 | 0 | 43 of 44 |
+| `src/settle_orders.vy` | NoxWorkSettlement | `test_orders.py`, `test_disputes.py`, `test_market_invariant.py`, `test_order_edges.py` | 25 | 0 | 0 | 24 of 25 |
+| `src/settle_listings.vy` | NoxWorkSettlement | `test_orders.py`, `test_listing_invariant.py`, `test_listing_registry.py`, `test_disputes.py`, `test_market_invariant.py`, `test_channels.py`, `test_listing_edges.py` | 43 | 2 | 1 | 40 of 40 |
+| `src/settle_bounties.vy` | NoxWorkSettlement | `test_bounty.py`, `test_bounty_invariant.py`, `test_differential_bounty.py`, `test_disputes.py`, `test_settle_bounty_edges.py` | 40 | 2 | 0 | 36 of 38 |
+| `src/settle_bounty_close.vy` | NoxWorkSettlement | `test_bounty.py`, `test_bounty_invariant.py`, `test_differential_bounty.py`, `test_disputes.py`, `test_settle_bounty_edges.py` | 25 | 3 | 0 | 22 of 22 |
+| `src/settle_disputes.vy` | NoxWorkSettlement | `test_disputes.py`, `test_differential_jury.py`, `test_bounty.py`, `test_orders.py`, `test_market_invariant.py`, `test_dispute_edges.py` | 45 | 1 | 0 | 40 of 44 |
+| `src/settle_channel_views.vy` | NoxWorkSettlement | `test_channels.py`, `test_domain_views.py` | 0 | 0 | 0 | no operator to change |
 | `src/channel_vouchers.vy` | NoxWorkSettlement | `test_channels.py` | 1 | 1 | 0 | none valid |
 
 The equivalent and surviving mutants, each read by hand:
@@ -34,8 +43,14 @@ The equivalent and surviving mutants, each read by hand:
 | `bond_slash.vy:59`, `Bytes[96]` to `Bytes[97]` in `_signed` | an internal bound every caller already meets: each external entry takes `Bytes[96]` |
 | `bond_slash.vy:154`, `m.bond > m.locked` to `>=` | at equality the free bond is 0 either way |
 | `bond_slash.vy:264`, the share with no winners 0 to 1 | with no winners the share is multiplied by 0 and credited to no one |
+| `settle_channels.vy:175`, `or` to `and` for an unknown or closed channel | an unknown channel has expiry 0 and a closed one is past expiry plus grace, so the check after it refuses both |
+| `settle_orders.vy:146`, the state of a new order 0 to 1 | `buy` and `buyEscrowed` set the state before anything reads it |
+| `settle_bounties.vy:144`, `i < n` to `<=` | the slot past the last claim is empty, and a statement for an empty machine fails the active check first |
+| `settle_bounties.vy:184`, the deposit of a bounty dispute 0 to 1 | the bounty verdict clears the record without reading the deposit |
+| `settle_disputes.vy:49` and `:117`, the bound of `2**32` score challenges | out of reach: each challenge on a listing waits for its jury before the next opens |
+| `settle_disputes.vy:140`, `DynArray[address, 5]` to 6 in `_pay_jurors` | an internal bound every caller already meets |
 
-The first pass left forty eight more mutants alive. Each now fails a test added for
+Every other mutant the first pass left alive now fails a test added for
 it:
 
 | Mutant | Test |
@@ -68,6 +83,12 @@ it:
 | `bond_slash.vy:150`, owed or debt of one wei | `test_an_owed_wei_is_paid_and_a_debt_wei_taken` |
 | `bond_slash.vy:155`, `:157`, `:283`, settling from a top up | `test_settle_pays_the_owed_then_takes_debt_from_a_top_up`, `test_a_top_up_short_of_the_owed_pays_only_itself` |
 | `bond_slash.vy:243`, the bound of five on losers and winners | `test_six_losers_or_winners_are_past_the_bound` |
+| `nox_flow.vy:42`; `settle_pools.vy:55`, `:58`, `:113`, `:137`, a share or send of one wei, a claimed share, a pot with no weight, a second roll | `test_pool_edges.py`, one test each |
+| `settle_channels.vy:23`, `:87`, `:93`, `:119`, `:144`, `:167`, `:179`, `:181`, `:184` | `test_channel_edges.py`: the batch of 65, each zero address, the open nonce, the top up log, the replay log, a rest of one wei, each voucher field alone, the listing unit |
+| `settle_orders.vy:22`, `:23`, `:26`, `:27`, `:73`, `:145`, `:146`, `:147`, `:158`, `:169` | `test_order_edges.py`: orders of one wei paid, confirmed and refunded, each state and outcome, the next nonce |
+| `settle_listings.vy:18`, `:85`, `:127`, `:178` | `test_listing_edges.py` and `test_channels.py`: kind and price model bounds, each statement field alone, a lost score challenge |
+| `settle_bounties.vy:28` to `:180`; `settle_bounty_close.vy:39`, `:86`, `:89` | `test_settle_bounty_edges.py`: each window at its second, a reward of one wei, the next nonce, each state and outcome, nine claims, the panel exclusions, a lapse of none or one claim, a verdict bit past the claims |
+| `settle_disputes.vy:57`, `:94`, `:114`, `:118`, `:133`, `:148`, `:153`, `:165`, `:182`, `:186`, `:197` | `test_dispute_edges.py`: a contest at its last second, a score challenge without a claim or listing, one winner and none, a failed score jury, a deposit and a bond of one wei, no fee |
 
 The tool itself is held by `tests/test_mutate.py`; 9 of 9 changes to the
 tool by hand fail it.
@@ -81,4 +102,8 @@ the jury: a top up between a seat and its forfeit, a wei owed or in debt,
 and the log of each slash reason. Three more, at `bond_slash.vy:265` and
 `:266`, fall to the jury files once they join the run.
 
-Open: the other modules of the set.
+The settlement bounty had no tests of its own: `tests/test_bounty.py`
+covers `NoxProofBounty`, and only three cases in `tests/test_disputes.py`
+reached `src/settle_bounties.vy`. Its first pass caught 19 of 38.
+
+Open: the jury and registry modules.
