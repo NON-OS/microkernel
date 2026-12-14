@@ -16,15 +16,15 @@ A kernel for any architecture other than x86_64 stops at `compile_error!` unless
 
 | | x86_64 | aarch64 | riscv64 |
 |---|---|---|---|
-| backend | `src/arch/x86_64/`, 937 files | `src/arch/aarch64/`, 292 files | `src/arch/riscv64/`, 218 files |
+| backend (`git ls-files`, 2026-12-14) | `src/arch/x86_64/`, 1057 files | `src/arch/aarch64/`, 739 files | `src/arch/riscv64/`, 218 files |
 | kernel target file | `x86_64-nonos.json` | `aarch64-nonos.json` | none |
 | linker script | `linker.ld` | `linker_aarch64.ld` | `linker_riscv64.ld` |
 | [capsule](../overview/glossary-boot-root-record.md#capsule) target file | `userland/x86_64-nonos-user.json` | `userland/aarch64-nonos-user.json` | `userland/riscv64-nonos-user.json` |
-| loader | `nonos-bootloader`, a UEFI application | none | none |
-| how it boots | UEFI firmware runs the loader | QEMU loads the kernel ELF | no boot path |
-| CI | build, boot check, boot matrix | build and three boot cells | none |
+| loader | `nonos-bootloader`, a UEFI application | `nonos-bootloader` built for `aarch64-unknown-uefi` (`make nonos-mk-arm-bootloader`); on Apple silicon, `nonos-apple-stage1` | none |
+| how it boots | UEFI firmware runs the loader | under QEMU `virt`, edk2 or U-Boot runs the loader, or QEMU loads the kernel ELF | QEMU with OpenSBI, to the loader check |
+| CI | build, boot check, boot matrix | build, the driver capsules, and fourteen boot cells (`ci-boot-aarch64.yml`) | build and boot check (`ci-build-aarch64.yml`) |
 
-The file counts include the assembly of each backend. In lines, headers included, the three backends hold 52006, 12508 and 8423.
+The file counts include the assembly of each backend. In lines, headers included, the three backends hold 60015, 41910 and 9532 (2026-12-14).
 
 ## How a port plugs in
 
