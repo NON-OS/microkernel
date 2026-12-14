@@ -377,7 +377,7 @@ members = "coder-32b:coder:held qwen3-30b-a3b:reviewer:held r1-llama-70b:planner
 # memory at a time, so a class needs its largest model whole, kv_mib for
 # one session and reserve_mib. attempts is the most attempts a task gets.
 [agents_v1]
-classes = "4g 8g 16g"
+classes = "4g 8g 16g 32g"
 attempts = 6
 
 [agents_4g]
@@ -389,3 +389,7 @@ roles = "coder-7b"
 [agents_16g]
 roles = "coder-7b"
 coder_up = "coder-14b"
+
+[agents_32g]
+roles = "coder-14b"
+coder_up = "coder-32b"
