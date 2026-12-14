@@ -14671,6 +14671,18 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.IovaHoles.cov_insertIdx",
+  "file": "NonosExtraction/IovaMergeListRefinement.lean",
+  "area": "Iova",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.IovaHoles.first_fit_spec",
   "file": "NonosExtraction/IovaFirstFitRefinement.lean",
   "area": "Iova",
@@ -14681,6 +14693,22 @@
    "Quot.sound"
   ],
   "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.IovaHoles.give_back_insert_spec",
+  "file": "NonosExtraction/IovaGiveBackInsertRefinement.lean",
+  "area": "Iova",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "core.slice.Slice.partition_point"
+  ],
+  "externals": [
+   "core.slice.Slice.partition_point"
+  ],
   "bv_decide": []
  },
  {
@@ -14729,6 +14757,32 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.IovaHoles.merge_prev_spec",
+  "file": "NonosExtraction/IovaMergePrevRefinement.lean",
+  "area": "Iova",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.IovaHoles.merge_spec",
+  "file": "NonosExtraction/IovaMergeListRefinement.lean",
+  "area": "Iova",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.IovaHoles.reserve_spec",
   "file": "NonosExtraction/VaWindowReserveRefinement.lean",
   "area": "Va",
@@ -14763,6 +14817,17 @@
    "propext",
    "Classical.choice",
    "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.IovaHoles.wf_insertIdx",
+  "file": "NonosExtraction/IovaMergeListRefinement.lean",
+  "area": "Iova",
+  "tier": "extracted",
+  "axioms": [
+   "propext"
   ],
   "externals": [],
   "bv_decide": []
