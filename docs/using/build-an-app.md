@@ -165,7 +165,28 @@ the digest of the program, the recipe, no proof sources, a kind 4 admission
 with the digest of the trailer, and no quote, since a build quotes no
 machine. A receipt check (`userland/nonos_receipt_check`) passes its first
 six steps and refuses the quote step by name, so nothing is shown as quoted.
-`nonos dev publish` refuses a build without a receipt. The Marketplace window does not install the
+`nonos dev publish` refuses a build without a receipt.
+
+On a development image with a TPM, `nonos dev publish` first has the
+keyring ask the kernel to quote that receipt (ADR 0003,
+`adr/0003-publish-time-quote.md`). The kernel quotes only a program it
+started in this boot with exactly the capabilities of its tag, so run
+`nonos dev run hello` first. The quote goes in as link 7, and the listing
+names the digest of the quoted receipt as its fourth anchor. The strip
+then ends its line with ", with a TPM quote: its clock links its apps.",
+since the TPM clock in the quote links the apps published from this
+machine while it stays on. Once the person approves, the Terminal writes
+the quoted receipt to `out/hello.receipt`, then lists
+(`userland/capsule_terminal/src/command/builtin/dev/publish_quote.rs`). A
+receipt check shows step 7 as "quoted at publish, key not certified": no
+certificate names the key, so it is the word of the publisher, held to the
+receipt. With no TPM the Terminal says:
+
+```
+nonos dev publish: no TPM here; hello is listed for this machine only
+```
+
+The Marketplace window does not install the
 listing until the key is trusted there. Starting an installed local app
 from the window goes through the Terminal (`userland/nonos_terminal_start`),
 so the kernel checks the start tag as it does for `nonos dev run`.
