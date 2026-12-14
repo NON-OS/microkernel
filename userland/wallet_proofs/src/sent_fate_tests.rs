@@ -52,10 +52,12 @@ fn replaced_only_after_its_nonce_is_used_reading_after_reading() {
     let mut l = Ledger::default();
     l.record(sent(MAINNET, 4, 1));
     let h = [1; 32];
-    for _ in 1..REPLACED_AFTER {
+    for _ in 0..REPLACED_AFTER {
         assert_eq!(l.judge(&h, reading(None, 100, 5, 5), 2_000), None);
     }
-    assert_eq!(l.judge(&h, reading(None, 100, 5, 5), 2_000), Some(Fate::Replaced));
+    /* The word of one host, until a second host says the same. */
+    let r = second(reading(None, 100, 5, 5));
+    assert_eq!(l.judge(&h, r, 2_000), Some(Fate::Replaced));
     /* Its nonce stays used. */
     assert_eq!(l.next_nonce(MAINNET, &ME, 4), Some(5));
 }

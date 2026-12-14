@@ -28,7 +28,8 @@ pub(in crate::wallet::event) fn followed_now(
     let now = nonos_libc::mk_uptime_ms();
     let mut changed = false;
     for (hash, receipt) in f.receipts {
-        let r = Reading { receipt, head: f.head, latest: f.latest, pending: f.pending };
+        let r =
+            Reading { receipt, head: f.head, latest: f.latest, pending: f.pending, host: f.host };
         let Some(fate) = state.broadcast.sent.judge(&hash, r, now) else { continue };
         changed = true;
         if hash != state.broadcast.hash {

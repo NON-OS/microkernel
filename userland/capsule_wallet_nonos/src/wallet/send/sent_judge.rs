@@ -44,6 +44,13 @@ impl Ledger {
             .any(|s| s.unknown && s.fate == Fate::Waiting && now.saturating_sub(s.at_ms) < hold_ms)
     }
 
+    /// The host whose reading alone says a payment waiting on this network
+    /// and account never lands: the next reading is asked of another one.
+    pub fn doubted(&self, chain: u64, from: &[u8; 20]) -> Option<&'static str> {
+        let by = |s: &Sent| self.doubts.iter().find(|(h, _)| *h == s.hash).map(|(_, by)| *by);
+        self.of(chain, from).filter(|s| s.fate.open()).find_map(by)
+    }
+
     pub fn get(&self, hash: &[u8; 32]) -> Option<&Sent> {
         self.list.iter().find(|s| s.hash == *hash)
     }
@@ -57,6 +64,13 @@ impl Ledger {
         let used = r.receipt.is_none() && r.latest > s.nonce;
         s.misses = if used { s.misses.saturating_add(1) } else { 0 };
         let next = fate(s, r, now);
+        /* That it never lands is the word of one host until another says it. */
+        let said = self.doubts.iter().find(|(h, _)| h == hash).map(|(_, by)| *by);
+        self.doubts.retain(|(h, _)| h != hash);
+        if matches!(next, Fate::Dropped | Fate::Replaced) && said.is_none_or(|by| by == r.host) {
+            self.doubts.push((*hash, r.host));
+            return None;
+        }
         (next != s.fate).then(|| {
             s.fate = next;
             next
