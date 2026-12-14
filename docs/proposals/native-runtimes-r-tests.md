@@ -112,8 +112,8 @@ R1 lands only after its review.
 
 ## Gate and the booted run
 
-`NONOS_IN_FLAKE=1 bash nonos-ci/prepush.sh origin/main` ends with
-`prepush: ready to push`. The booted run is a guest job: a development
+`NONOS_IN_FLAKE=1 bash nonos-ci/local-checks.sh origin/main` ends with
+`local-checks: pass`. The booted run is a guest job: a development
 image with `nonos-capsule-r-test`, `tools/nonos-drive` with
 `nonos_r/test/r-test.steps` of `userland`, then `python3 -m nonos_libc_compare
 LINUX_LOG SERIAL_LOG --suite r`; until that run every NONOS outcome of R1
