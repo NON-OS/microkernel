@@ -39,6 +39,13 @@ impl State {
         out
     }
 
+    /// How many listings the tab and the search match, the tiers this
+    /// machine has too little memory for included: the head counts what the
+    /// market lists, and the status line says how many of them are not shown.
+    pub fn listed(&self) -> usize {
+        self.matching().count()
+    }
+
     /// How many tiers the tab and the search would show but this machine
     /// has too little memory for.
     pub fn hidden(&self) -> usize {
