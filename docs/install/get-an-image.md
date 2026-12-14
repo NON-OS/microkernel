@@ -104,7 +104,7 @@ The two values must be the same. Whether a build gives the same bytes as another
   - The profile table: `profiles` in [`tools/nix/config.nix:109-158`](../../tools/nix/config.nix#L109-L158 "profiles"), printed by `profiles` in `Makefile:75-76`.
 - A development image, without the signing keys
   - The twin, of the `qemu` profile unless one is named, sealed under `target/dev` with throwaway keys: `DEV_ATTR` and `DEV_DESKTOP` in [`mk/top/dev.mk:6-17`](../../mk/top/dev.mk#L6-L17 "DEV_ATTR").
-  - Path-only attestation and the development loader: `defaults` in [`tools/nix/config.nix:232-238`](../../tools/nix/config.nix#L232-L238 "defaults"), and `loaders` in [`tools/nix/config.nix:106-108`](../../tools/nix/config.nix#L106-L108 "loaders").
+  - Path-only attestation and the development loader: `defaults` in [`tools/nix/config.nix:241-247`](../../tools/nix/config.nix#L241-L247 "defaults"), and `loaders` in [`tools/nix/config.nix:106-108`](../../tools/nix/config.nix#L106-L108 "loaders").
   - The path of the `standard` twin: `main` in `tools/nonos-dev-image:146-160`.
 - Check the image
   - The sha256 of each sealed file in `nonos-release.json`: `record` and `sealed` in [`tools/nonos_seal/verify.py:90-105`](../../tools/nonos_seal/verify.py#L90-L105 "sealed").

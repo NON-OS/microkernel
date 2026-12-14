@@ -78,7 +78,7 @@ Each kernel line starts with a tag in square brackets. These are the ones a read
 |---|---|---|
 | `[NONOS]`, `[UKERNEL]`, `[INIT]` | `kernel_entry` and the `boot_log` helpers | boot milestones |
 | `[FATAL]` | `stop` ([`src/boot/stop.rs:28-35`](../../src/boot/stop.rs#L28-L35 "stop")) | a boot step failed and the boot stopped |
-| `[ERROR]`, `[WARN]` | `error` and `warn` in `boot_log` ([`src/sys/boot_log/output.rs:51-59`](../../src/sys/boot_log/output.rs#L51-L59 "error")) | something failed or fell short; a stage of kernel init prints `[ERROR]` just before it stops the boot |
+| `[ERROR]`, `[WARN]` | `error` and `warn` in `boot_log` ([`src/sys/boot_log/output.rs:88-96`](../../src/sys/boot_log/output.rs#L88-L96 "error")) | something failed or fell short; a stage of kernel init prints `[ERROR]` just before it stops the boot |
 | `[CRYPTO-POST]` | `run_selftest` | the known-answer tests of SHA3-256, BLAKE3, ChaCha20-Poly1305 and Ed25519; a failure names the primitive and the boot goes on |
 | `[TRAP xx]`, `[PANIC xx]` | `dump_trap`, `emit_fatal_notice` | a CPU exception; `xx` is its short name, such as `PF`. `[TRAP xx]` is printed for `PF`, `GP` and `UD` only |
 | `[SMP]`, `[SMP-PROOF]` | CPU bring-up | CPUs found, started and online |

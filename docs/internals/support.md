@@ -74,14 +74,14 @@ src/log/
 
 | Item | Where | What it does |
 |---|---|---|
-| `init` | `src/log/manager/api.rs:29` | Install the global `LogManager`. |
+| `init` | [`src/log/manager/state.rs:34`](../../src/log/manager/state.rs#L34 "LogManager") | Install the global `LogManager`. |
 | `log` | [`src/log/manager/api.rs:52`](../../src/log/manager/api.rs#L52 "get_recent_logs") | Record a severity-tagged entry. |
 | `enter_panic_mode` / `log_critical` | [`src/log/manager/api.rs:36`](../../src/log/manager/api.rs#L36 "log_critical") / `:59` | Panic-path logging. |
 | `get_log_entries` | [`src/log/manager/api.rs:44`](../../src/log/manager/api.rs#L44 "get_log_entries") | Read the buffered entries back. |
 | `enum Severity` | [`src/log/types/severity.rs:18`](../../src/log/types/severity.rs#L18 "Severity") | The log levels and their colours. |
 | `trait LogBackend` | [`src/log/backend/traits.rs:19`](../../src/log/backend/traits.rs#L19 "LogBackend") | The backend interface (RAM, VGA). |
 | `dbg_emit` | [`src/log/dbg_ring/emit.rs:26`](../../src/log/dbg_ring/emit.rs#L26 "dbg_emit") | Emit a binary trace record. |
-| the macro surface | `src/log/mod.rs:41-53` | `debug!`, `info!`, `warn!`, `error!`, `security_log!`, `log_fatal!`. |
+| the macro surface | [`src/log/dbg_ring/emit.rs:26-38`](../../src/log/dbg_ring/emit.rs#L26-L38 "dbg_emit") | `debug!`, `info!`, `warn!`, `error!`, `security_log!`, `log_fatal!`. |
 
 ## Wiring
 

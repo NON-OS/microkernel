@@ -37,7 +37,7 @@ are `INPUT` ([`src/hardware/broker/platform.rs:56-71`](../../src/hardware/broker
 controller is `SERIAL` ([`src/hardware/broker/acpi_i2c/record.rs:46-47`](../../src/hardware/broker/acpi_i2c/record.rs#L46-L47 "SERIAL")).
 `list_by_class` matches the class exactly, so asking for `INPUT` does not return
 `I2C_HID`, and asking for `USB_HOST` does not return `USB_HOST_XHCI`
-(`src/hardware/broker/table/list.rs:33-38`). The DMA page ceiling is the most
+([`src/hardware/broker/class.rs:37-42`](../../src/hardware/broker/class.rs#L37-L42 "USB_HOST_XHCI")). The DMA page ceiling is the most
 4096-byte pages one `MkDmaMap` may ask for on a device of that class, from
 `dma_page_limit_for_class` ([`src/hardware/broker/dma/limits.rs:31-46`](../../src/hardware/broker/dma/limits.rs#L31-L46 "dma_page_limit_for_class")).
 

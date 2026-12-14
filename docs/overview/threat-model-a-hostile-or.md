@@ -26,14 +26,14 @@ wiped before the rest of memory is (`quiesce_all_devices` in
 The browser, the Terminal and the wallet connect through the [Nym
 mixnet](glossary-linux-personality.md#nym-mixnet) by default, and Direct is used only when the
 person chose it in a build with the `direct-route` feature (`pick` in
-[`userland/nonos_route_link/src/pick.rs:116-126`](../../userland/nonos_route_link/src/pick.rs#L116-L126 "pick")).
+[`userland/nonos_route_link/src/pick.rs:115-125`](../../userland/nonos_route_link/src/pick.rs#L115-L125 "pick")).
 Downloads for an install go over
 [Tor](glossary-stark-proof.md#tor-network) whatever the default (`install_route` in
 [`userland/nonos_route_link/src/pick.rs:58-72`](../../userland/nonos_route_link/src/pick.rs#L58-L72 "install_route")), except a model the person asks
 to download direct, with `qwen get --direct` or `d` on its Marketplace card
 (`DIRECT_WORD` in [`userland/capsule_model_fetch/src/get/run.rs:40`](../../userland/capsule_model_fetch/src/get/run.rs#L40 "DIRECT_WORD")). The
 chain reads of the wallet never go direct (`private_only` in
-[`userland/nonos_route_link/src/pick.rs:84-98`](../../userland/nonos_route_link/src/pick.rs#L84-L98 "private_only")). No image this release builds
+[`userland/nonos_route_link/src/pick.rs:83-97`](../../userland/nonos_route_link/src/pick.rs#L83-L97 "private_only")). No image this release builds
 asks a time server: net.ntp, which would ask only under Direct, is not started
 on any release image (`spawn_ntp` in
 [`src/userspace/init/spawn_plan/network/mod.rs:31-32`](../../src/userspace/init/spawn_plan/network/mod.rs#L31-L32 "spawn_legacy_stack")). The network drivers this

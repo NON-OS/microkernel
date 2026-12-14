@@ -1,6 +1,6 @@
 # The NONOS 0.9.4 kernel
 
-This page describes the kernel of NONOS 0.9.4 as it stands on `main`: how a
+The kernel of NONOS 0.9.4, as it stands on `main`, is covered here: how a
 boot reaches it, how it admits a capsule, how capsules talk, what is proved
 about it and what changed against 0.9.3.5. Every statement names the code,
 the test or the generated file it comes from. The release rows that decide
@@ -40,10 +40,10 @@ flowchart TD
 
 1. The firmware calls `efi_main`, which hands over to the verified boot
    sequence: load, crypto check, attestation, ELF parse, rollback commit,
-   handoff ([`nonos-bootloader/src/main.rs:27`](../../nonos-bootloader/src/main.rs#L27 "efi_main"), [`nonos-bootloader/src/entry/pipeline.rs:30`](../../nonos-bootloader/src/entry/pipeline.rs#L30 "run_verified_boot")).
+   handoff ([`nonos-bootloader/src/main.rs:27`](../../nonos-bootloader/src/main.rs#L27 "efi_main"), [`nonos-bootloader/src/entry/pipeline.rs:28`](../../nonos-bootloader/src/entry/pipeline.rs#L28 "run_verified_boot")).
 2. `verify_kernel_crypto` checks the size and footer, hashes the kernel,
    checks the signature and then the attestation trailer
-   ([`nonos-bootloader/src/kernel_verify/verify.rs:34`](../../nonos-bootloader/src/kernel_verify/verify.rs#L34 "verify_kernel_crypto")).
+   ([`nonos-bootloader/src/kernel_verify/verify.rs:32`](../../nonos-bootloader/src/kernel_verify/verify.rs#L32 "verify_kernel_crypto")).
    A hybrid signature is valid only when both halves are
    ([`nonos-bootloader/src/kernel_verify/signature_hybrid.rs:41`](../../nonos-bootloader/src/kernel_verify/signature_hybrid.rs#L41 "signature_valid")).
 3. `attests_under` refuses a zero root, parses the v4 trailer, folds the
@@ -92,7 +92,7 @@ flowchart TD
 
 - `spawn_verified` takes the capabilities to install from the verified
   manifest, never from the request
-  ([`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:27`](../../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L27 "spawn_verified")).
+  ([`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:28`](../../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L28 "spawn_verified")).
 - The manifest must carry one signature per algorithm the production policy
   names, Ed25519 and ML-DSA-65
   ([`src/security/capsule_manifest/verify/publisher.rs:60`](../../src/security/capsule_manifest/verify/publisher.rs#L60 "verify_with_publisher_measured"), [`src/security/nonos_id_cert/policy.rs:28`](../../src/security/nonos_id_cert/policy.rs#L28 "NONOS_PRODUCTION_POLICY")).
@@ -187,7 +187,7 @@ flowchart TD
 
 `formal/scripts/scoreboard.py` reads a built kernel image and sorts each
 NONOS function in it by its strongest evidence
-([`formal/scripts/scoreboard.py:256`](../../formal/scripts/scoreboard.py#L256 "extracted_functions")).
+([`formal/scripts/scoreboard.py:255`](../../formal/scripts/scoreboard.py#L255 "extracted_functions")).
 At a later change ([`formal/SCOREBOARD.md`](../../formal/SCOREBOARD.md)):
 
 | Tier | Functions | Share |

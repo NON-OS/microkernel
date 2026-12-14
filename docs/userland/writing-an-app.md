@@ -32,7 +32,7 @@ Use this page for a program with its own window.
 
 ## 1. The crate
 
-Put the crate directly under `userland/`, named `capsule_<name>` like the others. The build runs `cargo` in the crate directory with `--target ../x86_64-nonos-user.json`, so the crate must sit one level down ([`nonos-mk/capsule.mk:238-250`](../../nonos-mk/capsule.mk#L238-L250 "USERLAND_LIBC"), `USERLAND_LIBC`).
+Put the crate directly under `userland/`, named `capsule_<name>` like the others. The build runs `cargo` in the crate directory with `--target ../x86_64-nonos-user.json`, so the crate must sit one level down ([`nonos-mk/capsule.mk:236-248`](../../nonos-mk/capsule.mk#L236-L248 "USERLAND_LIBC"), `USERLAND_LIBC`).
 
 The hello `Cargo.toml` names one binary, `hello`, and three dependencies, `nonos_libc`, `nonos_app_skeleton` and `nonos_toolkit` for its widgets and colours, and builds its release with `panic = "abort"` ([`userland/capsule_hello/Cargo.toml:22-34`](../../userland/capsule_hello/Cargo.toml#L22-L34 "nonos_toolkit"), `nonos_toolkit`). Its whole program is one call:
 

@@ -4,7 +4,7 @@ How a system call travels from a [capsule](../overview/glossary-boot-root-record
 
 ## Numbers are tags
 
-A system call number is four ASCII letters packed into a `u64` by `tag4`, first letter in the lowest byte (`src/syscall/abi/tag.rs:20-25`). These are the [syscall tags](../overview/glossary-stark-proof.md#syscall-tag). `MkIpcSend` is `MISD`, which is `0x4453494D` ([`abi/syscalls.toml:150`](../../abi/syscalls.toml#L150 "MPVW")), and a memory dump of the number reads `MISD`.
+A system call number is four ASCII letters packed into a `u64` by `tag4`, first letter in the lowest byte (`src/syscall/abi/tag.rs:20-25`). These are the [syscall tags](../overview/glossary-stark-proof.md#syscall-tag). `MkIpcSend` is `MISD`, which is `0x4453494D` ([`abi/syscalls.toml:153`](../../abi/syscalls.toml#L153 "MPVW")), and a memory dump of the number reads `MISD`.
 
 `SyscallNumber::from_u64` calls `lookup_id`, which searches the registry ([`src/syscall/abi/mod.rs:35-41`](../../src/syscall/abi/mod.rs#L35-L41 "lookup_id")). A number that is not there gets `ENOSYS`, -38, unless the caller is a Linux guest, described below.
 

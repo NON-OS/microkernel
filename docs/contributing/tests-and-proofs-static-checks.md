@@ -19,7 +19,7 @@ Four checks read the whole tree, each built by `static`:
   fails ([`nonos-ci/run-static-checks.sh:15-17`](../../nonos-ci/run-static-checks.sh#L15-L17 "fail")).
 - `static-evidence` regenerates `verification/evidence/EVIDENCE.json`, fails on
   any difference, requires `sorry_count` to be zero and runs the
-  proven-functions ratchet (`tools/nix/checks.nix:241-246`).
+  proven-functions ratchet ([`tools/nix/checks.nix:241-246`](../../tools/nix/checks.nix#L241-L246 "source")).
 
 Many gates compare against a
 [baseline](../overview/glossary-amnesic-boot.md#baseline). In `scripts/`, `run`

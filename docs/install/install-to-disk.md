@@ -127,7 +127,7 @@ Installing to an internal NVMe disk and booting from it was reported on real har
 
 - Start the installer
   - What the installer writes: `INTRO`, [`userland/capsule_install/src/install/ui/screens/welcome.rs:32-33`](../../userland/capsule_install/src/install/ui/screens/welcome.rs#L32-L33 "INTRO").
-  - Mode starts on Install on an install boot: `mode_sel`, [`userland/capsule_setup_wizard/src/state.rs:82`](../../userland/capsule_setup_wizard/src/state.rs#L82 "mode_sel").
+  - Mode starts on Install on an install boot: `mode_sel`, [`userland/capsule_setup_wizard/src/state.rs:85`](../../userland/capsule_setup_wizard/src/state.rs#L85 "mode_sel").
   - Kept answers open the installer at once: `install_boot`, [`userland/capsule_setup_wizard/src/main.rs:40-42`](../../userland/capsule_setup_wizard/src/main.rs#L40-L42 "install_boot").
   - Install on the Mode step hands over the screen on any boot: `Ended::Installer`, [`src/userspace/init/supervisor/after_setup.rs:38-45`](../../src/userspace/init/supervisor/after_setup.rs#L38-L45 "Installer").
   - The Install tile on the dock: `tile(LauncherIcon::Install, ...)`, `userland/capsule_desktop_shell/src/state/apps/table.rs:39`.
@@ -183,7 +183,7 @@ Installing to an internal NVMe disk and booting from it was reported on real har
   - The EIO line on the serial console: `errno`, [`src/syscall/microkernel/data/errno.rs:30-53`](../../src/syscall/microkernel/data/errno.rs#L30-L53 "errno").
 - Other installers in the tree
   - `install-cli` in `userland/tool_install/`: `nonos_install_cli`, [`userland/tool_install/Cargo.toml:11-21`](../../userland/tool_install/Cargo.toml#L11-L21 "nonos_install_cli"), built into the images by `installFeatures`, [`tools/nix/config.nix:46`](../../tools/nix/config.nix#L46 "installFeatures").
-  - The `install` of the Terminal: `jobs::classify`, [`userland/capsule_terminal/src/command/builtin/tool.rs:50-51`](../../userland/capsule_terminal/src/command/builtin/tool.rs#L50-L51 "classify").
+  - The `install` of the Terminal: `jobs::classify`, [`userland/capsule_terminal/src/command/builtin/tool.rs:73-74`](../../userland/capsule_terminal/src/command/builtin/tool.rs#L73-L74 "classify").
   - The console installer pending steps: `step_write_esp`, [`userland/capsule_nonos_install/src/arch/x86_64/asm/steps.S:39-40`](../../userland/capsule_nonos_install/src/arch/x86_64/asm/steps.S#L39-L40 "step_write_esp").
   - The package installer: `capsule_installer`, [`userland/capsule_installer/README.md:5-12`](../../userland/capsule_installer/README.md#L5-L12 "capsule_installer").
 

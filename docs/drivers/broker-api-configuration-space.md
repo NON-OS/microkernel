@@ -49,7 +49,7 @@ when asked and allowed, and `map_for_caller` records the
 [grant](../overview/glossary-dma-pool.md#grant) last
 (`src/hardware/broker/mmio/map.rs`, `fn map_for_caller`). The offset and length need not be
 page aligned: the returned `user_va` already carries the offset into its first
-page (`src/hardware/broker/mmio/map.rs:30-35`).
+page ([`src/hardware/broker/mmio/map.rs:30-35`](../../src/hardware/broker/mmio/map.rs#L30-L35 "user_va")).
 
 No mapping ever covers an MSI-X table or pending-bit array, of any device. The
 mapping is cut short at the page below the first `protected` page, and a request
