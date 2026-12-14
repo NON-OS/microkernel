@@ -20,10 +20,11 @@ the development-only features of tools/nix/config.nix."""
 import re
 from pathlib import Path
 
-from tool_entries import TOOL_LISTS, entry_args
+from tool_entries import MK_RULES, TOOL_LISTS, entry_args
 
 BAKED = re.compile(r'(?:#\[cfg\((?P<cfg>[^\]]*)\)\]\s*)?\("(?P<name>tool\.[^"]+)", "[^"]+"\)')
 BAKED_APPS = "src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/baked_apps.rs"
+DEV_SET = re.compile(r"[ \t]*CAPSULE_DEV_ONLY[ \t]*(?:::|[:+?])?=(.*)")
 
 
 def dev_cfg(feature: str) -> str:
@@ -49,8 +50,26 @@ def capsules(root: Path) -> dict[str, list[dict]]:
         by_name.setdefault(service[2], []).append({
             "dir": mk.parent.name, "port": service[1], "reply": reply[2] if reply else "",
             "rport": reply[1] if reply else "", "bin": var("CAPSULE_BIN_NAME"),
-            "dev_only": var("CAPSULE_DEV_ONLY") == "1", "feature": var("CAPSULE_FEATURE")})
+            "dev_only": dev_only(text), "feature": var("CAPSULE_FEATURE")})
     return by_name
+
+
+def dev_only(text: str) -> bool:
+    """Whether make reads a Capsule.mk as development-only: nonos-mk/capsule.mk
+    asks only that the stripped CAPSULE_DEV_ONLY is not empty, so a value that
+    is not blank, set by `:=`, `::=`, `=`, `+=` or `?=`, counts. Any other line
+    naming the key (export, override, define, !=, the key on the right) and an
+    include of any file but the capsule rules read as development-only, so a
+    form this reader does not know holds the capsule to every gate."""
+    dev = False
+    for line in text.splitlines():
+        line = line.split("#", 1)[0]
+        if re.match(r"\s*(-|s)?include\b", line) and line.split() != ["include", MK_RULES]:
+            return True
+        if re.search(r"(?<!\w)CAPSULE_DEV_ONLY(?!\w)", line):
+            m = DEV_SET.fullmatch(line)
+            dev = dev or not m or bool(m[1].strip())
+    return dev
 
 
 def baked(root: Path) -> dict[str, str | None]:

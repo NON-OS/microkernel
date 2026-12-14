@@ -32,7 +32,8 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import check_tool_entry_gates as gates  # noqa: E402
-from tool_entry_gates_selftest import PLANTS, copy, self_test  # noqa: E402
+from tool_entry_gates_scan import dev_only  # noqa: E402
+from tool_entry_gates_selftest import PLANTS, copy, plant, restore, self_test  # noqa: E402
 
 
 def quiet(fn, *args):
@@ -51,15 +52,29 @@ class ToolEntryGates(unittest.TestCase):
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp)
         copy(ROOT, tmp)
-        for what, rel, old, new in PLANTS:
-            text = (tmp / rel).read_text()
-            (tmp / rel).write_text(text.replace(old, new, 1))
+        for what, edits in PLANTS:
+            was = plant(tmp, edits)
+            self.assertIsNotNone(was, what)
             found = gates.problems(tmp)
-            (tmp / rel).write_text(text)
+            restore(tmp, was)
             tool = what.split()[0]
             with self.subTest(what):
                 self.assertEqual(len(found), 1, found)
                 self.assertIn(f"tool.{tool}", found[0])
+
+    def test_every_form_make_reads_as_development_only_is_read_so(self):
+        rules = "include nonos-mk/capsule.mk\n"
+        for line in ("CAPSULE_DEV_ONLY := 1", "CAPSULE_DEV_ONLY=1", "CAPSULE_DEV_ONLY ?= 1",
+                     "CAPSULE_DEV_ONLY += 1", "CAPSULE_DEV_ONLY ::= 1", "CAPSULE_DEV_ONLY := 0",
+                     "CAPSULE_DEV_ONLY := yes # set", "CAPSULE_DEV_ONLY != echo 1",
+                     "export CAPSULE_DEV_ONLY := 1", "override CAPSULE_DEV_ONLY = 1",
+                     "define CAPSULE_DEV_ONLY", "X := $(CAPSULE_DEV_ONLY)", "include other.mk"):
+            with self.subTest(line):
+                self.assertTrue(dev_only(line + "\n" + rules))
+        for text in ("", "CAPSULE_DEV_ONLY :=", "CAPSULE_DEV_ONLY = # none",
+                     "# CAPSULE_DEV_ONLY := 1", "CAPSULE_DEV_ONLY_X := 1"):
+            with self.subTest(text):
+                self.assertFalse(dev_only(text + "\n" + rules))
 
     def test_go_test_is_held_to_development_images_in_config_nix(self):
         from tool_entry_gates_scan import dev_features

@@ -20,11 +20,12 @@ development-only capsule, to the gates that keep it off a release image.
 An entry under src/userspace/tool_capsules names the same service and reply
 ports, reply inbox and binary as the one Capsule.mk that serves its name, so
 the kernel delivers to the port the capsule listens on and no other capsule
-owns it. A capsule with CAPSULE_DEV_ONLY := 1 is entered under
-cfg(all(nonos-dev-attest, its feature)), its row in baked_apps.rs is under
-the same cfg, and tools/nix/config.nix holds its feature to development
-images. Each half of a gate is checked, as a feature alone builds in a
-kernel with no development attestation.
+owns it. A capsule make reads as development-only (CAPSULE_DEV_ONLY not
+blank, in any form of assignment; a form the reader does not know counts) is
+entered under cfg(all(nonos-dev-attest, its feature)), its row in
+baked_apps.rs is under the same cfg, and tools/nix/config.nix holds its
+feature to development images. Each half of a gate is checked, as a
+feature alone builds in a kernel with no development attestation.
 """
 
 import argparse
