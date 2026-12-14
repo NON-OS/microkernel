@@ -13,7 +13,7 @@ keeps its number and names the commit and the test that close it.
 | NoxQuoteCheck | [NoxQuoteCheck.md](NoxQuoteCheck.md) | 0 | 0 | 1 | |
 | NoxMachineBond | [NoxMachineBond.md](NoxMachineBond.md) | 0 | 0 | 0 | B1, B2, B10, B11, B12, B13 |
 | NoxWorkSettlement | [NoxWorkSettlement.md](NoxWorkSettlement.md) | 0 | 0 | 2 | W4 |
-| NoxJury | [NoxJury.md](NoxJury.md) | 1 | 0 | 0 | J1, J2, J9 |
+| NoxJury | [NoxJury.md](NoxJury.md) | 0 | 0 | 0 | J1, J2, J9, J10 |
 | NoxReleaseRegistry | [NoxReleaseRegistry.md](NoxReleaseRegistry.md) | 0 | 0 | 0 | R1 |
 | NoxProofBounty | [NoxProofBounty.md](NoxProofBounty.md) | 0 | 0 | 1 | |
 | NoxDepositForwarder, NoxChunkEscrow | [NoxChunkEscrow.md](NoxChunkEscrow.md) | 0 | 0 | 4 | |
