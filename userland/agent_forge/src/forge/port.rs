@@ -23,6 +23,7 @@
 //! of the coder are read as text, never run.
 
 mod answered;
+mod blank;
 mod bodiless;
 mod bound;
 mod owned;

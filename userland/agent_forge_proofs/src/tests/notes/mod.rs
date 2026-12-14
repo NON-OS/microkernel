@@ -16,6 +16,7 @@
 
 mod asked_tests;
 mod bare_tests;
+mod blank_tests;
 mod blocked_tests;
 mod bodiless_tests;
 mod boolean_tests;
