@@ -55,7 +55,9 @@ pub fn make(h: &mut Held, pid: Pid, key: usize, kind: u8, dst: Handle) -> Result
     if rights_of(kind).is_none() {
         return Err(MakeError::NotMade);
     }
-    lands(&h.tables, pid, dst, CLASS_IPC).map_err(MakeError::Cap)?;
+    if let Err(e) = lands(&h.tables, pid, dst, CLASS_IPC) {
+        return Err(MakeError::Cap(e));
+    }
     if h.clock == u64::MAX {
         return Err(MakeError::Cap(CapError::ClockExhausted));
     }
@@ -64,9 +66,19 @@ pub fn make(h: &mut Held, pid: Pid, key: usize, kind: u8, dst: Handle) -> Result
         Ok(id) => id,
         Err(_) => {
             sweep(&mut h.objects, &h.tables, &mut h.ipc, &mut h.notes, &h.waits.note, &mut h.quota);
-            pick(&mut h.objects, &mut h.quota, pid, kind, limit)?
+            match pick(&mut h.objects, &mut h.quota, pid, kind, limit) {
+                Ok(id) => id,
+                Err(e) => return Err(e),
+            }
         }
     };
+    place(h, pid, dst, id, kind)
+}
+
+/// Put the new object `id` of `kind` in place: room for its queue and
+/// notification word, and its root capability in `pid` slot `dst`. On a
+/// refused root the object and its charge are given back.
+fn place(h: &mut Held, pid: Pid, dst: Handle, id: u64, kind: u8) -> Result<u64, MakeError> {
     let i = ix(id);
     if h.ipc.queues.len() <= i {
         h.ipc.queues.resize(i + 1, Queue { head: None, tail: None });

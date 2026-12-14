@@ -8,27 +8,23 @@ Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
 **`Objects::release` and `Objects::give_back` keep `ObjInv`** (F-6),
-over the extraction of `src/capabilities/core/objects.rs`. `ObjInv o S`
-is `ObjInvL` on the vectors of `o`. `release_inv`: from `ObjInv o S`,
+over the extraction of the capability core that holds `core::make`,
+the allocator and the sweep. `release_inv`: from `ObjInv o S`,
 `release o i` returns, `ObjInv` holds after it for the same pairs, the
 index `i` is unused after it, and every other index keeps its use.
 `give_back_inv`: the same for the index of an id, `id mod 2^16`.
 -/
 
-import NonosExtraction.ModCapabilitiesCoreObjects.Funs
-import NonosExtraction.ObjInvListRefinement
+import NonosExtraction.ObjectsInvRefinement
 
 open Aeneas Aeneas.Std Result
-open nonos_m_capabilities_core_objects
+open nonos_m_capabilities_core_step
 open NonosExtraction.ObjList
+open NonosExtraction.CapCoreView (ObjInv objInv_list)
 
 set_option linter.hashCommand false
 
 namespace NonosExtraction.CapObjects
-
-/-- The allocator invariant of this extraction. -/
-def ObjInv (o : capabilities.core.objects.Objects) (S : Nat → Nat → Prop) : Prop :=
-  ObjInvL o.gen.val o.kind.val o.used.val o.free.val S
 
 /-- What `release` leaves of the use of each index. -/
 def Freed (o o' : capabilities.core.objects.Objects) (i : Nat) : Prop :=
@@ -74,8 +70,9 @@ theorem release_inv (o : capabilities.core.objects.Objects) (S : Nat → Nat →
       by_cases hlt : (o.gen.val[i.val]'hig).val < 281474976710655
       · have hl : (o.gen.val[i.val]'hig) < 281474976710655#u64 := by scalar_tac
         simp only [hl, if_true, imu o.gen hig]
-        have hr := I.room
-        have hfl := free_len I
+        have IL := (objInv_list o S).mp I
+        have hr := IL.room
+        have hfl := free_len IL
         obtain ⟨y, hy, hyv⟩ := WP.spec_imp_exists
           (UScalar.add_spec (x := o.gen.val[i.val]'hig) (y := 1#u64) (by scalar_tac))
         have hc : (UScalar.cast UScalarTy.U32 i).val = i.val := by
@@ -86,12 +83,12 @@ theorem release_inv (o : capabilities.core.objects.Objects) (S : Nat → Nat →
         simp only [bind_tc_ok, lift, hv]
         refine ⟨{ o with gen := o.gen.set i y, used := o.used.set i false, free := v },
           by simp [hy], ?_, by simpa using fr⟩
-        show ObjInvL _ _ _ _ S
+        refine (objInv_list _ _).mpr ?_
         simp only [alloc.vec.Vec.set_val_eq, hvv]
-        exact inv_free I hu hg (by simp at hyv; omega) (by simp at hyv; omega) hc
+        exact inv_free IL hu hg (by simp at hyv; omega) (by simp at hyv; omega) hc
       · have hl : ¬ (o.gen.val[i.val]'hig) < 281474976710655#u64 := by scalar_tac
         simp only [hl, if_false]
-        exact ⟨_, rfl, inv_retire I hu, fr⟩
+        exact ⟨_, rfl, (objInv_list _ _).mpr (inv_retire ((objInv_list o S).mp I) hu), fr⟩
 
 theorem give_back_inv (o : capabilities.core.objects.Objects) (S : Nat → Nat → Prop)
     (id : Std.U64) (I : ObjInv o S) :
