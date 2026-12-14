@@ -17,16 +17,16 @@
 //! `BaseHTTPRequestHandler`, that sets data on `self` in its `__init__`.
 //! The server makes a new handler for each request, so a store kept there
 //! starts empty every time: a PUT is answered and the GET after it finds
-//! nothing, and the test sees a 404 with no error in the code. Benchmark
-//! projects 41-kv-store, 43-url-shortener and 46-counter-service ended
-//! this way in every attempt. The files of the coder are read as text,
-//! never run.
+//! nothing, and the test sees a 404 with no error in the code (projects
+//! 41-kv-store, 43-url-shortener and 46-counter-service, every attempt).
+//! The files of the coder are read as text, never run.
+
+mod late;
 
 use super::closed::indent;
 use crate::tree::Change;
 
-/// Each such class in the written Python files, as a sentence for the
-/// next attempt; nothing when there is none.
+/// Each such class of the written Python files, as a note; or nothing.
 pub fn fresh(changes: &[Change]) -> String {
     let mut out = String::new();
     for c in changes.iter().filter(|c| c.path.ends_with(".py")) {
@@ -57,7 +57,7 @@ pub fn fresh(changes: &[Change]) -> String {
             ));
         }
     }
-    out
+    out + &late::late(changes)
 }
 
 type Stores = (String, usize, Vec<String>, Option<(usize, String)>);

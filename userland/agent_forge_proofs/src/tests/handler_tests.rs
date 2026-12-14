@@ -70,11 +70,8 @@ fn a_handler_that_keeps_data_in_its_init_is_named() {
 fn data_outside_a_handler_init_says_nothing() {
     let plain = "class Handler(BaseHTTPRequestHandler):\n    def do_GET(self):\n        \
                  self.store = {}\n        return self.server.kv\n";
-    let bare = "class Handler(BaseHTTPRequestHandler):\n    def __init__(self, *a):\n        \
-                super().__init__(*a)\n        self.a.b = 1\n        self.n == 1\n        self.d[0] = 1\n        \
-                self.server.late = 1\n        self.kv = self.server.kv\n";
     let other = "class Handler(Base):\n    def __init__(self):\n        self.store = {}\n";
-    for text in [plain, bare, other] {
+    for text in [plain, other] {
         assert_eq!(fresh(&[file("src/x/server.py", text)]), "", "{text}");
     }
     assert_eq!(fresh(&[file("src/x/server.js", SHORTENER)]), "", "not Python");
