@@ -22,6 +22,9 @@ blake3 = { version = "=1.8.7", default-features = false, features = ["pure"] }
 nonos-attest-path = { path = "../../nonos-attest-path", features = ["alloc"] }
 nonos_dev = { path = "../nonos_dev" }
 nonos_dev_root = { path = "../nonos_dev_root" }
+# The sealed index of a listing published elsewhere, and its two signatures.
+nonos_ed25519 = { path = "../nonos_ed25519" }
+nonos_marketplace_abi = { path = "../marketplace_abi" }
 nonos_hash = { path = "../nonos_hash" }
 nonos_receipt = { path = "../nonos_receipt" }
 nonos_receipt_check = { path = "../nonos_receipt_check" }
@@ -31,11 +34,9 @@ nonos_receipt_check = { path = "../nonos_receipt_check" }
 # nsh_attest_proofs (mounted by path) with their scratch test keys.
 [dev-dependencies]
 nonos_dev_listing = { path = "../nonos_dev_listing" }
-nonos_marketplace_abi = { path = "../marketplace_abi" }
 nsh_attest = { path = "../nsh_attest" }
 nsh_crypto = { path = "../nsh_crypto" }
 nsh_wire = { path = "../nsh_wire" }
-nonos_ed25519 = { path = "../nonos_ed25519" }
 nonos-mldsa65 = { path = "../../nonos-mldsa65" }
 
 # The quote is signed and checked in every test; the arithmetic runs
