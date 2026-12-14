@@ -209,6 +209,15 @@ let
       loader = "dev-qemu";
       drop = sharedGroupFeatures;
     };
+    nox = {
+      about = "the dev image with the NOX probe, which asks nox_settle to read each contract of the NOX set on the local chain at boot";
+      for = "booted-image evidence of the NOX rows: the pins of the set read through the --dev-chain lane";
+      privacy = "none promised, as dev; the probe reaches only nox_settle, nox_settle only the local chain of the lane, and the results go to the serial line";
+      # No first-boot setup, as city: the probe starts at boot.
+      kernel = [ "microkernel-desktop-gui" "nonos-dev-attest" "nonos-capsule-nox-probe" ];
+      loader = "dev-qemu";
+      drop = [ ];
+    };
     recon-lab = {
       about = "the dev image that runs the recon probe once at boot against a lab server on the QEMU host, with the lab scope a development vfs seeds";
       for = "ci-recon-lab: the probe's whole path in a booted image, scope, signature, audit and one HTTP request to 10.0.2.2:18082";

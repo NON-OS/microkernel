@@ -5044,6 +5044,23 @@
   "md": [],
   "signed": []
  },
+ "userland/capsule_nox_probe": {
+  "exclude": [
+   "userland/nonos_eth_rpc/fuzz",
+   "userland/settle_proto/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "src/hardware/broker/acpi/dgon_wire.rs",
+   "userland/capsule_nox_probe",
+   "userland/libc",
+   "userland/nonos_eth_rpc",
+   "userland/nonos_nox_config",
+   "userland/settle_proto"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/capsule_nox_settle": {
   "exclude": [
    "userland/marketplace_abi/fuzz",
@@ -6905,6 +6922,7 @@
    "userland/capsule_net_tcp/src",
    "userland/capsule_net_udp/src",
    "userland/capsule_nonos_install/src",
+   "userland/capsule_nox_probe/src",
    "userland/capsule_nox_settle/src",
    "userland/capsule_nsh_attest/src",
    "userland/capsule_nsh_front/src",
@@ -8886,6 +8904,7 @@
    "userland/capsule_net_tcp/Capsule.mk",
    "userland/capsule_net_udp/Capsule.mk",
    "userland/capsule_nonos_install/Capsule.mk",
+   "userland/capsule_nox_probe/Capsule.mk",
    "userland/capsule_nox_settle/Capsule.mk",
    "userland/capsule_nsh_attest/Capsule.mk",
    "userland/capsule_nsh_front/Capsule.mk",

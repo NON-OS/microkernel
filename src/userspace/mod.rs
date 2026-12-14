@@ -57,6 +57,7 @@ pub mod capsule_linux;
 pub mod capsule_login;
 #[cfg(feature = "nonos-capsule-nonos-install")]
 pub mod capsule_nonos_install;
+pub mod capsule_nox_probe;
 pub mod capsule_nox_settle;
 pub mod capsule_payment;
 pub mod capsule_process_manager;

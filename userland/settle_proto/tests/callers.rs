@@ -17,13 +17,14 @@
 use nonos_settle_proto::*;
 
 fn registry(name: &[u8]) -> Option<u32> {
-    let table: [(&[u8], u32); 6] = [
+    let table: [(&[u8], u32); 7] = [
         (b"payment", 10),
         (b"app.nonos_wallet.1", 11),
         (b"app.store", 12),
         (b"market.index", 13),
         (b"installer", 14),
         (b"app.linux.run", 15),
+        (b"nox_probe", 16),
     ];
     table.iter().find(|(n, _)| *n == name).map(|(_, p)| *p)
 }
@@ -31,12 +32,16 @@ fn registry(name: &[u8]) -> Option<u32> {
 #[test]
 fn each_op_answers_only_its_callers() {
     let may = |op, pid| admits(op, pid, registry);
-    let all = [10, 11, 12, 13, 14, 15];
+    let all = [10, 11, 12, 13, 14, 15, 16];
     let allowed = |op| all.iter().filter(|p| may(op, **p)).copied().collect::<Vec<u32>>();
     assert_eq!(allowed(OP_HEALTHCHECK), all.to_vec());
     assert_eq!(allowed(OP_BROADCAST), vec![10, 11]);
-    for op in [OP_CHANNEL_STATE, OP_GAS, OP_OPENED, OP_READ, OP_INTENT] {
+    for op in [OP_CHANNEL_STATE, OP_GAS, OP_OPENED, OP_INTENT] {
         assert_eq!(allowed(op), vec![10, 11, 12, 13, 14], "op {op}");
+    }
+    assert_eq!(allowed(OP_READ), vec![10, 11, 12, 13, 14, 16], "the probe reads");
+    for op in [OP_PURCHASED, OP_HEAD, OP_FETCH, OP_LISTING, OP_SETTLE, OP_DELIVERED] {
+        assert!(!may(op, 16), "the probe reaches op {op} not at all");
     }
     assert_eq!(allowed(OP_FETCH), vec![10, 12, 13], "each form has its own list");
     assert_eq!(allowed(OP_LISTING), vec![12, 13]);

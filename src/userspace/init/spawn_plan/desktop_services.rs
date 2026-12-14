@@ -29,6 +29,7 @@ pub(super) fn spawn() {
     spawn_installer();
     super::payment::spawn();
     super::nox_settle::spawn();
+    super::nox_probe::spawn();
     spawn_login();
     spawn_toolkit();
 }

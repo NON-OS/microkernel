@@ -305,6 +305,7 @@ endpoint.net.tcp.reply
 endpoint.net.udp.reply
 endpoint.nonos.prove.fetch.reply
 endpoint.nonos.shield.reply
+endpoint.nox_probe.reply
 endpoint.nsh.attest.reply
 endpoint.nsh.front.reply
 endpoint.policy.reply
@@ -396,6 +397,7 @@ net.tcp
 net.udp
 nonos.prove.fetch
 nonos.shield
+nox_probe
 nox_settle
 nsh.attest
 nsh.front
