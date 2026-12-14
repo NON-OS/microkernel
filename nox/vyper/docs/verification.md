@@ -175,6 +175,9 @@ model on that hint. It is run by hand, from `nox/vyper/symbolic`:
 halmos --function check_slash_three_covered --solver-command ../tools/halmos_solver.sh --solver-timeout-assertion 0
 ```
 
+The sound query changes tried, and why none is a pass, are in
+`nox/vyper/docs/verification-slash-three.md`.
+
 It is carried by a CI check on the same bytecode and by named Lean
 theorems. The four checks above keep their carriers as well, so none of
 them rests on the integer solver alone:
