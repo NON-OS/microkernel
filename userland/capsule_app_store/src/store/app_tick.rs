@@ -31,12 +31,13 @@ pub(super) fn tick(state: &mut State) -> bool {
     let moved = state.any_pending() && state.poll_pending();
     let others = poll_others(state);
     let fetched = state.poll_fetch() | state.watch_order() | state.watch_proof();
+    let enrolled = state.poll_enrol();
     if moved {
         // "install requested" is stale once the system has said more.
         state.asked = None;
     }
     let filled = state.fill() == Step::Shown;
-    moved || others || fetched || filled || gave_up(state)
+    moved || others || fetched || enrolled || filled || gave_up(state)
 }
 
 /// A start the Terminal did not answer in time is said once, and Enter

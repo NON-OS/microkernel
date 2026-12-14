@@ -16,6 +16,7 @@
 
 mod channel;
 mod channel_seq;
+mod enrol_pins;
 pub mod fixture;
 mod funded_answer;
 mod funded_budget;
@@ -39,6 +40,7 @@ mod ready;
 mod reasons;
 mod rebuilt;
 mod recheck;
+mod release_start;
 mod review_draft;
 mod review_post;
 mod reviews;
