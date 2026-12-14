@@ -13,7 +13,7 @@ ProcessSpawn reaches the signed, copy, local and release forms,
 prints `[TOOL-START]`; the copy form would give a copy of cc-test LocalSign
 and ProcessSpawn with no mark. The review leaves out `MkCapsuleLoad`,
 open to a holder of ProcessSpawn
-([`handle.rs:88`](../src/syscall/microkernel/capsule_load/handle.rs#L88 "starts_children")),
+([`src/syscall/microkernel/capsule_load/handle.rs:84`](../src/syscall/microkernel/capsule_load/handle.rs#L84 "starts_children")),
 which the response covers too. Response: one rule refuses every start
 but the tool form to a rooted caller, and the tool form to any caller
 without the tool mark ([routes](0006-clang-lld-image-bound-routes.md)).
@@ -22,7 +22,7 @@ Tests: `kernel_proofs/src/process/local_build/start_rule_tests.rs`,
 `userland/nonos_llvm/test/cc-test.steps`.
 
 **S2, major: the correction of F4 was false.** Holds:
-[`process.rs:150`](../src/syscall/microkernel/dispatch/process.rs#L150 "SYS_LOCAL_SIGN")
+[`src/syscall/microkernel/dispatch/process.rs:147`](../src/syscall/microkernel/dispatch/process.rs#L147 "SYS_LOCAL_SIGN")
 dispatches `MkLocalSign`. Correction: it is not a second path. The router
 match ([`ops4.rs:62`](../src/syscall/dispatch/router/microkernel_ops/ops4.rs#L62 "MkLocalSign"))
 hands the number on

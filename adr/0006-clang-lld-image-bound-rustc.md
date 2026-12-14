@@ -40,7 +40,7 @@ held to `LOCAL_CEILING`, CoreExec, IPC, Memory and FileSystem
 and a compile-time assert keeps LocalSign and ProcessSpawn out of it
 ([`rules_admit.rs:43`](../src/security/local_build/rules_admit.rs#L43 "assert")).
 A local child reaches neither `MkProcSpawn` nor `MkToolRun`
-([`tool_run.rs:44`](../src/syscall/microkernel/tool_run.rs#L44 "current_is_local_build")).
+([`src/syscall/microkernel/tool_run.rs:48`](../src/syscall/microkernel/tool_run.rs#L48 "current_is_local_build")).
 So cargo as a child can start nothing. The ceiling and the assert stay;
 the design changes so that no child needs ProcessSpawn or LocalSign.
 

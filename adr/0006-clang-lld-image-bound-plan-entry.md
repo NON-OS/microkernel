@@ -53,7 +53,7 @@ is not booted: every answer below is a host test or a prediction.
   variant, the const `LOCAL_SIGN` or a shift by 33. Both run with their self-tests, the plants of
   `tool_start_caps_plants.py` and `cap_audit_local_sign_plants.py`, in
   `nonos-ci/run-static-checks.sh`
-  ([`run-static-checks.sh:5290`](../nonos-ci/run-static-checks.sh#L5290 "check_tool_start_caps"))
+  ([`nonos-ci/run-static-checks.sh:5291`](../nonos-ci/run-static-checks.sh#L5291 "check_tool_start_caps"))
   and in the flake check `static-abi`
   ([`checks.nix:381`](../tools/nix/checks.nix#L381 "check_tool_start_caps")).
 - `test_cc_test_unregistered.py`, booted, a guest job: on a development
@@ -84,12 +84,12 @@ every route ([release mask](0006-clang-lld-image-bound-plan-release-mask.md)).
   registry entry, which `run_named` and the boot run both take
   ([`spec.rs:111`](../src/userspace/tool_capsules/spec.rs#L111 "start_request")),
   and the model fetcher
-  ([`spawn.rs:68`](../src/userspace/tool_capsules/model_fetch/spawn.rs#L68 "start_request")).
+  ([`src/userspace/tool_capsules/model_fetch/spawn.rs:65`](../src/userspace/tool_capsules/model_fetch/spawn.rs#L65 "start_request")).
   Each MkToolRun bound weighs the same request
   ([`run.rs:60`](../src/userspace/tool_capsules/run.rs#L60 "start_request")),
   for the fetcher `REQUEST`, which is `start_request(CAPS)`
   ([`run.rs:46`](../src/userspace/tool_capsules/run.rs#L46 "REQUEST"),
-  [`spawn.rs:43`](../src/userspace/tool_capsules/model_fetch/spawn.rs#L43 "REQUEST")).
+  [`src/userspace/tool_capsules/model_fetch/spawn.rs:40`](../src/userspace/tool_capsules/model_fetch/spawn.rs#L40 "REQUEST")).
   The Linux personality is no tool spec; its install role is a holder kind.
 - No release tool needs either bit. No release entry asks one: libc-test
   asks `0x15D` ([`apps.rs:85`](../src/userspace/tool_capsules/apps.rs#L85 "0x15D")).

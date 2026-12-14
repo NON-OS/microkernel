@@ -64,7 +64,7 @@ and the Rust std PAL
 gain one start rule: when the header names no `cwd=` and `MkCapCheck` says
 the process holds IPC, ask `MkFileRoot` of the own pid
 ([`file_root.rs:37`](../src/syscall/microkernel/process/file_root.rs#L37 "sys_file_root"),
-IPC by [`syscalls.toml:806`](../abi/syscalls.toml#L806 "desc.MFRT")), and
+IPC by [`abi/syscalls.toml:816`](../abi/syscalls.toml#L816 "desc.MFRT")), and
 take a root it answers as the working directory. No root, or any error,
 leaves `/`, as today. It is the answer vfs already asks for each request
 ([`root_ask.rs:77`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L77 "mk_file_root")).
