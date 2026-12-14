@@ -39,7 +39,7 @@ DesignWare I2C master on Intel LPSS (and ACPI platform) controllers, held to dri
 
 - **low**, was medium (only a compromised i2c_hid, its sole client, could send the op) `server/handlers/controller.rs:13`: OP_CONTROLLER_INFO always panics (an 8-byte copy into 4 bytes). -> D2
 - **medium** `setup/pci.rs:31`: Bus Master is turned on and the LPSS IDMA released on a driver that does no DMA; unconfined, a compromised i2c_pci could DMA anywhere. -> D2, K6 (Bus Master refused without Dma)
-- **medium** `server/handlers/transfer.rs:26`: OP_TRANSFER reaches every address on the bus (PMIC, PD controller, EEPROM, I2C TPM), not only the bound touchpad. -> D2
+- **medium** `server/handlers/transfer.rs:26`: OP_TRANSFER reaches every address on the bus (PMIC, PD controller, EEPROM, I2C TPM), the bound touchpad among them. -> D2
 - **medium** `transaction/engine/run.rs:73`: transfers busy-spin a core for their whole duration. -> wave 4
 - **medium** `transaction/control/wait_idle.rs:29`: no recovery from a stuck bus; the touchpad stays dead until reboot. -> D2
 - **medium** `setup/sequence/run.rs:149`: when firmware declares no device, a blind scan writes to undeclared addresses on every controller. -> D2
