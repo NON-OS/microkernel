@@ -1,6 +1,6 @@
 # ADR 0003, verifier: what machine B checks, in which order, and why each attack fails
 
-**Status:** proposed, 2026-12-11. Part of [ADR 0003](0003-publish-time-quote.md). A row or sentence marked "today" cites the line that does it; one marked "proposed" names code that does not exist.
+**Status:** accepted, 2026-12-14 (proposed 2026-12-11). Part of [ADR 0003](0003-publish-time-quote.md). A row or sentence marked "today" cites the line that does it; one marked "proposed" names code that does not exist.
 
 ## What machine B holds
 

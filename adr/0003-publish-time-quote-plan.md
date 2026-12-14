@@ -1,6 +1,6 @@
 # ADR 0003, plan: the tests, the two-machine run, and the code changes by file
 
-**Status:** proposed, 2026-12-11. Part of [ADR 0003](0003-publish-time-quote.md). Nothing on this page is built. A file that exists is a link. A file named without a link, by its name and the directory it would go in, does not exist yet.
+**Status:** accepted, 2026-12-14 (proposed 2026-12-11). Part of [ADR 0003](0003-publish-time-quote.md). Nothing on this page is built. A file that exists is a link. A file named without a link, by its name and the directory it would go in, does not exist yet.
 
 ## Order of the work
 
