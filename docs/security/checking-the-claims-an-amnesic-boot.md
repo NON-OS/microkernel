@@ -71,7 +71,7 @@ and variable store exactly as the first boot left them (`tools/nonos-qemu
 --keep-machine`; without it nonos-qemu lays a fresh partition and a fresh
 store on every boot, which once erased the first boot writes before they
 were judged). That catches a write left for shutdown, or for the next boot to
-find. After each boot, not only the last, it compares with what went in:
+find. After every boot it compares with what went in:
 
 - the data disk, byte for byte, naming every changed sector;
 - the EFI system partition, which QEMU serves read-write from a directory,
