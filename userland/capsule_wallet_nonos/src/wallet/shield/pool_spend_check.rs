@@ -17,7 +17,9 @@
 //! it is shown or signed. The proof hides whom a private payment pays, but
 //! what leaves the pool is public in the record: the wallet reads it from
 //! the call and refuses a call that pays out anything it did not ask for,
-//! or that names another account than its own as the payee. Pure.
+//! or that names another account than its own as the payee, or that pays
+//! a relay or a tip: this wallet sends its own settle, so it pays neither.
+//! Pure.
 
 use super::pool_plan::CallHead;
 
@@ -31,6 +33,7 @@ pub const RECORD: usize = 1_506;
 /// Where the record starts in the call: selector, four head words, length.
 const AT: usize = 4 + 4 * 32 + 32;
 /// Header fields of the record, by offset: relay, tip, asset, in, out, who.
+const RELAY: usize = 200;
 const ASSET: usize = 216;
 const AMOUNT_IN: usize = 236;
 const AMOUNT_OUT: usize = 244;
@@ -57,7 +60,8 @@ fn is(word: Option<&[u8]>, tail: &[u8]) -> bool {
     word.is_some_and(|w| w.ends_with(tail) && w[..32 - tail.len()].iter().all(|b| *b == 0))
 }
 
-/// Whether `data` is a settle of exactly what was asked.
+/// Whether `data` is a settle of exactly what was asked, its relay and tip
+/// (bytes 200..216 of the record) zero.
 pub fn spend_ok(data: &[u8], asked: &Asked) -> bool {
     let Some(record) = data.get(AT..AT + RECORD) else { return false };
     let u64_at =
@@ -67,6 +71,7 @@ pub fn spend_ok(data: &[u8], asked: &Asked) -> bool {
         && is(word(data, 0), &[0x80])
         && is(word(data, 2), &asked.own)
         && is(word(data, 4), &(RECORD as u16).to_be_bytes())
+        && record.get(RELAY..ASSET).is_some_and(|fees| fees.iter().all(|b| *b == 0))
         && record.get(ASSET..ASSET + 20) == Some(&asked.asset[..])
         && amount_in == Some(0)
         && amount_out == Some(asked.out)

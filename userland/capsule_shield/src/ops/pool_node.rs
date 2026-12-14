@@ -16,8 +16,10 @@
 
 //! The nodes the pool is read from, over the anonymous network NONOS has
 //! chosen: the read hosts of the chain, each asked in turn until one
-//! answers with more than an error. What a host answers is held to the pool by the session, so a
-//! host is trusted for nothing but to answer.
+//! answers with more than an error, and every answer then held to that of
+//! a second host (pool_hosts). What the two agree on is held to the pool by
+//! the session and by the anchor (pool_anchor), so a host is trusted for
+//! nothing but to answer.
 
 use std::path::Path;
 
@@ -54,6 +56,7 @@ impl Node {
 /// A reply that is only a JSON-RPC error. A host may refuse what another
 /// serves, such as a log range wider than its plan allows, so the next host
 /// is asked; when every host refuses, the first refusal is the answer.
+/// A refusal is never the second answer a read is held to.
 pub(super) fn refused(reply: &[u8]) -> bool {
     let has = |key: &[u8]| reply.windows(key.len()).any(|w| w == key);
     has(b"\"error\"") && !has(b"\"result\"")
@@ -61,22 +64,11 @@ pub(super) fn refused(reply: &[u8]) -> bool {
 
 impl Chain for Node {
     fn ask(&mut self, body: &[u8]) -> Result<Vec<u8>, String> {
-        let body =
+        let text =
             core::str::from_utf8(body).map_err(|_| String::from("the request is not text"))?;
-        let (mut last, mut refusal) = (String::from("no host to ask"), None);
-        for turn in 0..self.hosts.len() {
-            let at = self.at.wrapping_add(turn) % self.hosts.len().max(1);
-            let Some(host) = self.hosts.get(at) else { continue };
-            match ask_over_tor(&self.tor, host, body) {
-                Ok(reply) if refused(&reply) => refusal = refusal.or(Some(reply)),
-                Ok(reply) => {
-                    self.at = at;
-                    return Ok(reply);
-                }
-                Err(e) => last = format!("{host}: {e}"),
-            }
-        }
-        refusal.ok_or(last)
+        let tor = &self.tor;
+        let mut post = |host: &str| ask_over_tor(tor, host, text).map_err(|e| e.to_string());
+        super::pool_hosts::checked(self.hosts, &mut self.at, body, &mut post)
     }
 }
 
