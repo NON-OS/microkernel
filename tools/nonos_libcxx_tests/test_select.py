@@ -82,6 +82,14 @@ class Choose(unittest.TestCase):
         self.assertTrue(why["std/x/subst"].startswith("a flag substitution not served"))
         self.assertNotIn("std/x/only", why)
 
+    def test_a_gcc_only_flag_never_reaches_clang(self):
+        # The directives of list.modifiers/insert_range.pass.cpp, libc++ 21.1.8.
+        source = ("// ADDITIONAL_COMPILE_FLAGS(has-fconstexpr-steps): -fconstexpr-steps=20000000\n"
+                  "// ADDITIONAL_COMPILE_FLAGS(has-fconstexpr-ops-limit): -fconstexpr-ops-limit=80000000\n"
+                  "// UNSUPPORTED: c++03, c++11, c++14, c++17, c++20\n")
+        self.assertNotIn("has-fconstexpr-ops-limit", select.FEATURES)
+        self.assertEqual(select.decide(source, "libcxx"), ("run", ("none", ["-fconstexpr-steps=20000000"])))
+
     def test_operator_tests_keep_distinct_link_symbols(self):
         with tempfile.TemporaryDirectory() as work:
             source = Path(work) / "test/std/time/time.duration/time.duration.arithmetic"
