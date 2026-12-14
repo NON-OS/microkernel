@@ -16,9 +16,9 @@ license = "AGPL-3.0-or-later"
 path = "src/lib.rs"
 
 [dependencies]
-shielded-pool-core = { git = "https://github.com/NON-OS/shielded-pool.git", rev = "41fa982e5fa1493b9fd91e5868941d2d28d16494" }
+shielded-pool-core = { git = "https://github.com/NON-OS/shielded-pool.git", rev = "cbbec04daee65275134fdd8813657434346b0a62" }
 # The keccak-256 the pool core itself hashes with, from the same commit.
-stark8 = { git = "https://github.com/NON-OS/shielded-pool.git", rev = "41fa982e5fa1493b9fd91e5868941d2d28d16494" }
+stark8 = { git = "https://github.com/NON-OS/shielded-pool.git", rev = "cbbec04daee65275134fdd8813657434346b0a62" }
 
 # The fixture of the tests is JSON.
 [dev-dependencies]

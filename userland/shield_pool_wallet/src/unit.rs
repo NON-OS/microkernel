@@ -16,16 +16,19 @@
 
 //! The base units in one unit of an asset, as the pool counts it.
 
-use nonos_eth_rpc::{parse_call_word, request_eth_call};
+use nonos_eth_rpc::{parse_call_word, request_eth_call, string_field};
 use shielded_pool_core::note::{is_token, Asset};
 use shielded_pool_core::pool::{unit_for, UNIT};
 use stark8::keccak::keccak256;
 
 use crate::{Chain, Stop};
 
+/// The one word `to` answers `data` with; None for an answer of any other
+/// length, as the pool reads `decimals()`: no word, or more than one.
 fn word_of(chain: &mut dyn Chain, to: &[u8; 20], data: &[u8]) -> Result<Option<[u8; 32]>, Stop> {
     let reply = chain.ask(&request_eth_call(to, data, 1)).map_err(Stop::Chain)?;
-    Ok(parse_call_word(&reply, 0))
+    let one = string_field(&reply, b"result").map(<[u8]>::len) == Some(66);
+    Ok(parse_call_word(&reply, 0).filter(|_| one))
 }
 
 fn low(word: &[u8; 32]) -> Option<u128> {
@@ -36,7 +39,8 @@ fn low(word: &[u8; 32]) -> Option<u128> {
 /// The base units in one unit of `asset` on `pool`: 10^9 wei for ETH; for
 /// a token the figure the pool stored when it first took it, and before
 /// that the one it will store, from the `decimals()` of the token. A
-/// token whose decimals the pool refuses is refused here.
+/// token whose decimals the pool refuses is refused here, and so is one
+/// with no code or no readable `decimals()`: the pool guesses no figure.
 pub fn unit(chain: &mut dyn Chain, pool: &[u8; 20], asset: &Asset) -> Result<u128, Stop> {
     if !is_token(asset) {
         return Ok(UNIT);
@@ -49,10 +53,7 @@ pub fn unit(chain: &mut dyn Chain, pool: &[u8; 20], asset: &Asset) -> Result<u12
         return Ok(stored);
     }
     let selector = keccak256(b"decimals()");
-    // No word back is a token with no readable decimals: the pool takes 10^9.
-    let decimals = match word_of(chain, asset, selector.get(..4).ok_or(Stop::Reply)?)? {
-        Some(word) => Some(low(&word).and_then(|d| u32::try_from(d).ok()).ok_or(Stop::Asset)?),
-        None => None,
-    };
-    unit_for(decimals).ok_or(Stop::Asset)
+    let word = word_of(chain, asset, selector.get(..4).ok_or(Stop::Reply)?)?.ok_or(Stop::Asset)?;
+    let decimals = low(&word).and_then(|d| u32::try_from(d).ok()).ok_or(Stop::Asset)?;
+    unit_for(Some(decimals)).ok_or(Stop::Asset)
 }

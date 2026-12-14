@@ -46,7 +46,7 @@ fn a_payment_is_refused_until_its_notes_are_in_the_tree_then_proved_and_read() {
     let built = alice.send(&to, &ETH, 4, SENDER).unwrap();
     let proved = prove(built, &|_| {}).unwrap();
     assert_eq!((proved.payee, proved.record.len()), (SENDER, 1506));
-    let call = alice.settle(&proved);
+    let call = alice.settle(&proved, SENDER).unwrap();
     assert_eq!((call.to, call.value), (POOL, 0));
     assert_eq!(call.data[..4], keccak256(b"settle(bytes,bytes,address,uint256[])")[..4]);
     assert!(call.data.len() > proved.proof.len());
@@ -66,10 +66,11 @@ fn a_withdrawal_is_built_for_its_sender_or_as_an_operation_that_pays_its_own_gas
     alice.sync(&mut node, &|_, _| {}).unwrap();
     let built = alice.withdraw([0x77; 20], &ETH, 10, SENDER).unwrap();
     assert_eq!(built.payee, SENDER);
-    // At 1 wei a gas the operation can cost 7,600,000 wei: one unit of relay.
+    // At 1 wei a gas the operation can cost 7,800,000 wei: one unit of relay.
     let gas = Gas::withdrawal(1, 1);
     let built = alice.withdraw_by_operation([0x77; 20], &ETH, 10, gas).unwrap();
-    assert_eq!(built.payee, shielded_pool_core::account::ENTRY_POINT);
+    // The payee binds the gas fields: a copy with other gas proves nothing.
+    assert_eq!(built.payee, gas.payee());
     // 12 units held: 12 and its one unit of relay are one too many.
     assert_eq!(alice.withdraw_by_operation([0x77; 20], &ETH, 12, gas).err(), Some(Stop::Funds));
     assert!(alice.insert(&ETH, SENDER).is_ok());
@@ -81,11 +82,14 @@ fn a_withdrawal_is_built_for_its_sender_or_as_an_operation_that_pays_its_own_gas
         b"handleOps((address,uint256,bytes,bytes,bytes32,uint256,bytes32,bytes,bytes)[],address)";
     assert_eq!(call.data[..4], keccak256(handle_ops)[..4]);
     assert_eq!(call.data[48..68], SENDER);
-    // A relay that does not cover the caps of the operation is refused.
+    // Gas fields other than the proof binds are refused, and so is a
+    // settle of it by an account that is not its payee: its relay is paid
+    // only to the sender of the call.
     assert_eq!(
         alice.operation(&proved, Gas::withdrawal(1 << 40, 1), SENDER).err(),
         Some(Stop::Build)
     );
+    assert_eq!(alice.settle(&proved, SENDER).err(), Some(Stop::Build));
     // A transfer proved for a sender is not an operation.
     let direct = prove(alice.withdraw([0x77; 20], &ETH, 10, SENDER).unwrap(), &|_| {}).unwrap();
     assert_eq!(alice.operation(&direct, gas, SENDER).err(), Some(Stop::Build));

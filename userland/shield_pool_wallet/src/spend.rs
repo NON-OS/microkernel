@@ -17,9 +17,10 @@
 //! A transfer of the open account, built for the prover: a private
 //! payment, the insert of pending notes, or a withdrawal to an account.
 
-use shielded_pool_core::account::{Gas, ENTRY_POINT};
+use shielded_pool_core::account::Gas;
 use shielded_pool_core::keys::Address;
 use shielded_pool_core::note::Asset;
+use shielded_pool_core::record::Record;
 use shielded_pool_core::transfer::{build, plan, Action, Built, Intent, Proved, Speed};
 use shielded_pool_core::Error;
 
@@ -92,7 +93,9 @@ impl Session {
 
     /// The same withdrawal as an ERC-4337 operation of the pool: the note
     /// pays for its own gas, at most `gas` allows, through the EntryPoint,
-    /// and the account that submits it needs no tie to the wallet.
+    /// and the account that submits it needs no tie to the wallet. The
+    /// payee the proof binds is `gas.payee()`, so the operation is valid
+    /// only with exactly these gas fields.
     pub fn withdraw_by_operation(
         &self,
         to: [u8; 20],
@@ -101,12 +104,17 @@ impl Session {
         gas: Gas,
     ) -> Result<Built, Stop> {
         let relay = gas.relay().ok_or(Stop::Amount)?;
-        self.built(asset, Action::Withdraw { to, units }, relay, ENTRY_POINT)
+        self.built(asset, Action::Withdraw { to, units }, relay, gas.payee())
     }
 
-    /// The call that settles `proved` on the pool, from the account that
-    /// was named as its sender.
-    pub fn settle(&self, proved: &Proved) -> Call {
-        Call { to: self.pool().address, value: 0, data: proved.settle_call() }
+    /// The call that settles `proved` on the pool, sent by `sender`. The
+    /// pool pays relay and tip only to the account that sends the call, so
+    /// a transfer that pays either and names another payee is refused.
+    pub fn settle(&self, proved: &Proved, sender: [u8; 20]) -> Result<Call, Stop> {
+        let rec = Record::decode(&proved.record).map_err(|_| Stop::Build)?;
+        if (rec.relay != 0 || rec.tip != 0) && proved.payee != sender {
+            return Err(Stop::Build);
+        }
+        Ok(Call { to: self.pool().address, value: 0, data: proved.settle_call() })
     }
 }

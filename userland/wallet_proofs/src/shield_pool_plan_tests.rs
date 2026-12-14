@@ -19,7 +19,7 @@
 
 use crate::shield::pool_plan::{calls_from, cost_from, piece_into, CallHead, DATA_MAX, NO_PLAN};
 
-const POOL: &str = "0x5a9f8258047e7a328a11b324f7b8f990fc6249df";
+const POOL: &str = "0xafd32f7b0e40844257853473602f8cb6570e21e2";
 const TOKEN: &str = "0xa0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0";
 
 #[test]

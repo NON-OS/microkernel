@@ -45,9 +45,9 @@ fn every_contract_carries_its_block_and_each_pool_its_chain() {
 fn the_mainnet_pool_is_the_one_pin_and_holds_its_whole_runtime() {
     let pool = deployed(MAINNET, Contract::ShieldPool).expect("the mainnet pool");
     assert_eq!(pool, MAINNET_SHIELD_POOL, "one constant names it");
-    assert_eq!(pool.address, hex20("5a9f8258047e7A328A11B324f7B8f990fC6249DF"));
-    assert_eq!(pool.block, 26_623_074, "its first deployment transaction");
-    let hash = hex32("98dec5f49dbffff52139d9c22261f17bfa91c7b69c701896e317bb61d6098ead");
+    assert_eq!(pool.address, hex20("aFd32F7b0E40844257853473602F8Cb6570E21E2"));
+    assert_eq!(pool.block, 26_627_829, "its first deployment transaction");
+    let hash = hex32("c02f623fcf36bf36df1e2dc010e27ac8605bbe9242e35564816f2f90d49a4480");
     assert_eq!(pool.code, PinnedCode::Runtime(hash));
     assert!(pool.read() && pool.slot().is_none() && pool.code_at() == pool.address);
     assert_eq!(nonos_nox_config::pinned_at(MAINNET, &pool.address), Some(pool));

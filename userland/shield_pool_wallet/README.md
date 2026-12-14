@@ -1,7 +1,7 @@
 # shield_pool_wallet
 
 The wallet of the depth 26 shielded pool (NON-OS/shielded-pool, core at
-41fa982e5fa1493b9fd91e5868941d2d28d16494) as the shield capsule holds it.
+cbbec04daee65275134fdd8813657434346b0a62) as the shield capsule holds it.
 
 - `Session::open(words, pool, deployed)`: the keys of the recovery words
   and an empty view of the pool, read from the block the pool was deployed
@@ -17,11 +17,17 @@ The wallet of the depth 26 shielded pool (NON-OS/shielded-pool, core at
 - `Session::deposit(...)`: the `approve` and `pay` calls of a public
   payment into the pool, with its cost: the amount, no fee.
 - `Session::send`, `insert`, `withdraw`, `withdraw_by_operation`: the plan
-  of a spend, proved by `prove`, and `settle` the call that carries it. A
-  spend of zero units is refused.
+  of a spend, proved by `prove`, and `settle(proved, sender)` the call that
+  carries it. A spend of zero units is refused. The pool pays relay and tip
+  only to the account that sends the settle, so `settle` refuses a spend
+  that pays either to another payee.
 
 - `Session::operation(proved, gas, beneficiary)`: a withdrawal built by
-  `withdraw_by_operation` as the `handleOps` call of the EntryPoint.
+  `withdraw_by_operation` as the `handleOps` call of the EntryPoint. Its
+  payee is `gas.payee()`, a hash of the EntryPoint and the gas fields of
+  `Gas::withdrawal`, so the operation holds only with exactly that gas.
+- `unit(chain, pool, asset)`: the base units in one unit of an asset; a
+  token with no readable `decimals()` is refused, as the pool refuses it.
 - `stake(chain, pool)`: the wei locked for the pool at the EntryPoint; at
   zero no bundler carries an operation and the wallet sends it itself.
 
