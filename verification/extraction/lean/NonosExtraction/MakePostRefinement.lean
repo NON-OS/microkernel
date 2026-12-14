@@ -51,6 +51,18 @@ def MakePost (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (base : For
   { h'.ipc with queues := h.ipc.queues } = h.ipc ∧ h'.waits = h.waits ∧
   ∃ S' : Nat → Nat → Prop, (∀ g i, S g i → S' g i) ∧ ObjInv h'.objects S'
 
+/-- An id `pick` hands out at a pair outside `S` is not one `base` records
+    as created, when `base` records only ids of pairs in `S`. -/
+theorem fresh_of_cr {base : Formal.Cap.St} {h : capabilities.core.life.Held}
+    {S : Nat → Nat → Prop} {id : Std.U64} {g i : Nat}
+    (hcr : ∀ o, base.created o ≠ none → ∃ g i, o = idOf g i ∧ i < 65536 ∧ S g i)
+    (hid : id.val = idOf g i) (hlt : i < 65536) (hn : ¬ S g i) :
+    (baseOf base h).created id.val = none := by
+  by_contra hne
+  obtain ⟨g', i', e', hi', hS'⟩ := hcr id.val hne
+  obtain ⟨rfl, rfl⟩ := idOf_inj hlt hi' (hid.symm.trans e')
+  exact hn hS'
+
 theorem place_post (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (h : capabilities.core.life.Held) (pid dst : Std.U32) (kind : Std.U8)
     (S : Nat → Nat → Prop) (res : core.result.Result Std.U64 capabilities.core.make.MakeError)
@@ -71,11 +83,7 @@ theorem place_post (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
       MakePost P kd base h pid kind dst S res h' := by
   intro h0 S0 id g i ht hc hi hw hS I0 hid hlt hn ep
   have hA : absI kd base (tabs h) h.ipc h.clock = abs kd (baseOf base h) (tabs h) h.clock := rfl
-  have hfresh : (baseOf base h).created id.val = none := by
-    by_contra hne
-    obtain ⟨g', i', e', hi', hS'⟩ := hcr id.val hne
-    obtain ⟨rfl, rfl⟩ := idOf_inj hlt hi' (hid.symm.trans e')
-    exact hn hS'
+  have hfresh : (baseOf base h).created id.val = none := fresh_of_cr hcr hid hlt hn
   have hq := spec_of (place_as P kd (baseOf base h) h0 pid dst id kind S0 hslots
     (by rw [ht]; exact hrow) hkd hfresh (hcls _) (by rw [ht, hc, ← hA]; exact hacts)
     (by rw [ht, hc, ← hA]; exact hroom) I0) ep

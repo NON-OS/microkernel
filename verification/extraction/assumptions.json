@@ -5938,6 +5938,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.limit_ok",
+  "file": "NonosExtraction/MakePlaceOkRefinement.lean",
+  "area": "Make",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.loop_partial",
   "file": "NonosExtraction/CapCoreUnlinkShapeRefinement.lean",
   "area": "Cap",
@@ -5951,8 +5964,34 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.make_ok",
+  "file": "NonosExtraction/MakeOkRefinement.lean",
+  "area": "Make",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.make_refines",
   "file": "NonosExtraction/MakeRefinement.lean",
+  "area": "Make",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.make_total",
+  "file": "NonosExtraction/MakeTotalRefinement.lean",
   "area": "Make",
   "tier": "extracted",
   "axioms": [
@@ -6042,6 +6081,19 @@
  {
   "theorem": "NonosExtraction.CapCoreView.place_as",
   "file": "NonosExtraction/MakePlaceRefinement.lean",
+  "area": "Make",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.place_ok",
+  "file": "NonosExtraction/MakePlaceOkRefinement.lean",
   "area": "Make",
   "tier": "extracted",
   "axioms": [
