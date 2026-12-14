@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Writing an image: the one layout `Head::parse` accepts. The pack tool
-//! writes the same bytes (tools/nonos_linux_pack/image.py); this one is the
+//! writes the same bytes (tools/nonos_linux_pack/image_format.py); this one is the
 //! reference the tests hold it to.
 
 use alloc::vec::Vec;
