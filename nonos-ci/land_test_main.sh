@@ -70,7 +70,10 @@ if [ $rd = 1 ] && ! main_has d && main_has e && [ "$(gates d)" = 3 ] && grep -q 
 else
     bad "never-stopping main ($rd, $(gates d) gates)"; cat "$t/d.out"
 fi
-git -C "$t/origin.git" log --format=%s main | grep -q "^other 1$" && ok "every commit that landed meanwhile is still on main" || bad "a commit of another was lost"
+# The log is read whole first: under pipefail a grep -q that stops early
+# leaves git log a SIGPIPE, and the line reads as missing.
+subjects="$(git -C "$t/origin.git" log --format=%s main)"
+grep -qx "other 1" <<<"$subjects" && ok "every commit that landed meanwhile is still on main" || bad "a commit of another was lost"
 
 clone g
 GATE_FAILS=1 land g; rg=$?
