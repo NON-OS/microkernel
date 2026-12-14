@@ -12,6 +12,7 @@
 // GNU Affero General Public License for more details.
 //
 // You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A line stripped as it is read and then tested for the end of the
 //! stream is named when a test got an empty answer; a read tested before
 //! it is stripped, a report with no empty answer, a test for another name
