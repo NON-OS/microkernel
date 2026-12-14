@@ -57,3 +57,18 @@ pub mod spawn {
         super::ENOSYS
     }
 }
+
+/// libc slice/spawn_release.rs: a program from another machine and its
+/// start in the release form.
+pub mod spawn_release {
+    #[derive(Clone, Copy)]
+    pub struct Release<'a> {
+        pub elf: &'a [u8],
+        pub root: &'a [u8],
+        pub trailer: &'a [u8],
+    }
+
+    pub fn release_spawn(_program: &Release<'_>, _caps: u64, _args: &[u8], _stdio: u32) -> i64 {
+        super::ENOSYS
+    }
+}

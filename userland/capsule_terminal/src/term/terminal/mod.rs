@@ -39,6 +39,7 @@ mod pointer;
 mod rail_click;
 mod rail_repaint;
 mod rail_wheel;
+mod release_start;
 #[cfg(feature = "nonos-autorun-selftest")]
 pub mod selftest;
 mod split_keys;

@@ -22,14 +22,16 @@
 //! exactly as typed, `nonos dev run NAME` from that folder, so the kernel
 //! checks the start tag as it does for a run typed here. The answer says
 //! whether the run went to a tab; what the run says shows in that tab.
+//! An app imported from another machine is checked and enrolled first
+//! (release_start.rs).
 
 use alloc::format;
 
 use nonos_libc::{ipc_send, slice::service::service_lookup_into};
-use nonos_terminal_start::{answer, parse_request, Status};
+use nonos_terminal_start::{answer, parse_request, parse_start_release, Status};
 
 use super::types::Terminal;
-use crate::command::builtin::dev::installed;
+use crate::command::builtin::dev::{imported_home, installed};
 use crate::term::cwd::HOME;
 use crate::term::handed::Handed;
 
@@ -46,23 +48,35 @@ impl Terminal {
     /// True when a tab changed.
     pub(super) fn store_frame(&mut self, sender: u32, frame: &[u8]) -> bool {
         let Some(port) = store_port(sender) else { return false };
+        if let Some((seq, name)) = parse_start_release(frame) {
+            return self.store_release(port, seq, name);
+        }
         let Some((seq, name)) = parse_request(frame) else {
             let seq = frame.get(..4).map_or(0, |b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]));
             let _ = ipc_send(port as u64, &answer(seq, Status::Invalid));
             return false;
         };
         let name = core::str::from_utf8(name).unwrap_or("");
-        let (status, changed) = if !installed(self.cur(), name) {
-            (Status::NotInstalled, false)
+        let (status, changed) = if installed(self.cur(), name) {
+            self.hand_run(name)
+        } else if imported_home(self.cur(), name) {
+            self.store_enrol(port, seq, name);
+            return false;
         } else {
-            let home = core::str::from_utf8(HOME).unwrap_or("/");
-            let line = format!("cd {home} && nonos dev run {name}");
-            match self.place_handed(Handed::Run(line.as_bytes())) {
-                true => (Status::Started, true),
-                false => (Status::Busy, true),
-            }
+            (Status::NotInstalled, false)
         };
         let _ = ipc_send(port as u64, &answer(seq, status));
         changed
+    }
+
+    /// `nonos dev run NAME` from the home folder handed to a tab, exactly
+    /// as typed: the status for the store, and whether a tab changed.
+    pub(super) fn hand_run(&mut self, name: &str) -> (Status, bool) {
+        let home = core::str::from_utf8(HOME).unwrap_or("/");
+        let line = format!("cd {home} && nonos dev run {name}");
+        match self.place_handed(Handed::Run(line.as_bytes())) {
+            true => (Status::Started, true),
+            false => (Status::Busy, true),
+        }
     }
 }
