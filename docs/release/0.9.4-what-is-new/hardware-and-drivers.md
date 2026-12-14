@@ -103,7 +103,8 @@ Real hardware for this release rests on one report from a 0.9.3 image ([MATRIX.m
 cargo test --manifest-path userland/apple_proofs/Cargo.toml
 cargo test --manifest-path userland/apple_stage1_proofs/Cargo.toml
 cargo test --manifest-path userland/net_raw_proofs/Cargo.toml
-cargo test --manifest-path userland/hid_decode/Cargo.toml
+cargo test --manifest-path userland/usb_proofs/Cargo.toml
+cargo test --manifest-path userland/input_proofs/Cargo.toml
 cargo test --manifest-path userland/kernel_proofs/Cargo.toml
 make nonos-mk-apple-stage1-check
 make nonos-mk-apple-kernel-check

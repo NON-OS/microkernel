@@ -1,11 +1,10 @@
 # capsule_driver_igc
 
-Status: wired, not yet signed. The kernel mirror (`src/hardware/igc_capsule`)
+Status: wired, in `microkernel-full-gui`, trust set committed. The kernel mirror (`src/hardware/igc_capsule`)
 embeds and spawns it under `nonos-capsule-driver-igc` (the
 `microkernel-driver-igc` build), the broker scope row `driver.igc_0` admits
 its id list, and net.core and net.l2 reach it through
-`src/services/registry/nics.rs`. It has no owner certificate yet, so no image
-carries it until the project signs it.
+`src/services/registry/nics.rs`. Its certificate, manifest and v5 path trailer are committed under `nonos-data/trust/capsules`.
 
 ## Role
 
@@ -13,7 +12,7 @@ carries it until the project signs it.
 capsule (Linux `igc`). It owns the PCI function, BAR0, one advanced RX
 queue, one advanced TX queue and raw Ethernet frame movement, and stops at
 the frame boundary. The chip list, Linux sources compared and what is
-verified are in `docs/hardware/igc.md`.
+verified are in `docs/drivers/ethernet/intel-igc.md`.
 
 ```text
 net.core / net.l2
@@ -126,7 +125,7 @@ line and a `link up` line, and DHCP completing through `net.core`.
 ## Release checklist
 
 - Sealed: its trust set was written at the 0.9.3.5 seal (nonos-data/trust/capsules/driver_igc.*).
-- One I225/I226 boot photographed with the lines in `docs/hardware/igc.md`.
+- One I225/I226 boot photographed with the lines in `docs/drivers/ethernet/intel-igc.md`.
 
 ## Explicit non-goals today
 

@@ -1,6 +1,6 @@
 # capsule_driver_ax88179
 
-Status: wired, in the Standard image (`microkernel-full-gui`), sealed. The kernel mirror
+Status: wired, in its own profile `microkernel-driver-ax88179`, not in `microkernel-full-gui`; trust set committed. The kernel mirror
 (`src/hardware/ax88179_capsule`) embeds it under `nonos-capsule-driver-ax88179` and spawns it where a
 USB host is; net.core and net.l2 reach it through `src/services/registry/nics.rs`. The 0.9.3.5 seal
 wrote its trust set (`nonos-data/trust/capsules/driver_ax88179.*`). Host-proven only; not booted on hardware.

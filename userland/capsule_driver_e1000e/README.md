@@ -1,10 +1,9 @@
 # capsule_driver_e1000e
 
-Status: wired, not yet signed. The kernel mirror (`src/hardware/e1000e_capsule`)
+Status: wired, in `microkernel-full-gui`, trust set committed. The kernel mirror (`src/hardware/e1000e_capsule`)
 embeds and spawns it under `nonos-capsule-driver-e1000e` (the
 `microkernel-driver-e1000e` build), and net.core and net.l2 reach it through
-`src/services/registry/nics.rs`. It has no owner certificate yet, so no image
-carries it until the project signs it.
+`src/services/registry/nics.rs`. Its certificate, manifest and v5 path trailer are committed under `nonos-data/trust/capsules`.
 
 ## Role
 
@@ -13,7 +12,7 @@ carries it until the project signs it.
 PCH chipsets (Linux boards pch_lpt to pch_ptp). It owns the PCI function,
 BAR0, the RX/TX DMA rings and raw Ethernet frame movement, and stops at the
 frame boundary. The chip list, Linux sources compared and what is verified
-are in `docs/hardware/e1000e.md`.
+are in `docs/drivers/ethernet/intel-e1000e.md`.
 
 ```text
 net.core / net.l2
@@ -28,7 +27,7 @@ driver.e1000e_0 -- broker MMIO + DMA rings --> 82574 / I217 / I218 / I219
 ## Microkernel contract
 
 - `MkDeviceList` finds the first Intel Ethernet function whose ID is in
-  `src/constants/ids.rs`.
+  `userland/capsule_driver_e1000e/src/constants/ids.rs`.
 - `MkDeviceClaim` claims it; `MkPciConfigWrite` turns on Memory Space with
   Bus Master off. Bus Master goes on only with both units stopped and both
   rings naming the memory of the driver: after the reset, and on an I219 that
@@ -149,7 +148,7 @@ line and a `link up` line, and DHCP completing through `net.core`.
 - Signed as a separate step and added to the features of the image, with net.core,
   net.l2, the setup wizard and capsule_attack re-signed for the NIC table.
 - QEMU `-device e1000e` frame round trip.
-- One I219 boot photographed with the lines in `docs/hardware/e1000e.md`.
+- One I219 boot photographed with the lines in `docs/drivers/ethernet/intel-e1000e.md`.
 
 ## Explicit non-goals today
 

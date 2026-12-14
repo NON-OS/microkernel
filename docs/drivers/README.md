@@ -32,9 +32,9 @@ To check one machine devices, look them up in the [support matrix](../hardware/M
 | [Intel Wi-Fi (iwlwifi)](wifi/iwlwifi.md) | which Intel cards boot, which are refused, and why |
 | [Wi-Fi chips with no driver](wifi/not-supported.md) | how to tell whether your chip has a driver, and what to use instead |
 | [Ethernet drivers](ethernet/README.md) | every wired driver, and the receive fault in 0.9.2 |
-| [Intel Ethernet](ethernet/intel.md) | e1000 in the image, e1000e and igc not built |
+| [Intel Ethernet](ethernet/intel.md) | e1000, e1000e, igb, igc and ixgbe, all in `microkernel-full-gui` |
 | [Realtek Ethernet](ethernet/realtek.md) | the RTL8139 and RTL8169 family drivers |
-| [USB networking](ethernet/usb-net.md) | the five USB network drivers, none of them in the image |
+| [USB networking](ethernet/usb-net.md) | the five USB network drivers: CDC ECM, CDC NCM and RNDIS in `microkernel-full-gui`, AX88179 and RTL8153 in their own profiles |
 
 ## The model
 
@@ -88,9 +88,9 @@ The other hardware code the [support matrix](../hardware/MATRIX.md) marks as ker
 ## What is not supported
 
 - No native AMD or NVIDIA display driver. `classify_display` sorts display functions by vendor (`src/hardware/inventory/classify_display.rs`); those two families are enumerate-only, and for them `missing_path` says `native modeset and scanout driver` (`src/hardware/inventory/missing.rs`). The desktop draws through the firmware framebuffer instead. Intel graphics is dispatched to `driver_intel_display` (`src/hardware/inventory/driver.rs`), written and tested on the host and not yet signed.
-- No EHCI, OHCI or UHCI USB host driver and no SPI controller driver: for `UsbEhci` the inventory lists an `EHCI host controller driver` as missing, and the same for the other three ([`src/hardware/inventory/missing.rs:31-33`](../../src/hardware/inventory/missing.rs#L31-L33 "_")).
+- No SPI controller driver in `microkernel-full-gui`: `capsule_driver_spi` builds only in its own profile. The EHCI, OHCI and UHCI host drivers are carried ([USB and platform drivers](driver-capsules-usb-and-platform.md)).
 - An Intel VMD function, `StorageVmd`, is listed and never spawned for ([`src/hardware/inventory/family.rs:20-22`](../../src/hardware/inventory/family.rs#L20-L22 "StorageVmd")). The PCI layer of the kernel brings up the drives behind it instead, untested on a machine with a VMD; [Intel VMD](storage/vmd.md) has the details.
-- The nine capsules marked "no" in [Driver capsules and images](driver-capsules.md#every-driver-capsule) run on no machine in this release.
+- The 15 driver capsules `microkernel-full-gui` does not carry run on no machine that boots the standard image ([Driver capsules and images](driver-capsules.md)).
 - No wired network on real hardware. Read from the code, `net.core` drops every frame received through the e1000, RTL8139 and RTL8169 drivers, so DHCP gets no lease through them; only virtio-net receives ([`userland/capsule_net_core/src/device/rx_batch.rs:65-67`](../../userland/capsule_net_core/src/device/rx_batch.rs#L65-L67 "batch_frames"), `batch_frames`). [Ethernet drivers](ethernet/README.md#the-receive-fault) has the cause.
 
 ## See also
