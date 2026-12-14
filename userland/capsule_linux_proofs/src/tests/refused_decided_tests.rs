@@ -69,6 +69,12 @@ fn the_mount_quota_and_descriptor_calls_answer_eperm() {
 }
 
 #[test]
+fn the_last_unserved_calls_are_refused_as_decisions() {
+    answers(&["splice", "tee", "vmsplice", "remap_file_pages"], ENOSYS);
+    answers(&["process_mrelease"], EPERM);
+}
+
+#[test]
 fn the_older_refusals_still_answer_what_they_did() {
     answers(&["ptrace", "mount", "reboot", "bpf"], EPERM);
     answers(&["io_uring_setup", "uselib", "vserver", "landlock_add_rule"], ENOSYS);
@@ -100,5 +106,5 @@ fn every_row_names_the_call_of_its_number_and_no_number_twice() {
         assert!(seen.insert(n), "{n} is refused twice");
         assert!(decided(n).is_some(), "{row}");
     }
-    assert_eq!(rows.len(), 112);
+    assert_eq!(rows.len(), 117);
 }
