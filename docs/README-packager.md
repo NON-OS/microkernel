@@ -3,7 +3,7 @@
 The path for a person who puts a Linux program in the Marketplace. A listed
 program installs only from packages that match its signed index
 ([`userland/capsule_linux/src/linux/install/deb/fetch.rs:34`](../userland/capsule_linux/src/linux/install/deb/fetch.rs#L34 "signed index")), and runs in
-the box its listing names. A socket or `execve` the box does not grant is
+the box its listing names. An internet socket or `execve` the box does not grant is
 refused with EACCES ([`userland/capsule_linux/src/linux/net/socket.rs:38`](../userland/capsule_linux/src/linux/net/socket.rs#L38 "refuse"),
 [`userland/capsule_linux/src/linux/call/spawn/exec.rs:41`](../userland/capsule_linux/src/linux/call/spawn/exec.rs#L41 "refuse")), and a stream to a
 destination the box does not list with ENETUNREACH

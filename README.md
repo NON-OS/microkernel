@@ -2,8 +2,9 @@
 
 NØNOS is an operating system for x86_64 computers, built on a capability
 microkernel in Rust. The kernel runs in ring 0. Drivers, services and
-programs run in ring 3 as signed capsules, and each capsule holds only the
-capabilities its verified manifest declares.
+programs run in ring 3 as capsules. A capsule spawned from a signed manifest
+holds at most what that manifest declares; a local build or a copy of a
+running program holds what its admission granted.
 
 ![The NØNOS desktop after first-boot setup](docs/media/desktop.jpg)
 
@@ -11,11 +12,12 @@ capabilities its verified manifest declares.
 
 | Property | Where the code holds it |
 |---|---|
-| A call that needs a capability the process token lacks returns EPERM | `require_capability`, [`src/syscall/dispatch/util.rs:30`](src/syscall/dispatch/util.rs#L30 "require_capability") |
-| A capsule starts with no more than its required capabilities plus the optional ones its grant names, and a later grant stays inside what its manifest declares; the sign mask, the workbench rule and the boot profile can remove more | `install_caps`, [`src/security/capsule_manifest/verify/caps_bits.rs:45`](src/security/capsule_manifest/verify/caps_bits.rs#L45 "install_caps"); [`src/kernel_core/process_spawn/capsule_spawn/runner/install/install_caps.rs:58`](src/kernel_core/process_spawn/capsule_spawn/runner/install/install_caps.rs#L58 "words"); [`src/syscall/microkernel/capability/grant_rule.rs:48`](src/syscall/microkernel/capability/grant_rule.rs#L48 "within_envelope") |
-| The loader resets the machine rather than start a kernel whose measurement is not enrolled under the boot root; a release build checks its STARK proof, a development build (`dev-attest`) checks the path alone | `attest_kernel`, [`nonos-bootloader/src/boot/attestation/kernel_gate.rs:62`](nonos-bootloader/src/boot/attestation/kernel_gate.rs#L62 "fatal_reset"); [`nonos-bootloader/src/kernel_verify/trailer.rs:31`](nonos-bootloader/src/kernel_verify/trailer.rs#L31 "dev-attest") |
-| A capsule is spawned only when its trailer verifies for its own measurement, granted capabilities and epoch: a path to the shipped policy root, or a path or local-build tag under a root enrolled on this machine | `verify_capsule_digest`, [`src/security/capsule_attest/verify.rs:44`](src/security/capsule_attest/verify.rs#L44 "verify_capsule_digest") |
-| A Linux program asking for a socket or `execve` outside its box gets EACCES and a logged line | `refuse`, [`userland/capsule_linux/src/linux/app/gate.rs:53`](userland/capsule_linux/src/linux/app/gate.rs#L53 "refuse") |
+| A system call is refused with EPERM when the caller does not hold its capability; a native capsule that calls outside its signed manifest is ended with SIGSYS | [`src/syscall/contract/dispatch.rs:35`](src/syscall/contract/dispatch.rs#L35 "dispatch"); [`src/syscall/contract/deny/verdict.rs:44`](src/syscall/contract/deny/verdict.rs#L44 "verdict") |
+| A capsule spawned from a manifest starts with at most its required capabilities plus the optional ones its grant names; the sign mask, the workbench rule and the boot profile can remove bits, and a request over the image ceiling refuses the spawn | [`src/security/capsule_manifest/verify/caps_bits.rs:45`](src/security/capsule_manifest/verify/caps_bits.rs#L45 "install_caps"); [`src/kernel_core/process_spawn/capsule_spawn/runner/install/install_caps.rs:58`](src/kernel_core/process_spawn/capsule_spawn/runner/install/install_caps.rs#L58 "words"); [`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:71`](src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L71 "image_ceiling::gate") |
+| A later grant stays inside the envelope the manifest declares | [`src/syscall/microkernel/capability/grant_rule.rs:48`](src/syscall/microkernel/capability/grant_rule.rs#L48 "within_envelope") |
+| The loader resets the machine rather than start a kernel whose measurement is not enrolled under the boot root; a release build checks its STARK proof, a development build (`dev-attest`) the path alone | [`nonos-bootloader/src/boot/attestation/kernel_gate.rs:62`](nonos-bootloader/src/boot/attestation/kernel_gate.rs#L62 "fatal_reset"); [`nonos-bootloader/src/kernel_verify/trailer.rs:31`](nonos-bootloader/src/kernel_verify/trailer.rs#L31 "dev-attest") |
+| A capsule spawned from a manifest runs only when its trailer verifies for its own measurement, its required capabilities and the policy epoch; a copy of an admitted program runs under that admission, with no trailer of its own | [`src/security/capsule_attest/verify.rs:44`](src/security/capsule_attest/verify.rs#L44 "verify_capsule_digest"); [`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs:18`](src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L18 "no certificate, manifest or trailer") |
+| A Linux program that opens an internet socket or calls `execve` without the grant gets EACCES and a logged line from the Linux personality, a ring 3 capsule | [`userland/capsule_linux/src/linux/net/socket.rs:38`](userland/capsule_linux/src/linux/net/socket.rs#L38 "refuse"); [`userland/capsule_linux/src/linux/call/spawn/exec.rs:41`](userland/capsule_linux/src/linux/call/spawn/exec.rs#L41 "refuse") |
 
 The capability set has 52 bits, defined once in
 [`abi/caps.toml`](abi/caps.toml). What the design does not cover is listed
