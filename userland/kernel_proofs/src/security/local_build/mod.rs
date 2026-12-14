@@ -14,7 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The start rule (src/security/local_build/start_rule.rs), the kind of a
+//! The start rule (src/security/local_build/start_rule.rs), the named start
+//! of a tool image after it (named_rule.rs), its form word (named_word.rs)
+//! and its packs (named_pack.rs), the kind of a
 //! LocalSign holder (holder_kind.rs), the mask of the install words
 //! (sign_mask.rs) and the reader of a file root the rule
 //! is asked with (src/process/core/pcb_hold.rs), as the kernel
@@ -25,6 +27,12 @@
 
 #[path = "../../../../../src/security/local_build/holder_kind.rs"]
 pub mod holder_kind;
+#[path = "../../../../../src/security/local_build/named_pack.rs"]
+pub mod named_pack;
+#[path = "../../../../../src/security/local_build/named_rule.rs"]
+pub mod named_rule;
+#[path = "../../../../../src/security/local_build/named_word.rs"]
+pub mod named_word;
 #[path = "../../../../../src/process/core/pcb_hold.rs"]
 pub mod pcb_hold;
 #[path = "../../../../../src/security/local_build/sign_mask.rs"]
