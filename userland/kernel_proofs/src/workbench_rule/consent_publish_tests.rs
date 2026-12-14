@@ -25,13 +25,15 @@ fn the_publish_ops_belong_to_the_keyring_and_the_rest_to_the_shell() {
     let h = code(HANDLER);
     let at = h.find("pub const fn caller_for(op: u64) -> &'static str {").unwrap();
     let body: Vec<&str> =
-        h[at..].lines().skip(1).take(7).map(str::trim).filter(|l| !l.is_empty()).collect();
+        h[at..].lines().skip(1).take(9).map(str::trim).filter(|l| !l.is_empty()).collect();
     assert_eq!(
         body,
         [
             "match op {",
             "ASK_PUBLISH | APPLY_PUBLISH | WITHDRAW_PUBLISH => \"keyring\",",
             "RESTORE_ROOTS | READ_SEALED => \"keyring\",",
+            "#[cfg(feature = \"nonos-dev-attest\")]",
+            "QUOTE_PUBLISH => \"keyring\",",
             "ASK_ENROL | APPLY_ENROL | WITHDRAW_ENROL => \"app.store\",",
             "REMOVE_ROOT => \"app.settings\",",
             "_ => \"desktop_shell\",",

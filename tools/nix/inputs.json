@@ -11,6 +11,7 @@
    "Cargo.toml",
    "VERSION",
    "abi/manifest.toml",
+   "abi/receipt_chain.toml",
    "build.rs",
    "build_baked_trust.rs",
    "build_baked_trust_rule.rs",
@@ -38,7 +39,8 @@
    "third_party/pqclean",
    "userland/nonos_ed25519",
    "userland/nonos_hash",
-   "userland/nonos_pkg_drive"
+   "userland/nonos_pkg_drive",
+   "userland/nonos_receipt"
   ],
   "md": [],
   "signed": []
@@ -8690,6 +8692,7 @@
    ".cargo",
    "Cargo.toml",
    "abi/driver_broker_abi.md",
+   "abi/receipt_chain.toml",
    "abi/syscalls.toml",
    "abi/wire.toml",
    "build_lab_nic.rs",
@@ -9022,6 +9025,7 @@
    "userland/nonos_dev/src/words.rs",
    "userland/nonos_lock/src/roots_wire.rs",
    "userland/nonos_pkg_drive/src/layout.rs",
+   "userland/nonos_receipt",
    "userland/tool_install/Capsule.mk",
    "userland/toolkit/Capsule.mk",
    "x86_64-nonos.json"
@@ -13535,6 +13539,8 @@
    "src/security/attest_doc/produce_judge.rs",
    "src/security/attest_doc/produce_quote.rs",
    "src/security/attest_doc/publish_binding.rs",
+   "src/security/attest_doc/publish_document.rs",
+   "src/security/attest_doc/publish_produce.rs",
    "src/security/attest_doc/quote_shape.rs",
    "src/security/attest_registry/format.rs",
    "src/security/attest_registry/release_set.rs",
@@ -13548,6 +13554,8 @@
    "src/security/tpm/ak/identity.rs",
    "src/security/tpm/ak/load.rs",
    "src/security/tpm/ak/public.rs",
+   "src/security/tpm/ak/publish_key.rs",
+   "src/security/tpm/ak/publish_template.rs",
    "src/security/tpm/ak/template.rs",
    "src/security/tpm/boot_reads",
    "src/security/tpm/device_secret",

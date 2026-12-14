@@ -53,7 +53,12 @@ pub(crate) fn spawn_local_child(
     // added, and the sum is held to the same ceiling and caller as ever.
     let asked = requested_caps | crate::security::dev_grants::granted(&measurement);
     let caps = rules::local_admit(true, asked, held).map_err(|r| refused(caller, r))?;
-    start(parent, Admitted { measurement, authority, caps }, elf, asked_root, args, stdio)
+    let pid =
+        start(parent, Admitted { measurement, authority, caps }, elf, asked_root, args, stdio)?;
+    // The required set, which the release root pins, not the sum with grants.
+    #[cfg(feature = "nonos-dev-attest")]
+    crate::security::local_build::admitted::record_admitted(measurement, requested_caps);
+    Ok(pid)
 }
 
 /// What proved a cert-less program and the caps it was admitted with.

@@ -32,6 +32,12 @@ mod posture;
 mod produce;
 mod produce_judge;
 mod produce_quote;
+#[cfg(feature = "nonos-dev-attest")]
+pub mod publish_binding;
+#[cfg(feature = "nonos-dev-attest")]
+pub mod publish_document;
+#[cfg(feature = "nonos-dev-attest")]
+mod publish_produce;
 mod quote_shape;
 
 pub use attest::attest;
@@ -41,3 +47,5 @@ pub use document::{
     IOMMU_INTEL_VTD, IOMMU_NONE, MAX_LOG, QUOTED_PCRS,
 };
 pub use error::AttestDocError;
+#[cfg(feature = "nonos-dev-attest")]
+pub(crate) use publish_produce::produce_publish;

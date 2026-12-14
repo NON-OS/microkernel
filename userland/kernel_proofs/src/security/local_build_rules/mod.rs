@@ -17,15 +17,23 @@
 //! The rules of the local-build tier: who may start a program this machine built,
 //! with what, and which files it may reach (src/security/local_build/rules.rs).
 
+#[path = "../../../../../src/security/local_build/admitted.rs"]
+pub mod admitted;
+#[path = "../../../../../src/security/local_build/publish_rule.rs"]
+pub mod publish_rule;
 #[path = "../../../../../src/security/local_build/rules.rs"]
 pub mod rules;
 
 #[cfg(test)]
 mod admit_tests;
 #[cfg(test)]
+mod admitted_tests;
+#[cfg(test)]
 mod ceiling_tests;
 #[cfg(test)]
 mod path_tests;
+#[cfg(test)]
+mod publish_tests;
 #[cfg(test)]
 mod release_form_tests;
 #[cfg(test)]
