@@ -61,6 +61,8 @@ mod revoke_index_tests;
 #[cfg(test)]
 mod sized_tests;
 #[cfg(test)]
+mod sweep_tests;
+#[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod thread_tests;

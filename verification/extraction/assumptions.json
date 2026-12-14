@@ -6041,6 +6041,17 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.objInv_list",
+  "file": "NonosExtraction/ObjectsInvRefinement.lean",
+  "area": "Objects",
+  "tier": "extracted",
+  "axioms": [
+   "propext"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.pick_fresh",
   "file": "NonosExtraction/PickFreshRefinement.lean",
   "area": "Pick",
@@ -7395,6 +7406,32 @@
   "theorem": "NonosExtraction.CapLimits.the_max_address_width_wrapper_is_its_method",
   "file": "NonosExtraction/CapLimitsRefinement.lean",
   "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapObjects.give_back_inv",
+  "file": "NonosExtraction/ObjectsReleaseRefinement.lean",
+  "area": "Objects",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapObjects.release_inv",
+  "file": "NonosExtraction/ObjectsReleaseRefinement.lean",
+  "area": "Objects",
   "tier": "extracted",
   "axioms": [
    "propext",
@@ -35404,6 +35441,42 @@
   "axioms": [
    "propext",
    "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.ObjList.free_len",
+  "file": "NonosExtraction/ObjInvListRefinement.lean",
+  "area": "Obj",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.ObjList.inv_free",
+  "file": "NonosExtraction/ObjInvListRefinement.lean",
+  "area": "Obj",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.ObjList.inv_retire",
+  "file": "NonosExtraction/ObjInvListRefinement.lean",
+  "area": "Obj",
+  "tier": "extracted",
+  "axioms": [
+   "propext"
   ],
   "externals": [],
   "bv_decide": []

@@ -55,6 +55,9 @@ pub mod slot;
 #[path = "../../../../../../../src/capabilities/core/step.rs"]
 pub mod step;
 
+#[path = "../../../../../../../src/capabilities/core/sweep.rs"]
+pub mod sweep;
+
 #[path = "../../../../../../../src/capabilities/core/types.rs"]
 pub mod types;
 
