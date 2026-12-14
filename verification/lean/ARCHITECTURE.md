@@ -8,7 +8,7 @@ Nothing is left as `sorry`, and the axiom closure of every flagship theorem is
 printed as evidence, so a reader can see exactly what each proof rests on.
 
 This document describes how the layer is put together, what it proves, and what
-it deliberately does not. The style follows the seL4 / l4v tradition: an
+it deliberately does not. The style is the classic one of kernel verification: an
 abstract specification, a model close to the running machine, and refinement
 between them, with the trusted computing base named rather than hidden.
 
@@ -175,9 +175,9 @@ result without fetching a proof library.
 
 This is a suite of machine checked security properties over the trusted path of
 a real bare metal kernel. It is not a full functional correctness proof of the
-entire kernel in the seL4 sense, and it does not claim to be. A 243k line
+entire kernel, and it does not claim to be. A 243k line
 kernel with real drivers, paging and interrupts is far larger than the ~10k
-lines seL4 verified, and full functional correctness at that scale is a
+lines of the smallest verified kernels, and full functional correctness at that scale is a
 multi year program on its own.
 
 What this layer does provide is a growing body of properties, each proved by

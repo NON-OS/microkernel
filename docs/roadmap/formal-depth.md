@@ -1,6 +1,6 @@
-# Formal verification: the road past seL4
+# Formal verification: the milestones
 
-The milestones past seL4, with their acceptance criteria and sizes. Where the
+The milestones, with their acceptance criteria and sizes. Where the
 proofs stand is [formal/DEPTH.md](../../formal/DEPTH.md); the extracted
 targets are [formal/proof-targets.md](../../formal/proof-targets.md).
 
@@ -12,9 +12,9 @@ targets are [formal/proof-targets.md](../../formal/proof-targets.md).
 - Bound to code that runs. The refinement table row of each theorem names the live caller that makes it matter, and a binding into code the compiler can delete fails CI.
 - Every platform fact it rests on is a named hypothesis in the theorem statement, never an axiom.
 
-Sizes are in expert person-years and assume one to three proof engineers who know Lean and Aeneas. The sizes are calibrated against the published seL4 figures, scaled to a 10,000-line core in a memory-safe source language.
+Sizes are in expert person-years and assume one to three proof engineers who know Lean and Aeneas. The sizes are calibrated against published kernel verification figures, scaled to a 10,000-line core in a memory-safe source language.
 
-The program is about 25 to 40 person-years. Calendar time is five to eight years with a team of four or five. The milestones that pass seL4 (M5 to M9) are research, and they could slip.
+The program is about 25 to 40 person-years. Calendar time is five to eight years with a team of four or five. The research milestones (M4 to M9) could slip.
 
 ### M1. Abstract spec of the trusted core
 
@@ -48,7 +48,7 @@ Theorems:
 - `core_total`: `extracted.step` never returns `fail` or `div`. This rules out panics, overflows and nontermination, because Aeneas makes those explicit.
 - The shell: the lock around `step` is the only writer of `CapState`. This is a Kani/syntactic check plus a linearizability lemma under the single lock.
 
-Size: 3 to 5 person-years. The two seL4 refinement layers took about 11 person-years for C. Ownership in Rust removes the heap-typing half of that, and Aeneas removes the C semantics.
+Size: 3 to 5 person-years. Published refinement layers for a C kernel took about 11 person-years. Ownership in Rust removes the heap-typing half of that, and Aeneas removes the C semantics.
 
 Honest limit: this proves the core, not the kernel. The kernel around it (APIC, IOMMU drivers, SMP bring-up, ACPI) stays trusted behind named interface hypotheses, as `13-migration-plan.md` already says.
 
@@ -65,13 +65,13 @@ Noninterference:
 
 - `nonleakage`: for two states equivalent at domain `d`, after a step by any domain they are still equivalent at `d`. This uses unwinding over the flows of the policy.
 
-Assumptions: a static domain schedule, as seL4 needs, plus the device interrupts and DMA conditions that M6 discharges.
+Assumptions: a static domain schedule, plus the device interrupts and DMA conditions that M6 discharges.
 
-Size: integrity 0.7 to 1 person-years; noninterference 3 to 4 person-years (seL4: 40.7 person-months).
+Size: integrity 0.7 to 1 person-years; noninterference 3 to 4 person-years.
 
-### M4. SMP: past seL4
+### M4. SMP
 
-seL4 has no SMP proof. The NØNOS core single-lock design makes a proof tractable.
+No verified kernel has an SMP proof. The NØNOS core single-lock design makes a proof tractable.
 
 Theorems:
 
@@ -89,7 +89,7 @@ Theorems:
 - `stark_trailer_sound`: the STARK verifier accepts only if the statement of the trailer holds. This assumes FRI soundness as a named hypothesis with its error bound, not as an axiom.
 - `admission_refines`: the userland verifier capsule and `process_create`/`process_start` together refine `formal/` `admission`, now with the verdict object.
 
-Size: 2 to 3 person-years. seL4 assumes boot entirely.
+Size: 2 to 3 person-years.
 
 ### M6. Devices, DMA and user memory
 
@@ -179,7 +179,7 @@ This is suspected false (ledger H-06): `MkCapsuleLoad` holds five 16 MiB copies 
 - The broker claim and grant code, extracted once it is written in the loop-explicit style.
 - A hardware contract as named hypotheses: the IOMMU walks exactly the table, and invalidation completes before the call returns.
 
-**Size:** 3 to 4 person-years. seL4 has no proof here; its proofs assume DMA is off.
+**Size:** 3 to 4 person-years. Verified kernels assume DMA is off.
 
 ### M7. Cryptography on the trust path
 
@@ -204,7 +204,7 @@ Option B, which is honest and cheap: state the assumption precisely in `ASSUMPTI
 - rustc and LLVM preserve the MIR semantics for this target and these flags.
 - Inline assembly (entry, context switch, about 600 lines across arches) is correct.
 
-Recommendation: do Option B now and Option A after M2. The binary validation of seL4 itself covers ARMv7 only and is not demonstrably maintained.
+Recommendation: do Option B now and Option A after M2.
 
 ### M9. Timing channels and WCET
 
@@ -213,7 +213,7 @@ WCET:
 - A loop-bound theorem for every core call: `step_bounded`, each call executes at most N extracted Lean steps. This is a bound on the program, not on time.
 - A hardware timing bound needs a timing model the vendors don't publish. State it as such.
 
-Time protection (cache colouring, flush-on-domain-switch) is research. seL4 has not proved it either. Target the Sison et al. hardware-software contract approach.
+Time protection (cache colouring, flush-on-domain-switch) is research. No verified kernel has proved it. Target the Sison et al. hardware-software contract approach.
 
 Size: 2 to 4 person-years. Status should be published as "not proved" until it is.
 
@@ -227,4 +227,4 @@ M1a ─► M1b-d ─► M2 ─► M3
 M8B now; M8A after M2; M9 after M2
 ```
 
-M1 is spec-first, as the Haskell prototype of seL4 was. The phase-3 Rust is written against `Formal.Cap.Step`, so the refinement is designed in, not retrofitted.
+M1 is spec-first, as an executable prototype. The phase-3 Rust is written against `Formal.Cap.Step`, so the refinement is designed in, not retrofitted.

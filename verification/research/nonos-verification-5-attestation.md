@@ -150,7 +150,7 @@ The boundaries are stated plainly, because an honest scope is the point.
 
 # Related Work
 
-The verified L4 kernel [@klein2009sel4] proves total functional correctness of a minimal C kernel
+The verified L4 kernel [@klein2009] proves total functional correctness of a minimal C kernel
 and its refinement to the compiled code; it is the strongest whole-kernel result
 and a different point on the spectrum from NØNOS, which proves a focused property
 set over a larger Rust system. CompCert [@leroy2009compcert] verifies a C
