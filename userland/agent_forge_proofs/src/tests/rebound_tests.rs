@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A value a request handler class binds in its body and a method sets
-//! through self is named to the next attempt, once a class; a change
+//! through self is named to the next attempt, once a class, and told to
+//! live on the server, never on the class every server shares; a change
 //! through the class, a name the class does not bind, a container changed
 //! in place and a class that handles no request say nothing.
 
@@ -41,7 +42,8 @@ fn a_class_value_set_through_self_in_a_handler_is_named_once() {
         "\nIn src/todoapi/server.py, line 9: self.next_id sets next_id on the \
          TodoHandler of one request, which the server makes for that request alone, and \
          TodoHandler.next_id keeps its first value, so the next request starts from it \
-         again. Change TodoHandler.next_id instead of self.next_id.\n"
+         again. Keep next_id on the server instead: set server.next_id = ... where the \
+         server is made, and change self.server.next_id in place of self.next_id.\n"
     );
     let told = red(&[file("src/todoapi/server.py", LISTED)], &Applied::default(), "", "", None);
     assert!(told.ends_with(&note), "the next attempt is told it: {told}");
