@@ -15,21 +15,23 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The developer key ops, framed as nonos_devkey says. A Terminal alone may
 //! ask. The module is built only with the dev-publish feature (main.rs), so
-//! a release keyring has no signing path and answers 60 to 63 as any op it
+//! a release keyring has no signing path and answers 60 to 65 as any op it
 //! does not know. A publish is sealed only once the kernel has asked the
 //! person on its own strip and they approved (handle_publish.rs).
 
 use alloc::vec::Vec;
 
+use nonos_devkey::quote_wire::{parse_quote, parse_quoted, Quote};
 use nonos_devkey::wire::{
     app_named, parse_done, parse_key, parse_publish, OP_DEV_KEY, OP_DEV_PUBLISH,
-    OP_DEV_PUBLISH_DONE,
+    OP_DEV_PUBLISH_DONE, OP_DEV_PUBLISH_WITHDRAW, OP_DEV_QUOTE,
 };
 
 use super::audit::line;
 use super::callers::terminal_of;
 use super::derive::{key_id, keypair};
 use super::handle_publish::{ask, done, withdraw, Who};
+use super::quote::{quote, taken};
 use super::table;
 use crate::protocol::{encode_response, Request, EACCES, EINVAL};
 
@@ -40,6 +42,8 @@ enum Body<'a> {
     Proposal(&'a [u8]),
     Ticket(u64),
     Withdraw(u64),
+    Quote(Quote<'a>),
+    Quoted,
 }
 
 /// The app whose key the request is for: named in a key request, named in
@@ -47,6 +51,7 @@ enum Body<'a> {
 fn app_of(body: &Body<'_>) -> Result<Vec<u8>, i32> {
     match body {
         Body::Key(app) => Ok(app.to_vec()),
+        Body::Quote(q) => Ok(q.app.to_vec()),
         Body::Proposal(p) if p.len() <= nonos_dev_listing::PROPOSAL_MAX => {
             let e = nonos_marketplace_abi::decode_entry_document(p).map_err(|_| EINVAL)?;
             let app = e.name.into_bytes();
@@ -56,6 +61,7 @@ fn app_of(body: &Body<'_>) -> Result<Vec<u8>, i32> {
         Body::Ticket(t) | Body::Withdraw(t) => {
             table::with(|tb| tb.find(*t).map(|e| e.app.clone())).ok_or(ENOENT)
         }
+        Body::Quoted => Err(EINVAL),
     }
 }
 
@@ -71,7 +77,9 @@ pub fn handle(req: Request<'_>, sender: u32) -> Vec<u8> {
         OP_DEV_KEY => parse_key(req.payload).map(|(pid, app)| (pid, Body::Key(app))),
         OP_DEV_PUBLISH => parse_publish(req.payload).map(|(pid, p)| (pid, Body::Proposal(p))),
         OP_DEV_PUBLISH_DONE => parse_done(req.payload).map(|(pid, t)| (pid, Body::Ticket(t))),
-        _ => parse_done(req.payload).map(|(pid, t)| (pid, Body::Withdraw(t))),
+        OP_DEV_PUBLISH_WITHDRAW => parse_done(req.payload).map(|(pid, t)| (pid, Body::Withdraw(t))),
+        OP_DEV_QUOTE => parse_quote(req.payload).map(|(pid, q)| (pid, Body::Quote(q))),
+        _ => parse_quoted(req.payload).map(|pid| (pid, Body::Quoted)),
     };
     let Some((pid, body)) = parsed else {
         return encode_response(req.seq, EINVAL, &[]);
@@ -79,8 +87,10 @@ pub fn handle(req: Request<'_>, sender: u32) -> Vec<u8> {
     if crate::server::resolve_caller(pid, sender).is_none() {
         return encode_response(req.seq, EACCES, &[]);
     }
-    if let Body::Withdraw(ticket) = body {
-        return withdraw(req.seq, sender, ticket);
+    match body {
+        Body::Withdraw(ticket) => return withdraw(req.seq, sender, ticket),
+        Body::Quoted => return taken(req.seq, sender),
+        _ => {}
     }
     let app = match app_of(&body) {
         Ok(app) => app,
@@ -100,6 +110,7 @@ pub fn handle(req: Request<'_>, sender: u32) -> Vec<u8> {
         }
         Body::Proposal(proposal) => ask(req.seq, &key, &who, proposal, &app),
         Body::Ticket(ticket) => done(req.seq, &key, &who, ticket),
-        Body::Withdraw(_) => encode_response(req.seq, EINVAL, &[]),
+        Body::Quote(q) => quote(req.seq, &key, &who, &q),
+        Body::Withdraw(_) | Body::Quoted => encode_response(req.seq, EINVAL, &[]),
     }
 }

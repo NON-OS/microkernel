@@ -83,5 +83,23 @@ fn the_strip_words_a_release_from_what_the_kernel_holds() {
     assert!(a.contains(
         "l.text(b\"Publish \\\"\").text(&p.host[..p.host_len]).text(b\"\\\" release \");"
     ));
-    assert!(a.contains(".text(b\" to the Agora, digest \").hex(digest_prefix(&digest))"));
+    assert!(a.contains(".text(b\" to the Agora, digest \").hex(digest_prefix(&digest));"));
+    assert!(a.contains("l.text(if quoted { QUOTED } else { b\".\" });"));
+    let quoted = ", with a TPM quote: its clock links its apps.";
+    assert!(a.contains(&format!("const QUOTED: &[u8] = b\"{quoted}\";")));
+    assert!(a.contains("assert!(9 + MAX_APP + 10 + 20 + 22 + 16 + QUOTED.len() <= LINE_MAX);"));
+}
+
+#[test]
+fn the_quote_byte_of_a_publish_ask_is_zero_or_one() {
+    let h = code(HANDLER);
+    assert!(h.contains("pub const RELEASE_LEN: usize = 57;"));
+    assert!(h.contains("word.copy_from_slice(&raw[48..56]);"));
+    let byte = h.find("let quoted = match raw[56] {").unwrap();
+    let arms: Vec<&str> = h[byte..].lines().skip(1).take(3).map(str::trim).collect();
+    assert_eq!(arms, ["0 => false,", "1 => true,", "_ => return ERRNO_INVAL,"]);
+    assert!(h.contains("Widening::Publish { release, digest, nonce, quoted }"));
+    let keyring = include_str!("../../../capsule_keyring/src/devkey/consent.rs");
+    assert!(keyring.contains("let mut rec = [0u8; 57];"));
+    assert!(keyring.contains("rec[56] = u8::from(quoted);"));
 }

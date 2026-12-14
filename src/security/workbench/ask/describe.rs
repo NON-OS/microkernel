@@ -36,6 +36,15 @@ const _: () = {
     assert!(union == LOCAL_CEILING && longest(MAX_APP) <= LINE_MAX);
 };
 
+/// The end of a publish line whose release carries a quote of this machine:
+/// the TPM clock in it links the apps published while it stays on (ADR
+/// 0003, privacy, limit 3), so the person decides with that in view.
+pub(super) const QUOTED: &[u8] = b", with a TPM quote: its clock links its apps.";
+
+// The longest publish line fits the strip whole: the name, 20 digits of
+// release and 16 hex of digest, then QUOTED.
+const _: () = assert!(9 + MAX_APP + 10 + 20 + 22 + 16 + QUOTED.len() <= LINE_MAX);
+
 /// The most of the name of a host the strip shows.
 const HOST_SHOWN: usize = 48;
 
@@ -65,9 +74,10 @@ pub(super) fn describe(p: &Pending) -> Line {
             }
             l.text(b"\".");
         }
-        Widening::Publish { release, digest, .. } => {
+        Widening::Publish { release, digest, quoted, .. } => {
             l.text(b"Publish \"").text(&p.host[..p.host_len]).text(b"\" release ");
-            l.dec(release).text(b" to the Agora, digest ").hex(digest_prefix(&digest)).text(b".");
+            l.dec(release).text(b" to the Agora, digest ").hex(digest_prefix(&digest));
+            l.text(if quoted { QUOTED } else { b"." });
         }
         Widening::Enrol { release, root, caps } => {
             l.text(WORDS[0]).text(&p.host[..p.host_len]).text(WORDS[1]).dec(release);

@@ -58,8 +58,8 @@ fn only_a_terminal_may_ask() {
 #[test]
 fn the_ops_are_their_own_and_routed_before_the_key_store() {
     assert_eq!((OP_DEV_KEY, OP_DEV_PUBLISH, OP_DEV_PUBLISH_DONE), (60, 61, 62));
-    assert_eq!(OPS, [60, 61, 62, 63]);
-    for op in ["KEY", "PUBLISH", "PUBLISH_DONE", "PUBLISH_WITHDRAW"] {
+    assert_eq!(OPS, [60, 61, 62, 63, 64, 65]);
+    for op in ["KEY", "PUBLISH", "PUBLISH_DONE", "PUBLISH_WITHDRAW", "QUOTE", "QUOTED"] {
         assert!(ALL.contains(&format!("nonos_devkey::wire::OP_DEV_{op},")), "{op}");
     }
     assert!(at(DISPATCH, "crate::devkey::OPS.contains") < at(DISPATCH, "key_gate::allowed"));
@@ -78,7 +78,8 @@ fn the_caller_and_the_build_are_checked_before_the_root_is_touched() {
 fn a_release_build_has_no_signing_path() {
     let feature = &CARGO[at(CARGO, "dev-publish = [")..];
     let feature = &feature[..feature.find(']').unwrap()];
-    for dep in ["nonos_ed25519", "nonos_dev_listing", "nonos_marketplace_abi", "blake3", "spin"] {
+    let deps = ["nonos_ed25519", "nonos_dev_listing", "nonos_marketplace_abi", "blake3", "spin"];
+    for dep in deps.iter().chain(&["nonos_receipt"]) {
         assert!(feature.contains(&format!("\"dep:{dep}\"")), "{dep} only with the feature");
         assert!(CARGO.contains(&format!("{dep} = {{")), "{dep}");
     }
@@ -93,7 +94,7 @@ fn a_release_build_has_no_signing_path() {
     );
     assert!(
         DISPATCH.contains("_ => encode_response(req.seq, EINVAL, &[]),"),
-        "60 to 63 as unknown ops"
+        "60 to 65 as unknown ops"
     );
 }
 

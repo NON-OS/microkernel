@@ -41,6 +41,9 @@ pub enum Widening {
         release: u64,
         digest: [u8; 32],
         nonce: [u8; 16],
+        /// The keyring bound a receipt quoted at publish to this ask (ADR
+        /// 0003): the strip says so, and what the quote shows.
+        quoted: bool,
     },
     /// A release root from another machine, admitting one app at slot 0
     /// with `caps`, the caps its trailer folds to there; its app name is

@@ -100,6 +100,7 @@ dependencies = [
  "nonos_lock",
  "nonos_marketplace_abi",
  "nonos_nox_config",
+ "nonos_receipt",
  "nonos_seal",
  "nonos_secp256k1",
  "nonos_userland_libc",

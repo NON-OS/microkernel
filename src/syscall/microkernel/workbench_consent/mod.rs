@@ -33,8 +33,9 @@
 //!   the result of the widening: the new id for ASK_CREATE, 0 for the rest. An
 //!   approval lapses ten seconds after the person gives it.
 //! - WITHDRAW (6, ticket): takes the ask back.
-//! - ASK_PUBLISH (7, release, app, app_len): a release record of 56 bytes
-//!   (digest, nonce, release id little-endian) for a printable app name.
+//! - ASK_PUBLISH (7, release, app, app_len): a release record of 57 bytes
+//!   (digest, nonce, release id little-endian, and 1 when the release
+//!   carries a receipt quoted at publish, else 0) for a printable app name.
 //! - APPLY_PUBLISH (8, ticket, binding): as APPLY, with the 48 bytes of
 //!   digest and nonce about to be signed; 0 once, for exactly the pair asked
 //!   with. Any other pair ends the ask with EACCES.
