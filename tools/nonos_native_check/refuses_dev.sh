@@ -6,11 +6,12 @@
 # probe_cases.c is made the probe of a NONOS_MUSL of its own, beside the
 # library of $musl, and a program that calls both probe names is checked
 # against it. The probe itself is taken with --dev and refused without it;
-# a copy built with another argument is refused as its own; a probe that
-# reads data, one that traps through a static helper, one with a local
-# symbol, one that does not trap in both, one built without
-# -ffunction-sections, one with the stack protector and one built for the
-# other machine are refused; traps.c is refused with --dev, every function.
+# any third word but --dev is usage; a copy built with another argument is
+# refused as its own; a probe that reads data, one that traps through a
+# static helper, one with a local symbol, one that does not trap in both,
+# one built without -ffunction-sections, one with the stack protector and
+# one built for the other machine are refused; traps.c is refused with
+# --dev, every function.
 probe() {
 	"$cc" -O2 -fno-stack-protector -ffunction-sections -Wno-unused-command-line-argument \
 		-DCASE="$2" "${@:3}" -x c -c "$PARTS/probe_cases.c" -o "$work/$1.o"
@@ -28,6 +29,13 @@ probe main MAIN
 shaped good PROBE
 NONOS_NATIVE_PROVED=1 bash "$0" program "$arch" "$work/good.elf" "$work/good" --dev > /dev/null 2> "$work/refusal" ||
 	{ cat "$work/refusal" >&2; fail "the probe was refused with --dev"; }
+# Only the word --dev widens the check: any other third word is usage.
+for word in --devx --release dev; do
+	status=0
+	NONOS_NATIVE_PROVED=1 bash "$0" program "$arch" "$work/good.elf" "$work/good" "$word" > "$work/word" 2>&1 || status=$?
+	[ "$status" = 2 ] && ! grep -q "development probe" "$work/word" ||
+		{ cat "$work/word" >&2; fail "a third word $word was taken (exit $status), not refused as usage"; }
+done
 own="traps into the kernel itself.* nonos_dev_probe_tool_form( |\$)"
 refused "the probe without --dev" "program $arch $work/good.elf $work/good" "$own"
 probe other PROBE -DARG=1

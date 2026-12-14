@@ -4,8 +4,9 @@
 """The --dev check of tools/nonos-native-check (nonos_native_check/dev.sh)
 over a built C library, as test_dev_probe_build.py finds it. The flags
 dev_probe.sh builds the probe with are each held: without
--fno-stack-protector or -ffunction-sections the object is refused. `refuses`
-passes, and fails under each planted revert of the --dev check."""
+-fno-stack-protector or -ffunction-sections the object is refused. A local
+symbol fails the build. `refuses` passes, and fails under each planted
+revert of the --dev check."""
 
 import os
 import shutil
@@ -25,6 +26,7 @@ PLANTS = {
                               'true ||'),
     "the machine not read": (DEV, 'grep -q "Machine:.*$machine" "$work/probe.header" ||', 'true ||'),
     "a section shared": (DEV, 'grep -q " \\.text\\.$found " "$work/probe.sections" ||', 'true ||'),
+    "any third word taken as --dev": ("nonos-native-check", "2:|3:--dev) ;;", "2:|3:*) ;;"),
     "the cases built without sections": (REFUSES, "-fno-stack-protector -ffunction-sections -Wno",
                                          "-fno-stack-protector -Wno"),
     "the cases built with the guard": (REFUSES, "-fno-stack-protector -ffunction-sections -Wno",
@@ -54,6 +56,17 @@ class Refuses(Probe, unittest.TestCase):
             else:
                 self.assertNotEqual(r.returncode, 0, plant)
                 self.assertIn(refusal, r.stderr)
+
+    def test_a_local_symbol_fails_the_build_and_extern_only_misses_it(self):
+        """dev_probe.sh counts every defined symbol, a local one too; with
+        --extern-only, the planted revert, the same probe is built."""
+        local = 'static __attribute__((used)) const char x[] = "x";\n'
+        r = self.dev_probe(self.library(local))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("nonos_dev_probe_tool_form x", r.stderr)
+        shutil.rmtree(self.tmp / "musl")
+        plant = ('"$NM" --defined-only "$OUT/dev', '"$NM" --defined-only --extern-only "$OUT/dev')
+        self.assertEqual(self.dev_probe(self.library(local), plant).returncode, 0)
 
     def refuses(self, plant=None):
         tools = self.tmp / "tools"

@@ -38,7 +38,8 @@ DEV = {
 }
 # The rule and its tests, which spell calls in order to refuse them.
 OWN = ("tools/nonos_llvm/dev_probe_rules.py", "tools/nonos_llvm/test_dev_probe.py",
-       "tools/nonos_llvm/test_dev_probe_build.py", "tools/nonos_llvm/test_dev_probe_refuses.py")
+       "tools/nonos_llvm/test_dev_probe_build.py", "tools/nonos_llvm/test_dev_probe_refuses.py",
+       "tools/nonos_llvm/test_dev_probe_calls.py")
 # The one call: the check named once in BUILD, then run on cc-test.
 CHECK_SET = 'CHECK="$ROOT/tools/nonos-native-check"'
 CC_TEST = re.compile(r'bash "\$CHECK" program x86_64 "\$B/bin/cc-test" "\$MUSL" --dev(?:\s|$)')
