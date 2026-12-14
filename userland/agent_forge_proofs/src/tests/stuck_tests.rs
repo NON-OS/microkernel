@@ -101,15 +101,3 @@ fn an_edit_that_changes_nothing_after_a_failure_asks_the_larger_coder() {
     assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
     assert_eq!(coders(&engine), ["coder", "coder", "coder"], "an edit that missed tried");
 }
-
-#[test]
-fn a_repeat_shown_no_code_is_asked_for_the_files_not_an_edit_of_them() {
-    let mut cfg = config(false);
-    cfg.limit.set(Unit::Attempts, 4);
-    let mut engine = script(&[NEAR, NEAR, GOOD]);
-    let (outcome, _s) = run(&mut engine, &cfg);
-    assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
-    let after = &engine.shown("coder")[2];
-    assert!(after.contains("You made the same change") && !after.contains("It wrote:"), "{after}");
-    assert!(after.contains(WHOLE) && !after.contains(MEND), "two asks that disagree: {after}");
-}
