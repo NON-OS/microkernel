@@ -1,9 +1,9 @@
 # NØNOS documentation: a capsule developer
 
 The path for a person who writes a program that runs on NØNOS as a capsule:
-a signed binary whose manifest declares the capabilities it needs. The
-capsule starts with no more than its required capabilities plus the
-optional ones its grant names ([`src/security/capsule_manifest/verify/caps_bits.rs:45`](../src/security/capsule_manifest/verify/caps_bits.rs#L45 "install_caps")),
+a signed binary whose manifest declares the capabilities it needs. A
+capsule spawned from its manifest starts with no more than its required
+capabilities plus the optional ones its grant names ([`src/security/capsule_manifest/verify/caps_bits.rs:45`](../src/security/capsule_manifest/verify/caps_bits.rs#L45 "install_caps")),
 and a later grant stays inside what its manifest declares
 ([`src/syscall/microkernel/capability/grant_rule.rs:48`](../src/syscall/microkernel/capability/grant_rule.rs#L48 "within_envelope")); the sign mask, the
 workbench rule and the boot profile can remove more

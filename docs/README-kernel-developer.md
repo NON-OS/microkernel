@@ -1,9 +1,9 @@
 # NØNOS documentation: a kernel developer
 
 The path for a person who changes the kernel: the boot handoff, memory,
-the scheduler, capabilities, IPC and spawn. The kernel checks every call
-that needs a capability against the token of the calling process and
-returns EPERM when the token lacks it ([`src/syscall/dispatch/util.rs:30`](../src/syscall/dispatch/util.rs#L30 "require_capability")).
+the scheduler, capabilities, IPC and spawn. The kernel refuses a call with
+EPERM when the caller does not hold its capability, and ends a native capsule that calls outside
+its signed manifest with SIGSYS ([`src/syscall/contract/dispatch.rs:35`](../src/syscall/contract/dispatch.rs#L35 "dispatch"), [`src/syscall/contract/deny/verdict.rs:44`](../src/syscall/contract/deny/verdict.rs#L44 "verdict")).
 
 1. [Architecture](overview/architecture.md) and
    [design principles](overview/design-principles.md).
