@@ -24,7 +24,7 @@ no-header on any .rs without a module comment. See README.md beside this
 file.
 
 Vendored and upstream sources are not counted. --list prints every file
-behind each count; --summary prints one line, for nonos-ci/prepush.sh. It
+behind each count; --summary prints one line, for nonos-ci/local-checks.sh. It
 reports and never fails.
 """
 

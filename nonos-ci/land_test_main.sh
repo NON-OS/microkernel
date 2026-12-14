@@ -7,7 +7,7 @@
 # bare repository on disk: the fast path, two landers at once, a main moved
 # while the gate ran, a main that never stops moving, a failed gate and one
 # that prints ready while it fails, a unit that does not descend from main,
-# and no ref but main ever written.
+# no ref but main ever written, and a default gate that is in the tree.
 #
 #   nonos-ci/land_test_main.sh
 set -uo pipefail
@@ -17,13 +17,17 @@ trap 'rm -rf -- "${t:?}"' EXIT
 fails=0
 ok() { echo "land_test_main: ok   $1"; }
 bad() { echo "land_test_main: FAIL $1"; fails=$((fails + 1)); }
+# The default gate names a script that is in the tree, so a land without
+# LAND_GATE runs a gate and never fails for want of one.
+default_gate="$(sed -n 's/.*"${LAND_GATE:=bash \([^}]*\)}".*/\1/p' "$here/land.sh")"
+[ -n "$default_gate" ] && [ -f "$here/../$default_gate" ] && ok "the default gate $default_gate exists" || bad "the default gate '$default_gate' is not in the tree"
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 export LAND_GATE="bash $t/gate.sh"
 cat >"$t/gate.sh" <<'EOF'
 echo x >>"$GATE_COUNT"
 [ -z "${GATE_FAILS:-}" ] || exit 1
 # A gate that says it is ready and fails: only its exit status may count.
-[ -z "${GATE_LIES:-}" ] || { echo "prepush: ready to push (1 commits)"; exit 1; }
+[ -z "${GATE_LIES:-}" ] || { echo "local-checks: pass (1 commits)"; exit 1; }
 # A unit that no longer descends from main: HEAD becomes a parentless commit.
 [ -z "${GATE_ORPHAN:-}" ] || git reset -q --hard "$(git commit-tree "HEAD^{tree}" -m orphan)"
 sleep "${GATE_SLEEP:-0}"

@@ -20,7 +20,9 @@
 #   5. The push to main is the same plain fast-forward, and the lock is
 #      released on every exit (trap), or else expires.
 #
-#   nonos-ci/land.sh [worktree]   LAND_GATE: the gate (nonos-ci/prepush.sh)
+#   nonos-ci/land.sh [worktree]   LAND_GATE: the gate (nonos-ci/ci-local.sh,
+#                                 local-checks against NONOS_CI_BASE, default
+#                                 origin/main, then every Linux CI job)
 #                                 LAND_MODE: main (default) or lock
 #                                 LAND_TRIES: pushes in main mode (6)
 #                                 LAND_POLL: seconds between looks (20)
@@ -30,7 +32,7 @@ cd "${1:-.}" || exit 1
 here="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
 # shellcheck source=nonos-ci/land-lib.sh
 . "$here/land-lib.sh"
-: "${LAND_POLL:=20}" "${LAND_GATE:=bash nonos-ci/prepush.sh}" "${LAND_MODE:=main}" "${LAND_TRIES:=6}"
+: "${LAND_POLL:=20}" "${LAND_GATE:=bash nonos-ci/ci-local.sh}" "${LAND_MODE:=main}" "${LAND_TRIES:=6}"
 id="$(head -c 6 /dev/urandom | od -An -tx1 | tr -d ' \n')"
 ticket="" ticket_sha="" lock_sha=""
 log="$(mktemp "${TMPDIR:-/tmp}/land-XXXXXX.log")"
