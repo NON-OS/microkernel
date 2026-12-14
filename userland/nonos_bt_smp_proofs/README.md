@@ -18,7 +18,7 @@ two sides one at a time and plays both users as the test asks.
 | `ecdh_tests.rs` | 4 | the debug secret gives the debug public key; two pairs agree on a DHKey; off-curve, infinity and debug keys refused; zero and out-of-range secrets refused |
 | `method_tests.rs` | 3 | a keyboard types what the host shows; a mouse, or no MITM, is Just Works; the rest of the table |
 | `pdu_tests.rs` | 4 | the Pairing Request byte of this host by byte; bad pairing parameters refused; exact lengths, unknown codes refused; air order is reversed function order |
-| `pairing_tests.rs` | 3 | Just Works with a device that has no IO, with four PDUs and no commitment from us; numeric comparison shows the number of the responder; a responder that wants no keys is paired at encryption |
+| `pairing_tests.rs` | 3 | Just Works with a device that has no IO, with four PDUs and no commitment from this side; numeric comparison shows the number of the responder; a responder that wants no keys is paired at encryption |
 | `pairing_passkey_tests.rs` | 2 | passkey shown here and typed here, each twenty rounds |
 | `pairing_fail_tests.rs` | 3 | a confirm its random does not open; a wrong DHKey check; the debug key, an off-curve key and the key of the local device sent back. Each ends with the right reason and no LTK |
 | `pairing_user_tests.rs` | 3 | the user sees different numbers; a passkey cancelled or out of range; a mistyped passkey, caught by the responder |

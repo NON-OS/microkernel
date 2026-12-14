@@ -1,4 +1,4 @@
-# NONOS Kernel Signing Tool (Ed25519 and ML-DSA-65)
+# NONOS kernel signing tool (Ed25519 and ML-DSA-65)
 
 Command-line tool that signs a NØNOS kernel ELF with Ed25519 and ML-DSA-65 together. Both halves come from local seed files. The bootloader refuses a kernel unless both signatures verify. The formats and the checks of the loader are described in [the signing page](../../../docs/userland/signing-and-publisher-keys.md); the place of this tool in the host tools of the loader is in [the bootloader page](../../../docs/security/boot-chain-and-signatures.md).
 

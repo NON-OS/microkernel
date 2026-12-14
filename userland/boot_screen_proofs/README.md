@@ -36,7 +36,7 @@ and 3840x2160, and holds:
 - no byte string in the loader source carrying an apostrophe s, and the
   release the screens name being the one in the repository VERSION file.
 
-The goldens are PNG written by the harness itself (`tests/screens/png.rs`,
+The goldens are PNG written by the test rig itself (`tests/screens/png.rs`,
 DEFLATE with fixed codes in `deflate.rs`) and read back through
 `userland/inflate`, so the comparison needs no outside crate.
 

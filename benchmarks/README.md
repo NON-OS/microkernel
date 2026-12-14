@@ -9,7 +9,7 @@ host metadata, raw logs, parsed JSON, CSV metrics, and summary.
 
 Pull-request CI runs the strict host/build/boot benchmark tier. The benchmark
 lane provisions scratch trust for the desktop GUI capsule fleet before the boot
-harness runs. A manual workflow dispatch can disable QEMU boot evidence for
+test rig runs. A manual workflow dispatch can disable QEMU boot evidence for
 host/build-only diagnosis, but the default benchmark lane is expected to
 produce boot artifacts.
 
@@ -17,7 +17,7 @@ The benchmark contract is:
 
 - `host.json`: host, toolchain, git, CPU, memory, and QEMU metadata
 - `build-verify-fast.json`: build verification wall time and resource usage
-- `boot-evidence.json`: bounded boot evidence harness timing
+- `boot-evidence.json`: bounded boot evidence test rig timing
 - `boot-log.json`: parsed serial markers, boot phases, and ZK/capsule status
 - `results.jsonl`: normalized benchmark records
 - `metrics.csv`: tabular metrics and parsed boot phase samples
@@ -25,4 +25,4 @@ The benchmark contract is:
 - `summary.md`: human-readable run summary
 
 Boot latency claims must use parsed `[BENCH]` phase metrics from `boot-log.json`
-and `metrics.csv`, not harness wall time alone.
+and `metrics.csv`, not test rig wall time alone.
