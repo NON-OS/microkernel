@@ -29,11 +29,9 @@ use nonos_market_proto::OP_PUBLISH_LOCAL;
 use nonos_terminal_start::valid;
 
 use super::super::market::call as market;
+use super::imported::LISTING_MAX;
 use crate::command::output::Output;
 use crate::term::state::State;
-
-/// The most a sealed one-entry index takes.
-const LISTING_MAX: u32 = 32 << 10;
 
 pub fn import(state: &mut State, args: &[&[u8]]) -> bool {
     let name = match args {

@@ -19,6 +19,8 @@
 //! as its file root and working directory. Its output and input are this
 //! screen (jobs/dev_run.rs). The kernel checks the tag is this machine
 //! for those caps; a release Terminal holds no ProcessSpawn and is refused.
+//! An app imported from another machine starts in the release form
+//! (start_release.rs).
 
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -26,8 +28,9 @@ use alloc::vec::Vec;
 use nonos_dev::{layout, run_refused, start_blob, ARGV_MAX};
 use nonos_libc::slice::spawn::{proc_spawn, Signed};
 
-use super::super::fs::abspath;
+use super::super::fs::{abspath, pid};
 use super::app::{file, manifest, PROGRAM_MAX};
+use super::imported::imported;
 use crate::term::state::State;
 
 /// The child stdout a pipe this Terminal reads, stderr with it, stdin a
@@ -41,6 +44,9 @@ pub fn start(state: &mut State, args: &[&[u8]]) -> Result<u32, String> {
     else {
         return Err(String::from("usage: nonos dev run NAME [ARGS...]"));
     };
+    if imported(pid(state), &abspath(state, name.as_bytes()), name) {
+        return super::start_release::start(state, name, rest, ROUTE);
+    }
     let caps = manifest(state, "run", name)?.required;
     let rebuild = |why: String| alloc::format!("{why}; run nonos dev build {name}");
     let elf = file(state, "run", name, &layout::program(name), PROGRAM_MAX).map_err(rebuild)?;

@@ -27,7 +27,7 @@ use crate::term::cwd::HOME;
 use crate::term::state::State;
 
 /// The folder the store starts local apps from.
-fn home_of(name: &str) -> alloc::string::String {
+pub(super) fn home_of(name: &str) -> alloc::string::String {
     format!("{}/{name}", core::str::from_utf8(HOME).unwrap_or("/"))
 }
 

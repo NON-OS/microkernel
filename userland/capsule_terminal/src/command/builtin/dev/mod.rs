@@ -24,7 +24,8 @@
 //! from jobs/classify_builtin.rs), and the Marketplace window starts one
 //! installed here (installed.rs, term/terminal/store_start.rs). `nonos dev
 //! import NAME` hands the market the listing of an app published on
-//! another machine (import.rs).
+//! another machine (import.rs); once checked and enrolled it starts in
+//! the release form (imported.rs, start_release.rs).
 
 mod app;
 mod build;
@@ -33,6 +34,7 @@ mod confirm;
 mod devkey;
 mod grant;
 mod import;
+mod imported;
 mod installed;
 mod new;
 mod out;
@@ -43,9 +45,11 @@ mod publish_read;
 mod run;
 mod sources;
 mod start;
+mod start_release;
 mod templates;
 
 pub use build::plan as build_plan;
+pub use imported::{checked_home, imported_home};
 pub use installed::installed;
 pub use publish::prepare as publish_prepare;
 pub use publish_job::PublishJob;
