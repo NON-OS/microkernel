@@ -14,15 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Capsule verification by root: `vendor` accepts only the v4 path-and-
-//! STARK trailer, and `enrolled` checks a developer root or this machine
-//! local-build root.
+//! Capsule verification by root: `vendor` takes the v5 path trailer, bound
+//! to its slot, that `path::verify_against` folds to the root, and `enrolled`
+//! also takes the local-build tag of this machine. A v4 path-and-STARK
+//! trailer opens only under `nonos-dev-attest`, never in a release.
 
 use super::error::AttestError;
 
-/// Verify a capsule against the root of the vendor. Only a v4 trailer opens it, path
-/// and STARK both: letting the trailer choose its verifier would let a prover
-/// pick a weaker one for the root everything shipped is measured under.
+/// Verify a capsule against the root of the vendor. Only the path gate of
+/// `path.rs` opens it, never a local-build tag: letting the trailer choose its
+/// verifier would let a prover pick a weaker one for the root everything
+/// shipped is measured under.
 pub(super) fn vendor(
     trailer: &[u8],
     digest: &[u8; 32],
