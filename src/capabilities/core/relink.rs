@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! `Move` and `Delete`. Neither may hide a descendant from an ancestor
-//! revoke: the children of a moved slot follow it to its new slot, and a deleted
-//! the children of the slot hang off its own parent, as the mapping database of seL4 does.
+//! revoke: the children of a moved slot follow it to its new slot, and the
+//! children of a deleted slot hang off the parent of that slot, as in a
+//! mapping database.
 
 use super::slot::{admits, get, handle_ok, put, reparent};
 use super::types::{CapError, Handle, Pid, SlotRef, Table};

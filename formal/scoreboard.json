@@ -54080,6 +54080,43 @@
   "property": 722,
   "tested": 1348
  },
+ "kernel_open_assumptions": [
+  {
+   "assumption": "multicore",
+   "nonos": "open",
+   "verified_kernels": "every verified configuration runs on one core"
+  },
+  {
+   "assumption": "dma-without-iommu",
+   "nonos": "open",
+   "verified_kernels": "the CPU and MMU are assumed the only memory masters"
+  },
+  {
+   "assumption": "boot-code",
+   "nonos": "open",
+   "verified_kernels": "the boot code is assumed, not verified"
+  },
+  {
+   "assumption": "hand-written-assembly",
+   "nonos": "open",
+   "verified_kernels": "the hand-written assembly is assumed"
+  },
+  {
+   "assumption": "tlb-and-cache",
+   "nonos": "open",
+   "verified_kernels": "cache and TLB management are machine-interface axioms"
+  },
+  {
+   "assumption": "timing-channels",
+   "nonos": "open",
+   "verified_kernels": "confidentiality excludes timing; time protection unproved"
+  },
+  {
+   "assumption": "compiler-trust-x86",
+   "nonos": "open",
+   "verified_kernels": "binary validation covers 32-bit ARM only; x86 trusts the compiler"
+  }
+ ],
  "not_extracted_holes": [
   {
    "file": "src/arch/x86_64/acpi/devices/i2c/walk.rs",
@@ -59022,43 +59059,6 @@
    "file": "src/userspace/init/spawn_plan/once.rs",
    "fn": "new",
    "no_caller_in_src": false
-  }
- ],
- "sel4_open_assumptions": [
-  {
-   "assumption": "multicore",
-   "nonos": "open",
-   "seL4": "seL4's verified configurations pin KernelMaxNumNodes 1"
-  },
-  {
-   "assumption": "dma-without-iommu",
-   "nonos": "open",
-   "seL4": "seL4 assumes the CPU and MMU are the only memory masters"
-  },
-  {
-   "assumption": "boot-code",
-   "nonos": "open",
-   "seL4": "about 1,200 lines of seL4 boot code are unverified"
-  },
-  {
-   "assumption": "hand-written-assembly",
-   "nonos": "open",
-   "seL4": "about 340 lines of ARM assembly are assumed"
-  },
-  {
-   "assumption": "tlb-and-cache",
-   "nonos": "open",
-   "seL4": "cache and TLB management are machine-interface axioms"
-  },
-  {
-   "assumption": "timing-channels",
-   "nonos": "open",
-   "seL4": "confidentiality excludes timing; time protection unproved"
-  },
-  {
-   "assumption": "compiler-trust-x86",
-   "nonos": "open",
-   "seL4": "binary validation covers 32-bit ARM only; x86 trusts the compiler"
   }
  ],
  "spec_refined": 0,

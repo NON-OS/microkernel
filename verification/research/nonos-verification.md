@@ -34,7 +34,7 @@ implementation *refines* the model is a separate question, and for most systems
 that advertise "formal verification" it is a question left unanswered. That
 unproven gap is precisely where defects survive.
 
-The gold standard for closing the gap totally is the verified L4 kernel of Klein et al. [@klein2009sel4], which
+The gold standard for closing the gap totally is the verified L4 kernel of Klein et al. [@klein2009], which
 proves full functional correctness of a minimal C kernel in Isabelle/HOL and
 proves that the compiled C refines the abstract specification. NØNOS makes a
 deliberately different trade. It does not attempt total correctness of a large

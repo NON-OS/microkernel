@@ -155,14 +155,14 @@ Assembly files: `src/arch/x86_64/asm/exceptions.S`, `src/arch/x86_64/asm/interru
 
 `lean-axiom` rows are declarations Aeneas left opaque, so they are Lean axioms beyond the standard three: each is a hole by the standard-axioms-only rule.
 
-## seL4 open assumptions, and whether NØNOS closes them
+## Open assumptions of verified kernels, and whether NØNOS closes them
 
-| Assumption | seL4 | NØNOS |
+| Assumption | Verified kernels | NØNOS |
 |---|---|---|
-| multicore | the verified configurations of seL4 pin KernelMaxNumNodes 1 | open |
-| dma-without-iommu | seL4 assumes the CPU and MMU are the only memory masters | open |
-| boot-code | about 1,200 lines of seL4 boot code are unverified | open |
-| hand-written-assembly | about 340 lines of ARM assembly are assumed | open |
+| multicore | every verified configuration runs on one core | open |
+| dma-without-iommu | the CPU and MMU are assumed the only memory masters | open |
+| boot-code | the boot code is assumed, not verified | open |
+| hand-written-assembly | the hand-written assembly is assumed | open |
 | tlb-and-cache | cache and TLB management are machine-interface axioms | open |
 | timing-channels | confidentiality excludes timing; time protection unproved | open |
 | compiler-trust-x86 | binary validation covers 32-bit ARM only; x86 trusts the compiler | open |
