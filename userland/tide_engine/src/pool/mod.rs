@@ -21,6 +21,7 @@
 
 mod chunks;
 mod crew_post;
+mod crew_sleep;
 mod crew_state;
 mod crew_work;
 

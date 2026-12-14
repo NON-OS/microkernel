@@ -50,6 +50,7 @@ mod text;
 mod crew_gate;
 mod crew_late_tests;
 mod crew_tests;
+mod crew_wake_tests;
 mod direct_checked_tests;
 mod direct_checked_tick_tests;
 mod direct_ready_tests;
