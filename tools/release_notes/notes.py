@@ -16,6 +16,7 @@ subject with no area, or an area no pattern takes, lands in "other", and
 
 import fnmatch
 import os
+import re
 import subprocess
 import sys
 import tomllib
@@ -34,15 +35,14 @@ def load(path=os.path.join(HERE, "taxonomy.toml")):
 
 
 def area_of(subject):
-    """The area of a subject: the first of a comma list, and "X proofs" as
-    "X_proofs". A head of more than three words is a sentence, not an area."""
+    """The first area of a comma list, "X proofs" as "X_proofs"; four words are a sentence."""
     head, sep, rest = subject.partition(": ")
     head = head.split(",")[0].strip()
     if not sep or not head or not rest or len(head.split()) > 3:
         return None
     if head.endswith(" proofs"):
         head = head[: -len(" proofs")] + "_proofs"
-    return head.replace(" ", "_")
+    return re.sub(r"^(?:feat|fix|refactor|perf|style|test)\((.+)\)!?$", r"\1", head.replace(" ", "_"))
 
 
 def classify(subject, areas):
@@ -50,7 +50,7 @@ def classify(subject, areas):
     head = area_of(subject)
     if head is None:
         return OTHER[0]
-    words = head.split("_") if " " not in subject.partition(": ")[0] else head.split("_")
+    words = head.split("_")
     tries = [head, head.split("/")[0]]
     if len(words) > 1 and " " in subject.partition(": ")[0]:
         tries += [words[-1], words[0]]
