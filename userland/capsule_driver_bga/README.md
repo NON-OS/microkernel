@@ -1,6 +1,6 @@
 # capsule_driver_bga
 
-Status: wired, in its own `microkernel-driver-bga` profile; not yet signed.
+Status: wired, in `microkernel-full-gui`; trust set committed.
 The kernel mirror (`src/hardware/bga_capsule`) embeds and spawns it under
 `nonos-capsule-driver-bga` when the inventory sees `DisplayBga`, and the
 compositor finds it after `driver.virtio_gpu0`. It joins

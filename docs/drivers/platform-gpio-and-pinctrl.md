@@ -60,7 +60,7 @@ touchpads](input/i2c-hid.md) covers the touchpad.
 - An AML interpreter, and with it battery level, lid events, a control-method
   power button, thermal zones and backlight control through ACPI.
 - Shutting down from the desktop.
-- Routing a GPIO interrupt; only levels are read.
+- Routing a GPIO interrupt on a booted machine: `nonos_gpio` has a router, tested in `gpio_proofs` against register models only ([router_tests.rs](../../userland/gpio_proofs/src/router_tests.rs)).
 
 ## See also
 

@@ -1,9 +1,9 @@
 # capsule_driver_rndis
 
-Status: wired, not yet signed. The kernel mirror (`src/hardware/rndis_capsule`) embeds it under
+Status: wired, in `microkernel-full-gui`, trust set committed. The kernel mirror (`src/hardware/rndis_capsule`) embeds it under
 `nonos-capsule-driver-rndis` and spawns it where an xHCI controller is; net.core and net.l2 reach it
 through `src/services/registry/nics.rs`, and it reaches driver.xhci0, which serves its polled bulk
-IN and control OUT data stage. It has no owner certificate yet, so no image carries it.
+IN and control OUT data stage. Its certificate, manifest and v5 path trailer are committed under `nonos-data/trust/capsules`.
 
 ## Role
 
