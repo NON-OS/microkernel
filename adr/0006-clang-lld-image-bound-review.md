@@ -20,7 +20,7 @@ the assert at
 keeps LocalSign and ProcessSpawn out of it,
 [`sign`](../src/security/local_build/sign.rs#L41 "ScarceCapability")
 refuses a tag beyond it, and a local build cannot call `MkToolRun`
-([`tool_run.rs:44`](../src/syscall/microkernel/tool_run.rs#L44 "current_is_local_build")).
+([`src/syscall/microkernel/tool_run.rs:48`](../src/syscall/microkernel/tool_run.rs#L48 "current_is_local_build")).
 Response: the rustc part is redesigned with cargo in the process of
 rustc-test ([rustc](0006-clang-lld-image-bound-rustc.md)).
 
@@ -36,7 +36,7 @@ Response: form (a), no tag leaves the kernel, and `MkLocalSign` refuses a
 tool ([start](0006-clang-lld-image-bound-start.md)).
 
 **F3, major: the file root was held in the C library alone.** Holds
-([`spec.rs:110`](../src/userspace/tool_capsules/spec.rs#L110 "spawn_verified"),
+([`src/userspace/tool_capsules/spec.rs:119`](../src/userspace/tool_capsules/spec.rs#L119 "spawn_verified"),
 [`local_build.rs:43`](../src/process/core/local_build.rs#L43 "file_root"),
 [`rules_path.rs:83`](../src/security/local_build/rules_path.rs#L83 "asked")).
 Response: a root per tool, narrowed and set by the kernel, with the tool
@@ -44,9 +44,9 @@ mark, on every start of the tool (routes page).
 
 **F4, major: the manifest bits alone grant nothing.** Holds
 ([`lang_tests.rs:98`](../src/userspace/tool_capsules/lang_tests.rs#L98 "SANDBOX_CAPS"),
-[`spec.rs:76`](../src/userspace/tool_capsules/spec.rs#L76 "SANDBOX_CAPS")).
+[`src/userspace/tool_capsules/spec.rs:86`](../src/userspace/tool_capsules/spec.rs#L86 "SANDBOX_CAPS")).
 The dispatch of `MkLocalSign` is at
-[`process.rs:150`](../src/syscall/microkernel/dispatch/process.rs#L150 "SYS_LOCAL_SIGN"),
+[`src/syscall/microkernel/dispatch/process.rs:147`](../src/syscall/microkernel/dispatch/process.rs#L147 "SYS_LOCAL_SIGN"),
 as the review says, behind the router match
 [`ops4.rs:62`](../src/syscall/dispatch/router/microkernel_ops/ops4.rs#L62 "MkLocalSign"),
 with no feature gate on either, gated by

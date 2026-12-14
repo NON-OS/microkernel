@@ -24,7 +24,7 @@ loader reads the same snapshot before it takes its frames one by one
 1. **A free counter.** `AllocatorState` gains `free`, changed by every
    set and clear of a bit under the lock, and `low_water`, the least
    `free` since boot. `get_zone_stats` reads the counter: O(1). A Kani
-   harness holds `free == count_free_bits` after any sequence.
+   test rig holds `free == count_free_bits` after any sequence.
 2. **A promise.** `AllocatorState` gains `promised`, frames promised to
    a load and not yet taken. `phys_promise(pages, keep)` adds `pages`
    only when `promised + pages + keep`, summed with checked adds, is at
@@ -40,7 +40,7 @@ loader reads the same snapshot before it takes its frames one by one
    by the same checked sums, in the hold of the lock that sets the bits,
    and only when no frame of the run lies in a quarantine hold or lend,
    asked in the same hold as the free path asks it today
-   ([`free_run.rs:86`](../src/memory/phys/allocator/free_run.rs#L86 "swallow")).
+   ([`src/memory/phys/allocator/free_run.rs:91`](../src/memory/phys/allocator/free_run.rs#L91 "swallow")).
    The stage passes `keep = FRAME_RESERVE`.
 4. **A word scan in stretches.** The search reads the map one 64-bit word
    at a time, holds the lock for at most `SCAN_WORDS` = 4 096 words
@@ -57,7 +57,7 @@ loader reads the same snapshot before it takes its frames one by one
 **The scope of the reserve.** Ordinary allocations do not honour
 promises: a page fault, and every frame taken outside a promise, take
 from `free` as today, so `free` can fall below `promised` and below
-`FRAME_RESERVE`. What holds, as the Kani harness of `reserve_tests.rs`
+`FRAME_RESERVE`. What holds, as the Kani proof of `reserve_tests.rs`
 states: no stage claim and no promise is admitted unless it leaves
 `FRAME_RESERVE` free beyond every promise outstanding at that moment.
 
@@ -93,7 +93,7 @@ gate over a map with no free run; it fails past the row or past 128.
 
 `free_contiguous` can keep the run in quarantine and answer `Ok`
 ([`quarantine.rs:57`](../src/memory/phys/quarantine.rs#L57 "swallow")),
-or refuse with `DoubleFree` ([`free_run.rs:62`](../src/memory/phys/allocator/free_run.rs#L62 "DoubleFree"))
+or refuse with `DoubleFree` ([`src/memory/phys/allocator/free_run.rs:67`](../src/memory/phys/allocator/free_run.rs#L67 "DoubleFree"))
 or `RangeBeyondManaged`
 ([`free_run.rs:59`](../src/memory/phys/allocator/free_run.rs#L59 "RangeBeyondManaged")).
 The books free through `phys_free_contiguous_reported`, which answers

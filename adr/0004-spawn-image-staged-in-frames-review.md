@@ -78,7 +78,7 @@ and on the local form too, which the review does not name
 Response: steps 6 and 11 of the checks page.
 
 **F8, minor: zeroing and quarantine.** Holds
-([`free_run.rs:86`](../src/memory/phys/allocator/free_run.rs#L86 "swallow"),
+([`src/memory/phys/allocator/free_run.rs:91`](../src/memory/phys/allocator/free_run.rs#L91 "swallow"),
 [`quarantine.rs:57`](../src/memory/phys/quarantine.rs#L57 "swallow")).
 Response: the whole run zeroed on every path and a reported free.
 

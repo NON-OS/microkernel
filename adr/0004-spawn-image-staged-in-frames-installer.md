@@ -4,6 +4,12 @@ Part of [ADR 0004](0004-spawn-image-staged-in-frames.md), status accepted
 with conditions after the third security review. It answers
 N1 of the [third review](0004-spawn-image-staged-in-frames-review-3.md).
 
+Since this page was written, the pending-reply code it read was rewritten around
+the `served` token of each queue ([`served.rs:30`](../src/syscall/microkernel/ipc/pending_reply/served.rs#L30 "dequeued")):
+`last_served`, `record_served`, `SERVED_SLOTS` and `resolve_on_behalf_of`
+are gone, and a cite to them names the file and line as reviewed, with no
+link.
+
 ## What any program can make the installer do today
 
 The installer gates its package ops on the rights of the sender and
@@ -61,23 +67,23 @@ request, out of the broker share and unrated, ahead of every install and launch.
    of its attested parent: broker when the parent holds SpawnWindow,
    spawn when it holds ProcessSpawn, open otherwise (bounds page). For a
    staged call `attest` gains two checks it lacks today
-   ([`attested_parent.rs:40`](../src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs#L40 "attest"),
+   ([`src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs:49`](../src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs#L49 "attest"),
    which takes any live pid): the parent started no later than the time
    the kernel stamped on the message, as `MkCapsOf` asks
    ([`rule.rs:50`](../src/syscall/microkernel/caps_of/rule.rs#L50 "started_ms")),
    and the broker owes it a reply, read from `PENDING` alone
-   ([`state.rs:36`](../src/syscall/microkernel/ipc/pending_reply/state.rs#L36 "PENDING")):
+   ([`src/syscall/microkernel/ipc/pending_reply/state.rs:38`](../src/syscall/microkernel/ipc/pending_reply/state.rs#L38 "PENDING")):
    an entry of the parent, served, not taken and not given up
    ([`entry.rs:32`](../src/syscall/microkernel/ipc/pending_reply/entry.rs#L32 "served")),
    whose token is `served`, a field kept beside the queue of the exact
    pid of the broker. Every dequeue writes it in one hold of `PENDING`:
    the token, or 0 for a kernel sender, for which
-   [`mark_served`](../src/syscall/microkernel/ipc/pending_reply/mark.rs#L30 "mark_served")
+   [`src/syscall/microkernel/ipc/pending_reply/mark.rs:31`](../src/syscall/microkernel/ipc/pending_reply/mark.rs#L31 "mark_served")
    skips the hold today. `pop` and `take_for_reply` pair a reply by it
-   ([`pop.rs:33`](../src/syscall/microkernel/ipc/pending_reply/pop.rs#L33 "last_served"),
-   [`take_reply.rs:30`](../src/syscall/microkernel/ipc/pending_reply/take_reply.rs#L30 "last_served")),
+   ([`src/syscall/microkernel/ipc/pending_reply/take_reply.rs:25`](../src/syscall/microkernel/ipc/pending_reply/take_reply.rs#L25 "take_for_reply"),
+   `take_reply.rs:30` as reviewed),
    and `pop` sets it to 0. `LAST_SERVED`, indexed by pid modulo 1024
-   ([`state.rs:45`](../src/syscall/microkernel/ipc/pending_reply/state.rs#L45 "SERVED_SLOTS")),
+   (`state.rs:45` as reviewed),
    is removed with `record_served`, so a pid that aliases the broker moves
    neither the binding nor a reply (C1, [fourth review](0004-spawn-image-staged-in-frames-review-4.md)).
    Else EPERM, at the start and again at step 11: the class follows a
