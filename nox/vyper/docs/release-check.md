@@ -38,6 +38,9 @@ endpoint that limits requests (HTTP 429) fails it. A local fork of the
 endpoint answers every later read itself:
 `anvil --port 8646 --fork-url <url> --fork-block-number 26578595`, then
 `NOX_FORK_RPC=http://127.0.0.1:8646`.
+A free public endpoint that limits requests also fails the fork market
+run on a burst of storage reads; anvil then paces its own reads with
+`--compute-units-per-second 60 --retries 20 --fork-retry-backoff 3000`.
 
 The devnet flows test starts an anvil devnet of its own on a free local
 port (chain 31337, osaka, the fork block above), runs the ten flows of
@@ -62,3 +65,7 @@ node with the deployer impersonated, and the checks on each side.
 | 2026-12-11 | the commit adding this row | `test_fork_burn.py`, `test_fork_wallet_publish.py` | the same local fork | `2 passed` |
 | 2026-12-11 | the commit adding this row | `test_devnet_tpm.py`, `test_devnet_flows.py` | swtpm 0.7.3, tpm2-tools 5.6; anvil 1.8.6 devnet on the same local fork | `8 passed` (the seven juror check tests, the ten flows) |
 | 2026-12-11 | the commit adding this row | `test_deploy_rehearsal.py` | anvil 1.8.6 and cast 1.8.6 on a local fork of mainnet at block 26,578,595 | `2 passed` (thirteen creations at their planned addresses, 45 checks, 13 pins) |
+| 2026-12-14 | the commit adding this row | `test_fork_market.py`, `test_final_pin.py`, `test_deploy_plan.py` | anvil 1.8.6, `--hardfork osaka`, as a local fork of mainnet at block 26,628,980, reads paced as above | `20 passed` |
+| 2026-12-14 | the commit adding this row | `test_fork_burn.py`, `test_fork_wallet_publish.py` | anvil 1.8.6 as a local fork of mainnet at block 26,628,980 | `2 passed` |
+| 2026-12-14 | the commit adding this row | `test_devnet_tpm.py`, `test_devnet_flows.py` | swtpm 0.7.3, tpm2-tools 5.6; anvil 1.8.6 devnet on a local fork of mainnet at block 26,628,980 | `8 passed` (the seven juror check tests, the ten flows) |
+| 2026-12-14 | the commit adding this row | `test_deploy_rehearsal.py` | anvil 1.8.6 and cast 1.8.6 on a local fork of mainnet at block 26,628,980 | `2 passed` (thirteen creations at their planned addresses, 45 checks, 13 pins) |
