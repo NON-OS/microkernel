@@ -23,7 +23,7 @@ impl<P: Park> Crew<P> {
     /// The life of a worker: every round, its share of the chunks if the
     /// job is still open when it wakes.
     pub fn work(&self) -> ! {
-        let mut seen = 0;
+        let (mut seen, seat) = (0, self.seat());
         loop {
             let round = settle(&self.round, |r| r != seen);
             if round == seen {
@@ -31,6 +31,9 @@ impl<P: Park> Crew<P> {
                 continue;
             }
             seen = round;
+            if self.outside(seat) {
+                continue;
+            }
             self.inside.fetch_add(1, Ordering::SeqCst);
             if self.open.load(Ordering::SeqCst) {
                 // SAFETY: the job is open and this worker is inside it, so
