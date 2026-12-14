@@ -34,6 +34,7 @@
 //! (46-counter-service, attempt five of the same run: its stop was
 //! `lambda: thread.join()`, told only to return).
 
+mod bare;
 mod joined;
 
 use super::unended::{frame, written};
@@ -96,5 +97,5 @@ pub fn unreturned(changes: &[Change], report: &str) -> String {
             out.push_str(&note);
         }
     }
-    out + &joined::joined(changes, report, serving)
+    out + &joined::joined(changes, report, serving) + &bare::bare(changes, report)
 }
