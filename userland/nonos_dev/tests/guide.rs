@@ -86,3 +86,23 @@ fn the_publish_lines_are_what_the_terminal_says() {
     let strip = include_str!("../../../src/security/workbench/ask/describe.rs");
     assert!(strip.contains("b\", with a TPM quote: its clock links its apps.\";"));
 }
+
+const RUN: &str = include_str!("../../capsule_terminal/src/command/builtin/dev/run.rs");
+
+/*
+ * The section on another machine names the four files a publish leaves
+ * under out/ and the command the Terminal knows.
+ */
+#[test]
+fn the_import_section_names_the_files_and_the_command() {
+    use nonos_dev::layout::{listing, program, receipt, trailer};
+    let at = GUIDE.find("## Install it on another machine").expect("the import section");
+    let section = &GUIDE[at..at + GUIDE[at..].find("## On a release image").expect("its end")];
+    for f in [program("hello"), trailer("hello"), receipt("hello"), listing("hello")] {
+        let name = f.strip_prefix("out/").expect("under out/");
+        assert!(section.contains(&format!("`{name}`")), "{name}");
+    }
+    assert!(section.contains("`out/hello.listing`"));
+    assert!(section.contains("nonos dev import hello"));
+    assert!(RUN.contains("nonos dev import NAME   (list one published on another machine)"));
+}
