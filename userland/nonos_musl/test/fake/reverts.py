@@ -19,6 +19,7 @@ from reverts_waitv import WAITV, WAITV_TSAN
 from reverts_map_fixed import MAP_FIXED, MAP_FIXED_TSAN
 from reverts_memlock import MEMLOCK
 from reverts_opath import OPATH
+from reverts_probe import PROBE_ARGS
 from reverts_vectored import VECTORED
 from reverts_stack import STACK
 from reverts_statx import STATX_FIXES
@@ -38,8 +39,7 @@ LOCKS = "src/nonos/locks.c"
 SPAWN = "src/nonos/spawn.c"
 SOCK = "src/nonos/sock.c"
 EPOLL = "src/nonos/epoll.c"
-EPCALLS = "src/nonos/epoll_calls.c"
-EPWAIT = "src/nonos/epoll_wait.c"
+EPCALLS, EPWAIT = "src/nonos/epoll_calls.c", "src/nonos/epoll_wait.c"
 HINTS = "src/nonos/hints.c"
 SYSINFO = "src/nonos/sysinfo.c"
 
@@ -585,7 +585,7 @@ TSAN = {
     ]),
 }
 REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | MEMLOCK | OPATH | VECTORED
-REVERTS |= STACK | STATX_FIXES | CRT_REVERTS
+REVERTS |= STACK | STATX_FIXES | CRT_REVERTS | PROBE_ARGS
 TSAN |= WAITV_TSAN | MAP_FIXED_TSAN
 
 

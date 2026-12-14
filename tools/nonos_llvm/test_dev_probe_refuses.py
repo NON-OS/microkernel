@@ -1,0 +1,78 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The --dev check of tools/nonos-native-check (nonos_native_check/dev.sh)
+over a built C library, as test_dev_probe_build.py finds it. The flags
+dev_probe.sh builds the probe with are each held: without
+-fno-stack-protector or -ffunction-sections the object is refused. `refuses`
+passes, and fails under each planted revert of the --dev check."""
+
+import os
+import shutil
+import unittest
+
+from nonos_llvm.test_dev_probe_build import BUILT, MUSL, ROOT, Probe, run
+
+DEV = "nonos_native_check/dev.sh"
+REFUSES = "nonos_native_check/refuses_dev.sh"
+# name: (file, text as it is, text of the revert)
+PLANTS = {
+    "a relocation accepted": (DEV, '[ -z "$found" ] || fail "$obj holds relocations',
+                              'true || fail "$obj holds relocations'),
+    "a local symbol skipped": (DEV, '"$NM" --defined-only "$obj"', '"$NM" --defined-only --extern-only "$obj"'),
+    "the llvm-nm test dropped": (DEV, '[ "$found" = "$PROBE_NAMES " ] || fail', 'true || fail'),
+    "the trap scan dropped": (DEV, '[ "$found" = "own nonos_dev_probe_local_sign own nonos_dev_probe_tool_form " ] ||',
+                              'true ||'),
+    "the machine not read": (DEV, 'grep -q "Machine:.*$machine" "$work/probe.header" ||', 'true ||'),
+    "a section shared": (DEV, 'grep -q " \\.text\\.$found " "$work/probe.sections" ||', 'true ||'),
+    "the cases built without sections": (REFUSES, "-fno-stack-protector -ffunction-sections -Wno",
+                                         "-fno-stack-protector -Wno"),
+    "the cases built with the guard": (REFUSES, "-fno-stack-protector -ffunction-sections -Wno",
+                                       "-ffunction-sections -Wno"),
+}
+
+
+@unittest.skipUnless(BUILT, "a built C library with its probe, and the LLVM tools")
+class Refuses(Probe, unittest.TestCase):
+    def test_each_flag_of_the_probe_is_held_by_dev(self):
+        """dev_probe.sh as it is, then with each flag dropped: the object
+        is taken, then refused for the relocation of the stack guard or
+        for its one section. `refuses` is the other test."""
+        flags = "$CFLAGS -fno-stack-protector -ffunction-sections "
+        for plant, refusal in ((None, None), ((flags, "$CFLAGS -ffunction-sections "), "holds relocations"),
+                               ((flags, "$CFLAGS -fno-stack-protector "), "no section of its own")):
+            shutil.rmtree(self.tmp / "musl", ignore_errors=True)
+            out = self.library()
+            self.assertEqual(self.dev_probe(out, plant).returncode, 0)
+            shutil.rmtree(out / "sysroot")
+            (out / "sysroot").symlink_to(MUSL / "sysroot")
+            exe = self.program(out / "dev/nonos_dev_probe.o")
+            r = run("bash", ROOT / "tools/nonos-native-check", "program", "x86_64", exe, out, "--dev",
+                    env={**os.environ, "NONOS_NATIVE_PROVED": "1"})
+            if refusal is None:
+                self.assertEqual(r.returncode, 0, r.stderr)
+            else:
+                self.assertNotEqual(r.returncode, 0, plant)
+                self.assertIn(refusal, r.stderr)
+
+    def refuses(self, plant=None):
+        tools = self.tmp / "tools"
+        shutil.rmtree(tools, ignore_errors=True)
+        shutil.copytree(ROOT / "tools/nonos_native_check", tools / "nonos_native_check")
+        shutil.copy(ROOT / "tools/nonos-native-check", tools)
+        if plant:
+            path, now, before = plant
+            text = (tools / path).read_text()
+            self.assertEqual(text.count(now), 1, now)
+            (tools / path).write_text(text.replace(now, before))
+        return run("bash", tools / "nonos-native-check", "refuses", "x86_64", MUSL)
+
+    def test_refuses_holds_and_each_planted_revert_is_caught(self):
+        r = self.refuses()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for what, plant in PLANTS.items():
+            self.assertNotEqual(self.refuses(plant).returncode, 0, f"{what} was not caught")
+
+
+if __name__ == "__main__":
+    unittest.main()

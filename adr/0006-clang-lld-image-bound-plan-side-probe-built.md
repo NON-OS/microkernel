@@ -12,17 +12,23 @@ page, host tested; no booted run, no build of LLVM.
   [`dev_probe.sh:21`](../userland/nonos_musl/dev_probe.sh#L21 "in_libc"),
   linked by [`CMakeLists.txt:43`](../userland/nonos_llvm/cc/CMakeLists.txt#L43 "NONOS_DEV_PROBE"),
   called by [`mark.c:23`](../userland/nonos_llvm/cc/mark.c#L23 "cc_test_mark").
-- `--dev`: [`dev.sh:20`](../tools/nonos_native_check/dev.sh#L20 "dev_probe"),
+- `--dev`: [`dev.sh:21`](../tools/nonos_native_check/dev.sh#L21 "dev_probe"),
   on [`build.sh:85`](../userland/nonos_llvm/build.sh#L85 "--dev"). The last
   function of the library was read as one of the program
   ([`traps.awk:69`](../tools/nonos_native_check/traps.awk#L69 "owner = side")).
 - The runs: [`tool_selftest.rs:55`](../src/userspace/init/tool_selftest.rs#L55 "tool_wait::ended").
 - Tests: `refuses` (`refuses_dev.sh`), `test_dev_probe.py`,
-  `test_dev_probe_build.py`, `test_runner_mark.py`, `tool_mark.rs`.
-  Planted and caught: a relocation accepted, a local symbol skipped, the
-  `llvm-nm` test dropped, a second `--dev` call, the probe in a release
-  list, the probe in `libc.a`, the fixed yields. Not run: LLVM, so not
-  cc-test itself, and aarch64 `refuses` (no builtins here).
+  `test_dev_probe_build.py`, `test_dev_probe_refuses.py`,
+  `test_runner_mark.py`, `tool_mark.rs`, and `probe_tests` of the fake
+  kernel of the C library, which runs both probe calls and reads every
+  argument. Planted and caught: a relocation accepted, a local symbol
+  skipped, the `llvm-nm` test, the trap scan, the machine or the section
+  check dropped; the probe built without `-fno-stack-protector` or
+  `-ffunction-sections`; a second `--dev` call in each shell form, or the
+  one moved off the cc-test line; the probe or its directory in a release
+  list, or in the sysroot; the probe in `libc.a`; each argument of the
+  probe changed (`reverts_probe.py`); the fixed yields. Not run: LLVM, so
+  not cc-test itself, and aarch64 `refuses` (no builtins here).
 
 ## Open
 
