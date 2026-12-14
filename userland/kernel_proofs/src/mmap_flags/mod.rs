@@ -45,6 +45,9 @@ mod protect_chunks;
 #[path = "../../../../src/syscall/microkernel/memory/protect_leaves.rs"]
 mod protect_leaves;
 #[cfg(test)]
+#[path = "../../../../src/syscall/microkernel/memory/protect_range.rs"]
+mod protect_range;
+#[cfg(test)]
 #[path = "../../../../src/syscall/microkernel/memory/protect_rule.rs"]
 mod protect_rule;
 #[cfg(test)]

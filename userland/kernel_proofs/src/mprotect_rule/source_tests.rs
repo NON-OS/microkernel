@@ -42,11 +42,8 @@ fn mprotect_judges_every_page_under_the_lock_before_it_changes_any() {
         "call_pages(addr, length, prot)",
         "let (asid, _space) = match hold_own() {",
         "busy::begin(start,",
-        "View::read(asid, at(first), count, between)",
-        "let pages = (0..count as usize).map(|i| view.page(i));",
-        "first_refusal(pages, prot)",
-        "reprotect_span_in_asid(",
-        "judge_then_change(pages, read, judge, change)",
+        "let own = Own { asid, perms: page_permissions(prot) };",
+        "protect(&own, start, pages, prot)",
     ];
     let places: Vec<usize> = order.iter().map(|w| at(MPROTECT, w)).collect();
     assert!(places.windows(2).all(|w| w[0] < w[1]), "{order:?}");
