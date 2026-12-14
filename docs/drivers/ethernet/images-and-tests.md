@@ -4,11 +4,11 @@ Which build carries which Ethernet driver, and what the host tests show on this 
 
 ## Which image carries which driver
 
-- The desktop base, which every desktop image builds on, carries virtio-net ([`mk/20-build.mk:1543-1546`](../../../mk/20-build.mk#L1543-L1546 "DESKTOP_BASE_SLUGS"), `DESKTOP_BASE_SLUGS`).
+- The desktop base, which every desktop image builds on, carries virtio-net ([`mk/20-build.mk:1561-1564`](../../../mk/20-build.mk#L1561-L1564 "DESKTOP_BASE_SLUGS"), `DESKTOP_BASE_SLUGS`).
 - The full image that `make` builds adds e1000, RTL8139 and RTL8169, with the two Wi-Fi drivers (`Cargo.toml:627-638`, `microkernel-full-gui`).
 - The air-gapped [build profile](../../overview/glossary-boot-root-record.md#build-profile) drops every network driver and the whole stack ([`tools/nix/config.nix:50-57`](../../../tools/nix/config.nix#L50-L57 "networkFeatures"), `networkFeatures`).
-- `nonos-mk-ethernet-prod` builds the desktop with the three wired drivers ([`mk/20-build.mk:1591-1600`](../../../mk/20-build.mk#L1591-L1600 "ETHERNET_DRIVER_ARTIFACTS"), `ETHERNET_DRIVER_ARTIFACTS`). No QEMU run target attaches an e1000 or RTL8139 device, so this release has no QEMU run for them.
-- The build includes the capsule makefiles of virtio-net, e1000, RTL8139 and RTL8169 and of no other Ethernet driver ([`mk/20-build.mk:775-785`](../../../mk/20-build.mk#L775-L785 "capsule_driver_e1000"), `capsule_driver_e1000`). The e1000e, igc and USB capsules are therefore in no image.
+- `nonos-mk-ethernet-prod` builds the desktop with the three wired drivers ([`mk/20-build.mk:1615-1624`](../../../mk/20-build.mk#L1615-L1624 "ETHERNET_DRIVER_ARTIFACTS"), `ETHERNET_DRIVER_ARTIFACTS`). No QEMU run target attaches an e1000 or RTL8139 device, so this release has no QEMU run for them.
+- The build includes the capsule makefiles of virtio-net, e1000, RTL8139 and RTL8169 and of no other Ethernet driver ([`mk/20-build.mk:794-804`](../../../mk/20-build.mk#L794-L804 "capsule_driver_e1000"), `capsule_driver_e1000`). The e1000e, igc and USB capsules are therefore in no image.
 
 ## Tests on this commit
 

@@ -38,7 +38,7 @@ the code decides, and these pages follow it:
   `sys_pio_grant` takes a BAR index and flags where the file lists a port range
   (`src/syscall/microkernel/dispatch/pio.rs:31-34`). For `MIRA` and `MIRP`,
   `sys_irq_ack` and `sys_irq_poll` take a grant id where the file lists a slot
-  (`src/syscall/microkernel/irq/ack.rs:38`,
+  ([`src/syscall/microkernel/irq/poll.rs:29`](../../src/syscall/microkernel/irq/poll.rs#L29 "sys_irq_poll"),
   `src/syscall/microkernel/irq/poll.rs:42`). For `GDIM`,
   `handle_display_dimensions` takes four arguments where the file lists two
   ([`src/syscall/dispatch/router/graphics_backend.rs:52`](../../src/syscall/dispatch/router/graphics_backend.rs#L52 "handle_display_dimensions")). For `MPCW`, the file

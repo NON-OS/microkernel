@@ -25,7 +25,7 @@ tests first.
 The Lean 4 models in `verification/lean/` are not built by `nix flake check`.
 Its `static-evidence` check requires the `sorry_count` that
 `verification/evidence/collect-evidence.sh` finds in their sources to be zero
-(`tools/nix/checks.nix:240-246`), and it passes on this commit. Kani, Verus, the
+([`tools/nix/checks.nix:240-246`](../../tools/nix/checks.nix#L240-L246 "dir")), and it passes on this commit. Kani, Verus, the
 Charon and Aeneas extraction and the fuzzers run outside the flake, as the
 header of `tools/nix/checks.nix` says. Everything NONOS trusts without proof is
 listed in [verification/ASSUMPTIONS.md](../../verification/ASSUMPTIONS.md).

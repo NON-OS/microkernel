@@ -124,7 +124,7 @@ An install over the old system is not affected: the installer clears the key hea
   - Files in memory and in the store only: `capsule_vfs` in [`userland/capsule_vfs/README.md:5-9`](../../userland/capsule_vfs/README.md#L5-L9 "capsule_vfs").
   - The USB storage driver serves sectors: `capsule_driver_usb_msc` in [`userland/capsule_driver_usb_msc/README.md:5-8`](../../userland/capsule_driver_usb_msc/README.md#L5-L8 "capsule_driver_usb_msc").
 - The rollback floor
-  - The index, `rollback_index`, 1 by default and raised only for a security release: `nonos.toml:27-29` and [`tools/nix/config.nix:241`](../../tools/nix/config.nix#L241 "rollback_index"), signed in by `sign_kernel` in [`tools/nonos_seal/chain.py:65-70`](../../tools/nonos_seal/chain.py#L65-L70 "sign_kernel").
+  - The index, `rollback_index`, 1 by default and raised only for a security release: `nonos.toml:27-29` and [`tools/nix/config.nix:250`](../../tools/nix/config.nix#L250 "rollback_index"), signed in by `sign_kernel` in [`tools/nonos_seal/chain.py:65-70`](../../tools/nonos_seal/chain.py#L65-L70 "sign_kernel").
   - Each verified boot raises the floor: `commit_rollback` in [`nonos-bootloader/src/boot/crypto/rollback/commit.rs:28-49`](../../nonos-bootloader/src/boot/crypto/rollback/commit.rs#L28-L49 "commit_rollback").
   - A kernel below the floor is refused: `enforce_floor` in [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:30-41`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L30-L41 "enforce_floor").
   - The title `This kernel is older than allowed`: `PLATFORM` in [`nonos-bootloader/src/display/boot/refusal/platform.rs:21-26`](../../nonos-bootloader/src/display/boot/refusal/platform.rs#L21-L26 "PLATFORM").

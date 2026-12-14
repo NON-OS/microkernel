@@ -28,8 +28,8 @@ volume](../overview/glossary-claim-epoch.md#data-volume) the plan names.
 | `MDRM` | `0x4D52444D` | `MkDataRemove` | StreamImport | `can_stream_import` [`src/syscall/contract/cap_table/mk_device.rs:64`](../../src/syscall/contract/cap_table/mk_device.rs#L64 "can_stream_import") | Take an imported file off the data volume, with its record. |
 | `MUOP` | `0x504F554D` | `MkUserObjPut` | UserFiles | `can_user_files` [`src/syscall/contract/cap_table/mk_device.rs:64`](../../src/syscall/contract/cap_table/mk_device.rs#L64 "can_stream_import") | Write one object of the files of the user whole, at most 1 MiB, by number, under `/u/` on the data volume. |
 | `MUOR` | `0x524F554D` | `MkUserObjRead` | UserFiles | `can_user_files` [`src/syscall/caps/checks/system.rs:91`](../../src/syscall/caps/checks/system.rs#L91 "can_user_files") | Read a range of such an object, at most 1 MiB. |
-| `MUOS` | `0x534F554D` | `MkUserObjSize` | UserFiles | `can_user_files` `src/syscall/contract/cap_table/mk_device.rs:54` | The length of such an object, or ENOENT. |
-| `MUOD` | `0x444F554D` | `MkUserObjDrop` | UserFiles | `can_user_files` `src/syscall/contract/cap_table/mk_device.rs:54` | Remove such an object. |
+| `MUOS` | `0x534F554D` | `MkUserObjSize` | UserFiles | `can_user_files` [`src/syscall/caps/checks/system.rs:91`](../../src/syscall/caps/checks/system.rs#L91 "can_user_files") | The length of such an object, or ENOENT. |
+| `MUOD` | `0x444F554D` | `MkUserObjDrop` | UserFiles | `can_user_files` [`src/syscall/caps/checks/system.rs:91`](../../src/syscall/caps/checks/system.rs#L91 "can_user_files") | Remove such an object. |
 
 ### Attestation, signing roots and installs
 

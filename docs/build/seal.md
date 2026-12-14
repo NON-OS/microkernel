@@ -27,7 +27,7 @@ The options are defined in `main` ([`tools/nonos_seal/__main__.py:30-37`](../../
 
 ## Who runs it
 
-The maintainers run the release seal on their own machine, where the release keys are. The kernel private signing keys are not committed; the seal copies only their public halves into the tree for the loader to compile in (`kernelKeys`, [`tools/nix/image.nix:227-234`](../../tools/nix/image.nix#L227-L234 "kernelKeys")). The `release` bundle CI publishes is unsigned, and the workflow that builds it holds no key (`release`, `.github/workflows/ci-release-artifacts.yml:3-5`); the `release` workflow then signs build provenance over the release assets (`attest-build-provenance`, `.github/workflows/release.yml:110-113`). CI jobs in production trust mode read an Ed25519 seed from the `SIGNING_KEY_BASE64` repository secret and stop without it (`SIGNING_KEY_BASE64`, [`nonos-ci/setup-signing-key.sh:8-10`](../../nonos-ci/setup-signing-key.sh#L8-L10 "SIGNING_KEY_BASE64")). What that secret holds is a repository setting, not visible in the tree.
+The maintainers run the release seal on their own machine, where the release keys are. The kernel private signing keys are not committed; the seal copies only their public halves into the tree for the loader to compile in (`kernelKeys`, [`tools/nix/image.nix:252-259`](../../tools/nix/image.nix#L252-L259 "kernelKeys")). The `release` bundle CI publishes is unsigned, and the workflow that builds it holds no key (`release`, `.github/workflows/ci-release-artifacts.yml:3-5`); the `release` workflow then signs build provenance over the release assets (`attest-build-provenance`, `.github/workflows/release.yml:110-113`). CI jobs in production trust mode read an Ed25519 seed from the `SIGNING_KEY_BASE64` repository secret and stop without it (`SIGNING_KEY_BASE64`, [`nonos-ci/setup-signing-key.sh:8-10`](../../nonos-ci/setup-signing-key.sh#L8-L10 "SIGNING_KEY_BASE64")). What that secret holds is a repository setting, not visible in the tree.
 
 With `--release`, the seal refuses a tree that differs from the commit outside `nonos-data/trust/`, `nonos-data/market/` and `nonos-data/models/`, where it writes its own output (`preflight`, [`tools/nonos_seal/__main__.py:45-49`](../../tools/nonos_seal/__main__.py#L45-L49 "work")), and refuses any profile with the development loader (`release`, [`tools/nonos_seal/preflight.py:40-41`](../../tools/nonos_seal/preflight.py#L40-L41 "preflight")).
 
@@ -75,7 +75,7 @@ Everything goes to `target/release/<name>/`, where the name is that of the profi
 | `esp/` | the ESP the image boots from |
 | `nonos.img` | the USB image |
 | `nonos.iso` | a UEFI ISO of the same ESP |
-| `build-receipt.json` | the roots, the loader, the kernel and the media by hash (`build_receipt`, [`tools/nonos_seal/__main__.py:97-99`](../../tools/nonos_seal/__main__.py#L97-L99 "build_receipt")) |
+| `build-receipt.json` | the roots, the loader, the kernel and the media by hash (`build_receipt`, [`tools/nonos_seal/__main__.py:105-107`](../../tools/nonos_seal/__main__.py#L105-L107 "build_receipt")) |
 | `nonos-release.json` | the configuration, the build manifest and every sealed file by sha256 (`record`, [`tools/nonos_seal/verify.py:99-111`](../../tools/nonos_seal/verify.py#L99-L111 "record")) |
 | `IMAGE-SHA256SUMS`, `IMAGE-BLAKE3SUMS` | the SHA-256 and BLAKE3 of `nonos.img` and `nonos.iso`, one line per file by its name, which `sha256sum -c` and `b3sum -c` check; the release notes tell users to run both (`write`, [`tools/nonos_seal/sums.py:38-55`](../../tools/nonos_seal/sums.py#L38-L55 "write")) |
 | `logs/` | one log per command the seal ran |
@@ -88,7 +88,7 @@ The USB image starts as a 384 MiB GPT disk with one EFI partition named `NONOS-E
 
 The FAT serial and every timestamp on the media are pinned, so the media carry no clock (`IMAGE_DATE`, [`tools/nonos_seal/media.py:43-45`](../../tools/nonos_seal/media.py#L43-L45 "IMAGE_DATE")).
 
-After a seal, commit the files it staged under `nonos-data/`, so the next `nix build` of the tree gives exactly the sealed kernel and loader (`say`, [`tools/nonos_seal/__main__.py:107-109`](../../tools/nonos_seal/__main__.py#L107-L109 "say")).
+After a seal, commit the files it staged under `nonos-data/`, so the next `nix build` of the tree gives exactly the sealed kernel and loader (`say`, [`tools/nonos_seal/__main__.py:102-104`](../../tools/nonos_seal/__main__.py#L102-L104 "say")).
 
 ## The checks at the end
 

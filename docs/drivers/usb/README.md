@@ -28,7 +28,7 @@ flowchart LR
     M --> B[kernel block layer]
 ```
 
-`driver.xhci0` owns the xHCI controllers: their registers, rings and DMA. It knows nothing of keyboards or disks. The class [capsules](../../overview/glossary-boot-root-record.md#capsule) `driver.usb_hid0` and `driver.usb_msc0` read descriptors and run transfers through it. Its service is a [held endpoint](../../overview/glossary-hardware-broker.md#held-endpoint): the kernel lets only those two send to it, because the controller carries raw transfers to every device behind it (`src/services/registry/held_table.rs:30-32`, `driver.xhci0`). Keyboard and mouse events go to the kernel input ring and from there to `input_router`; disk sectors go to the kernel block layer.
+`driver.xhci0` owns the xHCI controllers: their registers, rings and DMA. It knows nothing of keyboards or disks. The class [capsules](../../overview/glossary-boot-root-record.md#capsule) `driver.usb_hid0` and `driver.usb_msc0` read descriptors and run transfers through it. Its service is a [held endpoint](../../overview/glossary-hardware-broker.md#held-endpoint): the kernel lets only those two send to it, because the controller carries raw transfers to every device behind it ([`src/services/registry/held_table.rs:30-32`](../../../src/services/registry/held_table.rs#L30-L32 "HELD"), `driver.xhci0`). Keyboard and mouse events go to the kernel input ring and from there to `input_router`; disk sectors go to the kernel block layer.
 
 ## Finding controllers
 

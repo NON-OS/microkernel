@@ -9,9 +9,9 @@ taking a weaker path.
 
 - No route beats the wrong route. A chosen network that is not running gives
   `Down`, never `Direct` (`pick` in
-  [`userland/nonos_route_link/src/pick.rs:119-126`](../../userland/nonos_route_link/src/pick.rs#L119-L126 "Direct")). The wallet chain reads go
+  [`userland/nonos_route_link/src/pick.rs:118-125`](../../userland/nonos_route_link/src/pick.rs#L118-L125 "Direct")). The wallet chain reads go
   over Nym or Tor even when Direct is chosen (`private_only` in
-  [`userland/nonos_route_link/src/pick.rs:84-98`](../../userland/nonos_route_link/src/pick.rs#L84-L98 "private_only")).
+  [`userland/nonos_route_link/src/pick.rs:83-97`](../../userland/nonos_route_link/src/pick.rs#L83-L97 "private_only")).
 - No factory address on the wire. The e1000 driver fails when it has no
   randomness for a station address, rather than fall back to the address in its
   EEPROM (`draw` in

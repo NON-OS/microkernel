@@ -93,7 +93,7 @@ These items were reported working on one machine: Wi-Fi on the Realtek RTL8821CE
   - The menu raises the floor of the build and never lowers it: `policy_of` in [`nonos-bootloader/src/bootmenu/ready.rs:43-52`](../../nonos-bootloader/src/bootmenu/ready.rs#L43-L52 "policy_of").
   - `hardened` and `airgapped` use the production loader policy: `loader` in [`tools/nix/config.nix:115-128`](../../tools/nix/config.nix#L115-L128 "loader").
   - `BUILD FLOOR` beside the Secure Boot and TPM state: `facts` in [`nonos-bootloader/src/bootmenu/platform.rs:33-50`](../../nonos-bootloader/src/bootmenu/platform.rs#L33-L50 "facts").
-  - The loader signed with the db key alone, and the `--release` stop: `secure_boot` in [`tools/nonos_seal/chain.py:97-104`](../../tools/nonos_seal/chain.py#L97-L104 "secure_boot") and [`tools/nonos_seal/__main__.py:84`](../../tools/nonos_seal/__main__.py#L84 "kernel_bin").
+  - The loader signed with the db key alone, and the `--release` stop: `secure_boot` in [`tools/nonos_seal/chain.py:97-104`](../../tools/nonos_seal/chain.py#L97-L104 "secure_boot") and [`tools/nonos_seal/__main__.py:91`](../../tools/nonos_seal/__main__.py#L91 "kernel_bin").
   - `ROLLBACK` with `NO COUNTER`: `tpm_counter_ok` in [`nonos-bootloader/src/bootmenu/platform.rs:46-50`](../../nonos-bootloader/src/bootmenu/platform.rs#L46-L50 "tpm_counter_ok").
   - No floor without a TPM, and its note: `Floor::Unprotected` in [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:63-69`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L63-L69 "Unprotected").
   - The loader word only: `decide` in [`src/security/boot/loader_check/run.rs:34-55`](../../src/security/boot/loader_check/run.rs#L34-L55 "decide"), and its log line, `SelfReported` in [`src/security/boot/loader_check/log.rs:30-31`](../../src/security/boot/loader_check/log.rs#L30-L31 "SelfReported").
@@ -105,7 +105,7 @@ These items were reported working on one machine: Wi-Fi on the Realtek RTL8821CE
   - 256 MiB free for a volume in RAM, and the `[DATA] live boot:` line: `LEAST` in [`src/fs/blockfs_volume/session.rs:37-47`](../../src/fs/blockfs_volume/session.rs#L37-L47 "LEAST").
   - The system share, the larger of 1 GiB and a quarter: `reserve` in [`src/fs/cryptoblock/ram.rs:58-61`](../../src/fs/cryptoblock/ram.rs#L58-L61 "reserve").
   - The Qwen install refusal: `WHY_NO_MEMORY` in [`userland/market_proto/src/reason/volume.rs:54-58`](../../userland/market_proto/src/reason/volume.rs#L54-L58 "WHY_NO_MEMORY").
-  - 8G by default, and the help on 2G: `mem` in `tools/nonos_qemu/__main__.py:64`.
+  - 8G by default, and the help on 2G: `mem` in [`tools/nonos_qemu/__main__.py:64`](../../tools/nonos_qemu/__main__.py#L64 "args").
 - USB stick
   - 384 MiB for the table, store, plan and ESP: `USB_MB` in [`tools/nonos_seal/media.py:30`](../../tools/nonos_seal/media.py#L30 "USB_MB").
   - The Qwen3 0.6B tier laid past the ESP: `STICK_TIER` in [`tools/nonos_seal/media.py:36`](../../tools/nonos_seal/media.py#L36 "STICK_TIER").

@@ -14,7 +14,7 @@ nix build .#core
 
 Not tested in this release.
 
-`make profiles` prints, for each profile, what it is, who it is for, its privacy posture and its [loader policy](../overview/glossary-linux-personality.md#loader-policy) (`describe`, [`tools/nix/config.nix:403-412`](../../tools/nix/config.nix#L403-L412 "describe")).
+`make profiles` prints, for each profile, what it is, who it is for, its privacy posture and its [loader policy](../overview/glossary-linux-personality.md#loader-policy) (`describe`, [`tools/nix/config.nix:413-422`](../../tools/nix/config.nix#L413-L422 "describe")).
 
 ## The profiles
 
@@ -32,7 +32,7 @@ Not tested in this release.
 | `city`, [`tools/nix/config.nix:183-191`](../../tools/nix/config.nix#L183-L191 "loader") | `microkernel-desktop-gui`, `nonos-dev-attest` and `nonos-capsule-city`, with no first-boot setup | `dev-qemu` | nothing | the City on a booted image, started at boot. A development capsule until the release signer enrols it ([capsule_city](../../userland/capsule_city/README.md)) |
 | `records`, [`tools/nix/config.nix:199-209`](../../tools/nix/config.nix#L199-L209 "records") | the standard set as its development twin resolves it (`nonos-dev-attest`) and `nonos-capsule-records` | `dev-qemu` | what `standard` takes out but `capsule-serial-debug` | the platform records ([records.md](../platform/records.md)): the standard image development twin plus `capsule_records` and nothing else, so its enabled features are those of `standard-dev` and `nonos-capsule-records` (`tools/nix/profiles.json`). Init starts the probe after the network stack, whatever first-boot setup is doing, and `tools/nonos-records` boots it and reads its figures. No other profile names the feature ([capsule_records](../../userland/capsule_records/README.md)) |
 | `recon-lab`, [`tools/nix/config.nix:212-221`](../../tools/nix/config.nix#L212-L221 "recon-lab") | `microkernel-desktop-gui`, `nonos-dev-attest` and `nonos-recon-probe-lab`, with no first-boot setup | `dev-qemu` | nothing | the lab run of the recon probe: init runs the probe once at boot against an HTTP server on the QEMU host, with the scope, signature and test trust root a development vfs seeds, and `ci-recon-lab` checks it reached the server ([capsule_recon_probe](../../userland/capsule_recon_probe/README.md)) |
-| `core`, [`tools/nix/config.nix:222-229`](../../tools/nix/config.nix#L222-L229 "core") | `microkernel-capsules` | `standard-qemu` | nothing | kernel work and the smallest image that boots |
+| `core`, [`tools/nix/config.nix:231-238`](../../tools/nix/config.nix#L231-L238 "core") | `microkernel-capsules` | `standard-qemu` | nothing | kernel work and the smallest image that boots |
 
 `microkernel-full-gui`, the set `make` builds by default, is the desktop with every production hardware driver [capsule](../overview/glossary-boot-root-record.md#capsule), the market and first-boot setup (`Cargo.toml:627-646`). `microkernel-capsules`, the set of the `core` profile, is the core kernel with three capsules embedded: proof I/O, the RAM file system and the keyring (`Cargo.toml:251-257`).
 
@@ -45,7 +45,7 @@ The description of the profile says the `production` loader refuses to start wit
 | key | default | what it does |
 |---|---|---|
 | `profile` | `standard` | the kind of image (`profile`, `nonos.toml:17`) |
-| `dev` | `false` | builds the profile development twin, with path-only attestation and the `dev-qemu` loader, under the name `<profile>-dev`; `nonos.toml` does not list this key (`dev`, [`tools/nix/config.nix:238-242`](../../tools/nix/config.nix#L238-L242 "false")) |
+| `dev` | `false` | builds the profile development twin, with path-only attestation and the `dev-qemu` loader, under the name `<profile>-dev`; `nonos.toml` does not list this key (`dev`, [`tools/nix/config.nix:247-251`](../../tools/nix/config.nix#L247-L251 "false")) |
 | `smp` | `true` | brings up every CPU the firmware enables, through the `nonos-smp` feature; no profile turns it off, and with `false` the kernel runs on the boot CPU alone (`smp`, `nonos.toml:19-20`) |
 | `install` | `true` | keeps first-boot setup and the installer; `false` takes both out (`install`, `nonos.toml:22-25`) |
 | `rollback_index` | `1` | the [rollback index](../overview/glossary-rollback-index.md#rollback-index) bound into the signed kernel (`rollback_index`, `nonos.toml:27-29`) |
@@ -56,7 +56,7 @@ The description of the profile says the `production` loader refuses to start wit
 
 The defaults live in the flake as well, and a key the flake does not know fails the evaluation (`defaults`, [`tools/nix/config.nix:232-246`](../../tools/nix/config.nix#L232-L246 "defaults")).
 
-`nonos.toml` states that every boot is amnesic: nothing is kept unless the person chooses to install in first-boot setup. With `install = false` the image has no first-boot setup and no installer, so no boot of it can keep anything or write a disk (`install`, `nonos.toml:22-25`). Such a build takes the name suffix `-live`, and a development twin takes `-dev` (`name`, [`tools/nix/config.nix:240`](../../tools/nix/config.nix#L240 "install")).
+`nonos.toml` states that every boot is amnesic: nothing is kept unless the person chooses to install in first-boot setup. With `install = false` the image has no first-boot setup and no installer, so no boot of it can keep anything or write a disk (`install`, `nonos.toml:22-25`). Such a build takes the name suffix `-live`, and a development twin takes `-dev` (`name`, [`tools/nix/config.nix:249`](../../tools/nix/config.nix#L249 "install")).
 
 ## How a profile resolves
 
@@ -87,13 +87,13 @@ profile = "hardened"
 loader = "standard"
 ```
 
-When a feature the kernel tests by name pulls back something the profile takes out, the flake still evaluates, but the kernel refuses to build and says which features are tangled and that the profile builds only with `install = false` (`blocked`, [`tools/nix/config.nix:366-370`](../../tools/nix/config.nix#L366-L370 "blocked"), `refuse`, [`tools/nix/image.nix:101-111`](../../tools/nix/image.nix#L101-L111 "refuse")).
+When a feature the kernel tests by name pulls back something the profile takes out, the flake still evaluates, but the kernel refuses to build and says which features are tangled and that the profile builds only with `install = false` (`blocked`, [`tools/nix/config.nix:396-400`](../../tools/nix/config.nix#L396-L400 "blocked"), `refuse`, [`tools/nix/image.nix:126-136`](../../tools/nix/image.nix#L126-L136 "refuse")).
 
 The `kernel-profile-<profile>` checks type-check the kernel with exactly each profile features (`profileChecks`, [`tools/nix/checks.nix:234-258`](../../tools/nix/checks.nix#L234-L258 "profileChecks")), and the build receipt reads the kernel bytes to confirm that no capsule a profile takes out is inside it (`enforcement`, `tools/nonos-receipt:103-126`).
 
 ## The image capability ceiling
 
-Each build writes the OR of the [capability ceilings](../overview/glossary-boot-root-record.md#capability-ceiling) of the capsules its profile ships into the trust policy the kernel embeds (`ceilingOf`, [`tools/nix/image.nix:79-84`](../../tools/nix/image.nix#L79-L84 "ceilingOf")), and the kernel bakes that value in (`BAKED`, [`src/security/image_ceiling/value.rs:26-28`](../../src/security/image_ceiling/value.rs#L26-L28 "BAKED")). In this release the ceiling is not enforced. Capsule spawn calls only `would_refuse`, which prints `[CEILING] not enforced, would refuse` and the capsule name when a capsule asks for more, then lets the spawn go on (`would_refuse`, [`src/security/image_ceiling/value.rs:26-33`](../../src/security/image_ceiling/value.rs#L26-L33 "BAKED"), [`src/security/image_ceiling/value.rs:26`](../../src/security/image_ceiling/value.rs#L26 "BAKED")). Until it is, the image-wide limit adds nothing at spawn. [Capabilities](../kernel/capabilities.md) describes the bits.
+Each build writes the OR of the [capability ceilings](../overview/glossary-boot-root-record.md#capability-ceiling) of the capsules its profile ships into the trust policy the kernel embeds (`ceilingOf`, [`tools/nix/image.nix:88-93`](../../tools/nix/image.nix#L88-L93 "ceilingOf")), and the kernel bakes that value in (`BAKED`, [`src/security/image_ceiling/value.rs:26-28`](../../src/security/image_ceiling/value.rs#L26-L28 "BAKED")). In this release the ceiling is not enforced. Capsule spawn calls only `would_refuse`, which prints `[CEILING] not enforced, would refuse` and the capsule name when a capsule asks for more, then lets the spawn go on (`would_refuse`, [`src/security/image_ceiling/value.rs:26-33`](../../src/security/image_ceiling/value.rs#L26-L33 "BAKED"), [`src/security/image_ceiling/value.rs:26`](../../src/security/image_ceiling/value.rs#L26 "BAKED")). Until it is, the image-wide limit adds nothing at spawn. [Capabilities](../kernel/capabilities.md) describes the bits.
 
 ## Build profiles and boot modes
 

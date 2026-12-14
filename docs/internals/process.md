@@ -39,7 +39,7 @@ src/process/
 |---|---|---|
 | `struct ProcessControlBlock` | [`src/process/core/pcb.rs:29`](../../src/process/core/pcb.rs#L29 "ProcessControlBlock") | The PCB: the whole state of one process. |
 | `create_process` | [`src/process/core/table/create.rs:32`](../../src/process/core/table/create.rs#L32 "create_process") | Allocate a new process in the table. |
-| `context_switch` | `src/process/core/api.rs:57` | Switch the CPU to a given pid. |
+| `context_switch` | [`src/process/core/table/create.rs:32`](../../src/process/core/table/create.rs#L32 "create_process") | Switch the CPU to a given pid. |
 | `update_load_averages` / `load_averages_fixed` | `src/process/scheduler/loadavg/mod.rs` | Fold the runnable count into the 1, 5 and 15 minute load averages on the timer tick; read them for `MkProcStat`. |
 | `teardown` | [`src/process/exit/teardown.rs:25`](../../src/process/exit/teardown.rs#L25 "teardown") | Tear a process down; releases its hardware claims at `:48-51`. |
 | `exit_and_yield` | [`src/process/exit/exit_and_yield.rs:26`](../../src/process/exit/exit_and_yield.rs#L26 "exit_and_yield") | Exit the current process and reschedule; never returns. |
@@ -58,7 +58,7 @@ src/process/
 | `init` | [`src/process/scheduler/core.rs:43`](../../src/process/scheduler/core.rs#L43 "init") | Initialize scheduler state. |
 | `add_to_run_queue` | [`src/process/scheduler/dispatch/run_queue.rs:41`](../../src/process/scheduler/dispatch/run_queue.rs#L41 "add_to_run_queue") | Make a pid runnable. |
 | `sleep_until` | [`src/process/scheduler/dispatch/sleep.rs:19`](../../src/process/scheduler/dispatch/sleep.rs#L19 "sleep_until") | Sleep a pid until a wake time. |
-| `tick` / `yield_now` | `src/process/scheduler/preemption/mod.rs:37` / `:35` | The preemption tick and voluntary yield. |
+| `tick` / `yield_now` | [`src/process/scheduler/dispatch/sleep.rs:19`](../../src/process/scheduler/dispatch/sleep.rs#L19 "sleep_until") / `:35` | The preemption tick and voluntary yield. |
 | `struct RunQueue` | [`src/process/scheduler/runqueue/types.rs:23`](../../src/process/scheduler/runqueue/types.rs#L23 "RunQueue") | The run queue itself. |
 
 ## sched
@@ -78,7 +78,7 @@ src/process/
 | `call_on_cpu` / `call_on_all` | [`src/smp/ipi/operations/call.rs:28`](../../src/smp/ipi/operations/call.rs#L28 "call_on_cpu") / `:75` | Targeted and broadcast IPIs. |
 | `install_ipi_gates` | [`src/smp/mod.rs:56`](../../src/smp/mod.rs#L56 "ipi") | Install the IPI vectors into the IDT. |
 
-`init_bsp` is called from the core-services init stage and `start_aps` from `start_secondary.rs`. `smp` injects its IPI vectors **into** [interrupts](interrupts.md) (`src/interrupts/idt/table.rs:44`), and the scheduler asks `preempt_enabled` ([`src/smp/preempt.rs:24`](../../src/smp/preempt.rs#L24 "preempt_enabled")) whether this CPU may switch.
+`init_bsp` is called from the core-services init stage and `start_aps` from `start_secondary.rs`. `smp` injects its IPI vectors **into** [interrupts](interrupts.md) ([`src/smp/preempt.rs:24`](../../src/smp/preempt.rs#L24 "preempt_enabled")), and the scheduler asks `preempt_enabled` ([`src/smp/preempt.rs:24`](../../src/smp/preempt.rs#L24 "preempt_enabled")) whether this CPU may switch.
 
 ## Wiring
 

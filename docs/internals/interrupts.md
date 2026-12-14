@@ -45,7 +45,7 @@ src/interrupts/
 | `on_timer_interrupt` | [`src/interrupts/timer/tick.rs:21`](../../src/interrupts/timer/tick.rs#L21 "on_timer_interrupt") | The timer ISR body; drives the scheduler. |
 | `tick` | [`src/interrupts/timer/tick.rs:21`](../../src/interrupts/timer/tick.rs#L21 "on_timer_interrupt") | Bump the tick counter. |
 | `set_tick_hook` | [`src/interrupts/timer/hooks.rs:27`](../../src/interrupts/timer/hooks.rs#L27 "set_tick_hook") | Register a periodic tick hook. |
-| `get_interrupt_stats` | `src/interrupts/mod.rs:94` | Read the interrupt stats. |
+| `get_interrupt_stats` | [`src/interrupts/timer/hooks.rs:27`](../../src/interrupts/timer/hooks.rs#L27 "set_tick_hook") | Read the interrupt stats. |
 | exception handlers | [`src/interrupts/mod.rs:49-55`](../../src/interrupts/mod.rs#L49-L55 "page_fault") | `page_fault`, `double_fault`, `general_protection_fault`, timer, syscall. |
 | interrupt-context guards | [`src/interrupts/mod.rs:90-93`](../../src/interrupts/mod.rs#L90-L93 "in_interrupt_context") | `in_interrupt_context`, `InterruptGuard`, `disable_interrupts_guard`. |
 

@@ -11,7 +11,7 @@ These three modules are the kernel device layer, and the division between them i
 | `init` | `src/bus/pci/init.rs:25` | Enumerate the PCI bus. |
 | `pci_read32` / `pci_write32` | [`src/bus/pci/config.rs:23`](../../src/bus/pci/config.rs#L23 "pci_read32") / `:37` | Raw config-space access (8/16/32-bit). |
 | `find_device_by_id` / `enumerate_devices` | [`src/bus/pci/find.rs:67`](../../src/bus/pci/find.rs#L67 "enumerate_devices") / `:84` | Find a device, or list them all. |
-| `struct PciDevice` | `src/bus/pci/types.rs:34` | A discovered PCI device. |
+| `struct PciDevice` | [`src/bus/pci/find.rs:67`](../../src/bus/pci/find.rs#L67 "enumerate_devices") | A discovered PCI device. |
 
 ## drivers
 

@@ -12,7 +12,7 @@ Use the flake directly: what it takes in, the packages and apps it gives out, an
 | `rust-overlay` | `github:oxalica/rust-overlay`, with its own nixpkgs replaced by that of this flake | `dcee1adabb61484343af863501d2e3d91ef51f72` at `flake.lock:37` |
 | `starks` | `github:NON-OS/STARKs/main`, read as source and not as a flake | `a41bb8bb0dacfea614acc6fb500d0b96abd78d2b` at `flake.lock:53` |
 
-`starks` is the STARK prover and verifier the kernel, the loader and the enroll tool are built with, and the flake is the only place it is pinned (`starks`, `flake.nix:24-32`). Every `Cargo.lock` that uses it must name the same commit, and the `starks-pin` check fails when one does not (`starks-pin`, `tools/nix/checks.nix:274-276`). The `starks-bump` workflow moves the input when STARKs main moves and opens a pull request; it never merges (`cron`, `.github/workflows/starks-bump.yml:3-14`).
+`starks` is the STARK prover and verifier the kernel, the loader and the enroll tool are built with, and the flake is the only place it is pinned (`starks`, `flake.nix:24-32`). Every `Cargo.lock` that uses it must name the same commit, and the `starks-pin` check fails when one does not (`starks-pin`, [`tools/nix/checks.nix:274-276`](../../tools/nix/checks.nix#L274-L276 "static-hygiene")). The `starks-bump` workflow moves the input when STARKs main moves and opens a pull request; it never merges (`cron`, `.github/workflows/starks-bump.yml:3-14`).
 
 ## Outputs
 
@@ -34,13 +34,13 @@ On x86_64-linux this lists 175 packages:
 | `standard`, `hardened`, `airgapped`, `qemu`, `dev`, `core` | the same for each [build profile](../overview/glossary-boot-root-record.md#build-profile), the rest of `nonos.toml` unchanged (`profiles`, [`tools/nix/default.nix:133`](../../tools/nix/default.nix#L133 "profiles")) |
 | `standard-dev`, `hardened-dev`, `airgapped-dev`, `qemu-dev`, `core-dev` | each profile development twin, with path-only [attestation](../overview/glossary-amnesic-boot.md#attestation) (`nameValuePair`, [`tools/nix/default.nix:74-76`](../../tools/nix/default.nix#L74-L76 "nameValuePair")) |
 | `kernel`, `bootloader` | the kernel and the loader of the configured build alone (`kernel`, [`tools/nix/default.nix:78-79`](../../tools/nix/default.nix#L78-L79 "kernel")) |
-| `capsules` and `capsule-<slug>` | every entry of the build catalogue `tools/nix/capsules.json` together, and each alone: 116 of them, the 97 [capsules](../overview/glossary-boot-root-record.md#capsule) the build includes and the 19 signed Linux userland programs (`capsules`, [`tools/nix/default.nix:88`](../../tools/nix/default.nix#L88 "capsules")) |
+| `capsules` and `capsule-<slug>` | every entry of the build catalogue `tools/nix/capsules.json` together, and each alone: 116 of them, the 97 [capsules](../overview/glossary-boot-root-record.md#capsule) the build includes and the 19 signed Linux userland programs (`capsules`, [`tools/nix/default.nix:89`](../../tools/nix/default.nix#L89 "capsules")) |
 | `linux-userland` and `linux-<program>` | the Linux userland together, and its 17 programs alone; `qwenchat` builds three of the 19 signed binaries, one per x86-64 level (`userland`, [`tools/nix/default.nix:15`](../../tools/nix/default.nix#L15 "userland")) |
-| `busybox` | BusyBox built from source (`busybox`, [`tools/nix/default.nix:64`](../../tools/nix/default.nix#L64 "busybox")) |
+| `busybox` | BusyBox built from source (`busybox`, [`tools/nix/default.nix:65`](../../tools/nix/default.nix#L65 "busybox")) |
 | `upstream-<tool>` | the 10 crates.io tools packaged as capsules (`upstream`, [`tools/nix/default.nix:148`](../../tools/nix/default.nix#L148 "upstream")) |
-| `host-tools` and `host-<tool>` | the 7 host programs the [seal](../overview/glossary-rollback-index.md#seal) and the checks run, such as `capsule-sign` and `nonos-stark-enroll` (`hostTools`, [`tools/nix/default.nix:56`](../../tools/nix/default.nix#L56 "hostTools")) |
-| `sbom` | the CycloneDX bill of materials (`sbom`, [`tools/nix/default.nix:56`](../../tools/nix/default.nix#L56 "hostTools")) |
-| `lock-files` | every lock the bill of materials reads, one repository-relative path a line; `nonos-verify supply-chain` runs the advisory scan over each (`lockFileList`, [`tools/nix/default.nix:45`](../../tools/nix/default.nix#L45 "lockFileList")) |
+| `host-tools` and `host-<tool>` | the 7 host programs the [seal](../overview/glossary-rollback-index.md#seal) and the checks run, such as `capsule-sign` and `nonos-stark-enroll` (`hostTools`, [`tools/nix/default.nix:57`](../../tools/nix/default.nix#L57 "hostTools")) |
+| `sbom` | the CycloneDX bill of materials (`sbom`, [`tools/nix/default.nix:57`](../../tools/nix/default.nix#L57 "hostTools")) |
+| `lock-files` | every lock the bill of materials reads, one repository-relative path a line; `nonos-verify supply-chain` runs the advisory scan over each (`lockFileList`, [`tools/nix/default.nix:46`](../../tools/nix/default.nix#L46 "lockFileList")) |
 | `profiles` | the text `make profiles` prints (`profiles`, [`tools/nix/default.nix:133`](../../tools/nix/default.nix#L133 "profiles")) |
 | `toolchain`, `rust-nonos-std`, `nonos-rt` | the pinned Rust, the standard library with the NONOS layer, and the startup object of `std` capsules (`toolchain`, [`tools/nix/default.nix:138-140`](../../tools/nix/default.nix#L138-L140 "toolchain")) |
 | `verifier-wasm` | the STARK verifier from the `starks` input, built for the web (`verifier`, [`tools/nix/default.nix:97-112`](../../tools/nix/default.nix#L97-L112 "verifier")) |

@@ -17,12 +17,12 @@ Its 38 tests pass at this commit.
 There are 107 crates under `userland/*_proofs`, counted as `proof_crates`
 ([`verification/evidence/EVIDENCE.json:7255`](../../verification/evidence/EVIDENCE.json#L7255 "proof_crates")). The flake runs each one the same
 way: one test thread through `RUST_TEST_THREADS`, a release build with overflow
-checks on, then clippy (`tools/nix/checks.nix:85-94`). Overflow checks stay on
+checks on, then clippy ([`tools/nix/checks.nix:85-94`](../../tools/nix/checks.nix#L85-L94 "lintNone")). Overflow checks stay on
 because capsules ship without them: on a device an overflow wraps quietly, and a
 proof built the same way would agree with the wrapped value and pass. The
 comment above the script names the case that taught this, a 1968 timestamp in
 `net.ntp` that wrapped the clock while its proof stayed green
-(`tools/nix/checks.nix:81-84`).
+([`tools/nix/checks.nix:81-84`](../../tools/nix/checks.nix#L81-L84 "lintLib")).
 
 To run one crate the same way by hand:
 
