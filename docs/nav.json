@@ -5,7 +5,7 @@
       "title": "Install",
       "ship": true,
       "pages": [
-        "README-where-to-start.md",
+        "README-user.md",
         "install/"
       ]
     },
@@ -87,6 +87,10 @@
       "title": "Develop",
       "ship": true,
       "pages": [
+        "README-kernel-developer.md",
+        "README-capsule-developer.md",
+        "README-driver-developer.md",
+        "README-packager.md",
         "README-kernel.md",
         "README-userland.md",
         "README-drivers.md",
@@ -105,7 +109,7 @@
       "title": "Audit",
       "ship": true,
       "pages": [
-        "README-a-security-reviewer.md",
+        "README-security-reviewer.md",
         "security/"
       ]
     }

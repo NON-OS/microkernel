@@ -1,28 +1,35 @@
-# NONOS documentation
+# NØNOS documentation
 
-This page is the way into the NONOS documentation: what to read first for what
-you want to do, and one line on every page.
+NØNOS is an operating system for x86_64 computers, built on a capability
+microkernel in Rust. Drivers, services and programs run in ring 3 as signed
+capsules that hold only the capabilities their verified manifests declare.
+A page states what the code on `main` does and cites the file and line; when
+a page and the code disagree, the code is what runs.
 
-NONOS is an operating system for x86_64 computers built on a capability
-microkernel in Rust. Drivers, system services and apps run in ring 3 as signed
-[capsules](overview/glossary-boot-root-record.md#capsule) that hold only the
-[capabilities](overview/glossary-boot-root-record.md#capability) their
-[manifests](overview/glossary-linux-personality.md#manifest) grant. It runs on
-every core: the kernel starts every CPU the firmware enables and schedules
-processes on all of them.
+## By reader
 
-Every page names, in its last line, the commit of the source tree it was checked
-against. When a page and the code disagree, the code is what runs. A command
-followed by "Not tested in this release." was not run against this release; what
-the page says it does is read from the code.
+| Reader | Path |
+|---|---|
+| A user: boot from a stick, set up, install, use the desktop | [README-user.md](README-user.md) |
+| A capsule developer: write, sign and ship a program | [README-capsule-developer.md](README-capsule-developer.md) |
+| A driver developer: claim a device through the broker | [README-driver-developer.md](README-driver-developer.md) |
+| A kernel developer: boot, memory, capabilities, IPC, spawn | [README-kernel-developer.md](README-kernel-developer.md) |
+| A security reviewer: the claims, what holds each one, where they stop | [README-security-reviewer.md](README-security-reviewer.md) |
+| A packager: a Linux program in the Marketplace | [README-packager.md](README-packager.md) |
 
-## Parts
+## Every page, by part
 
-- [Where to start](README-where-to-start.md)
-- [Every page](README-a-security-reviewer.md)
-- [What NONOS is](README-what-nonos-is.md)
-- [Using NONOS](README-using-nonos.md)
-- [Kernel](README-kernel.md)
-- [Drivers](README-drivers.md)
-- [Userland](README-userland.md)
-- [See also](README-architectures.md)
+| Part | Index |
+|---|---|
+| What NØNOS is, and installing it | [README-what-nonos-is.md](README-what-nonos-is.md) |
+| Using NØNOS | [README-using-nonos.md](README-using-nonos.md) |
+| The kernel | [README-kernel.md](README-kernel.md) |
+| Drivers | [README-drivers.md](README-drivers.md) |
+| Userland | [README-userland.md](README-userland.md) |
+| Architectures | [README-architectures.md](README-architectures.md) |
+
+## The 0.9.4 release
+
+The release rows, each with its gate and its status, are in
+[release/0.9.4/README.md](release/0.9.4/README.md). The rules a row must meet
+before it counts as passed are in [release/0.9.4-gates.md](release/0.9.4-gates.md).
