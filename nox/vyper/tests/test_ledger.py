@@ -144,3 +144,28 @@ def test_ceiling_holds_after_saturation(token, team):
     assert led.cap_at(g + 2**63) == 10
     with boa.reverts("bad cap"):
         load("ledger_harness.vy", token.address, team, 11, 10)
+
+
+def test_the_cap_at_a_doubling_that_meets_the_ceiling_halved(token, team):
+    # cap_start equals cap_ceiling >> d with a low bit in the ceiling: the
+    # doubled start, 10, is under the ceiling, 11, and is the cap.
+    led = load("ledger_harness.vy", token.address, team, 5, 11)
+    g = boa.env.evm.patch.timestamp
+    assert [led.cap_at(g + k * YEAR) for k in range(3)] == [5, 10, 11]
+    assert [spec.cap_at(5, 11, g, g + k * YEAR) for k in range(3)] == [5, 10, 11]
+
+
+@pytest.mark.parametrize("amount", [9, 10, 19, 20, 49, 50])
+def test_a_fee_of_a_few_wei_is_pooled_to_the_wei(token, ledger, team, amount):
+    # amount 10 to 19 takes a fee of 1 wei, all of it to the work pool
+    # (team and creator parts round to zero); under 10 there is no fee.
+    fund(token, ledger, BUYER, amount)
+    with boa.env.prank(BUYER):
+        ledger.hold(amount)
+    ledger.settle(amount, A, C, W1)
+    fee, work, creators, t = spec.split(amount)
+    assert ledger.credit(A) == amount - fee
+    assert ledger.credit(team) == t
+    assert ledger.pool_pot(0, 1) == work and ledger.pool_pot(0, 2) == creators
+    assert ledger.pooled() == work + creators
+    assert token.balanceOf(ledger.address) == ledger.total_credit() + ledger.pooled()

@@ -48,6 +48,11 @@ keeps its number and names the commit and the test that close it.
 | NoxMachineBond B13 | a fake that slashes itself keeps half its bond and the challenger is paid nothing; anyone who pays the jury fee can hold a withdrawal until the verdict | a stated trade: the key moves and the hold ends with the verdict |
 | NoxV4Verifier | the composition, DEEP and FRI arithmetic not re-derived in this pass | the independent audit |
 
+## Mutation runs
+
+[mutation.md](mutation.md): each operator and literal of the money modules
+changed one at a time, and the test that fails on each.
+
 ## Not yet reviewed
 
 - None. NoxShieldPool was reviewed after the first pass; no verifier of
