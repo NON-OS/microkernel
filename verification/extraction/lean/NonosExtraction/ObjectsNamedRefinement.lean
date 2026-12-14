@@ -8,15 +8,15 @@ Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
 **What the sweep reads before it frees** (F-6), over the extraction of
-`src/capabilities/core/objects.rs` with `core::sweep`. `named_spec`:
+the capability core with `core::make` and `core::sweep`. `named_spec`:
 `named_objects n tables` returns a vector of length `n`, whatever the
 tables hold. `quota_release_ok`: `Quota::release` always returns.
 -/
 
-import NonosExtraction.ModCapabilitiesCoreObjects.Funs
+import NonosExtraction.ModCapabilitiesCoreStep.Funs
 
 open Aeneas Aeneas.Std Result ControlFlow
-open nonos_m_capabilities_core_objects
+open nonos_m_capabilities_core_step
 
 set_option linter.hashCommand false
 
