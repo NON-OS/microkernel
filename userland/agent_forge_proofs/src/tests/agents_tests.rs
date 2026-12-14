@@ -79,12 +79,14 @@ fn each_machine_gets_the_set_of_its_class() {
     assert_eq!(set(5632), Ok(("coder-7b", None)));
     assert_eq!(set(12799), Ok(("coder-7b", None)));
     assert_eq!(set(12800), Ok(("coder-7b", Some("coder-14b"))));
+    assert_eq!(set(27499), Ok(("coder-7b", Some("coder-14b"))));
+    assert_eq!(set(27500), Ok(("coder-14b", Some("coder-32b"))), "the 32B coder held whole");
     let largest = CLASSES.last().map_or(0, |c| c.free_mib);
-    assert_eq!(set(largest), Ok(("coder-7b", Some("coder-14b"))), "above the last listed class");
+    assert_eq!(set(largest), Ok(("coder-14b", Some("coder-32b"))), "above the last listed class");
     let refused = agents_for(1699).unwrap_err();
     assert!(refused.contains("1699 MiB") && refused.contains("--models"), "{refused}");
     assert_eq!(agents_named("8g").map(|a| a.roles), Ok("coder-7b"));
-    assert!(agents_named("12g").unwrap_err().contains("4g, 8g, 16g"));
+    assert!(agents_named("12g").unwrap_err().contains("4g, 8g, 16g, 32g"));
 }
 
 #[test]
