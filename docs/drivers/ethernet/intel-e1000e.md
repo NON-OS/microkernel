@@ -34,7 +34,7 @@ Since 27 October 2026 it serves operation 6, `OP_RX_BATCH`, as e1000, igc and vi
 
 ## Tests
 
-`e1000e_proofs` runs the driver files against host memory and a modelled register window. The flake check `proofs-e1000e_proofs` passed with 80 tests on 27 October 2026 (`cargo test` in `userland/e1000e_proofs`). No QEMU run and no hardware boot exist for it.
+`e1000e_proofs` runs the driver files against host memory and a modelled register window. The flake check `proofs-e1000e_proofs` passed with 80 tests on 27 October 2026, and `cargo test` in `userland/e1000e_proofs` passes 82 on 2026-12-14. A 0.9.3 development image under QEMU took a DHCP lease through the e1000e model ([evidence](../../release-evidence/0.9.3/drivers/e1000e/README.md)); no hardware boot exists for it.
 
 ## See also
 

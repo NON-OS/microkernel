@@ -1,10 +1,9 @@
 # capsule_driver_rtl8153
 
-Status: wired, in Standard (`microkernel-full-gui`), not yet signed. The kernel mirror
+Status: wired, in its own profile `microkernel-driver-rtl8153`, not in `microkernel-full-gui`; trust set committed. The kernel mirror
 (`src/hardware/rtl8153_capsule`) embeds it under `nonos-capsule-driver-rtl8153` and spawns it where
 a USB host is; net.core and net.l2 reach it through `src/services/registry/nics.rs`, and it reaches
-driver.xhci0 as the other USB network capsules do. It has no owner certificate yet, so no image
-carries it until the release seal writes one. Host-proven (`rtl8153_proofs`), not booted on
+driver.xhci0 as the other USB network capsules do. Its certificate, manifest and v5 path trailer are committed under `nonos-data/trust/capsules`. Host-proven (`rtl8153_proofs`), not booted on
 hardware: QEMU has no model of the chip.
 
 ## Role
@@ -64,7 +63,7 @@ nothing with it but its own memory.
 ## Failure model
 
 Every bind step that fails is named with its errno, and the slot of the device is given back. Every wait
-on the chip is a bounded number of looks (`src/rtl/bounds.rs`). A chip other than an RTL8153 or
+on the chip is a bounded number of looks (`userland/capsule_driver_rtl8153/src/rtl/bounds.rs`). A chip other than an RTL8153 or
 RTL8153B is refused by name before the device is configured. Every receive length the chip gives
 is bounded against the bytes that came; a stalled pipe is reset and its halt cleared.
 

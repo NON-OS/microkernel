@@ -1,6 +1,6 @@
 # capsule_driver_rtsx
 
-Status: not in the 0.9.2 image (`CAPSULE_NOT_IN_IMAGE := 1`). The capsule
+Status: in no image (`CAPSULE_NOT_IN_IMAGE := 1`). The capsule
 builds and its proofs pass, but it has no trust certificate, is not in
 mk/20-build.mk, and the kernel neither embeds nor spawns it. Nothing in it
 runs on any machine today.

@@ -118,7 +118,7 @@ Each [proof crate](../../overview/glossary-peer-list.md#proof-crate) runs the so
 | `driver.ahci0`, SATA | `userland/ahci_link_proofs`, 99 tests pass | the AHCI controller of the q35 machine itself, see [AHCI and Intel RST](ahci-and-rst.md#how-it-was-verified) | not tested in this release |
 | `driver.sdhci0`, eMMC | `userland/emmc_proofs`, 90 tests pass | none | not tested in this release |
 | VMD bring-up | `userland/kernel_proofs`, 388 tests pass for the crate | none | not tested in this release |
-| `driver.rtsx0` | `userland/rtsx_proofs`, 26 tests pass | none | not tested in this release |
+| `driver.rtsx0` | `userland/rtsx_proofs`, 94 tests pass (2026-12-14) | none | not tested in this release |
 | `driver.usb_msc0` | `userland/usb_msc_proofs`: its check fails on this commit at the clippy step | boot matrix cells with 512 and 4096-byte sticks | not tested in this release |
 | `driver.virtio_blk0` | `userland/virtio_blk_proofs`, 13 tests pass | `virtio-blk-pci` data disk | does not apply |
 
