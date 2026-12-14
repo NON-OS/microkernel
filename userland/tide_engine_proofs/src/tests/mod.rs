@@ -24,6 +24,7 @@ mod ahead;
 mod ahead_host;
 mod attend_classes;
 mod attention_rows;
+mod attention_tasks;
 mod batch;
 mod cache;
 mod classes;

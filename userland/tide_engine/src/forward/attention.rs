@@ -37,16 +37,21 @@ pub fn attend(cx: Ctx, layer: usize, rows: &[Row], q: &[f32], kvs: &[KvCache]) -
     let (kv_heads, hd, hv) = c.cache();
     let group = c.n_head / kv_heads;
     let mut out = vec![0f32; rows.len() * c.n_head * hv];
-    cx.pool.chunks(&mut out, hv, &|i, o| {
-        let (row, head) = (&rows[i / c.n_head], i % c.n_head);
+    // A task to each cache head of a row: its keys and values decoded once
+    // for the `group` query heads that read them, not once for each.
+    cx.pool.chunks(&mut out, group * hv, &|i, o| {
+        let (row, cache_head) = (&rows[i / kv_heads], i % kv_heads);
         let kv = &kvs[row.slot];
         let n = row.pos + 1;
         let (mut ks, mut vs) = (vec![0f32; n * hd], vec![0f32; n * hv]);
         for t in 0..n {
-            kv.key(cx.kernels, layer, t, head / group, &mut ks[t * hd..(t + 1) * hd]);
-            kv.value(cx.kernels, layer, t, head / group, &mut vs[t * hv..(t + 1) * hv]);
+            kv.key(cx.kernels, layer, t, cache_head, &mut ks[t * hd..(t + 1) * hd]);
+            kv.value(cx.kernels, layer, t, cache_head, &mut vs[t * hv..(t + 1) * hv]);
         }
-        one(cx, &q[i * hd..(i + 1) * hd], &ks, &vs, o);
+        for (g, o) in o.chunks_exact_mut(hv).enumerate() {
+            let at = (i * group + g) * hd;
+            one(cx, &q[at..at + hd], &ks, &vs, o);
+        }
     });
     out
 }
