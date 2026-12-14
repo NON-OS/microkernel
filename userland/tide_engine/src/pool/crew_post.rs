@@ -41,7 +41,7 @@ impl<P: Park> Pool for Crew<P> {
         self.next.store(0, Ordering::Relaxed);
         self.open.store(true, Ordering::SeqCst);
         self.round.fetch_add(1, Ordering::Release);
-        self.park.wake_all(&self.round);
+        self.rouse(&self.round);
         self.take_chunks(job);
         // A worker counts itself inside before it looks at `open`; once
         // closed, a worker that looks finds it closed and leaves the job be.

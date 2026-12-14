@@ -27,7 +27,7 @@ impl<P: Park> Crew<P> {
         loop {
             let round = settle(&self.round, |r| r != seen);
             if round == seen {
-                self.park.wait(&self.round, round);
+                self.nap(&self.round, round);
                 continue;
             }
             seen = round;
@@ -41,7 +41,7 @@ impl<P: Park> Crew<P> {
             }
             if self.inside.fetch_sub(1, Ordering::SeqCst) == 1 && !self.open.load(Ordering::SeqCst)
             {
-                self.park.wake_all(&self.inside);
+                self.rouse(&self.inside);
             }
         }
     }
