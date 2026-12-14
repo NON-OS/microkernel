@@ -127,8 +127,8 @@ step "extracted modules current" extracted
 # fails the change that adds the target, not the night after it.
 step "fuzz target list" python3 nonos-ci/fuzz_targets.py --check
 
-# Where documentation and module size fall short, tree-wide; reported, never failed on.
-python3 tools/doc_audit/doc_audit.py --summary 2>/dev/null | sed 's/^/local-checks: note /' || true
+# Where documentation, module size and page wording (tools/doc_style) fall short, tree-wide; reported.
+for t in doc_audit doc_style; do python3 "tools/$t/$t.py" --summary 2>/dev/null | sed 's/^/local-checks: note /'; done
 if [ "$fail" -ne 0 ]; then
     echo "local-checks: FAIL"
     exit 1
