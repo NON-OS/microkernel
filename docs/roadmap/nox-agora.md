@@ -57,7 +57,21 @@ how a machine puts money behind what it signs so a stranger can rely on it.
    identify each machine by its bond id and the signatures of its operator, and
    nothing in NOX is anonymous.
 
-There is no shielded payment pool: payments themselves are not anonymous.
+Payments in the Agora are not anonymous: a purchase, a payment channel and
+an escrow settle in the open through the NOX contracts, and none of them
+passes through a shielded pool. Three shielded pools exist apart from them:
+
+- `nox/vyper/src/NoxShieldPool.vy`, tree height 32, written and tested and
+  not deployed; its transfer proof and verifier are not built
+  (`docs/security/private-transfers.md`).
+- A pool at tree depth 26, deployed on Ethereum mainnet and pinned by
+  address, first block and runtime hash in
+  `userland/nonos_nox_config/src/deploy/mainnet.rs`; the wallet opens it
+  (`userland/capsule_wallet_nonos/src/wallet/shield/`). No other network
+  names one (`userland/capsule_wallet_nonos/src/wallet/chain_nets.rs`).
+- The Shield pool on Sepolia, in Solidity, reached through landers and with
+  a guardian that can pause withdrawals, both operators
+  (`docs/security/private-transfers.md`).
 
 ## Nothing in between
 
