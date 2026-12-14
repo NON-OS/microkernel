@@ -1,0 +1,39 @@
+# idle_proofs
+
+Host proofs for aarch64 CPU idle states: how a PSCI `power_state` is read,
+which state a CPU enters for a given wait, and the order the idle path keeps.
+The kernel files `src/arch/aarch64/idle_states/{format,rules,select}.rs` and
+the FDT idle types are mounted with `#[path]` beside each other, as in the
+kernel, so the tests run that code ([`src/lib.rs:6`](src/lib.rs#L6 "format")).
+No other crate depends on it.
+
+## What it holds
+
+| File | Role |
+|---|---|
+| [`src/lib.rs`](src/lib.rs#L6 "format") | the kernel mounts, and an `arch` shim module that gives `select.rs` its `crate::arch` path |
+| `src/*_tests.rs` | the tests, one concern per file |
+
+## What it proves
+
+| File | Property | Cite |
+|---|---|---|
+| `format_tests.rs` | a `power_state` is standby exactly when its StateType bit is clear: bit 16 in the original format, bit 30 in the extended one | [format](src/format_tests.rs#L8 "only_the_state_type_bit_decides") |
+| `select_tests.rs` | `pick` follows a plain statement of the rule over many generated CPUs | [select](src/select_tests.rs#L41 "pick_follows_the_rule") |
+| `edge_tests.rs` | at the edges: the deepest state allowed, the budget to the microsecond, only states it can record | [edges](src/edge_tests.rs#L14 "the_edges") |
+| `owner_tests.rs` | the owner of the broadcast timer frame never stops its timer or powers down, from any tree | [owner](src/owner_tests.rs#L12 "the_owner_is_never_allowed_either") |
+| `order_tests.rs` | from kernel source: `CPU_SUSPEND` entered masked, a refusal remembered, the wake taken behind an ISB, the format known before any state is used | [order](src/order_tests.rs#L23 "suspend_is_entered_masked_and_its_wake_taken") |
+
+## Run it
+
+```sh
+CARGO_TARGET_DIR=/tmp/t cargo test --offline --manifest-path userland/idle_proofs/Cargo.toml
+```
+
+Run on 2026-12-14: 9 tests passed, 0 failed.
+
+## Limits
+
+`order_tests.rs` checks the order the source is written in, not what a CPU
+does. Wake latency and power saved are not measured here. The aarch64 PSCI
+platform is described on the [platform state page](../../docs/architectures/platform-state.md).

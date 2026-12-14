@@ -16,8 +16,8 @@
 
 //! The release verdict, given apart from verification as nsh_attest gives
 //! it: a verified receipt is from a release only if PCR 14, replayed from
-//! its log, records at least one capsule and every one admitted on its STARK
-//! proof under the vendor's root (nsh_attest steps::capsules). A development
+//! its log, records at least one capsule and every one admitted under the vendor
+//! root, by its v5 path in a release (nsh_attest steps::capsules). A development
 //! image admits each by its path alone, so its receipts verify and are not
 //! from a release; which one they are is said, and `--release` refuses them.
 

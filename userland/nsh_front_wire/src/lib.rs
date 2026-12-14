@@ -38,7 +38,7 @@ pub const HDR_LEN: usize = 12;
 
 /// Liveness only; no body, an empty OK answer.
 pub const OP_HEALTH: u16 = 0;
-/// Body is the 32-byte challenge; answer is the NONOSATT v5 document.
+/// Body is the 32-byte challenge; answer is the NONOSATT v6 document.
 pub const OP_DOC: u16 = 1;
 /// No body; answer is the attestation registry's entries.
 pub const OP_ENTRIES: u16 = 2;
