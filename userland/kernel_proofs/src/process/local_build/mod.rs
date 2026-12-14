@@ -33,7 +33,7 @@ mod mark_tests;
 mod mask_glue_tests;
 mod mask_line_tests;
 mod mask_tests;
-mod named_fixture;
+pub(super) mod named_fixture;
 mod named_pack_tests;
 mod named_rule_tests;
 mod named_site_tests;
@@ -87,17 +87,17 @@ const SEND: &str = include_str!("../../../../../src/syscall/microkernel/ipc/send
 const TO_PID: &str = include_str!("../../../../../src/syscall/microkernel/ipc/send_to_pid.rs");
 
 /// The function in `src` that starts at `head`, to its closing brace.
-fn body<'a>(src: &'a str, head: &str) -> &'a str {
+pub(super) fn body<'a>(src: &'a str, head: &str) -> &'a str {
     let at = src.find(head).unwrap_or_else(|| panic!("no {head}"));
     &src[at..at + src[at..].find("\n}\n").expect("no end")]
 }
 
-fn at(src: &str, what: &str) -> usize {
+pub(super) fn at(src: &str, what: &str) -> usize {
     src.find(what).unwrap_or_else(|| panic!("no {what}"))
 }
 
 /// Every line of the kernel sources holding `what`, by file under src/.
-fn lines_with(what: &str) -> Vec<(String, String)> {
+pub(super) fn lines_with(what: &str) -> Vec<(String, String)> {
     use std::fs;
     use std::path::{Path, PathBuf};
     fn walk(dir: &Path, out: &mut Vec<PathBuf>) {

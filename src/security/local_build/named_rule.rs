@@ -17,22 +17,29 @@
 //! The named start of a tool image (ADR 0006, decision 4 of the go page,
 //! C1 of the go run page): a child from an image the kernel carries, asked
 //! by its name with no image bytes. One order: the start rule for the tool
-//! form, EPERM; the form word (named_word.rs), EINVAL; the name in the pack
-//! of the tree of the caller alone (named_pack.rs), ENOENT. Until unit 8
-//! grants the route every caller is EPERM, as the tool form is
-//! (proc_spawn/tool.rs). Pure; starts nothing.
+//! form, EPERM; the form word (named_word.rs), the length of the name and
+//! of the root, and the root strictly below the child tree of the run of
+//! the caller (child_root.rs, as the tool form holds it), EINVAL; the name
+//! in the pack of the tree of the caller alone (named_pack.rs), ENOENT.
+//! Until the named route is granted (G4 of the go run page) every caller
+//! is EPERM. Pure; starts nothing.
 
+extern crate alloc;
+
+use alloc::string::String;
+
+use super::child_root::child_root;
 use super::named_pack::{image_in, Image, Pack};
 use super::named_word::{well_formed, Word};
 use super::start_rule::{admits, Form, StartedBy};
 use super::tool_trees::ToolTree;
 
-/// Whether unit 8 has granted the route; until then every caller is EPERM.
+/// Whether the named route is granted; until then every caller is EPERM.
 pub const GRANTED: bool = false;
 
 /// The route a named start is asked on. Its field is private: outside the
 /// test build the one route is `ROUTE`, granted as `GRANTED` says, so no
-/// call site can ask the rule as if unit 8 had granted it.
+/// call site can ask the rule as if the route were granted.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Route {
     granted: bool,
@@ -42,12 +49,12 @@ pub struct Route {
 pub const ROUTE: Route = Route { granted: GRANTED };
 
 /// A granted route, so the host tests run the order the rule keeps once
-/// unit 8 grants it. Only a test build holds it, never the kernel.
+/// the route is granted. Only a test build holds it, never the kernel.
 #[cfg(test)]
 pub const GRANTED_ROUTE: Route = Route { granted: true };
 
-/// The caller, as the start rule is asked about it, and the tool tree of
-/// its signed namespace, None for a process that is no tool.
+/// The caller, as the start rule is asked about it, the tool tree of its
+/// signed namespace, None for a process that is no tool, and its file root.
 #[derive(Clone, Copy, Debug)]
 pub struct Caller<'t> {
     pub rooted: bool,
@@ -55,6 +62,14 @@ pub struct Caller<'t> {
     pub started_by: Option<StartedBy>,
     pub caps: u64,
     pub tree: Option<&'t ToolTree>,
+    pub root: Option<&'t str>,
+}
+
+/// What a named start asks: the root of the child and the name of the image.
+#[derive(Clone, Copy, Debug)]
+pub struct Asked<'a> {
+    pub root: &'a [u8],
+    pub name: &'a [u8],
 }
 
 /// A named start the rule refuses, by its Linux errno
@@ -67,8 +82,16 @@ pub enum Refusal {
     Inval = -22,
 }
 
-/// The image a named start would take, or its refusal.
-pub type Answer<'p> = Result<&'p Image, Refusal>;
+/// The image a named start would take and the normalized root of the
+/// child it would start.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Named<'p> {
+    pub image: &'p Image,
+    pub root: String,
+}
+
+/// A named start, or its refusal.
+pub type Answer<'p> = Result<Named<'p>, Refusal>;
 
 /// The two refusals before the name is read: EPERM, then EINVAL. A call
 /// site reads the `elf_len` bytes of the name only once this is Ok.
@@ -83,17 +106,20 @@ pub fn gate<'c>(route: Route, c: &Caller<'c>, w: Word) -> Result<&'c ToolTree, R
     Ok(tree)
 }
 
-/// The answer of this kernel: EPERM to every caller until unit 8 grants it.
-pub fn named<'p>(c: &Caller, w: Word, name: &[u8], packs: &'p [Pack]) -> Answer<'p> {
-    decide(ROUTE, c, w, name, packs)
+/// The answer of this kernel: EPERM to every caller until the route is granted.
+pub fn named<'p>(c: &Caller, w: Word, asked: Asked, packs: &'p [Pack]) -> Answer<'p> {
+    decide(ROUTE, c, w, asked, packs)
 }
 
-/// The rule in its order, on `route`; a name of another length than the
-/// word gives is EINVAL.
-pub fn decide<'p>(route: Route, c: &Caller, w: Word, name: &[u8], p: &'p [Pack]) -> Answer<'p> {
+/// The rule in its order, on `route`; a name or a root of another length
+/// than the word gives is EINVAL, and so is a root `child_root` refuses,
+/// before the name is looked up.
+pub fn decide<'p>(route: Route, c: &Caller, w: Word, asked: Asked, p: &'p [Pack]) -> Answer<'p> {
     let tree = gate(route, c, w)?;
-    if name.len() != w.elf_len as usize {
+    if asked.name.len() != w.elf_len as usize || asked.root.len() != w.manifest_len as usize {
         return Err(Refusal::Inval);
     }
-    image_in(p, tree, name).ok_or(Refusal::NoEnt)
+    let root = child_root(c.root, asked.root).ok_or(Refusal::Inval)?;
+    let image = image_in(p, tree, asked.name).ok_or(Refusal::NoEnt)?;
+    Ok(Named { image, root })
 }

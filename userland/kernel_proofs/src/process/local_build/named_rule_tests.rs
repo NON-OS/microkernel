@@ -18,9 +18,9 @@
 //! run on the host: EPERM to every caller while the route is not granted;
 //! with it granted, the start rule first (EPERM), then the form word
 //! (EINVAL), then the name (ENOENT), a case with a later error too
-//! answering the earlier one.
+//! answering the earlier one. The root is held in tool_route.
 
-use super::named_fixture::{admitted, packs, refused, word, BAD, GOOD};
+use super::named_fixture::{admitted, ask, packs, refused, word, BAD, GOOD};
 use crate::security::local_build::named_pack::PACKS;
 use crate::security::local_build::named_rule::{decide, gate, named, Caller, Refusal};
 use crate::security::local_build::named_rule::{GRANTED, GRANTED_ROUTE, ROUTE};
@@ -38,10 +38,11 @@ fn every_caller_is_eperm_until_the_route_is_granted() {
     for c in &callers {
         for name in [&b"compile"[..], b"lld", b"nope", b""] {
             for w in [GOOD, BAD, word(name)] {
-                assert_eq!(named(c, w, name, &packs), Err(Refusal::Perm), "{c:?} {w:?}");
-                assert_eq!(named(c, w, name, PACKS), Err(Refusal::Perm), "{c:?} {w:?}");
+                let a = ask("go-test", name);
+                assert_eq!(named(c, w, a, &packs), Err(Refusal::Perm), "{c:?} {w:?}");
+                assert_eq!(named(c, w, a, PACKS), Err(Refusal::Perm), "{c:?} {w:?}");
                 // ROUTE is the one route a kernel build can name.
-                assert_eq!(decide(ROUTE, c, w, name, &packs), Err(Refusal::Perm));
+                assert_eq!(decide(ROUTE, c, w, a, &packs), Err(Refusal::Perm));
                 assert_eq!(gate(ROUTE, c, w).err(), Some(Refusal::Perm));
             }
         }
@@ -52,17 +53,13 @@ fn every_caller_is_eperm_until_the_route_is_granted() {
 fn a_granted_route_starts_a_name_of_the_pack_of_the_caller() {
     let packs = packs();
     for name in ["compile", "asm", "link"] {
-        let got = decide(
-            GRANTED_ROUTE,
-            &admitted("go-test"),
-            word(name.as_bytes()),
-            name.as_bytes(),
-            &packs,
-        );
-        assert_eq!(got.map(|i| i.name), Ok(name));
+        let (go, a) = (admitted("go-test"), ask("go-test", name.as_bytes()));
+        let got = decide(GRANTED_ROUTE, &go, word(name.as_bytes()), a, &packs);
+        assert_eq!(got.map(|n| n.image.name), Ok(name));
     }
-    let got = decide(GRANTED_ROUTE, &admitted("cc-test"), word(b"lld"), b"lld", &packs);
-    assert_eq!(got.map(|i| i.bytes), Ok(&b"\x7fELF lld"[..]));
+    let cc = ask("cc-test", b"lld");
+    let got = decide(GRANTED_ROUTE, &admitted("cc-test"), word(b"lld"), cc, &packs);
+    assert_eq!(got.map(|n| n.image.bytes), Ok(&b"\x7fELF lld"[..]));
 }
 
 #[test]
@@ -72,28 +69,32 @@ fn eperm_comes_before_einval_and_enoent() {
         for (w, name) in
             [(GOOD, &b"compile"[..]), (BAD, b"compile"), (GOOD, b"nope"), (BAD, b"nope")]
         {
-            assert_eq!(decide(GRANTED_ROUTE, &c, w, name, &packs), Err(Refusal::Perm), "{c:?}");
+            let a = ask("go-test", name);
+            assert_eq!(decide(GRANTED_ROUTE, &c, w, a, &packs), Err(Refusal::Perm), "{c:?}");
         }
     }
     let untreed = Caller { tree: None, ..admitted("go-test") };
-    assert_eq!(decide(GRANTED_ROUTE, &untreed, GOOD, b"compile", &packs), Err(Refusal::Perm));
-    assert_eq!(decide(GRANTED_ROUTE, &untreed, BAD, b"nope", &packs), Err(Refusal::Perm));
+    let (compile, nope) = (ask("go-test", b"compile"), ask("go-test", b"nope"));
+    assert_eq!(decide(GRANTED_ROUTE, &untreed, GOOD, compile, &packs), Err(Refusal::Perm));
+    assert_eq!(decide(GRANTED_ROUTE, &untreed, BAD, nope, &packs), Err(Refusal::Perm));
 }
 
 #[test]
 fn einval_comes_before_enoent() {
     let packs = packs();
-    let go = admitted("go-test");
-    assert_eq!(decide(GRANTED_ROUTE, &go, BAD, b"nope", &packs), Err(Refusal::Inval));
-    assert_eq!(decide(GRANTED_ROUTE, &go, BAD, b"compile", &packs), Err(Refusal::Inval));
-    assert_eq!(decide(GRANTED_ROUTE, &go, word(b"nope"), b"nope", &packs), Err(Refusal::NoEnt));
+    let (go, nope) = (admitted("go-test"), ask("go-test", b"nope"));
+    let compile = ask("go-test", b"compile");
+    assert_eq!(decide(GRANTED_ROUTE, &go, BAD, nope, &packs), Err(Refusal::Inval));
+    assert_eq!(decide(GRANTED_ROUTE, &go, BAD, compile, &packs), Err(Refusal::Inval));
+    assert_eq!(decide(GRANTED_ROUTE, &go, word(b"nope"), nope, &packs), Err(Refusal::NoEnt));
     // An unclaimed bit, stdin route 3 or a name past NAME_MAX, with a name
     // no pack carries, is EINVAL, never ENOENT.
     let long = [b'a'; NAME_MAX as usize + 1];
     for w in [Word { reserved: NAMED_FORM | 1 << 31, ..word(b"nope") }, BAD] {
-        assert_eq!(decide(GRANTED_ROUTE, &go, w, b"nope", &packs), Err(Refusal::Inval), "{w:?}");
+        assert_eq!(decide(GRANTED_ROUTE, &go, w, nope, &packs), Err(Refusal::Inval), "{w:?}");
     }
-    assert_eq!(decide(GRANTED_ROUTE, &go, word(&long), &long, &packs), Err(Refusal::Inval));
+    let long_asked = ask("go-test", &long);
+    assert_eq!(decide(GRANTED_ROUTE, &go, word(&long), long_asked, &packs), Err(Refusal::Inval));
 }
 
 #[test]
@@ -101,9 +102,11 @@ fn a_name_of_another_length_than_the_word_is_einval() {
     let packs = packs();
     let go = admitted("go-test");
     for (w, name) in [(word(b"asm"), &b"compile"[..]), (GOOD, b"asm"), (GOOD, b"compile\0")] {
-        assert_eq!(decide(GRANTED_ROUTE, &go, w, name, &packs), Err(Refusal::Inval), "{name:?}");
+        let a = ask("go-test", name);
+        assert_eq!(decide(GRANTED_ROUTE, &go, w, a, &packs), Err(Refusal::Inval), "{name:?}");
     }
-    assert_eq!(decide(GRANTED_ROUTE, &go, word(b""), b"", &packs), Err(Refusal::Inval), "no name");
+    let none = ask("go-test", b"");
+    assert_eq!(decide(GRANTED_ROUTE, &go, word(b""), none, &packs), Err(Refusal::Inval), "no name");
 }
 
 #[test]

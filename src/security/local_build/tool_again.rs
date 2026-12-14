@@ -1,0 +1,92 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The second step of the tool form of `MkProcSpawn` (ADR 0006, the route
+//! page), after the copies, which yield: the caller is asked about again,
+//! as the kernel reads it now, and the run it holds must be the run the
+//! root was held below in step 1 (tool_admit.rs). Then the authority, the
+//! caps with the console grants, and the line printed before the start.
+//! Pure: the kernel reads are behind `Live` (from_vfs/load/tool_child.rs).
+
+extern crate alloc;
+
+use alloc::string::String;
+
+use super::child_root::tool_of;
+use super::rules::{local_admit, normalize};
+use super::tool_admit::{First, EAGAIN, EPERM};
+use super::tool_trees::ToolTree;
+
+/// EACCES (syscall/microkernel/errnos.rs): no developer authority.
+pub const EACCES: i64 = -13;
+
+/// The kernel reads the second step asks, each of the caller.
+pub trait Live {
+    type Auth;
+    /// The process of the caller is attested, and its pid is the caller.
+    fn same_parent(&self) -> bool;
+    /// The start rule admits the tool form for the caller.
+    fn start_rule(&self) -> bool;
+    /// The live children and the depth of the caller are within bounds.
+    fn under_limit(&self) -> bool;
+    /// The file root of the caller, read again (`process::file_root`).
+    fn run(&self) -> Option<Option<String>>;
+    /// The developer authority of the enrolled local root.
+    fn authority(&self) -> Option<Self::Auth>;
+    /// The caps of the caller, read again.
+    fn held(&self) -> Option<u64>;
+}
+
+/// What the second step admits: the caps with the console grants, the
+/// authority, and the tool tree of the run.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Second<A> {
+    pub caps: u64,
+    pub authority: A,
+    pub tree: &'static ToolTree,
+}
+
+/// The second step, in its order; each answer stops the rest and no read
+/// after it is made. `grants` are the console grants of the image.
+pub fn step_two<L: Live>(live: &L, first: &First, grants: u64) -> Result<Second<L::Auth>, i64> {
+    if !live.same_parent() || !live.start_rule() {
+        return Err(EPERM);
+    }
+    if !live.under_limit() {
+        return Err(EAGAIN);
+    }
+    // A pid ended and handed out again during the copies holds another
+    // run, or none: only the run of step 1 is taken.
+    let run = live.run().flatten().and_then(|r| normalize(&r));
+    if run.as_deref() != Some(first.run.as_str()) {
+        return Err(EPERM);
+    }
+    let authority = live.authority().ok_or(EACCES)?;
+    let held = live.held().ok_or(EPERM)?;
+    let caps = local_admit(true, first.caps | grants, held).map_err(|_| EPERM)?;
+    let tree = tool_of(&first.run).ok_or(EPERM)?;
+    Ok(Second { caps, authority, tree })
+}
+
+/// The line printed before the start of a tool child. The root is the
+/// last field: a space or `=` in it forges no field before it, and
+/// child_root.rs refuses every control byte, so it forges no line.
+pub fn tool_line(tree: &ToolTree, pid: u32, short: &str, caps: u64, root: &str) -> String {
+    let tool = tree.service.strip_prefix("tool.").unwrap_or(tree.service);
+    alloc::format!(
+        "[TOOL-START] tool={tool} pid={pid} measurement={short} caps={caps:#x} root={root}"
+    )
+}
