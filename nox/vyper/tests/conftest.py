@@ -6,6 +6,7 @@ src/ on the search path, a test token and the ledger harness."""
 
 import os
 
+import py_compat  # noqa: F401  (before boa: see the module)
 import boa
 from hypothesis import settings
 from hypothesis.stateful import RuleBasedStateMachine
