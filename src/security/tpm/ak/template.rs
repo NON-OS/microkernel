@@ -32,7 +32,16 @@ const TPM_ECC_NIST_P256: u16 = 0x0003;
 /// counterparty can pin across reboots: change one byte here and the machine
 /// becomes a different one to every verifier.
 pub(in crate::security::tpm) fn ak_template() -> Vec<u8> {
-    let mut pubarea = Vec::with_capacity(64);
+    with_unique(&[])
+}
+
+/// The same template with `unique_x` as the x coordinate of the unique
+/// field and an empty y: the machine key passes nothing, a publish key the
+/// value derived from its developer key (publish_template.rs). The TPM
+/// derives a primary from the seed and the whole template, so another
+/// unique field gives another key under the same seed.
+pub(in crate::security::tpm) fn with_unique(unique_x: &[u8]) -> Vec<u8> {
+    let mut pubarea = Vec::with_capacity(64 + unique_x.len());
     pubarea.extend_from_slice(&TPM_ALG_ECC.to_be_bytes());
     pubarea.extend_from_slice(&TPM_ALG_SHA256.to_be_bytes());
     pubarea.extend_from_slice(&OBJECT_ATTRIBUTES.to_be_bytes());
@@ -48,9 +57,10 @@ pub(in crate::security::tpm) fn ak_template() -> Vec<u8> {
     pubarea.extend_from_slice(&TPM_ECC_NIST_P256.to_be_bytes());
     pubarea.extend_from_slice(&TPM_ALG_NULL.to_be_bytes());
 
-    // unique: both coordinates empty, so the TPM fills them from the
-    // derivation rather than from anything supplied here.
-    pubarea.extend_from_slice(&0u16.to_be_bytes());
+    // unique: x as given, y empty. For the machine key both are empty, so
+    // the TPM fills them from the derivation alone.
+    pubarea.extend_from_slice(&(unique_x.len() as u16).to_be_bytes());
+    pubarea.extend_from_slice(unique_x);
     pubarea.extend_from_slice(&0u16.to_be_bytes());
 
     let mut out = Vec::with_capacity(2 + pubarea.len());

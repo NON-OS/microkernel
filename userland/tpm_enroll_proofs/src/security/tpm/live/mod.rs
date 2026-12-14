@@ -27,7 +27,7 @@ mod dir;
 mod ek_tests;
 mod floor_authorisation_tests;
 mod floor_base_deleted_tests;
-mod floor_release;
+pub(crate) mod floor_release;
 mod floor_shadow_tests;
 mod floor_tests;
 mod hardened_raise_tests;

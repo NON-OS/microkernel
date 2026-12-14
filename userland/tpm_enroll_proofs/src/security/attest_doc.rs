@@ -26,9 +26,16 @@ pub mod error;
 pub mod produce_judge;
 #[path = "../../../../src/security/attest_doc/produce_quote.rs"]
 pub mod produce_quote;
+#[path = "../../../../src/security/attest_doc/publish_binding.rs"]
+pub mod publish_binding;
+#[path = "../../../../src/security/attest_doc/publish_document.rs"]
+pub mod publish_document;
+#[path = "../../../../src/security/attest_doc/publish_produce.rs"]
+pub mod publish_produce;
 #[path = "../../../../src/security/attest_doc/quote_shape.rs"]
 pub mod quote_shape;
 
 mod judge_tests;
 mod log_cap_tests;
+mod publish_tests;
 mod tests;

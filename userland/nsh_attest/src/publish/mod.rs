@@ -20,17 +20,16 @@
 //! of the receipt and the developer key it names; nothing else of the
 //! machine is in it.
 
+/// The binding of the kernel, compiled from its source.
+#[path = "../../../../src/security/attest_doc/publish_binding.rs"]
 mod binding;
 mod check;
 mod consts;
 mod name;
 mod parse;
 
-pub use binding::qualifying;
+pub use binding::{qualifying, PUB_CONTEXT};
 pub use check::check_publish;
-pub use consts::{
-    KEY_CONTEXT, MAX_PUB, PUB_ATTRIBUTES, PUB_CONTEXT, PUB_MAGIC, PUB_PCRS, PUB_VERSION,
-    TPM_RH_OWNER,
-};
+pub use consts::{MAX_PUB, PUB_ATTRIBUTES, PUB_MAGIC, PUB_PCRS, PUB_VERSION, TPM_RH_OWNER};
 pub use name::{public_area, qualified_name};
 pub use parse::Publish;

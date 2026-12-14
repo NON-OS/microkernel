@@ -29,11 +29,15 @@ mod identity;
 mod load;
 #[path = "../../../../../../src/security/tpm/ak/public.rs"]
 mod public;
+#[path = "../../../../../../src/security/tpm/ak/publish_key.rs"]
+pub mod publish_key;
+#[path = "../../../../../../src/security/tpm/ak/publish_template.rs"]
+pub mod publish_template;
 #[path = "../../../../../../src/security/tpm/ak/template.rs"]
 pub mod template;
 
 pub use command::create_command;
 pub use identity::ak_public;
-pub use load::{ak_handle, load_ak};
 #[cfg(test)]
 pub use load::forget;
+pub use load::{ak_handle, load_ak};

@@ -73,16 +73,30 @@ fn build_policy_command_code(session: u32, cc: u32) -> Vec<u8> {
 
 /// The primary whose template carries `policy`, the owner authorised `how`;
 /// its handle.
-pub(in crate::security::tpm) fn create_primary(policy: &[u8; 32], how: OwnerAuth) -> Result<u32, KeyError> {
+pub(in crate::security::tpm) fn create_primary(
+    policy: &[u8; 32],
+    how: OwnerAuth,
+) -> Result<u32, KeyError> {
+    create_with(how, |auth| build_create(policy, auth), parse_create)
+}
+
+/// One `TPM2_CreatePrimary` under the owner, authorised `how`: `build` makes
+/// the command for the authorisation handle it is given, `parse` reads the
+/// answer. The publish key of ADR 0003 comes out of the same door.
+pub(in crate::security::tpm) fn create_with<T>(
+    how: OwnerAuth,
+    build: impl Fn(u32) -> Vec<u8>,
+    parse: impl Fn(&[u8]) -> Result<T, KeyError>,
+) -> Result<T, KeyError> {
     match how {
-        OwnerAuth::Password => parse_create(&run(&build_create(policy, TPM_RS_PW))?),
+        OwnerAuth::Password => parse(&run(&build(TPM_RS_PW))?),
         OwnerAuth::Policy => {
             let mut nonce = [0u8; NONCE_LEN];
             fill_random_bytes_secure(&mut nonce).map_err(|_| KeyError::NoRandomness)?;
             let session = parse_start(&run(&build_start(&nonce))?)?;
             let made = checked(&run(&build_policy_command_code(session, TPM_CC_CREATE_PRIMARY))?)
                 .map(|_| ())
-                .and_then(|()| parse_create(&run(&build_create(policy, session))?));
+                .and_then(|()| parse(&run(&build(session))?));
             /* continueSession is clear, so a create that succeeded ended the
              * session; any other path gives it back here. */
             if made.is_err() {

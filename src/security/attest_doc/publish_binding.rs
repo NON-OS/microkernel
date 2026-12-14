@@ -14,11 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The qualifying data of a publish quote: the head of the receipt and the
-//! developer key, under a context of its own. A quote made for another
-//! receipt, another key or another purpose carries another value.
+//! The qualifying data of a publish quote (ADR 0003): the head of the
+//! receipt and the developer key, under a context of its own. A quote made
+//! for another receipt, another key or another purpose carries another
+//! value. nsh_attest compiles this file, so the verifier recomputes what
+//! the kernel handed the TPM.
 
-use super::consts::PUB_CONTEXT;
+/// The context of the qualifying data: no other binding hashes under it.
+pub const PUB_CONTEXT: &[u8] = b"nonos.attest.publish.v1";
 
 /// `BLAKE3(context | head | app_key)`. Both inputs are 32 bytes, so no
 /// length is needed between them.

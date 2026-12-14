@@ -19,7 +19,7 @@
 //! quote under the measurement lock, and assembles the document.
 
 use super::binding::qualifying_data;
-use super::document::AttestationDoc;
+use super::document::{AttestationDoc, QUOTED_PCRS};
 use super::error::AttestDocError;
 use super::log::tcg_log;
 use super::posture::dma_posture;
@@ -50,7 +50,10 @@ pub(super) fn produce(
     // The log copy and the quote under the lock every PCR 14 extend takes,
     // so the log carried is the one whose events the quoted PCR 14 holds.
     let taken = with_events(|events| {
-        Ok::<_, AttestDocError>((tcg_log(events)?, quote_pcrs(ak_handle, &qualifying)?))
+        Ok::<_, AttestDocError>((
+            tcg_log(events)?,
+            quote_pcrs(ak_handle, &qualifying, &QUOTED_PCRS)?,
+        ))
     });
     let (log, quoted) = taken.ok_or(AttestDocError::MeasureFailed)??;
     // Complete never turns back, so this covers every spawn up to the quote.
