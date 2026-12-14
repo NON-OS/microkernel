@@ -74,5 +74,51 @@ class Mounts(unittest.TestCase):
             self.assertTrue(cc.reaches(ms, "src/syscall/numbers/" + f), f)
 
 
+class FixedPoint(unittest.TestCase):
+    """mount_walk on a fixture tree: include! and #[path] followed to the end."""
+
+    def tree(self, files):
+        root = Path(tempfile.mkdtemp(prefix="nonos-walk-"))
+        self.addCleanup(shutil.rmtree, root)
+        for rel, text in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(text)
+        return root, cc.mount_walk.mounts(root / "crate", root)
+
+    def test_an_include_chain_is_followed_to_its_end(self):
+        root, ms = self.tree({
+            "crate/src/lib.rs": '#[path = "../../src/a.rs"]\nmod a;\n',
+            "src/a.rs": 'include!("b/b.rs");\n',
+            "src/b/b.rs": 'include!( "../c.rs" );\n',
+            "src/c.rs": 'include!("a.rs");\n',
+            "src/d.rs": "",
+        })
+        for f in ("src/a.rs", "src/b/b.rs", "src/c.rs"):
+            self.assertTrue(cc.reaches(ms, f), f)
+        self.assertFalse(cc.reaches(ms, "src/d.rs"), "a cycle ends, nothing else taken")
+
+    def test_a_path_inside_a_mounted_directory_is_followed(self):
+        root, ms = self.tree({
+            "crate/src/lib.rs": '#[path = "../../src/dir"]\nmod dir;\n',
+            "src/dir/mod.rs": "mod inner;\n",
+            "src/dir/inner.rs": '#[path = "../far/x.rs"]\nmod x;\n',
+            "src/far/x.rs": 'include!("y.rs");\n',
+            "src/far/y.rs": "",
+            "src/far/z.rs": "",
+        })
+        self.assertTrue(cc.reaches(ms, "src/dir/inner.rs"))
+        self.assertTrue(cc.reaches(ms, "src/far/x.rs") and cc.reaches(ms, "src/far/y.rs"))
+        self.assertFalse(cc.reaches(ms, "src/far/z.rs"))
+
+    def test_a_mounted_mod_rs_takes_what_its_directory_includes(self):
+        root, ms = self.tree({
+            "crate/src/lib.rs": '#[path = "../../src/m/mod.rs"]\nmod m;\n',
+            "src/m/mod.rs": "mod deep;\n",
+            "src/m/deep.rs": 'include!("../n/n.rs");\n',
+            "src/n/n.rs": "",
+        })
+        self.assertTrue(cc.reaches(ms, "src/n/n.rs"))
+
+
 if __name__ == "__main__":
     unittest.main()

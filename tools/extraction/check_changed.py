@@ -9,7 +9,8 @@
 Lists the kernel and userland .rs files changed since BASE (default origin/main),
 finds every module in modules.json and every crate in crates.json that includes
 one of them by #[path] (directly, through a mod.rs of a mounted directory, under
-a directory mounted by path, or by an include! of a mounted file) or whose
+a directory mounted by path, or by an include!, all followed to a fixed point
+through the files reached, mount_walk.py) or whose
 generated Lean the change edits, and rebuilds each next to the committed one:
 modules with module_crate.check_one, crates with regen.regen_one. It fails when a
 translation differs from what is committed, so a source change that alters
@@ -18,7 +19,6 @@ anything is reached and passes otherwise; module_crate.py --check and regen.py i
 CI are the full gate."""
 
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -28,6 +28,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
+
+import mount_walk  # noqa: E402
 
 
 def changed(base):
@@ -47,26 +49,11 @@ def lean_of(path):
 
 
 def mounts(crate_dir):
-    """What a crate mounts by #[path] or a mounted file include!s; a directory ends in /."""
-    out = set()
-    for p in crate_dir.rglob("*.rs"):
-        for m in re.finditer(r'#\[path = "([^"]+)"\]', p.read_text(errors="replace")):
-            t = os.path.relpath(os.path.normpath(os.path.join(p.parent, m.group(1))), ROOT)
-            out.add(t if t.endswith(".rs") else t + "/")
-    for t in [t for t in out if t.endswith(".rs") and (ROOT / t).is_file()]:
-        text = (ROOT / t).read_text(errors="replace")
-        out |= {os.path.normpath(os.path.join(os.path.dirname(t), m)) for m in re.findall(r'\binclude!\("([^"]+\.rs)"\)', text)}
-    return out
+    """What a crate mounts, followed to a fixed point (mount_walk.py)."""
+    return mount_walk.mounts(crate_dir, ROOT)
 
 
-def reaches(ms, f):
-    """A mount takes F when it is F, or a mod.rs or a directory above it."""
-    for t in ms:
-        if t.endswith("/mod.rs"):
-            t = t[:-len("mod.rs")]
-        if t == f or (t.endswith("/") and f.startswith(t)):
-            return True
-    return False
+reaches = mount_walk.reaches
 
 
 def main(argv):
