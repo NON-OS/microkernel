@@ -89,7 +89,7 @@ command (`echo nsh-$((6*7))` → `nsh-42`), exactly as the loopback proof does.
 
 1. **A development twin is refused at PCR 14.** Its capsules are admitted
    on their Merkle path alone, and the client refuses them before any
-   credential is sent (nsh-vps-runbook.md, step 3a). The capsules of a sealed server
+   credential is sent (nsh-vps-runbook-probe.md, step 3a). The capsules of a sealed server
    image are vendor-admitted.
 2. **The client `--releases` file must match the live guest.** The client
    checks the live document against `--releases`, whose line
@@ -99,7 +99,7 @@ command (`echo nsh-$((6*7))` → `nsh-42`), exactly as the loopback proof does.
    `nonos-data/trust/capsules/` (`nsh_front.*`, `nsh_attest.*`) with the
    release keys (nsh-server-runbook.md, section 2).
 4. **First in-guest listener.** On the booted development guests recorded
-   in `nsh-vps-runbook.md` (What has been run), net.sockets passed
+   in `nsh-vps-runbook-runs.md`, net.sockets passed
    the OP_LISTEN of nsh.front on to the `net.tcp` service, which in every
    desktop profile is the one of net.core, and net.core then refused LISTEN and ACCEPT as
    unknown operations, so a connection to 2222 was reset. net.core now has
@@ -108,4 +108,4 @@ command (`echo nsh-$((6*7))` → `nsh-42`), exactly as the loopback proof does.
    nsh.front listens on 2222 once Direct is chosen, nsh-probe
    reads the live document, and `nsh` runs its checks up to PCR 14, where
    it refuses the path-only capsules of the development image before any
-   credential is sent (nsh-vps-runbook.md, step 3a).
+   credential is sent (nsh-vps-runbook-probe.md, step 3a).
