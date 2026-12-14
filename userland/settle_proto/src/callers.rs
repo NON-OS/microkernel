@@ -32,6 +32,10 @@ const W2: &[u8] = b"app.nonos_wallet.2";
 pub const BROADCASTERS: [&[u8]; 4] = [b"payment", W0, W1, W2];
 pub const READERS: [&[u8]; 7] =
     [b"payment", W0, W1, W2, b"app.store", b"market.index", b"installer"];
+/// READ alone also answers the dev probe, which checks the pins of the NOX
+/// set from a booted image; it reaches no other op.
+pub const CHAIN_READERS: [&[u8]; 8] =
+    [b"payment", W0, W1, W2, b"app.store", b"market.index", b"installer", b"nox_probe"];
 pub const FETCHERS: [&[u8]; 2] = [b"app.store", b"market.index"];
 /// FETCH 1 ESCROW, and the PAGEs of its answer (v1.4.24).
 pub const ESCROW_FETCHERS: [&[u8]; 1] = [b"payment"];
@@ -44,7 +48,8 @@ pub fn callers(op: u16) -> Option<&'static [&'static [u8]]> {
     match op {
         OP_HEALTHCHECK => None,
         OP_BROADCAST => Some(&BROADCASTERS),
-        OP_CHANNEL_STATE | OP_GAS | OP_OPENED | OP_READ | OP_INTENT => Some(&READERS),
+        OP_CHANNEL_STATE | OP_GAS | OP_OPENED | OP_INTENT => Some(&READERS),
+        OP_READ => Some(&CHAIN_READERS),
         OP_PURCHASED | OP_HEAD => Some(&READERS),
         // Settle checks the list of each FETCH form (fetch_callers).
         OP_FETCH => Some(&ALL_FETCHERS),

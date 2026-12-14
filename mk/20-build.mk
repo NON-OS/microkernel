@@ -850,6 +850,7 @@ include userland/capsule_net_dhcp/Capsule.mk
 include userland/capsule_net_tcp/Capsule.mk
 include userland/capsule_net_dns/Capsule.mk
 include userland/capsule_lab_probe/Capsule.mk
+include userland/capsule_nox_probe/Capsule.mk
 include userland/capsule_net_raw/Capsule.mk
 include userland/capsule_net_ntp/Capsule.mk
 include userland/capsule_net_sockets/Capsule.mk
