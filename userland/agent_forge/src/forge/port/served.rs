@@ -16,20 +16,21 @@
 //! The checks on a web server a report reaches, one after another, each
 //! saying nothing when its fault is not there.
 
-use super::{bodiless, bound, paged, parts, queried, routed, shaped, status, stream};
+use super::{bodiless, bound, paged, parts, queried, routed, shaped, shared, status, stream};
 use crate::tree::Change;
 
 /// The notes of the checks on a web server the report reaches: an error
 /// page of send_error, a second bind, a query split by hand, a route
 /// compared with a path that holds a query, a path read one place off, a
 /// socket whose every recv is one message, a 404 a client raises as
-/// HTTPError, a request JSON parsed into no object and a request sent
-/// with no body.
+/// HTTPError, a request JSON parsed into no object, a request sent with
+/// no body and data kept in the class of a handler, which every server
+/// shares.
 pub fn served(changes: &[Change], report: &str) -> String {
     let (page, bind) = (paged::paged(changes, report), bound::bound(changes, report));
     let (query, split) = (queried::queried(changes, report), parts::parts(changes, report));
     let (lines, found) = (stream::stream(changes, report), status::status(changes, report));
     let (shape, empty) = (shaped::shaped(changes, report), bodiless::bodiless(changes, report));
-    let routes = routed::routed(changes, report);
-    page + &bind + &query + &routes + &split + &lines + &found + &shape + &empty
+    let (routes, kept) = (routed::routed(changes, report), shared::shared(changes, report));
+    page + &bind + &query + &routes + &split + &lines + &found + &shape + &empty + &kept
 }

@@ -27,6 +27,7 @@ mod late_tests;
 mod parts_tests;
 mod routed_tests;
 mod shaped_tests;
+mod shared_tests;
 mod status_tests;
 mod typed_tests;
 mod unimported_tests;

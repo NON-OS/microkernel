@@ -32,6 +32,7 @@ mod queried;
 mod routed;
 mod served;
 mod shaped;
+mod shared;
 mod status;
 mod stream;
 mod unended;
