@@ -37,6 +37,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from tool_code import flat  # noqa: E402
+from local_sign_sites import TOOLS as REGISTERED  # noqa: E402
 from tool_entries import BITS, TOOL_LISTS, catalogue, code, entries, load, mk_fields  # noqa: E402
 from tool_gates import BIT_NAMES, gated_at, number_bits, positive_gate  # noqa: E402
 from tool_release_mask import mask_problems, named, offers  # noqa: E402
@@ -45,8 +46,8 @@ from tool_release_strip import STRIP, strip_problems  # noqa: E402
 START = f"{TOOL_LISTS}/start_caps.rs"
 MOD = f"{TOOL_LISTS}/mod.rs"
 BODY = 'pub(super) const fn tool_start_caps() -> u64 { Capability::LocalSign.bit() | Capability::ProcessSpawn.bit() }'
-TOOLS = {"userland/capsule_cc_test/Capsule.mk": "cc-test",
-         "userland/capsule_rustc_test/Capsule.mk": "rustc-test"}
+# Capsule.mk to slug of each registered tool, from the one list of them.
+TOOLS = {mk: name.removeprefix("tool.") for name, mk in REGISTERED.items()}
 
 
 def list_problems(tree: dict) -> list:

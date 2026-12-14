@@ -36,8 +36,12 @@ pub struct Pack {
     pub images: &'static [Image],
 }
 
-/// The packs of this kernel: none. The go-test units carry its pack on a
-/// development kernel alone (condition C7 of the go run page).
+/// The packs of this kernel: the pack of go-test on a development kernel
+/// built with it (named_go.rs, condition C7 of the go run page), and none
+/// on any other kernel.
+#[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-go-test"))]
+pub const PACKS: &[Pack] = &[super::named_go::PACK];
+#[cfg(not(all(feature = "nonos-dev-attest", feature = "nonos-capsule-go-test")))]
 pub const PACKS: &[Pack] = &[];
 
 /// Whether every name of every pack is 1 to `NAME_MAX` bytes, so the bound

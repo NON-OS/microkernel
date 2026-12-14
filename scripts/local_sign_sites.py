@@ -29,14 +29,16 @@ KINDS = {
     "SpawnProof": ("src/userspace/capsule_spawn_proof/spawn.rs",
                    "userland/capsule_spawn_proof/Capsule.mk", "spawn-proof"),
 }
-# Registered tool: its Capsule.mk; the site is tool_start_caps.
+# Registered tool: its Capsule.mk; the site is tool_start_caps. The one list
+# of them: check_tool_start_caps.py reads it too.
 TOOLS = {
     "tool.cc-test": "userland/capsule_cc_test/Capsule.mk",
     "tool.rustc-test": "userland/capsule_rustc_test/Capsule.mk",
+    "tool.go-test": "userland/capsule_go_test/Capsule.mk",
 }
 START = "src/userspace/tool_capsules/start_caps.rs"
 # Development catalogue rows whose seal adds the bit: Terminal and the tools.
-DEV_ROWS = {"terminal", "cc-test", "rustc-test"}
+DEV_ROWS = {"terminal"} | {name.removeprefix("tool.") for name in TOOLS}
 # Files that read the bit of a caller, define or export its const, or clear
 # it in the mask of the install words or a release tool start
 # (release_strip.rs, pinned), and grant it to no one.

@@ -30,7 +30,7 @@ process inside it (root page).
 
 **N2, major: the mask hinged on a feature flag.** Holds: the registry
 entry is built only with `nonos-capsule-cc-test`
-([`lang_tests.rs:90`](../src/userspace/tool_capsules/lang_tests.rs#L90 "nonos-dev-attest")),
+([`lang_tests.rs:83`](../src/userspace/tool_capsules/lang_tests.rs#L83 "nonos-dev-attest")),
 and install takes its caps from the sealed manifest
 ([`preflight.rs:68`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L68 "install_caps")).
 Response: the mask keys on the namespace in the seal, with no feature;

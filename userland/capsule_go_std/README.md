@@ -36,7 +36,7 @@ PACKAGE: REASON` for each package left out
 
 `CAPSULE_REQUIRED_CAPS := 0x59`, `CAPSULE_OPTIONAL_CAPS := 0x100`,
 `CAPSULE_CAPS_CEILING := 0x159`, the set of `SANDBOX_CAPS` and Debug the
-kernel spawns it with (`src/userspace/tool_capsules/lang_tests.rs`):
+kernel spawns it with (`src/userspace/tool_capsules/compiled_tests.rs`):
 
 - `0x01` CoreExec, `0x10` Memory: run, the heap and the threads of the Go
   runtime.

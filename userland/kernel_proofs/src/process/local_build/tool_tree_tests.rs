@@ -16,20 +16,21 @@
 
 //! The kernel tool trees (src/security/local_build/tool_trees.rs): each
 //! entry carries the namespace, service and reply name its Capsule.mk signs,
-//! and the tree that Capsule.mk writes under. go-test has a tree and no
-//! capsule yet (adr/0006-clang-lld-image-bound-go.md): its names are pinned
-//! here, and no Capsule.mk may carry them until it moves to `MK`.
+//! and the tree that Capsule.mk writes under. A tree whose capsule is not
+//! built yet has its names pinned in `UNBUILT`, and no Capsule.mk may carry
+//! them until it moves to `MK`; go-test moved with its capsule
+//! (adr/0006-clang-lld-image-bound-go-run.md, G3).
 
 use crate::security::local_build_tools::tool_trees::{tree_of, TOOL_TREES};
 
 const MK: &[(&str, &str)] = &[
     ("cc-test", include_str!("../../../../capsule_cc_test/Capsule.mk")),
     ("rustc-test", include_str!("../../../../capsule_rustc_test/Capsule.mk")),
+    ("go-test", include_str!("../../../../capsule_go_test/Capsule.mk")),
 ];
 
 /// The trees whose capsule is not built: namespace, tree, service, reply.
-const UNBUILT: &[[&str; 4]] =
-    &[["systems.nonos.tool.go-test", "/tmp/go", "tool.go-test", "endpoint.tool.go-test.reply"]];
+const UNBUILT: &[[&str; 4]] = &[];
 
 fn value<'a>(mk: &'a str, key: &str) -> &'a str {
     let line = mk

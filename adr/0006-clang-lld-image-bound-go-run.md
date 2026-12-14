@@ -1,8 +1,8 @@
 # ADR 0006, extended: the go tool, the changes its review asked
 
 Part of the [go](0006-clang-lld-image-bound-go.md) page. Design only,
-nothing on this page is built beyond the tree of G1 and the rule of G2,
-which no call site reads yet. The security review of
+nothing on this page is built beyond the tree of G1, the rule of G2,
+which no call site reads yet, and the capsule of G3. The security review of
 the go page approved it with the changes below; each is a condition on the
 code unit named with it. The run of a tool and the root of a child are on
 the unit 7 pages ([side run](0006-clang-lld-image-bound-plan-side-run.md),
@@ -49,9 +49,9 @@ depth.
 **go-test is a third LocalSign holder** (G3). The docstring of
 [`cap_audit_local_sign.py`](../scripts/cap_audit_local_sign.py#L17 "holder of LocalSign"),
 the `TOOLS` of
-[`local_sign_sites.py`](../scripts/local_sign_sites.py#L33 "TOOLS")
+[`local_sign_sites.py`](../scripts/local_sign_sites.py#L34 "TOOLS")
 and of
-[`check_tool_start_caps.py`](../scripts/check_tool_start_caps.py#L48 "TOOLS")
+[`check_tool_start_caps.py`](../scripts/check_tool_start_caps.py#L50 "TOOLS")
 gain it. Its children hold CoreExec, IPC, Memory and FileSystem, the
 whole of `LOCAL_CEILING`
 ([`rules_admit.rs:39`](../src/security/local_build/rules_admit.rs#L39 "LOCAL_CEILING")).
@@ -83,7 +83,7 @@ measurement is checked against one fixed when the kernel is built.
   memory.
 - **The entry** is `SANDBOX_CAPS | serial_debug_cap() | tool_start_caps()`,
   as cc-test
-  ([`lang_tests.rs:98`](../src/userspace/tool_capsules/lang_tests.rs#L98 "tool_start_caps")),
+  ([`lang_tests.rs:91`](../src/userspace/tool_capsules/lang_tests.rs#L91 "tool_start_caps")),
   on the free ports 5270 and 5271.
 
 ## C6. One run, no resume
@@ -101,7 +101,7 @@ first written could not work: the Terminal, unrooted, gets ENOENT under
 The table of named images and the compile, asm and link pieces are under
 `cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-go-test"))`,
 the table empty otherwise. The cfg list of `SANDBOX_CAPS`
-([`spec.rs:64`](../src/userspace/tool_capsules/spec.rs#L64 "cfg")) gains
+([`spec.rs:65`](../src/userspace/tool_capsules/spec.rs#L65 "cfg")) gains
 the feature. The Capsule.mk bits go only in `CAPSULE_DEV_OPTIONAL_CAPS`,
 with `CAPSULE_DEV_ONLY := 1`.
 
@@ -109,16 +109,16 @@ with `CAPSULE_DEV_ONLY := 1`.
 
 - G2, built: [`named_rule.rs`](../src/security/local_build/named_rule.rs#L93 "pub fn decide"),
   the pure rule of C1, keyed by the `ToolTree` of the caller, one pack to a tree
-  ([`image_in`](../src/security/local_build/named_pack.rs#L56 "pub fn image_in")), its own bit
+  ([`image_in`](../src/security/local_build/named_pack.rs#L60 "pub fn image_in")), its own bit
   ([`NAMED_FORM`](../src/security/local_build/named_word.rs#L24 "pub const NAMED_FORM"));
   EPERM to every caller on the one route a kernel build can name
   ([`ROUTE`](../src/security/local_build/named_rule.rs#L42 "pub const ROUTE")), until unit 8
   ([`GRANTED`](../src/security/local_build/named_rule.rs#L31 "pub const GRANTED")), as `TOOL_FORM` is.
-  No call site reads it, the kernel carries no pack, and `MkProcSpawn` answers
+  No call site reads it, only a kernel built with go-test carries a pack, and `MkProcSpawn` answers
   the named bit EPERM before its routes
   ([`form.rs:67`](../src/syscall/microkernel/proc_spawn/form.rs#L67 "routes_word")).
-- G3: `userland/capsule_go_test` (Capsule.mk, ports 5270 and 5271), its
-  `lang_tests.rs` entry, the script lists of C3, `test_go_test_dev_caps.py`.
+- G3, built: [`capsule_go_test`](../userland/capsule_go_test/Capsule.mk) (ports 5270, 5271), its
+  `lang_tests.rs` entry, the lists of C3, `test_go_test_dev_caps.py`, the pack.
 - G4: the tool form and the runner in the Go port, `probe.sh` starting by
   name; a new steps file `go-test.steps` beside `cc-test.steps`: the prefix
   of that file, then `type:go-test build`, `key:ret`, `wait:900`,

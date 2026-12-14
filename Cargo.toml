@@ -189,6 +189,10 @@ nonos-capsule-rustc-test        = []
 # batch (userland/capsule_go_std), as a tool: a development image alone,
 # with nonos-dev-attest.
 nonos-capsule-go-std            = []
+# go-test, the go tool of NONOS with compile, asm and link started by name
+# (userland/capsule_go_test), as a tool: a development image alone, with
+# nonos-dev-attest.
+nonos-capsule-go-test           = []
 # haskell-test, GHC testsuite programs on the NONOS C library (userland/capsule_haskell_test),
 # as a tool: a development image alone, with nonos-dev-attest.
 nonos-capsule-haskell-test      = []

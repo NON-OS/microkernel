@@ -64,8 +64,8 @@ built, holds no tag, and none is made for it.
 ## The registry entry (C-3, condition 6)
 
 The entries of cc-test and rustc-test
-([`lang_tests.rs:98`](../src/userspace/tool_capsules/lang_tests.rs#L98 "SANDBOX_CAPS"),
-[`lang_tests.rs:109`](../src/userspace/tool_capsules/lang_tests.rs#L109 "SANDBOX_CAPS"))
+([`lang_tests.rs:91`](../src/userspace/tool_capsules/lang_tests.rs#L91 "SANDBOX_CAPS"),
+[`lang_tests.rs:102`](../src/userspace/tool_capsules/lang_tests.rs#L102 "SANDBOX_CAPS"))
 become `SANDBOX_CAPS | serial_debug_cap() | tool_start_caps()`, where
 `tool_start_caps` is LocalSign and ProcessSpawn under
 `cfg!(feature = "nonos-dev-attest")` and 0 otherwise, as

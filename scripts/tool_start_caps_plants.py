@@ -38,6 +38,7 @@ from tool_release_mask import MASK
 START = f"{TOOL_LISTS}/start_caps.rs"
 MOD = f"{TOOL_LISTS}/mod.rs"
 CC = '#[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-cc-test"))]'
+GO = CC.replace("cc-test", "go-test")
 RUBY = '"ruby-test",\n            super::spec::SANDBOX_CAPS'
 NOT_DEV = '    #[cfg(not(feature = "nonos-dev-attest"))]\n    tools'
 EVERY = ("{\n        let mut tools = tools;\n        for t in tools.iter_mut() {\n            t.caps |= "
@@ -65,12 +66,14 @@ PLANTS = [
     (f"{TOOL_LISTS}/dev_tools.rs", '    #[cfg(feature = "nonos-dev-attest")]\n    {', "    {"),
     (f"{TOOL_LISTS}/dev_tools.rs", NOT_DEV, NOT_DEV[:-5] + EVERY),
     (START, PAIR, PAIR + " | Capability::Debug.bit()"),
-    (MOD, '    feature = "nonos-dev-attest",\n    any(feature = "nonos-capsule-cc-test"',
-     '    any(feature = "nonos-capsule-cc-test"'),
+    (MOD, '    feature = "nonos-dev-attest",\n    any(\n        feature = "nonos-capsule-cc-test"',
+     '    any(\n        feature = "nonos-capsule-cc-test"'),
     ("userland/capsule_cc_test/Capsule.mk", REQ, "CAPSULE_REQUIRED_CAPS      := 0x100200000059"),
     ("userland/capsule_cc_test/Capsule.mk", REQ, "CAPSULE_REQUIRED_CAPS      := 0x100200000059 # x"),
     ("userland/capsule_cc_test/Capsule.mk", REQ, REQ + "\nCAPSULE_OPTIONAL_CAPS += $(EXTRA_CAPS)"),
     ("userland/capsule_rustc_test/Capsule.mk", "CAPSULE_CAPS_CEILING       := 0x159", "CAPSULE_CAPS_CEILING       := 0x200000159"),
+    ("userland/capsule_go_test/Capsule.mk", REQ, "CAPSULE_REQUIRED_CAPS      := 0x100200000059"),
+    (f"{TOOL_LISTS}/lang_tests.rs", GO, '#[cfg(feature = "nonos-capsule-go-test")]'),
     ("userland/capsule_cc_test/Capsule.mk", "CAPSULE_DEV_OPTIONAL_CAPS  := 0x100200000000", ""),
     (f"{TOOL_LISTS}/dev_tools.rs", NOT_DEV, NOT_DEV[:-5] + '/* #[cfg(feature = "nonos-dev-attest")] */\n    '
      + EVERY),
@@ -103,6 +106,8 @@ PLANTS = [
     (MASK, "sign | spawn | release", "sign | spawn"),
     ("tools/nix/capsules.json", '"0x159",\n  "version": "0.1.0",\n  "serial": "1",\n  "metadata": "clang',
      '"0x100000000159",\n  "version": "0.1.0",\n  "serial": "1",\n  "metadata": "clang'),
+    ("tools/nix/capsules.json", '"0x100",\n  "caps_ceiling": "0x159",\n  "version": "0.1.0",\n  "serial": "1",\n  "metadata": "the go',
+     '"0x200000100",\n  "caps_ceiling": "0x159",\n  "version": "0.1.0",\n  "serial": "1",\n  "metadata": "the go'),
 ]
 
 

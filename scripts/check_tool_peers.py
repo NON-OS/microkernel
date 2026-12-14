@@ -34,8 +34,9 @@ from pathlib import Path
 
 TREES = "src/security/local_build/tool_trees.rs"
 WANT = "vfs_pool"
-# A tree with no capsule yet (adr/0006-clang-lld-image-bound-go.md).
-UNBUILT = {"systems.nonos.tool.go-test"}
+# A tree with no capsule yet; go-test has its capsule since G3 of
+# adr/0006-clang-lld-image-bound-go-run.md.
+UNBUILT = set()
 
 
 def namespaces(text):

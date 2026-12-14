@@ -70,7 +70,7 @@ For hello it finds a use of each of the five required bits, marks Debug as diagn
 
 ## 2. The include line and the catalogues
 
-hello is built because `mk/20-build.mk` includes its declaration, between `capsule_linux` and `capsule_gui_demo` ([`mk/20-build.mk:750`](../../mk/20-build.mk#L750 "capsule_hello"), `capsule_hello`). Without the line nothing builds, signs or enrolls the capsule. With it the template gives the capsule its make targets, among them `nonos-mk-<slug>`, which builds the ELF, and `nonos-mk-<slug>-sign` ([`nonos-mk/capsule.mk:221-223`](../../nonos-mk/capsule.mk#L221-L223 "NONOS_CAPSULE_RULES"), `NONOS_CAPSULE_RULES`).
+hello is built because `mk/20-build.mk` includes its declaration, between `capsule_linux` and `capsule_gui_demo` ([`mk/20-build.mk:751`](../../mk/20-build.mk#L751 "capsule_hello"), `capsule_hello`). Without the line nothing builds, signs or enrolls the capsule. With it the template gives the capsule its make targets, among them `nonos-mk-<slug>`, which builds the ELF, and `nonos-mk-<slug>-sign` ([`nonos-mk/capsule.mk:221-223`](../../nonos-mk/capsule.mk#L221-L223 "NONOS_CAPSULE_RULES"), `NONOS_CAPSULE_RULES`).
 
 Then regenerate two committed files:
 

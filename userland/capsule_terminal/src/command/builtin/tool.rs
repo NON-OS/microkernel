@@ -59,6 +59,7 @@ pub const TOOLS: &[(&[u8], &[u8])] = &[
     (b"cc-test", b"cc-test"),
     (b"rustc-test", b"rustc-test"),
     (b"go-std", b"go-std"),
+    (b"go-test", b"go-test"),
     (b"haskell-test", b"haskell-test"),
     (b"elixir-test", b"elixir-test"),
     (b"r-test", b"r-test"),

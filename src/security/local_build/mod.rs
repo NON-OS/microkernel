@@ -30,6 +30,8 @@ mod consent;
 mod error;
 pub mod holder_kind;
 mod identity;
+#[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-go-test"))]
+mod named_go;
 pub mod named_pack;
 pub mod named_rule;
 pub mod named_word;

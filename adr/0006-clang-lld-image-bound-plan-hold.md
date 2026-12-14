@@ -45,14 +45,14 @@ Terminal builds break it: `nonos-autorun-selftest` and
 run a scripted line
 ([`probe.rs:28`](../userland/capsule_terminal/src/term/terminal/selftest/probe.rs#L28 "on_enter"),
 [`boot.rs:59`](../userland/capsule_terminal/src/term/terminal/agentproof/boot.rs#L59 "on_enter")).
-[`check_tool_terminal.py`](../scripts/check_tool_terminal.py#L72 "scripted_builds"),
+[`check_tool_terminal.py`](../scripts/check_tool_terminal.py#L74 "scripted_builds"),
 run by the static checks
 ([`nonos-ci/run-static-checks.sh:5648`](../nonos-ci/run-static-checks.sh#L5648 "check_tool_terminal")),
 fails when a build pairs either with `nonos-capsule-cc-test` or
 `nonos-capsule-rustc-test`: a make target that sets
 `terminal_CARGO_FEATURES` to a scripted feature and builds a kernel
 profile whose closure holds a tool feature (today
-[`mk/20-build.mk:1704`](../mk/20-build.mk#L1704 "nonos-autorun-selftest")
+[`mk/20-build.mk:1705`](../mk/20-build.mk#L1705 "nonos-autorun-selftest")
 builds `microkernel-terminal-smoketest`, which has none), a committed
 catalogue whose terminal entry names one, and an image whose terminal
 entry in `capsules.json` names one, as

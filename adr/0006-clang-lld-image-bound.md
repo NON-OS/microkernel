@@ -49,7 +49,7 @@ A build of this machine starts only through the local form, with a tag of
 as the Terminal starts one
 ([`start.rs:59`](../userland/capsule_terminal/src/command/builtin/dev/start.rs#L59 "proc_spawn")).
 The test tools hold `SANDBOX_CAPS`
-([`src/userspace/tool_capsules/spec.rs:86`](../src/userspace/tool_capsules/spec.rs#L86 "SANDBOX_CAPS")):
+([`src/userspace/tool_capsules/spec.rs:88`](../src/userspace/tool_capsules/spec.rs#L88 "SANDBOX_CAPS")):
 neither ProcessSpawn nor LocalSign.
 
 ## What is decided without a kernel change
@@ -59,7 +59,7 @@ as libraries ([`drive.cpp`](../userland/nonos_llvm/cc/drive.cpp)): a
 compile job runs as `clang -cc1` in the same process and a link job is
 `lld::lldMain`, so it starts no child to compile or link. It is a tool
 the kernel starts from the pieces linked into a development kernel
-([`src/userspace/tool_capsules/spec.rs:98`](../src/userspace/tool_capsules/spec.rs#L98 "spawn_with_args")),
+([`src/userspace/tool_capsules/spec.rs:100`](../src/userspace/tool_capsules/spec.rs#L100 "spawn_with_args")),
 which never pass through `read_blob`, so `ELF_MAX` does not bound it. What
 bounds it is the span of its segments, at most `IMAGE_PAGES_MAX` pages
 ([`image_pages.rs:27`](../src/elf/loader/core/image_pages.rs#L27 "IMAGE_PAGES_MAX")),

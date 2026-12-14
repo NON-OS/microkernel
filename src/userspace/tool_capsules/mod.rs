@@ -25,6 +25,7 @@
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-cc-test"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-rustc-test"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-go-std"),
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-go-test"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-haskell-test"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-elixir-test"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-r-test"),
@@ -50,7 +51,11 @@ pub mod runs_rule;
 mod spec;
 #[cfg(all(
     feature = "nonos-dev-attest",
-    any(feature = "nonos-capsule-cc-test", feature = "nonos-capsule-rustc-test")
+    any(
+        feature = "nonos-capsule-cc-test",
+        feature = "nonos-capsule-rustc-test",
+        feature = "nonos-capsule-go-test"
+    )
 ))]
 mod start_caps;
 mod tool_argv;

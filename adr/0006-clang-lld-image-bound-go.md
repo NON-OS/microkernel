@@ -9,7 +9,7 @@ row O-R11; built and measured so far: [`userland/nonos_go`](../userland/nonos_go
 **Built, step G1:** the tree of decision 2, `/tmp/go` and its names, in
 the kernel ([`tool_trees.rs:46`](../src/security/local_build/tool_trees.rs#L46 "systems.nonos.tool.go-test"))
 and vfs ([`tool_trees.rs:26`](../userland/capsule_vfs/src/store/owned/tool_trees.rs#L26 "TOOL_TREES")).
-No capsule or image carries go-test yet. The review of this page asked
+Built, step G3: its dev-only capsule `userland/capsule_go_test`. The review of this page asked
 for changes, applied here and on the [go run](0006-clang-lld-image-bound-go-run.md) page.
 
 ## Context
@@ -41,7 +41,7 @@ same kind brings it under the bound.
 
 1. **go-test, a tool of a development kernel.** The go tool is linked
    into a development kernel as cc-test is and started by `MkToolRun`
-   ([`spec.rs:98`](../src/userspace/tool_capsules/spec.rs#L98 "spawn_with_args")),
+   ([`spec.rs:100`](../src/userspace/tool_capsules/spec.rs#L100 "spawn_with_args")),
    so `ELF_MAX` does not bound it. Dev-only, under `nonos-dev-attest`;
    no release image carries it.
 2. **A tree of its own.** `/tmp/go` joins `TOOL_TREES` in the kernel

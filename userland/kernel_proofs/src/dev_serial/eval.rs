@@ -46,7 +46,7 @@ fn constant(path: &str, name: &str) -> String {
 /// The body `tool_start_caps` must have for the reader to evaluate it, and
 /// the gate of its module.
 const START_CAPS: &str = "pub(super)constfntool_start_caps()->u64{Capability::LocalSign.bit()|Capability::ProcessSpawn.bit()}";
-const START_GATE: &str = "#[cfg(all(feature=\"nonos-dev-attest\",any(feature=\"nonos-capsule-cc-test\",feature=\"nonos-capsule-rustc-test\")))]modstart_caps;";
+const START_GATE: &str = "#[cfg(all(feature=\"nonos-dev-attest\",any(feature=\"nonos-capsule-cc-test\",feature=\"nonos-capsule-rustc-test\",feature=\"nonos-capsule-go-test\")))]modstart_caps;";
 
 /// LocalSign and ProcessSpawn, once the source of `tool_start_caps` and of
 /// its module gate is read to say so. A kernel without `dev` does not

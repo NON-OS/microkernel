@@ -61,6 +61,7 @@ pub(crate) const TOOLS: &[(&[u8], &[u8], &[u8])] = &[
         b"rustc and cargo build and run Rust, one line per step",
     ),
     (b"go-std", b"go-std [N | resume]", b"a batch of the Go std tests, one line per package"),
+    (b"go-test", b"go-test [args...]", b"the go tool, its compiler started by name"),
     (
         b"java-test",
         b"java-test [kotlin] [N | resume]",

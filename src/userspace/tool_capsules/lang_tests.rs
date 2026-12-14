@@ -9,7 +9,11 @@ extern crate alloc;
 use super::spec::ToolCapsule;
 #[cfg(all(
     feature = "nonos-dev-attest",
-    any(feature = "nonos-capsule-cc-test", feature = "nonos-capsule-rustc-test")
+    any(
+        feature = "nonos-capsule-cc-test",
+        feature = "nonos-capsule-rustc-test",
+        feature = "nonos-capsule-go-test"
+    )
 ))]
 use super::start_caps::tool_start_caps;
 use alloc::vec::Vec;
@@ -50,17 +54,6 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             5253,
             "../../../target/upstream-php-test/bin/php-test",
             "php-test",
-            super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
-        ),
-        // ocaml-test, the OCaml tests on the NONOS C library (userland/capsule_ocaml_test).
-        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-ocaml-test"))]
-        tool_capsule!(
-            "tool.ocaml-test",
-            5254,
-            "endpoint.tool.ocaml-test.reply",
-            5255,
-            "../../../target/upstream-ocaml-test/bin/ocaml-test",
-            "ocaml-test",
             super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
         ),
         // java-test, the Java runtime on the NONOS C library and its tests
@@ -108,16 +101,17 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             "rustc-test",
             super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap() | tool_start_caps()
         ),
-        // go-std, a batch of the Go standard library tests (userland/capsule_go_std).
-        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-go-std"))]
+        // go-test, the go tool on NONOS with compile, asm and link started by
+        // name (userland/capsule_go_test).
+        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-go-test"))]
         tool_capsule!(
-            "tool.go-std",
-            5266,
-            "endpoint.tool.go-std.reply",
-            5267,
-            "../../../target/upstream-go-std/bin/go-std",
-            "go-std",
-            super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
+            "tool.go-test",
+            5270,
+            "endpoint.tool.go-test.reply",
+            5271,
+            "../../../target/upstream-go-test/bin/go-test",
+            "go-test",
+            super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap() | tool_start_caps()
         ),
     ]);
 }

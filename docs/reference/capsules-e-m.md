@@ -2,7 +2,7 @@
 
 Part of the [generated reference](README.md).
 
-54 capsules, by slug. Required caps are granted at spawn; optional caps may be granted on request, up to the ceiling. A dev-only capsule never ships in a release image.
+55 capsules, by slug. Required caps are granted at spawn; optional caps may be granted on request, up to the ceiling. A dev-only capsule never ships in a release image.
 
 `python3 tools/doc_ref/doc_ref.py` writes this page from `tools/nix/capsules.json` and `abi/caps.toml`. Edit the source and run it again; `--check` fails when the page and the source differ.
 
@@ -17,6 +17,7 @@ Part of the [generated reference](README.md).
 | `game_2048` | `userland/capsule_game_2048` | CORE_EXEC, IPC, MEMORY, GRAPHICS_DISPLAY_QUERY, GRAPHICS_SURFACE_CREATE | none | `service:4920:com.example.game_2048` | no |
 | `go-proof` | `userland/capsule_go_proof` | CORE_EXEC, NETWORK, IPC, MEMORY, FILE_SYSTEM, PROCESS_SPAWN | DEBUG | `service:4552:go_proof` | yes |
 | `go-std` | `userland/capsule_go_std` | CORE_EXEC, IPC, MEMORY, FILE_SYSTEM | DEBUG | `service:5266:tool.go-std` | yes |
+| `go-test` | `userland/capsule_go_test` | CORE_EXEC, IPC, MEMORY, FILE_SYSTEM | DEBUG | `service:5270:tool.go-test` | yes |
 | `go-tests` | `userland/capsule_go_tests` | CORE_EXEC, NETWORK, IPC, MEMORY, FILE_SYSTEM, PROCESS_SPAWN | DEBUG | `service:4544:go_tests` | yes |
 | `grex` | `userland/capsule_grex` | CORE_EXEC, IPC, MEMORY, FILE_SYSTEM | none | `service:4900:tool.grex` | no |
 | `gui_demo` | `userland/capsule_gui_demo` | CORE_EXEC, IPC, MEMORY, GRAPHICS_DISPLAY_QUERY, GRAPHICS_SURFACE_CREATE | none | `service:4916:com.example.gui_demo` | no |

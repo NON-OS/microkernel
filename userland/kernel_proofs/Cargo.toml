@@ -30,6 +30,9 @@ fuzz = []
 # (src/userspace/capsule_tide/grant.rs) and its seal carries it
 # (syscall/contract/tide_start_tests.rs runs with and without it).
 nonos-dev-attest = []
+# The pack of go-test (src/security/local_build/named_pack.rs) is under it and
+# nonos-dev-attest; off here, as the images it carries are not built for a host.
+nonos-capsule-go-test = []
 nonos-dev-unconfined-dma = []
 nonos-iommu-intremap = []
 # Named so the scope table of the broker, mounted here, reads as the kernel does:

@@ -58,12 +58,12 @@ class ToolDevCaps(unittest.TestCase):
         text = flat((LISTS / "start_caps.rs").read_text())
         self.assertIn("const fn tool_start_caps() -> u64 { "
                       "Capability::LocalSign.bit() | Capability::ProcessSpawn.bit() }", text)
-        gate = r'#\[cfg\(all\( feature = "nonos-dev-attest", any\(feature = "nonos-capsule-cc-test", ' \
-               r'feature = "nonos-capsule-rustc-test"\) \)\)\] '
+        gate = r'#\[cfg\(all\( feature = "nonos-dev-attest", any\( feature = "nonos-capsule-cc-test", ' \
+               r'feature = "nonos-capsule-rustc-test", feature = "nonos-capsule-go-test" \) \)\)\] '
         self.assertRegex(flat((LISTS / "mod.rs").read_text()), gate + "mod start_caps;")
         self.assertRegex(flat((LISTS / "lang_tests.rs").read_text()), gate + "use super::start_caps::tool_start_caps;")
 
-    def test_the_two_entries_ask_it_under_nonos_dev_attest_and_no_other_does(self):
+    def test_the_three_entries_ask_it_under_nonos_dev_attest_and_no_other_does(self):
         asked = []
         for path in sorted(LISTS.glob("*.rs")):
             text = flat(path.read_text())
@@ -71,7 +71,7 @@ class ToolDevCaps(unittest.TestCase):
                 if "tool_start_caps()" in m.group(3):
                     asked.append(m.group(2))
                     self.assertIn('feature = "nonos-dev-attest"', m.group(1) or "", m.group(2))
-        self.assertEqual(sorted(asked), ["tool.cc-test", "tool.rustc-test"])
+        self.assertEqual(sorted(asked), ["tool.cc-test", "tool.go-test", "tool.rustc-test"])
 
 
 if __name__ == "__main__":

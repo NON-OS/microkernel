@@ -8899,6 +8899,7 @@
    "userland/capsule_game_2048/Capsule.mk",
    "userland/capsule_go_proof/Capsule.mk",
    "userland/capsule_go_std/Capsule.mk",
+   "userland/capsule_go_test/Capsule.mk",
    "userland/capsule_go_tests/Capsule.mk",
    "userland/capsule_grex/Capsule.mk",
    "userland/capsule_gui_demo/Capsule.mk",
