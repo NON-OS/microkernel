@@ -9,6 +9,7 @@ tree with a planted change it must refuse."""
 import json
 import unittest
 
+from nonos_llvm import dev_probe_calls as calls
 from nonos_llvm import dev_probe_rules as rules
 
 # Release lists a probe must never reach: the shipped image, the unsealed
@@ -49,34 +50,34 @@ class DevProbe(unittest.TestCase):
         return {**self.files, rules.BUILD: text}
 
     def test_one_dev_call_on_the_cc_test_line(self):
-        self.assertEqual(rules.call_problems(self.files), [])
-        (path, line), = rules.dev_calls(self.files)
+        self.assertEqual(calls.call_problems(self.files), [])
+        (path, line), = calls.dev_calls(self.files)
         self.assertEqual(path, rules.BUILD)
         self.assertTrue(line.startswith(CC_TEST + " "), line)
 
     def test_a_second_dev_call_is_refused_in_every_form(self):
         for text in SECOND:
             for path in (rules.BUILD, WASM, "tools/nonos_go/run_check.py"):
-                self.assertTrue(rules.call_problems(self.planted(path, text)), f"{path}: {text}")
+                self.assertTrue(calls.call_problems(self.planted(path, text)), f"{path}: {text}")
 
     def test_the_call_moved_off_the_cc_test_line_is_refused(self):
-        self.assertTrue(rules.call_problems(self.build(('"$MUSL" --dev', '"$MUSL"'))))
+        self.assertTrue(calls.call_problems(self.build(('"$MUSL" --dev', '"$MUSL"'))))
         clang = '"$B/bin/clang" "$MUSL" >'
         moved = self.build(('"$MUSL" --dev', '"$MUSL"'), (clang, '"$B/bin/clang" "$MUSL" --dev >'))
-        self.assertEqual(len(rules.dev_calls(moved)), 1)
-        self.assertTrue(rules.call_problems(moved))
+        self.assertEqual(len(calls.dev_calls(moved)), 1)
+        self.assertTrue(calls.call_problems(moved))
         twice = self.build(('"$MUSL" --dev >', '"$MUSL" --dev --dev >'))
-        self.assertTrue(rules.call_problems(twice))
+        self.assertTrue(calls.call_problems(twice))
 
     def test_the_call_to_another_check_is_refused(self):
-        self.assertTrue(rules.call_problems(self.build((rules.CHECK_SET, 'CHECK="$ROOT/tools/other-check"'))))
-        self.assertTrue(rules.call_problems(self.planted(rules.BUILD, "CHECK=true\n")))
+        self.assertTrue(calls.call_problems(self.build((calls.CHECK_SET, 'CHECK="$ROOT/tools/other-check"'))))
+        self.assertTrue(calls.call_problems(self.planted(rules.BUILD, "CHECK=true\n")))
 
     def test_another_tool_named_dev_is_held_to_its_line(self):
-        for path, line in rules.OTHER:
+        for path, line in calls.OTHER:
             self.assertIn(line, self.files[path])
             files = {**self.files, path: self.files[path].replace(line, line.replace("--dev", "--dev --x", 1))}
-            self.assertTrue(rules.call_problems(files), path)
+            self.assertTrue(calls.call_problems(files), path)
 
     def test_only_the_dev_list_names_the_probe(self):
         self.assertEqual(rules.list_problems(self.files), [])
