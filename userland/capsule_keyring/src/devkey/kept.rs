@@ -37,6 +37,7 @@ pub struct Kept {
     at_ms: u64,
 }
 
+#[derive(Default)]
 pub struct KeptTable {
     slots: [Option<Kept>; SLOTS],
 }
