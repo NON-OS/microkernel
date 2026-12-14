@@ -21,7 +21,7 @@
 //! while it mends the part that was wrong, so the coder of a close attempt
 //! is asked for an edit of the file it is shown, not for the file.
 
-use super::written::HEAD;
+use super::written::{without_written, HEAD};
 
 /// The line that opens the test report in what a red attempt is told.
 pub const TESTS_FAILED: &str = "\nThe tests failed:\n";
@@ -35,6 +35,27 @@ pub const MEND: &str = "The worktree is back where that attempt started, but mos
 checks pass, so do not write the file again. Answer with an EDIT of each file shown above under \
 \"It wrote\": change only the lines the failed check needs, each SEARCH copied exactly from the \
 file as shown. The edit is applied to the file as it is shown.";
+
+/// What a coder that made a change the task already failed with is told,
+/// with what the failed attempt itself was told (`before`). After a change
+/// that came close the failure is passed on with its code, so the next
+/// attempt is asked for an edit of it: written again from the start, the
+/// server of benchmark 41-kv-store that passed four of six tests passed
+/// none. Else the coder is asked to try another way, its code left out.
+pub fn repeated(before: Option<&str>) -> String {
+    let said = "You made the same change as an attempt that failed.";
+    let Some(before) = before else { return format!("{said} {AFRESH}") };
+    match close(before) {
+        true => format!("{said} {KEEP}\n\nThat attempt failed so:\n{before}"),
+        false => format!("{said} {AFRESH}\n\nThat attempt failed so:\n{}", without_written(before)),
+    }
+}
+
+const AFRESH: &str = "Try another way: write the files again from the start, not from the \
+code that failed.";
+
+const KEEP: &str = "It passed most of the checks: keep the code that passes them and change \
+only what the failed check needs.";
 
 /// What a second attempt in a row that changed nothing is told. It asks
 /// for the whole file, so the coder is then not asked for an edit as well.
