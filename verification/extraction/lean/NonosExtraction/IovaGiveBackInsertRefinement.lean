@@ -63,7 +63,7 @@ theorem give_back_insert_spec (next : Std.U64) (holes : alloc.vec.Vec (Std.U64 �
   have fin := merge_prev_spec next iova i
   rcases hopt : holes1.val[i.val + 1]? with _ | ⟨s', e'⟩
   · simp only [bind_tc_ok, Bool.false_eq_true, if_false]
-    exact fin holes1 _ hW1 hC1 hi1 hs1
+    exact WP.spec_mono (fin holes1 _ hW1 hC1 hi1 hs1) fun _ h => ⟨h.1, h.2.1, h.2.2.1⟩
   · simp only [hardware.broker.confine.iova_holes.give_back.closure_2.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once]
     change (do let b ← ok (decide (s' = e)); _) ⦃ _ ⦄
     simp only [bind_tc_ok]
@@ -104,9 +104,9 @@ theorem give_back_insert_spec (next : Std.U64) (holes : alloc.vec.Vec (Std.U64 �
         · intro a; rw [hres]; exact (hm.1 a).trans (hC1 a)
         · simp only [hres, List.getElem_set_self]; exact hs1
       · rintro h2 ⟨hi2, hW2, hC2, hs2⟩
-        exact fin h2 _ hW2 hC2 hi2 hs2
+        exact WP.spec_mono (fin h2 _ hW2 hC2 hi2 hs2) fun _ h => ⟨h.1, h.2.1, h.2.2.1⟩
     · simp only [hse, decide_false, Bool.false_eq_true, if_false]
-      exact fin holes1 _ hW1 hC1 hi1 hs1
+      exact WP.spec_mono (fin holes1 _ hW1 hC1 hi1 hs1) fun _ h => ⟨h.1, h.2.1, h.2.2.1⟩
 
 #print axioms give_back_insert_spec
 

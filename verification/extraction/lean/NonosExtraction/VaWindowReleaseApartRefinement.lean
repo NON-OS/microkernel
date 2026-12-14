@@ -66,7 +66,7 @@ theorem release_apart_spec (w : hardware.broker.va_window.VaWindow) (start bytes
       (by rw [end1_post]; exact hfree) A0 B0 lo hi hleft hright
   have hbF : ∀ h ∈ v2.val, h.2.val ≤ w.top.val := by
     rw [hv2]
-    refine place_below w.free.val at1.val end1 w.top (fun h hh => Nat.le_of_lt (hbelow h hh))
+    refine place_below w.free.val at1.val end1 w.top.val (fun h hh => Nat.le_of_lt (hbelow h hh))
       (by scalar_tac) A0 B0 lo hi ?_ ?_
     · rcases hleft with ⟨h, -⟩ | ⟨p, h, -⟩
       · exact Or.inl h
