@@ -30,5 +30,7 @@ mod tool_dev_serial;
 mod tool_exempt;
 mod tool_glue;
 mod tool_mark;
+mod tool_runs;
+mod tool_runs_host;
 mod verify_agree;
 mod wired;

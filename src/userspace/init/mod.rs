@@ -28,6 +28,8 @@ mod spawn_plan;
 mod spawn_report;
 mod supervisor;
 #[cfg(feature = "nonos-tool-selftest")]
+mod tool_runs;
+#[cfg(feature = "nonos-tool-selftest")]
 mod tool_selftest;
 #[cfg(feature = "nonos-tool-selftest")]
 mod tool_wait;

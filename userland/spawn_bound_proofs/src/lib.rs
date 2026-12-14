@@ -69,5 +69,7 @@ pub mod kernel_core {
 mod tool_argv;
 #[path = "../../../src/userspace/tool_capsules/bound.rs"]
 mod tool_bound;
+#[path = "../../../src/userspace/init/tool_runs.rs"]
+mod tool_runs;
 #[path = "../../../src/userspace/init/tool_wait.rs"]
 mod tool_wait;

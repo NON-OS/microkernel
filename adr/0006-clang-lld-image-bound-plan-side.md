@@ -10,10 +10,11 @@ is not booted: every answer below is a host test or a prediction.
 
 - The boot self-test of the tools leaves `entry.rs`, 209 lines, now 185,
   for its own file:
-  [`TESTS`](../src/userspace/init/tool_selftest.rs#L33 "TESTS") and the
+  [`TOOLS`](../src/userspace/init/tool_runs.rs#L32 "TOOLS") and the
   loop that runs them through
-  [`run_embedded_for_kernel`](../src/userspace/init/tool_selftest.rs#L52 "run_embedded_for_kernel"),
-  in `init/tool_selftest.rs`, compiled only under `nonos-tool-selftest`
+  [`run_embedded_for_kernel`](../src/userspace/init/tool_selftest.rs#L31 "run_embedded_for_kernel"),
+  in `init/tool_selftest.rs` (the list and the loop now in `tool_runs.rs`),
+  compiled only under `nonos-tool-selftest`
   ([`mod.rs:30`](../src/userspace/init/mod.rs#L30 "nonos-tool-selftest")).
   `entry.rs` keeps the one call in boot order
   ([`entry.rs:52`](../src/userspace/init/entry.rs#L52 "run_tool_selftest();")).

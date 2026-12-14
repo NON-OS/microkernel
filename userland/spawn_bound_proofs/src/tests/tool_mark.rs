@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The two mark runs of the boot self-test and its wait on each run (ADR
-//! 0006, the probe page). The wait is run on a counted stand-in of the
-//! process table and the scheduler; the glue is read from the source.
+//! The wait of the boot self-test on each run (ADR 0006, the probe page),
+//! run on a counted stand-in of the process table and the scheduler. The
+//! runs themselves are run in tool_runs.rs; the kernel glue that hands them
+//! the kernel is read from the source.
 
 use crate::tool_wait::{ended, MAX_YIELDS};
 use core::cell::Cell;
@@ -51,24 +52,21 @@ fn flat(text: &str) -> String {
     text.split_whitespace().collect()
 }
 
-/// Both mark runs are in TESTS under the feature of cc-test, each started
-/// by the kernel (the one start run_embedded_for_kernel makes), and every
-/// run is waited on by its pid, never by fixed yields.
+/// The kernel host: a start is the one start run_embedded_for_kernel makes,
+/// a pid is alive when sys_pid_alive answers 1, the cc-test runs follow the
+/// feature of cc-test, and the scheduler is yielded to by the wait alone.
 #[test]
-fn both_mark_runs_are_kernel_starts_each_waited_on_by_its_pid() {
+fn the_kernel_host_starts_reads_and_yields_as_the_kernel() {
     let code = flat(include_str!("../../../../src/userspace/init/tool_selftest.rs"));
-    for word in ["form", "sign"] {
-        let entry = format!(
-            "#[cfg(feature=\"nonos-capsule-cc-test\")](b\"tool.cc-test\",b\"cc-test\\0mark\\0{word}\",\"cc-testmark{word}\"),"
-        );
-        assert_eq!(code.matches(&entry).count(), 1, "the mark {word} run");
-    }
     let run = flat(include_str!("../../../../src/userspace/tool_capsules/run.rs"));
     assert!(run.contains("pubfnrun_embedded_for_kernel(name:&[u8],argv:&[u8])->Result<u32,i64>{spawn(&embedded(name)?,argv,StartedBy::Kernel)}"));
-    let wait = "matchcrate::userspace::tool_capsules::run_embedded_for_kernel(service,argv){";
-    let pid = "Ok(pid)=>{letalive=||crate::syscall::microkernel::process::sys_pid_alive(pid)==1;\
-               if!super::tool_wait::ended(alive,crate::sched::yield_now){boot_log::error(\"TOOL-SELFTESTrundidnotend\");}}";
-    assert!(code.contains(&format!("{wait}{pid}")), "each run waited on by its pid");
-    assert!(!code.contains("for_in0..4000") && !code.contains("4000"), "no fixed yields");
-    assert_eq!(code.matches("yield_now").count(), 1, "the scheduler is yielded to by the wait alone");
+    for glue in [
+        "->Result<u32,i64>{crate::userspace::tool_capsules::run_embedded_for_kernel(service,argv)}",
+        "fnalive(&self,pid:u32)->bool{crate::syscall::microkernel::process::sys_pid_alive(pid)==1}",
+        "fnyield_now(&self){crate::sched::yield_now();}",
+        "super::tool_runs::run_all(cfg!(feature=\"nonos-capsule-cc-test\"),&Kernel);",
+    ] {
+        assert_eq!(code.matches(glue).count(), 1, "{glue}");
+    }
+    assert_eq!(code.matches("yield_now").count(), 2, "the kernel yields only when the wait asks");
 }
