@@ -14,10 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_nox_config::{address, deployed, ConfigError, Contract, CONTRACTS, MAINNET, SEPOLIA};
+use nonos_nox_config::{address, deployed, hex20, hex32, ConfigError, Contract, CONTRACTS};
+use nonos_nox_config::{PinnedCode, MAINNET, MAINNET_SHIELD_POOL, SEPOLIA};
 
 #[test]
-fn every_contract_carries_its_block_and_the_pool_is_sepolia_only() {
+fn every_contract_carries_its_block_and_each_pool_its_chain() {
     for chain in [MAINNET, SEPOLIA] {
         for c in CONTRACTS {
             match (deployed(chain, c), address(chain, c)) {
@@ -38,6 +39,21 @@ fn every_contract_carries_its_block_and_the_pool_is_sepolia_only() {
         address(MAINNET, Contract::AmountPolicy),
         Err(ConfigError::NotDeployed(Contract::AmountPolicy))
     );
-    let none = address(MAINNET, Contract::ShieldPool);
-    assert_eq!(none, Err(ConfigError::NotDeployed(Contract::ShieldPool)), "O3");
+}
+
+#[test]
+fn the_mainnet_pool_is_the_one_pin_and_holds_its_whole_runtime() {
+    let pool = deployed(MAINNET, Contract::ShieldPool).expect("the mainnet pool");
+    assert_eq!(pool, MAINNET_SHIELD_POOL, "one constant names it");
+    assert_eq!(pool.address, hex20("5a9f8258047e7A328A11B324f7B8f990fC6249DF"));
+    assert_eq!(pool.block, 26_623_074, "its first deployment transaction");
+    let hash = hex32("98dec5f49dbffff52139d9c22261f17bfa91c7b69c701896e317bb61d6098ead");
+    assert_eq!(pool.code, PinnedCode::Runtime(hash));
+    assert!(pool.read() && pool.slot().is_none() && pool.code_at() == pool.address);
+    assert_eq!(nonos_nox_config::pinned_at(MAINNET, &pool.address), Some(pool));
+    assert_eq!(
+        address(MAINNET, Contract::AmountPolicy),
+        Err(ConfigError::NotDeployed(Contract::AmountPolicy)),
+        "O3: no policy beside it"
+    );
 }

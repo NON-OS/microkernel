@@ -22,7 +22,7 @@ use super::pool_open;
 
 const WORDS: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon \
                      abandon abandon about";
-const POOL: &str = "0x7070707070707070707070707070707070707070";
+const POOL: &str = "0x5a9f8258047e7a328a11b324f7b8f990fc6249df";
 
 // One test: the open account is one for the whole service.
 #[test]
@@ -37,6 +37,9 @@ fn an_account_opens_on_a_pool_answers_its_state_and_closes_at_lock() {
         &["1", "7070", "100", WORDS],
         &["1", POOL, "soon", WORDS],
         &["5", POOL, "100", WORDS],
+        // Only the pool the config pins, on its chain.
+        &["1", "0x7070707070707070707070707070707070707070", "100", WORDS],
+        &["11155111", POOL, "100", WORDS],
     ] {
         assert!(pool_open(bad).is_err(), "{:?}", &bad[..bad.len().min(3)]);
     }

@@ -57,9 +57,10 @@ pub const MAINNET: Chain = Chain {
     usdc: hex20("a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"),
     staking: Some(hex20("a94d6009790ba13597a1e1b7cf4e1531ea513613")),
     shield: false,
+    // The one pin of the pool (nonos_nox_config), its code held there too.
     pool: Some(PoolAt {
-        address: hex20("5a9f8258047e7a328a11b324f7b8f990fc6249df"),
-        from_block: 26_623_074,
+        address: nonos_nox_config::MAINNET_SHIELD_POOL.address,
+        from_block: nonos_nox_config::MAINNET_SHIELD_POOL.block,
     }),
     explorer: "etherscan.io",
     connected: "connected to Ethereum mainnet",

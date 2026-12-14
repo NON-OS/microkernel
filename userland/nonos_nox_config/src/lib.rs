@@ -46,7 +46,7 @@ mod units;
 pub use chain::DEVNET;
 pub use chain::{Chain, MAINNET, MAINNET_BLOCK_MS, SEPOLIA, SEPOLIA_BLOCK_MS};
 pub use contract::{Contract, CONTRACTS};
-pub use deploy::{deployment, Deployment, Pin, PinnedCode};
+pub use deploy::{deployment, Deployment, Pin, PinnedCode, MAINNET_SHIELD_POOL};
 pub use domain::{
     domain_answer_matches, domain_words, domain_words_at, Domain, BOND, EIP712_DOMAIN_TYPE,
 };

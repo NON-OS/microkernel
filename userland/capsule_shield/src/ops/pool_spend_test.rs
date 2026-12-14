@@ -22,10 +22,10 @@ use super::super::pool_calls::pool_call;
 use super::super::pool_deposit::made;
 use super::super::pool_session::{with, GATE};
 use super::super::{lock, pool_open};
-use super::pool_spend;
+use super::{pool_spend, NOTHING_HELD, NO_OPERATIONS};
 
 const WORDS: &str = "legal winner thank year wave sausage worth useful legal winner thank yellow";
-const POOL: &str = "0x7070707070707070707070707070707070707070";
+const POOL: &str = "0x5a9f8258047e7a328a11b324f7b8f990fc6249df";
 const ETH: &str = "0x0000000000000000000000000000000000000000";
 const SENDER: &str = "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e";
 
@@ -67,9 +67,13 @@ fn a_deposit_names_its_calls_and_a_spend_is_refused_without_notes_or_an_account(
     ] {
         assert!(pool_spend(bad).is_err(), "{bad:?}");
     }
-    // Nothing is read: no note to spend.
+    // Nothing is read: no note to spend, and no node is asked.
     let Err(why) = pool_spend(&["withdraw", ETH, "1", SENDER, SENDER]) else { panic!() };
-    assert!(!why.is_empty());
+    assert_eq!(why, NOTHING_HELD);
+    // The gasless path is off, whatever its fields.
+    let operation = ["operation", ETH, "1", SENDER, SENDER, "50000000000", "1000000000"];
+    let Err(why) = pool_spend(&operation) else { panic!() };
+    assert_eq!(why, NO_OPERATIONS);
 
     lock().expect("locks");
     assert!(pool_call(&["0", "0"]).is_err());

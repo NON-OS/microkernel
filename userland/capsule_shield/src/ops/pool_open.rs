@@ -35,8 +35,10 @@ pub fn pool_open(f: &[&str]) -> Answer {
     if super::pool_node::hosts(chain_id).is_none() {
         return refuse("The pool is read on Ethereum mainnet or Sepolia.");
     }
-    let session = Session::open(words, Pool { chain_id, address }, deployed)
-        .map_err(|stop| stop.to_string())?;
+    // Only the pinned pool; its code is asked before the first read.
+    let pool = Pool { chain_id, address };
+    super::pool_pin::pinned(&pool)?;
+    let session = Session::open(words, pool, deployed).map_err(|stop| stop.to_string())?;
     super::pool_session::open(session)
 }
 

@@ -14,7 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Read the pool to the head of the chain.
+//! Read the pool to the head of the chain: only once the hosts are of its
+//! chain and hold its pinned code, and kept only once the tree read is the
+//! tree the pool holds, each at two hosts.
 
 use super::pool_node::Node;
 use super::pool_session::{remember, with};
@@ -23,11 +25,14 @@ use super::Answer;
 /// A job: the logs of the pool, a page at a time, into the open account.
 pub fn pool_sync() -> Answer {
     with(|session| {
-        let mut node = Node::of(session.pool().chain_id)?;
+        let pool = session.pool();
+        let mut node = Node::of(pool.chain_id)?;
+        super::pool_pin::guard(&mut node, &pool)?;
         let read = session
             .sync(&mut node, &|block, head| crate::steps::serial(&format!("pool: {block}/{head}")))
             .map_err(super::sync::scan_failed)?;
-        let pool = session.pool();
+        // A read the pool does not hold is not kept, shown or planned on.
+        super::pool_anchor::held(&mut node, session)?;
         for held in session.held() {
             // A unit that cannot be asked now leaves its amount in units.
             let _ = super::pool_units::of(&mut node, &pool.address, &held.asset);
