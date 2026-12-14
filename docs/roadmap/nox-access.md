@@ -1,4 +1,4 @@
-# What NOX unlocks
+# What NOX opens
 
 This page is for anyone deciding whether to hold NOX, and for whoever audits
 the contracts. It lists each thing NOX gives access to in the NØNOS
@@ -12,7 +12,7 @@ fixed in advance, on a local test EVM. A run on a fork of Ethereum mainnet
 needs an RPC endpoint the test environment of this repository does not have; it
 is open (row E-12 in `docs/release/0.9.4/privacy.md`).
 
-| NOX unlocks | What it takes | Enforced by | End to end |
+| NOX opens | What it takes | Enforced by | End to end |
 |---|---|---|---|
 | Bonding a machine | one machine per TPM; a quote from an enrolled key over a release the registry accepts, with device DMA confined by the IOMMU; at least the minimum bond | `NoxMachineBond`, `NoxQuoteCheck` | `test_nox_deploy.py`, `test_bond.py` |
 | Earnings from bonding | a share of every bond slashed for lying, spread over active bonds and withdrawn | `NoxMachineBond` (`bond_reward`, rounding proved in `Reward.lean`) | `test_nox_access.py::test_a_bonded_machine_earns_its_share_of_a_slash` |
@@ -24,7 +24,7 @@ is open (row E-12 in `docs/release/0.9.4/privacy.md`).
 | Release attestation | a bonded machine rebuilds a release and locks the bond of a seat behind its digest; three unchallenged attestations, or an upholding jury, accept it | `NoxReleaseRegistry` | `test_nox_deploy.py` |
 | Proving another machine wrong | anyone holding two contradicting signed statements takes half the bond of the liar | `NoxMachineBond` | `test_bond.py`, `test_nox_access.py` |
 
-## What it does not unlock
+## What it does not open
 
 - **Funds on a STARK verifier answer.** The on-chain verifier of the
   attestation proofs checks the point of v4, at 80 provable bits. Its

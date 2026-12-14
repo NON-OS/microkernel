@@ -54,5 +54,5 @@ cursor over its rows, so it is the first to show the ring.
 
 ## Open
 
-- ❓ Whether the window manager tells an app the pointer left its window. If it does not, the
+- Open: whether the window manager tells an app the pointer left its window. If it does not, the
   last hover stays lit until the next event; a focus-loss frame could clear it.

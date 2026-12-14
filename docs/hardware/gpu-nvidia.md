@@ -58,7 +58,7 @@ with the widest manuals), would need all of this:
 
 None of this can be checked under QEMU. Each step would be written from the documents,
 held to a register model, and booted on a real card. Without published sequences, each
-step is also a hardware experiment, not only a reading. Honest cost: step 1 alone is
+step is a hardware experiment as well as a reading. Honest cost: step 1 alone is
 several weeks with a Turing card at hand. Steps 1 to 3 together are
 months.
 

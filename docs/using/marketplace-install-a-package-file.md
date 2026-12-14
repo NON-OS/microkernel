@@ -39,7 +39,7 @@ Not tested in this release.
 
 The usage is `pkg install <path> [--yes] | remove <name> | status`.
 
-- `pkg install <path>` checks the file and prints its `name`, `namespace`, `tier` (`enrolled` or `publisher`), `caps` and the first 16 hex digits of its `digest`, then `run again with --yes to install`. It writes nothing. The path may be anywhere in the file store, not only in `/pkgs`.
+- `pkg install <path>` checks the file and prints its `name`, `namespace`, `tier` (`enrolled` or `publisher`), `caps` and the first 16 hex digits of its `digest`, then `run again with --yes to install`. It writes nothing. The path may be anywhere in the file store, `/pkgs` or elsewhere.
 - `pkg install <path> --yes` checks the file, installs it and prints `installed <name>`.
 - `pkg remove <name>` deletes whichever of the installed parts exist, from memory and from the disk store, and prints `removed <name>`.
 - `pkg status` says whether the disk store that keeps packages can be used: `store healthy`, `store loaded; a damaged entry was left out`, `no NONOS disk on this boot: packages are not kept`, or `store error` with a code.

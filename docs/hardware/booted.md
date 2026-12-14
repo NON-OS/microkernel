@@ -34,10 +34,10 @@ Commonality is an estimate for x86 desktops and laptops sold
 ## What blocks the most machines
 
 Two kinds of gap. The first needs no code, only the seal with the release
-keys and, for some, a decision; it unlocks more machines
+keys and, for some, a decision; it opens more machines
 than any code can:
 
-| Waiting on a seal or a decision | Machines it unlocks |
+| Waiting on a seal or a decision | Machines it opens |
 |---|---|
 | e1000e trust files and full-gui (I217/I218/I219) | very common: most Intel laptops and desktops 2013-2025 |
 | usb_hub trust files and full-gui | very common: any keyboard behind a hub, dock or monitor |

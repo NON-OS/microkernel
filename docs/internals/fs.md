@@ -41,7 +41,7 @@ src/fs/
 | `open` / `open_into` | [`src/fs/cryptoblock/open.rs:24`](../../src/fs/cryptoblock/open.rs#L24 "open") / `:36` | Open (decrypt) a sealed sector. |
 | `read` / `write` (sector) | [`src/fs/cryptoblock/read.rs:26`](../../src/fs/cryptoblock/read.rs#L26 "read") / `write.rs:21` | Read/write by LBA with a key. |
 | `write_deferred` / `flush_held` / `drop_held` | [`src/fs/cryptoblock/write_deferred.rs:32`](../../src/fs/cryptoblock/write_deferred.rs#L32 "write_deferred") / `:44` / `:54` | Seal a sector and hold it in a run of up to 64 consecutive sectors, sent as one device request; send what is held; drop, unsent, what a writer leaving the volume left held. A run is moved out of its lock before it is sent (`pending.rs`, `pending_send.rs`), so a sender asleep or killed in that round trip holds no lock. |
-| `passphrase_volume` | [`src/fs/blockfs_volume/passphrase.rs:34`](../../src/fs/blockfs_volume/passphrase.rs#L34 "passphrase_volume") | Create or unlock a passphrase-keyed volume. |
+| `passphrase_volume` | [`src/fs/blockfs_volume/passphrase.rs:34`](../../src/fs/blockfs_volume/passphrase.rs#L34 "passphrase_volume") | Create or open a passphrase-keyed volume. |
 | `mount_volume` | [`src/fs/blockfs_volume/mount_volume.rs:29`](../../src/fs/blockfs_volume/mount_volume.rs#L29 "mount_volume") | Mount a volume by key id. |
 
 ## Wiring

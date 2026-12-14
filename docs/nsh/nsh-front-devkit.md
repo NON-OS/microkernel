@@ -91,7 +91,7 @@ The client sends the terminal size at login and again whenever it changes
 ## Ports
 
 - **TCP listener (the network port clients dial):** `nsh.front` binds
-  `0.0.0.0:2222` (the nsh/1 default, as the `nshd` dev harness uses). Binding a
+  `0.0.0.0:2222` (the nsh/1 default, as the `nshd` dev host uses). Binding a
   non-loopback address requires the Direct route; a test or VPS guest serving nsh
   has it. **nsh.front is the first in-guest capsule to open a `net.sockets`
   listener** (OP_SOCKET/OP_BIND/OP_LISTEN/OP_ACCEPT); only net.sockets' own

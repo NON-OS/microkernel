@@ -1,4 +1,4 @@
-# Coverage: Wired Ethernet
+# Coverage: wired Ethernet
 
 Written by `tools/hardware/coverage.py` from `coverage-parts.tsv`; edit that file,
 not this page. [How to read it](coverage.md#how-to-read-it).

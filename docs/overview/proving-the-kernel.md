@@ -2,7 +2,7 @@
 
 eKisNonos, 2 November 2026
 
-This page describes what NØNOS proves about its kernel in Lean 4, how the
+What NØNOS proves about its kernel in Lean 4 is set out here, with how the
 proofs are tied to the Rust that ships, what the work found in the kernel, and
 what it does not cover. It is written for someone who wants to check the claims,
 so every statement names the file, the theorem or the test it comes from.
