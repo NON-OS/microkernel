@@ -88,7 +88,7 @@ Still open from before: a `Firmware` capability bit in place of Admin, and the s
 
 ## A capsule that is in the image but not yet sealed
 
-The kernel embeds each capsule certificate, manifest and STARK trailer from `nonos-data/trust/capsules/`. The release seal writes those files with the release keys, and the maintainers commit them. `nix build` refuses a kernel that ships a capsule with no trust set (`unsealed`, `tools/nix/image.nix`). That gate applies before and after this change:
+The kernel embeds each capsule certificate, manifest and attestation trailer from `nonos-data/trust/capsules/`. The release seal writes those files with the release keys, and the maintainers commit them. `nix build` refuses a kernel that ships a capsule with no trust set (`unsealed`, `tools/nix/image.nix`). That gate applies before and after this change:
 
 - On 2026-10-24, before this change, 15 capsules that the default image already carried had no trust set: pcnet, vmxnet3, tulip, virtio-input, vmware-svga, ac97, vmmdev, vmmouse, vmbus, piix-ide, virtio-scsi, pvscsi, buslogic, mpt and sdhci. Host-tested: the condition of the gate itself, run over `tools/nix/capsules.json`.
 - The 13 capsules this change adds have no trust set either: the 11 drivers, plus nox-settle and prove-fetch.

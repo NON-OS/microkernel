@@ -51,7 +51,7 @@ nonos-proof-verify transcript \
 nonos-proof-verify 1.0.0
 root a3189f36...b1a8  the release capsule policy root (nonos-data/trust/policy/zk_capsule_policy_root.bin)
 transcript ...zk_capsule_policy_root.bin.transcript: 115 slots, root reproduced
-VERIFIED      capsule slot 30  nonos-data/trust/capsules/about.zk_trailer.bin  (path and STARK)
+VERIFIED      capsule slot 30  nonos-data/trust/capsules/about.zk_trailer.bin  (native path)
 ...
 verdict: VERIFIED, 115 of 115, release root, release trailers
 ```

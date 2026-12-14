@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The committed release material: every transcript reproduces its root, and
-//! every committed capsule trailer verifies, path and STARK, against the
+//! every committed capsule trailer verifies, a v5 native path, against the
 //! release capsule policy root, each in the slot its transcript gives it.
 
 mod common;

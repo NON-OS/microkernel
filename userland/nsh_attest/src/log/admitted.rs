@@ -19,11 +19,11 @@
 /// What admitted a capsule, as the event's kind byte says.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Admitted {
-    /// Kind 1: its STARK proof, under the vendor's root.
+    /// Kind 1: admitted under the vendor root, in a release by its v5 path.
     Vendor,
     /// Kind 2: its Merkle path alone, on a development image.
     PathOnly,
-    /// Kind 3: its STARK proof, under a root a person enrolled.
+    /// Kind 3: admitted under a root a person enrolled.
     Developer,
     /// Kind 4: this machine's own tag on a local build, with no proof.
     LocalBuild,

@@ -15,7 +15,7 @@ sequenceDiagram
   G->>G: profile gate
   G->>G: certificate, manifest, BLAKE3 of the ELF
   G->>G: image ceiling
-  G->>G: attestation (Merkle path and STARK)
+  G->>G: attestation (v5 path to the root)
   G->>L: load_elf_entry_into(elf, asid)
   L->>L: map, relocate, RELRO
   G->>G: install caps, stacks, endpoints, record

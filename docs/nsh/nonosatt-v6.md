@@ -203,9 +203,9 @@ log of the firmware. There is one event per distinct admitted capsule.
 
 | Kind | Name | Admitted by |
 |---|---|---|
-| 1 | `vendor` | its STARK proof, under the root of the vendor |
+| 1 | `vendor` | admitted under the root of the vendor: in a release, its v5 path bound to its slot |
 | 2 | `path-only` | its Merkle path alone, on a development image |
-| 3 | `developer` | its STARK proof, under a root a person enrolled on this machine |
+| 3 | `developer` | admitted under a root a person enrolled on this machine |
 | 4 | `local-build` | a tag this machine made itself on a local build, with no proof |
 
 - `cert` is the digest of the capsule certificate.

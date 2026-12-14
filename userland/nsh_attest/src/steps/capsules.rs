@@ -16,7 +16,7 @@
 
 //! Step 5, the capsules: PCR 14, replayed from the log, records one event
 //! for each capsule the kernel admitted. A release host has admitted at
-//! least one, and every one on its STARK proof under the vendor's root. The
+//! least one, and every one under the vendor root (kind 1). The
 //! first that was not is named: a development image's path alone, a root a
 //! person enrolled, or a local build.
 
