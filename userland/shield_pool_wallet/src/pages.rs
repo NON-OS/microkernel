@@ -25,15 +25,10 @@ use stark8::keccak::keccak256;
 
 use crate::{Chain, Stop};
 
-/// How far behind the head a sync reads: a public node is a pool of nodes,
-/// and the one that answers a read may be a block or two behind the one
-/// that named the head.
-const BEHIND: u64 = 3;
-
-/// The block a sync reads to: `BEHIND` under the newest block the node knows.
+/// The newest block the node knows.
 pub(crate) fn head(chain: &mut dyn Chain) -> Result<u64, Stop> {
     let reply = chain.ask(&request_block_number(1)).map_err(Stop::Chain)?;
-    parse_u64(&reply).map(|n| n.saturating_sub(BEHIND)).ok_or(Stop::Reply)
+    parse_u64(&reply).ok_or(Stop::Reply)
 }
 
 /// One getter of the pool that answers a count below 2^64, at block `at`.
