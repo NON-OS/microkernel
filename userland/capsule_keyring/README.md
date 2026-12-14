@@ -218,7 +218,7 @@ A development seal builds the keyring with the `dev-publish` feature
 (`CAPSULE_DEV_CARGO_FEATURES` in `Capsule.mk`), and only that build has the
 developer key code (`src/devkey`, compiled in by `main.rs` and routed by
 `server/dispatch.rs` under the feature). A release keyring has no signing
-path: it answers ops 60 to 63 as any op it does not know. Their frames, for
+path: it answers ops 60 to 65 as any op it does not know. Their frames, for
 the keyring and the Terminal both, are `userland/nonos_devkey`.
 
 - Each app has its own key, Ed25519. Its seed is BLAKE3 `derive_key` under
@@ -264,6 +264,19 @@ the keyring and the Terminal both, are `userland/nonos_devkey`.
   stops waiting (Ctrl+C or its 70 s bound): the kernel takes the ask off the
   strip (WITHDRAW_PUBLISH) and the kept proposal is dropped, so nothing is
   left there to approve. No other pid may take it back.
+- `OP_DEV_QUOTE` (64), ADR 0003, takes the app, the caps its program
+  requires, the receipt of its build and its trailer. The keyring has the
+  kernel quote that receipt for the public key of the app
+  (MkWorkbenchConsent QUOTE_PUBLISH, on a development kernel alone), puts
+  the document in link 7, keeps the quoted receipt for the asker and
+  answers only its BLAKE3-256, never the document (`src/devkey/quote.rs`).
+  A proposal whose anchor 3 is that hash is asked on the strip with the
+  quote byte set, and the strip says the release carries a TPM quote; any
+  other proposal wipes the kept receipt and is asked without it.
+- `OP_DEV_QUOTED` (65) hands that receipt to its asker once, and only after
+  the person approved that very ask; else EACCES. A refusal, a
+  withdrawal, another ticket or 75 s without a step wipes it
+  (`src/devkey/kept.rs`, four at most, one for each asker).
 - The index serial is the keyring own: `max(now_ms, last + 1)`. The last
   one given restarts each boot, so the Agora must refuse a listing whose
   serial is not above the last it holds for that key.
