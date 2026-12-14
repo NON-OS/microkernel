@@ -21,8 +21,9 @@ use super::super::errnos::{ERRNO_FAULT, ERRNO_INVAL};
 use super::errno::{asked, errno};
 use crate::security::workbench::ask::{self, app_named, Widening, MAX_APP};
 
-/// The release record at ASK_PUBLISH: digest, nonce, release id (LE).
-pub const RELEASE_LEN: usize = 56;
+/// The release record at ASK_PUBLISH: digest, nonce, release id (LE), and
+/// one byte, 1 when the keyring bound a receipt quoted at publish, else 0.
+pub const RELEASE_LEN: usize = 57;
 /// The binding at APPLY_PUBLISH: digest, nonce.
 pub const BINDING_LEN: usize = 48;
 
@@ -73,9 +74,14 @@ pub(super) fn ask_publish(asker: u32, rec: u64, name: u64, name_len: u64) -> i64
     };
     let (digest, nonce) = split(&raw);
     let mut word = [0u8; 8];
-    word.copy_from_slice(&raw[48..]);
+    word.copy_from_slice(&raw[48..56]);
     let release = u64::from_le_bytes(word);
-    asked(ask::ask(asker, Widening::Publish { release, digest, nonce }, &app[..n]))
+    let quoted = match raw[56] {
+        0 => false,
+        1 => true,
+        _ => return ERRNO_INVAL,
+    };
+    asked(ask::ask(asker, Widening::Publish { release, digest, nonce, quoted }, &app[..n]))
 }
 
 /// APPLY_PUBLISH: collect `ticket` for the digest and nonce at `binding`.

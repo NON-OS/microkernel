@@ -7190,6 +7190,7 @@
    "src/security/local_build/rules_admit.rs",
    "src/security/workbench/ask/publish.rs",
    "src/syscall/microkernel/workbench_consent/ops.rs",
+   "src/syscall/microkernel/workbench_consent/quote.rs",
    "third_party/pqclean",
    "userland/capsule_keyring/Capsule.mk",
    "userland/capsule_keyring/Cargo.toml",

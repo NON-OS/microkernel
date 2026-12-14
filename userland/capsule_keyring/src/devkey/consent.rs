@@ -25,19 +25,27 @@ const fn tag4(b: &[u8; 4]) -> i64 {
     (b[0] as i64) | ((b[1] as i64) << 8) | ((b[2] as i64) << 16) | ((b[3] as i64) << 24)
 }
 
-const WORKBENCH_CONSENT: i64 = tag4(b"MWBC");
+pub(super) const WORKBENCH_CONSENT: i64 = tag4(b"MWBC");
 const ASK_PUBLISH: u64 = 7;
 const APPLY_PUBLISH: u64 = 8;
 const WITHDRAW_PUBLISH: u64 = 9;
 
 /// The ticket of the ask, or the kernel errno.
-pub fn ask(digest: &[u8; 32], nonce: &[u8; 16], release: u64, app: &[u8]) -> Result<u64, i64> {
-    let mut rec = [0u8; 56];
+/// `quoted`: a receipt quoted at publish is bound to this ask (ADR 0003).
+pub fn ask(
+    digest: &[u8; 32],
+    nonce: &[u8; 16],
+    release: u64,
+    app: &[u8],
+    quoted: bool,
+) -> Result<u64, i64> {
+    let mut rec = [0u8; 57];
     rec[..32].copy_from_slice(digest);
     rec[32..48].copy_from_slice(nonce);
-    rec[48..].copy_from_slice(&release.to_le_bytes());
+    rec[48..56].copy_from_slice(&release.to_le_bytes());
+    rec[56] = u8::from(quoted);
     let (r, n, len) = (rec.as_ptr() as u64, app.as_ptr() as u64, app.len() as u64);
-    // SAFETY: the kernel reads 56 bytes at `r` and `len` bytes at `n`, both from
+    // SAFETY: the kernel reads 57 bytes at `r` and `len` bytes at `n`, both from
     // borrowed buffers that live for the call.
     let rc = unsafe { syscall_raw(WORKBENCH_CONSENT, [ASK_PUBLISH, r, n, len, 0, 0]) };
     if rc < 0 {

@@ -13,15 +13,23 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The one table of publishes waiting on the person (pending.rs), behind a
-//! lock, though the keyring answers one request at a time.
+//! The one table of publishes waiting on the person (pending.rs) and the one
+//! of receipts quoted for them (kept.rs), each behind a lock, though the
+//! keyring answers one request at a time.
 
 use spin::Mutex;
 
+use super::kept::KeptTable;
 use super::pending::Pending;
 
 static TABLE: Mutex<Pending> = Mutex::new(Pending::new());
+static KEPT: Mutex<KeptTable> = Mutex::new(KeptTable::new());
 
 pub fn with<R>(f: impl FnOnce(&mut Pending) -> R) -> R {
     f(&mut TABLE.lock())
+}
+
+/// The receipts quoted at publish (kept.rs).
+pub fn kept<R>(f: impl FnOnce(&mut KeptTable) -> R) -> R {
+    f(&mut KEPT.lock())
 }

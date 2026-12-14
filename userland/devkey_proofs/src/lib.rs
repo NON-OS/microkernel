@@ -26,6 +26,8 @@ pub mod callers;
 pub mod derive;
 #[path = "../../capsule_keyring/src/devkey/flow.rs"]
 pub mod flow;
+#[path = "../../capsule_keyring/src/devkey/kept.rs"]
+pub mod kept;
 #[path = "../../capsule_keyring/src/devkey/pending.rs"]
 pub mod pending;
 #[path = "../../capsule_keyring/src/devkey/publish.rs"]
