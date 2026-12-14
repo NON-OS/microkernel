@@ -74,7 +74,7 @@ output buffer, so `MkLocalSign` writes no tag. cc-test is dev-only.
 
 **Two runs.** A tool the kernel starts holds neither bit (row A9): its first
 such call ends it, SIGSYS, status 159. Under `nonos-capsule-cc-test`,
-[`TESTS`](../src/userspace/init/tool_selftest.rs#L33 "TESTS") gains
+[`MARKS`](../src/userspace/init/tool_runs.rs#L43 "MARKS") adds
 `cc-test mark form` and `cc-test mark sign`, each `StartedBy::Kernel`.
 Fixed yields
 ([`tool_wait.rs:18`](../src/userspace/init/tool_wait.rs#L18 "Fixed yields prove nothing"))

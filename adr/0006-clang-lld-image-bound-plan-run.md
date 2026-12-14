@@ -73,7 +73,7 @@ names it (condition 6 of the
 **The self-test rule.** `StartedBy::Kernel` is named in one function:
 [`run_embedded_for_kernel`](../src/userspace/tool_capsules/run.rs#L94 "run_embedded_for_kernel"),
 compiled only under `nonos-tool-selftest` ([`run.rs:93`](../src/userspace/tool_capsules/run.rs#L93 "nonos-tool-selftest"))
-and called only by the boot self-test of init ([`tool_selftest.rs:52`](../src/userspace/init/tool_selftest.rs#L52 "run_embedded_for_kernel")).
+and called only by the boot self-test of init ([`tool_selftest.rs:31`](../src/userspace/init/tool_selftest.rs#L31 "run_embedded_for_kernel")).
 It has no caller, so it runs no `holds`; `admits` refuses every start to
 a tool the kernel started, and the mask of unit 4b keeps LocalSign and
 ProcessSpawn for a Caller start alone. The self-test starts no tool of a
