@@ -449,7 +449,7 @@ nonos-fault-proof = []
 # nonos-release refuses it at compile time (src/lib.rs). nonos-production takes
 # it only beside nonos-dev-twin, so a production kernel that admits capsules on
 # their path says so in its feature list.
-nonos-dev-attest = ["nonos-boot-measure/dev-attest"]
+nonos-dev-attest = ["nonos-boot-measure/dev-attest", "dep:nonos_receipt"]
 # The marker of the development twin: a kernel with nonos-dev-attest, as every
 # development image has it (tools/nix/config.nix) and the twin built to test
 # the nsh capsules (mk/56-nsh-release.mk). nonos-production beside
@@ -1595,6 +1595,9 @@ nonos-boot-measure = { path = "nonos-boot-measure" }
 # The tree checks of the package drive, without its signature code: the kernel
 # walks a file of the drive it kept at boot, every chunk checked (MkDriveProof).
 nonos_pkg_drive = { path = "userland/nonos_pkg_drive", default-features = false }
+# The receipt chain, for the publish quote of a development kernel alone
+# (ADR 0003): the frame, the build shape and the head of a receipt.
+nonos_receipt = { path = "userland/nonos_receipt", optional = true }
 # The gate verifier of the STARK project, no_std: the proof of the kernel slot,
 # and the v4 capsule trailers a development image still takes. Cargo.lock pins it.
 nox_verify = { version = "0.1", git = "https://github.com/NON-OS/STARKs.git", branch = "main" }

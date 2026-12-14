@@ -35,9 +35,10 @@ use crate::security::attest_doc::pace::Pace;
 /// the space an attacker has to precompute.
 const CHALLENGE_LEN: usize = 32;
 
-/// One bucket for every caller (NKA-2026-092). A refusal is not logged: a
+/// One bucket for every caller (NKA-2026-092), publish quotes included
+/// (workbench_consent quote.rs). A refusal is not logged: a
 /// line per refused call would cost the serial time the pace saves.
-static PACE: Mutex<Pace> = Mutex::new(Pace::new());
+pub(super) static PACE: Mutex<Pace> = Mutex::new(Pace::new());
 
 pub fn sys_attest_doc(challenge_ptr: u64, out_ptr: u64, out_len: u64) -> i64 {
     let mut challenge = [0u8; CHALLENGE_LEN];

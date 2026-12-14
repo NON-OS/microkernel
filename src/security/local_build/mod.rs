@@ -24,6 +24,8 @@
 //!
 //! Nothing here enrols. Minting a tag is not consent.
 
+#[cfg(feature = "nonos-dev-attest")]
+pub mod admitted;
 mod consent;
 mod error;
 pub mod holder_kind;
@@ -31,6 +33,8 @@ mod identity;
 pub mod named_pack;
 pub mod named_rule;
 pub mod named_word;
+#[cfg(feature = "nonos-dev-attest")]
+pub mod publish_rule;
 pub mod rules;
 mod sign;
 pub mod sign_mask;

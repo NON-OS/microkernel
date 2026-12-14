@@ -61,9 +61,18 @@
 //! - READ_SEALED (15, written, out): 0 when no list was sealed since
 //!   generation `written`; otherwise the newer sealed list and its
 //!   generation (KEPT_LEN bytes) at `out`, and 1.
+//! - QUOTE_PUBLISH (16, record, out, out_len), with nonos-dev-attest alone:
+//!   the record of QUOTE_LEN bytes names the developer key, the caps, the
+//!   receipt of a build and its trailer; the publish document (ADR 0003)
+//!   is written to `out` and its length returned. EPERM for a holder of
+//!   Network or caps past the local ceiling, EINVAL for sizes or a receipt
+//!   that is not the build shape with link 7 empty, EACCES when the trailer
+//!   does not fold or this boot admitted no such program, EAGAIN when the
+//!   pace of quotes is spent, ENODEV with no TPM, EIO when the TPM failed,
+//!   ENOMEM when `out_len` is short. Without the feature 16 is unknown.
 //!
-//! Only the process owning the `keyring` endpoint may make 7 to 9, 14 and
-//! 15, the one owning `app.store` 10 to 12, the one owning `app.settings`
+//! Only the process owning the `keyring` endpoint may make 7 to 9, 14, 15
+//! and 16, the one owning `app.store` 10 to 12, the one owning `app.settings`
 //! 13, and the one owning `desktop_shell` the rest; a ticket answers only the
 //! process that asked for it. Nothing the caller passes at APPLY reaches the
 //! registry: the kernel applies what it showed.
@@ -73,13 +82,17 @@ mod errno;
 mod host;
 mod ops;
 mod publish;
+#[cfg(feature = "nonos-dev-attest")]
+mod quote;
 mod roots;
 
 pub use enrol::ENROL_LEN;
 pub use ops::{
     caller_for, sys_workbench_consent, APPLY, APPLY_ENROL, APPLY_PUBLISH, ASK_ALLOW, ASK_CREATE,
-    ASK_CRED, ASK_ENROL, ASK_GRANT, ASK_PUBLISH, READ_SEALED, REMOVE_ROOT, RESTORE_ROOTS, WITHDRAW,
-    WITHDRAW_ENROL, WITHDRAW_PUBLISH,
+    ASK_CRED, ASK_ENROL, ASK_GRANT, ASK_PUBLISH, QUOTE_PUBLISH, READ_SEALED, REMOVE_ROOT,
+    RESTORE_ROOTS, WITHDRAW, WITHDRAW_ENROL, WITHDRAW_PUBLISH,
 };
 pub use publish::{BINDING_LEN, RELEASE_LEN};
+#[cfg(feature = "nonos-dev-attest")]
+pub use quote::QUOTE_LEN;
 pub use roots::KEPT_LEN;
