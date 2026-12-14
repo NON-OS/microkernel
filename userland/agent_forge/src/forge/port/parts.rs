@@ -20,7 +20,10 @@
 //! 46-counter-service, attempt six of a later run: path_parts[2] != 'incr'
 //! for /counters/hits/incr). When an error line of a report holds a 404
 //! and the report quotes the path a test asked for, each written line that
-//! splits a path by '/' is named with the list that path gives. A 404 only
+//! splits a path by '/' is named with the list that path gives, and with
+//! what each index the lines after it in its function read holds there:
+//! told only that the names start at index 1, the coder of that run wrote
+//! the same index again. A 404 only
 //! in the name of a test that passed says nothing (42-todo-api, attempts
 //! three to five of a later run, whose failure was a title from an earlier
 //! test). The files of the coder are read as text, never run.
@@ -40,20 +43,58 @@ pub fn parts(changes: &[Change], report: &str) -> String {
     for c in changes.iter().filter(|c| c.path.ends_with(".py")) {
         let Some(after) = c.after.as_deref() else { continue };
         let text = String::from_utf8_lossy(after);
-        for (code, n) in text.lines().map(str::trim).zip(1..) {
+        let lines: Vec<&str> = text.lines().map(str::trim).collect();
+        for (code, n) in lines.iter().zip(1..) {
             if code.starts_with('#') || !code.contains("path.split('/')") {
                 continue;
             }
             out.push_str(&format!(
                 "\nIn {}, line {n}, `{code}`: for the {asked} the test asked for, the split \
                  gives [{}], so index 0 is the empty string before the first '/' and the \
-                 names start at index 1. Read each index against that list.\n",
+                 names start at index 1.{} Read each index against that list.\n",
                 c.path,
-                list.join(", ")
+                list.join(", "),
+                read(&lines[n..], code, &list)
             ));
         }
     }
     out
+}
+
+/// What each index of the list `code` binds holds, for every index the
+/// `after` lines of its function read: " parts[2] is 'hits'." and the like;
+/// nothing when it binds no name or none is read.
+fn read(after: &[&str], code: &str, list: &[String]) -> String {
+    let Some(name) = code.split_once(" = ").map(|(n, _)| n.trim()) else {
+        return String::new();
+    };
+    if !name.chars().all(|ch| ch.is_alphanumeric() || ch == '_') {
+        return String::new();
+    }
+    let mut said: Vec<String> = Vec::new();
+    for line in after.iter().take_while(|l| !l.starts_with("def ")) {
+        for (at, _) in line.match_indices(&format!("{name}[")) {
+            let joined = line[..at].chars().last();
+            if joined.is_some_and(|ch| ch.is_alphanumeric() || ch == '_' || ch == '.') {
+                continue;
+            }
+            let index = line[at + name.len() + 1..].split(']').next().unwrap_or("");
+            let Ok(i) = index.parse::<isize>() else { continue };
+            let slot = if i < 0 { list.len() as isize + i } else { i };
+            let held = usize::try_from(slot).ok().and_then(|k| list.get(k));
+            let part = match held {
+                Some(p) => format!("{name}[{index}] is {p}"),
+                None => format!("{name}[{index}] is past its end"),
+            };
+            if !said.contains(&part) {
+                said.push(part);
+            }
+        }
+    }
+    match said.is_empty() {
+        true => String::new(),
+        false => format!(" There {}.", said.join(", ")),
+    }
 }
 
 /// The first path of two names or more a failed test line quotes.
