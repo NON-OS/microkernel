@@ -12,6 +12,7 @@
 // GNU Affero General Public License for more details.
 //
 // You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A request handler class that keeps its data in names its class body
 //! binds, as `todos = {}` and `next_id = 1` changed as TodoHandler.todos
 //! and TodoHandler.next_id. The class lives as long as the process, so

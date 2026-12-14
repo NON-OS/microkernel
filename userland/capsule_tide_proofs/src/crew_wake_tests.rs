@@ -12,6 +12,7 @@
 // GNU Affero General Public License for more details.
 //
 // You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The crew asks the host for a wake only while a worker sleeps: rounds
 //! posted while every worker is awake make no wake call, a worker that
 //! has slept and woken no longer counts as asleep, and a worker asleep is
