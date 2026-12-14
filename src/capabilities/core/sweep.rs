@@ -42,16 +42,16 @@ pub fn sweep(
     let mut freed = 0;
     let mut i = 0;
     while i < named.len() {
-        let waited = ipc.queues.get(i).is_some_and(|q| q.head.is_some())
-            || waiting.get(i).is_some_and(|w| !w.is_empty());
+        let waited = (i < ipc.queues.len() && ipc.queues[i].head.is_some())
+            || (i < waiting.len() && !waiting[i].is_empty());
         if objs.used[i] && !named[i] && !waited {
             objs.release(i);
             quota.release(i);
-            if let Some(q) = ipc.queues.get_mut(i) {
-                *q = Queue { head: None, tail: None };
+            if i < ipc.queues.len() {
+                ipc.queues[i] = Queue { head: None, tail: None };
             }
-            if let Some(w) = notes.word.get_mut(i) {
-                *w = 0;
+            if i < notes.word.len() {
+                notes.word[i] = 0;
             }
             freed += 1;
         }
@@ -66,17 +66,24 @@ fn named_objects(n: usize, tables: &[Table]) -> Vec<bool> {
     let mut named = alloc::vec![false; n];
     let mut t = 0;
     while t < tables.len() {
-        let mut s = 0;
-        while s < tables[t].slots.len() {
-            if let Some(k) = &tables[t].slots[s] {
-                let i = ix(k.object);
-                if i < n {
-                    named[i] = true;
-                }
-            }
-            s += 1;
-        }
+        mark_named(&mut named, tables, t);
         t += 1;
     }
     named
+}
+
+/// Mark in `named` the index of each object a slot of table `t` names.
+fn mark_named(named: &mut Vec<bool>, tables: &[Table], t: usize) {
+    let slots = &tables[t].slots;
+    let mut s = 0;
+    while s < slots.len() {
+        let i = match slots[s] {
+            Some(k) => ix(k.object),
+            None => named.len(),
+        };
+        if i < named.len() {
+            named[i] = true;
+        }
+        s += 1;
+    }
 }

@@ -509,6 +509,9 @@
    "src/capabilities/core/life.rs::run",
    "src/capabilities/core/life.rs::open",
    "src/capabilities/core/notice.rs::released"
+  ],
+  "src/capabilities/core/objects.rs": [
+   "src/capabilities/core/sweep.rs::sweep"
   ]
  },
  "exclude": {

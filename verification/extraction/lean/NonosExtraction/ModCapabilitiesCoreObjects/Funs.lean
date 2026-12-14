@@ -177,4 +177,276 @@ def capabilities.core.objects.Objects.in_use
       self.used i
   else ok false
 
+/-- [nonos_m_capabilities_core_objects::capabilities::core::quota::NONE]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/quota.rs', lines 44:0-44:27 -/
+@[global_simps, irreducible]
+def capabilities.core.quota.NONE : Std.U32 := core.num.U32.MAX
+
+/-- [nonos_m_capabilities_core_objects::capabilities::core::quota::{nonos_m_capabilities_core_objects::capabilities::core::quota::Quota}::release]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/quota.rs', lines 97:4-103:5
+    Visibility: public -/
+def capabilities.core.quota.Quota.release
+  (self : capabilities.core.quota.Quota) (i : Std.Usize) :
+  Result capabilities.core.quota.Quota
+  := do
+  let (s, deref_mut_back) ← lift (alloc.vec.Vec.deref_mut self.maker)
+  let (o, get_mut_back) ←
+    core.slice.Slice.get_mut (core.slice.index.SliceIndexUsizeSlice Std.U32) s
+      i
+  match o with
+  | none =>
+    let s1 := get_mut_back none
+    let v := deref_mut_back s1
+    ok { self with maker := v }
+  | some m =>
+    let (pid, m1) := core.mem.replace m capabilities.core.quota.NONE
+    let (s1, deref_mut_back1) ← lift (alloc.vec.Vec.deref_mut self.count)
+    let i1 ← lift (UScalar.cast .Usize pid)
+    let (o1, get_mut_back1) ←
+      core.slice.Slice.get_mut (core.slice.index.SliceIndexUsizeSlice Std.U32)
+        s1 i1
+    match o1 with
+    | none =>
+      let s2 := get_mut_back1 none
+      let v := deref_mut_back1 s2
+      let s3 := get_mut_back (some m1)
+      let v1 := deref_mut_back s3
+      ok { count := v, maker := v1 }
+    | some c =>
+      let c1 ← lift (core.num.U32.saturating_sub c 1#u32)
+      let s2 := get_mut_back1 (some c1)
+      let v := deref_mut_back1 s2
+      let s3 := get_mut_back (some m1)
+      let v1 := deref_mut_back s3
+      ok { count := v, maker := v1 }
+
+/-- [nonos_m_capabilities_core_objects::capabilities::core::sweep::mark_named]: loop body 0:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/sweep.rs', lines 79:4-88:5 -/
+@[rust_loop_body]
+def capabilities.core.sweep.mark_named_loop.body
+  (slots : alloc.vec.Vec (Option capabilities.core.types.Cap))
+  (named : alloc.vec.Vec Bool) (s : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Bool) × Std.Usize) (alloc.vec.Vec Bool))
+  := do
+  let i := alloc.vec.Vec.len slots
+  if s < i
+  then
+    let o ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Option
+        capabilities.core.types.Cap)) slots s
+    let i1 ←
+      match o with
+      | none => ok (alloc.vec.Vec.len named)
+      | some k => capabilities.core.ipc.types.ix k.object
+    let i2 := alloc.vec.Vec.len named
+    let named1 ←
+      if i1 < i2
+      then
+        do
+        let (_, index_mut_back) ←
+          alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Bool)
+            named i1
+        ok (index_mut_back true)
+      else ok named
+    let s1 ← s + 1#usize
+    ok (cont (named1, s1))
+  else ok (done named)
+
+/-- [nonos_m_capabilities_core_objects::capabilities::core::sweep::mark_named]: loop 0:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/sweep.rs', lines 79:4-88:5 -/
+@[rust_loop]
+def capabilities.core.sweep.mark_named_loop
+  (named : alloc.vec.Vec Bool)
+  (slots : alloc.vec.Vec (Option capabilities.core.types.Cap)) (s : Std.Usize)
+  :
+  Result (alloc.vec.Vec Bool)
+  := do
+  loop
+    (fun (named1, s1) => capabilities.core.sweep.mark_named_loop.body slots
+      named1 s1)
+    (named, s)
+
+/-- [nonos_m_capabilities_core_objects::capabilities::core::sweep::mark_named]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/sweep.rs', lines 76:0-89:1 -/
+def capabilities.core.sweep.mark_named
+  (named : alloc.vec.Vec Bool) (tables : Slice capabilities.core.types.Table)
+  (t : Std.Usize) :
+  Result (alloc.vec.Vec Bool)
+  := do
+  let t1 ← Slice.index_usize tables t
+  capabilities.core.sweep.mark_named_loop named t1.slots 0#usize
+
+/-- [nonos_m_capabilities_core_objects::capabilities::core::sweep::named_objects]: loop body 0:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/sweep.rs', lines 68:4-71:5 -/
+@[rust_loop_body]
+def capabilities.core.sweep.named_objects_loop.body
+  (tables : Slice capabilities.core.types.Table) (named : alloc.vec.Vec Bool)
+  (t : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Bool) × Std.Usize) (alloc.vec.Vec Bool))
+  := do
+  let i := Slice.len tables
+  if t < i
+  then
+    let named1 ← capabilities.core.sweep.mark_named named tables t
+    let t1 ← t + 1#usize
+    ok (cont (named1, t1))
+  else ok (done named)
+
+/-- [nonos_m_capabilities_core_objects::capabilities::core::sweep::named_objects]: loop 0:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/sweep.rs', lines 68:4-71:5 -/
+@[rust_loop]
+def capabilities.core.sweep.named_objects_loop
+  (tables : Slice capabilities.core.types.Table) (named : alloc.vec.Vec Bool)
+  (t : Std.Usize) :
+  Result (alloc.vec.Vec Bool)
+  := do
+  loop
+    (fun (named1, t1) => capabilities.core.sweep.named_objects_loop.body tables
+      named1 t1)
+    (named, t)
+
+/-- [nonos_m_capabilities_core_objects::capabilities::core::sweep::named_objects]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/sweep.rs', lines 65:0-73:1 -/
+def capabilities.core.sweep.named_objects
+  (n : Std.Usize) (tables : Slice capabilities.core.types.Table) :
+  Result (alloc.vec.Vec Bool)
+  := do
+  let named ← alloc.vec.from_elem core.clone.CloneBool false n
+  capabilities.core.sweep.named_objects_loop tables named 0#usize
+
+/-- [nonos_m_capabilities_core_objects::capabilities::core::sweep::sweep]: loop body 0:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/sweep.rs', lines 44:4-59:5
+    Visibility: public -/
+@[rust_loop_body]
+def capabilities.core.sweep.sweep_loop.body
+  (waiting : Slice (alloc.vec.Vec Std.U32)) (named : alloc.vec.Vec Bool)
+  (objs : capabilities.core.objects.Objects)
+  (ipc : capabilities.core.ipc.types.Ipc)
+  (notes : capabilities.core.ipc.notify.Notes)
+  (quota : capabilities.core.quota.Quota) (freed : Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow (capabilities.core.objects.Objects ×
+    capabilities.core.ipc.types.Ipc × capabilities.core.ipc.notify.Notes ×
+    capabilities.core.quota.Quota × Std.Usize × Std.Usize) (Std.Usize ×
+    capabilities.core.objects.Objects × capabilities.core.ipc.types.Ipc ×
+    capabilities.core.ipc.notify.Notes × capabilities.core.quota.Quota))
+  := do
+  let i1 := alloc.vec.Vec.len named
+  if i < i1
+  then
+    let i2 := alloc.vec.Vec.len ipc.queues
+    let waited ←
+      if i < i2
+      then
+        do
+        let q ←
+          alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+            capabilities.core.ipc.types.Queue) ipc.queues i
+        let b := core.option.Option.is_some q.head
+        if b
+        then ok true
+        else
+          let i3 := Slice.len waiting
+          if i < i3
+          then
+            let v ← Slice.index_usize waiting i
+            let b1 ← alloc.vec.Vec.is_empty Global v
+            ok (¬ b1)
+          else ok false
+      else
+        let i3 := Slice.len waiting
+        if i < i3
+        then
+          do
+          let v ← Slice.index_usize waiting i
+          let b ← alloc.vec.Vec.is_empty Global v
+          ok (¬ b)
+        else ok false
+    let b ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool)
+        objs.used i
+    let (objs1, v, notes1, quota1, freed1) ←
+      if b
+      then
+        do
+        let b1 ←
+          alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool)
+            named i
+        if b1
+        then ok (objs, ipc.queues, notes, quota, freed)
+        else
+          if waited
+          then ok (objs, ipc.queues, notes, quota, freed)
+          else
+            let objs2 ← capabilities.core.objects.Objects.release objs i
+            let quota2 ← capabilities.core.quota.Quota.release quota i
+            let i3 := alloc.vec.Vec.len ipc.queues
+            let v1 ←
+              if i < i3
+              then
+                do
+                let (_, index_mut_back) ←
+                  alloc.vec.Vec.index_mut
+                    (core.slice.index.SliceIndexUsizeSlice
+                    capabilities.core.ipc.types.Queue) ipc.queues i
+                ok (index_mut_back { head := none, tail := none })
+              else ok ipc.queues
+            let i4 := alloc.vec.Vec.len notes.word
+            let v2 ←
+              if i < i4
+              then
+                do
+                let (_, index_mut_back) ←
+                  alloc.vec.Vec.index_mut
+                    (core.slice.index.SliceIndexUsizeSlice Std.U64) notes.word
+                    i
+                ok (index_mut_back 0#u64)
+              else ok notes.word
+            let freed2 ← freed + 1#usize
+            ok (objs2, v1, ({ word := v2 } :
+              capabilities.core.ipc.notify.Notes), quota2, freed2)
+      else ok (objs, ipc.queues, notes, quota, freed)
+    let i3 ← i + 1#usize
+    ok (cont (objs1, { ipc with queues := v }, notes1, quota1, freed1, i3))
+  else ok (done (freed, objs, ipc, notes, quota))
+
+/-- [nonos_m_capabilities_core_objects::capabilities::core::sweep::sweep]: loop 0:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/sweep.rs', lines 44:4-59:5
+    Visibility: public -/
+@[rust_loop]
+def capabilities.core.sweep.sweep_loop
+  (objs : capabilities.core.objects.Objects)
+  (ipc : capabilities.core.ipc.types.Ipc)
+  (notes : capabilities.core.ipc.notify.Notes)
+  (waiting : Slice (alloc.vec.Vec Std.U32))
+  (quota : capabilities.core.quota.Quota) (named : alloc.vec.Vec Bool)
+  (freed : Std.Usize) (i : Std.Usize) :
+  Result (Std.Usize × capabilities.core.objects.Objects ×
+    capabilities.core.ipc.types.Ipc × capabilities.core.ipc.notify.Notes ×
+    capabilities.core.quota.Quota)
+  := do
+  loop
+    (fun (objs1, ipc1, notes1, quota1, freed1, i1) =>
+      capabilities.core.sweep.sweep_loop.body waiting named objs1 ipc1 notes1
+      quota1 freed1 i1)
+    (objs, ipc, notes, quota, freed, i)
+
+/-- [nonos_m_capabilities_core_objects::capabilities::core::sweep::sweep]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/sweep.rs', lines 33:0-61:1
+    Visibility: public -/
+def capabilities.core.sweep.sweep
+  (objs : capabilities.core.objects.Objects)
+  (tables : Slice capabilities.core.types.Table)
+  (ipc : capabilities.core.ipc.types.Ipc)
+  (notes : capabilities.core.ipc.notify.Notes)
+  (waiting : Slice (alloc.vec.Vec Std.U32))
+  (quota : capabilities.core.quota.Quota) :
+  Result (Std.Usize × capabilities.core.objects.Objects ×
+    capabilities.core.ipc.types.Ipc × capabilities.core.ipc.notify.Notes ×
+    capabilities.core.quota.Quota)
+  := do
+  let i := alloc.vec.Vec.len objs.used
+  let named ← capabilities.core.sweep.named_objects i tables
+  capabilities.core.sweep.sweep_loop objs ipc notes waiting quota named 0#usize
+    0#usize
+
 end nonos_m_capabilities_core_objects
