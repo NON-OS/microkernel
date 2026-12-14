@@ -637,6 +637,8 @@ name = "nonos_shield"
 version = "0.1.0"
 dependencies = [
  "getrandom",
+ "nonos_eth_rpc",
+ "nonos_nox_config",
  "nonos_shield_core",
  "nonos_userland_libc",
  "nonos_vault",
@@ -646,6 +648,7 @@ dependencies = [
  "shield_pool_wallet",
  "shield_wire",
  "shielded-pool-core",
+ "stark8",
  "zeroize",
 ]
 

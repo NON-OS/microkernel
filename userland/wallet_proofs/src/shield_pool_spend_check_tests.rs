@@ -33,6 +33,7 @@ fn call(
     payee: [u8; 20],
 ) -> Vec<u8> {
     let mut record = vec![7u8; RECORD];
+    record[200..216].fill(0);
     record[216..236].copy_from_slice(&asset);
     record[236..244].copy_from_slice(&amount_in.to_be_bytes());
     record[244..252].copy_from_slice(&amount_out.to_be_bytes());
@@ -70,6 +71,17 @@ fn a_withdrawal_pays_exactly_the_units_to_the_receiver_asked() {
     assert!(!spend_ok(&call(TOKEN, 0, 501, RECEIVER, OWN), &asked(500)));
     assert!(!spend_ok(&call(TOKEN, 0, 500, OWN, OWN), &asked(500)));
     assert!(!spend_ok(&call(TOKEN, 0, 0, RECEIVER, OWN), &asked(500)));
+}
+
+#[test]
+fn a_relay_or_a_tip_is_refused() {
+    let good = call(TOKEN, 0, 500, RECEIVER, OWN);
+    let at = SETTLE.len() + 5 * 32;
+    for byte in [200, 207, 208, 215] {
+        let mut paid = good.clone();
+        paid[at + byte] = 1;
+        assert!(!spend_ok(&paid, &asked(500)), "{byte}");
+    }
 }
 
 #[test]

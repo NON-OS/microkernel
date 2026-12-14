@@ -30,11 +30,17 @@ mod open;
 mod open_finish;
 mod open_from;
 mod pool_address;
+mod pool_agree;
+mod pool_anchor;
 mod pool_args;
 mod pool_calls;
 mod pool_deposit;
+#[cfg(test)]
+mod pool_fake_test;
+mod pool_hosts;
 mod pool_node;
 mod pool_open;
+mod pool_pin;
 mod pool_session;
 mod pool_spend;
 mod pool_state;

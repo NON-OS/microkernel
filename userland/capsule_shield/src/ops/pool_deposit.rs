@@ -34,13 +34,16 @@ pub(super) fn made(session: &Session, asset: &[u8; 20], amount: u64, unit: u128)
     Ok(v)
 }
 
-/// A job: ask the pool for the unit of the asset, then make the calls.
+/// A job: hold the hosts to the pin and the read to the pool, ask the pool
+/// for the unit of the asset, then make the calls.
 pub fn pool_deposit(f: &[&str]) -> Answer {
     let [asset, amount] = f else { return refuse("Name the asset and the units.") };
     let (asset, amount) = (account(asset, "The asset")?, units(amount)?);
     with(|session| {
         let pool = session.pool();
         let mut node = Node::of(pool.chain_id)?;
+        super::pool_pin::guard(&mut node, &pool)?;
+        super::pool_anchor::held(&mut node, session)?;
         let unit = super::pool_units::of(&mut node, &pool.address, &asset)?;
         made(session, &asset, amount, unit)
     })

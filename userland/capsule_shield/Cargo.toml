@@ -32,6 +32,12 @@ nonos_libc = { package = "nonos_userland_libc", path = "../libc", default-featur
 shielded_pool_core = { package = "shielded-pool-core", git = "https://github.com/NON-OS/shielded-pool.git", rev = "41fa982e5fa1493b9fd91e5868941d2d28d16494" }
 # The session of that pool: its keys, and its view read from the logs.
 shield_pool_wallet = { path = "../shield_pool_wallet" }
+# The requests and answers of the reads the shield holds to two hosts, the
+# pin of the pool those reads are held to, and keccak-256 at the rev the pool
+# wallet hashes with.
+nonos_eth_rpc = { path = "../nonos_eth_rpc" }
+nonos_nox_config = { path = "../nonos_nox_config" }
+stark8 = { git = "https://github.com/NON-OS/shielded-pool.git", rev = "41fa982e5fa1493b9fd91e5868941d2d28d16494" }
 getrandom02 = { package = "getrandom", version = "=0.2.17", features = ["custom"] }
 
 # The pool address test pins its text by SHA-256.
