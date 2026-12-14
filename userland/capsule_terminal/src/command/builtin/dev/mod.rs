@@ -22,7 +22,9 @@
 //! capability at the console (grant.rs, confirm.rs); `nonos dev publish`
 //! lists it in the Agora (publish.rs, devkey.rs, publish_job.rs, a job
 //! from jobs/classify_builtin.rs), and the Marketplace window starts one
-//! installed here (installed.rs, term/terminal/store_start.rs).
+//! installed here (installed.rs, term/terminal/store_start.rs). `nonos dev
+//! import NAME` hands the market the listing of an app published on
+//! another machine (import.rs).
 
 mod app;
 mod build;
@@ -30,6 +32,7 @@ mod built;
 mod confirm;
 mod devkey;
 mod grant;
+mod import;
 mod installed;
 mod new;
 mod out;
