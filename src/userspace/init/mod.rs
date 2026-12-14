@@ -29,6 +29,8 @@ mod spawn_report;
 mod supervisor;
 #[cfg(feature = "nonos-tool-selftest")]
 mod tool_selftest;
+#[cfg(feature = "nonos-tool-selftest")]
+mod tool_wait;
 
 pub(crate) use app_choice::{off as apps_off, tool_off as app_tool_off};
 pub(crate) use app_choice::{window_off as app_window_off, PRESENT as APPS_PRESENT};

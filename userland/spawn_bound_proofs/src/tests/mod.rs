@@ -29,5 +29,6 @@ mod tool_argv_glue;
 mod tool_dev_serial;
 mod tool_exempt;
 mod tool_glue;
+mod tool_mark;
 mod verify_agree;
 mod wired;

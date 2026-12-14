@@ -6,7 +6,9 @@ test_runner.py and test_runner_ends.py: two steps of its own in place of
 steps.c, one runner with a pack of one file and one with a pack that does
 not read. A FAKE_ variable asks a step for one thing: FAIL fails step two,
 MOVE moves the run away during step two, LINK links out/link to a directory
-outside the run, DEEP makes a tree 40 levels deep under out."""
+outside the run, DEEP makes a tree 40 levels deep under out. The two probe
+calls of mark.c are stand-ins that answer -1 and -22, the EPERM and EINVAL
+of the kernel, and count themselves in probe.calls of the working directory."""
 
 import os
 import struct
@@ -22,6 +24,7 @@ STEPS = r"""#include <stdio.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include "cc.h"
+#include "nonos_dev_probe.h"
 const int cc_test_steps = 2;
 const char *cc_test_step_name(int i) { return i ? "two" : "one"; }
 static int deep(void)
@@ -32,6 +35,13 @@ static int deep(void)
 	FILE *f = fopen(strcat(p, "/f"), "w");
 	return f ? fclose(f) : -1;
 }
+static long probe(long answer)
+{
+	FILE *f = fopen("probe.calls", "a");
+	return f && fputs("call\n", f) >= 0 && !fclose(f) ? answer : 0;
+}
+long nonos_dev_probe_tool_form(void) { return probe(-1); }
+long nonos_dev_probe_local_sign(void) { return probe(-22); }
 int cc_test_step(int i, char *why, size_t len)
 {
 	struct stat st;
@@ -57,8 +67,9 @@ def build(out, name, magic):
     exe = out / name
     subprocess.run([os.environ.get("CC", "cc"), "-O1", "-Wall", "-Wextra", "-Werror",
                     "-I", str(CC_DIR), "-I", str(ROOT / "userland/nonos_ruby/suite"),
+                    "-I", str(ROOT / "userland/nonos_musl/overlay/dev"),
                     f'-DCC_TEST_PACK="{out / (name + ".pack")}"', "-o", str(exe),
-                    str(CC_DIR / "runner.c"), str(CC_DIR / "pack.c"), str(out / "steps.c")],
+                    str(CC_DIR / "runner.c"), str(CC_DIR / "mark.c"), str(CC_DIR / "pack.c"), str(out / "steps.c")],
                    check=True, capture_output=True)
     return exe
 

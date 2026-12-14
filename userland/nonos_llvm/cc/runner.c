@@ -10,11 +10,11 @@
  *
  *   cc-test            every step
  *   cc-test N          from step N, in a fresh run
+ *   cc-test mark W     the probe call W of the boot self-test (mark.c)
  *
  * The run is CC_TEST_WORK on the build machine, else the working directory,
  * which on NONOS is the root the kernel gave this start. A run directory
- * that is already there is never used: the runner prints why and exits 2.
- */
+ * already there is never used: the runner prints why and exits 2. */
 #define _XOPEN_SOURCE 700
 #include <dirent.h>
 #include <errno.h>
@@ -29,7 +29,6 @@
 #include "unpack.h"
 
 extern const unsigned char cc_test_pack[], cc_test_pack_end[];
-
 static FILE *records;
 
 /* The tree at `path` (a buffer of `cap` bytes) removed depth first, with no
@@ -87,6 +86,7 @@ int main(int argc, char **argv)
 {
 	int fd = dup(STDOUT_FILENO);
 	if (fd < 0 || !(records = fdopen(fd, "w"))) return 2;
+	if (argc > 1 && !strcmp(argv[1], "mark")) return cc_test_mark(records, argc, argv);
 	int from = 0;
 	if (argc > 1) {
 		char *end;

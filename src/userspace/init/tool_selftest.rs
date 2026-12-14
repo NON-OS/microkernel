@@ -20,7 +20,10 @@
 //! the spawner, parented to init, so the output of the tool flows through
 //! the debug sink onto the serial log, proving the whole run path end to
 //! end. A marker frames the output of each tool so the boot log can be
-//! asserted against.
+//! asserted against. With cc-test built in, its two mark runs make one
+//! probe call each (ADR 0006, the probe page): a tool the kernel starts
+//! holds neither bit, so each ends by SIGSYS before an answer line. Each
+//! run is waited on by its pid (tool_wait.rs) before the next starts.
 
 use crate::sys::boot_log;
 
@@ -35,18 +38,25 @@ const TESTS: &[Run] = &[
     (b"tool.jsonxf", b"jsonxf\0-h", "jsonxf"),
     (b"tool.huniq", b"huniq\0--version", "huniq"),
     (b"tool.dotenv-linter", b"dotenv-linter\0--version", "dotenv-linter"),
+    #[cfg(feature = "nonos-capsule-cc-test")]
+    (b"tool.cc-test", b"cc-test\0mark\0form", "cc-test mark form"),
+    #[cfg(feature = "nonos-capsule-cc-test")]
+    (b"tool.cc-test", b"cc-test\0mark\0sign", "cc-test mark sign"),
 ];
 
 pub(super) fn run() {
     for (service, argv, label) in TESTS {
         boot_log::ok("TOOL-SELFTEST run", label);
-        if crate::userspace::tool_capsules::run_embedded_for_kernel(service, argv).is_err() {
-            boot_log::error("tool self-test spawn failed");
-        }
-        // Let the scheduler run the tool to completion before the next one, so
-        // its output is not interleaved and the port is free again.
-        for _ in 0..4000 {
-            crate::sched::yield_now();
+        // The scheduler runs the tool to its end before the next one, so its
+        // output is not interleaved and the name is free again.
+        match crate::userspace::tool_capsules::run_embedded_for_kernel(service, argv) {
+            Ok(pid) => {
+                let alive = || crate::syscall::microkernel::process::sys_pid_alive(pid) == 1;
+                if !super::tool_wait::ended(alive, crate::sched::yield_now) {
+                    boot_log::error("TOOL-SELFTEST run did not end");
+                }
+            }
+            Err(_) => boot_log::error("tool self-test spawn failed"),
         }
         boot_log::ok("TOOL-SELFTEST done", label);
     }

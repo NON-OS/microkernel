@@ -74,6 +74,8 @@ if [ "$ARCH" = aarch64 ] && [ -z "${NONOS_RT:-}" ]; then
 	cp "$OUT/rt/aarch64-nonos-user/release/libnonos_c_rt.a" "$SYSROOT/lib/libnonos_c_rt.a"
 fi
 
+bash "$HERE/dev_probe.sh" "$OUT" "$CC" "$CFLAGS"
+
 sed -e "s|@SYSROOT@|$SYSROOT|g" -e "s|@TRIPLE@|$TRIPLE|g" -e "s|@MARCH@|$MARCH|g" \
 	-e "1s|.*|#!$(command -v bash)|" "$HERE/nonos-cc.in" > "$OUT/nonos-cc"
 chmod +x "$OUT/nonos-cc"
