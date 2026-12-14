@@ -42,12 +42,14 @@ projects per hour of the wall time of the run, the time of every project counted
 A run that names no models asks the shipped set of its machine class
 (`abi/engine.toml` `[agents_*]`, `cli/shipped.rs`): the class is chosen by
 the `MemAvailable` of the machine (`cli/memory.rs`), or named with
-`--class 4g|8g|16g`. The files are looked for in `--models-dir`, else
+`--class 4g|8g|16g|32g`. The files are looked for in `--models-dir`, else
 `$NONOS_MODELS`, else `~/.nonos/models`, by the sizes `MODELS.md` pins
 (`cli/found.rs`), under any file name; one whose SHA-256 is not the pinned
 one is refused before a token is asked. A task gets six attempts, the
-engine every core, and on the 16 GB class a coder that repeats a failed
-change moves to the 14B coder. `--models <file>` names other models and
+engine every core. On the 16 GB class a coder that repeats a failed
+change moves to the 14B coder; on the 32 GB class every role asks the
+14B coder, and a coder that repeats a failed change moves to the 32B
+coder, held whole. `--models <file>` names other models and
 turns the shipped set off.
 
 ## Measured so far

@@ -32,10 +32,11 @@ pub struct Agents {
     pub coder_up: Option<&'static str>,
 }
 
-pub static AGENTS: [Agents; 3] = [
+pub static AGENTS: [Agents; 4] = [
     Agents { class: "4g", roles: "coder-1.5b", coder_up: None },
     Agents { class: "8g", roles: "coder-7b", coder_up: None },
     Agents { class: "16g", roles: "coder-7b", coder_up: Some("coder-14b") },
+    Agents { class: "32g", roles: "coder-14b", coder_up: Some("coder-32b") },
 ];
 
 impl Agents {
