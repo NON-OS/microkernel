@@ -24,7 +24,7 @@ use super::core_rule::life::{open, run, Held};
 use super::core_rule::make::{make, CLASS_IPC};
 use super::core_rule::member::join;
 use super::core_rule::notice::{released, signal, wait};
-use super::core_rule::objects::sweep;
+use super::core_rule::sweep::sweep;
 use super::core_rule::{Call, KIND_NOTIFICATION};
 
 const P: u32 = 1;

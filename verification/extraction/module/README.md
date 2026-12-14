@@ -4,8 +4,8 @@ Generated: do not edit. `tools/extraction/module_crate.py` writes every crate he
 
 | | |
 |---|---|
-| Crates | 484, listed in `verification/extraction/modules.json` |
-| With a refinement theorem | 123 |
+| Crates | 485, listed in `verification/extraction/modules.json` |
+| With a refinement theorem | 124 |
 | Add a crate | `python3 tools/extraction/module_crate.py src/PATH/FILE.rs` |
 | Drift check | `python3 tools/extraction/module_crate.py --check` |
 | This page | `python3 tools/extraction/family_readme.py` |
@@ -40,6 +40,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `boot_handoff_types_map_window` | `src/boot/handoff/types/map_window.rs` | `NonosExtraction.ModBootHandoffTypesMapWindow` | `HandoffMapWindowRefinement` |
 | `boot_panic_stage` | `src/boot/panic/stage.rs` | `NonosExtraction.ModBootPanicStage` | `PanicStageRefinement` |
 | `capabilities_bits` | `src/capabilities/bits.rs` | `NonosExtraction.ModCapabilitiesBits` | `CapsResolveRefinement` |
+| `capabilities_core_objects` | `src/capabilities/core/objects.rs` | `NonosExtraction.ModCapabilitiesCoreObjects` | `ObjectsReleaseRefinement` |
 | `capabilities_core_quota` | `src/capabilities/core/quota.rs` | `NonosExtraction.ModCapabilitiesCoreQuota` | `CapCoreQuotaRefinement` |
 | `capabilities_core_step` | `src/capabilities/core/step.rs` | `NonosExtraction.ModCapabilitiesCoreStep` | `CapCoreViewRefinement`, `RetainKeepsRefinement`, `StepQuotaRefinement` |
 | `crypto_asymmetric_alg_id_types` | `src/crypto/asymmetric/alg_id/types.rs` | `NonosExtraction.ModCryptoAsymmetricAlgIdTypes` | `AlgIdCodeRefinement` |

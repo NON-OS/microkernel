@@ -185,7 +185,7 @@ structure capabilities.core.quota.Quota where
   maker : alloc.vec.Vec Std.U32
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::objects::Objects]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/objects.rs', lines 36:0-41:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/objects.rs', lines 34:0-39:1
     Visibility: public -/
 structure capabilities.core.objects.Objects where
   gen : alloc.vec.Vec Std.U64

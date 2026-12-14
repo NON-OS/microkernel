@@ -13,10 +13,13 @@ pairs below `2^16` give distinct ids. `ObjInv o S`: the vectors of
 `Objects` agree in length, at most `OBJECTS` indices, every generation
 below `2^48`, every free index names an unused slot and is listed once,
 and every pair `S` records as handed out is at or below the generation of
-its index, and not on the free list at that generation.
+its index, and not on the free list at that generation. `objInv_list`:
+`ObjInv` is `ObjInvL` on the four vectors, the invariant
+`ObjectsReleaseRefinement.lean` keeps through `release` and `give_back`.
 -/
 
 import NonosExtraction.CapCoreIpcViewRefinement
+import NonosExtraction.ObjInvListRefinement
 
 open Aeneas Aeneas.Std Result ControlFlow
 open nonos_m_capabilities_core_step
@@ -47,6 +50,12 @@ structure ObjInv (o : capabilities.core.objects.Objects) (S : Nat → Nat → Pr
 theorem obits : capabilities.core.ipc.types.OBJ_INDEX_BITS = 16#u32 := by
   unfold capabilities.core.ipc.types.OBJ_INDEX_BITS; rfl
 
+theorem objInv_list (o : capabilities.core.objects.Objects) (S : Nat → Nat → Prop) :
+    ObjInv o S ↔ NonosExtraction.ObjList.ObjInvL o.gen.val o.kind.val o.used.val o.free.val S :=
+  ⟨fun I => ⟨I.glen, I.klen, I.room, I.gbound, I.fr, I.nd, I.iss⟩,
+   fun I => ⟨I.glen, I.klen, I.room, I.gbound, I.fr, I.nd, I.iss⟩⟩
+
 #print axioms idOf_inj
+#print axioms objInv_list
 
 end NonosExtraction.CapCoreView

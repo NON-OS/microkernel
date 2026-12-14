@@ -3025,14 +3025,14 @@ def capabilities.core.quota.Quota.room
   ok (i < limit)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::objects::OBJECTS]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/objects.rs', lines 31:0-31:47
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/objects.rs', lines 29:0-29:47
     Visibility: public -/
 @[global_simps, irreducible]
 def capabilities.core.objects.OBJECTS : Result Std.Usize :=
   1#usize <<< capabilities.core.ipc.types.OBJ_INDEX_BITS
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::objects::{nonos_m_capabilities_core_step::capabilities::core::objects::Objects}::take]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/objects.rs', lines 52:4-66:5
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/objects.rs', lines 55:4-69:5
     Visibility: public -/
 def capabilities.core.objects.Objects.take
   (self : capabilities.core.objects.Objects) (kind : Std.U8) :
