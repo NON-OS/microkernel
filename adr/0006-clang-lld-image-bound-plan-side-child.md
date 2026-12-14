@@ -1,7 +1,7 @@
 # ADR 0006, plan: unit 7, the root of a child and the review
 
 Part of the [plan](0006-clang-lld-image-bound-plan.md) of ADR 0006. Design;
-built: the library side of B, the runners open. The last two items open on the
+built: B, in both libraries and both runners. The last two items open on the
 [side](0006-clang-lld-image-bound-plan-side.md) page; the run is on the
 [run](0006-clang-lld-image-bound-plan-side-run.md) and
 [reclaim](0006-clang-lld-image-bound-plan-side-reclaim.md) pages, the probe
@@ -14,8 +14,10 @@ Not trust path: the library chooses the form, the kernel decides
 ([`admits`](../src/security/local_build/start_rule.rs#L83 "admits")).
 Built in both libraries: C in
 [`spawn_form.c:105`](../userland/nonos_musl/overlay/src/nonos/spawn_form.c#L105 "TOOL_FORM"),
-Rust in [`form.rs:51`](../toolchain/nonos-std/sys/process/nonos/form.rs#L51 "unsigned").
-What the runners pass is not built.
+Rust in [`form.rs:57`](../toolchain/nonos-std/sys/process/nonos/form.rs#L57 "unsigned").
+Built in the runners: C in
+[`child.c:47`](../userland/nonos_llvm/cc/child.c#L47 "cc_test_child"),
+Rust in [`run.rs:71`](../userland/nonos_rustc/drive/run.rs#L71 "in_child").
 
 - **How the library knows.** A rooted process is refused every form but the
   tool form ([`start_rule.rs:97`](../src/security/local_build/start_rule.rs#L97 "rooted")).
@@ -46,20 +48,23 @@ What the runners pass is not built.
   caps by [`caps`](../toolchain/nonos-std/sys/pal/nonos/local_spawn.rs#L68 "caps"),
   no `MkLocalSign`; else LocalSign is the local form; else the copy form.
   The choice is pure, in a new `nonos/form.rs`;
-  [`spawn.rs:58`](../toolchain/nonos-std/sys/process/nonos/spawn.rs#L58 "route")
+  [`send`](../toolchain/nonos-std/sys/process/nonos/form.rs#L93 "send")
   adds `TOOL_FORM` to the word.
 - **The Go port.** Its start of a child takes the same rooted test, the
   root `cmd.Dir`, and makes no resend; go-test itself takes the start rule
   of the [run](0006-clang-lld-image-bound-plan-side-run.md) page, A2
   ([Go](0006-clang-lld-image-bound-go.md)).
-- **What the runners pass.** cc-test makes `<run>/child/<k>` for run step k,
-  copies in the files the step names, and adds
-  `posix_spawn_file_actions_addchdir_np` with that absolute path before
-  [`posix_spawn`](../userland/nonos_llvm/cc/steps_run.c#L43 "posix_spawn");
-  the image stays under `<run>/tool/`, read in the tool.
-  rustc-test gives each test program `current_dir` at `<run>/child/<k>`
-  ([`steps.rs:24`](../userland/nonos_rustc/drive/steps.rs#L24 "Command::new"),
-  [`steps.rs:96`](../userland/nonos_rustc/drive/steps.rs#L96 "Command::new")).
+- **What the runners pass. Built.** cc-test makes `<run>/child/<k>` for
+  run step k by one exclusive mkdir, with an empty `out/` and a copy of
+  each file the step names (`.read FILE`)
+  ([`child.c:47`](../userland/nonos_llvm/cc/child.c#L47 "cc_test_child")),
+  and adds `posix_spawn_file_actions_addchdir_np` with that absolute path
+  before [`posix_spawn`](../userland/nonos_llvm/cc/steps_run.c#L56 "posix_spawn");
+  the image stays under `<run>/tool/`, read by its absolute path.
+  rustc-test gives each test program `current_dir` at `<run>/child/<k>`,
+  made the same way with the fixture copied in
+  ([`steps.rs:53`](../userland/nonos_rustc/drive/steps.rs#L53 "run"),
+  [`run.rs:71`](../userland/nonos_rustc/drive/run.rs#L71 "in_child")).
   cargo, in the process of rustc-test
   ([cargo](0006-clang-lld-image-bound-cargo.md)), starts a build script
   with `NONOS_FILE_ROOT` at its unit directory, `<run>/child/<unit>`. The
@@ -76,15 +81,10 @@ What the runners pass is not built.
   enrolled local root, is not turned into the ENOEXEC of a signed file
   ([`spawn_form.c:119`](../userland/nonos_musl/overlay/src/nonos/spawn_form.c#L119 "ENOEXEC")).
   Rust std resends nothing
-  ([`form.rs:76`](../toolchain/nonos-std/sys/process/nonos/form.rs#L76 "ask")).
-- **Tests that fail on main.** Fake `tool_form_tests.c`: rooted, no
-  certificate, one `MkProcSpawn` with bit 9 and the chdir path as root,
-  an EINVAL made once; not rooted, no bit; a `MkFileRoot` error returned,
-  no request; no IPC, no `MkFileRoot`. `form_tests.rs` in `std_pal_proofs`.
-  `reverts.py`, each caught: the resend, the rooted test dropped, the
-  parent directory as root, EACCES as ENOEXEC. Built: the C entries are in
-  `reverts_spawn.py`, with the form bit, the caps, the IPC test and a
-  `MkFileRoot` error read as not rooted.
+  ([`form.rs:82`](../toolchain/nonos-std/sys/process/nonos/form.rs#L82 "ask")).
+- **Tests that fail on main.** On the
+  [side child, built](0006-clang-lld-image-bound-plan-side-child-built.md)
+  page, with the reverts each test catches.
 
 ## The guest job of the run
 

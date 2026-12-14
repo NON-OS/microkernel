@@ -94,7 +94,9 @@ programs and only for a caller holding ProcessSpawn
 (`userland/nonos_musl/overlay/src/nonos/spawn.c`), fork and exec are
 ENOSYS, and cc-test holds the capabilities of a sandbox test tool. For the
 same reason the three run steps record the errno of `posix_spawn` on NONOS
-until the proposal of ADR 0006 is reviewed.
+until the proposal of ADR 0006 is reviewed. Each run step starts its
+program in `<run>/child/<k>`, with an empty `out/` and the files it names
+(`cc/child.c`), never in the tool.
 
 ## Steps
 
@@ -115,7 +117,7 @@ until the proposal of ADR 0006 is reviewed.
 | the recipe, cheaply | `NONOS_LLVM_PROOF=1 userland/nonos_llvm/build.sh OUT` |
 | the Linux reference | `userland/nonos_llvm/test/host.sh OUT`, records in `test/cc-test.expected` |
 | the ELF check | `userland/nonos_llvm/test/check.sh NONOS_MUSL OUT` |
-| pins, sizes, unpacking, the pack | `python3 -m unittest discover -s tools/nonos_llvm -t tools` |
+| pins, sizes, unpacking, the pack, the child directories | `python3 -m unittest discover -s tools/nonos_llvm -t tools` |
 | a NONOS run against Linux | `python3 -m nonos_libc_compare LINUX_LOG SERIAL_LOG --suite cc` |
 
 Nothing here has run on NONOS: the full build and the booted run are jobs

@@ -21,7 +21,7 @@ these steps record the refusal until the review of
 
 cargo starts the wrapper with the `RUSTC` the runner set as argv[1]:
 `SYSROOT/bin/rustc`, an absolute path, when a toolchain is carried
-([`steps.rs:74`](drive/steps.rs#L74 "absolute")), else `rustc`. A build
+([`steps.rs:87`](drive/steps.rs#L87 "absolute")), else `rustc`. A build
 script sets no argument of that command, but any variable of the compile
 of its own package (`cargo::rustc-env`). So, in this order
 ([`wrapper.rs:23`](drive/wrapper.rs#L23 "run")):

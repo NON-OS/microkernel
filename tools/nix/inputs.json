@@ -12960,6 +12960,8 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "abi/syscalls.toml",
+   "src/capabilities/types/defs.rs",
    "src/syscall/microkernel/capsule_load/copy.rs",
    "src/syscall/microkernel/capsule_load/hold.rs",
    "src/syscall/microkernel/errnos.rs",

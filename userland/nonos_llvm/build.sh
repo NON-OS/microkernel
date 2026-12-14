@@ -58,7 +58,7 @@ if [ -n "${NONOS_LLVM_PROOF:-}" ]; then
 	nj LLVMSupport intrinsics_gen omp_gen acc_gen target_parser_gen vt_gen clang-tablegen-targets
 	OBJS=(tools/clang/lib/Driver/CMakeFiles/obj.clangDriver.dir/Driver.cpp.o
 		tools/clang/lib/Driver/CMakeFiles/obj.clangDriver.dir/ToolChain.cpp.o)
-	for f in runner.c mark.c steps.c steps_run.c elf.c drive.cpp; do OBJS+=("tools/nonos_cc/CMakeFiles/cc-test.dir/$f.o"); done
+	for f in runner.c mark.c steps.c steps_run.c child.c elf.c drive.cpp; do OBJS+=("tools/nonos_cc/CMakeFiles/cc-test.dir/$f.o"); done
 	for o in "${OBJS[@]}"; do
 		(cd "$B" && mkdir -p "$(dirname "$o")" && eval "$(ninja -t commands "$o" | tail -n 1)") >> "$B/build.log" 2>&1 \
 			|| { tail -40 "$B/build.log"; fail "$o did not compile"; }

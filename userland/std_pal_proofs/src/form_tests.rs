@@ -4,9 +4,10 @@
 //! without LocalSign; not rooted, the local or copy form; a MkFileRoot error
 //! is the answer, with no form chosen; without IPC MkFileRoot is never
 //! asked. The word carries bit 9 for the tool form alone, and MkProcSpawn is
-//! asked once: each refusal comes back as the kernel answered it.
+//! asked once: each refusal comes back as the kernel answered it, and a
+//! pid past 32 bits as EIO. The glue to std runs in start_tests.rs.
 
-use crate::form::{ask, unsigned, word, Form, TOOL_FORM};
+use crate::sys::process::form::{ask, unsigned, word, Form, TOOL_FORM};
 use std::cell::Cell;
 
 const ERANGE: i64 = -34;
@@ -100,10 +101,8 @@ fn a_started_child_is_its_pid() {
 }
 
 #[test]
-fn spawn_asks_in_the_form_program_read_chose() {
-    let spawn = include_str!("../../../toolchain/nonos-std/sys/process/nonos/spawn.rs");
-    let program = include_str!("../../../toolchain/nonos-std/sys/process/nonos/program.rs");
-    assert!(spawn.contains("let pid = form::ask(form::word(route, tool), |word| {"));
-    assert!(program.contains("tool: form == Form::Tool })"));
-    assert!(program.contains("Form::Tool => (file_root(), none(), caps()),"));
+fn a_pid_past_32_bits_is_eio() {
+    // No pid the kernel gives is that wide: an answer past it is no answer.
+    assert_eq!(ask(0x12, |_| 1 << 32), Err(-5));
+    assert_eq!(ask(0x12, |_| u32::MAX as i64), Ok(u32::MAX));
 }

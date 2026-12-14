@@ -23,14 +23,19 @@ mod refusal;
 #[cfg(test)]
 mod refusal_arms_tests;
 
-// The form MkProcSpawn is asked in for a program with no certificate.
+// The start of a program by std: its files read, the form MkProcSpawn is
+// asked in and the one request, mounted at the paths std names them and run
+// on the kernel of fake_kernel.rs.
 #[cfg(test)]
-#[path = "../../../toolchain/nonos-std/sys/process/nonos/form.rs"]
-mod form;
+pub(crate) use std::{ffi, fs, io, path, sync};
+#[cfg(test)]
+mod fake_kernel;
 #[cfg(test)]
 mod form_tests;
 #[cfg(test)]
 mod refusal_tests;
+#[cfg(test)]
+mod sys;
 
 // The store wait of spawn_proof, the capsule that starts the std suite.
 #[cfg(test)]

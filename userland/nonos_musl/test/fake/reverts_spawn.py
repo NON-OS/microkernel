@@ -73,4 +73,22 @@ SPAWN_REVERTS = {
     "tool-form-ipc": ("tool_form_unrooted", "tests", [
         (FORM, "\tif (__nonos_trap(MK_CAP_CHECK, __nonos_pid, CAP_IPC, 0, 0, 0, 0) != 1) return 0;\n", ""),
     ]),
+    # An error answer of MkCapCheck read as IPC held: MkFileRoot asked of
+    # a process that may not make it.
+    "tool-form-ipc-answer": ("tool_form_odd_answers", "tests", [
+        (FORM, "CAP_IPC, 0, 0, 0, 0) != 1) return 0;", "CAP_IPC, 0, 0, 0, 0) == 0) return 0;"),
+    ]),
+    # A changed errno: a MkFileRoot answer past the empty buffer read as
+    # rooted, not EIO.
+    "tool-form-root-length": ("tool_form_odd_answers", "tests", [
+        (FORM, "\treturn r > 0 ? -EIO : r;", "\treturn r;"),
+    ]),
+    # The wrong form: a certificate with no image beside it sent as a tool.
+    "tool-form-cert-alone": ("tool_form_cert_alone", "tests", [
+        (FORM, "rc == ENOENT && !f[1] && ", "rc == ENOENT && "),
+    ]),
+    # A signed form refused EINVAL with no routes asked again unchanged.
+    "spawn-resend-no-routes": ("spawn_form_signed_resend", "tests", [
+        (FORM, "== -EINVAL && *routes && !tool) {", "== -EINVAL && !tool) {"),
+    ]),
 }
