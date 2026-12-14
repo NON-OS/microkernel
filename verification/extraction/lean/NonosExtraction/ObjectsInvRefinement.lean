@@ -7,9 +7,8 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**Object ids and the allocator invariant (F-6, F-7).** An id is a
-generation and an index, `idOf g i = g * 2^16 + i`; `idOf_inj`: distinct
-pairs below `2^16` give distinct ids. `ObjInv o S`: the vectors of
+**The allocator invariant of the step crate (F-6, F-7).** Ids are
+`idOf g i` (`ObjInvTakeListRefinement.lean`). `ObjInv o S`: the vectors of
 `Objects` agree in length, at most `OBJECTS` indices, every generation
 below `2^48`, every free index names an unused slot and is listed once,
 and every pair `S` records as handed out is at or below the generation of
@@ -27,14 +26,6 @@ open nonos_m_capabilities_core_step
 set_option linter.hashCommand false
 
 namespace NonosExtraction.CapCoreView
-
-/-- The id of generation `g` at index `i`. -/
-def idOf (g i : Nat) : Nat := g * 65536 + i
-
-theorem idOf_inj {g i g' i' : Nat} (hi : i < 65536) (hi' : i' < 65536)
-    (e : idOf g i = idOf g' i') : g = g' ∧ i = i' := by
-  unfold idOf at e
-  omega
 
 /-- The allocator state and the pairs handed out so far. -/
 structure ObjInv (o : capabilities.core.objects.Objects) (S : Nat → Nat → Prop) : Prop where
@@ -55,7 +46,6 @@ theorem objInv_list (o : capabilities.core.objects.Objects) (S : Nat → Nat →
   ⟨fun I => ⟨I.glen, I.klen, I.room, I.gbound, I.fr, I.nd, I.iss⟩,
    fun I => ⟨I.glen, I.klen, I.room, I.gbound, I.fr, I.nd, I.iss⟩⟩
 
-#print axioms idOf_inj
 #print axioms objInv_list
 
 end NonosExtraction.CapCoreView

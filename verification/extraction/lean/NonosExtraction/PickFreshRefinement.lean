@@ -22,6 +22,7 @@ import NonosExtraction.StepQuotaRefinement
 open Aeneas Aeneas.Std Result ControlFlow
 open nonos_m_capabilities_core_step
 open NonosExtraction.CapCoreQuota (ofL makerL)
+open NonosExtraction.ObjList (idOf)
 
 set_option linter.hashCommand false
 
