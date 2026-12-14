@@ -62,9 +62,9 @@ impl Session {
                 self.next = to.saturating_add(1);
                 seen(to, top);
             }
-            // The counts are of `top`, the block the logs were read to: a
-            // difference is a history that is not the pool, unless the
-            // chain moved on and changed `top` under the read.
+            // The counts are of `top`, the block the logs were read to, so
+            // a block mined after the logs were read does not show as a
+            // history that is not the pool.
             let pool = counts(chain, &self.pool.address, top)?;
             let now = head(chain)?;
             if pool == (self.view.tree().count(), self.paid) {
