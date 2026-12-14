@@ -1,81 +1,85 @@
 # memory
 
-`src/memory/` is the kernel memory authority: physical frame allocation, virtual-memory paging and page tables, per-process address spaces, the global kernel heap, the IOMMU domain types, and the memory-hardening layers (KASLR, encryption, access proofs). The kernel allocates no DMA buffers itself: device memory is granted to driver capsules through the broker and `MkDmaMap`. Most of the kernel reaches it through one facade, `crate::memory::unified`, rather than the allocators underneath.
+`src/memory/` is the memory authority of the kernel: physical frames, page tables and per-process address spaces, the global kernel heap, the IOMMU domain types, and the hardening layers (KASLR, SME/SEV and TME encryption on x86_64, access proofs) ([`src/memory/mod.rs:17`](../../src/memory/mod.rs#L17 "Canonical")). It guarantees that every page-table change to a present entry is flushed on every CPU that may cache it before the change is relied on, and that no CPU waits for those acknowledgements while it holds the paging lock ([`src/memory/paging/manager/shootdown/mod.rs:17`](../../src/memory/paging/manager/shootdown/mod.rs#L17 "shootdown")).
 
-At 628 files it is the second-largest module, because each allocator, each paging operation and each protection is its own small, separately testable file. The map below groups them by job.
+The directory holds 555 Rust files (2026-12-14), most of them one operation each.
 
 ## The layers
 
 ```mermaid
-flowchart TB
-    unified["unified facade<br/>map_memory / unmap_memory / virt_to_phys"]
-    unified --> paging["paging / mmu<br/>page tables, address spaces, TLB"]
-    unified --> heap["heap<br/>#[global_allocator] SecureHeapAllocator"]
-    unified --> phys["frame allocation<br/>phys / frame_alloc / buddy_alloc"]
-    paging --> phys
-    heap --> phys
-    unified --> iommu["iommu<br/>IommuDomain, DeviceAddress"]
-    paging --> arch["arch::paging<br/>CR3, TLB invalidation (x86_64)"]
-    subgraph sec["hardening"]
-        kaslr["kaslr"]
-        enc["encryption (SME/SEV/TME)"]
-        proof["access proof"]
-    end
-    unified --> sec
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
+flowchart LR
+    callers["kernel callers"] -->|map, unmap, translate| unified["unified facade"]
+    callers -->|alloc| heap["KERNEL_HEAP"]
+    unified -->|PAGING_MANAGER| paging["paging manager"]
+    paging -->|PML4 and table frames| frames["frame_alloc and phys"]
+    heap -->|regions| frames
+    paging -->|CR3, invlpg| arch["arch::paging"]
+    paging -->|flush owed| shoot["shootdown IPI or NMI"]
+    shoot -->|ack past 2000 ms| halt["panic NMI, halt"]
+    classDef ring0 fill:#e8eef8,stroke:#4a6fa5,color:#1f2328
+    classDef ring3 fill:#eef5ea,stroke:#4f7f3a,color:#1f2328
+    classDef trusted fill:#f1ecf8,stroke:#6a4fa5,color:#1f2328
+    classDef refused fill:#f8ecec,stroke:#a54f4f,color:#1f2328,stroke-dasharray:4 3
+    class callers,unified,heap,paging,frames,arch,shoot ring0
+    class halt refused
 ```
 
-Read it top-down: callers use the unified facade; it maps through the paging layer, which draws frames from the physical allocators and programs the real page tables through `arch::paging`. The heap is a global allocator backed by the same frame layer. `IommuDomain` sits beside paging and holds the device-side translations. The hardening layers wrap all of it.
+## Paging and its lock
 
-## The subtree
+`PAGING_MANAGER` is one `PagingManager` behind a `TicketMutex`, so CPUs mapping page by page take turns instead of one winning every time ([`src/memory/paging/manager/api/globals.rs:26`](../../src/memory/paging/manager/api/globals.rs#L26 "PAGING_MANAGER")). It is taken with `lock_responsive` and interrupts masked: a CPU spinning for it answers TLB shootdowns itself, since an interrupt-masked spin that cannot acknowledge a shootdown deadlocks the machine ([`src/smp/responsive.rs:53`](../../src/smp/responsive.rs#L53 "lock_responsive")).
 
-```
-src/memory/
-  mod.rs, api.rs, stats.rs       the re-export hub and process-memory helpers
-  unified/                       THE public facade: mapping, translate, system, tlb
-  addr/                          PhysAddr, VirtAddr and the x86_64 address math
-  phys/                          physical frame allocator (bitmap, zones, contiguous)
-  frame_alloc/                   the global frame manager over phys
-  buddy_alloc/                   the buddy allocator
-  page_info/, asid_store/        per-frame reference counts; stores into another address space
-  paging/                        page tables + address spaces
-    manager/api/mapping/         one file per map/unmap operation (user, kernel, huge, mmio, dma)
-    manager/address_space/       create / switch / cleanup an address space
-    protection/, translation/, shootdown/, faults/, tlb/
-  mmu/                           (x86_64) the MMU driver behind paging
-  layout/, kaslr/                VM layout constants and KASLR
-  heap/                          the global kernel heap (SecureHeapAllocator)
-  iommu/                         IommuDomain, DeviceAddress, DomainId, the VT-d-facing types
-  mmio/                          MMIO mapping and ordering backends
-  hardening/, encryption/, proof/, safety/
+The page fault path shows the order. The thread group a demand fill is charged to is read from the process table before the paging lock; the fault is resolved under the lock; the remote flush a copy-on-write owes is committed after it is released ([`src/memory/paging/manager/api/faults.rs:28-49`](../../src/memory/paging/manager/api/faults.rs#L28-L49 "handle_page_fault")):
+
+```rust
+    let flush = without_interrupts(|| {
+        let mut manager = lock_responsive(&PAGING_MANAGER);
+        manager.handle_page_fault(virtual_addr, error_code, group, &PAGING_STATS)
+    })?;
+    /*
+     * After the lock: a copy-on-write resolution replaces a present entry and
+     * owes a remote flush; a demand fill owes none.
+     */
+    flush.commit();
 ```
 
-## Key items
+A demand fill is charged to a per-group budget under its own leaf lock; past the budget the fault is refused and the thread ends ([`src/memory/paging/manager/faults/demand_cap.rs:25`](../../src/memory/paging/manager/faults/demand_cap.rs#L25 "BUDGET")).
+
+## Address spaces
+
+`create_address_space` takes a fresh PML4 frame and clones the kernel half into it; the user half starts empty. The kernel-half PDPTs are seeded once, so every address space shares them and a later kernel-half mapping reaches all of them. A failed clone removes the space and frees the frame, and the ASID directory names a space only once it is whole ([`src/memory/paging/manager/address_space/create.rs:48`](../../src/memory/paging/manager/address_space/create.rs#L48 "create_address_space")).
+
+## TLB shootdown
+
+Every mutation of a present entry flushes locally first, then IPIs the CPUs running the same ASID, or every online CPU for a kernel-half flush (`ASID_KERNEL` 0). Installing over an absent entry sends nothing ([`src/memory/paging/manager/pending_flush_install.rs:53`](../../src/memory/paging/manager/pending_flush_install.rs#L53 "after_install")). An ack later than `SHOOTDOWN_WARN_MS` (50 ms) is reported and the round re-sent as an NMI; past `SHOOTDOWN_TIMEOUT_MS` (2,000 ms) the originator stops every other CPU with the panic NMI and halts, because a stale entry could back freed DMA or MMIO ([`src/memory/paging/manager/shootdown/request.rs:32`](../../src/memory/paging/manager/shootdown/request.rs#L32 "SHOOTDOWN_TIMEOUT_MS")). Rounds are serialized by `SHOOTDOWN_LOCK` ([`src/memory/paging/manager/shootdown/request.rs:45`](../../src/memory/paging/manager/shootdown/request.rs#L45 "SHOOTDOWN_LOCK")).
+
+## Frames and heap
 
 | Item | Where | What it does |
 |---|---|---|
-| `map_memory` | [`src/memory/unified/mapping.rs:28`](../../src/memory/unified/mapping.rs#L28 "map_memory") | The unified entry to map a virtual range. |
-| `unmap_memory` | [`src/memory/unified/mapping.rs:68`](../../src/memory/unified/mapping.rs#L68 "unmap_memory") | The unified unmap. |
-| `virt_to_phys` | [`src/memory/unified/translate.rs:29`](../../src/memory/unified/translate.rs#L29 "virt_to_phys") | Translate a virtual address to physical. |
-| `init_all_memory_subsystems` | [`src/memory/unified/system.rs:23`](../../src/memory/unified/system.rs#L23 "init_all_memory_subsystems") | Bring-up of every memory subsystem; the boot path does not call it. |
-| `struct SecureHeapAllocator` | [`src/memory/unified/system.rs:23`](../../src/memory/unified/system.rs#L23 "init_all_memory_subsystems") | The kernel heap allocator. |
-| `#[global_allocator]` | `src/memory/heap/manager/globals.rs:24` | The live global heap static. |
-| `allocate_frame` (global) | [`src/memory/frame_alloc/manager/alloc.rs:26`](../../src/memory/frame_alloc/manager/alloc.rs#L26 "allocate_frame") | Allocate one physical frame. |
-| `allocate_frame` (phys) | [`src/memory/phys/allocator/alloc.rs:20`](../../src/memory/phys/allocator/alloc.rs#L20 "allocate_frame") | The physical-layer frame allocation with flags. |
-| `map_page` | [`src/memory/paging/manager/api/mapping/map_page.rs:27`](../../src/memory/paging/manager/api/mapping/map_page.rs#L27 "map_page") | The core page-table map. |
-| `create_address_space` | [`src/memory/paging/manager/address_space/create.rs:48`](../../src/memory/paging/manager/address_space/create.rs#L48 "create_address_space") | Create a per-process address space. |
-| `switch_address_space` | `src/memory/paging/manager/address_space/switch.rs:21` | Switch the active address space. |
-| `struct IommuDomain` | [`src/memory/iommu/domain.rs:31`](../../src/memory/iommu/domain.rs#L31 "IommuDomain") | A device DMA domain (`allocate` at `:33`, `map` at `:57`). |
-| `struct PhysAddr` / `struct VirtAddr` | [`src/memory/addr/phys.rs:19`](../../src/memory/addr/phys.rs#L19 "PhysAddr") / `virt.rs:19` | The two address newtypes. |
+| `KERNEL_HEAP` | [`heap/manager/globals.rs:25`](../../src/memory/heap/manager/globals.rs#L25 "KERNEL_HEAP") | The `#[global_allocator]`, a `SecureHeapAllocator`; zero on alloc and on free default on. |
+| `SecureHeapAllocator` | [`heap/types/allocator.rs:33`](../../src/memory/heap/types/allocator.rs#L33 "SecureHeapAllocator") | A `LockedHeap` with a canary, recorded bounds and a second region. |
+| `allocate_frame` | [`frame_alloc/manager/alloc.rs:26`](../../src/memory/frame_alloc/manager/alloc.rs#L26 "allocate_frame") | One frame from `GLOBAL_ALLOCATOR` ([`frame_alloc/manager/global.rs:24`](../../src/memory/frame_alloc/manager/global.rs#L24 "GLOBAL_ALLOCATOR")). |
+| `allocate_frame` (phys) | [`phys/allocator/alloc.rs:20`](../../src/memory/phys/allocator/alloc.rs#L20 "allocate_frame") | The physical allocator under its `ALLOCATOR` lock ([`phys/allocator/api.rs:24`](../../src/memory/phys/allocator/api.rs#L24 "ALLOCATOR")). |
+| `map_memory`, `unmap_memory` | [`unified/mapping.rs:28`](../../src/memory/unified/mapping.rs#L28 "map_memory"), [`unified/mapping.rs:68`](../../src/memory/unified/mapping.rs#L68 "unmap_memory") | The unified map and unmap. |
+| `virt_to_phys` | [`unified/translate.rs:29`](../../src/memory/unified/translate.rs#L29 "virt_to_phys") | Translate a virtual address. |
+| `map_page` | [`paging/manager/api/mapping/map_page.rs:27`](../../src/memory/paging/manager/api/mapping/map_page.rs#L27 "map_page") | The core page-table map. |
+| `switch_address_space` | [`paging/manager/api/lookup.rs:50`](../../src/memory/paging/manager/api/lookup.rs#L50 "switch_address_space") | Load the root of an ASID. |
+| `IommuDomain` | [`iommu/domain.rs:31`](../../src/memory/iommu/domain.rs#L31 "IommuDomain") | A device DMA domain. |
+| `PhysAddr` | [`addr/phys.rs:19`](../../src/memory/addr/phys.rs#L19 "PhysAddr") | The physical address newtype; `VirtAddr` is beside it. |
 
-## Wiring
+Paths in the table are under `src/memory/`. `init_all_memory_subsystems` brings up layout, phys, frames, heap, buddy, safety and KASLR in order and returns the first error; the boot path does not call it ([`src/memory/unified/system.rs:23`](../../src/memory/unified/system.rs#L23 "init_all_memory_subsystems")).
 
-- **Calls into:** [arch](arch.md) above all: `arch::paging` reads and writes CR3, invalidates the TLB, and describes PTEs; memory also uses `arch::run_without_interrupts` and the time counter. It calls [process](process.md) for the current pid and process table (in `api.rs`), and `copy_from_user` in [usercopy](syscall.md#usercopy) for the process-memory read helper.
-- **Called by:** nearly everything: the heaviest consumers are [arch](arch.md) and [elf](elf.md), then [process](process.md), [hardware](hardware.md), [drivers](hardware.md#drivers), [syscall](syscall.md), [smp](process.md#smp), [fs](fs.md) and [boot](boot.md).
-- **Arch gating:** `encryption/` and `mmu/` are x86_64-only; `iommu/` builds everywhere but refuses mappings where there is no backend (no SMMU on ARM yet). `mod.rs` keeps some `nonos_*` legacy aliases because storage and SMP paths still resolve through them.
+## Limits
 
-## See also
+- `encryption/` and `mmu/` are x86_64 only ([`src/memory/mod.rs:38`](../../src/memory/mod.rs#L38 "encryption"), [`src/memory/mod.rs:50`](../../src/memory/mod.rs#L50 "mmu")). With no remapping unit in service a device reaches all of memory, so such a boot stops on the refusal card unless the person chose the "No DMA protection" boot entry, and then only an allowlist of one storage and one display controller goes unconfined ([`src/memory/iommu/no_iommu_rule.rs:19`](../../src/memory/iommu/no_iommu_rule.rs#L19 "VT-d")).
+- `nonos_*` aliases remain for drivers, storage and SMP callers ([`src/memory/mod.rs:23`](../../src/memory/mod.rs#L23 "aliases")).
 
-- [Memory and paging](../kernel/memory-and-paging.md) and [Frame allocator](../kernel/frame-allocator.md): the behavior side.
-- [IOMMU](../kernel/iommu.md): how the `IommuDomain` types here are driven from the broker.
-- [arch](arch.md): the x86_64 paging and TLB primitives memory sits on.
-- [hardware](hardware.md): the broker that asks memory for DMA grants and domains.
+## Check it yourself
+
+```sh
+cargo test --manifest-path userland/shootdown_proofs/Cargo.toml
+grep -n 'SHOOTDOWN_TIMEOUT_MS\|SHOOTDOWN_WARN_MS' src/memory/paging/manager/shootdown/request.rs
+```
+
+See also: [Memory and paging](../kernel/memory-and-paging.md), [Frame allocator](../kernel/frame-allocator.md), [IOMMU](../kernel/iommu.md), [arch](arch.md).

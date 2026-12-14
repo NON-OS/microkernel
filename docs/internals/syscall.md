@@ -1,81 +1,96 @@
-# syscall and usercopy
+# Syscall and usercopy
 
-`src/syscall/` is the kernel boundary with userland: it defines the syscall numbers, takes the raw register block an architecture shim hands it, resolves the capability of the caller for that call (or refuses with `EPERM`), and routes to the handler. `src/usercopy/` is the one checked way those handlers touch user memory: it validates a user pointer, walks the page tables, and copies bytes across the privilege boundary with bounds and access checks.
-
-Every syscall passes through one capability check. A call whose capability does not resolve is denied before any handler runs.
-
-## One call, one capability check
+`src/syscall/` is the kernel boundary with userland: the syscall numbers, the one dispatch path, the capability check that every call passes, and the handlers. `src/usercopy/` is the checked way those handlers read and write user memory. The guarantee: no handler runs unless `Capability::resolve` succeeded for the calling process and that number, and `dispatch` is the only function that calls it ([`src/syscall/contract/dispatch.rs:30-35`](../../src/syscall/contract/dispatch.rs#L30-L35 "dispatch")).
 
 ```mermaid
-flowchart TB
-    shim["arch syscall shim<br/>arch/x86_64/syscall/manager/entry.rs:24"] --> hs["handle_syscall<br/>syscall/entry.rs:29"]
-    hs --> num["from_u64(id)<br/>numbers/convert.rs:24"]
-    num -->|unknown| foreign["process::foreign::redirect (or ENOSYS)"]
-    num -->|known| disp["dispatch(number, args)<br/>contract/dispatch.rs:35"]
-    disp --> res["Capability::resolve<br/>contract/capability.rs:39"]
-    res -->|none| eperm["SyscallResult::error(EPERM)"]
-    res -->|ok| route["router fan-out<br/>dispatch/router/entry.rs:25"]
-    route --> handler["one of ~65 microkernel/ handlers"]
-    handler -->|touch user memory| uc["usercopy: copy_from_user / read_user_bytes"]
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
+flowchart LR
+    cap3["capsule, syscall"]:::ring3
+    shim["syscall_handler<br/>kernel_entry, kernel_exit"]:::ring0
+    num["from_u64"]:::ring0
+    redir["foreign::redirect<br/>or ENOSYS"]:::refused
+    seal["foreign seal<br/>native number"]:::refused
+    disp["dispatch"]:::ring0
+    res["Capability::resolve"]:::ring0
+    deny["EPERM, or SIGSYS<br/>outside manifest"]:::refused
+    route["handle_syscall_dispatch"]:::ring0
+    uc["usercopy"]:::ring0
+    cap3 -->|SYSCALL| shim
+    shim -->|raw number| num
+    num -->|unknown| redir
+    num -->|known| seal
+    seal -->|guest names native| deny
+    seal -->|not a guest| disp
+    disp -->|check| res
+    res -->|none| deny
+    res -->|ok| route
+    route -->|user buffers| uc
+    classDef ring0 fill:#e8eef8,stroke:#4a6fa5,color:#1f2328
+    classDef ring3 fill:#eef5ea,stroke:#4f7f3a,color:#1f2328
+    classDef trusted fill:#f1ecf8,stroke:#6a4fa5,color:#1f2328
+    classDef refused fill:#f8ecec,stroke:#a54f4f,color:#1f2328,stroke-dasharray:4 3
 ```
 
-An architecture shim (outside this module) calls `handle_syscall` with the number and the six argument registers. The number is mapped to a `SyscallNumber`; an unknown number is parked for the supervisor of the caller as a foreign frame, or answered `ENOSYS`. A known number goes to `dispatch`, which resolves the capability of the caller and refuses with `EPERM` if it does not resolve, then routes to one of the per-syscall handlers. Handlers that read or write user buffers do so only through `usercopy`.
+## One call, one check
 
-## syscall subtree
+The x86_64 shim `syscall_handler` runs the speculation barrier on entry and clears CPU buffers on exit ([`src/arch/x86_64/syscall/manager/entry.rs:34-41`](../../src/arch/x86_64/syscall/manager/entry.rs#L34-L41 "kernel_entry")). `handle` decodes the number; an unknown one goes to `process::foreign::redirect`, which parks it for the supervisor of a Linux guest, or returns `ENOSYS` ([`src/arch/x86_64/syscall/manager/entry.rs:46-60`](../../src/arch/x86_64/syscall/manager/entry.rs#L46-L60 "redirect")). A guest naming a native number is refused `EPERM` before the capability table ([`src/arch/x86_64/syscall/manager/entry.rs:67-70`](../../src/arch/x86_64/syscall/manager/entry.rs#L67-L70 "native")). The aarch64 and riscv64 handlers also call `contract::dispatch` ([`src/arch/aarch64/exceptions/handlers/svc.rs:35`](../../src/arch/aarch64/exceptions/handlers/svc.rs#L35 "contract_dispatch")).
 
+[`src/syscall/contract/dispatch.rs:42-47`](../../src/syscall/contract/dispatch.rs#L42-L47 "resolve")
+```rust
+    if Capability::resolve(number, &args).is_none() {
+        log_deny(number);
+        end_if_undeclared(number);
+        return SyscallResult::error(errnos::EPERM);
+    }
+    invoke(number, args)
 ```
-src/syscall/
-  entry.rs          handle_syscall: the shim entry, validates and accounts
-  numbers/          defs.rs (SyscallNumber, 176 of them), convert.rs (from_u64)
-  contract/         dispatch.rs (the single dispatch), capability.rs (resolve), args.rs
-  dispatch/         router/ (fan-out), crypto/, helpers
-  microkernel/      ~65 handler files: app_install, attest, dma, pci, store_*, tty, ipc/, ...
-  caps/, abi/, types/, validation/
-```
+
+`Capability::resolve` reads the authority of the current process. A workbench member may make only the calls its table names ([`src/syscall/contract/capability.rs:43-46`](../../src/syscall/contract/capability.rs#L43-L46 "member_may_call")). The resolver then runs five checks in order: the token, the boot session binding, the ASID binding, the revocation epoch, and the syscall allowlist derived from the token ([`src/syscall/contract/resolver/resolve.rs:40-44`](../../src/syscall/contract/resolver/resolve.rs#L40-L44 "check_token")). The allowlist is a bit test over a list written under the token write lock, so a reader holding the token read lock sees the matching list ([`src/process/core/pcb.rs:58-63`](../../src/process/core/pcb.rs#L58-L63 "syscall_allowlist")).
+
+On refusal, `end_if_undeclared` ends a native capsule with `SIGSYS` when the call is outside its signed manifest; a process without a manifest, the Linux personality and `MkDebug` are refused `EPERM` and run on ([`src/syscall/contract/deny/verdict.rs:44-56`](../../src/syscall/contract/deny/verdict.rs#L44-L56 "verdict")).
+
+## Interfaces
 
 | Item | Where | What it does |
 |---|---|---|
-| `handle_syscall` | [`src/syscall/entry.rs:29`](../../src/syscall/entry.rs#L29 "handle_syscall") | The shim entry: validate the id, account, call dispatch. |
-| `dispatch` | [`src/syscall/contract/dispatch.rs:35`](../../src/syscall/contract/dispatch.rs#L35 "dispatch") | The single dispatch path; resolves capability or returns `EPERM` (`:32-39`). |
-| `struct Capability` | `src/syscall/contract/capability.rs:34` | The per-call resolved capability. |
-| `Capability::resolve` | [`src/syscall/contract/capability.rs:41`](../../src/syscall/contract/capability.rs#L41 "resolve") | Resolve the token of the caller against the syscall. |
-| `struct SyscallArgs` | [`src/syscall/contract/args.rs:21`](../../src/syscall/contract/args.rs#L21 "SyscallArgs") | The raw six-register argument block. |
-| `enum SyscallNumber` | [`src/syscall/numbers/defs_last.rs:10`](../../src/syscall/numbers/defs_last.rs#L10 "SyscallNumber") | The 230 syscall numbers (FourCC tags), listed in `defs.rs`, `defs_more.rs` and `defs_last.rs`. |
-| `from_u64` | [`src/syscall/numbers/convert.rs:24`](../../src/syscall/numbers/convert.rs#L24 "from_u64") | Map a raw id to a `SyscallNumber` or none. |
-| `struct SyscallResult` | [`src/syscall/types/result.rs:19`](../../src/syscall/types/result.rs#L19 "SyscallResult") | The result: value, capability consumed, and an audit flag the kernel no longer reads. |
-| `handle_syscall_dispatch` | [`src/syscall/dispatch/router/entry.rs:25`](../../src/syscall/dispatch/router/entry.rs#L25 "handle_syscall_dispatch") | Fan out a resolved call to its handler. |
+| `dispatch` | [`src/syscall/contract/dispatch.rs:35`](../../src/syscall/contract/dispatch.rs#L35 "dispatch") | The one entry from the arch shims; resolve, then invoke. |
+| `struct Capability` / `resolve` | [`src/syscall/contract/capability.rs:36`](../../src/syscall/contract/capability.rs#L36 "Capability") / [`:41`](../../src/syscall/contract/capability.rs#L41 "resolve") | The witness that the check ran; its only constructor is `resolve`. |
+| `enum SyscallNumber` | [`src/syscall/numbers/defs_last.rs:10`](../../src/syscall/numbers/defs_last.rs#L10 "SyscallNumber") | 230 variants, FourCC tags, split over `defs.rs`, `defs_more.rs`, `defs_last.rs`. |
+| `from_u64` | [`src/syscall/numbers/convert.rs:24`](../../src/syscall/numbers/convert.rs#L24 "from_u64") | A raw id to a number through the ABI table, or none. |
+| `struct SyscallArgs` | [`src/syscall/contract/args.rs:21`](../../src/syscall/contract/args.rs#L21 "SyscallArgs") | The six argument registers. |
+| `struct SyscallResult` | [`src/syscall/types/result.rs:19`](../../src/syscall/types/result.rs#L19 "SyscallResult") | `value` and `capability_consumed`. |
+| `handle_syscall_dispatch` | [`src/syscall/dispatch/router/entry.rs:25`](../../src/syscall/dispatch/router/entry.rs#L25 "handle_syscall_dispatch") | Fan a resolved call out to its handler. |
+| `handle_syscall` | [`src/syscall/entry.rs:29`](../../src/syscall/entry.rs#L29 "handle_syscall") | An entry that returns `ENOSYS` for an unknown number; re-exported, no caller in `src/`. |
+
+The handlers live in `src/syscall/microkernel/`: 357 Rust files, 78 at its top level and 27 subdirectories (counted with `find` on 2026-12-14).
 
 ## usercopy
 
-```
-src/usercopy/
-  copy.rs           copy_from_user / copy_to_user (slices)
-  bytes.rs          read_user_bytes / write_user_bytes
-  value.rs          typed read_user_value / write_user_value
-  string.rs         bounded NUL-terminated string read
-  validate.rs       validate_user_read / validate_user_write
-  walk/             the page-table walk that backs validation
-  buffer.rs, direct.rs, policy.rs, error.rs
-```
+A copy never dereferences the user address. `copy_from_user` and `copy_to_user` run with interrupts off, validate the range and access, then move bytes through the direct map ([`src/usercopy/copy.rs:27-39`](../../src/usercopy/copy.rs#L27-L39 "copy_from_user")). Validation walks the page tables of the current process (`src/usercopy/walk/`).
 
 | Item | Where | What it does |
 |---|---|---|
-| `copy_from_user` | [`src/usercopy/copy.rs:27`](../../src/usercopy/copy.rs#L27 "copy_from_user") | Copy a user slice into the kernel. |
-| `copy_to_user` | [`src/usercopy/copy.rs:34`](../../src/usercopy/copy.rs#L34 "copy_to_user") | Copy a kernel slice out to user. |
-| `read_user_bytes` | [`src/usercopy/bytes.rs:27`](../../src/usercopy/bytes.rs#L27 "read_user_bytes") | Read a user buffer into a `Vec<u8>`. |
-| `read_user_value<T>` | [`src/usercopy/value.rs:25`](../../src/usercopy/value.rs#L25 "read_user_value") | Typed read of a `Copy` value. |
-| `read_user_string` | [`src/usercopy/string.rs:26`](../../src/usercopy/string.rs#L26 "read_user_string") | Bounded NUL-terminated string read. |
-| `validate_user_read` / `validate_user_write` | [`src/usercopy/validate.rs:26`](../../src/usercopy/validate.rs#L26 "validate_user_read") / `:30` | Check a user range is readable / writable. |
-| `enum UsercopyError` | [`src/usercopy/error.rs:20`](../../src/usercopy/error.rs#L20 "UsercopyError") | The shared failure type. |
+| `copy_from_user` / `copy_to_user` | [`src/usercopy/copy.rs:27`](../../src/usercopy/copy.rs#L27 "copy_from_user") / [`:34`](../../src/usercopy/copy.rs#L34 "copy_to_user") | Slice copies. |
+| `read_user_bytes` / `write_user_bytes` | [`src/usercopy/bytes.rs:27`](../../src/usercopy/bytes.rs#L27 "read_user_bytes") / [`:55`](../../src/usercopy/bytes.rs#L55 "write_user_bytes") | A user buffer into a `Vec<u8>`, and back. |
+| `read_user_value` / `write_user_value` | [`src/usercopy/value.rs:25`](../../src/usercopy/value.rs#L25 "read_user_value") / [`:49`](../../src/usercopy/value.rs#L49 "write_user_value") | Typed copies of a `Plain` value. |
+| `read_user_string` | [`src/usercopy/string.rs:26`](../../src/usercopy/string.rs#L26 "read_user_string") | A bounded NUL-terminated read. |
+| `validate_user_read` / `validate_user_write` | [`src/usercopy/validate.rs:26`](../../src/usercopy/validate.rs#L26 "validate_user_read") / [`:30`](../../src/usercopy/validate.rs#L30 "validate_user_write") | Range and access checks. |
+| `enum UsercopyError` | [`src/usercopy/error.rs:20`](../../src/usercopy/error.rs#L20 "UsercopyError") | Null, overflow, unmapped, not user, not writable, too large, not terminated and the rest. |
 
-## Wiring
+## Limits
 
-- **syscall** is called by the per-architecture shim (`arch/x86_64/syscall/manager/entry.rs:24`), and calls into [capabilities](capabilities.md) (the token resolver), [ipc](ipc.md) (the IPC handlers), [usercopy](#usercopy) (every handler that touches user memory), [process](process.md) (accounting, current pid, and foreign redirect for unknown numbers), [memory](memory.md), [hardware](hardware.md) (the dma/pci/device handlers) and [security](security.md).
-- **usercopy** is the shared helper every syscall handler uses to touch user memory; it calls into [memory](memory.md) for the page-table walk and [process](process.md) for the current address space. The `api.rs` of [memory](memory.md) itself also calls `copy_from_user`.
+- A kernel-mode fault inside a copy is fatal: no fixup table exists yet for the user-copy paths ([`src/arch/trap/contract/policy.rs:35-40`](../../src/arch/trap/contract/policy.rs#L35-L40 "LIMIT")).
+- O-K3 (syscall latency published against Linux and a verified microkernel), O-K7 (the call surface reduced to the target table) and O-K9 (a fuzz target for every syscall) are open ([OS rows](../release/0.9.4/os.md)).
+
+## Check it yourself
+
+```
+cargo test --manifest-path userland/kernel_proofs/Cargo.toml syscall::contract
+cargo test --manifest-path userland/kernel_proofs/Cargo.toml usercopy
+cargo test --manifest-path userland/kernel_proofs/Cargo.toml syscall_tests
+```
 
 ## See also
 
-- [System calls](../kernel/syscalls.md) and the [syscall ABI](../abi/syscalls.md): the behavior and the published numbers.
-- [capabilities](capabilities.md): what `resolve` checks against.
-- [ipc](ipc.md): the message-passing handlers dispatch routes to.
-- [Capabilities](../abi/capabilities.md): the capability bits as published.
+- [System calls](../kernel/syscalls.md), the [syscall ABI](../abi/syscalls.md) and [Capabilities](../abi/capabilities.md).
+- [capabilities](capabilities.md): the token `resolve` checks; [ipc](ipc.md): the message handlers.

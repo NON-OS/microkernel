@@ -46,8 +46,8 @@ compile_error!(
 // added. nonos-release marks the images the seal may seal for release.
 #[cfg(all(feature = "nonos-release", feature = "nonos-dev-attest"))]
 compile_error!(
-    "nonos-dev-attest admits capsules on their path alone, without the STARK \
-     proof; it is for development images and never part of a release build."
+    "nonos-dev-attest admits older v4 capsule trailers and loader slots without a \
+     STARK proof; it is for development images and never part of a release build."
 );
 
 // A production kernel with nonos-dev-attest admits capsules on their path
