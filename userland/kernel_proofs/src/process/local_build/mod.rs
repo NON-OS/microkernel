@@ -33,6 +33,12 @@ mod mark_tests;
 mod mask_glue_tests;
 mod mask_line_tests;
 mod mask_tests;
+mod named_fixture;
+mod named_pack_tests;
+mod named_rule_tests;
+mod named_site_tests;
+mod named_tree_tests;
+mod named_word_tests;
 mod peer_tests;
 mod reach_tests;
 mod refusal_tests;
@@ -58,6 +64,9 @@ mod tool_tree_tests;
 // The record of a start, as the kernel holds it in each process.
 #[path = "../../../../../src/process/core/pcb_hold.rs"]
 mod pcb_hold;
+// The form word of MkProcSpawn, as the kernel reads it.
+#[path = "../../../../../src/syscall/microkernel/proc_spawn/form.rs"]
+mod form;
 // The start a spawn carries beside its spec, as the kernel defines it.
 #[path = "../../../../../src/kernel_core/process_spawn/capsule_spawn/runner/start.rs"]
 mod start;

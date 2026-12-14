@@ -15,11 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Where the stdout of a spawned child goes, and what a write to a full stream
-//! does (src/process/stdio_route.rs).
+//! does (src/process/stdio_route.rs). The spawn tests read a request word
+//! through it too (process/local_build).
 
 #[path = "../../../../src/process/stdio_route/mod.rs"]
 #[allow(dead_code)]
-mod route;
+pub(crate) mod route;
 
 #[cfg(test)]
 mod tests;
