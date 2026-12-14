@@ -60,8 +60,18 @@ pub fn sys_mmap(addr: u64, length: usize, prot: u32, _flags: u32) -> i64 {
     };
     // Under the lock of the space from the check of the range to the end of
     // a rollback, as munmap: a rollback unmaps pages, so one outside the lock
-    // could take a page MkMprotect has judged before it changes it.
-    let held = hold_own();
+    // could take a page MkMprotect has judged before it changes it. With
+    // no slot for the lock nothing is mapped, and a range the allocator
+    // chose goes back to it.
+    let held = match hold_own() {
+        Ok(held) => held,
+        Err(errno) => {
+            if allocator_owned && !release_va(base, pages) {
+                crate::sys::serial::println(b"[MMAP] release_va_failed");
+            }
+            return errno;
+        }
+    };
     // Refuse to map over an already-present page in the fixed-address case:
     // overwriting the PTE would orphan the previous frame and corrupt the
     // the address space of the caller. Allocator-chosen ranges are always fresh.

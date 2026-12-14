@@ -16,8 +16,9 @@
 
 //! `sys_mprotect` (MkMprotect): new protection for pages of the caller,
 //! their frames and contents kept. Every page is judged before any changes
-//! (protect_rule.rs), under the lock of the address space (space_lock.rs),
-//! which is held until the TLB round has ended on every CPU that runs it.
+//! (protect_rule.rs), in chunks of bounded memory (protect_chunks.rs),
+//! under the lock of the address space (space_lock.rs), which is held
+//! until the TLB round of the last chunk has ended on every CPU that runs it.
 
 use crate::kernel_core::surface_registry::pin::busy;
 use crate::memory::addr::VirtAddr;
@@ -26,6 +27,7 @@ use crate::syscall::microkernel::errnos::{ERRNO_ACCES, ERRNO_INVAL, ERRNO_NOMEM}
 
 use super::consts::PAGE_SIZE;
 use super::perms::page_permissions;
+use super::protect_chunks::judge_then_change;
 use super::protect_rule::{call_pages, first_refusal, Refusal};
 use super::protect_view::View;
 use super::space_lock::hold_own;
@@ -40,14 +42,23 @@ pub fn sys_mprotect(addr: u64, length: usize, prot: u64) -> i64 {
         Ok(None) => return 0,
         Err(refusal) => return errno(refusal),
     };
-    let Some((asid, _space)) = hold_own() else { return ERRNO_NOMEM };
+    let (asid, _space) = match hold_own() {
+        Ok(Some(held)) => held,
+        Ok(None) => return ERRNO_NOMEM,
+        Err(errno) => return errno,
+    };
     // A register of these pages as a surface is refused while the call runs
     // (pin::busy), so a page judged no surface frame stays one.
     let _busy = busy::begin(start, pages * PAGE_SIZE as u64);
-    let Some(view) = View::read(asid, start, pages, before_page) else { return ERRNO_NOMEM };
-    if let Some(refusal) = first_refusal((0..pages as usize).map(|i| view.page(i)), prot) {
-        return errno(refusal);
-    }
+    let at = |first: u64| start + first * PAGE_SIZE as u64;
+    let read = |first: u64, count: u64| {
+        let between = |i: usize| before_page(first as usize + i);
+        View::read(asid, at(first), count, between).ok_or(ERRNO_NOMEM)
+    };
+    let judge = |view: &View, count: u64| {
+        let pages = (0..count as usize).map(|i| view.page(i));
+        first_refusal(pages, prot).map_or(Ok(()), |refusal| Err(errno(refusal)))
+    };
     // Every page was found present, 4 KiB and changeable, and the lock keeps
     // it so: munmap and the rollback of mmap take it, and nothing else of the
     // caller takes a present page away. The change asks each leaf for the
@@ -55,15 +66,18 @@ pub fn sys_mprotect(addr: u64, length: usize, prot: u64) -> i64 {
     // another: that page and those after it stay as they were, those before
     // it were judged on the frame they keep, and the call answers ENOMEM, as
     // Linux does for a page gone from the range.
-    let at = VirtAddr::new(start);
     let perms = page_permissions(prot);
-    let changed =
-        reprotect_span_in_asid(asid, at, pages as usize, perms, |i| view.frame(i), before_page);
-    if changed != pages as usize {
-        crate::sys::serial::println(b"[MPROTECT] page_unchanged");
-        return ERRNO_NOMEM;
-    }
-    0
+    let change = |first: u64, count: u64, view: &View| {
+        let between = |i: usize| before_page(first as usize + i);
+        let n = count as usize;
+        let span = VirtAddr::new(at(first));
+        if reprotect_span_in_asid(asid, span, n, perms, |i| view.frame(i), between) != n {
+            crate::sys::serial::println(b"[MPROTECT] page_unchanged");
+            return Err(ERRNO_NOMEM);
+        }
+        Ok(())
+    };
+    judge_then_change(pages, read, judge, change).map_or_else(|errno| errno, |()| 0)
 }
 
 fn errno(refusal: Refusal) -> i64 {

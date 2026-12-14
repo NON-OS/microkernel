@@ -34,19 +34,22 @@ fn at(src: &str, what: &str) -> usize {
 /// the check of the range to the end of the rollback (model_rollback_tests).
 #[test]
 fn mmap_checks_maps_and_rolls_back_under_the_lock() {
-    let held = at(MMAP, "let held = hold_own();");
+    let held = at(MMAP, "let held = match hold_own() {");
     let checked = at(MMAP, "any_mapped(base, pages)");
     let reserved = at(MMAP, "reserve_fixed(base, pages)");
     let mapped = at(MMAP, "let mapped = map_fresh(base, pages, perms);");
     let dropped = at(MMAP, "drop(held);");
-    let released = at(MMAP, "release_va(base, pages)");
+    // The last release is the rollback; one before the lock gives back a
+    // range only when no slot was found, before anything was mapped.
+    let released = MMAP.rfind("release_va(base, pages)").unwrap_or(0);
+    assert!(at(MMAP, "release_va(base, pages)") < checked, "the EAGAIN release maps nothing");
     assert!(held < checked && checked < reserved && reserved < mapped, "lock first");
     assert!(mapped < dropped && dropped < released, "held to the end of the rollback");
 }
 
 #[test]
 fn the_change_asks_for_the_frame_judged_and_stops_at_another() {
-    assert!(MPROTECT.contains("|i| view.frame(i), before_page)"));
+    assert!(MPROTECT.contains("|i| view.frame(i), between)"));
     let frame = at(SPAN, "let frame = judged(i);");
     let asked = at(SPAN, "permissions, Some(frame), &PAGING_STATS)");
     let stop = at(SPAN, "if done.is_err() {\n            break;\n        }");
@@ -60,9 +63,13 @@ fn the_change_asks_for_the_frame_judged_and_stops_at_another() {
 #[test]
 fn surface_frames_are_looked_up_for_the_range_under_the_gate() {
     let busy = at(MPROTECT, "busy::begin(start,");
-    let view = at(MPROTECT, "View::read(asid, start, pages, before_page)");
+    let view = at(MPROTECT, "View::read(asid, at(first), count, between)");
     assert!(busy < view, "busy before the gate, as before");
     let gate = at(HELD, "let _gate = lock_responsive(&GATE);");
+    let slots = at(HELD, "let slots = lock_responsive(&SLOTS);");
+    let orphans = at(HELD, "let orphans = lock_responsive(&ORPHANS);");
+    assert!(gate < slots && slots < orphans, "GATE, then SLOTS, then ORPHANS");
+    assert!(!HELD.contains(".lock()"), "every lock taken the responsive way");
     let found = at(HELD, "range.binary_search(&frame).is_ok()");
     assert!(gate < found && !HELD.contains(".collect()"), "no copy of every frame held");
 }

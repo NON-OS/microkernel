@@ -29,11 +29,15 @@
 //! tries, as the walk does every WINDOW_PAGES pages (va/window.rs), and
 //! answers shootdowns, so no CPU sits masked behind it (NKA-2026-077). It is
 //! the first lock of a call: nothing is held while it is waited for, and
-//! the busy mark, the paging manager and the pin gate come after it.
+//! the busy mark, the paging manager and the pin gate come after it. A
+//! wait that lasts says so once, as a `lock_responsive` wait does
+//! (smp::LongWait); a caller that finds no slot within CLAIM_TRIES tries
+//! answers EAGAIN, holding nothing and having changed nothing.
 
-use crate::smp::{lock_responsive, serve_shootdowns, TicketGuard, TicketMutex, MAX_CPUS};
+use crate::smp::{lock_responsive, serve_shootdowns, LongWait, TicketGuard, TicketMutex, MAX_CPUS};
+use crate::syscall::microkernel::errnos::ERRNO_AGAIN;
 
-use super::space_claims::Claims;
+use super::space_claims::{claim_within, Claims};
 use super::va::take_pending_interrupts;
 
 /// Every caller holds a CPU from its claim to its release, as a syscall is
@@ -60,33 +64,37 @@ impl Drop for SpaceHeld {
 }
 
 /// The address space of the caller, held. Found again under the lock, so a
-/// space the process left meanwhile is not the one held. None when the
-/// caller has no address space.
-pub(super) fn hold_own() -> Option<(u32, SpaceHeld)> {
+/// space the process left meanwhile is not the one held. Ok(None) when the
+/// caller has no address space; Err(EAGAIN) when no slot was found.
+pub(super) fn hold_own() -> Result<Option<(u32, SpaceHeld)>, i64> {
     loop {
-        let asid = super::va::own_asid()?;
-        let held = hold(asid);
-        if super::va::own_asid()? == asid {
-            return Some((asid, held));
+        let Some(asid) = super::va::own_asid() else { return Ok(None) };
+        let held = hold(asid).ok_or(ERRNO_AGAIN)?;
+        match super::va::own_asid() {
+            Some(now) if now == asid => return Ok(Some((asid, held))),
+            Some(_) => {}
+            None => return Ok(None),
         }
     }
 }
 
-/// Wait for the lock of `asid`, interrupts let in between tries.
-fn hold(asid: u32) -> SpaceHeld {
-    let slot = loop {
-        if let Some(slot) = lock_responsive(&CLAIMS).claim(asid) {
-            break slot;
-        }
-        between_tries();
+/// Wait for the lock of `asid`, interrupts let in between tries. None,
+/// with one line said, when no slot was free within CLAIM_TRIES tries.
+fn hold(asid: u32) -> Option<SpaceHeld> {
+    let Some(slot) = claim_within(|| lock_responsive(&CLAIMS).claim(asid), between_tries) else {
+        crate::sys::serial::println(b"[SPACE] no lock slot free, EAGAIN");
+        return None;
     };
     let lock = &SPACES[slot % SLOTS];
     let number = lock.draw();
+    let mut wait = LongWait::begin(lock);
     loop {
         if let Some(held) = lock.served(number) {
-            return SpaceHeld { slot, held: Some(held) };
+            wait.taken();
+            return Some(SpaceHeld { slot, held: Some(held) });
         }
         between_tries();
+        wait.again();
     }
 }
 

@@ -94,7 +94,7 @@ name the source line of .NET 10.0.16) and the cases of the C library:
   ([`pte_flags.rs:23`](../../src/elf/loader/core/load_segment/pte_flags.rs#L23 "pte_perms_from_phdr")).
   Before MkMprotect the call was `ENOSYS`, `RhInitialize` failed and the
   program exited 255 before its first line. MkMprotect changes the page in
-  place ([`mprotect.rs:34`](../../src/syscall/microkernel/memory/mprotect.rs#L34 "sys_mprotect")):
+  place ([`mprotect.rs:36`](../../src/syscall/microkernel/memory/mprotect.rs#L36 "sys_mprotect")):
   it does not run and no execute is asked, so both calls are 0.
 - `membarrier` is `ENOSYS` for every command, `MEMBARRIER_CMD_QUERY` too,
   as on a Linux kernel built without it
