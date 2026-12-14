@@ -22,7 +22,7 @@ use super::pool_open;
 
 const WORDS: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon \
                      abandon abandon about";
-const POOL: &str = "0x5a9f8258047e7a328a11b324f7b8f990fc6249df";
+const POOL: &str = "0xafd32f7b0e40844257853473602f8cb6570e21e2";
 
 // One test: the open account is one for the whole service.
 #[test]

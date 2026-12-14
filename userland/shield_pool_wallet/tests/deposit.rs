@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The calls of a deposit, the unit of a token as the pool counts it, and
-//! the payment found again in the log the pool emits for it.
+//! the payment found again in the log the pool emits for it. A token with
+//! no readable `decimals()` is refused, as the pool refuses it.
 
 mod support;
 
@@ -69,7 +70,12 @@ fn the_payment_of_a_deposit_is_found_in_its_log_and_spent_after_the_insert() {
     node.log(12_002, PAY_TOPIC, 4, pay_data(&d.cm, &ETH, payment));
     alice.sync(&mut node, &|_, _| {}).unwrap();
     assert_eq!(alice.held(), [held(ETH, 0, 52, 3), held(TOKEN, 0, 9, 1)]);
+    // An insert names the four oldest waiting notes, whoever owns them: the
+    // first takes the payments before the deposit, the second the deposit.
     settles(&mut node, 12_003, &alice, ETH, Action::Insert);
+    alice.sync(&mut node, &|_, _| {}).unwrap();
+    assert_eq!(alice.held(), [held(ETH, 12, 40, 3), held(TOKEN, 9, 0, 1)]);
+    settles(&mut node, 12_004, &alice, ETH, Action::Insert);
     alice.sync(&mut node, &|_, _| {}).unwrap();
     assert_eq!(alice.held(), [held(ETH, 52, 0, 3), held(TOKEN, 9, 0, 1)]);
 }
@@ -83,7 +89,7 @@ fn the_unit_of_a_token_is_what_the_pool_stored_or_will_store() {
     assert_eq!(unit(&mut node, &POOL, &TOKEN), Ok(1_000));
     node.unit_of = 0;
     for (decimals, want) in
-        [(Some(6), Ok(1_000)), (Some(18), Ok(1_000_000_000)), (None, Ok(1_000_000_000))]
+        [(Some(6), Ok(1_000)), (Some(18), Ok(1_000_000_000)), (None, Err(Stop::Asset))]
     {
         node.decimals = decimals;
         assert_eq!(unit(&mut node, &POOL, &TOKEN), want, "{decimals:?}");
