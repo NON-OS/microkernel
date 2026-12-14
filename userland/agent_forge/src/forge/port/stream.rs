@@ -18,16 +18,20 @@
 //! of one, so a server that parses what one recv gave as a single request
 //! loses the rest and leaves the client waiting (benchmark project
 //! 47-calc-rpc, attempt six of a later run: `recv(1024).decode().strip()`
-//! parsed whole, and five pipelined requests timed out). When the report
-//! holds a timeout or JSON with extra data, a written Python file that
-//! calls recv and never splits what it read into lines is named.
+//! parsed whole, and five pipelined requests timed out; 44-line-server,
+//! attempts four and six, whose three lines in one packet came back as
+//! one echo and the test then ran out of time). When the report holds a
+//! timeout, the mark of a test that ran out of time or JSON with extra
+//! data, a written Python file that calls recv and never splits what it
+//! read into lines is named.
 //! The files of the coder are read as text, never run.
 
+use crate::check::TIMED_OUT;
 use crate::tree::Change;
 
 /// What a report holds when a reader waited for an answer a lost line
 /// would have had, or parsed two lines as one.
-const LOST: [&str; 2] = ["timed out", "JSONDecodeError: Extra data"];
+const LOST: [&str; 3] = ["timed out", TIMED_OUT, "JSONDecodeError: Extra data"];
 
 /// Ways a file reads a stream line by line.
 const LINES: [&str; 5] = ["makefile(", "readline(", "split('\\n'", "split(b'\\n'", "split(\"\\n\""];
