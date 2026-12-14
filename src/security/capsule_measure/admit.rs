@@ -16,9 +16,10 @@
 
 //! What a capsule's admission measures: its certificate's digest, the
 //! digest of what verified it, and what that was. On a release image only a
-//! STARK proof under the vendor's root is kind 1; a root a person enrolled,
-//! this machine's own local-build tag, and a development image's Merkle path
-//! each have their own kind, so no verifier can take one for another.
+//! trailer the vendor root admits, a v5 path folded to the root its STARK
+//! proof covers, is kind 1; a root a person enrolled, the local-build tag of
+//! this machine and the bare Merkle path of a development image each have
+//! their own kind, so no verifier can take one for another.
 
 use super::kind::{kind, verifier};
 use crate::crypto::hash::sha256;
