@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A written client line that calls raise_for_status is named when the
-//! report holds the HTTPError of a 404; a report with another error, a
-//! commented call, a call by another name and a file that is no Python
-//! say nothing.
+//! report holds the HTTPError of a 404: the one a frame of the failure
+//! names, else the first. A report with another error, a commented call,
+//! a call by another name and a file that is no Python say nothing.
 
 use agent_forge::forge::{red, Applied};
 use agent_forge::tree::Change;
@@ -63,4 +63,24 @@ fn another_error_or_no_such_call_says_nothing() {
     ] {
         assert!(!told(text, path, report).contains("turns the 404"), "{path}{report}");
     }
+}
+
+/// What 41-kv-store wrote in attempt six of a later run, cut down: the call
+/// in put comes first, and the frame of the failure is the one in get.
+const TWO: &str = "import requests\n\nclass KVClient:\n    def put(self, key, value):\n        \
+    r = requests.put(self.url(key), json={\"value\": value})\n        \
+    r.raise_for_status()\n\n    def get(self, key):\n        \
+    response = requests.get(self.url(key))\n        response.raise_for_status()\n        \
+    return response.json()[\"value\"]\n";
+
+#[test]
+fn the_call_the_frame_of_the_failure_names_is_the_one_named() {
+    let framed =
+        format!("src/kvstore/client.py:10: in get\n    response.raise_for_status()\n{REPORT}");
+    let note = told(TWO, "src/kvstore/client.py", &framed);
+    let said = "In src/kvstore/client.py, line 10 in get, `response.raise_for_status()` turns";
+    assert!(note.contains(said), "{note}");
+    let elsewhere = framed.replace(":10: in get", ":4: in put");
+    let first = told(TWO, "src/kvstore/client.py", &elsewhere);
+    assert!(first.contains("line 6, `r.raise_for_status()` turns"), "no call there: {first}");
 }

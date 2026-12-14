@@ -19,8 +19,11 @@
 //! asked for, a KeyError from get or False from delete: benchmark project
 //! 41-kv-store, attempts five and six of a later run, failed with
 //! "HTTPError: 404 Client Error" and only moved the call. When the report
-//! holds that error, the first written line that calls raise_for_status
-//! is named. The files of the coder are read as text, never run.
+//! holds that error, the call a frame of the report names is named, with
+//! its function; with no such frame, the first written line that calls
+//! raise_for_status. A later run named line 9, the call in put, while the
+//! frame of the failure was line 14, in get. The files of the coder are
+//! read as text, never run.
 
 use crate::tree::Change;
 
@@ -36,17 +39,34 @@ pub fn status(changes: &[Change], report: &str) -> String {
     }
     let calls = changes.iter().filter(|c| c.path.ends_with(".py")).find_map(|c| {
         let text = String::from_utf8_lossy(c.after.as_deref()?);
-        let mut lines = text.lines().map(str::trim).zip(1..);
-        let (code, n) =
-            lines.find(|(l, _)| l.contains(".raise_for_status()") && !l.starts_with('#'))?;
-        Some((c, code.to_string(), n))
+        let lines: Vec<&str> = text.lines().map(str::trim).collect();
+        let call = |n: usize| lines.get(n.wrapping_sub(1)).filter(|l| calls_it(l)).is_some();
+        let framed = framed(report, &c.path).find(|(n, _)| call(*n));
+        let first = || lines.iter().position(|l| calls_it(l)).map(|k| (k + 1, String::new()));
+        let (n, func) = framed.or_else(first)?;
+        Some((c, lines[n - 1].to_string(), n, func))
     });
-    let Some((c, code, n)) = calls else { return String::new() };
+    let Some((c, code, n, func)) = calls else { return String::new() };
+    let within = if func.is_empty() { String::new() } else { format!(" in {func}") };
     format!(
-        "\nIn {}, line {n}, `{code}` turns the 404 of a missing key into HTTPError, the \
+        "\nIn {}, line {n}{within}, `{code}` turns the 404 of a missing key into HTTPError, the \
          error the test got. A 404 is an answer here: test response.status_code == 404 \
          before that call and give what the failed test asks for a missing key, as \
          `raise KeyError(key)` in get or `return False` in delete.\n",
         c.path
     )
+}
+
+/// Whether a line of code calls raise_for_status.
+fn calls_it(line: &str) -> bool {
+    line.contains(".raise_for_status()") && !line.starts_with('#')
+}
+
+/// The (line, function) of each frame of the report in `path`, as pytest
+/// writes one: `src/kvstore/client.py:14: in get`.
+fn framed<'a>(report: &'a str, path: &'a str) -> impl Iterator<Item = (usize, String)> + 'a {
+    report.lines().filter_map(move |l| {
+        let (n, func) = l.strip_prefix(path)?.strip_prefix(':')?.split_once(": in ")?;
+        Some((n.parse().ok()?, func.to_string()))
+    })
 }
