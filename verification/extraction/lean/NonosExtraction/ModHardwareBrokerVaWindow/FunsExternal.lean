@@ -18,12 +18,3 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_hardware_broker_va_window
 
-/-- [core::slice::{[T]}::partition_point]:
-    Source: '/rustc/library/core/src/slice/mod.rs', lines 4856:4-4858:29
-    Name pattern: [core::slice::{[@T]}::partition_point]
-    Visibility: public -/
-@[rust_fun "core::slice::{[@T]}::partition_point"]
-axiom core.slice.Slice.partition_point
-  {T : Type} {P : Type} (opsfunctionFnMutPTupleShared0TBoolInst :
-  core.ops.function.FnMut P T Bool) :
-  Slice T → P → Result Std.Usize

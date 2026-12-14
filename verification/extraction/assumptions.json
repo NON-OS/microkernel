@@ -14731,6 +14731,18 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.IovaHoles.apart_sorted",
+  "file": "NonosExtraction/RunSplitListRefinement.lean",
+  "area": "Run",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.IovaHoles.apart_top",
   "file": "NonosExtraction/RunApartPlaceRefinement.lean",
   "area": "Run",
@@ -14746,6 +14758,18 @@
   "theorem": "NonosExtraction.IovaHoles.cov_insertIdx",
   "file": "NonosExtraction/IovaMergeListRefinement.lean",
   "area": "Iova",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.IovaHoles.drop_above",
+  "file": "NonosExtraction/RunSplitListRefinement.lean",
+  "area": "Run",
   "tier": "extracted",
   "axioms": [
    "propext",
@@ -14775,12 +14799,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "core.slice.Slice.partition_point"
+   "Quot.sound"
   ],
-  "externals": [
-   "core.slice.Slice.partition_point"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -14791,12 +14812,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "core.slice.Slice.partition_point"
+   "Quot.sound"
   ],
-  "externals": [
-   "core.slice.Slice.partition_point"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -14807,12 +14825,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "core.slice.Slice.partition_point"
+   "Quot.sound"
   ],
-  "externals": [
-   "core.slice.Slice.partition_point"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -14849,12 +14864,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "core.slice.Slice.partition_point"
+   "Quot.sound"
   ],
-  "externals": [
-   "core.slice.Slice.partition_point"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -14865,12 +14877,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "core.slice.Slice.partition_point"
+   "Quot.sound"
   ],
-  "externals": [
-   "core.slice.Slice.partition_point"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -14994,12 +15003,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "core.slice.Slice.partition_point"
+   "Quot.sound"
   ],
-  "externals": [
-   "core.slice.Slice.partition_point"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -15010,12 +15016,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "core.slice.Slice.partition_point"
+   "Quot.sound"
   ],
-  "externals": [
-   "core.slice.Slice.partition_point"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -15052,6 +15055,18 @@
   "axioms": [
    "propext",
    "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.IovaHoles.take_below",
+  "file": "NonosExtraction/RunSplitListRefinement.lean",
+  "area": "Run",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
    "Quot.sound"
   ],
   "externals": [],
@@ -15175,6 +15190,19 @@
  {
   "theorem": "NonosExtraction.IovaPlace.place_is_clear",
   "file": "NonosExtraction/IovaPlaceRefinement.lean",
+  "area": "Iova",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.IovaSplit.split_by_start_spec",
+  "file": "NonosExtraction/IovaSplitRefinement.lean",
   "area": "Iova",
   "tier": "extracted",
   "axioms": [
@@ -45216,6 +45244,19 @@
  {
   "theorem": "NonosExtraction.VaWindowInsertAt.insert_at_spec",
   "file": "NonosExtraction/VaWindowInsertAtRefinement.lean",
+  "area": "Va",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.VaWindowSplit.split_by_start_spec",
+  "file": "NonosExtraction/VaWindowSplitRefinement.lean",
   "area": "Va",
   "tier": "extracted",
   "axioms": [

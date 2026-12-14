@@ -79,9 +79,6 @@ cannot say that a given part sets a given bit.
   `covers`. `ElfRefinement.a_wrapping_write_is_refused` reaches it by
   unfolding `covers` and holds whatever it computes: a write whose end wraps
   returns before the call.
-- **`core.slice.Slice.partition_point`**, 2 uses, in the IOVA holes and the
-  user DMA window. `give_back_top_spec` and `give_back_skip_spec` reach it by
-  unfolding `give_back` and hold whatever it computes: neither path calls it.
 
 None of these is used by a theorem beyond the generated forwarding theorems,
 which hold by `rfl` whatever the opaque function computes.

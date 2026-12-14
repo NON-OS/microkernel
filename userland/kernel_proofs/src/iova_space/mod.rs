@@ -40,6 +40,10 @@ mod reserved_tests;
 mod run_insert;
 #[cfg(test)]
 mod run_insert_tests;
+#[path = "../../../../src/hardware/broker/confine/run_split.rs"]
+mod run_split;
+#[cfg(test)]
+mod run_split_tests;
 #[path = "../../../../src/hardware/broker/confine/iova_space.rs"]
 pub mod space;
 mod tests;

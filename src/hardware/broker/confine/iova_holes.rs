@@ -25,6 +25,7 @@ use alloc::vec::Vec;
 
 use super::iova_space::after_give_back;
 use super::run_insert::insert_at;
+use super::run_split::split_by_start;
 
 /// Free runs below the bump pointer as `(start, end)`, sorted, never empty
 /// and never touching each other: neighbours are merged when a run returns.
@@ -82,7 +83,7 @@ pub(super) fn give_back(next: &mut u64, holes: &mut Holes, iova: u64, length: u6
         }
         return;
     }
-    let i = holes.partition_point(|&(start, _)| start < iova);
+    let i = split_by_start(holes, iova);
     insert_at(holes, i, (iova, end));
     if holes.get(i + 1).is_some_and(|&(start, _)| start == end) {
         holes[i].1 = holes.remove(i + 1).1;

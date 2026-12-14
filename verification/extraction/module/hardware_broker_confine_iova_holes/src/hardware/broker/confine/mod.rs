@@ -9,3 +9,6 @@ pub mod iova_space;
 
 #[path = "../../../../../../../../src/hardware/broker/confine/run_insert.rs"]
 pub mod run_insert;
+
+#[path = "../../../../../../../../src/hardware/broker/confine/run_split.rs"]
+pub mod run_split;

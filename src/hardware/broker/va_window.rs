@@ -24,6 +24,7 @@ extern crate alloc;
 use alloc::vec::Vec;
 
 use super::confine::run_insert::insert_at;
+use super::confine::run_split::split_by_start;
 
 pub(crate) struct VaWindow {
     /// Below `top` every byte has been handed out once.
@@ -62,7 +63,7 @@ impl VaWindow {
     /// Give back `[start, start + bytes)`, a range `reserve` handed out.
     pub(crate) fn release(&mut self, start: u64, bytes: u64) {
         let end = start + bytes;
-        let at = self.free.partition_point(|&(s, _)| s < start);
+        let at = split_by_start(&self.free, start);
         insert_at(&mut self.free, at, (start, end));
         if at + 1 < self.free.len() && self.free[at + 1].0 == end {
             self.free[at].1 = self.free.remove(at + 1).1;

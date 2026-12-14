@@ -52,6 +52,7 @@ mod reserve;
 mod reserve_rmrr;
 mod reserved_rule;
 pub(super) mod run_insert;
+pub(super) mod run_split;
 mod say;
 mod shared;
 mod streams;

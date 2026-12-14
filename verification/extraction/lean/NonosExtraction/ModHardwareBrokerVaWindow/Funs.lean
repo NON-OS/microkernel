@@ -20,7 +20,7 @@ noncomputable section
 namespace nonos_m_hardware_broker_va_window
 
 /-- [nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::new]:
-    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 37:4-39:5 -/
+    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 38:4-40:5 -/
 def hardware.broker.va_window.VaWindow.new
   (base : Std.U64) (end1 : Std.U64) :
   Result hardware.broker.va_window.VaWindow
@@ -33,7 +33,7 @@ def hardware.broker.va_window.VaWindow.new
     }
 
 /-- [nonos_m_hardware_broker_va_window::hardware::broker::va_window::first_fit]: loop body 0:
-    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 86:4-92:5 -/
+    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 87:4-93:5 -/
 @[rust_loop_body]
 def hardware.broker.va_window.first_fit_loop.body
   (free : Slice (Std.U64 × Std.U64)) (bytes : Std.U64)
@@ -60,7 +60,7 @@ def hardware.broker.va_window.first_fit_loop.body
   else ok (done found)
 
 /-- [nonos_m_hardware_broker_va_window::hardware::broker::va_window::first_fit]: loop 0:
-    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 86:4-92:5 -/
+    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 87:4-93:5 -/
 @[rust_loop]
 def hardware.broker.va_window.first_fit_loop
   (free : Slice (Std.U64 × Std.U64)) (bytes : Std.U64)
@@ -73,7 +73,7 @@ def hardware.broker.va_window.first_fit_loop
     (found, j)
 
 /-- [nonos_m_hardware_broker_va_window::hardware::broker::va_window::first_fit]:
-    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 83:0-94:1 -/
+    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 84:0-95:1 -/
 @[reducible]
 def hardware.broker.va_window.first_fit
   (free : Slice (Std.U64 × Std.U64)) (bytes : Std.U64) :
@@ -82,7 +82,7 @@ def hardware.broker.va_window.first_fit
   hardware.broker.va_window.first_fit_loop free bytes none 0#usize
 
 /-- [nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::reserve::{impl core::ops::function::FnOnce<(&'_ u64,), bool> for nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::reserve::closure<'_0>}::call_once]:
-    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 57:51-57:69 -/
+    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 58:51-58:69 -/
 def
   hardware.broker.va_window.VaWindow.reserve.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64Bool.call_once
   (c : hardware.broker.va_window.VaWindow.reserve.closure)
@@ -92,7 +92,7 @@ def
   ok (tupled_args <= c)
 
 /-- Trait implementation: [nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::reserve::{impl core::ops::function::FnOnce<(&'_ u64,), bool> for nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::reserve::closure<'_0>}]
-    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 57:51-57:69 -/
+    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 58:51-58:69 -/
 @[reducible]
 def
   hardware.broker.va_window.VaWindow.reserve.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64Bool
@@ -103,7 +103,7 @@ def
 }
 
 /-- [nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::reserve]:
-    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 42:4-60:5 -/
+    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 43:4-61:5 -/
 def hardware.broker.va_window.VaWindow.reserve
   (self : hardware.broker.va_window.VaWindow) (bytes : Std.U64) :
   Result ((Option Std.U64) × hardware.broker.va_window.VaWindow)
@@ -145,6 +145,49 @@ def hardware.broker.va_window.VaWindow.reserve
             (Std.U64 × Std.U64)) self.free i
         let v := index_mut_back (rest, e)
         ok (some s1, { self with free := v })
+
+/-- [nonos_m_hardware_broker_va_window::hardware::broker::confine::run_split::split_by_start]: loop body 0:
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/run_split.rs', lines 30:4-37:5 -/
+@[rust_loop_body]
+def hardware.broker.confine.run_split.split_by_start_loop.body
+  (runs : Slice (Std.U64 × Std.U64)) (start : Std.U64) (lo : Std.Usize)
+  (hi : Std.Usize) :
+  Result (ControlFlow (Std.Usize × Std.Usize) Std.Usize)
+  := do
+  if lo < hi
+  then
+    let i ← hi - lo
+    let i1 ← i / 2#usize
+    let mid ← lo + i1
+    let (i2, _) ← Slice.index_usize runs mid
+    if i2 < start
+    then let lo1 ← mid + 1#usize
+         ok (cont (lo1, hi))
+    else ok (cont (lo, mid))
+  else ok (done lo)
+
+/-- [nonos_m_hardware_broker_va_window::hardware::broker::confine::run_split::split_by_start]: loop 0:
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/run_split.rs', lines 30:4-37:5 -/
+@[rust_loop]
+def hardware.broker.confine.run_split.split_by_start_loop
+  (runs : Slice (Std.U64 × Std.U64)) (start : Std.U64) (lo : Std.Usize)
+  (hi : Std.Usize) :
+  Result Std.Usize
+  := do
+  loop
+    (fun (lo1, hi1) =>
+      hardware.broker.confine.run_split.split_by_start_loop.body runs start lo1
+      hi1)
+    (lo, hi)
+
+/-- [nonos_m_hardware_broker_va_window::hardware::broker::confine::run_split::split_by_start]:
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/run_split.rs', lines 27:0-39:1 -/
+def hardware.broker.confine.run_split.split_by_start
+  (runs : Slice (Std.U64 × Std.U64)) (start : Std.U64) :
+  Result Std.Usize
+  := do
+  let hi := Slice.len runs
+  hardware.broker.confine.run_split.split_by_start_loop runs start 0#usize hi
 
 /-- [nonos_m_hardware_broker_va_window::hardware::broker::confine::run_insert::insert_at]: loop body 0:
     Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/run_insert.rs', lines 33:4-38:5 -/
@@ -202,78 +245,42 @@ def hardware.broker.confine.run_insert.insert_at
   let j ← i1 - 1#usize
   hardware.broker.confine.run_insert.insert_at_loop runs1 at1 j
 
-/-- [nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::{impl core::ops::function::FnOnce<((u64, u64),), u64> for nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::closure#2}::call_once]:
-    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 75:56-75:66 -/
+/-- [nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::{impl core::ops::function::FnOnce<((u64, u64),), u64> for nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::closure#1}::call_once]:
+    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 76:56-76:66 -/
 def
-  hardware.broker.va_window.VaWindow.release.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairU64U64U64.call_once
-  (c : hardware.broker.va_window.VaWindow.release.closure_2)
+  hardware.broker.va_window.VaWindow.release.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairU64U64U64.call_once
+  (c : hardware.broker.va_window.VaWindow.release.closure_1)
   (tupled_args : (Std.U64 × Std.U64)) :
   Result Std.U64
   := do
   let (s, _) := tupled_args
   ok s
 
-/-- Trait implementation: [nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::{impl core::ops::function::FnOnce<((u64, u64),), u64> for nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::closure#2}]
-    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 75:56-75:66 -/
+/-- Trait implementation: [nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::{impl core::ops::function::FnOnce<((u64, u64),), u64> for nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::closure#1}]
+    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 76:56-76:66 -/
 @[reducible]
 def
-  hardware.broker.va_window.VaWindow.release.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairU64U64U64
+  hardware.broker.va_window.VaWindow.release.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairU64U64U64
   : core.ops.function.FnOnce
-  hardware.broker.va_window.VaWindow.release.closure_2 (Std.U64 × Std.U64)
+  hardware.broker.va_window.VaWindow.release.closure_1 (Std.U64 × Std.U64)
   Std.U64 := {
   call_once :=
-    hardware.broker.va_window.VaWindow.release.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairU64U64U64.call_once
+    hardware.broker.va_window.VaWindow.release.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairU64U64U64.call_once
 }
 
-/-- [nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::{impl core::ops::function::FnOnce<(&'_ (u64, u64),), bool> for nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::closure#1<'_0>}::call_once]:
-    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 74:40-74:63 -/
+/-- [nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::{impl core::ops::function::FnOnce<(&'_ (u64, u64),), bool> for nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::closure<'_0>}::call_once]:
+    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 75:40-75:63 -/
 def
-  hardware.broker.va_window.VaWindow.release.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once
-  (c : hardware.broker.va_window.VaWindow.release.closure_1)
+  hardware.broker.va_window.VaWindow.release.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once
+  (c : hardware.broker.va_window.VaWindow.release.closure)
   (tupled_args : (Std.U64 × Std.U64)) :
   Result Bool
   := do
   let (_, e) := tupled_args
   ok (e = c)
 
-/-- Trait implementation: [nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::{impl core::ops::function::FnOnce<(&'_ (u64, u64),), bool> for nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::closure#1<'_0>}]
-    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 74:40-74:63 -/
-@[reducible]
-def
-  hardware.broker.va_window.VaWindow.release.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool
-  : core.ops.function.FnOnce
-  hardware.broker.va_window.VaWindow.release.closure_1 (Std.U64 × Std.U64)
-  Bool := {
-  call_once :=
-    hardware.broker.va_window.VaWindow.release.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once
-}
-
-/-- [nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::{impl core::ops::function::FnMut<(&'_ (u64, u64),), bool> for nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::closure<'_0>}::call_mut]:
-    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 65:43-65:62 -/
-def
-  hardware.broker.va_window.VaWindow.release.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut
-  (c : hardware.broker.va_window.VaWindow.release.closure)
-  (tupled_args : (Std.U64 × Std.U64)) :
-  Result (Bool × hardware.broker.va_window.VaWindow.release.closure)
-  := do
-  let (s, _) := tupled_args
-  ok (s < c, c)
-
-/-- [nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::{impl core::ops::function::FnOnce<(&'_ (u64, u64),), bool> for nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::closure<'_0>}::call_once]:
-    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 65:43-65:62 -/
-def
-  hardware.broker.va_window.VaWindow.release.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once
-  (c : hardware.broker.va_window.VaWindow.release.closure)
-  (p : (Std.U64 × Std.U64)) :
-  Result Bool
-  := do
-  let (b, _) ←
-    hardware.broker.va_window.VaWindow.release.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut
-      c p
-  ok b
-
 /-- Trait implementation: [nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::{impl core::ops::function::FnOnce<(&'_ (u64, u64),), bool> for nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::closure<'_0>}]
-    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 65:43-65:62 -/
+    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 75:40-75:63 -/
 @[reducible]
 def
   hardware.broker.va_window.VaWindow.release.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool
@@ -283,21 +290,8 @@ def
     hardware.broker.va_window.VaWindow.release.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once
 }
 
-/-- Trait implementation: [nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::{impl core::ops::function::FnMut<(&'_ (u64, u64),), bool> for nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::closure<'_0>}]
-    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 65:43-65:62 -/
-@[reducible]
-def
-  hardware.broker.va_window.VaWindow.release.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool
-  : core.ops.function.FnMut hardware.broker.va_window.VaWindow.release.closure
-  (Std.U64 × Std.U64) Bool := {
-  FnOnceInst :=
-    hardware.broker.va_window.VaWindow.release.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool
-  call_mut :=
-    hardware.broker.va_window.VaWindow.release.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut
-}
-
 /-- [nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release]:
-    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 63:4-77:5 -/
+    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 64:4-78:5 -/
 def hardware.broker.va_window.VaWindow.release
   (self : hardware.broker.va_window.VaWindow) (start : Std.U64)
   (bytes : Std.U64) :
@@ -305,10 +299,7 @@ def hardware.broker.va_window.VaWindow.release
   := do
   let end1 ← start + bytes
   let s := alloc.vec.Vec.deref self.free
-  let at1 ←
-    core.slice.Slice.partition_point
-      hardware.broker.va_window.VaWindow.release.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool
-      s start
+  let at1 ← hardware.broker.confine.run_split.split_by_start s start
   let v ←
     hardware.broker.confine.run_insert.insert_at self.free at1 (start, end1)
   let i ← at1 + 1#usize
@@ -350,14 +341,14 @@ def hardware.broker.va_window.VaWindow.release
   let o ← core.slice.Slice.last s1
   let b ←
     core.option.Option.is_some_and
-      hardware.broker.va_window.VaWindow.release.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool
+      hardware.broker.va_window.VaWindow.release.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool
       o self.top
   if b
   then
     let (o1, v3) ← alloc.vec.Vec.pop Global v2
     let i2 ←
       core.option.Option.map_or
-        hardware.broker.va_window.VaWindow.release.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairU64U64U64
+        hardware.broker.va_window.VaWindow.release.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairU64U64U64
         o1 self.top ()
     ok { self with top := i2, free := v3 }
   else ok { self with free := v2 }

@@ -15,9 +15,7 @@ holes that are apart and end below it. `give_back_apart_spec`: for holes
 that are apart and end below `next`, and a range that ends at or below
 `next` and holds no hole address, every path of the call returns a
 pointer at or below `next` with holes that are apart and end below it.
-Hypotheses: `partition_point` returns an index at most the length, every
-hole before it starting below `iova` and every hole from it on at or
-above, and the list is shorter than `Usize.max`.
+Hypothesis: the list is shorter than `Usize.max`.
 -/
 
 import NonosExtraction.IovaGiveBackTopRefinement
@@ -75,21 +73,15 @@ theorem give_back_apart_spec (next : Std.U64) (holes : alloc.vec.Vec (Std.U64 ×
     (iova length : Std.U64) (hA : Apart holes.val) (hbelow : ∀ h ∈ holes.val, h.2.val < next.val)
     (hin : iova.val + length.val ≤ next.val)
     (hfree : ∀ a, iova.val ≤ a → a < iova.val + length.val → ¬ Cov holes.val a)
-    (hroom : holes.val.length < Usize.max)
-    (hpp : ∃ i, core.slice.Slice.partition_point
-      hardware.broker.confine.iova_holes.give_back.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool
-      (alloc.vec.Vec.deref holes) iova = ok i ∧ i.val ≤ holes.val.length ∧
-      (∀ x ∈ holes.val.take i.val, x.1.val < iova.val) ∧
-      (∀ y ∈ holes.val.drop i.val, iova.val ≤ y.1.val)) :
+    (hroom : holes.val.length < Usize.max) :
     hardware.broker.confine.iova_holes.give_back next holes iova length ⦃ r =>
       r.1.val ≤ next.val ∧ Apart r.2.val ∧ ∀ h ∈ r.2.val, h.2.val < r.1.val ⦄ := by
   rcases Nat.eq_zero_or_pos length.val with h0 | hpos
   · apply WP.spec_mono (give_back_skip_spec next holes iova length (Or.inl h0))
     rintro r rfl; exact ⟨le_refl _, hA, hbelow⟩
   rcases Nat.lt_or_eq_of_le hin with hlt | heq
-  · obtain ⟨i, hpp, hi, hpa, hpb⟩ := hpp
-    apply WP.spec_mono (give_back_insert_apart_spec next holes iova length i hA hbelow hpos hlt
-      hfree hpp hi hroom hpa hpb)
+  · apply WP.spec_mono (give_back_insert_apart_spec next holes iova length hA hbelow hpos hlt
+      hfree hroom)
     rintro r ⟨h1, h2, h3⟩; rw [h1]; exact ⟨le_refl _, h2, h3⟩
   have hca : iova.checked_add length = some next := by
     have h1 := U64.checked_add_bv_spec iova length
