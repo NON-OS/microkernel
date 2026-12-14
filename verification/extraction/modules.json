@@ -127,7 +127,6 @@
   "src/boot/panic/stage.rs",
   "src/bus/pci/assign/command_rule.rs",
   "src/capabilities/bits.rs",
-  "src/capabilities/core/objects.rs",
   "src/capabilities/core/quota.rs",
   "src/capabilities/core/step.rs",
   "src/capabilities/token/signing_key.rs",
@@ -508,10 +507,8 @@
    "src/capabilities/core/mask.rs::set_mask",
    "src/capabilities/core/life.rs::run",
    "src/capabilities/core/life.rs::open",
-   "src/capabilities/core/notice.rs::released"
-  ],
-  "src/capabilities/core/objects.rs": [
-   "src/capabilities/core/sweep.rs::sweep"
+   "src/capabilities/core/notice.rs::released",
+   "src/capabilities/core/make.rs::make"
   ]
  },
  "exclude": {

@@ -15,8 +15,8 @@ Grant) or of a notification (Signal, Wait), none for another kind;
 `rights_spec`: `rights_of` computes it. `root_as`: a root that answers
 `Ok` is one specification step labelled `.create c o kind rights dst`,
 taken by `c`, under the premises of `create_as` with the IPC class; one
-refused changes nothing. `core::make` around it sweeps and resizes, and
-is not extracted.
+refused changes nothing. `make_refines` (`MakeRefinement.lean`) carries
+it to the whole of `core::make`.
 -/
 
 import NonosExtraction.CapCoreCreateAsRefinement
