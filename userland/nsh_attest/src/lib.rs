@@ -34,6 +34,7 @@ mod evidence_verify;
 pub mod log;
 pub mod p256;
 pub mod policy;
+pub mod publish;
 pub mod quote;
 mod read;
 mod read_fields;
