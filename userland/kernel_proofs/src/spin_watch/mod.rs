@@ -18,14 +18,25 @@
  * When a lock_responsive wait is reported, and when it is called a re-take by
  * its own holder: the kernel's own rule file, and the process kernel stack
  * size the re-take window is drawn from; and a wait on a lock it does not
- * take, reported the same way.
+ * take, reported the same way, through the kernel watch of it to the
+ * stuck-spin report and the table of takers.
  */
 
 #[cfg(test)]
 #[path = "../../../../src/smp/long_wait.rs"]
 mod long_wait;
 #[cfg(test)]
+#[path = "../../../../src/smp/long_wait_kernel.rs"]
+mod long_wait_kernel;
+#[cfg(test)]
+mod long_wait_kernel_tests;
+#[cfg(test)]
 mod long_wait_tests;
+#[cfg(test)]
+#[path = "../../../../src/smp/spin_holders.rs"]
+mod spin_holders;
+#[cfg(test)]
+mod spin_report;
 #[path = "../../../../src/smp/spin_verdict.rs"]
 pub mod spin_verdict;
 #[path = "../../../../src/smp/spin_watch.rs"]
