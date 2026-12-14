@@ -17,7 +17,9 @@
 //! has the kernel quote the receipt of the build for this machine, keeps
 //! the quoted receipt and answers its hash, which the proposal names as
 //! anchor 3. Once the person approved on the strip, the quoted receipt is
-//! written to out/NAME.receipt before the listing goes to the market. A
+//! written to out/NAME.receipt, and the sealed index to out/NAME.listing,
+//! before the listing goes to the market: those two, the program and its
+//! trailer are what another machine is handed (`nonos dev import`). A
 //! machine without a TPM lists for itself only, and the line says so.
 
 use alloc::format;
@@ -36,10 +38,12 @@ use crate::term::state::State;
 
 const ENODEV: i32 = -19;
 
-/// Where the quoted receipt is written once the person approved.
+/// Where the quoted receipt and the sealed index are written once the
+/// person approved.
 pub struct Kept {
     owner: u32,
     at: Vec<u8>,
+    listing: Vec<u8>,
 }
 
 /// The kept hash and where its receipt goes; None with no TPM here, after
@@ -54,7 +58,8 @@ pub(super) fn ask(
     match super::devkey::quote(&q) {
         Ok(hash) => {
             let at = abspath(state, format!("{name}/{}", layout::receipt(name)).as_bytes());
-            Ok(Some((hash, Kept { owner: pid(state), at })))
+            let listing = abspath(state, format!("{name}/{}", layout::listing(name)).as_bytes());
+            Ok(Some((hash, Kept { owner: pid(state), at, listing })))
         }
         Err(ENODEV) => {
             let line =
@@ -72,7 +77,8 @@ pub(super) fn ask(
     }
 }
 
-/// The quoted receipt written, then the sealed index handed to the market.
+/// The quoted receipt and the sealed index written, then the index handed
+/// to the market.
 pub(super) fn list(
     out: &mut Output<'_>,
     name: &str,
@@ -83,7 +89,8 @@ pub(super) fn list(
     if let Some(k) = kept {
         let written = super::devkey::quoted_receipt()
             .map_err(|_| "the keyring gave no quoted receipt")
-            .and_then(|receipt| vfs::write_file(k.owner, &k.at, &receipt));
+            .and_then(|receipt| vfs::write_file(k.owner, &k.at, &receipt))
+            .and_then(|()| vfs::write_file(k.owner, &k.listing, index));
         if let Err(why) = written {
             out.writeln(format!("nonos dev publish: {why}; {name} was not listed").as_bytes());
             return 1;
