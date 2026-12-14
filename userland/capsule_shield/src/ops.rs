@@ -37,6 +37,8 @@ mod pool_calls;
 mod pool_deposit;
 #[cfg(test)]
 mod pool_fake_test;
+#[cfg(test)]
+mod pool_hostile_test;
 mod pool_hosts;
 mod pool_node;
 mod pool_open;
@@ -46,6 +48,8 @@ mod pool_spend;
 mod pool_state;
 mod pool_sync;
 mod pool_units;
+#[cfg(test)]
+mod pool_world_test;
 mod prove;
 mod public;
 mod publish;

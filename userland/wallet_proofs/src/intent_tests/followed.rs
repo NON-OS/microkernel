@@ -33,14 +33,19 @@ pub(super) const NODE: [u8; 32] = [4; 32];
 type Read = Option<(Option<(u64, bool)>, u64, u64)>;
 
 /// Signed as OURS, settle answering NODE; then, if `read`, read REPLACED_AFTER times
-/// past DROP_MS: its receipt, the head and how far the account's nonce is past it.
+/// past DROP_MS, and once from a second host: its receipt, the head and how far
+/// the nonce of the account is past it.
 pub(super) fn sent(read: Read) -> (Ledger, IntentStep, Quote) {
     let (s, q, mut l) = (send(), quote(send().kind), Ledger::default());
     after_sign(&mut l, &s, Ok((q, OURS)), 1);
     let step = after_broadcast(Some(NODE), Some((q, OURS)));
     let (receipt, head, used) = read.unwrap_or((None, 0, 0));
-    let r = Reading { receipt, head, latest: q.nonce + used, pending: q.nonce + used };
+    let (latest, pending, host) = (q.nonce + used, q.nonce + used, "first");
+    let r = Reading { receipt, head, latest, pending, host };
     (0..REPLACED_AFTER * u8::from(read.is_some())).for_each(|_| _ = l.judge(&OURS, r, 2 + DROP_MS));
+    /* A fate that it never lands is taken once a second host says it too. */
+    let second = Reading { host: "second", ..r };
+    (0..u8::from(read.is_some())).for_each(|_| _ = l.judge(&OURS, second, 2 + DROP_MS));
     (l, step, q)
 }
 

@@ -48,7 +48,8 @@ fn each_paths_waiting_sends_hold_the_other_and_not_itself() {
     l.record_publisher(entry(ME, 5, 2));
     assert!(l.waiting_of(1, &ME, true), "a publisher send waiting holds a payment");
     assert!(!l.waiting_of(5, &ME, true) && !l.waiting_of(1, &[8; 20], true));
-    let block = Reading { receipt: Some((10, true)), head: 10, latest: 6, pending: 6 };
+    let block =
+        Reading { receipt: Some((10, true)), head: 10, latest: 6, pending: 6, host: "first" };
     l.judge(&[1; 32], block, 1);
     l.judge(&[2; 32], block, 1);
     assert!(!l.waiting_of(1, &ME, false) && !l.waiting_of(1, &ME, true), "in a block: free");

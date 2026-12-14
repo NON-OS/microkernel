@@ -27,7 +27,11 @@ use super::types::Stage;
 
 impl Exchange {
     pub fn begin(route: WalletRoute, body: Vec<u8>) -> Exchange {
-        let host = crate::wallet::chain::rpc_host();
+        Exchange::begin_at(route, body, crate::wallet::chain::rpc_host())
+    }
+
+    /// The exchange with `host`, one of the hosts of the picked network.
+    pub fn begin_at(route: WalletRoute, body: Vec<u8>, host: &'static str) -> Exchange {
         Exchange {
             host,
             route,

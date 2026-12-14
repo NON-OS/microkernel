@@ -30,6 +30,8 @@ impl Ledger {
             }
             true
         });
+        let list = &self.list;
+        self.doubts.retain(|(h, _)| list.iter().any(|s| s.hash == *h && s.fate.open()));
     }
 
     pub(super) fn of<'a>(
