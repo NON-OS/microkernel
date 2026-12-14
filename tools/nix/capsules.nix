@@ -873,6 +873,7 @@ let
     cc-test = ccTest;
     rustc-test = rustcTest;
     go-std = goStd;
+    go-test = import ./go-test.nix { inherit pkgs pins src goNonos; };
     # wasm, the WebAssembly runtime, a development tool capsule.
     wasm = import ./wasm.nix { inherit pkgs pins src linuxBuiltins; };
     # test262, QuickJS-ng run-test262, a development tool capsule; the suite

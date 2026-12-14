@@ -64,14 +64,16 @@ MUTANTS = {
         "agentproof-headless", "nonos-capsule-cc-test")),
     "make autorun beside rustc-test": lambda t: add(t, MK, PAIRED.format(
         "nonos-autorun-selftest", "microkernel-core,nonos-capsule-rustc-test")),
+    "make headless beside go-test": lambda t: add(t, MK, PAIRED.format(
+        "agentproof-headless", "nonos-capsule-go-test")),
     "the smoketest profile gains a tool": lambda t: edit(
         t, "Cargo.toml", 'microkernel-terminal-smoketest = [\n',
         'microkernel-terminal-smoketest = [\n  "nonos-capsule-cc-test",\n'),
     "capsules.json headless": lambda t: terminal_on(t, "agentproof-headless"),
     "capsules.json autorun": lambda t: terminal_on(t, "nonos-autorun-selftest"),
     "config.nix without the assert": lambda t: edit(
-        t, "tools/nix/config.nix", '[ "nonos-capsule-cc-test" "nonos-capsule-rustc-test" ]))',
-        '[ "nonos-capsule-cc-test" ]))'),
+        t, "tools/nix/config.nix", '"nonos-capsule-rustc-test" "nonos-capsule-go-test" ]))',
+        '"nonos-capsule-rustc-test" ]))'),
     "a tool tile for cc-test": lambda t: edit(
         t, f"{SHELL}/state/tool_apps.rs", 'label: b"grex", service: b"tool.grex"',
         'label: b"grex", service: b"tool.cc-test"'),

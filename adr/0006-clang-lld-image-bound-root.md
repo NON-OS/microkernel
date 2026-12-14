@@ -13,7 +13,7 @@ the tool in; it kept no one out. vfs makes one shared `/tmp`
 a sender with no root reaches the whole store
 ([`root_ask.rs:45`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L45 "Some(None) => true")),
 and many programs hold FileSystem with no root, the tools among them
-([`src/userspace/tool_capsules/spec.rs:86`](../src/userspace/tool_capsules/spec.rs#L86 "SANDBOX_CAPS")).
+([`src/userspace/tool_capsules/spec.rs:88`](../src/userspace/tool_capsules/spec.rs#L88 "SANDBOX_CAPS")).
 cc-test writes the toolchain it carries, the sources and its outputs
 there ([`Capsule.mk:26`](../userland/capsule_cc_test/Capsule.mk#L26 "/tmp/cc")).
 So any such program could replace a test binary, the sysroot or a source

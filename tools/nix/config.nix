@@ -350,14 +350,14 @@ let
 
     # The language test tools (the libc++ tests, the Zig std checks and suite,
     # Lua, Ruby, Perl, PHP, OCaml, the Java runtime, Erlang/OTP, clang with
-    # ld.lld, rustc with cargo, the Go standard library, GHC, Elixir, R and Embedded Swift) are
+    # ld.lld, rustc with cargo, the go tool, the Go standard library, GHC, Elixir, R and Embedded Swift) are
     # development tools, signed by a development seal alone.
     assert lib.all (f: lib.assertMsg (!(builtins.elem f enabled) || loader == "dev-qemu")
       "nonos.toml: ${f} is for development images only (dev = true)") [
       "nonos-capsule-libcxx-test" "nonos-capsule-zig-test" "nonos-capsule-zig-std" "nonos-capsule-lua-test"
       "nonos-capsule-ruby-test" "nonos-capsule-perl-test" "nonos-capsule-php-test" "nonos-capsule-ocaml-test"
       "nonos-capsule-java-test" "nonos-capsule-erlang-test"
-      "nonos-capsule-cc-test" "nonos-capsule-rustc-test"
+      "nonos-capsule-cc-test" "nonos-capsule-rustc-test" "nonos-capsule-go-test"
       "nonos-capsule-go-std" "nonos-capsule-haskell-test" "nonos-capsule-elixir-test" "nonos-capsule-r-test"
       "nonos-capsule-swift-embedded-test" ];
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-go-tests" enabled && builtins.elem "nonos-capsule-attack" enabled))
@@ -370,8 +370,8 @@ let
     assert lib.assertMsg (!(lib.any (e: e.slug == "terminal"
         && lib.any (f: lib.hasInfix f (e.cargo_features or "")) [ "agentproof-headless" "nonos-autorun-selftest" ])
         (builtins.fromJSON (builtins.readFile (root + "/tools/nix/capsules.json")))
-      && lib.any (f: builtins.elem f enabled) [ "nonos-capsule-cc-test" "nonos-capsule-rustc-test" ]))
-      "nonos.toml: a scripted Terminal (agentproof-headless, nonos-autorun-selftest) is never built with nonos-capsule-cc-test or nonos-capsule-rustc-test";
+      && lib.any (f: builtins.elem f enabled) [ "nonos-capsule-cc-test" "nonos-capsule-rustc-test" "nonos-capsule-go-test" ]))
+      "nonos.toml: a scripted Terminal (agentproof-headless, nonos-autorun-selftest) is never built with nonos-capsule-cc-test, nonos-capsule-rustc-test or nonos-capsule-go-test";
     # The sealed manifest of the meter is stale and no release profile names it:
     # until the project does, only the development loader carries it.
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-payment" enabled) || loader == "dev-qemu")

@@ -2,7 +2,7 @@
 
 Part of the [generated reference](README.md).
 
-112 commands in 9 groups, in the order `help` lists them. `help <command>` prints the usage line.
+113 commands in 9 groups, in the order `help` lists them. `help <command>` prints the usage line.
 
 `python3 tools/doc_ref/doc_ref.py` writes this page from the `help_usage` tables of the Terminal. Edit the source and run it again; `--check` fails when the page and the source differ.
 
@@ -178,5 +178,6 @@ From `userland/capsule_terminal/src/command/builtin/help_usage/tools.rs`.
 | `cc-test` | `cc-test [N \| resume]` | clang and ld.lld build and run C, one line per step |
 | `rustc-test` | `rustc-test [N \| resume]` | rustc and cargo build and run Rust, one line per step |
 | `go-std` | `go-std [N \| resume]` | a batch of the Go std tests, one line per package |
+| `go-test` | `go-test [args...]` | the go tool, its compiler started by name |
 | `java-test` | `java-test [kotlin] [N \| resume]` | the Java runtime tests, one line per case |
 | `recon-probe` | `recon-probe --scope FILE [--esegui] [--conferma] [--json] TARGET...` | probe HTTP targets a signed scope allows; a dry run unless --esegui |

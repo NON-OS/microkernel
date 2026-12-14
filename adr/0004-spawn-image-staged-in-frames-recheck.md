@@ -45,11 +45,11 @@ every refusal of the installer, the costly path.
 
 **R3, major: doc_cite failed on six citations.** Holds. `spec.rs` moved
 on main: `SANDBOX_CAPS` is at
-[`src/userspace/tool_capsules/spec.rs:86`](../src/userspace/tool_capsules/spec.rs#L86 "SANDBOX_CAPS"),
+[`src/userspace/tool_capsules/spec.rs:88`](../src/userspace/tool_capsules/spec.rs#L88 "SANDBOX_CAPS"),
 `spawn_with_args` at
-[`src/userspace/tool_capsules/spec.rs:98`](../src/userspace/tool_capsules/spec.rs#L98 "spawn_with_args"),
+[`src/userspace/tool_capsules/spec.rs:100`](../src/userspace/tool_capsules/spec.rs#L100 "spawn_with_args"),
 `spawn_verified` at
-[`src/userspace/tool_capsules/spec.rs:119`](../src/userspace/tool_capsules/spec.rs#L119 "spawn_verified").
+[`src/userspace/tool_capsules/spec.rs:121`](../src/userspace/tool_capsules/spec.rs#L121 "spawn_verified").
 Response: the six citations of the ADR 0006 pages are moved, and doc_cite
 on every page of both records holds.
 

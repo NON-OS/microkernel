@@ -9,15 +9,15 @@ use super::registry::{entries, Build, Entry};
 /// CoreExec IPC Memory FileSystem, and Capability::Debug.
 pub const SANDBOX: u64 = 0x59;
 pub const DEBUG: u64 = 1 << 8;
-/// LocalSign and ProcessSpawn, which cc-test and rustc-test alone ask, on a
-/// development kernel (tool_capsules/start_caps.rs).
+/// LocalSign and ProcessSpawn, which cc-test, go-test and rustc-test alone
+/// ask, on a development kernel (tool_capsules/start_caps.rs).
 pub const START: u64 = (1 << 33) | (1 << 44);
-pub const START_TOOLS: [&str; 2] = ["tool.cc-test", "tool.rustc-test"];
+pub const START_TOOLS: [&str; 3] = ["tool.cc-test", "tool.go-test", "tool.rustc-test"];
 
 /// The test tools of dev_tools.rs, lang_tests.rs, beam_tests.rs and
 /// compiled_tests.rs: all but tool.wasm, the runtime that runs whatever module
 /// it is given.
-pub const TEST_TOOLS: [&str; 18] = [
+pub const TEST_TOOLS: [&str; 19] = [
     "tool.test262",
     "tool.libcxx-test",
     "tool.zig-test",
@@ -32,6 +32,7 @@ pub const TEST_TOOLS: [&str; 18] = [
     "tool.cc-test",
     "tool.rustc-test",
     "tool.go-std",
+    "tool.go-test",
     "tool.haskell-test",
     "tool.elixir-test",
     "tool.r-test",
