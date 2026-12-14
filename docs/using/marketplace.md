@@ -14,6 +14,8 @@ What the Marketplace and the Terminal command `market` can install on NONOS, how
 
 Only listings whose id starts with `linux.` can be installed; selecting anything else says `part of this system: start it from the dock`. The id of a Qwen tier is `linux.qwen-` and the tier word, for example `linux.qwen-small` or `linux.qwen-qwen3-0.6b`.
 
+The head says how many listings the tab and the search match, as `N listed`. A Qwen tier that needs more memory than this machine has is counted there but shown as no card; one line under the list says how many, `N larger tiers need more memory than this machine has` (`userland/capsule_app_store/src/store/tier_fit.rs`).
+
 The catalogue is signed with the marketplace operator key. The flake build behind `make` embeds the signed index and model catalogue committed under `nonos-data/market/` and `nonos-data/models/`, and both are in the tree at this release; the index lists the Qwen tiers. A seal without the operator key leaves those files as they are. Only a build with no such file embeds an empty catalogue, which the market reads as no catalogue at all, and then every tab is empty.
 
 Nothing costs money. A payment [capsule](../overview/glossary-boot-root-record.md#capsule) is in the tree and has build rules, but no kernel profile embeds it, so no 0.9.3 image carries it.
