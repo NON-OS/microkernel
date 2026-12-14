@@ -35,6 +35,7 @@ mod new;
 mod out;
 mod publish;
 mod publish_job;
+mod publish_quote;
 mod publish_read;
 mod run;
 mod sources;

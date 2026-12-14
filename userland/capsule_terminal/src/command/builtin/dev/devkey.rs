@@ -17,7 +17,8 @@
 //! developer public key of an app on this machine, the proposal asked for
 //! on the kernel strip, the poll that brings it back sealed once the person
 //! has said yes there, and the withdraw when the wait ends without an
-//! answer. The private key never leaves the keyring.
+//! answer, and the receipt quoted at publish (ADR 0003). The private key
+//! and the publish document never leave the keyring before the approval.
 
 use alloc::vec;
 use alloc::vec::Vec;
@@ -25,6 +26,8 @@ use alloc::vec::Vec;
 use nonos_devkey::client::{
     answer, done_request, key, key_request, publish_request, withdraw_request, withdrawn, Answer,
 };
+use nonos_devkey::quote_client::{quote_hash, quote_request, quoted, quoted_request};
+use nonos_devkey::quote_wire::Quote;
 use nonos_libc::{ipc_call, mk_getpid, slice::service::service_lookup_into};
 
 const SERVICE: &[u8] = b"keyring";
@@ -65,6 +68,19 @@ pub(super) fn ask(proposal: &[u8]) -> Result<Answer, i32> {
 /// How the ask `ticket` stands: still on the strip, sealed, or refused.
 pub(super) fn poll(ticket: u64) -> Result<Answer, i32> {
     answer(&call(&done_request(SEQ, mk_getpid(), ticket), REPLY_MAX)?, SEQ)
+}
+
+/// The hash of the receipt the keyring had the kernel quote for this
+/// machine and keeps (ADR 0003), or the status: anchor 3 of the proposal.
+pub(super) fn quote(q: &Quote<'_>) -> Result<[u8; 32], i32> {
+    let request = quote_request(SEQ, mk_getpid(), q).ok_or(-22)?;
+    quote_hash(&call(&request, 64)?, SEQ)
+}
+
+/// The quoted receipt, once the person approved its publish.
+pub(super) fn quoted_receipt() -> Result<Vec<u8>, i32> {
+    let room = nonos_devkey::RECEIPT_MAX + 64;
+    quoted(&call(&quoted_request(SEQ, mk_getpid()), room)?, SEQ)
 }
 
 /// The ask `ticket` taken back off the strip, so a wait that ended leaves
