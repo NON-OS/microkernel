@@ -19,8 +19,12 @@
 //! handler of one request, which the server drops after it, so the class
 //! value never moves and the next request starts from it again: benchmark
 //! project 42-todo-api gave every todo the id 1 in attempts four and five.
-//! A container changed in place, as `self.todos[k] = v`, is shared and
-//! says nothing. The files of the coder are read as text, never run.
+//! The value is to live on the server, not on the class: a class value is
+//! shared by every server of the process, and 42-todo-api, told to change
+//! the class value, got the title of an earlier test back in a later run
+//! (`port/shared.rs`). A container changed in place, as
+//! `self.todos[k] = v`, says nothing here. The files of the coder are read
+//! as text, never run.
 
 mod caught;
 
@@ -40,8 +44,9 @@ pub fn rebound(changes: &[Change]) -> String {
             out.push_str(&format!(
                 "\nIn {}, line {line}: self.{name} sets {name} on the {class} of one \
                  request, which the server makes for that request alone, and {class}.{name} \
-                 keeps its first value, so the next request starts from it again. Change \
-                 {class}.{name} instead of self.{name}.\n",
+                 keeps its first value, so the next request starts from it again. Keep \
+                 {name} on the server instead: set server.{name} = ... where the server is \
+                 made, and change self.server.{name} in place of self.{name}.\n",
                 c.path
             ));
         }
