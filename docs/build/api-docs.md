@@ -14,7 +14,7 @@ it on; nothing is published.
 | Time, empty target directory | 434 s on a 4-core cloud container |
 | rustdoc warnings | 118: 19 in the x86_64 kernel, 22 in the aarch64 kernel, 77 over the crates |
 
-Measured on 2026-12-15 at commit `2cffffcc0e` with
+Measured on 2026-12-15 at commit `b3b58839cc` with
 `python3 tools/api_docs/api_docs.py --arch both --check` in the dev shell.
 
 ## Build it
