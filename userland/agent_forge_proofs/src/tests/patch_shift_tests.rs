@@ -15,7 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The search lines of a hunk match whole lines, and a hunk whose lines lost
 //! or gained indent as a block is moved back to the place it names once,
-//! its replace lines moved with it, so the file still parses.
+//! its replace lines moved with it, so the file still parses. A hunk that
+//! drops or adds a blank line between the lines it copies still names the
+//! place its other lines match once.
 
 use agent_forge::agents::patched;
 
@@ -61,4 +63,28 @@ fn search_lines_match_whole_lines_and_one_place() {
     let blank_apart = "if a:\n    go()\n    stop()\n";
     assert_eq!(patched(blank_apart, &[h("go()\n\nstop()\n", "x\n")]), Err(0));
     assert_eq!(patched(BODY, &[h("\n", "x\n")]), Err(0), "blank lines name no place");
+}
+
+#[test]
+fn a_blank_line_dropped_or_added_in_the_search_still_names_one_place() {
+    let file = "    else:\n        send(b\"ERR\")\n\nsubscribers = {}\nlock = Lock()\n";
+    let dropped = h(
+        "    else:\n        send(b\"ERR\")\nsubscribers = {}\n",
+        "    else:\n        x()\nsubscribers = {}\n",
+    );
+    assert_eq!(
+        patched(file, &[dropped]).unwrap(),
+        "    else:\n        x()\nsubscribers = {}\nlock = Lock()\n"
+    );
+    let added = h("subscribers = {}\n\nlock = Lock()\n", "lock = Lock()\n");
+    assert_eq!(
+        patched(file, &[added]).unwrap(),
+        "    else:\n        send(b\"ERR\")\n\nlock = Lock()\n"
+    );
+    let twice = "a()\n\nb()\na()\nb()\n";
+    assert_eq!(patched(twice, &[h("a()\nb()\nc()\n", "x\n")]), Err(0), "nowhere");
+    let spaced = "a()\n\nb()\nc()\na()\n\n\nb()\n";
+    assert_eq!(patched(spaced, &[h("a()\n\n\n\nb()\n", "x\n")]), Err(0), "two places");
+    assert_eq!(patched("a()\n", &[h("a()\n\nb()\n", "x\n")]), Err(0), "past the end");
+    assert_eq!(patched("\n", &[h("\n\n", "x\n")]), Err(0), "blank lines in a blank file");
 }
