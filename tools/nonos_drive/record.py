@@ -16,8 +16,8 @@
 
 """A drive filmed: nonos-drive --record OUT.mp4.
 
-Xvfb gives QEMU an X display of its own, 1920x1080, that nothing else draws
-on. QEMU shows the guest there full screen (nonos-qemu --shown), its window
+Xvfb gives QEMU an X display of its own, of the record size (screen.py),
+that nothing else draws on. QEMU shows the guest there full screen (nonos-qemu --shown), its window
 held over the whole display (fill.py, since Xvfb has no window manager to
 make it full screen). ffmpeg films
 that display from before power-on, 30 frames a second, and draws over each
@@ -35,18 +35,10 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import caption, fill
+from . import caption, fill, screen
 
-WIDTH, HEIGHT = 1920, 1080
-SIZE = f"{WIDTH}x{HEIGHT}"
 RATE = "30"
 FONT = "userland/assets/fonts/Geist-SemiBold.ttf"
-# White on a translucent dark box, centred, its middle 153 pixels above the
-# bottom edge: under a window centred in the work area, as the Terminal is,
-# and above the dock, whose tiles sit near y=1020. One line of about 85
-# characters fits across the screen.
-STYLE = ("fontsize=40:fontcolor=white:box=1:boxcolor=black@0.62:boxborderw=22:"
-         "x=(w-text_w)/2:y=h-153-text_h/2")
 FIRST_DISPLAY = 99
 DISPLAYS = 50
 CUES = "cues.txt"
@@ -88,21 +80,21 @@ def quoted(path):
     return f"'{text}'"
 
 
-def drawtext(font, caption_path):
+def drawtext(font, caption_path, size=screen.DEFAULT):
     """The caption over each frame, read again from its file at every frame,
     printed as written (no %{...} expansion)."""
     return (f"drawtext=fontfile={quoted(font)}:textfile={quoted(caption_path)}:"
-            f"reload=1:expansion=none:{STYLE}")
+            f"reload=1:expansion=none:{screen.style(size)}")
 
 
-def xvfb_cmd(display):
-    return ["Xvfb", f":{display}", "-screen", "0", f"{SIZE}x24", "-nolisten", "tcp"]
+def xvfb_cmd(display, size=screen.DEFAULT):
+    return ["Xvfb", f":{display}", "-screen", "0", f"{size}x24", "-nolisten", "tcp"]
 
 
-def ffmpeg_cmd(display, font, caption_path, out):
+def ffmpeg_cmd(display, font, caption_path, out, size=screen.DEFAULT):
     return ["ffmpeg", "-hide_banner", "-nostats", "-y",
-            "-f", "x11grab", "-video_size", SIZE, "-framerate", RATE, "-draw_mouse", "0",
-            "-i", f":{display}", "-vf", drawtext(font, caption_path),
+            "-f", "x11grab", "-video_size", size, "-framerate", RATE, "-draw_mouse", "0",
+            "-i", f":{display}", "-vf", drawtext(font, caption_path, size),
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
             "-movflags", "+faststart", str(out)]
 
@@ -115,14 +107,14 @@ def taken(display):
     return socket_of(display).exists() or Path(f"/tmp/.X{display}-lock").exists()
 
 
-def xvfb(log, wait=30.0):
+def xvfb(log, wait=30.0, size=screen.DEFAULT):
     """Xvfb on the first display from :99 that no other X server holds, once
     its socket is there; the display and the process. A display another
     server took first (its Xvfb leaves at once) moves on to the next."""
     for display in range(FIRST_DISPLAY, FIRST_DISPLAY + DISPLAYS):
         if taken(display):
             continue
-        proc = subprocess.Popen(xvfb_cmd(display), stdout=log, stderr=subprocess.STDOUT,
+        proc = subprocess.Popen(xvfb_cmd(display, size), stdout=log, stderr=subprocess.STDOUT,
                                 stdin=subprocess.DEVNULL)
         end = time.time() + wait
         while proc.poll() is None and not socket_of(display).exists() and time.time() < end:
@@ -134,11 +126,11 @@ def xvfb(log, wait=30.0):
     raise RuntimeError(f"nonos-drive: no X display from :{FIRST_DISPLAY} would start (xvfb.log)")
 
 
-def ffmpeg(display, font, caption_path, out, log, settle=2.0):
+def ffmpeg(display, font, caption_path, out, log, settle=2.0, size=screen.DEFAULT):
     """ffmpeg filming `display`, with a pipe to its stdin for the `q` that
     ends it; a run whose ffmpeg left at once (no x11grab, no font) stops
     here, not an hour later with no video."""
-    proc = subprocess.Popen(ffmpeg_cmd(display, font, caption_path, out), stdin=subprocess.PIPE,
+    proc = subprocess.Popen(ffmpeg_cmd(display, font, caption_path, out, size), stdin=subprocess.PIPE,
                             stdout=log, stderr=subprocess.STDOUT)
     time.sleep(settle)
     if proc.poll() is not None:
@@ -146,19 +138,20 @@ def ffmpeg(display, font, caption_path, out, log, settle=2.0):
     return proc
 
 
-def start(root, out, workdir):
+def start(root, out, workdir, size=screen.DEFAULT):
     """Xvfb, an empty caption, then ffmpeg filming: a Film."""
+    width, height = screen.parse(size)
     font = Path(root) / FONT
     if not font.is_file():
         raise RuntimeError(f"nonos-drive: no caption font at {font}")
     text = Path(workdir).resolve() / caption.NAME
     caption.say(text, "")
     text.with_name(CUES).write_text("")
-    display, x = xvfb(open(Path(workdir) / "xvfb.log", "w"))
-    filler = fill.Filler(display, WIDTH, HEIGHT).start()
+    display, x = xvfb(open(Path(workdir) / "xvfb.log", "w"), size=size)
+    filler = fill.Filler(display, width, height).start()
     started = time.time()
     try:
-        f = ffmpeg(display, font, text, out, open(Path(workdir) / "ffmpeg.log", "w"))
+        f = ffmpeg(display, font, text, out, open(Path(workdir) / "ffmpeg.log", "w"), size=size)
     except BaseException:
         filler.stop()
         stop(x)
@@ -201,11 +194,11 @@ def cut(film, wait=300.0):
 
 
 @contextlib.contextmanager
-def filming(root, out, workdir):
+def filming(root, out, workdir, size=screen.DEFAULT):
     """A Film for the drive inside, or None with no `out`. Leaving it cuts
     the film if the drive did not (a step that raised) and stops Xvfb, the
     last of the three: the drive itself stops QEMU between the two."""
-    film = start(root, out, workdir) if out else None
+    film = start(root, out, workdir, size) if out else None
     try:
         yield film
     finally:
