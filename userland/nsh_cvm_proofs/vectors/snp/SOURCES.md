@@ -18,7 +18,7 @@ The pinned ARK, ASK and ASVK of each generation (`userland/nsh_cvm/roots/snp`)
 are the certificates `kdsintf.amd.com/vcek/v1/{product}/cert_chain` and
 `kdsintf.amd.com/vlek/v1/{product}/cert_chain` serve, for Milan, Genoa and
 Turin. They are byte for byte the certificates the `sev` crate 9.0.0 builds
-in. `src/tests/snp_roots.rs` proves each ASK and ASVK is signed by the ARK of its generation.
+in. `userland/nsh_cvm_proofs/src/tests/snp_roots.rs` proves each ASK and ASVK is signed by the ARK of its generation.
 
 Each report was checked independently of `nsh_cvm` with OpenSSL: its
 signature over bytes 0 to 0x2A0 under its VCEK key, and its VCEK chain

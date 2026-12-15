@@ -16,7 +16,7 @@ by `#[path]`:
   `src/elf/{errors,types}`, the address types, page permissions and the
   x86_64 descriptor flags.
 
-Paging, the directmap and SMP are replaced by `src/phys.rs`. Its frames are
+Paging, the directmap and SMP are replaced by `src/phys/mod.rs`. Its frames are
 consecutive host memory and are named by their host address. The directmap
 therefore starts at zero, and frame `i + 1` physically follows frame `i`, as
 it does with the kernel next-fit allocator

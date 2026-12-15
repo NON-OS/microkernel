@@ -3,7 +3,7 @@
 Host proofs for messages another client seals to a net.nym client
 address (`OP_ADDRESS`). The code of the capsule is compiled in via
 `#[path]`, as it ships:
-- payload sealing and opening (`src/payload/build.rs`, `open.rs`,
+- payload sealing and opening (`userland/capsule_net_nym/src/payload/build.rs`, `open.rs`,
   `shared.rs`);
 - the message layer;
 - reassembly;

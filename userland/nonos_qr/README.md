@@ -31,7 +31,7 @@ nothing in `src/` uses it.
 ## Users
 
 `capsule_wallet_nonos` encodes receive URIs and values at `Ecc::Medium`
-(`src/wallet/paint/paint_receive.rs`, `src/wallet/etna/parts/qr.rs`).
+(`userland/capsule_wallet_nonos/src/wallet/etna/parts/qr.rs`).
 `capsule_qrgen` does not use this crate; it uses the crates.io `qrcode` crate.
 
 ## Tests

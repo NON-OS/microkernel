@@ -68,7 +68,7 @@ proxy clippy" steps in `.github/workflows/verify.yml` run `cargo test --release`
 
 ## Not covered
 
-The IPC calls to `net.nym` (`src/ipc/`), session open and send/receive (`src/nym/session.rs`,
+The IPC calls to `net.nym` (`src/ipc/`), session open and send/receive (`userland/capsule_socks5/src/nym/session.rs`,
 `send.rs`, `recv.rs`), exit discovery and bootstrap, `server/run.rs`, `server/relay.rs` and
-the setup wait in `src/main.rs` make syscalls and are not mounted here. The loop relay.rs runs
+the setup wait in `userland/capsule_socks5/src/wait.rs` make syscalls and are not mounted here. The loop relay.rs runs
 for each answer is `server/gather.rs`, which is.

@@ -27,7 +27,7 @@ no way to get a partial output back. The browser does not use it for
 ## Users
 
 `capsule_browser` decodes WOFF2 font data with it
-(`src/browser/fonts/woff2/decode.rs`). `capsule_browser_proofs` and
+(`userland/capsule_browser/src/browser/fonts/woff2/decode.rs`). `capsule_browser_proofs` and
 `image_paint_proofs` depend on it because they compile the sources of the browser.
 
 ## Tests
@@ -46,6 +46,6 @@ Host tests in `tests/`, run with `cargo test`:
 
 The crate is not a `*_proofs` crate, so `nix flake check` does not run these
 tests directly. It runs the WOFF2 tests in `capsule_browser_proofs`
-(`src/color_fonts_images/woff2_tests.rs`, `woff2_bad_tests.rs`), which go
+(`userland/capsule_browser_proofs/src/color_fonts_images/woff2_tests.rs`, `woff2_bad_tests.rs`), which go
 through this decoder. No Kani proofs. See
 [Browser](../../docs/using/browser.md).

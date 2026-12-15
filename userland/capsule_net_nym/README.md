@@ -144,7 +144,7 @@ costs a dropped packet rather than a redirected one.
  never persisted, so a gateway cannot link two boots of the same machine; bandwidth credit
  tied to an identity does not survive a reboot (`src/state/identity.rs`).
 - The directory fetch is not anonymous: it goes to `validator.nymtech.net` at a pinned address
- (`src/directory_sync/pinned.rs`) over TLS, before any mixnet exists. No DNS query is made.
+ (`src/directory_sync/live.rs`) over TLS, before any mixnet exists. No DNS query is made.
 - Cover traffic is sent when a caller asks with `OP_COVER_TICK` and the timing policy says it
  is due (`src/server/handlers/cover.rs`); the capsule does not emit cover on its own timer.
 - The serial log names the gateway address and each failed stage, not destinations or payload.

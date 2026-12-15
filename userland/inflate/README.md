@@ -37,14 +37,14 @@ without an error.
 
 ## Users
 
-- `capsule_browser`: HTTP `Content-Encoding` (`src/browser/http/response/undo_coding.rs`)
-  and WOFF fonts (`src/browser/fonts/woff.rs`).
+- `capsule_browser`: HTTP `Content-Encoding` (`userland/capsule_browser/src/browser/http/response/undo_coding.rs`)
+  and WOFF fonts (`userland/capsule_browser/src/browser/fonts/woff.rs`).
 - `capsule_linux`: splits APK packages and signed indexes into gzip members
   for their signature checks (`src/linux/install/auth/`), and unpacks gzip
-  payloads (`src/linux/install/unpacked.rs`).
+  payloads (`userland/capsule_linux/src/linux/install/unpacked.rs`).
 - `capsule_net_anon`: compressed directory documents
-  (`src/directory/fetch/response.rs`).
-- `capsule_terminal`: `nox pull` (`src/command/builtin/nox/pull/fetch.rs`).
+  (`userland/capsule_net_anon/src/directory/fetch/response.rs`).
+- `capsule_terminal`: `nox pull` (`userland/capsule_terminal/src/command/builtin/nox/pull/fetch.rs`).
 - The proof crates `browser_http_proofs`, `capsule_browser_proofs`,
   `capsule_linux_proofs` and `image_paint_proofs`, which compile those
   callers' sources.
@@ -52,8 +52,8 @@ without an error.
 ## Tests
 
 The crate has no tests of its own and no Kani proofs. It is exercised by
-`browser_http_proofs` (`src/inflate_tests.rs`, `src/partial_tests.rs`),
-`capsule_browser_proofs` (`src/gzip_tests.rs`) and `capsule_linux_proofs`
-(`src/tests/inflate_bound_tests.rs`), which `nix flake check` runs. See
+`browser_http_proofs` (`userland/browser_http_proofs/src/inflate_tests.rs`, `userland/browser_http_proofs/src/partial_tests.rs`),
+`capsule_browser_proofs` (`userland/capsule_browser_proofs/src/gzip_tests.rs`) and `capsule_linux_proofs`
+(`userland/capsule_linux_proofs/src/tests/install/inflate_bound_tests.rs`), which `nix flake check` runs. See
 [Browser](../../docs/using/browser.md) and
 [the proofs page](../../docs/overview/proving-the-kernel.md).

@@ -15,9 +15,9 @@ unmodified.
   Redistributable. See LICENCE.rtlwifi_firmware.txt for details."
 - Licence: `LICENCE.rtlwifi_firmware.txt`, beside them, from the same
   commit. Copyright (c) 2010, Realtek Semiconductor Corporation.
-- Pins: `SHA256SUMS` here, `scripts/baselines/upstream.sha256` for
-  `scripts/check_prebuilt.py`, and `src/rtl/pins.rs`, which the proofs hold
-  the embedded bytes to.
+- Pins: `SHA256SUMS` here, which `userland/nonos_bt_rtl_proofs/src/pin_tests.rs` holds
+  the embedded bytes to, and `scripts/baselines/upstream.sha256` for
+  `scripts/check_prebuilt.py`. The capsule compiles in no pin table of its own.
 
 ## Embedded, not packaged
 

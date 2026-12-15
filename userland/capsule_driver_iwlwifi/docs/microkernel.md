@@ -19,7 +19,7 @@ air) only to the process that owns `net.core`, as
 the registry names it on each request; anyone else is refused (EPERM), so a
 panel cannot put frames on the air around the route the person chose. The
 panels keep the Wi-Fi control family: scan, join and status
-(`src/server/link_serve.rs`, `nonos_wifi_core::netif::gate`).
+(`userland/capsule_driver_iwlwifi/src/server/link_serve.rs`, `nonos_wifi_core::netif::gate`).
 
 Two limits of this grant shape the driver:
 

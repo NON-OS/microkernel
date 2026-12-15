@@ -1,8 +1,8 @@
 # net_core_proofs
 
 Host-runnable proofs for `net.core` request header decode. The crate includes
-the `src/protocol/` of the capsule, `src/server/parse_req.rs`,
-`src/server/runner/refuse.rs` and `src/server/respond.rs` by `#[path]` and runs it over a stand-in
+the `src/protocol/` of the capsule, `userland/capsule_net_core/src/server/parse_req.rs`,
+`userland/capsule_net_core/src/server/runner/refuse.rs` and `userland/capsule_net_core/src/server/respond.rs` by `#[path]` and runs it over a stand-in
 `nonos_libc` (`net_proofs/shim`) that keeps each reply, so what is tested is
 the code that ships.
 

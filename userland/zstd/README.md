@@ -31,7 +31,7 @@ is no streaming API and no partial output on error.
 ## Users
 
 `capsule_linux` decompresses zstd payloads with it
-(`src/linux/install/unpacked.rs`), and `capsule_linux_proofs` depends on it
+(`userland/capsule_linux/src/linux/install/unpacked.rs`), and `capsule_linux_proofs` depends on it
 because it compiles that source. The tests of the `xz` crate borrow this crate
 input generators and mutator from `tests/support/`.
 

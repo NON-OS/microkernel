@@ -16,10 +16,10 @@ Nothing here runs under the Linux personality.
   relocations are relative. `arch` is `x86_64` (the default) or `aarch64`.
 the code of - musl asks for Linux-numbered system calls through
   `arch/<arch>/syscall_arch.h`. On NONOS those are function calls to
-  `__nonos_syscall` (`src/nonos/sys.c`), which answers each from NONOS calls
+  `__nonos_syscall` (`userland/nonos_musl/overlay/src/nonos/sys.c`), which answers each from NONOS calls
   and services, or refuses it with a fixed errno. The numbers are an
   internal seam only; no program sees them.
-- statx (`src/nonos/statx.c`) answers from the same lookup as fstatat.
+- statx (`userland/nonos_musl/overlay/src/nonos/statx.c`) answers from the same lookup as fstatat.
   Its mask names type, mode, links, owner, inode, size and blocks, and the
   access and modification times of a regular file only: the store keeps no
   change or birth time, so neither is in the mask.
@@ -27,7 +27,7 @@ the code of - musl asks for Linux-numbered system calls through
   architecture: thread creation over MkThreadSpawn, thread exit doing what
   CLONE_CHILD_CLEARTID does, the thread pointer over MkSetTls (the FS base on
   x86_64, TPIDR_EL0 on aarch64), cancellation points. The one trap into the
-  kernel (`__nonos_trap`, `src/nonos/nonos.h`) uses the registers the std
+  kernel (`__nonos_trap`, `userland/nonos_musl/overlay/src/nonos/nonos.h`) uses the registers the std
   layer trap uses: `syscall` with rax and rdi..r9, or `svc #0` with x8 and
   x0..x5. aarch64 has none of the legacy calls of Linux (open, stat, poll, ...),
   which musl never makes there, so their cases are built only where defined.
@@ -240,7 +240,7 @@ the LIST of - vfs_pool carries at most 64 KiB and leaves out what does not fit,
   reads it afresh, so later changes show, as on Linux; lseek to a position
   getdents gave in d_off (seekdir) goes back there; any other is EINVAL.
 - open with O_PATH keeps only O_DIRECTORY, O_NOFOLLOW and O_CLOEXEC, as Linux does, and
-  is a read-only open of what the path names (`src/nonos/fd.c`, do_open): it serves fstat,
+  is a read-only open of what the path names (`userland/nonos_musl/overlay/src/nonos/fd.c`, do_open): it serves fstat,
   fchdir and the *at calls, as the Zig std uses it for each directory it does not list;
   unlike Linux, a read or getdents on it is not refused.
 - poll and select wait on pipes, socketpairs and files exactly, waking the

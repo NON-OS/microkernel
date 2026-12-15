@@ -10,6 +10,6 @@ It is a host test crate inside [capsule_net_sockets](../../README.md), kept
 apart so it builds without the target of the capsule. It mounts these files of
 the capsule:
 
-- `src/server/handlers/mixnet_frame/mod.rs`
-- `src/server/handlers/mixnet_residual/mod.rs`
-- `src/sockets/types.rs`
+- `userland/capsule_net_sockets/src/server/handlers/mixnet_frame/mod.rs`
+- `userland/capsule_net_sockets/src/server/handlers/mixnet_residual/mod.rs`
+- `userland/capsule_net_sockets/src/sockets/types.rs`

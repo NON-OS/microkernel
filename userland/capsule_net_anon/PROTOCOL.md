@@ -7,7 +7,7 @@ Sources read:
 
 - `gitlab.torproject.org/tpo/core/tor` at tag `tor-0.4.8.11`, for the link,
   circuit, relay and directory code.
-- Tor `src/app/config/auth_dirs.inc` (main, 2026-11-27), for the directory
+- Tor src/app/config/auth_dirs.inc (main, 2026-11-27), for the directory
   authorities.
 - Tor rend-spec-v3, section 6, for the onion service address
   (`HS_SERVICE_ADDR_SUFFIX` and `HS_SERVICE_ADDR_CHECKSUM_PREFIX`).
@@ -23,11 +23,11 @@ more.
 
 | Surface | Where it is in Tor |
 |---|---|
-| Consensus document parsing | `src/feature/dirparse/ns_parse.c` |
-| Document signature rules | `src/feature/dirparse/sigcommon.c` |
-| Authority certificate parsing | `src/feature/dirparse/authcert_parse.c` |
-| Link handshake | `src/core/or/connection_or.c` |
-| Flow control | `src/core/or/sendme.c` |
+| Consensus document parsing | src/feature/dirparse/ns_parse.c |
+| Document signature rules | src/feature/dirparse/sigcommon.c |
+| Authority certificate parsing | src/feature/dirparse/authcert_parse.c |
+| Link handshake | src/core/or/connection_or.c |
+| Flow control | src/core/or/sendme.c |
 | ntor handshake | `PROTOID` is `ntor-curve25519-sha256-1` |
 | Cell commands | `or.h`: CREATE2 10, CREATED2 11, RELAY 3, RELAY_EARLY 9, VERSIONS 7, NETINFO 8, CERTS 129 |
 | Relay commands | `or.h`: BEGIN 1, DATA 2, END 3, CONNECTED 4, SENDME 5, EXTEND2 14, EXTENDED2 15 |
@@ -116,8 +116,8 @@ Onion services, client side: The v3 onion services of Tor at `.onion` addresses,
 with the checksum prefix `.onion checksum` (rend-spec-v3, section 6). The
 address is held to the known answer of Tor (`test_build_address`: RFC the first key of 8032). The time periods and shared random choice, key blinding and the
 subcredential, the HSDir ring, hs-ntor, INTRODUCE1, and the SHA3-256 and
-AES-256 virtual hop are held to the known answers in `src/test/test_hs_common.c`
-and `src/test/hs_ntor_ref.py` in the tree of Tor (tor-0.4.9.17). They were first
+AES-256 virtual hop are held to the known answers in src/test/test_hs_common.c
+and src/test/hs_ntor_ref.py in the tree of Tor (tor-0.4.9.17). They were first
 taken from the tree of the Anyone fork; compared on 2026-11-27, `hs_ntor_ref.py`,
 `ntor_ref.py`, `test_hs_ntor.c` and `hs_pow.c` are byte for byte the same in
 both, `test_hs_common.c` differs only in the address checksum and suffix and
@@ -131,16 +131,16 @@ in the fork:
 
 | File | SHA-256 |
 |---|---|
-| `src/test/ntor_ref.py` | `bfe5b040ec541019f73f5a9a117602f1e324bf4f51c318dea2423186984377fb` |
-| `src/test/hs_ntor_ref.py` | `8cf9efad2e597be3e744947d2462a9e0ab79e4a8ab4841fc297bad983695025b` |
-| `src/test/test_hs_ntor.c` | `8aa2ad8db36d92785a851b08563c916e6bb823e913445f634c6ca6362f8e4990` |
-| `src/feature/hs/hs_pow.c` | `5466e3a22aaed5b4129eef76d068056132f388f25eba602b5c2ef107ef7f34ad` |
+| src/test/ntor_ref.py | `bfe5b040ec541019f73f5a9a117602f1e324bf4f51c318dea2423186984377fb` |
+| src/test/hs_ntor_ref.py | `8cf9efad2e597be3e744947d2462a9e0ab79e4a8ab4841fc297bad983695025b` |
+| src/test/test_hs_ntor.c | `8aa2ad8db36d92785a851b08563c916e6bb823e913445f634c6ca6362f8e4990` |
+| src/feature/hs/hs_pow.c | `5466e3a22aaed5b4129eef76d068056132f388f25eba602b5c2ef107ef7f34ad` |
 
 Client authorization follows `hs_descriptor.c` and its `.auth_private`
 key format. Proof of work (proposal 327) follows `hs_pow.c` and
 `hs_client.c`. Its HashX and Equi-X in `userland/nonos_equix` are held to the
 `src/ext/equix` build in the tree of Tor (tor-0.4.9.17), and its extension field to
-`src/test/test_hs_pow.c`. The solver is interpreted only. Not yet seen
+src/test/test_hs_pow.c. The solver is interpreted only. Not yet seen
 against the live network.
 
 The link is TLS 1.3 from nonos_tls. A relay that refuses it with

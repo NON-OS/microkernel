@@ -50,7 +50,7 @@ returns zero when `out` is too short.
 
 `capsule_audio` (the server), `capsule_audio_player`, and
 `capsule_desktop_shell`, whose UI sounds are tone requests
-(`src/sound/play.rs`). `userland/audio_proto_proofs` checks the header and
+(`userland/capsule_desktop_shell/src/sound/play.rs`). `userland/audio_proto_proofs` checks the header and
 tone layout against the offsets the server reads, and the refusal and
 stream-owner rules. The audio path is described in
 [Audio and media](../../docs/using/audio.md).

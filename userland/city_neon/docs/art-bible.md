@@ -18,7 +18,7 @@ or film. Where this page and a picture disagree, the picture is wrong.
 ## 2. Palette
 
 All colours come from these ramps, darkest first. Code names them in
-`src/palette.rs`; nothing else writes a colour literal.
+`userland/city_neon/src/palette.rs`; nothing else writes a colour literal.
 
 ### Base: the night (deep blue-black)
 

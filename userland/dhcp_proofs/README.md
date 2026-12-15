@@ -1,8 +1,8 @@
 # dhcp_proofs
 
 Host-runnable proofs for `net.dhcp.client` request header decode. The crate includes
-the `src/protocol/` of the capsule, `src/server/parse_req.rs` (`parse` and
-`refused`) and `src/server/respond.rs` by `#[path]` and runs it over a stand-in
+the `src/protocol/` of the capsule, `userland/capsule_net_dhcp/src/server/parse_req.rs` (`parse` and
+`refused`) and `userland/capsule_net_dhcp/src/server/respond.rs` by `#[path]` and runs it over a stand-in
 `nonos_libc` (`net_proofs/shim`) that keeps each reply, so what is tested is
 the code that ships.
 

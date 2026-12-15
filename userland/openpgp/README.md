@@ -48,7 +48,7 @@ refused. The RSA and Ed25519 math is not here.
 
 `capsule_linux` (`src/linux/install/deb/`, `pacman/` and `pgp/`). Its
 `Verifier` sends RSA to the crypto service and runs Ed25519 through
-`nonos_ed25519` (`src/linux/install/pgp/verifier.rs`). `capsule_linux_proofs`
+`nonos_ed25519` (`userland/capsule_linux/src/linux/install/pgp/verifier.rs`). `capsule_linux_proofs`
 tests the Debian chain, the Kali anchor and pacman RSA signatures through it.
 
 ## Tests

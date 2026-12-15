@@ -30,7 +30,7 @@ No sockets, no timeouts, no DNS and no IPv6. It does not scan in parallel.
 ## Users
 
 No crate in this tree depends on it. `recon` is a priced tool id in
-`nonos_nox_license` (`src/price.rs`), but no capsule here implements `Probe`
+`nonos_nox_license` (`userland/nonos_nox_license/src/price.rs`), but no capsule here implements `Probe`
 or calls `scan`.
 
 ## Tests

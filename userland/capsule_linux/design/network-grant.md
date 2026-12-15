@@ -119,7 +119,7 @@ generation read before and after its facts (`decide.rs`).
     (`src/syscall/microkernel/local_image/digest.rs`, `in_chunks`) and records
     what the verify gives back (`local_verify.rs:52`), which for a local
     trailer is the first 32 bytes of its context, the digest itself
-    (`security/local_build/sign.rs:69-70`, `trailer.rs:37`), and for a vendor
+    (`src/security/local_build/sign.rs:71-72`, `trailer.rs:37`), and for a vendor
     or developer path the digest (`capsule_attest/path.rs:51,76`). Held by
     `kernel_proofs` `measured_plain_tests` and `crypto_proofs`
     `the_context_begins_with_the_digest_unchanged`.
@@ -127,8 +127,8 @@ generation read before and after its facts (`decide.rs`).
     the policy does.
 - **By box** (`GRANT_BOX`, no body). Granted when the argv of the supervisor,
   read from the kernel, is a Terminal run whose `--box` names `net:`
-  destinations (the rule that was `src/userspace/tool_capsules/net_box.rs`,
-  moved out of ring 0 into the crate). The person typed that box; the
+  destinations (`userland/linux_net_grant/src/names_destinations.rs`, the rule the kernel
+  once held, moved out of ring 0 into a crate). The person typed that box; the
   Terminal could not have spawned a run with that argv otherwise. The grant
   carries the destinations of the box, parsed by the parser of the personality
   (`boxed/dests.rs`, mounted) into the canonical list

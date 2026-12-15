@@ -107,7 +107,7 @@ controller in turn until one plays:
    low and seen low, held 1 ms, high and seen high, 2 ms for the codecs, then
    STATESTS (`src/controller/reset.rs`). Apollo Lake DMA latency and the
    multi-link clock of Skylake-family parts are set as Linux sets them
-   (`src/controller/intel.rs`).
+   (`src/controller/intel/latency.rs`, `src/controller/intel/link_clock.rs`).
 3. Turn bus mastering on (read-modify-write), then start the rings at the
    largest size the controller offers; a CORB read pointer reset that is not
    acknowledged is carried on from, as in Linux.

@@ -33,7 +33,7 @@ Debug backs the `mk_debug` trace lines in `src/server/trace.rs`. Crypto was held
 
 - Service endpoint `service:4908:net.socks5`, reply endpoint
   `reply:4909:endpoint.net.socks5.reply`, handle `net.socks5`.
-- Each request starts with a marker byte (`src/server/request.rs`): 0 stream bytes, 1 reset,
+- Each request starts with a marker byte (`src/server/request/marks.rs`): 0 stream bytes, 1 reset,
   2 numbered stream bytes (u32 little endian sequence, then bytes), 3 reset of a named stream
   (u32 stream), 4 numbered bytes on a named stream (u32 stream, u32 sequence, then bytes). A
   stream is never named 0; frames 0 to 2 are stream 0. An empty stream request polls for data
@@ -64,7 +64,7 @@ Debug backs the `mk_debug` trace lines in `src/server/trace.rs`. Crypto was held
 ## State and privacy
 
 All state is in capsule memory (`src/server/state.rs`); nothing is persisted. The exit is
-chosen in `src/nym/exit.rs`: a configured exit wins, otherwise one from `net.nym` directory
+chosen in `src/nym/exit/chosen.rs`: a configured exit wins, otherwise one from `net.nym` directory
 (`OP_GET_EXIT`, `src/nym/discover.rs`), otherwise the four compiled-in addresses in
 `src/nym/bootstrap.rs`. An exit with an all-zero key or identity is rejected. An exit that has
 delivered nothing within `SILENCE_MS = 12_000` of its first send is rotated
@@ -85,7 +85,7 @@ The serial log is readable by whoever holds the machine.
 
 ## Not done yet
 
-- `set_exit` in `src/nym/exit.rs` has no caller, so there is no path to configure an exit by
+- `set_exit` was removed (`src/nym/exit/chosen.rs` has no setter), so there is no path to configure an exit by
   hand; selection always falls to the directory or the bootstrap list.
 - Only the no-auth method and CONNECT are handled; `src/wire/mod.rs` states BIND and UDP
   ASSOCIATE are out of scope, and other commands get `REP_CMD_UNSUPP`.

@@ -30,7 +30,7 @@ domain is `com.example`.
 
 It serves no IPC requests of its own. `src/qrgen/code.rs` encodes `PAYLOAD` once, when the app
 is built, into a `Matrix` of dark and light modules. `src/qrgen/draw.rs` picks the largest integer
-module scale that fits the window with a four module quiet zone (`src/qrgen/theme.rs`) and centres
+module scale that fits the window with a four module quiet zone (`QUIET` in the same file) and centres
 it. `src/qrgen/paint.rs` draws the title, the payload text, the code, and "encode failed" if
 encoding returned an error. `src/qrgen/event.rs` handles only Esc, which closes the window.
 

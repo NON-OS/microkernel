@@ -101,7 +101,7 @@ socket only when Direct is the default network of the system, and no connection
 with the reason when the chosen network is not running. `ping` and `nslookup`
 cannot cross an anonymity network and refuse unless Direct is chosen. `pull`
 goes directly on Direct and through `net.anon` on any other default, as an
-the download of install does (`nox/pull/route.rs`); with `net.anon` not running it
+the download of install does (`src/command/builtin/nox/pull/route.rs`); with `net.anon` not running it
 refuses and never falls back to Direct.
 `push` resolves through `net.dns` and connects over `net.tcp` directly, and so
 runs only when Direct is chosen.

@@ -8,7 +8,7 @@ proven is proven on the host, against the real source:
  -Zbuild-std-features=compiler-builtins-mem)`, no warnings.
 - Proofs: `(cd userland/rtl8822ce_proofs && cargo test)`. The crate mounts
   the modules of this driver by `#[path]` over a modelled register file
-  (`src/model.rs`) and checks each against rtw88: the ids and discovery,
+  (`userland/rtl8822ce_proofs/src/model.rs`) and checks each against rtw88: the ids and discovery,
   whole tagged log lines, the power tables, efuse unpacking and its bounds,
   the efuse facts, the firmware image and header, the FIFO page layout and
   MAC table, the PCIe quirks, RF access on both paths, the PHY tables and

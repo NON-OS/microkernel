@@ -12,7 +12,7 @@
   failure, the drawn address bits, a stage mapping) and names the test
   that then fails; all 46 are killed.
 - Kernel side: `userland/kernel_proofs` holds the inventory ids and the
-  the scope row of the broker to `src/ids.rs`, the RTL8852CE to "no driver", the
+  the scope row of the broker to `userland/capsule_driver_rtl8852be/src/ids.rs`, the RTL8852CE to "no driver", the
   card name in the NICS table and its spawn.
 - The sha256 pin of the firmware: `scripts/baselines/upstream.sha256`.
 
