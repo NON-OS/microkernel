@@ -37,5 +37,6 @@ mod typed_tests;
 mod unimported_tests;
 mod unread_port_tests;
 mod unsent_tests;
+mod waited_tests;
 mod wanted_tests;
 mod wrapped_tests;
