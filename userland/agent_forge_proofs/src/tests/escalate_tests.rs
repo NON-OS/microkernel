@@ -19,7 +19,7 @@
 //! failed. A coder told that its failure is the one before is stuck too, and
 //! is asked of the larger coder as well.
 
-use agent_forge::forge::{RETOLD, SAME};
+use agent_forge::forge::{RETOLD, SAME, STILL};
 use agent_graph::Unit;
 
 use crate::project::{config, run, script, BAD, GOOD};
@@ -82,4 +82,24 @@ fn a_coder_told_a_note_again_asks_the_larger_coder() {
     let want = format!("{RETOLD} `src/add.sh is run by a strict POSIX sh, which does not take all of it` as well, and its change did not act on it.");
     assert!(up.contains(&want) && !up.contains(SAME), "{up}");
     assert!(!engine.shown("coder")[1].contains(RETOLD), "a first note is no repeat");
+}
+
+#[test]
+fn a_task_once_stuck_stays_with_the_larger_coder() {
+    let mut cfg = config(false);
+    cfg.coder_up = Some("coder-up".into());
+    cfg.limit.set(Unit::Attempts, 5);
+    let minus = "FILE: src/add.sh\n```\necho -e $(($1 - $2))\n```\n";
+    let times = "FILE: src/add.sh\n```\necho -e $(($1 * $2))\n```\n";
+    let less = "FILE: src/add.sh\n```\necho $(($1 + $2 - 1))\n```\n";
+    let mut engine = script(&[minus, times])
+        .answer("coder-up", BAD)
+        .answer("coder-up", less)
+        .answer("coder-up", GOOD);
+    let (outcome, _dir) = run(&mut engine, &cfg);
+    assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
+    assert_eq!(coders(&engine), ["coder", "coder", "coder-up", "coder-up", "coder-up"]);
+    let up = engine.shown("coder-up");
+    assert!(up[1].contains(STILL) && up[2].contains(STILL), "{}", up[1]);
+    assert!(!up[0].contains(STILL), "told it was stuck itself: {}", up[0]);
 }

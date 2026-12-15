@@ -18,7 +18,7 @@
 //! a first attempt, a note not told before or an attempt with no note
 //! says nothing of it.
 
-use agent_forge::forge::{red, Applied, RETOLD};
+use agent_forge::forge::{red, Applied, RETOLD, SAME, STILL};
 use agent_forge::tree::Change;
 
 /// A class with a method written twice, which draws a note on its own.
@@ -59,4 +59,23 @@ fn a_first_attempt_or_a_new_note_says_nothing_of_it() {
     ] {
         assert!(!told(text, before).contains(RETOLD), "{text}\n{before:?}");
     }
+}
+
+#[test]
+fn an_attempt_after_a_stuck_one_is_told_so_once() {
+    let fine = "class A:\n    def x(self):\n        pass\n";
+    for before in [format!("x\n{STILL}\n"), format!("{SAME}: y"), format!("{RETOLD} `z`")] {
+        let said = told(fine, Some(&before));
+        assert!(said.ends_with(&format!("\n{STILL}\n")), "{before}\n{said}");
+        assert_eq!(said.matches(STILL).count(), 1, "{said}");
+    }
+    let report = "E  ValueError: no sum\n";
+    let after = Some(fine.as_bytes().to_vec());
+    let change = Change { path: "src/a.py".into(), before: None, after };
+    let before = format!("{report}\n{STILL}\n");
+    let said = red(&[change], &Applied::default(), "", report, Some(&before));
+    assert!(said.contains(SAME) && !said.contains(STILL), "{said}");
+    let retold = told(TWICE, Some(&format!("{NOTE}\n{STILL}\n")));
+    assert!(retold.contains(RETOLD) && !retold.contains(STILL), "{retold}");
+    assert!(!told(fine, Some("nothing stuck")).contains(STILL));
 }
