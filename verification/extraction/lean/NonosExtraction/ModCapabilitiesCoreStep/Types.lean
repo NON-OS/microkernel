@@ -67,21 +67,21 @@ structure capabilities.core.types.Table where
   links : alloc.vec.Vec capabilities.core.links.Link
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::Queue]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 80:0-83:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 91:0-94:1
     Visibility: public -/
 structure capabilities.core.ipc.types.Queue where
   head : Option Std.U32
   tail : Option Std.U32
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::Msg]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 47:0-50:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 46:0-49:1
     Visibility: public -/
 structure capabilities.core.ipc.types.Msg where
   words : Array Std.U64 8#usize
   len : Std.U8
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::Delivered]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 70:0-74:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 81:0-85:1
     Visibility: public -/
 structure capabilities.core.ipc.types.Delivered where
   «from» : Std.U32
@@ -89,7 +89,7 @@ structure capabilities.core.ipc.types.Delivered where
   msg : capabilities.core.ipc.types.Msg
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::TState]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 59:0-65:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 58:0-76:1
     Visibility: public -/
 @[discriminant isize]
 inductive capabilities.core.ipc.types.TState where
@@ -109,7 +109,7 @@ inductive capabilities.core.ipc.types.TState where
 | ReplyWait : Std.U32 → capabilities.core.ipc.types.TState
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::Ipc]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 90:0-97:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 101:0-108:1
     Visibility: public -/
 structure capabilities.core.ipc.types.Ipc where
   th : alloc.vec.Vec capabilities.core.ipc.types.TState
@@ -120,7 +120,7 @@ structure capabilities.core.ipc.types.Ipc where
   reply_to : alloc.vec.Vec (Option Std.U32)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::IpcError]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 149:0-164:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 148:0-163:1
     Visibility: public -/
 @[discriminant isize]
 inductive capabilities.core.ipc.types.IpcError where
@@ -143,7 +143,7 @@ structure capabilities.core.ipc.notify.Notes where
   word : alloc.vec.Vec Std.U64
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::Sent]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 168:0-171:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 167:0-170:1
     Visibility: public -/
 @[discriminant isize]
 inductive capabilities.core.ipc.types.Sent where
@@ -151,7 +151,7 @@ inductive capabilities.core.ipc.types.Sent where
 | Blocked : capabilities.core.ipc.types.Sent
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::Received]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 175:0-178:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 174:0-177:1
     Visibility: public -/
 @[discriminant isize]
 inductive capabilities.core.ipc.types.Received where

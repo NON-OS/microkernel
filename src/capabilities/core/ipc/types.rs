@@ -16,7 +16,6 @@
 
 //! Threads' IPC state, messages and the endpoint rights.
 
-use alloc::vec;
 use alloc::vec::Vec;
 
 use super::super::types::{Handle, Pid};
@@ -58,10 +57,22 @@ impl Msg {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TState {
     Running,
-    SendBlocked { ep: u64, h: Handle, badge: u64, msg: Msg, call: bool },
+    SendBlocked {
+        ep: u64,
+        h: Handle,
+        badge: u64,
+        msg: Msg,
+        call: bool,
+    },
     /// `land` is the slot a capability sent with Grant lands in, 0 for none.
-    RecvBlocked { ep: u64, h: Handle, land: Handle },
-    ReplyWait { server: Pid },
+    RecvBlocked {
+        ep: u64,
+        h: Handle,
+        land: Handle,
+    },
+    ReplyWait {
+        server: Pid,
+    },
 }
 
 /// What a receiver is handed: the badge and the message. `from` is the
@@ -97,18 +108,6 @@ pub struct Ipc {
 }
 
 impl Ipc {
-    /// `pids` threads, all running, and `endpoints` endpoints, none waited on.
-    pub fn new(pids: usize, endpoints: usize) -> Ipc {
-        Ipc {
-            th: vec![TState::Running; pids],
-            space: (0..pids as Pid).collect(),
-            next: vec![None; pids],
-            queues: vec![Queue { head: None, tail: None }; endpoints],
-            inbox: vec![None; pids],
-            reply_to: vec![None; pids],
-        }
-    }
-
     /// Room for pid `p`: every per-pid table grows to hold it, the new
     /// pids running with nothing delivered.
     pub fn reach(&mut self, p: Pid) {
