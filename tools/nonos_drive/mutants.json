@@ -18,5 +18,13 @@
  {"name": "filmed-at-1080", "file": "tools/nonos_drive/record.py", "old": "\"-video_size\", size,", "new": "\"-video_size\", screen.DEFAULT,"},
  {"name": "xvfb-at-1080", "file": "tools/nonos_drive/record.py", "old": "f\"{size}x24\"", "new": "f\"{screen.DEFAULT}x24\""},
  {"name": "filled-at-1080", "file": "tools/nonos_drive/record.py", "old": "fill.Filler(display, width, height)", "new": "fill.Filler(display, 1920, 1080)"},
- {"name": "ffmpeg-not-told-the-size", "file": "tools/nonos_drive/record.py", "old": "open(Path(workdir) / \"ffmpeg.log\", \"w\"), size=size)", "new": "open(Path(workdir) / \"ffmpeg.log\", \"w\"))"}
+ {"name": "ffmpeg-not-told-the-size", "file": "tools/nonos_drive/record.py", "old": "open(Path(workdir) / \"ffmpeg.log\", \"w\"), size=size)", "new": "open(Path(workdir) / \"ffmpeg.log\", \"w\"))"},
+ {"name": "glide-at-one-speed", "file": "tools/nonos_drive/glide.py", "old": "        t = ease(i / n)", "new": "        t = i / n"},
+ {"name": "glide-straight", "file": "tools/nonos_drive/glide.py", "old": "BEND = 0.08", "new": "BEND = 0.0"},
+ {"name": "glide-time-fixed", "file": "tools/nonos_drive/glide.py", "old": "int(ms) if ms else duration(start, end)", "new": "int(ms) if ms else SHORTEST_MS"},
+ {"name": "glide-no-floor", "file": "tools/nonos_drive/glide.py", "old": "return max(SHORTEST_MS, ", "new": "return max(0, "},
+ {"name": "glide-place-forgotten", "file": "tools/nonos_drive/glide.py", "old": "    q.pointer = (end, grid)\n", "new": "    pass\n"},
+ {"name": "glide-across-grids", "file": "tools/nonos_drive/glide.py", "old": "and was == grid:", "new": "and True:"},
+ {"name": "glide-bad-point-taken", "file": "tools/nonos_drive/glide.py", "old": "if len(numbers) not in (2, 4) or (ms and not smooth):", "new": "if False:"},
+ {"name": "glide-jumps", "file": "tools/nonos_drive/glide.py", "old": "    if smooth and start is not None", "new": "    if False and start is not None"}
 ]
