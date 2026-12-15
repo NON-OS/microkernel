@@ -26,6 +26,8 @@
 //! named, with the condition that chose it. The files of the coder are
 //! read as text, never run.
 
+mod looped;
+
 use super::unsent::handler;
 use crate::tree::Change;
 
@@ -38,6 +40,7 @@ pub fn coded(changes: &[Change], report: &str) -> String {
         return out;
     };
     let wanted = format!("do_{method}");
+    let at = looped::looped(report);
     for c in changes.iter().filter(|c| c.path.ends_with(".py") && !c.path.starts_with("tests/")) {
         let Some(text) = c.after.as_deref().map(String::from_utf8_lossy) else { continue };
         let lines: Vec<&str> = text.lines().collect();
@@ -59,7 +62,7 @@ pub fn coded(changes: &[Change], report: &str) -> String {
             };
             out.push_str(&format!(
                 "\nThe test wanted {want} for {method} {route} and was answered {got}. In {}, \
-                 line {}, in {wanted}, `{code}` sends {got}{advice}.\n",
+                 line {}, in {wanted}, `{code}` sends {got}{advice}.{at}\n",
                 c.path,
                 k + 1
             ));
