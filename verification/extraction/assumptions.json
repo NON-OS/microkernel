@@ -40129,6 +40129,32 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SpaceMember.boot_abs",
+  "file": "NonosExtraction/BootOpenRefinement.lean",
+  "area": "Boot",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.boot_reachable",
+  "file": "NonosExtraction/BootOpenRefinement.lean",
+  "area": "Boot",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SpaceMember.chosen_join_confined",
   "file": "NonosExtraction/JoinLeaveConfineRefinement.lean",
   "area": "Join",
@@ -40291,6 +40317,19 @@
   "tier": "extracted",
   "axioms": [
    "propext"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.empty_clone",
+  "file": "NonosExtraction/OpenEffectRefinement.lean",
+  "area": "Open",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
   ],
   "externals": [],
   "bv_decide": []
@@ -40632,6 +40671,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SpaceMember.open_effect",
+  "file": "NonosExtraction/OpenEffectRefinement.lean",
+  "area": "Open",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SpaceMember.open_len",
   "file": "NonosExtraction/LenRunRefinement.lean",
   "area": "Len",
@@ -40918,6 +40970,19 @@
   "theorem": "NonosExtraction.SpaceMember.spaceIdle_of_member",
   "file": "NonosExtraction/SpaceMemberRefinement.lean",
   "area": "Space",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.table_new_spec",
+  "file": "NonosExtraction/OpenEffectRefinement.lean",
+  "area": "Open",
   "tier": "extracted",
   "axioms": [
    "propext",

@@ -501,12 +501,13 @@ inductive Step (P : Plat) : St → St → Prop
       l ≤ s.sched.maxLvl c →
       Step P s (setPrioPost s k.obj l)
 
-/-- Boot: init (pid 1) with the ceiling as its mask and an empty table. -/
+/-- Boot: init (pid 1) with the ceiling as its mask and an empty table. The
+    clock starts at 1, as the kernel clock does (`Held::new`). -/
 def init (P : Plat) : St where
   procs := fun p => if p = 1 then some { mask := P.ceiling, table := fun _ => none } else none
   created := fun _ => none
   procObj := fun _ => none
-  clock := 0
+  clock := 1
   ipc := Ipc.empty
   mem := Mem.empty
   sched := { maxLvl := fun p => if p = 1 then P.topLvl else 0, lvl := fun _ => 0 }

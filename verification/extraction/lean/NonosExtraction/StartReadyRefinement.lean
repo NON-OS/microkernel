@@ -40,10 +40,10 @@ theorem good_nil (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (t : Ta
   · show t.val.length ≤ 2 ^ 32; rw [h]; simp
   · intro y k e; rw [hc] at e; cases e
 
-/-- The tables and the per-thread IPC vectors of `Held::new` are empty, and
-no queue of its endpoints holds a thread. -/
+/-- The clock of `Held::new` is 1, its tables and per-thread IPC vectors
+are empty, and no queue of its endpoints holds a thread. -/
 theorem new_shape (e n : Std.Usize) (h64 : System.Platform.numBits = 64) :
-    capabilities.core.life.Held.new e n ⦃ h => (tabs h).val = [] ∧ h.ipc.th.val = [] ∧
+    capabilities.core.life.Held.new e n ⦃ h => h.clock = 1#u64 ∧ (tabs h).val = [] ∧ h.ipc.th.val = [] ∧
       h.ipc.space.val = [] ∧ h.ipc.next.val = [] ∧ h.ipc.inbox.val = [] ∧
       h.ipc.reply_to.val = [] ∧ ∀ q ∈ h.ipc.queues.val, q.head = none ∧ q.tail = none ⦄ := by
   unfold capabilities.core.life.Held.new capabilities.core.ipc.fresh.Ipc.new
@@ -73,7 +73,7 @@ theorem new_start (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (e n :
       Ready P kd (Formal.Cap.init P) (tabs h) h.ipc ∧
       MakeReady h (Formal.Cap.init P) (Preset e n) ⦄ := by
   obtain ⟨h, eh, hr⟩ := WP.spec_imp_exists (new_ready P e n h64)
-  obtain ⟨h', eh', ht, hth, hsp, hnx, hib, hrt, hq⟩ := WP.spec_imp_exists (new_shape e n h64)
+  obtain ⟨h', eh', -, ht, hth, hsp, hnx, hib, hrt, hq⟩ := WP.spec_imp_exists (new_shape e n h64)
   rw [eh] at eh' ⊢; cases eh'
   simp only [WP.spec_ok]
   refine ⟨⟨good_nil P kd _ ht, ?_, ?_, ?_, ?_, ?_, ?_⟩, hr⟩
