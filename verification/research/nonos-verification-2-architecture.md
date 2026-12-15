@@ -1,4 +1,4 @@
-# The Verification Architecture
+# The verification architecture
 
 The layers below are ordered by the strength of the proof-to-code link, weakest
 first. Each is re-checked on every push.
@@ -33,7 +33,7 @@ semantics that the bit-level implementation satisfies the Lean specification
 **Layer 2c (mechanical extraction).** Real functions lowered from compiler MIR
 into Lean and proven there (§5), the tightest link.
 
-# The Lean Specification Corpus
+# The Lean specification corpus
 
 The corpus expresses each trusted-path invariant as an admissible theorem
 (Definition 1). A representative selection is stated formally; each is a theorem

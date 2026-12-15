@@ -155,7 +155,7 @@ bytecode under the same solver command:
 | `control_split_work_bound` | the work part is at most 1.4 wei over half the fee (it reaches 1.5, as at amount 30) | `[FAIL]` with a counterexample |
 | `control_slash_two_strict` | the share of the survivor is strictly under the reserve | not proved: `[FAIL]` or `[TIMEOUT]` |
 
-On the slash harness the integer solver proves a true claim but builds no
+On the slash harness, the integer solver proves a true claim but builds no
 model for a false one: it answers unknown, which halmos prints as a
 timeout. So the second control shows the claim is not proved, and gives
 no counterexample.

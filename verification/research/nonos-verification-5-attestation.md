@@ -1,4 +1,4 @@
-# The Transparent STARK Attestation Gate
+# The transparent STARK attestation gate
 
 Admission to execution is governed by a proof, not by provenance. Each capsule
 carries a transparent, post-quantum STARK establishing membership of its
@@ -54,7 +54,7 @@ trailer the gate accepts, except with negligible probability. The gate accepts
 only the conjunction of the root, context and enrollment checks
 (`stark_attestation.rs`, Verus-checked).
 
-# The Axiom Policy and the Proof-Corpus Commitment
+# The axiom policy and the proof-corpus commitment
 
 Admissibility (Definition 1) is enforced by `AxiomProfile.lean`, which the CI
 Lean job runs as a gate. Beyond enforcement, the proven corpus is bound to a
@@ -74,7 +74,7 @@ boot proof commits to the exact set of proven properties, is specified
 separately; it is an engineering binding, not a proof of the Lean kernel itself,
 and is stated as such.
 
-# Reproducibility and the Evidence Manifest
+# Reproducibility and the evidence manifest
 
 Every claim is reproducible from a clean checkout: source hygiene, the runnable
 and Kani proofs, `lake build` and `lake env lean AxiomProfile.lean` for the Lean
@@ -97,8 +97,8 @@ about itself on every push.
 
 # Evaluation and Engineering
 
-The value of a verification effort is not only the theorems it states but the
-defects it removes and the cost at which it does so.
+The value of a verification effort lies in the theorems it states, and also in
+the defects it removes and the cost at which it does so.
 
 **Defects found.** Writing the proofs surfaced real bugs, which is the strongest
 evidence that they exercise the code rather than decorate it. The runnable path
@@ -127,7 +127,7 @@ themselves hardened to cancel superseded runs and cap their time. The
 verification is a property the repository maintains continuously, not a snapshot
 it once achieved.
 
-# Threat Model and Honest Scope
+# Threat model and honest scope
 
 The boundaries are stated plainly, because an honest scope is the point.
 
@@ -161,7 +161,7 @@ that verifies cryptographic and systems Rust. RustBelt [@jung2018rustbelt]
 establishes the soundness of the Rust type system that NØNOS relies on for its
 memory-safety baseline.
 
-# Discussion and Future Directions
+# Discussion and future directions
 
 The architecture generalizes beyond the properties currently proven. Three
 directions extend it, each strengthening a different part of the proof-to-code
@@ -178,8 +178,8 @@ validators and allocators, are the natural next targets.
 
 **Binding the corpus to the boot attestation.** The proof-corpus root of
 Definition 16 is a commitment to exactly what is proven. Feeding it as a public
-input of the boot attestation of the kernel would make the boot proof state not only
-that the image is the enrolled one but that it is the image whose properties were
+input of the boot attestation of the kernel would make the boot proof state two facts:
+that the image is the enrolled one, and that it is the image whose properties were
 machine-checked, checkable by anyone who rebuilds the repository and recomputes
 the root. This is an engineering binding across the enrollment tool, the
 kernel-side verifier, and the build, proven by a boot rather than a theorem, and

@@ -55,7 +55,7 @@ kernel functions are mechanically extracted from real MIR; **5** Verus source
 files, **65** Kani harnesses, and **32** runnable proof crates exercise the real
 code.
 
-# Motivation: Why NØNOS Exists
+# Motivation: why NØNOS exists
 
 Modern operating systems decide what to trust the wrong way. They trust code by
 where it came from: a package signed by a vendor, a binary in a root-owned
@@ -102,7 +102,7 @@ decay: they are continuously re-checked, and the numbers are a machine-verified
 artifact rather than a sentence in a slide deck. This is the "why". The rest of
 the paper is the "how".
 
-# What Is Novel
+# What is novel
 
 NØNOS does not claim to out-verify that kernel on its own terms; that is not the
 contribution. The contribution is a way of building a large, useful,
@@ -139,7 +139,7 @@ work, that would let a boot attestation commit to exactly which properties were
 machine-checked of the image being booted, checkable by anyone who rebuilds the
 repository.
 
-**Verification as a runtime discipline, not only a static one.** The proven
+**Verification as a runtime discipline as well as a static one.** The proven
 admission rules are not merely checked once at build time; a transparent,
 post-quantum attestation gate enforces them at every capsule spawn and at boot,
 so the properties proven in Lean are the same discipline the running kernel
@@ -157,7 +157,7 @@ to a real memory-safe microkernel that boots to a graphical desktop on real
 hardware, is what is meant here by revolutionary in a field where "verified" too often
 means a model no one can connect to the code.
 
-# The System Under Verification
+# The system under verification
 
 The properties in this paper are not abstract; each protects a specific mechanism
 of a running system, and the mechanisms are worth stating so the theorems have a
@@ -215,7 +215,7 @@ $\lfloor x \rfloor_P = x - (x \bmod P)$.
 The Lean development is *core-only*: it depends on no external mathematical
 library, so any conforming Lean 4 kernel checks it and no theorem can rest on an
 unintended lemma. A Lean theorem $T$ has an **axiom closure** $\mathrm{Ax}(T)$,
-the set of axioms its proof term ultimately depends on, computable by the kernel
+the set of axioms its proof term depends on, directly or through other theorems,, computable by the kernel
 itself. Write $\mathcal{S} = \{\mathsf{propext}, \mathsf{Classical.choice},
 \mathsf{Quot.sound}\}$ for the three standard axioms of the logic of Lean. A `sorry`
 anywhere in a proof introduces the distinguished axiom $\mathsf{sorryAx}$ into

@@ -1,4 +1,4 @@
-# Appendix A: Complete Specification Inventory
+# Appendix A: complete specification inventory
 
 The specification corpus is 120 modules. They are enumerated here in full,
 grouped by the subsystem they constrain, so the coverage can be audited against

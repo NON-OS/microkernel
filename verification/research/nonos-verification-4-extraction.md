@@ -1,4 +1,4 @@
-# Mechanical Extraction: From MIR to Lean
+# Mechanical extraction: from MIR to Lean
 
 The layers of §4 state and prove properties of Lean models; the remaining gap is
 the fidelity of each model to the Rust it transcribes. Layer 2c removes that

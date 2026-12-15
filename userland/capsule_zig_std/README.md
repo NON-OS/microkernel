@@ -19,7 +19,7 @@ allocator, the test I/O and environment), and prints records in the shape of the
 runner: `RUN N NAME`, then `PASS NAME`, `FAIL NAME (WHY)` or `SKIP NAME`, a `CRASH NAME` for a
 test that ended the process or was stopped, `BATCH` where a batch of about 240 s stops, and a
 final `SUMMARY total ... pass ... fail ... crash ... timeout 0 skip ...`. A name is printed with
-its spaces and colons as underscores. A test that leaks memory or logs an error fails, as it
+each space and colon replaced by `_`. A test that leaks memory or logs an error fails, as it
 does under the Zig runner.
 
 ## Capabilities

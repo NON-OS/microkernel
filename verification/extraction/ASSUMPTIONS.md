@@ -9,7 +9,7 @@ behind the corpus.
 None of these is a proof axiom. Nothing here asserts that a theorem is true. They
 are either models of code outside the kernel that Aeneas declines to translate,
 or one mechanised decision procedure. The distinction matters: a proof axiom
-would let us prove anything, while an opaque model only means a theorem says
+would make any statement provable, while an opaque model only means a theorem says
 nothing about what that model does.
 
 The core corpus under `verification/lean` carries none of this.
