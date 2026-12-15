@@ -74,10 +74,10 @@ One departure from the route page, on the bytes: step 1 must read the
 root to test it, so that one copy is made before the hold and is not
 counted against `IN_FLIGHT_MAX`. It is bounded by
 [`UNHELD_MAX`](../src/security/local_build/tool_admit.rs#L38 "UNHELD_MAX"),
-4096 bytes per call in flight, at run time by `step_one` and at build
-time by the asserts of
-[`tool.rs:37`](../src/syscall/microkernel/proc_spawn/tool.rs#L37 "ROOT_MAX")
-against both `ROOT_MAX`. The hold counts the root from step 2 on.
+a root of 4096 bytes and a name of 32, at run time by `step_one`, at build
+time by [`tool.rs:37`](../src/syscall/microkernel/proc_spawn/tool.rs#L37 "ROOT_MAX")
+and [`named.rs:42`](../src/syscall/microkernel/proc_spawn/named.rs#L42 "UNHELD_MAX").
+The hold counts the root from step 2 on.
 
 ## A full table
 

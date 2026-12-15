@@ -62,8 +62,8 @@ same kind brings it under the bound.
    that writes that root changes the inputs of the same run only; the next
    run is unpacked afresh. One shared writable root departs from condition
    9 of the [root](0006-clang-lld-image-bound-root.md) page, justified only
-   because every child in it is a kernel-carried tool image; `hello.elf`,
-   user code, gets the disjoint root `child/run.0`.
+   because every child in it is a kernel-carried tool image, as the kernel
+   [keeps](0006-clang-lld-image-bound-go-runner-starts.md); `hello.elf` gets `child/run.0`.
 4. **The tool images never come from the store.** The go tool finds a
    tool by its path, `GOROOT/pkg/tool/nonos_ARCH/<name>.elf`. In a tool
    run the Go port starts a path under that directory from the image of
