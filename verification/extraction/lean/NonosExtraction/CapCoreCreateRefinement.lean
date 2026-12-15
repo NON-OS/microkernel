@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**Object creation refines `Formal.Cap.Step.create`**, on the extracted code
+Object creation refines `Formal.Cap.Step.create`, on the extracted code
 of `src/capabilities/core/create.rs`: a create that answers `Ok` writes the
 root capability to the new object into an empty slot the caller mask
 admits, as `createPost` does; one that answers `Err` changes nothing. The
@@ -61,7 +61,7 @@ theorem inv_put_root {t : Tables} (I : CoreInv t) {d : SlotRef} {X : Cap}
       · exact hz
   · rw [addrB_putV]; rw [okB_putV] at hy; exact I.cover y hy
 
-/-- **Creation keeps a state `Good`** when the platform names the new
+/-- Creation keeps a state `Good` when the platform names the new
     the class of the object. -/
 theorem create_good (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (t : Tables)
     (clock : Std.U64) (c dst : Std.U32) (o : Std.U64) (kind cls : Std.U8) (rights : Std.U16)

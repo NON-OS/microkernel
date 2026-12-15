@@ -66,8 +66,8 @@ theorem putV_twice {t : Tables} {x : SlotRef} {k : Cap} (hc : cell t x ≠ none)
     rw [putV_none hc, okB_setSlot, okB_unlinkV]; exact hok
   rw [putV_new hx' hok', putV_some_occ hc, putV_none hc, setSlot_setSlot]
 
-/-- **Filling an empty slot with a capability that has no parent keeps the
-    index well-formed**: `link` leaves the index as it was. -/
+/-- Filling an empty slot with a capability that has no parent keeps the
+    index well-formed: `link` leaves the index as it was. -/
 theorem idxOk_put_root {t : Tables} (O : IdxOk t) {x : SlotRef} {k : Cap}
     (hx : cell t x = none) (hok : okB t x.pid x.handle = true) (hxa : addrB t x = true)
     (hk : k.parent = none) : IdxOk (putV t x (some k)) := by
@@ -97,7 +97,7 @@ theorem idxOk_put_root {t : Tables} (O : IdxOk t) {x : SlotRef} {k : Cap}
   · rw [hpar] at hy; rw [hl]; exact O.free y hy
   · exact O.acyc y (descV_mono (fun a b h => by rwa [← hpar]) hy)
 
-/-- **One pass of `reparent` keeps the index well-formed.** A child `c` of
+/-- One pass of `reparent` keeps the index well-formed. A child `c` of
     `from` re-pointed to `to`: either no parent, or an addressable slot that
     is not `c` and not derived from it. -/
 theorem idxOk_reparent_pass {u : Tables} (O : IdxOk u) {fr c : SlotRef} {kc : Cap}

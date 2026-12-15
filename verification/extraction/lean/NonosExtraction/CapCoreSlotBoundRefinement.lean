@@ -42,7 +42,7 @@ theorem total_le (t : Tables) (hrow : ∀ T ∈ t.val, T.slots.length ≤ 4096) 
       rw [Nat.succ_mul]; omega
   exact this t.val hrow
 
-/-- **The walk fuel fits, for the shipped configuration.** -/
+/-- The walk fuel fits, for the shipped configuration. -/
 theorem slots_fit (t : Tables) (h64 : System.Platform.numBits = 64)
     (htab : t.length ≤ 2 ^ 32) (hrow : ∀ T ∈ t.val, T.slots.length ≤ 4096) :
     2 * total t + 2 ≤ Usize.max := by

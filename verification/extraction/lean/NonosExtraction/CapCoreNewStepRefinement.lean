@@ -86,7 +86,7 @@ theorem linkedAt_setSlot (t : Tables) (s : SlotRef) (v : Option Cap) (x p y : Sl
     linkedAt (setSlot t s v) x p y = linkedAt t x p y := by
   simp [linkedAt, lnk_setSlot]
 
-/-- **Filling an empty slot keeps the index well-formed**, when the new
+/-- Filling an empty slot keeps the index well-formed, when the new
     parent is addressable and not derived from the slot: capabilities that still name
     the slot as their parent stay in its list. -/
 theorem idxOk_put_fill {t : Tables} (O : IdxOk t) {x p : SlotRef} {k : Cap}
@@ -218,7 +218,7 @@ theorem idxOk_put_fill {t : Tables} (O : IdxOk t) {x p : SlotRef} {k : Cap}
         · exact descV_trans h2 (descV_lift hxfree hu h1)
       exact hpxu hyx
 
-/-- **Filling an empty slot nothing names as parent keeps the index well-formed.** -/
+/-- Filling an empty slot nothing names as parent keeps the index well-formed. -/
 theorem idxOk_put_new {t : Tables} (O : IdxOk t) {x p : SlotRef} {k : Cap}
     (hx : cell t x = none) (hok : okB t x.pid x.handle = true) (hxa : addrB t x = true)
     (hk : k.parent = some p) (hp : cell t p ≠ none) (hno : ∀ y, parV t y ≠ some x) :

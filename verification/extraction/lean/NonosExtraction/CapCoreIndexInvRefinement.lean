@@ -54,7 +54,7 @@ theorem sibs_unique {t : Tables} {o pr pr' : Option SlotRef} {l l' : List SlotRe
   | nil => cases h'; rfl
   | cons _ _ ih => cases h' with | cons _ h2 => rw [ih h2]
 
-/-- **A `first` entry names a child.** -/
+/-- A `first` entry names a child. -/
 theorem first_child {t : Tables} (I : IdxInv t) {p c : SlotRef} (h : (lnk t p).first = some c) :
     parV t c = some p := by
   obtain ⟨l, hs, -, hm⟩ := I p
@@ -62,7 +62,7 @@ theorem first_child {t : Tables} (I : IdxInv t) {p c : SlotRef} (h : (lnk t p).f
   cases hs
   exact (hm c).1 (List.mem_cons_self ..)
 
-/-- **An empty `first` entry marks a leaf.** -/
+/-- An empty `first` entry marks a leaf. -/
 theorem first_none_leaf {t : Tables} (I : IdxInv t) {p : SlotRef} (h : (lnk t p).first = none)
     (y : SlotRef) : parV t y ≠ some p := by
   obtain ⟨l, hs, -, hm⟩ := I p

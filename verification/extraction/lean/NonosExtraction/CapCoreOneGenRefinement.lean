@@ -49,7 +49,7 @@ theorem notesRel_fresh {t : Tables} (F : Fresh t) (notes : Notes) (n : Formal.Ca
     NotesRel t notes n :=
   fun y _ hk _ _ => by rw [fresh_cell F] at hk; cases hk
 
-/-- **Every call of the step of the core keeps `OneGen` and `NotesRel`.** -/
+/-- Every call of the step of the core keeps `OneGen` and `NotesRel`. -/
 theorem step_oneGen (t : Tables) (clock : Std.U64) (c : Std.U32)
     (call : capabilities.core.types.Call) (I : CoreInv t) (hfit : 2 * total t + 2 ≤ Usize.max)
     (G1 : OneGen t) (notes : Notes) (n : Formal.Cap.ObjRef → Nat) (R : NotesRel t notes n) :
@@ -59,7 +59,7 @@ theorem step_oneGen (t : Tables) (clock : Std.U64) (c : Std.U32)
   rintro r ⟨_, _, hf⟩
   exact ⟨oneGen_from G1 hf, notesRel_from R hf⟩
 
-/-- **IPC transfer keeps `OneGen` and `NotesRel`.** -/
+/-- IPC transfer keeps `OneGen` and `NotesRel`. -/
 theorem transfer_oneGen (t : Tables) (ipc : Ipc) (clock : Std.U64) (c ep src : Std.U32)
     (I : CoreInv t) (S : IpcShape ipc) (G1 : OneGen t) (notes : Notes)
     (n : Formal.Cap.ObjRef → Nat) (R : NotesRel t notes n) :

@@ -133,7 +133,7 @@ theorem walk_loop_rows (t0 t : Tables) (a : SlotRef) (slots fuel : Std.Usize) (c
         · simp_all
   · exact h
 
-/-- **Revoke walk keeps every table liveness and mask.** -/
+/-- Revoke walk keeps every table liveness and mask. -/
 theorem walk_rows (t : Tables) (a : SlotRef) :
     capabilities.core.revoke.walk t a ⦃ r => SameRows t r.2 ⦄ := by
   unfold capabilities.core.revoke.walk

@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**Every call of the capability core keeps its state invariant** (`step_inv`),
+Every call of the capability core keeps its state invariant (`step_inv`),
 on the extracted code of `src/capabilities/core/step.rs`, on every outcome,
 when the tables' slots twice over fit in a `usize`.
 -/

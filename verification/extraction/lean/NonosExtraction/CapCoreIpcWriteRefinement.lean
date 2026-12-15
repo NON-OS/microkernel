@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**IPC writes in the abstraction.** `absI_tick`: the whole abstract state
+IPC writes in the abstraction. `absI_tick`: the whole abstract state
 after IPC writes and a clock tick. `ipcAbs_th`, `ipcAbs_inbox`,
 `ipcAbs_reply`: writing one entry of a kernel IPC vector writes the same
 entry of the abstraction. `setF_self`, and `ipcShape_th`: writing the

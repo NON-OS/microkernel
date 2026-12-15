@@ -72,7 +72,7 @@ theorem headV_eq {ipc : Ipc} {o : Std.U64} (hq : (ixV o).val < ipc.queues.length
     headV ipc o = (ipc.queues.val[(ixV o).val]'hq).head := by
   unfold headV; rw [List.getElem?_eq_getElem hq]; rfl
 
-/-- **`take_receiver`**: none and nothing changed, or the head of the queue,
+/-- `take_receiver`: none and nothing changed, or the head of the queue,
     blocked in a receive, taken off it with only the queue links changed. -/
 theorem take_receiver_spec (ipc : Ipc) (o : Std.U64) (S : IpcShape ipc)
     (hq : (ixV o).val < ipc.queues.length) :
@@ -105,7 +105,7 @@ theorem take_receiver_spec (ipc : Ipc) (o : Std.U64) (S : IpcShape ipc)
       · simp
     | _ => simp
 
-/-- **`take_sender`**: none and nothing changed, or the head of the queue,
+/-- `take_sender`: none and nothing changed, or the head of the queue,
     blocked in a send with this badge, message and call flag, taken off it
     with only the queue links changed. -/
 theorem take_sender_spec (ipc : Ipc) (o : Std.U64) (S : IpcShape ipc)
@@ -139,7 +139,7 @@ theorem take_sender_spec (ipc : Ipc) (o : Std.U64) (S : IpcShape ipc)
       · simp
     | _ => simp
 
-/-- **`push`** changes only the queue links. -/
+/-- `push` changes only the queue links. -/
 theorem push_spec (ipc : Ipc) (o : Std.U64) (p : Std.U32) (S : IpcShape ipc)
     (hq : (ixV o).val < ipc.queues.length) (hp : p.val < ipc.th.length) :
     capabilities.core.ipc.meet.push ipc o p ⦃ ipc' => QOnly ipc ipc' ⦄ := by

@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**The Delete loop of `core::mask::narrow`.** `narrow_loop_spec`: from slot 1,
+The Delete loop of `core::mask::narrow`. `narrow_loop_spec`: from slot 1,
 each capability the new mask shuts out goes through a `Step.delete`, the
 tables stay `Good`, what is left is admitted, and the state is `MReached`.
 With a tick per slot of clock room no Delete is refused.

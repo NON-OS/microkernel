@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**What `close` writes after its Delete loop**, piece by piece, for
+What `close` writes after its Delete loop, piece by piece, for
 `close_refines` (`CapCoreCloseRefinesRefinement.lean`): `reach` of a pid
 the IPC vectors already hold changes nothing; emptying table `p` removes
 process `p` from the abstract state and nothing else; and `closeBase`
@@ -70,7 +70,7 @@ theorem maskN_set_ne (t : Tables) (i : Std.Usize) (q : Nat) (hq : q ≠ i.val) :
     maskN (t.set i capabilities.core.types.Table.EMPTY) q = maskN t q := by
   unfold maskN; rw [Slice.set_val_eq, List.getElem?_set_ne (Ne.symm hq)]
 
-/-- **Emptying table `p`** takes process `p` out of the abstract state. -/
+/-- Emptying table `p` takes process `p` out of the abstract state. -/
 theorem procs_set_empty (kd : Std.U8 → Formal.Cap.Kind) (b b' : Formal.Cap.St) (t : Tables)
     (c c' : Std.U64) (i : Std.Usize) (hi : i.val < t.val.length) :
     (abs kd b (t.set i capabilities.core.types.Table.EMPTY) c).procs =

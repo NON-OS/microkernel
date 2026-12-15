@@ -71,7 +71,7 @@ theorem walk_cover (t : Tables) (a : SlotRef) :
   step
   exact walk_loop_cover t t a _ _ a true false ⟨fun _ _ => rfl, fun _ => rfl, shape_refl t⟩
 
-/-- **Revoke keeps the state invariant**, on every outcome. -/
+/-- Revoke keeps the state invariant, on every outcome. -/
 theorem revoke_inv (t : Tables) (clock : Std.U64) (pid h : Std.U32) (I : CoreInv t)
     (hsz : 2 * total t + 2 ≤ Usize.max) :
     capabilities.core.revoke.revoke t clock pid h ⦃ r =>

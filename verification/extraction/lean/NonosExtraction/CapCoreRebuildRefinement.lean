@@ -121,7 +121,7 @@ theorem relink_spec (t u : Tables) (p : Std.Usize) (hu : SameCells t u) :
     step*
   · exact hu
 
-/-- **`rebuild` changes no capability,** and never fails. -/
+/-- `rebuild` changes no capability, and never fails. -/
 theorem rebuild_cells (t : Tables) :
     capabilities.core.links.rebuild t ⦃ r => ∀ x, cell r x = cell t x ⦄ := by
   unfold capabilities.core.links.rebuild

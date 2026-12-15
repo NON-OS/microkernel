@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**`cancel_gone`**, on the extracted code of
+`cancel_gone`, on the extracted code of
 `src/capabilities/core/ipc/cancel.rs`, which `close` runs once its Deletes
 are done. `cancel_gone_ok`: a thread blocked in send or receive through a
 slot that holds nothing runs (`cgTh`); every other thread keeps its state,
@@ -204,8 +204,8 @@ theorem cancel_gone_body (tables : Tables) (ipc : Ipc) (hL : ipc.th.val.length �
     · rw [if_pos hq', if_pos (by omega)]
     · rw [if_neg hq', if_neg (by omega)]
 
-/-- **`cancel_gone` cancels exactly the threads blocked through an empty
-    slot**: every such thread runs, every other one keeps its state, and the
+/-- `cancel_gone` cancels exactly the threads blocked through an empty
+    slot: every such thread runs, every other one keeps its state, and the
     tables each thread acts on, its deliveries and owed replies are kept. -/
 theorem cancel_gone_ok (tables : Tables) (ipc : Ipc) (w : Std.Usize) (ipc' : Ipc)
     (hL : ipc.th.val.length ≤ 2 ^ 32)

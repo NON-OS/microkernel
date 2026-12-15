@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**Move refines `Formal.Cap.Step.move`** (`move_refines`), on the extracted code
+Move refines `Formal.Cap.Step.move` (`move_refines`), on the extracted code
 of `src/capabilities/core/relink.rs`, over a well-formed index in which every
 valid handle has an index entry (`LinksCover`): when `move_cap` answers `Ok`,
 the specification steps from the abstract state before to the abstract state

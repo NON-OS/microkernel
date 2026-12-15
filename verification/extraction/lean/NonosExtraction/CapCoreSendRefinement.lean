@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**IPC send refines `Formal.Cap.Step.send` or `Step.sendBlock`**, labelled (`SendAs`), on the
+IPC send refines `Formal.Cap.Step.send` or `Step.sendBlock`, labelled (`SendAs`), on the
 extracted code of `send` in `src/capabilities/core/ipc/rule.rs`. A send that
 finds a receiver at the head of the queue of the endpoint delivers to it
 (`send`); one that finds none blocks the caller (`sendBlock`); one refused

@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**`ipc::unlink` keeps `IpcShape`.** `unlink` walks the queue of an endpoint by
+`ipc::unlink` keeps `IpcShape`. `unlink` walks the queue of an endpoint by
 its links to the thread it removes; a queue with a cycle would walk forever,
 so the loop has no measure that falls. `loop_partial` is partial
 correctness by fixpoint induction instead: what a loop that returned
@@ -26,7 +26,7 @@ set_option linter.hashCommand false
 
 namespace NonosExtraction.CapCoreView
 
-/-- **Partial correctness of a loop that returned**, with no measure: a
+/-- Partial correctness of a loop that returned, with no measure: a
     property every turn keeps holds of the result. -/
 theorem loop_partial {α β : Type} (body : α → Result (ControlFlow α β)) (inv : α → Prop)
     (post : β → Prop)
@@ -177,7 +177,7 @@ theorem unlink_body (nx : alloc.vec.Vec (Option Std.U32)) (qs : alloc.vec.Vec Qu
         fun z hz => ?_⟩
       simp only at hz; cases hz; exact hx
 
-/-- **`unlink` keeps `IpcShape`**, and changes nothing but the queues and
+/-- `unlink` keeps `IpcShape`, and changes nothing but the queues and
     their links. -/
 theorem unlink_shape (ipc r : Ipc) (ep : Std.U64) (p : Std.U32) (S : IpcShape ipc)
     (e : capabilities.core.ipc.cancel.unlink ipc ep p = ok r) : IpcShape r ∧ QOnly ipc r := by
@@ -214,7 +214,7 @@ theorem relTh_length (th : List TSt) (o : Option (Option Std.U32)) (t : Nat) :
     (relTh th o t).length = th.length := by
   unfold relTh; split <;> simp
 
-/-- **`abandon` keeps `IpcShape`**: it resets the entries of the leaving thread and those of the caller it owed, and unlinks it from the queue it
+/-- `abandon` keeps `IpcShape`: it resets the entries of the leaving thread and those of the caller it owed, and unlinks it from the queue it
     was blocked on. -/
 theorem abandon_shape (h h1 : Held) (tid : Std.U32) (S : IpcShape h.ipc)
     (ht : tid.val < h.ipc.th.val.length)

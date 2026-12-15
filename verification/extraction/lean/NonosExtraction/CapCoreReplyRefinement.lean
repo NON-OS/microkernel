@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**IPC reply refines `Formal.Cap.Step.reply`**, labelled `.reply`, on the extracted code of
+IPC reply refines `Formal.Cap.Step.reply`, labelled `.reply`, on the extracted code of
 `src/capabilities/core/ipc/reply.rs`. A reply that answers `Ok q` moves the
 specification by its `reply` step: the reply of the caller right is spent, the
 waiting thread `q` runs with the message delivered (badge 0), the clock

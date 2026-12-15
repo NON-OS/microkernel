@@ -74,7 +74,7 @@ theorem prefix_le (t : Tables) (i : Nat) : pre t i ≤ total t := by
   rw [List.sum_append] at h
   omega
 
-/-- **`slot_count` is the number of slots**, whenever that fits. -/
+/-- `slot_count` is the number of slots, whenever that fits. -/
 theorem slot_count_val (t : Tables) (h : total t ≤ Usize.max) :
     capabilities.core.revoke.slot_count t ⦃ r => r.val = total t ⦄ := by
   unfold capabilities.core.revoke.slot_count capabilities.core.revoke.slot_count_loop
@@ -98,7 +98,7 @@ theorem slot_count_val (t : Tables) (h : total t ≤ Usize.max) :
       rw [hn, he]; unfold pre total; rw [List.take_of_length_le (by simp)]
   · simp [pre]
 
-/-- **The walk fuel is twice the slots plus two**, whenever that fits. -/
+/-- The walk fuel is twice the slots plus two, whenever that fits. -/
 theorem walk_fuel (t : Tables) (a : SlotRef) (h : 2 * total t + 2 ≤ Usize.max)
     (P : Bool × Tables → Prop)
     (hl : ∀ slots fuel : Std.Usize, slots.val = total t → fuel.val = 2 * total t + 2 →

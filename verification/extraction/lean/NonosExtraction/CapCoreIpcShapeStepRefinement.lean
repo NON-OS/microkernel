@@ -29,7 +29,7 @@ theorem runB_lt {ipc : Ipc} {c : Std.U32} (h : runB ipc c = true) : c.val < ipc.
   | none => rw [e] at h; cases h
   | some _ => exact (List.getElem?_eq_some_iff.mp e).1
 
-/-- **Send keeps `IpcShape`.** -/
+/-- Send keeps `IpcShape`. -/
 theorem send_shape (t : Tables) (ipc : Ipc) (clock : Std.U64) (c h : Std.U32) (msg : Msg)
     (call : Bool) (S : IpcShape ipc) :
     capabilities.core.ipc.rule.send t ipc clock c h msg call ⦃ r => IpcShape r.2.1 ⦄ := by
@@ -80,7 +80,7 @@ theorem send_shape (t : Tables) (ipc : Ipc) (clock : Std.U64) (c h : Std.U32) (m
       rw [hf1, hf2]
       exact ipcShape_inbox (ipcShape_th S1 _ _) _ _
 
-/-- **Receive keeps `IpcShape`.** -/
+/-- Receive keeps `IpcShape`. -/
 theorem receive_shape (t : Tables) (ipc : Ipc) (clock : Std.U64) (c h land : Std.U32)
     (S : IpcShape ipc) :
     capabilities.core.ipc.rule.receive t ipc clock c h land ⦃ r => IpcShape r.2.1 ⦄ := by
@@ -145,7 +145,7 @@ structure IpcFresh (ipc : Ipc) : Prop where
   queues : ∀ q ∈ ipc.queues.val, q.head = none ∧ q.tail = none
   owed : ∀ r ∈ ipc.reply_to.val, r = none
 
-/-- **The fresh IPC state has the shape**, and no queue has a head, so
+/-- The fresh IPC state has the shape, and no queue has a head, so
     `QueuesNamed` and `SendersNamed` hold of it whatever the tables. -/
 theorem ipcShape_fresh {ipc : Ipc} (F : IpcFresh ipc) : IpcShape ipc where
   space := F.space

@@ -172,7 +172,7 @@ theorem sat_sub_one (c : Std.U32) : (core.num.U32.saturating_sub c 1#u32).val = 
   show (BitVec.ofNat 32 (c.val - 1)).toNat = c.val - 1
   rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
 
-/-- **`release` frees object `i`**: it names no maker any more, and its
+/-- `release` frees object `i`: it names no maker any more, and its
     maker count drops by one; no other count moves. -/
 theorem release_spec (q : capabilities.core.quota.Quota) (i : Std.Usize) :
     q.release i ⦃ q' =>
@@ -264,7 +264,7 @@ theorem forget_loop_spec (v : alloc.vec.Vec Std.U32) (pid : Std.U32) :
         rw [← hw j, h1, h2]; split <;> rfl
   · simp
 
-/-- **`forget` clears a pid**: its count is zero and no object names it as
+/-- `forget` clears a pid: its count is zero and no object names it as
     maker any more; every other count and maker is as it was. -/
 theorem forget_spec (q : capabilities.core.quota.Quota) (pid : Std.U32) :
     q.forget pid ⦃ q' =>
@@ -328,7 +328,7 @@ structure Acc (q : capabilities.core.quota.Quota) (N : Nat) : Prop where
   none_past : ∀ j, N ≤ j → makerL q.maker.val j = U32.max
   count : ∀ p, p ≠ U32.max → ofL q.count.val p = cnt (makerL q.maker.val) N p
 
-/-- **A charge on a free index keeps the ledger.** -/
+/-- A charge on a free index keeps the ledger. -/
 theorem charge_acc (q : capabilities.core.quota.Quota) (pid : Std.U32) (i : Std.Usize) (N : Nat)
     (A : Acc q N) (hN : i.val < N) (hfree : makerL q.maker.val i.val = U32.max)
     (hi : i.val + 1 ≤ Usize.max) (hp : pid.val + 1 ≤ Usize.max)
@@ -346,7 +346,7 @@ theorem charge_acc (q : capabilities.core.quota.Quota) (pid : Std.U32) (i : Std.
     · subst p; simp at e; omega
     · rename_i h; simp [Ne.symm h] at e; omega
 
-/-- **A release keeps the ledger.** -/
+/-- A release keeps the ledger. -/
 theorem release_acc (q : capabilities.core.quota.Quota) (i : Std.Usize) (N : Nat) (A : Acc q N) :
     q.release i ⦃ q' => Acc q' N ⦄ := by
   apply WP.spec_mono (release_spec q i)
@@ -371,7 +371,7 @@ theorem release_acc (q : capabilities.core.quota.Quota) (i : Std.Usize) (N : Nat
       simp at hj
       rw [hm j, if_neg (by omega)]
 
-/-- **A forget keeps the ledger.** -/
+/-- A forget keeps the ledger. -/
 theorem forget_acc (q : capabilities.core.quota.Quota) (pid : Std.U32) (N : Nat) (A : Acc q N) :
     q.forget pid ⦃ q' => Acc q' N ∧ ofL q'.count.val pid.val = 0 ⦄ := by
   apply WP.spec_mono (forget_spec q pid)
@@ -399,7 +399,7 @@ theorem forget_acc (q : capabilities.core.quota.Quota) (pid : Std.U32) (N : Nat)
       · rename_i h'; simp [Ne.symm hp, h', Ne.symm h]
       · rfl
 
-/-- **The bound.** If `room` admits a pid under `limit` and the index is
+/-- The bound. If `room` admits a pid under `limit` and the index is
     free, the charge leaves its live objects at most `limit`. -/
 theorem make_bounded (q : capabilities.core.quota.Quota) (pid limit : Std.U32) (i : Std.Usize)
     (N : Nat) (A : Acc q N) (hN : i.val < N) (hfree : makerL q.maker.val i.val = U32.max)

@@ -55,7 +55,7 @@ theorem put_link_spec (t : Tables) (s : SlotRef) (l : Link) :
   obtain ⟨r, hr, he⟩ := WP.spec_imp_exists (put_link_post t s l)
   rw [hr, he]
 
-/-- **The index writer changes no capability.** -/
+/-- The index writer changes no capability. -/
 theorem cell_setLink (t : Tables) (s : SlotRef) (l : Link) (x : SlotRef) :
     cell (setLink t s l) x = cell t x := by
   unfold setLink
@@ -72,7 +72,7 @@ theorem cell_setLink (t : Tables) (s : SlotRef) (l : Link) (x : SlotRef) :
       · simp [Slice.set_val_eq, List.getElem?_set_ne (Ne.symm hq)]
     · rfl
 
-/-- **It changes exactly the entry at `s`, where `s` has one.** -/
+/-- It changes exactly the entry at `s`, where `s` has one. -/
 theorem lnk_setLink (t : Tables) (s : SlotRef) (l : Link) (x : SlotRef) :
     lnk (setLink t s l) x = if addrB t s = true ∧ x.pid = s.pid ∧ x.handle = s.handle then l
       else lnk t x := by

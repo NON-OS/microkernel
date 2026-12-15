@@ -8,7 +8,7 @@ Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
 
-**A chain of Deletes by one process, each step labelled (F-6, F-7).**
+A chain of Deletes by one process, each step labelled (F-6, F-7).
 `DelChain` (`CapCoreDelChainDefRefinement.lean`).
 `fresh_delete` and `fresh_maskSet`: neither a Delete nor a mask change of
 another process makes a fresh process stale. `Paired.left_chain`,

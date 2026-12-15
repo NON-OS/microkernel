@@ -65,7 +65,7 @@ theorem anc_lt {t0 u : Tables} {a x : SlotRef} (hacyc : ∀ y, ¬ DescV u y y) (
   have h3 := card_pos t0
   omega
 
-/-- **`derived` finds every derivation.** -/
+/-- `derived` finds every derivation. -/
 theorem derived_complete (t0 u : Tables) (x a : SlotRef) (bound : Std.Usize)
     (hacyc : ∀ y, ¬ DescV u y y) (hc : ∀ z, cell u z ≠ none → cell t0 z ≠ none)
     (hx : DescV u x a) (hb : total t0 ≤ bound.val) :

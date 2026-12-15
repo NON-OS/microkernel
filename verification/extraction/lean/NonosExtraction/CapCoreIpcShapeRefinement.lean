@@ -31,7 +31,7 @@ def QueuesIn (ipc : Ipc) (n : Nat) : Prop :=
   ∀ (i : Nat) (q : Queue), ipc.queues.val[i]? = some q →
     (∀ x, q.head = some x → x.val < n) ∧ (∀ x, q.tail = some x → x.val < n)
 
-/-- **A change to the queue links alone keeps `IpcShape`** when the new
+/-- A change to the queue links alone keeps `IpcShape` when the new
     queues and links name threads. -/
 theorem shape_of {ipc ipc' : Ipc} (S : IpcShape ipc) (Q : QOnly ipc ipc')
     (hq : QueuesIn ipc' ipc.th.length)
@@ -248,7 +248,7 @@ theorem ipcShape_reply {ipc : Ipc} (S : IpcShape ipc) (i : Std.Usize) (x : Optio
   qtails := S.qtails
   links := S.links
 
-/-- **Reply keeps `IpcShape`.** -/
+/-- Reply keeps `IpcShape`. -/
 theorem reply_shape (ipc : Ipc) (clock : Std.U64) (c : Std.U32) (msg : Msg) (S : IpcShape ipc) :
     capabilities.core.ipc.reply.reply ipc clock c msg ⦃ r => IpcShape r.2.1 ⦄ := by
   unfold capabilities.core.ipc.reply.reply

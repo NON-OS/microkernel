@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**The mask change commutes with a Delete, in the specification.**
+The mask change commutes with a Delete, in the specification.
 `deletePost_maskSetPost`: setting a process mask (`maskSetPost`) and then
 deleting a slot is deleting it and then setting the mask: neither the
 delete reads a mask nor the mask change a slot. `acts_deletePost` and

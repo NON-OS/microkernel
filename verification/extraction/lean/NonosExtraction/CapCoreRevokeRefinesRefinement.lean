@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**Revoke refines the specification** (`revoke_refines`), on the extracted code
+Revoke refines the specification (`revoke_refines`), on the extracted code
 of `src/capabilities/core/revoke.rs`. Over a well-formed index, for an
 occupied slot, a clock below its limit and tables whose slots twice over fit
 in a `usize`, `revoke` answers `Ok`, and the specification `RevokePost`
@@ -127,7 +127,7 @@ theorem revoke_refines (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St) 
   simp only [b2_post1, if_true, WP.spec_ok]
   exact ⟨trivial, b2_post2, revokePost_of kd base b2_post3 b2_post4 hn2⟩
 
-/-- **Revoke is the specification `Step.revoke`.** -/
+/-- Revoke is the specification `Step.revoke`. -/
 theorem revoke_step (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
     (t : Tables) (clock : Std.U64) (pid h : Std.U32) (O : IdxOk t) (hc : cell t ⟨pid, h⟩ ≠ none)
     (hclk : clock.val < U64.max) (hsz : 2 * total t + 2 ≤ Usize.max)

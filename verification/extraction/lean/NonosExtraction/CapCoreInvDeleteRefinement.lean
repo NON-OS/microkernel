@@ -70,7 +70,7 @@ theorem inv_delete_put {t r1 : Tables} (I : CoreInv t) {x : SlotRef} {k : Cap}
           · simp
   · rw [addrB_putV, har]; rw [okB_putV, hok] at hy; exact I.cover y hy
 
-/-- **Delete keeps the state invariant**, on every outcome. -/
+/-- Delete keeps the state invariant, on every outcome. -/
 theorem delete_inv (t : Tables) (clock : Std.U64) (c h : Std.U32) (I : CoreInv t)
     (hsz : 2 * total t + 2 ≤ Usize.max) :
     capabilities.core.relink.delete t clock c h ⦃ r =>

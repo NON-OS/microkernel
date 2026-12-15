@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the
 Free Software Foundation, either version 3 of the License, or (at your option)
 any later version. See <https://www.gnu.org/licenses/>.
 
-**`life::run` leaves a state fit for the next call (F-6).** `Ready` collects
+`life::run` leaves a state fit for the next call (F-6). `Ready` collects
 the premises `run_refines` puts on the kernel state: `Good` tables, the IPC
 vectors in shape, at most 2^32 threads, the ghost base running past the
 vectors with no table, inbox or owed reply, a table count below
@@ -73,7 +73,7 @@ theorem ready_next {P : Formal.Cap.Plat} {kd : Std.U8 → Formal.Cap.Kind} {base
       rw [cgTh_blocked s1 ipc.space.val q x0 c] at c
       rw [hlen]; exact R.blk q x0 y e0 (by rw [← hs]; exact b) c
 
-/-- **Every `life::run` that returns leaves a `Ready` state.** -/
+/-- Every `life::run` that returns leaves a `Ready` state. -/
 theorem run_ready (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
     (h : capabilities.core.life.Held) (pid : Std.U32) (key : Std.Usize)
     (call : capabilities.core.types.Call)

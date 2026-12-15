@@ -112,7 +112,7 @@ theorem walk_loop_complete (t : Tables) (a : SlotRef) (slots fuel : Std.Usize)
       exact ⟨ho, Ow, hclw, hdw, hdone rfl⟩
   · exact ⟨rfl, O, hcl, hd, (fun h => by cases h), fun _ => ⟨hcur, hf⟩⟩
 
-/-- **Revoke walk is complete, and its fuel is enough.** Over a well-formed
+/-- Revoke walk is complete, and its fuel is enough. Over a well-formed
     index, with twice the slots plus two fitting in a `usize`, the walk
     answers true (so revoke never reaches `IndexBroken`), keeps the index
     well-formed, and empties exactly the slots derived from `a`. -/

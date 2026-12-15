@@ -36,7 +36,7 @@ theorem cleared_trans {t u w : Tables} {a : SlotRef} (h1 : Cleared t u a) (h2 : 
 theorem cleared_of_cells {t u : Tables} {a : SlotRef} (h : ∀ x, cell u x = cell t x) :
     Cleared t u a := fun y => Or.inl (h y)
 
-/-- **What revoke can do to the tables, on every outcome.** -/
+/-- What revoke can do to the tables, on every outcome. -/
 theorem revoke_safe (t : Tables) (clock : Std.U64) (pid h : Std.U32) :
     capabilities.core.revoke.revoke t clock pid h ⦃ r =>
       Cleared t r.2.1 ⟨pid, h⟩ ∧
