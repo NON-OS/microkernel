@@ -1,0 +1,42 @@
+# iwlwifi_proofs fuzz
+
+cargo-fuzz target for the receive side of the Intel Wi-Fi driver, whose firmware module
+[iwlwifi_proofs](../README.md) mounts from capsule_driver_iwlwifi
+([`mounts_radio.rs:8`](../src/mounts_radio.rs#L8 "capsule_driver_iwlwifi")). It links the proof
+crate with its `fuzzing` feature, its libc shim and nonos_wifi_core
+([`Cargo.toml:18`](Cargo.toml#L18 "fuzzing"), [`Cargo.toml:19`](Cargo.toml#L19 "libc_shim"),
+[`Cargo.toml:20`](Cargo.toml#L20 "nonos_wifi_core")).
+
+## Targets
+
+| Target | Property checked | CI list |
+|---|---|---|
+| [`iwlwifi_rx`](fuzz_targets/iwlwifi_rx.rs#L78 "assert") | `Dev::drain` in each CSR layout (AX210, BZ, 22000) over any used ring, closed index and buffers, then every frame notification through `rx_data::parse` and `rx_frame::parse`: nothing panics; the packets handed on are exactly those the documented reading gives; every buffer is wiped before it goes back; each frame read is the reading Linux gives, inside its packet, or refused. | nightly ([list](../../../fuzz/targets.json#L245 "iwlwifi_rx")) |
+
+## Run it
+
+Needs cargo-fuzz and the nightly that
+[`rust-toolchain.toml`](../../../rust-toolchain.toml#L2 "channel") pins; libFuzzer runs with
+AddressSanitizer, and a crash input lands in `artifacts/<target>/`.
+
+```
+cd userland/iwlwifi_proofs/fuzz
+cargo +nightly-2026-01-16 fuzz run iwlwifi_rx
+```
+
+CI names each target in `fuzz/targets.json` as crate `userland/iwlwifi_proofs` plus the target name;
+[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a `[[bin]]`
+here is missing from it. The nightly [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron")
+runs the `ci` entries through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"),
+30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"),
+under the slug `userland-iwlwifi_proofs-<target>` ([fuzz](../../../fuzz/README.md)).
+
+## Seeds and corpus
+
+No seed script and no committed corpus: libFuzzer starts empty and grows `corpus/<target>/`, which
+`.gitignore` keeps out of the tree (line 2, `corpus/`). The other files in `fuzz_targets/` are
+modules of `iwlwifi_rx`: the drain, packet and frame models and the buffer fill.
+
+## Limits
+
+- Not run for this page (2026-12-14); a target checks only what its assertions name.
