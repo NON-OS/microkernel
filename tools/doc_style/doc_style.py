@@ -44,8 +44,12 @@ def load(path=HERE / "words.json"):
 
 
 def title_case(text, small):
+    # A bracketed tag such as "(Note)" and a name with a capital inside it,
+    # such as MacBook, are not title case.
+    text = re.sub(r"\([^)]*\)", "", text)
     words = [w for w in re.findall(r"[A-Za-z][\w'-]*", text)][1:]
-    words = [w for w in words if w.lower() not in small and not w.isupper()]
+    words = [w for w in words if w.lower() not in small and not w.isupper()
+             and not any(c.isupper() for c in w[1:])]
     return len(words) >= 2 and all(w[0].isupper() for w in words)
 
 
