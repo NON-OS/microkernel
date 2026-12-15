@@ -9,7 +9,7 @@ display at 1920x1080, uncropped, with no metadata chunk.
 
 > [!IMPORTANT]
 > The image is the `city` development image of Section A, sha256
-> `b7d972e0…5512`, built from `main` at `5b6e650a0c38`. It runs with no saved
+> `b7d972e0…5512`, built from `main` at `396bb3a06b2e`. It runs with no saved
 > state, no Wi-Fi or Bluetooth radio, and throwaway keys. A frame shows what a fresh amnesic session shows.
 
 ## The frames

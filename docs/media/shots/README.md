@@ -16,7 +16,7 @@ the virtual display, uncropped and unedited, with no metadata chunk.
 
 | Item | Value |
 |---|---|
-| Commit | `5b6e650a0c386c59f69d113cdd72cecb16659bb8`, on `main`, 2026-12-14 19:06 UTC |
+| Commit | `396bb3a06b2e11a00992689ff26829f01145ea8b`, on `main`, 2026-12-14 19:06 UTC, tree `7a602e57fce8606d8757dd68e3083ed4fe7af5c3` |
 | Built with | `nix develop --command python3 tools/nonos-dev-image --profile city`, throwaway development keys |
 | Image | `nonos.img`, sha256 `b7d972e0305669b84103f95d780004a68ff944d0f6e1804133c99a111f8a5512` |
 | Booted with | `tools/nonos-drive --image nonos.img`, lanes `iommu=amd` and `usb-tablet`, `--size 1920x1080`, `--smp 8`, `--mem 8G` |
@@ -76,7 +76,7 @@ corners, a thin outline and a shadow, with nothing drawn over what they show.
 Build the same commit and image, then compare the hash:
 
 ```
-git checkout 5b6e650a0c386c59f69d113cdd72cecb16659bb8
+git checkout 396bb3a06b2e11a00992689ff26829f01145ea8b
 nix develop --command python3 tools/nonos-dev-image --profile city
 sha256sum <the image path it prints>
 ```
