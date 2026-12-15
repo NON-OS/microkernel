@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""glide: moves the pointer as a hand does, and abs: still jumps: a glide
+"""glide: moves the pointer along an arc, and abs: still jumps: a glide
 starts where the pointer was, ends exactly on its point, eases out of rest
 and into it, bows to one side and takes longer for a longer reach; a step
 with a bad point is refused."""
