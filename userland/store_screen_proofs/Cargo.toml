@@ -1,0 +1,59 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+#
+# The Agora window drawn on the host through its own paint code, at the
+# size it opens at on each display scale, so its screens are pinned in
+# tests before a boot shows them.
+[package]
+name = "store_screen_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+build = "../capsule_app_store/build.rs"
+
+[lib]
+path = "src/lib.rs"
+test = false
+doctest = false
+
+[dependencies]
+nonos_libc = { package = "store_screen_proofs_libc", path = "libc_shim" }
+nonos_policy_client = { package = "demo_screen_proofs_policy_shim", path = "../demo_screen_proofs/policy_shim" }
+nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
+nonos_toolkit = { path = "../toolkit", default-features = false }
+nonos_market_proto = { path = "../market_proto" }
+nonos_review = { path = "../nonos_review" }
+nonos_terminal_start = { path = "../nonos_terminal_start" }
+nonos_marketplace_abi = { path = "../marketplace_abi" }
+nonos_nox_config = { path = "../nonos_nox_config" }
+nonos_payment_proto = { path = "../payment_proto" }
+nonos_proof_abi = { path = "../nonos_proof_abi" }
+nonos_policy_proto = { path = "../policy_proto" }
+nonos_route_link = { path = "../nonos_route_link" }
+blake3 = { version = "=1.8.7", default-features = false, features = ["pure"] }
+sha3 = { version = "=0.10.9", default-features = false }
+zeroize = { version = "=1.9.0", default-features = false, features = ["alloc"] }
+
+[[test]]
+name = "screens"
+path = "tests/screens/main.rs"
+
+
+[dev-dependencies]
+nonos_inflate = { path = "../inflate" }
+
+[workspace]
