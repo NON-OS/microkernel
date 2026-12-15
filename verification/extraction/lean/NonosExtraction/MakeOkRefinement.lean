@@ -38,7 +38,7 @@ theorem make_ok (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
       (absI kd base (tabs h) h.ipc h.clock).maskOf pid.val = some m →
       base.made pid.val < P.limitOf m)
     (I : ObjInv h.objects S)
-    (hcr : ∀ o, base.created o ≠ none → ∃ g i, o = idOf g i ∧ i < 65536 ∧ S g i)
+    (hcr : Created base S)
     (hp : pid.val + 1 ≤ Usize.max) (hl : SameLen h) :
     ∃ r, capabilities.core.make.make h pid key kind dst = ok r := by
   have hpl := place_ok P kd base h pid dst kind S hslots hrow hkd hcls hacts hroom hcr
@@ -68,8 +68,8 @@ theorem make_ok (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     rw [hpk]; simp only [bind_tc_ok]
     cases r1 with
     | Ok id =>
-      obtain ⟨g, i, hid, hi, -, hn, I1, -⟩ := hP
-      exact hpl { h with objects := o1, quota := q } _ id g i rfl rfl I1 hid hi hn
+      obtain ⟨g, i, hid, hi, hg, hn, I1, -⟩ := hP
+      exact hpl { h with objects := o1, quota := q } _ id g i rfl rfl I1 hid hi hg hn
     | Err _ =>
       obtain ⟨I1, -⟩ := hP
       simp only at I1
@@ -99,9 +99,9 @@ theorem make_ok (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
       rw [hpk2]; simp only [bind_tc_ok]
       cases r2 with
       | Ok id =>
-        obtain ⟨g, i, hid, hi, -, hn, I3, -⟩ := hP2
+        obtain ⟨g, i, hid, hi, hg, hn, I3, -⟩ := hP2
         exact hpl { h with objects := o3, quota := q2, ipc := i1, notes := n } _ id g i rfl rfl I3
-          hid hi hn
+          hid hi hg hn
       | Err _ => exact ⟨_, rfl⟩
 
 end NonosExtraction.CapCoreView

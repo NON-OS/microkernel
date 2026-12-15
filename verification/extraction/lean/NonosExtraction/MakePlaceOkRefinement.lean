@@ -10,7 +10,7 @@ later version. See <https://www.gnu.org/licenses/>.
 **Placing a picked id returns** (F-6, F-7). `place_ok`: under the
 premises of `place_post`, `place` (src/capabilities/core/make.rs), as
 Aeneas extracted it, returns for an id `pick` hands out at a pair outside
-`S`, from `place_as` and `fresh_of_cr`. `limit_ok`: `quota::limit_for`
+`S`, from `place_as` and `fresh_of_created`. `limit_ok`: `quota::limit_for`
 returns, over the same crate.
 -/
 import NonosExtraction.MakePostRefinement
@@ -40,14 +40,14 @@ theorem place_ok (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (hroom : Formal.Cap.Quota (kd kind) → ∀ m,
       (absI kd base (tabs h) h.ipc h.clock).maskOf pid.val = some m →
       base.made pid.val < P.limitOf m)
-    (hcr : ∀ o, base.created o ≠ none → ∃ g i, o = idOf g i ∧ i < 65536 ∧ S g i)
+    (hcr : Created base S)
     (h0 : capabilities.core.life.Held) (S0 : Nat → Nat → Prop) (id : Std.U64) (g i : Nat)
     (ht : tabs h0 = tabs h) (hc : h0.clock = h.clock) (I0 : ObjInv h0.objects S0)
-    (hid : id.val = idOf g i) (hlt : i < 65536) (hn : ¬ S g i) :
+    (hid : id.val = idOf g i) (hlt : i < 65536) (hg : g < 2 ^ 48) (hn : ¬ S g i) :
     ∃ r, capabilities.core.make.place h0 pid dst id kind = ok r := by
   have hA : absI kd base (tabs h) h.ipc h.clock = abs kd (baseOf base h) (tabs h) h.clock := rfl
   obtain ⟨r, hr, -⟩ := WP.spec_imp_exists (place_as P kd (baseOf base h) h0 pid dst id kind S0
-    hslots (by rw [ht]; exact hrow) hkd (fresh_of_cr hcr hid hlt hn) (hcls _)
+    hslots (by rw [ht]; exact hrow) hkd (fresh_of_created hcr hid hlt hg hn) (hcls _)
     (by rw [ht, hc, ← hA]; exact hacts) (by rw [ht, hc, ← hA]; exact hroom) I0)
   exact ⟨r, hr⟩
 

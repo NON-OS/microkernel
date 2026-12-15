@@ -5496,6 +5496,28 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.created_create",
+  "file": "NonosExtraction/MakeCreatedRefinement.lean",
+  "area": "Make",
+  "tier": "extracted",
+  "axioms": [
+   "propext"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.created_mono",
+  "file": "NonosExtraction/MakeCreatedRefinement.lean",
+  "area": "Make",
+  "tier": "extracted",
+  "axioms": [
+   "propext"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.dead_mask",
   "file": "NonosExtraction/LeaveLastAsRefinement.lean",
   "area": "Leave",
@@ -5564,6 +5586,19 @@
   "tier": "extracted",
   "axioms": [
    "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.fresh_of_created",
+  "file": "NonosExtraction/MakeCreatedRefinement.lean",
+  "area": "Make",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
    "Quot.sound"
   ],
   "externals": [],

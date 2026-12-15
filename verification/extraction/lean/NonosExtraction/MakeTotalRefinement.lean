@@ -35,7 +35,7 @@ theorem make_total (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
       (absI kd base (tabs h) h.ipc h.clock).maskOf pid.val = some m →
       base.made pid.val < P.limitOf m)
     (I : ObjInv h.objects S)
-    (hcr : ∀ o, base.created o ≠ none → ∃ g i, o = idOf g i ∧ i < 65536 ∧ S g i)
+    (hcr : Created base S)
     (hp : pid.val + 1 ≤ Usize.max) (hl : SameLen h) :
     ∃ res h', capabilities.core.make.make h pid key kind dst = ok (res, h') ∧
       MakePost P kd base h pid kind dst S res h' := by
