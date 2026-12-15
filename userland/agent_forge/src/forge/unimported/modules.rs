@@ -21,8 +21,9 @@
 //! imported them; 25-csv-sum, attempt four, built
 //! argparse.ArgumentParser with no import). So is a type of typing a hint
 //! indexes: 45-message-board, attempts five and six of a later run, wrote
-//! `-> Tuple[int, Callable[[], None]]` with no import of Tuple. The files
-//! are read as text, never run.
+//! `-> Tuple[int, Callable[[], None]]` with no import of Tuple. So is a
+//! name called bare that lives in a module, as SimpleNamespace in types.
+//! The files are read as text, never run.
 
 use crate::tree::Change;
 
@@ -46,8 +47,22 @@ const MODULES: [&str; 13] = [
 /// The types of typing a small model writes in a hint most often.
 const TYPES: [&str; 6] = ["Callable", "Dict", "List", "Optional", "Tuple", "Union"];
 
+/// Names a small model calls bare, with the module that holds each.
+const NAMES: [(&str, &str); 9] = [
+    ("HTTPServer", "http.server"),
+    ("SimpleNamespace", "types"),
+    ("ThreadingHTTPServer", "http.server"),
+    ("defaultdict", "collections"),
+    ("deque", "collections"),
+    ("namedtuple", "collections"),
+    ("parse_qs", "urllib.parse"),
+    ("urlparse", "urllib.parse"),
+    ("urlsplit", "urllib.parse"),
+];
+
 /// For each written Python file, the first line that calls a module above,
-/// or indexes a type above, that no import line of the file names.
+/// indexes a type above or calls a name above, that no import line of the
+/// file names and the file does not define.
 pub fn modules(changes: &[Change]) -> String {
     let mut out = String::new();
     for c in changes.iter().filter(|c| c.path.ends_with(".py")) {
@@ -55,8 +70,9 @@ pub fn modules(changes: &[Change]) -> String {
         let code: Vec<&str> = text.lines().filter(|l| !l.trim().starts_with('#')).collect();
         let modules = MODULES.map(|m| (m, '.', format!("import {m}")));
         let types = TYPES.map(|t| (t, '[', format!("from typing import {t}")));
-        for (m, mark, import) in modules.into_iter().chain(types) {
-            if code.iter().any(|l| imports(l, m)) {
+        let names = NAMES.map(|(n, m)| (n, '(', format!("from {m} import {n}")));
+        for (m, mark, import) in modules.into_iter().chain(types).chain(names) {
+            if code.iter().any(|l| imports(l, m) || defines(l, m)) {
                 continue;
             }
             let Some(line) = code.iter().find(|l| uses(l, m, mark)) else { continue };
@@ -77,6 +93,13 @@ fn imports(line: &str, m: &str) -> bool {
     let words = || line.split(|c: char| !(c.is_alphanumeric() || c == '_'));
     let start = line.trim_start();
     (start.starts_with("import ") || start.starts_with("from ")) && words().any(|w| w == m)
+}
+
+fn defines(line: &str, m: &str) -> bool {
+    let start = line.trim_start();
+    [format!("def {m}("), format!("class {m}"), format!("{m} =")]
+        .iter()
+        .any(|d| start.starts_with(d.as_str()))
 }
 
 /// Whether a line uses the name by itself: `m.`, or `m[` for a type, that
