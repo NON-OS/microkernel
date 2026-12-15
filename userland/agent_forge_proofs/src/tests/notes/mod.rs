@@ -24,6 +24,7 @@ mod caught_tests;
 mod closed_tests;
 mod coded_tests;
 mod compared_tests;
+mod counted_tests;
 mod cut_tests;
 mod dict_reader_tests;
 mod died_tests;

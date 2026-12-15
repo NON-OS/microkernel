@@ -35,6 +35,7 @@
 //! `lambda: thread.join()`, told only to return).
 
 mod bare;
+mod counted;
 mod joined;
 
 use super::unended::{frame, written};
@@ -97,5 +98,7 @@ pub fn unreturned(changes: &[Change], report: &str) -> String {
             out.push_str(&note);
         }
     }
-    out + &joined::joined(changes, report, serving) + &bare::bare(changes, report)
+    out + &joined::joined(changes, report, serving)
+        + &bare::bare(changes, report)
+        + &counted::counted(changes, report)
 }

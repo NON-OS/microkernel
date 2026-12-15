@@ -31,7 +31,7 @@ const UNPACKED: &str = "cannot unpack non-iterable NoneType object";
 /// unpacked None from, when its body has no return; nothing otherwise.
 pub fn bare(changes: &[Change], report: &str) -> String {
     let mut out = String::new();
-    let Some((line, name)) = unpacked(report) else { return out };
+    let Some((line, name, _)) = unpacked(report, UNPACKED) else { return out };
     let head = format!("def {name}(");
     for c in changes.iter().filter(|c| c.path.ends_with(".py") && !c.path.starts_with("tests/")) {
         let Some(after) = c.after.as_deref() else { continue };
@@ -56,13 +56,14 @@ pub fn bare(changes: &[Change], report: &str) -> String {
     out
 }
 
-/// The failed test line that unpacked None, with the name of the function
-/// it called: the `>` line pytest marks above the error.
-fn unpacked(report: &str) -> Option<(&str, &str)> {
+/// The failed test line above the first line with `mark`, the name of the
+/// function it called, and the line with `mark`: the `>` line pytest marks
+/// above the error.
+pub(super) fn unpacked<'a>(report: &'a str, mark: &str) -> Option<(&'a str, &'a str, &'a str)> {
     let lines: Vec<&str> = report.lines().collect();
-    let at = lines.iter().position(|l| l.contains(UNPACKED))?;
+    let at = lines.iter().position(|l| l.contains(mark))?;
     let line = lines[..at].iter().rev().find(|l| l.starts_with('>'))?[1..].trim();
     let (_, call) = line.split_once('=')?;
     let name = call.trim().split('(').next()?.rsplit('.').next()?;
-    Some((line, name))
+    Some((line, name, lines[at]))
 }
