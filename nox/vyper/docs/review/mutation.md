@@ -35,6 +35,9 @@ Run on 2026-12-14 with Vyper 0.4.3 and titanoboa 0.2.8, from `nox/vyper`:
 | `src/jury_votes.vy` | NoxJury | `test_jury.py`, `test_jury_calls.py`, `test_jury_epoch.py`, `test_jury_minimum.py`, `test_jury_step.py`, `test_jury_count_cycles.py`, `test_differential_jury.py`, `test_disputes.py`, `test_jury_edges.py` | 14 | 2 | 0 | 12 of 12 |
 | `src/jury_seats.vy` | NoxJury | `test_jury.py`, `test_jury_calls.py`, `test_jury_epoch.py`, `test_jury_minimum.py`, `test_jury_step.py`, `test_jury_count_cycles.py`, `test_differential_jury.py`, `test_disputes.py`, `test_jury_edges.py` | 50 | 18 | 1 | 30 of 31 |
 | `src/jury_appeal.vy` | NoxJury | `test_jury.py`, `test_jury_calls.py`, `test_jury_epoch.py`, `test_jury_minimum.py`, `test_jury_step.py`, `test_jury_count_cycles.py`, `test_differential_jury.py`, `test_disputes.py`, `test_jury_edges.py` | 10 | 0 | 0 | 10 of 10 |
+| `src/jury_verdict.vy` | NoxJury | `test_jury.py`, `test_jury_calls.py`, `test_jury_epoch.py`, `test_jury_minimum.py`, `test_jury_step.py`, `test_jury_count_cycles.py`, `test_differential_jury.py`, `test_disputes.py`, `test_jury_panel_edges.py`, `test_jury_count.py` | 31 | 4 | 0 | 24 of 27 |
+| `src/jury_draw.vy` | NoxJury | `test_jury.py`, `test_jury_calls.py`, `test_jury_epoch.py`, `test_jury_minimum.py`, `test_jury_step.py`, `test_jury_count_cycles.py`, `test_differential_jury.py`, `test_disputes.py`, `test_jury_panel_edges.py`, `test_jury_count.py` | 46 | 4 | 0 | 39 of 42 |
+| `src/jury_state.vy` | NoxJury, jury count harness | `test_jury.py`, `test_jury_calls.py`, `test_jury_epoch.py`, `test_jury_minimum.py`, `test_jury_step.py`, `test_jury_count_cycles.py`, `test_differential_jury.py`, `test_disputes.py`, `test_jury_panel_edges.py`, `test_jury_count.py` | 102 | 16 | 1 | 76 of 85 |
 | `src/channel_vouchers.vy` | NoxWorkSettlement | `test_channels.py` | 1 | 1 | 0 | none valid |
 
 The equivalent and surviving mutants, each read by hand:
@@ -56,6 +59,15 @@ The equivalent and surviving mutants, each read by hand:
 | `settle_disputes.vy:49` and `:117`, the bound of `2**32` score challenges | out of reach: each challenge on a listing waits for its jury before the next opens |
 | `settle_disputes.vy:140`, `DynArray[address, 5]` to 6 in `_pay_jurors` | an internal bound every caller already meets |
 | `jury_seats.vy:29`, `range(8)` to `range(9)` in `_popcount` | the count is over a `uint8`, which has no ninth bit |
+| `jury_verdict.vy:81` and `:106`, the outcome of a panel or appeal that fails 0 to 1 | an undecided settle and a failed appeal never read the outcome |
+| `jury_verdict.vy:90`, the losers `DynArray[bytes32, 5]` to 6 | it holds what `_split` returns, at most five |
+| `jury_draw.vy:59` and `:61`, the values of `MOVED` and `SHORT` | the one caller compares the result with `SHORT` by name; neither value is stored or logged |
+| `jury_draw.vy:75`, `queueHead < queueTail` to `<=` | an empty queue holds a zero id at its tail, never a panel id |
+| `jury_state.vy:59`, the exclusions `DynArray[bytes32, 14]` to 15 | an appeal excludes at most nine machines and five jurors |
+| `jury_state.vy:153` and `:164`, `i < seated` to `<=` | the slot past the seated jurors is empty, and a machine id never is |
+| `jury_state.vy:210` to `:212`, the count words 0 to 1 | the `drawCounts` result overwrites all three before they are read |
+| `jury_state.vy:234` and `:237`, `>` to `>=` | at equality both branches give 0 |
+| `jury_state.vy:19`, `MAX_TRIES` 64 to 65 | not equivalent: it differs only on a draw that needs a 65th sample to seat its fifth juror, and no test searches for such a seed |
 
 Every other mutant the first pass left alive now fails a test added for
 it:
@@ -97,6 +109,7 @@ it:
 | `settle_bounties.vy:28` to `:180`; `settle_bounty_close.vy:39`, `:86`, `:89` | `test_settle_bounty_edges.py`: each window at its second, a reward of one wei, the next nonce, each state and outcome, nine claims, the panel exclusions, a lapse of none or one claim, a verdict bit past the claims |
 | `settle_disputes.vy:57`, `:94`, `:114`, `:118`, `:133`, `:148`, `:153`, `:165`, `:182`, `:186`, `:197` | `test_dispute_edges.py`: a contest at its last second, a score challenge without a claim or listing, one winner and none, a failed score jury, a deposit and a bond of one wei, no fee |
 | `jury_votes.vy:41`, `:64`; `jury_seats.vy:54`, `:81`; `jury_appeal.vy:44`, `:99` to `:103` | `test_jury_edges.py`: the commit, reveal and appeal windows at their last second, a vote with bits past the outcome, a panel with one loser, an appeal credit withdrawn once |
+| `jury_verdict.vy:108`, `:134`, `:140`; `jury_draw.vy:29`, `:83`, `:91`; `jury_state.vy:21`, `:22`, `:31`, `:41`, `:118`, `:119`, `:198`, `:222`, `:223`, `:233`, `:235` to `:238` | `test_jury_panel_edges.py` and `test_jury_count.py`: a failed panel outcome, an upheld appeal with one winner, none or a remainder, ten exclusions and five clients, a draw at the last block its hash lasts, a short draw, vote bits past the eighth, the appeal round and state, a client the bond does not name, the draw block across an epoch, the draw count on chosen count words |
 
 The tool itself is held by `tests/test_mutate.py`; 9 of 9 changes to the
 tool by hand fail it.
@@ -120,4 +133,8 @@ on the first pass.
 The jury credit withdrawal had no test: an appeal credit was checked but
 never withdrawn.
 
-Open: `src/jury_verdict.vy`, `src/jury_draw.vy` and `src/jury_state.vy`.
+The jury draw count of review J2 was reached only with words of an old
+tag, so its base, loss and genesis arithmetic ran in no test.
+`tests/harness/jury_count_harness.vy` and a count stub now set each word.
+
+Open: the proof bounty and TPM challenge modules.
