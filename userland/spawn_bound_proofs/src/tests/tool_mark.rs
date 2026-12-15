@@ -54,7 +54,8 @@ fn flat(text: &str) -> String {
 
 /// The kernel host: a start is the one start run_embedded_for_kernel makes,
 /// a pid is alive when sys_pid_alive answers 1, the cc-test runs follow the
-/// feature of cc-test, and the scheduler is yielded to by the wait alone.
+/// embedded cc-test, not a feature, and the scheduler is yielded to by the
+/// wait alone.
 #[test]
 fn the_kernel_host_starts_reads_and_yields_as_the_kernel() {
     let code = flat(include_str!("../../../../src/userspace/init/tool_selftest.rs"));
@@ -64,9 +65,11 @@ fn the_kernel_host_starts_reads_and_yields_as_the_kernel() {
         "->Result<u32,i64>{crate::userspace::tool_capsules::run_embedded_for_kernel(service,argv)}",
         "fnalive(&self,pid:u32)->bool{crate::syscall::microkernel::process::sys_pid_alive(pid)==1}",
         "fnyield_now(&self){crate::sched::yield_now();}",
-        "super::tool_runs::run_all(cfg!(feature=\"nonos-capsule-cc-test\"),&Kernel);",
+        "letcc_test=crate::userspace::tool_capsules::embedded_elf(b\"tool.cc-test\").is_some();",
+        "super::tool_runs::run_all(cc_test,&Kernel);",
     ] {
         assert_eq!(code.matches(glue).count(), 1, "{glue}");
     }
+    assert!(!code.contains("cfg!("), "cc-test without nonos-dev-attest is not embedded");
     assert_eq!(code.matches("yield_now").count(), 2, "the kernel yields only when the wait asks");
 }

@@ -48,6 +48,9 @@ impl super::tool_runs::Host for Kernel {
     }
 }
 
+/// The mark runs follow the embedded cc-test itself, which a kernel holds
+/// with nonos-dev-attest alone, not the feature of cc-test.
 pub(super) fn run() {
-    super::tool_runs::run_all(cfg!(feature = "nonos-capsule-cc-test"), &Kernel);
+    let cc_test = crate::userspace::tool_capsules::embedded_elf(b"tool.cc-test").is_some();
+    super::tool_runs::run_all(cc_test, &Kernel);
 }
