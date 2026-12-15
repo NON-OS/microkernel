@@ -69,7 +69,7 @@ and D3 of [the Dart route](../../docs/proposals/native-runtimes-dart.md).
   ([`pthread_getattr_np.c`](../nonos_musl/overlay/src/thread/pthread_getattr_np.c)),
   and `main.cc` still starts the thread, whose comment names the old cause.
   A thread the C library starts
-  ([`clone.c:27`](../nonos_musl/overlay/src/thread/clone.c#L27 "__clone"))
+  ([`userland/nonos_musl/overlay/src/thread/clone.c:17`](../nonos_musl/overlay/src/thread/clone.c#L17 "__clone"))
   has the stack its attributes give.
 - [`build.sh`](build.sh) runs no binary of the SDK before
   `python3 -m nonos_dart sdk`

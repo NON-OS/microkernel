@@ -14,7 +14,7 @@ How to read it. A sentence about the tree as it stands cites the file and line i
 
 ## Context
 
-A user enrols a release root from another machine on the consent strip, and Settings removes one. Each change hands back the whole list of release roots sealed under the machine key, for userland to keep, and the keyring hands the list back to the kernel once a boot ([`src/syscall/microkernel/workbench_consent/mod.rs:52-57`](../src/syscall/microkernel/workbench_consent/mod.rs#L52-L57 "RESTORE_ROOTS"), [`src/syscall/microkernel/workbench_consent/ops.rs:52`](../src/syscall/microkernel/workbench_consent/ops.rs#L52 "keyring")).
+A user enrols a release root from another machine on the consent strip, and Settings removes one. Each change hands back the whole list of release roots sealed under the machine key, for userland to keep, and the keyring hands the list back to the kernel once a boot ([`src/syscall/microkernel/workbench_consent/mod.rs:52-57`](../src/syscall/microkernel/workbench_consent/mod.rs#L52-L57 "RESTORE_ROOTS"), [`src/syscall/microkernel/workbench_consent/ops.rs:53`](../src/syscall/microkernel/workbench_consent/ops.rs#L53 "keyring")).
 
 The parts that exist on main:
 

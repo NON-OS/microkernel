@@ -51,7 +51,7 @@ No proof crate covers this capsule.
 
 ## Not done yet
 
-- `tools-2048` keeps the score as `u64` (`userland/upstream-src/tools-2048/src/core.rs:166`), but
+- `tools-2048` keeps the score as `u64` ([`userland/upstream-src/tools-2048/src/core.rs:166`](../upstream-src/tools-2048/src/core.rs#L166 "score")), but
   `src/game/paint.rs:38` casts it to `u32` before drawing, so a score past `u32::MAX` would wrap
   on screen.
 

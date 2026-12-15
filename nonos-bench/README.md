@@ -2,7 +2,7 @@
 
 `nonos_bench_core` is the cycle-counter reduction shared by the kernel and the terminal capsule, so both report the same statistics about the same machine ([`Cargo.toml:4`](Cargo.toml#L4 "kernel")). It is `no_std`, allocates nothing and has no dependencies ([`src/lib.rs:41`](src/lib.rs#L41 "no_std")). It guarantees three things: every counter read is fenced, the cost of the reads is measured and subtracted, and a run is reduced to nearest-rank percentiles and a maximum, never a mean ([`src/lib.rs:28`](src/lib.rs#L28 "mean")).
 
-Users: the kernel sample reducer ([`src/sys/bench/measure/sample.rs:21`](../src/sys/bench/measure/sample.rs#L21 "nonos_bench_core")), the terminal `bench` builtin ([`run.rs:19`](../userland/capsule_terminal/src/command/builtin/bench/run.rs#L19 "nonos_bench_core")), and the host build of `demo_screen_proofs` ([`Cargo.toml:47`](../userland/demo_screen_proofs/Cargo.toml#L47 "nonos_bench_core")). The root manifest names it at [`Cargo.toml:1591`](../Cargo.toml#L1591 "nonos_bench_core").
+Users: the kernel sample reducer ([`src/sys/bench/measure/sample.rs:21`](../src/sys/bench/measure/sample.rs#L21 "nonos_bench_core")), the terminal `bench` builtin ([`run.rs:19`](../userland/capsule_terminal/src/command/builtin/bench/run.rs#L19 "nonos_bench_core")), and the host build of `demo_screen_proofs` ([`Cargo.toml:47`](../userland/demo_screen_proofs/Cargo.toml#L47 "nonos_bench_core")). The root manifest names it at [`Cargo.toml:1595`](../Cargo.toml#L1595 "nonos_bench_core").
 
 ## How it works
 

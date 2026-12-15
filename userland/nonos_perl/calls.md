@@ -22,7 +22,7 @@ errno.
 | `alarm` | `alarm` of the C library is `setitimer`, which has no case and answers ENOSYS ([`sys.c:733`](../nonos_musl/overlay/src/nonos/sys.c#L733 "default")): no alarm is delivered |
 | `times` | `times` has no case either; perl does not read the error, and the four numbers are not measured |
 | `$0 =` | `prctl` answers EINVAL ([`sys.c:726`](../nonos_musl/overlay/src/nonos/sys.c#L726 "SYS_prctl")); perl ignores it |
-| `$^X` | `readlink` of `/proc/self/exe` fails, there are no links ([`fd.c:2129`](../nonos_musl/overlay/src/nonos/fd.c#L2129 "SYS_readlink")); perl takes `argv[0]` |
+| `$^X` | `readlink` of `/proc/self/exe` fails, there are no links ([`userland/nonos_musl/overlay/src/nonos/fd.c:2124`](../nonos_musl/overlay/src/nonos/fd.c#L2124 "SYS_readlink")); perl takes `argv[0]` |
 | CPU-time clocks (`Time::HiRes`) | `clock_gettime` answers EINVAL for any clock but the wall and monotonic ones ([`sys.c:81`](../nonos_musl/overlay/src/nonos/sys.c#L81 "No per-process")) |
 | files mapped | `mmap` of a file is ENODEV ([`map.c:75`](../nonos_musl/overlay/src/nonos/map.c#L75 "nothing maps a file")); `PerlIO::mmap` is not built |
 

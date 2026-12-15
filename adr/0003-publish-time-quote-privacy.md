@@ -42,7 +42,7 @@ By the TPM 2.0 library specification (part 2, `TPMS_ATTEST`, and the attestation
 
 The `clock` field is not obfuscated for any key. It is a counter of powered-on milliseconds that only `TPM2_Clear` resets (part 2, `TPMS_CLOCK_INFO`).
 
-What a reader can do with it. A listing carries its publish time ([`userland/nonos_dev_listing/src/seal.rs:74`](../userland/nonos_dev_listing/src/seal.rs#L74 "published_at_ms")), and the store sees the upload time in any case. For two documents of one machine made in one powered-on stretch, the difference of the two clocks equals the difference of the two publish times, to the seconds the person took at the strip. For a machine that is never switched off, publish time minus clock is one value for every app it ever publishes. So:
+What a reader can do with it. A listing carries its publish time ([`userland/nonos_dev_listing/src/seal.rs:90`](../userland/nonos_dev_listing/src/seal.rs#L90 "published_at_ms")), and the store sees the upload time in any case. For two documents of one machine made in one powered-on stretch, the difference of the two clocks equals the difference of the two publish times, to the seconds the person took at the strip. For a machine that is never switched off, publish time minus clock is one value for every app it ever publishes. So:
 
 - two apps published from one machine without a power cycle between them can be linked with good confidence by anyone who reads the store;
 - for a machine that stays on, the link holds across all its apps, and the constant is close to an identifier of the machine until the next clear or power cycle;
