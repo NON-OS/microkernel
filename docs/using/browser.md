@@ -4,9 +4,9 @@ Use the Browser to open web pages and search over the network you choose, and le
 
 ## Open the Browser
 
-- Click the `Browser` tile on the dock, choose `Go` then `Browser` on the menu bar, or pick `Browser` in the Launchpad. The window is titled `NONOS Browser`.
+- Choose `Go` then `Browser` on the menu bar ([`userland/capsule_desktop_shell/src/render/menubar_menu/rows.rs:57-58`](../../userland/capsule_desktop_shell/src/render/menubar_menu/rows.rs#L57-L58 "GO_ITEMS")), or type `browser` in a Terminal. The window is titled `NONOS Browser`.
 - It opens on its home page with the caret in the address bar. The home page has a search field, `Search or enter a URL`, and four shortcuts to plain http sites: `neverssl.com`, `example.com`, `info.cern.ch` and `httpforever.com`.
-- The Browser is one of the eight optional apps first-boot setup can turn off. A dock click then says the app was `turned off at setup`.
+- The Browser is one of the eight optional apps first-boot setup can turn off. Asking for it then says the app was `turned off at setup`.
 - Init keeps it off on the Safe Mode, Air-Gapped and Recovery [boot profiles](../overview/glossary-amnesic-boot.md#boot-profile).
 - An image built with the `airgapped` [build profile](../overview/glossary-boot-root-record.md#build-profile) does not carry it at all: that profile drops `nonos-capsule-browser` with every other network feature.
 
@@ -52,7 +52,7 @@ While the page has the keyboard, its scripts hear each key first, and a script t
 - Text fields, text areas, check boxes, radio buttons, lists and buttons work. A form is sent as a GET or a urlencoded POST. A file field is left out, so nothing can be uploaded, and a form with more than 512 fields is not sent.
 - There are no tabs. Each window is a process of its own, with its own cookies, history and network choice.
 - One process, `app.browser`, starts at boot with the other apps and waits without a window. A window you open is normally a new process, `app.browser.1`, `app.browser.2` or `app.browser.3`, each an [endpoint](../overview/glossary-dma-pool.md#endpoint) declared in the signed [manifest](../overview/glossary-linux-personality.md#manifest). With all three open, a request for another raises one of them instead.
-- The dock tile and `Go` then `Browser` raise a Browser window that is already open, and open a new one only when there is none. `Browser` in the Launchpad asks for a new window each time.
+- `Go` then `Browser`, and `browser` typed in a Terminal, raise a Browser window that is already open, and open a new one only when there is none ([`userland/capsule_desktop_shell/src/server/handlers/launch_by_name/targets.rs:36-40`](../../userland/capsule_desktop_shell/src/server/handlers/launch_by_name/targets.rs#L36-L40 "go_step")).
 - Closing a window ends its process, and what the process held in memory goes with it. The boot-time `app.browser` process draws a window only when the kernel will not queue a new one; it then goes back to waiting when that window closes, and keeps what it holds in memory.
 
 ## The about: pages

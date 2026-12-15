@@ -78,15 +78,15 @@ and says so. `help <command>` has a page for every command `help` lists, and
 
 ## Launchpad tool tiles
 
-A tool tile in the Launchpad hands the Terminal a command line through the
+A tool tile in the Launchpad, which only a `desktop-dock` build has and no image turns on
+(`userland/capsule_desktop_shell/Capsule.mk:33-40`), hands the Terminal a command line through the
 shell `OP_TAKE_OPEN_ARG`, the call the editor uses to take a path
 (`term/handed/`). The reply is `run:<line>` (run it as typed) or
 `type:<line>` (leave it on the prompt, cursor at the end, for its
 arguments). No path starts with either word, and anything else is ignored,
 as is a line with a control byte in it. The window asks on every tick for
 its first 3 s, so a command from the tile that launched it shows up with the
-window. After that it asks twice a second, which covers a tile clicked
-while the Terminal is open and raised. The command goes into the untouched
+window. After that it asks twice a second, which covers a tile clicked while the Terminal is open and raised. The command goes into the untouched
 tab of a fresh window, or a new tab otherwise. A run goes through `on_enter`
 like a typed line, so it is echoed, kept in history and its output lands in
 that tab. Only the shell can answer the call (`desktop_shell` is a name no

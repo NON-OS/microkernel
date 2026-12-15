@@ -6,7 +6,7 @@ Part of [NONOS documentation](README.md).
 
 - [Using NONOS](using/README.md): the guide for everyday use, and a first hour
   on the desktop.
-- [The desktop](using/desktop.md): the menu bar, the dock, the Launchpad,
+- [The desktop](using/desktop.md): the menu bar, how apps open,
   windows and the apps that ship.
 - [Everyday apps](using/apps.md): Editor, Calculator and Processes, their
   keys, what each keeps and where each stops.

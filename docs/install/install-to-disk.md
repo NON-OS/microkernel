@@ -8,7 +8,7 @@ The installer is `capsule_install`. It writes the system this machine is running
 
 - Boot the stick and choose `Install NØNOS` in the boot menu. Setup opens with Install chosen on its Mode step. When you finish the Review step, the installer takes the whole screen, with no desktop behind it. If the stick kept its answers under an earlier release, setup does not run and the installer opens at once.
 - Choose `Install to this computer` on the Mode step of setup, on any boot that runs setup.
-- From the desktop, open the Install tile on the dock. The installer then runs in a window.
+- From the desktop, type `open install` in a Terminal ([`userland/capsule_terminal/src/command/builtin/nox/run.rs:33`](../../userland/capsule_terminal/src/command/builtin/nox/run.rs#L33 "launch_named"); `install` alone is the package command), or in a live session choose `Install NONOS` in the offer the desktop shows ([`userland/capsule_desktop_shell/src/server/handlers/live_prompt/click.rs:20-21`](../../userland/capsule_desktop_shell/src/server/handlers/live_prompt/click.rs#L20-L21 "INSTALLER")). The installer then runs in a window. No image has the Install tile of the dock ([`userland/capsule_desktop_shell/Capsule.mk:33-40`](../../userland/capsule_desktop_shell/Capsule.mk#L33-L40 "desktop-dock")).
 
 If you leave the full-screen installer without installing, the desktop starts, and the kernel log says `[INIT] installer ended without a restart; starting the desktop`. A kernel built without the installer stops an install boot with `Install NONOS: this image has no installer`, before anything starts.
 
@@ -130,7 +130,7 @@ Installing to an internal NVMe disk and booting from it was reported on real har
   - Mode starts on Install on an install boot: `mode_sel`, [`userland/capsule_setup_wizard/src/state.rs:85`](../../userland/capsule_setup_wizard/src/state.rs#L85 "mode_sel").
   - Kept answers open the installer at once: `install_boot`, [`userland/capsule_setup_wizard/src/main.rs:40-42`](../../userland/capsule_setup_wizard/src/main.rs#L40-L42 "install_boot").
   - Install on the Mode step hands over the screen on any boot: `Ended::Installer`, [`src/userspace/init/supervisor/after_setup.rs:38-45`](../../src/userspace/init/supervisor/after_setup.rs#L38-L45 "Installer").
-  - The Install tile on the dock: `tile(LauncherIcon::Install, ...)`, `userland/capsule_desktop_shell/src/state/apps/table.rs:39`.
+  - The Install app the shell opens by its label: [`userland/capsule_desktop_shell/src/state/apps/table.rs:40`](../../userland/capsule_desktop_shell/src/state/apps/table.rs#L40 "Install").
   - Leaving the installer starts the desktop: `spawn_post_wizard`, [`src/userspace/init/supervisor/after_install.rs:45-48`](../../src/userspace/init/supervisor/after_install.rs#L45-L48 "spawn_post_wizard").
   - A kernel without the installer stops: `refuse_install_without_installer`, [`src/kernel_core/init/entry/install_refusal.rs:38-43`](../../src/kernel_core/init/entry/install_refusal.rs#L38-L43 "refuse_install_without_installer").
 - The screens

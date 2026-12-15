@@ -3,7 +3,7 @@
 `tokei` 14.0.0 from crates.io (https://github.com/XAMPPRocky/tokei.git) counts lines of code,
 comments and blanks per language. This directory holds only the capsule declaration that packages
 the upstream binary for NONOS; the source lives in `userland/upstream-src/tokei`. It is for someone
-at the terminal sizing up a source tree, who reaches it from the terminal or the desktop launchpad.
+at the terminal sizing up a source tree, who reaches it from the terminal.
 
 ## Role
 
@@ -44,7 +44,8 @@ Endpoints: service `service:4910:tool.tokei`, reply `reply:4911:endpoint.tool.to
 There is no IPC protocol of its own: the capsule runs upstream `main` with an argv. The terminal
 maps the typed name `tokei` to service `tool.tokei`
 (`userland/capsule_terminal/src/command/builtin/tool.rs`), calls `mk_tool_run`, and attaches the
-child to its tty so it feeds stdin and drains stdout. The desktop launchpad lists the same service
+child to its tty so it feeds stdin and drains stdout. The Launchpad of a `desktop-dock` build lists the same service, and no image
+turns that feature on (`userland/capsule_desktop_shell/Capsule.mk:33-40`); the service is listed
 in `userland/capsule_desktop_shell/src/state/tool_apps.rs`. Files the tool opens go through the std
 layer in `toolchain/nonos-std/sys/fs/nonos`, which asks the vfs capsule over IPC.
 

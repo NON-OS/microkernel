@@ -132,5 +132,5 @@ in, the progress words and buttons, and what Enter and `u` do (`src/store/next_s
 - Only `linux.` listings can be installed or opened (`src/store/install.rs`), and Community
   listings built on this machine started or their key trusted; NONOS listings, and Community
   listings whose release the market did not return, answer "part of this system: start it from
-  the dock".
+  the dock", though no image has a dock (`userland/capsule_desktop_shell/Capsule.mk:33-40`).
 - `build.rs` exports `ABOUT_GIT_SHA`, but nothing in `src/` reads it.

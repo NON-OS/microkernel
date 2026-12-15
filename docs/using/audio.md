@@ -99,7 +99,7 @@ Video (`app.video_player`) plays Motion-JPEG AVI files and nothing else.
 
 ## Pictures
 
-Pictures do not open in this release. Image Viewer, the gallery and picture viewer, is in no image a build profile makes: no profile turns it on. Its Launchpad tile, and a picture opened on the desk, end in the notice `Image Viewer is not running; it has one window`, and Files, when its hand-off fails, shows the bytes of the picture in its own preview pane. See [Image Viewer and Clock](apps.md#image-viewer-and-clock).
+Pictures do not open in this release. Image Viewer, the gallery and picture viewer, is in no image a build profile makes: no profile turns it on. Its name typed in a Terminal, and a picture opened on the desk, end in the notice `Image Viewer is not running; it has one window`, and Files, when its hand-off fails, shows the bytes of the picture in its own preview pane. See [Image Viewer and Clock](apps.md#image-viewer-and-clock).
 
 ## Where this comes from
 

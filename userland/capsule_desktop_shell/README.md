@@ -10,17 +10,17 @@ the tray, menus, toasts and dialogs, and in a build with the dock the dock
 and the Launchpad. The
 layering, input grabs and work area are described in
 [0.9.2-notes.md](../../docs/using/desktop.md).
-The dock and the Launchpad are the Cargo feature `desktop-dock`, off by
-default (`Capsule.mk` says how to turn it on). Off, the shell draws neither,
+The dock and the Launchpad are the Cargo feature `desktop-dock`, off in every
+image ([`Capsule.mk:33-40`](Capsule.mk#L33-L40 "desktop-dock")). Off, the shell draws neither,
 registers no window with the wm, sets no band at the foot of the screen,
 answers `OP_SPOTLIGHT_OPEN` as an op it does not serve, and runs no dock sync
 or dock timers; the menu bar keeps its menus, status and clock, without the
-Launchpad magnifier and menu rows. On, the shell registers the dock popup
+Launchpad magnifier and menu rows; the Terminal opens once at login and the
+brand brings it forward ([`src/server/terminal_reach.rs:25`](src/server/terminal_reach.rs#L25 "at_login")). On, the shell registers the dock popup
 window and tells the wm the band of the dock (`OP_BOTTOM_BAND_SET`), which new
 windows are placed and sized clear of.
 It consumes the compositor, wm and input router services and coordinates
-with the wallpaper and market capsules. No graphics hardware is touched
-directly. The page is
+with the wallpaper and market capsules. No graphics hardware is touched directly. The page is
 [Applications, window manager and desktop shell](../../docs/userland/writing-an-app.md).
 
 ```text
@@ -43,7 +43,7 @@ wm / wallpaper / market (peer IPC)
 - `MkMmap` allocates the overlay backing buffer, sized from the
   compositor `OP_DISPLAY_INFO`.
 - `MkSurfaceRegister` / `MkSurfaceShare` publish the overlay.
-- `MkSpawnInstance` opens another window of an app from the dock. An app
+- `MkSpawnInstance` opens another window of an app from a menu or a Terminal. An app
   with no window open is first offered to the process started for it at
   boot, which waits idle for an open: it takes the first window, so one
   process holds one window (`state/taskbar/first_open.rs`). The menu bar
@@ -176,7 +176,7 @@ with the review key of the machine; the toast says "Posted the review of
 |---|---|---|
 | 0x0001 | CoreExec | run user code |
 | 0x0004 | Network | ask `net.dhcp.client` its lease for the tray indicator |
-| 0x0008 | IPC | recv on 4410 + send to peers, the clipboard among them for Ctrl+V in the rename box and the Launchpad search |
+| 0x0008 | IPC | recv on 4410 + send to peers, the clipboard among them for Ctrl+V in the rename box and, with `desktop-dock`, the Launchpad search |
 | 0x0010 | Memory | overlay backing + tray + notify tables |
 | 0x0040 | FileSystem | list the root and ask the state of the store through vfs (`src/vfs_client`); vfs serves only a holder of FileSystem |
 | 0x0100 | Debug (optional) | the frame-time counter lines and the stuck-setup line; only a `capsule-serial-debug` build grants it |
@@ -252,7 +252,7 @@ crypto cap.
 ## State ownership
 
 `Context` owns: peer ports, display dims, the desk and chrome backings,
-the grabs it holds, the tray table, the window tracking of the dock, toasts,
+the grabs it holds, the tray table, the window tracking of the apps, toasts,
 next request id.
 
 ## What the chrome says
@@ -265,9 +265,9 @@ next request id.
   gives. `MkBatteryStatus` refuses on every machine today (the kernel has no
   AML interpreter to read ACPI `_BST`), so no battery is shown rather than
   "AC". There is no unread-notification dot: a notification is its toast.
-- A launch that opens nothing says so, from the dock, a menu, the Launchpad,
-  a dialog or Ctrl+Alt+Esc: "<App> turned off at setup", the reason of Qwen,
-  or "<App> did not open" (`apps_off/open.rs`). A tool tile hands the
+- A launch that opens nothing says so, from a menu, a Terminal, a dialog,
+  Ctrl+Alt+Esc, or with `desktop-dock` the dock: "<App> turned off at setup", the reason of Qwen,
+  or "<App> did not open" (`apps_off/open.rs`). With `desktop-dock`, a tool tile hands the
   Terminal its command line (`state/open_arg/`). `pastel` runs at once,
   since it prints its help with no arguments. Every other tool is typed
   with the cursor after it, ready for its arguments. Open With answers the
@@ -306,7 +306,7 @@ must compile clean.
 
 ## Explicit non-goals today
 
-- Search covers the Launchpad apps, tools and installed programs, not
+- The Launchpad search (`desktop-dock` only) covers apps, tools and installed programs, not
   files or the content of other capsules.
 - No tray icons beyond text label (deferred until toolkit images).
 - No notification persistence across restart.

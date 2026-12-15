@@ -10,7 +10,6 @@ All apps share one clipboard, the `clipboard` service. It holds text only, and e
 | Editor | `Ctrl+C` copies the selection, or the whole document when nothing is selected. `Ctrl+X` cuts. | `Ctrl+V`, at most the first 512 bytes |
 | Browser | `Ctrl+C`, `Ctrl+X` in the address bar | `Ctrl+V` in the address bar |
 | Wallet | `Copy address`, `Copy the private address`, `Copy faucet address` | `Ctrl+V` into the recipient of a payment or a shield payment |
-| Launchpad | | `Ctrl+V` into the search |
 | Settings, Calculator | | `Ctrl+V` or `Shift+Insert` into the field being edited; Calculator takes a number or a sum |
 | Files, Processes, Music | | `Ctrl+V` or `Shift+Insert` into the search or filter field |
 
@@ -63,7 +62,7 @@ Three capsules make the desktop, and every pixel reaches the display through the
 
 - The compositor draws every pixel a window shows. It presents through the virtio-gpu driver when one answers, otherwise through the kernel copy to the UEFI framebuffer.
 - The window manager keeps each window place, size, stacking order and focus. It never sees pixels.
-- The desktop shell owns two full-screen layers: the desk under every window, with the desktop icons, and the chrome over every window, with the menu bar, the dock, the Launchpad, menus and notices.
+- The desktop shell owns two full-screen layers: the desk under every window, with the desktop icons, and the chrome over every window, with the menu bar, menus and notices.
 
 The compositor keeps a band at the top right of the screen, inside the menu bar and in its colour, that no window can cover or imitate. It holds five small glyphs: a camera (green while the camera is on), a microphone (amber), two arrows (red while the `net.raw` of a lab build has a raw socket open, sending hand-built packets on the lab card or reading every frame it hears; no other build can light it), a screen (blue just after a screenshot) and a lock (white while a system prompt or the lock screen holds the trusted band). Each is dim grey while off, so the band is always there to look at. When the machine runs without an IOMMU, so device DMA is not confined by hardware, the bottom edge of the band is red for the whole session, and the boot splash says `device DMA not confined by hardware` in red under its attestation panel. Both read the kernel `BOOT_DMA_UNCONFINED` flag (`userland/compositor/src/frame_pacer/indicator_band.rs`, `userland/capsule_boot_splash/src/warning.rs`).
 
@@ -91,14 +90,10 @@ The code behind each section, at the commit in the footer.
   - The status area, in order: `status` in [`userland/capsule_desktop_shell/src/render/topbar/status.rs:35-69`](../../userland/capsule_desktop_shell/src/render/topbar/status.rs#L35-L69 "status").
   - The two battery labels: `NO_BATTERY` and `UNAVAILABLE` in [`userland/capsule_desktop_shell/src/state/indicators/battery_text/label.rs:26-27`](../../userland/capsule_desktop_shell/src/state/indicators/battery_text/label.rs#L26-L27 "UNAVAILABLE").
   - No percentage without an AML interpreter: `sys_battery_status` in [`src/syscall/microkernel/battery.rs:54-63`](../../src/syscall/microkernel/battery.rs#L54-L63 "sys_battery_status").
-- The dock
-  - Fifteen dock tiles, Image Viewer left off: `DOCK_APPS` in [`userland/capsule_desktop_shell/src/state/apps/table.rs:50-56`](../../userland/capsule_desktop_shell/src/state/apps/table.rs#L50-L56 "DOCK_APPS").
+- Opening apps
+  - No dock and no Launchpad in any image: `desktop-dock` in [`userland/capsule_desktop_shell/Capsule.mk:33-40`](../../userland/capsule_desktop_shell/Capsule.mk#L33-L40 "desktop-dock").
+  - A label typed in a Terminal opens its app: `named` in [`userland/capsule_terminal/src/command/builtin/nox/open_name.rs:31-33`](../../userland/capsule_terminal/src/command/builtin/nox/open_name.rs#L31-L33 "named"), and `launch` in [`userland/capsule_desktop_shell/src/server/handlers/launch_by_name/launch.rs:51-62`](../../userland/capsule_desktop_shell/src/server/handlers/launch_by_name/launch.rs#L51-L62 "launch").
   - The notices when nothing opens: `NO_WINDOW` and `OFF_AT_SETUP` in [`userland/capsule_desktop_shell/src/state/says/launch.rs:34-36`](../../userland/capsule_desktop_shell/src/state/says/launch.rs#L34-L36 "OFF_AT_SETUP").
-  - The brand shows the dock for 1800 ms: `BRAND_REVEAL_MS` in [`userland/capsule_desktop_shell/src/state/taskbar/dock_rule.rs:39`](../../userland/capsule_desktop_shell/src/state/taskbar/dock_rule.rs#L39 "BRAND_REVEAL_MS").
-- The Launchpad
-  - The four kinds of tile: `launch` in [`userland/capsule_desktop_shell/src/server/handlers/launchpad.rs:73-75`](../../userland/capsule_desktop_shell/src/server/handlers/launchpad.rs#L73-L75 "launch").
-  - The package file prompt: `begin` in [`userland/capsule_desktop_shell/src/server/handlers/pkg_install.rs:21-27`](../../userland/capsule_desktop_shell/src/server/handlers/pkg_install.rs#L21-L27 "begin").
-  - Search over the name of every tile, in any case: `rebuild` in [`userland/capsule_desktop_shell/src/render/launchpad/view.rs:35-58`](../../userland/capsule_desktop_shell/src/render/launchpad/view.rs#L35-L58 "rebuild").
 - Desktop icons
   - The desk lists the home folder: `HOME` in [`userland/capsule_desktop_shell/src/server/desktop/home.rs:28`](../../userland/capsule_desktop_shell/src/server/desktop/home.rs#L28 "HOME").
   - A folder goes with everything in it: `RECURSIVE` in [`userland/capsule_desktop_shell/src/vfs_client/remove.rs:31-33`](../../userland/capsule_desktop_shell/src/vfs_client/remove.rs#L31-L33 "RECURSIVE").
@@ -112,7 +107,7 @@ The code behind each section, at the commit in the footer.
   - The frame of the full-screen control: `full_screen` in [`userland/app_skeleton/src/runner/chrome.rs:117-120`](../../userland/app_skeleton/src/runner/chrome.rs#L117-L120 "full_screen").
   - New windows centred, then stepped in runs of five: `cascade` and `CASCADE_WRAP` in [`userland/capsule_wm/src/server/handlers/window_open/cascade.rs:22-30`](../../userland/capsule_wm/src/server/handlers/window_open/cascade.rs#L22-L30 "CASCADE_WRAP").
 - Apps that ship
-  - Labels, services and dock order: `LAUNCHER_APPS` in [`userland/capsule_desktop_shell/src/state/apps/table.rs:23-56`](../../userland/capsule_desktop_shell/src/state/apps/table.rs#L23-L56 "LAUNCHER_APPS").
+  - Labels, services and table order: `LAUNCHER_APPS` in [`userland/capsule_desktop_shell/src/state/apps/table.rs:23-56`](../../userland/capsule_desktop_shell/src/state/apps/table.rs#L23-L56 "LAUNCHER_APPS").
   - The eight setup switches, and what setup shows as always on: `OPTIONAL` and `REQUIRED` in [`userland/policy_proto/src/apps/table.rs:43-57`](../../userland/policy_proto/src/apps/table.rs#L43-L57 "REQUIRED").
   - No Settings field for apps turned off: `ALL_FIELDS` in [`userland/capsule_settings/src/settings/schema/all_fields.rs:24-41`](../../userland/capsule_settings/src/settings/schema/all_fields.rs#L24-L41 "ALL_FIELDS").
   - The seven tools, `grex` first: [`userland/capsule_settings/src/settings/schema/all_fields.rs:24-30`](../../userland/capsule_settings/src/settings/schema/all_fields.rs#L24-L30 "ALL_FIELDS").

@@ -70,7 +70,7 @@ flowchart LR
 
 ## Changed
 
-- Nothing of the City existed at 0.9.3.5. The terminal now opens on its Terminal World street, and a Launchpad tile opens the City. [`capsule_terminal/src/world/new.rs:26`](../../../userland/capsule_terminal/src/world/new.rs#L26 "glacier"), [`capsule_desktop_shell/src/state/apps/table.rs:42`](../../../userland/capsule_desktop_shell/src/state/apps/table.rs#L42 "City")
+- Nothing of the City existed at 0.9.3.5. The terminal now opens on its Terminal World street, and `city` typed in it opens the City ([`capsule_terminal/src/command/builtin/nox/open_name.rs:31-33`](../../../userland/capsule_terminal/src/command/builtin/nox/open_name.rs#L31-L33 "named")); its Launchpad tile is in no image ([`capsule_desktop_shell/Capsule.mk:33-40`](../../../userland/capsule_desktop_shell/Capsule.mk#L33-L40 "desktop-dock")). [`capsule_terminal/src/world/new.rs:26`](../../../userland/capsule_terminal/src/world/new.rs#L26 "glacier"), [`capsule_desktop_shell/src/state/apps/table.rs:42`](../../../userland/capsule_desktop_shell/src/state/apps/table.rs#L42 "City")
 
 ## Status and limits
 

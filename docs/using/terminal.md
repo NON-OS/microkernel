@@ -65,8 +65,8 @@ The prompt reads `nonos@nonos ~/workspace/project main 1 job %`: who and where y
 
 ## Tabs and windows
 
-- The window opens at 1240 by 720 pixels, centred between the menu bar and the dock on a 1920 by 1080 screen: about 130 columns and 30 rows. On a smaller screen it opens as large as fits, centred. The prompt sits on the line under the last output and moves down with it until the window is full.
-- `Ctrl+Alt+T` brings the Terminal forward from anywhere on the desktop, or opens it.
+- The window opens at 1240 by 720 pixels, centred below the menu bar on a 1920 by 1080 screen: about 130 columns and 30 rows. On a smaller screen it opens as large as fits, centred. The prompt sits on the line under the last output and moves down with it until the window is full.
+- `Ctrl+Alt+T` brings the Terminal forward from anywhere on the desktop, or opens it, and so does a click on the brand at the left of the menu bar ([`userland/capsule_desktop_shell/src/server/terminal_reach.rs:39-43`](../../userland/capsule_desktop_shell/src/server/terminal_reach.rs#L39-L43 "brand_press")). The label of an app typed at the prompt opens that app; see [Opening apps](desktop.md#opening-apps).
 - `F12` drops the window down under the menu bar, the full width of the screen and 45% of its height, drawn whole before it shows; `F12` again, or `Esc` on an empty line with nothing else open, puts it back where it was. `F12` is the even of the drop-down while a program runs.
 - A new tab opens on a splash: the NONOS banner, the system facts with a `start` row naming `help`, `Tab`, `Ctrl+R` and `Ctrl+K`, and, when the window is wide enough, the same slashed zero drawn at the resolution of the screen itself.
 - A window holds up to nine tabs. `Ctrl+Shift+T` opens one, `Ctrl+Shift+W` closes one, `Ctrl+PgUp` and `Ctrl+PgDn` switch, and `Ctrl+1` to `Ctrl+9` jump to a tab.

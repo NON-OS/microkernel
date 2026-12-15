@@ -46,5 +46,6 @@ lands alone, and phase 13 is believed only after a boot.
 | 13.6 | The menu and dock shadow takes the `shadow` role | `refactor(shell): the shadow is the theme` |
 
 The proof for each step is `desktop_proofs`, plus a check that the shell palette tests still
-hold. On the boot, look at the menus, the prompts, the toasts and the dock in a dark theme and
-in Light.
+hold. On the boot, look at the menus, the prompts and the toasts in a dark theme and
+in Light; the dock of 13.5 and 13.6 is off in every image ([`userland/capsule_desktop_shell/Capsule.mk:33-40`](../../../../userland/capsule_desktop_shell/Capsule.mk#L33-L40 "desktop-dock")), so it shows only on a
+`desktop-dock` build.

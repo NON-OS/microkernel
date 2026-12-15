@@ -87,8 +87,8 @@ the base apps; with `--apps` the ones named, from processes, files, audio,
 video, calculator, editor, store, about, browser, terminal, wallet,
 settings, launchpad, city and lock (`showcase_apps.py`), the lock last.
 Each opens as a user opens it: a name typed in a Terminal, Super+Space for
-the Launchpad, Super+L for the lock. `--text-size largest` first sets the
-text size in Settings by the keys a user presses and goes on only once
+the Launchpad (`showcase_apps.py:40`), which shows only on a `desktop-dock` build as no image
+turns it on (`userland/capsule_desktop_shell/Capsule.mk:33-40`), Super+L for the lock. `--text-size largest` first sets the text size in Settings by the keys a user presses and goes on only once
 Settings says on the serial line that it stored it. A screen that does not
 come about is a FAILED row naming its step, and an index with no shot in
 it is refused.

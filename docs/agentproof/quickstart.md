@@ -5,7 +5,7 @@ ordinary Linux program in a box NONOS enforces. When it ends you get a report of
 the box refused, by kind, with examples.
 
 Everything on this page was run on a booted NONOS 0.9.3 development image: QEMU, Intel IOMMU
-enforcing, the Terminal opened from the dock. The outputs below are copied from that boot.
+enforcing, the Terminal opened from the dock of that build. No image now builds the dock ([`userland/capsule_desktop_shell/Capsule.mk:33-40`](../../userland/capsule_desktop_shell/Capsule.mk#L33-L40 "desktop-dock")): the Terminal opens at login, and `Ctrl+Alt+T` brings it back. The outputs below are copied from that boot.
 
 ## 1. Write the agent
 

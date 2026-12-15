@@ -18,7 +18,9 @@ shell-frametime = []
 # The dock of app icons at the foot of the screen and the grid of the Launchpad,
 # with the band the window manager keeps clear for the dock. Off: neither is
 # drawn, registered with the window manager or listening, and windows size and
-# place against the whole height below the menu bar. Capsule.mk turns it on.
+# place against the whole height below the menu bar. Capsule.mk leaves it off
+# in every image; name it in CAPSULE_CARGO_FEATURES there (or, for a development
+# image alone, CAPSULE_DEV_CARGO_FEATURES) to turn it on.
 desktop-dock = []
 # A scene line from a Terminal window (OP_SCENE) asks an app to place its own
 # window to an exact rectangle (OP_PLACE_SELF), for a composed screenshot. Only

@@ -14,7 +14,7 @@ workbench rule and the boot profile can remove more
 1. [Userland](userland/README.md): what a capsule is and how it goes from
    source to a process.
 2. [Writing an app](userland/writing-an-app.md): a windowed app from its
-   crate to a tile on the dock.
+   crate to a window the shell opens by name.
 3. [Manifests and capabilities](userland/manifests-and-capabilities.md):
    from `Capsule.mk` to a signed manifest to the capability word.
 4. [libc and the Rust runtimes](userland/libc.md) and

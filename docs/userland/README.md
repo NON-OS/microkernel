@@ -5,7 +5,7 @@ Every program NONOS runs outside the kernel runs in ring 3, as a [capsule](../ov
 ## Pages in this section
 
 - [Writing an app](writing-an-app.md): a windowed app on `nonos_app_skeleton`, and its host tests, step by step on `capsule_hello`.
-- [Shipping an app](shipping-an-app.md): from the crate to a signed image and a tile on the dock and in the Launchpad.
+- [Shipping an app](shipping-an-app.md): from the crate to a signed image and a row the shell opens by name.
 - [Manifests and capabilities](manifests-and-capabilities.md): the manifest format and how the capability word is fixed.
 - [Signing and publisher keys](signing-and-publisher-keys.md): `capsule-sign`, the keys, the enrollment and the publishers of the market.
 - [The marketplace catalogue](marketplace-catalogue.md): curated Linux apps listed with their own box, and how to add one; [how each is authenticated](marketplace-catalogue-authentication.md).

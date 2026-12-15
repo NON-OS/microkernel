@@ -3,7 +3,7 @@
 `csview` 1.3.4 from crates.io (https://github.com/wfxr/csview) renders CSV as an aligned table, with
 CJK and emoji width support. This directory holds only the capsule declaration that packages the
 upstream binary for NONOS; the source lives in `userland/upstream-src/csview`. It is for someone at
-the terminal reading CSV data, who reaches it from the terminal or the desktop launchpad.
+the terminal reading CSV data, who reaches it from the terminal.
 
 ## Role
 
@@ -44,7 +44,8 @@ Endpoints: service `service:4914:tool.csview`, reply `reply:4915:endpoint.tool.c
 There is no IPC protocol of its own: the capsule runs upstream `main` with an argv. The terminal
 maps the typed name `csview` to service `tool.csview`
 (`userland/capsule_terminal/src/command/builtin/tool.rs`), calls `mk_tool_run`, and attaches the
-child to its tty so it feeds stdin and drains stdout. The desktop launchpad lists the same service
+child to its tty so it feeds stdin and drains stdout. The Launchpad of a `desktop-dock` build lists the same service, and no image
+turns that feature on (`userland/capsule_desktop_shell/Capsule.mk:33-40`); the service is listed
 in `userland/capsule_desktop_shell/src/state/tool_apps.rs`. Files the tool opens go through the std
 layer in `toolchain/nonos-std/sys/fs/nonos`, which asks the vfs capsule over IPC.
 

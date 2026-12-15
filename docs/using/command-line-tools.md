@@ -32,22 +32,9 @@ Type the name of the tool and its arguments, as in any shell. The Terminal looks
 
 The same table holds `linux`, which runs a Linux program through the [Linux personality](../overview/glossary-linux-personality.md#linux-personality). It is described on [Linux programs](linux-programs.md).
 
-### From the Launchpad
+### No Launchpad tiles
 
-Each tool has a tile in the Launchpad, labelled with its name. See [The desktop](desktop.md) for the Launchpad itself.
-
-1. Open the Launchpad from the dock.
-2. Type a few letters of the name of the tool, such as `jso`.
-3. Click the tile, or press `Enter` to open the first match.
-
-A tile opens the Terminal and hands it the command line of the tool:
-
-- `pastel` runs at once. With nothing after its name it prints its help.
-- Every other tile types the name of the tool on the prompt, followed by a space, and runs nothing. Add the arguments and press `Enter`.
-
-The other six are typed, not run, because none of them does anything useful with no arguments. `jsonxf` and `huniq`, run bare, would read the keyboard until `Ctrl+C`.
-
-When the Terminal is already open, the command goes into the current tab if nothing has run there yet and its prompt is empty, and into a new tab otherwise. With all nine tabs open, it goes into the current tab only when the prompt of that tab is empty and nothing runs in it. Otherwise the Terminal prints the command followed by `: every tab is busy, close one and click the tile again`. The command of a tile waits at most 10 seconds for a Terminal window to take it, then is dropped.
+The Launchpad, with a tile for each tool that hands its command line to the Terminal, is built only with the Cargo feature `desktop-dock`, which no image turns on ([`userland/capsule_desktop_shell/Capsule.mk:33-40`](../../userland/capsule_desktop_shell/Capsule.mk#L33-L40 "desktop-dock")). A tool is typed at the prompt as above.
 
 ### When a tool does not start
 
@@ -65,7 +52,6 @@ Each tool owns two fixed [endpoints](../overview/glossary-dma-pool.md#endpoint),
 
 ```mermaid
 flowchart LR
-    tile["Launchpad tile"] --> term["Terminal"]
     typed["typed command"] --> term
     term --> gate["spawn gate"]
     gate --> tool["tool capsule"]
@@ -75,7 +61,7 @@ flowchart LR
     term --> redirect["redirect file"]
 ```
 
-A typed command, or a Launchpad tile, reaches the Terminal. The Terminal asks the kernel to run `tool.<name>`, with the words you typed as the arguments of the tool. The kernel [spawn gate](../overview/glossary-rollback-index.md#spawn-gate) checks the tool capsule [NONOS ID certificate](../overview/glossary-linux-personality.md#nonos-id-certificate), its [manifest](../overview/glossary-linux-personality.md#manifest) and its [attestation trailer](../overview/glossary-amnesic-boot.md#attestation-trailer) under the trust anchor baked into the kernel, then starts it as a child of the Terminal. The tool opens files through the [file store](../overview/glossary-dma-pool.md#file-store). What it prints comes back to the Terminal, which shows it in the Terminal tab or, after `>`, writes it to the redirect file.
+A typed command reaches the Terminal. The Terminal asks the kernel to run `tool.<name>`, with the words you typed as the arguments of the tool. The kernel [spawn gate](../overview/glossary-rollback-index.md#spawn-gate) checks the tool capsule [NONOS ID certificate](../overview/glossary-linux-personality.md#nonos-id-certificate), its [manifest](../overview/glossary-linux-personality.md#manifest) and its [attestation trailer](../overview/glossary-amnesic-boot.md#attestation-trailer) under the trust anchor baked into the kernel, then starts it as a child of the Terminal. The tool opens files through the [file store](../overview/glossary-dma-pool.md#file-store). What it prints comes back to the Terminal, which shows it in the Terminal tab or, after `>`, writes it to the redirect file.
 
 Every tool runs with the same four [capabilities](../overview/glossary-boot-root-record.md#capability), `0x59` in all:
 
