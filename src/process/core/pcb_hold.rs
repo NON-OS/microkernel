@@ -16,9 +16,9 @@
 
 //! The record of a start, held in each process control block (pcb.rs): the
 //! local-build mark, the file root, the tool mark, who started the tool,
-//! whether its namespace is that of a tool and the spawn site that holds
-//! LocalSign. Every field is set once, before the pid is queued, and never
-//! cleared. A thread copies every field from its process before it is
+//! its tool tree, whether its namespace is that of a tool and the spawn
+//! site that holds LocalSign. Every field is set once, before the pid is
+//! queued, and never cleared. A thread copies every field from its process before it is
 //! published, save `sign_holder`, which a thread never holds: a reader asks
 //! the record of the process.
 
@@ -28,6 +28,7 @@ use spin::Mutex;
 
 use crate::security::local_build::holder_kind::HolderKind;
 use crate::security::local_build::start_rule::StartedBy;
+use crate::security::local_build::tool_trees::ToolTree;
 use crate::userspace::sign_holder::LocalSignHolder;
 
 pub struct LocalHold {
@@ -42,6 +43,9 @@ pub struct LocalHold {
     pub tool: AtomicBool,
     /// Who asked for the tool start, None for any other process.
     pub started_by: Mutex<Option<StartedBy>>,
+    /// The tool tree of the signed namespace the install verified, the tree
+    /// the run was rooted in; None for any other process.
+    pub tool_tree: Mutex<Option<&'static ToolTree>>,
     /// The signed namespace is that of a tool (security::local_build::
     /// sign_mask): written by every install path before the queue.
     pub tool_namespace: AtomicBool,
@@ -65,6 +69,7 @@ impl LocalHold {
             file_root: Mutex::new(None),
             tool: AtomicBool::new(false),
             started_by: Mutex::new(None),
+            tool_tree: Mutex::new(None),
             tool_namespace: AtomicBool::new(false),
             sign_holder: Mutex::new(None),
         }
@@ -77,6 +82,7 @@ impl LocalHold {
         *self.file_root.lock() = parent.file_root.lock().clone();
         self.tool.store(parent.tool.load(Ordering::Acquire), Ordering::Release);
         *self.started_by.lock() = *parent.started_by.lock();
+        *self.tool_tree.lock() = *parent.tool_tree.lock();
         self.tool_namespace.store(parent.tool_namespace.load(Ordering::Acquire), Ordering::Release);
     }
 

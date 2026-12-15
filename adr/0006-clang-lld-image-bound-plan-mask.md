@@ -71,11 +71,11 @@ alone reads the kind off it for `cleared`
 signed namespace begins with
 [`systems.nonos.tool.`](../src/security/local_build/sign_mask.rs#L29 "TOOL_PREFIX");
 `inherit` copies it to a thread
-([`pcb_hold.rs:80`](../src/process/core/pcb_hold.rs#L80 "tool_namespace")),
+([`pcb_hold.rs:86`](../src/process/core/pcb_hold.rs#L86 "tool_namespace")),
 and its one writer is
-[`set_tool_namespace`](../src/process/core/pcb_hold.rs#L85 "set_tool_namespace"),
+[`set_tool_namespace`](../src/process/core/pcb_hold.rs#L91 "set_tool_namespace"),
 which each install path reaches through
-[`mark_tool_namespace`](../src/process/core/tool_mark.rs#L77 "mark_tool_namespace").
+[`mark_tool_namespace`](../src/process/core/tool_mark.rs#L84 "mark_tool_namespace").
 
 - Every verified spawn, which is the signed form, `MkCapsuleLoad`, the
   registry entry and every baked capsule: `preflight` reads the namespace
@@ -106,7 +106,7 @@ a caller with no pid, or whose process, `current_process_id`, is
 `rooted` or carries `tool_namespace`
 ([`local_sign.rs:58`](../src/syscall/microkernel/local_sign.rs#L58 "refused")).
 A pid with no live record reads as both: rooted, and of a tool namespace
-([`tool_mark.rs:70`](../src/process/core/tool_mark.rs#L70 "tool_namespace")).
+([`tool_mark.rs:77`](../src/process/core/tool_mark.rs#L77 "tool_namespace")).
 The comment of
 [`mk_trust.rs:48`](../src/syscall/contract/cap_table/mk_trust.rs#L48 "A holder of LocalSign")
 is restated as the start page gives it.

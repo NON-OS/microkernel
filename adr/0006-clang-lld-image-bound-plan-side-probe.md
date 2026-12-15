@@ -65,7 +65,7 @@ process can trap, and the kernel answers by the declared word
 and the start rule. `MkLocalSign` is made today by Rust std
 ([`local_spawn.rs:63`](../toolchain/nonos-std/sys/pal/nonos/local_spawn.rs#L63 "tag")),
 the tool form by any trap, refused to every caller until unit 8
-([`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L72 "refused"), now the release answer).
+([`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L73 "refused"), now the release answer).
 The probe holds no bit; its arguments start and mint nothing: a four-byte
 image that is no ELF and the root `/`; 64 zero bytes, caps 0 and no
 output buffer, so `MkLocalSign` writes no tag. cc-test is dev-only.

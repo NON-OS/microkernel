@@ -19,12 +19,21 @@
  * alive at once, 4 for a tool, and 16 ancestors deep. The bounds are
  * included by path from the kernel; tests.rs holds them, including a child
  * whose parent ends first, so no count is left behind, and tool_tests.rs
- * the allowance of a tool and the pid it is read of.
+ * the allowance of a tool and the pid it is read of. pending_tests.rs
+ * and pending_threads_tests.rs hold the place a spawn takes under the lock
+ * of its count, so two threads of one parent never pass on one count.
  */
 
 #[cfg(test)]
 #[path = "../../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs"]
 pub(crate) mod child_bounds;
+#[cfg(test)]
+#[path = "../../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_pending.rs"]
+pub(crate) mod child_pending;
+#[cfg(test)]
+mod pending_tests;
+#[cfg(test)]
+mod pending_threads_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

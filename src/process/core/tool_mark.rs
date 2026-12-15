@@ -26,6 +26,7 @@ use super::pcb_hold::rooted_by;
 use super::{current_pid, file_root, ProcessState, PROCESS_TABLE};
 use crate::security::local_build::holder_kind::HolderKind;
 use crate::security::local_build::start_rule::StartedBy;
+use crate::security::local_build::tool_trees::ToolTree;
 
 /// The record of `pid` while it lives. A process that has ended has no
 /// record here: its pid is on its way to being that of someone else.
@@ -56,6 +57,12 @@ pub fn tool(pid: u32) -> bool {
 /// Who started the tool `pid`; None for any other pid, or one not live.
 pub fn started_by(pid: u32) -> Option<StartedBy> {
     live(pid).and_then(|p| *p.hold.started_by.lock())
+}
+
+/// The tool tree the install of `pid` recorded from its signed namespace;
+/// None for any other pid, or one not live.
+pub fn tool_tree(pid: u32) -> Option<&'static ToolTree> {
+    live(pid).and_then(|p| *p.hold.tool_tree.lock())
 }
 
 /// The spawn site that installed `pid` with LocalSign; None for a process

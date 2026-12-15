@@ -41,7 +41,7 @@ fn the_child_is_measured_once_asked_again_and_started_after_its_line() {
         "step_two(&live, first, grants)",
         "tool_line(",
         "println(",
-        "start(parent, admitted, elf, &first.root, args, stdio)",
+        "start_at(parent, admitted, elf, second.root, args, stdio)",
     ];
     in_order(spawn, &steps);
     assert_eq!(spawn.matches("measure(").count(), 1);
@@ -55,12 +55,13 @@ fn each_read_of_the_second_step_is_the_kernel_read_of_the_caller() {
     let reads = [
         ("fn same_parent(", "self.parent.is_some_and(|p| p.pid() == self.caller)"),
         ("fn start_rule(", "check(Form::Tool, Some(self.caller)).is_ok()"),
-        ("fn under_limit(", "super::child_limits::check(self.caller).is_ok()"),
+        ("fn under_limit(", "super::child_limits::still(self.place)"),
         ("fn run(", "crate::process::file_root(self.caller)"),
         ("fn authority(", "developer().ok().map(|(_, authority)| authority)"),
         ("fn held(", "crate::process::caps::bits(self.caller)"),
+        ("fn tree(", "crate::process::tool_tree(self.caller)"),
     ];
-    let live = body(CHILD, "impl Live for KernelLive {");
+    let live = body(CHILD, "impl Live for KernelLive<'_> {");
     for (head, read) in reads {
         let at = live.find(head).expect(head);
         let f = &live[at..at + live[at..].find("\n    }").expect("an end")];
@@ -69,14 +70,16 @@ fn each_read_of_the_second_step_is_the_kernel_read_of_the_caller() {
     }
     let one = body(CHILD, "pub(crate) fn tool_step_one(");
     in_order(one, &["child_limits::check(caller)", "caps::bits(caller)", "file_root(caller)"]);
-    assert!(one.contains("step_one(over, requested, held, run.as_deref(), root_len, read_root)"));
+    assert!(one.contains("step_one(place.is_err(), requested, held, run.as_deref(), root_len,"));
+    assert!(one.contains("Ok((first, place.map_err(|_| EAGAIN)?))"), "the place step 1 held");
 }
 
 #[test]
 fn the_root_rule_is_asked_only_by_the_two_forms() {
     for (file, line) in lines_with("child_root(") {
         let own = file == "security/local_build/child_root.rs";
-        assert!(own || file == "security/local_build/named_rule.rs", "{file}: {line}");
+        let forms = ["security/local_build/named_rule.rs", "security/local_build/tool_again.rs"];
+        assert!(own || forms.contains(&file.as_str()), "{file}: {line}");
     }
     for (file, _) in lines_with("run_and_root(") {
         assert!(file.ends_with("child_root.rs") || file.ends_with("tool_admit.rs"), "{file}");

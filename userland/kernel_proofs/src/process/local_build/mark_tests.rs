@@ -47,6 +47,7 @@ fn a_thread_copies_the_mark_and_root_before_it_is_published() {
     let copy = body(HOLD, "impl LocalHold {");
     assert!(copy.contains("self.local_build.store(parent.local_build.load("));
     assert!(copy.contains("*self.file_root.lock() = parent.file_root.lock().clone();"));
+    assert!(copy.contains("*self.tool_tree.lock() = *parent.tool_tree.lock();"));
 }
 
 #[test]

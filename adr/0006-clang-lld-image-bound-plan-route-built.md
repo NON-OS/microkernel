@@ -24,19 +24,33 @@ claim that it does.
 - The arm: on a development kernel
   [`tool.rs:44`](../src/syscall/microkernel/proc_spawn/tool.rs#L44 "start")
   runs step 1, the hold, one copy of the arguments and of the image, then
-  [`spawn_tool_child`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/tool_child.rs#L84 "spawn_tool_child").
+  [`spawn_tool_child`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/tool_child.rs#L94 "spawn_tool_child").
   A release kernel keeps
-  [`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L72 "refused"),
+  [`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L73 "refused"),
   EPERM, and compiles nothing of the admission.
 - The second step, after the copies, which yield:
-  [`step_two`](../src/security/local_build/tool_again.rs#L64 "step_two")
+  [`step_two`](../src/security/local_build/tool_again.rs#L70 "step_two")
   asks again whether the caller is the attested parent, the start rule,
   the live children, and whether the run it holds now is the run of step
   1 (a pid ended and handed out again meanwhile holds another, EPERM);
-  then the developer authority (EACCES), and the caps with the console
-  grants inside `LOCAL_CEILING` and the caller (EPERM).
+  then holds the root strictly below that run again
+  ([`tool_again.rs:86`](../src/security/local_build/tool_again.rs#L86 "ok_or(EINVAL)"),
+  EINVAL), the developer authority (EACCES), the caps with the console
+  grants inside `LOCAL_CEILING` and the caller (EPERM), and takes the
+  tool tree the install recorded from the signed namespace, which must
+  hold the run
+  ([`tool_again.rs:91`](../src/security/local_build/tool_again.rs#L91 "live.tree()"),
+  EPERM). The child starts at that root, by
+  [`start_at`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L92 "start_at"),
+  never at a root read a third time or held by `narrow_root`.
+- The place: step 1 counts the live children and the places held for the
+  same parent and holds one more under one lock
+  ([`reserve`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_pending.rs#L93 "reserve")),
+  kept until the start returns; the second step asks the bound again
+  counting the other places alone. Every form holds its place so, and two
+  threads of one tool never pass on one count.
 - The line, before the start:
-  [`tool_line`](../src/security/local_build/tool_again.rs#L87 "tool_line")
+  [`tool_line`](../src/security/local_build/tool_again.rs#L98 "tool_line")
   prints `[TOOL-START] tool=T pid=P measurement=M caps=C root=R`, the
   root last, so a space or `=` in it forges no field.
 - The named rule holds the root by the same rule, between the form word
@@ -69,8 +83,8 @@ against both `ROOT_MAX`. The hold counts the root from step 2 on.
 | 8 | step 1: the bound and the read of the root | EINVAL, EFAULT |
 | 9 | step 1: the root | EINVAL |
 | 10 | the hold, the copies | as `hold` and `read_blob` answer |
-| 11 | second step: parent, start rule, limits, run | EPERM, EPERM, EAGAIN, EPERM |
-| 12 | second step: authority, caps | EACCES, EPERM |
+| 11 | second step: parent, start rule, limits, run, root | EPERM, EPERM, EAGAIN, EPERM, EINVAL |
+| 12 | second step: authority, caps, tree | EACCES, EPERM, EPERM |
 | 13 | the line, then the start | as the local form maps a load error |
 
 ## Tests and reverts
@@ -81,7 +95,9 @@ against both `ROOT_MAX`. The hold counts the root from step 2 on.
   (`tool_admit_tests.rs`), the second step over a fake process table that
   logs each read (`tool_again_tests.rs`), the line (`tool_line_tests.rs`),
   the named rule on the same table (`named_root_tests.rs`), and the call
-  sites (`tool_grant_glue_tests.rs`, `tool_child_glue_tests.rs`).
+  sites (`tool_grant_glue_tests.rs`, `tool_child_glue_tests.rs`); the
+  root and tree of the second step (`tool_again_root_tests.rs`), and the
+  place, with sixteen threads at once (`spawn_bounds/pending_*tests.rs`).
 - Reverts caught, each planted alone: the root test as `inside_root` of
   `<run>/child` or of `<run>`; no separator after `child`; no
   normalization; a sibling run taken; a caller with no root read as the
@@ -97,7 +113,8 @@ against both `ROOT_MAX`. The hold counts the root from step 2 on.
   root printed before the caps or the measurement; and in the glue the arm
   before the start rule, step 1 after the hold, a second copy of the
   image, the line after the start, the grants left out, the release body
-  admitting, the asserts dropped.
+  admitting, the asserts dropped; the root not held again, the tree off
+  the path, the places not counted or not given back.
 
 ## Open
 
@@ -105,9 +122,3 @@ against both `ROOT_MAX`. The hold counts the root from step 2 on.
   `run.routes`, `run.preplant`, `run.plant`, `run.child` of
   `cc-test.steps`) and the probe answers of the side probe page: run time.
 - The grant of the named route, its pack, its image and its line: G3, G4.
-- Two threads of one tool can both pass the count of live children; the
-  second count after the copies narrows that, as on every form.
-- `local_child::start` reads the root of the parent once more and holds
-  the child root by the non-strict `narrow_root`; it agrees with step 1
-  on every admitted root (tested), and no copy lies between the run
-  compare and the start.

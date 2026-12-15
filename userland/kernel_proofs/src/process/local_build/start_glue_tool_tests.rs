@@ -34,7 +34,7 @@ const SPEC: &str = include_str!("../../../../../src/userspace/tool_capsules/spec
 #[test]
 fn the_tool_mark_is_written_in_tool_finish_alone_before_the_queue() {
     const FINISHER: &str = "kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs";
-    for what in [".tool.store(", ".started_by.lock() ="] {
+    for what in [".tool.store(", ".started_by.lock() =", ".tool_tree.lock() ="] {
         for (file, line) in lines_with(what) {
             let copy = file == "process/core/pcb_hold.rs"
                 && line.trim().trim_start_matches('*').starts_with("self.");
@@ -44,6 +44,7 @@ fn the_tool_mark_is_written_in_tool_finish_alone_before_the_queue() {
     let mark = body(FINISH, "pub(super) fn mark(");
     assert!(mark.contains("p.hold.tool.store(true, Ordering::Release);"));
     assert!(mark.contains("*p.hold.started_by.lock() = Some(tool.started_by);"));
+    assert!(mark.contains("*p.hold.tool_tree.lock() = Some(tool.tree);"), "the signed tree");
     assert!(mark.contains("*p.hold.file_root.lock() = Some(run_root(tool.tree.tree, boot, n));"));
     let finish = body(INSTALL, "fn finish(");
     let record = at(finish, "params.gate.record(pid);");

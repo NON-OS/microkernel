@@ -30,8 +30,8 @@ use crate::syscall::microkernel::errnos::ERRNO_ACCES;
 #[test]
 fn a_live_caller_of_the_same_run_is_admitted_with_every_read_once_in_order() {
     let (got, log) = ask(&good(), IPC);
-    let tree = tree_of_name("tool.cc-test").expect("cc-test");
-    assert_eq!(got, Ok(Second { caps: CORE_EXEC | IPC, authority: 7, tree }));
+    let (tree, root) = (tree_of_name("tool.cc-test").expect("cc-test"), format!("{RUN}/child/k"));
+    assert_eq!(got, Ok(Second { caps: CORE_EXEC | IPC, authority: 7, tree, root }));
     assert_eq!(log, ORDER);
 }
 

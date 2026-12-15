@@ -28,6 +28,7 @@ mod bound_rule;
 mod child;
 mod child_bounds;
 mod child_limits;
+mod child_pending;
 mod copy_child;
 mod empty;
 mod endpoint;

@@ -26,7 +26,7 @@ as [`tool_served`](../userland/capsule_vfs/src/server/fs_gate/tool_tree.rs#L39 "
 does, answered by the kernel through
 [`caller_root`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L66 "caller_root").
 A thread asks with the root of its process, which it copies
-([`pcb_hold.rs:77`](../src/process/core/pcb_hold.rs#L77 "file_root")).
+([`pcb_hold.rs:82`](../src/process/core/pcb_hold.rs#L82 "file_root")).
 It removes only when all four hold:
 
 1. the normalized path is the root the kernel answers for the caller;
