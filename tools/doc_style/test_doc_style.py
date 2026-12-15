@@ -56,6 +56,8 @@ class Rules(unittest.TestCase):
         self.assertNotIn("title-case", rules("### F8 (Note) Reentry"))
         self.assertNotIn("title-case", rules("# Install NONOS on the MacBook Air M5"))
         self.assertIn("title-case", rules("### F8 (Note) Reentry Of Calls"))
+        self.assertIn("title-case", rules("## Using Copy-On-Write Pages"))
+        self.assertNotIn("title-case", rules("## Intel AX210 (discrete) and Meteor Lake"))
 
     def test_code_is_not_read(self):
         page = "```\n" + "W" + "e " + "lever" + "age\n```\n`" + "rob" + "ust`\n"

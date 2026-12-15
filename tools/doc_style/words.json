@@ -113,7 +113,6 @@
     "with"
   ],
   "allow": [
-    "landscape orientation",
-    "--showcase"
+    "landscape orientation"
   ]
 }
