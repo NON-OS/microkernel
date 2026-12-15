@@ -41,6 +41,7 @@ mod shared_tests;
 mod slept_tests;
 mod status_tests;
 mod traced_tests;
+mod twice_tests;
 mod typed_tests;
 mod unbound_tests;
 mod unimported_tests;
