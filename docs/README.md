@@ -36,6 +36,7 @@ flowchart LR
 | build something and sell it for NOX | [The Agora](userland/agora/README.md) |
 | make a device work through the broker | [Driver developer](README-driver-developer.md) |
 | change the kernel | [Kernel developer](README-kernel-developer.md) |
+| find any directory, module or crate in the tree | [Code map](code-map/README.md) |
 | check every claim, and where the claims stop | [Security reviewer](README-security-reviewer.md) |
 | put a Linux program in the Marketplace | [Packager](README-packager.md) |
 
