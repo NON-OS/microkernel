@@ -7,26 +7,15 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**The last member leave refines `threadLeave`, the Deletes and `exit`.**
-`leave_last_refines`: a leave that closes the table of the group (it returns
-`true`) is the step `.threadLeave tid` (`Step.threadLeave`, or
-`threadLeaveLeader` when the last member is the leader) followed by the
-`close` chain, a `DelChain` of `.delete group` and then `.exit group`,
-from the state the leave starts in. `leave_any` gives the state `hm` the
-leave reaches before it closes; the shape lemmas (`abandon_shape`,
-`reset_shape`, `space_set_shape`) give `close_refines` its kernel premises
-there, and the specification premises at `hm` follow from those at the
-start, through `threadLeavePost`.
+A `leave` that closes the group table refines `.threadLeave` and then the
+`close` chain. `close_refines` needs its kernel premises at the state the
+leave reaches just before it closes: `leave_any` gives that state and the
+shape lemmas give the premises there. The specification premises follow
+from those at the start through `threadLeavePost`.
 
-The premises beyond `leave_post`, by name:
-* `J`: `IpcInv` of the start.
-* `hblk`, `G`, `hL`, `hclk`, `hg`: as for `close_refines`, at the start.
-* `hsp`, `hlive`: the leaving thread acts on the table of the group, which is
-  live.
-* `hlead`, `hown`, `hin`: the pid of the group is running and acts on the
-  group table, and it and the leaving thread are the only threads that
-  do, and nothing waits in the inbox of the group pid: the state in which the
-  last member of a group ends.
+`hown` and `hin` describe the state the last member leaves: only the leader
+and the leaving thread act on the group table, and nothing waits in the
+inbox of the leader.
 -/
 
 import NonosExtraction.CapCoreResetShapeRefinement
@@ -59,8 +48,8 @@ theorem relTh_get (th : List TSt) (o : Option (Option Std.U32)) (t q : Nat) (x :
     · exact set_get _ _ _ _ _ e
 
 set_option maxHeartbeats 4000000 in
-/-- **The last member leave**: `.threadLeave tid`, then, if the owner of
-    the group closes, the `close` chain of `.delete group` and `.exit group`. -/
+/-- A `leave` that returns `true` is `.threadLeave tid`, alone or followed by
+    the `close` chain: `.delete group` steps, then `.exit group`. -/
 theorem leave_last_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.U32)
     (S : IpcShape h.ipc) (hL : h.ipc.th.val.length ≤ 2 ^ 32)

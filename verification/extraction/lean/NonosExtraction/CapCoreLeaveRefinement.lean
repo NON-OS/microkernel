@@ -7,33 +7,19 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**A thread leaving refines `Formal.Cap.Step.threadLeave`**, on the extracted
-code of `src/capabilities/core/member.rs` (`leave`, with `abandon` from
-`outcome.rs` and `Waits::unlist`). A leave that the opener of the table asks for,
-of a member that is not the last, either leaves `Held` as it was (not the
-opener, or not a member) or moves the abstract state to `threadLeavePost`:
-the thread acts on no table (`NO_TABLE`, read as its own pid), runs, holds no
-delivery or owed reply, the caller it owed a reply runs, and the server it
-waited on owes it nothing. The leave of the last member closes the table and is
-the `exit` row.
+A `leave` of a member that is not the last refines `Step.threadLeave`, or
+`Step.threadLeaveLeader` when the leader leaves while members remain. The
+leave of the last member closes the table and is the `exit` row
+(`CapCoreLeaveLastRefinement.lean`).
 
-Premises, each named:
-- `ReplyPair`: a thread waits on the reply of the leaver exactly when the leaver
-  owes it, and a server that owes the leaver a reply is the one the leaver
-  waits on. The kernel releases one caller and clears one server slot
-  (`outcome.rs` `abandon`); the specification releases every such thread.
-  It is the `replyPair` and `replyBack` halves of `Formal.Cap.IpcInv`, which
-  every step keeps; `CapCoreLeaveInvRefinement.lean` states both theorems
-  with the invariant in its place.
-- `hsp` (`leave_refines`): the leaver is not the leader of the process. The
-  leader leaving while other threads remain is `leave_leader_refines`,
-  against `Step.threadLeaveLeader`, which keeps the table live for them.
-- `ht`, `hn`, `hpast`: the leaver is inside the per-thread vectors, no table
-  sits at `NO_TABLE`, and the base reads past the vectors as running with no
-  owed reply.
+The kernel releases one waiting caller and clears one server slot (`abandon`
+in `outcome.rs`), where the specification releases every such thread.
+`ReplyPair` is what makes the two agree. It is two halves of
+`Formal.Cap.IpcInv`, so `CapCoreLeaveInvRefinement.lean` restates the
+theorems with the invariant in its place.
 
-`leave` reaches `Vec::is_empty`, defined in the shared library
-(`Std/VecOps.lean`); the statement is about a `leave` that returns.
+`leave` reaches `Vec::is_empty`, defined in `Std/VecOps.lean`, so the
+statements are about a `leave` that returns.
 -/
 
 import NonosExtraction.CapCoreAbandonRefinement
@@ -70,11 +56,9 @@ def lvHeld (h1 : Held) (w : capabilities.core.waits.Waits) (i2 : Ipc) (sp : allo
 def leaveBase (base : Formal.Cap.St) (t : Nat) : Formal.Cap.St :=
   { base with ipc := { base.ipc with got := Formal.Cap.setF base.ipc.got t none } }
 
-/-- **ReplyPair** for thread `t`: a thread waits on `t` reply exactly when
-    `t` owes it that reply, and a server that owes `t` a reply is the one
-    `t` waits on. The kernel keeps one reply slot per server (`receive`
-    refuses `OwesReply`). It is two halves of `Formal.Cap.IpcInv`, which every
-    step keeps (`CapCoreLeaveInvRefinement.lean`). -/
+/-- A thread waits on the reply of `t` exactly when `t` owes it that reply,
+    and a server that owes `t` a reply is the one `t` waits on. The kernel
+    keeps one reply slot per server (`receive` refuses `OwesReply`). -/
 def ReplyPair (s : Formal.Cap.St) (t : Nat) : Prop :=
   (∀ q, s.ipc.th q = .replyWait t ↔ s.ipc.replyTo t = some q) ∧
   (∀ q, s.ipc.replyTo q = some t → s.ipc.th t = .replyWait q)
@@ -111,8 +95,8 @@ theorem reset_ok2 (ipc : Ipc) (p : Std.U32) (r : Ipc) (hp : p.val < ipc.th.val.l
   simp [alloc.vec.Vec.set, c]
 
 set_option maxHeartbeats 2000000 in
-/-- **What a leave does**, whether or not it closes: `Held` unchanged and no
-    close, or `abandon` and `reset` of the thread give a state `hm` whose
+/-- Whether or not it closes, a leave gives `Held` unchanged and no close,
+    or `abandon` and `reset` of the thread give a state `hm` whose
     abstraction is `threadLeavePost`, and the leave either ends at `hm` or,
     for the last member, closes the table of the group from `hm`. -/
 theorem leave_any (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
@@ -313,8 +297,8 @@ theorem leave_any (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
   exact ⟨v2, h1, w, i2, ea, er, a1, a2, e, hcase⟩
 
 set_option maxHeartbeats 2000000 in
-/-- **What a leave of a non-last member does**: `Held` unchanged, or the
-    abstract state moved to `threadLeavePost`. -/
+/-- A leave of a member that is not the last leaves `Held` unchanged or
+    moves the abstract state to `threadLeavePost`. -/
 theorem leave_post (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
     (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.U32) (S : IpcShape h.ipc)
     (ht : tid.val < h.ipc.th.val.length)
@@ -330,8 +314,8 @@ theorem leave_post (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
   · right; subst hh; simp only [lvHeld]; rw [a1, a2]; exact e
   · cases hb
 
-/-- **A member thread leaving refines `Step.threadLeave`**: a leave of a
-    member that is neither the last nor the leader. -/
+/-- A leave of a member that is neither the last nor the leader refines
+    `Step.threadLeave`. -/
 theorem leave_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
     (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.U32) (S : IpcShape h.ipc)
     (ht : tid.val < h.ipc.th.val.length)
@@ -346,9 +330,9 @@ theorem leave_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (b
   · exact Or.inl e
   · right; rw [e]; exact Formal.Cap.StepAs.threadLeave _ _ hsp
 
-/-- **The leader leaving while members remain refines
-    `Step.threadLeaveLeader`**: the table stays live for the members, and
-    the thread state of the leader is reset as for any thread that ends. -/
+/-- The leader leaving while members remain refines
+    `Step.threadLeaveLeader`: the table stays live for the members, and the
+    thread state of the leader is reset as for any thread that ends. -/
 theorem leave_leader_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.U32)
     (S : IpcShape h.ipc) (ht : tid.val < h.ipc.th.val.length)

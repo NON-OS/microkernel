@@ -7,30 +7,16 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**`close` refines `exit`.** `close_post`: a close by the owner runs its
-Delete loop as a chain of `Step.delete`s (`close_loop_spec`) from the state
-it starts in, and what it then writes (the cancel of threads blocked through
-the emptied slots, the release of the caller waiting on `pid` reply, the
-reset of `pid` IPC state, `NO_TABLE` as its table and an empty table at
-`pid`) is `Formal.Cap.exitPost` of the state the chain reached, read with
-`closeBase`. `close_refines` (`CapCoreCloseExitRefinement.lean`) closes the
-chain with `Step.exit`.
+`close_post`: a close by the owner runs its Delete loop as a chain of
+`Step.delete`s, and what it writes after the loop is `Formal.Cap.exitPost`
+of the state the chain reached, read with `closeBase`.
+`CapCoreCloseExitRefinement.lean` ends the chain with `Step.exit`.
 
-The premises, by name:
-* `S`, `hL`, `hp`, `hn`, `hpast`: the IPC vectors' shape, `pid` inside
-  them, fewer tables than `NO_TABLE`, and threads past the vectors running
-  and owed nothing in the base, as in `leave_refines`.
-* `hblk`: a blocked thread acts on a table index, never on `NO_TABLE`,
-  which `leave` and `close` write only after resetting the thread.
-* `G`, `hclk`: the tables are `Good`, and the clock has room for every
-  Delete (so `close` spent-clock fallback is never taken,
-  `delete_succeeds`).
-* `J`: `Formal.Cap.IpcInv` of the start, which every step keeps
-  (`ipcinv_reachable`); it puts the slot of every blocked thread in the tables
-  and pairs each reply wait with its owed reply.
-* `hacts`, `hown`, `hin`: `pid` acts on its table, no other thread does,
-  and nothing waits in its inbox: the state in which the last thread of a
-  process ends.
+`hblk` is needed because `leave` and `close` write `NO_TABLE` as the table
+of a thread only after resetting it, so a blocked thread always acts on a
+real table. `hclk` leaves room for every Delete, so the fallback of `close`
+for a spent clock is never taken (`delete_succeeds`). `hacts`, `hown` and
+`hin` describe the state the last thread of a process ends in.
 -/
 
 import NonosExtraction.CapCoreClosePostRefinement

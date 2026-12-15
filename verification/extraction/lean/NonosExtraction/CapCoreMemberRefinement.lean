@@ -7,20 +7,15 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**A thread joining refines `Formal.Cap.Step.threadJoin`**, on the extracted
-code of `src/capabilities/core/member.rs` (`join`, with `Held`). A join that
-the opener of the table asks for, of a thread not yet a member, leaves the
-abstract state `threadJoinPost`: the thread acts on the table of the process,
-runs, and holds no delivery, owed reply or waited bits. Any other join leaves
-`Held` as it was. The clock does not move.
+A `join` that the opener of the table asks for, of a thread that is not a
+member, refines `Step.threadJoin`; any other join leaves `Held` as it was.
 
-`Ipc::reach` grows the per-thread vectors to the thread; the entries it adds
-read as the base reads past the vectors (`hpast`): running, no table
-(`spaceAbs`), nothing delivered or owed. The bits a wait took are ghost state
-of the base, written only by the wait refinement; `joinBase` clears them for
-the joining thread. The kernel checks neither that the thread is `Fresh` nor
-that the process `Acts`; both are premises. The statement is about a join that
-returns: whether it can fail is a separate question.
+`Ipc::reach` grows the per-thread vectors to the thread, and the new
+entries read as the base reads past the vectors (`hpast`). The bits a wait
+took are ghost state of the base, written only by the wait refinement, so
+`joinBase` clears them for the joining thread. The kernel checks neither
+`Fresh` nor `Acts`; both are premises. Whether `join` can fail is a
+separate question: the statement is about a join that returns.
 -/
 
 import NonosExtraction.CapCoreThreadVecRefinement
