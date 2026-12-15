@@ -29,6 +29,9 @@ Run on 2026-12-14 with Vyper 0.4.3 and titanoboa 0.2.8, from `nox/vyper`:
 | `src/settle_bounty_close.vy` | NoxWorkSettlement | `test_bounty.py`, `test_bounty_invariant.py`, `test_differential_bounty.py`, `test_disputes.py`, `test_settle_bounty_edges.py` | 25 | 3 | 0 | 22 of 22 |
 | `src/settle_disputes.vy` | NoxWorkSettlement | `test_disputes.py`, `test_differential_jury.py`, `test_bounty.py`, `test_orders.py`, `test_market_invariant.py`, `test_dispute_edges.py` | 45 | 1 | 0 | 40 of 44 |
 | `src/settle_channel_views.vy` | NoxWorkSettlement | `test_channels.py`, `test_domain_views.py` | 0 | 0 | 0 | no operator to change |
+| `src/registry_anchors.vy` | NoxReleaseRegistry | `test_registry.py`, `test_registry_challenge.py`, `test_registry_rechallenge.py`, `test_proof_anchor.py` | 29 | 0 | 0 | 29 of 29 |
+| `src/registry_challenges.vy` | NoxReleaseRegistry | `test_registry.py`, `test_registry_challenge.py`, `test_registry_rechallenge.py`, `test_proof_anchor.py` | 29 | 0 | 0 | 29 of 29 |
+| `src/registry_state.vy` | NoxReleaseRegistry | `test_registry.py`, `test_registry_challenge.py`, `test_registry_rechallenge.py`, `test_proof_anchor.py` | 23 | 1 | 0 | 22 of 22 |
 | `src/channel_vouchers.vy` | NoxWorkSettlement | `test_channels.py` | 1 | 1 | 0 | none valid |
 
 The equivalent and surviving mutants, each read by hand:
@@ -106,4 +109,7 @@ The settlement bounty had no tests of its own: `tests/test_bounty.py`
 covers `NoxProofBounty`, and only three cases in `tests/test_disputes.py`
 reached `src/settle_bounties.vy`. Its first pass caught 19 of 38.
 
-Open: the jury and registry modules.
+The release registry needed no new test: its tests caught every mutant
+on the first pass.
+
+Open: the jury modules.
