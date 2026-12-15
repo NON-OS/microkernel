@@ -19,7 +19,7 @@ The owner check asks the registry for the name and port afresh each time
 ([`owned.rs:31`](../userland/capsule_vfs/src/server/fs_gate/owned.rs#L31 "owns"),
 [`fs_gate.rs:111`](../userland/capsule_vfs/src/server/fs_gate.rs#L111 "service_owner")).
 A signed-form child takes the first free service slot of its manifest
-([`child.rs:41`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L41 "slot::free")),
+([`child.rs:45`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L45 "slot::free")),
 the name rule lets a program of the namespace take `tool.cc-test`
 whether or not the entry of
 [`baked_apps.rs:95`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/baked_apps.rs#L95 "tool.cc-test")

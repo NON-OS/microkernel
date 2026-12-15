@@ -19,7 +19,11 @@ classes are on the [bounds](0004-spawn-image-staged-in-frames-bounds.md) page.
    copied each in one piece with no yield, at most 260 KiB, into a buffer
    moved into the entry before the call next yields: EINVAL, EFAULT,
    ENOMEM. The records of a call are at most 401 408 bytes of heap.
-6. Every refusal that needs no digest. On all forms the limits of the
+6. Every refusal that needs no digest. On every child form of
+   `MkProcSpawn`, signed, local, release and copy, first the process of
+   the caller, gone
+   ([`child.rs:41`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L41 "own_process")):
+   EPERM. On all forms the limits of the
    parent, `child_limits::check`: EAGAIN. On the signed form and
    `MkCapsuleLoad`, the manifest decode, the endpoint slot, the names,
    the asked caps against the manifest and the bound against the parent,
@@ -58,7 +62,7 @@ classes are on the [bounds](0004-spawn-image-staged-in-frames-bounds.md) page.
     ([teardown](0004-spawn-image-staged-in-frames-teardown.md)).
 
 Today the image is copied before the limits of the parent are read
-([`child.rs:39`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L39 "child_limits"),
+([`child.rs:42`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L42 "child_limits"),
 [`local_child.rs:45`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L45 "child_limits"))
 and before the manifest is decoded
 ([`spawn.rs:39`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs#L39 "decode_manifest")).

@@ -26,7 +26,8 @@
  * teardown of its thread, and place_glue_tests.rs the line and the hooks.
  * kept_tests.rs and kept_threads_tests.rs ask the place again at the
  * install, so a killed thread that runs on never starts a child past the
- * bound; kept_glue_tests.rs where every spawn form asks it.
+ * bound; kept_glue_tests.rs where every spawn form asks it. first_tests.rs
+ * the first answer of every form: EPERM for a caller whose process is gone.
  */
 
 #[cfg(test)]
@@ -44,6 +45,8 @@ pub(crate) mod child_place;
 #[cfg(test)]
 #[path = "../../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_refused.rs"]
 pub(crate) mod child_refused;
+#[cfg(test)]
+mod first_tests;
 #[cfg(test)]
 mod kept_glue_tests;
 #[cfg(test)]
